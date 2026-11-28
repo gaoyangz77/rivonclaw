@@ -67,11 +67,6 @@ const CLOUD_DEFAULT_MODEL_ID = "rivonclaw-flagship";
 const NO_ACTIVE_LLM_PROVIDER_ERROR =
   "TK Copilot AI is not available. Sign in and make sure your subscription is active.";
 
-/**
- * Settings flag recording that the one-time reset of per-session model
- * overrides (left behind by the retired model picker) has completed.
- */
-const SESSION_MODEL_RESET_DONE_SETTING = "_internal.session-model-overrides-reset-done";
 
 export interface CloudModel {
   id: string;
@@ -93,20 +88,6 @@ export interface DispatchModel {
   provider: string;
   model: string;
 }
-
-interface GatewaySessionListRow {
-  key?: unknown;
-  modelOverrideSource?: unknown;
-}
-
-interface GatewaySessionListPage {
-  sessions?: GatewaySessionListRow[];
-  hasMore?: boolean;
-  nextOffset?: number | null;
-}
-
-/** Rows per `sessions.list` page; the gateway's own default is 100. */
-const SESSION_LIST_PAGE_SIZE = 200;
 
 function selectCloudDefaultModel(cloudModels: CloudModel[]): string {
   return (
@@ -369,50 +350,6 @@ export const LLMProviderManagerModel = types
           secretStore,
         );
         self.root.loadProviderKeys(mstKeys);
-      }),
-
-      /**
-       * One-time reset of per-session model overrides that the retired model
-       * picker left in the gateway session store, so existing conversations
-       * follow the default model too. Marked done only after a full pass.
-       */
-      resetStaleSessionModelOverrides: flow(function* () {
-        const { storage, getRpcClient } = getEnvDeps();
-        if (storage.settings.get(SESSION_MODEL_RESET_DONE_SETTING) === "true") return;
-        const rpc = getRpcClient();
-        if (!rpc) throw new Error("RPC client not available");
-
-        // Collect every key first, patch afterwards: patching bumps a session's
-        // updatedAt, which would reorder the list under an offset cursor.
-        // `archived: "all"` includes archived sessions; leaving out `agentId`
-        // covers every agent (main, customer service, affiliate, utility).
-        const overriddenKeys: string[] = [];
-        let offset = 0;
-        for (;;) {
-          const page: GatewaySessionListPage = yield rpc.request("sessions.list", {
-            archived: "all",
-            limit: SESSION_LIST_PAGE_SIZE,
-            offset,
-          });
-          const rows = page?.sessions ?? [];
-          for (const row of rows) {
-            if (row.modelOverrideSource === "user" && typeof row.key === "string") {
-              overriddenKeys.push(row.key);
-            }
-          }
-          if (!page?.hasMore) break;
-          if (rows.length === 0) {
-            throw new Error("sessions.list reported more sessions but returned an empty page");
-          }
-          offset = typeof page.nextOffset === "number" ? page.nextOffset : offset + rows.length;
-        }
-        for (const key of overriddenKeys) {
-          yield rpc.request("sessions.patch", { key, model: null });
-        }
-        storage.settings.set(SESSION_MODEL_RESET_DONE_SETTING, "true");
-        log.info(
-          `Reset ${overriddenKeys.length} per-session model override(s) to the default model`,
-        );
       }),
 
       /**

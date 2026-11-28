@@ -1788,10 +1788,6 @@ app.whenReady().then(async () => {
             run: () => loadClientToolSpecs(rpc),
           },
           {
-            name: "reset-session-model-overrides",
-            run: () => rootStore.llmManager.resetStaleSessionModelOverrides(),
-          },
-          {
             name: "cs-bridge",
             run: () =>
               tryStartCsBridge(deviceId ?? "unknown", storage.settings.get("locale") ?? locale),
