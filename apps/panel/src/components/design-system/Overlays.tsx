@@ -405,6 +405,7 @@ export type TkMenuItem = TkMenuActionItem | TkMenuSeparator;
 export function TkMenu({
   label,
   triggerLabel,
+  triggerAriaLabel,
   items,
   placement = "bottom-start",
   triggerVariant = "secondary",
@@ -412,6 +413,8 @@ export function TkMenu({
 }: {
   label: string;
   triggerLabel: string;
+  /** Names the trigger for assistive technology when its visible label is a glyph such as "…". */
+  triggerAriaLabel?: string;
   items: TkMenuItem[];
   placement?: TkOverlayPlacement;
   triggerVariant?: TkButtonVariant;
@@ -468,6 +471,7 @@ export function TkMenu({
       trigger={(props) => (
         <TkButton
           {...props}
+          aria-label={triggerAriaLabel}
           ref={(node) => {
             props.ref(node);
             triggerRef.current = node;

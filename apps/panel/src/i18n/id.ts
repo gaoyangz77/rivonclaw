@@ -1,8 +1,10 @@
 import { customerServiceExperimentTranslations } from "./customerServiceExperiments.js";
 import { workspaceTabsTranslations } from "./workspace-tabs-translations.js";
+import { agentChatTranslations } from "./agent-chat-translations.js";
 
 export default {
   workspace: workspaceTabsTranslations.id,
+  agentChat: agentChatTranslations.id,
   office: {
     title: "Kantor Agen",
     exit: "Keluar",

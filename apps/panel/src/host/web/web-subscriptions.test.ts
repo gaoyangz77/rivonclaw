@@ -65,6 +65,7 @@ describe("backend subscriptions to host events", () => {
       affiliateActionProposalChanged: {},
       affiliateWorkbenchChanged: {},
       affiliateEscalationChanged: {},
+      agentChatEvents: { runId: "r", sequence: 1 },
     };
     for (const [field, payload] of Object.entries(payloads)) push(field, payload);
     return vi.waitFor(() => {
@@ -72,6 +73,14 @@ describe("backend subscriptions to host events", () => {
       const expected = HOST_SHARED_EVENTS.filter((e) => e !== "entity-snapshot" && e !== "entity-patch");
       expect([...produced].sort()).toEqual([...expected].sort());
     });
+  });
+
+  it("hands a backend chat event to the page unchanged", () => {
+    const { subscriptions, emit, push } = setup();
+    subscriptions.start();
+    const event = { sessionId: "s", runId: "r", sequence: 3, type: "TEXT_TOKEN", text: "hi" };
+    push("agentChatEvents", event);
+    expect(emit).toHaveBeenCalledWith("agent-chat-event", event);
   });
 
   it("upserts OAuth shops into the store before announcing completion", () => {

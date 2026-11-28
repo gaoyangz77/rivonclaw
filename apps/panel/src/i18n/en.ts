@@ -1,7 +1,9 @@
 import { workspaceTabsTranslations } from "./workspace-tabs-translations.js";
+import { agentChatTranslations } from "./agent-chat-translations.js";
 
 export default {
   workspace: workspaceTabsTranslations.en,
+  agentChat: agentChatTranslations.en,
   office: {
     title: "Agent Office",
     exit: "Exit",

@@ -1,0 +1,155 @@
+import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { observer } from "mobx-react-lite";
+import { GQL } from "@rivonclaw/core";
+import { TkButton, TkEmptyState, TkLoadingState } from "../../../components/design-system/index.js";
+import { MarkdownMessage } from "../../../components/markdown/MarkdownMessage.js";
+import { useAgentChatController, useAgentChatStore } from "../AgentChatProvider.js";
+import type { IChatStore } from "../store/agent-chat-store.js";
+import { FileCard } from "./FileCard.js";
+
+type Message = IChatStore["messages"][number];
+
+const KNOWN_ERROR_CLASSES: readonly string[] = Object.values(GQL.AgentRunErrorClass);
+/** How close to the end counts as "following the reply". */
+const STICK_THRESHOLD_PX = 80;
+
+function errorKey(errorClass: string | null): string {
+  return errorClass && KNOWN_ERROR_CLASSES.includes(errorClass) ? errorClass : "UNKNOWN";
+}
+
+interface RowProps {
+  message: Message;
+  onPreview: (path: string, name: string) => void;
+  onDownload: (path: string, name: string) => void;
+}
+
+const MessageRow = observer(function MessageRow({ message, onPreview, onDownload }: RowProps) {
+  const { t } = useTranslation();
+  const { role, text, status, toolName, errorClass } = message;
+  const files = message.files.map((file) => ({ path: file.path, name: file.name, sizeBytes: file.sizeBytes }));
+  const fileCards = files.length > 0 && (
+    <div className="agent-chat-files">
+      {files.map((file) => (
+        <FileCard key={file.path} {...file} onPreview={onPreview} onDownload={onDownload} />
+      ))}
+    </div>
+  );
+
+  if (role === "TOOL") {
+    const stateKey = status === "RUNNING" ? "running" : status === "FAILED" ? "failed" : "done";
+    return (
+      <div className={`agent-chat-tool agent-chat-tool-${stateKey}`} data-testid="agent-chat-tool">
+        <span className="agent-chat-tool-line">
+          {status === "RUNNING" ? <span className="tk-v1-spinner" aria-hidden="true" /> : <span className="agent-chat-tool-dot" aria-hidden="true" />}
+          <span>{t(`agentChat.tool.${stateKey}`, { tool: toolName ?? "" })}</span>
+        </span>
+        {fileCards}
+      </div>
+    );
+  }
+
+  if (role === "USER") {
+    return (
+      <div className="agent-chat-row agent-chat-row-user">
+        <div className="agent-chat-bubble agent-chat-bubble-user">
+          {text && <div className="agent-chat-user-text">{text}</div>}
+          {fileCards}
+        </div>
+      </div>
+    );
+  }
+
+  const problem = status === "FAILED" || status === "ABORTED";
+  return (
+    <div className="agent-chat-row agent-chat-row-assistant">
+      <div className={`agent-chat-bubble agent-chat-bubble-assistant${status === "RUNNING" ? " agent-chat-streaming" : ""}`}>
+        {text && (
+          <div className="agent-chat-markdown">
+            <MarkdownMessage text={text} />
+          </div>
+        )}
+        {fileCards}
+        {problem && (
+          <p className={`agent-chat-run-note agent-chat-run-note-${status === "FAILED" ? "failed" : "aborted"}`}>
+            {status === "ABORTED" ? t("agentChat.runStopped") : t(`agentChat.runError.${errorKey(errorClass)}`)}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+});
+
+export const MessageList = observer(function MessageList({
+  onPreview,
+}: {
+  onPreview: (path: string, name: string) => void;
+}) {
+  const { t } = useTranslation();
+  const store = useAgentChatStore();
+  const controller = useAgentChatController();
+  const endRef = useRef<HTMLDivElement>(null);
+  const followRef = useRef(true);
+
+  const messages = store.messages;
+  const run = store.activeRun;
+  // The signature changes whenever the end of the chat grows: a new row, or streamed text.
+  const last = messages[messages.length - 1];
+  const growth = `${messages.length}:${last?.text.length ?? 0}:${last?.status ?? ""}:${run?.state ?? ""}`;
+
+  useEffect(() => {
+    const end = endRef.current;
+    const scroller = end?.closest<HTMLElement>(".tk-v1-panel-body-scroll");
+    if (!end || !scroller) return;
+    const onScroll = () => {
+      followRef.current = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < STICK_THRESHOLD_PX;
+    };
+    scroller.addEventListener("scroll", onScroll);
+    return () => scroller.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // A different chat starts at its end.
+  const sessionId = store.activeSessionId;
+  useEffect(() => {
+    followRef.current = true;
+  }, [sessionId]);
+
+  useEffect(() => {
+    if (followRef.current) endRef.current?.scrollIntoView?.({ block: "end" });
+  }, [growth, sessionId]);
+
+  const waiting = run !== null && (run.state === "QUEUED" || !messages.some((message) => message.runId === run.runId && message.role !== "USER"));
+
+  if (!sessionId || (store.historyLoaded && messages.length === 0 && !run)) {
+    return (
+      <>
+        <TkEmptyState title={t("agentChat.empty.title")} description={t("agentChat.empty.description")} />
+        <div ref={endRef} />
+      </>
+    );
+  }
+
+  const onDownload = (path: string, name: string) => void controller.download(path, name);
+  return (
+    <div className="agent-chat-thread">
+      {store.hasMore && (
+        <div className="agent-chat-older">
+          <TkButton size="sm" variant="ghost" loading={store.historyLoading} onClick={() => void controller.loadOlder()}>
+            {t("agentChat.loadOlder")}
+          </TkButton>
+        </div>
+      )}
+      {!store.historyLoaded && store.historyLoading && <TkLoadingState size="inline" label={t("agentChat.loading")} />}
+      {messages.map((message) => (
+        <MessageRow key={message.id} message={message} onPreview={onPreview} onDownload={onDownload} />
+      ))}
+      {waiting && (
+        <div className="agent-chat-working" role="status">
+          <span className="tk-v1-spinner" aria-hidden="true" />
+          <span>{run?.state === "QUEUED" ? t("agentChat.queued") : t("agentChat.working")}</span>
+        </div>
+      )}
+      <div ref={endRef} />
+    </div>
+  );
+});

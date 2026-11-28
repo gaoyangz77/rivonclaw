@@ -16,6 +16,7 @@ import {
   ModuleIcon,
 } from "./components/icons.js";
 import { ChatPage } from "./pages/chat/ChatPage.js";
+import { AgentChatPage } from "./pages/agent-chat/AgentChatPage.js";
 import { ChannelsPage } from "./pages/channels/ChannelsPage.js";
 import { ExtrasPage } from "./pages/extras/ExtrasPage.js";
 import { KeyUsagePage } from "./pages/usage/KeyUsagePage.js";
@@ -78,6 +79,12 @@ export interface RouteEntry {
    * `[]` and gates that control with `hostSupports()` instead.
    */
   requires: readonly HostCapability[];
+  /**
+   * The route is served when the host has at least one of these (in addition to `requires`). For a
+   * route with one page per host kind: chat is the local OpenClaw chat on Desktop and the backend
+   * chat in the browser. Absent = no such condition.
+   */
+  requiresOneOf?: readonly HostCapability[];
   /** Navigation requires authentication */
   authRequired?: boolean;
   /** Always mounted, shown/hidden via CSS toggle (preserves component state) */
@@ -101,6 +108,14 @@ export interface RouteEntry {
    * This is job separation, not a security boundary: it only masks nav items.
    */
   scopes?: readonly GQL.PermissionScope[];
+}
+
+/**
+ * One nav item, one page per host kind: Desktop keeps the chat that runs on its local OpenClaw
+ * gateway; the browser host gets the chat that runs on the backend agent runner.
+ */
+function ChatRoute() {
+  return hostSupports("localGateway") ? <ChatPage /> : <AgentChatPage />;
 }
 
 /** Affiliate pages reserved for full Affiliate control (owner, Affiliate Supervisor). */
@@ -157,9 +172,10 @@ const PRODUCT_KNOWLEDGE_SCOPES: readonly GQL.PermissionScope[] = [
 export const ROUTES: RouteEntry[] = [
   {
     path: "/",
-    requires: ["localGateway"],
+    requires: [],
+    requiresOneOf: ["localGateway", "backendChat"],
     pageKey: "chat",
-    component: ChatPage,
+    component: ChatRoute,
     icon: <ChatIcon />,
     navLabelKey: "nav.chat",
     keepMounted: true,
@@ -484,8 +500,9 @@ export const ROUTES: RouteEntry[] = [
 export const VALID_PATHS = new Set(ROUTES.filter((r) => !r.internal).map((r) => r.path));
 
 /** Whether the installed host provides everything this route requires. */
-export function isRouteAvailableOnHost(route: Pick<RouteEntry, "requires">): boolean {
-  return hostSupports(...route.requires);
+export function isRouteAvailableOnHost(route: Pick<RouteEntry, "requires" | "requiresOneOf">): boolean {
+  if (!hostSupports(...route.requires)) return false;
+  return !route.requiresOneOf || route.requiresOneOf.some((capability) => hostSupports(capability));
 }
 
 /** Whether a URL path may be opened on this host: a known, non-internal route the host can serve. */

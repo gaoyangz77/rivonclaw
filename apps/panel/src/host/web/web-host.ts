@@ -1,5 +1,5 @@
 import { CLOUD_REST_PREFIX } from "@rivonclaw/core/api-contract";
-import type { HostAdapter, HostEventName } from "../host-adapter.js";
+import type { HostAdapter, HostCapability, HostEventName } from "../host-adapter.js";
 import { bootstrapEntities, type WebHostStore } from "./web-bootstrap.js";
 import {
   DELETION_MUTATION_MAP,
@@ -115,7 +115,7 @@ export function createWebHost(options: WebHostOptions): WebHost {
 
   return {
     kind: "web",
-    capabilities: new Set(),
+    capabilities: new Set<HostCapability>(["backendChat"]),
     stateFeed: "local",
     session,
 

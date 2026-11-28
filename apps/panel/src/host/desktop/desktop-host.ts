@@ -2,7 +2,7 @@ import { createHttpLink } from "@apollo/client";
 import { API, clientPath, type WorkspaceDescriptor } from "@rivonclaw/core/api-contract";
 import { fetchJson } from "../../api/client.js";
 import type { HostAdapter, HostCapability } from "../host-adapter.js";
-import { HOST_CAPABILITIES } from "../host-adapter.js";
+import { DESKTOP_MISSING_CAPABILITIES, HOST_CAPABILITIES } from "../host-adapter.js";
 import { createDesktopAuth } from "./desktop-auth.js";
 import { createDesktopEventStream } from "./event-stream.js";
 
@@ -17,7 +17,9 @@ import { createDesktopEventStream } from "./event-stream.js";
 export function createDesktopHost(
   options: { createEventSource?: (url: string) => EventSource } = {},
 ): HostAdapter {
-  const capabilities: ReadonlySet<HostCapability> = new Set(HOST_CAPABILITIES);
+  const capabilities: ReadonlySet<HostCapability> = new Set(
+    HOST_CAPABILITIES.filter((capability) => !DESKTOP_MISSING_CAPABILITIES.includes(capability)),
+  );
   return {
     kind: "desktop",
     capabilities,

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HttpLink } from "@apollo/client";
 import { API } from "@rivonclaw/core/api-contract";
-import { HOST_CAPABILITIES } from "../host-adapter.js";
+import { DESKTOP_MISSING_CAPABILITIES, HOST_CAPABILITIES } from "../host-adapter.js";
 import { createDesktopHost } from "./desktop-host.js";
 
 class FakeEventSource {
@@ -32,10 +32,14 @@ afterEach(() => {
 });
 
 describe("Desktop host", () => {
-  it("is the desktop kind and provides every capability", () => {
+  it("is the desktop kind and provides every capability except the ones it does not have yet", () => {
     const host = createDesktopHost();
     expect(host.kind).toBe("desktop");
-    for (const capability of HOST_CAPABILITIES) expect(host.capabilities.has(capability)).toBe(true);
+    for (const capability of HOST_CAPABILITIES) {
+      expect(host.capabilities.has(capability)).toBe(!DESKTOP_MISSING_CAPABILITIES.includes(capability));
+    }
+    // Desktop keeps the local OpenClaw chat until its backend chat relay lands.
+    expect(host.capabilities.has("backendChat")).toBe(false);
   });
 
   it("opens no connection until something subscribes, then exactly one to /api/events", () => {

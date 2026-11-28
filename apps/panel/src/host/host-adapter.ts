@@ -56,7 +56,15 @@ export const HOST_CAPABILITIES = [
   "mediaCache",
   /** The pixel office overlay and screensaver, fed by Desktop's scene stream. */
   "office",
+  /**
+   * Chat that runs on the backend agent runner (`agentChat*` GraphQL, ADR-123 phase 4). The web host
+   * has it; Desktop keeps the local OpenClaw chat until its relay lands (phase 3).
+   */
+  "backendChat",
 ] as const;
+
+/** Capabilities the Desktop host does not provide yet; everything else in {@link HOST_CAPABILITIES} it does. */
+export const DESKTOP_MISSING_CAPABILITIES: readonly HostCapability[] = ["backendChat"];
 
 export type HostCapability = (typeof HOST_CAPABILITIES)[number];
 
@@ -78,6 +86,8 @@ export const HOST_SHARED_EVENTS = [
   "affiliate-escalation-changed",
   "affiliate-action-proposal-changed",
   "affiliate-outreach-account-connected",
+  /** One event of a backend chat run (`agentChatEvents`); the payload is a `GQL.AgentChatEvent`. */
+  "agent-chat-event",
 ] as const;
 
 /** Events that only exist while Desktop runs; a host without Desktop never emits them. */

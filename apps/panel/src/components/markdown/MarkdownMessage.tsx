@@ -2,6 +2,7 @@ import { useCallback, useState, type ReactElement, type ReactNode } from "react"
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import "./MarkdownMessage.css";
 
 /** Extract plain text from React children (recursively). */
 function extractChildText(node: ReactNode): string {

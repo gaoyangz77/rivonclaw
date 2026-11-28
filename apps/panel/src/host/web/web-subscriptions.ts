@@ -19,6 +19,14 @@ import type { WebHostStore } from "./web-bootstrap.js";
 const AFFILIATE_WORKBENCH_CHANGED_SUBSCRIPTION =
   "subscription AffiliateWorkbenchChanged { affiliateWorkbenchChanged { creatorRelationshipId shopIds } }";
 
+/** Every field the chat page reads from a backend chat event; kept in step with `AgentChatEvent` by `agent-chat-queries-schema.test.ts`. */
+export const AGENT_CHAT_EVENTS_SUBSCRIPTION = `subscription AgentChatEvents {
+  agentChatEvents {
+    sessionId runId sequence type text toolName toolCallId success outcome errorClass
+    files { path name sizeBytes contentType }
+  }
+}`;
+
 type Emit = (event: HostEventName, payload: unknown) => void;
 
 interface SubscriptionSpec {
@@ -101,6 +109,11 @@ export const SUBSCRIPTION_SPECS: SubscriptionSpec[] = [
     field: "affiliateEscalationChanged",
     query: AFFILIATE_ESCALATION_CHANGED_SUBSCRIPTION,
     handle: (change, { emit }) => emit("affiliate-escalation-changed", { change }),
+  },
+  {
+    field: "agentChatEvents",
+    query: AGENT_CHAT_EVENTS_SUBSCRIPTION,
+    handle: (event, { emit }) => emit("agent-chat-event", event),
   },
 ];
 

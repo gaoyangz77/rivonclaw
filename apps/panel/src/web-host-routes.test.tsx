@@ -71,7 +71,9 @@ function emptyAnswer(body: string) {
     if (definition.kind !== "OperationDefinition") continue;
     for (const selection of definition.selectionSet.selections) {
       const field = selection as FieldNode;
-      data[field.alias?.value ?? field.name.value] = [];
+      // Fields whose answer is an object with a list inside, not a list.
+      data[field.alias?.value ?? field.name.value] =
+        field.name.value === "agentChatSessions" ? { sessions: [], nextCursor: null } : [];
     }
   }
   return { data };

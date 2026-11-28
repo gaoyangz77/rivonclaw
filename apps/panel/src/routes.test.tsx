@@ -9,7 +9,7 @@ import {
 } from "./routes.js";
 import { HOST_CAPABILITIES } from "./host/host-adapter.js";
 import { getHost, installHost } from "./host/index.js";
-import type { HostAdapter } from "./host/index.js";
+import type { HostAdapter, HostCapability } from "./host/index.js";
 import { canSeeRoute } from "./lib/permission-scope.js";
 import { selectSidebarRoutes } from "./layout/sidebar-navigation.js";
 
@@ -334,9 +334,9 @@ describe("host requirements", () => {
 });
 
 describe("routes on a host with no Desktop capability (the web host)", () => {
-  function withWebHost<T>(run: () => T): T {
+  function withHost<T>(capabilities: HostCapability[], run: () => T): T {
     const desktop = getHost();
-    installHost({ ...desktop, kind: "web", capabilities: new Set() } as HostAdapter);
+    installHost({ ...desktop, kind: "web", capabilities: new Set(capabilities) } as HostAdapter);
     try {
       return run();
     } finally {
@@ -344,11 +344,11 @@ describe("routes on a host with no Desktop capability (the web host)", () => {
     }
   }
 
-  it("serves exactly the routes that need no capability", () => {
-    const served = withWebHost(() =>
-      ROUTES.filter((r) => isRouteAvailableOnHost(r)).map((r) => r.path),
+  it("serves exactly the routes that need no capability, and no chat without a chat capability", () => {
+    const served = withHost([], () => ROUTES.filter((r) => isRouteAvailableOnHost(r)).map((r) => r.path));
+    expect(served).toEqual(
+      ROUTES.filter((r) => r.requires.length === 0 && !r.requiresOneOf).map((r) => r.path),
     );
-    expect(served).toEqual(ROUTES.filter((r) => r.requires.length === 0).map((r) => r.path));
     expect(served).toContain("/commerce/shops");
     expect(served).toContain("/commerce/affiliate/campaigns");
     expect(served).toContain("/account/profile");
@@ -356,11 +356,21 @@ describe("routes on a host with no Desktop capability (the web host)", () => {
     expect(served).not.toContain("/connections/channels");
   });
 
-  it("lands on a page the host can serve, never on the chat page", () => {
-    withWebHost(() => {
+  it("serves the chat page on the nav item Desktop uses, when the host runs chat on the backend", () => {
+    const served = withHost(["backendChat"], () => ROUTES.filter((r) => isRouteAvailableOnHost(r)).map((r) => r.path));
+    expect(served).toContain("/");
+    expect(served).not.toContain("/connections/channels");
+    expect(ROUTES.filter((r) => r.path === "/")).toHaveLength(1);
+  });
+
+  it("lands on the chat page only when the host has one", () => {
+    withHost([], () => {
       expect(resolveLandingPath([GQL.PermissionScope.Chat])).toBe("/account/profile");
       expect(resolveLandingPath([GQL.PermissionScope.Chat, GQL.PermissionScope.Ads])).toBe("/commerce/ads");
       expect(resolveLandingPath([])).toBe("/account/profile");
+    });
+    withHost(["backendChat"], () => {
+      expect(resolveLandingPath([GQL.PermissionScope.Chat])).toBe("/");
     });
     expect(resolveLandingPath([GQL.PermissionScope.Chat])).toBe("/");
     expect(resolveLandingPath([])).toBe(FALLBACK_LANDING_PATH);

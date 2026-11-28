@@ -1,0 +1,131 @@
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { TkAlert, TkButton, TkLoadingState, TkModal, TkTableFrame, TkTabs } from "../../../components/design-system/index.js";
+import { MarkdownMessage } from "../../../components/markdown/MarkdownMessage.js";
+import { MAX_PREVIEW_ROWS, type PreviewContent, type PreviewSheet } from "../agent-chat-preview.js";
+import { useAgentChatController } from "../AgentChatProvider.js";
+
+type State =
+  | { status: "loading" }
+  | { status: "failed"; message: string }
+  | { status: "ready"; content: PreviewContent };
+
+function SheetTable({ sheet }: { sheet: PreviewSheet }) {
+  const { t } = useTranslation();
+  const [head, ...body] = sheet.rows;
+  return (
+    <div className="agent-chat-sheet">
+      <TkTableFrame compact>
+        <table className="agent-chat-table">
+          {head && (
+            <thead>
+              <tr>
+                {head.map((cell, column) => (
+                  <th key={column}>{cell}</th>
+                ))}
+              </tr>
+            </thead>
+          )}
+          <tbody>
+            {body.map((row, index) => (
+              <tr key={index}>
+                {row.map((cell, column) => (
+                  <td key={column}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TkTableFrame>
+      {sheet.truncated && <p className="agent-chat-preview-note">{t("agentChat.preview.truncated", { count: MAX_PREVIEW_ROWS })}</p>}
+    </div>
+  );
+}
+
+function PreviewBody({ name, content }: { name: string; content: PreviewContent }) {
+  const { t } = useTranslation();
+  const [sheetIndex, setSheetIndex] = useState(0);
+  switch (content.kind) {
+    case "image":
+      return <img className="agent-chat-preview-image" src={content.url} alt={name} />;
+    case "pdf":
+      return <iframe className="agent-chat-preview-frame" src={content.url} title={name} />;
+    case "markdown":
+      return (
+        <div className="agent-chat-markdown">
+          <MarkdownMessage text={content.text} />
+        </div>
+      );
+    case "text":
+    case "json":
+      return <pre className="agent-chat-preview-text">{content.text}</pre>;
+    case "table": {
+      const sheet = content.sheets[Math.min(sheetIndex, content.sheets.length - 1)];
+      return (
+        <>
+          {content.sheets.length > 1 && (
+            <TkTabs
+              label={t("agentChat.preview.sheets")}
+              value={String(sheetIndex)}
+              onChange={(value) => setSheetIndex(Number(value))}
+              items={content.sheets.map((item, index) => ({ id: String(index), label: item.name }))}
+              scrollable
+            />
+          )}
+          {sheet && <SheetTable sheet={sheet} />}
+        </>
+      );
+    }
+    case "download":
+      return (
+        <TkAlert tone="info">
+          {content.reason === "too-large" ? t("agentChat.preview.tooLarge") : t("agentChat.preview.unsupported")}
+        </TkAlert>
+      );
+  }
+}
+
+/** The window a file opens in: what the file is decides how it is drawn; the download is always there. */
+export function FilePreviewModal({ file, onClose }: { file: { path: string; name: string } | null; onClose: () => void }) {
+  const { t } = useTranslation();
+  const controller = useAgentChatController();
+  const [state, setState] = useState<State>({ status: "loading" });
+  const path = file?.path ?? null;
+
+  useEffect(() => {
+    if (!path) return;
+    let current = true;
+    setState({ status: "loading" });
+    controller
+      .preview(path)
+      .then((loaded) => current && setState({ status: "ready", content: loaded.content }))
+      .catch((error: unknown) => current && setState({ status: "failed", message: error instanceof Error ? error.message : String(error) }));
+    return () => {
+      current = false;
+    };
+  }, [controller, path]);
+
+  return (
+    <TkModal isOpen={file !== null} onClose={onClose} title={file?.name ?? ""} maxWidth={960}>
+      <div className="agent-chat-preview">
+        {state.status === "loading" && <TkLoadingState size="inline" label={t("agentChat.preview.loading")} />}
+        {state.status === "failed" && (
+          <TkAlert tone="danger" title={t("agentChat.preview.failed")}>
+            {state.message}
+          </TkAlert>
+        )}
+        {state.status === "ready" && file && <PreviewBody name={file.name} content={state.content} />}
+      </div>
+      {file && (
+        <div className="tk-v1-modal-actions">
+          <TkButton variant="secondary" onClick={() => void controller.download(file.path, file.name)}>
+            {t("agentChat.file.download")}
+          </TkButton>
+          <TkButton variant="primary" onClick={onClose}>
+            {t("agentChat.preview.close")}
+          </TkButton>
+        </div>
+      )}
+    </TkModal>
+  );
+}

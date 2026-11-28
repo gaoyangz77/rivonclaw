@@ -1,0 +1,262 @@
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import "../../i18n/index.js";
+import type { AgentChatApi, AgentChatEvent, AgentChatMessage, AgentChatSessionInfo } from "../../api/agent-chat.js";
+import type { HostEventName } from "../../host/index.js";
+import type { PreviewContent } from "./agent-chat-preview.js";
+import { AgentChatServices } from "./AgentChatProvider.js";
+import { AgentChatPageView } from "./AgentChatPage.js";
+import { FilePreviewModal } from "./components/FilePreviewModal.js";
+import { AgentChatController } from "./controllers/AgentChatController.js";
+import { createAgentChatStore } from "./store/agent-chat-store.js";
+
+const NOW = "2026-11-28T10:00:00.000Z";
+
+beforeEach(() => {
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { value: vi.fn(), writable: true, configurable: true });
+});
+afterEach(() => vi.restoreAllMocks());
+
+function session(id: string, title: string, overrides: Partial<AgentChatSessionInfo> = {}): AgentChatSessionInfo {
+  return { id, title, pinned: false, archivedAt: null, lastMessageAt: NOW, createdAt: NOW, updatedAt: NOW, ...overrides };
+}
+function message(id: string, runId: string, role: AgentChatMessage["role"], text: string, overrides: Partial<AgentChatMessage> = {}): AgentChatMessage {
+  return { id, runId, role, text, files: [], status: "COMPLETED", createdAt: NOW, ...overrides } as AgentChatMessage;
+}
+function event(sequence: number, type: AgentChatEvent["type"], extra: Partial<AgentChatEvent> = {}): AgentChatEvent {
+  return { sessionId: "s1", runId: "r1", sequence, type, ...extra } as AgentChatEvent;
+}
+
+async function mountPage(overrides: Partial<AgentChatApi> = {}) {
+  const handlers = new Set<(payload: unknown) => void>();
+  const events = {
+    subscribe(name: HostEventName, handler: (payload: unknown) => void) {
+      if (name === "agent-chat-event") handlers.add(handler);
+      return () => handlers.delete(handler);
+    },
+  };
+  const api = {
+    listSessions: vi.fn(async () => ({ sessions: [session("s1", "Quarterly review"), session("s2", "Pricing ideas", { lastMessageAt: "2026-11-27T10:00:00.000Z" })], nextCursor: null })),
+    createSession: vi.fn(),
+    renameSession: vi.fn(async (id: string, title: string) => session(id, title)),
+    setPinned: vi.fn(async (id: string, pinned: boolean) => session(id, "Quarterly review", { pinned })),
+    setArchived: vi.fn(),
+    deleteSession: vi.fn(async () => undefined),
+    history: vi.fn(async () => ({
+      messages: [message("r0:1", "r0", "USER", "What sold best?"), message("r0:2", "r0", "ASSISTANT", "**Candles** led the month.")],
+      hasMore: false,
+      nextBefore: null,
+      activeRun: null,
+    })),
+    runEvents: vi.fn(async () => []),
+    send: vi.fn(async ({ sessionId }: { sessionId: string }) => ({ runId: "r1", replayed: false, session: session(sessionId, "Quarterly review") })),
+    abort: vi.fn(async () => "ABORT_REQUESTED" as const),
+    upload: vi.fn(async (sessionId: string, file: File) => ({ path: `uploads/${sessionId}/${file.name}`, name: file.name, sizeBytes: file.size, contentType: "text/csv" })),
+    preview: vi.fn(async (path: string) => ({
+      file: { path, name: "chart.png", sizeBytes: 10, contentType: "image/png", previewKind: "IMAGE" },
+      url: "https://signed.example/chart.png",
+    })),
+    downloadUrl: vi.fn(async () => "https://signed.example/download"),
+    ...overrides,
+  } as unknown as AgentChatApi;
+  const store = createAgentChatStore();
+  const controller = new AgentChatController({ store, api, events, newId: (() => { let n = 0; return () => `id${++n}`; })(), timeZone: () => "UTC", reportError: () => {} });
+  const { container } = render(
+    <AgentChatServices store={store} controller={controller}>
+      <AgentChatPageView />
+    </AgentChatServices>,
+  );
+  await act(async () => {
+    await controller.start();
+  });
+  const live = (e: AgentChatEvent) => act(async () => handlers.forEach((handler) => handler(e)));
+  return { api, store, controller, live, container };
+}
+
+describe("AgentChatPage", () => {
+  it("lists the chats and shows the open chat, with Markdown rendered and no model or run controls", async () => {
+    const { container } = await mountPage();
+    expect(screen.getByRole("button", { name: "Quarterly review" }).getAttribute("aria-current")).toBe("true");
+    expect(screen.getByRole("button", { name: "Pricing ideas" })).toBeTruthy();
+    expect(await screen.findByText("What sold best?")).toBeTruthy();
+    expect(screen.getByText("Candles").tagName).toBe("STRONG");
+    // The status bar of the old page (run profile, thinking level, context meter, model) is not here.
+    expect(container.querySelector("select")).toBeNull();
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.queryByText(/thinking|context|model/i)).toBeNull();
+  });
+
+  it("sends with Enter, streams the reply, shows tool activity and a produced file, and ends cleanly", async () => {
+    const user = userEvent.setup();
+    const { api, live } = await mountPage();
+    await screen.findByText("What sold best?");
+
+    await user.type(screen.getByRole("textbox"), "Make a stock sheet{Enter}");
+    await waitFor(() => expect(api.send).toHaveBeenCalledWith(expect.objectContaining({ sessionId: "s1", text: "Make a stock sheet" })));
+    expect(await screen.findByText("Make a stock sheet")).toBeTruthy();
+    // While the reply is going the person can stop it, and cannot send another.
+    expect(await screen.findByRole("button", { name: "Stop" })).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Send" }) as HTMLButtonElement).disabled).toBe(true);
+
+    await live(event(1, "TEXT_TOKEN", { text: "Let me build" }));
+    await live(event(2, "TEXT_TOKEN", { text: " that." }));
+    expect(screen.getByText("Let me build that.")).toBeTruthy();
+    await live(event(3, "TEXT_DELTA", { text: "Let me build that." }));
+    await live(event(4, "TOOL_START", { toolName: "write_file", toolCallId: "c1" }));
+    expect(screen.getByTestId("agent-chat-tool").textContent).toContain("Running write_file");
+    await live(
+      event(5, "TOOL_END", {
+        toolName: "write_file",
+        toolCallId: "c1",
+        success: true,
+        files: [{ path: "outputs/stock.xlsx", name: "stock.xlsx", sizeBytes: 2048, contentType: "application/octet-stream" }],
+      }),
+    );
+    const tool = screen.getByTestId("agent-chat-tool");
+    expect(tool.textContent).toContain("Ran write_file");
+    expect(within(tool).getByText("stock.xlsx")).toBeTruthy();
+    expect(within(tool).getByText("2.0 KB")).toBeTruthy();
+
+    await user.click(within(tool).getByRole("button", { name: "Download" }));
+    await waitFor(() => expect(api.downloadUrl).toHaveBeenCalledWith("outputs/stock.xlsx"));
+
+    await live(event(6, "FINAL", { text: "Let me build that.", outcome: "REPLIED" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Stop" })).toBeNull());
+  });
+
+  it("stops a reply from the Stop button", async () => {
+    const user = userEvent.setup();
+    const { api, live } = await mountPage();
+    await screen.findByText("What sold best?");
+    await user.type(screen.getByRole("textbox"), "go{Enter}");
+    await live(event(1, "TEXT_TOKEN", { text: "Working" }));
+    await user.click(await screen.findByRole("button", { name: "Stop" }));
+    await waitFor(() => expect(api.abort).toHaveBeenCalledWith("r1"));
+    await live(event(2, "FINAL", { outcome: "ABORTED" }));
+    expect(await screen.findByText("Stopped before the reply was finished.")).toBeTruthy();
+  });
+
+  it("attaches a file, uploads it into the chat, and sends its path with the message", async () => {
+    const user = userEvent.setup();
+    const { api } = await mountPage();
+    await screen.findByText("What sold best?");
+
+    fireEvent.change(screen.getByTestId("agent-chat-file-input"), { target: { files: [new File(["a,b"], "sales.csv", { type: "text/csv" })] } });
+    await waitFor(() => expect(api.upload).toHaveBeenCalledWith("s1", expect.objectContaining({ name: "sales.csv" })));
+    expect(await screen.findByText("sales.csv")).toBeTruthy();
+
+    await user.type(screen.getByRole("textbox"), "summarize{Enter}");
+    await waitFor(() => expect(api.send).toHaveBeenCalledWith(expect.objectContaining({ text: "summarize", attachmentPaths: ["uploads/s1/sales.csv"] })));
+  });
+
+  it("opens a chat, pins it from its menu, and deletes after confirming", async () => {
+    const user = userEvent.setup();
+    const { api, store } = await mountPage();
+    await screen.findByText("What sold best?");
+
+    await user.click(screen.getAllByRole("button", { name: "Chat actions" })[0]);
+    await user.click(await screen.findByRole("menuitem", { name: "Pin" }));
+    await waitFor(() => expect(api.setPinned).toHaveBeenCalledWith("s1", true));
+
+    await user.click(screen.getAllByRole("button", { name: "Chat actions" })[0]);
+    await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    expect(await screen.findByText(/will be deleted/)).toBeTruthy();
+    expect(api.deleteSession).not.toHaveBeenCalled();
+    const dialog = screen.getByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(api.deleteSession).toHaveBeenCalledWith("s1"));
+    await waitFor(() => expect(store.sessions.map((s) => s.id)).toEqual(["s2"]));
+  });
+
+  it("says what failed, and lets the person dismiss it", async () => {
+    const user = userEvent.setup();
+    const { store } = await mountPage({ send: vi.fn(async () => Promise.reject(new Error("quota"))) });
+    await screen.findByText("What sold best?");
+    await user.type(screen.getByRole("textbox"), "hi{Enter}");
+    expect(await screen.findByText("Your message was not sent")).toBeTruthy();
+    expect(screen.getByText("quota")).toBeTruthy();
+    // The draft stays for another try.
+    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("hi");
+    await user.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(store.error).toBeNull();
+  });
+});
+
+describe("FilePreviewModal", () => {
+  async function previewing(content: PreviewContent) {
+    const store = createAgentChatStore();
+    const controller = new AgentChatController({ store, api: {} as AgentChatApi, events: { subscribe: () => () => {} } });
+    vi.spyOn(controller, "preview").mockResolvedValue({ name: "f", contentType: "x/y", content });
+    render(
+      <AgentChatServices store={store} controller={controller}>
+        <FilePreviewModal file={{ path: "outputs/f", name: "f" }} onClose={() => {}} />
+      </AgentChatServices>,
+    );
+    return controller;
+  }
+
+  it("shows an image", async () => {
+    await previewing({ kind: "image", url: "https://signed.example/a.png" });
+    expect((await screen.findByRole("img", { name: "f" })).getAttribute("src")).toBe("https://signed.example/a.png");
+  });
+
+  it("shows a PDF in a frame", async () => {
+    await previewing({ kind: "pdf", url: "https://signed.example/a.pdf" });
+    expect((await screen.findByTitle("f")).getAttribute("src")).toBe("https://signed.example/a.pdf");
+  });
+
+  it("shows plain text and JSON as text", async () => {
+    await previewing({ kind: "text", text: "just words" });
+    expect(await screen.findByText("just words")).toBeTruthy();
+    cleanup();
+    await previewing({ kind: "json", text: '{\n  "a": 1\n}' });
+    expect(await screen.findByText(/"a": 1/)).toBeTruthy();
+  });
+
+  it("renders Markdown", async () => {
+    await previewing({ kind: "markdown", text: "# Plan\n\n- first\n- second" });
+    expect(await screen.findByRole("heading", { name: "Plan" })).toBeTruthy();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("draws a CSV as a table with its header row", async () => {
+    await previewing({ kind: "table", sheets: [{ name: "f", rows: [["sku", "qty"], ["A-1", "3"]], truncated: false }] });
+    expect(await screen.findByRole("columnheader", { name: "sku" })).toBeTruthy();
+    expect(screen.getByRole("cell", { name: "A-1" })).toBeTruthy();
+  });
+
+  it("draws an xlsx workbook with one tab per sheet and a note when rows were left out", async () => {
+    const user = userEvent.setup();
+    await previewing({
+      kind: "table",
+      sheets: [
+        { name: "Stock", rows: [["sku"], ["A-1"]], truncated: true },
+        { name: "Totals", rows: [["total"], ["8"]], truncated: false },
+      ],
+    });
+    expect(await screen.findByRole("cell", { name: "A-1" })).toBeTruthy();
+    expect(screen.getByText(/Showing the first 500 rows/)).toBeTruthy();
+    await user.click(screen.getByRole("tab", { name: "Totals" }));
+    expect(screen.getByRole("cell", { name: "8" })).toBeTruthy();
+  });
+
+  it("offers only the download for a file it cannot show", async () => {
+    await previewing({ kind: "download", reason: "unsupported" });
+    expect(await screen.findByText(/cannot be previewed here/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Download" })).toBeTruthy();
+  });
+
+  it("says when the file could not be opened", async () => {
+    const store = createAgentChatStore();
+    const controller = new AgentChatController({ store, api: {} as AgentChatApi, events: { subscribe: () => () => {} } });
+    vi.spyOn(controller, "preview").mockRejectedValue(new Error("403"));
+    render(
+      <AgentChatServices store={store} controller={controller}>
+        <FilePreviewModal file={{ path: "outputs/f", name: "f" }} onClose={() => {}} />
+      </AgentChatServices>,
+    );
+    expect(await screen.findByText("The file could not be opened")).toBeTruthy();
+    expect(screen.getByText("403")).toBeTruthy();
+  });
+});
