@@ -6052,6 +6052,15 @@ export interface AffiliateWorkspacePayload {
   searchRuns: Array<CreatorSearchRun>;
 }
 
+/** What an abort request did to a run */
+export const AgentAbortDisposition = {
+  AbortedQueued: "ABORTED_QUEUED",
+  AbortRequested: "ABORT_REQUESTED",
+  AlreadyFinished: "ALREADY_FINISHED",
+} as const;
+
+export type AgentAbortDisposition =
+  (typeof AgentAbortDisposition)[keyof typeof AgentAbortDisposition];
 /** CS settings shared by AI and Panel. For AI updates, updateMask selects the only fields to write; masked null clears optional text/device fields, while masked booleans require true/false. Panel/legacy updates keep null values unchanged and use empty strings to clear optional text/device fields. */
 export interface AgentCsSettingsInput {
   /** Store instructions. When selected by updateMask, null or empty string clears them. Otherwise unchanged. */
@@ -6098,6 +6107,117 @@ export interface AgentCsSettingsInput {
   unpaidOrderReachoutStages?: InputMaybe<Array<UnpaidOrderReachoutStageInput>>;
 }
 
+/** The run still going in a chat session. Resume it with agentChatRunEvents and agentChatEvents. */
+export interface AgentChatActiveRun {
+  /** The last event sequence published so far: read events after it. */
+  lastSequence: Scalars["Int"]["output"];
+  runId: Scalars["ID"]["output"];
+  state: AgentChatRunState;
+}
+
+/** One event of a chat run. Sequences are gap-free per run. */
+export interface AgentChatEvent {
+  errorClass?: Maybe<AgentRunErrorClass>;
+  /** TOOL_END: the workspace files the tool produced. */
+  files?: Maybe<Array<AgentChatFile>>;
+  outcome?: Maybe<AgentRunOutcome>;
+  runId: Scalars["ID"]["output"];
+  sequence: Scalars["Int"]["output"];
+  sessionId: Scalars["ID"]["output"];
+  success?: Maybe<Scalars["Boolean"]["output"]>;
+  /** TEXT_TOKEN: a fragment; TEXT_DELTA: the whole text of one model turn; FINAL: the final text. */
+  text?: Maybe<Scalars["String"]["output"]>;
+  toolCallId?: Maybe<Scalars["String"]["output"]>;
+  toolName?: Maybe<Scalars["String"]["output"]>;
+  type: AgentRunEventType;
+}
+
+/** A file of the account's workspace that a chat message or tool produced or referred to. */
+export interface AgentChatFile {
+  contentType: Scalars["String"]["output"];
+  name: Scalars["String"]["output"];
+  /** Workspace path; open it with workspaceFilePreview or workspaceFileDownloadUrl. */
+  path: Scalars["String"]["output"];
+  /** Known for files a tool just wrote; absent for the rest. */
+  sizeBytes?: Maybe<Scalars["Float"]["output"]>;
+}
+
+export interface AgentChatHistory {
+  activeRun?: Maybe<AgentChatActiveRun>;
+  hasMore: Scalars["Boolean"]["output"];
+  /** Oldest first. */
+  messages: Array<AgentChatMessage>;
+  /** Pass as `before` to get the turns before these. */
+  nextBefore?: Maybe<Scalars["String"]["output"]>;
+}
+
+/** One message of a chat, normalized from the agent transcript and its runs. */
+export interface AgentChatMessage {
+  createdAt: Scalars["DateTimeISO"]["output"];
+  /** Set on the message of a turn that failed. */
+  errorClass?: Maybe<AgentRunErrorClass>;
+  files: Array<AgentChatFile>;
+  id: Scalars["ID"]["output"];
+  role: AgentChatMessageRole;
+  /** The run (one user message and the agent's whole answer) this message belongs to. */
+  runId: Scalars["ID"]["output"];
+  status: AgentChatMessageStatus;
+  /** Empty for a tool call. */
+  text: Scalars["String"]["output"];
+  /** TOOL messages: the tool that ran. */
+  toolName?: Maybe<Scalars["String"]["output"]>;
+}
+
+/** Who a chat message is from */
+export const AgentChatMessageRole = {
+  Assistant: "ASSISTANT",
+  Tool: "TOOL",
+  User: "USER",
+} as const;
+
+export type AgentChatMessageRole = (typeof AgentChatMessageRole)[keyof typeof AgentChatMessageRole];
+/** How a chat message ended */
+export const AgentChatMessageStatus = {
+  Aborted: "ABORTED",
+  Completed: "COMPLETED",
+  Failed: "FAILED",
+} as const;
+
+export type AgentChatMessageStatus =
+  (typeof AgentChatMessageStatus)[keyof typeof AgentChatMessageStatus];
+/** State of the run still going in a chat session */
+export const AgentChatRunState = {
+  Active: "ACTIVE",
+  Queued: "QUEUED",
+} as const;
+
+export type AgentChatRunState = (typeof AgentChatRunState)[keyof typeof AgentChatRunState];
+export interface AgentChatSendResult {
+  /** True when the idempotency key had already started this run: nothing new was sent. */
+  replayed: Scalars["Boolean"]["output"];
+  runId: Scalars["ID"]["output"];
+  /** The session after the send (its title is set by the first message). */
+  session: AgentChatSessionInfo;
+}
+
+/** One chat of the signed-in person. */
+export interface AgentChatSessionInfo {
+  archivedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  createdAt: Scalars["DateTimeISO"]["output"];
+  id: Scalars["ID"]["output"];
+  lastMessageAt: Scalars["DateTimeISO"]["output"];
+  pinned: Scalars["Boolean"]["output"];
+  /** Empty until the first message names the chat. */
+  title: Scalars["String"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+}
+
+export interface AgentChatSessionPage {
+  /** Pass as `cursor` to get the next page. */
+  nextCursor?: Maybe<Scalars["String"]["output"]>;
+  sessions: Array<AgentChatSessionInfo>;
+}
+
 /** One Product Knowledge record as returned to an Agent. In list results the three Markdown fields are null and bindings/media are empty; the per-section character counts are always populated. */
 export interface AgentProductKnowledgeItem {
   /** Number of products bound to this record. */
@@ -6137,6 +6257,45 @@ export interface AgentProductKnowledgePage {
   totalCount: Scalars["Int"]["output"];
 }
 
+/** Why an agent run failed */
+export const AgentRunErrorClass = {
+  Internal: "INTERNAL",
+  LeaseExpired: "LEASE_EXPIRED",
+  ModelError: "MODEL_ERROR",
+  ModelResourceExhausted: "MODEL_RESOURCE_EXHAUSTED",
+  NoActiveSubscription: "NO_ACTIVE_SUBSCRIPTION",
+  NoText: "NO_TEXT",
+  QuotaExceeded: "QUOTA_EXCEEDED",
+  RunTimeout: "RUN_TIMEOUT",
+  SkillBundleMismatch: "SKILL_BUNDLE_MISMATCH",
+  ToolError: "TOOL_ERROR",
+  ToolUnavailable: "TOOL_UNAVAILABLE",
+} as const;
+
+export type AgentRunErrorClass = (typeof AgentRunErrorClass)[keyof typeof AgentRunErrorClass];
+/** Kind of an agent run event */
+export const AgentRunEventType = {
+  Error: "ERROR",
+  Final: "FINAL",
+  LifecycleEnd: "LIFECYCLE_END",
+  TextDelta: "TEXT_DELTA",
+  TextToken: "TEXT_TOKEN",
+  ToolEnd: "TOOL_END",
+  ToolStart: "TOOL_START",
+} as const;
+
+export type AgentRunEventType = (typeof AgentRunEventType)[keyof typeof AgentRunEventType];
+/** How an agent run ended */
+export const AgentRunOutcome = {
+  Aborted: "ABORTED",
+  Coalesced: "COALESCED",
+  Failed: "FAILED",
+  NoReply: "NO_REPLY",
+  Replied: "REPLIED",
+  Superseded: "SUPERSEDED",
+} as const;
+
+export type AgentRunOutcome = (typeof AgentRunOutcome)[keyof typeof AgentRunOutcome];
 /** Explicitly assign or clear one editable shop warehouse mapping. */
 export interface AgentShopWarehouseMappingInput {
   /** Required intent: SET assigns warehouseId; CLEAR removes the mapping. */
@@ -12959,6 +13118,8 @@ export const ModuleId = {
 
 export type ModuleId = (typeof ModuleId)[keyof typeof ModuleId];
 export interface Mutation {
+  /** Stop a run: a queued one never runs, a running one is stopped and keeps what it had said. */
+  abortAgentChatRun: AgentAbortDisposition;
   ackAffiliateEscalationNotification: Scalars["Boolean"]["output"];
   activateExpertKnowledgeRelease: ExpertKnowledgeRelease;
   /** Admin-only: probe the target user's currently online desktop clients. The backend publishes a short-lived request over GraphQL subscriptions and returns devices that respond before timeoutMs. */
@@ -12984,6 +13145,8 @@ export interface Mutation {
   archiveAffiliateRegionAdmin: AffiliateRegionAdminProfile;
   /** Archive a team lead. Its team stops counting for its former ancestors; its children keep their parent id until an admin re-parents them. */
   archiveAffiliateTeamLead: AffiliateTeamLeadProfile;
+  /** Archive a chat, or bring it back with archived: false. Sending a message also brings it back. */
+  archiveAgentChatSession: AgentChatSessionInfo;
   archiveProductKnowledge: ProductKnowledge;
   assignAffiliateBusinessDeveloper: AffiliateCreatorRelationship;
   assignAffiliateEmailAccount: EmailAccountBinding;
@@ -13021,6 +13184,7 @@ export interface Mutation {
   createAffiliateOpenCollaboration: CreateAffiliateOpenCollaborationPayload;
   /** Create a TikTok Target Collaboration and immediately project its Provider detail. */
   createAffiliateTargetCollaboration: CreateAffiliateTargetCollaborationPayload;
+  createAgentChatSession: AgentChatSessionInfo;
   /** Create a seller-scoped manual tag. Staff only; the Agent may only select one. */
   createCreatorManualTag: CreatorManualTag;
   createDesktopToWebLogin: DesktopToWebLoginStart;
@@ -13084,6 +13248,8 @@ export interface Mutation {
   deleteAffiliateApprovalPolicy: Scalars["Boolean"]["output"];
   /** Delete an empty draft Campaign that has no execution, Creator, or delivery history. */
   deleteAffiliateCampaignDraft: Scalars["Boolean"]["output"];
+  /** Delete a chat: its running work is stopped and it disappears from every list. */
+  deleteAgentChatSession: Scalars["Boolean"]["output"];
   /** Delete a seller-scoped manual tag and every reference to it: the tag is detached from every Creator relationship carrying it, removed from every approval policy condition, and any policy left with an empty positive tag condition is disabled rather than silently widened to every Creator. Staff only; the Agent may only select a tag. */
   deleteCreatorManualTag: DeleteCreatorManualTagResult;
   deleteExpertConversation: Scalars["Boolean"]["output"];
@@ -13255,6 +13421,7 @@ export interface Mutation {
   removeCreatorRelationshipSystemTag: AffiliateCreatorRelationship;
   /** Detach a manual tag from a Creator relationship. Idempotent. */
   removeCreatorRelationshipTag: AffiliateCreatorRelationship;
+  renameAgentChatSession: AgentChatSessionInfo;
   /** Rename a seller-scoped manual tag, or change whether it is sensitive. */
   renameCreatorManualTag: CreatorManualTag;
   renameExpertConversation: ExpertConversation;
@@ -13297,6 +13464,8 @@ export interface Mutation {
   sendAffiliateCampaignInvitation: SendAffiliateCreatorMessagePayload;
   /** Send a human-authored affiliate creator message from the CreatorRelationship workspace. */
   sendAffiliateCreatorMessage: SendAffiliateCreatorMessagePayload;
+  /** Send a message. Attachments are workspace files under uploads/ or outputs/ (upload with POST /api/workspace/uploads). A repeated idempotencyKey of the same chat returns the same run. */
+  sendAgentChatMessage: AgentChatSendResult;
   /** Enable or disable a business developer's login. Disabling ends its sessions; an archived developer's login cannot be enabled. */
   setAffiliateBusinessDeveloperLoginDisabled: AffiliateBusinessDeveloper;
   setAffiliateBusinessDeveloperPreferredAccount: AffiliateBusinessDeveloper;
@@ -13312,6 +13481,7 @@ export interface Mutation {
   setAffiliateTeamParent: AffiliateTeamStructure;
   /** Set the seller-wide age limit for new AI handling of unreplied messages. Does not acknowledge messages or remove existing proposals. */
   setAffiliateUnrepliedMessageLookback: AffiliateOperationalSettings;
+  setAgentChatSessionPinned: AgentChatSessionInfo;
   /** Admin-only: enable or disable an agent invite code for a user by email. */
   setAgentInvite: MeResponse;
   /** Set or clear the default RunProfile for the current user */
@@ -13410,6 +13580,10 @@ export interface Mutation {
   writeWmsAccounts: Array<WriteWmsAccountPayload>;
 }
 
+export interface MutationAbortAgentChatRunArgs {
+  runId: Scalars["ID"]["input"];
+}
+
 export interface MutationAckAffiliateEscalationNotificationArgs {
   input: AffiliateEscalationNotificationAckInput;
 }
@@ -13477,6 +13651,11 @@ export interface MutationArchiveAffiliateRegionAdminArgs {
 
 export interface MutationArchiveAffiliateTeamLeadArgs {
   id: Scalars["ID"]["input"];
+}
+
+export interface MutationArchiveAgentChatSessionArgs {
+  archived?: Scalars["Boolean"]["input"];
+  sessionId: Scalars["ID"]["input"];
 }
 
 export interface MutationArchiveProductKnowledgeArgs {
@@ -13735,6 +13914,10 @@ export interface MutationDeleteAffiliateApprovalPolicyArgs {
 
 export interface MutationDeleteAffiliateCampaignDraftArgs {
   input: DeleteAffiliateCampaignDraftInput;
+}
+
+export interface MutationDeleteAgentChatSessionArgs {
+  sessionId: Scalars["ID"]["input"];
 }
 
 export interface MutationDeleteCreatorManualTagArgs {
@@ -14230,6 +14413,11 @@ export interface MutationRemoveCreatorRelationshipTagArgs {
   input: CreatorRelationshipManualTagInput;
 }
 
+export interface MutationRenameAgentChatSessionArgs {
+  sessionId: Scalars["ID"]["input"];
+  title: Scalars["String"]["input"];
+}
+
 export interface MutationRenameCreatorManualTagArgs {
   input: RenameCreatorManualTagInput;
 }
@@ -14327,6 +14515,14 @@ export interface MutationSendAffiliateCreatorMessageArgs {
   input: SendAffiliateCreatorMessageInput;
 }
 
+export interface MutationSendAgentChatMessageArgs {
+  attachmentPaths?: Array<Scalars["String"]["input"]>;
+  idempotencyKey: Scalars["String"]["input"];
+  sessionId: Scalars["ID"]["input"];
+  text: Scalars["String"]["input"];
+  timeZone?: InputMaybe<Scalars["String"]["input"]>;
+}
+
 export interface MutationSetAffiliateBusinessDeveloperLoginDisabledArgs {
   businessDeveloperId: Scalars["ID"]["input"];
   disabled: Scalars["Boolean"]["input"];
@@ -14358,6 +14554,11 @@ export interface MutationSetAffiliateTeamParentArgs {
 
 export interface MutationSetAffiliateUnrepliedMessageLookbackArgs {
   days: Scalars["Int"]["input"];
+}
+
+export interface MutationSetAgentChatSessionPinnedArgs {
+  pinned: Scalars["Boolean"]["input"];
+  sessionId: Scalars["ID"]["input"];
 }
 
 export interface MutationSetAgentInviteArgs {
@@ -15436,6 +15637,12 @@ export interface Query {
   affiliateWorkbenchSamplePage: AffiliateWorkbenchSamplePage;
   /** Legacy Panel query for aggregated Affiliate management state. It is not exposed as an Agent tool. */
   affiliateWorkspace: AffiliateWorkspacePayload;
+  /** The messages of one chat, a page of turns at a time (`limit` counts turns). The first page also names the run still going. */
+  agentChatHistory: AgentChatHistory;
+  /** The stored events of one chat run after a sequence, to catch up on a run that is going or just ended (kept for 24 hours). */
+  agentChatRunEvents: Array<AgentChatEvent>;
+  /** The signed-in person's chats: pinned first, then the latest message first. */
+  agentChatSessions: AgentChatSessionPage;
   /** Read account- and shop-scoped billing entitlement decisions for the current user. */
   billingOverview: BillingOverview;
   /** List billable product plan definitions. */
@@ -16041,6 +16248,24 @@ export interface QueryAffiliateWorkbenchSamplePageArgs {
 
 export interface QueryAffiliateWorkspaceArgs {
   input: AffiliateWorkspaceInput;
+}
+
+export interface QueryAgentChatHistoryArgs {
+  before?: InputMaybe<Scalars["String"]["input"]>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  sessionId: Scalars["ID"]["input"];
+}
+
+export interface QueryAgentChatRunEventsArgs {
+  afterSequence?: Scalars["Int"]["input"];
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  runId: Scalars["ID"]["input"];
+}
+
+export interface QueryAgentChatSessionsArgs {
+  archived?: InputMaybe<Scalars["Boolean"]["input"]>;
+  cursor?: InputMaybe<Scalars["String"]["input"]>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
 }
 
 export interface QueryBrowserToDesktopLoginAttemptArgs {
@@ -18022,6 +18247,8 @@ export interface Subscription {
   affiliateWorkItemChanged: AffiliateWorkItemChanged;
   /** UI-only Affiliate workbench invalidation; does not dispatch Agent work. */
   affiliateWorkbenchChanged: AffiliateWorkbenchChanged;
+  /** Live events of every chat run of the signed-in person, one subscription for all their chats. Catch up on a run that is already going with agentChatHistory and agentChatRunEvents, and drop what you have by (runId, sequence). */
+  agentChatEvents: AgentChatEvent;
   clientLogUploadRequested: ClientLogUploadRequestPayload;
   /** Streams backend-materialized CS conversation snapshots whenever a conversation changes. Desktop should treat each payload as the latest whole-entity snapshot and only wake the local CS agent when dispatchHint is present. */
   csConversationChanged: CustomerServiceConversation;
