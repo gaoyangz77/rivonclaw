@@ -53,6 +53,7 @@ async function selectHost(): Promise<boolean> {
         upsertShopsFromGraphQL: (shops, reason) => entityStore.upsertShopsFromGraphQL(shops, reason),
         shopIds: () => entityStore.shops.map((shop) => shop.id),
       },
+      backendChat: import.meta.env.VITE_AGENT_CHAT === "1",
       applySettings: (all) => runtimeStatusStore.applyLocalSettings(all),
       storage: window.localStorage,
       navigate: (url) => window.location.assign(url),

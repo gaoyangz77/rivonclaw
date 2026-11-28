@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { HOST_SHARED_EVENTS } from "../host-adapter.js";
+import { HOST_SHARED_EVENTS, type HostCapability } from "../host-adapter.js";
 import { SUBSCRIPTION_SPECS, createWebSubscriptions } from "./web-subscriptions.js";
 import type { WebHostStore } from "./web-bootstrap.js";
 
-function setup() {
+function setup(capabilities: HostCapability[] = ["backendChat"]) {
   const sinks = new Map<string, { next(r: unknown): void }>();
   const clientOptions: { on?: { connected?: () => void }; connectionParams?: () => unknown }[] = [];
   const fakeClient = {
@@ -27,6 +27,7 @@ function setup() {
     store,
     request,
     emit,
+    capabilities: new Set(capabilities),
     onReconnected,
     createClientImpl: ((options: never) => {
       clientOptions.push(options);
@@ -73,6 +74,13 @@ describe("backend subscriptions to host events", () => {
       const expected = HOST_SHARED_EVENTS.filter((e) => e !== "entity-snapshot" && e !== "entity-patch");
       expect([...produced].sort()).toEqual([...expected].sort());
     });
+  });
+
+  it("does not open the chat subscription on a host without the backend chat", () => {
+    const { subscriptions, fakeClient } = setup([]);
+    subscriptions.start();
+    expect(fakeClient.subscribe).toHaveBeenCalledTimes(SUBSCRIPTION_SPECS.length - 1);
+    expect(fakeClient.subscribe.mock.calls.some((c) => c[0].query.includes("agentChatEvents"))).toBe(false);
   });
 
   it("hands a backend chat event to the page unchanged", () => {

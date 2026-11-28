@@ -33,11 +33,16 @@ function setup(fetchImpl: typeof fetch, overrides: Partial<WebHostOptions> = {})
 }
 
 describe("web host", () => {
-  it("is the web host with no Desktop capability, only the backend chat, and a local state feed", () => {
+  it("is the web host with no capability at all by default, and a local state feed", () => {
     const { host } = setup(vi.fn());
     expect(host.kind).toBe("web");
-    expect([...host.capabilities]).toEqual(["backendChat"]);
+    expect(host.capabilities.size).toBe(0);
     expect(host.stateFeed).toBe("local");
+  });
+
+  it("has the backend chat capability only when the build turns it on", () => {
+    const { host } = setup(vi.fn(), { backendChat: true });
+    expect([...host.capabilities]).toEqual(["backendChat"]);
   });
 
   it("sends a signed-out viewer to the account page, returning to where they were", async () => {

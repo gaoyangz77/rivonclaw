@@ -3,4 +3,6 @@
 interface ImportMetaEnv {
   /** "web" in the browser build (`vite build --mode web`); unset in the Desktop build. */
   readonly VITE_PANEL_HOST?: "web";
+  /** "1" turns on the backend chat page in the web build (the backend must run with AGENT_CHAT_ENABLED). Off by default. */
+  readonly VITE_AGENT_CHAT?: string;
 }

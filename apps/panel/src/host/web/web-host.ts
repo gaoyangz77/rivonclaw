@@ -23,6 +23,11 @@ export interface WebHostOptions {
   navigate: (url: string) => void;
   /** The Panel path the viewer is on, for the sign-in return path. */
   currentPath: () => string;
+  /**
+   * Run chat on the backend (`backendChat`): the chat page is served and `agentChatEvents` is
+   * subscribed. Off by default, so a backend with chat disabled sees neither.
+   */
+  backendChat?: boolean;
   graphqlUrl?: string;
   wsUrl?: string | (() => string);
   fetchImpl?: typeof fetch;
@@ -75,6 +80,7 @@ export function createWebHost(options: WebHostOptions): WebHost {
     store: options.store,
     request,
     emit,
+    capabilities: new Set<HostCapability>(options.backendChat ? ["backendChat"] : []),
     onReconnected: () =>
       loadEntities().catch((error) => console.error("[web-host] reload after reconnect failed", error)),
   });
@@ -115,7 +121,7 @@ export function createWebHost(options: WebHostOptions): WebHost {
 
   return {
     kind: "web",
-    capabilities: new Set<HostCapability>(["backendChat"]),
+    capabilities: new Set<HostCapability>(options.backendChat ? ["backendChat"] : []),
     stateFeed: "local",
     session,
 

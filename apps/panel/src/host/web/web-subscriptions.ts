@@ -11,7 +11,7 @@ import {
   OAUTH_COMPLETE_SUBSCRIPTION,
   SHOP_UPDATED_SUBSCRIPTION,
 } from "@rivonclaw/core";
-import type { HostEventName } from "../host-adapter.js";
+import type { HostCapability, HostEventName } from "../host-adapter.js";
 import type { WebSession } from "./web-session.js";
 import type { GraphQLRequester } from "./web-graphql.js";
 import type { WebHostStore } from "./web-bootstrap.js";
@@ -34,6 +34,8 @@ interface SubscriptionSpec {
   field: string;
   query: string;
   variables?: (ctx: SubscriptionContext) => Record<string, unknown> | undefined;
+  /** Only started when the host has this capability (the backend feature behind it may be off). */
+  requires?: HostCapability;
   /** Store writes and the event(s) this payload becomes. */
   handle: (payload: any, ctx: SubscriptionContext) => void | Promise<void>;
 }
@@ -112,6 +114,7 @@ export const SUBSCRIPTION_SPECS: SubscriptionSpec[] = [
   },
   {
     field: "agentChatEvents",
+    requires: "backendChat",
     query: AGENT_CHAT_EVENTS_SUBSCRIPTION,
     handle: (event, { emit }) => emit("agent-chat-event", event),
   },
@@ -129,6 +132,8 @@ export function createWebSubscriptions(options: {
   store: WebHostStore;
   request: GraphQLRequester;
   emit: Emit;
+  /** What this host can do; a subscription with `requires` outside it is not opened. */
+  capabilities: ReadonlySet<HostCapability>;
   /** After a dropped connection comes back: state may have changed while it was down. */
   onReconnected: () => void;
   createClientImpl?: typeof createClient;
@@ -173,6 +178,7 @@ export function createWebSubscriptions(options: {
         emit: options.emit,
       };
       for (const spec of SUBSCRIPTION_SPECS) {
+        if (spec.requires && !options.capabilities.has(spec.requires)) continue;
         const variables = spec.variables?.(ctx);
         const dispose = ws.subscribe<Record<string, unknown>>(
           { query: spec.query, variables },

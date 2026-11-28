@@ -401,7 +401,8 @@ async function main() {
 
   const panel = start("panel", "pnpm", ["exec", "vite", "--mode", "web"], {
     cwd: resolve(ROOT, "apps/panel"),
-    env: { PANEL_WEB_DEV_PORT: String(PANEL_PORT) },
+    // VITE_AGENT_CHAT=1: review the backend chat page (needs a backend with AGENT_CHAT_ENABLED).
+    env: { PANEL_WEB_DEV_PORT: String(PANEL_PORT), VITE_AGENT_CHAT: "1" },
   });
   const web = start("web", "npm", ["run", "dev"], {
     cwd: resolve(ROOT, "server/web"),

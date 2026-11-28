@@ -97,6 +97,8 @@ function installWebHost() {
       upsertShopsFromGraphQL: (s, r) => entityStore.upsertShopsFromGraphQL(s, r),
       shopIds: () => entityStore.shops.map((s) => s.id),
     },
+    // The chat page is under test too: the build with VITE_AGENT_CHAT=1.
+    backendChat: true,
     applySettings: () => {},
     storage: window.localStorage,
     navigate: () => {},

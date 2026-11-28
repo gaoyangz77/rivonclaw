@@ -356,6 +356,16 @@ describe("routes on a host with no Desktop capability (the web host)", () => {
     expect(served).not.toContain("/connections/channels");
   });
 
+  it("behaves exactly as before the chat page existed when the build leaves the backend chat off", () => {
+    // The default web host (no VITE_AGENT_CHAT) has no capability: `/` is neither listed nor routable.
+    withHost([], () => {
+      expect(isRouteAvailableOnHost(ROUTES.find((r) => r.path === "/")!)).toBe(false);
+      expect(isRoutableOnHost("/")).toBe(false);
+      expect(resolveLandingPath([GQL.PermissionScope.Chat])).toBe("/account/profile");
+      expect(resolveLandingPath([])).toBe("/account/profile");
+    });
+  });
+
   it("serves the chat page on the nav item Desktop uses, when the host runs chat on the backend", () => {
     const served = withHost(["backendChat"], () => ROUTES.filter((r) => isRouteAvailableOnHost(r)).map((r) => r.path));
     expect(served).toContain("/");
