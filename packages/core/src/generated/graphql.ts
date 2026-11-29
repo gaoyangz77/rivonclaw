@@ -6321,6 +6321,7 @@ export interface AgentProductKnowledgePage {
 
 /** Why an agent run failed */
 export const AgentRunErrorClass = {
+  ContextOverflow: "CONTEXT_OVERFLOW",
   Internal: "INTERNAL",
   LeaseExpired: "LEASE_EXPIRED",
   ModelError: "MODEL_ERROR",
