@@ -237,6 +237,22 @@ checks off the main thread (`efa6acb1aea`) are intentionally not carried.
 Removal: drop this patch when `.openclaw-version` contains upstream commit
 `a6a4e88da29863c8527bef2710f7090e3a0d95d8`.
 
+### 0044 - Bounded lifecycle cleanup planning
+
+`memory-core` runs `cleanupSessionLifecycleArtifacts` against every configured
+agent on each `gateway_start`, even with dreaming disabled. The pinned planner
+selected `entry_json` for every `session_nodes` row (never read) and then
+parsed the whole store, so every session's saved prompts were materialized
+twice. A merchant with a 6.7 GiB customer-service agent database OOMed the
+4 GB Gateway heap seconds after ready, on every restart. The planner now reads
+full entries only for rows inside the lifecycle key prefix and takes
+references from the streamed metadata projection. On a synthetic 6,002-session
+store the original planner OOMs alone; the patched one stays near 110 MB.
+
+Removal: upstream `planSessionLifecycleArtifactCleanup` no longer calls
+`readSessionEntryStore(database)` without `sessionKeys` (still present on
+upstream `main` as of `ff543747d5c`, 2026-09-09).
+
 ## Dropped In v2026.9.3
 
 Audited on pristine `1391f7cd2d40ab5bbcf2f5f831d3a64f520e72d7` without

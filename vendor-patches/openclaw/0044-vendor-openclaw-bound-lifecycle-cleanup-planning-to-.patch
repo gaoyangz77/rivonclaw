@@ -1,0 +1,207 @@
+From de8751e4b52d89d7306cde2db9b605fb9d481ee4 Mon Sep 17 00:00:00 2001
+From: RivonClaw CI <ci@rivonclaw.com>
+Date: Sat, 28 Nov 2026 23:50:47 -0800
+Subject: [PATCH] vendor(openclaw): bound lifecycle cleanup planning to its own
+ rows
+
+Why:
+- memory-core runs cleanupSessionLifecycleArtifacts against every configured agent on each gateway_start, even with dreaming disabled. planSessionLifecycleArtifactCleanup selected entry_json for every session_nodes row into one array (the column was never read) and then parsed the whole store with readSessionEntryStore, so saved prompts (skillsSnapshot, systemPromptReport) of every session were materialized twice.
+- On a merchant with a 6.7 GiB customer-service agent database this exhausts Electron's 4 GB pointer-compressed heap seconds after the Gateway reports ready. Desktop restarts it and the cleanup repeats, so the Gateway never stays up. Reproduced locally on a synthetic 6,002-session store: the original planner OOMs on its own, the bounded one finishes at ~110 MB.
+- The planner now selects only key, current id, and updated_at, filters to the lifecycle prefix before parsing, reads full entries only for those candidates, and takes references from the streamed metadata projection (readReferencedSessionIds), which already covered every surviving row and every id collectSessionStateIdsForEntry reads.
+
+Removal:
+- Drop when upstream planSessionLifecycleArtifactCleanup no longer calls readSessionEntryStore(database) without sessionKeys and no longer selects entry_json for every session row. Still present on upstream main as of 2026-09-09 (ff543747d5c).
+
+Tests:
+- apps/desktop/src/gateway/vendor-lifecycle-cleanup-bounds.sentinel.test.ts
+- vendor/openclaw/src/config/sessions/session-accessor.sqlite-lifecycle-cleanup-bounds.test.ts
+- vendor/openclaw/src/config/sessions/session-accessor.sqlite-cleanup-reclamation.test.ts
+---
+ ...or.sqlite-lifecycle-cleanup-bounds.test.ts | 104 ++++++++++++++++++
+ ...session-accessor.sqlite-lifecycle-state.ts |  34 +++---
+ 2 files changed, 123 insertions(+), 15 deletions(-)
+ create mode 100644 src/config/sessions/session-accessor.sqlite-lifecycle-cleanup-bounds.test.ts
+
+diff --git a/src/config/sessions/session-accessor.sqlite-lifecycle-cleanup-bounds.test.ts b/src/config/sessions/session-accessor.sqlite-lifecycle-cleanup-bounds.test.ts
+new file mode 100644
+index 00000000000..406ce3f8318
+--- /dev/null
++++ b/src/config/sessions/session-accessor.sqlite-lifecycle-cleanup-bounds.test.ts
+@@ -0,0 +1,104 @@
++import path from "node:path";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import { useAutoCleanupTempDirTracker } from "../../../test/helpers/temp-dir.js";
++import {
++  closeOpenClawAgentDatabasesForTest,
++  openOpenClawAgentDatabase,
++} from "../../state/openclaw-agent-db.js";
++import { loadSessionEntry, replaceSessionEntry } from "./session-accessor.js";
++import { planSessionLifecycleArtifactCleanup } from "./session-accessor.sqlite-lifecycle-state.js";
++import { resolveSqliteTargetFromSessionStorePath } from "./session-sqlite-target.js";
++
++const parsedRows = vi.hoisted(() => ({
++  rows: [] as Array<{ sessionKey: string; entryJson: string }>,
++}));
++
++vi.mock("./session-accessor.sqlite-status.js", async (importOriginal) => {
++  const actual = await importOriginal<typeof import("./session-accessor.sqlite-status.js")>();
++  return {
++    ...actual,
++    parseSessionEntryJson: (...args: Parameters<typeof actual.parseSessionEntryJson>) => {
++      const [row] = args;
++      const sessionKey = (row as { session_key?: unknown }).session_key;
++      if (typeof sessionKey === "string") {
++        parsedRows.rows.push({ sessionKey, entryJson: row.entry_json });
++      }
++      return actual.parseSessionEntryJson(...args);
++    },
++  };
++});
++
++const tempDirs = useAutoCleanupTempDirTracker(afterEach);
++
++describe("SQLite lifecycle cleanup planning bounds", () => {
++  let storePath: string;
++
++  beforeEach(() => {
++    parsedRows.rows = [];
++    storePath = path.join(
++      tempDirs.make("openclaw-session-cleanup-bounds-"),
++      "agents",
++      "main",
++      "sessions",
++      "sessions.json",
++    );
++  });
++
++  afterEach(() => {
++    closeOpenClawAgentDatabasesForTest();
++  });
++
++  it("parses saved prompts only for rows inside the lifecycle prefix", async () => {
++    const now = Date.now();
++    const savedPrompt = { prompt: "saved prompt ".repeat(2048), skills: [] };
++    const unrelatedKeys = ["agent:main:buyer-a", "agent:main:buyer-b", "agent:main:buyer-c"];
++    for (const [index, sessionKey] of unrelatedKeys.entries()) {
++      await replaceSessionEntry(
++        { sessionKey, storePath },
++        { sessionId: `buyer-${index}`, updatedAt: now, skillsSnapshot: savedPrompt },
++      );
++    }
++    const candidateKey = "agent:main:bounds-lifecycle-1";
++    await replaceSessionEntry(
++      { sessionKey: candidateKey, storePath },
++      { sessionId: "bounds-lifecycle-1", updatedAt: 1, skillsSnapshot: savedPrompt },
++    );
++
++    const database = openDatabase(storePath);
++    parsedRows.rows = [];
++    const plan = planSessionLifecycleArtifactCleanup(database, {
++      archiveRemovedEntryTranscripts: false,
++      archiveDirectory: path.dirname(storePath),
++      sessionKeySegmentPrefix: "bounds-lifecycle-",
++      transcriptContentMarker: "bounds-lifecycle-marker",
++      orphanTranscriptMinAgeMs: 0,
++      nowMs: now,
++    });
++
++    // The aged candidate is still planned with its complete expected entry.
++    expect(plan.entries.map((entry) => entry.sessionKey)).toEqual([candidateKey]);
++    expect(plan.entries[0]?.expectedEntry?.skillsSnapshot?.prompt).toBe(savedPrompt.prompt);
++    // Unrelated rows only contribute session ids, so their saved prompts never reach JS.
++    const unrelatedPromptParses = parsedRows.rows.filter(
++      (row) => unrelatedKeys.includes(row.sessionKey) && row.entryJson.includes("skillsSnapshot"),
++    );
++    expect(unrelatedPromptParses).toEqual([]);
++    // Their ids still protect shared transcript state from the candidate's removal.
++    expect(plan.deletePlans.map((deletePlan) => deletePlan.sessionId)).toEqual([
++      "bounds-lifecycle-1",
++    ]);
++    for (const sessionKey of unrelatedKeys) {
++      expect(loadSessionEntry({ sessionKey, storePath })).toMatchObject({ updatedAt: now });
++    }
++  });
++});
++
++function openDatabase(storePath: string) {
++  const databasePath = resolveSqliteTargetFromSessionStorePath(storePath, {
++    agentId: "main",
++  }).path;
++  if (!databasePath) {
++    throw new Error("expected lifecycle-cleanup bounds database path");
++  }
++  return openOpenClawAgentDatabase({ agentId: "main", path: databasePath });
++}
+diff --git a/src/config/sessions/session-accessor.sqlite-lifecycle-state.ts b/src/config/sessions/session-accessor.sqlite-lifecycle-state.ts
+index 2156ca140b7..0911a46dbc2 100644
+--- a/src/config/sessions/session-accessor.sqlite-lifecycle-state.ts
++++ b/src/config/sessions/session-accessor.sqlite-lifecycle-state.ts
+@@ -616,17 +616,27 @@ export function planSessionLifecycleArtifactCleanup(
+   },
+ ): LifecycleArtifactCleanupPlan {
+   const db = getSessionKysely(database.db);
++  // Plugin startup cleanup runs against every agent store, so its cost must follow
++  // the lifecycle's own rows, not the store: a busy store's saved prompts would
++  // otherwise be materialized twice on each Gateway start and exhaust the heap.
+   const rows = executeSqliteQuerySync(
+     database.db,
+     db
+       .selectFrom("session_nodes")
+-      .select(["entry_json", "session_key", "current_session_id", "updated_at"])
++      .select(["session_key", "current_session_id", "updated_at"])
+       .orderBy("session_key", "asc"),
+-  ).rows;
++  ).rows.filter(
++    (row) =>
++      sessionKeyBelongsToAgent(row.session_key, params.agentId) &&
++      sessionKeySegmentStartsWith(row.session_key, params.sessionKeySegmentPrefix),
++  );
+ 
+   const removedSessionIds = new Set<string>();
+   const entries: LifecycleArtifactCleanupPlan["entries"] = [];
+-  const projectedStore = readSessionEntryStore(database);
++  const candidateStore: Record<string, SessionEntry> =
++    rows.length > 0
++      ? readSessionEntryStore(database, { sessionKeys: rows.map((row) => row.session_key) })
++      : {};
+   const foreignOwnedSessionIds = params.pluginOwnerId
+     ? new Set(
+         executeSqliteQuerySync(
+@@ -640,13 +650,7 @@ export function planSessionLifecycleArtifactCleanup(
+       )
+     : undefined;
+   for (const row of rows) {
+-    if (
+-      !sessionKeyBelongsToAgent(row.session_key, params.agentId) ||
+-      !sessionKeySegmentStartsWith(row.session_key, params.sessionKeySegmentPrefix)
+-    ) {
+-      continue;
+-    }
+-    const entry = projectedStore[row.session_key];
++    const entry = candidateStore[row.session_key];
+     const sessionIds = uniqueStrings([
+       row.current_session_id,
+       ...(entry ? collectSessionStateIdsForEntry(entry) : []),
+@@ -680,14 +684,14 @@ export function planSessionLifecycleArtifactCleanup(
+       expectedEntry: entry ? cloneSessionEntry(entry) : undefined,
+       sessionKey: row.session_key,
+     });
+-    delete projectedStore[row.session_key];
+   }
+ 
+-  const referencedSessionIds = collectProjectedReferencedSessionIds({
++  // Every surviving row, including skipped candidates, stays a reference. The streamed
++  // metadata projection carries every id collectSessionStateIdsForEntry reads.
++  const referencedSessionIds = readReferencedSessionIds(
+     database,
+-    excludedSessionKeys: entries.map((entry) => entry.sessionKey),
+-    projectedStore,
+-  });
++    new Set(entries.map((entry) => entry.sessionKey)),
++  );
+   const deletePlans: SessionStateDeletePlan[] = [];
+   for (const sessionId of removedSessionIds) {
+     const plan = planSessionStateDeleteIfUnreferenced({
+-- 
+2.50.1 (Apple Git-155)
+
