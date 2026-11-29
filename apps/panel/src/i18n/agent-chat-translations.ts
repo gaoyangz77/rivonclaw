@@ -37,6 +37,10 @@ export const agentChatTranslations = {
       title: "Start a conversation",
       description: "Ask a question or hand over a task. You can attach files to your message.",
     },
+    channel: {
+      readOnly: "This is a conversation from {{channel}}. You can only reply in {{channel}}; it is shown here for reading.",
+      empty: "No messages from {{channel}} yet.",
+    },
     placeholder: "Type a message. Enter sends, Shift+Enter adds a line.",
     send: "Send",
     stop: "Stop",
@@ -94,6 +98,7 @@ export const agentChatTranslations = {
       archive: "Could not archive the chat",
       delete: "Could not delete the chat",
       send: "Your message was not sent",
+      channelReadOnly: "This chat belongs to a messaging app and cannot be answered here",
       abort: "Could not stop the reply",
       download: "Could not download the file",
       applyEvent: "The reply could not be updated",
@@ -136,6 +141,10 @@ export const agentChatTranslations = {
     empty: {
       title: "开始一段对话",
       description: "提出问题或交给 AI 一项任务，也可以随消息附上文件。",
+    },
+    channel: {
+      readOnly: "这是来自{{channel}}的对话，只能在{{channel}}里回复，这里仅供查看。",
+      empty: "还没有来自{{channel}}的消息。",
     },
     placeholder: "输入消息。回车发送，Shift+回车换行。",
     send: "发送",
@@ -194,6 +203,7 @@ export const agentChatTranslations = {
       archive: "无法归档对话",
       delete: "无法删除对话",
       send: "消息未能发送",
+      channelReadOnly: "这是消息应用里的对话，无法在这里回复",
       abort: "无法停止回复",
       download: "无法下载文件",
       applyEvent: "回复内容未能更新",
@@ -236,6 +246,10 @@ export const agentChatTranslations = {
     empty: {
       title: "Gespräch beginnen",
       description: "Stellen Sie eine Frage oder geben Sie eine Aufgabe ab. Sie können Dateien an Ihre Nachricht anhängen.",
+    },
+    channel: {
+      readOnly: "Dies ist ein Gespräch aus {{channel}}. Antworten können Sie nur in {{channel}}; hier wird es nur zum Lesen angezeigt.",
+      empty: "Noch keine Nachrichten aus {{channel}}.",
     },
     placeholder: "Nachricht eingeben. Enter sendet, Umschalt+Enter fügt eine Zeile ein.",
     send: "Senden",
@@ -294,6 +308,7 @@ export const agentChatTranslations = {
       archive: "Der Chat konnte nicht archiviert werden",
       delete: "Der Chat konnte nicht gelöscht werden",
       send: "Ihre Nachricht wurde nicht gesendet",
+      channelReadOnly: "Dieser Chat gehört zu einer Messaging-App und kann hier nicht beantwortet werden",
       abort: "Die Antwort konnte nicht gestoppt werden",
       download: "Die Datei konnte nicht heruntergeladen werden",
       applyEvent: "Die Antwort konnte nicht aktualisiert werden",
@@ -336,6 +351,10 @@ export const agentChatTranslations = {
     empty: {
       title: "Empieza una conversación",
       description: "Haz una pregunta o encarga una tarea. Puedes adjuntar archivos a tu mensaje.",
+    },
+    channel: {
+      readOnly: "Esta es una conversación de {{channel}}. Solo puedes responder en {{channel}}; aquí se muestra únicamente para leerla.",
+      empty: "Aún no hay mensajes de {{channel}}.",
     },
     placeholder: "Escribe un mensaje. Intro envía, Mayús+Intro añade una línea.",
     send: "Enviar",
@@ -394,6 +413,7 @@ export const agentChatTranslations = {
       archive: "No se pudo archivar el chat",
       delete: "No se pudo eliminar el chat",
       send: "Tu mensaje no se envió",
+      channelReadOnly: "Este chat pertenece a una app de mensajería y no se puede responder aquí",
       abort: "No se pudo detener la respuesta",
       download: "No se pudo descargar el archivo",
       applyEvent: "No se pudo actualizar la respuesta",
@@ -436,6 +456,10 @@ export const agentChatTranslations = {
     empty: {
       title: "Démarrez une conversation",
       description: "Posez une question ou confiez une tâche. Vous pouvez joindre des fichiers à votre message.",
+    },
+    channel: {
+      readOnly: "Ceci est une conversation de {{channel}}. Vous ne pouvez répondre que dans {{channel}} ; elle est affichée ici en lecture seule.",
+      empty: "Aucun message de {{channel}} pour le moment.",
     },
     placeholder: "Saisissez un message. Entrée envoie, Maj+Entrée ajoute une ligne.",
     send: "Envoyer",
@@ -494,6 +518,7 @@ export const agentChatTranslations = {
       archive: "Impossible d’archiver la conversation",
       delete: "Impossible de supprimer la conversation",
       send: "Votre message n’a pas été envoyé",
+      channelReadOnly: "Cette conversation vient d'une application de messagerie et ne peut pas recevoir de réponse ici",
       abort: "Impossible d’arrêter la réponse",
       download: "Impossible de télécharger le fichier",
       applyEvent: "La réponse n’a pas pu être mise à jour",
@@ -536,6 +561,10 @@ export const agentChatTranslations = {
     empty: {
       title: "Mulai percakapan",
       description: "Ajukan pertanyaan atau berikan tugas. Anda dapat melampirkan file pada pesan Anda.",
+    },
+    channel: {
+      readOnly: "Ini percakapan dari {{channel}}. Balasan hanya bisa dikirim di {{channel}}; di sini hanya untuk dibaca.",
+      empty: "Belum ada pesan dari {{channel}}.",
     },
     placeholder: "Ketik pesan. Enter untuk mengirim, Shift+Enter untuk baris baru.",
     send: "Kirim",
@@ -594,6 +623,7 @@ export const agentChatTranslations = {
       archive: "Obrolan tidak dapat diarsipkan",
       delete: "Obrolan tidak dapat dihapus",
       send: "Pesan Anda tidak terkirim",
+      channelReadOnly: "Obrolan ini berasal dari aplikasi pesan dan tidak dapat dibalas di sini",
       abort: "Balasan tidak dapat dihentikan",
       download: "File tidak dapat diunduh",
       applyEvent: "Balasan tidak dapat diperbarui",
@@ -636,6 +666,10 @@ export const agentChatTranslations = {
     empty: {
       title: "Inizia una conversazione",
       description: "Fai una domanda o affida un compito. Puoi allegare file al messaggio.",
+    },
+    channel: {
+      readOnly: "Questa è una conversazione di {{channel}}. Puoi rispondere solo in {{channel}}; qui è mostrata solo in lettura.",
+      empty: "Ancora nessun messaggio da {{channel}}.",
     },
     placeholder: "Scrivi un messaggio. Invio per inviare, Maiusc+Invio per andare a capo.",
     send: "Invia",
@@ -694,6 +728,7 @@ export const agentChatTranslations = {
       archive: "Impossibile archiviare la chat",
       delete: "Impossibile eliminare la chat",
       send: "Il messaggio non è stato inviato",
+      channelReadOnly: "Questa chat appartiene a un'app di messaggistica e non può ricevere risposte qui",
       abort: "Impossibile interrompere la risposta",
       download: "Impossibile scaricare il file",
       applyEvent: "Impossibile aggiornare la risposta",
@@ -736,6 +771,10 @@ export const agentChatTranslations = {
     empty: {
       title: "เริ่มบทสนทนา",
       description: "ถามคำถามหรือมอบหมายงาน คุณสามารถแนบไฟล์ไปกับข้อความได้",
+    },
+    channel: {
+      readOnly: "นี่คือการสนทนาจาก {{channel}} ตอบกลับได้ใน {{channel}} เท่านั้น ที่นี่แสดงไว้สำหรับอ่านเท่านั้น",
+      empty: "ยังไม่มีข้อความจาก {{channel}}",
     },
     placeholder: "พิมพ์ข้อความ กด Enter เพื่อส่ง กด Shift+Enter เพื่อขึ้นบรรทัดใหม่",
     send: "ส่ง",
@@ -794,6 +833,7 @@ export const agentChatTranslations = {
       archive: "ไม่สามารถเก็บถาวรแชตได้",
       delete: "ไม่สามารถลบแชตได้",
       send: "ส่งข้อความของคุณไม่สำเร็จ",
+      channelReadOnly: "แชทนี้มาจากแอปแชท จึงตอบกลับที่นี่ไม่ได้",
       abort: "ไม่สามารถหยุดคำตอบได้",
       download: "ไม่สามารถดาวน์โหลดไฟล์ได้",
       applyEvent: "ไม่สามารถอัปเดตคำตอบได้",

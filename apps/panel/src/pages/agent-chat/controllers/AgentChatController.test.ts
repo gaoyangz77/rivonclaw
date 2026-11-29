@@ -451,6 +451,47 @@ describe("AgentChatController", () => {
     await vi.waitFor(() => expect(store.runningSessionIds.size).toBe(0));
   });
 
+  describe("a chat of a messaging app", () => {
+    const channelChat = () => ({ listSessions: vi.fn(async () => ({ sessions: [session("w1", { channel: "WECHAT" })], nextCursor: null })) });
+
+    it("does not send, upload, stop, or reuse it as a new chat", async () => {
+      const { api, store, controller } = await started(channelChat());
+      expect(store.activeChannel).toBe("WECHAT");
+      expect(await controller.send("hello")).toBe(false);
+      await controller.attachFiles([new File(["a"], "a.csv")]);
+      store.trackRun("r9", "w1", "ACTIVE");
+      await controller.abort();
+      expect(api.send).not.toHaveBeenCalled();
+      expect(api.upload).not.toHaveBeenCalled();
+      expect(api.abort).not.toHaveBeenCalled();
+      expect(api.createSession).not.toHaveBeenCalled();
+      expect(store.messages).toHaveLength(0);
+      // An empty channel chat is not "already a new chat".
+      expect(await controller.newChat()).toBe("new");
+      expect(api.createSession).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps following its live messages", async () => {
+      const { host, store } = await started(channelChat());
+      host.live({ ...event("r5", 1, "TEXT_TOKEN", { text: "reply" }), sessionId: "w1" });
+      expect(texts(store)).toEqual(["ASSISTANT:reply"]);
+    });
+
+    it("learns the mark and says why when the backend refuses a send with CHANNEL_SESSION_READ_ONLY", async () => {
+      const refused = Object.assign(new Error("read only"), { errors: [{ extensions: { code: "CHANNEL_SESSION_READ_ONLY" } }] });
+      const listSessions = vi
+        .fn()
+        .mockResolvedValueOnce({ sessions: [session("s1")], nextCursor: null })
+        .mockResolvedValue({ sessions: [session("s1", { channel: "FEISHU" })], nextCursor: null });
+      const { api, store, controller } = await started({ listSessions, send: vi.fn(async () => Promise.reject(refused)) });
+      expect(await controller.send("hi")).toBe(false);
+      expect(store.error).toBe("channelReadOnly");
+      expect(store.messages.filter((m) => m.role === "USER")).toHaveLength(0);
+      expect(store.activeChannel).toBe("FEISHU");
+      expect(api.send).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it("stops listening when stopped", async () => {
     const { host, store, controller } = await started();
     controller.stop();

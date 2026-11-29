@@ -6,6 +6,7 @@ import {
   type AgentChatFile,
   type AgentChatSessionInfo,
 } from "../../../api/agent-chat.js";
+import { graphQLErrorCode } from "../../../lib/graphql-error-code.js";
 import { loadPreview, startDownload, type PreviewDeps } from "../agent-chat-preview.js";
 import type { IChatStore } from "../store/agent-chat-store.js";
 
@@ -37,6 +38,7 @@ export type AgentChatErrorCode =
   | "archive"
   | "delete"
   | "send"
+  | "channelReadOnly"
   | "abort"
   | "download"
   | "applyEvent"
@@ -161,7 +163,7 @@ export class AgentChatController {
   async newChat(): Promise<string | null> {
     // An empty chat is already a new chat.
     const active = this.store.activeSession;
-    if (active && this.store.messages.length === 0 && this.store.historyLoaded) return active.id;
+    if (active && !active.channel && this.store.messages.length === 0 && this.store.historyLoaded) return active.id;
     try {
       const session = await this.api.createSession();
       if (this.store.sessionsView === "ARCHIVED") this.store.setSessionsView("ACTIVE");
@@ -274,6 +276,7 @@ export class AgentChatController {
   // --- Attachments and sending -----------------------------------------------------------------
 
   async attachFiles(files: readonly File[]): Promise<void> {
+    if (this.store.activeChannel) return;
     const sessionId = await this.ensureSession();
     if (!sessionId) return;
     await Promise.all(
@@ -306,6 +309,8 @@ export class AgentChatController {
     const paths = this.store.readyAttachmentPaths;
     if ((trimmed === "" && paths.length === 0) || this.store.hasUploadsInFlight) return false;
     if (this.store.activeRun) return false;
+    // A conversation with a messaging app can only be answered in that app.
+    if (this.store.activeChannel) return false;
     const sessionId = await this.ensureSession();
     if (!sessionId) return false;
 
@@ -337,14 +342,20 @@ export class AgentChatController {
       return true;
     } catch (error) {
       this.store.removeMessage(localId);
-      this.fail("send", error);
+      if (graphQLErrorCode(error) === "CHANNEL_SESSION_READ_ONLY") {
+        // This page did not know the chat belongs to a messaging app (a stale list): learn it.
+        this.fail("channelReadOnly", error);
+        await this.refreshSessions().catch((refreshError) => this.fail("loadChats", refreshError));
+      } else {
+        this.fail("send", error);
+      }
       return false;
     }
   }
 
   async abort(): Promise<void> {
     const run = this.store.activeRun;
-    if (!run) return;
+    if (!run || this.store.activeChannel) return;
     const runId = run.runId;
     this.store.setRunAborting(runId, true);
     try {

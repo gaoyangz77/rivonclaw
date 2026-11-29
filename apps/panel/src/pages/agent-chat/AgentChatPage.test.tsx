@@ -183,6 +183,59 @@ describe("AgentChatPage", () => {
   });
 });
 
+describe("AgentChatPage, a chat of a messaging app", () => {
+  const channelSessions = async () => ({
+    sessions: [session("s1", "Quarterly review"), session("w1", "Mei Lin", { channel: "WECHAT", lastMessageAt: "2026-11-27T10:00:00.000Z" })],
+    nextCursor: null,
+  });
+
+  it("marks the chat in the list and the header, and replaces the composer with a notice", async () => {
+    const user = userEvent.setup();
+    const { api, store } = await mountPage({ listSessions: vi.fn(channelSessions) });
+    await screen.findByText("What sold best?");
+    // A chat of the web page keeps its composer and has no mark.
+    expect(screen.getByRole("textbox")).toBeTruthy();
+    expect(within(screen.getByRole("button", { name: "Quarterly review" })).queryByText("WeChat")).toBeNull();
+
+    const open = screen.getByRole("button", { name: /^Mei Lin\s*WeChat$/ });
+    expect(within(open).getByText("WeChat")).toBeTruthy();
+    await user.click(open);
+    await waitFor(() => expect(api.history).toHaveBeenCalledWith(expect.objectContaining({ sessionId: "w1" })));
+    expect(await screen.findByText("This is a conversation from WeChat. You can only reply in WeChat; it is shown here for reading.")).toBeTruthy();
+    expect(screen.getAllByText("WeChat").length).toBeGreaterThanOrEqual(2); // list and header
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Send" })).toBeNull();
+    expect(screen.queryByTestId("agent-chat-file-input")).toBeNull();
+    expect(store.activeChannel).toBe("WECHAT");
+  });
+
+  it("still shows what the platform and the agent write, as it happens, without a Stop control", async () => {
+    const user = userEvent.setup();
+    const { live } = await mountPage({ listSessions: vi.fn(channelSessions) });
+    await user.click(await screen.findByRole("button", { name: /^Mei Lin\s*WeChat$/ }));
+    await screen.findByText("What sold best?");
+    await live(event(1, "TEXT_TOKEN", { sessionId: "w1", runId: "r9", text: "Hello from the agent" }));
+    expect(screen.getByText("Hello from the agent")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
+  });
+
+  it("learns that a chat belongs to a messaging app when the backend refuses the send", async () => {
+    const user = userEvent.setup();
+    const refused = Object.assign(new Error("read only"), { errors: [{ extensions: { code: "CHANNEL_SESSION_READ_ONLY" } }] });
+    const listSessions = vi
+      .fn()
+      .mockResolvedValueOnce({ sessions: [session("s1", "Quarterly review")], nextCursor: null })
+      .mockResolvedValue({ sessions: [session("s1", "Quarterly review", { channel: "FEISHU" })], nextCursor: null });
+    const { api } = await mountPage({ listSessions, send: vi.fn(async () => Promise.reject(refused)) });
+    await screen.findByText("What sold best?");
+    await user.type(screen.getByRole("textbox"), "hi{Enter}");
+    expect(await screen.findByText("This chat belongs to a messaging app and cannot be answered here")).toBeTruthy();
+    expect(await screen.findByText(/conversation from Feishu/)).toBeTruthy();
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(api.send).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("FilePreviewModal", () => {
   async function previewing(content: PreviewContent) {
     const store = createAgentChatStore();

@@ -11,6 +11,7 @@ const SESSION_FIELDS = `
   title
   pinned
   archivedAt
+  channel
   lastMessageAt
   createdAt
   updatedAt

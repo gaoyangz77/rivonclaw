@@ -73,6 +73,8 @@ const SessionModel = types.model("AgentChatSession", {
   title: types.string,
   pinned: types.boolean,
   archivedAt: types.maybeNull(types.string),
+  /** Set for a conversation with the person's Feishu or WeChat bot: the page only shows it. */
+  channel: types.maybeNull(types.enumeration<"FEISHU" | "WECHAT">("AgentChatChannel", ["FEISHU", "WECHAT"])),
   lastMessageAt: types.string,
   createdAt: types.string,
   updatedAt: types.string,
@@ -133,6 +135,7 @@ function sessionSnapshot(session: AgentChatSessionInfo) {
     title: session.title,
     pinned: session.pinned,
     archivedAt: session.archivedAt ?? null,
+    channel: session.channel ?? null,
     lastMessageAt: session.lastMessageAt,
     createdAt: session.createdAt,
     updatedAt: session.updatedAt,
@@ -185,6 +188,10 @@ export const ChatStoreModel = types
     },
     get activeSession() {
       return self.sessions.find((session) => session.id === self.activeSessionId) ?? null;
+    },
+    /** The messaging app the open chat belongs to; such a chat is read-only here. */
+    get activeChannel() {
+      return self.sessions.find((session) => session.id === self.activeSessionId)?.channel ?? null;
     },
     /** The run going in the open chat, if any. */
     get activeRun() {
@@ -524,6 +531,7 @@ export const ChatStoreModel = types
         existing.title = session.title;
         existing.pinned = session.pinned;
         existing.archivedAt = session.archivedAt ?? null;
+        existing.channel = session.channel ?? null;
         existing.lastMessageAt = session.lastMessageAt;
         existing.updatedAt = session.updatedAt;
       } else {

@@ -11,6 +11,7 @@ import {
   TkPanelHeader,
 } from "../../components/design-system/index.js";
 import { AgentChatProvider, useAgentChatStore } from "./AgentChatProvider.js";
+import { ChannelBadge, ChannelReadOnlyNotice } from "./components/ChannelBadge.js";
 import { ChatComposer } from "./components/ChatComposer.js";
 import { FilePreviewModal } from "./components/FilePreviewModal.js";
 import { MessageList } from "./components/MessageList.js";
@@ -26,6 +27,7 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
   const [listOpen, setListOpen] = useState(false);
 
   const title = store.activeSession?.title || t("agentChat.untitled");
+  const channel = store.activeChannel;
   const error = store.error;
   const errorDetail = store.errorDetail;
 
@@ -36,9 +38,12 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
         <TkPanelHeader
           title={title}
           actions={
-            <TkButton size="sm" variant="secondary" className="agent-chat-list-toggle" onClick={() => setListOpen((open) => !open)}>
-              {t("agentChat.sessions.title")}
-            </TkButton>
+            <>
+              {channel && <ChannelBadge channel={channel} />}
+              <TkButton size="sm" variant="secondary" className="agent-chat-list-toggle" onClick={() => setListOpen((open) => !open)}>
+                {t("agentChat.sessions.title")}
+              </TkButton>
+            </>
           }
         />
         <TkPanelBody scroll className="agent-chat-messages">
@@ -58,7 +63,7 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
               {errorDetail}
             </TkAlert>
           )}
-          <ChatComposer />
+          {channel ? <ChannelReadOnlyNotice channel={channel} /> : <ChatComposer />}
         </TkPanelFooter>
       </TkPanel>
       <FilePreviewModal file={previewing} onClose={() => setPreviewing(null)} />

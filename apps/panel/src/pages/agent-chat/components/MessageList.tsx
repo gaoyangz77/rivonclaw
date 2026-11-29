@@ -6,6 +6,7 @@ import { TkButton, TkEmptyState, TkLoadingState } from "../../../components/desi
 import { MarkdownMessage } from "../../../components/markdown/MarkdownMessage.js";
 import { useAgentChatController, useAgentChatStore } from "../AgentChatProvider.js";
 import type { IChatStore } from "../store/agent-chat-store.js";
+import { ChannelEmptyState } from "./ChannelBadge.js";
 import { FileCard } from "./FileCard.js";
 
 type Message = IChatStore["messages"][number];
@@ -118,12 +119,17 @@ export const MessageList = observer(function MessageList({
     if (followRef.current) endRef.current?.scrollIntoView?.({ block: "end" });
   }, [growth, sessionId]);
 
+  const channel = store.activeChannel;
   const waiting = run !== null && (run.state === "QUEUED" || !messages.some((message) => message.runId === run.runId && message.role !== "USER"));
 
   if (!sessionId || (store.historyLoaded && messages.length === 0 && !run)) {
     return (
       <>
-        <TkEmptyState title={t("agentChat.empty.title")} description={t("agentChat.empty.description")} />
+        {channel ? (
+          <ChannelEmptyState channel={channel} />
+        ) : (
+          <TkEmptyState title={t("agentChat.empty.title")} description={t("agentChat.empty.description")} />
+        )}
         <div ref={endRef} />
       </>
     );

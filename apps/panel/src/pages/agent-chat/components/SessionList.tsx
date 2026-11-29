@@ -15,6 +15,7 @@ import {
   TkSegmented,
   type TkMenuItem,
 } from "../../../components/design-system/index.js";
+import { ChannelBadge } from "./ChannelBadge.js";
 import { useAgentChatController, useAgentChatStore } from "../AgentChatProvider.js";
 
 interface Target {
@@ -39,6 +40,7 @@ export const SessionList = observer(function SessionList({ onOpened }: { onOpene
     title: session.title,
     pinned: session.pinned,
     archived: session.archivedAt !== null,
+    channel: session.channel,
   }));
   const activeId = store.activeSessionId;
 
@@ -107,6 +109,7 @@ export const SessionList = observer(function SessionList({ onOpened }: { onOpene
               >
                 {session.pinned && <span className="agent-chat-session-pin" aria-label={t("agentChat.pinned")} />}
                 <span className="agent-chat-session-title">{session.title || t("agentChat.untitled")}</span>
+                {session.channel && <ChannelBadge channel={session.channel} />}
                 {running.has(session.id) && <span className="agent-chat-session-running" role="status" aria-label={t("agentChat.working")} />}
               </button>
               <TkMenu label={t("agentChat.menu.label")} triggerLabel="…" triggerAriaLabel={t("agentChat.menu.label")} triggerVariant="ghost" triggerSize="sm" placement="bottom-end" items={menuItems(session)} />

@@ -92,6 +92,10 @@
   white-space: nowrap;
 }
 
+.agent-chat-session-open .tk-v1-badge {
+  flex: none;
+}
+
 .agent-chat-session-pin,
 .agent-chat-session-running {
   flex: none;
