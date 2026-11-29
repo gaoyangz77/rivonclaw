@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.9.66",
+    "date": "2026-11-29",
+    "en": [
+      "Fixes the AI engine running out of memory and restarting over and over on computers with a very large Customer Service conversation history"
+    ],
+    "zh": [
+      "修复客服会话记录特别多的电脑上 AI 引擎内存不足、反复重启的问题"
+    ]
+  },
+  {
     "version": "1.9.65",
     "date": "2026-11-28",
     "en": [
