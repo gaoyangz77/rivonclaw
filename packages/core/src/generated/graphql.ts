@@ -16158,6 +16158,8 @@ export interface Query {
   toolSpecs: Array<ToolSpec>;
   /** Verify whether the authenticated user has access to the given shops */
   verifyShopAccess: VerifyShopAccessResult;
+  /** Each feature is true when this person would pass that feature's gate now (flag, allowlists and the CHAT permission scope). Never fails because a feature is off: it answers false, so the allowlists are not disclosed. */
+  viewerAgentFeatures: ViewerAgentFeatures;
   /** List WhatsApp account bindings for the authenticated seller account. */
   whatsAppAccountBindings: Array<WhatsAppAccountBinding>;
   /** Check Evolution API connector readiness and summarize seller-visible WhatsApp account/proxy state. */
@@ -19848,6 +19850,16 @@ export interface ValidateAffiliateCampaignMessageTemplateSuggestionInput {
 export interface VerifyShopAccessResult {
   authorized: Array<Scalars["String"]["output"]>;
   unauthorized: Array<Scalars["String"]["output"]>;
+}
+
+/** Which backend agent features the signed-in person may use right now. */
+export interface ViewerAgentFeatures {
+  /** Feishu and WeChat channels connected to the backend. */
+  channels: Scalars["Boolean"]["output"];
+  /** Backend chat. */
+  chat: Scalars["Boolean"]["output"];
+  /** Scheduled tasks on the backend agent runner. */
+  scheduledTasks: Scalars["Boolean"]["output"];
 }
 
 /** Canonical warehouse identity used by inventory management */
