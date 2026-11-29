@@ -26,6 +26,8 @@ export const LOGIN_MUTATION = gql`
         isOwner
         permissionScopes
         roleName
+        locale
+        timeZone
         agent {
           active
           inviteCode
@@ -56,6 +58,8 @@ export const REGISTER_MUTATION = gql`
         isOwner
         permissionScopes
         roleName
+        locale
+        timeZone
         agent {
           active
           inviteCode
@@ -86,6 +90,8 @@ export const REFRESH_TOKEN_MUTATION = gql`
         isOwner
         permissionScopes
         roleName
+        locale
+        timeZone
         agent {
           active
           inviteCode
@@ -112,6 +118,8 @@ const ME_FIELDS_FRAGMENT = gql`
     isOwner
     permissionScopes
     roleName
+    locale
+    timeZone
     support {
       telegramDebugProxyToken
     }
@@ -157,6 +165,15 @@ export const SET_DEFAULT_RUN_PROFILE_MUTATION = gql`
   ${ME_FIELDS_FRAGMENT}
   mutation SetDefaultRunProfile($runProfileId: String) {
     setDefaultRunProfile(runProfileId: $runProfileId) {
+      ...MeFields
+    }
+  }
+`;
+
+export const SET_ACCOUNT_PREFERENCES_MUTATION = gql`
+  ${ME_FIELDS_FRAGMENT}
+  mutation SetAccountPreferences($locale: AppLocale, $timeZone: SupportedTimezone) {
+    setAccountPreferences(locale: $locale, timeZone: $timeZone) {
       ...MeFields
     }
   }

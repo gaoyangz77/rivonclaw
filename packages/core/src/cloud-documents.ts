@@ -121,6 +121,8 @@ export const INIT_ME_QUERY = `
       isOwner
       permissionScopes
       roleName
+      locale
+      timeZone
       defaultRunProfileId
       support {
         telegramDebugProxyToken

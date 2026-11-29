@@ -243,6 +243,8 @@ const storeTokens: EndpointHandler = async (req, res, _url, _params, ctx: ApiCon
         isOwner: !accountId || accountId === actorId,
         permissionScopes: [],
         roleName: null,
+        locale: null,
+        timeZone: null,
         enrolledModules: [],
         entitlementKeys: [],
         defaultRunProfileId: null,

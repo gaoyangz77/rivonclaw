@@ -30,6 +30,7 @@ import type { PlatformAppModel } from "./PlatformApp.js";
 import type { InventoryGoodModel } from "./InventoryGood.js";
 import type { ShopWarehouseModel, WarehouseModel, WmsAccountModel } from "./Warehouse.js";
 import type { AffiliateWorkspaceModel } from "./Affiliate.js";
+import type { UserModel } from "./User.js";
 
 /**
  * Ensures every required key in `MST` also exists in `GQL`.
@@ -40,6 +41,10 @@ type AssertSubset<GQL, MST> = {
 }[keyof Required<MST>] extends true
   ? true
   : never;
+
+// ── User (the current user is the `me` query's MeResponse) ──────────
+type _AssertUserCompat = AssertSubset<GQL.MeResponse, SnapshotIn<typeof UserModel>>;
+const _userGuard: _AssertUserCompat = true;
 
 // ── Surface ──────────────────────────────────────────────────────────
 type _AssertSurfaceCompat = AssertSubset<GQL.Surface, SnapshotIn<typeof SurfaceModel>>;

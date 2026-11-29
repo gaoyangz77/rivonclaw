@@ -4,7 +4,9 @@ import {
   ENROLL_MODULE_MUTATION,
   UNENROLL_MODULE_MUTATION,
   SET_DEFAULT_RUN_PROFILE_MUTATION,
+  SET_ACCOUNT_PREFERENCES_MUTATION,
 } from "../../api/auth-queries.js";
+import type { GQL } from "@rivonclaw/core";
 import { SHOPS_QUERY, PLATFORM_APPS_QUERY } from "../../api/shops-queries.js";
 import type { PanelStoreEnv } from "../types.js";
 
@@ -41,6 +43,21 @@ export const UserModel = UserModelBase.actions((self) => {
       yield client().mutate({
         mutation: SET_DEFAULT_RUN_PROFILE_MUTATION,
         variables: { runProfileId },
+      });
+    }),
+
+    /**
+     * Owner-only. An omitted field is left unchanged by the backend. The returned user reaches this
+     * store through the host's own feed (Desktop proxy -> SSE patch; web Apollo link ingestion), the
+     * same path as `setDefaultRunProfile`; a rejected mutation throws and leaves the store untouched.
+     */
+    setAccountPreferences: flow(function* (preferences: {
+      locale?: GQL.AppLocale;
+      timeZone?: GQL.SupportedTimezone;
+    }) {
+      yield client().mutate({
+        mutation: SET_ACCOUNT_PREFERENCES_MUTATION,
+        variables: preferences,
       });
     }),
   };

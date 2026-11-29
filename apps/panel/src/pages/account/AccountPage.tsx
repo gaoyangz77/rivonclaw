@@ -15,6 +15,7 @@ import { RunProfilesSection } from "./components/RunProfilesSection.js";
 import { RunProfileFormModal } from "./components/RunProfileFormModal.js";
 import { RunProfilePresetModal } from "./components/RunProfilePresetModal.js";
 import { SubAccountsSection } from "./components/SubAccountsSection.js";
+import { AccountPreferencesSection } from "./components/AccountPreferencesSection.js";
 import { TkPageFrame, TkPageHeader, TkPanel } from "../../components/design-system/index.js";
 
 /** Resolve a display name for system-provided surfaces/profiles via i18n. */
@@ -125,6 +126,9 @@ export const AccountPage = observer(function AccountPage({
       <TkPageHeader title={t("nav.account")} />
       {/* ── Profile & Subscription ── */}
       <AccountProfileCard onLogout={handleLogout} />
+
+      {/* ── AI language and time zone (members read the owner's values) ── */}
+      <AccountPreferencesSection />
 
       {/* ── Sub-accounts (owner only) ── */}
       {user.isOwner && <SubAccountsSection />}

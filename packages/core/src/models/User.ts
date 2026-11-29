@@ -36,6 +36,14 @@ export const UserModel = types.model("User", {
   permissionScopes: types.optional(types.array(types.string), []),
   /** Role name for a member account; null for a main account. */
   roleName: types.maybeNull(types.string),
+  /**
+   * Language the AI writes in for this account's merchant (an `AppLocale` wire value such as "ZH").
+   * Members read the owner's value. Null = never set: the backend then uses English. It is NOT the
+   * Panel display language, which is a per-browser preference.
+   */
+  locale: types.maybeNull(types.string),
+  /** Working time zone the AI uses for dates (a `SupportedTimezone` wire value). Null = never set: UTC. */
+  timeZone: types.maybeNull(types.string),
   support: types.optional(types.maybeNull(UserSupportModel), null),
   agent: types.optional(types.maybeNull(UserAgentProfileModel), null),
 });

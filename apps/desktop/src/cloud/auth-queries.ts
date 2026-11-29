@@ -14,6 +14,8 @@ export const REFRESH_TOKEN_MUTATION = `
         isOwner
         permissionScopes
         roleName
+        locale
+        timeZone
         defaultRunProfileId
         support {
           telegramDebugProxyToken
@@ -44,6 +46,8 @@ export const ME_QUERY = `
       isOwner
       permissionScopes
       roleName
+      locale
+      timeZone
       defaultRunProfileId
       support {
         telegramDebugProxyToken
@@ -82,6 +86,8 @@ export const LOGIN_MUTATION = `
         isOwner
         permissionScopes
         roleName
+        locale
+        timeZone
         defaultRunProfileId
         support {
           telegramDebugProxyToken
@@ -115,6 +121,8 @@ export const LOGIN_AS_MEMBER_MUTATION = `
         isOwner
         permissionScopes
         roleName
+        locale
+        timeZone
         defaultRunProfileId
         support {
           telegramDebugProxyToken
@@ -148,6 +156,8 @@ export const REGISTER_MUTATION = `
         isOwner
         permissionScopes
         roleName
+        locale
+        timeZone
         defaultRunProfileId
         support {
           telegramDebugProxyToken
@@ -205,6 +215,8 @@ export const GOOGLE_LOGIN_MUTATION = `
         isOwner
         permissionScopes
         roleName
+        locale
+        timeZone
         defaultRunProfileId
         support {
           telegramDebugProxyToken
@@ -248,6 +260,8 @@ export const EXCHANGE_BROWSER_TO_DESKTOP_LOGIN_MUTATION = `
         isOwner
         permissionScopes
         roleName
+        locale
+        timeZone
         defaultRunProfileId
         support {
           telegramDebugProxyToken
