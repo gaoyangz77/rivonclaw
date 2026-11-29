@@ -6121,7 +6121,7 @@ export interface AgentChannelAccount {
   platform: ChannelPlatform;
   /** Feishu app id, or the WeChat bot id. */
   platformAccountId: Scalars["String"]["output"];
-  /** OFFLINE while no backend instance holds the connection (it is taken over within a minute). */
+  /** OFFLINE while no backend instance holds the connection (it is taken over within a minute). IMPORTED: brought over from Desktop and not connected until activated. */
   status: ChannelConnectionStatus;
   /** Why the status is what it is, for example the platform's refusal. */
   statusMessage?: Maybe<Scalars["String"]["output"]>;
@@ -6849,6 +6849,7 @@ export const ChannelConnectionStatus = {
   Connected: "CONNECTED",
   Connecting: "CONNECTING",
   Failed: "FAILED",
+  Imported: "IMPORTED",
   Offline: "OFFLINE",
   Paused: "PAUSED",
   Reconnecting: "RECONNECTING",
@@ -13274,6 +13275,8 @@ export interface Mutation {
   /** Stop a run: a queued one never runs, a running one is stopped and keeps what it had said. */
   abortAgentChatRun: AgentAbortDisposition;
   ackAffiliateEscalationNotification: Scalars["Boolean"]["output"];
+  /** Start the connection of an account imported from Desktop (status IMPORTED). Call it only after the bot is disconnected on Desktop: two clients of one WeChat bot race on its cursor and the backend cannot see Desktop. Refused for an account that is not IMPORTED. */
+  activateChannelAccount: AgentChannelAccount;
   activateExpertKnowledgeRelease: ExpertKnowledgeRelease;
   /** Admin-only: probe the target user's currently online desktop clients. The backend publishes a short-lived request over GraphQL subscriptions and returns devices that respond before timeoutMs. */
   adminProbeUserDevices: AdminUserDevicesProbeResult;
@@ -13763,6 +13766,10 @@ export interface MutationAbortAgentChatRunArgs {
 
 export interface MutationAckAffiliateEscalationNotificationArgs {
   input: AffiliateEscalationNotificationAckInput;
+}
+
+export interface MutationActivateChannelAccountArgs {
+  channelAccountId: Scalars["ID"]["input"];
 }
 
 export interface MutationActivateExpertKnowledgeReleaseArgs {
