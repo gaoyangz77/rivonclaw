@@ -25,3 +25,13 @@ export function hostSupports(...required: readonly HostCapability[]): boolean {
   const { capabilities } = getHost();
   return required.every((capability) => capabilities.has(capability));
 }
+
+/**
+ * The capabilities the host has right now, as one comparable string. A host whose capabilities
+ * change at runtime (the web host, per signed-in person) keeps them in an observable set, so an
+ * `observer` that reads this re-renders on a change; a `useMemo`/`useCallback` that depends on
+ * `hostSupports()` lists this as a dependency to be recomputed.
+ */
+export function hostCapabilitySignature(): string {
+  return [...getHost().capabilities].sort().join(",");
+}

@@ -40,17 +40,9 @@ describe("web host", () => {
     expect(host.stateFeed).toBe("local");
   });
 
-  it("has the backend chat capability only when the build turns it on", () => {
-    const { host } = setup(vi.fn(), { backendChat: true });
-    expect([...host.capabilities]).toEqual(["backendChat"]);
-  });
-
-  it("has the scheduled tasks capability only when the build turns it on, independently of chat", () => {
-    expect([...setup(vi.fn(), { backendScheduledTasks: true }).host.capabilities]).toEqual(["backendScheduledTasks"]);
-    expect([...setup(vi.fn(), { backendChat: true, backendScheduledTasks: true }).host.capabilities].sort()).toEqual([
-      "backendChat",
-      "backendScheduledTasks",
-    ]);
+  it("has no backend capability before sign-in, even when the build compiled the features in", () => {
+    const { host } = setup(vi.fn(), { backendChat: true, backendChannels: true, backendScheduledTasks: true });
+    expect([...host.capabilities]).toEqual([]);
   });
 
   it("sends a signed-out viewer to the account page, returning to where they were", async () => {
@@ -169,5 +161,101 @@ describe("web host", () => {
     await host.settings.saveWorkspace("u1", workspace);
     await expect(host.settings.getWorkspace("u1")).resolves.toEqual(workspace);
     await expect(host.settings.getWorkspace("someone-else")).resolves.toBeNull();
+  });
+});
+
+describe("web host backend features per person", () => {
+  const ALL_BUILD = { backendChat: true, backendChannels: true, backendScheduledTasks: true };
+
+  function backend(features: () => Response | Promise<Response>) {
+    const queries: string[] = [];
+    const fetchImpl = vi.fn().mockImplementation(async (_url: string, init: RequestInit) => {
+      const query = JSON.parse(String(init.body)).query as string;
+      queries.push(query);
+      if (query.includes("webRefresh")) return refreshOk();
+      if (query.includes("viewerAgentFeatures")) return features();
+      if (query.includes("me {") || query.includes("me{")) return respond({ data: { me: null } });
+      return respond({ data: {} });
+    });
+    return { fetchImpl, queries };
+  }
+  const answer = (chat: boolean, channels: boolean, scheduledTasks: boolean) =>
+    respond({ data: { viewerAgentFeatures: { chat, channels, scheduledTasks } } });
+  const names = (host: { capabilities: ReadonlySet<string> }) => [...host.capabilities].sort();
+
+  it("has none until the backend answers, then exactly what it allows", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const { fetchImpl } = backend(async () => {
+      await gate;
+      return answer(true, false, true);
+    });
+    const { host } = setup(fetchImpl as never, ALL_BUILD);
+    await host.start();
+    expect(names(host)).toEqual([]);
+    release();
+    await vi.waitFor(() => expect(names(host)).toEqual(["backendChat", "backendScheduledTasks"]));
+  });
+
+  it("never turns on a feature the build compiled out, whatever the backend says", async () => {
+    const { fetchImpl } = backend(() => answer(true, true, true));
+    const { host } = setup(fetchImpl as never, { backendChannels: true });
+    await host.start();
+    await vi.waitFor(() => expect(names(host)).toEqual(["backendChannels"]));
+  });
+
+  it("does not ask the backend at all when the build compiled none in", async () => {
+    const { fetchImpl, queries } = backend(() => answer(true, true, true));
+    const { host } = setup(fetchImpl as never);
+    await host.start();
+    await host.auth.getSession();
+    expect(queries.some((q) => q.includes("viewerAgentFeatures"))).toBe(false);
+    expect(names(host)).toEqual([]);
+  });
+
+  it("keeps everything off and says so when the query fails", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { fetchImpl } = backend(() => respond({ errors: [{ message: "boom" }], data: null }));
+    const { host } = setup(fetchImpl as never, ALL_BUILD);
+    await host.start();
+    await vi.waitFor(() =>
+      expect(error).toHaveBeenCalledWith(expect.stringContaining("backend agent features"), expect.any(Error)),
+    );
+    expect(names(host)).toEqual([]);
+    error.mockRestore();
+  });
+
+  it("turns everything off again on sign-out, and a late answer cannot turn it back on", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const { fetchImpl } = backend(async () => {
+      await gate;
+      return answer(true, true, true);
+    });
+    const { host, navigate } = setup(fetchImpl as never, ALL_BUILD);
+    await host.start();
+    await host.auth.logout();
+    release();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(names(host)).toEqual([]);
+    expect(navigate).toHaveBeenCalledWith("/account/login");
+
+    const second = backend(() => answer(true, true, true));
+    const { host: other } = setup(second.fetchImpl as never, ALL_BUILD);
+    await other.start();
+    await vi.waitFor(() => expect(names(other)).toHaveLength(3));
+    await other.auth.logout();
+    expect(names(other)).toEqual([]);
+  });
+
+  it("is observable: a reaction on the capability set runs when the answer arrives", async () => {
+    const { autorun } = await import("mobx");
+    const { fetchImpl } = backend(() => answer(true, false, false));
+    const { host } = setup(fetchImpl as never, ALL_BUILD);
+    const seen: boolean[] = [];
+    const stop = autorun(() => seen.push(host.capabilities.has("backendChat")));
+    await host.start();
+    await vi.waitFor(() => expect(seen).toEqual([false, true]));
+    stop();
   });
 });

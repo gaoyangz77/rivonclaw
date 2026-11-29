@@ -38,6 +38,8 @@ export interface WebHostStore {
 export async function bootstrapEntities(
   store: WebHostStore,
   request: GraphQLRequester,
+  /** Other startup work the Panel must not render without; awaited before the bootstrap is "ready". */
+  alsoReady: Promise<unknown> = Promise.resolve(),
 ): Promise<boolean> {
   store.setAuthBootstrap("loading", null);
   try {
@@ -75,6 +77,7 @@ export async function bootstrapEntities(
       else console.error(`[web-host] startup query ${queries[index]![0]} failed`, result.reason);
     });
 
+    await alsoReady;
     store.setAuthBootstrap("ready", null);
     return true;
   } catch (error) {

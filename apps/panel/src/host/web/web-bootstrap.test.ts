@@ -48,6 +48,18 @@ describe("web host startup population", () => {
     expect(queries).toContain(TOOL_SPECS_SYNC_QUERY);
   });
 
+  it("is not 'ready' until the work it was told to wait for is done", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const request = vi.fn(async (query: string) => (query === INIT_ME_QUERY ? { me: ME } : {}));
+    const done = bootstrapEntities(store, request as never, gate);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(entityStore.authBootstrap.status).toBe("loading");
+    release();
+    await expect(done).resolves.toBe(true);
+    expect(entityStore.authBootstrap.status).toBe("ready");
+  });
+
   it("skips the e-commerce queries for an account without the module", async () => {
     const request = vi.fn(async (query: string) =>
       query === INIT_ME_QUERY ? { me: { ...ME, enrolledModules: [] } } : {},

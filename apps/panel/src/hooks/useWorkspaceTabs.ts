@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { WorkspaceDescriptor } from "@rivonclaw/core/api-contract";
 import { fetchWorkspace, saveWorkspace } from "../api/workspace.js";
+import { hostCapabilitySignature } from "../host/index.js";
 import { getClient } from "../api/apollo-client.js";
 import { ROUTE_MAP, isRouteAvailableOnHost, resolveLandingPath } from "../routes.js";
 import { canSeeRoute } from "../lib/permission-scope.js";
@@ -51,6 +52,8 @@ export function useWorkspaceTabs({
   const scopes = scopeSignature ? scopeSignature.split(",") : [];
   const fallbackPath = userId ? resolveLandingPath(scopes) : "/";
 
+  // Read while rendering (App is an observer): a capability the host gains or loses re-renders here.
+  const capabilitySignature = hostCapabilitySignature();
   const allowed = useCallback(
     (path: string) => {
       const route = ROUTE_MAP.get(path);
@@ -62,7 +65,7 @@ export function useWorkspaceTabs({
         userId ? { isOwner, permissionScopes: scopes } : null,
       );
     },
-    [userId, isOwner, scopeSignature], // eslint-disable-line react-hooks/exhaustive-deps
+    [userId, isOwner, scopeSignature, capabilitySignature], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const allowedRef = useRef(allowed);
   const fallbackPathRef = useRef(fallbackPath);

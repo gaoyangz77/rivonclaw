@@ -1,5 +1,7 @@
 import { CLOUD_REST_PREFIX } from "@rivonclaw/core/api-contract";
+import { observable, runInAction } from "mobx";
 import type { HostAdapter, HostCapability, HostEventName } from "../host-adapter.js";
+import { compiledAgentCapabilities, loadAgentCapabilities } from "./web-agent-features.js";
 import { bootstrapEntities, type WebHostStore } from "./web-bootstrap.js";
 import {
   DELETION_MUTATION_MAP,
@@ -24,15 +26,16 @@ export interface WebHostOptions {
   /** The Panel path the viewer is on, for the sign-in return path. */
   currentPath: () => string;
   /**
-   * Run chat on the backend (`backendChat`): the chat page is served and `agentChatEvents` is
-   * subscribed. Off by default, so a backend with chat disabled sees neither.
+   * The build has chat on the backend (`VITE_AGENT_CHAT`). The host has `backendChat` only for a
+   * signed-in person the backend allows (`viewerAgentFeatures`): the chat page is served and
+   * `agentChatEvents` is subscribed. Off by default, so a backend with chat disabled sees neither.
    */
   backendChat?: boolean;
-  /** Run channels on the backend (`backendChannels`): the channels page is served (`agentChannel*` GraphQL). */
+  /** The build has channels on the backend; the host has `backendChannels` per person, as for chat (`agentChannel*` GraphQL). */
   backendChannels?: boolean;
   /**
-   * Serve the scheduled tasks page (`backendScheduledTasks`). Off by default, so a backend with the
-   * feature disabled is never asked.
+   * The build has scheduled tasks on the backend; the host has `backendScheduledTasks` per person,
+   * as for chat. Off by default, so a backend with the feature disabled is never asked.
    */
   backendScheduledTasks?: boolean;
   graphqlUrl?: string;
@@ -59,16 +62,6 @@ function defaultWsUrl(): string {
   return `${protocol}//${window.location.host}/api/graphql`;
 }
 
-function webCapabilities(
-  options: Pick<WebHostOptions, "backendChat" | "backendChannels" | "backendScheduledTasks">,
-): Set<HostCapability> {
-  const capabilities = new Set<HostCapability>();
-  if (options.backendChat) capabilities.add("backendChat");
-  if (options.backendChannels) capabilities.add("backendChannels");
-  if (options.backendScheduledTasks) capabilities.add("backendScheduledTasks");
-  return capabilities;
-}
-
 /**
  * The host for the browser build (ADR-123 decision 2). There is no Desktop:
  * GraphQL goes straight to the backend with the browser session, this host
@@ -88,7 +81,35 @@ export function createWebHost(options: WebHostOptions): WebHost {
     for (const handler of Array.from(handlers.get(event) ?? [])) handler(payload);
   }
 
+  /**
+   * The backend features this person may use, on top of what the build compiled in. An observable
+   * set, so everything that asks `hostSupports()` while rendering (an `observer`) follows a change
+   * without a reload; empty until the backend answers, and again after sign-out.
+   */
+  const capabilities = observable.set<HostCapability>([], { deep: false });
+  const compiledCapabilities = compiledAgentCapabilities(options);
+  let agentFeaturesEpoch = 0;
+  function setCapabilities(next: ReadonlySet<HostCapability>): void {
+    runInAction(() => capabilities.replace([...next]));
+  }
+  /** Ask which backend features this person has. Never rejects: a failed answer leaves them all off. */
+  async function loadAgentFeatures(): Promise<void> {
+    const epoch = ++agentFeaturesEpoch;
+    try {
+      const allowed = await loadAgentCapabilities(request, compiledCapabilities);
+      if (epoch === agentFeaturesEpoch) setCapabilities(allowed);
+    } catch (error) {
+      console.error("[web-host] could not load the backend agent features; they stay off", error);
+      if (epoch === agentFeaturesEpoch) setCapabilities(new Set());
+    }
+  }
+  function clearAgentFeatures(): void {
+    agentFeaturesEpoch += 1;
+    setCapabilities(new Set());
+  }
+
   let signedIn = false;
+  let agentFeatures: Promise<void> = Promise.resolve();
   let bootstrap: Promise<void> = Promise.resolve();
 
   const subscriptions = createWebSubscriptions({
@@ -97,15 +118,15 @@ export function createWebHost(options: WebHostOptions): WebHost {
     store: options.store,
     request,
     emit,
-    capabilities: webCapabilities(options),
+    capabilities,
     onReconnected: () =>
       loadEntities().catch((error) => console.error("[web-host] reload after reconnect failed", error)),
   });
 
   function loadEntities(): Promise<void> {
-    bootstrap = bootstrapEntities(options.store, request).then((ok) => {
+    bootstrap = bootstrapEntities(options.store, request, agentFeatures).then((ok) => {
       if (!ok) return;
-      // Shop-scoped subscriptions depend on which shops the account has.
+      // Shop-scoped subscriptions depend on which shops the account has, the chat one on the features.
       subscriptions.start();
       emit("entity-snapshot", null);
     });
@@ -128,6 +149,7 @@ export function createWebHost(options: WebHostOptions): WebHost {
 
   session.onExpired(() => {
     signedIn = false;
+    clearAgentFeatures();
     subscriptions.stop();
     options.navigate(signInUrl(options.currentPath()));
   });
@@ -138,7 +160,7 @@ export function createWebHost(options: WebHostOptions): WebHost {
 
   return {
     kind: "web",
-    capabilities: webCapabilities(options),
+    capabilities,
     stateFeed: "local",
     session,
 
@@ -187,6 +209,7 @@ export function createWebHost(options: WebHostOptions): WebHost {
       async logout() {
         await session.signOut();
         signedIn = false;
+        clearAgentFeatures();
         subscriptions.stop();
         options.store.clearCloudEntities();
         options.navigate(SIGN_IN_PATH);
@@ -206,6 +229,7 @@ export function createWebHost(options: WebHostOptions): WebHost {
         return false;
       }
       signedIn = true;
+      agentFeatures = loadAgentFeatures();
       loadEntities().catch((error) => console.error("[web-host] startup queries failed", error));
       return true;
     },

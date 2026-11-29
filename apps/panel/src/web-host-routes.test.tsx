@@ -1,5 +1,7 @@
 import { Component, type ReactNode } from "react";
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { observer } from "mobx-react-lite";
+import i18n from "i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parse, type FieldNode } from "graphql";
 import "./i18n/index.js";
@@ -12,7 +14,7 @@ import { RuntimeStatusProvider } from "./store/RuntimeStatusProvider.js";
 import { entityStore } from "./store/entity-store.js";
 import { getHost, installHost } from "./host/index.js";
 import { createWebHost } from "./host/web/web-host.js";
-import { ROUTES, isRouteAvailableOnHost } from "./routes.js";
+import { ROUTES, isRouteAvailableOnHost, isRoutableOnHost } from "./routes.js";
 import { App } from "./App.js";
 
 /**
@@ -62,18 +64,28 @@ function jsonResponse(body: unknown): Response {
   return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
 }
 
+/** What the viewer's backend allows, per feature; a test flips it before signing in. */
+let viewerFeatures = { chat: true, channels: true, scheduledTasks: true };
+
 /** An empty list for every root field, so pages render their empty state instead of crashing on `{}`. */
 function emptyAnswer(body: string) {
   const { query } = JSON.parse(body || "{}") as { query?: string };
   if (!query) return { data: {} };
   const data: Record<string, unknown> = {};
+  if (query.includes("webRefresh")) {
+    return { data: { webRefresh: { accessToken: "tok", user: { userId: "u1", email: "owner@example.com" } } } };
+  }
   for (const definition of parse(query).definitions) {
     if (definition.kind !== "OperationDefinition") continue;
     for (const selection of definition.selectionSet.selections) {
       const field = selection as FieldNode;
       // Fields whose answer is an object with a list inside, not a list.
       data[field.alias?.value ?? field.name.value] =
-        field.name.value === "agentChatSessions"
+        field.name.value === "viewerAgentFeatures"
+          ? viewerFeatures
+          : field.name.value === "me"
+            ? null // the session has an account, but the test fills the entity store itself
+            : field.name.value === "agentChatSessions"
           ? { sessions: [], nextCursor: null }
           : field.name.value === "scheduledTaskLimits"
             ? { maxTasksPerUser: 20, minIntervalMinutes: 5, defaultTimeoutSeconds: 300, maxTimeoutSeconds: 900, availableToolIds: [] }
@@ -82,6 +94,8 @@ function emptyAnswer(body: string) {
   }
   return { data };
 }
+
+let installed: ReturnType<typeof createWebHost>;
 
 function installWebHost() {
   const recorder = vi.fn(async (input: unknown, init?: RequestInit) => {
@@ -119,7 +133,15 @@ function installWebHost() {
     return subscribe(event, handler);
   };
   installHost(host);
+  installed = host;
   return subscribed;
+}
+
+/** Sign in as the web host does at startup; resolves once the features answer is in. */
+async function signIn(expectedCapabilities: number) {
+  await installed.start();
+  await installed.auth.getSession();
+  await vi.waitFor(() => expect(installed.capabilities.size).toBe(expectedCapabilities));
 }
 
 function signedInStore() {
@@ -180,10 +202,12 @@ function desktopAssetsInDom(): string[] {
 const desktop = getHost();
 let subscribed: string[];
 
-beforeEach(() => {
+beforeEach(async () => {
   requests.length = 0;
   window.localStorage.clear();
+  viewerFeatures = { chat: true, channels: true, scheduledTasks: true };
   subscribed = installWebHost();
+  await signIn(3);
   signedInStore();
 });
 
@@ -195,12 +219,7 @@ afterEach(() => {
 });
 
 describe("web host serves no route that reaches Desktop", () => {
-  const webRoutes = () => {
-    installWebHost();
-    const routes = ROUTES.filter((route) => isRouteAvailableOnHost(route));
-    installHost(desktop);
-    return routes;
-  };
+  const webRoutes = () => ROUTES.filter((route) => isRouteAvailableOnHost(route));
 
   it("has routes to check", () => {
     expect(webRoutes().length).toBeGreaterThanOrEqual(20);
@@ -240,5 +259,67 @@ describe("web host serves no route that reaches Desktop", () => {
     expect(requests.filter((path) => !ALLOWED.some((re) => re.test(path)))).toEqual([]);
     expect(desktopAssetsInDom()).toEqual([]);
     expect(subscribed.filter((e) => DESKTOP_ONLY_EVENTS.includes(e))).toEqual([]);
+  });
+});
+
+describe("backend features follow the signed-in person", () => {
+  const BACKEND_PATHS = ["/", "/connections/channels", "/automation/crons"];
+
+  /** Re-renders on a capability change, as the sidebar and the workspace do. */
+  const Served = observer(function Served() {
+    return <ul>{ROUTES.filter((r) => isRouteAvailableOnHost(r)).map((r) => <li key={r.path}>{r.path}</li>)}</ul>;
+  });
+  const served = (container: HTMLElement) => [...container.querySelectorAll("li")].map((li) => li.textContent);
+
+  it("serves the three pages to a person the backend allows, and refuses their URLs to nobody", async () => {
+    const { container } = render(<Served />);
+    expect(BACKEND_PATHS.every((path) => served(container).includes(path))).toBe(true);
+    expect(BACKEND_PATHS.every((path) => isRoutableOnHost(path))).toBe(true);
+  });
+
+  it("serves only the features the backend allows that person", async () => {
+    installHost(desktop);
+    viewerFeatures = { chat: false, channels: true, scheduledTasks: false };
+    installWebHost();
+    await signIn(1);
+    const { container } = render(<Served />);
+    expect(BACKEND_PATHS.filter((path) => served(container).includes(path))).toEqual(["/connections/channels"]);
+    expect(isRoutableOnHost("/")).toBe(false);
+    expect(isRoutableOnHost("/automation/crons")).toBe(false);
+  });
+
+  it("serves none of them to a person the backend allows nothing", async () => {
+    installHost(desktop);
+    viewerFeatures = { chat: false, channels: false, scheduledTasks: false };
+    installWebHost();
+    await signIn(0);
+    const { container } = render(<Served />);
+    expect(BACKEND_PATHS.filter((path) => served(container).includes(path))).toEqual([]);
+    expect(BACKEND_PATHS.some((path) => isRoutableOnHost(path))).toBe(false);
+    expect(subscribed.includes("agent-chat-event")).toBe(false);
+  });
+
+  it("drops them from the rendered list on sign-out, without a reload", async () => {
+    const { container } = render(<Served />);
+    expect(served(container)).toContain("/");
+    await act(async () => {
+      await getHost().auth.logout();
+    });
+    expect(BACKEND_PATHS.filter((path) => served(container).includes(path))).toEqual([]);
+  });
+
+  it("shows the sidebar entry only while the person has the feature", async () => {
+    // jsdom has no matchMedia, which the theme toggle in the sidebar reads.
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    window.history.replaceState({}, "", "/commerce/shops");
+    render(shell(<App />, () => {}));
+    await settle();
+    await settle();
+    const label = i18n.t("nav.crons");
+    expect(screen.queryAllByText(label).length).toBeGreaterThan(0);
+    await act(async () => {
+      await getHost().auth.logout();
+    });
+    expect(screen.queryAllByText(label)).toEqual([]);
   });
 });
