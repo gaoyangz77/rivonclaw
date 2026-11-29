@@ -101,6 +101,20 @@ describe("AgentChatController", () => {
     expect(store.activeRun).toBeNull();
   });
 
+  it("opens a chat another page asked for, listed even when the first page did not have it", async () => {
+    const listSessions = vi
+      .fn()
+      .mockResolvedValueOnce({ sessions: [session("s1")], nextCursor: null })
+      .mockResolvedValue({ sessions: [session("task-chat", { title: "Daily digest", lastMessageAt: "2026-11-28T11:00:00.000Z" }), session("s1")], nextCursor: null });
+    const { store, api, controller } = await started({ listSessions });
+    expect(store.activeSessionId).toBe("s1");
+
+    await controller.openRequestedSession("task-chat");
+    expect(store.activeSessionId).toBe("task-chat");
+    expect(store.activeSession?.title).toBe("Daily digest");
+    expect(api.history).toHaveBeenLastCalledWith({ sessionId: "task-chat", limit: 20 });
+  });
+
   it("streams tokens into one message, closes it on the turn text, and ends on FINAL with the server rows", async () => {
     const serverRows = [
       message("r1:1", "r1", "USER", "hi"),

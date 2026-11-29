@@ -66,10 +66,15 @@ export const HOST_CAPABILITIES = [
    * 12 and 13). Only the web host has it; Desktop manages its local gateway's channels (`channels`).
    */
   "backendChannels",
+  /**
+   * Scheduled tasks that run on the backend (`scheduledTask*` GraphQL, ADR-123 decision 11). The web
+   * host has it when its build turns it on; Desktop keeps the local OpenClaw cron (`localCron`).
+   */
+  "backendScheduledTasks",
 ] as const;
 
 /** Capabilities the Desktop host does not provide yet; everything else in {@link HOST_CAPABILITIES} it does. */
-export const DESKTOP_MISSING_CAPABILITIES: readonly HostCapability[] = ["backendChat", "backendChannels"];
+export const DESKTOP_MISSING_CAPABILITIES: readonly HostCapability[] = ["backendChat", "backendChannels", "backendScheduledTasks"];
 
 export type HostCapability = (typeof HOST_CAPABILITIES)[number];
 

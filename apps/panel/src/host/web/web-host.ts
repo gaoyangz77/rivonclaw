@@ -30,6 +30,11 @@ export interface WebHostOptions {
   backendChat?: boolean;
   /** Run channels on the backend (`backendChannels`): the channels page is served (`agentChannel*` GraphQL). */
   backendChannels?: boolean;
+  /**
+   * Serve the scheduled tasks page (`backendScheduledTasks`). Off by default, so a backend with the
+   * feature disabled is never asked.
+   */
+  backendScheduledTasks?: boolean;
   graphqlUrl?: string;
   wsUrl?: string | (() => string);
   fetchImpl?: typeof fetch;
@@ -54,10 +59,13 @@ function defaultWsUrl(): string {
   return `${protocol}//${window.location.host}/api/graphql`;
 }
 
-function webCapabilities(options: Pick<WebHostOptions, "backendChat" | "backendChannels">): Set<HostCapability> {
+function webCapabilities(
+  options: Pick<WebHostOptions, "backendChat" | "backendChannels" | "backendScheduledTasks">,
+): Set<HostCapability> {
   const capabilities = new Set<HostCapability>();
   if (options.backendChat) capabilities.add("backendChat");
   if (options.backendChannels) capabilities.add("backendChannels");
+  if (options.backendScheduledTasks) capabilities.add("backendScheduledTasks");
   return capabilities;
 }
 

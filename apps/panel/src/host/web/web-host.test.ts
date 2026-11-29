@@ -45,6 +45,14 @@ describe("web host", () => {
     expect([...host.capabilities]).toEqual(["backendChat"]);
   });
 
+  it("has the scheduled tasks capability only when the build turns it on, independently of chat", () => {
+    expect([...setup(vi.fn(), { backendScheduledTasks: true }).host.capabilities]).toEqual(["backendScheduledTasks"]);
+    expect([...setup(vi.fn(), { backendChat: true, backendScheduledTasks: true }).host.capabilities].sort()).toEqual([
+      "backendChat",
+      "backendScheduledTasks",
+    ]);
+  });
+
   it("sends a signed-out viewer to the account page, returning to where they were", async () => {
     const { host, navigate } = setup(vi.fn().mockResolvedValue(refreshDenied()));
     await expect(host.start()).resolves.toBe(false);

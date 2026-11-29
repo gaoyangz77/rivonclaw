@@ -7,4 +7,6 @@ interface ImportMetaEnv {
   readonly VITE_AGENT_CHAT?: string;
   /** "1" turns on the backend channels page in the web build (the backend must run with AGENT_CHANNELS_ENABLED). Off by default. */
   readonly VITE_AGENT_CHANNELS?: string;
+  /** "1" turns on the scheduled tasks page in the web build (the backend must run with AGENT_SCHEDULED_TASKS_ENABLED). Off by default. */
+  readonly VITE_AGENT_SCHEDULED_TASKS?: string;
 }

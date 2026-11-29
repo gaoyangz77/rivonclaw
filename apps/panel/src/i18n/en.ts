@@ -1,8 +1,10 @@
+import { backendScheduledTasksTranslations } from "./backend-scheduled-tasks-translations.js";
 import { workspaceTabsTranslations } from "./workspace-tabs-translations.js";
 import { agentChatTranslations } from "./agent-chat-translations.js";
 import { backendChannelsTranslations } from "./backend-channels-translations.js";
 
 export default {
+  backendScheduledTasks: backendScheduledTasksTranslations.en,
   workspace: workspaceTabsTranslations.en,
   agentChat: agentChatTranslations.en,
   backendChannels: backendChannelsTranslations.en,

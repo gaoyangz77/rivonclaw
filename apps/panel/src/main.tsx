@@ -55,6 +55,7 @@ async function selectHost(): Promise<boolean> {
       },
       backendChat: import.meta.env.VITE_AGENT_CHAT === "1",
       backendChannels: import.meta.env.VITE_AGENT_CHANNELS === "1",
+      backendScheduledTasks: import.meta.env.VITE_AGENT_SCHEDULED_TASKS === "1",
       applySettings: (all) => runtimeStatusStore.applyLocalSettings(all),
       storage: window.localStorage,
       navigate: (url) => window.location.assign(url),

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import { agentChatApi } from "../../api/agent-chat.js";
 import { getHost } from "../../host/index.js";
+import { onChatSessionRequested, takeRequestedChatSession } from "../../lib/open-chat-session.js";
 import { AgentChatController } from "./controllers/AgentChatController.js";
 import { createAgentChatStore, type IChatStore } from "./store/agent-chat-store.js";
 
@@ -25,9 +26,19 @@ export function AgentChatProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const controller = controllerRef.current!;
+    // Another page may ask for a chat to be opened (a scheduled task's result): while this page is
+    // already running, and when it is first mounted by that very request.
+    const openRequested = () => {
+      const sessionId = takeRequestedChatSession();
+      if (sessionId) void controller.openRequestedSession(sessionId);
+    };
+    const stopListening = onChatSessionRequested(openRequested);
     // A failed start is already in `store.error`; the page shows it.
-    void controller.start();
-    return () => controller.stop();
+    void controller.start().then(openRequested);
+    return () => {
+      stopListening();
+      controller.stop();
+    };
   }, []);
 
   return (
