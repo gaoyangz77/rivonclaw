@@ -6116,6 +6116,8 @@ export interface AgentChannelAccount {
   lastInboundAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   /** WeChat only: the platform user who scanned the login code, the bot's owner. */
   loginPeerId?: Maybe<Scalars["String"]["output"]>;
+  /** Language of the notices sent through this account (CS escalation notices). Null: English. */
+  noticeLanguage?: Maybe<ChannelNoticeLanguage>;
   /** WeChat only: the bot is paused until then (its session expired). */
   pausedUntil?: Maybe<Scalars["DateTimeISO"]["output"]>;
   platform: ChannelPlatform;
@@ -6868,6 +6870,20 @@ export const ChannelLoginState = {
 } as const;
 
 export type ChannelLoginState = (typeof ChannelLoginState)[keyof typeof ChannelLoginState];
+/** Language of the notices sent through a channel account */
+export const ChannelNoticeLanguage = {
+  De: "DE",
+  En: "EN",
+  Es: "ES",
+  Fr: "FR",
+  Id: "ID",
+  It: "IT",
+  Th: "TH",
+  Zh: "ZH",
+} as const;
+
+export type ChannelNoticeLanguage =
+  (typeof ChannelNoticeLanguage)[keyof typeof ChannelNoticeLanguage];
 /** How a channel peer came to exist */
 export const ChannelPeerSource = {
   FirstMessage: "FIRST_MESSAGE",
@@ -7923,20 +7939,6 @@ export interface CsExperimentVariantView {
   stages: Array<CsExperimentVariantStageView>;
   variantKey: Scalars["String"]["output"];
   weightBps: Scalars["Int"]["output"];
-}
-
-/** A Feishu app stored for CS escalation notices. Only whether credentials are set is exposed: the app secret and verification token are write-only. */
-export interface CsFeishuAccountStatus {
-  /** The Feishu account id a shop routes to, the part of its escalation channel after `feishu:`. */
-  accountId: Scalars["String"]["output"];
-  /** Feishu app id (cli_…). */
-  appId: Scalars["String"]["output"];
-  domain: FeishuDomain;
-  /** Whether a verification token is stored; when it is, card callbacks of this app must carry it. */
-  hasVerificationToken: Scalars["Boolean"]["output"];
-  /** Language of the cards sent. Null = English. */
-  locale?: Maybe<Scalars["String"]["output"]>;
-  updatedAt: Scalars["DateTimeISO"]["output"];
 }
 
 /** Filter for open CS escalations awaiting manager or agent completion */
@@ -13371,8 +13373,6 @@ export interface Mutation {
   csAcknowledgeConversationHandled: Scalars["Boolean"]["output"];
   /** Claim a CS escalation side-effect event for exactly-once local execution */
   csClaimEscalationEvent?: Maybe<CsEscalationEventDelivery>;
-  /** Delete a stored Feishu app. Returns whether one existed. Shops routed to it are then acknowledged as skipped. */
-  csClearFeishuAccount: Scalars["Boolean"]["output"];
   /** Dismiss all open CS escalations for a conversation without queueing desktop agent side-effect events */
   csDismissConversationEscalations: CustomerServiceConversationInboxItem;
   /** Dismiss one CS escalation without queueing a desktop agent side-effect event */
@@ -13396,8 +13396,6 @@ export interface Mutation {
   csPublishPendingEscalationEvents: Scalars["Int"]["output"];
   /** Write a manager response to a CS escalation and queue a local CS-agent wake event */
   csRespond: CsRespondResult;
-  /** Store or replace the Feishu app the backend sends CS escalation notices as for shops it serves. Encrypted at rest; fails when the server has no credential key. */
-  csSetFeishuAccount: CsFeishuAccountStatus;
   /** Publish a manual CS conversation signal that asks the assigned desktop to start a CS agent session */
   csStartSession: CsConversationSignal;
   /** Publish manual CS conversation signals for up to 30 buyers and report a per-target result */
@@ -13659,6 +13657,8 @@ export interface Mutation {
   setAgentChatSessionPinned: AgentChatSessionInfo;
   /** Admin-only: enable or disable an agent invite code for a user by email. */
   setAgentInvite: MeResponse;
+  /** Set the language of the notices (for example CS escalation notices) sent through one of your channel accounts. Null: English. */
+  setChannelNoticeLanguage: AgentChannelAccount;
   /** Set or clear the default RunProfile for the current user */
   setDefaultRunProfile: MeResponse;
   /** Admin-only: set an absolute offline account-service membership deadline. */
@@ -14012,10 +14012,6 @@ export interface MutationCsClaimEscalationEventArgs {
   input: ClaimCsEscalationEventInput;
 }
 
-export interface MutationCsClearFeishuAccountArgs {
-  accountId?: Scalars["String"]["input"];
-}
-
 export interface MutationCsDismissConversationEscalationsArgs {
   conversationId: Scalars["String"]["input"];
   shopId: Scalars["ID"]["input"];
@@ -14079,10 +14075,6 @@ export interface MutationCsRespondArgs {
   escalationId: Scalars["ID"]["input"];
   instructions: Scalars["String"]["input"];
   resolved?: Scalars["Boolean"]["input"];
-}
-
-export interface MutationCsSetFeishuAccountArgs {
-  input: SetCsFeishuAccountInput;
 }
 
 export interface MutationCsStartSessionArgs {
@@ -14792,6 +14784,11 @@ export interface MutationSetAgentChatSessionPinnedArgs {
 export interface MutationSetAgentInviteArgs {
   active: Scalars["Boolean"]["input"];
   email: Scalars["String"]["input"];
+}
+
+export interface MutationSetChannelNoticeLanguageArgs {
+  channelAccountId: Scalars["ID"]["input"];
+  language?: InputMaybe<ChannelNoticeLanguage>;
 }
 
 export interface MutationSetDefaultRunProfileArgs {
@@ -15908,8 +15905,6 @@ export interface Query {
   creatorSearchRuns: Array<CreatorSearchRun>;
   /** The stored AI summary of a conversation, or null when none was generated (or it expired). */
   csConversationSummary?: Maybe<CsConversationSummaryView>;
-  /** Feishu apps stored for CS escalation notices. Never returns the secret or verification token. */
-  csFeishuAccounts: Array<CsFeishuAccountStatus>;
   /** Read the current cloud status and result for a CS escalation */
   csGetEscalationResult?: Maybe<CsEscalationLookupResult>;
   /** Every customer-service escalation waiting for the merchant, longest-waiting first, with shop names (tool calls must persist the result) */
@@ -18198,21 +18193,6 @@ export interface SetCreatorWhatsAppContactPayload {
   /** Where that country code came from. COLLABORATING_SHOPS means it was inferred rather than known — say so if the number is read back to the Creator. */
   creatorRegionSource: AffiliateCreatorPhoneRegionSource;
   creatorRelationship: AffiliateCreatorRelationship;
-}
-
-/** Store or replace the Feishu app the backend sends CS escalation notices as. The secret is encrypted at rest and never returned. */
-export interface SetCsFeishuAccountInput {
-  /** Feishu account id a shop routes to (the part of its escalation channel after `feishu:`). */
-  accountId?: Scalars["String"]["input"];
-  /** Feishu app id (cli_…). */
-  appId: Scalars["String"]["input"];
-  /** Feishu app secret. Write-only. */
-  appSecret: Scalars["String"]["input"];
-  domain?: FeishuDomain;
-  /** Language of the cards sent (en, zh, de, es, fr, id, it, th). Null = English. */
-  locale?: InputMaybe<Scalars["String"]["input"]>;
-  /** Event verification token of the app. Null clears a stored one. */
-  verificationToken?: InputMaybe<Scalars["String"]["input"]>;
 }
 
 /** Result of one Product Knowledge write. productKnowledge is the state after every step that succeeded, so partial progress is visible here rather than inferred. */
