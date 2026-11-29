@@ -6433,6 +6433,19 @@ export const AnnouncementTemplateFormat = {
 
 export type AnnouncementTemplateFormat =
   (typeof AnnouncementTemplateFormat)[keyof typeof AnnouncementTemplateFormat];
+/** A UI language of the Panel, as a language code */
+export const AppLocale = {
+  De: "DE",
+  En: "EN",
+  Es: "ES",
+  Fr: "FR",
+  Id: "ID",
+  It: "IT",
+  Th: "TH",
+  Zh: "ZH",
+} as const;
+
+export type AppLocale = (typeof AppLocale)[keyof typeof AppLocale];
 export interface AssignAffiliateBusinessDeveloperInput {
   businessDeveloperId?: InputMaybe<Scalars["ID"]["input"]>;
   creatorRelationshipId: Scalars["ID"]["input"];
@@ -13149,12 +13162,16 @@ export interface MeResponse {
   entitlementKeys: Array<EntitlementKey>;
   /** Whether this user is a main account rather than a member of one. */
   isOwner: Scalars["Boolean"]["output"];
+  /** The account's language (set by the account owner; a member sees the owner's). Null until set: the AI then uses English. */
+  locale?: Maybe<AppLocale>;
   name?: Maybe<Scalars["String"]["output"]>;
   /** Sections this user may open, after intersecting the role grant with account entitlements. */
   permissionScopes: Array<PermissionScope>;
   /** Role name for a member account. */
   roleName?: Maybe<Scalars["String"]["output"]>;
   support?: Maybe<UserSupport>;
+  /** The account's working time zone (set by the account owner; a member sees the owner's). Null until set: the AI then uses UTC. */
+  timeZone?: Maybe<SupportedTimezone>;
   userId: Scalars["String"]["output"];
 }
 
@@ -13639,6 +13656,8 @@ export interface Mutation {
   sendAffiliateCreatorMessage: SendAffiliateCreatorMessagePayload;
   /** Send a message. Attachments are workspace files under uploads/ or outputs/ (upload with POST /api/workspace/uploads). A repeated idempotencyKey of the same chat returns the same run. */
   sendAgentChatMessage: AgentChatSendResult;
+  /** Account owner only: set the account's language and/or working time zone, which the AI uses for the merchant. An omitted argument is left as it is. */
+  setAccountPreferences: MeResponse;
   /** Enable or disable a business developer's login. Disabling ends its sessions; an archived developer's login cannot be enabled. */
   setAffiliateBusinessDeveloperLoginDisabled: AffiliateBusinessDeveloper;
   setAffiliateBusinessDeveloperPreferredAccount: AffiliateBusinessDeveloper;
@@ -14741,6 +14760,11 @@ export interface MutationSendAgentChatMessageArgs {
   sessionId: Scalars["ID"]["input"];
   text: Scalars["String"]["input"];
   timeZone?: InputMaybe<Scalars["String"]["input"]>;
+}
+
+export interface MutationSetAccountPreferencesArgs {
+  locale?: InputMaybe<AppLocale>;
+  timeZone?: InputMaybe<SupportedTimezone>;
 }
 
 export interface MutationSetAffiliateBusinessDeveloperLoginDisabledArgs {
@@ -16161,7 +16185,7 @@ export interface Query {
   toolSpecs: Array<ToolSpec>;
   /** Verify whether the authenticated user has access to the given shops */
   verifyShopAccess: VerifyShopAccessResult;
-  /** Each feature is true when this person would pass that feature's gate now (flag, allowlists and the CHAT permission scope). Never fails because a feature is off: it answers false, so the allowlists are not disclosed. */
+  /** Each feature is true when this person would pass that feature's gate now (flag, the account's agent settings and the CHAT permission scope). Never fails because a feature is off: it answers false, so the rollout is not disclosed. */
   viewerAgentFeatures: ViewerAgentFeatures;
   /** List WhatsApp account bindings for the authenticated seller account. */
   whatsAppAccountBindings: Array<WhatsAppAccountBinding>;
