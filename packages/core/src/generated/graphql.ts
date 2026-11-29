@@ -6107,6 +6107,66 @@ export interface AgentCsSettingsInput {
   unpaidOrderReachoutStages?: InputMaybe<Array<UnpaidOrderReachoutStageInput>>;
 }
 
+/** A Feishu app or a WeChat bot connected to the backend. */
+export interface AgentChannelAccount {
+  createdAt: Scalars["DateTimeISO"]["output"];
+  displayName?: Maybe<Scalars["String"]["output"]>;
+  id: Scalars["ID"]["output"];
+  lastConnectedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  lastInboundAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** WeChat only: the platform user who scanned the login code, the bot's owner. */
+  loginPeerId?: Maybe<Scalars["String"]["output"]>;
+  /** WeChat only: the bot is paused until then (its session expired). */
+  pausedUntil?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  platform: ChannelPlatform;
+  /** Feishu app id, or the WeChat bot id. */
+  platformAccountId: Scalars["String"]["output"];
+  /** OFFLINE while no backend instance holds the connection (it is taken over within a minute). */
+  status: ChannelConnectionStatus;
+  /** Why the status is what it is, for example the platform's refusal. */
+  statusMessage?: Maybe<Scalars["String"]["output"]>;
+}
+
+/** The channel accounts of one platform. */
+export interface AgentChannelGroup {
+  accounts: Array<AgentChannelAccount>;
+  platform: ChannelPlatform;
+}
+
+export interface AgentChannelLoginProgress {
+  /** Set when the login is confirmed. */
+  account?: Maybe<AgentChannelAccount>;
+  message?: Maybe<Scalars["String"]["output"]>;
+  /** The code to show now; it changes when an expired code is refreshed. */
+  qrcodeUrl?: Maybe<Scalars["String"]["output"]>;
+  state: ChannelLoginState;
+}
+
+export interface AgentChannelLoginStart {
+  expiresAt: Scalars["DateTimeISO"]["output"];
+  loginId: Scalars["ID"]["output"];
+  /** The page WeChat shows for the code; render it as a QR code. */
+  qrcodeUrl: Scalars["String"]["output"];
+}
+
+/** A person a bot talks to. A PENDING peer is a pairing request: its messages start no run until it is approved. */
+export interface AgentChannelPeer {
+  channelAccountId: Scalars["ID"]["output"];
+  /** The chat of this peer (open it in the chat list). */
+  chatSessionId?: Maybe<Scalars["ID"]["output"]>;
+  decidedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  displayName?: Maybe<Scalars["String"]["output"]>;
+  id: Scalars["ID"]["output"];
+  lastInboundAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** The sender's id on the platform. */
+  peerId: Scalars["String"]["output"];
+  /** The start of the message that asked, to tell who is asking. */
+  requestPreview?: Maybe<Scalars["String"]["output"]>;
+  requestedAt: Scalars["DateTimeISO"]["output"];
+  source: ChannelPeerSource;
+  status: ChannelPeerStatus;
+}
+
 /** The run still going in a chat session. Resume it with agentChatRunEvents and agentChatEvents. */
 export interface AgentChatActiveRun {
   /** The last event sequence published so far: read events after it. */
@@ -6203,6 +6263,8 @@ export interface AgentChatSendResult {
 /** One chat of the signed-in person. */
 export interface AgentChatSessionInfo {
   archivedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** Set when the chat is a conversation with the person's Feishu or WeChat bot. */
+  channel?: Maybe<ChannelPlatform>;
   createdAt: Scalars["DateTimeISO"]["output"];
   id: Scalars["ID"]["output"];
   lastMessageAt: Scalars["DateTimeISO"]["output"];
@@ -6781,6 +6843,51 @@ export interface CaptchaResponse {
   token: Scalars["String"]["output"];
 }
 
+/** State of a backend channel account's connection */
+export const ChannelConnectionStatus = {
+  Connected: "CONNECTED",
+  Connecting: "CONNECTING",
+  Failed: "FAILED",
+  Offline: "OFFLINE",
+  Paused: "PAUSED",
+  Reconnecting: "RECONNECTING",
+} as const;
+
+export type ChannelConnectionStatus =
+  (typeof ChannelConnectionStatus)[keyof typeof ChannelConnectionStatus];
+/** Progress of a WeChat QR login */
+export const ChannelLoginState = {
+  Confirmed: "CONFIRMED",
+  Expired: "EXPIRED",
+  Failed: "FAILED",
+  NeedsVerifyCode: "NEEDS_VERIFY_CODE",
+  Scanned: "SCANNED",
+  Waiting: "WAITING",
+} as const;
+
+export type ChannelLoginState = (typeof ChannelLoginState)[keyof typeof ChannelLoginState];
+/** How a channel peer came to exist */
+export const ChannelPeerSource = {
+  FirstMessage: "FIRST_MESSAGE",
+  OwnerScan: "OWNER_SCAN",
+} as const;
+
+export type ChannelPeerSource = (typeof ChannelPeerSource)[keyof typeof ChannelPeerSource];
+/** Whether a sender may talk to a channel bot */
+export const ChannelPeerStatus = {
+  Approved: "APPROVED",
+  Pending: "PENDING",
+  Rejected: "REJECTED",
+} as const;
+
+export type ChannelPeerStatus = (typeof ChannelPeerStatus)[keyof typeof ChannelPeerStatus];
+/** Messaging app a backend channel account or chat session is connected to */
+export const ChannelPlatform = {
+  Feishu: "FEISHU",
+  Wechat: "WECHAT",
+} as const;
+
+export type ChannelPlatform = (typeof ChannelPlatform)[keyof typeof ChannelPlatform];
 export interface ClaimAffiliateCampaignSearchPlanGenerationInput {
   deviceId: Scalars["String"]["input"];
   generation: Scalars["Int"]["input"];
@@ -7054,6 +7161,22 @@ export interface CreateRunProfileInput {
   name: Scalars["String"]["input"];
   selectedToolIds: Array<Scalars["String"]["input"]>;
   surfaceId: Scalars["String"]["input"];
+}
+
+export interface CreateScheduledTaskInput {
+  /** AT only: remove the task once its scheduled run succeeded. */
+  deleteAfterRun?: InputMaybe<Scalars["Boolean"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  /** Default true. */
+  enabled?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** What the agent is asked on every run. */
+  message: Scalars["String"]["input"];
+  name: Scalars["String"]["input"];
+  schedule: ScheduledTaskScheduleInput;
+  /** Seconds a run may take before it is stopped. Default and maximum: see scheduledTaskLimits. */
+  timeoutSeconds?: InputMaybe<Scalars["Int"]["input"]>;
+  /** The tools the task may use, within what the person may use. Default: all of them. */
+  toolIds?: InputMaybe<Array<ToolId>>;
 }
 
 export interface CreateStripeBillingPortalSessionInput {
@@ -12128,6 +12251,14 @@ export const EntitlementKey = {
 } as const;
 
 export type EntitlementKey = (typeof EntitlementKey)[keyof typeof EntitlementKey];
+/** Unit of an every-N schedule */
+export const EveryUnit = {
+  Days: "DAYS",
+  Hours: "HOURS",
+  Minutes: "MINUTES",
+} as const;
+
+export type EveryUnit = (typeof EveryUnit)[keyof typeof EveryUnit];
 export interface ExperimentAnalyticsView {
   assignments: Array<ExperimentAssignmentDailyView>;
   experimentId: Scalars["ID"]["output"];
@@ -13162,6 +13293,8 @@ export interface Mutation {
   affiliateReplyUnknownSender: AffiliateReplyUnknownSenderResult;
   affiliateResolve: AffiliateEscalationToolResult;
   approveBrowserToDesktopLogin: BrowserToDesktopLoginApproval;
+  /** Let a PENDING (or rejected) person talk to the bot. The message that asked is not answered; they write again. */
+  approveChannelPeer: AgentChannelPeer;
   archiveAffiliateBusinessDeveloper: AffiliateBusinessDeveloper;
   archiveAffiliateRegionAdmin: AffiliateRegionAdminProfile;
   /** Archive a team lead. Its team stops counting for its former ancestors; its children keep their parent id until an admin re-parents them. */
@@ -13196,6 +13329,8 @@ export interface Mutation {
   completeTikTokAdsOAuth: CompleteTikTokAdsOAuthResponse;
   /** Complete TikTok OAuth from a public website callback using the one-time OAuth code and CSRF state. */
   completeTikTokOAuth: CompleteTikTokOAuthResponse;
+  /** Connect a Feishu app (long connection). The app needs the im.message.receive_v1 event with 'receive through persistent connection', and must not be connected on Desktop at the same time. The secret is checked with Feishu and stored encrypted. */
+  connectFeishuChannel: AgentChannelAccount;
   consumeDesktopToWebLogin: WebAuthPayload;
   consumeTikTokOAuthBrowserStart: TikTokOAuthBrowserStart;
   consumeWebSessionTransfer: WebAuthPayload;
@@ -13217,6 +13352,7 @@ export interface Mutation {
   createProductKnowledge: ProductKnowledge;
   /** Create a new run profile */
   createRunProfile: RunProfile;
+  createScheduledTask: ScheduledTaskInfo;
   /** Create a temporary Stripe Customer Portal session for the current user's active Stripe subscription. Use this for changing cards, viewing invoices, or Stripe-hosted subscription management. */
   createStripeBillingPortalSession: StripeBillingPortalSessionPayload;
   /** Create a new surface */
@@ -13280,6 +13416,8 @@ export interface Mutation {
   deleteExpertConversation: Scalars["Boolean"]["output"];
   /** Delete a run profile */
   deleteRunProfile: Scalars["Boolean"]["output"];
+  /** Delete a task and its run history and stop its run in progress. Its chat session stays. */
+  deleteScheduledTask: Scalars["Boolean"]["output"];
   /** Disconnect a shop (soft delete) */
   deleteShop: Scalars["Boolean"]["output"];
   /** Delete a surface */
@@ -13288,6 +13426,8 @@ export interface Mutation {
   deleteWorkspaceFile: Scalars["Boolean"]["output"];
   /** Disconnect one advertising account for the authenticated user. */
   disconnectAdsAdvertiser: Scalars["Boolean"]["output"];
+  /** Disconnect an account: its connection stops within a minute, and its credentials, peers and pending messages are deleted. Its chats stay as history. */
+  disconnectChannelAccount: Scalars["Boolean"]["output"];
   dispatchExpertMessage: ExpertDispatchResult;
   /** Copy Campaign configuration and its immutable product snapshot into a new draft. */
   duplicateAffiliateCampaign: AffiliateCampaign;
@@ -13401,6 +13541,8 @@ export interface Mutation {
   manageAffiliateTargetCollaboration: AffiliateShopOperationResultPayload;
   /** Mark one exact pending Affiliate Creator message as handled without sending a reply. */
   markAffiliateConversationHandled: Scalars["Boolean"]["output"];
+  /** Advance a WeChat login by one status read (about 8 seconds at most); call it again until the state is CONFIRMED, EXPIRED or FAILED. Pass verifyCode when the state is NEEDS_VERIFY_CODE. The person who scans becomes the bot's first approved peer; scanning again with the same WeChat user updates the account they already have. */
+  pollWechatChannelLogin: AgentChannelLoginProgress;
   /** Interpret Campaign search guidance exactly as generation will (ADR-097) and return the seller-facing checklist. A mutation because a cache miss spends Cloud LLM quota and writes the cache; the same text, shop and locale later hit that cache. */
   previewAffiliateCampaignGuidanceInterpretation: AffiliateCampaignGuidanceInterpretation;
   /** Promote a temporary uploaded image into permanent object storage and link it to an entity. Pass the assetId returned by POST /api/uploads/images; imageUri is accepted as a fallback. */
@@ -13433,6 +13575,8 @@ export interface Mutation {
   /** Register a new user account */
   register: AuthPayload;
   registerExpertKnowledgeRelease: ExpertKnowledgeRelease;
+  /** Refuse a person, or stop an approved one: their messages are dropped without an answer. */
+  rejectChannelPeer: AgentChannelPeer;
   releaseAffiliateCreatorRelationship: AffiliateCreatorRelationship;
   /** Delete a business developer's login and end its sessions. */
   removeAffiliateBusinessDeveloperLogin: AffiliateBusinessDeveloper;
@@ -13485,6 +13629,8 @@ export interface Mutation {
   revokeManualAccountServiceMembership: BillingSubscription;
   /** Logout or delete a WhatsApp account binding and mark it revoked. */
   revokeWhatsAppAccountBinding: WhatsAppAccountBinding;
+  /** Run a task now, outside its schedule. Refused while its previous run is still going. */
+  runScheduledTaskNow: ScheduledTaskRunInfo;
   /** Create a standalone single-creator Target Collaboration from Campaign offer terms and send its card through TikTok chat; does not contribute to Campaign execution data. */
   sendAffiliateCampaignInvitation: SendAffiliateCreatorMessagePayload;
   /** Send a human-authored affiliate creator message from the CreatorRelationship workspace. */
@@ -13513,6 +13659,8 @@ export interface Mutation {
   setDefaultRunProfile: MeResponse;
   /** Admin-only: set an absolute offline account-service membership deadline. */
   setManualAccountServiceMembership: BillingSubscription;
+  /** Enable or disable a task. Disabling also stops the run in progress. */
+  setScheduledTaskEnabled: ScheduledTaskInfo;
   /** Single frontend entry point for paid billing. The backend decides whether to create a Stripe Checkout, resume a scheduled Stripe cancellation, return ALREADY_ACTIVE, create a Stripe trial that starts after existing free/prepaid access ends, process a Stripe upgrade, or create a Lakala prepaid QR payment. */
   startBillingSubscription: StartBillingSubscriptionResult;
   startBrowserToDesktopLogin: BrowserToDesktopLoginStart;
@@ -13521,6 +13669,8 @@ export interface Mutation {
   /** Start Outlook/Microsoft Graph OAuth onboarding for a seller mailbox. */
   startMicrosoftEmailOAuth: StartMicrosoftEmailOAuthPayload;
   startWebSessionTransfer: WebSessionTransferStart;
+  /** Start a WeChat login: shows a QR code to scan with the phone. The bot must not be connected on Desktop at the same time. */
+  startWechatChannelLogin: AgentChannelLoginStart;
   /** Create/connect the Evolution instance and return WhatsApp QR onboarding data. */
   startWhatsAppQrOnboarding: StartWhatsAppQrOnboardingPayload;
   submitAffiliateCampaignSearchPlan: AffiliateCampaignSearchPlan;
@@ -13556,6 +13706,7 @@ export interface Mutation {
   updateProductKnowledge: ProductKnowledge;
   /** Update an existing run profile */
   updateRunProfile?: Maybe<RunProfile>;
+  updateScheduledTask: ScheduledTaskInfo;
   /** Update an existing shop */
   updateShop?: Maybe<Shop>;
   /** Update an existing surface */
@@ -13666,6 +13817,10 @@ export interface MutationApproveBrowserToDesktopLoginArgs {
   ticket: Scalars["String"]["input"];
 }
 
+export interface MutationApproveChannelPeerArgs {
+  peerRecordId: Scalars["ID"]["input"];
+}
+
 export interface MutationArchiveAffiliateBusinessDeveloperArgs {
   id: Scalars["ID"]["input"];
 }
@@ -13762,6 +13917,13 @@ export interface MutationCompleteTikTokOAuthArgs {
   state?: InputMaybe<Scalars["String"]["input"]>;
 }
 
+export interface MutationConnectFeishuChannelArgs {
+  appId: Scalars["String"]["input"];
+  appSecret: Scalars["String"]["input"];
+  displayName?: InputMaybe<Scalars["String"]["input"]>;
+  domain?: FeishuDomain;
+}
+
 export interface MutationConsumeDesktopToWebLoginArgs {
   ticket: Scalars["String"]["input"];
 }
@@ -13805,6 +13967,10 @@ export interface MutationCreateProductKnowledgeArgs {
 
 export interface MutationCreateRunProfileArgs {
   input: CreateRunProfileInput;
+}
+
+export interface MutationCreateScheduledTaskArgs {
+  input: CreateScheduledTaskInput;
 }
 
 export interface MutationCreateStripeBillingPortalSessionArgs {
@@ -13965,6 +14131,10 @@ export interface MutationDeleteRunProfileArgs {
   id: Scalars["ID"]["input"];
 }
 
+export interface MutationDeleteScheduledTaskArgs {
+  id: Scalars["ID"]["input"];
+}
+
 export interface MutationDeleteShopArgs {
   id: Scalars["ID"]["input"];
 }
@@ -13979,6 +14149,10 @@ export interface MutationDeleteWorkspaceFileArgs {
 
 export interface MutationDisconnectAdsAdvertiserArgs {
   id: Scalars["ID"]["input"];
+}
+
+export interface MutationDisconnectChannelAccountArgs {
+  channelAccountId: Scalars["ID"]["input"];
 }
 
 export interface MutationDispatchExpertMessageArgs {
@@ -14348,6 +14522,11 @@ export interface MutationMarkAffiliateConversationHandledArgs {
   input: MarkAffiliateConversationHandledInput;
 }
 
+export interface MutationPollWechatChannelLoginArgs {
+  loginId: Scalars["ID"]["input"];
+  verifyCode?: InputMaybe<Scalars["String"]["input"]>;
+}
+
 export interface MutationPreviewAffiliateCampaignGuidanceInterpretationArgs {
   input: PreviewAffiliateCampaignGuidanceInterpretationInput;
 }
@@ -14411,6 +14590,10 @@ export interface MutationRegisterArgs {
 
 export interface MutationRegisterExpertKnowledgeReleaseArgs {
   input: RegisterExpertKnowledgeReleaseInput;
+}
+
+export interface MutationRejectChannelPeerArgs {
+  peerRecordId: Scalars["ID"]["input"];
 }
 
 export interface MutationReleaseAffiliateCreatorRelationshipArgs {
@@ -14540,6 +14723,10 @@ export interface MutationRevokeWhatsAppAccountBindingArgs {
   deleteInstance?: InputMaybe<Scalars["Boolean"]["input"]>;
 }
 
+export interface MutationRunScheduledTaskNowArgs {
+  id: Scalars["ID"]["input"];
+}
+
 export interface MutationSendAffiliateCampaignInvitationArgs {
   input: SendAffiliateCampaignInvitationInput;
 }
@@ -14608,6 +14795,11 @@ export interface MutationSetManualAccountServiceMembershipArgs {
   product: BillableProduct;
   reason: Scalars["String"]["input"];
   validUntil: Scalars["DateTimeISO"]["input"];
+}
+
+export interface MutationSetScheduledTaskEnabledArgs {
+  enabled: Scalars["Boolean"]["input"];
+  id: Scalars["ID"]["input"];
 }
 
 export interface MutationStartBillingSubscriptionArgs {
@@ -14724,6 +14916,11 @@ export interface MutationUpdateProductKnowledgeArgs {
 export interface MutationUpdateRunProfileArgs {
   id: Scalars["ID"]["input"];
   input: UpdateRunProfileInput;
+}
+
+export interface MutationUpdateScheduledTaskArgs {
+  id: Scalars["ID"]["input"];
+  input: UpdateScheduledTaskInput;
 }
 
 export interface MutationUpdateShopArgs {
@@ -15670,6 +15867,12 @@ export interface Query {
   affiliateWorkbenchSamplePage: AffiliateWorkbenchSamplePage;
   /** Legacy Panel query for aggregated Affiliate management state. It is not exposed as an Agent tool. */
   affiliateWorkspace: AffiliateWorkspacePayload;
+  /** The signed-in person's channel accounts, one platform after the other. */
+  agentChannelAccounts: Array<AgentChannelAccount>;
+  /** The same accounts grouped by channel; every channel is listed, with no accounts when none is connected. */
+  agentChannelGroups: Array<AgentChannelGroup>;
+  /** The people of one account's bot. Filter by PENDING for the pairing requests waiting for a decision. */
+  agentChannelPeers: Array<AgentChannelPeer>;
   /** The messages of one chat, a page of turns at a time (`limit` counts turns). The first page also names the run still going. */
   agentChatHistory: AgentChatHistory;
   /** The stored events of one chat run after a sequence, to catch up on a run that is going or just ended (kept for 24 hours). */
@@ -15921,6 +16124,14 @@ export interface Query {
   runProfile?: Maybe<RunProfile>;
   /** List run profiles for the authenticated user, optionally filtered by surface */
   runProfiles: Array<RunProfile>;
+  /** One task with its latest runs. */
+  scheduledTask: ScheduledTaskDetail;
+  /** Limits and the available tools for the form that creates a task. */
+  scheduledTaskLimits: ScheduledTaskLimitsInfo;
+  /** The runs of one task, newest first. */
+  scheduledTaskRuns: ScheduledTaskRunPage;
+  /** The signed-in person's scheduled tasks, newest first. */
+  scheduledTasks: Array<ScheduledTaskInfo>;
   /** Search product name substrings (case-insensitive) or product IDs across the current user's authorized shops. Shops run concurrently; the backend consumes all catalog pages and returns only matches. Inspect failedShopIds for incomplete results. */
   searchProductsForUser: UserProductSearchResult;
   /** Get a single shop by ID */
@@ -16283,6 +16494,15 @@ export interface QueryAffiliateWorkbenchSamplePageArgs {
 
 export interface QueryAffiliateWorkspaceArgs {
   input: AffiliateWorkspaceInput;
+}
+
+export interface QueryAgentChannelAccountsArgs {
+  platform?: InputMaybe<ChannelPlatform>;
+}
+
+export interface QueryAgentChannelPeersArgs {
+  channelAccountId: Scalars["ID"]["input"];
+  status?: InputMaybe<ChannelPeerStatus>;
 }
 
 export interface QueryAgentChatHistoryArgs {
@@ -17011,6 +17231,16 @@ export interface QueryRunProfilesArgs {
   surfaceId?: InputMaybe<Scalars["ID"]["input"]>;
 }
 
+export interface QueryScheduledTaskArgs {
+  id: Scalars["ID"]["input"];
+}
+
+export interface QueryScheduledTaskRunsArgs {
+  before?: InputMaybe<Scalars["String"]["input"]>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  taskId: Scalars["ID"]["input"];
+}
+
 export interface QuerySearchProductsForUserArgs {
   keywordOrId: Scalars["String"]["input"];
 }
@@ -17714,6 +17944,115 @@ export const SampleWorkStatus = {
 } as const;
 
 export type SampleWorkStatus = (typeof SampleWorkStatus)[keyof typeof SampleWorkStatus];
+/** How a scheduled task is timed */
+export const ScheduleKind = {
+  At: "AT",
+  Cron: "CRON",
+  Every: "EVERY",
+} as const;
+
+export type ScheduleKind = (typeof ScheduleKind)[keyof typeof ScheduleKind];
+export interface ScheduledTaskDetail {
+  /** The latest runs, newest first. */
+  recentRuns: Array<ScheduledTaskRunInfo>;
+  task: ScheduledTaskInfo;
+}
+
+/** One scheduled task of the signed-in person. */
+export interface ScheduledTaskInfo {
+  atTime?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  createdAt: Scalars["DateTimeISO"]["output"];
+  cronExpr?: Maybe<Scalars["String"]["output"]>;
+  deleteAfterRun: Scalars["Boolean"]["output"];
+  description: Scalars["String"]["output"];
+  enabled: Scalars["Boolean"]["output"];
+  everyUnit?: Maybe<EveryUnit>;
+  everyValue?: Maybe<Scalars["Int"]["output"]>;
+  id: Scalars["ID"]["output"];
+  lastRunAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  lastRunStatus?: Maybe<ScheduledTaskRunStatus>;
+  message: Scalars["String"]["output"];
+  name: Scalars["String"]["output"];
+  /** Absent while disabled, and once an AT task has fired. */
+  nextRunAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** A run is in progress. */
+  running: Scalars["Boolean"]["output"];
+  scheduleKind: ScheduleKind;
+  /** The chat session that holds the task's conversation: open it with the chat history queries. */
+  sessionId: Scalars["ID"]["output"];
+  timeZone: Scalars["String"]["output"];
+  timeoutSeconds: Scalars["Int"]["output"];
+  toolIds: Array<ToolId>;
+  updatedAt: Scalars["DateTimeISO"]["output"];
+}
+
+/** The limits of scheduled tasks, for the form that creates one. */
+export interface ScheduledTaskLimitsInfo {
+  /** The tools the person may put on a task's allowlist. */
+  availableToolIds: Array<ToolId>;
+  defaultTimeoutSeconds: Scalars["Int"]["output"];
+  maxTasksPerUser: Scalars["Int"]["output"];
+  maxTimeoutSeconds: Scalars["Int"]["output"];
+  /** Shortest time between two runs, for EVERY and CRON. */
+  minIntervalMinutes: Scalars["Int"]["output"];
+}
+
+/** One run of a scheduled task. */
+export interface ScheduledTaskRunInfo {
+  /** The chat run: its messages are in the task's chat session and its events are readable with agentChatRunEvents. */
+  agentRunId?: Maybe<Scalars["ID"]["output"]>;
+  durationMs?: Maybe<Scalars["Int"]["output"]>;
+  errorClass?: Maybe<AgentRunErrorClass>;
+  errorMessage?: Maybe<Scalars["String"]["output"]>;
+  finishedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  id: Scalars["ID"]["output"];
+  /** The time slot a scheduled run answers. */
+  scheduledFor?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  sessionId: Scalars["ID"]["output"];
+  startedAt: Scalars["DateTimeISO"]["output"];
+  status: ScheduledTaskRunStatus;
+  taskId: Scalars["ID"]["output"];
+  trigger: ScheduledTaskTrigger;
+}
+
+export interface ScheduledTaskRunPage {
+  /** Pass as `before` to get the next page. */
+  nextBefore?: Maybe<Scalars["String"]["output"]>;
+  runs: Array<ScheduledTaskRunInfo>;
+}
+
+/** State of a scheduled task run */
+export const ScheduledTaskRunStatus = {
+  Aborted: "ABORTED",
+  Failed: "FAILED",
+  Running: "RUNNING",
+  Skipped: "SKIPPED",
+  Succeeded: "SUCCEEDED",
+  TimedOut: "TIMED_OUT",
+} as const;
+
+export type ScheduledTaskRunStatus =
+  (typeof ScheduledTaskRunStatus)[keyof typeof ScheduledTaskRunStatus];
+export interface ScheduledTaskScheduleInput {
+  /** AT: the moment, an instant (the client converts the person's local time). */
+  atTime?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
+  /** CRON: a five-field expression, for example `0 9 * * 1-5`. */
+  cronExpr?: InputMaybe<Scalars["String"]["input"]>;
+  everyUnit?: InputMaybe<EveryUnit>;
+  /** EVERY: how many units between runs. */
+  everyValue?: InputMaybe<Scalars["Int"]["input"]>;
+  kind: ScheduleKind;
+  /** IANA time zone of the person. It reads a cron expression and sets the date the agent is told. */
+  timeZone: Scalars["String"]["input"];
+}
+
+/** What started a scheduled task run */
+export const ScheduledTaskTrigger = {
+  Manual: "MANUAL",
+  Schedule: "SCHEDULE",
+} as const;
+
+export type ScheduledTaskTrigger = (typeof ScheduledTaskTrigger)[keyof typeof ScheduledTaskTrigger];
 export interface SellerSkuProductCandidate {
   existingProductKnowledgeId?: Maybe<Scalars["ID"]["output"]>;
   existingProductKnowledgeName?: Maybe<Scalars["String"]["output"]>;
@@ -19386,6 +19725,17 @@ export interface UpdateRunProfileInput {
   name?: InputMaybe<Scalars["String"]["input"]>;
   selectedToolIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   surfaceId?: InputMaybe<Scalars["String"]["input"]>;
+}
+
+export interface UpdateScheduledTaskInput {
+  deleteAfterRun?: InputMaybe<Scalars["Boolean"]["input"]>;
+  description?: InputMaybe<Scalars["String"]["input"]>;
+  message?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  /** Replaces the whole schedule. */
+  schedule?: InputMaybe<ScheduledTaskScheduleInput>;
+  timeoutSeconds?: InputMaybe<Scalars["Int"]["input"]>;
+  toolIds?: InputMaybe<Array<ToolId>>;
 }
 
 /** Input for updating an existing shop */
