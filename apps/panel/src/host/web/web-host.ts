@@ -28,6 +28,11 @@ export interface WebHostOptions {
    * subscribed. Off by default, so a backend with chat disabled sees neither.
    */
   backendChat?: boolean;
+  /**
+   * Serve the scheduled tasks page (`backendScheduledTasks`). Off by default, so a backend with the
+   * feature disabled is never asked.
+   */
+  backendScheduledTasks?: boolean;
   graphqlUrl?: string;
   wsUrl?: string | (() => string);
   fetchImpl?: typeof fetch;
@@ -64,6 +69,10 @@ export function createWebHost(options: WebHostOptions): WebHost {
   const request = createGraphQLRequester({ session, graphqlUrl, fetchImpl: options.fetchImpl });
   const fetchImpl = options.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
 
+  const capabilities = new Set<HostCapability>();
+  if (options.backendChat) capabilities.add("backendChat");
+  if (options.backendScheduledTasks) capabilities.add("backendScheduledTasks");
+
   const handlers = new Map<HostEventName, Set<(payload: unknown) => void>>();
   let latestEntitySnapshot: { payload: unknown } | null = null;
   function emit(event: HostEventName, payload: unknown): void {
@@ -80,7 +89,7 @@ export function createWebHost(options: WebHostOptions): WebHost {
     store: options.store,
     request,
     emit,
-    capabilities: new Set<HostCapability>(options.backendChat ? ["backendChat"] : []),
+    capabilities,
     onReconnected: () =>
       loadEntities().catch((error) => console.error("[web-host] reload after reconnect failed", error)),
   });
@@ -121,7 +130,7 @@ export function createWebHost(options: WebHostOptions): WebHost {
 
   return {
     kind: "web",
-    capabilities: new Set<HostCapability>(options.backendChat ? ["backendChat"] : []),
+    capabilities,
     stateFeed: "local",
     session,
 

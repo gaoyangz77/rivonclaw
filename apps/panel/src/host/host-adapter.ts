@@ -61,10 +61,15 @@ export const HOST_CAPABILITIES = [
    * has it; Desktop keeps the local OpenClaw chat until its relay lands (phase 3).
    */
   "backendChat",
+  /**
+   * Scheduled tasks that run on the backend (`scheduledTask*` GraphQL, ADR-123 decision 11). The web
+   * host has it when its build turns it on; Desktop keeps the local OpenClaw cron (`localCron`).
+   */
+  "backendScheduledTasks",
 ] as const;
 
 /** Capabilities the Desktop host does not provide yet; everything else in {@link HOST_CAPABILITIES} it does. */
-export const DESKTOP_MISSING_CAPABILITIES: readonly HostCapability[] = ["backendChat"];
+export const DESKTOP_MISSING_CAPABILITIES: readonly HostCapability[] = ["backendChat", "backendScheduledTasks"];
 
 export type HostCapability = (typeof HOST_CAPABILITIES)[number];
 

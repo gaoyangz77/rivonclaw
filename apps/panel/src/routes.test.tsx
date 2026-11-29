@@ -373,6 +373,25 @@ describe("routes on a host with no Desktop capability (the web host)", () => {
     expect(ROUTES.filter((r) => r.path === "/")).toHaveLength(1);
   });
 
+  it("serves one scheduled tasks nav item, on Desktop (local cron) and on a web build that turns it on", () => {
+    expect(ROUTES.filter((r) => r.path === "/automation/crons")).toHaveLength(1);
+    const crons = ROUTES.find((r) => r.path === "/automation/crons")!;
+    // Desktop (every capability but the backend ones) keeps its page.
+    expect(isRouteAvailableOnHost(crons)).toBe(true);
+    withHost([], () => {
+      expect(isRouteAvailableOnHost(crons)).toBe(false);
+      expect(isRoutableOnHost("/automation/crons")).toBe(false);
+    });
+    // Chat alone does not bring scheduled tasks along.
+    withHost(["backendChat"], () => expect(isRouteAvailableOnHost(crons)).toBe(false));
+    withHost(["backendScheduledTasks"], () => {
+      expect(isRouteAvailableOnHost(crons)).toBe(true);
+      expect(isRoutableOnHost("/automation/crons")).toBe(true);
+      // Still no chat page: the build decides each feature on its own.
+      expect(isRouteAvailableOnHost(ROUTES.find((r) => r.path === "/")!)).toBe(false);
+    });
+  });
+
   it("lands on the chat page only when the host has one", () => {
     withHost([], () => {
       expect(resolveLandingPath([GQL.PermissionScope.Chat])).toBe("/account/profile");

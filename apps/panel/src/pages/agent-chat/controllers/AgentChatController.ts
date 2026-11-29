@@ -243,6 +243,20 @@ export class AgentChatController {
     }
   }
 
+  /**
+   * Open a chat another page asked for. It is listed first (a chat that a scheduled task just wrote
+   * to is newer than the page's list), and the list shows the active chats, where it belongs.
+   */
+  async openRequestedSession(sessionId: string): Promise<void> {
+    try {
+      await this.showSessions("ACTIVE");
+      await this.refreshSessions();
+    } catch (error) {
+      this.fail("loadChats", error);
+    }
+    await this.openSession(sessionId);
+  }
+
   async loadOlder(): Promise<void> {
     const sessionId = this.store.activeSessionId;
     const before = this.store.nextBefore;

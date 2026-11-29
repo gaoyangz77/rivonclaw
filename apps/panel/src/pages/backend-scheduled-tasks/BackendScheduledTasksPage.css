@@ -1,0 +1,123 @@
+/* Backend scheduled tasks page. The page, panels, table, modal and fields come from the Design
+   System; this file lays out what they do not cover. */
+
+.bst-count {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  white-space: nowrap;
+}
+
+.bst-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.bst-table th {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.bst-table td {
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  vertical-align: middle;
+}
+
+.bst-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.bst-enabled-cell {
+  text-align: center;
+}
+
+.bst-name {
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  font-weight: 600;
+  line-height: var(--tk-v1-line-body);
+}
+
+.bst-description {
+  max-width: 280px;
+  margin-top: var(--tk-v1-space-1);
+  overflow: hidden;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-micro);
+  line-height: var(--tk-v1-line-micro);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bst-schedule {
+  color: var(--tk-v1-fg-default);
+  font-family: var(--tk-v1-font-mono);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.bst-zone {
+  margin-top: var(--tk-v1-space-1);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-micro);
+  line-height: var(--tk-v1-line-micro);
+}
+
+.bst-last-run {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.bst-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--tk-v1-space-1);
+}
+
+.bst-run-detail {
+  display: inline-block;
+  max-width: 260px;
+  overflow: hidden;
+  color: var(--tk-v1-fg-muted);
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+/* Form */
+
+.bst-message {
+  min-height: 140px;
+  line-height: 1.55;
+}
+
+.bst-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--tk-v1-space-4);
+}
+
+.bst-tools-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2);
+}
+
+.bst-tools-actions {
+  display: inline-flex;
+  gap: var(--tk-v1-space-1);
+}
+
+.bst-tools-list {
+  max-height: 200px;
+}
+
+@media (max-width: 720px) {
+  .bst-form-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

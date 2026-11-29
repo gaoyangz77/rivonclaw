@@ -1,0 +1,180 @@
+import { useTranslation } from "react-i18next";
+import { observer } from "mobx-react-lite";
+import {
+  TkBadge,
+  TkButton,
+  TkInteractiveTableRow,
+  TkMenu,
+  TkPanel,
+  TkSwitchControl,
+  TkTableFrame,
+} from "../../../components/design-system/index.js";
+import { hostSupports } from "../../../host/index.js";
+import {
+  formatLocalizedDateTime,
+  formatLocalizedRelativeTime,
+} from "../../../lib/format-datetime.js";
+import { requestChatSession } from "../../../lib/open-chat-session.js";
+import { useScheduledTasksController, useScheduledTasksStore } from "../ScheduledTasksProvider.js";
+import { describeSchedule, runStatusTone } from "../scheduled-task-display.js";
+
+interface TaskTableProps {
+  onEdit: (taskId: string) => void;
+  onDelete: (taskId: string) => void;
+}
+
+/** One row. It is given an id and reads its task from the store, so a refresh cannot leave it a dead node. */
+const TaskRow = observer(function TaskRow({
+  taskId,
+  onEdit,
+  onDelete,
+}: TaskTableProps & { taskId: string }) {
+  const { t, i18n } = useTranslation();
+  const store = useScheduledTasksStore();
+  const controller = useScheduledTasksController();
+  const task = store.task(taskId);
+  if (!task) return null;
+
+  const busy = store.isBusy(taskId);
+  const schedule = describeSchedule(task, t, i18n.language);
+  const sessionId = task.sessionId;
+  const name = task.name;
+  const canOpenChat = hostSupports("backendChat");
+  const now = Date.now();
+
+  const menu = [
+    { id: "edit", label: t("common.edit"), onSelect: () => onEdit(taskId) },
+    {
+      id: "history",
+      label: t("backendScheduledTasks.action.history"),
+      onSelect: () => void controller.openHistory(taskId),
+    },
+    ...(canOpenChat
+      ? [
+          {
+            id: "chat",
+            label: t("backendScheduledTasks.action.openChat"),
+            onSelect: () => requestChatSession(sessionId),
+          },
+        ]
+      : []),
+    { id: "separator", type: "separator" as const },
+    {
+      id: "delete",
+      label: t("common.delete"),
+      tone: "danger" as const,
+      onSelect: () => onDelete(taskId),
+    },
+  ];
+
+  return (
+    <TkInteractiveTableRow
+      aria-label={`${t("common.edit")}: ${name}`}
+      onActivate={() => onEdit(taskId)}
+    >
+      <td>
+        <div className="bst-name">{name}</div>
+        {task.description && (
+          <div className="bst-description" title={task.description}>
+            {task.description}
+          </div>
+        )}
+      </td>
+      <td>
+        <span className="bst-schedule">{schedule.text}</span>
+        {schedule.zone && <div className="bst-zone">{schedule.zone}</div>}
+      </td>
+      <td className="bst-enabled-cell">
+        <TkSwitchControl
+          label={`${t("backendScheduledTasks.col.enabled")}: ${name}`}
+          checked={task.enabled}
+          disabled={busy}
+          onChange={(enabled) => void controller.setEnabled(taskId, enabled)}
+        />
+      </td>
+      <td>
+        <div className="bst-last-run">
+          {task.running ? (
+            <TkBadge tone="info">{t("backendScheduledTasks.running")}</TkBadge>
+          ) : task.lastRunStatus ? (
+            <TkBadge tone={runStatusTone(task.lastRunStatus)}>
+              {t(`backendScheduledTasks.status.${task.lastRunStatus}`)}
+            </TkBadge>
+          ) : (
+            <TkBadge>{t("backendScheduledTasks.neverRun")}</TkBadge>
+          )}
+          {task.lastRunAt && (
+            <span
+              className="text-muted"
+              title={formatLocalizedDateTime(task.lastRunAt, i18n.language)}
+            >
+              {formatLocalizedRelativeTime(new Date(task.lastRunAt).getTime(), now, i18n.language)}
+            </span>
+          )}
+        </div>
+      </td>
+      <td>
+        {task.nextRunAt ? (
+          <span title={formatLocalizedDateTime(task.nextRunAt, i18n.language)}>
+            {formatLocalizedRelativeTime(new Date(task.nextRunAt).getTime(), now, i18n.language)}
+          </span>
+        ) : (
+          <span className="text-muted">—</span>
+        )}
+      </td>
+      <td>
+        <div className="bst-row-actions">
+          <TkButton
+            variant="ghost"
+            size="sm"
+            loading={busy}
+            disabled={busy}
+            aria-label={`${t("backendScheduledTasks.action.runNow")}: ${name}`}
+            onClick={() => void controller.runNow(taskId)}
+          >
+            {t("backendScheduledTasks.action.runNow")}
+          </TkButton>
+          <TkMenu
+            label={`${t("backendScheduledTasks.col.actions")}: ${name}`}
+            triggerLabel={t("backendScheduledTasks.action.more")}
+            triggerVariant="ghost"
+            triggerSize="sm"
+            placement="bottom-end"
+            items={menu}
+          />
+        </div>
+      </td>
+    </TkInteractiveTableRow>
+  );
+});
+
+/** The person's tasks, newest first (the backend's order). */
+export const TaskTable = observer(function TaskTable(props: TaskTableProps) {
+  const { t } = useTranslation();
+  const store = useScheduledTasksStore();
+  const ids = store.tasks.map((task) => task.id);
+
+  return (
+    <TkPanel as="section" padding="none" clip>
+      <TkTableFrame compact variant="embedded" className="table-scroll-wrap">
+        <table className="bst-table">
+          <thead>
+            <tr>
+              <th>{t("backendScheduledTasks.col.name")}</th>
+              <th>{t("backendScheduledTasks.col.schedule")}</th>
+              <th>{t("backendScheduledTasks.col.enabled")}</th>
+              <th>{t("backendScheduledTasks.col.lastRun")}</th>
+              <th>{t("backendScheduledTasks.col.nextRun")}</th>
+              <th>{t("backendScheduledTasks.col.actions")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ids.map((id) => (
+              <TaskRow key={id} taskId={id} {...props} />
+            ))}
+          </tbody>
+        </table>
+      </TkTableFrame>
+    </TkPanel>
+  );
+});

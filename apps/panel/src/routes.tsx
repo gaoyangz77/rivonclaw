@@ -22,6 +22,7 @@ import { ExtrasPage } from "./pages/extras/ExtrasPage.js";
 import { KeyUsagePage } from "./pages/usage/KeyUsagePage.js";
 import { SkillsPage } from "./pages/skills/SkillsPage.js";
 import { CronsPage } from "./pages/crons/CronsPage.js";
+import { BackendScheduledTasksPage } from "./pages/backend-scheduled-tasks/BackendScheduledTasksPage.js";
 import { SettingsPage } from "./pages/settings/SettingsPage.js";
 import { WelcomePage } from "./pages/welcome/WelcomePage.js";
 import { AccountPage } from "./pages/account/AccountPage.js";
@@ -116,6 +117,14 @@ export interface RouteEntry {
  */
 function ChatRoute() {
   return hostSupports("localGateway") ? <ChatPage /> : <AgentChatPage />;
+}
+
+/**
+ * One nav item, one page per host kind: Desktop keeps the local OpenClaw cron page; the browser host
+ * gets the scheduled tasks that run on the backend.
+ */
+function CronsRoute() {
+  return hostSupports("localCron") ? <CronsPage /> : <BackendScheduledTasksPage />;
 }
 
 /** Affiliate pages reserved for full Affiliate control (owner, Affiliate Supervisor). */
@@ -411,9 +420,10 @@ export const ROUTES: RouteEntry[] = [
   },
   {
     path: "/automation/crons",
-    requires: ["localCron"],
+    requires: [],
+    requiresOneOf: ["localCron", "backendScheduledTasks"],
     pageKey: "crons",
-    component: CronsPage,
+    component: CronsRoute,
     icon: <CronsIcon />,
     navLabelKey: "nav.crons",
   },

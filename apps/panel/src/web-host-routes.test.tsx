@@ -73,7 +73,11 @@ function emptyAnswer(body: string) {
       const field = selection as FieldNode;
       // Fields whose answer is an object with a list inside, not a list.
       data[field.alias?.value ?? field.name.value] =
-        field.name.value === "agentChatSessions" ? { sessions: [], nextCursor: null } : [];
+        field.name.value === "agentChatSessions"
+          ? { sessions: [], nextCursor: null }
+          : field.name.value === "scheduledTaskLimits"
+            ? { maxTasksPerUser: 20, minIntervalMinutes: 5, defaultTimeoutSeconds: 300, maxTimeoutSeconds: 900, availableToolIds: [] }
+            : [];
     }
   }
   return { data };
@@ -99,6 +103,8 @@ function installWebHost() {
     },
     // The chat page is under test too: the build with VITE_AGENT_CHAT=1.
     backendChat: true,
+    // So is the scheduled tasks page: the build with VITE_AGENT_SCHEDULED_TASKS=1.
+    backendScheduledTasks: true,
     applySettings: () => {},
     storage: window.localStorage,
     navigate: () => {},
