@@ -101,6 +101,8 @@ export const CS_ERROR_STAGE = {
   RELAY_CONNECT: "relay_connect",
   /** Relay server rejected our cs_bind_shops request for one or more shops. */
   SHOP_BIND_REJECTED: "shop_bind_rejected",
+  /** A CS tool call found no Gateway session context and Desktop had to re-register it. */
+  SESSION_CONTEXT: "session_context",
 } as const;
 
 export type CsErrorStage = (typeof CS_ERROR_STAGE)[keyof typeof CS_ERROR_STAGE];

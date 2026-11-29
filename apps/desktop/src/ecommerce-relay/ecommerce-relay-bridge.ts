@@ -1,6 +1,10 @@
 import { createLogger } from "@rivonclaw/logger";
 import type { GatewayEventFrame } from "@rivonclaw/gateway";
-import { stripReasoningTagsFromText } from "@rivonclaw/core";
+import {
+  CS_SESSION_CONTEXT_MISSING_EVENT,
+  stripReasoningTagsFromText,
+  type CSSessionContextMissingEvent,
+} from "@rivonclaw/core";
 import {
   CustomerServiceSession,
   type CSShopContext,
@@ -377,6 +381,11 @@ export class EcommerceRelayBridge {
       return;
     }
 
+    if (evt.event === CS_SESSION_CONTEXT_MISSING_EVENT) {
+      this.onSessionContextMissing(evt.payload as CSSessionContextMissingEvent | undefined);
+      return;
+    }
+
     if (evt.event !== "chat") return;
 
     const payload = evt.payload as
@@ -742,6 +751,30 @@ export class EcommerceRelayBridge {
         pending.session.clearTurnText(runId);
       }
     }
+  }
+
+  /**
+   * The CS plugin found a tool call in a CS session with no registered
+   * context and is holding that call briefly while we re-register it. The
+   * session is looked up by its Gateway key; a key this bridge does not own
+   * cannot be restored here, and the plugin then blocks the call.
+   */
+  private onSessionContextMissing(request: CSSessionContextMissingEvent | undefined): void {
+    if (!request?.sessionKey) return;
+    let owner: CustomerServiceSession | undefined;
+    for (const session of this.sessions.values()) {
+      if (session.scopeKey === request.sessionKey) {
+        owner = session;
+        break;
+      }
+    }
+    if (!owner) {
+      log.warn(`CS context missing for a session this bridge does not own: ${request.sessionKey}`);
+      return;
+    }
+    owner.restoreGatewaySessionContext(request).catch((err: unknown) => {
+      log.error(`Failed to re-register CS context for ${request.sessionKey}:`, err);
+    });
   }
 
   private isTerminalCsTool(toolName: unknown): boolean {

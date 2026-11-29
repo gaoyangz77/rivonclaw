@@ -83,33 +83,126 @@ export type ToolSessionContext =
   | AffiliateIdentificationSessionContext;
 
 // ── Session store ──────────────────────────────────────────────────
+//
+// The store lives in Gateway process memory and is the only place a run's
+// trusted context exists. Desktop registers a session once and then skips
+// unchanged re-registration, so an entry this store drops while Desktop still
+// believes it is registered leaves every later tool call in that conversation
+// without context. Eviction is therefore by idleness, and the two lifetimes are
+// tied together:
+//
+// - an entry is refreshed whenever it is registered or read by a tool call;
+// - it is evicted only after TOOL_SESSION_IDLE_TTL_MS without either;
+// - Desktop re-registers any session whose last registration is older than
+//   TOOL_SESSION_REGISTRATION_REFRESH_MS, which is shorter than the idle TTL.
+//
+// So whenever Desktop skips a registration, the entry was refreshed less than
+// one refresh interval ago and is still present. The store stays bounded by the
+// sessions used within the idle TTL rather than by the Gateway's uptime.
 
-/** Sessions older than this are eligible for lazy eviction. */
-const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+/** Entries neither registered nor read for this long are evicted. */
+export const TOOL_SESSION_IDLE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-/** Lazy cleanup triggers when the store exceeds this size. */
+/**
+ * Owners re-register a session whose last registration is older than this,
+ * even when its context is unchanged. Must stay below the idle TTL.
+ */
+export const TOOL_SESSION_REGISTRATION_REFRESH_MS = 24 * 60 * 60 * 1000;
+
+/** Lazy idle sweep triggers when the store exceeds this size. */
 const SESSION_CLEANUP_THRESHOLD = 100;
 
 interface StoredSession {
   context: ToolSessionContext;
-  registeredAt: number;
+  lastUsedAt: number;
 }
 
 const sessionStore = new Map<string, StoredSession>();
+
+/** Calls waiting for a session key to be (re-)registered. */
+const registrationWaiters = new Map<string, Set<() => void>>();
 
 export function registerCSSession(sessionKey: string, context: CSSessionContext): void {
   registerToolSession(sessionKey, context);
 }
 
 export function registerToolSession(sessionKey: string, context: ToolSessionContext): void {
-  sessionStore.set(sessionKey, { context, registeredAt: Date.now() });
+  const now = Date.now();
+  sessionStore.set(sessionKey, { context, lastUsedAt: now });
 
   if (sessionStore.size > SESSION_CLEANUP_THRESHOLD) {
-    const now = Date.now();
     for (const [key, entry] of sessionStore) {
-      if (now - entry.registeredAt > SESSION_TTL_MS) sessionStore.delete(key);
+      if (now - entry.lastUsedAt > TOOL_SESSION_IDLE_TTL_MS) sessionStore.delete(key);
     }
   }
+
+  const waiters = registrationWaiters.get(sessionKey);
+  if (waiters) {
+    registrationWaiters.delete(sessionKey);
+    for (const resolve of waiters) resolve();
+  }
+}
+
+/**
+ * Resolve `true` once `sessionKey` is registered, or `false` after
+ * `timeoutMs`. Resolves immediately when the session is already present.
+ */
+export function waitForToolSessionRegistration(
+  sessionKey: string,
+  timeoutMs: number,
+): Promise<boolean> {
+  if (sessionStore.has(sessionKey)) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    let waiters = registrationWaiters.get(sessionKey);
+    if (!waiters) {
+      waiters = new Set();
+      registrationWaiters.set(sessionKey, waiters);
+    }
+    const onRegistered = () => {
+      clearTimeout(timer);
+      resolve(true);
+    };
+    const timer = setTimeout(() => {
+      const current = registrationWaiters.get(sessionKey);
+      current?.delete(onRegistered);
+      if (current?.size === 0) registrationWaiters.delete(sessionKey);
+      resolve(false);
+    }, timeoutMs);
+    waiters.add(onRegistered);
+  });
+}
+
+// ── Customer-service session keys ──────────────────────────────────
+
+/**
+ * Every customer-service run uses a session key of the form
+ * `agent:customer-service:cs:<platform>:<shopId>:<conversationId>`; Desktop's
+ * `buildCustomerServiceSessionKey` produces it and its test pins the two
+ * together. A run on such a key is a CS run and must carry CS context.
+ */
+const CUSTOMER_SERVICE_SESSION_KEY_PREFIX = "agent:customer-service:cs:";
+
+export function isCustomerServiceSessionKey(sessionKey: string | undefined): boolean {
+  return Boolean(sessionKey?.startsWith(CUSTOMER_SERVICE_SESSION_KEY_PREFIX));
+}
+
+/**
+ * Error code a CS tool call is blocked with when its trusted session context
+ * is absent and could not be restored. Distinct from any backend or tool error
+ * so the failure can be counted and never mistaken for missing business data.
+ */
+export const CS_SESSION_CONTEXT_MISSING_CODE = "CS_SESSION_CONTEXT_MISSING";
+
+/**
+ * Gateway event the CS plugin broadcasts when a CS tool call finds no context,
+ * asking the owner (Desktop) to re-register that session key.
+ */
+export const CS_SESSION_CONTEXT_MISSING_EVENT = "plugin.rivonclaw.cs-session-context-missing";
+
+export interface CSSessionContextMissingEvent {
+  sessionKey: string;
+  runId?: string;
+  toolName?: string;
 }
 
 export function unregisterCSSession(sessionKey: string): void {
@@ -136,6 +229,7 @@ export function getInjectedParams(
 ): Record<string, unknown> | null {
   const entry = sessionStore.get(sessionKey);
   if (!entry) return null;
+  entry.lastUsedAt = Date.now();
   return {
     ...originalParams,
     [TOOL_SESSION_KEY]: entry.context,

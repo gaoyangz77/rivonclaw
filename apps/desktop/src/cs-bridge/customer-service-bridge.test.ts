@@ -2,7 +2,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { GQL } from "@rivonclaw/core";
+import {
+  CS_SESSION_CONTEXT_MISSING_EVENT,
+  GQL,
+  isCustomerServiceSessionKey,
+  TOOL_SESSION_REGISTRATION_REFRESH_MS,
+} from "@rivonclaw/core";
 
 // ─── Mocks ──────────────────────────────────────────────────────────────────
 
@@ -114,6 +119,7 @@ vi.mock("./cs-session-cursor-store.js", () => ({
 // ─── Import after mocks ─────────────────────────────────────────────────────
 
 import { CustomerServiceBridge, type CSShopContext } from "./customer-service-bridge.js";
+import { buildCustomerServiceSessionKey } from "./customer-service-agent.js";
 import {
   clearPendingCsDispatches,
   getPendingCsDispatchCount,
@@ -1201,6 +1207,69 @@ describe("CS RunProfile setup", () => {
 // ─── 5. Session registration ────────────────────────────────────────────────
 
 describe("session registration", () => {
+  it("re-registers an unchanged session once its registration is older than the refresh interval", async () => {
+    const bridge = createBridge();
+    bridge.setShopContext(defaultShop);
+    const session = await bridge.getOrCreateSession(defaultShop.objectId, {
+      conversationId: "conv-refresh",
+    });
+    const registrations = () =>
+      mockRpcRequest.mock.calls.filter((c: any[]) => c[0] === "cs_register_session").length;
+
+    const start = Date.now();
+    const now = vi.spyOn(Date, "now").mockReturnValue(start);
+    try {
+      await session.dispatchCatchUp();
+      expect(registrations()).toBe(1);
+
+      now.mockReturnValue(start + TOOL_SESSION_REGISTRATION_REFRESH_MS - 1);
+      await session.dispatchCatchUp();
+      expect(registrations()).toBe(1);
+
+      now.mockReturnValue(start + TOOL_SESSION_REGISTRATION_REFRESH_MS + 1);
+      await session.dispatchCatchUp();
+      expect(registrations()).toBe(2);
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it("re-registers a session when the CS plugin reports its Gateway context missing", async () => {
+    const bridge = createBridge();
+    bridge.setShopContext(defaultShop);
+    const session = await bridge.getOrCreateSession(defaultShop.objectId, {
+      conversationId: "conv-context-missing",
+    });
+    await session.dispatchCatchUp();
+    const before = mockRpcRequest.mock.calls.filter(
+      (c: any[]) => c[0] === "cs_register_session",
+    ).length;
+
+    bridge.onGatewayEvent({
+      type: "event",
+      event: CS_SESSION_CONTEXT_MISSING_EVENT,
+      payload: { sessionKey: session.scopeKey, runId: "run-missing", toolName: "cs_escalate" },
+    } as any);
+
+    await vi.waitFor(() => {
+      const calls = mockRpcRequest.mock.calls.filter((c: any[]) => c[0] === "cs_register_session");
+      expect(calls).toHaveLength(before + 1);
+      expect(calls.at(-1)![1].sessionKey).toBe(session.scopeKey);
+    });
+  });
+
+  it("builds session keys the CS plugin recognises as customer-service sessions", () => {
+    expect(
+      isCustomerServiceSessionKey(
+        buildCustomerServiceSessionKey({
+          platform: "tiktok",
+          shopId: "shop",
+          conversationId: "conv",
+        }),
+      ),
+    ).toBe(true);
+  });
+
   it("cs_register_session called with correct scopeKey and csContext", async () => {
     const bridge = createBridge();
     bridge.setShopContext(defaultShop);

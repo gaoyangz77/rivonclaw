@@ -89,8 +89,15 @@ export {
   getInjectedParams,
   resolveSessionContext,
   resolveToolSessionContext,
+  waitForToolSessionRegistration,
+  isCustomerServiceSessionKey,
+  TOOL_SESSION_IDLE_TTL_MS,
+  TOOL_SESSION_REGISTRATION_REFRESH_MS,
+  CS_SESSION_CONTEXT_MISSING_CODE,
+  CS_SESSION_CONTEXT_MISSING_EVENT,
 } from "./cs-session.js";
 export type {
+  CSSessionContextMissingEvent,
   AffiliateIdentificationSessionContext,
   AffiliateSessionContext,
   CSSessionContext,

@@ -20,7 +20,12 @@
 
 import crypto from "node:crypto";
 import { createLogger } from "@rivonclaw/logger";
-import { ScopeType, GQL, normalizeWeixinAccountId } from "@rivonclaw/core";
+import {
+  ScopeType,
+  GQL,
+  normalizeWeixinAccountId,
+  TOOL_SESSION_REGISTRATION_REFRESH_MS,
+} from "@rivonclaw/core";
 import { isStagingDevMode } from "@rivonclaw/core/endpoints";
 import { readChannelOwnerAgentId } from "@rivonclaw/gateway";
 import { openClawConnector } from "../openclaw/index.js";
@@ -319,6 +324,13 @@ export class CustomerServiceSession {
   /** Whether gateway session setup has been completed (cs_register_session + RunProfile). */
   private gatewaySetupReady = false;
   private gatewaySessionRegistrationSignature: string | null = null;
+  /**
+   * When the Gateway last accepted this session's registration. An unchanged
+   * registration is skipped only while this is younger than
+   * TOOL_SESSION_REGISTRATION_REFRESH_MS, the bound that keeps the Gateway's
+   * idle-evicted entry alive (see packages/core/src/types/cs-session.ts).
+   */
+  private gatewaySessionRegisteredAt = 0;
 
   /** Active buyer round for this conversation. */
   private activeRound: CSRound | null = null;
@@ -2055,10 +2067,13 @@ export class CustomerServiceSession {
     durationMs: number;
   }> {
     const signature = this.buildGatewaySessionRegistrationSignature();
-    if (this.gatewaySessionRegistrationSignature === signature) {
+    const startedAt = Date.now();
+    if (
+      this.gatewaySessionRegistrationSignature === signature &&
+      startedAt - this.gatewaySessionRegisteredAt < TOOL_SESSION_REGISTRATION_REFRESH_MS
+    ) {
       return { skipped: true, durationMs: 0 };
     }
-    const startedAt = Date.now();
     await openClawConnector.request(
       "cs_register_session",
       {
@@ -2068,7 +2083,32 @@ export class CustomerServiceSession {
       CS_SESSION_REGISTRATION_RPC_TIMEOUT_MS,
     );
     this.gatewaySessionRegistrationSignature = signature;
+    this.gatewaySessionRegisteredAt = startedAt;
     return { skipped: false, durationMs: Date.now() - startedAt };
+  }
+
+  /**
+   * Answer the CS plugin's request to restore this session's context: a tool
+   * call in `runId` found no registration in the Gateway. Re-register
+   * unconditionally (the cached signature is exactly what went stale) and
+   * record the miss, so a recurrence is visible rather than silent.
+   */
+  async restoreGatewaySessionContext(request: {
+    runId?: string;
+    toolName?: string;
+  }): Promise<void> {
+    this.emitError(CS_ERROR_STAGE.SESSION_CONTEXT, {
+      reason: "gateway_context_missing",
+      runId: request.runId,
+      errorMessage: `tool=${request.toolName ?? "unknown"}`,
+    });
+    this.gatewaySessionRegistrationSignature = null;
+    const registration = await this.registerGatewaySessionIfNeeded();
+    log.warn(
+      `Gateway CS context re-registered after a miss: conv=${this.csContext.conversationId} ` +
+        `scope=${this.scopeKey} runId=${request.runId ?? ""} tool=${request.toolName ?? ""} ` +
+        `registerMs=${registration.durationMs}`,
+    );
   }
 
   private async setup(): Promise<void> {
