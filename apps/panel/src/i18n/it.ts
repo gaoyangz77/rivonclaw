@@ -1,10 +1,12 @@
 import { customerServiceExperimentTranslations } from "./customerServiceExperiments.js";
 import { workspaceTabsTranslations } from "./workspace-tabs-translations.js";
 import { agentChatTranslations } from "./agent-chat-translations.js";
+import { backendChannelsTranslations } from "./backend-channels-translations.js";
 
 export default {
   workspace: workspaceTabsTranslations.it,
   agentChat: agentChatTranslations.it,
+  backendChannels: backendChannelsTranslations.it,
   office: {
     title: "Ufficio agenti",
     exit: "Esci",

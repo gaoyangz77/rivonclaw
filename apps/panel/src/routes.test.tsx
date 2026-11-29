@@ -373,6 +373,14 @@ describe("routes on a host with no Desktop capability (the web host)", () => {
     expect(ROUTES.filter((r) => r.path === "/")).toHaveLength(1);
   });
 
+  it("serves the channels page on the nav item Desktop uses, when the host runs channels on the backend", () => {
+    const channels = ROUTES.filter((r) => r.path === "/connections/channels");
+    expect(channels).toHaveLength(1);
+    expect(withHost([], () => isRouteAvailableOnHost(channels[0]))).toBe(false);
+    expect(withHost(["backendChannels"], () => isRouteAvailableOnHost(channels[0]))).toBe(true);
+    expect(withHost(["channels"], () => isRouteAvailableOnHost(channels[0]))).toBe(true);
+  });
+
   it("lands on the chat page only when the host has one", () => {
     withHost([], () => {
       expect(resolveLandingPath([GQL.PermissionScope.Chat])).toBe("/account/profile");

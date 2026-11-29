@@ -1,0 +1,170 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { observer } from "mobx-react-lite";
+import {
+  TkAlert,
+  TkButton,
+  TkConfirmDialog,
+  TkEmptyState,
+  TkLoadingState,
+  TkPageFrame,
+  TkPageHeader,
+  TkPanel,
+  TkPanelBody,
+  TkPanelHeader,
+} from "../../components/design-system/index.js";
+import { AccountCard } from "./components/AccountCard.js";
+import { ConnectNotice } from "./components/ConnectNotice.js";
+import { FeishuConnectModal } from "./components/FeishuConnectModal.js";
+import { WechatConnectModal } from "./components/WechatConnectModal.js";
+import { BackendChannelsProvider, useBackendChannelsController, useBackendChannelsStore } from "./BackendChannelsProvider.js";
+import "./BackendChannelsPage.css";
+
+type Connecting = "FEISHU" | "WECHAT" | null;
+
+function openChats() {
+  window.dispatchEvent(new CustomEvent("rivonclaw:open-route", { detail: { path: "/" } }));
+}
+
+/** The page without its services: a test supplies the store and controller through `BackendChannelsServices`. */
+export const BackendChannelsPageView = observer(function BackendChannelsPageView() {
+  const { t } = useTranslation();
+  const store = useBackendChannelsStore();
+  const controller = useBackendChannelsController();
+  // UI-only state: which dialog is open, and which account is being confirmed for disconnect (id and name only).
+  const [connecting, setConnecting] = useState<Connecting>(null);
+  const [disconnecting, setDisconnecting] = useState<{ id: string; name: string } | null>(null);
+
+  const header = (
+    <TkPageHeader
+      title={t("backendChannels.title")}
+      description={t("backendChannels.description")}
+      actions={
+        store.phase === "ready" ? (
+          <>
+            <TkButton variant="secondary" onClick={() => setConnecting("FEISHU")}>
+              {t("backendChannels.connectFeishu")}
+            </TkButton>
+            <TkButton variant="primary" onClick={() => setConnecting("WECHAT")}>
+              {t("backendChannels.connectWechat")}
+            </TkButton>
+          </>
+        ) : undefined
+      }
+    />
+  );
+
+  if (store.phase === "loading") {
+    return (
+      <TkPageFrame>
+        {header}
+        <TkLoadingState label={t("backendChannels.loading")} />
+      </TkPageFrame>
+    );
+  }
+
+  if (store.phase === "disabled") {
+    return (
+      <TkPageFrame>
+        {header}
+        <TkEmptyState
+          title={t("backendChannels.disabled.title")}
+          description={t("backendChannels.disabled.description")}
+        />
+      </TkPageFrame>
+    );
+  }
+
+  if (store.phase === "failed") {
+    return (
+      <TkPageFrame>
+        {header}
+        <TkAlert
+          tone="danger"
+          title={t("backendChannels.loadFailed")}
+          actions={
+            <TkButton size="sm" variant="secondary" onClick={() => void controller.refresh()}>
+              {t("backendChannels.retry")}
+            </TkButton>
+          }
+        >
+          {store.error}
+        </TkAlert>
+      </TkPageFrame>
+    );
+  }
+
+  // Ids and primitives only: a refresh replaces the nodes behind them.
+  const groups = store.groups.map((group) => ({
+    platform: group.platform,
+    accountIds: group.accounts.map((account) => account.id),
+  }));
+
+  return (
+    <TkPageFrame>
+      {header}
+      <ConnectNotice />
+      {store.error && (
+        <TkAlert
+          tone="danger"
+          actions={
+            <TkButton size="sm" variant="ghost" onClick={() => store.setError(null)}>
+              {t("agentChat.dismiss")}
+            </TkButton>
+          }
+        >
+          {store.error}
+        </TkAlert>
+      )}
+      {groups.map((group) => (
+        <TkPanel key={group.platform} padding="none" as="section" data-testid={`group-${group.platform}`}>
+          <TkPanelHeader
+            title={t(`backendChannels.platform.${group.platform}.name`)}
+            description={t(`backendChannels.platform.${group.platform}.description`)}
+          />
+          <TkPanelBody className="backend-channels-stack">
+            {group.accountIds.length === 0 ? (
+              <p className="backend-channels-note">{t(`backendChannels.empty.${group.platform}`)}</p>
+            ) : (
+              group.accountIds.map((id) => <AccountCard key={id} accountId={id} onDisconnect={setDisconnecting} />)
+            )}
+          </TkPanelBody>
+        </TkPanel>
+      ))}
+      <p className="backend-channels-note">
+        {t("backendChannels.chatsHint")}{" "}
+        <TkButton size="sm" variant="ghost" onClick={openChats}>
+          {t("backendChannels.openChats")}
+        </TkButton>
+      </p>
+
+      {connecting === "FEISHU" && <FeishuConnectModal onClose={() => setConnecting(null)} />}
+      {connecting === "WECHAT" && <WechatConnectModal onClose={() => setConnecting(null)} />}
+      <TkConfirmDialog
+        isOpen={disconnecting !== null}
+        title={t("backendChannels.account.confirm.title")}
+        message={disconnecting ? `${disconnecting.name}: ${t("backendChannels.account.confirm.message")}` : ""}
+        confirmLabel={t("backendChannels.account.confirm.confirm")}
+        cancelLabel={t("backendChannels.account.confirm.cancel")}
+        onCancel={() => setDisconnecting(null)}
+        onConfirm={() => {
+          const target = disconnecting;
+          setDisconnecting(null);
+          if (target) void controller.disconnect(target.id);
+        }}
+      />
+    </TkPageFrame>
+  );
+});
+
+/**
+ * The channels page on the browser host: Feishu apps and WeChat bots that run on the backend
+ * (ADR-123 decisions 12 and 13). Desktop keeps its own channels page in `pages/channels/`.
+ */
+export function BackendChannelsPage() {
+  return (
+    <BackendChannelsProvider>
+      <BackendChannelsPageView />
+    </BackendChannelsProvider>
+  );
+}

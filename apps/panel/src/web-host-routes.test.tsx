@@ -99,6 +99,8 @@ function installWebHost() {
     },
     // The chat page is under test too: the build with VITE_AGENT_CHAT=1.
     backendChat: true,
+    // The channels page is under test too: the build with VITE_AGENT_CHANNELS=1.
+    backendChannels: true,
     applySettings: () => {},
     storage: window.localStorage,
     navigate: () => {},

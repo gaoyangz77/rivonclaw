@@ -54,6 +54,7 @@ async function selectHost(): Promise<boolean> {
         shopIds: () => entityStore.shops.map((shop) => shop.id),
       },
       backendChat: import.meta.env.VITE_AGENT_CHAT === "1",
+      backendChannels: import.meta.env.VITE_AGENT_CHANNELS === "1",
       applySettings: (all) => runtimeStatusStore.applyLocalSettings(all),
       storage: window.localStorage,
       navigate: (url) => window.location.assign(url),

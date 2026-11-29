@@ -18,6 +18,7 @@ import {
 import { ChatPage } from "./pages/chat/ChatPage.js";
 import { AgentChatPage } from "./pages/agent-chat/AgentChatPage.js";
 import { ChannelsPage } from "./pages/channels/ChannelsPage.js";
+import { BackendChannelsPage } from "./pages/backend-channels/BackendChannelsPage.js";
 import { ExtrasPage } from "./pages/extras/ExtrasPage.js";
 import { KeyUsagePage } from "./pages/usage/KeyUsagePage.js";
 import { SkillsPage } from "./pages/skills/SkillsPage.js";
@@ -116,6 +117,14 @@ export interface RouteEntry {
  */
 function ChatRoute() {
   return hostSupports("localGateway") ? <ChatPage /> : <AgentChatPage />;
+}
+
+/**
+ * The channels page. Desktop manages the channels of its local gateway; the browser host manages
+ * the Feishu apps and WeChat bots that run on the backend.
+ */
+function ChannelsRoute() {
+  return hostSupports("channels") ? <ChannelsPage /> : <BackendChannelsPage />;
 }
 
 /** Affiliate pages reserved for full Affiliate control (owner, Affiliate Supervisor). */
@@ -419,9 +428,10 @@ export const ROUTES: RouteEntry[] = [
   },
   {
     path: "/connections/channels",
-    requires: ["channels"],
+    requires: [],
+    requiresOneOf: ["channels", "backendChannels"],
     pageKey: "channels",
-    component: ChannelsPage,
+    component: ChannelsRoute,
     icon: <ChannelsIcon />,
     navLabelKey: "nav.channels",
   },

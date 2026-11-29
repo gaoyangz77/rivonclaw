@@ -61,10 +61,15 @@ export const HOST_CAPABILITIES = [
    * has it; Desktop keeps the local OpenClaw chat until its relay lands (phase 3).
    */
   "backendChat",
+  /**
+   * Feishu apps and WeChat bots that run on the backend (`agentChannel*` GraphQL, ADR-123 decisions
+   * 12 and 13). Only the web host has it; Desktop manages its local gateway's channels (`channels`).
+   */
+  "backendChannels",
 ] as const;
 
 /** Capabilities the Desktop host does not provide yet; everything else in {@link HOST_CAPABILITIES} it does. */
-export const DESKTOP_MISSING_CAPABILITIES: readonly HostCapability[] = ["backendChat"];
+export const DESKTOP_MISSING_CAPABILITIES: readonly HostCapability[] = ["backendChat", "backendChannels"];
 
 export type HostCapability = (typeof HOST_CAPABILITIES)[number];
 
