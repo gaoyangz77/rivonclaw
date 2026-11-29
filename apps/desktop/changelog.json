@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.9.65",
+    "date": "2026-11-28",
+    "en": [
+      "Fixes Customer Service failing to start on installs with a large conversation history after upgrading to 1.9.64"
+    ],
+    "zh": [
+      "修复部分客服会话记录较多的电脑升级到 1.9.64 后客服无法启动的问题"
+    ]
+  },
+  {
     "version": "1.9.64",
     "date": "2026-11-28",
     "en": [
