@@ -144,7 +144,9 @@ export const AccountPreferencesSection = observer(function AccountPreferencesSec
           )}
           {!isOwner && <p className="form-hint">{t("accountPreferences.ownerOnly")}</p>}
           {saveError && (
-            <TkAlert tone="danger">{t("accountPreferences.saveFailed", { message: saveError })}</TkAlert>
+            <TkAlert tone="danger">
+              {t("accountPreferences.saveFailed", { message: saveError })}
+            </TkAlert>
           )}
           {saved && <TkAlert tone="success">{t("accountPreferences.saved")}</TkAlert>}
         </TkFormStack>

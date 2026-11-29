@@ -55,8 +55,7 @@ const copy = {
     description:
       "Ajustes de toda la cuenta que la IA usa cuando trabaja para su negocio. No cambian el idioma en que se muestra esta aplicación.",
     localeLabel: "Idioma de la IA",
-    localeHint:
-      "El idioma de los avisos, resúmenes y respuestas a su personal que redacta la IA.",
+    localeHint: "El idioma de los avisos, resúmenes y respuestas a su personal que redacta la IA.",
     timeZoneLabel: "Zona horaria",
     timeZoneHint: "La zona horaria que la IA usa para las fechas y horas en las conversaciones.",
     timeZoneSearch: "Buscar zonas horarias",
@@ -71,8 +70,7 @@ const copy = {
     description:
       "Réglages valables pour tout le compte, utilisés par l’IA lorsqu’elle travaille pour votre activité. Ils ne modifient pas la langue d’affichage de cette application.",
     localeLabel: "Langue de l’IA",
-    localeHint:
-      "La langue des notifications, résumés et réponses à votre équipe rédigés par l’IA.",
+    localeHint: "La langue des notifications, résumés et réponses à votre équipe rédigés par l’IA.",
     timeZoneLabel: "Fuseau horaire",
     timeZoneHint: "Le fuseau horaire utilisé par l’IA pour les dates et heures des conversations.",
     timeZoneSearch: "Rechercher un fuseau horaire",
@@ -114,8 +112,7 @@ const copy = {
   },
   th: {
     title: "ภาษา AI และเขตเวลา",
-    description:
-      "การตั้งค่าระดับบัญชีที่ AI ใช้เมื่อทำงานให้ธุรกิจของคุณ ไม่เปลี่ยนภาษาที่แอปนี้แสดงผล",
+    description: "การตั้งค่าระดับบัญชีที่ AI ใช้เมื่อทำงานให้ธุรกิจของคุณ ไม่เปลี่ยนภาษาที่แอปนี้แสดงผล",
     localeLabel: "ภาษา AI",
     localeHint: "ภาษาของการแจ้งเตือน สรุป และข้อความตอบกลับถึงพนักงานที่ AI เขียน",
     timeZoneLabel: "เขตเวลา",

@@ -16,10 +16,14 @@ const Root = types.model({ currentUser: types.maybeNull(UserModel) });
 
 /** `feed` plays the host: Desktop's SSE patch or the web Apollo link writing the saved user into the store. */
 function mount(user: Record<string, unknown>, mutate = vi.fn().mockResolvedValue({ data: {} })) {
-  const root = Root.create({ currentUser: { ...USER, ...user } as never }, { apolloClient: { mutate } });
+  const root = Root.create(
+    { currentUser: { ...USER, ...user } as never },
+    { apolloClient: { mutate } },
+  );
   mocks.store = root;
   render(<AccountPreferencesSection />);
-  const feed = (patch: Record<string, unknown>) => applySnapshot(root.currentUser!, { ...USER, ...user, ...patch } as never);
+  const feed = (patch: Record<string, unknown>) =>
+    applySnapshot(root.currentUser!, { ...USER, ...user, ...patch } as never);
   return { root, mutate, feed };
 }
 
@@ -30,11 +34,21 @@ afterEach(cleanup);
 
 describe("AccountPreferencesSection", () => {
   it("shows the stored values to the owner and saves only what changed", async () => {
-    const { mutate, feed } = mount({ locale: GQL.AppLocale.De, timeZone: GQL.SupportedTimezone.EuropeBerlin });
+    const { mutate, feed } = mount({
+      locale: GQL.AppLocale.De,
+      timeZone: GQL.SupportedTimezone.EuropeBerlin,
+    });
     const select = screen.getByLabelText("AI language") as HTMLSelectElement;
     expect(select.value).toBe("DE");
     expect(Array.from(select.options).map((o) => o.textContent)).toEqual([
-      "Deutsch", "English", "Español", "Français", "Bahasa Indonesia", "Italiano", "ไทย", "中文",
+      "Deutsch",
+      "English",
+      "Español",
+      "Français",
+      "Bahasa Indonesia",
+      "Italiano",
+      "ไทย",
+      "中文",
     ]);
     expect(screen.getByText("Europe/Berlin")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
@@ -48,7 +62,9 @@ describe("AccountPreferencesSection", () => {
     expect((screen.getByLabelText("AI language") as HTMLSelectElement).value).toBe("ZH");
     feed({ locale: GQL.AppLocale.Zh, timeZone: GQL.SupportedTimezone.EuropeBerlin });
     await waitFor(() =>
-      expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true),
+      expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(
+        true,
+      ),
     );
     expect((screen.getByLabelText("AI language") as HTMLSelectElement).value).toBe("ZH");
   });
@@ -74,13 +90,19 @@ describe("AccountPreferencesSection", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() =>
-      expect(screen.getByRole("alert").textContent).toContain("Could not save: Only the account owner can do this"),
+      expect(screen.getByRole("alert").textContent).toContain(
+        "Could not save: Only the account owner can do this",
+      ),
     );
     expect(root.currentUser!.locale).toBe("FR");
   });
 
   it("shows a member the owner's values read-only", () => {
-    mount({ isOwner: false, locale: GQL.AppLocale.Th, timeZone: GQL.SupportedTimezone.AsiaBangkok });
+    mount({
+      isOwner: false,
+      locale: GQL.AppLocale.Th,
+      timeZone: GQL.SupportedTimezone.AsiaBangkok,
+    });
     expect((screen.getByLabelText("AI language") as HTMLSelectElement).disabled).toBe(true);
     expect((screen.getByLabelText("AI language") as HTMLSelectElement).value).toBe("TH");
     expect(screen.getByText("Only the account owner can change these settings.")).toBeTruthy();
