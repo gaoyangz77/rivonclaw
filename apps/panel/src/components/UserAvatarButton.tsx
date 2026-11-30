@@ -5,7 +5,7 @@ import { useEntityStore } from "../store/EntityStoreProvider.js";
 import { AuthModal } from "./modals/AuthModal.js";
 import { getHost, hostSupports } from "../host/index.js";
 import { UserPlusIcon } from "./icons.js";
-import { getUserInitial } from "../lib/user-manager.js";
+import { getUserAccountLabel, getUserInitial } from "../lib/user-manager.js";
 
 interface UserAvatarButtonProps {
   onNavigate: (path: string) => void;
@@ -39,7 +39,7 @@ export const UserAvatarButton = observer(function UserAvatarButton({
       <button
         className={`user-avatar-btn${user || authChecking ? " user-avatar-btn-active" : ""}`}
         onClick={handleClick}
-        title={user ? user.email : authChecking ? t("common.loading") : t("auth.login")}
+        title={user ? getUserAccountLabel(user) : authChecking ? t("common.loading") : t("auth.login")}
       >
         {user ? (
           <span className="user-avatar-circle">{initial}</span>

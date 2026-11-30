@@ -113,6 +113,7 @@ export const INIT_ME_QUERY = `
     me {
       userId
       email
+      phone
       name
       createdAt
       enrolledModules

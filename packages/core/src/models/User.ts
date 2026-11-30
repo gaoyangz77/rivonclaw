@@ -15,7 +15,10 @@ const UserAgentProfileModel = types.model("UserAgentProfile", {
 
 export const UserModel = types.model("User", {
   userId: types.identifier,
-  email: types.string,
+  /** Null for an account registered with a phone number only (ADR-129). */
+  email: types.maybeNull(types.string),
+  /** E.164 mainland phone number (`+86…`); null for an email-only account. */
+  phone: types.maybeNull(types.string),
   name: types.maybeNull(types.string),
   createdAt: types.string,
   enrolledModules: types.optional(types.array(types.string), []),

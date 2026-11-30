@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { useEntityStore } from "../store/EntityStoreProvider.js";
-import { getUserInitial } from "../lib/user-manager.js";
+import { getUserAccountLabel, getUserInitial } from "../lib/user-manager.js";
 import { formatLocalizedDate } from "../lib/format-datetime.js";
 import { LogOutIcon } from "./icons.js";
 import {
@@ -70,7 +70,7 @@ export const UserPopover = observer(function UserPopover({
     <div className="upop" ref={ref}>
       <div className="upop-header">
         <div className="upop-avatar">{initial}</div>
-        <div className="upop-email">{user.email}</div>
+        <div className="upop-email">{getUserAccountLabel(user)}</div>
         <div className="upop-member-since">
           {t("account.memberSince")} {formatLocalizedDate(user.createdAt, i18n.language)}
         </div>

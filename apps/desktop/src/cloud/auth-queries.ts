@@ -6,6 +6,7 @@ export const REFRESH_TOKEN_MUTATION = `
       user {
         userId
         email
+        phone
         name
         createdAt
         enrolledModules
@@ -38,6 +39,7 @@ export const ME_QUERY = `
     me {
       userId
       email
+      phone
       name
       createdAt
       enrolledModules
@@ -78,6 +80,7 @@ export const LOGIN_MUTATION = `
       user {
         userId
         email
+        phone
         name
         createdAt
         enrolledModules
@@ -113,6 +116,7 @@ export const LOGIN_AS_MEMBER_MUTATION = `
       user {
         userId
         email
+        phone
         name
         createdAt
         enrolledModules
@@ -148,6 +152,7 @@ export const REGISTER_MUTATION = `
       user {
         userId
         email
+        phone
         name
         createdAt
         enrolledModules
@@ -207,6 +212,7 @@ export const GOOGLE_LOGIN_MUTATION = `
       user {
         userId
         email
+        phone
         name
         createdAt
         enrolledModules
@@ -252,6 +258,7 @@ export const EXCHANGE_BROWSER_TO_DESKTOP_LOGIN_MUTATION = `
       user {
         userId
         email
+        phone
         name
         createdAt
         enrolledModules

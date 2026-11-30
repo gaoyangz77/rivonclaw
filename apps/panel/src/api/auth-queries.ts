@@ -17,6 +17,7 @@ export const LOGIN_MUTATION = gql`
       user {
         userId
         email
+        phone
         name
         createdAt
         enrolledModules
@@ -49,6 +50,7 @@ export const REGISTER_MUTATION = gql`
       user {
         userId
         email
+        phone
         name
         createdAt
         enrolledModules
@@ -81,6 +83,7 @@ export const REFRESH_TOKEN_MUTATION = gql`
       user {
         userId
         email
+        phone
         name
         createdAt
         enrolledModules
@@ -109,6 +112,7 @@ const ME_FIELDS_FRAGMENT = gql`
   fragment MeFields on MeResponse {
     userId
     email
+    phone
     name
     createdAt
     enrolledModules

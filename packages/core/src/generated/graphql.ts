@@ -13144,12 +13144,14 @@ export const LlmApiKeyStatus = {
 } as const;
 
 export type LlmApiKeyStatus = (typeof LlmApiKeyStatus)[keyof typeof LlmApiKeyStatus];
-/** Login input */
+/** Login input. Give exactly one of email or phone. */
 export interface LoginInput {
   captchaAnswer: Scalars["String"]["input"];
   captchaToken: Scalars["String"]["input"];
-  email: Scalars["String"]["input"];
+  email?: InputMaybe<Scalars["String"]["input"]>;
   password: Scalars["String"]["input"];
+  /** Mainland China mobile number; no SMS code is needed to log in. */
+  phone?: InputMaybe<Scalars["String"]["input"]>;
 }
 
 export interface ManageAffiliateOpenCollaborationInput {
@@ -13223,7 +13225,7 @@ export interface MeResponse {
   agent?: Maybe<UserAgentProfile>;
   createdAt: Scalars["DateTimeISO"]["output"];
   defaultRunProfileId?: Maybe<Scalars["String"]["output"]>;
-  email: Scalars["String"]["output"];
+  email?: Maybe<Scalars["String"]["output"]>;
   enrolledModules: Array<ModuleId>;
   entitlementKeys: Array<EntitlementKey>;
   /** Whether this user is a main account rather than a member of one. */
@@ -13233,6 +13235,7 @@ export interface MeResponse {
   name?: Maybe<Scalars["String"]["output"]>;
   /** Sections this user may open, after intersecting the role grant with account entitlements. */
   permissionScopes: Array<PermissionScope>;
+  phone?: Maybe<Scalars["String"]["output"]>;
   /** Role name for a member account. */
   roleName?: Maybe<Scalars["String"]["output"]>;
   support?: Maybe<UserSupport>;
@@ -13615,7 +13618,7 @@ export interface Mutation {
   /** Generate TikTok OAuth authorization URL */
   initiateTikTokOAuth: InitiateOAuthResponse;
   linkProductsToKnowledge: LinkProductsToKnowledgePayload;
-  /** Log in with email and password */
+  /** Log in with email or phone and password */
   login: AuthPayload;
   /** Temporarily sign in as an enabled member of the current owner account, using that member's real permissions */
   loginAsAccountMember: AuthPayload;
@@ -13691,12 +13694,16 @@ export interface Mutation {
   requestCaptcha: CaptchaResponse;
   /** Request one user's authenticated desktop client to upload its current local log (admin only) */
   requestClientLogUpload: ClientLogUploadRequestPayload;
+  /** Send a one-time SMS code to a mainland China phone for registration or password reset. Daily login never needs a code. */
+  requestPhoneVerificationCode: PhoneVerificationCodeResponse;
   /** Send a one-time email code for browser account registration */
   requestRegistrationEmailCode: RegistrationEmailCodeResponse;
   /** Request/create TikTok GMV Max exclusive authorization for an advertiser-store access row. */
   requestTikTokGmvMaxAuthorization: AdsStoreAccess;
   /** Set a new password on a business developer's login and end its sessions. */
   resetAffiliateBusinessDeveloperLoginPassword: AffiliateBusinessDeveloper;
+  /** Set a new password for a phone account with an SMS code, ending all of its sessions */
+  resetPasswordWithPhone: Scalars["Boolean"]["output"];
   /** Resolve one affiliate work item and return only whether the exact work boundary was accepted. Every completed REQUEST_ACTION or NO_ACTION_NEEDED result is persisted as an ActionProposal work bundle; proposal details and model evidence remain available only through staff review APIs. */
   resolveAffiliateWorkItem: ResolveAffiliateWorkItemPayload;
   restoreProductKnowledge: ProductKnowledge;
@@ -13815,6 +13822,8 @@ export interface Mutation {
   webRegister: WebAuthPayload;
   /** Register with a verified email and store the rotating refresh token in an HttpOnly cookie */
   webRegisterVerified: WebAuthPayload;
+  /** Register with a phone number and SMS code; the refresh token goes in an HttpOnly cookie */
+  webRegisterWithPhone: WebAuthPayload;
   /** Create or update an account role */
   writeAccountRole: AccountRoleType;
   /** Create or update an affiliate approval interception policy. */
@@ -14752,6 +14761,10 @@ export interface MutationRequestClientLogUploadArgs {
   reason?: InputMaybe<Scalars["String"]["input"]>;
 }
 
+export interface MutationRequestPhoneVerificationCodeArgs {
+  input: RequestPhoneVerificationCodeInput;
+}
+
 export interface MutationRequestRegistrationEmailCodeArgs {
   input: RequestRegistrationEmailCodeInput;
 }
@@ -14764,6 +14777,10 @@ export interface MutationRequestTikTokGmvMaxAuthorizationArgs {
 export interface MutationResetAffiliateBusinessDeveloperLoginPasswordArgs {
   businessDeveloperId: Scalars["ID"]["input"];
   password: Scalars["String"]["input"];
+}
+
+export interface MutationResetPasswordWithPhoneArgs {
+  input: ResetPasswordWithPhoneInput;
 }
 
 export interface MutationResolveAffiliateWorkItemArgs {
@@ -15045,6 +15062,10 @@ export interface MutationWebRegisterVerifiedArgs {
   input: WebRegisterInput;
 }
 
+export interface MutationWebRegisterWithPhoneArgs {
+  input: WebPhoneRegisterInput;
+}
+
 export interface MutationWriteAccountRoleArgs {
   input: WriteAccountRoleInput;
 }
@@ -15262,6 +15283,22 @@ export const PersistentResultJobStatus = {
 
 export type PersistentResultJobStatus =
   (typeof PersistentResultJobStatus)[keyof typeof PersistentResultJobStatus];
+/** Phone verification challenge */
+export interface PhoneVerificationCodeResponse {
+  expiresAt: Scalars["DateTimeISO"]["output"];
+  /** Earliest time another code may be requested for this phone. */
+  resendAvailableAt: Scalars["DateTimeISO"]["output"];
+  token: Scalars["String"]["output"];
+}
+
+/** Why an SMS verification code is requested. Daily login never sends a code. */
+export const PhoneVerificationPurpose = {
+  PasswordReset: "PASSWORD_RESET",
+  Registration: "REGISTRATION",
+} as const;
+
+export type PhoneVerificationPurpose =
+  (typeof PhoneVerificationPurpose)[keyof typeof PhoneVerificationPurpose];
 export interface Plan {
   currency: Scalars["String"]["output"];
   planDetail: Array<PlanDetail>;
@@ -17778,11 +17815,27 @@ export interface ReportAffiliateCampaignSearchPlanGenerationFailureInput {
   leaseToken: Scalars["String"]["input"];
 }
 
+/** Request an SMS verification code for a mainland China phone number */
+export interface RequestPhoneVerificationCodeInput {
+  captchaAnswer: Scalars["String"]["input"];
+  captchaToken: Scalars["String"]["input"];
+  phone: Scalars["String"]["input"];
+  purpose: PhoneVerificationPurpose;
+}
+
 /** Request a registration email verification code */
 export interface RequestRegistrationEmailCodeInput {
   captchaAnswer: Scalars["String"]["input"];
   captchaToken: Scalars["String"]["input"];
   email: Scalars["String"]["input"];
+}
+
+/** Reset a phone account's password with an SMS code */
+export interface ResetPasswordWithPhoneInput {
+  newPassword: Scalars["String"]["input"];
+  phone: Scalars["String"]["input"];
+  phoneVerificationCode: Scalars["String"]["input"];
+  phoneVerificationToken: Scalars["String"]["input"];
 }
 
 export interface ResolveAffiliateCampaignProductInput {
@@ -20067,6 +20120,19 @@ export type WebAppSurface = (typeof WebAppSurface)[keyof typeof WebAppSurface];
 export interface WebAuthPayload {
   accessToken: Scalars["String"]["output"];
   user: MeResponse;
+}
+
+/** Verified browser registration with a phone number */
+export interface WebPhoneRegisterInput {
+  /** Optional anonymous website-to-desktop acquisition attribution. */
+  attribution?: InputMaybe<MarketingAttributionInput>;
+  /** Optional six-character agent invite code. */
+  inviteCode?: InputMaybe<Scalars["String"]["input"]>;
+  name?: InputMaybe<Scalars["String"]["input"]>;
+  password: Scalars["String"]["input"];
+  phone: Scalars["String"]["input"];
+  phoneVerificationCode: Scalars["String"]["input"];
+  phoneVerificationToken: Scalars["String"]["input"];
 }
 
 /** Verified browser registration input */

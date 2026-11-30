@@ -155,7 +155,11 @@ export class AuthSessionManager {
   getAccountSwitchState(): { ownerLabel: string; memberLabel: string } | null {
     return this.ownerSession
       ? {
-          ownerLabel: this.ownerSession.user.name || this.ownerSession.user.email,
+          ownerLabel:
+            this.ownerSession.user.name ||
+            this.ownerSession.user.email ||
+            this.ownerSession.user.phone ||
+            "",
           memberLabel: this.ownerSession.memberLabel,
         }
       : null;
@@ -186,7 +190,7 @@ export class AuthSessionManager {
         refreshToken: this.refreshToken!,
         user: this.cachedUser!,
         memberUserId: memberId,
-        memberLabel: payload.user.name || payload.user.email,
+        memberLabel: payload.user.name || payload.user.email || payload.user.phone || "",
       };
       this.sessionGeneration += 1;
       this.accessToken = payload.accessToken;

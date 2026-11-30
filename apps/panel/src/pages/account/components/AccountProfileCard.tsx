@@ -10,7 +10,7 @@ import {
 } from "../../../components/billing/billing-labels.js";
 import { CheckIcon, CopyIcon, InfoIcon } from "../../../components/icons.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
-import { getUserInitial } from "../../../lib/user-manager.js";
+import { getUserAccountLabel, getUserInitial } from "../../../lib/user-manager.js";
 import { formatLocalizedDate, formatShortDateTime } from "../../../lib/format-datetime.js";
 import { TkPanel } from "../../../components/design-system/index.js";
 
@@ -76,7 +76,7 @@ export function AccountProfileCard({ onLogout }: AccountProfileCardProps) {
           <div className="account-avatar">{initial}</div>
           <div className="account-profile-name-group">
             {user.name && <span className="account-profile-name">{user.name}</span>}
-            <span className="account-profile-email">{user.email}</span>
+            <span className="account-profile-email">{getUserAccountLabel(user)}</span>
           </div>
         </div>
         <button className="btn btn-danger btn-sm" onClick={onLogout}>
