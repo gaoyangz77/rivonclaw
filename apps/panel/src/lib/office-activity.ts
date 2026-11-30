@@ -272,6 +272,7 @@ export const TOOL_ACTIVITY_CAPTIONS: Record<string, ActivityCaptionId> = {
   CS_RESPOND: "answerEscalation",
   CS_GET_ESCALATION_RESULT: "readEscalation",
   CS_GET_PENDING_ESCALATIONS: "readEscalation",
+  CS_GET_ESCALATION_HISTORY: "readEscalation",
   CS_START_SESSION: "startSession",
   CS_START_SESSIONS: "startSession",
   // ── Affiliate: creators ──

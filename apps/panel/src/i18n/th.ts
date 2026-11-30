@@ -1603,6 +1603,7 @@ export default {
         CS_RESPOND: "ตอบสนองต่อการยกระดับ",
         CS_GET_ESCALATION_RESULT: "รับผลการยกระดับ",
         CS_GET_PENDING_ESCALATIONS: "ดูการยกระดับที่รอดำเนินการ",
+        CS_GET_ESCALATION_HISTORY: "ดูประวัติการยกระดับ",
         CS_START_SESSION: "เริ่มเซสชัน",
         CS_START_SESSIONS: "เริ่มเซสชันแบบกลุ่ม",
         ECOM_LIST_SHOPS: "รายชื่อร้านค้า",
