@@ -10,6 +10,8 @@ import { csSummaryErrorCode } from "../../lib/cs-one-shot-error.js";
 import {
   CS_DISMISS_CONVERSATION_ESCALATIONS_MUTATION,
   CS_DISMISS_ESCALATION_MUTATION,
+  CS_RESPOND_ESCALATION_MUTATION,
+  CS_START_SESSION_MUTATION,
   CS_END_CUSTOMER_SERVICE_SESSION_MUTATION,
   CS_ESCALATION_BY_ID_QUERY,
   CS_CONVERSATION_INBOX_COUNTS_QUERY,
@@ -1441,17 +1443,30 @@ export const CustomerServiceWorkspaceModel = types
         return key;
       }),
       startConversationAiRun: flow(function* (item: any, operatorInstruction?: string) {
-        pushUnique(self.startingConversationIds as unknown as string[], item.conversationId);
+        const shopId = item.shopId as string;
+        const conversationId = item.conversationId as string;
+        const buyerUserId = (item.buyerUserId ?? item.buyerImUserId ?? undefined) as string | undefined;
+        const orderId = (item.orderId ?? undefined) as string | undefined;
+        pushUnique(self.startingConversationIds as unknown as string[], conversationId);
         try {
+          if (!hostSupports("csBridge")) {
+            // No Desktop bridge (web host): publish the manual-start signal; the backend CS
+            // executor (or the assigned Desktop) picks it up.
+            const result = yield client().mutate({
+              mutation: CS_START_SESSION_MUTATION,
+              variables: { shopId, conversationId, buyerUserId, orderId, operatorInstruction },
+            });
+            return { ok: true, signal: result.data?.csStartSession ?? null };
+          }
           const result = yield fetchJson<{ ok?: boolean; error?: string }>(
             clientPath(API["csBridge.startConversation"]),
             {
               method: "POST",
               body: JSON.stringify({
-                shopId: item.shopId,
-                conversationId: item.conversationId,
-                buyerUserId: item.buyerUserId ?? item.buyerImUserId ?? undefined,
-                orderId: item.orderId ?? undefined,
+                shopId,
+                conversationId,
+                buyerUserId,
+                orderId,
                 operatorInstruction,
               }),
             },
@@ -1460,7 +1475,7 @@ export const CustomerServiceWorkspaceModel = types
             throw new Error(result.error ?? "Failed to start customer-service run");
           return result;
         } finally {
-          removeValue(self.startingConversationIds as unknown as string[], item.conversationId);
+          removeValue(self.startingConversationIds as unknown as string[], conversationId);
         }
       }),
       /**
@@ -1844,31 +1859,48 @@ export const CustomerServiceWorkspaceModel = types
         const selected = self.selectedEscalation as unknown as GQL.CsEscalation | null;
         const guidance = self.escalationGuidance.trim();
         if (!selected || !guidance) return null;
+        // Primitives only: the selected escalation node can die across the awaits below.
+        const escalation = {
+          shopId: selected.shopId,
+          conversationId: selected.conversationId,
+          buyerUserId: selected.buyerUserId ?? "",
+          orderId: selected.orderId ?? "",
+          escalationId: selected.id,
+        };
         self.respondingEscalation = true;
         try {
           const startedAt = Date.now();
-          const result = yield fetchJson<{
+          const decision = guidance;
+          const resolved = self.escalationResolved;
+          type RespondResult = {
             ok: boolean;
             escalationId?: string | null;
             status?: GQL.CsEscalationStatus | null;
             version?: number | null;
             error?: string | null;
-          }>(clientPath(API["csBridge.escalationResult"]), {
-            method: "POST",
-            body: JSON.stringify({
-              escalationId: selected.id,
-              decision: guidance,
-              instructions: "",
-              resolved: self.escalationResolved,
-            }),
-          });
+          };
+          let result: RespondResult;
+          if (hostSupports("csBridge")) {
+            result = yield fetchJson<RespondResult>(clientPath(API["csBridge.escalationResult"]), {
+              method: "POST",
+              body: JSON.stringify({
+                escalationId: escalation.escalationId,
+                decision,
+                instructions: "",
+                resolved,
+              }),
+            });
+          } else {
+            // No Desktop bridge (web host): the backend writes the response and wakes the CS agent.
+            const response = yield client().mutate({
+              mutation: CS_RESPOND_ESCALATION_MUTATION,
+              variables: { escalationId: escalation.escalationId, decision, instructions: "", resolved },
+            });
+            result = (response.data?.csRespond ?? { ok: false }) as RespondResult;
+          }
           if (!result.ok) throw new Error(result.error ?? "Escalation response failed");
           emitCsTelemetry("cs.escalation_event", {
-            shopId: selected.shopId,
-            conversationId: selected.conversationId,
-            buyerUserId: selected.buyerUserId ?? "",
-            orderId: selected.orderId ?? "",
-            escalationId: selected.id,
+            ...escalation,
             action: self.escalationResolved ? "respond_resolve" : "respond_update",
             source: "panel",
             outcome: "ok",
@@ -1880,15 +1912,13 @@ export const CustomerServiceWorkspaceModel = types
           if (self.escalationResolved) {
             self.selectedEscalation = null;
             setEscalationDraftFromSelection();
+            // Without Desktop's SSE patches the inbox counts only change on a refetch.
+            if (!hostSupports("csBridge")) yield (self as any).fetchConversations();
           }
           return result;
         } catch (err) {
           emitCsTelemetry("cs.escalation_event", {
-            shopId: selected.shopId,
-            conversationId: selected.conversationId,
-            buyerUserId: selected.buyerUserId ?? "",
-            orderId: selected.orderId ?? "",
-            escalationId: selected.id,
+            ...escalation,
             action: self.escalationResolved ? "respond_resolve" : "respond_update",
             source: "panel",
             outcome: "failed",

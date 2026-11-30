@@ -215,7 +215,9 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
   const user = entityStore.currentUser;
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
   const shops = entityStore.shops;
+  // A Desktop run needs a local provider key; on the web host the backend runs on the cloud model.
   const hasActiveLlmProvider = entityStore.providerKeys.some((key) => key.isDefault);
+  const canRunAi = !hostSupports("csBridge") || hasActiveLlmProvider;
 
   useEffect(() => {
     if (user) entityStore.fetchShops().catch(() => {});
@@ -1010,14 +1012,8 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                       type="button"
                       onClick={() => void summarizeConversation()}
                       disabled={
-                        !hasActiveLlmProvider ||
                         workspace.conversationSummaryGenerating ||
                         workspace.conversationMessagesLoading
-                      }
-                      title={
-                        !hasActiveLlmProvider
-                          ? t("ecommerce.customerServiceWorkspace.llmUnavailableTooltip")
-                          : undefined
                       }
                     >
                       {workspace.conversationSummaryGenerating
@@ -1325,18 +1321,16 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                           )}
                         </div>
                         <div className="cs-conversation-popover-footer">
-                          {/* Starting a run is a Desktop CS bridge dispatch. */}
-                          {hostSupports("csBridge") && (
                           <button
                             className="btn btn-primary btn-sm cs-run-ai-button"
                             type="button"
                             onClick={() => void startConversation(selectedConversation)}
                             disabled={
-                              !hasActiveLlmProvider ||
+                              !canRunAi ||
                               workspace.isConversationStarting(selectedConversation.conversationId)
                             }
                             title={
-                              !hasActiveLlmProvider
+                              !canRunAi
                                 ? t("ecommerce.customerServiceWorkspace.llmUnavailableTooltip")
                                 : undefined
                             }
@@ -1345,7 +1339,6 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                               ? t("common.loading")
                               : t("ecommerce.customerServiceWorkspace.startAi")}
                           </button>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -1667,19 +1660,16 @@ const EscalationDetailModal = observer(function EscalationDetailModal({
                   : t("ecommerce.customerServiceWorkspace.dismissEscalation")}
               </button>
             </span>
-            {/* The response is handed to the AI through Desktop's CS bridge. */}
-            {hostSupports("csBridge") && (
-              <button
-                className="btn btn-primary"
-                type="button"
-                onClick={() => void respondToEscalation()}
-                disabled={workspace.respondingEscalation || !workspace.escalationGuidance.trim()}
-              >
-                {workspace.respondingEscalation
-                  ? t("common.loading")
-                  : t("ecommerce.customerServiceWorkspace.sendResponse")}
-              </button>
-            )}
+            <button
+              className="btn btn-primary"
+              type="button"
+              onClick={() => void respondToEscalation()}
+              disabled={workspace.respondingEscalation || !workspace.escalationGuidance.trim()}
+            >
+              {workspace.respondingEscalation
+                ? t("common.loading")
+                : t("ecommerce.customerServiceWorkspace.sendResponse")}
+            </button>
           </div>
         </div>
       </section>

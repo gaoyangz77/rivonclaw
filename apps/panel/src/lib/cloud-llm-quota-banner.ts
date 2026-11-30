@@ -39,14 +39,21 @@ function isFinitePercent(value: number): boolean {
   return Number.isFinite(value);
 }
 
+/** True when the default provider key is the cloud model (Desktop's key store). */
+export function isUsingCloudLlm(providerKeys: readonly ProviderKeyLike[]): boolean {
+  return providerKeys.some((key) => key.isDefault && key.provider === CLOUD_LLM_PROVIDER_ID);
+}
+
+/**
+ * `cloudOnly`: the host has no local provider keys and every run uses the cloud model (web host),
+ * so the account's quota applies whatever the key list says.
+ */
 export function resolveCloudLlmQuotaBannerState(
   providerKeys: readonly ProviderKeyLike[],
   billingOverview: BillingOverviewLike | null | undefined,
+  cloudOnly = false,
 ): CloudLlmQuotaBannerState | null {
-  const activeCloudKey = providerKeys.find(
-    (key) => key.isDefault && key.provider === CLOUD_LLM_PROVIDER_ID,
-  );
-  if (!activeCloudKey) return null;
+  if (!cloudOnly && !isUsingCloudLlm(providerKeys)) return null;
 
   const entitlement = billingOverview?.accountLlm?.entitlement;
   if (!entitlement) return null;

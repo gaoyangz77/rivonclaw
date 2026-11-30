@@ -1721,6 +1721,51 @@ export const CS_END_CUSTOMER_SERVICE_SESSION_MUTATION = gql`
   }
 `;
 
+export const CS_RESPOND_ESCALATION_MUTATION = gql`
+  mutation RespondToCustomerServiceEscalation(
+    $escalationId: ID!
+    $decision: String!
+    $instructions: String!
+    $resolved: Boolean!
+  ) {
+    csRespond(
+      escalationId: $escalationId
+      decision: $decision
+      instructions: $instructions
+      resolved: $resolved
+    ) {
+      ok
+      escalationId
+      status
+      version
+      error
+    }
+  }
+`;
+
+export const CS_START_SESSION_MUTATION = gql`
+  mutation StartCustomerServiceSession(
+    $shopId: ID!
+    $conversationId: String
+    $buyerUserId: String
+    $orderId: String
+    $operatorInstruction: String
+  ) {
+    csStartSession(
+      shopId: $shopId
+      conversationId: $conversationId
+      buyerUserId: $buyerUserId
+      orderId: $orderId
+      operatorInstruction: $operatorInstruction
+    ) {
+      type
+      source
+      shopId
+      conversationId
+    }
+  }
+`;
+
 export const CS_DISMISS_ESCALATION_MUTATION = gql`
   mutation DismissCustomerServiceEscalation($escalationId: ID!) {
     csDismissEscalation(escalationId: $escalationId) {

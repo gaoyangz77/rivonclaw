@@ -24,6 +24,16 @@ describe("resolveCloudLlmQuotaBannerState", () => {
     ).toBeNull();
   });
 
+  it("on a cloud-only host (web) warns without any provider key", () => {
+    expect(
+      resolveCloudLlmQuotaBannerState(
+        [],
+        overview([{ window: "FIVE_HOURS", remainingPercent: 0 }]),
+        true,
+      ),
+    ).toMatchObject({ severity: "error", exhaustedWindows: ["FIVE_HOURS"] });
+  });
+
   it("returns an error when a five-hour quota window is exhausted", () => {
     expect(
       resolveCloudLlmQuotaBannerState(

@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
-import { resolveCloudLlmQuotaBannerState } from "../../lib/cloud-llm-quota-banner.js";
+import { hostSupports } from "../../host/index.js";
+import { isUsingCloudLlm, resolveCloudLlmQuotaBannerState } from "../../lib/cloud-llm-quota-banner.js";
 
 interface CloudLlmQuotaBannerProps {
   onNavigate: (path: string) => void;
@@ -15,16 +16,17 @@ export const CloudLlmQuotaBanner = observer(function CloudLlmQuotaBanner({
   const entityStore = useEntityStore();
   const user = entityStore.currentUser;
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
-  const isUsingCloudLlm = entityStore.providerKeys.some(
-    (key) => key.isDefault && key.provider === "rivonclaw-pro",
-  );
+  // Without Desktop's key store (web host) every run is on the cloud model.
+  const cloudOnly = !hostSupports("localLlmUsage");
+  const usingCloudLlm = cloudOnly || isUsingCloudLlm(entityStore.providerKeys);
   const banner = resolveCloudLlmQuotaBannerState(
     entityStore.providerKeys,
     entityStore.billingOverview,
+    cloudOnly,
   );
 
   useEffect(() => {
-    if (!user || authChecking || !isUsingCloudLlm) return;
+    if (!user || authChecking || !usingCloudLlm) return;
 
     let cancelled = false;
     function refreshBilling() {
@@ -44,7 +46,7 @@ export const CloudLlmQuotaBanner = observer(function CloudLlmQuotaBanner({
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [authChecking, entityStore, isUsingCloudLlm, user]);
+  }, [authChecking, entityStore, usingCloudLlm, user]);
 
   if (!banner) return null;
 
