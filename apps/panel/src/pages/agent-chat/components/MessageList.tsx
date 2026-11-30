@@ -4,6 +4,8 @@ import { observer } from "mobx-react-lite";
 import { GQL } from "@rivonclaw/core";
 import { TkButton, TkEmptyState, TkLoadingState } from "../../../components/design-system/index.js";
 import { MarkdownMessage } from "../../../components/markdown/MarkdownMessage.js";
+import { useRuntimeStatus } from "../../../store/RuntimeStatusProvider.js";
+import { toolRowDisplay, type ToolDisplaySettings } from "../agent-chat-tool-display.js";
 import { useAgentChatController, useAgentChatStore } from "../AgentChatProvider.js";
 import type { IChatStore } from "../store/agent-chat-store.js";
 import { ChannelEmptyState } from "./ChannelBadge.js";
@@ -21,11 +23,12 @@ function errorKey(errorClass: string | null): string {
 
 interface RowProps {
   message: Message;
+  toolDisplay: ToolDisplaySettings;
   onPreview: (path: string, name: string) => void;
   onDownload: (path: string, name: string) => void;
 }
 
-const MessageRow = observer(function MessageRow({ message, onPreview, onDownload }: RowProps) {
+const MessageRow = observer(function MessageRow({ message, toolDisplay, onPreview, onDownload }: RowProps) {
   const { t } = useTranslation();
   const { role, text, status, toolName, errorClass } = message;
   const files = message.files.map((file) => ({ path: file.path, name: file.name, sizeBytes: file.sizeBytes }));
@@ -38,6 +41,15 @@ const MessageRow = observer(function MessageRow({ message, onPreview, onDownload
   );
 
   if (role === "TOOL") {
+    const display = toolRowDisplay(status, files.length, toolDisplay);
+    if (display === "hidden") return null;
+    if (display === "files") {
+      return (
+        <div className="agent-chat-tool" data-testid="agent-chat-tool-files">
+          {fileCards}
+        </div>
+      );
+    }
     const stateKey = status === "RUNNING" ? "running" : status === "FAILED" ? "failed" : "done";
     return (
       <div className={`agent-chat-tool agent-chat-tool-${stateKey}`} data-testid="agent-chat-tool">
@@ -89,6 +101,12 @@ export const MessageList = observer(function MessageList({
   const { t } = useTranslation();
   const store = useAgentChatStore();
   const controller = useAgentChatController();
+  // The same two preferences the Desktop chat reads; each host persists them its own way.
+  const { chatShowAgentEvents, chatPreserveToolEvents } = useRuntimeStatus().appSettings;
+  const toolDisplay: ToolDisplaySettings = {
+    showAgentEvents: chatShowAgentEvents,
+    preserveToolEvents: chatPreserveToolEvents,
+  };
   const endRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(true);
 
@@ -120,7 +138,12 @@ export const MessageList = observer(function MessageList({
   }, [growth, sessionId]);
 
   const channel = store.activeChannel;
-  const waiting = run !== null && (run.state === "QUEUED" || !messages.some((message) => message.runId === run.runId && message.role !== "USER"));
+  const toolShown = (message: Message) => toolRowDisplay(message.status, message.files.length, toolDisplay) !== "hidden";
+  const replyRows = run ? messages.filter((message) => message.runId === run.runId && message.role !== "USER") : [];
+  // A tool call that is running but not shown would leave a working run looking idle.
+  const hiddenToolRunning = replyRows.some((message) => message.role === "TOOL" && message.status === "RUNNING" && !toolShown(message));
+  const replyVisible = replyRows.some((message) => message.role !== "TOOL" || toolShown(message));
+  const waiting = run !== null && (run.state === "QUEUED" || !replyVisible || hiddenToolRunning);
 
   if (!sessionId || (store.historyLoaded && messages.length === 0 && !run)) {
     return (
@@ -147,7 +170,7 @@ export const MessageList = observer(function MessageList({
       )}
       {!store.historyLoaded && store.historyLoading && <TkLoadingState size="inline" label={t("agentChat.loading")} />}
       {messages.map((message) => (
-        <MessageRow key={message.id} message={message} onPreview={onPreview} onDownload={onDownload} />
+        <MessageRow key={message.id} message={message} toolDisplay={toolDisplay} onPreview={onPreview} onDownload={onDownload} />
       ))}
       {waiting && (
         <div className="agent-chat-working" role="status">

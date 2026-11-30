@@ -5,31 +5,21 @@ import {
   TkPageHeader,
 } from "../../components/design-system/index.js";
 import { observer } from "mobx-react-lite";
+import { hostSupports } from "../../host/index.js";
 import { useAppSettingsToggles } from "./hooks/useAppSettingsToggles.js";
-import { useAppearanceSettings } from "./hooks/useAppearanceSettings.js";
-import { useOpenClawStateDir } from "./hooks/useOpenClawStateDir.js";
-import { useDoctorRunner } from "./hooks/useDoctorRunner.js";
-import { useLogUpload } from "./hooks/useLogUpload.js";
-import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { AgentSettingsSection } from "./components/AgentSettingsSection.js";
 import { ChatSettingsSection } from "./components/ChatSettingsSection.js";
-import { AppSettingsSection } from "./components/AppSettingsSection.js";
-import { TutorialSection } from "./components/TutorialSection.js";
-import { AutoLaunchSection } from "./components/AutoLaunchSection.js";
-import { StateDirectorySection } from "./components/StateDirectorySection.js";
-import { TelemetrySection } from "./components/TelemetrySection.js";
-import { DependenciesSection } from "./components/DependenciesSection.js";
-import { DiagnosticsSection } from "./components/DiagnosticsSection.js";
+import { DesktopSettingsSections } from "./components/DesktopSettingsSections.js";
 import "./SettingsPage.css";
 
+/**
+ * Settings. The chat display preferences go through the host adapter, so both hosts show them;
+ * every other section is held by Desktop and renders only there (`desktopSettings`).
+ */
 export const SettingsPage = observer(function SettingsPage() {
   const { t } = useTranslation();
   const toggles = useAppSettingsToggles();
-  const appearance = useAppearanceSettings();
-  const stateDir = useOpenClawStateDir();
-  const doctor = useDoctorRunner();
-  const logUpload = useLogUpload();
-  const entityStore = useEntityStore();
+  const desktop = hostSupports("desktopSettings");
 
   return (
     <TkPageFrame className="tk-v1-settings-page" data-tutorial-id="settings-page">
@@ -40,17 +30,20 @@ export const SettingsPage = observer(function SettingsPage() {
       />
 
       <div className="tk-settings-stack">
-        <AgentSettingsSection
-          saving={toggles.saving}
-          settingsReady={toggles.settingsReady}
-          browserMode={toggles.browserMode}
-          handleBrowserModeChange={toggles.handleBrowserModeChange}
-        />
+        {desktop && (
+          <AgentSettingsSection
+            saving={toggles.saving}
+            settingsReady={toggles.settingsReady}
+            browserMode={toggles.browserMode}
+            handleBrowserModeChange={toggles.handleBrowserModeChange}
+          />
+        )}
 
         <ChatSettingsSection
           showAgentEvents={toggles.showAgentEvents}
           preserveToolEvents={toggles.preserveToolEvents}
           collapseMessages={toggles.collapseMessages}
+          collapseMessagesSupported={hostSupports("localGateway")}
           saving={toggles.saving}
           settingsReady={toggles.settingsReady}
           handleToggleShowAgentEvents={toggles.handleToggleShowAgentEvents}
@@ -58,59 +51,7 @@ export const SettingsPage = observer(function SettingsPage() {
           handleToggleCollapseMessages={toggles.handleToggleCollapseMessages}
         />
 
-        <AppSettingsSection
-          accentColor={appearance.accentColor}
-          privacyMode={toggles.privacyMode}
-          saving={toggles.saving}
-          settingsReady={toggles.settingsReady}
-          handleAccentColorChange={appearance.handleAccentColorChange}
-          handleTogglePrivacyMode={toggles.handleTogglePrivacyMode}
-        />
-
-        <TutorialSection
-          tutorialEnabled={appearance.tutorialEnabled}
-          handleToggleTutorial={appearance.handleToggleTutorial}
-        />
-
-        <AutoLaunchSection
-          autoLaunchEnabled={toggles.autoLaunchEnabled}
-          saving={toggles.saving}
-          settingsReady={toggles.settingsReady}
-          handleToggleAutoLaunch={toggles.handleToggleAutoLaunch}
-        />
-
-        {stateDir.dataDirInfo && (
-          <StateDirectorySection
-            dataDirInfo={stateDir.dataDirInfo}
-            dataDirRestartNeeded={stateDir.dataDirRestartNeeded}
-            saving={stateDir.saving}
-            isLoggedIn={entityStore.currentUser !== null}
-            uploading={logUpload.uploading}
-            handleChangeDataDir={stateDir.handleChangeDataDir}
-            handleResetDataDir={stateDir.handleResetDataDir}
-            handleUpload={logUpload.handleUpload}
-          />
-        )}
-
-        <TelemetrySection
-          telemetryEnabled={toggles.telemetryEnabled}
-          saving={toggles.saving}
-          settingsReady={toggles.settingsReady}
-          handleToggleTelemetry={toggles.handleToggleTelemetry}
-        />
-
-        <DependenciesSection
-          depsInstalling={doctor.depsInstalling}
-          handleInstallDeps={doctor.handleInstallDeps}
-        />
-
-        <DiagnosticsSection
-          doctorStatus={doctor.doctorStatus}
-          doctorOutput={doctor.doctorOutput}
-          doctorExitCode={doctor.doctorExitCode}
-          doctorOutputRef={doctor.doctorOutputRef}
-          runDoctor={doctor.runDoctor}
-        />
+        {desktop && <DesktopSettingsSections toggles={toggles} />}
       </div>
 
       <TkConfirmDialog

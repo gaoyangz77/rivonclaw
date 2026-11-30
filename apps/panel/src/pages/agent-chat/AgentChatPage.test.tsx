@@ -6,6 +6,7 @@ import type { AgentChatApi, AgentChatEvent, AgentChatMessage, AgentChatSessionIn
 import type { HostEventName } from "../../host/index.js";
 import type { PreviewContent } from "./agent-chat-preview.js";
 import { AgentChatServices } from "./AgentChatProvider.js";
+import { runtimeStatusStore } from "../../store/runtime-status-store.js";
 import { AgentChatPageView } from "./AgentChatPage.js";
 import { FilePreviewModal } from "./components/FilePreviewModal.js";
 import { AgentChatController } from "./controllers/AgentChatController.js";
@@ -16,7 +17,20 @@ const NOW = "2026-11-28T10:00:00.000Z";
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { value: vi.fn(), writable: true, configurable: true });
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  runtimeStatusStore.applyLocalSettings({});
+});
+
+/** The two chat display preferences, as the browser host applies them from its storage. */
+function chatDisplay(showAgentEvents: boolean, preserveToolEvents: boolean) {
+  act(() =>
+    runtimeStatusStore.applyLocalSettings({
+      chat_show_agent_events: String(showAgentEvents),
+      chat_preserve_tool_events: String(preserveToolEvents),
+    }),
+  );
+}
 
 function session(id: string, title: string, overrides: Partial<AgentChatSessionInfo> = {}): AgentChatSessionInfo {
   return { id, title, pinned: false, archivedAt: null, lastMessageAt: NOW, createdAt: NOW, updatedAt: NOW, ...overrides };
@@ -89,6 +103,7 @@ describe("AgentChatPage", () => {
 
   it("sends with Enter, streams the reply, shows tool activity and a produced file, and ends cleanly", async () => {
     const user = userEvent.setup();
+    chatDisplay(true, true);
     const { api, live } = await mountPage();
     await screen.findByText("What sold best?");
 
@@ -123,6 +138,86 @@ describe("AgentChatPage", () => {
 
     await live(event(6, "FINAL", { text: "Let me build that.", outcome: "REPLIED" }));
     await waitFor(() => expect(screen.queryByRole("button", { name: "Stop" })).toBeNull());
+  });
+
+  describe("chat display preferences", () => {
+    const FILE = { path: "outputs/stock.xlsx", name: "stock.xlsx", sizeBytes: 2048, contentType: "application/octet-stream" };
+
+    async function runWithTool(overrides: Partial<AgentChatApi> = {}) {
+      const user = userEvent.setup();
+      const page = await mountPage(overrides);
+      await screen.findByText("What sold best?");
+      await user.type(screen.getByRole("textbox"), "Make a stock sheet{Enter}");
+      await screen.findByRole("button", { name: "Stop" });
+      await page.live(event(1, "TOOL_START", { toolName: "write_file", toolCallId: "c1" }));
+      return page;
+    }
+    const endTool = (page: Awaited<ReturnType<typeof mountPage>>, files: unknown[] = []) =>
+      page.live(event(2, "TOOL_END", { toolName: "write_file", toolCallId: "c1", success: true, files } as Partial<AgentChatEvent>));
+
+    it("by default shows the tool call while it runs and drops its line when it ends", async () => {
+      const page = await runWithTool();
+      expect(screen.getByTestId("agent-chat-tool").textContent).toContain("Running write_file");
+
+      await endTool(page);
+      expect(screen.queryByTestId("agent-chat-tool")).toBeNull();
+      expect(screen.queryByText(/write_file/)).toBeNull();
+    });
+
+    it("keeps the files a tool produced even when its line is not kept", async () => {
+      const page = await runWithTool();
+      await endTool(page, [FILE]);
+
+      expect(screen.queryByTestId("agent-chat-tool")).toBeNull();
+      expect(screen.queryByText(/write_file/)).toBeNull();
+      expect(within(screen.getByTestId("agent-chat-tool-files")).getByText("stock.xlsx")).toBeTruthy();
+    });
+
+    it("keeps the finished tool call with the preserve preference on", async () => {
+      chatDisplay(true, true);
+      const page = await runWithTool();
+      await endTool(page);
+      expect(screen.getByTestId("agent-chat-tool").textContent).toContain("Ran write_file");
+    });
+
+    it("hides a running tool call with the agent status preference off, and still shows that the run is working", async () => {
+      chatDisplay(false, false);
+      const page = await runWithTool();
+      expect(screen.queryByTestId("agent-chat-tool")).toBeNull();
+      expect(screen.queryByText(/write_file/)).toBeNull();
+      expect(document.querySelector(".agent-chat-working")).not.toBeNull();
+
+      await endTool(page);
+      expect(screen.queryByText(/write_file/)).toBeNull();
+    });
+
+    it("follows a preference changed while the chat is open", async () => {
+      const page = await runWithTool();
+      await endTool(page);
+      expect(screen.queryByTestId("agent-chat-tool")).toBeNull();
+
+      chatDisplay(true, true);
+      expect(screen.getByTestId("agent-chat-tool").textContent).toContain("Ran write_file");
+    });
+
+    it("applies the preserve preference to tool calls loaded from history", async () => {
+      const history = vi.fn(async () => ({
+        messages: [
+          message("r0:1", "r0", "USER", "What sold best?"),
+          message("r0:2", "r0", "TOOL", "", { toolName: "query_orders" }),
+          message("r0:3", "r0", "ASSISTANT", "Candles led the month."),
+        ],
+        hasMore: false,
+        nextBefore: null,
+        activeRun: null,
+      }));
+      await mountPage({ history } as Partial<AgentChatApi>);
+      await screen.findByText("Candles led the month.");
+      expect(screen.queryByTestId("agent-chat-tool")).toBeNull();
+
+      chatDisplay(true, true);
+      expect(screen.getByTestId("agent-chat-tool").textContent).toContain("query_orders");
+    });
   });
 
   it("stops a reply from the Stop button", async () => {

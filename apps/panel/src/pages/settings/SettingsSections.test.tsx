@@ -56,6 +56,7 @@ describe("Settings design-system pilot", () => {
         showAgentEvents={false}
         preserveToolEvents={false}
         collapseMessages={false}
+        collapseMessagesSupported
         saving={false}
         settingsReady
         handleToggleShowAgentEvents={onShowAgentEvents}

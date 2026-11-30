@@ -485,7 +485,10 @@ export const ROUTES: RouteEntry[] = [
   },
   {
     path: "/account/settings",
-    requires: ["desktopSettings"],
+    requires: [],
+    // Desktop serves every section. The browser host serves the page for its chat display
+    // preferences, so only to a person who has the backend chat.
+    requiresOneOf: ["desktopSettings", "backendChat"],
     pageKey: "settings",
     component: SettingsPage,
     icon: <SettingsIcon />,

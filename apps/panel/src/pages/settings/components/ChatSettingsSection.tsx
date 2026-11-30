@@ -5,6 +5,8 @@ interface ChatSettingsSectionProps {
   showAgentEvents: boolean;
   preserveToolEvents: boolean;
   collapseMessages: boolean;
+  /** Folding long replies exists only in the Desktop chat; the browser chat has no such control. */
+  collapseMessagesSupported: boolean;
   saving: boolean;
   settingsReady: boolean;
   handleToggleShowAgentEvents: (enabled: boolean) => void;
@@ -16,6 +18,7 @@ export function ChatSettingsSection({
   showAgentEvents,
   preserveToolEvents,
   collapseMessages,
+  collapseMessagesSupported,
   saving,
   settingsReady,
   handleToggleShowAgentEvents,
@@ -47,13 +50,15 @@ export function ChatSettingsSection({
           onChange={handleTogglePreserveToolEvents}
           disabled={saving || !settingsReady}
         />
-        <TkSwitch
-          label={t("settings.chat.collapseMessages")}
-          description={t("settings.chat.collapseMessagesHint")}
-          checked={collapseMessages}
-          onChange={handleToggleCollapseMessages}
-          disabled={saving || !settingsReady}
-        />
+        {collapseMessagesSupported && (
+          <TkSwitch
+            label={t("settings.chat.collapseMessages")}
+            description={t("settings.chat.collapseMessagesHint")}
+            checked={collapseMessages}
+            onChange={handleToggleCollapseMessages}
+            disabled={saving || !settingsReady}
+          />
+        )}
       </div>
     </TkSection>
   );

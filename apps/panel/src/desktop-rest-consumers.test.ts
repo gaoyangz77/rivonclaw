@@ -39,11 +39,13 @@ const ALLOWED: Record<string, string> = {
   "pages/crons/hooks/useCronForm.ts": DESKTOP_ONLY_PAGE,
   "pages/crons/useCronManager.ts": DESKTOP_ONLY_PAGE,
   "pages/extras/ExtrasPage.tsx": DESKTOP_ONLY_PAGE,
-  "pages/settings/hooks/useAppSettingsToggles.ts": DESKTOP_ONLY_PAGE,
-  "pages/settings/hooks/useAppearanceSettings.ts": DESKTOP_ONLY_PAGE,
-  "pages/settings/hooks/useDoctorRunner.ts": DESKTOP_ONLY_PAGE,
-  "pages/settings/hooks/useLogUpload.ts": DESKTOP_ONLY_PAGE,
-  "pages/settings/hooks/useOpenClawStateDir.ts": DESKTOP_ONLY_PAGE,
+  // The Settings page is served on both hosts. On the web host it mounts the chat display section
+  // only; the other four hooks live in DesktopSettingsSections, mounted behind `desktopSettings`.
+  "pages/settings/hooks/useAppSettingsToggles.ts": GATED, // chat toggles go through host.settings; trackEvent is a no-op on web
+  "pages/settings/hooks/useAppearanceSettings.ts": GATED,
+  "pages/settings/hooks/useDoctorRunner.ts": GATED,
+  "pages/settings/hooks/useLogUpload.ts": GATED,
+  "pages/settings/hooks/useOpenClawStateDir.ts": GATED,
   "pages/skills/SkillsPage.tsx": DESKTOP_ONLY_PAGE,
   "pages/stt/SttPage.tsx": DESKTOP_ONLY_PAGE,
   "pages/usage/KeyUsagePage.tsx": DESKTOP_ONLY_PAGE,

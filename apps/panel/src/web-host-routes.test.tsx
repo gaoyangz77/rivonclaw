@@ -275,6 +275,8 @@ describe("backend features follow the signed-in person", () => {
     const { container } = render(<Served />);
     expect(BACKEND_PATHS.every((path) => served(container).includes(path))).toBe(true);
     expect(BACKEND_PATHS.every((path) => isRoutableOnHost(path))).toBe(true);
+    // The Settings page holds the chat display preferences, so it comes with the chat.
+    expect(isRoutableOnHost("/account/settings")).toBe(true);
   });
 
   it("serves only the features the backend allows that person", async () => {
@@ -285,6 +287,7 @@ describe("backend features follow the signed-in person", () => {
     const { container } = render(<Served />);
     expect(BACKEND_PATHS.filter((path) => served(container).includes(path))).toEqual(["/connections/channels"]);
     expect(isRoutableOnHost("/")).toBe(false);
+    expect(isRoutableOnHost("/account/settings")).toBe(false);
     expect(isRoutableOnHost("/automation/crons")).toBe(false);
   });
 
