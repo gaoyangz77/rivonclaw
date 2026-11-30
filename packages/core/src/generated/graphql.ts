@@ -6111,6 +6111,8 @@ export interface AgentCsSettingsInput {
 
 /** A Feishu app or a WeChat bot connected to the backend. */
 export interface AgentChannelAccount {
+  /** Who the bot answers without the owner approving each person, in effect (the platform's default when the account sets none: Feishu OPEN, WeChat APPROVAL). OPEN: everyone who can message the bot except people the owner rejected; APPROVAL: only approved people, anyone else's first message is a pairing request. */
+  contactPolicy: ChannelContactPolicy;
   createdAt: Scalars["DateTimeISO"]["output"];
   displayName?: Maybe<Scalars["String"]["output"]>;
   id: Scalars["ID"]["output"];
@@ -6153,8 +6155,10 @@ export interface AgentChannelLoginStart {
   qrcodeUrl: Scalars["String"]["output"];
 }
 
-/** A person a bot talks to. A PENDING peer is a pairing request: its messages start no run until it is approved. */
+/** A person a bot talks to. On an APPROVAL account a PENDING peer is a pairing request: its messages start no run until it is approved. On an OPEN account nobody is PENDING: everyone not REJECTED is answered. */
 export interface AgentChannelPeer {
+  /** Set when the account's contact policy, not a person, let this peer in (decidedAt is then the admission time). Null after an owner's decision. */
+  admittedByPolicy?: Maybe<ChannelContactPolicy>;
   channelAccountId: Scalars["ID"]["output"];
   /** The chat of this peer (open it in the chat list). */
   chatSessionId?: Maybe<Scalars["ID"]["output"]>;
@@ -6168,6 +6172,7 @@ export interface AgentChannelPeer {
   requestPreview?: Maybe<Scalars["String"]["output"]>;
   requestedAt: Scalars["DateTimeISO"]["output"];
   source: ChannelPeerSource;
+  /** In effect under the account's contact policy: on an OPEN account a person not REJECTED is APPROVED. */
   status: ChannelPeerStatus;
 }
 
@@ -6874,6 +6879,13 @@ export const ChannelConnectionStatus = {
 
 export type ChannelConnectionStatus =
   (typeof ChannelConnectionStatus)[keyof typeof ChannelConnectionStatus];
+/** Who a channel account answers without the owner approving each person */
+export const ChannelContactPolicy = {
+  Approval: "APPROVAL",
+  Open: "OPEN",
+} as const;
+
+export type ChannelContactPolicy = (typeof ChannelContactPolicy)[keyof typeof ChannelContactPolicy];
 /** Progress of a WeChat QR login */
 export const ChannelLoginState = {
   Confirmed: "CONFIRMED",
@@ -13370,7 +13382,7 @@ export interface Mutation {
   affiliateReplyUnknownSender: AffiliateReplyUnknownSenderResult;
   affiliateResolve: AffiliateEscalationToolResult;
   approveBrowserToDesktopLogin: BrowserToDesktopLoginApproval;
-  /** Let a PENDING (or rejected) person talk to the bot. The message that asked is not answered; they write again. */
+  /** Let a PENDING (or rejected) person talk to the bot. The message that asked is not answered; they write again. On an OPEN account this is how a rejected person is let back in. */
   approveChannelPeer: AgentChannelPeer;
   archiveAffiliateBusinessDeveloper: AffiliateBusinessDeveloper;
   archiveAffiliateRegionAdmin: AffiliateRegionAdminProfile;
@@ -13647,7 +13659,7 @@ export interface Mutation {
   /** Register a new user account */
   register: AuthPayload;
   registerExpertKnowledgeRelease: ExpertKnowledgeRelease;
-  /** Refuse a person, or stop an approved one: their messages are dropped without an answer. */
+  /** Refuse a person, or stop an approved one: their messages are dropped without an answer. Works on OPEN accounts too; a rejection is never lifted automatically. */
   rejectChannelPeer: AgentChannelPeer;
   releaseAffiliateCreatorRelationship: AffiliateCreatorRelationship;
   /** Delete a business developer's login and end its sessions. */
@@ -15943,7 +15955,7 @@ export interface Query {
   agentChannelAccounts: Array<AgentChannelAccount>;
   /** The same accounts grouped by channel; every channel is listed, with no accounts when none is connected. */
   agentChannelGroups: Array<AgentChannelGroup>;
-  /** The people of one account's bot. Filter by PENDING for the pairing requests waiting for a decision. */
+  /** The people of one account's bot, with the status in effect under the account's contact policy. Filter by PENDING for the pairing requests waiting for a decision (an OPEN account has none). */
   agentChannelPeers: Array<AgentChannelPeer>;
   /** The messages of one chat, a page of turns at a time (`limit` counts turns). The first page also names the run still going. */
   agentChatHistory: AgentChatHistory;
@@ -18043,7 +18055,7 @@ export interface ScheduledTaskDeliveryInfo {
 export interface ScheduledTaskDeliveryInput {
   /** One of your own channel accounts (agentChannelAccounts); not one imported from Desktop and still waiting for activation. */
   channelAccountId: Scalars["ID"]["input"];
-  /** An APPROVED recipient of that account (agentChannelPeers). */
+  /** A recipient of that account whose status in agentChannelPeers is APPROVED (on an OPEN account: anyone not rejected). */
   peerId: Scalars["ID"]["input"];
 }
 
