@@ -12,6 +12,7 @@ export interface CampaignNamingContext {
   template: string;
   businessDeveloperName: string | null;
   businessDeveloperEnglishName: string | null;
+  productCode: string | null;
   sequence: number;
 }
 
@@ -40,6 +41,7 @@ export function useCampaignNamingContext(): (
         template: context.template,
         businessDeveloperName: context.businessDeveloperName ?? null,
         businessDeveloperEnglishName: context.businessDeveloperEnglishName ?? null,
+        productCode: context.productCode ?? null,
         sequence: context.sequence,
       };
     },
@@ -58,6 +60,7 @@ export function defaultCampaignName(
     businessDeveloperName: context.businessDeveloperName,
     businessDeveloperEnglishName: context.businessDeveloperEnglishName,
     productId,
+    productCode: context.productCode,
     date: now,
     sequence: context.sequence,
   });

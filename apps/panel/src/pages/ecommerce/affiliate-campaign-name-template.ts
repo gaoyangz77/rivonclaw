@@ -10,6 +10,7 @@ export const CAMPAIGN_NAME_TEMPLATE_VARIABLES = [
   "bd_name",
   "bd_english_name",
   "product_id",
+  "product_code",
   "date:YYYYMMDD",
   "date:YYYY-MM-DD",
   "date:YYMMDD",
@@ -21,15 +22,17 @@ export const CAMPAIGN_NAME_TEMPLATE_VARIABLES = [
 
 export type CampaignNameTemplateVariable = (typeof CAMPAIGN_NAME_TEMPLATE_VARIABLES)[number];
 
-/** The recommended convention: BD English name, product id, month.day, that day's sequence. */
+/** The recommended convention: BD English name, product code, month.day, that day's sequence. */
 export const RECOMMENDED_CAMPAIGN_NAME_TEMPLATE =
-  "{{bd_english_name}}-{{product_id}}-{{date:MM.DD}}-{{sequence}}";
+  "{{bd_english_name}}-{{product_code}}-{{date:MM.DD}}-{{sequence}}";
 
 export interface CampaignNameTemplateValues {
   /** Null (not a BD, or no English name) renders as the empty string. */
   businessDeveloperName: string | null;
   businessDeveloperEnglishName: string | null;
   productId: string;
+  /** The seller's own code of the lead product (Product Knowledge); null renders as the empty string. */
+  productCode: string | null;
   /** Read with the local clock: the date is the person's own. */
   date: Date;
   sequence: number;
@@ -52,6 +55,8 @@ function variableValue(name: string, values: CampaignNameTemplateValues): string
       return values.businessDeveloperEnglishName ?? "";
     case "product_id":
       return values.productId;
+    case "product_code":
+      return values.productCode ?? "";
     case "sequence":
       return String(values.sequence);
     case "date:YYYYMMDD":

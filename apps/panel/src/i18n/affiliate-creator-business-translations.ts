@@ -44,12 +44,12 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
               "Pre-fills the name when a Campaign is created or copied in the Campaign wizard. People can still change it by hand. Leave empty to turn this off.",
             variablesTitle: "Click a variable to insert it at the cursor",
             variablesHint:
-              "The daily sequence is the number of Campaigns the same BD (or the same login) already created today for the same product, plus 1. When the BD English name is empty, the separators stay as typed.",
+              "The daily sequence is the number of Campaigns the same BD (or the same login) already created today for the same product, plus 1. When the BD English name is empty, the separators stay as typed. The product code is the code of the Product Knowledge entry linked to the product; it stays empty when there is none.",
             recommended: "Use the recommended format",
             preview: "Preview",
             previewOff: "Off: new and copied Campaigns are not named automatically.",
             previewNote:
-              "Sample values: BD Rosa / 黄海燕, product ID 1737647724406212416, today's date, sequence 1.",
+              "Sample values: BD Rosa / 黄海燕, product ID 1737647724406212416, product code Magcom-C, today's date, sequence 1.",
             unknownVariable: "Unknown variable: {{variables}}",
             unterminated: "A variable is missing its closing braces, or braces are nested.",
             controlCharacters:
@@ -58,6 +58,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
               bd_name: "BD Chinese name",
               bd_english_name: "BD English name",
               product_id: "Product ID",
+              product_code: "Product code",
               date: "Date",
               sequence: "Daily sequence",
             },
@@ -121,11 +122,11 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             hint: "在新建或复制推广计划时自动填入名称，创建人仍可手动修改。留空则不自动命名。",
             variablesTitle: "点击变量，在光标处插入",
             variablesHint:
-              "当天序号 = 同一位 BD（或同一登录账号）今天已为同一商品创建的推广计划数量 + 1，从 1 开始。BD 英文名为空时，前后的分隔符按原样保留。",
+              "当天序号 = 同一位 BD（或同一登录账号）今天已为同一商品创建的推广计划数量 + 1，从 1 开始。BD 英文名为空时，前后的分隔符按原样保留。商品编号取自与该商品关联的商品知识；没有关联时为空。",
             recommended: "使用推荐格式",
             preview: "预览",
             previewOff: "未启用：新建和复制推广计划时不会自动命名。",
-            previewNote: "示例：BD Rosa / 黄海燕，商品 ID 1737647724406212416，今天的日期，当天序号 1。",
+            previewNote: "示例：BD Rosa / 黄海燕，商品 ID 1737647724406212416，商品编号 Magcom-C，今天的日期，当天序号 1。",
             unknownVariable: "未知变量：{{variables}}",
             unterminated: "变量缺少结束的双花括号，或花括号嵌套了。",
             controlCharacters: "模板不能包含制表符、换行等控制字符。",
@@ -133,6 +134,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
               bd_name: "BD 中文名",
               bd_english_name: "BD 英文名",
               product_id: "商品 ID",
+              product_code: "商品编号",
               date: "日期",
               sequence: "当天序号",
             },
@@ -201,12 +203,12 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
               "Füllt den Namen aus, wenn im Kampagnen-Assistenten eine Kampagne erstellt oder kopiert wird. Er lässt sich weiterhin von Hand ändern. Leer lassen, um die Funktion auszuschalten.",
             variablesTitle: "Variable anklicken, um sie an der Cursorposition einzufügen",
             variablesHint:
-              "Die Tagesnummer ist die Zahl der Kampagnen, die derselbe BD (oder dasselbe Login) heute schon für dasselbe Produkt erstellt hat, plus 1. Ist der englische BD-Name leer, bleiben die Trennzeichen wie eingegeben.",
+              "Die Tagesnummer ist die Zahl der Kampagnen, die derselbe BD (oder dasselbe Login) heute schon für dasselbe Produkt erstellt hat, plus 1. Ist der englische BD-Name leer, bleiben die Trennzeichen wie eingegeben. Der Produktcode ist der Code des mit dem Produkt verknüpften Produktwissens; ohne Verknüpfung bleibt er leer.",
             recommended: "Empfohlenes Format verwenden",
             preview: "Vorschau",
             previewOff: "Aus: Neue und kopierte Kampagnen werden nicht automatisch benannt.",
             previewNote:
-              "Beispielwerte: BD Rosa / 黄海燕, Produkt-ID 1737647724406212416, heutiges Datum, Nummer 1.",
+              "Beispielwerte: BD Rosa / 黄海燕, Produkt-ID 1737647724406212416, Produktcode Magcom-C, heutiges Datum, Nummer 1.",
             unknownVariable: "Unbekannte Variable: {{variables}}",
             unterminated:
               "Bei einer Variable fehlen die schließenden geschweiften Klammern, oder Klammern sind verschachtelt.",
@@ -216,6 +218,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
               bd_name: "BD-Name (Chinesisch)",
               bd_english_name: "BD-Name (Englisch)",
               product_id: "Produkt-ID",
+              product_code: "Produktcode",
               date: "Datum",
               sequence: "Tagesnummer",
             },
@@ -285,13 +288,13 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
               "Rellena el nombre al crear o copiar una campaña en el asistente de campañas. Se puede seguir cambiando a mano. Déjalo vacío para desactivarlo.",
             variablesTitle: "Haz clic en una variable para insertarla en el cursor",
             variablesHint:
-              "El número del día es la cantidad de campañas que el mismo BD (o el mismo inicio de sesión) ya creó hoy para el mismo producto, más 1. Si el nombre en inglés del BD está vacío, los separadores se conservan tal como se escribieron.",
+              "El número del día es la cantidad de campañas que el mismo BD (o el mismo inicio de sesión) ya creó hoy para el mismo producto, más 1. Si el nombre en inglés del BD está vacío, los separadores se conservan tal como se escribieron. El código de producto es el del conocimiento de producto vinculado al producto; queda vacío si no hay ninguno.",
             recommended: "Usar el formato recomendado",
             preview: "Vista previa",
             previewOff:
               "Desactivado: las campañas nuevas y copiadas no se nombran automáticamente.",
             previewNote:
-              "Valores de ejemplo: BD Rosa / 黄海燕, ID de producto 1737647724406212416, fecha de hoy, número 1.",
+              "Valores de ejemplo: BD Rosa / 黄海燕, ID de producto 1737647724406212416, código de producto Magcom-C, fecha de hoy, número 1.",
             unknownVariable: "Variable desconocida: {{variables}}",
             unterminated: "A una variable le faltan las llaves de cierre o hay llaves anidadas.",
             controlCharacters:
@@ -300,6 +303,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
               bd_name: "Nombre del BD (chino)",
               bd_english_name: "Nombre del BD (inglés)",
               product_id: "ID de producto",
+              product_code: "Código de producto",
               date: "Fecha",
               sequence: "Número del día",
             },
@@ -369,13 +373,13 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
               "Préremplit le nom lors de la création ou de la copie d’une campagne dans l’assistant. Il reste modifiable à la main. Laissez vide pour désactiver.",
             variablesTitle: "Cliquez sur une variable pour l’insérer au curseur",
             variablesHint:
-              "Le numéro du jour correspond au nombre de campagnes que le même BD (ou le même identifiant) a déjà créées aujourd’hui pour le même produit, plus 1. Si le nom anglais du BD est vide, les séparateurs sont conservés tels quels.",
+              "Le numéro du jour correspond au nombre de campagnes que le même BD (ou le même identifiant) a déjà créées aujourd’hui pour le même produit, plus 1. Si le nom anglais du BD est vide, les séparateurs sont conservés tels quels. Le code produit est celui de la fiche de connaissances produit liée au produit ; il reste vide s’il n’y en a pas.",
             recommended: "Utiliser le format recommandé",
             preview: "Aperçu",
             previewOff:
               "Désactivé : les campagnes nouvelles et copiées ne sont pas nommées automatiquement.",
             previewNote:
-              "Valeurs d’exemple : BD Rosa / 黄海燕, ID produit 1737647724406212416, date du jour, numéro 1.",
+              "Valeurs d’exemple : BD Rosa / 黄海燕, ID produit 1737647724406212416, code produit Magcom-C, date du jour, numéro 1.",
             unknownVariable: "Variable inconnue : {{variables}}",
             unterminated:
               "Une variable n’a pas d’accolades fermantes, ou des accolades sont imbriquées.",
@@ -385,6 +389,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
               bd_name: "Nom du BD (chinois)",
               bd_english_name: "Nom du BD (anglais)",
               product_id: "ID produit",
+              product_code: "Code produit",
               date: "Date",
               sequence: "Numéro du jour",
             },
@@ -452,12 +457,12 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
               "Mengisi nama saat kampanye dibuat atau disalin di panduan kampanye. Nama tetap bisa diubah manual. Kosongkan untuk menonaktifkan.",
             variablesTitle: "Klik variabel untuk menyisipkannya di posisi kursor",
             variablesHint:
-              "Nomor harian adalah jumlah kampanye yang sudah dibuat BD yang sama (atau login yang sama) hari ini untuk produk yang sama, ditambah 1. Jika nama Inggris BD kosong, pemisah tetap seperti yang diketik.",
+              "Nomor harian adalah jumlah kampanye yang sudah dibuat BD yang sama (atau login yang sama) hari ini untuk produk yang sama, ditambah 1. Jika nama Inggris BD kosong, pemisah tetap seperti yang diketik. Kode produk adalah kode dari pengetahuan produk yang ditautkan ke produk; kosong jika tidak ada.",
             recommended: "Gunakan format yang disarankan",
             preview: "Pratinjau",
             previewOff: "Nonaktif: kampanye baru dan salinan tidak diberi nama otomatis.",
             previewNote:
-              "Nilai contoh: BD Rosa / 黄海燕, ID produk 1737647724406212416, tanggal hari ini, nomor 1.",
+              "Nilai contoh: BD Rosa / 黄海燕, ID produk 1737647724406212416, kode produk Magcom-C, tanggal hari ini, nomor 1.",
             unknownVariable: "Variabel tidak dikenal: {{variables}}",
             unterminated:
               "Sebuah variabel tidak memiliki kurung kurawal penutup, atau kurung kurawal bersarang.",
@@ -467,6 +472,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
               bd_name: "Nama BD (Mandarin)",
               bd_english_name: "Nama BD (Inggris)",
               product_id: "ID produk",
+              product_code: "Kode produk",
               date: "Tanggal",
               sequence: "Nomor harian",
             },
@@ -535,13 +541,13 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
               "Compila il nome quando una campagna viene creata o copiata nella procedura guidata. Resta modificabile a mano. Lascia vuoto per disattivare.",
             variablesTitle: "Fai clic su una variabile per inserirla nella posizione del cursore",
             variablesHint:
-              "Il numero del giorno è il numero di campagne che lo stesso BD (o lo stesso login) ha già creato oggi per lo stesso prodotto, più 1. Se il nome inglese del BD è vuoto, i separatori restano come digitati.",
+              "Il numero del giorno è il numero di campagne che lo stesso BD (o lo stesso login) ha già creato oggi per lo stesso prodotto, più 1. Se il nome inglese del BD è vuoto, i separatori restano come digitati. Il codice prodotto è quello della scheda di conoscenza prodotto collegata al prodotto; resta vuoto se non c’è.",
             recommended: "Usa il formato consigliato",
             preview: "Anteprima",
             previewOff:
               "Disattivato: le campagne nuove e copiate non vengono nominate automaticamente.",
             previewNote:
-              "Valori di esempio: BD Rosa / 黄海燕, ID prodotto 1737647724406212416, data di oggi, numero 1.",
+              "Valori di esempio: BD Rosa / 黄海燕, ID prodotto 1737647724406212416, codice prodotto Magcom-C, data di oggi, numero 1.",
             unknownVariable: "Variabile sconosciuta: {{variables}}",
             unterminated:
               "A una variabile mancano le parentesi graffe di chiusura, oppure le parentesi sono annidate.",
@@ -551,6 +557,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
               bd_name: "Nome BD (cinese)",
               bd_english_name: "Nome BD (inglese)",
               product_id: "ID prodotto",
+              product_code: "Codice prodotto",
               date: "Data",
               sequence: "Numero del giorno",
             },
@@ -616,12 +623,12 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
               "เติมชื่อให้อัตโนมัติเมื่อสร้างหรือคัดลอกแคมเปญในตัวช่วยสร้างแคมเปญ ยังแก้ไขเองได้ ปล่อยว่างไว้เพื่อปิดใช้งาน",
             variablesTitle: "คลิกตัวแปรเพื่อแทรกที่ตำแหน่งเคอร์เซอร์",
             variablesHint:
-              "ลำดับของวันคือจำนวนแคมเปญที่ BD คนเดียวกัน (หรือบัญชีล็อกอินเดียวกัน) สร้างไว้แล้ววันนี้สำหรับสินค้าเดียวกัน บวก 1 หากชื่อภาษาอังกฤษของ BD ว่างอยู่ ตัวคั่นจะคงไว้ตามที่พิมพ์",
+              "ลำดับของวันคือจำนวนแคมเปญที่ BD คนเดียวกัน (หรือบัญชีล็อกอินเดียวกัน) สร้างไว้แล้ววันนี้สำหรับสินค้าเดียวกัน บวก 1 หากชื่อภาษาอังกฤษของ BD ว่างอยู่ ตัวคั่นจะคงไว้ตามที่พิมพ์ รหัสสินค้าของผู้ขายคือรหัสจากความรู้สินค้าที่ผูกกับสินค้า หากไม่มีการผูกจะเว้นว่าง",
             recommended: "ใช้รูปแบบที่แนะนำ",
             preview: "ตัวอย่าง",
             previewOff: "ปิดอยู่: แคมเปญใหม่และแคมเปญที่คัดลอกจะไม่ถูกตั้งชื่ออัตโนมัติ",
             previewNote:
-              "ค่าตัวอย่าง: BD Rosa / 黄海燕, รหัสสินค้า 1737647724406212416, วันที่วันนี้, ลำดับ 1",
+              "ค่าตัวอย่าง: BD Rosa / 黄海燕, รหัสสินค้า 1737647724406212416, รหัสสินค้าของผู้ขาย Magcom-C, วันที่วันนี้, ลำดับ 1",
             unknownVariable: "ตัวแปรที่ไม่รู้จัก: {{variables}}",
             unterminated: "ตัวแปรขาดวงเล็บปีกกาปิด หรือมีวงเล็บปีกกาซ้อนกัน",
             controlCharacters: "เทมเพลตต้องไม่มีอักขระควบคุม เช่น แท็บหรือการขึ้นบรรทัดใหม่",
@@ -629,6 +636,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
               bd_name: "ชื่อ BD (ภาษาจีน)",
               bd_english_name: "ชื่อ BD (ภาษาอังกฤษ)",
               product_id: "รหัสสินค้า",
+              product_code: "รหัสสินค้าของผู้ขาย",
               date: "วันที่",
               sequence: "ลำดับของวัน",
             },

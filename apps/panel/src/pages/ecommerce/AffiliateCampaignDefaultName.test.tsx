@@ -72,13 +72,14 @@ const sourceCampaign = {
   createdBy: { kind: "OWNER", displayName: null },
 };
 
-function namingContext(template: string, sequence = 3) {
+function namingContext(template: string, sequence = 3, productCode: string | null = "Magcom-C") {
   return {
     data: {
       affiliateCampaignNamingContext: {
         template,
         businessDeveloperName: "黄海燕",
         businessDeveloperEnglishName: "Rosa",
+        productCode,
         sequence,
       },
     },
@@ -225,6 +226,24 @@ describe("copying a Campaign (ADR-120)", () => {
     });
     expect(state.duplicate).toHaveBeenCalledWith({
       variables: { input: { campaignId: "c-source", name: `Rosa-${LEAD}-2` } },
+    });
+  });
+
+  it("renders the product code of the lead product, and nothing when it has none", async () => {
+    state.namingContext.mockResolvedValue(namingContext("{{bd_english_name}}-{{product_code}}-{{sequence}}", 2));
+    await copySource();
+    expect(state.duplicate).toHaveBeenCalledWith({
+      variables: { input: { campaignId: "c-source", name: "Rosa-Magcom-C-2" } },
+    });
+  });
+
+  it("keeps the separators when the lead product has no code", async () => {
+    state.namingContext.mockResolvedValue(
+      namingContext("{{bd_english_name}}-{{product_code}}-{{sequence}}", 2, null),
+    );
+    await copySource();
+    expect(state.duplicate).toHaveBeenCalledWith({
+      variables: { input: { campaignId: "c-source", name: "Rosa--2" } },
     });
   });
 

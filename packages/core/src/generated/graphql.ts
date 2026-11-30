@@ -1804,6 +1804,8 @@ export interface AffiliateCampaignNamingContext {
   businessDeveloperEnglishName?: Maybe<Scalars["String"]["output"]>;
   /** The acting Business Developer's Chinese name; null when the actor is not a Business Developer. */
   businessDeveloperName?: Maybe<Scalars["String"]["output"]>;
+  /** The seller's own code of the lead product: the merchantPid of the ACTIVE Product Knowledge bound to it in this shop; null when there is no binding, the entry is archived, or it has no code. */
+  productCode?: Maybe<Scalars["String"]["output"]>;
   /** 1 + the Campaigns this creator already created today (in the given time zone) for this lead product. */
   sequence: Scalars["Int"]["output"];
   /** The seller's default Campaign name template (ADR-120). An empty string means off. */

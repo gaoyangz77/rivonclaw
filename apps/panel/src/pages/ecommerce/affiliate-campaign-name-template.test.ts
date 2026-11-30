@@ -12,6 +12,7 @@ const values: CampaignNameTemplateValues = {
   businessDeveloperName: "黄海燕",
   businessDeveloperEnglishName: "Rosa",
   productId: "1737647724406212416",
+  productCode: "Magcom-C",
   date: new Date(2026, 10, 26, 9, 30),
   sequence: 3,
 };
@@ -22,6 +23,7 @@ describe("renderCampaignNameTemplate (ADR-120)", () => {
     expect(render("{{bd_name}}")).toBe("黄海燕");
     expect(render("{{bd_english_name}}")).toBe("Rosa");
     expect(render("{{product_id}}")).toBe("1737647724406212416");
+    expect(render("{{product_code}}")).toBe("Magcom-C");
     expect(render("{{sequence}}")).toBe("3");
     expect(render("{{date:YYYYMMDD}}")).toBe("20261126");
     expect(render("{{date:YYYY-MM-DD}}")).toBe("2026-11-26");
@@ -45,7 +47,7 @@ describe("renderCampaignNameTemplate (ADR-120)", () => {
 
   it("fills the recommended format", () => {
     expect(renderCampaignNameTemplate(RECOMMENDED_CAMPAIGN_NAME_TEMPLATE, values)).toBe(
-      "Rosa-1737647724406212416-11.26-3",
+      "Rosa-Magcom-C-11.26-3",
     );
   });
 
@@ -57,6 +59,10 @@ describe("renderCampaignNameTemplate (ADR-120)", () => {
     expect(
       renderCampaignNameTemplate("{{bd_english_name}}--{{product_id}}--{{date:MM.DD}}", noBd),
     ).toBe("--1737647724406212416--11.26");
+    const noCode = { ...values, productCode: null };
+    expect(renderCampaignNameTemplate(RECOMMENDED_CAMPAIGN_NAME_TEMPLATE, noCode)).toBe(
+      "Rosa--11.26-3",
+    );
     expect(renderCampaignNameTemplate("{{bd_name}}-{{bd_english_name}}-{{sequence}}", noBd)).toBe(
       "--3",
     );

@@ -577,18 +577,18 @@ it("says the feature is off for an empty template and renders no preview", () =>
 it("fills the recommended format with one click and saves it with the other values", async () => {
   const onResult = vi.fn();
   renderPanel([
-    nameTemplateMock("{{bd_english_name}}-{{product_id}}-{{date:MM.DD}}-{{sequence}}", onResult),
+    nameTemplateMock("{{bd_english_name}}-{{product_code}}-{{date:MM.DD}}-{{sequence}}", onResult),
   ]);
   fireEvent.click(chip("使用推荐格式"));
   expect(nameTemplateInput().value).toBe(
-    "{{bd_english_name}}-{{product_id}}-{{date:MM.DD}}-{{sequence}}",
+    "{{bd_english_name}}-{{product_code}}-{{date:MM.DD}}-{{sequence}}",
   );
-  expect(preview()).toMatch(/^Rosa-1737647724406212416-\d{2}\.\d{2}-1$/);
+  expect(preview()).toMatch(/^Rosa-Magcom-C-\d{2}\.\d{2}-1$/);
   expect(saveButton().disabled).toBe(false);
   fireEvent.click(saveButton());
   await waitFor(() =>
     expect(workspace.operationalSettings?.campaignNameTemplate).toBe(
-      "{{bd_english_name}}-{{product_id}}-{{date:MM.DD}}-{{sequence}}",
+      "{{bd_english_name}}-{{product_code}}-{{date:MM.DD}}-{{sequence}}",
     ),
   );
   expect(onResult).toHaveBeenCalledOnce();

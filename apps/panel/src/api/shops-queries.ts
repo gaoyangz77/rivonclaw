@@ -5552,6 +5552,7 @@ export const AFFILIATE_CAMPAIGN_NAMING_CONTEXT_QUERY = gql`
       template
       businessDeveloperName
       businessDeveloperEnglishName
+      productCode
       sequence
     }
   }

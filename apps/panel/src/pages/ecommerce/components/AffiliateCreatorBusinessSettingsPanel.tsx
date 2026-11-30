@@ -66,8 +66,10 @@ const CAMPAIGN_NAME_CHIPS = CAMPAIGN_NAME_TEMPLATE_VARIABLES.map((token) => ({
   format: token.startsWith("date:") ? token.slice("date:".length) : null,
 }));
 
-// What the preview renders with: Rosa / 黄海燕 on a product of the seller's, the first Campaign today.
+// What the preview renders with: Rosa / 黄海燕 on a product of the seller's, with its product code, the
+// first Campaign today.
 const CAMPAIGN_NAME_PREVIEW_PRODUCT_ID = "1737647724406212416";
+const CAMPAIGN_NAME_PREVIEW_PRODUCT_CODE = "Magcom-C";
 
 function sameSet(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((item) => b.includes(item));
@@ -238,6 +240,7 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
       businessDeveloperName: "黄海燕",
       businessDeveloperEnglishName: "Rosa",
       productId: CAMPAIGN_NAME_PREVIEW_PRODUCT_ID,
+      productCode: CAMPAIGN_NAME_PREVIEW_PRODUCT_CODE,
       date: new Date(),
       sequence: 1,
     });
