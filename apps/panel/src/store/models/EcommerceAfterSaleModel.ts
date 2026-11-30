@@ -240,6 +240,15 @@ function startOfLocalDay(value: string): Date {
   return new Date(`${value}T00:00:00`);
 }
 
+interface ReasonsRead {
+  key: string;
+  status: "pending" | "loaded" | "failed";
+  reasons: readonly AfterSaleRejectReason[];
+  error?: unknown;
+  /** Settles when the read has finished, whatever the outcome; read `status`. */
+  promise: Promise<void>;
+}
+
 export const EcommerceAfterSaleModel = types
   .model("EcommerceAfterSale", {
     view: types.optional(
@@ -353,6 +362,9 @@ export const EcommerceAfterSaleModel = types
     let recordsGeneration = 0;
     let reasonsGeneration = 0;
     let orderGeneration = 0;
+    // The reject-reasons read started while a request is opened, so "Reject" needs no further round trip.
+    // It holds only primitives and a plain result, never an MST node, and is dropped with the detail.
+    let reasonsRead: ReasonsRead | null = null;
 
     function messageFromError(err: unknown) {
       return err instanceof Error ? err.message : "Request failed";
@@ -374,6 +386,7 @@ export const EcommerceAfterSaleModel = types
       recordsGeneration += 1;
       reasonsGeneration += 1;
       orderGeneration += 1;
+      reasonsRead = null;
       applySnapshot(self.detail, {});
     }
 
@@ -481,6 +494,33 @@ export const EcommerceAfterSaleModel = types
       current.replaceWith(snapshot);
     });
 
+    /** Starts the reject-reasons read of one request; its outcome is recorded, never thrown here. */
+    function startReasonsRead(key: string, shopId: string, requestId: string): ReasonsRead {
+      const read: ReasonsRead = {
+        key,
+        status: "pending",
+        reasons: [],
+        promise: Promise.resolve(),
+      };
+      read.promise = (async () => {
+        try {
+          const result = await client().query<{ reasons: AfterSaleRejectReason[] }>({
+            query: READ_AFTER_SALE_REJECT_REASONS_QUERY,
+            variables: { shopId, returnOrCancelId: requestId },
+            fetchPolicy: "network-only",
+          });
+          if (!result.data) throw new Error("Reject reasons response was empty");
+          read.reasons = result.data.reasons;
+          read.status = "loaded";
+        } catch (err) {
+          read.error = err;
+          read.status = "failed";
+        }
+      })();
+      reasonsRead = read;
+      return read;
+    }
+
     /** Opens a request and reads its order and negotiation history live, side by side. */
     const openDetail = flow(function* (key: string) {
       const request = self.requests.find((row) => row.key === key);
@@ -488,6 +528,8 @@ export const EcommerceAfterSaleModel = types
       resetDetail();
       self.detail.key = key;
       const { shopId, requestId, orderId } = request;
+      // Only a request with a decision can be rejected; a failed prefetch surfaces in the reject form.
+      if (request.decision) startReasonsRead(key, shopId, requestId);
       const reads: Promise<unknown>[] = [];
       if (orderId) reads.push(loadOrder(key, shopId, orderId));
       if (request.kind !== GQL.EcomAfterSaleRequestKind.Cancellation) {
@@ -499,7 +541,7 @@ export const EcommerceAfterSaleModel = types
       if (failure) throw (failure as PromiseRejectedResult).reason;
     });
 
-    /** Opens the reject form and loads the reasons TikTok allows for this request. */
+    /** Opens the reject form with the reasons TikTok allows for this request: prefetched, in flight or read now. */
     const beginReject = flow(function* () {
       const request = self.selectedRequest;
       if (!request) return;
@@ -510,24 +552,25 @@ export const EcommerceAfterSaleModel = types
       self.detail.decisionMode = "reject";
       self.detail.rejectReasonDraft = "";
       self.detail.rejectCommentDraft = "";
-      self.detail.reasonsLoading = true;
       self.detail.reasonsError = null;
-      try {
-        const result = yield client().query<{ reasons: AfterSaleRejectReason[] }>({
-          query: READ_AFTER_SALE_REJECT_REASONS_QUERY,
-          variables: { shopId, returnOrCancelId: requestId },
-          fetchPolicy: "network-only",
-        });
-        if (generation !== reasonsGeneration || self.detail.key !== key) return;
-        self.detail.rejectReasons = result.data.reasons;
-      } catch (err) {
-        if (generation === reasonsGeneration && self.detail.key === key) {
-          self.detail.reasonsError = messageFromError(err);
+      let read = reasonsRead?.key === key && reasonsRead.status !== "failed" ? reasonsRead : null;
+      if (!read) read = startReasonsRead(key, shopId, requestId);
+      if (read.status === "pending") {
+        self.detail.reasonsLoading = true;
+        try {
+          yield read.promise;
+        } finally {
+          if (generation === reasonsGeneration) self.detail.reasonsLoading = false;
         }
-        throw err;
-      } finally {
-        if (generation === reasonsGeneration) self.detail.reasonsLoading = false;
+      } else {
+        self.detail.reasonsLoading = false;
       }
+      if (generation !== reasonsGeneration || self.detail.key !== key) return;
+      if (read.status === "failed") {
+        self.detail.reasonsError = messageFromError(read.error);
+        throw read.error;
+      }
+      self.detail.rejectReasons = read.reasons;
     });
 
     /** Sends one approval to the backend mutation its decision maps to. */

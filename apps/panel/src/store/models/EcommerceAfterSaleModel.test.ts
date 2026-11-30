@@ -663,3 +663,116 @@ describe("EcommerceAfterSaleModel decisions", () => {
     expect(store.requests.length).toBe(2);
   });
 });
+
+describe("EcommerceAfterSaleModel reject reasons prefetch", () => {
+  const REASONS = [{ reasonId: "why-1", reasonText: "Not eligible" }];
+
+  /** Reasons reads wait on a manual gate so a test decides when they settle. */
+  function gatedSetup(rows: unknown[] = [dto(), dto({ requestId: "other" })]) {
+    const pending: Array<{ resolve: () => void; reject: (err: Error) => void }> = [];
+    const result = setup({
+      query: ({ query: doc }) => {
+        if (doc === READ_AFTER_SALE_REQUESTS_QUERY) return page(rows);
+        if (doc === READ_AFTER_SALE_REJECT_REASONS_QUERY) {
+          return new Promise((resolve, reject) => {
+            pending.push({ resolve: () => resolve({ data: { reasons: REASONS } }), reject });
+          });
+        }
+        return { data: { order: null, records: [] } };
+      },
+    });
+    return { ...result, pending };
+  }
+
+  const reasonsCalls = (query: ReturnType<typeof vi.fn>) =>
+    query.mock.calls.filter(([opts]) => opts.query === READ_AFTER_SALE_REJECT_REASONS_QUERY);
+
+  it("starts the read when a request with a decision is opened and reuses it after it loaded", async () => {
+    const { store, query, pending } = gatedSetup();
+    await store.fetchRequests();
+    const opened = store.openDetail("shop-1:REFUND:r1");
+    expect(reasonsCalls(query).length).toBe(1);
+    pending[0].resolve();
+    await opened;
+    await new Promise((r) => setTimeout(r, 0));
+
+    await store.beginReject();
+    expect(reasonsCalls(query).length).toBe(1);
+    expect(store.detail.decisionMode).toBe("reject");
+    expect(store.detail.reasonsLoading).toBe(false);
+    expect(store.detail.rejectReasons).toEqual(REASONS);
+  });
+
+  it("reuses a read that is still running instead of sending a second one", async () => {
+    const { store, query, pending } = gatedSetup();
+    await store.fetchRequests();
+    await store.openDetail("shop-1:REFUND:r1");
+    const rejecting = store.beginReject();
+    expect(store.detail.decisionMode).toBe("reject");
+    expect(store.detail.reasonsLoading).toBe(true);
+    pending[0].resolve();
+    await rejecting;
+    expect(reasonsCalls(query).length).toBe(1);
+    expect(store.detail.reasonsLoading).toBe(false);
+    expect(store.detail.rejectReasons).toEqual(REASONS);
+  });
+
+  it("does not fail openDetail or show an error when the prefetch fails, and retries on reject", async () => {
+    const { store, query, pending } = gatedSetup();
+    await store.fetchRequests();
+    const opened = store.openDetail("shop-1:REFUND:r1");
+    pending[0].reject(new Error("reasons down"));
+    await opened;
+    expect(store.detail.reasonsError).toBeNull();
+
+    const rejecting = store.beginReject();
+    expect(reasonsCalls(query).length).toBe(2);
+    expect(store.detail.reasonsLoading).toBe(true);
+    pending[1].resolve();
+    await rejecting;
+    expect(store.detail.reasonsError).toBeNull();
+    expect(store.detail.rejectReasons).toEqual(REASONS);
+  });
+
+  it("shows the error in the reject form when the read it waited on fails", async () => {
+    const { store, pending } = gatedSetup();
+    await store.fetchRequests();
+    await store.openDetail("shop-1:REFUND:r1");
+    const rejecting = store.beginReject();
+    pending[0].reject(new Error("reasons down"));
+    await expect(rejecting).rejects.toThrow("reasons down");
+    expect(store.detail.reasonsError).toBe("reasons down");
+    expect(store.detail.reasonsLoading).toBe(false);
+  });
+
+  it("drops a late result after the detail is closed or switched", async () => {
+    const { store, query, pending } = gatedSetup();
+    await store.fetchRequests();
+    await store.openDetail("shop-1:REFUND:r1");
+    store.closeDetail();
+    pending[0].resolve();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(store.detail.rejectReasons).toEqual([]);
+
+    await store.openDetail("shop-1:REFUND:r1");
+    await store.openDetail("shop-1:REFUND:other");
+    pending[1].resolve();
+    await new Promise((r) => setTimeout(r, 0));
+    const rejecting = store.beginReject();
+    expect(reasonsCalls(query).length).toBe(3);
+    pending[2].resolve();
+    await rejecting;
+    expect(store.detail.key).toBe("shop-1:REFUND:other");
+    expect(store.detail.rejectReasons).toEqual(REASONS);
+  });
+
+  it("queries the reasons once when a request is opened straight on its reject form", async () => {
+    const { store, query, pending } = gatedSetup();
+    await store.fetchRequests();
+    const opening = store.openDetailForReject("shop-1:REFUND:r1");
+    pending[0].resolve();
+    await opening;
+    expect(reasonsCalls(query).length).toBe(1);
+    expect(store.detail.rejectReasons).toEqual(REASONS);
+  });
+});
