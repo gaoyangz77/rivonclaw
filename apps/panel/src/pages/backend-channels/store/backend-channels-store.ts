@@ -43,6 +43,7 @@ const AccountModel = types
     lastConnectedAt: types.maybeNull(types.string),
     lastInboundAt: types.maybeNull(types.string),
     pausedUntil: types.maybeNull(types.string),
+    contactPolicy: types.enumeration("BackendChannelContactPolicy", ["OPEN", "APPROVAL"]),
     createdAt: types.string,
     peers: types.array(PeerModel),
   })
@@ -183,6 +184,7 @@ function accountSnapshot(account: BackendChannelAccount, peers: readonly Backend
     lastConnectedAt: account.lastConnectedAt ?? null,
     lastInboundAt: account.lastInboundAt ?? null,
     pausedUntil: account.pausedUntil ?? null,
+    contactPolicy: account.contactPolicy,
     createdAt: account.createdAt,
     peers: peers.map(peerSnapshot),
   };

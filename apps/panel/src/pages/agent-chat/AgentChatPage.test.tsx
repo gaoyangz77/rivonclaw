@@ -3,6 +3,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "../../i18n/index.js";
 import type { AgentChatApi, AgentChatEvent, AgentChatMessage, AgentChatSessionInfo } from "../../api/agent-chat.js";
+import { WorkspaceFileUnavailableError } from "../../api/workspace-file-unavailable.js";
 import type { HostEventName } from "../../host/index.js";
 import type { PreviewContent } from "./agent-chat-preview.js";
 import { AgentChatServices } from "./AgentChatProvider.js";
@@ -343,6 +344,20 @@ describe("FilePreviewModal", () => {
     );
     return controller;
   }
+
+  it("says the file is no longer available when the Backend no longer has it", async () => {
+    const store = createAgentChatStore();
+    const controller = new AgentChatController({ store, api: {} as AgentChatApi, events: { subscribe: () => () => {} } });
+    vi.spyOn(controller, "preview").mockRejectedValue(new WorkspaceFileUnavailableError("outputs/f"));
+    render(
+      <AgentChatServices store={store} controller={controller}>
+        <FilePreviewModal file={{ path: "outputs/f", name: "f" }} onClose={() => {}} />
+      </AgentChatServices>,
+    );
+    expect(await screen.findByText("This file is no longer available")).toBeTruthy();
+    expect(screen.getByText(/kept for 24 hours/)).toBeTruthy();
+    expect(screen.queryByText("The file could not be opened")).toBeNull();
+  });
 
   it("shows an image", async () => {
     await previewing({ kind: "image", url: "https://signed.example/a.png" });

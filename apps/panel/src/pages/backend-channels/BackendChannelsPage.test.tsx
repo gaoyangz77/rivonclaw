@@ -35,6 +35,7 @@ function account(id: string, platform: "FEISHU" | "WECHAT", overrides: Partial<B
     lastConnectedAt: NOW,
     lastInboundAt: null,
     pausedUntil: null,
+    contactPolicy: "APPROVAL",
     loginPeerId: null,
     createdAt: NOW,
     ...overrides,
@@ -120,6 +121,26 @@ describe("BackendChannelsPage", () => {
     // The decided contact shows no preview; only a pending one needs recognizing.
     expect(within(wechat).queryByText("Waiting for your approval")).toBeNull();
     expect(screen.getAllByText(/Disconnect an account on the desktop app/).length).toBeGreaterThan(0);
+    unmount();
+  });
+
+  it("explains an open account: everyone is answered, rejecting blocks, and no approval wait is implied", async () => {
+    const { unmount } = await mountPage({
+      groups: vi.fn(async () =>
+        groups([account("f1", "FEISHU", { contactPolicy: "OPEN" })], [account("w1", "WECHAT", { contactPolicy: "APPROVAL" })]),
+      ),
+    });
+    const open = within(screen.getByTestId("account-f1"));
+    expect(open.getByTestId("open-policy-f1").textContent).toContain("Everyone who can message this bot gets a reply");
+    expect(open.queryByText("Unknown senders get no reply until you approve them.")).toBeNull();
+    expect(screen.queryByTestId("open-policy-w1")).toBeNull();
+    unmount();
+  });
+
+  it("keeps the approval hint on an account that needs approval", async () => {
+    const { unmount } = await mountPage();
+    expect(within(screen.getByTestId("account-f1")).getByText("Unknown senders get no reply until you approve them.")).toBeTruthy();
+    expect(screen.queryByTestId("open-policy-f1")).toBeNull();
     unmount();
   });
 

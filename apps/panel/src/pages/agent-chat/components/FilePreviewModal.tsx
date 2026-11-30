@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { TkAlert, TkButton, TkLoadingState, TkModal, TkTableFrame, TkTabs } from "../../../components/design-system/index.js";
+import { WorkspaceFileUnavailableError } from "../../../api/workspace-file-unavailable.js";
 import { MarkdownMessage } from "../../../components/markdown/MarkdownMessage.js";
 import { MAX_PREVIEW_ROWS, type PreviewContent, type PreviewSheet } from "../agent-chat-preview.js";
 import { useAgentChatController } from "../AgentChatProvider.js";
 
 type State =
   | { status: "loading" }
+  | { status: "unavailable" }
   | { status: "failed"; message: string }
   | { status: "ready"; content: PreviewContent };
 
@@ -99,7 +101,11 @@ export function FilePreviewModal({ file, onClose }: { file: { path: string; name
     controller
       .preview(path)
       .then((loaded) => current && setState({ status: "ready", content: loaded.content }))
-      .catch((error: unknown) => current && setState({ status: "failed", message: error instanceof Error ? error.message : String(error) }));
+      .catch((error: unknown) => {
+        if (!current) return;
+        if (error instanceof WorkspaceFileUnavailableError) setState({ status: "unavailable" });
+        else setState({ status: "failed", message: error instanceof Error ? error.message : String(error) });
+      });
     return () => {
       current = false;
     };
@@ -109,6 +115,11 @@ export function FilePreviewModal({ file, onClose }: { file: { path: string; name
     <TkModal isOpen={file !== null} onClose={onClose} title={file?.name ?? ""} maxWidth={960}>
       <div className="agent-chat-preview">
         {state.status === "loading" && <TkLoadingState size="inline" label={t("agentChat.preview.loading")} />}
+        {state.status === "unavailable" && (
+          <TkAlert tone="warning" title={t("agentChat.preview.unavailableTitle")}>
+            {t("agentChat.preview.unavailable")}
+          </TkAlert>
+        )}
         {state.status === "failed" && (
           <TkAlert tone="danger" title={t("agentChat.preview.failed")}>
             {state.message}

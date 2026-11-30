@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AgentChatApi, AgentChatEvent, AgentChatMessage, AgentChatSessionInfo } from "../../../api/agent-chat.js";
+import { WorkspaceFileUnavailableError } from "../../../api/workspace-file-unavailable.js";
 import type { HostEventName } from "../../../host/index.js";
 import { createAgentChatStore } from "../store/agent-chat-store.js";
 import { AgentChatController } from "./AgentChatController.js";
@@ -86,6 +87,17 @@ async function started(overrides: Partial<AgentChatApi> = {}) {
 const texts = (store: ReturnType<typeof createAgentChatStore>) => store.messages.map((m) => `${m.role}:${m.text}`);
 
 describe("AgentChatController", () => {
+  it("tells the person a file is no longer available instead of a generic download failure", async () => {
+    const { store, controller } = await started({
+      downloadUrl: vi.fn(async () => {
+        throw new WorkspaceFileUnavailableError("outputs/a.csv");
+      }),
+    });
+    await controller.download("outputs/a.csv", "a.csv");
+    expect(store.error).toBe("fileUnavailable");
+    expect(store.errorDetail).toBeNull();
+  });
+
   it("lists the chats and opens the newest with its history", async () => {
     const { store, api } = await started({
       history: vi.fn(async () => ({

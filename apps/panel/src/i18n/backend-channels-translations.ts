@@ -55,6 +55,7 @@ export const backendChannelsTranslations = {
     "contacts": {
       "pending": "Waiting for your approval",
       "pendingHint": "Unknown senders get no reply until you approve them.",
+      "openPolicy": "Everyone who can message this bot gets a reply. Reject a contact to block them.",
       "approvedTitle": "Contacts",
       "empty": "No contacts yet. Someone who writes to this bot will show up here for your approval.",
       "message": "Message: {{text}}",
@@ -172,6 +173,7 @@ export const backendChannelsTranslations = {
     "contacts": {
       "pending": "等待你批准",
       "pendingHint": "陌生发信人在你批准之前不会收到任何回复。",
+      "openPolicy": "所有能给这个机器人发消息的人都会得到回复。如果不想让某人继续使用，点「拒绝」就会把他拦住。",
       "approvedTitle": "联系人",
       "empty": "还没有联系人。有人给这个机器人发消息后,会出现在这里等你批准。",
       "message": "消息:{{text}}",
@@ -289,6 +291,7 @@ export const backendChannelsTranslations = {
     "contacts": {
       "pending": "Wartet auf Ihre Genehmigung",
       "pendingHint": "Unbekannte Absender erhalten keine Antwort, bis Sie sie genehmigen.",
+      "openPolicy": "Jeder, der diesem Bot schreiben kann, bekommt eine Antwort. Lehnen Sie einen Kontakt ab, um ihn zu blockieren.",
       "approvedTitle": "Kontakte",
       "empty": "Noch keine Kontakte. Wer diesem Bot schreibt, erscheint hier zur Genehmigung.",
       "message": "Nachricht: {{text}}",
@@ -406,6 +409,7 @@ export const backendChannelsTranslations = {
     "contacts": {
       "pending": "Esperando tu aprobación",
       "pendingHint": "Los remitentes desconocidos no reciben respuesta hasta que los apruebes.",
+      "openPolicy": "Todas las personas que pueden escribir a este bot reciben respuesta. Rechaza un contacto para bloquearlo.",
       "approvedTitle": "Contactos",
       "empty": "Aún no hay contactos. Quien escriba a este bot aparecerá aquí para que lo apruebes.",
       "message": "Mensaje: {{text}}",
@@ -523,6 +527,7 @@ export const backendChannelsTranslations = {
     "contacts": {
       "pending": "En attente de votre approbation",
       "pendingHint": "Les expéditeurs inconnus ne reçoivent aucune réponse tant que vous ne les avez pas approuvés.",
+      "openPolicy": "Toute personne pouvant écrire à ce bot reçoit une réponse. Refusez un contact pour le bloquer.",
       "approvedTitle": "Contacts",
       "empty": "Aucun contact pour l’instant. Toute personne qui écrit à ce bot apparaîtra ici pour approbation.",
       "message": "Message : {{text}}",
@@ -640,6 +645,7 @@ export const backendChannelsTranslations = {
     "contacts": {
       "pending": "Menunggu persetujuan Anda",
       "pendingHint": "Pengirim yang tidak dikenal tidak mendapat balasan sampai Anda menyetujuinya.",
+      "openPolicy": "Semua orang yang bisa mengirim pesan ke bot ini akan dibalas. Tolak sebuah kontak untuk memblokirnya.",
       "approvedTitle": "Kontak",
       "empty": "Belum ada kontak. Siapa pun yang menulis ke bot ini akan muncul di sini untuk Anda setujui.",
       "message": "Pesan: {{text}}",
@@ -757,6 +763,7 @@ export const backendChannelsTranslations = {
     "contacts": {
       "pending": "In attesa della tua approvazione",
       "pendingHint": "I mittenti sconosciuti non ricevono risposta finché non li approvi.",
+      "openPolicy": "Chiunque possa scrivere a questo bot riceve una risposta. Rifiuta un contatto per bloccarlo.",
       "approvedTitle": "Contatti",
       "empty": "Ancora nessun contatto. Chi scrive a questo bot comparirà qui per la tua approvazione.",
       "message": "Messaggio: {{text}}",
@@ -874,6 +881,7 @@ export const backendChannelsTranslations = {
     "contacts": {
       "pending": "รอการอนุมัติจากคุณ",
       "pendingHint": "ผู้ส่งที่ไม่รู้จักจะไม่ได้รับคำตอบจนกว่าคุณจะอนุมัติ",
+      "openPolicy": "ทุกคนที่ส่งข้อความถึงบอทนี้ได้จะได้รับคำตอบ หากต้องการบล็อกใคร ให้กดปฏิเสธผู้ติดต่อคนนั้น",
       "approvedTitle": "ผู้ติดต่อ",
       "empty": "ยังไม่มีผู้ติดต่อ ใครที่ส่งข้อความถึงบอทนี้จะปรากฏที่นี่เพื่อรอการอนุมัติ",
       "message": "ข้อความ: {{text}}",

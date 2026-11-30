@@ -2,6 +2,8 @@ import type { GQL } from "@rivonclaw/core";
 import { cloudRestPath } from "@rivonclaw/core/api-contract";
 import { getClient } from "./apollo-client.js";
 import { getHost } from "../host/index.js";
+import { graphQLErrorCode } from "../lib/graphql-error-code.js";
+import { WorkspaceFileUnavailableError } from "./workspace-file-unavailable.js";
 import {
   ABORT_AGENT_CHAT_RUN_MUTATION,
   AGENT_CHAT_HISTORY_QUERY,
@@ -64,6 +66,16 @@ async function query<T>(document: Parameters<ReturnType<typeof getClient>["query
   const result = await getClient().query<T>({ query: document, variables, fetchPolicy: "no-cache" });
   if (result.error) throw result.error;
   return result.data as T;
+}
+
+/** A workspace file read; the Backend's NOT_FOUND becomes {@link WorkspaceFileUnavailableError}. */
+async function queryWorkspaceFile<T>(document: Parameters<typeof query>[0], path: string): Promise<T> {
+  try {
+    return await query<T>(document, { path });
+  } catch (error) {
+    if (graphQLErrorCode(error) === "NOT_FOUND") throw new WorkspaceFileUnavailableError(path);
+    throw error;
+  }
 }
 
 async function mutate<T>(document: Parameters<ReturnType<typeof getClient>["mutate"]>[0]["mutation"], variables: Record<string, unknown>): Promise<T> {
@@ -149,11 +161,11 @@ export const agentChatApi: AgentChatApi = {
     return (await response.json()) as AgentChatFile;
   },
   async preview(path) {
-    const data = await query<{ workspaceFilePreview: WorkspaceFilePreviewInfo }>(WORKSPACE_FILE_PREVIEW_QUERY, { path });
+    const data = await queryWorkspaceFile<{ workspaceFilePreview: WorkspaceFilePreviewInfo }>(WORKSPACE_FILE_PREVIEW_QUERY, path);
     return data.workspaceFilePreview;
   },
   async downloadUrl(path) {
-    const data = await query<{ workspaceFileDownloadUrl: { url: string } }>(WORKSPACE_FILE_DOWNLOAD_URL_QUERY, { path });
+    const data = await queryWorkspaceFile<{ workspaceFileDownloadUrl: { url: string } }>(WORKSPACE_FILE_DOWNLOAD_URL_QUERY, path);
     return data.workspaceFileDownloadUrl.url;
   },
 };

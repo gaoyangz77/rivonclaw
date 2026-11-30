@@ -6,6 +6,7 @@ import {
   type AgentChatFile,
   type AgentChatSessionInfo,
 } from "../../../api/agent-chat.js";
+import { WorkspaceFileUnavailableError } from "../../../api/workspace-file-unavailable.js";
 import { graphQLErrorCode } from "../../../lib/graphql-error-code.js";
 import { loadPreview, startDownload, type PreviewDeps } from "../agent-chat-preview.js";
 import type { IChatStore } from "../store/agent-chat-store.js";
@@ -41,6 +42,7 @@ export type AgentChatErrorCode =
   | "channelReadOnly"
   | "abort"
   | "download"
+  | "fileUnavailable"
   | "applyEvent"
   | "resume";
 
@@ -433,7 +435,8 @@ export class AgentChatController {
     try {
       startDownload(await this.api.downloadUrl(path), name);
     } catch (error) {
-      this.fail("download", error);
+      if (error instanceof WorkspaceFileUnavailableError) this.store.setError("fileUnavailable");
+      else this.fail("download", error);
     }
   }
 

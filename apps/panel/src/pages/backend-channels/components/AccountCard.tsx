@@ -60,10 +60,18 @@ export const AccountCard = observer(function AccountCard({
         </div>
       </div>
 
+      {account.contactPolicy === "OPEN" && (
+        <p className="backend-channels-note" data-testid={`open-policy-${account.id}`}>
+          {t("backendChannels.contacts.openPolicy")}
+        </p>
+      )}
+
       {pending.length > 0 && (
         <section className="backend-channels-contacts" aria-label={t("backendChannels.contacts.pending")}>
           <h4>{t("backendChannels.contacts.pending")}</h4>
-          <p className="backend-channels-note">{t("backendChannels.contacts.pendingHint")}</p>
+          {account.contactPolicy === "APPROVAL" && (
+            <p className="backend-channels-note">{t("backendChannels.contacts.pendingHint")}</p>
+          )}
           <ul>
             {pending.map((peer) => (
               <PeerRow key={peer.id} peer={peer} />

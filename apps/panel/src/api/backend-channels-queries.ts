@@ -16,6 +16,7 @@ const ACCOUNT_FIELDS = `
   lastConnectedAt
   lastInboundAt
   pausedUntil
+  contactPolicy
   loginPeerId
   createdAt
 `;
