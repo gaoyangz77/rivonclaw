@@ -7,6 +7,10 @@ import {
   PENDING_AFFILIATE_ESCALATION_NOTIFICATIONS_QUERY,
 } from "../cloud/affiliate-queries.js";
 import { openClawConnector } from "../openclaw/index.js";
+import {
+  affiliateEscalationNotificationIdempotencyKey,
+  buildAffiliateEscalationNotificationMessage,
+} from "./affiliate-escalation-notification-text.js";
 
 const log = createLogger("affiliate-escalation-notification");
 const inFlight = new Set<string>();
@@ -31,28 +35,6 @@ function route(value: string): { channel: string; accountId: string } {
     throw new Error("Affiliate escalation channel route is malformed");
   }
   return { channel: value.slice(0, separator), accountId: value.slice(separator + 1) };
-}
-
-function snapshotSummary(value: string): { shops: string; latest: string } {
-  try {
-    const snapshot = JSON.parse(value) as {
-      involvedShopInstructions?: Array<{ shopName?: string; shopId?: string }>;
-      agendaItems?: Array<{ key?: string; requiredAction?: string; updatedAt?: string }>;
-    };
-    const shops = (snapshot.involvedShopInstructions ?? [])
-      .map((shop) => shop.shopName || shop.shopId)
-      .filter(Boolean)
-      .join(", ");
-    const latest = [...(snapshot.agendaItems ?? [])].sort((left, right) =>
-      String(right.updatedAt ?? "").localeCompare(String(left.updatedAt ?? "")),
-    )[0];
-    return {
-      shops: shops || "(unavailable)",
-      latest: latest?.requiredAction || latest?.key || "(unavailable)",
-    };
-  } catch {
-    return { shops: "(unavailable)", latest: "(unavailable)" };
-  }
 }
 
 async function claim(
@@ -98,27 +80,14 @@ export async function handleAffiliateEscalationNotification(
       throw new Error("Affiliate escalation notification route is unavailable");
     }
     const { channel, accountId } = route(escalation.escalationChannelId);
-    const summary = snapshotSummary(escalation.sourceAgendaItemsSnapshotJson);
     const ownerAgentId = readChannelOwnerAgentId();
     await openClawConnector.request("send", {
       to: escalation.escalationRecipientId,
       channel,
       accountId,
       ...(ownerAgentId ? { agentId: ownerAgentId } : {}),
-      idempotencyKey: `affiliate-escalation:${escalation.id}`,
-      message: [
-        "Affiliate Agent escalation",
-        `Escalation ID: ${escalation.id}`,
-        `Creator: ${escalation.creatorName || escalation.creatorUsername || escalation.creatorRelationshipId}`,
-        `Business developer: ${escalation.businessDeveloperName || "(unassigned)"}`,
-        `Shops: ${summary.shops}`,
-        `Reason: ${escalation.reason}`,
-        `Agent question: ${escalation.question}`,
-        ...(escalation.context ? [`Context: ${escalation.context}`] : []),
-        `Latest agenda: ${summary.latest}`,
-        "Open Affiliate Workbench > Pending to inspect the frozen agenda.",
-        "Reply with a final decision and instructions, quoting the Escalation ID.",
-      ].join("\n"),
+      idempotencyKey: affiliateEscalationNotificationIdempotencyKey(escalation.id),
+      message: buildAffiliateEscalationNotificationMessage(escalation),
     });
     await ack(authSession, deviceId, escalation.id, claimed.claimToken, true);
   } catch (error) {

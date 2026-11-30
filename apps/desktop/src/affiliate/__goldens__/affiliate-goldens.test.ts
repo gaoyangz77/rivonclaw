@@ -89,6 +89,7 @@ import {
   resetAffiliateUnknownSenderDispatchStateForTests,
 } from "../affiliate-unknown-sender-actuator.js";
 import { __clearActiveAffiliateIdentificationRunsForTests } from "../affiliate-identification-run-spans.js";
+import { handleAffiliateEscalationNotification } from "../affiliate-escalation-notification-actuator.js";
 import {
   loadAffiliateWorkflowSkillDescriptor,
   renderAffiliateWorkflowSkillCatalog,
@@ -106,6 +107,7 @@ const SRC = {
   session: "apps/desktop/src/affiliate/affiliate-session.ts",
   identificationFactory: "apps/desktop/src/affiliate/affiliate-identification-run-factory.ts",
   identificationActuator: "apps/desktop/src/affiliate/affiliate-unknown-sender-actuator.ts",
+  escalationNotification: "apps/desktop/src/affiliate/affiliate-escalation-notification-text.ts",
   skill: "apps/desktop/src/affiliate/affiliate-workflow-skill.ts",
   rootStore: "packages/core/src/models/RootStore.ts",
   configBuilder: "apps/desktop/src/gateway/config-builder.ts",
@@ -1243,6 +1245,91 @@ async function addIdentificationDispatchCases(cases: Cases, stateDir: string): P
   }
 }
 
+// ── Escalation notification ─────────────────────────────────────────────────
+
+const ESCALATION_ID = "65f0000000000000000000a1";
+
+function escalationPayload(overrides: Json = {}): Json {
+  return {
+    id: ESCALATION_ID,
+    creatorRelationshipId: REL_ID,
+    reason: "Creator asks for an exclusive commission rate above the shop limit.",
+    question: "Should we offer a 25% commission or decline?",
+    context: null,
+    creatorName: null,
+    creatorUsername: null,
+    businessDeveloperName: null,
+    sourceAgendaItemsSnapshotJson: "{}",
+    escalationChannelId: "feishu:account-demo-01",
+    escalationRecipientId: "ou_demo_recipient_001",
+    ...overrides,
+  };
+}
+
+const ESCALATION_NOTIFICATION_CASES: Array<[string, Json]> = [
+  [
+    "full",
+    escalationPayload({
+      context: "Creator has 120k followers and two fulfilled samples.",
+      creatorName: "Demo Creator",
+      creatorUsername: "demo_creator",
+      businessDeveloperName: "Demo BD",
+      sourceAgendaItemsSnapshotJson: JSON.stringify({
+        involvedShopInstructions: [SHOP_US, { shopId: SHOP_UK.shopId }, { shopName: "", shopId: "" }],
+        agendaItems: [
+          agendaItem({ updatedAt: "2026-05-30T00:00:00.000Z", requiredAction: "REVIEW_SAMPLE_APPLICATION" }),
+          agendaItem({ updatedAt: "2026-05-31T12:00:00.000Z", requiredAction: "HANDLE_CREATOR_MESSAGE" }),
+        ],
+      }),
+    }),
+  ],
+  [
+    "username-fallback-no-context",
+    escalationPayload({
+      creatorUsername: "demo_creator",
+      sourceAgendaItemsSnapshotJson: JSON.stringify({
+        involvedShopInstructions: [SHOP_UK],
+        agendaItems: [{ key: "relationship:rel-demo-001:HANDLE_CREATOR_MESSAGE", updatedAt: AT }],
+      }),
+    }),
+  ],
+  ["relationship-fallback-malformed-snapshot", escalationPayload({ sourceAgendaItemsSnapshotJson: "{not json" })],
+  [
+    "empty-snapshot-lists",
+    escalationPayload({
+      context: "",
+      creatorName: "Demo Creator",
+      sourceAgendaItemsSnapshotJson: JSON.stringify({ involvedShopInstructions: [], agendaItems: [] }),
+    }),
+  ],
+];
+
+async function addEscalationNotificationCases(cases: Cases): Promise<void> {
+  for (const [name, escalation] of ESCALATION_NOTIFICATION_CASES) {
+    h.rpcCalls.length = 0;
+    const graphql: Array<{ variables: unknown }> = [];
+    await handleAffiliateEscalationNotification(
+      {
+        graphqlFetch: async (_query: string, variables: Json) => {
+          graphql.push({ variables: JSON.parse(JSON.stringify(variables)) });
+          return variables.input ? {} : { claimAffiliateEscalationNotification: { claimToken: "claim-token-demo", escalation } };
+        },
+      } as never,
+      "device-demo",
+      ESCALATION_ID,
+    );
+    const send = h.rpcCalls.find((call) => call.method === "send");
+    if (!send) throw new Error(`Escalation notification golden ${name} did not send`);
+    add(
+      cases,
+      `escalation-notification.${name}`,
+      SRC.escalationNotification,
+      { escalation, deviceId: "device-demo" },
+      { send: send.params, graphql },
+    );
+  }
+}
+
 // ── Skill and agent config ──────────────────────────────────────────────────
 
 function walkFiles(dir: string): string[] {
@@ -1317,6 +1404,7 @@ async function generateAll(stateDir: string, skillSource: "real" | "synthetic"):
   await addDispatchCases(cases, stateDir);
   addIdentificationCases(cases);
   await addIdentificationDispatchCases(cases, stateDir);
+  await addEscalationNotificationCases(cases);
   await addSkillCases(cases, stateDir, skillSource);
   addAgentConfigCase(cases);
   return cases;
