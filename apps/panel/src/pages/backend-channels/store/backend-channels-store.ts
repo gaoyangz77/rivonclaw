@@ -17,7 +17,7 @@ const PeerModel = types.model("BackendChannelPeer", {
   peerId: types.string,
   displayName: types.maybeNull(types.string),
   status: types.enumeration("BackendChannelPeerStatus", ["PENDING", "APPROVED", "REJECTED"]),
-  source: types.enumeration("BackendChannelPeerSource", ["OWNER_SCAN", "FIRST_MESSAGE"]),
+  source: types.enumeration("BackendChannelPeerSource", ["OWNER_SCAN", "FIRST_MESSAGE", "DESKTOP_IMPORT"]),
   requestPreview: types.maybeNull(types.string),
   requestedAt: types.string,
   decidedAt: types.maybeNull(types.string),
