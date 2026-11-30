@@ -13408,7 +13408,6 @@ export interface Mutation {
   connectFeishuChannel: AgentChannelAccount;
   consumeDesktopToWebLogin: WebAuthPayload;
   consumeTikTokOAuthBrowserStart: TikTokOAuthBrowserStart;
-  consumeWebSessionTransfer: WebAuthPayload;
   /** Create a member account */
   createAccountMember: AccountMember;
   /** Enable one product for TikTok Open Collaboration and immediately project it. */
@@ -13743,7 +13742,6 @@ export interface Mutation {
   startCustomerServiceTrial: EntitlementGrant;
   /** Start Outlook/Microsoft Graph OAuth onboarding for a seller mailbox. */
   startMicrosoftEmailOAuth: StartMicrosoftEmailOAuthPayload;
-  startWebSessionTransfer: WebSessionTransferStart;
   /** Start a WeChat login: shows a QR code to scan with the phone. The bot must not be connected on Desktop at the same time. */
   startWechatChannelLogin: AgentChannelLoginStart;
   /** Create/connect the Evolution instance and return WhatsApp QR onboarding data. */
@@ -14008,10 +14006,6 @@ export interface MutationConsumeDesktopToWebLoginArgs {
 }
 
 export interface MutationConsumeTikTokOAuthBrowserStartArgs {
-  ticket: Scalars["String"]["input"];
-}
-
-export interface MutationConsumeWebSessionTransferArgs {
   ticket: Scalars["String"]["input"];
 }
 
@@ -14897,11 +14891,6 @@ export interface MutationStartCustomerServiceTrialArgs {
 
 export interface MutationStartMicrosoftEmailOAuthArgs {
   input?: InputMaybe<StartMicrosoftEmailOAuthInput>;
-}
-
-export interface MutationStartWebSessionTransferArgs {
-  returnPath: Scalars["String"]["input"];
-  targetSurface: WebAppSurface;
 }
 
 export interface MutationStartWhatsAppQrOnboardingArgs {
@@ -20077,11 +20066,6 @@ export interface WebRegisterInput {
   inviteCode?: InputMaybe<Scalars["String"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
   password: Scalars["String"]["input"];
-}
-
-export interface WebSessionTransferStart {
-  authorizationUrl: Scalars["String"]["output"];
-  expiresAt: Scalars["DateTimeISO"]["output"];
 }
 
 /** Seller-level WhatsApp linked-device account binding */

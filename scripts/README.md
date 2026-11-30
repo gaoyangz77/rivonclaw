@@ -256,7 +256,7 @@ Ports 5180/5181/3210 are left to `pnpm dev`, whose `predev` kills them.
 
 **Routing** reproduces the app-host block of `server/nginx/templates/default.conf.template` (table and tests: `dev-web-routes.mjs`, `dev-web-routes.test.mjs`):
 
-- server/web pages (`/expert`, `/manual`, `/account/{login,register,desktop-login,session-transfer}`, `/oauth/tiktok/*`, `/oauth/mcp/authorize`, `/shops/claim`, `/payment/success`, `/api/tiktok/oauth/callback`), `/web-assets/*`, `/assets/*` and the brand icons go to server/web.
+- server/web pages (`/expert`, `/manual`, `/account/{login,register,desktop-login}`, `/oauth/tiktok/*`, `/oauth/mcp/authorize`, `/shops/claim`, `/payment/success`, `/api/tiktok/oauth/callback`), `/web-assets/*`, `/assets/*` and the brand icons go to server/web.
 - `/api/graphql` (HTTP and WebSocket) goes to the backend's `/graphql`; `/api/uploads/{images,media}`, `/api/ecommerce/*` and `/api/tiktok/ads/oauth/callback` go to the backend as they are; any other `/api/*` is a JSON 404.
 - Marketing paths (`/zh…`, `/terms`, `/privacy`, `/tutorials`, `/demo`, `/tools`) redirect to https://www.tkcopilot.com.
 - Every other page navigation is the Panel's entry page, which resolves its own route. Both dev servers also serve module URLs at the root (`/@vite/client`, `/node_modules/…`, `/src/…`), so the Panel's dev server lives under the `/__panel/` base (`apps/panel/vite.config.ts`, web dev only) and the proxy tells the two apart by prefix and by `Accept: text/html`. Hot-reload WebSockets are routed the same way.

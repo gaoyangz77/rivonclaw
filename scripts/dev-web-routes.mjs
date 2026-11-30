@@ -15,7 +15,7 @@ export const PANEL_BASE = "/__panel/";
 
 /** server/web pages (`server/web/app/routes.ts`), exact as in nginx. */
 const SERVER_WEB_PAGE_RE =
-  /^\/(?:expert(?:\/.*)?|manual(?:\/.*)?|account\/(?:login|register|desktop-login|session-transfer)(?:\/.*)?|oauth\/(?:tiktok\/(?:start|callback(?:\/.*)?)(?:\/.*)?|mcp\/authorize)|shops\/claim(?:\/.*)?|payment\/success|api\/tiktok\/oauth\/callback)$/;
+  /^\/(?:expert(?:\/.*)?|manual(?:\/.*)?|account\/(?:login|register|desktop-login)(?:\/.*)?|oauth\/(?:tiktok\/(?:start|callback(?:\/.*)?)(?:\/.*)?|mcp\/authorize)|shops\/claim(?:\/.*)?|payment\/success|api\/tiktok\/oauth\/callback)$/;
 
 /** Marketing pages live on www; nginx redirects them. */
 const MARKETING_RE = /^\/(?:zh|terms|privacy|tutorials|demo|tools)(?:\/.*)?$/;

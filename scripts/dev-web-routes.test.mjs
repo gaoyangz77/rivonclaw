@@ -17,7 +17,6 @@ test("server/web pages are server/web", () => {
     "/account/login",
     "/account/register",
     "/account/desktop-login",
-    "/account/session-transfer",
     "/expert",
     "/expert/anything",
     "/manual/getting-started",
