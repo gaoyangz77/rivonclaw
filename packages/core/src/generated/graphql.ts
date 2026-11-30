@@ -6899,6 +6899,7 @@ export type ChannelNoticeLanguage =
   (typeof ChannelNoticeLanguage)[keyof typeof ChannelNoticeLanguage];
 /** How a channel peer came to exist */
 export const ChannelPeerSource = {
+  DesktopImport: "DESKTOP_IMPORT",
   FirstMessage: "FIRST_MESSAGE",
   OwnerScan: "OWNER_SCAN",
 } as const;
@@ -7197,6 +7198,8 @@ export interface CreateRunProfileInput {
 export interface CreateScheduledTaskInput {
   /** AT only: remove the task once its scheduled run succeeded. */
   deleteAfterRun?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Also send every run's result to this channel recipient (the final text; one short line when the run did not complete). */
+  delivery?: InputMaybe<ScheduledTaskDeliveryInput>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   /** Default true. */
   enabled?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -7655,6 +7658,55 @@ export const CsEscalationEventType = {
 
 export type CsEscalationEventType =
   (typeof CsEscalationEventType)[keyof typeof CsEscalationEventType];
+/** One customer-service escalation of any status with every manager response it received, for history reads */
+export interface CsEscalationHistoryItem {
+  buyerNickname?: Maybe<Scalars["String"]["output"]>;
+  /** TikTok Shop buyer user ID */
+  buyerUserId: Scalars["String"]["output"];
+  /** Agent-written context, with later follow-ups appended */
+  context?: Maybe<Scalars["String"]["output"]>;
+  /** TikTok Shop customer-service conversation ID */
+  conversationId: Scalars["String"]["output"];
+  /** When the escalation was raised */
+  createdAt: Scalars["DateTimeISO"]["output"];
+  /** Escalation ID, e.g. A1B2C3 */
+  id: Scalars["ID"]["output"];
+  /** TikTok Shop order ID */
+  orderId?: Maybe<Scalars["String"]["output"]>;
+  /** Why the customer-service agent escalated */
+  reason: Scalars["String"]["output"];
+  /** Every manager response in the order given, oldest first: an interim answer comes before the later one that replaced it */
+  responses: Array<CsEscalationHistoryResponse>;
+  /** The merchant's own label for the shop */
+  shopAlias?: Maybe<Scalars["String"]["output"]>;
+  /** MongoDB Shop._id */
+  shopId: Scalars["ID"]["output"];
+  /** TikTok shop name */
+  shopName?: Maybe<Scalars["String"]["output"]>;
+  status: CsEscalationStatus;
+  /** Last follow-up or response */
+  updatedAt: Scalars["DateTimeISO"]["output"];
+}
+
+/** Customer-service escalations raised in a time window, newest first */
+export interface CsEscalationHistoryPage {
+  items: Array<CsEscalationHistoryItem>;
+  /** Matching escalations; equals items.length */
+  total: Scalars["Int"]["output"];
+}
+
+/** One manager response to a CS escalation, as it was given */
+export interface CsEscalationHistoryResponse {
+  /** The manager's decision text */
+  decision: Scalars["String"]["output"];
+  /** The manager's instructions; empty for a response given on a Feishu card */
+  instructions: Scalars["String"]["output"];
+  /** True when this response resolved the escalation; false for an interim response */
+  resolved: Scalars["Boolean"]["output"];
+  /** When the response was submitted */
+  submittedAt: Scalars["DateTimeISO"]["output"];
+}
+
 /** Escalation result plus guidance for the CS agent */
 export interface CsEscalationLookupResult {
   buyerNickname?: Maybe<Scalars["String"]["output"]>;
@@ -15929,6 +15981,8 @@ export interface Query {
   creatorSearchRuns: Array<CreatorSearchRun>;
   /** The stored AI summary of a conversation, or null when none was generated (or it expired). */
   csConversationSummary?: Maybe<CsConversationSummaryView>;
+  /** Customer-service escalations raised in a time window, any status, newest first, with every manager response (tool calls must persist the result) */
+  csGetEscalationHistory: CsEscalationHistoryPage;
   /** Read the current cloud status and result for a CS escalation */
   csGetEscalationResult?: Maybe<CsEscalationLookupResult>;
   /** Every customer-service escalation waiting for the merchant, longest-waiting first, with shop names (tool calls must persist the result) */
@@ -16587,6 +16641,14 @@ export interface QueryCreatorSearchRunsArgs {
 export interface QueryCsConversationSummaryArgs {
   conversationId: Scalars["String"]["input"];
   shopId: Scalars["ID"]["input"];
+}
+
+export interface QueryCsGetEscalationHistoryArgs {
+  createdGe: Scalars["String"]["input"];
+  createdLt?: InputMaybe<Scalars["String"]["input"]>;
+  search?: InputMaybe<Scalars["String"]["input"]>;
+  shopIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+  statuses?: InputMaybe<Array<CsEscalationStatus>>;
 }
 
 export interface QueryCsGetEscalationResultArgs {
@@ -17981,6 +18043,29 @@ export const ScheduleKind = {
 } as const;
 
 export type ScheduleKind = (typeof ScheduleKind)[keyof typeof ScheduleKind];
+/** Where a task's results are sent. */
+export interface ScheduledTaskDeliveryInfo {
+  channelAccountId: Scalars["ID"]["output"];
+  peerId: Scalars["ID"]["output"];
+}
+
+export interface ScheduledTaskDeliveryInput {
+  /** One of your own channel accounts (agentChannelAccounts); not one imported from Desktop and still waiting for activation. */
+  channelAccountId: Scalars["ID"]["input"];
+  /** An APPROVED recipient of that account (agentChannelPeers). */
+  peerId: Scalars["ID"]["input"];
+}
+
+/** What became of sending a run's result to a channel recipient */
+export const ScheduledTaskDeliveryOutcome = {
+  Failed: "FAILED",
+  None: "NONE",
+  Pending: "PENDING",
+  Sent: "SENT",
+} as const;
+
+export type ScheduledTaskDeliveryOutcome =
+  (typeof ScheduledTaskDeliveryOutcome)[keyof typeof ScheduledTaskDeliveryOutcome];
 export interface ScheduledTaskDetail {
   /** The latest runs, newest first. */
   recentRuns: Array<ScheduledTaskRunInfo>;
@@ -17993,6 +18078,8 @@ export interface ScheduledTaskInfo {
   createdAt: Scalars["DateTimeISO"]["output"];
   cronExpr?: Maybe<Scalars["String"]["output"]>;
   deleteAfterRun: Scalars["Boolean"]["output"];
+  /** Where each run's result is also sent; absent: it stays in the chat session. */
+  delivery?: Maybe<ScheduledTaskDeliveryInfo>;
   description: Scalars["String"]["output"];
   enabled: Scalars["Boolean"]["output"];
   everyUnit?: Maybe<EveryUnit>;
@@ -18030,6 +18117,10 @@ export interface ScheduledTaskLimitsInfo {
 export interface ScheduledTaskRunInfo {
   /** The chat run: its messages are in the task's chat session and its events are readable with agentChatRunEvents. */
   agentRunId?: Maybe<Scalars["ID"]["output"]>;
+  /** Why the delivery failed. */
+  deliveryError?: Maybe<Scalars["String"]["output"]>;
+  /** What became of sending the result to the task's delivery recipient (NONE when nothing was to be sent). */
+  deliveryOutcome: ScheduledTaskDeliveryOutcome;
   durationMs?: Maybe<Scalars["Int"]["output"]>;
   errorClass?: Maybe<AgentRunErrorClass>;
   errorMessage?: Maybe<Scalars["String"]["output"]>;
@@ -19407,6 +19498,7 @@ export const ToolId = {
   AffiliateUploadDraftAttachment: "AFFILIATE_UPLOAD_DRAFT_ATTACHMENT",
   CsDismissConversationEscalations: "CS_DISMISS_CONVERSATION_ESCALATIONS",
   CsEscalate: "CS_ESCALATE",
+  CsGetEscalationHistory: "CS_GET_ESCALATION_HISTORY",
   CsGetEscalationResult: "CS_GET_ESCALATION_RESULT",
   CsGetPendingEscalations: "CS_GET_PENDING_ESCALATIONS",
   CsRespond: "CS_RESPOND",
@@ -19743,6 +19835,8 @@ export interface UpdateRunProfileInput {
 
 export interface UpdateScheduledTaskInput {
   deleteAfterRun?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Replaces the delivery; null removes it; absent leaves it. */
+  delivery?: InputMaybe<ScheduledTaskDeliveryInput>;
   description?: InputMaybe<Scalars["String"]["input"]>;
   message?: InputMaybe<Scalars["String"]["input"]>;
   name?: InputMaybe<Scalars["String"]["input"]>;
