@@ -6120,6 +6120,10 @@ export interface AgentChannelAccount {
   lastInboundAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   /** WeChat only: the platform user who scanned the login code, the bot's owner. */
   loginPeerId?: Maybe<Scalars["String"]["output"]>;
+  /** The manager's display name, when it was asked for with the list. */
+  managerName?: Maybe<Scalars["String"]["output"]>;
+  /** The person who manages the connection (who connected the account; on WeChat, whoever its recipient was assigned to). Only the manager and the account owner manage the account. */
+  managerUserId: Scalars["ID"]["output"];
   /** Language of the notices sent through this account (CS escalation notices). Null: English. */
   noticeLanguage?: Maybe<ChannelNoticeLanguage>;
   /** WeChat only: the bot is paused until then (its session expired). */
@@ -6159,15 +6163,28 @@ export interface AgentChannelLoginStart {
 export interface AgentChannelPeer {
   /** Set when the account's contact policy, not a person, let this peer in (decidedAt is then the admission time). Null after an owner's decision. */
   admittedByPolicy?: Maybe<ChannelContactPolicy>;
+  /** When it was last assigned explicitly. */
+  assignedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** False when the assignee is the rollout default (a WeChat recipient of its account's manager) or nobody; true after someone assigned it. */
+  assignedExplicitly: Scalars["Boolean"]["output"];
+  /** The person of the account this recipient belongs to, in effect: its explicit assignment, else (WeChat) the account's manager. Null: unassigned, answered as an unassigned contact. */
+  assignedUserId?: Maybe<Scalars["ID"]["output"]>;
+  /** The assignee's display name, when it was asked for with the list. */
+  assigneeName?: Maybe<Scalars["String"]["output"]>;
   channelAccountId: Scalars["ID"]["output"];
+  /** The display name of the peer's channel account. */
+  channelAccountName?: Maybe<Scalars["String"]["output"]>;
   /** The chat of this peer (open it in the chat list). */
   chatSessionId?: Maybe<Scalars["ID"]["output"]>;
   decidedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** The name the owner gave this recipient (who is who). */
   displayName?: Maybe<Scalars["String"]["output"]>;
   id: Scalars["ID"]["output"];
   lastInboundAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   /** The sender's id on the platform. */
   peerId: Scalars["String"]["output"];
+  /** The platform of the account the peer belongs to. */
+  platform: ChannelPlatform;
   /** The start of the message that asked, to tell who is asking. */
   requestPreview?: Maybe<Scalars["String"]["output"]>;
   requestedAt: Scalars["DateTimeISO"]["output"];
@@ -13397,6 +13414,8 @@ export interface Mutation {
   assignAffiliateBusinessDeveloper: AffiliateCreatorRelationship;
   assignAffiliateEmailAccount: EmailAccountBinding;
   assignAffiliateWhatsAppAccount: WhatsAppAccountBinding;
+  /** Give a recipient to a person of the account (the main account or an active member with chat access), or take the assignment away (userId null). Account owner only. Its messages then run as that person; unassigned, they run as an unassigned contact with the bot manager's tools. Assigning a WeChat recipient also makes the person the account's manager. A change of person starts a new, empty chat for the recipient and archives the old one. The recipient's status (approved, rejected) is untouched. */
+  assignChannelPeer: AgentChannelPeer;
   /** Attach a Backend-defined system tag to a Creator relationship. Idempotent. */
   assignCreatorRelationshipSystemTag: AffiliateCreatorRelationship;
   /** Attach a manual tag to a Creator relationship. Idempotent. */
@@ -13678,6 +13697,10 @@ export interface Mutation {
   /** Detach a manual tag from a Creator relationship. Idempotent. */
   removeCreatorRelationshipTag: AffiliateCreatorRelationship;
   renameAgentChatSession: AgentChatSessionInfo;
+  /** Name a channel account: one line, at most 80 characters; blank or null clears the name. For the account's manager and the account owner. */
+  renameChannelAccount: AgentChannelAccount;
+  /** Name a recipient (who is who): one line, at most 80 characters; blank or null clears the name. For the account's manager and the account owner. */
+  renameChannelPeer: AgentChannelPeer;
   /** Rename a seller-scoped manual tag, or change whether it is sensitive. */
   renameCreatorManualTag: CreatorManualTag;
   renameExpertConversation: ExpertConversation;
@@ -13955,6 +13978,11 @@ export interface MutationAssignAffiliateEmailAccountArgs {
 export interface MutationAssignAffiliateWhatsAppAccountArgs {
   accountBindingId: Scalars["ID"]["input"];
   businessDeveloperId: Scalars["ID"]["input"];
+}
+
+export interface MutationAssignChannelPeerArgs {
+  peerRecordId: Scalars["ID"]["input"];
+  userId?: InputMaybe<Scalars["ID"]["input"]>;
 }
 
 export interface MutationAssignCreatorRelationshipSystemTagArgs {
@@ -14720,6 +14748,16 @@ export interface MutationRemoveCreatorRelationshipTagArgs {
 export interface MutationRenameAgentChatSessionArgs {
   sessionId: Scalars["ID"]["input"];
   title: Scalars["String"]["input"];
+}
+
+export interface MutationRenameChannelAccountArgs {
+  channelAccountId: Scalars["ID"]["input"];
+  displayName?: InputMaybe<Scalars["String"]["input"]>;
+}
+
+export interface MutationRenameChannelPeerArgs {
+  displayName?: InputMaybe<Scalars["String"]["input"]>;
+  peerRecordId: Scalars["ID"]["input"];
 }
 
 export interface MutationRenameCreatorManualTagArgs {
@@ -15988,6 +16026,8 @@ export interface Query {
   affiliateWorkbenchSamplePage: AffiliateWorkbenchSamplePage;
   /** Legacy Panel query for aggregated Affiliate management state. It is not exposed as an Agent tool. */
   affiliateWorkspace: AffiliateWorkspacePayload;
+  /** The recipients that belong to the signed-in person, across the account's channel accounts (explicitly assigned to them, or on a WeChat bot they manage), each with its platform and account name. A member's channels page. */
+  agentAssignedChannelPeers: Array<AgentChannelPeer>;
   /** The signed-in person's channel accounts, one platform after the other. */
   agentChannelAccounts: Array<AgentChannelAccount>;
   /** The same accounts grouped by channel; every channel is listed, with no accounts when none is connected. */
@@ -16617,6 +16657,10 @@ export interface QueryAffiliateWorkbenchSamplePageArgs {
 
 export interface QueryAffiliateWorkspaceArgs {
   input: AffiliateWorkspaceInput;
+}
+
+export interface QueryAgentAssignedChannelPeersArgs {
+  status?: InputMaybe<ChannelPeerStatus>;
 }
 
 export interface QueryAgentChannelAccountsArgs {
