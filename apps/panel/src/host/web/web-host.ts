@@ -170,7 +170,7 @@ export function createWebHost(options: WebHostOptions): WebHost {
         if (!path.startsWith(CLOUD_REST_PREFIX.pathPrefix)) {
           throw new Error(`Not a cloud REST path: ${path}`);
         }
-        const target = `/api/${path.slice(CLOUD_REST_PREFIX.pathPrefix.length)}`;
+        const target = apiUrl(`/api/${path.slice(CLOUD_REST_PREFIX.pathPrefix.length)}`);
         const send = async () => {
           const headers = new Headers(init?.headers);
           const token = await session.getAccessToken();
