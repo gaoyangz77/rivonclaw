@@ -1203,6 +1203,8 @@ export interface AffiliateBusinessDeveloper {
   displayName: Scalars["String"]["output"];
   escalationChannelId?: Maybe<Scalars["String"]["output"]>;
   escalationRecipientId?: Maybe<Scalars["String"]["output"]>;
+  /** Who runs this developer's work: the backend runner, a Desktop device, or nobody. Derived from deviceId. */
+  executor: ServiceExecutor;
   id: Scalars["ID"]["output"];
   /** The developer's login. Null when the developer has none. */
   login?: Maybe<AffiliateBusinessDeveloperLogin>;
@@ -5276,6 +5278,8 @@ export interface AffiliateServiceSettings {
   deviceId?: Maybe<Scalars["String"]["output"]>;
   /** Whether affiliate creator-management inbound automation is enabled for this shop. */
   enabled: Scalars["Boolean"]["output"];
+  /** Who runs this shop's Affiliate service: the backend runner, a Desktop device, or nobody. Derived from deviceId. */
+  executor: ServiceExecutor;
   /** RunProfile ID for affiliate creator-management agent sessions. */
   runProfileId?: Maybe<Scalars["String"]["output"]>;
   /** Explicit per-shop policy for following up after Sample content is fulfilled but attributed order volume remains low. Absent means unconfigured and disabled. */
@@ -6511,6 +6515,14 @@ export interface AuthorizeWmsAccountInput {
   provider: WmsAccountProvider;
 }
 
+/** A service of a shop a seller may assign to the backend runner. */
+export const BackendAssignableService = {
+  Affiliate: "AFFILIATE",
+  CustomerService: "CUSTOMER_SERVICE",
+} as const;
+
+export type BackendAssignableService =
+  (typeof BackendAssignableService)[keyof typeof BackendAssignableService];
 /** Why a buyer in a bulk follow-up did not receive the message. */
 export const BadReviewBulkItemProblem = {
   AlreadySent: "ALREADY_SENT",
@@ -9155,6 +9167,8 @@ export interface CustomerServiceSettings {
   escalationChannelId?: Maybe<Scalars["String"]["output"]>;
   /** Recipient ID for escalation messages. Null = not configured. */
   escalationRecipientId?: Maybe<Scalars["String"]["output"]>;
+  /** Who runs this shop's customer service: the backend runner, a Desktop device, or nobody. Derived from csDeviceId. */
+  executor: ServiceExecutor;
   /** Which conversations the Panel translates automatically. OFF = never; ESCALATED = only conversations with an open escalation; ALL = every conversation, which consumes many tokens. Absent on shops from before the setting existed, which means OFF. */
   messageAutoTranslation: CustomerServiceMessageAutoTranslation;
   /** Whether CS sends twice-daily reminders for eligible pickup-point orders. */
@@ -13412,6 +13426,8 @@ export interface Mutation {
   archiveAgentChatSession: AgentChatSessionInfo;
   archiveProductKnowledge: ProductKnowledge;
   assignAffiliateBusinessDeveloper: AffiliateCreatorRelationship;
+  /** Assign one business developer to the backend runner, once the account's Affiliate work is on the backend. Refusals carry extensions.code: BACKEND_EXECUTOR_DISABLED, AFFILIATE_ACCOUNT_NOT_ON_BACKEND, BUSINESS_DEVELOPER_ARCHIVED, BUSINESS_DEVELOPER_SERVED_BY_DESKTOP. */
+  assignAffiliateBusinessDeveloperToBackend: AffiliateBusinessDeveloper;
   assignAffiliateEmailAccount: EmailAccountBinding;
   assignAffiliateWhatsAppAccount: WhatsAppAccountBinding;
   /** Give a recipient to a person of the account (the main account or an active member with chat access), or take the assignment away (userId null). Account owner only. Its messages then run as that person; unassigned, they run as an unassigned contact with the bot manager's tools. Assigning a WeChat recipient also makes the person the account's manager. A change of person starts a new, empty chat for the recipient and archives the old one. The recipient's status (approved, rejected) is untouched. */
@@ -13424,6 +13440,8 @@ export interface Mutation {
   assignManualBillingSubscription: BillingSubscription;
   /** Admin-only: assign or adjust the account-level onboarding trial window. This marker does not directly grant entitlements; newly onboarded shops receive shop/seller trials with the remaining window. */
   assignOnboardingTrialWindow: BillingSubscription;
+  /** Assign a service of the shop to the backend runner, with no Desktop device. Assigns the executor only: switching the service on stays with updateShop. Refusals carry extensions.code: BACKEND_EXECUTOR_DISABLED, SHOP_SERVED_BY_DESKTOP, ACCOUNT_SERVED_BY_DESKTOP, BACKEND_EXECUTOR_ROLLED_BACK, SHADOW_ENABLED. */
+  assignShopServiceToBackend: Shop;
   /** Complete a provider's one-time WMS user authorization, persist the returned credentials, and sync warehouses. */
   authorizeWmsAccount: WriteWmsAccountPayload;
   /** Cancel an active subscription at the end of its current billing period. */
@@ -13970,6 +13988,10 @@ export interface MutationAssignAffiliateBusinessDeveloperArgs {
   input: AssignAffiliateBusinessDeveloperInput;
 }
 
+export interface MutationAssignAffiliateBusinessDeveloperToBackendArgs {
+  id: Scalars["ID"]["input"];
+}
+
 export interface MutationAssignAffiliateEmailAccountArgs {
   accountBindingId: Scalars["ID"]["input"];
   businessDeveloperId: Scalars["ID"]["input"];
@@ -14003,6 +14025,11 @@ export interface MutationAssignManualBillingSubscriptionArgs {
 export interface MutationAssignOnboardingTrialWindowArgs {
   ownerUserId: Scalars["String"]["input"];
   validUntil: Scalars["DateTimeISO"]["input"];
+}
+
+export interface MutationAssignShopServiceToBackendArgs {
+  service: BackendAssignableService;
+  shopId: Scalars["ID"]["input"];
 }
 
 export interface MutationAuthorizeWmsAccountArgs {
@@ -16321,6 +16348,8 @@ export interface Query {
   verifyShopAccess: VerifyShopAccessResult;
   /** Each feature is true when this person would pass that feature's gate now (flag, the account's agent settings and the CHAT permission scope). Never fails because a feature is off: it answers false, so the rollout is not disclosed. */
   viewerAgentFeatures: ViewerAgentFeatures;
+  /** Which services the seller may assign to the backend runner on this deployment (system flags only). */
+  viewerServiceExecutors: ViewerServiceExecutors;
   /** List WhatsApp account bindings for the authenticated seller account. */
   whatsAppAccountBindings: Array<WhatsAppAccountBinding>;
   /** Check Evolution API connector readiness and summarize seller-visible WhatsApp account/proxy state. */
@@ -18344,6 +18373,14 @@ export interface SendAffiliateCreatorMessagePayload {
   delivery?: Maybe<AffiliateMessageDelivery>;
 }
 
+/** Who runs the service: the backend runner, a Desktop device, or nobody. Derived from the stored device id. */
+export const ServiceExecutor = {
+  Backend: "BACKEND",
+  Desktop: "DESKTOP",
+  None: "NONE",
+} as const;
+
+export type ServiceExecutor = (typeof ServiceExecutor)[keyof typeof ServiceExecutor];
 /** Business service type identifiers */
 export const ServiceId = {
   AffiliateManagement: "AFFILIATE_MANAGEMENT",
@@ -20070,6 +20107,12 @@ export interface ViewerAgentFeatures {
   chat: Scalars["Boolean"]["output"];
   /** Scheduled tasks on the backend agent runner. */
   scheduledTasks: Scalars["Boolean"]["output"];
+}
+
+/** Which services this deployment lets a seller assign to the backend runner. A capability of the deployment, not a client discriminator. */
+export interface ViewerServiceExecutors {
+  affiliate: Scalars["Boolean"]["output"];
+  customerService: Scalars["Boolean"]["output"];
 }
 
 /** Canonical warehouse identity used by inventory management */
