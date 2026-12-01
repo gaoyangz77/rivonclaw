@@ -11,13 +11,26 @@ import type { IBackendChannelsStore } from "../store/backend-channels-store.js";
 /** How often the account list refreshes while the page is open: status is live, not pushed. */
 export const REFRESH_INTERVAL_MS = 15_000;
 
+function blankToNull(name: string): string | null {
+  const trimmed = name.trim();
+  return trimmed === "" ? null : trimmed;
+}
+
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+export interface Viewer {
+  userId: string;
+  /** The main account of the business; every other login is a member. */
+  isOwner: boolean;
 }
 
 export interface BackendChannelsControllerOptions {
   store: IBackendChannelsStore;
   api: BackendChannelsApi;
+  /** Who is looking; null until the signed-in user is known. The page shows the member view meanwhile. */
+  viewer?: Viewer | null;
   /** Where failures are reported besides the page's own banner. */
   reportError?: (what: string, error: unknown) => void;
 }
@@ -42,6 +55,18 @@ export class BackendChannelsController {
     this.store = options.store;
     this.api = options.api;
     this.reportError = options.reportError ?? ((what, error) => console.error(`[backend-channels] ${what}`, error));
+    this.store.setViewer(options.viewer ?? null);
+  }
+
+  /**
+   * The signed-in user became known or changed. The owner and a member see different lists, so
+   * a change of who is looking loads the page again.
+   */
+  async setViewer(viewer: Viewer | null): Promise<void> {
+    const current = this.store.viewer;
+    if (current?.userId === viewer?.userId && current?.isOwner === viewer?.isOwner) return;
+    this.store.setViewer(viewer);
+    if (!this.stopped && this.store.phase !== "loading") await this.refresh();
   }
 
   async start(): Promise<void> {
@@ -58,15 +83,24 @@ export class BackendChannelsController {
     this.timer = null;
   }
 
-  /** Load the accounts grouped by channel, then the contacts of each account. */
+  /**
+   * Load the accounts grouped by channel and the contacts of each account. The owner also gets the
+   * people a contact can be assigned to; a member also gets the contacts assigned to them, which
+   * can sit on accounts they do not manage.
+   */
   async refresh(): Promise<void> {
     try {
-      const groups = await this.api.groups();
+      const isOwner = this.store.viewer?.isOwner ?? false;
+      const [groups, assignedPeers, assignees] = await Promise.all([
+        this.api.groups(),
+        isOwner ? Promise.resolve([]) : this.api.assignedPeers(),
+        isOwner ? this.api.assignees() : Promise.resolve([]),
+      ]);
       const accountIds = groups.flatMap((group) => group.accounts.map((account) => account.id));
       const lists = await Promise.all(accountIds.map((id) => this.api.peers(id)));
       if (this.stopped) return;
       const peers = new Map<string, readonly BackendChannelPeer[]>(accountIds.map((id, index) => [id, lists[index]]));
-      this.store.applyGroups(groups, peers);
+      this.store.applyGroups(groups, peers, { assignedPeers, assignees });
       this.store.setError(null);
     } catch (error) {
       this.fail("refresh", error);
@@ -160,6 +194,43 @@ export class BackendChannelsController {
 
   async rejectPeer(peerRecordId: string): Promise<void> {
     await this.decide("rejectPeer", () => this.api.rejectPeer(peerRecordId));
+  }
+
+  /** Name (or, with a blank name, un-name) an account. True when the Backend accepted it. */
+  async renameAccount(accountId: string, name: string): Promise<boolean> {
+    return this.change("renameAccount", async () => {
+      this.store.applyAccount(await this.api.renameAccount(accountId, blankToNull(name)));
+    });
+  }
+
+  /** Name a contact. True when the Backend accepted it. */
+  async renamePeer(peerRecordId: string, name: string): Promise<boolean> {
+    return this.change("renamePeer", async () => {
+      this.store.applyPeer(await this.api.renamePeer(peerRecordId, blankToNull(name)));
+    });
+  }
+
+  /**
+   * Assign a contact to a person of the account (null: nobody). Owner only. On WeChat the account's
+   * manager follows the assignee, so the accounts are read again.
+   */
+  async assignPeer(peerRecordId: string, userId: string | null): Promise<boolean> {
+    return this.change("assignPeer", async () => {
+      const peer = await this.api.assignPeer(peerRecordId, userId);
+      this.store.applyPeer(peer);
+      if (peer.platform === GQL.ChannelPlatform.Wechat) await this.refresh();
+    });
+  }
+
+  private async change(what: string, run: () => Promise<void>): Promise<boolean> {
+    try {
+      await run();
+      this.store.setError(null);
+      return true;
+    } catch (error) {
+      this.fail(what, error);
+      return false;
+    }
   }
 
   private async decide(what: string, run: () => Promise<BackendChannelPeer>): Promise<void> {

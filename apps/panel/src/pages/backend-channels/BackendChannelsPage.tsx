@@ -14,6 +14,7 @@ import {
   TkPanelHeader,
 } from "../../components/design-system/index.js";
 import { AccountCard } from "./components/AccountCard.js";
+import { AssignedPeersSection } from "./components/AssignedPeersSection.js";
 import { ConnectNotice } from "./components/ConnectNotice.js";
 import { FeishuConnectModal } from "./components/FeishuConnectModal.js";
 import { WechatConnectModal } from "./components/WechatConnectModal.js";
@@ -131,6 +132,13 @@ export const BackendChannelsPageView = observer(function BackendChannelsPageView
           </TkPanelBody>
         </TkPanel>
       ))}
+      {!store.isOwner && (
+        <TkPanel padding="none" as="section">
+          <TkPanelBody>
+            <AssignedPeersSection />
+          </TkPanelBody>
+        </TkPanel>
+      )}
       <p className="backend-channels-note">
         {t("backendChannels.chatsHint")}{" "}
         <TkButton size="sm" variant="ghost" onClick={openChats}>

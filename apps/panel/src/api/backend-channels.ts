@@ -3,17 +3,29 @@ import { getClient } from "./apollo-client.js";
 import {
   AGENT_CHANNEL_GROUPS_QUERY,
   AGENT_CHANNEL_PEERS_QUERY,
+  AGENT_ASSIGNED_CHANNEL_PEERS_QUERY,
   APPROVE_CHANNEL_PEER_MUTATION,
+  ASSIGN_CHANNEL_PEER_MUTATION,
+  CHANNEL_ASSIGNEE_MEMBERS_QUERY,
   CONNECT_FEISHU_CHANNEL_MUTATION,
   DISCONNECT_CHANNEL_ACCOUNT_MUTATION,
   POLL_WECHAT_CHANNEL_LOGIN_MUTATION,
   REJECT_CHANNEL_PEER_MUTATION,
+  RENAME_CHANNEL_ACCOUNT_MUTATION,
+  RENAME_CHANNEL_PEER_MUTATION,
   START_WECHAT_CHANNEL_LOGIN_MUTATION,
 } from "./backend-channels-queries.js";
 
 export type BackendChannelAccount = GQL.AgentChannelAccount;
 export type BackendChannelGroup = GQL.AgentChannelGroup;
 export type BackendChannelPeer = GQL.AgentChannelPeer;
+/** A person of the account a recipient can be assigned to. */
+export interface ChannelAssignee {
+  id: string;
+  name: string | null;
+  email: string;
+}
+
 export type WechatLoginStart = GQL.AgentChannelLoginStart;
 export type WechatLoginProgress = GQL.AgentChannelLoginProgress;
 
@@ -52,6 +64,15 @@ export interface BackendChannelsApi {
   disconnect(channelAccountId: string): Promise<void>;
   approvePeer(peerRecordId: string): Promise<BackendChannelPeer>;
   rejectPeer(peerRecordId: string): Promise<BackendChannelPeer>;
+  /** The recipients that belong to the signed-in person (a member's view). */
+  assignedPeers(): Promise<BackendChannelPeer[]>;
+  /** The sub-accounts an owner can assign recipients to; disabled ones are left out. */
+  assignees(): Promise<ChannelAssignee[]>;
+  /** `userId` null clears the assignment. Owner only. */
+  assignPeer(peerRecordId: string, userId: string | null): Promise<BackendChannelPeer>;
+  /** A blank or null name clears it. */
+  renamePeer(peerRecordId: string, displayName: string | null): Promise<BackendChannelPeer>;
+  renameAccount(channelAccountId: string, displayName: string | null): Promise<BackendChannelAccount>;
 }
 
 async function query<T>(document: Parameters<ReturnType<typeof getClient>["query"]>[0]["query"], variables: Record<string, unknown>): Promise<T> {
@@ -97,5 +118,29 @@ export const backendChannelsApi: BackendChannelsApi = {
   async rejectPeer(peerRecordId) {
     return (await mutate<{ rejectChannelPeer: BackendChannelPeer }>(REJECT_CHANNEL_PEER_MUTATION, { peerRecordId }))
       .rejectChannelPeer;
+  },
+  async assignedPeers() {
+    return (await query<{ agentAssignedChannelPeers: BackendChannelPeer[] }>(AGENT_ASSIGNED_CHANNEL_PEERS_QUERY, {}))
+      .agentAssignedChannelPeers;
+  },
+  async assignees() {
+    const { accountMembers } = await query<{ accountMembers: (ChannelAssignee & { disabled: boolean })[] }>(
+      CHANNEL_ASSIGNEE_MEMBERS_QUERY,
+      {},
+    );
+    return accountMembers.filter((member) => !member.disabled).map(({ id, name, email }) => ({ id, name, email }));
+  },
+  async assignPeer(peerRecordId, userId) {
+    return (await mutate<{ assignChannelPeer: BackendChannelPeer }>(ASSIGN_CHANNEL_PEER_MUTATION, { peerRecordId, userId }))
+      .assignChannelPeer;
+  },
+  async renamePeer(peerRecordId, displayName) {
+    return (await mutate<{ renameChannelPeer: BackendChannelPeer }>(RENAME_CHANNEL_PEER_MUTATION, { peerRecordId, displayName }))
+      .renameChannelPeer;
+  },
+  async renameAccount(channelAccountId, displayName) {
+    return (
+      await mutate<{ renameChannelAccount: BackendChannelAccount }>(RENAME_CHANNEL_ACCOUNT_MUTATION, { channelAccountId, displayName })
+    ).renameChannelAccount;
   },
 };

@@ -18,14 +18,22 @@ const ACCOUNT_FIELDS = `
   pausedUntil
   contactPolicy
   loginPeerId
+  managerUserId
+  managerName
   createdAt
 `;
 
 const PEER_FIELDS = `
   id
   channelAccountId
+  platform
+  channelAccountName
   peerId
   displayName
+  assignedUserId
+  assigneeName
+  assignedExplicitly
+  assignedAt
   status
   source
   requestPreview
@@ -103,6 +111,50 @@ export const REJECT_CHANNEL_PEER_MUTATION = gql`
   mutation RejectChannelPeer($peerRecordId: ID!) {
     rejectChannelPeer(peerRecordId: $peerRecordId) {
       ${PEER_FIELDS}
+    }
+  }
+`;
+
+export const AGENT_ASSIGNED_CHANNEL_PEERS_QUERY = gql`
+  query AgentAssignedChannelPeers {
+    agentAssignedChannelPeers {
+      ${PEER_FIELDS}
+    }
+  }
+`;
+
+/** The people an owner can assign a recipient to (besides the main account itself). */
+export const CHANNEL_ASSIGNEE_MEMBERS_QUERY = gql`
+  query ChannelAssigneeMembers {
+    accountMembers {
+      id
+      email
+      name
+      disabled
+    }
+  }
+`;
+
+export const ASSIGN_CHANNEL_PEER_MUTATION = gql`
+  mutation AssignChannelPeer($peerRecordId: ID!, $userId: ID) {
+    assignChannelPeer(peerRecordId: $peerRecordId, userId: $userId) {
+      ${PEER_FIELDS}
+    }
+  }
+`;
+
+export const RENAME_CHANNEL_PEER_MUTATION = gql`
+  mutation RenameChannelPeer($peerRecordId: ID!, $displayName: String) {
+    renameChannelPeer(peerRecordId: $peerRecordId, displayName: $displayName) {
+      ${PEER_FIELDS}
+    }
+  }
+`;
+
+export const RENAME_CHANNEL_ACCOUNT_MUTATION = gql`
+  mutation RenameChannelAccount($channelAccountId: ID!, $displayName: String) {
+    renameChannelAccount(channelAccountId: $channelAccountId, displayName: $displayName) {
+      ${ACCOUNT_FIELDS}
     }
   }
 `;

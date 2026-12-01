@@ -37,6 +37,8 @@ function account(id: string, platform: "FEISHU" | "WECHAT", overrides: Partial<B
     pausedUntil: null,
     contactPolicy: "APPROVAL",
     loginPeerId: null,
+    managerUserId: "owner-1",
+    managerName: "Boss",
     createdAt: NOW,
     ...overrides,
   } as BackendChannelAccount;
@@ -46,8 +48,14 @@ function peer(id: string, accountId: string, overrides: Partial<BackendChannelPe
   return {
     id,
     channelAccountId: accountId,
+    platform: accountId.startsWith("w") ? "WECHAT" : "FEISHU",
+    channelAccountName: null,
     peerId: `open-${id}`,
     displayName: null,
+    assignedUserId: null,
+    assigneeName: null,
+    assignedExplicitly: false,
+    assignedAt: null,
     status: "PENDING",
     source: "FIRST_MESSAGE",
     requestPreview: "hello, I would like to order",
@@ -72,7 +80,9 @@ function progress(state: string, extra: Partial<WechatLoginProgress> = {}): Wech
   return { state, qrcodeUrl: null, message: null, account: null, ...extra } as WechatLoginProgress;
 }
 
-async function mountPage(overrides: Partial<BackendChannelsApi> = {}) {
+const OWNER = { userId: "owner-1", isOwner: true };
+
+async function mountPage(overrides: Partial<BackendChannelsApi> = {}, viewer: { userId: string; isOwner: boolean } = OWNER) {
   const api: BackendChannelsApi = {
     groups: vi.fn(async () =>
       groups([account("f1", "FEISHU", { displayName: "Shop helper" })], [account("w1", "WECHAT", { loginPeerId: "wx-owner" })]),
@@ -88,10 +98,20 @@ async function mountPage(overrides: Partial<BackendChannelsApi> = {}) {
     disconnect: vi.fn(async () => undefined),
     approvePeer: vi.fn(async (id: string) => peer(id, "f1", { status: "APPROVED" })),
     rejectPeer: vi.fn(async (id: string) => peer(id, "f1", { status: "REJECTED" })),
+    assignedPeers: vi.fn(async () => []),
+    assignees: vi.fn(async () => [
+      { id: "sub-1", name: "Lin", email: "lin@example.com" },
+      { id: "sub-2", name: null, email: "kai@example.com" },
+    ]),
+    assignPeer: vi.fn(async (id: string, userId: string | null) =>
+      peer(id, "f1", { status: "APPROVED", displayName: "Mia", assignedUserId: userId, assigneeName: userId ? "Lin" : null, assignedExplicitly: true }),
+    ),
+    renamePeer: vi.fn(async (id: string, name: string | null) => peer(id, "f1", { status: "APPROVED", displayName: name })),
+    renameAccount: vi.fn(async (id: string, name: string | null) => account(id, "FEISHU", { displayName: name })),
     ...overrides,
   };
   const store = createBackendChannelsStore();
-  const controller = new BackendChannelsController({ store, api, reportError: () => {} });
+  const controller = new BackendChannelsController({ store, api, viewer, reportError: () => {} });
   const view = render(
     <BackendChannelsServices store={store} controller={controller}>
       <BackendChannelsPageView />
@@ -332,5 +352,168 @@ describe("BackendChannelsPage", () => {
     await waitFor(() => expect(api.disconnect).toHaveBeenCalledWith("f1"));
     await waitFor(() => expect((api.groups as ReturnType<typeof vi.fn>).mock.calls.length).toBe(2));
     unmount();
+  });
+  describe("who is who", () => {
+    it("lets the owner rename an account and a contact, updating what is shown", async () => {
+      const user = userEvent.setup();
+      const { api, unmount } = await mountPage();
+      const card = within(screen.getByTestId("account-f1"));
+      await user.click(card.getByRole("button", { name: /Rename: Shop helper/ }));
+      const field = card.getByLabelText("Account name");
+      await user.clear(field);
+      await user.type(field, "Front desk");
+      await user.click(card.getByRole("button", { name: "Save" }));
+      expect(api.renameAccount).toHaveBeenCalledWith("f1", "Front desk");
+      await waitFor(() => expect(card.getByText("Front desk")).toBeTruthy());
+
+      const row = within(screen.getByTestId("peer-p2"));
+      await user.click(row.getByRole("button", { name: /Rename: Mia/ }));
+      const contactField = row.getByLabelText("Contact name");
+      await user.clear(contactField);
+      await user.type(contactField, "Mia Chen");
+      await user.click(row.getByRole("button", { name: "Save" }));
+      expect(api.renamePeer).toHaveBeenCalledWith("p2", "Mia Chen");
+      unmount();
+    });
+
+    it("clears a name when it is saved blank", async () => {
+      const user = userEvent.setup();
+      const { api, unmount } = await mountPage();
+      const row = within(screen.getByTestId("peer-p2"));
+      await user.click(row.getByRole("button", { name: /Rename: Mia/ }));
+      await user.clear(row.getByLabelText("Contact name"));
+      await user.click(row.getByRole("button", { name: "Save" }));
+      expect(api.renamePeer).toHaveBeenCalledWith("p2", null);
+      unmount();
+    });
+
+    it("assigns a Feishu contact only after the owner confirms that a new chat starts", async () => {
+      const user = userEvent.setup();
+      const { api, store, unmount } = await mountPage();
+      const select = screen.getByTestId("assignee-p2") as HTMLSelectElement;
+      expect(select.value).toBe("");
+      expect(within(select).getByRole("option", { name: "Main account (you)" })).toBeTruthy();
+      expect(within(select).getByRole("option", { name: "kai@example.com" })).toBeTruthy();
+
+      await user.selectOptions(select, "sub-1");
+      expect(api.assignPeer).not.toHaveBeenCalled();
+      expect(screen.getByText(/A new, empty chat starts for this contact/)).toBeTruthy();
+      await user.click(screen.getByRole("button", { name: "Assign" }));
+      expect(api.assignPeer).toHaveBeenCalledWith("p2", "sub-1");
+      await waitFor(() => expect(store.groups[0].accounts[0].peers.find((p) => p.id === "p2")?.assigneeName).toBe("Lin"));
+      unmount();
+    });
+
+    it("does nothing when the owner cancels the confirmation", async () => {
+      const user = userEvent.setup();
+      const { api, unmount } = await mountPage();
+      await user.selectOptions(screen.getByTestId("assignee-p2"), "sub-1");
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+      expect(api.assignPeer).not.toHaveBeenCalled();
+      expect((screen.getByTestId("assignee-p2") as HTMLSelectElement).value).toBe("");
+      unmount();
+    });
+
+    it("clears an assignment on a Feishu contact", async () => {
+      const user = userEvent.setup();
+      const { api, unmount } = await mountPage({
+        peers: vi.fn(async (accountId: string) =>
+          accountId === "f1" ? [peer("p2", "f1", { status: "APPROVED", assignedUserId: "sub-1", assigneeName: "Lin", assignedExplicitly: true })] : [],
+        ),
+      });
+      await user.selectOptions(screen.getByTestId("assignee-p2"), "");
+      expect(screen.getByText(/answered as an unassigned contact/)).toBeTruthy();
+      await user.click(screen.getByRole("button", { name: "Assign" }));
+      expect(api.assignPeer).toHaveBeenCalledWith("p2", null);
+      unmount();
+    });
+
+    it("tells the owner that assigning a WeChat contact also changes the bot's manager, and reloads the accounts", async () => {
+      const user = userEvent.setup();
+      const { api, unmount } = await mountPage({
+        peers: vi.fn(async (accountId: string) =>
+          accountId === "w1"
+            ? [peer("p3", "w1", { status: "APPROVED", source: "OWNER_SCAN", assignedUserId: "owner-1", assigneeName: "Boss" })]
+            : [],
+        ),
+        assignPeer: vi.fn(async (id: string, userId: string | null) =>
+          peer(id, "w1", { status: "APPROVED", assignedUserId: userId, assigneeName: "Lin", assignedExplicitly: true }),
+        ),
+      });
+      const wechat = within(screen.getByTestId("account-w1"));
+      expect(wechat.getByText(/also makes that person the bot’s manager/)).toBeTruthy();
+      // The bot's single contact is always someone's: there is no "unassigned" choice.
+      expect(within(screen.getByTestId("assignee-p3")).queryByRole("option", { name: "Unassigned" })).toBeNull();
+      await user.selectOptions(screen.getByTestId("assignee-p3"), "sub-1");
+      expect(screen.getByText(/Lin will also manage this WeChat bot/)).toBeTruthy();
+      const before = (api.groups as ReturnType<typeof vi.fn>).mock.calls.length;
+      await user.click(screen.getByRole("button", { name: "Assign" }));
+      await waitFor(() => expect((api.groups as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(before));
+      expect(api.assignPeer).toHaveBeenCalledWith("p3", "sub-1");
+      unmount();
+    });
+
+    it("shows a refused assignment without losing the list", async () => {
+      const user = userEvent.setup();
+      const { unmount } = await mountPage({
+        assignPeer: vi.fn(async () => {
+          throw new Error("Only the owner can assign");
+        }),
+      });
+      await user.selectOptions(screen.getByTestId("assignee-p2"), "sub-1");
+      await user.click(screen.getByRole("button", { name: "Assign" }));
+      await waitFor(() => expect(screen.getByText("Only the owner can assign")).toBeTruthy());
+      expect(screen.getByTestId("peer-p2")).toBeTruthy();
+      unmount();
+    });
+
+    it("shows a member only what is assigned to them, read-only, with the account it writes to", async () => {
+      const assigned = [
+        peer("p9", "f9", {
+          status: "APPROVED",
+          displayName: "Ana",
+          platform: "FEISHU",
+          channelAccountName: "Sales bot",
+          assignedUserId: "sub-1",
+          assigneeName: "Lin",
+          assignedExplicitly: true,
+        }),
+      ];
+      const { api, unmount } = await mountPage(
+        {
+          groups: vi.fn(async () => groups([], [])),
+          assignedPeers: vi.fn(async () => assigned),
+        },
+        { userId: "sub-1", isOwner: false },
+      );
+      const mine = within(screen.getByTestId("assigned-to-me"));
+      const row = within(mine.getByTestId("peer-p9"));
+      expect(row.getByText("Ana")).toBeTruthy();
+      expect(mine.getByTestId("peer-p9").textContent).toContain("Sales bot");
+      expect(screen.getByTestId("assignee-text-p9").textContent).toBe("Assigned to Lin");
+      expect(row.queryByRole("button")).toBeNull();
+      expect(screen.queryByTestId("assignee-p9")).toBeNull();
+      expect(api.assignees).not.toHaveBeenCalled();
+      unmount();
+    });
+
+    it("shows a member an empty note when nothing is assigned, and does not list contacts twice", async () => {
+      const { unmount } = await mountPage(
+        {
+          groups: vi.fn(async () => groups([account("f1", "FEISHU", { managerUserId: "sub-1" })], [])),
+          peers: vi.fn(async () => [peer("p2", "f1", { status: "APPROVED", assignedUserId: "sub-1", assigneeName: "Lin", assignedExplicitly: true })]),
+          assignedPeers: vi.fn(async () => [
+            peer("p2", "f1", { status: "APPROVED", assignedUserId: "sub-1", assigneeName: "Lin", assignedExplicitly: true }),
+          ]),
+        },
+        { userId: "sub-1", isOwner: false },
+      );
+      expect(screen.getAllByTestId("peer-p2")).toHaveLength(1);
+      expect(within(screen.getByTestId("assigned-to-me")).getByText("No contact is assigned to you yet.")).toBeTruthy();
+      // The member manages this account, so renaming is offered; assigning is not.
+      expect(within(screen.getByTestId("account-f1")).getAllByRole("button", { name: /Rename/ }).length).toBeGreaterThan(0);
+      expect(screen.queryByTestId("assignee-p2")).toBeNull();
+      unmount();
+    });
   });
 });

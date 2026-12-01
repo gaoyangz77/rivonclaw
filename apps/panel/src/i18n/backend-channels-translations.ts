@@ -75,6 +75,34 @@ export const backendChannelsTranslations = {
       "reject": "Reject",
       "block": "Stop access"
     },
+    "assign": {
+      "label": "Belongs to",
+      "unassigned": "Unassigned",
+      "mainAccount": "Main account (you)",
+      "assignedTo": "Assigned to {{name}}",
+      "assignedByDefault": "{{name}} (default)",
+      "manager": "Manager: {{name}}",
+      "unassignedHint": "Still answered, as an unassigned contact.",
+      "wechatHint": "A WeChat bot has one contact. Assigning it also makes that person the bot’s manager.",
+      "mine": "Assigned to you",
+      "mineEmpty": "No contact is assigned to you yet.",
+      "confirm": {
+        "title": "Assign this contact?",
+        "messageAssign": "{{contact}} will belong to {{name}}. A new, empty chat starts for this contact; the earlier chat stays as history.",
+        "messageAssignWechat": "{{contact}} will belong to {{name}}, and {{name}} will also manage this WeChat bot. A new, empty chat starts for this contact; the earlier chat stays as history.",
+        "messageClear": "{{contact}} will belong to no one and will be answered as an unassigned contact. A new, empty chat starts for this contact; the earlier chat stays as history.",
+        "confirm": "Assign",
+        "cancel": "Cancel"
+      }
+    },
+    "edit": {
+      "rename": "Rename",
+      "save": "Save",
+      "cancel": "Cancel",
+      "hint": "Up to {{max}} characters. Leave it empty to use the default name.",
+      "accountName": "Account name",
+      "contactName": "Contact name"
+    },
     "feishu": {
       "title": "Connect a Feishu app",
       "appId": "App ID",
@@ -192,6 +220,34 @@ export const backendChannelsTranslations = {
       "approve": "批准",
       "reject": "拒绝",
       "block": "停止其访问"
+    },
+    "assign": {
+      "label": "归属",
+      "unassigned": "未指派",
+      "mainAccount": "主账号(我)",
+      "assignedTo": "已指派给 {{name}}",
+      "assignedByDefault": "{{name}}(默认)",
+      "manager": "管理者:{{name}}",
+      "unassignedHint": "仍会收到回复,按“未指派联系人”处理。",
+      "wechatHint": "一个微信机器人只有一个联系人。指派后,这个人也会成为机器人的管理者。",
+      "mine": "指派给我的联系人",
+      "mineEmpty": "还没有联系人指派给你。",
+      "confirm": {
+        "title": "指派这位联系人?",
+        "messageAssign": "{{contact}} 将归属于 {{name}}。这位联系人会开始一段全新的空白对话,之前的对话作为历史保留。",
+        "messageAssignWechat": "{{contact}} 将归属于 {{name}},{{name}} 也会成为这个微信机器人的管理者。这位联系人会开始一段全新的空白对话,之前的对话作为历史保留。",
+        "messageClear": "{{contact}} 将不再归属于任何人,并按“未指派联系人”回复。这位联系人会开始一段全新的空白对话,之前的对话作为历史保留。",
+        "confirm": "指派",
+        "cancel": "取消"
+      }
+    },
+    "edit": {
+      "rename": "改名",
+      "save": "保存",
+      "cancel": "取消",
+      "hint": "最多 {{max}} 个字。留空则使用默认名称。",
+      "accountName": "账号名称",
+      "contactName": "联系人名称"
     },
     "feishu": {
       "title": "连接飞书应用",
@@ -311,6 +367,34 @@ export const backendChannelsTranslations = {
       "reject": "Ablehnen",
       "block": "Zugriff beenden"
     },
+    "assign": {
+      "label": "Gehört zu",
+      "unassigned": "Nicht zugewiesen",
+      "mainAccount": "Hauptkonto (Sie)",
+      "assignedTo": "Zugewiesen an {{name}}",
+      "assignedByDefault": "{{name}} (Standard)",
+      "manager": "Verwalter: {{name}}",
+      "unassignedHint": "Wird trotzdem beantwortet, als nicht zugewiesener Kontakt.",
+      "wechatHint": "Ein WeChat-Bot hat einen Kontakt. Mit der Zuweisung wird diese Person auch Verwalter des Bots.",
+      "mine": "Ihnen zugewiesen",
+      "mineEmpty": "Ihnen ist noch kein Kontakt zugewiesen.",
+      "confirm": {
+        "title": "Diesen Kontakt zuweisen?",
+        "messageAssign": "{{contact}} gehört dann zu {{name}}. Für diesen Kontakt beginnt ein neuer, leerer Chat; der bisherige Chat bleibt als Verlauf erhalten.",
+        "messageAssignWechat": "{{contact}} gehört dann zu {{name}}, und {{name}} verwaltet auch diesen WeChat-Bot. Für diesen Kontakt beginnt ein neuer, leerer Chat; der bisherige Chat bleibt als Verlauf erhalten.",
+        "messageClear": "{{contact}} gehört dann zu niemandem und wird als nicht zugewiesener Kontakt beantwortet. Für diesen Kontakt beginnt ein neuer, leerer Chat; der bisherige Chat bleibt als Verlauf erhalten.",
+        "confirm": "Zuweisen",
+        "cancel": "Abbrechen"
+      }
+    },
+    "edit": {
+      "rename": "Umbenennen",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "hint": "Höchstens {{max}} Zeichen. Leer lassen, um den Standardnamen zu verwenden.",
+      "accountName": "Kontoname",
+      "contactName": "Kontaktname"
+    },
     "feishu": {
       "title": "Feishu-App verbinden",
       "appId": "App-ID",
@@ -428,6 +512,34 @@ export const backendChannelsTranslations = {
       "approve": "Aprobar",
       "reject": "Rechazar",
       "block": "Quitar acceso"
+    },
+    "assign": {
+      "label": "Pertenece a",
+      "unassigned": "Sin asignar",
+      "mainAccount": "Cuenta principal (usted)",
+      "assignedTo": "Asignado a {{name}}",
+      "assignedByDefault": "{{name}} (predeterminado)",
+      "manager": "Responsable: {{name}}",
+      "unassignedHint": "Se le sigue respondiendo, como contacto sin asignar.",
+      "wechatHint": "Un bot de WeChat tiene un solo contacto. Al asignarlo, esa persona también pasa a ser la responsable del bot.",
+      "mine": "Asignados a usted",
+      "mineEmpty": "Todavía no tiene contactos asignados.",
+      "confirm": {
+        "title": "¿Asignar este contacto?",
+        "messageAssign": "{{contact}} pasará a pertenecer a {{name}}. Para este contacto empieza un chat nuevo y vacío; el chat anterior se conserva como historial.",
+        "messageAssignWechat": "{{contact}} pasará a pertenecer a {{name}}, y {{name}} también será responsable de este bot de WeChat. Para este contacto empieza un chat nuevo y vacío; el chat anterior se conserva como historial.",
+        "messageClear": "{{contact}} dejará de pertenecer a nadie y se le responderá como contacto sin asignar. Para este contacto empieza un chat nuevo y vacío; el chat anterior se conserva como historial.",
+        "confirm": "Asignar",
+        "cancel": "Cancelar"
+      }
+    },
+    "edit": {
+      "rename": "Renombrar",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "hint": "Hasta {{max}} caracteres. Déjelo vacío para usar el nombre predeterminado.",
+      "accountName": "Nombre de la cuenta",
+      "contactName": "Nombre del contacto"
     },
     "feishu": {
       "title": "Conectar una app de Feishu",
@@ -547,6 +659,34 @@ export const backendChannelsTranslations = {
       "reject": "Refuser",
       "block": "Retirer l’accès"
     },
+    "assign": {
+      "label": "Appartient à",
+      "unassigned": "Non attribué",
+      "mainAccount": "Compte principal (vous)",
+      "assignedTo": "Attribué à {{name}}",
+      "assignedByDefault": "{{name}} (par défaut)",
+      "manager": "Responsable : {{name}}",
+      "unassignedHint": "Il reçoit quand même des réponses, comme contact non attribué.",
+      "wechatHint": "Un bot WeChat n’a qu’un contact. L’attribuer rend aussi cette personne responsable du bot.",
+      "mine": "Attribués à vous",
+      "mineEmpty": "Aucun contact ne vous est encore attribué.",
+      "confirm": {
+        "title": "Attribuer ce contact ?",
+        "messageAssign": "{{contact}} appartiendra à {{name}}. Une nouvelle conversation vide commence pour ce contact ; l’ancienne reste dans l’historique.",
+        "messageAssignWechat": "{{contact}} appartiendra à {{name}}, et {{name}} sera aussi responsable de ce bot WeChat. Une nouvelle conversation vide commence pour ce contact ; l’ancienne reste dans l’historique.",
+        "messageClear": "{{contact}} n’appartiendra plus à personne et recevra des réponses comme contact non attribué. Une nouvelle conversation vide commence pour ce contact ; l’ancienne reste dans l’historique.",
+        "confirm": "Attribuer",
+        "cancel": "Annuler"
+      }
+    },
+    "edit": {
+      "rename": "Renommer",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "hint": "{{max}} caractères au maximum. Laissez vide pour utiliser le nom par défaut.",
+      "accountName": "Nom du compte",
+      "contactName": "Nom du contact"
+    },
     "feishu": {
       "title": "Connecter une application Feishu",
       "appId": "App ID",
@@ -664,6 +804,34 @@ export const backendChannelsTranslations = {
       "approve": "Setujui",
       "reject": "Tolak",
       "block": "Cabut akses"
+    },
+    "assign": {
+      "label": "Milik",
+      "unassigned": "Belum ditugaskan",
+      "mainAccount": "Akun utama (Anda)",
+      "assignedTo": "Ditugaskan ke {{name}}",
+      "assignedByDefault": "{{name}} (bawaan)",
+      "manager": "Pengelola: {{name}}",
+      "unassignedHint": "Tetap dibalas, sebagai kontak yang belum ditugaskan.",
+      "wechatHint": "Satu bot WeChat hanya punya satu kontak. Menugaskannya juga menjadikan orang itu pengelola bot.",
+      "mine": "Ditugaskan ke Anda",
+      "mineEmpty": "Belum ada kontak yang ditugaskan ke Anda.",
+      "confirm": {
+        "title": "Tugaskan kontak ini?",
+        "messageAssign": "{{contact}} akan menjadi milik {{name}}. Obrolan baru yang kosong dimulai untuk kontak ini; obrolan sebelumnya tetap tersimpan sebagai riwayat.",
+        "messageAssignWechat": "{{contact}} akan menjadi milik {{name}}, dan {{name}} juga akan mengelola bot WeChat ini. Obrolan baru yang kosong dimulai untuk kontak ini; obrolan sebelumnya tetap tersimpan sebagai riwayat.",
+        "messageClear": "{{contact}} tidak akan menjadi milik siapa pun dan dibalas sebagai kontak yang belum ditugaskan. Obrolan baru yang kosong dimulai untuk kontak ini; obrolan sebelumnya tetap tersimpan sebagai riwayat.",
+        "confirm": "Tugaskan",
+        "cancel": "Batal"
+      }
+    },
+    "edit": {
+      "rename": "Ganti nama",
+      "save": "Simpan",
+      "cancel": "Batal",
+      "hint": "Maksimal {{max}} karakter. Kosongkan untuk memakai nama bawaan.",
+      "accountName": "Nama akun",
+      "contactName": "Nama kontak"
     },
     "feishu": {
       "title": "Hubungkan aplikasi Feishu",
@@ -783,6 +951,34 @@ export const backendChannelsTranslations = {
       "reject": "Rifiuta",
       "block": "Revoca l’accesso"
     },
+    "assign": {
+      "label": "Appartiene a",
+      "unassigned": "Non assegnato",
+      "mainAccount": "Account principale (tu)",
+      "assignedTo": "Assegnato a {{name}}",
+      "assignedByDefault": "{{name}} (predefinito)",
+      "manager": "Responsabile: {{name}}",
+      "unassignedHint": "Riceve comunque risposta, come contatto non assegnato.",
+      "wechatHint": "Un bot WeChat ha un solo contatto. Assegnarlo rende anche quella persona responsabile del bot.",
+      "mine": "Assegnati a te",
+      "mineEmpty": "Nessun contatto ti è ancora stato assegnato.",
+      "confirm": {
+        "title": "Assegnare questo contatto?",
+        "messageAssign": "{{contact}} apparterrà a {{name}}. Per questo contatto inizia una nuova chat vuota; la chat precedente resta nella cronologia.",
+        "messageAssignWechat": "{{contact}} apparterrà a {{name}}, e {{name}} gestirà anche questo bot WeChat. Per questo contatto inizia una nuova chat vuota; la chat precedente resta nella cronologia.",
+        "messageClear": "{{contact}} non apparterrà a nessuno e riceverà risposta come contatto non assegnato. Per questo contatto inizia una nuova chat vuota; la chat precedente resta nella cronologia.",
+        "confirm": "Assegna",
+        "cancel": "Annulla"
+      }
+    },
+    "edit": {
+      "rename": "Rinomina",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "hint": "Al massimo {{max}} caratteri. Lascia vuoto per usare il nome predefinito.",
+      "accountName": "Nome dell’account",
+      "contactName": "Nome del contatto"
+    },
     "feishu": {
       "title": "Collega un’app Feishu",
       "appId": "App ID",
@@ -900,6 +1096,34 @@ export const backendChannelsTranslations = {
       "approve": "อนุมัติ",
       "reject": "ปฏิเสธ",
       "block": "เพิกถอนสิทธิ์"
+    },
+    "assign": {
+      "label": "เป็นของ",
+      "unassigned": "ยังไม่ได้มอบหมาย",
+      "mainAccount": "บัญชีหลัก (คุณ)",
+      "assignedTo": "มอบหมายให้ {{name}}",
+      "assignedByDefault": "{{name}} (ค่าเริ่มต้น)",
+      "manager": "ผู้ดูแล: {{name}}",
+      "unassignedHint": "ยังตอบกลับตามปกติ โดยถือเป็นผู้ติดต่อที่ยังไม่ได้มอบหมาย",
+      "wechatHint": "บอท WeChat มีผู้ติดต่อเพียงคนเดียว การมอบหมายจะทำให้คนนั้นเป็นผู้ดูแลบอทด้วย",
+      "mine": "มอบหมายให้คุณ",
+      "mineEmpty": "ยังไม่มีผู้ติดต่อที่มอบหมายให้คุณ",
+      "confirm": {
+        "title": "มอบหมายผู้ติดต่อนี้?",
+        "messageAssign": "{{contact}} จะเป็นของ {{name}} ผู้ติดต่อนี้จะเริ่มแชตใหม่ที่ว่างเปล่า ส่วนแชตเดิมยังเก็บไว้เป็นประวัติ",
+        "messageAssignWechat": "{{contact}} จะเป็นของ {{name}} และ {{name}} จะดูแลบอท WeChat นี้ด้วย ผู้ติดต่อนี้จะเริ่มแชตใหม่ที่ว่างเปล่า ส่วนแชตเดิมยังเก็บไว้เป็นประวัติ",
+        "messageClear": "{{contact}} จะไม่เป็นของใคร และจะถูกตอบกลับในฐานะผู้ติดต่อที่ยังไม่ได้มอบหมาย ผู้ติดต่อนี้จะเริ่มแชตใหม่ที่ว่างเปล่า ส่วนแชตเดิมยังเก็บไว้เป็นประวัติ",
+        "confirm": "มอบหมาย",
+        "cancel": "ยกเลิก"
+      }
+    },
+    "edit": {
+      "rename": "เปลี่ยนชื่อ",
+      "save": "บันทึก",
+      "cancel": "ยกเลิก",
+      "hint": "ไม่เกิน {{max}} ตัวอักษร เว้นว่างไว้เพื่อใช้ชื่อเริ่มต้น",
+      "accountName": "ชื่อบัญชี",
+      "contactName": "ชื่อผู้ติดต่อ"
     },
     "feishu": {
       "title": "เชื่อมต่อแอป Feishu",

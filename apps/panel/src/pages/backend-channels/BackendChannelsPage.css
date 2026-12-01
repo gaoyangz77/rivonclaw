@@ -79,3 +79,21 @@
   border-radius: var(--tk-v1-radius-4);
   background: var(--color-bg);
 }
+
+.backend-channels-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  flex-wrap: wrap;
+}
+
+.backend-channels-name-form {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tk-v1-space-2);
+  flex-wrap: wrap;
+}
+
+.backend-channels-assignee {
+  min-width: 12rem;
+}

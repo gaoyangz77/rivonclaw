@@ -1,5 +1,5 @@
 import { applySnapshot, cast, types, type Instance } from "mobx-state-tree";
-import type { BackendChannelAccount, BackendChannelGroup, BackendChannelPeer } from "../../../api/backend-channels.js";
+import type { BackendChannelAccount, ChannelAssignee, BackendChannelGroup, BackendChannelPeer } from "../../../api/backend-channels.js";
 
 /**
  * State of the backend channels page (ADR-123 decisions 12 and 13).
@@ -11,11 +11,18 @@ import type { BackendChannelAccount, BackendChannelGroup, BackendChannelPeer } f
 
 const PLATFORMS = ["FEISHU", "WECHAT"] as const;
 
-const PeerModel = types.model("BackendChannelPeer", {
-  id: types.identifier,
+const peerProps = {
   channelAccountId: types.string,
+  platform: types.enumeration("BackendChannelPeerPlatform", [...PLATFORMS]),
+  channelAccountName: types.maybeNull(types.string),
   peerId: types.string,
+  /** The name the owner gave this recipient. */
   displayName: types.maybeNull(types.string),
+  /** The person it belongs to, in effect (null: unassigned). */
+  assignedUserId: types.maybeNull(types.string),
+  assigneeName: types.maybeNull(types.string),
+  /** False when the assignee is the default (a WeChat bot's manager) rather than a choice. */
+  assignedExplicitly: types.boolean,
   status: types.enumeration("BackendChannelPeerStatus", ["PENDING", "APPROVED", "REJECTED"]),
   source: types.enumeration("BackendChannelPeerSource", ["OWNER_SCAN", "FIRST_MESSAGE", "DESKTOP_IMPORT"]),
   requestPreview: types.maybeNull(types.string),
@@ -23,7 +30,15 @@ const PeerModel = types.model("BackendChannelPeer", {
   decidedAt: types.maybeNull(types.string),
   lastInboundAt: types.maybeNull(types.string),
   chatSessionId: types.maybeNull(types.string),
-});
+};
+
+const PeerModel = types.model("BackendChannelPeer", { id: types.identifier, ...peerProps });
+
+/**
+ * A recipient in the member's "assigned to me" list. A separate model with a plain id: the same
+ * recipient can also sit under a managed account, and identifiers must stay unique in one tree.
+ */
+const AssignedPeerModel = types.model("BackendAssignedChannelPeer", { id: types.string, ...peerProps });
 
 const AccountModel = types
   .model("BackendChannelAccount", {
@@ -44,6 +59,9 @@ const AccountModel = types
     lastInboundAt: types.maybeNull(types.string),
     pausedUntil: types.maybeNull(types.string),
     contactPolicy: types.enumeration("BackendChannelContactPolicy", ["OPEN", "APPROVAL"]),
+    /** The person who manages the connection (on WeChat, whoever its recipient is assigned to). */
+    managerUserId: types.string,
+    managerName: types.maybeNull(types.string),
     createdAt: types.string,
     peers: types.array(PeerModel),
   })
@@ -78,6 +96,19 @@ const WechatLoginModel = types.model("BackendWechatLogin", {
   verifying: false,
 });
 
+/** A person of the account a recipient can be assigned to. */
+const AssigneeModel = types.model("BackendChannelAssignee", {
+  id: types.identifier,
+  name: types.maybeNull(types.string),
+  email: types.string,
+});
+
+/** Who is looking: an owner (the main account) manages everything; a member sees what is theirs. */
+const ViewerModel = types.model("BackendChannelsViewer", {
+  userId: types.string,
+  isOwner: types.boolean,
+});
+
 export type ChannelsPhase = "loading" | "ready" | "disabled" | "failed";
 
 export const BackendChannelsStore = types
@@ -87,8 +118,26 @@ export const BackendChannelsStore = types
     /** The last failure of a refresh or an action, as the person reads it. */
     error: types.maybeNull(types.string),
     login: types.maybeNull(WechatLoginModel),
+    viewer: types.maybeNull(ViewerModel),
+    /** Sub-accounts an owner can assign recipients to. Empty for a member. */
+    assignees: types.array(AssigneeModel),
+    /** A member's recipients, across the accounts they do not necessarily manage. Empty for an owner. */
+    assignedPeers: types.array(AssignedPeerModel),
   })
   .views((self) => ({
+    get isOwner() {
+      return self.viewer?.isOwner ?? false;
+    },
+    /** Whether the viewer may rename this account and its recipients: the owner, or the account's manager. */
+    canManageAccount(accountId: string) {
+      if (!self.viewer) return false;
+      if (self.viewer.isOwner) return true;
+      for (const group of self.groups) {
+        const account = group.accounts.find((candidate) => candidate.id === accountId);
+        if (account) return account.managerUserId === self.viewer.userId;
+      }
+      return false;
+    },
     /** One account, or undefined. Look it up again for each use: a refresh replaces the nodes. */
     accountById(accountId: string) {
       for (const group of self.groups) {
@@ -125,7 +174,11 @@ export const BackendChannelsStore = types
         self.error = error;
       },
       /** Replace the whole list with the Backend's answer: accounts and their contacts. */
-      applyGroups(groups: readonly BackendChannelGroup[], peersByAccount: ReadonlyMap<string, readonly BackendChannelPeer[]>) {
+      applyGroups(
+        groups: readonly BackendChannelGroup[],
+        peersByAccount: ReadonlyMap<string, readonly BackendChannelPeer[]>,
+        extras: { assignedPeers: readonly BackendChannelPeer[]; assignees: readonly ChannelAssignee[] },
+      ) {
         applySnapshot(
           self.groups,
           groups.map((group) => ({
@@ -133,11 +186,28 @@ export const BackendChannelsStore = types
             accounts: group.accounts.map((account) => accountSnapshot(account, peersByAccount.get(account.id) ?? [])),
           })),
         );
+        applySnapshot(self.assignedPeers, extras.assignedPeers.map(peerSnapshot));
+        applySnapshot(
+          self.assignees,
+          extras.assignees.map(({ id, name, email }) => ({ id, name: name ?? null, email })),
+        );
         self.phase = "ready";
+      },
+      setViewer(viewer: { userId: string; isOwner: boolean } | null) {
+        self.viewer = viewer ? cast(viewer) : null;
       },
       applyPeer(peer: BackendChannelPeer) {
         const existing = findPeer(peer.id);
         if (existing) applySnapshot(existing, peerSnapshot(peer));
+        const assigned = self.assignedPeers.find((candidate) => candidate.id === peer.id);
+        if (assigned) applySnapshot(assigned, peerSnapshot(peer));
+      },
+      /** Take an account's own fields from the Backend's answer; its contacts stay as they are. */
+      applyAccount(account: BackendChannelAccount) {
+        const existing = self.accountById(account.id);
+        if (!existing) return;
+        const { id: _id, peers: _peers, ...fields } = accountSnapshot(account, []);
+        Object.assign(existing, fields);
       },
       setLogin(login: { loginId: string; qrcodeUrl: string; state?: string; message?: string | null } | null) {
         self.login = login
@@ -161,8 +231,13 @@ function peerSnapshot(peer: BackendChannelPeer) {
   return {
     id: peer.id,
     channelAccountId: peer.channelAccountId,
+    platform: peer.platform,
+    channelAccountName: peer.channelAccountName ?? null,
     peerId: peer.peerId,
     displayName: peer.displayName ?? null,
+    assignedUserId: peer.assignedUserId ?? null,
+    assigneeName: peer.assigneeName ?? null,
+    assignedExplicitly: peer.assignedExplicitly,
     status: peer.status,
     source: peer.source,
     requestPreview: peer.requestPreview ?? null,
@@ -185,6 +260,8 @@ function accountSnapshot(account: BackendChannelAccount, peers: readonly Backend
     lastInboundAt: account.lastInboundAt ?? null,
     pausedUntil: account.pausedUntil ?? null,
     contactPolicy: account.contactPolicy,
+    managerUserId: account.managerUserId,
+    managerName: account.managerName ?? null,
     createdAt: account.createdAt,
     peers: peers.map(peerSnapshot),
   };

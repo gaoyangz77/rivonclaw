@@ -12,7 +12,7 @@ describe("Backend channels GraphQL documents", () => {
   it("validate against the current Backend schema", () => {
     const schema = buildSchema(readFileSync(resolve(process.cwd(), "../../server/backend/schema.graphql"), "utf8"));
     const all = Object.entries(documents).filter((entry): entry is [string, DocumentNode] => isDocumentNode(entry[1]));
-    expect(all.length).toBe(8);
+    expect(all.length).toBe(13);
     const failures: string[] = [];
     for (const [name, document] of all) {
       for (const error of validate(schema, document, specifiedRules.filter((rule) => rule !== NoUnusedFragmentsRule))) {
