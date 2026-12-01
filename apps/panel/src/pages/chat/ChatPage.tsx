@@ -3,6 +3,11 @@ import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { useRuntimeStatus } from "../../store/RuntimeStatusProvider.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import {
+  completeOnboardingMilestone,
+  consumeOnboardingWizard,
+  useOnboardingState,
+} from "../../lib/onboarding-state.js";
 import { TkModal as Modal } from "../../components/design-system/index.js";
 import { ChatStoreProvider, useChatStore, useChatController } from "./ChatStoreProvider.js";
 import { ChatPreferenceStoreProvider } from "./ChatPreferenceStoreProvider.js";
@@ -49,6 +54,7 @@ const ChatPageInner = observer(function ChatPageInner() {
 
   // --- Chat examples (feature-level settings, not session state) ---
   const examples = useChatExamples();
+  const onboarding = useOnboardingState();
 
   // Active session is guaranteed by controller constructor (Change C)
   const session = store.activeSession!;
@@ -158,6 +164,41 @@ const ChatPageInner = observer(function ChatPageInner() {
     controller.sendMessage(draft, session.thinkingLevel, entityStore);
   }
 
+  const isStreaming = runId !== null;
+
+  const triggerStoreDiagnosisPrompt = useCallback(
+    (prompt: string) => {
+      consumeOnboardingWizard("chat-diagnosis");
+      completeOnboardingMilestone("chatDiagnosisDone");
+      session.setDraft(prompt);
+      if (
+        connectionState === "connected" &&
+        controller.gatewayClient &&
+        entityStore.providerKeys.length > 0 &&
+        !isStreaming
+      ) {
+        controller.sendMessage(prompt, session.thinkingLevel, entityStore);
+      }
+    },
+    [connectionState, controller, entityStore, isStreaming, session],
+  );
+
+  useEffect(() => {
+    if (onboarding.pendingWizard !== "chat-diagnosis") return;
+    const defaultPrompt =
+      examples.storeDiagnosis.prompts[0]?.prompt ??
+      t("onboardingModules.chatDiagCheckupPrompt", {
+        shopName: examples.storeDiagnosis.shopName ?? t("common.brandName"),
+      });
+    triggerStoreDiagnosisPrompt(defaultPrompt);
+  }, [
+    examples.storeDiagnosis.prompts,
+    examples.storeDiagnosis.shopName,
+    onboarding.pendingWizard,
+    t,
+    triggerStoreDiagnosisPrompt,
+  ]);
+
   function handleStop() {
     controller.stopRun();
   }
@@ -180,7 +221,6 @@ const ChatPageInner = observer(function ChatPageInner() {
   // --- Derived render state ---
   const visibleMessages = messages.slice(Math.max(0, messages.length - visibleCount));
   const showHistoryEnd = allFetched && visibleCount >= messages.length && messages.length > 0;
-  const isStreaming = runId !== null;
   const totalTokens = session.totalTokens;
   const contextWindow = session.contextTokens ?? null;
   const sessionsWithRecipientAliases = entityStore.sessionTabsWithRecipientAliases(
@@ -244,8 +284,10 @@ const ChatPageInner = observer(function ChatPageInner() {
           chatExamplesExpanded={examples.chatExamplesExpanded}
           resolvedExamples={examples.resolvedExamples}
           overriddenKeys={new Set(Object.keys(examples.customExamples))}
+          storeDiagnosis={examples.storeDiagnosis}
           onToggleExpanded={examples.toggleExpanded}
           onSelectExample={(text) => session.setDraft(text)}
+          onSelectStorePrompt={triggerStoreDiagnosisPrompt}
           onEditExample={(key, currentText) => {
             examples.beginEdit(key, currentText);
           }}

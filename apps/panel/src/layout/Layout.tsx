@@ -17,6 +17,7 @@ import { TkWorkspaceTabs, type TkWorkspaceTabItem } from "../components/design-s
 import { buildSidebarNavigationItems, selectSidebarRoutes } from "./sidebar-navigation.js";
 import { OfficeShutter } from "../components/office/OfficeShutter.js";
 import { useOfficeShutter } from "../components/office/useOfficeShutter.js";
+import { OnboardingChecklistBar } from "../components/onboarding/OnboardingChecklistBar.js";
 import { useTutorial } from "../tutorial/TutorialProvider.js";
 import { useMediaQuery } from "../hooks/useMediaQuery.js";
 
@@ -274,7 +275,10 @@ export const Layout = observer(function Layout({
               closeLabel={t("workspace.closeTab")}
               dirtyLabel={t("workspace.unsaved")}
             />}
-            <main>{children}</main>
+            <main>
+              <OnboardingChecklistBar onNavigate={onNavigate} />
+              {children}
+            </main>
           </div>
         </div>
       </OfficeShutter>

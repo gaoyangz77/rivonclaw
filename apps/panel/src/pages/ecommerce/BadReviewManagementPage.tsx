@@ -6,10 +6,12 @@ import {
   TkAlert,
   TkBadge,
   TkButton,
+  TkEmptyState,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
 } from "../../components/design-system/index.js";
+import { ModuleNuxBanner } from "../../components/onboarding/ModuleNuxBanner.js";
 import { DownloadIcon } from "../../components/icons.js";
 import { useToast } from "../../components/Toast.js";
 import { openPanelRoute } from "../../lib/open-route.js";
@@ -114,6 +116,10 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
     );
   }
 
+  const firstReview = badReview.rows[0];
+  const showReassuringEmpty =
+    badReview.loaded && !badReview.error && badReview.rows.length === 0;
+
   return (
     <TkPageFrame className="bad-review-page">
       <TkPageHeader
@@ -164,6 +170,15 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
           </>
         }
       />
+      <ModuleNuxBanner
+        moduleKey="badReview"
+        title={t("onboardingModules.badReviewGuideTitle")}
+        badgeLabel={t("onboardingModules.badReviewGuideBadge")}
+        badgeTone="success"
+        description={t("onboardingModules.badReviewGuideDesc")}
+        ctaLabel={firstReview ? t("onboardingModules.aiSuggestionBtn") : undefined}
+        onCtaClick={firstReview ? () => badReview.selectReview(firstReview.id) : undefined}
+      />
       <TkAlert tone="info">{t("ecommerce.badReview.coverageNotice")}</TkAlert>
       <BadReviewFilters />
       {badReview.error ? (
@@ -185,7 +200,22 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
         </TkAlert>
       ) : null}
       <div data-tutorial-id="bad-review-table">
-        <BadReviewTable onStart={startFollowUp} onOpenConversation={openConversation} />
+        {showReassuringEmpty ? (
+          <TkPanel variant="subtle" padding="lg" data-testid="bad-review-reassuring-empty">
+            <TkEmptyState
+              eyebrow={t("onboardingModules.badReviewGuideBadge")}
+              title={t("onboardingModules.badReviewEmptyCleanTitle")}
+              description={t("onboardingModules.badReviewEmptyCleanDesc")}
+              action={
+                <TkButton variant="secondary" size="sm" onClick={() => setImportOpen(true)}>
+                  {t("ecommerce.badReview.importButton")}
+                </TkButton>
+              }
+            />
+          </TkPanel>
+        ) : (
+          <BadReviewTable onStart={startFollowUp} onOpenConversation={openConversation} />
+        )}
       </div>
       <BadReviewDetailModal onStart={startFollowUp} onOpenConversation={openConversation} />
       <BadReviewImportModal isOpen={importOpen} onClose={() => setImportOpen(false)} />

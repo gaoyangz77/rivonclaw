@@ -30,10 +30,12 @@ import { TkConfirmDialog as ConfirmDialog } from "../../components/design-system
 import { TkModal as Modal } from "../../components/design-system/index.js";
 import { useToast } from "../../components/Toast.js";
 import {
+  TkAlert,
   TkButton,
   TkInfoTip,
   TkInteractiveTableRow,
   TkBadge,
+  TkModal,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
@@ -41,6 +43,15 @@ import {
   TkTableFrame,
   usePrivacyMode,
 } from "../../components/design-system/index.js";
+import { AffiliateQuickstartWizard } from "../../components/onboarding/AffiliateQuickstartWizard.js";
+import {
+  consumeOnboardingWizard,
+  dismissModuleGuide,
+  useOnboardingState,
+} from "../../lib/onboarding-state.js";
+import { hostSupports } from "../../host/index.js";
+import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import { useMyDeviceId } from "./hooks/useDeviceBinding.js";
 import {
   shopDisplayLabel,
   shopSelectSearchTerms,
@@ -587,6 +598,14 @@ export function paginateCampaigns<T>(
   return items.slice(start, start + safePageSize);
 }
 
+function QuickstartDeviceIdBridge({ onDeviceId }: { onDeviceId: (id: string | null) => void }) {
+  const deviceId = useMyDeviceId();
+  useEffect(() => {
+    onDeviceId(deviceId);
+  }, [deviceId, onDeviceId]);
+  return null;
+}
+
 export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const workspaceTab = useWorkspaceTab();
   const { t, i18n } = useTranslation();
@@ -596,7 +615,25 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   // are refused by the Backend for a BD, so they are never requested for one.
   const access = useAffiliateAccess();
   const searchCampaignsAllowed = affiliateAccessMaySearchCampaigns(access);
+  const onboardingState = useOnboardingState();
+  const entityStore = useEntityStore();
+  const [myDeviceId, setMyDeviceId] = useState<string | null>(null);
+  const [quickstartOpen, setQuickstartOpen] = useState(false);
   const [wizardOpen, setWizardOpen] = useState(false);
+
+  let csBridgeSupported = false;
+  try {
+    csBridgeSupported = hostSupports("csBridge");
+  } catch {
+    csBridgeSupported = false;
+  }
+
+  useEffect(() => {
+    if (onboardingState.pendingWizard === "affiliate") {
+      consumeOnboardingWizard("affiliate");
+      setQuickstartOpen(true);
+    }
+  }, [onboardingState.pendingWizard]);
   const [wizardStep, setWizardStep] = useState(1);
   const [form, setForm] = useState<CampaignForm>(emptyForm);
   // Inline errors on the targets step appear only once the seller has tried
@@ -1880,6 +1917,31 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
           </div>
         }
       />
+
+      {!onboardingState.milestones.affiliateQuickstartDone &&
+        !onboardingState.dismissedModuleGuides.affiliate && (
+          <TkAlert
+            tone="info"
+            className="affiliate-quickstart-nux-banner"
+            title={t("onboardingAffiliate.bannerTitle")}
+            actions={
+              <div className="affiliate-quickstart-nux-actions">
+                <TkButton variant="primary" size="sm" onClick={() => setQuickstartOpen(true)}>
+                  {t("onboardingAffiliate.bannerCta")}
+                </TkButton>
+                <TkButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => dismissModuleGuide("affiliate")}
+                >
+                  {t("onboardingAffiliate.bannerDismiss")}
+                </TkButton>
+              </div>
+            }
+          >
+            {t("onboardingAffiliate.bannerDescription")}
+          </TkAlert>
+        )}
 
       <section
         className="affiliate-campaign-command-strip"
@@ -4262,6 +4324,32 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         cancelLabel={t("common.cancel")}
         confirmVariant="danger"
       />
+      <TkModal
+        isOpen={quickstartOpen}
+        onClose={() => setQuickstartOpen(false)}
+        title={t("onboardingAffiliate.wizardTitle")}
+        maxWidth={1080}
+        portal
+      >
+        {quickstartOpen && csBridgeSupported && (
+          <QuickstartDeviceIdBridge onDeviceId={setMyDeviceId} />
+        )}
+        <AffiliateQuickstartWizard
+          shops={shops}
+          shopModels={entityStore.shops ?? []}
+          myDeviceId={myDeviceId}
+          defaultContactEmail={
+            latestShopSellerContactEmail(campaignPortfolio, shops[0]?.id ?? "") ||
+            entityStore.currentUser?.email ||
+            ""
+          }
+          onCampaignCreated={(campaignId) => {
+            setSelectedCampaignId(campaignId);
+            void Promise.all([campaignsQuery.refetch(), campaignPortfolioQuery.refetch()]);
+          }}
+          onClose={() => setQuickstartOpen(false)}
+        />
+      </TkModal>
     </AffiliatePageFrame>
   );
 });

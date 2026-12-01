@@ -40,6 +40,12 @@ import { SessionExpiredDialog } from "./components/modals/SessionExpiredDialog.j
 import { DesktopCloseoutGate } from "./components/closeout/DesktopCloseoutGate.js";
 import { useToast } from "./components/Toast.js";
 import { useProductCategoryWarmup } from "./hooks/useProductCategoryWarmup.js";
+import {
+  getOnboardingStateSnapshot,
+  hydrateOnboardingState,
+  setOnboardingAutoOpened,
+  useOnboardingState,
+} from "./lib/onboarding-state.js";
 
 /** A page with a dialog open is not left: by a tab switch, or by the browser's Back and Forward. */
 function tabSwitchAllowed(): boolean {
@@ -86,6 +92,9 @@ export const App = observer(function App() {
   const [activeAnnouncement, setActiveAnnouncement] = useState<ActiveAnnouncement | null>(null);
   const [changelogEntries, setChangelogEntries] = useState<ChangelogEntry[]>([]);
   const [currentVersion, setCurrentVersion] = useState("");
+  const [onboardingHydrated, setOnboardingHydrated] = useState(false);
+  const [welcomeDestination, setWelcomeDestination] = useState<string | null>(null);
+  const onboardingState = useOnboardingState();
   const impressedAnnouncementKeys = useRef(new Set<string>());
   const dirtyTabsRef = useRef<Set<string>>(new Set());
   const lostDraftsRef = useRef(0);
@@ -99,6 +108,16 @@ export const App = observer(function App() {
       entityStore.clearAuth();
     };
     return getHost().auth.onSessionExpired(handler);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void hydrateOnboardingState().finally(() => {
+      if (!cancelled) setOnboardingHydrated(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Primitives, not the MST node: the user node is replaced on every `me`
@@ -189,6 +208,37 @@ export const App = observer(function App() {
     navigate(authDestination);
     setAuthDestination(null);
   }, [workspaceController.ready, currentUserId, authDestination, navigate]);
+
+  useEffect(() => {
+    if (!workspaceController.ready || !welcomeDestination) return;
+    const destination = welcomeDestination;
+    setWelcomeDestination(null);
+    navigate(destination);
+  }, [workspaceController.ready, welcomeDestination, navigate]);
+
+  const shopsLoaded = entityStore.shopLifecycle.status === "ready";
+  const shopCount = entityStore.shops.length;
+  const suppressOnboardingModals = currentPath === "/onboarding" || shopCount === 0;
+
+  useEffect(() => {
+    if (showWelcome !== false) return;
+    if (!workspaceController.ready || !onboardingHydrated) return;
+    if (!currentUserId || !currentUserIsOwner) return;
+    if (!shopsLoaded || shopCount > 0) return;
+    if (onboardingState.onboardingAutoOpened) return;
+    setOnboardingAutoOpened(true);
+    navigate("/onboarding");
+  }, [
+    showWelcome,
+    workspaceController.ready,
+    onboardingHydrated,
+    currentUserId,
+    currentUserIsOwner,
+    shopsLoaded,
+    shopCount,
+    onboardingState.onboardingAutoOpened,
+    navigate,
+  ]);
 
   const markTabDirty = useCallback((id: string, dirty: boolean) => {
     setDirtyTabs((previous) => {
@@ -387,7 +437,7 @@ export const App = observer(function App() {
 
   useEffect(() => {
     if (!activeAnnouncement) return;
-    if (showWhatsNew || showTelemetryConsent) return;
+    if (showWhatsNew || showTelemetryConsent || suppressOnboardingModals) return;
     if (impressedAnnouncementKeys.current.has(activeAnnouncement.key)) return;
     impressedAnnouncementKeys.current.add(activeAnnouncement.key);
     trackEvent("announcement.impression", {
@@ -396,7 +446,7 @@ export const App = observer(function App() {
       category: activeAnnouncement.category,
       templateFormat: activeAnnouncement.template.format,
     });
-  }, [activeAnnouncement, showWhatsNew, showTelemetryConsent]);
+  }, [activeAnnouncement, showWhatsNew, showTelemetryConsent, suppressOnboardingModals]);
 
   // Track initial page view when main app mounts (not during the welcome page)
   useEffect(() => {
@@ -405,9 +455,15 @@ export const App = observer(function App() {
     }
   }, [workspaceController.ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  function handleWelcomeComplete() {
+  function handleWelcomeComplete(targetPath?: string) {
     setShowWelcome(false);
-    navigate("/");
+    const destination =
+      typeof targetPath === "string"
+        ? targetPath
+        : getOnboardingStateSnapshot().demoModeActive
+          ? "/onboarding"
+          : "/";
+    setWelcomeDestination(destination);
   }
 
   async function recordAnnouncementEvent(
@@ -710,18 +766,23 @@ export const App = observer(function App() {
         <SessionExpiredDialog />
         {hostSupports("desktopCloseout") && <DesktopCloseoutGate />}
         <WhatsNewModal
-          isOpen={showWhatsNew}
+          isOpen={showWhatsNew && !suppressOnboardingModals}
           onClose={() => setShowWhatsNew(false)}
           entries={changelogEntries}
           currentVersion={currentVersion}
         />
         <TelemetryConsentModal
-          isOpen={showTelemetryConsent && !showWhatsNew}
+          isOpen={showTelemetryConsent && !showWhatsNew && !suppressOnboardingModals}
           onClose={() => setShowTelemetryConsent(false)}
         />
         <AnnouncementModal
           announcement={activeAnnouncement}
-          isOpen={!!activeAnnouncement && !showWhatsNew && !showTelemetryConsent}
+          isOpen={
+            !!activeAnnouncement &&
+            !showWhatsNew &&
+            !showTelemetryConsent &&
+            !suppressOnboardingModals
+          }
           onClose={dismissActiveAnnouncement}
           onBackdropClose={temporarilyHideActiveAnnouncement}
           onAction={handleAnnouncementAction}

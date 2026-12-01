@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import {
@@ -10,7 +10,20 @@ import {
   TkPanelFooter,
   TkPanelHeader,
 } from "../../components/design-system/index.js";
-import { AgentChatProvider, useAgentChatStore } from "./AgentChatProvider.js";
+import {
+  StoreDiagnosticPromptStrip,
+  useStoreDiagnosticPrompts,
+} from "../../components/onboarding/ModuleNuxBanner.js";
+import {
+  completeOnboardingMilestone,
+  consumeOnboardingWizard,
+  useOnboardingState,
+} from "../../lib/onboarding-state.js";
+import {
+  AgentChatProvider,
+  useAgentChatController,
+  useAgentChatStore,
+} from "./AgentChatProvider.js";
 import { ChannelBadge, ChannelReadOnlyNotice } from "./components/ChannelBadge.js";
 import { ChatComposer } from "./components/ChatComposer.js";
 import { FilePreviewModal } from "./components/FilePreviewModal.js";
@@ -22,6 +35,9 @@ import "./AgentChatPage.css";
 export const AgentChatPageView = observer(function AgentChatPageView() {
   const { t } = useTranslation();
   const store = useAgentChatStore();
+  const controller = useAgentChatController();
+  const onboarding = useOnboardingState();
+  const storeDiagnosis = useStoreDiagnosticPrompts();
   // UI-only state: which file is open, and whether the chat list covers the page on a narrow screen.
   const [previewing, setPreviewing] = useState<{ path: string; name: string } | null>(null);
   const [listOpen, setListOpen] = useState(false);
@@ -30,6 +46,36 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
   const channel = store.activeChannel;
   const error = store.error;
   const errorDetail = store.errorDetail;
+
+  const handleStorePrompt = useCallback(
+    async (prompt: string) => {
+      consumeOnboardingWizard("chat-diagnosis");
+      completeOnboardingMilestone("chatDiagnosisDone");
+      if (store.activeChannel) {
+        await controller.newChat();
+      }
+      if (!store.activeRun && !store.hasUploadsInFlight) {
+        await controller.send(prompt);
+      }
+    },
+    [controller, store],
+  );
+
+  useEffect(() => {
+    if (onboarding.pendingWizard !== "chat-diagnosis") return;
+    const defaultPrompt =
+      storeDiagnosis.prompts[0]?.prompt ??
+      t("onboardingModules.chatDiagCheckupPrompt", {
+        shopName: storeDiagnosis.shopName ?? t("common.brandName"),
+      });
+    void handleStorePrompt(defaultPrompt);
+  }, [
+    handleStorePrompt,
+    onboarding.pendingWizard,
+    storeDiagnosis.prompts,
+    storeDiagnosis.shopName,
+    t,
+  ]);
 
   return (
     <TkPageFrame layout="workspace" className={`agent-chat${listOpen ? " agent-chat-list-open" : ""}`}>
@@ -47,7 +93,10 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
           }
         />
         <TkPanelBody scroll className="agent-chat-messages">
-          <MessageList onPreview={(path, name) => setPreviewing({ path, name })} />
+          <MessageList
+            onPreview={(path, name) => setPreviewing({ path, name })}
+            onSelectStorePrompt={(prompt) => void handleStorePrompt(prompt)}
+          />
         </TkPanelBody>
         <TkPanelFooter align="end" className="agent-chat-footer">
           {error && (
@@ -63,6 +112,18 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
               {errorDetail}
             </TkAlert>
           )}
+          {!channel &&
+          storeDiagnosis.shopName &&
+          storeDiagnosis.prompts.length > 0 &&
+          store.messages.length > 0 &&
+          !store.activeRun ? (
+            <StoreDiagnosticPromptStrip
+              shopName={storeDiagnosis.shopName}
+              isDemo={storeDiagnosis.isDemo}
+              prompts={storeDiagnosis.prompts}
+              onSelectPrompt={(prompt) => void handleStorePrompt(prompt)}
+            />
+          ) : null}
           {channel ? <ChannelReadOnlyNotice channel={channel} /> : <ChatComposer />}
         </TkPanelFooter>
       </TkPanel>

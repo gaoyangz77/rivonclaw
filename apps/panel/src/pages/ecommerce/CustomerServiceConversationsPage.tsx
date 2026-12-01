@@ -33,6 +33,17 @@ import {
 import { shopFollowsUpManually } from "../../lib/bad-review.js";
 import { csSummaryErrorKey } from "../../lib/cs-one-shot-error.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import { useRuntimeStatus } from "../../store/RuntimeStatusProvider.js";
+import {
+  consumeOnboardingWizard,
+  dismissModuleGuide,
+  useOnboardingState,
+} from "../../lib/onboarding-state.js";
+import {
+  CustomerServiceQuickstartWizard,
+  type ApolloLikeClient,
+  type QuickstartShopHandle,
+} from "../../components/onboarding/CustomerServiceQuickstartWizard.js";
 import { badReviewStatusLabel } from "./bad-review-labels.js";
 import { MarkdownMessage } from "../../components/markdown/MarkdownMessage.js";
 import { RemoteMediaImage } from "../../components/images/RemoteMediaImage.js";
@@ -67,7 +78,7 @@ import {
   TkTabs,
 } from "../../components/design-system/index.js";
 import type { TkTabItem } from "../../components/design-system/index.js";
-import type { Instance } from "mobx-state-tree";
+import { getEnv, type Instance } from "mobx-state-tree";
 import type {
   CustomerServiceWorkspaceModel,
   ConversationAiFilter,
@@ -179,11 +190,27 @@ function CustomerServiceRemoteImageMessage({
   );
 }
 
-export const CustomerServiceConversationsPage = observer(function ConversationsPage() {
+function resolveWorkspaceApolloClient(workspace: unknown): ApolloLikeClient | null {
+  try {
+    const env = getEnv<{ apolloClient?: ApolloLikeClient }>(workspace as never);
+    return env?.apolloClient ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export const CustomerServiceConversationsPage = observer(function ConversationsPage({
+  onNavigate,
+}: {
+  onNavigate?: (path: string) => void;
+} = {}) {
   const { t, i18n } = useTranslation();
   const { showToast } = useToast();
   const entityStore = useEntityStore();
+  const runtimeStatus = useRuntimeStatus();
+  const onboardingState = useOnboardingState();
   const workspace = entityStore.customerServiceWorkspace;
+  const [quickstartOpen, setQuickstartOpen] = useState(false);
   const [conversationDetailsOpen, setConversationDetailsOpen] = useState(false);
   const [openConversationOrderKey, setOpenConversationOrderKey] = useState<string | null>(null);
   const conversationOrderOpen =
@@ -216,6 +243,25 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
   const user = entityStore.currentUser;
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
   const shops = entityStore.shops;
+  const isDemoMode = onboardingState.demoModeActive && shops.length === 0;
+  const quickstartShop =
+    ((workspace.conversationShopId
+      ? shops.find((candidate) => candidate.id === workspace.conversationShopId)
+      : null) ??
+      shops.find((candidate) => candidate.services?.customerService?.enabled) ??
+      shops.find((candidate) => candidate.authStatus === "AUTHORIZED") ??
+      shops[0] ??
+      null) as unknown as QuickstartShopHandle | null;
+  const workspaceApolloClient = resolveWorkspaceApolloClient(workspace);
+  const channelAccountCount =
+    ((entityStore as { channelAccounts?: unknown[] }).channelAccounts ?? []).length;
+
+  useEffect(() => {
+    if (onboardingState.pendingWizard !== "cs") return;
+    if (consumeOnboardingWizard("cs") === "cs") {
+      setQuickstartOpen(true);
+    }
+  }, [onboardingState.pendingWizard]);
   // A Desktop run needs a local provider key; on the web host the backend runs on the cloud model.
   const hasActiveLlmProvider = entityStore.providerKeys.some((key) => key.isDefault);
   const canRunAi = !hostSupports("csBridge") || hasActiveLlmProvider;
@@ -542,7 +588,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
     );
   }
 
-  if (!user) {
+  if (!user && !isDemoMode) {
     return (
       <TkPageFrame>
         <TkPanel>
@@ -819,6 +865,26 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         title={t("ecommerce.customerServiceWorkspace.conversationsPageTitle")}
         actions={conversationFilterControls}
       />
+
+      {!onboardingState.milestones.csQuickstartDone &&
+        !onboardingState.dismissedModuleGuides.cs && (
+        <TkPanel variant="subtle" padding="sm" className="cs-nux-page-banner">
+          <div className="cs-nux-page-banner-row">
+            <div className="cs-nux-page-banner-copy">
+              <strong>{t("onboardingCs.bannerTitle")}</strong>
+              <span>{t("onboardingCs.bannerDescription")}</span>
+            </div>
+            <div className="cs-nux-page-banner-actions">
+              <TkButton variant="primary" size="sm" onClick={() => setQuickstartOpen(true)}>
+                {t("onboardingCs.bannerCta")}
+              </TkButton>
+              <TkButton variant="ghost" size="sm" onClick={() => dismissModuleGuide("cs")}>
+                {t("onboardingCs.bannerDismiss")}
+              </TkButton>
+            </div>
+          </div>
+        </TkPanel>
+      )}
 
       <TkPanel as="section" padding="none" clip className="cs-workspace-panel">
         {conversationAdvancedFiltersOpen ? (
@@ -1538,6 +1604,27 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         conversation={reviewModalConversation}
         onClose={() => setReviewModalConversation(null)}
         shopLabel={shopLabel}
+      />
+      <CustomerServiceQuickstartWizard
+        isOpen={quickstartOpen}
+        onClose={() => setQuickstartOpen(false)}
+        shop={quickstartShop}
+        isDemo={isDemoMode}
+        myDeviceId={runtimeStatus.deviceId || null}
+        channelAccountCount={channelAccountCount}
+        apolloClient={workspaceApolloClient}
+        onOpenChannels={() => {
+          if (onNavigate) {
+            onNavigate("/connections/channels");
+          } else {
+            window.dispatchEvent(
+              new CustomEvent("rivonclaw:open-route", {
+                detail: { path: "/connections/channels" },
+              }),
+            );
+          }
+        }}
+        onNotify={(message, tone) => showToast(message, tone)}
       />
     </TkPageFrame>
   );

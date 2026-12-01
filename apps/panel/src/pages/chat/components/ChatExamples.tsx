@@ -1,19 +1,27 @@
 import { useTranslation } from "react-i18next";
+import {
+  StoreDiagnosticPromptStrip,
+  type StoreDiagnosticContext,
+} from "../../../components/onboarding/ModuleNuxBanner.js";
 
 export interface ChatExamplesProps {
   chatExamplesExpanded: boolean;
   resolvedExamples: Record<string, string>;
   overriddenKeys: Set<string>;
+  storeDiagnosis?: StoreDiagnosticContext;
   onToggleExpanded: () => void;
   onSelectExample: (text: string) => void;
+  onSelectStorePrompt?: (prompt: string) => void;
   onEditExample: (key: string, currentText: string) => void;
 }
 
 export function ChatExamples({
   chatExamplesExpanded,
   resolvedExamples,
+  storeDiagnosis,
   onToggleExpanded,
   onSelectExample,
+  onSelectStorePrompt,
   onEditExample,
 }: ChatExamplesProps) {
   const { t } = useTranslation();
@@ -39,6 +47,14 @@ export function ChatExamples({
       </button>
       {chatExamplesExpanded && (
         <>
+          {storeDiagnosis?.shopName && storeDiagnosis.prompts.length > 0 && onSelectStorePrompt ? (
+            <StoreDiagnosticPromptStrip
+              shopName={storeDiagnosis.shopName}
+              isDemo={storeDiagnosis.isDemo}
+              prompts={storeDiagnosis.prompts}
+              onSelectPrompt={onSelectStorePrompt}
+            />
+          ) : null}
           <div className="chat-examples-title">{t("chat.examplesTitle")}</div>
           <div className="chat-examples-grid">
             {(

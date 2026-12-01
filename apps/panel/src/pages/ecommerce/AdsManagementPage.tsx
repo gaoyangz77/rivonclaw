@@ -6,6 +6,7 @@ import { TkConfirmDialog as ConfirmDialog } from "../../components/design-system
 import { TkModal as Modal } from "../../components/design-system/index.js";
 import {
   TkBadge,
+  TkMetric,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
@@ -15,6 +16,7 @@ import {
   TkTableFrame,
   type TkBadgeTone,
 } from "../../components/design-system/index.js";
+import { ModuleNuxBanner } from "../../components/onboarding/ModuleNuxBanner.js";
 import {
   AdsIcon,
   CheckIcon,
@@ -405,6 +407,56 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
           </div>
         }
       />
+
+      <ModuleNuxBanner
+        moduleKey="ads"
+        title={t("onboardingModules.adsGuideTitle")}
+        badgeLabel={t("onboardingModules.adsReadOnlyBadge")}
+        badgeTone="success"
+        description={t("onboardingModules.adsGuideDesc")}
+        ctaLabel={advertisers.length === 0 ? t("onboardingModules.adsConnectBtn") : undefined}
+        onCtaClick={advertisers.length === 0 ? () => void handleConnectBusiness() : undefined}
+        ctaLoading={oauthLoading}
+        ctaDisabled={oauthLoading || oauthWaiting}
+      />
+
+      {advertisers.length > 0 ? (
+        <TkPanel
+          variant="framed"
+          padding="md"
+          className="module-ads-health-panel"
+          data-testid="ads-7d-health-strip"
+        >
+          <div className="module-ads-health-top">
+            <span className="module-ads-health-title">
+              {t("onboardingModules.adsHealthStripTitle")}
+            </span>
+            <TkBadge tone="success" dot>
+              {t("onboardingModules.adsReadOnlyBadge")}
+            </TkBadge>
+          </div>
+          <div className="module-ads-health-grid">
+            <TkMetric
+              label={t("onboardingModules.adsHealthAuthorizedLabel")}
+              value={`${authorizedAdvertisers.length} / ${advertisers.length}`}
+            />
+            <TkMetric
+              label={t("onboardingModules.adsHealthGmvMaxShopsLabel")}
+              value={`${coveredShopCount} / ${shops.length}`}
+            />
+            <TkMetric
+              label={t("onboardingModules.adsHealthSyncLabel")}
+              value={
+                attentionAdvertisers.length === 0
+                  ? t("onboardingModules.adsHealthHealthyValue")
+                  : t("onboardingModules.adsHealthAttentionValue", {
+                      count: attentionAdvertisers.length,
+                    })
+              }
+            />
+          </div>
+        </TkPanel>
+      ) : null}
 
       <div className="ads-summary-strip ads-summary-strip-five" data-tutorial-id="ads-summary">
         <TkPanel padding="sm" className="ads-summary-item">

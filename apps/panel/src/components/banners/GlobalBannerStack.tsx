@@ -47,7 +47,9 @@ export const GlobalBannerStack = observer(function GlobalBannerStack({
   }, [showToast, t]);
 
   const hasActiveLlmProvider = entityStore.providerKeys.some((key) => key.isDefault);
-  const showLlmUnavailableBanner = Boolean(user) && !authChecking && !hasActiveLlmProvider;
+  const shopsCount = entityStore.shops?.length ?? 0;
+  const showLlmUnavailableBanner =
+    Boolean(user) && !authChecking && !hasActiveLlmProvider && shopsCount > 0;
 
   // A gateway that cannot start is the root cause of every downstream
   // disconnect, so its own reason replaces the generic CS bridge warning.

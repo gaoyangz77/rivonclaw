@@ -253,7 +253,10 @@ export function useShopDiagnosticSnapshot(options: UseShopDiagnosticSnapshotOpti
     const badReviewPage =
       badReviewsRes.status === "fulfilled" ? badReviewsRes.value.data?.page : null;
 
-    const afterSaleItems = afterSalePage?.items ?? [];
+    const productItems = Array.isArray(rawProducts) ? rawProducts : [];
+    const sampleItems = Array.isArray(samplePage?.items) ? samplePage.items : [];
+    const afterSaleItems = Array.isArray(afterSalePage?.items) ? afterSalePage.items : [];
+    const badReviewItems = Array.isArray(badReviewPage?.items) ? badReviewPage.items : [];
     const urgentAfterSaleCount = afterSaleItems.filter((item) =>
       isWithinHours(item.sellerActionDeadline, URGENT_AFTER_SALE_WINDOW_MS),
     ).length;
@@ -262,8 +265,8 @@ export function useShopDiagnosticSnapshot(options: UseShopDiagnosticSnapshotOpti
       shopId: targetShopId,
       shopName: targetShopName,
       region: targetShopRegion,
-      syncedProductCount: rawProducts.length,
-      products: rawProducts.map((product) => ({
+      syncedProductCount: productItems.length,
+      products: productItems.map((product) => ({
         productId: product.productId,
         title: product.title ?? product.productId,
         coverImage: product.coverImage ?? null,
@@ -272,15 +275,18 @@ export function useShopDiagnosticSnapshot(options: UseShopDiagnosticSnapshotOpti
       })),
       unreadInquiryCount: csCounts?.pending ?? 0,
       escalatedInquiryCount: csCounts?.escalated ?? 0,
-      pendingSampleCount: samplePage?.openCount ?? samplePage?.items.length ?? 0,
+      pendingSampleCount: samplePage?.openCount ?? sampleItems.length,
       expiringSoonSampleCount: samplePage?.expiringSoonCount ?? 0,
-      sampleApplications: (samplePage?.items ?? []).map((row) => ({
+      sampleApplications: sampleItems.map((row) => ({
         id: row.id,
         creatorName: row.creatorName ?? row.creatorUsername ?? row.creatorRelationshipId,
         creatorUsername: row.creatorUsername ?? "",
         creatorAvatarUrl: row.creatorAvatarUrl ?? null,
         productTitle:
-          row.productTitle ?? row.sampleApplication.skuName ?? row.sampleApplication.productId ?? "",
+          row.productTitle ??
+          row.sampleApplication?.skuName ??
+          row.sampleApplication?.productId ??
+          "",
         followerCount: null,
         avgVideoViews: row.creatorAverageVideoViews ?? null,
         gmv30dUsd: row.creatorGmv?.amount ?? null,
@@ -289,7 +295,7 @@ export function useShopDiagnosticSnapshot(options: UseShopDiagnosticSnapshotOpti
       })),
       pendingAfterSaleCount: afterSalePage?.totalCount ?? afterSaleItems.length,
       urgentAfterSaleCount,
-      recentBadReviewCount: badReviewPage?.totalCount ?? badReviewPage?.items.length ?? 0,
+      recentBadReviewCount: badReviewPage?.totalCount ?? badReviewItems.length,
       partialErrors,
     };
 

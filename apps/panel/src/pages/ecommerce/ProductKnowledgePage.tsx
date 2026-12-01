@@ -1,14 +1,16 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { useLazyQuery, useMutation, useQuery } from "@apollo/client/react";
+import { useApolloClient, useLazyQuery, useMutation, useQuery } from "@apollo/client/react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { CheckIcon, EcommerceIcon, RefreshIcon, ShopIcon } from "../../components/icons.js";
 import { ProductCard } from "../../components/ecommerce/ProductCard.js";
+import { ModuleNuxBanner } from "../../components/onboarding/ModuleNuxBanner.js";
 import { TkConfirmDialog as ConfirmDialog } from "../../components/design-system/index.js";
 import { TkModal as Modal } from "../../components/design-system/index.js";
 import { useToast } from "../../components/Toast.js";
 import {
+  TkButton,
   TkInteractiveTableRow,
   TkPanel,
   TkPrivate,
@@ -16,6 +18,7 @@ import {
   usePrivacyMode,
 } from "../../components/design-system/index.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import { DEMO_STORE_FIXTURE, useOnboardingState } from "../../lib/onboarding-state.js";
 import {
   useWorkspaceTab,
   useWorkspaceViewId,
@@ -25,6 +28,7 @@ import { isBusinessDeveloperOnly } from "../../lib/permission-scope.js";
 import { shopDisplayLabel } from "../../lib/shop-display.js";
 import { MASKED_NAME_PLACEHOLDER } from "../../lib/privacy-placeholder.js";
 import { formatLocalizedDateTime } from "../../lib/format-datetime.js";
+import { ECOMMERCE_SEARCH_PRODUCTS_QUERY } from "../../api/shops-queries.js";
 import {
   ARCHIVE_PRODUCT_KNOWLEDGE_MUTATION,
   CREATE_PRODUCT_KNOWLEDGE_MUTATION,
@@ -108,11 +112,42 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+function buildFourSectionMarkdownCard(params: {
+  title: string;
+  priceLabel?: string | null;
+  category?: string | null;
+  coreBenefits?: string;
+  targetAudience?: string;
+  creatorFaq?: string;
+  forbiddenClaims?: string;
+}) {
+  const benefits =
+    params.coreBenefits ||
+    `- ${params.title}${params.priceLabel ? ` (${params.priceLabel})` : ""}${params.category ? ` · ${params.category}` : ""}\n- Highlight authentic daily use value and verified product specs for buyers & creators.`;
+  const audience =
+    params.targetAudience ||
+    `- Shoppers actively searching for ${params.title} and practical everyday results.\n- Follow packaging instructions and verify compatibility before first use.`;
+  const faq =
+    params.creatorFaq ||
+    `- **Q:** Who is ${params.title} best suited for?\n  **A:** Everyday buyers looking for dependable quality${params.priceLabel ? ` at ${params.priceLabel}` : ""}.\n- **Q:** How fast does it ship?\n  **A:** Ships per active TikTok Shop fulfillment SLA with standard tracking.`;
+  const compliance =
+    params.forbiddenClaims ||
+    `- Do not make unverified medical, permanent-cure, or guaranteed outcome claims.\n- Do not mention off-platform incentives or ask buyers to alter reviews.`;
+
+  return {
+    usageInstructionsMarkdown: `## 1. Core Selling Points\n${benefits}\n\n## 2. Target Audience & Usage\n${audience}`,
+    qaMarkdown: `## 3. Creator & Buyer FAQ\n${faq}`,
+    creativeCasesMarkdown: `## 4. Forbidden Claims & Compliance\n${compliance}`,
+  };
+}
+
 export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
   const { t, i18n } = useTranslation();
   const { showToast } = useToast();
   const privacyMode = usePrivacyMode();
+  const apolloClient = useApolloClient();
   const entityStore = useEntityStore();
+  const onboarding = useOnboardingState();
   const workspaceTab = useWorkspaceTab();
   const user = entityStore.currentUser;
   // A business developer reads Product Knowledge but does not maintain it
@@ -141,6 +176,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
   const [selectedCandidates, setSelectedCandidates] = useState<Set<string>>(new Set());
   const [linkFailures, setLinkFailures] = useState<GQL.ProductKnowledgeLinkFailure[]>([]);
   const [staleConflict, setStaleConflict] = useState(false);
+  const [generatingFromProduct, setGeneratingFromProduct] = useState(false);
 
   const listQuery = useQuery<{ productKnowledges: GQL.ProductKnowledgePage }>(
     PRODUCT_KNOWLEDGES_QUERY,
@@ -291,6 +327,122 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
           : t("common.operationFailed", { message: errorMessage(error) }),
         "error",
       );
+    }
+  }
+
+  async function handleOneClickGenerate() {
+    if (generatingFromProduct || readOnly) return;
+    const targetShop =
+      entityStore.shops.find((shop) => shop.authStatus === "AUTHORIZED") ??
+      entityStore.shops[0] ??
+      null;
+    const isDemoFallback = !targetShop && onboarding.demoModeActive;
+    if (!targetShop && !isDemoFallback) {
+      showToast(t("onboardingModules.knowledgeOneClickNoShop"), "warning");
+      return;
+    }
+
+    setGeneratingFromProduct(true);
+    try {
+      let shopIdToLink: string;
+      let productIdToLink: string;
+      let productTitle: string;
+      let sections: ReturnType<typeof buildFourSectionMarkdownCard>;
+
+      if (targetShop) {
+        const productRes = await apolloClient.query<{
+          ecommerceSearchProducts: GQL.EcomProductSummary[];
+        }>({
+          query: ECOMMERCE_SEARCH_PRODUCTS_QUERY,
+          variables: {
+            shopId: targetShop.id,
+            status: GQL.EcomProductStatus.Activate,
+            limit: 10,
+          },
+          fetchPolicy: "network-only",
+        });
+        const topProduct = productRes.data?.ecommerceSearchProducts?.[0];
+        if (!topProduct) {
+          showToast(t("onboardingModules.knowledgeOneClickNoProduct"), "warning");
+          return;
+        }
+        shopIdToLink = targetShop.id;
+        productIdToLink = topProduct.productId;
+        productTitle = topProduct.title?.trim() || topProduct.productId;
+        const priceLabel =
+          topProduct.priceMin && topProduct.priceMax && topProduct.priceMin !== topProduct.priceMax
+            ? `${topProduct.priceMin} - ${topProduct.priceMax}`
+            : topProduct.priceMin ?? topProduct.priceMax ?? null;
+        sections = buildFourSectionMarkdownCard({
+          title: productTitle,
+          priceLabel,
+        });
+      } else {
+        const demoProduct = DEMO_STORE_FIXTURE.products[0];
+        if (!demoProduct) {
+          showToast(t("onboardingModules.knowledgeOneClickNoProduct"), "warning");
+          return;
+        }
+        shopIdToLink = DEMO_STORE_FIXTURE.shopId;
+        productIdToLink = demoProduct.productId;
+        productTitle = demoProduct.title;
+        sections = buildFourSectionMarkdownCard({
+          title: demoProduct.title,
+          priceLabel: `$${demoProduct.priceUsd}`,
+          category: demoProduct.category,
+          coreBenefits: demoProduct.sellingPoints.coreBenefits,
+          targetAudience: demoProduct.sellingPoints.targetAudience,
+          creatorFaq: demoProduct.sellingPoints.creatorFaq,
+          forbiddenClaims: demoProduct.sellingPoints.forbiddenClaims,
+        });
+      }
+
+      const createdResult = await createKnowledge({
+        variables: {
+          input: {
+            name: productTitle.slice(0, 120),
+            merchantPid: null,
+            ...sections,
+          },
+        },
+      });
+      const created = createdResult.data?.createProductKnowledge;
+      if (!created) throw new Error(t("ecommerce.productKnowledge.createFailed"));
+
+      try {
+        await linkProducts({
+          variables: {
+            input: {
+              productKnowledgeId: created.id,
+              products: [{ shopId: shopIdToLink, productId: productIdToLink }],
+            },
+          },
+        });
+      } catch (linkError) {
+        if (!isDemoFallback) {
+          throw linkError;
+        }
+      }
+
+      setStatus(GQL.ProductKnowledgeStatus.Active);
+      setSearchDraft("");
+      setSearch("");
+      setOffset(0);
+      await listQuery.refetch({
+        input: {
+          status: GQL.ProductKnowledgeStatus.Active,
+          search: null,
+          offset: 0,
+          limit: PAGE_SIZE,
+        },
+      });
+      resetSelection();
+      setSelectedId(created.id);
+      showToast(t("onboardingModules.knowledgeOneClickSuccess", { productTitle }), "success");
+    } catch (error) {
+      showToast(t("common.operationFailed", { message: errorMessage(error) }), "error");
+    } finally {
+      setGeneratingFromProduct(false);
     }
   }
 
@@ -579,6 +731,26 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
         }
       />
 
+      <ModuleNuxBanner
+        moduleKey="productKnowledge"
+        title={t("onboardingModules.knowledgeGuideTitle")}
+        badgeLabel={t("onboardingModules.knowledgeGuideBadge")}
+        badgeTone="info"
+        description={t("onboardingModules.knowledgeGuideDesc")}
+        ctaLabel={
+          !readOnly && items.length === 0 && (entityStore.shops.length > 0 || onboarding.demoModeActive)
+            ? t("onboardingModules.knowledgeOneClickBtn")
+            : undefined
+        }
+        onCtaClick={
+          !readOnly && items.length === 0 && (entityStore.shops.length > 0 || onboarding.demoModeActive)
+            ? () => void handleOneClickGenerate()
+            : undefined
+        }
+        ctaLoading={generatingFromProduct}
+        ctaDisabled={generatingFromProduct}
+      />
+
       <TkPanel
         as="section"
         padding="none"
@@ -644,6 +816,19 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
             <EcommerceIcon size={28} />
             <strong>{t("ecommerce.productKnowledge.emptyTitle")}</strong>
             <span>{t("ecommerce.productKnowledge.emptyBody")}</span>
+            {!readOnly ? (
+              <TkButton
+                variant="primary"
+                loading={generatingFromProduct}
+                disabled={generatingFromProduct}
+                data-testid="product-knowledge-one-click-generate"
+                onClick={() => void handleOneClickGenerate()}
+              >
+                {generatingFromProduct
+                  ? t("onboardingModules.knowledgeOneClickGenerating")
+                  : t("onboardingModules.knowledgeOneClickBtn")}
+              </TkButton>
+            ) : null}
           </div>
         ) : (
           <TkTableFrame variant="embedded" className="product-knowledge-table-shell">
