@@ -2,6 +2,7 @@ import { CLOUD_REST_PREFIX } from "@rivonclaw/core/api-contract";
 import { observable, runInAction } from "mobx";
 import type { HostAdapter, HostCapability, HostEventName } from "../host-adapter.js";
 import { compiledAgentCapabilities, loadAgentCapabilities } from "./web-agent-features.js";
+import { apiUrl, apiWebSocketUrl } from "./web-api-origin.js";
 import { bootstrapEntities, type WebHostStore } from "./web-bootstrap.js";
 import {
   DELETION_MUTATION_MAP,
@@ -15,6 +16,7 @@ import { createWebSubscriptions } from "./web-subscriptions.js";
 
 const MODULE_ENROLLMENT_OPERATIONS = new Set(["EnrollModule", "UnenrollModule"]);
 const SIGN_IN_PATH = "/account/login";
+const GRAPHQL_PATH = "/api/graphql";
 
 export interface WebHostOptions {
   store: WebHostStore;
@@ -57,11 +59,6 @@ export function signInUrl(returnPath: string): string {
   return `${SIGN_IN_PATH}?returnPath=${encodeURIComponent(returnPath)}`;
 }
 
-function defaultWsUrl(): string {
-  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-  return `${protocol}//${window.location.host}/api/graphql`;
-}
-
 /**
  * The host for the browser build (ADR-123 decision 2). There is no Desktop:
  * GraphQL goes straight to the backend with the browser session, this host
@@ -69,7 +66,7 @@ function defaultWsUrl(): string {
  * come from backend subscriptions.
  */
 export function createWebHost(options: WebHostOptions): WebHost {
-  const graphqlUrl = options.graphqlUrl ?? "/api/graphql";
+  const graphqlUrl = options.graphqlUrl ?? apiUrl(GRAPHQL_PATH);
   const session = createWebSession({ graphqlUrl, fetchImpl: options.fetchImpl });
   const request = createGraphQLRequester({ session, graphqlUrl, fetchImpl: options.fetchImpl });
   const fetchImpl = options.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
@@ -113,7 +110,7 @@ export function createWebHost(options: WebHostOptions): WebHost {
   let bootstrap: Promise<void> = Promise.resolve();
 
   const subscriptions = createWebSubscriptions({
-    wsUrl: options.wsUrl ?? defaultWsUrl,
+    wsUrl: options.wsUrl ?? (() => apiWebSocketUrl(GRAPHQL_PATH)),
     session,
     store: options.store,
     request,
