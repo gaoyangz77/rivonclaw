@@ -143,6 +143,8 @@ export const AffiliateBusinessDeveloperModel = types.model("AffiliateBusinessDev
   // same id space as a shop's `services.affiliateService.deviceId`. Null until
   // a device is bound; absence is a real state consumers must see.
   deviceId: types.maybeNull(types.string),
+  /** Which runner serves this developer's outreach (GQL.ServiceExecutor). */
+  executor: types.optional(types.maybeNull(types.string), null),
   configRevision: types.optional(types.number, 1),
   archivedAt: types.maybeNull(types.string),
   // Null when the developer has no login. Archiving disables it; restoring

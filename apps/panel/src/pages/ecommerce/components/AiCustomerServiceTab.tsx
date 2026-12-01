@@ -147,6 +147,10 @@ export const AiCustomerServiceTab = observer(function AiCustomerServiceTab({
           shopNameSensitive={shopLabel.sensitive}
           entitlement={entitlement}
         />
+        {/* A browser has no device: the backend runner serves the shop. */}
+        {!hostSupports("csBridge") && shop.services?.customerService?.executor === "BACKEND" && (
+          <span className="form-hint">{t("ecommerce.backendExecutor.servedByCloud")}</span>
+        )}
       </section>
 
       {/* Which device runs the AI is a Desktop concept; a browser has none. */}

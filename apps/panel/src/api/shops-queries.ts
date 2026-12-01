@@ -37,6 +37,7 @@ export const SHOP_FIELDS_FRAGMENT = gql`
         businessPrompt
         runProfileId
         csDeviceId
+        executor
         escalationChannelId
         escalationRecipientId
         platformSystemPrompt
@@ -58,6 +59,7 @@ export const SHOP_FIELDS_FRAGMENT = gql`
         enabled
         runProfileId
         deviceId
+        executor
         businessPrompt
         campaignDailyCreatorOutreachLimit
         campaignDailyCreatorOutreachLimitRevision
@@ -128,6 +130,24 @@ export const UPDATE_SHOP_MUTATION = gql`
   mutation UpdateShop($id: ID!, $input: UpdateShopInput!) {
     updateShop(id: $id, input: $input) {
       ...ShopFields
+    }
+  }
+`;
+
+export const ASSIGN_SHOP_SERVICE_TO_BACKEND_MUTATION = gql`
+  ${SHOP_FIELDS_FRAGMENT}
+  mutation AssignShopServiceToBackend($shopId: ID!, $service: BackendAssignableService!) {
+    assignShopServiceToBackend(shopId: $shopId, service: $service) {
+      ...ShopFields
+    }
+  }
+`;
+
+export const VIEWER_SERVICE_EXECUTORS_QUERY = gql`
+  query ViewerServiceExecutors {
+    viewerServiceExecutors {
+      customerService
+      affiliate
     }
   }
 `;
@@ -5439,6 +5459,7 @@ export const AFFILIATE_BUSINESS_DEVELOPER_FIELDS_FRAGMENT = gql`
     preferredWhatsAppAccountBindingId
     preferredEmailAccountBindingId
     deviceId
+    executor
     escalationChannelId
     escalationRecipientId
     configRevision
@@ -5641,6 +5662,15 @@ export const WRITE_AFFILIATE_BUSINESS_DEVELOPER_MUTATION = gql`
   ${AFFILIATE_BUSINESS_DEVELOPER_FIELDS_FRAGMENT}
   mutation WriteAffiliateBusinessDeveloper($input: WriteAffiliateBusinessDeveloperInput!) {
     writeAffiliateBusinessDeveloper(input: $input) {
+      ...AffiliateBusinessDeveloperFields
+    }
+  }
+`;
+
+export const ASSIGN_AFFILIATE_BUSINESS_DEVELOPER_TO_BACKEND_MUTATION = gql`
+  ${AFFILIATE_BUSINESS_DEVELOPER_FIELDS_FRAGMENT}
+  mutation AssignAffiliateBusinessDeveloperToBackend($id: ID!) {
+    assignAffiliateBusinessDeveloperToBackend(id: $id) {
       ...AffiliateBusinessDeveloperFields
     }
   }

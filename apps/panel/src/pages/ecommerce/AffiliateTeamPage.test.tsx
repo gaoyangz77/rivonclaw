@@ -6,6 +6,10 @@ import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { GQL } from "@rivonclaw/core";
 import { describe, expect, it, vi, afterEach } from "vitest";
 import i18n from "../../i18n/index.js";
+
+vi.mock("./hooks/useServiceExecutors.js", () => ({
+  useServiceExecutors: () => ({ customerService: false, affiliate: false }),
+}));
 import {
   DeveloperEditor,
   DeveloperIntakeLimits,
@@ -158,6 +162,14 @@ describe("Affiliate business developer region editor", () => {
     expect(isDeveloperFormDirty(legacyForm, { ...developer, deviceId: null })).toBe(false);
   });
 
+  it("web: omits the outreach device so the current binding is kept", () => {
+    const form = developerFormFrom({ ...developer, executor: "BACKEND" });
+    expect(form.executor).toBe("BACKEND");
+    const input = writeDeveloperInputFrom(form, "bd-1", { includeDevice: false });
+    expect("deviceId" in input).toBe(false);
+    expect(input).toMatchObject({ id: "bd-1" });
+  });
+
   it("uses the saved mutation response as a stable dirty-state baseline", () => {
     const staleWorkspaceDeveloper = developer;
     const savedDeveloper = {
@@ -181,6 +193,7 @@ describe("Affiliate business developer region editor", () => {
           shopScopeMode: "ALL" as const,
           regions: [],
           shopIds: [],
+          executor: null,
           acceptingCreators: true,
           creatorIntakeLimitsEnabled: false,
           weeklyCreatorLimit: 100,

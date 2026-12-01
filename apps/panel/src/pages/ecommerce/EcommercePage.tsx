@@ -11,6 +11,9 @@ import type { DrawerTab } from "./ecommerce-types.js";
 import { useOAuthFlow } from "./hooks/useOAuthFlow.js";
 import { useEscalation } from "./hooks/useEscalation.js";
 import { useDeviceBinding } from "./hooks/useDeviceBinding.js";
+import { useServiceExecutors } from "./hooks/useServiceExecutors.js";
+import { hostSupports } from "../../host/index.js";
+import { backendExecutorErrorKey } from "../../lib/backend-executor-errors.js";
 import { ShopTable } from "./components/ShopTable.js";
 import { ConnectShopModal } from "../../components/ecommerce/ConnectShopModal.js";
 import { ShopDrawer } from "./components/ShopDrawer.js";
@@ -95,10 +98,15 @@ export const EcommercePage = observer(function EcommercePage() {
   const oauthFlow = useOAuthFlow();
   const escalation = useEscalation(selectedShopId, setUpgradePrompt);
   const deviceBinding = useDeviceBinding();
+  const serviceExecutors = useServiceExecutors();
 
   // ── Error handler ──
   function handleError(err: unknown, fallbackKey: string) {
-    if (hasUpgradeRequired(err)) {
+    const executorKey = backendExecutorErrorKey(err);
+    if (executorKey) {
+      setUpgradePrompt(false);
+      showToast(t(executorKey), "error");
+    } else if (hasUpgradeRequired(err)) {
       setUpgradePrompt(true);
     } else {
       setUpgradePrompt(false);
@@ -298,7 +306,21 @@ export const EcommercePage = observer(function EcommercePage() {
     try {
       const shop = shops.find((s) => s.id === shopId);
       if (!shop) throw new Error(`Shop ${shopId} not found`);
-      await shop.setCustomerServiceEnabled(!currentValue, deviceBinding.myDeviceId);
+      const enabling = !currentValue;
+      if (enabling && !hostSupports("csBridge") && shop.services?.customerService?.executor !== "DESKTOP") {
+        // A browser has no device: the backend runner serves the shop.
+        if (
+          shop.services?.customerService?.executor === "BACKEND" ||
+          serviceExecutors.customerService
+        ) {
+          await shop.enableCustomerServiceOnBackend();
+        } else {
+          showToast(t("ecommerce.backendExecutor.unavailable"), "error");
+          return;
+        }
+      } else {
+        await shop.setCustomerServiceEnabled(enabling, deviceBinding.myDeviceId);
+      }
       // If disabling CS while on the AI CS tab, switch back to overview
       if (currentValue && activeTab === "aiCustomerService") {
         setActiveTab("overview");
@@ -339,7 +361,20 @@ export const EcommercePage = observer(function EcommercePage() {
       const shop = shops.find((s) => s.id === shopId);
       if (!shop) throw new Error(`Shop ${shopId} not found`);
       const nextValue = !currentValue;
-      await shop.setAffiliateServiceEnabled(nextValue, deviceBinding.myDeviceId);
+      if (nextValue && !hostSupports("csBridge") && shop.services?.affiliateService?.executor !== "DESKTOP") {
+        // A browser has no device: the backend runner serves the shop.
+        if (
+          shop.services?.affiliateService?.executor === "BACKEND" ||
+          serviceExecutors.affiliate
+        ) {
+          await shop.enableAffiliateServiceOnBackend();
+        } else {
+          showToast(t("ecommerce.backendExecutor.unavailable"), "error");
+          return;
+        }
+      } else {
+        await shop.setAffiliateServiceEnabled(nextValue, deviceBinding.myDeviceId);
+      }
       if (!nextValue && activeTab === "affiliateManagement") {
         setActiveTab("overview");
       }

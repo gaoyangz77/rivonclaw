@@ -80,6 +80,7 @@ const developers = Array.from({ length: 35 }, (_, index) => ({
   preferredWhatsAppAccountBindingId: null,
   preferredEmailAccountBindingId: null,
   deviceId: null,
+  executor: GQL.ServiceExecutor.None,
   escalationChannelId: null,
   escalationRecipientId: null,
   configRevision: 1,

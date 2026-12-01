@@ -65,6 +65,7 @@ import {
   AFFILIATE_CREATOR_PROTECTIONS_QUERY,
   AFFILIATE_OPERATIONAL_SETTINGS_QUERY,
   ARCHIVE_AFFILIATE_BUSINESS_DEVELOPER_MUTATION,
+  ASSIGN_AFFILIATE_BUSINESS_DEVELOPER_TO_BACKEND_MUTATION,
   ASSIGN_AFFILIATE_EMAIL_ACCOUNT_MUTATION,
   ASSIGN_AFFILIATE_WHATSAPP_ACCOUNT_MUTATION,
   COMPLETE_AFFILIATE_OPERATIONAL_ONBOARDING_MUTATION,
@@ -80,6 +81,10 @@ import {
   WRITE_AFFILIATE_BUSINESS_DEVELOPER_MUTATION,
 } from "../../api/shops-queries.js";
 import { useMyDeviceId } from "./hooks/useDeviceBinding.js";
+import { useServiceExecutors } from "./hooks/useServiceExecutors.js";
+import { hostSupports } from "../../host/index.js";
+import { backendExecutorErrorKey } from "../../lib/backend-executor-errors.js";
+import { assignSavedDeveloperToBackend, runsOutreachInCloud } from "./affiliate-team-cloud-utils.js";
 import {
   fetchAllowlist,
   fetchChannelStatus,
@@ -168,6 +173,8 @@ export type DeveloperForm = BusinessDeveloperShopScopeDraft & {
   businessPrompt: string;
   /** Outreach device draft; "" means unbound. */
   deviceId: string;
+  /** Read-only: which runner serves this developer's outreach (not edited in the form). */
+  executor: string | null;
   escalationChannelId: string;
   escalationRecipientId: string;
 };
@@ -323,6 +330,7 @@ const EMPTY_DEVELOPER: DeveloperForm = {
   agentAssistanceMode: GQL.AffiliateAgentAssistanceMode.AiAssisted,
   businessPrompt: "",
   deviceId: "",
+  executor: null,
   escalationChannelId: "",
   escalationRecipientId: "",
 };
@@ -341,6 +349,7 @@ type DeveloperFormSource = {
   agentAssistanceMode: GQL.AffiliateAgentAssistanceMode;
   businessPrompt?: string | null;
   deviceId?: string | null;
+  executor?: string | null;
   escalationChannelId?: string | null;
   escalationRecipientId?: string | null;
 };
@@ -364,6 +373,7 @@ export function developerFormFrom(
     agentAssistanceMode: source.agentAssistanceMode,
     businessPrompt: source.businessPrompt ?? "",
     deviceId: source.deviceId ?? "",
+    executor: source.executor ?? null,
     escalationChannelId: source.escalationChannelId ?? "",
     escalationRecipientId: source.escalationRecipientId ?? "",
   };
@@ -389,6 +399,8 @@ export function isDeveloperFormDirty(form: DeveloperForm, source: DeveloperFormS
 export function writeDeveloperInputFrom(
   form: DeveloperForm,
   id?: string | null,
+  /** The web host has no device: omitting `deviceId` keeps the current binding. */
+  options: { includeDevice?: boolean } = {},
 ): GQL.WriteAffiliateBusinessDeveloperInput {
   return {
     id: id ?? null,
@@ -403,7 +415,7 @@ export function writeDeveloperInputFrom(
       : 500,
     agentAssistanceMode: form.agentAssistanceMode,
     businessPrompt: form.businessPrompt.trim() || null,
-    deviceId: form.deviceId.trim() || null,
+    ...(options.includeDevice === false ? {} : { deviceId: form.deviceId.trim() || null }),
     escalationChannelId: form.escalationChannelId.trim() || null,
     escalationRecipientId: form.escalationRecipientId.trim() || null,
   };
@@ -444,6 +456,7 @@ export const AffiliateTeamPage = observer(function AffiliateTeamPage({
     Array<{ value: string; label: string }>
   >([]);
   const myDeviceId = useMyDeviceId();
+  const serviceExecutors = useServiceExecutors();
   const [pageTab, setPageTab] = useState<TeamPageTab>(() =>
     readTeamPageTab(workspaceTab.view.view),
   );
@@ -680,6 +693,10 @@ export const AffiliateTeamPage = observer(function AffiliateTeamPage({
     { writeAffiliateBusinessDeveloper: GQL.AffiliateBusinessDeveloper },
     { input: GQL.WriteAffiliateBusinessDeveloperInput }
   >(WRITE_AFFILIATE_BUSINESS_DEVELOPER_MUTATION);
+  const [assignDeveloperToBackend] = useMutation<
+    { assignAffiliateBusinessDeveloperToBackend: GQL.AffiliateBusinessDeveloper },
+    { id: string }
+  >(ASSIGN_AFFILIATE_BUSINESS_DEVELOPER_TO_BACKEND_MUTATION);
   const [ensureDevelopers, ensureDevelopersState] = useMutation<
     { ensureAffiliateBusinessDevelopers: GQL.EnsureAffiliateBusinessDevelopersPayload },
     { input: GQL.EnsureAffiliateBusinessDevelopersInput }
@@ -992,7 +1009,13 @@ export const AffiliateTeamPage = observer(function AffiliateTeamPage({
     // Panel-side enforcement (backend stays permissive, like the shop-level
     // minimum expected sales requirement): an active BD must have an outreach
     // device. Archived BDs are exempt.
-    if (!editingDeveloper?.archivedAt && !form.deviceId.trim()) {
+    const desktopHost = hostSupports("csBridge");
+    const runsInCloud = runsOutreachInCloud({
+      desktopHost,
+      cloudAvailable: serviceExecutors.affiliate,
+      executor: form.executor,
+    });
+    if (!editingDeveloper?.archivedAt && !runsInCloud && !form.deviceId.trim()) {
       showToast(t("ecommerce.affiliateTeam.deviceRequired"), "error");
       return;
     }
@@ -1001,11 +1024,35 @@ export const AffiliateTeamPage = observer(function AffiliateTeamPage({
     try {
       const result = await writeDeveloper({
         variables: {
-          input: writeDeveloperInputFrom(form, editingDeveloperId),
+          input: writeDeveloperInputFrom(form, editingDeveloperId, { includeDevice: desktopHost }),
         },
       });
-      const developer = result.data?.writeAffiliateBusinessDeveloper;
+      let developer = result.data?.writeAffiliateBusinessDeveloper;
       if (!developer) throw new Error("AffiliateBusinessDeveloper was not returned");
+      if (runsInCloud) {
+        // The save succeeded; a refusal to move outreach to the cloud is reported
+        // on its own and does not undo it.
+        try {
+          developer = (
+            await assignSavedDeveloperToBackend(developer, async (id) => {
+              const assigned = await assignDeveloperToBackend({ variables: { id } });
+              const next = assigned.data?.assignAffiliateBusinessDeveloperToBackend;
+              if (!next) throw new Error("AffiliateBusinessDeveloper was not returned");
+              return next;
+            })
+          ).developer;
+        } catch (assignError) {
+          const executorKey = backendExecutorErrorKey(assignError);
+          showToast(
+            executorKey
+              ? t(executorKey)
+              : assignError instanceof Error
+                ? assignError.message
+                : t("ecommerce.updateFailed"),
+            "error",
+          );
+        }
+      }
       workspace.upsertAffiliateBusinessDeveloper(developer);
       setEditing(false);
       if (savingDetail) {
@@ -4117,6 +4164,26 @@ function DeveloperDeviceBinding({
   myDeviceId: string | null;
   t: ReturnType<typeof useTranslation>["t"];
 }) {
+  const serviceExecutors = useServiceExecutors();
+  if (!hostSupports("csBridge")) {
+    // A browser has no device: show where the outreach runs instead of a switch.
+    if (form.executor === "BACKEND") {
+      return (
+        <div className="affiliate-bd-device-field">
+          <span>{t("ecommerce.affiliateTeam.outreachDevice")}</span>
+          <span className="badge badge-success">{t("ecommerce.affiliateTeam.outreachCloud")}</span>
+        </div>
+      );
+    }
+    if (serviceExecutors.affiliate) {
+      return (
+        <div className="affiliate-bd-device-field">
+          <span>{t("ecommerce.affiliateTeam.outreachDevice")}</span>
+          <small className="form-hint">{t("ecommerce.affiliateTeam.outreachCloudPending")}</small>
+        </div>
+      );
+    }
+  }
   const boundDeviceId = form.deviceId.trim();
   const boundToThisDevice = Boolean(myDeviceId) && boundDeviceId === myDeviceId;
   const statusLabel = boundToThisDevice

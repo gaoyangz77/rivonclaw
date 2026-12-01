@@ -39,6 +39,8 @@ export const CustomerServiceConfigModel = types
     ),
     businessPrompt: types.optional(types.maybeNull(types.string), null),
     csDeviceId: types.maybeNull(types.string),
+    /** Which runner serves this service (GQL.ServiceExecutor); null until the backend reports it. */
+    executor: types.optional(types.maybeNull(types.string), null),
     escalationChannelId: types.maybeNull(types.string),
     escalationRecipientId: types.maybeNull(types.string),
     runProfileId: types.maybeNull(types.string),
@@ -128,6 +130,8 @@ export const AffiliateSamplePerformanceFollowUpConfigModel = types.model(
 export const AffiliateServiceConfigModel = types.model("AffiliateServiceConfig", {
   enabled: types.optional(types.boolean, false),
   deviceId: types.maybeNull(types.string),
+  /** Which runner serves this service (GQL.ServiceExecutor); null until the backend reports it. */
+  executor: types.optional(types.maybeNull(types.string), null),
   runProfileId: types.maybeNull(types.string),
   businessPrompt: types.maybeNull(types.string),
   campaignDailyCreatorOutreachLimit: types.maybeNull(types.number),

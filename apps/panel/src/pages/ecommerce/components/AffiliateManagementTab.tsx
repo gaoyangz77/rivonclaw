@@ -272,6 +272,10 @@ export const AffiliateManagementTab = observer(function AffiliateManagementTab({
           {t("ecommerce.shopDrawer.affiliate.serviceStatus")}
         </div>
 
+        {!hostSupports("csBridge") && shop.services?.affiliateService?.executor === "BACKEND" && (
+          <span className="form-hint">{t("ecommerce.backendExecutor.servedByCloud")}</span>
+        )}
+
         {/* Which device runs the Agent is a Desktop concept; a browser has none. */}
         {hostSupports("csBridge") && (
         <div className="shop-toggle-card">

@@ -9,6 +9,8 @@ function createShop(input?: {
   affiliateServiceDeviceId?: string | null;
   affiliateRunProfileId?: string | null;
   affiliateMinExpectedSalesUnits?: number;
+  customerServiceExecutor?: string;
+  affiliateExecutor?: string;
 }) {
   const mutate = vi.fn().mockResolvedValue({
     data: { updateShop: { id: "shop-1" } },
@@ -25,10 +27,12 @@ function createShop(input?: {
         customerService: {
           enabled: input?.customerServiceEnabled ?? false,
           csDeviceId: input?.customerServiceDeviceId ?? null,
+          executor: input?.customerServiceExecutor ?? null,
         },
         affiliateService: {
           enabled: input?.affiliateServiceEnabled ?? false,
           deviceId: input?.affiliateServiceDeviceId ?? null,
+          executor: input?.affiliateExecutor ?? null,
           runProfileId: input?.affiliateRunProfileId ?? null,
           decisionThresholds:
             typeof input?.affiliateMinExpectedSalesUnits === "number"
@@ -179,5 +183,71 @@ describe("ShopModel service lifecycle actions", () => {
     expect(updateInput(affiliateService.mutate)).toEqual({
       services: { affiliateService: { deviceId: "device-1" } },
     });
+  });
+
+  it("web: assigns customer service to the backend, then switches it on, with no device", async () => {
+    const { mutate, shop } = createShop();
+
+    await shop.enableCustomerServiceOnBackend();
+
+    expect(mutate).toHaveBeenCalledTimes(2);
+    expect(mutate.mock.calls[0][0].variables).toEqual({
+      shopId: "shop-1",
+      service: "CUSTOMER_SERVICE",
+    });
+    expect(print(mutate.mock.calls[0][0].mutation)).toContain("assignShopServiceToBackend");
+    expect(mutate.mock.calls[1][0].variables.input).toEqual({
+      services: { customerService: { enabled: true } },
+    });
+  });
+
+  it("web: assigns affiliate service, then enables it with the usual defaults and no device", async () => {
+    const { mutate, shop } = createShop();
+
+    await shop.enableAffiliateServiceOnBackend();
+
+    expect(mutate.mock.calls[0][0].variables).toEqual({ shopId: "shop-1", service: "AFFILIATE" });
+    expect(mutate.mock.calls[1][0].variables.input).toEqual({
+      services: {
+        affiliateService: {
+          enabled: true,
+          runProfileId: "AFFILIATE_OPERATOR",
+          decisionThresholds: { minExpectedSalesUnits: 1 },
+        },
+      },
+    });
+  });
+
+  it("web: skips the assignment when the backend already serves the service", async () => {
+    const cs = createShop({ customerServiceExecutor: "BACKEND" });
+    await cs.shop.enableCustomerServiceOnBackend();
+    expect(cs.mutate).toHaveBeenCalledTimes(1);
+    expect(updateInput(cs.mutate)).toEqual({ services: { customerService: { enabled: true } } });
+
+    const affiliate = createShop({ affiliateExecutor: "BACKEND", affiliateRunProfileId: "AFFILIATE_OPERATOR", affiliateMinExpectedSalesUnits: 3 });
+    await affiliate.shop.enableAffiliateServiceOnBackend();
+    expect(affiliate.mutate).toHaveBeenCalledTimes(1);
+    expect(updateInput(affiliate.mutate)).toEqual({ services: { affiliateService: { enabled: true } } });
+  });
+
+  it("web: a refused assignment stops before the service is switched on", async () => {
+    const { mutate, shop } = createShop();
+    const refusal = { errors: [{ extensions: { code: "BACKEND_EXECUTOR_DISABLED" } }] };
+    mutate.mockRejectedValueOnce(refusal);
+
+    await expect(shop.enableCustomerServiceOnBackend()).rejects.toBe(refusal);
+    expect(mutate).toHaveBeenCalledTimes(1);
+  });
+
+  it("Desktop: enabling still requires a device", async () => {
+    const { mutate, shop } = createShop();
+
+    await expect(shop.setCustomerServiceEnabled(true, null)).rejects.toThrow(
+      "Current device ID is unavailable",
+    );
+    await expect(shop.setAffiliateServiceEnabled(true, null)).rejects.toThrow(
+      "Current device ID is unavailable",
+    );
+    expect(mutate).not.toHaveBeenCalled();
   });
 });

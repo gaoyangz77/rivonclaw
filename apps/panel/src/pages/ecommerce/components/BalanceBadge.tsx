@@ -6,6 +6,7 @@ import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useRuntimeStatus } from "../../../store/RuntimeStatusProvider.js";
 import { entitlementStatusLabel } from "../../../components/billing/billing-labels.js";
 import { TkBadge } from "../../../components/design-system/index.js";
+import { hostSupports } from "../../../host/index.js";
 
 const ASSIGNMENT_BADGE = {
   unassigned: {
@@ -20,6 +21,11 @@ const ASSIGNMENT_BADGE = {
     tone: "info",
     labelKey: "ecommerce.customerServiceDeviceStatus.otherDevice",
   },
+} as const;
+
+const CLOUD_BADGE = {
+  tone: "success",
+  labelKey: "ecommerce.customerServiceDeviceStatus.cloud",
 } as const;
 
 export const BalanceBadge = observer(function BalanceBadge({
@@ -38,8 +44,12 @@ export const BalanceBadge = observer(function BalanceBadge({
     null;
   if (!entitlement) return null;
 
-  const assignment = shop.customerServiceDeviceAssignment(runtimeStatus.deviceId);
-  const assignmentBadge = ASSIGNMENT_BADGE[assignment];
+  // A browser has no device: the backend runner is the only place a service runs.
+  const servedByCloud =
+    !hostSupports("csBridge") && shop.services.customerService.executor === "BACKEND";
+  const assignmentBadge = servedByCloud
+    ? CLOUD_BADGE
+    : ASSIGNMENT_BADGE[shop.customerServiceDeviceAssignment(runtimeStatus.deviceId)];
 
   return (
     <div className="shop-service-badges">

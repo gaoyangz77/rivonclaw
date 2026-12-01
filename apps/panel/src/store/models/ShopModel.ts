@@ -5,6 +5,7 @@ import {
   UPDATE_SHOP_MUTATION,
   DELETE_SHOP_MUTATION,
   ECOMMERCE_UPDATE_SHOP_MUTATION,
+  ASSIGN_SHOP_SERVICE_TO_BACKEND_MUTATION,
 } from "../../api/shops-queries.js";
 import type { PanelStoreEnv } from "../types.js";
 
@@ -90,6 +91,24 @@ function requiredDeviceId(deviceId: string | null | undefined): string {
   return normalized;
 }
 
+/**
+ * What switching Affiliate service on writes onto a shop beyond `enabled`:
+ * the operator profile and the expected-sales threshold the Affiliate Agent
+ * compares against, each only when the shop has none yet. Shared by the
+ * Desktop path (which also binds a device) and the backend path.
+ */
+function affiliateEnableDefaults(
+  affiliateService: { runProfileId?: string | null; decisionThresholds?: { minExpectedSalesUnits?: number | null } | null } | null | undefined,
+) {
+  const existingMinExpectedSalesUnits = affiliateService?.decisionThresholds?.minExpectedSalesUnits;
+  return {
+    ...(!affiliateService?.runProfileId ? { runProfileId: "AFFILIATE_OPERATOR" } : {}),
+    ...(typeof existingMinExpectedSalesUnits !== "number"
+      ? { decisionThresholds: { minExpectedSalesUnits: DEFAULT_MIN_EXPECTED_SALES_UNITS } }
+      : {}),
+  };
+}
+
 export const ShopModel = ShopModelBase.views((self) => ({
   getCustomerServiceRoutingIssue(params: {
     currentDeviceId: string | null;
@@ -121,6 +140,19 @@ export const ShopModel = ShopModelBase.views((self) => ({
       variables: { id: self.id, input },
     });
     return result.data!.updateShop;
+  };
+
+  /** Assigns the runner unless the backend already serves this service. */
+  const assignToBackend = async (service: "CUSTOMER_SERVICE" | "AFFILIATE") => {
+    const executor =
+      service === "CUSTOMER_SERVICE"
+        ? self.services?.customerService?.executor
+        : self.services?.affiliateService?.executor;
+    if (executor === "BACKEND") return;
+    await client().mutate({
+      mutation: ASSIGN_SHOP_SERVICE_TO_BACKEND_MUTATION,
+      variables: { shopId: self.id, service },
+    });
   };
 
   return {
@@ -157,25 +189,40 @@ export const ShopModel = ShopModelBase.views((self) => ({
     setAffiliateServiceEnabled: flow(function* (enabled: boolean, currentDeviceId?: string | null) {
       const affiliateService = self.services?.affiliateService;
       const existingDeviceId = affiliateService?.deviceId?.trim();
-      const existingMinExpectedSalesUnits =
-        affiliateService?.decisionThresholds?.minExpectedSalesUnits;
       return yield updateShop({
         services: {
           affiliateService: {
             enabled,
-            ...(enabled && !affiliateService?.runProfileId
-              ? { runProfileId: "AFFILIATE_OPERATOR" }
-              : {}),
+            ...(enabled ? affiliateEnableDefaults(affiliateService) : {}),
             ...(enabled && !existingDeviceId
               ? { deviceId: requiredDeviceId(currentDeviceId) }
               : {}),
-            ...(enabled && typeof existingMinExpectedSalesUnits !== "number"
-              ? {
-                  decisionThresholds: {
-                    minExpectedSalesUnits: DEFAULT_MIN_EXPECTED_SALES_UNITS,
-                  },
-                }
-              : {}),
+          },
+        },
+      });
+    }),
+
+    /**
+     * Web host: have the backend runner serve this shop's customer service
+     * (skipped when it already does), then switch it on. The assign call only
+     * picks the runner; no device is involved. Both results reach the entity store through the host's
+     * GraphQL result ingestion, the same path `update` relies on.
+     */
+    enableCustomerServiceOnBackend: flow(function* () {
+      yield assignToBackend("CUSTOMER_SERVICE");
+      return yield updateShop({ services: { customerService: { enabled: true } } });
+    }),
+
+    /** Web host: the Affiliate counterpart of `enableCustomerServiceOnBackend`. */
+    enableAffiliateServiceOnBackend: flow(function* () {
+      // Read before the await: the assign call does not touch these fields.
+      const defaults = affiliateEnableDefaults(self.services?.affiliateService);
+      yield assignToBackend("AFFILIATE");
+      return yield updateShop({
+        services: {
+          affiliateService: {
+            enabled: true,
+            ...defaults,
           },
         },
       });

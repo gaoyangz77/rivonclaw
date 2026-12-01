@@ -9,7 +9,11 @@ const translations: Record<string, string> = {
   "ecommerce.customerServiceDeviceStatus.notRunning": "Not running",
   "ecommerce.customerServiceDeviceStatus.currentDevice": "Running on this device",
   "ecommerce.customerServiceDeviceStatus.otherDevice": "Running on another device",
+  "ecommerce.customerServiceDeviceStatus.cloud": "Running in the cloud",
 };
+
+const host = vi.hoisted(() => ({ desktop: true }));
+vi.mock("../../../host/index.js", () => ({ hostSupports: () => host.desktop }));
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => translations[key] ?? key }),
@@ -35,7 +39,10 @@ function shopWithAssignment(assignment: "unassigned" | "current_device" | "other
   } as unknown as Shop;
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  host.desktop = true;
+});
 
 describe("BalanceBadge", () => {
   it.each([
@@ -47,5 +54,32 @@ describe("BalanceBadge", () => {
 
     expect(screen.getByText("Enabled")).toBeTruthy();
     expect(screen.getByText(label).classList.contains(className)).toBe(true);
+  });
+
+  it("shows the cloud badge on the web for a shop served by the backend", () => {
+    host.desktop = false;
+    const shop = {
+      id: "shop-1",
+      services: { customerService: { enabled: true, executor: "BACKEND" } },
+      customerServiceDeviceAssignment: () => "unassigned",
+    } as unknown as Shop;
+    render(<BalanceBadge shop={shop} />);
+
+    expect(screen.getByText("Running in the cloud").classList.contains("tk-v1-badge-success")).toBe(
+      true,
+    );
+    expect(screen.queryByText("Not running")).toBeNull();
+  });
+
+  it("keeps the device badge on Desktop even when the backend serves the shop", () => {
+    const shop = {
+      id: "shop-1",
+      services: { customerService: { enabled: true, executor: "BACKEND" } },
+      customerServiceDeviceAssignment: () => "other_device",
+    } as unknown as Shop;
+    render(<BalanceBadge shop={shop} />);
+
+    expect(screen.getByText("Running on another device")).toBeTruthy();
+    expect(screen.queryByText("Running in the cloud")).toBeNull();
   });
 });
