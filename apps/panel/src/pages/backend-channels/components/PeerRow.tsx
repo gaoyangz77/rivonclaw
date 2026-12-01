@@ -121,8 +121,5 @@ export function PeerRow({
 
 function assigneeText(peer: PeerView, t: (key: string, options?: Record<string, unknown>) => string): string {
   if (!peer.assignedUserId) return t("backendChannels.assign.unassigned");
-  const name = peer.assigneeName ?? peer.assignedUserId;
-  return peer.assignedExplicitly
-    ? t("backendChannels.assign.assignedTo", { name })
-    : t("backendChannels.assign.assignedByDefault", { name });
+  return t("backendChannels.assign.assignedTo", { name: peer.assigneeName ?? peer.assignedUserId });
 }

@@ -442,8 +442,8 @@ describe("BackendChannelsPage", () => {
       });
       const wechat = within(screen.getByTestId("account-w1"));
       expect(wechat.getByText(/also makes that person the bot’s manager/)).toBeTruthy();
-      // The bot's single contact is always someone's: there is no "unassigned" choice.
-      expect(within(screen.getByTestId("assignee-p3")).queryByRole("option", { name: "Unassigned" })).toBeNull();
+      // A WeChat contact can be left unassigned too (owner, 2026-12-01).
+      expect(within(screen.getByTestId("assignee-p3")).queryByRole("option", { name: "Unassigned" })).toBeTruthy();
       await user.selectOptions(screen.getByTestId("assignee-p3"), "sub-1");
       expect(screen.getByText(/Lin will also manage this WeChat bot/)).toBeTruthy();
       const before = (api.groups as ReturnType<typeof vi.fn>).mock.calls.length;

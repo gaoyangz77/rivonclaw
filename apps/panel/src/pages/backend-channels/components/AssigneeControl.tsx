@@ -34,8 +34,6 @@ export const AssigneeControl = observer(function AssigneeControl({ peer }: { pee
   ];
   const labelOf = (userId: string) => options.find((option) => option.id === userId)?.label ?? userId;
   const current = peer.assignedUserId ?? UNASSIGNED;
-  // WeChat has one contact per bot and the assignee manages the bot, so "nobody" is not offered there.
-  const canLeaveUnassigned = peer.platform === "FEISHU" || current === UNASSIGNED;
 
   const assigneeLabel = pending && pending !== UNASSIGNED ? labelOf(pending) : "";
   const messageKey =
@@ -63,10 +61,10 @@ export const AssigneeControl = observer(function AssigneeControl({ peer }: { pee
         className="backend-channels-assignee"
         label={t("backendChannels.assign.label")}
         hint={
-          peer.platform === "WECHAT"
-            ? t("backendChannels.assign.wechatHint")
-            : current === UNASSIGNED
-              ? t("backendChannels.assign.unassignedHint")
+          current === UNASSIGNED
+            ? t("backendChannels.assign.unassignedHint")
+            : peer.platform === "WECHAT"
+              ? t("backendChannels.assign.wechatHint")
               : undefined
         }
         value={current}
@@ -76,7 +74,7 @@ export const AssigneeControl = observer(function AssigneeControl({ peer }: { pee
           if (event.target.value !== current) setPending(event.target.value);
         }}
       >
-        {canLeaveUnassigned && <option value={UNASSIGNED}>{t("backendChannels.assign.unassigned")}</option>}
+        <option value={UNASSIGNED}>{t("backendChannels.assign.unassigned")}</option>
         {options.map((option) => (
           <option key={option.id} value={option.id}>
             {option.label}
