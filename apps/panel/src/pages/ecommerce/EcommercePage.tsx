@@ -8,6 +8,7 @@ import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useToast } from "../../components/Toast.js";
 import { hasUpgradeRequired } from "./ecommerce-utils.js";
 import type { DrawerTab } from "./ecommerce-types.js";
+import { DRAWER_TABS } from "./ecommerce-types.js";
 import { useOAuthFlow } from "./hooks/useOAuthFlow.js";
 import { useEscalation } from "./hooks/useEscalation.js";
 import { useDeviceBinding } from "./hooks/useDeviceBinding.js";
@@ -18,6 +19,7 @@ import { ShopTable } from "./components/ShopTable.js";
 import { ConnectShopModal } from "../../components/ecommerce/ConnectShopModal.js";
 import { ShopDrawer } from "./components/ShopDrawer.js";
 import type { AffiliateSamplePerformanceFollowUpInput } from "./components/AffiliateManagementTab.js";
+import { useWorkspaceTab, useWorkspaceViewWriter } from "../../lib/workspace-tab-context.js";
 
 export interface UnpaidReachoutStageDraft {
   id?: string;
@@ -54,11 +56,19 @@ export const EcommercePage = observer(function EcommercePage() {
   const [_platformAppsLoading, setPlatformAppsLoading] = useState(false);
 
   // Top-level UI state
-  const [selectedShopId, setSelectedShopId] = useState<string | null>(null);
+  // The shop whose drawer is open and the drawer's tab are part of the address: a link starts the
+  // page with them, and the effect below reports what is open from then on.
+  const linkedView = useWorkspaceTab().view;
+  const writeView = useWorkspaceViewWriter();
+  const [selectedShopId, setSelectedShopId] = useState<string | null>(
+    () => linkedView.shop || null,
+  );
   const [upgradePrompt, setUpgradePrompt] = useState(false);
   const [connectModalOpen, setConnectModalOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<DrawerTab>("overview");
+  const [drawerOpen, setDrawerOpen] = useState(() => Boolean(linkedView.shop));
+  const [activeTab, setActiveTab] = useState<DrawerTab>(
+    () => DRAWER_TABS.find((tab) => tab === linkedView.tab) ?? "overview",
+  );
   const [editBusinessPrompt, setEditBusinessPrompt] = useState("");
   const [draftUnpaidReachoutEnabled, setDraftUnpaidReachoutEnabled] = useState(false);
   const [draftUnpaidReachoutStages, setDraftUnpaidReachoutStages] = useState<
@@ -93,6 +103,21 @@ export const EcommercePage = observer(function EcommercePage() {
   const [refreshing, setRefreshing] = useState(false);
 
   const selectedShop = shops.find((s) => s.id === selectedShopId) ?? null;
+  // A tab exists only while its service is on for the shop; a link to one that is off shows the overview.
+  const shownTab: DrawerTab =
+    (activeTab === "aiCustomerService" && selectedShop?.services?.customerService?.enabled) ||
+    (activeTab === "warehouseMapping" && selectedShop?.services?.wms?.enabled) ||
+    (activeTab === "affiliateManagement" && selectedShop?.services?.affiliateService?.enabled)
+      ? activeTab
+      : "overview";
+  // A shop the account does not have (a stale link) opens nothing.
+  const openShopId = drawerOpen && selectedShop ? selectedShop.id : null;
+  useEffect(() => {
+    writeView({
+      shop: openShopId,
+      tab: openShopId && shownTab !== "overview" ? shownTab : null,
+    });
+  }, [openShopId, shownTab]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hooks
   const oauthFlow = useOAuthFlow();
@@ -725,9 +750,9 @@ export const EcommercePage = observer(function EcommercePage() {
       {/* Shop Detail Drawer */}
       <ShopDrawer
         shopId={selectedShopId}
-        isOpen={drawerOpen}
+        isOpen={openShopId !== null}
         onClose={closeDrawer}
-        activeTab={activeTab}
+        activeTab={shownTab}
         onTabChange={setActiveTab}
         upgradePrompt={upgradePrompt}
         togglingServiceId={togglingServiceId}

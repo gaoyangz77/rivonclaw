@@ -38,8 +38,12 @@ export function useWorkspaceTab(): WorkspaceTabContextValue {
   return value;
 }
 
-/** Writes some of the view's parameters (`null` removes one) on top of the tab's latest view. */
-function useViewWriter(): (changes: Record<string, string | null>) => void {
+/**
+ * Writes some of the view's parameters (`null` removes one) on top of the tab's latest view. For a
+ * page that keeps its view in its own state and reports it here; pages with one parameter per
+ * state use `useWorkspaceViewParam` / `useWorkspaceViewId` instead.
+ */
+export function useWorkspaceViewWriter(): (changes: Record<string, string | null>) => void {
   const { setView } = useWorkspaceTab();
   const latestView = useContext(LatestViewContext)!;
   return (changes) => {
@@ -66,7 +70,7 @@ export function useWorkspaceViewParam<T extends string>(
   fallback: T,
 ): [T, (next: T) => void] {
   const { view } = useWorkspaceTab();
-  const write = useViewWriter();
+  const write = useWorkspaceViewWriter();
   const raw = view[name];
   const value = allowed.find((candidate) => candidate === raw) ?? fallback;
   return [value, (next) => write({ [name]: next === fallback ? null : next })];
@@ -79,7 +83,7 @@ export function useWorkspaceViewParam<T extends string>(
  */
 export function useWorkspaceViewId(name: string): [string | null, (next: string | null) => void] {
   const { view } = useWorkspaceTab();
-  const write = useViewWriter();
+  const write = useWorkspaceViewWriter();
   return [view[name] || null, (next) => write({ [name]: next })];
 }
 
@@ -112,7 +116,7 @@ export function useStoreViewInAddress({
   loaded?: boolean;
 }): void {
   const { view } = useWorkspaceTab();
-  const write = useViewWriter();
+  const write = useWorkspaceViewWriter();
   const linked = useRef(view);
   const stage = useRef<"mounting" | "loading" | "following">("mounting");
   // Read while rendering so that an observer tracks the store fields behind the view.
@@ -130,4 +134,51 @@ export function useStoreViewInAddress({
     // Read again: the store may have just been changed above, after this render read it.
     write(current());
   }, [signature, view, loaded]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/**
+ * For an item a page holds as a row of a list it loaded (it has no way to open one by id): the
+ * row's id is in the address while the item is open. The id a link names is looked up in the rows
+ * once they are loaded: found, the item opens; not found, the id leaves the address.
+ */
+export function useLoadedRowInAddress<Row>(
+  name: string,
+  {
+    open,
+    idOf,
+    rows,
+    loaded,
+    onOpen,
+  }: {
+    /** The row whose detail is open, or null. */
+    open: Row | null;
+    idOf: (row: Row) => string;
+    rows: readonly Row[];
+    /** The rows are the list's answer, not its initial emptiness. */
+    loaded: boolean;
+    onOpen: (row: Row) => void;
+  },
+): void {
+  const [linkedId, link] = useWorkspaceViewId(name);
+  const openId = open ? idOf(open) : null;
+  /** The id the address named when the page mounted, until it has been looked up. */
+  const pending = useRef(open ? null : linkedId);
+  // After every render: the rows are a new array each time, and each step below is a no-op once done.
+  useEffect(() => {
+    if (pending.current) {
+      if (openId) {
+        pending.current = null;
+      } else if (!loaded) {
+        return;
+      } else {
+        const row = rows.find((candidate) => idOf(candidate) === pending.current);
+        pending.current = null;
+        if (row) {
+          onOpen(row);
+          return;
+        }
+      }
+    }
+    if (linkedId !== openId) link(openId);
+  });
 }

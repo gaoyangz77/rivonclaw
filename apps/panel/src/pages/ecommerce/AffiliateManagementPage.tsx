@@ -48,7 +48,11 @@ import { formatShopRegionLabel } from "../../lib/ecommerce-labels.js";
 import { MessageEmojiButton } from "../../components/inputs/MessageEmojiButton.js";
 import { MessageAttachmentPreviews } from "../../components/inputs/MessageAttachmentPreviews.js";
 import { useMessageAttachmentDrafts } from "../../hooks/useMessageAttachmentDrafts.js";
-import { useWorkspaceViewId, useWorkspaceViewParam } from "../../lib/workspace-tab-context.js";
+import {
+  useLoadedRowInAddress,
+  useWorkspaceViewId,
+  useWorkspaceViewParam,
+} from "../../lib/workspace-tab-context.js";
 import {
   AFFILIATE_BUSINESS_DEVELOPER_UNASSIGNED_VALUE,
   AffiliateBusinessDeveloperSelect,
@@ -1456,6 +1460,24 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
     ),
   );
   const visibleAgentWorkBundles = groupAgentWorkBundles(visibleProposalItems);
+
+  // The escalation and the Agent work under review are rows of the lists on screen. Their ids are
+  // in the address while they are open; a link opens one only if the loaded list has it.
+  useLoadedRowInAddress<AffiliateEscalationPanelRow>("escalation", {
+    open: selectedEscalation,
+    idOf: (row) => row.id,
+    rows: escalationData?.affiliateEscalationPage.items ?? [],
+    loaded:
+      workbenchTab !== "ESCALATIONS" || (!escalationsLoading && escalationData !== undefined),
+    onOpen: setSelectedEscalation,
+  });
+  useLoadedRowInAddress<AgentWorkBundle>("work", {
+    open: selectedAgentWorkBundle,
+    idOf: (bundle) => bundle.rootProposalId,
+    rows: visibleAgentWorkBundles,
+    loaded: !agentProposalsVisible || (!proposalsLoading && proposalData !== undefined),
+    onOpen: setSelectedAgentWorkBundle,
+  });
 
   async function decideProposal(
     proposal: GQL.ActionProposal,

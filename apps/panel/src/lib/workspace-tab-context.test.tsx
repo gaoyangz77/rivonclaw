@@ -5,7 +5,9 @@ import { act } from "@testing-library/react";
 import { observable, runInAction } from "mobx";
 import { observer } from "mobx-react-lite";
 import { TestWorkspaceTab } from "../../test/workspace-tab.js";
+import { useState } from "react";
 import {
+  useLoadedRowInAddress,
   useStoreViewInAddress,
   useWorkspaceTab,
   useWorkspaceViewId,
@@ -140,5 +142,88 @@ describe("a store-held view in the address", () => {
     expect(address()).toEqual({ view: "resolved" });
     act(() => runInAction(() => (store.tab = "all")));
     expect(address()).toEqual({});
+  });
+});
+
+describe("an item held as a loaded row", () => {
+  type Row = { id: string; label: string };
+
+  function setup(initialView: Record<string, string>) {
+    const seen: Array<Record<string, string>> = [];
+    let setRows!: (rows: Row[] | null) => void;
+    function RowPage() {
+      const [rows, updateRows] = useState<Row[] | null>(null);
+      const [open, setOpen] = useState<Row | null>(null);
+      setRows = updateRows;
+      useLoadedRowInAddress<Row>("row", {
+        open,
+        idOf: (row) => row.id,
+        rows: rows ?? [],
+        loaded: rows !== null,
+        onOpen: setOpen,
+      });
+      return (
+        <>
+          <output data-testid="row">{open?.label ?? "none"}</output>
+          {(rows ?? []).map((row) => (
+            <button key={row.id} onClick={() => setOpen(row)}>
+              {`open ${row.id}`}
+            </button>
+          ))}
+          <button onClick={() => setOpen(null)}>close row</button>
+        </>
+      );
+    }
+    render(
+      <TestWorkspaceTab initialView={initialView} onView={(view) => seen.push(view)}>
+        <RowPage />
+      </TestWorkspaceTab>,
+    );
+    return {
+      load: (rows: Row[]) => act(() => setRows(rows)),
+      address: () => seen[seen.length - 1],
+      shown: () => screen.getByTestId("row").textContent,
+    };
+  }
+  const ROWS: Row[] = [
+    { id: "a", label: "Row A" },
+    { id: "b", label: "Row B" },
+  ];
+
+  it("opens the row a link names once the rows are loaded, keeping the id in the address meanwhile", () => {
+    const { load, address, shown } = setup({ row: "b" });
+    expect(shown()).toBe("none");
+    expect(address()).toEqual({ row: "b" });
+    load(ROWS);
+    expect(shown()).toBe("Row B");
+    expect(address()).toEqual({ row: "b" });
+  });
+
+  it("drops an id the loaded rows do not have", () => {
+    const { load, address, shown } = setup({ row: "zzz" });
+    load(ROWS);
+    expect(shown()).toBe("none");
+    expect(address()).toEqual({});
+  });
+
+  it("follows what the person opens and closes", () => {
+    const { load, address, shown } = setup({});
+    load(ROWS);
+    fireEvent.click(screen.getByText("open a"));
+    expect(address()).toEqual({ row: "a" });
+    fireEvent.click(screen.getByText("open b"));
+    expect(shown()).toBe("Row B");
+    expect(address()).toEqual({ row: "b" });
+    fireEvent.click(screen.getByText("close row"));
+    expect(address()).toEqual({});
+  });
+
+  it("lets what the person opened first stand over the link", () => {
+    const { load, address, shown } = setup({ row: "b" });
+    load([ROWS[0]!]);
+    // "b" was not in the first rows: gone from the address, and not opened when it shows up later.
+    expect(address()).toEqual({});
+    load(ROWS);
+    expect(shown()).toBe("none");
   });
 });
