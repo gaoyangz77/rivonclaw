@@ -35,7 +35,7 @@ import { localeToStaffLanguage } from "../i18n/locale.js";
 import { rootStore } from "../app/store/desktop-store.js";
 import { proxyNetwork } from "../infra/proxy/proxy-aware-network.js";
 import { compressImageForAgent } from "./image-compressor.js";
-import { CSRound } from "./cs-round.js";
+import { CSRound, type DeliveryRecoveryReason } from "./cs-round.js";
 import {
   emitCsTelemetry,
   emitCsError,
@@ -120,12 +120,26 @@ function buildConversationDeltaAnchor(
   return Object.keys(result).length > 0 ? result : null;
 }
 
+/** Stable token of the backend's reply script-group guard error (CsLanguageDetectionService). */
+const CS_REPLY_LANGUAGE_GROUP_MISMATCH = "CS_REPLY_LANGUAGE_GROUP_MISMATCH";
+
 function classifyDeliveryFailure(err: unknown): {
   reason: string;
+  /** Set exactly when `shouldAttemptLocalRecovery` is true. */
+  recoveryReason?: DeliveryRecoveryReason;
   shouldAttemptLocalRecovery: boolean;
 } {
   const message = err instanceof Error ? err.message : String(err ?? "");
   const normalized = message.toLowerCase();
+
+  // First: the guard's message never says "sensitive", and the token is the stable contract.
+  if (message.includes(CS_REPLY_LANGUAGE_GROUP_MISMATCH)) {
+    return {
+      reason: "language_group_mismatch",
+      recoveryReason: "language_group_mismatch",
+      shouldAttemptLocalRecovery: true,
+    };
+  }
 
   if (
     normalized.includes("45101006") ||
@@ -134,6 +148,7 @@ function classifyDeliveryFailure(err: unknown): {
   ) {
     return {
       reason: "sensitive_content",
+      recoveryReason: "sensitive_content",
       shouldAttemptLocalRecovery: true,
     };
   }
@@ -313,6 +328,7 @@ export interface Escalation {
 
 export class CustomerServiceSession {
   private static readonly MAX_SENSITIVE_RECOVERY_ATTEMPTS = 1;
+  private static readonly MAX_REMEMBERED_RECOVERY_RUN_IDS = 256;
 
   readonly platform: string;
   readonly scopeKey: string;
@@ -343,6 +359,13 @@ export class CustomerServiceSession {
   private admissionModeByRunId = new Map<string, CsRunAdmissionMode>();
   /** Retries reuse the failed run's batch so they keep its admission priority. */
   private batchIdByRunId = new Map<string, string>();
+  /**
+   * Delivery-recovery bookkeeping that must outlive a disposed round: a run can flush text at tool start and
+   * at completion, so two refusals of one run may arrive after its round was disposed. Bounded (oldest
+   * dropped) and owned by the session, so it ends with it.
+   */
+  private deliveryRecoveryRunIds = new Set<string>();
+  private recoveredRunIds = new Set<string>();
 
   /** Number of runs aborted since the last successful delivery to the buyer. */
   private undeliveredCount = 0;
@@ -479,6 +502,22 @@ export class CustomerServiceSession {
       this.activeRound = null;
     }
     round.destroy();
+  }
+
+  private deliveryRecoverySkipStatus(
+    failedRunId: string,
+  ): "skipped_nested_recovery" | "skipped_limit_reached" | undefined {
+    if (this.deliveryRecoveryRunIds.has(failedRunId)) return "skipped_nested_recovery";
+    if (this.recoveredRunIds.has(failedRunId)) return "skipped_limit_reached";
+    return undefined;
+  }
+
+  private rememberRunId(runIds: Set<string>, runId: string): void {
+    runIds.delete(runId);
+    runIds.add(runId);
+    while (runIds.size > CustomerServiceSession.MAX_REMEMBERED_RECOVERY_RUN_IDS) {
+      runIds.delete(runIds.values().next().value as string);
+    }
   }
 
   private markRoundTerminal(round: CSRound): void {
@@ -1187,10 +1226,39 @@ export class CustomerServiceSession {
     });
   }
 
+  /**
+   * One rewrite run after a buyer-facing draft was refused before delivery. `reason` defaults to the
+   * marketplace's sensitive-content rejection; the reply-language guard passes `language_group_mismatch`.
+   * Both share one attempt budget and never nest.
+   */
   async dispatchSensitiveContentRecovery(params: {
     failedRunId: string;
     rejectedText: string;
+    reason?: DeliveryRecoveryReason;
   }): Promise<DispatchResult | undefined> {
+    const reason = params.reason ?? "sensitive_content";
+    // A recovery run is never recovered, and a failed run gets at most one recovery, even when its round is gone.
+    const sessionSkip = this.deliveryRecoverySkipStatus(params.failedRunId);
+    if (sessionSkip) {
+      emitCsDeliveryRecovery({
+        shopId: this.csContext.shopId,
+        platformShopId: this.shop.platformShopId,
+        conversationId: this.csContext.conversationId,
+        failedRunId: params.failedRunId,
+        platform: this.platform,
+        reason,
+        status: sessionSkip,
+        attempt: CustomerServiceSession.MAX_SENSITIVE_RECOVERY_ATTEMPTS,
+        maxAttempts: CustomerServiceSession.MAX_SENSITIVE_RECOVERY_ATTEMPTS,
+        textLength: params.rejectedText.length,
+      });
+      log.info(
+        `Delivery recovery (${reason}) skipped for conv=${this.csContext.conversationId} (${sessionSkip}, failedRunId=${params.failedRunId})`,
+      );
+      const existingRound = this.roundsByRunId.get(params.failedRunId);
+      if (existingRound) this.markRoundTerminal(existingRound);
+      return undefined;
+    }
     const round =
       this.roundsByRunId.get(params.failedRunId) ??
       this.ensureActiveRound(`recovery:${params.failedRunId}`);
@@ -1202,15 +1270,18 @@ export class CustomerServiceSession {
       CustomerServiceSession.MAX_SENSITIVE_RECOVERY_ATTEMPTS,
       params.failedRunId,
       params.rejectedText,
+      reason,
     );
     if (!recovery.ok) {
+      // The round refused this run; remember it so a later refusal of the same run cannot get a fresh round.
+      this.rememberRunId(this.recoveredRunIds, params.failedRunId);
       emitCsDeliveryRecovery({
         shopId: this.csContext.shopId,
         platformShopId: this.shop.platformShopId,
         conversationId: this.csContext.conversationId,
         failedRunId: params.failedRunId,
         platform: this.platform,
-        reason: "sensitive_content",
+        reason,
         status: recovery.status ?? "",
         attempt: recovery.attempt,
         maxAttempts: recovery.maxAttempts,
@@ -1221,14 +1292,15 @@ export class CustomerServiceSession {
           ? `${params.failedRunId} is itself a recovery run`
           : `attempt limit reached, failedRunId=${params.failedRunId}`;
       log.info(
-        `Sensitive-content recovery skipped for conv=${this.csContext.conversationId} (${skipReason})`,
+        `Delivery recovery (${reason}) skipped for conv=${this.csContext.conversationId} (${skipReason})`,
       );
       this.markRoundTerminal(round);
       return undefined;
     }
 
+    this.rememberRunId(this.recoveredRunIds, params.failedRunId);
     log.info(
-      `Dispatching sensitive-content recovery for conv=${this.csContext.conversationId} ` +
+      `Dispatching delivery recovery (${reason}) for conv=${this.csContext.conversationId} ` +
         `(failedRunId=${params.failedRunId}, attempt=${recovery.attempt}/${recovery.maxAttempts})`,
     );
     const idempotencyKey = `cs-delivery-rewrite:${params.failedRunId}`;
@@ -1245,6 +1317,7 @@ export class CustomerServiceSession {
       });
       if (result.runId) {
         round.registerSensitiveRecoveryRun(result.runId);
+        this.rememberRunId(this.deliveryRecoveryRunIds, result.runId);
       }
       emitCsDeliveryRecovery({
         shopId: this.csContext.shopId,
@@ -1253,7 +1326,7 @@ export class CustomerServiceSession {
         failedRunId: params.failedRunId,
         recoveryRunId: result.runId ?? "",
         platform: this.platform,
-        reason: "sensitive_content",
+        reason,
         status: result.runId ? "dispatched" : "dispatch_empty",
         attempt: recovery.attempt,
         maxAttempts: recovery.maxAttempts,
@@ -1265,6 +1338,7 @@ export class CustomerServiceSession {
       }
       return result;
     } catch (err) {
+      this.recoveredRunIds.delete(params.failedRunId);
       const rolledBackAttempt = round.rollbackSensitiveRecoveryAttempt() + 1;
       emitCsDeliveryRecovery({
         shopId: this.csContext.shopId,
@@ -1272,7 +1346,7 @@ export class CustomerServiceSession {
         conversationId: this.csContext.conversationId,
         failedRunId: params.failedRunId,
         platform: this.platform,
-        reason: "sensitive_content",
+        reason,
         status: "dispatch_failed",
         attempt: rolledBackAttempt,
         maxAttempts: recovery.maxAttempts,
@@ -1306,6 +1380,7 @@ export class CustomerServiceSession {
       await this.dispatchSensitiveContentRecovery({
         failedRunId: params.runId,
         rejectedText: params.text,
+        reason: failure.recoveryReason,
       });
       return;
     }

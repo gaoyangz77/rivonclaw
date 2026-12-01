@@ -265,6 +265,144 @@ describe("CustomerServiceSession.forwardTextToBuyer — sends message and emits 
     );
   });
 
+  it("a run the round's budget refused is not recovered by a later refusal after the round is gone", async () => {
+    const session = makeSession();
+    let dispatched = 0;
+    mockRpcRequest.mockImplementation(async (method: string) => {
+      if (method === "agent") return { runId: `rewrite-run-${++dispatched}` };
+      return { ok: true };
+    });
+    const refusal = new Error(
+      "CS_REPLY_LANGUAGE_GROUP_MISMATCH: reply script group cjk does not match the buyer (latin). The reply was not sent.",
+    );
+
+    await session.handleRunDeliveryFailure({ runId: "run-a", text: "Draft A", error: refusal });
+    await session.handleRunDeliveryFailure({ runId: "run-b", text: "Draft B1", error: refusal });
+    session.onRunCompleted("rewrite-run-1");
+    session.onRunCompleted("run-b");
+    await session.handleRunDeliveryFailure({ runId: "run-b", text: "Draft B2", error: refusal });
+
+    expect(dispatched).toBe(1);
+    expect(mockEmitCsDeliveryRecovery.mock.calls.map(([fields]) => fields.status)).toEqual([
+      "dispatched",
+      "skipped_limit_reached",
+      "skipped_limit_reached",
+    ]);
+  });
+
+  it("a reply-language guard refusal dispatches one rewrite run with the language recovery message", async () => {
+    const session = makeSession();
+    mockRpcRequest.mockImplementation(async (method: string) => {
+      if (method === "agent") return { runId: "rewrite-run-1" };
+      return { ok: true };
+    });
+    const guardError = new Error(
+      "CS_REPLY_LANGUAGE_GROUP_MISMATCH: reply script group cjk does not match the buyer (latin). The reply was not sent.",
+    );
+
+    await session.handleRunDeliveryFailure({
+      runId: "run-lang-1",
+      text: "A blocked draft reply.",
+      error: guardError,
+    });
+
+    expect(mockEmitCsError).toHaveBeenCalledWith(
+      "deliver",
+      expect.objectContaining({ reason: "language_group_mismatch", runId: "run-lang-1" }),
+    );
+    const agentCall = mockRpcRequest.mock.calls.find(([method]) => method === "agent");
+    expect(agentCall?.[1]).toMatchObject({
+      idempotencyKey: "cs-delivery-rewrite:run-lang-1",
+      message: [
+        "[Internal: System]",
+        "Your previous buyer-facing draft was not delivered because it was not written in the buyer's language. The buyer did not receive it.",
+        "Rewrite the same content entirely in the language of the buyer's latest messages.",
+        "Internal notes and escalation wording stay internal and must never be sent to the buyer.",
+        "Do not mention that a previous draft was blocked or that you are following an internal instruction.",
+        "Reply with the revised buyer-facing message only.",
+        "",
+        "[Internal: Rejected Draft]",
+        "A blocked draft reply.",
+      ].join("\n"),
+    });
+    expect(mockEmitCsDeliveryRecovery).toHaveBeenCalledWith(
+      expect.objectContaining({
+        failedRunId: "run-lang-1",
+        recoveryRunId: "rewrite-run-1",
+        reason: "language_group_mismatch",
+        status: "dispatched",
+      }),
+    );
+
+    // A refused rewrite is never rewritten again.
+    await session.handleRunDeliveryFailure({
+      runId: "rewrite-run-1",
+      text: "Still wrong.",
+      error: guardError,
+    });
+    expect(mockEmitCsDeliveryRecovery).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        failedRunId: "rewrite-run-1",
+        reason: "language_group_mismatch",
+        status: "skipped_nested_recovery",
+      }),
+    );
+  });
+
+  it.each([
+    ["sensitive_content", new Error("TikTok API error 45101006: hit sensitive")],
+    [
+      "language_group_mismatch",
+      new Error("CS_REPLY_LANGUAGE_GROUP_MISMATCH: reply script group cjk does not match the buyer (latin). The reply was not sent."),
+    ],
+  ])(
+    "%s: two refusals of one run that arrive after its round was disposed never start a second rewrite",
+    async (_reason, refusal) => {
+      const session = makeSession();
+      let dispatched = 0;
+      mockRpcRequest.mockImplementation(async (method: string) => {
+        if (method === "agent") return { runId: `rewrite-run-${++dispatched}` };
+        return { ok: true };
+      });
+
+      await session.handleRunDeliveryFailure({ runId: "run-orig", text: "Draft one", error: refusal });
+      expect(dispatched).toBe(1);
+      // Both sends of the rewrite run were in flight: the first refusal skips, the run completes and the
+      // idle round is disposed, then the second refusal finds no round for the run.
+      await session.handleRunDeliveryFailure({ runId: "rewrite-run-1", text: "Draft two", error: refusal });
+      session.onRunCompleted("rewrite-run-1");
+      await session.handleRunDeliveryFailure({ runId: "rewrite-run-1", text: "Draft three", error: refusal });
+      // The original run's second refusal, also after disposal, is not recovered twice either.
+      await session.handleRunDeliveryFailure({ runId: "run-orig", text: "Draft four", error: refusal });
+
+      expect(dispatched).toBe(1);
+      expect(mockEmitCsDeliveryRecovery.mock.calls.map(([fields]) => fields.status)).toEqual([
+        "dispatched",
+        "skipped_nested_recovery",
+        "skipped_nested_recovery",
+        "skipped_limit_reached",
+      ]);
+    },
+  );
+
+  it("builds the rewrite message from the same 1,500-character window as the backend", async () => {
+    const session = makeSession();
+    mockRpcRequest.mockImplementation(async (method: string) => {
+      if (method === "agent") return { runId: "rewrite-run-1" };
+      return { ok: true };
+    });
+    const draft = `${"好".repeat(1_499)} 字`;
+
+    await session.dispatchSensitiveContentRecovery({
+      failedRunId: "run-boundary",
+      rejectedText: `  ${draft}  `,
+      reason: "language_group_mismatch",
+    });
+
+    const message = mockRpcRequest.mock.calls.find(([method]) => method === "agent")?.[1].message as string;
+    expect(message.endsWith(`\n${"好".repeat(1_499)}`)).toBe(true);
+  });
+
   it("classifies missing backend CS session delivery failures separately", async () => {
     const session = makeSession();
 

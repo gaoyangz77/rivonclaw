@@ -1,5 +1,8 @@
 import type { CsRunAdmissionMode } from "./cs-run-admission.js";
 
+/** Why a buyer-facing draft was refused before delivery; both recover through one rewrite run. */
+export type DeliveryRecoveryReason = "sensitive_content" | "language_group_mismatch";
+
 export interface SensitiveRecoveryPlan {
   ok: boolean;
   status?: "skipped_nested_recovery" | "skipped_limit_reached";
@@ -222,6 +225,7 @@ export class CSRound {
     maxAttempts: number,
     failedRunId: string,
     rejectedText: string,
+    reason: DeliveryRecoveryReason = "sensitive_content",
   ): SensitiveRecoveryPlan {
     if (this.sensitiveRecoveryRunIds.has(failedRunId)) {
       return {
@@ -246,17 +250,7 @@ export class CSRound {
       ok: true,
       attempt: this.sensitiveRecoveryAttempts,
       maxAttempts,
-      message: [
-        "[Internal: System]",
-        "Your previous buyer-facing draft was rejected by the marketplace. The buyer did not receive it.",
-        "It may have been triggered by wording about off-platform payment method or communication apps.",
-        "Rephrase the same meaning in concise, neutral customer-service language. If you must mention a sensitive term, use a buyer-understandable abbreviation or softer wording instead.",
-        "Do not mention that a previous draft was blocked or that you are following an internal instruction.",
-        "Reply with the revised buyer-facing message only.",
-        "",
-        "[Internal: Rejected Draft]",
-        rejectedText.trim().slice(0, 1_500),
-      ].join("\n"),
+      message: buildDeliveryRecoveryMessage(reason, rejectedText),
     };
   }
 
@@ -285,4 +279,29 @@ export class CSRound {
     this.sensitiveRecoveryRunIds.clear();
     this.sensitiveRecoveryAttempts = 0;
   }
+}
+
+/** The message of the single rewrite run after a draft was refused; the backend runner builds the identical text. */
+function buildDeliveryRecoveryMessage(reason: DeliveryRecoveryReason, rejectedText: string): string {
+  const explanation =
+    reason === "language_group_mismatch"
+      ? [
+          "Your previous buyer-facing draft was not delivered because it was not written in the buyer's language. The buyer did not receive it.",
+          "Rewrite the same content entirely in the language of the buyer's latest messages.",
+          "Internal notes and escalation wording stay internal and must never be sent to the buyer.",
+        ]
+      : [
+          "Your previous buyer-facing draft was rejected by the marketplace. The buyer did not receive it.",
+          "It may have been triggered by wording about off-platform payment method or communication apps.",
+          "Rephrase the same meaning in concise, neutral customer-service language. If you must mention a sensitive term, use a buyer-understandable abbreviation or softer wording instead.",
+        ];
+  return [
+    "[Internal: System]",
+    ...explanation,
+    "Do not mention that a previous draft was blocked or that you are following an internal instruction.",
+    "Reply with the revised buyer-facing message only.",
+    "",
+    "[Internal: Rejected Draft]",
+    rejectedText.trim().slice(0, 1_500).trim(),
+  ].join("\n");
 }

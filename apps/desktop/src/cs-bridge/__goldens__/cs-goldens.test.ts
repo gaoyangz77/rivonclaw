@@ -697,6 +697,19 @@ async function runEscalationAndRecoveryCases(): Promise<GoldenCase[]> {
       }),
     );
   }
+  {
+    const { s, ctx, session } = base();
+    await session.dispatchSensitiveContentRecovery({
+      failedRunId: "run-failed-1",
+      rejectedText: "A blocked draft reply.",
+      reason: "language_group_mismatch",
+    });
+    cases.push(
+      record("language-group-recovery", s, ctx, {
+        languageGroupRecovery: { failedRunId: "run-failed-1", rejectedText: "A blocked draft reply." },
+      }),
+    );
+  }
   return cases;
 }
 
