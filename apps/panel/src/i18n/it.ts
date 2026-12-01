@@ -3926,7 +3926,7 @@ export default {
         inventoryToggle: "Gestione dell'inventario",
         affiliateToggle: "Gestione degli affiliati",
         affiliateToggleHint:
-          "Abilita la gestione affiliati per far gestire all'agente AI risposte dei creator, campioni e flussi di collaborazione.",
+          "Abilita la gestione affiliati per far gestire all'agente desktop risposte dei creator, campioni e flussi di collaborazione.",
         businessPromptHint:
           "Descrivi il contesto aziendale per aiutare l'intelligenza artificiale a fornire risposte migliori al servizio clienti.",
         save: "Salva",

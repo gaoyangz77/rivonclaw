@@ -3942,7 +3942,7 @@ export default {
         inventoryToggle: "Bestandsverwaltung",
         affiliateToggle: "Affiliate-Management",
         affiliateToggleHint:
-          "Aktivieren Sie Affiliate-Management, damit der KI-Agent Creator-Antworten, Muster und Kooperationsabläufe bearbeitet.",
+          "Aktivieren Sie Affiliate-Management, damit der Desktop-Agent Creator-Antworten, Muster und Kooperationsabläufe bearbeitet.",
         businessPromptHint:
           "Beschreiben Sie Ihren Geschäftskontext, um der KI dabei zu helfen, bessere Kundenservice-Antworten bereitzustellen.",
         save: "Speichern",

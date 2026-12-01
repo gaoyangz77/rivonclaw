@@ -3950,7 +3950,7 @@ export default {
         inventoryToggle: "Gestion des stocks",
         affiliateToggle: "Gestion des affiliations",
         affiliateToggleHint:
-          "Activez la gestion des affiliations pour que l'agent IA traite les réponses créateurs, les échantillons et les flux de collaboration.",
+          "Activez la gestion des affiliations pour que l'agent desktop traite les réponses créateurs, les échantillons et les flux de collaboration.",
         businessPromptHint:
           "Décrivez votre contexte commercial pour aider l'IA à fournir de meilleures réponses en matière de service client.",
         save: "Enregistrer",

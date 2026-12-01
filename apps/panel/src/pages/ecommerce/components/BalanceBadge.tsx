@@ -6,7 +6,6 @@ import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useRuntimeStatus } from "../../../store/RuntimeStatusProvider.js";
 import { entitlementStatusLabel } from "../../../components/billing/billing-labels.js";
 import { TkBadge } from "../../../components/design-system/index.js";
-import { hostSupports } from "../../../host/index.js";
 
 const ASSIGNMENT_BADGE = {
   unassigned: {
@@ -47,8 +46,7 @@ export const BalanceBadge = observer(function BalanceBadge({
       <TkBadge tone={entitlement.allowed ? "success" : "warning"}>
         {entitlementStatusLabel(t, entitlement)}
       </TkBadge>
-      {/* Which device runs the AI is a Desktop concept; a browser has none. */}
-      {entitlement.allowed && hostSupports("csBridge") ? (
+      {entitlement.allowed ? (
         <TkBadge tone={assignmentBadge.tone}>{t(assignmentBadge.labelKey)}</TkBadge>
       ) : null}
     </div>

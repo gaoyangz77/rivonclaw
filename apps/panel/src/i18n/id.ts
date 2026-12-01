@@ -3880,7 +3880,7 @@ export default {
         inventoryToggle: "Manajemen Inventaris",
         affiliateToggle: "Manajemen Afiliasi",
         affiliateToggleHint:
-          "Aktifkan manajemen afiliasi agar agen AI menangani balasan kreator, sampel, dan alur kolaborasi.",
+          "Aktifkan manajemen afiliasi agar agen desktop menangani balasan kreator, sampel, dan alur kolaborasi.",
         businessPromptHint:
           "Jelaskan konteks bisnis Anda untuk membantu AI memberikan respons layanan pelanggan yang lebih baik.",
         save: "Simpan",

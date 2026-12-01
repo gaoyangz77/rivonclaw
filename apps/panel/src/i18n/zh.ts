@@ -4462,7 +4462,7 @@ export default {
         inventoryToggle: "库存管理",
         affiliateToggle: "达人管理",
         affiliateToggleHint:
-          "为此店铺启用达人管理后，AI Agent 可以处理达人回复、样品和合作流程。",
+          "为此店铺启用达人管理后，桌面 Agent 可以处理达人回复、样品和合作流程。",
         businessPromptHint: "描述你的业务背景，帮助 AI 提供更好的客服回复。",
         save: "保存",
       },
@@ -4598,7 +4598,7 @@ export default {
         badReviewReachoutTitle: "差评跟进",
         badReviewReachoutEnabled: "启用差评跟进",
         badReviewReachoutHint:
-          "开启后，符合条件的新差评会进入客服待处理流程，由客服 AI 根据评价内容主动联系买家。",
+          "开启后，符合条件的新差评会进入客服待处理流程，由本设备的客服 AI 根据评价内容主动联系买家。",
         badReviewReachoutStars: "差评星级",
         badReviewReachoutStarsHint: "评分小于等于该星级时视为差评。请输入 1 到 3。",
         badReviewReachoutRecentDays: "跟进天数",

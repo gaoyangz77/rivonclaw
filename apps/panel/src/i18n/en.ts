@@ -4691,7 +4691,7 @@ export default {
         inventoryToggle: "Inventory Management",
         affiliateToggle: "Affiliate Management",
         affiliateToggleHint:
-          "Enable affiliate management to let the AI agent handle creator replies, samples, and collaboration workflows.",
+          "Enable affiliate management to let the desktop agent handle creator replies, samples, and collaboration workflows.",
         businessPromptHint:
           "Describe your business context to help the AI provide better customer service responses.",
         save: "Save",
@@ -4834,7 +4834,7 @@ export default {
         badReviewReachoutTitle: "Bad-review follow-up",
         badReviewReachoutEnabled: "Enable bad-review follow-up",
         badReviewReachoutHint:
-          "Eligible new bad reviews enter the CS follow-up flow so the AI agent can reach out with review-specific context.",
+          "Eligible new bad reviews enter the CS follow-up flow so the desktop agent can reach out with review-specific context.",
         badReviewReachoutStars: "Bad-review stars",
         badReviewReachoutStarsHint:
           "Reviews at or below this star rating are treated as bad reviews. Use 1 to 3.",
