@@ -82,7 +82,8 @@ export class AgentChatController {
 
   // --- Lifecycle -------------------------------------------------------------------------------
 
-  async start(): Promise<void> {
+  /** `linkedSessionId`: the chat the page's address names; it is opened first when it is among the listed ones. */
+  async start(linkedSessionId: string | null = null): Promise<void> {
     this.stop();
     this.unsubscribe.push(
       this.events.subscribe("agent-chat-event", (payload) => this.onLiveEvent(payload as AgentChatEvent)),
@@ -98,7 +99,8 @@ export class AgentChatController {
     subscribing = false;
     await this.loadSessions();
     if (this.store.activeSessionId === null && this.store.orderedSessions.length > 0) {
-      await this.openSession(this.store.orderedSessions[0].id);
+      const linked = this.store.orderedSessions.find((session) => session.id === linkedSessionId);
+      await this.openSession((linked ?? this.store.orderedSessions[0]).id);
     }
   }
 

@@ -6,6 +6,7 @@ import { useEntityStore } from "../store/EntityStoreProvider.js";
 import { isAffiliateStaffOnly, isBusinessDeveloperOnly } from "../lib/permission-scope.js";
 import type { TutorialStep } from "./types.js";
 import { getStepsForRoute } from "./steps/index.js";
+import { hostCapabilitySignature, hostSupports } from "../host/index.js";
 
 interface TutorialContextValue {
   enabled: boolean;
@@ -43,9 +44,17 @@ export const TutorialProvider = observer(function TutorialProvider({
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
 
+  // Read while rendering (an observer): a capability the host gains or loses recomputes the steps.
+  const capabilitySignature = hostCapabilitySignature();
   const steps = useMemo(
-    () => getStepsForRoute(currentPath, { businessDeveloperOnly, workspaceTabsEnabled, isOwner }),
-    [currentPath, businessDeveloperOnly, workspaceTabsEnabled, isOwner],
+    () =>
+      getStepsForRoute(currentPath, {
+        businessDeveloperOnly,
+        workspaceTabsEnabled,
+        isOwner,
+        hostSupports,
+      }),
+    [currentPath, businessDeveloperOnly, workspaceTabsEnabled, isOwner, capabilitySignature], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   // Same-route workspace tabs and permission changes also invalidate playback.

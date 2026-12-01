@@ -18,7 +18,10 @@ import { buildSidebarNavigationItems, selectSidebarRoutes } from "./sidebar-navi
 import { OfficeShutter } from "../components/office/OfficeShutter.js";
 import { useOfficeShutter } from "../components/office/useOfficeShutter.js";
 import { useTutorial } from "../tutorial/TutorialProvider.js";
+import { useMediaQuery } from "../hooks/useMediaQuery.js";
 
+/** Below this width the sidebar is a drawer opened from a top bar. Layout.css uses the same width. */
+const NARROW_SHELL_QUERY = "(max-width: 760px)";
 const SIDEBAR_MIN = 140;
 const SIDEBAR_MAX = 360;
 const SIDEBAR_DEFAULT = 200;
@@ -55,9 +58,25 @@ export const Layout = observer(function Layout({
   const [pendingAuthPath, setPendingAuthPath] = useState<string | null>(null);
   const [sidebarWidth, setSidebarWidth] = useState(SIDEBAR_DEFAULT);
   const [currentVersion, setCurrentVersion] = useState<string | null>(null);
+  const narrow = useMediaQuery(NARROW_SHELL_QUERY);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   // Sidebar collapse is MST-backed (SSE-synced); observer() handles re-renders.
-  const collapsed = runtimeStatus.appSettings.sidebarCollapsed;
+  // The drawer always shows the full navigation.
+  const collapsed = !narrow && runtimeStatus.appSettings.sidebarCollapsed;
   const isDragging = useRef(false);
+
+  useEffect(() => {
+    if (!narrow) setDrawerOpen(false);
+  }, [narrow]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setDrawerOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen]);
 
   function handleToggleCollapse() {
     // MST action -> Desktop -> SQLite -> SSE patch back; observer re-renders.
@@ -134,9 +153,15 @@ export const Layout = observer(function Layout({
     getFlyoutLabel: (label) => t("nav.secondaryNavigation", { label }),
   });
 
+  const currentRoute = ROUTES.find((route) => route.path === currentPath);
+  const currentPageLabel = currentRoute?.navLabelKey
+    ? t(currentRoute.navLabelKey)
+    : t("common.brandName");
+
   function handleNavigationSelect(path: string) {
     const route = navRoutes.find((candidate) => candidate.path === path);
     if (!route) return;
+    setDrawerOpen(false);
     if (route.authRequired && authChecking) return;
     if (route.authRequired && !user) {
       // The in-app sign-in modal runs through Desktop; a browser signs in on the account page.
@@ -159,18 +184,53 @@ export const Layout = observer(function Layout({
           the door, so the canvas renderer costs nothing while people work. */}
       <OfficeShutter shutter={shutter}>
         <GlobalBannerStack onNavigate={onNavigate} onCurrentVersionChange={setCurrentVersion} />
-        <div className="layout-body">
-          <aside
-            className={`sidebar${collapsed ? " sidebar-collapsed" : ""}`}
-            style={collapsed ? undefined : { width: sidebarWidth, minWidth: sidebarWidth }}
-          >
+        {narrow && (
+          <div className="shell-topbar">
             <button
-              className="sidebar-collapse-toggle"
-              onClick={handleToggleCollapse}
-              title={collapsed ? t("nav.expand") : t("nav.collapse")}
+              type="button"
+              className="sidebar-action-trigger"
+              aria-label={t("nav.mainNavigation")}
+              aria-expanded={drawerOpen}
+              aria-controls="shell-sidebar"
+              onClick={() => setDrawerOpen(true)}
             >
               <MenuIcon />
             </button>
+            <img src="/brand-mark.svg" alt="" className="sidebar-brand-logo" />
+            <span className="shell-topbar-title">{currentPageLabel}</span>
+          </div>
+        )}
+        <div className="layout-body">
+          {narrow && drawerOpen && (
+            <button
+              type="button"
+              className="sidebar-drawer-backdrop"
+              aria-label={t("common.close")}
+              onClick={() => setDrawerOpen(false)}
+            />
+          )}
+          <aside
+            id="shell-sidebar"
+            className={[
+              "sidebar",
+              collapsed && "sidebar-collapsed",
+              narrow && "sidebar-drawer",
+              narrow && drawerOpen && "is-open",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            style={collapsed || narrow ? undefined : { width: sidebarWidth, minWidth: sidebarWidth }}
+            inert={narrow && !drawerOpen}
+          >
+            {!narrow && (
+              <button
+                className="sidebar-collapse-toggle"
+                onClick={handleToggleCollapse}
+                title={collapsed ? t("nav.expand") : t("nav.collapse")}
+              >
+                <MenuIcon />
+              </button>
+            )}
             <h2 className="sidebar-brand">
               <img src="/brand-mark.svg" alt="" className="sidebar-brand-logo" />
               {!collapsed && (
@@ -199,7 +259,9 @@ export const Layout = observer(function Layout({
                 {collapsed ? <OfficeIcon /> : t("office.open")}
               </button>
             )}
-            {!collapsed && <div className="sidebar-resize-handle" onMouseDown={handleMouseDown} />}
+            {!collapsed && !narrow && (
+              <div className="sidebar-resize-handle" onMouseDown={handleMouseDown} />
+            )}
           </aside>
           <div className="main-content">
             {showWorkspaceTabs && <TkWorkspaceTabs

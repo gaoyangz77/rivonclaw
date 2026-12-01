@@ -4,6 +4,16 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useTimeZone } from "../../../test/use-time-zone.js";
 import { AffiliateAnalyticsPage } from "./AffiliateAnalyticsPage.js";
+import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
+
+/** The page in the workspace tab it lives in: its open tab is part of the tab's view. */
+function AnalyticsPage() {
+  return (
+    <TestWorkspaceTab>
+      <AffiliateAnalyticsPage />
+    </TestWorkspaceTab>
+  );
+}
 
 const mocks = vi.hoisted(() => ({
   entityStore: {} as Record<string, unknown>,
@@ -507,7 +517,7 @@ describe("AffiliateAnalyticsPage Overview", () => {
         ],
       },
     };
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
     const picker = screen.getByRole("button", { name: "2 shops selected" });
 
     fireEvent.click(picker);
@@ -523,7 +533,7 @@ describe("AffiliateAnalyticsPage Overview", () => {
   });
 
   it("renders the three cohort sections, each declaring its own time axis", () => {
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
 
     expect(screen.getByRole("heading", { level: 2, name: "Reachout" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 2, name: "Sample approval" })).toBeTruthy();
@@ -536,7 +546,7 @@ describe("AffiliateAnalyticsPage Overview", () => {
   });
 
   it("opens on the 30 day window and re-queries when another window is chosen", () => {
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
 
     expect(overviewInputs().at(0)).toEqual({ shopIds: ["shop-1"], windowDays: 30 });
 
@@ -546,7 +556,7 @@ describe("AffiliateAnalyticsPage Overview", () => {
   });
 
   it("pins the post-approval window at 90 days whatever the control says", () => {
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
 
     // The page opens on 30 days, but this section's cohorts need ~90 days to
     // produce anything, so a 30-day request would return a structurally empty
@@ -563,7 +573,7 @@ describe("AffiliateAnalyticsPage Overview", () => {
   });
 
   it("says on the section that its window is pinned rather than inherited", () => {
-    const { container } = render(<AffiliateAnalyticsPage />);
+    const { container } = render(<AnalyticsPage />);
     const postApproval = container.querySelector(
       '[data-tutorial-id="affiliate-analytics-post-approval"]',
     ) as HTMLElement;
@@ -574,7 +584,7 @@ describe("AffiliateAnalyticsPage Overview", () => {
   });
 
   it("labels the portfolio counts as current values that the window does not move", () => {
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
 
     expect(screen.getByText("Current values · unaffected by the window")).toBeTruthy();
     for (const [label, value] of [
@@ -587,7 +597,7 @@ describe("AffiliateAnalyticsPage Overview", () => {
   });
 
   it("never varies the portfolio query with the cohort window", () => {
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
     const before = portfolioInputs().at(0);
 
     fireEvent.click(screen.getByRole("radio", { name: "Last 60d" }));
@@ -598,20 +608,20 @@ describe("AffiliateAnalyticsPage Overview", () => {
   });
 
   it("drops the comparison selector and the free date range from the Overview controls", () => {
-    const { container } = render(<AffiliateAnalyticsPage />);
+    const { container } = render(<AnalyticsPage />);
 
     expect(container.querySelector('.affiliate-overview input[type="date"]')).toBeNull();
     expect(screen.queryByText("ecommerce.affiliateAnalytics.comparison")).toBeNull();
   });
 
   it("uses no native select in the Overview controls", () => {
-    const { container } = render(<AffiliateAnalyticsPage />);
+    const { container } = render(<AnalyticsPage />);
 
     expect(container.querySelectorAll(".affiliate-overview select")).toHaveLength(0);
   });
 
   it("renders a sub-percent cohort response rate with real precision", () => {
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
 
     const metric = screen.getByText("Cohort response rate").parentElement;
     expect(metric?.textContent).toContain("0.115%");
@@ -622,7 +632,7 @@ describe("AffiliateAnalyticsPage Overview", () => {
       ...mocks.sections,
       AffiliateOverviewPostApproval: sectionResult("getAffiliateOverviewPostApproval", null),
     };
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
 
     expect(screen.getByText("This section is unavailable")).toBeTruthy();
     expect(screen.getByRole("heading", { level: 2, name: "Reachout" })).toBeTruthy();
@@ -634,7 +644,7 @@ describe("AffiliateAnalyticsPage Overview", () => {
       ...mocks.entityStore,
       billingOverview: { shops: [{ shopId: "shop-1", analytics: { allowed: false } }] },
     };
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
 
     expect(screen.getByText("Analytics access is not enabled")).toBeTruthy();
     expect(mocks.queryCalls.some((call) => call.operation?.startsWith("AffiliateOverview"))).toBe(
@@ -656,7 +666,7 @@ describe("AffiliateAnalyticsPage Overview", () => {
         ],
       },
     };
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
 
     fireEvent.click(screen.getByRole("button", { name: "Shop region" }));
     fireEvent.click(await screen.findByRole("button", { name: "DE" }));
@@ -684,7 +694,7 @@ describe("AffiliateAnalyticsPage Overview data coverage", () => {
   }
 
   it("states the boundary and names the shops that set it", () => {
-    const { container } = render(<AffiliateAnalyticsPage />);
+    const { container } = render(<AnalyticsPage />);
     const reachout = section(container, "reachout");
 
     expect(within(reachout).getByText("Series start on Aug 19 · 2 shops with data")).toBeTruthy();
@@ -692,7 +702,7 @@ describe("AffiliateAnalyticsPage Overview data coverage", () => {
   });
 
   it("plots the whole span by default rather than truncating at the boundary", () => {
-    const { container } = render(<AffiliateAnalyticsPage />);
+    const { container } = render(<AnalyticsPage />);
     const reachout = section(container, "reachout");
 
     // The daily fixture holds 2026-06-01 and 2026-08-20, and the boundary is
@@ -703,7 +713,7 @@ describe("AffiliateAnalyticsPage Overview data coverage", () => {
   });
 
   it("narrows to the fully-covered range only when the reader asks for it", () => {
-    const { container } = render(<AffiliateAnalyticsPage />);
+    const { container } = render(<AnalyticsPage />);
     const reachout = section(container, "reachout");
 
     fireEvent.click(
@@ -715,7 +725,7 @@ describe("AffiliateAnalyticsPage Overview data coverage", () => {
   });
 
   it("keeps the other two sections whole on their own boundaries too", () => {
-    const { container } = render(<AffiliateAnalyticsPage />);
+    const { container } = render(<AnalyticsPage />);
 
     // The approval cohort day 2026-08-01 precedes the boundary. It used to be
     // truncated away, leaving an empty daily chart beside a populated age
@@ -727,7 +737,7 @@ describe("AffiliateAnalyticsPage Overview data coverage", () => {
   });
 
   it("shows AI and non-AI without relabeling non-AI as human", () => {
-    const { container } = render(<AffiliateAnalyticsPage />);
+    const { container } = render(<AnalyticsPage />);
     const approval = section(container, "approval");
     expect(within(approval).getAllByText("AI").length).toBeGreaterThan(0);
     expect(within(approval).getAllByText("Non-AI").length).toBeGreaterThan(0);
@@ -735,14 +745,14 @@ describe("AffiliateAnalyticsPage Overview data coverage", () => {
   });
 
   it("renders ignored as its own chart series and decision-origin column", () => {
-    const { container } = render(<AffiliateAnalyticsPage />);
+    const { container } = render(<AnalyticsPage />);
     const approval = section(container, "approval");
     expect(approval.querySelector('[data-series="ignored"]')).toBeTruthy();
     expect(within(approval).getAllByText("Ignored").length).toBeGreaterThan(0);
   });
 
   it("discloses the shop basis next to the rate it was computed over", () => {
-    const { container } = render(<AffiliateAnalyticsPage />);
+    const { container } = render(<AnalyticsPage />);
 
     expect(
       within(section(container, "reachout")).getByText(
@@ -767,7 +777,7 @@ describe("AffiliateAnalyticsPage Overview data coverage", () => {
         ],
       },
     };
-    const { container } = render(<AffiliateAnalyticsPage />);
+    const { container } = render(<AnalyticsPage />);
     expect(overviewInputs().at(0)?.shopIds).toEqual(["shop-1", "shop-2", "shop-3"]);
 
     fireEvent.click(
@@ -793,7 +803,7 @@ describe("AffiliateAnalyticsPage Overview data coverage", () => {
         },
       }),
     };
-    const { container } = render(<AffiliateAnalyticsPage />);
+    const { container } = render(<AnalyticsPage />);
     const reachout = section(container, "reachout");
 
     expect(within(reachout).getByText("No selected shop has data for this section")).toBeTruthy();
@@ -850,7 +860,7 @@ describe("AffiliateAnalyticsPage business developer access", () => {
         permissionScopes: ["AFFILIATE_BUSINESS_DEVELOPER"],
       },
     };
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
 
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Details"]);
     expect(screen.getByRole("tab", { name: "Details" }).getAttribute("aria-selected")).toBe(
@@ -881,7 +891,7 @@ describe("AffiliateAnalyticsPage business developer access", () => {
         permissionScopes: ["AFFILIATE", "AFFILIATE_BUSINESS_DEVELOPER"],
       },
     };
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
 
     expect(screen.getAllByRole("tab")).toHaveLength(3);
   });
@@ -925,7 +935,7 @@ describe("AffiliateAnalyticsPage Details", () => {
       });
     });
   const openDetails = () => {
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
     fireEvent.click(screen.getByRole("tab", { name: "Details" }));
   };
 
@@ -1400,7 +1410,7 @@ describe("AffiliateAnalyticsPage Details", () => {
 
 describe("AffiliateAnalyticsPage Explore", () => {
   it("does not query until Run and resets to Sample metrics on contract switch", async () => {
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
     fireEvent.click(screen.getByRole("tab", { name: "Explore" }));
 
     expect(mocks.dataQuery).not.toHaveBeenCalled();
@@ -1443,7 +1453,7 @@ describe("AffiliateAnalyticsPage Explore", () => {
       .mockResolvedValueOnce(
         result([{ DATE: "2026-08-22", AFFILIATE_NET_GMV_USD: 80 }], false, null),
       );
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
     fireEvent.click(screen.getByRole("tab", { name: "Explore" }));
     fireEvent.click(screen.getByRole("button", { name: "Run" }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Load more" })).toBeTruthy());
@@ -1455,7 +1465,7 @@ describe("AffiliateAnalyticsPage Explore", () => {
   });
 
   it("localizes the filter operator and sort direction instead of showing raw codes", () => {
-    const { container } = render(<AffiliateAnalyticsPage />);
+    const { container } = render(<AnalyticsPage />);
     fireEvent.click(screen.getByRole("tab", { name: "Explore" }));
 
     const explore = container.querySelector(".affiliate-explore")!;
@@ -1466,7 +1476,7 @@ describe("AffiliateAnalyticsPage Explore", () => {
   });
 
   it("offers decision origin only for Sample and clears it on contract switch", () => {
-    render(<AffiliateAnalyticsPage />);
+    render(<AnalyticsPage />);
     fireEvent.click(screen.getByRole("tab", { name: "Explore" }));
     expect(screen.queryByRole("button", { name: "Decision origin" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Sample conversion" }));

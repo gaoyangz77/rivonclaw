@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createWebHost, signInUrl, type WebHostOptions } from "./web-host.js";
+import { SIGN_IN_AGAIN_PARAM, createWebHost, signInUrl, type WebHostOptions } from "./web-host.js";
 
 const respond = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const refreshOk = () =>
@@ -19,17 +19,24 @@ function setup(fetchImpl: typeof fetch, overrides: Partial<WebHostOptions> = {})
   const storage = new Map<string, string>();
   const navigate = vi.fn();
   const applySettings = vi.fn();
+  const signInTab = {
+    open: vi.fn(),
+    isHelperTab: vi.fn(() => false),
+    finish: vi.fn(),
+    onFinished: vi.fn<(handler: () => void) => void>(),
+  };
   const host = createWebHost({
     store,
     applySettings,
     storage: { getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => void storage.set(k, v) },
     navigate,
     currentPath: () => "/commerce/shops?x=1",
+    signInTab,
     fetchImpl,
     wsUrl: "ws://unused",
     ...overrides,
   });
-  return { host, store, navigate, applySettings, storage };
+  return { host, store, navigate, applySettings, storage, signInTab };
 }
 
 describe("web host", () => {
@@ -135,18 +142,114 @@ describe("web host", () => {
     expect(host.session.peekAccessToken()).toBeNull();
   });
 
-  it("goes to sign-in when a later refresh finds the session gone", async () => {
-    const fetchImpl = vi
-      .fn()
-      .mockResolvedValueOnce(refreshOk())
-      .mockResolvedValue(refreshDenied());
-    const { host, navigate } = setup(fetchImpl);
-    const expired = vi.fn();
-    host.auth.onSessionExpired(expired);
-    await host.session.boot();
-    await host.session.refresh();
-    expect(expired).toHaveBeenCalledOnce();
-    expect(navigate).toHaveBeenCalledWith("/account/login?returnPath=%2Fcommerce%2Fshops%3Fx%3D1");
+  describe("when a later refresh finds the session gone", () => {
+    /** A host started with a session; `answers` are what the backend says to the refreshes after it. */
+    async function startedHost(answers: Array<() => Response>, overrides: Partial<WebHostOptions> = {}) {
+      const queue = [...answers];
+      const fetchImpl = vi.fn().mockImplementation(async (_url: string, init: RequestInit) => {
+        const query = JSON.parse(String(init.body)).query as string;
+        if (query.includes("viewerAgentFeatures")) {
+          return respond({ data: { viewerAgentFeatures: { chat: true, channels: false, scheduledTasks: false } } });
+        }
+        if (!query.includes("webRefresh")) return respond({ data: {} });
+        return (queue.shift() ?? refreshDenied)();
+      });
+      const context = setup(fetchImpl, overrides);
+      queue.unshift(refreshOk);
+      await context.host.start();
+      await context.host.auth.getSession();
+      return context;
+    }
+
+    it("stays on the page and asks to sign in again, keeping the person's backend features", async () => {
+      const { host, navigate } = await startedHost([refreshDenied], { backendChat: true });
+      await vi.waitFor(() => expect([...host.capabilities]).toEqual(["backendChat"]));
+      const featuresBefore = [...host.capabilities];
+      const expired = vi.fn();
+      host.auth.onSessionExpired(expired);
+      expect(host.auth.signInAgain!.needed()).toBe(false);
+
+      await host.session.refresh();
+
+      expect(host.auth.signInAgain!.needed()).toBe(true);
+      // Nothing leaves the page and nothing tells the Panel to drop the account's state.
+      expect(navigate).not.toHaveBeenCalled();
+      expect(expired).not.toHaveBeenCalled();
+      expect([...host.capabilities]).toEqual(featuresBefore);
+      await expect(host.auth.getSession()).resolves.toMatchObject({ authenticated: false });
+    });
+
+    it("opens sign-in in another tab, returning to a Panel address that marks the helper tab", async () => {
+      const { host, signInTab, navigate } = await startedHost([refreshDenied]);
+      await host.session.refresh();
+      host.auth.signInAgain!.open();
+      expect(signInTab.open).toHaveBeenCalledWith(
+        `/account/login?returnPath=${encodeURIComponent(`/commerce/shops?x=1&${SIGN_IN_AGAIN_PARAM}=1`)}`,
+      );
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it("carries on once the same account has signed in again", async () => {
+      const { host, navigate, store } = await startedHost([refreshDenied, refreshDenied, refreshOk]);
+      await host.session.refresh();
+      await expect(host.auth.signInAgain!.resume()).resolves.toBe(false);
+      expect(host.auth.signInAgain!.needed()).toBe(true);
+
+      store.setAuthBootstrap.mockClear();
+      await expect(host.auth.signInAgain!.resume()).resolves.toBe(true);
+      expect(host.auth.signInAgain!.needed()).toBe(false);
+      await expect(host.auth.getSession()).resolves.toMatchObject({ authenticated: true });
+      // The entities are loaded again, as after a reconnect.
+      expect(store.setAuthBootstrap).toHaveBeenCalledWith("loading", null);
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it("notices a sign-in it did not ask about (a request's own refresh found the session)", async () => {
+      const { host } = await startedHost([refreshDenied, refreshOk]);
+      await host.session.refresh();
+      expect(host.auth.signInAgain!.needed()).toBe(true);
+      await host.session.refresh();
+      expect(host.auth.signInAgain!.needed()).toBe(false);
+    });
+
+    it("picks the session up as soon as the tab opened to sign in says it is done", async () => {
+      const { host, signInTab } = await startedHost([refreshDenied, refreshOk]);
+      const finished = signInTab.onFinished.mock.calls[0]![0];
+      // Nothing to pick up while the Panel is signed in: no request is made.
+      finished();
+      expect(host.auth.signInAgain!.needed()).toBe(false);
+
+      await host.session.refresh();
+      expect(host.auth.signInAgain!.needed()).toBe(true);
+      finished();
+      await vi.waitFor(() => expect(host.auth.signInAgain!.needed()).toBe(false));
+    });
+
+    it("loads the Panel again when another account signed in", async () => {
+      const otherAccount = () =>
+        respond({ data: { webRefresh: { accessToken: "tok", user: { userId: "u2", email: "x@y.z" } } } });
+      const { host, navigate } = await startedHost([refreshDenied, otherAccount]);
+      await host.session.refresh();
+      await host.auth.signInAgain!.resume();
+      expect(navigate).toHaveBeenCalledWith("/commerce/shops?x=1");
+      // What is on screen belongs to the previous account: the dialog stays until the page is replaced.
+      expect(host.auth.signInAgain!.needed()).toBe(true);
+    });
+  });
+
+  it("tells the tab that opened it and closes, when it is the tab opened to sign in again", async () => {
+    const fetchImpl = vi.fn().mockImplementation(async (_url: string, init: RequestInit) => {
+      const query = JSON.parse(String(init.body)).query as string;
+      return query.includes("webRefresh") ? refreshOk() : respond({ data: {} });
+    });
+    const helper = setup(fetchImpl);
+    helper.signInTab.isHelperTab.mockReturnValue(true);
+    await helper.host.start();
+    expect(helper.signInTab.finish).toHaveBeenCalledOnce();
+
+    const ordinary = setup(fetchImpl);
+    await ordinary.host.start();
+    expect(ordinary.signInTab.finish).not.toHaveBeenCalled();
   });
 
   it("keeps preferences in browser storage and applies them to the runtime status store", async () => {

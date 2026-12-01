@@ -14,6 +14,7 @@ import {
   AffiliateManualWorkbenchRoute,
   AffiliateWorkbenchRoute,
 } from "./AffiliateStaffRoutes.js";
+import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
 
 /**
  * What a team lead and a region admin see of the Affiliate workspace (ADR-112).
@@ -259,7 +260,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const toast = (node: React.ReactNode) => <ToastProvider>{node}</ToastProvider>;
+const toast = (node: React.ReactNode) => (
+  <ToastProvider>
+    <TestWorkspaceTab>{node}</TestWorkspaceTab>
+  </ToastProvider>
+);
 const text = (key: string, options?: Record<string, unknown>) => i18n.t(key, options) as string;
 
 describe("Creator list for a team lead", () => {

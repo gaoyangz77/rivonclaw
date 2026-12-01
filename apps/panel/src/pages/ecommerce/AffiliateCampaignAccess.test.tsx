@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
 import i18n from "../../i18n/index.js";
 import { ToastProvider } from "../../components/Toast.js";
-import { WorkspaceTabProvider } from "../../lib/workspace-tab-context.js";
+import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
 import { AffiliateCampaignRoute } from "./AffiliateStaffRoutes.js";
 import {
   campaignCreatorLabel,
@@ -88,11 +88,9 @@ function renderCampaigns(user: Record<string, unknown>) {
   state.entityStore = { currentUser: user };
   return render(
     <ToastProvider>
-      <WorkspaceTabProvider
-        value={{ tabId: "t", active: true, view: {}, setView: vi.fn(), setDirty: vi.fn() }}
-      >
+      <TestWorkspaceTab>
         <AffiliateCampaignRoute />
-      </WorkspaceTabProvider>
+      </TestWorkspaceTab>
     </ToastProvider>,
   );
 }

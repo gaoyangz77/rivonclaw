@@ -22,7 +22,7 @@ import { DownloadIcon, InfoIcon, RefreshIcon } from "../../components/icons.js";
 import { Select } from "../../components/inputs/Select.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../lib/shop-display.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
-import { useWorkspaceTab } from "../../lib/workspace-tab-context.js";
+import { useWorkspaceTab, useWorkspaceViewParam } from "../../lib/workspace-tab-context.js";
 import panelI18n from "../../i18n/index.js";
 import { formatLocalizedTime } from "../../lib/format-datetime.js";
 import {
@@ -36,7 +36,8 @@ import {
   TkToolbar,
 } from "../../components/design-system/index.js";
 
-type PerformanceTab = "history" | "realtime" | "unpaid";
+const PERFORMANCE_TABS = ["history", "realtime", "unpaid"] as const;
+type PerformanceTab = (typeof PERFORMANCE_TABS)[number];
 type TimeRange = "7d" | "30d" | "90d";
 type RealtimeRange = "1" | "6" | "12" | "24";
 
@@ -151,7 +152,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
   const user = entityStore.currentUser;
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
   const shops = entityStore.shops;
-  const [activeTab, setActiveTab] = useState<PerformanceTab>("realtime");
+  const [activeTab, setActiveTab] = useWorkspaceViewParam("view", PERFORMANCE_TABS, "realtime");
   const [shopId, setShopId] = useState("");
   const [timeRange, setTimeRange] = useState<TimeRange>("30d");
   const [realtimeRange, setRealtimeRange] = useState<RealtimeRange>("6");

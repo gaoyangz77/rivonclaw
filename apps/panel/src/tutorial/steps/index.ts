@@ -1,4 +1,5 @@
 import type { TutorialStep } from "../types.js";
+import type { HostCapability } from "../../host/host-adapter.js";
 import { chatSteps } from "./chat.js";
 import { channelsSteps } from "./channels.js";
 import { skillsSteps } from "./skills.js";
@@ -68,18 +69,35 @@ const stepRegistry: Record<string, TutorialStep[]> = {
   "/account/settings": settingsSteps,
 };
 
+/**
+ * Routes that show a different page per host (`routes.tsx`: chat, channels, scheduled tasks) or
+ * only a part of it (settings). Their steps walk through the Desktop page, so a host without the
+ * capability that page needs gets no tutorial there instead of one for a page it does not show.
+ */
+const DESKTOP_PAGE_STEPS: Readonly<Record<string, HostCapability>> = {
+  "/": "localGateway",
+  "/connections/channels": "channels",
+  "/automation/crons": "localCron",
+  "/account/settings": "desktopSettings",
+};
+
 export function getStepsForRoute(
   route: string,
   {
     businessDeveloperOnly = false,
     workspaceTabsEnabled = false,
     isOwner = true,
+    hostSupports = () => true,
   }: {
     businessDeveloperOnly?: boolean;
     workspaceTabsEnabled?: boolean;
     isOwner?: boolean;
+    /** Whether the host has a capability; left out, every page is taken to be the Desktop one. */
+    hostSupports?: (capability: HostCapability) => boolean;
   } = {},
 ): TutorialStep[] {
+  const desktopPage = DESKTOP_PAGE_STEPS[route];
+  if (desktopPage && !hostSupports(desktopPage)) return [];
   let steps = stepRegistry[route] ?? [];
   if (!isOwner && route === "/account/profile") {
     steps = steps.filter((step) => !["account-members", "account-roles"].includes(step.id ?? ""));

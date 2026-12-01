@@ -13,7 +13,7 @@ import {
   campaignStrategyOffered,
   defaultCampaignStrategy,
 } from "./affiliate-campaign-access.js";
-import { useWorkspaceTab } from "../../lib/workspace-tab-context.js";
+import { useWorkspaceTab, useWorkspaceViewId } from "../../lib/workspace-tab-context.js";
 import {
   CheckIcon,
   ChevronRightIcon,
@@ -612,7 +612,10 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const messageProductNameRef = useRef<HTMLInputElement | null>(null);
   const invitationTextRef = useRef<HTMLTextAreaElement | null>(null);
   const [editingCampaignId, setEditingCampaignId] = useState("");
-  const [selectedCampaignId, setSelectedCampaignId] = useState("");
+  // The campaign whose detail is open lives in the address, so a link opens it.
+  const [linkedCampaignId, linkCampaign] = useWorkspaceViewId("campaign");
+  const selectedCampaignId = linkedCampaignId ?? "";
+  const setSelectedCampaignId = (id: string) => linkCampaign(id || null);
   const [selectedSearchPlanId, setSelectedSearchPlanId] = useState("");
   const [searchWorkspaceView, setSearchWorkspaceView] =
     useState<CampaignSearchWorkspaceView>("creators");

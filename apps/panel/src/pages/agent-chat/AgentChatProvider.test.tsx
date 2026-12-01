@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import "../../i18n/index.js";
 import { requestChatSession, takeRequestedChatSession } from "../../lib/open-chat-session.js";
 import { AgentChatProvider } from "./AgentChatProvider.js";
+import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
 
 const NOW = "2026-11-28T10:00:00.000Z";
 const session = (id: string) => ({ id, title: id, pinned: false, archivedAt: null, lastMessageAt: NOW, createdAt: NOW, updatedAt: NOW });
@@ -33,7 +34,7 @@ describe("AgentChatProvider and a chat another page asked for", () => {
   it("opens it when the page is mounted by that very request (first visit)", async () => {
     resetApi();
     requestChatSession("task-chat");
-    render(<AgentChatProvider>{null}</AgentChatProvider>);
+    render(<TestWorkspaceTab><AgentChatProvider>{null}</AgentChatProvider></TestWorkspaceTab>);
     await settle();
     expect(api.history).toHaveBeenLastCalledWith({ sessionId: "task-chat", limit: 20 });
     expect(takeRequestedChatSession()).toBeNull();
@@ -41,7 +42,7 @@ describe("AgentChatProvider and a chat another page asked for", () => {
 
   it("opens it while the page is already running", async () => {
     resetApi();
-    render(<AgentChatProvider>{null}</AgentChatProvider>);
+    render(<TestWorkspaceTab><AgentChatProvider>{null}</AgentChatProvider></TestWorkspaceTab>);
     await settle();
     expect(api.history).toHaveBeenLastCalledWith({ sessionId: "s1", limit: 20 });
 
@@ -52,7 +53,7 @@ describe("AgentChatProvider and a chat another page asked for", () => {
 
   it("stops listening when the page goes away", async () => {
     resetApi();
-    const { unmount } = render(<AgentChatProvider>{null}</AgentChatProvider>);
+    const { unmount } = render(<TestWorkspaceTab><AgentChatProvider>{null}</AgentChatProvider></TestWorkspaceTab>);
     await settle();
     unmount();
     api.history.mockClear();

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { activeWorkspaceTab } from "../lib/workspace-tabs.js";
 import { useWorkspaceTabs } from "./useWorkspaceTabs.js";
 
 const mocks = vi.hoisted(() => ({
@@ -82,5 +83,87 @@ describe("useWorkspaceTabs", () => {
     expect(result.current.loadError?.message).toBe("unavailable");
     expect(result.current.workspace.tabs[0]?.path).toBe("/automation/skills");
     expect(mocks.saveWorkspace).not.toHaveBeenCalled();
+  });
+
+  describe("browser history", () => {
+    const EXPERIMENTS = "/commerce/customer-service/experiments";
+
+    async function openTabs(canLeavePage?: () => boolean) {
+      const pushState = vi.spyOn(window.history, "pushState");
+      const hook = renderHook(() =>
+        useWorkspaceTabs({
+          userId: "user-1",
+          isOwner: true,
+          scopeSignature: "",
+          bootstrapReady: true,
+          tabsEnabled: true,
+          canLeavePage,
+        }),
+      );
+      await waitFor(() => expect(hook.result.current.ready).toBe(true));
+      const activePath = () => activeWorkspaceTab(hook.result.current.workspace).path;
+      const address = () => `${window.location.pathname}${window.location.search}`;
+      /** What the browser does on Back or Forward: the address changes first, then `popstate`. */
+      const browserGoesTo = (url: string) =>
+        act(() => {
+          window.history.replaceState(null, "", url);
+          window.dispatchEvent(new PopStateEvent("popstate"));
+        });
+      return { ...hook, pushState, activePath, address, browserGoesTo };
+    }
+
+    afterEach(() => vi.restoreAllMocks());
+
+    it("adds an entry for each page shown, but not for the first address or a change of view", async () => {
+      const { result, pushState, address } = await openTabs();
+      // The address the Panel was opened at is the entry the browser already has.
+      expect(address()).toBe("/account/settings");
+      expect(pushState).not.toHaveBeenCalled();
+
+      act(() => expect(result.current.openRoute("/account/billing")).toBe("opened"));
+      await waitFor(() => expect(address()).toBe("/account/billing"));
+      expect(pushState).toHaveBeenCalledTimes(1);
+
+      act(() => expect(result.current.openRoute(EXPERIMENTS)).toBe("opened"));
+      await waitFor(() => expect(address()).toBe(EXPERIMENTS));
+      expect(pushState).toHaveBeenCalledTimes(2);
+
+      // Another view of the same page rewrites its entry: Back still leaves the page.
+      act(() => result.current.setTabView(result.current.workspace.activeTabId, { view: "library" }));
+      await waitFor(() => expect(address()).toBe(`${EXPERIMENTS}?view=library`));
+      expect(pushState).toHaveBeenCalledTimes(2);
+    });
+
+    it("shows the page the browser went back to, with its view, without adding an entry", async () => {
+      const { result, pushState, activePath, address, browserGoesTo } = await openTabs();
+      act(() => void result.current.openRoute("/account/billing"));
+      await waitFor(() => expect(address()).toBe("/account/billing"));
+      pushState.mockClear();
+
+      browserGoesTo("/account/settings");
+      await waitFor(() => expect(activePath()).toBe("/account/settings"));
+
+      // A page that has no open tab any more is opened again, in the view its address names.
+      browserGoesTo(`${EXPERIMENTS}?view=library&notMine=1`);
+      await waitFor(() => expect(activePath()).toBe(EXPERIMENTS));
+      expect(activeWorkspaceTab(result.current.workspace).view).toEqual({ view: "library" });
+      expect(pushState).not.toHaveBeenCalled();
+    });
+
+    it("stays on the page when it may not be left, and puts its address back", async () => {
+      let mayLeave = true;
+      const { result, activePath, address, browserGoesTo } = await openTabs(() => mayLeave);
+      act(() => void result.current.openRoute("/account/billing"));
+      await waitFor(() => expect(address()).toBe("/account/billing"));
+
+      mayLeave = false; // a dialog is open on the page
+      browserGoesTo("/account/settings");
+      expect(activePath()).toBe("/account/billing");
+      expect(address()).toBe("/account/billing");
+
+      mayLeave = true;
+      browserGoesTo("/account/settings");
+      await waitFor(() => expect(activePath()).toBe("/account/settings"));
+    });
   });
 });

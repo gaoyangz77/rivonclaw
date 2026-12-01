@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useWorkspaceViewParam } from "../../lib/workspace-tab-context.js";
 import { useTranslation } from "react-i18next";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { isBusinessDeveloperOnly } from "../../lib/permission-scope.js";
@@ -11,12 +11,13 @@ import { TkPanel, TkTabs } from "../../components/design-system/index.js";
 import "./AffiliateAnalyticsPage.css";
 import "./components/AffiliateUi.css";
 
-type AnalyticsTab = "OVERVIEW" | "EXPLORE" | "DETAILS";
+const ANALYTICS_TABS = ["OVERVIEW", "EXPLORE", "DETAILS"] as const;
+type AnalyticsTab = (typeof ANALYTICS_TABS)[number];
 
 export function AffiliateAnalyticsPage() {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
-  const [selectedTab, setSelectedTab] = useState<AnalyticsTab>("OVERVIEW");
+  const [selectedTab, setSelectedTab] = useWorkspaceViewParam("view", ANALYTICS_TABS, "OVERVIEW");
   const user = entityStore.currentUser;
   // A business developer works from the Details tab only (ADR 085). Derived on
   // every render rather than seeded into state, so it follows the signed-in

@@ -10,6 +10,7 @@ vi.mock("../store/RuntimeStatusProvider.js", () => ({
   useRuntimeStatus: () => ({ appSettings: { tutorialEnabled: true } }),
 }));
 vi.mock("../store/EntityStoreProvider.js", () => ({ useEntityStore: () => store }));
+vi.mock("../host/index.js", () => ({ hostSupports: () => true, hostCapabilitySignature: () => "" }));
 
 import { TutorialProvider, useTutorial } from "./TutorialProvider.js";
 

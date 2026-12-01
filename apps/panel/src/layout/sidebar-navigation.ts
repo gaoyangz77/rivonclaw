@@ -46,6 +46,8 @@ export function selectSidebarRoutes(
  * - `navGroupKey` routes become children of one generated first-level group.
  * - ungrouped routes remain direct navigation leaves.
  *
+ * Every destination carries its path as `href`, so the entry is a real link.
+ *
  * Keeping this transformation outside Layout prevents route visibility,
  * permissions and presentation from drifting into separate menu definitions.
  */
@@ -96,6 +98,7 @@ export function buildSidebarNavigationItems(
         flyoutLabel: getFlyoutLabel?.(label),
         children: groupRoutes.map((child) => ({
           id: child.path,
+          href: child.path,
           label: translate(child.navLabelKey!),
         })),
       });
@@ -112,6 +115,7 @@ export function buildSidebarNavigationItems(
         flyoutLabel: getFlyoutLabel?.(label),
         children: childRoutes.map((child) => ({
           id: child.path,
+          href: child.path,
           label: translate(child.navLabelKey!),
         })),
       });
@@ -120,6 +124,7 @@ export function buildSidebarNavigationItems(
 
     items.push({
       id: route.path,
+      href: route.path,
       label,
       icon: getIcon(route),
     });

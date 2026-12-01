@@ -31,6 +31,11 @@ export interface WebSession {
   signOut(): Promise<void>;
   /** Fires when a refresh finds the session gone. */
   onExpired(handler: () => void): () => void;
+  /**
+   * Fires when a refresh finds a session again after `onExpired` fired: the person signed in again
+   * in this browser (the refresh cookie is shared by its tabs).
+   */
+  onRestored(handler: () => void): () => void;
 }
 
 export interface WebSessionOptions {
@@ -62,7 +67,9 @@ export function createWebSession(options: WebSessionOptions): WebSession {
   let expiresAt: number | null = null;
   let user: WebSessionUser | null = null;
   let inflight: Promise<boolean> | null = null;
+  let expired = false;
   const expiredHandlers = new Set<() => void>();
+  const restoredHandlers = new Set<() => void>();
 
   async function post<T>(query: string): Promise<GraphQLResponse<T>> {
     const response = await fetchImpl(options.graphqlUrl, {
@@ -94,12 +101,19 @@ export function createWebSession(options: WebSessionOptions): WebSession {
       if (!payload) {
         const hadSession = accessToken !== null;
         clear();
-        if (hadSession) for (const handler of expiredHandlers) handler();
+        if (hadSession) {
+          expired = true;
+          for (const handler of expiredHandlers) handler();
+        }
         return false;
       }
       accessToken = payload.accessToken;
       expiresAt = tokenExpiryMs(payload.accessToken);
       user = payload.user;
+      if (expired) {
+        expired = false;
+        for (const handler of restoredHandlers) handler();
+      }
       return true;
     })().finally(() => {
       inflight = null;
@@ -130,6 +144,10 @@ export function createWebSession(options: WebSessionOptions): WebSession {
     onExpired(handler) {
       expiredHandlers.add(handler);
       return () => expiredHandlers.delete(handler);
+    },
+    onRestored(handler) {
+      restoredHandlers.add(handler);
+      return () => restoredHandlers.delete(handler);
     },
   };
 }

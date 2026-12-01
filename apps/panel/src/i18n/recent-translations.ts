@@ -136,7 +136,7 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "Nachverfolgung negativer Bewertungen",
           badReviewReachoutEnabled: "Nachverfolgung negativer Bewertungen aktivieren",
           badReviewReachoutHint:
-            "Berechtigte neue negative Bewertungen gelangen in den Kundenservice-Nachverfolgungsprozess, damit der Desktop-Agent mit bewertungsspezifischem Kontext Kontakt aufnehmen kann.",
+            "Berechtigte neue negative Bewertungen gelangen in den Kundenservice-Nachverfolgungsprozess, damit der KI-Agent mit bewertungsspezifischem Kontext Kontakt aufnehmen kann.",
           badReviewReachoutStars: "Sterne für negative Bewertungen",
           badReviewReachoutStarsHint:
             "Bewertungen mit höchstens dieser Sternezahl gelten als negativ. Verwenden Sie einen Wert von 1 bis 3.",
@@ -229,7 +229,7 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "Seguimiento de reseñas negativas",
           badReviewReachoutEnabled: "Activar el seguimiento de reseñas negativas",
           badReviewReachoutHint:
-            "Las nuevas reseñas negativas elegibles entran en el flujo de seguimiento para que el agente de escritorio contacte al comprador con el contexto de la reseña.",
+            "Las nuevas reseñas negativas elegibles entran en el flujo de seguimiento para que el agente de IA contacte al comprador con el contexto de la reseña.",
           badReviewReachoutStars: "Estrellas de reseña negativa",
           badReviewReachoutStarsHint:
             "Las reseñas con esta calificación o menos se consideran negativas. Use de 1 a 3.",
@@ -321,7 +321,7 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "Suivi des avis négatifs",
           badReviewReachoutEnabled: "Activer le suivi des avis négatifs",
           badReviewReachoutHint:
-            "Les nouveaux avis négatifs éligibles entrent dans le flux de suivi afin que l'agent de bureau contacte l'acheteur avec le contexte de l'avis.",
+            "Les nouveaux avis négatifs éligibles entrent dans le flux de suivi afin que l'agent IA contacte l'acheteur avec le contexte de l'avis.",
           badReviewReachoutStars: "Étoiles d'un avis négatif",
           badReviewReachoutStarsHint:
             "Les avis dont la note est inférieure ou égale à ce seuil sont négatifs. Utilisez une valeur de 1 à 3.",
@@ -420,7 +420,7 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "Tindak lanjut ulasan buruk",
           badReviewReachoutEnabled: "Aktifkan tindak lanjut ulasan buruk",
           badReviewReachoutHint:
-            "Ulasan buruk baru yang memenuhi syarat masuk ke alur tindak lanjut agar agen desktop dapat menghubungi pembeli dengan konteks ulasan.",
+            "Ulasan buruk baru yang memenuhi syarat masuk ke alur tindak lanjut agar agen AI dapat menghubungi pembeli dengan konteks ulasan.",
           badReviewReachoutStars: "Bintang ulasan buruk",
           badReviewReachoutStarsHint:
             "Ulasan dengan nilai ini atau lebih rendah dianggap buruk. Gunakan 1 hingga 3.",
@@ -511,7 +511,7 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "Follow-up delle recensioni negative",
           badReviewReachoutEnabled: "Abilita il follow-up delle recensioni negative",
           badReviewReachoutHint:
-            "Le nuove recensioni negative idonee entrano nel flusso di follow-up affinché l'agente desktop contatti l'acquirente con il contesto della recensione.",
+            "Le nuove recensioni negative idonee entrano nel flusso di follow-up affinché l'agente AI contatti l'acquirente con il contesto della recensione.",
           badReviewReachoutStars: "Stelle recensione negativa",
           badReviewReachoutStarsHint:
             "Le recensioni con questo numero di stelle o meno sono considerate negative. Usa un valore da 1 a 3.",
@@ -603,7 +603,7 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "การติดตามรีวิวเชิงลบ",
           badReviewReachoutEnabled: "เปิดใช้การติดตามรีวิวเชิงลบ",
           badReviewReachoutHint:
-            "รีวิวเชิงลบใหม่ที่มีสิทธิ์จะเข้าสู่ขั้นตอนติดตาม เพื่อให้เอเจนต์เดสก์ท็อปติดต่อผู้ซื้อพร้อมบริบทของรีวิว",
+            "รีวิวเชิงลบใหม่ที่มีสิทธิ์จะเข้าสู่ขั้นตอนติดตาม เพื่อให้เอเจนต์ AI ติดต่อผู้ซื้อพร้อมบริบทของรีวิว",
           badReviewReachoutStars: "ดาวสำหรับรีวิวเชิงลบ",
           badReviewReachoutStarsHint: "รีวิวที่มีคะแนนเท่ากับหรือต่ำกว่านี้ถือเป็นรีวิวเชิงลบ ใช้ค่า 1 ถึง 3",
           badReviewReachoutRecentDays: "จำนวนวันที่ติดตาม",

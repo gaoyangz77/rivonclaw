@@ -91,7 +91,10 @@ export interface RouteEntry {
   authRequired?: boolean;
   /** Always mounted, shown/hidden via CSS toggle (preserves component state) */
   keepMounted?: boolean;
-  /** Query parameters owned by this page and safe to restore across Desktop restarts. */
+  /**
+   * Query parameters owned by this page: its view (which tab is showing, which item is open). They
+   * are kept in the address, so a link reaches the view, and restored with the open tabs.
+   */
   viewParams?: readonly string[];
   /** Temporarily hidden from sidebar nav (route still resolves) */
   navHidden?: boolean;
@@ -194,6 +197,8 @@ export const ROUTES: RouteEntry[] = [
     requiresOneOf: ["localGateway", "backendChat"],
     pageKey: "chat",
     component: ChatRoute,
+    // The browser's chat page: the chat that is open. Desktop's chat page has no view of its own.
+    viewParams: ["session"],
     icon: <ChatIcon />,
     navLabelKey: "nav.chat",
     keepMounted: true,
@@ -225,6 +230,7 @@ export const ROUTES: RouteEntry[] = [
     requires: [],
     pageKey: "ecommerce-shop-analytics",
     component: ShopAnalyticsPage,
+    viewParams: ["metric"],
     icon: <EcommerceIcon />,
     navLabelKey: "nav.shopAnalytics",
     authRequired: true,
@@ -279,6 +285,7 @@ export const ROUTES: RouteEntry[] = [
     requires: [],
     pageKey: "ecommerce-customer-service-performance",
     component: CustomerServicePerformancePage,
+    viewParams: ["view"],
     icon: <ChannelsIcon />,
     navLabelKey: "nav.customerServicePerformance",
     authRequired: true,
@@ -313,6 +320,7 @@ export const ROUTES: RouteEntry[] = [
     requires: [],
     pageKey: "ecommerce-affiliate-campaigns",
     component: AffiliateCampaignRoute,
+    viewParams: ["campaign"],
     icon: <AdsIcon />,
     navLabelKey: "nav.affiliateCampaigns",
     authRequired: true,
@@ -336,6 +344,7 @@ export const ROUTES: RouteEntry[] = [
     requires: [],
     pageKey: "ecommerce-affiliate-attention",
     component: AffiliateWorkbenchRoute,
+    viewParams: ["view"],
     icon: <EcommerceIcon />,
     navLabelKey: "nav.affiliateNeedsAttention",
     authRequired: true,
@@ -347,6 +356,7 @@ export const ROUTES: RouteEntry[] = [
     requires: [],
     pageKey: "ecommerce-affiliate-manual-workbench",
     component: AffiliateManualWorkbenchRoute,
+    viewParams: ["view"],
     icon: <ShopIcon />,
     navLabelKey: "nav.affiliateManualWorkbench",
     authRequired: true,
@@ -380,6 +390,7 @@ export const ROUTES: RouteEntry[] = [
     requires: [],
     pageKey: "ecommerce-affiliate-analytics",
     component: AffiliateAnalyticsPage,
+    viewParams: ["view"],
     icon: <EcommerceIcon />,
     navLabelKey: "nav.affiliateAnalytics",
     authRequired: true,
@@ -422,6 +433,7 @@ export const ROUTES: RouteEntry[] = [
     requires: [],
     pageKey: "ecommerce-product-knowledge",
     component: ProductKnowledgePage,
+    viewParams: ["knowledge"],
     icon: <EcommerceIcon />,
     navLabelKey: "nav.productKnowledge",
     authRequired: true,

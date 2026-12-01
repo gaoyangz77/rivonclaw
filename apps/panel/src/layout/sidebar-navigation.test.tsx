@@ -51,6 +51,13 @@ describe("buildSidebarNavigationItems", () => {
         { id: "/customer-service/escalations", label: "label.escalations" },
       ],
     });
+    // Every destination is a link to its own address; a parent that only discloses is not.
+    expect(items[0]!.href).toBe("/");
+    expect(items[1]!.href).toBeUndefined();
+    expect(items[1]!.children!.map((child) => child.href)).toEqual([
+      "/customer-service/conversations",
+      "/customer-service/escalations",
+    ]);
   });
 
   it("turns each navGroupKey into one first-level disclosure in registry order", () => {

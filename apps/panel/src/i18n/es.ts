@@ -3932,7 +3932,7 @@ export default {
         inventoryToggle: "Gestión de inventario",
         affiliateToggle: "Gestión de afiliados",
         affiliateToggleHint:
-          "Activa la gestión de afiliados para que el agente de escritorio gestione respuestas de creadores, muestras y flujos de colaboración.",
+          "Activa la gestión de afiliados para que el agente de IA gestione respuestas de creadores, muestras y flujos de colaboración.",
         businessPromptHint:
           "Describa su contexto empresarial para ayudar a la IA a proporcionar mejores respuestas de servicio al cliente.",
         save: "Guardar",

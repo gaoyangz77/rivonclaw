@@ -1,7 +1,9 @@
-import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { observer } from "mobx-react-lite";
 import { agentChatApi } from "../../api/agent-chat.js";
 import { getHost } from "../../host/index.js";
 import { onChatSessionRequested, takeRequestedChatSession } from "../../lib/open-chat-session.js";
+import { useWorkspaceTab, useWorkspaceViewId } from "../../lib/workspace-tab-context.js";
 import { AgentChatController } from "./controllers/AgentChatController.js";
 import { createAgentChatStore, type IChatStore } from "./store/agent-chat-store.js";
 
@@ -24,6 +26,11 @@ export function AgentChatProvider({ children }: { children: ReactNode }) {
     });
   }
 
+  // A link to a chat names it in the address; read once, the page chooses its chats after that.
+  const [linkedSessionId] = useWorkspaceViewId("session");
+  const initialSessionId = useRef(linkedSessionId);
+  const [started, setStarted] = useState(false);
+
   useEffect(() => {
     const controller = controllerRef.current!;
     // Another page may ask for a chat to be opened (a scheduled task's result): while this page is
@@ -34,7 +41,10 @@ export function AgentChatProvider({ children }: { children: ReactNode }) {
     };
     const stopListening = onChatSessionRequested(openRequested);
     // A failed start is already in `store.error`; the page shows it.
-    void controller.start().then(openRequested);
+    void controller.start(initialSessionId.current).then(() => {
+      setStarted(true);
+      openRequested();
+    });
     return () => {
       stopListening();
       controller.stop();
@@ -43,10 +53,25 @@ export function AgentChatProvider({ children }: { children: ReactNode }) {
 
   return (
     <AgentChatServices store={storeRef.current} controller={controllerRef.current}>
+      <OpenChatInAddress started={started} />
       {children}
     </AgentChatServices>
   );
 }
+
+/** Keeps the open chat in the page's address, so a link or a reload opens the same chat. */
+const OpenChatInAddress = observer(function OpenChatInAddress({ started }: { started: boolean }) {
+  const store = useAgentChatStore();
+  // The page is kept mounted while no chat tab is open; the tab it gets later starts with no view.
+  const { tabId } = useWorkspaceTab();
+  const [linked, link] = useWorkspaceViewId("session");
+  const active = store.activeSessionId;
+  useEffect(() => {
+    // Not before the page has chosen its first chat: until then the address may be naming it.
+    if (started && linked !== active) link(active);
+  }, [started, linked, active, tabId]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+});
 
 /** Hand an existing store and controller to the page's components (tests build them with a fake backend). */
 export function AgentChatServices({

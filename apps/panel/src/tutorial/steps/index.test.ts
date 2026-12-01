@@ -71,6 +71,15 @@ describe("tutorial step registry", () => {
       expect(getStepsForRoute(route), `${route} tutorial step count`).toHaveLength(expectedCount);
     }
 
+    // A host that shows another page at these addresses (the browser) gets no Desktop walkthrough;
+    // pages that are the same on every host keep theirs.
+    const browser = { hostSupports: () => false };
+    for (const route of ["/", "/connections/channels", "/automation/crons", "/account/settings"]) {
+      expect(getStepsForRoute(route).length, `${route} on Desktop`).toBeGreaterThan(0);
+      expect(getStepsForRoute(route, browser), `${route} in the browser`).toEqual([]);
+    }
+    expect(getStepsForRoute("/commerce/shops", browser)).toBe(getStepsForRoute("/commerce/shops"));
+
     expect(getStepsForRoute("/commerce/affiliate")).toBe(
       getStepsForRoute("/commerce/affiliate/creators"),
     );

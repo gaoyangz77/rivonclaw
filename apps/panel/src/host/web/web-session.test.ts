@@ -95,6 +95,35 @@ describe("browser session (ADR-054)", () => {
     expect(session.peekAccessToken()).toBeNull();
   });
 
+  it("reports a session found again after it was lost, and only then", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(signedIn("tok"))
+      .mockResolvedValueOnce(signedIn("tok-2"))
+      .mockResolvedValueOnce(noSession())
+      .mockResolvedValueOnce(noSession())
+      .mockResolvedValueOnce(signedIn("tok-3"))
+      .mockResolvedValueOnce(signedIn("tok-4"));
+    const session = createWebSession({ graphqlUrl: "/g", fetchImpl });
+    const restored = vi.fn();
+    session.onRestored(restored);
+
+    await session.boot();
+    await session.refresh(); // an ordinary refresh is not a restoration
+    expect(restored).not.toHaveBeenCalled();
+
+    await session.refresh(); // lost
+    await expect(session.refresh()).resolves.toBe(false); // still signed out
+    expect(restored).not.toHaveBeenCalled();
+
+    await expect(session.refresh()).resolves.toBe(true); // signed in again elsewhere
+    expect(restored).toHaveBeenCalledOnce();
+    expect(session.peekAccessToken()).toBe("tok-3");
+
+    await session.refresh();
+    expect(restored).toHaveBeenCalledOnce();
+  });
+
   it("revokes the session on sign-out and drops the token even when the call fails", async () => {
     const fetchImpl = vi
       .fn()

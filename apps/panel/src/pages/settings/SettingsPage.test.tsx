@@ -32,6 +32,7 @@ async function installWebHost() {
       shopIds: () => [],
     },
     applySettings: (all) => runtimeStatusStore.applyLocalSettings(all),
+    signInTab: { open: () => {}, isHelperTab: () => false, finish: () => {}, onFinished: () => {} },
     storage: window.localStorage,
     navigate: vi.fn(),
     currentPath: () => "/account/settings",

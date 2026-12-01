@@ -15,6 +15,13 @@ export const workspaceTabsTranslations = {
     saveFailed: "Page layout could not be saved. It may not return after restart.",
     loadFailed: "Open pages could not be restored.",
     retry: "Retry",
+    sessionExpiredTitle: "Your session has ended",
+    sessionExpiredBody:
+      "Sign in again in a new tab. This page stays open, and nothing you have typed is lost.",
+    sessionExpiredSignIn: "Sign in again",
+    sessionExpiredResume: "I've signed in",
+    sessionExpiredStillOut:
+      "Still signed out. Finish signing in, then come back to this page.",
   },
   zh: {
     tabs: "已打开的页面",
@@ -32,6 +39,13 @@ export const workspaceTabsTranslations = {
     saveFailed: "页面布局保存失败，重启后可能无法恢复。",
     loadFailed: "无法恢复已打开的页面。",
     retry: "重试",
+    sessionExpiredTitle: "登录已过期",
+    sessionExpiredBody:
+      "请在新标签页重新登录。当前页面会保持原样，已填写的内容不会丢失。",
+    sessionExpiredSignIn: "重新登录",
+    sessionExpiredResume: "我已登录",
+    sessionExpiredStillOut:
+      "仍未登录。请先完成登录，再回到本页面。",
   },
   de: {
     tabs: "Offene Seiten",
@@ -49,6 +63,13 @@ export const workspaceTabsTranslations = {
     saveFailed: "Das Seitenlayout konnte nicht gespeichert werden.",
     loadFailed: "Offene Seiten konnten nicht wiederhergestellt werden.",
     retry: "Erneut versuchen",
+    sessionExpiredTitle: "Ihre Sitzung ist beendet",
+    sessionExpiredBody:
+      "Melden Sie sich in einem neuen Tab erneut an. Diese Seite bleibt geöffnet, und Ihre Eingaben gehen nicht verloren.",
+    sessionExpiredSignIn: "Erneut anmelden",
+    sessionExpiredResume: "Ich bin angemeldet",
+    sessionExpiredStillOut:
+      "Noch nicht angemeldet. Schließen Sie die Anmeldung ab und kehren Sie dann zu dieser Seite zurück.",
   },
   es: {
     tabs: "Páginas abiertas",
@@ -66,6 +87,13 @@ export const workspaceTabsTranslations = {
     saveFailed: "No se pudo guardar la disposición de páginas.",
     loadFailed: "No se pudieron restaurar las páginas abiertas.",
     retry: "Reintentar",
+    sessionExpiredTitle: "Tu sesión ha finalizado",
+    sessionExpiredBody:
+      "Vuelve a iniciar sesión en una pestaña nueva. Esta página sigue abierta y no se pierde nada de lo que has escrito.",
+    sessionExpiredSignIn: "Iniciar sesión de nuevo",
+    sessionExpiredResume: "Ya he iniciado sesión",
+    sessionExpiredStillOut:
+      "Aún no has iniciado sesión. Termina de iniciar sesión y vuelve a esta página.",
   },
   fr: {
     tabs: "Pages ouvertes",
@@ -83,6 +111,13 @@ export const workspaceTabsTranslations = {
     saveFailed: "La disposition des pages n'a pas pu être enregistrée.",
     loadFailed: "Impossible de restaurer les pages ouvertes.",
     retry: "Réessayer",
+    sessionExpiredTitle: "Votre session a pris fin",
+    sessionExpiredBody:
+      "Reconnectez-vous dans un nouvel onglet. Cette page reste ouverte et rien de ce que vous avez saisi n'est perdu.",
+    sessionExpiredSignIn: "Se reconnecter",
+    sessionExpiredResume: "Je suis connecté",
+    sessionExpiredStillOut:
+      "Toujours déconnecté. Terminez la connexion, puis revenez sur cette page.",
   },
   id: {
     tabs: "Halaman terbuka",
@@ -100,6 +135,13 @@ export const workspaceTabsTranslations = {
     saveFailed: "Tata letak halaman tidak dapat disimpan.",
     loadFailed: "Halaman terbuka tidak dapat dipulihkan.",
     retry: "Coba lagi",
+    sessionExpiredTitle: "Sesi Anda telah berakhir",
+    sessionExpiredBody:
+      "Masuk lagi di tab baru. Halaman ini tetap terbuka dan apa pun yang sudah Anda ketik tidak hilang.",
+    sessionExpiredSignIn: "Masuk lagi",
+    sessionExpiredResume: "Saya sudah masuk",
+    sessionExpiredStillOut:
+      "Masih belum masuk. Selesaikan proses masuk, lalu kembali ke halaman ini.",
   },
   it: {
     tabs: "Pagine aperte",
@@ -117,6 +159,13 @@ export const workspaceTabsTranslations = {
     saveFailed: "Impossibile salvare la disposizione delle pagine.",
     loadFailed: "Impossibile ripristinare le pagine aperte.",
     retry: "Riprova",
+    sessionExpiredTitle: "La sessione è terminata",
+    sessionExpiredBody:
+      "Accedi di nuovo in una nuova scheda. Questa pagina resta aperta e ciò che hai scritto non va perso.",
+    sessionExpiredSignIn: "Accedi di nuovo",
+    sessionExpiredResume: "Ho effettuato l'accesso",
+    sessionExpiredStillOut:
+      "Accesso non ancora effettuato. Completa l'accesso, poi torna a questa pagina.",
   },
   th: {
     tabs: "หน้าที่เปิดอยู่",
@@ -134,5 +183,12 @@ export const workspaceTabsTranslations = {
     saveFailed: "บันทึกเค้าโครงหน้าไม่สำเร็จ",
     loadFailed: "กู้คืนหน้าที่เปิดอยู่ไม่สำเร็จ",
     retry: "ลองอีกครั้ง",
+    sessionExpiredTitle: "เซสชันของคุณสิ้นสุดแล้ว",
+    sessionExpiredBody:
+      "เข้าสู่ระบบอีกครั้งในแท็บใหม่ หน้านี้จะยังเปิดอยู่ และสิ่งที่คุณพิมพ์ไว้จะไม่หาย",
+    sessionExpiredSignIn: "เข้าสู่ระบบอีกครั้ง",
+    sessionExpiredResume: "ฉันเข้าสู่ระบบแล้ว",
+    sessionExpiredStillOut:
+      "ยังไม่ได้เข้าสู่ระบบ โปรดเข้าสู่ระบบให้เสร็จ แล้วกลับมาที่หน้านี้",
   },
 } as const;

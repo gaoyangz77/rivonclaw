@@ -44,6 +44,42 @@ describe("TkHierarchicalNav", () => {
     expect(onChange).toHaveBeenCalledWith("chat");
   });
 
+  it("renders entries that have a destination as links the browser can open elsewhere", () => {
+    const onChange = vi.fn();
+    const items: readonly TkHierarchicalNavItem[] = [
+      { id: "/chat", href: "/chat", label: "对话" },
+      {
+        id: "affiliate",
+        label: "达人联盟",
+        children: [{ id: "/affiliate/campaigns", href: "/affiliate/campaigns", label: "推广计划" }],
+      },
+    ];
+    render(<TkHierarchicalNav items={items} value="/chat" onChange={onChange} label="主导航" />);
+
+    const chat = screen.getByRole("link", { name: "对话" });
+    expect(chat.getAttribute("href")).toBe("/chat");
+    expect(chat.getAttribute("aria-current")).toBe("page");
+
+    // New tab, new window: the browser's business. The page does not navigate itself.
+    for (const modifier of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { button: 1 }]) {
+      expect(fireEvent.click(chat, modifier), JSON.stringify(modifier)).toBe(true);
+    }
+    expect(onChange).not.toHaveBeenCalled();
+
+    // A plain click navigates inside the page and does not load the address.
+    expect(fireEvent.click(chat)).toBe(false);
+    expect(onChange).toHaveBeenCalledWith("/chat");
+
+    // A parent only discloses; its entries are links too.
+    fireEvent.click(screen.getByRole("button", { name: "达人联盟" }));
+    const campaigns = screen.getByRole("link", { name: "推广计划" });
+    expect(campaigns.getAttribute("href")).toBe("/affiliate/campaigns");
+    expect(fireEvent.click(campaigns, { metaKey: true })).toBe(true);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(fireEvent.click(campaigns)).toBe(false);
+    expect(onChange).toHaveBeenLastCalledWith("/affiliate/campaigns");
+  });
+
   it("pins parent flyouts on click until the parent is clicked again", () => {
     vi.useFakeTimers();
     render(

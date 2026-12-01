@@ -29,6 +29,7 @@ function fakeSession(tokens: string[], refreshResult = true): WebSession {
     user: () => null,
     signOut: vi.fn(),
     onExpired: vi.fn(() => () => {}),
+    onRestored: vi.fn(() => () => {}),
   };
 }
 

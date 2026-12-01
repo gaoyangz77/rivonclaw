@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { ChevronRightIcon } from "../icons.js";
 import { TkPopover } from "./Overlays.js";
 
@@ -9,6 +16,8 @@ function cx(...values: Array<string | false | null | undefined>) {
 export interface TkHierarchicalNavChild {
   id: string;
   label: string;
+  /** Where the entry leads. With it the entry is a link: it can be opened in a new tab or copied. */
+  href?: string;
   description?: string;
   group?: string;
   icon?: ReactNode;
@@ -17,6 +26,8 @@ export interface TkHierarchicalNavChild {
 export interface TkHierarchicalNavItem {
   id: string;
   label: string;
+  /** For a leaf: where it leads. With it the leaf is a link; a parent only discloses its flyout. */
+  href?: string;
   icon?: ReactNode;
   description?: string;
   flyoutEyebrow?: string;
@@ -36,9 +47,17 @@ export interface TkHierarchicalNavProps {
   className?: string;
 }
 
+/** A click the page handles itself; anything else (new tab, new window, download) is the browser's. */
+function isPlainClick(event: MouseEvent): boolean {
+  return (
+    event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+  );
+}
+
 /**
  * Two-level product navigation. Parents disclose a portal flyout; leaves navigate.
  * Hover is an enhancement only: focus, click and arrow-key paths expose the same content.
+ * An entry with an `href` is a real link: a plain click still goes through `onChange`.
  */
 export function TkHierarchicalNav({
   items,
@@ -93,7 +112,7 @@ export function TkHierarchicalNav({
     const frame = requestAnimationFrame(() => {
       flyoutRefs.current
         .get(openItemId)
-        ?.querySelector<HTMLButtonElement>("[data-tk-nav-child]")
+        ?.querySelector<HTMLElement>("[data-tk-nav-child]")
         ?.focus();
       pendingChildFocusRef.current = null;
     });
@@ -155,7 +174,7 @@ export function TkHierarchicalNav({
     const mountedFlyout = flyoutRefs.current.get(itemId);
     if (mountedFlyout) {
       requestAnimationFrame(() => {
-        mountedFlyout.querySelector<HTMLButtonElement>("[data-tk-nav-child]")?.focus();
+        mountedFlyout.querySelector<HTMLElement>("[data-tk-nav-child]")?.focus();
       });
     } else {
       pendingChildFocusRef.current = itemId;
@@ -164,11 +183,11 @@ export function TkHierarchicalNav({
 
   function handleFlyoutKeyDown(event: KeyboardEvent<HTMLDivElement>, itemId: string) {
     const children = Array.from(
-      flyoutRefs.current.get(itemId)?.querySelectorAll<HTMLButtonElement>("[data-tk-nav-child]") ??
+      flyoutRefs.current.get(itemId)?.querySelectorAll<HTMLElement>("[data-tk-nav-child]") ??
         [],
     );
     if (!children.length) return;
-    const currentIndex = children.indexOf(document.activeElement as HTMLButtonElement);
+    const currentIndex = children.indexOf(document.activeElement as HTMLElement);
     let nextIndex: number | null = null;
     if (event.key === "ArrowDown")
       nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % children.length;
@@ -195,6 +214,13 @@ export function TkHierarchicalNav({
     close(itemId);
   }
 
+  function selectLeaf(itemId: string) {
+    clearTimers();
+    setOpenItemId(null);
+    setPinnedItemId(null);
+    onChange(itemId);
+  }
+
   return (
     <nav
       className={cx(
@@ -214,28 +240,41 @@ export function TkHierarchicalNav({
             isCurrent || Boolean(item.children?.some((child) => child.id === value));
 
           if (!hasChildren) {
+            const leafProps = {
+              className: cx("tk-v1-hierarchical-nav-trigger", isCurrent && "is-current"),
+              "aria-label": item.label,
+              "aria-current": isCurrent ? ("page" as const) : undefined,
+              title: collapsed ? item.label : undefined,
+            };
+            const leafContent = (
+              <>
+                <span className="tk-v1-hierarchical-nav-icon" aria-hidden="true">
+                  {item.icon}
+                </span>
+                <span className="tk-v1-hierarchical-nav-label" aria-hidden="true">
+                  {item.label}
+                </span>
+              </>
+            );
             return (
               <li key={item.id} className="tk-v1-hierarchical-nav-item">
-                <button
-                  type="button"
-                  className={cx("tk-v1-hierarchical-nav-trigger", isCurrent && "is-current")}
-                  aria-label={item.label}
-                  aria-current={isCurrent ? "page" : undefined}
-                  title={collapsed ? item.label : undefined}
-                  onClick={() => {
-                    clearTimers();
-                    setOpenItemId(null);
-                    setPinnedItemId(null);
-                    onChange(item.id);
-                  }}
-                >
-                  <span className="tk-v1-hierarchical-nav-icon" aria-hidden="true">
-                    {item.icon}
-                  </span>
-                  <span className="tk-v1-hierarchical-nav-label" aria-hidden="true">
-                    {item.label}
-                  </span>
-                </button>
+                {item.href ? (
+                  <a
+                    {...leafProps}
+                    href={item.href}
+                    onClick={(event) => {
+                      if (!isPlainClick(event)) return;
+                      event.preventDefault();
+                      selectLeaf(item.id);
+                    }}
+                  >
+                    {leafContent}
+                  </a>
+                ) : (
+                  <button type="button" {...leafProps} onClick={() => selectLeaf(item.id)}>
+                    {leafContent}
+                  </button>
+                )}
               </li>
             );
           }
@@ -312,26 +351,48 @@ export function TkHierarchicalNav({
                         index > 0 ? item.children?.[index - 1]?.group : undefined;
                       const showGroup = Boolean(child.group && child.group !== previousGroup);
                       const childIsCurrent = child.id === value;
+                      const childProps = {
+                        "data-tk-nav-child": true,
+                        className: cx("tk-v1-nav-flyout-link", childIsCurrent && "is-current"),
+                        "aria-current": childIsCurrent ? ("page" as const) : undefined,
+                      };
+                      const childContent = (
+                        <>
+                          {child.icon && (
+                            <span className="tk-v1-nav-flyout-icon" aria-hidden="true">
+                              {child.icon}
+                            </span>
+                          )}
+                          <span>
+                            <strong>{child.label}</strong>
+                            {child.description && <small>{child.description}</small>}
+                          </span>
+                        </>
+                      );
                       return (
                         <div key={child.id} className="tk-v1-nav-flyout-entry">
                           {showGroup && <div className="tk-v1-nav-flyout-group">{child.group}</div>}
-                          <button
-                            type="button"
-                            data-tk-nav-child
-                            className={cx("tk-v1-nav-flyout-link", childIsCurrent && "is-current")}
-                            aria-current={childIsCurrent ? "page" : undefined}
-                            onClick={() => selectChild(item.id, child.id)}
-                          >
-                            {child.icon && (
-                              <span className="tk-v1-nav-flyout-icon" aria-hidden="true">
-                                {child.icon}
-                              </span>
-                            )}
-                            <span>
-                              <strong>{child.label}</strong>
-                              {child.description && <small>{child.description}</small>}
-                            </span>
-                          </button>
+                          {child.href ? (
+                            <a
+                              {...childProps}
+                              href={child.href}
+                              onClick={(event) => {
+                                if (!isPlainClick(event)) return;
+                                event.preventDefault();
+                                selectChild(item.id, child.id);
+                              }}
+                            >
+                              {childContent}
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              {...childProps}
+                              onClick={() => selectChild(item.id, child.id)}
+                            >
+                              {childContent}
+                            </button>
+                          )}
                         </div>
                       );
                     })}

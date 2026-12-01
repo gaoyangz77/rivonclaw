@@ -16,7 +16,7 @@ import {
   usePrivacyMode,
 } from "../../components/design-system/index.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
-import { useWorkspaceTab } from "../../lib/workspace-tab-context.js";
+import { useWorkspaceTab, useWorkspaceViewId } from "../../lib/workspace-tab-context.js";
 import { isBusinessDeveloperOnly } from "../../lib/permission-scope.js";
 import { shopDisplayLabel } from "../../lib/shop-display.js";
 import { MASKED_NAME_PLACEHOLDER } from "../../lib/privacy-placeholder.js";
@@ -120,7 +120,10 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
   const [searchDraft, setSearchDraft] = useState("");
   const [search, setSearch] = useState("");
   const [offset, setOffset] = useState(0);
-  const [selectedId, setSelectedId] = useState("");
+  // The entry open in the editor lives in the address, so a link opens it.
+  const [linkedId, linkKnowledge] = useWorkspaceViewId("knowledge");
+  const selectedId = linkedId ?? "";
+  const setSelectedId = (id: string) => linkKnowledge(id || null);
   const [draft, setDraft] = useState<KnowledgeDraft | null>(null);
   const [draftRevision, setDraftRevision] = useState(0);
   const [activeTab, setActiveTab] = useState<ContentTab>("usage");

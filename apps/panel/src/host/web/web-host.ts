@@ -16,6 +16,12 @@ import { createWebSubscriptions } from "./web-subscriptions.js";
 
 const MODULE_ENROLLMENT_OPERATIONS = new Set(["EnrollModule", "UnenrollModule"]);
 const SIGN_IN_PATH = "/account/login";
+/**
+ * Marks the Panel address the sign-in page returns to in the tab opened by `auth.signInAgain`.
+ * The Panel that loads there has nothing to show: it closes its tab, and the tab the person was
+ * working in picks the session up.
+ */
+export const SIGN_IN_AGAIN_PARAM = "signInAgain";
 const GRAPHQL_PATH = "/api/graphql";
 
 export interface WebHostOptions {
@@ -27,6 +33,18 @@ export interface WebHostOptions {
   navigate: (url: string) => void;
   /** The Panel path the viewer is on, for the sign-in return path. */
   currentPath: () => string;
+  /**
+   * The browser side of signing in again while the Panel stays open (`auth.signInAgain`): `open`
+   * shows a URL in another tab; in that tab, once it is back on a Panel address carrying
+   * `SIGN_IN_AGAIN_PARAM`, `isHelperTab` is true and `finish` tells the tab that opened it and
+   * shuts this one. `onFinished` is that telling, heard in the tab the person was working in.
+   */
+  signInTab: {
+    open(url: string): void;
+    isHelperTab(): boolean;
+    finish(): void;
+    onFinished(handler: () => void): void;
+  };
   /**
    * The build has chat on the backend (`VITE_AGENT_CHAT`). The host has `backendChat` only for a
    * signed-in person the backend allows (`viewerAgentFeatures`): the chat page is served and
@@ -57,6 +75,10 @@ export interface WebHost extends HostAdapter {
 
 export function signInUrl(returnPath: string): string {
   return `${SIGN_IN_PATH}?returnPath=${encodeURIComponent(returnPath)}`;
+}
+
+function withSignInAgainParam(path: string): string {
+  return `${path}${path.includes("?") ? "&" : "?"}${SIGN_IN_AGAIN_PARAM}=1`;
 }
 
 /**
@@ -106,6 +128,10 @@ export function createWebHost(options: WebHostOptions): WebHost {
   }
 
   let signedIn = false;
+  /** The account the Panel was started for; a later sign-in as another one loads the Panel again. */
+  let accountId: string | null = null;
+  /** The session ended while the Panel was open and no new one has been found yet. */
+  const signInNeeded = observable.box(false);
   let agentFeatures: Promise<void> = Promise.resolve();
   let bootstrap: Promise<void> = Promise.resolve();
 
@@ -144,11 +170,32 @@ export function createWebHost(options: WebHostOptions): WebHost {
     onChange: options.applySettings,
   });
 
+  // The session ended under an open Panel. Nothing on screen is thrown away: the Panel asks for a
+  // new sign-in (`auth.signInAgain`) and carries on from where it was. The person's backend features
+  // stay as they were, so no open page closes under them; requests fail until the new session.
   session.onExpired(() => {
     signedIn = false;
-    clearAgentFeatures();
     subscriptions.stop();
-    options.navigate(signInUrl(options.currentPath()));
+    runInAction(() => signInNeeded.set(true));
+  });
+
+  session.onRestored(() => {
+    if (session.user()?.userId !== accountId) {
+      // Another account signed in: what is on screen belongs to the previous one.
+      options.navigate(options.currentPath());
+      return;
+    }
+    signedIn = true;
+    runInAction(() => signInNeeded.set(false));
+    agentFeatures = loadAgentFeatures();
+    loadEntities().catch((error) => console.error("[web-host] reload after signing in again failed", error));
+  });
+
+  // The tab opened to sign in says when it is done; coming back to this tab is the other cue
+  // (SessionExpiredDialog). Either way the session itself reports what it finds.
+  options.signInTab.onFinished(() => {
+    if (!signInNeeded.get()) return;
+    session.refresh().catch((error) => console.error("[web-host] could not check for a new session", error));
   });
 
   const notSupported = (what: string) => () => {
@@ -211,7 +258,14 @@ export function createWebHost(options: WebHostOptions): WebHost {
         options.store.clearCloudEntities();
         options.navigate(SIGN_IN_PATH);
       },
-      onSessionExpired: (handler) => session.onExpired(handler),
+      // The Panel keeps the account's state when the session ends (`signInAgain`), so this never fires.
+      onSessionExpired: () => () => {},
+      signInAgain: {
+        needed: () => signInNeeded.get(),
+        open: () => options.signInTab.open(signInUrl(withSignInAgainParam(options.currentPath()))),
+        // A session found again is reported by the session itself (`onRestored`), whoever asked.
+        resume: async () => !signInNeeded.get() || session.refresh(),
+      },
       switchToMember: async () => notSupported("Switching into a sub-account")(),
       returnToOwner: async () => notSupported("Returning to the main account")(),
       startSignIn: (returnPath) => options.navigate(signInUrl(returnPath)),
@@ -226,6 +280,9 @@ export function createWebHost(options: WebHostOptions): WebHost {
         return false;
       }
       signedIn = true;
+      accountId = session.user()?.userId ?? null;
+      // This tab was opened to sign in again: the tab the person was working in takes over.
+      if (options.signInTab.isHelperTab()) options.signInTab.finish();
       agentFeatures = loadAgentFeatures();
       loadEntities().catch((error) => console.error("[web-host] startup queries failed", error));
       return true;

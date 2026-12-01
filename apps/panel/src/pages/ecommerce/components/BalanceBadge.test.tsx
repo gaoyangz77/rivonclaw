@@ -27,6 +27,11 @@ vi.mock("../../../store/RuntimeStatusProvider.js", () => ({
   useRuntimeStatus: () => ({ deviceId: "device-1" }),
 }));
 
+const host = vi.hoisted(() => ({ csBridge: true }));
+vi.mock("../../../host/index.js", () => ({
+  hostSupports: (capability: string) => capability === "csBridge" && host.csBridge,
+}));
+
 function shopWithAssignment(assignment: "unassigned" | "current_device" | "other_device"): Shop {
   return {
     id: "shop-1",
@@ -35,7 +40,10 @@ function shopWithAssignment(assignment: "unassigned" | "current_device" | "other
   } as unknown as Shop;
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  host.csBridge = true;
+});
 
 describe("BalanceBadge", () => {
   it.each([
@@ -48,4 +56,15 @@ describe("BalanceBadge", () => {
     expect(screen.getByText("Enabled")).toBeTruthy();
     expect(screen.getByText(label).classList.contains(className)).toBe(true);
   });
+
+  it.each(["unassigned", "current_device", "other_device"] as const)(
+    "says nothing about devices on a host that has none (%s)",
+    (assignment) => {
+      host.csBridge = false;
+      render(<BalanceBadge shop={shopWithAssignment(assignment)} />);
+
+      expect(screen.getByText("Enabled")).toBeTruthy();
+      expect(screen.queryByText(/device|Not running/)).toBeNull();
+    },
+  );
 });

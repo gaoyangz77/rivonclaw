@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Layout } from "./Layout.js";
 
 vi.mock("../tutorial/TutorialProvider.js", () => ({
@@ -33,8 +33,13 @@ vi.mock("../components/icons.js", () => ({
 }));
 
 vi.mock("../routes.js", () => ({
-  ROUTES: [],
+  ROUTES: [
+    { path: "/", pageKey: "chat", navLabelKey: "nav.chat", requires: [] },
+    { path: "/commerce/shops", pageKey: "shops", navLabelKey: "nav.shops", requires: [] },
+  ],
+  isRouteAvailableOnHost: () => true,
 }));
+
 
 vi.mock("../store/EntityStoreProvider.js", () => ({
   useEntityStore: () => ({
@@ -122,5 +127,74 @@ describe("Layout workspace tabs", () => {
     expect(container.contains(tablist)).toBe(true);
     expect(banners[1]!.compareDocumentPosition(tablist) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(tablist.compareDocumentPosition(page) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+describe("Layout on a narrow screen", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  function renderShell(narrow: boolean, onNavigate = vi.fn()) {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: narrow,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    const view = render(
+      <Layout
+        currentPath="/commerce/shops"
+        onNavigate={onNavigate}
+        workspaceTabs={[{ id: "shops", label: "Shops" }]}
+        activeTabId="shops"
+        onActivateTab={() => {}}
+        onCloseTab={() => {}}
+        onReorderTab={() => {}}
+        onAuthSuccess={() => {}}
+        showWorkspaceTabs
+      >
+        <div>Page content</div>
+      </Layout>,
+    );
+    const sidebar = view.container.querySelector<HTMLElement>("#shell-sidebar")!;
+    return { ...view, sidebar, onNavigate };
+  }
+
+  it("keeps the sidebar beside the page on a wide screen, with no top bar", () => {
+    const { sidebar, container } = renderShell(false);
+    expect(sidebar.classList.contains("sidebar-drawer")).toBe(false);
+    expect(sidebar.hasAttribute("inert")).toBe(false);
+    expect(container.querySelector(".shell-topbar")).toBeNull();
+  });
+
+  it("turns the sidebar into a drawer opened from a top bar that names the page", () => {
+    const { sidebar, container, onNavigate } = renderShell(true);
+    // Closed: off screen and out of reach of the keyboard.
+    expect(sidebar.classList.contains("sidebar-drawer")).toBe(true);
+    expect(sidebar.classList.contains("is-open")).toBe(false);
+    expect(sidebar.hasAttribute("inert")).toBe(true);
+    expect(container.querySelector(".shell-topbar")!.textContent).toContain("nav.shops");
+
+    const menu = screen.getByRole("button", { name: "nav.mainNavigation" });
+    expect(menu.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(menu);
+    expect(sidebar.classList.contains("is-open")).toBe(true);
+    expect(sidebar.hasAttribute("inert")).toBe(false);
+    expect(menu.getAttribute("aria-expanded")).toBe("true");
+
+    // Choosing a page closes the drawer.
+    fireEvent.click(screen.getByRole("link", { name: "nav.chat" }));
+    expect(onNavigate).toHaveBeenCalledWith("/");
+    expect(sidebar.classList.contains("is-open")).toBe(false);
+
+    // So do the backdrop and Escape.
+    fireEvent.click(menu);
+    fireEvent.click(screen.getByRole("button", { name: "common.close" }));
+    expect(sidebar.classList.contains("is-open")).toBe(false);
+    fireEvent.click(menu);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(sidebar.classList.contains("is-open")).toBe(false);
   });
 });

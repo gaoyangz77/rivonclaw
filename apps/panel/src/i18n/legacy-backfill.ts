@@ -399,7 +399,7 @@ export const LEGACY_I18N_BACKFILL = {
           "In der Kopfzeile wird erläutert, welche Abrechnungsdaten hier angezeigt werden. Auf dieser Seite können Sie den aktuellen Zugriff überprüfen und kostenpflichtige Dienste verwalten.",
         overviewTitle: "Abrechnungsübersicht",
         paymentsBody:
-          "Abgeschlossene Zahlungen und Rechnungen werden hier angezeigt, sodass Sie die letzten Rechnungsaktivitäten überprüfen können, ohne die Desktop-App zu verlassen.",
+          "Abgeschlossene Zahlungen und Rechnungen werden hier angezeigt, sodass Sie die letzten Rechnungsaktivitäten überprüfen können, ohne die App zu verlassen.",
         paymentsTitle: "Zahlungsaufzeichnungen",
         shopListBody:
           "Jede Zeile fasst die aktivierten kostenpflichtigen Dienste, den Status, die Verlängerungsinformationen und die Service-Level-Aktionen eines Shops zusammen.",
@@ -896,7 +896,7 @@ export const LEGACY_I18N_BACKFILL = {
           "El encabezado explica qué datos de facturación se muestran aquí. Utilice esta página para revisar el acceso actual y administrar los servicios pagos.",
         overviewTitle: "Resumen de facturación",
         paymentsBody:
-          "Los pagos y facturas completados aparecen aquí para que pueda auditar la actividad de facturación reciente sin salir de la aplicación de escritorio.",
+          "Los pagos y facturas completados aparecen aquí para que pueda auditar la actividad de facturación reciente sin salir de la aplicación.",
         paymentsTitle: "Registros de pago",
         shopListBody:
           "Cada fila resume los servicios pagos habilitados, el estado, la información de renovación y las acciones de nivel de servicio de una tienda.",
@@ -1395,7 +1395,7 @@ export const LEGACY_I18N_BACKFILL = {
           "L'en-tête explique quelles données de facturation sont affichées ici. Utilisez cette page pour vérifier l'accès actuel et gérer les services payants.",
         overviewTitle: "Aperçu de la facturation",
         paymentsBody:
-          "Les paiements et factures terminés apparaissent ici afin que vous puissiez vérifier l'activité de facturation récente sans quitter l'application de bureau.",
+          "Les paiements et factures terminés apparaissent ici afin que vous puissiez vérifier l'activité de facturation récente sans quitter l'application.",
         paymentsTitle: "Dossiers de paiement",
         shopListBody:
           "Chaque ligne résume les services payants activés, le statut, les informations de renouvellement et les actions au niveau du service d'une boutique.",
@@ -1890,7 +1890,7 @@ export const LEGACY_I18N_BACKFILL = {
           "Header menjelaskan data penagihan apa yang ditampilkan di sini. Gunakan halaman ini untuk meninjau akses saat ini dan mengelola layanan berbayar.",
         overviewTitle: "Ikhtisar Penagihan",
         paymentsBody:
-          "Pembayaran dan faktur yang telah selesai muncul di sini sehingga Anda dapat mengaudit aktivitas penagihan terkini tanpa meninggalkan aplikasi desktop.",
+          "Pembayaran dan faktur yang telah selesai muncul di sini sehingga Anda dapat mengaudit aktivitas penagihan terkini tanpa meninggalkan aplikasi.",
         paymentsTitle: "Catatan Pembayaran",
         shopListBody:
           "Setiap baris merangkum layanan berbayar yang diaktifkan toko, status, informasi perpanjangan, dan tindakan tingkat layanan.",
@@ -2387,7 +2387,7 @@ export const LEGACY_I18N_BACKFILL = {
           "L'intestazione spiega quali dati di fatturazione vengono mostrati qui. Utilizza questa pagina per verificare l'accesso corrente e gestire i servizi a pagamento.",
         overviewTitle: "Panoramica sulla fatturazione",
         paymentsBody:
-          "I pagamenti e le fatture completati vengono visualizzati qui in modo da poter controllare l'attività di fatturazione recente senza uscire dall'app desktop.",
+          "I pagamenti e le fatture completati vengono visualizzati qui in modo da poter controllare l'attività di fatturazione recente senza uscire dall'app.",
         paymentsTitle: "Registrazioni dei pagamenti",
         shopListBody:
           "Ogni riga riepiloga i servizi a pagamento abilitati di un negozio, lo stato, le informazioni sul rinnovo e le azioni a livello di servizio.",
@@ -2868,7 +2868,7 @@ export const LEGACY_I18N_BACKFILL = {
           "ส่วนหัวจะอธิบายว่าข้อมูลการเรียกเก็บเงินใดที่แสดงที่นี่ ใช้หน้านี้เพื่อตรวจสอบการเข้าถึงปัจจุบันและจัดการบริการแบบชำระเงิน",
         overviewTitle: "ภาพรวมการเรียกเก็บเงิน",
         paymentsBody:
-          "การชำระเงินและใบแจ้งหนี้ที่เสร็จสมบูรณ์จะปรากฏที่นี่ เพื่อให้คุณสามารถตรวจสอบกิจกรรมการเรียกเก็บเงินล่าสุดได้โดยไม่ต้องออกจากแอปเดสก์ท็อป",
+          "การชำระเงินและใบแจ้งหนี้ที่เสร็จสมบูรณ์จะปรากฏที่นี่ เพื่อให้คุณสามารถตรวจสอบกิจกรรมการเรียกเก็บเงินล่าสุดได้โดยไม่ต้องออกจากแอป",
         paymentsTitle: "บันทึกการชำระเงิน",
         shopListBody:
           "แต่ละแถวสรุปบริการแบบชำระเงินที่เปิดใช้งาน สถานะ ข้อมูลการต่ออายุ และการดำเนินการระดับบริการของร้านค้า",

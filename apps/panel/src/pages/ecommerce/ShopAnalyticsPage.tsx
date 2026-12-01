@@ -25,6 +25,7 @@ import {
 import { formatLocalizedDateTime, formatLocalizedMonthDay } from "../../lib/format-datetime.js";
 import { shopDisplayLabel } from "../../lib/shop-display.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import { useWorkspaceViewParam } from "../../lib/workspace-tab-context.js";
 import { SpsShopScopeControl } from "./components/SpsShopScopeControl.js";
 import {
   SPS_CHART_SERIES_LIMIT,
@@ -61,6 +62,8 @@ const METRICS: Array<{
   { code: "AHT", shortLabel: "AHT" },
   { code: "IM_DSAT", shortLabel: "IM DSAT" },
 ];
+
+const METRIC_CODES = METRICS.map((metric) => metric.code);
 
 const SERIES_COLORS = [
   "var(--color-primary)",
@@ -432,7 +435,7 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
   const authChecking =
     (entityStore as unknown as { authBootstrap?: { status?: string } }).authBootstrap?.status ===
     "loading";
-  const [metricCode, setMetricCode] = useState<GQL.SpsAnalyticsMetricCode>("OTDR");
+  const [metricCode, setMetricCode] = useWorkspaceViewParam("metric", METRIC_CODES, "OTDR");
   const [scopeReady, setScopeReady] = useState(false);
   const [scopeLoadError, setScopeLoadError] = useState(false);
   const [scopeReload, setScopeReload] = useState(0);

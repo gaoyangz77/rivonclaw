@@ -15,6 +15,11 @@ import {
   setWorkspaceTabView,
 } from "../lib/workspace-tabs.js";
 
+function workspaceTabUrl(tab: { path: string; view: Readonly<Record<string, string>> }): string {
+  const query = new URLSearchParams(tab.view).toString();
+  return `${tab.path}${query ? `?${query}` : ""}`;
+}
+
 function viewFromSearch(path: string, search: string): Record<string, string> {
   const allowed = new Set(ROUTE_MAP.get(path)?.viewParams ?? []);
   return Object.fromEntries(
@@ -28,12 +33,15 @@ export function useWorkspaceTabs({
   scopeSignature,
   bootstrapReady,
   tabsEnabled,
+  canLeavePage = () => true,
 }: {
   userId: string | null;
   isOwner: boolean;
   scopeSignature: string;
   bootstrapReady: boolean;
   tabsEnabled: boolean;
+  /** Asked when the browser's Back or Forward would show another page; false keeps the current one. */
+  canLeavePage?: () => boolean;
 }) {
   const [workspace, setWorkspace] = useState<WorkspaceDescriptor>(() => createWorkspace("/"));
   const workspaceRef = useRef(workspace);
@@ -69,8 +77,10 @@ export function useWorkspaceTabs({
   );
   const allowedRef = useRef(allowed);
   const fallbackPathRef = useRef(fallbackPath);
+  const canLeavePageRef = useRef(canLeavePage);
   allowedRef.current = allowed;
   fallbackPathRef.current = fallbackPath;
+  canLeavePageRef.current = canLeavePage;
 
   // Scope changes filter the live workspace without remounting the authorized tabs.
   const visibleWorkspace = useMemo(
@@ -180,13 +190,25 @@ export function useWorkspaceTabs({
     return () => window.clearTimeout(timeout);
   }, [tabsEnabled, ready, persistableAccountKey, accountKey, userId, workspace, persist]);
 
+  // The address bar follows the active tab. Showing another page adds a history entry, so the
+  // browser's Back and Forward walk the pages visited. The first address after a load, and a change
+  // of view inside the same page, rewrite the current entry instead.
+  const addressSynced = useRef(false);
   useEffect(() => {
-    if (!ready) return;
+    if (!ready) {
+      addressSynced.current = false;
+      return;
+    }
     const active = activeWorkspaceTab(visibleWorkspace);
-    const query = new URLSearchParams(active.view).toString();
-    const url = `${active.path}${query ? `?${query}` : ""}`;
-    if (`${window.location.pathname}${window.location.search}` !== url) {
-      window.history.replaceState({ workspaceTabId: active.id }, "", url);
+    const url = workspaceTabUrl(active);
+    const first = !addressSynced.current;
+    addressSynced.current = true;
+    if (`${window.location.pathname}${window.location.search}` === url) return;
+    const state = { workspaceTabId: active.id };
+    if (first || window.location.pathname === active.path) {
+      window.history.replaceState(state, "", url);
+    } else {
+      window.history.pushState(state, "", url);
     }
   }, [ready, visibleWorkspace]);
 
@@ -223,12 +245,14 @@ export function useWorkspaceTabs({
     if (!ready) return;
     const onPopState = () => {
       const path = window.location.pathname;
+      const active = activeWorkspaceTab(workspaceRef.current);
+      if (path !== active.path && !canLeavePageRef.current()) {
+        // The page stays (a dialog is open on it): put its address back as the newest entry.
+        window.history.pushState({ workspaceTabId: active.id }, "", workspaceTabUrl(active));
+        return;
+      }
       if (openRoute(path, viewFromSearch(path, window.location.search)) !== "opened") {
-        const active = activeWorkspaceTab(workspaceRef.current);
-        const query = new URLSearchParams(active.view).toString();
-        window.history.replaceState(
-          { workspaceTabId: active.id }, "", `${active.path}${query ? `?${query}` : ""}`,
-        );
+        window.history.replaceState({ workspaceTabId: active.id }, "", workspaceTabUrl(active));
       }
     };
     window.addEventListener("popstate", onPopState);

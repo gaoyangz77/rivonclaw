@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n/index.js";
 import { ToastProvider } from "../../components/Toast.js";
-import { WorkspaceTabProvider } from "../../lib/workspace-tab-context.js";
+import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
 import { AffiliateCampaignRoute } from "./AffiliateStaffRoutes.js";
 
 /**
@@ -90,11 +90,9 @@ function renderCampaigns() {
   state.entityStore = { currentUser: OWNER };
   return render(
     <ToastProvider>
-      <WorkspaceTabProvider
-        value={{ tabId: "t", active: true, view: {}, setView: vi.fn(), setDirty: vi.fn() }}
-      >
+      <TestWorkspaceTab>
         <AffiliateCampaignRoute />
-      </WorkspaceTabProvider>
+      </TestWorkspaceTab>
     </ToastProvider>,
   );
 }

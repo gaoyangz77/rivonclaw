@@ -501,3 +501,58 @@
   color: var(--color-primary);
   font-weight: 500;
 }
+
+/* ===== Narrow screens =====
+   Below 760px (NARROW_SHELL_QUERY in Layout.tsx) the sidebar is a drawer over the page, opened from
+   a top bar, and the page gets the full width. */
+.shell-topbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  min-height: 48px;
+  padding: 0 var(--tk-v1-space-3);
+  border-bottom: 1px solid var(--tk-v1-border-default);
+  background: var(--sidebar-bg);
+}
+
+.shell-topbar-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Above the page and its sticky bars, below popovers (the navigation's own flyouts) and dialogs. */
+.sidebar-drawer {
+  position: fixed;
+  inset-block: 0;
+  left: 0;
+  width: min(280px, 86vw);
+  z-index: var(--tk-v1-z-sticky);
+  box-shadow: var(--shadow-lg);
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition:
+    transform 0.2s ease,
+    visibility 0s linear 0.2s;
+}
+
+.sidebar-drawer.is-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.2s ease;
+}
+
+.sidebar-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--tk-v1-z-sticky);
+  padding: 0;
+  border: 0;
+  background: var(--tk-v1-overlay-backdrop);
+  cursor: default;
+}

@@ -48,6 +48,7 @@ import { formatShopRegionLabel } from "../../lib/ecommerce-labels.js";
 import { MessageEmojiButton } from "../../components/inputs/MessageEmojiButton.js";
 import { MessageAttachmentPreviews } from "../../components/inputs/MessageAttachmentPreviews.js";
 import { useMessageAttachmentDrafts } from "../../hooks/useMessageAttachmentDrafts.js";
+import { useWorkspaceViewParam } from "../../lib/workspace-tab-context.js";
 import {
   AFFILIATE_BUSINESS_DEVELOPER_UNASSIGNED_VALUE,
   AffiliateBusinessDeveloperSelect,
@@ -543,8 +544,10 @@ const PROPOSAL_TYPE_FILTERS = [
 type ProposalTypeFilter = (typeof PROPOSAL_TYPE_FILTERS)[number];
 
 type AgentWorkspaceView = "PENDING" | "ALL";
-type AffiliateAgentWorkbenchTab = "PENDING_AGENT" | "ESCALATIONS" | "ALL_AGENT";
-type AffiliateManualWorkbenchTab = "SAMPLES" | "MESSAGES";
+const AFFILIATE_AGENT_WORKBENCH_TABS = ["PENDING_AGENT", "ESCALATIONS", "ALL_AGENT"] as const;
+const AFFILIATE_MANUAL_WORKBENCH_TABS = ["SAMPLES", "MESSAGES"] as const;
+type AffiliateAgentWorkbenchTab = (typeof AFFILIATE_AGENT_WORKBENCH_TABS)[number];
+type AffiliateManualWorkbenchTab = (typeof AFFILIATE_MANUAL_WORKBENCH_TABS)[number];
 type AffiliateWorkbenchTab = AffiliateAgentWorkbenchTab | AffiliateManualWorkbenchTab;
 type AffiliateWorkbenchKind = "AGENT" | "MANUAL";
 
@@ -1130,7 +1133,10 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
     : businessDeveloperSelection === AFFILIATE_WORKBENCH_MY_BD_VALUE
       ? ""
       : (businessDeveloperSelection ?? "");
-  const [workbenchTab, setWorkbenchTab] = useState<AffiliateWorkbenchTab>(() =>
+  // The two workbenches are one component: each reads only its own tabs from the address.
+  const [workbenchTab, setWorkbenchTab] = useWorkspaceViewParam<AffiliateWorkbenchTab>(
+    "view",
+    kind === "AGENT" ? AFFILIATE_AGENT_WORKBENCH_TABS : AFFILIATE_MANUAL_WORKBENCH_TABS,
     kind === "AGENT" ? "PENDING_AGENT" : "SAMPLES",
   );
   const agentWorkspaceView: AgentWorkspaceView = workbenchTab === "ALL_AGENT" ? "ALL" : "PENDING";

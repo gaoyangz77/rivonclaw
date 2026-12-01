@@ -36,8 +36,14 @@ import { WorkspaceTabProvider } from "./lib/workspace-tab-context.js";
 import { PageErrorBoundary } from "./components/PageErrorBoundary.js";
 import { WorkspaceTabActivity } from "./components/WorkspaceTabActivity.js";
 import { TkConfirmDialog } from "./components/design-system/index.js";
+import { SessionExpiredDialog } from "./components/modals/SessionExpiredDialog.js";
 import { useToast } from "./components/Toast.js";
 import { useProductCategoryWarmup } from "./hooks/useProductCategoryWarmup.js";
+
+/** A page with a dialog open is not left: by a tab switch, or by the browser's Back and Forward. */
+function tabSwitchAllowed(): boolean {
+  return !document.querySelector('[role="dialog"][aria-modal="true"]');
+}
 
 /** Normalise a browser pathname to one of our known routes, defaulting to "/" */
 function resolveRoute(pathname: string): string {
@@ -84,7 +90,8 @@ export const App = observer(function App() {
   const lostDraftsRef = useRef(0);
   const voluntaryLogoutRef = useRef(false);
 
-  // Clear auth state when any API call returns 401
+  // Clear auth state when the host reports the session gone (Desktop: any API call returning 401).
+  // The web host keeps the Panel as it is instead and asks for a new sign-in (SessionExpiredDialog).
   useEffect(() => {
     const handler = () => {
       if (!voluntaryLogoutRef.current) lostDraftsRef.current = dirtyTabsRef.current.size;
@@ -115,6 +122,7 @@ export const App = observer(function App() {
       showWelcome === false &&
       (!workspaceTabsEnabled || (runtimeStatus.snapshotReceived && !authBootstrapLoading)),
     tabsEnabled: workspaceTabsEnabled,
+    canLeavePage: tabSwitchAllowed,
   });
   const { workspace } = workspaceController;
   const activeTab = activeWorkspaceTab(workspace);
@@ -514,10 +522,6 @@ export const App = observer(function App() {
     };
   });
 
-  function tabSwitchAllowed(): boolean {
-    return !document.querySelector('[role="dialog"][aria-modal="true"]');
-  }
-
   function closeTab(id: string) {
     if (!tabSwitchAllowed()) return;
     if (dirtyTabs.has(id)) {
@@ -702,6 +706,7 @@ export const App = observer(function App() {
           confirmLabel={t("workspace.discard")}
           cancelLabel={t("workspace.stay")}
         />
+        <SessionExpiredDialog />
         <WhatsNewModal
           isOpen={showWhatsNew}
           onClose={() => setShowWhatsNew(false)}

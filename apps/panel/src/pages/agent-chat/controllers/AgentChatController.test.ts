@@ -67,7 +67,7 @@ function fakeApi(overrides: Partial<AgentChatApi> = {}) {
   return { api, calls };
 }
 
-async function started(overrides: Partial<AgentChatApi> = {}) {
+async function started(overrides: Partial<AgentChatApi> = {}, linkedSessionId: string | null = null) {
   const host = fakeHost();
   const { api, calls } = fakeApi(overrides);
   const store = createAgentChatStore();
@@ -80,7 +80,7 @@ async function started(overrides: Partial<AgentChatApi> = {}) {
     timeZone: () => "Asia/Shanghai",
     reportError: () => {},
   });
-  await controller.start();
+  await controller.start(linkedSessionId);
   return { host, api, calls, store, controller };
 }
 
@@ -111,6 +111,18 @@ describe("AgentChatController", () => {
     expect(store.activeSessionId).toBe("s1");
     expect(texts(store)).toEqual(["USER:earlier", "ASSISTANT:answer"]);
     expect(store.activeRun).toBeNull();
+  });
+
+  it("opens the chat the address names instead of the newest, when it is one of the listed chats", async () => {
+    const listSessions = vi.fn(async () => ({ sessions: [session("s1"), session("s2")], nextCursor: null }));
+    const linked = await started({ listSessions }, "s2");
+    expect(linked.store.activeSessionId).toBe("s2");
+    expect(linked.api.history).toHaveBeenCalledWith({ sessionId: "s2", limit: 20 });
+
+    // A chat that is not among the person's listed chats is not asked for: the newest opens.
+    const unknown = await started({ listSessions }, "someone-elses");
+    expect(unknown.store.activeSessionId).toBe("s1");
+    expect(unknown.api.history).not.toHaveBeenCalledWith(expect.objectContaining({ sessionId: "someone-elses" }));
   });
 
   it("opens a chat another page asked for, listed even when the first page did not have it", async () => {

@@ -182,6 +182,22 @@ export interface HostRegisterInput extends HostLoginInput {
   inviteCode?: string | null;
 }
 
+/**
+ * Signing in again without leaving the page. A host that has it keeps the Panel exactly as it is
+ * when the session ends (open pages, unsaved input) and takes the new sign-in from another tab.
+ */
+export interface HostSignInAgain {
+  /** True from the moment the session is found gone until there is one again. Observable. */
+  needed(): boolean;
+  /** Show the sign-in page in another tab; this one stays as it is. */
+  open(): void;
+  /**
+   * Look for a session again. True when there is one: the Panel carries on (or, when another
+   * account signed in, loads again as that account).
+   */
+  resume(): Promise<boolean>;
+}
+
 export interface HostAuth {
   /** Whether the host holds a session. The user entity itself arrives through the entity store. */
   getSession(): Promise<HostAuthSession>;
@@ -189,8 +205,13 @@ export interface HostAuth {
   register(input: HostRegisterInput): Promise<void>;
   /** Ends the session on the host. The caller clears Panel-side state. */
   logout(): Promise<void>;
-  /** Fires when any host request learns the session is no longer valid. */
+  /**
+   * Fires when any host request learns the session is no longer valid and the Panel has to drop
+   * the account's state. A host with `signInAgain` never fires it: there the state stays.
+   */
   onSessionExpired(handler: () => void): () => void;
+  /** Present on a host that can take a new sign-in while the Panel stays open (web). */
+  readonly signInAgain?: HostSignInAgain;
   /** Act as a sub-account, then reload into it. */
   switchToMember(memberId: string): Promise<void>;
   /** Leave a sub-account, then reload into the owner. */
