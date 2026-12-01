@@ -6165,9 +6165,9 @@ export interface AgentChannelPeer {
   admittedByPolicy?: Maybe<ChannelContactPolicy>;
   /** When it was last assigned explicitly. */
   assignedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
-  /** False when the assignee is the rollout default (a WeChat recipient of its account's manager) or nobody; true after someone assigned it. */
+  /** True when someone assigned the recipient to a person; false when it is unassigned. */
   assignedExplicitly: Scalars["Boolean"]["output"];
-  /** The person of the account this recipient belongs to, in effect: its explicit assignment, else (WeChat) the account's manager. Null: unassigned, answered as an unassigned contact. */
+  /** The person of the account this recipient was assigned to. Null: unassigned (on every platform), answered as an unassigned contact. */
   assignedUserId?: Maybe<Scalars["ID"]["output"]>;
   /** The assignee's display name, when it was asked for with the list. */
   assigneeName?: Maybe<Scalars["String"]["output"]>;
@@ -16954,11 +16954,15 @@ export interface QueryEcommerceGetOrdersArgs {
 
 export interface QueryEcommerceGetOrdersAcrossShopsArgs {
   buyerUserId?: InputMaybe<Scalars["String"]["input"]>;
+  createTimeGe?: InputMaybe<Scalars["Float"]["input"]>;
+  createTimeLt?: InputMaybe<Scalars["Float"]["input"]>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   region?: InputMaybe<ShopRegion>;
   shopId?: InputMaybe<Scalars["String"]["input"]>;
   shopIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   status?: InputMaybe<EcomOrderStatus>;
+  updateTimeGe?: InputMaybe<Scalars["Float"]["input"]>;
+  updateTimeLt?: InputMaybe<Scalars["Float"]["input"]>;
 }
 
 export interface QueryEcommerceGetPackageDetailArgs {
