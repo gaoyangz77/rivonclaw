@@ -74,6 +74,7 @@ import type {
   ConversationBadReviewFilter,
   ConversationCategory,
 } from "../../store/models/CustomerServiceWorkspaceModel.js";
+import { useStoreViewInAddress } from "../../lib/workspace-tab-context.js";
 
 type Conversation = GQL.CustomerServiceConversationInboxItem;
 type OrderDraft = GQL.CustomerServiceOrderWithoutConversation;
@@ -222,6 +223,27 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
   useEffect(() => {
     if (user) entityStore.fetchShops().catch(() => {});
   }, [entityStore, user]);
+
+  // The category tab and the open conversation are part of the address. A conversation the first
+  // page of its category does not list is not opened: the list load clears it, here as anywhere.
+  useStoreViewInAddress({
+    current: () => ({
+      view: workspace.conversationCategory === "all" ? null : workspace.conversationCategory,
+      shop: workspace.selectedConversationId ? workspace.selectedConversationShopId : null,
+      conversation: workspace.selectedConversationId,
+    }),
+    apply: (linked) => {
+      // Another page has just asked for an order's conversation: that request stands.
+      if (workspace.pendingFocusOrderId) return;
+      const category = CONVERSATION_CATEGORY_TABS.find((tab) => tab.id === linked.view)?.id;
+      if (category && category !== workspace.conversationCategory) {
+        workspace.setConversationCategory(category);
+      }
+      if (linked.shop && linked.conversation) {
+        workspace.selectConversation(linked.shop, linked.conversation);
+      }
+    },
+  });
 
   useEffect(() => {
     if (!user) return;

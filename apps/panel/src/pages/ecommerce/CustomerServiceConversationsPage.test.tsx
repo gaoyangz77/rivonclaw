@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
 import { CustomerServiceWorkspaceModel } from "../../store/models/CustomerServiceWorkspaceModel.js";
 import { CustomerServiceConversationsPage } from "./CustomerServiceConversationsPage.js";
+import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
 
 const mocks = vi.hoisted(() => ({ store: {} as Record<string, unknown> }));
 vi.mock("../../store/EntityStoreProvider.js", () => ({ useEntityStore: () => mocks.store }));
@@ -58,7 +59,7 @@ beforeEach(() => vi.clearAllMocks());
 describe("CS conversation bad review filter", () => {
   it("queries and displays only bad-review conversations, and can return to all", async () => {
     const { workspace, query } = setup();
-    render(<CustomerServiceConversationsPage />);
+    render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
     await screen.findByText("regular-buyer");
     fireEvent.click(screen.getByRole("button", { name: key("showAdvancedFilters") }));
     fireEvent.click(screen.getByRole("button", { name: key("filterBadReviewState") }));
@@ -82,7 +83,7 @@ describe("CS conversation bad review filter", () => {
 
   it("keeps advanced filters visible when returning with a saved bad-review filter", async () => {
     const { query } = setup("hasBadReview");
-    render(<CustomerServiceConversationsPage />);
+    render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
     expect(screen.getByRole("button", { name: key("filterBadReviewState") })).toBeTruthy();
     await screen.findByText("bad-review-buyer");
     expect(screen.queryByText("regular-buyer")).toBeNull();
@@ -95,7 +96,7 @@ describe("CS conversation bad review filter", () => {
 describe("CS bulk order search", () => {
   it("pastes newline-separated orders without losing their boundaries and submits the full list", async () => {
     const { workspace, query } = setup();
-    render(<CustomerServiceConversationsPage />);
+    render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
     await screen.findByText("regular-buyer");
     const input = screen.getByRole("textbox", { name: key("filterSearch") });
     fireEvent.paste(input, { clipboardData: { getData: () => "576833748427839658\r\n585467690218522028" } });
@@ -114,7 +115,7 @@ describe("CS bulk order search", () => {
     const { query } = setup();
     const error = Object.assign(new Error("Backend validation message"), { errors: [{ extensions: { code } }] });
     query.mockRejectedValue(error);
-    render(<CustomerServiceConversationsPage />);
+    render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
     expect((await screen.findByRole("alert")).textContent).toBe(key(translationKey));
     expect(screen.queryByText("Backend validation message")).toBeNull();
   });

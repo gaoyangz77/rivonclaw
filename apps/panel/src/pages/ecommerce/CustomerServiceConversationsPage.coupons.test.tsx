@@ -5,6 +5,7 @@ import { GQL } from "@rivonclaw/core";
 import { CustomerServiceWorkspaceModel } from "../../store/models/CustomerServiceWorkspaceModel.js";
 import { CS_COUPONS_QUERY, CS_CONVERSATION_MESSAGES_QUERY } from "../../api/shops-queries.js";
 import { CustomerServiceConversationsPage } from "./CustomerServiceConversationsPage.js";
+import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
 
 const mocks = vi.hoisted(() => ({ store: {} as Record<string, unknown> }));
 vi.mock("../../api/client.js", () => ({
@@ -79,7 +80,7 @@ beforeEach(() => vi.clearAllMocks());
 describe("CS conversation coupons", () => {
   it("offers the coupon button for a conversation without orders and opens the picker", async () => {
     const { workspace, query } = setup();
-    render(<CustomerServiceConversationsPage />);
+    render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
     fireEvent.click(await screen.findByText("coupon-buyer"));
     await waitFor(() => expect(workspace.selectedConversationId).toBe("conversation-1"));
 
@@ -106,7 +107,7 @@ describe("CS conversation coupons", () => {
         sender: { role: "CUSTOMER_SERVICE" },
       },
     ]);
-    render(<CustomerServiceConversationsPage />);
+    render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
     fireEvent.click(await screen.findByText("coupon-buyer"));
     await waitFor(() => expect(workspace.selectedConversationId).toBe("conversation-1"));
 

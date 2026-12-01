@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useStoreViewInAddress } from "../../lib/workspace-tab-context.js";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import {
@@ -28,6 +29,22 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
   const signedIn = Boolean(entityStore.currentUser);
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
   const querySignature = afterSale.querySignature;
+
+  // The view and the open request are part of the address. A request can only be opened from the
+  // loaded rows, so the one a link names is opened once they are there.
+  useStoreViewInAddress({
+    current: () => ({
+      view: afterSale.view === "TO_REVIEW" ? null : afterSale.view,
+      request: afterSale.detail.key,
+    }),
+    apply: (linked) => {
+      if (linked.view === "ALL" || linked.view === "TO_REVIEW") afterSale.setView(linked.view);
+    },
+    applyLoaded: (linked) => {
+      if (linked.request) afterSale.openDetail(linked.request).catch(() => {});
+    },
+    loaded: afterSale.loaded,
+  });
 
   // Every filter change is a new query; the signature is the only dependency that carries them.
   useEffect(() => {

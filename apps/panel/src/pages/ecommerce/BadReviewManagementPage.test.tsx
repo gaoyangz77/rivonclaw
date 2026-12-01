@@ -5,6 +5,7 @@ import { GQL } from "@rivonclaw/core";
 import i18n from "../../i18n/index.js";
 import { EcommerceBadReviewModel } from "../../store/models/EcommerceBadReviewModel.js";
 import { BadReviewManagementPage } from "./BadReviewManagementPage.js";
+import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
 
 const mocks = vi.hoisted(() => ({ store: {} as Record<string, unknown>, showToast: vi.fn() }));
 vi.mock("../../components/Toast.js", () => ({ useToast: () => ({ showToast: mocks.showToast }) }));
@@ -37,7 +38,14 @@ const openedRoutes: string[] = [];
 const recordRoute = (event: Event) => openedRoutes.push((event as CustomEvent<{ path: string }>).detail.path);
 const CONVERSATIONS = "/commerce/customer-service/conversations";
 
-function mount(items: GQL.EcomBadReview[], mutate = vi.fn(), totalCount = items.length) {
+let address: Record<string, string> = {};
+
+function mount(
+  items: GQL.EcomBadReview[],
+  mutate = vi.fn(),
+  totalCount = items.length,
+  initialView: Record<string, string> = {},
+) {
   const query = vi.fn().mockResolvedValue({ data: { page: { items, totalCount } } });
   const ecommerceBadReview = EcommerceBadReviewModel.create({}, { apolloClient: { query, mutate } });
   mocks.store = {
@@ -47,7 +55,11 @@ function mount(items: GQL.EcomBadReview[], mutate = vi.fn(), totalCount = items.
     customerServiceWorkspace: { focusConversationOrder },
   };
   // Rendered as App renders it: with no props.
-  render(<BadReviewManagementPage />);
+  render(
+    <TestWorkspaceTab initialView={initialView} onView={(view) => (address = view)}>
+      <BadReviewManagementPage />
+    </TestWorkspaceTab>,
+  );
   return { ecommerceBadReview, mutate, query };
 }
 
@@ -67,6 +79,19 @@ describe("BadReviewManagementPage", () => {
     mount([dto()]);
     expect(await screen.findByText(/Only US local shops sync reviews through the API/)).toBeTruthy();
     expect(await screen.findByText("Arrived broken")).toBeTruthy();
+  });
+
+  it("opens the review the address names when the loaded page has it, and drops one it has not", async () => {
+    const linked = mount([dto()], vi.fn(), 1, { review: "review-1" });
+    await screen.findAllByText("Arrived broken");
+    expect(linked.ecommerceBadReview.selectedReviewId).toBe("review-1");
+    expect(address).toEqual({ review: "review-1" });
+    cleanup();
+
+    const unknown = mount([dto()], vi.fn(), 1, { review: "review-404" });
+    await screen.findAllByText("Arrived broken");
+    expect(unknown.ecommerceBadReview.selectedReviewId).toBeNull();
+    await waitFor(() => expect(address).toEqual({}));
   });
 
   it("starts follow-up, shows the conversation and goes to it", async () => {
@@ -185,7 +210,7 @@ describe("BadReviewManagementPage", () => {
         ecommerceBadReview,
         customerServiceWorkspace: {},
       };
-      render(<BadReviewManagementPage />);
+      render(<TestWorkspaceTab><BadReviewManagementPage /></TestWorkspaceTab>);
       fireEvent.click(await screen.findByRole("checkbox", { name: "Select all on this page" }));
       fireEvent.click(await screen.findByRole("button", { name: "Bulk start follow-up (2)" }));
       return { dialog: await screen.findByRole("dialog"), query };

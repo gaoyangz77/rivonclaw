@@ -48,7 +48,7 @@ import { formatShopRegionLabel } from "../../lib/ecommerce-labels.js";
 import { MessageEmojiButton } from "../../components/inputs/MessageEmojiButton.js";
 import { MessageAttachmentPreviews } from "../../components/inputs/MessageAttachmentPreviews.js";
 import { useMessageAttachmentDrafts } from "../../hooks/useMessageAttachmentDrafts.js";
-import { useWorkspaceViewParam } from "../../lib/workspace-tab-context.js";
+import { useWorkspaceViewId, useWorkspaceViewParam } from "../../lib/workspace-tab-context.js";
 import {
   AFFILIATE_BUSINESS_DEVELOPER_UNASSIGNED_VALUE,
   AffiliateBusinessDeveloperSelect,
@@ -263,6 +263,11 @@ type CreatorRelationshipWorkItem = {
   relatedSampleApplications?: GQL.SampleApplicationRecord[];
   workItem?: GQL.AffiliateWorkItem | null;
 };
+
+/** The id a creator's detail can be opened by again (from a link); a row without one has none. */
+function creatorRelationshipIdOf(item: CreatorRelationshipDetailItem): string | null {
+  return item.creatorRelation?.id ?? item.workItems?.[0]?.relationshipId ?? null;
+}
 
 export type CreatorRelationshipDetailItem = {
   creatorId: string;
@@ -964,7 +969,10 @@ export const AffiliateIntelligencePage = observer(function AffiliateIntelligence
   const shops = entityStore.shops.filter(
     (shop) => shop.services?.affiliateService?.enabled === true,
   );
-  const [selectedScopeKey, setSelectedScopeKey] = useState("user");
+  // The scope shown (the account's model, or one shop's) is part of the address.
+  const [linkedScopeKey, linkScope] = useWorkspaceViewId("scope");
+  const selectedScopeKey = linkedScopeKey ?? "user";
+  const setSelectedScopeKey = (key: string) => linkScope(key === "user" ? null : key);
 
   useEffect(() => {
     if (user) {
@@ -1172,6 +1180,14 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
     useState<CreatorRelationshipDetailItem | null>(null);
   const [selectedEntityTarget, setSelectedEntityTarget] =
     useState<AffiliateWorkbenchEntityOpenTarget | null>(null);
+  // The creator opened from a work item is part of the address by its relationship id. A link
+  // opens the creator on the samples tab; which message was being answered is not carried.
+  const [linkedCreatorId, linkCreator] = useWorkspaceViewId("creator");
+  const entityTarget: AffiliateWorkbenchEntityOpenTarget | null =
+    selectedEntityTarget ??
+    (linkedCreatorId && !selectedRelationship
+      ? { creatorRelationshipId: linkedCreatorId, initialTab: "samples" }
+      : null);
   const [workbenchEntityRefreshRevision, setWorkbenchEntityRefreshRevision] = useState(0);
   const workbenchTitleKey =
     kind === "AGENT"
@@ -1708,7 +1724,10 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
               selectedBusinessDeveloperId={selectedBusinessDeveloperId}
               onSelectBusinessDeveloper={setSelectedBusinessDeveloperId}
               refreshRevision={workbenchEntityRefreshRevision}
-              onOpen={setSelectedEntityTarget}
+              onOpen={(target) => {
+                setSelectedEntityTarget(target);
+                linkCreator(target.creatorRelationshipId);
+              }}
             />
           ) : workbenchTab === "ESCALATIONS" ? (
             <div data-tutorial-id="affiliate-workbench-escalations">
@@ -1868,13 +1887,13 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
         />
       ) : null}
 
-      {selectedEntityTarget ? (
+      {entityTarget ? (
         <CreatorRelationshipDetailModal
-          relationshipId={selectedEntityTarget.creatorRelationshipId}
-          selectedShopId={selectedEntityTarget.selectedShopId ?? ""}
-          initialTab={selectedEntityTarget.initialTab}
-          replyToLifecycleEventId={selectedEntityTarget.replyToLifecycleEventId}
-          hasPendingProposal={selectedEntityTarget.hasPendingProposal}
+          relationshipId={entityTarget.creatorRelationshipId}
+          selectedShopId={entityTarget.selectedShopId ?? ""}
+          initialTab={entityTarget.initialTab}
+          replyToLifecycleEventId={entityTarget.replyToLifecycleEventId}
+          hasPendingProposal={entityTarget.hasPendingProposal}
           businessDeveloperOnly={businessDeveloperOnly}
           onWorkbenchEntityChanged={() => {
             setWorkbenchEntityRefreshRevision((revision) => revision + 1);
@@ -1886,7 +1905,10 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
             }
             return handled;
           }}
-          onClose={() => setSelectedEntityTarget(null)}
+          onClose={() => {
+            setSelectedEntityTarget(null);
+            linkCreator(null);
+          }}
         />
       ) : null}
     </AffiliatePageFrame>
@@ -3370,6 +3392,9 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
   const [creatorSearch, setCreatorSearch] = useState("");
   const [debouncedCreatorSearch, setDebouncedCreatorSearch] = useState("");
   const [creatorPage, setCreatorPage] = useState(1);
+  // The creator whose detail is open is part of the address by its relationship id. Opened from the
+  // list, the detail starts from the row; opened from a link, it loads by the id alone.
+  const [linkedCreatorId, linkCreator] = useWorkspaceViewId("creator");
   const [selectedRelationship, setSelectedRelationship] =
     useState<CreatorRelationshipDetailItem | null>(null);
   const [detailBusinessDeveloperId, setDetailBusinessDeveloperId] = useState<string | null>(null);
@@ -3799,7 +3824,10 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
                 onOpenBusinessDeveloper={
                   businessDeveloperOnly || staffAccess ? null : setDetailBusinessDeveloperId
                 }
-                onOpenRelationship={(relationship) => setSelectedRelationship(relationship)}
+                onOpenRelationship={(relationship) => {
+                  setSelectedRelationship(relationship);
+                  linkCreator(creatorRelationshipIdOf(relationship));
+                }}
                 scopeShopId={selectedShopId}
                 allocation={
                   access.canAllocate ? { onChanged: async () => void (await refetch()) } : null
@@ -3839,12 +3867,16 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
         )}
       </div>
 
-      {selectedRelationship ? (
+      {selectedRelationship || linkedCreatorId ? (
         <CreatorRelationshipDetailModal
-          item={selectedRelationship}
+          item={selectedRelationship ?? undefined}
+          relationshipId={selectedRelationship ? undefined : (linkedCreatorId ?? undefined)}
           selectedShopId={selectedShopId}
           businessDeveloperOnly={businessDeveloperOnly}
-          onClose={() => setSelectedRelationship(null)}
+          onClose={() => {
+            setSelectedRelationship(null);
+            linkCreator(null);
+          }}
         />
       ) : null}
       {detailBusinessDeveloperId && businessDeveloperById.get(detailBusinessDeveloperId) ? (
@@ -6568,7 +6600,8 @@ export const AffiliateHistoryPage = observer(function AffiliateHistoryPage() {
   const [historySearch, setHistorySearch] = useState("");
   const [historyPage, setHistoryPage] = useState(1);
   const [historyPageInput, setHistoryPageInput] = useState("1");
-  const [selectedCollaborationId, setSelectedCollaborationId] = useState<string | null>(null);
+  // The collaboration whose detail is open is part of the address.
+  const [selectedCollaborationId, setSelectedCollaborationId] = useWorkspaceViewId("collaboration");
   const [createCollaborationOpen, setCreateCollaborationOpen] = useState(false);
   const [openSettingsOpen, setOpenSettingsOpen] = useState(false);
 

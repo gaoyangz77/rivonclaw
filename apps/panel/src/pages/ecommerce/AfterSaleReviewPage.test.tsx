@@ -12,6 +12,7 @@ import {
 } from "../../api/after-sale-queries.js";
 import { EcommerceAfterSaleModel } from "../../store/models/EcommerceAfterSaleModel.js";
 import { AfterSaleReviewPage } from "./AfterSaleReviewPage.js";
+import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
 
 const mocks = vi.hoisted(() => ({ store: {} as Record<string, unknown>, showToast: vi.fn() }));
 vi.mock("../../components/Toast.js", () => ({ useToast: () => ({ showToast: mocks.showToast }) }));
@@ -132,7 +133,7 @@ afterEach(() => {
 describe("AfterSaleReviewPage", () => {
   it("lists requests in the returned order with time left, overdue and age", async () => {
     setup();
-    render(<AfterSaleReviewPage />);
+    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
     await screen.findByText("Ceramic mug");
 
     const bodyRows = screen.getAllByRole("row").slice(1);
@@ -168,7 +169,7 @@ describe("AfterSaleReviewPage", () => {
 
   it("opens a return with its buyer evidence and offers approve and reject", async () => {
     const { afterSale } = setup();
-    render(<AfterSaleReviewPage />);
+    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
     fireEvent.click(await screen.findByText("Ceramic mug"));
 
     const dialog = await screen.findByRole("dialog");
@@ -184,12 +185,48 @@ describe("AfterSaleReviewPage", () => {
     expect(within(bar as HTMLElement).getByRole("button", { name: "Approve refund" })).toBeTruthy();
   });
 
+  it("opens the request and the view the address names, and keeps them in the address", async () => {
+    const { afterSale } = setup();
+    let address: Record<string, string> = {};
+    render(
+      <TestWorkspaceTab
+        initialView={{ view: "ALL", request: "shop-1:REFUND:r1" }}
+        onView={(view) => (address = view)}
+      >
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
+    // The view is applied before the rows are asked for; the request is opened from the loaded rows.
+    expect(afterSale.view).toBe("ALL");
+    const dialog = await screen.findByRole("dialog");
+    await within(dialog).findByText("Item arrived broken");
+    expect(afterSale.detail.key).toBe("shop-1:REFUND:r1");
+    expect(address).toEqual({ view: "ALL", request: "shop-1:REFUND:r1" });
+
+    afterSale.closeDetail();
+    await waitFor(() => expect(address).toEqual({ view: "ALL" }));
+  });
+
+  it("opens nothing for a request the loaded rows do not have, and says so in the address", async () => {
+    const { afterSale } = setup();
+    let address: Record<string, string> = {};
+    render(
+      <TestWorkspaceTab initialView={{ request: "shop-1:REFUND:gone" }} onView={(view) => (address = view)}>
+        <AfterSaleReviewPage />
+      </TestWorkspaceTab>,
+    );
+    await screen.findByText("Ceramic mug");
+    await waitFor(() => expect(address).toEqual({}));
+    expect(afterSale.detail.key).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("rejects with a reason, a comment and evidence images", async () => {
     const { afterSale } = setup();
     vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:evidence", revokeObjectURL: () => {} }));
     const fetchMock = vi.fn(async () => new Response(JSON.stringify({ ok: true }), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
-    render(<AfterSaleReviewPage />);
+    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
     fireEvent.click(await screen.findByText("Ceramic mug"));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Reject refund" }));
@@ -229,7 +266,7 @@ describe("AfterSaleReviewPage", () => {
       vi.fn(async () => new Response(JSON.stringify({ error: refusal }), { status: 500 })),
     );
     await i18n.changeLanguage("zh");
-    render(<AfterSaleReviewPage />);
+    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
     fireEvent.click(await screen.findByText("Ceramic mug"));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "拒绝退款" }));
@@ -266,7 +303,7 @@ describe("AfterSaleReviewPage", () => {
       }
       return { data: { records: [] } };
     });
-    render(<AfterSaleReviewPage />);
+    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
     fireEvent.click(await screen.findByText("Ceramic mug"));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(await within(dialog).findByRole("button", { name: "Approve refund" }));
@@ -303,7 +340,7 @@ describe("AfterSaleReviewPage", () => {
       },
     }));
     afterSale.setView("ALL");
-    render(<AfterSaleReviewPage />);
+    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
     const row = (await screen.findByText("Ceramic mug")).closest("tr")!;
     expect(within(row).getByText("Waiting for TikTok")).toBeTruthy();
     fireEvent.click(within(row).getByText("Ceramic mug"));
@@ -321,7 +358,7 @@ describe("AfterSaleReviewPage", () => {
 
   it("shows an exchange read-only and a cancellation without a history", async () => {
     setup();
-    render(<AfterSaleReviewPage />);
+    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
     fireEvent.click(await screen.findByText("Swap item"));
     let dialog = await screen.findByRole("dialog");
     expect(
@@ -339,7 +376,7 @@ describe("AfterSaleReviewPage", () => {
 
   it("approves from the list after a confirmation, without opening the detail", async () => {
     const { mutate } = setup();
-    render(<AfterSaleReviewPage />);
+    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
     const row = (await screen.findByText("Ceramic mug")).closest("tr")!;
     fireEvent.click(within(row).getByRole("button", { name: "Approve refund" }));
     expect(mutate).not.toHaveBeenCalled();
@@ -353,7 +390,7 @@ describe("AfterSaleReviewPage", () => {
 
   it("opens the detail on the reject form from the list", async () => {
     const { afterSale } = setup();
-    render(<AfterSaleReviewPage />);
+    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
     const row = (await screen.findByText("Ceramic mug")).closest("tr")!;
     fireEvent.click(within(row).getByRole("button", { name: "Reject refund" }));
     const dialog = await screen.findByRole("dialog");
@@ -371,7 +408,7 @@ describe("AfterSaleReviewPage", () => {
     const { afterSale } = setup();
     const writeText = vi.fn(async () => {});
     vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
-    render(<AfterSaleReviewPage />);
+    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
     const row = (await screen.findByText("Ceramic mug")).closest("tr")!;
     fireEvent.click(within(row).getByRole("button", { name: /order ID: order-1/ }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith("order-1"));
@@ -416,7 +453,7 @@ describe("AfterSaleReviewPage", () => {
       }
       return base(opts as never);
     });
-    render(<AfterSaleReviewPage />);
+    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
     fireEvent.click(await screen.findByText("Ceramic mug"));
     const dialog = await screen.findByRole("dialog");
     expect(await within(dialog).findByText("DHL")).toBeTruthy();
@@ -433,7 +470,7 @@ describe("AfterSaleReviewPage", () => {
 
   it("narrows the list by request type from the choice select, and back to every type", async () => {
     const { afterSale, query } = setup();
-    render(<AfterSaleReviewPage />);
+    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
     await screen.findByText("Ceramic mug");
     const pick = (label: string) => {
       fireEvent.click(screen.getByRole("button", { name: "Request type" }));
@@ -455,7 +492,7 @@ describe("AfterSaleReviewPage", () => {
 
   it("downloads every request matching the filters, page by page, with localized headers", async () => {
     const { afterSale, query } = setup();
-    render(<AfterSaleReviewPage />);
+    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
     await screen.findByText("Ceramic mug");
     afterSale.setKinds(["REFUND"]);
     await waitFor(() => expect(afterSale.loading).toBe(false));
@@ -503,7 +540,7 @@ describe("AfterSaleReviewPage", () => {
   it("shows a list error instead of an empty table", async () => {
     const { query } = setup();
     query.mockRejectedValue(new Error("warehouse unavailable"));
-    render(<AfterSaleReviewPage />);
+    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
     expect(await screen.findByText("warehouse unavailable")).toBeTruthy();
     expect(screen.getByText("Could not load after-sale requests.")).toBeTruthy();
   });

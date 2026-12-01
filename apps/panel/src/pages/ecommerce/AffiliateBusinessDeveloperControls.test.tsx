@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n/index.js";
 import { ToastProvider } from "../../components/Toast.js";
 import { AffiliateCreatorsPage, AffiliateHistoryPage } from "./AffiliateManagementPage.js";
+import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
 
 /**
  * A business developer (BD) only member works a reduced Affiliate workspace
@@ -145,7 +146,9 @@ const collaborationKey = (key: string) =>
 function renderHistory() {
   render(
     <ToastProvider>
-      <AffiliateHistoryPage />
+      <TestWorkspaceTab>
+        <AffiliateHistoryPage />
+      </TestWorkspaceTab>
     </ToastProvider>,
   );
 }
@@ -230,7 +233,9 @@ describe("Creators list shop picker", () => {
     signInWithShops();
     render(
       <ToastProvider>
-        <AffiliateCreatorsPage />
+        <TestWorkspaceTab>
+          <AffiliateCreatorsPage />
+        </TestWorkspaceTab>
       </ToastProvider>,
     );
     const unitedStates = `${i18n.t("ecommerce.market.US")} (2)`;
@@ -264,7 +269,9 @@ describe("Creators list shop picker", () => {
     signIn(SUPERVISOR);
     render(
       <ToastProvider>
-        <AffiliateCreatorsPage />
+        <TestWorkspaceTab>
+          <AffiliateCreatorsPage />
+        </TestWorkspaceTab>
       </ToastProvider>,
     );
     expect(document.querySelector(".affiliate-workspace-region-select")).toBeNull();
@@ -275,7 +282,9 @@ describe("Creators list for a business developer", () => {
   function renderCreators() {
     render(
       <ToastProvider>
-        <AffiliateCreatorsPage />
+        <TestWorkspaceTab>
+          <AffiliateCreatorsPage />
+        </TestWorkspaceTab>
       </ToastProvider>,
     );
   }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useStoreViewInAddress } from "../../lib/workspace-tab-context.js";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import {
@@ -43,6 +44,15 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
   const querySignature = badReview.querySignature;
   const [importOpen, setImportOpen] = useState(false);
   const [bulkOpen, setBulkOpen] = useState(false);
+
+  // The open review is part of the address. One the loaded page does not list is not opened: the
+  // list load clears it, here as anywhere.
+  useStoreViewInAddress({
+    current: () => ({ review: badReview.selectedReviewId }),
+    apply: (linked) => {
+      if (linked.review) badReview.selectReview(linked.review);
+    },
+  });
 
   // Every filter change is a new query; the signature is the only dependency that carries them.
   useEffect(() => {

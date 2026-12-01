@@ -16,7 +16,11 @@ import {
   usePrivacyMode,
 } from "../../components/design-system/index.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
-import { useWorkspaceTab, useWorkspaceViewId } from "../../lib/workspace-tab-context.js";
+import {
+  useWorkspaceTab,
+  useWorkspaceViewId,
+  useWorkspaceViewParam,
+} from "../../lib/workspace-tab-context.js";
 import { isBusinessDeveloperOnly } from "../../lib/permission-scope.js";
 import { shopDisplayLabel } from "../../lib/shop-display.js";
 import { MASKED_NAME_PLACEHOLDER } from "../../lib/privacy-placeholder.js";
@@ -54,7 +58,8 @@ type KnowledgeDraft = {
   qaMarkdown: string;
   creativeCasesMarkdown: string;
 };
-type ContentTab = "usage" | "qa" | "cases";
+const CONTENT_TABS = ["usage", "qa", "cases"] as const;
+type ContentTab = (typeof CONTENT_TABS)[number];
 type Confirmation =
   | { kind: "archive"; id: string; name: string; revision: number }
   | { kind: "unlink"; bindingId: string; productTitle: string }
@@ -126,7 +131,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
   const setSelectedId = (id: string) => linkKnowledge(id || null);
   const [draft, setDraft] = useState<KnowledgeDraft | null>(null);
   const [draftRevision, setDraftRevision] = useState(0);
-  const [activeTab, setActiveTab] = useState<ContentTab>("usage");
+  const [activeTab, setActiveTab] = useWorkspaceViewParam("tab", CONTENT_TABS, "usage");
   const [createOpen, setCreateOpen] = useState(false);
   const [createName, setCreateName] = useState("");
   const [createPid, setCreatePid] = useState("");

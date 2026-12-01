@@ -6,6 +6,7 @@ import { GQL } from "@rivonclaw/core";
 import { CustomerServiceWorkspaceModel } from "../../store/models/CustomerServiceWorkspaceModel.js";
 import { CS_CONVERSATION_MESSAGES_QUERY } from "../../api/shops-queries.js";
 import { CustomerServiceConversationsPage } from "./CustomerServiceConversationsPage.js";
+import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
 
 const mocks = vi.hoisted(() => ({ store: {} as Record<string, unknown> }));
 vi.mock("../../api/client.js", () => ({
@@ -92,7 +93,7 @@ afterEach(cleanup);
 describe("CS conversation message translation", () => {
   it("translates on demand, shows the translation under each original and hides it again", async () => {
     const { mutate } = setup({ level: Level.Off, openEscalationCount: 0 });
-    render(<CustomerServiceConversationsPage />);
+    render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
     await openConversation();
     expect(mutate).not.toHaveBeenCalled();
     expect(screen.queryByText("translated m1")).toBeNull();
@@ -110,7 +111,7 @@ describe("CS conversation message translation", () => {
 
   it("translates automatically when the shop translates escalated conversations and one is open", async () => {
     const { mutate } = setup({ level: Level.Escalated, openEscalationCount: 1 });
-    render(<CustomerServiceConversationsPage />);
+    render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
     await openConversation();
     expect(await screen.findByText("translated m1")).toBeTruthy();
     expect(mutate).toHaveBeenCalledTimes(1);
@@ -119,7 +120,7 @@ describe("CS conversation message translation", () => {
 
   it("does not translate an escalated-level shop's conversation without an open escalation", async () => {
     const { mutate } = setup({ level: Level.Escalated, openEscalationCount: 0 });
-    render(<CustomerServiceConversationsPage />);
+    render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
     await openConversation();
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(mutate).not.toHaveBeenCalled();
@@ -135,7 +136,7 @@ describe("CS conversation message translation", () => {
       Object.assign(new Error("failed"), { errors: [{ extensions: { code } }] }),
     );
     setup({ level: Level.All, openEscalationCount: 0, mutate });
-    render(<CustomerServiceConversationsPage />);
+    render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
     await openConversation();
     expect(await screen.findByText(key(textKey))).toBeTruthy();
   });

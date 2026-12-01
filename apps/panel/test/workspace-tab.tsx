@@ -10,12 +10,16 @@ export function TestWorkspaceTab({
   children,
   initialView = {},
   active = true,
+  onView,
 }: {
   children: ReactNode;
   initialView?: Record<string, string>;
   active?: boolean;
+  /** Called with the view on every render: what the address would show. */
+  onView?: (view: Record<string, string>) => void;
 }) {
   const [view, setView] = useState(initialView);
+  onView?.(view);
   return (
     <WorkspaceTabProvider value={{ tabId: "t", active, view, setView, setDirty: () => {} }}>
       {children}
