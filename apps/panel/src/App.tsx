@@ -39,6 +39,7 @@ import { TkConfirmDialog } from "./components/design-system/index.js";
 import { SessionExpiredDialog } from "./components/modals/SessionExpiredDialog.js";
 import { DesktopCloseoutGate } from "./components/closeout/DesktopCloseoutGate.js";
 import { FirstRunActivationModal } from "./components/onboarding/FirstRunActivationModal.js";
+import { OnboardingAssistantDrawer } from "./components/onboarding/OnboardingAssistantDrawer.js";
 import { useToast } from "./components/Toast.js";
 import { useProductCategoryWarmup } from "./hooks/useProductCategoryWarmup.js";
 import {
@@ -239,7 +240,7 @@ export const App = observer(function App() {
       setFirstRunModalOpen(false);
       return;
     }
-    if (onboardingState.firstRunModalDismissed) {
+    if (onboardingState.firstRunModalDismissed || onboardingState.assistantDismissed) {
       setFirstRunModalOpen(false);
       return;
     }
@@ -256,6 +257,7 @@ export const App = observer(function App() {
     shopCount,
     onboardingState.demoModeActive,
     onboardingState.firstRunModalDismissed,
+    onboardingState.assistantDismissed,
   ]);
 
   const markTabDirty = useCallback((id: string, dirty: boolean) => {
@@ -786,6 +788,11 @@ export const App = observer(function App() {
         <FirstRunActivationModal
           isOpen={firstRunModalOpen}
           onRequestClose={() => setFirstRunModalOpen(false)}
+          onNavigate={navigate}
+        />
+        <OnboardingAssistantDrawer
+          currentPath={currentPath}
+          suppressFloating={firstRunModalOpen}
           onNavigate={navigate}
         />
         <WhatsNewModal

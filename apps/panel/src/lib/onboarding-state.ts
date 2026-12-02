@@ -11,6 +11,13 @@ export type OnboardingMilestoneKey =
 
 export type OnboardingWizardTarget = "affiliate" | "cs" | "chat-diagnosis";
 
+export type OnboardingAssistantCompletion = "affiliate" | "cs" | null;
+
+export interface OnboardingAssistantUiState {
+  open: boolean;
+  justCompleted: OnboardingAssistantCompletion;
+}
+
 export type OnboardingMilestones = Record<OnboardingMilestoneKey, boolean>;
 
 export type CsLaunchMode = "conservative" | "full_auto";
@@ -19,7 +26,8 @@ export interface CsConfiguredSummary {
   enabled: boolean;
   category: string;
   refundCap: string;
-  launchMode: CsLaunchMode;
+  /** @deprecated Legacy field kept optional for backward-compatible hydration. */
+  launchMode?: CsLaunchMode;
   updatedAt: number;
 }
 
@@ -38,6 +46,7 @@ export interface OnboardingState {
   demoModeActive: boolean;
   onboardingAutoOpened: boolean;
   firstRunModalDismissed: boolean;
+  assistantDismissed: boolean;
   checklistCollapsed: boolean;
   checklistDismissed: boolean;
   milestones: OnboardingMilestones;
@@ -60,6 +69,7 @@ function createDefaultState(): OnboardingState {
     demoModeActive: false,
     onboardingAutoOpened: false,
     firstRunModalDismissed: false,
+    assistantDismissed: false,
     checklistCollapsed: false,
     checklistDismissed: false,
     milestones: { ...DEFAULT_MILESTONES },
@@ -75,6 +85,54 @@ let currentState: OnboardingState = createDefaultState();
 const listeners = new Set<() => void>();
 let hydrateInFlight: Promise<OnboardingState> | null = null;
 let stateRevision = 0;
+
+let assistantUiState: OnboardingAssistantUiState = {
+  open: false,
+  justCompleted: null,
+};
+const assistantUiListeners = new Set<() => void>();
+
+function notifyAssistantUiListeners(): void {
+  for (const listener of assistantUiListeners) {
+    listener();
+  }
+}
+
+function subscribeAssistantUi(listener: () => void): () => void {
+  assistantUiListeners.add(listener);
+  return () => {
+    assistantUiListeners.delete(listener);
+  };
+}
+
+export function getOnboardingAssistantUiSnapshot(): OnboardingAssistantUiState {
+  return assistantUiState;
+}
+
+export function useOnboardingAssistantUi(): OnboardingAssistantUiState {
+  return useSyncExternalStore(
+    subscribeAssistantUi,
+    getOnboardingAssistantUiSnapshot,
+    getOnboardingAssistantUiSnapshot,
+  );
+}
+
+export function openOnboardingAssistant(
+  justCompleted: OnboardingAssistantCompletion = null,
+): OnboardingAssistantUiState {
+  assistantUiState = { open: true, justCompleted };
+  notifyAssistantUiListeners();
+  return assistantUiState;
+}
+
+export function closeOnboardingAssistant(): OnboardingAssistantUiState {
+  if (!assistantUiState.open && assistantUiState.justCompleted === null) {
+    return assistantUiState;
+  }
+  assistantUiState = { open: false, justCompleted: null };
+  notifyAssistantUiListeners();
+  return assistantUiState;
+}
 
 function notifyListeners(): void {
   for (const listener of listeners) {
@@ -100,19 +158,21 @@ function normalizeCsConfiguredSummary(raw: unknown): CsConfiguredSummary | null 
     typeof raw.enabled !== "boolean" ||
     typeof raw.category !== "string" ||
     typeof raw.refundCap !== "string" ||
-    !isCsLaunchMode(raw.launchMode) ||
     typeof raw.updatedAt !== "number" ||
     !Number.isFinite(raw.updatedAt)
   ) {
     return null;
   }
-  return {
+  const summary: CsConfiguredSummary = {
     enabled: raw.enabled,
     category: raw.category,
     refundCap: raw.refundCap,
-    launchMode: raw.launchMode,
     updatedAt: raw.updatedAt,
   };
+  if (isCsLaunchMode(raw.launchMode)) {
+    summary.launchMode = raw.launchMode;
+  }
+  return summary;
 }
 
 function normalizeDemoCampaigns(raw: unknown): DemoCampaignSummary[] {
@@ -170,6 +230,8 @@ function normalizeState(raw: unknown): OnboardingState {
       typeof raw.onboardingAutoOpened === "boolean" ? raw.onboardingAutoOpened : false,
     firstRunModalDismissed:
       typeof raw.firstRunModalDismissed === "boolean" ? raw.firstRunModalDismissed : false,
+    assistantDismissed:
+      typeof raw.assistantDismissed === "boolean" ? raw.assistantDismissed : false,
     checklistCollapsed:
       typeof raw.checklistCollapsed === "boolean" ? raw.checklistCollapsed : false,
     checklistDismissed:
@@ -285,6 +347,13 @@ export function setFirstRunModalDismissed(dismissed: boolean): OnboardingState {
   return commitState((prev) => {
     if (prev.firstRunModalDismissed === dismissed) return null;
     return { ...prev, firstRunModalDismissed: dismissed };
+  });
+}
+
+export function setAssistantDismissed(dismissed: boolean): OnboardingState {
+  return commitState((prev) => {
+    if (prev.assistantDismissed === dismissed) return null;
+    return { ...prev, assistantDismissed: dismissed };
   });
 }
 
@@ -409,7 +478,9 @@ export function resetOnboardingStateForTests(): void {
   stateRevision += 1;
   hydrateInFlight = null;
   currentState = createDefaultState();
+  assistantUiState = { open: false, justCompleted: null };
   notifyListeners();
+  notifyAssistantUiListeners();
 }
 
 export function isOnboardingChecklistComplete(state: OnboardingState): boolean {

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { TkBadge, TkButton } from "../design-system/index.js";
 import { hostSupports } from "../../host/index.js";
 import {
+  openOnboardingAssistant,
   requestOnboardingWizard,
   setChecklistCollapsed,
   setChecklistDismissed,
@@ -154,6 +155,9 @@ export const OnboardingChecklistBar = observer(function OnboardingChecklistBar({
       )}
 
       <div className="onboarding-checklist-controls">
+        <TkButton variant="secondary" size="sm" onClick={() => openOnboardingAssistant(null)}>
+          {t("onboardingAssistant.openGuideBtn")}
+        </TkButton>
         <TkButton
           variant="ghost"
           size="sm"

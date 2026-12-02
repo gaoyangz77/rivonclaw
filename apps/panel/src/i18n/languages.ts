@@ -70,6 +70,7 @@ import { ONBOARDING_ENTRY_TRANSLATIONS } from "./onboarding-entry-translations.j
 import { ONBOARDING_AFFILIATE_TRANSLATIONS } from "./onboarding-affiliate-translations.js";
 import { ONBOARDING_CS_TRANSLATIONS } from "./onboarding-cs-translations.js";
 import { ONBOARDING_MODULES_TRANSLATIONS } from "./onboarding-modules-translations.js";
+import { ONBOARDING_ASSISTANT_TRANSLATIONS } from "./onboarding-assistant-translations.js";
 
 type TranslationResource = object;
 export type SupportedLanguageCode = "en" | "zh" | "de" | "es" | "fr" | "id" | "it" | "th";
@@ -665,6 +666,7 @@ export const LANGUAGE_OPTIONS: readonly LanguageOption[] = BASE_LANGUAGE_OPTIONS
       ONBOARDING_AFFILIATE_TRANSLATIONS[language.code],
       ONBOARDING_CS_TRANSLATIONS[language.code],
       ONBOARDING_MODULES_TRANSLATIONS[language.code],
+      ONBOARDING_ASSISTANT_TRANSLATIONS[language.code],
     ),
   }),
 );

@@ -1,0 +1,125 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import panelI18n from "../../i18n/index.js";
+import { installHost, type HostAdapter } from "../../host/index.js";
+import {
+  completeOnboardingMilestone,
+  getOnboardingAssistantUiSnapshot,
+  getOnboardingStateSnapshot,
+  openOnboardingAssistant,
+  resetOnboardingStateForTests,
+  syncRealShopPresence,
+} from "../../lib/onboarding-state.js";
+import { OnboardingGuideButton } from "../OnboardingGuideButton.js";
+import { OnboardingAssistantDrawer } from "./OnboardingAssistantDrawer.js";
+
+const mockStore = {
+  currentUser: { userId: "user-1", isOwner: true },
+  shops: [{ id: "shop-1", shopName: "GlowLab US" }],
+};
+
+vi.mock("../../store/EntityStoreProvider.js", () => ({
+  useEntityStore: () => mockStore,
+}));
+
+describe("OnboardingAssistantDrawer", () => {
+  beforeEach(async () => {
+    resetOnboardingStateForTests();
+    await panelI18n.changeLanguage("zh");
+    installHost({
+      kind: "web",
+      capabilities: new Set(),
+    } as unknown as HostAdapter);
+    mockStore.currentUser = { userId: "user-1", isOwner: true };
+    mockStore.shops = [{ id: "shop-1", shopName: "GlowLab US" }];
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("renders persistent floating guide trigger and opens the linear checklist drawer", () => {
+    syncRealShopPresence(true);
+    const onNavigate = vi.fn();
+
+    render(<OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={onNavigate} />);
+
+    const fab = screen.getByTestId("onboarding-assistant-fab");
+    expect(fab.textContent).toContain("新手引导 · 1/3");
+
+    fireEvent.click(fab);
+
+    const drawer = screen.getByTestId("onboarding-assistant-drawer");
+    expect(drawer).toBeTruthy();
+    expect(screen.getByTestId("onboarding-assistant-step-shopConnectedAndDiagnosed")).toBeTruthy();
+    const affiliateCard = screen.getByTestId("onboarding-assistant-step-affiliateQuickstartDone");
+    expect(affiliateCard).toBeTruthy();
+    expect(screen.getByTestId("onboarding-assistant-step-csQuickstartDone")).toBeTruthy();
+
+    fireEvent.click(within(affiliateCard).getByRole("button", { name: "开始手把手引导 →" }));
+    expect(getOnboardingStateSnapshot().pendingWizard).toBe("affiliate");
+    expect(onNavigate).toHaveBeenCalledWith("/commerce/affiliate/campaigns");
+    expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
+  });
+
+  it("shows linear completion handoff after finishing affiliate campaign and jumps to AI CS setup", () => {
+    syncRealShopPresence(true);
+    openOnboardingAssistant("affiliate");
+    const onNavigate = vi.fn();
+
+    render(
+      <OnboardingAssistantDrawer currentPath="/commerce/affiliate/campaigns" onNavigate={onNavigate} />,
+    );
+
+    const handoff = screen.getByTestId("onboarding-handoff-affiliate");
+    expect(handoff.textContent).toContain("第 1 个达人推广计划已生效");
+
+    fireEvent.click(screen.getByTestId("onboarding-handoff-to-cs"));
+    expect(getOnboardingStateSnapshot().pendingWizard).toBe("cs");
+    expect(onNavigate).toHaveBeenCalledWith("/commerce/customer-service/conversations");
+  });
+
+  it("shows graduation banner once all steps complete and permanently hides floating pill on acknowledge, while sidebar icon reopens it", () => {
+    syncRealShopPresence(true);
+    completeOnboardingMilestone("affiliateQuickstartDone");
+    completeOnboardingMilestone("csQuickstartDone");
+
+    render(
+      <>
+        <OnboardingGuideButton />
+        <OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={vi.fn()} />
+      </>,
+    );
+
+    const fab = screen.getByTestId("onboarding-assistant-fab");
+    expect(fab.textContent).toContain("新手引导 ✓");
+    fireEvent.click(fab);
+
+    const graduation = screen.getByTestId("onboarding-graduation-banner");
+    expect(graduation.textContent).toContain("新手设置全部完成");
+
+    fireEvent.click(screen.getByTestId("onboarding-graduate-hide"));
+    expect(getOnboardingStateSnapshot().assistantDismissed).toBe(true);
+    expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
+    expect(screen.queryByTestId("onboarding-assistant-fab")).toBeNull();
+
+    // Quiet sidebar icon remains available to reopen drawer anytime
+    fireEvent.click(screen.getByTestId("sidebar-onboarding-guide-btn"));
+    expect(screen.getByTestId("onboarding-assistant-drawer")).toBeTruthy();
+    expect(screen.queryByTestId("onboarding-assistant-fab")).toBeNull();
+  });
+
+  it("allows hiding the floating guide early via Hide guide button in drawer footer", () => {
+    syncRealShopPresence(true);
+    openOnboardingAssistant(null);
+
+    render(<OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={vi.fn()} />);
+
+    fireEvent.click(screen.getByTestId("onboarding-hide-guide"));
+    expect(getOnboardingStateSnapshot().assistantDismissed).toBe(true);
+    expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
+    expect(screen.queryByTestId("onboarding-assistant-fab")).toBeNull();
+  });
+});

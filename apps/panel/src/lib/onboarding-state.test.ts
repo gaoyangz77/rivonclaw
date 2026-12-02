@@ -20,6 +20,7 @@ import {
   setCsConfiguredSummary,
   setDemoModeActive,
   setFirstRunModalDismissed,
+  setAssistantDismissed,
   setLastCreatedCampaignId,
   setOnboardingAutoOpened,
   syncRealShopPresence,
@@ -177,6 +178,7 @@ describe("onboarding-state", () => {
       demoModeActive: true,
       onboardingAutoOpened: true,
       firstRunModalDismissed: true,
+      assistantDismissed: false,
       checklistCollapsed: true,
       checklistDismissed: false,
       milestones: {
@@ -223,6 +225,7 @@ describe("onboarding-state", () => {
     const { settingsStore } = createMockHost();
 
     setFirstRunModalDismissed(true);
+    setAssistantDismissed(true);
     setLastCreatedCampaignId("camp-real-1");
     setCsConfiguredSummary({
       enabled: true,
@@ -284,6 +287,7 @@ describe("onboarding-state", () => {
 
     const persisted = JSON.parse(settingsStore[ONBOARDING_STATE_STORAGE_KEY]!);
     expect(persisted.firstRunModalDismissed).toBe(true);
+    expect(persisted.assistantDismissed).toBe(true);
     expect(persisted.lastCreatedCampaignId).toBe("camp-real-1");
     expect(persisted.csConfiguredSummary.launchMode).toBe("full_auto");
     expect(persisted.demoCampaigns).toHaveLength(1);

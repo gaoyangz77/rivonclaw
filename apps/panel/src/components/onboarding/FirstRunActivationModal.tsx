@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
@@ -15,6 +15,7 @@ import {
 } from "../design-system/index.js";
 import { useShopDiagnosticSnapshot } from "../../hooks/useShopDiagnosticSnapshot.js";
 import { useShopOAuthFlow } from "../../hooks/useShopOAuthFlow.js";
+import { useMyDeviceId } from "../../hooks/useMyDeviceId.js";
 import {
   DEMO_STORE_FIXTURE,
   completeOnboardingMilestone,
@@ -50,7 +51,9 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
   const platformApps = entityStore.platformApps ?? [];
 
   const oauthFlow = useShopOAuthFlow();
+  const myDeviceId = useMyDeviceId();
   const { loading, error, snapshot, refresh, isDemo } = useShopDiagnosticSnapshot();
+  const preconfiguredShopIdsRef = useRef<Set<string>>(new Set());
 
   const [selectedPlatform, setSelectedPlatform] = useState("");
   const [selectedMarket, setSelectedMarket] = useState("");
@@ -71,6 +74,27 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
       completeOnboardingMilestone("shopConnectedAndDiagnosed");
     }
   }, [isOpen, isStep2]);
+
+  useEffect(() => {
+    if (!isOpen || shops.length === 0) return;
+    for (const shop of shops) {
+      if (preconfiguredShopIdsRef.current.has(shop.id)) continue;
+      preconfiguredShopIdsRef.current.add(shop.id);
+      const aff = shop.services?.affiliateService;
+      if (!aff?.enabled && typeof shop.setAffiliateServiceEnabled === "function") {
+        void shop.setAffiliateServiceEnabled(true, myDeviceId).catch(() => {});
+      }
+      if (!aff?.campaignDailyCreatorOutreachLimit && typeof shop.update === "function") {
+        void shop
+          .update({
+            services: {
+              affiliateService: { campaignDailyCreatorOutreachLimit: 30 },
+            },
+          })
+          .catch(() => {});
+      }
+    }
+  }, [isOpen, myDeviceId, shops]);
 
   const availablePlatforms = onboardingPlatforms(platformApps);
   const preferredPlatform = availablePlatforms.includes(GQL.PlatformType.TiktokShop)
@@ -302,6 +326,17 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
           </div>
         ) : (
           <div className="first-run-step">
+            {!isDemo && (
+              <div className="first-run-primary-row">
+                <TkBadge tone="success" dot>
+                  {t("onboardingAssistant.trialAutoActiveBadge")}
+                </TkBadge>
+                <span className="first-run-browser-hint">
+                  {t("onboardingAssistant.trialAutoNote")}
+                </span>
+              </div>
+            )}
+
             {isDemo && (
               <TkAlert
                 tone="warning"
