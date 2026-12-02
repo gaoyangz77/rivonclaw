@@ -1809,3 +1809,90 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
     }
   });
 });
+
+describe("ChannelManagerModel.removeAccountAndWait", () => {
+  function setup(stateDir: string, initialIndex: string) {
+    const accountsDir = join(stateDir, WEIXIN_CHANNEL_ID, "accounts");
+    mkdirSync(accountsDir, { recursive: true });
+    const configPath = join(stateDir, "openclaw.json");
+    writeFileSync(configPath, JSON.stringify({ channels: {} }), "utf-8");
+    writeFileSync(join(stateDir, WEIXIN_CHANNEL_ID, "accounts.json"), initialIndex, "utf-8");
+    const accounts = [
+      {
+        channelId: WEIXIN_CHANNEL_ID,
+        accountId: "gone-im-bot",
+        name: "Gone",
+        config: {},
+        createdAt: 1,
+        updatedAt: 1,
+      },
+    ];
+    const root = TestRootModel.create({});
+    root.channelManager.setEnv({
+      storage: {
+        channelAccounts: {
+          list: (channelId?: string) =>
+            channelId ? accounts.filter((a) => a.channelId === channelId) : accounts,
+          get: () => undefined,
+          upsert: vi.fn(),
+          delete: vi.fn(),
+        },
+        channelRecipients: {
+          ensureExists: vi.fn(),
+          getRecipientMeta: () => ({}),
+          setLabel: vi.fn(),
+          delete: vi.fn(),
+          setOwner: vi.fn(),
+          getOwners: vi.fn(() => []),
+        },
+        settings: { get: () => "1", set: vi.fn() },
+      } as any,
+      configPath,
+      stateDir,
+    });
+    return { root, accountsDir };
+  }
+
+  it("resolves only after the canonical and legacy state files and the index entry are gone", async () => {
+    const stateDir = mkdtempSync(join(tmpdir(), "rivonclaw-channel-manager-remove-"));
+    try {
+      const { root, accountsDir } = setup(stateDir, JSON.stringify(["gone@im.bot", "stay-im-bot"]));
+      for (const name of [
+        "gone-im-bot.json",
+        "gone@im.bot.json",
+        "gone-im-bot.sync.json",
+        "gone@im.bot.context-tokens.json",
+      ]) {
+        writeFileSync(join(accountsDir, name), "{}", "utf-8");
+      }
+
+      await root.channelManager.removeAccountAndWait(WEIXIN_CHANNEL_ID, "gone@im.bot");
+
+      for (const name of [
+        "gone-im-bot.json",
+        "gone@im.bot.json",
+        "gone-im-bot.sync.json",
+        "gone@im.bot.context-tokens.json",
+      ]) {
+        expect(existsSync(join(accountsDir, name))).toBe(false);
+      }
+      expect(
+        JSON.parse(readFileSync(join(stateDir, WEIXIN_CHANNEL_ID, "accounts.json"), "utf-8")),
+      ).toEqual(["stay-im-bot"]);
+    } finally {
+      rmSync(stateDir, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects when a state file cannot be cleaned up instead of reporting success", async () => {
+    const stateDir = mkdtempSync(join(tmpdir(), "rivonclaw-channel-manager-remove-fail-"));
+    try {
+      const { root } = setup(stateDir, "{corrupt index");
+      await expect(
+        root.channelManager.removeAccountAndWait(WEIXIN_CHANNEL_ID, "gone-im-bot"),
+      ).rejects.toThrow();
+    } finally {
+      rmSync(stateDir, { recursive: true, force: true });
+    }
+  });
+});

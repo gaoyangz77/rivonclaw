@@ -18,6 +18,7 @@ import {
 import { LlmUnavailableBanner } from "./LlmUnavailableBanner.js";
 import { UpdateBanner } from "./UpdateBanner.js";
 import { AccountSwitchBanner } from "./AccountSwitchBanner.js";
+import { DeprecatedDesktopBanner } from "../closeout/DeprecatedDesktopBanner.js";
 
 interface GlobalBannerStackProps {
   onNavigate: (path: string) => void;
@@ -83,6 +84,7 @@ export const GlobalBannerStack = observer(function GlobalBannerStack({
 
   return (
     <>
+      {hostSupports("desktopCloseout") && <DeprecatedDesktopBanner />}
       <AccountSwitchBanner />
       {hostSupports("desktopUpdates") && (
         <UpdateBanner onCurrentVersionChange={onCurrentVersionChange} />

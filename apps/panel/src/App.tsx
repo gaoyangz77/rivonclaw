@@ -37,6 +37,7 @@ import { PageErrorBoundary } from "./components/PageErrorBoundary.js";
 import { WorkspaceTabActivity } from "./components/WorkspaceTabActivity.js";
 import { TkConfirmDialog } from "./components/design-system/index.js";
 import { SessionExpiredDialog } from "./components/modals/SessionExpiredDialog.js";
+import { DesktopCloseoutGate } from "./components/closeout/DesktopCloseoutGate.js";
 import { useToast } from "./components/Toast.js";
 import { useProductCategoryWarmup } from "./hooks/useProductCategoryWarmup.js";
 
@@ -707,6 +708,7 @@ export const App = observer(function App() {
           cancelLabel={t("workspace.stay")}
         />
         <SessionExpiredDialog />
+        {hostSupports("desktopCloseout") && <DesktopCloseoutGate />}
         <WhatsNewModal
           isOpen={showWhatsNew}
           onClose={() => setShowWhatsNew(false)}

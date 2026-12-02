@@ -11,12 +11,14 @@ import { registerDepsHandlers } from "../deps/api.js";
 import { registerLogsHandlers } from "../logs/api.js";
 import { registerDoctorHandlers } from "../doctor/api.js";
 import { registerToolRegistryHandlers } from "../gateway/api.js";
+import { registerCloseoutHandlers } from "../closeout/api.js";
 import { registerMediaCacheHandlers } from "../media-cache/api.js";
 
 export function registerAllHandlers(registry: RouteRegistry): void {
   registerAuthHandlers(registry);
   registerSettingsHandlers(registry);
   registerChannelsHandlers(registry);
+  registerCloseoutHandlers(registry);
   registerCsBridgeHandlers(registry);
   registerChatSessionsHandlers(registry);
   registerSkillsHandlers(registry);

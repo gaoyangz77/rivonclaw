@@ -166,6 +166,44 @@ export function hasWeixinContextTokenForRecipientSync(
   );
 }
 
+export type WeixinStoredFileKind = "account" | "sync" | "contextTokens";
+
+const WEIXIN_STORED_FILE_SUFFIX: Record<WeixinStoredFileKind, string> = {
+  account: ".json",
+  sync: ".sync.json",
+  contextTokens: ".context-tokens.json",
+};
+
+/**
+ * Read one of an account's stored files exactly as parsed from disk, trying the
+ * canonical filename first and the legacy raw-id filename second.
+ *
+ * Returns `undefined` only when neither file exists. A file that exists but
+ * cannot be read or parsed throws: callers that export these credentials must
+ * not mistake a corrupt file for an absent one.
+ */
+export async function readWeixinStoredAccountFile(
+  stateDir: string,
+  accountId: string,
+  kind: WeixinStoredFileKind,
+): Promise<unknown | undefined> {
+  for (const filePath of resolveWeixinAccountSidecarPaths(
+    stateDir,
+    accountId,
+    WEIXIN_STORED_FILE_SUFFIX[kind],
+  )) {
+    let raw: string;
+    try {
+      raw = await readFile(filePath, "utf-8");
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
+      throw error;
+    }
+    return JSON.parse(raw) as unknown;
+  }
+  return undefined;
+}
+
 export async function hasWeixinAccountFile(stateDir: string, accountId: string): Promise<boolean> {
   for (const filePath of resolveWeixinAccountPaths(stateDir, accountId)) {
     try {

@@ -167,6 +167,7 @@ export { decodeJwtPayload } from "./utils/jwt-utils.js";
 export {
   getApiBaseUrl,
   getGraphqlUrl,
+  getDesktopCloseoutGraphqlUrl,
   getTelemetryUrl,
   getCsTelemetryUrl,
   setApiBaseUrlOverride,

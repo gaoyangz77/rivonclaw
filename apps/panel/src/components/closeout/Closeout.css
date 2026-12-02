@@ -1,0 +1,49 @@
+/* CSS ownership: Desktop closeout (ADR-134) — the blocking migration modal and the deprecated-mode banner. */
+
+.closeout-gate-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-3);
+}
+
+.closeout-gate-body p {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+.closeout-gate-secondary {
+  color: var(--color-text-secondary);
+}
+
+.closeout-gate-detail {
+  margin: 0;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.closeout-deprecated-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
+  background-color: var(--color-danger-light);
+  border-bottom: 3px solid var(--color-danger);
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.closeout-deprecated-banner-title {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.closeout-deprecated-banner-link {
+  color: var(--color-danger);
+  font-weight: 700;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}

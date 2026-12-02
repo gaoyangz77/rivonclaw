@@ -21,6 +21,7 @@ const ALLOWED: Record<string, string> = {
   "components/HelpLink.tsx": GATED, // desktopAuthFlows
   "components/OpenInBrowserButton.tsx": GATED, // desktopSettings in BottomActions
   "components/banners/UpdateBanner.tsx": GATED, // desktopUpdates in GlobalBannerStack
+  "components/closeout/DesktopCloseoutGate.tsx": GATED, // desktopCloseout in App
   "components/images/RemoteMediaImage.tsx": GATED, // mediaCache
   "components/modals/AuthModal.tsx": GATED, // desktopAuthFlows: never opened on web
   "components/modals/TelemetryConsentModal.tsx": GATED, // desktopSettings in App

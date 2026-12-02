@@ -48,6 +48,8 @@ interface GraphqlFetchOptions {
   autoRefresh?: boolean;
   includeAccessToken?: boolean;
   clearOnInvalidRefresh?: boolean;
+  /** Send to this URL instead of the normal GraphQL endpoint (same auth, same 401 refresh). */
+  url?: string;
 }
 
 export interface GraphqlResponseEnvelope<T> {
@@ -618,7 +620,7 @@ export class AuthSessionManager {
           "SESSION_CHANGED",
         );
     };
-    const url = getGraphqlUrl(this.locale);
+    const url = options?.url ?? getGraphqlUrl(this.locale);
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     const autoRefresh = options?.autoRefresh !== false;
     if (options?.includeAccessToken !== false && this.accessToken) {

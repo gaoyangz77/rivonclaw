@@ -142,6 +142,15 @@ export function getGraphqlUrl(lang: string): string {
   return `${getApiBaseUrl(lang)}/graphql`;
 }
 
+/**
+ * Return the dedicated endpoint for the Desktop closeout upload (ADR-134).
+ * It is the normal GraphQL URL with `/desktop-closeout` appended, because the
+ * edge caps `/graphql` bodies far below a closeout payload.
+ */
+export function getDesktopCloseoutGraphqlUrl(lang: string): string {
+  return `${getGraphqlUrl(lang)}/desktop-closeout`;
+}
+
 /** Return the telemetry endpoint URL for the given locale. */
 export function getTelemetryUrl(locale: string): string {
   void locale;

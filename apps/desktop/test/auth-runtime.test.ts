@@ -50,6 +50,20 @@ vi.mock("../src/logs/upload-current-log.js", () => ({
   uploadCurrentLog: mockUploadCurrentLog,
 }));
 
+vi.mock("../src/app/storage-ref.js", () => ({
+  getStorageRef: () => ({ settings: { get: vi.fn(), set: vi.fn(), delete: vi.fn() } }),
+}));
+
+vi.mock("../src/app/store/runtime-status-store.js", () => ({
+  runtimeStatusStore: {
+    setCloseoutEnabled: vi.fn(),
+    setCloseoutSubmittedAt: vi.fn(),
+    setCloseoutLastReleasedAt: vi.fn(),
+  },
+}));
+
+vi.mock("../src/gateway/rpc-client-ref.js", () => ({ getRpcClient: () => null }));
+
 vi.mock("../src/affiliate/affiliate-escalation-notification-actuator.js", () => ({
   catchUpAffiliateEscalationNotifications: vi.fn().mockResolvedValue(undefined),
   handleAffiliateEscalationNotification: vi.fn().mockResolvedValue(undefined),
@@ -127,6 +141,9 @@ vi.mock("../src/cloud/backend-subscription-client.js", () => ({
       return () => {};
     }
     subscribeToDevicePresenceProbeRequests() {
+      return () => {};
+    }
+    subscribeToDesktopCloseoutCommands() {
       return () => {};
     }
     subscribeToCsEscalationEvents() {

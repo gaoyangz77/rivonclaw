@@ -26,6 +26,17 @@ export const DesktopRuntimeStatusModel = RuntimeStatusStoreModel.actions((self) 
     self.deviceId = id;
   },
 
+  /** Closeout gate (ADR-134): whether this build blocks use until the device has migrated. */
+  setCloseoutEnabled(enabled: boolean) {
+    self.closeout.enabled = enabled;
+  },
+  setCloseoutSubmittedAt(submittedAt: string) {
+    self.closeout.submittedAt = submittedAt;
+  },
+  setCloseoutLastReleasedAt(releasedAt: string) {
+    self.closeout.lastReleasedAt = releasedAt;
+  },
+
   setGatewayRpcConnected(connected: boolean) {
     self.gatewayRpcConnected = connected;
   },

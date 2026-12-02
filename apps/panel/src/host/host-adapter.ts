@@ -56,6 +56,8 @@ export const HOST_CAPABILITIES = [
   "mediaCache",
   /** The pixel office overlay and screensaver, fed by Desktop's scene stream. */
   "office",
+  /** Desktop closeout (ADR-134): the blocking "Migrate to the web version" step and deprecated-mode banner. */
+  "desktopCloseout",
   /**
    * Chat that runs on the backend agent runner (`agentChat*` GraphQL, ADR-123 phase 4). The web host
    * has it; Desktop keeps the local OpenClaw chat until its relay lands (phase 3).

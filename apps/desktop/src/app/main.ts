@@ -369,7 +369,7 @@ app.whenReady().then(async () => {
   let heartbeatTimer: ReturnType<typeof initTelemetry>["heartbeatTimer"] = null;
 
   // Initialize auth session manager and backend subscription client
-  const { authSession, backendSubscription } = await setupAuth({
+  const { authSession, backendSubscription, closeout } = await setupAuth({
     secretStore,
     locale,
     getUiLocale: () => storage.settings.get("locale") ?? locale,
@@ -594,6 +594,10 @@ app.whenReady().then(async () => {
   });
   const unsubscribeAuthCredentialsChanged = authSession.onCredentialsChanged(async (event) => {
     await backendSubscription.handleCredentialsChanged(event);
+    // A new session may belong to an account whose device already migrated (or not).
+    if (event.state === "available" && event.reason !== "refresh") {
+      closeout.confirmWithBackendInBackground();
+    }
     if (
       event.state === "available" &&
       deferredDesktopWebSessionRequest &&

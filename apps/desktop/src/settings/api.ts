@@ -272,6 +272,8 @@ const telemetryTrack: EndpointHandler = async (req, res, _url, _params, ctx: Api
     "rule.edited",
     "channel.account_added",
     "channel.account_deleted",
+    "closeout.submitted",
+    "closeout.failed",
     "provider.key_added",
     "provider.key_deleted",
     "provider.key_activated",

@@ -80,12 +80,14 @@ export {
   RuntimeStatusStoreModel,
   CsBridgeStatusModel,
   CloudToolsStatusModel,
+  CloseoutStatusModel,
   AppSettingsModel,
 } from "./RuntimeStatus.js";
 export type {
   RuntimeStatusStore,
   CsBridgeStatus,
   CloudToolsStatus,
+  CloseoutStatus,
   AppSettings,
 } from "./RuntimeStatus.js";
 export { OpenClawConnectorModel, SidecarState, GatewayProcessState } from "./OpenClawConnector.js";

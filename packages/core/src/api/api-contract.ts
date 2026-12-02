@@ -477,6 +477,13 @@ export const API = {
     desc: "Trigger dependency provisioner",
   },
 
+  // ── Desktop closeout (ADR-134) ──
+  "closeout.submit": {
+    method: "POST",
+    path: "/api/closeout/submit",
+    desc: "Collect WeChat/Feishu channel data and scheduled tasks and upload them to the backend",
+  },
+
   // ── Logs ──
   "logs.upload": {
     method: "POST",

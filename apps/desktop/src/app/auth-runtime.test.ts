@@ -37,6 +37,20 @@ vi.mock("@rivonclaw/logger", async (importOriginal) => ({
   }),
 }));
 
+vi.mock("./storage-ref.js", () => ({
+  getStorageRef: () => ({ settings: { get: vi.fn(), set: vi.fn(), delete: vi.fn() } }),
+}));
+
+vi.mock("./store/runtime-status-store.js", () => ({
+  runtimeStatusStore: {
+    setCloseoutEnabled: vi.fn(),
+    setCloseoutSubmittedAt: vi.fn(),
+    setCloseoutLastReleasedAt: vi.fn(),
+  },
+}));
+
+vi.mock("../gateway/rpc-client-ref.js", () => ({ getRpcClient: () => null }));
+
 vi.mock("../affiliate/affiliate-escalation-notification-actuator.js", () => ({
   catchUpAffiliateEscalationNotifications: vi.fn().mockResolvedValue(undefined),
   handleAffiliateEscalationNotification: vi.fn().mockResolvedValue(undefined),
@@ -91,6 +105,9 @@ vi.mock("../cloud/backend-subscription-client.js", () => ({
       }),
       subscribeToClientLogUploadRequests: vi.fn((_: string, callback) => {
         mocks.callbacks.clientLogUploadRequest = callback;
+      }),
+      subscribeToDesktopCloseoutCommands: vi.fn((_: string, callback) => {
+        mocks.callbacks.desktopCloseoutCommand = callback;
       }),
       subscribeToDevicePresenceProbeRequests: vi.fn((callback) => {
         mocks.callbacks.devicePresenceProbeRequest = callback;
@@ -180,6 +197,28 @@ describe("setupAuth backend subscription forwarding", () => {
     mocks.callbacks.affiliateWorkbenchChanged(change);
     expect(broadcastEvent).toHaveBeenCalledWith("affiliate-workbench-changed", change);
     expect(mocks.handleAffiliateWorkItemChanged).not.toHaveBeenCalled();
+  });
+
+  it("subscribes to this device's closeout commands and hands them to the closeout service", async () => {
+    const { setupAuth } = await import("./auth-runtime.js");
+    const { closeout, backendSubscription } = (await setupAuth({
+      secretStore: { get: vi.fn(), set: vi.fn(), delete: vi.fn(), listKeys: vi.fn() },
+      locale: "en-US",
+      getUiLocale: () => "en-US",
+      deviceId: "device-9",
+      appVersion: "test",
+      proxyFetch: vi.fn(),
+      broadcastEvent: vi.fn(),
+      onShopAuthorized: vi.fn().mockResolvedValue(undefined),
+    })) as any;
+    expect(backendSubscription.subscribeToDesktopCloseoutCommands).toHaveBeenCalledWith(
+      "device-9",
+      expect.any(Function),
+    );
+    const handle = vi.spyOn(closeout, "handleReleaseCommand").mockResolvedValue(undefined);
+    const command = { requestId: "r1", kind: "RELEASE_CHANNELS", channelAccountIds: [], issuedAt: "x" };
+    mocks.callbacks.desktopCloseoutCommand(command);
+    expect(handle).toHaveBeenCalledWith(command);
   });
 
   it("coalesces Ads sync notifications and applies only the requested account delta", async () => {

@@ -11,6 +11,12 @@ import { registerCustomerServiceCloudEvents } from "../cs-bridge/customer-servic
 import { handleAffiliateWorkItemChanged } from "../affiliate/affiliate-work-item-actuator.js";
 import { uploadCurrentLog } from "../logs/upload-current-log.js";
 import { when } from "mobx";
+import { resolveOpenClawStateDir } from "@rivonclaw/core/node";
+import { getStorageRef } from "./storage-ref.js";
+import { runtimeStatusStore } from "./store/runtime-status-store.js";
+import { getRpcClient } from "../gateway/rpc-client-ref.js";
+import { CloseoutService } from "../closeout/closeout-service.js";
+import { setCloseoutService } from "../closeout/closeout-ref.js";
 import { fetchAdsEntityDelta } from "../cloud/ads-entity-delta.js";
 import { createAdsEntityRefresher } from "../cloud/ads-entity-refresher.js";
 import {
@@ -47,6 +53,7 @@ export interface SetupAuthDeps {
 export interface AuthRuntime {
   authSession: AuthSessionManager;
   backendSubscription: BackendSubscriptionClient;
+  closeout: CloseoutService;
 }
 
 const REPORT_DEVICE_PRESENCE_PROBE_MUTATION = `
@@ -187,6 +194,39 @@ export async function setupAuth(deps: SetupAuthDeps): Promise<AuthRuntime> {
       });
   });
 
+  // Desktop closeout (ADR-134): the gate starts from the local flag, the backend
+  // confirms it once a session exists, and the backend can command a release.
+  const storage = getStorageRef();
+  if (!storage) throw new Error("setupAuth requires storage to be initialized first");
+  const closeout = new CloseoutService({
+    authSession,
+    locale,
+    deviceId,
+    appVersion,
+    settings: storage.settings,
+    status: runtimeStatusStore,
+    getStateDir: () => resolveOpenClawStateDir(),
+    getRpc: getRpcClient,
+    channels: {
+      storage,
+      recipientsFor: (channelId, accountId) =>
+        rootStore.channelManager.buildAccountRecipientsSnapshot(channelId, accountId),
+      removeAccountAndWait: (channelId, accountId) =>
+        rootStore.channelManager.removeAccountAndWait(channelId, accountId),
+    },
+  });
+  setCloseoutService(closeout);
+  closeout.start();
+  if (authSession.getAccessToken()) closeout.confirmWithBackendInBackground();
+  backendSubscription.subscribeToDesktopCloseoutCommands(deviceId, (command) => {
+    closeout.handleReleaseCommand(command).catch((err: unknown) => {
+      log.error("Closeout release command failed", {
+        requestId: command.requestId,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    });
+  });
+
   const getActiveCustomerServiceShopIds = (): string[] =>
     rootStore.getCustomerServiceShopIdsForDevice(deviceId);
 
@@ -242,5 +282,5 @@ export async function setupAuth(deps: SetupAuthDeps): Promise<AuthRuntime> {
   });
   startAffiliateUnknownSenderIdentificationSweep(authSession, deviceId, getUiLocale);
 
-  return { authSession, backendSubscription };
+  return { authSession, backendSubscription, closeout };
 }

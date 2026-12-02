@@ -1,12 +1,14 @@
 import { backendScheduledTasksTranslations } from "./backend-scheduled-tasks-translations.js";
 import { customerServiceExperimentTranslations } from "./customerServiceExperiments.js";
 import { workspaceTabsTranslations } from "./workspace-tabs-translations.js";
+import { closeoutTranslations } from "./closeout-translations.js";
 import { agentChatTranslations } from "./agent-chat-translations.js";
 import { backendChannelsTranslations } from "./backend-channels-translations.js";
 
 export default {
   backendScheduledTasks: backendScheduledTasksTranslations.es,
   workspace: workspaceTabsTranslations.es,
+  closeout: closeoutTranslations.es,
   agentChat: agentChatTranslations.es,
   backendChannels: backendChannelsTranslations.es,
   office: {

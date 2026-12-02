@@ -1048,12 +1048,20 @@ export const ChannelManagerModel = types
       );
     }
 
+    /**
+     * Remove one account. Everything synchronous happens before this returns;
+     * the returned promise settles when the account's state files on disk
+     * (WeChat credential files and index, allowFrom files) are gone, and
+     * rejects if any of them could not be removed. Callers that do not need to
+     * wait (the Channels page) go through `removeAccount`, which discards it.
+     */
     function removeAccountById(
       channelId: string,
       accountId: string,
       options?: { writeConfig?: boolean },
-    ): void {
+    ): Promise<void> {
       const { storage, stateDir } = getEnv();
+      const fileOperations: Promise<unknown>[] = [];
 
       // Defensive canonicalization (see addAccount for rationale).
       if (channelId === WEIXIN_CHANNEL_ID) {
@@ -1067,23 +1075,27 @@ export const ChannelManagerModel = types
         const equivalentIds = resolveEquivalentWeixinAccountIds(accountId);
         for (const id of equivalentIds) {
           for (const suffix of [".json", ".sync.json", ".context-tokens.json"]) {
-            fs.rm(join(weixinStateDir, "accounts", `${id}${suffix}`), { force: true }).catch(
-              () => {},
+            fileOperations.push(
+              fs.rm(join(weixinStateDir, "accounts", `${id}${suffix}`), { force: true }),
             );
           }
         }
         // Remove accountId from index
-        (async () => {
-          try {
+        fileOperations.push(
+          (async () => {
             const indexPath = join(weixinStateDir, "accounts.json");
-            const raw = await fs.readFile(indexPath, "utf-8");
+            let raw: string;
+            try {
+              raw = await fs.readFile(indexPath, "utf-8");
+            } catch (error) {
+              if ((error as NodeJS.ErrnoException).code === "ENOENT") return; // no index yet
+              throw error;
+            }
             const ids: string[] = JSON.parse(raw);
             const updated = ids.filter((id: string) => normalizeWeixinAccountId(id) !== accountId);
             await fs.writeFile(indexPath, JSON.stringify(updated, null, 2), "utf-8");
-          } catch {
-            /* index file may not exist */
-          }
-        })();
+          })(),
+        );
       }
 
       // Feishu recipients are authoritative in OpenClaw's shared SQLite state.
@@ -1098,7 +1110,7 @@ export const ChannelManagerModel = types
           : [accountId];
       for (const allowFromAccountId of allowFromAccountIds) {
         const allowFromPath = resolveAllowFromPathForChannel(channelId, allowFromAccountId);
-        fs.rm(allowFromPath, { force: true }).catch(() => {});
+        fileOperations.push(fs.rm(allowFromPath, { force: true }));
       }
 
       // Remove from SQLite
@@ -1110,6 +1122,7 @@ export const ChannelManagerModel = types
       if (options?.writeConfig !== false) {
         writeChannelAccountsSnapshot(channelId);
       }
+      return Promise.all(fileOperations).then(() => undefined);
     }
 
     function upsertAccountState(params: {
@@ -1675,7 +1688,11 @@ export const ChannelManagerModel = types
           if (!storage.channelAccounts.get(TELEGRAM_CHANNEL_ID, accountId)) {
             return { changed: settingsChanged, channelId: TELEGRAM_CHANNEL_ID, accountId };
           }
-          removeAccountById(TELEGRAM_CHANNEL_ID, accountId, { writeConfig: params.writeConfig });
+          removeAccountById(TELEGRAM_CHANNEL_ID, accountId, {
+            writeConfig: params.writeConfig,
+          }).catch((error: unknown) => {
+            log.warn(`Could not remove state files of ${TELEGRAM_CHANNEL_ID}/${accountId}:`, error);
+          });
           return { changed: true, channelId: TELEGRAM_CHANNEL_ID, accountId };
         }
 
@@ -1779,7 +1796,39 @@ export const ChannelManagerModel = types
        * Cleans up config file, state files (WeChat), allowFrom files, and SQLite.
        */
       removeAccount(channelId: string, accountId: string) {
-        removeAccountById(channelId, accountId);
+        // Fire and forget: a leftover state file is harmless to the page that
+        // asked, and the next account snapshot rewrites what matters.
+        removeAccountById(channelId, accountId).catch((error: unknown) => {
+          log.warn(`Could not remove state files of ${channelId}/${accountId}:`, error);
+        });
+      },
+
+      /**
+       * Remove a channel account and wait until its state files are gone.
+       * Rejects when any file could not be removed, so a caller that reports
+       * the release (the closeout) never claims a removal that did not finish.
+       */
+      removeAccountAndWait: flow(function* (channelId: string, accountId: string) {
+        yield removeAccountById(channelId, accountId);
+      }),
+
+      /**
+       * Read-only recipients snapshot (allowlist, labels, owners, pending
+       * pairing requests) for one account; does not touch the MST copy.
+       */
+      buildAccountRecipientsSnapshot(
+        channelId: string,
+        accountId: string,
+      ): ChannelRecipientsSnapshot {
+        const { storage } = getEnv();
+        const account = storage.channelAccounts
+          .list(channelId)
+          .find((candidate) => normalizeChannelAccountId(channelId, candidate.accountId) === normalizeChannelAccountId(channelId, accountId));
+        return buildChannelRecipientsSnapshot(
+          channelId,
+          normalizeChannelAccountId(channelId, accountId),
+          account?.config,
+        );
       },
 
       // -----------------------------------------------------------------------
@@ -2350,7 +2399,11 @@ export const ChannelManagerModel = types
 
         for (const staleAccountId of staleAccountIds) {
           yield mergeAccountAllowFromList(WEIXIN_CHANNEL_ID, staleAccountId, canonicalAccountId);
-          removeAccountById(WEIXIN_CHANNEL_ID, staleAccountId, { writeConfig: false });
+          void removeAccountById(WEIXIN_CHANNEL_ID, staleAccountId, { writeConfig: false }).catch(
+            (error: unknown) => {
+              log.warn(`Could not remove state files of stale WeChat account ${staleAccountId}:`, error);
+            },
+          );
         }
 
         if (staleAccountIds.length > 0) {

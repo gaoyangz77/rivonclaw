@@ -4,6 +4,8 @@ import { isNewerVersion } from "@rivonclaw/updater";
 import { createLogger } from "@rivonclaw/logger";
 import type { CredentialsChangedEvent } from "../auth/session.js";
 import { proxyNetwork } from "../infra/proxy/proxy-aware-network.js";
+import { DESKTOP_CLOSEOUT_COMMANDS_SUBSCRIPTION } from "../closeout/closeout-queries.js";
+import type { DesktopCloseoutCommand } from "../closeout/closeout-types.js";
 import {
   OAUTH_COMPLETE_SUBSCRIPTION,
   ADS_OAUTH_COMPLETE_SUBSCRIPTION,
@@ -1723,6 +1725,55 @@ export class BackendSubscriptionClient {
           },
           error: (err) => {
             this.handleSubscriptionError(key, attempt, "Client log upload subscription error", err);
+          },
+          complete: () => this.handleSubscriptionComplete(key, attempt),
+        },
+      );
+      return unsubscribe;
+    };
+
+    return this.registerSubscription({ key, subscribe, authRequired: true, longLived: true });
+  }
+
+  /** Backend commands for this device's closeout (ADR-134), e.g. "release your channels". */
+  subscribeToDesktopCloseoutCommands(
+    deviceId: string,
+    onCommand: (payload: DesktopCloseoutCommand) => void,
+  ): () => void {
+    const key = "desktop-closeout-commands";
+
+    const subscribe = (attempt: number): (() => void) => {
+      if (!this.client) return () => {};
+
+      const unsubscribe = this.client.subscribe<{
+        desktopCloseoutCommands: DesktopCloseoutCommand;
+      }>(
+        {
+          query: DESKTOP_CLOSEOUT_COMMANDS_SUBSCRIPTION,
+          variables: { deviceId },
+        },
+        {
+          next: (result) => {
+            this.noteSubscriptionNext(key, attempt);
+            if (
+              this.handleResultErrors(
+                key,
+                attempt,
+                "Desktop closeout subscription next contained GraphQL errors",
+                result.errors,
+              )
+            ) {
+              return;
+            }
+            const payload = result.data?.desktopCloseoutCommands;
+            if (!payload) {
+              this.logUnexpectedResult(key, attempt, "desktopCloseoutCommands", result as any);
+              return;
+            }
+            onCommand(payload);
+          },
+          error: (err) => {
+            this.handleSubscriptionError(key, attempt, "Desktop closeout subscription error", err);
           },
           complete: () => this.handleSubscriptionComplete(key, attempt),
         },

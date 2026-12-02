@@ -19,6 +19,29 @@ export const CloudToolsStatusModel = types.model("CloudToolsStatus", {
 });
 
 /**
+ * Desktop closeout (ADR-134). `enabled` is set by a Desktop build that gates
+ * use on the "Migrate to the web version" step; a host that never sets it (the
+ * web host) keeps the defaults and shows nothing. `submittedAt` is an ISO
+ * timestamp, empty until this device has handed its data to the backend.
+ */
+export const CloseoutStatusModel = types
+  .model("CloseoutStatus", {
+    enabled: types.optional(types.boolean, false),
+    submittedAt: types.optional(types.string, ""),
+    lastReleasedAt: types.optional(types.string, ""),
+  })
+  .views((self) => ({
+    /** The gate applies and the person has not migrated yet: the Panel is blocked. */
+    get blocked(): boolean {
+      return self.enabled && self.submittedAt === "";
+    },
+    /** The device has migrated: Desktop is in deprecated mode. */
+    get deprecated(): boolean {
+      return self.enabled && self.submittedAt !== "";
+    },
+  }));
+
+/**
  * Observable app settings — Desktop loads from storage on startup,
  * updates via MST actions on writes, and patches flow to Panel via SSE.
  *
@@ -84,10 +107,12 @@ export const RuntimeStatusStoreModel = types.model("RuntimeStatusStore", {
   appSettings: types.optional(AppSettingsModel, {}),
   gatewayRpcConnected: types.optional(types.boolean, false),
   openClawConnector: types.optional(OpenClawConnectorModel, {}),
+  closeout: types.optional(CloseoutStatusModel, {}),
   /** Device identity — set by Desktop at startup, flows to Panel via SSE. */
   deviceId: types.optional(types.string, ""),
 });
 
+export interface CloseoutStatus extends Instance<typeof CloseoutStatusModel> {}
 export interface AppSettings extends Instance<typeof AppSettingsModel> {}
 export interface CsBridgeStatus extends Instance<typeof CsBridgeStatusModel> {}
 export interface CloudToolsStatus extends Instance<typeof CloudToolsStatusModel> {}
