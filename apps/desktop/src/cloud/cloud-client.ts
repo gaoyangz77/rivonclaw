@@ -39,6 +39,7 @@ export class CloudClient {
     const url = `${getApiBaseUrl(this.locale)}${path}`;
     const makeHeaders = (token: string | null): Record<string, string> => ({
       ...(init?.headers as Record<string, string> | undefined),
+      ...this.authSession.backendRequestHeaders(),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     });
 

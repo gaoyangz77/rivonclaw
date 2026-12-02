@@ -151,6 +151,14 @@ export function getDesktopCloseoutGraphqlUrl(lang: string): string {
   return `${getGraphqlUrl(lang)}/desktop-closeout`;
 }
 
+/**
+ * Name of the header (and of the subscription connection parameter) that carries
+ * the Desktop app version on every request Desktop makes to the cloud backend
+ * (ADR-134 hard cutover). After the cutover the backend refuses sign-in and
+ * token refresh that lack it, which is how an outdated Desktop is retired.
+ */
+export const DESKTOP_VERSION_HEADER = "X-Rivonclaw-Desktop-Version";
+
 /** Return the telemetry endpoint URL for the given locale. */
 export function getTelemetryUrl(locale: string): string {
   void locale;

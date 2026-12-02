@@ -184,6 +184,7 @@ describe("setupAuth backend subscription forwarding", () => {
       appVersion: "1.0.0-test",
       proxyFetch: vi.fn(),
       broadcastEvent,
+      runsBusinessServices: true,
       onShopAuthorized: vi.fn().mockResolvedValue(undefined),
     });
 
@@ -209,6 +210,7 @@ describe("setupAuth backend subscription forwarding", () => {
       appVersion: "test",
       proxyFetch: vi.fn(),
       broadcastEvent: vi.fn(),
+      runsBusinessServices: true,
       onShopAuthorized: vi.fn().mockResolvedValue(undefined),
     })) as any;
     expect(backendSubscription.subscribeToDesktopCloseoutCommands).toHaveBeenCalledWith(
@@ -238,6 +240,7 @@ describe("setupAuth backend subscription forwarding", () => {
       appVersion: "test",
       proxyFetch: vi.fn(),
       broadcastEvent,
+      runsBusinessServices: true,
       onShopAuthorized: vi.fn().mockResolvedValue(undefined),
     });
     const payload = { platform: "TIKTOK_ADS", advertiserIds: ["ads-1"], advertiserCount: 1 };
@@ -269,6 +272,7 @@ describe("setupAuth backend subscription forwarding", () => {
       appVersion: "test",
       proxyFetch: vi.fn(),
       broadcastEvent,
+      runsBusinessServices: true,
       onShopAuthorized: vi.fn().mockResolvedValue(undefined),
     });
     const payload = { platform: "TIKTOK_ADS", advertiserIds: ["old"], advertiserCount: 1 };
@@ -299,6 +303,7 @@ describe("setupAuth backend subscription forwarding", () => {
       appVersion: "test",
       proxyFetch: vi.fn(),
       broadcastEvent,
+      runsBusinessServices: true,
       onShopAuthorized,
     });
     const payload = { shopId: "shop-1", shopName: "Shop", platform: "tiktok_shop", shops: [{ id: "shop-1" }] };
@@ -322,6 +327,7 @@ describe("setupAuth backend subscription forwarding", () => {
       appVersion: "test",
       proxyFetch: vi.fn(),
       broadcastEvent: vi.fn(),
+      runsBusinessServices: true,
       onShopAuthorized,
     });
 
@@ -351,6 +357,7 @@ describe("setupAuth backend subscription forwarding", () => {
       appVersion: "1.0.0-test",
       proxyFetch: vi.fn(),
       broadcastEvent: vi.fn(),
+      runsBusinessServices: true,
       onShopAuthorized: vi.fn().mockResolvedValue(undefined),
     });
     const error = new Error("Affiliate dispatch missing agendaItemsSnapshotId");
@@ -364,5 +371,75 @@ describe("setupAuth backend subscription forwarding", () => {
     );
     mocks.callbacks.affiliateWorkItemChanged({ creatorRelationshipId: "relationship-2" });
     expect(mocks.handleAffiliateWorkItemChanged).toHaveBeenCalledTimes(2);
+  });
+
+  describe("business services (ADR-134 hard cutover)", () => {
+    const setupDeps = (runsBusinessServices: boolean) => ({
+      secretStore: { get: vi.fn(), set: vi.fn(), delete: vi.fn(), listKeys: vi.fn() },
+      locale: "en-US",
+      getUiLocale: () => "en-US",
+      deviceId: "device-1",
+      appVersion: "1.9.70",
+      proxyFetch: vi.fn(),
+      broadcastEvent: vi.fn(),
+      runsBusinessServices,
+      onShopAuthorized: vi.fn().mockResolvedValue(undefined),
+    });
+
+    it("registers no customer-service or Affiliate subscription, dispatch or sweep on the closeout build", async () => {
+      const { setupAuth } = await import("./auth-runtime.js");
+      const { startAffiliateUnknownSenderIdentificationSweep } = await import(
+        "../affiliate/affiliate-unknown-sender-actuator.js"
+      );
+      const { catchUpAffiliateEscalationNotifications } = await import(
+        "../affiliate/affiliate-escalation-notification-actuator.js"
+      );
+      const { backendSubscription } = (await setupAuth(setupDeps(false))) as any;
+
+      expect(mocks.registerCustomerServiceCloudEvents).not.toHaveBeenCalled();
+      expect(backendSubscription.subscribeToAffiliateWorkItemChanges).not.toHaveBeenCalled();
+      expect(backendSubscription.subscribeToAffiliateActionProposalChanges).not.toHaveBeenCalled();
+      expect(backendSubscription.subscribeToAffiliateWorkbenchChanges).not.toHaveBeenCalled();
+      expect(backendSubscription.subscribeToAffiliateEscalationChanges).not.toHaveBeenCalled();
+      expect(
+        backendSubscription.subscribeToAffiliateUnknownSenderIdentificationChanges,
+      ).not.toHaveBeenCalled();
+      expect(startAffiliateUnknownSenderIdentificationSweep).not.toHaveBeenCalled();
+      expect(catchUpAffiliateEscalationNotifications).not.toHaveBeenCalled();
+    });
+
+    it("still carries what the migration needs: sign-in, shop sync and the operator release command", async () => {
+      const { setupAuth } = await import("./auth-runtime.js");
+      const { backendSubscription, closeout } = (await setupAuth(setupDeps(false))) as any;
+
+      expect(mocks.setAuthSession).toHaveBeenCalledTimes(1);
+      expect(closeout).toBeDefined();
+      expect(backendSubscription.subscribeToDesktopCloseoutCommands).toHaveBeenCalledTimes(1);
+      expect(backendSubscription.subscribeToOAuthComplete).toHaveBeenCalledTimes(1);
+      expect(backendSubscription.subscribeToShopUpdated).toHaveBeenCalledTimes(1);
+    });
+
+    it("registers them on a build that runs business services", async () => {
+      const { setupAuth } = await import("./auth-runtime.js");
+      const { startAffiliateUnknownSenderIdentificationSweep } = await import(
+        "../affiliate/affiliate-unknown-sender-actuator.js"
+      );
+      const { backendSubscription } = (await setupAuth(setupDeps(true))) as any;
+
+      expect(mocks.registerCustomerServiceCloudEvents).toHaveBeenCalledTimes(1);
+      expect(backendSubscription.subscribeToAffiliateWorkItemChanges).toHaveBeenCalledTimes(1);
+      expect(startAffiliateUnknownSenderIdentificationSweep).toHaveBeenCalledTimes(1);
+    });
+
+    it("gives the Desktop version to every backend client it creates", async () => {
+      const { setupAuth } = await import("./auth-runtime.js");
+      const { AuthSessionManager } = await import("../auth/session.js");
+      const { BackendSubscriptionClient } = await import("../cloud/backend-subscription-client.js");
+      const deps = setupDeps(false);
+      await setupAuth(deps);
+
+      expect(AuthSessionManager).toHaveBeenCalledWith(deps.secretStore, "en-US", deps.proxyFetch, "1.9.70");
+      expect(BackendSubscriptionClient).toHaveBeenCalledWith("en-US", "device-1", "1.9.70");
+    });
   });
 });

@@ -92,6 +92,8 @@ import {
   resetAgentToolingReadiness,
 } from "../gateway/agent-tooling-readiness.js";
 import { runGatewayStartupCoordinator } from "../gateway/startup-coordinator.js";
+import { buildGatewayStartupTasks } from "../gateway/startup-tasks.js";
+import { DESKTOP_RUNS_BUSINESS_SERVICES } from "../closeout/service-policy.js";
 import { migrateVendorStateInChild } from "../gateway/vendor-state-migration.js";
 import { tryStartCsBridge, stopCsBridge, suspendCsBridge } from "../gateway/connection.js";
 import { CS_ADMISSION_CANCEL_REASON } from "../cs-bridge/cs-run-admission.js";
@@ -377,6 +379,7 @@ app.whenReady().then(async () => {
     appVersion: app.getVersion(),
     proxyFetch: (url, init) => proxyNetwork.fetch(url, init),
     broadcastEvent,
+    runsBusinessServices: DESKTOP_RUNS_BUSINESS_SERVICES,
     onShopAuthorized: (user) => syncCloudProviderKey(user, storage, secretStore),
   });
   // NOTE: authSession.validate() is deferred until after proxy router starts (see below).
@@ -578,12 +581,14 @@ app.whenReady().then(async () => {
             },
             "backend_subscription_reconnect",
           );
-          await catchUpAffiliateEscalationNotifications(authSession, deviceId).catch((error) => {
-            log.warn(
-              "Failed to catch up Affiliate escalation notifications after reconnect",
-              error,
-            );
-          });
+          if (DESKTOP_RUNS_BUSINESS_SERVICES) {
+            await catchUpAffiliateEscalationNotifications(authSession, deviceId).catch((error) => {
+              log.warn(
+                "Failed to catch up Affiliate escalation notifications after reconnect",
+                error,
+              );
+            });
+          }
         } finally {
           subscriptionReconnectShopRefresh = null;
         }
@@ -608,13 +613,15 @@ app.whenReady().then(async () => {
       await handleDesktopWebSessionRequest(request);
     }
   });
-  reaction(
-    () => rootStore.getCustomerServiceShopIdsForDevice(deviceId).join("\0"),
-    () => {
-      backendSubscription.refreshCsConversationSignals();
-      backendSubscription.refreshCsConversationChanges();
-    },
-  );
+  if (DESKTOP_RUNS_BUSINESS_SERVICES) {
+    reaction(
+      () => rootStore.getCustomerServiceShopIdsForDevice(deviceId).join("\0"),
+      () => {
+        backendSubscription.refreshCsConversationSignals();
+        backendSubscription.refreshCsConversationChanges();
+      },
+    );
+  }
   const initialAuthBootstrapPromise = (async () => {
     const startedAt = performance.now();
     const transitionId = rootStore.beginAuthLifecycle("startup");
@@ -753,6 +760,7 @@ app.whenReady().then(async () => {
     storage,
     configPath,
     stateDir,
+    runsChannels: DESKTOP_RUNS_BUSINESS_SERVICES,
   });
 
   await initialAuthBootstrapPromise;
@@ -780,6 +788,8 @@ app.whenReady().then(async () => {
     extensionsDir,
     sttCliPath,
     deviceId,
+    appVersion: app.getVersion(),
+    runsBusinessServices: DESKTOP_RUNS_BUSINESS_SERVICES,
     vendorDir,
     merchantExtensionPaths: () => merchantExtensionPaths,
     openAICodexCompatibilityBaseUrl,
@@ -983,7 +993,8 @@ app.whenReady().then(async () => {
     } catch (err) {
       log.warn("Failed to sync cloud provider key during auth lifecycle:", err);
     }
-    queueTelegramDebugProxySync(user);
+    // The support Telegram account is a channel: the closeout build runs none (ADR-134).
+    if (DESKTOP_RUNS_BUSINESS_SERVICES) queueTelegramDebugProxySync(user);
     log.info(`Auth lifecycle settled: ${action} (userId=${user?.userId ?? "signed-out"})`);
   }
 
@@ -1786,17 +1797,12 @@ app.whenReady().then(async () => {
         rpc,
         logger: log,
         ensureAgentToolingReady,
-        tasks: [
-          {
-            name: "client-tool-specs",
-            run: () => loadClientToolSpecs(rpc),
-          },
-          {
-            name: "cs-bridge",
-            run: () =>
-              tryStartCsBridge(deviceId ?? "unknown", storage.settings.get("locale") ?? locale),
-          },
-        ],
+        tasks: buildGatewayStartupTasks({
+          runsBusinessServices: DESKTOP_RUNS_BUSINESS_SERVICES,
+          loadClientToolSpecs: () => loadClientToolSpecs(rpc),
+          startCsBridge: () =>
+            tryStartCsBridge(deviceId ?? "unknown", storage.settings.get("locale") ?? locale),
+        }),
       });
     })().catch((err: unknown) => {
       log.error("Gateway startup blocked because agent tooling is unavailable:", err);

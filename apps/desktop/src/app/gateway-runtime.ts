@@ -29,6 +29,10 @@ export interface SetupGatewayDeps {
   extensionsDir: string;
   sttCliPath: string;
   deviceId?: string;
+  /** Desktop app version, sent with the gateway's cloud model requests. */
+  appVersion: string;
+  /** False on the ADR-134 closeout build: no channel in the gateway config, no cron scheduler. */
+  runsBusinessServices: boolean;
   vendorDir: string;
   merchantExtensionPaths?: () => string[];
   openAICodexCompatibilityBaseUrl?: string;
@@ -58,6 +62,8 @@ export async function setupGateway(deps: SetupGatewayDeps): Promise<GatewayRunti
     extensionsDir,
     sttCliPath,
     deviceId,
+    appVersion,
+    runsBusinessServices,
     vendorDir,
     merchantExtensionPaths,
     openAICodexCompatibilityBaseUrl,
@@ -82,6 +88,8 @@ export async function setupGateway(deps: SetupGatewayDeps): Promise<GatewayRunti
     extensionsDir,
     sttCliPath,
     deviceId,
+    appVersion,
+    runsBusinessServices,
     vendorDir,
     merchantExtensionPaths,
     openAICodexCompatibilityBaseUrl,

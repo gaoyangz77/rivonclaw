@@ -1,5 +1,5 @@
 import { createClient, type Client } from "graphql-ws/client";
-import { decodeJwtPayload, getApiBaseUrl, type GQL } from "@rivonclaw/core";
+import { DESKTOP_VERSION_HEADER, decodeJwtPayload, getApiBaseUrl, type GQL } from "@rivonclaw/core";
 import { isNewerVersion } from "@rivonclaw/updater";
 import { createLogger } from "@rivonclaw/logger";
 import type { CredentialsChangedEvent } from "../auth/session.js";
@@ -276,7 +276,7 @@ export async function queryCheckUpdate(
   const baseUrl = getApiBaseUrl(locale);
   const res = await fetchFn(`${baseUrl}/graphql`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", [DESKTOP_VERSION_HEADER]: currentVersion },
     body: JSON.stringify({
       query: CHECK_UPDATE_QUERY,
       variables: { clientVersion: currentVersion },
@@ -677,7 +677,9 @@ export class BackendSubscriptionClient {
    */
   constructor(
     private readonly locale: string,
-    private readonly deviceId?: string,
+    private readonly deviceId: string | undefined,
+    /** Announced on every connection attempt, signed in or not (ADR-134). */
+    private readonly appVersion: string,
   ) {}
 
   /** True only while the WebSocket transport is actually connected and acknowledged. */
@@ -2286,8 +2288,10 @@ export class BackendSubscriptionClient {
       connectionParams: () => {
         const token = this.getToken?.() ?? null;
         connectingToken = token;
-        if (!token) return {};
+        const desktopVersion = { [DESKTOP_VERSION_HEADER]: this.appVersion };
+        if (!token) return desktopVersion;
         return {
+          ...desktopVersion,
           authorization: `Bearer ${token}`,
           ...(this.deviceId ? { deviceId: this.deviceId } : {}),
         };

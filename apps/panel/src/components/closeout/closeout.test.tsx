@@ -95,6 +95,22 @@ describe("DesktopCloseoutGate", () => {
     expect(mocks.submitCloseout).toHaveBeenCalledTimes(2);
   });
 
+  it("explains that a failed removal keeps the accounts that were already removed", async () => {
+    closeout.set({ enabled: true });
+    mocks.submitCloseout.mockRejectedValueOnce(new CloseoutSubmitError("RELEASE_FAILED", "EBUSY"));
+    render(<DesktopCloseoutGate />);
+    fireEvent.click(screen.getByRole("button", { name: t("migrate") }));
+    expect(await screen.findByText(t("errors.RELEASE_FAILED"))).toBeTruthy();
+    expect(screen.getByRole("button", { name: t("retry") })).toBeTruthy();
+  });
+
+  it("tells the person the web version takes the channels over and this app runs none", () => {
+    closeout.set({ enabled: true });
+    render(<DesktopCloseoutGate />);
+    expect(screen.getByText(t("modalHandover"))).toBeTruthy();
+    expect(t("modalHandover")).toContain("web version takes them over");
+  });
+
   it("falls back to a generic message for an unnamed failure", async () => {
     closeout.set({ enabled: true });
     mocks.submitCloseout.mockRejectedValueOnce(new Error("socket hang up"));

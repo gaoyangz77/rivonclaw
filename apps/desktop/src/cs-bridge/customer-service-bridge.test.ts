@@ -395,6 +395,7 @@ async function triggerMessage(
 
 function setChannelManagerTestEnv(stateDir: string): void {
   rootStore.channelManager.setEnv({
+    runsChannels: true,
     storage: {
       channelAccounts: {
         list: () => [],
@@ -3252,6 +3253,7 @@ describe("escalate", () => {
       );
     } finally {
       rootStore.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: () => [],

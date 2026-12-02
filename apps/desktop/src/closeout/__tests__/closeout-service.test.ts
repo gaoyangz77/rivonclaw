@@ -34,8 +34,14 @@ function makeHarness(overrides: Partial<CloseoutServiceDeps> = {}) {
     throw new Error(`unexpected ${query} ${JSON.stringify(vars)}`);
   });
   const events: string[] = [];
+  // What this machine still holds: removal takes the row out, as the real channel manager does.
+  const rows = {
+    feishu: [{ channelId: "feishu", accountId: "default", name: null, config: { appId: "a", appSecret: "s" }, createdAt: 0, updatedAt: 0 }],
+    "openclaw-weixin": [{ channelId: "openclaw-weixin", accountId: "w1-im-bot", name: null, config: {}, createdAt: 0, updatedAt: 0 }],
+  } as Record<string, Array<{ channelId: string; accountId: string; name: null; config: Record<string, unknown>; createdAt: number; updatedAt: number }>>;
   const removeAccountAndWait = vi.fn(async (channelId: string, accountId: string) => {
     events.push(`remove:${channelId}/${accountId}`);
+    rows[channelId] = (rows[channelId] ?? []).filter((row) => row.accountId !== accountId);
   });
   const deps: CloseoutServiceDeps = {
     authSession: { graphqlFetch, getAccessToken: () => "jwt" } as never,
@@ -67,12 +73,7 @@ function makeHarness(overrides: Partial<CloseoutServiceDeps> = {}) {
     channels: {
       storage: {
         channelAccounts: {
-          list: (channelId: string) =>
-            channelId === "feishu"
-              ? [{ channelId, accountId: "default", name: null, config: { appId: "a", appSecret: "s" }, createdAt: 0, updatedAt: 0 }]
-              : channelId === "openclaw-weixin"
-                ? [{ channelId, accountId: "w1-im-bot", name: null, config: {}, createdAt: 0, updatedAt: 0 }]
-                : [],
+          list: (channelId: string) => rows[channelId] ?? [],
         },
         channelRecipients: { getRecipientMeta: () => ({}) },
       },
@@ -84,7 +85,7 @@ function makeHarness(overrides: Partial<CloseoutServiceDeps> = {}) {
     now: () => new Date("2026-12-02T11:30:00.000Z"),
     ...overrides,
   };
-  return { deps, settings, status, graphqlFetch, removeAccountAndWait, events };
+  return { deps, settings, status, graphqlFetch, removeAccountAndWait, events, rows };
 }
 
 // The weixin credential file is read from disk by the collector; point the state dir at a temp dir.
@@ -176,9 +177,14 @@ describe("CloseoutService.submitUserMigration", () => {
     expect((call[2] as { url: string }).url).toMatch(/\/graphql\/desktop-closeout$/);
     const input = (call[1] as { input: Record<string, unknown> }).input;
     expect(Object.keys(input).sort()).toEqual(
-      ["appVersion", "channelsJson", "deviceId", "files", "reason", "scheduledTasksJson"].sort(),
+      ["appVersion", "channelsJson", "deviceId", "files", "reason", "releasedAt", "scheduledTasksJson"].sort(),
     );
-    expect(input).toMatchObject({ deviceId: "dev-1", appVersion: "9.9.9", reason: "USER_MIGRATION" });
+    expect(input).toMatchObject({
+      deviceId: "dev-1",
+      appVersion: "9.9.9",
+      reason: "USER_MIGRATION",
+      releasedAt: "2026-12-02T11:30:00.000+00:00",
+    });
     const channels = JSON.parse(input.channelsJson as string);
     expect(Object.keys(channels).sort()).toEqual(["aliases", "feishu", "recipients", "weixin"]);
     expect(channels.feishu.accounts.default).toEqual({ appId: "a", appSecret: "s", domain: "feishu" });
@@ -213,6 +219,162 @@ describe("CloseoutService.submitUserMigration", () => {
     });
     expect(h.status.submittedAt).toBe("");
     expect(h.settings.has(CLOSEOUT_SUBMITTED_SETTING_KEY)).toBe(false);
+  });
+});
+
+describe("CloseoutService.submitUserMigration - hard cutover order", () => {
+  function submitted(h: ReturnType<typeof makeHarness>) {
+    return h.graphqlFetch.mock.calls
+      .filter(([q]) => q.includes("SubmitDesktopCloseout"))
+      .map(([, vars]) => (vars as { input: Record<string, unknown> }).input);
+  }
+
+  it("collects, removes every collected account, takes releasedAt after the last removal, then uploads", async () => {
+    const h = makeHarness({ getStateDir: stateDirWithWeixin });
+    // the clock only ticks once removal is over: releasedAt must be read after it
+    let clock = 0;
+    const removed = () => h.events.filter((e) => e.startsWith("remove:")).length;
+    const stamps: Array<{ atRemoved: number }> = [];
+    h.deps.now = () => {
+      stamps.push({ atRemoved: removed() });
+      return new Date(Date.UTC(2026, 11, 2, 11, 30, clock++));
+    };
+    h.removeAccountAndWait.mockImplementation(async (channelId, accountId) => {
+      await new Promise((r) => setTimeout(r, 5));
+      h.events.push(`remove:${channelId}/${accountId}`);
+    });
+    h.graphqlFetch.mockImplementation(async () => {
+      h.events.push("upload");
+      return { submitDesktopCloseout: RECEIPT };
+    });
+
+    const service = new CloseoutService(h.deps);
+    const result = await service.submitUserMigration();
+
+    expect(h.events).toEqual([
+      "remove:openclaw-weixin/w1-im-bot",
+      "remove:feishu/default",
+      "upload",
+    ]);
+    expect(stamps).toEqual([{ atRemoved: 2 }]);
+    const [input] = submitted(h);
+    expect(input).toMatchObject({ reason: "USER_MIGRATION", releasedAt: "2026-12-02T11:30:00.000+00:00" });
+    expect("releaseRequestId" in input).toBe(false);
+    // collected before removal: the report still holds what was removed
+    const channels = JSON.parse(input.channelsJson as string);
+    expect(channels.weixin.accounts["w1-im-bot"]).toBeDefined();
+    expect(channels.feishu.accounts.default).toBeDefined();
+    expect(result.receipt).toEqual(RECEIPT);
+    expect(h.status.submittedAt).toBe(RECEIPT.submittedAt);
+    expect(h.status.lastReleasedAt).toBe("2026-12-02T11:30:00.000+00:00");
+  });
+
+  it("removes only the accounts that were collected; one without credentials stays and is reported as skipped", async () => {
+    const h = makeHarness({ getStateDir: stateDirWithWeixin });
+    h.rows["openclaw-weixin"]!.push({ channelId: "openclaw-weixin", accountId: "nofile-im-bot", name: null, config: {}, createdAt: 0, updatedAt: 0 });
+    h.rows.feishu!.push({ channelId: "feishu", accountId: "empty", name: null, config: {}, createdAt: 0, updatedAt: 0 });
+
+    const result = await new CloseoutService(h.deps).submitUserMigration();
+
+    expect(h.events.sort()).toEqual(["remove:feishu/default", "remove:openclaw-weixin/w1-im-bot"]);
+    expect(result.skipped).toEqual({ weixin: ["nofile-im-bot"], feishu: ["empty"] });
+  });
+
+  it("stamps releasedAt and reports even when this machine holds no account to remove", async () => {
+    const h = makeHarness({ getStateDir: stateDirWithWeixin });
+    h.rows.feishu = [];
+    h.rows["openclaw-weixin"] = [];
+    await new CloseoutService(h.deps).submitUserMigration();
+    expect(h.removeAccountAndWait).not.toHaveBeenCalled();
+    expect(submitted(h)[0]).toMatchObject({ releasedAt: "2026-12-02T11:30:00.000+00:00" });
+  });
+
+  it("removes nothing, and reports nothing, when the report cannot be built (too large)", async () => {
+    const h = makeHarness({ getStateDir: stateDirWithWeixin });
+    h.deps.channels = {
+      ...h.deps.channels,
+      recipientsFor: () => ({
+        allowlist: ["a".repeat(9 * 1024 * 1024)],
+        labels: {},
+        owners: {},
+        pairingRequests: [],
+      }),
+    };
+    await expect(new CloseoutService(h.deps).submitUserMigration()).rejects.toMatchObject({
+      code: "CHANNELS_TOO_LARGE",
+    });
+    expect(h.removeAccountAndWait).not.toHaveBeenCalled();
+    expect(h.graphqlFetch).not.toHaveBeenCalled();
+  });
+
+  it("a removal failure sends nothing; the next click removes the rest and reports the original snapshot", async () => {
+    const h = makeHarness({ getStateDir: stateDirWithWeixin });
+    h.removeAccountAndWait.mockRejectedValueOnce(new Error("EBUSY"));
+    const service = new CloseoutService(h.deps);
+
+    await expect(service.submitUserMigration()).rejects.toMatchObject({
+      code: "RELEASE_FAILED",
+      message: "EBUSY",
+    });
+    expect(h.graphqlFetch).not.toHaveBeenCalled();
+    expect(h.status.submittedAt).toBe("");
+
+    await service.submitUserMigration();
+    const [input] = submitted(h);
+    expect(JSON.parse(input.channelsJson as string).weixin.accounts["w1-im-bot"]).toBeDefined();
+    expect(h.rows["openclaw-weixin"]).toEqual([]);
+    expect(h.rows.feishu).toEqual([]);
+  });
+
+  it("an upload failure after removal retries, then keeps the snapshot so the next click only re-reports", async () => {
+    const h = makeHarness({ getStateDir: stateDirWithWeixin, releaseUploadRetryDelaysMs: [1, 1] });
+    h.graphqlFetch.mockRejectedValue(new Error("502"));
+    const service = new CloseoutService(h.deps);
+
+    await expect(service.submitUserMigration()).rejects.toMatchObject({ code: "UPLOAD_FAILED" });
+    expect(h.graphqlFetch).toHaveBeenCalledTimes(3);
+    expect(h.removeAccountAndWait).toHaveBeenCalledTimes(2);
+    expect(h.status.submittedAt).toBe("");
+    expect(h.settings.has(CLOSEOUT_SUBMITTED_SETTING_KEY)).toBe(false);
+
+    // the machine is empty now; a fresh collection would find nothing
+    expect(h.rows.feishu).toEqual([]);
+    h.graphqlFetch.mockReset();
+    h.graphqlFetch.mockResolvedValue({ submitDesktopCloseout: RECEIPT } as never);
+    h.deps.now = () => new Date("2026-12-02T12:45:00.000Z"); // a later click must not move the instant
+
+    const result = await service.submitUserMigration();
+    expect(h.removeAccountAndWait).toHaveBeenCalledTimes(2);
+    const [input] = submitted(h);
+    expect(input).toMatchObject({ releasedAt: "2026-12-02T11:30:00.000+00:00" });
+    expect(JSON.parse(input.channelsJson as string).feishu.accounts.default).toBeDefined();
+    expect(result.receipt).toEqual(RECEIPT);
+    expect(h.status.submittedAt).toBe(RECEIPT.submittedAt);
+  });
+
+  it("does not retry a report that lost its session: the failure is not transient", async () => {
+    let token: string | null = "jwt";
+    const h = makeHarness({
+      getStateDir: stateDirWithWeixin,
+      releaseUploadRetryDelaysMs: [1, 1],
+    });
+    h.deps.authSession = { graphqlFetch: h.graphqlFetch, getAccessToken: () => token } as never;
+    h.removeAccountAndWait.mockImplementation(async () => {
+      token = null; // signed out while the accounts were being removed
+    });
+    await expect(new CloseoutService(h.deps).submitUserMigration()).rejects.toMatchObject({
+      code: "NOT_SIGNED_IN",
+    });
+    expect(h.graphqlFetch).not.toHaveBeenCalled();
+  });
+
+  it("serializes a double click: the second waits for the first and neither removes twice", async () => {
+    const h = makeHarness({ getStateDir: stateDirWithWeixin });
+    const service = new CloseoutService(h.deps);
+    const first = service.submitUserMigration();
+    const second = service.submitUserMigration();
+    await Promise.all([first, second]).catch(() => undefined);
+    expect(h.removeAccountAndWait).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -117,6 +117,12 @@ export interface ChannelManagerEnv {
   storage: Storage;
   configPath: string;
   stateDir: string;
+  /**
+   * Whether this build runs channels. When false (the ADR-134 closeout build) the
+   * accounts stay readable and removable in SQLite, but the manager never writes a
+   * channel into the gateway config and never contacts Feishu: the gateway serves none.
+   */
+  runsChannels: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -986,7 +992,8 @@ export const ChannelManagerModel = types
     }
 
     function writeChannelAccountsSnapshot(channelId: string): void {
-      const { storage, configPath, stateDir } = getEnv();
+      const { storage, configPath, stateDir, runsChannels } = getEnv();
+      if (!runsChannels) return;
       const config = readExistingConfig(configPath);
       const channels =
         config.channels && typeof config.channels === "object"
@@ -1499,7 +1506,7 @@ export const ChannelManagerModel = types
       init() {
         runMigrationIfNeeded();
 
-        const { storage, configPath } = getEnv();
+        const { storage, configPath, runsChannels } = getEnv();
         stripWeixinUserIdFromStoredAccounts();
         const allAccounts = storage.channelAccounts.list();
         clearAllPendingWeixinContextTokenSyncs();
@@ -1511,6 +1518,7 @@ export const ChannelManagerModel = types
           }
         }
         if (
+          runsChannels &&
           allAccounts.some(
             (account) =>
               account.channelId === FEISHU_CHANNEL_ID &&
@@ -1527,9 +1535,9 @@ export const ChannelManagerModel = types
         );
 
         self.initialized = true;
-        for (const account of allAccounts.filter(
-          (candidate) => candidate.channelId === FEISHU_CHANNEL_ID,
-        )) {
+        for (const account of runsChannels
+          ? allAccounts.filter((candidate) => candidate.channelId === FEISHU_CHANNEL_ID)
+          : []) {
           void ensureFeishuCsCallbackConfigured(account.accountId)
             .catch(() => {})
             .finally(() => {

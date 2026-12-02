@@ -168,6 +168,7 @@ export {
   getApiBaseUrl,
   getGraphqlUrl,
   getDesktopCloseoutGraphqlUrl,
+  DESKTOP_VERSION_HEADER,
   getTelemetryUrl,
   getCsTelemetryUrl,
   setApiBaseUrlOverride,

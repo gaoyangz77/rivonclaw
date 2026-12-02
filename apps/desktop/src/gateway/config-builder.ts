@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import {
+  DESKTOP_VERSION_HEADER,
   LOCAL_PROVIDER_IDS,
   getProviderMeta,
   getOllamaOpenAiBaseUrl,
@@ -42,6 +43,14 @@ export interface GatewayConfigDeps {
   sttCliPath: string;
   /** Stable hashed installation identifier used only for RivonClaw cloud usage attribution. */
   deviceId?: string;
+  /** Desktop app version, sent to the cloud with every model request (ADR-134). */
+  appVersion: string;
+  /**
+   * Whether this build runs the business services (CS, Affiliate, channels, scheduled
+   * tasks). When false (the ADR-134 closeout build) the gateway config carries no
+   * channel and disables the cron scheduler, so nothing can reply or fire on its own.
+   */
+  runsBusinessServices: boolean;
   /** Absolute path to the vendored OpenClaw directory (e.g. vendor/openclaw). */
   vendorDir?: string;
   /** Returns plugin entries for channels with at least one account (from ChannelManager). */
@@ -268,9 +277,22 @@ const CLOUD_MODEL_RUNTIME_LIMITS = new Map<
   ] as const,
 ]);
 
+function cloudProviderHeaders(
+  deviceId: string | undefined,
+  appVersion: string | undefined,
+): Record<string, string> | undefined {
+  const headers: Record<string, string> = {
+    ...(deviceId && CANONICAL_DEVICE_ID_PATTERN.test(deviceId) ? { [DEVICE_ID_HEADER]: deviceId } : {}),
+    ...(appVersion ? { [DESKTOP_VERSION_HEADER]: appVersion } : {}),
+  };
+  return Object.keys(headers).length > 0 ? headers : undefined;
+}
+
 export function buildCustomProviderOverridesFromKeys(
   allKeys: ProviderKeyLike[],
   deviceId?: string,
+  /** Desktop version for the cloud provider's requests; the full config build always passes it. */
+  appVersion?: string,
 ): Record<
   string,
   {
@@ -311,8 +333,8 @@ export function buildCustomProviderOverridesFromKeys(
       baseUrl: key.baseUrl,
       api,
       ...(forceImageInput ? { timeoutSeconds: RIVONCLAW_CLOUD_PROVIDER_TIMEOUT_SECONDS } : {}),
-      ...(forceImageInput && deviceId && CANONICAL_DEVICE_ID_PATTERN.test(deviceId)
-        ? { headers: { [DEVICE_ID_HEADER]: deviceId } }
+      ...(forceImageInput && cloudProviderHeaders(deviceId, appVersion)
+        ? { headers: cloudProviderHeaders(deviceId, appVersion) }
         : {}),
       models: rawModels.flatMap((m) => {
         if (typeof m === "string") {
@@ -499,6 +521,7 @@ export function createGatewayConfigBuilder(deps: GatewayConfigDeps) {
     const customProviderOverrides = buildCustomProviderOverridesFromKeys(
       storage.providerKeys.getAll().filter((key) => key.provider === RIVONCLAW_CLOUD_PROVIDER_ID),
       deps.deviceId,
+      deps.appVersion,
     );
     const openAIAuthState = readAuthProfileRuntimeState(stateDir);
     const temporaryOpenAICodexOverride = buildTemporaryOpenAICodexProviderOverride(
@@ -569,12 +592,16 @@ export function createGatewayConfigBuilder(deps: GatewayConfigDeps) {
           // Channel plugin entries from ChannelManager -- each channel with at
           // least one account gets enabled so the vendor's two-phase plugin
           // loader includes it. ChannelManager is the single owner.
-          ...deps.channelPluginEntries(),
+          ...(deps.runsBusinessServices ? deps.channelPluginEntries() : {}),
         },
       },
       // Channel accounts from ChannelManager for config write-back.
       // ChannelManager owns the SQLite source of truth and handles migration.
-      channelAccounts: deps.channelConfigAccounts(),
+      channelAccounts: deps.runsBusinessServices ? deps.channelConfigAccounts() : [],
+      // The closeout build serves no channel and its scheduler never arms; the writer also
+      // removes channels and scheduler state that earlier runs left in the file.
+      omitChannels: !deps.runsBusinessServices,
+      cronEnabled: deps.runsBusinessServices,
       // Disable mDNS/Bonjour discovery — desktop app manages its own device
       // pairing. Bonjour's mDNS probing blocks the event loop for 14-16s on
       // Windows (name conflict resolution + re-advertise watchdog), delaying

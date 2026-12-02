@@ -944,6 +944,87 @@ describe("config-writer", () => {
     });
   });
 
+  describe("writeGatewayConfig - closeout build (no channels, no scheduler)", () => {
+    const installedConfig = {
+      channels: {
+        "openclaw-weixin": { managed: true, accounts: { "a-im-bot": { name: "shop" } } },
+        feishu: { accounts: { default: { appId: "cli_a", appSecret: "s" } } },
+        telegram: { accounts: { support: { botToken: "1:A" } } },
+      },
+      plugins: {
+        entries: {
+          "openclaw-weixin": { enabled: true },
+          feishu: { enabled: true },
+          telegram: { enabled: true },
+          "rivonclaw-cs": { enabled: true },
+        },
+      },
+    };
+
+    it("drops every installed channel and disables its plugin, whatever the caller still lists", () => {
+      const configPath = join(tmpDir, "openclaw.json");
+      writeFileSync(configPath, JSON.stringify(installedConfig));
+
+      writeGatewayConfig({
+        configPath,
+        omitChannels: true,
+        plugins: { entries: { feishu: { enabled: true } } },
+        channelAccounts: [
+          { channelId: "feishu", accountId: "default", config: { appId: "cli_a", appSecret: "s" } },
+        ],
+        managedAgents: [{ id: "main" }, { id: "customer-service" }],
+      });
+
+      const config = JSON.parse(readFileSync(configPath, "utf-8"));
+      expect(config.channels).toBeUndefined();
+      expect(config.plugins.entries["openclaw-weixin"].enabled).toBe(false);
+      expect(config.plugins.entries.feishu.enabled).toBe(false);
+      expect(config.plugins.entries.telegram.enabled).toBe(false);
+      // only channel plugins are touched
+      expect(config.plugins.entries["rivonclaw-cs"].enabled).toBe(true);
+      // no channel left, so no wildcard binding is added
+      expect(config.bindings ?? []).toEqual([]);
+    });
+
+    it("does not write the WeChat bootstrap marker a channel-serving build always writes, and turns the bundled WeChat plugin off even on a fresh install", () => {
+      const configPath = join(tmpDir, "openclaw.json");
+      writeGatewayConfig({ configPath, omitChannels: true });
+      const fresh = JSON.parse(readFileSync(configPath, "utf-8"));
+      expect(fresh.channels).toBeUndefined();
+      expect(fresh.plugins.entries["openclaw-weixin"]).toEqual({ enabled: false });
+      // vendor channel plugins are off until configured: no entry is invented for them
+      expect(fresh.plugins.entries.telegram).toBeUndefined();
+
+      const serving = join(tmpDir, "serving.json");
+      writeGatewayConfig({ configPath: serving });
+      expect(JSON.parse(readFileSync(serving, "utf-8")).channels["openclaw-weixin"]).toEqual({
+        managed: true,
+      });
+    });
+
+    it("writes cron.enabled=false and lifts it again when cron is turned back on", () => {
+      const configPath = join(tmpDir, "openclaw.json");
+      writeGatewayConfig({ configPath, cronEnabled: false });
+      expect(JSON.parse(readFileSync(configPath, "utf-8")).cron).toEqual({ enabled: false });
+
+      writeGatewayConfig({ configPath });
+      expect(JSON.parse(readFileSync(configPath, "utf-8")).cron).toEqual({ enabled: false });
+
+      writeGatewayConfig({ configPath, cronEnabled: true });
+      expect(JSON.parse(readFileSync(configPath, "utf-8")).cron).toEqual({});
+    });
+
+    it("keeps the rest of the cron section when it disables the scheduler", () => {
+      const configPath = join(tmpDir, "openclaw.json");
+      writeFileSync(configPath, JSON.stringify({ cron: { skipMissedJobs: true } }));
+      writeGatewayConfig({ configPath, cronEnabled: false });
+      expect(JSON.parse(readFileSync(configPath, "utf-8")).cron).toEqual({
+        skipMissedJobs: true,
+        enabled: false,
+      });
+    });
+  });
+
   describe("writeGatewayConfig - channel owner bindings", () => {
     const managedAgents = [
       { id: "main" },

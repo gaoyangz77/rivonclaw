@@ -8,7 +8,8 @@ export type CloseoutErrorCode =
   | "CHANNELS_TOO_LARGE"
   | "SCHEDULED_TASKS_TOO_LARGE"
   | "COLLECT_FAILED"
-  | "UPLOAD_FAILED";
+  | "UPLOAD_FAILED"
+  | "RELEASE_FAILED";
 
 export interface CloseoutSubmitResult {
   receipt: {

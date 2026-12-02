@@ -12,6 +12,7 @@ import { dirname, join, resolve } from "node:path";
 import { randomBytes } from "node:crypto";
 import { createLogger } from "@rivonclaw/logger";
 import {
+  ALL_CHANNELS,
   ALL_PROVIDERS,
   getProviderMeta,
   resolveGatewayProvider,
@@ -59,6 +60,44 @@ function ensureRecord(parent: Record<string, unknown>, key: string): Record<stri
   const next: Record<string, unknown> = {};
   parent[key] = next;
   return next;
+}
+
+/**
+ * Every plugin id that provides a channel: the built-in channel types, the WeChat plugin and
+ * the official Feishu plugin package (a Feishu account may run on either).
+ */
+const CHANNEL_PLUGIN_IDS: readonly string[] = [...ALL_CHANNELS, "openclaw-weixin", "openclaw-lark"];
+
+/**
+ * The channel plugin shipped with this app: discovered from the extensions directory, so
+ * it is on unless an entry says otherwise. Vendor-bundled channel plugins are off until a
+ * channel is configured, which is why only existing entries need disabling for them.
+ */
+const OWN_CHANNEL_PLUGIN_ID = "openclaw-weixin";
+
+/** Remove every channel from the config: the section itself and the plugin entries that load them. */
+function removeAllChannels(config: Record<string, unknown>): void {
+  delete config.channels;
+  const entries = ensureRecord(ensureRecord(config, "plugins"), "entries");
+  for (const pluginId of CHANNEL_PLUGIN_IDS) {
+    const entry = entries[pluginId];
+    if (entry === undefined && pluginId !== OWN_CHANNEL_PLUGIN_ID) continue;
+    entries[pluginId] = {
+      ...(entry && typeof entry === "object" && !Array.isArray(entry) ? entry : {}),
+      enabled: false,
+    };
+  }
+}
+
+function applyCronEnabled(config: Record<string, unknown>, enabled: boolean): void {
+  if (!enabled) {
+    ensureRecord(config, "cron").enabled = false;
+    return;
+  }
+  const cron = config.cron;
+  if (cron && typeof cron === "object" && !Array.isArray(cron)) {
+    delete (cron as Record<string, unknown>).enabled;
+  }
 }
 
 function applyBackgroundAgentDefaults(config: Record<string, unknown>): void {
@@ -894,6 +933,19 @@ export interface WriteGatewayConfigOptions {
     accountId: string;
     config: Record<string, unknown>;
   }>;
+  /**
+   * Write a gateway that serves no channel at all (ADR-134 closeout build): drops the
+   * whole `channels` section, disables every channel plugin entry that exists, and
+   * ignores `channelAccounts`. Without it, accounts already in the file would keep
+   * their channels running, because the config merge preserves them.
+   */
+  omitChannels?: boolean;
+  /**
+   * `false` writes `cron.enabled: false`: stored jobs stay listable over RPC but the
+   * scheduler never arms, so no job can fire. `true` removes an earlier explicit `false`.
+   * Absent leaves the section alone.
+   */
+  cronEnabled?: boolean;
   /** Enable the OpenAI-compatible /v1/chat/completions endpoint (disabled by default in OpenClaw). */
   enableChatCompletions?: boolean;
   /** Enable commands.restart so SIGUSR1 graceful reload is authorized. */
@@ -1450,6 +1502,7 @@ export function writeGatewayConfig(options: WriteGatewayConfigOptions): string {
   // Preserve explicit values so a future product control or manual config can
   // intentionally enable either feature without the config sync undoing it.
   applyBackgroundAgentDefaults(config);
+  if (options.cronEnabled !== undefined) applyCronEnabled(config, options.cronEnabled);
 
   // Use OpenClaw's supported compatibility mode for Codex dynamic tools.
   // This is intentionally enforced rather than inherited from the upstream
@@ -2136,7 +2189,10 @@ export function writeGatewayConfig(options: WriteGatewayConfigOptions): string {
   // - openclaw-weixin requires its plugin loaded for QR login bootstrap —
   //   accounts are only created *after* QR login succeeds, so the plugin must
   //   be available before any account config exists.
-  {
+  // A build that serves no channel (`omitChannels`) writes none of this.
+  if (options.omitChannels) {
+    removeAllChannels(config);
+  } else {
     const existingChannels =
       typeof config.channels === "object" && config.channels !== null
         ? (config.channels as Record<string, unknown>)
@@ -2157,7 +2213,7 @@ export function writeGatewayConfig(options: WriteGatewayConfigOptions): string {
   // For channels present in the SQLite snapshot, replace the whole accounts map:
   // a merge would keep deleted accounts in openclaw.json and let the gateway
   // start stale channel instances after the UI/database already removed them.
-  if (options.channelAccounts && options.channelAccounts.length > 0) {
+  if (!options.omitChannels && options.channelAccounts && options.channelAccounts.length > 0) {
     const channels =
       typeof config.channels === "object" && config.channels !== null
         ? (config.channels as Record<string, unknown>)

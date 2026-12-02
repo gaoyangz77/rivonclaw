@@ -75,7 +75,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
       token = "fresh-token";
     });
 
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
     client.connect(() => token, { refreshAuth });
     client.enableAuthenticatedSubscriptions();
     client.subscribeToCsConversationSignals(vi.fn());
@@ -93,6 +93,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
     expect(createClientMock).toHaveBeenCalledTimes(1);
     expect(sockets.at(-1)?.close).toHaveBeenCalledWith(4205, "Client Restart");
     expect(clientOptions.at(-1)?.connectionParams?.()).toEqual({
+      "X-Rivonclaw-Desktop-Version": "0.0.0-test",
       authorization: "Bearer fresh-token",
     });
 
@@ -105,7 +106,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
       token = "fresh-token";
     });
 
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
     client.connect(() => token, { refreshAuth });
     client.enableAuthenticatedSubscriptions();
     client.subscribeToCsConversationChanges(vi.fn());
@@ -123,6 +124,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
     expect(createClientMock).toHaveBeenCalledTimes(1);
     expect(subscriptions).toHaveLength(2);
     expect(clientOptions.at(-1)?.connectionParams?.()).toEqual({
+      "X-Rivonclaw-Desktop-Version": "0.0.0-test",
       authorization: "Bearer fresh-token",
     });
 
@@ -130,7 +132,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
   });
 
   it("can force reconnect authenticated subscriptions after auth lifecycle settles", async () => {
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
     client.connect(() => "stable-token");
     client.enableAuthenticatedSubscriptions();
     client.subscribeToCsConversationChanges(vi.fn());
@@ -144,6 +146,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
     expect(subscriptions).toHaveLength(1);
     expect(sockets.at(-1)?.close).toHaveBeenCalledWith(4205, "Client Restart");
     expect(clientOptions.at(-1)?.connectionParams?.()).toEqual({
+      "X-Rivonclaw-Desktop-Version": "0.0.0-test",
       authorization: "Bearer stable-token",
     });
 
@@ -163,7 +166,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
         }),
     );
 
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
     client.connect(() => token, { refreshAuth });
     client.enableAuthenticatedSubscriptions();
     client.subscribeToCsEscalationEvents(vi.fn());
@@ -188,7 +191,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
 
   it("re-subscribes long-lived authenticated subscriptions after operation complete", async () => {
     vi.useFakeTimers();
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
 
     try {
       client.connect(() => "token");
@@ -211,7 +214,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
     vi.useFakeTimers();
     const refreshAuth = vi.fn(async () => {});
     const onConversation = vi.fn();
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
 
     try {
       client.connect(() => "stable-token", { refreshAuth });
@@ -241,7 +244,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
   it("blocks contract errors and retries them only once on a new transport generation", async () => {
     vi.useFakeTimers();
     const refreshAuth = vi.fn(async () => {});
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
 
     try {
       client.connect(() => "stable-token", { refreshAuth });
@@ -276,7 +279,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
 
   it("cancels a pending operation retry when an explicit refresh starts a newer attempt", async () => {
     vi.useFakeTimers();
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
 
     try {
       client.connect(() => "stable-token");
@@ -302,7 +305,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
   it("keeps retrying an unknown operation error past the old five-retry budget", async () => {
     vi.useFakeTimers();
     const refreshAuth = vi.fn(async () => {});
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
 
     try {
       client.connect(() => "stable-token", { refreshAuth });
@@ -338,7 +341,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
 
   it("does not let an operation recovery timer restart after logout", async () => {
     vi.useFakeTimers();
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
 
     try {
       client.connect(() => "stable-token");
@@ -359,7 +362,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
   it("treats Forbidden as a blocked operation error rather than an auth failure", async () => {
     vi.useFakeTimers();
     const refreshAuth = vi.fn(async () => {});
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
 
     try {
       client.connect(() => "stable-token", { refreshAuth });
@@ -385,7 +388,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
   // client now re-issues on every acknowledged generation and owns the answer.
   it("re-issues every long-lived operation on each acknowledged connection", async () => {
     const onConnectedAfterRetry = vi.fn(async () => {});
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
 
     client.connect(() => "token", { onConnectedAfterRetry });
     client.enableAuthenticatedSubscriptions();
@@ -419,7 +422,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
     const onConnectedAfterRetry = vi.fn(async () => {
       throw new Error("shop refresh failed");
     });
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
 
     client.connect(() => "token", { onConnectedAfterRetry });
     client.enableAuthenticatedSubscriptions();
@@ -442,7 +445,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
 
   // Direction (B): a reconnect that lands after logout must start nothing.
   it("starts nothing when a transport connects after authenticated subscriptions are disabled", async () => {
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
 
     client.connect(() => "token");
     client.enableAuthenticatedSubscriptions();
@@ -460,7 +463,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
 
   it("starts OAuth completion subscriptions only after auth is ready", async () => {
     vi.useFakeTimers();
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
 
     try {
       let token: string | null = null;
@@ -490,7 +493,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
       throw new Error("invalid signature");
     });
 
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
     client.connect(() => token, { refreshAuth });
     client.enableAuthenticatedSubscriptions();
     client.subscribeToOAuthComplete(vi.fn());
@@ -515,6 +518,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
 
     expect(subscriptions).toHaveLength(5);
     expect(clientOptions.at(-1)?.connectionParams?.()).toEqual({
+      "X-Rivonclaw-Desktop-Version": "0.0.0-test",
       authorization: "Bearer rotated-token",
     });
     client.disconnect();
@@ -525,7 +529,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
     const refreshAuth = vi.fn(async () => {
       throw new Error("fetch failed");
     });
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
 
     client.connect(() => token, { refreshAuth });
     client.enableAuthenticatedSubscriptions();
@@ -546,6 +550,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
 
     expect(subscriptions).toHaveLength(3);
     expect(clientOptions.at(-1)?.connectionParams?.()).toEqual({
+      "X-Rivonclaw-Desktop-Version": "0.0.0-test",
       authorization: "Bearer rotated-token",
     });
     client.disconnect();
@@ -559,7 +564,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
       await client.handleCredentialsChanged(REFRESHED_CREDENTIALS);
     });
 
-    client = new BackendSubscriptionClient("en");
+    client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
     client.connect(() => token, { refreshAuth });
     client.enableAuthenticatedSubscriptions();
     client.subscribeToCsConversationSignals(vi.fn());
@@ -575,6 +580,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
 
     expect(sockets.at(-1)?.close).toHaveBeenCalledTimes(1);
     expect(clientOptions.at(-1)?.connectionParams?.()).toEqual({
+      "X-Rivonclaw-Desktop-Version": "0.0.0-test",
       authorization: "Bearer fresh-token",
     });
     client.disconnect();
@@ -582,7 +588,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
 
   it("does not enable authenticated subscriptions from a credentials event before auth bootstrap", async () => {
     let token: string | null = null;
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
     client.connect(() => token);
     client.subscribeToCsConversationChanges(vi.fn());
 
@@ -597,7 +603,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
   });
 
   it("ignores unchanged active credentials", async () => {
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
     client.connect(() => "stable-token");
     client.enableAuthenticatedSubscriptions();
     client.subscribeToCsConversationChanges(vi.fn());
@@ -613,7 +619,7 @@ describe("BackendSubscriptionClient auth recovery", () => {
 
   it("does not recover a locally disposed operation during shop-id refresh", async () => {
     vi.useFakeTimers();
-    const client = new BackendSubscriptionClient("en");
+    const client = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
 
     try {
       client.connect(() => "token");

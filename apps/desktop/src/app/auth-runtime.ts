@@ -40,6 +40,11 @@ export interface SetupAuthDeps {
   /** Broadcast an event to every Panel SSE client (routed through the unified `/api/events` bus). */
   broadcastEvent: BroadcastEvent;
   /**
+   * False on the ADR-134 closeout build: the customer-service and Affiliate subscriptions,
+   * their dispatch and their sweeps are not registered, so nothing here can act for a seller.
+   */
+  runsBusinessServices: boolean;
+  /**
    * A shop authorization completed for the signed-in user. The backend grants
    * a new seller's onboarding trials — including the account's cloud LLM
    * membership — before it publishes `oauthComplete`, so this is when the
@@ -82,11 +87,12 @@ export async function setupAuth(deps: SetupAuthDeps): Promise<AuthRuntime> {
     appVersion,
     proxyFetch,
     broadcastEvent,
+    runsBusinessServices,
     onShopAuthorized,
   } = deps;
 
   // Initialize auth session manager
-  const authSession = new AuthSessionManager(secretStore, locale, proxyFetch);
+  const authSession = new AuthSessionManager(secretStore, locale, proxyFetch, appVersion);
   setAuthSession(authSession);
   await authSession.loadFromKeychain();
   // NOTE: validate() is deferred until after proxy router starts (caller's responsibility).
@@ -96,7 +102,7 @@ export async function setupAuth(deps: SetupAuthDeps): Promise<AuthRuntime> {
   // connection). The device id travels as a connection param so the backend's
   // affiliate presence registry knows which device holds the work-item
   // subscription.
-  const backendSubscription = new BackendSubscriptionClient(locale, deviceId);
+  const backendSubscription = new BackendSubscriptionClient(locale, deviceId, appVersion);
   const inFlightLogUploadRequests = new Set<string>();
 
   // Subscribe to OAuth completion events
@@ -227,60 +233,64 @@ export async function setupAuth(deps: SetupAuthDeps): Promise<AuthRuntime> {
     });
   });
 
-  const getActiveCustomerServiceShopIds = (): string[] =>
-    rootStore.getCustomerServiceShopIdsForDevice(deviceId);
+  // Customer service and Affiliate: the services that answer sellers' buyers and creators.
+  // The closeout build registers none of them (ADR-134).
+  if (runsBusinessServices) {
+    const getActiveCustomerServiceShopIds = (): string[] =>
+      rootStore.getCustomerServiceShopIdsForDevice(deviceId);
 
-  registerCustomerServiceCloudEvents({
-    backendSubscription,
-    authSession,
-    deviceId,
-    getShopIds: getActiveCustomerServiceShopIds,
-    onEscalationEvent: (delivery) => {
-      broadcastEvent("cs-escalation-event", { delivery });
-    },
-    onConversationChanged: (conversation) => {
-      broadcastEvent("cs-conversation-changed", { conversation });
-    },
-  });
-
-  backendSubscription.subscribeToAffiliateWorkItemChanges((workItem) => {
-    broadcastEvent("affiliate-work-item-changed", { workItem });
-    void handleAffiliateWorkItemChanged(deviceId, workItem).catch((error) => {
-      log.error(`Failed to handle Affiliate dispatch for ${workItem.creatorRelationshipId}`, error);
+    registerCustomerServiceCloudEvents({
+      backendSubscription,
+      authSession,
+      deviceId,
+      getShopIds: getActiveCustomerServiceShopIds,
+      onEscalationEvent: (delivery) => {
+        broadcastEvent("cs-escalation-event", { delivery });
+      },
+      onConversationChanged: (conversation) => {
+        broadcastEvent("cs-conversation-changed", { conversation });
+      },
     });
-  });
 
-  backendSubscription.subscribeToAffiliateActionProposalChanges((proposal) => {
-    broadcastEvent("affiliate-action-proposal-changed", { proposal });
-  });
+    backendSubscription.subscribeToAffiliateWorkItemChanges((workItem) => {
+      broadcastEvent("affiliate-work-item-changed", { workItem });
+      void handleAffiliateWorkItemChanged(deviceId, workItem).catch((error) => {
+        log.error(`Failed to handle Affiliate dispatch for ${workItem.creatorRelationshipId}`, error);
+      });
+    });
 
-  // Daily-work visibility is independent of Agent presence/dispatch eligibility.
-  backendSubscription.subscribeToAffiliateWorkbenchChanges((change) => {
-    broadcastEvent("affiliate-workbench-changed", change);
-  });
+    backendSubscription.subscribeToAffiliateActionProposalChanges((proposal) => {
+      broadcastEvent("affiliate-action-proposal-changed", { proposal });
+    });
 
-  backendSubscription.subscribeToAffiliateEscalationChanges((change) => {
-    broadcastEvent("affiliate-escalation-changed", { change });
-    if (change.status === "OPEN") {
-      void handleAffiliateEscalationNotification(authSession, deviceId, change.escalationId);
-    }
-  });
-  void catchUpAffiliateEscalationNotifications(authSession, deviceId).catch((error) => {
-    log.warn("Failed to catch up Affiliate escalation notifications", error);
-  });
+    // Daily-work visibility is independent of Agent presence/dispatch eligibility.
+    backendSubscription.subscribeToAffiliateWorkbenchChanges((change) => {
+      broadcastEvent("affiliate-workbench-changed", change);
+    });
 
-  // Unknown senders (未知发信人) arrive the same way Creator work does: the
-  // Provider drop site records the message and the backend publishes, so a
-  // stranger is looked at when they write rather than when a timer fires. The
-  // sweep below is the floor under that, not the mechanism — a dropped
-  // subscription must not leave somebody waiting for an answer nobody knows
-  // they are owed, which is the failure this whole feature exists to remove.
-  // No panel broadcast: nothing renders unknown senders yet, and an SSE event
-  // with no consumer is a contract entry that only looks maintained.
-  backendSubscription.subscribeToAffiliateUnknownSenderIdentificationChanges(() => {
-    wakeAffiliateUnknownSenderIdentification(authSession, deviceId, getUiLocale);
-  });
-  startAffiliateUnknownSenderIdentificationSweep(authSession, deviceId, getUiLocale);
+    backendSubscription.subscribeToAffiliateEscalationChanges((change) => {
+      broadcastEvent("affiliate-escalation-changed", { change });
+      if (change.status === "OPEN") {
+        void handleAffiliateEscalationNotification(authSession, deviceId, change.escalationId);
+      }
+    });
+    void catchUpAffiliateEscalationNotifications(authSession, deviceId).catch((error) => {
+      log.warn("Failed to catch up Affiliate escalation notifications", error);
+    });
+
+    // Unknown senders (未知发信人) arrive the same way Creator work does: the
+    // Provider drop site records the message and the backend publishes, so a
+    // stranger is looked at when they write rather than when a timer fires. The
+    // sweep below is the floor under that, not the mechanism — a dropped
+    // subscription must not leave somebody waiting for an answer nobody knows
+    // they are owed, which is the failure this whole feature exists to remove.
+    // No panel broadcast: nothing renders unknown senders yet, and an SSE event
+    // with no consumer is a contract entry that only looks maintained.
+    backendSubscription.subscribeToAffiliateUnknownSenderIdentificationChanges(() => {
+      wakeAffiliateUnknownSenderIdentification(authSession, deviceId, getUiLocale);
+    });
+    startAffiliateUnknownSenderIdentificationSweep(authSession, deviceId, getUiLocale);
+  }
 
   return { authSession, backendSubscription, closeout };
 }

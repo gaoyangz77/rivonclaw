@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { writeGatewayConfig } from "@rivonclaw/gateway";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   buildCustomProviderOverridesFromKeys,
   buildManagedGatewayAgents,
@@ -296,6 +296,8 @@ describe("gateway config builder", () => {
       extensionsDir: "/tmp/extensions",
       sttCliPath: "/tmp/stt.js",
       deviceId,
+      appVersion: "9.9.9",
+      runsBusinessServices: true,
       channelPluginEntries: () => ({}),
       channelConfigAccounts: () => [],
     });
@@ -318,6 +320,7 @@ describe("gateway config builder", () => {
     });
     expect(config.extraProviders?.["rivonclaw-pro"]?.headers).toEqual({
       "X-Device-Id": deviceId,
+      "X-Rivonclaw-Desktop-Version": "9.9.9",
     });
     expect(config.extraProviders?.openai).toMatchObject({
       baseUrl: "https://api.openai.com/v1",
@@ -351,6 +354,8 @@ describe("gateway config builder", () => {
       stateDir: "/tmp/openclaw",
       extensionsDir: "/tmp/extensions",
       sttCliPath: "/tmp/stt.js",
+      appVersion: "9.9.9",
+      runsBusinessServices: true,
       channelPluginEntries: () => ({}),
       channelConfigAccounts: () => [],
     });
@@ -466,6 +471,8 @@ describe("gateway config builder", () => {
       stateDir: "/tmp/openclaw",
       extensionsDir: "/tmp/extensions",
       sttCliPath: "/tmp/stt.js",
+      appVersion: "9.9.9",
+      runsBusinessServices: true,
       channelPluginEntries: () => ({}),
       channelConfigAccounts: () => [],
     });
@@ -493,6 +500,8 @@ describe("gateway config builder", () => {
       stateDir,
       extensionsDir: "/tmp/extensions",
       sttCliPath: "/tmp/stt.js",
+      appVersion: "9.9.9",
+      runsBusinessServices: true,
       channelPluginEntries: () => ({}),
       channelConfigAccounts: () => [],
     });
@@ -565,6 +574,8 @@ describe("gateway config builder", () => {
       stateDir: "/tmp/openclaw",
       extensionsDir: "/tmp/extensions",
       sttCliPath: "/tmp/stt.js",
+      appVersion: "9.9.9",
+      runsBusinessServices: true,
       channelPluginEntries: () => ({}),
       channelConfigAccounts: () => [],
     });
@@ -596,6 +607,8 @@ describe("gateway config builder", () => {
       stateDir: "/tmp/openclaw",
       extensionsDir: "/tmp/extensions",
       sttCliPath: "/tmp/stt.js",
+      appVersion: "9.9.9",
+      runsBusinessServices: true,
       channelPluginEntries: () => ({}),
       channelConfigAccounts: () => [],
     });
@@ -603,5 +616,53 @@ describe("gateway config builder", () => {
     const config = await builder.buildFullGatewayConfig(18789);
     expect(config.defaultModelSeed).toBeNull();
     expect(config.defaultModel).toBeUndefined();
+  });
+
+  describe("business services", () => {
+    function buildWith(runsBusinessServices: boolean) {
+      const channelPluginEntries = vi.fn(() => ({ feishu: { enabled: true } }));
+      const channelConfigAccounts = vi.fn(() => [
+        { channelId: "feishu", accountId: "default", config: { appId: "a", appSecret: "s" } },
+      ]);
+      const builder = createGatewayConfigBuilder({
+        storage: {
+          providerKeys: { getActive: () => undefined, getAll: () => [], getByProvider: () => [] },
+          settings: { get: () => undefined },
+          channelAccounts: { list: () => [], get: () => undefined },
+          channelRecipients: { getOwners: () => [] },
+        } as never,
+        secretStore: { get: async () => null } as never,
+        locale: "en",
+        configPath: "/tmp/openclaw.json",
+        stateDir: "/tmp/openclaw",
+        extensionsDir: "/tmp/extensions",
+        sttCliPath: "/tmp/stt.js",
+        appVersion: "9.9.9",
+        runsBusinessServices,
+        channelPluginEntries,
+        channelConfigAccounts,
+      });
+      return { builder, channelPluginEntries, channelConfigAccounts };
+    }
+
+    it("hands the channels and a running scheduler to the writer when the build runs them", async () => {
+      const { builder } = buildWith(true);
+      const config = await builder.buildFullGatewayConfig(18789);
+      expect(config.omitChannels).toBe(false);
+      expect(config.cronEnabled).toBe(true);
+      expect(config.plugins?.entries?.feishu).toEqual({ enabled: true });
+      expect(config.channelAccounts).toHaveLength(1);
+    });
+
+    it("asks for no channel and a scheduler that never arms on the closeout build, and never reads the accounts", async () => {
+      const { builder, channelPluginEntries, channelConfigAccounts } = buildWith(false);
+      const config = await builder.buildFullGatewayConfig(18789);
+      expect(config.omitChannels).toBe(true);
+      expect(config.cronEnabled).toBe(false);
+      expect(config.plugins?.entries?.feishu).toBeUndefined();
+      expect(config.channelAccounts).toEqual([]);
+      expect(channelPluginEntries).not.toHaveBeenCalled();
+      expect(channelConfigAccounts).not.toHaveBeenCalled();
+    });
   });
 });

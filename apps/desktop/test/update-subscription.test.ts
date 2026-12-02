@@ -220,7 +220,7 @@ describe("BackendSubscriptionClient", () => {
       resolveFn(payload);
     };
 
-    const c = new BackendSubscriptionClient("en");
+    const c = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
     c.connect(() => "test-token");
     c.enableAuthenticatedSubscriptions();
     c.subscribeToUpdates(currentVersion, onUpdate);
@@ -255,7 +255,7 @@ describe("BackendSubscriptionClient", () => {
     mockServer.setStoredUpdate(null);
 
     const onUpdate = vi.fn<(payload: UpdatePayload) => void>();
-    const c = new BackendSubscriptionClient("en");
+    const c = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
     c.connect(() => "test-token");
     c.enableAuthenticatedSubscriptions();
     c.subscribeToUpdates("1.0.0", onUpdate);
@@ -288,7 +288,7 @@ describe("BackendSubscriptionClient", () => {
     mockServer.setStoredUpdate(null);
 
     const onUpdate = vi.fn<(payload: UpdatePayload) => void>();
-    const c = new BackendSubscriptionClient("en");
+    const c = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
     c.connect(() => "test-token");
     c.enableAuthenticatedSubscriptions();
     c.subscribeToUpdates("2.0.0", onUpdate);
@@ -322,7 +322,7 @@ describe("BackendSubscriptionClient", () => {
     mockServer.setCompleteImmediately(true);
     mockServer.resetSubscribeCount();
 
-    const c = new BackendSubscriptionClient("en");
+    const c = new BackendSubscriptionClient("en", undefined, "0.0.0-test");
     c.connect(() => "test-token");
     c.enableAuthenticatedSubscriptions();
     c.subscribeToUpdates("1.0.0", vi.fn());

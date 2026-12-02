@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type { GQL } from "@rivonclaw/core";
+import { DESKTOP_VERSION_HEADER, type GQL } from "@rivonclaw/core";
 import { SecretStoreAccessError, type SecretStore } from "@rivonclaw/secrets";
 import { AuthSessionManager, GraphqlRequestError } from "../session.js";
 
@@ -39,7 +39,7 @@ describe("AuthSessionManager secure storage", () => {
     secretStore.get = vi.fn(async () => {
       throw new SecretStoreAccessError("get", "auth.accessToken");
     });
-    const manager = new AuthSessionManager(secretStore, "en", vi.fn() as unknown as typeof fetch);
+    const manager = new AuthSessionManager(secretStore, "en", vi.fn() as unknown as typeof fetch, "9.9.9");
 
     await expect(manager.loadFromKeychain()).resolves.toBeUndefined();
     expect(manager.getAccessToken()).toBeNull();
@@ -48,7 +48,7 @@ describe("AuthSessionManager secure storage", () => {
 
   it("marks secure storage healthy after tokens are persisted", async () => {
     const secretStore = makeSecretStore();
-    const manager = new AuthSessionManager(secretStore, "en", vi.fn() as unknown as typeof fetch);
+    const manager = new AuthSessionManager(secretStore, "en", vi.fn() as unknown as typeof fetch, "9.9.9");
 
     await manager.storeTokens("access", "refresh");
     expect(manager.isSecureStorageAvailable()).toBe(true);
@@ -60,7 +60,7 @@ describe("AuthSessionManager secure storage", () => {
 
   it("emits credentials changes once per actual token change and supports unsubscribe", async () => {
     const secretStore = makeSecretStore();
-    const manager = new AuthSessionManager(secretStore, "en", vi.fn() as unknown as typeof fetch);
+    const manager = new AuthSessionManager(secretStore, "en", vi.fn() as unknown as typeof fetch, "9.9.9");
     const listener = vi.fn();
     const unsubscribe = manager.onCredentialsChanged(listener);
 
@@ -80,7 +80,7 @@ describe("AuthSessionManager secure storage", () => {
 
   it("emits cleared before secure storage deletion failures", async () => {
     const secretStore = makeSecretStore();
-    const manager = new AuthSessionManager(secretStore, "en", vi.fn() as unknown as typeof fetch);
+    const manager = new AuthSessionManager(secretStore, "en", vi.fn() as unknown as typeof fetch, "9.9.9");
     await manager.storeTokens("access", "refresh");
     const listener = vi.fn();
     manager.onCredentialsChanged(listener);
@@ -96,7 +96,7 @@ describe("AuthSessionManager secure storage", () => {
 
   it("does not let credential listener failures interrupt token storage", async () => {
     const secretStore = makeSecretStore();
-    const manager = new AuthSessionManager(secretStore, "en", vi.fn() as unknown as typeof fetch);
+    const manager = new AuthSessionManager(secretStore, "en", vi.fn() as unknown as typeof fetch, "9.9.9");
     manager.onCredentialsChanged(async () => {
       throw new Error("listener failed");
     });
@@ -120,7 +120,7 @@ describe("AuthSessionManager.loginWithCredentials", () => {
   beforeEach(() => {
     secretStore = makeSecretStore();
     fetchFn = vi.fn();
-    manager = new AuthSessionManager(secretStore, "en", fetchFn as unknown as typeof fetch);
+    manager = new AuthSessionManager(secretStore, "en", fetchFn as unknown as typeof fetch, "9.9.9");
   });
 
   it("calls graphqlFetch with the correct mutation, stores tokens, and returns user", async () => {
@@ -196,6 +196,7 @@ describe("AuthSessionManager Google sign-in", () => {
           ],
         }),
       }) as unknown as typeof fetch,
+      "9.9.9",
     );
 
     await expect(
@@ -232,7 +233,7 @@ describe("AuthSessionManager Google sign-in", () => {
         },
       }),
     });
-    const manager = new AuthSessionManager(secretStore, "en", fetchFn as unknown as typeof fetch);
+    const manager = new AuthSessionManager(secretStore, "en", fetchFn as unknown as typeof fetch, "9.9.9");
 
     await expect(
       manager.loginWithGoogle({
@@ -258,7 +259,7 @@ describe("AuthSessionManager.registerWithCredentials", () => {
   beforeEach(() => {
     secretStore = makeSecretStore();
     fetchFn = vi.fn();
-    manager = new AuthSessionManager(secretStore, "en", fetchFn as unknown as typeof fetch);
+    manager = new AuthSessionManager(secretStore, "en", fetchFn as unknown as typeof fetch, "9.9.9");
   });
 
   it("calls graphqlFetch with the correct mutation, stores tokens, and returns user", async () => {
@@ -322,7 +323,7 @@ describe("AuthSessionManager.requestCaptcha", () => {
   beforeEach(() => {
     secretStore = makeSecretStore();
     fetchFn = vi.fn();
-    manager = new AuthSessionManager(secretStore, "en", fetchFn as unknown as typeof fetch);
+    manager = new AuthSessionManager(secretStore, "en", fetchFn as unknown as typeof fetch, "9.9.9");
   });
 
   it("returns captcha data from the cloud", async () => {
@@ -381,7 +382,7 @@ describe("AuthSessionManager.refresh", () => {
   beforeEach(async () => {
     secretStore = makeSecretStore();
     fetchFn = vi.fn();
-    manager = new AuthSessionManager(secretStore, "en", fetchFn as unknown as typeof fetch);
+    manager = new AuthSessionManager(secretStore, "en", fetchFn as unknown as typeof fetch, "9.9.9");
     await manager.storeTokens("stale-at", "stale-rt");
   });
 
@@ -678,7 +679,7 @@ describe("temporary member login", () => {
   async function fixture() {
     const secrets = makeSecretStore(),
       fetchFn = vi.fn();
-    const session = new AuthSessionManager(secrets, "en", fetchFn);
+    const session = new AuthSessionManager(secrets, "en", fetchFn, "9.9.9");
     await session.storeTokens("owner-at", "owner-rt");
     session.setCachedUser(mockUser);
     fetchFn.mockResolvedValueOnce(
@@ -710,7 +711,7 @@ describe("temporary member login", () => {
     expect(session.getCachedUser()?.isOwner).toBe(true);
     expect(session.getAccountSwitchState()).toBeNull();
     expect(JSON.parse(fetchFn.mock.calls.at(-1)![1].body).variables.refreshToken).toBe("bd-rt-2");
-    const restarted = new AuthSessionManager(secrets, "en", vi.fn());
+    const restarted = new AuthSessionManager(secrets, "en", vi.fn(), "9.9.9");
     await restarted.loadFromKeychain();
     expect(restarted.getAccessToken()).toBe("owner-at");
   });
@@ -763,5 +764,81 @@ describe("temporary member login", () => {
     await session.logout();
     expect(session.getAccountSwitchState()).toBeNull();
     expect(await secrets.get("auth.refreshToken")).toBeUndefined();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Tests: Desktop version header (ADR-134 hard cutover)
+// ---------------------------------------------------------------------------
+
+describe("AuthSessionManager Desktop version header", () => {
+  function setup() {
+    const fetchFn = vi.fn();
+    const manager = new AuthSessionManager(
+      makeSecretStore(),
+      "en",
+      fetchFn as unknown as typeof fetch,
+      "9.9.9",
+    );
+    return { fetchFn, manager };
+  }
+  const headersOf = (fetchFn: ReturnType<typeof vi.fn>, call: number) =>
+    fetchFn.mock.calls[call][1].headers as Record<string, string>;
+
+  it("is named X-Rivonclaw-Desktop-Version", () => {
+    expect(DESKTOP_VERSION_HEADER).toBe("X-Rivonclaw-Desktop-Version");
+  });
+
+  it("travels on sign-in, which has no session yet", async () => {
+    const { fetchFn, manager } = setup();
+    fetchFn.mockResolvedValueOnce({
+      status: 200,
+      json: async () => ({
+        data: { login: { accessToken: "at", refreshToken: "rt", user: mockUser } },
+      }),
+    });
+    await manager.loginWithCredentials({ email: "a@b.c", password: "pw" });
+    expect(headersOf(fetchFn, 0)).toMatchObject({ [DESKTOP_VERSION_HEADER]: "9.9.9" });
+    expect(headersOf(fetchFn, 0).Authorization).toBeUndefined();
+  });
+
+  it("travels on token refresh", async () => {
+    const { fetchFn, manager } = setup();
+    await manager.storeTokens("old-access", "old-refresh");
+    fetchFn.mockResolvedValueOnce({
+      status: 200,
+      json: async () => ({
+        data: { refreshToken: { accessToken: "new-access", refreshToken: "new-refresh", user: mockUser } },
+      }),
+    });
+    await manager.refresh();
+    expect(headersOf(fetchFn, 0)).toMatchObject({ [DESKTOP_VERSION_HEADER]: "9.9.9" });
+  });
+
+  it("travels on every ordinary request, including the retry after a refresh", async () => {
+    const { fetchFn, manager } = setup();
+    await manager.storeTokens("old-access", "old-refresh");
+    fetchFn
+      .mockResolvedValueOnce({ status: 401, json: async () => ({}) })
+      .mockResolvedValueOnce({
+        status: 200,
+        json: async () => ({
+          data: { refreshToken: { accessToken: "new-access", refreshToken: "new-refresh", user: mockUser } },
+        }),
+      })
+      .mockResolvedValueOnce({ status: 200, json: async () => ({ data: { me: { userId: "u1" } } }) });
+    await manager.graphqlFetch("{ me { userId } }");
+    expect(fetchFn).toHaveBeenCalledTimes(3);
+    for (let call = 0; call < 3; call++) {
+      expect(headersOf(fetchFn, call)).toMatchObject({ [DESKTOP_VERSION_HEADER]: "9.9.9" });
+    }
+  });
+
+  it("travels on a request to another URL, such as the closeout endpoint", async () => {
+    const { fetchFn, manager } = setup();
+    fetchFn.mockResolvedValueOnce({ status: 200, json: async () => ({ data: { ok: true } }) });
+    await manager.graphqlFetch("{ ok }", undefined, { url: "https://api.example/graphql/desktop-closeout" });
+    expect(fetchFn.mock.calls[0][0]).toBe("https://api.example/graphql/desktop-closeout");
+    expect(headersOf(fetchFn, 0)).toMatchObject({ [DESKTOP_VERSION_HEADER]: "9.9.9" });
   });
 });

@@ -1,5 +1,5 @@
 import { SecretStoreAccessError, type SecretStore } from "@rivonclaw/secrets";
-import { getGraphqlUrl, GQL } from "@rivonclaw/core";
+import { DESKTOP_VERSION_HEADER, getGraphqlUrl, GQL } from "@rivonclaw/core";
 import { createLogger } from "@rivonclaw/logger";
 import {
   REFRESH_TOKEN_MUTATION,
@@ -241,7 +241,14 @@ export class AuthSessionManager {
     private secretStore: SecretStore,
     private locale: string,
     private fetchFn: (url: string | URL, init?: RequestInit) => Promise<Response>,
+    /** Sent on every backend request; after the ADR-134 cutover the backend refuses a session without it. */
+    readonly desktopVersion: string,
   ) {}
+
+  /** Headers every request to the cloud backend carries, whether or not it is signed in. */
+  backendRequestHeaders(): Record<string, string> {
+    return { [DESKTOP_VERSION_HEADER]: this.desktopVersion };
+  }
 
   /**
    * Low-level cached-user listener.
@@ -621,7 +628,10 @@ export class AuthSessionManager {
         );
     };
     const url = options?.url ?? getGraphqlUrl(this.locale);
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      ...this.backendRequestHeaders(),
+    };
     const autoRefresh = options?.autoRefresh !== false;
     if (options?.includeAccessToken !== false && this.accessToken) {
       headers["Authorization"] = `Bearer ${this.accessToken}`;

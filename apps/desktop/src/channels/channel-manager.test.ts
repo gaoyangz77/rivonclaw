@@ -150,6 +150,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
 
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -273,6 +274,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
 
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -334,6 +336,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
       ];
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -440,6 +443,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
 
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -510,6 +514,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
       ];
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -583,6 +588,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
       ];
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -651,6 +657,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
       ];
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -712,6 +719,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
       }> = [];
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -793,6 +801,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
       });
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -880,6 +889,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
 
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -1045,6 +1055,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
 
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -1174,6 +1185,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
 
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -1375,6 +1387,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
         })),
       });
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -1520,6 +1533,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
       });
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -1599,6 +1613,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
       ];
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -1687,6 +1702,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
       ];
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: (channelId?: string) =>
@@ -1770,6 +1786,7 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
       const ensureExists = vi.fn(() => true);
       const root = TestRootModel.create({});
       root.channelManager.setEnv({
+        runsChannels: true,
         storage: {
           channelAccounts: {
             list: () => [],
@@ -1810,8 +1827,63 @@ describe("ChannelManagerModel WeChat provider-owned identity", () => {
   });
 });
 
+describe("ChannelManagerModel.init on a build that runs no channels", () => {
+  it("loads the accounts without hydrating the Feishu plugin config or contacting Feishu", () => {
+    const stateDir = mkdtempSync(join(tmpdir(), "rivonclaw-channel-manager-init-closeout-"));
+    try {
+      const configPath = join(stateDir, "openclaw.json");
+      writeFileSync(configPath, JSON.stringify({ version: 1 }, null, 2), "utf-8");
+      const accounts = [
+        {
+          channelId: "feishu",
+          accountId: "default",
+          name: "Feishu Bot",
+          config: { appId: "app_123", appSecret: "secret_123" },
+          createdAt: 1,
+          updatedAt: 1,
+        },
+      ];
+      vi.mocked(ensureFeishuCsCallbackConfigured).mockClear();
+
+      const root = TestRootModel.create({});
+      root.channelManager.setEnv({
+        runsChannels: false,
+        storage: {
+          channelAccounts: {
+            list: (channelId?: string) =>
+              channelId ? accounts.filter((a) => a.channelId === channelId) : accounts,
+            get: () => accounts[0],
+            upsert: vi.fn(),
+            delete: vi.fn(),
+          },
+          channelRecipients: {
+            ensureExists: vi.fn(),
+            getRecipientMeta: () => ({}),
+            setLabel: vi.fn(),
+            delete: vi.fn(),
+            setOwner: vi.fn(),
+            getOwners: vi.fn(() => []),
+          },
+          settings: { get: () => "1", set: vi.fn() },
+        } as any,
+        configPath,
+        stateDir,
+      });
+      const before = readFileSync(configPath, "utf-8");
+
+      root.channelManager.init();
+
+      expect(root.channelAccounts).toHaveLength(1);
+      expect(readFileSync(configPath, "utf-8")).toBe(before);
+      expect(ensureFeishuCsCallbackConfigured).not.toHaveBeenCalled();
+    } finally {
+      rmSync(stateDir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("ChannelManagerModel.removeAccountAndWait", () => {
-  function setup(stateDir: string, initialIndex: string) {
+  function setup(stateDir: string, initialIndex: string, runsChannels = true) {
     const accountsDir = join(stateDir, WEIXIN_CHANNEL_ID, "accounts");
     mkdirSync(accountsDir, { recursive: true });
     const configPath = join(stateDir, "openclaw.json");
@@ -1829,6 +1901,7 @@ describe("ChannelManagerModel.removeAccountAndWait", () => {
     ];
     const root = TestRootModel.create({});
     root.channelManager.setEnv({
+      runsChannels,
       storage: {
         channelAccounts: {
           list: (channelId?: string) =>
@@ -1850,7 +1923,7 @@ describe("ChannelManagerModel.removeAccountAndWait", () => {
       configPath,
       stateDir,
     });
-    return { root, accountsDir };
+    return { root, accountsDir, configPath };
   }
 
   it("resolves only after the canonical and legacy state files and the index entry are gone", async () => {
@@ -1891,6 +1964,34 @@ describe("ChannelManagerModel.removeAccountAndWait", () => {
       await expect(
         root.channelManager.removeAccountAndWait(WEIXIN_CHANNEL_ID, "gone-im-bot"),
       ).rejects.toThrow();
+    } finally {
+      rmSync(stateDir, { recursive: true, force: true });
+    }
+  });
+
+  it("removes the account's files and rows but never writes a channel into the gateway config on a build that runs none", async () => {
+    const stateDir = mkdtempSync(join(tmpdir(), "rivonclaw-channel-manager-remove-closeout-"));
+    try {
+      const { root, accountsDir, configPath } = setup(stateDir, JSON.stringify(["gone-im-bot"]), false);
+      writeFileSync(join(accountsDir, "gone-im-bot.json"), "{}", "utf-8");
+      const before = readFileSync(configPath, "utf-8");
+
+      await root.channelManager.removeAccountAndWait(WEIXIN_CHANNEL_ID, "gone-im-bot");
+
+      expect(existsSync(join(accountsDir, "gone-im-bot.json"))).toBe(false);
+      expect(readFileSync(configPath, "utf-8")).toBe(before);
+    } finally {
+      rmSync(stateDir, { recursive: true, force: true });
+    }
+  });
+
+  it("does write the channel snapshot into the gateway config on a build that runs channels", async () => {
+    const stateDir = mkdtempSync(join(tmpdir(), "rivonclaw-channel-manager-remove-serving-"));
+    try {
+      const { root, configPath } = setup(stateDir, JSON.stringify(["gone-im-bot"]), true);
+      const before = readFileSync(configPath, "utf-8");
+      await root.channelManager.removeAccountAndWait(WEIXIN_CHANNEL_ID, "gone-im-bot");
+      expect(readFileSync(configPath, "utf-8")).not.toBe(before);
     } finally {
       rmSync(stateDir, { recursive: true, force: true });
     }

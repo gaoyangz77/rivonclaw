@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { DESKTOP_VERSION_HEADER } from "@rivonclaw/core";
 import { CloudClient, CloudRestError } from "../cloud-client.js";
 import type { AuthSessionManager } from "../../auth/session.js";
 
@@ -18,6 +19,7 @@ function makeAuthSession(overrides: Partial<AuthSessionManager> = {}): AuthSessi
     getAccessToken: vi.fn().mockReturnValue("test-token"),
     graphqlFetch: vi.fn().mockResolvedValue({ me: { id: "1" } }),
     refresh: vi.fn().mockResolvedValue("refreshed-token"),
+    backendRequestHeaders: () => ({ [DESKTOP_VERSION_HEADER]: "9.9.9" }),
     ...overrides,
   } as unknown as AuthSessionManager;
 }
@@ -62,6 +64,23 @@ describe("CloudClient", () => {
       expect(mockFetch).toHaveBeenCalledTimes(1);
       const [, init] = mockFetch.mock.calls[0];
       expect(init.headers).toEqual(expect.objectContaining({ Authorization: "Bearer test-token" }));
+    });
+
+    it("carries the Desktop version on the first request and on the retry after a 401", async () => {
+      const authSession = makeAuthSession();
+      const client = new CloudClient(authSession, "en");
+      mockFetch
+        .mockResolvedValueOnce(jsonResponse(401, {}))
+        .mockResolvedValueOnce(jsonResponse(200, { ok: true }));
+
+      await client.rest("/api/test", { headers: { "X-Extra": "1" } });
+
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+      for (const [, init] of mockFetch.mock.calls) {
+        expect(init.headers).toEqual(
+          expect.objectContaining({ [DESKTOP_VERSION_HEADER]: "9.9.9", "X-Extra": "1" }),
+        );
+      }
     });
 
     it("retries on 401 after refresh", async () => {

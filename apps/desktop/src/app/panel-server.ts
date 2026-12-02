@@ -25,6 +25,7 @@ import { DesktopBrowserLoginCoordinator } from "../auth/browser-login.js";
 import { clearStoredMarketingAttribution } from "../attribution/marketing-attribution.js";
 import { CloudClient } from "../cloud/cloud-client.js";
 import { startPairingNotifier } from "../channels/pairing-notifier.js";
+import { DESKTOP_RUNS_BUSINESS_SERVICES } from "../closeout/service-policy.js";
 import { getSystemLocale } from "../i18n/locale.js";
 import type { ApiContext } from "./api-context.js";
 import { sendJson } from "../infra/api/route-utils.js";
@@ -251,8 +252,11 @@ export async function startPanelServer(
       });
   }
 
-  // Start pairing notifier — uses the module-scoped broadcastEvent.
-  const pairingNotifier = startPairingNotifier(proxyRouterPort, broadcastEvent);
+  // Start pairing notifier — uses the module-scoped broadcastEvent. It answers channel
+  // senders, so the closeout build (no channels, ADR-134) does not start it.
+  const pairingNotifier = DESKTOP_RUNS_BUSINESS_SERVICES
+    ? startPairingNotifier(proxyRouterPort, broadcastEvent)
+    : null;
 
   // Build the ApiContext object passed to all route handlers
   const ctx: ApiContext = {
@@ -456,7 +460,7 @@ export async function startPanelServer(
   server.on("close", () => {
     ctx.googleAuthCoordinator?.dispose();
     ctx.browserLoginCoordinator?.dispose();
-    pairingNotifier.stop();
+    pairingNotifier?.stop();
     panelEventBus.shutdown();
   });
 

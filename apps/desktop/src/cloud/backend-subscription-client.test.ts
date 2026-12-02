@@ -73,20 +73,21 @@ describe("BackendSubscriptionClient ToolSpecs lifecycle", () => {
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
     let token: string | null = null;
     const onChanged = vi.fn();
-    const client = new BackendSubscriptionClient("en-US");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
 
     client.subscribeToToolSpecsChanged(onChanged);
     client.connect(() => token);
 
     expect(mocks.createClient).toHaveBeenCalledTimes(1);
     expect(mocks.subscriptions).toHaveLength(0);
-    expect(mocks.clients[0].options.connectionParams?.()).toEqual({});
+    expect(mocks.clients[0].options.connectionParams?.()).toEqual({ "X-Rivonclaw-Desktop-Version": "0.0.0-test" });
 
     token = "access-token-1";
     client.enableAuthenticatedSubscriptions();
 
     expect(mocks.subscriptions).toHaveLength(1);
     expect(mocks.clients[0].options.connectionParams?.()).toEqual({
+      "X-Rivonclaw-Desktop-Version": "0.0.0-test",
       authorization: "Bearer access-token-1",
     });
     expect(mocks.subscriptions[0].operation.query).toContain("subscription ToolSpecsChanged");
@@ -118,7 +119,7 @@ describe("BackendSubscriptionClient ToolSpecs lifecycle", () => {
   it("stops ToolSpecs subscription on logout and does not resubscribe without a token", async () => {
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
     let token: string | null = "access-token-1";
-    const client = new BackendSubscriptionClient("en-US");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
 
     client.connect(() => token);
     client.subscribeToToolSpecsChanged(vi.fn());
@@ -137,7 +138,7 @@ describe("BackendSubscriptionClient ToolSpecs lifecycle", () => {
   it("restarts the websocket transport when the authenticated token changes", async () => {
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
     let token: string | null = "access-token-1";
-    const client = new BackendSubscriptionClient("en-US");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
 
     client.connect(() => token);
     client.subscribeToToolSpecsChanged(vi.fn());
@@ -151,6 +152,7 @@ describe("BackendSubscriptionClient ToolSpecs lifecycle", () => {
 
     expect(socket.close).toHaveBeenCalledWith(4205, "Client Restart");
     expect(mocks.clients[0].options.connectionParams?.()).toEqual({
+      "X-Rivonclaw-Desktop-Version": "0.0.0-test",
       authorization: "Bearer access-token-2",
     });
     expect(mocks.subscriptions).toHaveLength(1);
@@ -169,7 +171,7 @@ describe("BackendSubscriptionClient preset skill lifecycle", () => {
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
     let token: string | null = null;
     const onChanged = vi.fn();
-    const client = new BackendSubscriptionClient("en-US");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
 
     client.subscribeToPresetSkillsChanged(onChanged);
     client.connect(() => token);
@@ -204,7 +206,7 @@ describe("BackendSubscriptionClient preset skill lifecycle", () => {
   it("stops preset skill subscription on logout", async () => {
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
     let token: string | null = "access-token-1";
-    const client = new BackendSubscriptionClient("en-US");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
 
     client.connect(() => token);
     client.subscribeToPresetSkillsChanged(vi.fn());
@@ -231,7 +233,7 @@ describe("BackendSubscriptionClient affiliate outreach account lifecycle", () =>
 
   it("selects batchId on the CS conversation signal subscription", async () => {
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
-    const client = new BackendSubscriptionClient("en-US");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
 
     client.subscribeToCsConversationSignals(vi.fn());
     client.connect(() => "access-token-1");
@@ -244,7 +246,7 @@ describe("BackendSubscriptionClient affiliate outreach account lifecycle", () =>
 
   it("selects batchId on the CS conversation change dispatch hint", async () => {
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
-    const client = new BackendSubscriptionClient("en-US");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
 
     client.subscribeToCsConversationChanges(vi.fn());
     client.connect(() => "access-token-1");
@@ -260,7 +262,7 @@ describe("BackendSubscriptionClient affiliate outreach account lifecycle", () =>
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
     let token: string | null = null;
     const onConnected = vi.fn();
-    const client = new BackendSubscriptionClient("en-US");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
 
     client.subscribeToAffiliateOutreachAccountConnected(onConnected);
     client.connect(() => token);

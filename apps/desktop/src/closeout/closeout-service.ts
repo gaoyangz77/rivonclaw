@@ -78,6 +78,8 @@ export class CloseoutService {
   private readonly releasesInFlight = new Map<string, Promise<void>>();
   private readonly releasesCompleted = new Set<string>();
   private readonly pendingReleases = new Map<string, PendingRelease>();
+  /** The click's snapshot while its report is not yet accepted; see `submitUserMigration`. */
+  private pendingMigration: PendingRelease | undefined;
 
   constructor(private readonly deps: CloseoutServiceDeps) {}
 
@@ -185,21 +187,34 @@ export class CloseoutService {
     this.deps.status.setCloseoutSubmittedAt(submittedAt);
   }
 
-  /** The "Migrate to the web version" click: collect, upload, then enter deprecated mode. */
+  /**
+   * The "Migrate to the web version" click (ADR-134 hard cutover), in one queue step:
+   * collect, let go of the WeChat/Feishu accounts on this machine, take the instant that
+   * finished, and report everything together with it. The backend then imports and
+   * activates the channels itself, using that instant as the message cutoff.
+   *
+   * A failure after the accounts are gone does not lose them: the snapshot (it holds
+   * secrets, so it lives in memory only) is kept, and the next click resumes from it
+   * instead of collecting an already-emptied machine.
+   */
   submitUserMigration(): Promise<CloseoutSubmitResult> {
     return this.enqueue(async () => {
       if (!this.deps.authSession.getAccessToken()) {
         throw new CloseoutError("NOT_SIGNED_IN", "Sign in before migrating to the web version");
       }
-      const snapshot = await this.collectSnapshot();
-      const receipt = await this.upload({
-        snapshot,
-        deviceId: this.deps.deviceId,
-        appVersion: this.deps.appVersion,
+      if (!this.pendingMigration) {
+        this.pendingMigration = this.planRelease(await this.collectSnapshot(), [], "USER_MIGRATION");
+      }
+      const pending = this.pendingMigration;
+      const releasedAt = await this.releaseLocally(pending, "user migration");
+      const receipt = await this.reportWithRetry("user migration", pending, {
         reason: "USER_MIGRATION" satisfies CloseoutReason,
       });
+      this.pendingMigration = undefined;
+      this.deps.status.setCloseoutLastReleasedAt(releasedAt);
       this.markSubmitted(receipt.submittedAt);
       log.info("Closeout submitted", {
+        releasedAt,
         wechatAccounts: receipt.wechatAccounts,
         feishuAccounts: receipt.feishuAccounts,
         scheduledTasks: receipt.scheduledTasks,
@@ -207,17 +222,17 @@ export class CloseoutService {
       });
       return {
         receipt,
-        skipped: snapshot.skipped,
-        filesOverTotalCap: snapshot.filesOverTotalCap,
+        skipped: pending.snapshot.skipped,
+        filesOverTotalCap: pending.snapshot.filesOverTotalCap,
       };
     });
   }
 
   /**
-   * Answer a backend "release channels" command: snapshot, remove the listed
-   * accounts (waiting until their files are gone), then report the instant the
-   * removal finished. A repeated `requestId` does nothing once done and joins
-   * the run while one is in flight.
+   * Answer a backend "release channels" command (the operator path): snapshot, remove the
+   * listed accounts (waiting until their files are gone), then report the instant the
+   * removal finished. A repeated `requestId` does nothing once done and joins the run
+   * while one is in flight.
    */
   handleReleaseCommand(command: DesktopCloseoutCommand): Promise<void> {
     if (command.kind !== "RELEASE_CHANNELS") {
@@ -241,43 +256,79 @@ export class CloseoutService {
     const { requestId } = command;
     let pending = this.pendingReleases.get(requestId);
     if (!pending) {
-      const snapshot = await this.collectSnapshot();
-      pending = { snapshot, targets: selectReleaseTargets(snapshot, command.channelAccountIds) };
+      pending = this.planRelease(
+        await this.collectSnapshot(),
+        command.channelAccountIds,
+        "RELEASE_REQUEST",
+      );
       this.pendingReleases.set(requestId, pending);
     }
 
-    if (!pending.releasedAt) {
-      for (const target of pending.targets) {
-        try {
-          await this.deps.channels.removeAccountAndWait(target.channelId, target.accountId);
-        } catch (error) {
-          log.error("Could not remove channel account for release", {
-            requestId,
-            channelId: target.channelId,
-            accountId: target.accountId,
-            error: errorMessage(error),
-          });
-          throw new CloseoutError("RELEASE_FAILED", errorMessage(error), { cause: error });
-        }
-      }
-      pending.releasedAt = toOffsetIso((this.deps.now ?? (() => new Date()))());
-      log.info("Channel accounts released locally", {
-        requestId,
-        accounts: pending.targets.length,
-      });
-    }
-
-    const receipt = await this.uploadReleaseWithRetry(requestId, pending);
+    const releasedAt = await this.releaseLocally(pending, `release ${requestId}`);
+    const receipt = await this.reportWithRetry(`release ${requestId}`, pending, {
+      reason: "RELEASE_REQUEST" satisfies CloseoutReason,
+      releaseRequestId: requestId,
+    });
     this.pendingReleases.delete(requestId);
     this.releasesCompleted.add(requestId);
-    this.deps.status.setCloseoutLastReleasedAt(pending.releasedAt);
+    this.deps.status.setCloseoutLastReleasedAt(releasedAt);
     this.markSubmitted(receipt.submittedAt);
-    log.info("Release reported", { requestId, releasedAt: pending.releasedAt });
+    log.info("Release reported", { requestId, releasedAt });
   }
 
-  private async uploadReleaseWithRetry(
-    requestId: string,
+  /**
+   * Decide what a release removes, after proving the report can be built. The accounts
+   * are gone for good once removed, so a document the backend would refuse (too large)
+   * must stop the run here, before anything is removed.
+   */
+  private planRelease(
+    snapshot: CloseoutSnapshot,
+    channelAccountIds: readonly string[],
+    reason: CloseoutReason,
+  ): PendingRelease {
+    buildSubmitInput({
+      snapshot,
+      deviceId: this.deps.deviceId,
+      appVersion: this.deps.appVersion,
+      reason,
+    });
+    return { snapshot, targets: selectReleaseTargets(snapshot, channelAccountIds) };
+  }
+
+  /**
+   * Remove every target on this machine and stamp the instant the last removal finished.
+   * Resumable: a run that failed part-way removes the rest next time, and a run that
+   * finished keeps its original instant (the backend must see one cutoff per release).
+   */
+  private async releaseLocally(pending: PendingRelease, label: string): Promise<string> {
+    if (pending.releasedAt) return pending.releasedAt;
+    for (const target of pending.targets) {
+      try {
+        await this.deps.channels.removeAccountAndWait(target.channelId, target.accountId);
+      } catch (error) {
+        log.error("Could not remove channel account for release", {
+          release: label,
+          channelId: target.channelId,
+          accountId: target.accountId,
+          error: errorMessage(error),
+        });
+        throw new CloseoutError("RELEASE_FAILED", errorMessage(error), { cause: error });
+      }
+    }
+    const releasedAt = toOffsetIso((this.deps.now ?? (() => new Date()))());
+    pending.releasedAt = releasedAt;
+    log.info("Channel accounts released locally", {
+      release: label,
+      accounts: pending.targets.length,
+      releasedAt,
+    });
+    return releasedAt;
+  }
+
+  private async reportWithRetry(
+    label: string,
     pending: PendingRelease,
+    submission: Pick<CloseoutSubmission, "reason" | "releaseRequestId">,
   ): Promise<DesktopCloseoutReceipt> {
     const delays = this.deps.releaseUploadRetryDelaysMs ?? DEFAULT_RELEASE_UPLOAD_RETRY_DELAYS_MS;
     const sleep = this.deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
@@ -287,14 +338,16 @@ export class CloseoutService {
           snapshot: pending.snapshot,
           deviceId: this.deps.deviceId,
           appVersion: this.deps.appVersion,
-          reason: "RELEASE_REQUEST",
-          releaseRequestId: requestId,
           releasedAt: pending.releasedAt,
+          ...submission,
         });
       } catch (error) {
+        // Only a failed transport is worth another attempt; a lost session or a refused
+        // document will not fix itself within seconds.
+        if (error instanceof CloseoutError && error.code !== "UPLOAD_FAILED") throw error;
         const delay = delays[attempt];
         log.error("Could not report the release to the backend", {
-          requestId,
+          release: label,
           attempt: attempt + 1,
           willRetry: delay !== undefined,
           error: errorMessage(error),

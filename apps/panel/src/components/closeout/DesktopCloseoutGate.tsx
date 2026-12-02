@@ -17,6 +17,7 @@ const KNOWN_ERROR_CODES = new Set([
   "SCHEDULED_TASKS_TOO_LARGE",
   "COLLECT_FAILED",
   "UPLOAD_FAILED",
+  "RELEASE_FAILED",
 ]);
 
 interface SubmitFailure {
@@ -103,7 +104,7 @@ export const DesktopCloseoutGate = observer(function DesktopCloseoutGate() {
           <div className="closeout-gate-body">
             <p>{t("closeout.modalIntro")}</p>
             <p className="closeout-gate-secondary">{t("closeout.modalWhat")}</p>
-            <p className="closeout-gate-secondary">{t("closeout.modalKeepRunning")}</p>
+            <p className="closeout-gate-secondary">{t("closeout.modalHandover")}</p>
             {!signedIn && <TkAlert tone="info">{t("closeout.signInRequired")}</TkAlert>}
             {failure && (
               <TkAlert tone="danger" title={t("closeout.errorTitle")}>
