@@ -18,6 +18,7 @@ const ALLOWED: Record<string, string> = {
   "routes.tsx": GATED, // trackEvent is a no-op without desktopSettings
   "components/LangToggle.tsx": GATED,
   "components/ThemeToggle.tsx": GATED,
+  "hooks/useMyDeviceId.ts": GATED, // csBridge
   "components/HelpLink.tsx": GATED, // desktopAuthFlows
   "components/OpenInBrowserButton.tsx": GATED, // desktopSettings in BottomActions
   "components/banners/UpdateBanner.tsx": GATED, // desktopUpdates in GlobalBannerStack

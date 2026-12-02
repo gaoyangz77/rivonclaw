@@ -123,6 +123,7 @@ vi.mock("../../hooks/useAffiliateAccess.js", () => ({
 
 vi.mock("../../lib/workspace-tab-context.js", () => ({
   useWorkspaceTab: () => ({ active: true }),
+  useWorkspaceViewId: () => [null, vi.fn()],
 }));
 
 vi.mock("../../store/EntityStoreProvider.js", () => ({
