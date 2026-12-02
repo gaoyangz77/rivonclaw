@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
+import { installHost, type HostAdapter } from "../../host/index.js";
 import i18n from "../../i18n/index.js";
 import {
   AFFILIATE_CAMPAIGNS_QUERY,
@@ -34,10 +35,11 @@ const mockState = vi.hoisted(() => ({
   suggestMessage: vi.fn(),
   writeCampaign: vi.fn(),
   showToast: vi.fn(),
-  entityStore: {
+    entityStore: {
     shops: [] as Array<{
       id: string;
       setAffiliateServiceEnabled?: (enabled: boolean) => Promise<unknown>;
+      enableAffiliateServiceOnBackend?: () => Promise<unknown>;
       update?: (input: unknown) => Promise<unknown>;
     }>,
     currentUser: { email: "owner@brand.com" },
@@ -174,6 +176,7 @@ describe("AffiliateCampaignPage guided mode", () => {
     mockState.showToast.mockReset();
     mockState.entityStore.shops = [];
     mockState.entityStore.currentUser = { email: "owner@brand.com" };
+    installHost(null as unknown as HostAdapter);
   });
 
   afterEach(() => {
@@ -262,6 +265,41 @@ describe("AffiliateCampaignPage guided mode", () => {
       });
     });
     expect(screen.queryByTestId("affiliate-prereq-notice")).toBeNull();
+  });
+
+  it("uses enableAffiliateServiceOnBackend on web host when csBridge capability is absent", async () => {
+    installHost({
+      kind: "web",
+      capabilities: new Set(),
+    } as unknown as HostAdapter);
+    const shopWithoutPrereqs = makeRealShop({
+      services: {
+        affiliateService: {
+          enabled: false,
+          campaignDailyCreatorOutreachLimit: null,
+        },
+      } as unknown as GQL.Shop["services"],
+    });
+    const setAffiliateServiceEnabled = vi.fn(async () => ({}));
+    const enableAffiliateServiceOnBackend = vi.fn(async () => ({}));
+    const update = vi.fn(async () => ({}));
+    mockState.shops = [shopWithoutPrereqs];
+    mockState.entityStore.shops = [
+      {
+        id: "shop-us-1",
+        setAffiliateServiceEnabled,
+        enableAffiliateServiceOnBackend,
+        update,
+      },
+    ];
+    requestOnboardingWizard("affiliate");
+
+    render(<AffiliateCampaignPage />);
+
+    await waitFor(() => {
+      expect(enableAffiliateServiceOnBackend).toHaveBeenCalledTimes(1);
+    });
+    expect(setAffiliateServiceEnabled).not.toHaveBeenCalled();
   });
 
   it("walks through all 4 real steps, applies starter defaults on step 2, and marks milestone done on submit", async () => {

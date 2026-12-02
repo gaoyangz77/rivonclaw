@@ -144,6 +144,10 @@ function createMockShop(overrides?: {
     if (enabled && deviceId) state.csDeviceId = deviceId;
     return {};
   });
+  const enableCustomerServiceOnBackend = vi.fn(async () => {
+    state.enabled = true;
+    return {};
+  });
   const bindCustomerServiceToDevice = vi.fn(async (deviceId: string) => {
     state.csDeviceId = deviceId;
     return {};
@@ -179,6 +183,7 @@ function createMockShop(overrides?: {
     bindCustomerServiceToDevice,
     unbindCustomerServiceFromDevice,
     setCustomerServiceEnabled,
+    enableCustomerServiceOnBackend,
     update,
   };
 
@@ -186,6 +191,7 @@ function createMockShop(overrides?: {
     shop,
     state,
     setCustomerServiceEnabled,
+    enableCustomerServiceOnBackend,
     bindCustomerServiceToDevice,
     unbindCustomerServiceFromDevice,
     update,
@@ -469,6 +475,32 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
       ),
     ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "绑定当前电脑" })).toBeNull();
+  });
+
+  it("enables CS via backend runner on web host without calling device-gated setCustomerServiceEnabled", async () => {
+    installMockHost([]);
+    const { shop, setCustomerServiceEnabled, enableCustomerServiceOnBackend } = createMockShop({
+      enabled: false,
+      businessPrompt: "已有店规内容",
+    });
+    mockEntityStore.shops = [shop];
+
+    render(
+      <CustomerServiceQuickstartWizard
+        isOpen
+        onClose={vi.fn()}
+        shop={shop}
+        isDemo={false}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "4. 检查并开启" }));
+    fireEvent.click(screen.getByRole("button", { name: "立即开启 AI 客服" }));
+
+    await waitFor(() => {
+      expect(enableCustomerServiceOnBackend).toHaveBeenCalledTimes(1);
+    });
+    expect(setCustomerServiceEnabled).not.toHaveBeenCalled();
   });
 
   it("renders real escalation channel/recipient selectors in Step 3 when channels are connected", () => {

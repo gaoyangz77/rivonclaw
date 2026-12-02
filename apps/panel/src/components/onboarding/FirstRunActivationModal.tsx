@@ -16,6 +16,7 @@ import {
 import { useShopDiagnosticSnapshot } from "../../hooks/useShopDiagnosticSnapshot.js";
 import { useShopOAuthFlow } from "../../hooks/useShopOAuthFlow.js";
 import { useMyDeviceId } from "../../hooks/useMyDeviceId.js";
+import { hostSupports } from "../../host/index.js";
 import {
   DEMO_STORE_FIXTURE,
   completeOnboardingMilestone,
@@ -81,8 +82,20 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
       if (preconfiguredShopIdsRef.current.has(shop.id)) continue;
       preconfiguredShopIdsRef.current.add(shop.id);
       const aff = shop.services?.affiliateService;
-      if (!aff?.enabled && typeof shop.setAffiliateServiceEnabled === "function") {
-        void shop.setAffiliateServiceEnabled(true, myDeviceId).catch(() => {});
+      if (!aff?.enabled) {
+        let onDesktop = true;
+        try {
+          onDesktop = hostSupports("csBridge");
+        } catch {
+          onDesktop = true;
+        }
+        const enableBackend = (shop as { enableAffiliateServiceOnBackend?: () => Promise<unknown> })
+          .enableAffiliateServiceOnBackend;
+        if (!onDesktop && typeof enableBackend === "function") {
+          void enableBackend.call(shop).catch(() => {});
+        } else if (typeof shop.setAffiliateServiceEnabled === "function") {
+          void shop.setAffiliateServiceEnabled(true, myDeviceId).catch(() => {});
+        }
       }
       if (!aff?.campaignDailyCreatorOutreachLimit && typeof shop.update === "function") {
         void shop

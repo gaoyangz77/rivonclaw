@@ -55,6 +55,7 @@ import {
 } from "../../lib/onboarding-state.js";
 import { GuidedFocus } from "../../components/onboarding/GuidedCoach.js";
 import { useMyDeviceId } from "./hooks/useDeviceBinding.js";
+import { hostSupports } from "../../host/index.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import {
   shopDisplayLabel,
@@ -1136,13 +1137,25 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
 
   const selectedShop = shops.find((shop) => shop.id === form.shopId);
   const selectedShopPrereqIssues = affiliateShopPrerequisiteIssues(selectedShop);
-  const selectedShopModel =
-    (entityStore?.shops ?? []).find((model) => model.id === selectedShop?.id) ?? null;
+  const selectedShopModel = (
+    (entityStore?.shops ?? []).find((model) => model.id === selectedShop?.id) ?? null
+  ) as
+    | (typeof entityStore.shops[number] & {
+        enableAffiliateServiceOnBackend?: () => Promise<unknown>;
+      })
+    | null;
+  let supportsDesktopBridge = true;
+  try {
+    supportsDesktopBridge = hostSupports("csBridge");
+  } catch {
+    supportsDesktopBridge = true;
+  }
   const canAutoFixShopPrereqs = Boolean(
     selectedShop &&
       selectedShopPrereqIssues.hasAny &&
       ((selectedShopPrereqIssues.affiliateServiceDisabled &&
-        typeof selectedShopModel?.setAffiliateServiceEnabled === "function") ||
+        (typeof selectedShopModel?.setAffiliateServiceEnabled === "function" ||
+          typeof selectedShopModel?.enableAffiliateServiceOnBackend === "function")) ||
         (selectedShopPrereqIssues.missingDailyOutreachLimit &&
           typeof selectedShopModel?.update === "function")),
   );
@@ -1380,11 +1393,15 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     if (!selectedShop || !selectedShopModel || configuringPrereqs) return;
     setConfiguringPrereqs(true);
     try {
-      if (
-        selectedShopPrereqIssues.affiliateServiceDisabled &&
-        typeof selectedShopModel.setAffiliateServiceEnabled === "function"
-      ) {
-        await selectedShopModel.setAffiliateServiceEnabled(true, myDeviceId);
+      if (selectedShopPrereqIssues.affiliateServiceDisabled) {
+        if (
+          !supportsDesktopBridge &&
+          typeof selectedShopModel.enableAffiliateServiceOnBackend === "function"
+        ) {
+          await selectedShopModel.enableAffiliateServiceOnBackend();
+        } else if (typeof selectedShopModel.setAffiliateServiceEnabled === "function") {
+          await selectedShopModel.setAffiliateServiceEnabled(true, myDeviceId);
+        }
       }
       if (
         selectedShopPrereqIssues.missingDailyOutreachLimit &&

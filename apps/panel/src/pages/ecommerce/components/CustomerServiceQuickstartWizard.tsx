@@ -56,6 +56,7 @@ export interface QuickstartShopHandle {
   bindCustomerServiceToDevice?: (deviceId: string) => Promise<unknown>;
   unbindCustomerServiceFromDevice?: () => Promise<unknown>;
   setCustomerServiceEnabled: (enabled: boolean, currentDeviceId?: string | null) => Promise<unknown>;
+  enableCustomerServiceOnBackend?: () => Promise<unknown>;
   update: (input: {
     services?: {
       customerService?: {
@@ -484,7 +485,11 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
     setActivateError(null);
     setActivatingCs(true);
     try {
-      await activeShop.setCustomerServiceEnabled(true, effectiveDeviceId);
+      if (!supportsDesktopBridge && typeof activeShop.enableCustomerServiceOnBackend === "function") {
+        await activeShop.enableCustomerServiceOnBackend();
+      } else {
+        await activeShop.setCustomerServiceEnabled(true, effectiveDeviceId);
+      }
       completeOnboardingMilestone("csQuickstartDone");
       setCsConfiguredSummary({
         enabled: true,
