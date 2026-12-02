@@ -1,35 +1,107 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GQL } from "@rivonclaw/core";
+import { installHost, type HostAdapter, type HostCapability } from "../../../host/index.js";
+import panelI18n from "../../../i18n/index.js";
 import {
-  CS_CONVERSATION_INBOX_QUERY,
-  CS_CONVERSATION_MESSAGES_QUERY,
-  CS_TRANSLATE_REPLY_MUTATION,
-  ECOMMERCE_SEARCH_PRODUCTS_QUERY,
-} from "../../api/shops-queries.js";
-import { installHost, type HostAdapter, type HostCapability } from "../../host/index.js";
-import panelI18n from "../../i18n/index.js";
-import {
-  DEMO_STORE_FIXTURE,
   getOnboardingStateSnapshot,
   resetOnboardingStateForTests,
   setDemoModeActive,
   setFirstRunModalDismissed,
-} from "../../lib/onboarding-state.js";
+} from "../../../lib/onboarding-state.js";
+import {
+  CsRuleTemplateBuilder,
+  synthesizeBusinessPrompt,
+} from "../../../components/ecommerce/CsRuleTemplateBuilder.js";
+import { AiCustomerServiceTab } from "./AiCustomerServiceTab.js";
 import {
   CustomerServiceQuickstartWizard,
-  synthesizeBusinessPrompt,
-  type ApolloLikeClient,
   type QuickstartShopHandle,
 } from "./CustomerServiceQuickstartWizard.js";
 
-function installMockHost(capabilities: readonly HostCapability[] = ["channels"]) {
+const mockEntityStore = {
+  shops: [] as QuickstartShopHandle[],
+  allRunProfiles: [
+    {
+      id: "CS_STANDARD",
+      name: "CS_STANDARD",
+      userId: "",
+      selectedToolIds: ["ecom_get_order", "ecom_get_logistics"],
+    },
+    {
+      id: "CS_CUSTOM",
+      name: "高阶售后方案",
+      userId: "user-1",
+      selectedToolIds: ["ecom_get_order", "ecom_get_logistics", "ecom_issue_coupon"],
+    },
+  ],
+  availableTools: [
+    { id: "ecom_get_order", category: "orders", displayName: "Query Order" },
+    { id: "ecom_get_logistics", category: "logistics", displayName: "Track Logistics" },
+    { id: "ecom_issue_coupon", category: "marketing", displayName: "Issue Coupon" },
+  ],
+  channelAccounts: [] as Array<Record<string, unknown>>,
+  billingOverview: null as null | { shops: Array<{ shopId: string; customerService: null }> },
+};
+
+const mockDeviceBinding = {
+  myDeviceId: "device-mac-1" as string | null,
+  bindConflictShopId: null as string | null,
+  togglingBindShopId: null as string | null,
+  setBindConflictShopId: vi.fn((val: string | null) => {
+    mockDeviceBinding.bindConflictShopId = val;
+  }),
+  handleBindDevice: vi.fn(async (_shopId: string) => {}),
+  handleForceBindConfirmed: vi.fn(async () => {}),
+  handleUnbindDevice: vi.fn(async (_shopId: string) => {}),
+};
+
+const mockEscalation = {
+  savingEscalation: false,
+  draftEscalationChannel: "",
+  draftEscalationRecipient: "",
+  escalationChannelSelectOptions: [{ value: "", label: "无" }],
+  escalationRecipientOptions: [] as Array<{ value: string; label: string }>,
+  handleDraftEscalationChannelChange: vi.fn(async (_value: string) => {}),
+  handleEscalationRecipientChange: vi.fn(async (_value: string) => {}),
+};
+
+vi.mock("../../../store/EntityStoreProvider.js", () => ({
+  useEntityStore: () => mockEntityStore,
+}));
+
+vi.mock("../hooks/useDeviceBinding.js", () => ({
+  useDeviceBinding: () => mockDeviceBinding,
+}));
+
+vi.mock("../hooks/useEscalation.js", () => ({
+  useEscalation: () => mockEscalation,
+}));
+
+vi.mock("../../../components/billing/CustomerServiceBillingCta.js", () => ({
+  CustomerServiceBillingCta: () => <div data-testid="mock-billing-cta" />,
+}));
+vi.mock("./PickupReminderSettings.js", () => ({
+  PickupReminderSettings: () => null,
+}));
+vi.mock("./DeliveryFailureReminderSettings.js", () => ({
+  DeliveryFailureReminderSettings: () => null,
+}));
+vi.mock("./MessageAutoTranslationSettings.js", () => ({
+  MessageAutoTranslationSettings: () => null,
+}));
+vi.mock("./UnpaidOrderReachoutSettings.js", () => ({
+  UnpaidOrderReachoutSettings: () => null,
+}));
+
+function installMockHost(capabilities: readonly HostCapability[] = ["channels", "csBridge"]) {
   const settingsStore: Record<string, string> = {};
   const update = vi.fn(async (entries: Record<string, string>) => {
     Object.assign(settingsStore, entries);
   });
   const host = {
-    kind: "desktop",
+    kind: capabilities.includes("csBridge") ? "desktop" : "web",
     capabilities: new Set(capabilities),
     graphql: {} as HostAdapter["graphql"],
     cloud: {} as HostAdapter["cloud"],
@@ -48,37 +120,80 @@ function installMockHost(capabilities: readonly HostCapability[] = ["channels"])
 }
 
 function createMockShop(overrides?: {
+  id?: string;
+  shopName?: string;
+  alias?: string;
   enabled?: boolean;
   csDeviceId?: string | null;
+  runProfileId?: string | null;
   businessPrompt?: string | null;
-}): {
-  shop: QuickstartShopHandle;
-  setCustomerServiceEnabled: ReturnType<typeof vi.fn>;
-  update: ReturnType<typeof vi.fn>;
-} {
-  const setCustomerServiceEnabled = vi.fn(async () => ({}));
-  const update = vi.fn(async () => ({}));
+  escalationChannelId?: string | null;
+  escalationRecipientId?: string | null;
+}) {
+  const state = {
+    enabled: overrides?.enabled ?? false,
+    csDeviceId: overrides?.csDeviceId ?? null,
+    runProfileId: overrides?.runProfileId ?? null,
+    businessPrompt: overrides?.businessPrompt ?? null,
+    escalationChannelId: overrides?.escalationChannelId ?? null,
+    escalationRecipientId: overrides?.escalationRecipientId ?? null,
+  };
+
+  const setCustomerServiceEnabled = vi.fn(async (enabled: boolean, deviceId?: string | null) => {
+    state.enabled = enabled;
+    if (enabled && deviceId) state.csDeviceId = deviceId;
+    return {};
+  });
+  const bindCustomerServiceToDevice = vi.fn(async (deviceId: string) => {
+    state.csDeviceId = deviceId;
+    return {};
+  });
+  const unbindCustomerServiceFromDevice = vi.fn(async () => {
+    state.csDeviceId = null;
+    return {};
+  });
+  const update = vi.fn(async (input: Parameters<QuickstartShopHandle["update"]>[0]) => {
+    const cs = input.services?.customerService;
+    if (cs) {
+      if (cs.enabled !== undefined) state.enabled = cs.enabled;
+      if (cs.runProfileId !== undefined) state.runProfileId = cs.runProfileId;
+      if (cs.businessPrompt !== undefined) state.businessPrompt = cs.businessPrompt;
+      if (cs.escalationChannelId !== undefined) state.escalationChannelId = cs.escalationChannelId;
+      if (cs.escalationRecipientId !== undefined) {
+        state.escalationRecipientId = cs.escalationRecipientId;
+      }
+    }
+    return {};
+  });
+
   const shop: QuickstartShopHandle = {
-    id: "shop-real-1",
-    shopName: "Brightloom US",
-    alias: "Brightloom 美区店",
+    id: overrides?.id ?? "shop-real-1",
+    shopName: overrides?.shopName ?? "Brightloom US",
+    alias: overrides?.alias ?? "Brightloom 美区店",
     region: "US",
     services: {
-      customerService: {
-        enabled: overrides?.enabled ?? false,
-        csDeviceId: overrides?.csDeviceId ?? null,
-        businessPrompt: overrides?.businessPrompt ?? null,
-      },
+      customerService: state,
     },
+    handlesCustomerServiceOnDevice: (deviceId) =>
+      Boolean(state.csDeviceId && deviceId && state.csDeviceId === deviceId),
+    bindCustomerServiceToDevice,
+    unbindCustomerServiceFromDevice,
     setCustomerServiceEnabled,
     update,
   };
-  return { shop, setCustomerServiceEnabled, update };
+
+  return {
+    shop,
+    state,
+    setCustomerServiceEnabled,
+    bindCustomerServiceToDevice,
+    unbindCustomerServiceFromDevice,
+    update,
+  };
 }
 
-describe("CustomerServiceQuickstartWizard", () => {
+describe("CsRuleTemplateBuilder & AiCustomerServiceTab integration", () => {
   beforeEach(async () => {
-    resetOnboardingStateForTests();
     await panelI18n.changeLanguage("zh");
     installMockHost(["channels", "csBridge"]);
   });
@@ -88,7 +203,7 @@ describe("CustomerServiceQuickstartWizard", () => {
     vi.clearAllMocks();
   });
 
-  it("synthesizes structured shop rules reflecting category and 3 redline settings", () => {
+  it("synthesizes structured Chinese rules reflecting category and 3 redlines", () => {
     const prompt = synthesizeBusinessPrompt({
       categoryLabel: "美妆个护",
       refundCap: "upTo15",
@@ -101,8 +216,217 @@ describe("CustomerServiceQuickstartWizard", () => {
     expect(prompt).toContain("1 星差评威胁");
   });
 
-  it("auto-enables CS, shows collapsed 3-line summary by default, expands prompt on toggle, and persists shop.update", async () => {
-    const { shop, setCustomerServiceEnabled, update } = createMockShop({ enabled: false });
+  it("embeds CsRuleTemplateBuilder collapsed in AiCustomerServiceTab and applies template on demand", () => {
+    const { shop } = createMockShop({ businessPrompt: "已有自定义店规" });
+    const onEditBusinessPrompt = vi.fn();
+
+    render(
+      <AiCustomerServiceTab
+        shop={shop as any}
+        editBusinessPrompt="已有自定义店规"
+        onEditBusinessPrompt={onEditBusinessPrompt}
+        savingSettings={false}
+        onSaveBusinessPrompt={vi.fn()}
+        selectedRunProfileId=""
+        runProfileOptions={[]}
+        selectedRunProfile={null}
+        savingRunProfile={false}
+        onRunProfileChange={vi.fn()}
+        draftUnpaidReachoutEnabled={false}
+        draftUnpaidReachoutStages={[]}
+        draftUnpaidExperimentEnabled={false}
+        draftUnpaidHoldoutPercent="5"
+        onToggleUnpaidReachoutEnabled={vi.fn()}
+        onDraftUnpaidReachoutStagesChange={vi.fn()}
+        onDraftUnpaidExperimentEnabledChange={vi.fn()}
+        onDraftUnpaidHoldoutPercentChange={vi.fn()}
+        draftReviewOptimizationEnabled={false}
+        draftBadReviewReachoutEnabled={false}
+        draftBadReviewReachoutMode={GQL.BadReviewFollowUpMode.Ai}
+        draftBadReviewReachoutStars="3"
+        draftBadReviewReachoutRecentDays="7"
+        draftBadReviewReachoutMaxAttempts="3"
+        savingReviewOptimizationSettings={false}
+        onToggleReviewOptimizationEnabled={vi.fn()}
+        onToggleBadReviewReachoutEnabled={vi.fn()}
+        onDraftBadReviewReachoutModeChange={vi.fn()}
+        onDraftBadReviewReachoutStarsChange={vi.fn()}
+        onDraftBadReviewReachoutRecentDaysChange={vi.fn()}
+        onDraftBadReviewReachoutMaxAttemptsChange={vi.fn()}
+        onSaveReviewOptimizationSettings={vi.fn()}
+        savingEscalation={false}
+        draftEscalationChannel=""
+        draftEscalationRecipient=""
+        escalationChannelSelectOptions={[{ value: "", label: "无" }]}
+        escalationRecipientOptions={[]}
+        onDraftEscalationChannelChange={vi.fn()}
+        onEscalationRecipientChange={vi.fn()}
+        myDeviceId="device-mac-1"
+        togglingBindShopId={null}
+        onBindDevice={vi.fn()}
+        onUnbindDevice={vi.fn()}
+      />,
+    );
+
+    // Collapsed by default in Settings drawer so it does not clutter the form
+    expect(screen.getByText("快速规则生成器")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "3C 数码" })).toBeNull();
+
+    // Expand, pick options, and explicitly click Apply Template
+    fireEvent.click(screen.getByRole("button", { name: "展开规则生成器" }));
+    fireEvent.click(screen.getByRole("button", { name: "3C 数码" }));
+    fireEvent.click(screen.getByRole("radio", { name: "≤ $30" }));
+    // Manual mode does not overwrite existing prompt until Apply is clicked
+    expect(onEditBusinessPrompt).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "套用模板到店规" }));
+    expect(onEditBusinessPrompt).toHaveBeenCalledWith(expect.stringContaining("3C 数码"));
+    expect(onEditBusinessPrompt).toHaveBeenCalledWith(expect.stringContaining("≤ $30"));
+  });
+
+  it("supports immediate mode in CsRuleTemplateBuilder", () => {
+    const onApplyPrompt = vi.fn();
+    render(<CsRuleTemplateBuilder applyMode="immediate" onApplyPrompt={onApplyPrompt} />);
+    fireEvent.click(screen.getByRole("button", { name: "美妆个护" }));
+    expect(onApplyPrompt).toHaveBeenCalledWith(
+      expect.stringContaining("美妆个护"),
+      expect.objectContaining({ category: "beauty" }),
+    );
+  });
+});
+
+describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
+  beforeEach(async () => {
+    resetOnboardingStateForTests();
+    await panelI18n.changeLanguage("zh");
+    installMockHost(["channels", "csBridge"]);
+    mockEntityStore.shops = [];
+    mockDeviceBinding.myDeviceId = "device-mac-1";
+    mockDeviceBinding.bindConflictShopId = null;
+    mockDeviceBinding.togglingBindShopId = null;
+    mockDeviceBinding.handleBindDevice = vi.fn(async () => {});
+    mockDeviceBinding.handleForceBindConfirmed = vi.fn(async () => {});
+    mockDeviceBinding.handleUnbindDevice = vi.fn(async () => {});
+    mockEscalation.savingEscalation = false;
+    mockEscalation.draftEscalationChannel = "";
+    mockEscalation.draftEscalationRecipient = "";
+    mockEscalation.escalationChannelSelectOptions = [{ value: "", label: "无" }];
+    mockEscalation.escalationRecipientOptions = [];
+    mockEscalation.handleDraftEscalationChannelChange = vi.fn(async () => {});
+    mockEscalation.handleEscalationRecipientChange = vi.fn(async () => {});
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("does NOT auto-enable CS in Step 1, supports device binding + conflict + run profile, and activates only in Step 4", async () => {
+    const { shop, setCustomerServiceEnabled, update } = createMockShop({
+      enabled: false,
+      csDeviceId: null,
+      runProfileId: "CS_STANDARD",
+    });
+    mockEntityStore.shops = [shop];
+    mockDeviceBinding.handleBindDevice = vi.fn(async (shopId: string) => {
+      if (shopId === shop.id) {
+        await shop.bindCustomerServiceToDevice?.("device-mac-1");
+      }
+    });
+
+    const onCompleted = vi.fn();
+    const onClose = vi.fn();
+    const onNotify = vi.fn();
+    const onOpenSettings = vi.fn();
+
+    render(
+      <CustomerServiceQuickstartWizard
+        isOpen
+        onClose={onClose}
+        onCompleted={onCompleted}
+        onNotify={onNotify}
+        onOpenSettings={onOpenSettings}
+        shop={shop}
+        isDemo={false}
+        myDeviceId="device-mac-1"
+      />,
+    );
+
+    // Step 1: CS must NOT be enabled on open
+    expect(setCustomerServiceEnabled).not.toHaveBeenCalled();
+    expect(screen.getByTestId("cs-wizard-step-1")).toBeTruthy();
+    expect(screen.getByText("可用工具（2 项）")).toBeTruthy();
+
+    // Bind current desktop device
+    fireEvent.click(screen.getByRole("button", { name: "绑定当前电脑" }));
+    await waitFor(() => {
+      expect(mockDeviceBinding.handleBindDevice).toHaveBeenCalledWith("shop-real-1");
+    });
+
+    // Advance to Step 2
+    fireEvent.click(screen.getByRole("button", { name: "下一步：设置客服规则" }));
+    expect(screen.getByTestId("cs-wizard-step-2")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "3C 数码" }));
+    fireEvent.click(screen.getByRole("radio", { name: "≤ $15" }));
+    const promptInput = screen.getByLabelText(
+      "本店客服规则内容（直接保存至店铺）",
+    ) as HTMLTextAreaElement;
+    expect(promptInput.value).toContain("3C 数码");
+    expect(promptInput.value).toContain("≤ $15");
+
+    fireEvent.change(promptInput, { target: { value: `${promptInput.value}\n补充：保修一年。` } });
+    fireEvent.click(screen.getByRole("button", { name: "保存规则并下一步" }));
+
+    await waitFor(() => {
+      expect(update).toHaveBeenCalledWith({
+        services: {
+          customerService: {
+            businessPrompt: expect.stringContaining("补充：保修一年。"),
+          },
+        },
+      });
+    });
+    // Still NOT enabled yet!
+    expect(setCustomerServiceEnabled).not.toHaveBeenCalled();
+
+    // Step 3: no channels connected -> skip for now
+    expect(screen.getByTestId("cs-wizard-step-3")).toBeTruthy();
+    expect(screen.getByText("暂未检测到已连接的飞书 / 微信渠道")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "暂不绑定，直接下一步" }));
+
+    // Step 4: Pre-flight checklist + Activate CTA
+    expect(screen.getByTestId("cs-wizard-step-4")).toBeTruthy();
+    expect(screen.getByText("已连接：Brightloom 美区店")).toBeTruthy();
+    expect(screen.getByText("已绑定当前电脑")).toBeTruthy();
+    expect(screen.getByText(/已保存店规/)).toBeTruthy();
+    expect(screen.getByText("已跳过（可在「已升级」列表处理，随时补配）")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "立即开启 AI 客服" }));
+
+    await waitFor(() => {
+      expect(setCustomerServiceEnabled).toHaveBeenCalledWith(true, "device-mac-1");
+    });
+
+    const snap = getOnboardingStateSnapshot();
+    expect(snap.milestones.csQuickstartDone).toBe(true);
+    expect(snap.csConfiguredSummary).toMatchObject({
+      enabled: true,
+      category: "electronics",
+      refundCap: "upTo15",
+    });
+    expect(snap.csConfiguredSummary?.launchMode).toBeUndefined();
+    expect(onCompleted).toHaveBeenCalledTimes(1);
+    expect(onNotify).toHaveBeenCalledWith("已为本店开启 AI 客服！", "success");
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("handles device conflict confirmation when shop is bound to another device", async () => {
+    const { shop, bindCustomerServiceToDevice } = createMockShop({
+      enabled: false,
+      csDeviceId: "device-other-99",
+    });
+    mockEntityStore.shops = []; // Exercise fallback conflict handling with propMyDeviceId
 
     render(
       <CustomerServiceQuickstartWizard
@@ -114,90 +438,75 @@ describe("CustomerServiceQuickstartWizard", () => {
       />,
     );
 
+    expect(screen.getByText("已绑定其他电脑")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "切换到当前电脑" }));
+    expect(screen.getByTestId("cs-device-conflict-box")).toBeTruthy();
+    expect(bindCustomerServiceToDevice).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "确认切换" }));
     await waitFor(() => {
-      expect(setCustomerServiceEnabled).toHaveBeenCalledWith(true, "device-mac-1");
+      expect(bindCustomerServiceToDevice).toHaveBeenCalledWith("device-mac-1");
     });
-
-    expect(
-      screen.getByText("请确认关闭 TikTok 商家后台自带机械自动回复，避免重复回复买家。"),
-    ).toBeTruthy();
-
-    // Prompt textarea is collapsed by default; 3-line Chinese summary is visible.
-    expect(screen.getByText("已生成的 3 条红线规则摘要")).toBeTruthy();
-    expect(screen.queryByLabelText("完整店规提示词（可随时微调）")).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: "3C 数码" }));
-    fireEvent.click(screen.getByRole("radio", { name: "≤ $15" }));
-    expect(screen.getByText("自动补偿上限：≤ $15")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "查看/修改完整提示词" }));
-    const promptInput = screen.getByLabelText("完整店规提示词（可随时微调）") as HTMLTextAreaElement;
-    expect(promptInput.value).toContain("3C 数码");
-    expect(promptInput.value).toContain("≤ $15");
-
-    fireEvent.change(promptInput, { target: { value: `${promptInput.value}\n补充：保修一年。` } });
-    fireEvent.click(screen.getByRole("button", { name: "保存规则并下一步" }));
-
-    await waitFor(() => {
-      expect(update).toHaveBeenCalledWith({
-        services: {
-          customerService: {
-            enabled: true,
-            businessPrompt: expect.stringContaining("补充：保修一年。"),
-          },
-        },
-      });
-    });
-
-    expect(screen.getByText("超红线后，手机一句话怎么遥控 AI 客服？")).toBeTruthy();
   });
 
-  it("renders host-aware channel link in Step 2 and supports skipping straight to Step 3", async () => {
-    const onOpenChannels = vi.fn();
-    const onClose = vi.fn();
-    const { shop } = createMockShop({ enabled: true });
-
-    const { rerender } = render(
-      <CustomerServiceQuickstartWizard
-        isOpen
-        onClose={onClose}
-        shop={shop}
-        isDemo
-        channelAccountCount={2}
-        onOpenChannels={onOpenChannels}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "2. 手机拦单渠道" }));
-    expect(screen.getByText("已连通飞书/微信等 2 个消息渠道，超红线将推送到你的手机")).toBeTruthy();
-
-    const openBtn = screen.getByRole("button", { name: "去绑定飞书 / 微信" });
-    fireEvent.click(openBtn);
-    expect(onOpenChannels).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalledTimes(1);
-
+  it("degrades gracefully when desktop bridge (csBridge) is unavailable", () => {
     installMockHost([]);
-    rerender(
+    const { shop } = createMockShop({ enabled: false });
+    mockEntityStore.shops = [shop];
+
+    render(
       <CustomerServiceQuickstartWizard
         isOpen
         onClose={vi.fn()}
         shop={shop}
-        isDemo
-        onOpenChannels={onOpenChannels}
+        isDemo={false}
       />,
     );
 
-    expect(screen.queryByRole("button", { name: "去绑定飞书 / 微信" })).toBeNull();
     expect(
-      screen.getByText("当前端暂不支持在此跳转渠道页，可在已升级会话列表中直接拍板处理。"),
+      screen.getByText(
+        "网页端可直接完成配置；如需电脑后台自动回消息，后续打开桌面端即可。",
+      ),
     ).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "先跳过，先看 AI 回复效果" }));
-    expect(screen.getByText("只读演示会话（未连真实店铺，绝不外发）")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "绑定当前电脑" })).toBeNull();
   });
 
-  it("shows honest read-only Demo Mode dual tabs, runs $80 simulator fallback, and offers connect-real-shop CTA", async () => {
-    installMockHost(["channels"]);
+  it("renders real escalation channel/recipient selectors in Step 3 when channels are connected", () => {
+    const { shop } = createMockShop({
+      enabled: false,
+      escalationChannelId: "feishu:acc-1",
+      escalationRecipientId: "ou_123",
+    });
+    mockEntityStore.shops = [shop];
+    mockEscalation.draftEscalationChannel = "feishu:acc-1";
+    mockEscalation.draftEscalationRecipient = "ou_123";
+    mockEscalation.escalationChannelSelectOptions = [
+      { value: "", label: "无" },
+      { value: "feishu:acc-1", label: "飞书 - 运营群" },
+    ];
+    mockEscalation.escalationRecipientOptions = [
+      { value: "ou_123", label: "店长小王 (ou_123)" },
+    ];
+
+    render(
+      <CustomerServiceQuickstartWizard
+        isOpen
+        onClose={vi.fn()}
+        shop={shop}
+        isDemo={false}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "3. 人工通知" }));
+    expect(screen.getByText("已配置人工通知")).toBeTruthy();
+    expect(screen.getByText("通知渠道账号")).toBeTruthy();
+    expect(screen.getByText("接收人 / 通知对象")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "下一步：检查并开启" }));
+    expect(screen.getByText("已配置：feishu:acc-1 → ou_123")).toBeTruthy();
+  });
+
+  it("shows honest no-shop notice in Demo Mode and links to connect real store", () => {
     setDemoModeActive(true);
     setFirstRunModalDismissed(true);
     const onClose = vi.fn();
@@ -211,197 +520,13 @@ describe("CustomerServiceQuickstartWizard", () => {
       />,
     );
 
-    expect(screen.getByText("只读体验模式 · 未连真实店铺")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "3. 效果验证与生效" }));
-
-    await waitFor(() => {
-      expect(getOnboardingStateSnapshot().milestones.csQuickstartDone).toBe(true);
-    });
-
-    // Tab 1 shows compact 2-card preview from Demo Store fixture
-    for (const thread of DEMO_STORE_FIXTURE.csConversations.slice(0, 2)) {
-      expect(screen.getByText(thread.buyerMessageEn)).toBeTruthy();
-      expect(screen.getByText(thread.aiReplyEn)).toBeTruthy();
-    }
-
-    // Switch to Tab 2: 🔥 实测 $80 破损拦单
-    fireEvent.click(screen.getByRole("tab", { name: "🔥 实测 $80 破损拦单" }));
-    fireEvent.click(screen.getByRole("button", { name: "模拟一次 $80 破损索赔拦单" }));
-    expect(screen.getByTestId("cs-nux-simulator-active")).toBeTruthy();
-    expect(screen.getByText("已触发红线 — AI 暂停承诺金额并向你推送待拍板通知")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "看 AI 转译给买家的最终回复" }));
-    const translatedBox = await screen.findByTestId("cs-nux-translated-reply");
-    expect(translatedBox.textContent).toContain("$5 thank-you coupon");
-
-    fireEvent.click(screen.getByRole("radio", { name: "24h 自动接管" }));
-    fireEvent.click(screen.getByRole("button", { name: "去连接真实店铺，正式启用 AI 客服" }));
+    expect(screen.getByTestId("cs-wizard-no-shop")).toBeTruthy();
+    expect(screen.getByText("尚未连接真实 TikTok 店铺")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "去连接真实店铺" }));
 
     const snap = getOnboardingStateSnapshot();
-    expect(snap.csConfiguredSummary).toMatchObject({
-      enabled: true,
-      category: "beauty",
-      refundCap: "zero",
-      launchMode: "full_auto",
-    });
     expect(snap.demoModeActive).toBe(false);
     expect(snap.firstRunModalDismissed).toBe(false);
     expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it("queries real inbox + messages on Step 3, translates $80 reply via CS_TRANSLATE_REPLY_MUTATION, and confirms live activation", async () => {
-    const { shop } = createMockShop({ enabled: true });
-    const onCompleted = vi.fn();
-    const onClose = vi.fn();
-    const onNotify = vi.fn();
-    const query = vi.fn(async ({ query: doc }: { query: unknown }) => {
-      if (doc === CS_CONVERSATION_INBOX_QUERY) {
-        return {
-          data: {
-            ecommerceGetCustomerServiceInbox: {
-              items: [
-                {
-                  shopId: "shop-real-1",
-                  conversationId: "conv-101",
-                  orderId: "ORD-9001",
-                  buyerNickname: "Alice K.",
-                  latestMessageText: "Where is my parcel?",
-                },
-              ],
-            },
-          },
-        };
-      }
-      if (doc === CS_CONVERSATION_MESSAGES_QUERY) {
-        return {
-          data: {
-            ecommerceGetConversationMessages: {
-              items: [
-                {
-                  messageId: "m1",
-                  text: "Where is my parcel? It has not moved.",
-                  createTime: 1_700_000_000,
-                  sender: { role: "BUYER", nickname: "Alice K." },
-                },
-                {
-                  messageId: "m2",
-                  text: "We are checking with logistics.",
-                  createTime: 1_700_007_200,
-                  sender: { role: "CUSTOMER_SERVICE", nickname: "Agent" },
-                },
-              ],
-            },
-          },
-        };
-      }
-      return { data: {} };
-    });
-    const mutate = vi.fn(async ({ mutation: doc }: { mutation: unknown }) => {
-      if (doc === CS_TRANSLATE_REPLY_MUTATION) {
-        return {
-          data: {
-            translateCsReply: {
-              language: "en",
-              source: "TRANSLATED",
-              text: "So sorry for the damage! Please send a quick photo and we will reship + send a $5 coupon.",
-            },
-          },
-        };
-      }
-      return { data: {} };
-    });
-    const apolloClient: ApolloLikeClient = { query, mutate };
-
-    render(
-      <CustomerServiceQuickstartWizard
-        isOpen
-        onClose={onClose}
-        onCompleted={onCompleted}
-        onNotify={onNotify}
-        shop={shop}
-        isDemo={false}
-        apolloClient={apolloClient}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "3. 效果验证与生效" }));
-
-    expect(await screen.findByText("Where is my parcel? It has not moved.")).toBeTruthy();
-    expect(screen.getByText("人工隔了 2 小时才回")).toBeTruthy();
-    expect(query).toHaveBeenCalledWith(
-      expect.objectContaining({ query: CS_CONVERSATION_INBOX_QUERY }),
-    );
-    expect(query).toHaveBeenCalledWith(
-      expect.objectContaining({ query: CS_CONVERSATION_MESSAGES_QUERY }),
-    );
-
-    fireEvent.click(screen.getByRole("tab", { name: "🔥 实测 $80 破损拦单" }));
-    fireEvent.click(screen.getByRole("button", { name: "模拟一次 $80 破损索赔拦单" }));
-    fireEvent.click(screen.getByRole("button", { name: "看 AI 转译给买家的最终回复" }));
-
-    expect(
-      await screen.findByText(
-        "So sorry for the damage! Please send a quick photo and we will reship + send a $5 coupon.",
-      ),
-    ).toBeTruthy();
-    expect(mutate).toHaveBeenCalledWith(
-      expect.objectContaining({ mutation: CS_TRANSLATE_REPLY_MUTATION }),
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "确认生效" }));
-    expect(getOnboardingStateSnapshot().csConfiguredSummary).toMatchObject({
-      enabled: true,
-      launchMode: "conservative",
-    });
-    expect(onCompleted).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onNotify).toHaveBeenCalledWith("前 20 单草稿确认", "success");
-  });
-
-  it("falls back to ECOMMERCE_SEARCH_PRODUCTS_QUERY and clearly explains 0 real conversations", async () => {
-    const { shop } = createMockShop({ enabled: true });
-    const query = vi.fn(async ({ query: doc }: { query: unknown }) => {
-      if (doc === CS_CONVERSATION_INBOX_QUERY) {
-        return { data: { ecommerceGetCustomerServiceInbox: { items: [] } } };
-      }
-      if (doc === ECOMMERCE_SEARCH_PRODUCTS_QUERY) {
-        return {
-          data: {
-            ecommerceSearchProducts: [
-              {
-                productId: "p-1",
-                title: "Magnetic Wireless Charger Pad",
-                priceMin: "29.99",
-              },
-            ],
-          },
-        };
-      }
-      return { data: {} };
-    });
-
-    render(
-      <CustomerServiceQuickstartWizard
-        isOpen
-        onClose={vi.fn()}
-        shop={shop}
-        isDemo={false}
-        apolloClient={{ query, mutate: vi.fn() }}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "3. 效果验证与生效" }));
-
-    expect(
-      await screen.findByText(
-        "本店暂无历史买家咨询，用本店真实商品「Magnetic Wireless Charger Pad」预演常见问答",
-      ),
-    ).toBeTruthy();
-    expect(
-      screen.getByText(
-        'Hi! Is "Magnetic Wireless Charger Pad" in stock right now? If I order today, how fast does it ship?',
-      ),
-    ).toBeTruthy();
   });
 });

@@ -44,9 +44,8 @@ import {
 } from "../../lib/onboarding-state.js";
 import {
   CustomerServiceQuickstartWizard,
-  type ApolloLikeClient,
   type QuickstartShopHandle,
-} from "../../components/onboarding/CustomerServiceQuickstartWizard.js";
+} from "./components/CustomerServiceQuickstartWizard.js";
 import { badReviewStatusLabel } from "./bad-review-labels.js";
 import { MarkdownMessage } from "../../components/markdown/MarkdownMessage.js";
 import { RemoteMediaImage } from "../../components/images/RemoteMediaImage.js";
@@ -82,7 +81,7 @@ import {
   TkTabs,
 } from "../../components/design-system/index.js";
 import type { TkTabItem } from "../../components/design-system/index.js";
-import { getEnv, type Instance } from "mobx-state-tree";
+import type { Instance } from "mobx-state-tree";
 import type {
   CustomerServiceWorkspaceModel,
   ConversationAiFilter,
@@ -194,15 +193,6 @@ function CustomerServiceRemoteImageMessage({
   );
 }
 
-function resolveWorkspaceApolloClient(workspace: unknown): ApolloLikeClient | null {
-  try {
-    const env = getEnv<{ apolloClient?: ApolloLikeClient }>(workspace as never);
-    return env?.apolloClient ?? null;
-  } catch {
-    return null;
-  }
-}
-
 export const CustomerServiceConversationsPage = observer(function ConversationsPage({
   onNavigate,
 }: {
@@ -260,9 +250,6 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
       shops.find((candidate) => candidate.authStatus === "AUTHORIZED") ??
       shops[0] ??
       null) as unknown as QuickstartShopHandle | null;
-  const workspaceApolloClient = resolveWorkspaceApolloClient(workspace);
-  const channelAccountCount =
-    ((entityStore as { channelAccounts?: unknown[] }).channelAccounts ?? []).length;
 
   useEffect(() => {
     if (onboardingState.pendingWizard === "cs" && consumeOnboardingWizard("cs") === "cs") {
@@ -275,6 +262,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
       !isDemoMode &&
       !onboardingState.milestones.csQuickstartDone &&
       !onboardingState.dismissedModuleGuides.cs &&
+      !onboardingState.assistantDismissed &&
       (!quickstartShop?.services?.customerService?.enabled ||
         !quickstartShop?.services?.customerService?.businessPrompt?.trim());
     if (isRealShopUnconfigured && !autoOpenedQuickstartRef.current) {
@@ -285,6 +273,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
     onboardingState.pendingWizard,
     onboardingState.milestones.csQuickstartDone,
     onboardingState.dismissedModuleGuides.cs,
+    onboardingState.assistantDismissed,
     shops.length,
     isDemoMode,
     quickstartShop,
@@ -899,15 +888,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         <TkPanel variant="subtle" padding="sm" className="cs-nux-live-bar">
           <div className="cs-nux-page-banner-row">
             <div className="cs-nux-page-banner-copy">
-              <strong>
-                ✅{" "}
-                {t("onboardingCs.liveStatusBar", {
-                  mode:
-                    onboardingState.csConfiguredSummary?.launchMode === "full_auto"
-                      ? t("onboardingCs.launchAutoMode")
-                      : t("onboardingCs.launchSafeMode"),
-                })}
-              </strong>
+              <strong>✅ {t("onboardingCs.liveStatusBar")}</strong>
             </div>
             <div className="cs-nux-page-banner-actions">
               <TkButton variant="secondary" size="sm" onClick={() => setQuickstartOpen(true)}>
@@ -1757,8 +1738,6 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         shop={quickstartShop}
         isDemo={isDemoMode}
         myDeviceId={runtimeStatus.deviceId || null}
-        channelAccountCount={channelAccountCount}
-        apolloClient={workspaceApolloClient}
         onCompleted={() => {
           void entityStore.fetchShops().catch(() => {});
           if (user) void workspace.fetchConversations();
@@ -1770,6 +1749,17 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
             window.dispatchEvent(
               new CustomEvent("rivonclaw:open-route", {
                 detail: { path: "/connections/channels" },
+              }),
+            );
+          }
+        }}
+        onOpenSettings={() => {
+          if (onNavigate) {
+            onNavigate("/ecommerce");
+          } else {
+            window.dispatchEvent(
+              new CustomEvent("rivonclaw:open-route", {
+                detail: { path: "/ecommerce" },
               }),
             );
           }
