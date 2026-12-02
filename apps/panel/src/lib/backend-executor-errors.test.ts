@@ -9,11 +9,9 @@ const withCode = (code: string) => ({ errors: [{ extensions: { code } }] });
 describe("backendExecutorErrorKey", () => {
   it.each([
     ["BACKEND_EXECUTOR_DISABLED", "ecommerce.backendExecutor.unavailable"],
-    ["SHOP_SERVED_BY_DESKTOP", "ecommerce.backendExecutor.shopOnDesktop"],
-    ["ACCOUNT_SERVED_BY_DESKTOP", "ecommerce.backendExecutor.accountOnDesktop"],
+    ["ESCALATION_CHANNEL_NOT_ON_BACKEND", "ecommerce.backendExecutor.escalationChannelNotOnWeb"],
     ["BACKEND_EXECUTOR_ROLLED_BACK", "ecommerce.backendExecutor.rolledBack"],
     ["SHADOW_ENABLED", "ecommerce.backendExecutor.shadowActive"],
-    ["BUSINESS_DEVELOPER_SERVED_BY_DESKTOP", "ecommerce.backendExecutor.shopOnDesktop"],
     ["SERVED_BY_BACKEND", "ecommerce.backendExecutor.servedByBackendLocked"],
     ["BACKEND_DEVICE_RESERVED", "ecommerce.backendExecutor.servedByBackendLocked"],
   ])("maps %s", (code, key) => {
