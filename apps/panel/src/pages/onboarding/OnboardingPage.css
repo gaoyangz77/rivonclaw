@@ -1,7 +1,7 @@
 /* CSS ownership: OnboardingPage. */
 
 .onboarding-page {
-  gap: var(--tk-v1-space-5);
+  gap: var(--tk-v1-space-4);
 }
 
 .onboarding-hero-grid {
@@ -15,7 +15,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: var(--tk-v1-space-4);
+  gap: var(--tk-v1-space-3);
 }
 
 .onboarding-hero-card-primary {
@@ -47,48 +47,10 @@
   margin: 0;
   padding-left: var(--tk-v1-space-5);
   display: grid;
-  gap: var(--tk-v1-space-2);
+  gap: var(--tk-v1-space-1);
   color: var(--tk-v1-fg-default);
   font-size: var(--tk-v1-type-body);
   line-height: var(--tk-v1-line-body);
-}
-
-.onboarding-hero-hint {
-  display: grid;
-  gap: 4px;
-  padding: var(--tk-v1-space-3);
-  border-radius: var(--tk-v1-radius-3);
-  border: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-secondary);
-  font-size: var(--tk-v1-type-supporting);
-  line-height: var(--tk-v1-line-supporting);
-}
-
-.onboarding-demo-preview-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--tk-v1-space-2);
-}
-
-.onboarding-demo-preview-item {
-  display: grid;
-  gap: 2px;
-  padding: var(--tk-v1-space-3);
-  border-radius: var(--tk-v1-radius-3);
-  border: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-subtle);
-}
-
-.onboarding-demo-preview-item strong {
-  color: var(--tk-v1-fg-default);
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.onboarding-demo-preview-item span {
-  color: var(--tk-v1-fg-secondary);
-  font-size: var(--tk-v1-type-supporting);
 }
 
 .onboarding-hero-actions {
@@ -116,12 +78,12 @@
 .onboarding-snapshot-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--tk-v1-space-3);
+  gap: var(--tk-v1-space-2);
 }
 
 .onboarding-snapshot-stat {
   display: grid;
-  gap: 4px;
+  gap: 2px;
   padding: var(--tk-v1-space-3);
   border-radius: var(--tk-v1-radius-3);
   border: 1px solid var(--tk-v1-border-subtle);
@@ -135,7 +97,7 @@
 
 .onboarding-snapshot-stat-value {
   color: var(--tk-v1-fg-default);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -160,8 +122,12 @@
 
 .onboarding-actions-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--tk-v1-space-4);
+}
+
+.onboarding-actions-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .onboarding-action-card {
@@ -204,14 +170,15 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .onboarding-actions-grid {
+  .onboarding-actions-grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 820px) {
   .onboarding-hero-grid,
-  .onboarding-actions-grid {
+  .onboarding-actions-grid,
+  .onboarding-actions-grid-3 {
     grid-template-columns: 1fr;
   }
 

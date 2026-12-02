@@ -2,78 +2,54 @@
 
 .onboarding-checklist-bar {
   flex-shrink: 0;
-  display: grid;
-  gap: var(--tk-v1-space-2);
-  padding: var(--tk-v1-space-3) var(--tk-v1-space-5);
-  border-bottom: 1px solid var(--tk-v1-border-default);
-  background: var(--tk-v1-surface-optical);
-}
-
-.onboarding-checklist-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--tk-v1-space-3);
-  flex-wrap: wrap;
+  min-height: 40px;
+  padding: 4px var(--tk-v1-space-4);
+  border-bottom: 1px solid var(--tk-v1-border-default);
+  background: var(--tk-v1-surface-optical);
 }
 
 .onboarding-checklist-summary {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex: 0 0 auto;
   gap: var(--tk-v1-space-2);
-  min-width: 0;
 }
 
 .onboarding-checklist-title {
   color: var(--tk-v1-fg-default);
-  font-size: var(--tk-v1-type-body);
-  font-weight: 600;
-}
-
-.onboarding-checklist-progress-track {
-  width: 96px;
-  height: 6px;
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-bg-subtle);
-  overflow: hidden;
-}
-
-.onboarding-checklist-progress-fill {
-  height: 100%;
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-accent);
-  transition: width var(--tk-v1-base);
-}
-
-.onboarding-checklist-reward {
-  color: var(--tk-v1-fg-muted);
   font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
-.onboarding-checklist-controls {
+.onboarding-checklist-steps-strip {
   display: flex;
   align-items: center;
-  gap: var(--tk-v1-space-1);
-}
-
-.onboarding-checklist-steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--tk-v1-space-2);
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
 }
 
 .onboarding-checklist-pill {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--tk-v1-space-2);
-  min-width: 0;
-  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  flex: 0 0 auto;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
   border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-3);
+  border-radius: var(--tk-v1-radius-full);
   background: var(--tk-v1-bg-raised);
   color: var(--tk-v1-fg-default);
-  text-align: left;
+  font-size: var(--tk-v1-type-supporting);
+  white-space: nowrap;
   cursor: pointer;
   transition:
     border-color var(--tk-v1-fast),
@@ -86,16 +62,16 @@
 
 .onboarding-checklist-pill-done {
   border-color: color-mix(in srgb, var(--tk-v1-success) 35%, var(--tk-v1-border-default));
-  background: color-mix(in srgb, var(--tk-v1-success) 5%, var(--tk-v1-bg-raised));
+  background: color-mix(in srgb, var(--tk-v1-success) 6%, var(--tk-v1-bg-raised));
+  color: var(--tk-v1-fg-secondary);
 }
 
 .onboarding-checklist-pill-index {
-  flex: 0 0 auto;
-  width: 20px;
-  height: 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 16px;
+  height: 16px;
   border-radius: var(--tk-v1-radius-full);
   background: var(--tk-v1-bg-subtle);
   color: var(--tk-v1-fg-secondary);
@@ -109,23 +85,19 @@
 }
 
 .onboarding-checklist-pill-label {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--tk-v1-type-supporting);
-  line-height: var(--tk-v1-line-supporting);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1;
 }
 
-@media (max-width: 1120px) {
-  .onboarding-checklist-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.onboarding-checklist-controls {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 2px;
 }
 
-@media (max-width: 640px) {
-  .onboarding-checklist-steps {
-    grid-template-columns: 1fr;
+@media (max-width: 900px) {
+  .onboarding-checklist-bar {
+    flex-wrap: wrap;
+    padding-block: 6px;
   }
 }

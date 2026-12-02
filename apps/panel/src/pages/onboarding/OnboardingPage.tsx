@@ -27,10 +27,6 @@ import { openPanelRoute } from "../../lib/open-route.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import "./OnboardingPage.css";
 
-function resolveChatPath(): string {
-  return hostSupports("localGateway") || hostSupports("backendChat") ? "/" : "/commerce/shops";
-}
-
 export const OnboardingPage = observer(function OnboardingPage() {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
@@ -46,6 +42,7 @@ export const OnboardingPage = observer(function OnboardingPage() {
   const [oauthError, setOauthError] = useState<string | null>(null);
 
   const isStoreReady = shops.length > 0 || onboardingState.demoModeActive;
+  const chatSupported = hostSupports("localGateway") || hostSupports("backendChat");
 
   useEffect(() => {
     if (isStoreReady) {
@@ -99,8 +96,9 @@ export const OnboardingPage = observer(function OnboardingPage() {
   }
 
   function handleLaunchChatDiagnosis() {
+    if (!chatSupported) return;
     requestOnboardingWizard("chat-diagnosis");
-    openPanelRoute(resolveChatPath());
+    openPanelRoute("/");
   }
 
   return (
@@ -109,7 +107,13 @@ export const OnboardingPage = observer(function OnboardingPage() {
         eyebrow={t("onboardingEntry.pageEyebrow")}
         title={t("onboardingEntry.title")}
         description={t("onboardingEntry.subtitle")}
-        actions={<TkBadge tone="accent">{t("onboardingEntry.trialBadge")}</TkBadge>}
+        actions={
+          isDemo ? (
+            <TkBadge tone="warning">{t("onboardingEntry.demoReadOnlyBadge")}</TkBadge>
+          ) : (
+            <TkBadge tone="accent">{t("onboardingEntry.trialBadge")}</TkBadge>
+          )
+        }
       />
 
       {oauthError && (
@@ -122,7 +126,7 @@ export const OnboardingPage = observer(function OnboardingPage() {
         <div className="onboarding-hero-grid">
           <TkPanel
             variant="raised"
-            padding="lg"
+            padding="md"
             className="onboarding-hero-card onboarding-hero-card-primary"
           >
             <div className="onboarding-hero-card-top">
@@ -139,11 +143,6 @@ export const OnboardingPage = observer(function OnboardingPage() {
               <li>{t("onboardingEntry.reassureNoAutoSend")}</li>
             </ul>
 
-            <div className="onboarding-hero-hint">
-              <span>{t("onboardingEntry.step1Label")}</span>
-              <span>{t("onboardingEntry.step2Label")}</span>
-            </div>
-
             <div className="onboarding-hero-actions">
               <TkButton variant="primary" size="lg" onClick={handleStartConnectShop}>
                 {t("onboardingEntry.connectPrimaryCta")}
@@ -151,34 +150,15 @@ export const OnboardingPage = observer(function OnboardingPage() {
             </div>
           </TkPanel>
 
-          <TkPanel variant="framed" padding="lg" className="onboarding-hero-card">
+          <TkPanel variant="framed" padding="md" className="onboarding-hero-card">
             <div className="onboarding-hero-card-top">
-              <TkBadge tone="info">{t("onboardingEntry.demoPathBadge")}</TkBadge>
+              <TkBadge tone="warning">{t("onboardingEntry.demoPathBadge")}</TkBadge>
               <h2>{t("onboardingEntry.demoPathTitle")}</h2>
               <p className="onboarding-hero-desc">{t("onboardingEntry.demoPathDesc")}</p>
             </div>
 
-            <div className="onboarding-demo-preview-list">
-              <div className="onboarding-demo-preview-item">
-                <strong>{DEMO_STORE_FIXTURE.syncedProductCount}</strong>
-                <span>{t("onboardingEntry.snapshotMetricProductsLabel")}</span>
-              </div>
-              <div className="onboarding-demo-preview-item">
-                <strong>{DEMO_STORE_FIXTURE.unreadInquiryCount}</strong>
-                <span>{t("onboardingEntry.snapshotMetricInquiriesLabel")}</span>
-              </div>
-              <div className="onboarding-demo-preview-item">
-                <strong>{DEMO_STORE_FIXTURE.pendingSampleCount}</strong>
-                <span>{t("onboardingEntry.snapshotMetricSamplesLabel")}</span>
-              </div>
-            </div>
-
             <div className="onboarding-hero-actions">
-              <TkButton
-                variant="secondary"
-                size="lg"
-                onClick={() => setDemoModeActive(true)}
-              >
+              <TkButton variant="secondary" size="lg" onClick={() => setDemoModeActive(true)}>
                 {t("onboardingEntry.demoButton")}
               </TkButton>
             </div>
@@ -197,11 +177,7 @@ export const OnboardingPage = observer(function OnboardingPage() {
                   <TkButton variant="primary" size="sm" onClick={handleStartConnectShop}>
                     {t("onboardingEntry.connectRealShop")}
                   </TkButton>
-                  <TkButton
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setDemoModeActive(false)}
-                  >
+                  <TkButton variant="ghost" size="sm" onClick={() => setDemoModeActive(false)}>
                     {t("onboardingEntry.exitDemo")}
                   </TkButton>
                 </div>
@@ -247,7 +223,7 @@ export const OnboardingPage = observer(function OnboardingPage() {
                 </TkButton>
               }
             />
-            <TkPanelBody>
+            <TkPanelBody padding="sm">
               {loading && !snapshot ? (
                 <TkLoadingState label={t("onboardingEntry.snapshotLoading")} />
               ) : snapshot ? (
@@ -333,9 +309,16 @@ export const OnboardingPage = observer(function OnboardingPage() {
             </TkPanelBody>
           </TkPanel>
 
-          <section className="onboarding-actions-section" aria-label={t("onboardingEntry.nextActionsHeading")}>
-            <h2 className="onboarding-actions-heading">{t("onboardingEntry.nextActionsHeading")}</h2>
-            <div className="onboarding-actions-grid">
+          <section
+            className="onboarding-actions-section"
+            aria-label={t("onboardingEntry.nextActionsHeading")}
+          >
+            <h2 className="onboarding-actions-heading">
+              {t("onboardingEntry.nextActionsHeading")}
+            </h2>
+            <div
+              className={`onboarding-actions-grid${chatSupported ? " onboarding-actions-grid-3" : ""}`}
+            >
               <TkPanel variant="raised" padding="md" className="onboarding-action-card">
                 <div className="onboarding-action-card-header">
                   <h3>{t("onboardingEntry.nextAffiliateTitle")}</h3>
@@ -378,24 +361,26 @@ export const OnboardingPage = observer(function OnboardingPage() {
                 </div>
               </TkPanel>
 
-              <TkPanel variant="raised" padding="md" className="onboarding-action-card">
-                <div className="onboarding-action-card-header">
-                  <h3>{t("onboardingEntry.nextChatTitle")}</h3>
-                  <TkBadge
-                    tone={onboardingState.milestones.chatDiagnosisDone ? "success" : "info"}
-                  >
-                    {onboardingState.milestones.chatDiagnosisDone
-                      ? t("onboardingEntry.doneTag")
-                      : t("onboardingEntry.actionTag")}
-                  </TkBadge>
-                </div>
-                <p className="onboarding-action-card-desc">{t("onboardingEntry.nextChatDesc")}</p>
-                <div className="onboarding-action-card-footer">
-                  <TkButton variant="secondary" onClick={handleLaunchChatDiagnosis}>
-                    {t("onboardingEntry.nextChatButton")}
-                  </TkButton>
-                </div>
-              </TkPanel>
+              {chatSupported && (
+                <TkPanel variant="raised" padding="md" className="onboarding-action-card">
+                  <div className="onboarding-action-card-header">
+                    <h3>{t("onboardingEntry.nextChatTitle")}</h3>
+                    <TkBadge
+                      tone={onboardingState.milestones.chatDiagnosisDone ? "success" : "info"}
+                    >
+                      {onboardingState.milestones.chatDiagnosisDone
+                        ? t("onboardingEntry.doneTag")
+                        : t("onboardingEntry.actionTag")}
+                    </TkBadge>
+                  </div>
+                  <p className="onboarding-action-card-desc">{t("onboardingEntry.nextChatDesc")}</p>
+                  <div className="onboarding-action-card-footer">
+                    <TkButton variant="secondary" onClick={handleLaunchChatDiagnosis}>
+                      {t("onboardingEntry.nextChatButton")}
+                    </TkButton>
+                  </div>
+                </TkPanel>
+              )}
             </div>
           </section>
         </div>

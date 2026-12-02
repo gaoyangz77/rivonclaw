@@ -24,10 +24,10 @@ const en = {
       "Which products in {{shopName}} have the best creator sample conversion rate this month?",
     afterSaleBanner:
       "Found {{count}} pending after-sale requests — click AI Suggestion on the first row to preview a compliant resolution.",
-    afterSaleGuideTitle: "AI High-Risk Interception vs. Safe Routine Approvals",
+    afterSaleGuideTitle: "AI High-Risk Interception",
     afterSaleGuideBadge: "AI Interception Ready",
     afterSaleGuideDesc:
-      "High-risk returns (missing evidence, high-value transit damage, or repeat refunders) are flagged for your review before platform deadlines, while safe routine approvals follow your shop policy.",
+      "Flags high-risk returns before deadline while routine cases follow shop rules.",
     afterSaleGuideCta: "Inspect First Request",
     afterSaleEmptyActiveTitle:
       "No high-risk after-sale requests pending in the last 7 days — AI is monitoring live",
@@ -36,10 +36,10 @@ const en = {
     afterSaleEmptyViewAllBtn: "View all historical requests",
     badReviewBanner:
       "Found {{count}} bad reviews — click AI Recovery Draft on any row for a policy-safe buyer message.",
-    badReviewGuideTitle: "24h Golden Appeasement Drafting (Preview First, No Auto-Send)",
+    badReviewGuideTitle: "24h Golden Appeasement Drafting",
     badReviewGuideBadge: "Drafts Only · Never Auto-Sends",
     badReviewGuideDesc:
-      "Within 24 hours of a bad review, AI drafts a polite, platform-compliant recovery message from buyer context without cash incentives or review-edit wording. You review and approve before anything is sent.",
+      "Drafts policy-safe recovery replies within 24h; nothing sends until you approve.",
     badReviewEmptyCleanTitle: "0 pending bad reviews — store reputation looks healthy",
     badReviewEmptyCleanDesc:
       "No unresolved negative reviews detected. For shops outside the US local API sync region, you can import reviews anytime with the Excel template above.",
@@ -52,9 +52,9 @@ const en = {
     adsReadOnlyBadge: "Strict Read-Only · Never modifies your ad budgets or bids",
     adsDescription:
       "Connect to inspect true paid ROI for every creator video and spot spend-drop causes immediately.",
-    adsGuideTitle: "Read-Only GMV Max Diagnostics & Budget Safety Guarantee",
+    adsGuideTitle: "Read-Only GMV Max Diagnostics",
     adsGuideDesc:
-      "Authorizing your TikTok Ads account grants strictly read-only analytics access. TK Copilot inspects 7-day creative health, shop coverage, and sync status without ever modifying budgets, bids, or campaign switches.",
+      "Inspects 7-day creative spend and coverage without modifying budgets or bids.",
     adsConnectBtn: "Authorize Read-Only Ads Access",
     adsQuickReportTitle: "7-Day GMV Max Spend & Creative Health Brief",
     adsHealthStripTitle: "7-Day Ads Connection & Health Overview (Read-Only)",
@@ -66,18 +66,29 @@ const en = {
     knowledgeTitle: "Build Product Knowledge in 10 Seconds",
     knowledgeDescription:
       "Select top-selling products from your connected shop and let AI draft selling points, FAQs, and compliance limits.",
-    knowledgeGuideTitle: "Generate Reusable Selling Points from Synced Shop Products",
+    knowledgeGuideTitle: "1-Click Selling-Point Card",
     knowledgeGuideBadge: "Shared by AI CS & Affiliate",
     knowledgeGuideDesc:
-      "Instead of typing blank forms from scratch, extract a 4-section product truth card (core benefits, target buyers, creator FAQs, and forbidden claims) directly from your connected shop products.",
+      "Extract selling points, FAQs, and compliance limits straight from synced products.",
     knowledgePickProductsBtn: "Pick products from connected shop",
     knowledgeGenerateBtn: "Generate selling points with AI",
-    knowledgeOneClickBtn: "Generate First Selling-Point Card from Synced Product",
+    knowledgeOneClickBtn: "Generate First Real Selling-Point Card from Synced Product",
+    knowledgeOneClickDemoBtn: "Preview Sample Selling-Point Card (Read-Only Demo)",
     knowledgeOneClickGenerating: "Generating from synced product...",
-    knowledgeOneClickSuccess: "Generated and linked selling-point card for “{{productTitle}}”.",
+    knowledgeOneClickSuccess:
+      "Created and linked “{{productTitle}}” — now live for AI CS & Affiliate.",
     knowledgeOneClickNoShop:
       "Connect a TikTok Shop or enable Demo Mode first to generate from synced products.",
     knowledgeOneClickNoProduct: "No active synced products found in your connected shop yet.",
+    knowledgeDemoCardBadge: "Read-Only Demo Card (No Real Shop Connected)",
+    knowledgeDemoCardHint:
+      "Read-only preview generated from the demo store. Connect your real TikTok Shop to save and share across AI CS and Affiliate Outreach.",
+    knowledgeDemoConnectCta: "Connect Real Shop to Activate",
+    knowledgeLiveBadge: "Live · CS & Affiliate",
+    knowledgeSectionBenefits: "1. Core Selling Points",
+    knowledgeSectionAudience: "2. Target Audience & Usage",
+    knowledgeSectionFaq: "3. Creator & Buyer FAQ",
+    knowledgeSectionCompliance: "4. Forbidden Claims & Compliance",
     dismissGuide: "Got it, hide guide",
     demoBadge: "Demo Preview",
   },
@@ -109,20 +120,18 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       chatPromptBadReviews: "汇总 {{shopName}} 近期差评，拆解最需要改进的产品问题",
       chatPromptHotProducts: "{{shopName}} 本月哪几款商品最受达人欢迎、出单转化最高？",
       afterSaleBanner: "发现 {{count}} 笔待处理售后 — 点击第一条右侧「AI 生成处理建议」看看怎么处理。",
-      afterSaleGuideTitle: "AI 售后把关：高风险拦截 vs 安全常规放行",
+      afterSaleGuideTitle: "AI 售后把关",
       afterSaleGuideBadge: "高风险实时拦截",
-      afterSaleGuideDesc:
-        "AI 会识别高风险退货退款（缺凭证、高客单运输破损、高频退货买家）并在超时前高亮提醒人工复核；符合店规的安全常规单稳妥处理，避免超时扣分。",
+      afterSaleGuideDesc: "超时前高亮提醒高风险退货复核，安全常规单按店规稳妥处理。",
       afterSaleGuideCta: "查看首笔待处理",
       afterSaleEmptyActiveTitle: "近 7 天暂无待拦截高风险售后，AI 已实时盯盘",
       afterSaleEmptyActiveDesc:
         "当前店铺近期订单履约平稳，暂无需要人工拍板的异常售后单。后续如有临期或高风险退货退款，系统会在超时前第一时间提醒。",
       afterSaleEmptyViewAllBtn: "查看全部历史售后",
       badReviewBanner: "发现 {{count}} 条待跟进差评 — 点击任意一条右侧生成合规安抚挽回草稿。",
-      badReviewGuideTitle: "差评 24 小时黄金安抚（仅写草稿，绝不擅自发送）",
+      badReviewGuideTitle: "差评 24h 黄金安抚",
       badReviewGuideBadge: "只出草稿 · 不自动发送",
-      badReviewGuideDesc:
-        "收到差评后 24 小时是黄金挽回期。AI 会结合买家原话与订单生成礼貌、合规的安抚草稿（绝不包含返现或诱导改评话术），必须由你确认后再发送。",
+      badReviewGuideDesc: "24 小时内生成合规安抚草稿（无返现诱导），确认后再发送。",
       badReviewEmptyCleanTitle: "当前暂无待处理差评，店铺口碑健康",
       badReviewEmptyCleanDesc:
         "暂未检测到待跟进的差评记录。非美区本地店可随时通过上方「下载模板 → 导入 Excel」导入差评，一键生成合规安抚草稿。",
@@ -133,9 +142,8 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       adsTitle: "GMV Max 广告投流分析",
       adsReadOnlyBadge: "严格只读权限 · 绝不修改你的广告预算和出价",
       adsDescription: "连接后可查每条达人视频的真实投流 ROI 与掉量原因，连上即出近 7 天素材健康快报。",
-      adsGuideTitle: "只读诊断安全声明（绝不会擅自调预算或关计划）",
-      adsGuideDesc:
-        "授权广告账户仅用于读取近 7 天投流表现、店铺覆盖率与同步健康度，严格只读权限，TK匠 绝不会擅自调整你的广告预算、出价或关停任何计划。",
+      adsGuideTitle: "只读诊断安全声明",
+      adsGuideDesc: "仅读取近 7 天投流与覆盖率分析，绝不会擅自调预算、改出价或关计划。",
       adsConnectBtn: "一键安全授权（只读）",
       adsQuickReportTitle: "近 7 天 GMV Max 消耗与主力素材健康度快报",
       adsHealthStripTitle: "近 7 天广告接入与只读健康概览",
@@ -147,17 +155,26 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       knowledgeTitle: "10 秒自动填好商品知识库",
       knowledgeDescription:
         "不用手动敲十几个输入框，直接从已连店铺挑选热销商品，AI 自动提取卖点初稿供多店共用。",
-      knowledgeGuideTitle: "无需手敲空白表单：从已同步商品一键提取卖点",
+      knowledgeGuideTitle: "一键生成卖点卡片",
       knowledgeGuideBadge: "客服与达人建联共用",
-      knowledgeGuideDesc:
-        "直接读取店铺已同步商品信息，自动生成「核心卖点、适用人群、达人 FAQ、禁止夸大词」4 段式知识卡片，同时服务 AI 客服与达人建联。",
+      knowledgeGuideDesc: "直接读取本店已同步商品生成 4 段式卖点卡，客服与达人共用。",
       knowledgePickProductsBtn: "从已连接店铺挑选商品",
       knowledgeGenerateBtn: "AI 一键生成卖点初稿",
-      knowledgeOneClickBtn: "从店铺已同步商品一键生成首份卖点卡片",
+      knowledgeOneClickBtn: "从本店已同步商品一键生成首份真实卖点卡片",
+      knowledgeOneClickDemoBtn: "试生成演示商品卖点卡（只读体验）",
       knowledgeOneClickGenerating: "正在从店铺商品生成卖点卡片...",
-      knowledgeOneClickSuccess: "已为「{{productTitle}}」生成并绑定首份卖点卡片！",
+      knowledgeOneClickSuccess: "已为「{{productTitle}}」生成并绑定真实卖点卡，客服与达人已同步生效！",
       knowledgeOneClickNoShop: "请先连接店铺或开启演示模式，再从已同步商品一键生成。",
       knowledgeOneClickNoProduct: "当前已连接店铺暂无已同步的在售商品。",
+      knowledgeDemoCardBadge: "只读演示卖点卡（未连真实店铺）",
+      knowledgeDemoCardHint:
+        "当前为演示店模拟商品生成的只读卖点预览，不会写入线上店铺。连接真实店铺后可一键落库，供 AI 客服与达人建联共用。",
+      knowledgeDemoConnectCta: "去连接真实店铺，正式生成本店卖点卡",
+      knowledgeLiveBadge: "已生效 · 客服与达人共用",
+      knowledgeSectionBenefits: "1. 核心卖点",
+      knowledgeSectionAudience: "2. 适用人群与使用指南",
+      knowledgeSectionFaq: "3. 达人及买家常见问答",
+      knowledgeSectionCompliance: "4. 禁止夸大词与合规边界",
       dismissGuide: "知道了，收起提示",
       demoBadge: "演示数据",
     },
@@ -186,10 +203,10 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
         "Welche Produkte in {{shopName}} haben diesen Monat die beste Creator-Conversion?",
       afterSaleBanner:
         "{{count}} offene After-Sales-Fälle gefunden — klicken Sie auf KI-Vorschlag für einen Entwurf.",
-      afterSaleGuideTitle: "KI-Risikoabfang vs. sichere Routinefreigaben",
+      afterSaleGuideTitle: "KI-Risikoabfang",
       afterSaleGuideBadge: "KI-Risikoschutz aktiv",
       afterSaleGuideDesc:
-        "Riskante Retouren (fehlende Nachweise, Transportschäden oder häufige Rücksender) werden vor Fristablauf markiert; Routinefälle folgen Ihren Shop-Regeln.",
+        "Markiert riskante Retouren vor Fristablauf; Routinefälle folgen Ihren Shop-Regeln.",
       afterSaleGuideCta: "Ersten Fall prüfen",
       afterSaleEmptyActiveTitle:
         "Keine risikoreichen After-Sales-Fälle in den letzten 7 Tagen — KI überwacht live",
@@ -198,10 +215,10 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       afterSaleEmptyViewAllBtn: "Alle historischen Fälle ansehen",
       badReviewBanner:
         "{{count}} negative Bewertungen gefunden — erzeugen Sie rechts einen richtlinienkonformen Antwortentwurf.",
-      badReviewGuideTitle: "24h-Kulanzentwürfe (Vorschau zuerst, kein automatischer Versand)",
+      badReviewGuideTitle: "24h-Kulanzentwürfe",
       badReviewGuideBadge: "Nur Entwürfe · Kein Auto-Versand",
       badReviewGuideDesc:
-        "Innerhalb von 24 Stunden erstellt die KI einen höflichen, richtlinienkonformen Entwurf ohne Anreize zur Bewertungsänderung. Sie geben jede Nachricht frei.",
+        "Entwirft binnen 24h höfliche, konforme Antworten; Versand erst nach Ihrer Freigabe.",
       badReviewEmptyCleanTitle: "0 offene negative Bewertungen — Shop-Reputation ist gesund",
       badReviewEmptyCleanDesc:
         "Keine ungelösten negativen Bewertungen gefunden. Shops außerhalb der US-API können jederzeit per Excel-Vorlage oben importieren.",
@@ -214,9 +231,9 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       adsReadOnlyBadge: "Strikt schreibgeschützt · Ändert niemals Budgets oder Gebote",
       adsDescription:
         "Verbinden Sie Ihr Konto, um den echten ROI jedes Creator-Videos und Drop-Ursachen zu sehen.",
-      adsGuideTitle: "Schreibgeschützte GMV-Max-Diagnose & Budget-Garantie",
+      adsGuideTitle: "Nur-Lese-Diagnose",
       adsGuideDesc:
-        "Die Autorisierung gewährt strikt schreibgeschützten Lesezugriff für 7-Tage-Auswertung und Sync-Status — TK Copilot ändert niemals Budgets, Gebote oder Kampagnen.",
+        "Prüft 7-Tage-Ausgaben und Abdeckung schreibgeschützt, ohne Budgets zu ändern.",
       adsConnectBtn: "Schreibgeschützten Zugriff autorisieren",
       adsQuickReportTitle: "7-Tage-GMV-Max-Ausgaben & Creative-Check",
       adsHealthStripTitle: "7-Tage-Anzeigenstatus & Gesundheit (Schreibgeschützt)",
@@ -228,18 +245,29 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       knowledgeTitle: "Produktwissen in 10 Sekunden erstellen",
       knowledgeDescription:
         "Wählen Sie Bestseller aus Ihrem Shop und lassen Sie die KI Verkaufsargumente und FAQs entwerfen.",
-      knowledgeGuideTitle: "Verkaufsargumente direkt aus Shop-Produkten generieren",
+      knowledgeGuideTitle: "1-Klick-Verkaufsargumente",
       knowledgeGuideBadge: "Für KI-Support & Affiliate",
       knowledgeGuideDesc:
-        "Erstellen Sie eine 4-teilige Produktwissenskarte (Vorteile, Zielgruppe, Creator-FAQ, verbotene Aussagen) direkt aus Ihren synchronisierten Shop-Produkten.",
+        "Erstellt Vorteile, FAQs und Compliance-Grenzen direkt aus Ihren Shop-Produkten.",
       knowledgePickProductsBtn: "Produkte aus verbundenem Shop wählen",
       knowledgeGenerateBtn: "Verkaufsargumente mit KI erstellen",
-      knowledgeOneClickBtn: "Erste Verkaufsargument-Karte aus Shop-Produkt erstellen",
+      knowledgeOneClickBtn: "Erste echte Wissenskarte aus Shop-Produkt erstellen",
+      knowledgeOneClickDemoBtn: "Beispiel-Wissenskarte ansehen (Nur-Lese-Demo)",
       knowledgeOneClickGenerating: "Erstelle Karte aus Shop-Produkt...",
-      knowledgeOneClickSuccess: "Wissenskarte für „{{productTitle}}“ erstellt und verknüpft.",
+      knowledgeOneClickSuccess:
+        "„{{productTitle}}“ erstellt & verknüpft — jetzt aktiv für Support & Affiliate.",
       knowledgeOneClickNoShop:
         "Bitte zuerst einen Shop verbinden oder Demo-Modus aktivieren.",
       knowledgeOneClickNoProduct: "Keine aktiven synchronisierten Produkte im Shop gefunden.",
+      knowledgeDemoCardBadge: "Nur-Lese-Demo-Karte (Kein echter Shop verbunden)",
+      knowledgeDemoCardHint:
+        "Nur-Lese-Vorschau aus dem Demo-Shop. Verbinden Sie Ihren echten TikTok Shop, um die Karte für KI-Support & Affiliate zu speichern.",
+      knowledgeDemoConnectCta: "Echten Shop verbinden & aktivieren",
+      knowledgeLiveBadge: "Aktiv · Support & Affiliate",
+      knowledgeSectionBenefits: "1. Hauptvorteile",
+      knowledgeSectionAudience: "2. Zielgruppe & Nutzung",
+      knowledgeSectionFaq: "3. Creator- & Käufer-FAQ",
+      knowledgeSectionCompliance: "4. Verbotene Aussagen & Compliance",
       dismissGuide: "Verstanden, ausblenden",
       demoBadge: "Demo-Vorschau",
     },
@@ -268,10 +296,10 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
         "¿Qué productos de {{shopName}} convierten mejor con muestras de creadores este mes?",
       afterSaleBanner:
         "Se encontraron {{count}} casos de posventa — pulsa Sugerencia IA para ver una respuesta recomendada.",
-      afterSaleGuideTitle: "Interceptación IA de alto riesgo vs. aprobaciones seguras",
+      afterSaleGuideTitle: "Interceptación IA de riesgos",
       afterSaleGuideBadge: "Interceptación IA lista",
       afterSaleGuideDesc:
-        "Las devoluciones de riesgo (sin pruebas, daños de alto valor o compradores recurrentes) se marcan antes del límite; las rutinarias siguen tus reglas.",
+        "Marca devoluciones de riesgo antes del plazo; las rutinarias siguen tus reglas.",
       afterSaleGuideCta: "Revisar primera solicitud",
       afterSaleEmptyActiveTitle:
         "Sin casos de posventa de alto riesgo en los últimos 7 días — la IA vigila en vivo",
@@ -280,10 +308,10 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       afterSaleEmptyViewAllBtn: "Ver todo el historial",
       badReviewBanner:
         "Se encontraron {{count}} reseñas negativas — genera un borrador seguro sin infringir normas.",
-      badReviewGuideTitle: "Borradores de contención en 24 h (sin envío automático)",
+      badReviewGuideTitle: "Borradores en 24 h",
       badReviewGuideBadge: "Solo borradores · Sin envío automático",
       badReviewGuideDesc:
-        "En las primeras 24 horas, la IA redacta una disculpa conforme a políticas sin incentivar cambios de reseña. Tú revisas antes de enviar.",
+        "Redacta disculpas conformes en 24 h; nada se envía sin tu aprobación previa.",
       badReviewEmptyCleanTitle: "0 reseñas negativas pendientes — reputación saludable",
       badReviewEmptyCleanDesc:
         "No hay reseñas negativas sin resolver. Para tiendas fuera de EE. UU., importa reseñas en cualquier momento con la plantilla Excel superior.",
@@ -296,9 +324,9 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       adsReadOnlyBadge: "Solo lectura estricto · Nunca modifica presupuestos ni pujas",
       adsDescription:
         "Conecta para ver el ROI real de cada vídeo de creador y detectar caídas de rendimiento.",
-      adsGuideTitle: "Diagnóstico GMV Max de solo lectura y garantía de presupuesto",
+      adsGuideTitle: "Diagnóstico de solo lectura",
       adsGuideDesc:
-        "Autorizar tu cuenta otorga acceso estrictamente de solo lectura para revisar gasto, cobertura y sincronización de 7 días sin tocar presupuestos ni campañas.",
+        "Analiza gasto y cobertura de 7 días en solo lectura sin tocar presupuestos ni pujas.",
       adsConnectBtn: "Autorizar acceso de solo lectura",
       adsQuickReportTitle: "Resumen de 7 días de gasto GMV Max y salud creativa",
       adsHealthStripTitle: "Resumen de conexión y salud publicitaria de 7 días (Solo lectura)",
@@ -310,18 +338,29 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       knowledgeTitle: "Crea conocimiento de producto en 10 segundos",
       knowledgeDescription:
         "Elige tus productos más vendidos y deja que la IA redacte puntos clave y preguntas frecuentes.",
-      knowledgeGuideTitle: "Extrae argumentos de venta desde tus productos sincronizados",
+      knowledgeGuideTitle: "Ficha de argumentos en 1 clic",
       knowledgeGuideBadge: "Compartido entre CS y Afiliados",
       knowledgeGuideDesc:
-        "Genera una ficha de 4 secciones (beneficios, público objetivo, FAQ para creadores y límites legales) directamente desde tus productos sincronizados.",
+        "Extrae beneficios, FAQ y límites legales directamente desde tus productos sincronizados.",
       knowledgePickProductsBtn: "Elegir productos de la tienda",
       knowledgeGenerateBtn: "Generar argumentos con IA",
-      knowledgeOneClickBtn: "Generar primera ficha desde producto sincronizado",
+      knowledgeOneClickBtn: "Generar primera ficha real desde producto sincronizado",
+      knowledgeOneClickDemoBtn: "Previsualizar ficha de muestra (Demo solo lectura)",
       knowledgeOneClickGenerating: "Generando desde producto sincronizado...",
-      knowledgeOneClickSuccess: "Ficha generada y vinculada para «{{productTitle}}».",
+      knowledgeOneClickSuccess:
+        "Ficha de «{{productTitle}}» creada y vinculada — ya activa en CS y Afiliados.",
       knowledgeOneClickNoShop:
         "Conecta una tienda o activa el modo demo para generar desde productos sincronizados.",
       knowledgeOneClickNoProduct: "No hay productos activos sincronizados en tu tienda todavía.",
+      knowledgeDemoCardBadge: "Ficha demo de solo lectura (Sin tienda real)",
+      knowledgeDemoCardHint:
+        "Vista previa de solo lectura del catálogo demo. Conecta tu tienda real para guardar y compartir con CS IA y Afiliados.",
+      knowledgeDemoConnectCta: "Conectar tienda real para activar",
+      knowledgeLiveBadge: "Activa · CS y Afiliados",
+      knowledgeSectionBenefits: "1. Puntos clave de venta",
+      knowledgeSectionAudience: "2. Público objetivo y uso",
+      knowledgeSectionFaq: "3. FAQ de creadores y compradores",
+      knowledgeSectionCompliance: "4. Afirmaciones prohibidas y cumplimiento",
       dismissGuide: "Entendido, ocultar",
       demoBadge: "Vista demo",
     },
@@ -350,10 +389,10 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
         "Quels produits de {{shopName}} convertissent le mieux via les échantillons ce mois-ci ?",
       afterSaleBanner:
         "{{count}} dossiers SAV en attente — cliquez sur Suggestion IA pour voir une résolution.",
-      afterSaleGuideTitle: "Interception IA des risques vs validations de routine",
+      afterSaleGuideTitle: "Interception IA des risques",
       afterSaleGuideBadge: "Interception IA active",
       afterSaleGuideDesc:
-        "Les retours à risque (preuve manquante, casse coûteuse ou retours répétés) sont signalés avant l’échéance ; les demandes sûres suivent vos règles.",
+        "Signale les retours à risque avant l’échéance ; les demandes sûres suivent vos règles.",
       afterSaleGuideCta: "Examiner le 1er dossier",
       afterSaleEmptyActiveTitle:
         "Aucun dossier SAV à risque sur les 7 derniers jours — surveillance IA en direct",
@@ -362,10 +401,10 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       afterSaleEmptyViewAllBtn: "Voir tout l’historique",
       badReviewBanner:
         "{{count}} avis négatifs détectés — générez un brouillon conforme sans incitation illicite.",
-      badReviewGuideTitle: "Brouillons d’apaisement sous 24 h (aucun envoi automatique)",
+      badReviewGuideTitle: "Brouillons d’apaisement 24 h",
       badReviewGuideBadge: "Brouillons seuls · Sans envoi auto",
       badReviewGuideDesc:
-        "Sous 24 h, l’IA rédige un message courtois et conforme aux règles sans inciter à modifier l’avis. Vous validez avant tout envoi.",
+        "Rédige un message conforme sous 24 h ; rien n’est envoyé sans votre accord.",
       badReviewEmptyCleanTitle: "0 avis négatif en attente — réputation saine",
       badReviewEmptyCleanDesc:
         "Aucun avis négatif non résolu détecté. Hors boutique locale US, importez vos avis via le modèle Excel ci-dessus.",
@@ -378,9 +417,9 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       adsReadOnlyBadge: "Lecture seule stricte · Ne modifie jamais vos budgets ni enchères",
       adsDescription:
         "Connectez pour suivre le ROI réel de chaque vidéo créateur et repérer les baisses de volume.",
-      adsGuideTitle: "Diagnostic GMV Max en lecture seule & garantie budget",
+      adsGuideTitle: "Diagnostic en lecture seule",
       adsGuideDesc:
-        "L’autorisation donne un accès strictement en lecture seule aux performances 7 jours et à la synchronisation — TK Copilot ne modifie jamais budgets, enchères ou campagnes.",
+        "Analyse les performances sur 7 jours en lecture seule sans toucher budgets ni enchères.",
       adsConnectBtn: "Autoriser l’accès en lecture seule",
       adsQuickReportTitle: "Bilan 7 jours des dépenses GMV Max et santé des créas",
       adsHealthStripTitle: "Aperçu 7 jours des comptes pub et santé (Lecture seule)",
@@ -392,18 +431,29 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       knowledgeTitle: "Créez vos fiches produits en 10 secondes",
       knowledgeDescription:
         "Sélectionnez vos meilleures ventes et laissez l’IA rédiger arguments et FAQ.",
-      knowledgeGuideTitle: "Extrayez les arguments depuis vos produits synchronisés",
+      knowledgeGuideTitle: "Fiche produit en 1 clic",
       knowledgeGuideBadge: "Partagé SAV & Affiliation",
       knowledgeGuideDesc:
-        "Générez une fiche produit en 4 volets (atouts, cible, FAQ créateurs, mentions interdites) directement depuis votre catalogue connecté.",
+        "Extrait atouts, FAQ et mentions interdites directement depuis vos produits synchronisés.",
       knowledgePickProductsBtn: "Choisir des produits de la boutique",
       knowledgeGenerateBtn: "Générer les arguments avec l’IA",
-      knowledgeOneClickBtn: "Générer la 1re fiche depuis un produit synchronisé",
+      knowledgeOneClickBtn: "Générer la 1re fiche réelle depuis un produit synchronisé",
+      knowledgeOneClickDemoBtn: "Prévisualiser une fiche exemple (Démo lecture seule)",
       knowledgeOneClickGenerating: "Génération depuis le produit synchronisé...",
-      knowledgeOneClickSuccess: "Fiche créée et liée pour « {{productTitle}} ».",
+      knowledgeOneClickSuccess:
+        "Fiche « {{productTitle}} » créée et liée — active pour SAV & Affiliation.",
       knowledgeOneClickNoShop:
         "Connectez une boutique ou activez le mode démo pour générer depuis vos produits.",
       knowledgeOneClickNoProduct: "Aucun produit actif synchronisé trouvé dans la boutique.",
+      knowledgeDemoCardBadge: "Fiche démo lecture seule (Aucune boutique réelle)",
+      knowledgeDemoCardHint:
+        "Aperçu en lecture seule issu du catalogue démo. Connectez votre vraie boutique pour enregistrer et partager avec le SAV IA et l’Affiliation.",
+      knowledgeDemoConnectCta: "Connecter une vraie boutique pour activer",
+      knowledgeLiveBadge: "Active · SAV & Affiliation",
+      knowledgeSectionBenefits: "1. Atouts principaux",
+      knowledgeSectionAudience: "2. Public cible & utilisation",
+      knowledgeSectionFaq: "3. FAQ créateurs & acheteurs",
+      knowledgeSectionCompliance: "4. Mentions interdites & conformité",
       dismissGuide: "Compris, masquer",
       demoBadge: "Aperçu démo",
     },
@@ -432,10 +482,10 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
         "Produk apa di {{shopName}} dengan konversi sampel kreator terbaik bulan ini?",
       afterSaleBanner:
         "Ditemukan {{count}} pengajuan purnajual — klik Saran AI untuk melihat draf penyelesaian.",
-      afterSaleGuideTitle: "Pencegahan Risiko Tinggi AI vs Persetujuan Rutin Aman",
+      afterSaleGuideTitle: "Pencegahan Risiko AI",
       afterSaleGuideBadge: "Pemantauan Risiko AI Aktif",
       afterSaleGuideDesc:
-        "Retur berisiko tinggi (tanpa bukti foto, klaim rusak bernilai besar, atau retur berulang) ditandai sebelum tenggat; kasus aman mengikuti aturan toko.",
+        "Menandai retur berisiko sebelum tenggat; kasus aman mengikuti aturan toko.",
       afterSaleGuideCta: "Periksa Kasus Pertama",
       afterSaleEmptyActiveTitle:
         "Belum ada purnajual berisiko tinggi dalam 7 hari terakhir — AI memantau langsung",
@@ -444,10 +494,10 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       afterSaleEmptyViewAllBtn: "Lihat semua riwayat",
       badReviewBanner:
         "Ditemukan {{count}} ulasan buruk — buat draf balasan aman sesuai kebijakan platform.",
-      badReviewGuideTitle: "Draf Penanganan 24 Jam (Pratinjau Dulu, Tanpa Kirim Otomatis)",
+      badReviewGuideTitle: "Draf Penanganan 24 Jam",
       badReviewGuideBadge: "Hanya Draf · Tidak Kirim Otomatis",
       badReviewGuideDesc:
-        "Dalam 24 jam setelah ulasan buruk, AI menyusun balasan sopan dan patuh kebijakan tanpa iming-iming ubah ulasan. Anda meninjau sebelum dikirim.",
+        "Menyusun balasan patuh kebijakan dalam 24 jam; tidak terkirim sebelum Anda setujui.",
       badReviewEmptyCleanTitle: "0 ulasan buruk tertunda — reputasi toko sehat",
       badReviewEmptyCleanDesc:
         "Tidak ada ulasan negatif yang belum ditangani. Untuk toko di luar sinkronisasi API AS, impor ulasan lewat templat Excel di atas.",
@@ -460,9 +510,9 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       adsReadOnlyBadge: "Hanya Baca Ketat · Tidak pernah mengubah anggaran atau tawaran iklan Anda",
       adsDescription:
         "Hubungkan untuk melacak ROI asli tiap video kreator dan penyebab penurunan performa.",
-      adsGuideTitle: "Diagnostik GMV Max Hanya-Baca & Jaminan Keamanan Anggaran",
+      adsGuideTitle: "Diagnostik Hanya-Baca",
       adsGuideDesc:
-        "Otorisasi akun iklan hanya memberikan akses baca untuk memantau performa 7 hari, cakupan toko, dan status sinkronisasi — TK Copilot tidak pernah mengubah anggaran atau bid.",
+        "Memeriksa performa dan cakupan 7 hari tanpa pernah mengubah anggaran atau bid.",
       adsConnectBtn: "Otorisasi Akses Iklan (Hanya Baca)",
       adsQuickReportTitle: "Ringkasan 7 Hari Belanja GMV Max & Kesehatan Materi",
       adsHealthStripTitle: "Ringkasan Koneksi & Kesehatan Iklan 7 Hari (Hanya Baca)",
@@ -474,18 +524,29 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       knowledgeTitle: "Susun Pengetahuan Produk dalam 10 Detik",
       knowledgeDescription:
         "Pilih produk terlaris dari toko terhubung agar AI langsung menyusun draf poin jual dan FAQ.",
-      knowledgeGuideTitle: "Buat Kartu Poin Jual dari Produk Toko Tersinkron",
+      knowledgeGuideTitle: "Kartu Poin Jual 1 Klik",
       knowledgeGuideBadge: "Dipakai CS AI & Afiliasi",
       knowledgeGuideDesc:
-        "Ambil data produk toko langsung untuk menyusun kartu pengetahuan 4 bagian (keunggulan utama, target pembeli, FAQ kreator, batas klaim).",
+        "Ekstrak keunggulan, FAQ, dan batas klaim langsung dari produk tersinkron.",
       knowledgePickProductsBtn: "Pilih produk dari toko terhubung",
       knowledgeGenerateBtn: "Buat poin jual dengan AI",
-      knowledgeOneClickBtn: "Buat Kartu Poin Jual Pertama dari Produk Tersinkron",
+      knowledgeOneClickBtn: "Buat Kartu Poin Jual Nyata Pertama dari Produk Tersinkron",
+      knowledgeOneClickDemoBtn: "Pratinjau Kartu Sampel (Demo Hanya Baca)",
       knowledgeOneClickGenerating: "Membuat kartu dari produk tersinkron...",
-      knowledgeOneClickSuccess: "Kartu poin jual untuk “{{productTitle}}” dibuat dan ditautkan.",
+      knowledgeOneClickSuccess:
+        "Kartu “{{productTitle}}” dibuat & ditautkan — kini aktif untuk CS & Afiliasi.",
       knowledgeOneClickNoShop:
         "Hubungkan toko atau aktifkan Mode Demo terlebih dahulu untuk membuat dari produk tersinkron.",
       knowledgeOneClickNoProduct: "Belum ada produk aktif yang tersinkron di toko terhubung.",
+      knowledgeDemoCardBadge: "Kartu Demo Hanya-Baca (Belum Ada Toko Asli)",
+      knowledgeDemoCardHint:
+        "Pratinjau hanya-baca dari katalog demo. Hubungkan toko asli Anda untuk menyimpan dan memakai di CS AI & Afiliasi.",
+      knowledgeDemoConnectCta: "Hubungkan Toko Asli untuk Mengaktifkan",
+      knowledgeLiveBadge: "Aktif · CS & Afiliasi",
+      knowledgeSectionBenefits: "1. Keunggulan Utama",
+      knowledgeSectionAudience: "2. Target Pembeli & Panduan Pakai",
+      knowledgeSectionFaq: "3. FAQ Kreator & Pembeli",
+      knowledgeSectionCompliance: "4. Klaim Terlarang & Kepatuhan",
       dismissGuide: "Mengerti, sembunyikan",
       demoBadge: "Pratinjau Demo",
     },
@@ -514,10 +575,10 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
         "Quali prodotti di {{shopName}} convertono meglio dai campioni creator questo mese?",
       afterSaleBanner:
         "Trovate {{count}} richieste post-vendita — clicca Suggerimento IA per vedere la soluzione.",
-      afterSaleGuideTitle: "Intercettazione IA ad alto rischio vs approvazioni sicure",
+      afterSaleGuideTitle: "Intercettazione rischi IA",
       afterSaleGuideBadge: "Intercettazione IA attiva",
       afterSaleGuideDesc:
-        "I resi a rischio (prove mancanti, danni costosi o resi ripetuti) vengono evidenziati prima della scadenza; le richieste sicure seguono le tue regole.",
+        "Segnala i resi a rischio prima della scadenza; le richieste sicure seguono le regole.",
       afterSaleGuideCta: "Controlla la prima richiesta",
       afterSaleEmptyActiveTitle:
         "Nessun caso post-vendita ad alto rischio negli ultimi 7 giorni — monitoraggio IA attivo",
@@ -526,10 +587,10 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       afterSaleEmptyViewAllBtn: "Vedi tutto lo storico",
       badReviewBanner:
         "Trovate {{count}} recensioni negative — genera una bozza conforme alle regole della piattaforma.",
-      badReviewGuideTitle: "Bozze di recupero entro 24 ore (solo anteprima, nessun invio automatico)",
+      badReviewGuideTitle: "Bozze di recupero 24 ore",
       badReviewGuideBadge: "Solo bozze · Nessun invio automatico",
       badReviewGuideDesc:
-        "Entro 24 ore da una recensione negativa, l’IA prepara un messaggio cortese e conforme senza incentivi per modificare il voto. Approvi sempre tu.",
+        "Prepara risposte conformi entro 24 ore; nulla viene inviato senza tua approvazione.",
       badReviewEmptyCleanTitle: "0 recensioni negative in attesa — reputazione sana",
       badReviewEmptyCleanDesc:
         "Nessuna recensione negativa irrisolta. Per negozi fuori dalla sincronizzazione API US, importa le recensioni con il modello Excel qui sopra.",
@@ -542,9 +603,9 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       adsReadOnlyBadge: "Sola lettura rigorosa · Non modifica mai budget o offerte",
       adsDescription:
         "Collega per vedere il ROI reale di ogni video creator e individuare cali di spesa.",
-      adsGuideTitle: "Diagnostica GMV Max in sola lettura e garanzia sul budget",
+      adsGuideTitle: "Diagnostica in sola lettura",
       adsGuideDesc:
-        "L’autorizzazione concede un accesso rigorosamente in sola lettura per analizzare copertura e stato a 7 giorni — TK Copilot non modifica mai budget, offerte o campagne.",
+        "Analizza copertura e stato a 7 giorni in sola lettura senza toccare budget o offerte.",
       adsConnectBtn: "Autorizza accesso in sola lettura",
       adsQuickReportTitle: "Report 7 giorni spesa GMV Max e salute creatività",
       adsHealthStripTitle: "Panoramica connessione e salute Ads a 7 giorni (Sola lettura)",
@@ -556,18 +617,29 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       knowledgeTitle: "Crea la scheda prodotto in 10 secondi",
       knowledgeDescription:
         "Seleziona i bestseller dal negozio collegato e lascia che l’IA scriva vantaggi e FAQ.",
-      knowledgeGuideTitle: "Estrai punti di forza dai prodotti sincronizzati del negozio",
+      knowledgeGuideTitle: "Scheda prodotto in 1 clic",
       knowledgeGuideBadge: "Condiviso tra CS IA e Affiliazione",
       knowledgeGuideDesc:
-        "Genera una scheda prodotto in 4 sezioni (punti di forza, target, FAQ creator, limiti normativi) direttamente dai prodotti sincronizzati.",
+        "Estrai vantaggi, FAQ e limiti normativi direttamente dai prodotti sincronizzati.",
       knowledgePickProductsBtn: "Scegli prodotti dal negozio collegato",
       knowledgeGenerateBtn: "Genera punti di forza con IA",
-      knowledgeOneClickBtn: "Genera la prima scheda da un prodotto sincronizzato",
+      knowledgeOneClickBtn: "Genera la prima scheda reale da un prodotto sincronizzato",
+      knowledgeOneClickDemoBtn: "Anteprima scheda esempio (Demo sola lettura)",
       knowledgeOneClickGenerating: "Generazione dal prodotto sincronizzato...",
-      knowledgeOneClickSuccess: "Scheda creata e collegata per «{{productTitle}}».",
+      knowledgeOneClickSuccess:
+        "Scheda «{{productTitle}}» creata e collegata — ora attiva per CS e Affiliazione.",
       knowledgeOneClickNoShop:
         "Collega un negozio o attiva la modalità Demo per generare dai prodotti sincronizzati.",
       knowledgeOneClickNoProduct: "Nessun prodotto attivo sincronizzato trovato nel negozio.",
+      knowledgeDemoCardBadge: "Scheda demo sola lettura (Nessun negozio reale)",
+      knowledgeDemoCardHint:
+        "Anteprima in sola lettura dal negozio demo. Collega il tuo negozio reale per salvare e condividere con CS IA e Affiliazione.",
+      knowledgeDemoConnectCta: "Collega negozio reale per attivare",
+      knowledgeLiveBadge: "Attiva · CS e Affiliazione",
+      knowledgeSectionBenefits: "1. Punti di forza principali",
+      knowledgeSectionAudience: "2. Target e guida all’uso",
+      knowledgeSectionFaq: "3. FAQ creator e acquirenti",
+      knowledgeSectionCompliance: "4. Dichiarazioni vietate e conformità",
       dismissGuide: "Ho capito, nascondi",
       demoBadge: "Anteprima Demo",
     },
@@ -593,10 +665,10 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       chatPromptHotProducts: "เดือนนี้สินค้าใดใน {{shopName}} ที่ครีเอเตอร์นำไปปักตะกร้าขายดีที่สุด",
       afterSaleBanner:
         "พบคำขอหลังการขายรอตรวจ {{count}} รายการ — กด «คำแนะนำจาก AI» เพื่อดูแนวทางจัดการ",
-      afterSaleGuideTitle: "ระบบคัดกรองความเสี่ยงด้วย AI เทียบกับการอนุมัติเคสปกติ",
+      afterSaleGuideTitle: "คัดกรองความเสี่ยง AI",
       afterSaleGuideBadge: "AI เฝ้าระวังความเสี่ยงพร้อมใช้งาน",
       afterSaleGuideDesc:
-        "เคสคืนเงิน/คืนสินค้าที่มีความเสี่ยง (หลักฐานไม่ครบ ยอดเสียหายสูง หรือขอคืนถี่) จะถูกแจ้งเตือนก่อนหมดเวลา ส่วนเคสปกติที่ปลอดภัยจะเดินตามกฎร้าน",
+        "แจ้งเตือนเคสคืนเงินเสี่ยงสูงก่อนหมดเวลา ส่วนเคสปกติเดินตามกฎร้านอัตโนมัติ",
       afterSaleGuideCta: "ตรวจคำขอแรก",
       afterSaleEmptyActiveTitle:
         "ช่วง 7 วันที่ผ่านมาไม่มีเคสหลังการขายเสี่ยงสูงรอสกัด — AI เฝ้าติดตามแบบเรียลไทม์",
@@ -605,10 +677,10 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       afterSaleEmptyViewAllBtn: "ดูประวัติทั้งหมด",
       badReviewBanner:
         "พบรีวิวแง่ลบ {{count}} รายการ — กดสร้างร่างข้อความปลอบใจที่ปลอดภัยตามกฎแพลตฟอร์ม",
-      badReviewGuideTitle: "ร่างข้อความปลอบใจใน 24 ชม. (ดูตัวอย่างก่อน ไม่ส่งอัตโนมัติ)",
+      badReviewGuideTitle: "ร่างข้อความใน 24 ชม.",
       badReviewGuideBadge: "ร่างอย่างเดียว · ไม่ส่งอัตโนมัติ",
       badReviewGuideDesc:
-        "ภายใน 24 ชั่วโมงหลังได้รับรีวิวแง่ลบ AI จะร่างข้อความขอโทษที่สุภาพและถูกกฎโดยไม่เสนอเงินแลกแก้รีวิว คุณเป็นผู้ตรวจสอบและอนุมัติก่อนส่งทุกครั้ง",
+        "ร่างคำขอโทษที่ถูกกฎใน 24 ชม. โดยไม่เสนอเงินแก้รีวิว และไม่ส่งจนกว่าคุณจะอนุมัติ",
       badReviewEmptyCleanTitle: "ไม่มีรีวิวแง่ลบค้างจัดการ — ชื่อเสียงร้านอยู่ในเกณฑ์ดี",
       badReviewEmptyCleanDesc:
         "ยังไม่พบรีวิวแง่ลบที่ค้างแก้ไข สำหรับร้านนอกเขตซิงก์ API สหรัฐฯ สามารถนำเข้าด้วยเทมเพลต Excel ด้านบนได้ตลอดเวลา",
@@ -621,9 +693,9 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       adsReadOnlyBadge: "สิทธิ์อ่านอย่างเดียว · ไม่แก้ไขงบประมาณหรือราคาประมูลของคุณเด็ดขาด",
       adsDescription:
         "เชื่อมต่อเพื่อดู ROI จริงของวิดีโอครีเอเตอร์แต่ละชิ้นและสาเหตุที่ยอดยิงตก",
-      adsGuideTitle: "ประกาศความปลอดภัยสิทธิ์อ่านอย่างเดียวสำหรับ GMV Max",
+      adsGuideTitle: "วิเคราะห์แบบอ่านอย่างเดียว",
       adsGuideDesc:
-        "การเชื่อมต่อบัญชีโฆษณาให้สิทธิ์อ่านอย่างเดียวเพื่อดูข้อมูล 7 วัน ความครอบคลุมร้าน และสถานะการซิงก์เท่านั้น TK Copilot จะไม่แก้ไขงบ ราคาประมูล หรือปิดแคมเปญโดยพลการ",
+        "ตรวจสุขภาพแคมเปญ 7 วันแบบอ่านอย่างเดียว ไม่แก้ไขงบหรือราคาประมูลเด็ดขาด",
       adsConnectBtn: "อนุญาตสิทธิ์แบบอ่านอย่างเดียว",
       adsQuickReportTitle: "สรุปผลใช้จ่าย GMV Max และสุขภาพคลิปหลัก 7 วันล่าสุด",
       adsHealthStripTitle: "ภาพรวมการเชื่อมต่อและสุขภาพโฆษณา 7 วัน (อ่านอย่างเดียว)",
@@ -635,18 +707,29 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       knowledgeTitle: "สร้างคลังข้อมูลสินค้าใน 10 วินาที",
       knowledgeDescription:
         "เลือกสินค้าขายดีจากร้านที่เชื่อมต่อแล้ว ให้ AI ร่างจุดขายและคำถามที่พบบ่อยให้ทันที",
-      knowledgeGuideTitle: "ดึงจุดขายอัตโนมัติจากสินค้าที่ซิงก์แล้วในร้าน",
+      knowledgeGuideTitle: "สร้างการ์ดจุดขายใน 1 คลิก",
       knowledgeGuideBadge: "ใช้ร่วมกันทั้ง AI ตอบลูกค้า & ครีเอเตอร์",
       knowledgeGuideDesc:
-        "สร้างการ์ดข้อมูลสินค้า 4 ส่วน (จุดเด่น กลุ่มเป้าหมาย คำถามที่พบบ่อย และข้อห้ามในการเคลม) จากสินค้าที่ซิงก์ไว้โดยไม่ต้องพิมพ์เองทั้งหมด",
+        "ดึงจุดขาย คำถามที่พบบ่อย และข้อห้ามเคลมจากสินค้าที่ซิงก์แล้วในร้านทันที",
       knowledgePickProductsBtn: "เลือกสินค้าจากร้านที่เชื่อมต่อ",
       knowledgeGenerateBtn: "ให้ AI ร่างจุดขายสินค้า",
-      knowledgeOneClickBtn: "สร้างการ์ดจุดขายแรกจากสินค้าที่ซิงก์ในร้าน",
+      knowledgeOneClickBtn: "สร้างการ์ดจุดขายจริงแรกจากสินค้าที่ซิงก์ในร้าน",
+      knowledgeOneClickDemoBtn: "ดูตัวอย่างการ์ดจุดขาย (โหมดสาธิตอ่านอย่างเดียว)",
       knowledgeOneClickGenerating: "กำลังสร้างการ์ดจากสินค้าที่ซิงก์...",
-      knowledgeOneClickSuccess: "สร้างและเชื่อมโยงการ์ดจุดขายสำหรับ “{{productTitle}}” แล้ว",
+      knowledgeOneClickSuccess:
+        "สร้างและเชื่อมโยง “{{productTitle}}” แล้ว — ใช้งานได้ทั้ง AI ตอบลูกค้า & ครีเอเตอร์",
       knowledgeOneClickNoShop:
         "โปรดเชื่อมต่อร้านค้าหรือเปิดโหมดสาธิตก่อนสร้างจากสินค้าที่ซิงก์",
       knowledgeOneClickNoProduct: "ยังไม่พบสินค้าที่วางขายซึ่งซิงก์ไว้ในร้านของคุณ",
+      knowledgeDemoCardBadge: "การ์ดตัวอย่างแบบอ่านอย่างเดียว (ยังไม่เชื่อมร้านจริง)",
+      knowledgeDemoCardHint:
+        "นี่คือตัวอย่างแบบอ่านอย่างเดียวจากร้านสาธิต เชื่อมต่อร้านค้าจริงของคุณเพื่อบันทึกและใช้ร่วมกันใน AI ตอบลูกค้าและครีเอเตอร์",
+      knowledgeDemoConnectCta: "เชื่อมต่อร้านจริงเพื่อเปิดใช้งาน",
+      knowledgeLiveBadge: "ใช้งานอยู่ · ตอบลูกค้า & ครีเอเตอร์",
+      knowledgeSectionBenefits: "1. จุดขายหลัก",
+      knowledgeSectionAudience: "2. กลุ่มเป้าหมาย & วิธีใช้",
+      knowledgeSectionFaq: "3. คำถามที่พบบ่อยสำหรับครีเอเตอร์ & ผู้ซื้อ",
+      knowledgeSectionCompliance: "4. ข้อห้ามในการเคลม & ความปลอดภัย",
       dismissGuide: "เข้าใจแล้ว ซ่อนคำแนะนำ",
       demoBadge: "ข้อมูลตัวอย่าง",
     },

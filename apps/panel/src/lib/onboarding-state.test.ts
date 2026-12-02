@@ -4,9 +4,11 @@ import { installHost, type HostAdapter } from "../host/index.js";
 import {
   DEMO_STORE_FIXTURE,
   ONBOARDING_STATE_STORAGE_KEY,
+  addDemoCampaign,
   completeOnboardingMilestone,
   consumeOnboardingWizard,
   countCompletedMilestones,
+  disableDemoModeForRealShop,
   dismissModuleGuide,
   getOnboardingStateSnapshot,
   hydrateOnboardingState,
@@ -15,8 +17,12 @@ import {
   resetOnboardingStateForTests,
   setChecklistCollapsed,
   setChecklistDismissed,
+  setCsConfiguredSummary,
   setDemoModeActive,
+  setFirstRunModalDismissed,
+  setLastCreatedCampaignId,
   setOnboardingAutoOpened,
+  syncRealShopPresence,
   useOnboardingState,
 } from "./onboarding-state.js";
 
@@ -131,6 +137,7 @@ describe("onboarding-state", () => {
     const saved = {
       demoModeActive: true,
       onboardingAutoOpened: true,
+      firstRunModalDismissed: true,
       checklistCollapsed: true,
       checklistDismissed: false,
       milestones: {
@@ -141,6 +148,27 @@ describe("onboarding-state", () => {
       },
       pendingWizard: "chat-diagnosis",
       dismissedModuleGuides: { "product-knowledge": true, invalid: "ignored" },
+      lastCreatedCampaignId: "camp-123",
+      csConfiguredSummary: {
+        enabled: true,
+        category: "beauty",
+        refundCap: "$15",
+        launchMode: "conservative",
+        updatedAt: 1_700_000_000_000,
+      },
+      demoCampaigns: [
+        {
+          id: "demo-camp-1",
+          name: "Vitamin C Mid-tier",
+          productName: "Vitamin C Brightening Serum 30ml",
+          region: "US",
+          commissionRate: 18,
+          strategyLabel: "Balanced",
+          sendWindow: "08:00 PST",
+          createdAt: 1_700_000_000_123,
+        },
+        { id: "broken-item" },
+      ],
     };
     createMockHost({ [ONBOARDING_STATE_STORAGE_KEY]: JSON.stringify(saved) });
 
@@ -148,6 +176,7 @@ describe("onboarding-state", () => {
     expect(hydrated).toEqual({
       demoModeActive: true,
       onboardingAutoOpened: true,
+      firstRunModalDismissed: true,
       checklistCollapsed: true,
       checklistDismissed: false,
       milestones: {
@@ -158,12 +187,107 @@ describe("onboarding-state", () => {
       },
       pendingWizard: "chat-diagnosis",
       dismissedModuleGuides: { "product-knowledge": true },
+      lastCreatedCampaignId: "camp-123",
+      csConfiguredSummary: {
+        enabled: true,
+        category: "beauty",
+        refundCap: "$15",
+        launchMode: "conservative",
+        updatedAt: 1_700_000_000_000,
+      },
+      demoCampaigns: [
+        {
+          id: "demo-camp-1",
+          name: "Vitamin C Mid-tier",
+          productName: "Vitamin C Brightening Serum 30ml",
+          region: "US",
+          commissionRate: 18,
+          strategyLabel: "Balanced",
+          sendWindow: "08:00 PST",
+          createdAt: 1_700_000_000_123,
+        },
+      ],
     });
 
     resetOnboardingStateForTests();
     createMockHost({ [ONBOARDING_STATE_STORAGE_KEY]: "{not-valid-json" });
     const fallback = await hydrateOnboardingState();
     expect(fallback.demoModeActive).toBe(false);
+    expect(fallback.firstRunModalDismissed).toBe(false);
+    expect(fallback.lastCreatedCampaignId).toBeNull();
+    expect(fallback.csConfiguredSummary).toBeNull();
+    expect(fallback.demoCampaigns).toEqual([]);
+  });
+
+  it("manages v2 NUX fields and supersedes demo mode when real shops appear", () => {
+    const { settingsStore } = createMockHost();
+
+    setFirstRunModalDismissed(true);
+    setLastCreatedCampaignId("camp-real-1");
+    setCsConfiguredSummary({
+      enabled: true,
+      category: "apparel",
+      refundCap: "$30",
+      launchMode: "full_auto",
+      updatedAt: 1_700_000_001_000,
+    });
+    addDemoCampaign({
+      id: "demo-1",
+      name: "Demo Plan A",
+      productName: "Barrier Repair Gel Cream 50ml",
+      region: "US",
+      commissionRate: 15,
+      strategyLabel: "Balanced",
+      sendWindow: "08:00 PST",
+      createdAt: 1_700_000_002_000,
+    });
+    addDemoCampaign({
+      id: "demo-1",
+      name: "Demo Plan A Updated",
+      productName: "Barrier Repair Gel Cream 50ml",
+      region: "US",
+      commissionRate: 20,
+      strategyLabel: "KOC",
+      sendWindow: "08:00 PST",
+      createdAt: 1_700_000_003_000,
+    });
+
+    let snap = getOnboardingStateSnapshot();
+    expect(snap.firstRunModalDismissed).toBe(true);
+    expect(snap.lastCreatedCampaignId).toBe("camp-real-1");
+    expect(snap.csConfiguredSummary).toMatchObject({
+      enabled: true,
+      category: "apparel",
+      refundCap: "$30",
+      launchMode: "full_auto",
+    });
+    expect(snap.demoCampaigns).toHaveLength(1);
+    expect(snap.demoCampaigns[0]?.commissionRate).toBe(20);
+
+    setDemoModeActive(true);
+    expect(getOnboardingStateSnapshot().demoModeActive).toBe(true);
+
+    // No-op when hasRealShops is false
+    syncRealShopPresence(false);
+    expect(getOnboardingStateSnapshot().demoModeActive).toBe(true);
+
+    // Real shop presence supersedes demo mode and marks shopConnectedAndDiagnosed
+    syncRealShopPresence(true);
+    snap = getOnboardingStateSnapshot();
+    expect(snap.demoModeActive).toBe(false);
+    expect(snap.milestones.shopConnectedAndDiagnosed).toBe(true);
+
+    // disableDemoModeForRealShop behaves equivalently
+    setDemoModeActive(true);
+    disableDemoModeForRealShop();
+    expect(getOnboardingStateSnapshot().demoModeActive).toBe(false);
+
+    const persisted = JSON.parse(settingsStore[ONBOARDING_STATE_STORAGE_KEY]!);
+    expect(persisted.firstRunModalDismissed).toBe(true);
+    expect(persisted.lastCreatedCampaignId).toBe("camp-real-1");
+    expect(persisted.csConfiguredSummary.launchMode).toBe("full_auto");
+    expect(persisted.demoCampaigns).toHaveLength(1);
+    expect(persisted.demoModeActive).toBe(false);
   });
 
   it("exports DEMO_STORE_FIXTURE matching the product blueprint counts and hero SKUs", () => {

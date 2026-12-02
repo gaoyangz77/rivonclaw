@@ -13,14 +13,39 @@ export type OnboardingWizardTarget = "affiliate" | "cs" | "chat-diagnosis";
 
 export type OnboardingMilestones = Record<OnboardingMilestoneKey, boolean>;
 
+export type CsLaunchMode = "conservative" | "full_auto";
+
+export interface CsConfiguredSummary {
+  enabled: boolean;
+  category: string;
+  refundCap: string;
+  launchMode: CsLaunchMode;
+  updatedAt: number;
+}
+
+export interface DemoCampaignSummary {
+  id: string;
+  name: string;
+  productName: string;
+  region: string;
+  commissionRate: number;
+  strategyLabel: string;
+  sendWindow: string;
+  createdAt: number;
+}
+
 export interface OnboardingState {
   demoModeActive: boolean;
   onboardingAutoOpened: boolean;
+  firstRunModalDismissed: boolean;
   checklistCollapsed: boolean;
   checklistDismissed: boolean;
   milestones: OnboardingMilestones;
   pendingWizard: OnboardingWizardTarget | null;
   dismissedModuleGuides: Record<string, boolean>;
+  lastCreatedCampaignId: string | null;
+  csConfiguredSummary: CsConfiguredSummary | null;
+  demoCampaigns: DemoCampaignSummary[];
 }
 
 const DEFAULT_MILESTONES: OnboardingMilestones = {
@@ -34,11 +59,15 @@ function createDefaultState(): OnboardingState {
   return {
     demoModeActive: false,
     onboardingAutoOpened: false,
+    firstRunModalDismissed: false,
     checklistCollapsed: false,
     checklistDismissed: false,
     milestones: { ...DEFAULT_MILESTONES },
     pendingWizard: null,
     dismissedModuleGuides: {},
+    lastCreatedCampaignId: null,
+    csConfiguredSummary: null,
+    demoCampaigns: [],
   };
 }
 
@@ -61,6 +90,64 @@ function isWizardTarget(value: unknown): value is OnboardingWizardTarget {
   return value === "affiliate" || value === "cs" || value === "chat-diagnosis";
 }
 
+function isCsLaunchMode(value: unknown): value is CsLaunchMode {
+  return value === "conservative" || value === "full_auto";
+}
+
+function normalizeCsConfiguredSummary(raw: unknown): CsConfiguredSummary | null {
+  if (!isPlainRecord(raw)) return null;
+  if (
+    typeof raw.enabled !== "boolean" ||
+    typeof raw.category !== "string" ||
+    typeof raw.refundCap !== "string" ||
+    !isCsLaunchMode(raw.launchMode) ||
+    typeof raw.updatedAt !== "number" ||
+    !Number.isFinite(raw.updatedAt)
+  ) {
+    return null;
+  }
+  return {
+    enabled: raw.enabled,
+    category: raw.category,
+    refundCap: raw.refundCap,
+    launchMode: raw.launchMode,
+    updatedAt: raw.updatedAt,
+  };
+}
+
+function normalizeDemoCampaigns(raw: unknown): DemoCampaignSummary[] {
+  if (!Array.isArray(raw)) return [];
+  const entries: DemoCampaignSummary[] = [];
+  for (const item of raw) {
+    if (!isPlainRecord(item)) continue;
+    if (
+      typeof item.id !== "string" ||
+      typeof item.name !== "string" ||
+      typeof item.productName !== "string" ||
+      typeof item.region !== "string" ||
+      typeof item.commissionRate !== "number" ||
+      !Number.isFinite(item.commissionRate) ||
+      typeof item.strategyLabel !== "string" ||
+      typeof item.sendWindow !== "string" ||
+      typeof item.createdAt !== "number" ||
+      !Number.isFinite(item.createdAt)
+    ) {
+      continue;
+    }
+    entries.push({
+      id: item.id,
+      name: item.name,
+      productName: item.productName,
+      region: item.region,
+      commissionRate: item.commissionRate,
+      strategyLabel: item.strategyLabel,
+      sendWindow: item.sendWindow,
+      createdAt: item.createdAt,
+    });
+  }
+  return entries;
+}
+
 function normalizeState(raw: unknown): OnboardingState {
   const base = createDefaultState();
   if (!isPlainRecord(raw)) return base;
@@ -81,6 +168,8 @@ function normalizeState(raw: unknown): OnboardingState {
     demoModeActive: typeof raw.demoModeActive === "boolean" ? raw.demoModeActive : false,
     onboardingAutoOpened:
       typeof raw.onboardingAutoOpened === "boolean" ? raw.onboardingAutoOpened : false,
+    firstRunModalDismissed:
+      typeof raw.firstRunModalDismissed === "boolean" ? raw.firstRunModalDismissed : false,
     checklistCollapsed:
       typeof raw.checklistCollapsed === "boolean" ? raw.checklistCollapsed : false,
     checklistDismissed:
@@ -105,6 +194,12 @@ function normalizeState(raw: unknown): OnboardingState {
     },
     pendingWizard: isWizardTarget(raw.pendingWizard) ? raw.pendingWizard : null,
     dismissedModuleGuides,
+    lastCreatedCampaignId:
+      typeof raw.lastCreatedCampaignId === "string" && raw.lastCreatedCampaignId.length > 0
+        ? raw.lastCreatedCampaignId
+        : null,
+    csConfiguredSummary: normalizeCsConfiguredSummary(raw.csConfiguredSummary),
+    demoCampaigns: normalizeDemoCampaigns(raw.demoCampaigns),
   };
 }
 
@@ -184,6 +279,70 @@ export function setOnboardingAutoOpened(opened: boolean): OnboardingState {
     if (prev.onboardingAutoOpened === opened) return null;
     return { ...prev, onboardingAutoOpened: opened };
   });
+}
+
+export function setFirstRunModalDismissed(dismissed: boolean): OnboardingState {
+  return commitState((prev) => {
+    if (prev.firstRunModalDismissed === dismissed) return null;
+    return { ...prev, firstRunModalDismissed: dismissed };
+  });
+}
+
+export function setLastCreatedCampaignId(id: string | null): OnboardingState {
+  const normalized = id && id.trim().length > 0 ? id : null;
+  return commitState((prev) => {
+    if (prev.lastCreatedCampaignId === normalized) return null;
+    return { ...prev, lastCreatedCampaignId: normalized };
+  });
+}
+
+export function setCsConfiguredSummary(summary: CsConfiguredSummary | null): OnboardingState {
+  return commitState((prev) => {
+    const next = summary ? { ...summary } : null;
+    if (
+      prev.csConfiguredSummary === next ||
+      (prev.csConfiguredSummary &&
+        next &&
+        prev.csConfiguredSummary.enabled === next.enabled &&
+        prev.csConfiguredSummary.category === next.category &&
+        prev.csConfiguredSummary.refundCap === next.refundCap &&
+        prev.csConfiguredSummary.launchMode === next.launchMode &&
+        prev.csConfiguredSummary.updatedAt === next.updatedAt)
+    ) {
+      return null;
+    }
+    return { ...prev, csConfiguredSummary: next };
+  });
+}
+
+export function addDemoCampaign(entry: DemoCampaignSummary): OnboardingState {
+  return commitState((prev) => {
+    const existingIdx = prev.demoCampaigns.findIndex((item) => item.id === entry.id);
+    const nextDemoCampaigns =
+      existingIdx >= 0
+        ? prev.demoCampaigns.map((item, idx) => (idx === existingIdx ? { ...entry } : item))
+        : [...prev.demoCampaigns, { ...entry }];
+    return { ...prev, demoCampaigns: nextDemoCampaigns };
+  });
+}
+
+export function syncRealShopPresence(hasRealShops: boolean): OnboardingState {
+  if (!hasRealShops) return currentState;
+  return commitState((prev) => {
+    if (!prev.demoModeActive && prev.milestones.shopConnectedAndDiagnosed) return null;
+    return {
+      ...prev,
+      demoModeActive: false,
+      milestones: {
+        ...prev.milestones,
+        shopConnectedAndDiagnosed: true,
+      },
+    };
+  });
+}
+
+export function disableDemoModeForRealShop(): OnboardingState {
+  return syncRealShopPresence(true);
 }
 
 export function setChecklistCollapsed(collapsed: boolean): OnboardingState {

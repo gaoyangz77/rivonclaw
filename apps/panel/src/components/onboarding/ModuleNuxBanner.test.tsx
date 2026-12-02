@@ -93,11 +93,14 @@ describe("ModuleNuxBanner", () => {
     expect(
       screen.getByText("Connect to inspect 7-day creative health without altering budgets."),
     ).toBeTruthy();
+    expect(screen.getByTestId("module-nux-banner-ads").querySelector(".module-nux-banner-row")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Authorize Read-Only Ads Access" }));
     expect(onCtaClick).toHaveBeenCalledOnce();
 
-    fireEvent.click(screen.getByRole("button", { name: "Got it, hide guide" }));
+    const dismissButton = screen.getByRole("button", { name: "Got it, hide guide" });
+    expect(dismissButton.textContent).toBe("×");
+    fireEvent.click(dismissButton);
     expect(screen.queryByTestId("module-nux-banner-ads")).toBeNull();
     expect(getOnboardingStateSnapshot().dismissedModuleGuides.ads).toBe(true);
     expect(update).toHaveBeenCalled();
@@ -140,8 +143,9 @@ describe("ModuleNuxBanner", () => {
       />,
     );
 
-    expect(screen.getByText("差评 24 小时黄金安抚（仅写草稿，绝不擅自发送）")).toBeTruthy();
+    expect(screen.getByText("差评 24h 黄金安抚")).toBeTruthy();
     expect(screen.getByText("只出草稿 · 不自动发送")).toBeTruthy();
+    expect(screen.getByText("24 小时内生成合规安抚草稿（无返现诱导），确认后再发送。")).toBeTruthy();
     expect(screen.getByRole("button", { name: "知道了，收起提示" })).toBeTruthy();
 
     act(() => {

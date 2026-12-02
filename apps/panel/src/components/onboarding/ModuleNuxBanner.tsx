@@ -66,7 +66,7 @@ export function ModuleNuxBanner({
     >
       <TkAlert
         tone={tone}
-        title={title}
+        className="module-nux-banner-alert"
         actions={
           <div className="module-nux-banner-actions">
             {ctaLabel && onCtaClick ? (
@@ -83,20 +83,24 @@ export function ModuleNuxBanner({
             <TkButton
               variant="ghost"
               size="sm"
+              className="module-nux-banner-dismiss"
+              aria-label={resolvedDismissLabel}
+              title={resolvedDismissLabel}
               onClick={() => dismissModuleGuide(moduleKey)}
             >
-              {resolvedDismissLabel}
+              ×
             </TkButton>
           </div>
         }
       >
-        <div className="module-nux-banner-body">
+        <div className="module-nux-banner-row" title={description}>
           {badgeLabel ? (
             <TkBadge tone={badgeTone} dot>
               {badgeLabel}
             </TkBadge>
           ) : null}
-          <p className="module-nux-banner-desc">{description}</p>
+          <strong className="module-nux-banner-title">{title}</strong>
+          <span className="module-nux-banner-desc">{description}</span>
         </div>
       </TkAlert>
     </TkPanel>

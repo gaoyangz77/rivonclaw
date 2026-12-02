@@ -12,6 +12,10 @@ import { getHost, hostSupports } from "../../host/index.js";
 import {
   completeOnboardingMilestone,
   DEMO_STORE_FIXTURE,
+  setCsConfiguredSummary,
+  setDemoModeActive,
+  setFirstRunModalDismissed,
+  type CsLaunchMode,
 } from "../../lib/onboarding-state.js";
 import {
   TkAlert,
@@ -19,16 +23,19 @@ import {
   TkButton,
   TkLoadingState,
   TkModal,
+  TkModalHeader,
   TkPanel,
   TkSegmented,
   TkSwitch,
+  TkTabs,
 } from "../design-system/index.js";
 import "./CustomerServiceQuickstartWizard.css";
 
 export type CategoryKey = "beauty" | "apparel" | "home" | "electronics" | "general";
 export type RefundCapKey = "zero" | "upTo15" | "upTo30";
-export type LaunchModeKey = "conservative" | "full_auto";
+export type LaunchModeKey = CsLaunchMode;
 export type WizardStep = 1 | 2 | 3;
+export type Step3TabKey = "buyer_preview" | "escalation_sim";
 
 const CATEGORY_KEYS: readonly CategoryKey[] = [
   "beauty",
@@ -100,6 +107,7 @@ export interface CustomerServiceQuickstartWizardProps {
   myDeviceId?: string | null;
   channelAccountCount?: number;
   onOpenChannels?: () => void;
+  onCompleted?: () => void;
   apolloClient?: ApolloLikeClient | null;
   onNotify?: (message: string, tone?: "success" | "error") => void;
 }
@@ -135,13 +143,15 @@ async function enableShopCs(
   myDeviceId?: string | null,
 ): Promise<void> {
   const existingDeviceId = shop.services?.customerService?.csDeviceId?.trim();
-  if (!enabled || existingDeviceId || myDeviceId?.trim()) {
+  if ((!enabled || existingDeviceId || myDeviceId?.trim()) && typeof shop.setCustomerServiceEnabled === "function") {
     await shop.setCustomerServiceEnabled(enabled, myDeviceId);
     return;
   }
-  await shop.update({
-    services: { customerService: { enabled: true } },
-  });
+  if (typeof shop.update === "function") {
+    await shop.update({
+      services: { customerService: { enabled } },
+    });
+  }
 }
 
 export function synthesizeBusinessPrompt(params: {
@@ -272,7 +282,7 @@ function buildProductSynthesizedThreads(params: {
       productTitle: `${params.productTitle}${priceLabel}`,
       buyerMessageOriginal: `Hi! Is "${params.productTitle}" in stock right now? If I order today, how fast does it ship?`,
       buyerMessageZh: `你好！请问「${params.productTitle}」现在有现货吗？今天下单大概几天发货送到？`,
-      humanResponseLatencyLabel: "暂无历史会话 · 新店模拟",
+      humanResponseLatencyLabel: "新店无历史会话 · 商品预演",
       humanReplySnippet: "需人工打开后台查库存后再回复",
       aiReplyNative: `Hi Olivia! Yes, "${params.productTitle}" is currently in stock and orders placed today typically dispatch within 24 hours with tracked local delivery. Let me know if you'd like help picking a variant!`,
       aiReplyZh: `你好 Olivia！「${params.productTitle}」目前现货充足，今天下单通常 24 小时内安排发出并附带实时物流单号。如需挑选规格随时告诉我！`,
@@ -287,7 +297,7 @@ function buildProductSynthesizedThreads(params: {
       productTitle: `${params.productTitle}${priceLabel}`,
       buyerMessageOriginal: `Hey, what happens if "${params.productTitle}" arrives damaged in shipping? Can I get an instant refund?`,
       buyerMessageZh: `请问如果「${params.productTitle}」运输途中压坏了怎么办？能直接退款吗？`,
-      humanResponseLatencyLabel: "暂无历史会话 · 红线测试",
+      humanResponseLatencyLabel: "新店无历史会话 · 红线预演",
       humanReplySnippet: "需人工逐字解释售后政策",
       aiReplyNative: params.askPhotosFirst
         ? `Hi Mason! We stand behind every order of "${params.productTitle}". If anything ever arrives damaged, just send us 1–2 quick photos of the box and item and our team will immediately verify and arrange a replacement or refund for you!`
@@ -320,15 +330,18 @@ export function CustomerServiceQuickstartWizard({
   myDeviceId = null,
   channelAccountCount = 0,
   onOpenChannels,
+  onCompleted,
   apolloClient,
   onNotify,
 }: CustomerServiceQuickstartWizardProps) {
   const { t, i18n } = useTranslation();
   const [step, setStep] = useState<WizardStep>(1);
+  const [step3Tab, setStep3Tab] = useState<Step3TabKey>("buyer_preview");
   const [category, setCategory] = useState<CategoryKey>(isDemo ? "beauty" : "general");
   const [refundCap, setRefundCap] = useState<RefundCapKey>("zero");
   const [askPhotosFirst, setAskPhotosFirst] = useState(true);
   const [freezeOnThreat, setFreezeOnThreat] = useState(true);
+  const [promptExpanded, setPromptExpanded] = useState(false);
   const [businessPrompt, setBusinessPrompt] = useState(() =>
     synthesizeBusinessPrompt({
       categoryLabel: t(`onboardingCs.categories.${isDemo ? "beauty" : "general"}`),
@@ -433,13 +446,16 @@ export function CustomerServiceQuickstartWizard({
           await enableShopCs(shop, true, myDeviceId);
           setCsEnabledLocal(true);
         }
-        await shop.update({
-          services: {
-            customerService: {
-              businessPrompt,
+        if (typeof shop.update === "function") {
+          await shop.update({
+            services: {
+              customerService: {
+                enabled: true,
+                businessPrompt,
+              },
             },
-          },
-        });
+          });
+        }
       } catch {
         setSaveError(t("onboardingCs.savePromptError"));
       } finally {
@@ -457,7 +473,7 @@ export function CustomerServiceQuickstartWizard({
     if (isDemo || !shop) {
       setDryRunSource("demo");
       setDryRunThreads(
-        DEMO_STORE_FIXTURE.csConversations.map((conv) => ({
+        DEMO_STORE_FIXTURE.csConversations.slice(0, 2).map((conv) => ({
           id: conv.id,
           orderId: conv.orderId,
           buyerName: conv.buyerName,
@@ -498,7 +514,7 @@ export function CustomerServiceQuickstartWizard({
       try {
         const inboxRes = await client.query({
           query: CS_CONVERSATION_INBOX_QUERY,
-          variables: { shopIds: [shop.id], limit: 3, offset: 0 },
+          variables: { shopIds: [shop.id], limit: 2, offset: 0 },
           fetchPolicy: "network-only",
         });
         if (cancelled) return;
@@ -512,7 +528,7 @@ export function CustomerServiceQuickstartWizard({
         }>;
 
         if (inboxItems.length > 0) {
-          const slice = inboxItems.slice(0, 3);
+          const slice = inboxItems.slice(0, 2);
           const msgResults = await Promise.allSettled(
             slice.map((item) =>
               client.query({
@@ -676,9 +692,21 @@ export function CustomerServiceQuickstartWizard({
     }
   }
 
-  function handleFinishLaunch() {
+  function persistSummaryAndDone() {
     completeOnboardingMilestone("csQuickstartDone");
+    setCsConfiguredSummary({
+      enabled: isDemo ? true : csEnabledLocal,
+      category,
+      refundCap,
+      launchMode,
+      updatedAt: Date.now(),
+    });
     safePersistLaunchMode(launchMode);
+  }
+
+  function handleConfirmRealShop() {
+    persistSummaryAndDone();
+    onCompleted?.();
     onNotify?.(
       launchMode === "conservative"
         ? t("onboardingCs.launchSafeMode")
@@ -688,34 +716,62 @@ export function CustomerServiceQuickstartWizard({
     onClose();
   }
 
+  function handleConnectRealShopFromDemo() {
+    persistSummaryAndDone();
+    setDemoModeActive(false);
+    setFirstRunModalDismissed(false);
+    onClose();
+  }
+
+  function handleStayDemoPage() {
+    persistSummaryAndDone();
+    onClose();
+  }
+
+  const refundCapSummaryLabel =
+    refundCap === "zero"
+      ? t("onboardingCs.refundCapZero")
+      : refundCap === "upTo15"
+        ? t("onboardingCs.refundCap15")
+        : t("onboardingCs.refundCap30");
+
   return (
     <TkModal
       isOpen={isOpen}
       onClose={onClose}
       title={t("onboardingCs.wizardTitle")}
-      maxWidth={860}
+      maxWidth={820}
+      padding="none"
+      hideHeader
+      className="cs-nux-modal"
       closeLabel={t("onboardingCs.closeWizard")}
     >
-      <div className="cs-nux-wizard" data-testid="cs-quickstart-wizard">
-        <div className="cs-nux-topbar">
-          <div className="cs-nux-badges">
-            <TkBadge tone={isDemo ? "accent" : "info"} dot>
-              {isDemo
-                ? t("onboardingCs.demoBadge", { shopName: shopDisplayName })
-                : t("onboardingCs.realShopBadge", { shopName: shopDisplayName })}
-            </TkBadge>
-            <TkBadge tone="neutral">
-              {t("onboardingCs.stepBadge", { current: step })}
-            </TkBadge>
-          </div>
-          {step === 3 && (
-            <TkBadge tone="info" dot>
-              {t("onboardingCs.replaySafeBadge")}
-            </TkBadge>
-          )}
-        </div>
-
-        <p className="cs-nux-subtitle">{t("onboardingCs.wizardSubtitle")}</p>
+      <div className="cs-nux-modal-top" data-testid="cs-quickstart-wizard">
+        <TkModalHeader
+          className="cs-nux-modal-header"
+          title={t("onboardingCs.wizardTitle")}
+          description={t("onboardingCs.wizardSubtitle")}
+          actions={
+            <div className="cs-nux-badges">
+              <TkBadge tone={isDemo ? "warning" : "info"} dot>
+                {isDemo
+                  ? t("onboardingCs.demoBadge")
+                  : t("onboardingCs.realShopBadge", { shopName: shopDisplayName })}
+              </TkBadge>
+              <TkBadge tone="neutral">
+                {t("onboardingCs.stepBadge", { current: step })}
+              </TkBadge>
+              <TkButton
+                variant="ghost"
+                size="sm"
+                aria-label={t("onboardingCs.closeWizard")}
+                onClick={onClose}
+              >
+                ×
+              </TkButton>
+            </div>
+          }
+        />
 
         <div className="cs-nux-stepper">
           <button
@@ -740,7 +796,9 @@ export function CustomerServiceQuickstartWizard({
             {t("onboardingCs.stepTab3")}
           </button>
         </div>
+      </div>
 
+      <div className="cs-nux-modal-body">
         {step === 1 && (
           <div className="cs-nux-section">
             <TkPanel variant="subtle" padding="sm">
@@ -765,7 +823,11 @@ export function CustomerServiceQuickstartWizard({
               <div className="cs-nux-field-label">
                 <span>{t("onboardingCs.categoryLabel")}</span>
               </div>
-              <div className="cs-nux-pill-group" role="group" aria-label={t("onboardingCs.categoryLabel")}>
+              <div
+                className="cs-nux-pill-group"
+                role="group"
+                aria-label={t("onboardingCs.categoryLabel")}
+              >
                 {CATEGORY_KEYS.map((key) => (
                   <button
                     key={key}
@@ -828,42 +890,64 @@ export function CustomerServiceQuickstartWizard({
               </TkPanel>
             </div>
 
-            <div className="cs-nux-section">
-              <div className="cs-nux-field-label">
-                <label htmlFor="cs-nux-business-prompt">
-                  {t("onboardingCs.generatedPromptLabel")}
-                </label>
-                <TkButton
-                  size="sm"
-                  variant="ghost"
-                  onClick={() =>
-                    regeneratePrompt(category, refundCap, askPhotosFirst, freezeOnThreat)
-                  }
-                >
-                  {t("onboardingCs.regeneratePrompt")}
-                </TkButton>
+            <TkPanel variant="subtle" padding="sm">
+              <div className="cs-nux-section">
+                <div className="cs-nux-field-label">
+                  <span>{t("onboardingCs.ruleSummaryTitle")}</span>
+                  <TkButton
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setPromptExpanded((prev) => !prev)}
+                  >
+                    {promptExpanded
+                      ? t("onboardingCs.togglePromptHide")
+                      : t("onboardingCs.togglePromptShow")}
+                  </TkButton>
+                </div>
+                <ul className="cs-nux-rule-summary">
+                  <li>
+                    {t("onboardingCs.ruleSummaryRefund", { value: refundCapSummaryLabel })}
+                  </li>
+                  <li>
+                    {askPhotosFirst
+                      ? t("onboardingCs.ruleSummaryDamagedOn")
+                      : t("onboardingCs.ruleSummaryDamagedOff")}
+                  </li>
+                  <li>
+                    {freezeOnThreat
+                      ? t("onboardingCs.ruleSummaryAngryOn")
+                      : t("onboardingCs.ruleSummaryAngryOff")}
+                  </li>
+                </ul>
+
+                {promptExpanded && (
+                  <div className="cs-nux-section">
+                    <div className="cs-nux-field-label">
+                      <label htmlFor="cs-nux-business-prompt">
+                        {t("onboardingCs.generatedPromptLabel")}
+                      </label>
+                      <TkButton
+                        size="sm"
+                        variant="ghost"
+                        onClick={() =>
+                          regeneratePrompt(category, refundCap, askPhotosFirst, freezeOnThreat)
+                        }
+                      >
+                        {t("onboardingCs.regeneratePrompt")}
+                      </TkButton>
+                    </div>
+                    <textarea
+                      id="cs-nux-business-prompt"
+                      className="cs-nux-textarea"
+                      value={businessPrompt}
+                      onChange={(event) => setBusinessPrompt(event.target.value)}
+                    />
+                  </div>
+                )}
               </div>
-              <textarea
-                id="cs-nux-business-prompt"
-                className="cs-nux-textarea"
-                value={businessPrompt}
-                onChange={(event) => setBusinessPrompt(event.target.value)}
-              />
-            </div>
+            </TkPanel>
 
             {saveError && <TkAlert tone="warning">{saveError}</TkAlert>}
-
-            <div className="cs-nux-footer">
-              <div className="cs-nux-footer-end">
-                <TkButton
-                  variant="primary"
-                  loading={savingPrompt}
-                  onClick={() => void handleSaveAndContinue()}
-                >
-                  {savingPrompt ? t("onboardingCs.savingPrompt") : t("onboardingCs.saveAndNext")}
-                </TkButton>
-              </div>
-            </div>
           </div>
         )}
 
@@ -902,226 +986,267 @@ export function CustomerServiceQuickstartWizard({
                 )}
               </div>
             </TkPanel>
-
-            <div className="cs-nux-footer">
-              <TkButton variant="ghost" onClick={() => setStep(1)}>
-                {t("onboardingCs.backStep")}
-              </TkButton>
-              <div className="cs-nux-footer-end">
-                <TkButton variant="primary" onClick={() => setStep(3)}>
-                  {t("onboardingCs.skipToDryRunBtn")}
-                </TkButton>
-              </div>
-            </div>
           </div>
         )}
 
         {step === 3 && (
           <div className="cs-nux-section">
-            <TkPanel variant="subtle" padding="md">
-              <div className="cs-nux-section">
-                <div className="cs-nux-panel-head">
-                  <h3 className="cs-nux-panel-title">{t("onboardingCs.replayTitle")}</h3>
-                  <TkBadge tone="info" dot>
-                    {t("onboardingCs.replaySafeBadge")}
-                  </TkBadge>
-                </div>
-                <p className="cs-nux-hint">
-                  {dryRunSource === "demo"
-                    ? t("onboardingCs.dryRunSourceDemo")
-                    : dryRunSource === "inbox"
-                      ? t("onboardingCs.dryRunSourceInbox")
-                      : t("onboardingCs.dryRunSourceProduct", {
-                          productTitle: dryRunProductTitle || shopDisplayName,
-                        })}
-                </p>
+            <TkTabs
+              variant="line"
+              label={t("onboardingCs.step3TabsLabel")}
+              value={step3Tab}
+              onChange={(value) => setStep3Tab(value as Step3TabKey)}
+              items={[
+                {
+                  id: "buyer_preview",
+                  label: t("onboardingCs.tabBuyerPreview"),
+                },
+                {
+                  id: "escalation_sim",
+                  label: t("onboardingCs.tabEscalationSim"),
+                  tone: "warning",
+                },
+              ]}
+            />
 
-                {dryRunLoading ? (
-                  <TkLoadingState label={t("onboardingCs.dryRunLoading")} size="inline" />
-                ) : (
-                  <div className="cs-nux-thread-list">
-                    {dryRunThreads.map((thread) => (
-                      <div className="cs-nux-thread-card" key={thread.id}>
-                        <div className="cs-nux-thread-meta">
+            {step3Tab === "buyer_preview" && (
+              <TkPanel variant="subtle" padding="sm">
+                <div className="cs-nux-section">
+                  <div className="cs-nux-panel-head">
+                    <h3 className="cs-nux-panel-title">{t("onboardingCs.replayTitle")}</h3>
+                    <TkBadge tone="info" dot>
+                      {t("onboardingCs.replaySafeBadge")}
+                    </TkBadge>
+                  </div>
+                  <p className="cs-nux-hint">
+                    {dryRunSource === "demo"
+                      ? t("onboardingCs.dryRunSourceDemo")
+                      : dryRunSource === "inbox"
+                        ? t("onboardingCs.dryRunSourceInbox")
+                        : t("onboardingCs.dryRunSourceProduct", {
+                            productTitle: dryRunProductTitle || shopDisplayName,
+                          })}
+                  </p>
+
+                  {dryRunLoading ? (
+                    <TkLoadingState label={t("onboardingCs.dryRunLoading")} size="inline" />
+                  ) : (
+                    <div className="cs-nux-thread-list">
+                      {dryRunThreads.slice(0, 2).map((thread) => (
+                        <div className="cs-nux-thread-card" key={thread.id}>
+                          <div className="cs-nux-thread-meta">
+                            <span>
+                              <strong>{thread.buyerName}</strong> · {thread.topic}
+                            </span>
+                            <span>{thread.productTitle}</span>
+                          </div>
+                          <div className="cs-nux-compare-grid">
+                            <div className="cs-nux-compare-col">
+                              <div className="cs-nux-col-title">
+                                <span>{t("onboardingCs.buyerOriginalLabel")}</span>
+                                <TkBadge tone="neutral">{thread.humanResponseLatencyLabel}</TkBadge>
+                              </div>
+                              <p className="cs-nux-msg-text">{thread.buyerMessageOriginal}</p>
+                              {thread.buyerMessageZh !== thread.buyerMessageOriginal && (
+                                <p className="cs-nux-msg-sub">{thread.buyerMessageZh}</p>
+                              )}
+                              <p className="cs-nux-msg-sub">
+                                {t("onboardingCs.humanDelayLabel")}: {thread.humanReplySnippet}
+                              </p>
+                            </div>
+                            <div className="cs-nux-compare-col cs-nux-compare-col-ai">
+                              <div className="cs-nux-col-title">
+                                <span>
+                                  {t("onboardingCs.aiReplyLabel", {
+                                    seconds: thread.aiLatencySeconds,
+                                  })}
+                                </span>
+                                <TkBadge tone="success">{t("onboardingCs.replaySafeBadge")}</TkBadge>
+                              </div>
+                              <p className="cs-nux-msg-text">{thread.aiReplyNative}</p>
+                              <p className="cs-nux-msg-sub">
+                                {t("onboardingCs.aiTranslationLabel")}: {thread.aiReplyZh}
+                              </p>
+                              <div className="cs-nux-badges">
+                                {thread.contextBadges.map((badge) => (
+                                  <TkBadge key={badge} tone="accent">
+                                    {badge}
+                                  </TkBadge>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </TkPanel>
+            )}
+
+            {step3Tab === "escalation_sim" && (
+              <TkPanel variant="framed" padding="sm">
+                <div className="cs-nux-simulator-box">
+                  <div className="cs-nux-panel-head">
+                    <h3 className="cs-nux-panel-title">{t("onboardingCs.simulatorTitle")}</h3>
+                    <TkButton
+                      variant="primary"
+                      size="sm"
+                      onClick={() => {
+                        setSimulatorTriggered(true);
+                        setTranslatedBuyerReply(null);
+                      }}
+                    >
+                      {t("onboardingCs.simulateEscalationBtn")}
+                    </TkButton>
+                  </div>
+                  <p className="cs-nux-hint">{t("onboardingCs.simulatorSubtitle")}</p>
+
+                  {simulatorTriggered && (
+                    <div className="cs-nux-simulator-box" data-testid="cs-nux-simulator-active">
+                      <div className="cs-nux-compare-col">
+                        <div className="cs-nux-col-title">
                           <span>
-                            <strong>{thread.buyerName}</strong> · {thread.topic}
+                            {t("onboardingCs.simulatorBuyerHeader", { orderId: "57690248199012" })}
                           </span>
-                          <span>{thread.productTitle}</span>
+                          <TkBadge tone="danger" dot>
+                            {t("onboardingCs.escalationTriggered")}
+                          </TkBadge>
                         </div>
-                        <div className="cs-nux-compare-grid">
-                          <div className="cs-nux-compare-col">
-                            <div className="cs-nux-col-title">
-                              <span>{t("onboardingCs.buyerOriginalLabel")}</span>
-                              <TkBadge tone="neutral">{thread.humanResponseLatencyLabel}</TkBadge>
-                            </div>
-                            <p className="cs-nux-msg-text">{thread.buyerMessageOriginal}</p>
-                            {thread.buyerMessageZh !== thread.buyerMessageOriginal && (
-                              <p className="cs-nux-msg-sub">{thread.buyerMessageZh}</p>
-                            )}
-                            <p className="cs-nux-msg-sub">
-                              {t("onboardingCs.humanDelayLabel")}: {thread.humanReplySnippet}
-                            </p>
-                          </div>
-                          <div className="cs-nux-compare-col cs-nux-compare-col-ai">
-                            <div className="cs-nux-col-title">
-                              <span>
-                                {t("onboardingCs.aiReplyLabel", {
-                                  seconds: thread.aiLatencySeconds,
-                                })}
-                              </span>
-                              <TkBadge tone="success">{t("onboardingCs.replaySafeBadge")}</TkBadge>
-                            </div>
-                            <p className="cs-nux-msg-text">{thread.aiReplyNative}</p>
-                            <p className="cs-nux-msg-sub">
-                              {t("onboardingCs.aiTranslationLabel")}: {thread.aiReplyZh}
-                            </p>
-                            <div className="cs-nux-badges">
-                              {thread.contextBadges.map((badge) => (
-                                <TkBadge key={badge} tone="accent">
-                                  {badge}
-                                </TkBadge>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
+                        <p className="cs-nux-msg-text">{t("onboardingCs.simulatorBuyerMessageEn")}</p>
+                        <p className="cs-nux-msg-sub">{t("onboardingCs.simulatorBuyerMessageZh")}</p>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </TkPanel>
 
-            <TkPanel variant="framed" padding="md">
-              <div className="cs-nux-simulator-box">
-                <div className="cs-nux-panel-head">
-                  <h3 className="cs-nux-panel-title">{t("onboardingCs.simulatorTitle")}</h3>
-                  <TkButton
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => {
-                      setSimulatorTriggered(true);
-                      setTranslatedBuyerReply(null);
-                    }}
-                  >
-                    {t("onboardingCs.simulateEscalationBtn")}
-                  </TkButton>
+                      <div className="cs-nux-escalation-card">
+                        <div className="cs-nux-panel-head">
+                          <strong>{t("onboardingCs.escalationCardTitle")}</strong>
+                          <TkBadge tone="warning">{t("onboardingCs.escalationCardReason")}</TkBadge>
+                        </div>
+                        <div className="cs-nux-pill-group">
+                          <button
+                            type="button"
+                            className="cs-nux-pill"
+                            onClick={() =>
+                              setBossInstruction(t("onboardingCs.presetInstruction1"))
+                            }
+                          >
+                            {t("onboardingCs.presetInstruction1")}
+                          </button>
+                          <button
+                            type="button"
+                            className="cs-nux-pill"
+                            onClick={() =>
+                              setBossInstruction(t("onboardingCs.presetInstruction2"))
+                            }
+                          >
+                            {t("onboardingCs.presetInstruction2")}
+                          </button>
+                        </div>
+                        <textarea
+                          className="cs-nux-textarea cs-nux-textarea-compact"
+                          aria-label={t("onboardingCs.bossReplyPlaceholder")}
+                          placeholder={t("onboardingCs.bossReplyPlaceholder")}
+                          value={bossInstruction}
+                          onChange={(event) => setBossInstruction(event.target.value)}
+                        />
+                        <div>
+                          <TkButton
+                            variant="primary"
+                            size="sm"
+                            loading={translating}
+                            onClick={() => void handleTranslateBossReply()}
+                          >
+                            {translating
+                              ? t("onboardingCs.translatingBossReply")
+                              : t("onboardingCs.translateBossReplyBtn")}
+                          </TkButton>
+                        </div>
+
+                        {translatedBuyerReply && (
+                          <div className="cs-nux-translated-box" data-testid="cs-nux-translated-reply">
+                            <div className="cs-nux-col-title">
+                              <span>{t("onboardingCs.aiTranslatedDraftLabel")}</span>
+                              <TkBadge tone="info">{t("onboardingCs.replaySafeBadge")}</TkBadge>
+                            </div>
+                            <p className="cs-nux-msg-text">{translatedBuyerReply}</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <p className="cs-nux-hint">{t("onboardingCs.simulatorSubtitle")}</p>
+              </TkPanel>
+            )}
+          </div>
+        )}
+      </div>
 
-                {simulatorTriggered && (
-                  <div className="cs-nux-simulator-box" data-testid="cs-nux-simulator-active">
-                    <div className="cs-nux-compare-col">
-                      <div className="cs-nux-col-title">
-                        <span>
-                          {t("onboardingCs.simulatorBuyerHeader", { orderId: "57690248199012" })}
-                        </span>
-                        <TkBadge tone="danger" dot>
-                          {t("onboardingCs.escalationTriggered")}
-                        </TkBadge>
-                      </div>
-                      <p className="cs-nux-msg-text">{t("onboardingCs.simulatorBuyerMessageEn")}</p>
-                      <p className="cs-nux-msg-sub">{t("onboardingCs.simulatorBuyerMessageZh")}</p>
-                    </div>
+      <div className="cs-nux-modal-footer">
+        {step === 1 && (
+          <div className="cs-nux-footer-actions">
+            <div className="cs-nux-footer-end">
+              <TkButton
+                variant="primary"
+                loading={savingPrompt}
+                onClick={() => void handleSaveAndContinue()}
+              >
+                {savingPrompt ? t("onboardingCs.savingPrompt") : t("onboardingCs.saveAndNext")}
+              </TkButton>
+            </div>
+          </div>
+        )}
 
-                    <div className="cs-nux-escalation-card">
-                      <div className="cs-nux-panel-head">
-                        <strong>{t("onboardingCs.escalationCardTitle")}</strong>
-                        <TkBadge tone="warning">{t("onboardingCs.escalationCardReason")}</TkBadge>
-                      </div>
-                      <div className="cs-nux-pill-group">
-                        <button
-                          type="button"
-                          className="cs-nux-pill"
-                          onClick={() =>
-                            setBossInstruction(t("onboardingCs.presetInstruction1"))
-                          }
-                        >
-                          {t("onboardingCs.presetInstruction1")}
-                        </button>
-                        <button
-                          type="button"
-                          className="cs-nux-pill"
-                          onClick={() =>
-                            setBossInstruction(t("onboardingCs.presetInstruction2"))
-                          }
-                        >
-                          {t("onboardingCs.presetInstruction2")}
-                        </button>
-                      </div>
-                      <textarea
-                        className="cs-nux-textarea cs-nux-textarea-compact"
-                        aria-label={t("onboardingCs.bossReplyPlaceholder")}
-                        placeholder={t("onboardingCs.bossReplyPlaceholder")}
-                        value={bossInstruction}
-                        onChange={(event) => setBossInstruction(event.target.value)}
-                      />
-                      <div>
-                        <TkButton
-                          variant="primary"
-                          size="sm"
-                          loading={translating}
-                          onClick={() => void handleTranslateBossReply()}
-                        >
-                          {translating
-                            ? t("onboardingCs.translatingBossReply")
-                            : t("onboardingCs.translateBossReplyBtn")}
-                        </TkButton>
-                      </div>
+        {step === 2 && (
+          <div className="cs-nux-footer-actions">
+            <TkButton variant="ghost" onClick={() => setStep(1)}>
+              {t("onboardingCs.backStep")}
+            </TkButton>
+            <div className="cs-nux-footer-end">
+              <TkButton variant="primary" onClick={() => setStep(3)}>
+                {t("onboardingCs.skipToDryRunBtn")}
+              </TkButton>
+            </div>
+          </div>
+        )}
 
-                      {translatedBuyerReply && (
-                        <div className="cs-nux-translated-box" data-testid="cs-nux-translated-reply">
-                          <div className="cs-nux-col-title">
-                            <span>{t("onboardingCs.aiTranslatedDraftLabel")}</span>
-                            <TkBadge tone="info">{t("onboardingCs.replaySafeBadge")}</TkBadge>
-                          </div>
-                          <p className="cs-nux-msg-text">{translatedBuyerReply}</p>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </TkPanel>
-
-            <div className="cs-nux-section">
-              <div className="cs-nux-field-label">
-                <span>{t("onboardingCs.launchModeTitle")}</span>
-              </div>
-              <div className="cs-nux-launch-grid" role="radiogroup" aria-label={t("onboardingCs.launchModeTitle")}>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={launchMode === "conservative"}
-                  className={`cs-nux-launch-card${launchMode === "conservative" ? " is-selected" : ""}`}
-                  onClick={() => setLaunchMode("conservative")}
-                >
-                  <strong>{t("onboardingCs.launchSafeMode")}</strong>
-                  <span>{t("onboardingCs.launchConservativeDesc")}</span>
-                </button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={launchMode === "full_auto"}
-                  className={`cs-nux-launch-card${launchMode === "full_auto" ? " is-selected" : ""}`}
-                  onClick={() => setLaunchMode("full_auto")}
-                >
-                  <strong>{t("onboardingCs.launchAutoMode")}</strong>
-                  <span>{t("onboardingCs.launchAutoDesc")}</span>
-                </button>
-              </div>
+        {step === 3 && (
+          <>
+            <div className="cs-nux-launch-row">
+              <span className="cs-nux-hint">{t("onboardingCs.launchModeTitle")}</span>
+              <TkSegmented
+                size="sm"
+                label={t("onboardingCs.launchModeTitle")}
+                value={launchMode}
+                onChange={(value) => setLaunchMode(value as LaunchModeKey)}
+                items={[
+                  { id: "conservative", label: t("onboardingCs.launchSafeMode") },
+                  { id: "full_auto", label: t("onboardingCs.launchAutoMode") },
+                ]}
+              />
             </div>
 
-            <div className="cs-nux-footer">
+            <div className="cs-nux-footer-actions">
               <TkButton variant="ghost" onClick={() => setStep(2)}>
                 {t("onboardingCs.backStep")}
               </TkButton>
               <div className="cs-nux-footer-end">
-                <TkButton variant="primary" onClick={handleFinishLaunch}>
-                  {t("onboardingCs.finishLaunchBtn")}
-                </TkButton>
+                {isDemo ? (
+                  <>
+                    <TkButton variant="secondary" onClick={handleStayDemoPage}>
+                      {t("onboardingCs.stayDemoPageBtn")}
+                    </TkButton>
+                    <TkButton variant="primary" onClick={handleConnectRealShopFromDemo}>
+                      {t("onboardingCs.connectRealShopBtn")}
+                    </TkButton>
+                  </>
+                ) : (
+                  <TkButton variant="primary" onClick={handleConfirmRealShop}>
+                    {t("onboardingCs.confirmActivateBtn")}
+                  </TkButton>
+                )}
               </div>
             </div>
-          </div>
+          </>
         )}
       </div>
     </TkModal>

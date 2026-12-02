@@ -47,6 +47,10 @@ import { AffiliateQuickstartWizard } from "../../components/onboarding/Affiliate
 import {
   consumeOnboardingWizard,
   dismissModuleGuide,
+  setDemoModeActive,
+  setFirstRunModalDismissed,
+  setLastCreatedCampaignId,
+  syncRealShopPresence,
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
 import { hostSupports } from "../../host/index.js";
@@ -619,6 +623,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const entityStore = useEntityStore();
   const [myDeviceId, setMyDeviceId] = useState<string | null>(null);
   const [quickstartOpen, setQuickstartOpen] = useState(false);
+  const autoOpenedEmptyShopRef = useRef(false);
   const [wizardOpen, setWizardOpen] = useState(false);
 
   let csBridgeSupported = false;
@@ -1012,6 +1017,40 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       shop.platform === GQL.ShopPlatform.TiktokShop &&
       shop.authStatus === GQL.ShopAuthStatus.Authorized,
   );
+
+  useEffect(() => {
+    if (!shopsQuery.loading && shops.length > 0) {
+      syncRealShopPresence(true);
+    }
+  }, [shops.length, shopsQuery.loading]);
+
+  useEffect(() => {
+    if (
+      autoOpenedEmptyShopRef.current ||
+      shopsQuery.loading ||
+      campaignsQuery.loading ||
+      campaignPortfolioQuery.loading
+    ) {
+      return;
+    }
+    if (
+      shops.length > 0 &&
+      campaignPortfolio.length === 0 &&
+      !onboardingState.milestones.affiliateQuickstartDone &&
+      !onboardingState.dismissedModuleGuides.affiliate
+    ) {
+      autoOpenedEmptyShopRef.current = true;
+      setQuickstartOpen(true);
+    }
+  }, [
+    campaignPortfolio.length,
+    campaignPortfolioQuery.loading,
+    campaignsQuery.loading,
+    onboardingState.dismissedModuleGuides.affiliate,
+    onboardingState.milestones.affiliateQuickstartDone,
+    shops.length,
+    shopsQuery.loading,
+  ]);
   const selectedShop = shops.find((shop) => shop.id === form.shopId);
   const selectedCampaignShop = shops.find((shop) => shop.id === selectedCampaign?.shopId);
   const selectedCampaignShopLabel = campaignShopDisplayName(
@@ -1672,15 +1711,25 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     void executeDeleteDraftCampaign(pending.campaignId);
   };
 
+  const showDemoCampaigns =
+    onboardingState.demoModeActive &&
+    shops.length === 0 &&
+    onboardingState.demoCampaigns.length > 0;
   const activeCampaigns = campaignPortfolio.filter(
     (campaign) => campaign.status === GQL.AffiliateCampaignStatus.Active,
   );
-  const activeCount = activeCampaigns.length;
-  const activeShopCount = countDistinctActiveCampaignShops(activeCampaigns);
-  const dailyTargetTotal = activeCampaigns.reduce(
-    (sum, campaign) => sum + campaign.dailyOutreachTarget,
-    0,
-  );
+  const activeCount = showDemoCampaigns
+    ? onboardingState.demoCampaigns.length
+    : activeCampaigns.length;
+  const activeShopCount = showDemoCampaigns
+    ? 1
+    : countDistinctActiveCampaignShops(activeCampaigns);
+  const dailyTargetTotal = showDemoCampaigns
+    ? onboardingState.demoCampaigns.length * 30
+    : activeCampaigns.reduce(
+        (sum, campaign) => sum + campaign.dailyOutreachTarget,
+        0,
+      );
 
   const creatorStatesNextCursor = activeCreatorStatePageBuffer.nextCursor;
   const loadMoreCreatorStates = async () => {
@@ -1993,6 +2042,55 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         >
           <LoadingSpinner variant="page" />
         </TkPanel>
+      ) : campaignPortfolio.length === 0 && showDemoCampaigns ? (
+        <TkPanel
+          as="section"
+          padding="none"
+          clip
+          className="affiliate-campaign-directory"
+          data-tutorial-id="affiliate-campaign-directory"
+        >
+          <TkPanelHeader
+            headingLevel={2}
+            title={t("onboardingAffiliate.demoPageSectionTitle")}
+            actions={
+              <div className="affiliate-quickstart-badge-row">
+                <TkBadge tone="warning">{t("onboardingAffiliate.demoPageSectionBadge")}</TkBadge>
+                <TkButton
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    setDemoModeActive(false);
+                    setFirstRunModalDismissed(false);
+                  }}
+                >
+                  {t("onboardingAffiliate.demoPageConnectCta")}
+                </TkButton>
+              </div>
+            }
+          />
+          <TkPanelBody padding="md">
+            <div className="affiliate-quickstart-demo-cards">
+              {onboardingState.demoCampaigns.map((demo) => (
+                <div key={demo.id} className="affiliate-quickstart-demo-card">
+                  <div className="affiliate-quickstart-creator-top">
+                    <div className="affiliate-quickstart-creator-name">
+                      <strong>{demo.name}</strong>
+                      <small>{demo.productName}</small>
+                    </div>
+                    <TkBadge tone="warning">{t("onboardingAffiliate.demoPageSectionBadge")}</TkBadge>
+                  </div>
+                  <div className="affiliate-quickstart-metrics-row">
+                    <span>{demo.region}</span>
+                    <span>{demo.commissionRate}%</span>
+                    <span>{demo.strategyLabel}</span>
+                  </div>
+                  <p className="affiliate-quickstart-reason">{demo.sendWindow}</p>
+                </div>
+              ))}
+            </div>
+          </TkPanelBody>
+        </TkPanel>
       ) : campaignPortfolio.length === 0 ? (
         <section
           className="affiliate-campaign-empty"
@@ -2093,10 +2191,12 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   const campaignShop = shops.find((shop) => shop.id === campaign.shopId);
                   const campaignShopLabel = campaignShopDisplayName(campaignShop, campaign.shopId);
                   const campaignProductTitle = campaign.productSnapshot?.title?.trim() ?? "";
+                  const isJustCreated = onboardingState.lastCreatedCampaignId === campaign.id;
                   return (
                     <TkInteractiveTableRow
                       key={campaign.id}
                       data-tutorial-id="affiliate-campaign-item"
+                      className={isJustCreated ? "affiliate-quickstart-row-highlight" : undefined}
                       onActivate={() => setSelectedCampaignId(campaign.id)}
                     >
                       <td>
@@ -2105,7 +2205,14 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                             className={`affiliate-campaign-status-dot is-${campaign.status.toLowerCase()}`}
                           />
                           <div>
-                            <strong>{campaign.name}</strong>
+                            <div className="affiliate-quickstart-badge-row">
+                              <strong>{campaign.name}</strong>
+                              {isJustCreated && (
+                                <TkBadge tone="success">
+                                  {t("onboardingAffiliate.justCreatedBadge")}
+                                </TkBadge>
+                              )}
+                            </div>
                             <small>
                               {t("ecommerce.affiliateCampaign.templateVersion", {
                                 version: campaign.templateVersion,
@@ -4344,7 +4451,8 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             ""
           }
           onCampaignCreated={(campaignId) => {
-            setSelectedCampaignId(campaignId);
+            setLastCreatedCampaignId(campaignId);
+            setCampaignPage(1);
             void Promise.all([campaignsQuery.refetch(), campaignPortfolioQuery.refetch()]);
           }}
           onClose={() => setQuickstartOpen(false)}

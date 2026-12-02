@@ -36,7 +36,10 @@ import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useRuntimeStatus } from "../../store/RuntimeStatusProvider.js";
 import {
   consumeOnboardingWizard,
+  DEMO_STORE_FIXTURE,
   dismissModuleGuide,
+  setDemoModeActive,
+  setFirstRunModalDismissed,
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
 import {
@@ -67,6 +70,7 @@ import {
   EscalationStateBadge,
 } from "./components/CustomerServiceConversationRow.js";
 import {
+  TkBadge,
   TkButton,
   TkPageFrame,
   TkPageHeader,
@@ -211,6 +215,10 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
   const onboardingState = useOnboardingState();
   const workspace = entityStore.customerServiceWorkspace;
   const [quickstartOpen, setQuickstartOpen] = useState(false);
+  const [selectedDemoThreadId, setSelectedDemoThreadId] = useState(
+    DEMO_STORE_FIXTURE.csConversations[0]?.id ?? "",
+  );
+  const autoOpenedQuickstartRef = useRef(false);
   const [conversationDetailsOpen, setConversationDetailsOpen] = useState(false);
   const [openConversationOrderKey, setOpenConversationOrderKey] = useState<string | null>(null);
   const conversationOrderOpen =
@@ -257,11 +265,30 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
     ((entityStore as { channelAccounts?: unknown[] }).channelAccounts ?? []).length;
 
   useEffect(() => {
-    if (onboardingState.pendingWizard !== "cs") return;
-    if (consumeOnboardingWizard("cs") === "cs") {
+    if (onboardingState.pendingWizard === "cs" && consumeOnboardingWizard("cs") === "cs") {
+      autoOpenedQuickstartRef.current = true;
+      setQuickstartOpen(true);
+      return;
+    }
+    const isRealShopUnconfigured =
+      shops.length > 0 &&
+      !isDemoMode &&
+      !onboardingState.milestones.csQuickstartDone &&
+      !onboardingState.dismissedModuleGuides.cs &&
+      (!quickstartShop?.services?.customerService?.enabled ||
+        !quickstartShop?.services?.customerService?.businessPrompt?.trim());
+    if (isRealShopUnconfigured && !autoOpenedQuickstartRef.current) {
+      autoOpenedQuickstartRef.current = true;
       setQuickstartOpen(true);
     }
-  }, [onboardingState.pendingWizard]);
+  }, [
+    onboardingState.pendingWizard,
+    onboardingState.milestones.csQuickstartDone,
+    onboardingState.dismissedModuleGuides.cs,
+    shops.length,
+    isDemoMode,
+    quickstartShop,
+  ]);
   // A Desktop run needs a local provider key; on the web host the backend runs on the cloud model.
   const hasActiveLlmProvider = entityStore.providerKeys.some((key) => key.isDefault);
   const canRunAi = !hostSupports("csBridge") || hasActiveLlmProvider;
@@ -866,8 +893,31 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         actions={conversationFilterControls}
       />
 
-      {!onboardingState.milestones.csQuickstartDone &&
-        !onboardingState.dismissedModuleGuides.cs && (
+      {!isDemoMode &&
+      (quickstartShop?.services?.customerService?.enabled ||
+        onboardingState.csConfiguredSummary?.enabled) ? (
+        <TkPanel variant="subtle" padding="sm" className="cs-nux-live-bar">
+          <div className="cs-nux-page-banner-row">
+            <div className="cs-nux-page-banner-copy">
+              <strong>
+                ✅{" "}
+                {t("onboardingCs.liveStatusBar", {
+                  mode:
+                    onboardingState.csConfiguredSummary?.launchMode === "full_auto"
+                      ? t("onboardingCs.launchAutoMode")
+                      : t("onboardingCs.launchSafeMode"),
+                })}
+              </strong>
+            </div>
+            <div className="cs-nux-page-banner-actions">
+              <TkButton variant="secondary" size="sm" onClick={() => setQuickstartOpen(true)}>
+                {t("onboardingCs.editRulesBtn")}
+              </TkButton>
+            </div>
+          </div>
+        </TkPanel>
+      ) : !onboardingState.milestones.csQuickstartDone &&
+        !onboardingState.dismissedModuleGuides.cs ? (
         <TkPanel variant="subtle" padding="sm" className="cs-nux-page-banner">
           <div className="cs-nux-page-banner-row">
             <div className="cs-nux-page-banner-copy">
@@ -884,8 +934,103 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
             </div>
           </div>
         </TkPanel>
-      )}
+      ) : null}
 
+      {isDemoMode && onboardingState.csConfiguredSummary ? (
+        <TkPanel as="section" padding="none" clip className="cs-workspace-panel">
+          <div className="cs-nux-page-banner-row" style={{ padding: "12px 16px" }}>
+            <div className="cs-nux-page-banner-copy">
+              <strong>{t("onboardingCs.demoWorkspaceTitle")}</strong>
+              <span>{t("onboardingCs.demoWorkspaceBadge")}</span>
+            </div>
+            <div className="cs-nux-page-banner-actions">
+              <TkBadge tone="warning" dot>
+                {t("onboardingCs.demoBadge")}
+              </TkBadge>
+              <TkButton
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  setDemoModeActive(false);
+                  setFirstRunModalDismissed(false);
+                }}
+              >
+                {t("onboardingCs.connectRealShopBtn")}
+              </TkButton>
+            </div>
+          </div>
+          <div className="cs-nux-demo-workspace">
+            <div className="cs-nux-demo-thread-list">
+              {DEMO_STORE_FIXTURE.csConversations.map((conv) => (
+                <button
+                  key={conv.id}
+                  type="button"
+                  className={`cs-nux-demo-thread-item${
+                    selectedDemoThreadId === conv.id ? " is-selected" : ""
+                  }`}
+                  onClick={() => setSelectedDemoThreadId(conv.id)}
+                >
+                  <strong>{conv.buyerName}</strong>
+                  <span>{conv.topic} · {conv.productTitle}</span>
+                  <span>{conv.humanResponseLatencyLabel}</span>
+                </button>
+              ))}
+            </div>
+            {(() => {
+              const activeDemoConv =
+                DEMO_STORE_FIXTURE.csConversations.find((c) => c.id === selectedDemoThreadId) ??
+                DEMO_STORE_FIXTURE.csConversations[0];
+              if (!activeDemoConv) return null;
+              return (
+                <div className="cs-nux-demo-thread-detail">
+                  <div className="cs-nux-panel-head">
+                    <h3 className="cs-nux-panel-title">
+                      {activeDemoConv.buyerName} · #{activeDemoConv.orderId}
+                    </h3>
+                    <TkBadge tone="info" dot>
+                      {t("onboardingCs.replaySafeBadge")}
+                    </TkBadge>
+                  </div>
+                  <div className="cs-nux-compare-grid">
+                    <div className="cs-nux-compare-col">
+                      <div className="cs-nux-col-title">
+                        <span>{t("onboardingCs.buyerOriginalLabel")}</span>
+                        <TkBadge tone="neutral">{activeDemoConv.humanResponseLatencyLabel}</TkBadge>
+                      </div>
+                      <p className="cs-nux-msg-text">{activeDemoConv.buyerMessageEn}</p>
+                      <p className="cs-nux-msg-sub">{activeDemoConv.buyerMessageZh}</p>
+                      <p className="cs-nux-msg-sub">
+                        {t("onboardingCs.humanDelayLabel")}: {activeDemoConv.humanReplySnippet}
+                      </p>
+                    </div>
+                    <div className="cs-nux-compare-col cs-nux-compare-col-ai">
+                      <div className="cs-nux-col-title">
+                        <span>
+                          {t("onboardingCs.aiReplyLabel", {
+                            seconds: activeDemoConv.aiLatencySeconds,
+                          })}
+                        </span>
+                        <TkBadge tone="success">{t("onboardingCs.replaySafeBadge")}</TkBadge>
+                      </div>
+                      <p className="cs-nux-msg-text">{activeDemoConv.aiReplyEn}</p>
+                      <p className="cs-nux-msg-sub">
+                        {t("onboardingCs.aiTranslationLabel")}: {activeDemoConv.aiReplyZh}
+                      </p>
+                      <div className="cs-nux-badges">
+                        {activeDemoConv.contextBadges.map((badge) => (
+                          <TkBadge key={badge} tone="accent">
+                            {badge}
+                          </TkBadge>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </TkPanel>
+      ) : (
       <TkPanel as="section" padding="none" clip className="cs-workspace-panel">
         {conversationAdvancedFiltersOpen ? (
           <div className="cs-conversation-filter-secondary">
@@ -1550,6 +1695,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
           </div>
         </div>
       </TkPanel>
+      )}
 
       <Modal
         isOpen={Boolean(selectedEscalation)}
@@ -1613,6 +1759,10 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         myDeviceId={runtimeStatus.deviceId || null}
         channelAccountCount={channelAccountCount}
         apolloClient={workspaceApolloClient}
+        onCompleted={() => {
+          void entityStore.fetchShops().catch(() => {});
+          if (user) void workspace.fetchConversations();
+        }}
         onOpenChannels={() => {
           if (onNavigate) {
             onNavigate("/connections/channels");

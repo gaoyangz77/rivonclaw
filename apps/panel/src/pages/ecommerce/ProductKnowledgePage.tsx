@@ -10,6 +10,7 @@ import { TkConfirmDialog as ConfirmDialog } from "../../components/design-system
 import { TkModal as Modal } from "../../components/design-system/index.js";
 import { useToast } from "../../components/Toast.js";
 import {
+  TkBadge,
   TkButton,
   TkInteractiveTableRow,
   TkPanel,
@@ -18,7 +19,13 @@ import {
   usePrivacyMode,
 } from "../../components/design-system/index.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
-import { DEMO_STORE_FIXTURE, useOnboardingState } from "../../lib/onboarding-state.js";
+import {
+  DEMO_STORE_FIXTURE,
+  setDemoModeActive,
+  setFirstRunModalDismissed,
+  useOnboardingState,
+  type DemoProductItem,
+} from "../../lib/onboarding-state.js";
 import {
   useWorkspaceTab,
   useWorkspaceViewId,
@@ -177,6 +184,9 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
   const [linkFailures, setLinkFailures] = useState<GQL.ProductKnowledgeLinkFailure[]>([]);
   const [staleConflict, setStaleConflict] = useState(false);
   const [generatingFromProduct, setGeneratingFromProduct] = useState(false);
+  const [highlightedKnowledgeId, setHighlightedKnowledgeId] = useState("");
+  const [demoSampleCard, setDemoSampleCard] = useState<DemoProductItem | null>(null);
+  const isReadOnlyDemoMode = onboarding.demoModeActive && entityStore.shops.length === 0;
 
   const listQuery = useQuery<{ productKnowledges: GQL.ProductKnowledgePage }>(
     PRODUCT_KNOWLEDGES_QUERY,
@@ -330,72 +340,59 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
     }
   }
 
+  function handleConnectRealShopFromDemo() {
+    setDemoSampleCard(null);
+    setDemoModeActive(false);
+    setFirstRunModalDismissed(false);
+  }
+
   async function handleOneClickGenerate() {
     if (generatingFromProduct || readOnly) return;
     const targetShop =
       entityStore.shops.find((shop) => shop.authStatus === "AUTHORIZED") ??
       entityStore.shops[0] ??
       null;
-    const isDemoFallback = !targetShop && onboarding.demoModeActive;
-    if (!targetShop && !isDemoFallback) {
+    if (!targetShop && onboarding.demoModeActive) {
+      const demoProduct = DEMO_STORE_FIXTURE.products[0];
+      if (!demoProduct) {
+        showToast(t("onboardingModules.knowledgeOneClickNoProduct"), "warning");
+        return;
+      }
+      setDemoSampleCard(demoProduct);
+      return;
+    }
+    if (!targetShop) {
       showToast(t("onboardingModules.knowledgeOneClickNoShop"), "warning");
       return;
     }
 
     setGeneratingFromProduct(true);
     try {
-      let shopIdToLink: string;
-      let productIdToLink: string;
-      let productTitle: string;
-      let sections: ReturnType<typeof buildFourSectionMarkdownCard>;
-
-      if (targetShop) {
-        const productRes = await apolloClient.query<{
-          ecommerceSearchProducts: GQL.EcomProductSummary[];
-        }>({
-          query: ECOMMERCE_SEARCH_PRODUCTS_QUERY,
-          variables: {
-            shopId: targetShop.id,
-            status: GQL.EcomProductStatus.Activate,
-            limit: 10,
-          },
-          fetchPolicy: "network-only",
-        });
-        const topProduct = productRes.data?.ecommerceSearchProducts?.[0];
-        if (!topProduct) {
-          showToast(t("onboardingModules.knowledgeOneClickNoProduct"), "warning");
-          return;
-        }
-        shopIdToLink = targetShop.id;
-        productIdToLink = topProduct.productId;
-        productTitle = topProduct.title?.trim() || topProduct.productId;
-        const priceLabel =
-          topProduct.priceMin && topProduct.priceMax && topProduct.priceMin !== topProduct.priceMax
-            ? `${topProduct.priceMin} - ${topProduct.priceMax}`
-            : topProduct.priceMin ?? topProduct.priceMax ?? null;
-        sections = buildFourSectionMarkdownCard({
-          title: productTitle,
-          priceLabel,
-        });
-      } else {
-        const demoProduct = DEMO_STORE_FIXTURE.products[0];
-        if (!demoProduct) {
-          showToast(t("onboardingModules.knowledgeOneClickNoProduct"), "warning");
-          return;
-        }
-        shopIdToLink = DEMO_STORE_FIXTURE.shopId;
-        productIdToLink = demoProduct.productId;
-        productTitle = demoProduct.title;
-        sections = buildFourSectionMarkdownCard({
-          title: demoProduct.title,
-          priceLabel: `$${demoProduct.priceUsd}`,
-          category: demoProduct.category,
-          coreBenefits: demoProduct.sellingPoints.coreBenefits,
-          targetAudience: demoProduct.sellingPoints.targetAudience,
-          creatorFaq: demoProduct.sellingPoints.creatorFaq,
-          forbiddenClaims: demoProduct.sellingPoints.forbiddenClaims,
-        });
+      const productRes = await apolloClient.query<{
+        ecommerceSearchProducts: GQL.EcomProductSummary[];
+      }>({
+        query: ECOMMERCE_SEARCH_PRODUCTS_QUERY,
+        variables: {
+          shopId: targetShop.id,
+          status: GQL.EcomProductStatus.Activate,
+          limit: 10,
+        },
+        fetchPolicy: "network-only",
+      });
+      const topProduct = productRes.data?.ecommerceSearchProducts?.[0];
+      if (!topProduct) {
+        showToast(t("onboardingModules.knowledgeOneClickNoProduct"), "warning");
+        return;
       }
+      const productTitle = topProduct.title?.trim() || topProduct.productId;
+      const priceLabel =
+        topProduct.priceMin && topProduct.priceMax && topProduct.priceMin !== topProduct.priceMax
+          ? `${topProduct.priceMin} - ${topProduct.priceMax}`
+          : topProduct.priceMin ?? topProduct.priceMax ?? null;
+      const sections = buildFourSectionMarkdownCard({
+        title: productTitle,
+        priceLabel,
+      });
 
       const createdResult = await createKnowledge({
         variables: {
@@ -409,20 +406,14 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
       const created = createdResult.data?.createProductKnowledge;
       if (!created) throw new Error(t("ecommerce.productKnowledge.createFailed"));
 
-      try {
-        await linkProducts({
-          variables: {
-            input: {
-              productKnowledgeId: created.id,
-              products: [{ shopId: shopIdToLink, productId: productIdToLink }],
-            },
+      await linkProducts({
+        variables: {
+          input: {
+            productKnowledgeId: created.id,
+            products: [{ shopId: targetShop.id, productId: topProduct.productId }],
           },
-        });
-      } catch (linkError) {
-        if (!isDemoFallback) {
-          throw linkError;
-        }
-      }
+        },
+      });
 
       setStatus(GQL.ProductKnowledgeStatus.Active);
       setSearchDraft("");
@@ -437,6 +428,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
         },
       });
       resetSelection();
+      setHighlightedKnowledgeId(created.id);
       setSelectedId(created.id);
       showToast(t("onboardingModules.knowledgeOneClickSuccess", { productTitle }), "success");
     } catch (error) {
@@ -734,12 +726,18 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
       <ModuleNuxBanner
         moduleKey="productKnowledge"
         title={t("onboardingModules.knowledgeGuideTitle")}
-        badgeLabel={t("onboardingModules.knowledgeGuideBadge")}
-        badgeTone="info"
+        badgeLabel={
+          isReadOnlyDemoMode
+            ? t("onboardingModules.knowledgeDemoCardBadge")
+            : t("onboardingModules.knowledgeGuideBadge")
+        }
+        badgeTone={isReadOnlyDemoMode ? "warning" : "info"}
         description={t("onboardingModules.knowledgeGuideDesc")}
         ctaLabel={
           !readOnly && items.length === 0 && (entityStore.shops.length > 0 || onboarding.demoModeActive)
-            ? t("onboardingModules.knowledgeOneClickBtn")
+            ? isReadOnlyDemoMode
+              ? t("onboardingModules.knowledgeOneClickDemoBtn")
+              : t("onboardingModules.knowledgeOneClickBtn")
             : undefined
         }
         onCtaClick={
@@ -750,6 +748,53 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
         ctaLoading={generatingFromProduct}
         ctaDisabled={generatingFromProduct}
       />
+
+      {isReadOnlyDemoMode && demoSampleCard ? (
+        <TkPanel
+          variant="framed"
+          padding="md"
+          className="module-pk-demo-card"
+          data-testid="product-knowledge-demo-card"
+        >
+          <div className="module-pk-demo-top">
+            <div className="module-pk-demo-title-group">
+              <strong>
+                {demoSampleCard.title} · ${demoSampleCard.priceUsd}
+              </strong>
+              <TkBadge tone="warning" dot>
+                {t("onboardingModules.knowledgeDemoCardBadge")}
+              </TkBadge>
+            </div>
+            <TkButton
+              variant="primary"
+              size="sm"
+              data-testid="product-knowledge-demo-connect"
+              onClick={handleConnectRealShopFromDemo}
+            >
+              {t("onboardingModules.knowledgeDemoConnectCta")}
+            </TkButton>
+          </div>
+          <p className="module-nux-banner-desc">{t("onboardingModules.knowledgeDemoCardHint")}</p>
+          <div className="module-pk-demo-grid">
+            <div className="module-pk-demo-section">
+              <strong>{t("onboardingModules.knowledgeSectionBenefits")}</strong>
+              <span>{demoSampleCard.sellingPoints.coreBenefits}</span>
+            </div>
+            <div className="module-pk-demo-section">
+              <strong>{t("onboardingModules.knowledgeSectionAudience")}</strong>
+              <span>{demoSampleCard.sellingPoints.targetAudience}</span>
+            </div>
+            <div className="module-pk-demo-section">
+              <strong>{t("onboardingModules.knowledgeSectionFaq")}</strong>
+              <span>{demoSampleCard.sellingPoints.creatorFaq}</span>
+            </div>
+            <div className="module-pk-demo-section">
+              <strong>{t("onboardingModules.knowledgeSectionCompliance")}</strong>
+              <span>{demoSampleCard.sellingPoints.forbiddenClaims}</span>
+            </div>
+          </div>
+        </TkPanel>
+      ) : null}
 
       <TkPanel
         as="section"
@@ -817,17 +862,30 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
             <strong>{t("ecommerce.productKnowledge.emptyTitle")}</strong>
             <span>{t("ecommerce.productKnowledge.emptyBody")}</span>
             {!readOnly ? (
-              <TkButton
-                variant="primary"
-                loading={generatingFromProduct}
-                disabled={generatingFromProduct}
-                data-testid="product-knowledge-one-click-generate"
-                onClick={() => void handleOneClickGenerate()}
-              >
-                {generatingFromProduct
-                  ? t("onboardingModules.knowledgeOneClickGenerating")
-                  : t("onboardingModules.knowledgeOneClickBtn")}
-              </TkButton>
+              <div className="module-pk-empty-actions">
+                <TkButton
+                  variant="primary"
+                  loading={generatingFromProduct}
+                  disabled={generatingFromProduct}
+                  data-testid="product-knowledge-one-click-generate"
+                  onClick={() => void handleOneClickGenerate()}
+                >
+                  {generatingFromProduct
+                    ? t("onboardingModules.knowledgeOneClickGenerating")
+                    : isReadOnlyDemoMode
+                      ? t("onboardingModules.knowledgeOneClickDemoBtn")
+                      : t("onboardingModules.knowledgeOneClickBtn")}
+                </TkButton>
+                {isReadOnlyDemoMode ? (
+                  <TkButton
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleConnectRealShopFromDemo}
+                  >
+                    {t("onboardingModules.knowledgeDemoConnectCta")}
+                  </TkButton>
+                ) : null}
+              </div>
             ) : null}
           </div>
         ) : (
@@ -851,14 +909,23 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                   ];
                   const completion = sections.filter((value) => value.trim()).length;
                   const characters = sections.reduce((total, value) => total + value.length, 0);
+                  const isHighlighted = item.id === highlightedKnowledgeId;
                   return (
                     <TkInteractiveTableRow
                       key={item.id}
                       data-tutorial-id="product-knowledge-item"
+                      className={isHighlighted ? "module-pk-row-highlight" : undefined}
                       onActivate={() => selectKnowledge(item.id)}
                     >
                       <td>
-                        <span className="product-knowledge-table-name">{item.name}</span>
+                        <span className="product-knowledge-table-name module-pk-row-title">
+                          <span>{item.name}</span>
+                          {isHighlighted ? (
+                            <TkBadge tone="success" dot>
+                              {t("onboardingModules.knowledgeLiveBadge")}
+                            </TkBadge>
+                          ) : null}
+                        </span>
                         <span className="product-knowledge-table-meta">
                           {item.merchantPid ? (
                             <>

@@ -13,6 +13,8 @@ import {
   DEMO_STORE_FIXTURE,
   getOnboardingStateSnapshot,
   resetOnboardingStateForTests,
+  setDemoModeActive,
+  setFirstRunModalDismissed,
 } from "../../lib/onboarding-state.js";
 import {
   CustomerServiceQuickstartWizard,
@@ -99,7 +101,7 @@ describe("CustomerServiceQuickstartWizard", () => {
     expect(prompt).toContain("1 星差评威胁");
   });
 
-  it("auto-enables CS on a real shop, shows Seller Center conflict reminder, and saves edited businessPrompt", async () => {
+  it("auto-enables CS, shows collapsed 3-line summary by default, expands prompt on toggle, and persists shop.update", async () => {
     const { shop, setCustomerServiceEnabled, update } = createMockShop({ enabled: false });
 
     render(
@@ -120,20 +122,27 @@ describe("CustomerServiceQuickstartWizard", () => {
       screen.getByText("请确认关闭 TikTok 商家后台自带机械自动回复，避免重复回复买家。"),
     ).toBeTruthy();
 
+    // Prompt textarea is collapsed by default; 3-line Chinese summary is visible.
+    expect(screen.getByText("已生成的 3 条红线规则摘要")).toBeTruthy();
+    expect(screen.queryByLabelText("完整店规提示词（可随时微调）")).toBeNull();
+
     fireEvent.click(screen.getByRole("button", { name: "3C 数码" }));
     fireEvent.click(screen.getByRole("radio", { name: "≤ $15" }));
+    expect(screen.getByText("自动补偿上限：≤ $15")).toBeTruthy();
 
-    const promptInput = screen.getByLabelText("已为你生成店规提示词（可随时微调）") as HTMLTextAreaElement;
+    fireEvent.click(screen.getByRole("button", { name: "查看/修改完整提示词" }));
+    const promptInput = screen.getByLabelText("完整店规提示词（可随时微调）") as HTMLTextAreaElement;
     expect(promptInput.value).toContain("3C 数码");
     expect(promptInput.value).toContain("≤ $15");
 
     fireEvent.change(promptInput, { target: { value: `${promptInput.value}\n补充：保修一年。` } });
-    fireEvent.click(screen.getByRole("button", { name: "保存店规并进入下一步" }));
+    fireEvent.click(screen.getByRole("button", { name: "保存规则并下一步" }));
 
     await waitFor(() => {
       expect(update).toHaveBeenCalledWith({
         services: {
           customerService: {
+            enabled: true,
             businessPrompt: expect.stringContaining("补充：保修一年。"),
           },
         },
@@ -159,10 +168,10 @@ describe("CustomerServiceQuickstartWizard", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "2. 飞书 / 微信升级指引" }));
-    expect(screen.getByText("已绑定 2 个消息渠道")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "2. 手机拦单渠道" }));
+    expect(screen.getByText("已连通飞书/微信等 2 个消息渠道，超红线将推送到你的手机")).toBeTruthy();
 
-    const openBtn = screen.getByRole("button", { name: "去「渠道」绑定飞书 / 微信" });
+    const openBtn = screen.getByRole("button", { name: "去绑定飞书 / 微信" });
     fireEvent.click(openBtn);
     expect(onOpenChannels).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -178,19 +187,20 @@ describe("CustomerServiceQuickstartWizard", () => {
       />,
     );
 
-    expect(screen.queryByRole("button", { name: "去「渠道」绑定飞书 / 微信" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "去绑定飞书 / 微信" })).toBeNull();
     expect(
       screen.getByText("当前端暂不支持在此跳转渠道页，可在已升级会话列表中直接拍板处理。"),
     ).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "先跳过，直接看本店真单回复效果" }));
-    expect(screen.getByText("数据来源：演示店真实美区美妆买家会话（3 条）")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "先跳过，先看 AI 回复效果" }));
+    expect(screen.getByText("只读演示会话（未连真实店铺，绝不外发）")).toBeTruthy();
   });
 
-  it("completes csQuickstartDone in Demo Mode, renders 3 demo dry-run threads, runs $80 simulator fallback, and saves launch mode", async () => {
-    const { settingsStore } = installMockHost(["channels"]);
+  it("shows honest read-only Demo Mode dual tabs, runs $80 simulator fallback, and offers connect-real-shop CTA", async () => {
+    installMockHost(["channels"]);
+    setDemoModeActive(true);
+    setFirstRunModalDismissed(true);
     const onClose = vi.fn();
-    const onNotify = vi.fn();
 
     render(
       <CustomerServiceQuickstartWizard
@@ -198,52 +208,53 @@ describe("CustomerServiceQuickstartWizard", () => {
         onClose={onClose}
         shop={null}
         isDemo
-        onNotify={onNotify}
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "3. 安全演练与上线" }));
+    expect(screen.getByText("只读体验模式 · 未连真实店铺")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "3. 效果验证与生效" }));
 
     await waitFor(() => {
       expect(getOnboardingStateSnapshot().milestones.csQuickstartDone).toBe(true);
     });
 
-    for (const thread of DEMO_STORE_FIXTURE.csConversations) {
+    // Tab 1 shows compact 2-card preview from Demo Store fixture
+    for (const thread of DEMO_STORE_FIXTURE.csConversations.slice(0, 2)) {
       expect(screen.getByText(thread.buyerMessageEn)).toBeTruthy();
       expect(screen.getByText(thread.aiReplyEn)).toBeTruthy();
     }
-    expect(screen.getAllByText("安全演练模式 · 绝不外发").length).toBeGreaterThan(0);
 
+    // Switch to Tab 2: 🔥 实测 $80 破损拦单
+    fireEvent.click(screen.getByRole("tab", { name: "🔥 实测 $80 破损拦单" }));
     fireEvent.click(screen.getByRole("button", { name: "模拟一次 $80 破损索赔拦单" }));
     expect(screen.getByTestId("cs-nux-simulator-active")).toBeTruthy();
     expect(screen.getByText("已触发红线 — AI 暂停承诺金额并向你推送待拍板通知")).toBeTruthy();
-
-    const instructionBox = screen.getByLabelText(
-      "回一句中文指示（如：先道歉，让他拍张破损照，核实后补发新品再送 $5 优惠券）",
-    ) as HTMLTextAreaElement;
-    expect(instructionBox.value).toBe("先道歉，让他拍张破损照，核实后补发新品再送 $5 优惠券");
 
     fireEvent.click(screen.getByRole("button", { name: "看 AI 转译给买家的最终回复" }));
     const translatedBox = await screen.findByTestId("cs-nux-translated-reply");
     expect(translatedBox.textContent).toContain("$5 thank-you coupon");
 
-    fireEvent.click(
-      screen.getByRole("radio", { name: /全托管模式：常规咨询 24 小时自动接管，超红线转人工/ }),
-    );
-    fireEvent.click(screen.getByRole("button", { name: "确认上线并完成引导" }));
+    fireEvent.click(screen.getByRole("radio", { name: "24h 自动接管" }));
+    fireEvent.click(screen.getByRole("button", { name: "去连接真实店铺，正式启用 AI 客服" }));
 
-    await waitFor(() => {
-      expect(settingsStore.onboarding_cs_launch_mode_v1).toBe("full_auto");
+    const snap = getOnboardingStateSnapshot();
+    expect(snap.csConfiguredSummary).toMatchObject({
+      enabled: true,
+      category: "beauty",
+      refundCap: "zero",
+      launchMode: "full_auto",
     });
+    expect(snap.demoModeActive).toBe(false);
+    expect(snap.firstRunModalDismissed).toBe(false);
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(onNotify).toHaveBeenCalledWith(
-      "全托管模式：常规咨询 24 小时自动接管，超红线转人工",
-      "success",
-    );
   });
 
-  it("queries real inbox + messages on Step 3 and translates $80 reply via CS_TRANSLATE_REPLY_MUTATION", async () => {
+  it("queries real inbox + messages on Step 3, translates $80 reply via CS_TRANSLATE_REPLY_MUTATION, and confirms live activation", async () => {
     const { shop } = createMockShop({ enabled: true });
+    const onCompleted = vi.fn();
+    const onClose = vi.fn();
+    const onNotify = vi.fn();
     const query = vi.fn(async ({ query: doc }: { query: unknown }) => {
       if (doc === CS_CONVERSATION_INBOX_QUERY) {
         return {
@@ -305,14 +316,16 @@ describe("CustomerServiceQuickstartWizard", () => {
     render(
       <CustomerServiceQuickstartWizard
         isOpen
-        onClose={vi.fn()}
+        onClose={onClose}
+        onCompleted={onCompleted}
+        onNotify={onNotify}
         shop={shop}
         isDemo={false}
         apolloClient={apolloClient}
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "3. 安全演练与上线" }));
+    fireEvent.click(screen.getByRole("button", { name: "3. 效果验证与生效" }));
 
     expect(await screen.findByText("Where is my parcel? It has not moved.")).toBeTruthy();
     expect(screen.getByText("人工隔了 2 小时才回")).toBeTruthy();
@@ -323,6 +336,7 @@ describe("CustomerServiceQuickstartWizard", () => {
       expect.objectContaining({ query: CS_CONVERSATION_MESSAGES_QUERY }),
     );
 
+    fireEvent.click(screen.getByRole("tab", { name: "🔥 实测 $80 破损拦单" }));
     fireEvent.click(screen.getByRole("button", { name: "模拟一次 $80 破损索赔拦单" }));
     fireEvent.click(screen.getByRole("button", { name: "看 AI 转译给买家的最终回复" }));
 
@@ -334,9 +348,18 @@ describe("CustomerServiceQuickstartWizard", () => {
     expect(mutate).toHaveBeenCalledWith(
       expect.objectContaining({ mutation: CS_TRANSLATE_REPLY_MUTATION }),
     );
+
+    fireEvent.click(screen.getByRole("button", { name: "确认生效" }));
+    expect(getOnboardingStateSnapshot().csConfiguredSummary).toMatchObject({
+      enabled: true,
+      launchMode: "conservative",
+    });
+    expect(onCompleted).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onNotify).toHaveBeenCalledWith("前 20 单草稿确认", "success");
   });
 
-  it("falls back to ECOMMERCE_SEARCH_PRODUCTS_QUERY and synthesizes 2 buyer questions when inbox is empty", async () => {
+  it("falls back to ECOMMERCE_SEARCH_PRODUCTS_QUERY and clearly explains 0 real conversations", async () => {
     const { shop } = createMockShop({ enabled: true });
     const query = vi.fn(async ({ query: doc }: { query: unknown }) => {
       if (doc === CS_CONVERSATION_INBOX_QUERY) {
@@ -368,21 +391,16 @@ describe("CustomerServiceQuickstartWizard", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "3. 安全演练与上线" }));
+    fireEvent.click(screen.getByRole("button", { name: "3. 效果验证与生效" }));
 
     expect(
       await screen.findByText(
-        '收件箱暂无历史会话，已基于在售商品「Magnetic Wireless Charger Pad」模拟 2 条真实买家提问',
+        "本店暂无历史买家咨询，用本店真实商品「Magnetic Wireless Charger Pad」预演常见问答",
       ),
     ).toBeTruthy();
     expect(
       screen.getByText(
         'Hi! Is "Magnetic Wireless Charger Pad" in stock right now? If I order today, how fast does it ship?',
-      ),
-    ).toBeTruthy();
-    expect(
-      screen.getByText(
-        'Hey, what happens if "Magnetic Wireless Charger Pad" arrives damaged in shipping? Can I get an instant refund?',
       ),
     ).toBeTruthy();
   });

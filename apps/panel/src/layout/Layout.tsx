@@ -276,7 +276,7 @@ export const Layout = observer(function Layout({
               dirtyLabel={t("workspace.unsaved")}
             />}
             <main>
-              <OnboardingChecklistBar onNavigate={onNavigate} />
+              <OnboardingChecklistBar currentPath={currentPath} onNavigate={onNavigate} />
               {children}
             </main>
           </div>

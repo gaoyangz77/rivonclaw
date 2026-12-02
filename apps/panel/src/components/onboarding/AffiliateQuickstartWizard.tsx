@@ -18,8 +18,10 @@ import {
 } from "../../api/product-knowledge-queries.js";
 import {
   DEMO_STORE_FIXTURE,
+  addDemoCampaign,
   completeOnboardingMilestone,
   setDemoModeActive,
+  setFirstRunModalDismissed,
   useOnboardingState,
   type DemoCreatorCandidate,
 } from "../../lib/onboarding-state.js";
@@ -31,6 +33,7 @@ import {
   TkLoadingState,
   TkPanel,
   TkSelect,
+  TkTabs,
 } from "../design-system/index.js";
 import "./AffiliateQuickstartWizard.css";
 
@@ -74,6 +77,7 @@ export interface AffiliateQuickstartWizardProps {
 
 type WizardStep = 1 | 2 | 3;
 type StrategyPresetId = "steady" | "scale" | "niche";
+type DemoResultTab = "creators" | "samples";
 
 interface QuickstartProduct {
   productId: string;
@@ -446,6 +450,7 @@ export function AffiliateQuickstartWizard({
   const [step, setStep] = useState<WizardStep>(1);
   const [selectedProductId, setSelectedProductId] = useState<string>("");
   const [commissionRate, setCommissionRate] = useState<string>("15");
+  const [briefExpanded, setBriefExpanded] = useState<boolean>(false);
   const [brief, setBrief] = useState<ProductBriefDraft>({
     coreBenefits: "",
     targetAudience: "",
@@ -469,6 +474,7 @@ export function AffiliateQuickstartWizard({
   const [createdCampaignId, setCreatedCampaignId] = useState<string | null>(null);
   const [createdCampaignName, setCreatedCampaignName] = useState<string | null>(null);
   const [prerequisiteNotices, setPrerequisiteNotices] = useState<string[]>([]);
+  const [demoResultTab, setDemoResultTab] = useState<DemoResultTab>("creators");
   const [sampleDecisions, setSampleDecisions] = useState<Record<string, "approved" | "rejected">>({});
   const [reviewingSampleId, setReviewingSampleId] = useState<string | null>(null);
   const [sampleReviewError, setSampleReviewError] = useState<string | null>(null);
@@ -687,9 +693,25 @@ export function AffiliateQuickstartWizard({
   const handleLaunch = async () => {
     setLaunching(true);
     const notices: string[] = [];
+    const parsedRate = Number(commissionRate);
+    const commissionRatePercent =
+      Number.isFinite(parsedRate) && parsedRate > 0 && parsedRate <= 80 ? parsedRate : 15;
+    const productTitle = selectedProduct?.title ?? "Vitamin C Brightening Serum 30ml";
+    const campaignName = `${productTitle.slice(0, 48)} · Quickstart`;
 
-    if (!isDemo && activeShop?.id && selectedProduct?.productId) {
-      // 1. Silent prerequisite auto-unlock (service toggle + BD + operational onboarding)
+    if (isDemo) {
+      addDemoCampaign({
+        id: `demo-campaign-${selectedProduct?.productId ?? "default"}`,
+        name: campaignName,
+        productName: productTitle,
+        region: activeRegionProfile.region,
+        commissionRate: commissionRatePercent,
+        strategyLabel: t(currentPresetConfig.titleKey),
+        sendWindow: `${activeTimezone} 08:00–22:00`,
+        createdAt: Date.now(),
+      });
+      setCreatedCampaignName(campaignName);
+    } else if (activeShop?.id && selectedProduct?.productId) {
       try {
         if (typeof activeShopModel?.setAffiliateServiceEnabled === "function") {
           const needsEnable =
@@ -740,13 +762,8 @@ export function AffiliateQuickstartWizard({
         notices.push(errorMessage(error));
       }
 
-      // 2. Write & activate first campaign
       try {
-        const parsedRate = Number(commissionRate);
-        const commissionRatePercent =
-          Number.isFinite(parsedRate) && parsedRate > 0 && parsedRate <= 80 ? parsedRate : 15;
         const contactEmail = resolveDefaultContactEmail(defaultContactEmail);
-        const campaignName = `${selectedProduct.title.slice(0, 48)} · Quickstart`;
         const campaignInput: GQL.WriteAffiliateCampaignInput = {
           shopId: activeShop.id,
           name: campaignName,
@@ -783,9 +800,12 @@ export function AffiliateQuickstartWizard({
           setCreatedCampaignId(created.id);
           setCreatedCampaignName(created.name);
           onCampaignCreated?.(created.id);
+        } else {
+          setCreatedCampaignName(campaignName);
         }
       } catch (error) {
         notices.push(errorMessage(error));
+        setCreatedCampaignName(campaignName);
       }
     }
 
@@ -795,16 +815,20 @@ export function AffiliateQuickstartWizard({
     setStep(3);
   };
 
-  const screeningCards = useMemo<ScreeningCardView[]>(() => {
+  // Real shop uses live creator states ONLY (zero fake creators); Demo Mode uses DEMO_STORE_FIXTURE.
+  const demoScreeningCards = useMemo<ScreeningCardView[]>(() => {
+    if (!isDemo) return [];
     const productName = selectedProduct?.title ?? "Vitamin C Brightening Serum 30ml";
-    const previewList = DEMO_STORE_FIXTURE.creatorCandidates.map((candidate) =>
+    return DEMO_STORE_FIXTURE.creatorCandidates.map((candidate) =>
       mapDemoCandidate(candidate, templateText, productName, activeShopName),
     );
-    const liveItems = creatorStatesQuery.data?.affiliateCampaignCreatorStates.items ?? [];
-    if (isDemo || liveItems.length === 0) {
-      return previewList;
-    }
-    const mappedLive: ScreeningCardView[] = liveItems.slice(0, 10).map((item, idx) => {
+  }, [activeShopName, isDemo, selectedProduct?.title, templateText]);
+
+  const liveCreatorRows = useMemo<ScreeningCardView[]>(() => {
+    if (isDemo) return [];
+    const items = creatorStatesQuery.data?.affiliateCampaignCreatorStates.items ?? [];
+    const productName = selectedProduct?.title ?? "";
+    return items.slice(0, 10).map((item, idx) => {
       const qualified = isLiveCandidateQualified(item);
       const nickname =
         item.creatorProfile?.nickname?.trim() ||
@@ -817,10 +841,10 @@ export function AffiliateQuickstartWizard({
         id: item.id,
         nickname,
         username,
-        followerCount: item.followerCount ?? item.creatorPerformance?.followerCount ?? 12_000,
-        avgVideoViews: 8_500,
-        gmv30dUsd: 1_800,
-        fulfillmentRatePercent: qualified ? 88 : 22,
+        followerCount: item.followerCount ?? item.creatorPerformance?.followerCount ?? 0,
+        avgVideoViews: 0,
+        gmv30dUsd: 0,
+        fulfillmentRatePercent: qualified ? 100 : 0,
         decision: qualified ? "qualified" : "filtered",
         reason:
           item.decisionReason?.trim() ||
@@ -831,12 +855,6 @@ export function AffiliateQuickstartWizard({
           : undefined,
       };
     });
-    const combined = [...mappedLive];
-    for (const fallbackCard of previewList) {
-      if (combined.length >= 10) break;
-      combined.push(fallbackCard);
-    }
-    return combined.slice(0, 10);
   }, [
     activeShopName,
     creatorStatesQuery.data?.affiliateCampaignCreatorStates.items,
@@ -845,13 +863,13 @@ export function AffiliateQuickstartWizard({
     templateText,
   ]);
 
-  const qualifiedCreators = useMemo(
-    () => screeningCards.filter((card) => card.decision === "qualified"),
-    [screeningCards],
+  const qualifiedDemoCreators = useMemo(
+    () => demoScreeningCards.filter((card) => card.decision === "qualified"),
+    [demoScreeningCards],
   );
-  const filteredCreators = useMemo(
-    () => screeningCards.filter((card) => card.decision === "filtered"),
-    [screeningCards],
+  const filteredDemoCreators = useMemo(
+    () => demoScreeningCards.filter((card) => card.decision === "filtered"),
+    [demoScreeningCards],
   );
 
   const pendingSamples = useMemo<PendingSampleCardView[]>(() => {
@@ -963,60 +981,67 @@ export function AffiliateQuickstartWizard({
 
   return (
     <div className="affiliate-quickstart-wizard">
-      <p className="affiliate-quickstart-subtitle">{t("onboardingAffiliate.wizardSubtitle")}</p>
-
-      {isDemo && (
-        <TkAlert tone="info">
-          {t("onboardingAffiliate.demoModeNotice", { shopName: DEMO_STORE_FIXTURE.shopName })}
-        </TkAlert>
-      )}
-
-      <div className="affiliate-quickstart-steps" role="list">
-        {(
-          [
-            [1, t("onboardingAffiliate.step1Short")],
-            [2, t("onboardingAffiliate.step2Short")],
-            [3, t("onboardingAffiliate.step3Short")],
-          ] as const
-        ).map(([stepNumber, label]) => (
-          <div
-            key={stepNumber}
-            role="listitem"
-            className={`affiliate-quickstart-step-pill${step === stepNumber ? " is-active" : ""}${step > stepNumber ? " is-done" : ""}`}
-          >
-            <span>{label}</span>
-            <TkBadge tone={step > stepNumber ? "success" : step === stepNumber ? "accent" : "neutral"}>
-              {step > stepNumber ? "✓" : String(stepNumber)}
+      <div className="affiliate-quickstart-header">
+        <div className="affiliate-quickstart-results-header">
+          <p className="affiliate-quickstart-subtitle">{t("onboardingAffiliate.wizardSubtitle")}</p>
+          {isDemo && (
+            <TkBadge tone="warning" dot>
+              {t("onboardingAffiliate.readOnlyDemoBadge")}
             </TkBadge>
-          </div>
-        ))}
+          )}
+        </div>
+
+        <div className="affiliate-quickstart-steps" role="list">
+          {(
+            [
+              [1, t("onboardingAffiliate.step1Short")],
+              [2, t("onboardingAffiliate.step2Short")],
+              [3, t("onboardingAffiliate.step3Short")],
+            ] as const
+          ).map(([stepNumber, label]) => (
+            <div
+              key={stepNumber}
+              role="listitem"
+              className={`affiliate-quickstart-step-pill${step === stepNumber ? " is-active" : ""}${step > stepNumber ? " is-done" : ""}`}
+            >
+              <span>{label}</span>
+              <TkBadge
+                tone={step > stepNumber ? "success" : step === stepNumber ? "accent" : "neutral"}
+              >
+                {step > stepNumber ? "✓" : String(stepNumber)}
+              </TkBadge>
+            </div>
+          ))}
+        </div>
       </div>
 
-      {step === 1 && (
-        <TkPanel variant="framed" padding="md">
-          <div className="affiliate-quickstart-wizard">
-            <h3 className="affiliate-quickstart-section-heading">
-              {t("onboardingAffiliate.step1Title")}
-            </h3>
+      <div className="affiliate-quickstart-body">
+        {step === 1 && (
+          <TkPanel variant="framed" padding="md">
+            <div className="affiliate-quickstart-dm-box">
+              <h3 className="affiliate-quickstart-section-heading">
+                {t("onboardingAffiliate.step1Title")}
+              </h3>
 
-            {!isDemo && shops.length > 1 && (
-              <TkSelect
-                label={t("onboardingAffiliate.shopLabel")}
-                value={activeShop?.id ?? ""}
-                onChange={(event) => setSelectedShopId(event.target.value)}
-              >
-                {shops.map((shop) => (
-                  <option key={shop.id} value={shop.id}>
-                    {shop.alias?.trim() || shop.shopName?.trim() || shop.id} ({shop.region ?? "US"})
-                  </option>
-                ))}
-              </TkSelect>
-            )}
+              {!isDemo && shops.length > 1 && (
+                <TkSelect
+                  label={t("onboardingAffiliate.shopLabel")}
+                  value={activeShop?.id ?? ""}
+                  onChange={(event) => setSelectedShopId(event.target.value)}
+                >
+                  {shops.map((shop) => (
+                    <option key={shop.id} value={shop.id}>
+                      {shop.alias?.trim() || shop.shopName?.trim() || shop.id} (
+                      {shop.region ?? "US"})
+                    </option>
+                  ))}
+                </TkSelect>
+              )}
 
-            <div>
               <p className="affiliate-quickstart-subtitle">
                 {t("onboardingAffiliate.selectProductHint")}
               </p>
+
               {!isDemo && productsQuery.loading && availableProducts.length === 0 ? (
                 <TkLoadingState label={t("onboardingAffiliate.productsLoading")} />
               ) : availableProducts.length === 0 ? (
@@ -1043,99 +1068,121 @@ export function AffiliateQuickstartWizard({
                   })}
                 </div>
               )}
-            </div>
 
-            <TkField
-              label={t("onboardingAffiliate.commissionLabel")}
-              type="number"
-              min={1}
-              max={80}
-              value={commissionRate}
-              onChange={(event) => setCommissionRate(event.target.value)}
-            />
+              <TkField
+                label={t("onboardingAffiliate.commissionLabel")}
+                type="number"
+                min={1}
+                max={80}
+                value={commissionRate}
+                onChange={(event) => setCommissionRate(event.target.value)}
+              />
 
-            <div>
-              <div className="affiliate-quickstart-dm-header">
-                <h4 className="affiliate-quickstart-section-heading">
-                  {t("onboardingAffiliate.aiSellingPointsTitle")}
-                </h4>
-                {knowledgeSavedForProduct && selectedProduct?.title && (
-                  <TkBadge tone="success">
-                    {t("onboardingAffiliate.knowledgeLinkedNotice", {
-                      product: selectedProduct.title,
-                    })}
-                  </TkBadge>
+              <div className="affiliate-quickstart-brief-card">
+                <div className="affiliate-quickstart-dm-header">
+                  <div>
+                    <h4 className="affiliate-quickstart-section-heading">
+                      {t("onboardingAffiliate.aiSellingPointsTitle")}
+                    </h4>
+                    <p className="affiliate-quickstart-subtitle">
+                      {t("onboardingAffiliate.briefSummaryLabel")}
+                    </p>
+                  </div>
+                  <div className="affiliate-quickstart-badge-row">
+                    {knowledgeSavedForProduct && selectedProduct?.title && (
+                      <TkBadge tone="success">
+                        {t("onboardingAffiliate.knowledgeLinkedNotice", {
+                          product: selectedProduct.title,
+                        })}
+                      </TkBadge>
+                    )}
+                    <TkButton
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setBriefExpanded((prev) => !prev)}
+                    >
+                      {briefExpanded
+                        ? t("onboardingAffiliate.collapseBrief")
+                        : t("onboardingAffiliate.expandBrief")}
+                    </TkButton>
+                  </div>
+                </div>
+
+                {!briefExpanded ? (
+                  <ul className="affiliate-quickstart-brief-bullets">
+                    <li>
+                      <strong>{t("onboardingAffiliate.sellingPointCore")}:</strong>{" "}
+                      {brief.coreBenefits}
+                    </li>
+                    <li>
+                      <strong>{t("onboardingAffiliate.sellingPointAudience")}:</strong>{" "}
+                      {brief.targetAudience}
+                    </li>
+                    <li>
+                      <strong>{t("onboardingAffiliate.sellingPointShooting")}:</strong>{" "}
+                      {brief.shootingAngle}
+                    </li>
+                    <li>
+                      <strong>{t("onboardingAffiliate.sellingPointForbidden")}:</strong>{" "}
+                      {brief.forbiddenClaims}
+                    </li>
+                  </ul>
+                ) : (
+                  <div className="affiliate-quickstart-brief-grid">
+                    <label className="affiliate-quickstart-field-label">
+                      <span>{t("onboardingAffiliate.sellingPointCore")}</span>
+                      <textarea
+                        className="affiliate-quickstart-textarea"
+                        value={brief.coreBenefits}
+                        onChange={(event) =>
+                          setBrief((prev) => ({ ...prev, coreBenefits: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="affiliate-quickstart-field-label">
+                      <span>{t("onboardingAffiliate.sellingPointAudience")}</span>
+                      <textarea
+                        className="affiliate-quickstart-textarea"
+                        value={brief.targetAudience}
+                        onChange={(event) =>
+                          setBrief((prev) => ({ ...prev, targetAudience: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="affiliate-quickstart-field-label">
+                      <span>{t("onboardingAffiliate.sellingPointShooting")}</span>
+                      <textarea
+                        className="affiliate-quickstart-textarea"
+                        value={brief.shootingAngle}
+                        onChange={(event) =>
+                          setBrief((prev) => ({ ...prev, shootingAngle: event.target.value }))
+                        }
+                      />
+                    </label>
+                    <label className="affiliate-quickstart-field-label">
+                      <span>{t("onboardingAffiliate.sellingPointForbidden")}</span>
+                      <textarea
+                        className="affiliate-quickstart-textarea"
+                        value={brief.forbiddenClaims}
+                        onChange={(event) =>
+                          setBrief((prev) => ({ ...prev, forbiddenClaims: event.target.value }))
+                        }
+                      />
+                    </label>
+                  </div>
                 )}
               </div>
-
-              <div className="affiliate-quickstart-brief-grid">
-                <label className="affiliate-quickstart-field-label">
-                  <span>{t("onboardingAffiliate.sellingPointCore")}</span>
-                  <textarea
-                    className="affiliate-quickstart-textarea"
-                    value={brief.coreBenefits}
-                    onChange={(event) =>
-                      setBrief((prev) => ({ ...prev, coreBenefits: event.target.value }))
-                    }
-                  />
-                </label>
-                <label className="affiliate-quickstart-field-label">
-                  <span>{t("onboardingAffiliate.sellingPointAudience")}</span>
-                  <textarea
-                    className="affiliate-quickstart-textarea"
-                    value={brief.targetAudience}
-                    onChange={(event) =>
-                      setBrief((prev) => ({ ...prev, targetAudience: event.target.value }))
-                    }
-                  />
-                </label>
-                <label className="affiliate-quickstart-field-label">
-                  <span>{t("onboardingAffiliate.sellingPointShooting")}</span>
-                  <textarea
-                    className="affiliate-quickstart-textarea"
-                    value={brief.shootingAngle}
-                    onChange={(event) =>
-                      setBrief((prev) => ({ ...prev, shootingAngle: event.target.value }))
-                    }
-                  />
-                </label>
-                <label className="affiliate-quickstart-field-label">
-                  <span>{t("onboardingAffiliate.sellingPointForbidden")}</span>
-                  <textarea
-                    className="affiliate-quickstart-textarea"
-                    value={brief.forbiddenClaims}
-                    onChange={(event) =>
-                      setBrief((prev) => ({ ...prev, forbiddenClaims: event.target.value }))
-                    }
-                  />
-                </label>
-              </div>
             </div>
+          </TkPanel>
+        )}
 
-            <div className="affiliate-quickstart-footer">
-              <span />
-              <TkButton
-                variant="primary"
-                disabled={!selectedProduct || savingKnowledge}
-                onClick={() => void handleStep1Next()}
-              >
-                {savingKnowledge
-                  ? t("onboardingAffiliate.savingKnowledge")
-                  : t("onboardingAffiliate.nextStep")}
-              </TkButton>
-            </div>
-          </div>
-        </TkPanel>
-      )}
+        {step === 2 && (
+          <TkPanel variant="framed" padding="md">
+            <div className="affiliate-quickstart-dm-box">
+              <h3 className="affiliate-quickstart-section-heading">
+                {t("onboardingAffiliate.step2Title")}
+              </h3>
 
-      {step === 2 && (
-        <TkPanel variant="framed" padding="md">
-          <div className="affiliate-quickstart-wizard">
-            <h3 className="affiliate-quickstart-section-heading">
-              {t("onboardingAffiliate.step2Title")}
-            </h3>
-
-            <div>
               <p className="affiliate-quickstart-subtitle">
                 {t("onboardingAffiliate.strategyTitle")}
               </p>
@@ -1156,285 +1203,488 @@ export function AffiliateQuickstartWizard({
                   );
                 })}
               </div>
-            </div>
 
-            <div className="affiliate-quickstart-badge-row">
-              <TkBadge tone="info" dot>
-                {t("onboardingAffiliate.outreachLanguageLocked", {
-                  language: activeRegionProfile.languageLabel,
-                  region: activeRegionProfile.region,
-                })}
-              </TkBadge>
-            </div>
+              <div className="affiliate-quickstart-badge-row">
+                <TkBadge tone="info" dot>
+                  {t("onboardingAffiliate.outreachLanguageLocked", {
+                    language: activeRegionProfile.languageLabel,
+                    region: activeRegionProfile.region,
+                  })}
+                </TkBadge>
+              </div>
 
-            <div className="affiliate-quickstart-dm-split">
-              <div className="affiliate-quickstart-dm-box">
-                <div className="affiliate-quickstart-dm-header">
-                  <span className="affiliate-quickstart-field-label">
-                    {t("onboardingAffiliate.nativeTemplateLabel", {
+              <div className="affiliate-quickstart-dm-split">
+                <div className="affiliate-quickstart-dm-box">
+                  <div className="affiliate-quickstart-dm-header">
+                    <span className="affiliate-quickstart-field-label">
+                      {t("onboardingAffiliate.nativeTemplateLabel", {
+                        language: activeRegionProfile.languageLabel,
+                      })}
+                    </span>
+                    <TkButton
+                      variant="secondary"
+                      size="sm"
+                      disabled={generatingTemplate}
+                      onClick={() => {
+                        const nextVariant = templateVariant + 1;
+                        setTemplateVariant(nextVariant);
+                        void requestOrFallbackTemplate(nextVariant);
+                      }}
+                    >
+                      {generatingTemplate
+                        ? t("onboardingAffiliate.generatingTemplate")
+                        : t("onboardingAffiliate.regenerateTemplate")}
+                    </TkButton>
+                  </div>
+                  <textarea
+                    aria-label={t("onboardingAffiliate.nativeTemplateLabel", {
                       language: activeRegionProfile.languageLabel,
                     })}
+                    className="affiliate-quickstart-textarea"
+                    rows={4}
+                    value={templateText}
+                    onChange={(event) => setTemplateText(event.target.value)}
+                  />
+                </div>
+
+                <div className="affiliate-quickstart-dm-box">
+                  <span className="affiliate-quickstart-field-label">
+                    {t("onboardingAffiliate.chineseTranslationLabel")}
                   </span>
-                  <TkButton
-                    variant="secondary"
-                    size="sm"
-                    disabled={generatingTemplate}
-                    onClick={() => {
-                      const nextVariant = templateVariant + 1;
-                      setTemplateVariant(nextVariant);
-                      void requestOrFallbackTemplate(nextVariant);
-                    }}
-                  >
-                    {generatingTemplate
-                      ? t("onboardingAffiliate.generatingTemplate")
-                      : t("onboardingAffiliate.regenerateTemplate")}
-                  </TkButton>
-                </div>
-                <textarea
-                  aria-label={t("onboardingAffiliate.nativeTemplateLabel", {
-                    language: activeRegionProfile.languageLabel,
-                  })}
-                  className="affiliate-quickstart-textarea"
-                  rows={5}
-                  value={templateText}
-                  onChange={(event) => setTemplateText(event.target.value)}
-                />
-              </div>
-
-              <div className="affiliate-quickstart-dm-box">
-                <span className="affiliate-quickstart-field-label">
-                  {t("onboardingAffiliate.chineseTranslationLabel")}
-                </span>
-                <div className="affiliate-quickstart-translation-box">
-                  {templateChineseSummary}
-                </div>
-              </div>
-            </div>
-
-            <div className="affiliate-quickstart-footer">
-              <TkButton variant="secondary" onClick={() => setStep(1)}>
-                {t("onboardingAffiliate.prevStep")}
-              </TkButton>
-              <TkButton
-                variant="primary"
-                disabled={launching}
-                onClick={() => void handleLaunch()}
-              >
-                {launching
-                  ? t("onboardingAffiliate.launchingCampaign")
-                  : t("onboardingAffiliate.launchCampaign")}
-              </TkButton>
-            </div>
-          </div>
-        </TkPanel>
-      )}
-
-      {step === 3 && (
-        <div className="affiliate-quickstart-wizard">
-          {createdCampaignName && (
-            <TkAlert tone="success">
-              {t("onboardingAffiliate.liveCampaignCreated", { name: createdCampaignName })}
-            </TkAlert>
-          )}
-
-          {prerequisiteNotices.length > 0 && (
-            <TkAlert tone="warning" title={t("onboardingAffiliate.prerequisiteNoticeTitle")}>
-              {prerequisiteNotices.join(" · ")}
-            </TkAlert>
-          )}
-
-          <TkPanel variant="framed" padding="md">
-            <div className="affiliate-quickstart-wizard">
-              <div className="affiliate-quickstart-results-header">
-                <h3 className="affiliate-quickstart-section-heading">
-                  {t("onboardingAffiliate.previewTitle")}
-                </h3>
-                <div className="affiliate-quickstart-badge-row">
-                  <TkBadge tone="success">
-                    {t("onboardingAffiliate.qualifiedCount", { count: qualifiedCreators.length })}
-                  </TkBadge>
-                  <TkBadge tone="warning">
-                    {t("onboardingAffiliate.filteredCount", { count: filteredCreators.length })}
-                  </TkBadge>
-                </div>
-              </div>
-
-              <TkAlert tone="info">
-                {t("onboardingAffiliate.scheduleNotice", {
-                  region: activeRegionProfile.region,
-                  timezone: activeTimezone,
-                })}
-              </TkAlert>
-
-              {!isDemo &&
-                (creatorStatesQuery.data?.affiliateCampaignCreatorStates.items.length ?? 0) > 0 && (
-                  <TkBadge tone="info">
-                    {t("onboardingAffiliate.liveRowsNotice", {
-                      count: creatorStatesQuery.data?.affiliateCampaignCreatorStates.items.length ?? 0,
-                    })}
-                  </TkBadge>
-                )}
-
-              <div className="affiliate-quickstart-creator-grid">
-                {screeningCards.map((creator) => (
-                  <div
-                    key={creator.id}
-                    className={`affiliate-quickstart-creator-card${creator.decision === "filtered" ? " is-filtered" : ""}`}
-                  >
-                    <div className="affiliate-quickstart-creator-top">
-                      <div className="affiliate-quickstart-creator-name">
-                        <strong>{creator.nickname}</strong>
-                        <small>{creator.username}</small>
-                      </div>
-                      <TkBadge tone={creator.decision === "qualified" ? "success" : "warning"}>
-                        {creator.decision === "qualified" ? "✅" : "🚫"}
-                      </TkBadge>
-                    </div>
-
-                    <div className="affiliate-quickstart-metrics-row">
-                      <span>
-                        {t("onboardingAffiliate.followersLabel")}:{" "}
-                        {formatCompactNumber(creator.followerCount)}
-                      </span>
-                      <span>
-                        {t("onboardingAffiliate.avgViewsLabel")}:{" "}
-                        {formatCompactNumber(creator.avgVideoViews)}
-                      </span>
-                      <span>
-                        {t("onboardingAffiliate.gmv30dLabel")}: ${creator.gmv30dUsd.toLocaleString()}
-                      </span>
-                      <span>
-                        {t("onboardingAffiliate.fulfillmentRateLabel")}:{" "}
-                        {creator.fulfillmentRatePercent}%
-                      </span>
-                    </div>
-
-                    <p className="affiliate-quickstart-reason">
-                      <strong>
-                        {creator.decision === "qualified"
-                          ? t("onboardingAffiliate.aiReasonLabel")
-                          : t("onboardingAffiliate.filterReasonLabel")}
-                        :
-                      </strong>{" "}
-                      {creator.reason}
-                    </p>
-
-                    {creator.outreachMessage && (
-                      <div className="affiliate-quickstart-dm-preview">
-                        <strong>{t("onboardingAffiliate.outreachDraftLabel")}:</strong>{" "}
-                        {creator.outreachMessage}
-                      </div>
-                    )}
+                  <div className="affiliate-quickstart-translation-box">
+                    {templateChineseSummary}
                   </div>
-                ))}
+                </div>
               </div>
             </div>
           </TkPanel>
+        )}
 
-          <TkPanel variant="framed" padding="md">
-            <div className="affiliate-quickstart-wizard">
-              <h3 className="affiliate-quickstart-section-heading">
-                {t("onboardingAffiliate.sampleCardsTitle")}
-              </h3>
+        {step === 3 && !isDemo && (
+          <div className="affiliate-quickstart-dm-box">
+            {prerequisiteNotices.length > 0 && (
+              <TkAlert tone="warning" title={t("onboardingAffiliate.prerequisiteNoticeTitle")}>
+                {prerequisiteNotices.join(" · ")}
+              </TkAlert>
+            )}
 
-              {sampleReviewError && <TkAlert tone="danger">{sampleReviewError}</TkAlert>}
+            <TkPanel variant="framed" padding="md">
+              <div className="affiliate-quickstart-dm-box">
+                <div className="affiliate-quickstart-results-header">
+                  <h3 className="affiliate-quickstart-section-heading">
+                    {t("onboardingAffiliate.productionConfirmTitle")}
+                  </h3>
+                  <TkBadge tone="success">
+                    {t("onboardingAffiliate.liveCampaignCreated", {
+                      name: createdCampaignName ?? selectedProduct?.title ?? "",
+                    })}
+                  </TkBadge>
+                </div>
 
-              {!isDemo && samplePageQuery.loading ? (
-                <TkLoadingState label={t("common.loading")} />
-              ) : pendingSamples.length === 0 ? (
-                <TkAlert tone="info">{t("onboardingAffiliate.noPendingSamples")}</TkAlert>
-              ) : (
-                <div className="affiliate-quickstart-sample-grid">
-                  {pendingSamples.map((sample) => {
-                    const decision = sampleDecisions[sample.id];
-                    const busy = reviewingSampleId === sample.id;
-                    return (
-                      <div key={sample.id} className="affiliate-quickstart-sample-card">
+                <p className="affiliate-quickstart-subtitle">
+                  {t("onboardingAffiliate.productionConfirmDesc", {
+                    region: activeRegionProfile.region,
+                    timezone: activeTimezone,
+                  })}
+                </p>
+
+                <div className="affiliate-quickstart-prod-grid">
+                  <div className="affiliate-quickstart-prod-item">
+                    <small>{t("onboardingAffiliate.productionProductLabel")}</small>
+                    <strong>{selectedProduct?.title ?? "—"}</strong>
+                  </div>
+                  <div className="affiliate-quickstart-prod-item">
+                    <small>{t("onboardingAffiliate.productionCommissionLabel")}</small>
+                    <strong>{commissionRate || "15"}%</strong>
+                  </div>
+                  <div className="affiliate-quickstart-prod-item">
+                    <small>{t("onboardingAffiliate.productionRegionWindowLabel")}</small>
+                    <strong>
+                      {activeRegionProfile.region} · {activeTimezone} (08:00–22:00)
+                    </strong>
+                  </div>
+                  <div className="affiliate-quickstart-prod-item">
+                    <small>{t("onboardingAffiliate.productionLiveMatchedLabel")}</small>
+                    <strong>{liveCreatorRows.length}</strong>
+                  </div>
+                </div>
+
+                {liveCreatorRows.length > 0 && (
+                  <div className="affiliate-quickstart-creator-grid">
+                    {liveCreatorRows.map((creator) => (
+                      <div
+                        key={creator.id}
+                        className={`affiliate-quickstart-creator-card${creator.decision === "filtered" ? " is-filtered" : ""}`}
+                      >
                         <div className="affiliate-quickstart-creator-top">
                           <div className="affiliate-quickstart-creator-name">
-                            <strong>{sample.creatorName}</strong>
-                            <small>
-                              {sample.creatorUsername} · {sample.productTitle}
-                            </small>
+                            <strong>{creator.nickname}</strong>
+                            <small>{creator.username}</small>
                           </div>
-                          <TkBadge tone={sample.aiRecommendation === "approve" ? "success" : "warning"}>
-                            {sample.aiRecommendation === "approve"
-                              ? t("onboardingAffiliate.aiSuggestApprove")
-                              : t("onboardingAffiliate.aiSuggestReject")}
+                          <TkBadge tone={creator.decision === "qualified" ? "success" : "warning"}>
+                            {creator.decision === "qualified" ? "✅" : "🚫"}
+                          </TkBadge>
+                        </div>
+                        <p className="affiliate-quickstart-reason">{creator.reason}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </TkPanel>
+
+            <TkPanel variant="framed" padding="md">
+              <div className="affiliate-quickstart-dm-box">
+                <h3 className="affiliate-quickstart-section-heading">
+                  {t("onboardingAffiliate.productionSamplesTitle")}
+                </h3>
+
+                {sampleReviewError && <TkAlert tone="danger">{sampleReviewError}</TkAlert>}
+
+                {samplePageQuery.loading ? (
+                  <TkLoadingState label={t("common.loading")} />
+                ) : pendingSamples.length === 0 ? (
+                  <TkAlert tone="info">{t("onboardingAffiliate.noPendingSamples")}</TkAlert>
+                ) : (
+                  <div className="affiliate-quickstart-sample-grid">
+                    {pendingSamples.map((sample) => {
+                      const decision = sampleDecisions[sample.id];
+                      const busy = reviewingSampleId === sample.id;
+                      return (
+                        <div key={sample.id} className="affiliate-quickstart-sample-card">
+                          <div className="affiliate-quickstart-creator-top">
+                            <div className="affiliate-quickstart-creator-name">
+                              <strong>{sample.creatorName}</strong>
+                              <small>
+                                {sample.creatorUsername} · {sample.productTitle}
+                              </small>
+                            </div>
+                            <TkBadge
+                              tone={sample.aiRecommendation === "approve" ? "success" : "warning"}
+                            >
+                              {sample.aiRecommendation === "approve"
+                                ? t("onboardingAffiliate.aiSuggestApprove")
+                                : t("onboardingAffiliate.aiSuggestReject")}
+                            </TkBadge>
+                          </div>
+
+                          <div className="affiliate-quickstart-metrics-row">
+                            {sample.gmv30dUsd != null && (
+                              <span>
+                                {t("onboardingAffiliate.gmv30dLabel")}: $
+                                {sample.gmv30dUsd.toLocaleString()}
+                              </span>
+                            )}
+                            {sample.fulfillmentRatePercent != null && (
+                              <span>
+                                {t("onboardingAffiliate.fulfillmentRateLabel")}:{" "}
+                                {sample.fulfillmentRatePercent}%
+                              </span>
+                            )}
+                          </div>
+
+                          <p className="affiliate-quickstart-reason">{sample.aiReason}</p>
+
+                          <div className="affiliate-quickstart-sample-actions">
+                            {decision ? (
+                              <TkBadge tone={decision === "approved" ? "success" : "neutral"}>
+                                {decision === "approved"
+                                  ? t("onboardingAffiliate.sampleApproved")
+                                  : t("onboardingAffiliate.sampleRejected")}
+                              </TkBadge>
+                            ) : (
+                              <>
+                                <TkButton
+                                  variant="primary"
+                                  size="sm"
+                                  disabled={busy}
+                                  onClick={() => void handleSampleDecision(sample, "approved")}
+                                >
+                                  {t("onboardingAffiliate.approveSample")}
+                                </TkButton>
+                                <TkButton
+                                  variant="secondary"
+                                  size="sm"
+                                  disabled={busy}
+                                  onClick={() => void handleSampleDecision(sample, "rejected")}
+                                >
+                                  {t("onboardingAffiliate.rejectSample")}
+                                </TkButton>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </TkPanel>
+          </div>
+        )}
+
+        {step === 3 && isDemo && (
+          <div className="affiliate-quickstart-dm-box">
+            <TkAlert tone="info">
+              {t("onboardingAffiliate.demoModeNotice", { shopName: DEMO_STORE_FIXTURE.shopName })}
+            </TkAlert>
+
+            <div className="affiliate-quickstart-results-header">
+              <TkTabs
+                label={t("onboardingAffiliate.demoPreviewLabel")}
+                value={demoResultTab}
+                onChange={(next) => setDemoResultTab(next as DemoResultTab)}
+                items={[
+                  {
+                    id: "creators",
+                    label: t("onboardingAffiliate.demoTabCreators"),
+                    count: demoScreeningCards.length,
+                  },
+                  {
+                    id: "samples",
+                    label: t("onboardingAffiliate.demoTabSamples"),
+                    count: pendingSamples.length,
+                  },
+                ]}
+              />
+              <TkBadge tone="warning">{t("onboardingAffiliate.demoPreviewLabel")}</TkBadge>
+            </div>
+
+            {demoResultTab === "creators" ? (
+              <TkPanel variant="framed" padding="md">
+                <div className="affiliate-quickstart-dm-box">
+                  <div className="affiliate-quickstart-results-header">
+                    <h3 className="affiliate-quickstart-section-heading">
+                      {t("onboardingAffiliate.previewTitle")}
+                    </h3>
+                    <div className="affiliate-quickstart-badge-row">
+                      <TkBadge tone="success">
+                        {t("onboardingAffiliate.qualifiedCount", {
+                          count: qualifiedDemoCreators.length,
+                        })}
+                      </TkBadge>
+                      <TkBadge tone="warning">
+                        {t("onboardingAffiliate.filteredCount", {
+                          count: filteredDemoCreators.length,
+                        })}
+                      </TkBadge>
+                    </div>
+                  </div>
+
+                  <TkAlert tone="info">
+                    {t("onboardingAffiliate.scheduleNotice", {
+                      region: activeRegionProfile.region,
+                      timezone: activeTimezone,
+                    })}
+                  </TkAlert>
+
+                  <div className="affiliate-quickstart-creator-grid">
+                    {demoScreeningCards.map((creator) => (
+                      <div
+                        key={creator.id}
+                        className={`affiliate-quickstart-creator-card${creator.decision === "filtered" ? " is-filtered" : ""}`}
+                      >
+                        <div className="affiliate-quickstart-creator-top">
+                          <div className="affiliate-quickstart-creator-name">
+                            <strong>{creator.nickname}</strong>
+                            <small>{creator.username}</small>
+                          </div>
+                          <TkBadge tone={creator.decision === "qualified" ? "success" : "warning"}>
+                            {creator.decision === "qualified" ? "✅" : "🚫"}
                           </TkBadge>
                         </div>
 
                         <div className="affiliate-quickstart-metrics-row">
-                          {sample.followerCount != null && (
-                            <span>
-                              {t("onboardingAffiliate.followersLabel")}:{" "}
-                              {formatCompactNumber(sample.followerCount)}
-                            </span>
-                          )}
-                          {sample.gmv30dUsd != null && (
-                            <span>
-                              {t("onboardingAffiliate.gmv30dLabel")}: $
-                              {sample.gmv30dUsd.toLocaleString()}
-                            </span>
-                          )}
-                          {sample.fulfillmentRatePercent != null && (
-                            <span>
-                              {t("onboardingAffiliate.fulfillmentRateLabel")}:{" "}
-                              {sample.fulfillmentRatePercent}%
-                            </span>
-                          )}
+                          <span>
+                            {t("onboardingAffiliate.followersLabel")}:{" "}
+                            {formatCompactNumber(creator.followerCount)}
+                          </span>
+                          <span>
+                            {t("onboardingAffiliate.avgViewsLabel")}:{" "}
+                            {formatCompactNumber(creator.avgVideoViews)}
+                          </span>
+                          <span>
+                            {t("onboardingAffiliate.gmv30dLabel")}: $
+                            {creator.gmv30dUsd.toLocaleString()}
+                          </span>
+                          <span>
+                            {t("onboardingAffiliate.fulfillmentRateLabel")}:{" "}
+                            {creator.fulfillmentRatePercent}%
+                          </span>
                         </div>
 
-                        <p className="affiliate-quickstart-reason">{sample.aiReason}</p>
+                        <p className="affiliate-quickstart-reason">
+                          <strong>
+                            {creator.decision === "qualified"
+                              ? t("onboardingAffiliate.aiReasonLabel")
+                              : t("onboardingAffiliate.filterReasonLabel")}
+                            :
+                          </strong>{" "}
+                          {creator.reason}
+                        </p>
 
-                        <div className="affiliate-quickstart-sample-actions">
-                          {decision ? (
-                            <TkBadge tone={decision === "approved" ? "success" : "neutral"}>
-                              {decision === "approved"
-                                ? t("onboardingAffiliate.sampleApproved")
-                                : t("onboardingAffiliate.sampleRejected")}
-                            </TkBadge>
-                          ) : (
-                            <>
-                              <TkButton
-                                variant="primary"
-                                size="sm"
-                                disabled={busy}
-                                onClick={() => void handleSampleDecision(sample, "approved")}
-                              >
-                                {t("onboardingAffiliate.approveSample")}
-                              </TkButton>
-                              <TkButton
-                                variant="secondary"
-                                size="sm"
-                                disabled={busy}
-                                onClick={() => void handleSampleDecision(sample, "rejected")}
-                              >
-                                {t("onboardingAffiliate.rejectSample")}
-                              </TkButton>
-                            </>
-                          )}
-                        </div>
+                        {creator.outreachMessage && (
+                          <div className="affiliate-quickstart-dm-preview">
+                            <strong>{t("onboardingAffiliate.outreachDraftLabel")}:</strong>{" "}
+                            {creator.outreachMessage}
+                          </div>
+                        )}
                       </div>
-                    );
-                  })}
+                    ))}
+                  </div>
                 </div>
-              )}
-            </div>
-          </TkPanel>
+              </TkPanel>
+            ) : (
+              <TkPanel variant="framed" padding="md">
+                <div className="affiliate-quickstart-dm-box">
+                  <h3 className="affiliate-quickstart-section-heading">
+                    {t("onboardingAffiliate.sampleCardsTitle")}
+                  </h3>
+                  <div className="affiliate-quickstart-sample-grid">
+                    {pendingSamples.map((sample) => {
+                      const decision = sampleDecisions[sample.id];
+                      return (
+                        <div key={sample.id} className="affiliate-quickstart-sample-card">
+                          <div className="affiliate-quickstart-creator-top">
+                            <div className="affiliate-quickstart-creator-name">
+                              <strong>{sample.creatorName}</strong>
+                              <small>
+                                {sample.creatorUsername} · {sample.productTitle}
+                              </small>
+                            </div>
+                            <TkBadge
+                              tone={sample.aiRecommendation === "approve" ? "success" : "warning"}
+                            >
+                              {sample.aiRecommendation === "approve"
+                                ? t("onboardingAffiliate.aiSuggestApprove")
+                                : t("onboardingAffiliate.aiSuggestReject")}
+                            </TkBadge>
+                          </div>
 
-          <div className="affiliate-quickstart-footer">
+                          <div className="affiliate-quickstart-metrics-row">
+                            {sample.followerCount != null && (
+                              <span>
+                                {t("onboardingAffiliate.followersLabel")}:{" "}
+                                {formatCompactNumber(sample.followerCount)}
+                              </span>
+                            )}
+                            {sample.gmv30dUsd != null && (
+                              <span>
+                                {t("onboardingAffiliate.gmv30dLabel")}: $
+                                {sample.gmv30dUsd.toLocaleString()}
+                              </span>
+                            )}
+                            {sample.fulfillmentRatePercent != null && (
+                              <span>
+                                {t("onboardingAffiliate.fulfillmentRateLabel")}:{" "}
+                                {sample.fulfillmentRatePercent}%
+                              </span>
+                            )}
+                          </div>
+
+                          <p className="affiliate-quickstart-reason">{sample.aiReason}</p>
+
+                          <div className="affiliate-quickstart-sample-actions">
+                            {decision ? (
+                              <TkBadge tone={decision === "approved" ? "success" : "neutral"}>
+                                {decision === "approved"
+                                  ? t("onboardingAffiliate.sampleApproved")
+                                  : t("onboardingAffiliate.sampleRejected")}
+                              </TkBadge>
+                            ) : (
+                              <>
+                                <TkButton
+                                  variant="primary"
+                                  size="sm"
+                                  onClick={() => void handleSampleDecision(sample, "approved")}
+                                >
+                                  {t("onboardingAffiliate.approveSample")}
+                                </TkButton>
+                                <TkButton
+                                  variant="secondary"
+                                  size="sm"
+                                  onClick={() => void handleSampleDecision(sample, "rejected")}
+                                >
+                                  {t("onboardingAffiliate.rejectSample")}
+                                </TkButton>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </TkPanel>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="affiliate-quickstart-footer">
+        {step === 1 && (
+          <>
+            <span />
+            <TkButton
+              variant="primary"
+              disabled={!selectedProduct || savingKnowledge}
+              onClick={() => void handleStep1Next()}
+            >
+              {savingKnowledge
+                ? t("onboardingAffiliate.savingKnowledge")
+                : t("onboardingAffiliate.nextStep")}
+            </TkButton>
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            <TkButton variant="secondary" onClick={() => setStep(1)}>
+              {t("onboardingAffiliate.prevStep")}
+            </TkButton>
+            <TkButton variant="primary" disabled={launching} onClick={() => void handleLaunch()}>
+              {launching
+                ? t("onboardingAffiliate.launchingCampaign")
+                : t("onboardingAffiliate.launchCampaign")}
+            </TkButton>
+          </>
+        )}
+
+        {step === 3 && (
+          <>
             <TkButton variant="secondary" onClick={() => setStep(2)}>
               {t("onboardingAffiliate.prevStep")}
             </TkButton>
-            {onClose && (
-              <TkButton variant="primary" onClick={onClose}>
-                {t("onboardingAffiliate.finishWizard")}
-              </TkButton>
-            )}
-          </div>
-        </div>
-      )}
+            <div className="affiliate-quickstart-badge-row">
+              {isDemo ? (
+                <>
+                  {onClose && (
+                    <TkButton variant="secondary" onClick={onClose}>
+                      {t("onboardingAffiliate.demoStayOnPageCta")}
+                    </TkButton>
+                  )}
+                  <TkButton
+                    variant="primary"
+                    onClick={() => {
+                      setDemoModeActive(false);
+                      setFirstRunModalDismissed(false);
+                      onClose?.();
+                    }}
+                  >
+                    {t("onboardingAffiliate.demoConnectRealShopCta")}
+                  </TkButton>
+                </>
+              ) : (
+                onClose && (
+                  <TkButton variant="primary" onClick={onClose}>
+                    {t("onboardingAffiliate.finishWizard")}
+                  </TkButton>
+                )
+              )}
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import {
   AFFILIATE_WORKBENCH_SAMPLE_PAGE_QUERY,
   CS_CONVERSATION_INBOX_COUNTS_QUERY,
   ECOMMERCE_SEARCH_PRODUCTS_QUERY,
+  INITIATE_TIKTOK_OAUTH_MUTATION,
 } from "../../api/shops-queries.js";
 import i18n from "../../i18n/index.js";
 import { installHost, type HostAdapter } from "../../host/index.js";
@@ -16,10 +17,12 @@ import {
   getOnboardingStateSnapshot,
   resetOnboardingStateForTests,
   setDemoModeActive,
+  setFirstRunModalDismissed,
 } from "../../lib/onboarding-state.js";
-import { OnboardingPage } from "./OnboardingPage.js";
+import { FirstRunActivationModal } from "../../components/onboarding/FirstRunActivationModal.js";
 import { OnboardingChecklistBar } from "../../components/onboarding/OnboardingChecklistBar.js";
 import { GlobalBannerStack } from "../../components/banners/GlobalBannerStack.js";
+import { OnboardingPage } from "./OnboardingPage.js";
 
 const mocks = vi.hoisted(() => {
   const apolloQuery = vi.fn();
@@ -131,6 +134,21 @@ function installMockHost(capabilities: string[] = ["localGateway", "desktopAuthF
   installHost(host);
 }
 
+const SAMPLE_PLATFORM_APPS = [
+  {
+    id: "app-us-cross",
+    platform: GQL.PlatformType.TiktokShop,
+    market: GQL.PlatformMarket.Us,
+    sellerType: GQL.PlatformSellerType.CrossBorder,
+  },
+  {
+    id: "app-us-local",
+    platform: GQL.PlatformType.TiktokShop,
+    market: GQL.PlatformMarket.Us,
+    sellerType: GQL.PlatformSellerType.Local,
+  },
+];
+
 beforeEach(async () => {
   vi.clearAllMocks();
   resetOnboardingStateForTests();
@@ -146,16 +164,235 @@ afterEach(() => {
   cleanup();
 });
 
+describe("FirstRunActivationModal", () => {
+  it("blocks Escape & backdrop dismissal while allowing top-right browse-first dismissal", () => {
+    mocks.store.currentUser = { userId: "seller-1", isOwner: true };
+    mocks.store.platformApps = SAMPLE_PLATFORM_APPS;
+    const onRequestClose = vi.fn();
+
+    render(
+      <FirstRunActivationModal
+        isOpen
+        onRequestClose={onRequestClose}
+        onNavigate={vi.fn()}
+      />,
+    );
+
+    const dialog = screen.getByRole("dialog");
+    fireEvent.keyDown(document, { key: "Escape" });
+    const backdrop = dialog.parentElement as HTMLElement;
+    fireEvent.mouseDown(backdrop);
+    fireEvent.click(backdrop);
+
+    expect(onRequestClose).not.toHaveBeenCalled();
+    expect(getOnboardingStateSnapshot().firstRunModalDismissed).toBe(false);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("onboardingEntry.firstRunBrowseFirst") }),
+    );
+    expect(getOnboardingStateSnapshot().firstRunModalDismissed).toBe(true);
+    expect(onRequestClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("runs inline OAuth link generation, browser launch, and keeps Demo Mode escape visible during waiting", async () => {
+    mocks.store.currentUser = { userId: "seller-1", isOwner: true };
+    mocks.store.platformApps = SAMPLE_PLATFORM_APPS;
+    mocks.apolloMutate.mockImplementation(async ({ mutation }: { mutation: unknown }) => {
+      if (mutation === INITIATE_TIKTOK_OAUTH_MUTATION) {
+        return {
+          data: {
+            initiateTikTokOAuth: {
+              authUrl: "https://auth.tiktok-shops.example/oauth?state=123",
+              state: "123",
+            },
+          },
+        };
+      }
+      return { data: {} };
+    });
+
+    const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
+
+    try {
+      render(
+        <FirstRunActivationModal
+          isOpen
+          onRequestClose={vi.fn()}
+          onNavigate={vi.fn()}
+        />,
+      );
+
+      expect(
+        screen.getByRole("button", { name: i18n.t("onboardingEntry.firstRunDemoEscape") }),
+      ).toBeTruthy();
+
+      fireEvent.click(
+        screen.getByRole("button", { name: i18n.t("onboardingEntry.firstRunGenerateAuthLink") }),
+      );
+
+      await waitFor(() => {
+        expect(
+          screen.getByDisplayValue("https://auth.tiktok-shops.example/oauth?state=123"),
+        ).toBeTruthy();
+      });
+
+      fireEvent.click(
+        screen.getByRole("button", { name: i18n.t("onboardingEntry.firstRunOpenAuthBrowser") }),
+      );
+      expect(openSpy).toHaveBeenCalledWith(
+        "https://auth.tiktok-shops.example/oauth?state=123",
+        "_blank",
+        "noopener,noreferrer",
+      );
+
+      // Demo Mode escape remains visible during waiting and switches directly to Step 2
+      fireEvent.click(
+        screen.getByRole("button", { name: i18n.t("onboardingEntry.firstRunDemoEscape") }),
+      );
+
+      await waitFor(() => {
+        expect(getOnboardingStateSnapshot().demoModeActive).toBe(true);
+        expect(getOnboardingStateSnapshot().milestones.shopConnectedAndDiagnosed).toBe(true);
+      });
+      expect(screen.getByText(i18n.t("onboardingEntry.demoReadOnlyBadge"))).toBeTruthy();
+    } finally {
+      openSpy.mockRestore();
+    }
+  });
+
+  it("shows Step 2 snapshot & 2 primary setup cards and routes straight to Affiliate / CS wizards", async () => {
+    mocks.store.currentUser = { userId: "seller-1", isOwner: true };
+    setDemoModeActive(true);
+    const onRequestClose = vi.fn();
+    const onNavigate = vi.fn();
+
+    render(
+      <FirstRunActivationModal
+        isOpen
+        onRequestClose={onRequestClose}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    expect(screen.getByText(String(DEMO_STORE_FIXTURE.syncedProductCount))).toBeTruthy();
+    expect(screen.getByText(String(DEMO_STORE_FIXTURE.unreadInquiryCount))).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("onboardingEntry.firstRunSetupAffiliateCta") }),
+    );
+    expect(getOnboardingStateSnapshot().pendingWizard).toBe("affiliate");
+    expect(getOnboardingStateSnapshot().firstRunModalDismissed).toBe(true);
+    expect(onRequestClose).toHaveBeenCalledTimes(1);
+    expect(onNavigate).toHaveBeenCalledWith("/commerce/affiliate/campaigns");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("onboardingEntry.firstRunSetupCsCta") }),
+    );
+    expect(getOnboardingStateSnapshot().pendingWizard).toBe("cs");
+    expect(onNavigate).toHaveBeenCalledWith("/commerce/customer-service/conversations");
+  });
+});
+
+describe("OnboardingChecklistBar", () => {
+  it("hides when 0 shops & no demo mode, when on /onboarding, or while FirstRunActivationModal is active", () => {
+    const { container, rerender } = render(
+      <OnboardingChecklistBar currentPath="/" onNavigate={vi.fn()} />,
+    );
+    expect(container.firstChild).toBeNull();
+
+    // Active FirstRunActivationModal suppresses the strip
+    mocks.store.currentUser = { userId: "seller-1", isOwner: true };
+    rerender(<OnboardingChecklistBar currentPath="/" onNavigate={vi.fn()} />);
+    expect(container.firstChild).toBeNull();
+
+    // Even in demo mode, /onboarding page itself hides the strip
+    setDemoModeActive(true);
+    rerender(<OnboardingChecklistBar currentPath="/onboarding" onNavigate={vi.fn()} />);
+    expect(container.firstChild).toBeNull();
+  });
+
+  it("hides step 4 (AI checkup) when host lacks localGateway & backendChat (P0-2 fix)", () => {
+    installMockHost([]);
+    setDemoModeActive(true);
+    completeOnboardingMilestone("shopConnectedAndDiagnosed");
+    const onNavigate = vi.fn();
+
+    render(<OnboardingChecklistBar currentPath="/" onNavigate={onNavigate} />);
+
+    expect(
+      screen.getByText(i18n.t("onboardingEntry.progressLabel", { completed: 1, total: 3 })),
+    ).toBeTruthy();
+    expect(screen.queryByText(i18n.t("onboardingEntry.stepChat"))).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: new RegExp(i18n.t("onboardingEntry.stepAffiliate")) }),
+    );
+    expect(getOnboardingStateSnapshot().pendingWizard).toBe("affiliate");
+    expect(onNavigate).toHaveBeenCalledWith("/commerce/affiliate/campaigns");
+  });
+
+  it("renders 4 steps when Chat is supported, supports Demo Mode switch-to-real CTA, collapses, and dismisses", () => {
+    installMockHost(["backendChat"]);
+    setDemoModeActive(true);
+    setFirstRunModalDismissed(true);
+    completeOnboardingMilestone("shopConnectedAndDiagnosed");
+    const onNavigate = vi.fn();
+
+    render(<OnboardingChecklistBar currentPath="/" onNavigate={onNavigate} />);
+
+    expect(
+      screen.getByText(i18n.t("onboardingEntry.progressLabel", { completed: 1, total: 4 })),
+    ).toBeTruthy();
+    expect(screen.getByText(i18n.t("onboardingEntry.demoStripBadge"))).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(i18n.t("onboardingEntry.stepChat")) }));
+    expect(getOnboardingStateSnapshot().pendingWizard).toBe("chat-diagnosis");
+    expect(onNavigate).toHaveBeenCalledWith("/");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("onboardingEntry.connectRealShop") }),
+    );
+    expect(getOnboardingStateSnapshot().demoModeActive).toBe(false);
+    expect(getOnboardingStateSnapshot().firstRunModalDismissed).toBe(false);
+  });
+
+  it("collapses and dismisses when a real shop is connected", () => {
+    mocks.store.currentUser = { userId: "seller-1", isOwner: true };
+    mocks.store.shops = [
+      {
+        id: "shop-1",
+        shopName: "Brightloom US",
+        region: "US",
+        authStatus: "AUTHORIZED",
+        handlesCustomerServiceOnDevice: () => false,
+        getCustomerServiceRoutingIssue: () => null,
+      },
+    ];
+    completeOnboardingMilestone("shopConnectedAndDiagnosed");
+
+    render(<OnboardingChecklistBar currentPath="/" onNavigate={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("onboardingEntry.collapse") }));
+    expect(
+      screen.queryByRole("button", { name: new RegExp(i18n.t("onboardingEntry.stepAffiliate")) }),
+    ).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("onboardingEntry.dismiss") }));
+    expect(getOnboardingStateSnapshot().checklistDismissed).toBe(true);
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+});
+
 describe("OnboardingPage", () => {
   it("renders State A 2-path hero and routes unsigned-in users to sign in on primary CTA", () => {
     render(<OnboardingPage />);
 
     expect(screen.getByText(i18n.t("onboardingEntry.connectPrimaryCta"))).toBeTruthy();
     expect(screen.getByText(i18n.t("onboardingEntry.reassureOAuth"))).toBeTruthy();
-    expect(screen.getByText(i18n.t("onboardingEntry.reassureUnbind"))).toBeTruthy();
-    expect(screen.getByText(i18n.t("onboardingEntry.reassureNoAutoSend"))).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: i18n.t("onboardingEntry.connectPrimaryCta") }));
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("onboardingEntry.connectPrimaryCta") }),
+    );
     expect(mocks.startSignIn).toHaveBeenCalledWith("/onboarding");
   });
 
@@ -163,14 +400,16 @@ describe("OnboardingPage", () => {
     mocks.store.currentUser = { userId: "seller-1", isOwner: true };
     render(<OnboardingPage />);
 
-    fireEvent.click(screen.getByRole("button", { name: i18n.t("onboardingEntry.connectPrimaryCta") }));
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("onboardingEntry.connectPrimaryCta") }),
+    );
 
     expect(mocks.startSignIn).not.toHaveBeenCalled();
     expect(mocks.store.fetchPlatformApps).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("dialog")).toBeTruthy();
   });
 
-  it("transitions immediately to State B diagnostic snapshot when entering Demo Store mode", async () => {
+  it("transitions immediately to State B read-only diagnostic snapshot when entering Demo Store mode", async () => {
     render(<OnboardingPage />);
 
     fireEvent.click(screen.getByRole("button", { name: i18n.t("onboardingEntry.demoButton") }));
@@ -180,29 +419,16 @@ describe("OnboardingPage", () => {
       expect(getOnboardingStateSnapshot().milestones.shopConnectedAndDiagnosed).toBe(true);
     });
 
-    expect(
-      screen.getByText(
-        i18n.t("onboardingEntry.demoBannerTitle", { shopName: DEMO_STORE_FIXTURE.shopName }),
-      ),
-    ).toBeTruthy();
+    expect(screen.getByText(i18n.t("onboardingEntry.demoReadOnlyBadge"))).toBeTruthy();
     expect(
       screen.getByText(
         i18n.t("onboardingEntry.syncedProducts", { count: DEMO_STORE_FIXTURE.syncedProductCount }),
       ),
     ).toBeTruthy();
-    expect(
-      screen.getByText(
-        i18n.t("onboardingEntry.unreadInquiries", { count: DEMO_STORE_FIXTURE.unreadInquiryCount }),
-      ),
-    ).toBeTruthy();
-    expect(
-      screen.getByText(
-        i18n.t("onboardingEntry.pendingSamples", { count: DEMO_STORE_FIXTURE.pendingSampleCount }),
-      ),
-    ).toBeTruthy();
   });
 
-  it("loads live shop snapshot in State B and launches all 3 activation workflows with correct wizards & routes", async () => {
+  it("loads live shop snapshot in State B and hides Chat card when host has no Chat capability", async () => {
+    installMockHost([]);
     mocks.store.currentUser = { userId: "seller-1", isOwner: true };
     mocks.store.shops = [
       {
@@ -223,7 +449,9 @@ describe("OnboardingPage", () => {
         return { data: { ecommerceGetCustomerServiceInboxCounts: { pending: 9, escalated: 1 } } };
       }
       if (query === AFFILIATE_WORKBENCH_SAMPLE_PAGE_QUERY) {
-        return { data: { affiliateWorkbenchSamplePage: { openCount: 7, expiringSoonCount: 2, items: [] } } };
+        return {
+          data: { affiliateWorkbenchSamplePage: { openCount: 7, expiringSoonCount: 2, items: [] } },
+        };
       }
       if (query === READ_AFTER_SALE_REQUESTS_QUERY) {
         return { data: { page: { totalCount: 3, items: [] } } };
@@ -246,77 +474,21 @@ describe("OnboardingPage", () => {
       await waitFor(() => {
         expect(screen.getByText(i18n.t("onboardingEntry.unreadInquiries", { count: 9 }))).toBeTruthy();
       });
-      expect(screen.getByText(i18n.t("onboardingEntry.pendingSamples", { count: 7 }))).toBeTruthy();
-      expect(
-        screen.getByText(i18n.t("onboardingEntry.urgentAfterSale", { count: 3, urgentCount: 0 })),
-      ).toBeTruthy();
-      expect(screen.getByText(i18n.t("onboardingEntry.recentBadReviews", { count: 4 }))).toBeTruthy();
+
+      expect(screen.queryByText(i18n.t("onboardingEntry.nextChatButton"))).toBeNull();
 
       fireEvent.click(
         screen.getByRole("button", { name: i18n.t("onboardingEntry.nextAffiliateButton") }),
       );
-      expect(getOnboardingStateSnapshot().pendingWizard).toBe("affiliate");
-
       fireEvent.click(screen.getByRole("button", { name: i18n.t("onboardingEntry.nextCsButton") }));
-      expect(getOnboardingStateSnapshot().pendingWizard).toBe("cs");
-
-      fireEvent.click(screen.getByRole("button", { name: i18n.t("onboardingEntry.nextChatButton") }));
-      expect(getOnboardingStateSnapshot().pendingWizard).toBe("chat-diagnosis");
 
       expect(openedRoutes).toEqual([
         "/commerce/affiliate/campaigns",
         "/commerce/customer-service/conversations",
-        "/",
       ]);
     } finally {
       window.removeEventListener("rivonclaw:open-route", onOpenRoute);
     }
-  });
-});
-
-describe("OnboardingChecklistBar", () => {
-  it("stays hidden when 0 shops and demoModeActive is false", () => {
-    const { container } = render(<OnboardingChecklistBar onNavigate={vi.fn()} />);
-    expect(container.firstChild).toBeNull();
-  });
-
-  it("renders progress, navigates with pendingWizard on click, collapses, and dismisses", () => {
-    setDemoModeActive(true);
-    completeOnboardingMilestone("shopConnectedAndDiagnosed");
-    const onNavigate = vi.fn();
-
-    render(<OnboardingChecklistBar onNavigate={onNavigate} />);
-
-    expect(
-      screen.getByText(i18n.t("onboardingEntry.progressLabel", { completed: 1, total: 4 })),
-    ).toBeTruthy();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: new RegExp(i18n.t("onboardingEntry.stepAffiliate")) }),
-    );
-    expect(getOnboardingStateSnapshot().pendingWizard).toBe("affiliate");
-    expect(onNavigate).toHaveBeenCalledWith("/commerce/affiliate/campaigns");
-
-    fireEvent.click(
-      screen.getByRole("button", { name: new RegExp(i18n.t("onboardingEntry.stepCs")) }),
-    );
-    expect(getOnboardingStateSnapshot().pendingWizard).toBe("cs");
-    expect(onNavigate).toHaveBeenCalledWith("/commerce/customer-service/conversations");
-
-    fireEvent.click(
-      screen.getByRole("button", { name: new RegExp(i18n.t("onboardingEntry.stepChat")) }),
-    );
-    expect(getOnboardingStateSnapshot().pendingWizard).toBe("chat-diagnosis");
-    expect(onNavigate).toHaveBeenCalledWith("/");
-
-    fireEvent.click(screen.getByRole("button", { name: i18n.t("onboardingEntry.collapse") }));
-    expect(
-      screen.queryByRole("button", { name: new RegExp(i18n.t("onboardingEntry.stepAffiliate")) }),
-    ).toBeNull();
-
-    fireEvent.click(screen.getByRole("button", { name: i18n.t("onboardingEntry.dismiss") }));
-    expect(getOnboardingStateSnapshot().checklistDismissed).toBe(true);
-    expect(screen.queryByRole("region")).toBeNull();
   });
 });
 

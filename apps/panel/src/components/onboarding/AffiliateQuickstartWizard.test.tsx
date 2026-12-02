@@ -13,6 +13,7 @@ import {
   requestOnboardingWizard,
   resetOnboardingStateForTests,
   setDemoModeActive,
+  setFirstRunModalDismissed,
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
 import {
@@ -204,7 +205,7 @@ describe("AffiliateQuickstartWizard", () => {
     resetOnboardingStateForTests();
   });
 
-  it("lets a seller without shops activate Demo Store Mode directly", () => {
+  it("lets a seller without shops activate Read-Only Demo Mode directly", () => {
     render(
       <MockedProvider mocks={[]}>
         <AffiliateQuickstartWizard shops={[]} />
@@ -220,22 +221,27 @@ describe("AffiliateQuickstartWizard", () => {
     expect(screen.getByText(DEMO_STORE_FIXTURE.products[0]!.title)).toBeTruthy();
   });
 
-  it("completes the 3-step Demo Mode flow and immediately shows 10 screened creators and 2 sample cards", async () => {
+  it("collapses 4-field brief by default, records demoCampaign in Read-Only Demo Mode, switches tabs, and offers real-shop connect CTA", async () => {
     setDemoModeActive(true);
+    setFirstRunModalDismissed(true);
     const onClose = vi.fn();
 
-    render(
+    const { container } = render(
       <MockedProvider mocks={[]}>
         <AffiliateQuickstartWizard shops={[]} onClose={onClose} />
       </MockedProvider>,
     );
 
-    // Step 1: 4-bullet brief auto-populated for hero product
+    expect(screen.getByText("只读体验模式 · 未连真实店铺，以下为演示预览")).toBeTruthy();
     expect(screen.getByText("Vitamin C Brightening Serum 30ml")).toBeTruthy();
-    expect(screen.getByText("核心卖点")).toBeTruthy();
-    expect(screen.getByText("目标人群")).toBeTruthy();
-    expect(screen.getByText("推荐拍法")).toBeTruthy();
-    expect(screen.getByText("禁区提醒")).toBeTruthy();
+    // 4-field brief is collapsed by default (0 textareas on Step 1 initially)
+    expect(container.querySelectorAll("textarea").length).toBe(0);
+
+    // Expanding shows the 4 editable brief textareas
+    fireEvent.click(screen.getByRole("button", { name: "展开微调卖点" }));
+    expect(container.querySelectorAll("textarea").length).toBe(4);
+    fireEvent.click(screen.getByRole("button", { name: "收起微调" }));
+    expect(container.querySelectorAll("textarea").length).toBe(0);
 
     fireEvent.click(screen.getByRole("button", { name: "下一步" }));
 
@@ -246,33 +252,35 @@ describe("AffiliateQuickstartWizard", () => {
     expect(screen.getByText("已按 US 站点自动锁定母语私信：English (US)")).toBeTruthy();
     expect(screen.getByText("中文语义对照（确认对方收到什么）")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: /启动计划并当场看筛选结果/ }));
+    fireEvent.click(screen.getByRole("button", { name: "创建并启动这个推广计划" }));
 
-    // Step 3: milestone marked complete & instant Panel A (6 qualified + 4 filtered) + Panel B (2 samples)
+    // Step 3: milestone & demoCampaign recorded; tabs switch between 10 creators and 2 samples
     await waitFor(() => {
-      expect(getOnboardingStateSnapshot().milestones.affiliateQuickstartDone).toBe(true);
+      const snap = getOnboardingStateSnapshot();
+      expect(snap.milestones.affiliateQuickstartDone).toBe(true);
+      expect(snap.demoCampaigns.length).toBe(1);
+      expect(snap.demoCampaigns[0]?.productName).toBe("Vitamin C Brightening Serum 30ml");
     });
-    expect(screen.getByText(/入选 6 位达人/)).toBeTruthy();
-    expect(screen.getByText(/已过滤 4 位/)).toBeTruthy();
-    expect(screen.getByText(/08:00–22:00/)).toBeTruthy();
+
+    expect(screen.getByText("演示预览数据")).toBeTruthy();
     expect(screen.getByText("@mayaglowdaily")).toBeTruthy();
     expect(screen.getByText("@freehaulclub")).toBeTruthy();
 
-    // Panel B: approve first sample and reject second sample in demo mode
+    // Switch to Samples tab
+    fireEvent.click(screen.getByRole("tab", { name: /2 条待审申样演练/ }));
     const approveButtons = screen.getAllByRole("button", { name: "批准寄样" });
     expect(approveButtons.length).toBe(2);
     fireEvent.click(approveButtons[0]!);
     expect(screen.getByText("已批准寄样")).toBeTruthy();
 
-    const rejectButtons = screen.getAllByRole("button", { name: "拒绝" });
-    fireEvent.click(rejectButtons[0]!);
-    expect(screen.getByText("已拒绝申请")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: /完成并返回推广计划/ }));
+    // Primary connect real shop CTA disables demo mode and resets firstRunModalDismissed
+    fireEvent.click(screen.getByRole("button", { name: "去连接真实店铺，正式创建推广计划" }));
+    expect(getOnboardingStateSnapshot().demoModeActive).toBe(false);
+    expect(getOnboardingStateSnapshot().firstRunModalDismissed).toBe(false);
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it("runs real-shop auto-unlock, knowledge linking, TH outreach lock, campaign creation, and sample review", async () => {
+  it("runs real-shop production creation with NO fake creators, shows confirmation card, and reviews real sample", async () => {
     const onCampaignCreated = vi.fn();
     const setAffiliateServiceEnabled = vi.fn().mockResolvedValue({});
     const shopUpdate = vi.fn().mockResolvedValue({});
@@ -534,7 +542,7 @@ describe("AffiliateQuickstartWizard", () => {
       expect(textarea.value).toContain("สวัสดี");
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /启动计划并当场看筛选结果/ }));
+    fireEvent.click(screen.getByRole("button", { name: "创建并启动这个推广计划" }));
 
     await waitFor(() => {
       expect(setAffiliateServiceEnabled).toHaveBeenCalledWith(true, "device-1");
@@ -543,6 +551,12 @@ describe("AffiliateQuickstartWizard", () => {
       expect(campaignWritten).toBe(true);
       expect(onCampaignCreated).toHaveBeenCalledWith("camp-th-1");
     });
+
+    // Production Confirmation Card rendered with ZERO fake demo creators
+    expect(screen.getByText("真实推广计划已正式创建并生效")).toBeTruthy();
+    expect(screen.getByText(/TH · Asia\/Bangkok \(08:00–22:00\)/)).toBeTruthy();
+    expect(screen.queryByText("@mayaglowdaily")).toBeNull();
+    expect(screen.queryByText("@freehaulclub")).toBeNull();
 
     // Live pending sample review card loaded & interactive
     await waitFor(() => {
@@ -555,7 +569,7 @@ describe("AffiliateQuickstartWizard", () => {
     });
   });
 
-  it("shows non-blocking notice and still displays instant preview when prerequisite/device fails", async () => {
+  it("shows non-blocking notice and production status card when prerequisite/device fails", async () => {
     const failingShop: AffiliateQuickstartShopModelLike = {
       id: "shop-us-offline",
       shopName: "Offline Shop US",
@@ -667,12 +681,12 @@ describe("AffiliateQuickstartWizard", () => {
       expect(screen.getByText(/选择达人建联策略模板/)).toBeTruthy();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /启动计划并当场看筛选结果/ }));
+    fireEvent.click(screen.getByRole("button", { name: "创建并启动这个推广计划" }));
 
     await waitFor(() => {
       expect(screen.getByText("后台自动配置提示")).toBeTruthy();
       expect(screen.getByText(/Seller Center auth expired/)).toBeTruthy();
-      expect(screen.getByText(/入选 6 位达人/)).toBeTruthy();
+      expect(screen.getByText("真实推广计划已正式创建并生效")).toBeTruthy();
     });
   });
 
@@ -705,7 +719,12 @@ describe("AffiliateQuickstartWizard", () => {
                 }
               />
             )}
-          <TkModal isOpen={open} onClose={() => setOpen(false)} title="3 步创建你的第 1 个达人建联计划" portal>
+          <TkModal
+            isOpen={open}
+            onClose={() => setOpen(false)}
+            title="3 步创建你的第 1 个达人建联计划"
+            portal
+          >
             <MockedProvider mocks={[]}>
               <AffiliateQuickstartWizard shops={[]} onClose={() => setOpen(false)} />
             </MockedProvider>

@@ -38,12 +38,13 @@ import { WorkspaceTabActivity } from "./components/WorkspaceTabActivity.js";
 import { TkConfirmDialog } from "./components/design-system/index.js";
 import { SessionExpiredDialog } from "./components/modals/SessionExpiredDialog.js";
 import { DesktopCloseoutGate } from "./components/closeout/DesktopCloseoutGate.js";
+import { FirstRunActivationModal } from "./components/onboarding/FirstRunActivationModal.js";
 import { useToast } from "./components/Toast.js";
 import { useProductCategoryWarmup } from "./hooks/useProductCategoryWarmup.js";
 import {
   getOnboardingStateSnapshot,
   hydrateOnboardingState,
-  setOnboardingAutoOpened,
+  syncRealShopPresence,
   useOnboardingState,
 } from "./lib/onboarding-state.js";
 
@@ -93,6 +94,7 @@ export const App = observer(function App() {
   const [changelogEntries, setChangelogEntries] = useState<ChangelogEntry[]>([]);
   const [currentVersion, setCurrentVersion] = useState("");
   const [onboardingHydrated, setOnboardingHydrated] = useState(false);
+  const [firstRunModalOpen, setFirstRunModalOpen] = useState(false);
   const [welcomeDestination, setWelcomeDestination] = useState<string | null>(null);
   const onboardingState = useOnboardingState();
   const impressedAnnouncementKeys = useRef(new Set<string>());
@@ -218,16 +220,32 @@ export const App = observer(function App() {
 
   const shopsLoaded = entityStore.shopLifecycle.status === "ready";
   const shopCount = entityStore.shops.length;
-  const suppressOnboardingModals = currentPath === "/onboarding" || shopCount === 0;
+  const suppressOnboardingModals =
+    firstRunModalOpen || currentPath === "/onboarding" || shopCount === 0;
 
   useEffect(() => {
-    if (showWelcome !== false) return;
-    if (!workspaceController.ready || !onboardingHydrated) return;
-    if (!currentUserId || !currentUserIsOwner) return;
-    if (!shopsLoaded || shopCount > 0) return;
-    if (onboardingState.onboardingAutoOpened) return;
-    setOnboardingAutoOpened(true);
-    navigate("/onboarding");
+    if (!shopsLoaded) return;
+    syncRealShopPresence(shopCount > 0);
+  }, [shopsLoaded, shopCount]);
+
+  useEffect(() => {
+    if (
+      showWelcome !== false ||
+      !workspaceController.ready ||
+      !onboardingHydrated ||
+      !currentUserId ||
+      !currentUserIsOwner
+    ) {
+      setFirstRunModalOpen(false);
+      return;
+    }
+    if (onboardingState.firstRunModalDismissed) {
+      setFirstRunModalOpen(false);
+      return;
+    }
+    if (shopsLoaded && shopCount === 0 && !onboardingState.demoModeActive) {
+      setFirstRunModalOpen(true);
+    }
   }, [
     showWelcome,
     workspaceController.ready,
@@ -236,8 +254,8 @@ export const App = observer(function App() {
     currentUserIsOwner,
     shopsLoaded,
     shopCount,
-    onboardingState.onboardingAutoOpened,
-    navigate,
+    onboardingState.demoModeActive,
+    onboardingState.firstRunModalDismissed,
   ]);
 
   const markTabDirty = useCallback((id: string, dirty: boolean) => {
@@ -765,6 +783,11 @@ export const App = observer(function App() {
         />
         <SessionExpiredDialog />
         {hostSupports("desktopCloseout") && <DesktopCloseoutGate />}
+        <FirstRunActivationModal
+          isOpen={firstRunModalOpen}
+          onRequestClose={() => setFirstRunModalOpen(false)}
+          onNavigate={navigate}
+        />
         <WhatsNewModal
           isOpen={showWhatsNew && !suppressOnboardingModals}
           onClose={() => setShowWhatsNew(false)}

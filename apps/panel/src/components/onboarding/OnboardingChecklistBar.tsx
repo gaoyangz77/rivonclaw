@@ -3,11 +3,11 @@ import { useTranslation } from "react-i18next";
 import { TkBadge, TkButton } from "../design-system/index.js";
 import { hostSupports } from "../../host/index.js";
 import {
-  countCompletedMilestones,
-  isOnboardingChecklistComplete,
   requestOnboardingWizard,
   setChecklistCollapsed,
   setChecklistDismissed,
+  setDemoModeActive,
+  setFirstRunModalDismissed,
   useOnboardingState,
   type OnboardingMilestoneKey,
   type OnboardingWizardTarget,
@@ -19,58 +19,76 @@ import "./OnboardingChecklistBar.css";
 interface ChecklistStepConfig {
   key: OnboardingMilestoneKey;
   labelKey: string;
-  targetPath: () => string;
+  targetPath: string;
   wizard: OnboardingWizardTarget | null;
 }
 
-const CHECKLIST_STEPS: readonly ChecklistStepConfig[] = [
+const BASE_STEPS: readonly ChecklistStepConfig[] = [
   {
     key: "shopConnectedAndDiagnosed",
     labelKey: "onboardingEntry.stepConnect",
-    targetPath: () => "/onboarding",
+    targetPath: "/onboarding",
     wizard: null,
   },
   {
     key: "affiliateQuickstartDone",
     labelKey: "onboardingEntry.stepAffiliate",
-    targetPath: () => "/commerce/affiliate/campaigns",
+    targetPath: "/commerce/affiliate/campaigns",
     wizard: "affiliate",
   },
   {
     key: "csQuickstartDone",
     labelKey: "onboardingEntry.stepCs",
-    targetPath: () => "/commerce/customer-service/conversations",
+    targetPath: "/commerce/customer-service/conversations",
     wizard: "cs",
-  },
-  {
-    key: "chatDiagnosisDone",
-    labelKey: "onboardingEntry.stepChat",
-    targetPath: () =>
-      hostSupports("localGateway") || hostSupports("backendChat") ? "/" : "/commerce/shops",
-    wizard: "chat-diagnosis",
   },
 ];
 
+const CHAT_STEP: ChecklistStepConfig = {
+  key: "chatDiagnosisDone",
+  labelKey: "onboardingEntry.stepChat",
+  targetPath: "/",
+  wizard: "chat-diagnosis",
+};
+
 interface OnboardingChecklistBarProps {
+  currentPath?: string;
   onNavigate?: (path: string) => void;
 }
 
 export const OnboardingChecklistBar = observer(function OnboardingChecklistBar({
+  currentPath,
   onNavigate,
 }: OnboardingChecklistBarProps) {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
   const onboarding = useOnboardingState();
+  const user = entityStore.currentUser;
+  const isOwner = user?.isOwner ?? true;
   const shopsCount = entityStore.shops?.length ?? 0;
 
-  if ((shopsCount === 0 && !onboarding.demoModeActive) || onboarding.checklistDismissed) {
+  const firstRunModalOpen =
+    Boolean(user) &&
+    isOwner &&
+    shopsCount === 0 &&
+    !onboarding.demoModeActive &&
+    !onboarding.firstRunModalDismissed;
+
+  if (
+    currentPath === "/onboarding" ||
+    firstRunModalOpen ||
+    (shopsCount === 0 && !onboarding.demoModeActive) ||
+    onboarding.checklistDismissed
+  ) {
     return null;
   }
 
-  const completed = countCompletedMilestones(onboarding);
-  const total = CHECKLIST_STEPS.length;
-  const allComplete = isOnboardingChecklistComplete(onboarding);
-  const progressPercent = Math.round((completed / total) * 100);
+  const chatSupported = hostSupports("localGateway") || hostSupports("backendChat");
+  const steps = chatSupported ? [...BASE_STEPS, CHAT_STEP] : BASE_STEPS;
+  const total = steps.length;
+  const completed = steps.filter((step) => onboarding.milestones[step.key]).length;
+  const allComplete = completed === total;
+  const isDemo = onboarding.demoModeActive && shopsCount === 0;
 
   function handleStepClick(step: ChecklistStepConfig) {
     if (step.wizard) {
@@ -78,11 +96,10 @@ export const OnboardingChecklistBar = observer(function OnboardingChecklistBar({
     } else {
       requestOnboardingWizard(null);
     }
-    const destination = step.targetPath();
     if (onNavigate) {
-      onNavigate(destination);
+      onNavigate(step.targetPath);
     } else {
-      openPanelRoute(destination);
+      openPanelRoute(step.targetPath);
     }
   }
 
@@ -91,50 +108,33 @@ export const OnboardingChecklistBar = observer(function OnboardingChecklistBar({
       className="onboarding-checklist-bar"
       aria-label={t("onboardingEntry.checklistRegionLabel")}
     >
-      <div className="onboarding-checklist-header">
-        <div className="onboarding-checklist-summary">
-          <strong className="onboarding-checklist-title">
-            {t("onboardingEntry.checklistTitle")}
-          </strong>
-          <TkBadge tone={allComplete ? "success" : "accent"}>
-            {t("onboardingEntry.progressLabel", { completed, total })}
-          </TkBadge>
-          <div
-            className="onboarding-checklist-progress-track"
-            role="progressbar"
-            aria-valuenow={completed}
-            aria-valuemin={0}
-            aria-valuemax={total}
-            aria-label={t("onboardingEntry.progressLabel", { completed, total })}
-          >
-            <div
-              className="onboarding-checklist-progress-fill"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-          <span className="onboarding-checklist-reward">{t("onboardingEntry.rewardHint")}</span>
-        </div>
-
-        <div className="onboarding-checklist-controls">
-          <TkButton
-            variant="ghost"
-            size="sm"
-            aria-expanded={!onboarding.checklistCollapsed}
-            onClick={() => setChecklistCollapsed(!onboarding.checklistCollapsed)}
-          >
-            {onboarding.checklistCollapsed
-              ? t("onboardingEntry.expand")
-              : t("onboardingEntry.collapse")}
-          </TkButton>
-          <TkButton variant="ghost" size="sm" onClick={() => setChecklistDismissed(true)}>
-            {t("onboardingEntry.dismiss")}
-          </TkButton>
-        </div>
+      <div className="onboarding-checklist-summary">
+        <strong className="onboarding-checklist-title">
+          {t("onboardingEntry.checklistTitle")}
+        </strong>
+        <TkBadge tone={allComplete ? "success" : "accent"}>
+          {t("onboardingEntry.progressLabel", { completed, total })}
+        </TkBadge>
+        {isDemo && (
+          <>
+            <TkBadge tone="warning">{t("onboardingEntry.demoStripBadge")}</TkBadge>
+            <TkButton
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setDemoModeActive(false);
+                setFirstRunModalDismissed(false);
+              }}
+            >
+              {t("onboardingEntry.connectRealShop")}
+            </TkButton>
+          </>
+        )}
       </div>
 
       {!onboarding.checklistCollapsed && (
-        <div className="onboarding-checklist-steps">
-          {CHECKLIST_STEPS.map((step, index) => {
+        <div className="onboarding-checklist-steps-strip">
+          {steps.map((step, index) => {
             const done = onboarding.milestones[step.key];
             return (
               <button
@@ -147,14 +147,27 @@ export const OnboardingChecklistBar = observer(function OnboardingChecklistBar({
                   {done ? "✓" : index + 1}
                 </span>
                 <span className="onboarding-checklist-pill-label">{t(step.labelKey)}</span>
-                <TkBadge tone={done ? "success" : "neutral"}>
-                  {done ? t("onboardingEntry.doneTag") : t("onboardingEntry.actionTag")}
-                </TkBadge>
               </button>
             );
           })}
         </div>
       )}
+
+      <div className="onboarding-checklist-controls">
+        <TkButton
+          variant="ghost"
+          size="sm"
+          aria-expanded={!onboarding.checklistCollapsed}
+          onClick={() => setChecklistCollapsed(!onboarding.checklistCollapsed)}
+        >
+          {onboarding.checklistCollapsed
+            ? t("onboardingEntry.expand")
+            : t("onboardingEntry.collapse")}
+        </TkButton>
+        <TkButton variant="ghost" size="sm" onClick={() => setChecklistDismissed(true)}>
+          {t("onboardingEntry.dismiss")}
+        </TkButton>
+      </div>
     </section>
   );
 });
