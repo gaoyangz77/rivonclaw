@@ -374,7 +374,8 @@
   color: var(--tk-v1-fg-muted);
   font-family: var(--tk-v1-font-mono);
   font-size: 13px;
-  word-break: break-all;
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
 
 .cs-conversation-detail-actions .btn {
