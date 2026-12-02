@@ -9301,6 +9301,68 @@ export interface DeleteCreatorManualTagResult {
   manualTagId: Scalars["ID"]["output"];
 }
 
+/** A command for one Desktop device, delivered over the backend subscription. */
+export interface DesktopCloseoutCommand {
+  /** Desktop account ids (xxx-im-bot, default, feishu-<appid>-<hash>). Empty: every WeChat and Feishu account of the device. */
+  channelAccountIds: Array<Scalars["String"]["output"]>;
+  issuedAt: Scalars["String"]["output"];
+  kind: DesktopCloseoutCommandKind;
+  requestId: Scalars["String"]["output"];
+}
+
+export const DesktopCloseoutCommandKind = {
+  ReleaseChannels: "RELEASE_CHANNELS",
+} as const;
+
+export type DesktopCloseoutCommandKind =
+  (typeof DesktopCloseoutCommandKind)[keyof typeof DesktopCloseoutCommandKind];
+/** One local file a scheduled task points at. `text` is null when the file was over 1 MiB or not text: it is listed, not sent. */
+export interface DesktopCloseoutFileInput {
+  jobId: Scalars["String"]["input"];
+  path: Scalars["String"]["input"];
+  sha256: Scalars["String"]["input"];
+  sizeBytes: Scalars["Int"]["input"];
+  text?: InputMaybe<Scalars["String"]["input"]>;
+}
+
+/** What a Desktop hands to the backend when its channels and scheduled tasks move to the web version (ADR-134). */
+export interface DesktopCloseoutInput {
+  appVersion: Scalars["String"]["input"];
+  /** JSON: { weixin, feishu, aliases, recipients } as the backend importers read it. At most 8 MiB. */
+  channelsJson: Scalars["String"]["input"];
+  deviceId: Scalars["String"]["input"];
+  files: Array<DesktopCloseoutFileInput>;
+  reason: DesktopCloseoutReason;
+  /** Required for RELEASE_REQUEST: the request id of the release command this answers. */
+  releaseRequestId?: InputMaybe<Scalars["String"]["input"]>;
+  /** Required for RELEASE_REQUEST: ISO 8601 with offset, the instant Desktop let go of its channel accounts. */
+  releasedAt?: InputMaybe<Scalars["String"]["input"]>;
+  /** JSON: { cronJobs: [...] }. At most 4 MiB. */
+  scheduledTasksJson: Scalars["String"]["input"];
+}
+
+export const DesktopCloseoutReason = {
+  ReleaseRequest: "RELEASE_REQUEST",
+  UserMigration: "USER_MIGRATION",
+} as const;
+
+export type DesktopCloseoutReason =
+  (typeof DesktopCloseoutReason)[keyof typeof DesktopCloseoutReason];
+export interface DesktopCloseoutReceipt {
+  feishuAccounts: Scalars["Int"]["output"];
+  files: Scalars["Int"]["output"];
+  scheduledTasks: Scalars["Int"]["output"];
+  submittedAt: Scalars["String"]["output"];
+  wechatAccounts: Scalars["Int"]["output"];
+}
+
+export interface DesktopCloseoutStatus {
+  lastReleaseRequestId?: Maybe<Scalars["String"]["output"]>;
+  lastReleasedAt?: Maybe<Scalars["String"]["output"]>;
+  submitted: Scalars["Boolean"]["output"];
+  submittedAt?: Maybe<Scalars["String"]["output"]>;
+}
+
 /** Public Google sign-in configuration for native desktop clients. */
 export interface DesktopGoogleAuthConfig {
   clientId?: Maybe<Scalars["String"]["output"]>;
@@ -13809,6 +13871,8 @@ export interface Mutation {
   /** Create/connect the Evolution instance and return WhatsApp QR onboarding data. */
   startWhatsAppQrOnboarding: StartWhatsAppQrOnboardingPayload;
   submitAffiliateCampaignSearchPlan: AffiliateCampaignSearchPlan;
+  /** Desktop: hand this device's WeChat/Feishu channels and scheduled tasks to the backend's staging area. Nothing is imported or activated. */
+  submitDesktopCloseout: DesktopCloseoutReceipt;
   /** Generate and validate one Campaign first-touch template, product short name and Target Collaboration note on the backend model (ADR-123): product preview, one-shot model call and Campaign safety validation in one call. */
   suggestAffiliateCampaignMessageTemplate: AffiliateCampaignMessageTemplateSuggestion;
   /** Queue an Airflow refresh of stores/shops visible to a connected TikTok Ads advertiser and return the current snapshot. */
@@ -14997,6 +15061,10 @@ export interface MutationSubmitAffiliateCampaignSearchPlanArgs {
   input: SubmitAffiliateCampaignSearchPlanInput;
 }
 
+export interface MutationSubmitDesktopCloseoutArgs {
+  input: DesktopCloseoutInput;
+}
+
 export interface MutationSuggestAffiliateCampaignMessageTemplateArgs {
   input: SuggestAffiliateCampaignMessageTemplateInput;
 }
@@ -16100,6 +16168,8 @@ export interface Query {
   csOpenEscalationsPage: CsOpenEscalationPage;
   /** List unhandled CS escalation side-effect events for the authenticated user's desktop actuator */
   csPendingEscalationEvents: Array<CsEscalationEventDelivery>;
+  /** Whether this device of the signed-in account has submitted its closeout, and its last release. */
+  desktopCloseoutStatus: DesktopCloseoutStatus;
   /** Get public Google sign-in configuration for native desktop clients */
   desktopGoogleAuthConfig: DesktopGoogleAuthConfig;
   discoverProductsBySellerSku: SellerSkuProductDiscoveryPayload;
@@ -16784,6 +16854,10 @@ export interface QueryCsOpenEscalationsPageArgs {
 
 export interface QueryCsPendingEscalationEventsArgs {
   filter?: InputMaybe<CsEscalationEventFilterInput>;
+}
+
+export interface QueryDesktopCloseoutStatusArgs {
+  deviceId: Scalars["String"]["input"];
 }
 
 export interface QueryDiscoverProductsBySellerSkuArgs {
@@ -18891,6 +18965,8 @@ export interface Subscription {
   csConversationSignal: CsConversationSignal;
   /** Streams newly-published CS escalation side-effect events to desktop actuators. Missed events are replayed by Airflow/admin publish mutations, not by subscription connect. */
   csEscalationEvent: CsEscalationEventDelivery;
+  /** Desktop subscription: commands for this device of the signed-in account (release the channels). */
+  desktopCloseoutCommands: DesktopCloseoutCommand;
   /** Desktop subscription: receives short-lived admin presence probes for the authenticated user. */
   devicePresenceProbeRequested: AdminDevicePresenceProbeRequest;
   expertRunEvents: ExpertRunEvent;
@@ -18935,6 +19011,10 @@ export interface SubscriptionCsConversationSignalArgs {
 
 export interface SubscriptionCsEscalationEventArgs {
   shopIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
+}
+
+export interface SubscriptionDesktopCloseoutCommandsArgs {
+  deviceId: Scalars["String"]["input"];
 }
 
 export interface SubscriptionExpertRunEventsArgs {
