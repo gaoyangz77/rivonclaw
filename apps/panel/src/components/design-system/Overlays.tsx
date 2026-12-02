@@ -12,6 +12,7 @@ import {
   type Ref,
 } from "react";
 import { createPortal } from "react-dom";
+import { CircleHelp } from "lucide-react";
 import { Modal, type ModalProps } from "../modals/Modal.js";
 import { TkButton, type TkButtonSize, type TkButtonVariant } from "./Primitives.js";
 
@@ -41,6 +42,7 @@ export type TkTooltipPlacement = "top" | "right" | "bottom" | "left";
 
 export interface TkOverlayTriggerProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   ref: (node: HTMLButtonElement | null) => void;
+  "data-state"?: "open" | "closed";
 }
 
 export interface TkPopoverProps {
@@ -208,6 +210,16 @@ export function TkTooltip({
     };
   }, [open, updatePosition]);
 
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      close();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open, close]);
+
   useEffect(() => close, [close]);
 
   const triggerNode = trigger({
@@ -235,6 +247,8 @@ export function TkTooltip({
               isModalChild(anchorRef.current) && "tk-v1-overlay-modal-child",
               className,
             )}
+            data-state="open"
+            data-side={placement}
             style={position}
             role="tooltip"
           >
@@ -262,7 +276,7 @@ export function TkInfoTip({
       placement={placement}
       trigger={(props) => (
         <button {...props} className={cx("tk-v1-info-tip", className)} aria-label={label}>
-          ?
+          <CircleHelp size={15} strokeWidth={1.75} aria-hidden="true" />
         </button>
       )}
     />
@@ -325,24 +339,26 @@ export function TkPopover({
 
   useEffect(() => {
     if (!isOpen) return;
+    const captureEscape = isModalChild(anchorRef.current) && role !== "navigation";
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (anchorRef.current?.contains(target) || panelRef.current?.contains(target)) return;
       setOpen(false);
     };
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault();
+      if (captureEscape) event.stopPropagation();
       setOpen(false);
       anchorRef.current?.focus();
     };
     document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown, captureEscape);
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown, captureEscape);
     };
-  }, [isOpen, setOpen]);
+  }, [isOpen, role, setOpen]);
 
   const triggerNode = trigger({
     ref: (node) => {
@@ -352,8 +368,11 @@ export function TkPopover({
     "aria-haspopup": role === "menu" ? "menu" : role === "dialog" ? "dialog" : undefined,
     "aria-expanded": isOpen,
     "aria-controls": isOpen ? panelId : undefined,
+    "data-state": isOpen ? "open" : "closed",
     onClick: () => setOpen(!isOpen),
   });
+
+  const placementSide = placement.split("-")[0];
 
   return (
     <>
@@ -371,6 +390,8 @@ export function TkPopover({
               isModalChild(anchorRef.current) && "tk-v1-overlay-modal-child",
               className,
             )}
+            data-state="open"
+            data-side={placementSide}
             style={position}
             role={role}
             aria-label={label}

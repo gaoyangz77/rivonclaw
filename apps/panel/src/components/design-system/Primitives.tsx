@@ -12,6 +12,7 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
+import { ChevronDown, CircleAlert, CircleCheck, Inbox, Info, TriangleAlert } from "lucide-react";
 import { Select, type SelectOption } from "../inputs/Select.js";
 import "./tk-v1.css";
 
@@ -313,7 +314,7 @@ export const TkTableFrame = forwardRef<HTMLDivElement, TkTableFrameProps>(functi
  * same; adding the element name here would not reach it.
  */
 const TABLE_ROW_INTERACTIVE_DESCENDANT =
-  "a, button, input, select, textarea, [role='button'], [role='link'], [contenteditable='true'], [data-tk-row-action-exempt]";
+  "a, button, input, select, textarea, [role='button'], [role='link'], [role='checkbox'], [role='switch'], [role='combobox'], [contenteditable='true'], [data-tk-row-action-exempt]";
 
 function isInteractiveTableRowDescendant(
   target: EventTarget | null,
@@ -621,14 +622,22 @@ export function TkSelect({ label, hint, className, id, children, ...props }: TkS
       <label className="tk-v1-label" htmlFor={selectId}>
         {label}
       </label>
-      <select
-        id={selectId}
-        className="tk-v1-select"
-        aria-describedby={hint ? hintId : undefined}
-        {...props}
-      >
-        {children}
-      </select>
+      <div className="tk-v1-select-shell" data-disabled={props.disabled ? "" : undefined}>
+        <select
+          id={selectId}
+          className="tk-v1-select"
+          aria-describedby={hint ? hintId : undefined}
+          {...props}
+        >
+          {children}
+        </select>
+        <ChevronDown
+          size={15}
+          strokeWidth={1.75}
+          className="tk-v1-select-chevron"
+          aria-hidden="true"
+        />
+      </div>
       {hint && (
         <div id={hintId} className="tk-v1-field-support">
           {hint}
@@ -760,6 +769,7 @@ export function TkTabs({
           <button
             {...item.buttonProps}
             key={item.id}
+            type={item.buttonProps?.type ?? "button"}
             id={
               item.buttonProps?.id ??
               (idPrefix ? `${idPrefix}-${item.id.toLowerCase()}` : undefined)
@@ -775,6 +785,7 @@ export function TkTabs({
             )}
             role="tab"
             aria-selected={selected}
+            data-state={selected ? "active" : "inactive"}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(item.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
@@ -862,6 +873,7 @@ export function TkSegmented({
             type="button"
             role="radio"
             aria-checked={selected}
+            data-state={selected ? "checked" : "unchecked"}
             className={cx("tk-v1-segmented-item", selected && "tk-v1-segmented-item-active")}
             disabled={item.disabled}
             tabIndex={selected ? 0 : -1}
@@ -928,9 +940,14 @@ export function TkSwitch({
   disabled?: boolean;
   className?: string;
 }) {
+  const state = checked ? "checked" : "unchecked";
+  const disabledAttr = disabled ? "" : undefined;
+
   return (
     <label
       className={cx("tk-v1-switch-row", disabled && "is-disabled", className)}
+      data-state={state}
+      data-disabled={disabledAttr}
       data-tk-row-action-exempt
     >
       <span>
@@ -944,8 +961,13 @@ export function TkSwitch({
         onChange={(event) => onChange(event.target.checked)}
         disabled={disabled}
       />
-      <span className="tk-v1-switch-track" aria-hidden="true">
-        <span className="tk-v1-switch-thumb" />
+      <span
+        className="tk-v1-switch-track"
+        data-state={state}
+        data-disabled={disabledAttr}
+        aria-hidden="true"
+      >
+        <span className="tk-v1-switch-thumb" data-state={state} data-disabled={disabledAttr} />
       </span>
     </label>
   );
@@ -969,9 +991,14 @@ export function TkSwitchControl({
   className,
   ...props
 }: TkSwitchControlProps) {
+  const state = checked ? "checked" : "unchecked";
+  const disabledAttr = disabled ? "" : undefined;
+
   return (
     <label
       className={cx("tk-v1-switch-control", disabled && "is-disabled", className)}
+      data-state={state}
+      data-disabled={disabledAttr}
       data-tk-row-action-exempt
     >
       <input
@@ -983,8 +1010,13 @@ export function TkSwitchControl({
         disabled={disabled}
         aria-label={label}
       />
-      <span className="tk-v1-switch-track" aria-hidden="true">
-        <span className="tk-v1-switch-thumb" />
+      <span
+        className="tk-v1-switch-track"
+        data-state={state}
+        data-disabled={disabledAttr}
+        aria-hidden="true"
+      >
+        <span className="tk-v1-switch-thumb" data-state={state} data-disabled={disabledAttr} />
       </span>
     </label>
   );
@@ -1012,6 +1044,13 @@ export function TkStatus({
   );
 }
 
+const ALERT_TONE_ICON = {
+  info: Info,
+  success: CircleCheck,
+  warning: TriangleAlert,
+  danger: CircleAlert,
+} as const;
+
 export function TkAlert({
   tone = "info",
   title,
@@ -1024,13 +1063,17 @@ export function TkAlert({
   title?: ReactNode;
   actions?: ReactNode;
 }) {
+  const AlertIcon = ALERT_TONE_ICON[tone];
+
   return (
     <div
       className={cx("tk-v1-alert", `tk-v1-alert-${tone}`, className)}
       role={tone === "danger" ? "alert" : "status"}
       {...props}
     >
-      <span className="tk-v1-alert-signal" aria-hidden="true" />
+      <span className="tk-v1-alert-signal" aria-hidden="true">
+        <AlertIcon size={16} strokeWidth={1.75} aria-hidden="true" />
+      </span>
       <div className="tk-v1-alert-copy">
         {title ? <strong>{title}</strong> : null}
         {children ? <div>{children}</div> : null}
@@ -1062,18 +1105,22 @@ export function TkEmptyState({
   eyebrow,
   title,
   description,
+  icon,
   action,
   className,
 }: {
   eyebrow?: string;
   title: string;
   description?: string;
+  icon?: ReactNode;
   action?: ReactNode;
   className?: string;
 }) {
   return (
     <div className={cx("tk-v1-empty-state", className)}>
-      <span className="tk-v1-empty-mark" aria-hidden="true" />
+      <span className="tk-v1-empty-mark" aria-hidden="true">
+        {icon ?? <Inbox size={20} strokeWidth={1.75} aria-hidden="true" />}
+      </span>
       {eyebrow ? <span className="tk-v1-micro-label">{eyebrow}</span> : null}
       <h4>{title}</h4>
       {description ? <p>{description}</p> : null}

@@ -7,15 +7,13 @@
   min-width: 220px;
   max-width: min(360px, calc(100vw - 16px));
   overflow: hidden;
-  border: 1px solid var(--tk-v1-surface-edge);
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-overlay-optical);
-  box-shadow: var(--tk-v1-surface-highlight), var(--tk-v1-elevation-2);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-5);
+  background: var(--tk-v1-bg-raised);
+  box-shadow: var(--tk-v1-elevation-2);
   color: var(--tk-v1-fg-default);
   font-family: var(--tk-v1-font-sans);
-  backdrop-filter: blur(18px) saturate(1.08);
-  -webkit-backdrop-filter: blur(18px) saturate(1.08);
-  animation: tk-v1-overlay-in var(--tk-v1-slow);
+  animation: tk-v1-overlay-in var(--tk-v1-base);
   transform-origin: top left;
 }
 
@@ -37,16 +35,16 @@
 }
 
 .tk-v1-popover-body > strong {
-  font-size: 13px;
+  font-size: var(--tk-v1-type-body);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: var(--tk-v1-line-body);
 }
 
 .tk-v1-popover-body > p {
   margin: 0;
   color: var(--tk-v1-fg-secondary);
-  font-size: 12px;
-  line-height: 1.55;
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
 }
 
 .tk-v1-menu {
@@ -61,9 +59,9 @@
   gap: 10px;
   width: 100%;
   min-height: 36px;
-  padding: 7px 8px;
+  padding: 7px 10px;
   border: 0;
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-3);
   outline: 0;
   background: transparent;
   color: var(--tk-v1-fg-default);
@@ -71,13 +69,14 @@
   text-align: left;
   cursor: pointer;
   transition:
-    background var(--tk-v1-fast),
+    background-color var(--tk-v1-fast),
     color var(--tk-v1-fast);
 }
 
 .tk-v1-menu-item:hover:not(:disabled),
-.tk-v1-menu-item:focus-visible {
-  background: color-mix(in srgb, var(--tk-v1-accent) 9%, transparent);
+.tk-v1-menu-item:focus-visible,
+.tk-v1-menu-item[data-highlighted] {
+  background: var(--tk-v1-bg-subtle);
 }
 
 .tk-v1-menu-item:focus-visible {
@@ -94,8 +93,9 @@
 }
 
 .tk-v1-menu-item.is-danger:hover:not(:disabled),
-.tk-v1-menu-item.is-danger:focus-visible {
-  background: color-mix(in srgb, var(--tk-v1-danger) 9%, transparent);
+.tk-v1-menu-item.is-danger:focus-visible,
+.tk-v1-menu-item.is-danger[data-highlighted] {
+  background: var(--tk-v1-danger-soft);
   box-shadow: inset 2px 0 0 var(--tk-v1-danger);
 }
 
@@ -112,15 +112,15 @@
 
 .tk-v1-menu-copy {
   display: grid;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 
 .tk-v1-menu-copy strong {
   overflow: hidden;
-  font-size: 12px;
+  font-size: var(--tk-v1-type-control);
   font-weight: 500;
-  line-height: 1.35;
+  line-height: var(--tk-v1-line-control);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -128,19 +128,19 @@
 .tk-v1-menu-copy small {
   overflow: hidden;
   color: var(--tk-v1-fg-muted);
-  font-size: 10px;
-  line-height: 1.35;
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .tk-v1-menu-item kbd {
-  padding: 2px 4px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-1);
-  background: color-mix(in srgb, var(--tk-v1-bg-canvas) 68%, transparent);
+  padding: 2px 6px;
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-2);
+  background: var(--tk-v1-bg-subtle);
   color: var(--tk-v1-fg-muted);
-  font: 500 9px/1 var(--tk-v1-font-mono);
+  font: 500 var(--tk-v1-type-micro) / 1 var(--tk-v1-font-mono);
 }
 
 .tk-v1-menu-separator {
@@ -152,8 +152,8 @@
 .modal-backdrop:has(.tk-v1-modal) {
   z-index: var(--tk-v1-z-modal);
   background: var(--tk-v1-overlay-backdrop);
-  backdrop-filter: blur(9px) saturate(0.88);
-  -webkit-backdrop-filter: blur(9px) saturate(0.88);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .tk-v1-modal.modal-content {
@@ -161,13 +161,13 @@
      the body scroll region's bleed all read it, so they cannot disagree. */
   --tk-v1-modal-inset: var(--tk-v1-space-5);
   padding: var(--tk-v1-modal-inset);
-  border: 1px solid var(--tk-v1-surface-edge);
+  border: 1px solid var(--tk-v1-border-default);
   border-radius: var(--tk-v1-radius-5);
-  background: var(--tk-v1-overlay-optical);
-  box-shadow: var(--tk-v1-surface-highlight), var(--tk-v1-elevation-3);
+  background: var(--tk-v1-bg-surface);
+  box-shadow: var(--tk-v1-elevation-3);
   color: var(--tk-v1-fg-default);
   font-family: var(--tk-v1-font-sans);
-  animation: tk-v1-modal-in var(--tk-v1-slow);
+  animation: tk-v1-modal-in var(--tk-v1-base);
 }
 
 .tk-v1-modal.modal-content.tk-v1-modal-padding-none {
@@ -177,10 +177,10 @@
 .tk-v1-modal .modal-header {
   align-items: flex-start;
   margin: calc(0px - var(--tk-v1-modal-inset)) calc(0px - var(--tk-v1-modal-inset))
-    var(--tk-v1-space-5);
-  padding: var(--tk-v1-space-5);
+    var(--tk-v1-space-4);
+  padding: var(--tk-v1-space-4) var(--tk-v1-space-5);
   border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-surface-header-optical);
+  background: var(--tk-v1-bg-surface);
 }
 
 .tk-v1-modal-padding-none .modal-header {
@@ -209,7 +209,7 @@
   gap: var(--tk-v1-space-4);
   padding: var(--tk-v1-modal-header-block) var(--tk-v1-modal-header-inline);
   border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-surface-header-optical);
+  background: var(--tk-v1-bg-surface);
 }
 
 .tk-v1-modal-header-copy {
@@ -221,7 +221,7 @@
   margin-bottom: var(--tk-v1-space-1);
   color: var(--tk-v1-accent-text);
   font: 500 var(--tk-v1-type-micro) / var(--tk-v1-line-micro) var(--tk-v1-font-mono);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -234,15 +234,15 @@
   color: var(--tk-v1-fg-default);
   font-size: var(--tk-v1-type-section-title);
   font-weight: 600;
-  letter-spacing: -0.016em;
+  letter-spacing: -0.01em;
   line-height: var(--tk-v1-line-section-title);
 }
 
 .tk-v1-modal-header p {
   margin: var(--tk-v1-space-1) 0 0;
   color: var(--tk-v1-fg-secondary);
-  font-size: var(--tk-v1-type-body);
-  line-height: var(--tk-v1-line-body);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
 }
 
 /* Distinct from .tk-v1-modal-actions, which is the footer decision row and owns a
@@ -256,28 +256,31 @@
 
 .tk-v1-modal .modal-title {
   color: var(--tk-v1-fg-default);
-  font: 600 17px/1.35 var(--tk-v1-font-sans);
-  letter-spacing: -0.018em;
+  font: 600 16px / 24px var(--tk-v1-font-sans);
+  letter-spacing: -0.01em;
 }
 
 .tk-v1-modal .modal-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: var(--tk-v1-control-compact);
   height: var(--tk-v1-control-compact);
   padding: 0;
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-3);
   color: var(--tk-v1-fg-muted);
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .tk-v1-modal .modal-close-btn:hover {
-  background: color-mix(in srgb, var(--tk-v1-fg-default) 7%, transparent);
+  background: var(--tk-v1-bg-subtle);
   color: var(--tk-v1-fg-default);
 }
 
 .tk-v1-confirm-message {
   margin: 0;
   color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
+  font-size: var(--tk-v1-type-body);
   line-height: 1.6;
 }
 
@@ -285,7 +288,7 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--tk-v1-space-2);
-  margin-top: var(--tk-v1-space-6);
+  margin-top: var(--tk-v1-space-5);
 }
 
 .tk-v1-modal-form-shell {

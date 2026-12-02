@@ -26,6 +26,7 @@
   color: var(--tk-v1-fg-muted);
   font-size: var(--tk-v1-type-supporting);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Table */
@@ -105,6 +106,7 @@
   font-size: var(--tk-v1-type-supporting);
   color: var(--tk-v1-fg-secondary);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .crons-run-summary {
@@ -121,7 +123,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background-color: var(--color-primary);
+  background-color: var(--tk-v1-accent);
   margin-right: 6px;
   animation: cron-pulse 1s ease-in-out infinite;
 }
@@ -156,9 +158,9 @@
   flex-direction: column;
   gap: 18px;
   padding: 20px;
-  background: var(--color-bg-alt);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-md);
+  background: var(--tk-v1-bg-subtle);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
 }
 
 .crons-form-card .form-group {
@@ -172,8 +174,8 @@
 .crons-form-section-title {
   margin: 0;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--color-border-light);
-  color: var(--color-text);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  color: var(--tk-v1-fg-default);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -198,7 +200,7 @@
 /* Section divider between major form areas */
 .cron-form-divider {
   height: 1px;
-  background: var(--color-border-light);
+  background: var(--tk-v1-border-subtle);
 }
 
 /* Schedule type — segmented control */
@@ -208,13 +210,16 @@
 
 .crons-schedule-type-btn {
   padding: 8px 18px;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg);
-  color: var(--color-text-secondary);
+  border: 1px solid var(--tk-v1-border-default);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-secondary);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition:
+    background-color var(--tk-v1-fast),
+    border-color var(--tk-v1-fast),
+    color var(--tk-v1-fast);
   position: relative;
 }
 
@@ -235,14 +240,14 @@
 }
 
 .crons-schedule-type-btn:hover:not(.crons-schedule-type-btn-active) {
-  color: var(--color-primary);
-  border-color: var(--color-primary);
+  color: var(--tk-v1-accent);
+  border-color: var(--tk-v1-accent);
   z-index: 1;
 }
 
 .crons-schedule-type-btn-active {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  background: var(--tk-v1-accent);
+  border-color: var(--tk-v1-accent);
   color: #fff;
   z-index: 2;
 }
@@ -256,23 +261,26 @@
 
 .crons-preset-chip {
   padding: 4px 10px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--tk-v1-border-default);
   border-radius: 4px;
-  background: var(--color-bg);
-  color: var(--color-text-muted);
-  font-size: 11px;
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition:
+    background-color var(--tk-v1-fast),
+    border-color var(--tk-v1-fast),
+    color var(--tk-v1-fast);
 }
 
 .crons-preset-chip:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+  border-color: var(--tk-v1-accent);
+  color: var(--tk-v1-accent);
 }
 
 .crons-preset-chip-active {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  background: var(--tk-v1-accent);
+  border-color: var(--tk-v1-accent);
   color: #fff;
   font-weight: 500;
 }
@@ -293,9 +301,9 @@
 
 .crons-builder-field-label {
   display: block;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
   margin-bottom: 4px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -308,7 +316,7 @@
   align-items: center;
   gap: 8px;
   margin-top: 10px;
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
   border: none;
   border-radius: 6px;
   padding: 4px;
@@ -317,29 +325,30 @@
 .crons-expr-value {
   flex: 1;
   min-width: 0;
-  font-family: var(--font-mono, monospace);
+  font-family: var(--tk-v1-font-mono);
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.04em;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   padding: 4px 8px;
   line-height: 1.4;
+  font-variant-numeric: tabular-nums;
 }
 
 .crons-expr-input {
   flex: 1;
   min-width: 0;
-  font-family: var(--font-mono, monospace);
+  font-family: var(--tk-v1-font-mono);
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.04em;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   background: transparent;
   border: none;
   outline: none;
   padding: 4px 8px;
   line-height: 1.4;
-  caret-color: var(--color-primary);
+  caret-color: var(--tk-v1-accent);
 }
 
 .crons-mode-toggle {
@@ -347,32 +356,35 @@
   flex-shrink: 0;
   border-radius: 4px;
   overflow: hidden;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--tk-v1-border-default);
 }
 
 .crons-mode-btn {
   padding: 3px 10px;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   border: none;
   background: transparent;
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition:
+    background-color var(--tk-v1-fast),
+    border-color var(--tk-v1-fast),
+    color var(--tk-v1-fast);
 }
 
 .crons-mode-btn:not(:first-child) {
-  border-left: 1px solid var(--color-border);
+  border-left: 1px solid var(--tk-v1-border-default);
 }
 
 .crons-mode-btn:hover:not(.crons-mode-btn-active) {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
 }
 
 .crons-mode-btn-active {
-  background: var(--color-primary);
+  background: var(--tk-v1-accent);
   color: #fff;
 }
 
@@ -390,8 +402,8 @@
 
 /* Field errors */
 .crons-field-error {
-  color: var(--color-danger);
-  font-size: 11px;
+  color: var(--tk-v1-danger);
+  font-size: 13px;
   margin-top: 4px;
 }
 
@@ -400,15 +412,15 @@
 
 .crons-advanced-content {
   padding: 14px;
-  background: var(--color-bg-alt);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border-light);
+  background: var(--tk-v1-bg-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  border: 1px solid var(--tk-v1-border-subtle);
 }
 
 .crons-subsection-title {
   margin: 0 0 12px;
-  color: var(--color-text-secondary);
-  font-size: 12px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -434,7 +446,7 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: var(--color-text-secondary);
+  color: var(--tk-v1-fg-secondary);
   cursor: pointer;
 }
 
@@ -483,20 +495,20 @@
 }
 
 [data-theme="dark"] .crons-schedule-type-btn {
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
   border-color: rgba(255, 255, 255, 0.1);
 }
 
 [data-theme="dark"] .crons-schedule-type-btn-active {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  background: var(--tk-v1-accent);
+  border-color: var(--tk-v1-accent);
   color: #fff;
 }
 
 [data-theme="dark"] .crons-preset-chip {
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(255, 255, 255, 0.08);
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
 }
 
 [data-theme="dark"] .crons-preset-chip:hover {
@@ -505,8 +517,8 @@
 }
 
 [data-theme="dark"] .crons-preset-chip-active {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  background: var(--tk-v1-accent);
+  border-color: var(--tk-v1-accent);
   color: #fff;
 }
 
@@ -516,7 +528,7 @@
 }
 
 [data-theme="dark"] .crons-expr-input {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
 }
 
 [data-theme="dark"] .crons-mode-toggle {
@@ -524,7 +536,7 @@
 }
 
 [data-theme="dark"] .crons-mode-btn {
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
 }
 
 [data-theme="dark"] .crons-mode-btn:not(:first-child) {
@@ -532,7 +544,7 @@
 }
 
 [data-theme="dark"] .crons-mode-btn-active {
-  background: var(--color-primary);
+  background: var(--tk-v1-accent);
   color: #fff;
 }
 

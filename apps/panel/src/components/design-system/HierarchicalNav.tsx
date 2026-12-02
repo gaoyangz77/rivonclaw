@@ -49,9 +49,7 @@ export interface TkHierarchicalNavProps {
 
 /** A click the page handles itself; anything else (new tab, new window, download) is the browser's. */
 function isPlainClick(event: MouseEvent): boolean {
-  return (
-    event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
-  );
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
 /**
@@ -183,8 +181,7 @@ export function TkHierarchicalNav({
 
   function handleFlyoutKeyDown(event: KeyboardEvent<HTMLDivElement>, itemId: string) {
     const children = Array.from(
-      flyoutRefs.current.get(itemId)?.querySelectorAll<HTMLElement>("[data-tk-nav-child]") ??
-        [],
+      flyoutRefs.current.get(itemId)?.querySelectorAll<HTMLElement>("[data-tk-nav-child]") ?? [],
     );
     if (!children.length) return;
     const currentIndex = children.indexOf(document.activeElement as HTMLElement);
@@ -244,6 +241,8 @@ export function TkHierarchicalNav({
               className: cx("tk-v1-hierarchical-nav-trigger", isCurrent && "is-current"),
               "aria-label": item.label,
               "aria-current": isCurrent ? ("page" as const) : undefined,
+              "data-state": isCurrent ? ("active" as const) : ("inactive" as const),
+              "data-active": isCurrent ? "" : undefined,
               title: collapsed ? item.label : undefined,
             };
             const leafContent = (
@@ -313,6 +312,8 @@ export function TkHierarchicalNav({
                       isActivePath && "is-active-path",
                       isOpen && "is-open",
                     )}
+                    data-state={isOpen ? "open" : "closed"}
+                    data-active={isActivePath ? "" : undefined}
                     aria-label={item.label}
                     title={collapsed ? item.label : undefined}
                     onClick={() => handleParentClick(item.id)}
@@ -327,7 +328,7 @@ export function TkHierarchicalNav({
                       {item.label}
                     </span>
                     <span className="tk-v1-hierarchical-nav-chevron" aria-hidden="true">
-                      <ChevronRightIcon />
+                      <ChevronRightIcon size={14} strokeWidth={1.75} />
                     </span>
                   </button>
                 )}
@@ -353,6 +354,8 @@ export function TkHierarchicalNav({
                       const childIsCurrent = child.id === value;
                       const childProps = {
                         "data-tk-nav-child": true,
+                        "data-state": childIsCurrent ? ("active" as const) : ("inactive" as const),
+                        "data-active": childIsCurrent ? "" : undefined,
                         className: cx("tk-v1-nav-flyout-link", childIsCurrent && "is-current"),
                         "aria-current": childIsCurrent ? ("page" as const) : undefined,
                       };

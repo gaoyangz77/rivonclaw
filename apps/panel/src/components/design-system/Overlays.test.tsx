@@ -7,6 +7,7 @@ import {
   TkConfirmDialog,
   TkInfoTip,
   TkMenu,
+  TkModal,
   TkModalHeader,
   TkPopover,
   TkTooltip,
@@ -42,6 +43,11 @@ describe("design-system overlays", () => {
 
     fireEvent.blur(trigger);
     expect(screen.queryByRole("tooltip")).toBeNull();
+
+    fireEvent.focus(trigger);
+    expect(screen.getByRole("tooltip")).toBeTruthy();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("tooltip")).toBeNull();
   });
 
   it("provides the shared accessible info-tip trigger", () => {
@@ -70,6 +76,30 @@ describe("design-system overlays", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: "Run context" })).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("closes only a nested popover on Escape without dismissing its parent modal", () => {
+    const onCloseModal = vi.fn();
+    render(
+      <TkModal isOpen onClose={onCloseModal} title="Shop settings">
+        <TkPopover
+          label="Quick tips"
+          trigger={(props) => <TkButton {...props}>Open tips</TkButton>}
+        >
+          <p>Tip details</p>
+        </TkPopover>
+      </TkModal>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Open tips" });
+    fireEvent.click(trigger);
+    expect(screen.getByRole("dialog", { name: "Quick tips" })).toBeTruthy();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Quick tips" })).toBeNull();
+    expect(onCloseModal).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: "Shop settings" })).toBeTruthy();
     expect(document.activeElement).toBe(trigger);
   });
 

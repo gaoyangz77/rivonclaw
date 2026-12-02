@@ -28,7 +28,7 @@
 
 .affiliate-creator-add-protect-copy small {
   color: var(--tk-v1-fg-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -60,7 +60,7 @@
   border-radius: var(--tk-v1-radius-full);
   background: color-mix(in srgb, var(--tk-v1-accent) 8%, transparent);
   color: var(--tk-v1-fg-default);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .affiliate-creator-add-tag-pill button {
@@ -97,7 +97,7 @@
   border-radius: var(--tk-v1-radius-full);
   background: transparent;
   color: var(--tk-v1-fg-secondary);
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -119,6 +119,6 @@
 
 .affiliate-creator-add-tags-empty {
   color: var(--tk-v1-fg-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }

@@ -13,15 +13,14 @@
 }
 
 .affiliate-page-shell.tk-v1-workbench .affiliate-page-hero {
-  min-height: 78px;
+  min-height: 74px;
   gap: var(--tk-v1-space-5);
   overflow: visible;
-  padding: 15px 18px;
-  border: 1px solid var(--tk-v1-surface-edge);
+  padding: 16px 20px;
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-4);
-  background-color: var(--tk-v1-bg-surface);
-  background-image: var(--tk-v1-surface-optical);
-  box-shadow: var(--tk-v1-surface-highlight), var(--tk-v1-elevation-surface);
+  background: var(--tk-v1-bg-surface);
+  box-shadow: none;
 }
 
 .affiliate-page-shell.tk-v1-workbench .affiliate-page-hero::before,
@@ -37,8 +36,8 @@
 .affiliate-page-shell.tk-v1-workbench .affiliate-page-hero h1 {
   margin: 0;
   color: var(--tk-v1-fg-default);
-  font: 600 24px/1.08 var(--tk-v1-font-sans);
-  letter-spacing: -0.035em;
+  font: 600 20px/1.25 var(--tk-v1-font-sans);
+  letter-spacing: -0.015em;
 }
 
 .tk-v1-workbench .affiliate-page-header-actions {
@@ -47,19 +46,18 @@
 
 .affiliate-page-shell.tk-v1-workbench .affiliate-workbench-panel {
   overflow: hidden;
-  border: 1px solid var(--tk-v1-surface-edge);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-4);
-  background-color: var(--tk-v1-bg-surface);
-  background-image: var(--tk-v1-surface-optical);
-  box-shadow: var(--tk-v1-surface-highlight), var(--tk-v1-elevation-surface);
+  background: var(--tk-v1-bg-surface);
+  box-shadow: none;
 }
 
 .affiliate-page-shell.tk-v1-workbench .affiliate-workbench-panel-head {
   align-items: flex-end;
   gap: var(--tk-v1-space-4);
-  padding: 12px 14px 13px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-surface-header-optical);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .tk-v1-workbench .affiliate-agent-workspace-controls .affiliate-attention-toolbar {
@@ -158,7 +156,7 @@
 .tk-v1-workbench .affiliate-agent-work-table td {
   padding: 7px 12px;
   color: var(--tk-v1-fg-secondary);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .tk-v1-workbench
@@ -190,8 +188,9 @@
 }
 
 .tk-v1-workbench .affiliate-agent-work-table-time time strong {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .tk-v1-workbench .affiliate-agent-work-table-avatar {
@@ -244,19 +243,27 @@
 }
 
 /* Reserve readable identity/status cells; Creator performance uses the remaining width. */
-.tk-v1-workbench :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected) .affiliate-workbench-col-time {
+.tk-v1-workbench
+  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
+  .affiliate-workbench-col-time {
   width: 80px;
 }
 
-.tk-v1-workbench :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected) .affiliate-workbench-col-creator {
+.tk-v1-workbench
+  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
+  .affiliate-workbench-col-creator {
   width: 148px;
 }
 
-.tk-v1-workbench :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected) .affiliate-workbench-col-tags {
+.tk-v1-workbench
+  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
+  .affiliate-workbench-col-tags {
   width: 100px;
 }
 
-.tk-v1-workbench :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected) .affiliate-workbench-col-shop {
+.tk-v1-workbench
+  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
+  .affiliate-workbench-col-shop {
   width: 80px;
 }
 
@@ -569,13 +576,13 @@
   gap: var(--tk-v1-space-2) var(--tk-v1-space-4);
   margin: 0;
   padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
-  border-bottom: 1px solid var(--color-border-light);
-  background: color-mix(in srgb, var(--color-bg-alt) 58%, var(--color-bg));
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 58%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-sample-decision-creator-metrics-title {
-  color: var(--color-text-muted);
-  font-size: 10px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 760;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -589,15 +596,15 @@
 }
 
 .affiliate-sample-decision-creator-metrics dt {
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .affiliate-sample-decision-creator-metrics dd {
   margin: 0;
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  color: var(--tk-v1-fg-default);
+  font-family: var(--tk-v1-font-mono);
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
@@ -614,12 +621,12 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--tk-v1-space-1) var(--tk-v1-space-3);
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .affiliate-sample-decision-product-price {
-  color: var(--color-text-secondary);
+  color: var(--tk-v1-fg-secondary);
   font-weight: 600;
 }
 
@@ -642,8 +649,8 @@
 }
 
 .affiliate-escalation-block-label {
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -651,17 +658,17 @@
 .affiliate-escalation-block > pre {
   margin: 0;
   padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-3);
-  background: var(--color-bg-alt);
-  color: var(--color-text);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-default);
   font: inherit;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .affiliate-escalation-block-question > p {
-  border-left: 3px solid var(--color-primary);
+  border-left: 3px solid var(--tk-v1-accent);
   font-weight: 600;
 }
 
@@ -676,7 +683,7 @@
   display: grid;
   gap: var(--tk-v1-space-4);
   padding: var(--tk-v1-space-4);
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-3);
 }
 

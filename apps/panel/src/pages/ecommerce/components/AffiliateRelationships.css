@@ -1,20 +1,20 @@
 /* CSS ownership: affiliate relationships and collaboration. Imported in original cascade order. */
 
 .affiliate-agent-work-type-send-message {
-  border-color: color-mix(in srgb, #288bd7 34%, var(--color-border-light)) !important;
-  background: color-mix(in srgb, #288bd7 10%, var(--color-bg)) !important;
-  color: color-mix(in srgb, #288bd7 82%, var(--color-text)) !important;
+  border-color: color-mix(in srgb, var(--tk-v1-info) 34%, var(--tk-v1-border-subtle)) !important;
+  background: color-mix(in srgb, var(--tk-v1-info) 10%, var(--tk-v1-bg-surface)) !important;
+  color: color-mix(in srgb, var(--tk-v1-info) 82%, var(--tk-v1-fg-default)) !important;
 }
 .affiliate-agent-work-type-review-sample-application {
-  border-color: color-mix(in srgb, #d27b18 36%, var(--color-border-light)) !important;
-  background: color-mix(in srgb, #d27b18 10%, var(--color-bg)) !important;
-  color: color-mix(in srgb, #d27b18 80%, var(--color-text)) !important;
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 36%, var(--tk-v1-border-subtle)) !important;
+  background: color-mix(in srgb, var(--tk-v1-warning) 10%, var(--tk-v1-bg-surface)) !important;
+  color: color-mix(in srgb, var(--tk-v1-warning) 80%, var(--tk-v1-fg-default)) !important;
 }
 
 .affiliate-agent-work-type-no-action-needed {
-  border-color: color-mix(in srgb, #2f9c72 32%, var(--color-border-light)) !important;
-  background: color-mix(in srgb, #2f9c72 9%, var(--color-bg)) !important;
-  color: color-mix(in srgb, #2f9c72 78%, var(--color-text)) !important;
+  border-color: color-mix(in srgb, var(--tk-v1-success) 32%, var(--tk-v1-border-subtle)) !important;
+  background: color-mix(in srgb, var(--tk-v1-success) 9%, var(--tk-v1-bg-surface)) !important;
+  color: color-mix(in srgb, var(--tk-v1-success) 78%, var(--tk-v1-fg-default)) !important;
 }
 
 .affiliate-agent-work-table-work {
@@ -32,31 +32,31 @@
   min-height: 24px;
   align-items: center;
   padding: 3px 8px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 6px;
-  color: var(--color-text-secondary);
-  font-size: 10px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
   font-weight: 760;
   line-height: 1.25;
   white-space: nowrap;
 }
 
 .affiliate-agent-work-table-action-reject {
-  border-color: color-mix(in srgb, var(--color-danger, #cf3e43) 38%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-danger, #cf3e43) 10%, var(--color-bg));
-  color: color-mix(in srgb, var(--color-danger, #cf3e43) 84%, var(--color-text));
+  border-color: color-mix(in srgb, var(--tk-v1-danger) 38%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-danger) 10%, var(--tk-v1-bg-surface));
+  color: color-mix(in srgb, var(--tk-v1-danger) 84%, var(--tk-v1-fg-default));
 }
 
 .affiliate-agent-work-table-action-approve {
-  border-color: color-mix(in srgb, #25835f 36%, var(--color-border-light));
-  background: color-mix(in srgb, #25835f 10%, var(--color-bg));
-  color: color-mix(in srgb, #25835f 84%, var(--color-text));
+  border-color: color-mix(in srgb, var(--tk-v1-success) 36%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-success) 10%, var(--tk-v1-bg-surface));
+  color: color-mix(in srgb, var(--tk-v1-success) 84%, var(--tk-v1-fg-default));
 }
 
 .affiliate-agent-work-table-action-message {
-  border-color: color-mix(in srgb, var(--color-text-muted) 34%, var(--color-border-light));
+  border-color: color-mix(in srgb, var(--tk-v1-fg-muted) 34%, var(--tk-v1-border-subtle));
   background: transparent;
-  color: var(--color-text-secondary);
+  color: var(--tk-v1-fg-secondary);
 }
 
 .affiliate-agent-work-table-status {
@@ -96,7 +96,7 @@
 }
 
 .affiliate-agent-work-detail-header p > strong {
-  color: var(--color-text-secondary);
+  color: var(--tk-v1-fg-secondary);
 }
 
 .affiliate-agent-work-detail-body {
@@ -175,23 +175,23 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-3);
-  background: var(--color-bg);
+  background: var(--tk-v1-bg-surface);
   box-shadow: none;
 }
 
 .affiliate-agent-review-context-head {
   padding: 15px 15px 14px;
-  border-bottom: 1px solid var(--color-border-light);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
   background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-agent-review-context-head > span {
   display: block;
   margin-bottom: 3px;
-  color: var(--color-primary);
-  font-size: 9px;
+  color: var(--tk-v1-accent);
+  font-size: 13px;
   font-weight: 820;
   letter-spacing: 0.12em;
 }
@@ -199,7 +199,7 @@
 .affiliate-agent-review-context-head h3,
 .affiliate-agent-review-context-section h4 {
   margin: 0;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
 }
 
 .affiliate-agent-review-context-head h3 {
@@ -209,25 +209,26 @@
 
 .affiliate-agent-review-context-head p {
   margin: 5px 0 9px;
-  color: var(--color-text-secondary);
-  font-size: 11px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
   line-height: 1.45;
 }
 
 .affiliate-agent-review-context-head time {
   display: inline-flex;
   padding: 4px 7px;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 18%, var(--color-border-light));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 18%, var(--tk-v1-border-subtle));
   border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--color-primary) 5%, var(--color-bg));
-  color: var(--color-text-muted);
-  font-size: 9px;
+  background: color-mix(in srgb, var(--tk-v1-accent) 5%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .affiliate-agent-review-context-section {
   padding: 13px 14px 14px;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-border-light) 76%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--tk-v1-border-subtle) 76%, transparent);
 }
 
 .affiliate-agent-review-context-section:last-child {
@@ -235,7 +236,7 @@
 }
 
 .affiliate-agent-review-context-section h4 {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 790;
 }
 
@@ -247,8 +248,8 @@
 }
 
 .affiliate-agent-review-context-section-head > span {
-  color: var(--color-text-muted);
-  font-size: 9px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .affiliate-agent-review-trigger-facts {
@@ -293,23 +294,24 @@
 
 .affiliate-agent-review-metrics .affiliate-relationship-work-metric {
   padding: 8px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 7px;
-  background: color-mix(in srgb, var(--color-bg-alt) 62%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 62%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-agent-review-metrics .affiliate-relationship-work-metric strong {
-  font-size: 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .affiliate-agent-review-context-state {
   padding: 12px 0 2px;
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .affiliate-agent-review-context-state-error {
-  color: var(--color-danger, #c84747);
+  color: var(--tk-v1-danger);
 }
 
 .affiliate-agent-review-history-section {
@@ -319,7 +321,7 @@
 .affiliate-agent-review-previous-work {
   margin-top: 15px;
   padding-top: 14px;
-  border-top: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--tk-v1-border-subtle);
 }
 
 .affiliate-agent-review-previous-work-list {
@@ -330,17 +332,17 @@
 
 .affiliate-agent-review-previous-work-list article {
   padding: 8px 9px;
-  border: 1px solid color-mix(in srgb, #3c74ba 20%, var(--color-border-light));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-info) 20%, var(--tk-v1-border-subtle));
   border-radius: 7px;
-  background: color-mix(in srgb, #3c74ba 5%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-info) 5%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-agent-review-previous-work-list article > div {
   display: flex;
   flex-wrap: wrap;
   gap: 5px 8px;
-  color: var(--color-text-muted);
-  font-size: 8px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -352,8 +354,8 @@
   display: -webkit-box;
   margin: 5px 0 0;
   overflow: hidden;
-  color: var(--color-text-secondary);
-  font-size: 10px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
   line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -374,16 +376,16 @@
   bottom: 7px;
   left: 3px;
   width: 1px;
-  background: color-mix(in srgb, var(--color-primary) 22%, var(--color-border-light));
+  background: color-mix(in srgb, var(--tk-v1-accent) 22%, var(--tk-v1-border-subtle));
 }
 
 .affiliate-agent-review-history-item {
   position: relative;
   min-width: 0;
   padding: 9px 10px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 7px;
-  background: color-mix(in srgb, var(--color-bg-alt) 46%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 46%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-agent-review-history-item::before {
@@ -393,9 +395,9 @@
   left: -14px;
   width: 7px;
   height: 7px;
-  border: 2px solid var(--color-bg);
+  border: 2px solid var(--tk-v1-bg-surface);
   border-radius: var(--tk-v1-radius-full);
-  background: var(--color-primary);
+  background: var(--tk-v1-accent);
 }
 
 .affiliate-agent-review-history-meta {
@@ -403,16 +405,16 @@
   min-width: 0;
   justify-content: space-between;
   gap: 8px;
-  color: var(--color-text-muted);
-  font-size: 8px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 700;
 }
 
 .affiliate-agent-review-history-item > strong {
   display: block;
   margin-top: 4px;
-  color: var(--color-text);
-  font-size: 10px;
+  color: var(--tk-v1-fg-default);
+  font-size: 13px;
   font-weight: 770;
 }
 
@@ -420,8 +422,8 @@
   display: -webkit-box;
   margin: 4px 0 0;
   overflow: hidden;
-  color: var(--color-text-secondary);
-  font-size: 10px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
   line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
@@ -433,13 +435,13 @@
   grid-template-columns: minmax(8px, 1fr) auto minmax(8px, 1fr);
   align-items: center;
   gap: 5px;
-  color: var(--color-text-muted);
-  font-size: 8px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .affiliate-agent-review-history-gap span {
   height: 1px;
-  background: var(--color-border-light);
+  background: var(--tk-v1-border-subtle);
 }
 
 .affiliate-agent-review-history-gap em {
@@ -477,7 +479,7 @@
   .affiliate-agent-work-table-shell {
     overflow: visible;
     padding: 8px;
-    background: color-mix(in srgb, var(--color-bg-alt) 58%, var(--color-bg));
+    background: color-mix(in srgb, var(--tk-v1-bg-subtle) 58%, var(--tk-v1-bg-surface));
   }
 
   .affiliate-agent-work-table,
@@ -509,10 +511,10 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px 12px;
     padding: 12px;
-    border: 1px solid var(--color-border-light);
+    border: 1px solid var(--tk-v1-border-subtle);
     border-radius: 8px;
-    background: var(--color-bg);
-    box-shadow: var(--shadow-sm);
+    background: var(--tk-v1-bg-surface);
+    box-shadow: var(--tk-v1-elevation-1);
   }
 
   .affiliate-agent-work-table-row + .affiliate-agent-work-table-row td {
@@ -598,10 +600,10 @@
   justify-content: center;
   gap: 12px;
   padding: 14px 18px 18px;
-  border-top: 1px solid color-mix(in srgb, var(--color-border-light) 72%, transparent);
-  background: color-mix(in srgb, var(--color-bg-alt) 34%, var(--color-bg));
-  color: var(--color-text-muted);
-  font-size: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--tk-v1-border-subtle) 72%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 34%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .affiliate-proposal-load-more {
@@ -634,8 +636,8 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 12px 14px;
-  color: var(--color-text-secondary);
-  font-size: 12px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
 }
 
 .affiliate-collaboration-pagination-summary {
@@ -656,11 +658,11 @@
   justify-content: center;
   min-height: 34px;
   padding: 0 10px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--color-bg-alt) 72%, var(--color-bg));
-  color: var(--color-text-secondary);
-  font-size: 12px;
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 72%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
   font-weight: 680;
   white-space: nowrap;
 }
@@ -669,8 +671,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 620;
   white-space: nowrap;
 }
@@ -679,19 +681,19 @@
   width: 54px;
   min-height: 34px;
   padding: 0 8px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 8px;
-  background: var(--color-bg);
-  color: var(--color-text);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-default);
   font: inherit;
   font-weight: 720;
   text-align: center;
 }
 
 .affiliate-collaboration-page-jump input:focus {
-  border-color: color-mix(in srgb, var(--color-primary, #3b82f6) 64%, var(--color-border-light));
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 64%, var(--tk-v1-border-subtle));
   outline: none;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #3b82f6) 14%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-v1-accent) 14%, transparent);
 }
 
 .affiliate-collaboration-card {
@@ -702,21 +704,19 @@
   min-height: 132px;
   height: 100%;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--color-border-light) 48%, var(--color-text-muted));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-border-subtle) 48%, var(--tk-v1-fg-muted));
   border-radius: 8px;
-  background: var(--color-bg);
+  background: var(--tk-v1-bg-surface);
   color: inherit;
   text-align: left;
   cursor: pointer;
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--color-bg) 86%, white) inset,
-    0 10px 26px color-mix(in srgb, var(--color-text) 5%, transparent);
+  box-shadow: var(--tk-v1-elevation-1);
   overflow: hidden;
   transition:
-    border-color var(--transition-fast),
-    box-shadow var(--transition-fast),
-    background var(--transition-fast),
-    transform var(--transition-fast);
+    border-color var(--tk-v1-fast),
+    box-shadow var(--tk-v1-fast),
+    background var(--tk-v1-fast),
+    transform var(--tk-v1-fast);
 }
 
 .affiliate-collaboration-card::before {
@@ -725,18 +725,15 @@
   inset: 12px auto 12px 0;
   width: 4px;
   border-radius: 0 999px 999px 0;
-  background: color-mix(in srgb, var(--color-primary) 28%, var(--color-border-light));
+  background: color-mix(in srgb, var(--tk-v1-accent) 28%, var(--tk-v1-border-subtle));
   opacity: 0.78;
   pointer-events: none;
 }
 
 .affiliate-collaboration-card:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 58%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 3%, var(--color-bg));
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--color-bg) 86%, white) inset,
-    0 16px 34px color-mix(in srgb, var(--color-primary) 12%, transparent);
-  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 58%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 3%, var(--tk-v1-bg-surface));
+  box-shadow: var(--tk-v1-elevation-1);
 }
 
 .affiliate-collaboration-card-body {
@@ -754,12 +751,10 @@
   gap: 12px;
   height: 100%;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--color-border-light) 48%, var(--color-text-muted));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-border-subtle) 48%, var(--tk-v1-fg-muted));
   border-radius: 8px;
-  background: var(--color-bg);
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--color-bg) 86%, white) inset,
-    0 10px 26px color-mix(in srgb, var(--color-text) 5%, transparent);
+  background: var(--tk-v1-bg-surface);
+  box-shadow: var(--tk-v1-elevation-1);
   overflow: hidden;
 }
 
@@ -769,7 +764,7 @@
   inset: 12px auto 12px 0;
   width: 4px;
   border-radius: 0 999px 999px 0;
-  background: color-mix(in srgb, var(--color-warning, #f59e0b) 58%, var(--color-border-light));
+  background: color-mix(in srgb, var(--tk-v1-warning) 58%, var(--tk-v1-border-subtle));
   opacity: 0.84;
   pointer-events: none;
 }
@@ -843,13 +838,9 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 14px 12px 18px;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-border-light) 70%, transparent);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-bg-alt) 54%, var(--color-bg)) 0%,
-    color-mix(in srgb, var(--color-bg-alt) 22%, var(--color-bg)) 100%
-  );
+  padding: 14px 16px 12px 18px;
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .affiliate-proposal-row-identity .affiliate-creator-block {
@@ -924,9 +915,9 @@
 
 .affiliate-proposal-row-decision .affiliate-policy-note {
   padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--color-warning, #f59e0b) 26%, var(--color-border-light));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-warning) 26%, var(--tk-v1-border-subtle));
   border-radius: 8px;
-  background: color-mix(in srgb, var(--color-warning, #f59e0b) 7%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-warning) 7%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-proposal-row-decision .affiliate-work-item-actions {
@@ -946,14 +937,14 @@
 }
 
 .affiliate-proposal-row-decision .affiliate-proposal-override-button {
-  border-color: color-mix(in srgb, var(--color-warning, #f59e0b) 42%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-warning, #f59e0b) 7%, var(--color-bg));
-  color: color-mix(in srgb, var(--color-warning, #f59e0b) 72%, var(--color-text));
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 42%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-warning) 7%, var(--tk-v1-bg-surface));
+  color: color-mix(in srgb, var(--tk-v1-warning) 72%, var(--tk-v1-fg-default));
 }
 
 .affiliate-proposal-row-decision .affiliate-proposal-override-button:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--color-warning, #f59e0b) 68%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-warning, #f59e0b) 12%, var(--color-bg));
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 68%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-warning) 12%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-action-proposal-card-row > .affiliate-proposal-revision-box {
@@ -962,12 +953,12 @@
 
 .affiliate-work-bundle-version-button {
   padding: 4px 8px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-full);
-  background: var(--color-bg);
-  color: var(--color-primary);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-accent);
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 720;
   cursor: pointer;
 }
@@ -975,9 +966,9 @@
 .affiliate-work-bundle-revision-history {
   margin: 0 14px 14px 18px;
   padding: 14px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--color-bg-alt) 64%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 64%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-work-bundle-revision-head {
@@ -990,13 +981,13 @@
 }
 
 .affiliate-work-bundle-revision-head strong {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 13px;
 }
 
 .affiliate-work-bundle-revision-head span {
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .affiliate-work-bundle-revision-history ol {
@@ -1009,12 +1000,12 @@
 
 .affiliate-work-bundle-revision-history li {
   padding: 10px 12px;
-  border-left: 2px solid var(--color-border-light);
-  background: var(--color-bg);
+  border-left: 2px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-work-bundle-revision-history li.affiliate-work-bundle-revision-current {
-  border-left-color: var(--color-primary);
+  border-left-color: var(--tk-v1-accent);
 }
 
 .affiliate-work-bundle-revision-meta {
@@ -1022,12 +1013,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .affiliate-work-bundle-revision-meta strong {
-  color: var(--color-primary);
+  color: var(--tk-v1-accent);
 }
 
 .affiliate-work-bundle-revision-meta time {
@@ -1037,14 +1028,14 @@
 .affiliate-work-bundle-revision-history p,
 .affiliate-work-bundle-revision-history blockquote {
   margin: 7px 0 0;
-  color: var(--color-text-secondary);
-  font-size: 12px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .affiliate-work-bundle-revision-history blockquote {
   padding-left: 9px;
-  border-left: 2px solid color-mix(in srgb, var(--color-primary) 35%, var(--color-border-light));
+  border-left: 2px solid color-mix(in srgb, var(--tk-v1-accent) 35%, var(--tk-v1-border-subtle));
 }
 
 @media (max-width: 1180px) {
@@ -1084,27 +1075,24 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px 10px;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   line-height: 1.35;
 }
 
 .affiliate-work-item-clickable {
   cursor: pointer;
   transition:
-    border-color var(--transition-fast),
-    background var(--transition-fast),
-    box-shadow var(--transition-fast),
-    transform var(--transition-fast);
+    border-color var(--tk-v1-fast),
+    background var(--tk-v1-fast),
+    box-shadow var(--tk-v1-fast),
+    transform var(--tk-v1-fast);
 }
 
 .affiliate-work-item-clickable:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 58%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 3%, var(--color-bg));
-  box-shadow:
-    0 1px 0 color-mix(in srgb, var(--color-bg) 86%, white) inset,
-    0 16px 34px color-mix(in srgb, var(--color-primary) 12%, transparent);
-  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 58%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 3%, var(--tk-v1-bg-surface));
+  box-shadow: var(--tk-v1-elevation-1);
 }
 
 .affiliate-work-item-head {
@@ -1114,13 +1102,9 @@
   align-items: flex-start;
   min-height: 74px;
   margin: 0;
-  padding: 14px 14px 12px 18px;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-border-light) 72%, transparent);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-bg-alt) 42%, var(--color-bg)) 0%,
-    var(--color-bg) 100%
-  );
+  padding: 14px 16px 12px 18px;
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .affiliate-work-item-body {
@@ -1146,8 +1130,8 @@
   flex: 0 0 auto;
   place-items: center;
   border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-bg-alt));
-  color: var(--color-primary);
+  background: color-mix(in srgb, var(--tk-v1-accent) 12%, var(--tk-v1-bg-subtle));
+  color: var(--tk-v1-accent);
   font-size: 14px;
   font-weight: 800;
 }
@@ -1163,11 +1147,11 @@
 }
 
 .affiliate-creator-avatar-button:hover .affiliate-avatar {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 38%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tk-v1-accent) 38%, transparent);
 }
 
 .affiliate-creator-avatar-button:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--tk-v1-accent);
   outline-offset: 2px;
 }
 
@@ -1189,7 +1173,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   cursor: pointer;
   font-family: inherit;
   font-size: 14px;
@@ -1204,7 +1188,7 @@
 }
 
 .affiliate-creator-name:not(:disabled):hover {
-  color: var(--color-primary);
+  color: var(--tk-v1-accent);
 }
 
 .affiliate-creator-platform-row {
@@ -1223,16 +1207,16 @@
 
 .affiliate-creator-platform-label {
   flex: 0 0 auto;
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 720;
 }
 
 .affiliate-creator-handle {
   min-width: 0;
   overflow: hidden;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1247,21 +1231,21 @@
   justify-content: center;
   gap: 5px;
   padding: 3px 8px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--color-bg-alt) 62%, var(--color-bg));
-  color: var(--color-text-secondary);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 62%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-fg-secondary);
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 740;
   line-height: 1.2;
   text-decoration: none;
   transition:
-    border-color var(--transition-fast),
-    background var(--transition-fast),
-    color var(--transition-fast),
-    transform var(--transition-fast);
+    border-color var(--tk-v1-fast),
+    background var(--tk-v1-fast),
+    color var(--tk-v1-fast),
+    transform var(--tk-v1-fast);
 }
 
 .affiliate-id-copy-button span {
@@ -1278,17 +1262,17 @@
 }
 
 .affiliate-id-copy-button:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 44%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg));
-  color: var(--color-primary);
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 44%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 8%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-accent);
 }
 
 .affiliate-system-id-copy {
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
 }
 
 .affiliate-platform-id-copy {
-  color: color-mix(in srgb, var(--color-primary) 82%, var(--color-text-secondary));
+  color: color-mix(in srgb, var(--tk-v1-accent) 82%, var(--tk-v1-fg-secondary));
 }
 
 .product-platform-id-copy {
@@ -1300,8 +1284,8 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .affiliate-work-item-badges {
@@ -1318,11 +1302,11 @@
   align-items: center;
   height: 24px;
   padding: 0 8px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-full);
-  background: var(--color-bg-alt);
-  color: var(--color-text-secondary);
-  font-size: 12px;
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -1351,13 +1335,13 @@
 
 .affiliate-status-stack-badge strong {
   color: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 760;
 }
 
 .affiliate-status-stack-badge span {
-  color: var(--color-text-muted);
-  font-size: 10px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 680;
 }
 
@@ -1370,58 +1354,58 @@
 }
 
 .affiliate-status-stack-badge-compact strong {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .affiliate-status-stack-badge-compact span {
-  font-size: 10px;
+  font-size: 13px;
 }
 
 .affiliate-kind-approval_required {
-  border-color: color-mix(in srgb, var(--color-warning, #f59e0b) 42%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-warning, #f59e0b) 9%, var(--color-bg));
-  color: #9a5b00;
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 42%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-warning) 9%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-warning);
 }
 
 .affiliate-kind-manual_follow_up,
 .affiliate-kind-staff_action_required {
-  border-color: color-mix(in srgb, var(--color-danger, #ef4444) 36%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-danger, #ef4444) 7%, var(--color-bg));
-  color: var(--color-danger, #b91c1c);
+  border-color: color-mix(in srgb, var(--tk-v1-danger) 36%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-danger) 7%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-danger);
 }
 
 .affiliate-kind-action_executed {
-  border-color: color-mix(in srgb, var(--color-success, #22c55e) 40%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-success, #22c55e) 7%, var(--color-bg));
-  color: var(--color-success, #15803d);
+  border-color: color-mix(in srgb, var(--tk-v1-success) 40%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-success) 7%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-success);
 }
 
 .affiliate-collaboration-tone-attention {
-  border-color: color-mix(in srgb, var(--color-danger, #ef4444) 32%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-danger, #ef4444) 8%, var(--color-bg));
-  color: color-mix(in srgb, var(--color-danger, #ef4444) 86%, var(--color-text));
+  border-color: color-mix(in srgb, var(--tk-v1-danger) 32%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-danger) 8%, var(--tk-v1-bg-surface));
+  color: color-mix(in srgb, var(--tk-v1-danger) 86%, var(--tk-v1-fg-default));
 }
 
 .affiliate-collaboration-tone-waiting {
-  border-color: color-mix(in srgb, var(--color-primary) 32%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-bg));
-  color: color-mix(in srgb, var(--color-primary) 82%, var(--color-text));
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 32%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 7%, var(--tk-v1-bg-surface));
+  color: color-mix(in srgb, var(--tk-v1-accent) 82%, var(--tk-v1-fg-default));
 }
 
 .affiliate-collaboration-tone-done {
-  border-color: color-mix(in srgb, var(--color-success, #22c55e) 34%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-success, #22c55e) 8%, var(--color-bg));
-  color: var(--color-success, #15803d);
+  border-color: color-mix(in srgb, var(--tk-v1-success) 34%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-success) 8%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-success);
 }
 
 .affiliate-collaboration-tone-blocked {
-  border-color: color-mix(in srgb, var(--color-text-muted) 32%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-text-muted) 8%, var(--color-bg));
-  color: var(--color-text-secondary);
+  border-color: color-mix(in srgb, var(--tk-v1-fg-muted) 32%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-fg-muted) 8%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-fg-secondary);
 }
 
 .affiliate-work-item-title {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 14px;
   font-weight: 720;
   line-height: 1.45;
@@ -1434,23 +1418,23 @@
   gap: 14px;
   position: relative;
   padding: 12px;
-  border: 1px solid color-mix(in srgb, var(--color-border-light) 78%, var(--color-text-muted));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-border-subtle) 78%, var(--tk-v1-fg-muted));
   border-radius: 8px;
-  background: color-mix(in srgb, var(--color-bg-alt) 54%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 54%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-product-summary-clickable {
   cursor: pointer;
   transition:
-    border-color var(--transition-fast),
-    background var(--transition-fast),
-    box-shadow var(--transition-fast);
+    border-color var(--tk-v1-fast),
+    background var(--tk-v1-fast),
+    box-shadow var(--tk-v1-fast);
 }
 
 .affiliate-product-summary-clickable:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 34%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 4%, var(--color-bg));
-  box-shadow: var(--shadow-sm);
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 34%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 4%, var(--tk-v1-bg-surface));
+  box-shadow: var(--tk-v1-elevation-1);
 }
 
 .affiliate-product-summary:has(.affiliate-product-label) {
@@ -1466,8 +1450,8 @@
   top: 9px;
   left: 12px;
   max-width: calc(100% - 20px);
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 750;
   line-height: 1;
   letter-spacing: 0;
@@ -1478,8 +1462,8 @@
   height: 88px;
   object-fit: cover;
   border-radius: 8px;
-  background: var(--color-bg);
-  border: 1px solid var(--color-border-light);
+  background: var(--tk-v1-bg-surface);
+  border: 1px solid var(--tk-v1-border-subtle);
 }
 
 .affiliate-product-thumb-button {
@@ -1494,7 +1478,7 @@
 }
 
 .affiliate-product-thumb-button:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--color-primary) 72%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--tk-v1-accent) 72%, transparent);
   outline-offset: 2px;
 }
 
@@ -1507,11 +1491,11 @@
   position: absolute;
   inset: 20px;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--color-text-muted) 22%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-fg-muted) 22%, transparent);
 }
 
 .affiliate-product-title {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 14px;
   font-weight: 700;
   line-height: 1.35;
@@ -1545,7 +1529,7 @@
  *
  * Every inner rule is written as a descendant of the block on purpose. This
  * renders inside `.affiliate-collaboration-sample-card`, whose blanket
- * `... span { display: block; margin-bottom: 4px; font-size: 11px; ... }` rule
+ * `... span { display: block; margin-bottom: 4px; font-size: 13px; ... }` rule
  * outranks a bare class and would otherwise put each span on its own line with
  * a forced size and colour. Two classes beat one class plus a type selector, so
  * these win without `!important`.
@@ -1563,8 +1547,8 @@
   display: block;
   flex: none;
   margin: 0;
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 750;
   line-height: 1.35;
 }
@@ -1573,7 +1557,7 @@
   display: block;
   min-width: 0;
   margin: 0;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.35;
@@ -1587,8 +1571,8 @@
   margin: 0;
   align-items: baseline;
   gap: var(--tk-v1-space-1);
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 400;
   line-height: 1.35;
 }
@@ -1602,8 +1586,8 @@
 .affiliate-product-applied-sku .affiliate-product-applied-sku-code strong {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: var(--color-text);
-  font-size: 12px;
+  color: var(--tk-v1-fg-default);
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -1613,28 +1597,28 @@
   min-width: 0;
   max-width: 100%;
   border-radius: var(--tk-v1-radius-full);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
 }
 
 .affiliate-product-price {
   padding: 5px 8px;
-  background: color-mix(in srgb, var(--color-success, #16a34a) 10%, var(--color-bg));
-  color: color-mix(in srgb, var(--color-success, #15803d) 82%, var(--color-text));
+  background: color-mix(in srgb, var(--tk-v1-success) 10%, var(--tk-v1-bg-surface));
+  color: color-mix(in srgb, var(--tk-v1-success) 82%, var(--tk-v1-fg-default));
   font-weight: 780;
 }
 
 .affiliate-product-status {
   padding: 5px 8px;
-  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg));
-  color: color-mix(in srgb, var(--color-primary) 70%, var(--color-text));
+  background: color-mix(in srgb, var(--tk-v1-accent) 8%, var(--tk-v1-bg-surface));
+  color: color-mix(in srgb, var(--tk-v1-accent) 70%, var(--tk-v1-fg-default));
   font-weight: 700;
 }
 
 .affiliate-product-meta {
   margin-top: 2px;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1669,7 +1653,7 @@
 
 .product-detail-header p {
   margin-top: var(--tk-v1-space-2);
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
   font-size: 13px;
 }
 
@@ -1706,9 +1690,9 @@
   place-items: center;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 8px;
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
   cursor: zoom-in;
 }
 
@@ -1723,7 +1707,7 @@
   width: 34%;
   aspect-ratio: 1;
   border-radius: var(--tk-v1-radius-3);
-  background: color-mix(in srgb, var(--color-text-muted) 18%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-fg-muted) 18%, transparent);
 }
 
 .product-detail-image-strip {
@@ -1740,15 +1724,15 @@
   aspect-ratio: 1;
   padding: 0;
   overflow: hidden;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 6px;
-  background: var(--color-bg);
+  background: var(--tk-v1-bg-surface);
   cursor: zoom-in;
 }
 
 .product-detail-image-strip .product-detail-image-selected {
-  border-color: color-mix(in srgb, var(--color-primary) 62%, var(--color-border-light));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 16%, transparent);
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 62%, var(--tk-v1-border-subtle));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tk-v1-accent) 16%, transparent);
 }
 
 .product-detail-image-strip img {
@@ -1765,7 +1749,7 @@
 }
 
 .product-detail-product-title {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 18px;
   font-weight: 760;
   line-height: 1.35;
@@ -1786,37 +1770,39 @@
   justify-content: center;
   gap: 8px;
   padding: 12px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--color-bg-alt) 68%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 68%, var(--tk-v1-bg-surface));
 }
 
 .product-detail-metric span {
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 720;
 }
 
 .product-detail-metric strong {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 17px;
   font-weight: 780;
   overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 
 .product-detail-metric-price strong {
-  color: color-mix(in srgb, var(--color-success, #15803d) 78%, var(--color-text));
+  color: color-mix(in srgb, var(--tk-v1-success) 78%, var(--tk-v1-fg-default));
+  font-variant-numeric: tabular-nums;
 }
 
 .product-detail-section-label {
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 720;
 }
 
 .product-detail-description p {
   margin: 6px 0 0;
-  color: var(--color-text-secondary);
+  color: var(--tk-v1-fg-secondary);
   font-size: 13px;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -1835,9 +1821,9 @@
   max-height: 180px;
   flex-direction: column;
   overflow: auto;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--color-bg-alt) 48%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 48%, var(--tk-v1-bg-surface));
 }
 
 .product-detail-sku-row {
@@ -1846,9 +1832,9 @@
   gap: 12px;
   align-items: center;
   padding: 9px 10px;
-  border-bottom: 1px solid var(--color-border-light);
-  color: var(--color-text-secondary);
-  font-size: 12px;
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
 }
 
 .product-detail-sku-row:last-child {
@@ -1865,12 +1851,12 @@
 }
 
 .product-detail-sku-row strong {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-weight: 700;
 }
 
 .product-detail-sku-row > div:last-child {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-weight: 720;
   white-space: nowrap;
 }
@@ -1885,8 +1871,8 @@
   max-height: calc(100vh - 32px);
   padding: 16px;
   border-radius: 8px;
-  background: var(--color-bg);
-  box-shadow: var(--shadow-lg);
+  background: var(--tk-v1-bg-surface);
+  box-shadow: var(--tk-v1-elevation-2);
 }
 
 .product-image-preview img {
@@ -1940,10 +1926,10 @@
 .affiliate-work-item-preview {
   margin-top: 8px;
   padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--color-border-light) 78%, var(--color-text-muted));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-border-subtle) 78%, var(--tk-v1-fg-muted));
   border-radius: 6px;
-  background: color-mix(in srgb, var(--color-bg-alt) 68%, var(--color-bg));
-  color: var(--color-text-secondary);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 68%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-fg-secondary);
   font-size: 13px;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -1961,22 +1947,22 @@
 }
 
 .affiliate-card-section-label {
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 760;
   line-height: 1.2;
   letter-spacing: 0;
 }
 
 .affiliate-card-section-title {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 14px;
   font-weight: 760;
   line-height: 1.42;
 }
 
 .affiliate-card-section-copy {
-  color: var(--color-text-secondary);
+  color: var(--tk-v1-fg-secondary);
   font-size: 13px;
   line-height: 1.48;
   word-break: break-word;
@@ -2015,33 +2001,33 @@
 
 .affiliate-card-execution-section {
   padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--color-border-light) 78%, var(--color-text-muted));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-border-subtle) 78%, var(--tk-v1-fg-muted));
   border-radius: 8px;
-  background: color-mix(in srgb, var(--color-bg-alt) 62%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 62%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-card-execution-section .affiliate-work-item-preview {
   margin-top: 4px;
-  background: var(--color-bg);
+  background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-card-bundled-message-section {
   padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, #288bd7 24%, var(--color-border-light));
-  border-left: 3px solid color-mix(in srgb, #288bd7 72%, var(--color-primary));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-info) 24%, var(--tk-v1-border-subtle));
+  border-left: 3px solid color-mix(in srgb, var(--tk-v1-info) 72%, var(--tk-v1-accent));
   border-radius: 8px;
-  background: color-mix(in srgb, #288bd7 5%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-info) 5%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-card-bundled-message-section .affiliate-work-item-preview {
   margin-top: 4px;
-  background: var(--color-bg);
+  background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-message-content-cleared {
   margin-top: 4px;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .affiliate-work-item-actions {
@@ -2056,16 +2042,16 @@
 .affiliate-proposal-revision-box {
   margin: 0 14px 12px;
   padding: 10px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--color-surface-muted, #f8fafc) 82%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 82%, transparent);
 }
 
 .affiliate-proposal-revision-label {
   display: block;
   margin-bottom: 6px;
-  color: var(--color-text);
-  font-size: 12px;
+  color: var(--tk-v1-fg-default);
+  font-size: 13px;
   font-weight: 760;
 }
 
@@ -2074,19 +2060,19 @@
   min-height: 74px;
   resize: vertical;
   padding: 8px 10px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--tk-v1-border-default);
   border-radius: 6px;
   background: var(--color-surface);
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font: inherit;
   font-size: 13px;
   line-height: 1.45;
 }
 
 .affiliate-proposal-revision-textarea:focus {
-  outline: 2px solid color-mix(in srgb, var(--color-primary) 28%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--tk-v1-accent) 28%, transparent);
   outline-offset: 1px;
-  border-color: color-mix(in srgb, var(--color-primary) 62%, var(--color-border));
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 62%, var(--tk-v1-border-default));
 }
 
 .affiliate-proposal-revision-foot {
@@ -2094,8 +2080,8 @@
   justify-content: space-between;
   gap: 12px;
   margin-top: 6px;
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   line-height: 1.35;
 }
 
@@ -2106,19 +2092,19 @@
   border: 0;
   border-radius: var(--tk-v1-radius-full);
   background: transparent;
-  color: var(--color-primary);
-  font-size: 12px;
+  color: var(--tk-v1-accent);
+  font-size: 13px;
   font-weight: 760;
   cursor: pointer;
 }
 
 .affiliate-inline-detail-toggle:hover {
-  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-accent) 8%, transparent);
 }
 
 .affiliate-creator-relationship-work-card .affiliate-action-proposal-card-compact {
-  border-color: color-mix(in srgb, var(--color-warning, #f59e0b) 34%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-warning, #f59e0b) 4%, var(--color-bg));
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 34%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-warning) 4%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-relationship-work-metrics,
@@ -2137,25 +2123,26 @@
   gap: 3px;
   min-width: 0;
   padding: 8px 9px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--color-bg-alt) 62%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 62%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-relationship-work-metric span {
   overflow: hidden;
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 680;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .affiliate-relationship-work-metric strong {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 15px;
   font-weight: 780;
   line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 .affiliate-relationship-work-collaboration-stack,
@@ -2172,9 +2159,9 @@
   > .affiliate-relationship-work-collaboration-subcard {
   gap: 12px;
   padding: 16px;
-  border-color: color-mix(in srgb, var(--color-border-light) 82%, var(--color-text-muted));
-  background: color-mix(in srgb, var(--color-bg) 74%, var(--color-bg-alt));
-  box-shadow: 0 10px 26px color-mix(in srgb, var(--color-text) 5%, transparent);
+  border-color: color-mix(in srgb, var(--tk-v1-border-subtle) 82%, var(--tk-v1-fg-muted));
+  background: color-mix(in srgb, var(--tk-v1-bg-surface) 74%, var(--tk-v1-bg-subtle));
+  box-shadow: var(--tk-v1-elevation-1);
 }
 
 .affiliate-relationship-work-collaboration-subcard-meta .affiliate-work-item-badges {
@@ -2209,7 +2196,7 @@
   gap: var(--tk-v1-space-4);
   flex: 0 0 auto;
   padding: var(--tk-v1-modal-header-block) var(--tk-v1-modal-header-inline);
-  border-bottom: 1px solid var(--color-border-light);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
 }
 
 .affiliate-relationship-work-modal-header {
@@ -2232,7 +2219,7 @@
 
 .affiliate-collaboration-modal .modal-header h2 {
   margin: 0;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 20px;
   line-height: 1.25;
 }
@@ -2243,7 +2230,7 @@
   align-items: center;
   gap: 8px;
   margin: var(--tk-v1-space-1) 0 0;
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
   font-size: 13px;
 }
 
@@ -2288,9 +2275,9 @@
   align-items: center;
   gap: 10px;
   padding: 10px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-4);
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .affiliate-platform-collaboration-identity > div {
@@ -2307,24 +2294,18 @@
 }
 
 .affiliate-platform-collaboration-identity span {
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .affiliate-platform-collaboration-modal-header {
-  background:
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--color-primary) 7%, transparent),
-      transparent 48%
-    ),
-    var(--color-bg);
+  background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-platform-collaboration-kicker {
   margin-bottom: 5px;
-  color: var(--color-primary);
-  font-size: 10px;
+  color: var(--tk-v1-accent);
+  font-size: 13px;
   font-weight: 820;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -2341,47 +2322,41 @@
   align-items: center;
   height: 22px;
   padding: 0 8px;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 34%, var(--color-border-light));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 34%, var(--tk-v1-border-subtle));
   border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg));
-  color: var(--color-primary);
-  font-size: 11px;
+  background: color-mix(in srgb, var(--tk-v1-accent) 8%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-accent);
+  font-size: 13px;
   font-weight: 800;
 }
 
 .affiliate-platform-collaboration-type-mark.is-target {
-  border-color: color-mix(in srgb, #b7791f 38%, var(--color-border-light));
-  background: color-mix(in srgb, #f59e0b 9%, var(--color-bg));
-  color: color-mix(in srgb, #b45309 82%, var(--color-text));
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 38%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-warning) 9%, var(--tk-v1-bg-surface));
+  color: color-mix(in srgb, var(--tk-v1-warning) 82%, var(--tk-v1-fg-default));
 }
 
 .affiliate-platform-collaboration-hero {
   display: grid;
   grid-template-columns: minmax(230px, 0.8fr) minmax(0, 1.4fr);
   gap: 18px;
-  padding: 17px;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 16%, var(--color-border-light));
+  padding: 16px 20px;
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-4);
-  background:
-    linear-gradient(
-      125deg,
-      color-mix(in srgb, var(--color-primary) 7%, var(--color-bg)) 0%,
-      var(--color-bg) 50%
-    ),
-    var(--color-bg);
+  background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-platform-collaboration-hero h3 {
   margin: 8px 0 4px;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 17px;
   font-weight: 800;
 }
 
 .affiliate-platform-collaboration-hero p {
   margin: 0;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -2389,8 +2364,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--color-text-secondary);
-  font-size: 11px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -2400,13 +2375,13 @@
   width: 7px;
   height: 7px;
   border-radius: var(--tk-v1-radius-full);
-  background: var(--color-text-muted);
+  background: var(--tk-v1-fg-muted);
   content: "";
 }
 
 .affiliate-platform-collaboration-status.is-active::before {
-  background: var(--color-success);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-success) 13%, transparent);
+  background: var(--tk-v1-success);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tk-v1-success) 13%, transparent);
 }
 
 .affiliate-platform-collaboration-config-snapshot,
@@ -2414,9 +2389,9 @@
 .affiliate-platform-collaboration-linked-section {
   margin-top: 14px;
   padding: 16px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-4);
-  background: var(--color-bg);
+  background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-platform-collaboration-section-heading,
@@ -2437,8 +2412,8 @@
 .affiliate-platform-collaboration-section-heading span,
 .affiliate-platform-collaboration-editor-heading span,
 .affiliate-platform-editor-subsection-heading small {
-  color: var(--color-text-muted);
-  font-size: 10px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 760;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -2448,7 +2423,7 @@
 .affiliate-platform-collaboration-editor-heading h3,
 .affiliate-platform-editor-subsection h4 {
   margin: 3px 0 0;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 14px;
   font-weight: 800;
 }
@@ -2458,11 +2433,11 @@
   min-width: 32px;
   height: 26px;
   place-items: center;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-full);
-  background: var(--color-bg-alt);
-  color: var(--color-text-secondary);
-  font-size: 11px;
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -2473,11 +2448,11 @@
   gap: 6px;
   height: 25px;
   padding: 0 9px;
-  border: 1px solid color-mix(in srgb, var(--color-success) 30%, var(--color-border-light));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-success) 30%, var(--tk-v1-border-subtle));
   border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--color-success) 7%, var(--color-bg));
-  color: color-mix(in srgb, var(--color-success) 76%, var(--color-text));
-  font-size: 10px;
+  background: color-mix(in srgb, var(--tk-v1-success) 7%, var(--tk-v1-bg-surface));
+  color: color-mix(in srgb, var(--tk-v1-success) 76%, var(--tk-v1-fg-default));
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0;
   text-transform: none;
@@ -2485,9 +2460,9 @@
 }
 
 .affiliate-platform-write-badge {
-  border-color: color-mix(in srgb, #f59e0b 34%, var(--color-border-light));
-  background: color-mix(in srgb, #f59e0b 8%, var(--color-bg));
-  color: color-mix(in srgb, #b45309 80%, var(--color-text));
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 34%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-warning) 8%, var(--tk-v1-bg-surface));
+  color: color-mix(in srgb, var(--tk-v1-warning) 80%, var(--tk-v1-fg-default));
 }
 
 .affiliate-platform-collaboration-fact-grid {
@@ -2496,9 +2471,9 @@
   gap: 1px;
   overflow: hidden;
   margin-top: 14px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-3);
-  background: var(--color-border-light);
+  background: var(--tk-v1-border-subtle);
 }
 
 .affiliate-platform-collaboration-fact {
@@ -2506,19 +2481,19 @@
   min-width: 0;
   gap: 5px;
   padding: 11px;
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .affiliate-platform-collaboration-fact span {
-  color: var(--color-text-muted);
-  font-size: 10px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
 }
 
 .affiliate-platform-collaboration-fact strong {
   overflow: hidden;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 13px;
   font-weight: 780;
   text-overflow: ellipsis;
@@ -2533,11 +2508,11 @@
   gap: 9px;
   margin-top: 12px;
   padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, #f59e0b 28%, var(--color-border-light));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-warning) 28%, var(--tk-v1-border-subtle));
   border-radius: var(--tk-v1-radius-3);
-  background: color-mix(in srgb, #f59e0b 7%, var(--color-bg));
-  color: var(--color-text-secondary);
-  font-size: 12px;
+  background: color-mix(in srgb, var(--tk-v1-warning) 7%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -2547,36 +2522,29 @@
   height: 15px;
   flex: 0 0 auto;
   margin-top: 1px;
-  color: #b45309;
+  color: var(--tk-v1-warning);
 }
 
 .affiliate-platform-collaboration-data-warning {
   display: grid;
   gap: 3px;
-  border-color: color-mix(in srgb, var(--color-danger) 26%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-danger) 6%, var(--color-bg));
+  border-color: color-mix(in srgb, var(--tk-v1-danger) 26%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-danger) 6%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-platform-collaboration-data-warning.is-neutral {
-  border-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 5%, var(--color-bg));
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 22%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 5%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-platform-collaboration-data-warning strong {
-  color: var(--color-text);
-  font-size: 12px;
+  color: var(--tk-v1-fg-default);
+  font-size: 13px;
 }
 
 .affiliate-platform-collaboration-editor {
-  border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border-light));
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-primary) 4%, var(--color-bg)),
-      var(--color-bg) 120px
-    ),
-    var(--color-bg);
-  box-shadow: 0 12px 30px color-mix(in srgb, var(--color-text) 6%, transparent);
+  border-color: var(--tk-v1-border-default);
+  background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-platform-form-grid {
@@ -2594,8 +2562,8 @@
   display: grid;
   min-width: 0;
   gap: 6px;
-  color: var(--color-text-secondary);
-  font-size: 12px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
   font-weight: 720;
 }
 
@@ -2604,8 +2572,8 @@
 }
 
 .affiliate-platform-operation-field > small {
-  color: var(--color-text-muted);
-  font-size: 10px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -2620,9 +2588,9 @@
   gap: 11px;
   margin-top: 14px;
   padding: 12px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-3);
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
   cursor: pointer;
 }
 
@@ -2635,7 +2603,7 @@
   width: 17px;
   height: 17px;
   margin: 1px 0 0;
-  accent-color: var(--color-primary);
+  accent-color: var(--tk-v1-accent);
 }
 
 .affiliate-platform-toggle-field span {
@@ -2644,13 +2612,13 @@
 }
 
 .affiliate-platform-toggle-field strong {
-  color: var(--color-text);
-  font-size: 12px;
+  color: var(--tk-v1-fg-default);
+  font-size: 13px;
 }
 
 .affiliate-platform-toggle-field small {
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -2658,7 +2626,7 @@
 .affiliate-platform-editor-subsection {
   margin-top: 17px;
   padding-top: 15px;
-  border-top: 1px dashed var(--color-border-light);
+  border-top: 1px dashed var(--tk-v1-border-subtle);
 }
 
 .affiliate-platform-editor-actions,
@@ -2669,13 +2637,13 @@
   gap: 14px;
   margin-top: 17px;
   padding-top: 14px;
-  border-top: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--tk-v1-border-subtle);
 }
 
 .affiliate-platform-editor-actions > span,
 .affiliate-platform-create-actions > span {
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -2691,9 +2659,9 @@
   align-items: end;
   gap: 9px;
   padding: 10px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-3);
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .affiliate-platform-product-commission-snapshot {
@@ -2707,11 +2675,11 @@
   grid-template-columns: minmax(160px, 1.4fr) repeat(2, minmax(140px, 1fr));
   gap: 10px;
   padding: 9px 11px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-3);
-  background: var(--color-bg-alt);
-  color: var(--color-text-secondary);
-  font-size: 12px;
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
 }
 
 .affiliate-platform-product-remove {
@@ -2719,17 +2687,17 @@
   width: 28px;
   height: 32px;
   place-items: center;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 7px;
-  background: var(--color-bg);
-  color: var(--color-text-muted);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-muted);
   cursor: pointer;
   font-size: 18px;
 }
 
 .affiliate-platform-product-remove:hover {
-  border-color: color-mix(in srgb, var(--color-danger) 38%, var(--color-border-light));
-  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--tk-v1-danger) 38%, var(--tk-v1-border-subtle));
+  color: var(--tk-v1-danger);
 }
 
 .affiliate-platform-binary-grid {
@@ -2746,38 +2714,38 @@
   gap: 6px;
   margin: 0;
   padding: 10px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-3);
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .affiliate-platform-binary-choice legend {
   display: contents;
-  color: var(--color-text-secondary);
-  font-size: 12px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
   font-weight: 720;
 }
 
 .affiliate-platform-binary-choice button {
   height: 27px;
   padding: 0 9px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 7px;
-  background: var(--color-bg);
-  color: var(--color-text-muted);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-muted);
   cursor: pointer;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
 }
 
 .affiliate-platform-binary-choice button.is-selected {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
+  border-color: var(--tk-v1-accent);
+  background: var(--tk-v1-accent);
   color: white;
 }
 
 .affiliate-platform-collaboration-linked-section {
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .affiliate-platform-collaboration-linked-section .affiliate-platform-collaboration-detail-grid,
@@ -2793,9 +2761,9 @@
   gap: 16px;
   margin-top: 18px;
   padding: 14px 16px;
-  border: 1px solid color-mix(in srgb, var(--color-danger) 25%, var(--color-border-light));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-danger) 25%, var(--tk-v1-border-subtle));
   border-radius: var(--tk-v1-radius-4);
-  background: color-mix(in srgb, var(--color-danger) 4%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-danger) 4%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-platform-collaboration-danger-zone > div {
@@ -2804,13 +2772,13 @@
 }
 
 .affiliate-platform-collaboration-danger-zone strong {
-  color: var(--color-text);
-  font-size: 12px;
+  color: var(--tk-v1-fg-default);
+  font-size: 13px;
 }
 
 .affiliate-platform-collaboration-danger-zone span {
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .affiliate-platform-collaboration-create-modal {
@@ -2829,20 +2797,14 @@
 
 .affiliate-platform-collaboration-create-rail {
   padding: 18px;
-  border-right: 1px solid var(--color-border-light);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-primary) 6%, var(--color-bg-alt)),
-      var(--color-bg-alt) 52%
-    ),
-    var(--color-bg-alt);
+  border-right: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .affiliate-platform-collaboration-mode-picker button.is-selected {
-  border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg));
-  box-shadow: inset 3px 0 0 var(--color-primary);
+  border-color: var(--tk-v1-accent);
+  background: color-mix(in srgb, var(--tk-v1-accent) 8%, var(--tk-v1-bg-surface));
+  box-shadow: inset 3px 0 0 var(--tk-v1-accent);
 }
 
 .affiliate-platform-collaboration-create-form {
@@ -2855,7 +2817,7 @@
   flex: 0 0 auto;
   margin: 0;
   padding: 13px 20px;
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .affiliate-platform-create-actions > div {
@@ -2893,7 +2855,7 @@
 
   .affiliate-platform-collaboration-create-rail {
     border-right: 0;
-    border-bottom: 1px solid var(--color-border-light);
+    border-bottom: 1px solid var(--tk-v1-border-subtle);
   }
 }
 
@@ -2926,12 +2888,7 @@
 .affiliate-relationship-workspace-body {
   grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
   gap: 20px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-bg-alt) 44%, var(--color-bg)) 0,
-    var(--color-bg) 310px,
-    var(--color-bg) 100%
-  );
+  background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-collaboration-context-pane {
@@ -2948,14 +2905,14 @@
   gap: 10px;
   min-width: 0;
   padding: 12px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-3);
-  background: color-mix(in srgb, var(--color-bg-alt) 58%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 58%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-relationship-work-side-card-primary {
-  border-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 4%, var(--color-bg));
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 22%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 4%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-relationship-work-side-card-primary .affiliate-creator-tag-list {
@@ -2972,8 +2929,8 @@
 
 .affiliate-relationship-work-side-card-head > span {
   overflow: hidden;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 760;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2981,7 +2938,7 @@
 
 .affiliate-relationship-work-side-card > strong {
   overflow: hidden;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 17px;
   font-weight: 800;
   line-height: 1.2;
@@ -2993,8 +2950,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -3009,8 +2966,8 @@
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
-  color: var(--color-text-secondary);
-  font-size: 12px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
   font-weight: 620;
   line-height: 1.45;
   -webkit-box-orient: vertical;
@@ -3034,15 +2991,15 @@
   gap: 3px;
   min-width: 0;
   padding: 9px 10px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 8px;
-  background: var(--color-bg);
+  background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-relationship-shop-state strong {
   overflow: hidden;
-  color: var(--color-text);
-  font-size: 12px;
+  color: var(--tk-v1-fg-default);
+  font-size: 13px;
   font-weight: 780;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3050,8 +3007,8 @@
 
 .affiliate-relationship-shop-state span,
 .affiliate-relationship-shop-state-more {
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 650;
   line-height: 1.35;
 }
@@ -3066,20 +3023,20 @@
   min-height: 0;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-4);
-  background: color-mix(in srgb, var(--color-bg-alt) 64%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 64%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-collaboration-detail-tab.active {
-  border-color: color-mix(in srgb, var(--color-primary) 26%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-bg));
-  color: var(--color-primary);
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 26%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 7%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-accent);
 }
 
 .affiliate-collaboration-detail-tab.active strong {
-  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-bg));
-  color: var(--color-primary);
+  background: color-mix(in srgb, var(--tk-v1-accent) 12%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-accent);
 }
 
 .affiliate-collaboration-tab-panel {
@@ -3099,9 +3056,9 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 14px;
   padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-border-light));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 30%, var(--tk-v1-border-subtle));
   border-radius: var(--tk-v1-radius-4);
-  background: color-mix(in srgb, var(--color-primary) 5%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-accent) 5%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-relationship-work-current-work-main {
@@ -3112,14 +3069,14 @@
 .affiliate-relationship-work-current-work-actions span {
   display: block;
   margin-bottom: 6px;
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 780;
 }
 
 .affiliate-relationship-work-current-work-main h3 {
   margin: 0;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 18px;
   font-weight: 820;
   line-height: 1.25;
@@ -3127,7 +3084,7 @@
 
 .affiliate-relationship-work-current-work-main p {
   margin: 8px 0 0;
-  color: var(--color-text-secondary);
+  color: var(--tk-v1-fg-secondary);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -3147,15 +3104,15 @@
 .affiliate-relationship-work-current-work-actions > div {
   min-width: 0;
   padding: 11px 12px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-3);
-  background: var(--color-bg);
+  background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-relationship-work-current-work-actions strong {
   display: block;
   overflow: hidden;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 14px;
   font-weight: 800;
   line-height: 1.25;
@@ -3167,8 +3124,8 @@
   display: block;
   overflow: hidden;
   margin-top: 5px;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3186,7 +3143,7 @@
 
 .affiliate-relationship-work-overview-section h3 {
   margin: 0;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 13px;
   font-weight: 780;
 }
@@ -3221,16 +3178,16 @@
   bottom: -12px;
   left: 6px;
   width: 1px;
-  background: var(--color-border-light);
+  background: var(--tk-v1-border-subtle);
 }
 
 .affiliate-timeline-dot {
   width: 9px;
   height: 9px;
   margin-top: 6px;
-  border: 2px solid color-mix(in srgb, var(--color-primary) 60%, var(--color-border-light));
+  border: 2px solid color-mix(in srgb, var(--tk-v1-accent) 60%, var(--tk-v1-border-subtle));
   border-radius: var(--tk-v1-radius-full);
-  background: var(--color-bg);
+  background: var(--tk-v1-bg-surface);
   z-index: 1;
 }
 
@@ -3240,16 +3197,16 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 4px;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .affiliate-timeline-event-card {
   min-width: 0;
   padding: 12px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-3);
-  background: var(--color-bg);
+  background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-timeline-card-stack {
@@ -3266,12 +3223,12 @@
 
 .affiliate-timeline-time-passed-line {
   height: 1px;
-  background: var(--color-border-light);
+  background: var(--tk-v1-border-subtle);
 }
 
 .affiliate-timeline-time-passed-label {
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.01em;
 }
@@ -3284,18 +3241,17 @@
   min-height: 220px;
   overflow-y: auto;
   padding: 10px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-3);
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .affiliate-conversation-message-row {
   width: min(88%, 640px);
-  padding: 10px 12px;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--color-bg);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  padding: 12px 16px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-conversation-message-creator {
@@ -3304,29 +3260,36 @@
 
 .affiliate-conversation-message-seller {
   align-self: flex-end;
-  border-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-bg));
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 20%, var(--tk-v1-border-subtle));
+  background: #edf4fc;
+}
+
+[data-theme="dark"] .affiliate-conversation-message-seller,
+[data-tk-v1-theme="dark"] .affiliate-conversation-message-seller {
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 30%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 16%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-conversation-message-system {
   align-self: center;
-  background: color-mix(in srgb, var(--color-bg-alt) 70%, var(--color-bg));
+  background: var(--tk-v1-bg-subtle);
 }
 
 .affiliate-conversation-message-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 4px;
-  color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 650;
+  margin-bottom: 6px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .affiliate-conversation-message-text {
-  color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 1.45;
+  color: var(--tk-v1-fg-default);
+  font-size: 14px;
+  line-height: 1.55;
   white-space: pre-wrap;
 }
 
@@ -3341,11 +3304,11 @@
   max-width: 100%;
   padding: 3px 7px;
   overflow: hidden;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-full);
-  background: var(--color-bg-alt);
-  color: var(--color-text-muted);
-  font-size: 11px;
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3363,33 +3326,21 @@
   gap: 10px;
   align-items: center;
   padding: 9px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-3);
-  background: color-mix(in srgb, var(--color-bg-alt) 78%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 78%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-conversation-product-card {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-primary) 5%, var(--color-bg)) 0%,
-    color-mix(in srgb, var(--color-bg-alt) 74%, var(--color-bg)) 62%
-  );
+  background: color-mix(in srgb, var(--tk-v1-accent) 5%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-conversation-sample-card {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-warning) 8%, var(--color-bg)) 0%,
-    color-mix(in srgb, var(--color-bg-alt) 74%, var(--color-bg)) 66%
-  );
+  background: color-mix(in srgb, var(--tk-v1-warning) 7%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-conversation-target-card {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-success) 7%, var(--color-bg)) 0%,
-    color-mix(in srgb, var(--color-bg-alt) 74%, var(--color-bg)) 66%
-  );
+  background: color-mix(in srgb, var(--tk-v1-success) 7%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-conversation-card-media,
@@ -3397,9 +3348,9 @@
   width: 52px;
   height: 52px;
   overflow: hidden;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 8px;
-  background: var(--color-bg);
+  background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-conversation-card-media img {
@@ -3412,17 +3363,13 @@
   display: block;
   width: 100%;
   height: 100%;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-text-muted) 10%, var(--color-bg-alt)) 0%,
-    color-mix(in srgb, var(--color-text-muted) 4%, var(--color-bg)) 100%
-  );
+  background: var(--tk-v1-bg-subtle);
 }
 
 .affiliate-conversation-card-icon {
   display: grid;
   place-items: center;
-  color: var(--color-primary);
+  color: var(--tk-v1-accent);
   font-size: 18px;
   font-weight: 850;
 }
@@ -3435,15 +3382,15 @@
 }
 
 .affiliate-conversation-card-kicker {
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 0;
 }
 
 .affiliate-conversation-card-body strong {
   overflow: hidden;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 13px;
   line-height: 1.25;
   text-overflow: ellipsis;
@@ -3454,13 +3401,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: 5px 8px;
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   line-height: 1.35;
 }
 
 .affiliate-conversation-card-price {
-  color: var(--color-success);
+  color: var(--tk-v1-success);
   font-weight: 800;
 }
 
@@ -3472,9 +3419,9 @@
 .affiliate-collaboration-sample-panel > article {
   min-width: 0;
   padding: 10px 12px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 8px;
-  background: var(--color-bg);
+  background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-collaboration-sample-card {
@@ -3482,26 +3429,26 @@
   grid-column: 1 / -1;
   gap: 12px;
   transition:
-    border-color var(--transition-fast),
-    background var(--transition-fast),
-    box-shadow var(--transition-fast);
+    border-color var(--tk-v1-fast),
+    background var(--tk-v1-fast),
+    box-shadow var(--tk-v1-fast);
 }
 
 .affiliate-collaboration-sample-card-embedded {
   gap: 9px;
   padding: 10px;
-  border-color: color-mix(in srgb, var(--color-warning) 16%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-warning) 4%, var(--color-bg));
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 16%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-warning) 4%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-collaboration-sample-card:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 34%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 4%, var(--color-bg));
-  box-shadow: var(--shadow-sm);
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 34%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 4%, var(--tk-v1-bg-surface));
+  box-shadow: var(--tk-v1-elevation-1);
 }
 
 .affiliate-collaboration-sample-card:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--color-primary) 70%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--tk-v1-accent) 70%, transparent);
   outline-offset: 2px;
 }
 
@@ -3524,9 +3471,9 @@
   max-width: 45%;
   padding: 5px 9px;
   border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-bg-alt));
-  color: var(--color-primary);
-  font-size: 11px;
+  background: color-mix(in srgb, var(--tk-v1-accent) 9%, var(--tk-v1-bg-subtle));
+  color: var(--tk-v1-accent);
+  font-size: 13px;
   font-weight: 780;
   line-height: 1.2;
 }
@@ -3534,10 +3481,10 @@
 .affiliate-inline-link-button {
   border: 0;
   background: transparent;
-  color: var(--color-primary);
+  color: var(--tk-v1-accent);
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 760;
   padding: 4px 0;
 }
@@ -3548,7 +3495,7 @@
 
 .affiliate-inline-link-button:focus-visible {
   border-radius: 6px;
-  outline: 2px solid color-mix(in srgb, var(--color-primary) 42%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--tk-v1-accent) 42%, transparent);
   outline-offset: 2px;
 }
 
@@ -3565,7 +3512,7 @@
 
 .affiliate-collaboration-sample-details {
   padding-top: 12px;
-  border-top: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--tk-v1-border-subtle);
 }
 
 .affiliate-collaboration-sample-details-grid {
@@ -3578,8 +3525,8 @@
 .affiliate-collaboration-sample-card span:not(:where(.tk-v1-button *)) {
   display: block;
   margin-bottom: 4px;
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -3587,7 +3534,7 @@
 .affiliate-collaboration-sample-card strong {
   display: block;
   overflow: hidden;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 13px;
   font-weight: 760;
   text-overflow: ellipsis;
@@ -3595,24 +3542,24 @@
 }
 
 .affiliate-entity-fact span:not(.tk-v1-button *) {
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 750;
 }
 
 .affiliate-entity-fact {
   min-width: 0;
   padding: 12px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 8px;
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .affiliate-entity-fact strong {
   display: block;
   overflow: hidden;
   margin-top: 5px;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 13px;
   font-weight: 760;
   text-overflow: ellipsis;
@@ -3652,7 +3599,7 @@
   }
 
   .affiliate-relationship-workspace-body {
-    background: var(--color-bg);
+    background: var(--tk-v1-bg-surface);
   }
 
   .affiliate-collaboration-context-pane {
@@ -3683,22 +3630,23 @@
   justify-content: center;
   gap: 6px;
   padding: 10px 12px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--color-bg-alt) 72%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 72%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-creator-detail-metric span {
-  color: var(--color-text-muted);
-  font-size: 11px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 720;
 }
 
 .affiliate-creator-detail-metric strong {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 14px;
   font-weight: 780;
   overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
 }
 
 .affiliate-creator-detail-section {
@@ -3711,9 +3659,9 @@
 .affiliate-creator-detail-id-list {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--color-bg-alt) 42%, var(--color-bg));
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 42%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-creator-detail-id-row {
@@ -3722,7 +3670,7 @@
   gap: 10px;
   align-items: center;
   padding: 9px 10px;
-  border-bottom: 1px solid var(--color-border-light);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
 }
 
 .affiliate-creator-detail-id-row:last-child {
@@ -3730,8 +3678,8 @@
 }
 
 .affiliate-creator-detail-id-row > span {
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -3748,10 +3696,10 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--color-text-secondary);
+  color: var(--tk-v1-fg-secondary);
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .affiliate-creator-detail-copy-button span {
@@ -3762,24 +3710,24 @@
 }
 
 .affiliate-creator-detail-copy-button:hover {
-  color: var(--color-primary);
+  color: var(--tk-v1-accent);
 }
 
 .affiliate-creator-detail-copy-button.affiliate-id-copy-button {
   justify-content: center;
   padding: 3px 8px;
-  border: 1px solid var(--color-border-light);
-  background: color-mix(in srgb, var(--color-bg-alt) 62%, var(--color-bg));
-  font-size: 11px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 62%, var(--tk-v1-bg-surface));
+  font-size: 13px;
   font-weight: 740;
 }
 
 .affiliate-creator-detail-copy {
   padding: 10px 12px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--color-bg-alt) 42%, var(--color-bg));
-  color: var(--color-text-secondary);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 42%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-fg-secondary);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -3793,11 +3741,11 @@
   width: fit-content;
   align-items: center;
   padding: 2px 7px;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 22%, var(--color-border-light));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 22%, var(--tk-v1-border-subtle));
   border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg));
-  color: var(--color-primary);
-  font-size: 11px;
+  background: color-mix(in srgb, var(--tk-v1-accent) 8%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-accent);
+  font-size: 13px;
   font-weight: 760;
   line-height: 1.4;
 }
@@ -3815,15 +3763,9 @@
   justify-content: space-between;
   gap: 20px;
   padding: 18px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-4);
-  background:
-    radial-gradient(
-      circle at 8% 5%,
-      color-mix(in srgb, var(--color-primary) 12%, transparent),
-      transparent 38%
-    ),
-    var(--color-bg);
+  background: var(--tk-v1-bg-surface);
 }
 
 .affiliate-creator-profile-freshness {
@@ -3837,18 +3779,18 @@
   display: inline-flex;
   align-items: center;
   padding: 5px 9px;
-  border: 1px solid color-mix(in srgb, var(--color-success) 28%, var(--color-border-light));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-success) 28%, var(--tk-v1-border-subtle));
   border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--color-success) 9%, var(--color-bg));
-  color: var(--color-success);
-  font-size: 11px;
+  background: color-mix(in srgb, var(--tk-v1-success) 9%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-success);
+  font-size: 13px;
   font-weight: 780;
 }
 
 .affiliate-creator-freshness-badge.warning {
-  border-color: color-mix(in srgb, var(--color-warning) 34%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-warning) 10%, var(--color-bg));
-  color: var(--color-warning);
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 34%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-warning) 10%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-warning);
 }
 
 .affiliate-creator-profile-fact-grid {
@@ -3861,15 +3803,15 @@
   flex-direction: column;
   gap: 3px;
   padding: 11px 13px;
-  border: 1px solid color-mix(in srgb, var(--color-warning) 35%, var(--color-border-light));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-warning) 35%, var(--tk-v1-border-subtle));
   border-radius: var(--tk-v1-radius-3);
-  background: color-mix(in srgb, var(--color-warning) 8%, var(--color-bg));
-  color: var(--color-text-secondary);
-  font-size: 12px;
+  background: color-mix(in srgb, var(--tk-v1-warning) 8%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
 }
 
 .affiliate-creator-profile-warning strong {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
 }
 
 @media (max-width: 640px) {
@@ -3980,7 +3922,7 @@
   .cs-conversation-list {
     max-height: 420px;
     border-right: 0;
-    border-bottom: 1px solid var(--color-border-light);
+    border-bottom: 1px solid var(--tk-v1-border-subtle);
   }
 
   .cs-conversation-detail-head,

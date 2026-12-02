@@ -12,7 +12,9 @@
 
 /* Product identity stays compact; Creator performance receives the spare width.
    Scope to samples: the message table reuses col-product for its channel cell. */
-.tk-v1-workbench :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected) .affiliate-workbench-col-product {
+.tk-v1-workbench
+  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
+  .affiliate-workbench-col-product {
   width: 200px;
 }
 
@@ -145,7 +147,7 @@
   flex-wrap: wrap;
   gap: var(--tk-v1-space-1);
   min-width: 0;
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
 }
 
 .affiliate-workbench-tag {
@@ -155,11 +157,11 @@
   max-width: 100%;
   min-height: 20px;
   padding: 2px 8px;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-full);
-  background: var(--color-bg-alt);
-  color: var(--color-text-secondary);
-  font-size: 11px;
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-secondary);
+  font-size: 13px;
   font-weight: 620;
   line-height: 1.2;
   text-overflow: ellipsis;
@@ -168,22 +170,22 @@
 
 /* The rung the Creator currently holds, in the same accent pill the Creators page uses. */
 .affiliate-workbench-tag-tier {
-  border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg));
-  color: var(--color-primary);
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 30%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 8%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-accent);
 }
 
 /* Backend-defined controls read as a caution, not as a seller's own label. */
 .affiliate-workbench-tag-system {
-  border-color: color-mix(in srgb, var(--color-warning) 45%, var(--color-border));
-  background: color-mix(in srgb, var(--color-warning) 12%, var(--color-bg));
-  color: var(--color-text);
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 45%, var(--tk-v1-border-default));
+  background: color-mix(in srgb, var(--tk-v1-warning) 12%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-fg-default);
 }
 
 .affiliate-workbench-tag-manual {
-  border-color: color-mix(in srgb, var(--color-primary) 24%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-bg));
-  color: var(--color-primary);
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 24%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 7%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-accent);
 }
 
 /* Stands in for the tags of its own kind that the cell could not fit. */

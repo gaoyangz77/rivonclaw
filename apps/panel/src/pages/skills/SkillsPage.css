@@ -19,22 +19,22 @@
 .skills-search-input {
   flex: 1;
   padding: 8px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-3);
   font-size: 14px;
-  background: var(--color-bg);
-  color: var(--color-text);
-  transition: border-color var(--transition-fast);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-default);
+  transition: border-color var(--tk-v1-fast);
 }
 
 .skills-search-input:focus {
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow: var(--focus-ring);
+  border-color: var(--tk-v1-accent);
+  box-shadow: var(--tk-v1-focus);
 }
 
 .skills-search-input::placeholder {
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
 }
 
 .skills-category-chips {
@@ -84,7 +84,7 @@
 
 .skill-market-card:hover {
   border-color: var(--skill-card-hover-border);
-  box-shadow: var(--surface-card-hover-shadow, var(--shadow-lg));
+  box-shadow: var(--tk-v1-elevation-1);
 }
 
 .skill-card-header {
@@ -97,7 +97,7 @@
 .skill-card-name {
   font-size: 15px;
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -105,9 +105,9 @@
 }
 
 .skill-card-slug {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
   cursor: pointer;
   user-select: all;
   position: relative;
@@ -119,7 +119,7 @@
   left: 0;
   top: 100%;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: 13px;
   color: #fff;
   background: var(--color-text-secondary, #666);
   border-radius: 4px;
@@ -146,8 +146,8 @@
 
 .skill-card-version {
   flex-shrink: 0;
-  font-size: 11px;
-  color: var(--color-text-muted);
+  font-size: 13px;
+  color: var(--tk-v1-fg-muted);
   border: 1px solid var(--color-border-light, #e0e0e0);
   border-radius: 4px;
   padding: 1px 6px;
@@ -156,7 +156,7 @@
 
 .skill-card-desc {
   font-size: 13px;
-  color: var(--color-text-secondary);
+  color: var(--tk-v1-fg-secondary);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -174,8 +174,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   margin-top: auto;
   padding-top: 8px;
 }
@@ -219,7 +219,7 @@
 }
 
 .skill-install-btn:hover:not(:disabled) {
-  background: var(--color-primary-light);
+  background: color-mix(in srgb, var(--tk-v1-accent) 10%, var(--tk-v1-bg-surface));
 }
 
 /* "已安装" label — outline style, non-interactive */
@@ -240,31 +240,31 @@
 .pagination-page-btn {
   min-width: 32px;
   padding: 4px 8px;
-  border: 1px solid var(--color-border);
-  background: var(--color-bg);
-  color: var(--color-text);
+  border: 1px solid var(--tk-v1-border-default);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-default);
   cursor: pointer;
   border-radius: 6px;
 }
 
 .pagination-page-btn:hover {
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .pagination-page-btn-active {
-  background: var(--color-primary);
+  background: var(--tk-v1-accent);
   color: #fff;
-  border-color: var(--color-primary);
+  border-color: var(--tk-v1-accent);
 }
 
 .pagination-page-btn-active:hover {
-  background: var(--color-primary-hover);
-  border-color: var(--color-primary-hover);
+  background: var(--tk-v1-accent-hover);
+  border-color: var(--tk-v1-accent-hover);
 }
 
 .pagination-ellipsis {
   padding: 4px 4px;
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
   user-select: none;
 }
 

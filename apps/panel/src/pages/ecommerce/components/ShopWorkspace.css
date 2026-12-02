@@ -3,11 +3,10 @@
 /* Section Labels */
 
 .drawer-section-label {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-text-muted);
+  letter-spacing: 0.02em;
+  color: var(--tk-v1-fg-muted);
   margin-bottom: 6px;
 }
 
@@ -23,9 +22,9 @@
 /* Shop Info Card (key-value list) */
 
 .shop-info-card {
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
   overflow: hidden;
 }
 
@@ -34,7 +33,7 @@
   padding: var(--tk-v1-space-2) var(--tk-v1-space-4) var(--tk-v1-space-3);
   border-top: 1px solid var(--tk-v1-border-subtle);
   color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-body);
+  font-size: 13px;
   line-height: var(--tk-v1-line-body);
 }
 
@@ -62,16 +61,16 @@
   overflow-y: auto;
   overscroll-behavior-y: contain;
   border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-3);
   background: var(--tk-v1-bg-subtle);
   list-style: none;
 }
 
 .shop-tool-list-item {
-  padding: 6px var(--tk-v1-space-3);
+  padding: 8px var(--tk-v1-space-3);
   color: var(--tk-v1-fg-secondary);
   font-family: var(--tk-v1-font-mono);
-  font-size: var(--tk-v1-type-supporting);
+  font-size: 13px;
   transition: color var(--tk-v1-fast);
 }
 
@@ -86,41 +85,43 @@
 .shop-tool-count {
   margin-top: var(--tk-v1-space-2);
   color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-supporting);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .select-strikethrough .custom-select-label {
   text-decoration: line-through;
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
 }
 
 .shop-info-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  padding: 12px 16px;
   gap: 12px;
-  transition: background var(--transition-fast);
+  transition: background-color var(--tk-v1-fast);
 }
 
 .shop-info-row:hover {
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .shop-info-row + .shop-info-row {
-  border-top: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--tk-v1-border-subtle);
 }
 
 .shop-info-label {
   font-size: 13px;
-  color: var(--color-text-secondary);
+  color: var(--tk-v1-fg-secondary);
   flex-shrink: 0;
 }
 
 .shop-info-value {
   font-size: 13px;
   font-weight: 500;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
+  font-variant-numeric: tabular-nums;
   min-width: 0;
   word-break: break-word;
   display: inline-flex;
@@ -131,21 +132,21 @@
 }
 
 .shop-info-value-danger {
-  color: var(--color-danger);
+  color: var(--tk-v1-danger);
   font-weight: 600;
 }
 
 .cs-billing-access-card {
-  border: 1px solid var(--color-border-light);
-  border-left: 3px solid var(--color-warning);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  padding: 12px 14px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-left: 3px solid var(--tk-v1-warning);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  padding: 16px;
   margin-bottom: 12px;
 }
 
 .cs-billing-access-active {
-  border-left-color: var(--color-success);
+  border-left-color: var(--tk-v1-success);
 }
 
 .cs-billing-access-head {
@@ -153,8 +154,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: var(--color-text);
-  font-weight: 650;
+  color: var(--tk-v1-fg-default);
+  font-weight: 600;
 }
 
 .cs-billing-status-badges {
@@ -169,48 +170,49 @@
 .cs-billing-access-meta {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 8px;
+  gap: 10px;
   margin-top: 12px;
 }
 
 .cs-billing-metric {
   min-width: 0;
-  border: 1px solid color-mix(in srgb, var(--color-border-light) 78%, transparent);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-bg-alt) 64%, var(--color-bg) 36%);
-  padding: 9px 10px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-subtle);
+  padding: 10px 12px;
 }
 
 .cs-billing-metric span {
   display: block;
   margin-bottom: 4px;
-  color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 650;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .cs-billing-metric strong {
   display: block;
   min-width: 0;
-  color: var(--color-text);
-  font-size: 13px;
-  font-weight: 650;
+  color: var(--tk-v1-fg-default);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
 .cs-billing-access-copy {
-  margin: 8px 0 0;
-  color: var(--color-text-secondary);
+  margin: 10px 0 0;
+  color: var(--tk-v1-fg-secondary);
   font-size: 13px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .cs-billing-inline {
   width: min(100%, 560px);
   margin-top: 6px;
-  padding-left: 10px;
-  border-left: 2px solid var(--color-warning);
+  padding-left: 12px;
+  border-left: 2px solid var(--tk-v1-warning);
 }
 
 .cs-billing-inline-head {
@@ -218,9 +220,9 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .cs-billing-payment-actions-inline {
@@ -236,15 +238,15 @@
 
 .cs-billing-access-actions {
   justify-content: flex-end;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .cs-billing-access-actions .btn {
-  height: 32px;
-  padding: 6px 11px;
+  height: 34px;
+  padding: 6px 12px;
   gap: 6px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .cs-billing-access-actions .btn svg {
@@ -252,27 +254,27 @@
 }
 
 .cs-billing-action-btn {
-  border-color: color-mix(in srgb, var(--color-border) 84%, var(--color-primary) 16%);
-  background: color-mix(in srgb, var(--color-bg) 96%, var(--color-primary) 4%);
-  color: var(--color-text);
+  border-color: var(--tk-v1-border-default);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-default);
 }
 
 .cs-billing-action-card:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--color-primary) 36%, var(--color-border) 64%);
-  background: color-mix(in srgb, var(--color-bg) 91%, var(--color-primary) 9%);
-  color: var(--color-primary);
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 40%, var(--tk-v1-border-default));
+  background: color-mix(in srgb, var(--tk-v1-accent) 8%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-accent-text);
 }
 
 .cs-billing-action-cancel {
-  border-color: color-mix(in srgb, var(--color-danger) 20%, var(--color-border) 80%);
-  background: var(--color-bg);
-  color: color-mix(in srgb, var(--color-danger) 68%, var(--color-text) 32%);
+  border-color: color-mix(in srgb, var(--tk-v1-danger) 24%, var(--tk-v1-border-default));
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-danger);
 }
 
 .cs-billing-action-cancel:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--color-danger) 34%, var(--color-border) 66%);
-  background: color-mix(in srgb, var(--color-bg) 92%, var(--color-danger) 8%);
-  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--tk-v1-danger) 40%, var(--tk-v1-border-default));
+  background: color-mix(in srgb, var(--tk-v1-danger) 8%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-danger);
 }
 
 .payment-pending-body {
@@ -286,12 +288,12 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-weight: 600;
 }
 
 .payment-pending-copy {
-  color: var(--color-text-secondary);
+  color: var(--tk-v1-fg-secondary);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -300,20 +302,20 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  border: 1px solid color-mix(in srgb, var(--color-success) 30%, var(--color-border-light));
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-success) 10%, var(--color-bg) 90%);
-  color: var(--color-text);
-  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--tk-v1-success) 30%, var(--tk-v1-border-subtle));
+  border-radius: var(--tk-v1-radius-4);
+  background: color-mix(in srgb, var(--tk-v1-success) 10%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-fg-default);
+  padding: 12px 16px;
 }
 
 .payment-success-box strong {
-  color: var(--color-success);
+  color: var(--tk-v1-success);
   font-size: 14px;
 }
 
 .payment-success-box span {
-  color: var(--color-text-secondary);
+  color: var(--tk-v1-fg-secondary);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -329,12 +331,12 @@
 .payment-qr-placeholder {
   width: min(260px, 76vw);
   height: min(260px, 76vw);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border-light);
-  background: #fff;
+  border-radius: var(--tk-v1-radius-4);
+  border: 1px solid var(--tk-v1-border-subtle);
 }
 
 .payment-qr-image {
+  background: #ffffff;
   object-fit: contain;
   padding: 10px;
 }
@@ -342,7 +344,8 @@
 .payment-qr-placeholder {
   display: grid;
   place-items: center;
-  color: var(--color-text-secondary);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-secondary);
   text-align: center;
   padding: 18px;
 }
@@ -353,16 +356,16 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  padding: 14px 16px;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-alt);
+  padding: 16px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
   gap: 12px;
-  transition: border-color var(--transition-fast);
+  transition: border-color var(--tk-v1-fast);
 }
 
 .shop-toggle-card:hover {
-  border-color: var(--color-border);
+  border-color: var(--tk-v1-border-default);
 }
 
 .shop-toggle-card-left {
@@ -377,7 +380,7 @@
 .shop-toggle-card-label {
   font-size: 14px;
   font-weight: 500;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
 }
 
 .shop-toggle-card > .toggle-switch {
@@ -391,12 +394,12 @@
 
 .shop-unpaid-reachout-delay .form-label-block {
   margin-bottom: 0;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 14px;
 }
 
 .shop-unpaid-reachout-template .form-label-block {
   margin-bottom: 0;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 14px;
 }
