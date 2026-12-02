@@ -6942,6 +6942,7 @@ export type ChannelNoticeLanguage =
   (typeof ChannelNoticeLanguage)[keyof typeof ChannelNoticeLanguage];
 /** How a channel peer came to exist */
 export const ChannelPeerSource = {
+  DesktopAllowlist: "DESKTOP_ALLOWLIST",
   DesktopImport: "DESKTOP_IMPORT",
   FirstMessage: "FIRST_MESSAGE",
   OwnerScan: "OWNER_SCAN",
@@ -13488,7 +13489,7 @@ export interface Mutation {
   archiveAgentChatSession: AgentChatSessionInfo;
   archiveProductKnowledge: ProductKnowledge;
   assignAffiliateBusinessDeveloper: AffiliateCreatorRelationship;
-  /** Assign one business developer to the backend runner, once the account's Affiliate work is on the backend. Refusals carry extensions.code: BACKEND_EXECUTOR_DISABLED, AFFILIATE_ACCOUNT_NOT_ON_BACKEND, BUSINESS_DEVELOPER_ARCHIVED, BUSINESS_DEVELOPER_SERVED_BY_DESKTOP. */
+  /** Assign one business developer to the backend runner, once the account's Affiliate work is on the backend; a developer a Desktop still serves is switched. Refusals carry extensions.code: BACKEND_EXECUTOR_DISABLED, AFFILIATE_ACCOUNT_NOT_ON_BACKEND, BUSINESS_DEVELOPER_ARCHIVED, ESCALATION_CHANNEL_NOT_ON_BACKEND. */
   assignAffiliateBusinessDeveloperToBackend: AffiliateBusinessDeveloper;
   assignAffiliateEmailAccount: EmailAccountBinding;
   assignAffiliateWhatsAppAccount: WhatsAppAccountBinding;
@@ -13502,7 +13503,7 @@ export interface Mutation {
   assignManualBillingSubscription: BillingSubscription;
   /** Admin-only: assign or adjust the account-level onboarding trial window. This marker does not directly grant entitlements; newly onboarded shops receive shop/seller trials with the remaining window. */
   assignOnboardingTrialWindow: BillingSubscription;
-  /** Assign a service of the shop to the backend runner, with no Desktop device. Assigns the executor only: switching the service on stays with updateShop. Refusals carry extensions.code: BACKEND_EXECUTOR_DISABLED, SHOP_SERVED_BY_DESKTOP, ACCOUNT_SERVED_BY_DESKTOP, BACKEND_EXECUTOR_ROLLED_BACK, SHADOW_ENABLED. */
+  /** Assign a service of the shop to the backend runner; a service a Desktop still serves is switched to the backend. Assigns the executor only: switching the service on stays with updateShop. Refusals carry extensions.code: BACKEND_EXECUTOR_DISABLED, ESCALATION_CHANNEL_NOT_ON_BACKEND, BACKEND_EXECUTOR_ROLLED_BACK, SHADOW_ENABLED. */
   assignShopServiceToBackend: Shop;
   /** Complete a provider's one-time WMS user authorization, persist the returned credentials, and sync warehouses. */
   authorizeWmsAccount: WriteWmsAccountPayload;

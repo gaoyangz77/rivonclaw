@@ -64,7 +64,8 @@ export const backendChannelsTranslations = {
       "source": {
         "OWNER_SCAN": "Scanned the code",
         "FIRST_MESSAGE": "Wrote first",
-        "DESKTOP_IMPORT": "Imported from Desktop"
+        "DESKTOP_IMPORT": "Imported from Desktop",
+        "DESKTOP_ALLOWLIST": "Allowed on Desktop"
       },
       "status": {
         "PENDING": "Pending",
@@ -209,7 +210,8 @@ export const backendChannelsTranslations = {
       "source": {
         "OWNER_SCAN": "扫码的人",
         "FIRST_MESSAGE": "主动来信",
-        "DESKTOP_IMPORT": "从桌面端导入"
+        "DESKTOP_IMPORT": "从桌面端导入",
+        "DESKTOP_ALLOWLIST": "桌面端已允许"
       },
       "status": {
         "PENDING": "待批准",
@@ -354,7 +356,8 @@ export const backendChannelsTranslations = {
       "source": {
         "OWNER_SCAN": "Hat den Code gescannt",
         "FIRST_MESSAGE": "Hat zuerst geschrieben",
-        "DESKTOP_IMPORT": "Aus Desktop importiert"
+        "DESKTOP_IMPORT": "Aus Desktop importiert",
+        "DESKTOP_ALLOWLIST": "Auf Desktop erlaubt"
       },
       "status": {
         "PENDING": "Ausstehend",
@@ -499,7 +502,8 @@ export const backendChannelsTranslations = {
       "source": {
         "OWNER_SCAN": "Escaneó el código",
         "FIRST_MESSAGE": "Escribió primero",
-        "DESKTOP_IMPORT": "Importado desde Desktop"
+        "DESKTOP_IMPORT": "Importado desde Desktop",
+        "DESKTOP_ALLOWLIST": "Permitido en Desktop"
       },
       "status": {
         "PENDING": "Pendiente",
@@ -644,7 +648,8 @@ export const backendChannelsTranslations = {
       "source": {
         "OWNER_SCAN": "A scanné le code",
         "FIRST_MESSAGE": "A écrit en premier",
-        "DESKTOP_IMPORT": "Importé depuis Desktop"
+        "DESKTOP_IMPORT": "Importé depuis Desktop",
+        "DESKTOP_ALLOWLIST": "Autorisé sur Desktop"
       },
       "status": {
         "PENDING": "En attente",
@@ -789,7 +794,8 @@ export const backendChannelsTranslations = {
       "source": {
         "OWNER_SCAN": "Memindai kode",
         "FIRST_MESSAGE": "Menulis lebih dulu",
-        "DESKTOP_IMPORT": "Diimpor dari Desktop"
+        "DESKTOP_IMPORT": "Diimpor dari Desktop",
+        "DESKTOP_ALLOWLIST": "Diizinkan di Desktop"
       },
       "status": {
         "PENDING": "Menunggu",
@@ -934,7 +940,8 @@ export const backendChannelsTranslations = {
       "source": {
         "OWNER_SCAN": "Ha scansionato il codice",
         "FIRST_MESSAGE": "Ha scritto per primo",
-        "DESKTOP_IMPORT": "Importato da Desktop"
+        "DESKTOP_IMPORT": "Importato da Desktop",
+        "DESKTOP_ALLOWLIST": "Consentito su Desktop"
       },
       "status": {
         "PENDING": "In attesa",
@@ -1079,7 +1086,8 @@ export const backendChannelsTranslations = {
       "source": {
         "OWNER_SCAN": "สแกนโค้ด",
         "FIRST_MESSAGE": "ส่งข้อความมาก่อน",
-        "DESKTOP_IMPORT": "นำเข้าจาก Desktop"
+        "DESKTOP_IMPORT": "นำเข้าจาก Desktop",
+        "DESKTOP_ALLOWLIST": "อนุญาตไว้ใน Desktop"
       },
       "status": {
         "PENDING": "รออนุมัติ",

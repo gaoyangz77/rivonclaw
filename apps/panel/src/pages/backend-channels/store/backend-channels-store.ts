@@ -24,7 +24,7 @@ const peerProps = {
   /** False when the assignee is the default (a WeChat bot's manager) rather than a choice. */
   assignedExplicitly: types.boolean,
   status: types.enumeration("BackendChannelPeerStatus", ["PENDING", "APPROVED", "REJECTED"]),
-  source: types.enumeration("BackendChannelPeerSource", ["OWNER_SCAN", "FIRST_MESSAGE", "DESKTOP_IMPORT"]),
+  source: types.enumeration("BackendChannelPeerSource", ["OWNER_SCAN", "FIRST_MESSAGE", "DESKTOP_IMPORT", "DESKTOP_ALLOWLIST"]),
   requestPreview: types.maybeNull(types.string),
   requestedAt: types.string,
   decidedAt: types.maybeNull(types.string),
