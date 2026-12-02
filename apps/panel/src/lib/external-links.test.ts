@@ -20,4 +20,10 @@ describe("EXTERNAL_LINKS", () => {
     expect(EXTERNAL_LINKS.termsOfService).toBe("https://www.tkjiang.cn/terms/");
     expect(EXTERNAL_LINKS.privacyPolicy).toBe("https://www.tkjiang.cn/privacy");
   });
+
+  it("sends every region to the same web app address", () => {
+    expect(EXTERNAL_LINKS.webApp).toBe("https://app.tkcopilot.com/");
+    setFirstPartyDomainRoute("cn-relay");
+    expect(EXTERNAL_LINKS.webApp).toBe("https://app.tkcopilot.com/");
+  });
 });
