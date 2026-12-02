@@ -35,7 +35,6 @@ import {
   TkInfoTip,
   TkInteractiveTableRow,
   TkBadge,
-  TkModal,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
@@ -43,19 +42,20 @@ import {
   TkTableFrame,
   usePrivacyMode,
 } from "../../components/design-system/index.js";
-import { AffiliateQuickstartWizard } from "../../components/onboarding/AffiliateQuickstartWizard.js";
 import {
+  completeOnboardingMilestone,
   consumeOnboardingWizard,
   dismissModuleGuide,
+  openOnboardingAssistant,
   setDemoModeActive,
   setFirstRunModalDismissed,
   setLastCreatedCampaignId,
   syncRealShopPresence,
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
-import { hostSupports } from "../../host/index.js";
-import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import { GuidedFocus } from "../../components/onboarding/GuidedCoach.js";
 import { useMyDeviceId } from "./hooks/useDeviceBinding.js";
+import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import {
   shopDisplayLabel,
   shopSelectSearchTerms,
@@ -128,6 +128,7 @@ import {
   AFFILIATE_CAMPAIGN_PRODUCT_PREVIEW_QUERY,
   SET_AFFILIATE_CAMPAIGN_STATUS_MUTATION,
   RETRY_AFFILIATE_CAMPAIGN_SEARCH_PLAN_MUTATION,
+  ECOMMERCE_SEARCH_PRODUCTS_QUERY,
   SHOPS_QUERY,
   WRITE_AFFILIATE_CAMPAIGN_MUTATION,
 } from "../../api/shops-queries.js";
@@ -602,12 +603,98 @@ export function paginateCampaigns<T>(
   return items.slice(start, start + safePageSize);
 }
 
-function QuickstartDeviceIdBridge({ onDeviceId }: { onDeviceId: (id: string | null) => void }) {
-  const deviceId = useMyDeviceId();
-  useEffect(() => {
-    onDeviceId(deviceId);
-  }, [deviceId, onDeviceId]);
-  return null;
+export const GUIDED_STARTER_DAILY_TARGET = "30";
+export const GUIDED_STARTER_END_DAYS = "30";
+
+export function buildGuidedStarterDefaults({
+  currentForm,
+  offeredStrategies,
+  aiReady,
+  fallbackEmail = "",
+}: {
+  currentForm: CampaignForm;
+  offeredStrategies: readonly GQL.AffiliateCampaignSelectionStrategy[];
+  aiReady: boolean;
+  fallbackEmail?: string;
+}): CampaignForm {
+  const nextStrategy =
+    campaignStrategyOffered(
+      offeredStrategies,
+      GQL.AffiliateCampaignSelectionStrategy.AiPreApproval,
+    ) && aiReady
+      ? GQL.AffiliateCampaignSelectionStrategy.AiPreApproval
+      : campaignStrategyOffered(
+            offeredStrategies,
+            GQL.AffiliateCampaignSelectionStrategy.MarketplaceRules,
+          )
+        ? GQL.AffiliateCampaignSelectionStrategy.MarketplaceRules
+        : currentForm.strategy;
+  const trimmedFallback = fallbackEmail.trim();
+  const nextEmail =
+    currentForm.sellerContactEmail.trim() === "" &&
+    trimmedFallback !== "" &&
+    isPlausibleSellerContactEmail(trimmedFallback)
+      ? trimmedFallback
+      : currentForm.sellerContactEmail;
+
+  return {
+    ...currentForm,
+    dailyTarget: GUIDED_STARTER_DAILY_TARGET,
+    endDays: GUIDED_STARTER_END_DAYS,
+    strategy: nextStrategy,
+    sellerContactEmail: nextEmail,
+  };
+}
+
+export interface AffiliateShopPrerequisiteIssues {
+  affiliateServiceDisabled: boolean;
+  missingDailyOutreachLimit: boolean;
+  hasAny: boolean;
+}
+
+export function affiliateShopPrerequisiteIssues(
+  shop: Pick<GQL.Shop, "services"> | null | undefined,
+): AffiliateShopPrerequisiteIssues {
+  if (!shop) {
+    return {
+      affiliateServiceDisabled: false,
+      missingDailyOutreachLimit: false,
+      hasAny: false,
+    };
+  }
+  const affiliateServiceDisabled = !shop.services?.affiliateService?.enabled;
+  const missingDailyOutreachLimit =
+    !shop.services?.affiliateService?.campaignDailyCreatorOutreachLimit;
+  return {
+    affiliateServiceDisabled,
+    missingDailyOutreachLimit,
+    hasAny: affiliateServiceDisabled || missingDailyOutreachLimit,
+  };
+}
+
+export function guidedStepCopyKeys(step: number): { titleKey: string; bodyKey: string } {
+  switch (step) {
+    case 1:
+      return {
+        titleKey: "onboardingAffiliate.guidedStep1Title",
+        bodyKey: "onboardingAffiliate.guidedStep1Body",
+      };
+    case 2:
+      return {
+        titleKey: "onboardingAffiliate.guidedStep2Title",
+        bodyKey: "onboardingAffiliate.guidedStep2Body",
+      };
+    case 3:
+      return {
+        titleKey: "onboardingAffiliate.guidedStep3Title",
+        bodyKey: "onboardingAffiliate.guidedStep3Body",
+      };
+    default:
+      return {
+        titleKey: "onboardingAffiliate.guidedStep4Title",
+        bodyKey: "onboardingAffiliate.guidedStep4Body",
+      };
+  }
 }
 
 export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
@@ -621,24 +708,13 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const searchCampaignsAllowed = affiliateAccessMaySearchCampaigns(access);
   const onboardingState = useOnboardingState();
   const entityStore = useEntityStore();
-  const [myDeviceId, setMyDeviceId] = useState<string | null>(null);
-  const [quickstartOpen, setQuickstartOpen] = useState(false);
+  const myDeviceId = useMyDeviceId();
   const autoOpenedEmptyShopRef = useRef(false);
+  const autoFixedShopIdsRef = useRef<Set<string>>(new Set());
   const [wizardOpen, setWizardOpen] = useState(false);
-
-  let csBridgeSupported = false;
-  try {
-    csBridgeSupported = hostSupports("csBridge");
-  } catch {
-    csBridgeSupported = false;
-  }
-
-  useEffect(() => {
-    if (onboardingState.pendingWizard === "affiliate") {
-      consumeOnboardingWizard("affiliate");
-      setQuickstartOpen(true);
-    }
-  }, [onboardingState.pendingWizard]);
+  const [guidedMode, setGuidedMode] = useState(false);
+  const [configuringPrereqs, setConfiguringPrereqs] = useState(false);
+  const [prereqAutoFixFailed, setPrereqAutoFixFailed] = useState(false);
   const [wizardStep, setWizardStep] = useState(1);
   const [form, setForm] = useState<CampaignForm>(emptyForm);
   // Inline errors on the targets step appear only once the seller has tried
@@ -894,6 +970,24 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     { affiliateCampaignProductPreview: GQL.AffiliateCampaignProductPreview },
     { input: GQL.ResolveAffiliateCampaignProductInput }
   >(AFFILIATE_CAMPAIGN_PRODUCT_PREVIEW_QUERY);
+  const shopProductsQuery = useQuery<
+    {
+      ecommerceSearchProducts: Array<{
+        productId: string;
+        title: string;
+        coverImage?: string | null;
+        status?: string | null;
+        priceMin?: string | null;
+        priceMax?: string | null;
+      }>;
+    },
+    { shopId: string; limit: number }
+  >(ECOMMERCE_SEARCH_PRODUCTS_QUERY, {
+    variables: { shopId: form.shopId, limit: 12 },
+    skip: !wizardOpen || !form.shopId,
+    fetchPolicy: "cache-first",
+  });
+  const shopProducts = shopProductsQuery.data?.ecommerceSearchProducts ?? [];
   const [duplicateCampaign, duplicateCampaignState] = useMutation<
     { duplicateAffiliateCampaign: GQL.AffiliateCampaign },
     { input: GQL.DuplicateAffiliateCampaignInput }
@@ -1024,34 +1118,34 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     }
   }, [shops.length, shopsQuery.loading]);
 
+  // Refetch Apollo SHOPS_QUERY when MobX entityStore receives a newly authorized shop
+  // (e.g. immediately after completing OAuth in FirstRunActivationModal).
+  const entityShopCount = entityStore?.shops?.length ?? 0;
+  const lastSyncedEntityShopCountRef = useRef(entityShopCount);
   useEffect(() => {
+    const prev = lastSyncedEntityShopCountRef.current;
+    lastSyncedEntityShopCountRef.current = entityShopCount;
     if (
-      autoOpenedEmptyShopRef.current ||
-      shopsQuery.loading ||
-      campaignsQuery.loading ||
-      campaignPortfolioQuery.loading
+      !shopsQuery.loading &&
+      entityShopCount > shops.length &&
+      (entityShopCount > prev || (wizardOpen && shops.length === 0))
     ) {
-      return;
+      void shopsQuery.refetch();
     }
-    if (
-      shops.length > 0 &&
-      campaignPortfolio.length === 0 &&
-      !onboardingState.milestones.affiliateQuickstartDone &&
-      !onboardingState.dismissedModuleGuides.affiliate
-    ) {
-      autoOpenedEmptyShopRef.current = true;
-      setQuickstartOpen(true);
-    }
-  }, [
-    campaignPortfolio.length,
-    campaignPortfolioQuery.loading,
-    campaignsQuery.loading,
-    onboardingState.dismissedModuleGuides.affiliate,
-    onboardingState.milestones.affiliateQuickstartDone,
-    shops.length,
-    shopsQuery.loading,
-  ]);
+  }, [entityShopCount, shops.length, shopsQuery, wizardOpen]);
+
   const selectedShop = shops.find((shop) => shop.id === form.shopId);
+  const selectedShopPrereqIssues = affiliateShopPrerequisiteIssues(selectedShop);
+  const selectedShopModel =
+    (entityStore?.shops ?? []).find((model) => model.id === selectedShop?.id) ?? null;
+  const canAutoFixShopPrereqs = Boolean(
+    selectedShop &&
+      selectedShopPrereqIssues.hasAny &&
+      ((selectedShopPrereqIssues.affiliateServiceDisabled &&
+        typeof selectedShopModel?.setAffiliateServiceEnabled === "function") ||
+        (selectedShopPrereqIssues.missingDailyOutreachLimit &&
+          typeof selectedShopModel?.update === "function")),
+  );
   const selectedCampaignShop = shops.find((shop) => shop.id === selectedCampaign?.shopId);
   const selectedCampaignShopLabel = campaignShopDisplayName(
     selectedCampaignShop,
@@ -1167,8 +1261,19 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       description: `${shop.region ?? "—"} · ${shop.timezone}`,
     };
   });
-  const openCreate = () => {
-    setForm({ ...emptyForm, strategy: defaultCampaignStrategy(access.campaignStrategies) });
+  const openCreate = (options?: { guided?: boolean }) => {
+    const isGuided = Boolean(options?.guided);
+    const initialShopId = isGuided && shops.length > 0 ? shops[0]!.id : "";
+    const initialSellerEmail = initialShopId
+      ? latestShopSellerContactEmail(campaignPortfolio, initialShopId)
+      : "";
+    setForm({
+      ...emptyForm,
+      shopId: initialShopId,
+      sellerContactEmail: initialSellerEmail,
+      strategy: defaultCampaignStrategy(access.campaignStrategies),
+    });
+    setGuidedMode(isGuided);
     setTargetStepAttempted(false);
     setSellerContactEmailEdited(false);
     setNameEdited(false);
@@ -1181,7 +1286,160 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     setWizardOpen(true);
   };
 
+  const openCreateRef = useRef(openCreate);
+  openCreateRef.current = openCreate;
+
+  useEffect(() => {
+    if (onboardingState.pendingWizard === "affiliate") {
+      consumeOnboardingWizard("affiliate");
+      openCreateRef.current({ guided: true });
+    }
+  }, [onboardingState.pendingWizard]);
+
+  useEffect(() => {
+    if (
+      autoOpenedEmptyShopRef.current ||
+      shopsQuery.loading ||
+      campaignsQuery.loading ||
+      campaignPortfolioQuery.loading
+    ) {
+      return;
+    }
+    if (
+      shops.length > 0 &&
+      campaignPortfolio.length === 0 &&
+      !onboardingState.milestones.affiliateQuickstartDone &&
+      !onboardingState.dismissedModuleGuides.affiliate &&
+      !onboardingState.assistantDismissed
+    ) {
+      autoOpenedEmptyShopRef.current = true;
+      openCreateRef.current({ guided: true });
+    }
+  }, [
+    campaignPortfolio.length,
+    campaignPortfolioQuery.loading,
+    campaignsQuery.loading,
+    onboardingState.assistantDismissed,
+    onboardingState.dismissedModuleGuides.affiliate,
+    onboardingState.milestones.affiliateQuickstartDone,
+    shops.length,
+    shopsQuery.loading,
+  ]);
+
+  useEffect(() => {
+    if (
+      !wizardOpen ||
+      !guidedMode ||
+      editingCampaignId ||
+      form.shopId ||
+      shops.length === 0
+    ) {
+      return;
+    }
+    const firstShopId = shops[0]!.id;
+    const defaultSellerEmail = !sellerContactEmailEdited
+      ? latestShopSellerContactEmail(campaignPortfolio, firstShopId)
+      : "";
+    setForm((current) => {
+      if (current.shopId) return current;
+      return {
+        ...current,
+        shopId: firstShopId,
+        ...(defaultSellerEmail && !current.sellerContactEmail
+          ? { sellerContactEmail: defaultSellerEmail }
+          : {}),
+      };
+    });
+  }, [
+    campaignPortfolio,
+    editingCampaignId,
+    form.shopId,
+    guidedMode,
+    sellerContactEmailEdited,
+    shops,
+    wizardOpen,
+  ]);
+
+  const applyStarterDefaults = () => {
+    const fallbackEmail =
+      latestShopSellerContactEmail(campaignPortfolio, form.shopId) ||
+      entityStore?.currentUser?.email ||
+      "";
+    setForm((current) =>
+      buildGuidedStarterDefaults({
+        currentForm: current,
+        offeredStrategies: access.campaignStrategies,
+        aiReady: Boolean(aiReadiness?.ready),
+        fallbackEmail,
+      }),
+    );
+    showToast(t("onboardingAffiliate.starterDefaultsApplied"), "success");
+  };
+
+  const configureShopPrerequisites = async (options?: { silent?: boolean }) => {
+    if (!selectedShop || !selectedShopModel || configuringPrereqs) return;
+    setConfiguringPrereqs(true);
+    try {
+      if (
+        selectedShopPrereqIssues.affiliateServiceDisabled &&
+        typeof selectedShopModel.setAffiliateServiceEnabled === "function"
+      ) {
+        await selectedShopModel.setAffiliateServiceEnabled(true, myDeviceId);
+      }
+      if (
+        selectedShopPrereqIssues.missingDailyOutreachLimit &&
+        typeof selectedShopModel.update === "function"
+      ) {
+        await selectedShopModel.update({
+          services: {
+            affiliateService: {
+              campaignDailyCreatorOutreachLimit: Number(GUIDED_STARTER_DAILY_TARGET),
+            },
+          },
+        });
+      }
+      await shopsQuery.refetch();
+      setPrereqAutoFixFailed(false);
+      if (!options?.silent) {
+        showToast(t("onboardingAffiliate.guidedPrereqConfigured"), "success");
+      }
+    } catch (error) {
+      setPrereqAutoFixFailed(true);
+      if (!options?.silent) {
+        showToast(
+          t("onboardingAffiliate.guidedPrereqConfigureFailed", {
+            message: error instanceof Error ? error.message : String(error),
+          }),
+          "error",
+        );
+      }
+    } finally {
+      setConfiguringPrereqs(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!wizardOpen) {
+      autoFixedShopIdsRef.current.clear();
+      setPrereqAutoFixFailed(false);
+      return;
+    }
+    if (
+      editingCampaignId ||
+      !selectedShop ||
+      !selectedShopPrereqIssues.hasAny ||
+      !canAutoFixShopPrereqs ||
+      configuringPrereqs ||
+      autoFixedShopIdsRef.current.has(selectedShop.id)
+    ) {
+      return;
+    }
+    autoFixedShopIdsRef.current.add(selectedShop.id);
+    void configureShopPrerequisites({ silent: true });
+  });
+
   const openEdit = (campaign: GQL.AffiliateCampaign) => {
+    setGuidedMode(false);
     setForm({
       shopId: campaign.shopId,
       products: campaign.products.map((product) => ({
@@ -1474,6 +1732,29 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     setPendingProductResolution(null);
   };
 
+  const selectShopProduct = async (item: { productId: string; title: string }) => {
+    updateProduct(0, { productId: item.productId });
+    if (!nameEdited && !form.name.trim()) {
+      updateForm("name", item.title.slice(0, AFFILIATE_CAMPAIGN_NAME_MAX_LENGTH).trim());
+    }
+    setPendingProductResolution(null);
+    if (!form.shopId) return;
+    setFetchingProductId(item.productId);
+    try {
+      const result = await resolveProduct({
+        variables: { input: { shopId: form.shopId, productId: item.productId } },
+      });
+      const preview = result.data?.affiliateCampaignProductPreview;
+      if (preview) {
+        applyProductResolution(preview, 0);
+      }
+    } catch (error) {
+      showToast(campaignErrorMessage(error, t), "error");
+    } finally {
+      setFetchingProductId("");
+    }
+  };
+
   const createCampaign = async () => {
     if (!validateStep()) return;
     if (!productPreview) return;
@@ -1521,7 +1802,13 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       });
       const created = result.data?.writeAffiliateCampaign;
       if (!created) throw new Error(t("ecommerce.affiliateCampaign.createFailed"));
+      if (!editingCampaignId) {
+        completeOnboardingMilestone("affiliateQuickstartDone");
+        setLastCreatedCampaignId(created.id);
+        openOnboardingAssistant("affiliate");
+      }
       setWizardOpen(false);
+      setGuidedMode(false);
       setSelectedCampaignId(created.id);
       await Promise.all([campaignsQuery.refetch(), campaignPortfolioQuery.refetch()]);
       showToast(
@@ -1538,6 +1825,19 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   };
 
   const skipDirectMessage = campaignSkipsDirectMessage(form.firstTouchMode);
+  const isGuidedActive = guidedMode && !editingCampaignId;
+  const step1ProductReady = Boolean(
+    form.shopId &&
+      leadProductId &&
+      productPreview?.productId === leadProductId &&
+      isAffiliateCampaignNameValid(form.name),
+  );
+  const step2Ready =
+    targetStepIssues.length === 0 &&
+    Boolean(form.sellerContactEmail.trim()) &&
+    Boolean(form.dailyTarget.trim());
+  const step3Ready =
+    campaignMessageStepValid(form) && !templateContentIssue && !invitationTextIssue;
 
   const generateMessage = async () => {
     if (!productPreview) return;
@@ -1958,7 +2258,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             <button
               type="button"
               className="btn btn-primary"
-              onClick={openCreate}
+              onClick={() => openCreate()}
               data-tutorial-id="affiliate-campaign-create"
             >
               <UserPlusIcon /> {t("ecommerce.affiliateCampaign.create")}
@@ -1975,7 +2275,12 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             title={t("onboardingAffiliate.bannerTitle")}
             actions={
               <div className="affiliate-quickstart-nux-actions">
-                <TkButton variant="primary" size="sm" onClick={() => setQuickstartOpen(true)}>
+                <TkButton
+                  variant="primary"
+                  size="sm"
+                  onClick={() => openCreate({ guided: true })}
+                  data-testid="affiliate-nux-guided-cta"
+                >
                   {t("onboardingAffiliate.bannerCta")}
                 </TkButton>
                 <TkButton
@@ -2105,9 +2410,29 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             <span>{t("ecommerce.affiliateCampaign.emptyLabel")}</span>
             <h2>{t("ecommerce.affiliateCampaign.emptyTitle")}</h2>
             <p>{t("ecommerce.affiliateCampaign.emptyDescription")}</p>
-            <button type="button" className="btn btn-primary" onClick={openCreate}>
-              {t("ecommerce.affiliateCampaign.createFirst")}
-            </button>
+            <div className="affiliate-campaign-empty-actions">
+              {!onboardingState.milestones.affiliateQuickstartDone && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  data-testid="affiliate-empty-guided-cta"
+                  onClick={() => openCreate({ guided: true })}
+                >
+                  {t("onboardingAffiliate.guidedEmptyCta")}
+                </button>
+              )}
+              <button
+                type="button"
+                className={
+                  onboardingState.milestones.affiliateQuickstartDone
+                    ? "btn btn-primary"
+                    : "btn btn-secondary"
+                }
+                onClick={() => openCreate()}
+              >
+                {t("ecommerce.affiliateCampaign.createFirst")}
+              </button>
+            </div>
           </div>
         </section>
       ) : (
@@ -3179,7 +3504,12 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
 
       <Modal
         isOpen={wizardOpen}
-        onClose={() => !writeCampaignState.loading && setWizardOpen(false)}
+        onClose={() => {
+          if (!writeCampaignState.loading) {
+            setWizardOpen(false);
+            setGuidedMode(false);
+          }
+        }}
         title={t(
           editingCampaignId
             ? "ecommerce.affiliateCampaign.editWizardTitle"
@@ -3191,6 +3521,134 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         preventBackdropClose={writeCampaignState.loading}
       >
         <CampaignWizardSteps step={wizardStep} t={t} />
+        {!editingCampaignId &&
+          (guidedMode ||
+            shops.length === 0 ||
+            (selectedShop &&
+              selectedShopPrereqIssues.hasAny &&
+              (!canAutoFixShopPrereqs || prereqAutoFixFailed))) && (
+            <div className="affiliate-campaign-guided-stack">
+              {guidedMode && (() => {
+                const stepCopy = guidedStepCopyKeys(wizardStep);
+                return (
+                  <div
+                    className="affiliate-campaign-guided-banner"
+                    data-testid="affiliate-guided-banner"
+                    data-guided-step={wizardStep}
+                  >
+                    <div className="affiliate-campaign-guided-banner-copy">
+                      <div className="affiliate-campaign-guided-banner-head">
+                        <TkBadge tone="accent">
+                          {t("onboardingAffiliate.guidedBadge", { step: wizardStep })}
+                        </TkBadge>
+                        <strong>{t(stepCopy.titleKey)}</strong>
+                      </div>
+                      <p>{t(stepCopy.bodyKey)}</p>
+                    </div>
+                    <div className="affiliate-campaign-guided-banner-actions">
+                      {wizardStep === 2 && (
+                        <GuidedFocus
+                          active={isGuidedActive && !step2Ready}
+                          label={t("onboardingAssistant.coachStep2ApplyDefaults")}
+                          placement="bottom"
+                          align="end"
+                          inline
+                        >
+                          <TkButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={applyStarterDefaults}
+                            data-testid="affiliate-apply-starter-defaults"
+                          >
+                            {t("onboardingAffiliate.applyStarterDefaults")}
+                          </TkButton>
+                        </GuidedFocus>
+                      )}
+                      <TkButton
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setWizardOpen(false);
+                          setGuidedMode(false);
+                          openOnboardingAssistant(null);
+                        }}
+                        data-testid="affiliate-guided-back-to-assistant"
+                      >
+                        {t("onboardingAssistant.backToAssistantBtn")}
+                      </TkButton>
+                      <TkButton
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setGuidedMode(false)}
+                        data-testid="affiliate-guided-dismiss"
+                      >
+                        {t("onboardingAffiliate.guidedExit")}
+                      </TkButton>
+                    </div>
+                  </div>
+                );
+              })()}
+              {shops.length === 0 && (
+                <TkAlert
+                  tone="warning"
+                  className="affiliate-campaign-guided-alert"
+                  data-testid="affiliate-no-shop-notice"
+                  title={t("onboardingAffiliate.guidedNoShopTitle")}
+                  actions={
+                    <TkButton
+                      variant="primary"
+                      size="sm"
+                      onClick={() => {
+                        setDemoModeActive(false);
+                        setFirstRunModalDismissed(false);
+                        setWizardOpen(false);
+                        setGuidedMode(false);
+                      }}
+                    >
+                      {t("onboardingAffiliate.guidedNoShopCta")}
+                    </TkButton>
+                  }
+                >
+                  {t("onboardingAffiliate.guidedNoShopBody")}
+                </TkAlert>
+              )}
+              {selectedShop &&
+                selectedShopPrereqIssues.hasAny &&
+                (!canAutoFixShopPrereqs || prereqAutoFixFailed) && (
+                <TkAlert
+                  tone="warning"
+                  className="affiliate-campaign-guided-alert"
+                  data-testid="affiliate-prereq-notice"
+                  title={t("onboardingAffiliate.guidedPrereqTitle")}
+                  actions={
+                    canAutoFixShopPrereqs ? (
+                      <TkButton
+                        variant="secondary"
+                        size="sm"
+                        loading={configuringPrereqs}
+                        disabled={configuringPrereqs}
+                        onClick={() => void configureShopPrerequisites()}
+                        data-testid="affiliate-prereq-fix-cta"
+                      >
+                        {configuringPrereqs
+                          ? t("onboardingAffiliate.guidedPrereqFixing")
+                          : t("onboardingAffiliate.guidedPrereqAction")}
+                      </TkButton>
+                    ) : undefined
+                  }
+                >
+                  <ul className="affiliate-campaign-prereq-list">
+                    {selectedShopPrereqIssues.affiliateServiceDisabled && (
+                      <li>{t("onboardingAffiliate.guidedPrereqAffiliateDisabled")}</li>
+                    )}
+                    {selectedShopPrereqIssues.missingDailyOutreachLimit && (
+                      <li>{t("onboardingAffiliate.guidedPrereqOutreachLimit")}</li>
+                    )}
+                  </ul>
+                </TkAlert>
+              )}
+            </div>
+          )}
         <div
           className="affiliate-campaign-wizard-body"
           data-tutorial-id="affiliate-campaign-wizard"
@@ -3258,6 +3716,52 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                 </div>
                 <div className="affiliate-campaign-offer">
                   <span>{t("ecommerce.affiliateCampaign.offerTitle")}</span>
+                  {!editingCampaignId && form.shopId && shopProducts.length > 0 && (
+                    <GuidedFocus
+                      active={isGuidedActive && !step1ProductReady}
+                      label={t("onboardingAssistant.coachStep1PickProduct")}
+                      placement="bottom"
+                    >
+                      <div
+                        className="affiliate-shop-product-picker"
+                        data-testid="affiliate-shop-product-picker"
+                      >
+                        <div className="affiliate-shop-product-picker-label">
+                          {t("onboardingAssistant.shopProductsPickerTitle", {
+                            shopName: selectedShop?.alias?.trim() || selectedShop?.shopName || "",
+                          })}
+                        </div>
+                        <div className="affiliate-shop-product-picker-grid">
+                          {shopProducts.map((item) => {
+                            const selected = leadProductId === item.productId;
+                            return (
+                              <button
+                                key={item.productId}
+                                type="button"
+                                className={`affiliate-shop-product-chip${selected ? " is-selected" : ""}`}
+                                onClick={() => void selectShopProduct(item)}
+                                disabled={resolveProductState.loading}
+                              >
+                                {item.coverImage && !privacyMode ? (
+                                  <img src={item.coverImage} alt="" />
+                                ) : (
+                                  <div className="affiliate-shop-product-chip-icon">
+                                    <ShopIcon />
+                                  </div>
+                                )}
+                                <span className="affiliate-shop-product-chip-copy">
+                                  <TkPrivate as="strong">{item.title}</TkPrivate>
+                                  <small>
+                                    {item.priceMin ? `$${item.priceMin}` : ""} · ID {item.productId}
+                                  </small>
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </GuidedFocus>
+                  )}
                   {form.products.map((product, index) => {
                     const rowProductId = product.productId.trim();
                     const rowPreview = rowProductId
@@ -3267,7 +3771,13 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                       // Each product owns its own id, rate, fetch and snapshot,
                       // so a resolved product sits under the id it belongs to
                       // instead of in a pile below the list.
-                      <div className="affiliate-campaign-offer-item" key={`offer-${index}`}>
+                      <GuidedFocus
+                        key={`offer-${index}`}
+                        active={isGuidedActive && index === 0 && !step1ProductReady && shopProducts.length === 0}
+                        label={t("onboardingAssistant.coachStep1PickProduct")}
+                        placement="bottom"
+                      >
+                      <div className="affiliate-campaign-offer-item">
                         <div className="affiliate-campaign-offer-row tk-v1-form-action-row">
                           <label className="affiliate-campaign-offer-field">
                             <span>{t("ecommerce.affiliateCampaign.productIdLabel")}</span>
@@ -3368,6 +3878,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                           </article>
                         )}
                       </div>
+                      </GuidedFocus>
                     );
                   })}
                   {/* Not gated on the shop: adding a row is just making space
@@ -3949,16 +4460,24 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                     />
                     <small>{t("ecommerce.affiliateCampaign.templateGuidanceHint")}</small>
                   </label>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => void generateMessage()}
-                    disabled={generatingTemplate}
+                  <GuidedFocus
+                    active={isGuidedActive && !step3Ready}
+                    label={t("onboardingAssistant.coachStep3GenerateAi")}
+                    placement="bottom"
+                    align="end"
+                    inline
                   >
-                    {generatingTemplate
-                      ? t("ecommerce.affiliateCampaign.generating")
-                      : t(campaignAiButtonLabelKey(form))}
-                  </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => void generateMessage()}
+                      disabled={generatingTemplate}
+                    >
+                      {generatingTemplate
+                        ? t("ecommerce.affiliateCampaign.generating")
+                        : t(campaignAiButtonLabelKey(form))}
+                    </button>
+                  </GuidedFocus>
                 </div>
 
                 {/* 1. What every invited Creator sees first, on the TikTok
@@ -4371,8 +4890,10 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             className="btn btn-secondary"
             data-tutorial-id="affiliate-campaign-wizard-cancel"
             onClick={() => {
-              if (wizardStep === 1) setWizardOpen(false);
-              else {
+              if (wizardStep === 1) {
+                setWizardOpen(false);
+                setGuidedMode(false);
+              } else {
                 if (wizardStep === 3) ensureGuidancePreview();
                 setWizardStep((step) => step - 1);
               }
@@ -4382,26 +4903,53 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             {wizardStep === 1 ? t("common.cancel") : t("ecommerce.affiliateCampaign.back")}
           </button>
           {wizardStep < 4 ? (
-            <button type="button" className="btn btn-primary" onClick={nextStep}>
-              {t("ecommerce.affiliateCampaign.continue")} <ChevronRightIcon />
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => void createCampaign()}
-              disabled={writeCampaignState.loading}
+            <GuidedFocus
+              active={
+                isGuidedActive &&
+                ((wizardStep === 1 && step1ProductReady) ||
+                  (wizardStep === 2 && step2Ready) ||
+                  (wizardStep === 3 && step3Ready))
+              }
+              label={
+                wizardStep === 1
+                  ? t("onboardingAssistant.coachStep1Continue")
+                  : wizardStep === 2
+                    ? t("onboardingAssistant.coachStep2Continue")
+                    : t("onboardingAssistant.coachStep3Continue")
+              }
+              placement="top"
+              align="end"
+              inline
             >
-              {writeCampaignState.loading
-                ? t("ecommerce.affiliateCampaign.activating")
-                : t(
-                    !editingCampaignId
-                      ? "ecommerce.affiliateCampaign.createAndActivate"
-                      : editingCampaign?.status === GQL.AffiliateCampaignStatus.Active
-                        ? "ecommerce.affiliateCampaign.saveChanges"
-                        : "ecommerce.affiliateCampaign.saveAndActivate",
-                  )}
-            </button>
+              <button type="button" className="btn btn-primary" onClick={nextStep}>
+                {t("ecommerce.affiliateCampaign.continue")} <ChevronRightIcon />
+              </button>
+            </GuidedFocus>
+          ) : (
+            <GuidedFocus
+              active={isGuidedActive}
+              label={t("onboardingAssistant.coachStep4Publish")}
+              placement="top"
+              align="end"
+              inline
+            >
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => void createCampaign()}
+                disabled={writeCampaignState.loading}
+              >
+                {writeCampaignState.loading
+                  ? t("ecommerce.affiliateCampaign.activating")
+                  : t(
+                      !editingCampaignId
+                        ? "ecommerce.affiliateCampaign.createAndActivate"
+                        : editingCampaign?.status === GQL.AffiliateCampaignStatus.Active
+                          ? "ecommerce.affiliateCampaign.saveChanges"
+                          : "ecommerce.affiliateCampaign.saveAndActivate",
+                    )}
+              </button>
+            </GuidedFocus>
           )}
         </footer>
       </Modal>
@@ -4431,33 +4979,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         cancelLabel={t("common.cancel")}
         confirmVariant="danger"
       />
-      <TkModal
-        isOpen={quickstartOpen}
-        onClose={() => setQuickstartOpen(false)}
-        title={t("onboardingAffiliate.wizardTitle")}
-        maxWidth={1080}
-        portal
-      >
-        {quickstartOpen && csBridgeSupported && (
-          <QuickstartDeviceIdBridge onDeviceId={setMyDeviceId} />
-        )}
-        <AffiliateQuickstartWizard
-          shops={shops}
-          shopModels={entityStore.shops ?? []}
-          myDeviceId={myDeviceId}
-          defaultContactEmail={
-            latestShopSellerContactEmail(campaignPortfolio, shops[0]?.id ?? "") ||
-            entityStore.currentUser?.email ||
-            ""
-          }
-          onCampaignCreated={(campaignId) => {
-            setLastCreatedCampaignId(campaignId);
-            setCampaignPage(1);
-            void Promise.all([campaignsQuery.refetch(), campaignPortfolioQuery.refetch()]);
-          }}
-          onClose={() => setQuickstartOpen(false)}
-        />
-      </TkModal>
     </AffiliatePageFrame>
   );
 });
