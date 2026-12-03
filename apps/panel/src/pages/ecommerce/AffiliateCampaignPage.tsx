@@ -3532,9 +3532,13 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             ? "ecommerce.affiliateCampaign.editWizardTitle"
             : "ecommerce.affiliateCampaign.wizardTitle",
         )}
-        maxWidth={1240}
+        maxWidth={guidedMode && !editingCampaignId ? 840 : 1240}
         portal
-        className="affiliate-campaign-wizard"
+        className={
+          guidedMode && !editingCampaignId
+            ? "affiliate-campaign-wizard affiliate-campaign-wizard-guided"
+            : "affiliate-campaign-wizard"
+        }
         preventBackdropClose={writeCampaignState.loading}
       >
         <CampaignWizardSteps step={wizardStep} t={t} />
@@ -3555,9 +3559,9 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   >
                     <div className="affiliate-campaign-guided-banner-copy">
                       <div className="affiliate-campaign-guided-banner-head">
-                        <TkBadge tone="accent">
+                        <span className="affiliate-campaign-guided-step-pill">
                           {t("onboardingAffiliate.guidedBadge", { step: wizardStep })}
-                        </TkBadge>
+                        </span>
                         <strong>{t(stepCopy.titleKey)}</strong>
                       </div>
                       <p>{t(stepCopy.bodyKey)}</p>

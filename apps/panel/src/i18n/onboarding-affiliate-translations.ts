@@ -7,24 +7,20 @@ const en = {
       "Finish 4 quick steps: pick a product from your shop, fill starter targets, write outreach messages with AI, and launch.",
     bannerCta: "Start guided campaign setup",
     bannerDismiss: "Dismiss guide",
-    guidedBadge: "Guided Mode · Step {{step}}/4",
+    guidedBadge: "Step {{step}}/4",
     guidedExit: "Hide tips",
     guidedEmptyCta: "Guided setup (recommended)",
-    guidedStep1Title: "Step 1: Pick a product & set commission",
-    guidedStep1Body:
-      "Pick any product listed below from your shop (or paste a Product ID and click Fetch Product), then set your commission rates.",
-    guidedStep2Title: "Step 2: Set daily outreach target & contact email",
-    guidedStep2Body:
-      "Confirm your contact email and how many creators to invite daily — or click the button below to fill recommended defaults.",
+    guidedStep1Title: "Pick a product & commission",
+    guidedStep1Body: "Click a product below (or fetch by ID), then confirm rates.",
+    guidedStep2Title: "Set daily target & email",
+    guidedStep2Body: "Click Apply Starter Defaults on the right, or adjust below.",
     applyStarterDefaults: "Apply Starter Defaults",
     starterDefaultsApplied:
       "Starter defaults applied (30/day, 30 days). Review or adjust any field before continuing.",
-    guidedStep3Title: "Step 3: Let AI write your outreach message",
-    guidedStep3Body:
-      "Choose whether to send a Direct Message with the invite, then click the AI button to draft a native-language message you can edit.",
-    guidedStep4Title: "Step 4: Review & launch your plan",
-    guidedStep4Body:
-      "Double-check your product, commission, and daily target, then click Create & Activate to start inviting creators.",
+    guidedStep3Title: "Draft outreach copy with AI",
+    guidedStep3Body: "Click the AI button below to generate editable native copy.",
+    guidedStep4Title: "Review & launch plan",
+    guidedStep4Body: "Check product, rates, and daily target, then click Create & Activate.",
     guidedNoShopTitle: "Connect a real TikTok Shop first",
     guidedNoShopBody:
       "No authorized TikTok Shop is connected yet. Creating a real campaign requires fetching a live product snapshot from your shop—connect a shop first, then return here to launch.",
@@ -59,24 +55,20 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
         "只需 4 步：点选本店在售商品、填入新手推荐目标、让 AI 写好母语邀约信，确认即可发布。",
       bannerCta: "开启新手引导创建首个计划",
       bannerDismiss: "暂不提示",
-      guidedBadge: "新手引导 · 第 {{step}}/4 步",
+      guidedBadge: "第 {{step}}/4 步",
       guidedExit: "收起引导",
       guidedEmptyCta: "跟随引导创建首个计划（推荐）",
-      guidedStep1Title: "选定店铺，点选商品并设好佣金",
-      guidedStep1Body:
-        "直接在下方点选一款本店在售商品（也可粘贴商品 ID 后点「抓取商品」），再设置普通佣金和广告佣金。",
-      guidedStep2Title: "设置每日建联数量、筛选条件与联系邮箱",
-      guidedStep2Body:
-        "填写你的联系邮箱，并设置每天邀请多少达人；也可以点下方按钮一键填入新手推荐参数。",
+      guidedStep1Title: "点选商品并设好佣金",
+      guidedStep1Body: "点选下方在售商品（或填 ID 点抓取），确认佣金即可继续。",
+      guidedStep2Title: "设置每日目标与联系邮箱",
+      guidedStep2Body: "点右侧「填入新手推荐参数」一键填好，也可按需微调。",
       applyStarterDefaults: "填入新手推荐参数",
       starterDefaultsApplied:
         "已填入新手推荐参数（每日 30 人、30 天有效期），所有字段均可自由调整。",
-      guidedStep3Title: "选择联系开关，让 AI 写好邀约信",
-      guidedStep3Body:
-        "确认是否同时给达人发私信，再点上方 AI 按钮生成地道母语邀约信（生成后可自由修改）。",
-      guidedStep4Title: "最后检查配置并正式发布",
-      guidedStep4Body:
-        "确认商品、佣金比例和每日发送人数没问题后，点右下角「创建并开启」即可开始建联。",
+      guidedStep3Title: "让 AI 生成母语邀约信",
+      guidedStep3Body: "点下方 AI 按钮一键写好邀约与私信草稿，支持自由修改。",
+      guidedStep4Title: "核对配置并发布",
+      guidedStep4Body: "确认商品、佣金与每日人数无误后，点右下角「创建并开启」。",
       guidedNoShopTitle: "请先连接真实 TikTok Shop 店铺",
       guidedNoShopBody:
         "当前尚未检测到已授权的真实 TikTok Shop 店铺。创建真实推广计划需要从你的店铺拉取商品快照，请先连接店铺后再返回创建。",
