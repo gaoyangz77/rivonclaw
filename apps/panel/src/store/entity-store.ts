@@ -57,11 +57,6 @@ import {
   INITIATE_TIKTOK_ADS_OAUTH_MUTATION,
 } from "../api/ads-queries.js";
 import {
-  READ_WMS_ACCOUNTS_QUERY,
-  READ_WAREHOUSES_QUERY,
-  READ_INVENTORY_GOODS_QUERY,
-} from "../api/inventory-queries.js";
-import {
   ACCOUNT_LLM_BILLING_QUERY,
   BILLING_OVERVIEW_QUERY,
   BILLING_PLAN_DEFINITIONS_QUERY,
@@ -232,6 +227,7 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
   affiliateMlInsightsLoading: types.optional(types.boolean, false),
   affiliateMlInsightsError: types.maybeNull(types.string),
   affiliateMlInsightsLoadedAt: types.maybeNull(types.number),
+  adsLoadedAt: types.maybeNull(types.number),
 })
   .actions((self) => ({
     afterCreate() {
@@ -309,8 +305,61 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
   .actions((self) => {
     const client = () => getEnv<PanelStoreEnv>(self).apolloClient;
     const categoryRequests = new Map<string, { promise: Promise<unknown>; force: boolean }>();
+    const baseClearCloudEntities = (self as any).clearCloudEntities as () => void;
+    const baseClearCloudDataExceptUser = (self as any).clearCloudDataExceptUser as (options?: {
+      preserveShops?: boolean;
+    }) => void;
+    let adsLoadEpoch = 0;
+    let adsLoadRequest: { promise: Promise<void>; force: boolean } | null = null;
+
+    function resetAdsLoadState() {
+      adsLoadEpoch += 1;
+      adsLoadRequest = null;
+      self.adsLoadedAt = null;
+    }
 
     return {
+      setAdsLoadedAt(timestamp: number | null) {
+        self.adsLoadedAt = timestamp;
+      },
+
+      ensureAdsLoaded(options?: { force?: boolean; maxAgeMs?: number }): Promise<void> {
+        const force = options?.force === true;
+        const maxAgeMs = options?.maxAgeMs ?? 60_000;
+        if (!force && self.adsLoadedAt !== null && Date.now() - self.adsLoadedAt < maxAgeMs) {
+          return Promise.resolve();
+        }
+        if (!force && adsLoadRequest) {
+          return adsLoadRequest.promise;
+        }
+        const requestEpoch = ++adsLoadEpoch;
+        const promise = Promise.all([
+          client().query({ query: ADS_ADVERTISERS_QUERY, fetchPolicy: "network-only" }),
+          client().query({ query: ADS_STORE_ACCESSES_QUERY, fetchPolicy: "network-only" }),
+        ])
+          .then(() => {
+            if (adsLoadEpoch === requestEpoch) {
+              (self as any).setAdsLoadedAt(Date.now());
+            }
+          })
+          .finally(() => {
+            if (adsLoadRequest?.promise === promise) {
+              adsLoadRequest = null;
+            }
+          });
+        adsLoadRequest = { promise, force };
+        return promise;
+      },
+
+      clearCloudEntities() {
+        baseClearCloudEntities();
+        resetAdsLoadState();
+      },
+
+      clearCloudDataExceptUser(options?: { preserveShops?: boolean }) {
+        baseClearCloudDataExceptUser(options);
+        resetAdsLoadState();
+      },
       ensureCategories: flow(function* (locale: string, options: { force?: boolean } = {}) {
         const userId = self.currentUser?.userId;
         if (!userId) return;
@@ -373,40 +422,43 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
       /** Initialize the session: check the host session, validate via ME query if needed, trigger entity sync. */
       initSession: flow(function* () {
         try {
-          const session: HostAuthSession = yield getHost().auth.getSession();
-          if (session.authenticated || session.tokenPresent) {
-            yield Promise.all([
-              client().query({ query: BILLING_OVERVIEW_QUERY, fetchPolicy: "network-only" }),
-              client().query({
-                query: BILLING_PLAN_DEFINITIONS_QUERY,
-                fetchPolicy: "network-only",
-              }),
-              client().query({ query: READ_PAYMENTS_QUERY, fetchPolicy: "network-only" }),
-            ]).catch(() => {});
-            yield Promise.all([
-              client().query({ query: ADS_ADVERTISERS_QUERY, fetchPolicy: "network-only" }),
-              client().query({ query: ADS_STORE_ACCESSES_QUERY, fetchPolicy: "network-only" }),
-              client().query({ query: PLATFORM_APPS_QUERY, fetchPolicy: "network-only" }),
-              client().query({
-                query: READ_WMS_ACCOUNTS_QUERY,
-                variables: { input: {} },
-                fetchPolicy: "network-only",
-              }),
-              client().query({
-                query: READ_WAREHOUSES_QUERY,
-                variables: { input: {} },
-                fetchPolicy: "network-only",
-              }),
-              client().query({
-                query: READ_INVENTORY_GOODS_QUERY,
-                variables: { input: {} },
-                fetchPolicy: "network-only",
-              }),
-            ]).catch(() => {});
-            yield (self as any).fetchShops().catch(() => {});
+          const host = getHost();
+          const session: HostAuthSession = yield host.auth.getSession();
+          if (!(session.authenticated || session.tokenPresent)) return;
+
+          if (host.stateFeed === "local") {
+            if (self.billingPlanDefinitions.length === 0) {
+              yield client()
+                .query({ query: BILLING_PLAN_DEFINITIONS_QUERY, fetchPolicy: "network-only" })
+                .catch(() => {});
+            }
+            return;
+          }
+
+          if ((self as any).authBootstrap?.status === "ready") {
+            if (self.billingPlanDefinitions.length === 0) {
+              yield client()
+                .query({ query: BILLING_PLAN_DEFINITIONS_QUERY, fetchPolicy: "network-only" })
+                .catch(() => {});
+            }
             yield syncOfficialPresetSkills("safe").catch(() => {});
             return;
           }
+
+          yield Promise.all([
+            client().query({ query: BILLING_OVERVIEW_QUERY, fetchPolicy: "network-only" }),
+            ...(self.billingPlanDefinitions.length === 0
+              ? [
+                  client().query({
+                    query: BILLING_PLAN_DEFINITIONS_QUERY,
+                    fetchPolicy: "network-only",
+                  }),
+                ]
+              : []),
+            client().query({ query: PLATFORM_APPS_QUERY, fetchPolicy: "network-only" }),
+          ]).catch(() => {});
+          yield (self as any).fetchShops().catch(() => {});
+          yield syncOfficialPresetSkills("safe").catch(() => {});
         } catch {
           // Desktop unreachable
         }
@@ -448,6 +500,7 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
         self.categories.clear();
         self.categorySession++;
         categoryRequests.clear();
+        resetAdsLoadState();
         // Called when auth-expired event fires (401 from API)
         // Desktop will have already cleared the user via SSE, but clear locally for safety
         (self as any).currentUser = null;
@@ -476,8 +529,13 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
 
       /** Fetch the authoritative shop list and replace the Panel cache. */
       fetchShops: flow(function* () {
+        const beforeGeneration = self.shopLifecycle.generation;
         const result = yield client().query({ query: SHOPS_QUERY, fetchPolicy: "network-only" });
-        applySnapshot(self.shops, stripTypename(result.data?.shops ?? []) as any);
+        // Web's createIngestLink already ingests SHOPS_QUERY during the query.
+        if (getHost().stateFeed === "local" && self.shopLifecycle.generation !== beforeGeneration) {
+          return;
+        }
+        (self as any).replaceShopsFromGraphQL(result.data?.shops ?? [], "fetchShops");
       }),
 
       setShopPickupReminderEnabled: flow(function* (shopId: string, enabled: boolean) {
@@ -852,6 +910,8 @@ interface PanelEntityOverrides {
   readonly affiliateMlInsightsLoading: boolean;
   readonly affiliateMlInsightsError: string | null;
   readonly affiliateMlInsightsLoadedAt: number | null;
+  readonly adsLoadedAt: number | null;
+  ensureAdsLoaded(options?: { force?: boolean; maxAgeMs?: number }): Promise<void>;
   affiliateMlInsightRow(
     subjectKey: string,
     modelScope: AffiliateMlInsightModelScope,

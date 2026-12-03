@@ -1,5 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
-import { INIT_ME_QUERY, INIT_SHOPS_QUERY, TOOL_SPECS_SYNC_QUERY } from "@rivonclaw/core";
+import {
+  INIT_ADS_ADVERTISERS_QUERY,
+  INIT_BILLING_OVERVIEW_QUERY,
+  INIT_INVENTORY_GOODS_QUERY,
+  INIT_ME_QUERY,
+  INIT_PLATFORM_APPS_QUERY,
+  INIT_RUN_PROFILES_QUERY,
+  INIT_SHOPS_QUERY,
+  INIT_SURFACES_QUERY,
+  INIT_WAREHOUSES_QUERY,
+  INIT_WMS_ACCOUNTS_QUERY,
+  TOOL_SPECS_SYNC_QUERY,
+} from "@rivonclaw/core";
 import { entityStore } from "../../store/entity-store.js";
 import { bootstrapEntities, type WebHostStore } from "./web-bootstrap.js";
 
@@ -46,6 +58,15 @@ describe("web host startup population", () => {
     expect(entityStore.authBootstrap.status).toBe("ready");
     const queries = request.mock.calls.map((c) => c[0]);
     expect(queries).toContain(TOOL_SPECS_SYNC_QUERY);
+    expect(queries).toContain(INIT_SURFACES_QUERY);
+    expect(queries).toContain(INIT_RUN_PROFILES_QUERY);
+    expect(queries).toContain(INIT_PLATFORM_APPS_QUERY);
+    expect(queries).toContain(INIT_BILLING_OVERVIEW_QUERY);
+    expect(queries).toContain(INIT_SHOPS_QUERY);
+    expect(queries).not.toContain(INIT_ADS_ADVERTISERS_QUERY);
+    expect(queries).not.toContain(INIT_WMS_ACCOUNTS_QUERY);
+    expect(queries).not.toContain(INIT_WAREHOUSES_QUERY);
+    expect(queries).not.toContain(INIT_INVENTORY_GOODS_QUERY);
   });
 
   it("is not 'ready' until the work it was told to wait for is done", async () => {

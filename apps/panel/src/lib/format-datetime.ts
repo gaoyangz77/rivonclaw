@@ -8,24 +8,125 @@
 
 export type LocalizedDateTimeValue = Date | string | number | null | undefined;
 
+const MAX_FORMATTER_CACHE_SIZE = 64;
+const dateTimeFormatterCache = new Map<string, Intl.DateTimeFormat>();
+const relativeTimeFormatterCache = new Map<string, Intl.RelativeTimeFormat>();
+const optionsKeyCache = new WeakMap<Intl.DateTimeFormatOptions, string>();
+let lastDtfLocale = "";
+let lastDtfOptions: Intl.DateTimeFormatOptions | null = null;
+let lastDtfFormatter: Intl.DateTimeFormat | null = null;
+let lastRtfLocale = "";
+let lastRtfNumeric: Intl.RelativeTimeFormatNumeric | null = null;
+let lastRtfFormatter: Intl.RelativeTimeFormat | null = null;
+
+function getCachedFormatter<T>(
+  cache: Map<string, T>,
+  key: string,
+  create: () => T,
+  onEvict?: () => void,
+): T {
+  const existing = cache.get(key);
+  if (existing !== undefined) {
+    return existing;
+  }
+  const formatter = create();
+  if (cache.size >= MAX_FORMATTER_CACHE_SIZE) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey !== undefined) {
+      cache.delete(oldestKey);
+      onEvict?.();
+    }
+  }
+  cache.set(key, formatter);
+  return formatter;
+}
+
+const DEFAULT_DATE_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
+  dateStyle: "medium",
+  timeStyle: "short",
+};
+const DEFAULT_DATE_OPTIONS: Intl.DateTimeFormatOptions = {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+};
+const CALENDAR_DATE_OPTIONS: Intl.DateTimeFormatOptions = {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+};
+const DEFAULT_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
+  hour: "2-digit",
+  minute: "2-digit",
+};
+const SHORT_DATE_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
+  month: "short",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+};
+
+function getOptionsKey(options: Intl.DateTimeFormatOptions): string {
+  const cached = optionsKeyCache.get(options);
+  if (cached !== undefined) return cached;
+  const record = options as Record<string, unknown>;
+  const keys = Object.keys(record).sort();
+  let key = "";
+  for (const optionKey of keys) {
+    const optionValue = record[optionKey];
+    if (optionValue !== undefined) {
+      key += `|${optionKey}=${String(optionValue)}`;
+    }
+  }
+  optionsKeyCache.set(options, key);
+  return key;
+}
+
+const EXACT_LOCALE_BY_INPUT: Record<string, string> = {
+  de: "de-DE",
+  "de-DE": "de-DE",
+  en: "en-US",
+  "en-US": "en-US",
+  es: "es-ES",
+  "es-ES": "es-ES",
+  fr: "fr-FR",
+  "fr-FR": "fr-FR",
+  id: "id-ID",
+  "id-ID": "id-ID",
+  it: "it-IT",
+  "it-IT": "it-IT",
+  th: "th-TH",
+  "th-TH": "th-TH",
+  zh: "zh-CN",
+  "zh-CN": "zh-CN",
+};
+
+const LOCALE_BY_LANGUAGE: Record<string, string> = {
+  de: "de-DE",
+  en: "en-US",
+  es: "es-ES",
+  fr: "fr-FR",
+  id: "id-ID",
+  it: "it-IT",
+  th: "th-TH",
+  zh: "zh-CN",
+};
+
 function resolveIntlLocale(panelLocale: string): string {
+  const exact = EXACT_LOCALE_BY_INPUT[panelLocale];
+  if (exact) return exact;
   const language = panelLocale.trim().toLowerCase().split(/[-_]/u)[0];
-  const localeByLanguage: Record<string, string> = {
-    de: "de-DE",
-    en: "en-US",
-    es: "es-ES",
-    fr: "fr-FR",
-    id: "id-ID",
-    it: "it-IT",
-    th: "th-TH",
-    zh: "zh-CN",
-  };
-  return localeByLanguage[language] ?? "en-US";
+  return LOCALE_BY_LANGUAGE[language] ?? "en-US";
 }
 
 function validDate(value: LocalizedDateTimeValue): Date | null {
   if (value == null || value === "") return null;
-  const date = value instanceof Date ? value : new Date(value);
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : value;
+  }
+  const date = new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
@@ -38,7 +139,24 @@ function formatLocalized(
   const date = validDate(value);
   if (!date) return fallback;
   try {
-    return new Intl.DateTimeFormat(resolveIntlLocale(panelLocale), options).format(date);
+    let formatter =
+      panelLocale === lastDtfLocale && options === lastDtfOptions ? lastDtfFormatter : null;
+    if (!formatter) {
+      const intlLocale = resolveIntlLocale(panelLocale);
+      const cacheKey = `${intlLocale}${getOptionsKey(options)}`;
+      formatter = getCachedFormatter(
+        dateTimeFormatterCache,
+        cacheKey,
+        () => new Intl.DateTimeFormat(intlLocale, options),
+        () => {
+          lastDtfFormatter = null;
+        },
+      );
+      lastDtfLocale = panelLocale;
+      lastDtfOptions = options;
+      lastDtfFormatter = formatter;
+    }
+    return formatter.format(date);
   } catch {
     return fallback;
   }
@@ -48,7 +166,7 @@ function formatLocalized(
 export function formatLocalizedDateTime(
   value: LocalizedDateTimeValue,
   panelLocale: string,
-  options: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" },
+  options: Intl.DateTimeFormatOptions = DEFAULT_DATE_TIME_OPTIONS,
   fallback = "—",
 ): string {
   return formatLocalized(value, panelLocale, options, fallback);
@@ -58,11 +176,7 @@ export function formatLocalizedDateTime(
 export function formatLocalizedDate(
   value: LocalizedDateTimeValue,
   panelLocale: string,
-  options: Intl.DateTimeFormatOptions = {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  },
+  options: Intl.DateTimeFormatOptions = DEFAULT_DATE_OPTIONS,
   fallback = "—",
 ): string {
   return formatLocalized(value, panelLocale, options, fallback);
@@ -78,19 +192,14 @@ export function formatLocalizedCalendarDate(
   panelLocale: string,
   fallback = "—",
 ): string {
-  return formatLocalized(
-    value,
-    panelLocale,
-    { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" },
-    fallback,
-  );
+  return formatLocalized(value, panelLocale, CALENDAR_DATE_OPTIONS, fallback);
 }
 
 /** Time only for chart axes and recently-refreshed labels. */
 export function formatLocalizedTime(
   value: LocalizedDateTimeValue,
   panelLocale: string,
-  options: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" },
+  options: Intl.DateTimeFormatOptions = DEFAULT_TIME_OPTIONS,
   fallback = "—",
 ): string {
   return formatLocalized(value, panelLocale, options, fallback);
@@ -136,10 +245,28 @@ export function formatLocalizedRelativeTime(
 
   const value = Math.round(diffMs / divisor);
   try {
-    return new Intl.RelativeTimeFormat(resolveIntlLocale(panelLocale), {
-      numeric,
-      style: "short",
-    }).format(value, unit);
+    let formatter =
+      panelLocale === lastRtfLocale && numeric === lastRtfNumeric ? lastRtfFormatter : null;
+    if (!formatter) {
+      const intlLocale = resolveIntlLocale(panelLocale);
+      const cacheKey = `${intlLocale}|numeric=${numeric}|style=short`;
+      formatter = getCachedFormatter(
+        relativeTimeFormatterCache,
+        cacheKey,
+        () =>
+          new Intl.RelativeTimeFormat(intlLocale, {
+            numeric,
+            style: "short",
+          }),
+        () => {
+          lastRtfFormatter = null;
+        },
+      );
+      lastRtfLocale = panelLocale;
+      lastRtfNumeric = numeric;
+      lastRtfFormatter = formatter;
+    }
+    return formatter.format(value, unit);
   } catch {
     return formatLocalizedDateTime(targetMs, panelLocale);
   }
@@ -147,13 +274,7 @@ export function formatLocalizedRelativeTime(
 
 /** Compact date + 24h time embedded in sentence copy. */
 export function formatShortDateTime(value: LocalizedDateTimeValue, panelLocale: string): string {
-  return formatLocalizedDateTime(value, panelLocale, {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
+  return formatLocalizedDateTime(value, panelLocale, SHORT_DATE_TIME_OPTIONS);
 }
 
 /** Compatibility name for existing date-only call sites. */

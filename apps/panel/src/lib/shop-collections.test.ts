@@ -63,4 +63,20 @@ describe("shop collection grouping", () => {
     ]);
     expect(sorted.at(-1)?.shops.map((shop) => shop.id)).toEqual(["shop-de", "shop-fr"]);
   });
+
+  it("groups large shop collections linearly without quadratic spread copying", () => {
+    const shops = Array.from({ length: 5000 }, (_, i) => ({
+      id: `shop-${i}`,
+      collectionKey: `seller:${i % 20}`,
+      shopName: `Shop ${i}`,
+    }));
+
+    const start = performance.now();
+    const groups = groupShopsByCollection(shops);
+    const elapsedMs = performance.now() - start;
+
+    expect(groups).toHaveLength(20);
+    expect(groups[0]?.shops).toHaveLength(250);
+    expect(elapsedMs).toBeLessThan(50);
+  });
 });

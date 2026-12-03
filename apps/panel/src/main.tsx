@@ -1,14 +1,23 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource/inter/400.css";
-import "@fontsource/inter/500.css";
-import "@fontsource/inter/600.css";
-import "@fontsource/inter/700.css";
-import "@fontsource/ibm-plex-sans/400.css";
-import "@fontsource/ibm-plex-sans/500.css";
-import "@fontsource/ibm-plex-sans/600.css";
-import "@fontsource/jetbrains-mono/400.css";
-import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-700.css";
+import "@fontsource/inter/latin-ext-400.css";
+import "@fontsource/inter/latin-ext-500.css";
+import "@fontsource/inter/latin-ext-600.css";
+import "@fontsource/inter/latin-ext-700.css";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/ibm-plex-sans/latin-ext-400.css";
+import "@fontsource/ibm-plex-sans/latin-ext-500.css";
+import "@fontsource/ibm-plex-sans/latin-ext-600.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "@fontsource/jetbrains-mono/latin-500.css";
+import "@fontsource/jetbrains-mono/latin-ext-400.css";
+import "@fontsource/jetbrains-mono/latin-ext-500.css";
 import "./styles.css";
 import "./theme-default.css";
 import "./theme-orange.css";
@@ -20,7 +29,7 @@ import "./theme-gold.css";
 import "./theme-tiffany.css";
 import "./theme-gray.css";
 import "./components/design-system/tk-v1.css";
-import "./i18n/index.js";
+import { initPanelI18n } from "./i18n/index.js";
 import { installHost } from "./host/index.js";
 import { App } from "./App.js";
 import { ApolloWrapper } from "./providers/ApolloWrapper.js";
@@ -106,8 +115,25 @@ function render() {
   );
 }
 
-selectHost()
-  .then((ready) => {
+function readInitialLocale(): string | undefined {
+  if (import.meta.env.VITE_PANEL_HOST === "web") {
+    try {
+      const raw = window.localStorage.getItem("tkc.panel.settings");
+      if (raw) {
+        const parsed = JSON.parse(raw) as { locale?: unknown };
+        if (typeof parsed?.locale === "string" && parsed.locale.trim()) {
+          return parsed.locale;
+        }
+      }
+    } catch {
+      // Ignore malformed localStorage entries and fall back to navigator.language.
+    }
+  }
+  return typeof navigator !== "undefined" ? navigator.language : undefined;
+}
+
+Promise.all([selectHost(), initPanelI18n(readInitialLocale())])
+  .then(([ready]) => {
     if (ready) render();
   })
   .catch((error) => {

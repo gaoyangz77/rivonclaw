@@ -335,6 +335,16 @@
   gap: 6px;
 }
 
+.ads-load-more-row td {
+  text-align: center;
+  background: var(--tk-v1-bg-surface);
+  padding: 10px 14px;
+}
+
+.ads-load-more-btn {
+  min-width: 140px;
+}
+
 .shop-info-row.shop-ads-accounts-row {
   align-items: flex-start;
 }

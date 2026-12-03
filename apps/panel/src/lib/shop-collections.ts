@@ -16,50 +16,71 @@ export function shopCollectionKey(shop: ShopCollectionLike): string {
   return shop.collectionKey?.trim() || `shop:${shop.id}`;
 }
 
+const BASE_NUMERIC_COLLATOR = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+const VARIANT_NUMERIC_COLLATOR = new Intl.Collator(undefined, {
+  numeric: true,
+  sensitivity: "variant",
+});
+const DEFAULT_NUMERIC_COLLATOR = new Intl.Collator(undefined, { numeric: true });
+const DEFAULT_COLLATOR = new Intl.Collator();
+
 export function groupShopsByCollection<TShop extends ShopCollectionLike>(
   shops: readonly TShop[],
 ): ShopCollectionGroup<TShop>[] {
   const byKey = new Map<string, TShop[]>();
   for (const shop of shops) {
     const key = shopCollectionKey(shop);
-    byKey.set(key, [...(byKey.get(key) ?? []), shop]);
+    let group = byKey.get(key);
+    if (!group) {
+      group = [];
+      byKey.set(key, group);
+    }
+    group.push(shop);
   }
   return [...byKey.entries()].map(([key, groupShops]) => ({ key, shops: groupShops }));
 }
 
 function compareShopLabels(a: string, b: string): number {
-  return (
-    a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }) ||
-    a.localeCompare(b, undefined, { numeric: true, sensitivity: "variant" })
-  );
+  return BASE_NUMERIC_COLLATOR.compare(a, b) || VARIANT_NUMERIC_COLLATOR.compare(a, b);
 }
 
 export function compareShopsByName(a: ShopCollectionLike, b: ShopCollectionLike): number {
   const aName = a.shopName?.trim() || a.alias?.trim() || a.id;
   const bName = b.shopName?.trim() || b.alias?.trim() || b.id;
-  return compareShopLabels(aName, bName) || a.id.localeCompare(b.id);
+  return compareShopLabels(aName, bName) || DEFAULT_COLLATOR.compare(a.id, b.id);
 }
 
 export function sortShopCollectionGroupsByName<TShop extends ShopCollectionLike>(
   groups: readonly ShopCollectionGroup<TShop>[],
 ): ShopCollectionGroup<TShop>[] {
   return groups
-    .map((group) => ({ ...group, shops: [...group.shops].sort(compareShopsByName) }))
+    .map((group) => ({
+      group: { ...group, shops: [...group.shops].sort(compareShopsByName) },
+      collectionName: shopCollectionName(group.shops),
+    }))
     .sort(
       (a, b) =>
-        compareShopLabels(shopCollectionName(a.shops), shopCollectionName(b.shops)) ||
-        a.key.localeCompare(b.key),
-    );
+        compareShopLabels(a.collectionName, b.collectionName) ||
+        DEFAULT_COLLATOR.compare(a.group.key, b.group.key),
+    )
+    .map((entry) => entry.group);
 }
 
 export function shopCollectionName(shops: readonly ShopCollectionLike[]): string {
-  const shopNames = shops
-    .map((shop) => shop.shopName?.trim())
-    .filter((name): name is string => !!name)
-    .sort((a, b) => a.length - b.length || a.localeCompare(b, undefined, { numeric: true }));
-  const displayName = shopNames[0];
-  const fallback = shops[0]?.alias || shops[0]?.id || "";
-  return displayName || fallback;
+  let bestName: string | undefined;
+  for (const shop of shops) {
+    const trimmed = shop.shopName?.trim();
+    if (!trimmed) continue;
+    if (
+      bestName === undefined ||
+      trimmed.length < bestName.length ||
+      (trimmed.length === bestName.length && DEFAULT_NUMERIC_COLLATOR.compare(trimmed, bestName) < 0)
+    ) {
+      bestName = trimmed;
+    }
+  }
+  if (bestName) return bestName;
+  return shops[0]?.alias || shops[0]?.id || "";
 }
 
 export function shopCollectionDisplayName(shops: readonly ShopCollectionLike[]): string {
