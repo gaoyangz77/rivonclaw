@@ -5154,6 +5154,17 @@ export const AffiliateSampleApplicationType = {
 
 export type AffiliateSampleApplicationType =
   (typeof AffiliateSampleApplicationType)[keyof typeof AffiliateSampleApplicationType];
+/** How a Sample Application's applied-at time was established; FIRST_OBSERVED means no application-time evidence existed. */
+export const AffiliateSampleAppliedAtBasis = {
+  ApprovalExpirationMinus_48H: "APPROVAL_EXPIRATION_MINUS_48H",
+  ApprovalExpirationMinus_120H: "APPROVAL_EXPIRATION_MINUS_120H",
+  ApprovalExpirationMinus_168H: "APPROVAL_EXPIRATION_MINUS_168H",
+  ExactSubmissionEvent: "EXACT_SUBMISSION_EVENT",
+  FirstObserved: "FIRST_OBSERVED",
+} as const;
+
+export type AffiliateSampleAppliedAtBasis =
+  (typeof AffiliateSampleAppliedAtBasis)[keyof typeof AffiliateSampleAppliedAtBasis];
 export const AffiliateSampleCollaborationLinkBasis = {
   DirectProviderId: "DIRECT_PROVIDER_ID",
   TargetSearchContext: "TARGET_SEARCH_CONTEXT",
@@ -5978,6 +5989,10 @@ export interface AffiliateWorkbenchSamplePage {
 }
 
 export interface AffiliateWorkbenchSamplePageInput {
+  /** Keep only Sample Applications whose application time (appliedAt) is at or after this instant. Omit for no lower bound. Queue counts continue to describe the whole queue. */
+  appliedAtGe?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
+  /** Keep only Sample Applications whose application time (appliedAt) is strictly before this instant. The range is half-open, so a boundary instant belongs to exactly one window. Omit for no upper bound. */
+  appliedAtLt?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
   /** Only Creator Relationships owned by some Business Developer. Mutually exclusive with businessDeveloperId and unassignedBusinessDeveloperOnly. */
   assignedBusinessDeveloperOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Restrict the page and its counts to Sample Applications whose Relationship is owned by this Business Developer. */
@@ -5985,9 +6000,15 @@ export interface AffiliateWorkbenchSamplePageInput {
   /** Exact Creator platform/internal ID, Relationship ID or username (case-insensitive; optional @). Applied before pagination and counts. */
   creatorSearch?: InputMaybe<Scalars["String"]["input"]>;
   cursor?: InputMaybe<Scalars["String"]["input"]>;
-  /** Keep only Sample Applications whose application time (firstObservedAt) is at or after this instant. Omit for no lower bound. Queue counts continue to describe the whole queue. */
+  /**
+   * Deprecated alias of appliedAtGe: filters the Sample's application time (appliedAt), not its first-observation time.
+   * @deprecated Use appliedAtGe. Same application-time filter; passing both is rejected.
+   */
   firstObservedAtGe?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
-  /** Keep only Sample Applications whose application time (firstObservedAt) is strictly before this instant. The range is half-open, so a boundary instant belongs to exactly one window. Omit for no upper bound. */
+  /**
+   * Deprecated alias of appliedAtLt: filters the Sample's application time (appliedAt), not its first-observation time.
+   * @deprecated Use appliedAtLt. Same application-time filter; passing both is rejected.
+   */
   firstObservedAtLt?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   /** ACTIVE Product Knowledge whose exact bound shop/product pairs filter samples. Mutually exclusive with products. */
@@ -13698,6 +13719,8 @@ export interface Mutation {
   adminRequestClientLogUpload: ClientLogUploadRequestPayload;
   /** Admin-only: point the relay debugging channel at one desktop device, or clear that relay target. Desktop clients configure their debug proxy account automatically after login; this mutation only changes the relay target. */
   adminSetDebugChannel: AdminDebugChannelResult;
+  /** Create the default of a group from what one shop holds now, and switch every shop of the account whose value is identical to INHERIT. No shop's value changes. Refusals carry extensions.code: SHOP_SETTING_DEFAULT_EXISTS. */
+  adoptShopSettingDefault: ShopSettingDefaults;
   /** Read the assigned Business Developer's Creator-shareable contact for one channel and record the expectation that this Creator may reply to that account. */
   affiliateBusinessDeveloperContact: AffiliateBusinessDeveloperContactPayload;
   affiliateEscalate: AffiliateEscalationToolResult;
@@ -13710,6 +13733,8 @@ export interface Mutation {
   /** Ask an unidentified inbound sender who they are, on the channel they wrote from. Spends one of the row's limited identification attempts and is subject to a cooldown. */
   affiliateReplyUnknownSender: AffiliateReplyUnknownSenderResult;
   affiliateResolve: AffiliateEscalationToolResult;
+  /** Switch to INHERIT every OWN shop whose value already equals the group's default; no value changes. Safe to repeat, so an interrupted adoption is finished by running it again. Refusals carry extensions.code: SHOP_SETTING_DEFAULT_REQUIRED. */
+  alignShopSettingSources: ShopSettingDefaults;
   approveBrowserToDesktopLogin: BrowserToDesktopLoginApproval;
   /** Let a PENDING (or rejected) person talk to the bot. The message that asked is not answered; they write again. On an OPEN account this is how a rejected person is let back in. */
   approveChannelPeer: AgentChannelPeer;
@@ -13748,6 +13773,8 @@ export interface Mutation {
   claimAffiliateCreatorRelationship: AffiliateCreatorRelationship;
   claimAffiliateEscalationNotification?: Maybe<AffiliateEscalationNotificationClaim>;
   claimPendingTikTokShops: TikTokShopClaimResult;
+  /** Remove the account default of one group. The shops that followed it keep the values they hold and become OWN. */
+  clearShopSettingDefault: ShopSettingDefaults;
   completeAffiliateOperationalOnboarding: AffiliateOperationalSettings;
   /** Complete Outlook/Microsoft Graph OAuth onboarding for a seller mailbox. */
   completeMicrosoftEmailOAuth: EmailAccountBinding;
@@ -14100,6 +14127,10 @@ export interface Mutation {
   setManualAccountServiceMembership: BillingSubscription;
   /** Enable or disable a task. Disabling also stops the run in progress. */
   setScheduledTaskEnabled: ScheduledTaskInfo;
+  /** Set the account default of one group and write it into the shops that follow it (the first 25 before returning, the rest in the background). A shop is pending while its settingSources appliedRevision differs from the group's revision here. Refusals carry extensions.code: SHOP_SETTING_VALUE_INVALID. */
+  setShopSettingDefault: ShopSettingDefaults;
+  /** Choose where one shop gets a setting group from: OWN keeps the value it holds, INHERIT uses the account default, APPEND (prompt groups only) uses the default followed by `addition`. Refusals carry extensions.code: SHOP_SETTING_DEFAULT_REQUIRED, SHOP_SETTING_APPEND_NOT_SUPPORTED. */
+  setShopSettingSource: Shop;
   /** Single frontend entry point for paid billing. The backend decides whether to create a Stripe Checkout, resume a scheduled Stripe cancellation, return ALREADY_ACTIVE, create a Stripe trial that starts after existing free/prepaid access ends, process a Stripe upgrade, or create a Lakala prepaid QR payment. */
   startBillingSubscription: StartBillingSubscriptionResult;
   startBrowserToDesktopLogin: BrowserToDesktopLoginStart;
@@ -14233,6 +14264,11 @@ export interface MutationAdminSetDebugChannelArgs {
   enabled: Scalars["Boolean"]["input"];
 }
 
+export interface MutationAdoptShopSettingDefaultArgs {
+  group: ShopSettingGroup;
+  shopId: Scalars["ID"]["input"];
+}
+
 export interface MutationAffiliateBusinessDeveloperContactArgs {
   input: AffiliateBusinessDeveloperContactInput;
 }
@@ -14259,6 +14295,10 @@ export interface MutationAffiliateReplyUnknownSenderArgs {
 
 export interface MutationAffiliateResolveArgs {
   input: AffiliateResolveEscalationInput;
+}
+
+export interface MutationAlignShopSettingSourcesArgs {
+  group: ShopSettingGroup;
 }
 
 export interface MutationApproveBrowserToDesktopLoginArgs {
@@ -14366,6 +14406,10 @@ export interface MutationClaimAffiliateCreatorRelationshipArgs {
 export interface MutationClaimAffiliateEscalationNotificationArgs {
   deviceId: Scalars["String"]["input"];
   escalationId: Scalars["ID"]["input"];
+}
+
+export interface MutationClearShopSettingDefaultArgs {
+  group: ShopSettingGroup;
 }
 
 export interface MutationCompleteMicrosoftEmailOAuthArgs {
@@ -15294,6 +15338,17 @@ export interface MutationSetManualAccountServiceMembershipArgs {
 export interface MutationSetScheduledTaskEnabledArgs {
   enabled: Scalars["Boolean"]["input"];
   id: Scalars["ID"]["input"];
+}
+
+export interface MutationSetShopSettingDefaultArgs {
+  input: SetShopSettingDefaultInput;
+}
+
+export interface MutationSetShopSettingSourceArgs {
+  addition?: InputMaybe<Scalars["String"]["input"]>;
+  group: ShopSettingGroup;
+  mode: ShopSettingSourceMode;
+  shopId: Scalars["ID"]["input"];
 }
 
 export interface MutationStartBillingSubscriptionArgs {
@@ -16707,6 +16762,8 @@ export interface Query {
   shop?: Maybe<Shop>;
   /** Get OAuth token status for a shop */
   shopAuthStatus: ShopAuthStatusResponse;
+  /** The account's default of each setting group. A group without a default is null. */
+  shopSettingDefaults: ShopSettingDefaults;
   /** List shops for the authenticated user */
   shops: Array<Shop>;
   /** Get a single skill by slug */
@@ -18461,6 +18518,10 @@ export interface SampleApplicationPerformanceSnapshot {
 /** Sample application state from TikTok Shop affiliate workflows. */
 export interface SampleApplicationRecord {
   affiliateCollaborationId?: Maybe<Scalars["ID"]["output"]>;
+  /** When the Creator applied for the Sample, the time the workbench shows and sorts by. TikTok's payload carries no application time, so appliedAtBasis says how this was established; FIRST_OBSERVED means it is only the time this backend first saw the application. */
+  appliedAt: Scalars["DateTimeISO"]["output"];
+  /** The evidence behind appliedAt. Only FIRST_OBSERVED is not evidence of the application time itself. */
+  appliedAtBasis: AffiliateSampleAppliedAtBasis;
   approveExpirationAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   carrier?: Maybe<Scalars["String"]["output"]>;
   collaborationLinkBasis?: Maybe<AffiliateSampleCollaborationLinkBasis>;
@@ -18860,6 +18921,29 @@ export interface SetProductKnowledgePayload {
   unboundCount: Scalars["Int"]["output"];
 }
 
+/** Sets the account default of one group. Carry exactly the field that belongs to `group`; every other field must be omitted. */
+export interface SetShopSettingDefaultInput {
+  /** AFFILIATE_BUSINESS_PROMPT */
+  affiliateBusinessPrompt?: InputMaybe<Scalars["String"]["input"]>;
+  /** CS_BAD_REVIEW_FOLLOW_UP. Omitted nested fields take the shop defaults. */
+  badReviewFollowUp?: InputMaybe<ReviewOptimizationSettingsInput>;
+  /** CS_BUSINESS_PROMPT */
+  csBusinessPrompt?: InputMaybe<Scalars["String"]["input"]>;
+  /** AFFILIATE_DAILY_OUTREACH_LIMIT. Valid range 1-20000. */
+  dailyOutreachLimit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** AFFILIATE_DECISION_THRESHOLDS. An empty object means no thresholds. */
+  decisionThresholds?: InputMaybe<AffiliateDecisionThresholdsInput>;
+  /** CS_ESCALATION_ROUTE */
+  escalationRoute?: InputMaybe<ShopSettingEscalationRouteInput>;
+  group: ShopSettingGroup;
+  /** CS_LOGISTICS_REMINDERS */
+  logisticsReminders?: InputMaybe<ShopSettingLogisticsRemindersInput>;
+  /** CS_MESSAGE_AUTO_TRANSLATION */
+  messageAutoTranslation?: InputMaybe<CustomerServiceMessageAutoTranslation>;
+  /** AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP */
+  samplePerformanceFollowUp?: InputMaybe<AffiliateSamplePerformanceFollowUpSettingsInput>;
+}
+
 /** A connected e-commerce shop */
 export interface Shop {
   accessTokenExpiresAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
@@ -18879,6 +18963,8 @@ export interface Shop {
   region?: Maybe<ShopRegion>;
   revokedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   services: ShopServiceConfig;
+  /** One entry per setting group; OWN when the shop has no recorded source for it. */
+  settingSources: Array<ShopSettingSourceView>;
   shopName: Scalars["String"]["output"];
   /** IANA timezone used for shop-local platform analytics dates */
   timezone: Scalars["String"]["output"];
@@ -18992,6 +19078,149 @@ export interface ShopServiceConfigInput {
   affiliateService?: InputMaybe<AffiliateServiceSettingsInput>;
   customerService?: InputMaybe<CustomerServiceSettingsInput>;
   wms?: InputMaybe<WmsSettingsInput>;
+}
+
+/** Why the account default could not be written into a shop. */
+export const ShopSettingApplyFailureCode = {
+  ApplyFailed: "APPLY_FAILED",
+  PlanFeatureRequired: "PLAN_FEATURE_REQUIRED",
+} as const;
+
+export type ShopSettingApplyFailureCode =
+  (typeof ShopSettingApplyFailureCode)[keyof typeof ShopSettingApplyFailureCode];
+export interface ShopSettingBadReviewFollowUpDefault {
+  /** Bumped by one on every change of the value. */
+  revision: Scalars["Int"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+  value: ReviewOptimizationSettings;
+}
+
+export interface ShopSettingDailyOutreachLimitDefault {
+  /** Bumped by one on every change of the value. */
+  revision: Scalars["Int"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+  value: Scalars["Int"]["output"];
+}
+
+export interface ShopSettingDecisionThresholdsDefault {
+  /** Bumped by one on every change of the value. */
+  revision: Scalars["Int"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+  value: AffiliateDecisionThresholds;
+}
+
+/** The account's default of each setting group (ADR-139). A group without a default is null. A following shop is pending while its applied revision differs from the group's revision. */
+export interface ShopSettingDefaults {
+  affiliateBusinessPrompt?: Maybe<ShopSettingTextDefault>;
+  affiliateDailyOutreachLimit?: Maybe<ShopSettingDailyOutreachLimitDefault>;
+  affiliateDecisionThresholds?: Maybe<ShopSettingDecisionThresholdsDefault>;
+  affiliateSamplePerformanceFollowUp?: Maybe<ShopSettingSamplePerformanceFollowUpDefault>;
+  csBadReviewFollowUp?: Maybe<ShopSettingBadReviewFollowUpDefault>;
+  csBusinessPrompt?: Maybe<ShopSettingTextDefault>;
+  csEscalationRoute?: Maybe<ShopSettingEscalationRouteDefault>;
+  csLogisticsReminders?: Maybe<ShopSettingLogisticsRemindersDefault>;
+  csMessageAutoTranslation?: Maybe<ShopSettingMessageAutoTranslationDefault>;
+}
+
+/** Where Customer Service escalations are delivered. Empty strings mean no route. */
+export interface ShopSettingEscalationRoute {
+  escalationChannelId: Scalars["String"]["output"];
+  escalationRecipientId: Scalars["String"]["output"];
+}
+
+export interface ShopSettingEscalationRouteDefault {
+  /** Bumped by one on every change of the value. */
+  revision: Scalars["Int"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+  value: ShopSettingEscalationRoute;
+}
+
+export interface ShopSettingEscalationRouteInput {
+  escalationChannelId: Scalars["String"]["input"];
+  escalationRecipientId: Scalars["String"]["input"];
+}
+
+/** A setting a seller edits as one thing and that can follow the account default instead of being kept per shop (ADR-139). */
+export const ShopSettingGroup = {
+  AffiliateBusinessPrompt: "AFFILIATE_BUSINESS_PROMPT",
+  AffiliateDailyOutreachLimit: "AFFILIATE_DAILY_OUTREACH_LIMIT",
+  AffiliateDecisionThresholds: "AFFILIATE_DECISION_THRESHOLDS",
+  AffiliateSamplePerformanceFollowUp: "AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP",
+  CsBadReviewFollowUp: "CS_BAD_REVIEW_FOLLOW_UP",
+  CsBusinessPrompt: "CS_BUSINESS_PROMPT",
+  CsEscalationRoute: "CS_ESCALATION_ROUTE",
+  CsLogisticsReminders: "CS_LOGISTICS_REMINDERS",
+  CsMessageAutoTranslation: "CS_MESSAGE_AUTO_TRANSLATION",
+} as const;
+
+export type ShopSettingGroup = (typeof ShopSettingGroup)[keyof typeof ShopSettingGroup];
+/** Whether Customer Service sends the pickup-point and delivery-failure reminders. */
+export interface ShopSettingLogisticsReminders {
+  deliveryFailureReminderEnabled: Scalars["Boolean"]["output"];
+  pickupReminderEnabled: Scalars["Boolean"]["output"];
+}
+
+export interface ShopSettingLogisticsRemindersDefault {
+  /** Bumped by one on every change of the value. */
+  revision: Scalars["Int"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+  value: ShopSettingLogisticsReminders;
+}
+
+export interface ShopSettingLogisticsRemindersInput {
+  deliveryFailureReminderEnabled: Scalars["Boolean"]["input"];
+  pickupReminderEnabled: Scalars["Boolean"]["input"];
+}
+
+export interface ShopSettingMessageAutoTranslationDefault {
+  /** Bumped by one on every change of the value. */
+  revision: Scalars["Int"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+  value: CustomerServiceMessageAutoTranslation;
+}
+
+/** Sample performance follow-up policy as an account default (no per-shop revision). */
+export interface ShopSettingSamplePerformanceFollowUp {
+  enabled: Scalars["Boolean"]["output"];
+  lowOrderThreshold?: Maybe<Scalars["Int"]["output"]>;
+  stages: Array<AffiliateSamplePerformanceFollowUpStageSettings>;
+}
+
+export interface ShopSettingSamplePerformanceFollowUpDefault {
+  /** Bumped by one on every change of the value. */
+  revision: Scalars["Int"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+  value: ShopSettingSamplePerformanceFollowUp;
+}
+
+/** Where a shop's value of a setting group comes from: its own value, the account default, or the account default followed by an addition of its own. */
+export const ShopSettingSourceMode = {
+  Append: "APPEND",
+  Inherit: "INHERIT",
+  Own: "OWN",
+} as const;
+
+export type ShopSettingSourceMode =
+  (typeof ShopSettingSourceMode)[keyof typeof ShopSettingSourceMode];
+/** Where one setting group of a shop gets its value from (ADR-139). */
+export interface ShopSettingSourceView {
+  /** APPEND only: the shop's own text after the account default. */
+  addition?: Maybe<Scalars["String"]["output"]>;
+  /** Revision of the account default this shop last applied. The shop is pending while it differs from the default's revision. */
+  appliedRevision: Scalars["Int"]["output"];
+  failedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  failureCode?: Maybe<ShopSettingApplyFailureCode>;
+  failureMessage?: Maybe<Scalars["String"]["output"]>;
+  group: ShopSettingGroup;
+  mode: ShopSettingSourceMode;
+}
+
+/** Account default of a prompt group. */
+export interface ShopSettingTextDefault {
+  /** Bumped by one on every change of the value. */
+  revision: Scalars["Int"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+  value: Scalars["String"]["output"];
 }
 
 /** How the shop analytics timezone was resolved */
