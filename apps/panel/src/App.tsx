@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { Layout } from "./layout/Layout.js";
@@ -28,13 +28,13 @@ import {
   ACTIVE_ANNOUNCEMENTS_QUERY,
   RECORD_ANNOUNCEMENT_EVENT_MUTATION,
 } from "./api/announcement-queries.js";
-import { normalizeLanguageCode } from "./i18n/languages.js";
+import { normalizeLanguageCode } from "./i18n/meta.js";
 import { canSeeRoute } from "./lib/permission-scope.js";
 import { useWorkspaceTabs } from "./hooks/useWorkspaceTabs.js";
 import { activeWorkspaceTab } from "./lib/workspace-tabs.js";
-import { WorkspaceTabProvider } from "./lib/workspace-tab-context.js";
 import { PageErrorBoundary } from "./components/PageErrorBoundary.js";
 import { WorkspaceTabActivity } from "./components/WorkspaceTabActivity.js";
+import { WorkspaceTabSlot } from "./components/WorkspaceTabSlot.js";
 import { TkConfirmDialog } from "./components/design-system/index.js";
 import { SessionExpiredDialog } from "./components/modals/SessionExpiredDialog.js";
 import { DesktopCloseoutGate } from "./components/closeout/DesktopCloseoutGate.js";
@@ -65,6 +65,7 @@ function pageNameFromRoute(path: string): string {
 
 const WELCOME_PAGE_COMPLETED_KEY = "welcome_page_completed";
 const LEGACY_ONBOARDING_ACCOUNT_ENTRY_COMPLETED_KEY = "onboarding_account_entry_completed";
+const EMPTY_TAB_VIEW: Readonly<Record<string, string>> = {};
 
 export const App = observer(function App() {
   // Workspace tabs are enabled in release builds; keep an explicit rollback switch.
@@ -147,6 +148,8 @@ export const App = observer(function App() {
     tabsEnabled: workspaceTabsEnabled,
     canLeavePage: tabSwitchAllowed,
   });
+  const workspaceControllerRef = useRef(workspaceController);
+  workspaceControllerRef.current = workspaceController;
   const { workspace } = workspaceController;
   const activeTab = activeWorkspaceTab(workspace);
   const currentPath = activeTab.path;
@@ -190,6 +193,11 @@ export const App = observer(function App() {
       t,
     ],
   );
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
+  const stableNavigate = useCallback((path: string) => {
+    navigateRef.current(path);
+  }, []);
 
   useEffect(() => {
     const onOpenRoute = (event: Event) => {
@@ -566,6 +574,54 @@ export const App = observer(function App() {
     }
   }
 
+  const tabItems = useMemo(
+    () =>
+      workspace.tabs.map((tab) => {
+        const route = ROUTE_MAP.get(tab.path)!;
+        return {
+          id: tab.id,
+          label: route.navLabelKey ? t(route.navLabelKey) : route.pageKey,
+          icon: route.icon,
+          dirty: dirtyTabs.has(tab.id),
+        };
+      }),
+    [workspace.tabs, dirtyTabs, t],
+  );
+
+  const setTabView = useCallback((id: string, view: Record<string, string>) => {
+    workspaceControllerRef.current.setTabView(id, view);
+  }, []);
+
+  const handleActivateTab = useCallback((id: string) => {
+    if (!tabSwitchAllowed()) return;
+    const controller = workspaceControllerRef.current;
+    controller.activateTab(id);
+    const route = controller.workspace.tabs.find((tab) => tab.id === id);
+    if (route) trackEvent("panel.page_viewed", { page: pageNameFromRoute(route.path) });
+  }, []);
+
+  const handleReorderTab = useCallback((id: string, index: number) => {
+    if (tabSwitchAllowed()) workspaceControllerRef.current.reorderTab(id, index);
+  }, []);
+
+  const closeTab = useCallback((id: string) => {
+    if (!tabSwitchAllowed()) return;
+    if (dirtyTabsRef.current.has(id)) {
+      setPendingCloseId(id);
+      return;
+    }
+    workspaceControllerRef.current.closeTab(id);
+  }, []);
+
+  const requestLogout = useCallback(() => {
+    if (dirtyTabsRef.current.size > 0) {
+      setPendingLogout(true);
+      return;
+    }
+    voluntaryLogoutRef.current = true;
+    void entityStore.logout();
+  }, []);
+
   if (showWelcome === null) {
     return <div className="app-loading">{t("common.loading")}</div>;
   }
@@ -589,39 +645,20 @@ export const App = observer(function App() {
         ? { isOwner: currentUserIsOwner, permissionScopes: currentUserScopes.split(",") }
         : null,
     );
-  const tabItems = workspace.tabs.map((tab) => {
-    const route = ROUTE_MAP.get(tab.path)!;
-    return {
-      id: tab.id,
-      label: route.navLabelKey ? t(route.navLabelKey) : route.pageKey,
-      icon: route.icon,
-      dirty: dirtyTabs.has(tab.id),
-    };
+  const pageErrorTitle = t("common.pageErrorTitle", {
+    defaultValue: "This page ran into a problem",
   });
-
-  function closeTab(id: string) {
-    if (!tabSwitchAllowed()) return;
-    if (dirtyTabs.has(id)) {
-      setPendingCloseId(id);
-      return;
-    }
-    workspaceController.closeTab(id);
-  }
+  const pageErrorMessage = t("common.pageErrorMessage", {
+    defaultValue:
+      "The navigation is still available. Retry this page or open another section.",
+  });
+  const pageErrorRetryLabel = t("common.reload");
 
   function confirmCloseTab() {
     if (!pendingCloseId) return;
     workspaceController.closeTab(pendingCloseId);
     markTabDirty(pendingCloseId, false);
     setPendingCloseId(null);
-  }
-
-  function requestLogout() {
-    if (dirtyTabs.size > 0) {
-      setPendingLogout(true);
-      return;
-    }
-    voluntaryLogoutRef.current = true;
-    void entityStore.logout();
   }
 
   function confirmLogout() {
@@ -641,16 +678,9 @@ export const App = observer(function App() {
         onNavigate={navigate}
         workspaceTabs={tabItems}
         activeTabId={workspace.activeTabId}
-        onActivateTab={(id) => {
-          if (!tabSwitchAllowed()) return;
-          workspaceController.activateTab(id);
-          const route = workspace.tabs.find((tab) => tab.id === id);
-          if (route) trackEvent("panel.page_viewed", { page: pageNameFromRoute(route.path) });
-        }}
+        onActivateTab={handleActivateTab}
         onCloseTab={closeTab}
-        onReorderTab={(id, index) => {
-          if (tabSwitchAllowed()) workspaceController.reorderTab(id, index);
-        }}
+        onReorderTab={handleReorderTab}
         onAuthSuccess={setAuthDestination}
         showWorkspaceTabs={workspaceTabsEnabled}
       >
@@ -675,35 +705,32 @@ export const App = observer(function App() {
           inert={!chatTab || currentPath !== "/"}
         >
           {chatAllowed && (
-            <WorkspaceTabProvider
-              value={{
-                tabId: chatTab?.id ?? "chat-suspended",
-                active: currentPath === "/",
-                view: chatTab?.view ?? {},
-                setView: (view) => chatTab && workspaceController.setTabView(chatTab.id, view),
-                setDirty: (dirty) => chatTab && markTabDirty(chatTab.id, dirty),
-              }}
+            <PageErrorBoundary
+              resetKey={chatTab?.id ?? "chat-suspended"}
+              title={pageErrorTitle}
+              message={pageErrorMessage}
+              retryLabel={pageErrorRetryLabel}
             >
-              <PageErrorBoundary
-                resetKey={chatTab?.id ?? "chat-suspended"}
-                title={t("common.pageErrorTitle", { defaultValue: "This page ran into a problem" })}
-                message={t("common.pageErrorMessage", {
-                  defaultValue:
-                    "The navigation is still available. Retry this page or open another section.",
-                })}
-                retryLabel={t("common.reload")}
-              >
-                <ChatComponent />
-              </PageErrorBoundary>
-            </WorkspaceTabProvider>
+              <WorkspaceTabSlot
+                tabId={chatTab?.id ?? "chat-suspended"}
+                active={currentPath === "/"}
+                view={chatTab?.view ?? EMPTY_TAB_VIEW}
+                canMutateTab={Boolean(chatTab)}
+                onSetView={setTabView}
+                onSetDirty={markTabDirty}
+                component={ChatComponent}
+              />
+            </PageErrorBoundary>
           )}
         </div>
         {workspace.tabs
           .filter((tab) => tab.path !== "/")
           .map((tab) => {
             const route = ROUTE_MAP.get(tab.path)!;
-            const Page = route.component;
             const active = workspace.activeTabId === tab.id;
+            const rendered =
+              active || (visitedTabs.userId === currentUserId && visitedTabs.ids.has(tab.id));
+            const isAccountProfile = tab.path === "/account/profile";
             return (
               <div
                 className="workspace-page"
@@ -714,38 +741,27 @@ export const App = observer(function App() {
                 inert={!active}
                 key={tab.id}
               >
-                <WorkspaceTabProvider
-                  value={{
-                    tabId: tab.id,
-                    active,
-                    view: tab.view,
-                    setView: (view) => workspaceController.setTabView(tab.id, view),
-                    setDirty: (dirty) => markTabDirty(tab.id, dirty),
-                  }}
-                >
                   <PageErrorBoundary
                     resetKey={tab.id}
-                    title={t("common.pageErrorTitle", {
-                      defaultValue: "This page ran into a problem",
-                    })}
-                    message={t("common.pageErrorMessage", {
-                      defaultValue:
-                        "The navigation is still available. Retry this page or open another section.",
-                    })}
-                    retryLabel={t("common.reload")}
+                    title={pageErrorTitle}
+                    message={pageErrorMessage}
+                    retryLabel={pageErrorRetryLabel}
                   >
-                    {(active ||
-                      (visitedTabs.userId === currentUserId && visitedTabs.ids.has(tab.id))) && (
+                    {rendered && (
                       <WorkspaceTabActivity active={active}>
-                        {tab.path === "/account/profile" ? (
-                          <Page onNavigate={navigate} onRequestLogout={requestLogout} />
-                        ) : (
-                          <Page />
-                        )}
+                        <WorkspaceTabSlot
+                          tabId={tab.id}
+                          active={active}
+                          view={tab.view}
+                          onSetView={setTabView}
+                          onSetDirty={markTabDirty}
+                          component={route.component}
+                          onNavigate={isAccountProfile ? stableNavigate : undefined}
+                          onRequestLogout={isAccountProfile ? requestLogout : undefined}
+                        />
                       </WorkspaceTabActivity>
                     )}
                   </PageErrorBoundary>
-                </WorkspaceTabProvider>
               </div>
             );
           })}

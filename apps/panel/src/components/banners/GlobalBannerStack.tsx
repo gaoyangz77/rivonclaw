@@ -33,8 +33,6 @@ export const GlobalBannerStack = observer(function GlobalBannerStack({
   const { showToast } = useToast();
   const entityStore = useEntityStore();
   const runtimeStatus = useRuntimeStatus();
-  const user = entityStore.currentUser;
-  const authChecking = (entityStore as any).authBootstrap?.status === "loading";
 
   useEffect(() => {
     const unsubscribeShop = getHost().events.subscribe("shop-updated", (raw) => {
@@ -46,43 +44,61 @@ export const GlobalBannerStack = observer(function GlobalBannerStack({
     };
   }, [showToast, t]);
 
-  const hasActiveLlmProvider = entityStore.providerKeys.some((key) => key.isDefault);
-  const shopsCount = entityStore.shops?.length ?? 0;
-  const showLlmUnavailableBanner =
-    Boolean(user) && !authChecking && !hasActiveLlmProvider && shopsCount > 0;
+  const supportsLocalGateway = hostSupports("localGateway");
+  const supportsCsBridge = hostSupports("csBridge");
 
-  // A gateway that cannot start is the root cause of every downstream
-  // disconnect, so its own reason replaces the generic CS bridge warning.
-  const gatewayStartupFailure = runtimeStatus.openClawConnector.startupFailure;
+  let showLlmUnavailableBanner = false;
+  let gatewayStartupFailure = "";
+  if (supportsLocalGateway) {
+    const user = entityStore.currentUser;
+    const authChecking = (entityStore as any).authBootstrap?.status === "loading";
+    const hasActiveLlmProvider = entityStore.providerKeys.some((key) => key.isDefault);
+    const shopsCount = entityStore.shops?.length ?? 0;
+    showLlmUnavailableBanner =
+      Boolean(user) && !authChecking && !hasActiveLlmProvider && shopsCount > 0;
+    // A gateway that cannot start is the root cause of every downstream
+    // disconnect, so its own reason replaces the generic CS bridge warning.
+    gatewayStartupFailure = runtimeStatus.openClawConnector.startupFailure;
+  }
 
-  // CS bridge warning: show when shops need CS on this device but bridge isn't connected.
-  // Derived from entity store + device identity — mirrors CS bridge's syncFromCache() filter.
-  const csBridgeState = runtimeStatus.csBridge.state;
-  const showCsBridgeBanner =
-    gatewayStartupFailure === "" &&
-    csBridgeState !== "connected" &&
-    runtimeStatus.deviceId !== "" &&
-    entityStore.shops.some((shop) => {
-      const cs = shop.services?.customerService;
-      return shop.handlesCustomerServiceOnDevice(runtimeStatus.deviceId) && cs?.assembledPrompt;
-    });
-
-  const customerServiceRoutingProblems: CustomerServiceRoutingProblem[] = entityStore.shops
-    .map((shop) => {
-      const issue = shop.getCustomerServiceRoutingIssue({
-        currentDeviceId: runtimeStatus.deviceId || null,
-        channelAccounts: entityStore.channelAccounts,
+  let csBridgeState = "";
+  let csBridgeReconnectAttempt = 0;
+  let showCsBridgeBanner = false;
+  let customerServiceRoutingProblems: CustomerServiceRoutingProblem[] = [];
+  if (supportsCsBridge) {
+    csBridgeState = runtimeStatus.csBridge.state;
+    csBridgeReconnectAttempt = runtimeStatus.csBridge.reconnectAttempt;
+    const csGatewayFailure = supportsLocalGateway
+      ? gatewayStartupFailure
+      : runtimeStatus.openClawConnector.startupFailure;
+    // CS bridge warning: show when shops need CS on this device but bridge isn't connected.
+    // Derived from entity store + device identity — mirrors CS bridge's syncFromCache() filter.
+    showCsBridgeBanner =
+      csGatewayFailure === "" &&
+      csBridgeState !== "connected" &&
+      runtimeStatus.deviceId !== "" &&
+      entityStore.shops.some((shop) => {
+        const cs = shop.services?.customerService;
+        return shop.handlesCustomerServiceOnDevice(runtimeStatus.deviceId) && cs?.assembledPrompt;
       });
-      if (!issue) return null;
-      const label = shopDisplayLabel(shop, shop.id);
-      return {
-        shopId: shop.id,
-        shopName: label.text,
-        shopNameSensitive: label.sensitive,
-        issue,
-      };
-    })
-    .filter((item): item is CustomerServiceRoutingProblem => item !== null);
+
+    customerServiceRoutingProblems = entityStore.shops
+      .map((shop) => {
+        const issue = shop.getCustomerServiceRoutingIssue({
+          currentDeviceId: runtimeStatus.deviceId || null,
+          channelAccounts: entityStore.channelAccounts,
+        });
+        if (!issue) return null;
+        const label = shopDisplayLabel(shop, shop.id);
+        return {
+          shopId: shop.id,
+          shopName: label.text,
+          shopNameSensitive: label.sensitive,
+          issue,
+        };
+      })
+      .filter((item): item is CustomerServiceRoutingProblem => item !== null);
+  }
 
   return (
     <>
@@ -94,7 +110,7 @@ export const GlobalBannerStack = observer(function GlobalBannerStack({
       <CloudLlmQuotaBanner onNavigate={onNavigate} />
       {/* Everything below reports on this machine: the local gateway, the CS bridge
           and the devices that hold WhatsApp/email accounts. A browser has none. */}
-      {hostSupports("localGateway") && (
+      {supportsLocalGateway && (
         <>
           <CloudToolsBanner state={runtimeStatus.cloudTools.state} />
           <LlmUnavailableBanner show={showLlmUnavailableBanner} />
@@ -102,12 +118,12 @@ export const GlobalBannerStack = observer(function GlobalBannerStack({
         </>
       )}
       {hostSupports("outreachAccounts") && <AffiliateBdDeviceBanner onNavigate={onNavigate} />}
-      {hostSupports("csBridge") && (
+      {supportsCsBridge && (
         <>
           <CustomerServiceBridgeBanner
             show={showCsBridgeBanner}
             state={csBridgeState}
-            reconnectAttempt={runtimeStatus.csBridge.reconnectAttempt}
+            reconnectAttempt={csBridgeReconnectAttempt}
           />
           <CustomerServiceRoutingBanner problems={customerServiceRoutingProblems} />
         </>

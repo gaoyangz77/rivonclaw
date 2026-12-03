@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import {
@@ -10,6 +10,7 @@ import {
   TkPanelFooter,
   TkPanelHeader,
 } from "../../components/design-system/index.js";
+import { WorkspaceTabActivity } from "../../components/WorkspaceTabActivity.js";
 import {
   StoreDiagnosticPromptStrip,
   useStoreDiagnosticPrompts,
@@ -19,6 +20,7 @@ import {
   consumeOnboardingWizard,
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
+import { useIsWorkspaceTabActive } from "../../lib/workspace-tab-context.js";
 import {
   AgentChatProvider,
   useAgentChatController,
@@ -29,11 +31,26 @@ import { ChatComposer } from "./components/ChatComposer.js";
 import { FilePreviewModal } from "./components/FilePreviewModal.js";
 import { MessageList } from "./components/MessageList.js";
 import { SessionList } from "./components/SessionList.js";
+import type { IChatStore } from "./store/agent-chat-store.js";
 import "./AgentChatPage.css";
+
+interface FrozenAgentChatViewSnapshot {
+  title: string;
+  channel: IChatStore["activeChannel"];
+  error: IChatStore["error"];
+  errorDetail: IChatStore["errorDetail"];
+  hasMessages: boolean;
+  hasActiveRun: boolean;
+}
 
 /** The page without its services: a test supplies the store and controller through `AgentChatServices`. */
 export const AgentChatPageView = observer(function AgentChatPageView() {
   const { t } = useTranslation();
+  const active = useIsWorkspaceTabActive();
+  const hasActivatedRef = useRef(active);
+  if (active) hasActivatedRef.current = true;
+  const hasActivated = hasActivatedRef.current;
+
   const store = useAgentChatStore();
   const controller = useAgentChatController();
   const onboarding = useOnboardingState();
@@ -42,10 +59,26 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
   const [previewing, setPreviewing] = useState<{ path: string; name: string } | null>(null);
   const [listOpen, setListOpen] = useState(false);
 
-  const title = store.activeSession?.title || t("agentChat.untitled");
-  const channel = store.activeChannel;
-  const error = store.error;
-  const errorDetail = store.errorDetail;
+  const frozenViewRef = useRef<FrozenAgentChatViewSnapshot>({
+    title: t("agentChat.untitled"),
+    channel: null,
+    error: null,
+    errorDetail: null,
+    hasMessages: false,
+    hasActiveRun: false,
+  });
+
+  if (active) {
+    frozenViewRef.current = {
+      title: store.activeSession?.title || t("agentChat.untitled"),
+      channel: store.activeChannel,
+      error: store.error,
+      errorDetail: store.errorDetail,
+      hasMessages: store.messages.length > 0,
+      hasActiveRun: Boolean(store.activeRun),
+    };
+  }
+  const { title, channel, error, errorDetail, hasMessages, hasActiveRun } = frozenViewRef.current;
 
   const handleStorePrompt = useCallback(
     async (prompt: string) => {
@@ -61,8 +94,19 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
     [controller, store],
   );
 
+  const handlePreview = useCallback((path: string, name: string) => {
+    setPreviewing({ path, name });
+  }, []);
+
+  const handleSelectStorePrompt = useCallback(
+    (prompt: string) => {
+      void handleStorePrompt(prompt);
+    },
+    [handleStorePrompt],
+  );
+
   useEffect(() => {
-    if (onboarding.pendingWizard !== "chat-diagnosis") return;
+    if (!active || onboarding.pendingWizard !== "chat-diagnosis") return;
     const defaultPrompt =
       storeDiagnosis.prompts[0]?.prompt ??
       t("onboardingModules.chatDiagCheckupPrompt", {
@@ -70,6 +114,7 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
       });
     void handleStorePrompt(defaultPrompt);
   }, [
+    active,
     handleStorePrompt,
     onboarding.pendingWizard,
     storeDiagnosis.prompts,
@@ -93,10 +138,14 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
           }
         />
         <TkPanelBody scroll className="agent-chat-messages">
-          <MessageList
-            onPreview={(path, name) => setPreviewing({ path, name })}
-            onSelectStorePrompt={(prompt) => void handleStorePrompt(prompt)}
-          />
+          {hasActivated ? (
+            <WorkspaceTabActivity active={active}>
+              <MessageList
+                onPreview={handlePreview}
+                onSelectStorePrompt={handleSelectStorePrompt}
+              />
+            </WorkspaceTabActivity>
+          ) : null}
         </TkPanelBody>
         <TkPanelFooter align="end" className="agent-chat-footer">
           {error && (
@@ -115,13 +164,13 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
           {!channel &&
           storeDiagnosis.shopName &&
           storeDiagnosis.prompts.length > 0 &&
-          store.messages.length > 0 &&
-          !store.activeRun ? (
+          hasMessages &&
+          !hasActiveRun ? (
             <StoreDiagnosticPromptStrip
               shopName={storeDiagnosis.shopName}
               isDemo={storeDiagnosis.isDemo}
               prompts={storeDiagnosis.prompts}
-              onSelectPrompt={(prompt) => void handleStorePrompt(prompt)}
+              onSelectPrompt={handleSelectStorePrompt}
             />
           ) : null}
           {channel ? <ChannelReadOnlyNotice channel={channel} /> : <ChatComposer />}

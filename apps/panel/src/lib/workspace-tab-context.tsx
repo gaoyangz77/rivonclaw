@@ -39,6 +39,15 @@ export function useWorkspaceTab(): WorkspaceTabContextValue {
 }
 
 /**
+ * Whether the enclosing workspace tab is currently active (visible).
+ * Defaults to `true` when rendered outside `WorkspaceTabProvider` (e.g. standalone tests).
+ */
+export function useIsWorkspaceTabActive(): boolean {
+  const value = useContext(WorkspaceTabContext);
+  return value ? value.active : true;
+}
+
+/**
  * Writes some of the view's parameters (`null` removes one) on top of the tab's latest view. For a
  * page that keeps its view in its own state and reports it here; pages with one parameter per
  * state use `useWorkspaceViewParam` / `useWorkspaceViewId` instead.

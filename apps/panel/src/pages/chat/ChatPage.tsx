@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useLayoutEffect, useCallback } from "react";
+import { memo, useState, useEffect, useRef, useLayoutEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { useRuntimeStatus } from "../../store/RuntimeStatusProvider.js";
@@ -8,18 +8,69 @@ import {
   consumeOnboardingWizard,
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
+import { useIsWorkspaceTabActive } from "../../lib/workspace-tab-context.js";
 import { TkModal as Modal } from "../../components/design-system/index.js";
 import { ChatStoreProvider, useChatStore, useChatController } from "./ChatStoreProvider.js";
 import { ChatPreferenceStoreProvider } from "./ChatPreferenceStoreProvider.js";
 import { SessionTabBar } from "./SessionTabBar.js";
 import { ChatInputArea } from "./ChatInputArea.js";
-import { ChatMessageList } from "./components/ChatMessageList.js";
+import { ChatMessageList, type ChatMessageListProps } from "./components/ChatMessageList.js";
 import { ChatStatusBar } from "./components/ChatStatusBar.js";
 import { ChatExamples } from "./components/ChatExamples.js";
 import { ChatResetModal } from "./components/ChatResetModal.js";
 import { useChatExamples } from "./hooks/useChatExamples.js";
-import { PAGE_SIZE } from "./chat-utils.js";
+import { PAGE_SIZE, type ChatMessage, type PendingImage, type SessionTabInfo } from "./chat-utils.js";
 import "./ChatPage.css";
+
+const MemoizedChatMessageList = memo(ChatMessageList);
+const EMPTY_MESSAGES: ChatMessage[] = [];
+const EMPTY_PENDING_IMAGES: PendingImage[] = [];
+const EMPTY_SESSIONS: SessionTabInfo[] = [];
+const EMPTY_UNREAD_KEYS = new Set<string>();
+
+interface FrozenChatRenderSnapshot {
+  messages: ChatMessage[];
+  visibleCount: number;
+  allFetched: boolean;
+  draft: string;
+  selectedRunProfileId: string;
+  agentName: string | null;
+  runId: string | null;
+  streaming: string | null;
+  pendingImages: PendingImage[];
+  externalPending: boolean;
+  displayPhase: string | null;
+  displayToolName: string | null;
+  isRunActive: boolean;
+  canAbort: boolean;
+  totalTokens: number;
+  contextWindow: number | null;
+  sessionsWithRecipientAliases: SessionTabInfo[];
+  unreadKeys: Set<string>;
+  hasProviderKeys: boolean;
+}
+
+const INITIAL_FROZEN_SNAPSHOT: FrozenChatRenderSnapshot = {
+  messages: EMPTY_MESSAGES,
+  visibleCount: 0,
+  allFetched: false,
+  draft: "",
+  selectedRunProfileId: "",
+  agentName: null,
+  runId: null,
+  streaming: null,
+  pendingImages: EMPTY_PENDING_IMAGES,
+  externalPending: false,
+  displayPhase: null,
+  displayToolName: null,
+  isRunActive: false,
+  canAbort: false,
+  totalTokens: 0,
+  contextWindow: null,
+  sessionsWithRecipientAliases: EMPTY_SESSIONS,
+  unreadKeys: EMPTY_UNREAD_KEYS,
+  hasProviderKeys: false,
+};
 
 /**
  * Inner component that consumes the ChatStore + ChatGatewayController
@@ -27,11 +78,15 @@ import "./ChatPage.css";
  */
 const ChatPageInner = observer(function ChatPageInner() {
   const { t } = useTranslation();
+  const active = useIsWorkspaceTabActive();
+  const hasActivatedRef = useRef(active);
+  if (active) hasActivatedRef.current = true;
+  const hasActivated = hasActivatedRef.current;
+
   const store = useChatStore();
   const controller = useChatController();
   const runtimeStatus = useRuntimeStatus();
   const entityStore = useEntityStore();
-  const runProfiles = entityStore.allRunProfiles;
 
   // --- Wire translation + callbacks into controller (via effects, not render) ---
   useEffect(() => {
@@ -58,25 +113,70 @@ const ChatPageInner = observer(function ChatPageInner() {
 
   // Active session is guaranteed by controller constructor (Change C)
   const session = store.activeSession!;
-
-  // --- Read reactive state from store ---
-  const messages = [...session.messages];
-  const visibleCount = session.visibleCount;
-  const allFetched = session.allFetched;
-  const draft = session.draft;
-  const selectedRunProfileId = session.selectedRunProfileId;
   const connectionState = store.connectionState;
-  const agentName = store.agentName;
-  const runState = session.runState;
-  const runId = runState.localRunId;
-  const streaming = runState.displayStreaming;
-  const pendingImages = [...session.pendingImages];
+  const activeSessionKey = store.activeSessionKey;
+  const historyHydrated = session.historyHydrated;
+
+  const frozenSnapshotRef = useRef<FrozenChatRenderSnapshot>(INITIAL_FROZEN_SNAPSHOT);
+  const frozenMessageListPropsRef = useRef<ChatMessageListProps | null>(null);
+
+  // --- Read reactive state from store only while active; freeze when hidden ---
+  let snapshot: FrozenChatRenderSnapshot;
+  if (active) {
+    const runState = session.runState;
+    snapshot = {
+      messages: [...session.messages],
+      visibleCount: session.visibleCount,
+      allFetched: session.allFetched,
+      draft: session.draft,
+      selectedRunProfileId: session.selectedRunProfileId,
+      agentName: store.agentName,
+      runId: runState.localRunId,
+      streaming: runState.displayStreaming,
+      pendingImages: [...session.pendingImages],
+      externalPending: runState.externalPending,
+      displayPhase: runState.displayPhase,
+      displayToolName: runState.displayToolName,
+      isRunActive: runState.isActive,
+      canAbort: runState.canAbort,
+      totalTokens: session.totalTokens,
+      contextWindow: session.contextTokens ?? null,
+      sessionsWithRecipientAliases: entityStore.sessionTabsWithRecipientAliases(store.sessionList),
+      unreadKeys: store.unreadKeys,
+      hasProviderKeys: entityStore.providerKeys.length > 0,
+    };
+    frozenSnapshotRef.current = snapshot;
+  } else {
+    snapshot = frozenSnapshotRef.current;
+  }
+
+  const {
+    messages,
+    visibleCount,
+    allFetched,
+    draft,
+    selectedRunProfileId,
+    agentName,
+    runId,
+    streaming,
+    pendingImages,
+    externalPending,
+    displayPhase,
+    displayToolName,
+    isRunActive,
+    canAbort,
+    totalTokens,
+    contextWindow,
+    sessionsWithRecipientAliases,
+    unreadKeys,
+    hasProviderKeys,
+  } = snapshot;
 
   // --- History hydration on session switch / first active tab open ---
   useEffect(() => {
     if (!controller.gatewayClient || connectionState !== "connected") return;
-    if (!session.historyHydrated) controller.loadHistory();
-  }, [store.activeSessionKey, connectionState, session.historyHydrated]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!historyHydrated) controller.loadHistory();
+  }, [activeSessionKey, connectionState, historyHydrated]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // --- Auto-scroll ---
   const stickyRef = useRef(true);
@@ -92,8 +192,9 @@ const ChatPageInner = observer(function ChatPageInner() {
     lastAutoScrollRef.current = Date.now();
   }, []);
 
-  // Sync scroll hints from controller (one-shot flags, consumed on read)
-  useEffect(() => {
+  // Sync scroll hints from controller (one-shot flags, consumed on read while active)
+  useLayoutEffect(() => {
+    if (!active) return;
     if (controller.shouldInstantScroll) {
       shouldInstantScrollRef.current = true;
       controller.shouldInstantScroll = false;
@@ -104,40 +205,41 @@ const ChatPageInner = observer(function ChatPageInner() {
     }
   });
 
-  // Scroll on new committed messages (not streaming deltas)
-  useEffect(() => {
-    if (isLoadingMoreRef.current) return;
+  // Scroll on new committed messages (not streaming deltas) or when becoming active
+  useLayoutEffect(() => {
+    if (!active || isLoadingMoreRef.current) return;
     if (shouldInstantScrollRef.current) {
       scrollToBottom();
       shouldInstantScrollRef.current = false;
     } else if (stickyRef.current) {
       scrollToBottom();
     }
-  }, [messages.length, scrollToBottom]);
+  }, [active, messages.length, scrollToBottom]);
 
   // Throttled scroll during streaming — keep up with output without
   // fighting the user's scroll position.  Only fires when sticky.
   useEffect(() => {
-    if (!streaming || !stickyRef.current || isLoadingMoreRef.current) return;
+    if (!active || !streaming || !stickyRef.current || isLoadingMoreRef.current) return;
     const now = Date.now();
     if (now - lastAutoScrollRef.current < 300) return; // throttle to ~3 Hz
     scrollToBottom();
-  }, [streaming, scrollToBottom]);
+  }, [active, streaming, scrollToBottom]);
 
   // Preserve scroll position after revealing older messages
   useLayoutEffect(() => {
-    if (!isLoadingMoreRef.current) return;
+    if (!active || !isLoadingMoreRef.current) return;
     const el = messagesContainerRef.current;
     if (el) {
       el.scrollTop = el.scrollHeight - prevScrollHeightRef.current;
     }
     isLoadingMoreRef.current = false;
-  }, [visibleCount]);
+  }, [active, visibleCount]);
 
   // Handle scroll for loading more / sticky tracking
   const handleScroll = useCallback(() => {
     const el = messagesContainerRef.current;
-    if (!el || isLoadingMoreRef.current) return;
+    if (!active || !el || isLoadingMoreRef.current) return;
+    if (el.clientHeight === 0 && el.scrollHeight === 0) return;
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
     stickyRef.current = distanceFromBottom < 30;
     setShowScrollBtn(distanceFromBottom > 150);
@@ -156,7 +258,7 @@ const ChatPageInner = observer(function ChatPageInner() {
         session.setVisibleCount(newCount);
       }
     }
-  }, [visibleCount, messages.length, allFetched, controller, session]);
+  }, [active, visibleCount, messages.length, allFetched, controller, session]);
 
   // --- Handlers ---
 
@@ -184,7 +286,7 @@ const ChatPageInner = observer(function ChatPageInner() {
   );
 
   useEffect(() => {
-    if (onboarding.pendingWizard !== "chat-diagnosis") return;
+    if (!active || onboarding.pendingWizard !== "chat-diagnosis") return;
     const defaultPrompt =
       examples.storeDiagnosis.prompts[0]?.prompt ??
       t("onboardingModules.chatDiagCheckupPrompt", {
@@ -192,6 +294,7 @@ const ChatPageInner = observer(function ChatPageInner() {
       });
     triggerStoreDiagnosisPrompt(defaultPrompt);
   }, [
+    active,
     examples.storeDiagnosis.prompts,
     examples.storeDiagnosis.shopName,
     onboarding.pendingWizard,
@@ -215,24 +318,44 @@ const ChatPageInner = observer(function ChatPageInner() {
 
   function handleRunProfileChange(profileId: string) {
     session.setSelectedRunProfileId(profileId);
-    controller.pushRunProfileToScope(profileId, store.activeSessionKey, runProfiles);
+    controller.pushRunProfileToScope(profileId, store.activeSessionKey, entityStore.allRunProfiles);
   }
 
   // --- Derived render state ---
-  const visibleMessages = messages.slice(Math.max(0, messages.length - visibleCount));
-  const showHistoryEnd = allFetched && visibleCount >= messages.length && messages.length > 0;
-  const totalTokens = session.totalTokens;
-  const contextWindow = session.contextTokens ?? null;
-  const sessionsWithRecipientAliases = entityStore.sessionTabsWithRecipientAliases(
-    store.sessionList,
-  );
+  let messageListProps: ChatMessageListProps | null = frozenMessageListPropsRef.current;
+  if (active) {
+    if (messages.length === 0 && streaming === null) {
+      messageListProps = null;
+      frozenMessageListPropsRef.current = null;
+    } else {
+      const visibleMessages = messages.slice(Math.max(0, messages.length - visibleCount));
+      const showHistoryEnd = allFetched && visibleCount >= messages.length && messages.length > 0;
+      messageListProps = {
+        visibleMessages,
+        streaming,
+        runId,
+        externalPending,
+        displayPhase,
+        displayToolName,
+        isRunActive,
+        showAgentEvents,
+        preserveToolEvents,
+        collapseMessages,
+        showHistoryEnd,
+        messagesContainerRef,
+        messagesEndRef,
+        onScroll: handleScroll,
+      };
+      frozenMessageListPropsRef.current = messageListProps;
+    }
+  }
 
   return (
     <div className="chat-container" data-tutorial-id="chat-page">
       <SessionTabBar
         sessions={sessionsWithRecipientAliases}
-        activeSessionKey={store.activeSessionKey}
-        unreadKeys={store.unreadKeys}
+        activeSessionKey={activeSessionKey}
+        unreadKeys={unreadKeys}
         onSwitchSession={(key) => controller.switchSession(key)}
         onNewChat={() => controller.createNewChat()}
         onArchiveSession={(key) => controller.archiveSession(key)}
@@ -241,27 +364,12 @@ const ChatPageInner = observer(function ChatPageInner() {
         onReorderSession={(from, to) => controller.reorderSessions(from, to)}
       />
       <div className="chat-main-panel" data-tutorial-id="chat-messages">
-        {messages.length === 0 && !streaming ? (
+        {!hasActivated ? null : messageListProps === null ? (
           <div className="chat-empty">
             <div>{t("chat.emptyState")}</div>
           </div>
         ) : (
-          <ChatMessageList
-            visibleMessages={visibleMessages}
-            streaming={streaming}
-            runId={runId}
-            externalPending={runState.externalPending}
-            displayPhase={runState.displayPhase}
-            displayToolName={runState.displayToolName}
-            isRunActive={runState.isActive}
-            showAgentEvents={showAgentEvents}
-            preserveToolEvents={preserveToolEvents}
-            collapseMessages={collapseMessages}
-            showHistoryEnd={showHistoryEnd}
-            messagesContainerRef={messagesContainerRef}
-            messagesEndRef={messagesEndRef}
-            onScroll={handleScroll}
-          />
+          <MemoizedChatMessageList {...messageListProps} />
         )}
         {showScrollBtn && (
           <button className="chat-scroll-bottom" onClick={scrollToBottom}>
@@ -293,25 +401,27 @@ const ChatPageInner = observer(function ChatPageInner() {
           }}
         />
 
-        <ChatStatusBar
-          connectionState={connectionState}
-          agentName={agentName}
-          thinkingLevel={session.thinkingLevel}
-          onThinkingLevelChange={(level) => session.setThinkingLevel(level)}
-          totalTokens={totalTokens}
-          contextWindow={contextWindow}
-          selectedRunProfileId={selectedRunProfileId}
-          onRunProfileChange={handleRunProfileChange}
-          onReset={handleReset}
-        />
+        {active && (
+          <ChatStatusBar
+            connectionState={connectionState}
+            agentName={agentName}
+            thinkingLevel={session.thinkingLevel}
+            onThinkingLevelChange={(level) => session.setThinkingLevel(level)}
+            totalTokens={totalTokens}
+            contextWindow={contextWindow}
+            selectedRunProfileId={selectedRunProfileId}
+            onRunProfileChange={handleRunProfileChange}
+            onReset={handleReset}
+          />
+        )}
 
         <ChatInputArea
           draft={draft}
           pendingImages={pendingImages}
           isStreaming={isStreaming}
-          canAbort={runState.canAbort}
+          canAbort={canAbort}
           connectionState={connectionState as "connecting" | "connected" | "disconnected"}
-          hasProviderKeys={entityStore.providerKeys.length > 0}
+          hasProviderKeys={hasProviderKeys}
           onDraftChange={(text) => session.setDraft(text)}
           onPendingImagesChange={(imgs) => session.setPendingImages(imgs)}
           onSend={handleSend}
