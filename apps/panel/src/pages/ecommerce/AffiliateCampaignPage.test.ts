@@ -1118,6 +1118,12 @@ describe("Creator-list Campaigns (ADR-106)", () => {
     expect(
       campaignErrorMessage(new Error("CAMPAIGN_CREATOR_LIST_USERNAME_INVALID: rows 3,7,12"), t),
     ).toBe('ecommerce.affiliateCampaign.creatorList.errors.usernameInvalid|{"rows":"3,7,12"}');
+    expect(
+      campaignErrorMessage(
+        new Error("CAMPAIGN_CREATOR_LIST_OVER_BD_LIMIT: 1101 distinct usernames, the limit is 300"),
+        t,
+      ),
+    ).toBe('ecommerce.affiliateCampaign.creatorList.errors.overBdLimit|{"count":"1101","max":"300"}');
   });
 });
 

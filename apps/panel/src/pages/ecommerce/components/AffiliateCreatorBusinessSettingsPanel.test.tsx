@@ -47,6 +47,7 @@ function settings(overrides: Record<string, unknown> = {}) {
     bdDailyOutreachLimit: null,
     bdShopDailyOutreachLimit: null,
     creatorListDailyOutreachLimit: null,
+    bdCreatorListMaxCreators: null,
     ...overrides,
   };
 }
@@ -725,6 +726,21 @@ it("saves the per-shop BD limit on its own", async () => {
   expect(onResult).toHaveBeenCalledOnce();
   expect(workspace.operationalSettings?.bdDailyOutreachLimit).toBeNull();
   expect(bdShopLimitInput().value).toBe("30");
+});
+
+it("saves the BD list size cap and rejects values over 5000", async () => {
+  const onResult = vi.fn();
+  renderPanel([limitsMock({ bdCreatorListMaxCreators: 300 }, onResult)]);
+  const input = screen.getByRole("spinbutton", {
+    name: "BD 用 Excel 上传名单的推广计划：每张名单最多达人数",
+  }) as HTMLInputElement;
+  fireEvent.change(input, { target: { value: "5001" } });
+  expect(saveButton().disabled).toBe(true);
+  expect(screen.getByText("留空表示不限制，或填写 1–5000 之间的整数")).toBeTruthy();
+  fireEvent.change(input, { target: { value: "300" } });
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(workspace.operationalSettings?.bdCreatorListMaxCreators).toBe(300));
+  expect(onResult).toHaveBeenCalledOnce();
 });
 
 it("sends null for a cleared limit so it becomes unlimited again", async () => {

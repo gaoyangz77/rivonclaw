@@ -4372,6 +4372,8 @@ export interface AffiliateOperationalSettings {
   autoReleaseOnSampleRejection: Scalars["Boolean"]["output"];
   /** The seller's own window, in days (0–30), in which a new Sample Application from a Business Developer's own Campaign assigns the Creator to that Business Developer. Null while the default applies; 0 means off. */
   bdCampaignSampleAssignmentDays?: Maybe<Scalars["Int"]["output"]>;
+  /** ADR-124: the most distinct Creators one list may hold on a Creator-list Campaign created by a Business Developer (1–5000), checked whenever that list is written. Null means no seller limit. Campaigns created by the seller account or an admin are never limited by it. */
+  bdCreatorListMaxCreators?: Maybe<Scalars["Int"]["output"]>;
   /** ADR-124: the most Creators one Business Developer may reach per shop-local day, over every Campaign that Business Developer created (1–10000). Null means unlimited. Campaigns created by the seller account or an admin are never limited. */
   bdDailyOutreachLimit?: Maybe<Scalars["Int"]["output"]>;
   /** ADR-124: the most Creators one Business Developer may reach per shop-local day in one shop (1–10000), over the Campaigns they created there, alongside bdDailyOutreachLimit. Null means unlimited. */
@@ -18792,6 +18794,8 @@ export interface SetAffiliateCreatorBusinessSettingsInput {
   autoReleaseOnSampleRejection: Scalars["Boolean"]["input"];
   /** Absent leaves the stored window unchanged; null restores the default of 7 days; an integer from 0 to 30 sets it (0 turns the rule off). */
   bdCampaignSampleAssignmentDays?: InputMaybe<Scalars["Int"]["input"]>;
+  /** ADR-124. Absent leaves the stored limit unchanged; null removes it (no seller limit); an integer from 1 to 5000 sets it. */
+  bdCreatorListMaxCreators?: InputMaybe<Scalars["Int"]["input"]>;
   /** ADR-124. Absent leaves the stored limit unchanged; null removes it (unlimited); an integer from 1 to 10000 sets it. */
   bdDailyOutreachLimit?: InputMaybe<Scalars["Int"]["input"]>;
   /** ADR-124. Absent leaves the stored limit unchanged; null removes it (unlimited); an integer from 1 to 10000 sets it. */

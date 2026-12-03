@@ -180,6 +180,8 @@ export const AffiliateOperationalSettingsModel = types.model("AffiliateOperation
   bdShopDailyOutreachLimit: types.maybeNull(types.integer),
   // Per BD-created Creator-list Campaign cap on Creators reached per day.
   creatorListDailyOutreachLimit: types.maybeNull(types.integer),
+  // Seller cap on distinct Creators in one list of a BD-created Creator-list Campaign.
+  bdCreatorListMaxCreators: types.maybeNull(types.integer),
   id: types.identifier,
   userId: types.string,
   onboardingCompletedAt: types.maybeNull(types.string),

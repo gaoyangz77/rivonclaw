@@ -81,6 +81,7 @@ const en = {
     required: "Upload a creator list before continuing.",
     tooLarge: "The creator list is too large. A list can hold at most 5,000 usernames.",
     usernameInvalid: "Some usernames are not valid: {{rows}}",
+    overBdLimit: "The list has {{count}} creators, over the seller's limit of {{max}} per list for BDs. Shorten the list and upload it again.",
     notAllowed:
       "A creator list can only be used when the campaign is created with the creator list strategy.",
     sourceImmutable: "How creators are chosen cannot be changed after the campaign is created.",
@@ -164,6 +165,7 @@ const zh: CreatorListCopy = {
     required: "请先上传达人名单再继续。",
     tooLarge: "达人名单过大，名单最多 5,000 个用户名。",
     usernameInvalid: "部分用户名无效：{{rows}}",
+    overBdLimit: "名单有 {{count}} 位达人，超过了卖家设置的 BD 每张名单最多 {{max}} 人。请删减后重新上传。",
     notAllowed: "只有以达人名单方式创建的计划才能使用达人名单。",
     sourceImmutable: "计划创建后，不能更改达人的选择方式。",
   },
@@ -252,6 +254,7 @@ const de: CreatorListCopy = {
     tooLarge:
       "Die Creator-Liste ist zu groß. Eine Liste kann höchstens 5.000 Benutzernamen enthalten.",
     usernameInvalid: "Einige Benutzernamen sind ungültig: {{rows}}",
+    overBdLimit: "Die Liste enthält {{count}} Creator und überschreitet das vom Verkäufer festgelegte Limit von {{max}} pro Liste für BDs. Kürze die Liste und lade sie erneut hoch.",
     notAllowed:
       "Eine Creator-Liste kann nur verwendet werden, wenn die Kampagne mit der Strategie „Creator-Liste“ erstellt wird.",
     sourceImmutable:
@@ -340,6 +343,7 @@ const es: CreatorListCopy = {
     tooLarge:
       "La lista de creadores es demasiado grande. Una lista admite como máximo 5.000 nombres de usuario.",
     usernameInvalid: "Algunos nombres de usuario no son válidos: {{rows}}",
+    overBdLimit: "La lista tiene {{count}} creadores y supera el límite de {{max}} por lista que el vendedor fijó para los BD. Acorta la lista y vuelve a subirla.",
     notAllowed:
       "Una lista de creadores solo se puede usar cuando la campaña se crea con la estrategia de lista de creadores.",
     sourceImmutable:
@@ -429,6 +433,7 @@ const fr: CreatorListCopy = {
     tooLarge:
       "La liste de créateurs est trop volumineuse. Une liste peut contenir au plus 5 000 noms d’utilisateur.",
     usernameInvalid: "Certains noms d’utilisateur ne sont pas valides : {{rows}}",
+    overBdLimit: "La liste contient {{count}} créateurs, au-delà de la limite de {{max}} par liste fixée par le vendeur pour les BD. Raccourcissez la liste et importez-la de nouveau.",
     notAllowed:
       "Une liste de créateurs ne peut être utilisée que si la campagne est créée avec la stratégie de liste de créateurs.",
     sourceImmutable:
@@ -516,6 +521,7 @@ const id: CreatorListCopy = {
     required: "Unggah daftar kreator sebelum melanjutkan.",
     tooLarge: "Daftar kreator terlalu besar. Satu daftar maksimal berisi 5.000 username.",
     usernameInvalid: "Beberapa username tidak valid: {{rows}}",
+    overBdLimit: "Daftar berisi {{count}} kreator, melebihi batas {{max}} per daftar yang ditetapkan penjual untuk BD. Kurangi daftar lalu unggah ulang.",
     notAllowed:
       "Daftar kreator hanya dapat digunakan jika kampanye dibuat dengan strategi daftar kreator.",
     sourceImmutable: "Cara memilih kreator tidak dapat diubah setelah kampanye dibuat.",
@@ -604,6 +610,7 @@ const it: CreatorListCopy = {
     tooLarge:
       "L’elenco creator è troppo grande. Un elenco può contenere al massimo 5.000 nomi utente.",
     usernameInvalid: "Alcuni nomi utente non sono validi: {{rows}}",
+    overBdLimit: "La lista contiene {{count}} creator e supera il limite di {{max}} per lista fissato dal venditore per i BD. Accorcia la lista e caricala di nuovo.",
     notAllowed:
       "Un elenco creator può essere usato solo se la campagna è creata con la strategia elenco creator.",
     sourceImmutable:
@@ -689,6 +696,7 @@ const th: CreatorListCopy = {
     required: "กรุณาอัปโหลดรายชื่อครีเอเตอร์ก่อนดำเนินการต่อ",
     tooLarge: "รายชื่อครีเอเตอร์ใหญ่เกินไป รายชื่อใส่ได้สูงสุด 5,000 ชื่อผู้ใช้",
     usernameInvalid: "ชื่อผู้ใช้บางรายการไม่ถูกต้อง: {{rows}}",
+    overBdLimit: "รายชื่อมีครีเอเตอร์ {{count}} คน เกินขีดจำกัด {{max}} คนต่อรายชื่อที่ผู้ขายกำหนดสำหรับ BD โปรดลดรายชื่อแล้วอัปโหลดใหม่",
     notAllowed: "ใช้รายชื่อครีเอเตอร์ได้เฉพาะเมื่อสร้างแคมเปญด้วยกลยุทธ์รายชื่อครีเอเตอร์เท่านั้น",
     sourceImmutable: "ไม่สามารถเปลี่ยนวิธีเลือกครีเอเตอร์ได้หลังจากสร้างแคมเปญแล้ว",
   },

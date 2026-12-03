@@ -161,3 +161,11 @@ export function creatorListUsernamesToWrite(draft: CreatorListDraft): string[] |
 export function creatorListInvalidRowsFromMessage(message: string): string {
   return /rows\s+([\d,\s]+)/.exec(message)?.[1]?.trim().replace(/,\s*$/, "") ?? "";
 }
+
+/** The list size and the seller's BD limit named by a CAMPAIGN_CREATOR_LIST_OVER_BD_LIMIT rejection. */
+export function creatorListOverBdLimitFromMessage(message: string): { count: string; max: string } {
+  return {
+    count: /(\d+) distinct usernames/.exec(message)?.[1] ?? "",
+    max: /the limit is (\d+)/.exec(message)?.[1] ?? "",
+  };
+}

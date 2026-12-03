@@ -49,13 +49,17 @@ const CAMPAIGN_NAME_TEMPLATE_MAX_LENGTH = 200;
 // ADR-124: the Backend accepts 1..10000 for a daily outreach limit; empty means unlimited.
 const OUTREACH_LIMIT_MIN = 1;
 const OUTREACH_LIMIT_MAX = 10000;
+// A BD's list can never exceed the hard cap every Creator list has.
+const BD_CREATOR_LIST_MAX_CREATORS_MAX = 5000;
 
 // An empty field is "unlimited" (null); anything else must be a whole number in range.
-function parseOutreachLimit(text: string): { valid: boolean; value: number | null } {
+function parseOutreachLimit(
+  text: string,
+  max: number = OUTREACH_LIMIT_MAX,
+): { valid: boolean; value: number | null } {
   if (text.trim() === "") return { valid: true, value: null };
   const value = Number(text);
-  const valid =
-    Number.isInteger(value) && value >= OUTREACH_LIMIT_MIN && value <= OUTREACH_LIMIT_MAX;
+  const valid = Number.isInteger(value) && value >= OUTREACH_LIMIT_MIN && value <= max;
   return { valid, value: valid ? value : null };
 }
 
@@ -142,21 +146,28 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
     const persistedBdLimit = settings?.bdDailyOutreachLimit ?? null;
     const persistedListLimit = settings?.creatorListDailyOutreachLimit ?? null;
     const persistedBdShopLimit = settings?.bdShopDailyOutreachLimit ?? null;
+    const persistedListMax = settings?.bdCreatorListMaxCreators ?? null;
     const [bdLimitDraft, setBdLimitDraft] = useState<string | null>(null);
     const [listLimitDraft, setListLimitDraft] = useState<string | null>(null);
     const [bdShopLimitDraft, setBdShopLimitDraft] = useState<string | null>(null);
+    const [listMaxDraft, setListMaxDraft] = useState<string | null>(null);
     const bdLimitText = bdLimitDraft ?? String(persistedBdLimit ?? "");
     const listLimitText = listLimitDraft ?? String(persistedListLimit ?? "");
     const bdShopLimitText = bdShopLimitDraft ?? String(persistedBdShopLimit ?? "");
+    const listMaxText = listMaxDraft ?? String(persistedListMax ?? "");
     const bdLimit = parseOutreachLimit(bdLimitText);
     const listLimit = parseOutreachLimit(listLimitText);
     const bdShopLimit = parseOutreachLimit(bdShopLimitText);
+    const listMax = parseOutreachLimit(listMaxText, BD_CREATOR_LIST_MAX_CREATORS_MAX);
     const bdLimitDirty = bdLimitDraft != null && bdLimit.valid && bdLimit.value !== persistedBdLimit;
     const listLimitDirty =
       listLimitDraft != null && listLimit.valid && listLimit.value !== persistedListLimit;
     const bdShopLimitDirty =
       bdShopLimitDraft != null && bdShopLimit.valid && bdShopLimit.value !== persistedBdShopLimit;
-    const limitsInvalid = !bdLimit.valid || !listLimit.valid || !bdShopLimit.valid;
+    const listMaxDirty =
+      listMaxDraft != null && listMax.valid && listMax.value !== persistedListMax;
+    const limitsInvalid =
+      !bdLimit.valid || !listLimit.valid || !bdShopLimit.valid || !listMax.valid;
     const dirty =
       rulesDirty ||
       triggersDirty ||
@@ -164,7 +175,8 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
       nameTemplateDirty ||
       bdLimitDirty ||
       bdShopLimitDirty ||
-      listLimitDirty;
+      listLimitDirty ||
+      listMaxDirty;
     const [saveSettings, { loading: saving }] = useMutation<
       { setAffiliateCreatorBusinessSettings: GQL.AffiliateOperationalSettings },
       { input: GQL.SetAffiliateCreatorBusinessSettingsInput }
@@ -202,6 +214,7 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
               ...(bdLimitDirty ? { bdDailyOutreachLimit: bdLimit.value } : {}),
               ...(bdShopLimitDirty ? { bdShopDailyOutreachLimit: bdShopLimit.value } : {}),
               ...(listLimitDirty ? { creatorListDailyOutreachLimit: listLimit.value } : {}),
+              ...(listMaxDirty ? { bdCreatorListMaxCreators: listMax.value } : {}),
             },
           },
         });
@@ -219,6 +232,7 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
         setNameTemplateDraft(null);
         setBdLimitDraft(null);
         setBdShopLimitDraft(null);
+        setListMaxDraft(null);
         setListLimitDraft(null);
         showToast(t("ecommerce.affiliateTeam.creatorBusiness.saved"), "success");
       } catch {
@@ -503,6 +517,25 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
               value={listLimitText}
               disabled={!loaded || saving}
               onChange={(event) => setListLimitDraft(event.target.value)}
+            />
+            <TkField
+              className="affiliate-creator-business-limit-input"
+              type="number"
+              inputMode="numeric"
+              min={OUTREACH_LIMIT_MIN}
+              max={BD_CREATOR_LIST_MAX_CREATORS_MAX}
+              step={1}
+              label={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListMax")}
+              hint={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListMaxHint")}
+              placeholder={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.unlimited")}
+              error={
+                loaded && !listMax.valid
+                  ? t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListMaxInvalid")
+                  : undefined
+              }
+              value={listMaxText}
+              disabled={!loaded || saving}
+              onChange={(event) => setListMaxDraft(event.target.value)}
             />
           </TkFormGroup>
           <TkFormGroup

@@ -92,6 +92,7 @@ import {
   creatorListConfirmedCount,
   creatorListDraftAllowsContinue,
   creatorListInvalidRowsFromMessage,
+  creatorListOverBdLimitFromMessage,
   creatorListUsernamesToWrite,
 } from "./affiliate-campaign-creator-list.js";
 import {
@@ -6507,6 +6508,7 @@ export const CAMPAIGN_ERROR_MESSAGE_KEYS: ReadonlyArray<readonly [string, string
   ["CAMPAIGN_CREATOR_LIST_REQUIRED", "creatorList.errors.required"],
   ["CAMPAIGN_STRATEGY_NOT_ALLOWED", "errors.strategyNotAllowed"],
   ["CAMPAIGN_CREATOR_LIST_TOO_LARGE", "creatorList.errors.tooLarge"],
+  ["CAMPAIGN_CREATOR_LIST_OVER_BD_LIMIT", "creatorList.errors.overBdLimit"],
   ["CAMPAIGN_CREATOR_LIST_USERNAME_INVALID", "creatorList.errors.usernameInvalid"],
   ["CAMPAIGN_CREATOR_LIST_NOT_ALLOWED", "creatorList.errors.notAllowed"],
   ["CAMPAIGN_CREATOR_SOURCE_IMMUTABLE", "creatorList.errors.sourceImmutable"],
@@ -6570,10 +6572,15 @@ export function campaignErrorMessage(
   const raw = error instanceof Error ? error.message : String(error);
   const match = CAMPAIGN_ERROR_MESSAGE_KEYS.find(([pattern]) => raw.includes(pattern));
   const key = `ecommerce.affiliateCampaign.${match ? match[1] : "errors.generic"}`;
-  // The Backend names the rejected spreadsheet rows; the seller needs them to fix the file.
-  return match?.[0] === "CAMPAIGN_CREATOR_LIST_USERNAME_INVALID"
-    ? t(key, { rows: creatorListInvalidRowsFromMessage(raw) })
-    : t(key);
+  // The Backend names the rejected spreadsheet rows, or the list size against the seller's limit;
+  // the person needs them to fix the file.
+  if (match?.[0] === "CAMPAIGN_CREATOR_LIST_USERNAME_INVALID") {
+    return t(key, { rows: creatorListInvalidRowsFromMessage(raw) });
+  }
+  if (match?.[0] === "CAMPAIGN_CREATOR_LIST_OVER_BD_LIMIT") {
+    return t(key, creatorListOverBdLimitFromMessage(raw));
+  }
+  return t(key);
 }
 
 function searchPlanGenerationErrorMessage(
