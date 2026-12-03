@@ -4372,6 +4372,8 @@ export interface AffiliateOperationalSettings {
   bdCampaignSampleAssignmentDays?: Maybe<Scalars["Int"]["output"]>;
   /** ADR-124: the most Creators one Business Developer may reach per shop-local day, over every Campaign that Business Developer created (1–10000). Null means unlimited. Campaigns created by the seller account or an admin are never limited. */
   bdDailyOutreachLimit?: Maybe<Scalars["Int"]["output"]>;
+  /** ADR-124: the most Creators one Business Developer may reach per shop-local day in one shop (1–10000), over the Campaigns they created there, alongside bdDailyOutreachLimit. Null means unlimited. */
+  bdShopDailyOutreachLimit?: Maybe<Scalars["Int"]["output"]>;
   /** ADR-120: the seller-wide default name template of a new or copied Campaign, over {{bd_name}}, {{bd_english_name}}, {{product_id}}, {{date:…}} and {{sequence}}. An empty string means off. */
   campaignNameTemplate: Scalars["String"]["output"];
   /** True when the seller chose their own selection of assignment scenarios; false while the defaults apply. */
@@ -18790,6 +18792,8 @@ export interface SetAffiliateCreatorBusinessSettingsInput {
   bdCampaignSampleAssignmentDays?: InputMaybe<Scalars["Int"]["input"]>;
   /** ADR-124. Absent leaves the stored limit unchanged; null removes it (unlimited); an integer from 1 to 10000 sets it. */
   bdDailyOutreachLimit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** ADR-124. Absent leaves the stored limit unchanged; null removes it (unlimited); an integer from 1 to 10000 sets it. */
+  bdShopDailyOutreachLimit?: InputMaybe<Scalars["Int"]["input"]>;
   /** Absent or null leaves the stored template unchanged; an empty string turns it off; otherwise a template of at most 200 characters over the known {{variables}} (ADR-120). */
   campaignNameTemplate?: InputMaybe<Scalars["String"]["input"]>;
   /** Absent leaves the stored selection unchanged; null restores the defaults; a list sets exactly those scenarios (an empty list means never assign automatically). */

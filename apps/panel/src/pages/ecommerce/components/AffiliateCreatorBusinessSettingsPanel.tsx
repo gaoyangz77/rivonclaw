@@ -141,22 +141,29 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
     // ADR-124: daily outreach limits on BD-created Campaigns; null means unlimited.
     const persistedBdLimit = settings?.bdDailyOutreachLimit ?? null;
     const persistedListLimit = settings?.creatorListDailyOutreachLimit ?? null;
+    const persistedBdShopLimit = settings?.bdShopDailyOutreachLimit ?? null;
     const [bdLimitDraft, setBdLimitDraft] = useState<string | null>(null);
     const [listLimitDraft, setListLimitDraft] = useState<string | null>(null);
+    const [bdShopLimitDraft, setBdShopLimitDraft] = useState<string | null>(null);
     const bdLimitText = bdLimitDraft ?? String(persistedBdLimit ?? "");
     const listLimitText = listLimitDraft ?? String(persistedListLimit ?? "");
+    const bdShopLimitText = bdShopLimitDraft ?? String(persistedBdShopLimit ?? "");
     const bdLimit = parseOutreachLimit(bdLimitText);
     const listLimit = parseOutreachLimit(listLimitText);
+    const bdShopLimit = parseOutreachLimit(bdShopLimitText);
     const bdLimitDirty = bdLimitDraft != null && bdLimit.valid && bdLimit.value !== persistedBdLimit;
     const listLimitDirty =
       listLimitDraft != null && listLimit.valid && listLimit.value !== persistedListLimit;
-    const limitsInvalid = !bdLimit.valid || !listLimit.valid;
+    const bdShopLimitDirty =
+      bdShopLimitDraft != null && bdShopLimit.valid && bdShopLimit.value !== persistedBdShopLimit;
+    const limitsInvalid = !bdLimit.valid || !listLimit.valid || !bdShopLimit.valid;
     const dirty =
       rulesDirty ||
       triggersDirty ||
       bdCampaignDaysDirty ||
       nameTemplateDirty ||
       bdLimitDirty ||
+      bdShopLimitDirty ||
       listLimitDirty;
     const [saveSettings, { loading: saving }] = useMutation<
       { setAffiliateCreatorBusinessSettings: GQL.AffiliateOperationalSettings },
@@ -193,6 +200,7 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
               ...(nameTemplateDirty ? { campaignNameTemplate: nameTemplate } : {}),
               // Absent leaves a stored limit unchanged; null clears it to unlimited.
               ...(bdLimitDirty ? { bdDailyOutreachLimit: bdLimit.value } : {}),
+              ...(bdShopLimitDirty ? { bdShopDailyOutreachLimit: bdShopLimit.value } : {}),
               ...(listLimitDirty ? { creatorListDailyOutreachLimit: listLimit.value } : {}),
             },
           },
@@ -210,6 +218,7 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
         setBdCampaignDaysDraft(null);
         setNameTemplateDraft(null);
         setBdLimitDraft(null);
+        setBdShopLimitDraft(null);
         setListLimitDraft(null);
         showToast(t("ecommerce.affiliateTeam.creatorBusiness.saved"), "success");
       } catch {
@@ -454,6 +463,25 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
               value={bdLimitText}
               disabled={!loaded || saving}
               onChange={(event) => setBdLimitDraft(event.target.value)}
+            />
+            <TkField
+              className="affiliate-creator-business-limit-input"
+              type="number"
+              inputMode="numeric"
+              min={OUTREACH_LIMIT_MIN}
+              max={OUTREACH_LIMIT_MAX}
+              step={1}
+              label={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.bdShopDaily")}
+              hint={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.bdShopDailyHint")}
+              placeholder={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.unlimited")}
+              error={
+                loaded && !bdShopLimit.valid
+                  ? t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.invalid")
+                  : undefined
+              }
+              value={bdShopLimitText}
+              disabled={!loaded || saving}
+              onChange={(event) => setBdShopLimitDraft(event.target.value)}
             />
             <TkField
               className="affiliate-creator-business-limit-input"

@@ -5582,6 +5582,7 @@ export const AFFILIATE_OPERATIONAL_SETTINGS_QUERY = gql`
       effectiveBdCampaignSampleAssignmentDays
       campaignNameTemplate
       bdDailyOutreachLimit
+      bdShopDailyOutreachLimit
       creatorListDailyOutreachLimit
       onboardingCompletedAt
     }
@@ -5603,6 +5604,7 @@ export const SET_AFFILIATE_UNREPLIED_MESSAGE_LOOKBACK_MUTATION = gql`
       effectiveBdCampaignSampleAssignmentDays
       campaignNameTemplate
       bdDailyOutreachLimit
+      bdShopDailyOutreachLimit
       creatorListDailyOutreachLimit
       onboardingCompletedAt
     }
@@ -5624,6 +5626,7 @@ export const SET_AFFILIATE_CREATOR_BUSINESS_SETTINGS_MUTATION = gql`
       effectiveBdCampaignSampleAssignmentDays
       campaignNameTemplate
       bdDailyOutreachLimit
+      bdShopDailyOutreachLimit
       creatorListDailyOutreachLimit
       onboardingCompletedAt
     }
@@ -5903,6 +5906,7 @@ export const COMPLETE_AFFILIATE_OPERATIONAL_ONBOARDING_MUTATION = gql`
       effectiveBdCampaignSampleAssignmentDays
       campaignNameTemplate
       bdDailyOutreachLimit
+      bdShopDailyOutreachLimit
       creatorListDailyOutreachLimit
       onboardingCompletedAt
     }

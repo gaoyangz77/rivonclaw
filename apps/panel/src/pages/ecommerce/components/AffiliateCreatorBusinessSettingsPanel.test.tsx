@@ -45,6 +45,7 @@ function settings(overrides: Record<string, unknown> = {}) {
     effectiveBdCampaignSampleAssignmentDays: 7,
     campaignNameTemplate: "",
     bdDailyOutreachLimit: null,
+    bdShopDailyOutreachLimit: null,
     creatorListDailyOutreachLimit: null,
     ...overrides,
   };
@@ -660,6 +661,10 @@ it("leaves the template out of a save that did not change it", async () => {
 // ADR-124: the two daily outreach limits.
 const bdLimitInput = () =>
   screen.getByRole("spinbutton", { name: "每个 BD 每天可发出的定邀达人数量上限" }) as HTMLInputElement;
+const bdShopLimitInput = () =>
+  screen.getByRole("spinbutton", {
+    name: "每个 BD 在每个店铺每天可发出的定邀达人数量上限",
+  }) as HTMLInputElement;
 const listLimitInput = () =>
   screen.getByRole("spinbutton", {
     name: "BD 用 Excel 上传名单的推广计划：每个推广计划每天最多触达的达人数",
@@ -708,6 +713,18 @@ it("saves a limit and leaves the untouched one out of the input", async () => {
   expect(workspace.operationalSettings?.creatorListDailyOutreachLimit).toBeNull();
   expect(bdLimitInput().value).toBe("50");
   expect(saveButton().disabled).toBe(true);
+});
+
+it("saves the per-shop BD limit on its own", async () => {
+  const onResult = vi.fn();
+  renderPanel([limitsMock({ bdShopDailyOutreachLimit: 30 }, onResult)]);
+  expect(bdShopLimitInput().value).toBe("");
+  fireEvent.change(bdShopLimitInput(), { target: { value: "30" } });
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(workspace.operationalSettings?.bdShopDailyOutreachLimit).toBe(30));
+  expect(onResult).toHaveBeenCalledOnce();
+  expect(workspace.operationalSettings?.bdDailyOutreachLimit).toBeNull();
+  expect(bdShopLimitInput().value).toBe("30");
 });
 
 it("sends null for a cleared limit so it becomes unlimited again", async () => {
