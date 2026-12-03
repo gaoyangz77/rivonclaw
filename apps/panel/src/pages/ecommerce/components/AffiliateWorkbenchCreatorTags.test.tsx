@@ -53,7 +53,7 @@ function sampleRow(index: number) {
     creatorAvatarUrl: null,
     shopName: "Shop",
     productTitle: "Product",
-    businessDeveloperName: null,
+    businessDeveloperName: null, sourceCampaignId: null, sourceCampaignName: null, sourceBusinessDeveloperId: null, sourceBusinessDeveloperName: null,
     protected: false,
     humanOnly: false,
     ...TAG_FIXTURES[index],

@@ -6005,6 +6005,8 @@ export interface AffiliateWorkbenchSamplePageInput {
   sortBy?: InputMaybe<AffiliateWorkbenchSampleSortKey>;
   /** Order the page by Sample application time. ASC, the default, returns the oldest application first; DESC returns the newest first. A cursor is bound to the order that minted it. */
   sortOrder?: InputMaybe<EcomSortOrder>;
+  /** Restrict the page and its counts to Sample Applications attributed (ADR-117) to a Campaign created by this Business Developer, whoever owns the Creator now. Unlike businessDeveloperId this filters on the source Campaign's creator. Combines with every other filter; a Business Developer with no Campaigns matches nothing. A cursor is bound to it. */
+  sourceBusinessDeveloperId?: InputMaybe<Scalars["ID"]["input"]>;
   /** Filter by the manual-workbench Sample view. Omit for the legacy pending-review view. */
   statusFilter?: InputMaybe<AffiliateWorkbenchSampleStatusFilter>;
   /** Only public Creator Relationships. Mutually exclusive with businessDeveloperId. */
@@ -6036,6 +6038,12 @@ export interface AffiliateWorkbenchSampleRow {
   /** Highest sample tier across every shop state of this Creator, derived at read time and never stored. Null means no rung has been reached anywhere, which is not the lowest rung. */
   sampleTier?: Maybe<CreatorSampleTier>;
   shopName?: Maybe<Scalars["String"]["output"]>;
+  /** The Business Developer who created the source Campaign. Null when the Campaign was created by the seller or an admin, or there is no source Campaign. */
+  sourceBusinessDeveloperId?: Maybe<Scalars["ID"]["output"]>;
+  sourceBusinessDeveloperName?: Maybe<Scalars["String"]["output"]>;
+  /** The Campaign of ours that brought the Creator in (ADR-117). Null when the application was not attributed to a Campaign, predates the attribution mark, or its Campaign no longer exists. */
+  sourceCampaignId?: Maybe<Scalars["ID"]["output"]>;
+  sourceCampaignName?: Maybe<Scalars["String"]["output"]>;
   /** Backend-defined, seller-overridable tags attached to this Creator relationship. Never shop-scoped. */
   systemTags: Array<AffiliateCreatorSystemTag>;
   viewerCanPerformDailyOperations: Scalars["Boolean"]["output"];

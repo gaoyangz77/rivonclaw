@@ -33,7 +33,7 @@ function sampleRow(
     creatorAvatarUrl: null,
     shopName: "Shop",
     productTitle: "Product",
-    businessDeveloperName: null,
+    businessDeveloperName: null, sourceCampaignId: null, sourceCampaignName: null, sourceBusinessDeveloperId: null, sourceBusinessDeveloperName: null,
     protected: false,
     humanOnly: false,
     sampleTier: null,

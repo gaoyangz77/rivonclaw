@@ -40,7 +40,7 @@ function sampleRow(index: number, platformOrderId: string | null, sampleWorkStat
     creatorPerformanceMarket: null, creatorPerformanceObservedAt: null,
     id: `sample-${index}`, creatorRelationshipId: `rel-${index}`,
     creatorName: `Creator ${index}`, creatorUsername: `creator${index}`, creatorAvatarUrl: null,
-    shopName: "Shop", productTitle: "Product", businessDeveloperName: null,
+    shopName: "Shop", productTitle: "Product", businessDeveloperName: null, sourceCampaignId: null, sourceCampaignName: null, sourceBusinessDeveloperId: null, sourceBusinessDeveloperName: null,
     protected: false, humanOnly: false, hasPendingAgentProposal: false,
     sampleTier: null, systemTags: [], manualTags: [], proposal: null,
     sampleApplication: {

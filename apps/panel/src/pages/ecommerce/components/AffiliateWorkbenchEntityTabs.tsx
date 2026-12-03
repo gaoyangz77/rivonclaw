@@ -56,7 +56,11 @@ import {
   affiliateSampleStatusLabel,
   isSampleRejectedByPlatform,
 } from "./AffiliateSampleReview.js";
-import { affiliateWorkbenchBdInput } from "../affiliate-workbench-bd-filter.js";
+import {
+  affiliateWorkbenchBdInput,
+  affiliateWorkbenchSourceBdInput,
+  affiliateWorkbenchSourceBdOptions,
+} from "../affiliate-workbench-bd-filter.js";
 import { useAffiliateAccess } from "../../../hooks/useAffiliateAccess.js";
 import { useWorkbenchPagination } from "../useWorkbenchPagination.js";
 import type { AffiliateAnalyticsShop } from "../affiliate-analytics-scope.js";
@@ -124,6 +128,11 @@ interface Props {
   businessDeveloperOptions: FilterOption[];
   selectedBusinessDeveloperId: string;
   onSelectBusinessDeveloper: (businessDeveloperId: string) => void;
+  /**
+   * A BD-only login sees only its own work, so the Sample queue offers it no
+   * source-BD filter. Defaults to false: supervisors and staff get the filter.
+   */
+  businessDeveloperOnly?: boolean;
   refreshRevision: number;
   onOpen: (target: AffiliateWorkbenchEntityOpenTarget) => void;
 }
@@ -148,6 +157,7 @@ export function AffiliateWorkbenchEntityTabs({
   businessDeveloperOptions,
   selectedBusinessDeveloperId,
   onSelectBusinessDeveloper,
+  businessDeveloperOnly,
   refreshRevision,
   onOpen,
 }: Props) {
@@ -163,6 +173,7 @@ export function AffiliateWorkbenchEntityTabs({
       businessDeveloperOptions={businessDeveloperOptions}
       selectedBusinessDeveloperId={selectedBusinessDeveloperId}
       onSelectBusinessDeveloper={onSelectBusinessDeveloper}
+      businessDeveloperOnly={businessDeveloperOnly}
       refreshRevision={refreshRevision}
       onOpen={onOpen}
     />
@@ -208,6 +219,7 @@ function AffiliateWorkbenchSampleList({
   businessDeveloperOptions,
   selectedBusinessDeveloperId,
   onSelectBusinessDeveloper,
+  businessDeveloperOnly = false,
   onOpen,
   refreshRevision,
 }: Omit<Props, "tab">) {
@@ -221,6 +233,9 @@ function AffiliateWorkbenchSampleList({
   );
   const [protection, setProtection] = useState("ALL");
   const [creatorSearch, setCreatorSearch] = useState("");
+  /** The BD who created the source Campaign. Independent of the Creator-owner BD filter. */
+  const [sourceBusinessDeveloperId, setSourceBusinessDeveloperId] = useState("");
+  const sourceBusinessDeveloperOptions = affiliateWorkbenchSourceBdOptions(businessDeveloperOptions);
   const pendingReviewView = statusFilter === GQL.AffiliateWorkbenchSampleStatusFilter.PendingReview;
   /**
    * The seller's sort choice. Soonest deadline is the default, but the backend
@@ -269,11 +284,13 @@ function AffiliateWorkbenchSampleList({
     affiliateWorkbenchTimeFilterKey(timeSelection),
     shopScope,
     selectedBusinessDeveloperId,
+    sourceBusinessDeveloperId,
   ]);
   const [reopeningRowId, setReopeningRowId] = useState<string | null>(null);
   const sampleFilterInput: GQL.AffiliateWorkbenchSamplePageInput = {
     ...shopFilter,
     ...affiliateWorkbenchBdInput(selectedBusinessDeveloperId),
+    ...affiliateWorkbenchSourceBdInput(businessDeveloperOnly ? "" : sourceBusinessDeveloperId),
     protected: workbenchProtectionValue(protection),
     statusFilter,
     sortBy,
@@ -476,6 +493,19 @@ function AffiliateWorkbenchSampleList({
             searchable
             searchPlaceholder={t("ecommerce.affiliateWorkspace.businessDeveloperSearchPlaceholder")}
           />
+          {businessDeveloperOnly ? null : (
+            <TkChoiceSelect
+              value={sourceBusinessDeveloperId}
+              onChange={setSourceBusinessDeveloperId}
+              options={sourceBusinessDeveloperOptions}
+              className="affiliate-workbench-filter-select"
+              label={t("ecommerce.affiliateWorkspace.workbench.sourceBusinessDeveloperFilter")}
+              searchable
+              searchPlaceholder={t(
+                "ecommerce.affiliateWorkspace.businessDeveloperSearchPlaceholder",
+              )}
+            />
+          )}
           <div className="affiliate-workbench-filter-group">
             <span className="tk-v1-label">
               {t("ecommerce.affiliateWorkspace.workbench.colProduct")}
@@ -625,6 +655,7 @@ function AffiliateWorkbenchSampleList({
               <col className="affiliate-workbench-col-tags" />
               <col className="affiliate-workbench-col-shop" />
               <col className="affiliate-workbench-col-product" />
+              <col className="affiliate-workbench-col-source" />
               <col className="affiliate-workbench-col-metrics" />
               <col className="affiliate-workbench-col-support" />
               <col className="affiliate-workbench-col-status" />
@@ -637,6 +668,7 @@ function AffiliateWorkbenchSampleList({
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colTags")}</th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colShop")}</th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colProduct")}</th>
+                <th>{t("ecommerce.affiliateWorkspace.workbench.colSource")}</th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colCreatorMetrics")} <TkInfoTip label={t("ecommerce.affiliateWorkspace.workbench.creatorMetricsHint")} /></th>
                 {ignoredView ? (
                   <>
@@ -696,6 +728,9 @@ function AffiliateWorkbenchSampleList({
                         `${row.sampleApplication.shopId}:${row.sampleApplication.productId}`,
                       )}
                     />
+                  </td>
+                  <td>
+                    <SampleSourceCell row={row} />
                   </td>
                   <td><AffiliateWorkbenchCreatorMetrics row={row} /></td>
                   {ignoredView ? (
@@ -788,7 +823,7 @@ function AffiliateWorkbenchSampleList({
             {!hasMore && items.length > 0 ? (
               <tfoot>
                 <tr>
-                  <td className="affiliate-workbench-table-footer" colSpan={9}>
+                  <td className="affiliate-workbench-table-footer" colSpan={10}>
                     {t(
                       ignoredView
                         ? "ecommerce.affiliateWorkspace.workbench.allSamplesLoadedSoftRejected"
@@ -838,6 +873,27 @@ function SampleProductCell({
       productIdLabel={t("ecommerce.affiliateCampaign.productIdLabel")}
       emptyTitle={t("common.unknown")}
     />
+  );
+}
+
+/**
+ * Which of the seller's Campaigns brought this Creator in, and which BD wrote it.
+ * A Campaign made by the seller or an admin has no BD; a Sample from before
+ * source attribution has neither.
+ */
+function SampleSourceCell({ row }: { row: GQL.AffiliateWorkbenchSampleRow }) {
+  if (!row.sourceCampaignName) {
+    return <span className="affiliate-workbench-cell-source-empty">—</span>;
+  }
+  return (
+    <div className="affiliate-workbench-cell-source">
+      <span className="affiliate-workbench-cell-source-campaign" title={row.sourceCampaignName}>
+        {row.sourceCampaignName}
+      </span>
+      {row.sourceBusinessDeveloperName ? (
+        <span className="affiliate-workbench-badge">{row.sourceBusinessDeveloperName}</span>
+      ) : null}
+    </div>
   );
 }
 

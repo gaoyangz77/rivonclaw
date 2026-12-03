@@ -54,3 +54,25 @@ export function affiliateWorkbenchBdOptions(
       .map((bd) => ({ value: bd.id, label: bd.displayName })),
   ];
 }
+
+const NON_SOURCE_BD_VALUES: ReadonlySet<string> = new Set([
+  AFFILIATE_WORKBENCH_MY_BD_VALUE,
+  AFFILIATE_BUSINESS_DEVELOPER_UNASSIGNED_VALUE,
+  AFFILIATE_WORKBENCH_ASSIGNED_BD_VALUE,
+]);
+
+/**
+ * The "source BD" filter picks the BD who created the Campaign that brought a
+ * Creator in. It shares the Creator-owner filter's roster, but ownership
+ * sentinels (mine, public pool, assigned) describe Creator ownership and mean
+ * nothing for a Campaign author, so only "all" and concrete BDs remain.
+ */
+export function affiliateWorkbenchSourceBdOptions<T extends { value: string }>(
+  options: readonly T[],
+): T[] {
+  return options.filter((option) => !NON_SOURCE_BD_VALUES.has(option.value));
+}
+
+export function affiliateWorkbenchSourceBdInput(value: string) {
+  return value && !NON_SOURCE_BD_VALUES.has(value) ? { sourceBusinessDeveloperId: value } : {};
+}

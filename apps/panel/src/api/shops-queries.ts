@@ -4982,6 +4982,10 @@ const AFFILIATE_WORKBENCH_SAMPLE_ROW_FRAGMENT = gql`
     shopName
     productTitle
     businessDeveloperName
+    sourceCampaignId
+    sourceCampaignName
+    sourceBusinessDeveloperId
+    sourceBusinessDeveloperName
     protected
     humanOnly
     sampleTier

@@ -23,7 +23,7 @@ describe("Affiliate workbench Sample status filter", () => {
     creatorPerformanceMarket: null, creatorPerformanceObservedAt: null,
       id: "sample-row", creatorRelationshipId: "creator", viewerCanPerformDailyOperations: canOperate,
       hasPendingAgentProposal: false, creatorName: "Creator", creatorUsername: "creator", creatorAvatarUrl: null,
-      shopName: "Shop", productTitle: null, businessDeveloperName: "BD", protected: false,
+      shopName: "Shop", productTitle: null, businessDeveloperName: "BD", sourceCampaignId: null, sourceCampaignName: null, sourceBusinessDeveloperId: null, sourceBusinessDeveloperName: null, protected: false,
       humanOnly: false, sampleTier: null, systemTags: [], manualTags: [], proposal: null,
       sampleApplication: {
         __typename: "SampleApplicationRecord",
@@ -62,7 +62,7 @@ describe("Affiliate workbench Sample status filter", () => {
       creatorPerformanceMarket: null, creatorPerformanceObservedAt: null,
       id: "sample-row", creatorRelationshipId: "creator", viewerCanPerformDailyOperations: true,
       hasPendingAgentProposal: false, creatorName: "Creator", creatorUsername: "creator", creatorAvatarUrl: null,
-      shopName: "Shop", productTitle: null, businessDeveloperName: "BD", protected: false,
+      shopName: "Shop", productTitle: null, businessDeveloperName: "BD", sourceCampaignId: null, sourceCampaignName: null, sourceBusinessDeveloperId: null, sourceBusinessDeveloperName: null, protected: false,
       humanOnly: false, sampleTier: null, systemTags: [], manualTags: [], proposal: null,
       sampleApplication: {
         __typename: "SampleApplicationRecord",
