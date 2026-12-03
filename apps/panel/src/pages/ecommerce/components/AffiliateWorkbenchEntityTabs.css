@@ -255,3 +255,14 @@
   justify-content: flex-end;
   gap: var(--tk-v1-space-2);
 }
+
+/* Marks an estimated or first-seen application time next to the date. */
+.affiliate-workbench-cell-time-basis {
+  margin-inline-start: var(--tk-v1-space-1);
+  padding: 0 var(--tk-v1-space-1);
+  border: 1px dashed var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-2);
+  color: var(--color-text-muted);
+  font-size: var(--tk-v1-type-micro);
+  cursor: help;
+}

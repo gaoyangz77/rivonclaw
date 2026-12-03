@@ -42,7 +42,7 @@ describe("workbench time-range filter", () => {
       // The queue filters its own time field: application time for Sample
       // review, waiting time for pending conversations.
       const timeArgs = samples
-        ? { firstObservedAtGe: LOCAL_TODAY_GE, firstObservedAtLt: LOCAL_TOMORROW_LT }
+        ? { appliedAtGe: LOCAL_TODAY_GE, appliedAtLt: LOCAL_TOMORROW_LT }
         : { lastPendingAtGe: LOCAL_TODAY_GE, lastPendingAtLt: LOCAL_TOMORROW_LT };
       const input = {
         shopId: null,

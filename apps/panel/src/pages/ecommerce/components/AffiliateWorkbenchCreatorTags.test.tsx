@@ -84,6 +84,8 @@ function sampleRow(index: number) {
       platformStatus: null,
       approveExpirationAt: null,
       firstObservedAt: "2026-09-01T00:00:00.000Z",
+      appliedAt: "2026-09-01T00:00:00.000Z",
+      appliedAtBasis: "EXACT_SUBMISSION_EVENT",
       lastObservedAt: "2026-09-01T00:00:00.000Z",
       projectionRevision: 1,
       order: null, shippedAt: null, deliveredAt: null,

@@ -35,7 +35,7 @@ describe("Affiliate workbench Sample status filter", () => {
         merchantReviewRejectReason: null, merchantReviewRejectReasonExplanation: null, merchantReviewNote: null,
         merchantReviewDecidedAt: null, merchantReviewActorType: null, merchantReviewActor: null,
         platformStatus: "PENDING", approveExpirationAt: null, projectionRevision: 1, order: null, shippedAt: null, deliveredAt: null,
-        firstObservedAt: "2026-10-01T00:00:00Z", lastObservedAt: "2026-10-01T00:00:00Z",
+        firstObservedAt: "2026-10-01T00:00:00Z", appliedAt: "2026-10-01T00:00:00Z", appliedAtBasis: "EXACT_SUBMISSION_EVENT", lastObservedAt: "2026-10-01T00:00:00Z",
       },
     };
     render(<MockedProvider mocks={[{
@@ -75,7 +75,7 @@ describe("Affiliate workbench Sample status filter", () => {
         merchantReviewRejectReason: null, merchantReviewRejectReasonExplanation: null, merchantReviewNote: null,
         merchantReviewDecidedAt: null, merchantReviewActorType: null, merchantReviewActor: null,
         platformStatus: "PENDING", approveExpirationAt: null, projectionRevision: 1, order: null, shippedAt: null, deliveredAt: null,
-        firstObservedAt: "2026-10-01T00:00:00Z", lastObservedAt: "2026-10-01T00:00:00Z",
+        firstObservedAt: "2026-10-01T00:00:00Z", appliedAt: "2026-10-01T00:00:00Z", appliedAtBasis: "EXACT_SUBMISSION_EVENT", lastObservedAt: "2026-10-01T00:00:00Z",
       },
     };
     render(<MockedProvider mocks={[{

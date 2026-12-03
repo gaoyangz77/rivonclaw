@@ -5154,6 +5154,17 @@ export const AffiliateSampleApplicationType = {
 
 export type AffiliateSampleApplicationType =
   (typeof AffiliateSampleApplicationType)[keyof typeof AffiliateSampleApplicationType];
+/** How a Sample Application's applied-at time was established; FIRST_OBSERVED means no application-time evidence existed. */
+export const AffiliateSampleAppliedAtBasis = {
+  ApprovalExpirationMinus_48H: "APPROVAL_EXPIRATION_MINUS_48H",
+  ApprovalExpirationMinus_120H: "APPROVAL_EXPIRATION_MINUS_120H",
+  ApprovalExpirationMinus_168H: "APPROVAL_EXPIRATION_MINUS_168H",
+  ExactSubmissionEvent: "EXACT_SUBMISSION_EVENT",
+  FirstObserved: "FIRST_OBSERVED",
+} as const;
+
+export type AffiliateSampleAppliedAtBasis =
+  (typeof AffiliateSampleAppliedAtBasis)[keyof typeof AffiliateSampleAppliedAtBasis];
 export const AffiliateSampleCollaborationLinkBasis = {
   DirectProviderId: "DIRECT_PROVIDER_ID",
   TargetSearchContext: "TARGET_SEARCH_CONTEXT",
@@ -5978,6 +5989,10 @@ export interface AffiliateWorkbenchSamplePage {
 }
 
 export interface AffiliateWorkbenchSamplePageInput {
+  /** Keep only Sample Applications whose application time (appliedAt) is at or after this instant. Omit for no lower bound. Queue counts continue to describe the whole queue. */
+  appliedAtGe?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
+  /** Keep only Sample Applications whose application time (appliedAt) is strictly before this instant. The range is half-open, so a boundary instant belongs to exactly one window. Omit for no upper bound. */
+  appliedAtLt?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
   /** Only Creator Relationships owned by some Business Developer. Mutually exclusive with businessDeveloperId and unassignedBusinessDeveloperOnly. */
   assignedBusinessDeveloperOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Restrict the page and its counts to Sample Applications whose Relationship is owned by this Business Developer. */
@@ -5985,9 +6000,15 @@ export interface AffiliateWorkbenchSamplePageInput {
   /** Exact Creator platform/internal ID, Relationship ID or username (case-insensitive; optional @). Applied before pagination and counts. */
   creatorSearch?: InputMaybe<Scalars["String"]["input"]>;
   cursor?: InputMaybe<Scalars["String"]["input"]>;
-  /** Keep only Sample Applications whose application time (firstObservedAt) is at or after this instant. Omit for no lower bound. Queue counts continue to describe the whole queue. */
+  /**
+   * Deprecated alias of appliedAtGe: filters the Sample's application time (appliedAt), not its first-observation time.
+   * @deprecated Use appliedAtGe. Same application-time filter; passing both is rejected.
+   */
   firstObservedAtGe?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
-  /** Keep only Sample Applications whose application time (firstObservedAt) is strictly before this instant. The range is half-open, so a boundary instant belongs to exactly one window. Omit for no upper bound. */
+  /**
+   * Deprecated alias of appliedAtLt: filters the Sample's application time (appliedAt), not its first-observation time.
+   * @deprecated Use appliedAtLt. Same application-time filter; passing both is rejected.
+   */
   firstObservedAtLt?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   /** ACTIVE Product Knowledge whose exact bound shop/product pairs filter samples. Mutually exclusive with products. */
@@ -18461,6 +18482,10 @@ export interface SampleApplicationPerformanceSnapshot {
 /** Sample application state from TikTok Shop affiliate workflows. */
 export interface SampleApplicationRecord {
   affiliateCollaborationId?: Maybe<Scalars["ID"]["output"]>;
+  /** When the Creator applied for the Sample, the time the workbench shows and sorts by. TikTok's payload carries no application time, so appliedAtBasis says how this was established; FIRST_OBSERVED means it is only the time this backend first saw the application. */
+  appliedAt: Scalars["DateTimeISO"]["output"];
+  /** The evidence behind appliedAt. Only FIRST_OBSERVED is not evidence of the application time itself. */
+  appliedAtBasis: AffiliateSampleAppliedAtBasis;
   approveExpirationAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   carrier?: Maybe<Scalars["String"]["output"]>;
   collaborationLinkBasis?: Maybe<AffiliateSampleCollaborationLinkBasis>;
