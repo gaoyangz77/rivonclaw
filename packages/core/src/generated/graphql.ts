@@ -1751,6 +1751,8 @@ export interface AffiliateCampaignGenderDistributionRuleInput {
 
 /** One hard requirement from the seller's guidance and how it is enforced. */
 export interface AffiliateCampaignGuidanceChecklistItem {
+  /** The filter fields this requirement produced, as 'searchFilter.<field>' / 'resultFilter.<field>' identifiers. Empty for UNSUPPORTED. Null when the interpretation predates interpreter version 4 and did not record it. */
+  appliedFields?: Maybe<Array<Scalars["String"]["output"]>>;
   /** In the requested locale: how it is approximated, or why it cannot be filtered. Null when EXACT. */
   note?: Maybe<Scalars["String"]["output"]>;
   /** The seller's own wording of the requirement. */
