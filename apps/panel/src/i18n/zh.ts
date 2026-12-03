@@ -99,7 +99,6 @@ export default {
     chat: "对话",
     channels: "渠道",
     usage: "用量",
-    extras: "扩展",
     plugins: "插件",
     skills: "技能",
     crons: "定时任务",
@@ -129,10 +128,9 @@ export default {
     affiliateHistory: "平台合作",
     surfaces: "场景",
     group: {
-      shopOperations: "店铺运营",
-      automation: "自动化",
-      connections: "连接与模型",
-      accountSystem: "账户与系统",
+      operations: "经营",
+      aiConfig: "AI 配置",
+      account: "账号",
     },
   },
   chat: {

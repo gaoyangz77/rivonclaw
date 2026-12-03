@@ -101,7 +101,6 @@ export default {
     chat: "Chatta",
     channels: "Messaggistica",
     usage: "Utilizzo",
-    extras: "Funzionalità aggiuntive",
     plugins: "Plugin",
     skills: "Abilità",
     crons: "Lavori Cron",
@@ -129,6 +128,11 @@ export default {
     affiliatePolicies: "Policy di approvazione",
     affiliateHistory: "Collaborazioni della piattaforma",
     surfaces: "Superfici",
+    group: {
+      operations: "Operatività",
+      aiConfig: "Configurazione IA",
+      account: "Account",
+    },
   },
   chat: {
     placeholder: "Digita un messaggio...",

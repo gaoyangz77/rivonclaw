@@ -103,7 +103,6 @@ export default {
     chat: "Chat",
     channels: "Channels",
     usage: "Usage",
-    extras: "Extensions",
     plugins: "Plugins",
     skills: "Skills",
     crons: "Cron Jobs",
@@ -133,10 +132,9 @@ export default {
     affiliateHistory: "Platform collaborations",
     surfaces: "Surfaces",
     group: {
-      shopOperations: "Shop Operations",
-      automation: "Automation",
-      connections: "Connections & Models",
-      accountSystem: "Account & System",
+      operations: "Operations",
+      aiConfig: "AI configuration",
+      account: "Account",
     },
   },
   chat: {

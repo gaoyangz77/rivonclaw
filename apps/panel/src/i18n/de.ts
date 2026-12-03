@@ -101,7 +101,6 @@ export default {
     chat: "Chatten",
     channels: "Nachrichten",
     usage: "Nutzung",
-    extras: "Zusätzliche Funktionen",
     plugins: "Plugins",
     skills: "Fähigkeiten",
     crons: "Cron-Jobs",
@@ -129,6 +128,11 @@ export default {
     affiliatePolicies: "Freigaberichtlinien",
     affiliateHistory: "Plattformkooperationen",
     surfaces: "Oberflächen",
+    group: {
+      operations: "Betrieb",
+      aiConfig: "KI-Konfiguration",
+      account: "Konto",
+    },
   },
   chat: {
     placeholder: "Geben Sie eine Nachricht ein...",

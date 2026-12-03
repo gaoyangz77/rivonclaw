@@ -99,7 +99,6 @@ export default {
     chat: "แชท",
     channels: "การส่งข้อความ",
     usage: "การใช้งาน",
-    extras: "คุณสมบัติพิเศษ",
     plugins: "ปลั๊กอิน",
     skills: "ทักษะ",
     crons: "งานครอน",
@@ -127,6 +126,11 @@ export default {
     affiliatePolicies: "นโยบายการอนุมัติ",
     affiliateHistory: "ความร่วมมือบนแพลตฟอร์ม",
     surfaces: "พื้นผิว",
+    group: {
+      operations: "การดำเนินงาน",
+      aiConfig: "การตั้งค่า AI",
+      account: "บัญชี",
+    },
   },
   chat: {
     placeholder: "พิมพ์ข้อความ...",

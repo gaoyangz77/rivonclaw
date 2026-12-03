@@ -100,7 +100,6 @@ export default {
     chat: "Obrolan",
     channels: "Pesan",
     usage: "Penggunaan",
-    extras: "Fitur Ekstra",
     plugins: "Plugin",
     skills: "Keterampilan",
     crons: "Pekerjaan Cron",
@@ -128,6 +127,11 @@ export default {
     affiliatePolicies: "Kebijakan Persetujuan",
     affiliateHistory: "Kolaborasi platform",
     surfaces: "Permukaan",
+    group: {
+      operations: "Operasional",
+      aiConfig: "Konfigurasi AI",
+      account: "Akun",
+    },
   },
   chat: {
     placeholder: "Ketik pesan...",

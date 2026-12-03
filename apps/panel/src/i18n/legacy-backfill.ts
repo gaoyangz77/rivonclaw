@@ -353,12 +353,6 @@ export const LEGACY_I18N_BACKFILL = {
     },
     nav: {
       account: "Konto",
-      group: {
-        accountSystem: "Konto und System",
-        automation: "Automatisierung",
-        connections: "Verbindungen & Modelle",
-        shopOperations: "Shop-Betrieb",
-      },
     },
     tools: {
       selector: {
@@ -850,12 +844,6 @@ export const LEGACY_I18N_BACKFILL = {
     },
     nav: {
       account: "Cuenta",
-      group: {
-        accountSystem: "Cuenta y sistema",
-        automation: "Automatización",
-        connections: "Conexiones y modelos",
-        shopOperations: "Operaciones de tienda",
-      },
     },
     tools: {
       selector: {
@@ -1349,12 +1337,6 @@ export const LEGACY_I18N_BACKFILL = {
     },
     nav: {
       account: "Compte",
-      group: {
-        accountSystem: "Compte et système",
-        automation: "Automation",
-        connections: "Connexions et modèles",
-        shopOperations: "Opérations de magasin",
-      },
     },
     tools: {
       selector: {
@@ -1844,12 +1826,6 @@ export const LEGACY_I18N_BACKFILL = {
     },
     nav: {
       account: "Akun",
-      group: {
-        accountSystem: "Akun & Sistem",
-        automation: "Otomatisasi",
-        connections: "Koneksi & Model",
-        shopOperations: "Operasional Toko",
-      },
     },
     tools: {
       selector: {
@@ -2340,12 +2316,6 @@ export const LEGACY_I18N_BACKFILL = {
     },
     nav: {
       account: "Account",
-      group: {
-        accountSystem: "Conto e sistema",
-        automation: "Automazione",
-        connections: "Connessioni e modelli",
-        shopOperations: "Operazioni di negozio",
-      },
     },
     tools: {
       selector: {
@@ -2823,12 +2793,6 @@ export const LEGACY_I18N_BACKFILL = {
     },
     nav: {
       account: "บัญชี",
-      group: {
-        accountSystem: "บัญชีและระบบ",
-        automation: "ระบบอัตโนมัติ",
-        connections: "การเชื่อมต่อและรุ่น",
-        shopOperations: "การดำเนินงานร้านค้า",
-      },
     },
     tools: {
       selector: {

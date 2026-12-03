@@ -11,7 +11,8 @@ import { HOST_CAPABILITIES } from "./host/host-adapter.js";
 import { getHost, installHost } from "./host/index.js";
 import type { HostAdapter, HostCapability } from "./host/index.js";
 import { canSeeRoute } from "./lib/permission-scope.js";
-import { selectSidebarRoutes } from "./layout/sidebar-navigation.js";
+import i18n from "./i18n/index.js";
+import { buildSidebarNavigationItems, selectSidebarRoutes } from "./layout/sidebar-navigation.js";
 
 describe("commerce navigation", () => {
   it("puts Campaign and Team on the first Affiliate row, then the two workbenches", () => {
@@ -59,33 +60,159 @@ describe("product knowledge navigation", () => {
   });
 });
 
-describe("runtime navigation", () => {
-  it("promotes frequent tools and groups skills with plugins", () => {
-    const routeByPath = new Map(ROUTES.map((route) => [route.path, route]));
+describe("runtime navigation (ADR-140, supersedes the 2026-08-31 flat first level)", () => {
+  const routeByPath = new Map(ROUTES.map((route) => [route.path, route]));
+  const groupOf = (path: string) => routeByPath.get(path)?.navGroupKey;
 
-    expect(routeByPath.get("/automation/crons")?.navGroupKey).toBeUndefined();
-    expect(routeByPath.get("/connections/channels")?.navGroupKey).toBeUndefined();
-    expect(routeByPath.get("/automation/skills")).toMatchObject({
-      navLabelKey: "nav.skills",
-      navGroupKey: "nav.extras",
-    });
-    expect(routeByPath.get("/connections/extensions")).toMatchObject({
-      navLabelKey: "nav.plugins",
-      navGroupKey: "nav.extras",
-    });
+  it("groups the three business pages under Operations", () => {
+    for (const path of ["/commerce/shop-analytics", "/commerce/ads", "/commerce/inventory"]) {
+      expect(groupOf(path), path).toBe("nav.group.operations");
+    }
   });
 
-  it("promotes account and system destinations to first-level items", () => {
-    const routeByPath = new Map(ROUTES.map((route) => [route.path, route]));
-
+  it("groups configuration under AI configuration, skills and plugins included, and retires nav.extras", () => {
     for (const path of [
-      "/account/usage",
+      "/commerce/product-knowledge",
+      "/connections/channels",
+      "/automation/crons",
+      "/automation/skills",
+      "/connections/extensions",
+    ]) {
+      expect(groupOf(path), path).toBe("nav.group.aiConfig");
+    }
+    expect(ROUTES.some((route) => route.navGroupKey === "nav.extras")).toBe(false);
+  });
+
+  it("groups billing, usage, settings and profile under Account", () => {
+    for (const path of [
       "/account/billing",
+      "/account/usage",
       "/account/settings",
       "/account/profile",
     ]) {
-      expect(routeByPath.get(path)?.navGroupKey).toBeUndefined();
+      expect(groupOf(path), path).toBe("nav.group.account");
     }
+  });
+
+  it("keeps Account's icon off the registry so Layout renders the signed-in avatar", () => {
+    const accountGroup = ROUTES.filter((route) => route.navGroupKey === "nav.group.account");
+    expect(accountGroup.some((route) => route.navGroupIcon)).toBe(false);
+  });
+
+  it("leaves Chat and Shops as first-level leaves", () => {
+    for (const path of ["/", "/commerce/shops"]) {
+      expect(groupOf(path), path).toBeUndefined();
+      expect(routeByPath.get(path)?.parentPath, path).toBeUndefined();
+    }
+  });
+});
+
+describe("sidebar first level (ADR-140)", () => {
+  const t = i18n.getFixedT("zh");
+
+  function sidebarFor(user: { isOwner: boolean; permissionScopes: GQL.PermissionScope[] }) {
+    // The same visibility rule Layout applies to the registry.
+    const routes = selectSidebarRoutes(
+      ROUTES,
+      (route) =>
+        Boolean(route.navLabelKey) &&
+        !route.navHidden &&
+        (!route.navAuthOnly || !!user) &&
+        isRouteAvailableOnHost(route) &&
+        canSeeRoute(route, user),
+    );
+    return buildSidebarNavigationItems(routes, { translate: (key) => t(key) });
+  }
+
+  const owner = { isOwner: true, permissionScopes: [] };
+
+  function withWebHost<T>(run: () => T): T {
+    const desktop = getHost();
+    installHost({
+      ...desktop,
+      kind: "web",
+      capabilities: new Set<HostCapability>(["backendChat", "backendChannels", "backendScheduledTasks"]),
+    } as HostAdapter);
+    try {
+      return run();
+    } finally {
+      installHost(desktop);
+    }
+  }
+
+  it("gives an owner on the web host seven entries in product order", () => {
+    const items = withWebHost(() => sidebarFor(owner));
+    expect(items.map((item) => [item.id, item.label])).toEqual([
+      ["/", "对话"],
+      ["/commerce/customer-service", "客服"],
+      ["/commerce/affiliate", "达人联盟"],
+      ["nav-group:nav.group.operations", "经营"],
+      ["nav-group:nav.group.aiConfig", "AI 配置"],
+      ["/commerce/shops", "店铺"],
+      ["nav-group:nav.group.account", "账号"],
+    ]);
+    expect(items.find((item) => item.id.endsWith("aiConfig"))!.children!.map((c) => c.id)).toEqual([
+      "/commerce/product-knowledge",
+      "/connections/channels",
+      "/automation/crons",
+    ]);
+    expect(items.find((item) => item.id.endsWith("account"))!.children!.map((c) => c.id)).toEqual([
+      "/account/billing",
+      "/account/settings",
+      "/account/profile",
+    ]);
+  });
+
+  it("gives an owner on Desktop the same seven entries, with skills, plugins and usage inside the groups", () => {
+    const items = sidebarFor(owner);
+    expect(items.map((item) => item.id)).toEqual([
+      "/",
+      "/commerce/customer-service",
+      "/commerce/affiliate",
+      "nav-group:nav.group.operations",
+      "nav-group:nav.group.aiConfig",
+      "/commerce/shops",
+      "nav-group:nav.group.account",
+    ]);
+    expect(items.find((item) => item.id.endsWith("operations"))!.children!.map((c) => c.id)).toEqual([
+      "/commerce/shop-analytics",
+      "/commerce/ads",
+      "/commerce/inventory",
+    ]);
+    expect(items.find((item) => item.id.endsWith("aiConfig"))!.children!.map((c) => c.id)).toEqual([
+      "/commerce/product-knowledge",
+      "/connections/channels",
+      "/automation/crons",
+      "/automation/skills",
+      "/connections/extensions",
+    ]);
+    expect(items.find((item) => item.id.endsWith("account"))!.children!.map((c) => c.id)).toEqual([
+      "/account/billing",
+      "/account/usage",
+      "/account/settings",
+      "/account/profile",
+    ]);
+  });
+
+  it("shows a business developer the Affiliate group plus the groups the base pages fill", () => {
+    const items = sidebarFor({
+      isOwner: false,
+      permissionScopes: [GQL.PermissionScope.AffiliateBusinessDeveloper],
+    });
+    expect(items.map((item) => item.id)).toEqual([
+      "/commerce/affiliate",
+      "nav-group:nav.group.aiConfig",
+      "nav-group:nav.group.account",
+    ]);
+    // No Customer Service, Operations or Shops: job separation needs no group-level rule.
+    expect(items[0]!.children!.map((c) => c.id)).toEqual([
+      "/commerce/affiliate/campaigns",
+      "/commerce/affiliate/attention",
+      "/commerce/affiliate/manual-workbench",
+      "/commerce/affiliate/creators",
+      "/commerce/affiliate/history",
+      "/commerce/affiliate/analytics",
+    ]);
   });
 });
 
@@ -119,8 +246,8 @@ describe("permission-scope navigation", () => {
       "/commerce/affiliate/analytics",
       "/commerce/affiliate/intelligence",
       "/commerce/product-knowledge",
-      "/automation/crons",
       "/connections/channels",
+      "/automation/crons",
       "/automation/skills",
       "/connections/extensions",
       "/account/usage",
@@ -150,8 +277,8 @@ describe("permission-scope navigation", () => {
       "/commerce/product-knowledge",
     ];
     const basePages = [
-      "/automation/crons",
       "/connections/channels",
+      "/automation/crons",
       "/automation/skills",
       "/connections/extensions",
       "/account/usage",

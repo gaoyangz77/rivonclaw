@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from "react";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { observer } from "mobx-react-lite";
 import i18n from "i18next";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -320,10 +320,16 @@ describe("backend features follow the signed-in person", () => {
     await settle();
     await settle();
     const label = i18n.t("nav.crons");
+    // Scheduled tasks sit inside the AI configuration group (ADR-140): open it to see the entries.
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("nav.group.aiConfig") }));
     expect(screen.queryAllByText(label).length).toBeGreaterThan(0);
     await act(async () => {
       await getHost().auth.logout();
     });
+    // Signing out closes the group; open it again so the absence below is the entry going.
+    const group = screen.getByRole("button", { name: i18n.t("nav.group.aiConfig") });
+    if (group.getAttribute("data-state") !== "open") fireEvent.click(group);
+    expect(group.getAttribute("data-state")).toBe("open");
     expect(screen.queryAllByText(label)).toEqual([]);
   });
 });

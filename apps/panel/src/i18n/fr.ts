@@ -101,7 +101,6 @@ export default {
     chat: "Discuter",
     channels: "Messagerie",
     usage: "Utilisation",
-    extras: "Fonctionnalités supplémentaires",
     plugins: "Plugins",
     skills: "Compétences",
     crons: "Emplois Cron",
@@ -129,6 +128,11 @@ export default {
     affiliatePolicies: "Politiques d'approbation",
     affiliateHistory: "Collaborations de plateforme",
     surfaces: "Surfaces",
+    group: {
+      operations: "Exploitation",
+      aiConfig: "Configuration de l'IA",
+      account: "Compte",
+    },
   },
   chat: {
     placeholder: "Tapez un message...",

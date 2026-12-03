@@ -101,7 +101,6 @@ export default {
     chat: "Charla",
     channels: "Mensajería",
     usage: "Uso",
-    extras: "Funciones adicionales",
     plugins: "Complementos",
     skills: "Habilidades",
     crons: "Trabajos cronificados",
@@ -129,6 +128,11 @@ export default {
     affiliatePolicies: "Políticas de aprobación",
     affiliateHistory: "Colaboraciones de plataforma",
     surfaces: "Superficies",
+    group: {
+      operations: "Operaciones",
+      aiConfig: "Configuración de IA",
+      account: "Cuenta",
+    },
   },
   chat: {
     placeholder: "Escribe un mensaje...",
