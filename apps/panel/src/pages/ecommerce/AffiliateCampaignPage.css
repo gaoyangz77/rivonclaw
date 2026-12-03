@@ -12,15 +12,6 @@
   color: var(--campaign-ink);
 }
 
-.affiliate-campaign-hero {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 28px;
-  margin-bottom: 20px;
-}
-
-.affiliate-campaign-eyebrow,
 .affiliate-campaign-section-heading > div > span,
 .affiliate-campaign-today-copy > span,
 .affiliate-campaign-cadence > span,
@@ -28,28 +19,10 @@
 .affiliate-campaign-configuration > div > span,
 .affiliate-campaign-history-strip > span {
   display: block;
-  color: var(--campaign-green);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
-.affiliate-campaign-hero h1 {
-  margin: 6px 0 6px;
-  font-family: "Avenir Next", "Noto Sans SC", sans-serif;
-  font-size: clamp(34px, 3.2vw, 46px);
-  font-weight: 750;
-  letter-spacing: -0.04em;
-  line-height: 1.04;
-}
-
-.affiliate-campaign-hero p {
-  max-width: 760px;
-  margin: 0;
-  color: var(--campaign-muted);
-  font-size: 14px;
-  line-height: 1.55;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 500;
+  line-height: var(--tk-v1-line-supporting);
 }
 
 .affiliate-campaign-hero-actions {
@@ -66,7 +39,7 @@
   border: 1px solid var(--campaign-line);
   border-radius: var(--tk-v1-radius-4);
   background: var(--color-bg);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--tk-v1-elevation-surface);
 }
 
 .affiliate-campaign-command-strip > div {
@@ -97,7 +70,7 @@
   display: block;
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -105,7 +78,7 @@
 .affiliate-campaign-window-copy span {
   margin-bottom: 5px;
   color: var(--color-primary);
-  font-weight: 750;
+  font-weight: 600;
 }
 
 .affiliate-campaign-window-range {
@@ -134,7 +107,6 @@
   height: 7px;
   border-radius: 50%;
   background: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-light);
 }
 
 .affiliate-campaign-window-range > div i:first-child {
@@ -153,19 +125,19 @@
 .affiliate-campaign-command-metric span {
   color: var(--campaign-muted);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .affiliate-campaign-command-metric strong {
   margin: 3px 0;
-  font-family: "Avenir Next", sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 26px;
   line-height: 1;
 }
 
 .affiliate-campaign-command-metric small {
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .affiliate-campaign-rail,
@@ -181,12 +153,10 @@
   height: 8px;
   border-radius: 50%;
   background: var(--color-text-muted);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-text-muted) 14%, transparent);
 }
 
 .affiliate-campaign-status-dot.is-active {
   background: var(--color-success);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-success) 14%, transparent);
 }
 
 .affiliate-campaign-status-dot.is-paused {
@@ -216,8 +186,8 @@
   align-items: center;
   width: max-content;
   border-radius: var(--tk-v1-radius-full);
-  font-size: 11px;
-  font-weight: 750;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .affiliate-campaign-status {
@@ -235,7 +205,7 @@
 }
 .affiliate-campaign-today small.is-warning {
   color: var(--color-warning);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .affiliate-campaign-kpi-strip {
@@ -246,7 +216,7 @@
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-lg);
   background: var(--color-bg);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--tk-v1-elevation-surface);
 }
 
 .affiliate-campaign-kpi-card {
@@ -262,11 +232,7 @@
 }
 
 .affiliate-campaign-kpi-card.is-emphasis {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-primary-light) 42%, var(--color-bg)) 0%,
-    var(--color-bg) 82%
-  );
+  background: color-mix(in srgb, var(--color-primary-light) 42%, var(--color-bg));
 }
 
 .affiliate-campaign-kpi-card.is-emphasis::before {
@@ -279,9 +245,8 @@
 
 .affiliate-campaign-kpi-card > span {
   color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 750;
-  letter-spacing: 0.035em;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .affiliate-campaign-kpi-value {
@@ -295,7 +260,6 @@
   color: var(--color-text);
   font-size: clamp(27px, 2.4vw, 36px);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.045em;
   line-height: 1;
 }
 
@@ -303,7 +267,7 @@
   overflow: hidden;
   color: var(--color-text-muted);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -328,7 +292,7 @@
   min-height: 1.4em;
   margin: 10px 0 0;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -370,13 +334,13 @@
 .affiliate-campaign-quota-issue dt,
 .affiliate-campaign-quota-issue small {
   color: var(--campaign-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .affiliate-campaign-quota-issue dd {
   margin: 5px 0 0;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .affiliate-campaign-quota-issue details {
@@ -387,7 +351,7 @@
   cursor: pointer;
   color: var(--color-text-secondary);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .affiliate-campaign-quota-issue ol {
@@ -411,8 +375,8 @@
 
 .affiliate-campaign-delivery-retry-reason > span {
   color: var(--campaign-muted);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .affiliate-campaign-delivery-retry-reason > p {
@@ -504,11 +468,7 @@
 .affiliate-campaign-funnel-mainline .affiliate-campaign-funnel-stage {
   min-height: 178px;
   padding: 20px;
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--color-text) 7%, transparent);
-}
-
-.affiliate-campaign-funnel-mainline .affiliate-campaign-funnel-stage.is-success {
-  box-shadow: 0 14px 34px color-mix(in srgb, var(--color-success) 15%, transparent);
+  box-shadow: var(--tk-v1-elevation-surface);
 }
 
 .affiliate-campaign-funnel-connector {
@@ -660,14 +620,14 @@
   place-items: center;
   background: var(--color-bg-alt);
   color: var(--color-text-muted);
-  font-size: 9px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .affiliate-campaign-funnel-stage > header > strong {
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.3;
 }
 
@@ -675,9 +635,8 @@
   margin: 18px 0 16px;
   color: var(--color-text);
   font-size: clamp(28px, 2.5vw, 38px);
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.045em;
   line-height: 1;
 }
 
@@ -694,8 +653,8 @@
   padding-top: 8px;
   color: var(--color-text-muted);
   cursor: pointer;
-  font-size: 10px;
-  font-weight: 750;
+  font-size: 12px;
+  font-weight: 600;
   list-style-position: inside;
 }
 
@@ -713,7 +672,7 @@
   padding-top: 7px;
   border-top: 1px solid var(--color-border-light);
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .affiliate-campaign-funnel-details > div > strong {
@@ -725,7 +684,7 @@
 .affiliate-campaign-funnel-stage > p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -749,8 +708,8 @@
   background: transparent;
   color: var(--color-primary);
   cursor: pointer;
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .affiliate-campaign-funnel-stage-action:focus-visible {
@@ -886,7 +845,7 @@
 .affiliate-campaign-search-workspace .affiliate-campaign-section-heading p {
   overflow: hidden;
   margin-top: 3px;
-  font-size: 10px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -911,8 +870,8 @@
   background: transparent;
   color: var(--color-primary);
   cursor: pointer;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .affiliate-campaign-search-back > span,
@@ -958,9 +917,8 @@
   top: 0;
   background: var(--color-bg-alt);
   color: var(--color-text-muted);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.025em;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .affiliate-campaign-search-plan-table th:first-child {
@@ -1005,7 +963,7 @@
 .affiliate-campaign-search-plan-table td > small {
   margin-top: 5px;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.35;
 }
 
@@ -1019,8 +977,8 @@
 
 .affiliate-campaign-search-plan-select > span {
   color: var(--color-primary);
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .affiliate-campaign-search-plan-select > strong {
@@ -1037,7 +995,7 @@
   overflow: hidden;
   margin-top: 4px;
   color: var(--color-text-secondary);
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
   line-height: 1.35;
   text-overflow: ellipsis;
@@ -1065,8 +1023,8 @@
   border-radius: var(--tk-v1-radius-full);
   background: color-mix(in srgb, var(--color-primary-light) 35%, var(--color-bg));
   color: var(--color-primary);
-  font-size: 10px;
-  font-weight: 750;
+  font-size: 12px;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1079,7 +1037,7 @@
   color: var(--color-text-secondary);
   background: var(--color-bg);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .affiliate-campaign-plan-status.is-active,
@@ -1116,9 +1074,9 @@
   gap: 16px;
   margin-top: 12px;
   padding: 14px 16px;
-  border: 1px solid var(--color-warning-border, rgba(180, 83, 9, 0.2));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-warning) 28%, transparent);
   border-radius: var(--radius-md);
-  background: var(--color-warning-bg, rgba(180, 83, 9, 0.06));
+  background: color-mix(in srgb, var(--tk-v1-warning) 11%, transparent);
 }
 
 .affiliate-campaign-search-plan-blocked p {
@@ -1155,7 +1113,7 @@
   color: var(--color-text-secondary);
   cursor: pointer;
   font-size: var(--tk-v1-type-micro);
-  font-weight: 700;
+  font-weight: 600;
   line-height: var(--tk-v1-line-micro);
 }
 
@@ -1201,7 +1159,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-bg);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--tk-v1-elevation-2);
 }
 
 .affiliate-campaign-state-filter label {
@@ -1212,7 +1170,7 @@
   border-radius: 7px;
   color: var(--color-text-secondary);
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .affiliate-campaign-state-filter label:hover {
@@ -1230,11 +1188,11 @@
   background: transparent;
   color: var(--color-primary);
   font-size: var(--tk-v1-type-micro);
-  font-weight: 750;
+  font-weight: 600;
 }
 
 .affiliate-campaign-state-preset {
-  font-weight: 750;
+  font-weight: 600;
   transition:
     border-color var(--transition-normal),
     background var(--transition-normal),
@@ -1274,10 +1232,9 @@
   padding: 12px 14px;
   background: var(--campaign-paper);
   color: var(--campaign-muted);
-  font-size: 10px;
-  font-weight: 750;
+  font-size: 12px;
+  font-weight: 600;
   text-align: left;
-  text-transform: uppercase;
 }
 .affiliate-campaign-state-table td {
   padding: 13px 14px;
@@ -1291,7 +1248,7 @@
 .affiliate-campaign-state-table td:first-child small {
   margin-top: 3px;
   color: var(--campaign-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .affiliate-campaign-state-table .affiliate-campaign-sent-at {
   white-space: nowrap;
@@ -1361,7 +1318,6 @@
   border: 4px solid var(--color-bg);
   border-radius: 50%;
   background: var(--color-primary);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 22%, transparent);
 }
 .affiliate-campaign-empty-orbit span:nth-child(1) {
   top: 18px;
@@ -1377,9 +1333,8 @@
 }
 .affiliate-campaign-empty > div:last-child > span {
   color: var(--campaign-green);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  font-weight: 600;
 }
 .affiliate-campaign-empty h2 {
   margin: 10px 0;
@@ -1422,7 +1377,7 @@
   gap: 9px;
   align-items: center;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .affiliate-campaign-wizard-steps > div > span {
   display: grid;
@@ -1493,7 +1448,6 @@
 .affiliate-campaign-wizard-copy > span,
 .affiliate-campaign-confirmation > section > span {
   color: var(--color-text-muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
 }
 .affiliate-campaign-wizard-copy h3,
@@ -1501,7 +1455,6 @@
   margin: 0 0 var(--tk-v1-space-1);
   color: var(--campaign-ink);
   font-size: 20px;
-  letter-spacing: -0.02em;
 }
 .affiliate-campaign-wizard-copy p,
 .affiliate-campaign-confirmation > section p {
@@ -1517,9 +1470,8 @@
   display: block;
   margin-bottom: 7px;
   color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 750;
-  letter-spacing: 0.03em;
+  font-size: 12px;
+  font-weight: 600;
 }
 .affiliate-campaign-offer {
   margin-top: 14px;
@@ -1528,15 +1480,14 @@
   display: block;
   margin-bottom: 7px;
   color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 750;
-  letter-spacing: 0.03em;
+  font-size: 12px;
+  font-weight: 600;
 }
 .affiliate-campaign-offer > small {
   display: block;
   margin-top: 7px;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .affiliate-campaign-offer > button {
   margin-top: 9px;
@@ -1562,9 +1513,8 @@
   display: block;
   margin-bottom: 5px;
   color: var(--color-text-muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-size: 12px;
+  font-weight: 600;
 }
 .affiliate-campaign-offer-field > input {
   width: 100%;
@@ -1587,7 +1537,7 @@
   border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
   border-radius: var(--tk-v1-radius-4);
   background: var(--color-bg);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--tk-v1-elevation-surface);
 }
 .affiliate-campaign-product-preview img,
 .affiliate-campaign-product-preview-placeholder {
@@ -1609,9 +1559,8 @@
 }
 .affiliate-campaign-product-preview span {
   color: var(--color-primary);
-  font-size: 9px;
-  font-weight: 850;
-  letter-spacing: 0.1em;
+  font-size: 12px;
+  font-weight: 600;
 }
 .affiliate-campaign-product-preview strong {
   overflow: hidden;
@@ -1624,16 +1573,16 @@
 .affiliate-campaign-product-preview small {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .affiliate-campaign-product-preview > i {
   padding: 5px 8px;
   border-radius: var(--tk-v1-radius-full);
   background: var(--color-primary-light);
   color: var(--color-primary);
-  font-size: 9px;
+  font-size: 12px;
   font-style: normal;
-  font-weight: 800;
+  font-weight: 600;
 }
 .affiliate-campaign-wizard-fields input,
 .affiliate-campaign-wizard-fields select,
@@ -1664,7 +1613,7 @@
 .affiliate-campaign-wizard-fields input:focus,
 .affiliate-campaign-wizard-fields textarea:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px var(--color-primary-light);
+  box-shadow: var(--tk-v1-focus);
 }
 .affiliate-campaign-wizard-fields input[aria-invalid="true"],
 .affiliate-campaign-wizard-fields input[aria-invalid="true"]:focus,
@@ -1684,12 +1633,12 @@
   display: block;
   margin-top: 6px;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .affiliate-campaign-wizard-fields label > .affiliate-campaign-template-error,
 .affiliate-campaign-wizard-fields label > .affiliate-campaign-field-error {
   color: var(--color-danger);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.45;
 }
 .affiliate-campaign-wizard-body .btn-secondary,
@@ -1736,11 +1685,10 @@
 }
 .affiliate-campaign-strategy-choice:not(:disabled):hover {
   border-color: var(--color-primary);
-  transform: translateY(-1px);
 }
 .affiliate-campaign-strategy-choice[data-selected] {
   border-color: var(--campaign-green);
-  box-shadow: 0 0 0 3px var(--color-primary-light);
+  box-shadow: var(--tk-v1-focus);
 }
 .affiliate-campaign-strategy-choice:disabled {
   cursor: not-allowed;
@@ -1749,9 +1697,8 @@
 }
 .affiliate-campaign-strategy-picker span {
   color: var(--campaign-green);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  font-weight: 600;
 }
 .affiliate-campaign-strategy-picker strong {
   margin: var(--tk-v1-space-2) 0 var(--tk-v1-space-1);
@@ -1765,9 +1712,9 @@
   margin-top: auto;
   padding-top: var(--tk-v1-space-3);
   color: var(--campaign-green);
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .affiliate-campaign-strategy-info {
@@ -1811,11 +1758,11 @@
   background: var(--color-primary-light);
 }
 .affiliate-campaign-capability-note strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 .affiliate-campaign-capability-note small {
   color: var(--campaign-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .affiliate-campaign-advanced-rules {
   overflow: hidden;
@@ -1835,7 +1782,7 @@
 }
 .affiliate-campaign-advanced-rules > summary span {
   font-size: 12px;
-  font-weight: 750;
+  font-weight: 600;
 }
 .affiliate-campaign-advanced-rules > summary small {
   margin-top: 4px;
@@ -1856,7 +1803,7 @@
   display: block;
   margin-bottom: 10px;
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
 }
 .affiliate-campaign-chip-grid {
   display: flex;
@@ -1869,13 +1816,13 @@
   border-radius: var(--tk-v1-radius-full);
   background: var(--color-bg);
   color: var(--color-text-secondary);
-  font-size: 10px;
+  font-size: 12px;
 }
 .affiliate-campaign-chip-grid button[data-selected] {
   border-color: var(--color-primary);
   background: var(--color-primary-light);
   color: var(--campaign-green);
-  font-weight: 750;
+  font-weight: 600;
 }
 .affiliate-campaign-rule-block .affiliate-campaign-field-pair {
   margin-top: 13px;
@@ -1915,10 +1862,9 @@
 }
 .affiliate-campaign-derived-context i {
   color: var(--campaign-green);
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
-  font-weight: 750;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 .affiliate-campaign-allocation-preview {
   padding: 16px;
@@ -1933,7 +1879,7 @@
 }
 .affiliate-campaign-allocation-preview > span {
   color: var(--campaign-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .affiliate-campaign-allocation-preview > strong {
   margin: 4px 0 10px;
@@ -1954,7 +1900,7 @@
 .affiliate-campaign-allocation-preview > small {
   margin-top: 9px;
   color: var(--campaign-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .affiliate-campaign-template-toolbar {
   display: flex;
@@ -1967,13 +1913,12 @@
   display: block;
 }
 .affiliate-campaign-template-toolbar strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 .affiliate-campaign-template-toolbar span {
   margin-top: 3px;
   color: var(--campaign-green);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-size: 12px;
 }
 /* The draft and what the creator receives side by side: editing no longer
    pushes the preview a screen below the fold. */
@@ -2010,12 +1955,10 @@
   height: 22px;
   border-radius: 50% 50% 50% 4px;
   background: var(--color-primary);
-  box-shadow: 0 0 0 4px var(--color-primary-light);
 }
 .affiliate-campaign-message-preview > span {
   color: var(--color-text-muted);
-  font-size: 10px;
-  text-transform: uppercase;
+  font-size: 12px;
 }
 .affiliate-campaign-message-preview p {
   margin: 7px 0 0;
@@ -2058,7 +2001,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--tk-v1-elevation-surface);
 }
 .affiliate-campaign-message-product-card > img,
 .affiliate-campaign-message-product-card > span {
@@ -2088,12 +2031,12 @@
 }
 .affiliate-campaign-message-product-card strong {
   color: var(--color-text);
-  font-size: 11px;
+  font-size: 12px;
 }
 .affiliate-campaign-message-product-card small {
   margin-top: 4px;
   color: var(--color-text-muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 .affiliate-campaign-confirmation > section {
   max-width: 600px;
@@ -2120,7 +2063,7 @@
 }
 .affiliate-campaign-confirm-grid span {
   color: var(--campaign-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .affiliate-campaign-confirm-grid strong {
   margin-top: 5px;
@@ -2145,7 +2088,7 @@
 .affiliate-campaign-authorization p {
   margin: 5px 0 0;
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
 }
 .affiliate-campaign-boundaries {
@@ -2159,7 +2102,7 @@
   gap: 7px;
   align-items: center;
   color: var(--campaign-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .affiliate-campaign-boundaries i {
   width: 6px;
@@ -2190,13 +2133,13 @@
   display: block;
   margin-bottom: 5px;
   color: var(--color-text);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .affiliate-campaign-product-diff p,
 .affiliate-campaign-readiness-warning p {
   margin: 0;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -2222,7 +2165,7 @@
 .affiliate-campaign-search-boundary p {
   margin: 5px 0 0;
   color: var(--color-text-secondary);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -2230,7 +2173,7 @@
   display: block;
   margin-bottom: 9px;
   color: var(--color-text-secondary);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .affiliate-campaign-limits-row {
@@ -2255,16 +2198,14 @@
 
 .affiliate-campaign-outreach-limits > div span {
   color: var(--color-primary);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .affiliate-campaign-outreach-limits > div strong {
   margin-top: 5px;
   color: var(--color-text);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -2274,7 +2215,7 @@
   margin: 0;
   padding-left: 18px;
   color: var(--color-text-secondary);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -2321,7 +2262,7 @@
   border: 1px solid var(--campaign-line);
   border-radius: var(--tk-v1-radius-4);
   background: var(--color-bg);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--tk-v1-elevation-surface);
 }
 
 /* Geometry and typography come from `.tk-v1-panel-header` (TkPanelHeader).
@@ -2349,7 +2290,7 @@
 }
 
 .affiliate-campaign-directory-count span {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .affiliate-campaign-directory-tools {
@@ -2369,8 +2310,8 @@
   margin-bottom: 5px;
   padding: 0;
   color: var(--campaign-muted);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .affiliate-campaign-status-options {
@@ -2390,8 +2331,8 @@
   background: var(--campaign-paper);
   color: var(--campaign-muted);
   cursor: pointer;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   transition:
     border-color 150ms ease,
     background 150ms ease,
@@ -2462,11 +2403,9 @@
   padding: 11px 16px;
   background: color-mix(in srgb, var(--campaign-paper) 76%, transparent);
   color: var(--color-text-muted);
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  font-weight: 600;
   text-align: left;
-  text-transform: uppercase;
 }
 
 .affiliate-campaign-directory-table td {
@@ -2514,7 +2453,7 @@
 .affiliate-campaign-directory-table td > small {
   margin-top: 4px;
   color: var(--campaign-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .affiliate-campaign-directory-table td:last-child {
@@ -2563,7 +2502,7 @@
   max-width: 100%;
   margin-top: 4px;
   color: var(--campaign-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .affiliate-campaign-directory-shop,
@@ -2593,7 +2532,7 @@
 .affiliate-campaign-next-activity small {
   margin-top: 4px;
   color: var(--campaign-muted);
-  font-size: 10px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -2621,7 +2560,7 @@
   border-top: 1px solid var(--campaign-line);
   background: var(--color-bg-alt);
   color: var(--campaign-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .affiliate-campaign-directory-pagination > div {
@@ -2634,7 +2573,7 @@
   min-width: 58px;
   color: var(--campaign-ink);
   font-variant-numeric: tabular-nums;
-  font-weight: 750;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -2706,8 +2645,7 @@
   max-width: 100%;
   color: var(--color-text);
   font-size: 16px;
-  font-weight: 820;
-  letter-spacing: -0.02em;
+  font-weight: 600;
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2724,13 +2662,7 @@
   min-width: 0;
   padding: 18px 30px 0;
   border-bottom: 1px solid var(--campaign-line);
-  background:
-    radial-gradient(
-      circle at 4% 0%,
-      color-mix(in srgb, var(--color-primary-light) 56%, transparent),
-      transparent 28%
-    ),
-    color-mix(in srgb, var(--color-bg-alt) 24%, var(--color-bg));
+  background: color-mix(in srgb, var(--color-bg-alt) 24%, var(--color-bg));
 }
 
 .affiliate-campaign-modal-overview-top {
@@ -2759,7 +2691,6 @@
   border-radius: var(--tk-v1-radius-4);
   background: var(--color-bg);
   color: var(--color-primary);
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--color-text) 9%, transparent);
 }
 
 .affiliate-campaign-modal-product-image img {
@@ -2789,8 +2720,7 @@
   max-width: min(32ch, 48vw);
   color: var(--color-text);
   font-size: 16px;
-  font-weight: 820;
-  letter-spacing: -0.02em;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2798,7 +2728,7 @@
 .affiliate-campaign-modal-campaign-heading .affiliate-campaign-status {
   flex: 0 0 auto;
   padding: 5px 9px;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .affiliate-campaign-modal-context {
@@ -2808,7 +2738,7 @@
   gap: 0;
   margin-top: 4px;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 620;
 }
 
@@ -2859,7 +2789,7 @@
 .affiliate-campaign-modal-product-line span {
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2872,8 +2802,8 @@
   overflow: hidden;
   max-width: 58ch;
   color: var(--color-text-secondary);
-  font-size: 10px;
-  font-weight: 650;
+  font-size: 12px;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -2896,7 +2826,7 @@
   min-height: 34px;
   padding: 6px 12px;
   border-radius: var(--tk-v1-radius-3);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .affiliate-campaign-detail-modal .affiliate-campaign-detail-actions .btn-secondary {
@@ -2931,8 +2861,8 @@
   border-radius: var(--tk-v1-radius-full);
   background: var(--color-bg);
   color: var(--color-text-secondary);
-  font-size: 10px;
-  font-weight: 750;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .affiliate-campaign-modal-policy-pill {
@@ -2991,8 +2921,8 @@
 
 .affiliate-campaign-modal-template-heading > span {
   color: var(--color-primary);
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .affiliate-campaign-modal-template-heading > button {
@@ -3002,8 +2932,8 @@
   background: var(--color-bg-alt);
   color: var(--color-primary);
   cursor: pointer;
-  font-size: 9px;
-  font-weight: 780;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .affiliate-campaign-modal-template-heading > button:hover,
@@ -3016,7 +2946,7 @@
 .affiliate-campaign-modal-template > p {
   margin: 0;
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
   white-space: pre-wrap;
 }
@@ -3041,7 +2971,7 @@
 .affiliate-campaign-detail-modal .affiliate-campaign-title-line {
   flex-wrap: wrap;
   color: var(--campaign-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .affiliate-campaign-detail-modal .affiliate-campaign-today {
@@ -3051,7 +2981,7 @@
 .affiliate-campaign-state-panel .affiliate-campaign-section-heading p {
   margin: 5px 0 0;
   color: var(--campaign-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .affiliate-campaign-detail-modal .affiliate-campaign-state-table-wrap {
@@ -3094,7 +3024,7 @@
 .affiliate-campaign-detail-modal .affiliate-campaign-state-table td > small {
   margin-top: 5px;
   color: var(--campaign-muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -3138,7 +3068,7 @@
   border-radius: var(--tk-v1-radius-full);
   background: var(--color-primary-light);
   color: var(--campaign-green);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .affiliate-campaign-creator-avatar img {
@@ -3162,7 +3092,7 @@
 .affiliate-campaign-creator-cell small {
   margin-top: 3px;
   color: var(--campaign-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .affiliate-campaign-disposition {
@@ -3171,8 +3101,8 @@
   border-radius: var(--tk-v1-radius-full);
   background: var(--color-bg-alt);
   color: var(--color-text-secondary);
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .affiliate-campaign-disposition.is-reached {
@@ -3424,18 +3354,4 @@
   align-items: center;
   gap: 10px;
   min-height: 38px;
-}
-
-/* Custom data surfaces use the same hover elevation as section-card without
-   inheriting section-card's layout, spacing, background, or radius. */
-.data-card-hover {
-  transition:
-    border-color var(--transition-normal),
-    box-shadow var(--transition-normal);
-}
-
-.data-card-hover:hover,
-.data-card-hover:focus-within {
-  border-color: var(--card-hover-border);
-  box-shadow: var(--surface-card-hover-shadow, var(--shadow-lg));
 }

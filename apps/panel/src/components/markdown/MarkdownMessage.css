@@ -35,5 +35,5 @@
 }
 
 .chat-code-copy-done {
-  color: var(--color-success, #22c55e);
+  color: var(--tk-v1-success);
 }

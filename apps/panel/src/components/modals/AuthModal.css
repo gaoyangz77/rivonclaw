@@ -50,6 +50,7 @@
   border-radius: 8px;
 }
 
+/* Brand exception: Google sign-in button colours follow Google's published branding guidelines. */
 .google-auth-button {
   width: 100%;
   min-height: 42px;
@@ -108,7 +109,7 @@
   gap: 12px;
   margin: 0 0 14px;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
 }
 
@@ -421,7 +422,7 @@
 }
 
 .auth-strength-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   flex-shrink: 0;
 }
@@ -539,31 +540,25 @@
   min-height: 148px;
   border-radius: 8px;
   border: 1px solid var(--color-border);
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0)),
-    var(--color-primary-light);
+  background: color-mix(in srgb, var(--tk-v1-accent) 11%, transparent);
   color: var(--color-primary);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 .announcement-modal .ann-meter strong {
   font-size: 68px;
   line-height: 0.9;
-  font-weight: 800;
-  letter-spacing: 0;
+  font-weight: 600;
 }
 
 .announcement-modal .ann-meter span {
   margin-top: 8px;
   color: var(--color-text-secondary);
   font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0;
+  font-weight: 500;
 }
 
 .announcement-modal .ann-copy {
@@ -574,7 +569,7 @@
   margin: 0 0 12px;
   color: var(--color-text);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.45;
 }
 
@@ -601,7 +596,7 @@
 .announcement-modal .ann-benefits strong {
   color: var(--color-text);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .announcement-modal .ann-benefits span {

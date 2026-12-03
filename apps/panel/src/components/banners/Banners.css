@@ -54,17 +54,17 @@
   justify-content: center;
   gap: 8px;
   padding: 8px 16px;
-  background-color: rgba(245, 158, 11, 0.1);
-  border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+  background-color: color-mix(in srgb, var(--tk-v1-warning) 11%, var(--tk-v1-bg-surface));
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
   font-size: 13px;
-  color: var(--color-warning, #b45309);
+  color: var(--tk-v1-warning);
 }
 
 .warning-banner .spinner {
   width: 14px;
   height: 14px;
   border-width: 2px;
-  border-top-color: var(--color-warning, #b45309);
+  border-top-color: var(--tk-v1-warning);
 }
 
 .quota-banner {
@@ -80,19 +80,19 @@
 }
 
 .quota-banner-warning {
-  background-color: rgba(245, 158, 11, 0.1);
-  border-bottom-color: rgba(245, 158, 11, 0.2);
-  color: var(--color-warning, #b45309);
+  background-color: color-mix(in srgb, var(--tk-v1-warning) 11%, var(--tk-v1-bg-surface));
+  border-bottom-color: var(--tk-v1-border-subtle);
+  color: var(--tk-v1-warning);
 }
 
 .quota-banner-error {
-  background-color: rgba(239, 68, 68, 0.1);
-  border-bottom-color: rgba(239, 68, 68, 0.22);
-  color: var(--color-danger, #dc2626);
+  background-color: color-mix(in srgb, var(--tk-v1-danger) 11%, var(--tk-v1-bg-surface));
+  border-bottom-color: var(--tk-v1-border-subtle);
+  color: var(--tk-v1-danger);
 }
 
 .quota-banner-title {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .quota-banner-actions {
@@ -109,7 +109,7 @@
   font-weight: 600;
   padding: 3px 8px;
   white-space: nowrap;
-  background: rgba(255, 255, 255, 0.72);
+  background: var(--tk-v1-bg-surface);
   color: currentColor;
 }
 
@@ -126,7 +126,7 @@
 }
 
 .customer-service-routing-banner-title {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .customer-service-routing-banner-items {
@@ -143,8 +143,7 @@
   gap: 6px;
   padding: 3px 7px;
   border-radius: var(--tk-v1-radius-full);
-  background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.22);
+  background: color-mix(in srgb, var(--tk-v1-warning) 11%, transparent);
 }
 
 .customer-service-routing-banner-item span {

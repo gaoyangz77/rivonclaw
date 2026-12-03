@@ -1,6 +1,6 @@
 .affiliate-creator-snapshot-caption {
   color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-micro);
+  font-size: 12px;
   line-height: var(--tk-v1-line-micro);
 }
 
@@ -44,7 +44,7 @@
 
 .affiliate-creator-snapshot-limits {
   color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-micro);
+  font-size: 12px;
   line-height: var(--tk-v1-line-micro);
 }
 

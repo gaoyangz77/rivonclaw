@@ -114,7 +114,7 @@
  */
 .affiliate-workbench-filter-note {
   color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-micro);
+  font-size: 12px;
   line-height: var(--tk-v1-line-micro);
 }
 
@@ -159,8 +159,8 @@
   border-radius: var(--tk-v1-radius-full);
   background: var(--color-bg-alt);
   color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 620;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -215,7 +215,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-micro);
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

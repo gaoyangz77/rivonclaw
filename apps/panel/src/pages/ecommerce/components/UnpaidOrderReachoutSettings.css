@@ -37,12 +37,10 @@
   height: 8px;
   border-radius: 50%;
   background: var(--color-text-muted);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-text-muted) 12%, transparent);
 }
 
 .unpaid-status-dot.is-active {
   background: var(--color-success);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-success) 14%, transparent);
 }
 
 .unpaid-master-row,
@@ -103,10 +101,8 @@
 .unpaid-section-heading > div > span,
 .unpaid-evaluation > summary > span:first-child {
   color: var(--color-primary);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .unpaid-lock-note,
@@ -156,9 +152,8 @@
   border-radius: 50%;
   background: var(--color-bg);
   color: var(--color-text-secondary);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   z-index: 1;
 }
 
@@ -214,9 +209,8 @@
 .unpaid-field-label {
   margin-top: 3px;
   color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.02em;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .unpaid-delay-control {
@@ -241,12 +235,12 @@
 .unpaid-token-row button {
   padding: 5px 8px;
   border: 1px solid var(--color-border-light);
-  border-radius: 6px;
+  border-radius: var(--tk-v1-radius-2);
   background: var(--color-bg-alt);
   color: var(--color-text-muted);
   cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--tk-v1-font-mono);
+  font-size: 12px;
 }
 
 .unpaid-add-stage {
@@ -254,7 +248,7 @@
   margin: 16px 0 0 34px;
   padding: 8px 12px;
   border: 1px dashed var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--tk-v1-radius-3);
   background: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
@@ -332,15 +326,13 @@
 .unpaid-holdout-panel-head p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .unpaid-overline {
   color: var(--color-text-muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .unpaid-holdout-field {
@@ -348,7 +340,7 @@
   gap: 5px;
   min-width: 132px;
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -378,7 +370,7 @@
 .unpaid-workspace-allocation {
   display: flex;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--tk-v1-radius-3);
   background: var(--color-bg-alt);
 }
 
@@ -397,8 +389,8 @@
 
 .unpaid-traffic-bar span:first-child,
 .unpaid-workspace-holdout {
-  background: #e5e7eb;
-  color: #4b5563;
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-secondary);
 }
 
 .unpaid-traffic-bar span:last-child {
@@ -411,7 +403,7 @@
   display: flex;
   justify-content: space-between;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .unpaid-traffic-legend > span {
@@ -427,7 +419,7 @@
 }
 
 .unpaid-traffic-legend i.is-holdout {
-  background: #9ca3af;
+  background: var(--tk-v1-fg-muted);
 }
 
 .unpaid-traffic-legend i.is-treatment {
@@ -457,9 +449,8 @@
   border-radius: var(--tk-v1-radius-3);
   background: color-mix(in srgb, var(--color-primary) 7%, var(--color-bg));
   color: var(--color-primary);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 750;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .unpaid-experiment-copy {
@@ -553,12 +544,12 @@
   border-left: 1px solid color-mix(in srgb, var(--color-bg) 70%, transparent);
   background: color-mix(in srgb, var(--color-primary) 12%, var(--color-bg));
   color: var(--color-primary);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .unpaid-workspace-allocation small {
-  font-size: 9px;
+  font-size: 12px;
   opacity: 0.72;
 }
 
@@ -569,10 +560,10 @@
   padding: 9px 12px;
   border: 1px solid color-mix(in srgb, var(--color-primary) 14%, var(--color-border-light));
   border-top: 0;
-  border-radius: 0 0 8px 8px;
+  border-radius: 0 0 var(--tk-v1-radius-3) var(--tk-v1-radius-3);
   background: color-mix(in srgb, var(--color-primary) 3%, var(--color-bg));
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .unpaid-workspace-allocation-note strong {
@@ -604,7 +595,7 @@
   justify-content: space-between;
   padding: 4px 5px 10px;
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .unpaid-variant-nav > button {
@@ -615,7 +606,7 @@
   margin-bottom: 5px;
   padding: 9px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--tk-v1-radius-3);
   background: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
@@ -634,12 +625,11 @@
   height: 28px;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 7px;
+  border-radius: var(--tk-v1-radius-2);
   background: color-mix(in srgb, var(--color-primary) 10%, var(--color-bg));
   color: var(--color-primary);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .unpaid-variant-nav > button > div {
@@ -659,15 +649,15 @@
   border-radius: var(--tk-v1-radius-full);
   background: color-mix(in srgb, var(--color-success) 10%, var(--color-bg));
   color: var(--color-success);
-  font-size: 9px;
+  font-size: 12px;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .unpaid-variant-nav > button i {
   color: var(--color-danger);
   font-style: normal;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .unpaid-variant-nav > .unpaid-add-variant {
@@ -703,18 +693,17 @@
   width: 32px;
   height: 32px;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--tk-v1-radius-3);
   background: var(--color-primary);
   color: white;
-  font-family: var(--font-mono);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .unpaid-variant-editor > header > div > input {
   width: 240px;
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .unpaid-variant-editor > header > label {
@@ -722,7 +711,7 @@
   align-items: center;
   gap: 9px;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .unpaid-variant-editor > header > label span {
@@ -749,10 +738,10 @@
   margin-top: 14px;
   padding: 10px 12px;
   border: 1px solid color-mix(in srgb, var(--color-success) 20%, var(--color-border-light));
-  border-radius: 8px;
+  border-radius: var(--tk-v1-radius-3);
   background: color-mix(in srgb, var(--color-success) 5%, var(--color-bg));
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .unpaid-production-lock strong {
@@ -784,7 +773,7 @@
   gap: 6px;
   margin-left: auto;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .unpaid-variant-delay {
@@ -792,14 +781,14 @@
   align-items: center;
   gap: 10px;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .unpaid-validation-card {
   margin-top: 12px;
   padding: 10px 12px;
   border: 1px solid color-mix(in srgb, var(--color-danger) 28%, var(--color-border));
-  border-radius: 8px;
+  border-radius: var(--tk-v1-radius-3);
   background: var(--color-danger-light);
   color: var(--color-danger);
   font-size: 12px;
@@ -938,8 +927,6 @@
 .cs-unpaid-funnel-steps span {
   color: var(--text-secondary);
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 .shop-review-management-card {
@@ -955,12 +942,8 @@
   align-items: center;
   padding: 16px;
   border: 1px solid color-mix(in srgb, var(--color-primary) 22%, var(--color-border-light));
-  border-radius: var(--radius-sm);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-primary-soft) 42%, var(--color-bg)),
-    var(--color-bg)
-  );
+  border-radius: var(--tk-v1-radius-3);
+  background: color-mix(in srgb, var(--color-primary-soft) 42%, var(--color-bg));
 }
 
 .shop-review-management-copy,
@@ -974,14 +957,14 @@
 .shop-review-feature-title strong {
   color: var(--color-text);
   font-size: 14px;
-  font-weight: 760;
+  font-weight: 600;
   line-height: 1.25;
 }
 
 .shop-review-management-kicker {
   color: var(--color-text-muted);
   font-size: 12px;
-  font-weight: 720;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -990,7 +973,7 @@
   gap: 14px;
   padding: 16px;
   border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
+  border-radius: var(--tk-v1-radius-3);
   background: var(--color-bg-subtle);
 }
 
@@ -1019,7 +1002,7 @@
   min-width: 0;
   padding: 14px;
   border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
+  border-radius: var(--tk-v1-radius-3);
   background: var(--color-bg);
 }
 
@@ -1062,7 +1045,7 @@
   gap: 6px;
   padding: 16px;
   border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
+  border-radius: var(--tk-v1-radius-3);
   background: var(--color-bg);
 }
 
@@ -1082,7 +1065,7 @@
   position: absolute;
   bottom: 8px;
   right: 10px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-muted);
   pointer-events: none;
 }

@@ -3,23 +3,83 @@
 /* ===== 0. Font Imports (bundled locally via @fontsource) ===== */
 
 /* ===== 1. Custom Properties ===== */
-/* Brand-specific colors (primary, shadows, etc.) are in theme-default.css */
+/* Legacy --color-* / surface aliases resolve into Design System v1 semantics.
+   They are defined once here, theme- and accent-independent: the tk-v1 tokens
+   they read switch with data-theme on the same root element, and accent themes
+   (theme-*.css) define only accent-derived tokens. New product code uses the
+   --tk-v1-* tokens directly. */
 :root {
-  /* Background — base white (page/alt tints are in theme file) */
-  --color-bg: #ffffff;
+  /* Surfaces */
+  --color-bg: var(--tk-v1-bg-surface);
+  --color-bg-page: var(--tk-v1-bg-canvas);
+  --color-bg-alt: var(--tk-v1-bg-subtle);
+  --surface-card: var(--tk-v1-bg-surface);
+  --surface-card-hover: var(--tk-v1-bg-surface);
+  --surface-card-border: var(--tk-v1-border-default);
+  --surface-card-shadow: var(--tk-v1-elevation-surface);
+  --surface-card-hover-shadow: var(--tk-v1-elevation-surface);
+  --surface-dropdown: var(--tk-v1-bg-raised);
+  --main-content-bg: var(--tk-v1-bg-canvas);
+  --main-content-bg-size: auto;
+  --page-bg-dot: transparent;
+  --page-bg-glow1: transparent;
+  --page-bg-glow2: transparent;
+  /* Borders */
+  --color-border: var(--tk-v1-border-default);
+  --color-border-light: var(--tk-v1-border-subtle);
+  --color-border-strong: var(--tk-v1-border-strong);
+  --card-border-glow: var(--tk-v1-border-default);
+  --card-hover-border: var(--tk-v1-border-strong);
+  /* Elevation: static surfaces stay flat; only transient layers rise. */
+  --shadow-xs: var(--tk-v1-elevation-1);
+  --shadow-sm: var(--tk-v1-elevation-1);
+  --shadow-md: var(--tk-v1-elevation-surface);
+  --shadow-lg: var(--tk-v1-elevation-2);
+  --shadow-glow: 0 0 0 0 transparent;
   /* Text */
-  --color-text: #111827;
-  --color-text-secondary: #4b5563;
-  --color-text-muted: #9ca3af;
-  --color-text-disabled: #c1c7d2;
+  --color-text: var(--tk-v1-fg-default);
+  --color-text-secondary: var(--tk-v1-fg-secondary);
+  --color-text-muted: var(--tk-v1-fg-muted);
+  --color-text-disabled: var(--tk-v1-fg-disabled);
   /* State */
-  --color-danger: #ef4444;
-  --color-danger-light: rgba(239, 68, 68, 0.14);
-  --color-success: #00b884;
-  --color-warning: #f59e0b;
-  --color-info: #2563eb;
-  --color-info-light: rgba(37, 99, 235, 0.1);
-  --color-info-border: rgba(37, 99, 235, 0.12);
+  --color-danger: var(--tk-v1-danger);
+  --color-danger-light: color-mix(in srgb, var(--tk-v1-danger) 12%, transparent);
+  --color-success: var(--tk-v1-success);
+  --color-warning: var(--tk-v1-warning);
+  --color-info: var(--tk-v1-info);
+  --color-info-light: color-mix(in srgb, var(--tk-v1-info) 10%, transparent);
+  --color-info-border: color-mix(in srgb, var(--tk-v1-info) 16%, transparent);
+  /* Accent-derived component tokens: solid accent, no glow or gradient. */
+  --btn-primary-bg: var(--color-primary);
+  --btn-primary-bg-hover: var(--color-primary-hover);
+  --btn-primary-bg-active: var(--color-primary-active);
+  --btn-primary-shadow: 0 0 0 0 transparent;
+  --btn-primary-shadow-hover: 0 0 0 0 transparent;
+  --btn-primary-shadow-active: 0 0 0 0 transparent;
+  --btn-disabled-bg: var(--tk-v1-bg-subtle);
+  --nav-active-bg: var(--color-sidebar-active);
+  --nav-active-shadow: 0 0 0 0 transparent;
+  --nav-active-bar: var(--color-primary);
+  --chat-user-bg: var(--color-primary);
+  --chat-user-shadow: 0 0 0 0 transparent;
+  --chat-input-focus-border: color-mix(in srgb, var(--color-primary) 55%, transparent);
+  --chat-example-hover-bg: color-mix(in srgb, var(--color-primary) 4%, transparent);
+  --chat-example-hover-border: color-mix(in srgb, var(--color-primary) 25%, transparent);
+  --chat-example-dark-hover-shadow: var(--tk-v1-elevation-1);
+  --provider-badge-gradient: var(--color-primary);
+  --skill-card-glow-start: transparent;
+  --skill-card-glow-mid: transparent;
+  --skill-card-glow-end: transparent;
+  --skill-card-hover-border: color-mix(in srgb, var(--color-primary) 25%, transparent);
+  --skill-card-hover-shadow: transparent;
+  /* Sidebar */
+  --color-sidebar-bg: var(--tk-v1-bg-sidebar);
+  --sidebar-bg: var(--tk-v1-bg-sidebar);
+  --sidebar-border: var(--tk-v1-border-subtle);
+  --sidebar-shadow: 0 0 0 0 transparent;
+  --color-sidebar-text: var(--tk-v1-fg-secondary);
+  --color-sidebar-muted: var(--tk-v1-fg-muted);
+  --color-sidebar-hover: color-mix(in srgb, var(--tk-v1-fg-default) 4%, transparent);
   /* Vendor brand — owned by WhatsApp, identical in both themes. Deliberately absent from the
      [data-theme="dark"] block: a brand mark that shifts with the theme is no longer the brand. */
   --color-whatsapp-brand: #25d366;
@@ -28,10 +88,6 @@
   /* A QR quiet zone must stay light in dark mode or the code stops scanning reliably,
      so this is its own token rather than --color-bg. */
   --color-qr-quiet-zone: #ffffff;
-  /* Sidebar — neutral tokens (brand tints are in theme file) */
-  --color-sidebar-text: #4b5563;
-  --color-sidebar-muted: #6b7280;
-  --color-sidebar-hover: rgba(17, 24, 39, 0.03);
   /* Shape */
   /* Legacy aliases resolve into Design System v1. New product code uses the
      --tk-v1-* tokens directly; these aliases keep unmigrated internals on the
@@ -45,10 +101,8 @@
   --transition-normal: 180ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-slow: 260ms cubic-bezier(0.2, 0, 0, 1);
   /* Typography */
-  --font-sans:
-    "Inter", "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-mono: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --font-sans: var(--tk-v1-font-sans);
+  --font-mono: var(--tk-v1-font-mono);
 }
 
 *,
@@ -80,8 +134,8 @@ body {
 
 /* ===== 3. Typography ===== */
 h1 {
-  font-size: 26px;
-  font-weight: 700;
+  font-size: var(--tk-v1-type-page-title);
+  font-weight: 600;
   color: var(--color-text);
   margin: 0 0 4px;
   letter-spacing: -0.02em;
@@ -89,7 +143,7 @@ h1 {
 }
 
 h2 {
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--color-text);
   margin: 0 0 12px;
@@ -98,8 +152,8 @@ h2 {
 }
 
 h3 {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: var(--tk-v1-type-section-title);
+  font-weight: 600;
   color: var(--color-text);
   margin: 0 0 12px;
   line-height: 1.35;
@@ -116,17 +170,13 @@ p {
 /* Buttons */
 button {
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--tk-v1-type-control);
   border-radius: var(--radius-sm);
-  transition: all var(--transition-fast);
-}
-
-button:hover:not(:disabled) {
-  transform: translateY(-1px);
-}
-
-button:active:not(:disabled) {
-  transform: translateY(0);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 button:focus-visible {
@@ -144,7 +194,7 @@ input,
 textarea,
 select {
   font-family: inherit;
-  font-size: 13px;
+  font-size: var(--tk-v1-type-control);
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border);
   padding: 9px 12px;
@@ -159,8 +209,8 @@ select {
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: var(--brand-tint-55) !important;
-  box-shadow: var(--focus-ring);
+  border-color: var(--tk-v1-accent) !important;
+  box-shadow: var(--tk-v1-focus);
   outline: none;
   caret-color: var(--color-primary);
 }
@@ -253,20 +303,14 @@ table {
 }
 
 thead th {
-  background-color: rgba(0, 0, 0, 0.02);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  background-color: var(--tk-v1-bg-subtle);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 500;
+  color: var(--tk-v1-fg-muted);
   padding: 10px 14px;
   border-bottom: 1px solid var(--color-border-light);
   text-align: left;
   white-space: nowrap;
-}
-
-tbody tr:nth-child(even) {
-  background-color: rgba(0, 0, 0, 0.015);
 }
 
 tbody td {

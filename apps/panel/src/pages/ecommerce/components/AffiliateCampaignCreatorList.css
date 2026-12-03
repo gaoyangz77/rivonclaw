@@ -111,8 +111,8 @@
 
 .affiliate-creator-list-panel-heading > span {
   color: var(--color-primary);
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .affiliate-creator-list-panel-heading > small {
@@ -145,7 +145,7 @@
   color: var(--color-text);
   font-size: var(--tk-v1-type-body);
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .affiliate-creator-list-problems {

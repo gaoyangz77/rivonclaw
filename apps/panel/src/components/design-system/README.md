@@ -1,8 +1,8 @@
 # TK Copilot Design System v1
 
 **Status:** Adopted — structural rollout complete
-**Version:** 1.0.0
-**Last updated:** 2026-08-30
+**Version:** 1.1.0
+**Last updated:** 2026-12-02
 **Product surfaces:** Desktop Panel and desktop-class web Panel
 
 This document supersedes the previous "Calm Tech Command Center" specification. The previous
@@ -12,6 +12,14 @@ experiment removed much of that decoration without replacing its hierarchy, prod
 unfinished result.
 
 V1 keeps dimensionality. It makes depth intentional.
+
+**1.1 — Quiet surfaces (2026-12).** Customers read the 1.0 product as rough and dated: every block
+was a card with a gradient, an inset highlight and a three-layer shadow, page titles sat inside
+cards, and labels, headers and dates were set in uppercase monospace. 1.1 keeps the layer model and
+removes the decoration that flattened it: surfaces are solid with one hairline border and at most a
+faint shadow, page titles sit on the canvas, one sans family covers Latin and CJK, and monospace is
+reserved for code-like values. Legacy `--color-*` aliases resolve into these tokens once, in
+`styles/foundation.css`; accent themes define only accent-derived tokens.
 
 ## 1. Product position
 
@@ -80,7 +88,7 @@ Rules:
 
 - L0 never casts a shadow. A low-contrast, accent-aware ambient light field is allowed, but it
   cannot read as a decorative blob or visible grid.
-- L1 static sections use a border, optical highlight, and elevation 1. They never change elevation
+- L1 static sections use a solid surface, a hairline border and `elevation.surface`. They never change elevation
   on hover.
 - L1 interactive tiles may use elevation 1 at rest and elevation 2 on hover.
 - L2 and L3 are the only general-purpose glass-capable layers.
@@ -119,22 +127,25 @@ component.button.primary.background
 
 | Role          | Font           | Size / line height |  Weight |
 | ------------- | -------------- | -----------------: | ------: |
-| Display       | IBM Plex Sans  |            34 / 40 |     600 |
-| Page title    | IBM Plex Sans  |            26 / 32 |     600 |
-| Section title | IBM Plex Sans  |            16 / 22 |     600 |
-| Body          | IBM Plex Sans  |            13 / 20 |     400 |
-| Control       | IBM Plex Sans  |            13 / 18 |     500 |
-| Supporting    | IBM Plex Sans  |            12 / 18 |     400 |
-| Micro label   | JetBrains Mono |            10 / 14 |     500 |
+| Display       | Inter          |            34 / 40 |     600 |
+| Page title    | Inter          |            22 / 30 |     600 |
+| Section title | Inter          |            16 / 22 |     600 |
+| Body          | Inter          |            14 / 22 |     400 |
+| Control       | Inter          |            14 / 18 |     500 |
+| Supporting    | Inter          |            13 / 20 |     400 |
+| Micro label   | Inter          |            11 / 15 |     500 |
 | Data / ID     | JetBrains Mono |            12 / 18 | 400–500 |
 
 Guidance:
 
 - Sentence case is the default.
-- Uppercase is reserved for short mono metadata labels.
+- Do not set labels, table headers, eyebrows or status in uppercase or monospace. Monospace is
+  only for code-like values: IDs, SKUs, order numbers, tokens, code.
+- Weights are 400, 500 and 600 only.
 - Numeric data uses tabular figures.
 - Use weight and space before color to create text hierarchy.
-- Chinese falls back to PingFang SC on macOS and Microsoft YaHei on Windows.
+- Inter carries Latin; Chinese falls back to PingFang SC on macOS and Microsoft YaHei on Windows.
+  The legacy `--font-sans` alias resolves to the same stack, so the product has one sans family.
 
 ### 5.2 Spacing and density
 
@@ -151,8 +162,8 @@ All layout uses a 4px base grid.
 | 8     |  32px | Major separation          |
 | 12    |  48px | Editorial separation      |
 
-Control heights are 28px compact, 34px default, and 40px prominent. Table rows are 36px compact
-or 44px default. Touch-first 48px targets are not required for the desktop shell, but all small
+Control heights are 28px compact, 36px default, and 40px prominent. Table rows are 36px compact
+or 48px default. Touch-first 48px targets are not required for the desktop shell, but all small
 icon targets need a minimum 32px hit area.
 
 ### 5.3 Shape
@@ -160,9 +171,9 @@ icon targets need a minimum 32px hit area.
 | Token    | Value | Use                                 |
 | -------- | ----: | ----------------------------------- |
 | radius.1 |   2px | Small tags, code                    |
-| radius.2 |   4px | Buttons, inputs, nav items          |
-| radius.3 |   6px | Tiles, grouped controls, menus      |
-| radius.4 |   8px | Sections                            |
+| radius.2 |   6px | Buttons, inputs, nav items          |
+| radius.3 |   8px | Tiles, grouped controls, menus      |
+| radius.4 |  10px | Sections                            |
 | radius.5 |  12px | Dialogs and major floating surfaces |
 | round    | 999px | Status badge, avatar, switch only   |
 
@@ -176,8 +187,8 @@ Neutral colors own the interface. Accent is a signal.
 
 | Role           | Light     | Dark                    |
 | -------------- | --------- | ----------------------- |
-| Canvas         | `#F2F4F6` | `#111318`               |
-| Surface        | `#FBFCFD` | `#171A1F`               |
+| Canvas         | `#F5F6F8` | `#101216`               |
+| Surface        | `#FFFFFF` | `#16191E`               |
 | Raised         | `#FFFFFF` | `#20252C`               |
 | Sidebar        | `#ECEFF2` | `#0D0F12`               |
 | Text           | `#15191F` | `#EDF0F3`               |
@@ -206,7 +217,9 @@ Large decorative gradients are not allowed as default page backgrounds, every-ca
 text fill, or semantic status color. Canvas atmosphere stays below content contrast and must never
 tile. Large purple blobs and decorative cyan glows are prohibited.
 
-An optical top highlight may be used on L1–L3 surfaces. It must be a 1px inset or edge highlight,
+Since 1.1 the optical tokens (`--tk-v1-*-optical`, `--tk-v1-highlight`, `--tk-v1-surface-highlight`)
+resolve to solid fills and no highlight; they remain as names so components keep one contract.
+Historical note — an optical top highlight could be used on L1–L3 surfaces. It had to be a 1px inset or edge highlight,
 not a visible white stripe.
 
 ### 5.6 Elevation
@@ -215,7 +228,7 @@ not a visible white stripe.
 | ----------------- | --------------------------------------- | ------------------------------------ | ---------------------- |
 | elevation.0       | none                                    | none                                 | Canvas, table body     |
 | elevation.1       | `0 1px 2px rgba(17,24,39,.05)`          | `0 1px 2px rgba(0,0,0,.24)`          | Tactile control        |
-| elevation.surface | Three low-opacity ambient shadow layers | Three directional dark shadow layers | Static L1 section      |
+| elevation.surface | `0 1px 2px rgba(16,24,40,.04)`          | none (edge contrast only)            | Static L1 section      |
 | elevation.2       | `0 10px 28px rgba(17,24,39,.10)`        | `0 14px 36px rgba(0,0,0,.36)`        | Menu, hover card       |
 | elevation.3       | `0 22px 56px rgba(17,24,39,.16)`        | `0 26px 72px rgba(0,0,0,.50)`        | Modal, command palette |
 
@@ -249,10 +262,10 @@ they do not own shell or header geometry.
 | -------------- | ----------------------------- | -------------------------------------------------- | ---------------------------------------------------- |
 | Application    | App Shell                     | 28px top, 48px inline, 48px bottom desktop inset   | `--tk-v1-shell-content-*`                            |
 | Page           | `TkPageFrame`                 | 16px vertical rhythm; no page-local outer padding  | `--tk-v1-page-gap`                                   |
-| Page context   | `TkPageHeader`                | 12px block, 16px inline padding; 80px minimum      | `--tk-v1-page-header-block` / `-inline`              |
+| Page context   | `TkPageHeader`                | open on the canvas, no card; 4px block, 0 inline   | `--tk-v1-page-header-block` / `-inline`              |
 | Content group  | `TkPanel`                     | 8px radius and semantic L1/L2 surface variants     | `--tk-v1-panel-padding-*` classes on the space scale |
-| Group heading  | `TkPanelHeader` / `TkSection` | 16px block, 16px inline padding                    | `--tk-v1-panel-header-block` / `-inline`             |
-| Group content  | `TkPanelBody` / `TkSection`   | 16px block, 16px inline padding                    | `--tk-v1-panel-body-block` / `-inline`               |
+| Group heading  | `TkPanelHeader` / `TkSection` | 16px block, 20px inline padding                    | `--tk-v1-panel-header-block` / `-inline`             |
+| Group content  | `TkPanelBody` / `TkSection`   | 16px block, 20px inline padding                    | `--tk-v1-panel-body-block` / `-inline`               |
 | Modal heading  | `TkModalHeader`               | 20px block, 24px inline padding                    | `--tk-v1-modal-header-block` / `-inline`             |
 | Local controls | `TkToolbar`                   | 8px control gap; open or framed composition        | `--tk-v1-space-2`                                    |
 | Record set     | `TkTableFrame`                | shared overflow, header, row density, and boundary | `--tk-v1-row-*`                                      |

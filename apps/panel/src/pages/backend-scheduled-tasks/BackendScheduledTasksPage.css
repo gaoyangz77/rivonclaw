@@ -51,7 +51,7 @@
 
 .bst-schedule {
   color: var(--tk-v1-fg-default);
-  font-family: var(--tk-v1-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--tk-v1-type-supporting);
 }
 

@@ -37,7 +37,7 @@
   display: block;
   margin-top: var(--tk-v1-space-1);
   color: var(--tk-v1-fg-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -66,12 +66,11 @@
 
 .affiliate-creator-business-name-preview code {
   color: var(--tk-v1-fg-default);
-  font-family: var(--tk-v1-font-mono);
   overflow-wrap: anywhere;
 }
 
 .affiliate-creator-business-name-preview small {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* ADR-124 outreach limits: two number fields; their hints explain the rule, so they get width. */

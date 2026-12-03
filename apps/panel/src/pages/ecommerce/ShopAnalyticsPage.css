@@ -9,10 +9,8 @@
   display: block;
   margin-bottom: 10px;
   color: var(--color-primary);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .sps-hero-actions {
@@ -43,7 +41,6 @@
   height: 7px;
   border-radius: 50%;
   background: var(--color-success);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-success) 16%, transparent);
 }
 
 .sps-refresh-button {
@@ -94,12 +91,12 @@
   padding: var(--tk-v1-space-4);
   border: 1px solid var(--color-border-light);
   border-radius: var(--tk-v1-radius-4);
-  background: linear-gradient(135deg, var(--color-bg-alt), var(--color-bg));
+  background: var(--tk-v1-bg-surface);
 }
 
 .sps-scope-control-required {
   border-color: color-mix(in srgb, var(--color-warning) 42%, var(--color-border));
-  background: linear-gradient(135deg, var(--color-warning-light), var(--color-bg));
+  background: var(--color-warning-light);
 }
 
 .sps-scope-copy {
@@ -109,11 +106,8 @@
 .sps-scope-copy > span {
   display: block;
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .sps-scope-copy > strong {
@@ -127,7 +121,7 @@
   display: block;
   margin-top: var(--tk-v1-space-1);
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -147,9 +141,8 @@
   border-radius: var(--tk-v1-radius-3);
   background: var(--color-primary-light);
   color: var(--color-primary);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .sps-shop-picker {
@@ -183,7 +176,7 @@
 
 .sps-shop-picker[open] > summary {
   border-color: var(--color-primary);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--tk-v1-elevation-surface);
 }
 
 .sps-shop-picker-popover {
@@ -195,7 +188,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--tk-v1-radius-4);
   background: var(--color-bg);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--tk-v1-elevation-2);
 }
 
 .sps-shop-picker-popover > input {
@@ -219,7 +212,7 @@
   border: 0;
   background: transparent;
   color: var(--color-primary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -289,7 +282,6 @@
   color: var(--color-text);
   font-size: 28px;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.025em;
 }
 
 .sps-summary-card > strong.sps-summary-time {
@@ -301,13 +293,13 @@
   display: block;
   margin-top: 7px;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
 .sps-summary-card-featured {
   border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
-  background: linear-gradient(150deg, var(--color-primary-light), transparent 66%), var(--color-bg);
+  background: var(--color-bg);
 }
 
 .sps-data-note {
@@ -365,9 +357,8 @@
   border-radius: var(--tk-v1-radius-4);
   background: var(--color-bg-alt);
   color: var(--color-primary);
-  font-family: var(--font-mono);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sps-market-heading h2 {
@@ -389,7 +380,7 @@
   min-height: 26px;
   padding: 0 9px;
   border-radius: var(--tk-v1-radius-full);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -419,9 +410,7 @@
 
 .sps-chart-header span {
   color: var(--color-text-muted);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.09em;
+  font-size: 12px;
 }
 
 .sps-chart-header h3 {
@@ -434,7 +423,7 @@
   display: block;
   margin-top: var(--tk-v1-space-1);
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .sps-chart-legend {
@@ -449,9 +438,8 @@
   position: relative;
   padding-left: 14px;
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   text-transform: none;
-  letter-spacing: 0;
 }
 
 .sps-series-key::before {
@@ -499,7 +487,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--tk-v1-radius-3);
   background: var(--color-bg);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--tk-v1-elevation-2);
 }
 
 .sps-chart-tooltip > strong {
@@ -515,7 +503,7 @@
   gap: 18px;
   padding: 3px 0;
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .sps-chart-tooltip b {
@@ -596,7 +584,7 @@
 .sps-shop-card-heading p {
   margin: 3px 0 0;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .sps-score-row {
@@ -620,9 +608,8 @@
 
 .sps-score-orb span {
   color: var(--color-text-muted);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .sps-score-orb strong {
@@ -667,7 +654,7 @@
 
 .sps-score-copy small {
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .sps-metric-strip {
@@ -693,7 +680,7 @@
 .sps-method-grid span {
   display: block;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .sps-metric-strip strong {
@@ -728,7 +715,7 @@
 .sps-unavailable-reason {
   margin: 5px 0 0;
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -744,7 +731,7 @@
 .sps-method-details summary {
   padding-top: 13px;
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -780,7 +767,7 @@
   justify-content: space-between;
   gap: 10px;
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .sps-distribution-list strong {

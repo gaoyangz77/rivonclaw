@@ -37,7 +37,9 @@
   width: 128px;
 }
 
-.shop-table-wrap {
+.tk-v1-table-frame.shop-table-wrap {
+  border: 0;
+  border-radius: 0;
   overflow-x: auto;
   overflow-y: hidden;
 }
@@ -61,8 +63,8 @@
 
 .shop-table-sort-indicator {
   color: color-mix(in srgb, var(--color-primary) 72%, var(--color-text-secondary));
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -79,7 +81,7 @@
 }
 
 .shop-collection-row .tk-v1-table-record-name {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .shop-collection-identity {
@@ -161,7 +163,7 @@
 
 .shop-collection-child-row .tk-v1-table-record-name {
   max-width: 22ch;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 /* The alias cell is a .tk-v1-inline-input; only its floor width is local. */

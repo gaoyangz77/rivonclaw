@@ -8,7 +8,7 @@
   overflow-x: auto;
   overflow-y: hidden;
   border-bottom: 1px solid var(--tk-v1-border-default);
-  background: var(--tk-v1-bg-raised);
+  background: var(--tk-v1-bg-canvas);
 }
 
 .tk-v1-workspace-tab {
@@ -16,7 +16,7 @@
   flex: 0 0 auto;
   min-width: 144px;
   max-width: 220px;
-  border-right: 1px solid var(--tk-v1-border-default);
+  border-right: 1px solid var(--tk-v1-border-subtle);
   border-bottom: 2px solid transparent;
   color: var(--tk-v1-fg-secondary);
 }
@@ -45,7 +45,7 @@
   justify-content: flex-start;
   min-width: 0;
   padding: 0 40px 0 var(--tk-v1-space-3);
-  font: 540 var(--tk-v1-type-control) / 1 var(--tk-v1-font-sans);
+  font: 500 var(--tk-v1-type-control) / 1 var(--tk-v1-font-sans);
 }
 
 .tk-v1-workspace-tab-trigger:focus-visible,
@@ -71,7 +71,7 @@
 }
 
 .tk-v1-workspace-tab-dirty {
-  color: var(--tk-v1-signal-optical);
+  color: var(--tk-v1-accent);
 }
 
 .tk-v1-workspace-tab-close {
@@ -84,8 +84,9 @@
   height: 26px;
   min-height: 0;
   padding: 0;
-  font-size: 18px;
-  opacity: 0.65;
+  border-radius: var(--tk-v1-radius-2);
+  font-size: 16px;
+  opacity: 0.6;
 }
 
 .tk-v1-workspace-tab-trigger:hover {
@@ -94,7 +95,7 @@
 
 .tk-v1-workspace-tab-close:hover,
 .tk-v1-workspace-tab-close:focus-visible {
-  font-size: 21px;
+  background: color-mix(in srgb, var(--tk-v1-fg-default) 8%, transparent);
   opacity: 1;
 }
 
@@ -134,7 +135,7 @@
   outline: 0;
   background: transparent;
   color: var(--tk-v1-fg-secondary);
-  font: 540 var(--tk-v1-type-control) / 1 var(--tk-v1-font-sans);
+  font: 500 var(--tk-v1-type-control) / 1 var(--tk-v1-font-sans);
   text-align: left;
   /* Leaves with a destination are links. */
   text-decoration: none;

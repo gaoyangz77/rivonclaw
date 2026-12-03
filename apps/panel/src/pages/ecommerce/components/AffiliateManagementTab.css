@@ -76,7 +76,7 @@
   border-radius: var(--tk-v1-radius-full);
   background: color-mix(in srgb, var(--tk-v1-success) 14%, var(--tk-v1-bg-surface));
   color: color-mix(in srgb, var(--tk-v1-success) 72%, var(--tk-v1-fg-default));
-  font-size: var(--tk-v1-type-micro);
+  font-size: 12px;
   font-weight: 600;
   line-height: var(--tk-v1-line-micro);
 }
@@ -114,11 +114,10 @@
 .affiliate-model-recommendation-metric small {
   overflow: hidden;
   color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-micro);
+  font-size: 12px;
   font-weight: 600;
   line-height: var(--tk-v1-line-micro);
   text-overflow: ellipsis;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 

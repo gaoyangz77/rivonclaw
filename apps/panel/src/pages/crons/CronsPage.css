@@ -175,8 +175,7 @@
   border-bottom: 1px solid var(--color-border-light);
   color: var(--color-text);
   font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 600;
 }
 
 .crons-form-two-col {
@@ -243,7 +242,7 @@
 .crons-schedule-type-btn-active {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: #fff;
+  color: var(--tk-v1-on-accent);
   z-index: 2;
 }
 
@@ -257,10 +256,10 @@
 .crons-preset-chip {
   padding: 4px 10px;
   border: 1px solid var(--color-border);
-  border-radius: 4px;
+  border-radius: var(--tk-v1-radius-2);
   background: var(--color-bg);
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
   transition: all var(--transition-fast);
 }
@@ -273,7 +272,7 @@
 .crons-preset-chip-active {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: #fff;
+  color: var(--tk-v1-on-accent);
   font-weight: 500;
 }
 
@@ -293,13 +292,10 @@
 
 .crons-builder-field-label {
   display: block;
-  font-size: 9px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--color-text-muted);
   margin-bottom: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  opacity: 0.7;
 }
 
 /* Expression bar — unified display with mode toggle */
@@ -317,10 +313,9 @@
 .crons-expr-value {
   flex: 1;
   min-width: 0;
-  font-family: var(--font-mono, monospace);
+  font-family: var(--tk-v1-font-mono);
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--color-text);
   padding: 4px 8px;
   line-height: 1.4;
@@ -329,10 +324,9 @@
 .crons-expr-input {
   flex: 1;
   min-width: 0;
-  font-family: var(--font-mono, monospace);
+  font-family: var(--tk-v1-font-mono);
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.04em;
   color: var(--color-text);
   background: transparent;
   border: none;
@@ -345,17 +339,15 @@
 .crons-mode-toggle {
   display: flex;
   flex-shrink: 0;
-  border-radius: 4px;
+  border-radius: var(--tk-v1-radius-2);
   overflow: hidden;
   border: 1px solid var(--color-border);
 }
 
 .crons-mode-btn {
   padding: 3px 10px;
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 12px;
+  font-weight: 500;
   border: none;
   background: transparent;
   color: var(--color-text-muted);
@@ -373,7 +365,7 @@
 
 .crons-mode-btn-active {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--tk-v1-on-accent);
 }
 
 /* Legacy class kept for e2e test compatibility */
@@ -391,7 +383,7 @@
 /* Field errors */
 .crons-field-error {
   color: var(--color-danger);
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 4px;
 }
 
@@ -408,10 +400,8 @@
 .crons-subsection-title {
   margin: 0 0 12px;
   color: var(--color-text-secondary);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
 }
 
 .crons-advanced-grid {
@@ -474,74 +464,4 @@
     min-width: 0;
     flex-basis: calc(50% - 3px);
   }
-}
-
-/* ===== Dark Theme ===== */
-
-[data-theme="dark"] .cron-form-divider {
-  background: rgba(255, 255, 255, 0.06);
-}
-
-[data-theme="dark"] .crons-schedule-type-btn {
-  background: var(--color-bg-alt);
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-[data-theme="dark"] .crons-schedule-type-btn-active {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #fff;
-}
-
-[data-theme="dark"] .crons-preset-chip {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.08);
-  color: var(--color-text-muted);
-}
-
-[data-theme="dark"] .crons-preset-chip:hover {
-  background: var(--brand-tint-10);
-  border-color: var(--brand-tint-30);
-}
-
-[data-theme="dark"] .crons-preset-chip-active {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: #fff;
-}
-
-[data-theme="dark"] .crons-expr-bar {
-  background: rgba(255, 255, 255, 0.03);
-  border: none;
-}
-
-[data-theme="dark"] .crons-expr-input {
-  color: var(--color-text);
-}
-
-[data-theme="dark"] .crons-mode-toggle {
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-[data-theme="dark"] .crons-mode-btn {
-  color: var(--color-text-muted);
-}
-
-[data-theme="dark"] .crons-mode-btn:not(:first-child) {
-  border-left-color: rgba(255, 255, 255, 0.1);
-}
-
-[data-theme="dark"] .crons-mode-btn-active {
-  background: var(--color-primary);
-  color: #fff;
-}
-
-[data-theme="dark"] .crons-advanced-content {
-  background: rgba(255, 255, 255, 0.03);
-  border-color: rgba(255, 255, 255, 0.06);
-}
-
-[data-theme="dark"] .crons-form-card {
-  background: rgba(255, 255, 255, 0.025);
-  border-color: rgba(255, 255, 255, 0.08);
 }

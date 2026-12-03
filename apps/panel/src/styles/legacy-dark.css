@@ -5,29 +5,7 @@
    Applied via <html data-theme="dark">
    ========================================================================== */
 
-/* ===== D1. CSS Variable Overrides ===== */
-/* Brand-specific dark overrides are in theme-default.css */
-[data-theme="dark"] {
-  /* Background — base dark */
-  --color-bg: #161a23;
-  /* Text */
-  --color-text: #ffffff;
-  --color-text-secondary: rgba(255, 255, 255, 0.65);
-  --color-text-muted: rgba(255, 255, 255, 0.4);
-  --color-text-disabled: rgba(255, 255, 255, 0.28);
-  /* State */
-  --color-danger: #ff4d6d;
-  --color-danger-light: rgba(255, 77, 109, 0.14);
-  --color-success: #00c896;
-  --color-warning: #ffb020;
-  --color-info: #3b82f6;
-  --color-info-light: rgba(59, 130, 246, 0.14);
-  --color-info-border: rgba(59, 130, 246, 0.18);
-  /* Sidebar — neutral tokens */
-  --color-sidebar-text: rgba(255, 255, 255, 0.7);
-  --color-sidebar-muted: rgba(255, 255, 255, 0.55);
-  --color-sidebar-hover: rgba(255, 255, 255, 0.04);
-}
+/* D1 (legacy color aliases) moved to styles/foundation.css, which resolves them into Design System v1. */
 
 /* ===== D2. Body & Globals ===== */
 [data-theme="dark"] body {
@@ -40,37 +18,11 @@
   color: #ffffff;
 }
 
-[data-theme="dark"] input,
-[data-theme="dark"] textarea,
-[data-theme="dark"] select {
-  background-color: rgba(255, 255, 255, 0.03);
-  border-color: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
-}
-
-[data-theme="dark"] ::placeholder {
-  color: rgba(255, 255, 255, 0.35);
-}
-
-[data-theme="dark"] input:focus,
-[data-theme="dark"] textarea:focus,
-[data-theme="dark"] select:focus {
-  border-color: var(--brand-tint-55) !important;
-  caret-color: var(--color-primary);
-}
-
 [data-theme="dark"] code {
   background-color: rgba(0, 0, 0, 0.18);
 }
 
 /* ===== D3. Sidebar ===== */
-[data-theme="dark"] .sidebar {
-  background: var(--sidebar-bg);
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: var(--sidebar-shadow, 1px 0 0 var(--brand-tint-06));
-}
-
 [data-theme="dark"] .sidebar-brand {
   color: #ffffff;
 }
@@ -148,54 +100,11 @@
   color: var(--color-primary);
 }
 
-/* ===== D6. Section Card — gradient surface + glow border ===== */
-[data-theme="dark"] .section-card {
-  background: var(--surface-card);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: var(--surface-card-shadow, var(--shadow-md));
-}
-
-[data-theme="dark"] .section-card::before {
-  background: linear-gradient(90deg, transparent 0%, var(--brand-tint-30) 50%, transparent 100%);
-}
-
-[data-theme="dark"] .section-card:hover {
-  background: var(--surface-card-hover, var(--surface-card));
-  border-color: var(--card-hover-border);
-  box-shadow: var(--surface-card-hover-shadow, var(--shadow-lg));
-}
-
 [data-theme="dark"] .section-card h3 {
   border-bottom-color: rgba(255, 255, 255, 0.07);
 }
 
-/* ===== D7. Card — gradient surface + glow ===== */
-[data-theme="dark"] .card {
-  background: var(--surface-card);
-  border-color: rgba(255, 255, 255, 0.08);
-  box-shadow: var(--surface-card-shadow, var(--shadow-md));
-}
-
-[data-theme="dark"] .card:hover {
-  border-color: var(--card-hover-border);
-  box-shadow: var(--surface-card-hover-shadow, var(--shadow-lg));
-}
-
 /* ===== D8. Table ===== */
-[data-theme="dark"] thead th {
-  background-color: rgba(255, 255, 255, 0.03);
-  border-bottom-color: rgba(255, 255, 255, 0.06);
-  color: var(--color-text-secondary);
-}
-
-[data-theme="dark"] tbody td {
-  border-bottom-color: rgba(255, 255, 255, 0.06);
-}
-
-[data-theme="dark"] tbody tr:nth-child(even) {
-  background-color: rgba(255, 255, 255, 0.015);
-}
-
 [data-theme="dark"] .table-hover-row:hover {
   background-color: var(--brand-tint-06);
 }
@@ -213,36 +122,6 @@
 }
 
 /* ===== D9. Buttons ===== */
-[data-theme="dark"] .btn-primary {
-  background: var(--btn-primary-bg);
-  background-origin: border-box;
-  border: none;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-}
-
-[data-theme="dark"] .btn-primary:hover:not(:disabled) {
-  background: var(--btn-primary-bg-hover);
-  background-origin: border-box;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-  filter: brightness(1.05);
-}
-
-[data-theme="dark"] .btn-primary:active:not(:disabled) {
-  filter: brightness(0.98);
-}
-
-[data-theme="dark"] .btn-secondary {
-  background-color: rgba(255, 255, 255, 0.04);
-  color: rgba(255, 255, 255, 0.85);
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-}
-
-[data-theme="dark"] .btn-secondary:hover:not(:disabled) {
-  background-color: var(--btn-secondary-hover-bg, rgba(255, 255, 255, 0.07));
-  border-color: rgba(255, 255, 255, 0.15);
-}
-
 [data-theme="dark"] .btn-outline {
   border-color: var(--brand-tint-50);
   color: var(--color-primary);
@@ -250,21 +129,6 @@
 
 [data-theme="dark"] .btn-outline:hover:not(:disabled) {
   background-color: var(--brand-tint-12);
-}
-
-[data-theme="dark"] .btn-danger {
-  color: #ff4d6d;
-  border-color: rgba(255, 77, 109, 0.35);
-}
-
-[data-theme="dark"] .btn-danger:hover:not(:disabled) {
-  background-color: rgba(255, 77, 109, 0.14);
-}
-
-[data-theme="dark"] .btn:disabled {
-  background: rgba(255, 255, 255, 0.03);
-  color: rgba(255, 255, 255, 0.3);
-  border-color: rgba(255, 255, 255, 0.06);
 }
 
 [data-theme="dark"] .btn-ghost {

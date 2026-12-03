@@ -52,18 +52,18 @@
 }
 
 .extras-card-icon--stt {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.15) 0%, rgba(139, 92, 246, 0.08) 100%);
-  color: #a855f7;
+  background: color-mix(in srgb, var(--tk-v1-accent) 11%, transparent);
+  color: var(--tk-v1-accent);
 }
 
 .extras-card-icon--search {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(37, 99, 235, 0.08) 100%);
-  color: #3b82f6;
+  background: color-mix(in srgb, var(--tk-v1-info) 11%, transparent);
+  color: var(--tk-v1-info);
 }
 
 .extras-card-icon--memory {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.08) 100%);
-  color: #10b981;
+  background: color-mix(in srgb, var(--tk-v1-success) 11%, transparent);
+  color: var(--tk-v1-success);
 }
 
 .extras-card-title-group {
@@ -133,23 +133,3 @@
   }
 }
 
-/* -- Dark theme refinements -- */
-
-[data-theme="dark"] .extras-card-icon--stt {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.2) 0%, rgba(139, 92, 246, 0.1) 100%);
-  color: #c084fc;
-}
-
-[data-theme="dark"] .extras-card-icon--search {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(37, 99, 235, 0.1) 100%);
-  color: #60a5fa;
-}
-
-[data-theme="dark"] .extras-card-icon--memory {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.1) 100%);
-  color: #34d399;
-}
-
-[data-theme="dark"] .extras-card-body {
-  border-top-color: rgba(255, 255, 255, 0.06);
-}

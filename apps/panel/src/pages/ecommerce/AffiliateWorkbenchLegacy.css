@@ -41,8 +41,8 @@
 
 .affiliate-filter-field > span {
   color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -61,7 +61,7 @@
   height: 38px;
   padding: 0 12px;
   border: 1px solid var(--color-border-light);
-  border-radius: 8px;
+  border-radius: var(--tk-v1-radius-3);
   background: var(--color-bg);
   color: var(--color-text);
   font: inherit;
@@ -74,7 +74,7 @@
 
 .affiliate-attention-search:focus {
   border-color: color-mix(in srgb, var(--color-primary) 54%, var(--color-border-light));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 10%, transparent);
+  box-shadow: var(--tk-v1-focus);
 }
 
 @media (max-width: 900px) {
@@ -163,16 +163,11 @@
   color: var(--text-primary);
   text-align: left;
   cursor: pointer;
-  transition:
-    border-color 160ms ease,
-    transform 160ms ease,
-    box-shadow 160ms ease;
+  transition: border-color var(--tk-v1-fast);
 }
 
 .affiliate-workbench-entity-row:hover {
-  transform: translateY(-1px);
   border-color: var(--accent-color);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--text-primary) 8%, transparent);
 }
 
 .affiliate-workbench-entity-identity,
@@ -223,7 +218,7 @@
   place-items: center;
   color: var(--accent-color);
   background: color-mix(in srgb, var(--accent-color) 13%, var(--surface-secondary));
-  font-weight: 750;
+  font-weight: 600;
 }
 
 .affiliate-workbench-entity-badges {
@@ -308,7 +303,7 @@
 
 .affiliate-workbench-summary-warning {
   color: var(--color-warning);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .affiliate-workbench-toolbar-divider {
@@ -338,7 +333,7 @@
   color: var(--color-text-secondary);
   font: inherit;
   font-size: 12px;
-  font-weight: 620;
+  font-weight: 600;
   cursor: pointer;
   transition:
     background var(--transition-fast),
@@ -348,7 +343,7 @@
 
 .affiliate-workbench-channel-chip > span {
   color: var(--color-text-muted);
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -366,7 +361,7 @@
 
 .affiliate-workbench-channel-chip-active > span {
   color: inherit;
-  font-weight: 720;
+  font-weight: 600;
 }
 
 .affiliate-workbench-cell-time {
@@ -380,7 +375,7 @@
 .affiliate-workbench-cell-time strong {
   color: var(--color-text);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .affiliate-workbench-cell-shop {
@@ -413,24 +408,24 @@
 
 .affiliate-workbench-cell-product span {
   color: var(--color-text-disabled);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .affiliate-workbench-cell-expiry {
   color: var(--color-text-secondary);
   font-size: 12px;
-  font-weight: 620;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .affiliate-workbench-cell-expiry-warning {
   color: var(--color-warning);
-  font-weight: 720;
+  font-weight: 600;
 }
 
 .affiliate-workbench-cell-expiry-danger {
   color: var(--color-danger);
-  font-weight: 720;
+  font-weight: 600;
 }
 
 .affiliate-workbench-cell-expiry-muted {
@@ -447,8 +442,8 @@
 }
 
 .affiliate-workbench-cell-badges .affiliate-workbench-badge {
-  font-size: 11px;
-  font-weight: 620;
+  font-size: 12px;
+  font-weight: 600;
   padding: 3px 9px;
 }
 
@@ -468,8 +463,8 @@
 }
 
 .affiliate-workbench-cell-handler .affiliate-workbench-badge {
-  font-size: 11px;
-  font-weight: 620;
+  font-size: 12px;
+  font-weight: 600;
   padding: 3px 9px;
 }
 
@@ -477,7 +472,7 @@
   overflow: hidden;
   max-width: 100%;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -497,7 +492,7 @@
 .affiliate-workbench-cell-waiting strong {
   color: var(--color-text);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -507,7 +502,7 @@
 
 .affiliate-workbench-cell-waiting small {
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -525,7 +520,7 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--tk-v1-radius-3);
   background: var(--color-bg-alt);
   color: var(--color-primary);
 }
@@ -556,7 +551,7 @@
 .affiliate-workbench-cell-channel-copy strong {
   color: var(--color-text);
   font-size: 13px;
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .affiliate-workbench-cell-channel-copy span {
@@ -646,9 +641,8 @@
   border-bottom: 1px solid var(--color-border-light);
   background: color-mix(in srgb, var(--color-bg-alt) 78%, var(--color-bg));
   color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 760;
-  letter-spacing: 0.035em;
+  font-size: 12px;
+  font-weight: 500;
   text-align: left;
   white-space: nowrap;
 }
@@ -658,9 +652,7 @@
   height: 68px;
   cursor: pointer;
   outline: none;
-  transition:
-    background var(--transition-fast),
-    box-shadow var(--transition-fast);
+  transition: background var(--transition-fast);
 }
 
 .affiliate-agent-work-table-row + .affiliate-agent-work-table-row td {
@@ -672,8 +664,7 @@
 }
 
 .affiliate-agent-work-table-row:focus-visible {
-  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-bg));
-  box-shadow: inset 3px 0 0 var(--color-primary);
+  box-shadow: var(--tk-v1-focus);
 }
 
 .affiliate-agent-work-table td {
@@ -695,13 +686,13 @@
 .affiliate-agent-work-table-time time strong {
   color: var(--color-text);
   font-size: 13px;
-  font-weight: 780;
+  font-weight: 600;
 }
 
 .affiliate-agent-work-table-time time span {
   color: var(--color-text-muted);
-  font-size: 10px;
-  font-weight: 650;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -716,7 +707,7 @@
   overflow: hidden;
   color: var(--color-text);
   font-size: 12px;
-  font-weight: 720;
+  font-weight: 600;
   text-overflow: ellipsis;
   vertical-align: middle;
 }
@@ -725,8 +716,8 @@
   display: inline-block;
   margin-left: 6px;
   color: var(--color-text-muted);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   vertical-align: middle;
 }
 
@@ -760,7 +751,7 @@
 .affiliate-agent-work-table-creator-button:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: var(--tk-v1-radius-2);
 }
 
 .affiliate-agent-work-table-avatar {
@@ -789,12 +780,12 @@
 .affiliate-agent-work-table-creator-copy strong {
   color: var(--color-text);
   font-size: 12px;
-  font-weight: 740;
+  font-weight: 600;
 }
 
 .affiliate-agent-work-table-creator-copy small {
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .affiliate-agent-work-creator-metric-grid {
@@ -826,14 +817,14 @@
 .affiliate-agent-work-creator-metric-grid small {
   color: var(--color-text-muted);
   font-size: 8px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .affiliate-agent-work-creator-metric-grid strong {
   color: var(--color-text);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
-  font-weight: 780;
+  font-weight: 600;
 }
 
 .affiliate-agent-work-table-type > span {
@@ -845,8 +836,8 @@
   padding: 3px 8px;
   border: 1px solid var(--color-border-light);
   border-radius: var(--tk-v1-radius-full);
-  font-size: 10px;
-  font-weight: 760;
+  font-size: 12px;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

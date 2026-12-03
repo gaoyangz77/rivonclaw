@@ -38,12 +38,12 @@
 
 .closeout-deprecated-banner-title {
   color: var(--color-danger);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .closeout-deprecated-banner-link {
   color: var(--color-danger);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   overflow-wrap: anywhere;
 }

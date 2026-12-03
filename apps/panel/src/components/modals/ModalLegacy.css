@@ -5,9 +5,7 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background-color: var(--tk-v1-overlay-backdrop);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -33,7 +31,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   transform: translate(-50%, -50%);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--tk-v1-border-subtle);
+  box-shadow: var(--tk-v1-elevation-3);
 }
 
 /* Base geometry for the legacy `Modal` component's own header markup. Superseded
@@ -295,9 +294,9 @@
   justify-content: center;
   background: none;
   border: 1px solid var(--color-border-light);
-  border-radius: 4px;
+  border-radius: var(--tk-v1-radius-2);
   padding: 2px 5px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-muted);
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -310,8 +309,8 @@
 }
 
 .id-copy-btn.copied {
-  border-color: var(--color-success, #22c55e);
-  color: var(--color-success, #22c55e);
+  border-color: var(--tk-v1-success);
+  color: var(--tk-v1-success);
 }
 
 .channel-label-with-status {
@@ -330,11 +329,11 @@
   width: 16px;
   height: 16px;
   border-radius: var(--tk-v1-radius-full);
-  border: 1px solid rgba(217, 119, 6, 0.42);
-  background: rgba(245, 158, 11, 0.15);
-  color: #b45309;
-  font-size: 11px;
-  font-weight: 700;
+  border: 0;
+  background: color-mix(in srgb, var(--tk-v1-warning) 11%, transparent);
+  color: var(--tk-v1-warning);
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1;
   cursor: help;
 }
@@ -378,10 +377,10 @@
 .mobile-qr-container {
   margin: 0 auto;
   padding: 16px;
-  background: white;
+  background: var(--tk-v1-palette-light-canvas);
   display: inline-block;
   border-radius: var(--tk-v1-radius-4);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--tk-v1-elevation-surface);
 }
 
 .mobile-qr-container img {
@@ -481,10 +480,9 @@
 .form-warning {
   font-size: 13px;
   line-height: 1.5;
-  color: var(--color-warning, #b45309);
-  background: var(--color-warning-bg, rgba(180, 83, 9, 0.06));
-  border: 1px solid var(--color-warning-border, rgba(180, 83, 9, 0.15));
-  border-radius: var(--radius-sm);
+  color: var(--tk-v1-warning);
+  background: color-mix(in srgb, var(--tk-v1-warning) 11%, transparent);
+  border-radius: var(--tk-v1-radius-2);
   padding: 8px 12px;
 }
 

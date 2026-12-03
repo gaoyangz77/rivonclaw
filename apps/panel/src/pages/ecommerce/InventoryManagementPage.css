@@ -122,7 +122,7 @@
   color: var(--color-primary);
   font-size: 12px;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .inventory-coverage-stat-clickable {
@@ -135,8 +135,7 @@
 
 .inventory-coverage-stat-clickable:hover {
   border-color: color-mix(in srgb, var(--color-primary) 38%, var(--color-border));
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--color-text) 8%, transparent);
-  transform: translateY(-1px);
+  box-shadow: var(--tk-v1-elevation-2);
 }
 
 .inventory-coverage-detail {
@@ -169,10 +168,8 @@
 .inventory-coverage-list-title {
   padding: 10px 12px;
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-weight: 600;
   color: var(--color-text-muted);
-  text-transform: uppercase;
   background: var(--color-bg-alt);
   border-bottom: 1px solid var(--color-border);
 }
@@ -277,10 +274,8 @@
 
 .wms-warehouse-list-header {
   color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .wms-warehouse-row + .wms-warehouse-row {
@@ -305,10 +300,6 @@
   grid-template-columns: minmax(260px, 1fr) auto;
   align-items: end;
   gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--color-border-light);
-  border-radius: 8px;
-  background: var(--color-bg-alt);
 }
 
 .inventory-goods-filter-field {
@@ -318,9 +309,7 @@
   min-width: 0;
   color: var(--color-text-muted);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 
 .inventory-goods-filter-field .custom-select {
@@ -360,7 +349,7 @@
   border: 1px solid var(--color-border);
   border-radius: 8px;
   background: var(--color-bg);
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--color-text) 12%, transparent);
+  box-shadow: var(--tk-v1-elevation-2);
 }
 
 .inventory-goods-table-wrap {
@@ -431,7 +420,7 @@
   min-width: 72px;
   color: var(--color-text-muted);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -653,10 +642,8 @@
   padding: var(--tk-v1-space-2) var(--tk-v1-space-4);
   border-bottom: 1px solid var(--color-border-light);
   color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .inventory-mapping-row {
@@ -688,7 +675,10 @@
 }
 
 .inventory-tab-empty {
-  padding: 16px 14px;
+  padding: var(--tk-v1-space-5) var(--tk-v1-space-4);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  text-align: center;
 }
 
 .inventory-row-title {
@@ -697,7 +687,7 @@
   flex-wrap: wrap;
   gap: 6px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
   min-width: 0;
 }
@@ -740,10 +730,9 @@
   padding: 2px 8px;
   border: 1px solid transparent;
   border-radius: var(--tk-v1-radius-full);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1;
-  text-transform: uppercase;
 }
 
 .inventory-role-arrow {
@@ -778,8 +767,8 @@
   border-radius: var(--tk-v1-radius-full);
   background: color-mix(in srgb, var(--color-primary) 7%, var(--color-bg));
   color: var(--color-primary);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -789,8 +778,8 @@
   min-height: 20px;
   padding: 2px 8px;
   border-radius: var(--tk-v1-radius-full);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1;
 }
 

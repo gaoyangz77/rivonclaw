@@ -3,10 +3,8 @@
 /* Section Labels */
 
 .drawer-section-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   color: var(--color-text-muted);
   margin-bottom: 6px;
 }
@@ -70,7 +68,6 @@
 .shop-tool-list-item {
   padding: 6px var(--tk-v1-space-3);
   color: var(--tk-v1-fg-secondary);
-  font-family: var(--tk-v1-font-mono);
   font-size: var(--tk-v1-type-supporting);
   transition: color var(--tk-v1-fast);
 }
@@ -154,7 +151,7 @@
   justify-content: space-between;
   gap: 12px;
   color: var(--color-text);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .cs-billing-status-badges {
@@ -185,8 +182,8 @@
   display: block;
   margin-bottom: 4px;
   color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .cs-billing-metric strong {
@@ -194,7 +191,7 @@
   min-width: 0;
   color: var(--color-text);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -220,7 +217,7 @@
   gap: 8px;
   color: var(--color-text);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .cs-billing-payment-actions-inline {
@@ -331,7 +328,7 @@
   height: min(260px, 76vw);
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-light);
-  background: #fff;
+  background: var(--tk-v1-bg-surface);
 }
 
 .payment-qr-image {

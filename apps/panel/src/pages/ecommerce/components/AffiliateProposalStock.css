@@ -7,7 +7,7 @@
 .affiliate-proposal-stock-table td {
   padding: var(--tk-v1-space-1) var(--tk-v1-space-2);
   vertical-align: top;
-  font-size: var(--tk-v1-type-micro);
+  font-size: 12px;
   line-height: var(--tk-v1-line-micro);
 }
 
@@ -25,7 +25,6 @@
 }
 
 .affiliate-proposal-stock-value {
-  font-family: var(--tk-v1-font-mono);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }

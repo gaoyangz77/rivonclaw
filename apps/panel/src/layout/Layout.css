@@ -97,8 +97,7 @@
   flex-shrink: 0;
   padding: var(--tk-v1-space-6) var(--sidebar-inline) var(--tk-v1-space-3);
   background: var(--sidebar-bg);
-  border-right: 1px solid var(--sidebar-border, rgba(17, 24, 39, 0.06));
-  box-shadow: var(--sidebar-shadow, 2px 0 8px rgba(15, 23, 42, 0.04));
+  border-right: 1px solid var(--tk-v1-border-subtle);
   display: flex;
   flex-direction: column;
   position: relative;
@@ -135,7 +134,7 @@
 
 .sidebar-resize-handle:hover,
 .sidebar-resize-handle:active {
-  background-color: rgba(156, 163, 175, 0.4);
+  background-color: var(--tk-v1-border-default);
 }
 
 .sidebar-brand {
@@ -143,7 +142,6 @@
   font-weight: 600;
   color: var(--color-text);
   margin: 0 8px 24px;
-  letter-spacing: -0.01em;
   display: flex;
   align-items: flex-end;
   gap: 8px;
@@ -161,11 +159,10 @@
 }
 
 .sidebar-version {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--color-sidebar-muted);
   margin-left: -4px;
-  letter-spacing: 0;
   line-height: 1;
   margin-bottom: 3px;
 }
@@ -183,7 +180,7 @@
   overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+  scrollbar-color: var(--tk-v1-border-default) transparent;
 }
 
 /* .tk-v1-hierarchical-nav pins its width to 100% of its container, which would
@@ -202,12 +199,12 @@
 }
 
 .sidebar-hierarchical-nav::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.38);
+  background: var(--tk-v1-border-default);
   border-radius: var(--tk-v1-radius-full);
 }
 
 .sidebar-hierarchical-nav::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.58);
+  background: var(--tk-v1-border-strong);
 }
 
 .nav-account-avatar {
@@ -215,11 +212,11 @@
   height: 20px;
   border-radius: 50%;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--tk-v1-on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
 }
@@ -227,7 +224,7 @@
 .nav-account-avatar-loading {
   background: var(--color-sidebar-hover);
   color: var(--color-sidebar-muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 /* Sidebar collapse toggle */
@@ -317,7 +314,7 @@
   background: var(--color-bg);
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--tk-v1-elevation-2);
   padding: 4px;
   z-index: 50;
 }
@@ -466,7 +463,7 @@
   background: var(--color-bg);
   border: 1px solid var(--color-border-light);
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--tk-v1-elevation-2);
   padding: 4px;
   z-index: 50;
 }

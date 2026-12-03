@@ -20,7 +20,7 @@
 .affiliate-guidance-restatement strong {
   color: var(--color-primary);
   font-size: var(--tk-v1-type-micro);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .affiliate-guidance-restatement p {
@@ -136,7 +136,7 @@
   color: var(--color-primary);
   cursor: pointer;
   font-size: var(--tk-v1-type-micro);
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -193,8 +193,8 @@
 
 .affiliate-guidance-summary-heading > span {
   color: var(--color-primary);
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .affiliate-guidance-summary-heading > small {

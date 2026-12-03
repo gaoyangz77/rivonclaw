@@ -52,14 +52,12 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
   flex: 1;
 }
 
 .tool-ms-chevron {
   display: inline-block;
-  font-size: 10px;
+  font-size: 12px;
   margin-right: 4px;
   transition: transform var(--transition-fast);
 }
@@ -69,7 +67,7 @@
 }
 
 .tool-ms-group-count {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }

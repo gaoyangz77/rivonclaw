@@ -13,14 +13,6 @@
 
 .billing-entitlement-tile,
 .billing-plan-tile {
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
-  background: linear-gradient(
-    180deg,
-    var(--color-bg) 0%,
-    color-mix(in srgb, var(--color-bg) 88%, var(--color-primary) 12%) 100%
-  );
-  padding: 18px;
   min-width: 0;
 }
 
@@ -46,7 +38,7 @@
   display: block;
   min-width: 0;
   color: var(--color-text);
-  font-weight: 650;
+  font-weight: 600;
   font-size: 16px;
   overflow-wrap: anywhere;
 }
@@ -64,7 +56,6 @@
   align-items: center;
   column-gap: 24px;
   row-gap: 12px;
-  padding: 20px 22px;
 }
 
 .billing-entitlement-tile-compact .billing-tile-head {
@@ -104,9 +95,8 @@
 }
 
 .billing-meta-item {
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-bg) 92%, var(--color-primary) 8%);
+  border-radius: var(--tk-v1-radius-2);
+  background: var(--tk-v1-bg-subtle);
   padding: 10px 12px;
   min-width: 0;
 }
@@ -115,17 +105,15 @@
   display: block;
   margin-bottom: 4px;
   color: var(--color-text-muted);
-  font-size: 10px;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .billing-meta-value {
   display: block;
   color: var(--color-text);
   font-size: 13px;
-  font-weight: 550;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
@@ -141,9 +129,8 @@
 
 .billing-renewal-warning {
   margin-top: 12px;
-  border: 1px solid color-mix(in srgb, var(--color-warning) 28%, transparent);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-warning) 10%, var(--color-bg) 90%);
+  border-radius: var(--tk-v1-radius-2);
+  background: color-mix(in srgb, var(--tk-v1-warning) 11%, transparent);
   color: var(--color-text);
   padding: 10px 12px;
   font-size: 13px;
@@ -196,9 +183,8 @@
 }
 
 .billing-usage-card {
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
+  border-radius: var(--tk-v1-radius-2);
+  background: var(--tk-v1-bg-subtle);
   padding: 12px;
 }
 
@@ -228,18 +214,20 @@
 .billing-usage-percent {
   color: var(--color-text);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .billing-subsection {
   margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--tk-v1-border-subtle);
 }
 
 .billing-subsection h4 {
   margin: 0 0 12px;
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--color-text);
 }
 
@@ -248,14 +236,6 @@
   flex-direction: column;
   gap: 14px;
   margin-bottom: 14px;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-md);
-  padding: 16px;
-  background: linear-gradient(
-    180deg,
-    var(--color-bg) 0%,
-    color-mix(in srgb, var(--color-bg-alt) 72%, var(--color-bg) 28%) 100%
-  );
 }
 
 .billing-flow-head {
@@ -269,7 +249,7 @@
   margin: 0;
   color: var(--color-text);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .billing-flow-head p {
@@ -303,9 +283,8 @@
 
 .service-checkout-label {
   color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .service-checkout-option-list {
@@ -326,7 +305,7 @@
   padding: 10px 12px;
   text-align: left;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -362,7 +341,8 @@
 }
 
 .service-checkout-empty {
-  border: 1px dashed var(--color-border-light);
+  border: 0;
+  background: var(--tk-v1-bg-subtle);
   border-radius: var(--radius-sm);
   color: var(--color-text-muted);
   padding: 12px;
@@ -376,9 +356,8 @@
 }
 
 .service-checkout-summary > div {
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-bg-alt) 62%, var(--color-bg) 38%);
+  border-radius: var(--tk-v1-radius-2);
+  background: var(--tk-v1-bg-subtle);
   padding: 12px;
   min-width: 0;
 }
@@ -386,15 +365,16 @@
 .service-checkout-summary span {
   display: block;
   color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: 12px;
+  font-weight: 500;
   margin-bottom: 5px;
 }
 
 .service-checkout-summary strong {
   color: var(--color-text);
   font-size: 20px;
-  font-weight: 750;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .service-checkout-summary small {
@@ -423,7 +403,7 @@
   background: var(--color-bg);
   color: var(--color-text);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   text-align: center;
   padding: 10px 12px;
   cursor: pointer;
@@ -445,7 +425,7 @@
   color: var(--color-text);
   padding: 10px 12px;
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .billing-shop-list {
@@ -459,11 +439,13 @@
   grid-template-columns: minmax(140px, 180px) minmax(0, 1fr);
   gap: 16px;
   align-items: center;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-md);
-  padding: 14px 16px;
-  background: var(--color-bg);
-  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03);
+  padding: 14px 0;
+  border-top: 1px solid var(--tk-v1-border-subtle);
+}
+
+.billing-shop-list > .billing-shop-row:first-child,
+.billing-shop-list > .billing-shop-collection:first-child > .billing-shop-row:first-child {
+  border-top: 0;
 }
 
 .billing-shop-collection {
@@ -473,9 +455,7 @@
 }
 
 .billing-shop-collection-header {
-  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-bg) 93%);
-  border-color: color-mix(in srgb, var(--color-primary) 18%, var(--color-border-light));
-  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.08);
+  background: none;
 }
 
 .billing-shop-collection-children {
@@ -483,19 +463,17 @@
   flex-direction: column;
   gap: 7px;
   margin-left: 30px;
-  padding: 4px 0 2px 18px;
-  border-left: 2px solid color-mix(in srgb, var(--color-primary) 20%, var(--color-border-light));
+  padding: 0 0 0 18px;
+  border-left: 1px solid var(--tk-v1-border-subtle);
 }
 
 .billing-shop-collection-child {
-  border-color: color-mix(in srgb, var(--color-border-light) 84%, var(--color-primary) 16%);
-  background: color-mix(in srgb, var(--color-bg-alt) 68%, var(--color-bg) 32%);
-  box-shadow: none;
+  background: none;
 }
 
 .billing-shop-collection-child .billing-shop-name {
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 500;
   color: var(--color-text-muted);
 }
 
@@ -504,7 +482,7 @@
   align-items: center;
   gap: 8px;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
   overflow-wrap: anywhere;
 }
@@ -523,10 +501,10 @@
   height: 20px;
   margin-left: 8px;
   border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-bg) 90%);
+  background: color-mix(in srgb, var(--tk-v1-accent) 11%, transparent);
   color: var(--color-primary);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .billing-shop-collection-toggle {
@@ -536,10 +514,10 @@
   width: 26px;
   height: 26px;
   margin-left: 2px;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 18%, var(--color-border-light));
+  border: 0;
   border-radius: var(--tk-v1-radius-full);
   color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-bg) 78%, var(--color-primary) 22%);
+  background: color-mix(in srgb, var(--tk-v1-accent) 11%, transparent);
   cursor: pointer;
   transition:
     background-color var(--transition-fast),
@@ -548,8 +526,7 @@
 }
 
 .billing-shop-collection-toggle:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 36%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-bg) 66%, var(--color-primary) 34%);
+  background: color-mix(in srgb, var(--tk-v1-accent) 18%, transparent);
 }
 
 .billing-shop-collection-toggle svg {
@@ -574,9 +551,9 @@
   min-width: 0;
   min-height: 42px;
   padding: 8px 9px 8px 11px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-bg-alt) 72%, var(--color-bg) 28%);
+  border: 0;
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-subtle);
   font-size: 13px;
 }
 
@@ -584,17 +561,16 @@
   cursor: pointer;
   text-align: left;
   transition:
-    border-color var(--transition-fast),
-    background var(--transition-fast),
-    transform var(--transition-fast);
+    background var(--transition-fast);
 }
 
-.billing-shop-service-clickable:hover,
+.billing-shop-service-clickable:hover {
+  background: color-mix(in srgb, var(--tk-v1-fg-default) 5%, var(--tk-v1-bg-subtle));
+}
+
 .billing-shop-service-clickable:focus-visible {
-  border-color: color-mix(in srgb, var(--color-primary) 34%, var(--color-border-light));
-  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-bg) 91%);
   outline: none;
-  transform: translateY(-1px);
+  box-shadow: var(--tk-v1-focus);
 }
 
 .billing-shop-service-main,
@@ -614,19 +590,13 @@
 }
 
 .billing-shop-service-active {
-  border-color: color-mix(in srgb, var(--color-primary) 16%, transparent);
-  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-bg) 93%);
-}
-
-.billing-shop-service-action {
-  border-color: color-mix(in srgb, var(--color-warning) 18%, transparent);
-  background: color-mix(in srgb, var(--color-warning) 7%, var(--color-bg) 93%);
+  background: color-mix(in srgb, var(--tk-v1-accent) 8%, transparent);
 }
 
 .billing-shop-service-label {
   min-width: 0;
   color: var(--color-text);
-  font-weight: 550;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
@@ -639,10 +609,10 @@
 .billing-shop-service-promo {
   align-self: flex-start;
   border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--color-success) 10%, var(--color-bg) 90%);
+  background: color-mix(in srgb, var(--tk-v1-success) 11%, transparent);
   color: var(--color-success);
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 500;
   line-height: 1.2;
   padding: 5px 10px;
 }
@@ -665,9 +635,8 @@
   justify-content: space-between;
   gap: 14px;
   margin-top: 4px;
-  border: 1px solid color-mix(in srgb, var(--color-danger) 28%, var(--color-border-light));
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-danger) 7%, var(--color-bg) 93%);
+  border-radius: var(--tk-v1-radius-2);
+  background: color-mix(in srgb, var(--tk-v1-danger) 8%, transparent);
   padding: 12px;
 }
 
@@ -677,9 +646,8 @@
   justify-content: space-between;
   gap: 14px;
   margin-top: 4px;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 24%, var(--color-border-light));
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-bg) 93%);
+  border-radius: var(--tk-v1-radius-2);
+  background: color-mix(in srgb, var(--tk-v1-accent) 8%, transparent);
   padding: 12px;
 }
 
@@ -711,8 +679,7 @@
 }
 
 .billing-empty {
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--tk-v1-radius-2);
   padding: 14px;
   color: var(--color-text-secondary);
   background: var(--color-bg-alt);
@@ -724,7 +691,7 @@
   min-width: 840px;
   border-collapse: collapse;
   background: var(--color-bg);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* TkTableFrame owns cell padding, header density, row rhythm and the frame's
@@ -754,7 +721,7 @@
 }
 
 .quota-refresh-time {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-muted);
 }
 
@@ -815,10 +782,6 @@
   padding-top: 10px;
   border-top: 1px solid var(--color-border-light);
   margin-top: auto;
-}
-
-[data-theme="dark"] .key-card .td-actions {
-  border-top-color: rgba(255, 255, 255, 0.06);
 }
 
 .quota-bar-label {

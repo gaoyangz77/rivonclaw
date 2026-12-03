@@ -17,7 +17,7 @@
 
 .tag-input-wrap:focus-within {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-light);
+  box-shadow: var(--tk-v1-focus);
 }
 
 .tag-pill {

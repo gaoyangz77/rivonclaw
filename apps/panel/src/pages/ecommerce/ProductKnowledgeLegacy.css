@@ -14,7 +14,7 @@
   border: 1px solid var(--surface-card-border);
   border-radius: var(--radius-panel);
   background: var(--surface-card);
-  box-shadow: var(--surface-card-shadow);
+  box-shadow: var(--tk-v1-elevation-surface);
 }
 
 .product-knowledge-catalog-toolbar {
@@ -24,7 +24,7 @@
   gap: 18px;
   padding: 16px 18px;
   border-bottom: 1px solid var(--color-border-light);
-  background: linear-gradient(135deg, var(--color-bg-alt), var(--color-bg));
+  background: var(--tk-v1-bg-surface);
 }
 
 .product-knowledge-catalog-search {
@@ -86,7 +86,7 @@
   background: var(--brand-tint-10);
   color: var(--color-primary);
   font-weight: 600;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--tk-v1-elevation-surface);
 }
 
 .product-knowledge-status-switch {
@@ -116,10 +116,8 @@
   padding-block: 12px;
   background: var(--color-bg-alt);
   color: var(--color-text-muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .product-knowledge-table th:first-child,
@@ -175,7 +173,7 @@
 .product-knowledge-table-name {
   overflow: hidden;
   color: var(--color-text);
-  font-weight: 650;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -183,7 +181,7 @@
 .product-knowledge-table-meta {
   margin-top: 4px;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .product-knowledge-status {
@@ -191,7 +189,7 @@
   align-items: center;
   gap: 6px;
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -205,14 +203,13 @@
 
 .product-knowledge-status-active::before {
   background: var(--color-success);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 14%, transparent);
 }
 
 .product-knowledge-coverage {
   display: grid;
   gap: 6px;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .product-knowledge-coverage-meter {
@@ -282,7 +279,7 @@
   padding: 12px 18px;
   border-top: 1px solid var(--color-border-light);
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .product-knowledge-management-modal.modal-content {
@@ -309,7 +306,6 @@
 .product-knowledge-management-modal > .modal-header .modal-title {
   flex: 0 0 auto;
   font-size: 16px;
-  letter-spacing: -0.01em;
 }
 
 .product-knowledge-modal-toolbar {
@@ -342,7 +338,7 @@
 }
 
 .product-knowledge-merchant-pid-field label {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-text);
 }
 
@@ -385,10 +381,8 @@
 .product-knowledge-name-field label,
 .product-knowledge-discovery-form label {
   color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .product-knowledge-name-field input {
@@ -398,8 +392,7 @@
   border-radius: 6px;
   background: transparent;
   font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
 }
 
 .product-knowledge-name-field input:focus {
@@ -446,7 +439,7 @@
   border: 1px solid var(--color-border-light);
   border-radius: var(--tk-v1-radius-4);
   background: var(--color-bg);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--tk-v1-elevation-surface);
 }
 
 .product-knowledge-content-sections {
@@ -482,7 +475,7 @@
 .product-knowledge-content-heading p {
   margin-top: 3px;
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -514,7 +507,6 @@
 }
 
 .product-knowledge-content-sections nav button:hover {
-  transform: translateY(-1px);
   border-color: var(--brand-tint-25);
   background: var(--color-bg);
 }
@@ -522,17 +514,14 @@
 .product-knowledge-content-sections nav button.active {
   border-color: var(--color-primary);
   background: var(--color-bg);
-  box-shadow:
-    inset 0 3px 0 var(--color-primary),
-    var(--shadow-sm);
+  box-shadow: inset 0 3px 0 var(--color-primary);
 }
 
 .product-knowledge-content-number {
   padding-top: 2px;
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .product-knowledge-content-sections nav button.active .product-knowledge-content-number {
@@ -554,7 +543,7 @@
   display: block;
   overflow: hidden;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -567,8 +556,7 @@
   border-radius: var(--tk-v1-radius-full);
   background: var(--color-bg-alt);
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.3;
 }
 
@@ -576,14 +564,14 @@
   background: var(--brand-tint-10);
   color: var(--color-primary);
   font-family: inherit;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .product-knowledge-markdown-note {
   max-width: 430px;
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
   text-align: right;
 }
@@ -609,7 +597,7 @@
 .product-knowledge-editor-panel-heading span,
 .product-knowledge-editor-panel-heading p {
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .product-knowledge-editor-panel-heading h3,
@@ -627,7 +615,6 @@
 
 .product-knowledge-editor-panel-heading > span {
   flex: 0 0 auto;
-  font-family: var(--font-mono);
 }
 
 .product-knowledge-editor-panel-heading > span.limit,
@@ -705,7 +692,6 @@
 .product-knowledge-rich-editor-content h3,
 .product-knowledge-rich-editor-content h4 {
   color: var(--color-text);
-  letter-spacing: -0.015em;
 }
 
 .product-knowledge-rich-editor-content blockquote {
@@ -720,7 +706,7 @@
   padding: 10px 22px;
   border-top: 1px solid var(--color-danger);
   background: var(--color-bg-alt);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .product-knowledge-bindings {
@@ -758,9 +744,8 @@
 .product-knowledge-section-index {
   padding-top: 3px;
   color: var(--color-primary);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .product-knowledge-bound-grid,
@@ -784,7 +769,6 @@
   border: 1px solid var(--color-border-light);
   border-radius: var(--tk-v1-radius-4);
   background: var(--color-bg);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--color-text) 4%, transparent);
   transition:
     border-color 140ms ease,
     box-shadow 140ms ease,
@@ -792,16 +776,13 @@
 }
 
 .commerce-product-card:hover {
-  transform: translateY(-1px);
   border-color: var(--brand-tint-25);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--tk-v1-elevation-surface);
 }
 
 .commerce-product-card.selected {
   border-color: var(--color-primary);
-  box-shadow:
-    inset 0 0 0 1px var(--color-primary),
-    var(--shadow-sm);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
 }
 
 .commerce-product-card.disabled {
@@ -867,7 +848,7 @@
   border-radius: 7px;
   background: color-mix(in srgb, var(--color-bg) 92%, transparent);
   color: white;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 16%);
+  box-shadow: var(--tk-v1-elevation-2);
   backdrop-filter: blur(6px);
 }
 
@@ -919,8 +900,8 @@
   border-radius: var(--tk-v1-radius-full);
   background: var(--brand-tint-10);
   color: var(--color-primary);
-  font-size: 9px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -929,7 +910,7 @@
   overflow: hidden;
   min-width: 0;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -955,9 +936,7 @@
 .commerce-product-card-skus > span {
   color: var(--color-text-muted);
   font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 
 .commerce-product-card-skus > div {
@@ -974,7 +953,6 @@
   border-radius: 4px;
   background: var(--color-bg);
   color: var(--color-text-secondary);
-  font-family: var(--font-mono);
   font-size: 8px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -982,8 +960,7 @@
 
 .commerce-product-card-skus small {
   color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .commerce-product-card-accessories {
@@ -996,7 +973,7 @@
 .commerce-product-card-accessories .badge {
   max-width: 116px;
   overflow: hidden;
-  font-size: 9px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1006,7 +983,7 @@
   border: 0;
   background: transparent;
   color: var(--color-text-muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1131,7 +1108,7 @@
   border: 1px solid var(--brand-tint-25);
   border-radius: var(--radius-md);
   background: var(--surface-card);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--tk-v1-elevation-2);
 }
 
 @media (max-width: 1100px) {

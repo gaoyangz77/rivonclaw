@@ -66,25 +66,11 @@
 .skill-market-card {
   display: flex;
   flex-direction: column;
-  border-color: var(--brand-tint-12);
-  background: var(--surface-card);
-  box-shadow: var(--surface-card-shadow, 0 8px 18px rgba(15, 23, 42, 0.05));
-}
-
-.skill-market-card::before {
-  left: 16px;
-  right: 16px;
-  background: linear-gradient(
-    90deg,
-    var(--skill-card-glow-start) 0%,
-    var(--skill-card-glow-mid) 50%,
-    var(--skill-card-glow-end) 100%
-  );
+  background: var(--tk-v1-bg-surface);
 }
 
 .skill-market-card:hover {
-  border-color: var(--skill-card-hover-border);
-  box-shadow: var(--surface-card-hover-shadow, var(--shadow-lg));
+  border-color: var(--tk-v1-border-strong);
 }
 
 .skill-card-header {
@@ -119,10 +105,10 @@
   left: 0;
   top: 100%;
   margin-top: 4px;
-  font-size: 11px;
-  color: #fff;
-  background: var(--color-text-secondary, #666);
-  border-radius: 4px;
+  font-size: 12px;
+  color: var(--tk-v1-bg-surface);
+  background: var(--tk-v1-fg-secondary);
+  border-radius: var(--tk-v1-radius-2);
   padding: 2px 8px;
   white-space: nowrap;
   pointer-events: none;
@@ -146,10 +132,10 @@
 
 .skill-card-version {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-muted);
-  border: 1px solid var(--color-border-light, #e0e0e0);
-  border-radius: 4px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-2);
   padding: 1px 6px;
   line-height: 1.4;
 }
@@ -253,7 +239,7 @@
 
 .pagination-page-btn-active {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--tk-v1-on-accent);
   border-color: var(--color-primary);
 }
 

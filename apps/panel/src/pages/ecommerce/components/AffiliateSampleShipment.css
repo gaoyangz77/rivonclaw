@@ -58,7 +58,7 @@
 .affiliate-sample-shipment dt,
 .affiliate-sample-shipment small {
   color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-micro);
+  font-size: 12px;
 }
 
 .affiliate-sample-shipment dd {

@@ -44,10 +44,10 @@
   border-radius: var(--tk-v1-radius-4);
   font-size: 13px;
   font-weight: 500;
-  color: #fff;
+  color: var(--tk-v1-on-accent);
   pointer-events: auto;
   animation: toast-slide-up 150ms ease-out both;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--tk-v1-elevation-2);
   white-space: nowrap;
   max-width: 480px;
   overflow: hidden;
