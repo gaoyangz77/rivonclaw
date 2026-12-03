@@ -346,6 +346,7 @@ const AFFILIATE_CAMPAIGN_FIELDS = gql`
     }
     firstTouchMode
     reachProtectedCreators
+    excludeOtherBusinessDevelopersCreators
     verticalCreatorsOnly
     outreachPacingMode
     messageTemplateText

@@ -257,6 +257,9 @@ const en = {
   reachProtectedCreatorsHint:
     "Protected Creators normally receive no Campaign outreach. When ticked, this Campaign sends them its collaboration invitation (and direct message). Their protection is otherwise unchanged: the AI still does not take over their conversations afterwards.",
   reachProtectedCreatorsOn: "On: protected Creators are invited too",
+  excludeOtherBdCreators: "Exclude Creators assigned to other BDs",
+  excludeOtherBdCreatorsHint: "Creators on the list who are assigned to another BD are not invited. Public-pool Creators and your own Creators are invited as usual.",
+  excludeOtherBdCreatorsOn: "On: other BDs' Creators are skipped",
   verticalCreatorsOnly: "Only vertical Creators",
   verticalCreatorsOnlyHint: "Ticked: only keyword searches for Creators in the product's own niche, so far fewer Creators. Unticked: the AI looks for vertical Creators first, then widens to broad Creators (no keyword, searched by category, follower range and similar scope) when vertical ones run out. Every Creator condition you set still applies.",
   verticalCreatorsOnlyYes: "Yes",
@@ -959,6 +962,9 @@ const zh = {
   reachProtectedCreatorsHint:
     "保护名单里的达人通常不会收到任何推广计划的触达。勾选后，本计划会向名单中的保护达人发送合作邀约（以及私信首信）。他们的保护状态不变：邀约之后 AI 仍不会接手跟进。",
   reachProtectedCreatorsOn: "已开启：保护达人也会收到邀约",
+  excludeOtherBdCreators: "排除已分配给其他 BD 的专属达人",
+  excludeOtherBdCreatorsHint: "名单里已分配给其他 BD 的达人不会收到邀约；公海达人和分配给你自己的达人照常邀约。",
+  excludeOtherBdCreatorsOn: "已开启：跳过其他 BD 的专属达人",
   verticalCreatorsOnly: "只找垂类达人",
   verticalCreatorsOnlyHint: "勾选后只用关键词找和商品同类的达人，达人数量会少很多。不勾选时，AI 会先找垂类达人，垂类不够时自动扩大到泛达人（不带关键词，按类目、粉丝区间等范围找），你设置的达人条件照样全部生效。",
   verticalCreatorsOnlyYes: "是",
@@ -1462,6 +1468,9 @@ const operationalCopy = {
     reachProtectedCreatorsHint:
       "Geschützte Creator erhalten normalerweise keine Kampagnenansprache. Mit dem Häkchen sendet diese Kampagne ihnen die Einladung zur Zusammenarbeit (und die Direktnachricht). Ihr Schutz bleibt sonst unverändert: Die KI übernimmt danach weiterhin keine Gespräche.",
     reachProtectedCreatorsOn: "Ein: Geschützte Creator werden ebenfalls eingeladen",
+    excludeOtherBdCreators: "Creator anderer BDs ausschließen",
+    excludeOtherBdCreatorsHint: "Creator der Liste, die einem anderen BD zugeordnet sind, werden nicht eingeladen. Creator aus dem offenen Pool und deine eigenen Creator werden wie gewohnt eingeladen.",
+    excludeOtherBdCreatorsOn: "Ein: Creator anderer BDs werden übersprungen",
     verticalCreatorsOnly: "Nur Nischen-Creator",
     verticalCreatorsOnlyHint: "Aktiviert: Es wird nur per Stichwort nach Creatorn aus der Nische des Produkts gesucht, die Zahl der Creator sinkt deutlich. Deaktiviert: Die KI sucht zuerst Nischen-Creator und weitet bei Bedarf automatisch auf allgemeine Creator aus (ohne Stichwort, nach Kategorie, Follower-Spanne und ähnlichem Umfang). Alle von dir festgelegten Creator-Bedingungen gelten weiterhin.",
     verticalCreatorsOnlyYes: "Ja",
@@ -1768,6 +1777,9 @@ const operationalCopy = {
     reachProtectedCreatorsHint:
       "Los creadores protegidos normalmente no reciben ninguna acción de campaña. Al marcarlo, esta campaña les envía su invitación de colaboración (y el mensaje directo). Su protección no cambia: después, la IA sigue sin encargarse de sus conversaciones.",
     reachProtectedCreatorsOn: "Activado: también se invita a los creadores protegidos",
+    excludeOtherBdCreators: "Excluir creadores asignados a otros BD",
+    excludeOtherBdCreatorsHint: "Los creadores de la lista asignados a otro BD no se invitan. Los creadores del grupo público y los tuyos se invitan como siempre.",
+    excludeOtherBdCreatorsOn: "Activado: se omiten los creadores de otros BD",
     verticalCreatorsOnly: "Solo creadores del nicho",
     verticalCreatorsOnlyHint: "Activado: solo se buscan por palabra clave creadores del mismo nicho que el producto, así que habrá muchos menos creadores. Desactivado: la IA busca primero creadores del nicho y, cuando se agotan, amplía automáticamente a creadores generales (sin palabra clave, por categoría, rango de seguidores y alcance similar). Todas las condiciones de creadores que definas se siguen aplicando.",
     verticalCreatorsOnlyYes: "Sí",
@@ -2074,6 +2086,9 @@ const operationalCopy = {
     reachProtectedCreatorsHint:
       "Les créateurs protégés ne reçoivent normalement aucune prise de contact de campagne. Si vous cochez cette option, cette campagne leur envoie son invitation de collaboration (et son message direct). Leur protection reste inchangée : l'IA ne reprend toujours pas leurs conversations ensuite.",
     reachProtectedCreatorsOn: "Activé : les créateurs protégés sont aussi invités",
+    excludeOtherBdCreators: "Exclure les créateurs attribués à d'autres BD",
+    excludeOtherBdCreatorsHint: "Les créateurs de la liste attribués à un autre BD ne sont pas invités. Les créateurs du vivier public et les vôtres sont invités normalement.",
+    excludeOtherBdCreatorsOn: "Activé : les créateurs des autres BD sont ignorés",
     verticalCreatorsOnly: "Uniquement les créateurs de la niche",
     verticalCreatorsOnlyHint: "Coché : seuls des créateurs de la niche du produit sont recherchés par mot-clé, donc bien moins de créateurs. Décoché : l'IA cherche d'abord des créateurs de la niche, puis élargit automatiquement à des créateurs généralistes (sans mot-clé, selon la catégorie, la tranche d'abonnés et un périmètre similaire) quand la niche est épuisée. Toutes les conditions de créateurs que vous définissez restent appliquées.",
     verticalCreatorsOnlyYes: "Oui",
@@ -2383,6 +2398,9 @@ const operationalCopy = {
     reachProtectedCreatorsHint:
       "Kreator terlindungi biasanya tidak menerima jangkauan kampanye apa pun. Jika dicentang, kampanye ini mengirimkan undangan kolaborasi (dan pesan langsungnya) kepada mereka. Perlindungan mereka tetap tidak berubah: AI tetap tidak mengambil alih percakapan mereka setelahnya.",
     reachProtectedCreatorsOn: "Aktif: kreator terlindungi juga diundang",
+    excludeOtherBdCreators: "Kecualikan kreator milik BD lain",
+    excludeOtherBdCreatorsHint: "Kreator dalam daftar yang ditugaskan ke BD lain tidak diundang. Kreator di kolam publik dan kreator milik Anda tetap diundang seperti biasa.",
+    excludeOtherBdCreatorsOn: "Aktif: kreator milik BD lain dilewati",
     verticalCreatorsOnly: "Hanya kreator sesuai niche",
     verticalCreatorsOnlyHint: "Dicentang: hanya mencari kreator di niche yang sama dengan produk memakai kata kunci, sehingga jumlah kreator jauh lebih sedikit. Tidak dicentang: AI mencari kreator sesuai niche lebih dulu, lalu otomatis melebar ke kreator umum (tanpa kata kunci, dicari berdasarkan kategori, rentang pengikut, dan cakupan serupa) bila yang sesuai niche tidak cukup. Semua syarat kreator yang Anda atur tetap berlaku.",
     verticalCreatorsOnlyYes: "Ya",
@@ -2683,6 +2701,9 @@ const operationalCopy = {
     reachProtectedCreatorsHint:
       "I creator protetti di norma non ricevono alcun contatto di campagna. Se selezionata, questa campagna invia loro l'invito alla collaborazione (e il messaggio diretto). La loro protezione resta invariata: in seguito l'IA continua a non prendere in carico le loro conversazioni.",
     reachProtectedCreatorsOn: "Attivo: vengono invitati anche i creator protetti",
+    excludeOtherBdCreators: "Escludi i creator assegnati ad altri BD",
+    excludeOtherBdCreatorsHint: "I creator della lista assegnati a un altro BD non vengono invitati. I creator del pool pubblico e i tuoi vengono invitati come al solito.",
+    excludeOtherBdCreatorsOn: "Attivo: i creator di altri BD vengono saltati",
     verticalCreatorsOnly: "Solo creator di nicchia",
     verticalCreatorsOnlyHint: "Selezionato: si cercano per parola chiave solo creator della stessa nicchia del prodotto, quindi molti meno creator. Non selezionato: l'IA cerca prima creator di nicchia e, quando non bastano, passa automaticamente a creator generici (senza parola chiave, per categoria, fascia di follower e ambito simile). Tutte le condizioni sui creator che hai impostato restano valide.",
     verticalCreatorsOnlyYes: "Sì",
@@ -2990,6 +3011,9 @@ const operationalCopy = {
     reachProtectedCreatorsHint:
       "ครีเอเตอร์ที่ได้รับการป้องกันโดยปกติจะไม่ได้รับการติดต่อจากแคมเปญใดเลย เมื่อเลือกตัวเลือกนี้ แคมเปญนี้จะส่งคำเชิญความร่วมมือ (และข้อความส่วนตัว) ให้พวกเขา การป้องกันของพวกเขายังคงเดิม: หลังจากนั้น AI จะยังไม่เข้าไปดูแลการสนทนาของพวกเขา",
     reachProtectedCreatorsOn: "เปิดอยู่: เชิญครีเอเตอร์ที่ได้รับการป้องกันด้วย",
+    excludeOtherBdCreators: "ไม่รวมครีเอเตอร์ที่มอบหมายให้ BD คนอื่น",
+    excludeOtherBdCreatorsHint: "ครีเอเตอร์ในรายชื่อที่มอบหมายให้ BD คนอื่นจะไม่ได้รับคำเชิญ ครีเอเตอร์ในพูลสาธารณะและครีเอเตอร์ของคุณเองยังได้รับคำเชิญตามปกติ",
+    excludeOtherBdCreatorsOn: "เปิด: ข้ามครีเอเตอร์ของ BD คนอื่น",
     verticalCreatorsOnly: "เฉพาะครีเอเตอร์สายเดียวกับสินค้า",
     verticalCreatorsOnlyHint: "เมื่อติ๊ก: ค้นหาด้วยคีย์เวิร์ดเฉพาะครีเอเตอร์ในสายเดียวกับสินค้า จำนวนครีเอเตอร์จะน้อยลงมาก เมื่อไม่ติ๊ก: AI จะหาครีเอเตอร์สายเดียวกับสินค้าก่อน แล้วขยายไปยังครีเอเตอร์ทั่วไปโดยอัตโนมัติเมื่อไม่พอ (ไม่ใช้คีย์เวิร์ด ค้นหาตามหมวดหมู่ ช่วงผู้ติดตาม และขอบเขตทำนองเดียวกัน) เงื่อนไขครีเอเตอร์ที่คุณตั้งไว้ยังมีผลครบทุกข้อ",
     verticalCreatorsOnlyYes: "ใช่",

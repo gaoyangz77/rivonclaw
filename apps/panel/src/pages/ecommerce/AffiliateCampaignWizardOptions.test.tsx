@@ -6,6 +6,11 @@ import i18n from "../../i18n/index.js";
 import { ToastProvider } from "../../components/Toast.js";
 import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
 import { AffiliateCampaignRoute } from "./AffiliateStaffRoutes.js";
+import { AffiliateAccessContext } from "../../hooks/useAffiliateAccess.js";
+import {
+  AFFILIATE_BUSINESS_DEVELOPER_ACCESS,
+  type AffiliateAccess,
+} from "../../lib/affiliate-access.js";
 
 /**
  * Wizard defaults and options: the commission defaults of a new product row, the Creator-list-only
@@ -105,12 +110,17 @@ const stored = {
   createdBy: { kind: "OWNER", displayName: null },
 };
 
-function renderCampaigns() {
+function renderCampaigns(access?: AffiliateAccess) {
   state.entityStore = { currentUser: OWNER };
+  const page = <AffiliateCampaignRoute />;
   return render(
     <ToastProvider>
       <TestWorkspaceTab>
-        <AffiliateCampaignRoute />
+        {access ? (
+          <AffiliateAccessContext.Provider value={access}>{page}</AffiliateAccessContext.Provider>
+        ) : (
+          page
+        )}
       </TestWorkspaceTab>
     </ToastProvider>,
   );
@@ -127,10 +137,10 @@ async function openWizard() {
 
 async function reachStepTwo() {
   await openWizard();
-  fireEvent.change(screen.getByPlaceholderText("夏季达人获客"), { target: { value: "My list" } });
   fireEvent.change(screen.getByPlaceholderText("输入准确的 TikTok Shop 商品 ID"), {
     target: { value: LEAD },
   });
+  fireEvent.change(screen.getByLabelText("计划名称"), { target: { value: "My list" } });
   fireEvent.click(screen.getByRole("button", { name: "抓取商品" }));
   await screen.findByText("已验证商品快照");
   fireEvent.click(screen.getByRole("button", { name: "继续" }));
@@ -232,6 +242,59 @@ describe("reach protected Creators (ADR-121)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "继续" }));
     const checkbox = (await screen.findByLabelText(CHECKBOX)) as HTMLInputElement;
     expect(checkbox.checked).toBe(true);
+  });
+});
+
+describe("exclude other BDs' Creators (ADR-137)", () => {
+  const EXCLUDE = "排除已分配给其他 BD 的专属达人";
+
+  it("is not offered on an admin's new list", async () => {
+    renderCampaigns();
+    await reachStepTwo();
+    chooseCreatorListStrategy();
+    await screen.findByLabelText(CHECKBOX);
+    expect(screen.queryByLabelText(EXCLUDE)).toBeNull();
+  });
+
+  it("is on by default for a BD's new list and goes out with the write", async () => {
+    state.write.mockResolvedValue({ data: { writeAffiliateCampaign: { ...stored, id: "c-new" } } });
+    renderCampaigns(AFFILIATE_BUSINESS_DEVELOPER_ACCESS);
+    await reachStepTwo();
+    const checkbox = (await screen.findByLabelText(EXCLUDE)) as HTMLInputElement;
+    expect(checkbox.checked).toBe(true);
+    fireEvent.change(document.querySelector('input[type="email"]')!, {
+      target: { value: "seller@example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "继续" }));
+    const template = await screen.findByPlaceholderText(/你好 \{\{creator_name\}\}/);
+    fireEvent.change(template, { target: { value: "Hi {{creator_name}}" } });
+    fireEvent.click(screen.getByRole("button", { name: "继续" }));
+    expect(await screen.findByText("已开启：跳过其他 BD 的专属达人")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /创建/ }));
+    await waitFor(() => expect(state.write).toHaveBeenCalledOnce());
+    expect(state.write.mock.calls[0][0].variables.input).toMatchObject({
+      selectionPolicy: { strategy: "CREATOR_LIST" },
+      excludeOtherBusinessDevelopersCreators: true,
+    });
+  });
+
+  it("follows the stored Campaign's BD when an admin edits a BD's list", async () => {
+    state.data = {
+      ...state.data,
+      affiliateCampaigns: [
+        {
+          ...stored,
+          createdByBusinessDeveloperId: "bd-1",
+          excludeOtherBusinessDevelopersCreators: false,
+        },
+      ],
+    };
+    renderCampaigns();
+    fireEvent.click(await screen.findByText("Stored list"));
+    fireEvent.click(await screen.findByRole("button", { name: "修改配置" }));
+    fireEvent.click(await screen.findByRole("button", { name: "继续" }));
+    const checkbox = (await screen.findByLabelText(EXCLUDE)) as HTMLInputElement;
+    expect(checkbox.checked).toBe(false);
   });
 });
 

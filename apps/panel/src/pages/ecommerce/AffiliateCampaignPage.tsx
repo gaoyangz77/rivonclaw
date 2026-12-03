@@ -208,6 +208,8 @@ type CampaignForm = {
   firstTouchMode: GQL.AffiliateCampaignFirstTouchMode;
   /** ADR-121: a Creator-list Campaign may reach Creators on the protection list. */
   reachProtectedCreators: boolean;
+  /** Only on a BD-created Creator list: skip Creators assigned to another BD. */
+  excludeOtherBusinessDevelopersCreators: boolean;
   /** Search strategies only: on, every SearchPlan is a keyword plan; off, broad (keyword-less) plans may follow. */
   verticalCreatorsOnly: boolean;
   outreachPacingMode: GQL.AffiliateCampaignOutreachPacingMode;
@@ -254,6 +256,7 @@ export const emptyForm: CampaignForm = {
   collaborationInvitationText: "",
   firstTouchMode: GQL.AffiliateCampaignFirstTouchMode.DirectMessage,
   reachProtectedCreators: false,
+  excludeOtherBusinessDevelopersCreators: false,
   verticalCreatorsOnly: true,
   outreachPacingMode: GQL.AffiliateCampaignOutreachPacingMode.Uniform,
 };
@@ -1100,6 +1103,15 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
 
   const campaigns = campaignsQuery.data?.affiliateCampaigns ?? [];
   const campaignPortfolio = campaignPortfolioQuery.data?.affiliateCampaigns ?? [];
+  // Whether the Campaign in the wizard belongs to a BD: an edit asks the stored Campaign, a new one
+  // the signed-in login. Only such a Creator list can exclude Creators assigned to other BDs.
+  const formCampaignIsBdCreated = editingCampaignId
+    ? campaignPortfolio.some(
+        (campaign) => campaign.id === editingCampaignId && campaign.createdByBusinessDeveloperId,
+      )
+    : access.kind === GQL.AffiliateViewerKind.BusinessDeveloper;
+  const formExcludesOtherBdCreators =
+    formIsCreatorList && formCampaignIsBdCreated && form.excludeOtherBusinessDevelopersCreators;
   const campaignPageCount = Math.max(1, Math.ceil(campaigns.length / CAMPAIGNS_PER_PAGE));
   const campaignPageStart = (campaignPage - 1) * CAMPAIGNS_PER_PAGE;
   const visibleCampaigns = paginateCampaigns(campaigns, campaignPage);
@@ -1310,6 +1322,9 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       shopId: initialShopId,
       sellerContactEmail: initialSellerEmail,
       strategy: defaultCampaignStrategy(access.campaignStrategies),
+      // On by default for a BD's own list; an admin's Campaign has no BD to compare with.
+      excludeOtherBusinessDevelopersCreators:
+        access.kind === GQL.AffiliateViewerKind.BusinessDeveloper,
     });
     setGuidedMode(isGuided);
     setTargetStepAttempted(false);
@@ -1532,6 +1547,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       collaborationInvitationText: campaign.collaborationInvitationText,
       firstTouchMode: campaign.firstTouchMode,
       reachProtectedCreators: campaign.reachProtectedCreators,
+      excludeOtherBusinessDevelopersCreators: campaign.excludeOtherBusinessDevelopersCreators,
       // A Campaign stored before the option existed reads as on.
       verticalCreatorsOnly: campaign.verticalCreatorsOnly ?? true,
       outreachPacingMode:
@@ -1853,6 +1869,8 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         firstTouchMode: form.firstTouchMode,
         // Only a Creator list may reach protected Creators; the Backend refuses it elsewhere.
         reachProtectedCreators: formIsCreatorList && form.reachProtectedCreators,
+        // Only a BD's own Creator list may exclude other BDs' Creators; the Backend refuses it elsewhere.
+        excludeOtherBusinessDevelopersCreators: formExcludesOtherBdCreators,
         // A Creator list has no SearchPlan, so the option does not apply to it.
         ...(formIsCreatorList ? {} : { verticalCreatorsOnly: form.verticalCreatorsOnly }),
         outreachPacingMode: form.outreachPacingMode,
@@ -2848,6 +2866,11 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   {selectedCampaign.reachProtectedCreators && (
                     <span className="affiliate-campaign-modal-commission affiliate-campaign-modal-first-touch">
                       {t("ecommerce.affiliateCampaign.reachProtectedCreators")}
+                    </span>
+                  )}
+                  {selectedCampaign.excludeOtherBusinessDevelopersCreators && (
+                    <span className="affiliate-campaign-modal-commission affiliate-campaign-modal-first-touch">
+                      {t("ecommerce.affiliateCampaign.excludeOtherBdCreators")}
                     </span>
                   )}
                   {selectedCampaign.selectionPolicy.strategy !==
@@ -4307,6 +4330,23 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                     </p>
                   </div>
                 )}
+                {formIsCreatorList && formCampaignIsBdCreated && (
+                  <div className="affiliate-campaign-settings-check">
+                    <label className="affiliate-campaign-check-rule">
+                      <input
+                        type="checkbox"
+                        checked={form.excludeOtherBusinessDevelopersCreators}
+                        onChange={(event) =>
+                          updateForm("excludeOtherBusinessDevelopersCreators", event.target.checked)
+                        }
+                      />
+                      <span>{t("ecommerce.affiliateCampaign.excludeOtherBdCreators")}</span>
+                    </label>
+                    <p className="form-hint">
+                      {t("ecommerce.affiliateCampaign.excludeOtherBdCreatorsHint")}
+                    </p>
+                  </div>
+                )}
                 {!formIsCreatorList && (
                   <div className="affiliate-campaign-settings-check">
                     <label className="affiliate-campaign-check-rule">
@@ -4941,6 +4981,12 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   <ConfirmationItem
                     title={t("ecommerce.affiliateCampaign.reachProtectedCreators")}
                     value={t("ecommerce.affiliateCampaign.reachProtectedCreatorsOn")}
+                  />
+                )}
+                {formExcludesOtherBdCreators && (
+                  <ConfirmationItem
+                    title={t("ecommerce.affiliateCampaign.excludeOtherBdCreators")}
+                    value={t("ecommerce.affiliateCampaign.excludeOtherBdCreatorsOn")}
                   />
                 )}
                 {!formIsCreatorList && (

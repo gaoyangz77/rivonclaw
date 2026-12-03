@@ -1363,6 +1363,8 @@ export interface AffiliateCampaign {
   dailyOutreachTarget: Scalars["Int"]["output"];
   /** How long a Target Collaboration created by this Campaign stays open, in whole days. Resolved against the moment each collaboration is created, not against the Campaign start. */
   endDays: Scalars["Int"]["output"];
+  /** ADR-137: whether this BD-created Creator-list Campaign skips Creators assigned to a different BD. Always false for any other Campaign. */
+  excludeOtherBusinessDevelopersCreators: Scalars["Boolean"]["output"];
   /** Whether the templated message is sent after the Creator is invited into the Target Collaboration. */
   firstTouchMode: AffiliateCampaignFirstTouchMode;
   /** The stored interpretation of the Campaign's CURRENT guidance, shop capability and locale. Read-only: never calls the model; null until interpreted. Costs two indexed reads per Campaign, so select it in detail views, not list rows. */
@@ -20901,6 +20903,8 @@ export interface WriteAffiliateCampaignInput {
   creatorUsernames?: InputMaybe<Array<Scalars["String"]["input"]>>;
   dailyOutreachTarget: Scalars["Int"]["input"];
   endDays?: InputMaybe<Scalars["Int"]["input"]>;
+  /** ADR-137: skip Creators assigned to another BD. Null keeps the stored value; a new BD list Campaign gets true. */
+  excludeOtherBusinessDevelopersCreators?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Defaults to DIRECT_MESSAGE for a new Campaign; an existing Campaign keeps its stored mode when omitted. Under COLLABORATION_ONLY the message template may be empty. */
   firstTouchMode?: InputMaybe<AffiliateCampaignFirstTouchMode>;
   id?: InputMaybe<Scalars["ID"]["input"]>;
