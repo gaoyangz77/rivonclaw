@@ -1,14 +1,10 @@
 import {
-  INIT_ADS_ADVERTISERS_QUERY,
   INIT_BILLING_OVERVIEW_QUERY,
-  INIT_INVENTORY_GOODS_QUERY,
   INIT_ME_QUERY,
   INIT_PLATFORM_APPS_QUERY,
   INIT_RUN_PROFILES_QUERY,
   INIT_SHOPS_QUERY,
   INIT_SURFACES_QUERY,
-  INIT_WAREHOUSES_QUERY,
-  INIT_WMS_ACCOUNTS_QUERY,
   TOOL_SPECS_SYNC_QUERY,
 } from "@rivonclaw/core";
 import type { GraphQLRequester } from "./web-graphql.js";
@@ -57,15 +53,7 @@ export async function bootstrapEntities(
       ["RunProfiles", INIT_RUN_PROFILES_QUERY],
       ["PlatformApps", INIT_PLATFORM_APPS_QUERY],
       ["BillingOverview", INIT_BILLING_OVERVIEW_QUERY],
-      ...(hasEcommerce
-        ? ([
-            ["Shops", INIT_SHOPS_QUERY],
-            ["AdsAdvertisers", INIT_ADS_ADVERTISERS_QUERY],
-            ["WmsAccounts", INIT_WMS_ACCOUNTS_QUERY],
-            ["Warehouses", INIT_WAREHOUSES_QUERY],
-            ["InventoryGoods", INIT_INVENTORY_GOODS_QUERY],
-          ] as Array<[string, string]>)
-        : []),
+      ...(hasEcommerce ? ([["Shops", INIT_SHOPS_QUERY]] as Array<[string, string]>) : []),
     ];
 
     store.ingestGraphQLResponse({ me });

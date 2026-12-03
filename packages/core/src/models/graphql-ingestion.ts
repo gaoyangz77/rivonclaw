@@ -84,6 +84,114 @@ function preserveMissingShopServiceFields(
 }
 
 
+const hasOwn = Object.prototype.hasOwnProperty;
+
+export function isSnapshotEqual(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (a == null || b == null) return a == null && b == null;
+  if (typeof a !== "object" || typeof b !== "object") {
+    return typeof a === "number" && typeof b === "number" && Number.isNaN(a) && Number.isNaN(b);
+  }
+
+  if (Array.isArray(a)) {
+    if (!Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i += 1) {
+      const itemA = a[i];
+      const itemB = b[i];
+      if (itemA !== itemB && !(itemA == null && itemB == null) && !isSnapshotEqual(itemA, itemB)) {
+        return false;
+      }
+    }
+    return true;
+  }
+  if (Array.isArray(b)) return false;
+
+  const recA = a as Record<string, unknown>;
+  const recB = b as Record<string, unknown>;
+  const keysA = Object.keys(recA);
+  const keysB = Object.keys(recB);
+  let matchedBKeys = 0;
+
+  for (let i = 0; i < keysA.length; i += 1) {
+    const key = keysA[i]!;
+    const valA = recA[key];
+    const valB = recB[key];
+    if (valB !== undefined || hasOwn.call(recB, key)) {
+      matchedBKeys += 1;
+    }
+    if (valA !== valB && !(valA == null && valB == null) && !isSnapshotEqual(valA, valB)) {
+      return false;
+    }
+  }
+
+  if (matchedBKeys === keysB.length) return true;
+
+  for (let i = 0; i < keysB.length; i += 1) {
+    const key = keysB[i]!;
+    if (!hasOwn.call(recA, key) && recB[key] != null) return false;
+  }
+  return true;
+}
+
+/**
+ * Reconcile an MST array collection against sanitized rows without emitting
+ * redundant patches:
+ * - Unchanged collection: skip `applySnapshot` completely (`0` patches).
+ * - Same length and `id` order: update only the changed item nodes in place.
+ * - Inserts, deletes, or reorders: fall back to `applySnapshot(target, sanitizedRows)`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function reconcileMstCollection(target: any, sanitizedRows: unknown[]): boolean {
+  const currentSnapshot = getSnapshot(target) as unknown[];
+  if (currentSnapshot.length !== sanitizedRows.length) {
+    applySnapshot(target, sanitizedRows);
+    return true;
+  }
+
+  const len = sanitizedRows.length;
+  let sameOrder = true;
+  let changedIndices: number[] | null = null;
+
+  for (let i = 0; i < len; i += 1) {
+    const prevItem = currentSnapshot[i];
+    const nextItem = sanitizedRows[i];
+
+    if (prevItem === nextItem || isSnapshotEqual(prevItem, nextItem)) {
+      continue;
+    }
+
+    const prevId =
+      prevItem && typeof prevItem === "object" ? (prevItem as Record<string, unknown>).id : undefined;
+    const nextId =
+      nextItem && typeof nextItem === "object" ? (nextItem as Record<string, unknown>).id : undefined;
+    if (prevId == null || nextId == null || prevId !== nextId) {
+      sameOrder = false;
+      break;
+    }
+
+    if (changedIndices === null) {
+      changedIndices = [i];
+    } else {
+      changedIndices.push(i);
+    }
+  }
+
+  if (!sameOrder) {
+    applySnapshot(target, sanitizedRows);
+    return true;
+  }
+
+  if (changedIndices === null) {
+    return false;
+  }
+
+  for (let i = 0; i < changedIndices.length; i += 1) {
+    const idx = changedIndices[i]!;
+    applySnapshot(target[idx], sanitizedRows[idx]);
+  }
+  return true;
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function graphQLIngestionActions(self: any) {
   return {
@@ -94,7 +202,7 @@ export function graphQLIngestionActions(self: any) {
     },
 
     replaceShopsFromGraphQL(rawShops: unknown[], reason: string) {
-      applySnapshot(self.shops, sanitizeForMst(rawShops) as any);
+      reconcileMstCollection(self.shops, sanitizeForMst(rawShops) as unknown[]);
       self.shopLifecycle.status = "ready";
       self.shopLifecycle.generation += 1;
       self.shopLifecycle.lastRefreshReason = reason;
@@ -284,7 +392,7 @@ export function graphQLIngestionActions(self: any) {
             if (target === self.shops) {
               (self as any).replaceShopsFromGraphQL(raw, `graphql:${key}`);
             } else {
-              applySnapshot(target, sanitizeForMst(raw));
+              reconcileMstCollection(target, sanitizeForMst(raw) as unknown[]);
             }
           }
           continue;
