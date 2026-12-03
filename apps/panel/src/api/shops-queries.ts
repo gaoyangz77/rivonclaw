@@ -345,6 +345,7 @@ const AFFILIATE_CAMPAIGN_FIELDS = gql`
     }
     firstTouchMode
     reachProtectedCreators
+    verticalCreatorsOnly
     outreachPacingMode
     messageTemplateText
     collaborationInvitationText
@@ -843,6 +844,15 @@ export const AFFILIATE_CAMPAIGN_SEARCH_PLANS_QUERY = gql`
           explanation
           explanationLocale
         }
+        searchMode
+        searchScope {
+          categoryPros
+          creatorLevels
+          followerCount {
+            minimum
+            maximum
+          }
+        }
         discoveryRules {
           followerCount {
             minimum
@@ -984,6 +994,15 @@ export const AFFILIATE_CAMPAIGN_SEARCH_PLAN_SUMMARIES_QUERY = gql`
             text
             explanation
             explanationLocale
+          }
+          searchMode
+          searchScope {
+            categoryPros
+            creatorLevels
+            followerCount {
+              minimum
+              maximum
+            }
           }
           discoveryRules {
             followerCount {

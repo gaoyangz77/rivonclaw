@@ -189,6 +189,8 @@ type CampaignForm = {
   firstTouchMode: GQL.AffiliateCampaignFirstTouchMode;
   /** ADR-121: a Creator-list Campaign may reach Creators on the protection list. */
   reachProtectedCreators: boolean;
+  /** Search strategies only: on, every SearchPlan is a keyword plan; off, broad (keyword-less) plans may follow. */
+  verticalCreatorsOnly: boolean;
   outreachPacingMode: GQL.AffiliateCampaignOutreachPacingMode;
 };
 
@@ -232,6 +234,7 @@ export const emptyForm: CampaignForm = {
   collaborationInvitationText: "",
   firstTouchMode: GQL.AffiliateCampaignFirstTouchMode.DirectMessage,
   reachProtectedCreators: false,
+  verticalCreatorsOnly: true,
   outreachPacingMode: GQL.AffiliateCampaignOutreachPacingMode.Uniform,
 };
 
@@ -349,7 +352,9 @@ type CampaignSearchPlanView = {
     resolvedModel?: string | null;
     completedAt: string;
   } | null;
-  phrase?: { text: string; explanation: string; explanationLocale: string } | null;
+  phrase?: { text?: string | null; explanation: string; explanationLocale: string } | null;
+  searchMode?: GQL.AffiliateCampaignSearchPlanMode | null;
+  searchScope?: GQL.AffiliateCampaignSearchPlanScope | null;
   discoveryRules?: GQL.AffiliateCampaignDiscoveryRules | null;
   guidanceInterpretation?: {
     sourceGuidanceHash: string;
@@ -1155,6 +1160,8 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       collaborationInvitationText: campaign.collaborationInvitationText,
       firstTouchMode: campaign.firstTouchMode,
       reachProtectedCreators: campaign.reachProtectedCreators,
+      // A Campaign stored before the option existed reads as on.
+      verticalCreatorsOnly: campaign.verticalCreatorsOnly ?? true,
       outreachPacingMode:
         campaign.outreachPacingMode ?? GQL.AffiliateCampaignOutreachPacingMode.Uniform,
     });
@@ -1430,6 +1437,8 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         firstTouchMode: form.firstTouchMode,
         // Only a Creator list may reach protected Creators; the Backend refuses it elsewhere.
         reachProtectedCreators: formIsCreatorList && form.reachProtectedCreators,
+        // A Creator list has no SearchPlan, so the option does not apply to it.
+        ...(formIsCreatorList ? {} : { verticalCreatorsOnly: form.verticalCreatorsOnly }),
         outreachPacingMode: form.outreachPacingMode,
         messageTemplateText: form.templateText.trim(),
         // Always sent, even when empty: an empty string clears a stored note.
@@ -2288,6 +2297,17 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                       {t("ecommerce.affiliateCampaign.reachProtectedCreators")}
                     </span>
                   )}
+                  {selectedCampaign.selectionPolicy.strategy !==
+                    GQL.AffiliateCampaignSelectionStrategy.CreatorList && (
+                    <span className="affiliate-campaign-modal-commission affiliate-campaign-modal-first-touch">
+                      {t("ecommerce.affiliateCampaign.verticalCreatorsOnly")}:{" "}
+                      {t(
+                        selectedCampaign.verticalCreatorsOnly
+                          ? "ecommerce.affiliateCampaign.verticalCreatorsOnlyYes"
+                          : "ecommerce.affiliateCampaign.verticalCreatorsOnlyNo",
+                      )}
+                    </span>
+                  )}
                   {campaignSkipsDirectMessage(selectedCampaign.firstTouchMode) ? (
                     <span className="affiliate-campaign-modal-commission affiliate-campaign-modal-first-touch">
                       {t("ecommerce.affiliateCampaign.noDirectMessage")}
@@ -2686,7 +2706,8 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                                     <div className="affiliate-campaign-search-plan-select">
                                       <span>#{plan.generation}</span>
                                       <strong>
-                                        {plan.phrase?.text ?? searchPlanStatusLabel(plan.status, t)}
+                                        {searchPlanTitle(plan, t) ??
+                                          searchPlanStatusLabel(plan.status, t)}
                                       </strong>
                                       <small lang={plan.phrase?.explanationLocale || undefined}>
                                         {plan.phrase?.explanation ??
@@ -2832,14 +2853,14 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                             {currentSearchPlan?.phrase
                               ? t("ecommerce.affiliateCampaign.creatorStatesForSearchPlan", {
                                   generation: currentSearchPlan.generation,
-                                  phrase: currentSearchPlan.phrase.text,
+                                  phrase: searchPlanTitle(currentSearchPlan, t),
                                 })
                               : t("ecommerce.affiliateCampaign.creatorStatesForAllSearchPlans")}
                           </p>
                         </div>
                         {currentSearchPlan && (
                           <span className="affiliate-campaign-selected-plan-chip">
-                            #{currentSearchPlan.generation} · {currentSearchPlan.phrase?.text}
+                            #{currentSearchPlan.generation} · {searchPlanTitle(currentSearchPlan, t)}
                           </span>
                         )}
                       </div>
@@ -3495,6 +3516,23 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                     </p>
                   </div>
                 )}
+                {!formIsCreatorList && (
+                  <div className="affiliate-campaign-settings-check">
+                    <label className="affiliate-campaign-check-rule">
+                      <input
+                        type="checkbox"
+                        checked={form.verticalCreatorsOnly}
+                        onChange={(event) =>
+                          updateForm("verticalCreatorsOnly", event.target.checked)
+                        }
+                      />
+                      <span>{t("ecommerce.affiliateCampaign.verticalCreatorsOnly")}</span>
+                    </label>
+                    <p className="form-hint">
+                      {t("ecommerce.affiliateCampaign.verticalCreatorsOnlyHint")}
+                    </p>
+                  </div>
+                )}
                 {formIsCreatorList ? (
                   <AffiliateCampaignCreatorListSection
                     draft={creatorListFile.draft}
@@ -4106,6 +4144,16 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                     value={t("ecommerce.affiliateCampaign.reachProtectedCreatorsOn")}
                   />
                 )}
+                {!formIsCreatorList && (
+                  <ConfirmationItem
+                    title={t("ecommerce.affiliateCampaign.verticalCreatorsOnly")}
+                    value={t(
+                      form.verticalCreatorsOnly
+                        ? "ecommerce.affiliateCampaign.verticalCreatorsOnlyYes"
+                        : "ecommerce.affiliateCampaign.verticalCreatorsOnlyNo",
+                    )}
+                  />
+                )}
                 {formIsCreatorList && (
                   <ConfirmationItem
                     title={t("ecommerce.affiliateCampaign.creatorList.confirmTitle")}
@@ -4535,6 +4583,27 @@ function RuleTextInput({
   );
 }
 
+function followerRangeLabel(
+  minimum: number | null | undefined,
+  maximum: number | null | undefined,
+  t: (key: string, options?: Record<string, unknown>) => string,
+): string | null {
+  if (minimum != null && maximum != null) {
+    return t("ecommerce.affiliateCampaign.followerRangeCompact", {
+      minimum: formatNumber(minimum),
+      maximum: formatNumber(maximum),
+    });
+  }
+  if (minimum != null) {
+    return t("ecommerce.affiliateCampaign.minimumFollowersCompact", {
+      value: formatNumber(minimum),
+    });
+  }
+  return maximum != null
+    ? `${t("ecommerce.affiliateCampaign.maximumFollowers")}: ${formatNumber(maximum)}`
+    : null;
+}
+
 export function campaignSearchGroupRuleSummary(
   rules: GQL.AffiliateCampaignDiscoveryRulesInput,
   t: (key: string, options?: Record<string, unknown>) => string,
@@ -4557,18 +4626,7 @@ export function campaignSearchGroupRuleSummary(
     (value) => value != null && value !== "" && value !== false,
   ).length;
   return [
-    minimumFollowers != null && maximumFollowers != null
-      ? t("ecommerce.affiliateCampaign.followerRangeCompact", {
-          minimum: formatNumber(minimumFollowers),
-          maximum: formatNumber(maximumFollowers),
-        })
-      : minimumFollowers != null
-        ? t("ecommerce.affiliateCampaign.minimumFollowersCompact", {
-            value: formatNumber(minimumFollowers),
-          })
-        : maximumFollowers != null
-          ? `${t("ecommerce.affiliateCampaign.maximumFollowers")}: ${formatNumber(maximumFollowers)}`
-          : null,
+    followerRangeLabel(minimumFollowers, maximumFollowers, t),
     ageRanges.length
       ? `${t("ecommerce.affiliateCampaign.audienceRules")}: ${ageRanges.map(marketplaceEnumLabel).join(", ")}`
       : null,
@@ -4694,6 +4752,36 @@ function CampaignMetric({
       <small>{detail}</small>
     </div>
   );
+}
+
+/**
+ * What names a plan in the list: its keyword, or for a broad plan the scope it searches in.
+ * Null when the plan has no phrase yet (still being generated).
+ */
+export function searchPlanTitle(
+  plan: Pick<CampaignSearchPlanView, "phrase" | "searchMode" | "searchScope">,
+  t: (key: string, options?: Record<string, unknown>) => string,
+): string | null {
+  if (plan.searchMode !== GQL.AffiliateCampaignSearchPlanMode.Broad) {
+    return plan.phrase?.text ?? null;
+  }
+  const scope = plan.searchScope;
+  const parts = [
+    scope?.categoryPros.length
+      ? t("ecommerce.affiliateCampaign.broadSearchScopeCategories", {
+          categories: scope.categoryPros.map(marketplaceEnumLabel).join(", "),
+        })
+      : null,
+    scope?.creatorLevels.length
+      ? `${t("ecommerce.affiliateCampaign.creatorLevels")}: ${scope.creatorLevels
+          .map(marketplaceEnumLabel)
+          .join(", ")}`
+      : null,
+    followerRangeLabel(scope?.followerCount?.minimum, scope?.followerCount?.maximum, t),
+  ].filter((part): part is string => part != null);
+  return parts.length
+    ? t("ecommerce.affiliateCampaign.broadSearchPlan", { scope: parts.join(" · ") })
+    : t("ecommerce.affiliateCampaign.broadSearchPlanNoScope");
 }
 
 function searchPlanStatusLabel(status: string, t: (key: string) => string): string {

@@ -25,6 +25,7 @@ import {
   campaignCreatorStatesViewState,
   campaignFunnelCounterValue,
   campaignSearchGroupRuleSummary,
+  searchPlanTitle,
   campaignShopDisplayName,
   campaignTargetStepIssues,
   emptyForm,
@@ -1111,5 +1112,60 @@ describe("Creator-list Campaigns (ADR-106)", () => {
     expect(
       campaignErrorMessage(new Error("CAMPAIGN_CREATOR_LIST_USERNAME_INVALID: rows 3,7,12"), t),
     ).toBe('ecommerce.affiliateCampaign.creatorList.errors.usernameInvalid|{"rows":"3,7,12"}');
+  });
+});
+
+describe("search plan title", () => {
+  const zh = AFFILIATE_CAMPAIGN_TRANSLATIONS.zh.ecommerce
+    .affiliateCampaign as unknown as Record<string, string>;
+  const t = (key: string, options?: Record<string, unknown>) =>
+    (zh[key.replace("ecommerce.affiliateCampaign.", "")] ?? key).replace(
+      /\{\{(\w+)\}\}/g,
+      (_, name) => String(options?.[name]),
+    );
+  const phrase = { text: null, explanation: "宽泛搜索", explanationLocale: "zh" };
+
+  it("shows a keyword plan's keyword and nothing for a plan without a phrase", () => {
+    expect(
+      searchPlanTitle(
+        {
+          searchMode: GQL.AffiliateCampaignSearchPlanMode.Keyword,
+          phrase: { ...phrase, text: "lip gloss" },
+        },
+        t,
+      ),
+    ).toBe("lip gloss");
+    expect(searchPlanTitle({ phrase: null }, t)).toBeNull();
+  });
+
+  it("names a broad plan by its scope instead of a keyword", () => {
+    const title = searchPlanTitle(
+      {
+        searchMode: GQL.AffiliateCampaignSearchPlanMode.Broad,
+        phrase,
+        searchScope: {
+          categoryPros: ["BEAUTY_AND_PERSONAL_CARE"],
+          creatorLevels: [],
+          followerCount: { minimum: 10_000, maximum: 50_000 },
+        },
+      },
+      t,
+    );
+    expect(title).toBe(
+      `泛搜：类目达人 Beauty And Personal Care · 粉丝 ${(10_000).toLocaleString()}–${(50_000).toLocaleString()}`,
+    );
+  });
+
+  it("falls back to the Campaign's own conditions when the scope is empty", () => {
+    expect(
+      searchPlanTitle(
+        {
+          searchMode: GQL.AffiliateCampaignSearchPlanMode.Broad,
+          phrase,
+          searchScope: { categoryPros: [], creatorLevels: [], followerCount: null },
+        },
+        t,
+      ),
+    ).toBe("泛搜：只按推广计划条件");
   });
 });

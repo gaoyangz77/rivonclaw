@@ -235,6 +235,85 @@ describe("reach protected Creators (ADR-121)", () => {
   });
 });
 
+describe("only vertical Creators", () => {
+  const VERTICAL = "只找垂类达人";
+
+  it("is shown for a search strategy, on by default, hidden for a Creator list, and goes out with a search write", async () => {
+    renderCampaigns();
+    await reachStepTwo();
+    const checkbox = (await screen.findByLabelText(VERTICAL)) as HTMLInputElement;
+    expect(checkbox.checked).toBe(true);
+    expect(screen.getByText(/勾选后只用关键词找和商品同类的达人/)).toBeTruthy();
+
+    chooseCreatorListStrategy();
+    await screen.findByLabelText(CHECKBOX);
+    expect(screen.queryByLabelText(VERTICAL)).toBeNull();
+  });
+
+  it("goes out with a search write, carrying the seller's choice", async () => {
+    state.write.mockResolvedValue({ data: { writeAffiliateCampaign: { ...stored, id: "c-new" } } });
+    renderCampaigns();
+    await reachStepTwo();
+    fireEvent.click(await screen.findByLabelText(VERTICAL));
+    fireEvent.change(document.querySelector('input[type="email"]')!, {
+      target: { value: "seller@example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "继续" }));
+    fireEvent.change(await screen.findByPlaceholderText(/你好 \{\{creator_name\}\}/), {
+      target: { value: "Hi {{creator_name}}" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "继续" }));
+    expect(await screen.findByText("只找垂类达人")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "创建并开启" }));
+    await waitFor(() => expect(state.write).toHaveBeenCalledOnce());
+    expect(state.write.mock.calls[0][0].variables.input).toMatchObject({
+      selectionPolicy: { strategy: "MARKETPLACE_RULES" },
+      verticalCreatorsOnly: false,
+    });
+  });
+
+  it("is left out of a Creator-list write", async () => {
+    state.write.mockResolvedValue({ data: { writeAffiliateCampaign: { ...stored, id: "c-new" } } });
+    renderCampaigns();
+    await reachStepTwo();
+    chooseCreatorListStrategy();
+    fireEvent.change(document.querySelector('input[type="email"]')!, {
+      target: { value: "seller@example.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "继续" }));
+    fireEvent.change(await screen.findByPlaceholderText(/你好 \{\{creator_name\}\}/), {
+      target: { value: "Hi {{creator_name}}" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "继续" }));
+    fireEvent.click(await screen.findByRole("button", { name: "创建并开启" }));
+    await waitFor(() => expect(state.write).toHaveBeenCalledOnce());
+    expect(state.write.mock.calls[0][0].variables.input).not.toHaveProperty("verticalCreatorsOnly");
+  });
+
+  it("loads a stored off value into an edit and shows it in the Campaign detail", async () => {
+    state.data = {
+      ...state.data,
+      affiliateCampaigns: [
+        {
+          ...stored,
+          id: "c-search",
+          name: "Stored search",
+          selectionPolicy: { strategy: "MARKETPLACE_RULES" },
+          reachProtectedCreators: false,
+          verticalCreatorsOnly: false,
+        },
+      ],
+    };
+    renderCampaigns();
+    fireEvent.click(await screen.findByText("Stored search"));
+    expect(await screen.findByText(`${VERTICAL}: 否`)).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "修改配置" }));
+    fireEvent.click(await screen.findByRole("button", { name: "继续" }));
+    const checkbox = (await screen.findByLabelText(VERTICAL)) as HTMLInputElement;
+    expect(checkbox.checked).toBe(false);
+  });
+});
+
 describe("first-touch tooltips", () => {
   it("explains the invitation intro and the direct message in step 3 and in the detail", async () => {
     renderCampaigns();
