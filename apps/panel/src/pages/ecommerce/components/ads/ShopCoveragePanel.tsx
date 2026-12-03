@@ -1,0 +1,306 @@
+import { Fragment, memo, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  TkBadge,
+  TkPanel,
+  TkPanelHeader,
+  TkPrivate,
+  TkSegmented,
+  TkTableFrame,
+} from "../../../../components/design-system/index.js";
+import { ChevronRightIcon, ShopIcon } from "../../../../components/icons.js";
+import { formatShopRegionLabel } from "../../../../lib/ecommerce-labels.js";
+import {
+  readinessBadgeTone,
+  sortShopAdsAccounts,
+  type ShopAdsAccountEntry,
+  type ShopCoverageGroup,
+} from "../../ads-readiness.js";
+
+export const ADS_COVERAGE_PAGE_SIZE = 50;
+
+type CoverageFilter = "partial" | "needs_link" | "connected" | "all";
+
+export interface ShopCoveragePanelProps {
+  shopCoverageGroups: readonly ShopCoverageGroup[];
+  totalShops: number;
+}
+
+export const ShopCoveragePanel = memo(function ShopCoveragePanel({
+  shopCoverageGroups,
+  totalShops,
+}: ShopCoveragePanelProps) {
+  const { t } = useTranslation();
+  const [coverageFilter, setCoverageFilter] = useState<CoverageFilter>("all");
+  const [expandedCoverageGroups, setExpandedCoverageGroups] = useState<Record<string, boolean>>({});
+  const [visibleCountByGroup, setVisibleCountByGroup] = useState<Record<string, number>>({});
+
+  const filteredCoverageGroups = useMemo(() => {
+    return shopCoverageGroups.filter((group) => {
+      if (coverageFilter === "partial") return group.status === "partial";
+      if (coverageFilter === "needs_link")
+        return group.status === "needs_link" || group.status === "needs_advertiser";
+      if (coverageFilter === "connected") return group.status === "connected";
+      return true;
+    });
+  }, [coverageFilter, shopCoverageGroups]);
+
+  const regionLabelsByGroupKey = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const group of shopCoverageGroups) {
+      map.set(
+        group.key,
+        group.regions.map((region) => formatShopRegionLabel(region, t)).join(", "),
+      );
+    }
+    return map;
+  }, [shopCoverageGroups, t]);
+
+  const sortedAccountsByShopId = useMemo(() => {
+    const map = new Map<string, ShopAdsAccountEntry[]>();
+    for (const group of filteredCoverageGroups) {
+      if (!expandedCoverageGroups[group.key]) continue;
+      const visibleLimit = visibleCountByGroup[group.key] ?? ADS_COVERAGE_PAGE_SIZE;
+      for (const row of group.rows.slice(0, visibleLimit)) {
+        map.set(row.shop.id, sortShopAdsAccounts(row.accounts));
+      }
+    }
+    return map;
+  }, [expandedCoverageGroups, filteredCoverageGroups, visibleCountByGroup]);
+
+  function toggleCoverageGroup(groupKey: string) {
+    setExpandedCoverageGroups((prev) => ({ ...prev, [groupKey]: !prev[groupKey] }));
+  }
+
+  function showMoreForGroup(groupKey: string) {
+    setVisibleCountByGroup((prev) => ({
+      ...prev,
+      [groupKey]: (prev[groupKey] ?? ADS_COVERAGE_PAGE_SIZE) + ADS_COVERAGE_PAGE_SIZE,
+    }));
+  }
+
+  return (
+    <TkPanel
+      as="section"
+      padding="none"
+      clip
+      className="panel-card"
+      data-tutorial-id="ads-coverage"
+    >
+      <TkPanelHeader
+        className="ads-panel-header"
+        title={t("adsManagement.shopCoverageTitle")}
+        description={t("adsManagement.shopCoverageSubtitle")}
+        actions={
+          <div className="ads-section-tools" data-tutorial-id="ads-coverage-filters">
+            <TkSegmented
+              size="sm"
+              items={[
+                { id: "all", label: t("adsManagement.filters.all", { defaultValue: "All" }) },
+                {
+                  id: "partial",
+                  label: t("adsManagement.shopAdsStatus.partial", {
+                    defaultValue: "Partially covered",
+                  }),
+                },
+                { id: "needs_link", label: t("adsManagement.shopAdsStatus.needs_link") },
+                { id: "connected", label: t("adsManagement.shopAdsStatus.connected") },
+              ]}
+              value={coverageFilter}
+              onChange={(value) => setCoverageFilter(value as CoverageFilter)}
+              label={t("adsManagement.shopCoverageTitle")}
+            />
+          </div>
+        }
+      />
+
+      {totalShops === 0 ? (
+        <div className="empty-cell">{t("adsManagement.noShops")}</div>
+      ) : filteredCoverageGroups.length === 0 ? (
+        <div className="empty-cell">
+          {t("adsManagement.noMatchingResults", { defaultValue: "No matching results." })}
+        </div>
+      ) : (
+        <TkTableFrame variant="embedded" className="table-scroll-wrap ads-coverage-table-wrap">
+          <table className="ads-advertiser-table ads-coverage-table">
+            <thead>
+              <tr>
+                <th>{t("adsManagement.shopColumns.shop")}</th>
+                <th>{t("adsManagement.shopColumns.region")}</th>
+                <th>{t("adsManagement.shopColumns.coverage")}</th>
+                <th>{t("adsManagement.shopColumns.advertiser")}</th>
+                <th>{t("adsManagement.shopColumns.gmvMax")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredCoverageGroups.map((group) => {
+                const expanded = Boolean(expandedCoverageGroups[group.key]);
+                const regions = regionLabelsByGroupKey.get(group.key) ?? "";
+                const advertiserLabel =
+                  group.advertisers.length === 0
+                    ? "-"
+                    : group.advertisers.length === 1
+                      ? group.advertisers[0].advertiserName || group.advertisers[0].advertiserId
+                      : t("adsManagement.totalAdvertisers", { defaultValue: "Advertisers" }) +
+                        `: ${group.advertisers.length}`;
+                const visibleLimit = visibleCountByGroup[group.key] ?? ADS_COVERAGE_PAGE_SIZE;
+                const visibleRows = expanded ? group.rows.slice(0, visibleLimit) : [];
+                const hasMore = expanded && group.rows.length > visibleLimit;
+
+                return (
+                  <Fragment key={group.key}>
+                    <tr className="table-hover-row ads-coverage-group-row">
+                      <td>
+                        <button
+                          type="button"
+                          className="ads-coverage-toggle"
+                          onClick={() => toggleCoverageGroup(group.key)}
+                        >
+                          <ChevronRightIcon
+                            className={expanded ? "ads-chevron-open" : undefined}
+                          />
+                          <ShopIcon />
+                          <span>
+                            <TkPrivate
+                              className="tk-v1-table-record-name"
+                              sensitive={group.collectionNameSensitive}
+                            >
+                              {group.collectionDisplayName}
+                            </TkPrivate>
+                            <span className="td-muted">
+                              {group.shops.length} {t("ecommerce.shops", { defaultValue: "shops" })}
+                            </span>
+                          </span>
+                        </button>
+                      </td>
+                      <td>
+                        <span className="tk-v1-table-truncate" title={regions}>
+                          {regions || "-"}
+                        </span>
+                      </td>
+                      <td>
+                        <TkBadge tone={readinessBadgeTone(group.status)}>
+                          {t(`adsManagement.shopAdsStatus.${group.status}`, {
+                            defaultValue:
+                              group.status === "partial" ? "Partially covered" : group.status,
+                          })}
+                        </TkBadge>
+                        <div className="td-muted">
+                          {group.connectedCount}/{group.shops.length}
+                        </div>
+                      </td>
+                      <td>{advertiserLabel}</td>
+                      <td>
+                        {group.currentGmvMaxCount > 0
+                          ? `${group.currentGmvMaxCount}/${group.shops.length}`
+                          : "-"}
+                      </td>
+                    </tr>
+                    {expanded &&
+                      visibleRows.map(
+                        ({
+                          shop,
+                          shopLabel,
+                          readiness,
+                          accounts,
+                          currentGmvMaxAccount,
+                          hasGmvMaxAvailableAccount,
+                        }) => {
+                          const sortedAccounts = sortedAccountsByShopId.get(shop.id) ?? accounts;
+                          return (
+                          <tr className="ads-coverage-child-row" key={shop.id}>
+                            <td>
+                              <TkPrivate
+                                as="div"
+                                className="tk-v1-table-record-name"
+                                sensitive={shopLabel.sensitive}
+                              >
+                                {shopLabel.text}
+                              </TkPrivate>
+                              <div className="td-muted td-code">{shop.platformShopId}</div>
+                            </td>
+                            <td>{formatShopRegionLabel(shop.region, t)}</td>
+                            <td>
+                              <TkBadge tone={readinessBadgeTone(readiness.status)}>
+                                {t(`adsManagement.shopAdsStatus.${readiness.status}`)}
+                              </TkBadge>
+                            </td>
+                            <td>
+                              {sortedAccounts.length > 0 ? (
+                                <div className="ads-coverage-account-list">
+                                  {sortedAccounts.map(({ access, advertiser }) => {
+                                    const isCurrentGmvMax =
+                                      access.advertiserId ===
+                                      readiness.exclusiveAuthorizedAdvertiserId;
+                                    return (
+                                      <div className="ads-coverage-account" key={access.id}>
+                                        <div className="tk-v1-table-record-name">
+                                          {advertiser?.advertiserName || access.advertiserId}
+                                          {isCurrentGmvMax ? (
+                                            <TkBadge tone="success">
+                                              {t("adsManagement.currentGmvMaxAccount")}
+                                            </TkBadge>
+                                          ) : null}
+                                        </div>
+                                        <div className="td-muted td-code">
+                                          {access.advertiserId}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              ) : (
+                                "-"
+                              )}
+                            </td>
+                            <td>
+                              {currentGmvMaxAccount ? (
+                                <>
+                                  <div className="tk-v1-table-record-name">
+                                    {currentGmvMaxAccount.advertiser?.advertiserName ||
+                                      currentGmvMaxAccount.access.advertiserId}
+                                  </div>
+                                  <div className="td-muted td-code">
+                                    {currentGmvMaxAccount.access.advertiserId}
+                                  </div>
+                                </>
+                              ) : hasGmvMaxAvailableAccount ? (
+                                <>
+                                  <TkBadge tone="warning">
+                                    {t("adsManagement.gmvMaxAvailable")}
+                                  </TkBadge>
+                                  <div className="td-muted">
+                                    {t("adsManagement.currentGmvMaxUnknown")}
+                                  </div>
+                                </>
+                              ) : (
+                                "-"
+                              )}
+                            </td>
+                          </tr>
+                          );
+                        },
+                      )}
+                    {hasMore ? (
+                      <tr className="ads-load-more-row">
+                        <td colSpan={5}>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm ads-load-more-btn"
+                            onClick={() => showMoreForGroup(group.key)}
+                          >
+                            {`${t("crons.loadMore", { defaultValue: "Load more" })} (${visibleRows.length}/${group.rows.length})`}
+                          </button>
+                        </td>
+                      </tr>
+                    ) : null}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </TkTableFrame>
+      )}
+    </TkPanel>
+  );
+});

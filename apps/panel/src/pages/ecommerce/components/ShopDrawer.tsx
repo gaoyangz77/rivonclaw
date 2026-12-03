@@ -1,5 +1,6 @@
+import { computed } from "mobx";
 import { observer } from "mobx-react-lite";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { GQL } from "@rivonclaw/core";
 import {
@@ -16,9 +17,9 @@ import { shopDisplayLabel } from "../../../lib/shop-display.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
 import { getAuthStatusBadgeTone } from "../ecommerce-utils.js";
 import {
+  createAdsReadinessIndex,
   navigateToAdsManagement,
   readinessBadgeTone,
-  resolveShopAdsReadiness,
 } from "../ads-readiness.js";
 import { AiCustomerServiceTab } from "./AiCustomerServiceTab.js";
 import { InventoryManagementTab } from "./InventoryManagementTab.js";
@@ -192,16 +193,18 @@ export const ShopDrawer = observer(function ShopDrawer({
     ? (entityStore.billingOverview?.shops.find((item) => item.shopId === shop.id)
         ?.customerService ?? null)
     : null;
-  const adsReadiness = shop
-    ? resolveShopAdsReadiness(shop, entityStore.adsAdvertisers, entityStore.adsStoreBindings)
-    : null;
-  const shopAdsAccounts = (adsReadiness?.bindings ?? []).map((access) => ({
-    access,
-    advertiser:
-      entityStore.adsAdvertisers.find(
-        (item) => item.id === access.adsAdvertiserId || item.advertiserId === access.advertiserId,
-      ) ?? null,
-  }));
+  const adsReadinessIndexComputed = useMemo(
+    () =>
+      computed(() =>
+        createAdsReadinessIndex(entityStore.adsAdvertisers, entityStore.adsStoreBindings),
+      ),
+    [entityStore],
+  );
+  const showOverviewAds = Boolean(isOpen && shop && activeTab === "overview");
+  const adsIndex = showOverviewAds ? adsReadinessIndexComputed.get() : null;
+  const adsReadiness = shop && adsIndex ? adsIndex.resolveShopReadiness(shop) : null;
+  const shopAdsAccounts =
+    adsReadiness && adsIndex ? adsIndex.resolveShopAccounts(adsReadiness.bindings) : [];
   const currentGmvMaxAccount = shopAdsAccounts.find(
     ({ access }) => access.advertiserId === adsReadiness?.exclusiveAuthorizedAdvertiserId,
   );
@@ -318,6 +321,12 @@ export const ShopDrawer = observer(function ShopDrawer({
   useEffect(() => {
     setActiveWorkspaceSection(firstWorkspaceSectionId);
   }, [firstWorkspaceSectionId]);
+
+  const activeShopId = shop?.id ?? null;
+  useEffect(() => {
+    if (!isOpen || !activeShopId) return;
+    void entityStore.ensureAdsLoaded?.().catch(() => {});
+  }, [activeShopId, entityStore, isOpen]);
 
   useEffect(() => {
     setAdsAccountsExpanded(false);
