@@ -1,5 +1,25 @@
 [
   {
+    "version": "1.9.67",
+    "date": "2026-12-03",
+    "en": [
+      "A refreshed, quieter look across the Panel, plus faster page loads and startup",
+      "Guided setup for AI Customer Service and Affiliate, with step-by-step coaching and a setup checklist",
+      "Campaigns: new Campaigns are named after their products, a product-code variable for the name template, a seller WhatsApp field and a \"vertical Creators only\" option",
+      "BD settings: a per-shop daily outreach limit, a cap on a BD's Creator-list size, and an option to exclude other BDs' Creators from a Creator list",
+      "The sample list shows each application's source Campaign and can filter by source BD",
+      "Channels: name channel accounts and contacts, and assign contacts to people or leave them unassigned"
+    ],
+    "zh": [
+      "面板整体换上更简洁的新外观，页面加载和启动更快",
+      "AI 客服和达人推广新增引导式设置，带分步指导和设置清单",
+      "推广计划：新建计划按商品命名，命名模板支持商品编号，新增卖家 WhatsApp 字段和「只找垂类达人」选项",
+      "BD 设置：可按店铺设置每日触达上限、限制 BD 达人名单的人数，并可在达人名单中排除其他 BD 的达人",
+      "样品列表显示申样来源推广计划，并可按来源 BD 筛选",
+      "渠道：可以给渠道账号和联系人命名，把联系人分配给具体的人或保持未分配"
+    ]
+  },
+  {
     "version": "1.9.66",
     "date": "2026-11-29",
     "en": [
