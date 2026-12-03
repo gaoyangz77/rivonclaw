@@ -90,6 +90,9 @@ vi.mock("../src/auth/session.js", () => ({
     getAccessToken() {
       return authState.token;
     }
+    getCachedUser() {
+      return null;
+    }
     async graphqlFetch() {
       return {
         adsAdvertisers: [{ __typename: "AdsAdvertiser", id: "ads-1" }],

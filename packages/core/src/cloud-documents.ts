@@ -193,6 +193,7 @@ export const INIT_SHOPS_QUERY = `
           businessPrompt
           runProfileId
           csDeviceId
+          executor
           escalationChannelId
           escalationRecipientId
           platformSystemPrompt
@@ -214,6 +215,7 @@ export const INIT_SHOPS_QUERY = `
           enabled
           runProfileId
           deviceId
+          executor
           businessPrompt
           campaignDailyCreatorOutreachLimit
           campaignDailyCreatorOutreachLimitRevision
@@ -586,6 +588,7 @@ export const OAUTH_COMPLETE_SUBSCRIPTION = `
             businessPrompt
             runProfileId
             csDeviceId
+            executor
             escalationChannelId
             escalationRecipientId
             platformSystemPrompt
@@ -607,6 +610,7 @@ export const OAUTH_COMPLETE_SUBSCRIPTION = `
             enabled
             runProfileId
             deviceId
+            executor
             businessPrompt
             campaignDailyCreatorOutreachLimit
             campaignDailyCreatorOutreachLimitRevision
@@ -677,6 +681,7 @@ export const SHOP_UPDATED_SUBSCRIPTION = `
           businessPrompt
           runProfileId
           csDeviceId
+          executor
           escalationChannelId
           escalationRecipientId
           platformSystemPrompt
@@ -698,6 +703,7 @@ export const SHOP_UPDATED_SUBSCRIPTION = `
           enabled
           runProfileId
           deviceId
+          executor
           businessPrompt
           campaignDailyCreatorOutreachLimit
           campaignDailyCreatorOutreachLimitRevision
