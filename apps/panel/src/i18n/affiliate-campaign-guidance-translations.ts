@@ -50,7 +50,7 @@ const en = {
   usageExactNotInvited: "Not invited in the last 90 days",
   usageExactLanguage: "Content language",
   usageApproxSales:
-    "Monthly sales / revenue: uses the platform’s last-30-day sales; when only a range is known, a range that crosses your threshold is let through",
+    "Monthly sales / revenue: uses the platform’s last-30-day sales; when only a range is known, it passes only if the whole range meets your threshold",
   usageApproxUnitsSold: "Units sold: uses lifetime units sold since the account opened",
   usageApproxVideoGmv: "Revenue of a single video: uses the video’s total revenue",
   usageApproxAge: "Follower age: uses every overlapping age bracket",
@@ -108,7 +108,7 @@ const zh: GuidanceCopy = {
   usageExactFastGrowing: "近 30 天快速成长",
   usageExactNotInvited: "90 天内未邀请过",
   usageExactLanguage: "内容语言",
-  usageApproxSales: "月销/销售额：按平台近 30 天销售额；只有区间时跨门槛的会放行",
+  usageApproxSales: "月销/销售额：按平台近 30 天销售额；只有区间时，整个区间都达标才放行",
   usageApproxUnitsSold: "成交件数：按开号以来累计销量",
   usageApproxVideoGmv: "单视频成交额：按视频总成交额",
   usageApproxAge: "粉丝年龄：按重叠的年龄段",
@@ -172,7 +172,7 @@ const de: GuidanceCopy = {
   usageExactNotInvited: "In den letzten 90 Tagen nicht eingeladen",
   usageExactLanguage: "Inhaltssprache",
   usageApproxSales:
-    "Monatsumsatz: nach dem Plattformumsatz der letzten 30 Tage; ist nur ein Bereich bekannt, wird ein Bereich über Ihrer Schwelle durchgelassen",
+    "Monatsumsatz: nach dem Plattformumsatz der letzten 30 Tage; ist nur ein Bereich bekannt, wird er nur durchgelassen, wenn der ganze Bereich Ihre Schwelle erfüllt",
   usageApproxUnitsSold: "Verkaufte Stückzahl: nach den Gesamtverkäufen seit Kontoeröffnung",
   usageApproxVideoGmv: "Umsatz eines einzelnen Videos: nach dem Gesamtumsatz des Videos",
   usageApproxAge: "Follower-Alter: alle überlappenden Altersgruppen",
@@ -236,7 +236,7 @@ const es: GuidanceCopy = {
   usageExactNotInvited: "Sin invitar en los últimos 90 días",
   usageExactLanguage: "Idioma del contenido",
   usageApproxSales:
-    "Ventas mensuales: usa las ventas de los últimos 30 días de la plataforma; si solo se conoce un rango, se deja pasar el que cruza tu umbral",
+    "Ventas mensuales: usa las ventas de los últimos 30 días de la plataforma; si solo se conoce un rango, pasa solo si todo el rango cumple tu umbral",
   usageApproxUnitsSold: "Unidades vendidas: usa las ventas acumuladas desde que se abrió la cuenta",
   usageApproxVideoGmv: "Ingresos de un solo vídeo: usa los ingresos totales del vídeo",
   usageApproxAge: "Edad de los seguidores: usa todos los tramos de edad que se solapan",
@@ -302,7 +302,7 @@ const fr: GuidanceCopy = {
   usageExactNotInvited: "Non invité au cours des 90 derniers jours",
   usageExactLanguage: "Langue du contenu",
   usageApproxSales:
-    "Ventes mensuelles : d’après les ventes des 30 derniers jours de la plateforme ; si seule une fourchette est connue, celle qui franchit votre seuil est acceptée",
+    "Ventes mensuelles : d’après les ventes des 30 derniers jours de la plateforme ; si seule une fourchette est connue, elle n’est acceptée que si toute la fourchette atteint votre seuil",
   usageApproxUnitsSold: "Unités vendues : d’après les ventes cumulées depuis l’ouverture du compte",
   usageApproxVideoGmv: "Chiffre d’affaires d’une seule vidéo : d’après le total de la vidéo",
   usageApproxAge: "Âge des abonnés : toutes les tranches d’âge qui se chevauchent",
@@ -365,7 +365,7 @@ const id: GuidanceCopy = {
   usageExactNotInvited: "Belum diundang dalam 90 hari terakhir",
   usageExactLanguage: "Bahasa konten",
   usageApproxSales:
-    "Penjualan bulanan: memakai penjualan 30 hari terakhir dari platform; jika hanya ada rentang, rentang yang melewati ambang Anda diloloskan",
+    "Penjualan bulanan: memakai penjualan 30 hari terakhir dari platform; jika hanya ada rentang, hanya diloloskan bila seluruh rentang memenuhi ambang Anda",
   usageApproxUnitsSold: "Jumlah terjual: memakai total penjualan sejak akun dibuka",
   usageApproxVideoGmv: "Omzet satu video: memakai total omzet video",
   usageApproxAge: "Usia pengikut: memakai semua rentang usia yang tumpang tindih",
@@ -430,7 +430,7 @@ const it: GuidanceCopy = {
   usageExactNotInvited: "Non invitato negli ultimi 90 giorni",
   usageExactLanguage: "Lingua dei contenuti",
   usageApproxSales:
-    "Vendite mensili: usa le vendite degli ultimi 30 giorni della piattaforma; se è noto solo un intervallo, passa quello che supera la tua soglia",
+    "Vendite mensili: usa le vendite degli ultimi 30 giorni della piattaforma; se è noto solo un intervallo, passa solo se l’intero intervallo rispetta la tua soglia",
   usageApproxUnitsSold: "Unità vendute: usa le vendite cumulative dall’apertura dell’account",
   usageApproxVideoGmv: "Ricavi di un singolo video: usa i ricavi totali del video",
   usageApproxAge: "Età dei follower: usa tutte le fasce d’età sovrapposte",
@@ -490,7 +490,7 @@ const th: GuidanceCopy = {
   usageExactNotInvited: "ไม่ได้รับเชิญภายใน 90 วัน",
   usageExactLanguage: "ภาษาของเนื้อหา",
   usageApproxSales:
-    "ยอดขายรายเดือน: ใช้ยอดขาย 30 วันล่าสุดของแพลตฟอร์ม หากทราบเพียงช่วง ช่วงที่คร่อมเกณฑ์ของคุณจะผ่าน",
+    "ยอดขายรายเดือน: ใช้ยอดขาย 30 วันล่าสุดของแพลตฟอร์ม หากทราบเพียงช่วง จะผ่านเฉพาะเมื่อทั้งช่วงถึงเกณฑ์ของคุณ",
   usageApproxUnitsSold: "จำนวนชิ้นที่ขายได้: ใช้ยอดขายสะสมตั้งแต่เปิดบัญชี",
   usageApproxVideoGmv: "ยอดขายต่อวิดีโอ: ใช้ยอดขายรวมของวิดีโอ",
   usageApproxAge: "อายุผู้ติดตาม: ใช้ทุกช่วงอายุที่ซ้อนทับกัน",
