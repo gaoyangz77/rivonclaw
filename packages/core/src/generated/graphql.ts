@@ -1401,6 +1401,8 @@ export interface AffiliateCampaign {
   type: AffiliateCampaignType;
   updatedAt: Scalars["DateTimeISO"]["output"];
   userId: Scalars["ID"]["output"];
+  /** "Only vertical Creators": on, every SearchPlan is a keyword plan; off, the plan model may also choose a keyword-less broad plan. Campaigns written before the option existed read as on; always on for a Creator-list Campaign, which has no SearchPlan. */
+  verticalCreatorsOnly: Scalars["Boolean"]["output"];
 }
 
 export interface AffiliateCampaignAffiliatePerformanceRules {
@@ -1921,6 +1923,7 @@ export interface AffiliateCampaignSearchPlan {
   completedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   completionReason?: Maybe<AffiliateCampaignSearchPlanCompletionReason>;
   configRevision: Scalars["Int"]["output"];
+  /** What the Provider is asked. For a BROAD plan this is the Campaign's hard rules (guidanceInterpretation.hardConstraints) intersected with searchScope. */
   discoveryRules?: Maybe<AffiliateCampaignDiscoveryRules>;
   errorCode?: Maybe<Scalars["String"]["output"]>;
   generatedAt: Scalars["DateTimeISO"]["output"];
@@ -1933,6 +1936,10 @@ export interface AffiliateCampaignSearchPlan {
   phrase: AffiliateCampaignSearchPlanPhrase;
   productId: Scalars["String"]["output"];
   providerFailureCount: Scalars["Int"]["output"];
+  /** KEYWORD searches phrase.text; BROAD searches with no keyword inside searchScope. Plans stored before the distinction read as KEYWORD. */
+  searchMode: AffiliateCampaignSearchPlanMode;
+  /** BROAD plans only: the narrowing already applied in discoveryRules. */
+  searchScope?: Maybe<AffiliateCampaignSearchPlanScope>;
   shopId: Scalars["ID"]["output"];
   startedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   status: AffiliateCampaignSearchPlanStatus;
@@ -1968,7 +1975,8 @@ export interface AffiliateCampaignSearchPlanExecution {
   generation: Scalars["Int"]["output"];
   lastSearchedAt: Scalars["DateTimeISO"]["output"];
   matched: Scalars["Int"]["output"];
-  phrase: Scalars["String"]["output"];
+  /** The keyword searched; null for a broad plan, which searches with none. */
+  phrase?: Maybe<Scalars["String"]["output"]>;
   phraseKey: Scalars["String"]["output"];
   qualified: Scalars["Int"]["output"];
   scanned: Scalars["Int"]["output"];
@@ -2054,6 +2062,14 @@ export interface AffiliateCampaignSearchPlanGuidanceInterpretationInput {
   unsupportedHardConstraints: Array<Scalars["String"]["input"]>;
 }
 
+/** KEYWORD searches a phrase; BROAD searches with no keyword inside a scope that only narrows the Campaign's hard rules. */
+export const AffiliateCampaignSearchPlanMode = {
+  Broad: "BROAD",
+  Keyword: "KEYWORD",
+} as const;
+
+export type AffiliateCampaignSearchPlanMode =
+  (typeof AffiliateCampaignSearchPlanMode)[keyof typeof AffiliateCampaignSearchPlanMode];
 export interface AffiliateCampaignSearchPlanPage {
   items: Array<AffiliateCampaignSearchPlan>;
   nextCursor?: Maybe<Scalars["String"]["output"]>;
@@ -2063,7 +2079,8 @@ export interface AffiliateCampaignSearchPlanPhrase {
   explanation: Scalars["String"]["output"];
   explanationLocale: Scalars["String"]["output"];
   key: Scalars["String"]["output"];
-  text: Scalars["String"]["output"];
+  /** The search keyword; null for a BROAD plan, which searches with none. */
+  text?: Maybe<Scalars["String"]["output"]>;
 }
 
 export interface AffiliateCampaignSearchPlanRequest {
@@ -2075,6 +2092,13 @@ export interface AffiliateCampaignSearchPlanRequest {
   platformShopId: Scalars["String"]["output"];
   requestedAt: Scalars["DateTimeISO"]["output"];
   shopId: Scalars["ID"]["output"];
+}
+
+/** What a BROAD plan narrows the Campaign's hard rules to. Empty lists and an absent band mean no narrowing on that dimension. */
+export interface AffiliateCampaignSearchPlanScope {
+  categoryPros: Array<Scalars["String"]["output"]>;
+  creatorLevels: Array<Scalars["String"]["output"]>;
+  followerCount?: Maybe<AffiliateCampaignFollowerCountRule>;
 }
 
 export const AffiliateCampaignSearchPlanStatus = {
@@ -20614,6 +20638,8 @@ export interface WriteAffiliateCampaignInput {
   status?: InputMaybe<AffiliateCampaignStatus>;
   /** Defaults to MARKET. An existing Campaign keeps its stored kind when omitted. */
   type?: InputMaybe<AffiliateCampaignType>;
+  /** Keyword-only SearchPlans (default on); off also allows keyword-less broad plans. Null keeps the stored value. */
+  verticalCreatorsOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
 }
 
 export interface WriteAffiliateCampaignProductInput {
