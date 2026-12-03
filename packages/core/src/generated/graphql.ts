@@ -1394,6 +1394,8 @@ export interface AffiliateCampaign {
   selectionPolicy: AffiliateCampaignSelectionPolicy;
   /** Seller contact address published on Target Collaborations this Campaign creates. */
   sellerContactEmail?: Maybe<Scalars["String"]["output"]>;
+  /** Seller WhatsApp number published on Target Collaborations this Campaign creates. Optional. */
+  sellerContactWhatsapp?: Maybe<Scalars["String"]["output"]>;
   shopId: Scalars["ID"]["output"];
   status: AffiliateCampaignStatus;
   templateTextHash: Scalars["String"]["output"];
@@ -2267,6 +2269,7 @@ export interface AffiliateChatCampaignTemplate {
   name: Scalars["String"]["output"];
   products: Array<AffiliateCampaignProductType>;
   sellerContactEmail?: Maybe<Scalars["String"]["output"]>;
+  sellerContactWhatsapp?: Maybe<Scalars["String"]["output"]>;
 }
 
 /** Platform-level affiliate collaboration, normalized across TikTok open and target collaborations. */
@@ -6508,6 +6511,20 @@ export interface AssignAffiliateBusinessDeveloperInput {
   randomForShopId?: InputMaybe<Scalars["ID"]["input"]>;
 }
 
+export interface AssignCopilotPlanInput {
+  billingInterval?: InputMaybe<BillingInterval>;
+  note?: InputMaybe<Scalars["String"]["input"]>;
+  /** Required for, and only for, COPILOT_ENTERPRISE. */
+  overrides?: InputMaybe<CopilotPlanOverridesInput>;
+  ownerUserId: Scalars["String"]["input"];
+  periodEnd: Scalars["DateTimeISO"]["input"];
+  periodStart: Scalars["DateTimeISO"]["input"];
+  /** A level L0..L8 or COPILOT_ENTERPRISE; Free is a revoke. */
+  planId: BillingPlanId;
+  /** Contract price in fen, for the record. */
+  priceMinor?: InputMaybe<Scalars["Int"]["input"]>;
+}
+
 /** Authentication response with JWT tokens */
 export interface AuthPayload {
   accessToken: Scalars["String"]["output"];
@@ -6676,6 +6693,7 @@ export const BadReviewReachoutState = {
 export type BadReviewReachoutState =
   (typeof BadReviewReachoutState)[keyof typeof BadReviewReachoutState];
 export const BillableProduct = {
+  CopilotPlan: "COPILOT_PLAN",
   EcomAffiliate: "ECOM_AFFILIATE",
   EcomAnalytics: "ECOM_ANALYTICS",
   EcomCustomerService: "ECOM_CUSTOMER_SERVICE",
@@ -6685,6 +6703,27 @@ export const BillableProduct = {
 } as const;
 
 export type BillableProduct = (typeof BillableProduct)[keyof typeof BillableProduct];
+/** A Copilot plan coupon: the customer pays percentOfList percent of the list price. */
+export interface BillingCoupon {
+  /** The only account that may use the coupon; it then applies without a code. */
+  boundOwnerUserId?: Maybe<Scalars["String"]["output"]>;
+  code: Scalars["String"]["output"];
+  createdAt: Scalars["DateTimeISO"]["output"];
+  createdByUserId: Scalars["String"]["output"];
+  disabledAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  id: Scalars["ID"]["output"];
+  maxRedemptions?: Maybe<Scalars["Int"]["output"]>;
+  note?: Maybe<Scalars["String"]["output"]>;
+  /** Percentage of list the customer pays, 1 to 99 (33 = pay 33%). */
+  percentOfList: Scalars["Int"]["output"];
+  /** Levels the coupon applies to; empty means every level. */
+  planIds: Array<BillingPlanId>;
+  redemptionCount: Scalars["Int"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+  validFrom?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  validUntil?: Maybe<Scalars["DateTimeISO"]["output"]>;
+}
+
 export interface BillingEntitlementStatus {
   allowed: Scalars["Boolean"]["output"];
   code: EntitlementDecisionCode;
@@ -6699,6 +6738,12 @@ export interface BillingEntitlementStatus {
   validUntil?: Maybe<Scalars["DateTimeISO"]["output"]>;
 }
 
+export const BillingInterval = {
+  Month: "MONTH",
+  Year: "YEAR",
+} as const;
+
+export type BillingInterval = (typeof BillingInterval)[keyof typeof BillingInterval];
 export interface BillingOverview {
   accountLlm: AccountLlmBillingStatus;
   accountServices: Array<AccountServiceBillingStatus>;
@@ -6724,6 +6769,17 @@ export interface BillingPlanDefinition {
 }
 
 export const BillingPlanId = {
+  CopilotEnterprise: "COPILOT_ENTERPRISE",
+  CopilotFree: "COPILOT_FREE",
+  CopilotL0: "COPILOT_L0",
+  CopilotL1: "COPILOT_L1",
+  CopilotL2: "COPILOT_L2",
+  CopilotL3: "COPILOT_L3",
+  CopilotL4: "COPILOT_L4",
+  CopilotL5: "COPILOT_L5",
+  CopilotL6: "COPILOT_L6",
+  CopilotL7: "COPILOT_L7",
+  CopilotL8: "COPILOT_L8",
   EcomCustomerServiceAccountMonthly: "ECOM_CUSTOMER_SERVICE_ACCOUNT_MONTHLY",
   EcomCustomerServiceUnlimitedMonthly: "ECOM_CUSTOMER_SERVICE_UNLIMITED_MONTHLY",
   EcomOnboardingTrialWindow: "ECOM_ONBOARDING_TRIAL_WINDOW",
@@ -6759,6 +6815,8 @@ export type BillingScopeType = (typeof BillingScopeType)[keyof typeof BillingSco
 /** A billing subscription for an account- or shop-scoped product. */
 export interface BillingSubscription {
   amountMinor: Scalars["Int"]["output"];
+  /** Payment interval of a Copilot plan subscription; unset on the older products. */
+  billingInterval?: Maybe<BillingInterval>;
   cancelAtPeriodEnd: Scalars["Boolean"]["output"];
   createdAt: Scalars["DateTimeISO"]["output"];
   currency: Currency;
@@ -6772,6 +6830,8 @@ export interface BillingSubscription {
   membershipUpdatedByUserId?: Maybe<Scalars["String"]["output"]>;
   ownerUserId: Scalars["String"]["output"];
   planId: BillingPlanId;
+  /** Operator-set plan numbers; present only on COPILOT_ENTERPRISE subscriptions. */
+  planOverrides?: Maybe<CopilotPlanOverrides>;
   product: BillableProduct;
   /** Time when the latest complimentary service period was granted. */
   promotionGrantedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
@@ -7084,6 +7144,111 @@ export interface ConversationMessageDeltaMeta {
   pageLimitReached: Scalars["Boolean"]["output"];
 }
 
+/** The coupon bound to the account that checkout applies without a code. */
+export interface CopilotAccountCoupon {
+  percentOfList: Scalars["Int"]["output"];
+  /** Levels it applies to; empty means every level. */
+  planIds: Array<BillingPlanId>;
+  validUntil?: Maybe<Scalars["DateTimeISO"]["output"]>;
+}
+
+export const CopilotCheckoutKind = {
+  Renewal: "RENEWAL",
+  Start: "START",
+  Upgrade: "UPGRADE",
+} as const;
+
+export type CopilotCheckoutKind = (typeof CopilotCheckoutKind)[keyof typeof CopilotCheckoutKind];
+export interface CopilotCreditCategoryUsage {
+  category: CreditChargeCategory;
+  count: Scalars["Int"]["output"];
+  credits: Scalars["Float"]["output"];
+}
+
+/** Credits of the current credit month. */
+export interface CopilotCreditStatus {
+  allowanceCredits: Scalars["Float"]["output"];
+  /** Exclusive; the allowance resets here. */
+  periodEnd: Scalars["DateTimeISO"]["output"];
+  periodStart: Scalars["DateTimeISO"]["output"];
+  /** Negative after a run that started with credits left finished below zero. */
+  remainingCredits: Scalars["Float"]["output"];
+  /** Per category, from UTC daily rows: the credit month's first day may include charges from earlier that day. */
+  usageByCategory: Array<CopilotCreditCategoryUsage>;
+  usedCredits: Scalars["Float"]["output"];
+}
+
+/** One level of the Copilot plan catalog. Prices in fen (CNY). */
+export interface CopilotPlanCatalogEntry {
+  /** Twelve months at the annual discount. */
+  annualPriceMinor: Scalars["Int"]["output"];
+  featureGroup: PlanFeatureGroup;
+  features: Array<PlanFeature>;
+  monthlyCredits: Scalars["Int"]["output"];
+  monthlyPriceMinor: Scalars["Int"]["output"];
+  planId: BillingPlanId;
+  subAccountLimit: Scalars["Int"]["output"];
+}
+
+/** Operator-set numbers of a COPILOT_ENTERPRISE subscription; the catalog plans never carry them. */
+export interface CopilotPlanOverrides {
+  featureGroup?: Maybe<PlanFeatureGroup>;
+  /** Credits granted per credit month. */
+  monthlyCredits?: Maybe<Scalars["Int"]["output"]>;
+  /** Active staff accounts the owner may have. */
+  subAccountLimit?: Maybe<Scalars["Int"]["output"]>;
+}
+
+export interface CopilotPlanOverridesInput {
+  featureGroup: PlanFeatureGroup;
+  monthlyCredits: Scalars["Int"]["input"];
+  subAccountLimit: Scalars["Int"]["input"];
+}
+
+/** The price of a Copilot plan checkout, in fen (CNY). */
+export interface CopilotPlanQuote {
+  amountMinor: Scalars["Int"]["output"];
+  /** The coupon applied, when it set the price. */
+  couponId?: Maybe<Scalars["ID"]["output"]>;
+  /** For an upgrade, the current subscription's interval. */
+  interval: BillingInterval;
+  kind: CopilotCheckoutKind;
+  listAmountMinor: Scalars["Int"]["output"];
+  /** The coupon's percentage or the annual discount, whichever is lower. */
+  percentOfList: Scalars["Int"]["output"];
+  periodEnd: Scalars["DateTimeISO"]["output"];
+  periodStart: Scalars["DateTimeISO"]["output"];
+  planId: BillingPlanId;
+}
+
+export interface CopilotPlanStatus {
+  coupon?: Maybe<CopilotAccountCoupon>;
+  credits: CopilotCreditStatus;
+  /** Whether Copilot plans are on sale and metering credits. */
+  enabled: Scalars["Boolean"]["output"];
+  plan: CopilotPlanSummary;
+  subAccounts: CopilotSubAccountStatus;
+}
+
+/** The account's effective Copilot plan; Free when no paid or assigned plan covers it. */
+export interface CopilotPlanSummary {
+  billingInterval?: Maybe<BillingInterval>;
+  featureGroup: PlanFeatureGroup;
+  features: Array<PlanFeature>;
+  monthlyCredits: Scalars["Int"]["output"];
+  planId: BillingPlanId;
+  /** LAKALA when paid, MANUAL when assigned; absent on Free. */
+  provider?: Maybe<BillingProvider>;
+  subAccountLimit: Scalars["Int"]["output"];
+  /** When the plan stops covering the account; absent on Free. */
+  validUntil?: Maybe<Scalars["DateTimeISO"]["output"]>;
+}
+
+export interface CopilotSubAccountStatus {
+  active: Scalars["Int"]["output"];
+  limit: Scalars["Int"]["output"];
+}
+
 export const CouponCreationSource = {
   SellerApp: "SELLER_APP",
   SellerCenter: "SELLER_CENTER",
@@ -7224,6 +7389,20 @@ export interface CreateAffiliateTargetCollaborationInput {
 export interface CreateAffiliateTargetCollaborationPayload {
   collaboration?: Maybe<AffiliateCollaboration>;
   providerResult: EcomCreateTargetCollaborationResult;
+}
+
+export interface CreateBillingCouponInput {
+  /** Bind to one account: checkout applies it without a code. */
+  boundOwnerUserId?: InputMaybe<Scalars["String"]["input"]>;
+  code: Scalars["String"]["input"];
+  maxRedemptions?: InputMaybe<Scalars["Int"]["input"]>;
+  note?: InputMaybe<Scalars["String"]["input"]>;
+  /** Percentage of list the customer pays, 1 to 99. */
+  percentOfList: Scalars["Int"]["input"];
+  /** Levels it applies to; absent means every level. */
+  planIds?: InputMaybe<Array<BillingPlanId>>;
+  validFrom?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
+  validUntil?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
 }
 
 export interface CreateCreatorManualTagInput {
@@ -7560,6 +7739,17 @@ export const CreatorTagOperation = {
 } as const;
 
 export type CreatorTagOperation = (typeof CreatorTagOperation)[keyof typeof CreatorTagOperation];
+export const CreditChargeCategory = {
+  AffiliateRun: "AFFILIATE_RUN",
+  AgentRunTokens: "AGENT_RUN_TOKENS",
+  CsRun: "CS_RUN",
+  DesktopTokens: "DESKTOP_TOKENS",
+  ExpertTokens: "EXPERT_TOKENS",
+  ImageUnits: "IMAGE_UNITS",
+  OneShotTokens: "ONE_SHOT_TOKENS",
+} as const;
+
+export type CreditChargeCategory = (typeof CreditChargeCategory)[keyof typeof CreditChargeCategory];
 /** Ephemeral customer-service conversation signal pushed to desktop. The platform API remains the source of truth for messages and conversation state. */
 export interface CsConversationSignal {
   /** Whether desktop should let the local AI agent run for this conversation. False means skip automation. */
@@ -12707,6 +12897,8 @@ export const ExpertUsageMode = {
 
 export type ExpertUsageMode = (typeof ExpertUsageMode)[keyof typeof ExpertUsageMode];
 export interface ExpertUsageStatus {
+  /** Credit plans (ADR-136): credits left in the current credit month. */
+  creditsRemaining?: Maybe<Scalars["Float"]["output"]>;
   fiveHourTokenRemaining?: Maybe<Scalars["Int"]["output"]>;
   freeLimit?: Maybe<Scalars["Int"]["output"]>;
   freeRemaining?: Maybe<Scalars["Int"]["output"]>;
@@ -13521,6 +13713,8 @@ export interface Mutation {
   assignAffiliateWhatsAppAccount: WhatsAppAccountBinding;
   /** Give a recipient to a person of the account (the main account or an active member with chat access), or take the assignment away (userId null). Account owner only. Its messages then run as that person; unassigned, they run as an unassigned contact with the bot manager's tools. Assigning a WeChat recipient also makes the person the account's manager. A change of person starts a new, empty chat for the recipient and archives the old one. The recipient's status (approved, rejected) is untouched. */
   assignChannelPeer: AgentChannelPeer;
+  /** Admin-only: set an account's Copilot plan (a level, or Enterprise with its numbers) for a period. */
+  assignCopilotPlan: BillingSubscription;
   /** Attach a Backend-defined system tag to a Creator relationship. Idempotent. */
   assignCreatorRelationshipSystemTag: AffiliateCreatorRelationship;
   /** Attach a manual tag to a Creator relationship. Idempotent. */
@@ -13558,6 +13752,8 @@ export interface Mutation {
   /** Create a TikTok Target Collaboration and immediately project its Provider detail. */
   createAffiliateTargetCollaboration: CreateAffiliateTargetCollaborationPayload;
   createAgentChatSession: AgentChatSessionInfo;
+  /** Admin-only: create a Copilot plan coupon. */
+  createBillingCoupon: BillingCoupon;
   /** Create a seller-scoped manual tag. Staff only; the Agent may only select one. */
   createCreatorManualTag: CreatorManualTag;
   createDesktopToWebLogin: DesktopToWebLoginStart;
@@ -13637,6 +13833,8 @@ export interface Mutation {
   deleteSurface: Scalars["Boolean"]["output"];
   /** Delete one workspace file; false when it did not exist. */
   deleteWorkspaceFile: Scalars["Boolean"]["output"];
+  /** Admin-only: stop a coupon from applying to new checkouts. */
+  disableBillingCoupon: BillingCoupon;
   /** Disconnect one advertising account for the authenticated user. */
   disconnectAdsAdvertiser: Scalars["Boolean"]["output"];
   /** Disconnect an account: its connection stops within a minute, and its credentials, peers and pending messages are deleted. Its chats stay as history. */
@@ -13844,6 +14042,8 @@ export interface Mutation {
   reviewAffiliateSampleApplication: AffiliateWorkbenchSampleRow;
   /** Revoke all sessions for the current user (remote logout) */
   revokeAllSessions: Scalars["Int"]["output"];
+  /** Admin-only: end an account's Copilot plan now; the account is on Free. */
+  revokeCopilotPlan: BillingSubscription;
   /** Revoke an Outlook/Microsoft Graph email account binding. */
   revokeEmailAccountBinding: EmailAccountBinding;
   /** Admin-only: immediately revoke an offline account-service membership. */
@@ -13889,6 +14089,8 @@ export interface Mutation {
   /** Single frontend entry point for paid billing. The backend decides whether to create a Stripe Checkout, resume a scheduled Stripe cancellation, return ALREADY_ACTIVE, create a Stripe trial that starts after existing free/prepaid access ends, process a Stripe upgrade, or create a Lakala prepaid QR payment. */
   startBillingSubscription: StartBillingSubscriptionResult;
   startBrowserToDesktopLogin: BrowserToDesktopLoginStart;
+  /** Create a Lakala (CNY) payment for a Copilot plan. Render payment.qrCode and poll refreshPayment. */
+  startCopilotPlanCheckout: Payment;
   /** Start the one-time 7-day / 100 conversation customer-service trial for a shop. */
   startCustomerServiceTrial: EntitlementGrant;
   /** Start Outlook/Microsoft Graph OAuth onboarding for a seller mailbox. */
@@ -14098,6 +14300,10 @@ export interface MutationAssignChannelPeerArgs {
   userId?: InputMaybe<Scalars["ID"]["input"]>;
 }
 
+export interface MutationAssignCopilotPlanArgs {
+  input: AssignCopilotPlanInput;
+}
+
 export interface MutationAssignCreatorRelationshipSystemTagArgs {
   input: CreatorRelationshipSystemTagInput;
 }
@@ -14188,6 +14394,10 @@ export interface MutationCreateAffiliateOpenCollaborationArgs {
 
 export interface MutationCreateAffiliateTargetCollaborationArgs {
   input: CreateAffiliateTargetCollaborationInput;
+}
+
+export interface MutationCreateBillingCouponArgs {
+  input: CreateBillingCouponInput;
 }
 
 export interface MutationCreateCreatorManualTagArgs {
@@ -14379,6 +14589,10 @@ export interface MutationDeleteSurfaceArgs {
 
 export interface MutationDeleteWorkspaceFileArgs {
   path: Scalars["String"]["input"];
+}
+
+export interface MutationDisableBillingCouponArgs {
+  couponId: Scalars["ID"]["input"];
 }
 
 export interface MutationDisconnectAdsAdvertiserArgs {
@@ -14960,6 +15174,10 @@ export interface MutationReviewAffiliateSampleApplicationArgs {
   input: ReviewAffiliateSampleApplicationInput;
 }
 
+export interface MutationRevokeCopilotPlanArgs {
+  ownerUserId: Scalars["String"]["input"];
+}
+
 export interface MutationRevokeEmailAccountBindingArgs {
   bindingId: Scalars["ID"]["input"];
 }
@@ -15070,6 +15288,14 @@ export interface MutationStartBillingSubscriptionArgs {
 
 export interface MutationStartBrowserToDesktopLoginArgs {
   input: BrowserToDesktopLoginInput;
+}
+
+export interface MutationStartCopilotPlanCheckoutArgs {
+  cancelUrl?: InputMaybe<Scalars["String"]["input"]>;
+  couponCode?: InputMaybe<Scalars["String"]["input"]>;
+  interval: BillingInterval;
+  planId: BillingPlanId;
+  successUrl?: InputMaybe<Scalars["String"]["input"]>;
 }
 
 export interface MutationStartCustomerServiceTrialArgs {
@@ -15301,12 +15527,24 @@ export interface Payment {
   /** Amount in the currency minor unit: cents for USD, fen for CNY. */
   amountMinor: Scalars["Int"]["output"];
   billingActivatedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** Copilot plan checkouts only: start, renewal or upgrade, as quoted at checkout. */
+  billingCheckoutKind?: Maybe<CopilotCheckoutKind>;
+  /** Copilot plan checkouts only: the coupon applied to the price. */
+  billingCouponId?: Maybe<Scalars["String"]["output"]>;
+  /** Copilot plan checkouts only: one month or twelve months paid by this payment. */
+  billingInterval?: Maybe<BillingInterval>;
+  /** Copilot plan checkouts only: the list price in fen before the coupon or annual discount. */
+  billingListAmountMinor?: Maybe<Scalars["Int"]["output"]>;
   billingPlanId?: Maybe<BillingPlanId>;
   billingProduct?: Maybe<BillableProduct>;
   billingScopeId?: Maybe<Scalars["String"]["output"]>;
   billingScopeType?: Maybe<BillingScopeType>;
   /** For Stripe subscription checkouts created during an existing free/prepaid entitlement, billing starts after this trial end. */
   billingTrialEnd?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** Copilot plan upgrades only: the plan the account was on when the upgrade was quoted. */
+  billingUpgradeFromPlanId?: Maybe<BillingPlanId>;
+  /** Copilot plan upgrades only: the paid-through date the upgrade was priced for. An upgrade is not applied to a subscription that was renewed after the quote. */
+  billingUpgradePeriodEnd?: Maybe<Scalars["DateTimeISO"]["output"]>;
   /** Redirect checkout URL when the provider creates one. */
   checkoutUrl?: Maybe<Scalars["String"]["output"]>;
   createdAt: Scalars["DateTimeISO"]["output"];
@@ -15471,6 +15709,30 @@ export interface PlanDetail {
   volume: Scalars["String"]["output"];
 }
 
+export const PlanFeature = {
+  AbandonedCartFollowUp: "ABANDONED_CART_FOLLOW_UP",
+  AiAffiliate: "AI_AFFILIATE",
+  AiCustomerService: "AI_CUSTOMER_SERVICE",
+  BadReviewFollowUp: "BAD_REVIEW_FOLLOW_UP",
+  DeliveryReminder: "DELIVERY_REMINDER",
+  FeishuConnection: "FEISHU_CONNECTION",
+  GmvMaxAds: "GMV_MAX_ADS",
+  KnowledgeBase: "KNOWLEDGE_BASE",
+  ReportsAnalysis: "REPORTS_ANALYSIS",
+  TeamPermissions: "TEAM_PERMISSIONS",
+  WechatConnection: "WECHAT_CONNECTION",
+  WmsInventory: "WMS_INVENTORY",
+} as const;
+
+export type PlanFeature = (typeof PlanFeature)[keyof typeof PlanFeature];
+export const PlanFeatureGroup = {
+  Business: "BUSINESS",
+  Growth: "GROWTH",
+  Professional: "PROFESSIONAL",
+  Starter: "STARTER",
+} as const;
+
+export type PlanFeatureGroup = (typeof PlanFeatureGroup)[keyof typeof PlanFeatureGroup];
 /** ISV application credentials for a platform+market+seller type combination */
 export interface PlatformApp {
   apiBaseUrl: Scalars["String"]["output"];
@@ -16162,6 +16424,8 @@ export interface Query {
   agentChatRunEvents: Array<AgentChatEvent>;
   /** The signed-in person's chats: pinned first, then the latest message first. */
   agentChatSessions: AgentChatSessionPage;
+  /** Admin-only: coupons, optionally only those bound to one account. */
+  billingCoupons: Array<BillingCoupon>;
   /** Read account- and shop-scoped billing entitlement decisions for the current user. */
   billingOverview: BillingOverview;
   /** List billable product plan definitions. */
@@ -16171,6 +16435,12 @@ export interface Query {
   campaignProducts: Array<CampaignProduct>;
   /** Check if a newer version is available (public, no auth required) */
   checkUpdate?: Maybe<UpdatePayload>;
+  /** Every Copilot plan level, Free included, with CNY prices in fen. */
+  copilotPlanCatalog: Array<CopilotPlanCatalogEntry>;
+  /** The price of buying, renewing or upgrading to a level now; the account-bound coupon applies on its own. */
+  copilotPlanQuote: CopilotPlanQuote;
+  /** The account's Copilot plan, credits of the current credit month, sub-accounts and bound coupon. */
+  copilotPlanStatus: CopilotPlanStatus;
   /** Read creator candidates discovered by search and qualification. Blocked creator relations are filtered out at read time. */
   creatorCandidates: Array<CreatorCandidate>;
   /** Count what deleting one manual tag would affect, without deleting anything. Staff only. */
@@ -16816,6 +17086,10 @@ export interface QueryAgentChatSessionsArgs {
   limit?: InputMaybe<Scalars["Int"]["input"]>;
 }
 
+export interface QueryBillingCouponsArgs {
+  ownerUserId?: InputMaybe<Scalars["String"]["input"]>;
+}
+
 export interface QueryBrowserToDesktopLoginAttemptArgs {
   ticket: Scalars["String"]["input"];
 }
@@ -16826,6 +17100,12 @@ export interface QueryCampaignProductsArgs {
 
 export interface QueryCheckUpdateArgs {
   clientVersion: Scalars["String"]["input"];
+}
+
+export interface QueryCopilotPlanQuoteArgs {
+  couponCode?: InputMaybe<Scalars["String"]["input"]>;
+  interval: BillingInterval;
+  planId: BillingPlanId;
 }
 
 export interface QueryCreatorCandidatesArgs {
@@ -20636,6 +20916,8 @@ export interface WriteAffiliateCampaignInput {
   searchPlanGuidance?: InputMaybe<Scalars["String"]["input"]>;
   selectionPolicy: AffiliateCampaignSelectionPolicyInput;
   sellerContactEmail?: InputMaybe<Scalars["String"]["input"]>;
+  /** Seller WhatsApp shown on collaborations. Null keeps; "" clears. */
+  sellerContactWhatsapp?: InputMaybe<Scalars["String"]["input"]>;
   shopId: Scalars["ID"]["input"];
   status?: InputMaybe<AffiliateCampaignStatus>;
   /** Defaults to MARKET. An existing Campaign keeps its stored kind when omitted. */

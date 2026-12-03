@@ -167,6 +167,8 @@ type CampaignForm = {
   endDays: string;
   isSampleApprovalExempt: boolean;
   sellerContactEmail: string;
+  /** Optional; published with the email on every Target Collaboration. "" clears it. */
+  sellerContactWhatsapp: string;
   minimumFollowers: string;
   maximumFollowers: string;
   refreshProductSnapshot: boolean;
@@ -219,6 +221,7 @@ export const emptyForm: CampaignForm = {
   endDays: "365",
   isSampleApprovalExempt: false,
   sellerContactEmail: "",
+  sellerContactWhatsapp: "",
   minimumFollowers: "1000",
   maximumFollowers: "",
   refreshProductSnapshot: false,
@@ -488,6 +491,7 @@ export type CampaignTargetStepField =
   | "dailyTarget"
   | "endDays"
   | "sellerContactEmail"
+  | "sellerContactWhatsapp"
   | "searchPlanGuidance";
 
 export type CampaignTargetStepIssueCode =
@@ -495,6 +499,7 @@ export type CampaignTargetStepIssueCode =
   | "endDaysInvalid"
   | "sellerContactEmailRequired"
   | "sellerContactEmailInvalid"
+  | "sellerContactWhatsappInvalid"
   | "searchPlanGuidanceTooLong";
 
 export type CampaignTargetStepIssue = {
@@ -520,6 +525,15 @@ export function isPlausibleSellerContactEmail(value: string): boolean {
 }
 
 /**
+ * The same shallow check the Backend applies to a seller WhatsApp number: phone characters only and
+ * 6-20 digits. TikTok is the authority on the exact format, so nothing stricter is imposed here.
+ */
+export function isPlausibleSellerContactWhatsapp(value: string): boolean {
+  const digits = value.replace(/\D/gu, "").length;
+  return value.length <= 32 && /^[+\d\s()-]+$/u.test(value) && digits >= 6 && digits <= 20;
+}
+
+/**
  * Every reason the wizard's targets step cannot advance, in field order, so
  * the first issue is the first field the seller meets on the page. Products
  * are not re-checked here: the shop/product step already blocks them.
@@ -539,6 +553,10 @@ export function campaignTargetStepIssues(
     issues.push({ field: "sellerContactEmail", code: "sellerContactEmailRequired" });
   } else if (!isPlausibleSellerContactEmail(email)) {
     issues.push({ field: "sellerContactEmail", code: "sellerContactEmailInvalid" });
+  }
+  const whatsapp = form.sellerContactWhatsapp.trim();
+  if (whatsapp && !isPlausibleSellerContactWhatsapp(whatsapp)) {
+    issues.push({ field: "sellerContactWhatsapp", code: "sellerContactWhatsappInvalid" });
   }
   if (form.searchPlanGuidance.length > CAMPAIGN_SEARCH_PLAN_GUIDANCE_MAX_LENGTH) {
     issues.push({ field: "searchPlanGuidance", code: "searchPlanGuidanceTooLong" });
@@ -575,6 +593,7 @@ const TARGET_STEP_ISSUE_MESSAGE_KEYS: Record<CampaignTargetStepIssueCode, string
   endDaysInvalid: "ecommerce.affiliateCampaign.endDaysInvalid",
   sellerContactEmailRequired: "ecommerce.affiliateCampaign.sellerContactEmailRequired",
   sellerContactEmailInvalid: "ecommerce.affiliateCampaign.sellerContactEmailInvalid",
+  sellerContactWhatsappInvalid: "ecommerce.affiliateCampaign.sellerContactWhatsappInvalid",
   searchPlanGuidanceTooLong: "ecommerce.affiliateCampaign.searchPlanGuidanceTooLong",
 };
 
@@ -730,6 +749,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const [sellerContactEmailEdited, setSellerContactEmailEdited] = useState(false);
   // ADR-120: a new Campaign's name follows the seller's default template until the seller types one.
   const [nameEdited, setNameEdited] = useState(false);
+  const [restoringDefaultName, setRestoringDefaultName] = useState(false);
   const targetFieldRefs = useRef<
     Partial<Record<CampaignTargetStepField, HTMLInputElement | HTMLTextAreaElement | null>>
   >({});
@@ -1476,6 +1496,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       endDays: String(campaign.endDays ?? 365),
       isSampleApprovalExempt: Boolean(campaign.isSampleApprovalExempt),
       sellerContactEmail: campaign.sellerContactEmail ?? "",
+      sellerContactWhatsapp: campaign.sellerContactWhatsapp ?? "",
       minimumFollowers: "",
       maximumFollowers: "",
       refreshProductSnapshot: false,
@@ -1557,6 +1578,25 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     onName: (name) => updateForm("name", name),
     onError: (error) => showToast(campaignErrorMessage(error, t), "error"),
   });
+  /** Puts the default name back after the person typed one, and follows product changes again. */
+  const restoreDefaultName = async () => {
+    const shopId = form.shopId;
+    const productId = leadProductId;
+    setRestoringDefaultName(true);
+    try {
+      const name = defaultCampaignName(await fetchCampaignNamingContext(shopId, productId), productId);
+      if (!name) {
+        showToast(t("ecommerce.affiliateCampaign.campaignNameNoTemplate"), "warning");
+        return;
+      }
+      updateForm("name", name);
+      setNameEdited(false);
+    } catch (error) {
+      showToast(campaignErrorMessage(error, t), "error");
+    } finally {
+      setRestoringDefaultName(false);
+    }
+  };
   const productPreview = leadProductId ? (productPreviews[leadProductId] ?? null) : null;
   /** The product name the message preview names; empty until one is known. */
   const previewProductName = form.messageProductName || productPreview?.title || "";
@@ -1627,6 +1667,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const dailyTargetIssue = targetFieldIssue("dailyTarget");
   const endDaysIssue = targetFieldIssue("endDays");
   const sellerContactEmailIssue = targetFieldIssue("sellerContactEmail");
+  const sellerContactWhatsappIssue = targetFieldIssue("sellerContactWhatsapp");
   const searchPlanGuidanceIssue = targetFieldIssue("searchPlanGuidance");
   // In a new Campaign the email can only be non-empty without the seller typing
   // it when it was carried over from the shop's previous Campaign.
@@ -1805,6 +1846,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         endDays: Number(form.endDays),
         isSampleApprovalExempt: form.isSampleApprovalExempt,
         sellerContactEmail: form.sellerContactEmail.trim(),
+        sellerContactWhatsapp: form.sellerContactWhatsapp.trim(),
         // Both modes take Creators in Marketplace order; AI mode only adds a
         // pre-screen. There is no seller-set threshold to send any more.
         selectionPolicy: { strategy: form.strategy },
@@ -3703,59 +3745,47 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                 <p>{t("ecommerce.affiliateCampaign.stepShopDescription")}</p>
               </section>
               <section className="affiliate-campaign-wizard-fields">
-                <div className="affiliate-campaign-field-pair">
-                  <label>
-                    <span>{t("ecommerce.affiliateCampaign.campaignName")}</span>
-                    <input
-                      value={form.name}
-                      onChange={(event) => {
-                        setNameEdited(true);
-                        updateForm("name", event.target.value);
-                      }}
-                      placeholder={t("ecommerce.affiliateCampaign.campaignNamePlaceholder")}
-                      maxLength={AFFILIATE_CAMPAIGN_NAME_MAX_LENGTH}
-                    />
-                  </label>
-                  <label>
-                    <span>{t("ecommerce.affiliateCampaign.shop")}</span>
-                    <Select
-                      value={form.shopId}
-                      onChange={(shopId) => {
-                        // Only a new Campaign whose email the seller has not typed
-                        // follows the shop; an edit keeps its stored address.
-                        const defaultSellerContactEmail =
-                          !editingCampaignId && !sellerContactEmailEdited
-                            ? latestShopSellerContactEmail(campaignPortfolio, shopId)
-                            : null;
-                        setForm((current) => ({
-                          ...current,
-                          shopId,
-                          ...(defaultSellerContactEmail === null
-                            ? {}
-                            : { sellerContactEmail: defaultSellerContactEmail }),
-                          productId: "",
-                          refreshProductSnapshot: false,
-                          messageProductName: "",
-                          ageRanges: [],
-                          audienceGender: "",
-                          audienceGenderMinimum: "",
-                          gmvRanges: [],
-                          unitsSoldRanges: [],
-                          languages: [],
-                          creatorLevels: [],
-                          categoryPros: [],
-                        }));
-                        setProductPreviews({});
-                        setPendingProductResolution(null);
-                      }}
-                      options={shopOptions}
-                      searchable
-                      disabled={Boolean(editingCampaignId)}
-                      searchPlaceholder={t("ecommerce.affiliateCampaign.searchShop")}
-                      placeholder={t("ecommerce.affiliateCampaign.selectShop")}
-                    />
-                  </label>
-                </div>
+                {/* The name comes after the products: a new Campaign's default name is rendered
+                    from the shop and lead product, and a name typed before them stops it. */}
+                <label>
+                  <span>{t("ecommerce.affiliateCampaign.shop")}</span>
+                  <Select
+                    value={form.shopId}
+                    onChange={(shopId) => {
+                      // Only a new Campaign whose email the seller has not typed
+                      // follows the shop; an edit keeps its stored address.
+                      const defaultSellerContactEmail =
+                        !editingCampaignId && !sellerContactEmailEdited
+                          ? latestShopSellerContactEmail(campaignPortfolio, shopId)
+                          : null;
+                      setForm((current) => ({
+                        ...current,
+                        shopId,
+                        ...(defaultSellerContactEmail === null
+                          ? {}
+                          : { sellerContactEmail: defaultSellerContactEmail }),
+                        productId: "",
+                        refreshProductSnapshot: false,
+                        messageProductName: "",
+                        ageRanges: [],
+                        audienceGender: "",
+                        audienceGenderMinimum: "",
+                        gmvRanges: [],
+                        unitsSoldRanges: [],
+                        languages: [],
+                        creatorLevels: [],
+                        categoryPros: [],
+                      }));
+                      setProductPreviews({});
+                      setPendingProductResolution(null);
+                    }}
+                    options={shopOptions}
+                    searchable
+                    disabled={Boolean(editingCampaignId)}
+                    searchPlaceholder={t("ecommerce.affiliateCampaign.searchShop")}
+                    placeholder={t("ecommerce.affiliateCampaign.selectShop")}
+                  />
+                </label>
                 <div className="affiliate-campaign-offer">
                   <span>{t("ecommerce.affiliateCampaign.offerTitle")}</span>
                   {!editingCampaignId && form.shopId && shopProducts.length > 0 && (
@@ -3961,6 +3991,41 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                     </div>
                   </div>
                 )}
+                <div>
+                  <div className="tk-v1-form-action-row">
+                    <label>
+                      <span>{t("ecommerce.affiliateCampaign.campaignName")}</span>
+                      <input
+                        value={form.name}
+                        onChange={(event) => {
+                          setNameEdited(true);
+                          updateForm("name", event.target.value);
+                        }}
+                        placeholder={
+                          !editingCampaignId && !leadProductId
+                            ? t("ecommerce.affiliateCampaign.campaignNameAutoPlaceholder")
+                            : t("ecommerce.affiliateCampaign.campaignNamePlaceholder")
+                        }
+                        maxLength={AFFILIATE_CAMPAIGN_NAME_MAX_LENGTH}
+                      />
+                    </label>
+                    {!editingCampaignId && (
+                      <TkButton
+                        variant="secondary"
+                        loading={restoringDefaultName}
+                        disabled={!form.shopId || !leadProductId || restoringDefaultName}
+                        onClick={() => void restoreDefaultName()}
+                      >
+                        {t("ecommerce.affiliateCampaign.useDefaultCampaignName")}
+                      </TkButton>
+                    )}
+                  </div>
+                  {!editingCampaignId && (
+                    <div className="form-hint">
+                      {t("ecommerce.affiliateCampaign.campaignNameDefaultHint")}
+                    </div>
+                  )}
+                </div>
                 {selectedShop && (
                   <div className="affiliate-campaign-derived-context">
                     <ShopIcon />
@@ -4183,6 +4248,31 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                       <small>{t("ecommerce.affiliateCampaign.sellerContactEmailPrefilled")}</small>
                     )}
                     <small>{t("ecommerce.affiliateCampaign.sellerContactEmailHint")}</small>
+                  </label>
+                  <label className="affiliate-campaign-settings-wide">
+                    <span>{t("ecommerce.affiliateCampaign.sellerContactWhatsapp")}</span>
+                    <input
+                      ref={(node) => {
+                        targetFieldRefs.current.sellerContactWhatsapp = node;
+                      }}
+                      type="tel"
+                      value={form.sellerContactWhatsapp}
+                      placeholder={t("ecommerce.affiliateCampaign.sellerContactWhatsappPlaceholder")}
+                      aria-invalid={sellerContactWhatsappIssue ? true : undefined}
+                      aria-describedby={
+                        sellerContactWhatsappIssue
+                          ? targetFieldErrorId("sellerContactWhatsapp")
+                          : undefined
+                      }
+                      onChange={(event) => updateForm("sellerContactWhatsapp", event.target.value)}
+                    />
+                    {sellerContactWhatsappIssue && (
+                      <TargetFieldError
+                        field="sellerContactWhatsapp"
+                        code={sellerContactWhatsappIssue.code}
+                      />
+                    )}
+                    <small>{t("ecommerce.affiliateCampaign.sellerContactWhatsappHint")}</small>
                   </label>
                   <div className="affiliate-campaign-settings-check">
                     <label className="affiliate-campaign-check-rule">
@@ -4897,6 +4987,10 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                 <ConfirmationItem
                   title={t("ecommerce.affiliateCampaign.sellerContactEmail")}
                   value={form.sellerContactEmail || "—"}
+                />
+                <ConfirmationItem
+                  title={t("ecommerce.affiliateCampaign.sellerContactWhatsapp")}
+                  value={form.sellerContactWhatsapp.trim() || "—"}
                 />
                 <ConfirmationItem
                   title={t("ecommerce.affiliateCampaign.sampleApprovalExempt")}
@@ -6359,6 +6453,7 @@ export const CAMPAIGN_ERROR_MESSAGE_KEYS: ReadonlyArray<readonly [string, string
   ["AFFILIATE_CAMPAIGN_MODEL_READINESS_RETRY", "errors.modelTemporarilyUnavailable"],
   ["AFFILIATE_CAMPAIGN_END_DAYS_INVALID", "endDaysInvalid"],
   ["AFFILIATE_CAMPAIGN_SELLER_CONTACT_EMAIL_INVALID", "sellerContactEmailInvalid"],
+  ["AFFILIATE_CAMPAIGN_SELLER_CONTACT_WHATSAPP_INVALID", "sellerContactWhatsappInvalid"],
   ["CAMPAIGN_DRAFT_DELETE_ONLY", "errors.draftDeleteOnly"],
   ["CAMPAIGN_DRAFT_HAS_HISTORY", "errors.draftHasHistory"],
   ["CAMPAIGN_RECONFIGURATION_REQUIRED", "errors.reconfigurationRequired"],

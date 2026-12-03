@@ -97,7 +97,8 @@ function renderCampaigns() {
   );
 }
 
-const nameInput = () => screen.getByPlaceholderText("夏季达人获客") as HTMLInputElement;
+const nameInput = () => screen.getByLabelText("计划名称") as HTMLInputElement;
+const productInput = () => screen.getByPlaceholderText("输入准确的 TikTok Shop 商品 ID");
 
 async function openWizardAndPickShop() {
   fireEvent.click(screen.getAllByRole("button", { name: /新建推广计划/ })[0]);
@@ -183,6 +184,44 @@ describe("default Campaign name in the wizard (ADR-120)", () => {
     await waitFor(() => expect(state.namingContext).toHaveBeenCalledOnce());
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(nameInput().value).toBe("");
+  });
+
+  it("asks for the name after the products, so the default can be filled before anyone types", async () => {
+    renderCampaigns();
+    await openWizardAndPickShop();
+    expect(nameInput().placeholder).toBe("选好商品后自动生成");
+    expect(
+      productInput().compareDocumentPosition(nameInput()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect((screen.getByRole("button", { name: "使用默认名称" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("puts the default name back after a typed one and follows the product again", async () => {
+    state.namingContext.mockImplementation((variables: { input: { productId: string } }) =>
+      Promise.resolve(namingContext("{{product_id}}-{{sequence}}", variables.input.productId === LEAD ? 3 : 1)),
+    );
+    renderCampaigns();
+    await openWizardAndPickShop();
+    fireEvent.change(nameInput(), { target: { value: "typed first" } });
+    fireEvent.change(productInput(), { target: { value: LEAD } });
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(nameInput().value).toBe("typed first");
+    expect(state.namingContext).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "使用默认名称" }));
+    await waitFor(() => expect(nameInput().value).toBe(`${LEAD}-3`));
+    fireEvent.change(productInput(), { target: { value: "999" } });
+    await waitFor(() => expect(nameInput().value).toBe("999-1"));
+  });
+
+  it("says so when the seller has no template", async () => {
+    state.namingContext.mockResolvedValue(namingContext(""));
+    renderCampaigns();
+    await openWizardAndPickShop();
+    fireEvent.change(nameInput(), { target: { value: "typed" } });
+    fireEvent.change(productInput(), { target: { value: LEAD } });
+    fireEvent.click(screen.getByRole("button", { name: "使用默认名称" }));
+    expect(await screen.findByText("卖家还没有设置推广计划默认名称。")).toBeTruthy();
+    expect(nameInput().value).toBe("typed");
   });
 
   it("starts following again for the next new Campaign", async () => {

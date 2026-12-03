@@ -340,6 +340,7 @@ const AFFILIATE_CAMPAIGN_FIELDS = gql`
     endDays
     isSampleApprovalExempt
     sellerContactEmail
+    sellerContactWhatsapp
     selectionPolicy {
       strategy
     }
