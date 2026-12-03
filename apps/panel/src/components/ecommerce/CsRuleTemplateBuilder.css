@@ -1,0 +1,114 @@
+.cs-rule-builder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-3);
+}
+
+.cs-rule-builder-collapsible {
+  margin-bottom: var(--tk-v1-space-3);
+  padding: var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+}
+
+.cs-rule-builder-collapse-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-rule-builder-collapse-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cs-rule-builder-collapse-copy strong {
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  font-weight: 600;
+}
+
+.cs-rule-builder-collapse-copy span {
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.cs-rule-builder-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-3);
+}
+
+.cs-rule-builder-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-rule-builder-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2);
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  font-weight: 600;
+}
+
+.cs-rule-builder-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-rule-builder-pill {
+  padding: 6px 12px;
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--tk-v1-fast),
+    background var(--tk-v1-fast),
+    color var(--tk-v1-fast);
+}
+
+.cs-rule-builder-pill.is-selected {
+  border-color: var(--tk-v1-accent);
+  background: var(--tk-v1-accent-soft);
+  color: var(--tk-v1-accent-text);
+  font-weight: 600;
+}
+
+.cs-rule-builder-switches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-rule-builder-summary-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-rule-builder-summary {
+  margin: 0;
+  padding-left: var(--tk-v1-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}

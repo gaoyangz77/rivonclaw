@@ -451,7 +451,7 @@ if (existsSync(designSystemCssPath)) {
   const radiusValues = [...css.matchAll(/^\s*--tk-v1-radius-[\w-]+:\s*([^;]+);/gm)].map((match) =>
     match[1].trim(),
   );
-  const expectedRadiusValues = ["2px", "6px", "8px", "10px", "12px", "999px"];
+  const expectedRadiusValues = ["2px", "4px", "6px", "8px", "12px", "999px"];
   if (JSON.stringify(radiusValues) !== JSON.stringify(expectedRadiusValues)) {
     violations.push(`FAIL [radius-contract] tk-v1.css radius scale is ${radiusValues.join(", ")}.`);
   }

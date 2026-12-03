@@ -1,4 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { X } from "lucide-react";
 
 export interface TkWorkspaceTabItem {
   id: string;
@@ -62,53 +63,60 @@ export function TkWorkspaceTabs({
       aria-label={label}
       data-tutorial-id="workspace-tabs"
     >
-      {items.map((item, index) => (
-        <div
-          className={`tk-v1-workspace-tab${item.id === value ? " is-active" : ""}`}
-          role="presentation"
-          key={item.id}
-          draggable
-          onDragStart={() => setDraggedId(item.id)}
-          onDragEnd={() => setDraggedId(null)}
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={(event) => {
-            event.preventDefault();
-            if (draggedId) onReorder(draggedId, index);
-            setDraggedId(null);
-          }}
-        >
-          <button
-            ref={(node) => {
-              tabRefs.current[index] = node;
+      {items.map((item, index) => {
+        const isActive = item.id === value;
+        const tabState = isActive ? "active" : "inactive";
+        return (
+          <div
+            className={`tk-v1-workspace-tab${isActive ? " is-active" : ""}`}
+            data-state={tabState}
+            data-dragging={draggedId === item.id ? "true" : undefined}
+            role="presentation"
+            key={item.id}
+            draggable
+            onDragStart={() => setDraggedId(item.id)}
+            onDragEnd={() => setDraggedId(null)}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+              event.preventDefault();
+              if (draggedId) onReorder(draggedId, index);
+              setDraggedId(null);
             }}
-            className="tk-v1-workspace-tab-trigger"
-            role="tab"
-            type="button"
-            id={`workspace-tab-${item.id}`}
-            aria-controls={`workspace-panel-${item.id}`}
-            aria-selected={item.id === value}
-            tabIndex={item.id === value ? 0 : -1}
-            onClick={() => onChange(item.id)}
-            onKeyDown={(event) => handleKeyDown(event, index, item.id)}
           >
-            {item.icon && <span className="tk-v1-workspace-tab-icon">{item.icon}</span>}
-            <span className="tk-v1-workspace-tab-label">{item.label}</span>
-            {item.dirty && (
-              <span className="tk-v1-workspace-tab-dirty" aria-label={dirtyLabel}>
-                ●
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            className="tk-v1-workspace-tab-close"
-            aria-label={`${closeLabel}: ${item.label}`}
-            onClick={() => onClose(item.id)}
-          >
-            ×
-          </button>
-        </div>
-      ))}
+            <button
+              ref={(node) => {
+                tabRefs.current[index] = node;
+              }}
+              className="tk-v1-workspace-tab-trigger"
+              role="tab"
+              type="button"
+              id={`workspace-tab-${item.id}`}
+              aria-controls={`workspace-panel-${item.id}`}
+              aria-selected={isActive}
+              data-state={tabState}
+              tabIndex={isActive ? 0 : -1}
+              onClick={() => onChange(item.id)}
+              onKeyDown={(event) => handleKeyDown(event, index, item.id)}
+            >
+              {item.icon && <span className="tk-v1-workspace-tab-icon">{item.icon}</span>}
+              <span className="tk-v1-workspace-tab-label">{item.label}</span>
+              {item.dirty && (
+                <span className="tk-v1-workspace-tab-dirty" aria-label={dirtyLabel}>
+                  ●
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              className="tk-v1-workspace-tab-close"
+              aria-label={`${closeLabel}: ${item.label}`}
+              onClick={() => onClose(item.id)}
+            >
+              <X size={13} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </div>
+        );
+      })}
     </div>
   );
 }

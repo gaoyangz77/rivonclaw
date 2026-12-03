@@ -1,0 +1,442 @@
+.cs-nux-modal {
+  display: flex;
+  flex-direction: column;
+  max-height: min(80vh, 780px);
+  overflow: hidden;
+}
+
+.cs-nux-modal-top {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-5);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-subtle);
+}
+
+.cs-nux-modal-header {
+  padding: 0;
+  border-bottom: 0;
+  background: transparent;
+}
+
+.cs-nux-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--tk-v1-space-4) var(--tk-v1-space-5);
+}
+
+.cs-nux-modal-footer {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-5);
+  border-top: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-subtle);
+}
+
+.cs-nux-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-nux-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-nux-step-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px var(--tk-v1-space-2);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--tk-v1-fast),
+    background var(--tk-v1-fast),
+    color var(--tk-v1-fast);
+}
+
+.cs-nux-step-pill.is-active {
+  border-color: var(--tk-v1-accent);
+  background: var(--tk-v1-accent-soft);
+  color: var(--tk-v1-accent-text);
+  font-weight: 600;
+}
+
+.cs-nux-step-pill.is-done {
+  border-color: color-mix(in srgb, var(--tk-v1-success) 38%, var(--tk-v1-border-default));
+  background: var(--tk-v1-success-soft);
+  color: var(--tk-v1-success);
+}
+
+.cs-nux-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-3);
+}
+
+.cs-nux-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-nux-field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2);
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  font-weight: 600;
+}
+
+.cs-nux-charcount {
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-nux-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-raised);
+  color: var(--tk-v1-fg-default);
+  font-family: var(--tk-v1-font-sans);
+  font-size: var(--tk-v1-type-body);
+  line-height: var(--tk-v1-line-body);
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.cs-nux-textarea:focus-visible {
+  outline: none;
+  border-color: var(--tk-v1-accent);
+  box-shadow: var(--tk-v1-focus);
+}
+
+.cs-nux-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-nux-conflict-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-3);
+  border: 1px solid color-mix(in srgb, var(--tk-v1-warning) 40%, var(--tk-v1-border-default));
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-warning-soft);
+}
+
+.cs-nux-tools-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-nux-tools-label {
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+}
+
+.cs-nux-tool-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-nux-tool-chip {
+  padding: 4px 10px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-raised);
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.cs-nux-escalation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tk-v1-space-3);
+}
+
+.cs-nux-empty-channels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-3);
+  border: 1px dashed var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-raised);
+}
+
+.cs-nux-flow-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-nux-flow-item {
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-raised);
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  line-height: var(--tk-v1-line-body);
+}
+
+.cs-nux-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cs-nux-checklist-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-raised);
+}
+
+.cs-nux-checklist-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cs-nux-checklist-copy strong {
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+}
+
+.cs-nux-checklist-copy span {
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.cs-nux-checklist-right {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-nux-hint {
+  margin: 0;
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.cs-nux-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-nux-panel-title {
+  margin: 0;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-section-title);
+  font-weight: 600;
+}
+
+.cs-nux-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-nux-footer-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  margin-left: auto;
+}
+
+/* Shared page-level banner & demo preview classes used by CustomerServiceConversationsPage */
+.cs-nux-page-banner {
+  margin-bottom: var(--tk-v1-space-3);
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 30%, var(--tk-v1-border-default));
+}
+
+.cs-nux-live-bar {
+  margin-bottom: var(--tk-v1-space-3);
+  border-color: color-mix(in srgb, var(--tk-v1-success) 35%, var(--tk-v1-border-default));
+  background: var(--tk-v1-success-soft);
+}
+
+.cs-nux-page-banner-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-3);
+}
+
+.cs-nux-page-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cs-nux-page-banner-copy strong {
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+}
+
+.cs-nux-page-banner-copy span {
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.cs-nux-page-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-nux-demo-workspace {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  min-height: 360px;
+}
+
+.cs-nux-demo-thread-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-3);
+  border-right: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-surface);
+}
+
+.cs-nux-demo-thread-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-raised);
+  color: var(--tk-v1-fg-default);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cs-nux-demo-thread-item.is-selected {
+  border-color: var(--tk-v1-accent);
+  background: var(--tk-v1-selected-row);
+}
+
+.cs-nux-demo-thread-item span {
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+}
+
+.cs-nux-demo-thread-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-3);
+  padding: var(--tk-v1-space-4);
+}
+
+.cs-nux-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tk-v1-space-3);
+}
+
+.cs-nux-compare-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-1);
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-surface);
+}
+
+.cs-nux-compare-col-ai {
+  border-color: color-mix(in srgb, var(--tk-v1-ai-teal) 28%, var(--tk-v1-border-default));
+  background: var(--tk-v1-ai-teal-soft);
+}
+
+.cs-nux-col-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+  color: var(--tk-v1-fg-secondary);
+}
+
+.cs-nux-msg-text {
+  margin: 0;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  line-height: var(--tk-v1-line-body);
+}
+
+.cs-nux-msg-sub {
+  margin: 0;
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+@media (max-width: 720px) {
+  .cs-nux-stepper,
+  .cs-nux-escalation-grid,
+  .cs-nux-compare-grid,
+  .cs-nux-demo-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

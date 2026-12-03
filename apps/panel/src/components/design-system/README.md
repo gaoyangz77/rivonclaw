@@ -1,8 +1,8 @@
 # TK Copilot Design System v1
 
 **Status:** Adopted — structural rollout complete
-**Version:** 1.1.0
-**Last updated:** 2026-12-02
+**Version:** 1.2.0
+**Last updated:** 2026-12-03
 **Product surfaces:** Desktop Panel and desktop-class web Panel
 
 This document supersedes the previous "Calm Tech Command Center" specification. The previous
@@ -20,6 +20,12 @@ removes the decoration that flattened it: surfaces are solid with one hairline b
 faint shadow, page titles sit on the canvas, one sans family covers Latin and CJK, and monospace is
 reserved for code-like values. Legacy `--color-*` aliases resolve into these tokens once, in
 `styles/foundation.css`; accent themes define only accent-derived tokens.
+
+**1.2 — Style 1 (2026-12).** The values below come from the TK匠 UI v2 "Style 1" handoff
+(`design-handoff/ui-v2/`): T Blue `#0754AD` as the default accent with AI Teal `#086B74` for AI
+state, a `#F4F6FA` canvas, a denser 18px page title and 14px body, soft semantic tints
+(`--tk-v1-*-soft`), and Radix primitives with Lucide icons. The 1.1 structure stays: solid
+surfaces, one sans family, aliases resolved once in `styles/foundation.css`, accent-only themes.
 
 ## 1. Product position
 
@@ -128,12 +134,12 @@ component.button.primary.background
 | Role          | Font           | Size / line height |  Weight |
 | ------------- | -------------- | -----------------: | ------: |
 | Display       | Inter          |            34 / 40 |     600 |
-| Page title    | Inter          |            22 / 30 |     600 |
-| Section title | Inter          |            16 / 22 |     600 |
-| Body          | Inter          |            14 / 22 |     400 |
-| Control       | Inter          |            14 / 18 |     500 |
-| Supporting    | Inter          |            13 / 20 |     400 |
-| Micro label   | Inter          |            11 / 15 |     500 |
+| Page title    | Inter          |            18 / 26 |     600 |
+| Section title | Inter          |            15 / 22 |     600 |
+| Body          | Inter          |            14 / 20 |     400 |
+| Control       | Inter          |            13 / 18 |     500 |
+| Supporting    | Inter          |            13 / 18 |     400 |
+| Micro label   | Inter          |            13 / 18 |     500 |
 | Data / ID     | JetBrains Mono |            12 / 18 | 400–500 |
 
 Guidance:
@@ -162,8 +168,8 @@ All layout uses a 4px base grid.
 | 8     |  32px | Major separation          |
 | 12    |  48px | Editorial separation      |
 
-Control heights are 28px compact, 36px default, and 40px prominent. Table rows are 36px compact
-or 48px default. Touch-first 48px targets are not required for the desktop shell, but all small
+Control heights are 28px compact, 34px default, and 40px prominent. Table rows are 36px compact
+or 44px default. Nothing user-visible is set below 13px. Touch-first 48px targets are not required for the desktop shell, but all small
 icon targets need a minimum 32px hit area.
 
 ### 5.3 Shape
@@ -171,10 +177,10 @@ icon targets need a minimum 32px hit area.
 | Token    | Value | Use                                 |
 | -------- | ----: | ----------------------------------- |
 | radius.1 |   2px | Small tags, code                    |
-| radius.2 |   6px | Buttons, inputs, nav items          |
-| radius.3 |   8px | Tiles, grouped controls, menus      |
-| radius.4 |  10px | Sections                            |
-| radius.5 |  12px | Dialogs and major floating surfaces |
+| radius.2 |   4px | Small inline controls               |
+| radius.3 |   6px | Badges, tabs, nav items             |
+| radius.4 |   8px | Buttons, inputs, menus              |
+| radius.5 |  12px | Cards, panels, page header, dialogs |
 | round    | 999px | Status badge, avatar, switch only   |
 
 Do not use pills as general buttons or tabs. Nested radii decrease inward: an 8px section owns
@@ -187,16 +193,16 @@ Neutral colors own the interface. Accent is a signal.
 
 | Role           | Light     | Dark                    |
 | -------------- | --------- | ----------------------- |
-| Canvas         | `#F5F6F8` | `#101216`               |
-| Surface        | `#FFFFFF` | `#16191E`               |
-| Raised         | `#FFFFFF` | `#20252C`               |
-| Sidebar        | `#ECEFF2` | `#0D0F12`               |
-| Text           | `#15191F` | `#EDF0F3`               |
-| Secondary text | `#525B66` | `#AEB6C0`               |
-| Muted text     | `#7E8894` | `#747F8B`               |
-| Border         | `#D8DDE3` | `rgba(235,240,246,.10)` |
+| Canvas         | `#F4F6FA` | `#0F131A`               |
+| Surface        | `#FFFFFF` | `#161B24`               |
+| Raised         | `#FFFFFF` | `#1E2532`               |
+| Sidebar        | `#F7F9FC` | `#12161F`               |
+| Text           | `#1F2329` | `#F1F5F9`               |
+| Secondary text | `#4E5969` | `#CBD5E1`               |
+| Muted text     | `#5C6B7F` | `#94A3B8`               |
+| Border         | `rgba(226,232,240,.9)` | `rgba(148,163,184,.2)` |
 
-Default brand signal is cobalt. Cyan is a secondary operational signal, not a second general
+Default brand signal is T Blue; AI Teal marks AI state and switches. Cyan is a secondary operational signal, not a second general
 accent. User accent themes may remap the brand signal, but semantic success, warning, danger, and
 information colors never change with theme choice.
 
@@ -207,7 +213,7 @@ Accent coverage should remain below roughly 8% of a typical operational screen.
 Gradients are allowed when they communicate energy or optical material:
 
 - primary CTA: subtle same-family gradient;
-- active AI state: cobalt-to-cyan signal gradient;
+- active AI state: T Blue-to-cyan signal gradient;
 - L0 canvas: a full-page, nonrepeating ambient field with no visible edge or hotspot;
 - L1 optical surface: vertical luminance delta no greater than approximately 4% in Light or 8% in
   Dark;
@@ -227,10 +233,10 @@ not a visible white stripe.
 | Token             | Light                                   | Dark                                 | Use                    |
 | ----------------- | --------------------------------------- | ------------------------------------ | ---------------------- |
 | elevation.0       | none                                    | none                                 | Canvas, table body     |
-| elevation.1       | `0 1px 2px rgba(17,24,39,.05)`          | `0 1px 2px rgba(0,0,0,.24)`          | Tactile control        |
-| elevation.surface | `0 1px 2px rgba(16,24,40,.04)`          | none (edge contrast only)            | Static L1 section      |
-| elevation.2       | `0 10px 28px rgba(17,24,39,.10)`        | `0 14px 36px rgba(0,0,0,.36)`        | Menu, hover card       |
-| elevation.3       | `0 22px 56px rgba(17,24,39,.16)`        | `0 26px 72px rgba(0,0,0,.50)`        | Modal, command palette |
+| elevation.1       | `0 1px 2px rgba(15,23,42,.03)`          | `0 1px 2px rgba(0,0,0,.25)`          | Tactile control        |
+| elevation.surface | `0 1px 2px rgba(15,23,42,.03)`          | `0 1px 2px rgba(0,0,0,.25)`          | Static L1 section      |
+| elevation.2       | `0 10px 28px -6px rgba(15,23,42,.12)`   | `0 12px 28px -6px rgba(0,0,0,.45)`   | Menu, hover card       |
+| elevation.3       | `0 24px 56px -12px rgba(15,23,42,.22)`  | `0 24px 56px -12px rgba(0,0,0,.60)`  | Modal, command palette |
 
 No component may choose an arbitrary shadow. Dark surfaces primarily use edge contrast; shadows
 alone cannot communicate hierarchy.
@@ -260,12 +266,12 @@ they do not own shell or header geometry.
 
 | Owner          | Component                     | Geometry contract                                  | Token                                                |
 | -------------- | ----------------------------- | -------------------------------------------------- | ---------------------------------------------------- |
-| Application    | App Shell                     | 28px top, 48px inline, 48px bottom desktop inset   | `--tk-v1-shell-content-*`                            |
+| Application    | App Shell                     | 16px top, 20px inline, 20px bottom desktop inset   | `--tk-v1-shell-content-*`                            |
 | Page           | `TkPageFrame`                 | 16px vertical rhythm; no page-local outer padding  | `--tk-v1-page-gap`                                   |
-| Page context   | `TkPageHeader`                | open on the canvas, no card; 4px block, 0 inline   | `--tk-v1-page-header-block` / `-inline`              |
-| Content group  | `TkPanel`                     | 8px radius and semantic L1/L2 surface variants     | `--tk-v1-panel-padding-*` classes on the space scale |
-| Group heading  | `TkPanelHeader` / `TkSection` | 16px block, 20px inline padding                    | `--tk-v1-panel-header-block` / `-inline`             |
-| Group content  | `TkPanelBody` / `TkSection`   | 16px block, 20px inline padding                    | `--tk-v1-panel-body-block` / `-inline`               |
+| Page context   | `TkPageHeader`                | white card, 12px radius; 12px block, 16px inline   | `--tk-v1-page-header-block` / `-inline`              |
+| Content group  | `TkPanel`                     | 12px radius and semantic L1/L2 surface variants    | `--tk-v1-panel-padding-*` classes on the space scale |
+| Group heading  | `TkPanelHeader` / `TkSection` | 12px block, 16px inline padding                    | `--tk-v1-panel-header-block` / `-inline`             |
+| Group content  | `TkPanelBody` / `TkSection`   | 16px block, 16px inline padding                    | `--tk-v1-panel-body-block` / `-inline`               |
 | Modal heading  | `TkModalHeader`               | 20px block, 24px inline padding                    | `--tk-v1-modal-header-block` / `-inline`             |
 | Local controls | `TkToolbar`                   | 8px control gap; open or framed composition        | `--tk-v1-space-2`                                    |
 | Record set     | `TkTableFrame`                | shared overflow, header, row density, and boundary | `--tk-v1-row-*`                                      |

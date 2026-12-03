@@ -7,26 +7,26 @@
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  transition: border-color var(--transition-fast);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-surface);
+  transition: border-color var(--tk-v1-fast);
 }
 
 .module-card:hover {
-  border-color: var(--color-border);
+  border-color: var(--tk-v1-border-default);
 }
 
 .module-card-icon {
   flex-shrink: 0;
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-alt);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-subtle);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-primary);
+  color: var(--tk-v1-accent);
 }
 
 .module-card-body {
@@ -37,13 +37,13 @@
 .module-card-name {
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   display: block;
 }
 
 .module-card-desc {
-  font-size: 12px;
-  color: var(--color-text-muted);
+  font-size: 13px;
+  color: var(--tk-v1-fg-muted);
   display: block;
   margin-top: 2px;
 }

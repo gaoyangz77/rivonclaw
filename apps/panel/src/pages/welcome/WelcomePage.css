@@ -8,7 +8,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-bg-page);
+  background-color: var(--tk-v1-bg-canvas);
   padding: 24px;
   position: relative;
 }
@@ -34,18 +34,21 @@
 }
 
 .welcome-card {
-  background-color: var(--color-bg);
-  border-radius: var(--radius-lg);
+  background-color: var(--tk-v1-bg-surface);
+  border-radius: var(--tk-v1-radius-4);
   padding: 48px 40px;
   width: 100%;
-  border: 1px solid var(--tk-v1-border-subtle);
-  box-shadow: var(--tk-v1-elevation-surface);
+  box-shadow: var(--tk-v1-elevation-2);
   min-height: 480px;
   transition: max-width 0.3s ease;
 }
 
 .welcome-page {
   overflow: hidden;
+}
+
+.welcome-page::before {
+  content: none;
 }
 
 .welcome-skip-guest {
@@ -65,7 +68,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border-top: 3px solid var(--color-primary);
+  border-top: 3px solid var(--tk-v1-accent);
   opacity: 0.82;
   pointer-events: none;
 }
@@ -80,9 +83,9 @@
   gap: 8px;
   min-height: 32px;
   padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  color: var(--color-primary);
-  background-color: var(--color-primary-soft);
+  border-radius: var(--tk-v1-radius-3);
+  color: var(--tk-v1-accent);
+  background-color: color-mix(in srgb, var(--tk-v1-accent) 10%, var(--tk-v1-bg-surface));
   font-weight: 600;
   font-size: 13px;
   margin-bottom: 18px;
@@ -92,14 +95,15 @@
   margin: 0;
   font-size: 40px;
   line-height: 1.08;
-  color: var(--color-text);
+  letter-spacing: 0;
+  color: var(--tk-v1-fg-default);
 }
 
 .welcome-copy p {
   margin: 16px 0 0;
   font-size: 17px;
   line-height: 1.65;
-  color: var(--color-text-secondary);
+  color: var(--tk-v1-fg-secondary);
 }
 
 .welcome-choice-grid {
@@ -110,32 +114,34 @@
 
 .welcome-choice-button {
   min-height: 168px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-alt);
-  color: var(--color-text);
-  padding: 22px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-default);
+  padding: 20px;
   text-align: left;
   display: grid;
   grid-template-rows: auto auto 1fr;
   gap: 10px;
   cursor: pointer;
   transition:
-    border-color 0.18s ease,
-    background-color 0.18s ease;
+    border-color var(--tk-v1-fast),
+    background-color var(--tk-v1-fast);
 }
 
 .welcome-choice-button:hover {
-  border-color: var(--color-primary);
+  border-color: var(--tk-v1-accent);
+  background: var(--tk-v1-bg-surface);
 }
 
 .welcome-choice-button strong {
-  font-size: 20px;
-  line-height: 1.25;
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: 0;
 }
 
 .welcome-choice-button span:not(.welcome-choice-icon) {
-  color: var(--color-text-secondary);
+  color: var(--tk-v1-fg-secondary);
   line-height: 1.5;
 }
 
@@ -145,22 +151,100 @@
   color: var(--tk-v1-on-accent);
 }
 
+.welcome-choice-button-primary:hover {
+  background: var(--tk-v1-accent-hover);
+  border-color: transparent;
+}
+
 .welcome-choice-button-primary span:not(.welcome-choice-icon) {
-  color: color-mix(in srgb, var(--tk-v1-on-accent) 86%, transparent);
+  color: color-mix(in srgb, var(--tk-v1-on-accent) 88%, transparent);
 }
 
 .welcome-choice-icon {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--tk-v1-radius-3);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-primary);
-  background: var(--color-bg);
+  color: var(--tk-v1-accent-text);
+  background: var(--tk-v1-bg-surface);
 }
 
 .welcome-choice-button-primary .welcome-choice-icon {
   color: var(--tk-v1-on-accent);
   background: color-mix(in srgb, var(--tk-v1-on-accent) 16%, transparent);
+}
+
+/* Dark theme overrides scoped at higher specificity to beat styles/legacy-dark.css */
+
+[data-theme="dark"] .welcome-page .welcome-card,
+[data-tk-v1-theme="dark"] .welcome-page .welcome-card {
+  background: var(--tk-v1-bg-surface);
+  border: 1px solid var(--tk-v1-border-subtle);
+  box-shadow: var(--tk-v1-elevation-2);
+}
+
+[data-theme="dark"] .welcome-copy .welcome-kicker,
+[data-tk-v1-theme="dark"] .welcome-copy .welcome-kicker {
+  background: var(--tk-v1-accent-soft);
+  color: var(--tk-v1-accent-text);
+}
+
+[data-theme="dark"] .welcome-choice-grid .welcome-choice-button,
+[data-tk-v1-theme="dark"] .welcome-choice-grid .welcome-choice-button {
+  background: var(--tk-v1-bg-subtle);
+  border-color: var(--tk-v1-border-subtle);
+}
+
+[data-theme="dark"] .welcome-choice-grid .welcome-choice-button:hover,
+[data-tk-v1-theme="dark"] .welcome-choice-grid .welcome-choice-button:hover {
+  background: var(--tk-v1-bg-raised);
+  border-color: var(--tk-v1-accent);
+}
+
+[data-theme="dark"] .welcome-choice-grid .welcome-choice-icon,
+[data-tk-v1-theme="dark"] .welcome-choice-grid .welcome-choice-icon {
+  background: var(--tk-v1-bg-raised);
+  color: var(--tk-v1-accent-text);
+}
+
+[data-theme="dark"] .welcome-choice-grid .welcome-choice-button.welcome-choice-button-primary,
+[data-tk-v1-theme="dark"]
+  .welcome-choice-grid
+  .welcome-choice-button.welcome-choice-button-primary {
+  background: var(--tk-v1-accent);
+  border-color: transparent;
+  color: var(--tk-v1-on-accent);
+}
+
+[data-theme="dark"] .welcome-choice-grid .welcome-choice-button.welcome-choice-button-primary:hover,
+[data-tk-v1-theme="dark"]
+  .welcome-choice-grid
+  .welcome-choice-button.welcome-choice-button-primary:hover {
+  background: var(--tk-v1-accent-hover);
+  border-color: transparent;
+}
+
+[data-theme="dark"]
+  .welcome-choice-grid
+  .welcome-choice-button.welcome-choice-button-primary
+  span:not(.welcome-choice-icon),
+[data-tk-v1-theme="dark"]
+  .welcome-choice-grid
+  .welcome-choice-button.welcome-choice-button-primary
+  span:not(.welcome-choice-icon) {
+  color: var(--tk-v1-on-accent);
+}
+
+[data-theme="dark"]
+  .welcome-choice-grid
+  .welcome-choice-button.welcome-choice-button-primary
+  .welcome-choice-icon,
+[data-tk-v1-theme="dark"]
+  .welcome-choice-grid
+  .welcome-choice-button.welcome-choice-button-primary
+  .welcome-choice-icon {
+  background: color-mix(in srgb, var(--tk-v1-on-accent) 16%, transparent);
+  color: var(--tk-v1-on-accent);
 }

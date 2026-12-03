@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { useStoreDiagnosticPrompts } from "../../../components/onboarding/ModuleNuxBanner.js";
 import { useChatPreferenceStore } from "../ChatPreferenceStoreProvider.js";
 import { useRuntimeStatus } from "../../../store/RuntimeStatusProvider.js";
 import { fetchSettings, updateSettings } from "../../../api/index.js";
@@ -104,6 +105,7 @@ export function useChatExamples() {
   }
 
   const chatExamplesExpanded = !runtimeStatus.appSettings.chatExamplesCollapsed;
+  const storeDiagnosis = useStoreDiagnosticPrompts();
 
   function toggleExpanded() {
     const nextCollapsed = chatExamplesExpanded; // expanded now -> will be collapsed
@@ -143,6 +145,7 @@ export function useChatExamples() {
   return {
     chatExamplesExpanded,
     resolvedExamples,
+    storeDiagnosis,
     customExamples: activeOverrides,
     editingExample,
     editingExampleDraft,

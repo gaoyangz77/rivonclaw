@@ -294,7 +294,7 @@
   justify-content: center;
   background: none;
   border: 1px solid var(--color-border-light);
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-3);
   padding: 2px 5px;
   font-size: 12px;
   color: var(--color-text-muted);
@@ -482,7 +482,7 @@
   line-height: 1.5;
   color: var(--tk-v1-warning);
   background: color-mix(in srgb, var(--tk-v1-warning) 11%, transparent);
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-3);
   padding: 8px 12px;
 }
 

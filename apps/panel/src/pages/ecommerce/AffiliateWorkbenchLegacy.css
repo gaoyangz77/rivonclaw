@@ -61,7 +61,7 @@
   height: 38px;
   padding: 0 12px;
   border: 1px solid var(--color-border-light);
-  border-radius: var(--tk-v1-radius-3);
+  border-radius: var(--tk-v1-radius-4);
   background: var(--color-bg);
   color: var(--color-text);
   font: inherit;
@@ -520,7 +520,7 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  border-radius: var(--tk-v1-radius-3);
+  border-radius: var(--tk-v1-radius-4);
   background: var(--color-bg-alt);
   color: var(--color-primary);
 }
@@ -751,7 +751,7 @@
 .affiliate-agent-work-table-creator-button:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--color-primary) 24%, transparent);
   outline-offset: 3px;
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-3);
 }
 
 .affiliate-agent-work-table-avatar {

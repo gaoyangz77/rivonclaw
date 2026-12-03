@@ -136,19 +136,36 @@
 .agent-chat-bubble {
   max-width: min(75%, 720px);
   min-width: 0;
-  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
-  border-radius: var(--tk-v1-radius-5);
+  padding: 12px 16px;
+  border-radius: var(--tk-v1-radius-4);
+  font-size: 14px;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
 .agent-chat-bubble-user {
-  background: var(--tk-v1-accent);
-  color: var(--tk-v1-on-accent);
+  background: #edf4fc;
+  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 20%, var(--tk-v1-border-subtle));
+  color: var(--tk-v1-fg-default);
 }
 
 .agent-chat-bubble-assistant {
-  background: var(--tk-v1-bg-surface);
-  border: 1px solid var(--tk-v1-border-subtle);
+  background: #ecf8f9;
+  border: 1px solid color-mix(in srgb, #086b74 18%, var(--tk-v1-border-subtle));
+  color: var(--tk-v1-fg-default);
+}
+
+[data-theme="dark"] .agent-chat-bubble-user,
+[data-tk-v1-theme="dark"] .agent-chat-bubble-user {
+  background: color-mix(in srgb, var(--tk-v1-accent) 18%, var(--tk-v1-bg-surface));
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 32%, var(--tk-v1-border-subtle));
+  color: var(--tk-v1-fg-default);
+}
+
+[data-theme="dark"] .agent-chat-bubble-assistant,
+[data-tk-v1-theme="dark"] .agent-chat-bubble-assistant {
+  background: color-mix(in srgb, var(--tk-v1-signal) 12%, var(--tk-v1-bg-surface));
+  border-color: color-mix(in srgb, var(--tk-v1-signal) 24%, var(--tk-v1-border-subtle));
   color: var(--tk-v1-fg-default);
 }
 
@@ -311,7 +328,8 @@
 }
 
 .agent-chat-file-size {
-  font-size: var(--tk-v1-type-supporting);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
   color: var(--tk-v1-fg-muted);
 }
 
@@ -385,7 +403,8 @@
 
 .agent-chat-table {
   border-collapse: collapse;
-  font-size: var(--tk-v1-type-supporting);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .agent-chat-table th,

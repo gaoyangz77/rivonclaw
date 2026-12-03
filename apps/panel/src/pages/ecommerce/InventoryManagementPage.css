@@ -31,17 +31,17 @@
   width: 22px;
   height: 22px;
   border-radius: var(--tk-v1-radius-full);
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
   cursor: help;
   transition:
-    color var(--transition-fast),
-    background var(--transition-fast);
+    color var(--tk-v1-fast),
+    background-color var(--tk-v1-fast);
 }
 
 .inventory-wms-help-icon:hover,
 .inventory-wms-help-icon:focus-visible {
-  color: var(--color-primary);
-  background: var(--brand-tint-12);
+  color: var(--tk-v1-accent-text);
+  background: color-mix(in srgb, var(--tk-v1-accent) 10%, var(--tk-v1-bg-surface));
   outline: none;
 }
 
@@ -85,7 +85,7 @@
 
 .inventory-sync-modal-account {
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
 }
 
 .inventory-coverage-summary {
@@ -95,32 +95,34 @@
 }
 
 .inventory-coverage-stat {
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 12px 14px;
-  background: var(--color-bg-alt);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  padding: 16px 20px;
+  background: var(--tk-v1-bg-surface);
   text-align: left;
 }
 
 .inventory-coverage-stat span {
   display: block;
-  font-size: 12px;
-  color: var(--color-text-muted);
-  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--tk-v1-fg-muted);
+  margin-bottom: 6px;
 }
 
 .inventory-coverage-stat strong {
   display: block;
   font-size: 22px;
-  line-height: 1;
-  color: var(--color-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--tk-v1-fg-default);
 }
 
 .inventory-coverage-stat em {
   display: block;
   margin-top: 8px;
-  color: var(--color-primary);
-  font-size: 12px;
+  color: var(--tk-v1-accent-text);
+  font-size: 13px;
   font-style: normal;
   font-weight: 600;
 }
@@ -128,14 +130,13 @@
 .inventory-coverage-stat-clickable {
   cursor: pointer;
   transition:
-    border-color var(--transition-fast),
-    box-shadow var(--transition-fast),
-    transform var(--transition-fast);
+    border-color var(--tk-v1-fast),
+    background-color var(--tk-v1-fast);
 }
 
 .inventory-coverage-stat-clickable:hover {
-  border-color: color-mix(in srgb, var(--color-primary) 38%, var(--color-border));
-  box-shadow: var(--tk-v1-elevation-2);
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 40%, var(--tk-v1-border-default));
+  background: color-mix(in srgb, var(--tk-v1-accent) 4%, var(--tk-v1-bg-surface));
 }
 
 .inventory-coverage-detail {
@@ -160,18 +161,19 @@
 }
 
 .inventory-coverage-list {
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
   overflow: hidden;
 }
 
 .inventory-coverage-list-title {
-  padding: 10px 12px;
-  font-size: 12px;
+  padding: 10px 16px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--color-text-muted);
-  background: var(--color-bg-alt);
-  border-bottom: 1px solid var(--color-border);
+  letter-spacing: 0.02em;
+  color: var(--tk-v1-fg-muted);
+  background: var(--tk-v1-bg-subtle);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
 }
 
 .inventory-coverage-list-title-inline {
@@ -190,11 +192,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 12px;
+  padding: 12px 16px;
 }
 
 .inventory-coverage-row + .inventory-coverage-row {
-  border-top: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--tk-v1-border-subtle);
 }
 
 .inventory-sync-result {
@@ -211,26 +213,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--tk-v1-radius-3);
   background: transparent;
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
   cursor: pointer;
   transition:
-    background var(--transition-fast),
-    color var(--transition-fast),
-    transform var(--transition-fast);
+    background-color var(--tk-v1-fast),
+    color var(--tk-v1-fast);
 }
 
 .wms-expand-btn:hover {
-  background: var(--color-bg-alt);
-  color: var(--color-text);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-default);
 }
 
 .wms-expand-btn svg {
-  transition: transform var(--transition-fast);
+  transition: transform var(--tk-v1-fast);
 }
 
 .wms-expand-btn-open svg {
@@ -254,7 +255,7 @@
 }
 
 .wms-expanded-row td {
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .wms-warehouse-list {
@@ -273,17 +274,19 @@
 }
 
 .wms-warehouse-list-header {
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 600;
+  letter-spacing: 0;
 }
 
 .wms-warehouse-row + .wms-warehouse-row {
-  border-top: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--tk-v1-border-subtle);
 }
 
 .wms-warehouse-row {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
+  font-variant-numeric: tabular-nums;
 }
 
 .inventory-goods-header-actions {
@@ -300,6 +303,10 @@
   grid-template-columns: minmax(260px, 1fr) auto;
   align-items: end;
   gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .inventory-goods-filter-field {
@@ -307,9 +314,10 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 600;
+  letter-spacing: 0;
 }
 
 .inventory-goods-filter-field .custom-select {
@@ -345,16 +353,16 @@
   min-width: 180px;
   flex-direction: column;
   gap: 8px;
-  padding: 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-bg);
+  padding: 12px;
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-raised);
   box-shadow: var(--tk-v1-elevation-2);
 }
 
 .inventory-goods-table-wrap {
-  border: 1px solid var(--color-border-light);
-  border-radius: 8px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
   overflow: auto;
 }
 
@@ -365,6 +373,7 @@
 .inventory-goods-table th,
 .inventory-goods-table td {
   vertical-align: middle;
+  font-variant-numeric: tabular-nums;
 }
 
 .inventory-goods-select-cell {
@@ -379,16 +388,19 @@
 
 .inventory-goods-barcode-cell {
   max-width: min(22vw, 240px);
+  font-variant-numeric: tabular-nums;
 }
 
 .inventory-goods-measurements-cell {
   max-width: 18ch;
+  font-variant-numeric: tabular-nums;
 }
 
 .inventory-goods-value-cell {
   width: 1%;
   max-width: 10ch;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .inventory-goods-flags-cell {
@@ -405,22 +417,24 @@
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
-  padding-top: 2px;
+  padding-top: 4px;
   flex-wrap: wrap;
 }
 
 .inventory-goods-pagination-summary {
   margin-right: auto;
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .inventory-goods-page-label {
   min-width: 72px;
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
   font-size: 13px;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
@@ -428,20 +442,21 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .inventory-goods-page-jump input {
   width: 58px;
   height: 32px;
   padding: 4px 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  background: var(--color-bg);
-  color: var(--color-text);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-default);
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .inventory-good-identifiers {
@@ -449,6 +464,9 @@
   flex-direction: column;
   min-width: 0;
   gap: 3px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .inventory-good-identifiers span {
@@ -457,14 +475,10 @@
   white-space: nowrap;
 }
 
-.inventory-good-identifiers {
-  color: var(--color-text-muted);
-  font-size: 12px;
-}
-
 .inventory-good-identifiers span:first-child {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 13px;
+  font-weight: 500;
 }
 
 .inventory-good-flag-list {
@@ -481,7 +495,7 @@
   width: 48px;
   height: 48px;
   border: 0;
-  border-radius: 0;
+  border-radius: var(--tk-v1-radius-3);
   background: transparent;
   overflow: hidden;
 }
@@ -490,8 +504,8 @@
   content: "";
   width: 18px;
   height: 18px;
-  border: 2px solid var(--color-border-strong);
-  border-radius: 4px;
+  border: 2px solid var(--tk-v1-border-strong);
+  border-radius: var(--tk-v1-radius-2);
   opacity: 0.45;
 }
 
@@ -512,14 +526,14 @@
 .inventory-good-thumb.image-asset-preview-failed::before {
   width: 20px;
   height: 20px;
-  border-color: color-mix(in srgb, var(--color-warning) 65%, transparent);
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 65%, transparent);
   border-radius: var(--tk-v1-radius-full);
 }
 
 .inventory-good-form-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 
 .inventory-good-inline-fields {
@@ -536,10 +550,10 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 12px;
-  border: 1px solid var(--color-border-light);
-  border-radius: 8px;
-  background: var(--color-bg-alt);
+  padding: 14px 16px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .inventory-good-image-preview {
@@ -549,18 +563,18 @@
   width: 96px;
   height: 96px;
   flex: 0 0 96px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: var(--color-bg);
-  color: var(--color-text-muted);
-  font-size: 12px;
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   overflow: hidden;
 }
 
 .inventory-good-image-preview.image-asset-preview-failed {
-  border-color: color-mix(in srgb, var(--color-warning) 42%, transparent);
-  background: color-mix(in srgb, var(--color-warning) 8%, var(--color-bg));
-  color: var(--color-warning);
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 42%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-warning) 8%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-warning);
   text-align: center;
   padding: 8px;
 }
@@ -589,7 +603,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 14px;
   font-weight: 500;
 }
@@ -600,9 +614,9 @@
 }
 
 .btn-disabled {
-  background: var(--color-bg-alt);
-  color: var(--color-text-disabled);
-  border: 1px solid var(--color-border-light);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-disabled);
+  border: 1px solid var(--tk-v1-border-subtle);
   cursor: not-allowed;
   opacity: 1;
   pointer-events: none;
@@ -640,23 +654,24 @@
 
 .inventory-mapping-header {
   padding: var(--tk-v1-space-2) var(--tk-v1-space-4);
-  border-bottom: 1px solid var(--color-border-light);
-  color: var(--color-text-muted);
-  font-size: 12px;
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 600;
+  letter-spacing: 0;
 }
 
 .inventory-mapping-row {
-  padding: 13px 18px;
-  transition: background var(--transition-fast);
+  padding: 14px 16px;
+  transition: background-color var(--tk-v1-fast);
 }
 
 .inventory-mapping-row:hover {
-  background: color-mix(in srgb, var(--color-bg-alt) 72%, transparent);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .inventory-mapping-row + .inventory-mapping-row {
-  border-top: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--tk-v1-border-subtle);
 }
 
 .inventory-shop-warehouse,
@@ -675,10 +690,7 @@
 }
 
 .inventory-tab-empty {
-  padding: var(--tk-v1-space-5) var(--tk-v1-space-4);
-  color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-supporting);
-  text-align: center;
+  padding: 16px;
 }
 
 .inventory-row-title {
@@ -688,7 +700,7 @@
   gap: 6px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   min-width: 0;
 }
 
@@ -697,8 +709,9 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .inventory-platform-id {
@@ -726,81 +739,81 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 22px;
+  min-height: 24px;
   padding: 2px 8px;
   border: 1px solid transparent;
   border-radius: var(--tk-v1-radius-full);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.2;
 }
 
 .inventory-role-arrow {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
 }
 
 .inventory-role-chip-primary {
-  border-color: color-mix(in srgb, var(--color-primary) 26%, transparent);
-  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-bg));
-  color: var(--color-primary);
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-accent) 10%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-accent-text);
 }
 
 .inventory-role-chip-warning {
-  border-color: color-mix(in srgb, var(--color-warning) 32%, transparent);
-  background: color-mix(in srgb, var(--color-warning) 12%, var(--color-bg));
-  color: var(--color-warning);
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 28%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-warning) 10%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-warning);
 }
 
 .inventory-role-chip-muted {
-  border-color: var(--color-border-light);
-  background: var(--color-bg-alt);
-  color: var(--color-text-muted);
+  border-color: var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-muted);
 }
 
 .inventory-default-mark {
   display: inline-flex;
   align-items: center;
-  min-height: 20px;
-  padding: 2px 7px;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+  min-height: 22px;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 20%, transparent);
   border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-bg));
-  color: var(--color-primary);
-  font-size: 12px;
+  background: color-mix(in srgb, var(--tk-v1-accent) 8%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-accent-text);
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1;
+  line-height: 1.2;
 }
 
 .inventory-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 20px;
+  min-height: 22px;
   padding: 2px 8px;
   border-radius: var(--tk-v1-radius-full);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .inventory-chip-blue {
-  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-bg));
-  color: var(--color-primary);
+  background: color-mix(in srgb, var(--tk-v1-accent) 10%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-accent-text);
 }
 
 .inventory-chip-green {
-  background: color-mix(in srgb, var(--color-success) 12%, var(--color-bg));
-  color: var(--color-success);
+  background: color-mix(in srgb, var(--tk-v1-success) 10%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-success);
 }
 
 .inventory-chip-warning {
-  background: color-mix(in srgb, var(--color-warning) 12%, var(--color-bg));
-  color: var(--color-warning);
+  background: color-mix(in srgb, var(--tk-v1-warning) 10%, var(--tk-v1-bg-surface));
+  color: var(--tk-v1-warning);
 }
 
 .inventory-chip-muted {
-  background: var(--color-bg-alt);
-  color: var(--color-text-muted);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-muted);
 }
 
 .inventory-mapping-control {
@@ -816,7 +829,7 @@
 
 .inventory-readonly-mapping-main {
   overflow: hidden;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: 14px;
   font-weight: 600;
   text-overflow: ellipsis;

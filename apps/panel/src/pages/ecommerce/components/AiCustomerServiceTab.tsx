@@ -14,6 +14,7 @@ import { UnpaidOrderReachoutSettings } from "./UnpaidOrderReachoutSettings.js";
 import { TkSegmented, TkSwitchControl } from "../../../components/design-system/index.js";
 import { BadReviewReachoutContactLimit } from "./BadReviewReachoutContactLimit.js";
 import { shopDisplayLabel } from "../../../lib/shop-display.js";
+import { CsRuleTemplateBuilder } from "../../../components/ecommerce/CsRuleTemplateBuilder.js";
 
 const BUSINESS_PROMPT_MAX_LENGTH = 10_000;
 const SHOW_REVIEW_MANAGEMENT_SETTINGS = true;
@@ -448,6 +449,12 @@ export const AiCustomerServiceTab = observer(function AiCustomerServiceTab({
           {t("ecommerce.shopDrawer.aiCS.businessPrompt")}
         </label>
         <div className="form-hint">{t("ecommerce.shopDrawer.overview.businessPromptHint")}</div>
+        <CsRuleTemplateBuilder
+          collapsible
+          defaultExpanded={false}
+          applyMode="manual"
+          onApplyPrompt={(prompt) => onEditBusinessPrompt(prompt)}
+        />
         <div className="shop-prompt-wrapper">
           <textarea
             className="input-full textarea-resize-vertical shop-prompt-textarea"

@@ -451,7 +451,7 @@ describe("Panel architecture guardrails", () => {
       (match) => match[1].trim(),
     );
 
-    expect(declaredRadiusValues).toEqual(["2px", "6px", "8px", "10px", "12px", "999px"]);
+    expect(declaredRadiusValues).toEqual(["2px", "4px", "6px", "8px", "12px", "999px"]);
   });
 
   it("keeps shell overlays visible and page sections out of flex compression", () => {

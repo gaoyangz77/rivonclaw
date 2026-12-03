@@ -6,10 +6,12 @@ import {
   TkAlert,
   TkBadge,
   TkButton,
+  TkEmptyState,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
 } from "../../components/design-system/index.js";
+import { ModuleNuxBanner } from "../../components/onboarding/ModuleNuxBanner.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { AfterSaleDetailModal } from "./components/after-sale/AfterSaleDetailModal.js";
 import { AfterSaleExportButton } from "./components/after-sale/AfterSaleExportButton.js";
@@ -85,6 +87,14 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
   }
 
   const notice = afterSale.notice;
+  const showReassuringEmpty =
+    afterSale.loaded &&
+    !afterSale.error &&
+    afterSale.requests.length === 0 &&
+    afterSale.view === "TO_REVIEW" &&
+    !afterSale.windowIssue &&
+    (afterSale.allShops || afterSale.shopIds.length > 0);
+  const firstRequest = afterSale.requests[0];
   return (
     <TkPageFrame className="after-sale-page">
       <TkPageHeader
@@ -110,6 +120,15 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
           </>
         }
       />
+      <ModuleNuxBanner
+        moduleKey="afterSale"
+        title={t("onboardingModules.afterSaleGuideTitle")}
+        badgeLabel={t("onboardingModules.afterSaleGuideBadge")}
+        badgeTone="info"
+        description={t("onboardingModules.afterSaleGuideDesc")}
+        ctaLabel={firstRequest ? t("onboardingModules.afterSaleGuideCta") : undefined}
+        onCtaClick={firstRequest ? () => void afterSale.openDetail(firstRequest.key).catch(() => {}) : undefined}
+      />
       <AfterSaleFilters />
       {notice ? (
         <TkAlert
@@ -132,7 +151,26 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
         </TkAlert>
       ) : null}
       <div data-tutorial-id="after-sale-table">
-        <AfterSaleTable />
+        {showReassuringEmpty ? (
+          <TkPanel variant="subtle" padding="lg" data-testid="after-sale-reassuring-empty">
+            <TkEmptyState
+              eyebrow={t("onboardingModules.afterSaleGuideBadge")}
+              title={t("onboardingModules.afterSaleEmptyActiveTitle")}
+              description={t("onboardingModules.afterSaleEmptyActiveDesc")}
+              action={
+                <TkButton
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => afterSale.setView("ALL")}
+                >
+                  {t("onboardingModules.afterSaleEmptyViewAllBtn")}
+                </TkButton>
+              }
+            />
+          </TkPanel>
+        ) : (
+          <AfterSaleTable />
+        )}
       </div>
       <AfterSaleDetailModal />
     </TkPageFrame>

@@ -248,7 +248,7 @@ export const Layout = observer(function Layout({
               collapsed={collapsed}
               className="sidebar-hierarchical-nav"
             />
-            <BottomActions collapsed={collapsed} />
+            <BottomActions collapsed={collapsed} showGuideButton />
             {hostSupports("office") && (
               <button
                 type="button"

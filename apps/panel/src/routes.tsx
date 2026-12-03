@@ -53,6 +53,7 @@ import { InventoryManagementPage } from "./pages/ecommerce/InventoryManagementPa
 import { ShopAnalyticsPage } from "./pages/ecommerce/ShopAnalyticsPage.js";
 import { ProductKnowledgePage } from "./pages/ecommerce/ProductKnowledgePage.js";
 import { DesignSystemPage } from "./pages/design-system/DesignSystemPage.js";
+import { OnboardingPage } from "./pages/onboarding/OnboardingPage.js";
 import type { HostCapability } from "./host/host-adapter.js";
 import { hostSupports } from "./host/index.js";
 
@@ -530,6 +531,16 @@ export const ROUTES: RouteEntry[] = [
     pageKey: "design-system",
     component: DesignSystemPage,
     navHidden: true,
+  },
+  {
+    path: "/onboarding",
+    requires: [],
+    pageKey: "onboarding",
+    component: OnboardingPage,
+    icon: <ShopIcon />,
+    navLabelKey: "onboardingEntry.tabTitle",
+    navHidden: true,
+    authRequired: false,
   },
   {
     path: "/welcome",

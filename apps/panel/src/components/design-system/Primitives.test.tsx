@@ -23,6 +23,7 @@ import {
   TkPanelHeader,
   TkSection,
   TkSegmented,
+  TkSelect,
   TkSwitch,
   TkSwitchControl,
   TkTableFrame,
@@ -377,8 +378,27 @@ describe("design-system primitives", () => {
     const onChange = vi.fn();
     render(<TkSwitch label="Show agent activity" checked={false} onChange={onChange} />);
 
-    fireEvent.click(screen.getByRole("checkbox", { name: "Show agent activity" }));
+    const checkbox = screen.getByRole("checkbox", { name: "Show agent activity" });
+    expect(checkbox.closest(".tk-v1-switch-row")?.getAttribute("data-state")).toBe("unchecked");
+    fireEvent.click(checkbox);
     expect(onChange).toHaveBeenCalledWith(true);
+  });
+
+  it("wraps native select with a styled chevron shell while preserving combobox semantics", () => {
+    const onChange = vi.fn();
+    render(
+      <TkSelect label="Timezone" value="utc" onChange={(event) => onChange(event.target.value)}>
+        <option value="utc">UTC</option>
+        <option value="shanghai">Asia/Shanghai</option>
+      </TkSelect>,
+    );
+
+    const select = screen.getByRole("combobox", { name: "Timezone" });
+    expect(
+      select.closest(".tk-v1-select-shell")?.querySelector(".tk-v1-select-chevron"),
+    ).toBeTruthy();
+    fireEvent.change(select, { target: { value: "shanghai" } });
+    expect(onChange).toHaveBeenCalledWith("shanghai");
   });
 
   it("locks disabled switches without losing their accessible label", () => {

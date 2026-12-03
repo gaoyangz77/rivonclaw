@@ -4,6 +4,14 @@ import { observer } from "mobx-react-lite";
 import { GQL } from "@rivonclaw/core";
 import { TkButton, TkEmptyState, TkLoadingState } from "../../../components/design-system/index.js";
 import { MarkdownMessage } from "../../../components/markdown/MarkdownMessage.js";
+import {
+  StoreDiagnosticPromptStrip,
+  useStoreDiagnosticPrompts,
+} from "../../../components/onboarding/ModuleNuxBanner.js";
+import {
+  completeOnboardingMilestone,
+  consumeOnboardingWizard,
+} from "../../../lib/onboarding-state.js";
 import { useRuntimeStatus } from "../../../store/RuntimeStatusProvider.js";
 import { toolRowDisplay, type ToolDisplaySettings } from "../agent-chat-tool-display.js";
 import { useAgentChatController, useAgentChatStore } from "../AgentChatProvider.js";
@@ -95,12 +103,15 @@ const MessageRow = observer(function MessageRow({ message, toolDisplay, onPrevie
 
 export const MessageList = observer(function MessageList({
   onPreview,
+  onSelectStorePrompt,
 }: {
   onPreview: (path: string, name: string) => void;
+  onSelectStorePrompt?: (prompt: string) => void;
 }) {
   const { t } = useTranslation();
   const store = useAgentChatStore();
   const controller = useAgentChatController();
+  const storeDiagnosis = useStoreDiagnosticPrompts();
   // The same two preferences the Desktop chat reads; each host persists them its own way.
   const { chatShowAgentEvents, chatPreserveToolEvents } = useRuntimeStatus().appSettings;
   const toolDisplay: ToolDisplaySettings = {
@@ -145,13 +156,33 @@ export const MessageList = observer(function MessageList({
   const replyVisible = replyRows.some((message) => message.role !== "TOOL" || toolShown(message));
   const waiting = run !== null && (run.state === "QUEUED" || !replyVisible || hiddenToolRunning);
 
+  const handleStorePrompt = (prompt: string) => {
+    if (onSelectStorePrompt) {
+      onSelectStorePrompt(prompt);
+      return;
+    }
+    consumeOnboardingWizard("chat-diagnosis");
+    completeOnboardingMilestone("chatDiagnosisDone");
+    void controller.send(prompt);
+  };
+
   if (!sessionId || (store.historyLoaded && messages.length === 0 && !run)) {
     return (
       <>
         {channel ? (
           <ChannelEmptyState channel={channel} />
         ) : (
-          <TkEmptyState title={t("agentChat.empty.title")} description={t("agentChat.empty.description")} />
+          <>
+            <TkEmptyState title={t("agentChat.empty.title")} description={t("agentChat.empty.description")} />
+            {storeDiagnosis.shopName && storeDiagnosis.prompts.length > 0 ? (
+              <StoreDiagnosticPromptStrip
+                shopName={storeDiagnosis.shopName}
+                isDemo={storeDiagnosis.isDemo}
+                prompts={storeDiagnosis.prompts}
+                onSelectPrompt={handleStorePrompt}
+              />
+            ) : null}
+          </>
         )}
         <div ref={endRef} />
       </>

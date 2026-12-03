@@ -20,17 +20,17 @@
   display: grid;
   gap: var(--tk-v1-space-2);
   padding: var(--tk-v1-space-3);
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-alt);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .merchant-pid-filter-result > span,
 .merchant-pid-filter-scope {
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .merchant-pid-filter-body [role="alert"] {
-  color: var(--color-danger);
+  color: var(--tk-v1-danger);
 }

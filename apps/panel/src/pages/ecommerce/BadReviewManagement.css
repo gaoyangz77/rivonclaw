@@ -10,6 +10,7 @@
 .bad-review-table td {
   text-align: left;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .bad-review-table .bad-review-content-cell {
@@ -28,11 +29,12 @@
   display: inline-flex;
   align-items: flex-end;
   gap: var(--tk-v1-space-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .bad-review-muted {
-  color: var(--color-text-muted);
-  font-size: var(--tk-v1-type-supporting);
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .bad-review-status-cell {
@@ -70,12 +72,13 @@
 }
 
 .bad-review-fact dt {
-  color: var(--color-text-muted);
-  font-size: var(--tk-v1-type-supporting);
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .bad-review-fact dd {
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .bad-review-status-form {

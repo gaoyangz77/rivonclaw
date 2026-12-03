@@ -28,7 +28,7 @@
 
 .acct-section-desc {
   font-size: 13px;
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
   margin: 0;
   line-height: 1.5;
 }
@@ -38,7 +38,7 @@
 .acct-default-profile {
   margin-bottom: 16px;
   padding-bottom: 16px;
-  border-bottom: 1px solid var(--color-border-light);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
 }
 
 /* ── Account: Item lists ── */
@@ -50,19 +50,19 @@
 }
 
 .acct-item {
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
   padding: 12px 14px;
-  background: var(--color-bg);
-  transition: border-color var(--transition-fast);
+  background: var(--tk-v1-bg-surface);
+  transition: border-color var(--tk-v1-fast);
 }
 
 .acct-item:hover {
-  border-color: var(--color-border);
+  border-color: var(--tk-v1-border-default);
 }
 
 .acct-item-system {
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
   border-color: transparent;
 }
 
@@ -71,7 +71,7 @@
 .acct-role-panel {
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--tk-v1-border-subtle);
 }
 
 .acct-role-panel h4 {
@@ -82,7 +82,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: var(--color-bg-alt);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .acct-role-scope-grid {
@@ -109,15 +109,15 @@
 .acct-item-name {
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
 }
 
 .acct-item-meta {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 12px;
-  color: var(--color-text-muted);
+  font-size: 13px;
+  color: var(--tk-v1-fg-muted);
 }
 
 .acct-item-meta span::before {
@@ -126,7 +126,7 @@
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: var(--color-text-disabled);
+  background: var(--tk-v1-fg-disabled);
   margin-right: 6px;
   vertical-align: middle;
 }
@@ -141,22 +141,23 @@
   display: inline-flex;
   align-items: center;
   padding: 1px 8px;
-  border-radius: var(--tk-v1-radius-full);
-  font-size: 12px;
-  font-weight: 500;
-  background: color-mix(in srgb, var(--tk-v1-accent) 11%, transparent);
-  color: var(--color-primary);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: var(--brand-tint-08);
+  color: var(--tk-v1-accent);
 }
 
 .acct-badge-subtle {
   display: inline-flex;
   align-items: center;
   padding: 1px 8px;
-  border-radius: var(--tk-v1-radius-full);
-  font-size: 12px;
+  border-radius: 6px;
+  font-size: 13px;
   font-weight: 500;
-  color: var(--color-text-muted);
-  background: var(--color-bg-alt);
+  color: var(--tk-v1-fg-muted);
+  background: var(--tk-v1-bg-subtle);
 }
 
 /* ── Account: Tool chips ── */
@@ -177,10 +178,12 @@ html[lang="zh"] .acct-tool-chips {
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  border-radius: var(--tk-v1-radius-2);
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  background: var(--color-bg-alt);
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: var(--tk-v1-font-mono);
+  color: var(--tk-v1-fg-secondary);
+  background: var(--tk-v1-bg-subtle);
+  border: 1px solid var(--tk-v1-border-subtle);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -189,12 +192,13 @@ html[lang="zh"] .acct-tool-chips {
 
 .acct-tool-chip-warn {
   color: var(--tk-v1-warning);
-  background: color-mix(in srgb, var(--tk-v1-warning) 11%, transparent);
+  background: var(--color-warning-bg, rgba(180, 83, 9, 0.08));
+  border-color: var(--color-warning-border, rgba(180, 83, 9, 0.2));
   text-decoration: line-through;
   opacity: 0.75;
 }
 
 .acct-tool-chip-icon {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
 }

@@ -29,7 +29,7 @@
 .affiliate-creator-business-trigger-label {
   display: block;
   color: var(--tk-v1-fg-default);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -37,7 +37,7 @@
   display: block;
   margin-top: var(--tk-v1-space-1);
   color: var(--tk-v1-fg-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -61,16 +61,17 @@
   flex-direction: column;
   gap: var(--tk-v1-space-1);
   color: var(--tk-v1-fg-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .affiliate-creator-business-name-preview code {
   color: var(--tk-v1-fg-default);
+  font-family: var(--tk-v1-font-mono);
   overflow-wrap: anywhere;
 }
 
 .affiliate-creator-business-name-preview small {
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* ADR-124 outreach limits: two number fields; their hints explain the rule, so they get width. */

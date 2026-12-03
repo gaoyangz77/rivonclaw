@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { trackEvent, updateSettings } from "../../api/index.js";
+import { TkButton } from "../../components/design-system/index.js";
 import { AuthModal } from "../../components/modals/AuthModal.js";
 import { BottomActions } from "../../components/BottomActions.js";
 import { AccountIcon, EcommerceIcon, UserPlusIcon } from "../../components/icons.js";
+import { setDemoModeActive } from "../../lib/onboarding-state.js";
 
 const WELCOME_PAGE_COMPLETED_KEY = "welcome_page_completed";
 
-export function WelcomePage({ onComplete }: { onComplete: () => void }) {
+export function WelcomePage({ onComplete }: { onComplete: (targetPath?: string) => void }) {
   const { t, i18n } = useTranslation();
   const [authOpen, setAuthOpen] = useState(false);
   const [authTab, setAuthTab] = useState<"login" | "register">("register");
@@ -17,7 +19,7 @@ export function WelcomePage({ onComplete }: { onComplete: () => void }) {
     trackEvent("welcome.started", { language: i18n.language });
   }, [i18n.language]);
 
-  async function complete(mode: "guest" | "auth") {
+  async function complete(mode: "guest" | "auth", targetPath?: string) {
     setCompleting(true);
     try {
       await updateSettings({ [WELCOME_PAGE_COMPLETED_KEY]: "1" });
@@ -26,8 +28,13 @@ export function WelcomePage({ onComplete }: { onComplete: () => void }) {
     } finally {
       trackEvent(mode === "guest" ? "welcome.skipped_as_guest" : "welcome.completed", { mode });
       setCompleting(false);
-      onComplete();
+      onComplete(targetPath);
     }
+  }
+
+  async function enterDemoStore() {
+    setDemoModeActive(true);
+    await complete("guest", "/onboarding");
   }
 
   function openAuth(tab: "login" | "register") {
@@ -39,9 +46,17 @@ export function WelcomePage({ onComplete }: { onComplete: () => void }) {
     <div className="welcome-page">
       <BottomActions />
       <div className="welcome-top-controls">
+        <TkButton
+          variant="secondary"
+          size="sm"
+          onClick={() => void enterDemoStore()}
+          disabled={completing}
+        >
+          {t("onboardingEntry.demoButton")}
+        </TkButton>
         <button
           className="btn-ghost welcome-skip-guest"
-          onClick={() => complete("guest")}
+          onClick={() => void complete("guest")}
           disabled={completing}
         >
           {t("welcome.useAsGuest")}

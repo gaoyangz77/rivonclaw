@@ -1,5 +1,5 @@
 /*
- * theme-default.css — default cobalt accent theme.
+ * theme-default.css — default Style 1 accent theme (T Blue #0754AD).
  *
  * An accent theme defines only accent-derived tokens: the primary color family,
  * the sidebar selection tint, brand tints, the secondary accent, focus, selection
@@ -12,93 +12,93 @@
 /* ===== Light Mode ===== */
 :root {
   /* Primary accent */
-  --color-primary: #5b7fff;
-  --color-primary-hover: #4e73ff;
-  --color-primary-active: #476cff;
-  --color-primary-light: rgba(91, 127, 255, 0.16);
+  --color-primary: #0754ad;
+  --color-primary-hover: #064794;
+  --color-primary-active: #053b7a;
+  --color-primary-light: #ebf2fc;
 
   /* Sidebar brand tints */
-  --color-sidebar-active: rgba(91, 127, 255, 0.14);
+  --color-sidebar-active: #ebf2fc;
 
   /* Focus */
-  --focus-ring: 0 0 0 2px rgba(91, 127, 255, 0.18);
+  --focus-ring: 0 0 0 2px rgba(7, 84, 173, 0.2);
 
   /* Misc brand tints */
-  --brand-tint-02: rgba(91, 127, 255, 0.02);
-  --brand-tint-03: rgba(91, 127, 255, 0.03);
-  --brand-tint-04: rgba(91, 127, 255, 0.04);
-  --brand-tint-06: rgba(91, 127, 255, 0.06);
-  --brand-tint-08: rgba(91, 127, 255, 0.08);
-  --brand-tint-10: rgba(91, 127, 255, 0.1);
-  --brand-tint-12: rgba(91, 127, 255, 0.12);
-  --brand-tint-14: rgba(91, 127, 255, 0.14);
-  --brand-tint-16: rgba(91, 127, 255, 0.16);
-  --brand-tint-20: rgba(91, 127, 255, 0.2);
-  --brand-tint-22: rgba(91, 127, 255, 0.22);
-  --brand-tint-25: rgba(91, 127, 255, 0.25);
-  --brand-tint-35: rgba(91, 127, 255, 0.35);
-  --brand-tint-30: rgba(91, 127, 255, 0.3);
-  --brand-tint-40: rgba(91, 127, 255, 0.4);
-  --brand-tint-45: rgba(91, 127, 255, 0.45);
-  --brand-tint-50: rgba(91, 127, 255, 0.5);
-  --brand-tint-55: rgba(91, 127, 255, 0.55);
+  --brand-tint-02: rgba(7, 84, 173, 0.02);
+  --brand-tint-03: rgba(7, 84, 173, 0.03);
+  --brand-tint-04: rgba(7, 84, 173, 0.04);
+  --brand-tint-06: rgba(7, 84, 173, 0.06);
+  --brand-tint-08: rgba(7, 84, 173, 0.08);
+  --brand-tint-10: rgba(7, 84, 173, 0.1);
+  --brand-tint-12: rgba(7, 84, 173, 0.12);
+  --brand-tint-14: rgba(7, 84, 173, 0.14);
+  --brand-tint-16: rgba(7, 84, 173, 0.16);
+  --brand-tint-20: rgba(7, 84, 173, 0.2);
+  --brand-tint-22: rgba(7, 84, 173, 0.22);
+  --brand-tint-25: rgba(7, 84, 173, 0.25);
+  --brand-tint-35: rgba(7, 84, 173, 0.35);
+  --brand-tint-30: rgba(7, 84, 173, 0.3);
+  --brand-tint-40: rgba(7, 84, 173, 0.4);
+  --brand-tint-45: rgba(7, 84, 173, 0.45);
+  --brand-tint-50: rgba(7, 84, 173, 0.5);
+  --brand-tint-55: rgba(7, 84, 173, 0.55);
 
   /* Secondary accent (cyan) */
-  --color-accent-secondary: rgba(0, 194, 255, 1);
-  --accent-secondary-04: rgba(0, 194, 255, 0.04);
-  --accent-secondary-05: rgba(0, 194, 255, 0.05);
-  --accent-secondary-08: rgba(0, 194, 255, 0.08);
-  --accent-secondary-10: rgba(0, 194, 255, 0.1);
-  --accent-secondary-60: rgba(0, 194, 255, 0.6);
+  --color-accent-secondary: #20c4d4;
+  --accent-secondary-04: rgba(32, 196, 212, 0.04);
+  --accent-secondary-05: rgba(32, 196, 212, 0.05);
+  --accent-secondary-08: rgba(32, 196, 212, 0.08);
+  --accent-secondary-10: rgba(32, 196, 212, 0.1);
+  --accent-secondary-60: rgba(32, 196, 212, 0.6);
 
   /* Skeleton shimmer */
-  --skeleton-mid: rgba(91, 127, 255, 0.06);
+  --skeleton-mid: rgba(7, 84, 173, 0.06);
 
   /* Selection */
-  --selection-bg: rgba(91, 127, 255, 0.22);
+  --selection-bg: rgba(7, 84, 173, 0.16);
 }
 
 /* ===== Dark Mode ===== */
 [data-theme="dark"] {
   /* Primary accent */
-  --color-primary: #7895ff;
-  --color-primary-hover: #8aa3ff;
-  --color-primary-active: #6584f0;
-  --color-primary-light: rgba(120, 149, 255, 0.16);
+  --color-primary: #4f8df9;
+  --color-primary-hover: #6aa0ff;
+  --color-primary-active: #3b7be8;
+  --color-primary-light: rgba(79, 141, 249, 0.16);
 
   /* Sidebar brand tints */
-  --color-sidebar-active: rgba(120, 149, 255, 0.12);
+  --color-sidebar-active: rgba(59, 130, 246, 0.16);
 
   /* Focus */
-  --focus-ring: 0 0 0 2px rgba(120, 149, 255, 0.25);
+  --focus-ring: 0 0 0 2px rgba(59, 130, 246, 0.32);
 
-  --brand-tint-02: rgba(120, 149, 255, 0.02);
-  --brand-tint-03: rgba(120, 149, 255, 0.03);
-  --brand-tint-04: rgba(120, 149, 255, 0.04);
-  --brand-tint-06: rgba(120, 149, 255, 0.06);
-  --brand-tint-08: rgba(120, 149, 255, 0.08);
-  --brand-tint-10: rgba(120, 149, 255, 0.1);
-  --brand-tint-12: rgba(120, 149, 255, 0.12);
-  --brand-tint-14: rgba(120, 149, 255, 0.14);
-  --brand-tint-16: rgba(120, 149, 255, 0.16);
-  --brand-tint-20: rgba(120, 149, 255, 0.2);
-  --brand-tint-22: rgba(120, 149, 255, 0.22);
-  --brand-tint-25: rgba(120, 149, 255, 0.25);
-  --brand-tint-35: rgba(120, 149, 255, 0.35);
-  --brand-tint-30: rgba(120, 149, 255, 0.3);
-  --brand-tint-40: rgba(120, 149, 255, 0.4);
-  --brand-tint-45: rgba(120, 149, 255, 0.45);
-  --brand-tint-50: rgba(120, 149, 255, 0.5);
-  --brand-tint-55: rgba(120, 149, 255, 0.55);
+  --brand-tint-02: rgba(59, 130, 246, 0.02);
+  --brand-tint-03: rgba(59, 130, 246, 0.03);
+  --brand-tint-04: rgba(59, 130, 246, 0.04);
+  --brand-tint-06: rgba(59, 130, 246, 0.06);
+  --brand-tint-08: rgba(59, 130, 246, 0.08);
+  --brand-tint-10: rgba(59, 130, 246, 0.1);
+  --brand-tint-12: rgba(59, 130, 246, 0.12);
+  --brand-tint-14: rgba(59, 130, 246, 0.14);
+  --brand-tint-16: rgba(59, 130, 246, 0.16);
+  --brand-tint-20: rgba(59, 130, 246, 0.2);
+  --brand-tint-22: rgba(59, 130, 246, 0.22);
+  --brand-tint-25: rgba(59, 130, 246, 0.25);
+  --brand-tint-35: rgba(59, 130, 246, 0.35);
+  --brand-tint-30: rgba(59, 130, 246, 0.3);
+  --brand-tint-40: rgba(59, 130, 246, 0.4);
+  --brand-tint-45: rgba(59, 130, 246, 0.45);
+  --brand-tint-50: rgba(59, 130, 246, 0.5);
+  --brand-tint-55: rgba(59, 130, 246, 0.55);
 
-  --color-accent-secondary: rgba(0, 212, 255, 1);
-  --accent-secondary-04: rgba(0, 212, 255, 0.04);
-  --accent-secondary-05: rgba(0, 212, 255, 0.05);
-  --accent-secondary-08: rgba(0, 212, 255, 0.08);
-  --accent-secondary-10: rgba(0, 212, 255, 0.1);
-  --accent-secondary-60: rgba(0, 212, 255, 0.6);
+  --color-accent-secondary: #22d3ee;
+  --accent-secondary-04: rgba(34, 211, 238, 0.04);
+  --accent-secondary-05: rgba(34, 211, 238, 0.05);
+  --accent-secondary-08: rgba(34, 211, 238, 0.08);
+  --accent-secondary-10: rgba(34, 211, 238, 0.1);
+  --accent-secondary-60: rgba(34, 211, 238, 0.6);
 
-  --skeleton-mid: rgba(120, 149, 255, 0.08);
+  --skeleton-mid: rgba(59, 130, 246, 0.1);
 
-  --selection-bg: rgba(120, 149, 255, 0.35);
+  --selection-bg: rgba(59, 130, 246, 0.32);
 }

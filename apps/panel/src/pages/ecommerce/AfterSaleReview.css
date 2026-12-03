@@ -20,7 +20,8 @@
 
 .after-sale-mono {
   font-family: var(--tk-v1-font-mono);
-  font-size: var(--tk-v1-type-supporting);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Table cells do not wrap, so an ellipsis-only field would be squeezed to nothing: it gets a width. */
@@ -43,7 +44,8 @@
   background: none;
   color: inherit;
   font-family: var(--tk-v1-font-mono);
-  font-size: var(--tk-v1-type-supporting);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
   cursor: copy;
 }
 
@@ -327,8 +329,8 @@
 .after-sale-line-copy small,
 .after-sale-order-item-copy small {
   color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-micro);
-  line-height: var(--tk-v1-line-micro);
+  font-size: 13px;
+  line-height: var(--tk-v1-line-supporting);
 }
 
 .after-sale-order-item-price {
@@ -381,7 +383,8 @@
 
 .after-sale-tracking-events time {
   color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-micro);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 
 .after-sale-history-item {
@@ -406,6 +409,7 @@
 .after-sale-history-head span,
 .after-sale-history-head time {
   color: var(--tk-v1-fg-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .after-sale-decision,

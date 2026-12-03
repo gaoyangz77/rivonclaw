@@ -5,14 +5,14 @@
 :is(.tk-v1-page, .tk-v1-modal) .btn {
   height: var(--tk-v1-control-default);
   padding: 0 var(--tk-v1-space-3);
-  border-radius: var(--tk-v1-radius-2);
-  box-shadow: var(--tk-v1-highlight), var(--tk-v1-elevation-1);
+  border-radius: var(--tk-v1-radius-4);
+  box-shadow: var(--tk-v1-elevation-1);
   font-family: var(--tk-v1-font-sans);
   font-size: var(--tk-v1-type-control);
   font-weight: 500;
   line-height: var(--tk-v1-line-control);
   transition:
-    background var(--tk-v1-fast),
+    background-color var(--tk-v1-fast),
     border-color var(--tk-v1-fast),
     box-shadow var(--tk-v1-fast),
     color var(--tk-v1-fast),
@@ -26,32 +26,34 @@
 }
 
 :is(.tk-v1-page, .tk-v1-modal) .btn-primary {
-  border-color: color-mix(in srgb, var(--tk-v1-accent-active) 76%, transparent);
-  background-color: var(--tk-v1-accent);
-  background-image: var(--tk-v1-primary-optical);
-  box-shadow: var(--tk-v1-elevation-1);
+  border-color: var(--tk-v1-accent);
+  background: var(--tk-v1-accent);
+  box-shadow: none;
   color: var(--tk-v1-on-accent);
 }
 
 :is(.tk-v1-page, .tk-v1-modal) .btn-primary:hover:not(:disabled) {
-  border-color: var(--tk-v1-accent-active);
-  background-color: var(--tk-v1-accent-hover);
-  background-image: none;
-  box-shadow: var(--tk-v1-elevation-1);
+  border-color: var(--tk-v1-accent-hover);
+  background: var(--tk-v1-accent-hover);
+  box-shadow: none;
   transform: none;
+}
+
+:is(.tk-v1-page, .tk-v1-modal) .btn-primary:active:not(:disabled) {
+  border-color: var(--tk-v1-accent-active);
+  background: var(--tk-v1-accent-active);
 }
 
 :is(.tk-v1-page, .tk-v1-modal) :is(.btn-secondary, .btn-outline) {
   border-color: var(--tk-v1-border-default);
-  background-color: var(--tk-v1-bg-raised);
-  background-image: var(--tk-v1-control-optical);
+  background: var(--tk-v1-bg-raised);
+  box-shadow: var(--tk-v1-elevation-1);
   color: var(--tk-v1-fg-default);
 }
 
 :is(.tk-v1-page, .tk-v1-modal) :is(.btn-secondary, .btn-outline):hover:not(:disabled) {
   border-color: var(--tk-v1-border-strong);
-  background-color: var(--tk-v1-bg-subtle);
-  background-image: none;
+  background: var(--tk-v1-bg-subtle);
   box-shadow: var(--tk-v1-elevation-1);
   transform: none;
 }
@@ -65,17 +67,23 @@
 
 :is(.tk-v1-page, .tk-v1-modal) :is(.btn-ghost, .btn-invisible):hover:not(:disabled) {
   border-color: transparent;
-  background: color-mix(in srgb, var(--tk-v1-fg-default) 6%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-fg-default) 5%, transparent);
   box-shadow: none;
   color: var(--tk-v1-fg-default);
   transform: none;
 }
 
 :is(.tk-v1-page, .tk-v1-modal) .btn-danger {
-  border-color: color-mix(in srgb, var(--tk-v1-danger) 30%, var(--tk-v1-border-default));
-  background: color-mix(in srgb, var(--tk-v1-danger) 8%, var(--tk-v1-bg-surface));
-  box-shadow: var(--tk-v1-highlight);
+  border-color: color-mix(in srgb, var(--tk-v1-danger) 28%, transparent);
+  background: var(--tk-v1-danger-soft);
+  box-shadow: none;
   color: var(--tk-v1-danger);
+}
+
+:is(.tk-v1-page, .tk-v1-modal) .btn-danger:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--tk-v1-danger) 42%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-danger) 14%, var(--tk-v1-bg-surface));
+  box-shadow: none;
 }
 
 :is(.tk-v1-page, .tk-v1-modal) .btn:focus-visible {
@@ -98,11 +106,11 @@
 :is(.tk-v1-page, .tk-v1-modal) :is(.form-input, .input-full, .ads-search-input) {
   min-height: var(--tk-v1-control-default);
   border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-2);
-  background: var(--tk-v1-control-optical);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-raised);
   box-shadow: none;
   color: var(--tk-v1-fg-default);
-  font: 400 var(--tk-v1-type-control) / 1 var(--tk-v1-font-sans);
+  font: 400 var(--tk-v1-type-control) / 1.2 var(--tk-v1-font-sans);
 }
 
 :is(.tk-v1-page, .tk-v1-modal) :is(.form-input, .input-full, .ads-search-input):focus {
@@ -122,7 +130,7 @@
     .custom-select-search
   ) {
   border-color: var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-4);
   background-color: var(--tk-v1-bg-raised);
   color: var(--tk-v1-fg-default);
   font-family: var(--tk-v1-font-sans);
@@ -157,7 +165,7 @@
   padding: 0 var(--tk-v1-space-2);
   margin-inline: calc(0px - var(--tk-v1-space-2));
   border: 1px solid transparent;
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-3);
   background: transparent;
   color: var(--tk-v1-fg-default);
   font: inherit;
@@ -190,17 +198,17 @@
 
 @media (max-width: 900px) {
   :root {
-    --tk-v1-shell-content-top: 24px;
-    --tk-v1-shell-content-inline: 24px;
-    --tk-v1-shell-content-bottom: 32px;
+    --tk-v1-shell-content-top: 16px;
+    --tk-v1-shell-content-inline: 16px;
+    --tk-v1-shell-content-bottom: 20px;
   }
 }
 
 @media (max-width: 640px) {
   :root {
-    --tk-v1-shell-content-top: 16px;
-    --tk-v1-shell-content-inline: 16px;
-    --tk-v1-shell-content-bottom: 24px;
+    --tk-v1-shell-content-top: 12px;
+    --tk-v1-shell-content-inline: 12px;
+    --tk-v1-shell-content-bottom: 16px;
   }
 
   .tk-v1-page > header.tk-v1-page-header {
@@ -216,7 +224,7 @@
 }
 
 .tk-v1-button {
-  --_tk-button-bg: var(--tk-v1-surface-optical);
+  --_tk-button-bg: var(--tk-v1-bg-raised);
   --_tk-button-border: var(--tk-v1-border-default);
   --_tk-button-fg: var(--tk-v1-fg-default);
   appearance: none;
@@ -224,22 +232,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   min-width: 0;
   border: 1px solid var(--_tk-button-border);
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-4);
   background: var(--_tk-button-bg);
-  background-color: var(--tk-v1-bg-raised);
-  box-shadow: var(--tk-v1-highlight), var(--tk-v1-elevation-1);
+  box-shadow: var(--tk-v1-elevation-1);
   color: var(--_tk-button-fg);
   font-family: var(--tk-v1-font-sans);
-  font-size: 13px;
+  font-size: var(--tk-v1-type-control);
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background var(--tk-v1-fast),
+    background-color var(--tk-v1-fast),
     border-color var(--tk-v1-fast),
     box-shadow var(--tk-v1-fast),
     color var(--tk-v1-fast),
@@ -247,8 +254,7 @@
 }
 
 .tk-v1-button-secondary {
-  background-color: var(--tk-v1-bg-raised);
-  background-image: var(--tk-v1-surface-optical);
+  background: var(--tk-v1-bg-raised);
 }
 
 .tk-v1-button:hover:not(:disabled) {
@@ -259,7 +265,7 @@
 }
 
 .tk-v1-button:active:not(:disabled) {
-  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--tk-v1-fg-default) 13%, transparent);
+  box-shadow: none;
   transform: none;
 }
 
@@ -280,18 +286,18 @@
 .tk-v1-button-sm {
   height: var(--tk-v1-control-compact);
   padding: 0 10px;
-  font-size: 12px;
+  font-size: var(--tk-v1-type-supporting);
 }
 
 .tk-v1-button-md {
   height: var(--tk-v1-control-default);
-  padding: 0 13px;
+  padding: 0 14px;
 }
 
 .tk-v1-button-lg {
   height: var(--tk-v1-control-prominent);
-  padding: 0 17px;
-  font-size: 14px;
+  padding: 0 18px;
+  font-size: var(--tk-v1-type-body);
 }
 
 .tk-v1-icon-button {
@@ -314,18 +320,23 @@
 }
 
 .tk-v1-button-primary {
-  --_tk-button-bg: var(--tk-v1-primary-optical);
-  --_tk-button-border: color-mix(in srgb, var(--tk-v1-accent-active) 76%, transparent);
+  --_tk-button-bg: var(--tk-v1-accent);
+  --_tk-button-border: var(--tk-v1-accent);
   --_tk-button-fg: var(--tk-v1-on-accent);
-  background-color: var(--tk-v1-accent);
-  background-image: var(--tk-v1-primary-optical);
-  box-shadow: var(--tk-v1-elevation-1);
+  background: var(--tk-v1-accent);
+  box-shadow: none;
 }
 
 .tk-v1-button-primary:hover:not(:disabled) {
-  border-color: var(--tk-v1-accent-active);
+  border-color: var(--tk-v1-accent-hover);
   background: var(--tk-v1-accent-hover);
-  box-shadow: var(--tk-v1-elevation-1);
+  box-shadow: none;
+}
+
+.tk-v1-button-primary:active:not(:disabled) {
+  border-color: var(--tk-v1-accent-active);
+  background: var(--tk-v1-accent-active);
+  box-shadow: none;
 }
 
 .tk-v1-button-ghost {
@@ -333,23 +344,28 @@
   --_tk-button-border: transparent;
   --_tk-button-fg: var(--tk-v1-fg-secondary);
   box-shadow: none;
-  background-color: transparent;
-  background-image: none;
+  background: transparent;
 }
 
 .tk-v1-button-ghost:hover:not(:disabled) {
   border-color: transparent;
-  background: color-mix(in srgb, var(--tk-v1-fg-default) 6%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-fg-default) 5%, transparent);
   box-shadow: none;
   color: var(--tk-v1-fg-default);
 }
 
 .tk-v1-button-danger {
-  --_tk-button-bg: color-mix(in srgb, var(--tk-v1-danger) 8%, var(--tk-v1-bg-surface));
-  --_tk-button-border: color-mix(in srgb, var(--tk-v1-danger) 30%, var(--tk-v1-border-default));
+  --_tk-button-bg: var(--tk-v1-danger-soft);
+  --_tk-button-border: color-mix(in srgb, var(--tk-v1-danger) 28%, transparent);
   --_tk-button-fg: var(--tk-v1-danger);
-  box-shadow: var(--tk-v1-highlight);
-  background-image: none;
+  box-shadow: none;
+  background: var(--tk-v1-danger-soft);
+}
+
+.tk-v1-button-danger:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--tk-v1-danger) 42%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-danger) 14%, var(--tk-v1-bg-surface));
+  box-shadow: none;
 }
 
 .tk-v1-spinner {
@@ -369,9 +385,9 @@
   min-width: 0;
   padding: var(--tk-v1-space-2);
   border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-3);
+  border-radius: var(--tk-v1-radius-4);
   background: var(--tk-v1-bg-raised);
-  box-shadow: var(--tk-v1-highlight);
+  box-shadow: none;
   transition:
     border-color var(--tk-v1-fast),
     box-shadow var(--tk-v1-fast);
@@ -390,7 +406,7 @@
   padding: 7px 8px;
   resize: vertical;
   border: 0;
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-3);
   outline: 0;
   background: transparent;
   box-shadow: none;
@@ -450,40 +466,47 @@
 
 .tk-v1-badge {
   --_tk-badge-color: var(--tk-v1-fg-secondary);
+  --_tk-badge-bg: var(--tk-v1-neutral-soft);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 22px;
+  min-height: 24px;
   padding: 2px 8px;
-  border: 1px solid color-mix(in srgb, var(--_tk-badge-color) 20%, transparent);
-  border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--_tk-badge-color) 8%, transparent);
+  border: 1px solid transparent;
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--_tk-badge-bg);
   color: var(--_tk-badge-color);
   font-family: var(--tk-v1-font-sans);
-  font-size: 11px;
+  font-size: var(--tk-v1-type-supporting);
   font-weight: 500;
-  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
   white-space: nowrap;
 }
 
 .tk-v1-badge-accent {
-  --_tk-badge-color: var(--tk-v1-accent-text);
+  --_tk-badge-color: var(--tk-v1-ai-teal);
+  --_tk-badge-bg: var(--tk-v1-ai-teal-soft);
 }
 
 .tk-v1-badge-info {
   --_tk-badge-color: var(--tk-v1-info);
+  --_tk-badge-bg: var(--tk-v1-info-soft);
 }
 
 .tk-v1-badge-success {
   --_tk-badge-color: var(--tk-v1-success);
+  --_tk-badge-bg: var(--tk-v1-success-soft);
 }
 
 .tk-v1-badge-warning {
   --_tk-badge-color: var(--tk-v1-warning);
+  --_tk-badge-bg: var(--tk-v1-warning-soft);
 }
 
 .tk-v1-badge-danger {
   --_tk-badge-color: var(--tk-v1-danger);
+  --_tk-badge-bg: var(--tk-v1-danger-soft);
 }
 
 /* Legacy badge adoption bridge -----------------------------------------------
@@ -493,37 +516,43 @@
    paint. `active` marks an enabled/authorized state, which TkBadge calls success. */
 :where(.tk-v1-page, .tk-v1-modal) .badge {
   --_tk-badge-color: var(--tk-v1-fg-secondary);
+  --_tk-badge-bg: var(--tk-v1-neutral-soft);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 22px;
+  min-height: 24px;
   padding: 2px 8px;
-  border: 1px solid color-mix(in srgb, var(--_tk-badge-color) 20%, transparent);
-  border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--_tk-badge-color) 8%, transparent);
+  border: 1px solid transparent;
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--_tk-badge-bg);
   color: var(--_tk-badge-color);
   font-family: var(--tk-v1-font-sans);
-  font-size: 11px;
+  font-size: var(--tk-v1-type-supporting);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   letter-spacing: normal;
-  line-height: 1;
+  line-height: 18px;
   white-space: nowrap;
 }
 
 :where(.tk-v1-page, .tk-v1-modal) .badge:is(.badge-success, .badge-active) {
   --_tk-badge-color: var(--tk-v1-success);
+  --_tk-badge-bg: var(--tk-v1-success-soft);
 }
 
 :where(.tk-v1-page, .tk-v1-modal) .badge.badge-info {
   --_tk-badge-color: var(--tk-v1-info);
+  --_tk-badge-bg: var(--tk-v1-info-soft);
 }
 
 :where(.tk-v1-page, .tk-v1-modal) .badge.badge-warning {
   --_tk-badge-color: var(--tk-v1-warning);
+  --_tk-badge-bg: var(--tk-v1-warning-soft);
 }
 
 :where(.tk-v1-page, .tk-v1-modal) .badge.badge-danger {
   --_tk-badge-color: var(--tk-v1-danger);
+  --_tk-badge-bg: var(--tk-v1-danger-soft);
 }
 
 :where(.tk-v1-page, .tk-v1-modal)
@@ -535,14 +564,14 @@
     .badge-danger,
     .badge-muted
   ) {
-  border-color: color-mix(in srgb, var(--_tk-badge-color) 20%, transparent);
-  background: color-mix(in srgb, var(--_tk-badge-color) 8%, transparent);
+  border-color: transparent;
+  background: var(--_tk-badge-bg);
   color: var(--_tk-badge-color);
 }
 
 .tk-v1-badge-dot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: currentColor;
 }
@@ -556,9 +585,9 @@
 
 .tk-v1-label {
   color: var(--tk-v1-fg-default);
-  font-size: 12px;
+  font-size: var(--tk-v1-type-control);
   font-weight: 500;
-  line-height: 1.35;
+  line-height: var(--tk-v1-line-control);
 }
 
 .tk-v1-label-hidden {
@@ -577,14 +606,16 @@
   min-width: 0;
   height: var(--tk-v1-control-default);
   border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-2);
-  background: var(--tk-v1-control-optical);
-  box-shadow:
-    var(--tk-v1-highlight),
-    inset 0 1px 2px color-mix(in srgb, var(--tk-v1-fg-default) 5%, transparent);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-raised);
+  box-shadow: none;
   transition:
     border-color var(--tk-v1-fast),
     box-shadow var(--tk-v1-fast);
+}
+
+.tk-v1-input-shell:hover:not(:has(.tk-v1-input:disabled)) {
+  border-color: var(--tk-v1-border-strong);
 }
 
 .tk-v1-input-shell:focus-within {
@@ -609,7 +640,7 @@
   outline: 0;
   background: transparent;
   color: var(--tk-v1-fg-default);
-  font: 400 13px/1 var(--tk-v1-font-sans);
+  font: 400 var(--tk-v1-type-control) / 1.2 var(--tk-v1-font-sans);
 }
 
 .tk-v1-input::placeholder {
@@ -625,10 +656,10 @@
 }
 
 .tk-v1-field-support {
-  min-height: 16px;
+  min-height: 18px;
   color: var(--tk-v1-fg-muted);
-  font-size: 11px;
-  line-height: 1.45;
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
 }
 
 .tk-v1-form-stack {
@@ -680,22 +711,54 @@
   gap: var(--tk-v1-space-3);
 }
 
+.tk-v1-select-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
 .tk-v1-select {
+  appearance: none;
+  -webkit-appearance: none;
   width: 100%;
   height: var(--tk-v1-control-default);
   padding: 0 34px 0 10px;
   border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-4);
   outline: 0;
-  background: var(--tk-v1-control-optical);
+  background: var(--tk-v1-bg-raised);
   box-shadow: none;
   color: var(--tk-v1-fg-default);
-  font: 400 13px/1 var(--tk-v1-font-sans);
+  font: 400 var(--tk-v1-type-control) / 1.2 var(--tk-v1-font-sans);
+  cursor: pointer;
+  transition:
+    border-color var(--tk-v1-fast),
+    box-shadow var(--tk-v1-fast);
+}
+
+.tk-v1-select:hover:not(:disabled) {
+  border-color: var(--tk-v1-border-strong);
 }
 
 .tk-v1-select:focus-visible {
   border-color: var(--tk-v1-accent);
   box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-select-chevron {
+  position: absolute;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tk-v1-fg-muted);
+  pointer-events: none;
+}
+
+.tk-v1-select:disabled + .tk-v1-select-chevron {
+  color: var(--tk-v1-fg-disabled);
 }
 
 .tk-v1-select:disabled,
@@ -713,18 +776,18 @@
 
 .custom-select:is(.tk-v1-select-root, .tk-v1-choice-select-control) .custom-select-trigger {
   min-height: var(--tk-v1-control-default);
-  padding: 7px 10px;
+  padding: 6px 10px;
   border-color: var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-2);
-  background: var(--tk-v1-control-optical);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-raised);
   box-shadow: none;
   color: var(--tk-v1-fg-default);
-  font: 400 13px/1.2 var(--tk-v1-font-sans);
+  font: 400 var(--tk-v1-type-control) / 1.2 var(--tk-v1-font-sans);
 }
 
 .custom-select.tk-v1-select-compact .custom-select-trigger {
   min-height: var(--tk-v1-control-compact);
-  padding: 4px 7px;
+  padding: 4px 8px;
   font-size: var(--tk-v1-type-supporting);
 }
 
@@ -744,8 +807,8 @@
 
 .custom-select.tk-v1-select-ghost .custom-select-trigger:focus-visible {
   border-color: transparent;
-  background: color-mix(in srgb, var(--tk-v1-accent) 7%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tk-v1-accent) 48%, transparent);
+  background: var(--tk-v1-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tk-v1-accent) 44%, transparent);
   color: var(--tk-v1-fg-default);
 }
 
@@ -769,16 +832,18 @@
 }
 
 .custom-select:is(.tk-v1-select-root, .tk-v1-choice-select-control) .custom-select-chevron {
+  display: inline-flex;
+  align-items: center;
   color: var(--tk-v1-fg-muted);
-  font-size: 9px;
+  font-size: var(--tk-v1-type-supporting);
 }
 
 .custom-select-dropdown:is(.tk-v1-select-dropdown, .tk-v1-choice-select-control) {
   z-index: var(--tk-v1-z-popover);
   border-color: var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-3);
+  border-radius: var(--tk-v1-radius-4);
   background: var(--tk-v1-bg-raised);
-  box-shadow: var(--tk-v1-highlight), var(--tk-v1-elevation-2);
+  box-shadow: var(--tk-v1-elevation-2);
   font-family: var(--tk-v1-font-sans);
 }
 
@@ -786,21 +851,28 @@
   .custom-select-option {
   border-bottom-color: var(--tk-v1-border-subtle);
   color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-control);
 }
 
 .custom-select-dropdown:is(.tk-v1-select-dropdown, .tk-v1-choice-select-control)
-  .custom-select-option:hover {
-  background: color-mix(in srgb, var(--tk-v1-accent) 7%, var(--tk-v1-bg-raised));
+  .custom-select-option:hover,
+.custom-select-dropdown:is(.tk-v1-select-dropdown, .tk-v1-choice-select-control)
+  .custom-select-option[data-highlighted] {
+  background: var(--tk-v1-bg-subtle);
 }
 
 .custom-select-dropdown:is(.tk-v1-select-dropdown, .tk-v1-choice-select-control)
-  .custom-select-option[data-selected] {
-  background: color-mix(in srgb, var(--tk-v1-accent) 11%, var(--tk-v1-bg-raised));
+  .custom-select-option[data-selected],
+.custom-select-dropdown:is(.tk-v1-select-dropdown, .tk-v1-choice-select-control)
+  .custom-select-option[data-state="checked"] {
+  background: var(--tk-v1-accent-soft);
+  color: var(--tk-v1-accent-text);
 }
 
 .custom-select-dropdown:is(.tk-v1-select-dropdown, .tk-v1-choice-select-control)
   .custom-select-option-desc {
   color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
 }
 
 .custom-select-dropdown:is(.tk-v1-select-dropdown, .tk-v1-choice-select-control)
@@ -813,10 +885,10 @@
   .custom-select-search {
   height: var(--tk-v1-control-default);
   border-color: var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-2);
-  background: var(--tk-v1-control-optical);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-raised);
   color: var(--tk-v1-fg-default);
-  font: 400 var(--tk-v1-type-control) / 1 var(--tk-v1-font-sans);
+  font: 400 var(--tk-v1-type-control) / 1.2 var(--tk-v1-font-sans);
 }
 
 .custom-select-dropdown:is(.tk-v1-select-dropdown, .tk-v1-choice-select-control)
@@ -828,24 +900,27 @@
 .custom-select:is(.tk-v1-select-root, .tk-v1-choice-select-control) .custom-select-badge,
 .custom-select-dropdown:is(.tk-v1-select-dropdown, .tk-v1-choice-select-control)
   .custom-select-badge {
-  border-color: color-mix(in srgb, currentColor 22%, transparent);
-  background: color-mix(in srgb, currentColor 8%, transparent);
+  border-color: transparent;
+  background: var(--tk-v1-neutral-soft);
 }
 
 .custom-select:is(.tk-v1-select-root, .tk-v1-choice-select-control) .custom-select-badge.success,
 .custom-select-dropdown:is(.tk-v1-select-dropdown, .tk-v1-choice-select-control)
   .custom-select-badge.success {
+  background: var(--tk-v1-success-soft);
   color: var(--tk-v1-success);
 }
 
 .custom-select:is(.tk-v1-select-root, .tk-v1-choice-select-control) .custom-select-badge.warning,
 .custom-select-dropdown:is(.tk-v1-select-dropdown, .tk-v1-choice-select-control)
   .custom-select-badge.warning {
+  background: var(--tk-v1-warning-soft);
   color: var(--tk-v1-warning);
 }
 
 .custom-select:is(.tk-v1-select-root, .tk-v1-choice-select-control) .custom-select-badge.info,
 .custom-select-dropdown:is(.tk-v1-select-dropdown, .tk-v1-choice-select-control)
   .custom-select-badge.info {
+  background: var(--tk-v1-info-soft);
   color: var(--tk-v1-info);
 }

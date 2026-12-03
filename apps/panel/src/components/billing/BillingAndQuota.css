@@ -95,7 +95,7 @@
 }
 
 .billing-meta-item {
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-3);
   background: var(--tk-v1-bg-subtle);
   padding: 10px 12px;
   min-width: 0;
@@ -129,7 +129,7 @@
 
 .billing-renewal-warning {
   margin-top: 12px;
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-3);
   background: color-mix(in srgb, var(--tk-v1-warning) 11%, transparent);
   color: var(--color-text);
   padding: 10px 12px;
@@ -183,7 +183,7 @@
 }
 
 .billing-usage-card {
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-3);
   background: var(--tk-v1-bg-subtle);
   padding: 12px;
 }
@@ -356,7 +356,7 @@
 }
 
 .service-checkout-summary > div {
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-3);
   background: var(--tk-v1-bg-subtle);
   padding: 12px;
   min-width: 0;
@@ -552,7 +552,7 @@
   min-height: 42px;
   padding: 8px 9px 8px 11px;
   border: 0;
-  border-radius: var(--tk-v1-radius-3);
+  border-radius: var(--tk-v1-radius-4);
   background: var(--tk-v1-bg-subtle);
   font-size: 13px;
 }
@@ -635,7 +635,7 @@
   justify-content: space-between;
   gap: 14px;
   margin-top: 4px;
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-3);
   background: color-mix(in srgb, var(--tk-v1-danger) 8%, transparent);
   padding: 12px;
 }
@@ -646,7 +646,7 @@
   justify-content: space-between;
   gap: 14px;
   margin-top: 4px;
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-3);
   background: color-mix(in srgb, var(--tk-v1-accent) 8%, transparent);
   padding: 12px;
 }
@@ -679,7 +679,7 @@
 }
 
 .billing-empty {
-  border-radius: var(--tk-v1-radius-2);
+  border-radius: var(--tk-v1-radius-3);
   padding: 14px;
   color: var(--color-text-secondary);
   background: var(--color-bg-alt);

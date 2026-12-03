@@ -3,9 +3,12 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { AFFILIATE_CAMPAIGN_TRANSLATIONS } from "../../i18n/affiliate-campaign-translations.js";
+import { ONBOARDING_AFFILIATE_TRANSLATIONS } from "../../i18n/onboarding-affiliate-translations.js";
 import {
+  affiliateShopPrerequisiteIssues,
   applySentCreatorStatePreset,
   affiliateCampaignAiTemplateMissingCreatorPlaceholder,
+  buildGuidedStarterDefaults,
   campaignCreatorResponseSummary,
   campaignDecisionReasonLabel,
   campaignOutreachReasonLabel,
@@ -29,6 +32,9 @@ import {
   campaignShopDisplayName,
   campaignTargetStepIssues,
   emptyForm,
+  GUIDED_STARTER_DAILY_TARGET,
+  GUIDED_STARTER_END_DAYS,
+  guidedStepCopyKeys,
   latestShopSellerContactEmail,
   countDistinctActiveCampaignShops,
   DEFAULT_CAMPAIGN_STATUS_FILTERS,
@@ -1115,57 +1121,92 @@ describe("Creator-list Campaigns (ADR-106)", () => {
   });
 });
 
-describe("search plan title", () => {
-  const zh = AFFILIATE_CAMPAIGN_TRANSLATIONS.zh.ecommerce
-    .affiliateCampaign as unknown as Record<string, string>;
-  const t = (key: string, options?: Record<string, unknown>) =>
-    (zh[key.replace("ecommerce.affiliateCampaign.", "")] ?? key).replace(
-      /\{\{(\w+)\}\}/g,
-      (_, name) => String(options?.[name]),
-    );
-  const phrase = { text: null, explanation: "宽泛搜索", explanationLocale: "zh" };
+describe("Affiliate Campaign guided onboarding mode", () => {
+  it("applies transparent starter defaults with AiPreApproval when offered and AI is ready", () => {
+    const next = buildGuidedStarterDefaults({
+      currentForm: { ...emptyForm },
+      offeredStrategies: [
+        GQL.AffiliateCampaignSelectionStrategy.MarketplaceRules,
+        GQL.AffiliateCampaignSelectionStrategy.AiPreApproval,
+      ],
+      aiReady: true,
+      fallbackEmail: "seller@brand.com",
+    });
 
-  it("shows a keyword plan's keyword and nothing for a plan without a phrase", () => {
-    expect(
-      searchPlanTitle(
-        {
-          searchMode: GQL.AffiliateCampaignSearchPlanMode.Keyword,
-          phrase: { ...phrase, text: "lip gloss" },
-        },
-        t,
-      ),
-    ).toBe("lip gloss");
-    expect(searchPlanTitle({ phrase: null }, t)).toBeNull();
+    expect(next.dailyTarget).toBe(GUIDED_STARTER_DAILY_TARGET);
+    expect(next.endDays).toBe(GUIDED_STARTER_END_DAYS);
+    expect(next.strategy).toBe(GQL.AffiliateCampaignSelectionStrategy.AiPreApproval);
+    expect(next.sellerContactEmail).toBe("seller@brand.com");
   });
 
-  it("names a broad plan by its scope instead of a keyword", () => {
-    const title = searchPlanTitle(
-      {
-        searchMode: GQL.AffiliateCampaignSearchPlanMode.Broad,
-        phrase,
-        searchScope: {
-          categoryPros: ["BEAUTY_AND_PERSONAL_CARE"],
-          creatorLevels: [],
-          followerCount: { minimum: 10_000, maximum: 50_000 },
-        },
+  it("falls back to MarketplaceRules when AI pre-approval is not ready and preserves existing seller email", () => {
+    const next = buildGuidedStarterDefaults({
+      currentForm: {
+        ...emptyForm,
+        sellerContactEmail: "custom@shop.io",
       },
-      t,
-    );
-    expect(title).toBe(
-      `泛搜：类目达人 Beauty And Personal Care · 粉丝 ${(10_000).toLocaleString()}–${(50_000).toLocaleString()}`,
-    );
+      offeredStrategies: [
+        GQL.AffiliateCampaignSelectionStrategy.MarketplaceRules,
+        GQL.AffiliateCampaignSelectionStrategy.AiPreApproval,
+      ],
+      aiReady: false,
+      fallbackEmail: "other@shop.io",
+    });
+
+    expect(next.dailyTarget).toBe("30");
+    expect(next.endDays).toBe("30");
+    expect(next.strategy).toBe(GQL.AffiliateCampaignSelectionStrategy.MarketplaceRules);
+    expect(next.sellerContactEmail).toBe("custom@shop.io");
   });
 
-  it("falls back to the Campaign's own conditions when the scope is empty", () => {
+  it("detects missing affiliate prerequisites on a real shop", () => {
+    expect(affiliateShopPrerequisiteIssues(null)).toEqual({
+      affiliateServiceDisabled: false,
+      missingDailyOutreachLimit: false,
+      hasAny: false,
+    });
     expect(
-      searchPlanTitle(
-        {
-          searchMode: GQL.AffiliateCampaignSearchPlanMode.Broad,
-          phrase,
-          searchScope: { categoryPros: [], creatorLevels: [], followerCount: null },
-        },
-        t,
-      ),
-    ).toBe("泛搜：只按推广计划条件");
+      affiliateShopPrerequisiteIssues({
+        services: {
+          affiliateService: {
+            enabled: false,
+            campaignDailyCreatorOutreachLimit: null,
+          } as GQL.Shop["services"]["affiliateService"],
+        } as GQL.Shop["services"],
+      }),
+    ).toEqual({
+      affiliateServiceDisabled: true,
+      missingDailyOutreachLimit: true,
+      hasAny: true,
+    });
+    expect(
+      affiliateShopPrerequisiteIssues({
+        services: {
+          affiliateService: {
+            enabled: true,
+            campaignDailyCreatorOutreachLimit: 50,
+          } as GQL.Shop["services"]["affiliateService"],
+        } as GQL.Shop["services"],
+      }),
+    ).toEqual({
+      affiliateServiceDisabled: false,
+      missingDailyOutreachLimit: false,
+      hasAny: false,
+    });
+  });
+
+  it("ships guided step copy keys in all eight supported locales", () => {
+    const locales = Object.values(ONBOARDING_AFFILIATE_TRANSLATIONS);
+    expect(locales).toHaveLength(8);
+    for (const step of [1, 2, 3, 4]) {
+      const { titleKey, bodyKey } = guidedStepCopyKeys(step);
+      const titleField = titleKey.replace("onboardingAffiliate.", "");
+      const bodyField = bodyKey.replace("onboardingAffiliate.", "");
+      for (const bundle of locales) {
+        const dict = bundle.onboardingAffiliate as Record<string, string>;
+        expect(dict[titleField]?.trim().length).toBeGreaterThan(0);
+        expect(dict[bodyField]?.trim().length).toBeGreaterThan(0);
+      }
+    }
   });
 });

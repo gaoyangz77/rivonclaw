@@ -1,5 +1,6 @@
-/* Design System v1 — high-density operations page. Flat surfaces: hairline
-   border plus the light surface elevation, no decorative hero treatment. */
+/* Design System v1 — high-density operations page pilot.
+   The page keeps optical depth through edge light and compact elevation, while
+   removing the decorative hero treatment and oversized soft geometry. */
 .tk-v1-workbench {
   --affiliate-shell-gap: var(--tk-v1-space-3);
   --affiliate-panel-radius: var(--tk-v1-radius-4);
@@ -9,6 +10,17 @@
 
 .affiliate-page-shell.tk-v1-workbench::before {
   display: none;
+}
+
+.affiliate-page-shell.tk-v1-workbench .affiliate-page-hero {
+  min-height: 74px;
+  gap: var(--tk-v1-space-5);
+  overflow: visible;
+  padding: 16px 20px;
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  box-shadow: none;
 }
 
 .affiliate-page-shell.tk-v1-workbench .affiliate-page-hero::before,
@@ -21,24 +33,31 @@
   gap: 2px;
 }
 
+.affiliate-page-shell.tk-v1-workbench .affiliate-page-hero h1 {
+  margin: 0;
+  color: var(--tk-v1-fg-default);
+  font: 600 20px/1.25 var(--tk-v1-font-sans);
+  letter-spacing: -0.015em;
+}
+
 .tk-v1-workbench .affiliate-page-header-actions {
   flex: 1 1 auto;
 }
 
 .affiliate-page-shell.tk-v1-workbench .affiliate-workbench-panel {
   overflow: hidden;
-  border: 1px solid var(--tk-v1-border-default);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-4);
   background: var(--tk-v1-bg-surface);
-  box-shadow: var(--tk-v1-elevation-surface);
+  box-shadow: none;
 }
 
 .affiliate-page-shell.tk-v1-workbench .affiliate-workbench-panel-head {
   align-items: flex-end;
   gap: var(--tk-v1-space-4);
-  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
+  padding: 14px 16px;
   border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: transparent;
+  background: var(--tk-v1-bg-subtle);
 }
 
 .tk-v1-workbench .affiliate-agent-workspace-controls .affiliate-attention-toolbar {
@@ -65,6 +84,12 @@
 
 .tk-v1-workbench .tk-v1-field {
   gap: 5px;
+}
+
+.tk-v1-workbench .tk-v1-label {
+  color: var(--tk-v1-fg-muted);
+  font: 600 var(--tk-v1-type-micro) / var(--tk-v1-line-micro) var(--tk-v1-font-mono);
+  letter-spacing: 0.045em;
 }
 
 .tk-v1-workbench .affiliate-attention-search-field .tk-v1-input-shell,
@@ -99,28 +124,37 @@
   height: 34px;
   padding: 0 12px;
   border-bottom: 1px solid var(--tk-v1-border-default);
-  background: var(--tk-v1-bg-subtle);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 78%, transparent);
   color: var(--tk-v1-fg-muted);
-  font: 500 var(--tk-v1-type-supporting) / 1 var(--tk-v1-font-sans);
+  font: 600 var(--tk-v1-type-micro) / 1 var(--tk-v1-font-mono);
+  letter-spacing: 0.075em;
 }
 
 .tk-v1-workbench .affiliate-agent-work-table-row {
   height: 60px;
-  transition: background var(--tk-v1-fast);
+  transition:
+    background var(--tk-v1-fast),
+    box-shadow var(--tk-v1-fast);
 }
 
 .tk-v1-workbench .affiliate-agent-work-table-row + .affiliate-agent-work-table-row td {
   border-top: 1px solid var(--tk-v1-border-subtle);
 }
 
+.tk-v1-workbench .affiliate-agent-work-table-row:hover {
+  background: color-mix(in srgb, var(--tk-v1-accent) 4.5%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--tk-v1-accent) 64%, transparent);
+}
+
 .tk-v1-workbench .affiliate-agent-work-table-row:focus-visible {
-  box-shadow: var(--tk-v1-focus);
+  background: color-mix(in srgb, var(--tk-v1-accent) 6%, transparent);
+  box-shadow: inset 3px 0 0 var(--tk-v1-accent);
 }
 
 .tk-v1-workbench .affiliate-agent-work-table td {
   padding: 7px 12px;
   color: var(--tk-v1-fg-secondary);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .tk-v1-workbench
@@ -147,19 +181,21 @@
 
 .tk-v1-workbench .affiliate-agent-work-table-time time,
 .tk-v1-workbench .affiliate-agent-work-creator-metric-grid strong {
+  font-family: var(--tk-v1-font-mono);
   font-variant-numeric: tabular-nums;
 }
 
 .tk-v1-workbench .affiliate-agent-work-table-time time strong {
-  color: var(--tk-v1-fg-default);
-  font-size: var(--tk-v1-type-body);
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .tk-v1-workbench .affiliate-agent-work-table-avatar {
   width: 30px;
   height: 30px;
   border: 1px solid var(--tk-v1-border-default);
+  box-shadow: var(--tk-v1-highlight);
 }
 
 .tk-v1-workbench .affiliate-agent-work-table-creator-button:focus-visible {
@@ -174,21 +210,19 @@
 
 .tk-v1-workbench .affiliate-agent-work-table-type > span,
 .tk-v1-workbench .affiliate-agent-work-table-action {
-  min-height: 24px;
-  padding: 2px var(--tk-v1-space-2);
-  border-color: transparent;
+  min-height: 22px;
+  padding: 3px 7px;
   border-radius: var(--tk-v1-radius-2);
-  font-size: var(--tk-v1-type-supporting);
-  font-weight: 500;
+  font-size: var(--tk-v1-type-micro);
+  font-weight: 600;
 }
 
 .tk-v1-workbench .affiliate-kind-badge {
-  border-color: transparent;
   border-radius: var(--tk-v1-radius-full);
-  font-family: var(--tk-v1-font-sans);
-  font-size: var(--tk-v1-type-supporting);
-  font-weight: 500;
-  letter-spacing: 0;
+  font-family: var(--tk-v1-font-mono);
+  font-size: var(--tk-v1-type-micro);
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 .tk-v1-workbench .affiliate-workbench-entity-table-frame {
@@ -207,19 +241,27 @@
 }
 
 /* Reserve readable identity/status cells; Creator performance uses the remaining width. */
-.tk-v1-workbench :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected) .affiliate-workbench-col-time {
+.tk-v1-workbench
+  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
+  .affiliate-workbench-col-time {
   width: 80px;
 }
 
-.tk-v1-workbench :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected) .affiliate-workbench-col-creator {
+.tk-v1-workbench
+  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
+  .affiliate-workbench-col-creator {
   width: 148px;
 }
 
-.tk-v1-workbench :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected) .affiliate-workbench-col-tags {
+.tk-v1-workbench
+  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
+  .affiliate-workbench-col-tags {
   width: 100px;
 }
 
-.tk-v1-workbench :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected) .affiliate-workbench-col-shop {
+.tk-v1-workbench
+  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
+  .affiliate-workbench-col-shop {
   width: 80px;
 }
 
@@ -351,6 +393,7 @@
   border: 1px solid var(--tk-v1-border-default);
   border-radius: var(--tk-v1-radius-full);
   object-fit: cover;
+  box-shadow: var(--tk-v1-highlight);
 }
 
 .tk-v1-workbench .affiliate-escalation-table-avatar-fallback {
@@ -358,7 +401,7 @@
   place-items: center;
   background: var(--tk-v1-bg-subtle);
   color: var(--tk-v1-accent-text);
-  font: 600 var(--tk-v1-type-supporting) / 1 var(--tk-v1-font-sans);
+  font: 600 var(--tk-v1-type-supporting) / 1 var(--tk-v1-font-mono);
 }
 
 .tk-v1-workbench .affiliate-escalation-table-creator > span,
@@ -403,6 +446,7 @@
 
 .tk-v1-workbench .affiliate-escalation-table-waiting time {
   display: block;
+  font-family: var(--tk-v1-font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -422,10 +466,10 @@
 }
 
 .tk-v1-workbench .affiliate-workbench-table-footer {
-  padding: var(--tk-v1-space-2) var(--tk-v1-space-4);
+  padding: 10px 14px;
   border-top-color: var(--tk-v1-border-subtle);
   color: var(--tk-v1-fg-muted);
-  font: 400 var(--tk-v1-type-supporting) / var(--tk-v1-line-micro) var(--tk-v1-font-sans);
+  font: 400 var(--tk-v1-type-micro) / var(--tk-v1-line-micro) var(--tk-v1-font-mono);
 }
 
 .tk-v1-workbench .affiliate-escalation-pagination,
@@ -530,14 +574,15 @@
   gap: var(--tk-v1-space-2) var(--tk-v1-space-4);
   margin: 0;
   padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
-  border-bottom: 1px solid var(--color-border-light);
-  background: color-mix(in srgb, var(--color-bg-alt) 58%, var(--color-bg));
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 58%, var(--tk-v1-bg-surface));
 }
 
 .affiliate-sample-decision-creator-metrics-title {
-  color: var(--color-text-muted);
-  font-size: var(--tk-v1-type-supporting);
-  font-weight: 500;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .affiliate-sample-decision-creator-metrics > div {
@@ -548,14 +593,15 @@
 }
 
 .affiliate-sample-decision-creator-metrics dt {
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .affiliate-sample-decision-creator-metrics dd {
   margin: 0;
-  color: var(--color-text);
-  font-size: 12px;
+  color: var(--tk-v1-fg-default);
+  font-family: var(--tk-v1-font-mono);
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
@@ -572,12 +618,12 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--tk-v1-space-1) var(--tk-v1-space-3);
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
 }
 
 .affiliate-sample-decision-product-price {
-  color: var(--color-text-secondary);
+  color: var(--tk-v1-fg-secondary);
   font-weight: 600;
 }
 
@@ -600,8 +646,8 @@
 }
 
 .affiliate-escalation-block-label {
-  color: var(--color-text-muted);
-  font-size: 12px;
+  color: var(--tk-v1-fg-muted);
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -609,17 +655,17 @@
 .affiliate-escalation-block > pre {
   margin: 0;
   padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-3);
-  background: var(--color-bg-alt);
-  color: var(--color-text);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-default);
   font: inherit;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .affiliate-escalation-block-question > p {
-  border-left: 3px solid var(--color-primary);
+  border-left: 3px solid var(--tk-v1-accent);
   font-weight: 600;
 }
 
@@ -634,7 +680,7 @@
   display: grid;
   gap: var(--tk-v1-space-4);
   padding: var(--tk-v1-space-4);
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-3);
 }
 
