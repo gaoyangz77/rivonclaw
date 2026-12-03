@@ -93,7 +93,7 @@ import {
 } from "../gateway/agent-tooling-readiness.js";
 import { runGatewayStartupCoordinator } from "../gateway/startup-coordinator.js";
 import { buildGatewayStartupTasks } from "../gateway/startup-tasks.js";
-import { DESKTOP_RUNS_BUSINESS_SERVICES } from "../closeout/service-policy.js";
+import { DESKTOP_CLOSEOUT_BUILD, DESKTOP_RUNS_BUSINESS_SERVICES } from "../closeout/service-policy.js";
 import { migrateVendorStateInChild } from "../gateway/vendor-state-migration.js";
 import { tryStartCsBridge, stopCsBridge, suspendCsBridge } from "../gateway/connection.js";
 import { CS_ADMISSION_CANCEL_REASON } from "../cs-bridge/cs-run-admission.js";
@@ -380,6 +380,7 @@ app.whenReady().then(async () => {
     proxyFetch: (url, init) => proxyNetwork.fetch(url, init),
     broadcastEvent,
     runsBusinessServices: DESKTOP_RUNS_BUSINESS_SERVICES,
+    closeoutBuild: DESKTOP_CLOSEOUT_BUILD,
     onShopAuthorized: (user) => syncCloudProviderKey(user, storage, secretStore),
   });
   // NOTE: authSession.validate() is deferred until after proxy router starts (see below).
@@ -600,7 +601,7 @@ app.whenReady().then(async () => {
   const unsubscribeAuthCredentialsChanged = authSession.onCredentialsChanged(async (event) => {
     await backendSubscription.handleCredentialsChanged(event);
     // A new session may belong to an account whose device already migrated (or not).
-    if (event.state === "available" && event.reason !== "refresh") {
+    if (DESKTOP_CLOSEOUT_BUILD && event.state === "available" && event.reason !== "refresh") {
       closeout.confirmWithBackendInBackground();
     }
     if (

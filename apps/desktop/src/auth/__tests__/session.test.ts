@@ -779,6 +779,7 @@ describe("AuthSessionManager Desktop version header", () => {
       "en",
       fetchFn as unknown as typeof fetch,
       "9.9.9",
+      true,
     );
     return { fetchFn, manager };
   }
@@ -840,5 +841,25 @@ describe("AuthSessionManager Desktop version header", () => {
     await manager.graphqlFetch("{ ok }", undefined, { url: "https://api.example/graphql/desktop-closeout" });
     expect(fetchFn.mock.calls[0][0]).toBe("https://api.example/graphql/desktop-closeout");
     expect(headersOf(fetchFn, 0)).toMatchObject({ [DESKTOP_VERSION_HEADER]: "9.9.9" });
+  });
+
+  it("is absent on a normal (non-closeout) build, so the backend gate never mistakes it for a closeout Desktop", async () => {
+    const fetchFn = vi.fn();
+    const manager = new AuthSessionManager(
+      makeSecretStore(),
+      "en",
+      fetchFn as unknown as typeof fetch,
+      "9.9.9",
+      false,
+    );
+    expect(manager.backendRequestHeaders()).toEqual({});
+    fetchFn.mockResolvedValueOnce({
+      status: 200,
+      json: async () => ({
+        data: { login: { accessToken: "at", refreshToken: "rt", user: mockUser } },
+      }),
+    });
+    await manager.loginWithCredentials({ email: "a@b.c", password: "pw" });
+    expect(headersOf(fetchFn, 0)[DESKTOP_VERSION_HEADER]).toBeUndefined();
   });
 });

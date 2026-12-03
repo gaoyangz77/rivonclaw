@@ -41,6 +41,25 @@ describe("gateway config builder", () => {
     expect(overrides["custom-openai"]?.headers).toBeUndefined();
   });
 
+  it("sends the Desktop version header to the cloud provider only on a closeout build", () => {
+    const keys = [
+      {
+        provider: "rivonclaw-pro",
+        authType: "custom" as const,
+        baseUrl: "https://api.rivonclaw.com/llm/v1",
+        customProtocol: "openai" as const,
+        customModelsJson: JSON.stringify(["rivonclaw-flagship"]),
+      },
+    ];
+    expect(buildCustomProviderOverridesFromKeys(keys, deviceId, "9.9.9", true)["rivonclaw-pro"]?.headers).toEqual({
+      "X-Device-Id": deviceId,
+      "X-Rivonclaw-Desktop-Version": "9.9.9",
+    });
+    expect(buildCustomProviderOverridesFromKeys(keys, deviceId, "9.9.9", false)["rivonclaw-pro"]?.headers).toEqual({
+      "X-Device-Id": deviceId,
+    });
+  });
+
   it.each([undefined, "unknown", "A".repeat(64), "a".repeat(63)])(
     "omits the device header for a non-canonical device id (%s)",
     (invalidDeviceId) => {
@@ -297,6 +316,7 @@ describe("gateway config builder", () => {
       sttCliPath: "/tmp/stt.js",
       deviceId,
       appVersion: "9.9.9",
+      closeoutBuild: true,
       runsBusinessServices: true,
       channelPluginEntries: () => ({}),
       channelConfigAccounts: () => [],

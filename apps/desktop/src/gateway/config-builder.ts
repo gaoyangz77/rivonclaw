@@ -1,6 +1,5 @@
 import { join } from "node:path";
 import {
-  DESKTOP_VERSION_HEADER,
   LOCAL_PROVIDER_IDS,
   getProviderMeta,
   getOllamaOpenAiBaseUrl,
@@ -28,6 +27,7 @@ import {
 import { createLogger } from "@rivonclaw/logger";
 import type { Storage } from "@rivonclaw/storage";
 import { SecretStoreAccessError, type SecretStore } from "@rivonclaw/secrets";
+import { DESKTOP_CLOSEOUT_BUILD, desktopVersionHeaders } from "../closeout/service-policy.js";
 import { buildOwnerAllowFrom } from "../auth/owner-sync.js";
 import { OUR_PLUGIN_IDS } from "../generated/our-plugin-ids.js";
 
@@ -51,6 +51,8 @@ export interface GatewayConfigDeps {
    * channel and disables the cron scheduler, so nothing can reply or fire on its own.
    */
   runsBusinessServices: boolean;
+  /** Whether this is the ADR-134 closeout build; only then is the version header sent. Defaults to the build switch. */
+  closeoutBuild?: boolean;
   /** Absolute path to the vendored OpenClaw directory (e.g. vendor/openclaw). */
   vendorDir?: string;
   /** Returns plugin entries for channels with at least one account (from ChannelManager). */
@@ -280,10 +282,11 @@ const CLOUD_MODEL_RUNTIME_LIMITS = new Map<
 function cloudProviderHeaders(
   deviceId: string | undefined,
   appVersion: string | undefined,
+  closeoutBuild: boolean,
 ): Record<string, string> | undefined {
   const headers: Record<string, string> = {
     ...(deviceId && CANONICAL_DEVICE_ID_PATTERN.test(deviceId) ? { [DEVICE_ID_HEADER]: deviceId } : {}),
-    ...(appVersion ? { [DESKTOP_VERSION_HEADER]: appVersion } : {}),
+    ...(appVersion ? desktopVersionHeaders(appVersion, closeoutBuild) : {}),
   };
   return Object.keys(headers).length > 0 ? headers : undefined;
 }
@@ -293,6 +296,7 @@ export function buildCustomProviderOverridesFromKeys(
   deviceId?: string,
   /** Desktop version for the cloud provider's requests; the full config build always passes it. */
   appVersion?: string,
+  closeoutBuild: boolean = DESKTOP_CLOSEOUT_BUILD,
 ): Record<
   string,
   {
@@ -333,8 +337,8 @@ export function buildCustomProviderOverridesFromKeys(
       baseUrl: key.baseUrl,
       api,
       ...(forceImageInput ? { timeoutSeconds: RIVONCLAW_CLOUD_PROVIDER_TIMEOUT_SECONDS } : {}),
-      ...(forceImageInput && cloudProviderHeaders(deviceId, appVersion)
-        ? { headers: cloudProviderHeaders(deviceId, appVersion) }
+      ...(forceImageInput && cloudProviderHeaders(deviceId, appVersion, closeoutBuild)
+        ? { headers: cloudProviderHeaders(deviceId, appVersion, closeoutBuild) }
         : {}),
       models: rawModels.flatMap((m) => {
         if (typeof m === "string") {
@@ -522,6 +526,7 @@ export function createGatewayConfigBuilder(deps: GatewayConfigDeps) {
       storage.providerKeys.getAll().filter((key) => key.provider === RIVONCLAW_CLOUD_PROVIDER_ID),
       deps.deviceId,
       deps.appVersion,
+      deps.closeoutBuild,
     );
     const openAIAuthState = readAuthProfileRuntimeState(stateDir);
     const temporaryOpenAICodexOverride = buildTemporaryOpenAICodexProviderOverride(

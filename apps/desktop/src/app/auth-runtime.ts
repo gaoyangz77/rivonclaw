@@ -44,6 +44,8 @@ export interface SetupAuthDeps {
    * their dispatch and their sweeps are not registered, so nothing here can act for a seller.
    */
   runsBusinessServices: boolean;
+  /** ADR-134 closeout build switch: only then does the migration gate start. */
+  closeoutBuild: boolean;
   /**
    * A shop authorization completed for the signed-in user. The backend grants
    * a new seller's onboarding trials — including the account's cloud LLM
@@ -88,11 +90,12 @@ export async function setupAuth(deps: SetupAuthDeps): Promise<AuthRuntime> {
     proxyFetch,
     broadcastEvent,
     runsBusinessServices,
+    closeoutBuild,
     onShopAuthorized,
   } = deps;
 
   // Initialize auth session manager
-  const authSession = new AuthSessionManager(secretStore, locale, proxyFetch, appVersion);
+  const authSession = new AuthSessionManager(secretStore, locale, proxyFetch, appVersion, closeoutBuild);
   setAuthSession(authSession);
   await authSession.loadFromKeychain();
   // NOTE: validate() is deferred until after proxy router starts (caller's responsibility).
@@ -102,7 +105,7 @@ export async function setupAuth(deps: SetupAuthDeps): Promise<AuthRuntime> {
   // connection). The device id travels as a connection param so the backend's
   // affiliate presence registry knows which device holds the work-item
   // subscription.
-  const backendSubscription = new BackendSubscriptionClient(locale, deviceId, appVersion);
+  const backendSubscription = new BackendSubscriptionClient(locale, deviceId, appVersion, closeoutBuild);
   const inFlightLogUploadRequests = new Set<string>();
 
   // Subscribe to OAuth completion events
@@ -222,16 +225,18 @@ export async function setupAuth(deps: SetupAuthDeps): Promise<AuthRuntime> {
     },
   });
   setCloseoutService(closeout);
-  closeout.start();
-  if (authSession.getAccessToken()) closeout.confirmWithBackendInBackground();
-  backendSubscription.subscribeToDesktopCloseoutCommands(deviceId, (command) => {
-    closeout.handleReleaseCommand(command).catch((err: unknown) => {
-      log.error("Closeout release command failed", {
-        requestId: command.requestId,
-        error: err instanceof Error ? err.message : String(err),
+  if (closeoutBuild) {
+    closeout.start();
+    if (authSession.getAccessToken()) closeout.confirmWithBackendInBackground();
+    backendSubscription.subscribeToDesktopCloseoutCommands(deviceId, (command) => {
+      closeout.handleReleaseCommand(command).catch((err: unknown) => {
+        log.error("Closeout release command failed", {
+          requestId: command.requestId,
+          error: err instanceof Error ? err.message : String(err),
+        });
       });
     });
-  });
+  }
 
   // Customer service and Affiliate: the services that answer sellers' buyers and creators.
   // The closeout build registers none of them (ADR-134).

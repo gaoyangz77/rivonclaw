@@ -66,12 +66,18 @@ describe("queryCheckUpdate", () => {
     expect(result).toEqual({ version: "2.0.0" });
   });
 
-  it("sends the Desktop version header with the check (ADR-134)", async () => {
+  it("sends the Desktop version header with the check on a closeout build (ADR-134)", async () => {
     const mockFetch = vi.fn().mockResolvedValue(jsonResponse(200, { data: { checkUpdate: null } }));
-    await queryCheckUpdate("en", "1.9.70", mockFetch);
+    await queryCheckUpdate("en", "1.9.70", mockFetch, true);
     expect(mockFetch.mock.calls[0][1].headers).toMatchObject({
       "X-Rivonclaw-Desktop-Version": "1.9.70",
     });
+  });
+
+  it("sends no Desktop version header with the check on a normal build", async () => {
+    const mockFetch = vi.fn().mockResolvedValue(jsonResponse(200, { data: { checkUpdate: null } }));
+    await queryCheckUpdate("en", "1.9.70", mockFetch, false);
+    expect(mockFetch.mock.calls[0][1].headers).not.toHaveProperty("X-Rivonclaw-Desktop-Version");
   });
 
   it("returns null when backend says no update", async () => {

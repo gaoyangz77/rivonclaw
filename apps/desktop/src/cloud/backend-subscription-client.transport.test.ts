@@ -149,7 +149,7 @@ async function importClient() {
 
 async function connectWithTwoLongLivedOps(token: () => string | null) {
   const BackendSubscriptionClient = await importClient();
-  const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
+  const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test", true);
   client.connect(token);
   client.subscribeToToolSpecsChanged(vi.fn());
   client.subscribeToPresetSkillsChanged(vi.fn());
@@ -202,7 +202,7 @@ describe("BackendSubscriptionClient transport recovery (real graphql-ws)", () =>
   it("survives a rolling backend deploy: re-issues on the new socket and outlasts the warm-up", async () => {
     const onToolSpecs = vi.fn();
     const BackendSubscriptionClient = await importClient();
-    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test", true);
     client.connect(() => "token-1");
     client.subscribeToToolSpecsChanged(onToolSpecs);
     client.subscribeToPresetSkillsChanged(vi.fn());
@@ -278,7 +278,7 @@ describe("BackendSubscriptionClient transport recovery (real graphql-ws)", () =>
 
   it("still restores operations when the reconnect recovery hook throws", async () => {
     const BackendSubscriptionClient = await importClient();
-    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test", true);
     client.connect(() => "token-1", {
       onConnectedAfterRetry: () => {
         throw new Error("hook exploded");
@@ -356,7 +356,7 @@ describe("BackendSubscriptionClient transport recovery (real graphql-ws)", () =>
     let token = accessToken({ userId: "u1", accountId: "a1", jti: "1" });
     const onToolSpecs = vi.fn();
     const BackendSubscriptionClient = await importClient();
-    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test", true);
     client.connect(() => token);
     client.subscribeToToolSpecsChanged(onToolSpecs);
     client.subscribeToPresetSkillsChanged(vi.fn());
@@ -483,7 +483,7 @@ describe("BackendSubscriptionClient transport recovery (real graphql-ws)", () =>
   it("still reconnects after a subscription auth error even though the refresh kept the socket", async () => {
     let token = accessToken({ userId: "u1", accountId: "a1", jti: "1" });
     const BackendSubscriptionClient = await importClient();
-    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test", true);
     client.connect(() => token, {
       refreshAuth: async () => {
         token = accessToken({ userId: "u1", accountId: "a1", jti: "2" });
@@ -516,7 +516,7 @@ describe("BackendSubscriptionClient transport recovery (real graphql-ws)", () =>
   it("reconnects after an auth error inside a subscription result on a kept socket", async () => {
     let token = accessToken({ userId: "u1", accountId: "a1", jti: "1" });
     const BackendSubscriptionClient = await importClient();
-    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test", true);
     client.connect(() => token, {
       refreshAuth: async () => {
         token = accessToken({ userId: "u1", accountId: "a1", jti: "2" });
@@ -594,7 +594,7 @@ describe("BackendSubscriptionClient Desktop version (ADR-134)", () => {
 
   it("announces the Desktop version next to the credentials on a signed-in connection", async () => {
     const BackendSubscriptionClient = await importClient();
-    const client = new BackendSubscriptionClient("en-US", "device-1", "1.9.70");
+    const client = new BackendSubscriptionClient("en-US", "device-1", "1.9.70", true);
     client.connect(() => "token-1");
     client.subscribeToToolSpecsChanged(vi.fn());
     client.enableAuthenticatedSubscriptions();
@@ -602,6 +602,21 @@ describe("BackendSubscriptionClient Desktop version (ADR-134)", () => {
 
     expect(FakeWebSocket.instances[0].connectionInitPayload()).toEqual({
       "X-Rivonclaw-Desktop-Version": "1.9.70",
+      authorization: "Bearer token-1",
+      deviceId: "device-1",
+    });
+    client.disconnect();
+  });
+
+  it("announces nothing on a normal (non-closeout) build", async () => {
+    const BackendSubscriptionClient = await importClient();
+    const client = new BackendSubscriptionClient("en-US", "device-1", "1.9.70", false);
+    client.connect(() => "token-1");
+    client.subscribeToToolSpecsChanged(vi.fn());
+    client.enableAuthenticatedSubscriptions();
+    await vi.advanceTimersByTimeAsync(20);
+
+    expect(FakeWebSocket.instances[0].connectionInitPayload()).toEqual({
       authorization: "Bearer token-1",
       deviceId: "device-1",
     });

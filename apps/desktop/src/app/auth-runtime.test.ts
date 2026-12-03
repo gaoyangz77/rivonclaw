@@ -185,6 +185,7 @@ describe("setupAuth backend subscription forwarding", () => {
       proxyFetch: vi.fn(),
       broadcastEvent,
       runsBusinessServices: true,
+      closeoutBuild: false,
       onShopAuthorized: vi.fn().mockResolvedValue(undefined),
     });
 
@@ -211,6 +212,7 @@ describe("setupAuth backend subscription forwarding", () => {
       proxyFetch: vi.fn(),
       broadcastEvent: vi.fn(),
       runsBusinessServices: true,
+      closeoutBuild: true,
       onShopAuthorized: vi.fn().mockResolvedValue(undefined),
     })) as any;
     expect(backendSubscription.subscribeToDesktopCloseoutCommands).toHaveBeenCalledWith(
@@ -241,6 +243,7 @@ describe("setupAuth backend subscription forwarding", () => {
       proxyFetch: vi.fn(),
       broadcastEvent,
       runsBusinessServices: true,
+      closeoutBuild: false,
       onShopAuthorized: vi.fn().mockResolvedValue(undefined),
     });
     const payload = { platform: "TIKTOK_ADS", advertiserIds: ["ads-1"], advertiserCount: 1 };
@@ -273,6 +276,7 @@ describe("setupAuth backend subscription forwarding", () => {
       proxyFetch: vi.fn(),
       broadcastEvent,
       runsBusinessServices: true,
+      closeoutBuild: false,
       onShopAuthorized: vi.fn().mockResolvedValue(undefined),
     });
     const payload = { platform: "TIKTOK_ADS", advertiserIds: ["old"], advertiserCount: 1 };
@@ -304,6 +308,7 @@ describe("setupAuth backend subscription forwarding", () => {
       proxyFetch: vi.fn(),
       broadcastEvent,
       runsBusinessServices: true,
+      closeoutBuild: false,
       onShopAuthorized,
     });
     const payload = { shopId: "shop-1", shopName: "Shop", platform: "tiktok_shop", shops: [{ id: "shop-1" }] };
@@ -328,6 +333,7 @@ describe("setupAuth backend subscription forwarding", () => {
       proxyFetch: vi.fn(),
       broadcastEvent: vi.fn(),
       runsBusinessServices: true,
+      closeoutBuild: false,
       onShopAuthorized,
     });
 
@@ -358,6 +364,7 @@ describe("setupAuth backend subscription forwarding", () => {
       proxyFetch: vi.fn(),
       broadcastEvent: vi.fn(),
       runsBusinessServices: true,
+      closeoutBuild: false,
       onShopAuthorized: vi.fn().mockResolvedValue(undefined),
     });
     const error = new Error("Affiliate dispatch missing agendaItemsSnapshotId");
@@ -374,7 +381,7 @@ describe("setupAuth backend subscription forwarding", () => {
   });
 
   describe("business services (ADR-134 hard cutover)", () => {
-    const setupDeps = (runsBusinessServices: boolean) => ({
+    const setupDeps = (runsBusinessServices: boolean, closeoutBuild = !runsBusinessServices) => ({
       secretStore: { get: vi.fn(), set: vi.fn(), delete: vi.fn(), listKeys: vi.fn() },
       locale: "en-US",
       getUiLocale: () => "en-US",
@@ -383,6 +390,7 @@ describe("setupAuth backend subscription forwarding", () => {
       proxyFetch: vi.fn(),
       broadcastEvent: vi.fn(),
       runsBusinessServices,
+      closeoutBuild,
       onShopAuthorized: vi.fn().mockResolvedValue(undefined),
     });
 
@@ -438,8 +446,35 @@ describe("setupAuth backend subscription forwarding", () => {
       const deps = setupDeps(false);
       await setupAuth(deps);
 
-      expect(AuthSessionManager).toHaveBeenCalledWith(deps.secretStore, "en-US", deps.proxyFetch, "1.9.70");
-      expect(BackendSubscriptionClient).toHaveBeenCalledWith("en-US", "device-1", "1.9.70");
+      expect(AuthSessionManager).toHaveBeenCalledWith(deps.secretStore, "en-US", deps.proxyFetch, "1.9.70", true);
+      expect(BackendSubscriptionClient).toHaveBeenCalledWith("en-US", "device-1", "1.9.70", true);
+    });
+
+    it("starts the closeout gate on the closeout build only", async () => {
+      const { setupAuth } = await import("./auth-runtime.js");
+      const { runtimeStatusStore } = await import("./store/runtime-status-store.js");
+      const { backendSubscription } = (await setupAuth(setupDeps(false, true))) as any;
+      expect(runtimeStatusStore.setCloseoutEnabled).toHaveBeenCalledWith(true);
+      expect(backendSubscription.subscribeToDesktopCloseoutCommands).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves the closeout gate off on a normal build: no gate, no command subscription, services run", async () => {
+      const { setupAuth } = await import("./auth-runtime.js");
+      const { runtimeStatusStore } = await import("./store/runtime-status-store.js");
+      const { backendSubscription, closeout } = (await setupAuth(setupDeps(true, false))) as any;
+      expect(closeout).toBeDefined();
+      expect(runtimeStatusStore.setCloseoutEnabled).not.toHaveBeenCalled();
+      expect(backendSubscription.subscribeToDesktopCloseoutCommands).not.toHaveBeenCalled();
+      expect(mocks.registerCustomerServiceCloudEvents).toHaveBeenCalledTimes(1);
+    });
+
+    it("passes the closeout switch to the clients so a normal build sends no version header", async () => {
+      const { setupAuth } = await import("./auth-runtime.js");
+      const { AuthSessionManager } = await import("../auth/session.js");
+      const { BackendSubscriptionClient } = await import("../cloud/backend-subscription-client.js");
+      await setupAuth(setupDeps(true, false));
+      expect(AuthSessionManager).toHaveBeenLastCalledWith(expect.anything(), "en-US", expect.anything(), "1.9.70", false);
+      expect(BackendSubscriptionClient).toHaveBeenLastCalledWith("en-US", "device-1", "1.9.70", false);
     });
   });
 });

@@ -1,9 +1,10 @@
 import { createClient, type Client } from "graphql-ws/client";
-import { DESKTOP_VERSION_HEADER, decodeJwtPayload, getApiBaseUrl, type GQL } from "@rivonclaw/core";
+import { decodeJwtPayload, getApiBaseUrl, type GQL } from "@rivonclaw/core";
 import { isNewerVersion } from "@rivonclaw/updater";
 import { createLogger } from "@rivonclaw/logger";
 import type { CredentialsChangedEvent } from "../auth/session.js";
 import { proxyNetwork } from "../infra/proxy/proxy-aware-network.js";
+import { DESKTOP_CLOSEOUT_BUILD, desktopVersionHeaders } from "../closeout/service-policy.js";
 import { DESKTOP_CLOSEOUT_COMMANDS_SUBSCRIPTION } from "../closeout/closeout-queries.js";
 import type { DesktopCloseoutCommand } from "../closeout/closeout-types.js";
 import {
@@ -272,11 +273,12 @@ export async function queryCheckUpdate(
   locale: string,
   currentVersion: string,
   fetchFn: (url: string | URL, init?: RequestInit) => Promise<Response> = fetch,
+  closeoutBuild: boolean = DESKTOP_CLOSEOUT_BUILD,
 ): Promise<UpdatePayload | null> {
   const baseUrl = getApiBaseUrl(locale);
   const res = await fetchFn(`${baseUrl}/graphql`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", [DESKTOP_VERSION_HEADER]: currentVersion },
+    headers: { "Content-Type": "application/json", ...desktopVersionHeaders(currentVersion, closeoutBuild) },
     body: JSON.stringify({
       query: CHECK_UPDATE_QUERY,
       variables: { clientVersion: currentVersion },
@@ -680,6 +682,8 @@ export class BackendSubscriptionClient {
     private readonly deviceId: string | undefined,
     /** Announced on every connection attempt, signed in or not (ADR-134). */
     private readonly appVersion: string,
+    /** Whether this is the ADR-134 closeout build; only then is the version announced. */
+    private readonly closeoutBuild: boolean = DESKTOP_CLOSEOUT_BUILD,
   ) {}
 
   /** True only while the WebSocket transport is actually connected and acknowledged. */
@@ -2288,7 +2292,7 @@ export class BackendSubscriptionClient {
       connectionParams: () => {
         const token = this.getToken?.() ?? null;
         connectingToken = token;
-        const desktopVersion = { [DESKTOP_VERSION_HEADER]: this.appVersion };
+        const desktopVersion = desktopVersionHeaders(this.appVersion, this.closeoutBuild);
         if (!token) return desktopVersion;
         return {
           ...desktopVersion,

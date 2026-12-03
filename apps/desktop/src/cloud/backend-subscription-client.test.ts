@@ -73,7 +73,7 @@ describe("BackendSubscriptionClient ToolSpecs lifecycle", () => {
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
     let token: string | null = null;
     const onChanged = vi.fn();
-    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test", true);
 
     client.subscribeToToolSpecsChanged(onChanged);
     client.connect(() => token);
@@ -119,7 +119,7 @@ describe("BackendSubscriptionClient ToolSpecs lifecycle", () => {
   it("stops ToolSpecs subscription on logout and does not resubscribe without a token", async () => {
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
     let token: string | null = "access-token-1";
-    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test", true);
 
     client.connect(() => token);
     client.subscribeToToolSpecsChanged(vi.fn());
@@ -138,7 +138,7 @@ describe("BackendSubscriptionClient ToolSpecs lifecycle", () => {
   it("restarts the websocket transport when the authenticated token changes", async () => {
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
     let token: string | null = "access-token-1";
-    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test", true);
 
     client.connect(() => token);
     client.subscribeToToolSpecsChanged(vi.fn());
@@ -171,7 +171,7 @@ describe("BackendSubscriptionClient preset skill lifecycle", () => {
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
     let token: string | null = null;
     const onChanged = vi.fn();
-    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test", true);
 
     client.subscribeToPresetSkillsChanged(onChanged);
     client.connect(() => token);
@@ -206,7 +206,7 @@ describe("BackendSubscriptionClient preset skill lifecycle", () => {
   it("stops preset skill subscription on logout", async () => {
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
     let token: string | null = "access-token-1";
-    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test", true);
 
     client.connect(() => token);
     client.subscribeToPresetSkillsChanged(vi.fn());
@@ -233,7 +233,7 @@ describe("BackendSubscriptionClient affiliate outreach account lifecycle", () =>
 
   it("selects batchId on the CS conversation signal subscription", async () => {
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
-    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test", true);
 
     client.subscribeToCsConversationSignals(vi.fn());
     client.connect(() => "access-token-1");
@@ -246,7 +246,7 @@ describe("BackendSubscriptionClient affiliate outreach account lifecycle", () =>
 
   it("selects batchId on the CS conversation change dispatch hint", async () => {
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
-    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test", true);
 
     client.subscribeToCsConversationChanges(vi.fn());
     client.connect(() => "access-token-1");
@@ -262,7 +262,7 @@ describe("BackendSubscriptionClient affiliate outreach account lifecycle", () =>
     const { BackendSubscriptionClient } = await import("./backend-subscription-client.js");
     let token: string | null = null;
     const onConnected = vi.fn();
-    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test");
+    const client = new BackendSubscriptionClient("en-US", undefined, "0.0.0-test", true);
 
     client.subscribeToAffiliateOutreachAccountConnected(onConnected);
     client.connect(() => token);

@@ -1,5 +1,6 @@
 import { SecretStoreAccessError, type SecretStore } from "@rivonclaw/secrets";
-import { DESKTOP_VERSION_HEADER, getGraphqlUrl, GQL } from "@rivonclaw/core";
+import { getGraphqlUrl, GQL } from "@rivonclaw/core";
+import { DESKTOP_CLOSEOUT_BUILD, desktopVersionHeaders } from "../closeout/service-policy.js";
 import { createLogger } from "@rivonclaw/logger";
 import {
   REFRESH_TOKEN_MUTATION,
@@ -243,11 +244,13 @@ export class AuthSessionManager {
     private fetchFn: (url: string | URL, init?: RequestInit) => Promise<Response>,
     /** Sent on every backend request; after the ADR-134 cutover the backend refuses a session without it. */
     readonly desktopVersion: string,
+    /** Whether this is the ADR-134 closeout build; only then is the version header sent. */
+    private readonly closeoutBuild: boolean = DESKTOP_CLOSEOUT_BUILD,
   ) {}
 
   /** Headers every request to the cloud backend carries, whether or not it is signed in. */
   backendRequestHeaders(): Record<string, string> {
-    return { [DESKTOP_VERSION_HEADER]: this.desktopVersion };
+    return desktopVersionHeaders(this.desktopVersion, this.closeoutBuild);
   }
 
   /**
