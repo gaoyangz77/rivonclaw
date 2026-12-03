@@ -21,8 +21,8 @@ faint shadow, page titles sit on the canvas, one sans family covers Latin and CJ
 reserved for code-like values. Legacy `--color-*` aliases resolve into these tokens once, in
 `styles/foundation.css`; accent themes define only accent-derived tokens.
 
-**1.2 — Style 1 (2026-12).** The values below come from the TK匠 UI v2 "Style 1" handoff
-(`design-handoff/ui-v2/`): T Blue `#0754AD` as the default accent with AI Teal `#086B74` for AI
+**1.2 — Style 1 (2026-12).** The values below come from the TK匠 UI v2 "Style 1" design
+handoff: T Blue `#0754AD` as the default accent with AI Teal `#086B74` for AI
 state, a `#F4F6FA` canvas, a denser 18px page title and 14px body, soft semantic tints
 (`--tk-v1-*-soft`), and Radix primitives with Lucide icons. The 1.1 structure stays: solid
 surfaces, one sans family, aliases resolved once in `styles/foundation.css`, accent-only themes.
