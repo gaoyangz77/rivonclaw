@@ -1,20 +1,20 @@
-/* Non-blocking interactive field highlight for guided setup steps. */
+/* CSS ownership: GuidedFocus interactive highlight (TK UI v2 tokens). */
 
 .guided-focus {
   position: relative;
-  border-radius: var(--tk-v1-radius-3, 10px);
+  border-radius: var(--tk-v1-radius-4);
   transition:
-    box-shadow 180ms ease,
-    background-color 180ms ease;
+    box-shadow var(--tk-v1-base),
+    background-color var(--tk-v1-base);
 }
 
 .guided-focus-active {
   z-index: 2;
-  outline: 2px solid var(--tk-v1-accent, #1668dc);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--tk-v1-accent, #1668dc) 16%, transparent);
-  background: color-mix(in srgb, var(--tk-v1-accent, #1668dc) 4%, transparent);
-  animation: guided-focus-pulse 2.2s ease-in-out infinite;
+  outline: 2px solid var(--tk-v1-accent);
+  outline-offset: 2px;
+  box-shadow: var(--tk-v1-focus);
+  background: color-mix(in srgb, var(--tk-v1-accent) 4%, transparent);
+  animation: guided-focus-pulse 2.4s ease-in-out infinite;
 }
 
 .guided-focus-inline {
@@ -28,20 +28,25 @@
   z-index: 5;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--tk-v1-space-1);
   max-width: min(360px, 85vw);
-  padding: 4px 10px;
+  padding: 4px var(--tk-v1-space-3);
   border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-accent, #1668dc);
-  color: #fff;
-  font-size: 12px;
+  background: var(--tk-v1-accent);
+  color: var(--tk-v1-on-accent);
+  font-family: var(--tk-v1-font-sans);
+  font-size: var(--tk-v1-type-supporting);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: var(--tk-v1-line-supporting);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+  box-shadow: var(--tk-v1-elevation-2);
   pointer-events: none;
+}
+
+.guided-focus-pill-icon {
+  flex: 0 0 auto;
 }
 
 .guided-focus-pill-top {
@@ -60,9 +65,9 @@
 @keyframes guided-focus-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--tk-v1-accent, #1668dc) 16%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-v1-accent) 18%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 9px color-mix(in srgb, var(--tk-v1-accent, #1668dc) 28%, transparent);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--tk-v1-accent) 28%, transparent);
   }
 }

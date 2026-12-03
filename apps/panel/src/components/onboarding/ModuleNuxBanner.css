@@ -116,7 +116,7 @@
 
 .store-diag-card:hover {
   border-color: var(--tk-v1-accent);
-  background: color-mix(in srgb, var(--tk-v1-accent) 6%, var(--tk-v1-bg-surface));
+  background: var(--tk-v1-accent-soft);
 }
 
 .store-diag-card-label {
@@ -170,7 +170,7 @@
 }
 
 .module-pk-row-highlight {
-  background: color-mix(in srgb, var(--tk-v1-success) 8%, var(--tk-v1-bg-surface));
+  background: var(--tk-v1-success-soft);
 }
 
 .module-pk-row-title {

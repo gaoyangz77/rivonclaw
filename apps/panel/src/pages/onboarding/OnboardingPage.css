@@ -97,9 +97,10 @@
 
 .onboarding-snapshot-stat-value {
   color: var(--tk-v1-fg-default);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
 }
 
 .onboarding-snapshot-stat-detail {

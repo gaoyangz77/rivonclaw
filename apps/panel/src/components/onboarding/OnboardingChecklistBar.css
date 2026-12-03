@@ -9,7 +9,7 @@
   min-height: 40px;
   padding: 4px var(--tk-v1-space-4);
   border-bottom: 1px solid var(--tk-v1-border-default);
-  background: var(--tk-v1-surface-optical);
+  background: var(--tk-v1-bg-surface);
 }
 
 .onboarding-checklist-summary {
@@ -62,7 +62,7 @@
 
 .onboarding-checklist-pill-done {
   border-color: color-mix(in srgb, var(--tk-v1-success) 35%, var(--tk-v1-border-default));
-  background: color-mix(in srgb, var(--tk-v1-success) 6%, var(--tk-v1-bg-raised));
+  background: var(--tk-v1-success-soft);
   color: var(--tk-v1-fg-secondary);
 }
 
@@ -70,17 +70,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: var(--tk-v1-radius-full);
   background: var(--tk-v1-bg-subtle);
   color: var(--tk-v1-fg-secondary);
   font-size: var(--tk-v1-type-micro);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .onboarding-checklist-pill-done .onboarding-checklist-pill-index {
-  background: color-mix(in srgb, var(--tk-v1-success) 16%, transparent);
+  background: var(--tk-v1-success-soft);
   color: var(--tk-v1-success);
 }
 

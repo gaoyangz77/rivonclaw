@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import "./GuidedCoach.css";
 
 interface GuidedFocusProps {
@@ -14,8 +15,8 @@ interface GuidedFocusProps {
 
 /**
  * Non-blocking interactive field highlight for guided onboarding flows.
- * Draws an animated primary ring around the active control with a floating
- * directional cue while keeping the control 100% clickable.
+ * Draws a crisp UI v2 accent ring around the active control with a floating
+ * directional cue while keeping the control 100% interactive.
  */
 export function GuidedFocus({
   active,
@@ -61,7 +62,11 @@ export function GuidedFocus({
           .join(" ")}
         aria-hidden="true"
       >
-        <span>👉</span>
+        {placement === "bottom" ? (
+          <ArrowUp size={13} strokeWidth={2.1} className="guided-focus-pill-icon" />
+        ) : (
+          <ArrowDown size={13} strokeWidth={2.1} className="guided-focus-pill-icon" />
+        )}
         <span>{label}</span>
       </span>
       {children}

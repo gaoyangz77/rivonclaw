@@ -1,204 +1,208 @@
-/* CSS ownership: OnboardingAssistantDrawer. */
+/* CSS ownership: OnboardingAssistantDrawer (TK UI v2 Style 1 tokens). */
 
 .onboarding-assistant-fab {
   position: fixed;
   right: 84px;
-  bottom: 24px;
-  z-index: 9997;
+  bottom: var(--tk-v1-space-6);
+  z-index: var(--tk-v1-z-popover);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 16px;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-accent, #1668dc) 38%, transparent);
+  gap: var(--tk-v1-space-2);
+  height: var(--tk-v1-control-prominent);
+  padding: 0 var(--tk-v1-space-4);
+  border: 1px solid var(--tk-v1-border-default);
   border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-bg-raised, #ffffff);
-  color: var(--tk-v1-fg-default, #0f172a);
-  font-size: 13px;
+  background: var(--tk-v1-bg-raised);
+  color: var(--tk-v1-fg-default);
+  font-family: var(--tk-v1-font-sans);
+  font-size: var(--tk-v1-type-control);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  box-shadow: var(--tk-v1-elevation-2);
   transition:
-    transform 150ms ease,
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+    border-color var(--tk-v1-fast),
+    background-color var(--tk-v1-fast),
+    box-shadow var(--tk-v1-fast);
 }
 
 .onboarding-assistant-fab:hover {
-  transform: translateY(-1px);
-  border-color: var(--tk-v1-accent, #1668dc);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+  border-color: var(--tk-v1-accent);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .onboarding-assistant-fab-dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  background: var(--tk-v1-accent, #1668dc);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tk-v1-accent, #1668dc) 22%, transparent);
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-signal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-v1-signal) 22%, transparent);
 }
 
 .onboarding-assistant-fab-done .onboarding-assistant-fab-dot {
-  background: var(--tk-v1-success, #16a34a);
+  background: var(--tk-v1-success);
   box-shadow: none;
 }
 
 .onboarding-assistant-drawer {
   position: fixed;
-  right: 24px;
-  bottom: 80px;
-  z-index: 9999;
-  width: min(410px, calc(100vw - 32px));
+  right: var(--tk-v1-space-6);
+  bottom: 76px;
+  z-index: calc(var(--tk-v1-z-popover) + 1);
+  width: min(416px, calc(100vw - 32px));
   max-height: min(76vh, 620px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--tk-v1-border-default, #e2e8f0);
-  border-radius: var(--tk-v1-radius-4, 14px);
-  background: var(--tk-v1-bg-raised, #ffffff);
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-5);
+  background: var(--tk-v1-bg-raised);
+  box-shadow: var(--tk-v1-elevation-2);
 }
 
 .onboarding-assistant-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--tk-v1-space-3);
   padding: var(--tk-v1-space-4) var(--tk-v1-space-4) var(--tk-v1-space-3);
-  border-bottom: 1px solid var(--tk-v1-border-subtle, #f1f5f9);
-  background: var(--tk-v1-bg-subtle, #f8fafc);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .onboarding-assistant-header-copy {
   display: grid;
-  gap: 4px;
+  gap: var(--tk-v1-space-1);
 }
 
 .onboarding-assistant-title-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--tk-v1-space-2);
   flex-wrap: wrap;
 }
 
 .onboarding-assistant-title {
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--tk-v1-fg-default, #0f172a);
+  font-size: var(--tk-v1-type-section-title);
+  font-weight: 600;
+  line-height: var(--tk-v1-line-section-title);
+  color: var(--tk-v1-fg-default);
 }
 
 .onboarding-assistant-subtitle {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--tk-v1-fg-secondary, #475569);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  color: var(--tk-v1-fg-secondary);
 }
 
 .onboarding-assistant-body {
   display: grid;
-  gap: 10px;
-  padding: 14px 18px;
+  gap: var(--tk-v1-space-3);
+  padding: var(--tk-v1-space-4);
   overflow-y: auto;
 }
 
 .onboarding-assistant-graduation {
   display: grid;
-  gap: 8px;
-  padding: 12px 14px;
-  border-radius: var(--tk-v1-radius-3, 10px);
-  border: 1px solid color-mix(in srgb, var(--tk-v1-success, #16a34a) 38%, transparent);
-  background: color-mix(in srgb, var(--tk-v1-success, #16a34a) 10%, var(--tk-v1-bg-raised, #ffffff));
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
+  border-radius: var(--tk-v1-radius-4);
+  border: 1px solid color-mix(in srgb, var(--tk-v1-success) 32%, var(--tk-v1-border-default));
+  background: var(--tk-v1-success-soft);
 }
 
 .onboarding-assistant-graduation strong {
-  font-size: 13px;
-  color: var(--tk-v1-fg-default, #0f172a);
+  font-size: var(--tk-v1-type-body);
+  font-weight: 600;
+  color: var(--tk-v1-fg-default);
 }
 
 .onboarding-assistant-graduation p {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--tk-v1-fg-secondary, #475569);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  color: var(--tk-v1-fg-secondary);
 }
 
 .onboarding-assistant-handoff {
   display: grid;
-  gap: 8px;
-  padding: 12px 14px;
-  border-radius: var(--tk-v1-radius-3, 10px);
-  border: 1px solid color-mix(in srgb, var(--tk-v1-success, #16a34a) 35%, transparent);
-  background: color-mix(in srgb, var(--tk-v1-success, #16a34a) 8%, var(--tk-v1-bg-raised, #ffffff));
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
+  border-radius: var(--tk-v1-radius-4);
+  border: 1px solid color-mix(in srgb, var(--tk-v1-success) 32%, var(--tk-v1-border-default));
+  background: var(--tk-v1-success-soft);
 }
 
 .onboarding-assistant-handoff strong {
-  font-size: 13px;
-  color: var(--tk-v1-fg-default, #0f172a);
+  font-size: var(--tk-v1-type-body);
+  font-weight: 600;
+  color: var(--tk-v1-fg-default);
 }
 
 .onboarding-assistant-handoff p {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--tk-v1-fg-secondary, #475569);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  color: var(--tk-v1-fg-secondary);
 }
 
 .onboarding-assistant-trial-note {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: var(--tk-v1-radius-2, 8px);
-  background: var(--tk-v1-bg-subtle, #f8fafc);
-  border: 1px solid var(--tk-v1-border-subtle, #e2e8f0);
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--tk-v1-fg-secondary, #475569);
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-ai-teal-soft);
+  border: 1px solid color-mix(in srgb, var(--tk-v1-ai-teal) 26%, var(--tk-v1-border-default));
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  color: var(--tk-v1-fg-default);
 }
 
 .onboarding-assistant-steps {
   display: grid;
-  gap: 8px;
+  gap: var(--tk-v1-space-2);
 }
 
 .onboarding-assistant-step-card {
   display: grid;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--tk-v1-border-default, #e2e8f0);
-  border-radius: var(--tk-v1-radius-3, 10px);
-  background: var(--tk-v1-bg-raised, #ffffff);
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
 }
 
 .onboarding-assistant-step-card.is-next {
-  border-color: color-mix(in srgb, var(--tk-v1-accent, #1668dc) 45%, transparent);
-  background: color-mix(in srgb, var(--tk-v1-accent, #1668dc) 4%, var(--tk-v1-bg-raised, #ffffff));
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 45%, var(--tk-v1-border-default));
+  background: var(--tk-v1-selected-row);
 }
 
 .onboarding-assistant-step-card.is-done {
-  border-color: color-mix(in srgb, var(--tk-v1-success, #16a34a) 28%, var(--tk-v1-border-default, #e2e8f0));
-  background: color-mix(in srgb, var(--tk-v1-success, #16a34a) 3%, var(--tk-v1-bg-raised, #ffffff));
+  border-color: color-mix(in srgb, var(--tk-v1-success) 28%, var(--tk-v1-border-default));
+  background: var(--tk-v1-bg-surface);
 }
 
 .onboarding-assistant-step-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--tk-v1-space-2);
 }
 
 .onboarding-assistant-step-head strong {
-  font-size: 13px;
+  font-size: var(--tk-v1-type-body);
   font-weight: 600;
-  color: var(--tk-v1-fg-default, #0f172a);
+  color: var(--tk-v1-fg-default);
 }
 
 .onboarding-assistant-step-desc {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--tk-v1-fg-secondary, #475569);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  color: var(--tk-v1-fg-secondary);
 }
 
 .onboarding-assistant-step-actions {
@@ -209,31 +213,31 @@
 
 .onboarding-assistant-footer {
   display: grid;
-  gap: 6px;
-  padding: 10px 18px 12px;
-  border-top: 1px solid var(--tk-v1-border-subtle, #f1f5f9);
-  background: var(--tk-v1-bg-subtle, #f8fafc);
-  font-size: 12px;
-  color: var(--tk-v1-fg-secondary, #475569);
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
+  border-top: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-subtle);
+  font-size: var(--tk-v1-type-supporting);
+  color: var(--tk-v1-fg-secondary);
 }
 
 .onboarding-assistant-footer-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--tk-v1-space-2);
   flex-wrap: wrap;
 }
 
 .onboarding-assistant-footer-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--tk-v1-space-1);
 }
 
 .onboarding-assistant-reopen-hint {
   margin: 0;
-  font-size: 11px;
-  line-height: 1.4;
-  color: var(--tk-v1-fg-muted, #64748b);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  color: var(--tk-v1-fg-muted);
 }

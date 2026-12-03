@@ -8,7 +8,7 @@
   margin-bottom: var(--tk-v1-space-3);
   padding: var(--tk-v1-space-3);
   border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-3);
+  border-radius: var(--tk-v1-radius-4);
   background: var(--tk-v1-bg-surface);
 }
 
@@ -85,7 +85,7 @@
 
 .cs-rule-builder-pill.is-selected {
   border-color: var(--tk-v1-accent);
-  background: color-mix(in srgb, var(--tk-v1-accent) 12%, var(--tk-v1-bg-surface));
+  background: var(--tk-v1-accent-soft);
   color: var(--tk-v1-accent-text);
   font-weight: 600;
 }

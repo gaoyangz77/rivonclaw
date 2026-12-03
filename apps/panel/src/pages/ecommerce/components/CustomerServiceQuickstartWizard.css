@@ -12,7 +12,7 @@
   gap: var(--tk-v1-space-2);
   padding: var(--tk-v1-space-3) var(--tk-v1-space-5);
   border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-surface-header-optical);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .cs-nux-modal-header {
@@ -35,7 +35,7 @@
   gap: var(--tk-v1-space-2);
   padding: var(--tk-v1-space-3) var(--tk-v1-space-5);
   border-top: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-surface);
+  background: var(--tk-v1-bg-subtle);
 }
 
 .cs-nux-badges {
@@ -71,13 +71,14 @@
 
 .cs-nux-step-pill.is-active {
   border-color: var(--tk-v1-accent);
-  background: color-mix(in srgb, var(--tk-v1-accent) 10%, var(--tk-v1-bg-surface));
+  background: var(--tk-v1-accent-soft);
   color: var(--tk-v1-accent-text);
   font-weight: 600;
 }
 
 .cs-nux-step-pill.is-done {
-  border-color: color-mix(in srgb, var(--tk-v1-success) 40%, var(--tk-v1-border-default));
+  border-color: color-mix(in srgb, var(--tk-v1-success) 38%, var(--tk-v1-border-default));
+  background: var(--tk-v1-success-soft);
   color: var(--tk-v1-success);
 }
 
@@ -107,6 +108,7 @@
   color: var(--tk-v1-fg-secondary);
   font-size: var(--tk-v1-type-supporting);
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
 .cs-nux-textarea {
@@ -142,9 +144,9 @@
   flex-direction: column;
   gap: var(--tk-v1-space-2);
   padding: var(--tk-v1-space-3);
-  border: 1px solid color-mix(in srgb, var(--tk-v1-warning) 45%, var(--tk-v1-border-default));
+  border: 1px solid color-mix(in srgb, var(--tk-v1-warning) 40%, var(--tk-v1-border-default));
   border-radius: var(--tk-v1-radius-3);
-  background: color-mix(in srgb, var(--tk-v1-warning) 8%, var(--tk-v1-bg-surface));
+  background: var(--tk-v1-warning-soft);
 }
 
 .cs-nux-tools-box {
@@ -302,8 +304,8 @@
 
 .cs-nux-live-bar {
   margin-bottom: var(--tk-v1-space-3);
-  border-color: color-mix(in srgb, var(--tk-v1-success) 38%, var(--tk-v1-border-default));
-  background: color-mix(in srgb, var(--tk-v1-success) 6%, var(--tk-v1-bg-surface));
+  border-color: color-mix(in srgb, var(--tk-v1-success) 35%, var(--tk-v1-border-default));
+  background: var(--tk-v1-success-soft);
 }
 
 .cs-nux-page-banner-row {
@@ -369,7 +371,7 @@
 
 .cs-nux-demo-thread-item.is-selected {
   border-color: var(--tk-v1-accent);
-  background: color-mix(in srgb, var(--tk-v1-accent) 9%, var(--tk-v1-bg-raised));
+  background: var(--tk-v1-selected-row);
 }
 
 .cs-nux-demo-thread-item span {
@@ -401,8 +403,8 @@
 }
 
 .cs-nux-compare-col-ai {
-  border-color: color-mix(in srgb, var(--tk-v1-accent) 28%, var(--tk-v1-border-default));
-  background: color-mix(in srgb, var(--tk-v1-accent) 5%, var(--tk-v1-bg-surface));
+  border-color: color-mix(in srgb, var(--tk-v1-ai-teal) 28%, var(--tk-v1-border-default));
+  background: var(--tk-v1-ai-teal-soft);
 }
 
 .cs-nux-col-title {

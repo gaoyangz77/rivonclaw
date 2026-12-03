@@ -1,6 +1,7 @@
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { TkBadge, TkButton } from "../design-system/index.js";
+import { CloseIcon } from "../icons.js";
 import { hostSupports } from "../../host/index.js";
 import {
   closeOnboardingAssistant,
@@ -184,7 +185,7 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
               aria-label={t("onboardingAssistant.closeDrawer")}
               onClick={() => closeOnboardingAssistant()}
             >
-              ×
+              <CloseIcon size={16} />
             </TkButton>
           </header>
 
