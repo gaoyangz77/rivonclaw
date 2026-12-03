@@ -66,6 +66,35 @@ function webPublicFiles(): Plugin {
   };
 }
 
+function packageNameFromId(id: string): string | null {
+  const normalized = id.replace(/\\/g, "/");
+  const marker = "/node_modules/";
+  const lastIdx = normalized.lastIndexOf(marker);
+  if (lastIdx === -1) return null;
+  const rest = normalized.slice(lastIdx + marker.length);
+  if (rest.startsWith("@")) {
+    const parts = rest.split("/");
+    return parts.length >= 2 ? `${parts[0]}/${parts[1]}` : null;
+  }
+  return rest.split("/")[0] ?? null;
+}
+
+function vendorManualChunks(id: string): string | undefined {
+  const pkg = packageNameFromId(id);
+  if (!pkg) return undefined;
+  if (pkg === "react" || pkg === "react-dom" || pkg === "scheduler") return "vendor-react";
+  if (pkg === "@apollo/client" || pkg === "graphql" || pkg === "graphql-ws") {
+    return "vendor-apollo";
+  }
+  if (pkg === "mobx" || pkg === "mobx-react-lite" || pkg === "mobx-state-tree") {
+    return "vendor-mobx";
+  }
+  if (pkg === "recharts") return "vendor-recharts";
+  if (pkg.startsWith("@radix-ui/")) return "vendor-radix";
+  if (pkg === "i18next" || pkg === "react-i18next") return "vendor-i18n";
+  return undefined;
+}
+
 export default defineConfig(({ mode, command }) => {
   const web = mode === "web";
   const webDev = web && command === "serve";
@@ -90,6 +119,11 @@ export default defineConfig(({ mode, command }) => {
       },
   build: {
     outDir: web ? "dist-web" : "dist",
+    rollupOptions: {
+      output: {
+        manualChunks: vendorManualChunks,
+      },
+    },
   },
   test: {
     environment: "jsdom",

@@ -2,7 +2,7 @@ import type { GQL } from "@rivonclaw/core";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
-import { normalizeLanguageCode } from "../../../i18n/languages.js";
+import { normalizeLanguageCode } from "../../../i18n/meta.js";
 import {
   TkEmptyState,
   TkButton,

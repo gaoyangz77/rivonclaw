@@ -1,7 +1,15 @@
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
+import i18n from "../src/i18n/index.js";
+import { LANGUAGE_RESOURCES } from "../src/i18n/languages.js";
 import { installHost } from "../src/host/index.js";
 import { createDesktopHost } from "../src/host/desktop/desktop-host.js";
+
+for (const [code, bundle] of Object.entries(LANGUAGE_RESOURCES)) {
+  if (!i18n.hasResourceBundle(code, "translation")) {
+    i18n.addResourceBundle(code, "translation", bundle.translation, true, true);
+  }
+}
 
 /**
  * Unmount every tree React Testing Library rendered, after every test.
@@ -73,6 +81,34 @@ if (typeof globalThis.ResizeObserver === "undefined") {
     unobserve() {}
     disconnect() {}
   };
+}
+
+// Node 25 exposes a stub `globalThis.localStorage` without `--localstorage-file`,
+// which leaves `window.localStorage.clear` undefined under Vitest + jsdom.
+if (typeof window !== "undefined" && typeof window.localStorage?.clear !== "function") {
+  const store = new Map<string, string>();
+  const storage: Storage = {
+    get length() {
+      return store.size;
+    },
+    clear() {
+      store.clear();
+    },
+    getItem(key: string) {
+      return store.has(key) ? store.get(key)! : null;
+    },
+    key(index: number) {
+      return Array.from(store.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      store.delete(key);
+    },
+    setItem(key: string, value: string) {
+      store.set(key, String(value));
+    },
+  };
+  Object.defineProperty(window, "localStorage", { value: storage, configurable: true });
+  Object.defineProperty(globalThis, "localStorage", { value: storage, configurable: true });
 }
 
 // Every Panel module reaches transport, events and auth through the installed

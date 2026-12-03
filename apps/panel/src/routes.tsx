@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from "react";
+import { Suspense, lazy, type ComponentType, type ReactNode } from "react";
 import { GQL } from "@rivonclaw/core";
 import {
   ChatIcon,
@@ -15,47 +15,129 @@ import {
   AdsIcon,
   ModuleIcon,
 } from "./components/icons.js";
-import { ChatPage } from "./pages/chat/ChatPage.js";
-import { AgentChatPage } from "./pages/agent-chat/AgentChatPage.js";
-import { ChannelsPage } from "./pages/channels/ChannelsPage.js";
-import { BackendChannelsPage } from "./pages/backend-channels/BackendChannelsPage.js";
-import { ExtrasPage } from "./pages/extras/ExtrasPage.js";
-import { KeyUsagePage } from "./pages/usage/KeyUsagePage.js";
-import { SkillsPage } from "./pages/skills/SkillsPage.js";
-import { CronsPage } from "./pages/crons/CronsPage.js";
-import { BackendScheduledTasksPage } from "./pages/backend-scheduled-tasks/BackendScheduledTasksPage.js";
-import { SettingsPage } from "./pages/settings/SettingsPage.js";
-import { WelcomePage } from "./pages/welcome/WelcomePage.js";
-import { AccountPage } from "./pages/account/AccountPage.js";
-import { BillingPage } from "./pages/billing/BillingPage.js";
-import { TikTokShopsPage } from "./pages/tiktok-shops/TikTokShopsPage.js";
-import { EcommercePage } from "./pages/ecommerce/EcommercePage.js";
-import {
-  AffiliateIntelligencePage,
-  AffiliateManagementPage,
-} from "./pages/ecommerce/AffiliateManagementPage.js";
-import {
-  AffiliateCampaignRoute,
-  AffiliateCreatorsRoute,
-  AffiliateHistoryRoute,
-  AffiliateManualWorkbenchRoute,
-  AffiliateWorkbenchRoute,
-} from "./pages/ecommerce/AffiliateStaffRoutes.js";
-import { AffiliateTeamPage } from "./pages/ecommerce/AffiliateTeamPage.js";
-import { AffiliateAnalyticsPage } from "./pages/ecommerce/AffiliateAnalyticsPage.js";
-import { CustomerServiceConversationsPage } from "./pages/ecommerce/CustomerServiceConversationsPage.js";
-import { AfterSaleReviewPage } from "./pages/ecommerce/AfterSaleReviewPage.js";
-import { BadReviewManagementPage } from "./pages/ecommerce/BadReviewManagementPage.js";
-import { CustomerServicePerformancePage } from "./pages/ecommerce/CustomerServicePerformancePage.js";
-import { CustomerServiceExperimentsPage } from "./pages/ecommerce/CustomerServiceExperimentsPage.js";
-import { AdsManagementPage } from "./pages/ecommerce/AdsManagementPage.js";
-import { InventoryManagementPage } from "./pages/ecommerce/InventoryManagementPage.js";
-import { ShopAnalyticsPage } from "./pages/ecommerce/ShopAnalyticsPage.js";
-import { ProductKnowledgePage } from "./pages/ecommerce/ProductKnowledgePage.js";
-import { DesignSystemPage } from "./pages/design-system/DesignSystemPage.js";
-import { OnboardingPage } from "./pages/onboarding/OnboardingPage.js";
 import type { HostCapability } from "./host/host-adapter.js";
 import { hostSupports } from "./host/index.js";
+
+function lazyRoute(loader: () => Promise<ComponentType<any>>): ComponentType<any> {
+  const LazyPage = lazy(() => loader().then((Component) => ({ default: Component })));
+  return function LazyRoute(props: Record<string, unknown>) {
+    return (
+      <Suspense fallback={<div className="app-loading" />}>
+        <LazyPage {...props} />
+      </Suspense>
+    );
+  };
+}
+
+const ChatPage = lazyRoute(() => import("./pages/chat/ChatPage.js").then((m) => m.ChatPage));
+const AgentChatPage = lazyRoute(() =>
+  import("./pages/agent-chat/AgentChatPage.js").then((m) => m.AgentChatPage),
+);
+const ChannelsPage = lazyRoute(() =>
+  import("./pages/channels/ChannelsPage.js").then((m) => m.ChannelsPage),
+);
+const BackendChannelsPage = lazyRoute(() =>
+  import("./pages/backend-channels/BackendChannelsPage.js").then((m) => m.BackendChannelsPage),
+);
+const ExtrasPage = lazyRoute(() =>
+  import("./pages/extras/ExtrasPage.js").then((m) => m.ExtrasPage),
+);
+const KeyUsagePage = lazyRoute(() =>
+  import("./pages/usage/KeyUsagePage.js").then((m) => m.KeyUsagePage),
+);
+const SkillsPage = lazyRoute(() =>
+  import("./pages/skills/SkillsPage.js").then((m) => m.SkillsPage),
+);
+const CronsPage = lazyRoute(() => import("./pages/crons/CronsPage.js").then((m) => m.CronsPage));
+const BackendScheduledTasksPage = lazyRoute(() =>
+  import("./pages/backend-scheduled-tasks/BackendScheduledTasksPage.js").then(
+    (m) => m.BackendScheduledTasksPage,
+  ),
+);
+const SettingsPage = lazyRoute(() =>
+  import("./pages/settings/SettingsPage.js").then((m) => m.SettingsPage),
+);
+const WelcomePage = lazyRoute(() =>
+  import("./pages/welcome/WelcomePage.js").then((m) => m.WelcomePage),
+);
+const AccountPage = lazyRoute(() =>
+  import("./pages/account/AccountPage.js").then((m) => m.AccountPage),
+);
+const BillingPage = lazyRoute(() =>
+  import("./pages/billing/BillingPage.js").then((m) => m.BillingPage),
+);
+const TikTokShopsPage = lazyRoute(() =>
+  import("./pages/tiktok-shops/TikTokShopsPage.js").then((m) => m.TikTokShopsPage),
+);
+const EcommercePage = lazyRoute(() =>
+  import("./pages/ecommerce/EcommercePage.js").then((m) => m.EcommercePage),
+);
+const AffiliateIntelligencePage = lazyRoute(() =>
+  import("./pages/ecommerce/AffiliateManagementPage.js").then((m) => m.AffiliateIntelligencePage),
+);
+const AffiliateManagementPage = lazyRoute(() =>
+  import("./pages/ecommerce/AffiliateManagementPage.js").then((m) => m.AffiliateManagementPage),
+);
+const AffiliateCampaignRoute = lazyRoute(() =>
+  import("./pages/ecommerce/AffiliateStaffRoutes.js").then((m) => m.AffiliateCampaignRoute),
+);
+const AffiliateCreatorsRoute = lazyRoute(() =>
+  import("./pages/ecommerce/AffiliateStaffRoutes.js").then((m) => m.AffiliateCreatorsRoute),
+);
+const AffiliateHistoryRoute = lazyRoute(() =>
+  import("./pages/ecommerce/AffiliateStaffRoutes.js").then((m) => m.AffiliateHistoryRoute),
+);
+const AffiliateManualWorkbenchRoute = lazyRoute(() =>
+  import("./pages/ecommerce/AffiliateStaffRoutes.js").then((m) => m.AffiliateManualWorkbenchRoute),
+);
+const AffiliateWorkbenchRoute = lazyRoute(() =>
+  import("./pages/ecommerce/AffiliateStaffRoutes.js").then((m) => m.AffiliateWorkbenchRoute),
+);
+const AffiliateTeamPage = lazyRoute(() =>
+  import("./pages/ecommerce/AffiliateTeamPage.js").then((m) => m.AffiliateTeamPage),
+);
+const AffiliateAnalyticsPage = lazyRoute(() =>
+  import("./pages/ecommerce/AffiliateAnalyticsPage.js").then((m) => m.AffiliateAnalyticsPage),
+);
+const CustomerServiceConversationsPage = lazyRoute(() =>
+  import("./pages/ecommerce/CustomerServiceConversationsPage.js").then(
+    (m) => m.CustomerServiceConversationsPage,
+  ),
+);
+const AfterSaleReviewPage = lazyRoute(() =>
+  import("./pages/ecommerce/AfterSaleReviewPage.js").then((m) => m.AfterSaleReviewPage),
+);
+const BadReviewManagementPage = lazyRoute(() =>
+  import("./pages/ecommerce/BadReviewManagementPage.js").then((m) => m.BadReviewManagementPage),
+);
+const CustomerServicePerformancePage = lazyRoute(() =>
+  import("./pages/ecommerce/CustomerServicePerformancePage.js").then(
+    (m) => m.CustomerServicePerformancePage,
+  ),
+);
+const CustomerServiceExperimentsPage = lazyRoute(() =>
+  import("./pages/ecommerce/CustomerServiceExperimentsPage.js").then(
+    (m) => m.CustomerServiceExperimentsPage,
+  ),
+);
+const AdsManagementPage = lazyRoute(() =>
+  import("./pages/ecommerce/AdsManagementPage.js").then((m) => m.AdsManagementPage),
+);
+const InventoryManagementPage = lazyRoute(() =>
+  import("./pages/ecommerce/InventoryManagementPage.js").then((m) => m.InventoryManagementPage),
+);
+const ShopAnalyticsPage = lazyRoute(() =>
+  import("./pages/ecommerce/ShopAnalyticsPage.js").then((m) => m.ShopAnalyticsPage),
+);
+const ProductKnowledgePage = lazyRoute(() =>
+  import("./pages/ecommerce/ProductKnowledgePage.js").then((m) => m.ProductKnowledgePage),
+);
+const DesignSystemPage = lazyRoute(() =>
+  import("./pages/design-system/DesignSystemPage.js").then((m) => m.DesignSystemPage),
+);
+const OnboardingPage = lazyRoute(() =>
+  import("./pages/onboarding/OnboardingPage.js").then((m) => m.OnboardingPage),
+);
 
 export interface RouteEntry {
   /** URL path */

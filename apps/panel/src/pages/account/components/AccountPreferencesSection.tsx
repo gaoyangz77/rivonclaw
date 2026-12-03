@@ -13,7 +13,7 @@ import {
   TkPanelHeader,
   TkSelect,
 } from "../../../components/design-system/index.js";
-import { LANGUAGE_OPTIONS } from "../../../i18n/languages.js";
+import { LANGUAGE_META } from "../../../i18n/meta.js";
 import { accountTimeZoneOptions } from "../../../lib/account-time-zones.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 
@@ -24,7 +24,7 @@ const DEFAULT_TIME_ZONE = GQL.SupportedTimezone.Utc;
 /** Each AI language by its own native name; `AppLocale` is the upper-cased Panel language code. */
 const LOCALE_CHOICES = Object.values(GQL.AppLocale).map((value) => ({
   value,
-  label: LANGUAGE_OPTIONS.find((option) => option.code === value.toLowerCase())?.label ?? value,
+  label: LANGUAGE_META.find((option) => option.code === value.toLowerCase())?.label ?? value,
 }));
 const TIME_ZONE_CHOICES = accountTimeZoneOptions();
 
