@@ -83,7 +83,7 @@ export default {
     currencySymbol: "$",
     cloudToolsUnavailableTitle: "Cloud-Tools nicht verfügbar",
     cloudToolsUnavailableBody:
-      "Cloud-Tools und zugehörige Agent-Funktionen sind vorübergehend nicht verfügbar. Prüfen Sie Ihre Verbindung und versuchen Sie es später erneut.",
+      "Cloud-Tools und KI-Funktionen sind vorübergehend nicht verfügbar. Prüfe deine Verbindung und versuche es gleich noch einmal.",
     gatewayStartupFailedTitle: "KI-Engine konnte nicht starten",
     gatewayStartupFailedBody:
       "KI-Kundenservice und Chat sind pausiert und werden automatisch erneut gestartet. Ursache:",
@@ -144,7 +144,7 @@ export default {
     connected: "Verbunden",
     disconnected: "Nicht verbunden",
     connecting: "Verbinden...",
-    emptyState: "Beginnen Sie ein Gespräch mit Ihrem Agenten.",
+    emptyState: "Starte eine Unterhaltung mit der KI.",
     examplesTitle: "Versuchen Sie zu fragen",
     example1: "Organisieren und sortieren Sie die Dateien und Ordner auf meinem Desktop",
     example2:
@@ -200,7 +200,7 @@ export default {
     stopCommand: "Stopp",
     resetCommand: "Zurücksetzen",
     resetTooltip:
-      "Löschen Sie den Konversationskontext, um Token zu speichern. Der Chatverlauf wird archiviert, ist aber für die KI nicht mehr sichtbar.",
+      "Leert die Unterhaltung, damit die KI neu beginnt und weniger Tokens verbraucht. Der Verlauf wird archiviert und ist für die KI nicht mehr sichtbar.",
     stopCommandFeedback: "Die Generation wurde gestoppt.",
     resetCommandFeedback: "Konversation zurückgesetzt.",
     expandMessage: "Mehr anzeigen",
@@ -226,7 +226,7 @@ export default {
     archivedAt: "Archiviert",
     deleteSession: "Löschen",
     contextUsage: "{{current}} / {{max}}",
-    contextUsageTooltip: "Sitzungstoken-Nutzung im Vergleich zum Modellkontextfenster",
+    contextUsageTooltip: "In dieser Unterhaltung verbrauchte Tokens / maximal mögliche Tokens",
     imageAttachment: "[Bild]",
     imageExpired: "[Bild abgelaufen]",
     channelTelegram: "TG",
@@ -824,15 +824,15 @@ export default {
     },
     chat: {
       title: "Chat-Einstellungen",
-      showAgentEvents: "Agenten-Verarbeitungsstatus anzeigen",
+      showAgentEvents: "KI-Bearbeitungsstatus anzeigen",
       showAgentEventsHint:
-        "Zeigen Sie an, was der Agent tut (Verarbeitung, Verwendung von Tools, Generierung), während er auf eine Antwort wartet.",
+        "Zeigt beim Warten auf die Antwort, was die KI gerade tut (verarbeiten, Tools nutzen, Antwort schreiben).",
       preserveToolEvents: "Bewahren Sie Werkzeugaufrufaufzeichnungen auf",
       preserveToolEventsHint:
         "Speichern Sie Tool-Aufrufeinträge inline im Chat-Verlauf, damit sie auch nach Ende der Konversation sichtbar bleiben.",
       collapseMessages: "Lange Nachrichten ausblenden",
       collapseMessagesHint:
-        "Agentennachrichten, die mehr als etwa 15 Zeilen umfassen, werden automatisch ausgeblendet. Sie können einzelne Nachrichten weiterhin manuell erweitern.",
+        "Klappt KI-Nachrichten mit mehr als etwa 15 Zeilen automatisch zusammen. Einzelne Nachrichten lassen sich weiterhin manuell aufklappen.",
       failedToSave: "Chat-Einstellungen konnten nicht gespeichert werden: ",
     },
     browser: {
@@ -1312,7 +1312,7 @@ export default {
     seats: "Sitze",
     validUntil: "Gültig bis",
     runProfilesDesc:
-      "Tool-Voreinstellungen für Agentenläufe. Wählen Sie eine oder mehrere aus, wenn Sie einen Chat oder Cronjob starten.",
+      "Tool-Voreinstellungen, die die KI nutzen kann. Wähle beim Start eines Chats oder einer geplanten Aufgabe eine oder mehrere aus.",
     defaultRunProfile: "Standardlaufprofil",
     defaultRunProfileHint:
       "Wird auf neue Sitzungen angewendet, wenn kein bestimmtes Profil ausgewählt ist",
@@ -1334,15 +1334,15 @@ export default {
     accountLlm: "Konto LLM",
     accountAi: "TK Copilot KI",
     accountAiDescription:
-      "Der Cloud-LLM-Dienst von TK Copilot. Sie können die Nutzung unserer gehosteten Modelle abonnieren oder weiterhin Ihren eigenen OpenAI-, Gemini- oder Anthropic-Anbieter nutzen.",
+      "Der Cloud-KI-Dienst von TK Copilot. Abonniere unsere gehostete KI oder nutze weiter dein eigenes OpenAI-, Gemini- oder Anthropic-Konto.",
     shopServices: "Shop-Service-Abonnements",
     planDefinitions: "Plandefinitionen",
-    planDefinitionsUnavailable: "Plandefinitionen sind im Backend noch nicht verfügbar.",
+    planDefinitionsUnavailable: "Die Tarifinformationen sind momentan nicht verfügbar.",
     paymentRecords: "Zahlungsaufzeichnungen",
     noPayments: "Noch keine Zahlungsaufzeichnungen.",
     noCompletedPayments: "Noch keine abgeschlossenen Zahlungsunterlagen.",
     noShopBilling: "Keine Shop-Service-Abonnementdaten.",
-    noUsage: "Es wurden keine Nutzungsbeschränkungen gemeldet.",
+    noUsage: "Keine Nutzungslimits vorhanden.",
     allowed: "Erlaubt",
     limitedTimeFree: "Zeitlich begrenzt kostenlos",
     unknown: "Unbekannt",
@@ -1373,10 +1373,10 @@ export default {
     usageRemainingPercent: "{{percent}} übrig",
     cloudQuotaExhaustedTitle: "TK Copilot AI-Token aufgebraucht",
     cloudQuotaExhaustedBody:
-      "Ihr fünfstündiges oder wöchentliches Cloud-LLM-Kontingent ist aufgebraucht. Um Unterbrechungen zu vermeiden, aktualisieren Sie Ihren Tarif oder fügen Sie einen weiteren LLM-Schlüssel hinzu.",
+      "Dein Fünf-Stunden- oder Wochenkontingent für Cloud-KI ist aufgebraucht. Um Unterbrechungen zu vermeiden, upgrade deinen Tarif oder füge einen weiteren KI-Schlüssel hinzu.",
     cloudQuotaLowTitle: "TK Copilot AI-Token fast aufgebraucht",
     cloudQuotaLowBody:
-      "Ihr Cloud-LLM-Kontingent hat höchstens noch 5% übrig. Um Unterbrechungen zu vermeiden, aktualisieren Sie Ihren Tarif oder fügen Sie einen weiteren LLM-Schlüssel hinzu.",
+      "Von deinem Cloud-KI-Kontingent sind höchstens 5 % übrig. Um Unterbrechungen zu vermeiden, upgrade deinen Tarif oder füge einen weiteren KI-Schlüssel hinzu.",
     openBilling: "Abrechnung",
     changeAccountPlan: "Abonnieren / Upgraden",
     subscribeAccountPlan: "Abonnieren",
@@ -1417,7 +1417,7 @@ export default {
     subscribeService: {
       customerService: "Abonnieren Sie den AI-Kundendienst",
       inventory: "Abonnieren Sie die Bestandsverwaltung",
-      affiliate: "Abonnieren Sie das Affiliate-Management",
+      affiliate: "Creator-Management abonnieren",
     },
     subscribeShopServices: "Shop-Service abonnieren",
     shopSubscriptionHint:
@@ -1448,7 +1448,7 @@ export default {
     services: {
       customerService: "KI-Kundenservice",
       inventory: "Bestandsverwaltung",
-      affiliate: "Affiliate-Management",
+      affiliate: "Creator-Management",
     },
     payment: {
       provider: "Anbieter",
@@ -1788,8 +1788,8 @@ export default {
     eyebrow: "SHOP-PERFORMANCE",
     title: "Der SPS-Zustand aller unterstützten Shops auf einen Blick.",
     subtitle:
-      "Vergleichen Sie berechtigte US-Shops, verfolgen Sie TikToks Live-Metriktrend und gelangen Sie direkt von der Bewertung zur Diagnose.",
-    liveApi: "Live-API · 5 Min. Cache",
+      "Vergleiche US-Shops mit verfügbarer Bewertung, verfolge den Live-Verlauf der TikTok-Kennzahlen und gehe von der Bewertung direkt zur Diagnose.",
+    liveApi: "Live-Daten · bis zu 5 Min. Verzögerung",
     refresh: "Aktualisieren",
     refreshing: "Wird aktualisiert…",
     metricSelectorAria: "SPS-Metrik",
@@ -1816,7 +1816,7 @@ export default {
     },
     summary: {
       markets: "Unterstützte Märkte",
-      marketsHint: "Aktuelle Abdeckung der SPS Open API",
+      marketsHint: "Derzeit unterstützte Märkte",
       liveShops: "Shops mit Live-SPS",
       liveShopsHint: "Autorisierte US-Shops mit SPS-Berechtigung",
       averageSps: "Durchschnittlicher SPS",
@@ -1826,13 +1826,13 @@ export default {
     },
     timeline: {
       title: "Über diese Zeitachse",
-      body: "Die TikTok Partner API liefert höchstens 90 Trendtage. Die Linien sind bei Bedarf abgerufene Plattformbeobachtungen – keine Data-Warehouse-Snapshots und keine 12-Monats-Historie.",
+      body: "TikTok liefert höchstens die Trends der letzten 90 Tage. Die Linien unten werden beim Öffnen der Seite von TikTok gelesen und enthalten keinen 12-Monats-Verlauf.",
     },
     market: {
       oneShop: "1 Shop",
       shops: "{{count}} Shops",
       live: "TikTok SPS live",
-      unavailable: "TikTok API nicht verfügbar",
+      unavailable: "Derzeit von TikTok nicht abrufbar",
     },
     chart: {
       trendByShop: "Trend nach Shop",
@@ -1844,7 +1844,7 @@ export default {
       noTrendTitle: "Keine Trendpunkte zurückgegeben",
       noTrendBody:
         "Prüfen Sie den Shop-Status unten und aktualisieren Sie, sobald TikTok SPS-Daten verfügbar sind.",
-      usOnlyTitle: "Aktuelle API-Abdeckung: nur USA",
+      usOnlyTitle: "Derzeit nur USA",
       unsupportedBody:
         "Diese Shops werden zur Übersicht angezeigt. Für nicht unterstützte Regionen werden keine Bewertung und keine Diagnose abgeleitet.",
     },
@@ -1860,7 +1860,7 @@ export default {
       AVAILABLE: "",
       MISSING_SCOPE: "Der Shop-Autorisierung fehlt die erforderliche SPS-Berechtigung.",
       NOT_AUTHORIZED: "Verbinden Sie diesen Shop erneut, um SPS-Daten zu laden.",
-      UNSUPPORTED_REGION: "TikTok stellt SPS-APIs derzeit nur für US-Shops bereit.",
+      UNSUPPORTED_REGION: "TikTok stellt derzeit nur für Shops in der Region USA Leistungsbewertungen bereit.",
       UNSUPPORTED_PLATFORM: "TikTok SPS ist nur für TikTok-Shop-Verbindungen verfügbar.",
       PLATFORM_ERROR:
         "TikTok SPS-Daten sind vorübergehend nicht verfügbar. Versuchen Sie es später erneut.",
@@ -1891,7 +1891,7 @@ export default {
       noShopsBody: "Verbinden Sie einen TikTok Shop, um den Shop Performance Score zu überwachen.",
       noEligibleShopsTitle: "Derzeit sind keine Shops für die SPS-Analyse verfügbar",
       noEligibleShopsBody:
-        "Die TikTok SPS Open API unterstützt derzeit nur US-Shops. Verbinden oder autorisieren Sie einen berechtigten US-Shop erneut.",
+        "TikTok stellt derzeit nur für US-Shops Leistungsbewertungen bereit. Verbinde oder autorisiere einen passenden US-Shop neu, um zu starten.",
     },
   },
   surfaces: {
@@ -2015,7 +2015,7 @@ export default {
       refreshTokenExpiry: "Aktualisierungstoken läuft ab",
       businessPrompt: "Geschäftsaufforderung",
       businessPromptHint:
-        "Beschreiben Sie Ihren Geschäftskontext, um der KI dabei zu helfen, bessere Kundenservice-Antworten bereitzustellen.",
+        "Beschreibe dein Geschäft, damit die KI bessere Kundenservice-Antworten geben kann.",
       escalationRouting: "Eskalationsrouting",
       escalationChannel: "Kanal",
       escalationChannelHint: "Der Nachrichtenkanal, über den Eskalationswarnungen gesendet werden.",
@@ -2173,12 +2173,12 @@ export default {
         volume: "Neue vs. beendete Sitzungen",
         escalation: "Eskalationsbearbeitung",
         escalationTooltip:
-          "Eskalationen sind Gespräche, die der Agent nicht allein abschließen kann und die Mitarbeiter übernehmen müssen. Dieses Diagramm ist ein wichtiges Signal für den Abschluss manueller Betreuung: Gelöste Fälle zeigen, ob Mitarbeiter schnell genug reagieren und mit Eskalationen Schritt halten.",
+          "Übergaben an Menschen sind Unterhaltungen, die die KI nicht allein abschließen kann und die eine Person übernehmen muss. Die Zahl der erledigten zeigt, ob das Team schnell genug reagiert und mit den Übergaben mithält.",
         satisfaction: "Kundenzufriedenheit",
         firstResponse: "Geschwindigkeit der ersten Antwort",
         guidedGmv: "Durch Kundenservice beeinflusster GMV",
         guidedGmvTooltip:
-          "Vollständiger gleitender 7-Tage-Durchschnitt des von TikTok zugeordneten GMV aus Bestellungen innerhalb von 7 Tagen nach einer Kundenservice-Antwort. Ein Punkt erscheint nur, wenn alle 7 Tageswerte verfügbar sind; der letzte Punkt liegt 7 Tage zurück.",
+          "Umsatz aus Bestellungen innerhalb von 7 Tagen nach einer Kundenservice-Antwort, wie von TikTok zugerechnet. Das Diagramm zeigt einen gleitenden 7-Tage-Durchschnitt. Ein Punkt erscheint nur, wenn alle 7 Tage vorliegen, daher liegt der neueste Punkt 7 Tage zurück.",
       },
       realtimeCharts: {
         state: "Aktiv / ausstehend / eskaliert",
@@ -2190,7 +2190,7 @@ export default {
         slaBuckets: "Wartende Käufer",
         sessionFlow: "KI-Bearbeitungsrunden und beendete Sitzungen",
         sessionFlowTooltip:
-          "KI-Bearbeitungsrunden zählen akzeptierte Kundenservice-KI-Läufe. Beendete Sitzungen zählen erfolgreiche Echtzeit-End-Session-Toolaufrufe.",
+          "Von der KI bearbeitete Runden: wie oft die Kundenservice-KI tatsächlich übernommen hat. Beendete Sitzungen: wie viele Sitzungen erfolgreich beendet wurden.",
       },
       series: {
         active: "Aktive Gespräche",
@@ -2234,10 +2234,10 @@ export default {
       workbench: {
         title: "Arbeitsbereich",
         subtitle:
-          "Alles zu Creators, was auf eine Person wartet: Musteranträge, Creator-Nachrichten und was der Agent zur Prüfung und Entscheidung übergibt.",
+          "Alles zu Creators, was auf eine Person wartet: Musteranträge, Creator-Nachrichten und was die KI zur Prüfung und Entscheidung übergibt.",
         tabs: {
-          pendingAgent: "Agent-Aktionen zur Prüfung",
-          allAgent: "Alle Agent-Aufgaben",
+          pendingAgent: "KI-Aktionen zur Prüfung",
+          allAgent: "Alle KI-Aufgaben",
           samples: "Musteranträge",
           messages: "Creator-Nachrichten",
         },
@@ -2250,7 +2250,7 @@ export default {
         pendingSince: "Offen seit {{value}}",
         protected: "Geschützt",
         humanOnly: "Nur Mensch",
-        agentProposal: "Agent-Vorschlag",
+        agentProposal: "KI-Aktion",
         viewFullBundle: "Vollständiges Agent-Bundle ansehen",
         sampleSyncIssue: "Synchronisierungsfehler",
         reopen: "Wieder öffnen",
@@ -2312,7 +2312,7 @@ export default {
         "Prüfen Sie Creator-Beziehungen in allen Affiliate-aktivierten Shops und bearbeiten Sie aktuelle Aufgaben.",
       creatorsPanelTitle: "Creator-Pool des Shops",
       creatorsPanelHint:
-        "Zeigt standardmäßig alle Affiliate-aktivierten Shops; wählen Sie einen Shop zum Eingrenzen.",
+        "Zeigt Creator aus allen autorisierten Shops an, auch wenn die KI für Creator ausgeschaltet ist. Wähle einen Shop, um die Liste einzugrenzen.",
       creatorAttentionOnly: "Nur Handlungsbedarf",
       creatorIncludeWithoutUsername: "Creator ohne Benutzernamen anzeigen",
       creatorIncludeWithoutUsernameHint:
@@ -2345,7 +2345,7 @@ export default {
         editorTitle: "Creator-Tags",
         title: "System-Tags",
         empty: "Keine System-Tags",
-        hint: "Feste Geschäftsregeln, die Sie für diesen Creator überschreiben können. Verkäuferweit und getrennt von manuellen Tags.",
+        hint: "Feste Schalter, die du für diesen Creator festlegst. Sie gelten für alle deine Shops und sind von manuellen Tags getrennt.",
         add: "Hinzufügen",
         remove: "Entfernen",
         addSuccess: "System-Tag hinzugefügt",
@@ -2359,7 +2359,7 @@ export default {
           NO_CAMPAIGN_DISTURB: {
             label: "Keine Kampagnenansprache",
             description:
-              "Stoppt neue automatische Kampagnenansprachen. Normale Affiliate-Abläufe und direkte Antworten bleiben möglich.",
+              "Keine neue Kampagnenansprache an diesen Creator mehr. Andere Creator-Aufgaben und direkte Antworten bleiben unberührt.",
           },
         },
       },
@@ -2390,7 +2390,7 @@ export default {
         lastChangeRemoved: "Letzte Änderung: Tag entfernt {{time}} · {{source}}",
         noChanges: "Noch keine Tag-Änderungen erfasst",
         sourceHuman: "Durch eine Person",
-        sourceAgent: "Durch den Agenten",
+        sourceAgent: "Durch die KI",
         sourceSystem: "Durch das System",
         proposalSectionLabel: "Tag-Änderungen",
         proposalTarget: "bei {{name}}",
@@ -2452,14 +2452,14 @@ export default {
       creatorPlatformIdLabel: "Plattform-ID",
       copyCreatorPlatformId: "Plattform-ID kopieren",
       creatorPlatformIdCopied: "Plattform-ID kopiert",
-      copySystemId: "System-ID kopieren",
-      systemIdCopied: "System-ID kopiert",
+      copySystemId: "ID kopieren",
+      systemIdCopied: "ID kopiert",
       copyPlatformId: "Plattform-ID kopieren",
       platformIdCopied: "Plattform-ID kopiert",
       copyProductPlatformId: "Produkt-Plattform-ID kopieren",
       copySamplePlatformId: "Muster-Plattform-ID kopieren",
       copyDebugId: "System-ID kopieren",
-      debugIdCopied: "System-ID kopiert",
+      debugIdCopied: "ID kopiert",
       openCreatorDetail: "Creator-Details öffnen",
       openCollaborationDetailHint:
         "Öffnen Sie die Detailansicht für Unterhaltung, Muster und Aktionsverlauf.",
@@ -2581,14 +2581,14 @@ export default {
         eventRecorded: "Ereignis aufgezeichnet.",
       },
       lifecycleEvents: {
-        PROPOSAL_CREATED: "Vorschlag erstellt",
-        PROPOSAL_REVISION_REQUESTED: "Überarbeitung des Vorschlags angefordert",
-        PROPOSAL_IGNORED: "Vorschlag ignoriert",
-        PROPOSAL_APPROVED: "Vorschlag genehmigt",
-        PROPOSAL_REJECTED: "Vorschlag abgelehnt",
-        PROPOSAL_SUPERSEDED: "Vorschlag durch neuere Informationen ersetzt",
-        PROPOSAL_EXPIRED: "Vorschlag abgelaufen",
-        PROPOSAL_EXECUTED: "Vorschlag ausgeführt",
+        PROPOSAL_CREATED: "KI-Aktion erstellt",
+        PROPOSAL_REVISION_REQUESTED: "Neuerstellung der KI-Aktion angefordert",
+        PROPOSAL_IGNORED: "KI-Aktion ignoriert",
+        PROPOSAL_APPROVED: "KI-Aktion genehmigt",
+        PROPOSAL_REJECTED: "KI-Aktion abgelehnt",
+        PROPOSAL_SUPERSEDED: "KI-Aktion durch neuere Informationen ersetzt",
+        PROPOSAL_EXPIRED: "KI-Aktion abgelaufen",
+        PROPOSAL_EXECUTED: "KI-Aktion ausgeführt",
         TAG_ADDED: "Creator-Tag hinzugefügt",
         TAG_REMOVED: "Creator-Tag entfernt",
         CREATOR_SYSTEM_TAG_ADDED: "Creator-System-Tag hinzugefügt",
@@ -2603,7 +2603,7 @@ export default {
         SAMPLE_APPLICATION_REJECTED: "Musteranfrage abgelehnt",
         SAMPLE_APPLICATION_SOFT_REJECTED: "Musteranfrage ignoriert",
         SAMPLE_APPLICATION_REVIEW_REOPENED: "Ignorierte Musteranfrage wieder geöffnet",
-        WORK_ITEM_REPLAY_REQUESTED: "Erneute Agent-Bearbeitung angefordert",
+        WORK_ITEM_REPLAY_REQUESTED: "Erneute Bearbeitung durch die KI angefordert",
         SAMPLE_APPLICATION_CANCELLED: "Musteranfrage storniert",
         SAMPLE_APPROVED: "Musteranfrage genehmigt",
         SAMPLE_REJECTED: "Musteranfrage abgelehnt",
@@ -2615,13 +2615,13 @@ export default {
         ACTION_EXECUTED: "Aktion ausgeführt",
         ACTION_FAILED: "Aktion fehlgeschlagen",
         CONTENT_DETECTED: "Creator-Inhalt erkannt",
-        WORK_ITEM_RESOLVED: "Agent-Aufgabe erledigt",
+        WORK_ITEM_RESOLVED: "KI-Aufgabe erledigt",
         STAFF_MARKED_HANDLED: "Von Mitarbeiter als erledigt markiert",
         WORK_RESOLVED: "Arbeit erledigt",
       },
       historyTitle: "Plattformkooperationen",
       historySubtitle:
-        "TikTok Open- und Target-Collaboration-Plattformobjekte, Status und Produkte anzeigen.",
+        "Sieh dir die offenen und gezielten Zusammenarbeiten auf TikTok an, mit Status und zugehörigen Produkten.",
       approvalQueueShortTitle: "Vorschläge",
       collaborationWorkQueueShortTitle: "Kooperationen",
       pagination: "Paginierung der Kooperationen",
@@ -2636,7 +2636,7 @@ export default {
       staffActionHandledNote:
         "Mitarbeiter haben diese Affiliate-Kooperation außerhalb von TK Copilot bearbeitet.",
       mlInsightsHint:
-        "Sehen Sie, wo das Modell produktivere Creator findet und wie es mit historischer Mitarbeiterauswahl verglichen wird.",
+        "Sieh, wie die KI Creator mit mehr Verkaufspotenzial findet und wie das im Vergleich zu früheren Auswahlen deines Teams aussieht.",
       mlInsightsShortTitle: "Intelligence",
       intelligenceAllShops: "Alle Affiliate-Shops",
       intelligenceScopeSelector: "Affiliate-Intelligence-Bereich",
@@ -2644,16 +2644,16 @@ export default {
       intelligenceUserModel: "Globale Ansicht",
       intelligenceModelReady: "Modell bereit",
       intelligenceModelsReady: "{{count}} Modelle bereit",
-      intelligenceNoModel: "Noch kein Modell",
+      intelligenceNoModel: "Noch keine Prognose",
       intelligenceModelUnavailable: "Daten nicht geladen",
       intelligenceModelUnavailableHint:
-        "Modelldaten wurden noch nicht geladen. Aktualisieren Sie die Intelligence gleich erneut.",
-      intelligenceModelSourceSelector: "Für diesen Shop verwendetes Modell",
-      intelligenceAccountModel: "Konto-Modell",
+        "Die Prognosedaten konnten nicht geladen werden. Aktualisiere die Analyse gleich noch einmal.",
+      intelligenceModelSourceSelector: "Grundlage der Prognose",
+      intelligenceAccountModel: "Kontodaten",
       intelligenceAccountModelHint: "Nutzt die Affiliate-Historie aller Shops dieses Kontos.",
-      intelligenceRegionModel: "Regions-Modell",
+      intelligenceRegionModel: "Regionsdaten",
       intelligenceRegionModelHint: "Nutzt die Affiliate-Historie von Shops in derselben Region.",
-      intelligenceStoreModel: "Shop-Modell",
+      intelligenceStoreModel: "Shop-Daten",
       intelligenceStoreModelHint: "Nutzt nur die Affiliate-Historie dieses Shops.",
       intelligenceRecommendedModel: "Empfohlen",
       intelligenceConfidenceHigh: "Hohe Sicherheit",
@@ -2672,12 +2672,12 @@ export default {
         "Dieser Bereich zeigt noch keinen klaren Vorteil gegenüber historischer Mitarbeiterauswahl.",
       intelligenceClaimPrecisionTitle: "Bessere Auswahl bei gleichem Sample-Budget",
       intelligenceClaimPrecisionBody:
-        "Im aktuellen Holdout-Testfenster würden die vom Modell gewählten Creator bei denselben {{count}} Samples voraussichtlich {{lift}} mehr verkaufen als die historische Mitarbeiterauswahl.",
+        "Wenn du im letzten Testzeitraum dieselben {{count}} Muster verschickt hättest, würden die von der KI gewählten Creator voraussichtlich {{lift}} mehr verkaufen als die von deinem Team gewählten.",
       intelligenceClaimPrecisionNeutral:
-        "Bei denselben {{count}} Samples zeigt dieser Modelllauf noch keinen klaren Präzisionsgewinn.",
+        "Im letzten Testzeitraum zeigt sich beim Versand derselben {{count}} Muster noch keine klare Verbesserung durch die KI.",
       intelligenceClaimReachTitle: "Mehr Creator zur Prüfung bei gleicher Verkaufsschwelle",
       intelligenceClaimReachBody:
-        "Bei der Schwelle von {{bar}} vorhergesagten Verkäufen markiert das Modell {{creators}} prüfenswerte Creator, darunter {{overlooked}}, die historisch nicht freigegeben wurden.",
+        "Bei einer Prognoseschwelle von {{bar}} Stück markiert die KI {{creators}} sehenswerte Creator, darunter {{overlooked}}, die dein Team früher nicht genehmigt hat.",
       intelligenceClaimReachNeutral:
         "Bei derselben vorhergesagten Verkaufsschwelle zeigt dieser Modelllauf noch keine größere Creator-Abdeckung.",
       intelligenceChartSameBudget: "Gleiches Freigabevolumen",
@@ -2688,9 +2688,9 @@ export default {
         "{{window}} · Creator bei oder über derselben Schwelle von {{bar}} vorhergesagten Verkäufen",
       intelligenceCreatorSwapStory:
         "Bei gleicher Freigabeanzahl filtert das Modell {{filtered}} niedrig priorisierte Freigaben und ersetzt sie durch übersehene Creator.",
-      intelligenceModelSelector: "Vorhersagemodell",
+      intelligenceModelSelector: "Von der KI gewählt",
       intelligenceHumanSelector: "Historisches Team",
-      intelligenceModelQualifiedCreators: "vom Modell markierte Creator",
+      intelligenceModelQualifiedCreators: "Von der KI markierte Creator",
       intelligenceHumanQualifiedCreators: "historisch freigegeben oberhalb Schwelle",
       intelligenceFoundCreators: "übersehene Creator gefunden",
       intelligenceSavedSamples: "niedrig priorisierte Freigaben gefiltert",
@@ -2716,7 +2716,7 @@ export default {
       intelligenceHoldoutSamples: "Creator-isolierter Holdout",
       intelligenceCurrentEvaluationSamples: "Evaluierungsbeispiele dieser Ansicht",
       intelligenceLegalDisclaimer:
-        "Diese Ansicht basiert auf statistischer Modellierung und Machine-Learning-Prognosen. Sie garantiert kein tatsächliches Geschäftswachstum durch die Nutzung des Modells.",
+        "Diese Seite ist eine KI-Prognose auf Basis vergangener Daten. Sie garantiert nicht, dass dein Umsatz steigt, wenn du danach handelst.",
       intelligenceWindowRange: "{{start}} - {{end}} · {{days}} Tage",
       intelligenceWindowLatestTraining: "Beobachtungsfenster abgeschlossener Ergebnisse",
       intelligenceDistributionTitle: "Vergleich der Verkaufsverteilung",
@@ -2728,25 +2728,25 @@ export default {
       intelligenceHistoricalApproved: "historisch freigegeben in dieser Ansicht",
       intelligenceObservedApproved: "Freigaben mit Verkaufsergebnis",
       intelligenceHistoricalApprovedActual: "Historisch freigegeben · tatsächliche Verkäufe",
-      intelligenceModelSelectedExpected: "Modell ausgewählt · erwartete Verkäufe",
+      intelligenceModelSelectedExpected: "Von der KI gewählt · erwarteter Absatz",
       intelligenceModelRejectedExpected: "Modell abgelehnt · erwartete Verkäufe",
       intelligenceDistributionIncomplete:
-        "Dieser Modelllauf enthält nicht die erforderliche Verteilungszusammenfassung. Trainieren Sie das Modell neu, um diese Ansicht zu aktualisieren.",
+        "Dieser Auswertung fehlen erforderliche Daten. Aktualisiere die Analyse gleich noch einmal.",
       intelligenceBudgetStatsTitle: "Woher die bessere Auswahl kommt",
       intelligenceBudgetStatsHeadline:
-        "Gleiche Sample-Anzahl, mehr Modell-Auswahlen in höheren vorhergesagten Verkaufsbereichen",
+        "Bei gleicher Musterzahl landen mehr von der KI gewählte Creator in höheren Prognosebereichen",
       intelligenceBudgetStatsHint:
-        "Verteilung der vorhergesagten Verkäufe in der Holdout-Teststichprobe.",
+        "Verteilung der prognostizierten Verkäufe in der Stichprobe des Testzeitraums.",
       intelligenceHistoricalExpectedUnits: "vorhergesagte Einheiten der Mitarbeiterauswahl",
-      intelligenceModelExpectedUnits: "vorhergesagte Einheiten der Modellauswahl",
+      intelligenceModelExpectedUnits: "Prognostizierte Stückzahl (KI-Auswahl)",
       intelligenceHistoricalApprovedExpected:
         "Historische Mitarbeiterauswahl · vorhergesagte Verkäufe",
       intelligenceReachStatsTitle: "Weitere prüfenswerte Creator",
       intelligenceReachStatsHeadline:
-        "Gleiche Verkaufsschwelle, größerer vom Modell markierter Chancenpool",
+        "Bei gleicher Schwelle findet die KI mehr sehenswerte Creator",
       intelligenceReachStatsHint:
         "{{window}} · Creator mit vorhergesagten Verkäufen von mindestens {{bar}} Einheiten.",
-      intelligenceOverlookedQualifiedCreators: "historisch nicht freigegeben, vom Modell markiert",
+      intelligenceOverlookedQualifiedCreators: "Früher nicht genehmigt, von der KI markiert",
       intelligenceReachOpportunityTitle: "{{count}} zusätzliche Creator gefunden",
       intelligenceReachOpportunityBody:
         "Dies ist ein vom Modell bewerteter Chancenpool. Diese Creator wurden historisch nicht freigegeben, daher sind ihre echten Verkaufsergebnisse nicht direkt beobachtbar.",
@@ -2755,7 +2755,7 @@ export default {
       intelligenceReachThresholdBar: "≥{{bar}}",
       intelligenceReachThresholdUnits: "≥{{units}}",
       intelligenceHumanQualifiedExpected: "Historisch oberhalb Schwelle · erwartete Verkäufe",
-      intelligenceModelQualifiedExpected: "Modell oberhalb Schwelle · erwartete Verkäufe",
+      intelligenceModelQualifiedExpected: "KI über der Schwelle · erwarteter Absatz",
       intelligenceBelowBarExpected: "Unter Schwelle · erwartete Verkäufe",
       evaluationScopes: {
         latest_training_rows: "Beobachtungsfenster abgeschlossener Ergebnisse",
@@ -2763,7 +2763,7 @@ export default {
         time_based_holdout: "Aktuelles Holdout-Testfenster",
       },
       mlInsightsEmpty:
-        "Noch keine Affiliate-ML-Auswertung verfügbar. Führen Sie die Trainingspipeline aus, sobald der Affiliate-Verlauf bereit ist.",
+        "Noch keine Auswertung. Sie erscheint hier, sobald die Creator-Verlaufsdaten bereit sind.",
       mlScope: "Bereich",
       mlHumanApprovalRate: "Historische Freigaberate",
       mlSameBudgetLift: "Lift bei gleichem Sample-Budget",
@@ -2789,7 +2789,7 @@ export default {
       mlModelVersion: "Modellversion",
       approvalQueueHint: "Agentenaktionen prüfen und genehmigen, bevor sie ausgeführt werden.",
       collaborationWorkQueueHint: "Kooperationen, die eine manuelle Entscheidung benötigen.",
-      searchPlaceholder: "Creator, exakte UID-Notiz, Produkt, Vorschlag oder Kooperation suchen",
+      searchPlaceholder: "Creator, genaue UID-Notiz, Produkt, KI-Aktion oder Zusammenarbeit suchen",
       statusFilter: "Statusfilter",
       subStatusFilter: "Unterstatusfilter",
       allSubStatuses: "Alle Unterstatus",
@@ -2798,9 +2798,9 @@ export default {
       searchFilter: "Suche",
       itemCount: "{{count}} Einträge",
       emptyHistory: "Keine Kooperationen entsprechen dem aktuellen Filter.",
-      emptyApprovals: "Keine Aktionsvorschläge warten auf Genehmigung.",
+      emptyApprovals: "Aktuell warten keine KI-Aktionen auf Prüfung.",
       emptyCollaborationWork: "Keine Kooperationen benötigen aktuell manuelle Bearbeitung.",
-      emptyProposalEntities: "Keine Aktionsvorschläge entsprechen dem aktuellen Filter.",
+      emptyProposalEntities: "Keine KI-Aktionen entsprechen dem aktuellen Filter.",
       loadingEntities: "Affiliate-Datensätze werden geladen...",
       proposalFilters: {
         PENDING: "Ausstehend",
@@ -2811,7 +2811,7 @@ export default {
         SUPERSEDED: "Ersetzt",
         EXPIRED: "Abgelaufen",
         MODIFIED: "Geändert",
-        REVISION_REQUESTED: "Überarbeitung angefordert",
+        REVISION_REQUESTED: "Neuerstellung angefordert",
         IGNORED: "Ignoriert",
       },
       proposalTypeFilters: {
@@ -2862,34 +2862,34 @@ export default {
         OPEN: "Offene Kooperation",
         TARGET: "Zielkooperation",
       },
-      agendaOwners: { AGENT: "Agent", EXTERNAL: "Extern", STAFF: "Mitarbeiter" },
+      agendaOwners: { AGENT: "KI", EXTERNAL: "Extern", STAFF: "Mitarbeiter" },
       agendaSourceTypes: {
         CREATOR_CHANNEL_CONTACT: "Creator-Kanalkontakt",
         PLATFORM_COLLABORATION: "Plattformkooperation",
         PLATFORM_CONVERSATION_ROUTE: "Plattform-Konversationsroute",
-        PROPOSAL: "Aktionsvorschlag",
+        PROPOSAL: "KI-Aktion",
         RELATIONSHIP: "Creator-Beziehung",
         SAMPLE_APPLICATION: "Musterantrag",
-        AFFILIATE_ESCALATION: "Affiliate-Eskalation",
+        AFFILIATE_ESCALATION: "Übergabe-Ticket für Creator",
       },
       processReasons: {
         CHANNEL_OWNERSHIP_CONFLICT: "Konflikt bei der Kanalzuständigkeit",
-        COLLABORATION_CONTEXT_AMBIGUOUS: "Kooperationskontext ist nicht eindeutig",
+        COLLABORATION_CONTEXT_AMBIGUOUS: "Details der Zusammenarbeit sind unklar",
         IDENTITY_RESOLUTION: "Creator-Identität muss geklärt werden",
         MESSAGE_DELIVERY_FAILED: "Nachrichtenzustellung fehlgeschlagen",
         PLATFORM_STATE_SYNC: "Warten auf Plattform-Synchronisierung",
-        PROPOSAL_REVISION_REQUESTED: "Überarbeitung des Vorschlags angefordert",
+        PROPOSAL_REVISION_REQUESTED: "KI-Aktion muss neu erstellt werden",
         CREATOR_MESSAGE_NEEDS_HANDLING: "Creator-Nachricht muss bearbeitet werden",
         SAMPLE_PENDING_REVIEW: "Probenantrag wartet auf Prüfung",
         SAMPLE_AWAITING_PLATFORM_SHIPMENT: "Warten auf automatischen TikTok-FBT-Versand",
         SAMPLE_AWAITING_SHIPMENT: "Probe wartet auf Versand",
         CREATOR_ACTION_FOLLOW_UP_DUE: "Creator-Follow-up fällig",
         STAFF_REVIEW_REQUESTED: "Mitarbeiterentscheidung nötig",
-        AGENT_RUN_FAILED: "Agentenlauf fehlgeschlagen",
+        AGENT_RUN_FAILED: "Die KI konnte nicht abschließen",
         TARGET_COLLABORATION_ACCEPTED: "Zielkooperation akzeptiert",
         CONTENT_PUBLISHED: "Content veröffentlicht",
-        ORDER_ATTRIBUTED: "Bestellung zugeordnet",
-        PROPOSAL_WAITING_APPROVAL: "Vorschlag wartet auf Genehmigung",
+        ORDER_ATTRIBUTED: "Bestellung dem Creator zugerechnet",
+        PROPOSAL_WAITING_APPROVAL: "KI-Aktion wartet auf Prüfung",
         PRODUCT_CONTEXT_MISSING: "Produktkontext fehlt",
         CREATOR_IDENTITY_UNRESOLVED: "Creator-Identität ungeklärt",
         USER_LEVEL_BLOCKED: "Vom Händler blockiert",
@@ -2910,7 +2910,7 @@ export default {
       historyActors: {
         CREATOR_ACTION: "Creator-Aktion",
         STAFF_ACTION: "Mitarbeiteraktion",
-        AGENT_ACTION: "Agent-Aktion",
+        AGENT_ACTION: "KI-Aktion",
         PLATFORM_EVENT: "Plattformereignis",
         SYSTEM_RECORD: "Systemeintrag",
       },
@@ -2945,8 +2945,8 @@ export default {
         REVIEW_COLLABORATION: "Kooperation prüfen",
         RESOLVE_CREATOR_IDENTITY: "Creator-Identität klären",
         REVIEW_AGENT_FAILURE: "Agent-Fehler prüfen",
-        REVIEW_ACTION_PROPOSAL: "Aktionsvorschlag prüfen",
-        REVIEW_AMBIGUOUS_CONTEXT: "Mehrdeutigen Kontext prüfen",
+        REVIEW_ACTION_PROPOSAL: "KI-Aktion prüfen",
+        REVIEW_AMBIGUOUS_CONTEXT: "Details der Zusammenarbeit bestätigen",
         WAIT_CREATOR_RESPONSE: "Auf Creator-Antwort warten",
         WAIT_PLATFORM_UPDATE: "Auf Plattformaktualisierung warten",
         HANDLE_SAMPLE_TERMINAL_STATE: "Geschlossene Probe nachfassen",
@@ -2954,7 +2954,7 @@ export default {
       },
       statusLabels: {
         NEED_PROCESS: "Zu bearbeiten",
-        AGENT_NEEDED: "Agent erforderlich",
+        AGENT_NEEDED: "Wartet auf die KI",
         WAITING_CREATOR: "Wartet auf Creator",
         WAITING_PLATFORM: "Wartet auf Plattform",
         WAITING_STAFF: "Wartet auf Mitarbeiter",
@@ -3000,8 +3000,8 @@ export default {
       },
       policyActionDescriptions: {
         MANAGE_CREATOR_TAG:
-          "Genehmigung erforderlich, bevor der Agent manuelle Creator-Tags ändert.",
-        SEND_MESSAGE: "Vor dem Senden von Creator-Nachrichten eine Freigabe verlangen.",
+          "Genehmigung verlangen, bevor die KI manuelle Tags eines Creators ändert.",
+        SEND_MESSAGE: "Genehmigung verlangen, bevor die KI Nachrichten an Creator sendet.",
         REVIEW_SAMPLE_APPLICATION:
           "Vor dem Genehmigen oder Ablehnen von Probenanträgen eine Freigabe verlangen.",
       },
@@ -3202,8 +3202,8 @@ export default {
       aiEnabledToast: "KI-Verwaltung für diese Konversation aktiviert.",
       aiDisabledToast: "Die KI-Verarbeitung ist für diese Konversation deaktiviert.",
       startAi: "Führen Sie jetzt AI aus",
-      startAiSuccess: "Kundendienstlauf gestartet.",
-      startAiFailed: "Der Kundendienstlauf konnte nicht gestartet werden.",
+      startAiSuccess: "Kundenservice-KI gestartet.",
+      startAiFailed: "Die Kundenservice-KI konnte nicht gestartet werden.",
       endSession: "Sitzung beenden",
       endSessionTooltip:
         "Beenden Sie die Kundendienstsitzung der Plattform, nachdem das Problem des Käufers vollständig bearbeitet wurde.",
@@ -3346,22 +3346,22 @@ export default {
       selectConversation:
         "Wählen Sie eine Konversation aus, um Nachrichten und die KI-Verarbeitung zu überprüfen.",
       reason: "Grund",
-      context: "Kontext",
+      context: "Hintergrund",
       decision: "Entscheidung",
       decisionPlaceholder: "Genehmigt, abgelehnt, weitere Informationen erforderlich...",
-      instructions: "Anweisungen für den Agenten",
+      instructions: "Anweisungen für die KI",
       instructionsPlaceholder:
         "Teilen Sie dem Kundendienstmitarbeiter genau mit, wie es weitergehen soll.",
       managerGuidance: "Anleitung des Managers",
       managerGuidancePlaceholder:
-        "Schreiben Sie die Entscheidung und den genauen nächsten Schritt für den CS-Agenten auf, z. Genehmigen Sie die Rückerstattung, bitten Sie den Käufer um einen Nachweis oder warten Sie auf die Bestätigung des Spediteurs.",
+        "Schreibe die Entscheidung und den nächsten Schritt für die Kundenservice-KI, z. B. Erstattung genehmigen, den Käufer um einen Nachweis bitten oder auf die Bestätigung des Spediteurs warten.",
       markResolved: "Dies ist die endgültige Entscheidung",
       finalDecisionTooltip:
-        "Wenn diese Option aktiviert ist, betrachtet der CS-Agent diese Anleitung als endgültige Entscheidung und schließt diese Kundendiensteskalation ab. Lassen Sie das Kontrollkästchen deaktiviert, um ein vorläufiges Update zu senden und es geöffnet zu lassen.",
+        "Wenn aktiviert, behandelt die Kundenservice-KI diese Anweisung als endgültige Entscheidung und schließt diese Übergabeanfrage. Ohne Haken wird nur ein Zwischenstand gesendet und die Anfrage bleibt offen.",
       sendResponse: "Antwort senden",
       dismissEscalation: "Eskalation ablehnen",
       dismissEscalationTooltip:
-        "Verwirft die Eskalation, ohne den KI-Agenten zu wecken und ohne eine Nachricht an den Käufer zu senden.",
+        "Schließt die Übergabeanfrage, ohne die KI zu wecken und ohne eine Nachricht an den Käufer zu senden.",
       dismissEscalationSuccess: "Eskalation abgewiesen.",
       confirmDismissEscalation: "Diese Eskalation ablehnen?",
       copyFailed: "ID konnte nicht kopiert werden.",
@@ -3482,7 +3482,7 @@ export default {
         badReviewReachoutSchedule3:
           "Erstkontakt → nach 4 Stunden erneut kontaktieren → weitere 8 Stunden später letztmalig kontaktieren",
         badReviewReachoutTimingTooltip:
-          "Der Erstkontakt zählt mit; nur erfolgreich gesendete Nachrichten werden gezählt. Ohne Käuferantwort ist der zweite Kontakt frühestens 4 Stunden nach dem ersten erfolgreichen Versand möglich, der dritte frühestens 8 Stunden nach dem zweiten. Käuferantworten beenden proaktive Nachfassaktionen. Der Versand hängt von der halbstündlichen Planung, der Verfügbarkeit des Clients und der Versandberechtigung ab. Niedrigere Grenzen beschränken bestehende Pläne; höhere gelten nur für neue Pläne und reaktivieren keine beendeten Pläne.",
+          "Enthält den ersten Kontakt; nur erfolgreich gesendete Nachrichten zählen. Antwortet der Käufer nicht, geht die zweite Nachricht frühestens 4 Stunden nach der ersten gesendeten Nachricht raus, die dritte frühestens 8 Stunden nach der zweiten. Sobald der Käufer antwortet, folgen keine weiteren Nachfassaktionen. Das tatsächliche Senden kann später erfolgen. Ein niedrigeres Limit wirkt sich auf bestehende Pläne aus; ein höheres gilt nur für neue Pläne, beendete Pläne werden nie neu gestartet.",
         reviewOptimizationInvalidMaxAttempts:
           "Die maximale Kontaktzahl muss einschließlich Erstkontakt 1, 2 oder 3 betragen.",
         serviceStatus: "Servicestatus",
@@ -3490,10 +3490,10 @@ export default {
         credits: "Nutzung",
         sessions: "Sitzungsstatistiken",
         noCredits: "Keine Credits verfügbar",
-        runProfile: "Agentenberechtigungen",
+        runProfile: "KI-Berechtigungen",
         runProfileLabel: "Profil ausführen",
         runProfileHint:
-          "Wählen Sie ein RunProfile aus, um zu steuern, welche Tools der CS-Agent verwenden kann.",
+          "Wähle ein Berechtigungsprofil, das festlegt, welche Tools die Kundenservice-KI nutzen darf.",
         runProfileNone: "Kein RunProfile ausgewählt",
         availableTools: "Verfügbare Tools",
         toolCount: "{{count}} Werkzeuge insgesamt",
@@ -3513,7 +3513,7 @@ export default {
         unpaidReachout: "Kontaktaufnahme bei unbezahlten Bestellungen",
         unpaidReachoutEnabled: "Kunden mit unbezahlten Bestellungen kontaktieren",
         unpaidReachoutHint:
-          "Wenn aktiviert, sendet der gebundene Desktop-CS-Agent nach der konfigurierten Verzögerung eine proaktive Erinnerung.",
+          "Solange die Bestellung unbezahlt ist, werden bis zu drei geplante Erinnerungen gesendet.",
         unpaidReachoutDelay: "Verzögerung in Stunden",
         unpaidReachoutDelayHint:
           "Verwenden Sie eine ganze Zahl von 1 bis 47. TikTok erlaubt proaktive Kontaktaufnahme nur innerhalb von 48 Stunden.",
@@ -3586,28 +3586,28 @@ export default {
         refreshProposals: "Aktualisieren",
         noPendingProposals: "Keine ausstehenden Partnervorschläge.",
         policyReasons: "Politik",
-        proposalApproveSuccess: "Vorschlag genehmigt und ausgeführt.",
-        proposalRejectSuccess: "Vorschlag abgelehnt.",
+        proposalApproveSuccess: "KI-Aktion genehmigt und ausgeführt.",
+        proposalRejectSuccess: "KI-Aktion abgelehnt.",
         proposalRevisionRequestSuccess:
-          "Überarbeitung angefordert. Der Agent verwendet Ihre Notizen.",
-        proposalApprovedNote: "Genehmigt von der Affiliate-Management-Bewertungstabelle.",
-        proposalRejectedNote: "Von der Affiliate-Management-Bewertungstabelle abgelehnt.",
+          "Neuerstellung angefordert. Die KI berücksichtigt deine Notizen.",
+        proposalApprovedNote: "In Arbeitsbereich › KI-Aktionen zur Prüfung genehmigt.",
+        proposalRejectedNote: "In Arbeitsbereich › KI-Aktionen zur Prüfung abgelehnt.",
         proposalRevisionRequestedNote:
-          "Überarbeitung aus der Affiliate-Management-Prüftabelle angefordert.",
-        requestProposalRevision: "Überarbeitung anfordern",
+          "In Arbeitsbereich › KI-Aktionen zur Prüfung Neuerstellung angefordert.",
+        requestProposalRevision: "Neuerstellung anfordern",
         ignoreProposal: "Ignorieren",
         confirmProposalIgnore: "Ignorieren bestätigen",
         proposalIgnoreConfirmTitle: "Diese Aufgabe ignorieren?",
         proposalIgnoreConfirmHint:
-          "Es wird keine Nachricht gesendet und der Creator erhält keine Antwort. Diese Nachrichten gelten als erledigt, der Agent schlägt dafür nichts mehr vor. Eine neue Nachricht des Creators startet weiterhin neue Arbeit.",
+          "Es wird keine Nachricht gesendet und der Creator erhält keine Antwort. Diese Nachrichten werden als erledigt markiert, und die KI schlägt dafür nichts mehr vor. Eine neue Nachricht des Creators erzeugt weiterhin neue Arbeit.",
         proposalIgnoreSuccess: "Aufgabe ignoriert. Es wurde keine Antwort gesendet.",
-        proposalIgnoredNote: "Über die Creator-Verwaltung ignoriert.",
-        sendProposalRevisionRequest: "Überarbeitungsanfrage senden",
-        proposalRevisionNoteLabel: "Überarbeitungsnotizen",
+        proposalIgnoredNote: "In Arbeitsbereich › KI-Aktionen zur Prüfung ignoriert.",
+        sendProposalRevisionRequest: "Neuerstellung anfordern",
+        proposalRevisionNoteLabel: "Notizen zur Neuerstellung",
         proposalRevisionNotePlaceholder:
-          "Sagen Sie dem Agenten, was geändert werden soll, z. B. die Probe genehmigen, aber eine kürzere Antwort verwenden.",
+          "Sag der KI, was sie ändern soll, z. B.: Muster genehmigen, aber kürzer antworten.",
         proposalRevisionNoteHint:
-          "Diese Notizen werden für den nächsten Vorschlag an den Affiliate-Agenten zurückgesendet.",
+          "Diese Notizen gehen an die KI, damit sie eine neue KI-Aktion erstellt.",
         messageIntentFallback: "{{type}}-Nachricht",
         sampleReviewPreview: "{{decision}} Beispielanwendung {{applicationId}}",
         sampleReviewDecisions: {
@@ -3618,7 +3618,7 @@ export default {
           "Versenden Sie {{quantity}} Musterartikel für die Anwendung {{applicationId}}",
         blockCreatorPreview: "Blockersteller {{creatorId}}.",
         campaignProductPreview: "Kampagnenprodukt {{productId}} aktualisieren.",
-        approvalPolicyPreview: "Genehmigungsrichtlinie für {{action}} aktualisieren.",
+        approvalPolicyPreview: "Genehmigungsregel für {{action}} aktualisieren.",
         candidateDecisionPreview: "Markieren Sie {{count}}-Erstellerkandidaten als {{status}}.",
         proposalTypes: {
           MANAGE_CREATOR_TAG: "Tags verwalten",
@@ -3630,8 +3630,8 @@ export default {
           ADD_CREATOR_TAG: "Tag hinzufügen",
           REMOVE_CREATOR_TAG: "Tag entfernen",
           BLOCK_CREATOR: "Blockersteller",
-          UPDATE_CAMPAIGN_PRODUCT: "Kampagnenprodukt",
-          UPDATE_APPROVAL_POLICY: "Genehmigungsrichtlinie",
+          UPDATE_CAMPAIGN_PRODUCT: "Beworbenes Produkt",
+          UPDATE_APPROVAL_POLICY: "Genehmigungsregel",
           RECORD_CANDIDATE_DECISION: "Kandidatenentscheidung",
         },
         proposalStatuses: {
@@ -3801,7 +3801,7 @@ export default {
       matchedInventoryGoodsCount: "{{count}}-Ware stimmt bereits mit interner Lagerware überein.",
       needSyncInventoryGoodsCount: "{{count}} Waren müssen synchronisiert werden.",
       matchedInventoryGoodsDetailsUnavailable:
-        "Das Backend gibt derzeit nur die übereinstimmende Anzahl zurück, sodass hier keine übereinstimmenden Zeilen überprüft werden müssen.",
+        "Es ist nur die Anzahl der zugeordneten Artikel verfügbar, nicht die einzelnen Artikel, daher gibt es hier keine Liste zum Prüfen.",
       noInventoryGoodsNeedSync: "Es müssen keine Lagerbestände synchronisiert werden.",
       allInventoryGoodsMatched:
         "Alle WMS-Lagerwaren stimmen bereits mit internen Lagerwaren überein.",
@@ -3822,13 +3822,13 @@ export default {
       collapse: "Zusammenbruch",
       shopWarehouses: "Shop-Lager",
       shopWarehousesHint:
-        "Ordnen Sie Plattform-Shop-Lager den kanonischen Lagern zu, bevor sie von Bestands-Workflows verwendet werden.",
+        "Ordne jedes Shop-Lager auf der Plattform einem Systemlager zu. Die Bestandsfunktionen nutzen nur zugeordnete Lager.",
       syncShopWarehouses: "Shop-Lager synchronisieren",
       noShopWarehouses:
-        "Es sind noch keine Shop-Lagerzeilen vorhanden. Synchronisieren Sie Shop-Lager, damit das Backend vor der Zuordnung echte Zeilen erstellt.",
+        "Für diesen Shop wurden noch keine Lager gefunden. Klicke zuerst auf „Shop-Lager synchronisieren“ und ordne sie dann zu.",
       shopWarehouseColumn: "Ladenlager",
       warehouseStatusColumn: "Status",
-      canonicalWarehouseColumn: "Kanonisches Lager",
+      canonicalWarehouseColumn: "Systemlager",
       unmapped: "Nicht zugeordnet",
       currentMapping: "Aktuelle Zuordnung",
       clearMapping: "Klar",

@@ -14,7 +14,7 @@ import {
 export type NonCoreLanguageCode = "de" | "es" | "fr" | "id" | "it" | "th";
 
 const AFFILIATE_TIMELINE_EVENT_BACKFILL = {
-  AFFILIATE_ONBOARDING_COMPLETED: "Affiliate onboarding completed",
+  AFFILIATE_ONBOARDING_COMPLETED: "Creator program setup completed",
   BD_ACCOUNT_BOUND: "BD channel account connected",
   BD_ACCOUNT_TRANSFERRED: "BD channel account transferred",
   BD_ACCOUNT_UNBOUND: "BD channel account disconnected",
@@ -38,8 +38,8 @@ const AFFILIATE_TIMELINE_EVENT_BACKFILL = {
   SAMPLE_COLLABORATION_LINK_CONFLICT_OBSERVED: "Sample collaboration link conflict observed",
   SAMPLE_COMMISSION_RATE_CONFLICT_OBSERVED: "Sample commission rate conflict observed",
   STAGE_CHANGED: "Creator relationship stage updated",
-  WORK_ITEM_REQUEUED: "Agent work requeued",
-  WORK_ITEM_RETRY_REQUESTED: "Agent work retry requested",
+  WORK_ITEM_REQUEUED: "AI work will be handled again",
+  WORK_ITEM_RETRY_REQUESTED: "AI retry requested",
 } as const;
 
 const AFFILIATE_TIMELINE_TRANSLATIONS: Record<NonCoreLanguageCode, TranslationResourceRecord> = {
@@ -64,7 +64,11 @@ const AFFILIATE_TIMELINE_TRANSLATIONS: Record<NonCoreLanguageCode, TranslationRe
         messageComposerTitle: "Creator antworten",
         messageComposerAttachmentCount: "{{count}} Anhang/Anhänge hinzugefügt",
         creatorDetail: { profileFacts: "Profilübersicht" },
-        lifecycleEvents: AFFILIATE_TIMELINE_EVENT_BACKFILL,
+        lifecycleEvents: {
+          ...AFFILIATE_TIMELINE_EVENT_BACKFILL,
+          WORK_ITEM_REQUEUED: "KI-Aufgabe wird erneut bearbeitet",
+          WORK_ITEM_RETRY_REQUESTED: "Wiederholung durch die KI angefordert",
+        },
       },
     },
   },
@@ -89,7 +93,11 @@ const AFFILIATE_TIMELINE_TRANSLATIONS: Record<NonCoreLanguageCode, TranslationRe
         messageComposerTitle: "Responder al creador",
         messageComposerAttachmentCount: "{{count}} archivo(s) adjunto(s) añadido(s)",
         creatorDetail: { profileFacts: "Resumen del perfil" },
-        lifecycleEvents: AFFILIATE_TIMELINE_EVENT_BACKFILL,
+        lifecycleEvents: {
+          ...AFFILIATE_TIMELINE_EVENT_BACKFILL,
+          WORK_ITEM_REQUEUED: "El trabajo de la IA se volverá a procesar",
+          WORK_ITEM_RETRY_REQUESTED: "Se solicitó que la IA reintente",
+        },
       },
     },
   },
@@ -114,7 +122,11 @@ const AFFILIATE_TIMELINE_TRANSLATIONS: Record<NonCoreLanguageCode, TranslationRe
         messageComposerTitle: "Répondre au créateur",
         messageComposerAttachmentCount: "{{count}} pièce(s) jointe(s) ajoutée(s)",
         creatorDetail: { profileFacts: "Aperçu du profil" },
-        lifecycleEvents: AFFILIATE_TIMELINE_EVENT_BACKFILL,
+        lifecycleEvents: {
+          ...AFFILIATE_TIMELINE_EVENT_BACKFILL,
+          WORK_ITEM_REQUEUED: "Le travail de l’IA sera traité à nouveau",
+          WORK_ITEM_RETRY_REQUESTED: "Nouvelle tentative de l’IA demandée",
+        },
       },
     },
   },
@@ -139,7 +151,11 @@ const AFFILIATE_TIMELINE_TRANSLATIONS: Record<NonCoreLanguageCode, TranslationRe
         messageComposerTitle: "Balas kreator",
         messageComposerAttachmentCount: "{{count}} lampiran ditambahkan",
         creatorDetail: { profileFacts: "Ringkasan profil" },
-        lifecycleEvents: AFFILIATE_TIMELINE_EVENT_BACKFILL,
+        lifecycleEvents: {
+          ...AFFILIATE_TIMELINE_EVENT_BACKFILL,
+          WORK_ITEM_REQUEUED: "Pekerjaan AI akan ditangani lagi",
+          WORK_ITEM_RETRY_REQUESTED: "Percobaan ulang AI diminta",
+        },
       },
     },
   },
@@ -164,7 +180,11 @@ const AFFILIATE_TIMELINE_TRANSLATIONS: Record<NonCoreLanguageCode, TranslationRe
         messageComposerTitle: "Rispondi al creator",
         messageComposerAttachmentCount: "{{count}} allegato/i aggiunto/i",
         creatorDetail: { profileFacts: "Panoramica del profilo" },
-        lifecycleEvents: AFFILIATE_TIMELINE_EVENT_BACKFILL,
+        lifecycleEvents: {
+          ...AFFILIATE_TIMELINE_EVENT_BACKFILL,
+          WORK_ITEM_REQUEUED: "Il lavoro dell’IA verrà elaborato di nuovo",
+          WORK_ITEM_RETRY_REQUESTED: "Nuovo tentativo dell’IA richiesto",
+        },
       },
     },
   },
@@ -188,7 +208,11 @@ const AFFILIATE_TIMELINE_TRANSLATIONS: Record<NonCoreLanguageCode, TranslationRe
         messageComposerTitle: "ตอบกลับครีเอเตอร์",
         messageComposerAttachmentCount: "เพิ่มไฟล์แนบแล้ว {{count}} ไฟล์",
         creatorDetail: { profileFacts: "ภาพรวมโปรไฟล์" },
-        lifecycleEvents: AFFILIATE_TIMELINE_EVENT_BACKFILL,
+        lifecycleEvents: {
+          ...AFFILIATE_TIMELINE_EVENT_BACKFILL,
+          WORK_ITEM_REQUEUED: "งานของ AI จะถูกจัดการอีกครั้ง",
+          WORK_ITEM_RETRY_REQUESTED: "ขอให้ AI ลองใหม่แล้ว",
+        },
       },
     },
   },

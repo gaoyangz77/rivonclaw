@@ -59,7 +59,7 @@ const UNPAID_EXPERIMENT_TRANSLATIONS = {
   unpaidSaveAndClose: "Save & close",
   unpaidExperimentDraftSaved: "Experiment draft saved.",
   unpaidExperimentStarted: "Configuration experiment started.",
-  unpaidExperimentStopped: "Experiment stopped; existing cohorts will continue to mature.",
+  unpaidExperimentStopped: "Experiment stopped. Orders already in it will keep being observed until they reach a result.",
   unpaidPreviousFinal: "Previous experiment finalized",
   unpaidUsePlan: "Use plan",
   unpaidFinal: "Final",
@@ -124,7 +124,7 @@ export const RECENT_TRANSLATIONS = {
           unpaidReachoutMaxStages: "maximal 3",
           unpaidReachoutControlGroup: "Kontrollgruppe beibehalten",
           unpaidReachoutControlHint:
-            "Bestellungen in der Kontrollgruppe bleiben teilnahmeberechtigt, erhalten aber keine Nachricht.",
+            "Bestellungen der Kontrollgruppe werden weiterhin mitgezählt, erhalten aber keine Nachricht.",
           unpaidReachoutHoldoutHint:
             "% Kontrollgruppe. Eine Änderung startet ein neues Experiment.",
           reviewManagement: "Bewertungsmanagement",
@@ -135,7 +135,7 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "Nachverfolgung negativer Bewertungen",
           badReviewReachoutEnabled: "Nachverfolgung negativer Bewertungen aktivieren",
           badReviewReachoutHint:
-            "Berechtigte neue negative Bewertungen gelangen in den Kundenservice-Nachverfolgungsprozess, damit der Desktop-Agent mit bewertungsspezifischem Kontext Kontakt aufnehmen kann.",
+            "Passende neue negative Bewertungen kommen in die Kundenservice-Warteschlange, und die Kundenservice-KI auf diesem Gerät kontaktiert den Käufer anhand der Bewertung.",
           badReviewReachoutStars: "Sterne für negative Bewertungen",
           badReviewReachoutStarsHint:
             "Bewertungen mit höchstens dieser Sternezahl gelten als negativ. Verwenden Sie einen Wert von 1 bis 3.",
@@ -146,7 +146,8 @@ export const RECENT_TRANSLATIONS = {
             "Die Sternezahl für negative Bewertungen muss eine ganze Zahl von 1 bis 3 sein.",
           reviewOptimizationInvalidRecentDays:
             "Der Nachverfolgungszeitraum muss eine ganze Zahl von 1 bis 90 Tagen sein.",
-        },
+          unpaidExperimentStopped: "Experiment gestoppt. Bestellungen, die bereits darin sind, werden weiter beobachtet, bis sie ein Ergebnis haben.",
+},
         affiliate: {
           dailyCreatorOutreachLimit: "Tägliches automatisches Creator-Kontaktlimit",
           dailyCreatorOutreachLimitHint:
@@ -217,7 +218,7 @@ export const RECENT_TRANSLATIONS = {
           unpaidReachoutMaxStages: "máximo 3",
           unpaidReachoutControlGroup: "Mantener un grupo de control",
           unpaidReachoutControlHint:
-            "Los pedidos de control siguen siendo elegibles, pero no reciben mensajes.",
+            "Los pedidos del grupo de control se siguen contando, pero no reciben ningún mensaje.",
           unpaidReachoutHoldoutHint: "% de control. Cambiarlo inicia un nuevo experimento.",
           reviewManagement: "Gestión de reseñas",
           reviewManagementModule: "Módulo principal",
@@ -227,7 +228,7 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "Seguimiento de reseñas negativas",
           badReviewReachoutEnabled: "Activar el seguimiento de reseñas negativas",
           badReviewReachoutHint:
-            "Las nuevas reseñas negativas elegibles entran en el flujo de seguimiento para que el agente de escritorio contacte al comprador con el contexto de la reseña.",
+            "Las nuevas reseñas negativas que cumplan los requisitos pasan a la cola de atención al cliente y la IA de atención al cliente de este dispositivo contacta al comprador según la reseña.",
           badReviewReachoutStars: "Estrellas de reseña negativa",
           badReviewReachoutStarsHint:
             "Las reseñas con esta calificación o menos se consideran negativas. Use de 1 a 3.",
@@ -238,7 +239,8 @@ export const RECENT_TRANSLATIONS = {
             "Las estrellas de reseña negativa deben ser un número entero entre 1 y 3.",
           reviewOptimizationInvalidRecentDays:
             "Los días de seguimiento deben ser un número entero entre 1 y 90.",
-        },
+          unpaidExperimentStopped: "Experimento detenido. Los pedidos que ya estaban en él seguirán observándose hasta tener resultado.",
+},
         affiliate: {
           dailyCreatorOutreachLimit: "Límite diario de contacto automático de creators",
           dailyCreatorOutreachLimitHint:
@@ -308,7 +310,7 @@ export const RECENT_TRANSLATIONS = {
           unpaidReachoutMaxStages: "maximum 3",
           unpaidReachoutControlGroup: "Conserver un groupe témoin",
           unpaidReachoutControlHint:
-            "Les commandes témoins restent éligibles, mais ne reçoivent aucun message.",
+            "Les commandes du groupe témoin sont toujours comptées, mais ne reçoivent aucun message.",
           unpaidReachoutHoldoutHint: "% témoin. Toute modification lance une nouvelle expérience.",
           reviewManagement: "Gestion des avis",
           reviewManagementModule: "Module principal",
@@ -318,7 +320,7 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "Suivi des avis négatifs",
           badReviewReachoutEnabled: "Activer le suivi des avis négatifs",
           badReviewReachoutHint:
-            "Les nouveaux avis négatifs éligibles entrent dans le flux de suivi afin que l'agent de bureau contacte l'acheteur avec le contexte de l'avis.",
+            "Les nouveaux avis négatifs éligibles entrent dans la file du service client, et l’IA du service client de cet appareil contacte l’acheteur selon l’avis.",
           badReviewReachoutStars: "Étoiles d'un avis négatif",
           badReviewReachoutStarsHint:
             "Les avis dont la note est inférieure ou égale à ce seuil sont négatifs. Utilisez une valeur de 1 à 3.",
@@ -329,7 +331,8 @@ export const RECENT_TRANSLATIONS = {
             "Le nombre d'étoiles doit être un entier compris entre 1 et 3.",
           reviewOptimizationInvalidRecentDays:
             "Le nombre de jours de suivi doit être un entier compris entre 1 et 90.",
-        },
+          unpaidExperimentStopped: "Expérience arrêtée. Les commandes déjà incluses continueront d’être observées jusqu’à leur résultat.",
+},
         affiliate: {
           dailyCreatorOutreachLimit: "Limite quotidienne de contacts automatiques de créateurs",
           dailyCreatorOutreachLimitHint:
@@ -406,7 +409,7 @@ export const RECENT_TRANSLATIONS = {
           unpaidReachoutMaxStages: "maksimum 3",
           unpaidReachoutControlGroup: "Pertahankan grup kontrol",
           unpaidReachoutControlHint:
-            "Pesanan kontrol tetap memenuhi syarat, tetapi tidak menerima pesan.",
+            "Pesanan grup kontrol tetap dihitung, tetapi tidak menerima pesan.",
           unpaidReachoutHoldoutHint: "% kontrol. Mengubah nilai ini memulai eksperimen baru.",
           reviewManagement: "Manajemen ulasan",
           reviewManagementModule: "Modul utama",
@@ -416,7 +419,7 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "Tindak lanjut ulasan buruk",
           badReviewReachoutEnabled: "Aktifkan tindak lanjut ulasan buruk",
           badReviewReachoutHint:
-            "Ulasan buruk baru yang memenuhi syarat masuk ke alur tindak lanjut agar agen desktop dapat menghubungi pembeli dengan konteks ulasan.",
+            "Ulasan negatif baru yang memenuhi syarat masuk ke antrean layanan pelanggan, dan AI layanan pelanggan di perangkat ini menghubungi pembeli berdasarkan ulasan.",
           badReviewReachoutStars: "Bintang ulasan buruk",
           badReviewReachoutStarsHint:
             "Ulasan dengan nilai ini atau lebih rendah dianggap buruk. Gunakan 1 hingga 3.",
@@ -427,7 +430,8 @@ export const RECENT_TRANSLATIONS = {
             "Bintang ulasan buruk harus berupa bilangan bulat dari 1 hingga 3.",
           reviewOptimizationInvalidRecentDays:
             "Hari tindak lanjut harus berupa bilangan bulat dari 1 hingga 90.",
-        },
+          unpaidExperimentStopped: "Eksperimen dihentikan. Pesanan yang sudah masuk akan terus diamati sampai mendapat hasil.",
+},
         affiliate: {
           dailyCreatorOutreachLimit: "Batas harian kontak kreator otomatis",
           dailyCreatorOutreachLimitHint:
@@ -496,7 +500,7 @@ export const RECENT_TRANSLATIONS = {
           unpaidReachoutMaxStages: "massimo 3",
           unpaidReachoutControlGroup: "Mantieni un gruppo di controllo",
           unpaidReachoutControlHint:
-            "Gli ordini di controllo restano idonei, ma non ricevono messaggi.",
+            "Gli ordini del gruppo di controllo vengono comunque conteggiati, ma non ricevono messaggi.",
           unpaidReachoutHoldoutHint: "% di controllo. La modifica avvia un nuovo esperimento.",
           reviewManagement: "Gestione recensioni",
           reviewManagementModule: "Modulo principale",
@@ -506,7 +510,7 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "Follow-up delle recensioni negative",
           badReviewReachoutEnabled: "Abilita il follow-up delle recensioni negative",
           badReviewReachoutHint:
-            "Le nuove recensioni negative idonee entrano nel flusso di follow-up affinché l'agente desktop contatti l'acquirente con il contesto della recensione.",
+            "Le nuove recensioni negative idonee entrano nella coda del servizio clienti e l’IA del servizio clienti di questo dispositivo contatta l’acquirente in base alla recensione.",
           badReviewReachoutStars: "Stelle recensione negativa",
           badReviewReachoutStarsHint:
             "Le recensioni con questo numero di stelle o meno sono considerate negative. Usa un valore da 1 a 3.",
@@ -517,7 +521,8 @@ export const RECENT_TRANSLATIONS = {
             "Le stelle della recensione negativa devono essere un numero intero da 1 a 3.",
           reviewOptimizationInvalidRecentDays:
             "I giorni di follow-up devono essere un numero intero da 1 a 90.",
-        },
+          unpaidExperimentStopped: "Esperimento interrotto. Gli ordini già inclusi continueranno a essere osservati fino al risultato.",
+},
         affiliate: {
           dailyCreatorOutreachLimit: "Limite giornaliero di contatti automatici dei creator",
           dailyCreatorOutreachLimitHint:
@@ -588,7 +593,7 @@ export const RECENT_TRANSLATIONS = {
           unpaidReachoutAddStage: "เพิ่มขั้นตอน",
           unpaidReachoutMaxStages: "สูงสุด 3",
           unpaidReachoutControlGroup: "คงกลุ่มควบคุมไว้",
-          unpaidReachoutControlHint: "คำสั่งซื้อในกลุ่มควบคุมยังคงมีสิทธิ์ แต่จะไม่ได้รับข้อความ",
+          unpaidReachoutControlHint: "ออเดอร์ในกลุ่มควบคุมยังนับรวมอยู่ แต่จะไม่ได้รับข้อความ",
           unpaidReachoutHoldoutHint: "% กลุ่มควบคุม การเปลี่ยนค่านี้จะเริ่มการทดลองใหม่",
           reviewManagement: "การจัดการรีวิว",
           reviewManagementModule: "โมดูลหลัก",
@@ -598,14 +603,15 @@ export const RECENT_TRANSLATIONS = {
           badReviewReachoutTitle: "การติดตามรีวิวเชิงลบ",
           badReviewReachoutEnabled: "เปิดใช้การติดตามรีวิวเชิงลบ",
           badReviewReachoutHint:
-            "รีวิวเชิงลบใหม่ที่มีสิทธิ์จะเข้าสู่ขั้นตอนติดตาม เพื่อให้เอเจนต์เดสก์ท็อปติดต่อผู้ซื้อพร้อมบริบทของรีวิว",
+            "รีวิวเชิงลบใหม่ที่เข้าเงื่อนไขจะเข้าคิวฝ่ายบริการลูกค้า และ AI ฝ่ายบริการลูกค้าบนอุปกรณ์นี้จะติดต่อผู้ซื้อตามเนื้อหารีวิว",
           badReviewReachoutStars: "ดาวสำหรับรีวิวเชิงลบ",
           badReviewReachoutStarsHint: "รีวิวที่มีคะแนนเท่ากับหรือต่ำกว่านี้ถือเป็นรีวิวเชิงลบ ใช้ค่า 1 ถึง 3",
           badReviewReachoutRecentDays: "จำนวนวันที่ติดตาม",
           badReviewReachoutRecentDaysHint: "ติดตามเฉพาะรีวิวในช่วง N วันที่ผ่านมา ใช้ค่า 1 ถึง 90",
           reviewOptimizationInvalidStars: "จำนวนดาวของรีวิวเชิงลบต้องเป็นจำนวนเต็มตั้งแต่ 1 ถึง 3",
           reviewOptimizationInvalidRecentDays: "จำนวนวันที่ติดตามต้องเป็นจำนวนเต็มตั้งแต่ 1 ถึง 90",
-        },
+          unpaidExperimentStopped: "หยุดการทดลองแล้ว ออเดอร์ที่อยู่ในการทดลองแล้วจะถูกสังเกตต่อจนกว่าจะได้ผล",
+},
         affiliate: {
           dailyCreatorOutreachLimit: "จำนวนครีเอเตอร์สูงสุดที่ติดต่ออัตโนมัติต่อวัน",
           dailyCreatorOutreachLimitHint:

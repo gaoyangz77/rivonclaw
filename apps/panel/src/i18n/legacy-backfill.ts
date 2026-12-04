@@ -7,7 +7,7 @@ export const LEGACY_I18N_BACKFILL = {
     adsManagement: {
       adsReadyShops: "Anzeigenbereite Shops",
       advertiserTableSubtitle:
-        "Verbinden Sie TikTok Business oder Ads Manager, dann synchronisiert Airflow Kampagnen-, Anzeigengruppen-, Anzeigen- und GMV Max-Berichtsdaten dieser Werbetreibenden.",
+        "Nach der Verbindung mit TikTok Business oder Ads Manager synchronisiert das System Kampagnen, Anzeigengruppen, Anzeigen und GMV-Max-Berichte dieser Werbekonten.",
       advertiserTableTitle: "Werbekonten",
       authSeparationHint:
         "Der Zugriff auf TikTok Ads wird über den Business/Ads Manager gewährt. TK Copilot verwaltet nur Shops, die auch als TikTok Shops autorisiert sind.",
@@ -117,7 +117,7 @@ export const LEGACY_I18N_BACKFILL = {
         relationshipWorkCollaborationCount: "{{count}} Kooperation(en)",
         relationshipWorkShortLabel: "Datensatz {{id}}",
         relationshipWorkActiveCollaborations: "Aktive Kooperationen",
-        relationshipWorkPendingProposals: "Ausstehende Vorschläge",
+        relationshipWorkPendingProposals: "KI-Aktionen zur Prüfung",
         focusedProposal: "Ausgewählter Vorschlag",
         relationshipWorkbenchSubtitle:
           "Arbeitsbereich für Creator-Profil, Kommunikation, Kooperationen und Aktionsverlauf.",
@@ -133,8 +133,8 @@ export const LEGACY_I18N_BACKFILL = {
         relationshipPanelCollaborations: "Plattformkooperationen",
         relationshipPanelSamples: "Musteranträge",
         relationshipPanelPlatformCollaborations: "Plattformkooperationen",
-        relationshipProposalHistory: "Vorschlagsverlauf",
-        platformCollaborationTargetMembership: "Mitglied einer Target Collaboration",
+        relationshipProposalHistory: "Verlauf der KI-Aktionen",
+        platformCollaborationTargetMembership: "Mitglied der gezielten Zusammenarbeit",
         platformCollaborationSampleReference: "Von einer Sample-Anfrage referenziert",
         selectMessageShop: "Vor dem Senden einen Shop auswählen",
         messageSubmitted: "Nachricht übermittelt",
@@ -155,7 +155,7 @@ export const LEGACY_I18N_BACKFILL = {
         },
         relationshipNoCurrentWork: "Keine aktive Aufgabe",
         relationshipNoCurrentWorkHint:
-          "Für diese Creator-Beziehung gibt es derzeit keinen ausstehenden Vorschlag und keine manuelle Aufgabe.",
+          "Für diesen Creator gibt es aktuell keine KI-Aktionen zur Prüfung und nichts, das eine Person erledigen muss.",
         relationshipNeedsManualReview:
           "Diese Creator-Beziehung muss vor dem nächsten Schritt von Mitarbeitenden geprüft werden.",
         relationshipAcrossShops: "Shopübergreifend",
@@ -264,7 +264,7 @@ export const LEGACY_I18N_BACKFILL = {
         },
         lifecycleEventPreview: "Plattform-/Systemereignis: {{eventType}}",
         lifecycleEvents: {
-          PROPOSAL_REVISION_REQUESTED: "Überarbeitung des Vorschlags angefordert",
+          PROPOSAL_REVISION_REQUESTED: "Neuerstellung der KI-Aktion angefordert",
         },
         manualFollowUpNote:
           "Der Agentenvorschlag wurde abgelehnt. Die Mitarbeiter sollten diesen Punkt manuell auf der Plattform oder in der Folgekommunikation bearbeiten.",
@@ -282,14 +282,14 @@ export const LEGACY_I18N_BACKFILL = {
           COMPLETE_COLLABORATION_TASK: "Kooperationsaufgabe abschließen",
           REVIEW_COLLABORATION: "Kooperation prüfen",
           RESOLVE_CREATOR_IDENTITY: "Creator-Identität klären",
-          REVIEW_AGENT_FAILURE: "Agentenfehler prüfen",
-          REVIEW_ACTION_PROPOSAL: "Aktionsvorschlag prüfen",
-          REVIEW_AMBIGUOUS_CONTEXT: "Mehrdeutigen Kontext prüfen",
+          REVIEW_AGENT_FAILURE: "Prüfen, warum die KI gescheitert ist",
+          REVIEW_ACTION_PROPOSAL: "KI-Aktion prüfen",
+          REVIEW_AMBIGUOUS_CONTEXT: "Details der Zusammenarbeit bestätigen",
           WAIT_CREATOR_RESPONSE: "Auf Creator-Antwort warten",
           WAIT_PLATFORM_UPDATE: "Auf Plattform-Update warten",
         },
         statusLabels: {
-          AGENT_REQUIRED: "Agent erforderlich",
+          AGENT_REQUIRED: "KI erforderlich",
           STAFF_REQUIRED: "Personal erforderlich",
           EXTERNAL_WAITING: "Wartet auf externe Antwort",
           WAITING_EXTERNAL: "Wartet auf externe Antwort",
@@ -369,7 +369,7 @@ export const LEGACY_I18N_BACKFILL = {
     adsManagement: {
       adsReadyShops: "Tiendas listas para anuncios",
       advertiserTableSubtitle:
-        "Conecte TikTok Business o Ads Manager y luego Airflow sincroniza los datos de informes de campañas, grupos de anuncios, anuncios y GMV Max de estos anunciantes.",
+        "Tras conectar TikTok Business o Ads Manager, el sistema sincroniza las campañas, grupos de anuncios, anuncios e informes de GMV Max de estas cuentas publicitarias.",
       advertiserTableTitle: "Cuentas publicitarias",
       authSeparationHint:
         "El acceso a TikTok Ads se otorga a través de Business/Ads Manager. TK Copilot sólo gestiona tiendas que también estén autorizadas como TikTok Shops.",
@@ -479,7 +479,7 @@ export const LEGACY_I18N_BACKFILL = {
         relationshipWorkCollaborationCount: "{{count}} colaboración(es)",
         relationshipWorkShortLabel: "Registro {{id}}",
         relationshipWorkActiveCollaborations: "Colaboraciones activas",
-        relationshipWorkPendingProposals: "Propuestas pendientes",
+        relationshipWorkPendingProposals: "Acciones de la IA por revisar",
         focusedProposal: "Propuesta seleccionada",
         relationshipWorkbenchSubtitle:
           "Panel de trabajo para perfil del creador, comunicación, colaboraciones e historial de acciones.",
@@ -495,8 +495,8 @@ export const LEGACY_I18N_BACKFILL = {
         relationshipPanelCollaborations: "Colaboraciones de plataforma",
         relationshipPanelSamples: "Solicitudes de muestra",
         relationshipPanelPlatformCollaborations: "Colaboraciones de plataforma",
-        relationshipProposalHistory: "Historial de propuestas",
-        platformCollaborationTargetMembership: "Miembro de Target Collaboration",
+        relationshipProposalHistory: "Historial de acciones de la IA",
+        platformCollaborationTargetMembership: "Miembro de la colaboración dirigida",
         platformCollaborationSampleReference: "Referenciada por una solicitud de muestra",
         selectMessageShop: "Selecciona una tienda antes de enviar",
         messageSubmitted: "Mensaje enviado",
@@ -517,7 +517,7 @@ export const LEGACY_I18N_BACKFILL = {
         },
         relationshipNoCurrentWork: "Sin trabajo activo",
         relationshipNoCurrentWorkHint:
-          "Esta relación con el creador no tiene propuestas pendientes ni tareas manuales ahora mismo.",
+          "Este creador no tiene ahora acciones de la IA por revisar ni tareas pendientes para una persona.",
         relationshipNeedsManualReview:
           "Esta relación con el creador necesita revisión del equipo antes de decidir el siguiente paso.",
         relationshipAcrossShops: "Entre tiendas",
@@ -625,7 +625,7 @@ export const LEGACY_I18N_BACKFILL = {
         },
         lifecycleEventPreview: "Evento de plataforma/sistema: {{eventType}}",
         lifecycleEvents: {
-          PROPOSAL_REVISION_REQUESTED: "Revisión de propuesta solicitada",
+          PROPOSAL_REVISION_REQUESTED: "Regeneración de la acción de la IA solicitada",
         },
         manualFollowUpNote:
           "La propuesta del agente fue rechazada. El personal debe manejar este elemento manualmente en la plataforma o en comunicaciones de seguimiento.",
@@ -643,14 +643,14 @@ export const LEGACY_I18N_BACKFILL = {
           COMPLETE_COLLABORATION_TASK: "Completar tarea de colaboración",
           REVIEW_COLLABORATION: "Revisar colaboración",
           RESOLVE_CREATOR_IDENTITY: "Resolver identidad del creador",
-          REVIEW_AGENT_FAILURE: "Revisar fallo del agente",
-          REVIEW_ACTION_PROPOSAL: "Revisar propuesta de acción",
-          REVIEW_AMBIGUOUS_CONTEXT: "Revisar contexto ambiguo",
+          REVIEW_AGENT_FAILURE: "Revisar por qué falló la IA",
+          REVIEW_ACTION_PROPOSAL: "Revisar la acción de la IA",
+          REVIEW_AMBIGUOUS_CONTEXT: "Confirmar los detalles de la colaboración",
           WAIT_CREATOR_RESPONSE: "Esperar respuesta del creador",
           WAIT_PLATFORM_UPDATE: "Esperar actualización de la plataforma",
         },
         statusLabels: {
-          AGENT_REQUIRED: "Agente requerido",
+          AGENT_REQUIRED: "Requiere la IA",
           STAFF_REQUIRED: "Personal requerido",
           EXTERNAL_WAITING: "Esperando respuesta externa",
           WAITING_EXTERNAL: "Esperando respuesta externa",
@@ -730,7 +730,7 @@ export const LEGACY_I18N_BACKFILL = {
     adsManagement: {
       adsReadyShops: "Boutiques prêtes pour la publicité",
       advertiserTableSubtitle:
-        "Connectez TikTok Business ou Ads Manager, puis Airflow synchronise les données de campagne, de groupe d'annonces, d'annonces et de rapport GMV Max de ces annonceurs.",
+        "Après la connexion à TikTok Business ou Ads Manager, le système synchronise les campagnes, groupes d’annonces, annonces et rapports GMV Max de ces comptes publicitaires.",
       advertiserTableTitle: "Comptes publicitaires",
       authSeparationHint:
         "L’accès à TikTok Ads est accordé via Business/Ads Manager. TK Copilot gère uniquement les magasins également autorisés en tant que boutiques TikTok.",
@@ -840,7 +840,7 @@ export const LEGACY_I18N_BACKFILL = {
         relationshipWorkCollaborationCount: "{{count}} collaboration(s)",
         relationshipWorkShortLabel: "Dossier {{id}}",
         relationshipWorkActiveCollaborations: "Collaborations actives",
-        relationshipWorkPendingProposals: "Propositions en attente",
+        relationshipWorkPendingProposals: "Actions de l’IA à valider",
         focusedProposal: "Proposition ciblée",
         relationshipWorkbenchSubtitle:
           "Espace de travail pour le profil créateur, les échanges, les collaborations et l'historique des actions.",
@@ -856,8 +856,8 @@ export const LEGACY_I18N_BACKFILL = {
         relationshipPanelCollaborations: "Collaborations plateforme",
         relationshipPanelSamples: "Demandes d’échantillon",
         relationshipPanelPlatformCollaborations: "Collaborations plateforme",
-        relationshipProposalHistory: "Historique des propositions",
-        platformCollaborationTargetMembership: "Membre d'une Target Collaboration",
+        relationshipProposalHistory: "Historique des actions de l’IA",
+        platformCollaborationTargetMembership: "Membre de la collaboration ciblée",
         platformCollaborationSampleReference: "Référencée par une demande d'échantillon",
         selectMessageShop: "Sélectionnez une boutique avant l'envoi",
         messageSubmitted: "Message envoyé",
@@ -878,7 +878,7 @@ export const LEGACY_I18N_BACKFILL = {
         },
         relationshipNoCurrentWork: "Aucun travail actif",
         relationshipNoCurrentWorkHint:
-          "Cette relation créateur n'a actuellement aucune proposition en attente ni tâche manuelle.",
+          "Ce créateur n’a actuellement aucune action de l’IA à valider ni tâche en attente d’une personne.",
         relationshipNeedsManualReview:
           "Cette relation créateur doit être examinée par l'équipe avant de décider de la prochaine étape.",
         relationshipAcrossShops: "Multi-boutiques",
@@ -987,7 +987,7 @@ export const LEGACY_I18N_BACKFILL = {
         },
         lifecycleEventPreview: "Événement plateforme/système : {{eventType}}",
         lifecycleEvents: {
-          PROPOSAL_REVISION_REQUESTED: "Révision de proposition demandée",
+          PROPOSAL_REVISION_REQUESTED: "Régénération de l’action de l’IA demandée",
         },
         manualFollowUpNote:
           "La proposition de l'agent a été rejetée. Le personnel doit gérer cet élément manuellement sur la plateforme ou lors d'une communication de suivi.",
@@ -1005,14 +1005,14 @@ export const LEGACY_I18N_BACKFILL = {
           COMPLETE_COLLABORATION_TASK: "Terminer la tâche de collaboration",
           REVIEW_COLLABORATION: "Examiner la collaboration",
           RESOLVE_CREATOR_IDENTITY: "Résoudre l'identité du créateur",
-          REVIEW_AGENT_FAILURE: "Examiner l'échec de l'agent",
-          REVIEW_ACTION_PROPOSAL: "Examiner la proposition d'action",
-          REVIEW_AMBIGUOUS_CONTEXT: "Examiner le contexte ambigu",
+          REVIEW_AGENT_FAILURE: "Vérifier pourquoi l’IA a échoué",
+          REVIEW_ACTION_PROPOSAL: "Valider l’action de l’IA",
+          REVIEW_AMBIGUOUS_CONTEXT: "Confirmer les détails de la collaboration",
           WAIT_CREATOR_RESPONSE: "Attendre la réponse du créateur",
           WAIT_PLATFORM_UPDATE: "Attendre la mise à jour de la plateforme",
         },
         statusLabels: {
-          AGENT_REQUIRED: "Agent requis",
+          AGENT_REQUIRED: "L’IA doit intervenir",
           STAFF_REQUIRED: "Personnel requis",
           EXTERNAL_WAITING: "En attente externe",
           WAITING_EXTERNAL: "En attente externe",
@@ -1092,7 +1092,7 @@ export const LEGACY_I18N_BACKFILL = {
     adsManagement: {
       adsReadyShops: "Toko yang siap beriklan",
       advertiserTableSubtitle:
-        "Hubungkan TikTok Business atau Manajer Iklan, lalu Airflow menyinkronkan kampanye, grup iklan, iklan, dan data pelaporan GMV Max dari pengiklan ini.",
+        "Setelah menghubungkan TikTok Business atau Ads Manager, sistem menyinkronkan kampanye, grup iklan, iklan, dan laporan GMV Max dari akun iklan ini.",
       advertiserTableTitle: "Akun Periklanan",
       authSeparationHint:
         "Akses Iklan TikTok diberikan melalui Manajer Bisnis/Iklan. TK Copilot hanya mengelola toko yang juga resmi sebagai Toko TikTok.",
@@ -1201,7 +1201,7 @@ export const LEGACY_I18N_BACKFILL = {
         relationshipWorkCollaborationCount: "{{count}} kolaborasi",
         relationshipWorkShortLabel: "Catatan {{id}}",
         relationshipWorkActiveCollaborations: "Kolaborasi aktif",
-        relationshipWorkPendingProposals: "Proposal tertunda",
+        relationshipWorkPendingProposals: "Tindakan AI untuk ditinjau",
         focusedProposal: "Proposal terpilih",
         relationshipWorkbenchSubtitle:
           "Panel kerja untuk profil creator, komunikasi, kolaborasi, dan riwayat tindakan.",
@@ -1217,8 +1217,8 @@ export const LEGACY_I18N_BACKFILL = {
         relationshipPanelCollaborations: "Kolaborasi platform",
         relationshipPanelSamples: "Permohonan sampel",
         relationshipPanelPlatformCollaborations: "Kolaborasi platform",
-        relationshipProposalHistory: "Riwayat proposal",
-        platformCollaborationTargetMembership: "Anggota Target Collaboration",
+        relationshipProposalHistory: "Riwayat tindakan AI",
+        platformCollaborationTargetMembership: "Anggota kolaborasi terarah",
         platformCollaborationSampleReference: "Dirujuk oleh aplikasi sampel",
         selectMessageShop: "Pilih toko sebelum mengirim",
         messageSubmitted: "Pesan dikirim",
@@ -1238,7 +1238,7 @@ export const LEGACY_I18N_BACKFILL = {
         },
         relationshipNoCurrentWork: "Tidak ada pekerjaan aktif",
         relationshipNoCurrentWorkHint:
-          "Relasi creator ini belum memiliki proposal tertunda atau tugas manual saat ini.",
+          "Kreator ini saat ini tidak memiliki tindakan AI untuk ditinjau dan tidak ada yang menunggu ditangani orang.",
         relationshipNeedsManualReview:
           "Relasi creator ini perlu ditinjau staf sebelum langkah berikutnya diputuskan.",
         relationshipAcrossShops: "Lintas toko",
@@ -1346,7 +1346,7 @@ export const LEGACY_I18N_BACKFILL = {
         },
         lifecycleEventPreview: "Acara platform/sistem: {{eventType}}",
         lifecycleEvents: {
-          PROPOSAL_REVISION_REQUESTED: "Revisi proposal diminta",
+          PROPOSAL_REVISION_REQUESTED: "Pembuatan ulang tindakan AI diminta",
         },
         manualFollowUpNote:
           "Proposal agen ditolak. Staf harus menangani item ini secara manual di platform atau dalam komunikasi tindak lanjut.",
@@ -1364,14 +1364,14 @@ export const LEGACY_I18N_BACKFILL = {
           COMPLETE_COLLABORATION_TASK: "Selesaikan tugas kolaborasi",
           REVIEW_COLLABORATION: "Tinjau kolaborasi",
           RESOLVE_CREATOR_IDENTITY: "Selesaikan identitas kreator",
-          REVIEW_AGENT_FAILURE: "Tinjau kegagalan agen",
-          REVIEW_ACTION_PROPOSAL: "Tinjau proposal tindakan",
-          REVIEW_AMBIGUOUS_CONTEXT: "Tinjau konteks ambigu",
+          REVIEW_AGENT_FAILURE: "Periksa mengapa AI gagal",
+          REVIEW_ACTION_PROPOSAL: "Tinjau tindakan AI",
+          REVIEW_AMBIGUOUS_CONTEXT: "Konfirmasi detail kolaborasi",
           WAIT_CREATOR_RESPONSE: "Tunggu balasan kreator",
           WAIT_PLATFORM_UPDATE: "Tunggu pembaruan platform",
         },
         statusLabels: {
-          AGENT_REQUIRED: "Agen diperlukan",
+          AGENT_REQUIRED: "Perlu ditangani AI",
           STAFF_REQUIRED: "Staf diperlukan",
           EXTERNAL_WAITING: "Menunggu pihak eksternal",
           WAITING_EXTERNAL: "Menunggu pihak eksternal",
@@ -1450,7 +1450,7 @@ export const LEGACY_I18N_BACKFILL = {
     adsManagement: {
       adsReadyShops: "Negozi pronti per gli annunci",
       advertiserTableSubtitle:
-        "Collega TikTok Business o Gestione annunci, quindi Airflow sincronizza i dati della campagna, del gruppo di annunci, dell'annuncio e dei rapporti GMV Max di questi inserzionisti.",
+        "Dopo aver collegato TikTok Business o Ads Manager, il sistema sincronizza campagne, gruppi di annunci, annunci e report GMV Max di questi account pubblicitari.",
       advertiserTableTitle: "Conti pubblicitari",
       authSeparationHint:
         "L'accesso a TikTok Ads viene concesso tramite Business/Ads Manager. TK Copilot gestisce solo negozi autorizzati anche come TikTok Shops.",
@@ -1579,7 +1579,7 @@ export const LEGACY_I18N_BACKFILL = {
           "Nessuna collaborazione della piattaforma è ancora associata a questo creator.",
         relationshipWorkNoPendingProposals:
           "Nessuna proposta in sospeso in questo record di collaborazione.",
-        relationshipWorkPendingProposals: "Proposte in sospeso",
+        relationshipWorkPendingProposals: "Azioni dell’IA da revisionare",
         focusedProposal: "Proposta selezionata",
         relationshipWorkbenchSubtitle:
           "Pannello di lavoro per profilo creator, comunicazioni, collaborazioni e cronologia azioni.",
@@ -1595,8 +1595,8 @@ export const LEGACY_I18N_BACKFILL = {
         relationshipPanelCollaborations: "Collaborazioni della piattaforma",
         relationshipPanelSamples: "Richieste di campione",
         relationshipPanelPlatformCollaborations: "Collaborazioni della piattaforma",
-        relationshipProposalHistory: "Cronologia proposte",
-        platformCollaborationTargetMembership: "Membro di Target Collaboration",
+        relationshipProposalHistory: "Cronologia delle azioni dell’IA",
+        platformCollaborationTargetMembership: "Membro della collaborazione mirata",
         platformCollaborationSampleReference: "Riferita da una richiesta campione",
         selectMessageShop: "Seleziona uno store prima dell'invio",
         messageSubmitted: "Messaggio inviato",
@@ -1616,7 +1616,7 @@ export const LEGACY_I18N_BACKFILL = {
         },
         relationshipNoCurrentWork: "Nessun lavoro attivo",
         relationshipNoCurrentWorkHint:
-          "Questa relazione creator non ha proposte in sospeso o attività manuali al momento.",
+          "Questo creator al momento non ha azioni dell’IA da revisionare né attività in attesa di una persona.",
         relationshipNeedsManualReview:
           "Questa relazione creator richiede revisione dello staff prima del prossimo passo.",
         relationshipAcrossShops: "Multi-store",
@@ -1705,7 +1705,7 @@ export const LEGACY_I18N_BACKFILL = {
         },
         lifecycleEventPreview: "Evento piattaforma/sistema: {{eventType}}",
         lifecycleEvents: {
-          PROPOSAL_REVISION_REQUESTED: "Richiesta revisione della proposta",
+          PROPOSAL_REVISION_REQUESTED: "Rigenerazione dell’azione dell’IA richiesta",
         },
         manualFollowUpNote:
           "La proposta dell'agente è stata respinta. Il personale dovrebbe gestire questo elemento manualmente sulla piattaforma o nelle comunicazioni di follow-up.",
@@ -1720,9 +1720,9 @@ export const LEGACY_I18N_BACKFILL = {
           RESPOND_TO_CREATOR: "Rispondere al creator",
           HANDLE_CREATOR_MESSAGE: "Gestisci il messaggio del creator",
           RESOLVE_CREATOR_IDENTITY: "Risolvere identità creator",
-          REVIEW_ACTION_PROPOSAL: "Rivedere proposta di azione",
-          REVIEW_AGENT_FAILURE: "Rivedere errore agente",
-          REVIEW_AMBIGUOUS_CONTEXT: "Rivedere contesto ambiguo",
+          REVIEW_ACTION_PROPOSAL: "Revisiona l’azione dell’IA",
+          REVIEW_AGENT_FAILURE: "Controlla perché l’IA non è riuscita",
+          REVIEW_AMBIGUOUS_CONTEXT: "Conferma i dettagli della collaborazione",
           REVIEW_COLLABORATION: "Rivedere collaborazione",
           REVIEW_SAMPLE_APPLICATION: "Rivedere richiesta campione",
           SHIP_SAMPLE: "Spedire campione",
@@ -1750,7 +1750,7 @@ export const LEGACY_I18N_BACKFILL = {
           needsAttentionHint: "Approvazioni e follow-up del personale",
         },
         statusLabels: {
-          AGENT_REQUIRED: "Agente richiesto",
+          AGENT_REQUIRED: "Serve l’IA",
           EXTERNAL_WAITING: "In attesa esterna",
           IDLE: "Inattivo",
           STAFF_REQUIRED: "Personale richiesto",
@@ -1811,7 +1811,7 @@ export const LEGACY_I18N_BACKFILL = {
     adsManagement: {
       adsReadyShops: "ร้านค้าพร้อมโฆษณา",
       advertiserTableSubtitle:
-        "เชื่อมต่อ TikTok Business หรือตัวจัดการโฆษณา จากนั้น Airflow จะซิงค์แคมเปญ กลุ่มโฆษณา โฆษณา และข้อมูลการรายงาน GMV Max จากผู้ลงโฆษณาเหล่านี้",
+        "หลังเชื่อมต่อ TikTok Business หรือ Ads Manager ระบบจะซิงก์แคมเปญ กลุ่มโฆษณา โฆษณา และรายงาน GMV Max จากบัญชีโฆษณาเหล่านี้",
       advertiserTableTitle: "บัญชีโฆษณา",
       authSeparationHint:
         "การเข้าถึงโฆษณา TikTok ได้รับอนุญาตผ่านตัวจัดการธุรกิจ/โฆษณา TK Copilot จัดการเฉพาะร้านค้าที่ได้รับอนุญาตเป็น TikTok Shops เท่านั้น",
@@ -1935,7 +1935,7 @@ export const LEGACY_I18N_BACKFILL = {
         relationshipWorkMoreCollaborations: "+{{count}} ความร่วมมือเพิ่มเติม",
         relationshipWorkNoCollaborations: "ยังไม่มีความร่วมมือบนแพลตฟอร์มที่เชื่อมโยงกับครีเอเตอร์รายนี้",
         relationshipWorkNoPendingProposals: "ไม่มีข้อเสนอที่รออนุมัติในบันทึกความร่วมมือนี้",
-        relationshipWorkPendingProposals: "ข้อเสนอที่รออนุมัติ",
+        relationshipWorkPendingProposals: "การดำเนินการของ AI ที่รอตรวจสอบ",
         focusedProposal: "ข้อเสนอที่เลือก",
         relationshipWorkbenchSubtitle:
           "พื้นที่ทำงานสำหรับโปรไฟล์ครีเอเตอร์ การสื่อสาร ความร่วมมือ และประวัติการดำเนินการ",
@@ -1951,8 +1951,8 @@ export const LEGACY_I18N_BACKFILL = {
         relationshipPanelCollaborations: "ความร่วมมือบนแพลตฟอร์ม",
         relationshipPanelSamples: "คำขอตัวอย่าง",
         relationshipPanelPlatformCollaborations: "ความร่วมมือบนแพลตฟอร์ม",
-        relationshipProposalHistory: "ประวัติข้อเสนอ",
-        platformCollaborationTargetMembership: "สมาชิก Target Collaboration",
+        relationshipProposalHistory: "ประวัติการดำเนินการของ AI",
+        platformCollaborationTargetMembership: "สมาชิกการร่วมงานแบบกำหนดเป้าหมาย",
         platformCollaborationSampleReference: "อ้างอิงโดยคำขอตัวอย่าง",
         selectMessageShop: "เลือกร้านค้าก่อนส่ง",
         messageSubmitted: "ส่งข้อความแล้ว",
@@ -1972,7 +1972,7 @@ export const LEGACY_I18N_BACKFILL = {
         },
         relationshipNoCurrentWork: "ไม่มีงานที่กำลังดำเนินอยู่",
         relationshipNoCurrentWorkHint:
-          "ความสัมพันธ์กับครีเอเตอร์นี้ยังไม่มีข้อเสนอที่รออนุมัติหรืองานที่ต้องจัดการด้วยตนเอง",
+          "ครีเอเตอร์รายนี้ยังไม่มีการดำเนินการของ AI ที่รอตรวจสอบ และไม่มีเรื่องที่รอให้คนจัดการ",
         relationshipNeedsManualReview: "ความสัมพันธ์กับครีเอเตอร์นี้ต้องให้พนักงานตรวจสอบก่อนตัดสินใจขั้นต่อไป",
         relationshipAcrossShops: "ข้ามร้านค้า",
         relationshipCommunicationHint: "รวมจากข้อมูลร้านค้า แชตแพลตฟอร์ม WhatsApp และอีเมลที่มีอยู่",
@@ -2056,7 +2056,7 @@ export const LEGACY_I18N_BACKFILL = {
         },
         lifecycleEventPreview: "เหตุการณ์แพลตฟอร์ม/ระบบ: {{eventType}}",
         lifecycleEvents: {
-          PROPOSAL_REVISION_REQUESTED: "มีการขอแก้ไขข้อเสนอ",
+          PROPOSAL_REVISION_REQUESTED: "ขอให้ AI สร้างการดำเนินการใหม่แล้ว",
         },
         manualFollowUpNote:
           "ข้อเสนอตัวแทนถูกปฏิเสธ เจ้าหน้าที่ควรจัดการรายการนี้ด้วยตนเองบนแพลตฟอร์มหรือในการสื่อสารเพื่อติดตามผล",
@@ -2071,9 +2071,9 @@ export const LEGACY_I18N_BACKFILL = {
           RESPOND_TO_CREATOR: "ตอบกลับครีเอเตอร์",
           HANDLE_CREATOR_MESSAGE: "จัดการข้อความครีเอเตอร์",
           RESOLVE_CREATOR_IDENTITY: "ระบุตัวตนครีเอเตอร์",
-          REVIEW_ACTION_PROPOSAL: "ตรวจสอบข้อเสนอการดำเนินการ",
-          REVIEW_AGENT_FAILURE: "ตรวจสอบความล้มเหลวของ Agent",
-          REVIEW_AMBIGUOUS_CONTEXT: "ตรวจสอบบริบทที่ไม่ชัดเจน",
+          REVIEW_ACTION_PROPOSAL: "ตรวจสอบการดำเนินการของ AI",
+          REVIEW_AGENT_FAILURE: "ตรวจสอบสาเหตุที่ AI ทำงานไม่สำเร็จ",
+          REVIEW_AMBIGUOUS_CONTEXT: "ยืนยันรายละเอียดการร่วมงาน",
           REVIEW_COLLABORATION: "ตรวจสอบความร่วมมือ",
           REVIEW_SAMPLE_APPLICATION: "ตรวจสอบคำขอตัวอย่าง",
           SHIP_SAMPLE: "จัดส่งตัวอย่าง",
@@ -2098,7 +2098,7 @@ export const LEGACY_I18N_BACKFILL = {
           needsAttentionHint: "การอนุมัติและการติดตามผลพนักงาน",
         },
         statusLabels: {
-          AGENT_REQUIRED: "ต้องใช้ Agent",
+          AGENT_REQUIRED: "ต้องให้ AI จัดการ",
           EXTERNAL_WAITING: "รอการตอบกลับภายนอก",
           IDLE: "ว่าง",
           STAFF_REQUIRED: "ต้องให้พนักงานจัดการ",

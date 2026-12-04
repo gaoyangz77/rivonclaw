@@ -440,9 +440,9 @@ describe("The workbench's tabs", () => {
     expect(tabs().map((tab) => tab.textContent)).toEqual([
       "Sample Applications6",
       "Creator messages4",
-      "Agent actions to review",
+      "AI actions to review",
       "Agent escalations2",
-      "All Agent work",
+      "All AI work",
     ]);
     expect(screen.getAllByRole("heading", { name: "Workbench" }).length).toBeGreaterThan(0);
   });
@@ -455,9 +455,9 @@ describe("The workbench's tabs", () => {
     expect(tabs().map((tab) => tab.textContent)).toEqual([
       "Sample Applications6",
       "Creator messages",
-      "Agent actions to review",
+      "AI actions to review",
       "Agent escalations",
-      "All Agent work",
+      "All AI work",
     ]);
   });
 
@@ -468,16 +468,16 @@ describe("The workbench's tabs", () => {
     cleanup();
 
     renderWorkbench("PENDING_AGENT");
-    expect(selectedTab().textContent).toBe("Agent actions to review");
+    expect(selectedTab().textContent).toBe("AI actions to review");
     cleanup();
 
     renderWorkbench("SAMPLES", { view: "ALL_AGENT" });
-    expect(selectedTab().textContent).toBe("All Agent work");
+    expect(selectedTab().textContent).toBe("All AI work");
     cleanup();
 
     // A tab the workbench does not have reads as the route's default.
     renderWorkbench("PENDING_AGENT", { view: "NOT_A_TAB" });
-    expect(selectedTab().textContent).toBe("Agent actions to review");
+    expect(selectedTab().textContent).toBe("AI actions to review");
   });
 
   it("narrows a business developer to their own creators on the Agent's tabs only", () => {
@@ -489,7 +489,7 @@ describe("The workbench's tabs", () => {
       });
     // The staff queues stay open to every creator a business developer may read.
     expect(filter().textContent).toContain(text("ecommerce.affiliateWorkspace.allBusinessDevelopers"));
-    fireEvent.click(screen.getByRole("tab", { name: /Agent actions to review/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /AI actions to review/ }));
     expect(filter().textContent).toContain(text("ecommerce.affiliateWorkspace.myCreatorsFilter"));
     fireEvent.click(screen.getByRole("tab", { name: /Sample Applications/ }));
     expect(filter().textContent).toContain(text("ecommerce.affiliateWorkspace.allBusinessDevelopers"));
@@ -500,7 +500,7 @@ describe("The workbench's tabs", () => {
     renderWorkbench("SAMPLES");
     expect(document.querySelector('[data-tutorial-id="affiliate-manual-workbench-header"]')).not.toBeNull();
     expect(document.querySelector('[data-tutorial-id="affiliate-attention-header"]')).toBeNull();
-    fireEvent.click(screen.getByRole("tab", { name: /Agent actions to review/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /AI actions to review/ }));
     expect(document.querySelector('[data-tutorial-id="affiliate-attention-header"]')).not.toBeNull();
     expect(document.querySelector('[data-tutorial-id="affiliate-manual-workbench-header"]')).toBeNull();
   });
@@ -513,8 +513,8 @@ describe("The workbench's tabs", () => {
         name: text("ecommerce.affiliateWorkspace.businessDeveloperFilter"),
       });
     expect(filter().textContent).toContain(text("ecommerce.affiliateStaff.allMyTeam"));
-    fireEvent.click(screen.getByRole("tab", { name: /Agent actions to review/ }));
-    expect(selectedTab().textContent).toBe("Agent actions to review");
+    fireEvent.click(screen.getByRole("tab", { name: /AI actions to review/ }));
+    expect(selectedTab().textContent).toBe("AI actions to review");
     expect(filter().textContent).toContain(text("ecommerce.affiliateStaff.allMyTeam"));
   });
 });

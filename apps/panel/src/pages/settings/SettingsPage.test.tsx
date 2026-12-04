@@ -62,7 +62,7 @@ function renderPage() {
 }
 
 const showSwitch = () =>
-  screen.getByRole("checkbox", { name: /Show agent processing status/ }) as HTMLInputElement;
+  screen.getByRole("checkbox", { name: /Show AI processing status/ }) as HTMLInputElement;
 const privacySwitch = () => screen.getByRole("checkbox", { name: /Privacy Mode/ }) as HTMLInputElement;
 const guideSwitch = () =>
   screen.getByRole("checkbox", { name: /Show the setup guide/ }) as HTMLInputElement;

@@ -83,7 +83,7 @@ export default {
     currencySymbol: "$",
     cloudToolsUnavailableTitle: "Outils cloud indisponibles",
     cloudToolsUnavailableBody:
-      "Les outils cloud et les fonctions d’agent associées sont temporairement indisponibles. Vérifiez votre connexion et réessayez plus tard.",
+      "Les outils cloud et les fonctions d’IA sont temporairement indisponibles. Vérifiez votre connexion et réessayez dans un instant.",
     gatewayStartupFailedTitle: "Le moteur IA n’a pas pu démarrer",
     gatewayStartupFailedBody:
       "Le service client IA et le chat sont en pause et redémarreront automatiquement. Cause :",
@@ -144,7 +144,7 @@ export default {
     connected: "Connecté",
     disconnected: "Déconnecté",
     connecting: "Connexion...",
-    emptyState: "Démarrez une conversation avec votre agent.",
+    emptyState: "Démarrez une conversation avec l’IA.",
     examplesTitle: "Essayez de demander",
     example1: "Organiser et trier les fichiers et dossiers sur mon bureau",
     example2:
@@ -199,7 +199,7 @@ export default {
     stopCommand: "Arrêter",
     resetCommand: "Réinitialiser",
     resetTooltip:
-      "Effacez le contexte de la conversation pour enregistrer les jetons. L'historique des discussions sera archivé mais ne sera plus visible par l'IA.",
+      "Efface la conversation pour que l’IA reparte de zéro et consomme moins de tokens. L’historique est archivé et l’IA ne le verra plus.",
     stopCommandFeedback: "La génération s'est arrêtée.",
     resetCommandFeedback: "Conversation réinitialisée.",
     expandMessage: "Afficher plus",
@@ -226,7 +226,7 @@ export default {
     deleteSession: "Supprimer",
     contextUsage: "{{current}} / {{max}}",
     contextUsageTooltip:
-      "Utilisation du jeton de session par rapport à la fenêtre de contexte du modèle",
+      "Tokens utilisés dans cette conversation / maximum possible pour une conversation",
     imageAttachment: "[ Image ]",
     imageExpired: "[Image expirée]",
     channelTelegram: "TG",
@@ -826,15 +826,15 @@ export default {
     },
     chat: {
       title: "Paramètres de discussion",
-      showAgentEvents: "Afficher l'état de traitement de l'agent",
+      showAgentEvents: "Afficher l’état de traitement de l’IA",
       showAgentEventsHint:
-        "Afficher ce que fait l'agent (traitement, utilisation des outils, génération) en attendant une réponse.",
+        "Pendant l’attente de la réponse, affiche ce que fait l’IA (traitement, utilisation d’outils, rédaction de la réponse).",
       preserveToolEvents: "Conserver les enregistrements d'appels d'outils",
       preserveToolEventsHint:
         "Enregistrez les entrées d'appel de l'outil en ligne dans l'historique des discussions afin qu'elles restent visibles une fois la conversation terminée.",
       collapseMessages: "Réduire les messages longs",
       collapseMessagesHint:
-        "Réduisez automatiquement les messages d’agent qui dépassent environ 15 lignes. Vous pouvez toujours développer manuellement des messages individuels.",
+        "Réduit automatiquement les messages de l’IA de plus de 15 lignes environ. Vous pouvez toujours développer un message à la main.",
       failedToSave: "Échec de l'enregistrement des paramètres de discussion: ",
     },
     browser: {
@@ -1312,7 +1312,7 @@ export default {
     seats: "Sièges",
     validUntil: "Valable jusqu'au",
     runProfilesDesc:
-      "Préréglages d'outils pour les exécutions d'agents. Sélectionnez-en un ou plusieurs lorsque vous démarrez une tâche de discussion ou cron.",
+      "Préréglages d’outils que l’IA peut utiliser. Sélectionnez-en un ou plusieurs au démarrage d’un chat ou d’une tâche planifiée.",
     defaultRunProfile: "Profil d'exécution par défaut",
     defaultRunProfileHint:
       "Appliqué aux nouvelles sessions lorsqu'aucun profil spécifique n'est sélectionné",
@@ -1334,16 +1334,16 @@ export default {
     accountLlm: "Compte LLM",
     accountAi: "TK Copilot IA",
     accountAiDescription:
-      "Service cloud LLM de TK Copilot. Vous pouvez vous abonner pour utiliser nos modèles hébergés ou continuer à utiliser votre propre fournisseur OpenAI, Gemini ou Anthropic.",
+      "Le service d’IA cloud de TK Copilot. Abonnez-vous pour utiliser notre IA hébergée ou continuez avec votre propre compte OpenAI, Gemini ou Anthropic.",
     shopServices: "Abonnements aux services de boutique",
     planDefinitions: "Définitions du régime",
     planDefinitionsUnavailable:
-      "Les définitions de plan ne sont pas encore disponibles depuis le backend.",
+      "Les informations sur les offres ne sont pas disponibles pour le moment.",
     paymentRecords: "Dossiers de paiement",
     noPayments: "Aucun enregistrement de paiement pour l'instant.",
     noCompletedPayments: "Aucun enregistrement de paiement complété pour l'instant.",
     noShopBilling: "Aucune donnée d'abonnement au service boutique.",
-    noUsage: "Aucune limite d'utilisation signalée.",
+    noUsage: "Aucune limite d’utilisation à afficher.",
     allowed: "Autorisé",
     limitedTimeFree: "Gratuit pour une durée limitée",
     unknown: "Inconnu",
@@ -1374,10 +1374,10 @@ export default {
     usageRemainingPercent: "{{percent}} restant",
     cloudQuotaExhaustedTitle: "Tokens TK Copilot AI épuisés",
     cloudQuotaExhaustedBody:
-      "Votre quota LLM cloud de cinq heures ou hebdomadaire est épuisé. Pour éviter une interruption, mettez à niveau votre forfait ou ajoutez une autre clé LLM.",
+      "Votre quota d’IA cloud sur cinq heures ou hebdomadaire est épuisé. Pour éviter toute interruption, passez à une offre supérieure ou ajoutez une autre clé d’IA.",
     cloudQuotaLowTitle: "Tokens TK Copilot AI presque épuisés",
     cloudQuotaLowBody:
-      "Il reste 5% ou moins de votre quota LLM cloud. Pour éviter une interruption, mettez à niveau votre forfait ou ajoutez une autre clé LLM.",
+      "Il reste 5 % ou moins de votre quota d’IA cloud. Pour éviter toute interruption, passez à une offre supérieure ou ajoutez une autre clé d’IA.",
     openBilling: "Facturation",
     changeAccountPlan: "S'abonner / Mettre à niveau",
     subscribeAccountPlan: "Abonnez-vous",
@@ -1418,7 +1418,7 @@ export default {
     subscribeService: {
       customerService: "Abonnez-vous au service client AI",
       inventory: "Abonnez-vous à la gestion des stocks",
-      affiliate: "Abonnez-vous à la gestion des affiliations",
+      affiliate: "Souscrire à la gestion des créateurs",
     },
     subscribeShopServices: "Abonnez-vous au service de boutique",
     shopSubscriptionHint:
@@ -1450,7 +1450,7 @@ export default {
     services: {
       customerService: "Service client IA",
       inventory: "Gestion des stocks",
-      affiliate: "Gestion des affiliations",
+      affiliate: "Gestion des créateurs",
     },
     payment: {
       provider: "Fournisseur",
@@ -1794,8 +1794,8 @@ export default {
     eyebrow: "PERFORMANCE DES BOUTIQUES",
     title: "La santé SPS de toutes les boutiques prises en charge en un seul écran.",
     subtitle:
-      "Comparez les boutiques américaines éligibles, suivez la tendance en direct de TikTok et passez du score au diagnostic sans quitter la page.",
-    liveApi: "API en direct · cache 5 min",
+      "Comparez les boutiques américaines dont le score est disponible, suivez l’évolution en direct des indicateurs TikTok et passez du score au diagnostic.",
+    liveApi: "Données en direct · jusqu’à 5 min de décalage",
     refresh: "Actualiser",
     refreshing: "Actualisation…",
     metricSelectorAria: "Indicateur SPS",
@@ -1822,7 +1822,7 @@ export default {
     },
     summary: {
       markets: "Marchés pris en charge",
-      marketsHint: "Couverture actuelle de l’API ouverte SPS",
+      marketsHint: "Marchés actuellement pris en charge",
       liveShops: "Boutiques SPS en direct",
       liveShopsHint: "Boutiques américaines autorisées avec la permission SPS",
       averageSps: "SPS moyen",
@@ -1832,13 +1832,13 @@ export default {
     },
     timeline: {
       title: "À propos de cette chronologie",
-      body: "L’API partenaire TikTok renvoie au maximum 90 jours de tendance. Les lignes sont des observations de la plateforme récupérées à la demande, et non des instantanés de l’entrepôt ni un historique sur 12 mois.",
+      body: "TikTok fournit au maximum la tendance des 90 derniers jours. Les courbes ci-dessous sont lues depuis TikTok à l’ouverture de la page et n’incluent pas d’historique sur 12 mois.",
     },
     market: {
       oneShop: "1 boutique",
       shops: "{{count}} boutiques",
       live: "TikTok SPS en direct",
-      unavailable: "API TikTok indisponible",
+      unavailable: "Indisponible auprès de TikTok pour le moment",
     },
     chart: {
       trendByShop: "Tendance par boutique",
@@ -1850,7 +1850,7 @@ export default {
       noTrendTitle: "Aucun point de tendance renvoyé",
       noTrendBody:
         "Vérifiez l’état de la boutique ci-dessous, puis actualisez lorsque les données SPS TikTok seront disponibles.",
-      usOnlyTitle: "Couverture actuelle de l’API : États-Unis uniquement",
+      usOnlyTitle: "Pour l’instant, États-Unis uniquement",
       unsupportedBody:
         "Ces boutiques sont affichées à titre informatif. Aucun score ni diagnostic n’est déduit pour une région non prise en charge.",
     },
@@ -1867,7 +1867,7 @@ export default {
       MISSING_SCOPE: "L’autorisation de la boutique ne contient pas la permission SPS requise.",
       NOT_AUTHORIZED: "Reconnectez cette boutique pour charger les données SPS.",
       UNSUPPORTED_REGION:
-        "TikTok expose actuellement les API SPS uniquement pour les boutiques américaines.",
+        "TikTok ne fournit actuellement des scores de performance que pour les boutiques de la région États-Unis.",
       UNSUPPORTED_PLATFORM: "TikTok SPS est disponible uniquement pour les connexions TikTok Shop.",
       PLATFORM_ERROR:
         "Les données SPS TikTok sont temporairement indisponibles. Réessayez plus tard.",
@@ -1898,7 +1898,7 @@ export default {
       noShopsBody: "Connectez une TikTok Shop pour commencer à suivre le Shop Performance Score.",
       noEligibleShopsTitle: "Aucune boutique n’est disponible pour l’analyse SPS",
       noEligibleShopsBody:
-        "L’API ouverte SPS de TikTok prend actuellement en charge uniquement les boutiques américaines. Connectez ou réautorisez une boutique américaine éligible.",
+        "TikTok ne fournit actuellement des scores de performance que pour les boutiques américaines. Connectez ou réautorisez une boutique américaine éligible pour commencer.",
     },
   },
   surfaces: {
@@ -2021,7 +2021,7 @@ export default {
       refreshTokenExpiry: "Le jeton d'actualisation expire",
       businessPrompt: "Invite commerciale",
       businessPromptHint:
-        "Décrivez votre contexte commercial pour aider l'IA à fournir de meilleures réponses en matière de service client.",
+        "Décrivez votre activité pour aider l’IA à donner de meilleures réponses de service client.",
       escalationRouting: "Routage d'escalade",
       escalationChannel: "Chaîne",
       escalationChannelHint: "Canal de messagerie par lequel les alertes d'escalade sont envoyées.",
@@ -2178,12 +2178,12 @@ export default {
         volume: "Nouvelles sessions vs sessions terminées",
         escalation: "Traitement des escalades",
         escalationTooltip:
-          "Les escalades sont des conversations que l'agent ne peut pas terminer seul et qui doivent être prises en charge par l'équipe. Ce graphique est un signal clé de finalisation du service manuel : les cas résolus montrent si l'équipe répond assez vite et suit le rythme des escalades.",
+          "Les transferts à une personne sont des conversations que l’IA ne peut pas terminer seule et qu’une personne doit reprendre. Le nombre de transferts traités montre si l’équipe répond assez vite et suit le rythme.",
         satisfaction: "Satisfaction client",
         firstResponse: "Vitesse de première réponse",
         guidedGmv: "GMV guidé par le service client",
         guidedGmvTooltip:
-          "Moyenne mobile complète sur 7 jours du GMV attribué par TikTok aux commandes passées dans les 7 jours suivant une réponse du service client. Un point apparaît uniquement lorsque les 7 valeurs quotidiennes sont disponibles ; le dernier point date d’il y a 7 jours.",
+          "Ventes issues des commandes passées dans les 7 jours suivant une réponse du service client, telles qu’attribuées par TikTok. Le graphique montre une moyenne glissante sur 7 jours. Un point n’apparaît que si les 7 jours sont complets ; le dernier point date donc de 7 jours.",
       },
       realtimeCharts: {
         state: "Actives / en attente / escaladées",
@@ -2195,7 +2195,7 @@ export default {
         slaBuckets: "Acheteurs en attente",
         sessionFlow: "Tours de traitement IA et sessions terminées",
         sessionFlowTooltip:
-          "Les tours de traitement IA comptent les exécutions acceptées de l'IA de service client. Les sessions terminées comptent les appels realtime réussis à l'outil de clôture.",
+          "Tours traités par l’IA : nombre de fois où l’IA du service client a réellement pris la main. Sessions terminées : nombre de sessions clôturées avec succès.",
       },
       series: {
         active: "Conversations actives",
@@ -2239,10 +2239,10 @@ export default {
       workbench: {
         title: "Espace de travail",
         subtitle:
-          "Tout ce qui concerne les créateurs et attend une personne : demandes d’échantillons, messages Créateur et ce que l’Agent confie pour validation et décision.",
+          "Tout ce qui concerne les créateurs et attend une personne : demandes d’échantillons, messages de créateurs et ce que l’IA confie pour validation et décision.",
         tabs: {
-          pendingAgent: "Actions de l’Agent à valider",
-          allAgent: "Tout le travail Agent",
+          pendingAgent: "Actions de l’IA à valider",
+          allAgent: "Tout le travail de l’IA",
           samples: "Demandes d’échantillons",
           messages: "Messages Créateur",
         },
@@ -2255,7 +2255,7 @@ export default {
         pendingSince: "En attente depuis {{value}}",
         protected: "Protégé",
         humanOnly: "Humain uniquement",
-        agentProposal: "Proposition Agent",
+        agentProposal: "Action de l’IA",
         viewFullBundle: "Voir le bundle Agent complet",
         sampleSyncIssue: "Erreur de synchronisation",
         reopen: "Rouvrir",
@@ -2317,7 +2317,7 @@ export default {
         "Consultez les relations créateurs de toutes les boutiques où Affiliate est activé et traitez les actions en cours.",
       creatorsPanelTitle: "Pool de créateurs de la boutique",
       creatorsPanelHint:
-        "Affiche par défaut toutes les boutiques Affiliate activées ; sélectionnez-en une pour restreindre la vue.",
+        "Affiche les créateurs de toutes les boutiques autorisées, même si l’IA créateurs est désactivée. Choisissez une boutique pour affiner la liste.",
       creatorAttentionOnly: "À traiter uniquement",
       creatorIncludeWithoutUsername: "Afficher les créateurs sans nom d'utilisateur",
       creatorIncludeWithoutUsernameHint:
@@ -2350,7 +2350,7 @@ export default {
         editorTitle: "Tags du créateur",
         title: "Tags système",
         empty: "Aucun tag système",
-        hint: "Contrôles métier fixes que vous pouvez modifier pour ce créateur. Ils s'appliquent au vendeur et restent séparés des tags manuels.",
+        hint: "Réglages fixes définis pour ce créateur. Ils s’appliquent à toutes vos boutiques et sont distincts des tags manuels.",
         add: "Ajouter",
         remove: "Retirer",
         addSuccess: "Tag système ajouté",
@@ -2359,12 +2359,12 @@ export default {
         lastChangeAdded: "Dernière modification : tag système ajouté {{time}} · {{source}}",
         lastChangeRemoved: "Dernière modification : tag système retiré {{time}} · {{source}}",
         noChanges: "Aucune modification de tag système",
-        proposalScope: "Bloque uniquement les nouvelles prises de contact Campaign",
+        proposalScope: "Bloque uniquement les nouveaux contacts de campagne",
         values: {
           NO_CAMPAIGN_DISTURB: {
             label: "Ne pas contacter par campagne",
             description:
-              "Arrête les nouvelles prises de contact Campaign automatiques. Les workflows Affiliate normaux et les réponses directes continuent.",
+              "Arrête les nouveaux contacts de campagne avec ce créateur. Le reste du travail avec les créateurs et les réponses directes ne sont pas affectés.",
           },
         },
       },
@@ -2394,7 +2394,7 @@ export default {
         lastChangeRemoved: "Dernière modification : tag retiré {{time}} · {{source}}",
         noChanges: "Aucune modification de tag enregistrée",
         sourceHuman: "Par une personne",
-        sourceAgent: "Par l’Agent",
+        sourceAgent: "Par l’IA",
         sourceSystem: "Par le système",
         proposalSectionLabel: "Modifications de tags",
         proposalTarget: "sur {{name}}",
@@ -2456,14 +2456,14 @@ export default {
       creatorPlatformIdLabel: "ID plateforme",
       copyCreatorPlatformId: "Copier l'ID plateforme",
       creatorPlatformIdCopied: "ID plateforme copié",
-      copySystemId: "Copier l'ID système",
-      systemIdCopied: "ID système copié",
+      copySystemId: "Copier l’ID",
+      systemIdCopied: "ID copié",
       copyPlatformId: "Copier l'ID plateforme",
       platformIdCopied: "ID plateforme copié",
       copyProductPlatformId: "Copier l'ID plateforme du produit",
       copySamplePlatformId: "Copier l'ID plateforme de l'échantillon",
       copyDebugId: "Copier l'ID système",
-      debugIdCopied: "ID système copié",
+      debugIdCopied: "ID copié",
       openCreatorDetail: "Ouvrir les détails du créateur",
       openCollaborationDetailHint:
         "Ouvrez les détails pour voir la conversation, l'échantillon et l'historique des actions.",
@@ -2585,20 +2585,20 @@ export default {
         eventRecorded: "Événement enregistré.",
       },
       lifecycleEvents: {
-        PROPOSAL_CREATED: "Proposition créée",
-        PROPOSAL_REVISION_REQUESTED: "Révision de proposition demandée",
-        PROPOSAL_IGNORED: "Proposition ignorée",
-        PROPOSAL_APPROVED: "Proposition approuvée",
-        PROPOSAL_REJECTED: "Proposition refusée",
-        PROPOSAL_SUPERSEDED: "Proposition remplacée",
+        PROPOSAL_CREATED: "Action de l’IA créée",
+        PROPOSAL_REVISION_REQUESTED: "Régénération de l’action de l’IA demandée",
+        PROPOSAL_IGNORED: "Action de l’IA ignorée",
+        PROPOSAL_APPROVED: "Action de l’IA approuvée",
+        PROPOSAL_REJECTED: "Action de l’IA refusée",
+        PROPOSAL_SUPERSEDED: "Action de l’IA remplacée par des informations plus récentes",
         RELATIONSHIP_CONTACT_UPDATED: "Coordonnées de la relation mises à jour",
         MESSAGE_RECEIVED: "Message reçu",
         TARGET_INVITE_CREATED: "Invitation de collaboration ciblée créée",
         ACTION_FAILED: "Échec de l’action",
         CONTENT_DETECTED: "Contenu détecté",
-        WORK_ITEM_RESOLVED: "Tâche résolue",
-        PROPOSAL_EXPIRED: "Proposition expirée",
-        PROPOSAL_EXECUTED: "Proposition exécutée",
+        WORK_ITEM_RESOLVED: "Travail de l’IA terminé",
+        PROPOSAL_EXPIRED: "Action de l’IA expirée",
+        PROPOSAL_EXECUTED: "Action de l’IA exécutée",
         TAG_ADDED: "Étiquette créateur ajoutée",
         TAG_REMOVED: "Étiquette créateur retirée",
         CREATOR_SYSTEM_TAG_ADDED: "Étiquette système du créateur ajoutée",
@@ -2611,7 +2611,7 @@ export default {
         SAMPLE_APPLICATION_REJECTED: "Demande d'échantillon refusée",
         SAMPLE_APPLICATION_SOFT_REJECTED: "Demande d'échantillon ignorée",
         SAMPLE_APPLICATION_REVIEW_REOPENED: "Demande d'échantillon ignorée rouverte",
-        WORK_ITEM_REPLAY_REQUESTED: "Nouveau traitement par l'agent demandé",
+        WORK_ITEM_REPLAY_REQUESTED: "Nouveau traitement par l’IA demandé",
         SAMPLE_APPLICATION_CANCELLED: "Demande d'échantillon annulée",
         SAMPLE_APPROVED: "Demande d'échantillon approuvée",
         SAMPLE_REJECTED: "Demande d'échantillon refusée",
@@ -2625,7 +2625,7 @@ export default {
       },
       historyTitle: "Collaborations de plateforme",
       historySubtitle:
-        "Consultez les objets TikTok Open et Target Collaboration, leurs statuts et produits.",
+        "Consultez les collaborations ouvertes et ciblées sur TikTok, leur statut et les produits concernés.",
       approvalQueueShortTitle: "Propositions",
       collaborationWorkQueueShortTitle: "Collaborations",
       pagination: "Pagination des collaborations",
@@ -2640,7 +2640,7 @@ export default {
       staffActionHandledNote:
         "Le personnel a traité ce travail de collaboration hors de TK Copilot.",
       mlInsightsHint:
-        "Voyez où le modèle peut découvrir des créateurs plus productifs et comment il se compare à la sélection historique de l'équipe.",
+        "Voyez comment l’IA repère des créateurs à plus fort potentiel de ventes et comment cela se compare aux choix passés de votre équipe.",
       mlInsightsShortTitle: "Intelligence",
       intelligenceAllShops: "Toutes les boutiques affiliées",
       intelligenceScopeSelector: "Périmètre d'intelligence affiliée",
@@ -2648,16 +2648,16 @@ export default {
       intelligenceUserModel: "Vue globale",
       intelligenceModelReady: "Modèle prêt",
       intelligenceModelsReady: "{{count}} modèles prêts",
-      intelligenceNoModel: "Aucun modèle pour l'instant",
+      intelligenceNoModel: "Pas encore de prévision",
       intelligenceModelUnavailable: "Données non chargées",
       intelligenceModelUnavailableHint:
-        "Les données du modèle ne sont pas encore chargées. Actualisez à nouveau l'intelligence dans un instant.",
-      intelligenceModelSourceSelector: "Modèle utilisé pour cette boutique",
-      intelligenceAccountModel: "Modèle du compte",
+        "Les données de prévision n’ont pas pu être chargées. Actualisez l’analyse dans un instant.",
+      intelligenceModelSourceSelector: "Base de la prévision",
+      intelligenceAccountModel: "Données du compte",
       intelligenceAccountModelHint: "Utilise l'historique affilié multi-boutiques de ce compte.",
-      intelligenceRegionModel: "Modèle région",
+      intelligenceRegionModel: "Données de la région",
       intelligenceRegionModelHint: "Utilise l'historique affilié des boutiques de la même région.",
-      intelligenceStoreModel: "Modèle boutique",
+      intelligenceStoreModel: "Données de la boutique",
       intelligenceStoreModelHint: "Utilise uniquement l'historique affilié de cette boutique.",
       intelligenceRecommendedModel: "Recommandé",
       intelligenceConfidenceHigh: "Confiance élevée",
@@ -2676,12 +2676,12 @@ export default {
         "Ce périmètre ne montre pas encore d'amélioration claire par rapport à la sélection historique de l'équipe.",
       intelligenceClaimPrecisionTitle: "De meilleurs choix avec le même budget d'échantillons",
       intelligenceClaimPrecisionBody:
-        "Dans la fenêtre récente de test holdout, si vous envoyez les mêmes {{count}} échantillons, les créateurs choisis par le modèle sont prédits vendre {{lift}} de plus que la sélection historique de l'équipe.",
+        "Sur la période de test récente, si vous envoyez les mêmes {{count}} échantillons, les créateurs choisis par l’IA devraient vendre {{lift}} de plus que ceux choisis par votre équipe.",
       intelligenceClaimPrecisionNeutral:
-        "Avec les mêmes {{count}} échantillons, cette exécution ne montre pas encore de gain de précision clair.",
+        "Sur la période de test récente, l’envoi des mêmes {{count}} échantillons ne montre pas encore d’amélioration nette grâce à l’IA.",
       intelligenceClaimReachTitle: "Plus de créateurs à examiner au même seuil de ventes",
       intelligenceClaimReachBody:
-        "Au seuil de {{bar}} ventes prédites, le modèle signale {{creators}} créateurs à examiner, dont {{overlooked}} non approuvés historiquement.",
+        "Avec un seuil de ventes prévues de {{bar}}, l’IA signale {{creators}} créateurs intéressants, dont {{overlooked}} que votre équipe n’avait pas approuvés.",
       intelligenceClaimReachNeutral:
         "Au même seuil de ventes prédites, cette exécution ne montre pas encore une couverture de créateurs plus large.",
       intelligenceChartSameBudget: "Même volume d'approbation",
@@ -2693,9 +2693,9 @@ export default {
         "{{window}} · créateurs au même seuil ou au-dessus de {{bar}} ventes prédites",
       intelligenceCreatorSwapStory:
         "À nombre d'approbations égal, le modèle filtre {{filtered}} approbations peu prioritaires et les remplace par des créateurs oubliés.",
-      intelligenceModelSelector: "Modèle prédictif",
+      intelligenceModelSelector: "Choisis par l’IA",
       intelligenceHumanSelector: "Équipe historique",
-      intelligenceModelQualifiedCreators: "créateurs signalés par le modèle",
+      intelligenceModelQualifiedCreators: "Créateurs signalés par l’IA",
       intelligenceHumanQualifiedCreators: "approuvés historiques au-dessus du seuil",
       intelligenceFoundCreators: "créateurs oubliés trouvés",
       intelligenceSavedSamples: "approbations peu prioritaires filtrées",
@@ -2720,7 +2720,7 @@ export default {
       intelligenceHoldoutSamples: "holdout avec Creators isolés",
       intelligenceCurrentEvaluationSamples: "échantillons évalués dans cette vue",
       intelligenceLegalDisclaimer:
-        "Cette vue repose sur des modèles statistiques et des prédictions de machine learning. Elle ne garantit pas une croissance réelle de l'activité liée à l'utilisation du modèle.",
+        "Cette page est une prévision de l’IA fondée sur des données passées. Elle ne garantit pas que vos ventes augmenteront si vous la suivez.",
       intelligenceWindowRange: "{{start}} - {{end}} · {{days}} jours",
       intelligenceWindowLatestTraining: "Fenêtre d'observation des résultats terminés",
       intelligenceDistributionTitle: "Comparaison de distribution des ventes",
@@ -2732,25 +2732,25 @@ export default {
       intelligenceHistoricalApproved: "approuvés historiquement dans cette vue",
       intelligenceObservedApproved: "approuvées avec résultat de ventes",
       intelligenceHistoricalApprovedActual: "Approuvées historiques · ventes réelles",
-      intelligenceModelSelectedExpected: "Sélectionnées par le modèle · ventes attendues",
+      intelligenceModelSelectedExpected: "Choisis par l’IA · ventes attendues",
       intelligenceModelRejectedExpected: "Rejetées par le modèle · ventes attendues",
       intelligenceDistributionIncomplete:
-        "Cette exécution du modèle n'inclut pas le résumé de distribution requis. Réentraînez le modèle pour actualiser cette vue.",
+        "Cette évaluation manque de données nécessaires. Actualisez l’analyse dans un instant.",
       intelligenceBudgetStatsTitle: "D'où viennent les meilleurs choix",
       intelligenceBudgetStatsHeadline:
-        "Même nombre d'échantillons, davantage de choix du modèle dans les plages de ventes prédites élevées",
+        "À nombre d’échantillons égal, davantage de choix de l’IA tombent dans les tranches de ventes prévues les plus hautes",
       intelligenceBudgetStatsHint:
-        "Distribution des ventes prédites dans l'échantillon de test holdout.",
+        "Répartition des ventes prévues dans l’échantillon de la période de test.",
       intelligenceHistoricalExpectedUnits: "unités prédites du choix équipe",
-      intelligenceModelExpectedUnits: "unités prédites du choix modèle",
+      intelligenceModelExpectedUnits: "Unités prévues (choix de l’IA)",
       intelligenceHistoricalApprovedExpected: "Sélection historique de l'équipe · ventes prédites",
       intelligenceReachStatsTitle: "Plus de créateurs à considérer",
       intelligenceReachStatsHeadline:
-        "Même seuil de ventes, plus grand vivier d'opportunités signalé par le modèle",
+        "Au même seuil de ventes, l’IA trouve davantage de créateurs intéressants",
       intelligenceReachStatsHint:
         "{{window}} · créateurs dont les ventes prédites atteignent ou dépassent {{bar}} unités.",
       intelligenceOverlookedQualifiedCreators:
-        "non approuvés historiquement, signalés par le modèle",
+        "Non approuvés auparavant, signalés par l’IA",
       intelligenceReachOpportunityTitle: "{{count}} créateurs supplémentaires trouvés",
       intelligenceReachOpportunityBody:
         "Il s'agit d'un vivier d'opportunités noté par le modèle. Ces créateurs n'ont pas été approuvés historiquement, donc leurs ventes réelles ne sont pas directement observables.",
@@ -2759,7 +2759,7 @@ export default {
       intelligenceReachThresholdBar: "≥{{bar}}",
       intelligenceReachThresholdUnits: "≥{{units}}",
       intelligenceHumanQualifiedExpected: "Historiques au-dessus du seuil · ventes attendues",
-      intelligenceModelQualifiedExpected: "Modèle au-dessus du seuil · ventes attendues",
+      intelligenceModelQualifiedExpected: "IA au-dessus du seuil · ventes attendues",
       intelligenceBelowBarExpected: "Sous le seuil · ventes attendues",
       evaluationScopes: {
         latest_training_rows: "Fenêtre d'observation des résultats terminés",
@@ -2767,7 +2767,7 @@ export default {
         time_based_holdout: "Fenêtre récente de test holdout",
       },
       mlInsightsEmpty:
-        "Aucune évaluation ML affiliée n'est encore disponible. Lancez le pipeline d'entraînement lorsque l'historique affilié est prêt.",
+        "Pas encore de résultats d’évaluation. Ils apparaîtront ici dès que l’historique des créateurs sera prêt.",
       mlScope: "Périmètre",
       mlHumanApprovalRate: "Taux d'approbation historique",
       mlSameBudgetLift: "Gain à budget d'échantillons égal",
@@ -2794,7 +2794,7 @@ export default {
       approvalQueueHint: "Examinez les actions de l'agent avant leur exécution.",
       collaborationWorkQueueHint: "Collaborations nécessitant une décision manuelle.",
       searchPlaceholder:
-        "Rechercher un créateur, UID noté exact, produit, proposition ou collaboration",
+        "Rechercher un créateur, une note UID exacte, un produit, une action de l’IA ou une collaboration",
       statusFilter: "Filtre de statut",
       subStatusFilter: "Filtre sous-statut",
       allSubStatuses: "Tous les sous-statuts",
@@ -2803,9 +2803,9 @@ export default {
       searchFilter: "Recherche",
       itemCount: "{{count}} éléments",
       emptyHistory: "Aucune collaboration ne correspond au filtre actuel.",
-      emptyApprovals: "Aucune proposition d'action en attente d'approbation.",
+      emptyApprovals: "Aucune action de l’IA n’attend de validation.",
       emptyCollaborationWork: "Aucune collaboration ne nécessite un traitement manuel.",
-      emptyProposalEntities: "Aucune proposition d'action ne correspond au filtre actuel.",
+      emptyProposalEntities: "Aucune action de l’IA ne correspond au filtre actuel.",
       loadingEntities: "Chargement des dossiers d'affiliation...",
       proposalFilters: {
         PENDING: "En attente",
@@ -2816,7 +2816,7 @@ export default {
         SUPERSEDED: "Remplacées",
         EXPIRED: "Expirées",
         MODIFIED: "Modifiées",
-        REVISION_REQUESTED: "Révision demandée",
+        REVISION_REQUESTED: "Régénération demandée",
         IGNORED: "Ignorée",
       },
       proposalTypeFilters: {
@@ -2867,34 +2867,34 @@ export default {
         OPEN: "Collaboration ouverte",
         TARGET: "Collaboration ciblée",
       },
-      agendaOwners: { AGENT: "Agent", EXTERNAL: "Externe", STAFF: "Équipe" },
+      agendaOwners: { AGENT: "IA", EXTERNAL: "Externe", STAFF: "Équipe" },
       agendaSourceTypes: {
         CREATOR_CHANNEL_CONTACT: "Contact de canal du créateur",
         PLATFORM_COLLABORATION: "Collaboration de plateforme",
         PLATFORM_CONVERSATION_ROUTE: "Route de conversation de plateforme",
-        PROPOSAL: "Proposition d’action",
+        PROPOSAL: "Action de l’IA",
         RELATIONSHIP: "Relation avec le créateur",
         SAMPLE_APPLICATION: "Demande d’échantillon",
-        AFFILIATE_ESCALATION: "Escalade Affiliate",
+        AFFILIATE_ESCALATION: "Ticket de transfert de créateur",
       },
       processReasons: {
         CHANNEL_OWNERSHIP_CONFLICT: "Conflit de responsabilité du canal",
-        COLLABORATION_CONTEXT_AMBIGUOUS: "Le contexte de collaboration est ambigu",
+        COLLABORATION_CONTEXT_AMBIGUOUS: "Les détails de la collaboration sont ambigus",
         IDENTITY_RESOLUTION: "L’identité du créateur doit être résolue",
         MESSAGE_DELIVERY_FAILED: "Échec de livraison du message",
         PLATFORM_STATE_SYNC: "En attente de synchronisation de la plateforme",
-        PROPOSAL_REVISION_REQUESTED: "Révision de la proposition demandée",
+        PROPOSAL_REVISION_REQUESTED: "L’action de l’IA doit être régénérée",
         CREATOR_MESSAGE_NEEDS_HANDLING: "Message du créateur à traiter",
         SAMPLE_PENDING_REVIEW: "Demande d'échantillon à examiner",
         SAMPLE_AWAITING_PLATFORM_SHIPMENT: "En attente de l'expédition automatique TikTok FBT",
         SAMPLE_AWAITING_SHIPMENT: "Échantillon en attente d'expédition",
         CREATOR_ACTION_FOLLOW_UP_DUE: "Relance créateur due",
         STAFF_REVIEW_REQUESTED: "Décision du personnel requise",
-        AGENT_RUN_FAILED: "Exécution de l'agent échouée",
+        AGENT_RUN_FAILED: "L’IA n’a pas pu terminer",
         TARGET_COLLABORATION_ACCEPTED: "Collaboration cible acceptée",
         CONTENT_PUBLISHED: "Contenu publié",
-        ORDER_ATTRIBUTED: "Commande attribuée",
-        PROPOSAL_WAITING_APPROVAL: "Proposition en attente d'approbation",
+        ORDER_ATTRIBUTED: "Commande attribuée au créateur",
+        PROPOSAL_WAITING_APPROVAL: "Action de l’IA en attente de validation",
         PRODUCT_CONTEXT_MISSING: "Contexte produit manquant",
         CREATOR_IDENTITY_UNRESOLVED: "Identité créateur non résolue",
         USER_LEVEL_BLOCKED: "Bloqué par le marchand",
@@ -2915,7 +2915,7 @@ export default {
       historyActors: {
         CREATOR_ACTION: "Action du créateur",
         STAFF_ACTION: "Action du personnel",
-        AGENT_ACTION: "Action de l'agent",
+        AGENT_ACTION: "Action de l’IA",
         PLATFORM_EVENT: "Événement plateforme",
         SYSTEM_RECORD: "Enregistrement système",
       },
@@ -2949,9 +2949,9 @@ export default {
         COMPLETE_COLLABORATION_TASK: "Terminer la tâche de collaboration",
         REVIEW_COLLABORATION: "Examiner la collaboration",
         RESOLVE_CREATOR_IDENTITY: "Résoudre l'identité du créateur",
-        REVIEW_AGENT_FAILURE: "Examiner l'échec de l'agent",
-        REVIEW_ACTION_PROPOSAL: "Examiner la proposition d'action",
-        REVIEW_AMBIGUOUS_CONTEXT: "Examiner le contexte ambigu",
+        REVIEW_AGENT_FAILURE: "Vérifier pourquoi l’IA a échoué",
+        REVIEW_ACTION_PROPOSAL: "Valider l’action de l’IA",
+        REVIEW_AMBIGUOUS_CONTEXT: "Confirmer les détails de la collaboration",
         WAIT_CREATOR_RESPONSE: "Attendre la réponse du créateur",
         WAIT_PLATFORM_UPDATE: "Attendre la mise à jour de la plateforme",
         HANDLE_SAMPLE_TERMINAL_STATE: "Relancer sur l'échantillon clôturé",
@@ -2959,7 +2959,7 @@ export default {
       },
       statusLabels: {
         NEED_PROCESS: "À traiter",
-        AGENT_NEEDED: "Agent requis",
+        AGENT_NEEDED: "En attente de l’IA",
         WAITING_CREATOR: "En attente du créateur",
         WAITING_PLATFORM: "En attente de la plateforme",
         WAITING_STAFF: "En attente du personnel",
@@ -3007,8 +3007,8 @@ export default {
       },
       policyActionDescriptions: {
         MANAGE_CREATOR_TAG:
-          "Exiger une approbation avant que l’agent modifie les tags manuels d’un créateur.",
-        SEND_MESSAGE: "Exiger une approbation avant l'envoi de messages aux créateurs.",
+          "Exiger une approbation avant que l’IA modifie les tags manuels d’un créateur.",
+        SEND_MESSAGE: "Exiger une approbation avant que l’IA envoie des messages aux créateurs.",
         REVIEW_SAMPLE_APPLICATION:
           "Exiger une approbation avant d'accepter ou refuser les demandes d'échantillon.",
       },
@@ -3210,8 +3210,8 @@ export default {
       aiEnabledToast: "Gestion de l'IA activée pour cette conversation.",
       aiDisabledToast: "Gestion de l'IA désactivée pour cette conversation.",
       startAi: "Exécutez l'IA maintenant",
-      startAiSuccess: "L'exécution du service client a démarré.",
-      startAiFailed: "Échec du démarrage de l'exécution du service client.",
+      startAiSuccess: "IA du service client démarrée.",
+      startAiFailed: "Impossible de démarrer l’IA du service client.",
       endSession: "Fin de séance",
       endSessionTooltip:
         "Mettez fin à la session du service client de la plateforme une fois le problème de l'acheteur entièrement résolu.",
@@ -3357,18 +3357,18 @@ export default {
       context: "Contexte",
       decision: "Décision",
       decisionPlaceholder: "Approuvé, rejeté, nécessite plus d'informations...",
-      instructions: "Instructions pour l'agent",
+      instructions: "Instructions pour l’IA",
       instructionsPlaceholder: "Dites à l'agent du service client exactement comment procéder.",
       managerGuidance: "Conseils au gestionnaire",
       managerGuidancePlaceholder:
-        "Écrivez la décision et la prochaine étape exacte pour l'agent CS, par ex. approuvez le remboursement, demandez une preuve à l’acheteur ou attendez la confirmation du transporteur.",
+        "Écrivez la décision et la prochaine étape pour l’IA du service client, par exemple approuver le remboursement, demander une preuve à l’acheteur ou attendre la confirmation du transporteur.",
       markResolved: "C'est la décision finale",
       finalDecisionTooltip:
-        "Lorsque cette case est cochée, l'agent CS traite ces conseils comme la décision finale et clôture cette escalade du service client. Laissez décochée pour envoyer une mise à jour intermédiaire et la garder ouverte.",
+        "Si la case est cochée, l’IA du service client considère cette consigne comme la décision finale et clôt cette demande de transfert. Sinon, une mise à jour intermédiaire est envoyée et la demande reste ouverte.",
       sendResponse: "Envoyer la réponse",
       dismissEscalation: "Ignorer l'escalade",
       dismissEscalationTooltip:
-        "Ignore l'escalade sans réveiller l'agent IA et sans envoyer de message à l'acheteur.",
+        "Clôt la demande de transfert sans réveiller l’IA et sans envoyer de message à l’acheteur.",
       dismissEscalationSuccess: "Escalade rejetée.",
       confirmDismissEscalation: "Ignorer cette escalade?",
       copyFailed: "Échec de la copie de ID.",
@@ -3489,7 +3489,7 @@ export default {
         badReviewReachoutSchedule3:
           "Premier contact → relance 4 heures plus tard → dernière relance 8 heures après",
         badReviewReachoutTimingTooltip:
-          "Le premier contact est inclus ; seuls les envois réussis sont comptés. Sans réponse de l’acheteur, le deuxième contact est possible au plus tôt 4 heures après le premier envoi réussi, et le troisième 8 heures après le deuxième. Une réponse de l’acheteur arrête les relances proactives. L’envoi dépend de la planification toutes les demi-heures, de la disponibilité du client et des conditions d’envoi. Une limite réduite restreint les plans existants ; une limite augmentée ne concerne que les nouveaux plans et ne réactive jamais les plans terminés.",
+          "Inclut le premier contact ; seuls les messages envoyés avec succès comptent. Si l’acheteur ne répond pas, le deuxième message part au plus tôt 4 heures après l’envoi du premier, le troisième 8 heures après le deuxième. Dès que l’acheteur répond, il n’y a plus de relance. L’envoi réel peut avoir lieu plus tard. Baisser la limite affecte les plans existants ; la relever ne s’applique qu’aux nouveaux plans, et les plans terminés ne sont jamais relancés.",
         reviewOptimizationInvalidMaxAttempts:
           "Le maximum doit être de 1, 2 ou 3 contacts, premier contact inclus.",
         serviceStatus: "Statut du service",
@@ -3497,10 +3497,10 @@ export default {
         credits: "Utilisation",
         sessions: "Statistiques de session",
         noCredits: "Aucun crédit disponible",
-        runProfile: "Autorisations des agents",
+        runProfile: "Autorisations de l’IA",
         runProfileLabel: "Exécuter le profil",
         runProfileHint:
-          "Sélectionnez un RunProfile pour contrôler les outils que l'agent CS peut utiliser.",
+          "Choisissez un profil d’autorisations qui définit les outils que l’IA du service client peut utiliser.",
         runProfileNone: "Aucun profil d'exécution sélectionné",
         availableTools: "Outils disponibles",
         toolCount: "Total des outils {{count}}",
@@ -3520,7 +3520,7 @@ export default {
         unpaidReachout: "Relance des commandes impayées",
         unpaidReachoutEnabled: "Contacter les commandes impayées",
         unpaidReachoutHint:
-          "Lorsque cette option est activée, l'agent CS de bureau associé envoie un rappel proactif après le délai configuré.",
+          "Tant que la commande reste impayée, jusqu’à trois rappels planifiés sont envoyés.",
         unpaidReachoutDelay: "Délai en heures",
         unpaidReachoutDelayHint:
           "Utilisez un nombre entier de 1 à 47. La relance proactive TikTok est limitée à 48 heures.",
@@ -3592,27 +3592,27 @@ export default {
         refreshProposals: "Actualiser",
         noPendingProposals: "Aucune proposition d'affiliation en attente.",
         policyReasons: "Politique",
-        proposalApproveSuccess: "Proposition approuvée et exécutée.",
-        proposalRejectSuccess: "Proposition rejetée.",
-        proposalRevisionRequestSuccess: "Révision demandée. L'agent utilisera vos notes.",
-        proposalApprovedNote: "Approuvé par le tableau d'examen de la gestion des affiliés.",
-        proposalRejectedNote: "Rejeté du tableau d'examen de la gestion des affiliés.",
+        proposalApproveSuccess: "Action de l’IA approuvée et exécutée.",
+        proposalRejectSuccess: "Action de l’IA refusée.",
+        proposalRevisionRequestSuccess: "Régénération demandée. L’IA tiendra compte de vos notes.",
+        proposalApprovedNote: "Approuvée dans Espace de travail › Actions de l’IA à valider.",
+        proposalRejectedNote: "Refusée dans Espace de travail › Actions de l’IA à valider.",
         proposalRevisionRequestedNote:
-          "Révision demandée depuis le tableau d'examen de la gestion des affiliés.",
-        requestProposalRevision: "Demander une révision",
+          "Régénération demandée dans Espace de travail › Actions de l’IA à valider.",
+        requestProposalRevision: "Demander une régénération",
         ignoreProposal: "Ignorer",
         confirmProposalIgnore: "Confirmer l'ignorance",
         proposalIgnoreConfirmTitle: "Ignorer ce travail ?",
         proposalIgnoreConfirmHint:
-          "Aucun message n'est envoyé et le créateur ne reçoit pas de réponse. Ces messages sont marqués comme traités : l'Agent ne proposera plus rien pour eux. Un nouveau message du créateur déclenche toujours un nouveau travail.",
+          "Aucun message n’est envoyé et le créateur ne reçoit pas de réponse. Ces messages sont marqués comme traités et l’IA ne proposera plus rien pour eux. Un nouveau message du créateur crée toujours un nouveau travail.",
         proposalIgnoreSuccess: "Travail ignoré. Aucune réponse n'a été envoyée.",
-        proposalIgnoredNote: "Ignoré depuis la fiche de revue de gestion des créateurs.",
-        sendProposalRevisionRequest: "Envoyer la demande de révision",
-        proposalRevisionNoteLabel: "Notes de révision",
+        proposalIgnoredNote: "Ignorée dans Espace de travail › Actions de l’IA à valider.",
+        sendProposalRevisionRequest: "Envoyer la demande de régénération",
+        proposalRevisionNoteLabel: "Notes de régénération",
         proposalRevisionNotePlaceholder:
-          "Indiquez à l'agent quoi changer, par exemple : approuver l'échantillon mais utiliser une réponse plus courte.",
+          "Dites à l’IA ce qu’il faut changer, par exemple : approuver l’échantillon avec une réponse plus courte.",
         proposalRevisionNoteHint:
-          "Ces notes seront renvoyées à l'agent affilié pour la prochaine proposition.",
+          "Ces notes sont transmises à l’IA pour qu’elle crée une nouvelle action.",
         messageIntentFallback: "Message {{type}}",
         sampleReviewPreview: "Exemple d'application {{decision}} {{applicationId}}",
         sampleReviewDecisions: {
@@ -3623,7 +3623,7 @@ export default {
           "Expédier des échantillons d'articles {{quantity}} pour l'application {{applicationId}}",
         blockCreatorPreview: "Créateur de blocs {{creatorId}}.",
         campaignProductPreview: "Mettez à jour le produit de campagne {{productId}}.",
-        approvalPolicyPreview: "Mettre à jour la politique d’approbation pour {{action}}.",
+        approvalPolicyPreview: "Mettre à jour la règle d’approbation pour {{action}}.",
         candidateDecisionPreview: "Marquez les candidats créateurs {{count}} comme {{status}}.",
         proposalTypes: {
           MANAGE_CREATOR_TAG: "Gérer les tags",
@@ -3635,8 +3635,8 @@ export default {
           ADD_CREATOR_TAG: "Ajouter une balise",
           REMOVE_CREATOR_TAG: "Supprimer la balise",
           BLOCK_CREATOR: "Créateur de blocs",
-          UPDATE_CAMPAIGN_PRODUCT: "Produit de campagne",
-          UPDATE_APPROVAL_POLICY: "Politique d'approbation",
+          UPDATE_CAMPAIGN_PRODUCT: "Produit promu",
+          UPDATE_APPROVAL_POLICY: "Règle d’approbation",
           RECORD_CANDIDATE_DECISION: "Décision du candidat",
         },
         proposalStatuses: {
@@ -3807,7 +3807,7 @@ export default {
         "Les marchandises {{count}} correspondent déjà aux marchandises de l'inventaire interne.",
       needSyncInventoryGoodsCount: "Les marchandises {{count}} doivent être synchronisées.",
       matchedInventoryGoodsDetailsUnavailable:
-        "Le backend renvoie actuellement uniquement le nombre correspondant, il n'y a donc aucune ligne correspondante à examiner ici.",
+        "Seul le nombre d’articles associés est disponible, pas le détail de chacun ; il n’y a donc pas de liste à examiner ici.",
       noInventoryGoodsNeedSync: "Aucun produit en stock n'a besoin d'être synchronisé.",
       allInventoryGoodsMatched:
         "Toutes les marchandises en stock WMS correspondent déjà aux marchandises en stock interne.",
@@ -3829,13 +3829,13 @@ export default {
       collapse: "Réduire",
       shopWarehouses: "Entrepôts de magasin",
       shopWarehousesHint:
-        "Mappez les entrepôts des magasins de la plateforme avec les entrepôts canoniques avant que les flux de travail d'inventaire ne les utilisent.",
+        "Associez chaque entrepôt de la boutique sur la plateforme à un entrepôt du système. Les fonctions de stock n’utilisent que les entrepôts associés.",
       syncShopWarehouses: "Synchroniser les entrepôts de la boutique",
       noShopWarehouses:
-        "Aucune ligne d'entrepôt de magasin n'existe pour l'instant. Synchronisez les entrepôts de la boutique pour que le backend crée de vraies lignes avant le mappage.",
+        "Aucun entrepôt trouvé pour cette boutique. Cliquez d’abord sur « Synchroniser les entrepôts de la boutique », puis associez-les.",
       shopWarehouseColumn: "Entrepôt de magasin",
       warehouseStatusColumn: "Statut",
-      canonicalWarehouseColumn: "Entrepôt canonique",
+      canonicalWarehouseColumn: "Entrepôt du système",
       unmapped: "Non mappé",
       currentMapping: "Cartographie actuelle",
       clearMapping: "Effacer",

@@ -78,7 +78,7 @@ describe("Affiliate proposal stock", () => {
       />,
     );
     const content = screen.getByRole("region", { name: "工作详情" });
-    const rewrite = screen.getByRole("button", { name: "请求重写" });
+    const rewrite = screen.getByRole("button", { name: "要求重新生成" });
     expect(content.contains(rewrite)).toBe(false);
     fireEvent.click(rewrite);
     const editor = screen.getByRole("textbox");
@@ -101,7 +101,7 @@ describe("Affiliate proposal stock", () => {
         onRequestRevision={vi.fn()}
       />,
     );
-    expect(screen.queryByRole("button", { name: "请求重写" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "要求重新生成" })).toBeNull();
   });
   it("shows Seller SKUs or product names beside stock without exposing platform IDs", () => {
     render(

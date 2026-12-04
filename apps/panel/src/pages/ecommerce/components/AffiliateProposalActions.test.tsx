@@ -132,7 +132,7 @@ describe("single sample proposal actions", () => {
         } as GQL.ActionProposalStep);
       const { onApprove } = renderProposal(proposal);
       expect(screen.queryByRole("button", { name: "改为…" })).toBeNull();
-      expect(screen.getByRole("button", { name: "请求重写" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "要求重新生成" })).toBeTruthy();
       fireEvent.click(screen.getByRole("button", { name: "确认全部 Agent 建议" }));
       expect(onApprove).toHaveBeenCalledWith(proposal);
     },
@@ -140,7 +140,7 @@ describe("single sample proposal actions", () => {
 
   it("disables every decision while submitting", () => {
     const { onApprove, onReject } = renderProposal(proposalFor("忽略"), true);
-    for (const name of ["确认忽略", "请求重写", "改为…"]) {
+    for (const name of ["确认忽略", "要求重新生成", "改为…"]) {
       const button = screen.getByRole("button", { name }) as HTMLButtonElement;
       expect(button.disabled).toBe(true);
       fireEvent.click(button);
@@ -153,7 +153,7 @@ describe("single sample proposal actions", () => {
   it("keeps rewrite separate from a sample decision", () => {
     const proposal = proposalFor("拒绝");
     const { onRequestRevision, onReject } = renderProposal(proposal);
-    fireEvent.click(screen.getByRole("button", { name: "请求重写" }));
+    fireEvent.click(screen.getByRole("button", { name: "要求重新生成" }));
     expect(screen.queryByRole("button", { name: "改为…" })).toBeNull();
     const textbox = screen.getByRole("textbox");
     fireEvent.change(textbox, { target: { value: "请重新考虑近期销量" } });
