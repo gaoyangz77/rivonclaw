@@ -73,7 +73,7 @@ export function AddExceptionDialog<TValue>({ descriptor, rows, onPick, onClose }
             </TkItemList>
             {matches.length > shown.length && (
               <TkText as="p" tone="muted">
-                {t("shopSettings.adopt.more", { count: shown.length })}
+                {t("shopSettings.exceptions.addMore", { count: shown.length })}
               </TkText>
             )}
           </>

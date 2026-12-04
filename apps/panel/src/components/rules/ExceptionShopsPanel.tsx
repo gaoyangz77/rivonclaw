@@ -44,13 +44,12 @@ interface ExceptionShopsPanelProps<TValue> {
   onAlign: () => Promise<boolean>;
   /** Make the named shops follow the account setting; resolves true when it went through. */
   onFollow: (shopIds: readonly string[]) => Promise<boolean>;
-  onClear: () => Promise<boolean>;
 }
 
 /**
  * The shops that do not simply follow the account setting: searchable, paged, changed one at a
- * time or selected and made to follow together, and the two actions that act on all shops
- * (align identical ones, remove the account setting). The selection is held as shop ids and read
+ * time or selected and made to follow together, and the action that acts on all shops (align
+ * identical ones). The account setting itself is never removed. The selection is held as shop ids and read
  * against the current rows, so a shop that stopped being an exception drops out of it.
  */
 export function ExceptionShopsPanel<TValue>({
@@ -63,12 +62,10 @@ export function ExceptionShopsPanel<TValue>({
   onAddException,
   onAlign,
   onFollow,
-  onClear,
 }: ExceptionShopsPanelProps<TValue>) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [requestedPage, setRequestedPage] = useState(0);
-  const [confirmingClear, setConfirmingClear] = useState(false);
   const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);
   const [confirmingFollow, setConfirmingFollow] = useState(false);
   const [addingException, setAddingException] = useState(false);
@@ -262,9 +259,6 @@ export function ExceptionShopsPanel<TValue>({
         <TkButton disabled={busy} onClick={() => void onAlign()}>
           {t("shopSettings.align.action")}
         </TkButton>
-        <TkButton variant="danger" disabled={busy} onClick={() => setConfirmingClear(true)}>
-          {t("shopSettings.clear.action")}
-        </TkButton>
       </TkPanelFooter>
       {addingException && (
         <AddExceptionDialog
@@ -277,18 +271,6 @@ export function ExceptionShopsPanel<TValue>({
           }}
         />
       )}
-      <TkConfirmDialog
-        isOpen={confirmingClear}
-        title={t("shopSettings.clear.title")}
-        message={t([`${stem}.clearMessage`, "shopSettings.clear.message"])}
-        confirmLabel={t("shopSettings.clear.confirm")}
-        cancelLabel={t("shopSettings.account.cancel")}
-        onCancel={() => setConfirmingClear(false)}
-        onConfirm={() => {
-          setConfirmingClear(false);
-          void onClear();
-        }}
-      />
       <TkConfirmDialog
         isOpen={confirmingFollow}
         title={t("shopSettings.bulk.confirmTitle")}

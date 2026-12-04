@@ -1,9 +1,7 @@
 import { flow, getEnv } from "mobx-state-tree";
 import { GQL } from "@rivonclaw/core";
 import {
-  ADOPT_SHOP_SETTING_DEFAULT_MUTATION,
   ALIGN_SHOP_SETTING_SOURCES_MUTATION,
-  CLEAR_SHOP_SETTING_DEFAULT_MUTATION,
   FOLLOW_SHOP_SETTING_DEFAULT_MUTATION,
   SET_SHOP_SETTING_DEFAULT_MUTATION,
   SET_SHOP_SETTING_SOURCE_MUTATION,
@@ -19,7 +17,7 @@ interface ShopSettingActionsSelf {
 }
 
 /**
- * Account setting defaults and per-shop setting sources (ADR-139): the query and the six
+ * Account setting defaults and per-shop setting sources (ADR-139): the query and the four
  * mutations, as store actions. The answer of each reaches the entity store in the action
  * itself, whichever host runs the Panel:
  *
@@ -32,7 +30,7 @@ interface ShopSettingActionsSelf {
  *   a plain replace of a path that always exists, not a second copy of a row.
  *
  * Shops that follow a default change on the backend, in a way no mutation answer carries
- * (adopt, align, follow, clear, and the write into following shops). Callers re-read the shops with
+ * (align, follow, and the write into following shops). Callers re-read the shops with
  * `fetchShops` after those.
  */
 export function shopSettingActions(self: ShopSettingActionsSelf) {
@@ -58,24 +56,6 @@ export function shopSettingActions(self: ShopSettingActionsSelf) {
         variables: { input },
       });
       ingest("SetShopSettingDefault", result.data);
-    }),
-
-    /** Remove the account default of one group; the shops that followed it keep their values as OWN. */
-    clearShopSettingDefault: flow(function* (group: GQL.ShopSettingGroup) {
-      const result = yield client().mutate({
-        mutation: CLEAR_SHOP_SETTING_DEFAULT_MUTATION,
-        variables: { group },
-      });
-      ingest("ClearShopSettingDefault", result.data);
-    }),
-
-    /** Create the default of a group from one shop's current value; identical shops switch to INHERIT. */
-    adoptShopSettingDefault: flow(function* (group: GQL.ShopSettingGroup, shopId: string) {
-      const result = yield client().mutate({
-        mutation: ADOPT_SHOP_SETTING_DEFAULT_MUTATION,
-        variables: { group, shopId },
-      });
-      ingest("AdoptShopSettingDefault", result.data);
     }),
 
     /** Switch to INHERIT every OWN shop whose value already equals the default. */

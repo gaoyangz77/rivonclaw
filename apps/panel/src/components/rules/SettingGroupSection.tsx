@@ -2,12 +2,11 @@ import { useState } from "react";
 import { GQL } from "@rivonclaw/core";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { TkAlert, TkFormStack } from "../design-system/index.js";
+import { TkAlert, TkButton, TkFormStack } from "../design-system/index.js";
 import { PlanRefusalAlert } from "../billing/PlanNotices.js";
 import type { SettingGroupDescriptor } from "./rules-types.js";
 import { useSettingGroup } from "./useSettingGroup.js";
 import { AccountSettingPanel } from "./AccountSettingPanel.js";
-import { AdoptShopDialog } from "./AdoptShopDialog.js";
 import { AiRunnerStatus } from "./AiRunnerStatus.js";
 import { ExceptionShopsPanel } from "./ExceptionShopsPanel.js";
 import { ShopSourceDialog } from "./ShopSourceDialog.js";
@@ -18,21 +17,36 @@ interface SettingGroupSectionProps<TValue> {
 
 /**
  * One setting group, the same for every group (ADR-139): the account setting, and the shops that
- * differ with a way to change each. What differs per group is the descriptor. The page has loaded
+ * differ with a way to change each. The account setting always exists: a group the account never
+ * saved shows the product default. What differs per group is the descriptor. The page has loaded
  * the shops and defaults before it renders this.
  */
 function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProps<TValue>) {
   const { t } = useTranslation();
   const state = useSettingGroup(descriptor);
-  const [adopting, setAdopting] = useState(false);
   // The id of the shop being changed; the dialog reads its row again on every render.
   const [changingShopId, setChangingShopId] = useState<string | null>(null);
   // Set when a following shop is made an exception: the dialog opens on "use its own".
   const [startAsOwn, setStartAsOwn] = useState(false);
 
   const { account, rows } = state;
+  if (!account) {
+    // The backend answers every group; a missing one means the load did not complete.
+    return (
+      <TkAlert
+        tone="danger"
+        actions={
+          <TkButton size="sm" onClick={() => void state.reload()}>
+            {t("shopSettings.retry")}
+          </TkButton>
+        }
+      >
+        {t("shopSettings.loadFailed")}
+      </TkAlert>
+    );
+  }
   const changingRow = changingShopId ? rows.find((row) => row.id === changingShopId) : undefined;
-  const dialogOpen = adopting || changingRow !== undefined;
+  const dialogOpen = changingRow !== undefined;
 
   return (
     <TkFormStack>
@@ -49,49 +63,27 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
         tally={state.tally}
         busy={state.busy}
         onSave={state.saveAccountSetting}
-        onAdopt={() => {
-          state.clearMessages();
-          setAdopting(true);
-        }}
       />
-      {account && (
-        <ExceptionShopsPanel
-          descriptor={descriptor}
-          rows={rows}
-          accountRevision={account.revision}
-          followingCount={state.tally.following}
-          busy={state.busy}
-          onChange={(shopId) => {
-            state.clearMessages();
-            setStartAsOwn(false);
-            setChangingShopId(shopId);
-          }}
-          onAddException={(shopId) => {
-            state.clearMessages();
-            setStartAsOwn(true);
-            setChangingShopId(shopId);
-          }}
-          onAlign={state.alignShops}
-          onFollow={state.followShops}
-          onClear={state.clearAccountSetting}
+      <ExceptionShopsPanel
+        descriptor={descriptor}
+        rows={rows}
+        accountRevision={account.revision}
+        followingCount={state.tally.following}
+        busy={state.busy}
+        onChange={(shopId) => {
+          state.clearMessages();
+          setStartAsOwn(false);
+          setChangingShopId(shopId);
+        }}
+        onAddException={(shopId) => {
+          state.clearMessages();
+          setStartAsOwn(true);
+          setChangingShopId(shopId);
+        }}
+        onAlign={state.alignShops}
+        onFollow={state.followShops}
         />
-      )}
-      {adopting && (
-        <AdoptShopDialog
-          descriptor={descriptor}
-          rows={rows}
-          busy={state.busy}
-          errorKey={state.errorKey}
-          planRefusal={state.planRefusal}
-          onAdopt={async (shopId) => {
-            const adopted = await state.adoptShop(shopId);
-            if (adopted) setAdopting(false);
-            return adopted;
-          }}
-          onClose={() => setAdopting(false)}
-        />
-      )}
-      {account && changingRow && (
+      {changingRow && (
         <ShopSourceDialog
           key={changingRow.id}
           descriptor={descriptor}

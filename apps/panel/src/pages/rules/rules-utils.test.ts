@@ -209,8 +209,6 @@ describe("what a group without platform text or addition receives", () => {
 describe("error messages", () => {
   it.each([
     "SHOP_SETTING_VALUE_INVALID",
-    "SHOP_SETTING_DEFAULT_REQUIRED",
-    "SHOP_SETTING_DEFAULT_EXISTS",
     "SHOP_SETTING_APPEND_NOT_SUPPORTED",
     "SHOP_SETTING_SHOP_NOT_FOUND",
   ])("maps %s to its own message", (code) => {

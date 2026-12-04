@@ -22,6 +22,7 @@ export interface SettingNotice {
 
 /** Where the account stands for one group, read from the entity store. */
 export interface SettingGroupData<TValue> {
+  /** The account setting; null only when the backend sent no value for the group, a load failure. */
   account: AccountSetting<TValue> | null;
   rows: ShopSettingRow<TValue>[];
   tally: SourceTally;
@@ -36,11 +37,11 @@ export interface SettingGroupState<TValue> extends SettingGroupData<TValue> {
   planRefusal: unknown;
   notice: SettingNotice | null;
   clearMessages: () => void;
+  /** Read the defaults and the shops again, after a load that came back without this group. */
+  reload: () => Promise<void>;
   saveAccountSetting: (value: TValue) => Promise<boolean>;
-  adoptShop: (shopId: string) => Promise<boolean>;
   alignShops: () => Promise<boolean>;
   followShops: (shopIds: readonly string[]) => Promise<boolean>;
-  clearAccountSetting: () => Promise<boolean>;
   setShopSource: (
     shopId: string,
     mode: GQL.ShopSettingSourceMode,
@@ -127,7 +128,7 @@ export function useSettingGroup<TValue>(
 
   /**
    * After a change that can leave shops with their AI on and nothing to run it (the account setting
-   * saved on, adopt, align, follow): start a runner for the shops that follow the account setting,
+   * saved on, align, follow): start a runner for the shops that follow the account setting,
    * while it is on. A shop that keeps its own value is left alone: its seller may have taken the
    * runner away on purpose, and the standing note offers to start it. Failures are shown by the
    * runner's own report, not as a failure of the operation.
@@ -208,17 +209,6 @@ export function useSettingGroup<TValue>(
     [descriptor, entityStore, refresh, run, startRunnersWhileAccountOn],
   );
 
-  const adoptShop = useCallback(
-    (shopId: string) =>
-      run(async () => {
-        await entityStore.adoptShopSettingDefault(descriptor.group, shopId);
-        await refresh();
-        await startRunnersWhileAccountOn();
-        return { key: "shopSettings.notice.adopted", count: currentTally().following };
-      }),
-    [currentTally, descriptor, entityStore, refresh, run, startRunnersWhileAccountOn],
-  );
-
   const alignShops = useCallback(
     () =>
       run(async () => {
@@ -243,16 +233,6 @@ export function useSettingGroup<TValue>(
         return { key: "shopSettings.notice.followed", count: shopIds.length };
       }),
     [descriptor, entityStore, refresh, run, startRunnersWhileAccountOn],
-  );
-
-  const clearAccountSetting = useCallback(
-    () =>
-      run(async () => {
-        await entityStore.clearShopSettingDefault(descriptor.group);
-        await refresh();
-        return { key: "shopSettings.notice.cleared" };
-      }),
-    [descriptor, entityStore, refresh, run],
   );
 
   const setShopSource = useCallback(
@@ -309,11 +289,10 @@ export function useSettingGroup<TValue>(
     planRefusal,
     notice,
     clearMessages,
+    reload: refresh,
     saveAccountSetting,
-    adoptShop,
     alignShops,
     followShops,
-    clearAccountSetting,
     setShopSource,
     saveShopOwn,
     runner,

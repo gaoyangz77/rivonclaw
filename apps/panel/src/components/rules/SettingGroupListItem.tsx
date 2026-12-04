@@ -30,7 +30,7 @@ function SettingGroupListItemImpl<TValue>({
               following: tally.following,
               exceptions: tally.exceptions,
             }))
-          : t("shopSettings.groupList.withoutAccount")
+          : undefined
       }
       selected={selected}
       onSelect={onSelect}

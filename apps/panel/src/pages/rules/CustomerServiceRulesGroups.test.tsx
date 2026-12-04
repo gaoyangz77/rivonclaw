@@ -43,11 +43,31 @@ function shopDoc(id: string, customerService: Record<string, unknown>) {
   };
 }
 
+/** What the backend answers for a group the account never saved: the product default, revision 0. */
+function productDefaults(): Record<string, unknown> {
+  const unsaved = { __typename: "x", revision: 0, updatedAt: "2026-12-03T08:00:00.000Z" };
+  return {
+    __typename: "ShopSettingDefaults",
+    csAiEnabled: { ...unsaved, value: { enabled: true, releaseChatAssignment: false } },
+    csBusinessPrompt: { ...unsaved, value: "" },
+    csLogisticsReminders: { ...unsaved, value: { pickupReminderEnabled: false, deliveryFailureReminderEnabled: false } },
+    csEscalationRoute: { ...unsaved, value: { escalationChannelId: "", escalationRecipientId: "" } },
+    csBadReviewFollowUp: {
+      ...unsaved,
+      value: {
+        enabled: false,
+        badReviewReachout: { enabled: false, mode: "AI", stars: 3, recentDays: 7, maxAttempts: 3 },
+      },
+    },
+    csMessageAutoTranslation: { ...unsaved, value: "OFF" },
+  };
+}
+
 let defaults: Record<string, unknown>;
 
 beforeEach(async () => {
   await i18n.changeLanguage("en");
-  defaults = { __typename: "ShopSettingDefaults" };
+  defaults = productDefaults();
   mocks.query.mockReset().mockImplementation(async ({ query }: { query: unknown }) => {
     if (query === SHOP_SETTING_DEFAULTS_QUERY) return { data: { shopSettingDefaults: defaults } };
     if (query === SHOPS_QUERY) {
@@ -107,12 +127,11 @@ async function openGroup(name: string) {
 }
 
 describe("the structured Customer Service groups on the rules page", () => {
-  it("creates the logistics reminders account setting from the two switches", async () => {
+  it("saves the logistics reminders account setting from the two switches", async () => {
     await openGroup("Logistics reminders");
     await screen.findByText("Logistics reminders · Account setting");
-    fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
     fireEvent.click(screen.getByRole("checkbox", { name: new RegExp(i18n.t("ecommerce.pickupReminder.enabled")) }));
-    fireEvent.click(screen.getByRole("button", { name: "Create account setting" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await screen.findByText("Account setting saved. Shops that follow it will be updated shortly.");
     const [options] = mocks.mutate.mock.calls.find(([o]) => o.mutation === SET_SHOP_SETTING_DEFAULT_MUTATION)!;
@@ -126,21 +145,10 @@ describe("the structured Customer Service groups on the rules page", () => {
     });
   });
 
-  it("offers a shop's current setting as the starting point, worded for a setting rather than a prompt", async () => {
-    await openGroup("Message auto-translation");
-    await screen.findByText("Message auto-translation · Account setting");
-    fireEvent.click(screen.getByRole("button", { name: "Use a shop's current setting" }));
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText(/Shops with an identical setting start following it/)).toBeTruthy();
-    expect(within(dialog).getByText(/Escalated|Only escalated/i)).toBeTruthy();
-    expect(within(dialog).queryByText(/prompt/i)).toBeNull();
-  });
-
   it("will not save a bad-review follow-up with a number out of range, and says why", async () => {
     await openGroup("Bad-review follow-up");
     await screen.findByText("Bad-review follow-up · Account setting");
-    fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
-    const create = screen.getByRole("button", { name: "Create account setting" }) as HTMLButtonElement;
+    const create = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
     // "Everything off" is a setting like any other, so the first account setting can be saved as it opens.
     expect(create.disabled).toBe(false);
     fireEvent.click(screen.getByRole("checkbox", { name: new RegExp(i18n.t("ecommerce.shopDrawer.aiCS.reviewOptimizationEnabled")) }));
@@ -178,7 +186,6 @@ describe("the AI Customer Service switch on the rules page", () => {
   async function startAccountSetting() {
     await openGroup("AI Customer Service");
     await screen.findByText("AI Customer Service · Account setting");
-    fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
     return screen.getByRole("checkbox", { name: /AI Customer Service/ });
   }
 
@@ -187,13 +194,12 @@ describe("the AI Customer Service switch on the rules page", () => {
     const nav = await screen.findByRole("navigation", { name: "Settings" });
     expect(within(nav).getAllByRole("button")[0]!.textContent).toContain("AI Customer Service");
     await screen.findByText("AI Customer Service · Account setting");
-    fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
     expect(screen.getByText(/conversations of every connected shop keep syncing/)).toBeTruthy();
   });
 
   it("saves the switch on without asking anything, and never sends a release choice", async () => {
     await startAccountSetting();
-    fireEvent.click(screen.getByRole("button", { name: "Create account setting" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await screen.findByText("Account setting saved. Shops that follow it will be updated shortly.");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(savedInputs()).toEqual([
@@ -204,7 +210,7 @@ describe("the AI Customer Service switch on the rules page", () => {
   it("asks before saving it off, and saves nothing when the seller backs out", async () => {
     const aiSwitch = await startAccountSetting();
     fireEvent.click(aiSwitch);
-    fireEvent.click(screen.getByRole("button", { name: "Create account setting" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Turn off AI Customer Service?")).toBeTruthy();
@@ -218,7 +224,7 @@ describe("the AI Customer Service switch on the rules page", () => {
   it("releases TikTok's chat assignment only when the box in the question is ticked", async () => {
     const aiSwitch = await startAccountSetting();
     fireEvent.click(aiSwitch);
-    fireEvent.click(screen.getByRole("button", { name: "Create account setting" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     let dialog = await screen.findByRole("dialog");
     const release = within(dialog).getByRole("checkbox", {
       name: "Also stop TikTok from assigning conversations to the owner account",
@@ -257,7 +263,7 @@ describe("the AI Customer Service switch on the rules page", () => {
   });
 
   it("says in the group list where the account stands", async () => {
-    defaults = { __typename: "ShopSettingDefaults", csAiEnabled: { __typename: "x", ...saved(true) } };
+    defaults = { ...productDefaults(), csAiEnabled: { __typename: "x", ...saved(true) } };
     render(<CustomerServiceRulesPage />);
     const nav = await screen.findByRole("navigation", { name: "Settings" });
     // The one shop is on, like the account, so no exception differs.
@@ -272,8 +278,7 @@ describe("the AI Customer Service switch on the rules page", () => {
       seedPlan(entityStore, { enabled: false, group: "STARTER", catalog: true });
       await openGroup("Logistics reminders");
       await screen.findByText("Logistics reminders · Account setting");
-      fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
-      expect(screen.queryByText(missing)).toBeNull();
+        expect(screen.queryByText(missing)).toBeNull();
       expect((pickup() as HTMLInputElement).disabled).toBe(false);
     });
 
@@ -281,8 +286,7 @@ describe("the AI Customer Service switch on the rules page", () => {
       seedPlan(entityStore, { enabled: true, group: "STARTER", catalog: true });
       await openGroup("Logistics reminders");
       await screen.findByText("Logistics reminders · Account setting");
-      fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
-      expect(await screen.findByText(missing)).toBeTruthy();
+        expect(await screen.findByText(missing)).toBeTruthy();
       expect((pickup() as HTMLInputElement).disabled).toBe(true);
     });
 
@@ -296,9 +300,8 @@ describe("the AI Customer Service switch on the rules page", () => {
       });
       await openGroup("Logistics reminders");
       await screen.findByText("Logistics reminders · Account setting");
-      fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
-      fireEvent.click(pickup());
-      fireEvent.click(screen.getByRole("button", { name: "Create account setting" }));
+        fireEvent.click(pickup());
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
       expect(await screen.findAllByText(missing)).toHaveLength(1);
       expect(screen.queryByText(i18n.t("shopSettings.errors.generic"))).toBeNull();
     });

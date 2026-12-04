@@ -56,7 +56,8 @@ function savedInputs() {
 
 beforeEach(async () => {
   await i18n.changeLanguage("en");
-  defaults = { __typename: "ShopSettingDefaults" };
+  // A group the account never saved: the backend answers the product default, revision 0.
+  defaults = { __typename: "ShopSettingDefaults", affiliateAiEnabled: { __typename: "x", ...STAMP, revision: 0, value: true } };
   followers = [];
   mocks.query.mockReset().mockImplementation(async ({ query }: { query: unknown }) => {
     if (query === SHOP_SETTING_DEFAULTS_QUERY) return { data: { shopSettingDefaults: defaults } };
@@ -87,8 +88,7 @@ describe("the AI Affiliate switch section", () => {
   it("saves it on at once and asks first before saving it off", async () => {
     render(<AffiliateAiSwitchSection />);
     await screen.findByText("AI Affiliate · Account setting");
-    fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
-    fireEvent.click(screen.getByRole("button", { name: "Create account setting" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await screen.findByText("Account setting saved. Shops that follow it will be updated shortly.");
     expect(savedInputs()).toEqual([{ group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: true }]);
     expect(screen.queryByRole("dialog")).toBeNull();

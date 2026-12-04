@@ -37,7 +37,9 @@ describe("Customer Service rules translations", () => {
     expect(zh("shopSettings.exceptions.title", { count: 3 })).toBe("有例外的店铺 · 3");
     expect(zh("shopSettings.pageDescription")).toBe("告诉 AI 客服怎么干活。先定一份全账号通用的，个别店铺不一样再单独改。");
     expect(zh("shopSettings.align.action")).toBe("把内容相同的店铺改成沿用");
-    expect(zh("shopSettings.clear.action")).toBe("移除账号设置");
+    expect(zh("shopSettings.account.neverSavedHint")).toBe(
+      "这是系统默认的账号设置，还没有保存过。下面「店铺例外」里的店铺保留着各自的设置，可以改为跟随账号设置。",
+    );
     expect(zh("nav.customerServiceRules")).toBe("客服规则");
   });
 

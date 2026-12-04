@@ -64,7 +64,7 @@ export interface SettingGroupDescriptor<TValue> {
   id: string;
   /** The modes a shop may choose. OWN and INHERIT always; APPEND only for prompt groups. */
   modes: readonly GQL.ShopSettingSourceMode[];
-  /** Value of an editor with nothing written yet. */
+  /** The value that says nothing yet (no text, nothing switched on). */
   emptyValue: TValue;
   Editor: ComponentType<SettingEditorProps<TValue>>;
   /** A generator that fills the editor (the rule template builder); absent when the group has none. */

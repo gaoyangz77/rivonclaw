@@ -3,9 +3,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  ADOPT_SHOP_SETTING_DEFAULT_MUTATION,
   ALIGN_SHOP_SETTING_SOURCES_MUTATION,
-  CLEAR_SHOP_SETTING_DEFAULT_MUTATION,
   FOLLOW_SHOP_SETTING_DEFAULT_MUTATION,
   SET_SHOP_SETTING_DEFAULT_MUTATION,
   SET_SHOP_SETTING_SOURCE_MUTATION,
@@ -40,7 +38,10 @@ interface FakeShop {
 /** A backend that behaves like ADR-139's, reduced to what the section can see. */
 class FakeBackend {
   shops: FakeShop[] = [];
+  /** What the account saved; null while it never saved this group (the backend then answers the product default, revision 0). */
   value: { revision: number; updatedAt: string; value: string } | null = null;
+  /** The backend sent nothing for the group, which it should never do. */
+  omitGroup = false;
   revision = 0;
   /** Shops that keep an old revision after a change, until `drain()`. */
   lagging = new Set<string>();
@@ -60,7 +61,11 @@ class FakeBackend {
   }
 
   defaults() {
-    return { __typename: "ShopSettingDefaults", csBusinessPrompt: this.value && { __typename: "ShopSettingTextDefault", ...this.value } };
+    const current = this.value ?? { revision: 0, updatedAt: "2026-12-03T08:00:00.000Z", value: "" };
+    return {
+      __typename: "ShopSettingDefaults",
+      csBusinessPrompt: this.omitGroup ? null : { __typename: "ShopSettingTextDefault", ...current },
+    };
   }
 
   shopDoc(shop: FakeShop) {
@@ -113,18 +118,9 @@ class FakeBackend {
       }
       return { data: { setShopSettingDefault: this.defaults() } };
     }
-    if (mutation === ADOPT_SHOP_SETTING_DEFAULT_MUTATION) {
-      if (this.value) throw refusal("SHOP_SETTING_DEFAULT_EXISTS");
-      const from = this.shops.find((s) => s.id === variables.shopId)!;
-      this.setDefault(from.prompt);
-      for (const shop of this.shops) {
-        if (shop.prompt === from.prompt) Object.assign(shop, { mode: "INHERIT", appliedRevision: this.revision });
-      }
-      return { data: { adoptShopSettingDefault: this.defaults() } };
-    }
     if (mutation === ALIGN_SHOP_SETTING_SOURCES_MUTATION) {
       for (const shop of this.shops) {
-        if (shop.mode === "OWN" && shop.prompt === this.value!.value) {
+        if (shop.mode === "OWN" && shop.prompt === this.defaults().csBusinessPrompt!.value) {
           Object.assign(shop, { mode: "INHERIT", appliedRevision: this.revision });
         }
       }
@@ -138,15 +134,10 @@ class FakeBackend {
           mode: "INHERIT",
           addition: null,
           appliedRevision: this.revision,
-          prompt: this.value!.value,
+          prompt: this.defaults().csBusinessPrompt!.value,
         });
       }
       return { data: { followShopSettingDefault: this.defaults() } };
-    }
-    if (mutation === CLEAR_SHOP_SETTING_DEFAULT_MUTATION) {
-      this.value = null;
-      for (const shop of this.shops) shop.mode = "OWN";
-      return { data: { clearShopSettingDefault: this.defaults() } };
     }
     if (mutation === SET_SHOP_SETTING_SOURCE_MUTATION) {
       const shop = this.shops.find((s) => s.id === variables.shopId)!;
@@ -188,14 +179,16 @@ function mutations(mutation: unknown) {
   return mocks.mutate.mock.calls.filter(([options]) => options.mutation === mutation);
 }
 
-describe("Customer Service rules page without an account setting", () => {
-  it("explains the idea and offers both ways to start", async () => {
+describe("Customer Service rules page for a group the account never saved", () => {
+  it("shows the account setting editor with the product default, never a request to create one", async () => {
     backend.add("a", "Prompt A");
     await renderSection();
-    expect(screen.getByText(/There is no account setting yet/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Write an account setting" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Use a shop's current prompt" })).toBeTruthy();
-    expect(screen.queryByText(/Shops with exceptions/)).toBeNull();
+    expect((screen.getByLabelText("Account business prompt") as HTMLTextAreaElement).value).toBe("");
+    expect(screen.getByText(/This is the default account setting; it has not been saved yet/)).toBeTruthy();
+    expect(screen.getByText(/Shops with exceptions · 1/)).toBeTruthy();
+    expect(screen.queryByText(/There is no account setting yet/)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Create account setting|Write an account setting|current prompt/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Remove the account setting" })).toBeNull();
   });
 
   it("lists the setting groups in the approved order with where the account stands", async () => {
@@ -216,61 +209,51 @@ describe("Customer Service rules page without an account setting", () => {
     ]);
     expect(within(buttons[6]!).getByText("Set per shop")).toBeTruthy();
     expect(within(nav).getByText("Set per shop", { selector: ".tk-v1-selectable-list-label" })).toBeTruthy();
-    expect(within(buttons[1]!).getByText("No account setting yet, shops use their own")).toBeTruthy();
+    expect(within(buttons[1]!).getByText("Account setting · Following: 0 · Exceptions: 1")).toBeTruthy();
     expect(buttons[1]!.getAttribute("aria-current")).toBe("true");
     expect(buttons[0]!.getAttribute("aria-current")).toBeNull();
   });
 
-  it("creates the setting from what the seller writes", async () => {
+  it("saves what the seller writes, the same as an account setting saved before", async () => {
     backend.add("a", "Prompt A");
     await renderSection();
-    fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
-    const create = screen.getByRole("button", { name: "Create account setting" }) as HTMLButtonElement;
-    expect(create.disabled).toBe(true);
+    const save = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true); // an empty prompt says nothing yet
     fireEvent.change(screen.getByLabelText("Account business prompt"), { target: { value: "Be kind." } });
-    fireEvent.click(screen.getByRole("button", { name: "Create account setting" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await screen.findByText("Account setting saved. Shops that follow it will be updated shortly.");
     expect(mutations(SET_SHOP_SETTING_DEFAULT_MUTATION)[0]![0].variables).toEqual({
       input: { group: GROUP, csBusinessPrompt: "Be kind." },
     });
-    expect(entityStore.shopSettingDefaults?.csBusinessPrompt?.value).toBe("Be kind.");
+    expect(entityStore.shopSettingDefaults?.csBusinessPrompt?.revision).toBe(1);
+    expect(screen.queryByText(/This is the default account setting/)).toBeNull();
     expect(screen.getByText(/Shops with exceptions · 1/)).toBeTruthy();
   });
 
-  it("adopts a shop's current prompt and says how many shops now follow", async () => {
-    backend.add("a", "Shared");
-    backend.add("b", "Shared");
-    backend.add("c", "Different");
+  it("lets a shop follow the account setting although nothing was saved yet", async () => {
+    backend.add("a", "Prompt A");
     await renderSection();
-    fireEvent.click(screen.getByRole("button", { name: "Use a shop's current prompt" }));
-    const dialog = await screen.findByRole("dialog");
-    fireEvent.click(within(dialog).getAllByRole("button", { name: "Use this prompt" })[0]!);
-
-    await screen.findByText("Account setting created. Shops following it now: 2.");
-    expect(mutations(ADOPT_SHOP_SETTING_DEFAULT_MUTATION)[0]![0].variables).toEqual({
-      group: GROUP,
-      shopId: "a",
-    });
-    // Only the shop with a different prompt is an exception.
     const list = screen.getByText(/Shops with exceptions · 1/).closest("section")!;
-    expect(within(list).getByText("Shop c")).toBeTruthy();
-    expect(within(list).queryByText("Shop a")).toBeNull();
+    fireEvent.click(within(list).getByRole("checkbox", { name: "Select Shop a" }));
+    fireEvent.click(within(list).getByRole("button", { name: "Make these shops follow the account setting" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/What each of them has now will be replaced by the account setting/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Make 1 shops follow" }));
+
+    await screen.findByText(/Shops switched to the account setting: 1/);
+    expect(mutations(FOLLOW_SHOP_SETTING_DEFAULT_MUTATION)[0]![0].variables).toEqual({ group: GROUP, shopIds: ["a"] });
   });
 
-  it("shows the refusal as a translated message, never the code", async () => {
-    backend.add("a", "Shared");
-    await renderSection();
-    fireEvent.click(screen.getByRole("button", { name: "Use a shop's current prompt" }));
-    // Someone else created the setting meanwhile.
-    backend.setDefault("Elsewhere");
-    const dialog = await screen.findByRole("dialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Use this prompt" }));
-
-    expect(
-      await within(dialog).findByText("An account setting already exists. Reload the page to see it."),
-    ).toBeTruthy();
-    expect(screen.queryByText(/SHOP_SETTING_DEFAULT_EXISTS/)).toBeNull();
+  it("treats a group the backend left out as a failed load, not as no account setting", async () => {
+    backend.add("a", "Prompt A");
+    backend.omitGroup = true;
+    render(<CustomerServiceRulesPage />);
+    const nav = await screen.findByRole("navigation", { name: "Settings" });
+    fireEvent.click(within(nav).getByText("Business prompt"));
+    await screen.findByText("Could not load the account settings.");
+    expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
+    expect(screen.queryByLabelText("Account business prompt")).toBeNull();
   });
 });
 
@@ -425,19 +408,6 @@ describe("Customer Service rules page with an account setting", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     expect(mutations(FOLLOW_SHOP_SETTING_DEFAULT_MUTATION)).toHaveLength(0);
     expect(within(list).getByText("Selected: 1")).toBeTruthy();
-  });
-
-  it("removes the account setting only after confirmation", async () => {
-    await renderSection();
-    fireEvent.click(screen.getByRole("button", { name: "Remove the account setting" }));
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText(/Nothing is deleted from any shop/)).toBeTruthy();
-    expect(mutations(CLEAR_SHOP_SETTING_DEFAULT_MUTATION)).toHaveLength(0);
-    fireEvent.click(within(dialog).getByRole("button", { name: "Remove" }));
-
-    await screen.findByText("Account setting removed. Every shop keeps its current content.");
-    expect(mutations(CLEAR_SHOP_SETTING_DEFAULT_MUTATION)).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Write an account setting" })).toBeTruthy();
   });
 
   it("names the failed shops and the reason", async () => {

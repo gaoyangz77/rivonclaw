@@ -23,6 +23,25 @@ import { AFFILIATE_SETTING_GROUPS } from "./affiliate-setting-groups.js";
 
 const STAMP = { revision: 1, updatedAt: "2026-12-03T08:00:00.000Z" };
 
+/** What the backend answers for a group the account never saved: the product default, revision 0. */
+function productDefaults(): Record<string, unknown> {
+  const unsaved = { revision: 0, updatedAt: "2026-12-03T08:00:00.000Z" };
+  return {
+    affiliateBusinessPrompt: { __typename: "x", ...unsaved, value: "" },
+    affiliateDecisionThresholds: {
+      __typename: "x",
+      ...unsaved,
+      value: { __typename: "AffiliateDecisionThresholds", minExpectedSalesUnits: null },
+    },
+    affiliateDailyOutreachLimit: { __typename: "x", ...unsaved, value: 50 },
+    affiliateSamplePerformanceFollowUp: {
+      __typename: "x",
+      ...unsaved,
+      value: { __typename: "ShopSettingSamplePerformanceFollowUp", enabled: false, lowOrderThreshold: null, stages: [] },
+    },
+  };
+}
+
 /** What the backend answers, reduced to the Affiliate fields the page can see. */
 const backend = {
   defaults: {} as Record<string, unknown>,
@@ -70,7 +89,7 @@ function mutations() {
 
 beforeEach(async () => {
   await i18n.changeLanguage("en");
-  backend.defaults = {};
+  backend.defaults = productDefaults();
   backend.shops = [
     shopDocument("own", { decisionThresholds: { __typename: "AffiliateDecisionThresholds", minExpectedSalesUnits: 5 } }),
   ];
@@ -119,13 +138,12 @@ describe("Affiliate setting groups in the shared section", () => {
     ]);
   });
 
-  it("creates the Sample review standard from a number and lists a shop's own value", async () => {
+  it("saves the Sample review standard from a number and lists a shop's own value", async () => {
     await renderGroups();
     fireEvent.click(screen.getByRole("button", { name: /Sample review standard/ }));
     await screen.findByText("Sample review standard · Account setting");
 
-    fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
-    const create = screen.getByRole("button", { name: "Create account setting" }) as HTMLButtonElement;
+    const create = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
     expect(create.disabled).toBe(true);
 
     const field = screen.getByLabelText("Minimum expected sales (units)");
@@ -149,13 +167,12 @@ describe("Affiliate setting groups in the shared section", () => {
     expect(within(list).getByText("≥ 5")).toBeTruthy();
   });
 
-  it("creates the follow-up policy from its switch, threshold and checkpoints", async () => {
+  it("saves the follow-up policy from its switch, threshold and checkpoints", async () => {
     await renderGroups();
     fireEvent.click(screen.getByRole("button", { name: /Post-fulfillment sales follow-up/ }));
     await screen.findByText("Post-fulfillment sales follow-up · Account setting");
-    fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
 
-    const create = screen.getByRole("button", { name: "Create account setting" }) as HTMLButtonElement;
+    const create = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
     fireEvent.click(screen.getByRole("checkbox", { name: /Enable low-sales Sample follow-up/ }));
     // Enabled but incomplete: nothing to save yet.
     expect(create.disabled).toBe(true);
@@ -189,7 +206,6 @@ describe("Affiliate setting groups in the shared section", () => {
     await renderGroups();
     fireEvent.click(screen.getByRole("button", { name: /Post-fulfillment sales follow-up/ }));
     await screen.findByText("Post-fulfillment sales follow-up · Account setting");
-    fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Enable low-sales Sample follow-up/ }));
 
     const add = screen.getByRole("button", { name: "Add checkpoint" }) as HTMLButtonElement;
