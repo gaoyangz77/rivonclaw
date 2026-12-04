@@ -676,9 +676,11 @@ export function buildGuidedStarterDefaults({
 }
 
 export interface AffiliateShopPrerequisiteIssues {
+  /** A fact about the shop, not a blocker: campaigns run with AI 达人 off (the person handles replies). */
   affiliateServiceDisabled: boolean;
   missingDailyOutreachLimit: boolean;
-  hasAny: boolean;
+  /** True only when something prevents the campaign from being created: the missing daily limit. */
+  blocksCampaign: boolean;
 }
 
 export function affiliateShopPrerequisiteIssues(
@@ -688,7 +690,7 @@ export function affiliateShopPrerequisiteIssues(
     return {
       affiliateServiceDisabled: false,
       missingDailyOutreachLimit: false,
-      hasAny: false,
+      blocksCampaign: false,
     };
   }
   const affiliateServiceDisabled = !shop.services?.affiliateService?.enabled;
@@ -697,7 +699,7 @@ export function affiliateShopPrerequisiteIssues(
   return {
     affiliateServiceDisabled,
     missingDailyOutreachLimit,
-    hasAny: affiliateServiceDisabled || missingDailyOutreachLimit,
+    blocksCampaign: missingDailyOutreachLimit,
   };
 }
 
@@ -743,6 +745,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [guidedMode, setGuidedMode] = useState(false);
   const [configuringPrereqs, setConfiguringPrereqs] = useState(false);
+  const [enablingAffiliateAi, setEnablingAffiliateAi] = useState(false);
   const [prereqAutoFixFailed, setPrereqAutoFixFailed] = useState(false);
   const [wizardStep, setWizardStep] = useState(1);
   const [form, setForm] = useState<CampaignForm>(emptyForm);
@@ -1190,12 +1193,16 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   }
   const canAutoFixShopPrereqs = Boolean(
     selectedShop &&
-      selectedShopPrereqIssues.hasAny &&
-      ((selectedShopPrereqIssues.affiliateServiceDisabled &&
-        (typeof selectedShopModel?.setAffiliateServiceEnabled === "function" ||
-          typeof selectedShopModel?.enableAffiliateServiceOnBackend === "function")) ||
-        (selectedShopPrereqIssues.missingDailyOutreachLimit &&
-          typeof selectedShopModel?.update === "function")),
+      selectedShopPrereqIssues.missingDailyOutreachLimit &&
+      typeof selectedShopModel?.update === "function",
+  );
+  const canEnableAffiliateAi = Boolean(
+    selectedShop &&
+      (typeof selectedShopModel?.setAffiliateServiceEnabled === "function" ||
+        typeof selectedShopModel?.enableAffiliateServiceOnBackend === "function"),
+  );
+  const showAffiliateAiOffNotice = Boolean(
+    selectedShop && selectedShopPrereqIssues.affiliateServiceDisabled,
   );
   const selectedCampaignShop = shops.find((shop) => shop.id === selectedCampaign?.shopId);
   const selectedCampaignShopLabel = campaignShopDisplayName(
@@ -1430,20 +1437,12 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     showToast(t("onboardingAffiliate.starterDefaultsApplied"), "success");
   };
 
-  const configureShopPrerequisites = async (options?: { silent?: boolean }) => {
+  // Sets only the missing daily outreach limit, the one thing campaigns need. It never
+  // turns AI 达人 on: that is the seller's explicit choice (`enableShopAffiliateAi`).
+  const configureShopOutreachLimit = async (options?: { silent?: boolean }) => {
     if (!selectedShop || !selectedShopModel || configuringPrereqs) return;
     setConfiguringPrereqs(true);
     try {
-      if (selectedShopPrereqIssues.affiliateServiceDisabled) {
-        if (
-          !supportsDesktopBridge &&
-          typeof selectedShopModel.enableAffiliateServiceOnBackend === "function"
-        ) {
-          await selectedShopModel.enableAffiliateServiceOnBackend();
-        } else if (typeof selectedShopModel.setAffiliateServiceEnabled === "function") {
-          await selectedShopModel.setAffiliateServiceEnabled(true, myDeviceId);
-        }
-      }
       if (
         selectedShopPrereqIssues.missingDailyOutreachLimit &&
         typeof selectedShopModel.update === "function"
@@ -1476,6 +1475,32 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     }
   };
 
+  const enableShopAffiliateAi = async () => {
+    if (!selectedShop || !selectedShopModel || enablingAffiliateAi) return;
+    setEnablingAffiliateAi(true);
+    try {
+      if (
+        !supportsDesktopBridge &&
+        typeof selectedShopModel.enableAffiliateServiceOnBackend === "function"
+      ) {
+        await selectedShopModel.enableAffiliateServiceOnBackend();
+      } else if (typeof selectedShopModel.setAffiliateServiceEnabled === "function") {
+        await selectedShopModel.setAffiliateServiceEnabled(true, myDeviceId);
+      }
+      await shopsQuery.refetch();
+      showToast(t("onboardingAffiliate.aiOffNoticeEnabled"), "success");
+    } catch (error) {
+      showToast(
+        t("onboardingAffiliate.aiOffNoticeEnableFailed", {
+          message: error instanceof Error ? error.message : String(error),
+        }),
+        "error",
+      );
+    } finally {
+      setEnablingAffiliateAi(false);
+    }
+  };
+
   useEffect(() => {
     if (!wizardOpen) {
       autoFixedShopIdsRef.current.clear();
@@ -1485,7 +1510,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     if (
       editingCampaignId ||
       !selectedShop ||
-      !selectedShopPrereqIssues.hasAny ||
+      !selectedShopPrereqIssues.blocksCampaign ||
       !canAutoFixShopPrereqs ||
       configuringPrereqs ||
       autoFixedShopIdsRef.current.has(selectedShop.id)
@@ -1493,7 +1518,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       return;
     }
     autoFixedShopIdsRef.current.add(selectedShop.id);
-    void configureShopPrerequisites({ silent: true });
+    void configureShopOutreachLimit({ silent: true });
   });
 
   const openEdit = (campaign: GQL.AffiliateCampaign) => {
@@ -3632,8 +3657,9 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         {!editingCampaignId &&
           (guidedMode ||
             shops.length === 0 ||
+            showAffiliateAiOffNotice ||
             (selectedShop &&
-              selectedShopPrereqIssues.hasAny &&
+              selectedShopPrereqIssues.blocksCampaign &&
               (!canAutoFixShopPrereqs || prereqAutoFixFailed))) && (
             <div className="affiliate-campaign-guided-stack">
               {guidedMode && (() => {
@@ -3720,8 +3746,32 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   {t("onboardingAffiliate.guidedNoShopBody")}
                 </TkAlert>
               )}
+              {showAffiliateAiOffNotice && (
+                <TkAlert
+                  tone="info"
+                  className="affiliate-campaign-guided-alert"
+                  data-testid="affiliate-ai-off-notice"
+                  title={t("onboardingAffiliate.aiOffNoticeTitle")}
+                  actions={
+                    canEnableAffiliateAi ? (
+                      <TkButton
+                        variant="secondary"
+                        size="sm"
+                        loading={enablingAffiliateAi}
+                        disabled={enablingAffiliateAi}
+                        onClick={() => void enableShopAffiliateAi()}
+                        data-testid="affiliate-ai-enable-cta"
+                      >
+                        {t("onboardingAffiliate.aiOffNoticeAction")}
+                      </TkButton>
+                    ) : undefined
+                  }
+                >
+                  {t("onboardingAffiliate.aiOffNoticeBody")}
+                </TkAlert>
+              )}
               {selectedShop &&
-                selectedShopPrereqIssues.hasAny &&
+                selectedShopPrereqIssues.blocksCampaign &&
                 (!canAutoFixShopPrereqs || prereqAutoFixFailed) && (
                 <TkAlert
                   tone="warning"
@@ -3735,7 +3785,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                         size="sm"
                         loading={configuringPrereqs}
                         disabled={configuringPrereqs}
-                        onClick={() => void configureShopPrerequisites()}
+                        onClick={() => void configureShopOutreachLimit()}
                         data-testid="affiliate-prereq-fix-cta"
                       >
                         {configuringPrereqs
@@ -3746,9 +3796,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   }
                 >
                   <ul className="affiliate-campaign-prereq-list">
-                    {selectedShopPrereqIssues.affiliateServiceDisabled && (
-                      <li>{t("onboardingAffiliate.guidedPrereqAffiliateDisabled")}</li>
-                    )}
                     {selectedShopPrereqIssues.missingDailyOutreachLimit && (
                       <li>{t("onboardingAffiliate.guidedPrereqOutreachLimit")}</li>
                     )}

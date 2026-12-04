@@ -1169,7 +1169,7 @@ describe("Affiliate Campaign guided onboarding mode", () => {
     expect(affiliateShopPrerequisiteIssues(null)).toEqual({
       affiliateServiceDisabled: false,
       missingDailyOutreachLimit: false,
-      hasAny: false,
+      blocksCampaign: false,
     });
     expect(
       affiliateShopPrerequisiteIssues({
@@ -1183,7 +1183,7 @@ describe("Affiliate Campaign guided onboarding mode", () => {
     ).toEqual({
       affiliateServiceDisabled: true,
       missingDailyOutreachLimit: true,
-      hasAny: true,
+      blocksCampaign: true,
     });
     expect(
       affiliateShopPrerequisiteIssues({
@@ -1197,7 +1197,22 @@ describe("Affiliate Campaign guided onboarding mode", () => {
     ).toEqual({
       affiliateServiceDisabled: false,
       missingDailyOutreachLimit: false,
-      hasAny: false,
+      blocksCampaign: false,
+    });
+    // AI 达人 off is a fact about the shop, not something that blocks the campaign.
+    expect(
+      affiliateShopPrerequisiteIssues({
+        services: {
+          affiliateService: {
+            enabled: false,
+            campaignDailyCreatorOutreachLimit: 50,
+          } as GQL.Shop["services"]["affiliateService"],
+        } as GQL.Shop["services"],
+      }),
+    ).toEqual({
+      affiliateServiceDisabled: true,
+      missingDailyOutreachLimit: false,
+      blocksCampaign: false,
     });
   });
 

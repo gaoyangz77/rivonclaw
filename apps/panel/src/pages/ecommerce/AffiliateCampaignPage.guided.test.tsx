@@ -209,7 +209,7 @@ describe("AffiliateCampaignPage guided mode", () => {
     expect(notice.textContent).toContain("Connect a real TikTok Shop first");
   });
 
-  it("surfaces inline shop prerequisite warnings without hiding the real form", async () => {
+  it("surfaces the missing daily limit as the only blocker and explains AI Affiliate being off, without hiding the real form", async () => {
     const shopWithoutPrereqs = makeRealShop({
       services: {
         affiliateService: {
@@ -224,55 +224,19 @@ describe("AffiliateCampaignPage guided mode", () => {
     render(<AffiliateCampaignPage />);
 
     const prereqNotice = await screen.findByTestId("affiliate-prereq-notice");
-    expect(prereqNotice.textContent).toContain("Affiliate service is currently disabled");
     expect(prereqNotice.textContent).toContain("Daily creator outreach limit is not set");
+    expect(prereqNotice.textContent).not.toContain("disabled");
+    const aiOffNotice = await screen.findByTestId("affiliate-ai-off-notice");
+    expect(aiOffNotice.textContent).toContain("AI Affiliate is off for this shop");
+    // No shop model is available, so there is nothing the button could call.
+    expect(screen.queryByTestId("affiliate-ai-enable-cta")).toBeNull();
     // Real product ID field remains visible and usable
     expect(
       screen.getByLabelText(i18n.t("ecommerce.affiliateCampaign.productIdLabel")),
     ).toBeTruthy();
   });
 
-  it("automatically enables affiliate service and default limit without showing scary blocker when shop model is available", async () => {
-    const shopWithoutPrereqs = makeRealShop({
-      services: {
-        affiliateService: {
-          enabled: false,
-          campaignDailyCreatorOutreachLimit: null,
-        },
-      } as unknown as GQL.Shop["services"],
-    });
-    const setAffiliateServiceEnabled = vi.fn(async () => ({}));
-    const update = vi.fn(async () => ({}));
-    mockState.shops = [shopWithoutPrereqs];
-    mockState.entityStore.shops = [
-      {
-        id: "shop-us-1",
-        setAffiliateServiceEnabled,
-        update,
-      },
-    ];
-    requestOnboardingWizard("affiliate");
-
-    render(<AffiliateCampaignPage />);
-
-    await waitFor(() => {
-      expect(setAffiliateServiceEnabled).toHaveBeenCalledWith(true, null);
-      expect(update).toHaveBeenCalledWith({
-        services: {
-          affiliateService: {
-            campaignDailyCreatorOutreachLimit: 30,
-          },
-        },
-      });
-    });
-    expect(screen.queryByTestId("affiliate-prereq-notice")).toBeNull();
-  });
-
-  it("uses enableAffiliateServiceOnBackend on web host when csBridge capability is absent", async () => {
-    installHost({
-      kind: "web",
-      capabilities: new Set(),
-    } as unknown as HostAdapter);
+  it("sets only the missing daily limit automatically and never turns AI Affiliate on", async () => {
     const shopWithoutPrereqs = makeRealShop({
       services: {
         affiliateService: {
@@ -298,9 +262,103 @@ describe("AffiliateCampaignPage guided mode", () => {
     render(<AffiliateCampaignPage />);
 
     await waitFor(() => {
+      expect(update).toHaveBeenCalledWith({
+        services: {
+          affiliateService: {
+            campaignDailyCreatorOutreachLimit: 30,
+          },
+        },
+      });
+    });
+    expect(setAffiliateServiceEnabled).not.toHaveBeenCalled();
+    expect(enableAffiliateServiceOnBackend).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("affiliate-prereq-notice")).toBeNull();
+    expect(await screen.findByTestId("affiliate-ai-off-notice")).toBeTruthy();
+  });
+
+  it("turns AI Affiliate on only when the person clicks the button (desktop)", async () => {
+    mockState.shops = [makeRealShop({
+      services: {
+        affiliateService: { enabled: false, campaignDailyCreatorOutreachLimit: 100 },
+      } as unknown as GQL.Shop["services"],
+    })];
+    const setAffiliateServiceEnabled = vi.fn(async () => ({}));
+    mockState.entityStore.shops = [{ id: "shop-us-1", setAffiliateServiceEnabled }];
+    requestOnboardingWizard("affiliate");
+
+    render(<AffiliateCampaignPage />);
+
+    const button = await screen.findByTestId("affiliate-ai-enable-cta");
+    expect(setAffiliateServiceEnabled).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(setAffiliateServiceEnabled).toHaveBeenCalledWith(true, null);
+    });
+    await waitFor(() => {
+      expect(mockState.showToast).toHaveBeenCalledWith(
+        "AI Affiliate is now on for this shop.",
+        "success",
+      );
+    });
+  });
+
+  it("uses enableAffiliateServiceOnBackend on web host when the person clicks the button", async () => {
+    installHost({
+      kind: "web",
+      capabilities: new Set(),
+    } as unknown as HostAdapter);
+    mockState.shops = [makeRealShop({
+      services: {
+        affiliateService: { enabled: false, campaignDailyCreatorOutreachLimit: 100 },
+      } as unknown as GQL.Shop["services"],
+    })];
+    const setAffiliateServiceEnabled = vi.fn(async () => ({}));
+    const enableAffiliateServiceOnBackend = vi.fn(async () => ({}));
+    mockState.entityStore.shops = [
+      { id: "shop-us-1", setAffiliateServiceEnabled, enableAffiliateServiceOnBackend },
+    ];
+    requestOnboardingWizard("affiliate");
+
+    render(<AffiliateCampaignPage />);
+
+    fireEvent.click(await screen.findByTestId("affiliate-ai-enable-cta"));
+    await waitFor(() => {
       expect(enableAffiliateServiceOnBackend).toHaveBeenCalledTimes(1);
     });
     expect(setAffiliateServiceEnabled).not.toHaveBeenCalled();
+  });
+
+  it("shows an error toast when turning AI Affiliate on fails", async () => {
+    mockState.shops = [makeRealShop({
+      services: {
+        affiliateService: { enabled: false, campaignDailyCreatorOutreachLimit: 100 },
+      } as unknown as GQL.Shop["services"],
+    })];
+    const setAffiliateServiceEnabled = vi.fn(async () => {
+      throw new Error("boom");
+    });
+    mockState.entityStore.shops = [{ id: "shop-us-1", setAffiliateServiceEnabled }];
+    requestOnboardingWizard("affiliate");
+
+    render(<AffiliateCampaignPage />);
+
+    fireEvent.click(await screen.findByTestId("affiliate-ai-enable-cta"));
+    await waitFor(() => {
+      expect(mockState.showToast).toHaveBeenCalledWith(
+        "Could not turn on AI Affiliate: boom",
+        "error",
+      );
+    });
+  });
+
+  it("shows no AI Affiliate notice when the switch is already on", async () => {
+    requestOnboardingWizard("affiliate");
+
+    render(<AffiliateCampaignPage />);
+
+    await screen.findByTestId("affiliate-guided-banner");
+    expect(screen.queryByTestId("affiliate-ai-off-notice")).toBeNull();
+    expect(screen.queryByTestId("affiliate-prereq-notice")).toBeNull();
   });
 
   it("walks through all 4 real steps, applies starter defaults on step 2, and marks milestone done on submit", async () => {
