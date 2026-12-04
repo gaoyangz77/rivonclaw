@@ -1,5 +1,12 @@
 import { createServer } from "node:http";
 import { createCopilotPlanMock } from "./mock-copilot-plans.mjs";
+import {
+  csGroupDefaultsFields,
+  csGroupShopFields,
+  csGroupSourceViews,
+  handleCsGroupOperation,
+  startCsGroupDrain,
+} from "./mock-cs-setting-groups.mjs";
 
 const port = 3210;
 const theme = process.env.WORKBENCH_REVIEW_THEME === "light" ? "light" : "dark";
@@ -60,7 +67,7 @@ const PROMPT_REFUNDS =
 const PROMPT_FRAGILE =
   "This shop sells fragile glassware. Always ask for photos before promising a replacement.";
 
-function customerServiceDocument(businessPrompt) {
+function customerServiceDocument(businessPrompt, groupFields = {}) {
   return {
     __typename: "CustomerServiceSettings",
     enabled: true,
@@ -78,6 +85,7 @@ function customerServiceDocument(businessPrompt) {
     escalationRecipientId: null,
     platformSystemPrompt: "Platform prompt.",
     reviewOptimization: null,
+    ...groupFields,
   };
 }
 
@@ -116,6 +124,9 @@ const settingShops = [
     );
   }),
 ];
+
+// The four structured Customer Service groups live in their own module.
+startCsGroupDrain(settingShops);
 
 let settingDefault = null;
 let settingRevision = 0;
@@ -172,6 +183,7 @@ function defaultsDocument() {
     csBusinessPrompt: settingDefault
       ? { __typename: "ShopSettingTextDefault", ...settingDefault }
       : null,
+    ...csGroupDefaultsFields(),
   };
 }
 
@@ -193,7 +205,8 @@ function settingShopDocument(shop) {
     timezoneSource: null,
     accessTokenExpiresAt: null,
     refreshTokenExpiresAt: null,
-    settingSources: shop.sources.size
+    settingSources: [
+      ...(shop.sources.size
       ? [{
           __typename: "ShopSettingSourceView",
           group: CS_BUSINESS_PROMPT,
@@ -204,10 +217,12 @@ function settingShopDocument(shop) {
           failureCode: source.failureCode ?? null,
           failureMessage: source.failureMessage ?? null,
         }]
-      : [],
+      : []),
+      ...csGroupSourceViews(shop),
+    ],
     services: {
       __typename: "ShopServices",
-      customerService: customerServiceDocument(shop.prompt),
+      customerService: customerServiceDocument(shop.prompt, csGroupShopFields(shop)),
       wms: null,
       affiliateService: null,
     },
@@ -215,6 +230,8 @@ function settingShopDocument(shop) {
 }
 
 function settingGraphQl(operationName, variables) {
+  const csGroupAnswer = handleCsGroupOperation(operationName, variables, settingShops, settingShopDocument);
+  if (csGroupAnswer) return csGroupAnswer;
   switch (operationName) {
     case "ShopSettingDefaults":
       return { data: { shopSettingDefaults: defaultsDocument() } };
@@ -260,6 +277,22 @@ function settingGraphQl(operationName, variables) {
         }
       }
       return { data: { alignShopSettingSources: defaultsDocument() } };
+    }
+    case "FollowShopSettingDefault": {
+      if (!settingDefault) return settingError("SHOP_SETTING_DEFAULT_REQUIRED", "No default to follow");
+      const named = variables.shopIds ?? settingShops.map((candidate) => candidate.id);
+      const chosen = named.map((id) => settingShops.find((candidate) => candidate.id === id));
+      if (chosen.some((candidate) => !candidate)) {
+        return settingError("SHOP_SETTING_SHOP_NOT_FOUND", "Unknown shop");
+      }
+      // An APPEND shop loses its addition; the first shops are written now, the timer writes the rest.
+      chosen.forEach((candidate, position) => {
+        candidate.sources.set(CS_BUSINESS_PROMPT, {
+          mode: "INHERIT", addition: null, appliedRevision: settingDefault.revision - 1,
+        });
+        if (position < SYNC_BATCH) applyDefaultToShop(candidate);
+      });
+      return { data: { followShopSettingDefault: defaultsDocument() } };
     }
     case "SetShopSettingSource": {
       const shop = settingShops.find((candidate) => candidate.id === variables.shopId);

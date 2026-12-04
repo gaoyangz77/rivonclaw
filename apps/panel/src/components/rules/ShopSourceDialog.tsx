@@ -43,7 +43,7 @@ export function ShopSourceDialog<TValue>({
   const appending = mode === GQL.ShopSettingSourceMode.Append;
   const unchanged = mode === row.mode && (!appending || addition === row.addition);
   const missingAddition = appending && addition.trim() === "";
-  const sections = previewSections(descriptor, mode, accountValue, row, addition);
+  const sections = previewSections(descriptor, mode, accountValue, row, addition, t);
 
   return (
     <TkModal
@@ -80,7 +80,7 @@ export function ShopSourceDialog<TValue>({
           />
         )}
         <TkTextPreview
-          label={t("shopSettings.dialog.preview")}
+          label={t([`${stem}.previewLabel`, "shopSettings.dialog.preview"])}
           sections={sections.map((section) => ({
             id: section.kind,
             label: t(`shopSettings.dialog.sections.${section.kind}`),
@@ -90,7 +90,7 @@ export function ShopSourceDialog<TValue>({
           }))}
         />
         <TkText as="p" tone="muted">
-          {t("shopSettings.dialog.footerHint")}
+          {t([`${stem}.footerHint`, "shopSettings.dialog.footerHint"])}
         </TkText>
       </TkFormStack>
       <div className="tk-v1-modal-actions">

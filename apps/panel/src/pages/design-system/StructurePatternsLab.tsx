@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   TkBadge,
   TkButton,
+  TkCheckbox,
   TkChoiceCards,
   TkCluster,
   TkItemList,
@@ -12,6 +13,8 @@ import {
   TkSection,
   TkSelectableList,
   TkSelectableListItem,
+  TkSelectionBar,
+  TkTableFrame,
   TkText,
   TkTextArea,
   TkTextPreview,
@@ -28,12 +31,15 @@ const GROUPS = [
   { id: "greeting", title: "Greeting", status: "Not set" },
 ] as const;
 
+const SHOPS = ["Lumen Home", "Harbor Kitchen", "Meadow Textiles"] as const;
+
 /** Specimens of the structure patterns: choice, selection, master-detail, long text, preview. */
 export function StructurePatternsLab() {
   const [source, setSource] = useState<(typeof SOURCES)[number]["value"]>("append");
   const [group, setGroup] = useState<(typeof GROUPS)[number]["id"]>("prompt");
   const [draft, setDraft] = useState("Ships on Fridays.");
   const [open, setOpen] = useState(false);
+  const [marked, setMarked] = useState<readonly string[]>(["Lumen Home"]);
 
   return (
     <section id="structure" className="tk-design-lab-block">
@@ -41,7 +47,7 @@ export function StructurePatternsLab() {
         <span>07</span>
         <div>
           <h2>Structure patterns</h2>
-          <p>Choice cards, selectable list, master-detail, text area, preview, cluster.</p>
+          <p>Choice cards, selectable list, master-detail, text area, preview, cluster, checkbox, selection bar.</p>
         </div>
       </div>
 
@@ -127,6 +133,66 @@ export function StructurePatternsLab() {
               { id: "addition", label: "Addition", text: draft },
             ]}
           />
+        </TkSection>
+        <TkSection
+          title="Checkbox and selection bar"
+          description="Rows are marked for a later action; the bar reports the selection and offers the actions."
+          variant="raised"
+        >
+          {marked.length > 0 && (
+            <TkSelectionBar
+              label="Selected shops"
+              summary={`${marked.length} of ${SHOPS.length} shops selected`}
+              actions={
+                <>
+                  <TkButton size="sm" onClick={() => setMarked(SHOPS)}>
+                    Select all {SHOPS.length} shops
+                  </TkButton>
+                  <TkButton size="sm" variant="danger">
+                    Follow account setting
+                  </TkButton>
+                  <TkButton size="sm" variant="ghost" onClick={() => setMarked([])}>
+                    Clear selection
+                  </TkButton>
+                </>
+              }
+            />
+          )}
+          <TkTableFrame>
+            <table>
+              <thead>
+                <tr>
+                  <th>
+                    <TkCheckbox
+                      label="Select all shops"
+                      hideLabel
+                      checked={marked.length === SHOPS.length}
+                      indeterminate={marked.length > 0}
+                      onChange={(checked) => setMarked(checked ? SHOPS : [])}
+                    />
+                  </th>
+                  <th>Shop</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SHOPS.map((shop) => (
+                  <tr key={shop}>
+                    <td>
+                      <TkCheckbox
+                        label={`Select ${shop}`}
+                        hideLabel
+                        checked={marked.includes(shop)}
+                        onChange={(checked) =>
+                          setMarked(checked ? [...marked, shop] : marked.filter((name) => name !== shop))
+                        }
+                      />
+                    </td>
+                    <td>{shop}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TkTableFrame>
         </TkSection>
       </div>
     </section>

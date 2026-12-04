@@ -4,6 +4,7 @@ import {
   ADOPT_SHOP_SETTING_DEFAULT_MUTATION,
   ALIGN_SHOP_SETTING_SOURCES_MUTATION,
   CLEAR_SHOP_SETTING_DEFAULT_MUTATION,
+  FOLLOW_SHOP_SETTING_DEFAULT_MUTATION,
   SET_SHOP_SETTING_DEFAULT_MUTATION,
   SET_SHOP_SETTING_SOURCE_MUTATION,
   SHOP_SETTING_DEFAULTS_QUERY,
@@ -17,7 +18,7 @@ interface ShopSettingActionsSelf {
 }
 
 /**
- * Account setting defaults and per-shop setting sources (ADR-139): the query and the five
+ * Account setting defaults and per-shop setting sources (ADR-139): the query and the six
  * mutations, as store actions. The answer of each reaches the entity store in the action
  * itself, whichever host runs the Panel:
  *
@@ -30,7 +31,7 @@ interface ShopSettingActionsSelf {
  *   a plain replace of a path that always exists, not a second copy of a row.
  *
  * Shops that follow a default change on the backend, in a way no mutation answer carries
- * (adopt, align, clear, and the write into following shops). Callers re-read the shops with
+ * (adopt, align, follow, clear, and the write into following shops). Callers re-read the shops with
  * `fetchShops` after those.
  */
 export function shopSettingActions(self: ShopSettingActionsSelf) {
@@ -86,6 +87,20 @@ export function shopSettingActions(self: ShopSettingActionsSelf) {
         variables: { group },
       });
       ingest("AlignShopSettingSources", result.data);
+    }),
+
+    /**
+     * Make the listed shops follow the account default of a group (INHERIT). Unlike align, this
+     * changes the shops' values: each one receives the default's, and an APPEND shop loses its
+     * addition. The backend writes the first shops before it answers and the rest in the
+     * background, so callers re-read the shops afterwards.
+     */
+    followShopSettingDefault: flow(function* (group: GQL.ShopSettingGroup, shopIds: readonly string[]) {
+      const result = yield client().mutate({
+        mutation: FOLLOW_SHOP_SETTING_DEFAULT_MUTATION,
+        variables: { group, shopIds },
+      });
+      ingest("FollowShopSettingDefault", result.data);
     }),
 
     /**

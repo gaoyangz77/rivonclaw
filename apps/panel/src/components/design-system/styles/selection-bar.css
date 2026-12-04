@@ -1,0 +1,21 @@
+/* CSS ownership: Design System selection bar (TkSelectionBar). */
+
+.tk-v1-selection-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-accent);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-accent-soft);
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-control);
+  line-height: var(--tk-v1-line-control);
+}
+
+.tk-v1-selection-bar-summary {
+  min-width: 0;
+  font-weight: 600;
+}

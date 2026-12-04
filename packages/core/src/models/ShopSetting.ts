@@ -16,6 +16,18 @@ import * as GQL from "../generated/graphql.js";
 /** An account default of a prompt group, as the backend reports it. */
 export type ShopSettingTextDefaultValue = Omit<GQL.ShopSettingTextDefault, "__typename">;
 
+/** An account default of the logistics reminders group. */
+export type ShopSettingLogisticsRemindersDefaultValue = Omit<GQL.ShopSettingLogisticsRemindersDefault, "__typename">;
+
+/** An account default of the message auto-translation group. */
+export type ShopSettingMessageAutoTranslationDefaultValue = Omit<GQL.ShopSettingMessageAutoTranslationDefault, "__typename">;
+
+/** An account default of the escalation route group. */
+export type ShopSettingEscalationRouteDefaultValue = Omit<GQL.ShopSettingEscalationRouteDefault, "__typename">;
+
+/** An account default of the bad-review follow-up group. */
+export type ShopSettingBadReviewFollowUpDefaultValue = Omit<GQL.ShopSettingBadReviewFollowUpDefault, "__typename">;
+
 /** One setting group of a shop: where its value comes from. */
 export type ShopSettingSource = Omit<GQL.ShopSettingSourceView, "__typename">;
 
@@ -28,6 +40,10 @@ export const ShopSettingDefaultsModel = types.model("ShopSettingDefaults", {
   // `frozen` accepts undefined itself, so the null default is declared on it
   // (`maybeNull(frozen())` would leave an absent group undefined).
   csBusinessPrompt: types.frozen<ShopSettingTextDefaultValue | null>(null),
+  csLogisticsReminders: types.frozen<ShopSettingLogisticsRemindersDefaultValue | null>(null),
+  csMessageAutoTranslation: types.frozen<ShopSettingMessageAutoTranslationDefaultValue | null>(null),
+  csEscalationRoute: types.frozen<ShopSettingEscalationRouteDefaultValue | null>(null),
+  csBadReviewFollowUp: types.frozen<ShopSettingBadReviewFollowUpDefaultValue | null>(null),
 });
 
 export interface ShopSettingDefaults extends Instance<typeof ShopSettingDefaultsModel> {}

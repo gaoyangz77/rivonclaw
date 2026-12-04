@@ -1,0 +1,257 @@
+import { GQL } from "@rivonclaw/core";
+import type { TFunction } from "i18next";
+import type { Shop } from "../../components/rules/rules-types.js";
+
+/**
+ * The values of the Customer Service setting groups that are not text, as plain data, and the
+ * rules each one keeps. Each shape is what the backend stores for the group, and each read of a
+ * shop's value falls back the way the shop drawer's own editor does, so a group's account setting
+ * and the shop's own value are compared like for like. Nothing here holds a store node.
+ */
+
+// ---------------------------------------------------------------------------------------------
+// Logistics reminders (the shop drawer's pickup and delivery-failure switches)
+
+export interface LogisticsRemindersValue {
+  pickupReminderEnabled: boolean;
+  deliveryFailureReminderEnabled: boolean;
+}
+
+export const EMPTY_LOGISTICS_REMINDERS: LogisticsRemindersValue = {
+  pickupReminderEnabled: false,
+  deliveryFailureReminderEnabled: false,
+};
+
+export function readShopLogisticsReminders(shop: Shop): LogisticsRemindersValue {
+  const cs = shop.services?.customerService;
+  return {
+    pickupReminderEnabled: cs?.pickupReminderEnabled ?? false,
+    deliveryFailureReminderEnabled: cs?.deliveryFailureReminderEnabled ?? false,
+  };
+}
+
+export function sameLogisticsReminders(a: LogisticsRemindersValue, b: LogisticsRemindersValue): boolean {
+  return (
+    a.pickupReminderEnabled === b.pickupReminderEnabled &&
+    a.deliveryFailureReminderEnabled === b.deliveryFailureReminderEnabled
+  );
+}
+
+export function describeLogisticsReminders(value: LogisticsRemindersValue, t: TFunction): string {
+  const onOff = (on: boolean) => t(on ? "shopSettings.values.on" : "shopSettings.values.off");
+  return t("shopSettings.groups.csLogisticsReminders.describe", {
+    pickup: onOff(value.pickupReminderEnabled),
+    failure: onOff(value.deliveryFailureReminderEnabled),
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Message auto-translation (ADR-109)
+
+export type MessageAutoTranslationValue = GQL.CustomerServiceMessageAutoTranslation;
+
+export const MESSAGE_AUTO_TRANSLATION_LEVELS = [
+  { value: GQL.CustomerServiceMessageAutoTranslation.Off, labelKey: "off" },
+  { value: GQL.CustomerServiceMessageAutoTranslation.Escalated, labelKey: "escalated" },
+  { value: GQL.CustomerServiceMessageAutoTranslation.All, labelKey: "all" },
+] as const;
+
+export function readShopMessageAutoTranslation(shop: Shop): MessageAutoTranslationValue {
+  return (
+    shop.services?.customerService?.messageAutoTranslation ??
+    GQL.CustomerServiceMessageAutoTranslation.Off
+  );
+}
+
+export function describeMessageAutoTranslation(value: MessageAutoTranslationValue, t: TFunction): string {
+  const level = MESSAGE_AUTO_TRANSLATION_LEVELS.find((entry) => entry.value === value);
+  return level ? t(`ecommerce.messageAutoTranslation.${level.labelKey}`) : value;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Escalation route: a channel account ("<channelId>:<accountId>") and a recipient on it
+
+export interface EscalationRouteValue {
+  escalationChannelId: string;
+  escalationRecipientId: string;
+}
+
+export const EMPTY_ESCALATION_ROUTE: EscalationRouteValue = {
+  escalationChannelId: "",
+  escalationRecipientId: "",
+};
+
+export function readShopEscalationRoute(shop: Shop): EscalationRouteValue {
+  const cs = shop.services?.customerService;
+  return {
+    escalationChannelId: cs?.escalationChannelId ?? "",
+    escalationRecipientId: cs?.escalationRecipientId ?? "",
+  };
+}
+
+/** No channel means no route. */
+export function isEmptyEscalationRoute(value: EscalationRouteValue): boolean {
+  return value.escalationChannelId === "";
+}
+
+/** A route is complete when it names both the channel account and who receives on it. */
+export function isCompleteEscalationRoute(value: EscalationRouteValue): boolean {
+  return value.escalationChannelId !== "" && value.escalationRecipientId !== "";
+}
+
+export function sameEscalationRoute(a: EscalationRouteValue, b: EscalationRouteValue): boolean {
+  return a.escalationChannelId === b.escalationChannelId && a.escalationRecipientId === b.escalationRecipientId;
+}
+
+/** Why a route cannot be saved: it names a channel account but nobody to receive on it. */
+export function validateEscalationRoute(value: EscalationRouteValue, t: TFunction): string | null {
+  return value.escalationChannelId !== "" && value.escalationRecipientId === ""
+    ? t("shopSettings.groups.csEscalationRoute.incomplete")
+    : null;
+}
+
+export function describeEscalationRoute(value: EscalationRouteValue, t: TFunction): string {
+  if (isEmptyEscalationRoute(value)) return t("common.none");
+  return t("shopSettings.groups.csEscalationRoute.describe", {
+    channel: value.escalationChannelId,
+    recipient: value.escalationRecipientId || t("common.none"),
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Bad-review follow-up (ADR-102): review management on, and the bad-review reachout rules
+
+export interface BadReviewFollowUpValue {
+  enabled: boolean;
+  badReviewReachout: {
+    enabled: boolean;
+    mode: GQL.BadReviewFollowUpMode;
+    /** A star count of 1-3; NaN while the field holds something that is not a whole number. */
+    stars: number;
+    /** A number of days of 1-90; NaN while the field holds something that is not a whole number. */
+    recentDays: number;
+    maxAttempts: number;
+  };
+}
+
+/** What a shop that never configured the group holds: the values its drawer starts from. */
+export const EMPTY_BAD_REVIEW_FOLLOW_UP: BadReviewFollowUpValue = {
+  enabled: false,
+  badReviewReachout: {
+    enabled: false,
+    mode: GQL.BadReviewFollowUpMode.Ai,
+    stars: 3,
+    recentDays: 7,
+    maxAttempts: 3,
+  },
+};
+
+export const BAD_REVIEW_STARS_RANGE = { min: 1, max: 3 } as const;
+export const BAD_REVIEW_RECENT_DAYS_RANGE = { min: 1, max: 90 } as const;
+export const BAD_REVIEW_MAX_ATTEMPTS_OPTIONS = [1, 2, 3] as const;
+
+export function readShopBadReviewFollowUp(shop: Shop): BadReviewFollowUpValue {
+  const review = shop.services?.customerService?.reviewOptimization;
+  const reachout = review?.badReviewReachout;
+  const empty = EMPTY_BAD_REVIEW_FOLLOW_UP.badReviewReachout;
+  return {
+    enabled: review?.enabled ?? false,
+    badReviewReachout: {
+      enabled: reachout?.enabled ?? empty.enabled,
+      mode: reachout?.mode ?? empty.mode,
+      stars: reachout?.stars ?? empty.stars,
+      recentDays: reachout?.recentDays ?? empty.recentDays,
+      maxAttempts: reachout?.maxAttempts ?? empty.maxAttempts,
+    },
+  };
+}
+
+function inRange(value: number, range: { min: number; max: number }): boolean {
+  return Number.isInteger(value) && value >= range.min && value <= range.max;
+}
+
+/** The same limits the shop drawer enforces before it saves: stars 1-3, days 1-90, contacts 1-3. */
+export function badReviewFieldErrors(value: BadReviewFollowUpValue): {
+  stars: boolean;
+  recentDays: boolean;
+  maxAttempts: boolean;
+} {
+  const reachout = value.badReviewReachout;
+  return {
+    stars: !inRange(reachout.stars, BAD_REVIEW_STARS_RANGE),
+    recentDays: !inRange(reachout.recentDays, BAD_REVIEW_RECENT_DAYS_RANGE),
+    maxAttempts: !BAD_REVIEW_MAX_ATTEMPTS_OPTIONS.some((count) => count === reachout.maxAttempts),
+  };
+}
+
+export function isValidBadReviewFollowUp(value: BadReviewFollowUpValue): boolean {
+  const errors = badReviewFieldErrors(value);
+  return !errors.stars && !errors.recentDays && !errors.maxAttempts;
+}
+
+/** The first limit a draft breaks, in the shop drawer's own words; null when it keeps them all. */
+export function validateBadReviewFollowUp(value: BadReviewFollowUpValue, t: TFunction): string | null {
+  const errors = badReviewFieldErrors(value);
+  if (errors.stars) return t("ecommerce.shopDrawer.aiCS.reviewOptimizationInvalidStars");
+  if (errors.recentDays) return t("ecommerce.shopDrawer.aiCS.reviewOptimizationInvalidRecentDays");
+  if (errors.maxAttempts) return t("ecommerce.shopDrawer.aiCS.reviewOptimizationInvalidMaxAttempts");
+  return null;
+}
+
+/** Whole-number fields compare as numbers, so a half-typed NaN equals only another NaN. */
+export function sameBadReviewFollowUp(a: BadReviewFollowUpValue, b: BadReviewFollowUpValue): boolean {
+  const x = a.badReviewReachout;
+  const y = b.badReviewReachout;
+  return (
+    a.enabled === b.enabled &&
+    x.enabled === y.enabled &&
+    x.mode === y.mode &&
+    Object.is(x.stars, y.stars) &&
+    Object.is(x.recentDays, y.recentDays) &&
+    Object.is(x.maxAttempts, y.maxAttempts)
+  );
+}
+
+export function describeBadReviewFollowUp(value: BadReviewFollowUpValue, t: TFunction): string {
+  const reachout = value.badReviewReachout;
+  if (!value.enabled || !reachout.enabled) return t("shopSettings.groups.csBadReviewFollowUp.describeOff");
+  return t(
+    reachout.mode === GQL.BadReviewFollowUpMode.Manual
+      ? "shopSettings.groups.csBadReviewFollowUp.describeManual"
+      : "shopSettings.groups.csBadReviewFollowUp.describeAi",
+    {
+      stars: reachout.stars,
+      days: reachout.recentDays,
+      attempts: reachout.maxAttempts,
+    },
+  );
+}
+
+/** The mutation input; every field is spelled out so no response-only field reaches the input type. */
+export function badReviewFollowUpInput(value: BadReviewFollowUpValue): GQL.ReviewOptimizationSettingsInput {
+  const reachout = value.badReviewReachout;
+  return {
+    enabled: value.enabled,
+    badReviewReachout: {
+      enabled: reachout.enabled,
+      mode: reachout.mode,
+      stars: reachout.stars,
+      recentDays: reachout.recentDays,
+      maxAttempts: reachout.maxAttempts,
+    },
+  };
+}
+
+/** The account default as the page's plain value, with no response-only fields. */
+export function badReviewFollowUpFromDefault(value: GQL.ReviewOptimizationSettings): BadReviewFollowUpValue {
+  return {
+    enabled: value.enabled,
+    badReviewReachout: {
+      enabled: value.badReviewReachout.enabled,
+      mode: value.badReviewReachout.mode,
+      stars: value.badReviewReachout.stars,
+      recentDays: value.badReviewReachout.recentDays,
+      maxAttempts: value.badReviewReachout.maxAttempts,
+    },
+  };
+}

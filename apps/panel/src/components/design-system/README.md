@@ -553,6 +553,22 @@ A table's one wide text column adds `.tk-v1-table-truncate-wide` (48ch instead o
 stay trailing-aligned, and the actions themselves wrap when they are wider than the header. At
 compact width the header stacks as before.
 
+### 6.16 Checkbox
+
+`TkCheckbox` marks items for a later action: a row of a table, or "all rows" in its header
+(`indeterminate` while only some are marked). A switch (`TkSwitch`) applies a setting at once; a
+checkbox never does. It is a native checkbox named by `label`; inside a table cell the name stays
+with `hideLabel`. Its root carries `data-tk-row-action-exempt`, so a `TkInteractiveTableRow` does
+not take its clicks. A header checkbox marks the rows shown; marking rows that are not shown is
+the selection bar's job.
+
+### 6.17 Selection bar
+
+`TkSelectionBar` appears above a table while rows are selected: a `region` named by `label`, a
+`status` summary ("3 shops selected") and the actions on the selection, right-aligned in a
+`TkCluster`. The actions include a way to select the rest ("Select all 120 shops") and to clear the
+selection. The bar reports the page's selection state; it never owns it and never takes focus.
+
 ## 7. AI interaction patterns
 
 AI state is expressed with a signal system rather than sparkles.

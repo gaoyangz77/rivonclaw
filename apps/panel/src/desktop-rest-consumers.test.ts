@@ -56,6 +56,7 @@ const ALLOWED: Record<string, string> = {
   "pages/ecommerce/hooks/useAffiliateDeveloperRoster.ts": GATED, // fetchChannelStatus / fetchAllowlist return empty without `channels`
   "pages/ecommerce/hooks/useEscalation.ts": GATED, // same
   "pages/ecommerce/hooks/useDeviceBinding.ts": GATED, // csBridge
+  "pages/rules/components/EscalationRouteEditor.tsx": GATED, // fetchAllowlist returns empty without `channels`
   // Store models
   "store/entity-store.ts": GATED, // trackEvent, syncOfficialPresetSkills (localSkills)
   "store/models/AppSettingsModel.ts": GATED, // settings go through host.settings; telemetry/auto-launch only from the Settings page

@@ -992,6 +992,7 @@ interface PanelRootActions {
   clearShopSettingDefault(group: GQL.ShopSettingGroup): Promise<void>;
   adoptShopSettingDefault(group: GQL.ShopSettingGroup, shopId: string): Promise<void>;
   alignShopSettingSources(group: GQL.ShopSettingGroup): Promise<void>;
+  followShopSettingDefault(group: GQL.ShopSettingGroup, shopIds: readonly string[]): Promise<void>;
   setShopSettingSource(input: {
     shopId: string;
     group: GQL.ShopSettingGroup;

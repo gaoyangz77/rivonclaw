@@ -1,4 +1,6 @@
 import { GQL } from "@rivonclaw/core";
+import type { TFunction } from "i18next";
+import i18n from "../../i18n/index.js";
 import { graphQLErrorCode } from "../../lib/graphql-error-code.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../lib/shop-display.js";
 import type { SettingGroupDescriptor, Shop, ShopSettingRow } from "./rules-types.js";
@@ -147,16 +149,28 @@ export function previewSections<TValue>(
   accountValue: TValue,
   row: Pick<ShopSettingRow<TValue>, "value" | "platformText">,
   addition: string,
+  t: TFunction = i18n.t.bind(i18n),
 ): PreviewSection[] {
-  const platform: PreviewSection = { kind: "platform", text: row.platformText };
+  // Only a group with platform-maintained text has a platform part to show.
+  const platform: PreviewSection[] = descriptor.readPlatformText
+    ? [{ kind: "platform", text: row.platformText }]
+    : [];
   if (mode === Own) {
-    return [platform, { kind: "account", text: "" }, { kind: "own", text: descriptor.describeValue(row.value) }];
+    return [
+      ...platform,
+      { kind: "account", text: "" },
+      { kind: "own", text: descriptor.describeValue(row.value, t) },
+    ];
   }
-  return [
-    platform,
-    { kind: "account", text: descriptor.describeValue(accountValue) },
-    { kind: "addition", text: mode === Append ? addition : "" },
+  const sections: PreviewSection[] = [
+    ...platform,
+    { kind: "account", text: descriptor.describeValue(accountValue, t) },
   ];
+  // A group that cannot be added to has no addition part.
+  if (descriptor.modes.includes(Append)) {
+    sections.push({ kind: "addition", text: mode === Append ? addition : "" });
+  }
+  return sections;
 }
 
 const SETTING_ERROR_CODES: readonly string[] = [
@@ -164,6 +178,7 @@ const SETTING_ERROR_CODES: readonly string[] = [
   "SHOP_SETTING_DEFAULT_REQUIRED",
   "SHOP_SETTING_DEFAULT_EXISTS",
   "SHOP_SETTING_APPEND_NOT_SUPPORTED",
+  "SHOP_SETTING_SHOP_NOT_FOUND",
 ];
 
 /** Translation key for a failed setting operation; the raw code never reaches the screen. */

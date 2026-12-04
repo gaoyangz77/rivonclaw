@@ -6,6 +6,7 @@ import {
   ADOPT_SHOP_SETTING_DEFAULT_MUTATION,
   ALIGN_SHOP_SETTING_SOURCES_MUTATION,
   CLEAR_SHOP_SETTING_DEFAULT_MUTATION,
+  FOLLOW_SHOP_SETTING_DEFAULT_MUTATION,
   SET_SHOP_SETTING_DEFAULT_MUTATION,
   SET_SHOP_SETTING_SOURCE_MUTATION,
   SHOP_SETTING_DEFAULTS_QUERY,
@@ -129,6 +130,19 @@ class FakeBackend {
       }
       return { data: { alignShopSettingSources: this.defaults() } };
     }
+    if (mutation === FOLLOW_SHOP_SETTING_DEFAULT_MUTATION) {
+      for (const id of variables.shopIds) {
+        const shop = this.shops.find((s) => s.id === id);
+        if (!shop) throw refusal("SHOP_SETTING_SHOP_NOT_FOUND");
+        Object.assign(shop, {
+          mode: "INHERIT",
+          addition: null,
+          appliedRevision: this.revision,
+          prompt: this.value!.value,
+        });
+      }
+      return { data: { followShopSettingDefault: this.defaults() } };
+    }
     if (mutation === CLEAR_SHOP_SETTING_DEFAULT_MUTATION) {
       this.value = null;
       for (const shop of this.shops) shop.mode = "OWN";
@@ -181,15 +195,22 @@ describe("Customer Service rules page without an account setting", () => {
     expect(screen.queryByText(/Shops with exceptions/)).toBeNull();
   });
 
-  it("lists the built setting group with where the account stands", async () => {
+  it("lists the setting groups in the approved order with where the account stands", async () => {
     backend.add("a", "Prompt A");
     await renderSection();
     expect(screen.getByText("Customer Service rules")).toBeTruthy();
     const nav = screen.getByRole("navigation", { name: "Settings" });
-    expect(within(nav).getAllByRole("button")).toHaveLength(1);
-    expect(within(nav).getByText("Business prompt")).toBeTruthy();
-    expect(within(nav).getByText("No account setting yet, shops use their own")).toBeTruthy();
-    expect(within(nav).getByRole("button").getAttribute("aria-current")).toBe("true");
+    const buttons = within(nav).getAllByRole("button");
+    expect(buttons.map((button) => button.querySelector("strong, span")?.textContent)).toEqual([
+      "Business prompt",
+      "Logistics reminders",
+      "Escalation notice",
+      "Bad-review follow-up",
+      "Message auto-translation",
+    ]);
+    expect(within(buttons[0]!).getByText("No account setting yet, shops use their own")).toBeTruthy();
+    expect(buttons[0]!.getAttribute("aria-current")).toBe("true");
+    expect(buttons[1]!.getAttribute("aria-current")).toBeNull();
   });
 
   it("creates the setting from what the seller writes", async () => {
@@ -348,6 +369,54 @@ describe("Customer Service rules page with an account setting", () => {
     await screen.findByText("Shops now following the account setting: 1.");
     expect(mutations(ALIGN_SHOP_SETTING_SOURCES_MUTATION)).toHaveLength(1);
     expect(screen.queryByText("Shop same")).toBeNull();
+  });
+
+  it("makes selected exception shops follow after a confirmation that counts them", async () => {
+    await renderSection();
+    const list = screen.getByText(/Shops with exceptions · 2/).closest("section")!;
+    expect(within(list).queryByRole("region", { name: "Selected shops" })).toBeNull();
+
+    fireEvent.click(within(list).getByRole("checkbox", { name: "Select Shop own" }));
+    const bar = within(list).getByRole("region", { name: "Selected shops" });
+    expect(within(bar).getByText("Selected: 1")).toBeTruthy();
+    fireEvent.click(within(bar).getByRole("button", { name: "Select all 2 shops with exceptions" }));
+    expect(within(bar).getByText("Selected: 2")).toBeTruthy();
+    expect(within(bar).queryByRole("button", { name: /Select all/ })).toBeNull();
+
+    fireEvent.click(within(bar).getByRole("button", { name: "Make these shops follow the account setting" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/2 shops will switch to the account setting for “Business prompt”/)).toBeTruthy();
+    expect(mutations(FOLLOW_SHOP_SETTING_DEFAULT_MUTATION)).toHaveLength(0);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Make 2 shops follow" }));
+
+    await screen.findByText(/Shops switched to the account setting: 2/);
+    expect(mutations(FOLLOW_SHOP_SETTING_DEFAULT_MUTATION)[0]![0].variables).toEqual({
+      group: GROUP,
+      shopIds: ["own", "app"],
+    });
+    expect(screen.queryByText("Shop own")).toBeNull();
+    expect(screen.getByText("Following: 4")).toBeTruthy();
+  });
+
+  it("selects the shops of a page with the header box and clears the selection", async () => {
+    await renderSection();
+    const list = screen.getByText(/Shops with exceptions · 2/).closest("section")!;
+    fireEvent.click(within(list).getByRole("checkbox", { name: "Select all shops on this page" }));
+    expect(within(list).getByText("Selected: 2")).toBeTruthy();
+    fireEvent.click(within(list).getByRole("button", { name: "Clear selection" }));
+    expect(within(list).queryByRole("region", { name: "Selected shops" })).toBeNull();
+    expect(mutations(FOLLOW_SHOP_SETTING_DEFAULT_MUTATION)).toHaveLength(0);
+  });
+
+  it("does not follow anything when the confirmation is cancelled", async () => {
+    await renderSection();
+    const list = screen.getByText(/Shops with exceptions · 2/).closest("section")!;
+    fireEvent.click(within(list).getByRole("checkbox", { name: "Select Shop app" }));
+    fireEvent.click(within(list).getByRole("button", { name: "Make these shops follow the account setting" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(mutations(FOLLOW_SHOP_SETTING_DEFAULT_MUTATION)).toHaveLength(0);
+    expect(within(list).getByText("Selected: 1")).toBeTruthy();
   });
 
   it("removes the account setting only after confirmation", async () => {

@@ -16,6 +16,7 @@ describe("shop setting defaults ingestion", () => {
       "setShopSettingDefault",
       "adoptShopSettingDefault",
       "alignShopSettingSources",
+      "followShopSettingDefault",
     ]) {
       const store = RootStoreModel.create({});
       store.ingestGraphQLResponse({

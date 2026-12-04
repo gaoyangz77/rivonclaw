@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import type { TFunction } from "i18next";
 import type { GQL } from "@rivonclaw/core";
 import type { Instance } from "mobx-state-tree";
 import type { ShopSettingDefaults } from "@rivonclaw/core/models";
@@ -46,9 +47,18 @@ export interface SettingGroupDescriptor<TValue> {
   readPlatformText?: (shop: Shop) => string;
   /** The mutation input that sets the account default to this value. */
   toDefaultInput: (value: TValue) => GQL.SetShopSettingDefaultInput;
+  /** True for a value that says nothing yet (no text, no route). Such a value is never offered as an account setting. */
   isEmptyValue: (value: TValue) => boolean;
-  /** Plain text of a value, for lists and previews. */
-  describeValue: (value: TValue) => string;
+  /**
+   * Why a draft of the account setting cannot be saved, as a message for the seller, or null when
+   * it can. For a group whose editor can hold a value that is not valid yet (a route without a
+   * recipient, a number out of range). Separate from `isEmptyValue`: an empty draft has nothing
+   * to say, an invalid one explains itself. The message is shown beside Save.
+   */
+  validate?: (value: TValue, t: TFunction) => string | null;
+  /** Whether two values are the same setting, for "unchanged" and "identical" checks. Default `Object.is`. */
+  equal?: (a: TValue, b: TValue) => boolean;  /** Plain text of a value, for lists and previews. `t` is the page's translator, for descriptions that need text. */
+  describeValue: (value: TValue, t: TFunction) => string;
 }
 
 /** One shop's source of one group, with the plain facts the page renders. Primitives only. */
