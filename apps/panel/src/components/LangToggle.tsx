@@ -1,15 +1,14 @@
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { trackEvent } from "../api/index.js";
-import { updateSettings } from "../api/settings.js";
-import { LANGUAGE_META, normalizeLanguageCode } from "../i18n/meta.js";
+import { useLanguageChoice } from "../hooks/useLanguageChoice.js";
+import { LANGUAGE_META } from "../i18n/meta.js";
 import { GlobeIcon } from "./icons.js";
 
 export function LangToggle({ popupDirection = "up" }: { popupDirection?: "up" | "down" }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const activeLanguage = normalizeLanguageCode(i18n.resolvedLanguage ?? i18n.language);
+  const { activeLanguage, choose } = useLanguageChoice();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -41,10 +40,8 @@ export function LangToggle({ popupDirection = "up" }: { popupDirection?: "up" | 
               key={language.code}
               className={`lang-menu-option${activeLanguage === language.code ? " lang-menu-option-active" : ""}`}
               onClick={() => {
-                void i18n.changeLanguage(language.code);
-                updateSettings({ locale: language.code }).catch(() => {});
+                choose(language.code);
                 setMenuOpen(false);
-                trackEvent("ui.language_changed", { language: language.code });
               }}
             >
               {language.label}

@@ -413,17 +413,17 @@ function locale(overrides: Partial<typeof en>) {
 
 export const PRODUCT_KNOWLEDGE_TRANSLATIONS = {
   en: {
-    nav: { productKnowledge: "Product Knowledge" },
+    nav: { productKnowledge: "Knowledge base" },
     ecommerce: { productKnowledge: en },
     tutorial: { productKnowledge: enTutorial },
   },
   zh: {
-    nav: { productKnowledge: "产品知识" },
+    nav: { productKnowledge: "知识库" },
     ecommerce: { productKnowledge: zh },
     tutorial: { productKnowledge: zhTutorial },
   },
   de: {
-    nav: { productKnowledge: "Produktwissen" },
+    nav: { productKnowledge: "Wissensdatenbank" },
     ecommerce: {
       productKnowledge: locale({
         pageTitle: "Produktwissen",
@@ -460,7 +460,7 @@ export const PRODUCT_KNOWLEDGE_TRANSLATIONS = {
     tutorial: { productKnowledge: enTutorial },
   },
   es: {
-    nav: { productKnowledge: "Conocimiento del producto" },
+    nav: { productKnowledge: "Base de conocimiento" },
     ecommerce: {
       productKnowledge: locale({
         pageTitle: "Conocimiento del producto",
@@ -497,7 +497,7 @@ export const PRODUCT_KNOWLEDGE_TRANSLATIONS = {
     tutorial: { productKnowledge: enTutorial },
   },
   fr: {
-    nav: { productKnowledge: "Connaissance produit" },
+    nav: { productKnowledge: "Base de connaissances" },
     ecommerce: {
       productKnowledge: locale({
         pageTitle: "Connaissance produit",
@@ -534,7 +534,7 @@ export const PRODUCT_KNOWLEDGE_TRANSLATIONS = {
     tutorial: { productKnowledge: enTutorial },
   },
   id: {
-    nav: { productKnowledge: "Pengetahuan produk" },
+    nav: { productKnowledge: "Basis pengetahuan" },
     ecommerce: {
       productKnowledge: locale({
         pageTitle: "Pengetahuan produk",
@@ -571,7 +571,7 @@ export const PRODUCT_KNOWLEDGE_TRANSLATIONS = {
     tutorial: { productKnowledge: enTutorial },
   },
   it: {
-    nav: { productKnowledge: "Conoscenza prodotto" },
+    nav: { productKnowledge: "Base di conoscenza" },
     ecommerce: {
       productKnowledge: locale({
         pageTitle: "Conoscenza prodotto",
@@ -607,7 +607,7 @@ export const PRODUCT_KNOWLEDGE_TRANSLATIONS = {
     tutorial: { productKnowledge: enTutorial },
   },
   th: {
-    nav: { productKnowledge: "ความรู้ผลิตภัณฑ์" },
+    nav: { productKnowledge: "ฐานความรู้" },
     ecommerce: {
       productKnowledge: locale({
         pageTitle: "ความรู้ผลิตภัณฑ์",

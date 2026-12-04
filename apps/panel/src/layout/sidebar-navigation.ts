@@ -1,14 +1,45 @@
 import type { ReactNode } from "react";
-import type { TkHierarchicalNavItem } from "../components/design-system/index.js";
+import type {
+  TkHierarchicalNavEntry,
+  TkHierarchicalNavItem,
+} from "../components/design-system/index.js";
 import type { RouteEntry } from "../routes.js";
 
 const NAV_GROUP_ID_PREFIX = "nav-group:";
+
+/** The generated group that holds the account pages (ADR-140); the layout adds its non-page entries. */
+export const ACCOUNT_NAV_GROUP_KEY = "nav.group.account";
+
+/** The id `buildSidebarNavigationItems` gives a generated group. */
+export function navGroupItemId(groupKey: string): string {
+  return `${NAV_GROUP_ID_PREFIX}${groupKey}`;
+}
 
 export interface SidebarNavigationOptions {
   translate: (key: string) => string;
   getIcon?: (route: RouteEntry) => ReactNode;
   getGroupIcon?: (groupKey: string, routes: readonly RouteEntry[]) => ReactNode;
   getFlyoutLabel?: (label: string) => string;
+  /**
+   * Entries added after the pages of a generated group, keyed by its `navGroupKey`: what the group
+   * offers that is not a page (separator, actions, choices). They need live state, so the layout
+   * supplies them; the registry stays a list of pages.
+   */
+  groupFooters?: Readonly<Record<string, readonly TkHierarchicalNavEntry[]>>;
+}
+
+/**
+ * Splits the selected routes by where the sidebar shows them: the scrolling main list, or pinned at
+ * the bottom-left (`navPlacement`). Order inside each list is the registry order.
+ */
+export function splitSidebarRoutes(routes: readonly RouteEntry[]): {
+  main: RouteEntry[];
+  bottom: RouteEntry[];
+} {
+  return {
+    main: routes.filter((route) => route.navPlacement !== "bottom"),
+    bottom: routes.filter((route) => route.navPlacement === "bottom"),
+  };
 }
 
 /**
@@ -46,6 +77,8 @@ export function selectSidebarRoutes(
  * - `navGroupKey` routes become children of one generated first-level group.
  * - ungrouped routes remain direct navigation leaves.
  *
+ * Call it once per placement (see `splitSidebarRoutes`): each list is its own navigation.
+ *
  * Every destination carries its path as `href`, so the entry is a real link.
  *
  * Keeping this transformation outside Layout prevents route visibility,
@@ -58,6 +91,7 @@ export function buildSidebarNavigationItems(
     getIcon = (route) => route.icon,
     getGroupIcon,
     getFlyoutLabel,
+    groupFooters,
   }: SidebarNavigationOptions,
 ): TkHierarchicalNavItem[] {
   const routesByParent = new Map<string, RouteEntry[]>();
@@ -89,18 +123,21 @@ export function buildSidebarNavigationItems(
       const groupRoutes = routesByGroup.get(route.navGroupKey) ?? [];
       const label = translate(route.navGroupKey);
       items.push({
-        id: `${NAV_GROUP_ID_PREFIX}${route.navGroupKey}`,
+        id: navGroupItemId(route.navGroupKey),
         label,
         icon:
           groupRoutes.find((child) => child.navGroupIcon)?.navGroupIcon ??
           getGroupIcon?.(route.navGroupKey, groupRoutes) ??
           getIcon(route),
         flyoutLabel: getFlyoutLabel?.(label),
-        children: groupRoutes.map((child) => ({
-          id: child.path,
-          href: child.path,
-          label: translate(child.navLabelKey!),
-        })),
+        children: [
+          ...groupRoutes.map((child) => ({
+            id: child.path,
+            href: child.path,
+            label: translate(child.navLabelKey!),
+          })),
+          ...(groupFooters?.[route.navGroupKey] ?? []),
+        ],
       });
       continue;
     }

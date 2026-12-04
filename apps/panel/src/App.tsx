@@ -68,7 +68,8 @@ const LEGACY_ONBOARDING_ACCOUNT_ENTRY_COMPLETED_KEY = "onboarding_account_entry_
 const EMPTY_TAB_VIEW: Readonly<Record<string, string>> = {};
 
 export const App = observer(function App() {
-  // Workspace tabs are enabled in release builds; keep an explicit rollback switch.
+  // Workspace tabs are on by default (Desktop); `VITE_WORKSPACE_TABS=0` turns them off. The web build
+  // sets it in `.env.web` (ADR-140).
   const workspaceTabsEnabled = import.meta.env.VITE_WORKSPACE_TABS !== "0";
   const { t, i18n } = useTranslation();
   const { showToast } = useToast();

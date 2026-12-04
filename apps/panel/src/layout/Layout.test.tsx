@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import React from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { EXTERNAL_LINKS } from "../lib/external-links.js";
 import { Layout } from "./Layout.js";
 
 vi.mock("../tutorial/TutorialProvider.js", () => ({
@@ -10,11 +11,8 @@ vi.mock("../tutorial/TutorialProvider.js", () => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => (key === "common.brandName" ? "TK Copilot" : key),
+    i18n: { resolvedLanguage: "zh", language: "zh", changeLanguage: vi.fn() },
   }),
-}));
-
-vi.mock("../components/BottomActions.js", () => ({
-  BottomActions: () => null,
 }));
 
 vi.mock("../components/banners/GlobalBannerStack.js", () => ({
@@ -26,16 +24,33 @@ vi.mock("../components/banners/GlobalBannerStack.js", () => ({
   ),
 }));
 
-vi.mock("../components/icons.js", () => ({
-  ChevronRightIcon: () => null,
-  MenuIcon: () => null,
-  UserPlusIcon: () => null,
-}));
-
 vi.mock("../routes.js", () => ({
+  // The shape ADR-140 gives the registry: a leaf in the main list, a leaf and a group pinned at the bottom.
   ROUTES: [
     { path: "/", pageKey: "chat", navLabelKey: "nav.chat", requires: [] },
-    { path: "/commerce/shops", pageKey: "shops", navLabelKey: "nav.shops", requires: [] },
+    {
+      path: "/commerce/shops",
+      pageKey: "shops",
+      navLabelKey: "nav.shops",
+      requires: [],
+      navPlacement: "bottom",
+    },
+    {
+      path: "/account/settings",
+      pageKey: "settings",
+      navLabelKey: "nav.settings",
+      requires: [],
+      navGroupKey: "nav.group.account",
+      navPlacement: "bottom",
+    },
+    {
+      path: "/account/profile",
+      pageKey: "account",
+      navLabelKey: "nav.account",
+      requires: [],
+      navGroupKey: "nav.group.account",
+      navPlacement: "bottom",
+    },
   ],
   isRouteAvailableOnHost: () => true,
 }));
@@ -54,6 +69,9 @@ vi.mock("../store/RuntimeStatusProvider.js", () => ({
       sidebarCollapsed: false,
       showAgentName: true,
       setSidebarCollapsed: vi.fn(),
+      panelTheme: "system",
+      panelAccent: "blue",
+      setPanelTheme: vi.fn(() => Promise.resolve()),
     },
   }),
 }));
@@ -65,6 +83,16 @@ vi.mock("../components/modals/AuthModal.js", () => ({
 vi.mock("../lib/user-manager.js", () => ({
   getUserInitial: () => "U",
 }));
+
+beforeEach(() => {
+  // jsdom has no matchMedia; the shell reads the colour scheme (theme) and the viewport width.
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+});
 
 describe("Layout branding", () => {
   it("keeps the localized product name even when a legacy agent-name preference is enabled", () => {
@@ -99,6 +127,75 @@ describe("Layout branding", () => {
 
     expect(screen.getByText("TK Copilot")).toBeTruthy();
     expect(screen.queryByText("Customer Named Agent")).toBeNull();
+  });
+});
+
+describe("Layout sidebar placement (ADR-140)", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  function renderShell(currentPath: string, onNavigate = vi.fn()) {
+    render(
+      <Layout
+        currentPath={currentPath}
+        onNavigate={onNavigate}
+        workspaceTabs={[]}
+        activeTabId=""
+        onActivateTab={() => {}}
+        onCloseTab={() => {}}
+        onReorderTab={() => {}}
+        onAuthSuccess={() => {}}
+        showWorkspaceTabs={false}
+      >
+        <div>Page content</div>
+      </Layout>,
+    );
+    return {
+      main: screen.getByRole("navigation", { name: "nav.mainNavigation" }),
+      pinned: screen.getByRole("navigation", { name: "nav.pinnedNavigation" }),
+      onNavigate,
+    };
+  }
+
+  it("shows the main list and the pinned entries as two navigation landmarks", () => {
+    const { main, pinned } = renderShell("/");
+    expect(within(main).getByRole("link", { name: "nav.chat" })).toBeTruthy();
+    expect(within(main).queryByRole("link", { name: "nav.shops" })).toBeNull();
+    expect(within(pinned).getByRole("link", { name: "nav.shops" })).toBeTruthy();
+    expect(within(pinned).getByRole("button", { name: "nav.group.account" })).toBeTruthy();
+    expect(within(main).queryByRole("button", { name: "nav.group.account" })).toBeNull();
+  });
+
+  it("opens the account flyout on its pages, then the entries that are not pages, and drops the old control row", () => {
+    const { pinned, onNavigate } = renderShell("/");
+    expect(document.querySelector(".sidebar-bottom-actions")).toBeNull();
+
+    fireEvent.click(within(pinned).getByRole("button", { name: "nav.group.account" }));
+    const flyout = screen.getByRole("navigation", { name: "nav.secondaryNavigation" });
+    const stops = Array.from(flyout.querySelectorAll<HTMLElement>("[data-tk-nav-child]")).map(
+      (node) => node.getAttribute("href") ?? node.textContent,
+    );
+    expect(stops).toEqual([
+      "/account/settings",
+      "/account/profile",
+      // Language and theme show their current value; help is an address; no setup guide without a
+      // sign-in; "open in browser" because the default host here is Desktop.
+      "nav.accountMenu.language中文",
+      "common.themeControltheme.system",
+      EXTERNAL_LINKS.homepage,
+      "common.openInBrowser",
+    ]);
+    expect(within(flyout).getByRole("separator")).toBeTruthy();
+
+    fireEvent.click(within(flyout).getByRole("link", { name: "nav.account" }));
+    expect(onNavigate).toHaveBeenCalledWith("/account/profile");
+  });
+
+  it("names the page open inside the account group on its row", () => {
+    const { pinned } = renderShell("/account/profile");
+    expect(within(pinned).getByRole("button", { name: "nav.group.account · nav.account" })).toBeTruthy();
   });
 });
 

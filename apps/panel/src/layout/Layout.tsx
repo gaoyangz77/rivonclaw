@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { BottomActions } from "../components/BottomActions.js";
 import { GlobalBannerStack } from "../components/banners/GlobalBannerStack.js";
 import { MenuIcon, OfficeIcon, UserPlusIcon } from "../components/icons.js";
 import { ROUTES, isRouteAvailableOnHost, type RouteEntry } from "../routes.js";
@@ -14,7 +13,13 @@ import { getUserInitial } from "../lib/user-manager.js";
 import { canSeeRoute } from "../lib/permission-scope.js";
 import { TkHierarchicalNav } from "../components/design-system/index.js";
 import { TkWorkspaceTabs, type TkWorkspaceTabItem } from "../components/design-system/index.js";
-import { buildSidebarNavigationItems, selectSidebarRoutes } from "./sidebar-navigation.js";
+import {
+  ACCOUNT_NAV_GROUP_KEY,
+  buildSidebarNavigationItems,
+  selectSidebarRoutes,
+  splitSidebarRoutes,
+} from "./sidebar-navigation.js";
+import { useAccountMenuEntries } from "./account-menu.js";
 import { OfficeShutter } from "../components/office/OfficeShutter.js";
 import { useOfficeShutter } from "../components/office/useOfficeShutter.js";
 import { useTutorial } from "../tutorial/TutorialProvider.js";
@@ -145,12 +150,20 @@ export const Layout = observer(function Layout({
     return <UserPlusIcon />;
   }
 
-  const navigationItems = buildSidebarNavigationItems(navRoutes, {
-    translate: (key) => t(key),
+  const accountMenuEntries = useAccountMenuEntries();
+  const navigationOptions = {
+    translate: (key: string) => t(key),
     getIcon: renderNavIcon,
-    getGroupIcon: (_groupKey, groupRoutes) =>
+    getGroupIcon: (_groupKey: string, groupRoutes: readonly RouteEntry[]) =>
       renderNavIcon(groupRoutes.find((route) => route.pageKey === "account") ?? groupRoutes[0]!),
-    getFlyoutLabel: (label) => t("nav.secondaryNavigation", { label }),
+    getFlyoutLabel: (label: string) => t("nav.secondaryNavigation", { label }),
+  };
+  // Two lists, two landmarks: the scrolling main list, and shops plus account pinned under it.
+  const { main: mainRoutes, bottom: bottomRoutes } = splitSidebarRoutes(navRoutes);
+  const navigationItems = buildSidebarNavigationItems(mainRoutes, navigationOptions);
+  const bottomNavigationItems = buildSidebarNavigationItems(bottomRoutes, {
+    ...navigationOptions,
+    groupFooters: { [ACCOUNT_NAV_GROUP_KEY]: accountMenuEntries },
   });
 
   const currentRoute = ROUTES.find((route) => route.path === currentPath);
@@ -248,7 +261,16 @@ export const Layout = observer(function Layout({
               collapsed={collapsed}
               className="sidebar-hierarchical-nav"
             />
-            <BottomActions collapsed={collapsed} showGuideButton />
+            {bottomNavigationItems.length > 0 && (
+              <TkHierarchicalNav
+                items={bottomNavigationItems}
+                value={currentPath}
+                onChange={handleNavigationSelect}
+                label={t("nav.pinnedNavigation")}
+                collapsed={collapsed}
+                className="sidebar-bottom-navigation"
+              />
+            )}
             {hostSupports("office") && (
               <button
                 type="button"

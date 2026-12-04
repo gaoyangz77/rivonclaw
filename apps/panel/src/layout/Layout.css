@@ -210,6 +210,22 @@
   background: rgba(148, 163, 184, 0.56);
 }
 
+/* Shops and the account group, pinned under the scrolling list (ADR-140). */
+.sidebar-bottom-navigation {
+  flex: none;
+  margin-top: var(--tk-v1-space-2);
+  padding-top: var(--tk-v1-space-2);
+  border-top: 1px solid var(--tk-v1-border-subtle);
+}
+
+/* Shops and the account group, pinned under the scrolling list (ADR-140). */
+.sidebar-bottom-navigation {
+  flex: none;
+  margin-top: var(--tk-v1-space-2);
+  padding-top: var(--tk-v1-space-2);
+  border-top: 1px solid var(--tk-v1-border-subtle);
+}
+
 .nav-account-avatar {
   width: 22px;
   height: 22px;
@@ -270,13 +286,6 @@
   margin: 8px 4px 0;
   padding-top: 8px;
   border-top: 1px solid var(--tk-v1-border-subtle);
-}
-
-.sidebar-bottom-actions-collapsed {
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  margin: 8px 0 0;
 }
 
 /* Hide resize handle when collapsed */

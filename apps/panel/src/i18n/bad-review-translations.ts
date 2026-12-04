@@ -5,7 +5,7 @@
 export const BAD_REVIEW_TRANSLATIONS = {
   en: {
     nav: {
-      customerServiceBadReviews: "Bad-review management",
+      customerServiceBadReviews: "Bad-review follow-up",
     },
     tutorial: {
       ecommerceBadReview: {
@@ -246,7 +246,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
   },
   zh: {
     nav: {
-      customerServiceBadReviews: "差评管理",
+      customerServiceBadReviews: "差评跟进",
     },
     tutorial: {
       ecommerceBadReview: {
@@ -475,7 +475,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
   },
   de: {
     nav: {
-      customerServiceBadReviews: "Negative Bewertungen",
+      customerServiceBadReviews: "Nachverfolgung negativer Bewertungen",
     },
     tutorial: {
       ecommerceBadReview: {
@@ -719,7 +719,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
   },
   es: {
     nav: {
-      customerServiceBadReviews: "Reseñas negativas",
+      customerServiceBadReviews: "Seguimiento de reseñas negativas",
     },
     tutorial: {
       ecommerceBadReview: {
@@ -961,7 +961,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
   },
   fr: {
     nav: {
-      customerServiceBadReviews: "Avis négatifs",
+      customerServiceBadReviews: "Suivi des avis négatifs",
     },
     tutorial: {
       ecommerceBadReview: {
@@ -1204,7 +1204,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
   },
   id: {
     nav: {
-      customerServiceBadReviews: "Ulasan buruk",
+      customerServiceBadReviews: "Tindak lanjut ulasan buruk",
     },
     tutorial: {
       ecommerceBadReview: {
@@ -1448,7 +1448,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
   },
   it: {
     nav: {
-      customerServiceBadReviews: "Recensioni negative",
+      customerServiceBadReviews: "Follow-up recensioni negative",
     },
     tutorial: {
       ecommerceBadReview: {
@@ -1689,7 +1689,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
   },
   th: {
     nav: {
-      customerServiceBadReviews: "จัดการรีวิวเชิงลบ",
+      customerServiceBadReviews: "ติดตามรีวิวเชิงลบ",
     },
     tutorial: {
       ecommerceBadReview: {

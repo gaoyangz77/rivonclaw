@@ -317,12 +317,6 @@
   opacity: 1;
 }
 
-.sidebar-bottom-actions-collapsed .sidebar-action-tooltip::after {
-  bottom: 50%;
-  left: calc(100% + 8px);
-  transform: translateY(50%);
-}
-
 /* ===== 17. Custom Select ===== */
 .custom-select {
   position: relative;

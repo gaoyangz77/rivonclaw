@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import panelI18n from "../../i18n/index.js";
 import { installHost, type HostAdapter } from "../../host/index.js";
@@ -11,7 +11,6 @@ import {
   resetOnboardingStateForTests,
   syncRealShopPresence,
 } from "../../lib/onboarding-state.js";
-import { OnboardingGuideButton } from "../OnboardingGuideButton.js";
 import { OnboardingAssistantDrawer } from "./OnboardingAssistantDrawer.js";
 
 const mockStore = {
@@ -86,12 +85,7 @@ describe("OnboardingAssistantDrawer", () => {
     completeOnboardingMilestone("affiliateQuickstartDone");
     completeOnboardingMilestone("csQuickstartDone");
 
-    render(
-      <>
-        <OnboardingGuideButton />
-        <OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={vi.fn()} />
-      </>,
-    );
+    render(<OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={vi.fn()} />);
 
     const fab = screen.getByTestId("onboarding-assistant-fab");
     expect(fab.textContent).toContain("新手引导 ✓");
@@ -105,8 +99,10 @@ describe("OnboardingAssistantDrawer", () => {
     expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
     expect(screen.queryByTestId("onboarding-assistant-fab")).toBeNull();
 
-    // Quiet sidebar icon remains available to reopen drawer anytime
-    fireEvent.click(screen.getByTestId("sidebar-onboarding-guide-btn"));
+    // The account flyout's setup guide entry reopens the drawer anytime (layout/account-menu.test.tsx).
+    act(() => {
+      openOnboardingAssistant(null);
+    });
     expect(screen.getByTestId("onboarding-assistant-drawer")).toBeTruthy();
     expect(screen.queryByTestId("onboarding-assistant-fab")).toBeNull();
   });

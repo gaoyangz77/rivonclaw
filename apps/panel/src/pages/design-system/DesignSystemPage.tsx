@@ -135,17 +135,41 @@ const HIERARCHICAL_NAV_ITEMS: readonly TkHierarchicalNavItem[] = [
       { id: "/connections/extensions", label: "插件" },
     ],
   },
-  { id: "/account/usage", label: "用量", icon: <UsageIcon /> },
-  { id: "/account/billing", label: "账单", icon: <BillingIcon /> },
-  { id: "/account/settings", label: "设置", icon: <SettingsIcon /> },
-  { id: "/account/profile", label: "账户", icon: <AccountIcon /> },
+  {
+    id: "account",
+    label: "账号",
+    icon: <AccountIcon />,
+    children: [
+      { id: "/account/billing", label: "账单", icon: <BillingIcon /> },
+      { id: "/account/usage", label: "用量", icon: <UsageIcon /> },
+      { id: "/account/settings", label: "设置", icon: <SettingsIcon /> },
+      { id: "/account/profile", label: "个人资料", icon: <AccountIcon /> },
+      // Entries that are not pages: a separator, a choice that shows its value, an action.
+      { type: "separator", id: "account-separator" },
+      {
+        type: "choice",
+        id: "account-language",
+        label: "语言",
+        value: "中文",
+        options: [
+          { id: "zh", label: "中文" },
+          { id: "en", label: "English" },
+        ],
+        selectedOptionId: "zh",
+        onSelect: () => {},
+      },
+      { type: "action", id: "account-help", label: "帮助", href: "#help", external: true },
+    ],
+  },
 ];
 
 function findNavigationLabel(value: string) {
   for (const item of HIERARCHICAL_NAV_ITEMS) {
     if (item.id === value) return item.label;
-    const child = item.children?.find((candidate) => candidate.id === value);
-    if (child) return child.label;
+    const child = item.children?.find(
+      (candidate) => candidate.type !== "separator" && candidate.id === value,
+    );
+    if (child && child.type !== "separator") return child.label;
   }
   return "工作台";
 }

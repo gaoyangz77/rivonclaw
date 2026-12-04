@@ -264,6 +264,12 @@
   transform: translateX(2px);
 }
 
+/* "Group · Page": where the open page sits, quieter than the group's own name. */
+.tk-v1-hierarchical-nav-location {
+  color: var(--tk-v1-fg-muted);
+  font-weight: 400;
+}
+
 .tk-v1-hierarchical-nav-collapsed .tk-v1-hierarchical-nav-trigger {
   grid-template-columns: 1fr;
   width: 38px;
@@ -432,7 +438,7 @@
   box-shadow: var(--tk-v1-focus);
 }
 
-.tk-v1-nav-flyout-link > span:last-child {
+.tk-v1-nav-flyout-copy {
   display: grid;
   min-width: 0;
   gap: 2px;
@@ -460,6 +466,62 @@
   line-height: var(--tk-v1-line-supporting);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Entries that do something instead of going somewhere: a current value sits on the right. */
+.tk-v1-nav-flyout-action:has(.tk-v1-nav-flyout-value) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.tk-v1-nav-flyout-action:has(.tk-v1-nav-flyout-icon):has(.tk-v1-nav-flyout-value) {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+}
+
+.tk-v1-nav-flyout-value {
+  max-width: 120px;
+  overflow: hidden;
+  padding-left: var(--tk-v1-space-2);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-nav-flyout-action[aria-expanded="true"] {
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-nav-flyout-separator {
+  height: 1px;
+  margin: var(--tk-v1-space-1) var(--tk-v1-space-2);
+  background: var(--tk-v1-border-subtle);
+}
+
+.tk-v1-nav-flyout-options {
+  display: grid;
+  gap: 2px;
+  padding-left: var(--tk-v1-space-4);
+}
+
+.tk-v1-nav-flyout-option {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 32px;
+  padding-block: 4px;
+}
+
+.tk-v1-nav-flyout-option.is-selected {
+  color: var(--tk-v1-accent-text);
+}
+
+.tk-v1-nav-flyout-option.is-selected strong {
+  font-weight: 600;
+}
+
+.tk-v1-nav-flyout-check {
+  display: grid;
+  place-items: center;
 }
 
 .tk-v1-tabs {

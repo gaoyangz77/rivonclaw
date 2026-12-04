@@ -377,6 +377,23 @@ actions.
   active-path signal when one of its children is current.
 - Section labels inside a flyout are noninteractive scan aids. They never create a third
   interactive navigation level.
+- A flyout holds four kinds of entry, told apart by `type`: a destination (the default, with an
+  `href` it is a real link), a `separator`, an `action` and a `choice`. Actions and choices are
+  for what is not a page (help, a guide, language, theme). They are never current and carry no
+  `aria-current`; a choice shows its current `value` beside its label, discloses its options in
+  place (`aria-expanded`, options as buttons with `aria-pressed`) and closes the flyout when one
+  is picked. An action with an `href` stays a link: a plain click runs `onSelect`, a modified click
+  is the browser's, and without `onSelect` it opens `href` itself (in a new tab if `external`).
+  All focusable entries, options included, take part in the arrow-key traversal; the separator
+  does not. After an action or choice finishes from the keyboard, focus returns to the parent row.
+- A group's row reads "Group · Page" while one of its destinations is open, in its visible text
+  and in its accessible name and `title`, so the collapsed icon rail names the location as well.
+  The parent still receives only the visual active-path signal, never `aria-current`.
+- A flyout that holds anything besides destinations is one column; the two-column grid is only for
+  six or more destinations and nothing else.
+- Placement (which entries sit in the scrolling list and which are pinned to the bottom) is not
+  the component's concern: the shell renders one `TkHierarchicalNav` per list, each its own
+  `navigation` landmark with its own `label`.
 - The collapsed icon rail preserves accessible names and the same flyout behavior. Hover is never
   the only path to a destination.
 - Route metadata is the information-architecture source of truth. Pages may not insert their own

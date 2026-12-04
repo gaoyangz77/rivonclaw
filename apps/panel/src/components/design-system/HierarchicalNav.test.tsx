@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { TkHierarchicalNav, type TkHierarchicalNavItem } from "./HierarchicalNav.js";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  TkHierarchicalNav,
+  type TkHierarchicalNavAction,
+  type TkHierarchicalNavItem,
+} from "./HierarchicalNav.js";
 
 const ITEMS: readonly TkHierarchicalNavItem[] = [
   { id: "chat", label: "对话" },
@@ -85,7 +89,7 @@ describe("TkHierarchicalNav", () => {
     render(
       <TkHierarchicalNav
         items={ITEMS}
-        value="workbench"
+        value="chat"
         onChange={() => {}}
         label="主导航"
         hoverCloseDelay={20}
@@ -138,7 +142,9 @@ describe("TkHierarchicalNav", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "达人联盟" }).getAttribute("title")).toBe("达人联盟");
+    // The row names the group and the page open inside it, though a collapsed rail shows icons only.
+    const group = screen.getByRole("button", { name: "达人联盟 · 工作台" });
+    expect(group.getAttribute("title")).toBe("达人联盟 · 工作台");
     expect(screen.getByRole("button", { name: "工作台" }).getAttribute("aria-current")).toBe(
       "page",
     );
@@ -164,9 +170,239 @@ describe("TkHierarchicalNav", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "达人联盟" }));
+    fireEvent.click(screen.getByRole("button", { name: "达人联盟 · 入口 1" }));
     const flyout = screen.getByRole("navigation", { name: "达人联盟二级导航" });
     expect(flyout.classList.contains("tk-v1-nav-flyout-grid")).toBe(true);
     expect(flyout.querySelector("header")).toBeNull();
+  });
+
+  it("reads \"group · page\" on the row of a group that holds the open page, and only then", () => {
+    const { rerender } = render(
+      <TkHierarchicalNav items={ITEMS} value="workbench" onChange={() => {}} label="主导航" />,
+    );
+    const row = screen.getByRole("button", { name: "达人联盟 · 工作台" });
+    expect(row.textContent).toBe("达人联盟 · 工作台");
+    expect(row.getAttribute("title")).toBe("达人联盟 · 工作台");
+    // The group is the path to the page, not the page: `aria-current` stays with the destination.
+    expect(row.getAttribute("aria-current")).toBeNull();
+
+    rerender(<TkHierarchicalNav items={ITEMS} value="chat" onChange={() => {}} label="主导航" />);
+    const plain = screen.getByRole("button", { name: "达人联盟" });
+    expect(plain.textContent).toBe("达人联盟");
+    expect(plain.getAttribute("title")).toBeNull();
+  });
+});
+
+describe("TkHierarchicalNav entries that are not destinations (ADR-140)", () => {
+  const onLanguage = vi.fn();
+  const onHelp = vi.fn();
+  const onGuide = vi.fn();
+
+  function accountItems(overrides?: { help?: Partial<TkHierarchicalNavAction> }): readonly TkHierarchicalNavItem[] {
+    return [
+      {
+        id: "account",
+        label: "账号",
+        flyoutLabel: "账号二级导航",
+        children: [
+          { id: "/account/billing", href: "/account/billing", label: "账单" },
+          { id: "/account/profile", href: "/account/profile", label: "个人资料" },
+          { type: "separator", id: "separator" },
+          {
+            type: "choice",
+            id: "language",
+            label: "语言",
+            value: "中文",
+            options: [
+              { id: "en", label: "English" },
+              { id: "zh", label: "中文" },
+            ],
+            selectedOptionId: "zh",
+            onSelect: onLanguage,
+          },
+          { type: "action", id: "guide", label: "新手引导", onSelect: onGuide },
+          {
+            type: "action",
+            id: "help",
+            label: "帮助",
+            href: "https://example.test/help",
+            external: true,
+            ...overrides?.help,
+          },
+        ],
+      },
+    ];
+  }
+
+  function openAccount(onChange = vi.fn(), value = "/account/billing", items = accountItems()) {
+    render(<TkHierarchicalNav items={items} value={value} onChange={onChange} label="主导航" />);
+    fireEvent.click(screen.getByRole("button", { name: /^账号/ }));
+    return { onChange, flyout: screen.getByRole("navigation", { name: "账号二级导航" }) };
+  }
+
+  afterEach(() => {
+    onLanguage.mockReset();
+    onHelp.mockReset();
+    onGuide.mockReset();
+  });
+
+  it("draws a separator that is neither focusable nor a destination", () => {
+    const { flyout } = openAccount();
+    const separator = within(flyout).getByRole("separator");
+    expect(separator.hasAttribute("data-tk-nav-child")).toBe(false);
+    expect(separator.getAttribute("tabindex")).toBeNull();
+    // Pages, then the rule, then the entries that are not pages, in the order given.
+    const order = Array.from(flyout.querySelectorAll("[role='separator'], [data-tk-nav-child]")).map(
+      (node) => node.getAttribute("role") ?? node.textContent,
+    );
+    expect(order).toEqual(["账单", "个人资料", "separator", "语言中文", "新手引导", "帮助"]);
+  });
+
+  it("runs an action and closes the flyout, without moving the current page", () => {
+    const { onChange } = openAccount();
+    const guide = screen.getByRole("button", { name: "新手引导" });
+    expect(guide.getAttribute("aria-current")).toBeNull();
+    fireEvent.click(guide);
+    expect(onGuide).toHaveBeenCalledTimes(1);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole("navigation", { name: "账号二级导航" })).toBeNull();
+  });
+
+  it("keeps an action with an address a link: the browser opens it, or onSelect does on a plain click", () => {
+    openAccount();
+    const help = screen.getByRole("link", { name: "帮助" });
+    expect(help.getAttribute("href")).toBe("https://example.test/help");
+    expect(help.getAttribute("target")).toBe("_blank");
+    expect(help.getAttribute("rel")).toBe("noreferrer");
+    // Nothing handles it in the page, so the browser follows the link.
+    expect(fireEvent.click(help)).toBe(true);
+    cleanup();
+
+    openAccount(vi.fn(), "/account/billing", accountItems({ help: { external: false, onSelect: onHelp } }));
+    const handled = screen.getByRole("link", { name: "帮助" });
+    expect(handled.getAttribute("target")).toBeNull();
+    // A plain click is the page's (Desktop hands the visit to the system browser) ...
+    expect(fireEvent.click(handled)).toBe(false);
+    expect(onHelp).toHaveBeenCalledTimes(1);
+    cleanup();
+
+    // ... and a modified click is the browser's.
+    openAccount(vi.fn(), "/account/billing", accountItems({ help: { external: false, onSelect: onHelp } }));
+    expect(fireEvent.click(screen.getByRole("link", { name: "帮助" }), { metaKey: true })).toBe(true);
+    expect(onHelp).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a choice's current value, opens its options in place, and sets one", () => {
+    const { flyout } = openAccount();
+    const language = within(flyout).getByRole("button", { name: /^语言/ });
+    expect(language.textContent).toContain("中文");
+    expect(language.getAttribute("aria-expanded")).toBe("false");
+    expect(within(flyout).queryByRole("group", { name: "语言" })).toBeNull();
+
+    fireEvent.click(language);
+    expect(language.getAttribute("aria-expanded")).toBe("true");
+    const options = within(flyout).getByRole("group", { name: "语言" });
+    expect(language.getAttribute("aria-controls")).toBe(options.id);
+    expect(within(options).getByRole("button", { name: "中文" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(options).getByRole("button", { name: "English" }).getAttribute("aria-pressed")).toBe("false");
+
+    // Activating it again folds the options without choosing.
+    fireEvent.click(language);
+    expect(within(flyout).queryByRole("group", { name: "语言" })).toBeNull();
+    expect(onLanguage).not.toHaveBeenCalled();
+
+    fireEvent.click(language);
+    fireEvent.click(within(flyout).getByRole("button", { name: "English" }));
+    expect(onLanguage).toHaveBeenCalledWith("en");
+    expect(screen.queryByRole("navigation", { name: "账号二级导航" })).toBeNull();
+  });
+
+  it("folds a choice's options when the flyout closes, so it reopens as it was first drawn", () => {
+    openAccount();
+    fireEvent.click(screen.getByRole("button", { name: /^语言/ }));
+    expect(screen.getByRole("group", { name: "语言" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /^账号/ }));
+    expect(screen.queryByRole("navigation", { name: "账号二级导航" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^账号/ }));
+    expect(screen.queryByRole("group", { name: "语言" })).toBeNull();
+  });
+
+  it("walks pages, choice, options and actions with the arrow keys, skipping the separator", () => {
+    const { flyout } = openAccount();
+    fireEvent.click(within(flyout).getByRole("button", { name: /^语言/ }));
+    const stops = Array.from(flyout.querySelectorAll<HTMLElement>("[data-tk-nav-child]"));
+    expect(stops.map((node) => node.getAttribute("href") ?? node.textContent)).toEqual([
+      "/account/billing",
+      "/account/profile",
+      "语言中文",
+      "English",
+      "中文",
+      "新手引导",
+      "https://example.test/help",
+    ]);
+
+    stops[0]!.focus();
+    for (let index = 1; index < stops.length; index += 1) {
+      fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+      expect(document.activeElement, `step ${index}`).toBe(stops[index]);
+    }
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(stops[0]);
+    fireEvent.keyDown(document.activeElement!, { key: "End" });
+    expect(document.activeElement).toBe(stops[stops.length - 1]);
+
+    // Escape closes the flyout from any entry and returns focus to the group's row.
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(screen.queryByRole("navigation", { name: "账号二级导航" })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: /^账号/ }));
+  });
+
+  it("returns focus to the row after a keyboard-chosen option, not after a pointer-chosen one", () => {
+    const { flyout } = openAccount();
+    fireEvent.click(within(flyout).getByRole("button", { name: /^语言/ }));
+    // A key press activates a button with a click whose detail is 0.
+    fireEvent.click(within(flyout).getByRole("button", { name: "English" }), { detail: 0 });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: /^账号/ }));
+  });
+
+  it("keeps the two-column grid for pages only: a flyout that holds a choice stays one list", () => {
+    const pages = Array.from({ length: 6 }, (_, index) => ({
+      id: `/p${index}`,
+      href: `/p${index}`,
+      label: `页面 ${index}`,
+    }));
+    const { unmount } = render(
+      <TkHierarchicalNav
+        items={[{ id: "g", label: "组", flyoutLabel: "组二级导航", children: pages }]}
+        value="/p0"
+        onChange={() => {}}
+        label="主导航"
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^组/ }));
+    expect(screen.getByRole("navigation", { name: "组二级导航" }).classList).toContain(
+      "tk-v1-nav-flyout-grid",
+    );
+    unmount();
+
+    render(
+      <TkHierarchicalNav
+        items={[
+          {
+            id: "g",
+            label: "组",
+            flyoutLabel: "组二级导航",
+            children: [...pages, { type: "action", id: "a", label: "动作", onSelect: () => {} }],
+          },
+        ]}
+        value="/p0"
+        onChange={() => {}}
+        label="主导航"
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^组/ }));
+    expect(screen.getByRole("navigation", { name: "组二级导航" }).classList).not.toContain(
+      "tk-v1-nav-flyout-grid",
+    );
   });
 });

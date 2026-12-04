@@ -16,11 +16,11 @@ const ALLOWED: Record<string, string> = {
   // Shell
   "App.tsx": GATED, // updates, changelog, welcome, settings: desktopUpdates / desktopSettings / host.settings
   "routes.tsx": GATED, // trackEvent is a no-op without desktopSettings
-  "components/LangToggle.tsx": GATED,
-  "components/ThemeToggle.tsx": GATED,
+  "hooks/useLanguageChoice.ts": GATED, // trackEvent is a no-op without desktopSettings; updateSettings goes through host.settings
+  "hooks/usePanelTheme.ts": GATED, // same
   "hooks/useMyDeviceId.ts": GATED, // csBridge
   "components/HelpLink.tsx": GATED, // desktopAuthFlows
-  "components/OpenInBrowserButton.tsx": GATED, // desktopSettings in BottomActions
+  "components/OpenInBrowserButton.tsx": GATED, // desktopSettings in BottomActions and in the account flyout
   "components/banners/UpdateBanner.tsx": GATED, // desktopUpdates in GlobalBannerStack
   "components/closeout/DesktopCloseoutGate.tsx": GATED, // desktopCloseout in App
   "components/images/RemoteMediaImage.tsx": GATED, // mediaCache

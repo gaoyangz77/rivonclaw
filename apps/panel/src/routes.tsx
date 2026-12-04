@@ -158,6 +158,12 @@ export interface RouteEntry {
   /** Optional icon promoted from this route to its generated first-level group. */
   navGroupIcon?: ReactNode;
   /**
+   * Where the sidebar puts this entry: absent = the main list, "bottom" = pinned at the bottom-left,
+   * out of the scrolling list (ADR-140: shops and account). Every route of one generated group
+   * states the same placement.
+   */
+  navPlacement?: "bottom";
+  /**
    * Host capabilities this page cannot work without (ADR-123 decision 3). A
    * host missing any of them hides the route and refuses to navigate to it.
    * Empty = served by every host. Every route states this explicitly.
@@ -291,6 +297,15 @@ export const ROUTES: RouteEntry[] = [
     scopes: [GQL.PermissionScope.Chat],
   },
   {
+    path: "/automation/crons",
+    requires: [],
+    requiresOneOf: ["localCron", "backendScheduledTasks"],
+    pageKey: "crons",
+    component: CronsRoute,
+    icon: <CronsIcon />,
+    navLabelKey: "nav.crons",
+  },
+  {
     path: "/commerce/tiktok-shops",
     requires: [],
     pageKey: "tiktok-shops",
@@ -398,28 +413,16 @@ export const ROUTES: RouteEntry[] = [
     scopes: AFFILIATE_SUPERVISOR_SCOPES,
   },
   {
-    path: "/commerce/affiliate/campaigns",
+    path: "/commerce/affiliate/manual-workbench",
     requires: [],
-    pageKey: "ecommerce-affiliate-campaigns",
-    component: AffiliateCampaignRoute,
-    viewParams: ["campaign"],
-    icon: <AdsIcon />,
-    navLabelKey: "nav.affiliateCampaigns",
+    pageKey: "ecommerce-affiliate-manual-workbench",
+    component: AffiliateManualWorkbenchRoute,
+    viewParams: ["view", "creator"],
+    icon: <ShopIcon />,
+    navLabelKey: "nav.affiliateManualWorkbench",
     authRequired: true,
     parentPath: "/commerce/affiliate",
-    scopes: AFFILIATE_CAMPAIGN_SCOPES,
-  },
-  {
-    path: "/commerce/affiliate/team",
-    requires: [],
-    pageKey: "ecommerce-affiliate-team",
-    component: AffiliateTeamPage,
-    viewParams: ["view"],
-    icon: <ChannelsIcon />,
-    navLabelKey: "nav.affiliateTeam",
-    authRequired: true,
-    parentPath: "/commerce/affiliate",
-    scopes: AFFILIATE_SUPERVISOR_SCOPES,
+    scopes: AFFILIATE_STAFF_WORKSPACE_SCOPES,
   },
   {
     path: "/commerce/affiliate/attention",
@@ -434,16 +437,16 @@ export const ROUTES: RouteEntry[] = [
     scopes: AFFILIATE_STAFF_WORKSPACE_SCOPES,
   },
   {
-    path: "/commerce/affiliate/manual-workbench",
+    path: "/commerce/affiliate/campaigns",
     requires: [],
-    pageKey: "ecommerce-affiliate-manual-workbench",
-    component: AffiliateManualWorkbenchRoute,
-    viewParams: ["view", "creator"],
-    icon: <ShopIcon />,
-    navLabelKey: "nav.affiliateManualWorkbench",
+    pageKey: "ecommerce-affiliate-campaigns",
+    component: AffiliateCampaignRoute,
+    viewParams: ["campaign"],
+    icon: <AdsIcon />,
+    navLabelKey: "nav.affiliateCampaigns",
     authRequired: true,
     parentPath: "/commerce/affiliate",
-    scopes: AFFILIATE_STAFF_WORKSPACE_SCOPES,
+    scopes: AFFILIATE_CAMPAIGN_SCOPES,
   },
   {
     path: "/commerce/affiliate/creators",
@@ -494,6 +497,18 @@ export const ROUTES: RouteEntry[] = [
     scopes: AFFILIATE_SUPERVISOR_SCOPES,
   },
   {
+    path: "/commerce/affiliate/team",
+    requires: [],
+    pageKey: "ecommerce-affiliate-team",
+    component: AffiliateTeamPage,
+    viewParams: ["view"],
+    icon: <ChannelsIcon />,
+    navLabelKey: "nav.affiliateTeam",
+    authRequired: true,
+    parentPath: "/commerce/affiliate",
+    scopes: AFFILIATE_SUPERVISOR_SCOPES,
+  },
+  {
     path: "/commerce/shop-analytics",
     requires: [],
     pageKey: "ecommerce-shop-analytics",
@@ -538,29 +553,9 @@ export const ROUTES: RouteEntry[] = [
     navLabelKey: "nav.productKnowledge",
     authRequired: true,
     scopes: PRODUCT_KNOWLEDGE_SCOPES,
-    navGroupKey: "nav.group.aiConfig",
-    navGroupIcon: <SkillsIcon />,
   },
-  {
-    path: "/connections/channels",
-    requires: [],
-    requiresOneOf: ["channels", "backendChannels"],
-    pageKey: "channels",
-    component: ChannelsRoute,
-    icon: <ChannelsIcon />,
-    navLabelKey: "nav.channels",
-    navGroupKey: "nav.group.aiConfig",
-  },
-  {
-    path: "/automation/crons",
-    requires: [],
-    requiresOneOf: ["localCron", "backendScheduledTasks"],
-    pageKey: "crons",
-    component: CronsRoute,
-    icon: <CronsIcon />,
-    navLabelKey: "nav.crons",
-    navGroupKey: "nav.group.aiConfig",
-  },
+  // Skills and plugins form their own group: both need a Desktop capability, so the browser host
+  // never lists it (the group shows only while it has a visible child).
   {
     path: "/automation/skills",
     requires: ["localSkills"],
@@ -568,7 +563,8 @@ export const ROUTES: RouteEntry[] = [
     component: SkillsPage,
     icon: <SkillsIcon />,
     navLabelKey: "nav.skills",
-    navGroupKey: "nav.group.aiConfig",
+    navGroupKey: "nav.extras",
+    navGroupIcon: <ExtrasIcon />,
   },
   {
     path: "/connections/extensions",
@@ -577,8 +573,9 @@ export const ROUTES: RouteEntry[] = [
     component: ExtrasPage,
     icon: <ExtrasIcon />,
     navLabelKey: "nav.plugins",
-    navGroupKey: "nav.group.aiConfig",
+    navGroupKey: "nav.extras",
   },
+  // Pinned at the bottom-left (ADR-140): shops, then the account group.
   {
     path: "/commerce/shops",
     requires: [],
@@ -589,6 +586,7 @@ export const ROUTES: RouteEntry[] = [
     navLabelKey: "nav.shopManagement",
     authRequired: true,
     scopes: [GQL.PermissionScope.ShopManagement],
+    navPlacement: "bottom",
   },
   {
     path: "/account/billing",
@@ -601,6 +599,7 @@ export const ROUTES: RouteEntry[] = [
     navAuthOnly: true,
     scopes: [GQL.PermissionScope.Billing],
     navGroupKey: "nav.group.account",
+    navPlacement: "bottom",
   },
   {
     path: "/account/usage",
@@ -610,6 +609,18 @@ export const ROUTES: RouteEntry[] = [
     icon: <UsageIcon />,
     navLabelKey: "nav.usage",
     navGroupKey: "nav.group.account",
+    navPlacement: "bottom",
+  },
+  {
+    path: "/connections/channels",
+    requires: [],
+    requiresOneOf: ["channels", "backendChannels"],
+    pageKey: "channels",
+    component: ChannelsRoute,
+    icon: <ChannelsIcon />,
+    navLabelKey: "nav.channels",
+    navGroupKey: "nav.group.account",
+    navPlacement: "bottom",
   },
   {
     path: "/account/settings",
@@ -622,6 +633,7 @@ export const ROUTES: RouteEntry[] = [
     icon: <SettingsIcon />,
     navLabelKey: "nav.settings",
     navGroupKey: "nav.group.account",
+    navPlacement: "bottom",
   },
   {
     path: "/account/profile",
@@ -632,6 +644,7 @@ export const ROUTES: RouteEntry[] = [
     navLabelKey: "nav.account",
     authRequired: true,
     navGroupKey: "nav.group.account",
+    navPlacement: "bottom",
   },
   {
     path: "/design-system",

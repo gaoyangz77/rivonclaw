@@ -3,7 +3,12 @@
 import type { ComponentType } from "react";
 import { describe, expect, it } from "vitest";
 import type { RouteEntry } from "../routes.js";
-import { buildSidebarNavigationItems, selectSidebarRoutes } from "./sidebar-navigation.js";
+import {
+  buildSidebarNavigationItems,
+  navGroupItemId,
+  selectSidebarRoutes,
+  splitSidebarRoutes,
+} from "./sidebar-navigation.js";
 
 const Page = (() => null) as ComponentType;
 
@@ -54,7 +59,7 @@ describe("buildSidebarNavigationItems", () => {
     // Every destination is a link to its own address; a parent that only discloses is not.
     expect(items[0]!.href).toBe("/");
     expect(items[1]!.href).toBeUndefined();
-    expect(items[1]!.children!.map((child) => child.href)).toEqual([
+    expect(items[1]!.children!.map((child) => ("href" in child ? child.href : undefined))).toEqual([
       "/customer-service/conversations",
       "/customer-service/escalations",
     ]);
@@ -114,5 +119,53 @@ describe("selectSidebarRoutes", () => {
     );
 
     expect(selected).toEqual(["/"]);
+  });
+});
+
+describe("placement (ADR-140)", () => {
+  const routes = [
+    route({ path: "/", pageKey: "chat" }),
+    route({ path: "/shops", pageKey: "shops", navPlacement: "bottom" }),
+    route({ path: "/ads", pageKey: "ads", navGroupKey: "nav.group.operations" }),
+    route({ path: "/billing", pageKey: "billing", navGroupKey: "nav.group.account", navPlacement: "bottom" }),
+    route({ path: "/profile", pageKey: "profile", navGroupKey: "nav.group.account", navPlacement: "bottom" }),
+  ];
+
+  it("splits the registry into the scrolling main list and the pinned bottom list, keeping registry order", () => {
+    const { main, bottom } = splitSidebarRoutes(routes);
+    expect(main.map((entry) => entry.path)).toEqual(["/", "/ads"]);
+    expect(bottom.map((entry) => entry.path)).toEqual(["/shops", "/billing", "/profile"]);
+  });
+
+  it("builds each placement as its own list, a group staying whole inside the list it was placed in", () => {
+    const { main, bottom } = splitSidebarRoutes(routes);
+    const options = { translate: (key: string) => key };
+    expect(buildSidebarNavigationItems(main, options).map((item) => item.id)).toEqual([
+      "/",
+      navGroupItemId("nav.group.operations"),
+    ]);
+    const pinned = buildSidebarNavigationItems(bottom, options);
+    expect(pinned.map((item) => item.id)).toEqual(["/shops", navGroupItemId("nav.group.account")]);
+    expect(pinned[1]!.children!.map((child) => child.id)).toEqual(["/billing", "/profile"]);
+  });
+
+  it("puts a group's footer entries after its pages, and only in the group they were meant for", () => {
+    const footer = [
+      { type: "separator" as const, id: "rule" },
+      { type: "action" as const, id: "help", label: "help" },
+    ];
+    const items = buildSidebarNavigationItems(routes, {
+      translate: (key) => key,
+      groupFooters: { "nav.group.account": footer },
+    });
+    expect(items.find((item) => item.id === navGroupItemId("nav.group.account"))!.children!.map((c) => c.id)).toEqual([
+      "/billing",
+      "/profile",
+      "rule",
+      "help",
+    ]);
+    expect(items.find((item) => item.id === navGroupItemId("nav.group.operations"))!.children!.map((c) => c.id)).toEqual([
+      "/ads",
+    ]);
   });
 });
