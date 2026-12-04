@@ -195,6 +195,9 @@
   width: 20px;
   height: 20px;
   place-items: center;
+  /* Beside a label in running text (a table header, a field label) it centres on the text instead
+     of sitting on the baseline, where a 20px box rides above the words. */
+  vertical-align: middle;
   padding: 0;
   border: 0;
   border-radius: var(--tk-v1-radius-full);
