@@ -42,6 +42,7 @@ import {
   TkWorkspaceTabs,
   type TkHierarchicalNavItem,
 } from "../../components/design-system/index.js";
+import { StructurePatternsLab } from "./StructurePatternsLab.js";
 import "./DesignSystemPage.css";
 
 const TAB_ITEMS = [
@@ -304,6 +305,7 @@ export function DesignSystemPage() {
         <a href="#navigation">04 Navigation</a>
         <a href="#pattern">05 Pattern</a>
         <a href="#rules">06 Rules</a>
+        <a href="#structure">07 Structure</a>
       </nav>
 
       <div className="tk-design-lab-layout">
@@ -943,6 +945,8 @@ export function DesignSystemPage() {
               action={<TkButton variant="secondary">View completed work</TkButton>}
             />
           </section>
+
+          <StructurePatternsLab />
         </div>
       </div>
 

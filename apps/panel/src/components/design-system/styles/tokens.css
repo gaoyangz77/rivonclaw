@@ -99,6 +99,7 @@
   --tk-v1-page-gap: var(--tk-v1-space-4);
   --tk-v1-page-header-block: var(--tk-v1-space-3);
   --tk-v1-page-header-inline: var(--tk-v1-space-4);
+  --tk-v1-page-header-copy-min: 320px;
   --tk-v1-panel-header-block: var(--tk-v1-space-3);
   --tk-v1-panel-header-inline: var(--tk-v1-space-4);
   --tk-v1-panel-body-block: var(--tk-v1-space-4);

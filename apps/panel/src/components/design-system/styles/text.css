@@ -1,0 +1,27 @@
+/* CSS ownership: Design System text roles (TkText). */
+
+.tk-v1-text {
+  margin: 0;
+}
+
+.tk-v1-text-default {
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-text-secondary {
+  color: var(--tk-v1-fg-secondary);
+}
+
+.tk-v1-text-muted {
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-text-body {
+  font-size: var(--tk-v1-type-body);
+  line-height: var(--tk-v1-line-body);
+}
+
+.tk-v1-text-supporting {
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}

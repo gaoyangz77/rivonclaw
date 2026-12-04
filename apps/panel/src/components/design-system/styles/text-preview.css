@@ -1,0 +1,33 @@
+/* CSS ownership: Design System read-only text preview (TkTextPreview). */
+
+.tk-v1-text-preview {
+  max-height: 280px;
+}
+
+.tk-v1-text-preview-sections {
+  display: grid;
+  gap: var(--tk-v1-space-3);
+}
+
+.tk-v1-text-preview-section {
+  display: grid;
+  gap: var(--tk-v1-space-1);
+  min-width: 0;
+}
+
+.tk-v1-text-preview-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--tk-v1-space-2);
+  font-size: var(--tk-v1-type-control);
+  line-height: var(--tk-v1-line-control);
+}
+
+.tk-v1-text-preview-text {
+  margin: 0;
+  color: var(--tk-v1-fg-default);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1,9 +1,16 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { TkAlert, TkButton, TkLoadingState, TkPanel, TkPanelBody } from "../design-system/index.js";
+import {
+  TkAlert,
+  TkButton,
+  TkLoadingState,
+  TkMasterDetail,
+  TkPanel,
+  TkPanelBody,
+  TkSelectableList,
+} from "../design-system/index.js";
 import { useRulesLoad } from "./useSettingGroup.js";
 import type { SettingGroupRegistration } from "./setting-group-registration.js";
-import "./rules.css";
 
 /**
  * The part of a rules page that works on shop settings (ADR-139, ADR-140): the registered setting
@@ -31,18 +38,21 @@ export function SettingGroupBrowser({ groups }: { groups: readonly SettingGroupR
     );
   } else {
     content = (
-      <div className="rules-layout">
-        <TkPanel padding="none" role="navigation" aria-label={t("shopSettings.groupList.title")} className="rules-group-list">
-          <TkPanelBody>
-            <ul className="rules-group-items">
-              {groups.map(({ group, ListItem }) => (
-                <ListItem key={group} selected={group === current?.group} onSelect={() => setSelected(group)} />
-              ))}
-            </ul>
-          </TkPanelBody>
-        </TkPanel>
+      <TkMasterDetail
+        master={
+          <TkPanel padding="none" role="navigation" aria-label={t("shopSettings.groupList.title")}>
+            <TkPanelBody>
+              <TkSelectableList>
+                {groups.map(({ group, ListItem }) => (
+                  <ListItem key={group} selected={group === current?.group} onSelect={() => setSelected(group)} />
+                ))}
+              </TkSelectableList>
+            </TkPanelBody>
+          </TkPanel>
+        }
+      >
         {current && <current.Section key={current.group} />}
-      </div>
+      </TkMasterDetail>
     );
   }
 

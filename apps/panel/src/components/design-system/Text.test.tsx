@@ -1,0 +1,44 @@
+// @vitest-environment jsdom
+
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { TkCluster } from "./Cluster.js";
+import { TkText } from "./Text.js";
+
+afterEach(cleanup);
+
+describe("TkText", () => {
+  it("renders a span by default and a paragraph on request, with the tone as a class", () => {
+    render(
+      <>
+        <TkText tone="muted">hint</TkText>
+        <TkText as="p" tone="secondary" size="supporting" role="status">
+          note
+        </TkText>
+      </>,
+    );
+    const hint = screen.getByText("hint");
+    expect(hint.tagName).toBe("SPAN");
+    expect(hint.className).toContain("tk-v1-text-muted");
+    const note = screen.getByRole("status");
+    expect(note.tagName).toBe("P");
+    expect(note.className).toContain("tk-v1-text-secondary");
+    expect(note.className).toContain("tk-v1-text-supporting");
+  });
+});
+
+describe("TkCluster", () => {
+  it("wraps its items in a flex group with the requested rhythm", () => {
+    render(
+      <TkCluster gap="md" align="start" justify="between" data-testid="cluster">
+        <span>a</span>
+        <span>b</span>
+      </TkCluster>,
+    );
+    const cluster = screen.getByTestId("cluster");
+    expect(cluster.className).toContain("tk-v1-cluster-gap-md");
+    expect(cluster.className).toContain("tk-v1-cluster-align-start");
+    expect(cluster.className).toContain("tk-v1-cluster-justify-between");
+    expect(cluster.children).toHaveLength(2);
+  });
+});

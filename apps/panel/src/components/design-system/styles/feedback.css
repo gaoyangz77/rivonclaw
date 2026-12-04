@@ -137,6 +137,16 @@
   color: var(--tk-v1-fg-secondary);
 }
 
+/* Lists in an alert body: indented, flush with the text, and 8px from what follows. */
+.tk-v1-alert-copy > div > :is(ul, ol) {
+  margin: 0;
+  padding-left: var(--tk-v1-space-5);
+}
+
+.tk-v1-alert-copy > div > :is(ul, ol) + :is(p, div, ul, ol) {
+  margin: var(--tk-v1-space-2) 0 0;
+}
+
 .tk-v1-alert .error-details {
   margin-top: var(--tk-v1-space-2);
 }

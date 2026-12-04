@@ -1,0 +1,43 @@
+/* CSS ownership: Design System item list (TkItemList, TkItemListRow). */
+
+.tk-v1-item-list {
+  display: grid;
+  gap: var(--tk-v1-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tk-v1-item-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+}
+
+.tk-v1-item-list-copy {
+  display: grid;
+  flex: 1;
+  gap: var(--tk-v1-space-1);
+  min-width: 0;
+}
+
+.tk-v1-item-list-title {
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-control);
+  font-weight: 500;
+  line-height: var(--tk-v1-line-control);
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-item-list-description {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-item-list-action {
+  flex: 0 0 auto;
+}

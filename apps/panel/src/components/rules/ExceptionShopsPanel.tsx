@@ -4,6 +4,7 @@ import { GQL } from "@rivonclaw/core";
 import {
   TkBadge,
   TkButton,
+  TkCluster,
   TkConfirmDialog,
   TkEmptyState,
   TkField,
@@ -13,6 +14,7 @@ import {
   TkPanelHeader,
   TkPrivate,
   TkTableFrame,
+  TkText,
   TkToolbar,
 } from "../design-system/index.js";
 import type { SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
@@ -88,9 +90,9 @@ export function ExceptionShopsPanel<TValue>({
           </TkPanelBody>
           {slice.total === 0 ? (
             <TkPanelBody>
-              <p role="status" className="rules-muted">
+              <TkText as="p" tone="muted" role="status">
                 {t("shopSettings.exceptions.noMatch")}
-              </p>
+              </TkText>
             </TkPanelBody>
           ) : (
             <TkTableFrame variant="embedded">
@@ -110,7 +112,11 @@ export function ExceptionShopsPanel<TValue>({
                         <TkPrivate className="tk-v1-table-record-name" sensitive={row.labelSensitive}>
                           {row.label}
                         </TkPrivate>
-                        {row.market && <div className="rules-muted">{row.market}</div>}
+                        {row.market && (
+                          <TkText as="div" tone="muted">
+                            {row.market}
+                          </TkText>
+                        )}
                       </td>
                       <td>
                         <TkBadge tone={row.mode === GQL.ShopSettingSourceMode.Append ? "info" : "neutral"}>
@@ -123,7 +129,7 @@ export function ExceptionShopsPanel<TValue>({
                         ) : null}
                       </td>
                       <td>
-                        <span className="tk-v1-table-truncate rules-content" title={descriptor.describeValue(row.value)}>
+                        <span className="tk-v1-table-truncate tk-v1-table-truncate-wide" title={descriptor.describeValue(row.value)}>
                           {descriptor.describeValue(row.value)}
                         </span>
                       </td>
@@ -140,14 +146,14 @@ export function ExceptionShopsPanel<TValue>({
           )}
           {slice.total > 0 && (
             <TkPanelFooter>
-              <span className="rules-muted">
+              <TkText tone="muted">
                 {t("shopSettings.exceptions.summary", {
                   from: slice.from,
                   to: slice.to,
                   total: slice.total,
                 })}
-              </span>
-              <div className="rules-footer-actions">
+              </TkText>
+              <TkCluster>
                 <TkButton size="sm" disabled={slice.page === 0} onClick={() => setRequestedPage(slice.page - 1)}>
                   {t("shopSettings.exceptions.previous")}
                 </TkButton>
@@ -158,7 +164,7 @@ export function ExceptionShopsPanel<TValue>({
                 >
                   {t("shopSettings.exceptions.next")}
                 </TkButton>
-              </div>
+              </TkCluster>
             </TkPanelFooter>
           )}
         </>

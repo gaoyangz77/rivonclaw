@@ -5,8 +5,11 @@ import {
   TkButton,
   TkField,
   TkFormStack,
+  TkItemList,
+  TkItemListRow,
   TkModal,
   TkPrivate,
+  TkText,
 } from "../design-system/index.js";
 import type { SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
 import { filterRows } from "./rules-utils.js";
@@ -43,7 +46,9 @@ export function AdoptShopDialog<TValue>({
   return (
     <TkModal isOpen onClose={onClose} title={t("shopSettings.adopt.title")} maxWidth={640}>
       <TkFormStack>
-        <p className="rules-muted">{t("shopSettings.adopt.description")}</p>
+        <TkText as="p" tone="muted">
+          {t("shopSettings.adopt.description")}
+        </TkText>
         {errorKey && <TkAlert tone="danger">{t(errorKey)}</TkAlert>}
         {candidates.length === 0 ? (
           <p role="status">{t("shopSettings.adopt.noCandidates")}</p>
@@ -58,28 +63,27 @@ export function AdoptShopDialog<TValue>({
               onChange={(event) => setQuery(event.target.value)}
             />
             {matches.length === 0 && <p role="status">{t("shopSettings.adopt.noMatch")}</p>}
-            <ul className="rules-adopt-list">
+            <TkItemList>
               {shown.map((row) => {
                 const text = descriptor.describeValue(row.value);
                 return (
-                  <li key={row.id} className="rules-adopt-item">
-                    <div className="rules-adopt-copy">
-                      <TkPrivate className="tk-v1-table-record-name" sensitive={row.labelSensitive}>
-                        {row.label}
-                      </TkPrivate>
-                      <span className="rules-muted">
-                        {text.length > EXCERPT_LENGTH ? `${text.slice(0, EXCERPT_LENGTH)}…` : text}
-                      </span>
-                    </div>
-                    <TkButton size="sm" disabled={busy} onClick={() => void onAdopt(row.id)}>
-                      {t("shopSettings.adopt.use")}
-                    </TkButton>
-                  </li>
+                  <TkItemListRow
+                    key={row.id}
+                    title={<TkPrivate sensitive={row.labelSensitive}>{row.label}</TkPrivate>}
+                    description={text.length > EXCERPT_LENGTH ? `${text.slice(0, EXCERPT_LENGTH)}…` : text}
+                    action={
+                      <TkButton size="sm" disabled={busy} onClick={() => void onAdopt(row.id)}>
+                        {t("shopSettings.adopt.use")}
+                      </TkButton>
+                    }
+                  />
                 );
               })}
-            </ul>
+            </TkItemList>
             {matches.length > shown.length && (
-              <p className="rules-muted">{t("shopSettings.adopt.more", { count: shown.length })}</p>
+              <TkText as="p" tone="muted">
+                {t("shopSettings.adopt.more", { count: shown.length })}
+              </TkText>
             )}
           </>
         )}

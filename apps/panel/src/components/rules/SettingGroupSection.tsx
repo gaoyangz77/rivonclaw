@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { TkAlert } from "../design-system/index.js";
+import { TkAlert, TkFormStack } from "../design-system/index.js";
 import type { SettingGroupDescriptor } from "./rules-types.js";
 import { useSettingGroup } from "./useSettingGroup.js";
 import { AccountSettingPanel } from "./AccountSettingPanel.js";
@@ -30,7 +30,7 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
   const dialogOpen = adopting || changingRow !== undefined;
 
   return (
-    <div className="rules-section">
+    <TkFormStack>
       {!dialogOpen && state.errorKey && <TkAlert tone="danger">{t(state.errorKey)}</TkAlert>}
       {!dialogOpen && state.notice && (
         <TkAlert tone="success">{t(state.notice.key, { count: state.notice.count })}</TkAlert>
@@ -92,7 +92,7 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
           onClose={() => setChangingShopId(null)}
         />
       )}
-    </div>
+    </TkFormStack>
   );
 }
 

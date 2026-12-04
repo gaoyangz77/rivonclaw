@@ -1,0 +1,58 @@
+/* CSS ownership: Design System choice cards (TkChoiceCards). */
+
+.tk-v1-choice-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--tk-v1-space-2);
+}
+
+.tk-v1-choice-card {
+  display: grid;
+  gap: var(--tk-v1-space-1);
+  align-content: start;
+  min-width: 0;
+  padding: var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-4);
+  outline: 0;
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-default);
+  font-family: var(--tk-v1-font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--tk-v1-fast),
+    border-color var(--tk-v1-fast),
+    box-shadow var(--tk-v1-fast);
+}
+
+.tk-v1-choice-card:hover:not(:disabled):not(.tk-v1-choice-card-selected) {
+  border-color: var(--tk-v1-border-strong);
+}
+
+.tk-v1-choice-card-selected {
+  border-color: var(--tk-v1-accent);
+  background: var(--tk-v1-accent-soft);
+}
+
+.tk-v1-choice-card:focus-visible {
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-choice-card:disabled {
+  border-color: var(--tk-v1-border-subtle);
+  color: var(--tk-v1-fg-disabled);
+  cursor: not-allowed;
+}
+
+.tk-v1-choice-card-title {
+  font-size: var(--tk-v1-type-control);
+  font-weight: 600;
+  line-height: var(--tk-v1-line-control);
+}
+
+.tk-v1-choice-card-description {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}

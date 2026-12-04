@@ -4,10 +4,12 @@ import { GQL } from "@rivonclaw/core";
 import {
   TkAlert,
   TkButton,
+  TkChoiceCards,
   TkFormStack,
   TkModal,
-  TkPanel,
-  TkPanelBody,
+  TkText,
+  TkTextArea,
+  TkTextPreview,
 } from "../design-system/index.js";
 import type { SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
 import { previewSections } from "./rules-utils.js";
@@ -52,59 +54,44 @@ export function ShopSourceDialog<TValue>({
       maxWidth={720}
     >
       <TkFormStack>
-        {row.market && <p className="rules-muted">{t("shopSettings.dialog.market", { market: row.market })}</p>}
-        {errorKey && <TkAlert tone="danger">{t(errorKey)}</TkAlert>}
-        <div className="rules-choice-grid" role="radiogroup" aria-label={t("shopSettings.dialog.source")}>
-          {descriptor.modes.map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={mode === value}
-              className={`rules-choice${mode === value ? " is-selected" : ""}`}
-              onClick={() => setMode(value)}
-            >
-              <strong>{t(`shopSettings.modes.${value}`)}</strong>
-              <span className="rules-muted">{t(`shopSettings.modeHint.${value}`)}</span>
-            </button>
-          ))}
-        </div>
-        {appending && (
-          <div className="rules-field">
-            <label className="tk-v1-label" htmlFor="rules-addition">
-              {t("shopSettings.dialog.addition")}
-            </label>
-            <textarea
-              id="rules-addition"
-              className="input-full rules-textarea"
-              value={addition}
-              onChange={(event) => setAddition(event.target.value)}
-              rows={5}
-              disabled={busy}
-            />
-          </div>
+        {row.market && (
+          <TkText as="p" tone="muted">
+            {t("shopSettings.dialog.market", { market: row.market })}
+          </TkText>
         )}
-        <div className="rules-field">
-          <span className="tk-v1-label">{t("shopSettings.dialog.preview")}</span>
-          <TkPanel variant="subtle" padding="none" className="rules-preview">
-            <TkPanelBody scroll>
-              {sections.map((section) => (
-                <div key={section.kind} className="rules-preview-section">
-                  <div className="rules-preview-label">
-                    <strong>{t(`shopSettings.dialog.sections.${section.kind}`)}</strong>
-                    {section.kind === "platform" && (
-                      <span className="rules-muted">{t("shopSettings.dialog.sections.platformHint")}</span>
-                    )}
-                  </div>
-                  <pre className="rules-preview-text" data-testid={`rules-preview-${section.kind}`}>
-                    {section.text || "—"}
-                  </pre>
-                </div>
-              ))}
-            </TkPanelBody>
-          </TkPanel>
-        </div>
-        <p className="rules-muted">{t("shopSettings.dialog.footerHint")}</p>
+        {errorKey && <TkAlert tone="danger">{t(errorKey)}</TkAlert>}
+        <TkChoiceCards
+          label={t("shopSettings.dialog.source")}
+          value={mode}
+          onChange={setMode}
+          options={descriptor.modes.map((value) => ({
+            value,
+            title: t(`shopSettings.modes.${value}`),
+            description: t(`shopSettings.modeHint.${value}`),
+          }))}
+        />
+        {appending && (
+          <TkTextArea
+            label={t("shopSettings.dialog.addition")}
+            value={addition}
+            onChange={(event) => setAddition(event.target.value)}
+            rows={5}
+            disabled={busy}
+          />
+        )}
+        <TkTextPreview
+          label={t("shopSettings.dialog.preview")}
+          sections={sections.map((section) => ({
+            id: section.kind,
+            label: t(`shopSettings.dialog.sections.${section.kind}`),
+            hint: section.kind === "platform" ? t("shopSettings.dialog.sections.platformHint") : undefined,
+            text: section.text,
+            textTestId: `rules-preview-${section.kind}`,
+          }))}
+        />
+        <TkText as="p" tone="muted">
+          {t("shopSettings.dialog.footerHint")}
+        </TkText>
       </TkFormStack>
       <div className="tk-v1-modal-actions">
         <TkButton disabled={busy} onClick={onClose}>

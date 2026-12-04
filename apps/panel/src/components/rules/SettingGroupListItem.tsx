@@ -1,6 +1,7 @@
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import type { SettingGroupDescriptor } from "./rules-types.js";
+import { TkSelectableListItem } from "../design-system/index.js";
 import { useSettingGroupData } from "./useSettingGroup.js";
 
 interface SettingGroupListItemProps<TValue> {
@@ -20,24 +21,19 @@ function SettingGroupListItemImpl<TValue>({
   const stem = `shopSettings.groups.${descriptor.id}`;
 
   return (
-    <li>
-      <button
-        type="button"
-        className={`rules-group-item${selected ? " is-selected" : ""}`}
-        aria-current={selected ? "true" : undefined}
-        onClick={onSelect}
-      >
-        <strong>{t(`${stem}.title`)}</strong>
-        <span className="rules-muted">
-          {account
-            ? t("shopSettings.groupList.withAccount", {
-                following: tally.following,
-                exceptions: tally.exceptions,
-              })
-            : t("shopSettings.groupList.withoutAccount")}
-        </span>
-      </button>
-    </li>
+    <TkSelectableListItem
+      title={t(`${stem}.title`)}
+      description={
+        account
+          ? t("shopSettings.groupList.withAccount", {
+              following: tally.following,
+              exceptions: tally.exceptions,
+            })
+          : t("shopSettings.groupList.withoutAccount")
+      }
+      selected={selected}
+      onSelect={onSelect}
+    />
   );
 }
 

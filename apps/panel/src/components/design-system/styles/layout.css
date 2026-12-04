@@ -105,7 +105,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--tk-v1-space-4);
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-4);
   min-height: 60px;
   margin: 0;
   overflow: hidden;
@@ -118,6 +119,7 @@
 
 .tk-v1-page-header-copy {
   display: grid;
+  flex: 1 1 var(--tk-v1-page-header-copy-min);
   gap: 2px;
   min-width: 0;
 }
@@ -150,11 +152,15 @@
   line-height: var(--tk-v1-line-supporting);
 }
 
+/* The copy keeps at least --tk-v1-page-header-copy-min, so a header with many actions wraps the
+   actions below the title (trailing-aligned) instead of squeezing the title into a narrow column. */
 .tk-v1-page-actions {
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
+  margin-left: auto;
   gap: var(--tk-v1-space-2);
   min-width: 0;
   padding: 0;
@@ -468,6 +474,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The one wide text column of a table (a prompt excerpt, a description): a longer line
+   before the ellipsis, still one line. */
+.tk-v1-table-truncate.tk-v1-table-truncate-wide {
+  max-width: 48ch;
 }
 
 .tk-v1-table-record-name {

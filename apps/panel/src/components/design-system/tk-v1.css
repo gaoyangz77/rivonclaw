@@ -9,4 +9,12 @@
 @import "./styles/sections.css";
 @import "./styles/feedback.css";
 @import "./styles/overlays.css";
+@import "./styles/text.css";
+@import "./styles/cluster.css";
+@import "./styles/master-detail.css";
+@import "./styles/selectable-list.css";
+@import "./styles/item-list.css";
+@import "./styles/choice-cards.css";
+@import "./styles/textarea.css";
+@import "./styles/text-preview.css";
 @import "./styles/privacy.css";

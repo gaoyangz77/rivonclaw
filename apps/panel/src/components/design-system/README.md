@@ -497,6 +497,62 @@ Feature-specific states may add domain content, but pages must not recreate the 
 loading states expose polite status; empty states use copy and a restrained signal mark rather
 than decorative illustration.
 
+### 6.10 Choice cards
+
+`TkChoiceCards` is a mutually exclusive choice whose options need a sentence of explanation: a
+title and one line of description per card. It is a `radiogroup` named by `label`; the selected
+card (or the first enabled one when nothing is selected) is the single tab stop, and arrow keys,
+Home and End move and select, as in `TkSegmented`. Columns follow the available width
+(`auto-fit`, 160px minimum), so three options stack on a narrow dialog without a media query.
+Use `TkSegmented` for short mode labels and `TkChoiceSelect` for long option lists; never build
+cards from `role="radio"` buttons in a feature.
+
+### 6.11 Selectable list and master-detail
+
+`TkMasterDetail` owns the geometry of a narrow master column beside a wide detail column; they
+stack (master first) at 900px. The master slot brings its own surface and landmark: a
+`TkPanel role="navigation" aria-label` holding a `TkSelectableList`. A `TkSelectableListItem`
+(title, status line, `selected`, `onSelect`) is a real button inside an `li`; the current row
+carries `aria-current="true"`. This is the navigation-list pattern, not a listbox: the rows swap a
+detail region instead of setting a form value, and each row stays a normal tab stop. A list
+whose rows each carry their own action (pick, open) is `TkItemList` / `TkItemListRow` (title,
+secondary line, trailing `action`), not a selectable list.
+
+### 6.12 Multi-line field
+
+`TkTextArea` follows the `TkField` contract: programmatic label (`hideLabel` keeps the name
+without the row), hint or error in the support row, `aria-invalid`. The text is controlled so the
+optional counter (`showCount` with `maxLength`, rendered as `length / max` in the corner) cannot
+disagree with the field; the counter is part of the field's `aria-describedby`, not a live region.
+The field owns its border, focus ring and 160px minimum height; the legacy field bridge excludes
+`.tk-v1-textarea`.
+
+### 6.13 Text preview
+
+`TkTextPreview` shows read-only text in labelled blocks inside one bounded, scrolling subtle
+panel (for example, what an AI will receive). It is a `group` named by `label`; each section has a
+label, an optional muted hint and its text in a `pre` that keeps line breaks and wraps long words.
+An empty section shows `emptyText` (default "—") so a missing part is visible rather than absent.
+
+### 6.14 Text, cluster and the actionable badge
+
+`TkText` gives a run of text a semantic role (`default`, `secondary`, `muted`, optional
+`supporting` size) and, as `as="p"`, owns its margin: it never inherits the legacy 16px paragraph
+margin. `TkCluster` is a wrapping horizontal group (gap `sm`/`md`, `align`, `justify`) for buttons,
+badges, or badges followed by a hint; it carries no surface. A status line is therefore
+`TkCluster` + `TkBadge` + `TkText tone="muted"`. A badge that opens details is `TkBadge onClick`:
+the badge itself renders as the button (`tk-v1-badge-action`), one focus target, with
+`aria-expanded` / `aria-haspopup` saying what it opens; without `onClick` it is a `span`.
+A table's one wide text column adds `.tk-v1-table-truncate-wide` (48ch instead of 32ch) to
+`.tk-v1-table-truncate`. Lists inside a `TkAlert` body are indented and sit 8px from what follows.
+
+### 6.15 Page header wrapping
+
+`TkPageHeader` never squeezes its title to make room for actions. The copy keeps at least
+`--tk-v1-page-header-copy-min` (320px); when the actions do not fit beside it they wrap below and
+stay trailing-aligned, and the actions themselves wrap when they are wider than the header. At
+compact width the header stacks as before.
+
 ## 7. AI interaction patterns
 
 AI state is expressed with a signal system rather than sparkles.
@@ -588,6 +644,7 @@ contract and resolved in the library first.
 | Affiliate attention workbench                 | Approved | Reference archetype for operational pages        |
 | Affiliate shared business-page frame          | Adopted  | Preserve domain-specific dense composites        |
 | Commerce operations                           | Adopted  | Representative Light/Dark visual regression      |
+| Choice cards, selectable list, master-detail, text area and preview, cluster, text | Adopted | Features compose these; no feature-local clones |
 | Remaining product families                    | Adopted  | Continue replacing nonstructural legacy controls |
 
 The chat session tab bar remains an intentional composite exception: it manages closable,

@@ -7,6 +7,7 @@ import {
   type HTMLAttributes,
   type InputHTMLAttributes,
   type KeyboardEvent,
+  type MouseEventHandler,
   type ReactNode,
   type Ref,
   type SelectHTMLAttributes,
@@ -537,21 +538,43 @@ export function TkComposer({
 
 export type TkBadgeTone = "neutral" | "info" | "success" | "warning" | "danger" | "accent";
 
+export interface TkBadgeProps extends Pick<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "aria-controls" | "aria-expanded" | "aria-haspopup" | "aria-pressed" | "disabled" | "title"
+> {
+  tone?: TkBadgeTone;
+  dot?: boolean;
+  children: ReactNode;
+  /**
+   * Makes the badge a button that opens its details. The badge itself is the control, so pair it
+   * with `aria-expanded` (or `aria-haspopup`) to say what it opens. Without it the badge is a
+   * non-interactive `span`; the interactive props are ignored in that case.
+   */
+  onClick?: MouseEventHandler<HTMLButtonElement>;
+}
+
 export function TkBadge({
   tone = "neutral",
   dot = false,
   children,
-}: {
-  tone?: TkBadgeTone;
-  dot?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <span className={cx("tk-v1-badge", `tk-v1-badge-${tone}`)}>
+  onClick,
+  ...buttonProps
+}: TkBadgeProps) {
+  const className = cx("tk-v1-badge", `tk-v1-badge-${tone}`, onClick && "tk-v1-badge-action");
+  const content = (
+    <>
       {dot && <span className="tk-v1-badge-dot" aria-hidden="true" />}
       {children}
-    </span>
+    </>
   );
+  if (onClick) {
+    return (
+      <button type="button" className={className} onClick={onClick} {...buttonProps}>
+        {content}
+      </button>
+    );
+  }
+  return <span className={className}>{content}</span>;
 }
 
 export interface TkFieldProps extends Omit<

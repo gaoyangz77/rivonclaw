@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { TkTextArea } from "../../../components/design-system/index.js";
 import { CsRuleTemplateBuilder } from "../../../components/ecommerce/CsRuleTemplateBuilder.js";
 import type { SettingEditorProps } from "../../../components/rules/rules-types.js";
 
@@ -9,20 +10,16 @@ export const BUSINESS_PROMPT_MAX_LENGTH = 10_000;
 export function BusinessPromptEditor({ value, onChange, disabled }: SettingEditorProps<string>) {
   const { t } = useTranslation();
   return (
-    <div className="rules-prompt-field">
-      <textarea
-        className="input-full rules-textarea"
-        aria-label={t("shopSettings.groups.csBusinessPrompt.editorLabel")}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        rows={15}
-        maxLength={BUSINESS_PROMPT_MAX_LENGTH}
-        disabled={disabled}
-      />
-      <span className="rules-charcount">
-        {value.length} / {BUSINESS_PROMPT_MAX_LENGTH}
-      </span>
-    </div>
+    <TkTextArea
+      label={t("shopSettings.groups.csBusinessPrompt.editorLabel")}
+      hideLabel
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      rows={15}
+      maxLength={BUSINESS_PROMPT_MAX_LENGTH}
+      showCount
+      disabled={disabled}
+    />
   );
 }
 

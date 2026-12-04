@@ -7,6 +7,7 @@ import {
   TkButton,
   TkComposer,
   TkAlert,
+  TkBadge,
   TkChoiceSelect,
   TkField,
   TkFormGroup,
@@ -479,5 +480,28 @@ describe("design-system primitives", () => {
     expect(screen.getByRole("heading", { name: "Nothing here yet" })).toBeTruthy();
     expect(screen.getByRole("status").textContent).toContain("Loading records");
     expect(screen.getByRole("status").className).toContain("tk-v1-loading-state-inline");
+  });
+
+  it("renders a badge as a plain span unless it is given a click handler", () => {
+    render(<TkBadge tone="success">Following</TkBadge>);
+    const badge = screen.getByText("Following");
+    expect(badge.tagName).toBe("SPAN");
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("renders an interactive badge as one button that carries its expanded state", () => {
+    const onClick = vi.fn();
+    render(
+      <TkBadge tone="warning" aria-expanded={false} onClick={onClick}>
+        2 failed
+      </TkBadge>,
+    );
+    const badge = screen.getByRole("button", { name: "2 failed" });
+    expect(badge.className).toContain("tk-v1-badge-warning");
+    expect(badge.className).toContain("tk-v1-badge-action");
+    expect(badge.getAttribute("aria-expanded")).toBe("false");
+    expect(badge.getAttribute("type")).toBe("button");
+    fireEvent.click(badge);
+    expect(onClick).toHaveBeenCalledTimes(1);
   });
 });

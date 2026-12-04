@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { TkAlert, TkBadge, TkPrivate } from "../design-system/index.js";
+import { TkAlert, TkBadge, TkCluster, TkFormStack, TkPrivate, TkText } from "../design-system/index.js";
 import type { ShopSettingRow } from "./rules-types.js";
 import type { SourceTally } from "./rules-utils.js";
 
@@ -22,8 +22,8 @@ export function ShopSettingStatus({ tally, failedRows }: ShopSettingStatusProps)
   const named = failedRows.slice(0, NAMED_FAILED_SHOPS);
 
   return (
-    <div className="rules-status">
-      <div className="rules-status-line">
+    <TkFormStack gap="sm">
+      <TkCluster>
         <TkBadge tone="success">{t("shopSettings.status.following", { count: tally.following })}</TkBadge>
         {tally.pending > 0 && (
           <TkBadge tone="info" dot>
@@ -31,25 +31,24 @@ export function ShopSettingStatus({ tally, failedRows }: ShopSettingStatusProps)
           </TkBadge>
         )}
         {tally.failed > 0 && (
-          <button
-            type="button"
-            className="rules-chip-button"
+          <TkBadge
+            tone="warning"
             aria-expanded={showFailures}
             onClick={() => setShowFailures((open) => !open)}
           >
-            <TkBadge tone="warning">{t("shopSettings.status.failed", { count: tally.failed })}</TkBadge>
-          </button>
+            {t("shopSettings.status.failed", { count: tally.failed })}
+          </TkBadge>
         )}
-        <span className="rules-muted">{t("shopSettings.status.hint")}</span>
-      </div>
+        <TkText tone="muted">{t("shopSettings.status.hint")}</TkText>
+      </TkCluster>
       {tally.failed > 0 && showFailures && (
         <TkAlert tone="warning" title={t("shopSettings.status.failedTitle")}>
-          <ul className="rules-failure-list">
+          <ul>
             {tally.failedByCode.map(({ code, count }) => (
               <li key={code}>{t(`shopSettings.failure.${code}`, { count })}</li>
             ))}
           </ul>
-          <p className="rules-failure-shops">
+          <p>
             {named.map((row, index) => (
               <span key={row.id}>
                 {index > 0 && ", "}
@@ -61,6 +60,6 @@ export function ShopSettingStatus({ tally, failedRows }: ShopSettingStatusProps)
           </p>
         </TkAlert>
       )}
-    </div>
+    </TkFormStack>
   );
 }

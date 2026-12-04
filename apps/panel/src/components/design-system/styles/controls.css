@@ -126,7 +126,7 @@
       ):not([type="hidden"]),
     textarea,
     select
-  ):not(.tk-v1-input):not(.tk-v1-composer-input):not(.tk-v1-inline-input):not(
+  ):not(.tk-v1-input):not(.tk-v1-composer-input):not(.tk-v1-inline-input):not(.tk-v1-textarea):not(
     .custom-select-search
   ) {
   border-color: var(--tk-v1-border-default);
@@ -146,7 +146,7 @@
       ):not([type="hidden"]),
     textarea,
     select
-  ):not(.tk-v1-input):not(.tk-v1-composer-input):not(.tk-v1-inline-input):not(
+  ):not(.tk-v1-input):not(.tk-v1-composer-input):not(.tk-v1-inline-input):not(.tk-v1-textarea):not(
     .custom-select-search
   ):focus-visible {
   border-color: var(--tk-v1-accent);
@@ -215,6 +215,10 @@
     align-items: flex-start;
     min-height: 0;
     flex-direction: column;
+  }
+
+  .tk-v1-page-header-copy {
+    flex: 0 0 auto;
   }
 
   .tk-v1-page-actions {
@@ -567,6 +571,30 @@
   border-color: transparent;
   background: var(--_tk-badge-bg);
   color: var(--_tk-badge-color);
+}
+
+/* A badge that opens details: the badge itself is the button, so there is one focus target. */
+button.tk-v1-badge-action {
+  appearance: none;
+  margin: 0;
+  cursor: pointer;
+  transition:
+    border-color var(--tk-v1-fast),
+    box-shadow var(--tk-v1-fast);
+}
+
+button.tk-v1-badge-action:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--_tk-badge-color) 40%, transparent);
+}
+
+button.tk-v1-badge-action:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+button.tk-v1-badge-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .tk-v1-badge-dot {

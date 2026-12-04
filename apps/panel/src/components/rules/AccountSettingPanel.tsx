@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   TkButton,
+  TkCluster,
+  TkFormStack,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
@@ -83,16 +85,16 @@ export function AccountSettingPanel<TValue>({
       />
       <TkPanelBody>
         {!editing ? (
-          <div className="rules-start">
+          <TkCluster>
             <TkButton variant="primary" disabled={busy} onClick={() => setComposing(true)}>
               {t("shopSettings.account.write")}
             </TkButton>
             <TkButton disabled={busy} onClick={onAdopt}>
               {t("shopSettings.account.adopt")}
             </TkButton>
-          </div>
+          </TkCluster>
         ) : (
-          <div className="rules-account-body">
+          <TkFormStack gap="sm">
             {TemplateBuilder && templateOpen && (
               <TemplateBuilder
                 onApply={(value) => {
@@ -105,7 +107,7 @@ export function AccountSettingPanel<TValue>({
             {account && (
               <ShopSettingStatus tally={tally} failedRows={rows.filter((row) => isFailed(row))} />
             )}
-          </div>
+          </TkFormStack>
         )}
       </TkPanelBody>
     </TkPanel>
