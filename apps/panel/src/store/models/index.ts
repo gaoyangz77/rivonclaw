@@ -10,3 +10,4 @@ export { InventoryGoodModel } from "./InventoryGoodModel.js";
 export { ProviderKeyModel } from "@rivonclaw/core/models";
 export { ChannelAccountModel } from "./ChannelAccountModel.js";
 export { ChannelManagerModel } from "./ChannelManagerModel.js";
+export { CopilotPlanModel } from "./CopilotPlanModel.js";

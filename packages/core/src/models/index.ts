@@ -44,6 +44,21 @@ export type {
   ShopBillingStatus,
 } from "./Subscription.js";
 export {
+  CopilotAccountCouponModel,
+  CopilotCreditCategoryUsageModel,
+  CopilotCreditStatusModel,
+  CopilotPlanCatalogEntryModel,
+  CopilotPlanQuoteModel,
+  CopilotPlanStatusModel,
+  CopilotPlanSummaryModel,
+  CopilotSubAccountStatusModel,
+} from "./CopilotPlan.js";
+export type {
+  CopilotPlanCatalogEntry,
+  CopilotPlanQuote,
+  CopilotPlanStatus,
+} from "./CopilotPlan.js";
+export {
   ProviderKeyModel,
   ProviderKeyUsageModel,
   ProviderKeyUsageWindowModel,

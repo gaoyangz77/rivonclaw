@@ -1,30 +1,30 @@
-import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
-import { AccountBillingSection } from "../../components/billing/AccountBillingSection.js";
-import { TkPageFrame, TkPageHeader, TkPanel } from "../../components/design-system/index.js";
+import {
+  TkAlert,
+  TkLoadingState,
+  TkPageFrame,
+  TkPageHeader,
+  TkPanel,
+} from "../../components/design-system/index.js";
+import { CopilotPlanBillingBody } from "./components/CopilotPlanBillingBody.js";
+import { LegacyBillingBody } from "./components/LegacyBillingBody.js";
+import { useCopilotPlanStatus } from "./hooks/useCopilotPlanStatus.js";
 
+/**
+ * Billing. Which page it is follows the backend's switch (`copilotPlanStatus.enabled`): credit
+ * plans on shows plan and credits (ADR-136); off keeps today's token-window billing. While the
+ * switch is unknown the page waits; if it cannot be read the page says so and keeps today's
+ * billing, which is what an account without credit plans sees.
+ */
 export const BillingPage = observer(function BillingPage() {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
   const user = entityStore.currentUser;
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
-
-  useEffect(() => {
-    if (!user) return;
-    entityStore.refreshBilling().catch(() => {});
-    entityStore.refreshPlanDefinitions().catch(() => {});
-    entityStore.readPayments().catch(() => {});
-    function onVisibilityChange() {
-      if (document.visibilityState === "visible") {
-        entityStore.refreshBilling().catch(() => {});
-        entityStore.readPayments().catch(() => {});
-      }
-    }
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () => document.removeEventListener("visibilitychange", onVisibilityChange);
-  }, [entityStore, user]);
+  const { error } = useCopilotPlanStatus(user?.userId ?? null);
+  const enabled = entityStore.copilotPlan.enabled;
 
   if (authChecking) {
     return (
@@ -47,10 +47,17 @@ export const BillingPage = observer(function BillingPage() {
     );
   }
 
+  const pending = enabled === null && !error;
   return (
     <TkPageFrame className="billing-page" data-tutorial-id="billing-page">
-      <TkPageHeader title={t("nav.billing")} />
-      <AccountBillingSection />
+      <TkPageHeader
+        title={t("nav.billing")}
+        description={enabled ? t("copilotPlan.description") : undefined}
+      />
+      {error && <TkAlert tone="danger">{t("copilotPlan.loadFailed", { message: error })}</TkAlert>}
+      {pending && <TkLoadingState label={t("copilotPlan.loading")} />}
+      {enabled === true && <CopilotPlanBillingBody />}
+      {enabled !== true && !pending && <LegacyBillingBody />}
     </TkPageFrame>
   );
 });

@@ -3,7 +3,11 @@ import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { hostSupports } from "../../host/index.js";
-import { isUsingCloudLlm, resolveCloudLlmQuotaBannerState } from "../../lib/cloud-llm-quota-banner.js";
+import {
+  isUsingCloudLlm,
+  resolveCloudLlmQuotaBannerState,
+  resolveCopilotCreditsBannerState,
+} from "../../lib/cloud-llm-quota-banner.js";
 
 interface CloudLlmQuotaBannerProps {
   onNavigate: (path: string) => void;
@@ -19,11 +23,15 @@ export const CloudLlmQuotaBanner = observer(function CloudLlmQuotaBanner({
   // Without Desktop's key store (web host) every run is on the cloud model.
   const cloudOnly = !hostSupports("localLlmUsage");
   const usingCloudLlm = cloudOnly || isUsingCloudLlm(entityStore.providerKeys);
-  const banner = resolveCloudLlmQuotaBannerState(
-    entityStore.providerKeys,
-    entityStore.billingOverview,
-    cloudOnly,
-  );
+  // With credit plans on, the month's credits are the quota; otherwise the token windows are.
+  const creditPlans = entityStore.copilotPlan.enabled === true;
+  const banner = creditPlans
+    ? resolveCopilotCreditsBannerState(
+        entityStore.providerKeys,
+        entityStore.copilotPlan.accountStatus,
+        cloudOnly,
+      )
+    : resolveCloudLlmQuotaBannerState(entityStore.providerKeys, entityStore.billingOverview, cloudOnly);
 
   useEffect(() => {
     if (!user || authChecking || !usingCloudLlm) return;
@@ -31,8 +39,14 @@ export const CloudLlmQuotaBanner = observer(function CloudLlmQuotaBanner({
     let cancelled = false;
     function refreshBilling() {
       if (cancelled || document.visibilityState === "hidden") return;
-      // Quota only: the full overview (every shop) is refreshed by the billing pages.
-      entityStore.refreshAccountLlmBilling().catch(() => {});
+      // Quota only: the full overview (every shop) is refreshed by the billing pages. The plan
+      // status says which quota applies; the token-window quota is read only without credit plans.
+      entityStore.copilotPlan
+        .refreshStatus()
+        .then(() =>
+          entityStore.copilotPlan.enabled === true ? undefined : entityStore.refreshAccountLlmBilling(),
+        )
+        .catch(() => {});
     }
     function onVisibilityChange() {
       if (document.visibilityState === "visible") refreshBilling();
@@ -50,29 +64,26 @@ export const CloudLlmQuotaBanner = observer(function CloudLlmQuotaBanner({
 
   if (!banner) return null;
 
+  const openKey = creditPlans ? "copilotPlan.banner.open" : "billing.openBilling";
+  const exhausted = banner.severity === "error";
+  const titleKey = creditPlans
+    ? exhausted ? "copilotPlan.banner.exhaustedTitle" : "copilotPlan.banner.lowTitle"
+    : exhausted ? "billing.cloudQuotaExhaustedTitle" : "billing.cloudQuotaLowTitle";
+  const bodyKey = creditPlans
+    ? exhausted ? "copilotPlan.banner.exhaustedBody" : "copilotPlan.banner.lowBody"
+    : exhausted ? "billing.cloudQuotaExhaustedBody" : "billing.cloudQuotaLowBody";
+
   return (
     <div className={`quota-banner quota-banner-${banner.severity}`} role="alert">
-      <span className="quota-banner-title">
-        {t(
-          banner.severity === "error"
-            ? "billing.cloudQuotaExhaustedTitle"
-            : "billing.cloudQuotaLowTitle",
-        )}
-      </span>
-      <span>
-        {t(
-          banner.severity === "error"
-            ? "billing.cloudQuotaExhaustedBody"
-            : "billing.cloudQuotaLowBody",
-        )}
-      </span>
+      <span className="quota-banner-title">{t(titleKey)}</span>
+      <span>{t(bodyKey)}</span>
       <span className="quota-banner-actions">
         <button
           type="button"
           className="quota-banner-action"
           onClick={() => onNavigate("/account/billing")}
         >
-          {t("billing.openBilling")}
+          {t(openKey)}
         </button>
       </span>
     </div>

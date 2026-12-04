@@ -34,6 +34,7 @@ import {
   ProviderKeyModel,
   ChannelAccountModel,
   ChannelManagerModel,
+  CopilotPlanModel,
 } from "./models/index.js";
 import { PaymentModel } from "@rivonclaw/core/models";
 import { EcommerceInventoryModel } from "./models/EcommerceInventoryModel.js";
@@ -56,6 +57,8 @@ import {
   ADS_STORE_ACCESSES_QUERY,
   INITIATE_TIKTOK_ADS_OAUTH_MUTATION,
 } from "../api/ads-queries.js";
+import { START_COPILOT_PLAN_CHECKOUT_MUTATION } from "../api/copilot-plan-queries.js";
+import type { CopilotInterval } from "../lib/copilot-plan.js";
 import {
   ACCOUNT_LLM_BILLING_QUERY,
   BILLING_OVERVIEW_QUERY,
@@ -214,6 +217,7 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
   providerKeys: types.optional(types.array(ProviderKeyModel), []),
   channelAccounts: types.optional(types.array(ChannelAccountModel), []),
   channelManager: types.optional(ChannelManagerModel, {}),
+  copilotPlan: types.optional(CopilotPlanModel, {}),
   ecommerceInventory: types.optional(EcommerceInventoryModel, {}),
   ecommerceAfterSale: types.optional(EcommerceAfterSaleModel, {}),
   ecommerceBadReview: types.optional(EcommerceBadReviewModel, {}),
@@ -505,6 +509,7 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
         // Called when auth-expired event fires (401 from API)
         // Desktop will have already cleared the user via SSE, but clear locally for safety
         (self as any).currentUser = null;
+        self.copilotPlan.clear();
         self.affiliateMlInsightRows.clear();
         self.affiliateMlInsightsLoading = false;
         self.affiliateMlInsightsError = null;
@@ -737,7 +742,38 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
             variables: {},
             fetchPolicy: "network-only",
           }),
+          // A credit plan payment changes the plan and the month's allowance.
+          self.copilotPlan.enabled ? self.copilotPlan.refreshStatus() : undefined,
         ]);
+      }),
+
+      /**
+       * Pay for a Copilot credit plan (ADR-136): the backend prices it (START, RENEWAL or UPGRADE)
+       * and answers with the Lakala payment whose QR code the pending-payment modal shows. Shares
+       * the checkout state with the other billing payments, so the same modal, polling and
+       * `refreshBillingAfterPayment` follow-up apply.
+       */
+      startCopilotPlanCheckout: flow(function* (planId: string, interval: CopilotInterval) {
+        self.paymentInFlight = true;
+        self.activeCheckout = null;
+        self.checkoutScopeId = null;
+        self.checkoutError = null;
+        self.checkoutNotice = null;
+        try {
+          const result = yield client().mutate({
+            mutation: START_COPILOT_PLAN_CHECKOUT_MUTATION,
+            variables: { planId, interval },
+          });
+          const payment = result.data?.startCopilotPlanCheckout;
+          if (!payment) throw new Error("startCopilotPlanCheckout returned no payment");
+          self.activeCheckout = stripTypename(payment);
+          self.checkoutScopeId = payment.billingScopeId ?? null;
+        } catch (err) {
+          self.checkoutError = err instanceof Error ? err.message : String(err);
+          throw err;
+        } finally {
+          self.paymentInFlight = false;
+        }
       }),
 
       startBillingSubscription: flow(function* (input: {
@@ -908,6 +944,7 @@ interface PanelEntityOverrides {
   readonly paymentInFlight: boolean;
   readonly checkoutError: string | null;
   readonly checkoutNotice: string | null;
+  readonly copilotPlan: Instance<typeof CopilotPlanModel>;
   readonly affiliateMlInsightRows: Instance<typeof AffiliateMlInsightRowModel>[];
   readonly affiliateMlInsightsLoading: boolean;
   readonly affiliateMlInsightsError: string | null;
@@ -933,6 +970,7 @@ interface PanelEntityOverrides {
     cancelUrl?: string;
   }): Promise<{ action: string; payment?: Instance<typeof PaymentModel> | null } | null>;
   refreshBillingAfterPayment(): Promise<void>;
+  startCopilotPlanCheckout(planId: string, interval: CopilotInterval): Promise<void>;
   cancelBillingSubscriptionAtPeriodEnd(input: {
     product: string;
     scopeType: string;
