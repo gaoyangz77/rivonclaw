@@ -17,7 +17,8 @@ import {
 } from "./components/icons.js";
 import type { HostCapability } from "./host/host-adapter.js";
 import { hostSupports } from "./host/index.js";
-import { AFFILIATE_SUPERVISOR_SCOPES } from "./lib/permission-scope.js";
+import { SECTION_VIEW_PARAM } from "./lib/data-page.js";
+import { AFFILIATE_SUPERVISOR_SCOPES, AFFILIATE_WORKSPACE_SCOPES } from "./lib/permission-scope.js";
 
 function lazyRoute(loader: () => Promise<ComponentType<any>>): ComponentType<any> {
   const LazyPage = lazy(() => loader().then((Component) => ({ default: Component })));
@@ -73,8 +74,8 @@ const TikTokShopsPage = lazyRoute(() =>
 const EcommercePage = lazyRoute(() =>
   import("./pages/ecommerce/EcommercePage.js").then((m) => m.EcommercePage),
 );
-const AffiliateIntelligencePage = lazyRoute(() =>
-  import("./pages/ecommerce/AffiliateManagementPage.js").then((m) => m.AffiliateIntelligencePage),
+const AffiliateDataPage = lazyRoute(() =>
+  import("./pages/ecommerce/AffiliateDataPage.js").then((m) => m.AffiliateDataPage),
 );
 const AffiliateManagementPage = lazyRoute(() =>
   import("./pages/ecommerce/AffiliateManagementPage.js").then((m) => m.AffiliateManagementPage),
@@ -100,9 +101,6 @@ const AffiliateTeamPage = lazyRoute(() =>
 const AffiliateRulesPage = lazyRoute(() =>
   import("./pages/ecommerce/AffiliateRulesPage.js").then((m) => m.AffiliateRulesPage),
 );
-const AffiliateAnalyticsPage = lazyRoute(() =>
-  import("./pages/ecommerce/AffiliateAnalyticsPage.js").then((m) => m.AffiliateAnalyticsPage),
-);
 const CustomerServiceConversationsPage = lazyRoute(() =>
   import("./pages/ecommerce/CustomerServiceConversationsPage.js").then(
     (m) => m.CustomerServiceConversationsPage,
@@ -114,15 +112,8 @@ const AfterSaleReviewPage = lazyRoute(() =>
 const BadReviewManagementPage = lazyRoute(() =>
   import("./pages/ecommerce/BadReviewManagementPage.js").then((m) => m.BadReviewManagementPage),
 );
-const CustomerServicePerformancePage = lazyRoute(() =>
-  import("./pages/ecommerce/CustomerServicePerformancePage.js").then(
-    (m) => m.CustomerServicePerformancePage,
-  ),
-);
-const CustomerServiceExperimentsPage = lazyRoute(() =>
-  import("./pages/ecommerce/CustomerServiceExperimentsPage.js").then(
-    (m) => m.CustomerServiceExperimentsPage,
-  ),
+const CustomerServiceDataPage = lazyRoute(() =>
+  import("./pages/ecommerce/CustomerServiceDataPage.js").then((m) => m.CustomerServiceDataPage),
 );
 const AdsManagementPage = lazyRoute(() =>
   import("./pages/ecommerce/AdsManagementPage.js").then((m) => m.AdsManagementPage),
@@ -145,6 +136,14 @@ const DesignSystemPage = lazyRoute(() =>
 const OnboardingPage = lazyRoute(() =>
   import("./pages/onboarding/OnboardingPage.js").then((m) => m.OnboardingPage),
 );
+
+/** The tabs of a page that replaced several pages: which former page each tab stands for. */
+export interface FormerPages {
+  /** The tab shown when the address names none. */
+  defaultSection: string;
+  /** Tab id → path of the former page it replaces (a registered route). */
+  pages: Readonly<Record<string, string>>;
+}
 
 export interface RouteEntry {
   /** URL path */
@@ -200,6 +199,17 @@ export interface RouteEntry {
   internal?: boolean;
   /** Optional first-level route whose flyout contains this route. */
   parentPath?: string;
+  /**
+   * The sidebar entry that stands for this route: a route kept only so an older address still
+   * opens (`navHidden`) shows its page's entry as the current one.
+   */
+  navAliasOf?: string;
+  /**
+   * Set when the page shows what used to be several pages as its own tabs (a "data" page). The
+   * address names the tab in the `section` view parameter; this says which former page each tab
+   * replaces, so that page's telemetry name and tutorial keep applying to what is on screen.
+   */
+  formerPages?: FormerPages;
   /** Render as a first-level disclosure instead of a direct navigation leaf. */
   navGroupOnly?: boolean;
   /**
@@ -237,13 +247,29 @@ function CronsRoute() {
 
 
 /**
- * Affiliate pages that make up the business developer workspace (ADR 085):
- * open to full Affiliate control and to AFFILIATE_BUSINESS_DEVELOPER alike.
+ * The route of a data page: one page whose tabs are former pages. The default tab is stated once
+ * and reaches both the registry and the component, so the two cannot disagree.
  */
-const AFFILIATE_WORKSPACE_SCOPES: readonly GQL.PermissionScope[] = [
-  GQL.PermissionScope.Affiliate,
-  GQL.PermissionScope.AffiliateBusinessDeveloper,
-];
+function dataPageRoute(
+  Page: ComponentType<{ defaultSection: string }>,
+  formerPages: FormerPages,
+): Pick<RouteEntry, "component" | "formerPages"> {
+  return {
+    component: function DataPageRoute() {
+      return <Page defaultSection={formerPages.defaultSection} />;
+    },
+    formerPages,
+  };
+}
+
+const CS_DATA_PAGES = {
+  performance: "/commerce/customer-service/performance",
+  experiments: "/commerce/customer-service/experiments",
+} as const;
+const AFFILIATE_DATA_PAGES = {
+  analytics: "/commerce/affiliate/analytics",
+  intelligence: "/commerce/affiliate/intelligence",
+} as const;
 
 /**
  * Affiliate pages a team lead or region admin opens (ADR-112, ADR-113). Which of
@@ -370,10 +396,15 @@ export const ROUTES: RouteEntry[] = [
     path: "/commerce/customer-service/performance",
     requires: [],
     pageKey: "ecommerce-customer-service-performance",
-    component: CustomerServicePerformancePage,
-    viewParams: ["view"],
+    ...dataPageRoute(CustomerServiceDataPage, {
+      defaultSection: "performance",
+      pages: CS_DATA_PAGES,
+    }),
+    // Both former pages' parameters: the data page shows either, and one tab's are dropped when
+    // the person switches to the other.
+    viewParams: [SECTION_VIEW_PARAM, "view", "experimentId", "metric", "range"],
     icon: <ChannelsIcon />,
-    navLabelKey: "nav.customerServicePerformance",
+    navLabelKey: "nav.customerServiceData",
     authRequired: true,
     parentPath: "/commerce/customer-service",
     scopes: [GQL.PermissionScope.CustomerService],
@@ -382,11 +413,17 @@ export const ROUTES: RouteEntry[] = [
     path: "/commerce/customer-service/experiments",
     requires: [],
     pageKey: "ecommerce-customer-service-experiments",
-    component: CustomerServiceExperimentsPage,
-    viewParams: ["view", "experimentId", "metric", "range"],
+    // The former Experiments address (saved links, open pages): the data page on its experiments tab.
+    ...dataPageRoute(CustomerServiceDataPage, {
+      defaultSection: "experiments",
+      pages: CS_DATA_PAGES,
+    }),
+    viewParams: [SECTION_VIEW_PARAM, "view", "experimentId", "metric", "range"],
     icon: <ChannelsIcon />,
-    navLabelKey: "nav.customerServiceExperiments",
+    navLabelKey: "nav.customerServiceData",
     authRequired: true,
+    navHidden: true,
+    navAliasOf: "/commerce/customer-service/performance",
     parentPath: "/commerce/customer-service",
     scopes: [GQL.PermissionScope.CustomerService],
   },
@@ -478,23 +515,33 @@ export const ROUTES: RouteEntry[] = [
     path: "/commerce/affiliate/analytics",
     requires: [],
     pageKey: "ecommerce-affiliate-analytics",
-    component: AffiliateAnalyticsPage,
-    viewParams: ["view"],
+    ...dataPageRoute(AffiliateDataPage, {
+      defaultSection: "analytics",
+      pages: AFFILIATE_DATA_PAGES,
+    }),
+    viewParams: [SECTION_VIEW_PARAM, "view", "scope"],
     icon: <EcommerceIcon />,
-    navLabelKey: "nav.affiliateAnalytics",
+    navLabelKey: "nav.affiliateData",
     authRequired: true,
     parentPath: "/commerce/affiliate",
+    // The Intelligence tab inside is for Affiliate supervisors only; the page decides per tab.
     scopes: AFFILIATE_WORKSPACE_SCOPES,
   },
   {
     path: "/commerce/affiliate/intelligence",
     requires: [],
     pageKey: "ecommerce-affiliate-intelligence",
-    component: AffiliateIntelligencePage,
-    viewParams: ["scope"],
+    // The former Intelligence address (saved links, open pages): the data page on its intelligence tab.
+    ...dataPageRoute(AffiliateDataPage, {
+      defaultSection: "intelligence",
+      pages: AFFILIATE_DATA_PAGES,
+    }),
+    viewParams: [SECTION_VIEW_PARAM, "view", "scope"],
     icon: <EcommerceIcon />,
-    navLabelKey: "nav.affiliateIntelligence",
+    navLabelKey: "nav.affiliateData",
     authRequired: true,
+    navHidden: true,
+    navAliasOf: "/commerce/affiliate/analytics",
     parentPath: "/commerce/affiliate",
     scopes: AFFILIATE_SUPERVISOR_SCOPES,
   },
@@ -702,6 +749,19 @@ export function isRoutableOnHost(path: string): boolean {
 
 /** Lookup map: path → route entry */
 export const ROUTE_MAP = new Map(ROUTES.map((r) => [r.path, r]));
+
+/**
+ * The path of the former page a route's view shows: the route's own path, except for a data page,
+ * whose tab names the page it replaced. That page's telemetry name and tutorial still describe what
+ * is on screen, so usage numbers stay comparable across the merge.
+ */
+export function shownPagePath(path: string, view: Readonly<Record<string, string>>): string {
+  const formerPages = ROUTE_MAP.get(path)?.formerPages;
+  if (!formerPages) return path;
+  return (
+    formerPages.pages[view[SECTION_VIEW_PARAM] ?? ""] ?? formerPages.pages[formerPages.defaultSection]!
+  );
+}
 
 /**
  * Landing page for a member account that holds a given scope but not CHAT.

@@ -6,6 +6,8 @@ import {
   FALLBACK_LANDING_PATH,
   isRouteAvailableOnHost,
   isRoutableOnHost,
+  ROUTE_MAP,
+  shownPagePath,
 } from "./routes.js";
 import { HOST_CAPABILITIES } from "./host/host-adapter.js";
 import { getHost, installHost } from "./host/index.js";
@@ -31,13 +33,14 @@ describe("commerce navigation (ADR-140)", () => {
       "/commerce/affiliate/creators",
       "/commerce/affiliate/history",
       "/commerce/affiliate/analytics",
+      // Kept so the former Intelligence address still opens; the sidebar never lists it.
       "/commerce/affiliate/intelligence",
       "/commerce/affiliate/team",
       "/commerce/affiliate/rules",
     ]);
   });
 
-  it("lists the Customer Service group as conversations, after-sales, bad reviews, performance, experiments, rules", () => {
+  it("lists the Customer Service group as conversations, after-sales, bad reviews, data, rules", () => {
     expect(
       ROUTES.filter((route) => route.parentPath === "/commerce/customer-service").map(
         (route) => route.path,
@@ -47,9 +50,84 @@ describe("commerce navigation (ADR-140)", () => {
       "/commerce/customer-service/after-sales",
       "/commerce/customer-service/bad-reviews",
       "/commerce/customer-service/performance",
+      // Kept so the former Experiments address still opens; the sidebar never lists it.
       "/commerce/customer-service/experiments",
       "/commerce/customer-service/rules",
     ]);
+  });
+});
+
+describe("data pages (ADR-140)", () => {
+  const route = (path: string) => ROUTES.find((entry) => entry.path === path)!;
+  const DATA_PAGES = [
+    {
+      shown: "/commerce/customer-service/performance",
+      former: "/commerce/customer-service/experiments",
+      sections: { performance: "/commerce/customer-service/performance", experiments: "/commerce/customer-service/experiments" },
+      params: ["view", "experimentId", "metric", "range"],
+    },
+    {
+      shown: "/commerce/affiliate/analytics",
+      former: "/commerce/affiliate/intelligence",
+      sections: { analytics: "/commerce/affiliate/analytics", intelligence: "/commerce/affiliate/intelligence" },
+      params: ["view", "scope"],
+    },
+  ];
+
+  it.each(DATA_PAGES)("shows $shown in the sidebar and keeps $former as a hidden address of the same page", ({ shown, former, sections, params }) => {
+    expect(route(shown)).toMatchObject({ navLabelKey: expect.stringMatching(/Data$/), formerPages: { pages: sections } });
+    expect(route(shown).navHidden).toBeUndefined();
+    expect(route(former)).toMatchObject({
+      navHidden: true,
+      navAliasOf: shown,
+      navLabelKey: route(shown).navLabelKey,
+      parentPath: route(shown).parentPath,
+    });
+    // One component per address, but the same page: the pair differs only in which tab opens.
+    expect(route(former).formerPages!.pages).toEqual(sections);
+    expect(route(shown).formerPages!.defaultSection).toBe(
+      Object.keys(sections)[0],
+    );
+    expect(route(former).formerPages!.defaultSection).toBe(Object.keys(sections)[1]);
+    // Every view parameter of both former pages survives, plus the tab.
+    for (const address of [shown, former]) {
+      expect(route(address).viewParams).toEqual(expect.arrayContaining(["section", ...params]));
+    }
+  });
+
+  it("reports the telemetry name and tutorial path of the former page on screen", () => {
+    expect(shownPagePath("/commerce/customer-service/performance", {})).toBe(
+      "/commerce/customer-service/performance",
+    );
+    expect(shownPagePath("/commerce/customer-service/performance", { section: "experiments" })).toBe(
+      "/commerce/customer-service/experiments",
+    );
+    expect(shownPagePath("/commerce/customer-service/experiments", {})).toBe(
+      "/commerce/customer-service/experiments",
+    );
+    expect(shownPagePath("/commerce/customer-service/experiments", { section: "performance" })).toBe(
+      "/commerce/customer-service/performance",
+    );
+    expect(shownPagePath("/commerce/affiliate/analytics", { section: "intelligence" })).toBe(
+      "/commerce/affiliate/intelligence",
+    );
+    // A tab the address does not know is the route's default.
+    expect(shownPagePath("/commerce/affiliate/analytics", { section: "nope" })).toBe(
+      "/commerce/affiliate/analytics",
+    );
+    // Any other page is itself.
+    expect(shownPagePath("/commerce/affiliate/team", { section: "intelligence" })).toBe(
+      "/commerce/affiliate/team",
+    );
+    expect(ROUTE_MAP.get("/commerce/customer-service/experiments")?.pageKey).toBe(
+      "ecommerce-customer-service-experiments",
+    );
+  });
+
+  it("keeps Intelligence reserved for Affiliate supervisors at its old address", () => {
+    const bd = { isOwner: false, permissionScopes: [GQL.PermissionScope.AffiliateBusinessDeveloper] };
+    expect(canSeeRoute(route("/commerce/affiliate/analytics"), bd)).toBe(true);
+    expect(canSeeRoute(route("/commerce/affiliate/intelligence"), bd)).toBe(false);
   });
 });
 
@@ -191,7 +269,6 @@ describe("sidebar structure (ADR-140)", () => {
     "/commerce/customer-service/after-sales",
     "/commerce/customer-service/bad-reviews",
     "/commerce/customer-service/performance",
-    "/commerce/customer-service/experiments",
   ];
   const AFFILIATE_WORKSPACE_PAGES = [
     "/commerce/affiliate/manual-workbench",
@@ -250,11 +327,11 @@ describe("sidebar structure (ADR-140)", () => {
     ]);
   });
 
-  it("lists Customer Service as conversations, after-sales, bad-review follow-up, performance, experiments, rules", () => {
+  it("lists Customer Service as conversations, after-sales, bad-review follow-up, data, rules", () => {
     const { main } = sidebarFor(owner);
     const group = main.find((item) => item.id === "/commerce/customer-service");
     expect(childIds(group)).toEqual([...CUSTOMER_SERVICE_PAGES, "/commerce/customer-service/rules"]);
-    expect(labels(group)).toEqual(["会话", "售后审核", "差评跟进", "客服绩效", "实验分析", "客服规则"]);
+    expect(labels(group)).toEqual(["会话", "售后审核", "差评跟进", "数据", "客服规则"]);
   });
 
   it("lists the Affiliate group manual workbench first and Team and Creator rules last", () => {
@@ -262,7 +339,6 @@ describe("sidebar structure (ADR-140)", () => {
     const group = main.find((item) => item.id === "/commerce/affiliate");
     expect(childIds(group)).toEqual([
       ...AFFILIATE_WORKSPACE_PAGES,
-      "/commerce/affiliate/intelligence",
       "/commerce/affiliate/team",
       "/commerce/affiliate/rules",
     ]);
@@ -273,8 +349,7 @@ describe("sidebar structure (ADR-140)", () => {
       "推广计划",
       "合作达人",
       "平台合作",
-      "数据分析",
-      "智能分析",
+      "数据",
       "团队",
       "达人规则",
     ]);
@@ -397,7 +472,6 @@ describe("permission-scope navigation", () => {
       "/commerce/affiliate/creators",
       "/commerce/affiliate/history",
       "/commerce/affiliate/analytics",
-      "/commerce/affiliate/intelligence",
       "/commerce/affiliate/team",
       "/commerce/affiliate/rules",
       "/commerce/product-knowledge",

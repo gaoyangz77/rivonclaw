@@ -22,7 +22,6 @@ import { shopDisplayLabel, shopSelectSearchTerms } from "../../lib/shop-display.
 import { TkModal as Modal } from "../../components/design-system/index.js";
 import {
   TkPageFrame,
-  TkPageHeader,
   TkIconButton,
   TkPanel,
   TkPanelBody,
@@ -448,12 +447,6 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
 
   return (
     <TkPageFrame className="cs-experiments-page">
-      <TkPageHeader
-        data-tutorial-id="cs-experiments-header"
-        eyebrow={t("ecommerce.customerServiceExperiments.eyebrow")}
-        title={t("ecommerce.customerServiceExperiments.title")}
-        description={t("ecommerce.customerServiceExperiments.subtitle")}
-      />
       <TkTabs
         label={t("ecommerce.customerServiceExperiments.tabs.label")}
         value={view}

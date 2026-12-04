@@ -124,7 +124,7 @@ export default {
     customerService: "客服",
     customerServiceConversations: "会话",
     customerServicePerformance: "客服绩效",
-    customerServiceExperiments: "实验分析",
+    customerServiceExperiments: "催付实验",
     affiliateManagement: "达人",
     affiliateIntelligence: "智能分析",
     affiliateNeedsAttention: "工作台",

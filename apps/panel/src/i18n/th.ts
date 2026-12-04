@@ -123,7 +123,7 @@ export default {
     customerService: "บริการลูกค้า",
     customerServiceConversations: "บทสนทนา",
     customerServicePerformance: "ประสิทธิภาพ",
-    customerServiceExperiments: "การทดลอง",
+    customerServiceExperiments: "การทดลองเตือนชำระเงิน",
     affiliateManagement: "ครีเอเตอร์",
     affiliateIntelligence: "Affiliate Intelligence",
     affiliateNeedsAttention: "พื้นที่ทำงาน",

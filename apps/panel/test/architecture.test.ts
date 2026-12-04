@@ -273,8 +273,6 @@ describe("Panel architecture guardrails", () => {
       ["crons", "CronsPage.tsx"],
       ["ecommerce", "AdsManagementPage.tsx"],
       ["ecommerce", "CustomerServiceConversationsPage.tsx"],
-      ["ecommerce", "CustomerServiceExperimentsPage.tsx"],
-      ["ecommerce", "CustomerServicePerformancePage.tsx"],
       ["ecommerce", "EcommercePage.tsx"],
       ["ecommerce", "InventoryManagementPage.tsx"],
       ["ecommerce", "ShopAnalyticsPage.tsx"],
@@ -292,6 +290,12 @@ describe("Panel architecture guardrails", () => {
       if (!content.includes("<TkPageFrame") || !content.includes("<TkPageHeader")) {
         violations.push(`${feature}/${fileName}`);
       }
+    }
+    // The data pages (Customer Service, Affiliate) show former pages as tabs: the frame and the one
+    // page header live in DataPage, not in the tabs' content.
+    const dataPage = readFileSync(join(SRC_ROOT, "components", "DataPage.tsx"), "utf-8");
+    if (!dataPage.includes("<TkPageFrame") || !dataPage.includes("<TkPageHeader")) {
+      violations.push("components/DataPage.tsx");
     }
 
     expect(

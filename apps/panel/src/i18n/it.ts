@@ -125,7 +125,7 @@ export default {
     customerService: "Servizio clienti",
     customerServiceConversations: "Conversazioni",
     customerServicePerformance: "Prestazioni",
-    customerServiceExperiments: "Esperimenti",
+    customerServiceExperiments: "Esperimenti di sollecito pagamento",
     affiliateManagement: "Creator",
     affiliateIntelligence: "Intelligence affiliate",
     affiliateNeedsAttention: "Area di lavoro",
