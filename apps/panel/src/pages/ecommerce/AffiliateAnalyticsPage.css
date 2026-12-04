@@ -45,6 +45,8 @@
   --affiliate-stack-8: #d97706;
 
   display: grid;
+  /* The page fills the workspace (tk-v1-page); without this the grid spreads its rows over the spare height. */
+  align-content: start;
   gap: 18px;
   max-width: 1680px;
   margin: 0 auto;
@@ -74,20 +76,6 @@
   --affiliate-projection: #35597c;
 }
 
-.affiliate-analytics-hero {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 8px 2px 18px;
-  border-bottom: 1px solid var(--tk-v1-border-default);
-}
-
-.affiliate-analytics-page .affiliate-analytics-hero {
-  align-items: center;
-}
-
-.affiliate-analytics-hero > div:first-child > span,
 .affiliate-panel header span,
 .affiliate-contract-selector > div span {
   color: var(--tk-v1-fg-muted);
@@ -96,14 +84,6 @@
   letter-spacing: 0.12em;
 }
 
-.affiliate-analytics-hero h1 {
-  margin: 5px 0 4px;
-  color: var(--tk-v1-fg-default);
-  font-size: clamp(28px, 3vw, 42px);
-  letter-spacing: -0.045em;
-}
-
-.affiliate-analytics-hero p,
 .affiliate-panel header small,
 .affiliate-contract-selector p {
   margin: 0;
@@ -1216,10 +1196,6 @@
 }
 
 @media (max-width: 760px) {
-  .affiliate-analytics-hero {
-    align-items: flex-start;
-    flex-direction: column;
-  }
   .affiliate-control-bar {
     position: static;
   }

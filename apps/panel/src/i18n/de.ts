@@ -124,7 +124,6 @@ export default {
     inventoryManagement: "Inventar",
     customerService: "Kundenservice",
     customerServiceConversations: "Konversationen",
-    customerServicePerformance: "Leistung",
     customerServiceExperiments: "Zahlungserinnerungs-Experimente",
     affiliateManagement: "Creator",
     affiliateIntelligence: "Affiliate Intelligence",
@@ -2611,7 +2610,6 @@ export default {
       },
     },
     customerServicePerformance: {
-      title: "Kundenservice-Leistung",
       subtitle:
         "Verfolgen Sie Antwortgeschwindigkeit, Eskalationsdruck, Zufriedenheit und Arbeitsvolumen im Kundenservice.",
       allShops: "Alle Shops",
@@ -2626,7 +2624,6 @@ export default {
       scopeSummary:
         "{{start}} bis {{end}} über {{shops}} Shop(s). Alle Tage in diesem Zeitraum werden angezeigt.",
       tabs: {
-        label: "Leistungsansicht",
         history: "Historie",
         realtime: "Echtzeit",
       },
@@ -3124,11 +3121,9 @@ export default {
       staffActionHandled: "Als erledigt markiert",
       staffActionHandledNote:
         "Mitarbeiter haben diese Affiliate-Kooperation außerhalb von TK Copilot bearbeitet.",
-      mlInsightsTitle: "Affiliate Intelligence",
       mlInsightsHint:
         "Sehen Sie, wo das Modell produktivere Creator findet und wie es mit historischer Mitarbeiterauswahl verglichen wird.",
       mlInsightsShortTitle: "Intelligence",
-      intelligenceKicker: "Creator-Chancenmodell",
       intelligenceAllShops: "Alle Affiliate-Shops",
       intelligenceScopeSelector: "Affiliate-Intelligence-Bereich",
       intelligenceRefresh: "Intelligence aktualisieren",

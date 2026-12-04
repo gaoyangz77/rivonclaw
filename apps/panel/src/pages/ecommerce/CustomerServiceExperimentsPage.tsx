@@ -447,7 +447,7 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
 
   return (
     <TkPageFrame className="cs-experiments-page">
-      <TkTabs
+      <TkSegmented
         label={t("ecommerce.customerServiceExperiments.tabs.label")}
         value={view}
         onChange={(value) => switchView(value as View)}

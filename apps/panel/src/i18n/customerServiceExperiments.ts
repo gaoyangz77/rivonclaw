@@ -1,6 +1,4 @@
 const base = {
-  eyebrow: "CUSTOMER SERVICE · EXPERIMENT LAB",
-  title: "Experiment analysis",
   subtitle:
     "Read live signals, maturity, and final outcomes from unpaid-order randomized experiments.",
   tabs: { label: "Experiment view", realtime: "Realtime", history: "History" },
@@ -206,8 +204,6 @@ const localized = (value: TranslationOverride): Translation => ({
 
 export const customerServiceExperimentTranslations = {
   de: localized({
-    eyebrow: "KUNDENSERVICE · EXPERIMENTLABOR",
-    title: "Experimentanalyse",
     subtitle:
       "Live-Signale, Reifegrad und Endergebnisse randomisierter Experimente für unbezahlte Bestellungen.",
     tabs: { label: "Experimentansicht", realtime: "Echtzeit", history: "Verlauf" },
@@ -273,8 +269,6 @@ export const customerServiceExperimentTranslations = {
     ready: "Analysierbar",
   }),
   es: localized({
-    eyebrow: "ATENCIÓN AL CLIENTE · LABORATORIO DE EXPERIMENTOS",
-    title: "Análisis de experimentos",
     subtitle:
       "Consulta señales en vivo, madurez y resultados finales de experimentos aleatorios de pedidos sin pagar.",
     tabs: { label: "Vista del experimento", realtime: "Tiempo real", history: "Historial" },
@@ -340,8 +334,6 @@ export const customerServiceExperimentTranslations = {
     ready: "Analizable",
   }),
   fr: localized({
-    eyebrow: "SERVICE CLIENT · LABORATOIRE D’EXPÉRIENCES",
-    title: "Analyse des expériences",
     subtitle:
       "Consultez les signaux en direct, la maturité et les résultats finaux des expériences sur les commandes impayées.",
     tabs: { label: "Vue expérience", realtime: "Temps réel", history: "Historique" },
@@ -407,8 +399,6 @@ export const customerServiceExperimentTranslations = {
     ready: "Analysable",
   }),
   id: localized({
-    eyebrow: "LAYANAN PELANGGAN · LAB EKSPERIMEN",
-    title: "Analisis eksperimen",
     subtitle:
       "Lihat sinyal langsung, kematangan, dan hasil akhir eksperimen acak pesanan belum dibayar.",
     tabs: { label: "Tampilan eksperimen", realtime: "Waktu nyata", history: "Riwayat" },
@@ -474,8 +464,6 @@ export const customerServiceExperimentTranslations = {
     ready: "Dapat dianalisis",
   }),
   it: localized({
-    eyebrow: "SERVIZIO CLIENTI · LABORATORIO ESPERIMENTI",
-    title: "Analisi degli esperimenti",
     subtitle:
       "Consulta segnali in tempo reale, maturazione e risultati finali degli esperimenti sugli ordini non pagati.",
     tabs: { label: "Vista esperimento", realtime: "Tempo reale", history: "Cronologia" },
@@ -541,8 +529,6 @@ export const customerServiceExperimentTranslations = {
     ready: "Analizzabile",
   }),
   th: localized({
-    eyebrow: "บริการลูกค้า · ห้องทดลอง",
-    title: "การวิเคราะห์การทดลอง",
     subtitle: "ดูสัญญาณแบบเรียลไทม์ ความสมบูรณ์ และผลลัพธ์สุดท้ายของการทดลองคำสั่งซื้อที่ยังไม่ชำระเงิน",
     tabs: { label: "มุมมองการทดลอง", realtime: "เรียลไทม์", history: "ประวัติ" },
     filters: {

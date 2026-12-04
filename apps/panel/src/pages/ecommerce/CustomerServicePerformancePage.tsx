@@ -31,12 +31,10 @@ import {
   TkPanel,
   TkPanelHeader,
   TkTableFrame,
-  TkTabs,
   TkToolbar,
 } from "../../components/design-system/index.js";
 
 const PERFORMANCE_TABS = ["history", "realtime", "unpaid"] as const;
-type PerformanceTab = (typeof PERFORMANCE_TABS)[number];
 type TimeRange = "7d" | "30d" | "90d";
 type RealtimeRange = "1" | "6" | "12" | "24";
 
@@ -151,7 +149,8 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
   const user = entityStore.currentUser;
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
   const shops = entityStore.shops;
-  const [activeTab, setActiveTab] = useWorkspaceViewParam("view", PERFORMANCE_TABS, "realtime");
+  // The tab row is the data page's: it writes this same parameter.
+  const [activeTab] = useWorkspaceViewParam("view", PERFORMANCE_TABS, "realtime");
   const [shopId, setShopId] = useState("");
   const [timeRange, setTimeRange] = useState<TimeRange>("30d");
   const [realtimeRange, setRealtimeRange] = useState<RealtimeRange>("6");
@@ -358,24 +357,6 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
 
   return (
     <TkPageFrame className="cs-performance-page">
-      <TkTabs
-        label={t("ecommerce.customerServicePerformance.tabs.label")}
-        value={activeTab}
-        onChange={(value) => setActiveTab(value as PerformanceTab)}
-        items={[
-          {
-            id: "realtime",
-            label: t("ecommerce.customerServicePerformance.tabs.realtime"),
-          },
-          {
-            id: "history",
-            label: t("ecommerce.customerServicePerformance.tabs.history"),
-          },
-          { id: "unpaid", label: "Unpaid reachout" },
-        ]}
-        data-tutorial-id="cs-performance-tabs"
-      />
-
       <TkToolbar
         variant="framed"
         className="cs-performance-toolbar"

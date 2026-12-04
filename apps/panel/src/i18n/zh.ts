@@ -123,7 +123,6 @@ export default {
     inventoryManagement: "库存",
     customerService: "客服",
     customerServiceConversations: "会话",
-    customerServicePerformance: "客服绩效",
     customerServiceExperiments: "催付实验",
     affiliateManagement: "达人",
     affiliateIntelligence: "智能分析",
@@ -2711,7 +2710,6 @@ export default {
       },
     },
     customerServicePerformance: {
-      title: "客服绩效",
       subtitle: "查看响应速度、升级压力、满意度和客服工作量，判断客服团队是否跟得上业务节奏。",
       allShops: "全部店铺",
       shopFilter: "店铺",
@@ -2723,7 +2721,6 @@ export default {
       dailyTable: "每日绩效",
       scopeSummary: "{{start}} 至 {{end}}，覆盖 {{shops}} 个店铺。表格显示该时间范围内全部日期。",
       tabs: {
-        label: "绩效视图",
         history: "历史数据",
         realtime: "实时数据",
       },
@@ -2818,8 +2815,6 @@ export default {
       },
     },
     customerServiceExperiments: {
-      eyebrow: "客户服务 · 实验分析",
-      title: "客服实验分析",
       subtitle: "查看未付款订单随机实验的实时信号、成熟进度与最终结果。",
       tabs: { label: "实验视图", realtime: "实时实验", history: "历史实验" },
       filters: {
@@ -3337,10 +3332,8 @@ export default {
       markStaffHandled: "已在平台处理",
       staffActionHandled: "已标记为处理完成",
       staffActionHandledNote: "员工已在外部完成该达人合作事项。",
-      mlInsightsTitle: "智能分析",
       mlInsightsHint: "查看模型如何发现更高潜力达人，并与历史人工放样选择进行对比。",
       mlInsightsShortTitle: "智能分析",
-      intelligenceKicker: "达人机会模型",
       intelligenceAllShops: "全部达人联盟店铺",
       intelligenceScopeSelector: "智能分析范围",
       intelligenceRefresh: "刷新分析",

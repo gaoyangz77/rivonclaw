@@ -123,7 +123,6 @@ export default {
     inventoryManagement: "Inventaris",
     customerService: "Layanan Pelanggan",
     customerServiceConversations: "Percakapan",
-    customerServicePerformance: "Performa",
     customerServiceExperiments: "Eksperimen pengingat pembayaran",
     affiliateManagement: "Kreator",
     affiliateIntelligence: "Intelijen Afiliasi",
@@ -2567,7 +2566,6 @@ export default {
       },
     },
     customerServicePerformance: {
-      title: "Performa Layanan Pelanggan",
       subtitle:
         "Pantau kecepatan respons, tekanan eskalasi, kepuasan, dan beban kerja layanan pelanggan.",
       allShops: "Semua toko",
@@ -2582,7 +2580,6 @@ export default {
       scopeSummary:
         "{{start}} hingga {{end}} di {{shops}} toko. Menampilkan semua hari dalam rentang ini.",
       tabs: {
-        label: "Tampilan performa",
         history: "Riwayat",
         realtime: "Realtime",
       },
@@ -3075,11 +3072,9 @@ export default {
       staffActionHandled: "Ditandai sudah ditangani",
       staffActionHandledNote:
         "Staf menangani pekerjaan kolaborasi affiliate ini di luar TK Copilot.",
-      mlInsightsTitle: "Intelijen Afiliasi",
       mlInsightsHint:
         "Lihat di mana model dapat menemukan kreator yang lebih produktif dan bandingkan dengan pilihan staf historis.",
       mlInsightsShortTitle: "Intelijen",
-      intelligenceKicker: "Model peluang kreator",
       intelligenceAllShops: "Semua toko afiliasi",
       intelligenceScopeSelector: "Cakupan intelijen afiliasi",
       intelligenceRefresh: "Segarkan intelijen",

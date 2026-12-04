@@ -7,11 +7,18 @@ import { CustomerServiceExperimentsPage } from "./CustomerServiceExperimentsPage
 const CUSTOMER_SERVICE_SCOPES = [GQL.PermissionScope.CustomerService];
 
 /**
- * Customer Service › Data: the performance page and the unpaid-order experiments page as two tabs
- * of one page. Each keeps its own content, filters and view parameters; the page header is shared.
+ * Customer Service › Data: one tab row, 实时 · 历史 · 催付 (the performance page's views) and
+ * 催付实验 (the experiments page). Each former page keeps its content, filters and view parameters;
+ * the row, which they used to draw themselves, is the page's.
  */
 export function CustomerServiceDataPage({ defaultSection }: { defaultSection: string }) {
   const { t } = useTranslation();
+  const view = (id: string, label: string) => ({
+    id,
+    label,
+    view: id,
+    scopes: CUSTOMER_SERVICE_SCOPES,
+  });
   return (
     <DataPage
       title={t("nav.customerServiceData")}
@@ -19,19 +26,30 @@ export function CustomerServiceDataPage({ defaultSection }: { defaultSection: st
       sections={[
         {
           id: "performance",
-          label: t("nav.customerServicePerformance"),
           description: t("ecommerce.customerServicePerformance.subtitle"),
           headerProps: { "data-tutorial-id": "cs-performance-header" },
+          tabsProps: { "data-tutorial-id": "cs-performance-tabs" },
+          viewParam: "view",
+          defaultView: "realtime",
           params: ["view"],
-          scopes: CUSTOMER_SERVICE_SCOPES,
+          views: [
+            view("realtime", t("ecommerce.customerServicePerformance.tabs.realtime")),
+            view("history", t("ecommerce.customerServicePerformance.tabs.history")),
+            view("unpaid", t("dataPage.unpaidReachout")),
+          ],
         },
         {
           id: "experiments",
-          label: t("nav.customerServiceExperiments"),
           description: t("ecommerce.customerServiceExperiments.subtitle"),
           headerProps: { "data-tutorial-id": "cs-experiments-header" },
           params: ["view", "experimentId", "metric", "range"],
-          scopes: CUSTOMER_SERVICE_SCOPES,
+          views: [
+            {
+              id: "experiments",
+              label: t("nav.customerServiceExperiments"),
+              scopes: CUSTOMER_SERVICE_SCOPES,
+            },
+          ],
         },
       ]}
     >

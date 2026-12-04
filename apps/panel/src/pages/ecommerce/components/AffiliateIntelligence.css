@@ -2089,23 +2089,6 @@
   gap: 12px;
 }
 
-.affiliate-intelligence-hero {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px;
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: var(--color-surface);
-}
-
-.affiliate-intelligence-hero h1 {
-  margin: 0;
-  color: var(--tk-v1-fg-default);
-  font-size: 24px;
-  line-height: 1.15;
-}
-
 .affiliate-intelligence-controls {
   display: flex;
   align-items: center;
@@ -2961,11 +2944,6 @@
 }
 
 @media (max-width: 900px) {
-  .affiliate-intelligence-hero {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
   .affiliate-intelligence-controls {
     justify-content: flex-start;
     min-width: 0;

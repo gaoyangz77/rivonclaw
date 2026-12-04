@@ -7,31 +7,52 @@ import { SECTION_VIEW_PARAM } from "../lib/data-page.js";
 import { useWorkspaceTab, useWorkspaceViewWriter } from "../lib/workspace-tab-context.js";
 import { TkPageFrame, TkPageHeader, TkTabs } from "./design-system/index.js";
 
-/** One tab of a data page: a former page that now shows as the tab's content. */
-export interface DataPageSection {
+/** One entry of the data page's single tab row. */
+export interface DataPageView {
+  /** Unique in the page. */
   id: string;
   label: string;
-  /** What the page header says while this tab shows (the former page's own subtitle). */
-  description: string;
-  /** Attributes of the header while this tab shows: the tutorial finds the header by its id as before. */
-  headerProps: { "data-tutorial-id": string };
-  /** View parameters the tab's content keeps in the address; dropped when the person leaves the tab. */
-  params: readonly string[];
-  /** Scopes that each unlock the tab (any one is enough); absent = everyone who opens the page. */
+  /** The value of the section's `viewParam` this entry stands for (absent: the section has one entry). */
+  view?: string;
+  /** Scopes that each unlock the entry (any one is enough); absent = everyone who opens the page. */
   scopes?: readonly string[];
-  /** Header actions of the tab (a refresh button the former page kept in its header). */
+  buttonProps?: { "data-tutorial-id": string };
+}
+
+/**
+ * A former page. It keeps its content and its data; the page shows its views as entries of the one
+ * tab row, driven by the same view parameter the former page already read.
+ */
+export interface DataPageSection {
+  id: string;
+  /** What the page header says while this section shows (the former page's own subtitle). */
+  description: string;
+  /** Attributes of the header while this section shows: the tutorial finds it by its id as before. */
+  headerProps: { "data-tutorial-id": string };
+  /** Attributes of the tab row while this section shows. */
+  tabsProps?: { "data-tutorial-id": string };
+  /** The view parameter the former page reads for its own tab; absent when it has no tabs. */
+  viewParam?: string;
+  /** The value of `viewParam` the former page shows when the address has none (left out of the address). */
+  defaultView?: string;
+  /** Every view parameter the former page keeps in the address; dropped when the person leaves it. */
+  params: readonly string[];
+  views: readonly DataPageView[];
+  /** Header actions of the section (a refresh button the former page kept in its header). */
   actions?: ReactNode;
 }
 
 /**
- * One page per business line for the numbers that used to sit on separate pages: a page header
- * and, when the person may see more than one, a tab bar over the former pages' content.
+ * One page per business line for the numbers that used to sit on separate pages: a page header, one
+ * row of tabs and the content of the former page the active tab belongs to.
  *
- * A tab the person's scopes do not unlock does not exist for them: it is not in the bar, and an
- * address that names it shows the default tab. With one tab left there is no bar.
+ * The row lists the views of every former page in order. Which former page is on screen is part of
+ * the address (`section`, the route's default left out); inside it the former page's own view
+ * parameter picks the entry, so old addresses and links keep opening the same view. Leaving a former
+ * page drops the view parameters of all of them, so one page's `view` is never read by another.
  *
- * The tab is part of the address (`section`); the default tab is left out of it. Leaving a tab
- * drops the view parameters of every tab, so one tab's `view` is never read by another.
+ * An entry the person's scopes do not unlock does not exist for them: it is not in the row, and an
+ * address that names it shows the first entry they may see. With one entry left there is no row.
  */
 export const DataPage = observer(function DataPage({
   title,
@@ -43,7 +64,7 @@ export const DataPage = observer(function DataPage({
   title: string;
   sections: readonly DataPageSection[];
   defaultSection: string;
-  /** Renders the content of the tab that is showing. */
+  /** Renders the former page that is showing. */
   children: (sectionId: string) => ReactNode;
 }) {
   const { t } = useTranslation();
@@ -51,37 +72,62 @@ export const DataPage = observer(function DataPage({
   const { view } = useWorkspaceTab();
   const write = useWorkspaceViewWriter();
 
-  const visible = sections.filter((section) => canSeeRoute(section, user));
+  const visible = sections
+    .map((section) => ({
+      section,
+      views: section.views.filter((entry) => canSeeRoute(entry, user)),
+    }))
+    .filter((candidate) => candidate.views.length > 0);
   if (visible.length === 0) return null;
-  const fallback = visible.find((section) => section.id === defaultSection) ?? visible[0]!;
-  const active = visible.find((section) => section.id === view[SECTION_VIEW_PARAM]) ?? fallback;
+  const fallback = visible.find((candidate) => candidate.section.id === defaultSection) ?? visible[0]!;
+  const current = visible.find((candidate) => candidate.section.id === view[SECTION_VIEW_PARAM]) ?? fallback;
+  const { section } = current;
+  const entry =
+    (section.viewParam && current.views.find((candidate) => candidate.view === view[section.viewParam!])) ||
+    current.views.find((candidate) => candidate.view === section.defaultView) ||
+    current.views[0]!;
 
   const select = (id: string) => {
-    if (id === active.id) return;
-    const ownParams = new Set(sections.flatMap((section) => section.params));
-    write({
-      ...Object.fromEntries([...ownParams].map((name) => [name, null])),
-      [SECTION_VIEW_PARAM]: id === fallback.id ? null : id,
-    });
+    const target = visible.flatMap((candidate) =>
+      candidate.views.map((item) => ({ item, section: candidate.section })),
+    ).find((candidate) => candidate.item.id === id);
+    if (!target || target.item.id === entry.id) return;
+    const changes: Record<string, string | null> = {};
+    if (target.section.id !== section.id) {
+      for (const candidate of sections) for (const name of candidate.params) changes[name] = null;
+      changes[SECTION_VIEW_PARAM] = target.section.id === fallback.section.id ? null : target.section.id;
+    }
+    if (target.section.viewParam) {
+      changes[target.section.viewParam] =
+        target.item.view === target.section.defaultView ? null : (target.item.view ?? null);
+    }
+    write(changes);
   };
+
+  const items = visible.flatMap((candidate) => candidate.views);
 
   return (
     <TkPageFrame>
       <TkPageHeader
-        {...active.headerProps}
+        {...section.headerProps}
         title={title}
-        description={active.description}
-        actions={active.actions}
+        description={section.description}
+        actions={section.actions}
       />
-      {visible.length > 1 && (
+      {items.length > 1 && (
         <TkTabs
+          {...section.tabsProps}
           label={t("dataPage.tabsLabel")}
-          value={active.id}
+          value={entry.id}
           onChange={select}
-          items={visible.map((section) => ({ id: section.id, label: section.label }))}
+          items={items.map((item) => ({
+            id: item.id,
+            label: item.label,
+            buttonProps: item.buttonProps,
+          }))}
         />
       )}
-      {children(active.id)}
+      {children(section.id)}
     </TkPageFrame>
   );
 });

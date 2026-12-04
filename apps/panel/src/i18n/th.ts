@@ -122,7 +122,6 @@ export default {
     inventoryManagement: "คลังสินค้า",
     customerService: "บริการลูกค้า",
     customerServiceConversations: "บทสนทนา",
-    customerServicePerformance: "ประสิทธิภาพ",
     customerServiceExperiments: "การทดลองเตือนชำระเงิน",
     affiliateManagement: "ครีเอเตอร์",
     affiliateIntelligence: "Affiliate Intelligence",
@@ -2481,7 +2480,6 @@ export default {
       },
     },
     customerServicePerformance: {
-      title: "ประสิทธิภาพบริการลูกค้า",
       subtitle: "ติดตามความเร็วในการตอบกลับ แรงกดดันจากการยกระดับ ความพึงพอใจ และปริมาณงานบริการลูกค้า",
       allShops: "ร้านค้าทั้งหมด",
       shopFilter: "ร้านค้า",
@@ -2493,7 +2491,6 @@ export default {
       dailyTable: "ประสิทธิภาพรายวัน",
       scopeSummary: "{{start}} ถึง {{end}} ครอบคลุม {{shops}} ร้าน แสดงทุกวันในช่วงเวลานี้",
       tabs: {
-        label: "มุมมองประสิทธิภาพ",
         history: "ข้อมูลย้อนหลัง",
         realtime: "ข้อมูลเรียลไทม์",
       },
@@ -2972,11 +2969,9 @@ export default {
       markStaffHandled: "จัดการบนแพลตฟอร์มแล้ว",
       staffActionHandled: "ทำเครื่องหมายว่าจัดการแล้ว",
       staffActionHandledNote: "พนักงานจัดการงานความร่วมมือนี้นอก TK Copilot แล้ว",
-      mlInsightsTitle: "Affiliate Intelligence",
       mlInsightsHint:
         "ดูว่าโมเดลช่วยค้นหาครีเอเตอร์ที่มีศักยภาพมากขึ้นอย่างไร และเปรียบเทียบกับการคัดเลือกของทีมในอดีต",
       mlInsightsShortTitle: "Intelligence",
-      intelligenceKicker: "โมเดลโอกาสของครีเอเตอร์",
       intelligenceAllShops: "ร้าน Affiliate ทั้งหมด",
       intelligenceScopeSelector: "ขอบเขต Affiliate Intelligence",
       intelligenceRefresh: "รีเฟรชข้อมูล",

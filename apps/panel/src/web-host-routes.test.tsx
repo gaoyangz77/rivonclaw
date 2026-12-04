@@ -67,7 +67,36 @@ function jsonResponse(body: unknown): Response {
 /** What the viewer's backend allows, per feature; a test flips it before signing in. */
 let viewerFeatures = { chat: true, channels: true, scheduledTasks: true };
 
-/** An empty list for every root field, so pages render their empty state instead of crashing on `{}`. */
+/** Root fields whose answer is not a list: an object, or null for a nullable one with nothing saved. */
+function rootFieldAnswer(name: string): unknown {
+  switch (name) {
+    case "viewerAgentFeatures":
+      return viewerFeatures;
+    case "me":
+      return null; // the session has an account, but the test fills the entity store itself
+    case "affiliateOperationalSettings":
+      return null; // nullable object: no settings saved yet
+    case "agentChatSessions":
+      return { sessions: [], nextCursor: null };
+    case "scheduledTaskLimits":
+      return {
+        maxTasksPerUser: 20,
+        minIntervalMinutes: 5,
+        defaultTimeoutSeconds: 300,
+        maxTimeoutSeconds: 900,
+        availableToolIds: [],
+      };
+    default:
+      return [];
+  }
+}
+
+/**
+ * An empty list for every root field, so pages render their empty state instead of crashing on `{}`.
+ * A root field that is not a list must be answered with its own shape: a list where the schema has
+ * an object makes the entity store reject the response, but only if it arrives inside `settle()`'s
+ * window, which is what made the Team and Creator rules routes fail now and then.
+ */
 function emptyAnswer(body: string) {
   const { query } = JSON.parse(body || "{}") as { query?: string };
   if (!query) return { data: {} };
@@ -79,17 +108,7 @@ function emptyAnswer(body: string) {
     if (definition.kind !== "OperationDefinition") continue;
     for (const selection of definition.selectionSet.selections) {
       const field = selection as FieldNode;
-      // Fields whose answer is an object with a list inside, not a list.
-      data[field.alias?.value ?? field.name.value] =
-        field.name.value === "viewerAgentFeatures"
-          ? viewerFeatures
-          : field.name.value === "me"
-            ? null // the session has an account, but the test fills the entity store itself
-            : field.name.value === "agentChatSessions"
-          ? { sessions: [], nextCursor: null }
-          : field.name.value === "scheduledTaskLimits"
-            ? { maxTasksPerUser: 20, minIntervalMinutes: 5, defaultTimeoutSeconds: 300, maxTimeoutSeconds: 900, availableToolIds: [] }
-            : [];
+      data[field.alias?.value ?? field.name.value] = rootFieldAnswer(field.name.value);
     }
   }
   return { data };

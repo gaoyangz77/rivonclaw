@@ -3,14 +3,22 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useTimeZone } from "../../../test/use-time-zone.js";
-import { AffiliateAnalyticsPage } from "./AffiliateAnalyticsPage.js";
+import { useTranslation } from "react-i18next";
+import { DataPage } from "../../components/DataPage.js";
+import { AffiliateAnalyticsPage, affiliateAnalyticsSection } from "./AffiliateAnalyticsPage.js";
 import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
 
-/** The page in the workspace tab it lives in: its open tab is part of the tab's view. */
+/**
+ * The page as the Affiliate data page shows it: in its workspace tab, under the tab row that writes
+ * the page's `view` parameter. The intelligence page is not part of what these tests cover.
+ */
 function AnalyticsPage() {
+  const { t } = useTranslation();
   return (
     <TestWorkspaceTab>
-      <AffiliateAnalyticsPage />
+      <DataPage title="Data" defaultSection="analytics" sections={[affiliateAnalyticsSection(t as never)]}>
+        {() => <AffiliateAnalyticsPage />}
+      </DataPage>
     </TestWorkspaceTab>
   );
 }
@@ -862,10 +870,8 @@ describe("AffiliateAnalyticsPage business developer access", () => {
     };
     render(<AnalyticsPage />);
 
-    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Details"]);
-    expect(screen.getByRole("tab", { name: "Details" }).getAttribute("aria-selected")).toBe(
-      "true",
-    );
+    // One view left: no tab row at all.
+    expect(screen.queryByRole("tablist")).toBeNull();
     expect(screen.getByRole("button", { name: "Search details" })).toBeTruthy();
     // Overview and Explore read the BI catalog and overview queries, which the backend refuses
     // for a business developer; neither is mounted, so neither is issued.
@@ -893,7 +899,11 @@ describe("AffiliateAnalyticsPage business developer access", () => {
     };
     render(<AnalyticsPage />);
 
-    expect(screen.getAllByRole("tab")).toHaveLength(3);
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Overview",
+      "Explore",
+      "Details",
+    ]);
   });
 });
 

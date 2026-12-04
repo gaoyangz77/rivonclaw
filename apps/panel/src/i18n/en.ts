@@ -127,7 +127,6 @@ export default {
     inventoryManagement: "Inventory",
     customerService: "Customer Service",
     customerServiceConversations: "Conversations",
-    customerServicePerformance: "Performance",
     customerServiceExperiments: "Payment reminder experiments",
     affiliateManagement: "Creators",
     affiliateIntelligence: "Affiliate Intelligence",
@@ -2851,7 +2850,6 @@ export default {
       },
     },
     customerServicePerformance: {
-      title: "Customer Service Performance",
       subtitle:
         "Track response speed, escalation pressure, satisfaction, and customer-service workload across your operation.",
       allShops: "All shops",
@@ -2865,7 +2863,6 @@ export default {
       scopeSummary:
         "{{start}} to {{end}} across {{shops}} shop(s). Showing all days in this range.",
       tabs: {
-        label: "Performance view",
         history: "History",
         realtime: "Realtime",
       },
@@ -2960,8 +2957,6 @@ export default {
       },
     },
     customerServiceExperiments: {
-      eyebrow: "CUSTOMER SERVICE · EXPERIMENT LAB",
-      title: "Experiment analysis",
       subtitle:
         "Read live signals, maturity, and final outcomes from unpaid-order randomized experiments.",
       tabs: {
@@ -3506,11 +3501,9 @@ export default {
       markStaffHandled: "Handled on platform",
       staffActionHandled: "Marked as handled",
       staffActionHandledNote: "Staff handled this affiliate collaboration work outside TK Copilot.",
-      mlInsightsTitle: "Affiliate Intelligence",
       mlInsightsHint:
         "See where the model can discover more productive creators and how it compares with historical staff selection.",
       mlInsightsShortTitle: "Intelligence",
-      intelligenceKicker: "Creator opportunity model",
       intelligenceAllShops: "All affiliate shops",
       intelligenceScopeSelector: "Affiliate intelligence scope",
       intelligenceRefresh: "Refresh intelligence",

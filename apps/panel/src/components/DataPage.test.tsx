@@ -13,22 +13,28 @@ vi.mock("../store/EntityStoreProvider.js", () => ({
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
+const WORKSPACE = [GQL.PermissionScope.Affiliate, GQL.PermissionScope.AffiliateBusinessDeveloper];
 const SECTIONS: DataPageSection[] = [
   {
     id: "analytics",
-    label: "Analytics",
     description: "analytics description",
     headerProps: { "data-tutorial-id": "analytics-header" },
+    tabsProps: { "data-tutorial-id": "analytics-tabs" },
+    viewParam: "view",
+    defaultView: "OVERVIEW",
     params: ["view"],
-    scopes: [GQL.PermissionScope.Affiliate, GQL.PermissionScope.AffiliateBusinessDeveloper],
+    views: [
+      { id: "OVERVIEW", view: "OVERVIEW", label: "Overview", scopes: [GQL.PermissionScope.Affiliate] },
+      { id: "EXPLORE", view: "EXPLORE", label: "Explore", scopes: [GQL.PermissionScope.Affiliate] },
+      { id: "DETAILS", view: "DETAILS", label: "Details", scopes: WORKSPACE },
+    ],
   },
   {
     id: "intelligence",
-    label: "Intelligence",
     description: "intelligence description",
     headerProps: { "data-tutorial-id": "intelligence-header" },
     params: ["scope"],
-    scopes: [GQL.PermissionScope.Affiliate],
+    views: [{ id: "intelligence", label: "Intelligence", scopes: [GQL.PermissionScope.Affiliate] }],
     actions: <button type="button">Refresh models</button>,
   },
 ];
@@ -63,55 +69,74 @@ const businessDeveloper = {
 afterEach(cleanup);
 
 describe("DataPage", () => {
-  it("gives a person who may see both tabs the tab bar and the default tab", () => {
+  it("draws one row with the views of every former page, on the route's default page", () => {
     renderPage({ user: supervisor });
+    expect(screen.getAllByRole("tablist")).toHaveLength(1);
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
-      "Analytics",
+      "Overview",
+      "Explore",
+      "Details",
       "Intelligence",
     ]);
+    expect(screen.getByRole("tab", { name: "Overview" }).getAttribute("aria-selected")).toBe("true");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Data");
     expect(screen.getByText("analytics description")).toBeTruthy();
     expect(screen.getByText("content of analytics")).toBeTruthy();
     expect(screen.queryByText("Refresh models")).toBeNull();
   });
 
-  it("has no tab the person's scopes do not unlock, and no tab bar for the one that is left", () => {
+  it("leaves a person who only works Details with that one view and no tab row", () => {
     renderPage({ user: businessDeveloper });
-    expect(screen.queryByRole("tab")).toBeNull();
     expect(screen.queryByRole("tablist")).toBeNull();
     expect(screen.getByText("content of analytics")).toBeTruthy();
   });
 
-  it("shows the default tab, not the hidden one, when the address names a tab the person cannot see", () => {
-    renderPage({ user: businessDeveloper, initialView: { section: "intelligence" } });
+  it("shows the first view the person may see when the address names a page or view they cannot", () => {
+    renderPage({ user: businessDeveloper, initialView: { section: "intelligence", view: "OVERVIEW" } });
     expect(screen.getByText("content of analytics")).toBeTruthy();
     expect(screen.queryByText("content of intelligence")).toBeNull();
+    expect(screen.queryByText("Refresh models")).toBeNull();
   });
 
-  it("opens the tab the address names and shows that tab's header", () => {
+  it("selects the entry the former page's own view parameter names", () => {
+    renderPage({ user: supervisor, initialView: { view: "DETAILS" } });
+    expect(screen.getByRole("tab", { name: "Details" }).getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("opens the other former page with its header and actions, and the route's default page when none is named", () => {
     renderPage({ user: supervisor, initialView: { section: "intelligence" } });
     expect(screen.getByText("content of intelligence")).toBeTruthy();
     expect(screen.getByText("intelligence description")).toBeTruthy();
     expect(screen.getByText("Refresh models")).toBeTruthy();
     expect(document.querySelector('[data-tutorial-id="intelligence-header"]')).not.toBeNull();
-  });
-
-  it("opens the route's default tab when the address names none", () => {
+    cleanup();
     renderPage({ user: supervisor, defaultSection: "intelligence" });
     expect(screen.getByText("content of intelligence")).toBeTruthy();
   });
 
-  it("keeps the default tab out of the address and drops the other tab's parameters on a switch", () => {
+  it("writes the former page's own view parameter, leaving the default view out of the address", () => {
     const views: Array<Record<string, string>> = [];
-    renderPage({
-      user: supervisor,
-      initialView: { view: "DETAILS" },
-      onView: (view) => views.push({ ...view }),
-    });
+    renderPage({ user: supervisor, onView: (view) => views.push({ ...view }) });
+    fireEvent.click(screen.getByRole("tab", { name: "Details" }));
+    expect(views.at(-1)).toEqual({ view: "DETAILS" });
+    fireEvent.click(screen.getByRole("tab", { name: "Overview" }));
+    expect(views.at(-1)).toEqual({});
+  });
+
+  it("drops the other page's parameters when the row moves to another former page and back", () => {
+    const views: Array<Record<string, string>> = [];
+    renderPage({ user: supervisor, initialView: { view: "DETAILS" }, onView: (view) => views.push({ ...view }) });
     fireEvent.click(screen.getByRole("tab", { name: "Intelligence" }));
     expect(views.at(-1)).toEqual({ section: "intelligence" });
-    expect(screen.getByText("content of intelligence")).toBeTruthy();
-    fireEvent.click(screen.getByRole("tab", { name: "Analytics" }));
-    expect(views.at(-1)).toEqual({});
+    fireEvent.click(screen.getByRole("tab", { name: "Explore" }));
+    expect(views.at(-1)).toEqual({ view: "EXPLORE" });
+    expect(screen.getByText("content of analytics")).toBeTruthy();
+  });
+
+  it("names the page explicitly when the route's default is the other one", () => {
+    const views: Array<Record<string, string>> = [];
+    renderPage({ user: supervisor, defaultSection: "intelligence", onView: (view) => views.push({ ...view }) });
+    fireEvent.click(screen.getByRole("tab", { name: "Overview" }));
+    expect(views.at(-1)).toEqual({ section: "analytics" });
   });
 });

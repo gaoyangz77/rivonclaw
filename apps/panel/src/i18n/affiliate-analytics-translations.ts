@@ -23,8 +23,6 @@ function merge(base: TranslationTree, override: TranslationTree): TranslationTre
  * older analytics keys continue to follow the existing merge structure.
  */
 const englishAnalytics = {
-  eyebrow: "Affiliate operations intelligence",
-  title: "Affiliate Analytics",
   subtitle:
     "Three cohort sections, each on its own time axis: reachout, sample approval, and post-approval units.",
   overview: "Overview",
@@ -432,21 +430,19 @@ const englishTutorial = {
     "Charts and tables use the same rows. Click an entity to add a filter; rates are always recomputed from total numerator and denominator.",
 } as const;
 
-const CUSTOM_SHOP_SCOPE_BY_TITLE: Record<string, string> = {
-  联盟数据分析: "自定义店铺范围",
-  "Affiliate-Analysen": "Benutzerdefinierter Shop-Bereich",
-  "Analítica de afiliados": "Ámbito de tiendas personalizado",
-  "Analytique Affiliate": "Périmètre de boutiques personnalisé",
-  "Analitik Affiliate": "Cakupan toko khusus",
-  "Analytics Affiliate": "Ambito negozi personalizzato",
-  "การวิเคราะห์ Affiliate": "ขอบเขตร้านค้าแบบกำหนดเอง",
+const CUSTOM_SHOP_SCOPE: Record<string, string> = {
+  zh: "自定义店铺范围",
+  de: "Benutzerdefinierter Shop-Bereich",
+  es: "Ámbito de tiendas personalizado",
+  fr: "Périmètre de boutiques personnalisé",
+  id: "Cakupan toko khusus",
+  it: "Ambito negozi personalizzato",
+  th: "ขอบเขตร้านค้าแบบกำหนดเอง",
 };
 
-function resource(analytics: TranslationTree, tutorial: TranslationTree, navLabel: string) {
-  const localizedCustomScope =
-    typeof analytics.title === "string" ? CUSTOM_SHOP_SCOPE_BY_TITLE[analytics.title] : undefined;
+function resource(code: string, analytics: TranslationTree, tutorial: TranslationTree) {
+  const localizedCustomScope = CUSTOM_SHOP_SCOPE[code];
   return {
-    nav: { affiliateAnalytics: navLabel },
     ecommerce: {
       affiliateAnalytics: merge(
         englishAnalytics,
@@ -460,11 +456,10 @@ function resource(analytics: TranslationTree, tutorial: TranslationTree, navLabe
 }
 
 export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
-  en: resource({}, {}, "Analytics"),
+  en: resource("en", {}, {}),
   zh: resource(
+    "zh",
     {
-      eyebrow: "联盟经营洞察",
-      title: "联盟数据分析",
       subtitle: "三段队列视图，各自声明时间口径：定邀触达、申样通过、通过后表现。",
       overview: "概览",
       details: {
@@ -851,9 +846,9 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
       resultsTitle: "不改变语义地钻取",
       resultsBody: "图表和表格共用查询结果；点击实体即可筛选，Rate 始终用总分子和总分母重算。",
     },
-    "数据分析",
   ),
   de: resource(
+    "de",
     {
       approval: { ignored: "Ignoriert" },
       catalog: { metrics: { AFFILIATE_CURRENTLY_IGNORED: "Ignoriert" } },
@@ -970,7 +965,6 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
           AFFILIATE_NET_GMV_USD: "Netto-GMV (USD)",
         },
       },
-      title: "Affiliate-Analysen",
       subtitle:
         "Drei Kohortenabschnitte mit jeweils eigener Zeitachse: Reachout, Sample-Freigabe und Einheiten nach der Freigabe.",
       overview: "Übersicht",
@@ -1019,9 +1013,9 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
       resultsBody:
         "Diagramm und Tabelle nutzen dieselben Zeilen; Raten werden aus Gesamtzähler und -nenner berechnet.",
     },
-    "Analysen",
   ),
   es: resource(
+    "es",
     {
       approval: { ignored: "Ignorada" },
       catalog: { metrics: { AFFILIATE_CURRENTLY_IGNORED: "Ignorada" } },
@@ -1138,7 +1132,6 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
           AFFILIATE_NET_GMV_USD: "GMV neto (USD)",
         },
       },
-      title: "Analítica de afiliados",
       subtitle:
         "Tres secciones de cohorte, cada una con su propio eje temporal: contacto, aprobación de muestras y unidades tras la aprobación.",
       overview: "Resumen",
@@ -1187,9 +1180,9 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
       resultsBody:
         "Gráfico y tabla comparten filas; las tasas se recalculan con numerador y denominador totales.",
     },
-    "Analítica",
   ),
   fr: resource(
+    "fr",
     {
       approval: { ignored: "Ignorée" },
       catalog: { metrics: { AFFILIATE_CURRENTLY_IGNORED: "Ignorée" } },
@@ -1306,7 +1299,6 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
           AFFILIATE_NET_GMV_USD: "GMV net (USD)",
         },
       },
-      title: "Analytique Affiliate",
       subtitle:
         "Trois sections de cohorte, chacune avec son axe temporel : prise de contact, validation d’échantillon et unités après validation.",
       overview: "Vue d’ensemble",
@@ -1356,9 +1348,9 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
       resultsBody:
         "Graphique et tableau partagent les lignes ; les taux sont recalculés depuis les totaux.",
     },
-    "Analytique",
   ),
   id: resource(
+    "id",
     {
       approval: { ignored: "Diabaikan" },
       catalog: { metrics: { AFFILIATE_CURRENTLY_IGNORED: "Diabaikan" } },
@@ -1475,7 +1467,6 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
           AFFILIATE_NET_GMV_USD: "GMV bersih (USD)",
         },
       },
-      title: "Analitik Affiliate",
       subtitle:
         "Tiga bagian kohor dengan sumbu waktunya masing-masing: penjangkauan, persetujuan sampel, dan unit setelah disetujui.",
       overview: "Ringkasan",
@@ -1524,9 +1515,9 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
       resultsBody:
         "Grafik dan tabel memakai baris yang sama; rate dihitung dari total pembilang dan penyebut.",
     },
-    "Analitik",
   ),
   it: resource(
+    "it",
     {
       approval: { ignored: "Ignorata" },
       catalog: { metrics: { AFFILIATE_CURRENTLY_IGNORED: "Ignorata" } },
@@ -1643,7 +1634,6 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
           AFFILIATE_NET_GMV_USD: "GMV netto (USD)",
         },
       },
-      title: "Analytics Affiliate",
       subtitle:
         "Tre sezioni di coorte, ognuna con il proprio asse temporale: contatto, approvazione campioni e unità dopo l’approvazione.",
       overview: "Panoramica",
@@ -1692,9 +1682,9 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
       resultsTitle: "Approfondisci senza cambiare semantica",
       resultsBody: "Grafico e tabella condividono le righe; i tassi sono ricalcolati dai totali.",
     },
-    "Analytics",
   ),
   th: resource(
+    "th",
     {
       approval: { ignored: "เพิกเฉย" },
       catalog: { metrics: { AFFILIATE_CURRENTLY_IGNORED: "เพิกเฉย" } },
@@ -1810,7 +1800,6 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
           AFFILIATE_NET_GMV_USD: "GMV สุทธิ (USD)",
         },
       },
-      title: "การวิเคราะห์ Affiliate",
       subtitle: "สามส่วนแบบคอฮอร์ต แต่ละส่วนมีแกนเวลาของตนเอง: การเชิญ การอนุมัติตัวอย่าง และจำนวนชิ้นหลังอนุมัติ",
       overview: "ภาพรวม",
       region: "ภูมิภาคร้าน",
@@ -1853,6 +1842,5 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
       resultsTitle: "เจาะลึกโดยไม่เปลี่ยนความหมาย",
       resultsBody: "กราฟและตารางใช้ข้อมูลเดียวกัน และคำนวณอัตราจากตัวตั้งกับตัวหารรวม",
     },
-    "การวิเคราะห์",
   ),
 } as const;
