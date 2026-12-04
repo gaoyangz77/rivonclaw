@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GQL } from "@rivonclaw/core";
 import { ShopModel } from "../../store/models/index.js";
-import type { ShopSettingRow } from "./rules-types.js";
+import type { ShopSettingRow } from "../../components/rules/rules-types.js";
 import {
   buildShopRows,
   previewSections,
@@ -12,7 +12,7 @@ import {
   pageOf,
   settingErrorKey,
   tallyRows,
-} from "./rules-utils.js";
+} from "../../components/rules/rules-utils.js";
 import { csBusinessPromptGroup } from "./setting-groups.js";
 
 const { Own, Inherit, Append } = GQL.ShopSettingSourceMode;

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { TkAlert, TkBadge, TkPrivate } from "../../../components/design-system/index.js";
-import type { ShopSettingRow } from "../rules-types.js";
-import type { SourceTally } from "../rules-utils.js";
+import { TkAlert, TkBadge, TkPrivate } from "../design-system/index.js";
+import type { ShopSettingRow } from "./rules-types.js";
+import type { SourceTally } from "./rules-utils.js";
 
 /** How many failed shops are named; the rest are counted. */
 const NAMED_FAILED_SHOPS = 5;

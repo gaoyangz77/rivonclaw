@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { TkAlert } from "../../../components/design-system/index.js";
-import type { SettingGroupDescriptor } from "../rules-types.js";
-import { useSettingGroup } from "../hooks/useSettingGroup.js";
+import { TkAlert } from "../design-system/index.js";
+import type { SettingGroupDescriptor } from "./rules-types.js";
+import { useSettingGroup } from "./useSettingGroup.js";
 import { AccountSettingPanel } from "./AccountSettingPanel.js";
 import { AdoptShopDialog } from "./AdoptShopDialog.js";
 import { ExceptionShopsPanel } from "./ExceptionShopsPanel.js";

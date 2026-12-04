@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GQL } from "@rivonclaw/core";
-import { useEntityStore } from "../../../store/EntityStoreProvider.js";
-import type { AccountSetting, SettingGroupDescriptor, ShopSettingRow } from "../rules-types.js";
+import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import type { AccountSetting, SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
 import {
   PENDING_REFRESH_INTERVAL_MS,
   buildShopRows,
@@ -9,7 +9,7 @@ import {
   settingErrorKey,
   tallyRows,
   type SourceTally,
-} from "../rules-utils.js";
+} from "./rules-utils.js";
 
 /** What an operation tells the seller once it is done. Translation key plus the count it states. */
 export interface SettingNotice {

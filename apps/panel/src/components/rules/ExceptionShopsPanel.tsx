@@ -14,8 +14,8 @@ import {
   TkPrivate,
   TkTableFrame,
   TkToolbar,
-} from "../../../components/design-system/index.js";
-import type { SettingGroupDescriptor, ShopSettingRow } from "../rules-types.js";
+} from "../design-system/index.js";
+import type { SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
 import {
   EXCEPTION_PAGE_SIZE,
   exceptionRows,
@@ -23,7 +23,7 @@ import {
   isFailed,
   isPending,
   pageOf,
-} from "../rules-utils.js";
+} from "./rules-utils.js";
 
 interface ExceptionShopsPanelProps<TValue> {
   descriptor: SettingGroupDescriptor<TValue>;

@@ -1,7 +1,7 @@
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import type { SettingGroupDescriptor } from "../rules-types.js";
-import { useSettingGroupData } from "../hooks/useSettingGroup.js";
+import type { SettingGroupDescriptor } from "./rules-types.js";
+import { useSettingGroupData } from "./useSettingGroup.js";
 
 interface SettingGroupListItemProps<TValue> {
   descriptor: SettingGroupDescriptor<TValue>;

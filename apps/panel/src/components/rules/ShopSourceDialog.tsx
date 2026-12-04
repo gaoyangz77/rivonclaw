@@ -8,9 +8,9 @@ import {
   TkModal,
   TkPanel,
   TkPanelBody,
-} from "../../../components/design-system/index.js";
-import type { SettingGroupDescriptor, ShopSettingRow } from "../rules-types.js";
-import { previewSections } from "../rules-utils.js";
+} from "../design-system/index.js";
+import type { SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
+import { previewSections } from "./rules-utils.js";
 
 interface ShopSourceDialogProps<TValue> {
   descriptor: SettingGroupDescriptor<TValue>;

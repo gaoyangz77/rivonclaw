@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { CsRuleTemplateBuilder } from "../../../components/ecommerce/CsRuleTemplateBuilder.js";
-import type { SettingEditorProps } from "../rules-types.js";
+import type { SettingEditorProps } from "../../../components/rules/rules-types.js";
 
 /** The same ceiling the shop drawer's prompt editor enforces. */
 export const BUSINESS_PROMPT_MAX_LENGTH = 10_000;

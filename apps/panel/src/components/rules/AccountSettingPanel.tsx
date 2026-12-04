@@ -5,9 +5,9 @@ import {
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
-} from "../../../components/design-system/index.js";
-import type { AccountSetting, SettingGroupDescriptor, ShopSettingRow } from "../rules-types.js";
-import { isFailed, type SourceTally } from "../rules-utils.js";
+} from "../design-system/index.js";
+import type { AccountSetting, SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
+import { isFailed, type SourceTally } from "./rules-utils.js";
 import { ShopSettingStatus } from "./ShopSettingStatus.js";
 
 interface AccountSettingPanelProps<TValue> {

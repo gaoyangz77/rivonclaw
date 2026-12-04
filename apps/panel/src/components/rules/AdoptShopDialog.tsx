@@ -7,9 +7,9 @@ import {
   TkFormStack,
   TkModal,
   TkPrivate,
-} from "../../../components/design-system/index.js";
-import type { SettingGroupDescriptor, ShopSettingRow } from "../rules-types.js";
-import { filterRows } from "../rules-utils.js";
+} from "../design-system/index.js";
+import type { SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
+import { filterRows } from "./rules-utils.js";
 
 /** The most candidates listed at once; a seller with hundreds of shops narrows with the search. */
 const ADOPT_LIST_LIMIT = 30;
