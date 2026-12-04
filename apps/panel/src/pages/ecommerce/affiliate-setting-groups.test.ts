@@ -245,5 +245,40 @@ describe("AI Affiliate switch", () => {
     expect(required(false, true)).toBe(true);
     expect(required(false, null)).toBe(true);
     expect(required(true, false)).toBe(false);
+    // Already off: nothing is being turned off.
+    expect(required(false, false)).toBe(false);
+  });
+
+  it("is marked as the Affiliate AI switch, on when true", () => {
+    expect(affiliateAiEnabledGroup.aiService).toMatchObject({ service: "AFFILIATE" });
+    expect(affiliateAiEnabledGroup.aiService!.isOn(true)).toBe(true);
+    expect(affiliateAiEnabledGroup.aiService!.isOn(false)).toBe(false);
+  });
+});
+
+describe("writing one shop's own value", () => {
+  it("gives every Affiliate group the services part of the shop update", () => {
+    expect(affiliateAiEnabledGroup.toShopServicesInput!(false)).toEqual({ affiliateService: { enabled: false } });
+    expect(affiliateBusinessPromptGroup.toShopServicesInput!("Be brief.")).toEqual({
+      affiliateService: { businessPrompt: "Be brief." },
+    });
+    expect(affiliateDecisionThresholdsGroup.toShopServicesInput!("3.5")).toEqual({
+      affiliateService: { decisionThresholds: { minExpectedSalesUnits: 3.5 } },
+    });
+    expect(affiliateDailyOutreachLimitGroup.toShopServicesInput!("800")).toEqual({
+      affiliateService: { campaignDailyCreatorOutreachLimit: 800 },
+    });
+    expect(
+      affiliateSamplePerformanceFollowUpGroup.toShopServicesInput!({
+        enabled: true,
+        lowOrderThreshold: "2",
+        stages: [{ id: "a", delayDays: "7" }],
+      }),
+    ).toEqual({
+      affiliateService: {
+        samplePerformanceFollowUp: { enabled: true, lowOrderThreshold: 2, stages: [{ id: "a", delayDays: 7 }] },
+      },
+    });
+    expect(() => affiliateDecisionThresholdsGroup.toShopServicesInput!("")).toThrow();
   });
 });

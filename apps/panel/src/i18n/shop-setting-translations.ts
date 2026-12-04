@@ -20,6 +20,15 @@ const en = {
       withAccount: "Account setting · Following: {{following}} · Exceptions: {{exceptions}}",
       withoutAccount: "No account setting yet, shops use their own",
     },
+    runner: {
+      progress: "Starting the AI for shops: {{done}} of {{total}}",
+      desktop: { missing: "{{count}} shops have their AI on, but no computer is running it yet.", action: "Run their AI on this computer" },
+      web: { missing: "{{count}} shops have their AI on, but it is not handed to the cloud runner yet.", action: "Hand them to the cloud runner" },
+      failedTitle: "Could not start the AI for {{count}} shops",
+      failedMore: "And {{count}} more.",
+      noComputer: "This computer is not ready yet. Try again in a moment.",
+      failed: "Starting the AI failed. Try again.",
+    },
     aiSwitch: {
       listOn: "Account setting: on",
       listOnWithExceptions: "Account setting: on · Exceptions that are off: {{count}}",
@@ -38,6 +47,7 @@ const en = {
         turnOff: {
           title: "Turn off AI Customer Service?",
           consequence: "Once it is off, the AI in these shops no longer replies to buyers automatically, and no longer sends payment reminders or logistics reminders or follows up bad reviews.",
+          consequenceShop: "Once it is off, the AI in this shop no longer replies to buyers automatically, and no longer sends payment reminders or logistics reminders or follows up bad reviews.",
           conversations: "Conversations keep syncing. You and your colleagues can reply by hand on the Conversations page.",
           releaseLabel: "Also stop TikTok from assigning conversations to the owner account",
           releaseHint: "Tick this if you plan to go back to TikTok Seller Center and let customer-service sub-accounts handle chats. If you leave it unticked, conversations are still assigned to the owner account, so someone needs to reply here.",
@@ -235,6 +245,15 @@ const zh: ShopSettingTranslations = {
       withAccount: "有账号设置 · {{following}} 个店铺沿用 · {{exceptions}} 个例外",
       withoutAccount: "还没有账号设置，各店铺用自己的",
     },
+    runner: {
+      progress: "正在为店铺启动 AI：{{done}} / {{total}}",
+      desktop: { missing: "{{count}} 家店铺的 AI 已打开，但还没有电脑在运行它。", action: "在这台电脑上运行它们的 AI" },
+      web: { missing: "{{count}} 家店铺的 AI 已打开，但还没有交给云端运行。", action: "交给云端运行" },
+      failedTitle: "有 {{count}} 家店铺的 AI 没能启动",
+      failedMore: "另有 {{count}} 家。",
+      noComputer: "这台电脑还没准备好，请稍后再试。",
+      failed: "AI 启动失败，请再试一次。",
+    },
     aiSwitch: {
       listOn: "账号设置：开",
       listOnWithExceptions: "账号设置：开 · {{count}} 个店铺例外关着",
@@ -253,6 +272,7 @@ const zh: ShopSettingTranslations = {
         turnOff: {
           title: "关闭 AI 客服？",
           consequence: "关闭后，这些店铺的 AI 不再自动回复，也不再催付、发物流提醒和跟进差评。",
+          consequenceShop: "关闭后，这家店铺的 AI 不再自动回复，也不再催付、发物流提醒和跟进差评。",
           conversations: "会话照常同步，你和同事可以在“会话”页里自己回复。",
           releaseLabel: "同时让 TikTok 不再把会话自动分给店主账号",
           releaseHint: "如果你打算回到 TikTok 卖家中心、由客服子账号接待，再勾选它。不勾选时，会话仍会分到店主账号，需要有人在这里回复。",
@@ -445,6 +465,15 @@ const de: ShopSettingTranslations = {
       withAccount: "Kontoeinstellung · Folgen: {{following}} · Ausnahmen: {{exceptions}}",
       withoutAccount: "Noch keine Kontoeinstellung, Shops nutzen ihre eigene",
     },
+    runner: {
+      progress: "KI für Shops wird gestartet: {{done}} von {{total}}",
+      desktop: { missing: "Bei {{count}} Shops ist die KI an, aber noch kein Computer führt sie aus.", action: "KI auf diesem Computer ausführen" },
+      web: { missing: "Bei {{count}} Shops ist die KI an, aber noch nicht an den Cloud-Runner übergeben.", action: "An den Cloud-Runner übergeben" },
+      failedTitle: "Die KI konnte bei {{count}} Shops nicht gestartet werden",
+      failedMore: "Und {{count}} weitere.",
+      noComputer: "Dieser Computer ist noch nicht bereit. Versuchen Sie es gleich noch einmal.",
+      failed: "Das Starten der KI ist fehlgeschlagen. Versuchen Sie es erneut.",
+    },
     aiSwitch: {
       listOn: "Kontoeinstellung: an",
       listOnWithExceptions: "Kontoeinstellung: an · Ausnahmen, die aus sind: {{count}}",
@@ -463,6 +492,7 @@ const de: ShopSettingTranslations = {
         turnOff: {
           title: "KI-Kundenservice ausschalten?",
           consequence: "Danach antwortet die KI in diesen Shops nicht mehr automatisch, versendet keine Zahlungs- und Logistikerinnerungen mehr und verfolgt keine negativen Bewertungen mehr nach.",
+          consequenceShop: "Danach antwortet die KI in diesem Shop nicht mehr automatisch, versendet keine Zahlungs- und Logistikerinnerungen mehr und verfolgt keine negativen Bewertungen mehr nach.",
           conversations: "Die Gespräche werden weiter synchronisiert. Sie und Ihre Kollegen können auf der Seite „Gespräche“ selbst antworten.",
           releaseLabel: "Zusätzlich verhindern, dass TikTok Gespräche automatisch dem Inhaberkonto zuweist",
           releaseHint: "Aktivieren Sie das, wenn Sie ins TikTok Seller Center zurückkehren und Kundenservice-Unterkonten die Chats bearbeiten lassen. Ohne Haken werden Gespräche weiterhin dem Inhaberkonto zugewiesen, sodass hier jemand antworten muss.",
@@ -659,6 +689,15 @@ const es: ShopSettingTranslations = {
       withAccount: "Configuración de la cuenta · Siguen: {{following}} · Excepciones: {{exceptions}}",
       withoutAccount: "Aún no hay configuración de la cuenta, cada tienda usa la suya",
     },
+    runner: {
+      progress: "Iniciando la IA de las tiendas: {{done}} de {{total}}",
+      desktop: { missing: "{{count}} tiendas tienen la IA activada, pero ningún ordenador la ejecuta todavía.", action: "Ejecutar su IA en este ordenador" },
+      web: { missing: "{{count}} tiendas tienen la IA activada, pero aún no se han entregado al ejecutor en la nube.", action: "Entregarlas al ejecutor en la nube" },
+      failedTitle: "No se pudo iniciar la IA de {{count}} tiendas",
+      failedMore: "Y {{count}} más.",
+      noComputer: "Este ordenador aún no está listo. Inténtalo de nuevo en un momento.",
+      failed: "No se pudo iniciar la IA. Inténtalo de nuevo.",
+    },
     aiSwitch: {
       listOn: "Configuración de la cuenta: activada",
       listOnWithExceptions: "Configuración de la cuenta: activada · Excepciones desactivadas: {{count}}",
@@ -677,6 +716,7 @@ const es: ShopSettingTranslations = {
         turnOff: {
           title: "¿Desactivar la IA de atención al cliente?",
           consequence: "Una vez desactivada, la IA de estas tiendas deja de responder automáticamente a los compradores y de enviar recordatorios de pago y de logística, y de hacer seguimiento de reseñas negativas.",
+          consequenceShop: "Una vez desactivada, la IA de esta tienda deja de responder automáticamente a los compradores y de enviar recordatorios de pago y de logística, y de hacer seguimiento de reseñas negativas.",
           conversations: "Las conversaciones se siguen sincronizando. Tú y tus compañeros podéis responder a mano en la página de conversaciones.",
           releaseLabel: "Hacer también que TikTok deje de asignar conversaciones a la cuenta del propietario",
           releaseHint: "Márcalo si piensas volver al Centro de vendedores de TikTok y que las subcuentas de atención al cliente atiendan los chats. Si no lo marcas, las conversaciones se seguirán asignando a la cuenta del propietario y alguien tendrá que responder aquí.",
@@ -872,6 +912,15 @@ const fr: ShopSettingTranslations = {
       withAccount: "Paramètre du compte · Suivent : {{following}} · Exceptions : {{exceptions}}",
       withoutAccount: "Pas encore de paramètre du compte, les boutiques utilisent le leur",
     },
+    runner: {
+      progress: "Démarrage de l'IA des boutiques : {{done}} sur {{total}}",
+      desktop: { missing: "{{count}} boutiques ont leur IA activée, mais aucun ordinateur ne l'exécute encore.", action: "Exécuter leur IA sur cet ordinateur" },
+      web: { missing: "{{count}} boutiques ont leur IA activée, mais elle n'est pas encore confiée à l'exécuteur cloud.", action: "Les confier à l'exécuteur cloud" },
+      failedTitle: "L'IA n'a pas pu démarrer pour {{count}} boutiques",
+      failedMore: "Et {{count}} de plus.",
+      noComputer: "Cet ordinateur n'est pas encore prêt. Réessayez dans un instant.",
+      failed: "Le démarrage de l'IA a échoué. Réessayez.",
+    },
     aiSwitch: {
       listOn: "Paramètre du compte : activé",
       listOnWithExceptions: "Paramètre du compte : activé · Exceptions désactivées : {{count}}",
@@ -890,6 +939,7 @@ const fr: ShopSettingTranslations = {
         turnOff: {
           title: "Désactiver l'IA du service client ?",
           consequence: "Une fois désactivée, l'IA de ces boutiques ne répond plus automatiquement aux acheteurs, n'envoie plus de relances de paiement ni de rappels logistiques et ne suit plus les avis négatifs.",
+          consequenceShop: "Une fois désactivée, l'IA de cette boutique ne répond plus automatiquement aux acheteurs, n'envoie plus de relances de paiement ni de rappels logistiques et ne suit plus les avis négatifs.",
           conversations: "Les conversations continuent d'être synchronisées. Vous et vos collègues pouvez répondre à la main sur la page des conversations.",
           releaseLabel: "Empêcher aussi TikTok d'attribuer les conversations au compte du propriétaire",
           releaseHint: "Cochez-la si vous comptez revenir au Seller Center TikTok et confier les chats à des sous-comptes du service client. Si vous ne la cochez pas, les conversations restent attribuées au compte du propriétaire et quelqu'un doit répondre ici.",
@@ -1088,6 +1138,15 @@ const id: ShopSettingTranslations = {
       withAccount: "Pengaturan akun · Mengikuti: {{following}} · Pengecualian: {{exceptions}}",
       withoutAccount: "Belum ada pengaturan akun, toko memakai miliknya sendiri",
     },
+    runner: {
+      progress: "Memulai AI untuk toko: {{done}} dari {{total}}",
+      desktop: { missing: "AI di {{count}} toko sudah aktif, tetapi belum ada komputer yang menjalankannya.", action: "Jalankan AI-nya di komputer ini" },
+      web: { missing: "AI di {{count}} toko sudah aktif, tetapi belum diserahkan ke penjalan cloud.", action: "Serahkan ke penjalan cloud" },
+      failedTitle: "AI gagal dimulai untuk {{count}} toko",
+      failedMore: "Dan {{count}} lainnya.",
+      noComputer: "Komputer ini belum siap. Coba lagi sebentar lagi.",
+      failed: "Gagal memulai AI. Coba lagi.",
+    },
     aiSwitch: {
       listOn: "Pengaturan akun: aktif",
       listOnWithExceptions: "Pengaturan akun: aktif · Pengecualian yang nonaktif: {{count}}",
@@ -1106,6 +1165,7 @@ const id: ShopSettingTranslations = {
         turnOff: {
           title: "Nonaktifkan AI layanan pelanggan?",
           consequence: "Setelah dinonaktifkan, AI di toko-toko ini tidak lagi membalas pembeli secara otomatis, tidak lagi mengirim pengingat pembayaran dan logistik, dan tidak lagi menindaklanjuti ulasan buruk.",
+          consequenceShop: "Setelah dinonaktifkan, AI di toko ini tidak lagi membalas pembeli secara otomatis, tidak lagi mengirim pengingat pembayaran dan logistik, dan tidak lagi menindaklanjuti ulasan buruk.",
           conversations: "Percakapan tetap disinkronkan. Anda dan rekan Anda dapat membalas secara manual di halaman percakapan.",
           releaseLabel: "Sekaligus hentikan TikTok menugaskan percakapan ke akun pemilik",
           releaseHint: "Centang jika Anda berencana kembali ke TikTok Seller Center dan menyerahkan obrolan kepada sub-akun layanan pelanggan. Jika tidak dicentang, percakapan tetap ditugaskan ke akun pemilik sehingga seseorang perlu membalas di sini.",
@@ -1301,6 +1361,15 @@ const it: ShopSettingTranslations = {
       withAccount: "Impostazione dell'account · Seguono: {{following}} · Eccezioni: {{exceptions}}",
       withoutAccount: "Ancora nessuna impostazione dell'account, i negozi usano la propria",
     },
+    runner: {
+      progress: "Avvio dell'IA dei negozi: {{done}} di {{total}}",
+      desktop: { missing: "{{count}} negozi hanno l'IA attiva, ma nessun computer la esegue ancora.", action: "Esegui la loro IA su questo computer" },
+      web: { missing: "{{count}} negozi hanno l'IA attiva, ma non è ancora stata affidata all'esecutore cloud.", action: "Affidali all'esecutore cloud" },
+      failedTitle: "Impossibile avviare l'IA per {{count}} negozi",
+      failedMore: "E altri {{count}}.",
+      noComputer: "Questo computer non è ancora pronto. Riprova tra un momento.",
+      failed: "Avvio dell'IA non riuscito. Riprova.",
+    },
     aiSwitch: {
       listOn: "Impostazione dell'account: attiva",
       listOnWithExceptions: "Impostazione dell'account: attiva · Eccezioni disattivate: {{count}}",
@@ -1319,6 +1388,7 @@ const it: ShopSettingTranslations = {
         turnOff: {
           title: "Disattivare l'IA del servizio clienti?",
           consequence: "Una volta disattivata, l'IA di questi negozi non risponde più automaticamente agli acquirenti, non invia più solleciti di pagamento né promemoria logistici e non segue più le recensioni negative.",
+          consequenceShop: "Una volta disattivata, l'IA di questo negozio non risponde più automaticamente agli acquirenti, non invia più solleciti di pagamento né promemoria logistici e non segue più le recensioni negative.",
           conversations: "Le conversazioni continuano a sincronizzarsi. Tu e i tuoi colleghi potete rispondere a mano nella pagina delle conversazioni.",
           releaseLabel: "Impedisci anche a TikTok di assegnare le conversazioni all'account del titolare",
           releaseHint: "Selezionala se pensi di tornare al Seller Center di TikTok e far gestire le chat ai sub-account del servizio clienti. Se non la selezioni, le conversazioni restano assegnate all'account del titolare e qualcuno deve rispondere qui.",
@@ -1516,6 +1586,15 @@ const th: ShopSettingTranslations = {
       withAccount: "การตั้งค่าบัญชี · ใช้ตาม: {{following}} · ข้อยกเว้น: {{exceptions}}",
       withoutAccount: "ยังไม่มีการตั้งค่าบัญชี แต่ละร้านใช้ของตัวเอง",
     },
+    runner: {
+      progress: "กำลังเริ่ม AI ของร้านค้า: {{done}} จาก {{total}}",
+      desktop: { missing: "ร้านค้า {{count}} ร้านเปิด AI แล้ว แต่ยังไม่มีคอมพิวเตอร์เครื่องใดรัน AI ให้", action: "รัน AI ของร้านเหล่านี้บนคอมพิวเตอร์เครื่องนี้" },
+      web: { missing: "ร้านค้า {{count}} ร้านเปิด AI แล้ว แต่ยังไม่ได้ส่งให้ตัวรันบนคลาวด์", action: "ส่งให้ตัวรันบนคลาวด์" },
+      failedTitle: "เริ่ม AI ไม่สำเร็จ {{count}} ร้าน",
+      failedMore: "และอีก {{count}} ร้าน",
+      noComputer: "คอมพิวเตอร์เครื่องนี้ยังไม่พร้อม ลองอีกครั้งในอีกสักครู่",
+      failed: "เริ่ม AI ไม่สำเร็จ ลองอีกครั้ง",
+    },
     aiSwitch: {
       listOn: "การตั้งค่าบัญชี: เปิด",
       listOnWithExceptions: "การตั้งค่าบัญชี: เปิด · ข้อยกเว้นที่ปิดอยู่: {{count}}",
@@ -1534,6 +1613,7 @@ const th: ShopSettingTranslations = {
         turnOff: {
           title: "ปิด AI บริการลูกค้า?",
           consequence: "เมื่อปิดแล้ว AI ของร้านเหล่านี้จะไม่ตอบผู้ซื้ออัตโนมัติ ไม่เตือนชำระเงินและเตือนด้านโลจิสติกส์ และไม่ติดตามรีวิวแย่อีกต่อไป",
+          consequenceShop: "เมื่อปิดแล้ว AI ของร้านนี้จะไม่ตอบผู้ซื้ออัตโนมัติ ไม่เตือนชำระเงินและเตือนด้านโลจิสติกส์ และไม่ติดตามรีวิวแย่อีกต่อไป",
           conversations: "บทสนทนายังซิงก์ตามปกติ คุณและเพื่อนร่วมงานตอบเองได้ในหน้า “บทสนทนา”",
           releaseLabel: "ให้ TikTok หยุดมอบหมายบทสนทนาให้บัญชีเจ้าของร้านด้วย",
           releaseHint: "เลือกข้อนี้หากคุณจะกลับไปใช้ TikTok Seller Center และให้บัญชีย่อยฝ่ายบริการลูกค้ารับแชต หากไม่เลือก บทสนทนาจะยังถูกมอบหมายให้บัญชีเจ้าของร้าน และต้องมีคนตอบที่นี่",

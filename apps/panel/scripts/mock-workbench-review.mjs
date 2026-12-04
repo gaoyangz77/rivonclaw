@@ -5,6 +5,7 @@ import {
   csGroupDefaultsFields,
   csGroupShopFields,
   csGroupSourceViews,
+  applyCsShopServices,
   handleCsGroupOperation,
   startCsGroupDrain,
 } from "./mock-cs-setting-groups.mjs";
@@ -68,6 +69,22 @@ const PROMPT_REFUNDS =
 const PROMPT_FRAGILE =
   "This shop sells fragile glassware. Always ask for photos before promising a replacement.";
 
+// Who runs a shop's AI (ADR-141): the cloud runner, a computer, or nothing yet. Lumen and Harbor
+// are served by the cloud runner; every other shop starts with its AI possibly on and nothing to
+// run it, so the page's "no runner yet" note and its button can be seen.
+const RUNNER_DEVICE = "backend-runner";
+const runners = new Map([
+  ["shop-lumen:CUSTOMER_SERVICE", RUNNER_DEVICE],
+  ["shop-harbor:CUSTOMER_SERVICE", RUNNER_DEVICE],
+  ["shop-lumen:AFFILIATE", RUNNER_DEVICE],
+  ["shop-harbor:AFFILIATE", RUNNER_DEVICE],
+]);
+
+function runnerOf(shop, service) {
+  const deviceId = runners.get(`${shop.id}:${service}`) ?? null;
+  return { deviceId, executor: deviceId === RUNNER_DEVICE ? "BACKEND" : deviceId ? "DESKTOP" : "NONE" };
+}
+
 function customerServiceDocument(businessPrompt, groupFields = {}) {
   return {
     __typename: "CustomerServiceSettings",
@@ -81,7 +98,7 @@ function customerServiceDocument(businessPrompt, groupFields = {}) {
     businessPrompt,
     runProfileId: null,
     csDeviceId: null,
-    executor: "BACKEND",
+    executor: "NONE",
     escalationChannelId: null,
     escalationRecipientId: null,
     platformSystemPrompt: "Platform prompt.",
@@ -226,9 +243,13 @@ function settingShopDocument(shop) {
     ],
     services: {
       __typename: "ShopServices",
-      customerService: customerServiceDocument(shop.prompt, csGroupShopFields(shop)),
+      customerService: customerServiceDocument(shop.prompt, {
+        ...csGroupShopFields(shop),
+        csDeviceId: runnerOf(shop, "CUSTOMER_SERVICE").deviceId,
+        executor: runnerOf(shop, "CUSTOMER_SERVICE").executor,
+      }),
       wms: null,
-      affiliateService: affiliateSettings.serviceDocument(shop),
+      affiliateService: affiliateSettings.serviceDocument(shop, runnerOf(shop, "AFFILIATE")),
     },
   };
 }
@@ -242,6 +263,35 @@ function settingGraphQl(operationName, variables) {
   switch (operationName) {
     case "ShopSettingDefaults":
       return { data: { shopSettingDefaults: defaultsDocument() } };
+    case "ViewerServiceExecutors":
+      return { data: { viewerServiceExecutors: { __typename: "ViewerServiceExecutors", customerService: true, affiliate: true } } };
+    case "AssignShopServiceToBackend": {
+      const shop = settingShops.find((candidate) => candidate.id === variables.shopId);
+      if (!shop) return settingError("SHOP_SETTING_VALUE_INVALID", "Unknown shop");
+      // Ember's escalation channel is not on the web yet: the cloud runner refuses it, as the backend does.
+      if (shop.id === "shop-ember") return settingError("ESCALATION_CHANNEL_NOT_ON_BACKEND", "Channel not on the backend");
+      runners.set(`${shop.id}:${variables.service}`, RUNNER_DEVICE);
+      return { data: { assignShopServiceToBackend: settingShopDocument(shop) } };
+    }
+    case "UpdateShop": {
+      const shop = settingShops.find((candidate) => candidate.id === variables.id);
+      if (!shop) return settingError("SHOP_SETTING_VALUE_INVALID", "Unknown shop");
+      const services = variables.input?.services ?? {};
+      const cs = services.customerService;
+      if (cs) {
+        applyCsShopServices(shop, cs);
+        if (typeof cs.businessPrompt === "string" && cs.businessPrompt !== shop.prompt) {
+          shop.prompt = cs.businessPrompt;
+          if (sourceOf(shop).mode !== "OWN") shop.sources.set(CS_BUSINESS_PROMPT, { mode: "OWN", addition: null, appliedRevision: 0 });
+        }
+        if (cs.csDeviceId) runners.set(`${shop.id}:CUSTOMER_SERVICE`, cs.csDeviceId);
+      }
+      if (services.affiliateService) {
+        affiliateSettings.applyServices(shop, services.affiliateService);
+        if (services.affiliateService.deviceId) runners.set(`${shop.id}:AFFILIATE`, services.affiliateService.deviceId);
+      }
+      return { data: { updateShop: settingShopDocument(shop) } };
+    }
     case "SetShopSettingDefault": {
       const value = variables.input?.csBusinessPrompt;
       if (typeof value !== "string" || value.trim() === "" || value.length > PROMPT_MAX_LENGTH) {

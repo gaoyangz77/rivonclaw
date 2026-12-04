@@ -1,5 +1,5 @@
 import { flow, getEnv } from "mobx-state-tree";
-import type { GQL } from "@rivonclaw/core";
+import { GQL } from "@rivonclaw/core";
 import {
   ADOPT_SHOP_SETTING_DEFAULT_MUTATION,
   ALIGN_SHOP_SETTING_SOURCES_MUTATION,
@@ -9,7 +9,8 @@ import {
   SET_SHOP_SETTING_SOURCE_MUTATION,
   SHOP_SETTING_DEFAULTS_QUERY,
 } from "../api/shop-setting-defaults-queries.js";
-import { getHost } from "../host/index.js";
+import { UPDATE_SHOP_MUTATION } from "../api/shops-queries.js";
+import { ingestAnswer } from "./ingest-answer.js";
 import type { PanelStoreEnv } from "./types.js";
 
 /** What these actions need from the store they are attached to. */
@@ -37,11 +38,8 @@ interface ShopSettingActionsSelf {
 export function shopSettingActions(self: ShopSettingActionsSelf) {
   const client = () => getEnv<PanelStoreEnv>(self).apolloClient;
 
-  function ingest(operation: string, data: Record<string, unknown> | null | undefined) {
-    if (!data) throw new Error(`${operation} returned no data`);
-    if (getHost().stateFeed === "local") return;
-    self.ingestGraphQLResponse(data);
-  }
+  const ingest = (operation: string, data: Record<string, unknown> | null | undefined) =>
+    ingestAnswer(self, operation, data);
 
   return {
     /** Read the account's setting defaults. */
@@ -119,6 +117,35 @@ export function shopSettingActions(self: ShopSettingActionsSelf) {
         variables: input,
       });
       ingest("SetShopSettingSource", result.data);
+    }),
+
+    /**
+     * Save a shop's own value of a group (ADR-141): put the shop in OWN when it is not already
+     * (`makeOwn`), then write the value through the shop update (`services`, the group's part of the
+     * update input; null when the value did not change and only the source does). The source goes
+     * first, so a refused value write leaves the shop exactly as it was, only in OWN. Both answers
+     * are ingested here; nothing reads a shop node after an await.
+     */
+    saveShopSettingOwn: flow(function* (input: {
+      shopId: string;
+      group: GQL.ShopSettingGroup;
+      makeOwn: boolean;
+      services: GQL.ShopServiceConfigInput | null;
+    }) {
+      if (input.makeOwn) {
+        const sourced = yield client().mutate({
+          mutation: SET_SHOP_SETTING_SOURCE_MUTATION,
+          variables: { shopId: input.shopId, group: input.group, mode: GQL.ShopSettingSourceMode.Own },
+        });
+        ingest("SetShopSettingSource", sourced.data);
+      }
+      if (input.services) {
+        const updated = yield client().mutate({
+          mutation: UPDATE_SHOP_MUTATION,
+          variables: { id: input.shopId, input: { services: input.services } },
+        });
+        ingest("UpdateShop", updated.data);
+      }
     }),
   };
 }

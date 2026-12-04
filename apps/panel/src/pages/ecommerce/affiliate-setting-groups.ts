@@ -59,7 +59,13 @@ export const affiliateAiEnabledGroup: SettingGroupDescriptor<boolean> = {
   }),
   // Off is a setting like any other.
   isEmptyValue: () => false,
-  saveConfirmation: { isRequired: (value) => !value, Dialog: AffiliateAiTurnOffDialog },
+  toShopServicesInput: (value) => ({ affiliateService: { enabled: value } }),
+  aiService: { service: "AFFILIATE", isOn: (value) => value },
+  // Only a save that turns it off from on (or from nothing saved) asks.
+  saveConfirmation: {
+    isRequired: (value, saved) => !value && saved !== false,
+    Dialog: AffiliateAiTurnOffDialog,
+  },
   describeAccountState: (account, rows, t) => describeSwitchAccountState((value) => value, account, rows, t),
   describeValue: (value, t) => t(value ? "shopSettings.values.on" : "shopSettings.values.off"),
 };
@@ -78,6 +84,7 @@ export const affiliateBusinessPromptGroup: SettingGroupDescriptor<string> = {
     group: GQL.ShopSettingGroup.AffiliateBusinessPrompt,
     affiliateBusinessPrompt: value,
   }),
+  toShopServicesInput: (value) => ({ affiliateService: { businessPrompt: value } }),
   isEmptyValue: (value) => value.trim() === "",
   describeValue: (value) => value,
 };
@@ -107,6 +114,13 @@ export const affiliateDecisionThresholdsGroup: SettingGroupDescriptor<string> = 
       decisionThresholds: { minExpectedSalesUnits },
     };
   },
+  toShopServicesInput: (value) => {
+    const minExpectedSalesUnits = parseMinExpectedSalesUnits(value);
+    if (minExpectedSalesUnits === null) {
+      throw new Error(`"${value}" is not a minimum expected sales and cannot be saved`);
+    }
+    return { affiliateService: { decisionThresholds: { minExpectedSalesUnits } } };
+  },
   isEmptyValue: (value) => parseMinExpectedSalesUnits(value) === null,
   describeValue: (value) => (parseMinExpectedSalesUnits(value) === null ? "" : `≥ ${value.trim()}`),
 };
@@ -132,6 +146,13 @@ export const affiliateDailyOutreachLimitGroup: SettingGroupDescriptor<string> = 
     }
     return { group: GQL.ShopSettingGroup.AffiliateDailyOutreachLimit, dailyOutreachLimit };
   },
+  toShopServicesInput: (value) => {
+    const limit = parseDailyOutreachLimit(value);
+    if (limit === null) {
+      throw new Error(`"${value}" is not a daily outreach limit and cannot be saved`);
+    }
+    return { affiliateService: { campaignDailyCreatorOutreachLimit: limit } };
+  },
   isEmptyValue: (value) => parseDailyOutreachLimit(value) === null,
   describeValue: (value) => value,
 };
@@ -153,6 +174,9 @@ export const affiliateSamplePerformanceFollowUpGroup: SettingGroupDescriptor<Per
   toDefaultInput: (value) => ({
     group: GQL.ShopSettingGroup.AffiliateSamplePerformanceFollowUp,
     samplePerformanceFollowUp: performanceFollowUpInputOf(value),
+  }),
+  toShopServicesInput: (value) => ({
+    affiliateService: { samplePerformanceFollowUp: performanceFollowUpInputOf(value) },
   }),
   isEmptyValue: (value) => !isPerformanceFollowUpValid(value),
   // The draft is a fresh object on every edit; compare what it says, so editing back re-disables Save.

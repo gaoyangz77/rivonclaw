@@ -127,6 +127,33 @@ const GROUPS = {
   },
 };
 
+/**
+ * What a shop update (`updateShop` with a Customer Service input) writes into each group, from the
+ * input's fields; undefined when the input does not touch the group. The business prompt is the
+ * review mock's own and is handled there.
+ */
+const FROM_SHOP_INPUT = {
+  CS_AI_ENABLED: (cs) =>
+    typeof cs.enabled === "boolean" ? { enabled: cs.enabled, releaseChatAssignment: false } : undefined,
+  CS_LOGISTICS_REMINDERS: (cs, current) =>
+    typeof cs.pickupReminderEnabled === "boolean" || typeof cs.deliveryFailureReminderEnabled === "boolean"
+      ? {
+          pickupReminderEnabled: cs.pickupReminderEnabled ?? current.pickupReminderEnabled,
+          deliveryFailureReminderEnabled: cs.deliveryFailureReminderEnabled ?? current.deliveryFailureReminderEnabled,
+        }
+      : undefined,
+  CS_MESSAGE_AUTO_TRANSLATION: (cs) => cs.messageAutoTranslation ?? undefined,
+  CS_ESCALATION_ROUTE: (cs, current) =>
+    cs.escalationChannelId !== undefined || cs.escalationRecipientId !== undefined
+      ? {
+          escalationChannelId: cs.escalationChannelId ?? current.escalationChannelId,
+          escalationRecipientId: cs.escalationRecipientId ?? current.escalationRecipientId,
+        }
+      : undefined,
+  CS_BAD_REVIEW_FOLLOW_UP: (cs) =>
+    cs.reviewOptimization ? GROUPS.CS_BAD_REVIEW_FOLLOW_UP.normalize(cs.reviewOptimization) ?? undefined : undefined,
+};
+
 const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** What a shop holds of a default's value (most groups: all of it). */
 const shopValueOf = (group, value) => GROUPS[group].forShop?.(value) ?? structuredClone(value);
@@ -313,4 +340,24 @@ export function handleCsGroupOperation(operationName, variables, shops, shopDocu
     default:
       return null;
   }
+}
+
+/**
+ * Apply the Customer Service part of a shop update to the groups' values. As on the backend, an edit
+ * that changes the value of a group the shop follows takes the shop out of that group (it becomes OWN);
+ * an edit that leaves the value as it is does not. Returns the group names it changed.
+ */
+export function applyCsShopServices(shop, cs) {
+  const state = stateOf(shop);
+  const changed = [];
+  for (const [group, read] of Object.entries(FROM_SHOP_INPUT)) {
+    const current = state.values.get(group);
+    const next = read(cs, current);
+    if (next === undefined || sameValue(next, current)) continue;
+    state.values.set(group, next);
+    const source = sourceOf(shop, group);
+    if (source.mode !== "OWN") state.sources.set(group, { mode: "OWN", addition: null, appliedRevision: 0 });
+    changed.push(group);
+  }
+  return changed;
 }

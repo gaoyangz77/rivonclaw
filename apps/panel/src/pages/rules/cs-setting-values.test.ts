@@ -17,6 +17,7 @@ import {
 import {
   csAiEnabledGroup,
   csBadReviewFollowUpGroup,
+  csBusinessPromptGroup,
   csEscalationRouteGroup,
   csLogisticsRemindersGroup,
   csMessageAutoTranslationGroup,
@@ -252,6 +253,8 @@ describe("AI Customer Service switch", () => {
     expect(required({ enabled: false, releaseChatAssignment: false }, null)).toBe(true);
     expect(required({ enabled: false, releaseChatAssignment: false }, { enabled: true, releaseChatAssignment: false })).toBe(true);
     expect(required({ enabled: true, releaseChatAssignment: false }, { enabled: false, releaseChatAssignment: false })).toBe(false);
+    // Already off: nothing is being turned off.
+    expect(required({ enabled: false, releaseChatAssignment: false }, { enabled: false, releaseChatAssignment: false })).toBe(false);
   });
 
   it("describes the account state with the exceptions that hold the other state", () => {
@@ -270,5 +273,34 @@ describe("AI Customer Service switch", () => {
     expect(csAiEnabledGroup.describeValue({ enabled: false, releaseChatAssignment: false }, i18n.t.bind(i18n))).toBe(
       "AI Customer Service: Off",
     );
+  });
+});
+
+describe("writing one shop's own value", () => {
+  it("gives every Customer Service group the services part of the shop update", () => {
+    expect(csAiEnabledGroup.toShopServicesInput!({ enabled: true, releaseChatAssignment: true })).toEqual({
+      customerService: { enabled: true },
+    });
+    expect(csAiEnabledGroup.toShopServicesInput!({ enabled: false, releaseChatAssignment: false })).toEqual({
+      customerService: { enabled: false, releaseChatAssignment: false },
+    });
+    expect(csAiEnabledGroup.toShopServicesInput!({ enabled: false, releaseChatAssignment: true })).toEqual({
+      customerService: { enabled: false, releaseChatAssignment: true },
+    });
+    expect(csBusinessPromptGroup.toShopServicesInput!("Be kind.")).toEqual({
+      customerService: { businessPrompt: "Be kind." },
+    });
+    expect(
+      csLogisticsRemindersGroup.toShopServicesInput!({ pickupReminderEnabled: true, deliveryFailureReminderEnabled: false }),
+    ).toEqual({ customerService: { pickupReminderEnabled: true, deliveryFailureReminderEnabled: false } });
+    expect(csMessageAutoTranslationGroup.toShopServicesInput!(GQL.CustomerServiceMessageAutoTranslation.All)).toEqual({
+      customerService: { messageAutoTranslation: "ALL" },
+    });
+    expect(
+      csEscalationRouteGroup.toShopServicesInput!({ escalationChannelId: "tg:bot", escalationRecipientId: "9" }),
+    ).toEqual({ customerService: { escalationChannelId: "tg:bot", escalationRecipientId: "9" } });
+    expect(csBadReviewFollowUpGroup.toShopServicesInput!(EMPTY_BAD_REVIEW_FOLLOW_UP)).toEqual({
+      customerService: { reviewOptimization: csBadReviewFollowUpGroup.toDefaultInput(EMPTY_BAD_REVIEW_FOLLOW_UP).badReviewFollowUp },
+    });
   });
 });

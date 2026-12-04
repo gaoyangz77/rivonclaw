@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { fetchJson } from "../api/client.js";
+import { fetchMyDeviceId } from "../lib/my-device-id.js";
 import { hostSupports } from "../host/index.js";
 
 /**
@@ -17,8 +17,8 @@ export function useMyDeviceId(): string | null {
     } catch {
       return;
     }
-    fetchJson<{ deviceId?: string }>("/status")
-      .then((status) => setMyDeviceId(status.deviceId || null))
+    fetchMyDeviceId()
+      .then(setMyDeviceId)
       .catch(() => setMyDeviceId(null));
   }, []);
 

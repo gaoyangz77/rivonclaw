@@ -24,6 +24,7 @@ import {
   badReviewFollowUpInput,
   csAiEnabledFromDefault,
   csAiEnabledInput,
+  csAiEnabledShopInput,
   describeBadReviewFollowUp,
   describeCsAiEnabled,
   describeEscalationRoute,
@@ -73,7 +74,13 @@ export const csAiEnabledGroup: SettingGroupDescriptor<CsAiEnabledValue> = {
   // Off is a setting like any other.
   isEmptyValue: () => false,
   equal: sameCsAiEnabled,
-  saveConfirmation: { isRequired: (value) => !value.enabled, Dialog: CsAiTurnOffDialog },
+  toShopServicesInput: (value) => ({ customerService: csAiEnabledShopInput(value) }),
+  aiService: { service: "CUSTOMER_SERVICE", isOn: (value) => value.enabled },
+  // Only a save that turns it off from on (or from nothing saved) asks.
+  saveConfirmation: {
+    isRequired: (value, saved) => !value.enabled && saved?.enabled !== false,
+    Dialog: CsAiTurnOffDialog,
+  },
   describeAccountState: (account, rows, t) =>
     describeSwitchAccountState((value) => value.enabled, account, rows, t),
   describeValue: describeCsAiEnabled,
@@ -97,6 +104,7 @@ export const csBusinessPromptGroup: SettingGroupDescriptor<string> = {
     group: GQL.ShopSettingGroup.CsBusinessPrompt,
     csBusinessPrompt: value,
   }),
+  toShopServicesInput: (value) => ({ customerService: { businessPrompt: value } }),
   isEmptyValue: (value) => value.trim() === "",
   describeValue: (value) => value,
 };
@@ -130,6 +138,12 @@ export const csLogisticsRemindersGroup: SettingGroupDescriptor<LogisticsReminder
       deliveryFailureReminderEnabled: value.deliveryFailureReminderEnabled,
     },
   }),
+  toShopServicesInput: (value) => ({
+    customerService: {
+      pickupReminderEnabled: value.pickupReminderEnabled,
+      deliveryFailureReminderEnabled: value.deliveryFailureReminderEnabled,
+    },
+  }),
   // Both switches off is a setting like any other.
   isEmptyValue: () => false,
   equal: sameLogisticsReminders,
@@ -148,6 +162,7 @@ export const csMessageAutoTranslationGroup: SettingGroupDescriptor<MessageAutoTr
     group: GQL.ShopSettingGroup.CsMessageAutoTranslation,
     messageAutoTranslation: value,
   }),
+  toShopServicesInput: (value) => ({ customerService: { messageAutoTranslation: value } }),
   isEmptyValue: () => false,
   describeValue: describeMessageAutoTranslation,
 };
@@ -179,6 +194,12 @@ export const csEscalationRouteGroup: SettingGroupDescriptor<EscalationRouteValue
       escalationRecipientId: value.escalationRecipientId,
     },
   }),
+  toShopServicesInput: (value) => ({
+    customerService: {
+      escalationChannelId: value.escalationChannelId,
+      escalationRecipientId: value.escalationRecipientId,
+    },
+  }),
   isEmptyValue: isEmptyEscalationRoute,
   validate: validateEscalationRoute,
   equal: sameEscalationRoute,
@@ -206,6 +227,7 @@ export const csBadReviewFollowUpGroup: SettingGroupDescriptor<BadReviewFollowUpV
     group: GQL.ShopSettingGroup.CsBadReviewFollowUp,
     badReviewFollowUp: badReviewFollowUpInput(value),
   }),
+  toShopServicesInput: (value) => ({ customerService: { reviewOptimization: badReviewFollowUpInput(value) } }),
   isEmptyValue: () => false,
   validate: validateBadReviewFollowUp,
   equal: sameBadReviewFollowUp,

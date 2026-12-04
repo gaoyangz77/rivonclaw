@@ -19,6 +19,7 @@ const en = {
         turnOff: {
           title: "Turn off AI Affiliate?",
           message: "Once it is off, the AI no longer handles creator business for these shops. Creator data keeps syncing and both workbenches stay available.",
+          messageShop: "Once it is off, the AI no longer handles creator business for this shop. Creator data keeps syncing and both workbenches stay available.",
           confirm: "Turn off AI Affiliate",
         },
       },
@@ -102,6 +103,7 @@ const zh: AffiliateSettingGroupTranslations = {
         turnOff: {
           title: "关闭 AI 达人？",
           message: "关闭后 AI 不再处理这些店铺的达人业务；达人数据照常同步，两个工作台照常可用。",
+          messageShop: "关闭后 AI 不再处理这家店铺的达人业务；达人数据照常同步，两个工作台照常可用。",
           confirm: "关闭 AI 达人",
         },
       },
@@ -178,6 +180,7 @@ const de: AffiliateSettingGroupTranslations = {
         turnOff: {
           title: "KI für Creator ausschalten?",
           message: "Danach bearbeitet die KI das Creator-Geschäft dieser Shops nicht mehr. Die Creator-Daten werden weiter synchronisiert und beide Arbeitsbereiche bleiben verfügbar.",
+          messageShop: "Danach bearbeitet die KI das Creator-Geschäft dieses Shops nicht mehr. Die Creator-Daten werden weiter synchronisiert und beide Arbeitsbereiche bleiben verfügbar.",
           confirm: "KI für Creator ausschalten",
         },
       },
@@ -259,6 +262,7 @@ const es: AffiliateSettingGroupTranslations = {
         turnOff: {
           title: "¿Desactivar la IA de creators?",
           message: "Una vez desactivada, la IA deja de gestionar el negocio con creators de estas tiendas. Los datos de creators se siguen sincronizando y los dos espacios de trabajo siguen disponibles.",
+          messageShop: "Una vez desactivada, la IA deja de gestionar el negocio con creators de esta tienda. Los datos de creators se siguen sincronizando y los dos espacios de trabajo siguen disponibles.",
           confirm: "Desactivar la IA de creators",
         },
       },
@@ -339,6 +343,7 @@ const fr: AffiliateSettingGroupTranslations = {
         turnOff: {
           title: "Désactiver l'IA créateurs ?",
           message: "Une fois désactivée, l'IA ne gère plus les affaires avec les créateurs de ces boutiques. Les données des créateurs continuent d'être synchronisées et les deux espaces de travail restent disponibles.",
+          messageShop: "Une fois désactivée, l'IA ne gère plus les affaires avec les créateurs de cette boutique. Les données des créateurs continuent d'être synchronisées et les deux espaces de travail restent disponibles.",
           confirm: "Désactiver l'IA créateurs",
         },
       },
@@ -419,6 +424,7 @@ const id: AffiliateSettingGroupTranslations = {
         turnOff: {
           title: "Nonaktifkan AI kreator?",
           message: "Setelah dinonaktifkan, AI tidak lagi menangani bisnis kreator untuk toko-toko ini. Data kreator tetap disinkronkan dan kedua ruang kerja tetap tersedia.",
+          messageShop: "Setelah dinonaktifkan, AI tidak lagi menangani bisnis kreator untuk toko ini. Data kreator tetap disinkronkan dan kedua ruang kerja tetap tersedia.",
           confirm: "Nonaktifkan AI kreator",
         },
       },
@@ -499,6 +505,7 @@ const it: AffiliateSettingGroupTranslations = {
         turnOff: {
           title: "Disattivare l'IA per i creator?",
           message: "Una volta disattivata, l'IA non gestisce più l'attività con i creator di questi negozi. I dati dei creator continuano a sincronizzarsi e i due spazi di lavoro restano disponibili.",
+          messageShop: "Una volta disattivata, l'IA non gestisce più l'attività con i creator di questo negozio. I dati dei creator continuano a sincronizzarsi e i due spazi di lavoro restano disponibili.",
           confirm: "Disattiva l'IA per i creator",
         },
       },
@@ -579,6 +586,7 @@ const th: AffiliateSettingGroupTranslations = {
         turnOff: {
           title: "ปิด AI ครีเอเตอร์?",
           message: "เมื่อปิดแล้ว AI จะไม่จัดการงานครีเอเตอร์ของร้านเหล่านี้ ข้อมูลครีเอเตอร์ยังซิงก์ตามปกติและพื้นที่ทำงานทั้งสองยังใช้งานได้",
+          messageShop: "เมื่อปิดแล้ว AI จะไม่จัดการงานครีเอเตอร์ของร้านนี้ ข้อมูลครีเอเตอร์ยังซิงก์ตามปกติและพื้นที่ทำงานทั้งสองยังใช้งานได้",
           confirm: "ปิด AI ครีเอเตอร์",
         },
       },

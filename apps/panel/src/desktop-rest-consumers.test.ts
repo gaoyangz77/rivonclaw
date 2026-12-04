@@ -19,6 +19,7 @@ const ALLOWED: Record<string, string> = {
   "hooks/useLanguageChoice.ts": GATED, // trackEvent is a no-op without desktopSettings; updateSettings goes through host.settings
   "hooks/usePanelTheme.ts": GATED, // same
   "hooks/useMyDeviceId.ts": GATED, // csBridge
+  "lib/my-device-id.ts": GATED, // csBridge: callers (useMyDeviceId, the AI runner action) check the host first
   "components/HelpLink.tsx": GATED, // desktopAuthFlows
   "components/OpenInBrowserButton.tsx": GATED, // desktopSettings in BottomActions and in the account flyout
   "components/banners/UpdateBanner.tsx": GATED, // desktopUpdates in GlobalBannerStack

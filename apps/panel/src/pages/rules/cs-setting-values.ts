@@ -49,6 +49,13 @@ export function csAiEnabledInput(value: CsAiEnabledValue): GQL.ShopSettingCsAiEn
   };
 }
 
+/** The Customer Service part of a shop update that writes this switch as the shop's own. */
+export function csAiEnabledShopInput(value: CsAiEnabledValue): GQL.CustomerServiceSettingsInput {
+  return value.enabled
+    ? { enabled: true }
+    : { enabled: false, releaseChatAssignment: value.releaseChatAssignment };
+}
+
 export function describeCsAiEnabled(value: CsAiEnabledValue, t: TFunction): string {
   return t("shopSettings.groups.csAiEnabled.describe", {
     state: t(value.enabled ? "shopSettings.values.on" : "shopSettings.values.off"),

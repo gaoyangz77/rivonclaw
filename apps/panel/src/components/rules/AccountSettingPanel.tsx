@@ -138,6 +138,7 @@ export function AccountSettingPanel<TValue>({
       </TkPanelBody>
       {confirming && descriptor.saveConfirmation && (
         <descriptor.saveConfirmation.Dialog
+          scope="account"
           value={draft}
           onCancel={() => setConfirming(false)}
           onConfirm={(value) => {

@@ -101,13 +101,16 @@ function requiredDeviceId(deviceId: string | null | undefined): string {
  * compares against, each only when the shop has none yet. Shared by the
  * Desktop path (which also binds a device) and the backend path.
  */
-function affiliateEnableDefaults(
+export function affiliateEnableDefaults(
   affiliateService: { runProfileId?: string | null; decisionThresholds?: { minExpectedSalesUnits?: number | null } | null } | null | undefined,
+  options: { keepThresholds?: boolean } = {},
 ) {
   const existingMinExpectedSalesUnits = affiliateService?.decisionThresholds?.minExpectedSalesUnits;
   return {
     ...(!affiliateService?.runProfileId ? { runProfileId: "AFFILIATE_OPERATOR" } : {}),
-    ...(typeof existingMinExpectedSalesUnits !== "number"
+    // `keepThresholds`: the shop follows an account setting for the threshold, and a write of its own
+    // value would take it out of that setting.
+    ...(typeof existingMinExpectedSalesUnits !== "number" && !options.keepThresholds
       ? { decisionThresholds: { minExpectedSalesUnits: DEFAULT_MIN_EXPECTED_SALES_UNITS } }
       : {}),
   };

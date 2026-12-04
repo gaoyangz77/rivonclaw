@@ -6,6 +6,7 @@ import type { SettingGroupDescriptor } from "./rules-types.js";
 import { useSettingGroup } from "./useSettingGroup.js";
 import { AccountSettingPanel } from "./AccountSettingPanel.js";
 import { AdoptShopDialog } from "./AdoptShopDialog.js";
+import { AiRunnerStatus } from "./AiRunnerStatus.js";
 import { ExceptionShopsPanel } from "./ExceptionShopsPanel.js";
 import { ShopSourceDialog } from "./ShopSourceDialog.js";
 
@@ -35,6 +36,7 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
       {!dialogOpen && state.notice && (
         <TkAlert tone="success">{t(state.notice.key, { count: state.notice.count })}</TkAlert>
       )}
+      {descriptor.aiService && <AiRunnerStatus runner={state.runner} busy={state.busy} />}
       <AccountSettingPanel
         descriptor={descriptor}
         account={account}
@@ -85,8 +87,10 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
           accountValue={account.value}
           busy={state.busy}
           errorKey={state.errorKey}
-          onSave={async (mode, addition) => {
-            const saved = await state.setShopSource(changingRow.id, mode, addition);
+          onSave={async (mode, addition, own) => {
+            const saved = own
+              ? await state.saveShopOwn(changingRow.id, own.value, mode !== changingRow.mode, own.changed)
+              : await state.setShopSource(changingRow.id, mode, addition);
             if (saved) setChangingShopId(null);
             return saved;
           }}
