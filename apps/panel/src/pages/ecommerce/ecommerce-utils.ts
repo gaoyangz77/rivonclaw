@@ -1,4 +1,5 @@
 import type { TkBadgeTone } from "../../components/design-system/index.js";
+import { DRAWER_TABS, type DrawerTab } from "./ecommerce-types.js";
 
 /** OAuth authorization timeout in milliseconds (5 minutes). */
 export const OAUTH_TIMEOUT_MS = 5 * 60 * 1000;
@@ -78,4 +79,17 @@ export function resolveDailyCreatorOutreachLimit(
   persistedLimit: number | null | undefined,
 ): number {
   return persistedLimit ?? DEFAULT_DAILY_CREATOR_OUTREACH_LIMIT;
+}
+
+/**
+ * The drawer tab a link asks for. A value that is not a tab (an old link to the removed Customer
+ * Service or Affiliate tab) and the warehouse tab where the account cannot map warehouses both show
+ * the overview.
+ */
+export function drawerTabFromLink(
+  requested: string | null | undefined,
+  warehouseMappingAvailable: boolean,
+): DrawerTab {
+  const tab = DRAWER_TABS.find((candidate) => candidate === requested) ?? "overview";
+  return tab === "warehouseMapping" && !warehouseMappingAvailable ? "overview" : tab;
 }

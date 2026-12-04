@@ -5,6 +5,7 @@ import {
   TkPanel,
   TkPanelBody,
   TkSelectableList,
+  TkSelectableListLabel,
 } from "../design-system/index.js";
 import { RulesLoadGate } from "./RulesLoadGate.js";
 import type { SettingGroupRegistration } from "./setting-group-registration.js";
@@ -12,13 +13,26 @@ import type { SettingGroupRegistration } from "./setting-group-registration.js";
 /**
  * The part of a rules page that works on shop settings (ADR-139, ADR-140): the registered setting
  * groups listed on the left, the selected one on the right, with the shops and defaults they need
- * loaded first. A rules page of any agent differs only in the groups it registers and in what else
+ * loaded first. Settings that exist only per shop are listed below the groups under their own
+ * label. A rules page of any agent differs only in the entries it registers and in what else
  * it shows around this.
  */
 export function SettingGroupBrowser({ groups }: { groups: readonly SettingGroupRegistration[] }) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState(groups[0]?.group);
   const current = groups.find((entry) => entry.group === selected) ?? groups[0];
+  const accountGroups = groups.filter((entry) => !entry.perShop);
+  const perShopEntries = groups.filter((entry) => entry.perShop);
+
+  function list(entries: readonly SettingGroupRegistration[]) {
+    return (
+      <TkSelectableList>
+        {entries.map(({ group, ListItem }) => (
+          <ListItem key={group} selected={group === current?.group} onSelect={() => setSelected(group)} />
+        ))}
+      </TkSelectableList>
+    );
+  }
 
   return (
     <RulesLoadGate>
@@ -26,11 +40,13 @@ export function SettingGroupBrowser({ groups }: { groups: readonly SettingGroupR
         master={
           <TkPanel padding="none" role="navigation" aria-label={t("shopSettings.groupList.title")}>
             <TkPanelBody>
-              <TkSelectableList>
-                {groups.map(({ group, ListItem }) => (
-                  <ListItem key={group} selected={group === current?.group} onSelect={() => setSelected(group)} />
-                ))}
-              </TkSelectableList>
+              {list(accountGroups)}
+              {perShopEntries.length > 0 && (
+                <>
+                  <TkSelectableListLabel>{t("shopSettings.perShop.listLabel")}</TkSelectableListLabel>
+                  {list(perShopEntries)}
+                </>
+              )}
             </TkPanelBody>
           </TkPanel>
         }

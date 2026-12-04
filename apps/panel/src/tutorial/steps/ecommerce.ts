@@ -48,7 +48,7 @@ export const ecommerceSteps: TutorialStep[] = [
     targetTimeoutMs: 1800,
   },
   {
-    ...step("shops-drawer", "shops-drawer-tabs", "drawer", "bottom"),
+    ...step("shops-drawer", "shops-drawer-navigation", "drawer", "right"),
     prepare: ensureShopDrawer,
     cleanup: closeShopDrawer,
     targetTimeoutMs: 1800,

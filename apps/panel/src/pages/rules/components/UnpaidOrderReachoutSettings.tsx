@@ -16,7 +16,7 @@ import {
   UPDATE_UNPAID_CONFIG_EXPERIMENT,
   UPDATE_UNPAID_REACHOUT_SETTINGS,
 } from "../../../api/unpaid-experiment-queries.js";
-import type { UnpaidReachoutStageDraft } from "../EcommercePage.js";
+import type { UnpaidReachoutStageDraft } from "../hooks/useUnpaidReachoutDraft.js";
 import { TkPrivate, TkSwitchControl } from "../../../components/design-system/index.js";
 import { shopDisplayLabel } from "../../../lib/shop-display.js";
 

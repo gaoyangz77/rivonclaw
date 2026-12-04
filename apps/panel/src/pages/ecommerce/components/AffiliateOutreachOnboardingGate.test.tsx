@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
 import { useMutation, useQuery } from "@apollo/client/react";
 import {
-  AFFILIATE_OUTREACH_OPERATIONAL_STATUS_QUERY,
   EMAIL_ACCOUNT_BINDINGS_QUERY,
   MICROSOFT_GRAPH_CONNECTOR_STATUS_QUERY,
   WHATSAPP_ACCOUNT_BINDINGS_QUERY,
@@ -13,7 +12,6 @@ import {
   WHATSAPP_PROXIES_QUERY,
 } from "../../../api/shops-queries.js";
 import { AffiliateEmailAccountPanel } from "./AffiliateEmailAccountPanel.js";
-import { AffiliateOutreachOpsPanel } from "./AffiliateManagementTab.js";
 import { AffiliateWhatsAppAccountPanel } from "./AffiliateWhatsAppAccountPanel.js";
 
 const toastMock = vi.hoisted(() => ({
@@ -161,69 +159,6 @@ function renderEmailPanel(status: Partial<MicrosoftGraphConnectorStatus>) {
   return render(<AffiliateEmailAccountPanel />);
 }
 
-function renderOpsPanel(status: Partial<AffiliateOutreachOperationalStatus>) {
-  vi.mocked(useQuery).mockImplementation((query) => {
-    if (query === AFFILIATE_OUTREACH_OPERATIONAL_STATUS_QUERY) {
-      return {
-        data: {
-          affiliateOutreachOperationalStatus: {
-            since: "2026-06-24T12:00:00.000Z",
-            failedDeliveryCount: 2,
-            webhookReceivedCount: 11,
-            ignoredWebhookCount: 1,
-            rejectedWebhookCount: 4,
-            mailboxSyncCount: 7,
-            failedMailboxSyncCount: 1,
-            subscriptionRenewalCount: 5,
-            failedSubscriptionRenewalCount: 2,
-            activeWhatsAppProxyCount: 6,
-            disabledWhatsAppProxyCount: 2,
-            errorWhatsAppProxyCount: 1,
-            whatsappAccountsUsingUnavailableProxyCount: 2,
-            whatsappAccountsNeedingReconnectCount: 1,
-            emailAccountsMissingRefreshTokenCount: 2,
-            sharedEmailAccountsMissingAddressCount: 1,
-            latestDeliveryAt: "2026-07-01T11:00:00.000Z",
-            latestInboundAt: "2026-07-01T11:30:00.000Z",
-            latestOperationalEventAt: "2026-07-01T11:40:00.000Z",
-            deliveryCounts: [
-              {
-                channel: GQL.AffiliateMessageChannel.Whatsapp,
-                status: GQL.AffiliateDeliveryStatus.Sent,
-                count: 4,
-              },
-              {
-                channel: GQL.AffiliateMessageChannel.Email,
-                status: GQL.AffiliateDeliveryStatus.Sent,
-                count: 5,
-              },
-            ],
-            inboundCounts: [
-              {
-                channel: GQL.AffiliateMessageChannel.Whatsapp,
-                direction: GQL.AffiliateCreatorMessageDirection.Creator,
-                count: 8,
-              },
-              {
-                channel: GQL.AffiliateMessageChannel.Email,
-                direction: GQL.AffiliateCreatorMessageDirection.Creator,
-                count: 9,
-              },
-            ],
-            operationalEventCounts: [],
-            operationalEventTypeCounts: [],
-            ...status,
-          },
-        },
-        loading: false,
-        refetch: refetchSpy,
-      } as never;
-    }
-    throw new Error("Unexpected ops query");
-  });
-  return render(<AffiliateOutreachOpsPanel shopId="shop-1" />);
-}
-
 beforeEach(() => {
   mutationSpy.mockReset();
   refetchSpy.mockReset();
@@ -363,28 +298,6 @@ describe("affiliate outreach connector onboarding gates", () => {
       expect(toastMock.showToast).toHaveBeenCalledWith("Outlook mailbox connected.", "success");
     });
   });
-
-  it("shows affiliate outreach operational health counters", () => {
-    renderOpsPanel({});
-
-    expect(screen.getByText("Outreach operations")).toBeTruthy();
-    expect(screen.getByText("Direct sent: 9")).toBeTruthy();
-    expect(screen.getByText("Direct inbound: 17")).toBeTruthy();
-    expect(screen.getByText("Failed: 2")).toBeTruthy();
-    expect(screen.getByText("Webhooks: 11")).toBeTruthy();
-    expect(screen.getByText("Ignored webhooks: 1")).toBeTruthy();
-    expect(screen.getByText("Rejected webhooks: 4")).toBeTruthy();
-    expect(screen.getByText("Mailbox syncs: 7")).toBeTruthy();
-    expect(screen.getByText("Sync failed: 1")).toBeTruthy();
-    expect(screen.getByText("Renewals: 5")).toBeTruthy();
-    expect(screen.getByText("Renewal failed: 2")).toBeTruthy();
-    expect(screen.getByText("Active proxies: 6")).toBeTruthy();
-    expect(screen.getByText("Proxy issues: 3")).toBeTruthy();
-    expect(screen.getByText("Bad proxy bindings: 2")).toBeTruthy();
-    expect(screen.getByText("Reconnect needed: 1")).toBeTruthy();
-    expect(screen.getByText("Mailbox auth issues: 2")).toBeTruthy();
-    expect(screen.getByText("Shared mailbox issues: 1")).toBeTruthy();
-  });
 });
 
 type WhatsAppConnectorStatus = {
@@ -406,49 +319,4 @@ type MicrosoftGraphConnectorStatus = {
   message?: string | null;
   accountCounts: Array<{ status: GQL.EmailAccountStatus; count: number }>;
   subscriptionCounts: Array<{ health: GQL.MicrosoftGraphSubscriptionHealth; count: number }>;
-};
-
-type AffiliateOutreachOperationalStatus = {
-  since: string;
-  failedDeliveryCount: number;
-  webhookReceivedCount: number;
-  ignoredWebhookCount: number;
-  rejectedWebhookCount: number;
-  mailboxSyncCount: number;
-  failedMailboxSyncCount: number;
-  subscriptionRenewalCount: number;
-  failedSubscriptionRenewalCount: number;
-  activeWhatsAppProxyCount: number;
-  disabledWhatsAppProxyCount: number;
-  errorWhatsAppProxyCount: number;
-  whatsappAccountsUsingUnavailableProxyCount: number;
-  whatsappAccountsNeedingReconnectCount: number;
-  emailAccountsMissingRefreshTokenCount: number;
-  sharedEmailAccountsMissingAddressCount: number;
-  latestDeliveryAt?: string | null;
-  latestInboundAt?: string | null;
-  latestOperationalEventAt?: string | null;
-  deliveryCounts: Array<{
-    channel?: GQL.AffiliateMessageChannel | null;
-    status: GQL.AffiliateDeliveryStatus;
-    count: number;
-  }>;
-  inboundCounts: Array<{
-    channel: GQL.AffiliateMessageChannel;
-    direction: GQL.AffiliateCreatorMessageDirection;
-    count: number;
-  }>;
-  operationalEventCounts: Array<{
-    provider: GQL.AffiliateOutreachOperationalEventProvider;
-    kind: GQL.AffiliateOutreachOperationalEventKind;
-    status: GQL.AffiliateOutreachOperationalEventStatus;
-    count: number;
-  }>;
-  operationalEventTypeCounts: Array<{
-    provider: GQL.AffiliateOutreachOperationalEventProvider;
-    kind: GQL.AffiliateOutreachOperationalEventKind;
-    status: GQL.AffiliateOutreachOperationalEventStatus;
-    eventType?: string | null;
-    count: number;
-  }>;
 };

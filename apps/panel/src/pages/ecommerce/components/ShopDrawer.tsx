@@ -2,7 +2,6 @@ import { computed } from "mobx";
 import { observer } from "mobx-react-lite";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { GQL } from "@rivonclaw/core";
 import {
   TkBadge,
   TkIconButton,
@@ -20,20 +19,15 @@ import {
   navigateToAdsManagement,
   readinessBadgeTone,
 } from "../ads-readiness.js";
-import { AiCustomerServiceTab } from "./AiCustomerServiceTab.js";
 import { InventoryManagementTab } from "./InventoryManagementTab.js";
-import { AffiliateManagementTab } from "./AffiliateManagementTab.js";
-import type { AffiliateSamplePerformanceFollowUpInput } from "./AffiliateManagementTab.js";
 import { ShopAiStateBadge } from "../../../components/ecommerce/ShopAiStateBadge.js";
 import { CustomerServiceBillingCta } from "../../../components/billing/CustomerServiceBillingCta.js";
 import { isAccountServiceEntitlement } from "../../../components/billing/billing-labels.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import type { DrawerTab } from "../ecommerce-types.js";
-import type { UnpaidReachoutStageDraft } from "../EcommercePage.js";
 
 const workspaceSectionId = (tab: DrawerTab, section: string) => `shop-workspace-${tab}-${section}`;
 const ADS_ACCOUNT_COLLAPSE_THRESHOLD = 4;
-const SHOW_REVIEW_MANAGEMENT_SETTINGS = true;
 
 interface ShopDrawerProps {
   shopId: string | null;
@@ -44,67 +38,6 @@ interface ShopDrawerProps {
   upgradePrompt: boolean;
   /** Whether the warehouse-mapping tab exists: the account has a WMS connection and the plan feature. */
   warehouseMappingAvailable: boolean;
-  // AI CS tab props
-  editBusinessPrompt: string;
-  onEditBusinessPrompt: (value: string) => void;
-  savingSettings: boolean;
-  onSaveBusinessPrompt: () => void;
-  selectedRunProfileId: string;
-  runProfileOptions: Array<{ value: string; label: string }>;
-  selectedRunProfile: { selectedToolIds: string[] } | null;
-  savingRunProfile: boolean;
-  onRunProfileChange: (profileId: string) => void;
-  draftUnpaidReachoutEnabled: boolean;
-  draftUnpaidReachoutStages: UnpaidReachoutStageDraft[];
-  draftUnpaidExperimentEnabled: boolean;
-  draftUnpaidHoldoutPercent: string;
-  onToggleUnpaidReachoutEnabled: (value: boolean) => void;
-  onDraftUnpaidReachoutStagesChange: (value: UnpaidReachoutStageDraft[]) => void;
-  onDraftUnpaidExperimentEnabledChange: (value: boolean) => void;
-  onDraftUnpaidHoldoutPercentChange: (value: string) => void;
-  draftReviewOptimizationEnabled: boolean;
-  draftBadReviewReachoutEnabled: boolean;
-  draftBadReviewReachoutMode: GQL.BadReviewFollowUpMode;
-  draftBadReviewReachoutStars: string;
-  draftBadReviewReachoutRecentDays: string;
-  draftBadReviewReachoutMaxAttempts: string;
-  savingReviewOptimizationSettings: boolean;
-  onToggleReviewOptimizationEnabled: (value: boolean) => void;
-  onToggleBadReviewReachoutEnabled: (value: boolean) => void;
-  onDraftBadReviewReachoutModeChange: (value: GQL.BadReviewFollowUpMode) => void;
-  onDraftBadReviewReachoutStarsChange: (value: string) => void;
-  onDraftBadReviewReachoutRecentDaysChange: (value: string) => void;
-  onDraftBadReviewReachoutMaxAttemptsChange: (value: string) => void;
-  onSaveReviewOptimizationSettings: () => void;
-  savingEscalation: boolean;
-  draftEscalationChannel: string;
-  draftEscalationRecipient: string;
-  escalationChannelSelectOptions: Array<{ value: string; label: string }>;
-  escalationRecipientOptions: Array<{ value: string; label: string }>;
-  onDraftEscalationChannelChange: (value: string) => void;
-  onEscalationRecipientChange: (value: string) => void;
-  myDeviceId: string | null;
-  togglingBindShopId: string | null;
-  onBindDevice: (shopId: string) => void;
-  onUnbindDevice: (shopId: string) => void;
-  selectedAffiliateRunProfileId: string;
-  selectedAffiliateRunProfile: { selectedToolIds: string[] } | null;
-  savingAffiliateRunProfile: boolean;
-  onAffiliateRunProfileChange: (profileId: string) => void;
-  editAffiliateBusinessPrompt: string;
-  onEditAffiliateBusinessPrompt: (value: string) => void;
-  editAffiliateMinExpectedSalesUnits: string;
-  onEditAffiliateMinExpectedSalesUnits: (value: string) => void;
-  onCommitAffiliateMinExpectedSalesUnits: () => void;
-  savingAffiliateSettings: boolean;
-  onSaveAffiliateBusinessPrompt: () => void;
-  onSaveAffiliateDailyCreatorOutreachLimit: (limit: number) => Promise<void>;
-  onSaveAffiliateSamplePerformanceFollowUp: (
-    input: AffiliateSamplePerformanceFollowUpInput,
-  ) => Promise<void>;
-  togglingAffiliateBindShopId: string | null;
-  onBindAffiliateDevice: (shopId: string) => void;
-  onUnbindAffiliateDevice: (shopId: string) => void;
 }
 
 export const ShopDrawer = observer(function ShopDrawer({
@@ -115,64 +48,6 @@ export const ShopDrawer = observer(function ShopDrawer({
   onTabChange,
   upgradePrompt,
   warehouseMappingAvailable,
-  editBusinessPrompt,
-  onEditBusinessPrompt,
-  savingSettings,
-  onSaveBusinessPrompt,
-  selectedRunProfileId,
-  runProfileOptions,
-  selectedRunProfile,
-  savingRunProfile,
-  onRunProfileChange,
-  draftUnpaidReachoutEnabled,
-  draftUnpaidReachoutStages,
-  draftUnpaidExperimentEnabled,
-  draftUnpaidHoldoutPercent,
-  onToggleUnpaidReachoutEnabled,
-  onDraftUnpaidReachoutStagesChange,
-  onDraftUnpaidExperimentEnabledChange,
-  onDraftUnpaidHoldoutPercentChange,
-  draftReviewOptimizationEnabled,
-  draftBadReviewReachoutEnabled,
-  draftBadReviewReachoutMode,
-  draftBadReviewReachoutStars,
-  draftBadReviewReachoutRecentDays,
-  draftBadReviewReachoutMaxAttempts,
-  savingReviewOptimizationSettings,
-  onToggleReviewOptimizationEnabled,
-  onToggleBadReviewReachoutEnabled,
-  onDraftBadReviewReachoutModeChange,
-  onDraftBadReviewReachoutStarsChange,
-  onDraftBadReviewReachoutRecentDaysChange,
-  onDraftBadReviewReachoutMaxAttemptsChange,
-  onSaveReviewOptimizationSettings,
-  savingEscalation,
-  draftEscalationChannel,
-  draftEscalationRecipient,
-  escalationChannelSelectOptions,
-  escalationRecipientOptions,
-  onDraftEscalationChannelChange,
-  onEscalationRecipientChange,
-  myDeviceId,
-  togglingBindShopId,
-  onBindDevice,
-  onUnbindDevice,
-  selectedAffiliateRunProfileId,
-  selectedAffiliateRunProfile,
-  savingAffiliateRunProfile,
-  onAffiliateRunProfileChange,
-  editAffiliateBusinessPrompt,
-  onEditAffiliateBusinessPrompt,
-  editAffiliateMinExpectedSalesUnits,
-  onEditAffiliateMinExpectedSalesUnits,
-  onCommitAffiliateMinExpectedSalesUnits,
-  savingAffiliateSettings,
-  onSaveAffiliateBusinessPrompt,
-  onSaveAffiliateDailyCreatorOutreachLimit,
-  onSaveAffiliateSamplePerformanceFollowUp,
-  togglingAffiliateBindShopId,
-  onBindAffiliateDevice,
-  onUnbindAffiliateDevice,
 }: ShopDrawerProps) {
   const { t, i18n } = useTranslation();
   const entityStore = useEntityStore();
@@ -220,90 +95,14 @@ export const ShopDrawer = observer(function ShopDrawer({
             label: t("ecommerce.shopDrawer.overview.services"),
           },
         ]
-      : activeTab === "aiCustomerService"
+      : activeTab === "warehouseMapping" && warehouseMappingAvailable
         ? [
             {
-              id: workspaceSectionId(activeTab, "service"),
-              label: t("ecommerce.shopDrawer.aiCS.serviceStatus"),
-            },
-            {
-              id: workspaceSectionId(activeTab, "device"),
-              label: t("ecommerce.shopDrawer.aiCS.csBindDevice"),
-            },
-            {
-              id: workspaceSectionId(activeTab, "run-profile"),
-              label: t("ecommerce.shopDrawer.aiCS.runProfile"),
-            },
-            {
-              id: workspaceSectionId(activeTab, "reminders"),
-              label: t("ecommerce.shopDrawer.aiCS.reminders"),
-            },
-            ...(SHOW_REVIEW_MANAGEMENT_SETTINGS
-              ? [
-                  {
-                    id: workspaceSectionId(activeTab, "review-management"),
-                    label: t("ecommerce.shopDrawer.aiCS.reviewManagement"),
-                  },
-                ]
-              : []),
-            {
-              id: workspaceSectionId(activeTab, "escalation"),
-              label: t("tiktokShops.detail.escalationRouting"),
-            },
-            {
-              id: workspaceSectionId(activeTab, "prompt"),
-              label: t("ecommerce.shopDrawer.aiCS.businessPrompt"),
+              id: workspaceSectionId(activeTab, "warehouses"),
+              label: t("ecommerce.inventory.shopWarehouses"),
             },
           ]
-        : activeTab === "warehouseMapping" && warehouseMappingAvailable
-          ? [
-              {
-                id: workspaceSectionId(activeTab, "warehouses"),
-                label: t("ecommerce.inventory.shopWarehouses"),
-              },
-            ]
-          : activeTab === "affiliateManagement"
-            ? [
-                {
-                  id: workspaceSectionId(activeTab, "service"),
-                  label: t("ecommerce.shopDrawer.affiliate.serviceStatus"),
-                },
-                {
-                  id: workspaceSectionId(activeTab, "whatsapp"),
-                  label: t("ecommerce.affiliateWorkspace.whatsapp.nav", {
-                    defaultValue: "WhatsApp",
-                  }),
-                },
-                {
-                  id: workspaceSectionId(activeTab, "email"),
-                  label: t("ecommerce.affiliateWorkspace.email.nav", { defaultValue: "Outlook" }),
-                },
-                {
-                  id: workspaceSectionId(activeTab, "run-profile"),
-                  label: t("ecommerce.shopDrawer.affiliate.runProfile"),
-                },
-                {
-                  id: workspaceSectionId(activeTab, "model"),
-                  label: t("ecommerce.shopDrawer.affiliate.modelScopeDiagnostics"),
-                },
-                {
-                  id: workspaceSectionId(activeTab, "thresholds"),
-                  label: t("ecommerce.shopDrawer.affiliate.decisionThresholds"),
-                },
-                {
-                  id: workspaceSectionId(activeTab, "performance-follow-up"),
-                  label: t("ecommerce.shopDrawer.affiliate.performanceFollowUp"),
-                },
-                {
-                  id: workspaceSectionId(activeTab, "policies"),
-                  label: t("ecommerce.affiliateWorkspace.policies.title"),
-                },
-                {
-                  id: workspaceSectionId(activeTab, "prompt"),
-                  label: t("ecommerce.shopDrawer.affiliate.businessPrompt"),
-                },
-              ]
-            : [];
+        : [];
   const firstWorkspaceSectionId = workspaceSections[0]?.id ?? "";
   const [activeWorkspaceSection, setActiveWorkspaceSection] = useState("");
   const [adsAccountsExpanded, setAdsAccountsExpanded] = useState(false);
@@ -366,7 +165,7 @@ export const ShopDrawer = observer(function ShopDrawer({
             )}
           </div>
         </div>
-        {shop && (
+        {shop && warehouseMappingAvailable && (
           <TkTabs
             className="drawer-tab-bar-header"
             scrollable
@@ -375,22 +174,7 @@ export const ShopDrawer = observer(function ShopDrawer({
             label={t("ecommerce.shopDrawer.title", { defaultValue: shop.shopName })}
             items={[
               { id: "overview", label: t("ecommerce.shopDrawer.tabs.overview") },
-              {
-                id: "aiCustomerService",
-                label: t("ecommerce.shopDrawer.tabs.aiCustomerService"),
-              },
-              ...(warehouseMappingAvailable
-                ? [
-                    {
-                      id: "warehouseMapping",
-                      label: t("ecommerce.inventory.shopMappings"),
-                    },
-                  ]
-                : []),
-              {
-                id: "affiliateManagement",
-                label: t("ecommerce.shopDrawer.tabs.affiliateManagement"),
-              },
+              { id: "warehouseMapping", label: t("ecommerce.inventory.shopMappings") },
             ]}
             value={activeTab}
             onChange={(value) => onTabChange(value as DrawerTab)}
@@ -655,85 +439,8 @@ export const ShopDrawer = observer(function ShopDrawer({
                 </div>
               )}
 
-              {/* Tab: AI Customer Service */}
-              {activeTab === "aiCustomerService" && (
-                <AiCustomerServiceTab
-                  shop={shop}
-                  editBusinessPrompt={editBusinessPrompt}
-                  onEditBusinessPrompt={onEditBusinessPrompt}
-                  savingSettings={savingSettings}
-                  onSaveBusinessPrompt={onSaveBusinessPrompt}
-                  selectedRunProfileId={selectedRunProfileId}
-                  runProfileOptions={runProfileOptions}
-                  selectedRunProfile={selectedRunProfile}
-                  savingRunProfile={savingRunProfile}
-                  onRunProfileChange={onRunProfileChange}
-                  draftUnpaidReachoutEnabled={draftUnpaidReachoutEnabled}
-                  draftUnpaidReachoutStages={draftUnpaidReachoutStages}
-                  draftUnpaidExperimentEnabled={draftUnpaidExperimentEnabled}
-                  draftUnpaidHoldoutPercent={draftUnpaidHoldoutPercent}
-                  onToggleUnpaidReachoutEnabled={onToggleUnpaidReachoutEnabled}
-                  onDraftUnpaidReachoutStagesChange={onDraftUnpaidReachoutStagesChange}
-                  onDraftUnpaidExperimentEnabledChange={onDraftUnpaidExperimentEnabledChange}
-                  onDraftUnpaidHoldoutPercentChange={onDraftUnpaidHoldoutPercentChange}
-                  draftReviewOptimizationEnabled={draftReviewOptimizationEnabled}
-                  draftBadReviewReachoutEnabled={draftBadReviewReachoutEnabled}
-                  draftBadReviewReachoutMode={draftBadReviewReachoutMode}
-                  draftBadReviewReachoutStars={draftBadReviewReachoutStars}
-                  draftBadReviewReachoutRecentDays={draftBadReviewReachoutRecentDays}
-                  draftBadReviewReachoutMaxAttempts={draftBadReviewReachoutMaxAttempts}
-                  savingReviewOptimizationSettings={savingReviewOptimizationSettings}
-                  onToggleReviewOptimizationEnabled={onToggleReviewOptimizationEnabled}
-                  onToggleBadReviewReachoutEnabled={onToggleBadReviewReachoutEnabled}
-                  onDraftBadReviewReachoutModeChange={onDraftBadReviewReachoutModeChange}
-                  onDraftBadReviewReachoutStarsChange={onDraftBadReviewReachoutStarsChange}
-                  onDraftBadReviewReachoutRecentDaysChange={
-                    onDraftBadReviewReachoutRecentDaysChange
-                  }
-                  onDraftBadReviewReachoutMaxAttemptsChange={
-                    onDraftBadReviewReachoutMaxAttemptsChange
-                  }
-                  onSaveReviewOptimizationSettings={onSaveReviewOptimizationSettings}
-                  savingEscalation={savingEscalation}
-                  draftEscalationChannel={draftEscalationChannel}
-                  draftEscalationRecipient={draftEscalationRecipient}
-                  escalationChannelSelectOptions={escalationChannelSelectOptions}
-                  escalationRecipientOptions={escalationRecipientOptions}
-                  onDraftEscalationChannelChange={onDraftEscalationChannelChange}
-                  onEscalationRecipientChange={onEscalationRecipientChange}
-                  myDeviceId={myDeviceId}
-                  togglingBindShopId={togglingBindShopId}
-                  onBindDevice={onBindDevice}
-                  onUnbindDevice={onUnbindDevice}
-                />
-              )}
-
               {activeTab === "warehouseMapping" && warehouseMappingAvailable && (
                 <InventoryManagementTab shop={shop} />
-              )}
-
-              {activeTab === "affiliateManagement" && (
-                <AffiliateManagementTab
-                  shop={shop}
-                  selectedRunProfileId={selectedAffiliateRunProfileId}
-                  runProfileOptions={runProfileOptions}
-                  selectedRunProfile={selectedAffiliateRunProfile}
-                  savingRunProfile={savingAffiliateRunProfile}
-                  onRunProfileChange={onAffiliateRunProfileChange}
-                  editBusinessPrompt={editAffiliateBusinessPrompt}
-                  onEditBusinessPrompt={onEditAffiliateBusinessPrompt}
-                  editMinExpectedSalesUnits={editAffiliateMinExpectedSalesUnits}
-                  onEditMinExpectedSalesUnits={onEditAffiliateMinExpectedSalesUnits}
-                  onCommitMinExpectedSalesUnits={onCommitAffiliateMinExpectedSalesUnits}
-                  savingSettings={savingAffiliateSettings}
-                  onSaveBusinessPrompt={onSaveAffiliateBusinessPrompt}
-                  onSaveDailyCreatorOutreachLimit={onSaveAffiliateDailyCreatorOutreachLimit}
-                  onSaveSamplePerformanceFollowUp={onSaveAffiliateSamplePerformanceFollowUp}
-                  myDeviceId={myDeviceId}
-                  togglingBindShopId={togglingAffiliateBindShopId}
-                  onBindDevice={onBindAffiliateDevice}
-                  onUnbindDevice={onUnbindAffiliateDevice}
-                />
               )}
             </div>
           </div>

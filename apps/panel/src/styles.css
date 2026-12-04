@@ -34,7 +34,7 @@
 @import "./pages/account/components/ModulesSection.css";
 @import "./pages/ecommerce/AdsManagementPage.css";
 @import "./pages/ecommerce/components/ShopWorkspace.css";
-@import "./pages/ecommerce/components/UnpaidOrderReachoutSettings.css";
+@import "./pages/rules/components/UnpaidOrderReachoutSettings.css";
 @import "./pages/ecommerce/CustomerServicePerformancePage.css";
 @import "./pages/ecommerce/CustomerServiceExperimentsPage.css";
 @import "./pages/ecommerce/CustomerServiceWorkspace.css";

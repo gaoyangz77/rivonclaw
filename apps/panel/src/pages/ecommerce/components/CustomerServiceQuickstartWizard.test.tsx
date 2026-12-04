@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GQL } from "@rivonclaw/core";
 import { installHost, type HostAdapter, type HostCapability } from "../../../host/index.js";
 import panelI18n from "../../../i18n/index.js";
 import {
@@ -14,7 +13,6 @@ import {
   CsRuleTemplateBuilder,
   synthesizeBusinessPrompt,
 } from "../../../components/ecommerce/CsRuleTemplateBuilder.js";
-import { AiCustomerServiceTab } from "./AiCustomerServiceTab.js";
 import {
   CustomerServiceQuickstartWizard,
   type QuickstartShopHandle,
@@ -82,19 +80,6 @@ vi.mock("../hooks/useEscalation.js", () => ({
 vi.mock("../../../components/billing/CustomerServiceBillingCta.js", () => ({
   CustomerServiceBillingCta: () => <div data-testid="mock-billing-cta" />,
 }));
-vi.mock("./PickupReminderSettings.js", () => ({
-  PickupReminderSettings: () => null,
-}));
-vi.mock("./DeliveryFailureReminderSettings.js", () => ({
-  DeliveryFailureReminderSettings: () => null,
-}));
-vi.mock("./MessageAutoTranslationSettings.js", () => ({
-  MessageAutoTranslationSettings: () => null,
-}));
-vi.mock("./UnpaidOrderReachoutSettings.js", () => ({
-  UnpaidOrderReachoutSettings: () => null,
-}));
-
 function installMockHost(capabilities: readonly HostCapability[] = ["channels", "csBridge"]) {
   const settingsStore: Record<string, string> = {};
   const update = vi.fn(async (entries: Record<string, string>) => {
@@ -198,7 +183,7 @@ function createMockShop(overrides?: {
   };
 }
 
-describe("CsRuleTemplateBuilder & AiCustomerServiceTab integration", () => {
+describe("CsRuleTemplateBuilder", () => {
   beforeEach(async () => {
     await panelI18n.changeLanguage("zh");
     installMockHost(["channels", "csBridge"]);
@@ -222,72 +207,23 @@ describe("CsRuleTemplateBuilder & AiCustomerServiceTab integration", () => {
     expect(prompt).toContain("1 星差评威胁");
   });
 
-  it("embeds CsRuleTemplateBuilder collapsed in AiCustomerServiceTab and applies template on demand", () => {
-    const { shop } = createMockShop({ businessPrompt: "已有自定义店规" });
-    const onEditBusinessPrompt = vi.fn();
+  it("applies the template in manual mode only when asked", () => {
+    const onApplyPrompt = vi.fn();
 
-    render(
-      <AiCustomerServiceTab
-        shop={shop as any}
-        editBusinessPrompt="已有自定义店规"
-        onEditBusinessPrompt={onEditBusinessPrompt}
-        savingSettings={false}
-        onSaveBusinessPrompt={vi.fn()}
-        selectedRunProfileId=""
-        runProfileOptions={[]}
-        selectedRunProfile={null}
-        savingRunProfile={false}
-        onRunProfileChange={vi.fn()}
-        draftUnpaidReachoutEnabled={false}
-        draftUnpaidReachoutStages={[]}
-        draftUnpaidExperimentEnabled={false}
-        draftUnpaidHoldoutPercent="5"
-        onToggleUnpaidReachoutEnabled={vi.fn()}
-        onDraftUnpaidReachoutStagesChange={vi.fn()}
-        onDraftUnpaidExperimentEnabledChange={vi.fn()}
-        onDraftUnpaidHoldoutPercentChange={vi.fn()}
-        draftReviewOptimizationEnabled={false}
-        draftBadReviewReachoutEnabled={false}
-        draftBadReviewReachoutMode={GQL.BadReviewFollowUpMode.Ai}
-        draftBadReviewReachoutStars="3"
-        draftBadReviewReachoutRecentDays="7"
-        draftBadReviewReachoutMaxAttempts="3"
-        savingReviewOptimizationSettings={false}
-        onToggleReviewOptimizationEnabled={vi.fn()}
-        onToggleBadReviewReachoutEnabled={vi.fn()}
-        onDraftBadReviewReachoutModeChange={vi.fn()}
-        onDraftBadReviewReachoutStarsChange={vi.fn()}
-        onDraftBadReviewReachoutRecentDaysChange={vi.fn()}
-        onDraftBadReviewReachoutMaxAttemptsChange={vi.fn()}
-        onSaveReviewOptimizationSettings={vi.fn()}
-        savingEscalation={false}
-        draftEscalationChannel=""
-        draftEscalationRecipient=""
-        escalationChannelSelectOptions={[{ value: "", label: "无" }]}
-        escalationRecipientOptions={[]}
-        onDraftEscalationChannelChange={vi.fn()}
-        onEscalationRecipientChange={vi.fn()}
-        myDeviceId="device-mac-1"
-        togglingBindShopId={null}
-        onBindDevice={vi.fn()}
-        onUnbindDevice={vi.fn()}
-      />,
-    );
+    render(<CsRuleTemplateBuilder applyMode="manual" onApplyPrompt={onApplyPrompt} />);
 
-    // Collapsed by default in Settings drawer so it does not clutter the form
-    expect(screen.getByText("快速规则生成器")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "3C 数码" })).toBeNull();
-
-    // Expand, pick options, and explicitly click Apply Template
-    fireEvent.click(screen.getByRole("button", { name: "展开规则生成器" }));
+    // Pick options, then explicitly click Apply Template
     fireEvent.click(screen.getByRole("button", { name: "3C 数码" }));
     fireEvent.click(screen.getByRole("radio", { name: "≤ $30" }));
-    // Manual mode does not overwrite existing prompt until Apply is clicked
-    expect(onEditBusinessPrompt).not.toHaveBeenCalled();
+    // Manual mode does not overwrite the existing prompt until Apply is clicked
+    expect(onApplyPrompt).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "套用模板到店规" }));
-    expect(onEditBusinessPrompt).toHaveBeenCalledWith(expect.stringContaining("3C 数码"));
-    expect(onEditBusinessPrompt).toHaveBeenCalledWith(expect.stringContaining("≤ $30"));
+    expect(onApplyPrompt).toHaveBeenCalledWith(
+      expect.stringContaining("3C 数码"),
+      expect.anything(),
+    );
+    expect(onApplyPrompt).toHaveBeenCalledWith(expect.stringContaining("≤ $30"), expect.anything());
   });
 
   it("supports immediate mode in CsRuleTemplateBuilder", () => {

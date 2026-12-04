@@ -211,7 +211,11 @@ describe("Customer Service rules page without an account setting", () => {
       "Escalation notice",
       "Bad-review follow-up",
       "Message auto-translation",
+      "AI permissions",
+      "Unpaid-order reminders",
     ]);
+    expect(within(buttons[6]!).getByText("Set per shop")).toBeTruthy();
+    expect(within(nav).getByText("Set per shop", { selector: ".tk-v1-selectable-list-label" })).toBeTruthy();
     expect(within(buttons[1]!).getByText("No account setting yet, shops use their own")).toBeTruthy();
     expect(buttons[1]!.getAttribute("aria-current")).toBe("true");
     expect(buttons[0]!.getAttribute("aria-current")).toBeNull();

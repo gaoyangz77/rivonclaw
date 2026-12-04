@@ -5,6 +5,7 @@ import {
   type SettingGroupRegistration,
 } from "../../components/rules/setting-group-registration.js";
 import { describeSwitchAccountState } from "../../components/rules/rules-utils.js";
+import { CUSTOMER_SERVICE_PER_SHOP_ENTRIES } from "./per-shop-entries.js";
 import { BadReviewFollowUpEditor } from "./components/BadReviewFollowUpEditor.js";
 import {
   BusinessPromptEditor,
@@ -238,7 +239,8 @@ export const csBadReviewFollowUpGroup: SettingGroupDescriptor<BadReviewFollowUpV
  * The Customer Service setting groups, in order. Adding a group is: its field in the defaults
  * document and model, a descriptor and an editor like the one above, its translations, and a
  * line here. The page shell, the list and the section do not change. The approved order is AI Customer
- * Service, business prompt, logistics reminders, escalation route, bad-review follow-up, message auto-translation.
+ * Service, business prompt, logistics reminders, escalation route, bad-review follow-up, message auto-translation; the per-shop entries (AI permissions, unpaid-order reminders)
+ * come last, under their own label.
  */
 export const CUSTOMER_SERVICE_SETTING_GROUPS: readonly SettingGroupRegistration[] = [
   registerSettingGroup(csAiEnabledGroup),
@@ -247,4 +249,5 @@ export const CUSTOMER_SERVICE_SETTING_GROUPS: readonly SettingGroupRegistration[
   registerSettingGroup(csEscalationRouteGroup),
   registerSettingGroup(csBadReviewFollowUpGroup),
   registerSettingGroup(csMessageAutoTranslationGroup),
+  ...CUSTOMER_SERVICE_PER_SHOP_ENTRIES,
 ];

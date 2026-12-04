@@ -45,50 +45,6 @@
   background: var(--tk-v1-bg-subtle);
 }
 
-.shop-runprofile-row,
-.shop-runprofile-tools {
-  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
-}
-
-.shop-runprofile-tools {
-  border-top: 1px solid var(--tk-v1-border-subtle);
-}
-
-.shop-tool-list {
-  max-height: 200px;
-  margin: var(--tk-v1-space-2) 0 0;
-  padding: 0;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-subtle);
-  list-style: none;
-}
-
-.shop-tool-list-item {
-  padding: 8px var(--tk-v1-space-3);
-  color: var(--tk-v1-fg-secondary);
-  font-family: var(--tk-v1-font-mono);
-  font-size: 13px;
-  transition: color var(--tk-v1-fast);
-}
-
-.shop-tool-list-item:hover {
-  color: var(--tk-v1-fg-default);
-}
-
-.shop-tool-list-item + .shop-tool-list-item {
-  border-top: 1px solid var(--tk-v1-border-subtle);
-}
-
-.shop-tool-count {
-  margin-top: var(--tk-v1-space-2);
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
 .select-strikethrough .custom-select-label {
   text-decoration: line-through;
   color: var(--tk-v1-fg-muted);
