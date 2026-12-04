@@ -1,0 +1,100 @@
+import { useState } from "react";
+import { observer } from "mobx-react-lite";
+import { useTranslation } from "react-i18next";
+import { TkAlert } from "../../../components/design-system/index.js";
+import type { SettingGroupDescriptor } from "../rules-types.js";
+import { useSettingGroup } from "../hooks/useSettingGroup.js";
+import { AccountSettingPanel } from "./AccountSettingPanel.js";
+import { AdoptShopDialog } from "./AdoptShopDialog.js";
+import { ExceptionShopsPanel } from "./ExceptionShopsPanel.js";
+import { ShopSourceDialog } from "./ShopSourceDialog.js";
+
+interface SettingGroupSectionProps<TValue> {
+  descriptor: SettingGroupDescriptor<TValue>;
+}
+
+/**
+ * One setting group, the same for every group (ADR-139): the account setting, and the shops that
+ * differ with a way to change each. What differs per group is the descriptor. The page has loaded
+ * the shops and defaults before it renders this.
+ */
+function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProps<TValue>) {
+  const { t } = useTranslation();
+  const state = useSettingGroup(descriptor);
+  const [adopting, setAdopting] = useState(false);
+  // The id of the shop being changed; the dialog reads its row again on every render.
+  const [changingShopId, setChangingShopId] = useState<string | null>(null);
+
+  const { account, rows } = state;
+  const changingRow = changingShopId ? rows.find((row) => row.id === changingShopId) : undefined;
+  const dialogOpen = adopting || changingRow !== undefined;
+
+  return (
+    <div className="rules-section">
+      {!dialogOpen && state.errorKey && <TkAlert tone="danger">{t(state.errorKey)}</TkAlert>}
+      {!dialogOpen && state.notice && (
+        <TkAlert tone="success">{t(state.notice.key, { count: state.notice.count })}</TkAlert>
+      )}
+      <AccountSettingPanel
+        descriptor={descriptor}
+        account={account}
+        rows={rows}
+        tally={state.tally}
+        busy={state.busy}
+        onSave={state.saveAccountSetting}
+        onAdopt={() => {
+          state.clearMessages();
+          setAdopting(true);
+        }}
+      />
+      {account && (
+        <ExceptionShopsPanel
+          descriptor={descriptor}
+          rows={rows}
+          accountRevision={account.revision}
+          followingCount={state.tally.following}
+          busy={state.busy}
+          onChange={(shopId) => {
+            state.clearMessages();
+            setChangingShopId(shopId);
+          }}
+          onAlign={state.alignShops}
+          onClear={state.clearAccountSetting}
+        />
+      )}
+      {adopting && (
+        <AdoptShopDialog
+          descriptor={descriptor}
+          rows={rows}
+          busy={state.busy}
+          errorKey={state.errorKey}
+          onAdopt={async (shopId) => {
+            const adopted = await state.adoptShop(shopId);
+            if (adopted) setAdopting(false);
+            return adopted;
+          }}
+          onClose={() => setAdopting(false)}
+        />
+      )}
+      {account && changingRow && (
+        <ShopSourceDialog
+          key={changingRow.id}
+          descriptor={descriptor}
+          row={changingRow}
+          accountValue={account.value}
+          busy={state.busy}
+          errorKey={state.errorKey}
+          onSave={async (mode, addition) => {
+            const saved = await state.setShopSource(changingRow.id, mode, addition);
+            if (saved) setChangingShopId(null);
+            return saved;
+          }}
+          onClose={() => setChangingShopId(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+// `observer` erases the component's type parameter; restore it.
+export const SettingGroupSection = observer(SettingGroupSectionImpl) as typeof SettingGroupSectionImpl;

@@ -4,6 +4,7 @@ import { ProductCategoryCacheModel } from "./ProductCategory.js";
 import { SurfaceModel } from "./Surface.js";
 import { RunProfileModel } from "./RunProfile.js";
 import { ShopModel } from "./Shop.js";
+import { ShopSettingDefaultsModel } from "./ShopSetting.js";
 import { AdsAdvertiserModel } from "./AdsAdvertiser.js";
 import { AdsStoreBindingModel } from "./AdsStoreBinding.js";
 import { BillingOverviewModel, BillingPlanDefinitionModel, PaymentModel } from "./Subscription.js";
@@ -92,6 +93,8 @@ export const RootStoreModel = types
     providerKeys: types.optional(types.array(ProviderKeyModel), []),
     channelAccounts: types.optional(types.array(ChannelAccountModel), []),
     billingOverview: types.maybeNull(BillingOverviewModel),
+    /** The account's setting defaults (ADR-139); null until the first answer arrives. */
+    shopSettingDefaults: types.maybeNull(ShopSettingDefaultsModel),
     billingPlanDefinitions: types.optional(types.array(BillingPlanDefinitionModel), []),
     payments: types.optional(types.array(PaymentModel), []),
     toolCapability: types.optional(ToolCapabilityModel, {}),

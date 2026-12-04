@@ -71,6 +71,7 @@ import { trackEvent } from "../api/settings.js";
 import { parseChannelSessionRecipient } from "../lib/chat-session-keys.js";
 import { getHost, type HostAuthSession } from "../host/index.js";
 import { gql } from "@apollo/client/core";
+import { shopSettingActions } from "./shop-setting-actions.js";
 import type { PanelStoreEnv } from "./types.js";
 
 /**
@@ -878,7 +879,8 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
         return JSON.parse(raw) as Record<string, string>;
       }),
     };
-  });
+  })
+  .actions((self) => shopSettingActions(self));
 
 // MST's .props() override doesn't propagate to Instance<> type inference.
 // Explicitly declare Panel-extended entity types so pages see the actions.
@@ -947,6 +949,17 @@ interface PanelEntityOverrides {
 }
 
 interface PanelRootActions {
+  fetchShopSettingDefaults(): Promise<void>;
+  setShopSettingDefault(input: GQL.SetShopSettingDefaultInput): Promise<void>;
+  clearShopSettingDefault(group: GQL.ShopSettingGroup): Promise<void>;
+  adoptShopSettingDefault(group: GQL.ShopSettingGroup, shopId: string): Promise<void>;
+  alignShopSettingSources(group: GQL.ShopSettingGroup): Promise<void>;
+  setShopSettingSource(input: {
+    shopId: string;
+    group: GQL.ShopSettingGroup;
+    mode: GQL.ShopSettingSourceMode;
+    addition?: string | null;
+  }): Promise<void>;
   ensureCategories(locale: string, options?: { force?: boolean }): Promise<void>;
   initSession(): Promise<void>;
   login(input: {

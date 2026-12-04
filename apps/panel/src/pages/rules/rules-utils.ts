@@ -1,0 +1,180 @@
+import { GQL } from "@rivonclaw/core";
+import { graphQLErrorCode } from "../../lib/graphql-error-code.js";
+import { shopDisplayLabel, shopSelectSearchTerms } from "../../lib/shop-display.js";
+import type { SettingGroupDescriptor, Shop, ShopSettingRow } from "./rules-types.js";
+
+export const EXCEPTION_PAGE_SIZE = 20;
+/** How often the page re-reads the shops while some of them are still being updated. */
+export const PENDING_REFRESH_INTERVAL_MS = 5000;
+
+const { Own, Inherit, Append } = GQL.ShopSettingSourceMode;
+
+/** Read the shops of the account as plain rows. Call it during render or right before a synchronous use. */
+export function buildShopRows<TValue>(
+  shops: readonly Shop[],
+  descriptor: SettingGroupDescriptor<TValue>,
+): ShopSettingRow<TValue>[] {
+  return shops.map((shop) => {
+    const source = shop.settingSource(descriptor.group);
+    const label = shopDisplayLabel(shop, shop.id);
+    return {
+      id: shop.id,
+      label: label.text,
+      labelSensitive: label.sensitive,
+      market: shop.region ?? "",
+      searchText: shopSelectSearchTerms(shop, shop.id).join("\n").toLowerCase(),
+      mode: source.mode,
+      addition: source.addition ?? "",
+      appliedRevision: source.appliedRevision,
+      failedAt: source.failedAt ?? null,
+      failureCode: source.failureCode ?? null,
+      value: descriptor.readShopValue(shop),
+      platformText: descriptor.readPlatformText?.(shop) ?? "",
+    };
+  });
+}
+
+/** A shop that takes its value from the account setting (alone or with an addition). */
+function followsAccountSetting(row: ShopSettingRow<unknown>): boolean {
+  return row.mode === Inherit || row.mode === Append;
+}
+
+/** The account setting changed and this shop has not taken it yet, and has not failed to. */
+export function isPending(row: ShopSettingRow<unknown>, accountRevision: number | null): boolean {
+  return (
+    accountRevision !== null &&
+    followsAccountSetting(row) &&
+    !row.failedAt &&
+    row.appliedRevision !== accountRevision
+  );
+}
+
+export function isFailed(row: ShopSettingRow<unknown>): boolean {
+  return followsAccountSetting(row) && !!row.failedAt;
+}
+
+export interface SourceTally {
+  /** Shops in INHERIT. */
+  following: number;
+  /** Shops in OWN or APPEND: the ones the exception list shows. */
+  exceptions: number;
+  pending: number;
+  failed: number;
+  /** Failed shops by reason; a failure that names no reason counts as APPLY_FAILED. */
+  failedByCode: Array<{ code: GQL.ShopSettingApplyFailureCode; count: number }>;
+}
+
+export function tallyRows(
+  rows: readonly ShopSettingRow<unknown>[],
+  accountRevision: number | null,
+): SourceTally {
+  let following = 0;
+  let exceptions = 0;
+  let pending = 0;
+  let failed = 0;
+  const byCode = new Map<GQL.ShopSettingApplyFailureCode, number>();
+  for (const row of rows) {
+    if (row.mode === Inherit) following += 1;
+    else exceptions += 1;
+    if (isPending(row, accountRevision)) pending += 1;
+    if (isFailed(row)) {
+      failed += 1;
+      const code = row.failureCode ?? GQL.ShopSettingApplyFailureCode.ApplyFailed;
+      byCode.set(code, (byCode.get(code) ?? 0) + 1);
+    }
+  }
+  return {
+    following,
+    exceptions,
+    pending,
+    failed,
+    failedByCode: [...byCode].map(([code, count]) => ({ code, count })),
+  };
+}
+
+/** The shops that do not simply follow the account setting: OWN and APPEND. */
+export function exceptionRows<TValue>(rows: readonly ShopSettingRow<TValue>[]): ShopSettingRow<TValue>[] {
+  return rows.filter((row) => row.mode === Own || row.mode === Append);
+}
+
+export function filterRows<TValue>(
+  rows: readonly ShopSettingRow<TValue>[],
+  query: string,
+): ShopSettingRow<TValue>[] {
+  const needle = query.trim().toLowerCase();
+  return needle ? rows.filter((row) => row.searchText.includes(needle)) : [...rows];
+}
+
+export interface PageSlice<T> {
+  items: T[];
+  /** The page actually shown: the requested one, held inside the range. */
+  page: number;
+  pageCount: number;
+  /** 1-based first and last item shown; both 0 for an empty list. */
+  from: number;
+  to: number;
+  total: number;
+}
+
+export function pageOf<T>(items: readonly T[], requestedPage: number, pageSize: number): PageSlice<T> {
+  const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
+  const page = Math.min(Math.max(0, requestedPage), pageCount - 1);
+  const start = page * pageSize;
+  const slice = items.slice(start, start + pageSize);
+  return {
+    items: slice,
+    page,
+    pageCount,
+    from: slice.length === 0 ? 0 : start + 1,
+    to: start + slice.length,
+    total: items.length,
+  };
+}
+
+/** One labelled part of what the AI receives. */
+export interface PreviewSection {
+  kind: "platform" | "account" | "addition" | "own";
+  text: string;
+}
+
+/**
+ * What the AI sees for a shop in a given mode, in the order it is assembled. In OWN mode the
+ * account setting does not apply, so its part is empty and the shop's own value follows.
+ */
+export function previewSections<TValue>(
+  descriptor: SettingGroupDescriptor<TValue>,
+  mode: GQL.ShopSettingSourceMode,
+  accountValue: TValue,
+  row: Pick<ShopSettingRow<TValue>, "value" | "platformText">,
+  addition: string,
+): PreviewSection[] {
+  const platform: PreviewSection = { kind: "platform", text: row.platformText };
+  if (mode === Own) {
+    return [platform, { kind: "account", text: "" }, { kind: "own", text: descriptor.describeValue(row.value) }];
+  }
+  return [
+    platform,
+    { kind: "account", text: descriptor.describeValue(accountValue) },
+    { kind: "addition", text: mode === Append ? addition : "" },
+  ];
+}
+
+const SETTING_ERROR_CODES: readonly string[] = [
+  "SHOP_SETTING_VALUE_INVALID",
+  "SHOP_SETTING_DEFAULT_REQUIRED",
+  "SHOP_SETTING_DEFAULT_EXISTS",
+  "SHOP_SETTING_APPEND_NOT_SUPPORTED",
+];
+
+/** Translation key for a failed setting operation; the raw code never reaches the screen. */
+export function settingErrorKey(error: unknown): string {
+  const code = graphQLErrorCode(error);
+  return code && SETTING_ERROR_CODES.includes(code)
+    ? `shopSettings.errors.${code}`
+    : "shopSettings.errors.generic";
+}
+
+export function isKnownSettingError(error: unknown): boolean {
+  const code = graphQLErrorCode(error);
+  return !!code && SETTING_ERROR_CODES.includes(code);
+}

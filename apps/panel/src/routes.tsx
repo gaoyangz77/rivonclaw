@@ -132,6 +132,9 @@ const ShopAnalyticsPage = lazyRoute(() =>
 const ProductKnowledgePage = lazyRoute(() =>
   import("./pages/ecommerce/ProductKnowledgePage.js").then((m) => m.ProductKnowledgePage),
 );
+const CustomerServiceRulesPage = lazyRoute(() =>
+  import("./pages/rules/CustomerServiceRulesPage.js").then((m) => m.CustomerServiceRulesPage),
+);
 const DesignSystemPage = lazyRoute(() =>
   import("./pages/design-system/DesignSystemPage.js").then((m) => m.DesignSystemPage),
 );
@@ -369,6 +372,18 @@ export const ROUTES: RouteEntry[] = [
     authRequired: true,
     parentPath: "/commerce/customer-service",
     scopes: [GQL.PermissionScope.CustomerService],
+  },
+  {
+    path: "/commerce/customer-service/rules",
+    requires: [],
+    pageKey: "ecommerce-customer-service-rules",
+    component: CustomerServiceRulesPage,
+    icon: <ChannelsIcon />,
+    navLabelKey: "nav.customerServiceRules",
+    authRequired: true,
+    parentPath: "/commerce/customer-service",
+    // Account-wide settings, so shop management rather than the CUSTOMER_SERVICE job scope.
+    scopes: [GQL.PermissionScope.ShopManagement],
   },
   {
     path: "/commerce/affiliate",

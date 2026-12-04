@@ -11,6 +11,12 @@ export { RunProfileModel } from "./RunProfile.js";
 export type { RunProfile } from "./RunProfile.js";
 export { ShopModel, CustomerServiceConfigModel, ShopServiceConfigModel } from "./Shop.js";
 export type { Shop, CustomerServiceConfig, ShopServiceConfig } from "./Shop.js";
+export { ShopSettingDefaultsModel, shopSettingSourceOf } from "./ShopSetting.js";
+export type {
+  ShopSettingDefaults,
+  ShopSettingSource,
+  ShopSettingTextDefaultValue,
+} from "./ShopSetting.js";
 export { AdsAdvertiserModel, AdsAdvertiserAuthModel } from "./AdsAdvertiser.js";
 export type { AdsAdvertiser, AdsAdvertiserAuth } from "./AdsAdvertiser.js";
 export { AdsStoreBindingModel } from "./AdsStoreBinding.js";

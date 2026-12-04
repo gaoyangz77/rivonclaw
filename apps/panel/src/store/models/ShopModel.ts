@@ -1,6 +1,10 @@
-import { flow, getEnv } from "mobx-state-tree";
+import { flow, getEnv, types } from "mobx-state-tree";
 import type { GQL } from "@rivonclaw/core";
-import { ShopModel as ShopModelBase } from "@rivonclaw/core/models";
+import {
+  ShopModel as ShopModelBase,
+  shopSettingSourceOf,
+  type ShopSettingSource,
+} from "@rivonclaw/core/models";
 import {
   UPDATE_SHOP_MUTATION,
   DELETE_SHOP_MUTATION,
@@ -109,7 +113,26 @@ function affiliateEnableDefaults(
   };
 }
 
-export const ShopModel = ShopModelBase.views((self) => ({
+/**
+ * The Panel's shop: the shared shop plus where each setting group gets its value from (ADR-139).
+ * A Panel-only property, not a core one: Desktop's store does not hold it, and Desktop's shop
+ * documents (core `cloud-documents`) do not select it. Only the Panel's shop documents do; the
+ * ingestion keeps the stored value when another document answers without it.
+ *
+ * A frozen list, replaced whole: an event-stream patch that arrives after the Panel has applied
+ * the same response is a plain replace of this one field, never a patch into a child that is gone.
+ * Empty means nothing is recorded, which is OWN for every group.
+ */
+export const ShopModel = ShopModelBase.props({
+  settingSources: types.optional(types.frozen<ShopSettingSource[]>(), []),
+})
+  .views((self) => ({
+    /** This shop's source of a setting group; OWN when none is recorded. */
+    settingSource(group: GQL.ShopSettingGroup): ShopSettingSource {
+      return shopSettingSourceOf(self.settingSources, group);
+    },
+  }))
+  .views((self) => ({
   getCustomerServiceRoutingIssue(params: {
     currentDeviceId: string | null;
     channelAccounts: readonly ChannelAccountForRouting[];

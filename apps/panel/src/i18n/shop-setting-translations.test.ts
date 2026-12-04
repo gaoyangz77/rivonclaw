@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { SUPPORTED_LANGUAGE_CODES } from "./languages.js";
+import i18n from "./index.js";
+import { SHOP_SETTING_TRANSLATIONS } from "./shop-setting-translations.js";
+
+function leaves(value: unknown, prefix = ""): Array<[string, string]> {
+  if (typeof value === "string") return [[prefix, value]];
+  return Object.entries(value as object).flatMap(([key, child]) =>
+    leaves(child, prefix ? `${prefix}.${key}` : key),
+  );
+}
+
+const variables = (text: string) => [...text.matchAll(/{{\s*\w+\s*}}/g)].map((m) => m[0]).sort();
+
+describe("Customer Service rules translations", () => {
+  const english = leaves(SHOP_SETTING_TRANSLATIONS.en);
+
+  it("covers every supported language", () => {
+    expect(Object.keys(SHOP_SETTING_TRANSLATIONS).sort()).toEqual([...SUPPORTED_LANGUAGE_CODES].sort());
+  });
+
+  it.each([...SUPPORTED_LANGUAGE_CODES])("resolves every key in %s, with the same variables", (code) => {
+    const t = i18n.getFixedT(code);
+    for (const [key, source] of english) {
+      const text = t(key);
+      expect(text, `${code} ${key}`).not.toBe(key);
+      expect(text.trim(), `${code} ${key}`).not.toBe("");
+      expect(variables(text), `${code} ${key}`).toEqual(variables(source));
+    }
+  });
+
+  it("uses the product owner's Chinese terms", () => {
+    const zh = i18n.getFixedT("zh");
+    expect(zh("shopSettings.modes.INHERIT")).toBe("沿用账号设置");
+    expect(zh("shopSettings.modes.APPEND")).toBe("在账号设置后面追加");
+    expect(zh("shopSettings.modes.OWN")).toBe("使用自己的");
+    expect(zh("shopSettings.exceptions.title", { count: 3 })).toBe("有例外的店铺 · 3");
+    expect(zh("shopSettings.pageDescription")).toBe("告诉 AI 客服怎么干活。先定一份全账号通用的，个别店铺不一样再单独改。");
+    expect(zh("shopSettings.align.action")).toBe("把内容相同的店铺改成沿用");
+    expect(zh("shopSettings.clear.action")).toBe("移除账号设置");
+    expect(zh("nav.customerServiceRules")).toBe("客服规则");
+  });
+});

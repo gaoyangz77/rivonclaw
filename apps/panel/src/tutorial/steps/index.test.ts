@@ -85,6 +85,14 @@ describe("tutorial step registry", () => {
     );
   });
 
+  it("walks through the Customer Service rules page in three steps", () => {
+    expect(getStepsForRoute("/commerce/customer-service/rules").map((step) => step.id)).toEqual([
+      "rules-welcome",
+      "rules-account",
+      "rules-exceptions",
+    ]);
+  });
+
   it("only offers BD-accessible views and read-only knowledge instructions", () => {
     const options = { businessDeveloperOnly: true, isOwner: false };
     const analytics = getStepsForRoute("/commerce/affiliate/analytics", options);

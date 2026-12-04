@@ -15,6 +15,15 @@ export const SHOP_FIELDS_FRAGMENT = gql`
     timezoneSource
     accessTokenExpiresAt
     refreshTokenExpiresAt
+    settingSources {
+      group
+      mode
+      addition
+      appliedRevision
+      failedAt
+      failureCode
+      failureMessage
+    }
     services {
       customerService {
         enabled

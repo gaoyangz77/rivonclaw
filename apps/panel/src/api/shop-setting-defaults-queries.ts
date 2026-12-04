@@ -1,0 +1,76 @@
+import { gql } from "@apollo/client/core";
+import { SHOP_FIELDS_FRAGMENT } from "./shops-queries.js";
+
+/**
+ * Account setting defaults (ADR-139). One fragment per answer shape: every operation that
+ * returns the defaults selects the same fields, so the ingestion routes them alike.
+ * A group joins the page together with its field here.
+ */
+export const SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT = gql`
+  fragment ShopSettingDefaultsFields on ShopSettingDefaults {
+    csBusinessPrompt {
+      revision
+      updatedAt
+      value
+    }
+  }
+`;
+
+export const SHOP_SETTING_DEFAULTS_QUERY = gql`
+  ${SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT}
+  query ShopSettingDefaults {
+    shopSettingDefaults {
+      ...ShopSettingDefaultsFields
+    }
+  }
+`;
+
+export const SET_SHOP_SETTING_DEFAULT_MUTATION = gql`
+  ${SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT}
+  mutation SetShopSettingDefault($input: SetShopSettingDefaultInput!) {
+    setShopSettingDefault(input: $input) {
+      ...ShopSettingDefaultsFields
+    }
+  }
+`;
+
+export const CLEAR_SHOP_SETTING_DEFAULT_MUTATION = gql`
+  ${SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT}
+  mutation ClearShopSettingDefault($group: ShopSettingGroup!) {
+    clearShopSettingDefault(group: $group) {
+      ...ShopSettingDefaultsFields
+    }
+  }
+`;
+
+export const ADOPT_SHOP_SETTING_DEFAULT_MUTATION = gql`
+  ${SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT}
+  mutation AdoptShopSettingDefault($group: ShopSettingGroup!, $shopId: ID!) {
+    adoptShopSettingDefault(group: $group, shopId: $shopId) {
+      ...ShopSettingDefaultsFields
+    }
+  }
+`;
+
+export const ALIGN_SHOP_SETTING_SOURCES_MUTATION = gql`
+  ${SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT}
+  mutation AlignShopSettingSources($group: ShopSettingGroup!) {
+    alignShopSettingSources(group: $group) {
+      ...ShopSettingDefaultsFields
+    }
+  }
+`;
+
+export const SET_SHOP_SETTING_SOURCE_MUTATION = gql`
+  ${SHOP_FIELDS_FRAGMENT}
+  mutation SetShopSettingSource(
+    $shopId: ID!
+    $group: ShopSettingGroup!
+    $mode: ShopSettingSourceMode!
+    $addition: String
+  ) {
+    setShopSettingSource(shopId: $shopId, group: $group, mode: $mode, addition: $addition) {
+      ...ShopFields
+    }
+  }
+`;

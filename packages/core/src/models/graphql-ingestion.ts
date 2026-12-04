@@ -84,6 +84,30 @@ function preserveMissingShopServiceFields(
 }
 
 
+/**
+ * `settingSources` is a Panel-only property of the shop model (Desktop's store does not hold it)
+ * and only the Panel's shop documents select it. A shop
+ * response from any other document (Desktop's own refresh, the web host's
+ * startup and subscription documents) omits the key, and applying it would
+ * reset every following shop to the default "own" until the Panel asked again.
+ * A response that does not carry the key therefore keeps the stored value.
+ */
+function preserveMissingShopSettingSources(
+  rawShop: unknown,
+  sanitizedShop: Record<string, any>,
+  existingSnapshot: Record<string, any> | null | undefined,
+): Record<string, any> {
+  if (
+    !existingSnapshot ||
+    hasOwnObjectKey(rawShop, "settingSources") ||
+    !hasOwnObjectKey(existingSnapshot, "settingSources")
+  ) {
+    return sanitizedShop;
+  }
+  sanitizedShop.settingSources = existingSnapshot.settingSources;
+  return sanitizedShop;
+}
+
 const hasOwn = Object.prototype.hasOwnProperty;
 
 export function isSnapshotEqual(a: unknown, b: unknown): boolean {
@@ -202,7 +226,13 @@ export function graphQLIngestionActions(self: any) {
     },
 
     replaceShopsFromGraphQL(rawShops: unknown[], reason: string) {
-      reconcileMstCollection(self.shops, sanitizeForMst(rawShops) as unknown[]);
+      const existingById = new Map<string, Record<string, any>>(
+        (getSnapshot(self.shops) as Record<string, any>[]).map((shop) => [shop.id, shop]),
+      );
+      const rows = (sanitizeForMst(rawShops) as Record<string, any>[]).map((row, index) =>
+        preserveMissingShopSettingSources(rawShops[index], row, existingById.get(row?.id)),
+      );
+      reconcileMstCollection(self.shops, rows);
       self.shopLifecycle.status = "ready";
       self.shopLifecycle.generation += 1;
       self.shopLifecycle.lastRefreshReason = reason;
@@ -216,12 +246,13 @@ export function graphQLIngestionActions(self: any) {
       if (!id) return;
       const idx = self.shops.findIndex((item: any) => item.id === id);
       if (idx >= 0) {
+        const existing = getSnapshot(self.shops[idx]) as Record<string, any>;
         applySnapshot(
           self.shops[idx],
-          preserveMissingShopServiceFields(
+          preserveMissingShopSettingSources(
             rawShop,
-            sanitized,
-            getSnapshot(self.shops[idx]) as Record<string, any>,
+            preserveMissingShopServiceFields(rawShop, sanitized, existing),
+            existing,
           ),
         );
       } else {
@@ -242,12 +273,13 @@ export function graphQLIngestionActions(self: any) {
         if (!id) continue;
         const idx = self.shops.findIndex((item: any) => item.id === id);
         if (idx >= 0) {
+          const existing = getSnapshot(self.shops[idx]) as Record<string, any>;
           applySnapshot(
             self.shops[idx],
-            preserveMissingShopServiceFields(
+            preserveMissingShopSettingSources(
               rawShop,
-              sanitized,
-              getSnapshot(self.shops[idx]) as Record<string, any>,
+              preserveMissingShopServiceFields(rawShop, sanitized, existing),
+              existing,
             ),
           );
         } else {
@@ -333,6 +365,14 @@ export function graphQLIngestionActions(self: any) {
             self.currentUser = v;
           },
         },
+        // Each document selects the groups it needs; a group it leaves out keeps its value.
+        ShopSettingDefaults: {
+          get: () => self.shopSettingDefaults,
+          set: (v) => {
+            self.shopSettingDefaults = v;
+          },
+          mergeSelectedFields: true,
+        },
       };
 
       const KEY_SINGLETONS: Record<
@@ -341,6 +381,12 @@ export function graphQLIngestionActions(self: any) {
       > = {
         me: SINGLETONS.MeResponse,
         billingOverview: SINGLETONS.BillingOverview,
+        // The five operations that answer with the account's setting defaults.
+        shopSettingDefaults: SINGLETONS.ShopSettingDefaults,
+        setShopSettingDefault: SINGLETONS.ShopSettingDefaults,
+        clearShopSettingDefault: SINGLETONS.ShopSettingDefaults,
+        adoptShopSettingDefault: SINGLETONS.ShopSettingDefaults,
+        alignShopSettingSources: SINGLETONS.ShopSettingDefaults,
       };
 
       // --- Key-based fallback for arrays without __typename ---
@@ -564,6 +610,7 @@ export function graphQLIngestionActions(self: any) {
       applySnapshot(self.billingPlanDefinitions, []);
       applySnapshot(self.payments, []);
       self.billingOverview = null;
+      self.shopSettingDefaults = null;
     },
 
     clearCloudDataExceptUser(options?: { preserveShops?: boolean }) {
@@ -586,6 +633,7 @@ export function graphQLIngestionActions(self: any) {
       applySnapshot(self.billingPlanDefinitions, []);
       applySnapshot(self.payments, []);
       self.billingOverview = null;
+      self.shopSettingDefaults = null;
     },
 
   };

@@ -18,6 +18,7 @@ const _productCategoryGuard: AssertSubset<
 import type { SurfaceModel } from "./Surface.js";
 import type { RunProfileModel } from "./RunProfile.js";
 import type { CustomerServiceConfigModel, ShopModel } from "./Shop.js";
+import type { ShopSettingDefaultsModel } from "./ShopSetting.js";
 import type { ToolSpecModel } from "./ToolSpec.js";
 import type {
   BillingOverviewModel,
@@ -62,6 +63,13 @@ type _AssertCustomerServiceCompat = AssertSubset<
   SnapshotIn<typeof CustomerServiceConfigModel>
 >;
 const _customerServiceGuard: _AssertCustomerServiceCompat = true;
+
+// ── ShopSettingDefaults ──────────────────────────────────────────────
+type _AssertShopSettingDefaultsCompat = AssertSubset<
+  GQL.ShopSettingDefaults,
+  SnapshotIn<typeof ShopSettingDefaultsModel>
+>;
+const _shopSettingDefaultsGuard: _AssertShopSettingDefaultsCompat = true;
 
 // ── ToolSpec (ToolModel adds `source` which is local-only, not in GQL) ──
 type _AssertToolSpecCompat = AssertSubset<

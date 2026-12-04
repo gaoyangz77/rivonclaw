@@ -33,6 +33,301 @@ const shop = {
   },
 };
 
+
+// ---------------------------------------------------------------------------
+// Account setting defaults and shop setting sources (ADR-139), in memory.
+//
+// Mirrors the backend operations the Customer Service rules page uses: the
+// `shopSettingDefaults` query and `setShopSettingDefault`, `clearShopSettingDefault`,
+// `adoptShopSettingDefault`, `alignShopSettingSources`, `setShopSettingSource`. A shop's
+// ordinary prompt field always holds its effective value; a following shop is pending
+// while its applied revision differs from the default's. The first 25 shops take a new
+// value before the mutation returns and a timer applies the rest, 3 every 2 seconds, so the
+// page's "still being updated" state can be seen (adopt from a "Bulk shop": 30 of the 40 hold
+// one prompt, so 31 shops follow with Ember). `shop-ember` stands for a shop whose
+// plan lacks the feature: it fails with PLAN_FEATURE_REQUIRED whenever it follows.
+// ---------------------------------------------------------------------------
+
+const CS_BUSINESS_PROMPT = "CS_BUSINESS_PROMPT";
+const SYNC_BATCH = 25;
+const DRAIN_BATCH = 3;
+const DRAIN_INTERVAL_MS = 2000;
+const PROMPT_MAX_LENGTH = 10_000;
+
+const PROMPT_REFUNDS =
+  "Be warm and brief. Refunds up to $15 can be offered after checking the order; escalate anything larger.";
+const PROMPT_FRAGILE =
+  "This shop sells fragile glassware. Always ask for photos before promising a replacement.";
+
+function customerServiceDocument(businessPrompt) {
+  return {
+    __typename: "CustomerServiceSettings",
+    enabled: true,
+    pickupReminderEnabled: false,
+    deliveryFailureReminderEnabled: false,
+    messageAutoTranslation: "OFF",
+    unpaidOrderReachoutEnabled: false,
+    unpaidOrderReachoutStages: [],
+    unpaidOrderReachoutExperiment: { enabled: false, holdoutPercent: 5, experimentId: null, startedAt: null },
+    businessPrompt,
+    runProfileId: null,
+    csDeviceId: null,
+    executor: "BACKEND",
+    escalationChannelId: null,
+    escalationRecipientId: null,
+    platformSystemPrompt: "Platform prompt.",
+    reviewOptimization: null,
+  };
+}
+
+function settingShop(id, name, businessPrompt) {
+  return {
+    id,
+    userId: "review-user",
+    platform: "tiktok",
+    platformAppId: "app-review",
+    platformShopId: `US-${id.toUpperCase()}`,
+    collectionKey: "review",
+    shopName: name,
+    alias: null,
+    authStatus: "AUTHORIZED",
+    region: "US",
+    accessTokenExpiresAt: null,
+    refreshTokenExpiresAt: null,
+    prompt: businessPrompt,
+    // group -> { mode, addition, appliedRevision, failedAt, failureCode, failureMessage }
+    sources: new Map(),
+  };
+}
+
+const settingShops = [
+  settingShop("shop-lumen", "Lumen Home", PROMPT_REFUNDS),
+  settingShop("shop-harbor", "Harbor Kitchen", PROMPT_REFUNDS),
+  settingShop("shop-meadow", "Meadow Textiles", PROMPT_REFUNDS),
+  settingShop("shop-ember", "Ember Candles (plan without this feature)", PROMPT_FRAGILE),
+  settingShop("shop-cedar", "Cedar Outdoor", "Short answers only. Hand over to a person for any complaint."),
+  ...Array.from({ length: 40 }, (_, index) => {
+    const number = String(index + 1).padStart(2, "0");
+    return settingShop(
+      `shop-bulk-${number}`,
+      `Bulk shop ${number}`,
+      index < 30 ? PROMPT_FRAGILE : `${PROMPT_FRAGILE} Store ${number} ships on Fridays.`,
+    );
+  }),
+];
+
+let settingDefault = null;
+let settingRevision = 0;
+
+function sourceOf(shop) {
+  return shop.sources.get(CS_BUSINESS_PROMPT) ?? { mode: "OWN", addition: null, appliedRevision: 0 };
+}
+
+function effectivePrompt(source) {
+  return source.mode === "APPEND" ? `${settingDefault.value}\n\n${source.addition ?? ""}` : settingDefault.value;
+}
+
+/** Write the default into one following shop, as ShopService.update does for a manual edit. */
+function applyDefaultToShop(shop) {
+  const source = sourceOf(shop);
+  if (!settingDefault || source.mode === "OWN" || source.appliedRevision === settingDefault.revision) return;
+  if (shop.id === "shop-ember") {
+    shop.sources.set(CS_BUSINESS_PROMPT, {
+      ...source,
+      failedAt: new Date().toISOString(),
+      failureCode: "PLAN_FEATURE_REQUIRED",
+      failureMessage: "Plan does not include the feature",
+    });
+    return;
+  }
+  shop.prompt = effectivePrompt(source);
+  shop.sources.set(CS_BUSINESS_PROMPT, {
+    ...source,
+    appliedRevision: settingDefault.revision,
+    failedAt: null,
+    failureCode: null,
+    failureMessage: null,
+  });
+}
+
+setInterval(() => {
+  const pending = settingShops.filter((shop) => {
+    const source = sourceOf(shop);
+    return (
+      settingDefault && source.mode !== "OWN" && !source.failedAt &&
+      source.appliedRevision !== settingDefault.revision
+    );
+  });
+  for (const shop of pending.slice(0, DRAIN_BATCH)) applyDefaultToShop(shop);
+}, DRAIN_INTERVAL_MS).unref();
+
+function settingError(code, message) {
+  return { errors: [{ message, extensions: { code } }], data: null };
+}
+
+function defaultsDocument() {
+  return {
+    __typename: "ShopSettingDefaults",
+    csBusinessPrompt: settingDefault
+      ? { __typename: "ShopSettingTextDefault", ...settingDefault }
+      : null,
+  };
+}
+
+function settingShopDocument(shop) {
+  const source = sourceOf(shop);
+  return {
+    __typename: "Shop",
+    id: shop.id,
+    userId: shop.userId,
+    platform: shop.platform,
+    platformAppId: shop.platformAppId,
+    platformShopId: shop.platformShopId,
+    collectionKey: shop.collectionKey,
+    shopName: shop.shopName,
+    alias: shop.alias,
+    authStatus: shop.authStatus,
+    region: shop.region,
+    timezone: null,
+    timezoneSource: null,
+    accessTokenExpiresAt: null,
+    refreshTokenExpiresAt: null,
+    settingSources: shop.sources.size
+      ? [{
+          __typename: "ShopSettingSourceView",
+          group: CS_BUSINESS_PROMPT,
+          mode: source.mode,
+          addition: source.addition ?? null,
+          appliedRevision: source.appliedRevision,
+          failedAt: source.failedAt ?? null,
+          failureCode: source.failureCode ?? null,
+          failureMessage: source.failureMessage ?? null,
+        }]
+      : [],
+    services: {
+      __typename: "ShopServices",
+      customerService: customerServiceDocument(shop.prompt),
+      wms: null,
+      affiliateService: null,
+    },
+  };
+}
+
+function settingGraphQl(operationName, variables) {
+  switch (operationName) {
+    case "ShopSettingDefaults":
+      return { data: { shopSettingDefaults: defaultsDocument() } };
+    case "SetShopSettingDefault": {
+      const value = variables.input?.csBusinessPrompt;
+      if (typeof value !== "string" || value.trim() === "" || value.length > PROMPT_MAX_LENGTH) {
+        return settingError("SHOP_SETTING_VALUE_INVALID", "Invalid business prompt");
+      }
+      settingRevision += 1;
+      settingDefault = { revision: settingRevision, updatedAt: new Date().toISOString(), value };
+      settingShops.filter((shop) => sourceOf(shop).mode !== "OWN").slice(0, SYNC_BATCH).forEach(applyDefaultToShop);
+      return { data: { setShopSettingDefault: defaultsDocument() } };
+    }
+    case "ClearShopSettingDefault": {
+      settingDefault = null;
+      for (const shop of settingShops) {
+        shop.sources.set(CS_BUSINESS_PROMPT, { mode: "OWN", addition: null, appliedRevision: 0 });
+      }
+      return { data: { clearShopSettingDefault: defaultsDocument() } };
+    }
+    case "AdoptShopSettingDefault": {
+      if (settingDefault) return settingError("SHOP_SETTING_DEFAULT_EXISTS", "A default already exists");
+      const shop = settingShops.find((candidate) => candidate.id === variables.shopId);
+      if (!shop || shop.prompt.trim() === "") return settingError("SHOP_SETTING_VALUE_INVALID", "No prompt to adopt");
+      settingRevision += 1;
+      settingDefault = { revision: settingRevision, updatedAt: new Date().toISOString(), value: shop.prompt };
+      for (const candidate of settingShops) {
+        if (candidate.prompt === settingDefault.value) {
+          candidate.sources.set(CS_BUSINESS_PROMPT, {
+            mode: "INHERIT", addition: null, appliedRevision: settingDefault.revision,
+          });
+        }
+      }
+      return { data: { adoptShopSettingDefault: defaultsDocument() } };
+    }
+    case "AlignShopSettingSources": {
+      if (!settingDefault) return settingError("SHOP_SETTING_DEFAULT_REQUIRED", "No default to align to");
+      for (const shop of settingShops) {
+        if (sourceOf(shop).mode === "OWN" && shop.prompt === settingDefault.value) {
+          shop.sources.set(CS_BUSINESS_PROMPT, {
+            mode: "INHERIT", addition: null, appliedRevision: settingDefault.revision,
+          });
+        }
+      }
+      return { data: { alignShopSettingSources: defaultsDocument() } };
+    }
+    case "SetShopSettingSource": {
+      const shop = settingShops.find((candidate) => candidate.id === variables.shopId);
+      if (!shop) return settingError("SHOP_SETTING_VALUE_INVALID", "Unknown shop");
+      if (variables.mode !== "OWN" && !settingDefault) {
+        return settingError("SHOP_SETTING_DEFAULT_REQUIRED", "No default to follow");
+      }
+      shop.sources.set(CS_BUSINESS_PROMPT, {
+        mode: variables.mode,
+        addition: variables.mode === "APPEND" ? variables.addition ?? "" : null,
+        appliedRevision: settingDefault?.revision ?? 0,
+        failedAt: null,
+        failureCode: null,
+        failureMessage: null,
+      });
+      if (variables.mode !== "OWN") {
+        const source = sourceOf(shop);
+        shop.sources.set(CS_BUSINESS_PROMPT, { ...source, appliedRevision: settingDefault.revision - 1 });
+        applyDefaultToShop(shop);
+      }
+      return { data: { setShopSettingSource: settingShopDocument(shop) } };
+    }
+    default:
+      return null;
+  }
+}
+
+/** The Affiliate review shop, completed with every field the Panel's shop document selects. */
+function northstarDocument() {
+  return {
+    __typename: "Shop",
+    ...shop,
+    timezone: null,
+    timezoneSource: null,
+    settingSources: [],
+    services: {
+      __typename: "ShopServices",
+      customerService: null,
+      wms: null,
+      affiliateService: {
+        __typename: "AffiliateServiceSettings",
+        ...shop.services.affiliateService,
+        executor: null,
+        samplePerformanceFollowUp: null,
+      },
+    },
+  };
+}
+
+function allShopDocuments() {
+  return [northstarDocument(), ...settingShops.map(settingShopDocument)];
+}
+
+/**
+ * Desktop's entity snapshot is store state, not a GraphQL answer: no __typename, and a null the
+ * store models as an optional object (reviewOptimization) is left out, as the ingestion does.
+ */
+function withoutTypename(value) {
+  if (Array.isArray(value)) return value.map(withoutTypename);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([key, item]) => key !== "__typename" && item !== null)
+        .map(([key, item]) => [key, withoutTypename(item)]),
+    );
+  }
+  return value;
+}
+
 const campaigns = [
   {
     id: "campaign-active",
@@ -324,7 +619,7 @@ const entitySnapshot = {
     settledUserId: "review-user",
     error: null,
   },
-  shops: [shop],
+  shops: withoutTypename(allShopDocuments()),
   providerKeys: [
     {
       id: "review-provider",
@@ -429,7 +724,7 @@ function json(response, value) {
 function graphQlData(operationName) {
   switch (operationName) {
     case "Shops":
-      return { shops: [shop] };
+      return { shops: allShopDocuments() };
     case "AffiliateBusinessDevelopers":
       return { affiliateBusinessDevelopers: businessDevelopers };
     case "AffiliateBusinessDeveloperPage":
@@ -723,7 +1018,8 @@ const server = createServer((request, response) => {
       "Cache-Control": "no-cache",
       Connection: "keep-alive",
     });
-    response.write(`event: entity-snapshot\ndata: ${JSON.stringify(entitySnapshot)}\n\n`);
+    const snapshot = { ...entitySnapshot, shops: withoutTypename(allShopDocuments()) };
+    response.write(`event: entity-snapshot\ndata: ${JSON.stringify(snapshot)}\n\n`);
     response.write(`event: status-snapshot\ndata: ${JSON.stringify(runtimeSnapshot)}\n\n`);
     statusStreams.add(response);
     const keepAlive = setInterval(() => response.write(": review\n\n"), 15_000);
@@ -769,16 +1065,18 @@ const server = createServer((request, response) => {
     });
     request.on("end", () => {
       let operationName = "";
+      let variables = {};
       try {
         const payload = JSON.parse(body);
         operationName =
           payload.operationName ??
           payload.query?.match(/\b(?:query|mutation)\s+([A-Za-z0-9_]+)/)?.[1] ??
           "";
+        variables = payload.variables ?? {};
       } catch {
         // An empty operation produces an empty data object below.
       }
-      json(response, { data: graphQlData(operationName) });
+      json(response, settingGraphQl(operationName, variables) ?? { data: graphQlData(operationName) });
     });
     return;
   }

@@ -216,6 +216,52 @@ describe("sidebar first level (ADR-140)", () => {
   });
 });
 
+describe("Customer Service rules route (ADR-139)", () => {
+  const route = ROUTES.find((entry) => entry.path === "/commerce/customer-service/rules")!;
+
+  it("is the last child of the Customer Service group, behind sign-in and on every host", () => {
+    expect(route).toMatchObject({
+      pageKey: "ecommerce-customer-service-rules",
+      navLabelKey: "nav.customerServiceRules",
+      parentPath: "/commerce/customer-service",
+      authRequired: true,
+      requires: [],
+    });
+    expect(route.requiresOneOf).toBeUndefined();
+    const children = ROUTES.filter((entry) => entry.parentPath === "/commerce/customer-service");
+    expect(children[children.length - 1]).toBe(route);
+  });
+
+  it("is reachable on the web host as well as on Desktop", () => {
+    expect(isRoutableOnHost(route.path)).toBe(true);
+    const desktop = getHost();
+    installHost({
+      ...desktop,
+      kind: "web",
+      capabilities: new Set<HostCapability>(["backendChat"]),
+    } as HostAdapter);
+    try {
+      expect(isRoutableOnHost(route.path)).toBe(true);
+    } finally {
+      installHost(desktop);
+    }
+  });
+
+  it("is shown to people who manage shops, not to a Customer-Service-only member", () => {
+    expect(
+      canSeeRoute(route, { isOwner: false, permissionScopes: [GQL.PermissionScope.ShopManagement] }),
+    ).toBe(true);
+    expect(canSeeRoute(route, { isOwner: true, permissionScopes: [] })).toBe(true);
+    for (const scope of [
+      GQL.PermissionScope.CustomerService,
+      GQL.PermissionScope.Affiliate,
+      GQL.PermissionScope.AffiliateBusinessDeveloper,
+    ]) {
+      expect(canSeeRoute(route, { isOwner: false, permissionScopes: [scope] }), scope).toBe(false);
+    }
+  });
+});
+
 describe("design-system review route", () => {
   it("resolves directly without entering product navigation", () => {
     const route = ROUTES.find((entry) => entry.path === "/design-system");

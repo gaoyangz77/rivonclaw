@@ -35,12 +35,14 @@ import { ecommerceBadReviewSteps } from "./ecommerceBadReview.js";
 import { inventoryManagementSteps } from "./inventoryManagement.js";
 import { shopAnalyticsSteps } from "./shopAnalytics.js";
 import { productKnowledgeSteps } from "./productKnowledge.js";
+import { customerServiceRulesSteps } from "./customerServiceRules.js";
 import { tutorialTarget } from "../targets.js";
 
 const stepRegistry: Record<string, TutorialStep[]> = {
   "/": chatSteps,
   "/commerce/shops": ecommerceSteps,
   "/commerce/shop-analytics": shopAnalyticsSteps,
+  "/commerce/customer-service/rules": customerServiceRulesSteps,
   "/commerce/product-knowledge": productKnowledgeSteps,
   "/commerce/customer-service": customerServiceWorkspaceSteps,
   "/commerce/customer-service/conversations": customerServiceConversationsSteps,
