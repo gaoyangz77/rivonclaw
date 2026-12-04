@@ -25,9 +25,10 @@ export function OwnValueEditor<TValue>({
   scope,
   problem,
 }: OwnValueEditorProps<TValue>) {
-  const { Editor } = descriptor;
+  const { Editor, Note } = descriptor;
   return (
     <>
+      {Note && <Note />}
       <Editor value={value} onChange={onChange} disabled={disabled} scope={scope} />
       {problem && (
         <TkAlert tone="warning" role="alert">

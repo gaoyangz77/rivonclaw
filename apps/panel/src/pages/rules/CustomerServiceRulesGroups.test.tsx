@@ -145,6 +145,15 @@ describe("the structured Customer Service groups on the rules page", () => {
     });
   });
 
+  it("shows the platform note above the account business prompt", async () => {
+    await openGroup("Business prompt");
+    await screen.findByText("Business prompt · Account setting");
+    const toggle = screen.getByRole("button", { name: i18n.t("shopSettings.groups.csBusinessPrompt.platformNote.title") });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(toggle);
+    expect(screen.getByText(i18n.t("shopSettings.groups.csBusinessPrompt.platformNote.yours.policy"))).toBeTruthy();
+  });
+
   it("will not save a bad-review follow-up with a number out of range, and says why", async () => {
     await openGroup("Bad-review follow-up");
     await screen.findByText("Bad-review follow-up · Account setting");

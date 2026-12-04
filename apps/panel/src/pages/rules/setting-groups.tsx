@@ -11,6 +11,7 @@ import {
   BusinessPromptEditor,
   BusinessPromptTemplateBuilder,
 } from "./components/BusinessPromptEditor.js";
+import { CsPlatformNote } from "./components/CsPlatformNote.js";
 import { CsAiEnabledEditor } from "./components/CsAiEnabledEditor.js";
 import { CsAiTurnOffDialog } from "./components/CsAiTurnOffDialog.js";
 import { EscalationRouteEditor } from "./components/EscalationRouteEditor.js";
@@ -97,6 +98,7 @@ export const csBusinessPromptGroup: SettingGroupDescriptor<string> = {
   ],
   emptyValue: "",
   Editor: BusinessPromptEditor,
+  Note: CsPlatformNote,
   TemplateBuilder: BusinessPromptTemplateBuilder,
   readAccountSetting: (defaults) => defaults?.csBusinessPrompt ?? null,
   readShopValue: (shop) => shop.services?.customerService?.businessPrompt ?? "",

@@ -71,6 +71,8 @@ export interface SettingGroupDescriptor<TValue> {
   /** The value that says nothing yet (no text, nothing switched on). */
   emptyValue: TValue;
   Editor: ComponentType<SettingEditorProps<TValue>>;
+  /** An explanatory note shown directly above the editor wherever the group's value is edited; absent when the group has none. */
+  Note?: ComponentType;
   /** A generator that fills the editor (the rule template builder); absent when the group has none. */
   TemplateBuilder?: ComponentType<{ onApply: (value: TValue) => void }>;
   /** The account default, or null when the group has none. */

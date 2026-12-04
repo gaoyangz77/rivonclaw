@@ -37,7 +37,7 @@ export function AccountSettingPanel<TValue>({
 }: AccountSettingPanelProps<TValue>) {
   const { t } = useTranslation();
   const stem = `shopSettings.groups.${descriptor.id}`;
-  const { Editor, TemplateBuilder } = descriptor;
+  const { Editor, Note, TemplateBuilder } = descriptor;
   // Unsaved input only: null means "show what is saved", so a change that arrives from the
   // backend shows up until the seller starts typing.
   const [edited, setEdited] = useState<TValue | null>(null);
@@ -97,6 +97,7 @@ export function AccountSettingPanel<TValue>({
               }}
             />
           )}
+          {Note && <Note />}
           <Editor value={draft} onChange={setEdited} disabled={busy} />
           {problem && (
             <TkAlert tone="warning" role="alert">
