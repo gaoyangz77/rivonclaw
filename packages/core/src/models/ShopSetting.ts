@@ -16,6 +16,24 @@ import * as GQL from "../generated/graphql.js";
 /** An account default of a prompt group, as the backend reports it. */
 export type ShopSettingTextDefaultValue = Omit<GQL.ShopSettingTextDefault, "__typename">;
 
+/** An account default of the daily outreach limit, as the backend reports it. */
+export type ShopSettingDailyOutreachLimitDefaultValue = Omit<
+  GQL.ShopSettingDailyOutreachLimitDefault,
+  "__typename"
+>;
+
+/** An account default of the decision thresholds, as the backend reports it. */
+export type ShopSettingDecisionThresholdsDefaultValue = Omit<
+  GQL.ShopSettingDecisionThresholdsDefault,
+  "__typename"
+>;
+
+/** An account default of the Sample performance follow-up policy, as the backend reports it. */
+export type ShopSettingSamplePerformanceFollowUpDefaultValue = Omit<
+  GQL.ShopSettingSamplePerformanceFollowUpDefault,
+  "__typename"
+>;
+
 /** One setting group of a shop: where its value comes from. */
 export type ShopSettingSource = Omit<GQL.ShopSettingSourceView, "__typename">;
 
@@ -25,6 +43,11 @@ export type ShopSettingSource = Omit<GQL.ShopSettingSourceView, "__typename">;
  * with its editor and its query field.
  */
 export const ShopSettingDefaultsModel = types.model("ShopSettingDefaults", {
+  affiliateBusinessPrompt: types.frozen<ShopSettingTextDefaultValue | null>(null),
+  affiliateDecisionThresholds: types.frozen<ShopSettingDecisionThresholdsDefaultValue | null>(null),
+  affiliateDailyOutreachLimit: types.frozen<ShopSettingDailyOutreachLimitDefaultValue | null>(null),
+  affiliateSamplePerformanceFollowUp:
+    types.frozen<ShopSettingSamplePerformanceFollowUpDefaultValue | null>(null),
   // `frozen` accepts undefined itself, so the null default is declared on it
   // (`maybeNull(frozen())` would leave an absent group undefined).
   csBusinessPrompt: types.frozen<ShopSettingTextDefaultValue | null>(null),

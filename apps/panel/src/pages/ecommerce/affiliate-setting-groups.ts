@@ -1,10 +1,154 @@
-import type { SettingGroupRegistration } from "../../components/rules/setting-group-registration.js";
+import { GQL } from "@rivonclaw/core";
+import type { ShopSettingDefaults } from "@rivonclaw/core/models";
+import type { AccountSetting, SettingGroupDescriptor, Shop } from "../../components/rules/rules-types.js";
+import {
+  registerSettingGroup,
+  type SettingGroupRegistration,
+} from "../../components/rules/setting-group-registration.js";
+import i18n from "../../i18n/index.js";
+import { AffiliateBusinessPromptEditor } from "./components/affiliate-settings/AffiliateBusinessPromptEditor.js";
+import { AffiliateDailyOutreachLimitEditor } from "./components/affiliate-settings/AffiliateDailyOutreachLimitEditor.js";
+import { AffiliateDecisionThresholdsEditor } from "./components/affiliate-settings/AffiliateDecisionThresholdsEditor.js";
+import { AffiliateSamplePerformanceFollowUpEditor } from "./components/affiliate-settings/AffiliateSamplePerformanceFollowUpEditor.js";
+import { resolveDailyCreatorOutreachLimit } from "./ecommerce-utils.js";
+import {
+  EMPTY_PERFORMANCE_FOLLOW_UP_DRAFT,
+  isPerformanceFollowUpValid,
+  numberDraft,
+  parseDailyOutreachLimit,
+  parseMinExpectedSalesUnits,
+  performanceFollowUpDraftOf,
+  performanceFollowUpInputOf,
+  type PerformanceFollowUpDraft,
+} from "./affiliate-setting-values.js";
+
+const { Inherit, Append, Own } = GQL.ShopSettingSourceMode;
+
+/** The account's default of one group as plain values: a stored default mapped to the editor's value. */
+function accountSetting<TStored extends { revision: number; updatedAt: string; value: unknown }, TValue>(
+  stored: TStored | null | undefined,
+  toValue: (value: TStored["value"]) => TValue,
+): AccountSetting<TValue> | null {
+  return stored
+    ? { revision: stored.revision, updatedAt: stored.updatedAt, value: toValue(stored.value) }
+    : null;
+}
+
+function affiliateServiceOf(shop: Shop) {
+  return shop.services?.affiliateService ?? null;
+}
+
+/** 达人业务提示词: the rules the AI follows when it talks to creators. Text, so a shop may add to it. */
+export const affiliateBusinessPromptGroup: SettingGroupDescriptor<string> = {
+  group: GQL.ShopSettingGroup.AffiliateBusinessPrompt,
+  id: "affiliateBusinessPrompt",
+  modes: [Inherit, Append, Own],
+  emptyValue: "",
+  Editor: AffiliateBusinessPromptEditor,
+  readAccountSetting: (defaults: ShopSettingDefaults | null) =>
+    accountSetting(defaults?.affiliateBusinessPrompt, (value) => value),
+  readShopValue: (shop) => affiliateServiceOf(shop)?.businessPrompt ?? "",
+  toDefaultInput: (value) => ({
+    group: GQL.ShopSettingGroup.AffiliateBusinessPrompt,
+    affiliateBusinessPrompt: value,
+  }),
+  isEmptyValue: (value) => value.trim() === "",
+  describeValue: (value) => value,
+};
 
 /**
- * The Affiliate setting groups that a shop may except from the account's default, in order. Adding
- * one is: its field in the defaults document and model, a `SettingGroupDescriptor` with its editor
- * and translations (`shopSettings.groups.<id>`), and a `registerSettingGroup(...)` line here, as
- * Customer Service does in `pages/rules/setting-groups.tsx`. The page, its section and the shared
- * shell do not change. Empty until a group is built; the page then shows no such section.
+ * 寄样审核标准: the minimum expected sales a Sample should reach. Held as the text of the number
+ * field; "" is no threshold, and a text that is not a number of 0 or more cannot be saved.
  */
-export const AFFILIATE_SETTING_GROUPS: readonly SettingGroupRegistration[] = [];
+export const affiliateDecisionThresholdsGroup: SettingGroupDescriptor<string> = {
+  group: GQL.ShopSettingGroup.AffiliateDecisionThresholds,
+  id: "affiliateDecisionThresholds",
+  modes: [Inherit, Own],
+  emptyValue: "",
+  Editor: AffiliateDecisionThresholdsEditor,
+  readAccountSetting: (defaults) =>
+    accountSetting(defaults?.affiliateDecisionThresholds, (value) =>
+      numberDraft(value.minExpectedSalesUnits),
+    ),
+  readShopValue: (shop) => numberDraft(affiliateServiceOf(shop)?.decisionThresholds?.minExpectedSalesUnits),
+  toDefaultInput: (value) => {
+    const minExpectedSalesUnits = parseMinExpectedSalesUnits(value);
+    if (minExpectedSalesUnits === null) {
+      throw new Error(`"${value}" is not a minimum expected sales and cannot be saved`);
+    }
+    return {
+      group: GQL.ShopSettingGroup.AffiliateDecisionThresholds,
+      decisionThresholds: { minExpectedSalesUnits },
+    };
+  },
+  isEmptyValue: (value) => parseMinExpectedSalesUnits(value) === null,
+  describeValue: (value) => (parseMinExpectedSalesUnits(value) === null ? "" : `≥ ${value.trim()}`),
+};
+
+/**
+ * 每日建联上限: how many creators a shop may contact on its own per day. A shop that never set
+ * one is held to the platform's standard allowance, which is what the shop's value shows.
+ */
+export const affiliateDailyOutreachLimitGroup: SettingGroupDescriptor<string> = {
+  group: GQL.ShopSettingGroup.AffiliateDailyOutreachLimit,
+  id: "affiliateDailyOutreachLimit",
+  modes: [Inherit, Own],
+  emptyValue: "",
+  Editor: AffiliateDailyOutreachLimitEditor,
+  readAccountSetting: (defaults) =>
+    accountSetting(defaults?.affiliateDailyOutreachLimit, (value) => String(value)),
+  readShopValue: (shop) =>
+    String(resolveDailyCreatorOutreachLimit(affiliateServiceOf(shop)?.campaignDailyCreatorOutreachLimit)),
+  toDefaultInput: (value) => {
+    const dailyOutreachLimit = parseDailyOutreachLimit(value);
+    if (dailyOutreachLimit === null) {
+      throw new Error(`"${value}" is not a daily outreach limit and cannot be saved`);
+    }
+    return { group: GQL.ShopSettingGroup.AffiliateDailyOutreachLimit, dailyOutreachLimit };
+  },
+  isEmptyValue: (value) => parseDailyOutreachLimit(value) === null,
+  describeValue: (value) => value,
+};
+
+/**
+ * 履约后销量跟进: whether low-sales Samples are followed up, below how many orders counts as low,
+ * and when. A policy that is switched off is a complete value; an enabled one is empty (cannot be
+ * saved) until its threshold and checkpoints are valid.
+ */
+export const affiliateSamplePerformanceFollowUpGroup: SettingGroupDescriptor<PerformanceFollowUpDraft> = {
+  group: GQL.ShopSettingGroup.AffiliateSamplePerformanceFollowUp,
+  id: "affiliateSamplePerformanceFollowUp",
+  modes: [Inherit, Own],
+  emptyValue: EMPTY_PERFORMANCE_FOLLOW_UP_DRAFT,
+  Editor: AffiliateSamplePerformanceFollowUpEditor,
+  readAccountSetting: (defaults) =>
+    accountSetting(defaults?.affiliateSamplePerformanceFollowUp, performanceFollowUpDraftOf),
+  readShopValue: (shop) => performanceFollowUpDraftOf(affiliateServiceOf(shop)?.samplePerformanceFollowUp),
+  toDefaultInput: (value) => ({
+    group: GQL.ShopSettingGroup.AffiliateSamplePerformanceFollowUp,
+    samplePerformanceFollowUp: performanceFollowUpInputOf(value),
+  }),
+  isEmptyValue: (value) => !isPerformanceFollowUpValid(value),
+  describeValue: (value) => {
+    const stem = "shopSettings.groups.affiliateSamplePerformanceFollowUp.describe";
+    if (!value.enabled) return i18n.t(`${stem}.off`);
+    return i18n.t(`${stem}.on`, {
+      threshold: value.lowOrderThreshold.trim(),
+      days: value.stages.map((stage) => stage.delayDays.trim()).join(", "),
+    });
+  },
+};
+
+/**
+ * The Affiliate setting groups that a shop may except from the account's default, in the order the
+ * page lists them. Adding one is: its field in the defaults document and model, a
+ * `SettingGroupDescriptor` with its editor and translations (`shopSettings.groups.<id>`), and a
+ * `registerSettingGroup(...)` line here, as Customer Service does in `pages/rules/setting-groups.tsx`.
+ * The page, its section and the shared shell do not change.
+ */
+export const AFFILIATE_SETTING_GROUPS: readonly SettingGroupRegistration[] = [
+  registerSettingGroup(affiliateBusinessPromptGroup),
+  registerSettingGroup(affiliateDecisionThresholdsGroup),
+  registerSettingGroup(affiliateDailyOutreachLimitGroup),
+  registerSettingGroup(affiliateSamplePerformanceFollowUpGroup),
+];

@@ -85,7 +85,7 @@ const gate = () => document.querySelector<HTMLElement>('[data-tutorial-id="affil
 const account = () => document.querySelector('[data-tutorial-id="affiliate-rules-account"]')!;
 
 describe("Creator rules page", () => {
-  it("holds the AI gate first, then the account-wide rules, and no shop exceptions yet", () => {
+  it("holds the AI gate first, then the account-wide rules, then the shop exception settings", () => {
     renderRules();
 
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
@@ -100,13 +100,15 @@ describe("Creator rules page", () => {
     for (const id of ["lookback", "approval-policies", "creator-business"]) {
       expect(account().contains(screen.getByTestId(id)), id).toBe(true);
     }
-    // The last section is for a later task to fill by registering groups.
-    expect(AFFILIATE_SETTING_GROUPS).toEqual([]);
-    expect(screen.queryByTestId("group-browser")).toBeNull();
-    expect(document.querySelector('[data-tutorial-id="affiliate-rules-exceptions"]')).toBeNull();
+    // The last section is the shared shell with the four registered Affiliate groups.
+    expect(AFFILIATE_SETTING_GROUPS).toHaveLength(4);
+    expect(screen.getByTestId("group-browser").textContent).toBe("4");
+    const exceptions = document.querySelector('[data-tutorial-id="affiliate-rules-exceptions"]')!;
+    expect(exceptions).toBeTruthy();
+    expect(account().compareDocumentPosition(exceptions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(
-      screen.queryByText(i18n.t("ecommerce.affiliateRules.shopExceptionsTitle")),
-    ).toBeNull();
+      screen.getByRole("heading", { name: i18n.t("ecommerce.affiliateRules.shopExceptionsTitle") }),
+    ).toBeTruthy();
   });
 
   it("keeps the setup gate as it was: confirm the protected list, then enable the AI", async () => {

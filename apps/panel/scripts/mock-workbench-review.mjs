@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { createAffiliateSettingMock } from "./mock-affiliate-settings.mjs";
 import { createCopilotPlanMock } from "./mock-copilot-plans.mjs";
 
 const port = 3210;
@@ -119,6 +120,7 @@ const settingShops = [
 
 let settingDefault = null;
 let settingRevision = 0;
+const affiliateSettings = createAffiliateSettingMock({ shops: settingShops });
 
 function sourceOf(shop) {
   return shop.sources.get(CS_BUSINESS_PROMPT) ?? { mode: "OWN", addition: null, appliedRevision: 0 };
@@ -172,6 +174,7 @@ function defaultsDocument() {
     csBusinessPrompt: settingDefault
       ? { __typename: "ShopSettingTextDefault", ...settingDefault }
       : null,
+    ...affiliateSettings.defaultsFields(),
   };
 }
 
@@ -193,28 +196,34 @@ function settingShopDocument(shop) {
     timezoneSource: null,
     accessTokenExpiresAt: null,
     refreshTokenExpiresAt: null,
-    settingSources: shop.sources.size
-      ? [{
-          __typename: "ShopSettingSourceView",
-          group: CS_BUSINESS_PROMPT,
-          mode: source.mode,
-          addition: source.addition ?? null,
-          appliedRevision: source.appliedRevision,
-          failedAt: source.failedAt ?? null,
-          failureCode: source.failureCode ?? null,
-          failureMessage: source.failureMessage ?? null,
-        }]
-      : [],
+    settingSources: [
+      ...(shop.sources.size
+        ? [{
+            __typename: "ShopSettingSourceView",
+            group: CS_BUSINESS_PROMPT,
+            mode: source.mode,
+            addition: source.addition ?? null,
+            appliedRevision: source.appliedRevision,
+            failedAt: source.failedAt ?? null,
+            failureCode: source.failureCode ?? null,
+            failureMessage: source.failureMessage ?? null,
+          }]
+        : []),
+      ...affiliateSettings.sourceViews(shop),
+    ],
     services: {
       __typename: "ShopServices",
       customerService: customerServiceDocument(shop.prompt),
       wms: null,
-      affiliateService: null,
+      affiliateService: affiliateSettings.serviceDocument(shop),
     },
   };
 }
 
 function settingGraphQl(operationName, variables) {
+  // The Affiliate groups answer for themselves; a Customer Service group falls through to below.
+  const affiliate = affiliateSettings.graphQl(operationName, variables, settingShopDocument);
+  if (affiliate) return affiliate;
   switch (operationName) {
     case "ShopSettingDefaults":
       return { data: { shopSettingDefaults: defaultsDocument() } };
