@@ -386,6 +386,13 @@ actions.
   is the browser's, and without `onSelect` it opens `href` itself (in a new tab if `external`).
   All focusable entries, options included, take part in the arrow-key traversal; the separator
   does not. After an action or choice finishes from the keyboard, focus returns to the parent row.
+- An entry, a destination or a group, may carry a `badge` (`TkCountPill`): how many things wait
+  behind it, red (`attention`) for work waiting for a person and amber (`warning`) for something
+  that needs a look. Zero shows nothing and more than 99 reads "99+". The pill is `aria-hidden`; the
+  badge's `label` ("To handle: 3", translated by the caller) joins the entry's accessible name and,
+  on the collapsed rail, its `title`. A group's count is the caller's sum of its destinations (the
+  component never adds them), shown on the group row and again on each destination in the flyout.
+  In the collapsed icon rail the pill sits on the icon's corner.
 - A group's row reads "Group · Page" while one of its destinations is open, in its visible text
   and in its accessible name and `title`, so the collapsed icon rail names the location as well.
   The parent still receives only the visual active-path signal, never `aria-current`.

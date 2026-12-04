@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 import type {
+  TkCountPillTone,
+  TkHierarchicalNavBadge,
   TkHierarchicalNavEntry,
   TkHierarchicalNavItem,
 } from "../components/design-system/index.js";
+import { SIDEBAR_COUNT_TONES, type SidebarCounts } from "../lib/sidebar-counts.js";
 import type { RouteEntry } from "../routes.js";
 
 const NAV_GROUP_ID_PREFIX = "nav-group:";
@@ -26,6 +29,10 @@ export interface SidebarNavigationOptions {
    * supplies them; the registry stays a list of pages.
    */
   groupFooters?: Readonly<Record<string, readonly TkHierarchicalNavEntry[]>>;
+  /** The to-do counts read so far, by the `navCount` key a route names. Absent or zero shows nothing. */
+  counts?: SidebarCounts;
+  /** A count in words for assistive technology ("3 to handle"), already translated. */
+  getCountLabel?: (count: number, tone: TkCountPillTone) => string;
 }
 
 /**
@@ -92,8 +99,34 @@ export function buildSidebarNavigationItems(
     getGroupIcon,
     getFlyoutLabel,
     groupFooters,
+    counts,
+    getCountLabel = (count) => String(count),
   }: SidebarNavigationOptions,
 ): TkHierarchicalNavItem[] {
+  /** A route's own count, or `undefined` while there is nothing to show. */
+  function routeBadge(route: RouteEntry): TkHierarchicalNavBadge | undefined {
+    const count = route.navCount ? counts?.[route.navCount] : undefined;
+    if (!route.navCount || !count || count <= 0) return undefined;
+    const tone = SIDEBAR_COUNT_TONES[route.navCount];
+    return { count, tone, label: getCountLabel(count, tone) };
+  }
+
+  /** A group shows the sum of what its entries show, so the number says where work is waiting. */
+  function groupBadge(children: readonly RouteEntry[]): TkHierarchicalNavBadge | undefined {
+    const count = children.reduce((sum, child) => sum + (routeBadge(child)?.count ?? 0), 0);
+    if (count <= 0) return undefined;
+    return { count, tone: "attention", label: getCountLabel(count, "attention") };
+  }
+
+  function childEntry(child: RouteEntry) {
+    return {
+      id: child.path,
+      href: child.path,
+      label: translate(child.navLabelKey!),
+      badge: routeBadge(child),
+    };
+  }
+
   const routesByParent = new Map<string, RouteEntry[]>();
   const routesByGroup = new Map<string, RouteEntry[]>();
 
@@ -130,12 +163,9 @@ export function buildSidebarNavigationItems(
           getGroupIcon?.(route.navGroupKey, groupRoutes) ??
           getIcon(route),
         flyoutLabel: getFlyoutLabel?.(label),
+        badge: groupBadge(groupRoutes),
         children: [
-          ...groupRoutes.map((child) => ({
-            id: child.path,
-            href: child.path,
-            label: translate(child.navLabelKey!),
-          })),
+          ...groupRoutes.map(childEntry),
           ...(groupFooters?.[route.navGroupKey] ?? []),
         ],
       });
@@ -150,11 +180,8 @@ export function buildSidebarNavigationItems(
         label,
         icon: getIcon(route),
         flyoutLabel: getFlyoutLabel?.(label),
-        children: childRoutes.map((child) => ({
-          id: child.path,
-          href: child.path,
-          label: translate(child.navLabelKey!),
-        })),
+        badge: groupBadge(childRoutes),
+        children: childRoutes.map(childEntry),
       });
       continue;
     }
@@ -164,6 +191,7 @@ export function buildSidebarNavigationItems(
       href: route.path,
       label,
       icon: getIcon(route),
+      badge: routeBadge(route),
     });
   }
 

@@ -284,6 +284,18 @@
   white-space: pre;
 }
 
+/* A counted row makes room for its pill between the label and the chevron. */
+.tk-v1-hierarchical-nav:not(.tk-v1-hierarchical-nav-collapsed)
+  .tk-v1-hierarchical-nav-trigger:has(.tk-v1-hierarchical-nav-count) {
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  column-gap: var(--tk-v1-space-1);
+}
+
+.tk-v1-hierarchical-nav:not(.tk-v1-hierarchical-nav-collapsed)
+  .tk-v1-hierarchical-nav-trigger:has(.tk-v1-hierarchical-nav-count):has(.tk-v1-hierarchical-nav-chevron) {
+  grid-template-columns: 26px minmax(0, 1fr) auto 14px;
+}
+
 .tk-v1-hierarchical-nav-collapsed .tk-v1-hierarchical-nav-trigger {
   grid-template-columns: 1fr;
   width: 38px;
@@ -291,6 +303,16 @@
   padding: 0;
   margin-inline: auto;
   text-align: center;
+}
+
+/* The icon rail has no room for a column: the pill sits on the icon's corner. */
+.tk-v1-hierarchical-nav-collapsed .tk-v1-hierarchical-nav-count {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
 }
 
 .tk-v1-hierarchical-nav-collapsed .tk-v1-hierarchical-nav-label,
@@ -450,6 +472,16 @@
 
 .tk-v1-nav-flyout-link:focus-visible {
   box-shadow: var(--tk-v1-focus);
+}
+
+/* A counted destination keeps its count at the right edge of the row. */
+.tk-v1-nav-flyout-link:has(.tk-v1-nav-flyout-count) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--tk-v1-space-2);
+}
+
+.tk-v1-nav-flyout-link:has(.tk-v1-nav-flyout-icon):has(.tk-v1-nav-flyout-count) {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
 }
 
 .tk-v1-nav-flyout-copy {

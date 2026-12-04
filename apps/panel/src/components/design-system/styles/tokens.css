@@ -44,6 +44,8 @@
   --tk-v1-info-soft: #ebf2fc;
   --tk-v1-neutral-soft: #f1f5f9;
   --tk-v1-on-accent: #ffffff;
+  --tk-v1-on-danger: #ffffff;
+  --tk-v1-on-warning: #ffffff;
   --tk-v1-canvas-optical: none;
   --tk-v1-surface-optical: linear-gradient(var(--tk-v1-bg-surface), var(--tk-v1-bg-surface));
   --tk-v1-surface-header-optical: linear-gradient(var(--tk-v1-bg-surface), var(--tk-v1-bg-surface));
@@ -161,6 +163,8 @@
   --tk-v1-info-soft: rgba(59, 130, 246, 0.16);
   --tk-v1-neutral-soft: rgba(148, 163, 184, 0.14);
   --tk-v1-on-accent: #0b1426;
+  --tk-v1-on-danger: #0b1426;
+  --tk-v1-on-warning: #0b1426;
   --tk-v1-canvas-optical: none;
   --tk-v1-surface-optical: linear-gradient(var(--tk-v1-bg-surface), var(--tk-v1-bg-surface));
   --tk-v1-surface-header-optical: linear-gradient(var(--tk-v1-bg-surface), var(--tk-v1-bg-surface));

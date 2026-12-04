@@ -20,6 +20,13 @@ import {
   splitSidebarRoutes,
 } from "./sidebar-navigation.js";
 import { useAccountMenuEntries } from "./account-menu.js";
+import { useSidebarCounts } from "./useSidebarCounts.js";
+import { useShopAlertCount } from "./useShopAlertCount.js";
+import {
+  SIDEBAR_FETCHED_COUNT_KEYS,
+  type SidebarCounts,
+  type SidebarFetchedCountKey,
+} from "../lib/sidebar-counts.js";
 import { OfficeShutter } from "../components/office/OfficeShutter.js";
 import { useOfficeShutter } from "../components/office/useOfficeShutter.js";
 import { useTutorial } from "../tutorial/TutorialProvider.js";
@@ -129,6 +136,22 @@ export const Layout = observer(function Layout({
       canSeeRoute(r, user),
   );
 
+  // Only what the viewer's sidebar shows is counted, so no page they cannot open is ever queried.
+  const countedKeys = SIDEBAR_FETCHED_COUNT_KEYS.filter((key) =>
+    navRoutes.some((route) => route.navCount === key),
+  );
+  useSidebarCounts(countedKeys, user?.userId ?? null);
+  const shopAlertCount = useShopAlertCount(entityStore.shops);
+  const sidebarCounts: SidebarCounts = {
+    ...Object.fromEntries(
+      countedKeys.flatMap((key): [SidebarFetchedCountKey, number][] => {
+        const count = entityStore.sidebarCounts.count(key);
+        return count === undefined ? [] : [[key, count]];
+      }),
+    ),
+    shopAlerts: shopAlertCount,
+  };
+
   useEffect(() => {
     const onAuthRequired = (event: Event) => {
       const path = (event as CustomEvent<{ path: string }>).detail.path;
@@ -157,6 +180,9 @@ export const Layout = observer(function Layout({
     getGroupIcon: (_groupKey: string, groupRoutes: readonly RouteEntry[]) =>
       renderNavIcon(groupRoutes.find((route) => route.pageKey === "account") ?? groupRoutes[0]!),
     getFlyoutLabel: (label: string) => t("nav.secondaryNavigation", { label }),
+    counts: sidebarCounts,
+    getCountLabel: (count: number, tone: "attention" | "warning") =>
+      t(tone === "warning" ? "nav.countNeedsCheck" : "nav.countToHandle", { number: count }),
   };
   // Two lists, two landmarks: the scrolling main list, and shops plus account pinned under it.
   const { main: mainRoutes, bottom: bottomRoutes } = splitSidebarRoutes(navRoutes);

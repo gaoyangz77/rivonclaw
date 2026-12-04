@@ -8,10 +8,27 @@ import {
   type ReactNode,
 } from "react";
 import { CheckIcon, ChevronRightIcon } from "../icons.js";
+import { TkCountPill, type TkCountPillTone } from "./CountPill.js";
 import { TkPopover } from "./Overlays.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
+}
+
+/**
+ * How many things wait behind an entry. The pill is for the eye; `label` is the same fact in words
+ * ("3 to handle", already translated) and joins the entry's accessible name. A count of zero shows
+ * nothing. A group's count is the caller's sum of its destinations: the component never adds them.
+ */
+export interface TkHierarchicalNavBadge {
+  count: number;
+  tone?: TkCountPillTone;
+  label: string;
+}
+
+/** The name a screen reader gets for an entry: its text, then how many things wait behind it. */
+function nameWithBadge(name: string, badge: TkHierarchicalNavBadge | undefined): string {
+  return badge && badge.count > 0 ? `${name}${BADGE_SEPARATOR}${badge.label}` : name;
 }
 
 /** A second-level destination. */
@@ -24,6 +41,7 @@ export interface TkHierarchicalNavChild {
   description?: string;
   group?: string;
   icon?: ReactNode;
+  badge?: TkHierarchicalNavBadge;
 }
 
 /** A noninteractive rule between two runs of flyout entries. */
@@ -86,6 +104,7 @@ export interface TkHierarchicalNavItem {
   description?: string;
   flyoutEyebrow?: string;
   flyoutLabel?: string;
+  badge?: TkHierarchicalNavBadge;
   children?: readonly TkHierarchicalNavEntry[];
 }
 
@@ -110,6 +129,8 @@ export interface TkHierarchicalNavProps {
 
 /** Between a group's name and the page open inside it, in the row's visible text and accessible name. */
 const LOCATION_SEPARATOR = " \u00b7 ";
+/** Between an entry's name and the count said in words after it. */
+const BADGE_SEPARATOR = ", ";
 
 function isLink(entry: TkHierarchicalNavEntry): entry is TkHierarchicalNavChild {
   return entry.type === undefined || entry.type === "link";
@@ -320,18 +341,20 @@ export function TkHierarchicalNav({
           const currentChild = links.find((child) => child.id === value);
           const isActivePath = isCurrent || currentChild !== undefined;
           // A parent that holds the open page says where it is: "Group · Page".
-          const parentName = currentChild
-            ? `${item.label}${LOCATION_SEPARATOR}${currentChild.label}`
-            : item.label;
+          const parentName = nameWithBadge(
+            currentChild ? `${item.label}${LOCATION_SEPARATOR}${currentChild.label}` : item.label,
+            item.badge,
+          );
 
+          const leafName = nameWithBadge(item.label, item.badge);
           if (!hasChildren) {
             const leafProps = {
               className: cx("tk-v1-hierarchical-nav-trigger", isCurrent && "is-current"),
-              "aria-label": item.label,
+              "aria-label": leafName,
               "aria-current": isCurrent ? ("page" as const) : undefined,
               "data-state": isCurrent ? ("active" as const) : ("inactive" as const),
               "data-active": isCurrent ? "" : undefined,
-              title: collapsed ? item.label : undefined,
+              title: collapsed ? leafName : undefined,
             };
             const leafContent = (
               <>
@@ -341,6 +364,13 @@ export function TkHierarchicalNav({
                 <span className="tk-v1-hierarchical-nav-label" aria-hidden="true">
                   {item.label}
                 </span>
+                {item.badge && (
+                  <TkCountPill
+                    count={item.badge.count}
+                    tone={item.badge.tone}
+                    className="tk-v1-hierarchical-nav-count"
+                  />
+                )}
               </>
             );
             return (
@@ -403,7 +433,7 @@ export function TkHierarchicalNav({
                     data-state={isOpen ? "open" : "closed"}
                     data-active={isActivePath ? "" : undefined}
                     aria-label={parentName}
-                    title={collapsed || currentChild ? parentName : undefined}
+                    title={collapsed || currentChild || item.badge ? parentName : undefined}
                     onClick={() => handleParentClick(item.id)}
                     onFocus={() => handleParentFocus(item.id)}
                     onBlur={() => scheduleClose(item.id)}
@@ -421,6 +451,13 @@ export function TkHierarchicalNav({
                         </span>
                       )}
                     </span>
+                    {item.badge && (
+                      <TkCountPill
+                        count={item.badge.count}
+                        tone={item.badge.tone}
+                        className="tk-v1-hierarchical-nav-count"
+                      />
+                    )}
                     <span className="tk-v1-hierarchical-nav-chevron" aria-hidden="true">
                       <ChevronRightIcon size={14} strokeWidth={1.75} />
                     </span>
@@ -581,6 +618,12 @@ export function TkHierarchicalNav({
                         "data-active": childIsCurrent ? "" : undefined,
                         className: cx("tk-v1-nav-flyout-link", childIsCurrent && "is-current"),
                         "aria-current": childIsCurrent ? ("page" as const) : undefined,
+                        // Only a counted entry names itself: the pill is hidden from assistive
+                        // technology, so the count has to be said here.
+                        "aria-label":
+                          child.badge && child.badge.count > 0
+                            ? nameWithBadge(child.label, child.badge)
+                            : undefined,
                       };
                       const childContent = (
                         <>
@@ -593,6 +636,13 @@ export function TkHierarchicalNav({
                             <strong>{child.label}</strong>
                             {child.description && <small>{child.description}</small>}
                           </span>
+                          {child.badge && (
+                            <TkCountPill
+                              count={child.badge.count}
+                              tone={child.badge.tone}
+                              className="tk-v1-nav-flyout-count"
+                            />
+                          )}
                         </>
                       );
                       return (

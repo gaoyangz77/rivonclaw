@@ -4,6 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EXTERNAL_LINKS } from "../lib/external-links.js";
 import { Layout } from "./Layout.js";
 
+const storeState = vi.hoisted(() => ({
+  currentUser: null as unknown,
+  shops: [] as Array<{ authStatus: string; refreshTokenExpiresAt: string | null }>,
+  counts: {} as Record<string, number | undefined>,
+  refresh: vi.fn(() => Promise.resolve([] as unknown[])),
+  clear: vi.fn(),
+}));
+
 vi.mock("../tutorial/TutorialProvider.js", () => ({
   useTutorial: () => ({ isPlaying: false }),
 }));
@@ -34,7 +42,9 @@ vi.mock("../routes.js", () => ({
       navLabelKey: "nav.shops",
       requires: [],
       navPlacement: "bottom",
+      navCount: "shopAlerts",
     },
+    { path: "/inbox", pageKey: "inbox", navLabelKey: "nav.inbox", requires: [], navCount: "csConversations" },
     {
       path: "/account/settings",
       pageKey: "settings",
@@ -58,8 +68,14 @@ vi.mock("../routes.js", () => ({
 
 vi.mock("../store/EntityStoreProvider.js", () => ({
   useEntityStore: () => ({
-    currentUser: null,
+    currentUser: storeState.currentUser,
+    shops: storeState.shops,
     authBootstrap: { status: "ready" },
+    sidebarCounts: {
+      count: (key: string) => storeState.counts[key],
+      refresh: storeState.refresh,
+      clear: storeState.clear,
+    },
   }),
 }));
 
@@ -85,6 +101,10 @@ vi.mock("../lib/user-manager.js", () => ({
 }));
 
 beforeEach(() => {
+  storeState.currentUser = null;
+  storeState.shops = [];
+  storeState.counts = {};
+  storeState.refresh.mockClear();
   // jsdom has no matchMedia; the shell reads the colour scheme (theme) and the viewport width.
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: false,
@@ -196,6 +216,66 @@ describe("Layout sidebar placement (ADR-140)", () => {
   it("names the page open inside the account group on its row", () => {
     const { pinned } = renderShell("/account/profile");
     expect(within(pinned).getByRole("button", { name: "nav.group.account · nav.account" })).toBeTruthy();
+  });
+});
+
+describe("Layout sidebar counts", () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  function renderShell() {
+    render(
+      <Layout
+        currentPath="/"
+        onNavigate={() => {}}
+        workspaceTabs={[]}
+        activeTabId=""
+        onActivateTab={() => {}}
+        onCloseTab={() => {}}
+        onReorderTab={() => {}}
+        onAuthSuccess={() => {}}
+        showWorkspaceTabs={false}
+      >
+        <div>Page content</div>
+      </Layout>,
+    );
+  }
+
+  it("shows the counts that were read and the shops that need attention, each said in words", () => {
+    storeState.currentUser = { userId: "u1", isOwner: true, permissionScopes: [] };
+    storeState.counts = { csConversations: 5 };
+    storeState.shops = [
+      { authStatus: "TOKEN_EXPIRED", refreshTokenExpiresAt: null },
+      { authStatus: "AUTHORIZED", refreshTokenExpiresAt: null },
+    ];
+    renderShell();
+
+    const inbox = screen.getByRole("link", { name: "nav.inbox, nav.countToHandle" });
+    expect(inbox.querySelector(".tk-v1-count-pill")?.textContent).toBe("5");
+    const shops = screen.getByRole("link", { name: "nav.shops, nav.countNeedsCheck" });
+    expect(shops.querySelector(".tk-v1-count-pill-warning")?.textContent).toBe("1");
+  });
+
+  it("shows no pill for a count that could not be read", () => {
+    storeState.currentUser = { userId: "u1", isOwner: true, permissionScopes: [] };
+    renderShell();
+    expect(screen.getByRole("link", { name: "nav.inbox" }).querySelector(".tk-v1-count-pill")).toBeNull();
+  });
+
+  it("reads the counts of the entries the viewer sees once signed in, and none while signed out", () => {
+    renderShell();
+    vi.useFakeTimers();
+    expect(storeState.refresh).not.toHaveBeenCalled();
+    cleanup();
+
+    storeState.currentUser = { userId: "u1", isOwner: true, permissionScopes: [] };
+    renderShell();
+    vi.advanceTimersByTime(600);
+    expect(storeState.refresh).toHaveBeenCalledTimes(1);
+    expect(storeState.refresh).toHaveBeenCalledWith(["csConversations"]);
   });
 });
 

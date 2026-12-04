@@ -92,6 +92,78 @@ describe("buildSidebarNavigationItems", () => {
     ]);
     expect(items[0]?.icon).toBe(extensionIcon);
   });
+
+  describe("counts", () => {
+    const routes = [
+      route({ path: "/", pageKey: "chat" }),
+      route({ path: "/service", pageKey: "service", navGroupOnly: true }),
+      route({
+        path: "/service/conversations",
+        pageKey: "conversations",
+        parentPath: "/service",
+        navCount: "csConversations",
+      }),
+      route({
+        path: "/service/after-sales",
+        pageKey: "after-sales",
+        parentPath: "/service",
+        navCount: "afterSales",
+      }),
+      route({ path: "/service/performance", pageKey: "performance", parentPath: "/service" }),
+      route({ path: "/shops", pageKey: "shops", navCount: "shopAlerts" }),
+      route({ path: "/ads", pageKey: "ads", navGroupKey: "nav.operations", navCount: "badReviews" }),
+      route({ path: "/stock", pageKey: "stock", navGroupKey: "nav.operations", navCount: "affiliateAgentWorkbench" }),
+    ];
+    const options = {
+      translate: (key: string) => key,
+      getCountLabel: (count: number, tone: string) => `${tone}:${count}`,
+    };
+
+    it("puts each route's count on its entry and the sum of a group's entries on the group", () => {
+      const items = buildSidebarNavigationItems(routes, {
+        ...options,
+        counts: { csConversations: 12, afterSales: 2, shopAlerts: 3, badReviews: 4 },
+      });
+      const service = items.find((item) => item.id === "/service")!;
+      expect(service.badge).toEqual({ count: 14, tone: "attention", label: "attention:14" });
+      expect(service.children).toMatchObject([
+        { id: "/service/conversations", badge: { count: 12, tone: "attention", label: "attention:12" } },
+        { id: "/service/after-sales", badge: { count: 2 } },
+        { id: "/service/performance", badge: undefined },
+      ]);
+      // A leaf with its own count; the shop alert is amber.
+      expect(items.find((item) => item.id === "/shops")!.badge).toEqual({
+        count: 3,
+        tone: "warning",
+        label: "warning:3",
+      });
+      // A generated group sums too; an entry that has no number yet adds nothing.
+      expect(items.find((item) => item.id === "nav-group:nav.operations")!.badge?.count).toBe(4);
+      expect(items.find((item) => item.id === "/")!.badge).toBeUndefined();
+    });
+
+    it("shows nothing for zero, for a count not read yet, or without counts at all", () => {
+      const zero = buildSidebarNavigationItems(routes, {
+        ...options,
+        counts: { csConversations: 0, afterSales: 0, shopAlerts: 0 },
+      });
+      expect(zero.map((item) => item.badge)).toEqual(Array(zero.length).fill(undefined));
+      expect(zero.find((item) => item.id === "/service")!.children!.every((c) => !("badge" in c) || !c.badge)).toBe(
+        true,
+      );
+      const none = buildSidebarNavigationItems(routes, options);
+      expect(none.map((item) => item.badge)).toEqual(Array(none.length).fill(undefined));
+    });
+
+    it("sums only the entries the viewer can see", () => {
+      const visible = routes.filter((candidate) => candidate.path !== "/service/conversations");
+      const items = buildSidebarNavigationItems(visible, {
+        ...options,
+        counts: { csConversations: 12, afterSales: 2 },
+      });
+      expect(items.find((item) => item.id === "/service")!.badge?.count).toBe(2);
+    });
+  });
 });
 
 describe("selectSidebarRoutes", () => {

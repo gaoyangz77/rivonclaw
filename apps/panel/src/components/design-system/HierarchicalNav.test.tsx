@@ -497,5 +497,68 @@ describe("TkHierarchicalNav current-location row", () => {
     // The full text is in the accessible name and the title whatever the CSS truncates.
     expect(row.getAttribute("title")).toBe("达人联盟 · 工作台");
   });
+  describe("count badges", () => {
+    const COUNTED: readonly TkHierarchicalNavItem[] = [
+      {
+        id: "service",
+        label: "客服",
+        badge: { count: 14, label: "待处理：14" },
+        children: [
+          { id: "conversations", label: "会话", badge: { count: 12, label: "待处理：12" } },
+          { id: "after-sales", label: "售后审核", badge: { count: 2, label: "待处理：2" } },
+          { id: "reviews", label: "差评跟进", badge: { count: 0, label: "待处理：0" } },
+          { id: "performance", label: "绩效" },
+        ],
+      },
+      {
+        id: "shops",
+        label: "店铺",
+        badge: { count: 120, tone: "warning", label: "需要关注的店铺：120" },
+      },
+      { id: "chat", label: "对话", badge: { count: 0, label: "待处理：0" } },
+    ];
+
+    it("shows the count on a group row and a leaf, and says it in the accessible name", () => {
+      render(<TkHierarchicalNav items={COUNTED} value="chat" onChange={() => {}} label="主导航" />);
+
+      const group = screen.getByRole("button", { name: "客服, 待处理：14" });
+      expect(group.querySelector(".tk-v1-count-pill")?.textContent).toBe("14");
+      expect(group.querySelector(".tk-v1-count-pill-warning")).toBeNull();
+
+      const shops = screen.getByRole("button", { name: "店铺, 需要关注的店铺：120" });
+      expect(shops.querySelector(".tk-v1-count-pill")?.textContent).toBe("99+");
+      expect(shops.querySelector(".tk-v1-count-pill-warning")).not.toBeNull();
+      // The pill is for the eye: it is hidden from assistive technology.
+      expect(shops.querySelector(".tk-v1-count-pill")?.getAttribute("aria-hidden")).toBe("true");
+    });
+
+    it("shows nothing for a count of zero", () => {
+      render(<TkHierarchicalNav items={COUNTED} value="chat" onChange={() => {}} label="主导航" />);
+      const chat = screen.getByRole("button", { name: "对话" });
+      expect(chat.querySelector(".tk-v1-count-pill")).toBeNull();
+    });
+
+    it("shows each destination's own count in the flyout and names only counted ones with it", () => {
+      render(<TkHierarchicalNav items={COUNTED} value="chat" onChange={() => {}} label="主导航" />);
+      fireEvent.click(screen.getByRole("button", { name: "客服, 待处理：14" }));
+
+      const conversations = screen.getByRole("button", { name: "会话, 待处理：12" });
+      expect(conversations.querySelector(".tk-v1-count-pill")?.textContent).toBe("12");
+      expect(screen.getByRole("button", { name: "售后审核, 待处理：2" })).toBeTruthy();
+      // Zero and absent counts leave the destination's name and row alone.
+      const reviews = screen.getByRole("button", { name: "差评跟进" });
+      expect(reviews.querySelector(".tk-v1-count-pill")).toBeNull();
+      expect(screen.getByRole("button", { name: "绩效" }).querySelector(".tk-v1-count-pill")).toBeNull();
+    });
+
+    it("keeps the count in the title of a collapsed rail entry", () => {
+      render(
+        <TkHierarchicalNav items={COUNTED} value="chat" onChange={() => {}} label="主导航" collapsed />,
+      );
+      expect(screen.getByRole("button", { name: "店铺, 需要关注的店铺：120" }).getAttribute("title")).toBe(
+        "店铺, 需要关注的店铺：120",
+      );
+    });
+  });
 });
 

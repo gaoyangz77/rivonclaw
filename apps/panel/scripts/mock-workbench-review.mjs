@@ -25,7 +25,8 @@ const shop = {
   authStatus: "AUTHORIZED",
   region: "US",
   accessTokenExpiresAt: null,
-  refreshTokenExpiresAt: null,
+  // Three days out, so the sidebar's shop alert shows in the review.
+  refreshTokenExpiresAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
   services: {
     customerService: null,
     wms: null,
@@ -1054,6 +1055,19 @@ function graphQlData(operationName) {
           },
         })),
       };
+    // The sidebar's to-do counts: one number each, so the badges show in the review.
+    case "SidebarCustomerServiceEscalatedCount":
+      return { ecommerceGetCustomerServiceInboxCounts: { escalated: 12 } };
+    case "SidebarAfterSaleToReviewCount":
+      return { page: { totalCount: 3 } };
+    case "SidebarBadReviewPendingCount":
+      return { page: { totalCount: 105 } };
+    case "SidebarWorkbenchPendingConversationCount":
+      return { page: { totalCount: 4 } };
+    case "SidebarWorkbenchOpenSampleCount":
+      return { page: { openCount: 2 } };
+    case "SidebarAgentWorkbenchOpenEscalationCount":
+      return { page: { totalCount: 1 } };
     case "AffiliateEscalationPage":
       return { affiliateEscalationPage: { totalCount: 0, offset: 0, limit: 25, items: [] } };
     default:

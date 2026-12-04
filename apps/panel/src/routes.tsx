@@ -19,6 +19,7 @@ import type { HostCapability } from "./host/host-adapter.js";
 import { hostSupports } from "./host/index.js";
 import { SECTION_VIEW_PARAM } from "./lib/data-page.js";
 import { AFFILIATE_SUPERVISOR_SCOPES, AFFILIATE_WORKSPACE_SCOPES } from "./lib/permission-scope.js";
+import type { SidebarCountKey } from "./lib/sidebar-counts.js";
 
 function lazyRoute(loader: () => Promise<ComponentType<any>>): ComponentType<any> {
   const LazyPage = lazy(() => loader().then((Component) => ({ default: Component })));
@@ -166,6 +167,11 @@ export interface RouteEntry {
    * states the same placement.
    */
   navPlacement?: "bottom";
+  /**
+   * The to-do count the sidebar shows beside this entry (a pill; a group shows the sum of its
+   * entries'). Absent = no count. Only a route the viewer can see is ever counted.
+   */
+  navCount?: SidebarCountKey;
   /**
    * Host capabilities this page cannot work without (ADR-123 decision 3). A
    * host missing any of them hides the route and refuses to navigate to it.
@@ -364,6 +370,7 @@ export const ROUTES: RouteEntry[] = [
     viewParams: ["view", "shop", "conversation"],
     icon: <ChannelsIcon />,
     navLabelKey: "nav.customerServiceConversations",
+    navCount: "csConversations",
     authRequired: true,
     parentPath: "/commerce/customer-service",
     scopes: [GQL.PermissionScope.CustomerService],
@@ -376,6 +383,7 @@ export const ROUTES: RouteEntry[] = [
     viewParams: ["view", "request"],
     icon: <ChannelsIcon />,
     navLabelKey: "nav.customerServiceAfterSales",
+    navCount: "afterSales",
     authRequired: true,
     parentPath: "/commerce/customer-service",
     scopes: [GQL.PermissionScope.CustomerService],
@@ -388,6 +396,7 @@ export const ROUTES: RouteEntry[] = [
     viewParams: ["review"],
     icon: <ChannelsIcon />,
     navLabelKey: "nav.customerServiceBadReviews",
+    navCount: "badReviews",
     authRequired: true,
     parentPath: "/commerce/customer-service",
     scopes: [GQL.PermissionScope.CustomerService],
@@ -459,6 +468,7 @@ export const ROUTES: RouteEntry[] = [
     viewParams: ["view", "creator"],
     icon: <ShopIcon />,
     navLabelKey: "nav.affiliateManualWorkbench",
+    navCount: "affiliateManualWorkbench",
     authRequired: true,
     parentPath: "/commerce/affiliate",
     scopes: AFFILIATE_STAFF_WORKSPACE_SCOPES,
@@ -471,6 +481,7 @@ export const ROUTES: RouteEntry[] = [
     viewParams: ["view", "creator", "escalation", "work"],
     icon: <EcommerceIcon />,
     navLabelKey: "nav.affiliateNeedsAttention",
+    navCount: "affiliateAgentWorkbench",
     authRequired: true,
     parentPath: "/commerce/affiliate",
     scopes: AFFILIATE_STAFF_WORKSPACE_SCOPES,
@@ -644,6 +655,7 @@ export const ROUTES: RouteEntry[] = [
     viewParams: ["shop", "tab"],
     icon: <ShopIcon />,
     navLabelKey: "nav.shopManagement",
+    navCount: "shopAlerts",
     authRequired: true,
     scopes: [GQL.PermissionScope.ShopManagement],
     navPlacement: "bottom",

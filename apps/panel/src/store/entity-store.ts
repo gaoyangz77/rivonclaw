@@ -40,6 +40,7 @@ import { PaymentModel } from "@rivonclaw/core/models";
 import { EcommerceInventoryModel } from "./models/EcommerceInventoryModel.js";
 import { EcommerceAfterSaleModel } from "./models/EcommerceAfterSaleModel.js";
 import { EcommerceBadReviewModel } from "./models/EcommerceBadReviewModel.js";
+import { SidebarCountsModel } from "./models/SidebarCountsModel.js";
 import { CustomerServiceWorkspaceModel } from "./models/CustomerServiceWorkspaceModel.js";
 import { CREATE_SURFACE_MUTATION } from "../api/surfaces-queries.js";
 import { CREATE_RUN_PROFILE_MUTATION } from "../api/run-profiles-queries.js";
@@ -222,6 +223,7 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
   ecommerceAfterSale: types.optional(EcommerceAfterSaleModel, {}),
   ecommerceBadReview: types.optional(EcommerceBadReviewModel, {}),
   customerServiceWorkspace: types.optional(CustomerServiceWorkspaceModel, {}),
+  sidebarCounts: types.optional(SidebarCountsModel, {}),
   messageTranslation: types.optional(MessageTranslationModel, {}),
   activeCheckout: types.maybeNull(PaymentModel),
   checkoutScopeId: types.maybeNull(types.string),
@@ -938,6 +940,7 @@ interface PanelEntityOverrides {
   readonly ecommerceAfterSale: Instance<typeof EcommerceAfterSaleModel>;
   readonly ecommerceBadReview: Instance<typeof EcommerceBadReviewModel>;
   readonly customerServiceWorkspace: Instance<typeof CustomerServiceWorkspaceModel>;
+  readonly sidebarCounts: Instance<typeof SidebarCountsModel>;
   readonly messageTranslation: Instance<typeof MessageTranslationModel>;
   readonly activeCheckout: Instance<typeof PaymentModel> | null;
   readonly checkoutScopeId: string | null;

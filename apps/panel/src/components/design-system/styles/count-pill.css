@@ -1,0 +1,27 @@
+/* CSS ownership: Design System count pill (TkCountPill): a small solid pill with a number in it. */
+
+.tk-v1-count-pill {
+  --_tk-count-bg: var(--tk-v1-danger);
+  --_tk-count-fg: var(--tk-v1-on-danger);
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--tk-v1-space-1);
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--_tk-count-bg);
+  color: var(--_tk-count-fg);
+  font-family: var(--tk-v1-font-sans);
+  font-size: var(--tk-v1-type-micro);
+  font-style: normal;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tk-v1-count-pill-warning {
+  --_tk-count-bg: var(--tk-v1-warning);
+  --_tk-count-fg: var(--tk-v1-on-warning);
+}

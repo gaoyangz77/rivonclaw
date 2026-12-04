@@ -99,8 +99,19 @@ const HIERARCHICAL_NAV_ITEMS: readonly TkHierarchicalNavItem[] = [
     icon: <ChannelsIcon />,
     flyoutEyebrow: "SERVICE",
     description: "会话处理、升级协同与服务质量。",
+    // A group shows the sum of its destinations' counts; the caller adds them up.
+    badge: { count: 14, label: "待处理：14" },
     children: [
-      { id: "/commerce/customer-service/conversations", label: "客服对话" },
+      {
+        id: "/commerce/customer-service/conversations",
+        label: "客服对话",
+        badge: { count: 12, label: "待处理：12" },
+      },
+      {
+        id: "/commerce/customer-service/after-sales",
+        label: "售后审核",
+        badge: { count: 2, label: "待处理：2" },
+      },
       { id: "/commerce/customer-service/performance", label: "客服绩效" },
       { id: "/commerce/customer-service/experiments", label: "实验分析" },
     ],
@@ -124,6 +135,12 @@ const HIERARCHICAL_NAV_ITEMS: readonly TkHierarchicalNavItem[] = [
     ],
   },
   { id: "/commerce/ads", label: "广告", icon: <AdsIcon /> },
+  {
+    id: "/commerce/shops",
+    label: "店铺管理",
+    icon: <ShopIcon />,
+    badge: { count: 120, tone: "warning", label: "需要关注的店铺：120" },
+  },
   { id: "/commerce/inventory", label: "库存", icon: <ModuleIcon /> },
   { id: "/automation/crons", label: "定时任务", icon: <CronsIcon /> },
   { id: "/connections/channels", label: "渠道", icon: <ChannelsIcon /> },
