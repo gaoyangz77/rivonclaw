@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { TkAlert, TkButton, TkFormStack } from "../design-system/index.js";
 import { PlanRefusalAlert } from "../billing/PlanNotices.js";
 import type { SettingGroupDescriptor } from "./rules-types.js";
+import { sameAsAccountRows } from "./rules-utils.js";
 import { useBulkShopOwn } from "./useBulkShopOwn.js";
 import { useSettingGroup } from "./useSettingGroup.js";
 import { AccountSettingPanel } from "./AccountSettingPanel.js";
@@ -55,6 +56,8 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
   const dialogOpen = changingRow !== undefined || bulkRows.length > 0;
   // One operation of the group at a time, whichever kind it is.
   const busy = state.busy || bulk.running;
+  // The account setting was just saved and some own settings now equal it; the rows say how many still do.
+  const sameCount = sameAsAccountRows(rows, account.value, descriptor.equal).length;
 
   function openBulk(shopIds: readonly string[]) {
     state.clearMessages();
@@ -68,6 +71,23 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
       {!dialogOpen && state.errorKey && <TkAlert tone="danger">{t(state.errorKey)}</TkAlert>}
       {!dialogOpen && state.notice && (
         <TkAlert tone="success">{t(state.notice.key, { count: state.notice.count })}</TkAlert>
+      )}
+      {!dialogOpen && state.sameReminder && sameCount > 0 && (
+        <TkAlert
+          tone="info"
+          actions={
+            <>
+              <TkButton size="sm" disabled={busy} onClick={() => void state.alignShops()}>
+                {t("shopSettings.sameNotice.followAll")}
+              </TkButton>
+              <TkButton size="sm" variant="ghost" disabled={busy} onClick={state.dismissSameReminder}>
+                {t("shopSettings.sameNotice.keep")}
+              </TkButton>
+            </>
+          }
+        >
+          {t("shopSettings.sameNotice.message", { count: sameCount })}
+        </TkAlert>
       )}
       {!dialogOpen && bulk.errorKey && <TkAlert tone="danger">{t(bulk.errorKey)}</TkAlert>}
       {!dialogOpen && bulk.result && bulk.result.failures.length === 0 && (
@@ -86,6 +106,7 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
         descriptor={descriptor}
         rows={rows}
         accountRevision={account.revision}
+        accountValue={account.value}
         followingCount={state.tally.following}
         busy={busy}
         onChange={(shopId) => {

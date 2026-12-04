@@ -8,6 +8,7 @@ import {
   PENDING_REFRESH_INTERVAL_MS,
   buildShopRows,
   isKnownSettingError,
+  sameAsAccountRows,
   settingErrorKey,
   tallyRows,
   type SourceTally,
@@ -36,6 +37,12 @@ export interface SettingGroupState<TValue> extends SettingGroupData<TValue> {
   /** The last operation the plan refused (ADR-136 §4), shown as the plan notice rather than `errorKey`. */
   planRefusal: unknown;
   notice: SettingNotice | null;
+  /**
+   * Set by a saved account setting that leaves own-setting shops holding the same value, until the
+   * seller dismisses it or starts another operation. The count is read from the rows, not kept here.
+   */
+  sameReminder: boolean;
+  dismissSameReminder: () => void;
   clearMessages: () => void;
   /** Read the defaults and the shops again, after a load that came back without this group. */
   reload: () => Promise<void>;
@@ -118,6 +125,7 @@ export function useSettingGroup<TValue>(
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [planRefusal, setPlanRefusal] = useState<unknown>(null);
   const [notice, setNotice] = useState<SettingNotice | null>(null);
+  const [sameReminder, setSameReminder] = useState(false);
   const refreshing = useRef(false);
 
   const { account, rows, tally } = useSettingGroupData(descriptor);
@@ -180,6 +188,7 @@ export function useSettingGroup<TValue>(
       setErrorKey(null);
       setPlanRefusal(null);
       setNotice(null);
+      setSameReminder(false);
       try {
         setNotice(await operation());
         return true;
@@ -204,6 +213,12 @@ export function useSettingGroup<TValue>(
         await entityStore.setShopSettingDefault(descriptor.toDefaultInput(value));
         await refresh();
         await startRunnersWhileAccountOn();
+        // Own settings do not move with the account setting; tell the seller when one now matches it.
+        const saved = descriptor.readAccountSetting(entityStore.shopSettingDefaults);
+        setSameReminder(
+          saved !== null &&
+            sameAsAccountRows(buildShopRows(entityStore.shops, descriptor), saved.value, descriptor.equal).length > 0,
+        );
         return { key: "shopSettings.notice.saved" };
       }),
     [descriptor, entityStore, refresh, run, startRunnersWhileAccountOn],
@@ -278,7 +293,10 @@ export function useSettingGroup<TValue>(
     setErrorKey(null);
     setPlanRefusal(null);
     setNotice(null);
+    setSameReminder(false);
   }, []);
+
+  const dismissSameReminder = useCallback(() => setSameReminder(false), []);
 
   return {
     account,
@@ -288,6 +306,8 @@ export function useSettingGroup<TValue>(
     errorKey,
     planRefusal,
     notice,
+    sameReminder,
+    dismissSameReminder,
     clearMessages,
     reload: refresh,
     saveAccountSetting,

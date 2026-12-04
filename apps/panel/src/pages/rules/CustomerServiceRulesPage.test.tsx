@@ -288,7 +288,7 @@ describe("Customer Service rules page with an account setting", () => {
     expect(within(list).getByText("Shop own")).toBeTruthy();
     expect(within(list).getByText("Shop app")).toBeTruthy();
     expect(within(list).queryByText("Shop in1")).toBeNull();
-    expect(within(list).getByText("Use its own")).toBeTruthy();
+    expect(within(list).getByText("Set separately")).toBeTruthy();
     expect(within(list).getByText("Add to the account setting")).toBeTruthy();
   });
 
@@ -354,12 +354,97 @@ describe("Customer Service rules page with an account setting", () => {
   it("aligns identical shops and reports how many switched", async () => {
     backend.add("same", "Account text", "OWN");
     await renderSection();
-    fireEvent.click(
-      screen.getByRole("button", { name: "Make shops with identical content follow the account setting" }),
-    );
+    const list = screen.getByText(/Shops with exceptions · 3/).closest("section")!;
+    expect(within(list).getByText("Shops whose own setting is the same as the account setting: 1")).toBeTruthy();
+    fireEvent.click(within(list).getByRole("button", { name: "Make all of them follow" }));
     await screen.findByText("Shops now following the account setting: 1.");
     expect(mutations(ALIGN_SHOP_SETTING_SOURCES_MUTATION)).toHaveLength(1);
     expect(screen.queryByText("Shop same")).toBeNull();
+  });
+
+  describe("own settings that equal the account setting", () => {
+    beforeEach(() => {
+      backend.add("same", "Account text", "OWN");
+    });
+
+    it("marks only an own row with the same value, and offers nothing for the others", async () => {
+      await renderSection();
+      const list = screen.getByText(/Shops with exceptions · 3/).closest("section")!;
+      const same = screen.getByText("Shop same").closest("tr")!;
+      expect(within(same).getByText("Same as the account setting")).toBeTruthy();
+      expect(within(same).getByRole("button", { name: "Make it follow" })).toBeTruthy();
+      for (const name of ["Shop own", "Shop app"]) {
+        const row = within(list).getByText(name).closest("tr")!;
+        expect(within(row).queryByText("Same as the account setting")).toBeNull();
+        expect(within(row).queryByRole("button", { name: "Make it follow" })).toBeNull();
+      }
+      // Nothing was merged by itself.
+      expect(mutations(ALIGN_SHOP_SETTING_SOURCES_MUTATION)).toHaveLength(0);
+      expect(mutations(FOLLOW_SHOP_SETTING_DEFAULT_MUTATION)).toHaveLength(0);
+    });
+
+    it("never marks an append row, even when its text equals the account text", async () => {
+      backend.add("app2", "Account text", "APPEND", { addition: "", appliedRevision: 1 });
+      await renderSection();
+      const row = screen.getByText("Shop app2").closest("tr")!;
+      expect(within(row).queryByText("Same as the account setting")).toBeNull();
+    });
+
+    it("makes that one shop follow without the replace confirmation", async () => {
+      await renderSection();
+      const same = screen.getByText("Shop same").closest("tr")!;
+      fireEvent.click(within(same).getByRole("button", { name: "Make it follow" }));
+      await screen.findByText(/Shops switched to the account setting: 1/);
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(mutations(FOLLOW_SHOP_SETTING_DEFAULT_MUTATION)[0]![0].variables).toEqual({
+        group: GROUP,
+        shopIds: ["same"],
+      });
+      expect(screen.queryByText("Shop same")).toBeNull();
+      expect(screen.getByText("Shop own")).toBeTruthy();
+    });
+
+    it("shows no summary line when no own row equals the account setting", async () => {
+      backend.shops = backend.shops.filter((shop) => shop.id !== "same");
+      await renderSection();
+      expect(screen.queryByRole("button", { name: "Make all of them follow" })).toBeNull();
+    });
+
+    it("reminds once after saving the account setting when an own shop now equals it", async () => {
+      await renderSection();
+      fireEvent.change(screen.getByLabelText("Account business prompt"), { target: { value: "Its own text" } });
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+      await screen.findByText("Account setting saved. Shops that follow it will be updated shortly.");
+      // "own" holds "Its own text", the new account text.
+      await screen.findByText("Exception shops whose setting is now the same as the account setting: 1.");
+      fireEvent.click(screen.getByRole("button", { name: "Keep them set separately" }));
+      expect(screen.queryByText(/Exception shops whose setting is now the same/)).toBeNull();
+      // The row keeps its badge; nothing was merged.
+      const row = screen.getByText("Shop own").closest("tr")!;
+      expect(within(row).getByText("Same as the account setting")).toBeTruthy();
+      expect(mutations(ALIGN_SHOP_SETTING_SOURCES_MUTATION)).toHaveLength(0);
+    });
+
+    it("makes the shops follow from the reminder", async () => {
+      await renderSection();
+      fireEvent.change(screen.getByLabelText("Account business prompt"), { target: { value: "Its own text" } });
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+      const message = await screen.findByText("Exception shops whose setting is now the same as the account setting: 1.");
+      fireEvent.click(
+        within(message.closest(".tk-v1-alert") as HTMLElement).getByRole("button", { name: "Make all of them follow" }),
+      );
+      await screen.findByText("Shops now following the account setting: 1.");
+      expect(mutations(ALIGN_SHOP_SETTING_SOURCES_MUTATION)).toHaveLength(1);
+      expect(screen.queryByText(/Exception shops whose setting is now the same/)).toBeNull();
+    });
+
+    it("stays silent after a save when no own shop equals the new account setting", async () => {
+      await renderSection();
+      fireEvent.change(screen.getByLabelText("Account business prompt"), { target: { value: "Something else" } });
+      fireEvent.click(screen.getByRole("button", { name: "Save" }));
+      await screen.findByText("Account setting saved. Shops that follow it will be updated shortly.");
+      expect(screen.queryByText(/Exception shops whose setting is now the same/)).toBeNull();
+    });
   });
 
   it("makes selected exception shops follow after a confirmation that counts them", async () => {

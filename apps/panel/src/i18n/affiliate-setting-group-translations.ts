@@ -101,14 +101,14 @@ const zh: AffiliateSettingGroupTranslations = {
       affiliateBusinessPrompt: {
         title: "达人业务提示词",
         cardTitle: "达人业务提示词 · 账号设置",
-        cardHint: "AI 和达人沟通时遵守的规则。改这里，所有沿用的店铺一起变。",
+        cardHint: "AI 和达人沟通时遵守的规则。改这里，所有跟随的店铺一起变。",
         editorLabel: "账号达人业务提示词",
         shopEditorLabel: "这家店铺的达人业务提示词",
       },
       affiliateDecisionThresholds: {
         title: "寄样审核标准",
         cardTitle: "寄样审核标准 · 账号设置",
-        cardHint: "预期销量低于多少不建议寄样。改这里，所有沿用的店铺一起变。",
+        cardHint: "预期销量低于多少不建议寄样。改这里，所有跟随的店铺一起变。",
         editorLabel: "最低预期销量（件）",
         editorHint:
           "有可用的预期销量预测时，作为 AI 判断的参考，本身不会自动批准或拒绝样品。定邀计划的自动筛选只使用定邀计划自己设置的阈值。",
@@ -117,7 +117,7 @@ const zh: AffiliateSettingGroupTranslations = {
       affiliateDailyOutreachLimit: {
         title: "每日建联上限",
         cardTitle: "每日建联上限 · 账号设置",
-        cardHint: "每个店铺每天最多主动联系多少达人。改这里，所有沿用的店铺一起变。",
+        cardHint: "每个店铺每天最多主动联系多少达人。改这里，所有跟随的店铺一起变。",
         editorLabel: "每日自动联系达人上限",
         editorHint:
           "店铺每个当地日最多自动联系多少位达人。没有设置过的店铺使用 TikTok 标准的每日可触达数量 10,000，可调低以放慢触达节奏。",
@@ -126,7 +126,7 @@ const zh: AffiliateSettingGroupTranslations = {
       affiliateSamplePerformanceFollowUp: {
         title: "履约后销量跟进",
         cardTitle: "履约后销量跟进 · 账号设置",
-        cardHint: "达人收到样品后多久跟进、出单少于多少算低。改这里，所有沿用的店铺一起变。",
+        cardHint: "达人收到样品后多久跟进、出单少于多少算低。改这里，所有跟随的店铺一起变。",
         editor: {
           enabledLabel: "启用低出单 Sample 跟进",
           enabledHint:

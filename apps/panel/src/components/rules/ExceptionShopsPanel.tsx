@@ -29,12 +29,15 @@ import {
   isFailed,
   isPending,
   pageOf,
+  sameAsAccountRows,
 } from "./rules-utils.js";
 
 interface ExceptionShopsPanelProps<TValue> {
   descriptor: SettingGroupDescriptor<TValue>;
   rows: readonly ShopSettingRow<TValue>[];
   accountRevision: number;
+  /** The account setting's value, to tell which own settings are the same as it. */
+  accountValue: TValue;
   /** Shops that follow the account setting and so are not listed. */
   followingCount: number;
   busy: boolean;
@@ -53,14 +56,16 @@ interface ExceptionShopsPanelProps<TValue> {
 
 /**
  * The shops that do not simply follow the account setting: searchable, paged, changed one at a
- * time or selected and made to follow together, and the action that acts on all shops (align
- * identical ones). The account setting itself is never removed. The selection is held as shop ids and read
+ * time or selected and made to follow together. A shop whose own setting equals the account
+ * setting is marked, and the seller may make it (or all of them) follow; nothing merges by itself.
+ * The account setting itself is never removed. The selection is held as shop ids and read
  * against the current rows, so a shop that stopped being an exception drops out of it.
  */
 export function ExceptionShopsPanel<TValue>({
   descriptor,
   rows,
   accountRevision,
+  accountValue,
   followingCount,
   busy,
   onChange,
@@ -79,6 +84,8 @@ export function ExceptionShopsPanel<TValue>({
 
   const exceptions = exceptionRows(rows);
   const followers = rows.filter((row) => row.mode === GQL.ShopSettingSourceMode.Inherit);
+  // Shops that keep their own setting although it equals the account setting. Shown, never merged.
+  const sameIds = new Set(sameAsAccountRows(exceptions, accountValue, descriptor.equal).map((row) => row.id));
   const slice = pageOf(filterRows(exceptions, query), requestedPage, EXCEPTION_PAGE_SIZE);
   const selected = exceptions.filter((row) => selectedIds.includes(row.id));
   const shownSelected = slice.items.filter((row) => selectedIds.includes(row.id));
@@ -228,6 +235,11 @@ export function ExceptionShopsPanel<TValue>({
                         <TkBadge tone={row.mode === GQL.ShopSettingSourceMode.Append ? "info" : "neutral"}>
                           {t(`shopSettings.modes.${row.mode}`)}
                         </TkBadge>
+                        {sameIds.has(row.id) && (
+                          <TkBadge tone="neutral" title={t("shopSettings.exceptions.sameHint")}>
+                            {t("shopSettings.exceptions.sameBadge")}
+                          </TkBadge>
+                        )}
                         {isFailed(row) ? (
                           <TkBadge tone="warning">{t("shopSettings.exceptions.failedBadge")}</TkBadge>
                         ) : isPending(row, accountRevision) ? (
@@ -240,6 +252,16 @@ export function ExceptionShopsPanel<TValue>({
                         </span>
                       </td>
                       <td className="text-right">
+                        {sameIds.has(row.id) && (
+                          <TkButton
+                            size="sm"
+                            disabled={busy}
+                            title={t("shopSettings.exceptions.sameHint")}
+                            onClick={() => void onFollow([row.id])}
+                          >
+                            {t("shopSettings.exceptions.followOne")}
+                          </TkButton>
+                        )}
                         <TkButton size="sm" disabled={busy} onClick={() => onChange(row.id)}>
                           {t("shopSettings.exceptions.change")}
                         </TkButton>
@@ -275,11 +297,14 @@ export function ExceptionShopsPanel<TValue>({
           )}
         </>
       )}
-      <TkPanelFooter>
-        <TkButton disabled={busy} onClick={() => void onAlign()}>
-          {t("shopSettings.align.action")}
-        </TkButton>
-      </TkPanelFooter>
+      {sameIds.size > 0 && (
+        <TkPanelFooter>
+          <TkText tone="muted">{t("shopSettings.exceptions.sameSummary", { count: sameIds.size })}</TkText>
+          <TkButton size="sm" disabled={busy} onClick={() => void onAlign()}>
+            {t("shopSettings.exceptions.followAllSame")}
+          </TkButton>
+        </TkPanelFooter>
+      )}
       {addingException && (
         <AddExceptionDialog
           descriptor={descriptor}

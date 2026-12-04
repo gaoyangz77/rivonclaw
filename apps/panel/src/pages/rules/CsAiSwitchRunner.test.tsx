@@ -354,7 +354,7 @@ describe("adding an exception", () => {
     fireEvent.click(within(picker).getByRole("button", { name: "Set 1 shops on their own" }));
 
     const dialog = (await screen.findByText("Shop a · AI Customer Service")).closest("[role=dialog]") as HTMLElement;
-    expect(within(dialog).getByRole("radio", { name: /Use its own/ }).getAttribute("aria-checked")).toBe("true");
+    expect(within(dialog).getByRole("radio", { name: /Set separately/ }).getAttribute("aria-checked")).toBe("true");
     fireEvent.click(within(dialog).getByRole("checkbox", { name: /AI Customer Service/ }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
     const question = (await screen.findByText("Turn off AI Customer Service?")).closest("[role=dialog]") as HTMLElement;

@@ -99,6 +99,20 @@ export function exceptionRows<TValue>(rows: readonly ShopSettingRow<TValue>[]): 
   return rows.filter((row) => row.mode === Own || row.mode === Append);
 }
 
+/**
+ * The shops with a setting of their own whose value happens to equal the account setting. They
+ * are exceptions by the seller's decision, not by difference, so nothing here changes them: the
+ * page only shows the coincidence and lets the seller turn it into "follow". APPEND shops are
+ * never listed. Uses the group's own `equal`, the comparison the page uses for "unchanged".
+ */
+export function sameAsAccountRows<TValue>(
+  rows: readonly ShopSettingRow<TValue>[],
+  accountValue: TValue,
+  equal: (a: TValue, b: TValue) => boolean = Object.is,
+): ShopSettingRow<TValue>[] {
+  return rows.filter((row) => row.mode === Own && equal(row.value, accountValue));
+}
+
 export function filterRows<TValue>(
   rows: readonly ShopSettingRow<TValue>[],
   query: string,

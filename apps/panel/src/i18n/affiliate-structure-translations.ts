@@ -56,7 +56,7 @@ export const AFFILIATE_STRUCTURE_TRANSLATIONS = {
         accountRulesTitle: "全账号规则",
         accountRulesDescription: "对卖家账号下的所有店铺生效。",
         shopExceptionsTitle: "可以按店铺例外的设置",
-        shopExceptionsDescription: "每项都有账号默认值，店铺可以沿用，也可以单独设置。",
+        shopExceptionsDescription: "每项都有账号默认值，店铺可以跟随，也可以单独设置。",
       },
     },
   },

@@ -31,16 +31,28 @@ describe("Customer Service rules translations", () => {
 
   it("uses the product owner's Chinese terms", () => {
     const zh = i18n.getFixedT("zh");
-    expect(zh("shopSettings.modes.INHERIT")).toBe("沿用账号设置");
-    expect(zh("shopSettings.modes.APPEND")).toBe("在账号设置后面追加");
-    expect(zh("shopSettings.modes.OWN")).toBe("使用自己的");
+    expect(zh("shopSettings.modes.INHERIT")).toBe("跟随账号设置");
+    expect(zh("shopSettings.modes.APPEND")).toBe("跟随账号设置，并在后面追加");
+    expect(zh("shopSettings.modes.OWN")).toBe("单独设置");
     expect(zh("shopSettings.exceptions.title", { count: 3 })).toBe("有例外的店铺 · 3");
     expect(zh("shopSettings.pageDescription")).toBe("告诉 AI 客服怎么干活。先定一份全账号通用的，个别店铺不一样再单独改。");
-    expect(zh("shopSettings.align.action")).toBe("把内容相同的店铺改成沿用");
+    expect(zh("shopSettings.modeHint.OWN")).toBe("不随账号设置变化");
+    expect(zh("shopSettings.exceptions.sameBadge")).toBe("与账号设置相同");
+    expect(zh("shopSettings.exceptions.followOne")).toBe("改为跟随");
+    expect(zh("shopSettings.exceptions.sameSummary", { count: 2 })).toBe("有 2 家店铺的设置和账号设置相同");
+    expect(zh("shopSettings.exceptions.followAllSame")).toBe("全部改为跟随");
+    expect(zh("shopSettings.sameNotice.message", { count: 2 })).toBe("有 2 家例外店铺的设置现在和账号设置相同。");
+    expect(zh("shopSettings.sameNotice.keep")).toBe("保持单独设置");
     expect(zh("shopSettings.account.neverSavedHint")).toBe(
       "这是系统默认的账号设置，还没有保存过。下面「店铺例外」里的店铺保留着各自的设置，可以改为跟随账号设置。",
     );
     expect(zh("nav.customerServiceRules")).toBe("客服规则");
+  });
+
+  it("calls following the account setting 跟随 everywhere, never 沿用", () => {
+    const zh = SHOP_SETTING_TRANSLATIONS.zh;
+    expect(JSON.stringify(zh)).not.toContain("沿用");
+    expect(JSON.stringify(zh)).not.toContain("使用自己的");
   });
 
   it("uses the product owner's wording for the AI Customer Service switch", () => {
