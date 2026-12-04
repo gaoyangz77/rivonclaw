@@ -64,6 +64,7 @@ import { SIDEBAR_COUNT_TRANSLATIONS } from "../sidebar-count-translations.js";
 import { COMMON_GAP_TRANSLATIONS } from "../common-gap-translations.js";
 import { USED_KEY_GAP_TRANSLATIONS } from "../used-key-gap-translations.js";
 import { ACCOUNT_MEMBERS_TRANSLATIONS } from "../account-members-translations.js";
+import { SHOP_LEVEL_RULES_TRANSLATIONS } from "../shop-level-rules-translations.js";
 
 export function applyPreTimelineOverlays(
   code: SupportedLanguageCode,
@@ -175,5 +176,6 @@ export function applyResourceOverlays(
     COMMON_GAP_TRANSLATIONS[code],
     USED_KEY_GAP_TRANSLATIONS[code],
     ACCOUNT_MEMBERS_TRANSLATIONS[code],
+    SHOP_LEVEL_RULES_TRANSLATIONS[code],
   );
 }

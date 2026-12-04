@@ -13,7 +13,7 @@ const { store } = vi.hoisted(() => ({
         platformShopId: "platform-shop",
         region: "IT",
         authStatus: "AUTHORIZED",
-        // Both AI services are off: the shop still has every business tab.
+        // Both AI services are off: the drawer reads the same for the shop.
         services: {
           customerService: { enabled: false },
           affiliateService: { enabled: false },
@@ -37,17 +37,11 @@ vi.mock("../../../components/ecommerce/ShopAiStateBadge.js", () => ({
     <span data-testid={`ai-${kind}`}>{enabled ? "on" : "off"}</span>
   ),
 }));
-vi.mock("./AiCustomerServiceTab.js", () => ({
-  AiCustomerServiceTab: () => <div>AI Customer Service tab body</div>,
-}));
-vi.mock("./AffiliateManagementTab.js", () => ({
-  AffiliateManagementTab: () => <div>Affiliate tab body</div>,
-}));
 vi.mock("./InventoryManagementTab.js", () => ({
   InventoryManagementTab: () => <div>Warehouse tab body</div>,
 }));
 
-// The overview and the tab bar read only the props below; the tab bodies are stubbed.
+// The overview and the tab bar read only the props below; the warehouse tab body is stubbed.
 function renderDrawer(
   overrides: Partial<ComponentProps<typeof ShopDrawer>> & { activeTab?: string } = {},
 ) {
@@ -76,25 +70,22 @@ describe("ShopDrawer service state", () => {
     expect(screen.queryByRole("checkbox")).toBeNull();
   });
 
-  it("offers the Customer Service and Affiliate tabs whatever the AI state says", () => {
-    renderDrawer();
+  it("has no Customer Service or Affiliate tab: the AI settings live on the rules pages", () => {
+    renderDrawer({ warehouseMappingAvailable: true });
 
     const tabs = within(screen.getByRole("tablist"));
+    expect(tabs.queryByRole("tab", { name: "ecommerce.shopDrawer.tabs.aiCustomerService" })).toBeNull();
     expect(
-      tabs.getByRole("tab", { name: "ecommerce.shopDrawer.tabs.aiCustomerService" }),
-    ).toBeTruthy();
-    expect(
-      tabs.getByRole("tab", { name: "ecommerce.shopDrawer.tabs.affiliateManagement" }),
-    ).toBeTruthy();
+      tabs.queryByRole("tab", { name: "ecommerce.shopDrawer.tabs.affiliateManagement" }),
+    ).toBeNull();
+    expect(tabs.getAllByRole("tab")).toHaveLength(2);
   });
 
-  it.each([
-    ["aiCustomerService", "AI Customer Service tab body"],
-    ["affiliateManagement", "Affiliate tab body"],
-  ])("renders the %s tab body for a shop whose AI is off", (activeTab, body) => {
-    renderDrawer({ activeTab } as never);
+  it("shows no tab bar when the overview is the only tab", () => {
+    renderDrawer();
 
-    expect(screen.getByText(body)).toBeTruthy();
+    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(screen.getAllByText("ecommerce.shopDrawer.overview.shopInfo").length).toBeGreaterThan(0);
   });
 
   it("offers the warehouse tab only where the account can map warehouses", () => {

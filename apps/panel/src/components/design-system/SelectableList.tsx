@@ -58,3 +58,15 @@ export function TkSelectableListItem({
     </li>
   );
 }
+
+/**
+ * A small label between two `TkSelectableList`s of one master list, naming the kind of entry the
+ * list below it holds.
+ */
+export function TkSelectableListLabel({ className, children, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cx("tk-v1-selectable-list-label", className)} {...props}>
+      {children}
+    </div>
+  );
+}

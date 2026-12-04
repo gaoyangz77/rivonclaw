@@ -2,7 +2,7 @@ import { GQL } from "@rivonclaw/core";
 
 /**
  * Value rules of the Affiliate setting groups a shop may except from the account (ADR-139). They
- * are the rules the shop drawer's editors enforce today (`AffiliateManagementTab`): the shell's
+ * are the rules the shop drawer's editors enforced before its Affiliate tab was removed: the shell's
  * editors keep drafts as text, so each group converts between that text and the backend value
  * here, in plain functions with no React.
  */

@@ -1,44 +1,19 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { GQL } from "@rivonclaw/core";
 import { TkConfirmDialog as ConfirmDialog } from "../../components/design-system/index.js";
 import { TkPageFrame, TkPageHeader, TkPanel } from "../../components/design-system/index.js";
 import { observer } from "mobx-react-lite";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useToast } from "../../components/Toast.js";
-import { hasUpgradeRequired } from "./ecommerce-utils.js";
+import { drawerTabFromLink, hasUpgradeRequired } from "./ecommerce-utils.js";
 import type { DrawerTab } from "./ecommerce-types.js";
-import { DRAWER_TABS } from "./ecommerce-types.js";
 import { useOAuthFlow } from "./hooks/useOAuthFlow.js";
-import { useEscalation } from "./hooks/useEscalation.js";
-import { useDeviceBinding } from "./hooks/useDeviceBinding.js";
 import { useWarehouseMappingAvailable } from "./hooks/useWarehouseMappingAvailable.js";
 import { backendExecutorErrorKey } from "../../lib/backend-executor-errors.js";
 import { ShopTable } from "./components/ShopTable.js";
 import { ConnectShopModal } from "../../components/ecommerce/ConnectShopModal.js";
 import { ShopDrawer } from "./components/ShopDrawer.js";
-import type { AffiliateSamplePerformanceFollowUpInput } from "./components/AffiliateManagementTab.js";
 import { useWorkspaceTab, useWorkspaceViewWriter } from "../../lib/workspace-tab-context.js";
-
-export interface UnpaidReachoutStageDraft {
-  id?: string;
-  enabled: boolean;
-  delayMinutes: string;
-  messageTemplate: string;
-}
-
-function defaultUnpaidReachoutTemplate(region: string | null | undefined): string {
-  const templates: Record<string, string> = {
-    DE: "Hallo, ich sehe, dass Ihre Bestellung {{order_id}} mit {{product_count}} Artikel(n) noch unbezahlt ist. Wenn es beim Checkout oder Bezahlen ein Problem gab oder Sie noch Fragen zum Produkt haben, helfe ich gern.",
-    ES: "Hola, veo que su pedido {{order_id}} con {{product_count}} artículo(s) aún está sin pagar. Si tuvo algún problema con el checkout o el pago, o si aún tiene dudas sobre el producto, con gusto le ayudo.",
-    FR: "Bonjour, j’ai remarqué que votre commande {{order_id}} avec {{product_count}} article(s) n’est pas encore payée. Si vous avez eu un souci au paiement, ou si vous avez encore des questions sur le produit, je peux vous aider.",
-    IT: "Ciao, ho notato che il tuo ordine {{order_id}} con {{product_count}} articolo/i risulta ancora non pagato. Se hai avuto problemi con checkout o pagamento, o hai ancora domande sul prodotto, sono qui per aiutarti.",
-  };
-  return (
-    templates[region ?? ""] ??
-    "Hi, I noticed your order {{order_id}} with {{product_count}} item(s) is still unpaid. If checkout or payment failed, or if you still have questions about the product, I am happy to help."
-  );
-}
 
 export const EcommercePage = observer(function EcommercePage() {
   const { t } = useTranslation();
@@ -46,7 +21,6 @@ export const EcommercePage = observer(function EcommercePage() {
   const user = entityStore.currentUser;
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
   const shops = entityStore.shops;
-  const runProfiles = entityStore.allRunProfiles;
   const platformApps = entityStore.platformApps;
 
   const { showToast } = useToast();
@@ -65,45 +39,18 @@ export const EcommercePage = observer(function EcommercePage() {
   const [upgradePrompt, setUpgradePrompt] = useState(false);
   const [connectModalOpen, setConnectModalOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(() => Boolean(linkedView.shop));
-  const [activeTab, setActiveTab] = useState<DrawerTab>(
-    () => DRAWER_TABS.find((tab) => tab === linkedView.tab) ?? "overview",
+  const [activeTab, setActiveTab] = useState<DrawerTab>(() =>
+    drawerTabFromLink(linkedView.tab, true),
   );
-  const [editBusinessPrompt, setEditBusinessPrompt] = useState("");
-  const [draftUnpaidReachoutEnabled, setDraftUnpaidReachoutEnabled] = useState(false);
-  const [draftUnpaidReachoutStages, setDraftUnpaidReachoutStages] = useState<
-    UnpaidReachoutStageDraft[]
-  >([]);
-  const [draftUnpaidExperimentEnabled, setDraftUnpaidExperimentEnabled] = useState(false);
-  const [draftUnpaidHoldoutPercent, setDraftUnpaidHoldoutPercent] = useState("5");
-  const [draftReviewOptimizationEnabled, setDraftReviewOptimizationEnabled] = useState(false);
-  const [draftBadReviewReachoutEnabled, setDraftBadReviewReachoutEnabled] = useState(false);
-  const [draftBadReviewReachoutMode, setDraftBadReviewReachoutMode] =
-    useState<GQL.BadReviewFollowUpMode>(GQL.BadReviewFollowUpMode.Ai);
-  const [draftBadReviewReachoutStars, setDraftBadReviewReachoutStars] = useState("3");
-  const [draftBadReviewReachoutRecentDays, setDraftBadReviewReachoutRecentDays] = useState("7");
-  const [draftBadReviewReachoutMaxAttempts, setDraftBadReviewReachoutMaxAttempts] = useState("3");
-  const [editAffiliateBusinessPrompt, setEditAffiliateBusinessPrompt] = useState("");
-  const [editAffiliateMinExpectedSalesUnits, setEditAffiliateMinExpectedSalesUnits] = useState("");
-  const [savingSettings, setSavingSettings] = useState(false);
-  const [savingAffiliateSettings, setSavingAffiliateSettings] = useState(false);
-  const [savingRunProfile, setSavingRunProfile] = useState(false);
-  const [savingAffiliateRunProfile, setSavingAffiliateRunProfile] = useState(false);
-  const [savingReviewOptimizationSettings, setSavingReviewOptimizationSettings] = useState(false);
   const [confirmDeleteShopId, setConfirmDeleteShopId] = useState<string | null>(null);
-  const [affiliateBindConflictShopId, setAffiliateBindConflictShopId] = useState<string | null>(
-    null,
-  );
-  const [togglingAffiliateBindShopId, setTogglingAffiliateBindShopId] = useState<string | null>(
-    null,
-  );
   const [refreshing, setRefreshing] = useState(false);
 
   const selectedShop = shops.find((s) => s.id === selectedShopId) ?? null;
   const warehouseMappingAvailable = useWarehouseMappingAvailable();
-  // The Customer Service and Affiliate tabs exist for every shop; the warehouse tab only where the
-  // account can map warehouses. A link to a tab that is missing shows the overview.
-  const shownTab: DrawerTab =
-    activeTab === "warehouseMapping" && !warehouseMappingAvailable ? "overview" : activeTab;
+  // The warehouse tab exists only where the account can map warehouses. A link to a tab that is
+  // missing (or that no longer exists, like the removed Customer Service and Affiliate tabs) shows
+  // the overview.
+  const shownTab = drawerTabFromLink(activeTab, warehouseMappingAvailable);
   // A shop the account does not have (a stale link) opens nothing.
   const openShopId = drawerOpen && selectedShop ? selectedShop.id : null;
   useEffect(() => {
@@ -115,8 +62,6 @@ export const EcommercePage = observer(function EcommercePage() {
 
   // Hooks
   const oauthFlow = useOAuthFlow();
-  const escalation = useEscalation(selectedShopId, setUpgradePrompt);
-  const deviceBinding = useDeviceBinding();
 
   // ── Error handler ──
   function handleError(err: unknown, fallbackKey: string) {
@@ -152,89 +97,6 @@ export const EcommercePage = observer(function EcommercePage() {
       handleFetchPlatformApps();
     }
   }, [user]);
-
-  // Sync editable CS drafts from shop data (re-runs when shop changes or after mutations refresh the shop)
-  useEffect(() => {
-    if (selectedShop) {
-      setEditBusinessPrompt(selectedShop.services?.customerService?.businessPrompt ?? "");
-      setDraftUnpaidReachoutEnabled(
-        selectedShop.services?.customerService?.unpaidOrderReachoutEnabled ?? false,
-      );
-      setDraftUnpaidReachoutStages(
-        (selectedShop.services?.customerService?.unpaidOrderReachoutStages ?? []).map((stage) => ({
-          id: stage.id,
-          enabled: stage.enabled,
-          delayMinutes: String(stage.delayMinutes),
-          messageTemplate: stage.messageTemplate,
-        })),
-      );
-      setDraftUnpaidExperimentEnabled(
-        selectedShop.services?.customerService?.unpaidOrderReachoutExperiment?.enabled ?? false,
-      );
-      setDraftUnpaidHoldoutPercent(
-        String(
-          selectedShop.services?.customerService?.unpaidOrderReachoutExperiment?.holdoutPercent ??
-            5,
-        ),
-      );
-      setDraftReviewOptimizationEnabled(
-        selectedShop.services?.customerService?.reviewOptimization?.enabled ?? false,
-      );
-      setDraftBadReviewReachoutEnabled(
-        selectedShop.services?.customerService?.reviewOptimization?.badReviewReachout?.enabled ??
-          false,
-      );
-      setDraftBadReviewReachoutMode(
-        selectedShop.services?.customerService?.reviewOptimization?.badReviewReachout?.mode ??
-          GQL.BadReviewFollowUpMode.Ai,
-      );
-      setDraftBadReviewReachoutStars(
-        String(
-          selectedShop.services?.customerService?.reviewOptimization?.badReviewReachout?.stars ?? 3,
-        ),
-      );
-      setDraftBadReviewReachoutRecentDays(
-        String(
-          selectedShop.services?.customerService?.reviewOptimization?.badReviewReachout
-            ?.recentDays ?? 7,
-        ),
-      );
-      setDraftBadReviewReachoutMaxAttempts(
-        String(
-          selectedShop.services?.customerService?.reviewOptimization?.badReviewReachout
-            ?.maxAttempts ?? 3,
-        ),
-      );
-    }
-  }, [
-    selectedShop?.id,
-    selectedShop?.services?.customerService?.businessPrompt,
-    selectedShop?.services?.customerService?.unpaidOrderReachoutEnabled,
-    selectedShop?.services?.customerService?.unpaidOrderReachoutStages,
-    selectedShop?.services?.customerService?.unpaidOrderReachoutExperiment?.enabled,
-    selectedShop?.services?.customerService?.unpaidOrderReachoutExperiment?.holdoutPercent,
-    selectedShop?.services?.customerService?.reviewOptimization?.enabled,
-    selectedShop?.services?.customerService?.reviewOptimization?.badReviewReachout?.enabled,
-    selectedShop?.services?.customerService?.reviewOptimization?.badReviewReachout?.mode,
-    selectedShop?.services?.customerService?.reviewOptimization?.badReviewReachout?.stars,
-    selectedShop?.services?.customerService?.reviewOptimization?.badReviewReachout?.recentDays,
-    selectedShop?.services?.customerService?.reviewOptimization?.badReviewReachout?.maxAttempts,
-  ]);
-
-  useEffect(() => {
-    if (selectedShop) {
-      setEditAffiliateBusinessPrompt(selectedShop.services?.affiliateService?.businessPrompt ?? "");
-      const minExpectedSalesUnits =
-        selectedShop.services?.affiliateService?.decisionThresholds?.minExpectedSalesUnits;
-      setEditAffiliateMinExpectedSalesUnits(
-        typeof minExpectedSalesUnits === "number" ? String(minExpectedSalesUnits) : "",
-      );
-    }
-  }, [
-    selectedShop?.id,
-    selectedShop?.services?.affiliateService?.businessPrompt,
-    selectedShop?.services?.affiliateService?.decisionThresholds?.minExpectedSalesUnits,
-  ]);
 
   // ── Handlers ──
 
@@ -318,237 +180,6 @@ export const EcommercePage = observer(function EcommercePage() {
     }
   }
 
-  async function handleSaveBusinessPrompt() {
-    if (!selectedShopId) return;
-    setSavingSettings(true);
-    setUpgradePrompt(false);
-    try {
-      const shop = shops.find((s) => s.id === selectedShopId);
-      if (!shop) throw new Error(`Shop ${selectedShopId} not found`);
-      await shop.update({
-        services: { customerService: { businessPrompt: editBusinessPrompt } },
-      });
-    } catch (err) {
-      handleError(err, "ecommerce.updateFailed");
-    } finally {
-      setSavingSettings(false);
-    }
-  }
-
-  async function handleSaveReviewOptimizationSettings() {
-    if (!selectedShopId) return;
-    const trimmedStars = draftBadReviewReachoutStars.trim();
-    const parsedStars = Number(trimmedStars);
-    if (!Number.isInteger(parsedStars) || parsedStars < 1 || parsedStars > 3) {
-      showToast(t("ecommerce.shopDrawer.aiCS.reviewOptimizationInvalidStars"), "error");
-      return;
-    }
-
-    const trimmedRecentDays = draftBadReviewReachoutRecentDays.trim();
-    const parsedRecentDays = Number(trimmedRecentDays);
-    if (!Number.isInteger(parsedRecentDays) || parsedRecentDays < 1 || parsedRecentDays > 90) {
-      showToast(t("ecommerce.shopDrawer.aiCS.reviewOptimizationInvalidRecentDays"), "error");
-      return;
-    }
-
-    const maxAttempts = Number(draftBadReviewReachoutMaxAttempts);
-    if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 3) {
-      showToast(t("ecommerce.shopDrawer.aiCS.reviewOptimizationInvalidMaxAttempts"), "error");
-      return;
-    }
-
-    setSavingReviewOptimizationSettings(true);
-    setUpgradePrompt(false);
-    try {
-      const shop = shops.find((s) => s.id === selectedShopId);
-      if (!shop) throw new Error(`Shop ${selectedShopId} not found`);
-      await shop.update({
-        services: {
-          customerService: {
-            reviewOptimization: {
-              enabled: draftReviewOptimizationEnabled,
-              badReviewReachout: {
-                enabled: draftBadReviewReachoutEnabled,
-                mode: draftBadReviewReachoutMode,
-                stars: parsedStars,
-                recentDays: parsedRecentDays,
-                maxAttempts,
-              },
-            },
-          },
-        },
-      });
-      setDraftBadReviewReachoutStars(String(parsedStars));
-      setDraftBadReviewReachoutRecentDays(String(parsedRecentDays));
-      setDraftBadReviewReachoutMaxAttempts(String(maxAttempts));
-    } catch (err) {
-      handleError(err, "ecommerce.updateFailed");
-    } finally {
-      setSavingReviewOptimizationSettings(false);
-    }
-  }
-
-  async function handleSaveAffiliateBusinessPrompt() {
-    if (!selectedShopId) return;
-    setSavingAffiliateSettings(true);
-    setUpgradePrompt(false);
-    try {
-      const shop = shops.find((s) => s.id === selectedShopId);
-      if (!shop) throw new Error(`Shop ${selectedShopId} not found`);
-      await shop.update({
-        services: { affiliateService: { businessPrompt: editAffiliateBusinessPrompt } },
-      });
-    } catch (err) {
-      handleError(err, "ecommerce.updateFailed");
-    } finally {
-      setSavingAffiliateSettings(false);
-    }
-  }
-
-  async function handleSaveAffiliateDailyCreatorOutreachLimit(limit: number) {
-    if (!selectedShopId) throw new Error("Shop is not selected");
-    const shop = shops.find((candidate) => candidate.id === selectedShopId);
-    if (!shop) throw new Error(`Shop ${selectedShopId} not found`);
-    await shop.update({
-      services: { affiliateService: { campaignDailyCreatorOutreachLimit: limit } },
-    });
-  }
-
-  async function handleSaveAffiliateSamplePerformanceFollowUp(
-    input: AffiliateSamplePerformanceFollowUpInput,
-  ) {
-    if (!selectedShopId) throw new Error("Shop is not selected");
-    const shop = shops.find((candidate) => candidate.id === selectedShopId);
-    if (!shop) throw new Error(`Shop ${selectedShopId} not found`);
-    await shop.update({
-      services: { affiliateService: { samplePerformanceFollowUp: input } },
-    });
-  }
-
-  async function handleSaveAffiliateDecisionThresholds(
-    value = editAffiliateMinExpectedSalesUnits,
-    shopId = selectedShopId,
-  ) {
-    if (!shopId) return;
-    const shop = shops.find((s) => s.id === shopId);
-    if (!shop) return;
-    const currentMinExpectedSalesUnits =
-      shop.services?.affiliateService?.decisionThresholds?.minExpectedSalesUnits;
-    const currentValue =
-      typeof currentMinExpectedSalesUnits === "number" ? String(currentMinExpectedSalesUnits) : "";
-    if (value.trim() === currentValue) return;
-
-    const trimmed = value.trim();
-    if (trimmed === "") {
-      showToast(t("ecommerce.shopDrawer.affiliate.minExpectedSalesUnitsRequired"), "error");
-      return;
-    }
-    const parsed = Number(trimmed);
-    if (!Number.isFinite(parsed) || parsed < 0) {
-      showToast(t("ecommerce.shopDrawer.affiliate.invalidDecisionThreshold"), "error");
-      return;
-    }
-    const decisionThresholds = { minExpectedSalesUnits: parsed };
-
-    setSavingAffiliateSettings(true);
-    setUpgradePrompt(false);
-    try {
-      await shop.update({
-        services: {
-          affiliateService: {
-            decisionThresholds,
-          },
-        },
-      });
-    } catch (err) {
-      handleError(err, "ecommerce.updateFailed");
-    } finally {
-      setSavingAffiliateSettings(false);
-    }
-  }
-
-  async function handleRunProfileChange(profileId: string) {
-    if (!selectedShopId) return;
-    setSavingRunProfile(true);
-    setUpgradePrompt(false);
-    try {
-      const shop = shops.find((s) => s.id === selectedShopId);
-      if (!shop) throw new Error(`Shop ${selectedShopId} not found`);
-      await shop.update({
-        services: { customerService: { runProfileId: profileId } },
-      });
-    } catch (err) {
-      handleError(err, "ecommerce.updateFailed");
-    } finally {
-      setSavingRunProfile(false);
-    }
-  }
-
-  async function handleAffiliateRunProfileChange(profileId: string) {
-    if (!selectedShopId) return;
-    setSavingAffiliateRunProfile(true);
-    setUpgradePrompt(false);
-    try {
-      const shop = shops.find((s) => s.id === selectedShopId);
-      if (!shop) throw new Error(`Shop ${selectedShopId} not found`);
-      await shop.update({
-        services: { affiliateService: { runProfileId: profileId } },
-      });
-    } catch (err) {
-      handleError(err, "ecommerce.updateFailed");
-    } finally {
-      setSavingAffiliateRunProfile(false);
-    }
-  }
-
-  async function handleBindAffiliateDevice(shopId: string) {
-    if (!deviceBinding.myDeviceId) return;
-    const shop = shops.find((s) => s.id === shopId);
-    if (!shop) return;
-    const existingDeviceId = shop.services?.affiliateService?.deviceId;
-    if (existingDeviceId && existingDeviceId !== deviceBinding.myDeviceId) {
-      setAffiliateBindConflictShopId(shopId);
-      return;
-    }
-    setTogglingAffiliateBindShopId(shopId);
-    try {
-      await shop.bindAffiliateServiceToDevice(deviceBinding.myDeviceId);
-    } catch (err) {
-      handleError(err, "ecommerce.updateFailed");
-    } finally {
-      setTogglingAffiliateBindShopId(null);
-    }
-  }
-
-  async function handleForceBindAffiliateConfirmed() {
-    const shopId = affiliateBindConflictShopId;
-    setAffiliateBindConflictShopId(null);
-    if (!shopId || !deviceBinding.myDeviceId) return;
-    const shop = shops.find((s) => s.id === shopId);
-    if (!shop) return;
-    setTogglingAffiliateBindShopId(shopId);
-    try {
-      await shop.bindAffiliateServiceToDevice(deviceBinding.myDeviceId);
-    } catch (err) {
-      handleError(err, "ecommerce.updateFailed");
-    } finally {
-      setTogglingAffiliateBindShopId(null);
-    }
-  }
-
-  async function handleUnbindAffiliateDevice(shopId: string) {
-    const shop = shops.find((s) => s.id === shopId);
-    if (!shop) return;
-    setTogglingAffiliateBindShopId(shopId);
-    try {
-      await shop.unbindAffiliateServiceFromDevice();
-    } catch (err) {
-      handleError(err, "ecommerce.updateFailed");
-    } finally {
-      setTogglingAffiliateBindShopId(null);
-    }
-  }
-
   function openDrawer(shopId: string) {
     setSelectedShopId(shopId);
     setActiveTab("overview");
@@ -564,22 +195,6 @@ export const EcommercePage = observer(function EcommercePage() {
       setUpgradePrompt(false);
     }, 300);
   }
-
-  // ── Computed ──
-
-  const selectedRunProfileId = selectedShop?.services?.customerService?.runProfileId ?? "";
-  const selectedRunProfile = runProfiles.find((p) => p.id === selectedRunProfileId) ?? null;
-  const selectedAffiliateRunProfileId =
-    selectedShop?.services?.affiliateService?.runProfileId ?? "AFFILIATE_OPERATOR";
-  const selectedAffiliateRunProfile =
-    runProfiles.find((p) => p.id === selectedAffiliateRunProfileId) ?? null;
-
-  const runProfileOptions = runProfiles.map((p) => ({
-    value: p.id,
-    label: !p.userId
-      ? (t(`surfaces.systemNames.${p.name}`, { defaultValue: p.name }) as string)
-      : p.name,
-  }));
 
   // ── Render ──
 
@@ -664,76 +279,6 @@ export const EcommercePage = observer(function EcommercePage() {
         onTabChange={setActiveTab}
         upgradePrompt={upgradePrompt}
         warehouseMappingAvailable={warehouseMappingAvailable}
-        editBusinessPrompt={editBusinessPrompt}
-        onEditBusinessPrompt={setEditBusinessPrompt}
-        savingSettings={savingSettings}
-        onSaveBusinessPrompt={handleSaveBusinessPrompt}
-        selectedRunProfileId={selectedRunProfileId}
-        runProfileOptions={runProfileOptions}
-        selectedRunProfile={selectedRunProfile}
-        savingRunProfile={savingRunProfile}
-        onRunProfileChange={handleRunProfileChange}
-        draftUnpaidReachoutEnabled={draftUnpaidReachoutEnabled}
-        draftUnpaidReachoutStages={draftUnpaidReachoutStages}
-        draftUnpaidExperimentEnabled={draftUnpaidExperimentEnabled}
-        draftUnpaidHoldoutPercent={draftUnpaidHoldoutPercent}
-        onToggleUnpaidReachoutEnabled={(enabled) => {
-          setDraftUnpaidReachoutEnabled(enabled);
-          if (enabled && draftUnpaidReachoutStages.length === 0) {
-            const isMexico = selectedShop?.region === "MX";
-            setDraftUnpaidReachoutStages([
-              {
-                enabled: true,
-                delayMinutes: isMexico ? "1440" : "3",
-                messageTemplate: defaultUnpaidReachoutTemplate(selectedShop?.region),
-              },
-            ]);
-          }
-        }}
-        onDraftUnpaidReachoutStagesChange={setDraftUnpaidReachoutStages}
-        onDraftUnpaidExperimentEnabledChange={setDraftUnpaidExperimentEnabled}
-        onDraftUnpaidHoldoutPercentChange={setDraftUnpaidHoldoutPercent}
-        draftReviewOptimizationEnabled={draftReviewOptimizationEnabled}
-        draftBadReviewReachoutEnabled={draftBadReviewReachoutEnabled}
-        draftBadReviewReachoutMode={draftBadReviewReachoutMode}
-        draftBadReviewReachoutStars={draftBadReviewReachoutStars}
-        draftBadReviewReachoutRecentDays={draftBadReviewReachoutRecentDays}
-        draftBadReviewReachoutMaxAttempts={draftBadReviewReachoutMaxAttempts}
-        savingReviewOptimizationSettings={savingReviewOptimizationSettings}
-        onToggleReviewOptimizationEnabled={setDraftReviewOptimizationEnabled}
-        onToggleBadReviewReachoutEnabled={setDraftBadReviewReachoutEnabled}
-        onDraftBadReviewReachoutModeChange={setDraftBadReviewReachoutMode}
-        onDraftBadReviewReachoutStarsChange={setDraftBadReviewReachoutStars}
-        onDraftBadReviewReachoutRecentDaysChange={setDraftBadReviewReachoutRecentDays}
-        onDraftBadReviewReachoutMaxAttemptsChange={setDraftBadReviewReachoutMaxAttempts}
-        onSaveReviewOptimizationSettings={handleSaveReviewOptimizationSettings}
-        savingEscalation={escalation.savingEscalation}
-        draftEscalationChannel={escalation.draftEscalationChannel}
-        draftEscalationRecipient={escalation.draftEscalationRecipient}
-        escalationChannelSelectOptions={escalation.escalationChannelSelectOptions}
-        escalationRecipientOptions={escalation.escalationRecipientOptions}
-        onDraftEscalationChannelChange={escalation.handleDraftEscalationChannelChange}
-        onEscalationRecipientChange={escalation.handleEscalationRecipientChange}
-        myDeviceId={deviceBinding.myDeviceId}
-        togglingBindShopId={deviceBinding.togglingBindShopId}
-        onBindDevice={deviceBinding.handleBindDevice}
-        onUnbindDevice={deviceBinding.handleUnbindDevice}
-        selectedAffiliateRunProfileId={selectedAffiliateRunProfileId}
-        selectedAffiliateRunProfile={selectedAffiliateRunProfile}
-        savingAffiliateRunProfile={savingAffiliateRunProfile}
-        onAffiliateRunProfileChange={handleAffiliateRunProfileChange}
-        editAffiliateBusinessPrompt={editAffiliateBusinessPrompt}
-        onEditAffiliateBusinessPrompt={setEditAffiliateBusinessPrompt}
-        editAffiliateMinExpectedSalesUnits={editAffiliateMinExpectedSalesUnits}
-        onEditAffiliateMinExpectedSalesUnits={setEditAffiliateMinExpectedSalesUnits}
-        onCommitAffiliateMinExpectedSalesUnits={() => handleSaveAffiliateDecisionThresholds()}
-        savingAffiliateSettings={savingAffiliateSettings}
-        onSaveAffiliateBusinessPrompt={handleSaveAffiliateBusinessPrompt}
-        onSaveAffiliateDailyCreatorOutreachLimit={handleSaveAffiliateDailyCreatorOutreachLimit}
-        onSaveAffiliateSamplePerformanceFollowUp={handleSaveAffiliateSamplePerformanceFollowUp}
-        togglingAffiliateBindShopId={togglingAffiliateBindShopId}
-        onBindAffiliateDevice={handleBindAffiliateDevice}
-        onUnbindAffiliateDevice={handleUnbindAffiliateDevice}
       />
 
       {/* Delete Shop Confirm */}
@@ -745,27 +290,6 @@ export const EcommercePage = observer(function EcommercePage() {
         cancelLabel={t("common.cancel")}
         onConfirm={() => confirmDeleteShopId && handleDeleteShop(confirmDeleteShopId)}
         onCancel={() => setConfirmDeleteShopId(null)}
-      />
-
-      {/* Device Bind Conflict Confirm */}
-      <ConfirmDialog
-        isOpen={deviceBinding.bindConflictShopId !== null}
-        title={t("ecommerce.shopDrawer.aiCS.csBindConflictTitle")}
-        message={t("ecommerce.shopDrawer.aiCS.csBindConflict")}
-        confirmLabel={t("common.done")}
-        cancelLabel={t("common.cancel")}
-        onConfirm={deviceBinding.handleForceBindConfirmed}
-        onCancel={() => deviceBinding.setBindConflictShopId(null)}
-      />
-
-      <ConfirmDialog
-        isOpen={affiliateBindConflictShopId !== null}
-        title={t("ecommerce.shopDrawer.affiliate.bindConflictTitle")}
-        message={t("ecommerce.shopDrawer.affiliate.bindConflict")}
-        confirmLabel={t("common.done")}
-        cancelLabel={t("common.cancel")}
-        onConfirm={handleForceBindAffiliateConfirmed}
-        onCancel={() => setAffiliateBindConflictShopId(null)}
       />
     </TkPageFrame>
   );

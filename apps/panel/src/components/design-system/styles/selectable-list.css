@@ -1,4 +1,4 @@
-/* CSS ownership: Design System selectable list (TkSelectableList, TkSelectableListItem). */
+/* CSS ownership: Design System selectable list (TkSelectableList, TkSelectableListItem, TkSelectableListLabel). */
 
 .tk-v1-selectable-list {
   display: grid;
@@ -55,5 +55,14 @@
 .tk-v1-selectable-list-description {
   color: var(--tk-v1-fg-muted);
   font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-selectable-list-label {
+  margin: var(--tk-v1-space-4) 0 var(--tk-v1-space-1);
+  padding: 0 var(--tk-v1-space-3);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
   line-height: var(--tk-v1-line-supporting);
 }

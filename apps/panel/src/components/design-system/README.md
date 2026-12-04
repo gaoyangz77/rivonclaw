@@ -523,7 +523,9 @@ stack (master first) at 900px. The master slot brings its own surface and landma
 carries `aria-current="true"`. This is the navigation-list pattern, not a listbox: the rows swap a
 detail region instead of setting a form value, and each row stays a normal tab stop. A list
 whose rows each carry their own action (pick, open) is `TkItemList` / `TkItemListRow` (title,
-secondary line, trailing `action`), not a selectable list.
+secondary line, trailing `action`), not a selectable list. When one master list holds two kinds
+of entry, a `TkSelectableListLabel` names the second kind and a second `TkSelectableList` follows
+it.
 
 ### 6.12 Multi-line field
 

@@ -1755,11 +1755,11 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         }}
         onOpenSettings={() => {
           if (onNavigate) {
-            onNavigate("/ecommerce");
+            onNavigate("/commerce/customer-service/rules");
           } else {
             window.dispatchEvent(
               new CustomEvent("rivonclaw:open-route", {
-                detail: { path: "/ecommerce" },
+                detail: { path: "/commerce/customer-service/rules" },
               }),
             );
           }
