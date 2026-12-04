@@ -42,7 +42,7 @@ export const AFFILIATE_NO_ACTION_GATE_TRANSLATIONS = {
           NO_ACTION_NEEDED: "判定无需处理",
         },
         policyActionDescriptions: {
-          NO_ACTION_NEEDED: "Agent 判定无需处理并结束这条工作前，需要员工审批。",
+          NO_ACTION_NEEDED: "AI 判定无需处理并结束这条工作前，需要员工审批。",
         },
         policies: {
           creatorTagOnlyHint: "该动作不带活动和商品信息，因此只能按达人标签设置条件。",

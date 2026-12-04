@@ -3394,8 +3394,8 @@ export default {
         REVIEW_SAMPLE_APPLICATION: "审核样品申请",
       },
       policyActionDescriptions: {
-        MANAGE_CREATOR_TAG: "在 Agent 变更达人手动标签前需要审批。",
-        SEND_MESSAGE: "Agent 向达人发送消息前，需要员工审批。",
+        MANAGE_CREATOR_TAG: "AI 变更达人手动标签前，需要员工审批。",
+        SEND_MESSAGE: "AI 向达人发送消息前，需要员工审批。",
         REVIEW_SAMPLE_APPLICATION: "样品申请同意或拒绝前，需要员工审批。",
       },
       policies: {
