@@ -95,6 +95,13 @@ export interface TkHierarchicalNavProps {
   onChange: (id: string) => void;
   label: string;
   collapsed?: boolean;
+  /**
+   * Which edge of its row a flyout lines up with. "start" (default) opens level with the row's top
+   * and grows downward; "end" lines up with the row's bottom and grows upward. A list pinned to the
+   * bottom of a sidebar uses "end". Either way the flyout stays inside the viewport and scrolls
+   * inside itself when it is taller than the space (the popover clamps and caps it).
+   */
+  flyoutAlign?: "start" | "end";
   defaultOpenItemId?: string;
   hoverOpenDelay?: number;
   hoverCloseDelay?: number;
@@ -124,6 +131,7 @@ export function TkHierarchicalNav({
   onChange,
   label,
   collapsed = false,
+  flyoutAlign = "start",
   defaultOpenItemId,
   hoverOpenDelay = 140,
   hoverCloseDelay = 180,
@@ -367,7 +375,7 @@ export function TkHierarchicalNav({
             >
               <TkPopover
                 label={item.flyoutLabel ?? item.label}
-                placement="right-start"
+                placement={flyoutAlign === "end" ? "right-end" : "right-start"}
                 open={isOpen}
                 onOpenChange={(nextOpen) => {
                   if (nextOpen) setOpenItemId(item.id);
@@ -405,7 +413,7 @@ export function TkHierarchicalNav({
                       {item.icon}
                     </span>
                     <span className="tk-v1-hierarchical-nav-label" aria-hidden="true">
-                      {item.label}
+                      <span className="tk-v1-hierarchical-nav-name">{item.label}</span>
                       {currentChild && (
                         <span className="tk-v1-hierarchical-nav-location">
                           {LOCATION_SEPARATOR}

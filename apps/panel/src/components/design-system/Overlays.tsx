@@ -330,10 +330,17 @@ export function TkPopover({
     const frame = requestAnimationFrame(updatePosition);
     window.addEventListener("resize", updatePosition);
     window.addEventListener("scroll", updatePosition, true);
+    // Content that grows or shrinks while open (a disclosed list) moves the clamped position too.
+    const observer =
+      typeof ResizeObserver === "undefined" || !panelRef.current
+        ? undefined
+        : new ResizeObserver(updatePosition);
+    if (observer && panelRef.current) observer.observe(panelRef.current);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
+      observer?.disconnect();
     };
   }, [isOpen, updatePosition]);
 

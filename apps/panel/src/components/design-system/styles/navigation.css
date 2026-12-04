@@ -264,10 +264,24 @@
   transform: translateX(2px);
 }
 
-/* "Group · Page": where the open page sits, quieter than the group's own name. */
+/* "Group · Page": the group's name stays whole and the page part gives way first, down to nothing. */
+.tk-v1-hierarchical-nav-label:has(.tk-v1-hierarchical-nav-location) {
+  display: flex;
+  min-width: 0;
+}
+
+.tk-v1-hierarchical-nav-name {
+  flex: none;
+}
+
 .tk-v1-hierarchical-nav-location {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
   color: var(--tk-v1-fg-muted);
   font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: pre;
 }
 
 .tk-v1-hierarchical-nav-collapsed .tk-v1-hierarchical-nav-trigger {

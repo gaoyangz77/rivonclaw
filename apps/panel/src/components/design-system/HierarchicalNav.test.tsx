@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import {
   TkHierarchicalNav,
   type TkHierarchicalNavAction,
@@ -406,3 +406,96 @@ describe("TkHierarchicalNav entries that are not destinations (ADR-140)", () => 
     );
   });
 });
+
+describe("TkHierarchicalNav flyout placement and fit (ADR-140)", () => {
+  const ANCHOR = { top: 760, bottom: 796, left: 0, right: 200, width: 200, height: 36, x: 0, y: 760 };
+  let panelHeight = 300;
+  let resizeCallback: (() => void) | undefined;
+
+  beforeEach(() => {
+    vi.stubGlobal("innerHeight", 860);
+    vi.stubGlobal("innerWidth", 1360);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains("tk-v1-popover")) {
+        return { ...ANCHOR, top: 0, bottom: panelHeight, left: 0, right: 284, width: 284, height: panelHeight } as DOMRect;
+      }
+      return ANCHOR as DOMRect;
+    });
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resizeCallback = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    resizeCallback = undefined;
+    panelHeight = 300;
+  });
+
+  const ITEMS_FOR_PLACEMENT: readonly TkHierarchicalNavItem[] = [
+    {
+      id: "account",
+      label: "账号",
+      flyoutLabel: "账号二级导航",
+      children: [
+        { id: "/a", href: "/a", label: "页面" },
+        {
+          type: "choice",
+          id: "language",
+          label: "语言",
+          options: [{ id: "en", label: "English" }],
+          onSelect: () => {},
+        },
+      ],
+    },
+  ];
+
+  function flyoutTop(align?: "start" | "end") {
+    render(
+      <TkHierarchicalNav items={ITEMS_FOR_PLACEMENT} value="/x" onChange={() => {}} label="底部导航" flyoutAlign={align} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "账号" }));
+    return screen.getByRole("navigation", { name: "账号二级导航" });
+  }
+
+  it("lines a flyout up with the row's top by default and with its bottom edge when aligned to the end", () => {
+    expect(flyoutTop().style.top).toBe("552px"); // top of the row would overflow; clamped into the window
+    cleanup();
+    expect(flyoutTop("end").style.top).toBe("496px"); // row bottom 796 minus the flyout's 300
+  });
+
+  it("keeps a flyout taller than the window inside it, to be scrolled within itself", () => {
+    panelHeight = 2000;
+    const flyout = flyoutTop("end");
+    expect(flyout.style.top).toBe("8px");
+    // The stylesheet caps its height at the window and scrolls it (`.tk-v1-nav-flyout`).
+    expect(flyout.classList.contains("tk-v1-nav-flyout")).toBe(true);
+  });
+
+  it("places the flyout again when its content grows, as when a choice opens its options", () => {
+    const flyout = flyoutTop("end");
+    expect(flyout.style.top).toBe("496px");
+    panelHeight = 480;
+    act(() => resizeCallback?.());
+    expect(flyout.style.top).toBe("316px");
+  });
+});
+
+describe("TkHierarchicalNav current-location row", () => {
+  it("keeps the group's name and the page part in separate parts, so the page part gives way first", () => {
+    render(<TkHierarchicalNav items={ITEMS} value="workbench" onChange={() => {}} label="主导航" />);
+    const row = screen.getByRole("button", { name: "达人联盟 · 工作台" });
+    expect(row.querySelector(".tk-v1-hierarchical-nav-name")?.textContent).toBe("达人联盟");
+    expect(row.querySelector(".tk-v1-hierarchical-nav-location")?.textContent).toBe(" · 工作台");
+    // The full text is in the accessible name and the title whatever the CSS truncates.
+    expect(row.getAttribute("title")).toBe("达人联盟 · 工作台");
+  });
+});
+

@@ -269,6 +269,7 @@ export const Layout = observer(function Layout({
                 label={t("nav.pinnedNavigation")}
                 collapsed={collapsed}
                 className="sidebar-bottom-navigation"
+                flyoutAlign="end"
               />
             )}
             {hostSupports("office") && (

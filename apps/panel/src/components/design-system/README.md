@@ -391,6 +391,11 @@ actions.
   The parent still receives only the visual active-path signal, never `aria-current`.
 - A flyout that holds anything besides destinations is one column; the two-column grid is only for
   six or more destinations and nothing else.
+- A flyout never leaves the viewport: the popover clamps it, caps its height at the window (it
+  scrolls inside itself, and a focused entry scrolls into view), and re-places it when its content
+  grows. `flyoutAlign="end"` lines it up with its row's bottom edge so it grows upward; a list
+  pinned to the bottom of the sidebar sets it.
+- In the "Group · Page" row the group name stays whole and the page part truncates first.
 - Placement (which entries sit in the scrolling list and which are pinned to the bottom) is not
   the component's concern: the shell renders one `TkHierarchicalNav` per list, each its own
   `navigation` landmark with its own `label`.
