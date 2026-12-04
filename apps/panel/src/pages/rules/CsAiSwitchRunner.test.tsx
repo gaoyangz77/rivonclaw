@@ -262,14 +262,23 @@ describe("the runner for the shops whose AI is on", () => {
     expect(screen.queryByText(/but no computer is running it yet/)).toBeNull();
   });
 
-  it("saving the account setting on starts the AI of the shops that have none", async () => {
-    backend.shops = [shop("a"), shop("b", { device: "x", executor: "DESKTOP" })];
+  it("saving the account setting on starts the AI of the following shops that have none, and leaves own-value shops alone", async () => {
+    backend.account = { enabled: false, releaseChatAssignment: false };
+    backend.shops = [
+      shop("a", { mode: "INHERIT", enabled: false }),
+      shop("b", { mode: "INHERIT", enabled: false, device: "x", executor: "DESKTOP" }),
+      // Keeps its own value: on, with no runner. Its seller may have taken the runner away on purpose.
+      shop("c"),
+    ];
     await renderSection();
-    fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
-    fireEvent.click(screen.getByRole("button", { name: "Create account setting" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "AI Customer Service" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await screen.findByText("Account setting saved. Shops that follow it will be updated shortly.");
     await waitFor(() => expect(find("a").executor).toBe("DESKTOP"));
     expect(calls(UPDATE_SHOP_MUTATION).map((call) => call.id)).toEqual(["a"]);
+    expect(find("c").executor).toBe("NONE");
+    // The standing note still offers to start it.
+    expect(screen.getByText("1 shops have their AI on, but no computer is running it yet.")).toBeTruthy();
   });
 
   it("on the web uses the cloud words and hands the shops to the cloud runner", async () => {

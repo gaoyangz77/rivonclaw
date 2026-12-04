@@ -119,20 +119,29 @@ export function useSettingGroup<TValue>(
   const hasPending = tally.pending > 0;
   const refresh = useRefreshRules();
   const runner = useAiRunner(descriptor);
-  const { runForMissing, runForShops } = runner;
+  const { runForShops } = runner;
 
   /**
    * After a change that can leave shops with their AI on and nothing to run it (the account setting
-   * saved on, adopt, align, follow): start a runner for them, while the account setting is on.
-   * Failures are shown by the runner's own report, not as a failure of the operation.
+   * saved on, adopt, align, follow): start a runner for the shops that follow the account setting,
+   * while it is on. A shop that keeps its own value is left alone: its seller may have taken the
+   * runner away on purpose, and the standing note offers to start it. Failures are shown by the
+   * runner's own report, not as a failure of the operation.
    */
   const startRunnersWhileAccountOn = useCallback(async () => {
     const aiService = descriptor.aiService;
     if (!aiService) return;
     const current = descriptor.readAccountSetting(entityStore.shopSettingDefaults);
     if (!current || !aiService.isOn(current.value)) return;
-    await runForMissing();
-  }, [descriptor, entityStore, runForMissing]);
+    const following = new Set(
+      entityStore.shops
+        .filter((shop) => shop.settingSource(descriptor.group).mode === GQL.ShopSettingSourceMode.Inherit)
+        .map((shop) => shop.id),
+    );
+    await runForShops(
+      shopIdsWithAiButNoRunner(entityStore.shops, aiService.service).filter((id) => following.has(id)),
+    );
+  }, [descriptor, entityStore, runForShops]);
 
   // Following shops take a changed default in the background. Re-read until none is waiting;
   // the timer holds the store and a flag, never a node.

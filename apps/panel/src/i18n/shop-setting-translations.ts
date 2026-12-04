@@ -370,7 +370,7 @@ const zh: ShopSettingTranslations = {
     adopt: {
       title: "用某家店铺现在的设置",
       description:
-        "选择要作为账号设置的店铺。设置完全相同的店铺会自动改为沿用,所有店铺现有的内容都不会改变。",
+        "选择要作为账号设置的店铺。设置完全相同的店铺会自动改为沿用，所有店铺现有的内容都不会改变。",
       search: "搜索店铺",
       noCandidates: "还没有店铺有可用的设置。",
       noMatch: "没有匹配的店铺。",
@@ -452,12 +452,12 @@ const zh: ShopSettingTranslations = {
     customerServiceRules: {
       welcomeTitle: "客服规则",
       welcomeBody:
-        "在这里为整个账号统一设置 AI 遵循的规则。店铺直接沿用,您只需管理与账号设置不同的店铺。",
+        "在这里为整个账号统一设置 AI 遵循的规则。店铺直接沿用，你只需管理与账号设置不同的店铺。",
       accountTitle: "账号设置",
       accountBody: "在这里写业务提示词，或者从一家已经调好的店铺开始；提示词完全相同的店铺会自动沿用。",
       exceptionsTitle: "有例外的店铺",
       exceptionsBody:
-        "使用自己的提示词,或在账号设置后面追加内容的店铺会列在这里。您可以把某家店铺改成沿用、追加或使用自己的。",
+        "使用自己的提示词，或在账号设置后面追加内容的店铺会列在这里。你可以把某家店铺改成沿用、追加或使用自己的。",
     },
   },
 };
