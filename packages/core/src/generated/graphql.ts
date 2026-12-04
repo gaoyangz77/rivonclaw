@@ -5322,7 +5322,7 @@ export interface AffiliateServiceSettings {
   decisionThresholds?: Maybe<AffiliateDecisionThresholds>;
   /** Device ID of the desktop instance handling affiliate inbound signals for this shop. Empty or null means no device assigned. */
   deviceId?: Maybe<Scalars["String"]["output"]>;
-  /** Whether affiliate creator-management inbound automation is enabled for this shop. */
+  /** AI Affiliate on or off for this shop. Affiliate data and manual handling are available for every authorized shop whatever this says; it only decides whether the AI works the shop's creators. */
   enabled: Scalars["Boolean"]["output"];
   /** Who runs this shop's Affiliate service: the backend runner, a Desktop device, or nobody. Derived from deviceId. */
   executor: ServiceExecutor;
@@ -5342,7 +5342,7 @@ export interface AffiliateServiceSettingsInput {
   decisionThresholds?: InputMaybe<AffiliateDecisionThresholdsInput>;
   /** Device ID of the desktop instance handling affiliate inbound signals. Omit or pass null to keep, empty string to clear. */
   deviceId?: InputMaybe<Scalars["String"]["input"]>;
-  /** Affiliate service enabled flag. Omit or pass null to keep, true/false to set. */
+  /** AI Affiliate flag. Omit or pass null to keep, true/false to set. */
   enabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** RunProfile ID for affiliate sessions. Omit or pass null to keep, empty string to clear. */
   runProfileId?: InputMaybe<Scalars["String"]["input"]>;
@@ -6149,7 +6149,7 @@ export interface AgentCsSettingsInput {
   csProviderOverride?: InputMaybe<Scalars["String"]["input"]>;
   /** Delivery-failure reminders flag, same rules as pickupReminderEnabled. */
   deliveryFailureReminderEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
-  /** CS enabled flag. When selected by updateMask, requires true/false. Otherwise unchanged. */
+  /** AI Customer Service flag. When selected by updateMask, requires true/false. Otherwise unchanged. */
   enabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Existing escalation channel ID. When selected by updateMask, null or empty string clears it. Clear both channel/recipient to remove the full route. */
   escalationChannelId?: InputMaybe<Scalars["String"]["input"]>;
@@ -9414,6 +9414,7 @@ export interface CustomerServiceSettings {
   csProviderOverride?: Maybe<Scalars["String"]["output"]>;
   /** Whether CS sends one reminder per delivery-failure episode for eligible in-transit orders. */
   deliveryFailureReminderEnabled: Scalars["Boolean"]["output"];
+  /** AI Customer Service on or off for this shop. Conversations and manual replies are available for every authorized shop whatever this says; it only decides whether the AI handles them. */
   enabled: Scalars["Boolean"]["output"];
   /** Channel ID for escalation messages. Null = not configured. */
   escalationChannelId?: Maybe<Scalars["String"]["output"]>;
@@ -9448,7 +9449,7 @@ export interface CustomerServiceSettingsInput {
   csProviderOverride?: InputMaybe<Scalars["String"]["input"]>;
   /** Delivery-failure reminders flag, same rules as pickupReminderEnabled. */
   deliveryFailureReminderEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
-  /** CS enabled flag. When selected by updateMask, requires true/false. Otherwise unchanged. */
+  /** AI Customer Service flag. When selected by updateMask, requires true/false. Otherwise unchanged. */
   enabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Existing escalation channel ID. When selected by updateMask, null or empty string clears it. Clear both channel/recipient to remove the full route. */
   escalationChannelId?: InputMaybe<Scalars["String"]["input"]>;
@@ -9462,6 +9463,8 @@ export interface CustomerServiceSettingsInput {
   messageAutoTranslation?: InputMaybe<CustomerServiceMessageAutoTranslation>;
   /** Pickup reminders flag. When selected by updateMask, requires true/false. Otherwise unchanged. */
   pickupReminderEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Only read together with `enabled: false`. When true, also tells TikTok to stop assigning chats to the owner account (can_accept_chat=false); by default turning AI Customer Service off leaves the TikTok setting as it is. Not stored. */
+  releaseChatAssignment?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Review optimization settings. Omit or pass null to keep. */
   reviewOptimization?: InputMaybe<ReviewOptimizationSettingsInput>;
   /** Existing RunProfile ID for CS; selects a profile without editing permissions. When masked, must be non-empty. Use CUSTOMER_SERVICE to restore the standard profile. */
@@ -18930,10 +18933,14 @@ export interface SetProductKnowledgePayload {
 
 /** Sets the account default of one group. Carry exactly the field that belongs to `group`; every other field must be omitted. */
 export interface SetShopSettingDefaultInput {
+  /** AFFILIATE_AI_ENABLED */
+  affiliateAiEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** AFFILIATE_BUSINESS_PROMPT */
   affiliateBusinessPrompt?: InputMaybe<Scalars["String"]["input"]>;
   /** CS_BAD_REVIEW_FOLLOW_UP. Omitted nested fields take the shop defaults. */
   badReviewFollowUp?: InputMaybe<ReviewOptimizationSettingsInput>;
+  /** CS_AI_ENABLED */
+  csAiEnabled?: InputMaybe<ShopSettingCsAiEnabledInput>;
   /** CS_BUSINESS_PROMPT */
   csBusinessPrompt?: InputMaybe<Scalars["String"]["input"]>;
   /** AFFILIATE_DAILY_OUTREACH_LIMIT. Valid range 1-20000. */
@@ -19087,6 +19094,13 @@ export interface ShopServiceConfigInput {
   wms?: InputMaybe<WmsSettingsInput>;
 }
 
+export interface ShopSettingAffiliateAiEnabledDefault {
+  /** Bumped by one on every change of the value. */
+  revision: Scalars["Int"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+  value: Scalars["Boolean"]["output"];
+}
+
 /** Why the account default could not be written into a shop. */
 export const ShopSettingApplyFailureCode = {
   ApplyFailed: "APPLY_FAILED",
@@ -19100,6 +19114,24 @@ export interface ShopSettingBadReviewFollowUpDefault {
   revision: Scalars["Int"]["output"];
   updatedAt: Scalars["DateTimeISO"]["output"];
   value: ReviewOptimizationSettings;
+}
+
+/** AI Customer Service on or off. releaseChatAssignment only matters when it is off: also stop TikTok assigning chats to the owner account. */
+export interface ShopSettingCsAiEnabled {
+  enabled: Scalars["Boolean"]["output"];
+  releaseChatAssignment: Scalars["Boolean"]["output"];
+}
+
+export interface ShopSettingCsAiEnabledDefault {
+  /** Bumped by one on every change of the value. */
+  revision: Scalars["Int"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+  value: ShopSettingCsAiEnabled;
+}
+
+export interface ShopSettingCsAiEnabledInput {
+  enabled: Scalars["Boolean"]["input"];
+  releaseChatAssignment: Scalars["Boolean"]["input"];
 }
 
 export interface ShopSettingDailyOutreachLimitDefault {
@@ -19118,10 +19150,12 @@ export interface ShopSettingDecisionThresholdsDefault {
 
 /** The account's default of each setting group (ADR-139). A group without a default is null. A following shop is pending while its applied revision differs from the group's revision. */
 export interface ShopSettingDefaults {
+  affiliateAiEnabled?: Maybe<ShopSettingAffiliateAiEnabledDefault>;
   affiliateBusinessPrompt?: Maybe<ShopSettingTextDefault>;
   affiliateDailyOutreachLimit?: Maybe<ShopSettingDailyOutreachLimitDefault>;
   affiliateDecisionThresholds?: Maybe<ShopSettingDecisionThresholdsDefault>;
   affiliateSamplePerformanceFollowUp?: Maybe<ShopSettingSamplePerformanceFollowUpDefault>;
+  csAiEnabled?: Maybe<ShopSettingCsAiEnabledDefault>;
   csBadReviewFollowUp?: Maybe<ShopSettingBadReviewFollowUpDefault>;
   csBusinessPrompt?: Maybe<ShopSettingTextDefault>;
   csEscalationRoute?: Maybe<ShopSettingEscalationRouteDefault>;
@@ -19149,10 +19183,12 @@ export interface ShopSettingEscalationRouteInput {
 
 /** A setting a seller edits as one thing and that can follow the account default instead of being kept per shop (ADR-139). */
 export const ShopSettingGroup = {
+  AffiliateAiEnabled: "AFFILIATE_AI_ENABLED",
   AffiliateBusinessPrompt: "AFFILIATE_BUSINESS_PROMPT",
   AffiliateDailyOutreachLimit: "AFFILIATE_DAILY_OUTREACH_LIMIT",
   AffiliateDecisionThresholds: "AFFILIATE_DECISION_THRESHOLDS",
   AffiliateSamplePerformanceFollowUp: "AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP",
+  CsAiEnabled: "CS_AI_ENABLED",
   CsBadReviewFollowUp: "CS_BAD_REVIEW_FOLLOW_UP",
   CsBusinessPrompt: "CS_BUSINESS_PROMPT",
   CsEscalationRoute: "CS_ESCALATION_ROUTE",
@@ -21031,7 +21067,7 @@ export interface WmsInventoryGoodCoveragePayload {
 
 /** Warehouse management system settings per shop (user-configurable) */
 export interface WmsSettings {
-  /** Whether WMS/inventory management is enabled for this shop. */
+  /** Deprecated (ADR-141): no backend reader; the warehouse mapping shows when the account has a WMS connection and the plan feature. Whether WMS/inventory management is enabled for this shop. */
   enabled: Scalars["Boolean"]["output"];
 }
 
