@@ -26,27 +26,35 @@ const ANSWERS = {
 };
 
 describe("SidebarCountsModel", () => {
-  it("reads each count, and the manual workbench is its conversations plus its open samples", async () => {
+  it("reads each count, and the workbench keeps one number per counted tab", async () => {
     const store = SidebarCountsModel.create({}, { apolloClient: clientAnswering(ANSWERS) });
     const failures = await store.refresh([
       "csConversations",
       "afterSales",
       "badReviews",
-      "affiliateManualWorkbench",
-      "affiliateAgentWorkbench",
+      "affiliateWorkbenchSamples",
+      "affiliateWorkbenchMessages",
+      "affiliateWorkbenchEscalations",
     ]);
     expect(failures).toEqual([]);
     expect(store.count("csConversations")).toBe(5);
     expect(store.count("afterSales")).toBe(3);
     expect(store.count("badReviews")).toBe(7);
-    expect(store.count("affiliateManualWorkbench")).toBe(10);
-    expect(store.count("affiliateAgentWorkbench")).toBe(2);
+    expect(store.count("affiliateWorkbenchSamples")).toBe(6);
+    expect(store.count("affiliateWorkbenchMessages")).toBe(4);
+    expect(store.count("affiliateWorkbenchEscalations")).toBe(2);
   });
 
   it("asks only for what the pages count in their default view, one row at most", async () => {
     const client = clientAnswering(ANSWERS);
     const store = SidebarCountsModel.create({}, { apolloClient: client });
-    await store.refresh(["afterSales", "badReviews", "affiliateAgentWorkbench", "affiliateManualWorkbench"]);
+    await store.refresh([
+      "afterSales",
+      "badReviews",
+      "affiliateWorkbenchEscalations",
+      "affiliateWorkbenchMessages",
+      "affiliateWorkbenchSamples",
+    ]);
     const variablesOf = (operation: string) =>
       client.query.mock.calls.find(([call]) => call.query.definitions[0]!.name!.value === operation)![0].variables;
     expect(variablesOf("SidebarAfterSaleToReviewCount")).toEqual({ input: { view: "TO_REVIEW", limit: 1 } });

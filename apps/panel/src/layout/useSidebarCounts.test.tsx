@@ -32,8 +32,9 @@ const ALL: SidebarFetchedCountKey[] = [
   "csConversations",
   "afterSales",
   "badReviews",
-  "affiliateManualWorkbench",
-  "affiliateAgentWorkbench",
+  "affiliateWorkbenchSamples",
+  "affiliateWorkbenchMessages",
+  "affiliateWorkbenchEscalations",
 ];
 
 function emit(event: HostEventName) {
@@ -89,7 +90,20 @@ describe("useSidebarCounts", () => {
     expect(harness.refresh).not.toHaveBeenCalled();
     act(() => void vi.advanceTimersByTime(600));
     expect(harness.refresh).toHaveBeenCalledTimes(1);
-    expect(harness.refresh.mock.calls[0]![0].sort()).toEqual(["affiliateAgentWorkbench", "csConversations"]);
+    expect(harness.refresh.mock.calls[0]![0].sort()).toEqual(["affiliateWorkbenchEscalations", "csConversations"]);
+  });
+
+  it("re-reads the samples and messages counts together when the workbench changes", () => {
+    renderHook(() => useSidebarCounts(ALL, "u1"));
+    act(() => void vi.advanceTimersByTime(600));
+    harness.refresh.mockClear();
+
+    act(() => emit("affiliate-workbench-changed"));
+    act(() => void vi.advanceTimersByTime(600));
+    expect(harness.refresh.mock.calls[0]![0].sort()).toEqual([
+      "affiliateWorkbenchMessages",
+      "affiliateWorkbenchSamples",
+    ]);
   });
 
   it("does not subscribe for counts the viewer does not have", () => {

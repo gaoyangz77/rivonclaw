@@ -17,6 +17,7 @@ export const AFFILIATE_STRUCTURE_TRANSLATIONS = {
           label: "Creator list views",
           creators: "Creators",
           protections: "Protected list",
+          platform: "Platform collaborations",
         },
       },
       affiliateRules: {
@@ -63,6 +64,7 @@ export const AFFILIATE_STRUCTURE_TRANSLATIONS = {
           label: "达人列表视图",
           creators: "达人",
           protections: "保护名单",
+          platform: "平台合作",
         },
       },
       affiliateRules: {
@@ -105,6 +107,7 @@ export const AFFILIATE_STRUCTURE_TRANSLATIONS = {
           label: "Ansichten der Creator-Liste",
           creators: "Creator",
           protections: "Schutzliste",
+          platform: "Plattformkooperationen",
         },
       },
       affiliateRules: {
@@ -151,6 +154,7 @@ export const AFFILIATE_STRUCTURE_TRANSLATIONS = {
           label: "Vistas de la lista de creadores",
           creators: "Creadores",
           protections: "Lista protegida",
+          platform: "Colaboraciones de plataforma",
         },
       },
       affiliateRules: {
@@ -197,6 +201,7 @@ export const AFFILIATE_STRUCTURE_TRANSLATIONS = {
           label: "Vues de la liste des créateurs",
           creators: "Créateurs",
           protections: "Liste protégée",
+          platform: "Collaborations de plateforme",
         },
       },
       affiliateRules: {
@@ -243,6 +248,7 @@ export const AFFILIATE_STRUCTURE_TRANSLATIONS = {
           label: "Tampilan daftar kreator",
           creators: "Kreator",
           protections: "Daftar terlindungi",
+          platform: "Kolaborasi platform",
         },
       },
       affiliateRules: {
@@ -289,6 +295,7 @@ export const AFFILIATE_STRUCTURE_TRANSLATIONS = {
           label: "Viste dell'elenco creator",
           creators: "Creator",
           protections: "Elenco protetto",
+          platform: "Collaborazioni della piattaforma",
         },
       },
       affiliateRules: {
@@ -335,6 +342,7 @@ export const AFFILIATE_STRUCTURE_TRANSLATIONS = {
           label: "มุมมองรายการครีเอเตอร์",
           creators: "ครีเอเตอร์",
           protections: "รายชื่อที่ปกป้อง",
+          platform: "ความร่วมมือบนแพลตฟอร์ม",
         },
       },
       affiliateRules: {

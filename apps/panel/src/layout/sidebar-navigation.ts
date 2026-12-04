@@ -6,7 +6,12 @@ import type {
   TkHierarchicalNavItem,
 } from "../components/design-system/index.js";
 import { resolveNavLabelKey } from "../lib/nav-label.js";
-import { SIDEBAR_COUNT_TONES, type SidebarCounts } from "../lib/sidebar-counts.js";
+import {
+  routeCountKeys,
+  routeCountTotal,
+  SIDEBAR_COUNT_TONES,
+  type SidebarCounts,
+} from "../lib/sidebar-counts.js";
 import type { RouteEntry } from "../routes.js";
 
 const NAV_GROUP_ID_PREFIX = "nav-group:";
@@ -114,9 +119,10 @@ export function buildSidebarNavigationItems(
 
   /** A route's own count, or `undefined` while there is nothing to show. */
   function routeBadge(route: RouteEntry): TkHierarchicalNavBadge | undefined {
-    const count = route.navCount ? counts?.[route.navCount] : undefined;
-    if (!route.navCount || !count || count <= 0) return undefined;
-    const tone = SIDEBAR_COUNT_TONES[route.navCount];
+    const count = routeCountTotal(route.navCount, counts);
+    const [firstKey] = routeCountKeys(route.navCount);
+    if (!firstKey || !count || count <= 0) return undefined;
+    const tone = SIDEBAR_COUNT_TONES[firstKey];
     return { count, tone, label: getCountLabel(count, tone) };
   }
 

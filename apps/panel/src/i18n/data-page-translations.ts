@@ -22,12 +22,12 @@ const labels = (
 });
 
 export const DATA_PAGE_TRANSLATIONS = {
-  en: labels("Data", "Data views", "Unpaid reachout"),
-  zh: labels("数据", "数据视图", "催付"),
-  de: labels("Daten", "Datenansichten", "Zahlungserinnerung"),
-  es: labels("Datos", "Vistas de datos", "Recordatorio de pago"),
-  fr: labels("Données", "Vues de données", "Relance de paiement"),
-  id: labels("Data", "Tampilan data", "Pengingat pembayaran"),
-  it: labels("Dati", "Viste dei dati", "Sollecito di pagamento"),
-  th: labels("ข้อมูล", "มุมมองข้อมูล", "เตือนชำระเงิน"),
+  en: labels("Analytics", "Data views", "Unpaid reachout"),
+  zh: labels("数据分析", "数据视图", "催付"),
+  de: labels("Analysen", "Datenansichten", "Zahlungserinnerung"),
+  es: labels("Análisis", "Vistas de datos", "Recordatorio de pago"),
+  fr: labels("Analyses", "Vues de données", "Relance de paiement"),
+  id: labels("Analitik", "Tampilan data", "Pengingat pembayaran"),
+  it: labels("Analisi", "Viste dei dati", "Sollecito di pagamento"),
+  th: labels("การวิเคราะห์", "มุมมองข้อมูล", "เตือนชำระเงิน"),
 } as const satisfies Record<SupportedLanguageCode, DataPageTranslations>;

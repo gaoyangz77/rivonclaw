@@ -126,7 +126,6 @@ export default {
     customerServiceExperiments: "Eksperimen pengingat pembayaran",
     affiliateManagement: "Kreator",
     affiliateIntelligence: "Intelijen Afiliasi",
-    affiliateNeedsAttention: "Ruang kerja",
     affiliateCreators: "Kreator kerja sama",
     affiliateInProgress: "Sedang berjalan",
     affiliatePolicies: "Kebijakan Persetujuan",
@@ -2683,9 +2682,10 @@ export default {
     affiliateWorkspace: {
       workbench: {
         title: "Ruang kerja",
-        subtitle: "Kelola pekerjaan Agent, permohonan sampel, dan pesan kreator.",
+        subtitle:
+          "Semua urusan kreator yang menunggu orang: permohonan sampel, pesan kreator, dan hal yang diserahkan Agent untuk ditinjau dan diputuskan.",
         tabs: {
-          pendingAgent: "Menunggu ulasan",
+          pendingAgent: "Tindakan Agent untuk ditinjau",
           allAgent: "Semua pekerjaan Agent",
           samples: "Permohonan sampel",
           messages: "Pesan kreator",

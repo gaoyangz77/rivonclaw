@@ -28,10 +28,10 @@ function translation(values: readonly string[]) {
 export const AFFILIATE_CAMPAIGN_INVITATION_TRANSLATIONS = {
   zh: translation([
     "发送定邀",
-    "选择推广计划作为配置模板。将单独向当前达人创建定邀并通过 TikTok 发送卡片，不计入原计划数据；会占用店铺平台定邀额度。",
-    "选择推广计划",
-    "搜索推广计划",
-    "此店铺暂无推广计划。",
+    "选择定邀计划作为配置模板。将单独向当前达人创建定邀并通过 TikTok 发送卡片，不计入原计划数据；会占用店铺平台定邀额度。",
+    "选择定邀计划",
+    "搜索定邀计划",
+    "此店铺暂无定邀计划。",
     "{{count}} 个商品 · 有效期 {{days}} 天",
     "普通佣金 {{rate}}% · Shop Ads 佣金 {{ads}}%",
     "免费样品免审批",

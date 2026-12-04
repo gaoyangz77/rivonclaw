@@ -101,12 +101,12 @@ function setup(
 async function chooseTemplate() {
   fireEvent.click(await screen.findByRole("button", { name: "发送定邀" }));
   await waitFor(() =>
-    expect(screen.getByRole("button", { name: "选择推广计划" }).hasAttribute("disabled")).toBe(
+    expect(screen.getByRole("button", { name: "选择定邀计划" }).hasAttribute("disabled")).toBe(
       false,
     ),
   );
-  fireEvent.click(screen.getByRole("button", { name: "选择推广计划" }));
-  fireEvent.change(screen.getByPlaceholderText("搜索推广计划"), { target: { value: "Windboss" } });
+  fireEvent.click(screen.getByRole("button", { name: "选择定邀计划" }));
+  fireEvent.change(screen.getByPlaceholderText("搜索定邀计划"), { target: { value: "Windboss" } });
   fireEvent.click(screen.getByText("Windboss invitation"));
 }
 it("uses one availability/template query and sends one separate invitation even on a double click", async () => {

@@ -127,7 +127,6 @@ export default {
     customerServiceExperiments: "Esperimenti di sollecito pagamento",
     affiliateManagement: "Creator",
     affiliateIntelligence: "Intelligence affiliate",
-    affiliateNeedsAttention: "Area di lavoro",
     affiliateCreators: "Creator collaboratori",
     affiliateInProgress: "In corso",
     affiliatePolicies: "Policy di approvazione",
@@ -2710,9 +2709,10 @@ export default {
     affiliateWorkspace: {
       workbench: {
         title: "Area di lavoro",
-        subtitle: "Gestisci il lavoro Agent, le richieste campione e i messaggi dei Creator.",
+        subtitle:
+          "Tutto ciò che riguarda i creator e attende una persona: richieste campione, messaggi dei Creator e ciò che l’Agent affida per revisione e decisione.",
         tabs: {
-          pendingAgent: "Da revisionare",
+          pendingAgent: "Azioni dell’Agent da revisionare",
           allAgent: "Tutto il lavoro Agent",
           samples: "Richieste campione",
           messages: "Messaggi Creator",

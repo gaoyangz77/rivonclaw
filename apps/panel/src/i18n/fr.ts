@@ -127,7 +127,6 @@ export default {
     customerServiceExperiments: "Expériences de relance de paiement",
     affiliateManagement: "Créateurs",
     affiliateIntelligence: "Intelligence affiliée",
-    affiliateNeedsAttention: "Espace de travail",
     affiliateCreators: "Créateurs partenaires",
     affiliateInProgress: "En cours",
     affiliatePolicies: "Politiques d'approbation",
@@ -2733,9 +2732,10 @@ export default {
     affiliateWorkspace: {
       workbench: {
         title: "Espace de travail",
-        subtitle: "Gérez les tâches Agent, les demandes d’échantillons et les messages Créateur.",
+        subtitle:
+          "Tout ce qui concerne les créateurs et attend une personne : demandes d’échantillons, messages Créateur et ce que l’Agent confie pour validation et décision.",
         tabs: {
-          pendingAgent: "À valider",
+          pendingAgent: "Actions de l’Agent à valider",
           allAgent: "Tout le travail Agent",
           samples: "Demandes d’échantillons",
           messages: "Messages Créateur",

@@ -139,7 +139,7 @@ export const OFFICE_ACTIVITY_TRANSLATIONS = {
     listShops: "正在翻店铺",
     readShop: "正在看店铺",
     updateShop: "正在改店铺",
-    updateCampaign: "正在改推广计划",
+    updateCampaign: "正在改定邀计划",
     listConversations: "正在看会话列表",
     readConversation: "正在看聊天记录",
     markConversationRead: "正在标记已读",

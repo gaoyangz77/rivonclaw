@@ -75,7 +75,7 @@ describe("OnboardingAssistantDrawer", () => {
     );
 
     const handoff = screen.getByTestId("onboarding-handoff-affiliate");
-    expect(handoff.textContent).toContain("第 1 个达人推广计划已生效");
+    expect(handoff.textContent).toContain("第 1 个达人定邀计划已生效");
 
     fireEvent.click(screen.getByTestId("onboarding-handoff-to-cs"));
     expect(getOnboardingStateSnapshot().pendingWizard).toBe("cs");

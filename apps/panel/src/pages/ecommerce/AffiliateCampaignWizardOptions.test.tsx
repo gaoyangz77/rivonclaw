@@ -130,7 +130,7 @@ const CHECKBOX = "触达保护达人";
 const numberInputs = () => screen.getAllByRole("spinbutton") as HTMLInputElement[];
 
 async function openWizard() {
-  fireEvent.click(screen.getAllByRole("button", { name: /新建推广计划/ })[0]);
+  fireEvent.click(screen.getAllByRole("button", { name: /新建定邀计划/ })[0]);
   fireEvent.click(await screen.findByText("选择已授权店铺"));
   fireEvent.click((await screen.findAllByText("Holylegend")).at(-1)!);
 }
@@ -210,7 +210,7 @@ describe("reach protected Creators (ADR-121)", () => {
     chooseCreatorListStrategy();
     const checkbox = (await screen.findByLabelText(CHECKBOX)) as HTMLInputElement;
     expect(checkbox.checked).toBe(false);
-    expect(screen.getByText(/保护名单里的达人通常不会收到任何推广计划的触达/)).toBeTruthy();
+    expect(screen.getByText(/保护名单里的达人通常不会收到任何定邀计划的触达/)).toBeTruthy();
     fireEvent.click(checkbox);
     expect(checkbox.checked).toBe(true);
 

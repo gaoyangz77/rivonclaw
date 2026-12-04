@@ -130,7 +130,6 @@ export default {
     customerServiceExperiments: "Payment reminder experiments",
     affiliateManagement: "Creators",
     affiliateIntelligence: "Affiliate Intelligence",
-    affiliateNeedsAttention: "Workbench",
     affiliateCreators: "Cooperation creators",
     affiliateInProgress: "In progress",
     affiliatePolicies: "Approval Policies",
@@ -3130,9 +3129,10 @@ export default {
     affiliateWorkspace: {
       workbench: {
         title: "Workbench",
-        subtitle: "Review Agent work, Sample Applications, and Creator messages in one place.",
+        subtitle:
+          "Everything about creators that is waiting for a person: sample applications, creator messages, and what the Agent hands over for review and decision.",
         tabs: {
-          pendingAgent: "Pending review",
+          pendingAgent: "Agent actions to review",
           allAgent: "All Agent work",
           samples: "Sample Applications",
           messages: "Creator messages",

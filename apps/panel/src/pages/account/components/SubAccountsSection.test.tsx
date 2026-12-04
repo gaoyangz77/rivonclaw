@@ -254,13 +254,13 @@ describe("SubAccountsSection", () => {
     expect(mocks.switchToMember).toHaveBeenCalledWith("member-bd");
   });
 
-  it("shows a business developer's login read-only and points to the Team page", () => {
+  it("shows a business developer's login read-only and points to the Team management page", () => {
     render(<SubAccountsSection />);
 
     const bd = memberRow("maria@example.com");
     expect(within(bd).getByRole("button", { name: "Sign in as sub-account" })).toBeTruthy();
     expect(within(bd).queryByRole("button", { name: "Edit" })).toBeNull();
-    expect(within(bd).getByText(/Manage it in .* → Team\./)).toBeTruthy();
+    expect(within(bd).getByText(/Manage it in .* → Team management\./)).toBeTruthy();
     expect(within(bd).getByText("BD workspace")).toBeTruthy();
 
     const ops = memberRow("ops@example.com");

@@ -10,8 +10,7 @@ import { resolveAffiliateStaffAccess } from "../../lib/affiliate-access.js";
 import { CreatorRelationshipDetailModal } from "./AffiliateManagementPage.js";
 import {
   AffiliateCreatorsRoute,
-  AffiliateHistoryRoute,
-  AffiliateManualWorkbenchRoute,
+  AffiliatePlatformCollaborationsRoute,
   AffiliateWorkbenchRoute,
 } from "./AffiliateStaffRoutes.js";
 import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
@@ -28,6 +27,7 @@ vi.mock("./AffiliateTeamPage.js", () => ({ AffiliateTeamPage: () => null }));
 
 const LEAD = { id: "lead", isOwner: false, permissionScopes: ["AFFILIATE_TEAM_LEAD"] };
 const ADMIN = { id: "admin", isOwner: false, permissionScopes: ["AFFILIATE_REGION_ADMIN"] };
+const BD = { id: "bd", isOwner: false, permissionScopes: ["AFFILIATE_BUSINESS_DEVELOPER"] };
 const BOTH = {
   id: "both",
   isOwner: false,
@@ -79,6 +79,7 @@ const state = vi.hoisted(() => ({
   operations: [] as string[],
   creatorInputs: [] as Record<string, unknown>[],
   entityStore: {} as Record<string, unknown>,
+  sidebarCounts: {} as Record<string, number>,
   capabilities: {
     kind: "STAFF",
     isTeamLead: true,
@@ -158,7 +159,7 @@ function buildData() {
 }
 
 function signIn(
-  user: typeof LEAD | typeof ADMIN | typeof BOTH,
+  user: typeof LEAD | typeof ADMIN | typeof BOTH | typeof BD,
   capabilities: typeof state.capabilities,
 ) {
   state.capabilities = capabilities;
@@ -176,6 +177,7 @@ function signIn(
       },
     ],
     fetchShops: vi.fn().mockResolvedValue(undefined),
+    sidebarCounts: { count: (key: string) => state.sidebarCounts[key] },
     messageTranslation: { translate: vi.fn() },
     ensureCategories: vi.fn().mockResolvedValue(undefined),
     productCategoryName: () => null,
@@ -224,6 +226,7 @@ beforeEach(async () => {
   await i18n.changeLanguage("en");
   state.operations.length = 0;
   state.creatorInputs.length = 0;
+  state.sidebarCounts = {};
   state.detail = {
     viewerCanPerformDailyOperations: false,
     viewerCanEditCreatorConfiguration: false,
@@ -361,14 +364,17 @@ describe("a login holding both facets", () => {
 
 describe("pages closed to the wrong kind of staff", () => {
   it.each([
-    ["Agent Workbench", AffiliateWorkbenchRoute],
-    ["Manual Workbench", AffiliateManualWorkbenchRoute],
-    ["Platform collaborations", AffiliateHistoryRoute],
+    ["the workbench (agent tab)", () => <AffiliateWorkbenchRoute defaultTab="PENDING_AGENT" />],
+    ["the workbench (sample tab)", () => <AffiliateWorkbenchRoute defaultTab="SAMPLES" />],
+    [
+      "the platform collaborations tab",
+      () => <AffiliatePlatformCollaborationsRoute defaultTab="platform" />,
+    ],
   ])(
     "shows a region admin without VIEW that %s needs that permission, and loads none of it",
-    (_name, Route) => {
+    (_name, renderRoute) => {
       asRegionAdmin();
-      render(toast(<Route />));
+      render(toast(renderRoute()));
       expect(screen.getByText(text("ecommerce.affiliateStaff.unavailableTitle"))).toBeTruthy();
       expect(state.operations).toEqual(["AffiliateViewerCapabilities"]);
     },
@@ -385,7 +391,7 @@ describe("pages closed to the wrong kind of staff", () => {
 describe("Workbenches for a region admin holding VIEW", () => {
   it("opens the Agent Workbench and filters by the BDs the admin may name", () => {
     asRegionAdminViewing();
-    render(toast(<AffiliateWorkbenchRoute />));
+    render(toast(<AffiliateWorkbenchRoute defaultTab="PENDING_AGENT" />));
     expect(state.operations).toContain("AffiliateRegionBusinessDeveloperOptions");
     expect(screen.queryByText(text("ecommerce.affiliateStaff.unavailableTitle"))).toBeNull();
     expect(screen.getByText(text("ecommerce.affiliateStaff.noticeViewAllocate"))).toBeTruthy();
@@ -394,11 +400,11 @@ describe("Workbenches for a region admin holding VIEW", () => {
 
 describe("Workbenches for a team lead", () => {
   it.each([
-    ["Agent Workbench", AffiliateWorkbenchRoute],
-    ["Manual Workbench", AffiliateManualWorkbenchRoute],
-  ])("%s filters by the team and never reads the BD roster", (_name, Route) => {
+    ["Agent tab", "PENDING_AGENT" as const],
+    ["Manual tab", "SAMPLES" as const],
+  ])("the %s filters by the team and never reads the BD roster", (_name, defaultTab) => {
     asLead();
-    render(toast(<Route />));
+    render(toast(<AffiliateWorkbenchRoute defaultTab={defaultTab} />));
 
     expect(state.operations).toContain("AffiliateTeamLeadSubtree");
     for (const refused of REFUSED_TO_STAFF) expect(state.operations).not.toContain(refused);
@@ -410,10 +416,151 @@ describe("Workbenches for a team lead", () => {
   });
 });
 
+describe("The workbench's tabs", () => {
+  const renderWorkbench = (defaultTab: "SAMPLES" | "PENDING_AGENT", view: Record<string, string> = {}) =>
+    render(
+      <ToastProvider>
+        <TestWorkspaceTab initialView={view}>
+          <AffiliateWorkbenchRoute defaultTab={defaultTab} />
+        </TestWorkspaceTab>
+      </ToastProvider>,
+    );
+  const tabs = () => screen.getAllByRole("tab");
+  const selectedTab = () => tabs().find((tab) => tab.getAttribute("aria-selected") === "true")!;
+
+  it("lists the five tabs of the one workbench, with a number on samples, messages and escalations", () => {
+    asLead();
+    state.sidebarCounts = {
+      affiliateWorkbenchSamples: 6,
+      affiliateWorkbenchMessages: 4,
+      affiliateWorkbenchEscalations: 2,
+    };
+    renderWorkbench("SAMPLES");
+
+    expect(tabs().map((tab) => tab.textContent)).toEqual([
+      "Sample Applications6",
+      "Creator messages4",
+      "Agent actions to review",
+      "Agent escalations2",
+      "All Agent work",
+    ]);
+    expect(screen.getAllByRole("heading", { name: "Workbench" }).length).toBeGreaterThan(0);
+  });
+
+  it("shows no number for a count that could not be read, rather than a zero", () => {
+    asLead();
+    state.sidebarCounts = { affiliateWorkbenchSamples: 6 };
+    renderWorkbench("SAMPLES");
+
+    expect(tabs().map((tab) => tab.textContent)).toEqual([
+      "Sample Applications6",
+      "Creator messages",
+      "Agent actions to review",
+      "Agent escalations",
+      "All Agent work",
+    ]);
+  });
+
+  it("opens the tab the route states when the address names none, and the address wins otherwise", () => {
+    asLead();
+    renderWorkbench("SAMPLES");
+    expect(selectedTab().textContent).toBe("Sample Applications");
+    cleanup();
+
+    renderWorkbench("PENDING_AGENT");
+    expect(selectedTab().textContent).toBe("Agent actions to review");
+    cleanup();
+
+    renderWorkbench("SAMPLES", { view: "ALL_AGENT" });
+    expect(selectedTab().textContent).toBe("All Agent work");
+    cleanup();
+
+    // A tab the workbench does not have reads as the route's default.
+    renderWorkbench("PENDING_AGENT", { view: "NOT_A_TAB" });
+    expect(selectedTab().textContent).toBe("Agent actions to review");
+  });
+
+  it("narrows a business developer to their own creators on the Agent's tabs only", () => {
+    signIn(BD, caps(null, null));
+    renderWorkbench("SAMPLES");
+    const filter = () =>
+      screen.getByRole("button", {
+        name: text("ecommerce.affiliateWorkspace.businessDeveloperFilter"),
+      });
+    // The staff queues stay open to every creator a business developer may read.
+    expect(filter().textContent).toContain(text("ecommerce.affiliateWorkspace.allBusinessDevelopers"));
+    fireEvent.click(screen.getByRole("tab", { name: /Agent actions to review/ }));
+    expect(filter().textContent).toContain(text("ecommerce.affiliateWorkspace.myCreatorsFilter"));
+    fireEvent.click(screen.getByRole("tab", { name: /Sample Applications/ }));
+    expect(filter().textContent).toContain(text("ecommerce.affiliateWorkspace.allBusinessDevelopers"));
+  });
+
+  it("points the header's tutorial target at the kind of tab that is open", () => {
+    asLead();
+    renderWorkbench("SAMPLES");
+    expect(document.querySelector('[data-tutorial-id="affiliate-manual-workbench-header"]')).not.toBeNull();
+    expect(document.querySelector('[data-tutorial-id="affiliate-attention-header"]')).toBeNull();
+    fireEvent.click(screen.getByRole("tab", { name: /Agent actions to review/ }));
+    expect(document.querySelector('[data-tutorial-id="affiliate-attention-header"]')).not.toBeNull();
+    expect(document.querySelector('[data-tutorial-id="affiliate-manual-workbench-header"]')).toBeNull();
+  });
+
+  it("filters by the team on the staff queues and on the Agent's tabs alike", () => {
+    asLead();
+    renderWorkbench("SAMPLES");
+    const filter = () =>
+      screen.getByRole("button", {
+        name: text("ecommerce.affiliateWorkspace.businessDeveloperFilter"),
+      });
+    expect(filter().textContent).toContain(text("ecommerce.affiliateStaff.allMyTeam"));
+    fireEvent.click(screen.getByRole("tab", { name: /Agent actions to review/ }));
+    expect(selectedTab().textContent).toBe("Agent actions to review");
+    expect(filter().textContent).toContain(text("ecommerce.affiliateStaff.allMyTeam"));
+  });
+});
+
+describe("The creators page's tabs", () => {
+  const tabNames = () => screen.queryAllByRole("tab").map((tab) => tab.textContent);
+
+  it("gives a team lead holding VIEW the creators and the platform collaborations", () => {
+    asLead();
+    render(toast(<AffiliateCreatorsRoute />));
+    expect(tabNames()).toEqual(["Creators", "Platform collaborations"]);
+  });
+
+  it("draws no tab bar for a region admin without VIEW, who sees only the creators", () => {
+    asRegionAdmin();
+    render(toast(<AffiliateCreatorsRoute />));
+    expect(tabNames()).toEqual([]);
+    expect(screen.queryByText("Summer open plan")).toBeNull();
+  });
+
+  it("opens the platform collaborations tab from the former address", () => {
+    asLead();
+    render(toast(<AffiliatePlatformCollaborationsRoute defaultTab="platform" />));
+    expect(
+      screen.getByRole("tab", { name: "Platform collaborations" }).getAttribute("aria-selected"),
+    ).toBe("true");
+    expect(screen.getByText("Summer open plan")).toBeTruthy();
+  });
+
+  it("reads a link to the platform tab from someone who may not see it as the creators tab", () => {
+    asRegionAdmin();
+    render(
+      <ToastProvider>
+        <TestWorkspaceTab initialView={{ view: "platform" }}>
+          <AffiliateCreatorsRoute />
+        </TestWorkspaceTab>
+      </ToastProvider>,
+    );
+    expect(screen.queryByText("Summer open plan")).toBeNull();
+  });
+});
+
 describe("Platform collaborations for a team lead", () => {
   it("lists and opens collaborations without offering to create, configure, edit or remove", () => {
     asLead();
-    render(toast(<AffiliateHistoryRoute />));
+    render(toast(<AffiliatePlatformCollaborationsRoute defaultTab="platform" />));
     const operation = (key: string) =>
       text(`ecommerce.affiliateWorkspace.collaborationOperations.${key}`);
 

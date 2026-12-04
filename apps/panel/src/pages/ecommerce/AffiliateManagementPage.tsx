@@ -114,6 +114,7 @@ import { useAffiliateStaffDirectory } from "../../hooks/useAffiliateStaffDirecto
 import {
   affiliateAccessCreatorTab,
   affiliateAccessMaySeeCreatorTab,
+  affiliateAccessMaySeeSurface,
 } from "../../lib/affiliate-access.js";
 import {
   affiliateStaffDeveloperOptions,
@@ -242,6 +243,19 @@ import {
 import "./components/AffiliateUi.css";
 import "./components/AffiliateMessageTargetCollaborationCard.css";
 import "./AffiliateWorkbenchPage.css";
+import {
+  AFFILIATE_WORKBENCH_TABS,
+  affiliateWorkbenchKind,
+  affiliateWorkbenchTabs,
+  affiliateWorkbenchTabTutorialId,
+  type AffiliateWorkbenchTab,
+} from "./affiliate-workbench-tabs.js";
+import {
+  AFFILIATE_CREATORS_PAGE_TABS,
+  resolveAffiliateCreatorsTab,
+  visibleAffiliateCreatorsTabs,
+  type AffiliateCreatorsPageTab,
+} from "./affiliate-creators-tabs.js";
 import { AffiliateMessageSourceLabel } from "./components/AffiliateMessageSourceLabel.js";
 
 type CreatorRelationshipWorkItem = {
@@ -555,27 +569,6 @@ const PROPOSAL_TYPE_FILTERS = [
 type ProposalTypeFilter = (typeof PROPOSAL_TYPE_FILTERS)[number];
 
 type AgentWorkspaceView = "PENDING" | "ALL";
-const AFFILIATE_AGENT_WORKBENCH_TABS = ["PENDING_AGENT", "ESCALATIONS", "ALL_AGENT"] as const;
-const AFFILIATE_MANUAL_WORKBENCH_TABS = ["SAMPLES", "MESSAGES"] as const;
-type AffiliateAgentWorkbenchTab = (typeof AFFILIATE_AGENT_WORKBENCH_TABS)[number];
-type AffiliateManualWorkbenchTab = (typeof AFFILIATE_MANUAL_WORKBENCH_TABS)[number];
-type AffiliateWorkbenchTab = AffiliateAgentWorkbenchTab | AffiliateManualWorkbenchTab;
-type AffiliateWorkbenchKind = "AGENT" | "MANUAL";
-
-export function affiliateWorkbenchTabs(
-  kind: AffiliateWorkbenchKind,
-): readonly [AffiliateWorkbenchTab, string][] {
-  return kind === "AGENT"
-    ? [
-        ["PENDING_AGENT", "pendingAgent"],
-        ["ESCALATIONS", "pendingEscalations"],
-        ["ALL_AGENT", "allAgent"],
-      ]
-    : [
-        ["SAMPLES", "samples"],
-        ["MESSAGES", "messages"],
-      ];
-}
 const AFFILIATE_ESCALATION_PAGE_SIZE = 25;
 
 interface AffiliateEscalationPanelRow {
@@ -1108,18 +1101,18 @@ export const AffiliateIntelligencePage = observer(function AffiliateIntelligence
   );
 });
 
-export function AffiliateWorkbenchPage() {
-  return <AffiliateWorkbenchSurface kind="AGENT" />;
-}
-
-export function AffiliateManualWorkbenchPage() {
-  return <AffiliateWorkbenchSurface kind="MANUAL" />;
+/**
+ * The workbench: one page, five tabs. The tab an address names is open; an address that names none
+ * opens `defaultTab`, which the route states (a former workbench address opens its own old tab).
+ */
+export function AffiliateWorkbenchPage({ defaultTab }: { defaultTab: AffiliateWorkbenchTab }) {
+  return <AffiliateWorkbenchSurface defaultTab={defaultTab} />;
 }
 
 const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
-  kind,
+  defaultTab,
 }: {
-  kind: AffiliateWorkbenchKind;
+  defaultTab: AffiliateWorkbenchTab;
 }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -1131,13 +1124,30 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
   const access = useAffiliateAccess();
   const staffAccess = access.kind === "STAFF";
   const staffDirectory = useAffiliateStaffDirectory(access);
+  const [workbenchTab, setWorkbenchTab] = useWorkspaceViewParam<AffiliateWorkbenchTab>(
+    "view",
+    AFFILIATE_WORKBENCH_TABS,
+    defaultTab,
+  );
+  // What the tab on screen shows decides the filters, queries and BD restriction below, as the two
+  // workbenches did when they were separate pages.
+  const kind = affiliateWorkbenchKind(workbenchTab);
   const restrictedWorkbenchOwner = businessDeveloperOnly && kind === "AGENT";
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
   const shops = entityStore.shops;
   const [selectedManualShopIds, setSelectedManualShopIds] = useState<string[] | null>(null);
-  const [businessDeveloperSelection, setSelectedBusinessDeveloperId] = useState<string | null>(
-    null,
-  );
+  // One BD choice per kind: the options differ (only the staff queues offer "assigned"), so a
+  // choice made on one kind must not reach the queries of the other.
+  const [agentBusinessDeveloperSelection, setAgentBusinessDeveloperSelection] = useState<
+    string | null
+  >(null);
+  const [manualBusinessDeveloperSelection, setManualBusinessDeveloperSelection] = useState<
+    string | null
+  >(null);
+  const businessDeveloperSelection =
+    kind === "AGENT" ? agentBusinessDeveloperSelection : manualBusinessDeveloperSelection;
+  const setSelectedBusinessDeveloperId =
+    kind === "AGENT" ? setAgentBusinessDeveloperSelection : setManualBusinessDeveloperSelection;
   const selectedBusinessDeveloperId = restrictedWorkbenchOwner
     ? businessDeveloperSelection === AFFILIATE_BUSINESS_DEVELOPER_UNASSIGNED_VALUE
       ? AFFILIATE_BUSINESS_DEVELOPER_UNASSIGNED_VALUE
@@ -1145,12 +1155,6 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
     : businessDeveloperSelection === AFFILIATE_WORKBENCH_MY_BD_VALUE
       ? ""
       : (businessDeveloperSelection ?? "");
-  // The two workbenches are one component: each reads only its own tabs from the address.
-  const [workbenchTab, setWorkbenchTab] = useWorkspaceViewParam<AffiliateWorkbenchTab>(
-    "view",
-    kind === "AGENT" ? AFFILIATE_AGENT_WORKBENCH_TABS : AFFILIATE_MANUAL_WORKBENCH_TABS,
-    kind === "AGENT" ? "PENDING_AGENT" : "SAMPLES",
-  );
   const agentWorkspaceView: AgentWorkspaceView = workbenchTab === "ALL_AGENT" ? "ALL" : "PENDING";
   const [proposalFilter, setProposalFilter] = useState<ProposalFilter>("ALL");
   const [proposalTypeFilter, setProposalTypeFilter] = useState<ProposalTypeFilter>("ALL");
@@ -1193,15 +1197,7 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
       ? { creatorRelationshipId: linkedCreatorId, initialTab: "samples" }
       : null);
   const [workbenchEntityRefreshRevision, setWorkbenchEntityRefreshRevision] = useState(0);
-  const workbenchTitleKey =
-    kind === "AGENT"
-      ? "ecommerce.affiliateWorkspace.workbench.agentTitle"
-      : "ecommerce.affiliateWorkspace.workbench.manualTitle";
-  const workbenchSubtitleKey =
-    kind === "AGENT"
-      ? "ecommerce.affiliateWorkspace.workbench.agentSubtitle"
-      : "ecommerce.affiliateWorkspace.workbench.manualSubtitle";
-  const workbenchTabs = affiliateWorkbenchTabs(kind);
+  const workbenchTabs = affiliateWorkbenchTabs();
 
   useEffect(() => {
     if (user) {
@@ -1623,33 +1619,29 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
     <AffiliatePageFrame
       className={`affiliate-workbench tk-v1-workbench affiliate-${kind.toLowerCase()}-workbench`}
     >
-      {kind === "AGENT" ? (
-        <AffiliatePageHeader
-          className="affiliate-workbench-header"
-          data-tutorial-id="affiliate-attention-header"
-          title={t(workbenchTitleKey)}
-          subtitle={t(workbenchSubtitleKey)}
-        />
-      ) : (
-        <AffiliatePageHeader
-          className="affiliate-workbench-header"
-          data-tutorial-id="affiliate-manual-workbench-header"
-          title={t(workbenchTitleKey)}
-          subtitle={t(workbenchSubtitleKey)}
-        />
-      )}
+      <AffiliatePageHeader
+        className="affiliate-workbench-header"
+        // The header's tutorial target follows the kind of tab that is open, so each tutorial keeps
+        // pointing at the header it was written for.
+        {...(kind === "AGENT"
+          ? { "data-tutorial-id": "affiliate-attention-header" }
+          : { "data-tutorial-id": "affiliate-manual-workbench-header" })}
+        title={t("ecommerce.affiliateWorkspace.workbench.title")}
+        subtitle={t("ecommerce.affiliateWorkspace.workbench.subtitle")}
+      />
       <AffiliateStaffNotice />
       <TkTabs
-        items={workbenchTabs.map(([id, label]) => ({
+        items={workbenchTabs.map(({ id, labelKey, countKey }) => ({
           id,
-          label: t(`ecommerce.affiliateWorkspace.workbench.tabs.${label}`),
-          buttonProps: {
-            "data-tutorial-id": `affiliate-workbench-tab-${id.toLowerCase().replaceAll("_", "-")}`,
-          },
+          label: t(`ecommerce.affiliateWorkspace.workbench.tabs.${labelKey}`),
+          // The numbers are the sidebar's (read there, kept fresh by its events); a count that
+          // could not be read shows none rather than a stale or zero one.
+          count: countKey ? entityStore.sidebarCounts.count(countKey) : undefined,
+          buttonProps: { "data-tutorial-id": affiliateWorkbenchTabTutorialId(id) },
         }))}
         value={workbenchTab}
         onChange={(value) => setWorkbenchTab(value as AffiliateWorkbenchTab)}
-        label={t(workbenchTitleKey)}
+        label={t("ecommerce.affiliateWorkspace.workbench.title")}
         data-tutorial-id="affiliate-attention-scope"
       />
 
@@ -3375,10 +3367,16 @@ function AffiliateQueryErrorState({ error, onRetry }: { error: unknown; onRetry:
   );
 }
 
-const CREATORS_PAGE_TABS = ["creators", "protections"] as const;
-type CreatorsPageTab = (typeof CREATORS_PAGE_TABS)[number];
-
-export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
+/**
+ * The creators page: creators, the protected list and platform collaborations as tabs. The tab an
+ * address names is open; an address that names none opens `defaultTab` (the former platform
+ * collaborations address opens its own tab).
+ */
+export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
+  defaultTab = "creators",
+}: {
+  defaultTab?: AffiliateCreatorsPageTab;
+}) {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
   const user = entityStore.currentUser;
@@ -3391,13 +3389,17 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
   // Creator ownership work (add, import, tags, protected Creators) belongs to full Affiliate
   // control, the people who may open the Team page (ADR-140).
   const canManageCreators = hasFullAffiliateControl(user);
-  const [creatorsTab, setCreatorsTab] = useWorkspaceViewParam<CreatorsPageTab>(
+  const [creatorsTab, setCreatorsTab] = useWorkspaceViewParam<AffiliateCreatorsPageTab>(
     "view",
-    CREATORS_PAGE_TABS,
-    "creators",
+    AFFILIATE_CREATORS_PAGE_TABS,
+    defaultTab,
   );
-  // A link to the protected list means nothing to someone who may not see it.
-  const activeTab: CreatorsPageTab = canManageCreators ? creatorsTab : "creators";
+  const visibleTabs = visibleAffiliateCreatorsTabs({
+    canManageCreators,
+    canSeePlatformCollaborations: affiliateAccessMaySeeSurface(access, "HISTORY"),
+  });
+  // A link to a tab means nothing to someone who may not see it.
+  const activeTab = resolveAffiliateCreatorsTab(creatorsTab, visibleTabs);
   // Bumped when a Creator change may have changed the protected list, which then reads again.
   const [protectionRevision, setProtectionRevision] = useState(0);
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
@@ -3699,7 +3701,7 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
             {activeTab === "creators" && !businessDeveloperOnly && !staffAccess && (
               <AffiliateCreatorExportButton input={creatorFilters} />
             )}
-            {canManageCreators && (
+            {canManageCreators && activeTab !== "platform" && (
               <AffiliateCreatorManagementActions onChanged={refreshAfterCreatorChange} />
             )}
             {activeTab === "creators" && (
@@ -3723,20 +3725,14 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
 
       <AffiliateStaffNotice />
 
-      {canManageCreators && (
+      {visibleTabs.length > 1 && (
         <TkTabs
-          items={[
-            {
-              id: "creators",
-              label: t("ecommerce.affiliateWorkspace.creatorsTabs.creators"),
-            },
-            {
-              id: "protections",
-              label: t("ecommerce.affiliateWorkspace.creatorsTabs.protections"),
-            },
-          ]}
+          items={visibleTabs.map((id) => ({
+            id,
+            label: t(`ecommerce.affiliateWorkspace.creatorsTabs.${id}`),
+          }))}
           value={activeTab}
-          onChange={(value) => setCreatorsTab(value as CreatorsPageTab)}
+          onChange={(value) => setCreatorsTab(value as AffiliateCreatorsPageTab)}
           label={t("ecommerce.affiliateWorkspace.creatorsTabs.label")}
         />
       )}
@@ -3744,6 +3740,8 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
       {activeTab === "protections" && (
         <AffiliateProtectionDirectory revision={protectionRevision} />
       )}
+
+      {activeTab === "platform" && <AffiliatePlatformCollaborationsPanel />}
 
       {activeTab === "creators" && projectionHealth && !projectionHealth.ready ? (
         <div className="affiliate-projection-health-banner" role="status">
@@ -6658,7 +6656,12 @@ function RelationshipTimelineEntry({ entry }: { entry: RelationshipTimelineEntry
   );
 }
 
-export const AffiliateHistoryPage = observer(function AffiliateHistoryPage() {
+/**
+ * The platform collaborations tab of the creators page. It brings its own controls (shop, open
+ * collaboration rules, new collaboration, refresh) and filters, and keeps the collaboration that is
+ * open in the address. The page around it owns the sign-in and loading states.
+ */
+const AffiliatePlatformCollaborationsPanel = observer(function AffiliatePlatformCollaborationsPanel() {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
   const user = entityStore.currentUser;
@@ -6667,7 +6670,6 @@ export const AffiliateHistoryPage = observer(function AffiliateHistoryPage() {
   const access = useAffiliateAccess();
   // Staff logins (ADR-112) read collaborations with VIEW and change none, whatever they hold (ADR-113).
   const canManageCollaborations = !isBusinessDeveloperOnly(user) && access.canManageCollaborations;
-  const authChecking = (entityStore as any).authBootstrap?.status === "loading";
   const shops = entityStore.shops;
   const [selectedShopId, setSelectedShopId] = useState("");
   const [historyStatusFilter, setHistoryStatusFilter] = useState<HistoryStatusFilter>("ALL");
@@ -6846,82 +6848,51 @@ export const AffiliateHistoryPage = observer(function AffiliateHistoryPage() {
     );
   }
 
-  if (authChecking) {
-    return (
-      <div className="page-enter">
-        <AffiliateLoadingState />
-      </div>
-    );
-  }
-
-  if (!user) {
-    return (
-      <AffiliatePageFrame>
-        <TkPanel className="section-card">
-          <h2>{t("auth.loginRequired")}</h2>
-          <p>{t("auth.loginFromSidebar")}</p>
-        </TkPanel>
-      </AffiliatePageFrame>
-    );
-  }
-
   return (
-    <AffiliatePageFrame className="affiliate-workbench">
-      <AffiliatePageHeader
-        className="affiliate-workbench-header"
-        data-tutorial-id="affiliate-history-header"
-        title={t("ecommerce.affiliateWorkspace.historyTitle")}
-        subtitle={t("ecommerce.affiliateWorkspace.historySubtitle")}
-        actions={
-          selectedCollaborationId ? undefined : (
-            <AffiliateToolbar
-              className="affiliate-workbench-controls"
-              data-tutorial-id="affiliate-history-controls"
-            >
-              <Select
-                value={selectedShopId}
-                onChange={setSelectedShopId}
-                options={shopOptions}
-                className="affiliate-workspace-shop-select"
-                searchable
-                searchPlaceholder={t("common.searchShops")}
-              />
-              {canManageCollaborations ? (
-                <>
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    onClick={() => setOpenSettingsOpen(true)}
-                    disabled={shopOptions.length <= 1}
-                  >
-                    {t("ecommerce.affiliateWorkspace.collaborationOperations.openSettings")}
-                  </button>
-                  <button
-                    className="btn btn-primary"
-                    type="button"
-                    onClick={() => setCreateCollaborationOpen(true)}
-                    disabled={shopOptions.length <= 1}
-                  >
-                    {t("ecommerce.affiliateWorkspace.collaborationOperations.newCollaboration")}
-                  </button>
-                </>
-              ) : null}
+    <>
+      {selectedCollaborationId ? null : (
+        <AffiliateToolbar
+          className="affiliate-workbench-controls affiliate-platform-collaborations-controls"
+          data-tutorial-id="affiliate-history-controls"
+        >
+          <Select
+            value={selectedShopId}
+            onChange={setSelectedShopId}
+            options={shopOptions}
+            className="affiliate-workspace-shop-select"
+            searchable
+            searchPlaceholder={t("common.searchShops")}
+          />
+          {canManageCollaborations ? (
+            <>
               <button
                 className="btn btn-secondary"
                 type="button"
-                onClick={() => void refetch()}
-                disabled={loading}
+                onClick={() => setOpenSettingsOpen(true)}
+                disabled={shopOptions.length <= 1}
               >
-                {loading
-                  ? t("common.loading")
-                  : t("ecommerce.shopDrawer.affiliate.refreshProposals")}
+                {t("ecommerce.affiliateWorkspace.collaborationOperations.openSettings")}
               </button>
-            </AffiliateToolbar>
-          )
-        }
-      />
-
-      <AffiliateStaffNotice />
+              <button
+                className="btn btn-primary"
+                type="button"
+                onClick={() => setCreateCollaborationOpen(true)}
+                disabled={shopOptions.length <= 1}
+              >
+                {t("ecommerce.affiliateWorkspace.collaborationOperations.newCollaboration")}
+              </button>
+            </>
+          ) : null}
+          <button
+            className="btn btn-secondary"
+            type="button"
+            onClick={() => void refetch()}
+            disabled={loading}
+          >
+            {loading ? t("common.loading") : t("ecommerce.shopDrawer.affiliate.refreshProposals")}
+          </button>
+        </AffiliateToolbar>
+      )}
 
       <div className="affiliate-workbench-panel">
         <div className="affiliate-workbench-panel-head">
@@ -7096,7 +7067,7 @@ export const AffiliateHistoryPage = observer(function AffiliateHistoryPage() {
           onChanged={() => void refetch()}
         />
       ) : null}
-    </AffiliatePageFrame>
+    </>
   );
 });
 

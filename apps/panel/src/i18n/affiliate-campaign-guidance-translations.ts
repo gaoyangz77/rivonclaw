@@ -69,7 +69,7 @@ type GuidanceCopy = typeof en;
 
 const zh: GuidanceCopy = {
   discoveryDescription:
-    "推广计划运行期间，默认模型会结合商品、长期方向和历史结果，一次生成一组搜索条件。搜索条件在云端生成。",
+    "定邀计划运行期间，默认模型会结合商品、长期方向和历史结果，一次生成一组搜索条件。搜索条件在云端生成。",
   hint: "{{count}} / 500 字。写“优先、重点”作为搜索方向参考；写“必须、至少、排除”会严格筛选。",
   checklistTitle: "执行清单",
   checklistDescription: "你的搜索方向说明会这样执行，实际运行的就是这份清单。确认无误后再继续。",

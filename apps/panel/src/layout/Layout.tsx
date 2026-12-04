@@ -26,6 +26,7 @@ import { useCopilotPlanSwitch } from "./useCopilotPlanSwitch.js";
 import { SIDEBAR_CREDITS_TARGET_PATH, SidebarCredits } from "./SidebarCredits.js";
 import { resolveNavLabelKey } from "../lib/nav-label.js";
 import {
+  routeCountKeys,
   SIDEBAR_FETCHED_COUNT_KEYS,
   type SidebarCounts,
   type SidebarFetchedCountKey,
@@ -158,7 +159,7 @@ export const Layout = observer(function Layout({
 
   // Only what the viewer's sidebar shows is counted, so no page they cannot open is ever queried.
   const countedKeys = SIDEBAR_FETCHED_COUNT_KEYS.filter((key) =>
-    navRoutes.some((route) => route.navCount === key),
+    navRoutes.some((route) => routeCountKeys(route.navCount).includes(key)),
   );
   useSidebarCounts(countedKeys, user?.userId ?? null);
   const shopAlertCount = useShopAlertCount(entityStore.shops);

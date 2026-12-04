@@ -19,7 +19,8 @@ function step(
 }
 
 export const ecommerceAffiliateHistorySteps: TutorialStep[] = [
-  step("affiliate-history-welcome", "affiliate-history-header", "welcome", "bottom"),
+  // The page header is the creators page's: platform collaborations are one of its tabs.
+  step("affiliate-history-welcome", "affiliate-creators-header", "welcome", "bottom"),
   step("affiliate-history-controls", "affiliate-history-controls", "controls", "bottom"),
   step("affiliate-history-filters", "affiliate-history-filters", "filters", "top"),
   step("affiliate-history-results", "affiliate-history-results", "results", "top", 5000),
