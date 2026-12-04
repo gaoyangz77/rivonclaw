@@ -6690,8 +6690,8 @@ export const AffiliateHistoryPage = observer(function AffiliateHistoryPage() {
 
   const shopOptions = [
     { value: "", label: t("ecommerce.affiliateWorkspace.allShops") },
+    // ADR-141: Affiliate data covers every connected shop, whether or not the AI works it.
     ...shops
-      .filter((shop) => shop.services?.affiliateService?.enabled)
       .map((shop) => {
         const label = shopDisplayLabel(shop, shop.id);
         return {

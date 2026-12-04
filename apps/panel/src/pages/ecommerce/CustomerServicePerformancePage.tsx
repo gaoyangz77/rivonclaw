@@ -263,8 +263,8 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
   const shopOptions = useMemo(
     () => [
       { value: "", label: t("ecommerce.customerServicePerformance.allShops") },
+      // ADR-141: every connected shop has conversations, whether or not its AI answers them.
       ...shops
-        .filter((shop) => shop.services?.customerService?.enabled)
         .map((shop) => {
           const label = shopDisplayLabel(shop, shop.id);
           return {

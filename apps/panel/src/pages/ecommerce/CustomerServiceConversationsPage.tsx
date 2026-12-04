@@ -489,8 +489,8 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
 
   const shopOptions = [
     { value: "", label: t("ecommerce.customerServiceWorkspace.allShops") },
+    // ADR-141: conversations exist for every connected shop, whether or not its AI answers them.
     ...shops
-      .filter((shop) => shop.services?.customerService?.enabled)
       .map((shop) => {
         const label = shopDisplayLabel(shop, shop.id);
         return {
