@@ -66,12 +66,6 @@ export const AFFILIATE_TUTORIAL_TRANSLATIONS = {
         responsibilitiesTitle: "Verantwortliche und Kontaktkanäle",
         responsibilitiesBody:
           "Suchen Sie Business Developer und vergleichen Sie Creator-Last, Annahmestatus, WhatsApp-/Outlook-Zustand und KI-Modus. Die Detailansicht verwaltet außerdem Konten, bevorzugte Absender und Eskalationsbenachrichtigungen.",
-        assignmentsTitle: "Schutz der Creator-Zuständigkeit",
-        assignmentsBody:
-          "Importieren Sie CSV- oder Tabellen-Dateien oder fügen Sie Identitäten manuell hinzu. Klären und prüfen Sie Änderungen vor dem Schutz; hier wird auch der kontoübergreifende manuelle Tag-Katalog gepflegt.",
-        safetyTitle: "Sichere Freigaben",
-        safetyBody:
-          "Legen Sie kontoübergreifende Freigaberichtlinien für Affiliate-Aktionen fest. Nachrichtenregeln prüfen den genauen Entwurf, bevor er über einen Anbieter zugestellt wird.",
       },
       ecommerceAffiliateCampaign: {
         welcomeTitle: "Promotion-Pläne",
@@ -189,12 +183,6 @@ export const AFFILIATE_TUTORIAL_TRANSLATIONS = {
         responsibilitiesTitle: "Responsables y canales de contacto",
         responsibilitiesBody:
           "Busca responsables y compara carga, estado de aceptación, salud de WhatsApp/Outlook y modo de IA. El detalle también gestiona cuentas, remitentes preferidos y rutas de notificación de escalaciones.",
-        assignmentsTitle: "Protección de la propiedad del creador",
-        assignmentsBody:
-          "Importa CSV u hojas de cálculo, o añade identidades manualmente; resuelve y previsualiza los cambios antes de protegerlas. Aquí también se mantiene el catálogo global de etiquetas manuales.",
-        safetyTitle: "Seguridad de las aprobaciones",
-        safetyBody:
-          "Establece políticas de aprobación para toda la cuenta sobre las acciones de afiliación. Las reglas de mensajes revisan el borrador exacto antes de enviarlo mediante un proveedor.",
       },
       ecommerceAffiliateCampaign: {
         welcomeTitle: "Planes de promoción",
@@ -312,12 +300,6 @@ export const AFFILIATE_TUTORIAL_TRANSLATIONS = {
         responsibilitiesTitle: "Responsables et canaux de contact",
         responsibilitiesBody:
           "Recherchez les responsables et comparez charge, disponibilité, santé WhatsApp/Outlook et mode IA. Le détail gère aussi les comptes, expéditeurs préférés et routes de notification des escalades.",
-        assignmentsTitle: "Protection de la responsabilité des créateurs",
-        assignmentsBody:
-          "Importez un CSV ou une feuille de calcul, ou ajoutez des identités manuellement ; résolvez et prévisualisez les changements avant protection. Le catalogue global de tags manuels se gère ici aussi.",
-        safetyTitle: "Sécurité des approbations",
-        safetyBody:
-          "Définissez des politiques d’approbation à l’échelle du compte pour les actions Affiliate. Les règles de message examinent le brouillon exact avant son envoi par un fournisseur.",
       },
       ecommerceAffiliateCampaign: {
         welcomeTitle: "Plans de promotion",
@@ -435,12 +417,6 @@ export const AFFILIATE_TUTORIAL_TRANSLATIONS = {
         responsibilitiesTitle: "Penanggung jawab dan saluran jangkauan",
         responsibilitiesBody:
           "Cari business developer lalu bandingkan beban, status penerimaan, kesehatan WhatsApp/Outlook, dan mode AI. Detail juga mengelola akun, pengirim utama, serta rute notifikasi eskalasi.",
-        assignmentsTitle: "Perlindungan kepemilikan kreator",
-        assignmentsBody:
-          "Impor CSV atau spreadsheet, atau tambahkan identitas manual; cocokkan dan pratinjau perubahan sebelum perlindungan diterapkan. Katalog tag manual tingkat akun juga dikelola di sini.",
-        safetyTitle: "Keamanan persetujuan",
-        safetyBody:
-          "Tetapkan kebijakan persetujuan tingkat akun untuk tindakan Affiliate. Aturan pesan meninjau draf yang persis sebelum dikirim melalui penyedia.",
       },
       ecommerceAffiliateCampaign: {
         welcomeTitle: "Rencana promosi",
@@ -558,12 +534,6 @@ export const AFFILIATE_TUTORIAL_TRANSLATIONS = {
         responsibilitiesTitle: "Responsabili e canali di contatto",
         responsibilitiesBody:
           "Cerca i business developer e confronta carico, disponibilità, stato WhatsApp/Outlook e modalità AI. Il dettaglio gestisce anche account, mittenti preferiti e percorsi di notifica delle escalation.",
-        assignmentsTitle: "Protezione della titolarità dei creator",
-        assignmentsBody:
-          "Importa CSV o fogli di calcolo, oppure aggiungi identità manualmente; risolvi e visualizza le modifiche prima della protezione. Qui si gestisce anche il catalogo globale dei tag manuali.",
-        safetyTitle: "Sicurezza delle approvazioni",
-        safetyBody:
-          "Imposta criteri di approvazione a livello di account per le azioni Affiliate. Le regole dei messaggi verificano la bozza esatta prima dell’invio tramite un provider.",
       },
       ecommerceAffiliateCampaign: {
         welcomeTitle: "Piani promozionali",
@@ -681,12 +651,6 @@ export const AFFILIATE_TUTORIAL_TRANSLATIONS = {
         responsibilitiesTitle: "ผู้รับผิดชอบและช่องทางติดต่อ",
         responsibilitiesBody:
           "ค้นหา BD แล้วเปรียบเทียบภาระงาน สถานะรับงาน สุขภาพ WhatsApp/Outlook และโหมด AI รายละเอียด BD ยังจัดการบัญชี ผู้ส่งหลัก และเส้นทางแจ้งเตือนการส่งต่อ",
-        assignmentsTitle: "การปกป้องผู้ดูแลครีเอเตอร์",
-        assignmentsBody:
-          "นำเข้า CSV หรือสเปรดชีต หรือเพิ่มตัวตนด้วยตนเอง จากนั้นตรวจสอบและดูตัวอย่างก่อนใช้การปกป้อง พื้นที่นี้ยังดูแลแค็ตตาล็อกแท็กกำหนดเองระดับบัญชี",
-        safetyTitle: "ความปลอดภัยในการอนุมัติ",
-        safetyBody:
-          "กำหนดนโยบายอนุมัติระดับบัญชีสำหรับการดำเนินการ Affiliate กฎข้อความจะตรวจสอบร่างจริงก่อนส่งผ่านผู้ให้บริการ",
       },
       ecommerceAffiliateCampaign: {
         welcomeTitle: "แผนโปรโมต",

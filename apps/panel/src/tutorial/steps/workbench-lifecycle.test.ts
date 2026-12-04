@@ -132,27 +132,21 @@ describe("refreshed tutorial lifecycles", () => {
     },
   );
 
-  it("starts the team tour on its visible default tab", async () => {
+  it("starts the team tour on the BD tab, where its targets are", async () => {
     const select = vi.fn();
-    target("affiliate-team-tab-team", select);
+    target("affiliate-team-tab-bd", select);
     await ecommerceAffiliateTeamSteps[0].prepare?.();
     expect(select).toHaveBeenCalledOnce();
   });
 
-  it("visits Creator Business Settings and returns to Team without saving", async () => {
-    const actions: string[] = [];
-    for (const tab of ["team", "business"]) {
-      target(`affiliate-team-tab-${tab}`, () => actions.push(tab));
-    }
-    const save = vi.fn();
-    target("save-business-settings", save);
-    const step = ecommerceAffiliateTeamSteps.find(
-      (entry) => entry.id === "affiliate-team-business",
-    )!;
-    await step.prepare?.();
-    await step.cleanup?.();
-    expect(actions).toEqual(["business", "team"]);
-    expect(save).not.toHaveBeenCalled();
+  it("keeps the team tour to the Team page: the moved sections have no steps there", () => {
+    expect(ecommerceAffiliateTeamSteps.map((entry) => entry.id)).toEqual([
+      "affiliate-team-welcome",
+      "affiliate-team-tabs",
+      "affiliate-team-responsibilities",
+      "affiliate-team-login",
+      "affiliate-team-loginScope",
+    ]);
   });
 
   it("opens an existing knowledge record and closes it without saving", async () => {

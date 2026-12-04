@@ -43,8 +43,6 @@ const en = {
         "For active records, enter multiple Seller SKUs separated by commas. Review matches, unmatched SKUs, and shop failures before selecting products to link. Linking and unlinking are separate actions; the tour does neither and closes the detail it opened.",
     },
     ecommerceAffiliateTeam: {
-      assignmentsBody:
-        "Download the current template and read its Instructions sheet. Identify creators by username; keep UID notes as text. Bulk updates support owners, protection, seller notes, and existing manual tags only. Preview every row and any overwrite effects before importing; unknown tags must be created in the catalog first.",
     },
     ecommerceAffiliateCreators: {
       resultsBody:
@@ -111,8 +109,6 @@ export const TUTORIAL_WORKBENCHES_TRANSLATIONS: Record<SupportedLanguageCode, ty
           "使用中的记录可输入多个 Seller SKU，以逗号分隔。核对匹配结果、未匹配 SKU 和店铺失败提示后，再选择商品关联。关联和解除关联是独立操作；教程不执行，并会关闭自己打开的详情。",
       },
       ecommerceAffiliateTeam: {
-        assignmentsBody:
-          "下载最新版模板并阅读说明工作表。用用户名识别达人，UID 备注保持文本格式。批量更新支持负责人、保护、商家备注及已有手动标签；导入前逐行预览并核对覆盖影响，未知标签需先在目录中创建。",
       },
       ecommerceAffiliateCreators: {
         resultsBody:
@@ -176,8 +172,6 @@ export const TUTORIAL_WORKBENCHES_TRANSLATIONS: Record<SupportedLanguageCode, ty
           "Geben Sie bei aktiven Einträgen mehrere Seller-SKUs durch Kommas getrennt ein. Prüfen Sie Treffer, fehlende SKUs und Shopfehler vor dem Verknüpfen. Verknüpfen und Trennen sind separate Aktionen; die Tour führt sie nicht aus und schließt selbst geöffnete Details.",
       },
       ecommerceAffiliateTeam: {
-        assignmentsBody:
-          "Laden Sie die aktuelle Vorlage und lesen Sie das Anleitungsblatt. Identifizieren Sie Creator per Benutzername; UID-Notizen bleiben Text. Massenupdates unterstützen Zuständigkeit, Schutz, Verkäufernotizen und nur bestehende manuelle Tags. Prüfen Sie Zeilen und Überschreibungen vor dem Import; neue Tags zuerst im Katalog anlegen.",
       },
       ecommerceAffiliateCreators: {
         resultsBody:
@@ -241,8 +235,6 @@ export const TUTORIAL_WORKBENCHES_TRANSLATIONS: Record<SupportedLanguageCode, ty
           "En registros activos, introduce varios Seller SKU separados por comas. Revisa coincidencias, SKUs sin resultado y errores de tiendas antes de vincular. Vincular y desvincular son acciones independientes; el recorrido no las ejecuta y cierra los detalles que abrió.",
       },
       ecommerceAffiliateTeam: {
-        assignmentsBody:
-          "Descarga la plantilla actual y lee su hoja de instrucciones. Identifica creadores por usuario y conserva las notas UID como texto. La actualización masiva admite responsables, protección, notas y solo etiquetas existentes. Revisa filas y sobrescrituras antes de importar; crea primero las etiquetas desconocidas en el catálogo.",
       },
       ecommerceAffiliateCreators: {
         resultsBody:
@@ -306,8 +298,6 @@ export const TUTORIAL_WORKBENCHES_TRANSLATIONS: Record<SupportedLanguageCode, ty
           "Pour une fiche active, saisissez plusieurs Seller SKU séparés par des virgules. Vérifiez correspondances, SKU absents et erreurs des boutiques avant de lier. Lier et délier sont des actions séparées ; le guide ne les exécute pas et ferme les détails qu’il a ouverts.",
       },
       ecommerceAffiliateTeam: {
-        assignmentsBody:
-          "Téléchargez le modèle actuel et lisez sa feuille d’instructions. Identifiez les créateurs par nom d’utilisateur ; gardez les notes UID au format texte. La mise à jour groupée couvre responsables, protection, notes et uniquement les tags existants. Vérifiez lignes et écrasements avant import ; créez d’abord les nouveaux tags dans le catalogue.",
       },
       ecommerceAffiliateCreators: {
         resultsBody:
@@ -371,8 +361,6 @@ export const TUTORIAL_WORKBENCHES_TRANSLATIONS: Record<SupportedLanguageCode, ty
           "Pada catatan aktif, masukkan beberapa Seller SKU dipisahkan koma. Periksa kecocokan, SKU tanpa hasil, dan kegagalan toko sebelum menautkan. Menautkan dan melepas tautan adalah tindakan terpisah; tur tidak melakukannya dan menutup detail yang dibukanya.",
       },
       ecommerceAffiliateTeam: {
-        assignmentsBody:
-          "Unduh templat terkini dan baca lembar petunjuknya. Kenali kreator dengan nama pengguna; simpan catatan UID sebagai teks. Pembaruan massal mendukung penanggung jawab, perlindungan, catatan penjual, dan hanya tag yang sudah ada. Tinjau baris dan dampak penimpaan sebelum impor; buat tag baru di katalog terlebih dahulu.",
       },
       ecommerceAffiliateCreators: {
         resultsBody:
@@ -436,8 +424,6 @@ export const TUTORIAL_WORKBENCHES_TRANSLATIONS: Record<SupportedLanguageCode, ty
           "Nei record attivi inserisci più Seller SKU separati da virgole. Controlla corrispondenze, SKU senza risultati ed errori dei negozi prima di collegare. Collegare e scollegare sono azioni separate; il tour non le esegue e chiude i dettagli che ha aperto.",
       },
       ecommerceAffiliateTeam: {
-        assignmentsBody:
-          "Scarica il modello aggiornato e leggi il foglio istruzioni. Identifica i creator per nome utente; conserva le note UID come testo. Gli aggiornamenti in blocco supportano responsabili, protezione, note venditore e solo tag esistenti. Controlla righe e sovrascritture prima di importare; crea prima i nuovi tag nel catalogo.",
       },
       ecommerceAffiliateCreators: {
         resultsBody:
@@ -501,8 +487,6 @@ export const TUTORIAL_WORKBENCHES_TRANSLATIONS: Record<SupportedLanguageCode, ty
           "ในรายการที่ใช้งาน ป้อน Seller SKU หลายค่าคั่นด้วยจุลภาค ตรวจผลที่ตรง SKU ที่ไม่พบ และข้อผิดพลาดของร้านค้าก่อนเชื่อมโยง การเชื่อมและยกเลิกเชื่อมเป็นคนละการดำเนินการ บทสอนไม่ทำทั้งสองอย่างและจะปิดหน้ารายละเอียดที่เปิดไว้เอง",
       },
       ecommerceAffiliateTeam: {
-        assignmentsBody:
-          "ดาวน์โหลดเทมเพลตล่าสุดและอ่านชีตคำแนะนำ ระบุครีเอเตอร์ด้วยชื่อผู้ใช้และเก็บหมายเหตุ UID เป็นข้อความ การอัปเดตแบบกลุ่มรองรับผู้รับผิดชอบ การคุ้มครอง หมายเหตุผู้ขาย และแท็กที่มีอยู่เท่านั้น ตรวจแต่ละแถวและผลการเขียนทับก่อนนำเข้า ต้องสร้างแท็กใหม่ในรายการแท็กก่อน",
       },
       ecommerceAffiliateCreators: {
         resultsBody:

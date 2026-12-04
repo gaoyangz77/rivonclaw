@@ -19,7 +19,7 @@ import {
 } from "./layout/sidebar-navigation.js";
 
 describe("commerce navigation (ADR-140)", () => {
-  it("opens the Affiliate group on the manual workbench, then the agent workbench, and ends on Team", () => {
+  it("opens the Affiliate group on the manual workbench, then the agent workbench, and ends on Team and Creator rules", () => {
     const affiliateChildren = ROUTES.filter(
       (route) => route.parentPath === "/commerce/affiliate",
     ).map((route) => route.path);
@@ -33,6 +33,7 @@ describe("commerce navigation (ADR-140)", () => {
       "/commerce/affiliate/analytics",
       "/commerce/affiliate/intelligence",
       "/commerce/affiliate/team",
+      "/commerce/affiliate/rules",
     ]);
   });
 
@@ -256,13 +257,14 @@ describe("sidebar structure (ADR-140)", () => {
     expect(labels(group)).toEqual(["会话", "售后审核", "差评跟进", "客服绩效", "实验分析", "客服规则"]);
   });
 
-  it("lists the Affiliate group manual workbench first and Team and configuration last", () => {
+  it("lists the Affiliate group manual workbench first and Team and Creator rules last", () => {
     const { main } = sidebarFor(owner);
     const group = main.find((item) => item.id === "/commerce/affiliate");
     expect(childIds(group)).toEqual([
       ...AFFILIATE_WORKSPACE_PAGES,
       "/commerce/affiliate/intelligence",
       "/commerce/affiliate/team",
+      "/commerce/affiliate/rules",
     ]);
     const names = labels(group);
     expect(names).toEqual([
@@ -273,7 +275,8 @@ describe("sidebar structure (ADR-140)", () => {
       "平台合作",
       "数据分析",
       "智能分析",
-      "团队与配置",
+      "团队",
+      "达人规则",
     ]);
   });
 
@@ -396,6 +399,7 @@ describe("permission-scope navigation", () => {
       "/commerce/affiliate/analytics",
       "/commerce/affiliate/intelligence",
       "/commerce/affiliate/team",
+      "/commerce/affiliate/rules",
       "/commerce/product-knowledge",
       "/automation/skills",
       "/connections/extensions",
@@ -525,6 +529,7 @@ describe("permission-scope navigation", () => {
     for (const path of [
       "/commerce/affiliate",
       "/commerce/affiliate/team",
+      "/commerce/affiliate/rules",
       "/commerce/affiliate/analytics",
       "/commerce/affiliate/intelligence",
       "/commerce/product-knowledge",

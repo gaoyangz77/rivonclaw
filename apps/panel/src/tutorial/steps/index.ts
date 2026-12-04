@@ -29,6 +29,7 @@ import {
 import { ecommerceAffiliateCreatorsSteps } from "./ecommerceAffiliateCreators.js";
 import { ecommerceAffiliateHistorySteps } from "./ecommerceAffiliateHistory.js";
 import { ecommerceAffiliateIntelligenceSteps } from "./ecommerceAffiliateIntelligence.js";
+import { ecommerceAffiliateRulesSteps } from "./ecommerceAffiliateRules.js";
 import { ecommerceAffiliateTeamSteps } from "./ecommerceAffiliateTeam.js";
 import { ecommerceAfterSaleSteps } from "./ecommerceAfterSale.js";
 import { ecommerceBadReviewSteps } from "./ecommerceBadReview.js";
@@ -57,6 +58,7 @@ const stepRegistry: Record<string, TutorialStep[]> = {
   "/commerce/affiliate/creators": ecommerceAffiliateCreatorsSteps,
   "/commerce/affiliate/intelligence": ecommerceAffiliateIntelligenceSteps,
   "/commerce/affiliate/team": ecommerceAffiliateTeamSteps,
+  "/commerce/affiliate/rules": ecommerceAffiliateRulesSteps,
   "/commerce/affiliate/campaigns": ecommerceAffiliateCampaignSteps,
   "/commerce/affiliate/analytics": ecommerceAffiliateAnalyticsSteps,
   "/commerce/ads": adsManagementSteps,

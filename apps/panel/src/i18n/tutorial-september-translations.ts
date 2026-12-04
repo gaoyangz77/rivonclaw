@@ -26,8 +26,6 @@ export const TUTORIAL_SEPTEMBER_TRANSLATIONS = {
           "The four stages cover products, targeting, outreach, and authorization. Outreach can send an invitation with a direct message or an invitation only; review the selected mode before enabling the plan.",
       },
       ecommerceAffiliateTeam: {
-        assignmentsBody:
-          "Import a spreadsheet or CSV, resolve identities, and preview ownership changes. Creator overrides can also define operating preferences; review their explanation before submitting. The manual-tag catalog is shared across the account.",
       },
       crons: {
         toolbarBody:
@@ -80,8 +78,6 @@ export const TUTORIAL_SEPTEMBER_TRANSLATIONS = {
           "四个阶段涵盖商品、目标筛选、触达和授权。触达可以发送定邀加私信，也可以仅发定邀；启用计划前确认所选模式。",
       },
       ecommerceAffiliateTeam: {
-        assignmentsBody:
-          "导入表格或 CSV、解析身份并预览归属变更。达人覆盖设置也可指定运营偏好，提交前请阅读说明；手动标签目录由全账号共享。",
       },
       crons: {
         toolbarBody: "在这里搜索任务、筛选启用状态和选择排序；新建任务按钮已移至页面顶部。",
@@ -133,8 +129,6 @@ export const TUTORIAL_SEPTEMBER_TRANSLATIONS = {
           "Die vier Phasen umfassen Produkte, Zielgruppe, Kontakt und Freigabe. Senden Sie eine Einladung mit Direktnachricht oder nur eine Einladung. Prüfen Sie den Modus vor der Aktivierung.",
       },
       ecommerceAffiliateTeam: {
-        assignmentsBody:
-          "Importieren Sie Tabellen oder CSV, lösen Sie Identitäten auf und prüfen Sie die Zuordnungsvorschau. Creator-Vorgaben können Arbeitspräferenzen festlegen; lesen Sie deren Erklärung vor dem Absenden. Manuelle Tags gelten kontoweit.",
       },
       crons: {
         toolbarBody:
@@ -187,8 +181,6 @@ export const TUTORIAL_SEPTEMBER_TRANSLATIONS = {
           "Las cuatro etapas abarcan productos, selección, contacto y autorización. Puedes enviar invitación con mensaje directo o solo invitación. Confirma el modo antes de activar el plan.",
       },
       ecommerceAffiliateTeam: {
-        assignmentsBody:
-          "Importa hojas de cálculo o CSV, resuelve identidades y revisa la asignación. Las excepciones por creador pueden definir preferencias operativas; lee su explicación antes de enviarlas. Las etiquetas manuales se comparten en la cuenta.",
       },
       crons: {
         toolbarBody:
@@ -241,8 +233,6 @@ export const TUTORIAL_SEPTEMBER_TRANSLATIONS = {
           "Les quatre étapes couvrent produits, ciblage, contact et autorisation. Envoyez une invitation avec message direct ou une invitation seule. Vérifiez le mode avant d’activer le plan.",
       },
       ecommerceAffiliateTeam: {
-        assignmentsBody:
-          "Importez un tableur ou CSV, résolvez les identités et vérifiez les affectations. Les exceptions par créateur peuvent définir des préférences ; lisez leur explication avant validation. Les étiquettes manuelles sont partagées par le compte.",
       },
       crons: {
         toolbarBody:
@@ -295,8 +285,6 @@ export const TUTORIAL_SEPTEMBER_TRANSLATIONS = {
           "Empat tahap meliputi produk, penargetan, penjangkauan, dan otorisasi. Kirim undangan dengan pesan langsung atau hanya undangan. Periksa mode sebelum mengaktifkan rencana.",
       },
       ecommerceAffiliateTeam: {
-        assignmentsBody:
-          "Impor spreadsheet atau CSV, cocokkan identitas, dan pratinjau kepemilikan. Pengaturan khusus kreator dapat menentukan preferensi operasi; baca penjelasannya sebelum mengirim. Katalog tag manual berlaku untuk seluruh akun.",
       },
       crons: {
         toolbarBody:
@@ -349,8 +337,6 @@ export const TUTORIAL_SEPTEMBER_TRANSLATIONS = {
           "Le quattro fasi coprono prodotti, targeting, contatto e autorizzazione. Puoi inviare un invito con messaggio diretto o solo l’invito. Conferma la modalità prima di attivare il piano.",
       },
       ecommerceAffiliateTeam: {
-        assignmentsBody:
-          "Importa fogli di calcolo o CSV, risolvi le identità e verifica le assegnazioni. Le impostazioni specifiche del creator possono definire preferenze operative; leggi la spiegazione prima di inviare. I tag manuali sono condivisi nell’account.",
       },
       crons: {
         toolbarBody:
@@ -403,8 +389,6 @@ export const TUTORIAL_SEPTEMBER_TRANSLATIONS = {
           "สี่ขั้นตอนครอบคลุมสินค้า กลุ่มเป้าหมาย การติดต่อ และการอนุญาต เลือกส่งคำเชิญพร้อมข้อความส่วนตัวหรือส่งเฉพาะคำเชิญ ตรวจโหมดก่อนเปิดใช้แผน",
       },
       ecommerceAffiliateTeam: {
-        assignmentsBody:
-          "นำเข้าตารางหรือ CSV จับคู่ตัวตน และดูตัวอย่างการเปลี่ยนผู้รับผิดชอบ การตั้งค่าเฉพาะครีเอเตอร์อาจกำหนดวิธีดำเนินงาน อ่านคำอธิบายก่อนส่ง แท็กที่สร้างเองใช้ร่วมกันทั้งบัญชี",
       },
       crons: {
         toolbarBody: "ค้นหา กรองสถานะเปิดใช้ และเรียงงานที่นี่ ปุ่มสร้างอยู่ในส่วนหัวของหน้า",

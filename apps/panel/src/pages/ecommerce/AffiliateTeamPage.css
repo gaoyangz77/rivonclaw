@@ -1,6 +1,12 @@
 /* CSS ownership: affiliate team and protection. Imported in original cascade order. */
 
-.affiliate-team-page {
+/*
+ * The token aliases the Affiliate team and protection styles are written against. The team page
+ * carries them on its frame; every other surface that shows those components (the Creator list,
+ * the Creator rules page, a dialog portalled to the body) opts in with `affiliate-team-tokens`.
+ */
+.affiliate-team-page,
+.affiliate-team-tokens {
   --text-primary: var(--tk-v1-fg-default);
   --text-secondary: var(--tk-v1-fg-secondary);
   --text-muted: var(--tk-v1-fg-muted);
@@ -13,6 +19,9 @@
   --warning-color: var(--tk-v1-warning);
   --danger-color: var(--tk-v1-danger);
   --info-color: var(--tk-v1-info);
+}
+
+.affiliate-team-page {
   color: var(--text-primary);
 }
 
@@ -461,54 +470,6 @@
   border-radius: var(--tk-v1-radius-4);
   background: var(--surface-primary);
   box-shadow: var(--tk-v1-elevation-1);
-}
-
-.affiliate-creator-management-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  margin-top: 18px;
-  padding: 18px 20px;
-  border: 1px solid color-mix(in srgb, var(--accent-color) 22%, var(--border-color));
-  border-radius: var(--tk-v1-radius-4);
-  background: color-mix(in srgb, var(--accent-color) 5%, var(--surface-primary));
-}
-
-.affiliate-creator-management-toolbar > div {
-  display: grid;
-  gap: 4px;
-}
-
-.affiliate-creator-management-toolbar > div > strong {
-  color: var(--text-primary);
-  font-size: 15px;
-}
-
-.affiliate-creator-management-toolbar > div > span {
-  color: var(--text-muted);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.affiliate-creator-management-toolbar > .affiliate-creator-management-actions {
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--tk-v1-space-3);
-}
-
-.affiliate-creator-management-toolbar .btn {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 7px;
-}
-
-.affiliate-creator-management-toolbar svg {
-  width: 16px;
-  height: 16px;
 }
 
 .affiliate-protection-boundary-head {
@@ -3074,14 +3035,6 @@
   .affiliate-bd-contact-row > .affiliate-channel-health {
     grid-column: 2 / -1;
     justify-self: start;
-  }
-  .affiliate-creator-management-toolbar {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .affiliate-creator-management-toolbar .btn {
-    flex: 1 1 auto;
-    justify-content: center;
   }
   .affiliate-protection-import-modal {
     width: calc(100vw - 20px);

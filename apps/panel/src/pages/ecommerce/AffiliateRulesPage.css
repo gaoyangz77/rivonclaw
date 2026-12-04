@@ -1,0 +1,16 @@
+/* Creator rules page (ADR-140): the link under the AI gate and the space between the page's parts. */
+
+.affiliate-protection-boundary-link {
+  display: flex;
+  justify-content: flex-start;
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-6);
+}
+
+.affiliate-rules-account,
+.affiliate-rules-exceptions {
+  margin-top: var(--tk-v1-space-8);
+}
+
+.affiliate-rules-business {
+  margin-top: var(--tk-v1-space-4);
+}

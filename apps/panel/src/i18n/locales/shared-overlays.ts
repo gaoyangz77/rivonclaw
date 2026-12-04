@@ -33,6 +33,7 @@ import { SUB_ACCOUNT_TRANSLATIONS } from "../sub-account-translations.js";
 import { ACCOUNT_PREFERENCES_TRANSLATIONS } from "../account-preferences-translations.js";
 import { BUSINESS_DEVELOPER_ACCESS_TRANSLATIONS } from "../business-developer-access-translations.js";
 import { AFFILIATE_ESCALATION_TRANSLATIONS } from "../affiliate-escalation-translations.js";
+import { AFFILIATE_STRUCTURE_TRANSLATIONS } from "../affiliate-structure-translations.js";
 import { AFFILIATE_STAFF_TRANSLATIONS } from "../affiliate-staff-translations.js";
 import { AFFILIATE_MESSAGE_SEND_ERROR_TRANSLATIONS } from "../affiliate-message-send-error-translations.js";
 import { AFFILIATE_MESSAGE_LOOKBACK_TRANSLATIONS } from "../affiliate-message-lookback-translations.js";
@@ -142,6 +143,8 @@ export function applyPostBaseOptionOverlays(
     ONBOARDING_CS_TRANSLATIONS[code],
     ONBOARDING_MODULES_TRANSLATIONS[code],
     ONBOARDING_ASSISTANT_TRANSLATIONS[code],
+    // Last: it replaces the tutorial copy written for the five-tab Team page.
+    AFFILIATE_STRUCTURE_TRANSLATIONS[code],
   );
 }
 

@@ -8,6 +8,11 @@ import { GQL } from "@rivonclaw/core";
  * deliberately left untouched.
  */
 
+/** The scopes of the Affiliate pages reserved for full Affiliate control (owner, Affiliate Supervisor). */
+export const AFFILIATE_SUPERVISOR_SCOPES: readonly GQL.PermissionScope[] = [
+  GQL.PermissionScope.Affiliate,
+];
+
 export interface ScopedRoute {
   /**
    * Scopes that each unlock this route: holding ANY one of them is enough.
@@ -69,4 +74,15 @@ export function isAffiliateStaffOnly(user: ScopeHolder | null | undefined): bool
     !scopes.includes(GQL.PermissionScope.Affiliate) &&
     !scopes.includes(GQL.PermissionScope.AffiliateBusinessDeveloper)
   );
+}
+
+/**
+ * Whether the user has full Affiliate control (owner or Affiliate Supervisor): the same condition
+ * that opens the Team and Creator rules pages. It decides who sees the Creator ownership work on
+ * the Creator list (add, import, tags, protected Creators); business developers, team leads and
+ * region admins open that list too but do not hold it.
+ */
+export function hasFullAffiliateControl(user: ScopeHolder | null | undefined): boolean {
+  if (!user) return false;
+  return canSeeRoute({ scopes: AFFILIATE_SUPERVISOR_SCOPES }, user);
 }

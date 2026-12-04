@@ -2,9 +2,6 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
   en: {
     ecommerce: {
       affiliateTeam: {
-        creatorBusinessTab: "Creator business rules",
-        creatorBusinessSummaryOff: "No rules on",
-        creatorBusinessSummaryOn: "{{count}} of 3 rules on",
         creatorBusiness: {
           triggers: {
             title: "Scenarios that assign a new Creator to a BD",
@@ -89,9 +86,6 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
   zh: {
     ecommerce: {
       affiliateTeam: {
-        creatorBusinessTab: "达人业务配置",
-        creatorBusinessSummaryOff: "未启用",
-        creatorBusinessSummaryOn: "已启用 {{count}}/3 项规则",
         creatorBusiness: {
           triggers: {
             title: "新达人分配 BD 的场景",
@@ -170,9 +164,6 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
   de: {
     ecommerce: {
       affiliateTeam: {
-        creatorBusinessTab: "Creator-Geschäftsregeln",
-        creatorBusinessSummaryOff: "Keine Regel aktiv",
-        creatorBusinessSummaryOn: "{{count}} von 3 Regeln aktiv",
         creatorBusiness: {
           triggers: {
             title: "Szenarien, in denen ein neuer Creator einem BD zugewiesen wird",
@@ -260,9 +251,6 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
   es: {
     ecommerce: {
       affiliateTeam: {
-        creatorBusinessTab: "Reglas de negocio de creadores",
-        creatorBusinessSummaryOff: "Sin reglas activas",
-        creatorBusinessSummaryOn: "{{count}} de 3 reglas activas",
         creatorBusiness: {
           triggers: {
             title: "Escenarios que asignan un creador nuevo a un BD",
@@ -350,9 +338,6 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
   fr: {
     ecommerce: {
       affiliateTeam: {
-        creatorBusinessTab: "Règles métier créateurs",
-        creatorBusinessSummaryOff: "Aucune règle active",
-        creatorBusinessSummaryOn: "{{count}} règle(s) active(s) sur 3",
         creatorBusiness: {
           triggers: {
             title: "Scénarios d’affectation d’un nouveau créateur à un BD",
@@ -440,9 +425,6 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
   id: {
     ecommerce: {
       affiliateTeam: {
-        creatorBusinessTab: "Aturan bisnis kreator",
-        creatorBusinessSummaryOff: "Tidak ada aturan aktif",
-        creatorBusinessSummaryOn: "{{count}} dari 3 aturan aktif",
         creatorBusiness: {
           triggers: {
             title: "Skenario penugasan kreator baru ke BD",
@@ -528,9 +510,6 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
   it: {
     ecommerce: {
       affiliateTeam: {
-        creatorBusinessTab: "Regole business creator",
-        creatorBusinessSummaryOff: "Nessuna regola attiva",
-        creatorBusinessSummaryOn: "{{count}} regole attive su 3",
         creatorBusiness: {
           triggers: {
             title: "Scenari che assegnano un nuovo creator a un BD",
@@ -618,9 +597,6 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
   th: {
     ecommerce: {
       affiliateTeam: {
-        creatorBusinessTab: "กฎธุรกิจครีเอเตอร์",
-        creatorBusinessSummaryOff: "ยังไม่เปิดใช้กฎ",
-        creatorBusinessSummaryOn: "เปิดใช้ {{count}} จาก 3 กฎ",
         creatorBusiness: {
           triggers: {
             title: "สถานการณ์ที่มอบหมายครีเอเตอร์ใหม่ให้ BD",

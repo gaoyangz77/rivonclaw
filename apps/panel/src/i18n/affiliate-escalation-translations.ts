@@ -1,7 +1,7 @@
 export const AFFILIATE_ESCALATION_TRANSLATIONS = {
   en: {
     nav: {
-      affiliateTeam: "Team & settings",
+      affiliateTeam: "Team",
       affiliateNeedsAttention: "Agent Workbench",
       affiliateManualWorkbench: "Manual Workbench",
     },
@@ -62,7 +62,7 @@ export const AFFILIATE_ESCALATION_TRANSLATIONS = {
   },
   zh: {
     nav: {
-      affiliateTeam: "团队与配置",
+      affiliateTeam: "团队",
       affiliateNeedsAttention: "智能体工作台",
       affiliateManualWorkbench: "人工工作台",
     },
@@ -120,7 +120,7 @@ export const AFFILIATE_ESCALATION_TRANSLATIONS = {
   },
   de: {
     nav: {
-      affiliateTeam: "Team & Einstellungen",
+      affiliateTeam: "Team",
       affiliateNeedsAttention: "Agent-Arbeitsbereich",
       affiliateManualWorkbench: "Manueller Arbeitsbereich",
     },
@@ -181,7 +181,7 @@ export const AFFILIATE_ESCALATION_TRANSLATIONS = {
   },
   es: {
     nav: {
-      affiliateTeam: "Equipo y configuración",
+      affiliateTeam: "Equipo",
       affiliateNeedsAttention: "Área de trabajo del Agent",
       affiliateManualWorkbench: "Área de trabajo manual",
     },
@@ -242,7 +242,7 @@ export const AFFILIATE_ESCALATION_TRANSLATIONS = {
   },
   fr: {
     nav: {
-      affiliateTeam: "Équipe et paramètres",
+      affiliateTeam: "Équipe",
       affiliateNeedsAttention: "Espace de travail Agent",
       affiliateManualWorkbench: "Espace de travail manuel",
     },
@@ -303,7 +303,7 @@ export const AFFILIATE_ESCALATION_TRANSLATIONS = {
   },
   id: {
     nav: {
-      affiliateTeam: "Tim & pengaturan",
+      affiliateTeam: "Tim",
       affiliateNeedsAttention: "Ruang kerja Agent",
       affiliateManualWorkbench: "Ruang kerja manual",
     },
@@ -364,7 +364,7 @@ export const AFFILIATE_ESCALATION_TRANSLATIONS = {
   },
   it: {
     nav: {
-      affiliateTeam: "Team e impostazioni",
+      affiliateTeam: "Team",
       affiliateNeedsAttention: "Area di lavoro Agent",
       affiliateManualWorkbench: "Area di lavoro manuale",
     },
@@ -426,7 +426,7 @@ export const AFFILIATE_ESCALATION_TRANSLATIONS = {
   },
   th: {
     nav: {
-      affiliateTeam: "ทีมและการตั้งค่า",
+      affiliateTeam: "ทีม",
       affiliateNeedsAttention: "พื้นที่ทำงาน Agent",
       affiliateManualWorkbench: "พื้นที่ทำงานของเจ้าหน้าที่",
     },

@@ -53,7 +53,7 @@ const ALLOWED: Record<string, string> = {
   "pages/usage/KeyUsagePage.tsx": DESKTOP_ONLY_PAGE,
   "pages/welcome/WelcomePage.tsx": DESKTOP_ONLY_PAGE,
   // Shared pages: the call sits behind the gate in the api layer or the hook
-  "pages/ecommerce/AffiliateTeamPage.tsx": GATED, // fetchChannelStatus / fetchAllowlist return empty without `channels`
+  "pages/ecommerce/hooks/useAffiliateDeveloperRoster.ts": GATED, // fetchChannelStatus / fetchAllowlist return empty without `channels`
   "pages/ecommerce/hooks/useEscalation.ts": GATED, // same
   "pages/ecommerce/hooks/useDeviceBinding.ts": GATED, // csBridge
   // Store models

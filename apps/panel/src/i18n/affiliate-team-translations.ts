@@ -56,10 +56,6 @@ const operationalCopy = {
     globalApprovalPolicies: "Account-wide approval policies",
     globalApprovalPoliciesHint:
       "Applies to every Affiliate shop under this seller account. SEND_MESSAGE rules review the exact draft before provider delivery.",
-    pageTabsLabel: "Team, Creator assignment, safety, and Creator business sections",
-    teamOperationsTab: "Team operations",
-    creatorAssignmentsTab: "Creator assignments",
-    safetyAndApprovalTab: "Safety & approvals",
     operationsOverview: "Affiliate operations overview",
     setupStatus: "Setup status",
     setupReady: "Ready for operations",
@@ -143,10 +139,6 @@ const operationalCopy = {
     globalApprovalPolicies: "卖家账号全局审批规则",
     globalApprovalPoliciesHint:
       "适用于该卖家账号下所有 Affiliate 店铺。SEND_MESSAGE 规则会在 Provider 投递前审核准确的消息草稿。",
-    pageTabsLabel: "团队、达人分配、安全设置与达人业务配置",
-    teamOperationsTab: "团队运营",
-    creatorAssignmentsTab: "达人分配",
-    safetyAndApprovalTab: "安全与审批",
     operationsOverview: "Affiliate 运营概览",
     setupStatus: "设置状态",
     setupReady: "已可投入运营",
@@ -234,10 +226,6 @@ const operationalCopy = {
     globalApprovalPolicies: "Kontoweite Freigaberegeln",
     globalApprovalPoliciesHint:
       "Gilt für alle Affiliate-Shops dieses Verkäuferkontos. SEND_MESSAGE-Regeln prüfen den exakten Entwurf vor der Provider-Zustellung.",
-    pageTabsLabel: "Team, Creator-Zuweisung, Sicherheit und Creator-Geschäftsregeln",
-    teamOperationsTab: "Teambetrieb",
-    creatorAssignmentsTab: "Creator-Zuweisung",
-    safetyAndApprovalTab: "Sicherheit & Freigaben",
     ...developerManagementFallback,
     operationsOverview: "Übersicht Affiliate-Betrieb",
     setupStatus: "Einrichtungsstatus",
@@ -290,10 +278,6 @@ const operationalCopy = {
     globalApprovalPolicies: "Reglas de aprobación de la cuenta",
     globalApprovalPoliciesHint:
       "Se aplica a todas las tiendas Affiliate de esta cuenta. Las reglas SEND_MESSAGE revisan el borrador exacto antes del envío.",
-    pageTabsLabel: "Equipo, asignación de creadores, seguridad y reglas de negocio de creadores",
-    teamOperationsTab: "Operaciones del equipo",
-    creatorAssignmentsTab: "Asignación de creadores",
-    safetyAndApprovalTab: "Seguridad y aprobaciones",
     ...developerManagementFallback,
     operationsOverview: "Resumen de operaciones",
     setupStatus: "Estado de configuración",
@@ -346,10 +330,6 @@ const operationalCopy = {
     globalApprovalPolicies: "Règles d’approbation du compte",
     globalApprovalPoliciesHint:
       "S’applique à toutes les boutiques Affiliate de ce compte vendeur. Les règles SEND_MESSAGE vérifient le brouillon exact avant l’envoi.",
-    pageTabsLabel: "Équipe, attribution des créateurs, sécurité et règles métier créateurs",
-    teamOperationsTab: "Opérations d’équipe",
-    creatorAssignmentsTab: "Attribution des créateurs",
-    safetyAndApprovalTab: "Sécurité et approbations",
     ...developerManagementFallback,
     operationsOverview: "Vue des opérations",
     setupStatus: "État de configuration",
@@ -402,10 +382,6 @@ const operationalCopy = {
     globalApprovalPolicies: "Aturan persetujuan seluruh akun",
     globalApprovalPoliciesHint:
       "Berlaku untuk semua toko Affiliate di akun penjual ini. Aturan SEND_MESSAGE meninjau draf persis sebelum dikirim provider.",
-    pageTabsLabel: "Tim, penugasan kreator, keamanan, dan aturan bisnis kreator",
-    teamOperationsTab: "Operasi tim",
-    creatorAssignmentsTab: "Penugasan kreator",
-    safetyAndApprovalTab: "Keamanan & persetujuan",
     ...developerManagementFallback,
     operationsOverview: "Ringkasan operasi afiliasi",
     setupStatus: "Status penyiapan",
@@ -458,10 +434,6 @@ const operationalCopy = {
     globalApprovalPolicies: "Regole di approvazione dell’account",
     globalApprovalPoliciesHint:
       "Si applica a tutti i negozi Affiliate dell’account venditore. Le regole SEND_MESSAGE verificano la bozza esatta prima dell’invio.",
-    pageTabsLabel: "Team, assegnazione creator, sicurezza e regole business creator",
-    teamOperationsTab: "Operazioni del team",
-    creatorAssignmentsTab: "Assegnazione creator",
-    safetyAndApprovalTab: "Sicurezza e approvazioni",
     ...developerManagementFallback,
     operationsOverview: "Panoramica operativa",
     setupStatus: "Stato configurazione",
@@ -514,10 +486,6 @@ const operationalCopy = {
     globalApprovalPolicies: "กฎอนุมัติทั้งบัญชี",
     globalApprovalPoliciesHint:
       "ใช้กับร้าน Affiliate ทุกแห่งในบัญชีผู้ขายนี้ กฎ SEND_MESSAGE จะตรวจร่างข้อความที่แน่นอนก่อนส่งผ่าน Provider",
-    pageTabsLabel: "ส่วนทีม การมอบหมายครีเอเตอร์ ความปลอดภัย และกฎธุรกิจครีเอเตอร์",
-    teamOperationsTab: "การดำเนินงานของทีม",
-    creatorAssignmentsTab: "การมอบหมายครีเอเตอร์",
-    safetyAndApprovalTab: "ความปลอดภัยและการอนุมัติ",
     ...developerManagementFallback,
     operationsOverview: "ภาพรวมงาน Affiliate",
     setupStatus: "สถานะการตั้งค่า",
@@ -1062,7 +1030,7 @@ const protectionDeveloperImportCopy = {
 
 const en = {
   eyebrow: "Affiliate operations",
-  title: "Team & settings",
+  title: "Team",
   subtitle:
     "Assign creator relationships and outreach accounts to the people responsible for moving them forward.",
   addDeveloper: "Add BD",
@@ -1129,7 +1097,7 @@ const en = {
 
 const zh = {
   eyebrow: "Affiliate 运营",
-  title: "团队与配置",
+  title: "团队",
   subtitle: "把达人关系和联络渠道分配给真正负责推进合作的人。",
   addDeveloper: "新增 BD",
   aiTeam: "公共达人",
@@ -1191,7 +1159,7 @@ const zh = {
 
 const de = {
   eyebrow: "Affiliate-Betrieb",
-  title: "Team & Einstellungen",
+  title: "Team",
   subtitle: "Creator-Beziehungen und Kontaktkonten den zuständigen Personen zuweisen.",
   addDeveloper: "BD hinzufügen",
   aiTeam: "Öffentliche Creator",
@@ -1254,7 +1222,7 @@ const de = {
 
 const es = {
   eyebrow: "Operaciones de afiliados",
-  title: "Equipo y configuración",
+  title: "Equipo",
   subtitle: "Asigna relaciones y cuentas de contacto a las personas responsables.",
   addDeveloper: "Añadir BD",
   aiTeam: "Creadores públicos",
@@ -1315,7 +1283,7 @@ const es = {
 
 const fr = {
   eyebrow: "Opérations d'affiliation",
-  title: "Équipe et paramètres",
+  title: "Équipe",
   subtitle: "Attribuez les relations et comptes de contact aux responsables.",
   addDeveloper: "Ajouter un BD",
   aiTeam: "Créateurs publics",
@@ -1377,7 +1345,7 @@ const fr = {
 
 const id = {
   eyebrow: "Operasi afiliasi",
-  title: "Tim & pengaturan",
+  title: "Tim",
   subtitle: "Tetapkan relasi kreator dan akun kontak kepada penanggung jawab.",
   addDeveloper: "Tambah BD",
   aiTeam: "Kreator publik",
@@ -1438,7 +1406,7 @@ const id = {
 
 const it = {
   eyebrow: "Operazioni affiliate",
-  title: "Team e impostazioni",
+  title: "Team",
   subtitle: "Assegna relazioni e account di contatto ai responsabili.",
   addDeveloper: "Aggiungi BD",
   aiTeam: "Creator pubblici",
@@ -1499,7 +1467,7 @@ const it = {
 
 const th = {
   eyebrow: "งาน Affiliate",
-  title: "ทีมและการตั้งค่า",
+  title: "ทีม",
   subtitle: "มอบหมายความสัมพันธ์และบัญชีติดต่อให้ผู้รับผิดชอบ",
   addDeveloper: "เพิ่ม BD",
   aiTeam: "ครีเอเตอร์ส่วนกลาง",
@@ -1713,7 +1681,7 @@ const developerDeviceCopy = {
     deviceRequired: "Choose a handling device before saving an active BD.",
     deviceBannerTitle: "Business developers with no handling device",
     deviceBannerBody: "No device handles WhatsApp or email messages for: {{names}}.",
-    deviceBannerAction: "Open Team & settings",
+    deviceBannerAction: "Open Team",
   },
   zh: {
     outreachDevice: "接管设备",
@@ -1725,7 +1693,7 @@ const developerDeviceCopy = {
     deviceRequired: "请先为启用中的 BD 指定接管设备，再保存。",
     deviceBannerTitle: "有 BD 的联络账号无人接管",
     deviceBannerBody: "以下 BD 的 WhatsApp / 邮件消息暂时没有设备接管：{{names}}。",
-    deviceBannerAction: "打开团队与配置",
+    deviceBannerAction: "打开团队",
   },
   de: {
     outreachDevice: "Verarbeitendes Gerät",
@@ -1737,7 +1705,7 @@ const developerDeviceCopy = {
     deviceRequired: "Wählen Sie ein verarbeitendes Gerät, bevor Sie einen aktiven BD speichern.",
     deviceBannerTitle: "Business Developer ohne verarbeitendes Gerät",
     deviceBannerBody: "Für {{names}} verarbeitet kein Gerät WhatsApp- oder E-Mail-Nachrichten.",
-    deviceBannerAction: "Team & Einstellungen öffnen",
+    deviceBannerAction: "Team öffnen",
   },
   es: {
     outreachDevice: "Dispositivo que gestiona",
@@ -1749,7 +1717,7 @@ const developerDeviceCopy = {
     deviceRequired: "Elige un dispositivo que gestione al BD antes de guardarlo como activo.",
     deviceBannerTitle: "BD sin dispositivo que los gestione",
     deviceBannerBody: "Ningún dispositivo maneja los mensajes de WhatsApp o correo de: {{names}}.",
-    deviceBannerAction: "Abrir Equipo y configuración",
+    deviceBannerAction: "Abrir Equipo",
   },
   fr: {
     outreachDevice: "Appareil qui gère",
@@ -1761,7 +1729,7 @@ const developerDeviceCopy = {
     deviceRequired: "Choisissez un appareil qui gère ce BD avant de l'enregistrer comme actif.",
     deviceBannerTitle: "BD sans appareil qui les gère",
     deviceBannerBody: "Aucun appareil ne gère les messages WhatsApp ou e-mail de : {{names}}.",
-    deviceBannerAction: "Ouvrir Équipe et paramètres",
+    deviceBannerAction: "Ouvrir Équipe",
   },
   id: {
     outreachDevice: "Perangkat penangan",
@@ -1774,7 +1742,7 @@ const developerDeviceCopy = {
     deviceBannerTitle: "BD tanpa perangkat penangan",
     deviceBannerBody:
       "Belum ada perangkat yang menangani pesan WhatsApp atau email untuk: {{names}}.",
-    deviceBannerAction: "Buka Tim & pengaturan",
+    deviceBannerAction: "Buka Tim",
   },
   it: {
     outreachDevice: "Dispositivo che gestisce",
@@ -1786,7 +1754,7 @@ const developerDeviceCopy = {
     deviceRequired: "Scegli un dispositivo che gestisca il BD prima di salvarlo come attivo.",
     deviceBannerTitle: "BD senza un dispositivo che li gestisca",
     deviceBannerBody: "Nessun dispositivo gestisce i messaggi WhatsApp o email di: {{names}}.",
-    deviceBannerAction: "Apri Team e impostazioni",
+    deviceBannerAction: "Apri Team",
   },
   th: {
     outreachDevice: "อุปกรณ์ที่ดูแล",
@@ -1798,7 +1766,7 @@ const developerDeviceCopy = {
     deviceRequired: "โปรดเลือกอุปกรณ์ที่ดูแลก่อนบันทึก BD ที่ใช้งานอยู่",
     deviceBannerTitle: "มี BD ที่ยังไม่มีอุปกรณ์ดูแล",
     deviceBannerBody: "ยังไม่มีอุปกรณ์ที่ดูแลข้อความ WhatsApp หรืออีเมลของ: {{names}}",
-    deviceBannerAction: "เปิดหน้าทีมและการตั้งค่า",
+    deviceBannerAction: "เปิดหน้าทีม",
   },
 } as const;
 
@@ -2440,11 +2408,9 @@ const tagCatalogCopy = {
 
 const creatorBulkUpdateCopy = {
   en: {
-    creatorAssignmentsTab: "Creator management",
-    creatorBulkUpdateTitle: "Bulk import or update Creators",
     creatorBulkUpdateHint:
       "Assign BDs, add AI protection, and attach manual tags from one additive Excel import.",
-    importCreatorUpdates: "Add / update in bulk",
+    importCreatorUpdates: "Import / bulk update",
     protectionImportModalTitle: "Import or update Creators",
     protectionImportStepAdd: "Add updates",
     protectionTemplateTitle: "Download the Creator update template",
@@ -2482,10 +2448,8 @@ const creatorBulkUpdateCopy = {
     protectionPreviewOutcome: "BD resolution",
   },
   zh: {
-    creatorAssignmentsTab: "达人管理",
-    creatorBulkUpdateTitle: "批量导入或更新达人",
     creatorBulkUpdateHint: "通过同一份增量 Excel 批量分配 BD、加入 AI 保护名单并添加人工标签。",
-    importCreatorUpdates: "批量添加 / 更新",
+    importCreatorUpdates: "导入 / 批量更新",
     protectionImportModalTitle: "批量导入或更新达人",
     protectionImportStepAdd: "添加更新",
     protectionTemplateTitle: "下载达人批量更新模板",
@@ -2521,11 +2485,9 @@ const creatorBulkUpdateCopy = {
     protectionPreviewOutcome: "BD 处理结果",
   },
   de: {
-    creatorAssignmentsTab: "Creator-Verwaltung",
-    creatorBulkUpdateTitle: "Creator gesammelt importieren oder aktualisieren",
     creatorBulkUpdateHint:
       "BDs zuweisen, KI-Schutz hinzufügen und manuelle Tags in einem additiven Excel-Import setzen.",
-    importCreatorUpdates: "Mehrere hinzufügen / aktualisieren",
+    importCreatorUpdates: "Importieren / gesammelt aktualisieren",
     protectionImportModalTitle: "Creator importieren oder aktualisieren",
     protectionTemplateTitle: "Vorlage für Creator-Updates laden",
     protectionTemplateHint:
@@ -2554,11 +2516,9 @@ const creatorBulkUpdateCopy = {
     protectionPreviewOutcome: "BD-Auflösung",
   },
   es: {
-    creatorAssignmentsTab: "Gestión de creadores",
-    creatorBulkUpdateTitle: "Importar o actualizar creadores en bloque",
     creatorBulkUpdateHint:
       "Asigna BD, añade protección de IA y etiquetas manuales con una importación aditiva.",
-    importCreatorUpdates: "Añadir / actualizar en lote",
+    importCreatorUpdates: "Importar / actualizar en lote",
     protectionImportModalTitle: "Importar o actualizar creadores",
     protectionTemplateTitle: "Descargar plantilla de actualización",
     protectionTemplateHint: "Cada fila puede combinar BD, protección y etiquetas manuales.",
@@ -2586,11 +2546,9 @@ const creatorBulkUpdateCopy = {
     protectionPreviewOutcome: "Resolución de BD",
   },
   fr: {
-    creatorAssignmentsTab: "Gestion des créateurs",
-    creatorBulkUpdateTitle: "Importer ou mettre à jour des créateurs en masse",
     creatorBulkUpdateHint:
       "Attribuez les BD, ajoutez la protection IA et des tags manuels dans un import additif.",
-    importCreatorUpdates: "Ajouter / mettre à jour en lot",
+    importCreatorUpdates: "Importer / mettre à jour en lot",
     protectionImportModalTitle: "Importer ou mettre à jour des créateurs",
     protectionTemplateTitle: "Télécharger le modèle de mise à jour",
     protectionTemplateHint: "Chaque ligne peut combiner BD, protection et tags manuels.",
@@ -2616,11 +2574,9 @@ const creatorBulkUpdateCopy = {
     protectionPreviewOutcome: "Résolution du BD",
   },
   id: {
-    creatorAssignmentsTab: "Manajemen kreator",
-    creatorBulkUpdateTitle: "Impor atau perbarui kreator secara massal",
     creatorBulkUpdateHint:
       "Tetapkan BD, tambah perlindungan AI, dan tag manual dalam satu impor aditif.",
-    importCreatorUpdates: "Tambah / perbarui massal",
+    importCreatorUpdates: "Impor / perbarui massal",
     protectionImportModalTitle: "Impor atau perbarui kreator",
     protectionTemplateTitle: "Unduh template pembaruan kreator",
     protectionTemplateHint: "Setiap baris dapat menggabungkan BD, perlindungan, dan tag manual.",
@@ -2647,11 +2603,9 @@ const creatorBulkUpdateCopy = {
     protectionPreviewOutcome: "Resolusi BD",
   },
   it: {
-    creatorAssignmentsTab: "Gestione creator",
-    creatorBulkUpdateTitle: "Importa o aggiorna creator in blocco",
     creatorBulkUpdateHint:
       "Assegna BD, aggiungi protezione AI e tag manuali con un unico import additivo.",
-    importCreatorUpdates: "Aggiungi / aggiorna in blocco",
+    importCreatorUpdates: "Importa / aggiorna in blocco",
     protectionImportModalTitle: "Importa o aggiorna creator",
     protectionTemplateTitle: "Scarica il modello di aggiornamento",
     protectionTemplateHint: "Ogni riga può combinare BD, protezione e tag manuali.",
@@ -2678,10 +2632,8 @@ const creatorBulkUpdateCopy = {
     protectionPreviewOutcome: "Risoluzione BD",
   },
   th: {
-    creatorAssignmentsTab: "จัดการครีเอเตอร์",
-    creatorBulkUpdateTitle: "นำเข้าหรืออัปเดตครีเอเตอร์แบบกลุ่ม",
     creatorBulkUpdateHint: "กำหนด BD เพิ่มการปกป้อง AI และแท็กแบบกำหนดเองผ่านไฟล์เดียว",
-    importCreatorUpdates: "เพิ่ม / อัปเดตเป็นชุด",
+    importCreatorUpdates: "นำเข้า / อัปเดตเป็นชุด",
     protectionImportModalTitle: "นำเข้าหรืออัปเดตครีเอเตอร์",
     protectionTemplateTitle: "ดาวน์โหลดเทมเพลตอัปเดตครีเอเตอร์",
     protectionTemplateHint: "แต่ละแถวสามารถรวม BD การปกป้อง และแท็กแบบกำหนดเอง",
@@ -2996,7 +2948,7 @@ const creatorAddCopy = {
 
 export const AFFILIATE_TEAM_TRANSLATIONS = {
   en: {
-    nav: { affiliateTeam: "Team & settings" },
+    nav: { affiliateTeam: "Team" },
     ecommerce: {
       affiliateTeam: {
         ...en,
@@ -3030,7 +2982,7 @@ export const AFFILIATE_TEAM_TRANSLATIONS = {
     },
   },
   zh: {
-    nav: { affiliateTeam: "团队与配置" },
+    nav: { affiliateTeam: "团队" },
     ecommerce: {
       affiliateTeam: {
         ...zh,
@@ -3064,7 +3016,7 @@ export const AFFILIATE_TEAM_TRANSLATIONS = {
     },
   },
   de: {
-    nav: { affiliateTeam: "Team & Einstellungen" },
+    nav: { affiliateTeam: "Team" },
     ecommerce: {
       affiliateTeam: {
         ...de,
@@ -3098,7 +3050,7 @@ export const AFFILIATE_TEAM_TRANSLATIONS = {
     },
   },
   es: {
-    nav: { affiliateTeam: "Equipo y configuración" },
+    nav: { affiliateTeam: "Equipo" },
     ecommerce: {
       affiliateTeam: {
         ...es,
@@ -3132,7 +3084,7 @@ export const AFFILIATE_TEAM_TRANSLATIONS = {
     },
   },
   fr: {
-    nav: { affiliateTeam: "Équipe et paramètres" },
+    nav: { affiliateTeam: "Équipe" },
     ecommerce: {
       affiliateTeam: {
         ...fr,
@@ -3166,7 +3118,7 @@ export const AFFILIATE_TEAM_TRANSLATIONS = {
     },
   },
   id: {
-    nav: { affiliateTeam: "Tim & pengaturan" },
+    nav: { affiliateTeam: "Tim" },
     ecommerce: {
       affiliateTeam: {
         ...id,
@@ -3200,7 +3152,7 @@ export const AFFILIATE_TEAM_TRANSLATIONS = {
     },
   },
   it: {
-    nav: { affiliateTeam: "Team e impostazioni" },
+    nav: { affiliateTeam: "Team" },
     ecommerce: {
       affiliateTeam: {
         ...it,
@@ -3234,7 +3186,7 @@ export const AFFILIATE_TEAM_TRANSLATIONS = {
     },
   },
   th: {
-    nav: { affiliateTeam: "ทีมและการตั้งค่า" },
+    nav: { affiliateTeam: "ทีม" },
     ecommerce: {
       affiliateTeam: {
         ...th,

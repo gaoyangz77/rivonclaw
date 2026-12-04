@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { canSeeRoute, isAffiliateStaffOnly, isBusinessDeveloperOnly } from "./permission-scope.js";
+import {
+  AFFILIATE_SUPERVISOR_SCOPES,
+  canSeeRoute,
+  hasFullAffiliateControl,
+  isAffiliateStaffOnly,
+  isBusinessDeveloperOnly,
+} from "./permission-scope.js";
+import { ROUTES } from "../routes.js";
 
 const AFFILIATE = "AFFILIATE";
 const AFFILIATE_BUSINESS_DEVELOPER = "AFFILIATE_BUSINESS_DEVELOPER";
@@ -105,5 +112,39 @@ describe("isAffiliateStaffOnly", () => {
     expect(isAffiliateStaffOnly(null)).toBe(false);
     expect(isAffiliateStaffOnly(undefined)).toBe(false);
     expect(isAffiliateStaffOnly({ isOwner: false, permissionScopes: [BILLING] })).toBe(false);
+  });
+});
+
+describe("hasFullAffiliateControl", () => {
+  const login = (...permissionScopes: string[]) => ({ isOwner: false, permissionScopes });
+
+  it("is true for the owner and the Affiliate Supervisor, and for nobody else", () => {
+    expect(hasFullAffiliateControl({ isOwner: true, permissionScopes: [] })).toBe(true);
+    expect(hasFullAffiliateControl(login(AFFILIATE))).toBe(true);
+    expect(hasFullAffiliateControl(login(AFFILIATE_BUSINESS_DEVELOPER))).toBe(false);
+    expect(hasFullAffiliateControl(login("AFFILIATE_TEAM_LEAD"))).toBe(false);
+    expect(hasFullAffiliateControl(login("AFFILIATE_REGION_ADMIN"))).toBe(false);
+    expect(hasFullAffiliateControl(login())).toBe(false);
+    expect(hasFullAffiliateControl(null)).toBe(false);
+  });
+
+  it("is the very condition that opens the Team and Creator rules pages", () => {
+    const people = [
+      { isOwner: true, permissionScopes: [] },
+      login(AFFILIATE),
+      login(AFFILIATE, AFFILIATE_BUSINESS_DEVELOPER),
+      login(AFFILIATE_BUSINESS_DEVELOPER),
+      login("AFFILIATE_TEAM_LEAD", "AFFILIATE_REGION_ADMIN"),
+      login(),
+    ];
+    for (const path of ["/commerce/affiliate/team", "/commerce/affiliate/rules"]) {
+      const route = ROUTES.find((entry) => entry.path === path)!;
+      expect(route.scopes, path).toBe(AFFILIATE_SUPERVISOR_SCOPES);
+      for (const user of people) {
+        expect(hasFullAffiliateControl(user), `${path} ${JSON.stringify(user)}`).toBe(
+          canSeeRoute(route, user),
+        );
+      }
+    }
   });
 });

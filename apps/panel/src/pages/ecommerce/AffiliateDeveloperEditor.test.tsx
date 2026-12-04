@@ -14,14 +14,16 @@ import {
   DeveloperEditor,
   DeveloperIntakeLimits,
   DeveloperCreatorIntake,
+} from "./components/AffiliateDeveloperEditor.js";
+import {
   validDeveloperIntake,
   validDeveloperShopScope,
-  CREATOR_BULK_UPDATE_TEMPLATE_HEADERS,
-  SHOP_REGIONS,
   developerFormFrom,
   isDeveloperFormDirty,
   writeDeveloperInputFrom,
-} from "./AffiliateTeamPage.js";
+} from "./affiliate-developer-form.js";
+import { AFFILIATE_CREATOR_UPDATE_TEMPLATE_HEADERS as CREATOR_BULK_UPDATE_TEMPLATE_HEADERS } from "./affiliate-protection-import.js";
+import { SHOP_REGIONS } from "../../lib/affiliate-bd-shop-scope.js";
 
 afterEach(cleanup);
 
@@ -226,8 +228,12 @@ describe("Affiliate business developer region editor", () => {
 
 describe("Affiliate business developer detail from creators", () => {
   it("reuses the existing detail modal in place without changing routes", () => {
-    const source = readFileSync(
-      resolve(process.cwd(), "src/pages/ecommerce/AffiliateTeamPage.tsx"),
+    const rosterSource = readFileSync(
+      resolve(process.cwd(), "src/pages/ecommerce/hooks/useAffiliateDeveloperRoster.ts"),
+      "utf8",
+    );
+    const modalSource = readFileSync(
+      resolve(process.cwd(), "src/pages/ecommerce/components/AffiliateDeveloperDetailModal.tsx"),
       "utf8",
     );
     const creatorsSource = readFileSync(
@@ -235,17 +241,17 @@ describe("Affiliate business developer detail from creators", () => {
       "utf8",
     );
 
-    expect(creatorsSource).toContain("<AffiliateTeamPage");
+    expect(creatorsSource).toContain("<AffiliateDeveloperDetailHost");
     expect(creatorsSource).toContain(
-      "detailOnlyDeveloper={businessDeveloperById.get(detailBusinessDeveloperId)!}",
+      "developer={businessDeveloperById.get(detailBusinessDeveloperId)!}",
     );
-    expect(creatorsSource).toContain("onDetailClose={() => setDetailBusinessDeveloperId(null)}");
+    expect(creatorsSource).toContain("onClose={() => setDetailBusinessDeveloperId(null)}");
     expect(creatorsSource).not.toContain('params.set("developerId"');
-    expect(source).toContain(
+    expect(rosterSource).toContain(
       "if (!detailOnlyDeveloper || detailSummary || developerPageQuery.loading) return;",
     );
-    expect(source).toContain("openDeveloperDetail(summary)");
-    expect(source).toContain('className="affiliate-bd-detail-modal"');
+    expect(rosterSource).toContain("openDeveloperDetail(summary)");
+    expect(modalSource).toContain('className="affiliate-bd-detail-modal"');
   });
 });
 
@@ -272,19 +278,29 @@ describe("Affiliate Creator bulk update template", () => {
 describe("Affiliate Creator bulk update failed-rows export button", () => {
   // The import preview needs the whole page's Apollo/MST wiring to render, so the
   // gating is pinned at the source level like the other page-structure checks here.
-  const source = readFileSync(resolve(__dirname, "AffiliateTeamPage.tsx"), "utf8");
+  const modalSource = readFileSync(
+    resolve(__dirname, "components/AffiliateCreatorImportPreviewStep.tsx"),
+    "utf8",
+  );
+  const importSource = readFileSync(
+    resolve(__dirname, "hooks/useAffiliateCreatorImport.ts"),
+    "utf8",
+  );
 
   it("renders only when at least one preview row is in the ERROR disposition", () => {
-    expect(source).toMatch(
+    expect(modalSource).toMatch(
       /protectionPreviewCounts\.ERROR > 0 && \(\s*<button[^>]*>[\s\S]*?exportFailedProtectionRows\(\)[\s\S]*?disabled=\{protectionImportBusy\}[\s\S]*?ecommerce\.affiliateTeam\.exportFailedRows/u,
     );
   });
 
   it("exports only ERROR rows with the original cells and the preview's own error text", () => {
-    expect(source).toContain(
+    expect(importSource).toContain(
       'classifyAffiliateProtectionPreviewRow(row) === "ERROR" && row.error',
     );
-    expect(source).toContain("sourceValues: row.sourceValues");
+    expect(importSource).toContain("sourceValues: row.sourceValues");
+  });
+
+  it("starts the import in the all-template-fields mode, as the page it came from did", () => {
+    expect(importSource).toContain('useState<"FULL" | "BD_ONLY">("FULL")');
   });
 });
-

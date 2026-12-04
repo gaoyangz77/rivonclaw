@@ -3,8 +3,6 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
     templateReadOnly: "Read-only",
     templatePerformanceHint:
       "Read-only reference from the Creator performance snapshot, as of the export. Ignored on upload; do not edit.",
-    creatorUpdateIntro:
-      "Export filtered Creators, edit the spreadsheet, then upload it here. Update BD only or all template fields.",
     creatorExport: "Export filtered Creators",
     creatorExportProgress: "Exporting · {{count}} Creators",
     creatorExportEmpty: "No Creators match the current filters.",
@@ -22,8 +20,6 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
     templateReadOnly: "只读",
     templatePerformanceHint:
       "来自达人业绩快照的只读参考数据，截至导出时。上传时会被忽略，请勿修改。",
-    creatorUpdateIntro:
-      "导出合作达人的筛选结果，修改表格后在这里重新上传。可仅更新 BD，也可更新全部模板字段。",
     creatorExport: "导出当前筛选的达人",
     creatorExportProgress: "正在导出 · {{count}} 位达人",
     creatorExportEmpty: "当前筛选没有匹配的达人。",
@@ -40,8 +36,6 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
     templateReadOnly: "Nur lesen",
     templatePerformanceHint:
       "Schreibgeschützte Referenz aus dem Creator-Leistungsstand zum Exportzeitpunkt. Wird beim Upload ignoriert; nicht ändern.",
-    creatorUpdateIntro:
-      "Gefilterte Creator exportieren, die Tabelle bearbeiten und hier hochladen. Nur BD oder alle Vorlagenfelder aktualisieren.",
     creatorExport: "Gefilterte Creator exportieren",
     creatorExportProgress: "Export läuft · {{count}} Creator",
     creatorExportEmpty: "Keine Creator entsprechen den aktuellen Filtern.",
@@ -59,8 +53,6 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
     templateReadOnly: "Solo lectura",
     templatePerformanceHint:
       "Referencia de solo lectura del resumen de rendimiento del creador al exportar. Se ignora al subir; no la edite.",
-    creatorUpdateIntro:
-      "Exporta los creadores filtrados, edita la hoja y súbela aquí. Actualiza solo BD o todos los campos de la plantilla.",
     creatorExport: "Exportar creadores filtrados",
     creatorExportProgress: "Exportando · {{count}} creadores",
     creatorExportEmpty: "Ningún creador coincide con los filtros actuales.",
@@ -78,8 +70,6 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
     templateReadOnly: "Lecture seule",
     templatePerformanceHint:
       "Référence en lecture seule issue de l’aperçu des performances du créateur à l’export. Ignorée au téléversement ; ne pas modifier.",
-    creatorUpdateIntro:
-      "Exportez les créateurs filtrés, modifiez le tableau puis importez-le ici. Mettez à jour le BD uniquement ou tous les champs du modèle.",
     creatorExport: "Exporter les créateurs filtrés",
     creatorExportProgress: "Export en cours · {{count}} créateurs",
     creatorExportEmpty: "Aucun créateur ne correspond aux filtres actuels.",
@@ -97,8 +87,6 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
     templateReadOnly: "Hanya baca",
     templatePerformanceHint:
       "Referensi hanya baca dari ringkasan performa kreator saat ekspor. Diabaikan saat unggah; jangan diubah.",
-    creatorUpdateIntro:
-      "Ekspor kreator yang difilter, edit spreadsheet, lalu unggah di sini. Perbarui hanya BD atau semua kolom template.",
     creatorExport: "Ekspor kreator yang difilter",
     creatorExportProgress: "Mengekspor · {{count}} kreator",
     creatorExportEmpty: "Tidak ada kreator yang cocok dengan filter saat ini.",
@@ -116,8 +104,6 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
     templateReadOnly: "Sola lettura",
     templatePerformanceHint:
       "Riferimento in sola lettura dal riepilogo prestazioni del creator al momento dell’esportazione. Ignorato al caricamento; non modificare.",
-    creatorUpdateIntro:
-      "Esporta i creator filtrati, modifica il foglio e caricalo qui. Aggiorna solo BD o tutti i campi del modello.",
     creatorExport: "Esporta i creator filtrati",
     creatorExportProgress: "Esportazione · {{count}} creator",
     creatorExportEmpty: "Nessun creator corrisponde ai filtri attuali.",
@@ -135,8 +121,6 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
     templateReadOnly: "อ่านอย่างเดียว",
     templatePerformanceHint:
       "ข้อมูลอ้างอิงแบบอ่านอย่างเดียวจากสรุปผลงานครีเอเตอร์ ณ เวลาส่งออก จะถูกละเว้นเมื่ออัปโหลด ห้ามแก้ไข",
-    creatorUpdateIntro:
-      "ส่งออกครีเอเตอร์ตามตัวกรอง แก้ไขตารางแล้วอัปโหลดที่นี่ อัปเดตเฉพาะ BD หรือทุกฟิลด์ในเทมเพลต",
     creatorExport: "ส่งออกครีเอเตอร์ตามตัวกรอง",
     creatorExportProgress: "กำลังส่งออก · {{count}} ครีเอเตอร์",
     creatorExportEmpty: "ไม่มีครีเอเตอร์ที่ตรงกับตัวกรองปัจจุบัน",

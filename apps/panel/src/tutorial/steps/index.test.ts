@@ -11,6 +11,7 @@ const AFFILIATE_TUTORIAL_ROUTES = [
   "/commerce/affiliate/attention",
   "/commerce/affiliate/manual-workbench",
   "/commerce/affiliate/team",
+  "/commerce/affiliate/rules",
   "/commerce/product-knowledge",
   "/commerce/affiliate/campaigns",
   "/commerce/affiliate/analytics",
@@ -56,7 +57,8 @@ describe("tutorial step registry", () => {
     const expectedStepCounts: Record<string, number> = {
       "/commerce/affiliate/attention": 7,
       "/commerce/affiliate/manual-workbench": 8,
-      "/commerce/affiliate/team": 8,
+      "/commerce/affiliate/team": 5,
+      "/commerce/affiliate/rules": 3,
       "/commerce/product-knowledge": 6,
       "/commerce/customer-service/after-sales": 4,
       "/commerce/customer-service/bad-reviews": 5,

@@ -168,13 +168,13 @@ export const App = observer(function App() {
   );
 
   const navigate = useCallback(
-    (path: string) => {
+    (path: string, view?: Record<string, string>) => {
       const route = resolveRoute(path);
       if (!workspaceTabsEnabled && route !== currentPath && dirtyTabs.has(activeTab.id)) {
         setPendingLegacyPath(route);
         return;
       }
-      const result = workspaceController.openRoute(route);
+      const result = workspaceController.openRoute(route, view);
       if (result === "limit") {
         showToast(t("workspace.limit"), "warning");
       } else if (result === "forbidden" && ROUTE_MAP.get(route)?.authRequired && !currentUserId) {
@@ -202,7 +202,9 @@ export const App = observer(function App() {
 
   useEffect(() => {
     const onOpenRoute = (event: Event) => {
-      navigate((event as CustomEvent<{ path: string }>).detail.path);
+      const { path, view } = (event as CustomEvent<{ path: string; view?: Record<string, string> }>)
+        .detail;
+      navigate(path, view);
     };
     window.addEventListener("rivonclaw:open-route", onOpenRoute);
     return () => window.removeEventListener("rivonclaw:open-route", onOpenRoute);

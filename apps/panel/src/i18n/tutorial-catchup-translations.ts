@@ -68,12 +68,6 @@ export const TUTORIAL_NEW_KEYS_EN = {
       responsibilitiesTitle: "Owners and outreach channels",
       responsibilitiesBody:
         "Search or page through business developers, then compare creator load, accepting status, WhatsApp and Outlook health, and AI assistance mode. A developer detail owns account connection and transfer, preferred senders, and Affiliate escalation notification routing.",
-      assignmentsTitle: "Creator ownership protection",
-      assignmentsBody:
-        "Import CSV or spreadsheet files, or add identities manually, then resolve creators, preview changes, and assign owners before applying protection. The same area maintains the seller-wide manual-tag catalog.",
-      safetyTitle: "Approval safety",
-      safetyBody:
-        "Set account-wide approval policies for affiliate actions. Message rules review the exact draft before it is delivered through a provider.",
     },
     ecommerceAffiliateCampaign: {
       welcomeTitle: "Promotion plans",
@@ -352,11 +346,6 @@ export const TUTORIAL_CATCHUP_ZH = {
       responsibilitiesTitle: "负责人和触达渠道",
       responsibilitiesBody:
         "搜索或翻页查看 BD，并比较达人工作量、接单状态、WhatsApp 与 Outlook 健康及 AI 协作模式；BD 详情还管理账号连接/转移、首选发送账号和联盟升级通知路由。",
-      assignmentsTitle: "达人归属保护",
-      assignmentsBody:
-        "可导入 CSV/表格或手动添加身份，再解析达人、预览变更并指定负责人后应用保护；同一区域还维护全账号共享的手动标签目录。",
-      safetyTitle: "审批安全",
-      safetyBody: "设置联盟操作的账号级审批策略；消息规则会在服务商实际发送前审核完整草稿。",
     },
     ecommerceAffiliateCampaign: {
       welcomeTitle: "推广计划",

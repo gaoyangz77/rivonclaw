@@ -18,6 +18,17 @@ const BD_ONLY = {
   isOwner: false,
   permissionScopes: ["AFFILIATE_BUSINESS_DEVELOPER"],
 };
+const TEAM_LEAD = {
+  id: "lead-user",
+  isOwner: false,
+  permissionScopes: ["AFFILIATE_TEAM_LEAD"],
+};
+const REGION_ADMIN = {
+  id: "region-user",
+  isOwner: false,
+  permissionScopes: ["AFFILIATE_REGION_ADMIN"],
+};
+const OWNER = { id: "owner-user", isOwner: true, permissionScopes: [] };
 const SUPERVISOR = {
   id: "supervisor-user",
   isOwner: false,
@@ -72,11 +83,11 @@ const state = vi.hoisted(() => ({
   openedDeveloperDetails: [] as string[],
 }));
 
-// The roster detail is the Team page in detail mode, whose first read is the supervision-only
-// `affiliateBusinessDeveloperPage`. A stub records that it was mounted, and for whom.
-vi.mock("./AffiliateTeamPage.js", () => ({
-  AffiliateTeamPage: ({ detailOnlyDeveloper }: { detailOnlyDeveloper?: { id: string } }) => {
-    if (detailOnlyDeveloper) state.openedDeveloperDetails.push(detailOnlyDeveloper.id);
+// The roster detail reads the supervision-only `affiliateBusinessDeveloperPage`. A stub records
+// that it was mounted, and for whom.
+vi.mock("./components/AffiliateDeveloperDetailHost.js", () => ({
+  AffiliateDeveloperDetailHost: ({ developer }: { developer: { id: string } }) => {
+    state.openedDeveloperDetails.push(developer.id);
     return null;
   },
 }));
@@ -113,7 +124,7 @@ vi.mock("@apollo/client/react", () => ({
   },
 }));
 
-function signIn(user: typeof BD_ONLY | typeof SUPERVISOR) {
+function signIn(user: { id: string; isOwner: boolean; permissionScopes: string[] }) {
   state.entityStore = {
     currentUser: user,
     shops: [
@@ -127,6 +138,7 @@ function signIn(user: typeof BD_ONLY | typeof SUPERVISOR) {
       },
     ],
     fetchShops: vi.fn().mockResolvedValue(undefined),
+    affiliateWorkspace: { businessDevelopers: [], replaceAffiliateBusinessDevelopers: vi.fn() },
   };
 }
 
@@ -339,5 +351,68 @@ describe("Creators list for a business developer", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Alice" }));
     expect(state.openedDeveloperDetails).toEqual(["bd-alice"]);
+  });
+});
+
+describe("Creator ownership work on the Creators list (ADR-140)", () => {
+  const importLabel = () => i18n.t("ecommerce.affiliateTeam.importCreatorUpdates");
+  const addLabel = () => i18n.t("ecommerce.affiliateTeam.creatorAddButton");
+  const tagsLabel = () => i18n.t("ecommerce.affiliateTeam.manageTags");
+  const protectionsTab = () => i18n.t("ecommerce.affiliateWorkspace.creatorsTabs.protections");
+
+  function renderCreators(initialView: Record<string, string> = {}) {
+    render(
+      <ToastProvider>
+        <TestWorkspaceTab initialView={initialView}>
+          <AffiliateCreatorsPage />
+        </TestWorkspaceTab>
+      </ToastProvider>,
+    );
+  }
+
+  it.each([
+    ["an Affiliate Supervisor", SUPERVISOR],
+    ["the owner", OWNER],
+  ])("gives %s add, import / bulk update and manage tags beside the export, and the protected list tab", (_name, user) => {
+    signIn(user);
+    renderCreators();
+
+    expect(screen.getByRole("button", { name: addLabel() })).toBeTruthy();
+    expect(screen.getByRole("button", { name: importLabel() })).toBeTruthy();
+    expect(screen.getByRole("button", { name: tagsLabel() })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: protectionsTab() })).toBeTruthy();
+    expect(
+      screen.getByRole("tab", { name: i18n.t("ecommerce.affiliateWorkspace.creatorsTabs.creators") })
+        .getAttribute("aria-selected"),
+    ).toBe("true");
+  });
+
+  it.each([
+    ["a business developer", BD_ONLY],
+    ["a team lead", TEAM_LEAD],
+    ["a region admin", REGION_ADMIN],
+  ])("shows %s none of it, even when a link asks for the protected list", (_name, user) => {
+    signIn(user);
+    renderCreators({ view: "protections" });
+
+    expect(screen.queryByRole("button", { name: addLabel() })).toBeNull();
+    expect(screen.queryByRole("button", { name: importLabel() })).toBeNull();
+    expect(screen.queryByRole("button", { name: tagsLabel() })).toBeNull();
+    expect(screen.queryByRole("tab", { name: protectionsTab() })).toBeNull();
+    // The list itself is still what they see.
+    expect(screen.getByText("Test Creator")).toBeTruthy();
+  });
+
+  it("opens the protected list for a supervisor from the saved view and keeps the actions", () => {
+    signIn(SUPERVISOR);
+    renderCreators({ view: "protections" });
+
+    expect(
+      screen.getByRole("tab", { name: protectionsTab() }).getAttribute("aria-selected"),
+    ).toBe("true");
+    expect(screen.queryByText("Test Creator")).toBeNull();
+    expect(screen.getByRole("button", { name: importLabel() })).toBeTruthy();
+    // The creator-list-only controls are not offered over the protected list.
+    expect(document.querySelector(".affiliate-workspace-shop-select")).toBeNull();
   });
 });

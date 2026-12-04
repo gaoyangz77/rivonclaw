@@ -25,10 +25,9 @@ function closeDeveloperLogin() {
   openedLoginDetail = false;
 }
 
-type TeamTab = "team" | "assignments" | "safety" | "business";
-
-async function selectTeamTab(tab: TeamTab) {
-  clickTutorialTarget(`affiliate-team-tab-${tab}`);
+/** The tour's targets are on the BD tab, so it starts there whichever tab the page was left on. */
+async function selectBdTab() {
+  clickTutorialTarget("affiliate-team-tab-bd");
   await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
 }
 
@@ -37,7 +36,6 @@ function step(
   targetId: string,
   key: string,
   placement: TutorialStep["placement"],
-  tab?: Exclude<TeamTab, "team">,
 ): TutorialStep {
   return {
     id,
@@ -45,20 +43,13 @@ function step(
     titleKey: `tutorial.ecommerceAffiliateTeam.${key}Title`,
     bodyKey: `tutorial.ecommerceAffiliateTeam.${key}Body`,
     placement,
-    ...(tab
-      ? {
-          prepare: () => selectTeamTab(tab),
-          cleanup: () => selectTeamTab("team"),
-          targetTimeoutMs: 1800,
-        }
-      : {}),
   };
 }
 
 export const ecommerceAffiliateTeamSteps: TutorialStep[] = [
   {
     ...step("affiliate-team-welcome", "affiliate-team-header", "welcome", "bottom"),
-    prepare: () => selectTeamTab("team"),
+    prepare: selectBdTab,
   },
   step("affiliate-team-tabs", "affiliate-team-tabs", "tabs", "bottom"),
   step(
@@ -76,13 +67,4 @@ export const ecommerceAffiliateTeamSteps: TutorialStep[] = [
       targetTimeoutMs: 5000,
     }),
   ),
-  step(
-    "affiliate-team-assignments",
-    "affiliate-team-assignments",
-    "assignments",
-    "top",
-    "assignments",
-  ),
-  step("affiliate-team-safety", "affiliate-team-safety", "safety", "top", "safety"),
-  step("affiliate-team-business", "affiliate-team-business", "business", "top", "business"),
 ];

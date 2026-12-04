@@ -11,7 +11,6 @@ import {
   AFFILIATE_BUSINESS_DEVELOPER_PAGE_QUERY,
   AFFILIATE_CREATOR_PROTECTIONS_QUERY,
   AFFILIATE_OPERATIONAL_SETTINGS_QUERY,
-  CREATOR_MANUAL_TAGS_QUERY,
   EMAIL_ACCOUNT_BINDINGS_QUERY,
   WHATSAPP_ACCOUNT_BINDINGS_QUERY,
 } from "../../api/shops-queries.js";
@@ -37,18 +36,9 @@ vi.mock("../../api/channels.js", () => ({
   fetchChannelStatus: vi.fn().mockResolvedValue(null),
   fetchAllowlist: vi.fn(),
 }));
-// These independent panels mount in hidden tabs; keep the test on the roster's real queries/UI.
-vi.mock("./components/AffiliateApprovalPolicyPanel.js", () => ({
-  AffiliateApprovalPolicyPanel: () => null,
-}));
-vi.mock("./components/AffiliateMessageLookbackPanel.js", () => ({
-  AffiliateMessageLookbackPanel: () => null,
-}));
-vi.mock("./components/AffiliateCreatorBusinessSettingsPanel.js", () => ({
-  AffiliateCreatorBusinessSettingsPanel: () => null,
-}));
-vi.mock("./components/AffiliateCreatorTagCatalogPanel.js", () => ({
-  AffiliateCreatorTagCatalogPanel: () => null,
+// The structure tab reads its own team tree; keep this test on the roster and the tab wiring.
+vi.mock("./components/AffiliateTeamStructurePanel.js", () => ({
+  AffiliateTeamStructurePanel: () => <div data-testid="team-structure" />,
 }));
 
 beforeEach(async () => {
@@ -187,10 +177,6 @@ function renderRoster({
       },
     },
     {
-      request: { query: CREATOR_MANUAL_TAGS_QUERY, variables: { input: {} } },
-      result: { data: { creatorManualTags: [] } },
-    },
-    {
       request: { query: WHATSAPP_ACCOUNT_BINDINGS_QUERY },
       result: { data: { whatsAppAccountBindings: [] } },
       maxUsageCount: 5,
@@ -266,62 +252,59 @@ describe("BD roster pagination", () => {
 
 describe("page tabs", () => {
   const panel = (id: string) => document.getElementById(`affiliate-team-panel-${id}`);
+  const tabNames = () => screen.getAllByRole("tab").map((tab) => tab.textContent ?? "");
 
-  it("opens the Creator business tab from the saved business view", async () => {
-    renderRoster({ view: { view: "business" } });
+  it("offers BD and Team structure, and nothing of what moved to the Creator list and rules pages", async () => {
+    renderRoster();
+    await screen.findByText("BD 01");
+    const names = tabNames();
+    expect(names).toHaveLength(2);
+    expect(names[0]).toContain(i18n.t("ecommerce.affiliateTeam.bdTab"));
+    expect(names[1]).toContain(i18n.t("ecommerce.affiliateTeam.structureTab"));
+    expect(panel("bd")?.hidden).toBe(false);
+    expect(panel("structure")?.hidden).toBe(true);
+    for (const moved of ["assignments", "safety", "business"]) {
+      expect(panel(moved)).toBeNull();
+    }
+  });
+
+  it("opens the structure tab from the saved structure view and mounts it only then", async () => {
+    renderRoster({ view: { view: "structure" } });
     const tab = await screen.findByRole("tab", {
-      name: new RegExp(i18n.t("ecommerce.affiliateTeam.creatorBusinessTab")),
+      name: new RegExp(i18n.t("ecommerce.affiliateTeam.structureTab")),
     });
     expect(tab.getAttribute("aria-selected")).toBe("true");
-    expect(panel("business")?.hidden).toBe(false);
-    for (const other of ["team", "assignments", "safety"]) expect(panel(other)?.hidden).toBe(true);
+    expect(panel("structure")?.hidden).toBe(false);
+    expect(panel("bd")?.hidden).toBe(true);
+    expect(screen.getByTestId("team-structure")).toBeTruthy();
   });
 
-  it("records the business view when its tab is selected", async () => {
+  it("records the structure view when its tab is selected and drops it for BD", async () => {
     const setView = vi.fn();
     renderRoster({ setView });
-    expect(panel("business")?.hidden).toBe(true);
+    expect(screen.queryByTestId("team-structure")).toBeNull();
     fireEvent.click(
       await screen.findByRole("tab", {
-        name: new RegExp(i18n.t("ecommerce.affiliateTeam.creatorBusinessTab")),
+        name: new RegExp(i18n.t("ecommerce.affiliateTeam.structureTab")),
       }),
     );
-    expect(setView).toHaveBeenCalledWith({ view: "business" });
-    expect(panel("business")?.hidden).toBe(false);
+    expect(setView).toHaveBeenCalledWith({ view: "structure" });
   });
 
-  const businessTab = () =>
-    screen.findByRole("tab", {
-      name: new RegExp(i18n.t("ecommerce.affiliateTeam.creatorBusinessTab")),
+  it("keeps the proxy pool and Add BD on the BD tab only", async () => {
+    renderRoster({ view: { view: "structure" } });
+    await screen.findByRole("tab", {
+      name: new RegExp(i18n.t("ecommerce.affiliateTeam.structureTab")),
     });
-
-  it("counts the deadline release among the Creator business rules in the tab summary", async () => {
-    store.affiliateWorkspace.operationalSettings = {
-      autoClaimOnSampleApproval: true,
-      autoReleaseOnSampleRejection: true,
-      releaseBeforeSampleExpiryHours: 72,
-    } as never;
+    expect(screen.queryByRole("button", { name: /Proxy pool/ })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: i18n.t("ecommerce.affiliateTeam.addDeveloper") }),
+    ).toBeNull();
+    cleanup();
     renderRoster();
-    expect((await businessTab()).textContent).toContain("3 of 3 rules on");
-  });
-
-  it("counts only the deadline release when it is the sole rule on", async () => {
-    store.affiliateWorkspace.operationalSettings = {
-      autoClaimOnSampleApproval: false,
-      autoReleaseOnSampleRejection: false,
-      releaseBeforeSampleExpiryHours: 24,
-    } as never;
-    renderRoster();
-    expect((await businessTab()).textContent).toContain("1 of 3 rules on");
-  });
-
-  it("reports no rules on when the deadline release is off", async () => {
-    store.affiliateWorkspace.operationalSettings = {
-      autoClaimOnSampleApproval: false,
-      autoReleaseOnSampleRejection: false,
-      releaseBeforeSampleExpiryHours: null,
-    } as never;
-    renderRoster();
-    expect((await businessTab()).textContent).toContain("No rules on");
+    expect(await screen.findByRole("button", { name: /Proxy pool/ })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: i18n.t("ecommerce.affiliateTeam.addDeveloper") }),
+    ).toBeTruthy();
   });
 });

@@ -17,6 +17,7 @@ import {
 } from "./components/icons.js";
 import type { HostCapability } from "./host/host-adapter.js";
 import { hostSupports } from "./host/index.js";
+import { AFFILIATE_SUPERVISOR_SCOPES } from "./lib/permission-scope.js";
 
 function lazyRoute(loader: () => Promise<ComponentType<any>>): ComponentType<any> {
   const LazyPage = lazy(() => loader().then((Component) => ({ default: Component })));
@@ -95,6 +96,9 @@ const AffiliateWorkbenchRoute = lazyRoute(() =>
 );
 const AffiliateTeamPage = lazyRoute(() =>
   import("./pages/ecommerce/AffiliateTeamPage.js").then((m) => m.AffiliateTeamPage),
+);
+const AffiliateRulesPage = lazyRoute(() =>
+  import("./pages/ecommerce/AffiliateRulesPage.js").then((m) => m.AffiliateRulesPage),
 );
 const AffiliateAnalyticsPage = lazyRoute(() =>
   import("./pages/ecommerce/AffiliateAnalyticsPage.js").then((m) => m.AffiliateAnalyticsPage),
@@ -231,8 +235,6 @@ function CronsRoute() {
   return hostSupports("localCron") ? <CronsPage /> : <BackendScheduledTasksPage />;
 }
 
-/** Affiliate pages reserved for full Affiliate control (owner, Affiliate Supervisor). */
-const AFFILIATE_SUPERVISOR_SCOPES: readonly GQL.PermissionScope[] = [GQL.PermissionScope.Affiliate];
 
 /**
  * Affiliate pages that make up the business developer workspace (ADR 085):
@@ -453,7 +455,7 @@ export const ROUTES: RouteEntry[] = [
     requires: [],
     pageKey: "ecommerce-affiliate-creators",
     component: AffiliateCreatorsRoute,
-    viewParams: ["creator"],
+    viewParams: ["creator", "view"],
     icon: <EcommerceIcon />,
     navLabelKey: "nav.affiliateCreators",
     authRequired: true,
@@ -504,6 +506,17 @@ export const ROUTES: RouteEntry[] = [
     viewParams: ["view"],
     icon: <ChannelsIcon />,
     navLabelKey: "nav.affiliateTeam",
+    authRequired: true,
+    parentPath: "/commerce/affiliate",
+    scopes: AFFILIATE_SUPERVISOR_SCOPES,
+  },
+  {
+    path: "/commerce/affiliate/rules",
+    requires: [],
+    pageKey: "ecommerce-affiliate-rules",
+    component: AffiliateRulesPage,
+    icon: <SettingsIcon />,
+    navLabelKey: "nav.affiliateRules",
     authRequired: true,
     parentPath: "/commerce/affiliate",
     scopes: AFFILIATE_SUPERVISOR_SCOPES,

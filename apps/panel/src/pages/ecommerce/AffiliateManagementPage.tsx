@@ -108,7 +108,7 @@ import {
   latestAffiliateProposal,
 } from "./affiliate-proposal-state.js";
 import { sampleOrderIdForCard } from "./affiliate-sample-order-id.js";
-import { isBusinessDeveloperOnly } from "../../lib/permission-scope.js";
+import { hasFullAffiliateControl, isBusinessDeveloperOnly } from "../../lib/permission-scope.js";
 import { useAffiliateAccess } from "../../hooks/useAffiliateAccess.js";
 import { useAffiliateStaffDirectory } from "../../hooks/useAffiliateStaffDirectory.js";
 import {
@@ -137,7 +137,9 @@ import {
 } from "./components/AffiliateSampleReview.js";
 import { AffiliateActorLabel } from "../../components/ecommerce/AffiliateActorLabel.js";
 import { formatAffiliateActor } from "../../lib/affiliate-actor.js";
-import { AffiliateTeamPage } from "./AffiliateTeamPage.js";
+import { AffiliateCreatorManagementActions } from "./components/AffiliateCreatorManagementActions.js";
+import { AffiliateDeveloperDetailHost } from "./components/AffiliateDeveloperDetailHost.js";
+import { AffiliateProtectionDirectory } from "./components/AffiliateProtectionDirectory.js";
 import { sortAffiliateSamplesPendingFirst } from "./affiliate-sample-order.js";
 import {
   CreatorPerformanceCaption,
@@ -3375,6 +3377,9 @@ function AffiliateQueryErrorState({ error, onRetry }: { error: unknown; onRetry:
   );
 }
 
+const CREATORS_PAGE_TABS = ["creators", "protections"] as const;
+type CreatorsPageTab = (typeof CREATORS_PAGE_TABS)[number];
+
 export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
@@ -3385,6 +3390,18 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
   const access = useAffiliateAccess();
   const staffAccess = access.kind === "STAFF";
   const staffDirectory = useAffiliateStaffDirectory(access);
+  // Creator ownership work (add, import, tags, protected Creators) belongs to full Affiliate
+  // control, the people who may open the Team page (ADR-140).
+  const canManageCreators = hasFullAffiliateControl(user);
+  const [creatorsTab, setCreatorsTab] = useWorkspaceViewParam<CreatorsPageTab>(
+    "view",
+    CREATORS_PAGE_TABS,
+    "creators",
+  );
+  // A link to the protected list means nothing to someone who may not see it.
+  const activeTab: CreatorsPageTab = canManageCreators ? creatorsTab : "creators";
+  // Bumped when a Creator change may have changed the protected list, which then reads again.
+  const [protectionRevision, setProtectionRevision] = useState(0);
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
   const affiliateShops = entityStore.shops.filter(
     // Manual Creator CRM is available without enabling the Affiliate Agent.
@@ -3624,6 +3641,12 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
     }
   }, [creatorPageResult]);
 
+  /** A Creator was added or updated: read the list again, and the protected list with it. */
+  async function refreshAfterCreatorChange() {
+    await refetch();
+    setProtectionRevision((revision) => revision + 1);
+  }
+
   if (authChecking) {
     return (
       <div className="page-enter">
@@ -3655,7 +3678,7 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
             className="affiliate-workbench-controls"
             data-tutorial-id="affiliate-creators-controls"
           >
-            {shopRegions.length > 1 && (
+            {activeTab === "creators" && shopRegions.length > 1 && (
               <Select
                 value={shopPickerRegion}
                 onChange={selectShopPickerRegion}
@@ -3664,36 +3687,67 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
                 ariaLabel={t("ecommerce.affiliateAnalytics.region")}
               />
             )}
-            <Select
-              value={selectedShopId}
-              onChange={setSelectedShopId}
-              options={shopOptions}
-              className="affiliate-workspace-shop-select"
-              disabled={shopOptions.length === 0}
-              searchable
-              searchPlaceholder={t("common.searchShops")}
-            />
-            {!businessDeveloperOnly && !staffAccess && (
+            {activeTab === "creators" && (
+              <Select
+                value={selectedShopId}
+                onChange={setSelectedShopId}
+                options={shopOptions}
+                className="affiliate-workspace-shop-select"
+                disabled={shopOptions.length === 0}
+                searchable
+                searchPlaceholder={t("common.searchShops")}
+              />
+            )}
+            {activeTab === "creators" && !businessDeveloperOnly && !staffAccess && (
               <AffiliateCreatorExportButton input={creatorFilters} />
             )}
-            <button
-              className="btn btn-secondary"
-              type="button"
-              onClick={() => {
-                void refetch();
-                if (selectedShopId) void refetchProjectionHealth();
-              }}
-              disabled={loading}
-            >
-              {loading ? t("common.loading") : t("ecommerce.shopDrawer.affiliate.refreshProposals")}
-            </button>
+            {canManageCreators && (
+              <AffiliateCreatorManagementActions onChanged={refreshAfterCreatorChange} />
+            )}
+            {activeTab === "creators" && (
+              <button
+                className="btn btn-secondary"
+                type="button"
+                onClick={() => {
+                  void refetch();
+                  if (selectedShopId) void refetchProjectionHealth();
+                }}
+                disabled={loading}
+              >
+                {loading
+                  ? t("common.loading")
+                  : t("ecommerce.shopDrawer.affiliate.refreshProposals")}
+              </button>
+            )}
           </AffiliateToolbar>
         }
       />
 
       <AffiliateStaffNotice />
 
-      {projectionHealth && !projectionHealth.ready ? (
+      {canManageCreators && (
+        <TkTabs
+          items={[
+            {
+              id: "creators",
+              label: t("ecommerce.affiliateWorkspace.creatorsTabs.creators"),
+            },
+            {
+              id: "protections",
+              label: t("ecommerce.affiliateWorkspace.creatorsTabs.protections"),
+            },
+          ]}
+          value={activeTab}
+          onChange={(value) => setCreatorsTab(value as CreatorsPageTab)}
+          label={t("ecommerce.affiliateWorkspace.creatorsTabs.label")}
+        />
+      )}
+
+      {activeTab === "protections" && (
+        <AffiliateProtectionDirectory revision={protectionRevision} />
+      )}
+
+      {activeTab === "creators" && projectionHealth && !projectionHealth.ready ? (
         <div className="affiliate-projection-health-banner" role="status">
           <strong>{t("ecommerce.affiliateWorkspace.projectionSyncing")}</strong>
           <span>
@@ -3705,7 +3759,7 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
               .join(" · ")}
           </span>
         </div>
-      ) : projectionHealth?.ready ? (
+      ) : activeTab === "creators" && projectionHealth?.ready ? (
         <div
           className={
             projectionHistoryIncomplete
@@ -3739,156 +3793,158 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
         </div>
       ) : null}
 
-      <div className="affiliate-workbench-panel">
-        <div className="affiliate-workbench-panel-head affiliate-creators-panel-head">
-          <div className="affiliate-creators-panel-head-copy">
-            <div className="affiliate-workbench-panel-title">
-              {t("ecommerce.affiliateWorkspace.creatorsPanelTitle")}
-            </div>
-            <div className="form-hint">{t("ecommerce.affiliateWorkspace.creatorsPanelHint")}</div>
-          </div>
-          <div className="affiliate-creators-panel-head-controls">
-            <AffiliateBusinessDeveloperSelect
-              developers={businessDevelopers}
-              value={selectedBusinessDeveloperId}
-              onChange={setSelectedBusinessDeveloperId}
-              includeUnassigned
-              options={
-                staffAccess
-                  ? affiliateStaffDeveloperOptions(staffDevelopers, {
-                      // A team lead's default is their team; a region admin's is every BD.
-                      all: t(
-                        access.isTeamLead && !access.isRegionAdmin
-                          ? "ecommerce.affiliateStaff.allMyTeam"
-                          : "ecommerce.affiliateWorkspace.allBusinessDevelopers",
-                      ),
-                      publicPool: {
-                        value: AFFILIATE_BUSINESS_DEVELOPER_UNASSIGNED_VALUE,
-                        label: t("ecommerce.affiliateTeam.aiTeam"),
-                      },
-                    })
-                  : undefined
-              }
-              className="affiliate-creators-bd-filter"
-              disabled={
-                staffAccess
-                  ? staffDirectory.loading && staffDevelopers.length === 0
-                  : businessDevelopersLoading && businessDevelopers.length === 0
-              }
-            />
-            <label className="affiliate-filter-field affiliate-creators-search">
-              <span>{t("ecommerce.affiliateWorkspace.searchFilter")}</span>
-              <input
-                className="affiliate-attention-search"
-                value={creatorSearch}
-                onChange={(event) => setCreatorSearch(event.target.value)}
-                placeholder={t("ecommerce.affiliateWorkspace.creatorSearchPlaceholder")}
-                aria-label={t("ecommerce.affiliateWorkspace.creatorSearchPlaceholder")}
-              />
-            </label>
-          </div>
-        </div>
-
-        <AffiliateCreatorFilterGroups
-          manualTagCatalog={manualTagCatalog}
-          manualTagMatchMode={manualTagMatchMode}
-          systemTagDefinitions={systemTagDefinitions}
-          systemTagMatchMode={systemTagMatchMode}
-          needsAttentionOnly={needsAttentionOnly}
-          includeCreatorsWithoutUsername={includeCreatorsWithoutUsername}
-          selectedManualTagIds={selectedManualTagIds}
-          selectedSystemTags={selectedSystemTags}
-          selectedSampleTiers={selectedSampleTiers}
-          selectedShopSampleTiers={selectedShopSampleTiers}
-          shopSelected={Boolean(selectedShopId)}
-          onManualTagMatchModeChange={setManualTagMatchMode}
-          onSystemTagMatchModeChange={setSystemTagMatchMode}
-          onNeedsAttentionOnlyChange={setNeedsAttentionOnly}
-          onIncludeCreatorsWithoutUsernameChange={setIncludeCreatorsWithoutUsername}
-          onSelectedManualTagIdsChange={setSelectedManualTagIds}
-          onSelectedSystemTagsChange={setSelectedSystemTags}
-          onSelectedSampleTiersChange={setSelectedSampleTiers}
-          onSelectedShopSampleTiersChange={setSelectedShopSampleTiers}
-        />
-
-        {loading && creatorItems.length === 0 ? (
-          <div data-tutorial-id="affiliate-creators-results">
-            <AffiliateLoadingState />
-          </div>
-        ) : creatorItems.length === 0 ? (
-          <div className="affiliate-proposal-empty" data-tutorial-id="affiliate-creators-results">
-            {t("ecommerce.affiliateWorkspace.emptyCreators")}
-          </div>
-        ) : (
-          <div
-            className="affiliate-creator-compact-list"
-            aria-label={t("ecommerce.affiliateWorkspace.creatorsTitle")}
-          >
-            <div className="affiliate-creator-compact-list-header" aria-hidden="true">
-              <span>{t("ecommerce.affiliateWorkspace.workbench.colCreator")}</span>
-              <span>{t("ecommerce.affiliateWorkspace.creatorCooperationShops")}</span>
-              <span>{t("ecommerce.affiliateWorkspace.creatorDetail.profileFacts")}</span>
-              <span>{t("ecommerce.affiliateWorkspace.workbench.colStatus")}</span>
-              <span>{t("ecommerce.affiliateTeam.businessDeveloper")}</span>
-            </div>
-            <div className="affiliate-creator-compact-list-caption">
-              <CreatorPerformanceCaption scopeShopId={selectedShopId} />
-            </div>
-            {creatorItems.map((item) => (
-              <CreatorRelationshipCompactCard
-                key={item.creatorId}
-                item={item}
-                shopLabel={shopLabel}
-                businessDeveloper={
-                  item.creatorRelation?.businessDeveloperId
-                    ? (ownerLabelById.get(item.creatorRelation.businessDeveloperId) ?? null)
-                    : null
-                }
-                onOpenBusinessDeveloper={
-                  businessDeveloperOnly || staffAccess ? null : setDetailBusinessDeveloperId
-                }
-                onOpenRelationship={(relationship) => {
-                  setSelectedRelationship(relationship);
-                  linkCreator(creatorRelationshipIdOf(relationship));
-                }}
-                scopeShopId={selectedShopId}
-                allocation={
-                  access.canAllocate ? { onChanged: async () => void (await refetch()) } : null
-                }
-              />
-            ))}
-            {creatorPage > 1 || hasMoreCreators ? (
-              <div
-                className="affiliate-collaboration-pagination affiliate-creator-pagination"
-                aria-label={t("ecommerce.affiliateWorkspace.creatorsTitle")}
-              >
-                <span className="affiliate-collaboration-pagination-summary">
-                  {creatorPageStart}–{creatorPageEnd}
-                </span>
-                <div className="affiliate-collaboration-pagination-actions">
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={creatorPage <= 1}
-                    onClick={() => setCreatorPage((page) => Math.max(1, page - 1))}
-                  >
-                    {t("ecommerce.affiliateWorkspace.prevPage")}
-                  </button>
-                  <span className="affiliate-collaboration-page-pill">{creatorPage}</span>
-                  <button
-                    className="btn btn-secondary"
-                    type="button"
-                    disabled={!hasMoreCreators}
-                    onClick={() => setCreatorPage((page) => page + 1)}
-                  >
-                    {t("ecommerce.affiliateWorkspace.nextPage")}
-                  </button>
-                </div>
+      {activeTab === "creators" && (
+        <div className="affiliate-workbench-panel">
+          <div className="affiliate-workbench-panel-head affiliate-creators-panel-head">
+            <div className="affiliate-creators-panel-head-copy">
+              <div className="affiliate-workbench-panel-title">
+                {t("ecommerce.affiliateWorkspace.creatorsPanelTitle")}
               </div>
-            ) : null}
+              <div className="form-hint">{t("ecommerce.affiliateWorkspace.creatorsPanelHint")}</div>
+            </div>
+            <div className="affiliate-creators-panel-head-controls">
+              <AffiliateBusinessDeveloperSelect
+                developers={businessDevelopers}
+                value={selectedBusinessDeveloperId}
+                onChange={setSelectedBusinessDeveloperId}
+                includeUnassigned
+                options={
+                  staffAccess
+                    ? affiliateStaffDeveloperOptions(staffDevelopers, {
+                        // A team lead's default is their team; a region admin's is every BD.
+                        all: t(
+                          access.isTeamLead && !access.isRegionAdmin
+                            ? "ecommerce.affiliateStaff.allMyTeam"
+                            : "ecommerce.affiliateWorkspace.allBusinessDevelopers",
+                        ),
+                        publicPool: {
+                          value: AFFILIATE_BUSINESS_DEVELOPER_UNASSIGNED_VALUE,
+                          label: t("ecommerce.affiliateTeam.aiTeam"),
+                        },
+                      })
+                    : undefined
+                }
+                className="affiliate-creators-bd-filter"
+                disabled={
+                  staffAccess
+                    ? staffDirectory.loading && staffDevelopers.length === 0
+                    : businessDevelopersLoading && businessDevelopers.length === 0
+                }
+              />
+              <label className="affiliate-filter-field affiliate-creators-search">
+                <span>{t("ecommerce.affiliateWorkspace.searchFilter")}</span>
+                <input
+                  className="affiliate-attention-search"
+                  value={creatorSearch}
+                  onChange={(event) => setCreatorSearch(event.target.value)}
+                  placeholder={t("ecommerce.affiliateWorkspace.creatorSearchPlaceholder")}
+                  aria-label={t("ecommerce.affiliateWorkspace.creatorSearchPlaceholder")}
+                />
+              </label>
+            </div>
           </div>
-        )}
-      </div>
+
+          <AffiliateCreatorFilterGroups
+            manualTagCatalog={manualTagCatalog}
+            manualTagMatchMode={manualTagMatchMode}
+            systemTagDefinitions={systemTagDefinitions}
+            systemTagMatchMode={systemTagMatchMode}
+            needsAttentionOnly={needsAttentionOnly}
+            includeCreatorsWithoutUsername={includeCreatorsWithoutUsername}
+            selectedManualTagIds={selectedManualTagIds}
+            selectedSystemTags={selectedSystemTags}
+            selectedSampleTiers={selectedSampleTiers}
+            selectedShopSampleTiers={selectedShopSampleTiers}
+            shopSelected={Boolean(selectedShopId)}
+            onManualTagMatchModeChange={setManualTagMatchMode}
+            onSystemTagMatchModeChange={setSystemTagMatchMode}
+            onNeedsAttentionOnlyChange={setNeedsAttentionOnly}
+            onIncludeCreatorsWithoutUsernameChange={setIncludeCreatorsWithoutUsername}
+            onSelectedManualTagIdsChange={setSelectedManualTagIds}
+            onSelectedSystemTagsChange={setSelectedSystemTags}
+            onSelectedSampleTiersChange={setSelectedSampleTiers}
+            onSelectedShopSampleTiersChange={setSelectedShopSampleTiers}
+          />
+
+          {loading && creatorItems.length === 0 ? (
+            <div data-tutorial-id="affiliate-creators-results">
+              <AffiliateLoadingState />
+            </div>
+          ) : creatorItems.length === 0 ? (
+            <div className="affiliate-proposal-empty" data-tutorial-id="affiliate-creators-results">
+              {t("ecommerce.affiliateWorkspace.emptyCreators")}
+            </div>
+          ) : (
+            <div
+              className="affiliate-creator-compact-list"
+              aria-label={t("ecommerce.affiliateWorkspace.creatorsTitle")}
+            >
+              <div className="affiliate-creator-compact-list-header" aria-hidden="true">
+                <span>{t("ecommerce.affiliateWorkspace.workbench.colCreator")}</span>
+                <span>{t("ecommerce.affiliateWorkspace.creatorCooperationShops")}</span>
+                <span>{t("ecommerce.affiliateWorkspace.creatorDetail.profileFacts")}</span>
+                <span>{t("ecommerce.affiliateWorkspace.workbench.colStatus")}</span>
+                <span>{t("ecommerce.affiliateTeam.businessDeveloper")}</span>
+              </div>
+              <div className="affiliate-creator-compact-list-caption">
+                <CreatorPerformanceCaption scopeShopId={selectedShopId} />
+              </div>
+              {creatorItems.map((item) => (
+                <CreatorRelationshipCompactCard
+                  key={item.creatorId}
+                  item={item}
+                  shopLabel={shopLabel}
+                  businessDeveloper={
+                    item.creatorRelation?.businessDeveloperId
+                      ? (ownerLabelById.get(item.creatorRelation.businessDeveloperId) ?? null)
+                      : null
+                  }
+                  onOpenBusinessDeveloper={
+                    businessDeveloperOnly || staffAccess ? null : setDetailBusinessDeveloperId
+                  }
+                  onOpenRelationship={(relationship) => {
+                    setSelectedRelationship(relationship);
+                    linkCreator(creatorRelationshipIdOf(relationship));
+                  }}
+                  scopeShopId={selectedShopId}
+                  allocation={
+                    access.canAllocate ? { onChanged: async () => void (await refetch()) } : null
+                  }
+                />
+              ))}
+              {creatorPage > 1 || hasMoreCreators ? (
+                <div
+                  className="affiliate-collaboration-pagination affiliate-creator-pagination"
+                  aria-label={t("ecommerce.affiliateWorkspace.creatorsTitle")}
+                >
+                  <span className="affiliate-collaboration-pagination-summary">
+                    {creatorPageStart}–{creatorPageEnd}
+                  </span>
+                  <div className="affiliate-collaboration-pagination-actions">
+                    <button
+                      className="btn btn-secondary"
+                      type="button"
+                      disabled={creatorPage <= 1}
+                      onClick={() => setCreatorPage((page) => Math.max(1, page - 1))}
+                    >
+                      {t("ecommerce.affiliateWorkspace.prevPage")}
+                    </button>
+                    <span className="affiliate-collaboration-page-pill">{creatorPage}</span>
+                    <button
+                      className="btn btn-secondary"
+                      type="button"
+                      disabled={!hasMoreCreators}
+                      onClick={() => setCreatorPage((page) => page + 1)}
+                    >
+                      {t("ecommerce.affiliateWorkspace.nextPage")}
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          )}
+        </div>
+      )}
 
       {selectedRelationship || linkedCreatorId ? (
         <CreatorRelationshipDetailModal
@@ -3903,9 +3959,9 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage() {
         />
       ) : null}
       {detailBusinessDeveloperId && businessDeveloperById.get(detailBusinessDeveloperId) ? (
-        <AffiliateTeamPage
-          detailOnlyDeveloper={businessDeveloperById.get(detailBusinessDeveloperId)!}
-          onDetailClose={() => setDetailBusinessDeveloperId(null)}
+        <AffiliateDeveloperDetailHost
+          developer={businessDeveloperById.get(detailBusinessDeveloperId)!}
+          onClose={() => setDetailBusinessDeveloperId(null)}
         />
       ) : null}
     </AffiliatePageFrame>
