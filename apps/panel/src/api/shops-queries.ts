@@ -358,6 +358,14 @@ const AFFILIATE_CAMPAIGN_FIELDS = gql`
     excludeOtherBusinessDevelopersCreators
     verticalCreatorsOnly
     outreachPacingMode
+    searchYield {
+      needsAttention
+      zeroYieldRounds
+      streakStartedAt
+      scanned
+      matched
+      slowedUntil
+    }
     messageTemplateText
     collaborationInvitationText
     messageTemplateSource
@@ -1142,6 +1150,16 @@ export const SET_AFFILIATE_CAMPAIGN_STATUS_MUTATION = gql`
   ${AFFILIATE_CAMPAIGN_FIELDS}
   mutation SetAffiliateCampaignStatus($input: SetAffiliateCampaignStatusInput!) {
     setAffiliateCampaignStatus(input: $input) {
+      ...AffiliateCampaignFields
+    }
+  }
+`;
+
+/** The seller keeps a low-yield Campaign as it is: the notice returns only after another 20 rounds. */
+export const ACKNOWLEDGE_AFFILIATE_CAMPAIGN_LOW_YIELD_MUTATION = gql`
+  ${AFFILIATE_CAMPAIGN_FIELDS}
+  mutation AcknowledgeAffiliateCampaignLowYield($input: AcknowledgeAffiliateCampaignLowYieldInput!) {
+    acknowledgeAffiliateCampaignLowYield(input: $input) {
       ...AffiliateCampaignFields
     }
   }

@@ -62,6 +62,7 @@ const sourceCampaign = {
   products: [{ productId: LEAD, commissionRatePercent: 10, shopAdsCommissionRatePercent: 10 }],
   selectionPolicy: { strategy: "CREATOR_LIST" },
   searchPlanning: { state: "READY", activePlanId: null, generationRequest: null },
+  searchYield: { needsAttention: false, zeroYieldRounds: 0, streakStartedAt: null, scanned: 0, matched: 0, slowedUntil: null },
   collaborationInvitationText: "",
   messageTemplateText: "Hi {{creator_name}}",
   messageTemplateSource: "USER_AUTHORED",

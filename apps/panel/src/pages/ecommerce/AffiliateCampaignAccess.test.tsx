@@ -47,6 +47,7 @@ const campaign = (id: string, name: string, createdBy: Record<string, unknown> |
   dailyOutreachTarget: 20,
   products: [{ productId: "p1", commissionRatePercent: 10, shopAdsCommissionRatePercent: 10 }],
   selectionPolicy: { strategy: "CREATOR_LIST" },
+  searchYield: { needsAttention: false, zeroYieldRounds: 0, streakStartedAt: null, scanned: 0, matched: 0, slowedUntil: null },
   templateVersion: 1,
   updatedAt: "2026-11-25T08:00:00.000Z",
   createdAt: "2026-11-25T08:00:00.000Z",

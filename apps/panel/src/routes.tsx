@@ -566,6 +566,7 @@ export const ROUTES: RouteEntry[] = [
     viewParams: ["campaign"],
     icon: <AdsIcon />,
     navLabelKey: "nav.affiliateCampaigns",
+    navCount: "affiliateCampaignAttention",
     authRequired: true,
     parentPath: "/commerce/affiliate",
     scopes: AFFILIATE_CAMPAIGN_SCOPES,

@@ -1,0 +1,16 @@
+/* Low-yield notice on a search Campaign's detail: the facts, then what the seller can do. */
+
+.affiliate-campaign-low-yield-facts {
+  display: grid;
+  gap: var(--tk-v1-space-1);
+}
+
+.affiliate-campaign-low-yield-facts > p {
+  margin: 0;
+}
+
+.affiliate-campaign-low-yield-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-2);
+}

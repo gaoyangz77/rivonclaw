@@ -78,6 +78,10 @@ export interface AckCsEscalationEventInput {
   success: Scalars["Boolean"]["input"];
 }
 
+export interface AcknowledgeAffiliateCampaignLowYieldInput {
+  campaignId: Scalars["ID"]["input"];
+}
+
 /** Durable result of one Affiliate Agent dispatch. It may remain pending for staff review, execute automatically, record no action needed, or retain a terminal review outcome. */
 export interface ActionProposal {
   /** Current active Sample Application count for list display. Read active record IDs from affiliateCreatorRelationshipDetail instead. */
@@ -1393,6 +1397,7 @@ export interface AffiliateCampaign {
   searchPlanExplanationLocale: AffiliateCampaignSearchPlanExplanationLocale;
   searchPlanGuidance?: Maybe<Scalars["String"]["output"]>;
   searchPlanning: AffiliateCampaignSearchPlanning;
+  searchYield: AffiliateCampaignSearchYield;
   selectionPolicy: AffiliateCampaignSelectionPolicy;
   /** Seller contact address published on Target Collaborations this Campaign creates. */
   sellerContactEmail?: Maybe<Scalars["String"]["output"]>;
@@ -2155,6 +2160,22 @@ export const AffiliateCampaignSearchPlanningState = {
 
 export type AffiliateCampaignSearchPlanningState =
   (typeof AffiliateCampaignSearchPlanningState)[keyof typeof AffiliateCampaignSearchPlanningState];
+/** How the Campaign's search plans have been yielding (ADR-142). Always present; a Creator-list Campaign never needs attention. */
+export interface AffiliateCampaignSearchYield {
+  /** Creators the streak's plans matched to the Campaign's conditions. */
+  matched: Scalars["Int"]["output"];
+  /** True when an ACTIVE search Campaign has run 20 search plans in a row without qualifying anyone since the seller last dismissed the notice, so its conditions are probably too strict. */
+  needsAttention: Scalars["Boolean"]["output"];
+  /** Creators the streak's plans scanned. */
+  scanned: Scalars["Int"]["output"];
+  /** While set and in the future, the next search plan is held back until then because of low yield; otherwise null. */
+  slowedUntil?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** When that streak of plans started; null when there is none. */
+  streakStartedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** Search plans in a row that qualified nobody, counted since the seller last dismissed the notice. */
+  zeroYieldRounds: Scalars["Int"]["output"];
+}
+
 export interface AffiliateCampaignSelectionPolicy {
   strategy: AffiliateCampaignSelectionStrategy;
 }
@@ -13713,6 +13734,8 @@ export interface Mutation {
   /** Stop a run: a queued one never runs, a running one is stopped and keeps what it had said. */
   abortAgentChatRun: AgentAbortDisposition;
   ackAffiliateEscalationNotification: Scalars["Boolean"]["output"];
+  /** Dismiss the 'search plans keep qualifying nobody' notice on a Campaign and keep its conditions as they are (ADR-142). The count restarts from zero; the Campaign keeps running at its slowed pace. Authorized like a Campaign write. */
+  acknowledgeAffiliateCampaignLowYield: AffiliateCampaign;
   /** Start the connection of an account imported from Desktop (status IMPORTED). Call it only after the bot is disconnected on Desktop: two clients of one WeChat bot race on its cursor and the backend cannot see Desktop. Refused for an account that is not IMPORTED. */
   activateChannelAccount: AgentChannelAccount;
   activateExpertKnowledgeRelease: ExpertKnowledgeRelease;
@@ -13722,7 +13745,7 @@ export interface Mutation {
   adminRequestClientLogUpload: ClientLogUploadRequestPayload;
   /** Admin-only: point the relay debugging channel at one desktop device, or clear that relay target. Desktop clients configure their debug proxy account automatically after login; this mutation only changes the relay target. */
   adminSetDebugChannel: AdminDebugChannelResult;
-  /** Create the default of a group from what one shop holds now, and switch every shop of the account whose value is identical to INHERIT. No shop's value changes. Refusals carry extensions.code: SHOP_SETTING_DEFAULT_EXISTS. */
+  /** Create the account setting of a group from what one shop holds now, and switch every shop of the account whose value is identical to INHERIT. No shop's value changes. Refusals carry extensions.code: SHOP_SETTING_DEFAULT_EXISTS. */
   adoptShopSettingDefault: ShopSettingDefaults;
   /** Read the assigned Business Developer's Creator-shareable contact for one channel and record the expectation that this Creator may reply to that account. */
   affiliateBusinessDeveloperContact: AffiliateBusinessDeveloperContactPayload;
@@ -13736,7 +13759,7 @@ export interface Mutation {
   /** Ask an unidentified inbound sender who they are, on the channel they wrote from. Spends one of the row's limited identification attempts and is subject to a cooldown. */
   affiliateReplyUnknownSender: AffiliateReplyUnknownSenderResult;
   affiliateResolve: AffiliateEscalationToolResult;
-  /** Switch to INHERIT every OWN shop whose value already equals the group's default; no value changes. Safe to repeat, so an interrupted adoption is finished by running it again. Refusals carry extensions.code: SHOP_SETTING_DEFAULT_REQUIRED. */
+  /** Switch to INHERIT every OWN shop whose value already equals the group's account setting (stored first, as its product default, when the account never set the group); no value changes. Safe to repeat, so an interrupted adoption is finished by running it again. */
   alignShopSettingSources: ShopSettingDefaults;
   approveBrowserToDesktopLogin: BrowserToDesktopLoginApproval;
   /** Let a PENDING (or rejected) person talk to the bot. The message that asked is not answered; they write again. On an OPEN account this is how a rejected person is let back in. */
@@ -13776,7 +13799,7 @@ export interface Mutation {
   claimAffiliateCreatorRelationship: AffiliateCreatorRelationship;
   claimAffiliateEscalationNotification?: Maybe<AffiliateEscalationNotificationClaim>;
   claimPendingTikTokShops: TikTokShopClaimResult;
-  /** Remove the account default of one group. The shops that followed it keep the values they hold and become OWN. */
+  /** Deprecated: an account setting always exists and is no longer removed by a product action. Removes the stored account setting of one group; the shops that followed it keep the values they hold and become OWN, and the group reads its product default afterwards. */
   clearShopSettingDefault: ShopSettingDefaults;
   completeAffiliateOperationalOnboarding: AffiliateOperationalSettings;
   /** Complete Outlook/Microsoft Graph OAuth onboarding for a seller mailbox. */
@@ -13968,7 +13991,7 @@ export interface Mutation {
   exchangeBrowserToDesktopLoginCode: AuthPayload;
   /** Exchange a native Google authorization code without exposing the client secret */
   exchangeDesktopGoogleCode: Scalars["String"]["output"];
-  /** Make shops follow the account default of a group (INHERIT), whatever their current mode; an APPEND shop loses its addition. Unlike alignShopSettingSources this CHANGES shop values: each shop receives the default's value. shopIds names the shops (every id must be a shop of the account, or nothing changes); omit it for every connected shop. The first 25 shops are written before returning, the rest in the background; safe to repeat. Refusals carry extensions.code: SHOP_SETTING_DEFAULT_REQUIRED, SHOP_SETTING_SHOP_NOT_FOUND. */
+  /** Make shops follow the account default of a group (INHERIT), whatever their current mode; an APPEND shop loses its addition. Unlike alignShopSettingSources this CHANGES shop values: each shop receives the default's value. shopIds names the shops (every id must be a shop of the account, or nothing changes); omit it for every connected shop. The account setting is stored first, as its product default, when the account never set the group. The first 25 shops are written before returning, the rest in the background; safe to repeat. Refusals carry extensions.code: SHOP_SETTING_SHOP_NOT_FOUND. */
   followShopSettingDefault: ShopSettingDefaults;
   /** Generate or retrieve a cached proxy URL for an external image/video URL. Requires login. */
   genOrGetCachedProxyUrl: MediaCachedProxy;
@@ -14134,7 +14157,7 @@ export interface Mutation {
   setScheduledTaskEnabled: ScheduledTaskInfo;
   /** Set the account default of one group and write it into the shops that follow it (the first 25 before returning, the rest in the background). A shop is pending while its settingSources appliedRevision differs from the group's revision here. Refusals carry extensions.code: SHOP_SETTING_VALUE_INVALID. */
   setShopSettingDefault: ShopSettingDefaults;
-  /** Choose where one shop gets a setting group from: OWN keeps the value it holds, INHERIT uses the account default, APPEND (prompt groups only) uses the default followed by `addition`. Refusals carry extensions.code: SHOP_SETTING_DEFAULT_REQUIRED, SHOP_SETTING_APPEND_NOT_SUPPORTED. */
+  /** Choose where one shop gets a setting group from: OWN keeps the value it holds, INHERIT uses the account setting, APPEND (prompt groups only) uses the setting followed by `addition`. Refusals carry extensions.code: SHOP_SETTING_APPEND_NOT_SUPPORTED. */
   setShopSettingSource: Shop;
   /** Single frontend entry point for paid billing. The backend decides whether to create a Stripe Checkout, resume a scheduled Stripe cancellation, return ALREADY_ACTIVE, create a Stripe trial that starts after existing free/prepaid access ends, process a Stripe upgrade, or create a Lakala prepaid QR payment. */
   startBillingSubscription: StartBillingSubscriptionResult;
@@ -14242,6 +14265,10 @@ export interface MutationAbortAgentChatRunArgs {
 
 export interface MutationAckAffiliateEscalationNotificationArgs {
   input: AffiliateEscalationNotificationAckInput;
+}
+
+export interface MutationAcknowledgeAffiliateCampaignLowYieldArgs {
+  input: AcknowledgeAffiliateCampaignLowYieldInput;
 }
 
 export interface MutationActivateChannelAccountArgs {
@@ -16370,6 +16397,8 @@ export interface Query {
   affiliateBusinessDevelopers: Array<AffiliateBusinessDeveloper>;
   /** Read whether the seller can run Campaigns in AI mode right now. A ready answer authorises scheduling first Reach outs only; it says nothing about Sample Application approval. */
   affiliateCampaignAiReadiness: AffiliateCampaignAiReadiness;
+  /** How many of the Campaigns in the viewer's Campaign list need attention because their search plans keep qualifying nobody (ADR-142). Scoped exactly like affiliateCampaigns, so it feeds the sidebar badge. */
+  affiliateCampaignAttentionCount: Scalars["Int"]["output"];
   /** Cursor-paginated usernames of one owned Creator-list Campaign in list order, with how far each has come toward a Creator (ADR-106). */
   affiliateCampaignCreatorListEntries: AffiliateCampaignCreatorListEntryPage;
   /** Cursor-paginated Creator funnel states for one owned Campaign. */
@@ -16772,7 +16801,7 @@ export interface Query {
   shop?: Maybe<Shop>;
   /** Get OAuth token status for a shop */
   shopAuthStatus: ShopAuthStatusResponse;
-  /** The account's default of each setting group. A group without a default is null. */
+  /** The account's setting of each setting group. Every group has a value: a group the account never set reads its product default with revision 0 (nothing is stored until something needs it). */
   shopSettingDefaults: ShopSettingDefaults;
   /** List shops for the authenticated user */
   shops: Array<Shop>;
@@ -19148,7 +19177,7 @@ export interface ShopSettingDecisionThresholdsDefault {
   value: AffiliateDecisionThresholds;
 }
 
-/** The account's default of each setting group (ADR-139). A group without a default is null. A following shop is pending while its applied revision differs from the group's revision. */
+/** The account's setting of each setting group (ADR-139): every group always has a value. A group the account never set reads its product default with revision 0 (it is stored, at revision 1, by the first operation that needs it). A following shop is pending while its applied revision differs from the group's revision. */
 export interface ShopSettingDefaults {
   affiliateAiEnabled?: Maybe<ShopSettingAffiliateAiEnabledDefault>;
   affiliateBusinessPrompt?: Maybe<ShopSettingTextDefault>;

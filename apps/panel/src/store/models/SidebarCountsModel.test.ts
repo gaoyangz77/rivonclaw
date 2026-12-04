@@ -23,6 +23,7 @@ const ANSWERS = {
   SidebarWorkbenchPendingConversationCount: ok({ page: { totalCount: 4 } }),
   SidebarWorkbenchOpenSampleCount: ok({ page: { openCount: 6 } }),
   SidebarAgentWorkbenchOpenEscalationCount: ok({ page: { totalCount: 2 } }),
+  SidebarAffiliateCampaignAttentionCount: ok({ affiliateCampaignAttentionCount: 3 }),
 };
 
 describe("SidebarCountsModel", () => {
@@ -35,6 +36,7 @@ describe("SidebarCountsModel", () => {
       "affiliateWorkbenchSamples",
       "affiliateWorkbenchMessages",
       "affiliateWorkbenchEscalations",
+      "affiliateCampaignAttention",
     ]);
     expect(failures).toEqual([]);
     expect(store.count("csConversations")).toBe(5);
@@ -43,6 +45,7 @@ describe("SidebarCountsModel", () => {
     expect(store.count("affiliateWorkbenchSamples")).toBe(6);
     expect(store.count("affiliateWorkbenchMessages")).toBe(4);
     expect(store.count("affiliateWorkbenchEscalations")).toBe(2);
+    expect(store.count("affiliateCampaignAttention")).toBe(3);
   });
 
   it("asks only for what the pages count in their default view, one row at most", async () => {

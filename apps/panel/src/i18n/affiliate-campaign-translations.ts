@@ -1,4 +1,5 @@
 import { campaignScreeningCopy } from "./campaign-screening-translations.js";
+import { campaignLowYieldCopy } from "./campaign-low-yield-translations.js";
 import { campaignPacingCopy } from "./campaign-pacing-translations.js";
 import { campaignGuidanceCopy } from "./affiliate-campaign-guidance-translations.js";
 import { campaignCreatorListCopy } from "./affiliate-campaign-creator-list-translations.js";
@@ -6,6 +7,7 @@ import { campaignCreatorListCopy } from "./affiliate-campaign-creator-list-trans
 const en = {
   screening: campaignScreeningCopy.en,
   pacing: campaignPacingCopy.en,
+  lowYield: campaignLowYieldCopy.en,
   guidance: campaignGuidanceCopy.en,
   creatorList: campaignCreatorListCopy.en,
   eyebrow: "AFFILIATE ACQUISITION",
@@ -727,6 +729,7 @@ const zh = {
   ...en,
   screening: campaignScreeningCopy.zh,
   pacing: campaignPacingCopy.zh,
+  lowYield: campaignLowYieldCopy.zh,
   guidance: campaignGuidanceCopy.zh,
   creatorList: campaignCreatorListCopy.zh,
   dynamicDiscoveryTitle: "动态达人发现",
@@ -3311,6 +3314,7 @@ function locale(
     ...(operationalLocale ? commissionCopy[operationalLocale] : {}),
     screening: campaignScreeningCopy[operationalLocale ?? "en"],
     pacing: campaignPacingCopy[operationalLocale ?? "en"],
+    lowYield: campaignLowYieldCopy[operationalLocale ?? "en"],
     guidance: campaignGuidanceCopy[operationalLocale ?? "en"],
     creatorList: campaignCreatorListCopy[operationalLocale ?? "en"],
     errors: {

@@ -66,6 +66,7 @@ import {
   CreatorRelationshipDetailModal,
   type CreatorRelationshipDetailItem,
 } from "./AffiliateManagementPage.js";
+import { AffiliateCampaignLowYieldNotice } from "./components/AffiliateCampaignLowYieldNotice.js";
 import { AffiliateMetricLabel } from "./components/AffiliateMetricLabel.js";
 import { AffiliatePageFrame, AffiliatePageHeader } from "./components/AffiliateUi.js";
 import {
@@ -128,6 +129,7 @@ import {
   DELETE_AFFILIATE_CAMPAIGN_DRAFT_MUTATION,
   DUPLICATE_AFFILIATE_CAMPAIGN_MUTATION,
   AFFILIATE_CAMPAIGN_PRODUCT_PREVIEW_QUERY,
+  ACKNOWLEDGE_AFFILIATE_CAMPAIGN_LOW_YIELD_MUTATION,
   SET_AFFILIATE_CAMPAIGN_STATUS_MUTATION,
   RETRY_AFFILIATE_CAMPAIGN_SEARCH_PLAN_MUTATION,
   ECOMMERCE_SEARCH_PRODUCTS_QUERY,
@@ -1021,6 +1023,10 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     fetchPolicy: "cache-first",
   });
   const shopProducts = shopProductsQuery.data?.ecommerceSearchProducts ?? [];
+  const [acknowledgeLowYield, acknowledgeLowYieldState] = useMutation<
+    { acknowledgeAffiliateCampaignLowYield: GQL.AffiliateCampaign },
+    { input: GQL.AcknowledgeAffiliateCampaignLowYieldInput }
+  >(ACKNOWLEDGE_AFFILIATE_CAMPAIGN_LOW_YIELD_MUTATION);
   const [duplicateCampaign, duplicateCampaignState] = useMutation<
     { duplicateAffiliateCampaign: GQL.AffiliateCampaign },
     { input: GQL.DuplicateAffiliateCampaignInput }
@@ -1922,7 +1928,11 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       setWizardOpen(false);
       setGuidedMode(false);
       setSelectedCampaignId(created.id);
-      await Promise.all([campaignsQuery.refetch(), campaignPortfolioQuery.refetch()]);
+      await Promise.all([
+        campaignsQuery.refetch(),
+        campaignPortfolioQuery.refetch(),
+        refreshAttentionCount(),
+      ]);
       showToast(
         t(
           editingCampaignId
@@ -2017,6 +2027,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         campaignsQuery.refetch(),
         campaignPortfolioQuery.refetch(),
         summaryQuery.refetch(),
+        refreshAttentionCount(),
       ]);
       showToast(
         t(
@@ -2026,6 +2037,29 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         ),
         "success",
       );
+    } catch (error) {
+      showToast(campaignErrorMessage(error, t), "error");
+    }
+  };
+
+  // The sidebar's count of Campaigns needing attention changes whenever a Campaign is edited,
+  // paused, resumed, archived or dismissed; read it now instead of waiting for the slow timer.
+  const refreshAttentionCount = async () => {
+    const failures = await entityStore.sidebarCounts.refresh(["affiliateCampaignAttention"]);
+    for (const { error } of failures) {
+      console.error("[sidebar-counts] could not read the Campaign attention count", error);
+    }
+  };
+
+  const keepLowYieldCampaign = async (campaignId: string) => {
+    try {
+      await acknowledgeLowYield({ variables: { input: { campaignId } } });
+      await Promise.all([
+        campaignsQuery.refetch(),
+        campaignPortfolioQuery.refetch(),
+        refreshAttentionCount(),
+      ]);
+      showToast(t("ecommerce.affiliateCampaign.lowYield.keptToast"), "success");
     } catch (error) {
       showToast(campaignErrorMessage(error, t), "error");
     }
@@ -2050,7 +2084,11 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         },
       });
       setSelectedCampaignId("");
-      await Promise.all([campaignsQuery.refetch(), campaignPortfolioQuery.refetch()]);
+      await Promise.all([
+        campaignsQuery.refetch(),
+        campaignPortfolioQuery.refetch(),
+        refreshAttentionCount(),
+      ]);
       showToast(t("ecommerce.affiliateCampaign.archivedToast"), "success");
     } catch (error) {
       showToast(campaignErrorMessage(error, t), "error");
@@ -2585,6 +2623,14 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                           <div>
                             <div className="affiliate-quickstart-badge-row">
                               <strong>{campaign.name}</strong>
+                              {campaign.searchYield.needsAttention && (
+                                <TkBadge
+                                  tone="warning"
+                                  title={t("ecommerce.affiliateCampaign.lowYield.listBadgeTitle")}
+                                >
+                                  {t("ecommerce.affiliateCampaign.lowYield.listBadge")}
+                                </TkBadge>
+                              )}
                               {isJustCreated && (
                                 <TkBadge tone="success">
                                   {t("onboardingAffiliate.justCreatedBadge")}
@@ -2704,6 +2750,18 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
               className="affiliate-campaign-modal-lead"
               data-tutorial-id="affiliate-campaign-detail-overview"
             >
+              {selectedCampaign.searchYield.needsAttention && (
+                <AffiliateCampaignLowYieldNotice
+                  facts={{
+                    zeroYieldRounds: selectedCampaign.searchYield.zeroYieldRounds,
+                    scanned: selectedCampaign.searchYield.scanned,
+                    slowedUntil: selectedCampaign.searchYield.slowedUntil,
+                  }}
+                  keeping={acknowledgeLowYieldState.loading}
+                  onEdit={() => openEdit(selectedCampaign)}
+                  onKeep={() => void keepLowYieldCampaign(selectedCampaign.id)}
+                />
+              )}
               <section className="affiliate-campaign-modal-overview">
                 <div className="affiliate-campaign-modal-overview-top">
                   <div className="affiliate-campaign-modal-identity">

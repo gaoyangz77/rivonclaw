@@ -10,7 +10,7 @@ const REFRESH_DEBOUNCE_MS = 500;
 const SLOW_POLL_MS = 5 * 60 * 1000;
 
 /**
- * Which host events change which count. After-sale requests and bad reviews have no event, so the
+ * Which host events change which count. After-sale requests, bad reviews and Campaign attention have no event, so the
  * slow timer and a return to the window keep those honest.
  */
 const REFRESH_EVENTS: Readonly<Record<SidebarFetchedCountKey, readonly HostEventName[]>> = {
@@ -20,6 +20,7 @@ const REFRESH_EVENTS: Readonly<Record<SidebarFetchedCountKey, readonly HostEvent
   affiliateWorkbenchSamples: ["affiliate-workbench-changed", "affiliate-work-item-changed"],
   affiliateWorkbenchMessages: ["affiliate-workbench-changed", "affiliate-work-item-changed"],
   affiliateWorkbenchEscalations: ["affiliate-escalation-changed"],
+  affiliateCampaignAttention: [],
 };
 
 /**

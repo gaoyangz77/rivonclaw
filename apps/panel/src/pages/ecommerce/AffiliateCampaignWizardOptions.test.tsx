@@ -98,6 +98,7 @@ const stored = {
   products: [{ productId: LEAD, commissionRatePercent: 12, shopAdsCommissionRatePercent: 7 }],
   selectionPolicy: { strategy: "CREATOR_LIST" },
   searchPlanning: { state: "READY", activePlanId: null, generationRequest: null },
+  searchYield: { needsAttention: false, zeroYieldRounds: 0, streakStartedAt: null, scanned: 0, matched: 0, slowedUntil: null },
   collaborationInvitationText: "Welcome to our shop",
   messageTemplateText: "Hi {{creator_name}}",
   messageTemplateSource: "USER_AUTHORED",

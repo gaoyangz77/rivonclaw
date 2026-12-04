@@ -17,6 +17,8 @@ export const SIDEBAR_COUNT_KEYS = [
   "affiliateWorkbenchMessages",
   /** Workbench, escalations tab: open escalations the AI handed to a person. */
   "affiliateWorkbenchEscalations",
+  /** Campaigns: search Campaigns whose conditions look too strict (20 search rounds found nobody). */
+  "affiliateCampaignAttention",
   /** Shops whose authorization is lost or about to run out. Derived from the shops in the store. */
   "shopAlerts",
 ] as const;
@@ -37,6 +39,7 @@ export const SIDEBAR_COUNT_TONES: Readonly<Record<SidebarCountKey, TkCountPillTo
   affiliateWorkbenchSamples: "attention",
   affiliateWorkbenchMessages: "attention",
   affiliateWorkbenchEscalations: "attention",
+  affiliateCampaignAttention: "attention",
   shopAlerts: "warning",
 };
 

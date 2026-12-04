@@ -2,6 +2,7 @@ import { flow, getEnv, types } from "mobx-state-tree";
 import type { ApolloClient } from "@apollo/client";
 import { GQL } from "@rivonclaw/core";
 import {
+  SIDEBAR_AFFILIATE_CAMPAIGN_ATTENTION_COUNT_QUERY,
   SIDEBAR_AFTER_SALE_TO_REVIEW_COUNT_QUERY,
   SIDEBAR_AGENT_WORKBENCH_OPEN_ESCALATION_COUNT_QUERY,
   SIDEBAR_BAD_REVIEW_PENDING_COUNT_QUERY,
@@ -100,6 +101,14 @@ const READERS: Readonly<Record<SidebarFetchedCountKey, CountReader>> = {
         } satisfies GQL.AffiliateEscalationPageInput,
       )
     ).totalCount,
+  // Scoped by the Backend like the Campaign list; a BD always gets 0.
+  affiliateCampaignAttention: async (client) =>
+    (
+      await client.query<{ affiliateCampaignAttentionCount: number }>({
+        query: SIDEBAR_AFFILIATE_CAMPAIGN_ATTENTION_COUNT_QUERY,
+        fetchPolicy: "network-only",
+      })
+    ).data!.affiliateCampaignAttentionCount,
 };
 
 /**

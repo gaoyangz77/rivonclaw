@@ -57,3 +57,10 @@ export const SIDEBAR_AGENT_WORKBENCH_OPEN_ESCALATION_COUNT_QUERY = gql`
     }
   }
 `;
+
+/** Search Campaigns whose conditions look too strict, scoped like the Campaign list. */
+export const SIDEBAR_AFFILIATE_CAMPAIGN_ATTENTION_COUNT_QUERY = gql`
+  query SidebarAffiliateCampaignAttentionCount {
+    affiliateCampaignAttentionCount
+  }
+`;
