@@ -11,7 +11,7 @@ export interface CampaignLowYieldFacts {
 }
 
 /**
- * Shown on a search Campaign whose last 20 search rounds qualified nobody. The seller decides:
+ * Shown on a search Campaign whose last 10 search rounds qualified nobody. The seller decides:
  * loosen the conditions or keep them. Nothing here changes a condition by itself.
  */
 export function AffiliateCampaignLowYieldNotice({

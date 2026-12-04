@@ -2164,7 +2164,7 @@ export type AffiliateCampaignSearchPlanningState =
 export interface AffiliateCampaignSearchYield {
   /** Creators the streak's plans matched to the Campaign's conditions. */
   matched: Scalars["Int"]["output"];
-  /** True when an ACTIVE search Campaign has run 20 search plans in a row without qualifying anyone since the seller last dismissed the notice, so its conditions are probably too strict. */
+  /** True when an ACTIVE search Campaign has run 10 search plans in a row without qualifying anyone since the seller last dismissed the notice, so its conditions are probably too strict. */
   needsAttention: Scalars["Boolean"]["output"];
   /** Creators the streak's plans scanned. */
   scanned: Scalars["Int"]["output"];
