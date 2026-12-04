@@ -29,6 +29,7 @@ import {
 } from "./api/announcement-queries.js";
 import { normalizeLanguageCode } from "./i18n/meta.js";
 import { canSeeRoute } from "./lib/permission-scope.js";
+import { shellBootstrapReady, shouldStartSignInForProtectedAddress } from "./lib/shell-bootstrap.js";
 import { resolveNavLabelKey } from "./lib/nav-label.js";
 import { useWorkspaceTabs } from "./hooks/useWorkspaceTabs.js";
 import { activeWorkspaceTab } from "./lib/workspace-tabs.js";
@@ -129,7 +130,8 @@ export const App = observer(function App() {
   // Primitives, not the MST node: the user node is replaced on every `me`
   // ingestion, and reading these during render is what makes observer() track
   // them. Never hand the node itself to an effect.
-  const authBootstrapLoading = (entityStore as any).authBootstrap?.status === "loading";
+  const authBootstrapStatus: string | undefined = (entityStore as any).authBootstrap?.status;
+  const authBootstrapLoading = authBootstrapStatus === "loading";
   const currentUserId = entityStore.currentUser?.userId ?? null;
   const categoriesLocale = normalizeLanguageCode(i18n.resolvedLanguage ?? i18n.language);
   useProductCategoryWarmup(
@@ -146,9 +148,12 @@ export const App = observer(function App() {
     userId: currentUserId,
     isOwner: currentUserIsOwner,
     scopeSignature: currentUserScopes,
-    bootstrapReady:
-      showWelcome === false &&
-      (!workspaceTabsEnabled || (runtimeStatus.snapshotReceived && !authBootstrapLoading)),
+    bootstrapReady: shellBootstrapReady({
+      showWelcome,
+      workspaceTabsEnabled,
+      snapshotReceived: runtimeStatus.snapshotReceived,
+      authBootstrapLoading,
+    }),
     tabsEnabled: workspaceTabsEnabled,
     canLeavePage: tabSwitchAllowed,
   });
@@ -219,11 +224,20 @@ export const App = observer(function App() {
   }, [navigate]);
 
   useEffect(() => {
-    if (!workspaceController.ready || currentUserId || !initialProtectedPath.current) return;
+    if (!initialProtectedPath.current) return;
+    if (
+      !shouldStartSignInForProtectedAddress({
+        workspaceReady: workspaceController.ready,
+        signedIn: currentUserId !== null,
+        authBootstrapStatus,
+      })
+    ) {
+      return;
+    }
     const path = initialProtectedPath.current;
     initialProtectedPath.current = null;
     getHost().auth.startSignIn(path);
-  }, [workspaceController.ready, currentUserId]);
+  }, [workspaceController.ready, currentUserId, authBootstrapStatus]);
 
   useEffect(() => {
     if (!workspaceController.ready || !currentUserId || !authDestination) return;
