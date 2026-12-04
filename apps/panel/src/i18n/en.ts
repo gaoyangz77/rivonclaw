@@ -3584,8 +3584,7 @@ export default {
           "A policy matches only when every configured condition dimension matches. Empty conditions apply to all.",
         actionLabel: "Action",
         enabledLabel: "Enabled",
-        enabledHint:
-          "Enabled policies intercept matching backend actions and create approval proposals.",
+        enabledHint: "When enabled, an action that matches this rule waits for a person's confirmation instead of running directly.",
         reasonLabel: "Reason",
         reasonPlaceholder: "Explain why this action should require approval.",
         defaultReason: "Require merchant approval before this affiliate platform action executes.",
@@ -4211,8 +4210,7 @@ export default {
         reviewManagementModule: "Main module",
         reviewManagementSubmodule: "Subfeature",
         reviewOptimizationEnabled: "Enable review management",
-        reviewOptimizationHint:
-          "Turns on bad-review follow-up, the bad-review badge and the rules below. Reviews appear on the bad-review page whether or not this is on.",
+        reviewOptimizationHint: "When on, bad reviews are marked and followed up by the rules below. Either way, reviews are listed on the Bad-review follow-up page.",
         badReviewReachoutTitle: "Bad-review follow-up",
         badReviewReachoutEnabled: "Enable bad-review follow-up",
         badReviewReachoutHint:

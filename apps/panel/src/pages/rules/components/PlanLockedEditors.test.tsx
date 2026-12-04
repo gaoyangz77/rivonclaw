@@ -18,7 +18,10 @@ afterEach(() => {
 
 const MISSING = "Starter does not include this feature. It needs Growth or above.";
 const label = (key: string) => i18n.t(key);
-const switchOf = (key: string) => screen.getByRole("checkbox", { name: new RegExp(label(key)) }) as HTMLInputElement;
+// A switch's name starts with its own label; another switch's hint may quote that label further in.
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const switchOf = (key: string) =>
+  screen.getByRole("checkbox", { name: new RegExp(`^${escapeRegExp(label(key))}`) }) as HTMLInputElement;
 
 describe("LogisticsRemindersEditor plan notice (ADR-136)", () => {
   const onChange = vi.fn();

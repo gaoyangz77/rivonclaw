@@ -53,9 +53,8 @@ const developerManagementFallback = {
 const operationalCopy = {
   en: {
     ...developerManagementFallback,
-    globalApprovalPolicies: "Account-wide approval policies",
-    globalApprovalPoliciesHint:
-      "Applies to every Affiliate shop under this seller account. SEND_MESSAGE rules review the exact draft before provider delivery.",
+    globalApprovalPolicies: "Account-wide approval rules",
+    globalApprovalPoliciesHint: "Applies to every shop of this seller account. A message that needs approval is shown to a person as the exact draft before it is sent.",
     operationsOverview: "Affiliate operations overview",
     setupStatus: "Setup status",
     setupReady: "Ready for operations",
@@ -66,8 +65,7 @@ const operationalCopy = {
     protectedCreators: "Protected creators",
     appliedProtections: "{{count}} matched to relationships",
     protectionBoundary: "AI operating boundary",
-    protectionBoundaryReady:
-      "The boundary is active. Add protected creators whenever your human team takes ownership of another relationship.",
+    protectionBoundaryReady: "The protected list is in effect. When a human BD takes on a new creator, you can add them to the protected list at any time.",
     showProtectionManager: "Add protected creators",
     hideProtectionManager: "Close",
     creatorIdentity: "Creator username",
@@ -136,9 +134,8 @@ const operationalCopy = {
   },
   zh: {
     ...developerManagementFallback,
-    globalApprovalPolicies: "卖家账号全局审批规则",
-    globalApprovalPoliciesHint:
-      "适用于该卖家账号下所有 Affiliate 店铺。SEND_MESSAGE 规则会在 Provider 投递前审核准确的消息草稿。",
+    globalApprovalPolicies: "全账号审批规则",
+    globalApprovalPoliciesHint: "对这个卖家账号下的所有店铺生效。需要审批的消息，会在发出前把完整草稿交给人确认。",
     operationsOverview: "Affiliate 运营概览",
     setupStatus: "设置状态",
     setupReady: "已可投入运营",
@@ -149,7 +146,7 @@ const operationalCopy = {
     protectedCreators: "受保护达人",
     appliedProtections: "{{count}} 个已匹配达人关系",
     protectionBoundary: "AI 工作边界",
-    protectionBoundaryReady: "保护边界已生效。人工团队接手新的达人关系时，仍可随时追加受保护达人。",
+    protectionBoundaryReady: "保护名单已生效。人工 BD 接手新的达人时，随时可以把他们加进保护名单。",
     showProtectionManager: "添加受保护达人",
     hideProtectionManager: "收起",
     creatorIdentity: "达人用户名",
@@ -224,8 +221,7 @@ const operationalCopy = {
   },
   de: {
     globalApprovalPolicies: "Kontoweite Freigaberegeln",
-    globalApprovalPoliciesHint:
-      "Gilt für alle Affiliate-Shops dieses Verkäuferkontos. SEND_MESSAGE-Regeln prüfen den exakten Entwurf vor der Provider-Zustellung.",
+    globalApprovalPoliciesHint: "Gilt für alle Shops dieses Verkäuferkontos. Eine Nachricht, die eine Freigabe braucht, wird einer Person vor dem Senden als genauer Entwurf vorgelegt.",
     ...developerManagementFallback,
     operationsOverview: "Übersicht Affiliate-Betrieb",
     setupStatus: "Einrichtungsstatus",
@@ -237,8 +233,7 @@ const operationalCopy = {
     protectedCreators: "Geschützte Creator",
     appliedProtections: "{{count}} Beziehungen zugeordnet",
     protectionBoundary: "KI-Arbeitsgrenze",
-    protectionBoundaryReady:
-      "Die Grenze ist aktiv. Weitere vom Team übernommene Creator können jederzeit geschützt werden.",
+    protectionBoundaryReady: "Die Schutzliste ist wirksam. Übernimmt ein menschlicher BD einen neuen Creator, können Sie ihn jederzeit der Schutzliste hinzufügen.",
     showProtectionManager: "Creator schützen",
     hideProtectionManager: "Schließen",
     creatorIdentity: "Creator-Username",
@@ -276,8 +271,7 @@ const operationalCopy = {
   },
   es: {
     globalApprovalPolicies: "Reglas de aprobación de la cuenta",
-    globalApprovalPoliciesHint:
-      "Se aplica a todas las tiendas Affiliate de esta cuenta. Las reglas SEND_MESSAGE revisan el borrador exacto antes del envío.",
+    globalApprovalPoliciesHint: "Se aplica a todas las tiendas de esta cuenta de vendedor. Un mensaje que necesita aprobación se muestra a una persona como borrador exacto antes de enviarse.",
     ...developerManagementFallback,
     operationsOverview: "Resumen de operaciones",
     setupStatus: "Estado de configuración",
@@ -289,8 +283,7 @@ const operationalCopy = {
     protectedCreators: "Creadores protegidos",
     appliedProtections: "{{count}} relaciones vinculadas",
     protectionBoundary: "Límite operativo de IA",
-    protectionBoundaryReady:
-      "El límite está activo. Añade creadores protegidos cuando el equipo humano asuma otra relación.",
+    protectionBoundaryReady: "La lista de protegidos está en vigor. Cuando un BD humano se encargue de un creator nuevo, puedes añadirlo a la lista en cualquier momento.",
     showProtectionManager: "Añadir protegidos",
     hideProtectionManager: "Cerrar",
     creatorIdentity: "Usuario del creador",
@@ -328,8 +321,7 @@ const operationalCopy = {
   },
   fr: {
     globalApprovalPolicies: "Règles d’approbation du compte",
-    globalApprovalPoliciesHint:
-      "S’applique à toutes les boutiques Affiliate de ce compte vendeur. Les règles SEND_MESSAGE vérifient le brouillon exact avant l’envoi.",
+    globalApprovalPoliciesHint: "S'applique à toutes les boutiques de ce compte vendeur. Un message qui nécessite une approbation est présenté à une personne sous forme de brouillon exact avant son envoi.",
     ...developerManagementFallback,
     operationsOverview: "Vue des opérations",
     setupStatus: "État de configuration",
@@ -341,8 +333,7 @@ const operationalCopy = {
     protectedCreators: "Créateurs protégés",
     appliedProtections: "{{count}} relations associées",
     protectionBoundary: "Limite d'action de l'IA",
-    protectionBoundaryReady:
-      "La limite est active. Ajoutez des créateurs protégés lorsque l'équipe humaine reprend une relation.",
+    protectionBoundaryReady: "La liste protégée est en vigueur. Lorsqu'un BD humain prend en charge un nouveau créateur, vous pouvez l'ajouter à la liste protégée à tout moment.",
     showProtectionManager: "Ajouter des protégés",
     hideProtectionManager: "Fermer",
     creatorIdentity: "Nom d'utilisateur du créateur",
@@ -380,8 +371,7 @@ const operationalCopy = {
   },
   id: {
     globalApprovalPolicies: "Aturan persetujuan seluruh akun",
-    globalApprovalPoliciesHint:
-      "Berlaku untuk semua toko Affiliate di akun penjual ini. Aturan SEND_MESSAGE meninjau draf persis sebelum dikirim provider.",
+    globalApprovalPoliciesHint: "Berlaku untuk semua toko di akun penjual ini. Pesan yang perlu persetujuan ditampilkan kepada seseorang sebagai draf persis sebelum dikirim.",
     ...developerManagementFallback,
     operationsOverview: "Ringkasan operasi afiliasi",
     setupStatus: "Status penyiapan",
@@ -393,8 +383,7 @@ const operationalCopy = {
     protectedCreators: "Kreator terlindungi",
     appliedProtections: "{{count}} relasi cocok",
     protectionBoundary: "Batas kerja AI",
-    protectionBoundaryReady:
-      "Batas sudah aktif. Tambahkan kreator terlindungi saat tim manusia mengambil relasi baru.",
+    protectionBoundaryReady: "Daftar terlindungi sudah berlaku. Saat BD manusia mengambil alih kreator baru, Anda bisa menambahkannya ke daftar terlindungi kapan saja.",
     showProtectionManager: "Tambah kreator terlindungi",
     hideProtectionManager: "Tutup",
     creatorIdentity: "Username kreator",
@@ -432,8 +421,7 @@ const operationalCopy = {
   },
   it: {
     globalApprovalPolicies: "Regole di approvazione dell’account",
-    globalApprovalPoliciesHint:
-      "Si applica a tutti i negozi Affiliate dell’account venditore. Le regole SEND_MESSAGE verificano la bozza esatta prima dell’invio.",
+    globalApprovalPoliciesHint: "Vale per tutti i negozi di questo account venditore. Un messaggio che richiede approvazione viene mostrato a una persona come bozza esatta prima dell'invio.",
     ...developerManagementFallback,
     operationsOverview: "Panoramica operativa",
     setupStatus: "Stato configurazione",
@@ -445,8 +433,7 @@ const operationalCopy = {
     protectedCreators: "Creator protetti",
     appliedProtections: "{{count}} relazioni associate",
     protectionBoundary: "Confine operativo AI",
-    protectionBoundaryReady:
-      "Il confine è attivo. Aggiungi creator protetti quando il team umano prende in carico nuove relazioni.",
+    protectionBoundaryReady: "La lista protetta è in vigore. Quando un BD umano prende in carico un nuovo creator, puoi aggiungerlo alla lista protetta in qualsiasi momento.",
     showProtectionManager: "Aggiungi protetti",
     hideProtectionManager: "Chiudi",
     creatorIdentity: "Username del creator",
@@ -484,8 +471,7 @@ const operationalCopy = {
   },
   th: {
     globalApprovalPolicies: "กฎอนุมัติทั้งบัญชี",
-    globalApprovalPoliciesHint:
-      "ใช้กับร้าน Affiliate ทุกแห่งในบัญชีผู้ขายนี้ กฎ SEND_MESSAGE จะตรวจร่างข้อความที่แน่นอนก่อนส่งผ่าน Provider",
+    globalApprovalPoliciesHint: "ใช้กับทุกร้านค้าของบัญชีผู้ขายนี้ ข้อความที่ต้องได้รับการอนุมัติจะแสดงให้คนดูเป็นฉบับร่างตามจริงก่อนส่ง",
     ...developerManagementFallback,
     operationsOverview: "ภาพรวมงาน Affiliate",
     setupStatus: "สถานะการตั้งค่า",
@@ -497,7 +483,7 @@ const operationalCopy = {
     protectedCreators: "ครีเอเตอร์ที่ปกป้อง",
     appliedProtections: "จับคู่แล้ว {{count}} ความสัมพันธ์",
     protectionBoundary: "ขอบเขตการทำงานของ AI",
-    protectionBoundaryReady: "ขอบเขตมีผลแล้ว เพิ่มครีเอเตอร์ที่ปกป้องได้เมื่อทีมคนรับดูแลความสัมพันธ์ใหม่",
+    protectionBoundaryReady: "รายชื่อที่ได้รับการป้องกันมีผลแล้ว เมื่อ BD ที่เป็นคนรับดูแลครีเอเตอร์ใหม่ คุณเพิ่มเข้ารายชื่อได้ทุกเมื่อ",
     showProtectionManager: "เพิ่มครีเอเตอร์ที่ปกป้อง",
     hideProtectionManager: "ปิด",
     creatorIdentity: "Username ของครีเอเตอร์",
@@ -1070,8 +1056,7 @@ const en = {
   accountMoved: "Account owner updated.",
   onboardingStep: "Affiliate setup",
   onboardingTitle: "Protect existing BD relationships before AI starts",
-  onboardingHint:
-    "Import creators your current team already manages. Unlisted, unassigned relationships become eligible for the AI team after confirmation.",
+  onboardingHint: "First add the creators your human BDs look after to the protected list. After you confirm, the AI handles creators who are neither protected nor assigned to a human BD.",
   downloadTemplate: "Download template",
   importProtected: "Import protected creators",
   importPreview: "Import preview",
@@ -1086,10 +1071,9 @@ const en = {
   duplicateCreator: "Duplicate creator in this file.",
   unknownDeveloper: "BD “{{name}}” does not exist.",
   protectionsImported: "Imported {{count}} protected creators.",
-  confirmBoundary:
-    "I reviewed the protected creator list. Relationships that are not protected and not assigned to a human BD may be handled by the AI team.",
+  confirmBoundary: "I have checked the protected list; the AI may handle creators who are neither protected nor assigned to a human BD.",
   completeSetup: "Complete setup and enable AI",
-  onboardingCompleted: "Affiliate operational setup completed.",
+  onboardingCompleted: "Protected list confirmed.",
   ...operationalCopy.en,
   ...protectionDirectoryCopy.en,
   ...protectionDeveloperImportCopy.en,
@@ -1133,8 +1117,7 @@ const zh = {
   accountMoved: "账号负责人已更新。",
   onboardingStep: "Affiliate 初始化",
   onboardingTitle: "在 AI 开始工作前保护现有 BD 关系",
-  onboardingHint:
-    "导入目前由人工团队维护的达人。确认后，未被保护且未分配人工 BD 的关系将由 AI 团队处理。",
+  onboardingHint: "先把现在由人工 BD 维护的达人加进保护名单。确认后，没有受保护、也没有分配给人工 BD 的达人由 AI 处理。",
   downloadTemplate: "下载模板",
   importProtected: "导入受保护达人",
   importPreview: "导入预览",
@@ -1149,9 +1132,9 @@ const zh = {
   duplicateCreator: "文件中达人重复。",
   unknownDeveloper: "BD“{{name}}”不存在。",
   protectionsImported: "已导入 {{count}} 个受保护达人。",
-  confirmBoundary: "我已检查受保护达人名单；未被保护且未分配人工 BD 的达人关系可以由 AI 团队处理。",
+  confirmBoundary: "我已检查保护名单；没有受保护、也没有分配给人工 BD 的达人可以由 AI 处理。",
   completeSetup: "完成设置并启用 AI",
-  onboardingCompleted: "Affiliate 运营设置已完成。",
+  onboardingCompleted: "保护名单已确认。",
   ...operationalCopy.zh,
   ...protectionDirectoryCopy.zh,
   ...protectionDeveloperImportCopy.zh,
@@ -1195,8 +1178,7 @@ const de = {
   accountMoved: "Kontoinhaber aktualisiert.",
   onboardingStep: "Affiliate-Einrichtung",
   onboardingTitle: "Bestehende BD-Beziehungen vor dem KI-Start schützen",
-  onboardingHint:
-    "Bereits betreute Creator importieren. Andere nicht zugewiesene Beziehungen werden nach Bestätigung KI-fähig.",
+  onboardingHint: "Fügen Sie zuerst die Creator, die Ihre menschlichen BDs betreuen, der Schutzliste hinzu. Nach Ihrer Bestätigung bearbeitet die KI Creator, die weder geschützt noch einem menschlichen BD zugewiesen sind.",
   downloadTemplate: "Vorlage laden",
   importProtected: "Geschützte Creator importieren",
   importPreview: "Importvorschau",
@@ -1211,10 +1193,9 @@ const de = {
   duplicateCreator: "Creator ist doppelt vorhanden.",
   unknownDeveloper: "BD „{{name}}“ existiert nicht.",
   protectionsImported: "{{count}} geschützte Creator importiert.",
-  confirmBoundary:
-    "Ich habe die Schutzliste geprüft. Nicht geschützte, nicht zugewiesene Beziehungen darf das KI-Team bearbeiten.",
+  confirmBoundary: "Ich habe die Schutzliste geprüft; die KI darf Creator bearbeiten, die weder geschützt noch einem menschlichen BD zugewiesen sind.",
   completeSetup: "Einrichtung abschließen und KI aktivieren",
-  onboardingCompleted: "Affiliate-Einrichtung abgeschlossen.",
+  onboardingCompleted: "Schutzliste bestätigt.",
   ...operationalCopy.de,
   ...protectionDirectoryCopy.de,
   ...protectionDeveloperImportCopy.de,
@@ -1257,7 +1238,7 @@ const es = {
   accountMoved: "Responsable actualizado.",
   onboardingStep: "Configuración de afiliados",
   onboardingTitle: "Protege relaciones existentes antes de activar la IA",
-  onboardingHint: "Importa creadores ya gestionados. Los demás podrán pasar al equipo de IA.",
+  onboardingHint: "Primero añade a la lista de protegidos los creators que atienden tus BD humanos. Tras confirmar, la IA gestiona los creators que no están protegidos ni asignados a un BD humano.",
   downloadTemplate: "Descargar plantilla",
   importProtected: "Importar protegidos",
   importPreview: "Vista previa",
@@ -1272,10 +1253,9 @@ const es = {
   duplicateCreator: "Creador duplicado.",
   unknownDeveloper: "El BD «{{name}}» no existe.",
   protectionsImported: "Se importaron {{count}} creadores protegidos.",
-  confirmBoundary:
-    "He revisado la lista. El equipo de IA puede gestionar relaciones no protegidas y sin BD humano.",
+  confirmBoundary: "He revisado la lista de protegidos; la IA puede gestionar los creators que no están protegidos ni asignados a un BD humano.",
   completeSetup: "Completar y activar IA",
-  onboardingCompleted: "Configuración completada.",
+  onboardingCompleted: "Lista de protegidos confirmada.",
   ...operationalCopy.es,
   ...protectionDirectoryCopy.es,
   ...protectionDeveloperImportCopy.es,
@@ -1318,8 +1298,7 @@ const fr = {
   accountMoved: "Responsable du compte mis à jour.",
   onboardingStep: "Configuration Affiliate",
   onboardingTitle: "Protégez les relations existantes avant l'IA",
-  onboardingHint:
-    "Importez les créateurs déjà suivis. Les autres pourront être gérés par l'équipe IA.",
+  onboardingHint: "Ajoutez d'abord à la liste protégée les créateurs dont s'occupent vos BD humains. Après votre confirmation, l'IA gère les créateurs ni protégés ni attribués à un BD humain.",
   downloadTemplate: "Télécharger le modèle",
   importProtected: "Importer les créateurs protégés",
   importPreview: "Aperçu",
@@ -1334,10 +1313,9 @@ const fr = {
   duplicateCreator: "Créateur en double.",
   unknownDeveloper: "Le BD « {{name}} » n'existe pas.",
   protectionsImported: "{{count}} créateurs protégés importés.",
-  confirmBoundary:
-    "J'ai vérifié la liste. L'équipe IA peut gérer les relations non protégées et sans BD humain.",
+  confirmBoundary: "J'ai vérifié la liste protégée ; l'IA peut gérer les créateurs ni protégés ni attribués à un BD humain.",
   completeSetup: "Terminer et activer l'IA",
-  onboardingCompleted: "Configuration terminée.",
+  onboardingCompleted: "Liste protégée confirmée.",
   ...operationalCopy.fr,
   ...protectionDirectoryCopy.fr,
   ...protectionDeveloperImportCopy.fr,
@@ -1380,7 +1358,7 @@ const id = {
   accountMoved: "Pemilik akun diperbarui.",
   onboardingStep: "Penyiapan afiliasi",
   onboardingTitle: "Lindungi relasi BD sebelum AI dimulai",
-  onboardingHint: "Impor kreator yang sudah dikelola. Relasi lain dapat ditangani tim AI.",
+  onboardingHint: "Pertama, tambahkan kreator yang ditangani BD manusia Anda ke daftar terlindungi. Setelah Anda konfirmasi, AI menangani kreator yang tidak dilindungi dan tidak ditugaskan ke BD manusia.",
   downloadTemplate: "Unduh templat",
   importProtected: "Impor kreator terlindungi",
   importPreview: "Pratinjau impor",
@@ -1395,10 +1373,9 @@ const id = {
   duplicateCreator: "Kreator duplikat.",
   unknownDeveloper: "BD “{{name}}” tidak ada.",
   protectionsImported: "{{count}} kreator terlindungi diimpor.",
-  confirmBoundary:
-    "Saya telah meninjau daftar. Tim AI boleh menangani relasi yang tidak dilindungi dan tanpa BD manusia.",
+  confirmBoundary: "Saya sudah memeriksa daftar terlindungi; AI boleh menangani kreator yang tidak dilindungi dan tidak ditugaskan ke BD manusia.",
   completeSetup: "Selesaikan dan aktifkan AI",
-  onboardingCompleted: "Penyiapan selesai.",
+  onboardingCompleted: "Daftar terlindungi dikonfirmasi.",
   ...operationalCopy.id,
   ...protectionDirectoryCopy.id,
   ...protectionDeveloperImportCopy.id,
@@ -1441,7 +1418,7 @@ const it = {
   accountMoved: "Responsabile aggiornato.",
   onboardingStep: "Configurazione affiliate",
   onboardingTitle: "Proteggi le relazioni esistenti prima dell'AI",
-  onboardingHint: "Importa i creator già gestiti. Gli altri potranno essere gestiti dal team AI.",
+  onboardingHint: "Aggiungi prima alla lista protetta i creator seguiti dai tuoi BD umani. Dopo la conferma, l'IA gestisce i creator né protetti né assegnati a un BD umano.",
   downloadTemplate: "Scarica modello",
   importProtected: "Importa creator protetti",
   importPreview: "Anteprima",
@@ -1456,10 +1433,9 @@ const it = {
   duplicateCreator: "Creator duplicato.",
   unknownDeveloper: "Il BD “{{name}}” non esiste.",
   protectionsImported: "Importati {{count}} creator protetti.",
-  confirmBoundary:
-    "Ho verificato l'elenco. Il team AI può gestire relazioni non protette e senza BD umano.",
+  confirmBoundary: "Ho controllato la lista protetta; l'IA può gestire i creator né protetti né assegnati a un BD umano.",
   completeSetup: "Completa e attiva AI",
-  onboardingCompleted: "Configurazione completata.",
+  onboardingCompleted: "Lista protetta confermata.",
   ...operationalCopy.it,
   ...protectionDirectoryCopy.it,
   ...protectionDeveloperImportCopy.it,
@@ -1502,7 +1478,7 @@ const th = {
   accountMoved: "อัปเดตผู้รับผิดชอบแล้ว",
   onboardingStep: "ตั้งค่า Affiliate",
   onboardingTitle: "ปกป้องความสัมพันธ์เดิมก่อนเปิด AI",
-  onboardingHint: "นำเข้าครีเอเตอร์ที่ทีมดูแลอยู่ ความสัมพันธ์อื่นสามารถให้ทีม AI ดูแลได้",
+  onboardingHint: "เพิ่มครีเอเตอร์ที่ BD ที่เป็นคนดูแลอยู่เข้ารายชื่อที่ได้รับการป้องกันก่อน หลังจากคุณยืนยัน AI จะจัดการครีเอเตอร์ที่ไม่ได้รับการป้องกันและไม่ได้มอบหมายให้ BD ที่เป็นคน",
   downloadTemplate: "ดาวน์โหลดแม่แบบ",
   importProtected: "นำเข้าครีเอเตอร์ที่ปกป้อง",
   importPreview: "ตัวอย่างนำเข้า",
@@ -1517,9 +1493,9 @@ const th = {
   duplicateCreator: "ครีเอเตอร์ซ้ำ",
   unknownDeveloper: "ไม่พบ BD “{{name}}”",
   protectionsImported: "นำเข้า {{count}} ครีเอเตอร์แล้ว",
-  confirmBoundary: "ฉันตรวจสอบรายชื่อแล้ว ทีม AI สามารถดูแลความสัมพันธ์ที่ไม่ถูกปกป้องและไม่มี BD ได้",
+  confirmBoundary: "ฉันตรวจรายชื่อที่ได้รับการป้องกันแล้ว AI จัดการครีเอเตอร์ที่ไม่ได้รับการป้องกันและไม่ได้มอบหมายให้ BD ที่เป็นคนได้",
   completeSetup: "เสร็จสิ้นและเปิด AI",
-  onboardingCompleted: "ตั้งค่าเสร็จแล้ว",
+  onboardingCompleted: "ยืนยันรายชื่อที่ได้รับการป้องกันแล้ว",
   ...operationalCopy.th,
   ...protectionDirectoryCopy.th,
   ...protectionDeveloperImportCopy.th,
@@ -2738,8 +2714,7 @@ const creatorAddCopy = {
     creatorAddUsername: "TikTok username",
     creatorAddBd: "Responsible BD",
     creatorAddProtect: "Protect",
-    creatorAddProtectHint:
-      "Protected Creators are left to the human BD: the AI agent and campaign outreach will not contact them. Protection is also what lets you register a Creator who is not in the system yet.",
+    creatorAddProtectHint: "Protected creators are left to the human BD: the AI and campaigns will not contact them. Protection is also what lets you register a creator who is not in the system yet.",
     creatorAddNotInSystemHint:
       "If this Creator is not in the system yet, turn on protection to register them first.",
     creatorAddSubmit: "Add Creator",
@@ -2765,8 +2740,7 @@ const creatorAddCopy = {
     creatorAddUsername: "TikTok 用户名",
     creatorAddBd: "负责 BD",
     creatorAddProtect: "保护",
-    creatorAddProtectHint:
-      "受保护的达人只由人工 BD 跟进：AI 智能体和 Campaign 触达都不会联系他们。要登记一个还没进入系统的达人，也必须开启保护。",
+    creatorAddProtectHint: "受保护的达人只由人工 BD 跟进：AI 和定邀计划都不会联系他们。要登记一个还没进入系统的达人，也必须开启保护。",
     creatorAddNotInSystemHint: "如果该达人还没进入系统，勾选保护后可以先登记。",
     creatorAddSubmit: "添加达人",
     creatorAddedProtectedWithBd:
@@ -2789,8 +2763,7 @@ const creatorAddCopy = {
     creatorAddUsername: "TikTok-Username",
     creatorAddBd: "Zuständiger BD",
     creatorAddProtect: "Schützen",
-    creatorAddProtectHint:
-      "Geschützte Creator betreut allein der menschliche BD: Der KI-Agent und die Kampagnen-Ansprache kontaktieren sie nicht. Mit Schutz kannst du auch einen Creator erfassen, der noch nicht im System ist.",
+    creatorAddProtectHint: "Geschützte Creator betreut allein der menschliche BD: Die KI und die Kampagnen-Ansprache kontaktieren sie nicht. Mit Schutz kannst du auch einen Creator erfassen, der noch nicht im System ist.",
     creatorAddNotInSystemHint:
       "Ist dieser Creator noch nicht im System, aktiviere den Schutz, um ihn zuerst zu erfassen.",
     creatorAddSubmit: "Creator hinzufügen",
@@ -2817,8 +2790,7 @@ const creatorAddCopy = {
     creatorAddUsername: "Usuario de TikTok",
     creatorAddBd: "BD responsable",
     creatorAddProtect: "Proteger",
-    creatorAddProtectHint:
-      "Los creadores protegidos quedan en manos del BD humano: el agente de IA y la captación de campañas no los contactarán. La protección también permite registrar a un creador que aún no está en el sistema.",
+    creatorAddProtectHint: "Los creadores protegidos quedan en manos del BD humano: la IA y la captación de campañas no los contactarán. La protección también permite registrar a un creador que aún no está en el sistema.",
     creatorAddNotInSystemHint:
       "Si este creador aún no está en el sistema, activa la protección para registrarlo primero.",
     creatorAddSubmit: "Añadir creador",
@@ -2844,8 +2816,7 @@ const creatorAddCopy = {
     creatorAddUsername: "Nom d'utilisateur TikTok",
     creatorAddBd: "BD responsable",
     creatorAddProtect: "Protéger",
-    creatorAddProtectHint:
-      "Les créateurs protégés sont laissés au BD humain : l'agent IA et la prospection de campagne ne les contacteront pas. La protection permet aussi d'enregistrer un créateur qui n'est pas encore dans le système.",
+    creatorAddProtectHint: "Les créateurs protégés sont laissés au BD humain : l'IA et la prospection de campagne ne les contacteront pas. La protection permet aussi d'enregistrer un créateur qui n'est pas encore dans le système.",
     creatorAddNotInSystemHint:
       "Si ce créateur n'est pas encore dans le système, activez la protection pour l'enregistrer d'abord.",
     creatorAddSubmit: "Ajouter le créateur",
@@ -2871,8 +2842,7 @@ const creatorAddCopy = {
     creatorAddUsername: "Username TikTok",
     creatorAddBd: "BD penanggung jawab",
     creatorAddProtect: "Lindungi",
-    creatorAddProtectHint:
-      "Kreator yang dilindungi ditangani BD manusia: agen AI dan outreach kampanye tidak akan menghubungi mereka. Perlindungan juga diperlukan untuk mendaftarkan kreator yang belum ada di sistem.",
+    creatorAddProtectHint: "Kreator yang dilindungi ditangani BD manusia: AI dan outreach kampanye tidak akan menghubungi mereka. Perlindungan juga diperlukan untuk mendaftarkan kreator yang belum ada di sistem.",
     creatorAddNotInSystemHint:
       "Jika kreator ini belum ada di sistem, aktifkan perlindungan untuk mendaftarkannya lebih dulu.",
     creatorAddSubmit: "Tambah kreator",
@@ -2898,8 +2868,7 @@ const creatorAddCopy = {
     creatorAddUsername: "Username TikTok",
     creatorAddBd: "BD responsabile",
     creatorAddProtect: "Proteggi",
-    creatorAddProtectHint:
-      "I creator protetti restano al BD umano: l'agente IA e l'outreach delle campagne non li contatteranno. La protezione serve anche per registrare un creator che non è ancora nel sistema.",
+    creatorAddProtectHint: "I creator protetti restano al BD umano: l'IA e l'outreach delle campagne non li contatteranno. La protezione serve anche per registrare un creator che non è ancora nel sistema.",
     creatorAddNotInSystemHint:
       "Se questo creator non è ancora nel sistema, attiva la protezione per registrarlo prima.",
     creatorAddSubmit: "Aggiungi creator",
@@ -2925,8 +2894,7 @@ const creatorAddCopy = {
     creatorAddUsername: "ชื่อผู้ใช้ TikTok",
     creatorAddBd: "BD ผู้รับผิดชอบ",
     creatorAddProtect: "ปกป้อง",
-    creatorAddProtectHint:
-      "ครีเอเตอร์ที่ได้รับการปกป้องจะอยู่ในความดูแลของ BD ที่เป็นคน เอเจนต์ AI และการติดต่อแคมเปญจะไม่ติดต่อครีเอเตอร์เหล่านี้ การปกป้องยังจำเป็นสำหรับการลงทะเบียนครีเอเตอร์ที่ยังไม่อยู่ในระบบ",
+    creatorAddProtectHint: "ครีเอเตอร์ที่ได้รับการปกป้องจะอยู่ในความดูแลของ BD ที่เป็นคน AI และการติดต่อแคมเปญจะไม่ติดต่อครีเอเตอร์เหล่านี้ การปกป้องยังจำเป็นสำหรับการลงทะเบียนครีเอเตอร์ที่ยังไม่อยู่ในระบบ",
     creatorAddNotInSystemHint: "หากครีเอเตอร์นี้ยังไม่อยู่ในระบบ ให้เปิดการปกป้องเพื่อลงทะเบียนก่อน",
     creatorAddSubmit: "เพิ่มครีเอเตอร์",
     creatorAddedProtectedWithBd:

@@ -3061,8 +3061,7 @@ export default {
           "Une politique correspond uniquement si chaque dimension configurée correspond. Les conditions vides s'appliquent à tout.",
         actionLabel: "Action",
         enabledLabel: "Activée",
-        enabledHint:
-          "Les politiques activées interceptent les actions backend correspondantes et créent des propositions d'approbation.",
+        enabledHint: "Lorsqu'elle est activée, une action qui correspond à cette règle attend la confirmation d'une personne au lieu de s'exécuter directement.",
         reasonLabel: "Raison",
         reasonPlaceholder: "Expliquez pourquoi cette action doit être approuvée.",
         defaultReason: "Exiger l'approbation du marchand avant cette action plateforme affiliée.",

@@ -3000,8 +3000,7 @@ export default {
           "Kebijakan cocok hanya jika setiap dimensi kondisi yang dikonfigurasi cocok. Kondisi kosong berlaku untuk semua.",
         actionLabel: "Tindakan",
         enabledLabel: "Aktif",
-        enabledHint:
-          "Kebijakan aktif mencegat tindakan backend yang cocok dan membuat proposal persetujuan.",
+        enabledHint: "Saat diaktifkan, tindakan yang cocok dengan aturan ini menunggu konfirmasi seseorang, bukan langsung dijalankan.",
         reasonLabel: "Alasan",
         reasonPlaceholder: "Jelaskan mengapa tindakan ini perlu persetujuan.",
         defaultReason:

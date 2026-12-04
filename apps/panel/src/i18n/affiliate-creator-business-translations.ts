@@ -19,21 +19,17 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
           description:
             "These rules apply to all shops of this seller account and are off by default.",
           autoClaim: "Auto-claim when a new Creator's sample application is approved",
-          autoClaimHint:
-            "When a BD approves a sample application with their own BD login, and the Creator has no BD, is not protected and has no collaboration progress (sample shipped, received, fulfilled or ordered) in any shop, the Creator is assigned to that BD.",
+          autoClaimHint: "When a BD approves a new creator's sample application with their own login, the creator becomes that BD's. Only for creators with no BD, not protected, and with no collaboration progress in any shop (shipped, received, fulfilled or with orders).",
           autoRelease:
             "Auto-release a new Creator to the public pool after a sample rejection or ignore",
-          autoReleaseHint:
-            "When the BD who owns a Creator rejects or ignores that Creator's sample application, and the Creator is not protected and has no collaboration progress (sample shipped, received, fulfilled or ordered) in any shop, the Creator is released to the public pool.",
+          autoReleaseHint: "When a BD rejects or ignores a sample application from a new creator of theirs, the creator goes back to the pool. Only for creators who are not protected and have no collaboration progress in any shop (shipped, received, fulfilled or with orders).",
           deadlineRelease:
             "Auto-release to the public pool when a sample application is still unreviewed near TikTok's deadline",
-          deadlineReleaseHint:
-            "For a new Creator assigned to an individual BD: if a sample application is still unreviewed within the set number of hours before TikTok's review deadline, the system checks hourly and releases the Creator to the public pool so another BD can review it. Protected Creators are not affected.",
+          deadlineReleaseHint: "When a new creator's sample application is still unreviewed close to its deadline, the creator goes back to the pool so another BD can review it. The number below sets how many hours before the deadline; the system checks once an hour. Protected creators are not affected.",
           deadlineReleaseHours: "Hours before the deadline",
           deadlineReleaseHoursInvalid: "Enter a whole number between 1 and 142",
           bdCampaignDays: "Days a BD's own Campaign keeps its sample applicants",
-          bdCampaignDaysHint:
-            "When a Creator reached by a Campaign that a BD created applies for a sample of that Campaign's product within this many days, and the Creator is in the public pool and not protected, the Creator is assigned to that BD instead of a random one. 0 turns this off. Default 7.",
+          bdCampaignDaysHint: "A creator reached by a BD's own campaign who applies for a sample of that campaign's product within this many days goes straight to that BD instead of being assigned at random. Only for creators in the pool who are not protected. 0 turns it off; the default is 7 days.",
           bdCampaignDaysInvalid: "Enter a whole number between 0 and 30",
           campaignName: {
             label: "Default Campaign name",
@@ -75,8 +71,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             unlimited: "No limit",
             invalid: "Leave empty for no limit, or enter a whole number between 1 and 10000",
           },
-          exclusions:
-            "Reviews done with the main account, by AI on its own, or by the automatic pre-filter rules do not trigger the first two rules. The deadline release does not depend on any review decision.",
+          exclusions: "Auto-claim and auto-release count only reviews a BD makes with their own login; reviews by the main account, by the AI or by automatic screening rules do not count. Release near the deadline does not depend on any review result, only on whether someone reviewed in time.",
           saved: "Creator business rules saved.",
           saveFailed: "Could not save the Creator business rules. Please retry.",
         },
@@ -102,19 +97,15 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
           title: "BD 团队规则",
           description: "以下规则对本卖家账号下的所有店铺生效，默认均为关闭。",
           autoClaim: "新达人申样通过时自动申领",
-          autoClaimHint:
-            "BD 使用自己的 BD 登录通过达人的申样申请时，如果该达人没有归属 BD、未受保护，且在任何店铺都没有合作进度（已发样、已收样、已履约、已出单），该达人会自动归属这位 BD。",
+          autoClaimHint: "BD 用自己的账号通过一位新达人的申样后，这位达人自动归这位 BD。只对还没有 BD、未受保护、在任何店铺都没有合作进度（已发样、已收样、已履约或已出单）的达人生效。",
           autoRelease: "新达人拒绝/忽略申样后自动释放到公海",
-          autoReleaseHint:
-            "达人所属的 BD 拒绝或忽略该达人的申样申请时，如果该达人未受保护，且在任何店铺都没有合作进度（已发样、已收样、已履约、已出单），该达人会被释放到公海。",
+          autoReleaseHint: "BD 拒绝或忽略自己名下新达人的申样后，这位达人回到公海。只对未受保护、在任何店铺都没有合作进度（已发样、已收样、已履约或已出单）的达人生效。",
           deadlineRelease: "申样临期未审自动释放到公海",
-          deadlineReleaseHint:
-            "分配给个人 BD 的新达人，如果有申样在审核截止前设定的小时数内仍未审核，系统每小时检查一次，把达人释放到公海，交给其他 BD 审核。受保护的达人不受影响。",
+          deadlineReleaseHint: "新达人的申样快到审核截止时间还没人审，就把达人放回公海，让其他 BD 来审。提前多少小时由下面的数字决定，系统每小时检查一次；受保护的达人不受影响。",
           deadlineReleaseHours: "截止前（小时）",
           deadlineReleaseHoursInvalid: "请输入 1–142 之间的整数",
           bdCampaignDays: "BD 自建定邀计划的申样归属天数",
-          bdCampaignDaysHint:
-            "BD 自己创建的定邀计划触达达人后，达人在这个天数内申请该定邀计划产品的样品，且达人在公海、未被保护，就直接分配给这个 BD，不走随机分配。填 0 关闭，默认 7 天。",
+          bdCampaignDaysHint: "BD 自己建的定邀计划联系过的达人，在这个天数内申请了该计划商品的样品，就直接分给这位 BD，不走随机分配。只对在公海、未受保护的达人生效。填 0 关闭，默认 7 天。",
           bdCampaignDaysInvalid: "请输入 0–30 之间的整数",
           campaignName: {
             label: "定邀计划默认名称",
@@ -153,8 +144,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             unlimited: "不限制",
             invalid: "留空表示不限制，或填写 1–10000 之间的整数",
           },
-          exclusions:
-            "使用主账号审核、AI 自行审核，以及自动预筛规则完成的审核，都不会触发前两条规则。申样临期未审释放不依赖任何审核结果。",
+          exclusions: "自动申领和自动释放只看 BD 用自己账号做的审核；主账号审核、AI 审核和自动预筛规则的审核不算。临期释放不看审核结果，只看到期前有没有人审。",
           saved: "达人业务配置已保存。",
           saveFailed: "达人业务配置保存失败，请重试。",
         },
@@ -182,21 +172,17 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             "Diese Regeln gelten für alle Shops dieses Verkäuferkontos und sind standardmäßig deaktiviert.",
           autoClaim:
             "Automatisch übernehmen, wenn der Musterantrag eines neuen Creators genehmigt wird",
-          autoClaimHint:
-            "Genehmigt ein BD mit seinem eigenen BD-Login einen Musterantrag, und der Creator hat keinen BD, ist nicht geschützt und hat in keinem Shop einen Kooperationsfortschritt (Muster versandt, erhalten, erfüllt oder bestellt), wird der Creator diesem BD zugewiesen.",
+          autoClaimHint: "Wenn ein BD mit seinem eigenen Login die Musteranfrage eines neuen Creators genehmigt, gehört der Creator diesem BD. Gilt nur für Creator ohne BD, nicht geschützt und ohne Kooperationsfortschritt in irgendeinem Shop (Muster versendet, erhalten, erfüllt oder mit Bestellungen).",
           autoRelease:
             "Neuen Creator nach abgelehntem oder ignoriertem Musterantrag automatisch in den öffentlichen Pool freigeben",
-          autoReleaseHint:
-            "Lehnt der BD, dem ein Creator gehört, dessen Musterantrag ab oder ignoriert ihn, und der Creator ist nicht geschützt und hat in keinem Shop einen Kooperationsfortschritt (Muster versandt, erhalten, erfüllt oder bestellt), wird der Creator in den öffentlichen Pool freigegeben.",
+          autoReleaseHint: "Wenn ein BD die Musteranfrage eines neuen Creators von sich ablehnt oder ignoriert, geht der Creator zurück in den Pool. Gilt nur für Creator, die nicht geschützt sind und in keinem Shop Kooperationsfortschritt haben (Muster versendet, erhalten, erfüllt oder mit Bestellungen).",
           deadlineRelease:
             "Neuen Creator in den öffentlichen Pool freigeben, wenn ein Musterantrag kurz vor Ablauf der Prüffrist noch nicht geprüft ist",
-          deadlineReleaseHint:
-            "Für einen neuen Creator, der einem einzelnen BD zugewiesen ist: Ist ein Musterantrag in der eingestellten Stundenzahl vor Ablauf der TikTok-Prüffrist noch nicht geprüft, prüft das System stündlich und gibt den Creator in den öffentlichen Pool frei, damit ein anderer BD ihn prüfen kann. Geschützte Creator sind nicht betroffen.",
+          deadlineReleaseHint: "Wenn die Musteranfrage eines neuen Creators kurz vor ihrer Frist noch ungeprüft ist, geht der Creator zurück in den Pool, damit ein anderer BD sie prüfen kann. Die Zahl unten legt fest, wie viele Stunden vor der Frist; das System prüft einmal pro Stunde. Geschützte Creator sind nicht betroffen.",
           deadlineReleaseHours: "Stunden vor Fristende",
           deadlineReleaseHoursInvalid: "Bitte eine ganze Zahl zwischen 1 und 142 eingeben",
           bdCampaignDays: "Tage, in denen Musteranfragen aus der eigenen Kampagne eines BD an diesen BD gehen",
-          bdCampaignDaysHint:
-            "Wenn ein Creator, den eine von einem BD erstellte Kampagne erreicht hat, innerhalb dieser Anzahl Tage ein Muster eines Produkts dieser Kampagne anfragt und sich im öffentlichen Pool befindet und nicht geschützt ist, wird er diesem BD zugewiesen statt zufällig. 0 schaltet dies aus. Standard: 7.",
+          bdCampaignDaysHint: "Ein Creator, der von der eigenen Kampagne eines BD erreicht wurde und innerhalb dieser Tage ein Muster für das Produkt dieser Kampagne anfragt, geht direkt an diesen BD statt zufällig zugewiesen zu werden. Nur für Creator im Pool, die nicht geschützt sind. 0 schaltet es aus; Standard ist 7 Tage.",
           bdCampaignDaysInvalid: "Bitte eine ganze Zahl zwischen 0 und 30 eingeben",
           campaignName: {
             label: "Standardname der Kampagne",
@@ -239,8 +225,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             unlimited: "Kein Limit",
             invalid: "Leer lassen für kein Limit oder eine ganze Zahl zwischen 1 und 10000 eingeben",
           },
-          exclusions:
-            "Prüfungen über das Hauptkonto, durch die KI allein oder durch die automatischen Vorfilterregeln lösen die ersten beiden Regeln nicht aus. Die Freigabe vor Fristende hängt von keiner Prüfentscheidung ab.",
+          exclusions: "Automatische Übernahme und automatische Freigabe zählen nur Prüfungen, die ein BD mit seinem eigenen Login vornimmt; Prüfungen durch das Hauptkonto, die KI oder automatische Vorfilterregeln zählen nicht. Die Freigabe kurz vor der Frist hängt von keinem Prüfergebnis ab, nur davon, ob rechtzeitig jemand geprüft hat.",
           saved: "Creator-Geschäftsregeln gespeichert.",
           saveFailed:
             "Creator-Geschäftsregeln konnten nicht gespeichert werden. Bitte erneut versuchen.",
@@ -269,21 +254,17 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             "Estas reglas se aplican a todas las tiendas de esta cuenta de vendedor y están desactivadas de forma predeterminada.",
           autoClaim:
             "Asignar automáticamente al aprobar la solicitud de muestra de un creador nuevo",
-          autoClaimHint:
-            "Cuando un BD aprueba una solicitud de muestra con su propio acceso de BD, y el creador no tiene BD, no está protegido y no tiene avance de colaboración (muestra enviada, recibida, cumplida o con pedido) en ninguna tienda, el creador se asigna a ese BD.",
+          autoClaimHint: "Cuando un BD aprueba con su propio acceso la solicitud de muestra de un creador nuevo, el creador pasa a ser de ese BD. Solo para creadores sin BD, no protegidos y sin avance de colaboración en ninguna tienda (muestra enviada, recibida, cumplida o con pedidos).",
           autoRelease:
             "Devolver automáticamente un creador nuevo al grupo público tras rechazar o ignorar su solicitud de muestra",
-          autoReleaseHint:
-            "Cuando el BD propietario de un creador rechaza o ignora su solicitud de muestra, y el creador no está protegido y no tiene avance de colaboración (muestra enviada, recibida, cumplida o con pedido) en ninguna tienda, el creador se devuelve al grupo público.",
+          autoReleaseHint: "Cuando un BD rechaza o ignora la solicitud de muestra de un creador nuevo suyo, el creador vuelve al pool. Solo para creadores no protegidos y sin avance de colaboración en ninguna tienda (muestra enviada, recibida, cumplida o con pedidos).",
           deadlineRelease:
             "Devolver un creador nuevo al grupo público cuando una solicitud de muestra sigue sin revisar cerca del plazo de TikTok",
-          deadlineReleaseHint:
-            "Para un creador nuevo asignado a un BD individual: si una solicitud de muestra sigue sin revisar dentro del número de horas indicado antes del plazo de revisión de TikTok, el sistema comprueba cada hora y devuelve el creador al grupo público para que otro BD lo revise. Los creadores protegidos no se ven afectados.",
+          deadlineReleaseHint: "Cuando la solicitud de muestra de un creador nuevo sigue sin revisar cerca de su fecha límite, el creador vuelve al pool para que otro BD la revise. El número de abajo fija cuántas horas antes de la fecha límite; el sistema comprueba cada hora. Los creadores protegidos no se ven afectados.",
           deadlineReleaseHours: "Horas antes del plazo",
           deadlineReleaseHoursInvalid: "Introduce un número entero entre 1 y 142",
           bdCampaignDays: "Días en que las solicitudes de muestra de la campaña propia de un BD van a ese BD",
-          bdCampaignDaysHint:
-            "Si un creador alcanzado por una campaña creada por un BD solicita una muestra de un producto de esa campaña dentro de este número de días, y está en el grupo público y no protegido, se asigna a ese BD en lugar de a uno aleatorio. 0 lo desactiva. Valor predeterminado: 7.",
+          bdCampaignDaysHint: "Un creador al que llegó la campaña propia de un BD y que solicita una muestra del producto de esa campaña dentro de estos días pasa directamente a ese BD en lugar de asignarse al azar. Solo para creadores en el pool no protegidos. 0 lo desactiva; el valor por defecto es 7 días.",
           bdCampaignDaysInvalid: "Introduce un número entero entre 0 y 30",
           campaignName: {
             label: "Nombre predeterminado de la campaña",
@@ -326,8 +307,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             unlimited: "Sin límite",
             invalid: "Déjalo vacío para no tener límite o introduce un número entero entre 1 y 10000",
           },
-          exclusions:
-            "Las revisiones hechas con la cuenta principal, por la IA por sí sola o por las reglas de prefiltrado automático no activan las dos primeras reglas. La devolución por plazo no depende de ninguna decisión de revisión.",
+          exclusions: "La asignación automática y la liberación automática solo cuentan las revisiones que un BD hace con su propio acceso; no cuentan las de la cuenta principal, la IA ni las reglas de filtrado automático. La liberación cerca de la fecha límite no depende de ningún resultado de revisión, solo de si alguien revisó a tiempo.",
           saved: "Reglas de negocio de creadores guardadas.",
           saveFailed:
             "No se pudieron guardar las reglas de negocio de creadores. Inténtalo de nuevo.",
@@ -356,21 +336,17 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             "Ces règles s’appliquent à toutes les boutiques de ce compte vendeur et sont désactivées par défaut.",
           autoClaim:
             "Attribuer automatiquement à l’approbation de la demande d’échantillon d’un nouveau créateur",
-          autoClaimHint:
-            "Lorsqu’un BD approuve une demande d’échantillon avec son propre identifiant BD, et que le créateur n’a pas de BD, n’est pas protégé et n’a aucune progression de collaboration (échantillon envoyé, reçu, honoré ou commandé) dans aucune boutique, le créateur est attribué à ce BD.",
+          autoClaimHint: "Lorsqu'un BD approuve avec son propre identifiant la demande d'échantillon d'un nouveau créateur, le créateur devient le sien. Uniquement pour les créateurs sans BD, non protégés et sans avancement de collaboration dans aucune boutique (échantillon expédié, reçu, réalisé ou avec commandes).",
           autoRelease:
             "Remettre automatiquement un nouveau créateur dans le pool public après un refus ou une demande ignorée",
-          autoReleaseHint:
-            "Lorsque le BD propriétaire d’un créateur refuse ou ignore sa demande d’échantillon, et que le créateur n’est pas protégé et n’a aucune progression de collaboration (échantillon envoyé, reçu, honoré ou commandé) dans aucune boutique, le créateur est remis dans le pool public.",
+          autoReleaseHint: "Lorsqu'un BD refuse ou ignore la demande d'échantillon d'un nouveau créateur qui lui appartient, le créateur retourne au pool. Uniquement pour les créateurs non protégés et sans avancement de collaboration dans aucune boutique (échantillon expédié, reçu, réalisé ou avec commandes).",
           deadlineRelease:
             "Remettre un nouveau créateur dans le pool public lorsqu’une demande d’échantillon reste non examinée près de l’échéance de TikTok",
-          deadlineReleaseHint:
-            "Pour un nouveau créateur attribué à un BD individuel : si une demande d’échantillon n’est toujours pas examinée dans le nombre d’heures défini avant l’échéance d’examen de TikTok, le système vérifie chaque heure et remet le créateur dans le pool public afin qu’un autre BD l’examine. Les créateurs protégés ne sont pas concernés.",
+          deadlineReleaseHint: "Lorsque la demande d'échantillon d'un nouveau créateur n'est toujours pas examinée à l'approche de sa date limite, le créateur retourne au pool pour qu'un autre BD l'examine. Le nombre ci-dessous fixe combien d'heures avant la date limite ; le système vérifie toutes les heures. Les créateurs protégés ne sont pas concernés.",
           deadlineReleaseHours: "Heures avant l’échéance",
           deadlineReleaseHoursInvalid: "Saisissez un nombre entier entre 1 et 142",
           bdCampaignDays: "Jours pendant lesquels les demandes d'échantillon issues de la campagne d'un BD lui reviennent",
-          bdCampaignDaysHint:
-            "Si un créateur contacté par une campagne créée par un BD demande un échantillon d'un produit de cette campagne dans ce nombre de jours, et qu'il est dans le pool public et non protégé, il est attribué à ce BD plutôt qu'au hasard. 0 désactive cette règle. Par défaut : 7.",
+          bdCampaignDaysHint: "Un créateur contacté par la campagne propre d'un BD et qui demande un échantillon du produit de cette campagne dans ce nombre de jours revient directement à ce BD au lieu d'être attribué au hasard. Uniquement pour les créateurs du pool non protégés. 0 le désactive ; la valeur par défaut est 7 jours.",
           bdCampaignDaysInvalid: "Saisissez un nombre entier entre 0 et 30",
           campaignName: {
             label: "Nom par défaut de la campagne",
@@ -414,8 +390,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             unlimited: "Aucune limite",
             invalid: "Laissez vide pour aucune limite, ou saisissez un nombre entier entre 1 et 10000",
           },
-          exclusions:
-            "Les examens effectués avec le compte principal, par l’IA seule ou par les règles de préfiltrage automatique ne déclenchent pas les deux premières règles. La remise à l’échéance ne dépend d’aucune décision d’examen.",
+          exclusions: "L'attribution et la libération automatiques ne comptent que les examens qu'un BD effectue avec son propre identifiant ; ceux du compte principal, de l'IA ou des règles de présélection automatique ne comptent pas. La libération à l'approche de la date limite ne dépend d'aucun résultat d'examen, seulement de savoir si quelqu'un a examiné à temps.",
           saved: "Règles métier créateurs enregistrées.",
           saveFailed: "Impossible d’enregistrer les règles métier créateurs. Réessayez.",
         },
@@ -442,21 +417,17 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
           description:
             "Aturan ini berlaku untuk semua toko di akun penjual ini dan nonaktif secara default.",
           autoClaim: "Klaim otomatis saat permintaan sampel kreator baru disetujui",
-          autoClaimHint:
-            "Saat BD menyetujui permintaan sampel dengan login BD miliknya sendiri, dan kreator tidak memiliki BD, tidak dilindungi, serta tidak memiliki progres kolaborasi (sampel dikirim, diterima, dipenuhi, atau ada pesanan) di toko mana pun, kreator ditetapkan ke BD tersebut.",
+          autoClaimHint: "Saat BD menyetujui permintaan sampel kreator baru dengan login-nya sendiri, kreator itu menjadi milik BD tersebut. Hanya untuk kreator tanpa BD, tidak dilindungi, dan tanpa kemajuan kolaborasi di toko mana pun (sampel dikirim, diterima, dipenuhi, atau sudah ada pesanan).",
           autoRelease:
             "Lepaskan kreator baru ke pool publik otomatis setelah permintaan sampel ditolak atau diabaikan",
-          autoReleaseHint:
-            "Saat BD pemilik kreator menolak atau mengabaikan permintaan sampel kreator itu, dan kreator tidak dilindungi serta tidak memiliki progres kolaborasi (sampel dikirim, diterima, dipenuhi, atau ada pesanan) di toko mana pun, kreator dilepaskan ke pool publik.",
+          autoReleaseHint: "Saat BD menolak atau mengabaikan permintaan sampel dari kreator barunya, kreator itu kembali ke kolam. Hanya untuk kreator yang tidak dilindungi dan tanpa kemajuan kolaborasi di toko mana pun (sampel dikirim, diterima, dipenuhi, atau sudah ada pesanan).",
           deadlineRelease:
             "Lepaskan kreator baru ke pool publik otomatis saat permintaan sampel belum ditinjau mendekati batas waktu TikTok",
-          deadlineReleaseHint:
-            "Untuk kreator baru yang ditetapkan ke BD perorangan: jika permintaan sampel masih belum ditinjau dalam jumlah jam yang ditetapkan sebelum batas waktu peninjauan TikTok, sistem memeriksa setiap jam dan melepaskan kreator ke pool publik agar BD lain dapat meninjaunya. Kreator yang dilindungi tidak terpengaruh.",
+          deadlineReleaseHint: "Jika permintaan sampel kreator baru masih belum ditinjau mendekati batas waktunya, kreator itu kembali ke kolam agar BD lain bisa meninjaunya. Angka di bawah menentukan berapa jam sebelum batas waktu; sistem memeriksa setiap jam. Kreator yang dilindungi tidak terpengaruh.",
           deadlineReleaseHours: "Jam sebelum batas waktu",
           deadlineReleaseHoursInvalid: "Masukkan bilangan bulat antara 1 dan 142",
           bdCampaignDays: "Hari permintaan sampel dari kampanye milik BD diberikan ke BD tersebut",
-          bdCampaignDaysHint:
-            "Jika kreator yang dijangkau kampanye buatan BD meminta sampel produk kampanye itu dalam jumlah hari ini, dan kreator ada di kolam publik serta tidak dilindungi, kreator diberikan ke BD tersebut, bukan secara acak. 0 menonaktifkan aturan ini. Bawaan: 7.",
+          bdCampaignDaysHint: "Kreator yang dijangkau kampanye milik BD sendiri dan mengajukan sampel produk kampanye itu dalam jumlah hari ini langsung menjadi milik BD tersebut, bukan ditugaskan secara acak. Hanya untuk kreator di kolam yang tidak dilindungi. 0 untuk mematikan; default 7 hari.",
           bdCampaignDaysInvalid: "Masukkan bilangan bulat antara 0 dan 30",
           campaignName: {
             label: "Nama kampanye default",
@@ -499,8 +470,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             unlimited: "Tanpa batas",
             invalid: "Kosongkan untuk tanpa batas, atau masukkan bilangan bulat antara 1 dan 10000",
           },
-          exclusions:
-            "Peninjauan yang dilakukan dengan akun utama, oleh AI sendiri, atau oleh aturan penyaring awal otomatis tidak memicu dua aturan pertama. Pelepasan menjelang batas waktu tidak bergantung pada keputusan peninjauan apa pun.",
+          exclusions: "Klaim otomatis dan pelepasan otomatis hanya menghitung peninjauan yang dilakukan BD dengan login-nya sendiri; peninjauan oleh akun utama, AI, atau aturan penyaringan otomatis tidak dihitung. Pelepasan mendekati batas waktu tidak bergantung pada hasil peninjauan apa pun, hanya pada apakah ada yang meninjau tepat waktu.",
           saved: "Aturan bisnis kreator disimpan.",
           saveFailed: "Aturan bisnis kreator gagal disimpan. Coba lagi.",
         },
@@ -528,21 +498,17 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             "Queste regole valgono per tutti i negozi di questo account venditore e sono disattivate per impostazione predefinita.",
           autoClaim:
             "Assegna automaticamente quando la richiesta di campione di un nuovo creator è approvata",
-          autoClaimHint:
-            "Quando un BD approva una richiesta di campione con il proprio login BD, e il creator non ha un BD, non è protetto e non ha alcun avanzamento di collaborazione (campione spedito, ricevuto, evaso o ordinato) in nessun negozio, il creator viene assegnato a quel BD.",
+          autoClaimHint: "Quando un BD approva con il proprio login la richiesta di campione di un nuovo creator, il creator diventa suo. Solo per creator senza BD, non protetti e senza avanzamento della collaborazione in nessun negozio (campione spedito, ricevuto, adempiuto o con ordini).",
           autoRelease:
             "Restituisci automaticamente un nuovo creator al pool pubblico dopo il rifiuto o l’ignoramento della richiesta di campione",
-          autoReleaseHint:
-            "Quando il BD proprietario di un creator rifiuta o ignora la sua richiesta di campione, e il creator non è protetto e non ha alcun avanzamento di collaborazione (campione spedito, ricevuto, evaso o ordinato) in nessun negozio, il creator viene restituito al pool pubblico.",
+          autoReleaseHint: "Quando un BD rifiuta o ignora la richiesta di campione di un suo nuovo creator, il creator torna al pool. Solo per creator non protetti e senza avanzamento della collaborazione in nessun negozio (campione spedito, ricevuto, adempiuto o con ordini).",
           deadlineRelease:
             "Restituisci un nuovo creator al pool pubblico quando una richiesta di campione è ancora non esaminata vicino alla scadenza di TikTok",
-          deadlineReleaseHint:
-            "Per un nuovo creator assegnato a un singolo BD: se una richiesta di campione non è ancora stata esaminata entro il numero di ore impostato prima della scadenza di revisione di TikTok, il sistema controlla ogni ora e restituisce il creator al pool pubblico perché un altro BD lo esamini. I creator protetti non sono interessati.",
+          deadlineReleaseHint: "Quando la richiesta di campione di un nuovo creator non è ancora esaminata a ridosso della scadenza, il creator torna al pool così che un altro BD possa esaminarla. Il numero sotto indica quante ore prima della scadenza; il sistema controlla ogni ora. I creator protetti non sono interessati.",
           deadlineReleaseHours: "Ore prima della scadenza",
           deadlineReleaseHoursInvalid: "Inserisci un numero intero tra 1 e 142",
           bdCampaignDays: "Giorni in cui le richieste di campioni dalla campagna di un BD vanno a quel BD",
-          bdCampaignDaysHint:
-            "Se un creator raggiunto da una campagna creata da un BD richiede un campione di un prodotto di quella campagna entro questo numero di giorni, ed è nel pool pubblico e non protetto, viene assegnato a quel BD invece che a caso. 0 disattiva la regola. Predefinito: 7.",
+          bdCampaignDaysHint: "Un creator raggiunto dalla campagna di un BD che richiede un campione del prodotto di quella campagna entro questo numero di giorni va direttamente a quel BD invece di essere assegnato a caso. Solo per creator nel pool non protetti. 0 lo disattiva; il valore predefinito è 7 giorni.",
           bdCampaignDaysInvalid: "Inserisci un numero intero tra 0 e 30",
           campaignName: {
             label: "Nome predefinito della campagna",
@@ -586,8 +552,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             unlimited: "Nessun limite",
             invalid: "Lascia vuoto per nessun limite, oppure inserisci un numero intero tra 1 e 10000",
           },
-          exclusions:
-            "Le revisioni fatte con l’account principale, dall’IA da sola o dalle regole di prefiltro automatico non attivano le prime due regole. La restituzione alla scadenza non dipende da alcuna decisione di revisione.",
+          exclusions: "L'assegnazione e il rilascio automatici contano solo le revisioni che un BD fa con il proprio login; non contano quelle dell'account principale, dell'IA o delle regole di prefiltro automatico. Il rilascio a ridosso della scadenza non dipende da alcun esito di revisione, ma solo dal fatto che qualcuno abbia esaminato in tempo.",
           saved: "Regole business creator salvate.",
           saveFailed: "Impossibile salvare le regole business creator. Riprova.",
         },
@@ -613,20 +578,16 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
           title: "กฎทีม BD",
           description: "กฎเหล่านี้ใช้กับทุกร้านค้าของบัญชีผู้ขายนี้ และปิดอยู่ตามค่าเริ่มต้น",
           autoClaim: "รับครีเอเตอร์ใหม่อัตโนมัติเมื่ออนุมัติคำขอตัวอย่าง",
-          autoClaimHint:
-            "เมื่อ BD อนุมัติคำขอตัวอย่างด้วยการเข้าสู่ระบบ BD ของตนเอง และครีเอเตอร์ไม่มี BD ไม่ได้รับการป้องกัน และไม่มีความคืบหน้าการร่วมงาน (ส่งตัวอย่างแล้ว ได้รับตัวอย่างแล้ว ทำตามข้อตกลงแล้ว หรือมีคำสั่งซื้อ) ในร้านค้าใดเลย ครีเอเตอร์จะถูกมอบหมายให้ BD คนนั้น",
+          autoClaimHint: "เมื่อ BD อนุมัติคำขอตัวอย่างสินค้าของครีเอเตอร์ใหม่ด้วยบัญชีของตัวเอง ครีเอเตอร์คนนั้นจะเป็นของ BD คนนี้ ใช้เฉพาะครีเอเตอร์ที่ยังไม่มี BD ไม่ได้รับการป้องกัน และไม่มีความคืบหน้าการร่วมมือในร้านค้าใดเลย (ส่งตัวอย่างแล้ว รับแล้ว ดำเนินการครบ หรือมีคำสั่งซื้อ)",
           autoRelease: "ปล่อยครีเอเตอร์ใหม่สู่ส่วนกลางอัตโนมัติหลังปฏิเสธหรือเพิกเฉยคำขอตัวอย่าง",
-          autoReleaseHint:
-            "เมื่อ BD เจ้าของครีเอเตอร์ปฏิเสธหรือเพิกเฉยคำขอตัวอย่างของครีเอเตอร์นั้น และครีเอเตอร์ไม่ได้รับการป้องกันและไม่มีความคืบหน้าการร่วมงาน (ส่งตัวอย่างแล้ว ได้รับตัวอย่างแล้ว ทำตามข้อตกลงแล้ว หรือมีคำสั่งซื้อ) ในร้านค้าใดเลย ครีเอเตอร์จะถูกปล่อยสู่ส่วนกลาง",
+          autoReleaseHint: "เมื่อ BD ปฏิเสธหรือเมินคำขอตัวอย่างสินค้าของครีเอเตอร์ใหม่ในความดูแลของตน ครีเอเตอร์คนนั้นจะกลับสู่พูล ใช้เฉพาะครีเอเตอร์ที่ไม่ได้รับการป้องกันและไม่มีความคืบหน้าการร่วมมือในร้านค้าใดเลย (ส่งตัวอย่างแล้ว รับแล้ว ดำเนินการครบ หรือมีคำสั่งซื้อ)",
           deadlineRelease:
             "ปล่อยครีเอเตอร์ใหม่สู่ส่วนกลางอัตโนมัติเมื่อคำขอตัวอย่างยังไม่ได้ตรวจสอบใกล้กำหนดของ TikTok",
-          deadlineReleaseHint:
-            "สำหรับครีเอเตอร์ใหม่ที่มอบหมายให้ BD รายบุคคล: หากคำขอตัวอย่างยังไม่ได้ตรวจสอบภายในจำนวนชั่วโมงที่ตั้งไว้ก่อนกำหนดตรวจสอบของ TikTok ระบบจะตรวจสอบทุกชั่วโมงและปล่อยครีเอเตอร์สู่ส่วนกลางเพื่อให้ BD คนอื่นตรวจสอบ ครีเอเตอร์ที่ได้รับการป้องกันไม่ได้รับผลกระทบ",
+          deadlineReleaseHint: "เมื่อคำขอตัวอย่างสินค้าของครีเอเตอร์ใหม่ใกล้ถึงกำหนดแล้วยังไม่มีใครตรวจ ครีเอเตอร์คนนั้นจะกลับสู่พูลเพื่อให้ BD คนอื่นตรวจ ตัวเลขด้านล่างกำหนดว่าก่อนถึงกำหนดกี่ชั่วโมง ระบบตรวจทุกชั่วโมง ครีเอเตอร์ที่ได้รับการป้องกันไม่ได้รับผลกระทบ",
           deadlineReleaseHours: "ชั่วโมงก่อนถึงกำหนด",
           deadlineReleaseHoursInvalid: "กรอกจำนวนเต็มระหว่าง 1 ถึง 142",
           bdCampaignDays: "จำนวนวันที่คำขอตัวอย่างจากแคมเปญของ BD จะมอบให้ BD นั้น",
-          bdCampaignDaysHint:
-            "หากครีเอเตอร์ที่แคมเปญซึ่ง BD สร้างเองได้ติดต่อไป ขอตัวอย่างสินค้าของแคมเปญนั้นภายในจำนวนวันนี้ และครีเอเตอร์อยู่ในพูลสาธารณะและไม่ได้รับการคุ้มครอง ครีเอเตอร์จะถูกมอบให้ BD นั้นแทนการสุ่ม ใส่ 0 เพื่อปิด ค่าเริ่มต้น 7 วัน",
+          bdCampaignDaysHint: "ครีเอเตอร์ที่แคมเปญของ BD เองติดต่อไปแล้วและขอตัวอย่างสินค้าของแคมเปญนั้นภายในจำนวนวันนี้ จะตกเป็นของ BD คนนั้นทันที ไม่สุ่มมอบหมาย ใช้เฉพาะครีเอเตอร์ในพูลที่ไม่ได้รับการป้องกัน ใส่ 0 เพื่อปิด ค่าเริ่มต้นคือ 7 วัน",
           bdCampaignDaysInvalid: "กรอกจำนวนเต็มระหว่าง 0 ถึง 30",
           campaignName: {
             label: "ชื่อแคมเปญเริ่มต้น",
@@ -667,8 +628,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             unlimited: "ไม่จำกัด",
             invalid: "เว้นว่างไว้เพื่อไม่จำกัด หรือกรอกจำนวนเต็มระหว่าง 1 ถึง 10000",
           },
-          exclusions:
-            "การตรวจสอบด้วยบัญชีหลัก โดย AI เพียงลำพัง หรือโดยกฎคัดกรองล่วงหน้าอัตโนมัติ จะไม่ทำให้สองกฎแรกทำงาน การปล่อยก่อนถึงกำหนดไม่ขึ้นกับผลการตรวจสอบใดๆ",
+          exclusions: "การรับสิทธิ์อัตโนมัติและการปล่อยอัตโนมัตินับเฉพาะการตรวจที่ BD ทำด้วยบัญชีของตัวเอง การตรวจโดยบัญชีหลัก AI หรือกฎคัดกรองอัตโนมัติไม่นับ การปล่อยก่อนถึงกำหนดไม่ดูผลการตรวจ ดูเพียงว่ามีคนตรวจทันเวลาหรือไม่",
           saved: "บันทึกกฎธุรกิจครีเอเตอร์แล้ว",
           saveFailed: "บันทึกกฎธุรกิจครีเอเตอร์ไม่สำเร็จ โปรดลองอีกครั้ง",
         },

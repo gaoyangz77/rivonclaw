@@ -14,8 +14,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeAi: "AI contacts the buyer",
           badReviewModeManual: "A person follows up",
           badReviewModeAiHint: "The AI contacts the buyer for eligible bad reviews.",
-          badReviewModeManualHint:
-            "The AI never contacts the buyer first. Bad reviews wait on the bad-review page; Start follow-up turns AI off for that buyer until the review is finished.",
+          badReviewModeManualHint: "Bad reviews wait on the Bad-review follow-up page for a person; the AI does not contact the buyer by itself. After \"Start follow-up\", AI replies to that buyer pause until the review is handled.",
         },
       },
       badReview: {
@@ -239,8 +238,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeAi: "AI 联系买家",
           badReviewModeManual: "人工跟进",
           badReviewModeAiHint: "符合条件的差评由 AI 主动联系买家。",
-          badReviewModeManualHint:
-            "AI 不会主动联系买家。差评在差评管理页等待处理;点“开始跟进”后,该买家的 AI 会关闭,直到差评处理结束。",
+          badReviewModeManualHint: "差评进入“差评跟进”页等人处理，AI 不主动联系买家。点“开始跟进”后，这位买家的 AI 回复会暂停，直到差评处理结束。",
         },
       },
       badReview: {
@@ -453,8 +451,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeAi: "KI kontaktiert den Käufer",
           badReviewModeManual: "Ein Mensch kümmert sich",
           badReviewModeAiHint: "Die KI kontaktiert den Käufer bei passenden negativen Bewertungen.",
-          badReviewModeManualHint:
-            "Die KI kontaktiert den Käufer nie von sich aus. Negative Bewertungen warten auf der Bewertungsseite; „Nachverfolgung starten“ schaltet die KI für diesen Käufer aus, bis die Bewertung erledigt ist.",
+          badReviewModeManualHint: "Negative Bewertungen warten auf der Seite „Nachverfolgung negativer Bewertungen“ auf eine Person; die KI kontaktiert den Käufer nicht von sich aus. Nach „Nachverfolgung starten“ pausieren die KI-Antworten an diesen Käufer, bis die Bewertung erledigt ist.",
         },
       },
       badReview: {
@@ -682,8 +679,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeManual: "Una persona hace el seguimiento",
           badReviewModeAiHint:
             "La IA contacta al comprador en las reseñas negativas que cumplen los requisitos.",
-          badReviewModeManualHint:
-            "La IA nunca contacta primero al comprador. Las reseñas esperan en la página de reseñas negativas; Iniciar seguimiento desactiva la IA para ese comprador hasta terminar la reseña.",
+          badReviewModeManualHint: "Las reseñas negativas esperan en la página «Seguimiento de reseñas negativas» a una persona; la IA no contacta al comprador por su cuenta. Tras «Iniciar seguimiento», las respuestas de la IA a ese comprador se pausan hasta que la reseña se resuelva.",
         },
       },
       badReview: {
@@ -907,8 +903,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeAi: "L'IA contacte l'acheteur",
           badReviewModeManual: "Une personne assure le suivi",
           badReviewModeAiHint: "L'IA contacte l'acheteur pour les avis négatifs éligibles.",
-          badReviewModeManualHint:
-            "L'IA ne contacte jamais l'acheteur en premier. Les avis attendent sur la page des avis négatifs ; Démarrer le suivi coupe l'IA pour cet acheteur jusqu'à la fin de l'avis.",
+          badReviewModeManualHint: "Les avis négatifs attendent une personne sur la page « Suivi des avis négatifs » ; l'IA ne contacte pas l'acheteur d'elle-même. Après « Démarrer le suivi », les réponses de l'IA à cet acheteur sont suspendues jusqu'à la fin du traitement de l'avis.",
         },
       },
       badReview: {
@@ -1134,8 +1129,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeAi: "AI menghubungi pembeli",
           badReviewModeManual: "Ditangani orang",
           badReviewModeAiHint: "AI menghubungi pembeli untuk ulasan buruk yang memenuhi syarat.",
-          badReviewModeManualHint:
-            "AI tidak pernah menghubungi pembeli lebih dulu. Ulasan menunggu di halaman ulasan buruk; Mulai tindak lanjut mematikan AI untuk pembeli itu sampai ulasan selesai.",
+          badReviewModeManualHint: "Ulasan buruk menunggu orang di halaman Tindak lanjut ulasan buruk; AI tidak menghubungi pembeli dengan sendirinya. Setelah “Mulai tindak lanjut”, balasan AI untuk pembeli itu dijeda sampai ulasan selesai ditangani.",
         },
       },
       badReview: {
@@ -1362,8 +1356,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeAi: "L'IA contatta l'acquirente",
           badReviewModeManual: "Una persona segue il caso",
           badReviewModeAiHint: "L'IA contatta l'acquirente per le recensioni negative idonee.",
-          badReviewModeManualHint:
-            "L'IA non contatta mai per prima l'acquirente. Le recensioni attendono nella pagina delle recensioni negative; Avvia follow-up disattiva l'IA per quell'acquirente fino alla chiusura.",
+          badReviewModeManualHint: "Le recensioni negative attendono una persona nella pagina «Follow-up recensioni negative»; l'IA non contatta l'acquirente di propria iniziativa. Dopo «Avvia follow-up», le risposte dell'IA a quell'acquirente restano in pausa finché la recensione non è gestita.",
         },
       },
       badReview: {
@@ -1587,8 +1580,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           badReviewModeAi: "AI ติดต่อผู้ซื้อ",
           badReviewModeManual: "คนติดตาม",
           badReviewModeAiHint: "AI ติดต่อผู้ซื้อสำหรับรีวิวเชิงลบที่เข้าเงื่อนไข",
-          badReviewModeManualHint:
-            "AI จะไม่ติดต่อผู้ซื้อก่อน รีวิวจะรออยู่ที่หน้ารีวิวเชิงลบ ปุ่มเริ่มติดตามจะปิด AI สำหรับผู้ซื้อรายนั้นจนกว่ารีวิวจะเสร็จสิ้น",
+          badReviewModeManualHint: "รีวิวเชิงลบจะรอคนจัดการในหน้า “ติดตามรีวิวเชิงลบ” AI จะไม่ติดต่อผู้ซื้อเอง หลังกด “เริ่มติดตาม” การตอบของ AI ถึงผู้ซื้อคนนี้จะหยุดชั่วคราวจนกว่ารีวิวจะจัดการเสร็จ",
         },
       },
       badReview: {

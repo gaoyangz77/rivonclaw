@@ -131,8 +131,7 @@ export const RECENT_TRANSLATIONS = {
           reviewManagementModule: "Hauptmodul",
           reviewManagementSubmodule: "Teilfunktion",
           reviewOptimizationEnabled: "Bewertungsmanagement aktivieren",
-          reviewOptimizationHint:
-            "Schaltet die Nachverfolgung, die Markierung negativer Bewertungen und die Regeln unten ein. Bewertungen erscheinen auch ohne diese Option auf der Seite für negative Bewertungen.",
+          reviewOptimizationHint: "Wenn an, werden negative Bewertungen markiert und nach den Regeln unten nachverfolgt. In jedem Fall werden Bewertungen auf der Seite „Nachverfolgung negativer Bewertungen“ aufgelistet.",
           badReviewReachoutTitle: "Nachverfolgung negativer Bewertungen",
           badReviewReachoutEnabled: "Nachverfolgung negativer Bewertungen aktivieren",
           badReviewReachoutHint:
@@ -224,8 +223,7 @@ export const RECENT_TRANSLATIONS = {
           reviewManagementModule: "Módulo principal",
           reviewManagementSubmodule: "Subfunción",
           reviewOptimizationEnabled: "Activar la gestión de reseñas",
-          reviewOptimizationHint:
-            "Activa el seguimiento, la marca de reseña negativa y las reglas siguientes. Las reseñas aparecen en la página de reseñas negativas esté activado o no.",
+          reviewOptimizationHint: "Cuando está activada, las reseñas negativas se marcan y se les hace seguimiento según las reglas de abajo. En cualquier caso, las reseñas aparecen en la página «Seguimiento de reseñas negativas».",
           badReviewReachoutTitle: "Seguimiento de reseñas negativas",
           badReviewReachoutEnabled: "Activar el seguimiento de reseñas negativas",
           badReviewReachoutHint:
@@ -316,8 +314,7 @@ export const RECENT_TRANSLATIONS = {
           reviewManagementModule: "Module principal",
           reviewManagementSubmodule: "Sous-fonctionnalité",
           reviewOptimizationEnabled: "Activer la gestion des avis",
-          reviewOptimizationHint:
-            "Active le suivi, le badge d'avis négatif et les règles ci-dessous. Les avis apparaissent sur la page des avis négatifs, que cette option soit activée ou non.",
+          reviewOptimizationHint: "Lorsque l'option est activée, les avis négatifs sont signalés et suivis selon les règles ci-dessous. Dans tous les cas, les avis sont listés sur la page « Suivi des avis négatifs ».",
           badReviewReachoutTitle: "Suivi des avis négatifs",
           badReviewReachoutEnabled: "Activer le suivi des avis négatifs",
           badReviewReachoutHint:
@@ -415,8 +412,7 @@ export const RECENT_TRANSLATIONS = {
           reviewManagementModule: "Modul utama",
           reviewManagementSubmodule: "Subfitur",
           reviewOptimizationEnabled: "Aktifkan manajemen ulasan",
-          reviewOptimizationHint:
-            "Mengaktifkan tindak lanjut, penanda ulasan buruk, dan aturan di bawah. Ulasan tetap muncul di halaman ulasan buruk meskipun ini mati.",
+          reviewOptimizationHint: "Saat aktif, ulasan buruk ditandai dan ditindaklanjuti sesuai aturan di bawah. Aktif atau tidak, ulasan tetap tercantum di halaman Tindak lanjut ulasan buruk.",
           badReviewReachoutTitle: "Tindak lanjut ulasan buruk",
           badReviewReachoutEnabled: "Aktifkan tindak lanjut ulasan buruk",
           badReviewReachoutHint:
@@ -506,8 +502,7 @@ export const RECENT_TRANSLATIONS = {
           reviewManagementModule: "Modulo principale",
           reviewManagementSubmodule: "Sottofunzione",
           reviewOptimizationEnabled: "Abilita la gestione delle recensioni",
-          reviewOptimizationHint:
-            "Attiva il follow-up, il contrassegno di recensione negativa e le regole seguenti. Le recensioni compaiono nella pagina delle recensioni negative anche se è disattivato.",
+          reviewOptimizationHint: "Quando è attiva, le recensioni negative vengono contrassegnate e seguite secondo le regole sotto. In ogni caso, le recensioni sono elencate nella pagina «Follow-up recensioni negative».",
           badReviewReachoutTitle: "Follow-up delle recensioni negative",
           badReviewReachoutEnabled: "Abilita il follow-up delle recensioni negative",
           badReviewReachoutHint:
@@ -599,7 +594,7 @@ export const RECENT_TRANSLATIONS = {
           reviewManagementModule: "โมดูลหลัก",
           reviewManagementSubmodule: "ฟีเจอร์ย่อย",
           reviewOptimizationEnabled: "เปิดใช้การจัดการรีวิว",
-          reviewOptimizationHint: "เปิดการติดตาม ป้ายรีวิวเชิงลบ และกฎด้านล่าง รีวิวจะแสดงในหน้ารีวิวเชิงลบไม่ว่าจะเปิดหรือไม่",
+          reviewOptimizationHint: "เมื่อเปิด ระบบจะทำเครื่องหมายรีวิวเชิงลบและติดตามตามกฎด้านล่าง ไม่ว่าเปิดหรือปิด รีวิวจะแสดงในหน้า “ติดตามรีวิวเชิงลบ”",
           badReviewReachoutTitle: "การติดตามรีวิวเชิงลบ",
           badReviewReachoutEnabled: "เปิดใช้การติดตามรีวิวเชิงลบ",
           badReviewReachoutHint:

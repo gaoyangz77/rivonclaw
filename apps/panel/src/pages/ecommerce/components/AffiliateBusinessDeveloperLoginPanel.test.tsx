@@ -100,8 +100,8 @@ const CREDENTIALS_NOTE =
   "The password cannot be shown again after you close this. Copy it and send it to the BD first.";
 
 const SCOPE_CHIPS = [
-  "Agent Workbench",
-  "Manual Workbench",
+  "Workbench · Agent actions to review, Agent escalations, All Agent work",
+  "Workbench · Sample Applications, Creator messages",
   "Cooperation creators",
   "Platform collaborations",
   "Product Knowledge (read-only)",
@@ -186,8 +186,8 @@ describe("AffiliateBusinessDeveloperLoginPanel layout", () => {
         .getAllByRole("listitem")
         .map((item) => item.textContent),
     ).toEqual([
-      "智能体工作台",
-      "人工工作台",
+      "工作台 · AI 操作待审核、AI 转人工、全部 AI 工作",
+      "工作台 · 待处理申样、待处理消息",
       "合作达人",
       "平台合作",
       "产品知识（只读）",

@@ -3040,8 +3040,7 @@ export default {
           "Una política coincide solo si coincide cada dimensión configurada. Las condiciones vacías aplican a todo.",
         actionLabel: "Acción",
         enabledLabel: "Activada",
-        enabledHint:
-          "Las políticas activadas interceptan acciones backend coincidentes y crean propuestas de aprobación.",
+        enabledHint: "Cuando está activada, una acción que coincide con esta regla espera la confirmación de una persona en lugar de ejecutarse directamente.",
         reasonLabel: "Motivo",
         reasonPlaceholder: "Explica por qué esta acción debe requerir aprobación.",
         defaultReason:

@@ -3054,8 +3054,7 @@ export default {
           "Eine Richtlinie greift nur, wenn jede konfigurierte Bedingungsdimension passt. Leere Bedingungen gelten für alles.",
         actionLabel: "Aktion",
         enabledLabel: "Aktiviert",
-        enabledHint:
-          "Aktivierte Richtlinien fangen passende Backend-Aktionen ab und erstellen Freigabevorschläge.",
+        enabledHint: "Wenn aktiviert, wartet eine Aktion, die zu dieser Regel passt, auf die Bestätigung einer Person, statt direkt ausgeführt zu werden.",
         reasonLabel: "Grund",
         reasonPlaceholder: "Erklären Sie, warum diese Aktion freigegeben werden muss.",
         defaultReason: "Vor dieser Affiliate-Plattformaktion ist Händlerfreigabe erforderlich.",

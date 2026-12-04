@@ -3036,8 +3036,7 @@ export default {
           "Una policy corrisponde solo se ogni dimensione configurata corrisponde. Le condizioni vuote si applicano a tutto.",
         actionLabel: "Azione",
         enabledLabel: "Abilitata",
-        enabledHint:
-          "Le policy abilitate intercettano le azioni backend corrispondenti e creano proposte di approvazione.",
+        enabledHint: "Quando è attiva, un'azione che corrisponde a questa regola attende la conferma di una persona invece di essere eseguita direttamente.",
         reasonLabel: "Motivo",
         reasonPlaceholder: "Spiega perché questa azione deve richiedere approvazione.",
         defaultReason: "Richiedi l'approvazione del merchant prima di questa azione affiliate.",
