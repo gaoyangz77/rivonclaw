@@ -150,7 +150,7 @@ export function affiliateWorkbenchTimeSelection(
  * The bounds a selection sends, or `null` when it sends none.
  *
  * Callers spread this under the argument names their own input type uses —
- * `createdAt*` for proposals and escalations, `firstObservedAt*` for Sample
+ * `createdAt*` for proposals and escalations, `appliedAt*` for Sample
  * review, `lastPendingAt*` for pending conversations.
  */
 export function affiliateWorkbenchTimeBounds(

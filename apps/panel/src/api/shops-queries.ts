@@ -5044,6 +5044,8 @@ const AFFILIATE_WORKBENCH_SAMPLE_ROW_FRAGMENT = gql`
       platformStatus
       approveExpirationAt
       firstObservedAt
+      appliedAt
+      appliedAtBasis
       lastObservedAt
       projectionRevision
       shippedAt

@@ -61,6 +61,10 @@ import {
   affiliateWorkbenchSourceBdInput,
   affiliateWorkbenchSourceBdOptions,
 } from "../affiliate-workbench-bd-filter.js";
+import {
+  sampleAppliedAtMarker,
+  type SampleAppliedAtMarker,
+} from "../affiliate-workbench-sample-applied-at.js";
 import { useAffiliateAccess } from "../../../hooks/useAffiliateAccess.js";
 import { useWorkbenchPagination } from "../useWorkbenchPagination.js";
 import type { AffiliateAnalyticsShop } from "../affiliate-analytics-scope.js";
@@ -249,15 +253,14 @@ function AffiliateWorkbenchSampleList({
   const effectiveSortChoice: SampleSortChoice =
     sortChoice === "SOONEST_DEADLINE" && !pendingReviewView ? "OLDEST_APPLICATION" : sortChoice;
   const { sortBy, sortOrder } = SAMPLE_SORT_INPUT[effectiveSortChoice];
-  /** Application time, so this queue filters `firstObservedAt`. */
+  /** Application time, so this queue filters `appliedAt`. */
   const [timeFilter, setTimeFilter] =
     useState<AffiliateWorkbenchTimeFilterValue>(ALL_TIME_WORKBENCH_FILTER);
   const timeSelection = affiliateWorkbenchTimeSelection(timeFilter);
   const timeBounds = affiliateWorkbenchTimeBounds(timeSelection);
-  const firstObservedAtGe = timeBounds?.geIso ?? null;
-  const firstObservedAtLt = timeBounds?.ltIso ?? null;
-  const timeArgs =
-    firstObservedAtGe && firstObservedAtLt ? { firstObservedAtGe, firstObservedAtLt } : {};
+  const appliedAtGe = timeBounds?.geIso ?? null;
+  const appliedAtLt = timeBounds?.ltIso ?? null;
+  const timeArgs = appliedAtGe && appliedAtLt ? { appliedAtGe, appliedAtLt } : {};
   const shopIds = selectedShopIds?.filter((id) => shops.some((shop) => shop.id === id)) ?? null;
   const shopScope = JSON.stringify(shopIds ? [...shopIds].sort() : null);
   const shopFilter = { shopId: null, ...(shopIds !== null ? { shopIds } : {}) };
@@ -663,7 +666,7 @@ function AffiliateWorkbenchSampleList({
             </colgroup>
             <thead>
               <tr>
-                <th>{t("ecommerce.affiliateWorkspace.workbench.colAppliedAt")}</th>
+                <th>{t("ecommerce.affiliateWorkspace.workbench.colAppliedAt")} <TkInfoTip label={t("ecommerce.affiliateWorkspace.workbench.appliedAtHint")} /></th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colCreator")}</th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colTags")}</th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colShop")}</th>
@@ -696,7 +699,10 @@ function AffiliateWorkbenchSampleList({
                   onActivate={() => openRow(row)}
                 >
                   <td>
-                    <TimeCell value={row.sampleApplication.firstObservedAt} />
+                    <TimeCell
+                      value={row.sampleApplication.appliedAt}
+                      marker={sampleAppliedAtMarker(row.sampleApplication.appliedAtBasis)}
+                    />
                   </td>
                   <td>
                     <EntityIdentity
@@ -1379,11 +1385,24 @@ function AffiliateWorkbenchMessageList({
   );
 }
 
-function TimeCell({ value }: { value: string }) {
+function TimeCell({ value, marker }: { value: string; marker?: SampleAppliedAtMarker | null }) {
+  const { t } = useTranslation();
   return (
     <div className="affiliate-workbench-cell-time">
       <strong>{formatLocalizedTime(value, panelI18n.language)}</strong>
-      <span>{formatLocalizedMonthDay(value, panelI18n.language)}</span>
+      <span>
+        {formatLocalizedMonthDay(value, panelI18n.language)}
+        {marker ? (
+          <span
+            className="affiliate-workbench-cell-time-basis"
+            title={t(marker.hintKey)}
+            aria-label={t(marker.hintKey)}
+            tabIndex={0}
+          >
+            {t(marker.labelKey)}
+          </span>
+        ) : null}
+      </span>
     </div>
   );
 }

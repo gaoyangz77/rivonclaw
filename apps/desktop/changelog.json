@@ -8,7 +8,8 @@
       "Campaigns: new Campaigns are named after their products, a product-code variable for the name template, a seller WhatsApp field and a \"vertical Creators only\" option",
       "BD settings: a per-shop daily outreach limit, a cap on a BD's Creator-list size, and an option to exclude other BDs' Creators from a Creator list",
       "The sample list shows each application's source Campaign and can filter by source BD",
-      "Channels: name channel accounts and contacts, and assign contacts to people or leave them unassigned"
+      "Channels: name channel accounts and contacts, and assign contacts to people or leave them unassigned",
+      "The workbench's application time now shows when the Creator applied on TikTok, marked when it is estimated or first seen by us"
     ],
     "zh": [
       "面板整体换上更简洁的新外观，页面加载和启动更快",
@@ -16,7 +17,8 @@
       "推广计划：新建计划按商品命名，命名模板支持商品编号，新增卖家 WhatsApp 字段和「只找垂类达人」选项",
       "BD 设置：可按店铺设置每日触达上限、限制 BD 达人名单的人数，并可在达人名单中排除其他 BD 的达人",
       "样品列表显示申样来源推广计划，并可按来源 BD 筛选",
-      "渠道：可以给渠道账号和联系人命名，把联系人分配给具体的人或保持未分配"
+      "渠道：可以给渠道账号和联系人命名，把联系人分配给具体的人或保持未分配",
+      "工作台的申请时间改为达人在 TikTok 上申请的时间，推算或首次发现的时间会单独标注"
     ]
   },
   {
