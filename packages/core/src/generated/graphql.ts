@@ -13965,6 +13965,8 @@ export interface Mutation {
   exchangeBrowserToDesktopLoginCode: AuthPayload;
   /** Exchange a native Google authorization code without exposing the client secret */
   exchangeDesktopGoogleCode: Scalars["String"]["output"];
+  /** Make shops follow the account default of a group (INHERIT), whatever their current mode; an APPEND shop loses its addition. Unlike alignShopSettingSources this CHANGES shop values: each shop receives the default's value. shopIds names the shops (every id must be a shop of the account, or nothing changes); omit it for every connected shop. The first 25 shops are written before returning, the rest in the background; safe to repeat. Refusals carry extensions.code: SHOP_SETTING_DEFAULT_REQUIRED, SHOP_SETTING_SHOP_NOT_FOUND. */
+  followShopSettingDefault: ShopSettingDefaults;
   /** Generate or retrieve a cached proxy URL for an external image/video URL. Requires login. */
   genOrGetCachedProxyUrl: MediaCachedProxy;
   /**
@@ -14970,6 +14972,11 @@ export interface MutationExchangeBrowserToDesktopLoginCodeArgs {
 
 export interface MutationExchangeDesktopGoogleCodeArgs {
   input: DesktopGoogleCodeExchangeInput;
+}
+
+export interface MutationFollowShopSettingDefaultArgs {
+  group: ShopSettingGroup;
+  shopIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
 }
 
 export interface MutationGenOrGetCachedProxyUrlArgs {
