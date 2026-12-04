@@ -2,7 +2,9 @@
  * Which sidebar groups a person has collapsed, remembered in this browser only. Storing the
  * collapsed ones (not the expanded ones) keeps a group that is new to the sidebar, or to this
  * person's role, expanded at first. Blocked or unavailable storage (a private window) leaves the
- * sidebar on its default and nothing is remembered; that is the one place a failure is tolerated.
+ * sidebar on its default and nothing is remembered. So does a stored value this code cannot read
+ * (edited by hand, written by another version): browser storage is outside the app's control, and a
+ * convenience must never keep the whole shell from rendering.
  */
 const KEY_PREFIX = "tkc.panel.sidebar.collapsedGroups.";
 
@@ -18,7 +20,12 @@ export function readCollapsedSidebarGroups(userId: string | null): readonly stri
     return [];
   }
   if (!raw) return [];
-  const parsed: unknown = JSON.parse(raw);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return [];
+  }
   return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
 }
 
