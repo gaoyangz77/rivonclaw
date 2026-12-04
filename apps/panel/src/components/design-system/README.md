@@ -598,3 +598,26 @@ specified.
 ### Human reply translation
 
 Customer-service and Affiliate composers share `MessageTranslationPreview` and `useMessageTranslation`: a secondary Translate & send action prepares an editable preview using Desktop's default model. Only explicit confirmation invokes the existing delivery path; cancellation preserves the original draft and attachments. Language decisions live in volatile Panel MST memory and are isolated by account, conversation and reply route. Only already-loaded inbound text is used; no history or Performance query is added. See `apps/desktop/src/messaging/README.md` for the local API and cache policy.
+
+### 6.10 Segmented meter
+
+`TkSegmentedMeter` shows one allowance spent in a few named parts (credits by category). The bar is
+one SVG whose segments are `rect`s sized by attributes, so it carries no inline style; colours live
+in `styles/meter.css` and come from the categorical series `1` (accent), `2` (AI teal) and `3`
+(neutral). The bar is a `role="meter"` with `aria-valuetext` supplied by the caller (its children
+are presentational to assistive technology), and a legend beside it repeats every segment's label
+and value as text, so colour never carries a part alone.
+
+- `total` is what the whole bar stands for; if the segments add up to more, the bar scales to them
+  instead of overflowing.
+- `state` is `normal`, `warning` or `danger`: it outlines the bar and never replaces the words
+  (pair it with a `TkAlert` that says what to do).
+- Values are formatted by the caller, in the product language.
+
+### 6.11 Plan row
+
+`TkPlanRow` is a row of a plan or pricing table inside `TkTableFrame`; the frame still owns cell
+geometry. `state="current"` tints the row a step stronger than the hover tint, adds an accent edge
+and sets `aria-current="true"`; `state="unavailable"` quiets the row's text. A state is never told
+by paint alone: the row also says it in a cell (a `TkBadge` for the current plan, a note for an
+unavailable level).
