@@ -7,7 +7,7 @@ import { cronsSteps } from "./crons.js";
 import { extrasSteps } from "./extras.js";
 import { usageSteps } from "./usage.js";
 import { settingsSteps } from "./settings.js";
-import { accountSteps } from "./account.js";
+import { accountSteps, accountMembersSteps } from "./account.js";
 import { billingSteps } from "./billing.js";
 import { ecommerceSteps } from "./ecommerce.js";
 import { adsManagementSteps } from "./adsManagement.js";
@@ -70,6 +70,7 @@ const stepRegistry: Record<string, TutorialStep[]> = {
   "/account/usage": usageSteps,
   "/account/billing": billingSteps,
   "/account/profile": accountSteps,
+  "/account/members": accountMembersSteps,
   "/account/settings": settingsSteps,
 };
 
@@ -103,9 +104,8 @@ export function getStepsForRoute(
   const desktopPage = DESKTOP_PAGE_STEPS[route];
   if (desktopPage && !hostSupports(desktopPage)) return [];
   let steps = stepRegistry[route] ?? [];
-  if (!isOwner && route === "/account/profile") {
-    steps = steps.filter((step) => !["account-members", "account-roles"].includes(step.id ?? ""));
-  }
+  // Only an owner sees the page's content; anyone else gets its owner-only notice.
+  if (!isOwner && route === "/account/members") return [];
   if (businessDeveloperOnly && route === "/commerce/affiliate/analytics") {
     steps = ecommerceAffiliateAnalyticsBdSteps;
   }

@@ -14,7 +14,6 @@ import { SurfacePresetModal } from "./components/SurfacePresetModal.js";
 import { RunProfilesSection } from "./components/RunProfilesSection.js";
 import { RunProfileFormModal } from "./components/RunProfileFormModal.js";
 import { RunProfilePresetModal } from "./components/RunProfilePresetModal.js";
-import { SubAccountsSection } from "./components/SubAccountsSection.js";
 import { AccountPreferencesSection } from "./components/AccountPreferencesSection.js";
 import { TkPageFrame, TkPageHeader, TkPanel } from "../../components/design-system/index.js";
 
@@ -129,9 +128,6 @@ export const AccountPage = observer(function AccountPage({
 
       {/* ── AI language and time zone (members read the owner's values) ── */}
       <AccountPreferencesSection />
-
-      {/* ── Sub-accounts (owner only) ── */}
-      {user.isOwner && <SubAccountsSection />}
 
       {/* ── Surfaces ── */}
       <SurfacesSection

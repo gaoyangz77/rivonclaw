@@ -116,8 +116,13 @@ describe("tutorial step registry", () => {
     expect(agent.find((step) => step.id === "affiliate-attention-filters")?.bodyKey).toBe(
       "tutorial.ecommerceAffiliateAttention.bdFiltersBody",
     );
+    expect(getStepsForRoute("/account/members", options)).toEqual([]);
+    expect(getStepsForRoute("/account/members").map((step) => step.id)).toEqual([
+      "account-members",
+      "account-roles",
+    ]);
     expect(
-      getStepsForRoute("/account/profile", options).some(
+      getStepsForRoute("/account/profile").some(
         (step) => step.id === "account-members" || step.id === "account-roles",
       ),
     ).toBe(false);
