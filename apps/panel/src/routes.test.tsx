@@ -105,7 +105,7 @@ describe("data pages (ADR-140)", () => {
     }
   });
 
-  it("reports the telemetry name and tutorial path of the former page on screen", () => {
+  it("reports the telemetry name of the former page on screen", () => {
     expect(shownPagePath("/commerce/customer-service/performance", {})).toBe(
       "/commerce/customer-service/performance",
     );

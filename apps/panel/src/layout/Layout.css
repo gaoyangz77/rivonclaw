@@ -27,8 +27,8 @@
    is set imperatively on the door: 0 = down, 1 = rolled all the way up. */
 .layout-door--rolling {
   position: relative;
-  /* One above the office stage (10010), which itself sits above the tutorial
-     layer (10000) - a screensaver a coach mark can poke through is not one. */
+  /* One above the office stage (10010), which itself sits above every
+     other layer of the Panel - a screensaver nothing can poke through. */
   z-index: 10011;
   background: var(--color-bg-page);
   /* The door does not slide away, it folds: pinned at its top edge and

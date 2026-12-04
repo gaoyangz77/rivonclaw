@@ -220,19 +220,6 @@ const en = {
       generic: "Something went wrong. Please try again.",
     },
   },
-  tutorial: {
-    customerServiceRules: {
-      welcomeTitle: "Customer Service rules",
-      welcomeBody:
-        "Set the rules the AI follows once for the whole account. Shops follow them, and you only manage the shops that differ.",
-      accountTitle: "Account setting",
-      accountBody:
-        "Write the business prompt here, or start from a shop you have already tuned. Shops with an identical prompt follow it automatically.",
-      exceptionsTitle: "Shops with exceptions",
-      exceptionsBody:
-        "Shops that use their own prompt or add to the account setting are listed here. Change a shop to follow, add to, or use its own.",
-    },
-  },
 };
 
 type ShopSettingTranslations = typeof en;
@@ -446,18 +433,6 @@ const zh: ShopSettingTranslations = {
       SHOP_SETTING_APPEND_NOT_SUPPORTED: "这项设置不支持追加，请选择其他方式。",
       SHOP_SETTING_SHOP_NOT_FOUND: "所选店铺中有的已不存在，请刷新页面后重新选择。",
       generic: "操作没有成功，请稍后再试。",
-    },
-  },
-  tutorial: {
-    customerServiceRules: {
-      welcomeTitle: "客服规则",
-      welcomeBody:
-        "在这里为整个账号统一设置 AI 遵循的规则。店铺直接沿用，你只需管理与账号设置不同的店铺。",
-      accountTitle: "账号设置",
-      accountBody: "在这里写业务提示词，或者从一家已经调好的店铺开始；提示词完全相同的店铺会自动沿用。",
-      exceptionsTitle: "有例外的店铺",
-      exceptionsBody:
-        "使用自己的提示词，或在账号设置后面追加内容的店铺会列在这里。你可以把某家店铺改成沿用、追加或使用自己的。",
     },
   },
 };
@@ -676,19 +651,6 @@ const de: ShopSettingTranslations = {
       generic: "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
     },
   },
-  tutorial: {
-    customerServiceRules: {
-      welcomeTitle: "Regeln für den Kundenservice",
-      welcomeBody:
-        "Legen Sie die Regeln der KI einmal für das ganze Konto fest. Die Shops folgen ihnen, und Sie verwalten nur die Shops, die abweichen.",
-      accountTitle: "Kontoeinstellung",
-      accountBody:
-        "Schreiben Sie hier den Geschäftsprompt oder starten Sie mit einem bereits optimierten Shop. Shops mit identischem Prompt folgen automatisch.",
-      exceptionsTitle: "Shops mit Ausnahmen",
-      exceptionsBody:
-        "Hier stehen Shops, die ihren eigenen Prompt verwenden oder etwas an die Kontoeinstellung anhängen. Stellen Sie einen Shop auf Folgen, Anhängen oder Eigenen um.",
-    },
-  },
 };
 
 const es: ShopSettingTranslations = {
@@ -902,19 +864,6 @@ const es: ShopSettingTranslations = {
       SHOP_SETTING_APPEND_NOT_SUPPORTED: "Esta configuración no admite añadidos. Elige otra opción.",
       SHOP_SETTING_SHOP_NOT_FOUND: "Una de las tiendas seleccionadas ya no existe. Recarga la página y vuelve a seleccionar.",
       generic: "Algo salió mal. Inténtalo de nuevo.",
-    },
-  },
-  tutorial: {
-    customerServiceRules: {
-      welcomeTitle: "Reglas de atención al cliente",
-      welcomeBody:
-        "Define una sola vez las reglas que sigue la IA para toda la cuenta. Las tiendas las siguen y tú solo gestionas las que son distintas.",
-      accountTitle: "Configuración de la cuenta",
-      accountBody:
-        "Escribe aquí el prompt de negocio o parte de una tienda que ya hayas ajustado. Las tiendas con un prompt idéntico lo siguen automáticamente.",
-      exceptionsTitle: "Tiendas con excepciones",
-      exceptionsBody:
-        "Aquí aparecen las tiendas que usan su propio prompt o añaden texto a la configuración de la cuenta. Cambia una tienda para que siga, añada o use el suyo.",
     },
   },
 };
@@ -1135,19 +1084,6 @@ const fr: ShopSettingTranslations = {
       generic: "Une erreur s'est produite. Veuillez réessayer.",
     },
   },
-  tutorial: {
-    customerServiceRules: {
-      welcomeTitle: "Règles du service client",
-      welcomeBody:
-        "Définissez une seule fois les règles que l'IA suit pour tout le compte. Les boutiques les suivent et vous ne gérez que celles qui diffèrent.",
-      accountTitle: "Paramètre du compte",
-      accountBody:
-        "Rédigez ici le prompt métier, ou partez d'une boutique déjà bien réglée. Les boutiques au prompt identique le suivent automatiquement.",
-      exceptionsTitle: "Boutiques avec exceptions",
-      exceptionsBody:
-        "Les boutiques qui utilisent leur propre prompt ou ajoutent du texte au paramètre du compte sont listées ici. Faites-leur suivre, ajouter ou utiliser le leur.",
-    },
-  },
 };
 
 const id: ShopSettingTranslations = {
@@ -1361,19 +1297,6 @@ const id: ShopSettingTranslations = {
       SHOP_SETTING_APPEND_NOT_SUPPORTED: "Pengaturan ini tidak dapat ditambahi. Pilih opsi lain.",
       SHOP_SETTING_SHOP_NOT_FOUND: "Salah satu toko yang dipilih sudah tidak ada. Muat ulang halaman lalu pilih lagi.",
       generic: "Terjadi kesalahan. Silakan coba lagi.",
-    },
-  },
-  tutorial: {
-    customerServiceRules: {
-      welcomeTitle: "Aturan layanan pelanggan",
-      welcomeBody:
-        "Atur sekali aturan yang diikuti AI untuk seluruh akun. Toko mengikutinya, dan Anda hanya mengelola toko yang berbeda.",
-      accountTitle: "Pengaturan akun",
-      accountBody:
-        "Tulis prompt bisnis di sini, atau mulai dari toko yang sudah Anda sempurnakan. Toko dengan prompt yang sama persis mengikutinya otomatis.",
-      exceptionsTitle: "Toko dengan pengecualian",
-      exceptionsBody:
-        "Toko yang memakai prompt sendiri atau menambahkan teks ke pengaturan akun tercantum di sini. Ubah sebuah toko agar mengikuti, menambahkan, atau memakai miliknya sendiri.",
     },
   },
 };
@@ -1593,19 +1516,6 @@ const it: ShopSettingTranslations = {
       generic: "Qualcosa è andato storto. Riprova.",
     },
   },
-  tutorial: {
-    customerServiceRules: {
-      welcomeTitle: "Regole del servizio clienti",
-      welcomeBody:
-        "Imposta una sola volta le regole che l'IA segue per l'intero account. I negozi le seguono e tu gestisci solo quelli che si differenziano.",
-      accountTitle: "Impostazione dell'account",
-      accountBody:
-        "Scrivi qui il prompt aziendale oppure parti da un negozio che hai già messo a punto. I negozi con un prompt identico lo seguono automaticamente.",
-      exceptionsTitle: "Negozi con eccezioni",
-      exceptionsBody:
-        "Qui compaiono i negozi che usano il proprio prompt o aggiungono testo all'impostazione dell'account. Cambia un negozio perché segua, aggiunga o usi il proprio.",
-    },
-  },
 };
 
 const th: ShopSettingTranslations = {
@@ -1818,19 +1728,6 @@ const th: ShopSettingTranslations = {
       SHOP_SETTING_APPEND_NOT_SUPPORTED: "การตั้งค่านี้ต่อท้ายไม่ได้ โปรดเลือกตัวเลือกอื่น",
       SHOP_SETTING_SHOP_NOT_FOUND: "ร้านค้าที่เลือกไว้บางร้านไม่มีอยู่แล้ว โปรดโหลดหน้าใหม่แล้วเลือกอีกครั้ง",
       generic: "เกิดข้อผิดพลาด โปรดลองอีกครั้ง",
-    },
-  },
-  tutorial: {
-    customerServiceRules: {
-      welcomeTitle: "กฎการบริการลูกค้า",
-      welcomeBody:
-        "ตั้งกฎที่ AI ปฏิบัติตามครั้งเดียวสำหรับทั้งบัญชี ร้านค้าจะใช้ตาม และคุณจัดการเฉพาะร้านที่แตกต่าง",
-      accountTitle: "การตั้งค่าบัญชี",
-      accountBody:
-        "เขียนพรอมต์ธุรกิจที่นี่ หรือเริ่มจากร้านที่ปรับไว้ดีแล้ว ร้านที่มีพรอมต์เหมือนกันทุกตัวอักษรจะใช้ตามโดยอัตโนมัติ",
-      exceptionsTitle: "ร้านค้าที่มีข้อยกเว้น",
-      exceptionsBody:
-        "ร้านที่ใช้พรอมต์ของตัวเองหรือต่อท้ายการตั้งค่าบัญชีจะแสดงที่นี่ เปลี่ยนร้านให้ใช้ตาม ต่อท้าย หรือใช้ของตัวเองได้",
     },
   },
 };

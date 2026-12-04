@@ -33,7 +33,6 @@ import {
 } from "../lib/sidebar-counts.js";
 import { OfficeShutter } from "../components/office/OfficeShutter.js";
 import { useOfficeShutter } from "../components/office/useOfficeShutter.js";
-import { useTutorial } from "../tutorial/TutorialProvider.js";
 import { useMediaQuery } from "../hooks/useMediaQuery.js";
 
 /** Below this width the sidebar is a drawer opened from a top bar. Layout.css uses the same width. */
@@ -127,8 +126,7 @@ export const Layout = observer(function Layout({
     };
   }, []);
 
-  const { isPlaying: tutorialPlaying } = useTutorial();
-  const shutter = useOfficeShutter(tutorialPlaying);
+  const shutter = useOfficeShutter();
 
   const navRoutes = selectSidebarRoutes(
     ROUTES,

@@ -22,7 +22,6 @@ const SHARED_LAYERS = new Set([
   "components",
   "providers",
   "layout",
-  "tutorial",
   "i18n",
   "hooks",
   "host",

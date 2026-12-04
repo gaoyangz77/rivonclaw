@@ -27,7 +27,7 @@ export interface DataPageSection {
   id: string;
   /** What the page header says while this section shows (the former page's own subtitle). */
   description: string;
-  /** Attributes of the header while this section shows: the tutorial finds it by its id as before. */
+  /** Attributes of the header while this section shows: recording and end-to-end tests find it by its id as before. */
   headerProps: { "data-tutorial-id": string };
   /** Attributes of the tab row while this section shows. */
   tabsProps?: { "data-tutorial-id": string };

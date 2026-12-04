@@ -7,19 +7,6 @@
 export const AFTER_SALE_TRANSLATIONS = {
   en: {
     nav: { customerServiceAfterSales: "After-sale review" },
-    tutorial: {
-      ecommerceAfterSale: {
-        welcomeTitle: "After-sale review",
-        welcomeBody:
-          "Every cancellation, refund, return and replacement request from all your shops lands here. The default view shows what is waiting for your decision.",
-        filtersTitle: "Filters",
-        filtersBody:
-          "Switch between To review and All, pick the shops, and in All narrow by date, type, status or seller action.",
-        tableTitle: "Requests",
-        tableBody:
-          "Rows with a platform deadline come first, earliest first, with the time left. Open a row to read the details and the buyer's evidence, then approve or reject.",
-      },
-    },
     ecommerce: {
       afterSale: {
         pageTitle: "After-sale review",
@@ -246,19 +233,6 @@ export const AFTER_SALE_TRANSLATIONS = {
   },
   zh: {
     nav: { customerServiceAfterSales: "售后审核" },
-    tutorial: {
-      ecommerceAfterSale: {
-        welcomeTitle: "售后审核",
-        welcomeBody:
-          "所有店铺的取消、退款、退货退款和换货申请都汇总在这里。默认视图展示等待你处理的申请。",
-        filtersTitle: "筛选",
-        filtersBody:
-          "在“待审核”和“全部”之间切换，选择店铺；在“全部”中还可按日期、类型、状态或卖家操作缩小范围。",
-        tableTitle: "申请列表",
-        tableBody:
-          "有平台截止时间的申请排在前面，最早到期的在最前，并显示剩余时间。点开一行可查看详情和买家提供的凭证，然后同意或拒绝。",
-      },
-    },
     ecommerce: {
       afterSale: {
         pageTitle: "售后审核",
@@ -484,19 +458,6 @@ export const AFTER_SALE_TRANSLATIONS = {
   },
   de: {
     nav: { customerServiceAfterSales: "Reklamationsprüfung" },
-    tutorial: {
-      ecommerceAfterSale: {
-        welcomeTitle: "Reklamationsprüfung",
-        welcomeBody:
-          "Alle Stornierungs-, Erstattungs-, Rückgabe- und Ersatzanfragen Ihrer Shops erscheinen hier. Die Standardansicht zeigt, was auf Ihre Entscheidung wartet.",
-        filtersTitle: "Filter",
-        filtersBody:
-          "Wechseln Sie zwischen Zu prüfen und Alle, wählen Sie Shops und grenzen Sie in Alle nach Datum, Typ, Status oder Aktion des Verkäufers ein.",
-        tableTitle: "Anfragen",
-        tableBody:
-          "Zeilen mit Plattformfrist stehen zuerst, die früheste oben, mit der verbleibenden Zeit. Öffnen Sie eine Zeile, um Details und Belege des Käufers zu sehen, und genehmigen oder lehnen Sie dann ab.",
-      },
-    },
     ecommerce: {
       afterSale: {
         pageTitle: "Reklamationsprüfung",
@@ -725,19 +686,6 @@ export const AFTER_SALE_TRANSLATIONS = {
   },
   es: {
     nav: { customerServiceAfterSales: "Revisión posventa" },
-    tutorial: {
-      ecommerceAfterSale: {
-        welcomeTitle: "Revisión posventa",
-        welcomeBody:
-          "Aquí llegan todas las solicitudes de cancelación, reembolso, devolución y sustitución de tus tiendas. La vista predeterminada muestra lo que espera tu decisión.",
-        filtersTitle: "Filtros",
-        filtersBody:
-          "Cambia entre Por revisar y Todas, elige las tiendas y, en Todas, acota por fecha, tipo, estado o acción del vendedor.",
-        tableTitle: "Solicitudes",
-        tableBody:
-          "Las filas con plazo de la plataforma van primero, la más próxima arriba, con el tiempo restante. Abre una fila para ver los detalles y las pruebas del comprador, y luego aprueba o rechaza.",
-      },
-    },
     ecommerce: {
       afterSale: {
         pageTitle: "Revisión posventa",
@@ -964,19 +912,6 @@ export const AFTER_SALE_TRANSLATIONS = {
   },
   fr: {
     nav: { customerServiceAfterSales: "Examen des demandes SAV" },
-    tutorial: {
-      ecommerceAfterSale: {
-        welcomeTitle: "Examen des demandes SAV",
-        welcomeBody:
-          "Toutes les demandes d'annulation, de remboursement, de retour et de remplacement de vos boutiques arrivent ici. La vue par défaut montre ce qui attend votre décision.",
-        filtersTitle: "Filtres",
-        filtersBody:
-          "Passez de À examiner à Toutes, choisissez les boutiques et, dans Toutes, affinez par date, type, statut ou action du vendeur.",
-        tableTitle: "Demandes",
-        tableBody:
-          "Les lignes avec une échéance de la plateforme viennent en premier, la plus proche en haut, avec le temps restant. Ouvrez une ligne pour lire les détails et les preuves de l'acheteur, puis approuvez ou refusez.",
-      },
-    },
     ecommerce: {
       afterSale: {
         pageTitle: "Examen des demandes SAV",
@@ -1203,19 +1138,6 @@ export const AFTER_SALE_TRANSLATIONS = {
   },
   id: {
     nav: { customerServiceAfterSales: "Tinjauan purna jual" },
-    tutorial: {
-      ecommerceAfterSale: {
-        welcomeTitle: "Tinjauan purna jual",
-        welcomeBody:
-          "Semua permintaan pembatalan, pengembalian dana, retur, dan penggantian dari semua toko Anda masuk ke sini. Tampilan bawaan menunjukkan yang menunggu keputusan Anda.",
-        filtersTitle: "Filter",
-        filtersBody:
-          "Beralih antara Perlu ditinjau dan Semua, pilih toko, dan di Semua persempit menurut tanggal, jenis, status, atau tindakan penjual.",
-        tableTitle: "Permintaan",
-        tableBody:
-          "Baris dengan batas waktu platform tampil lebih dulu, yang paling awal di atas, beserta sisa waktunya. Buka baris untuk melihat detail dan bukti pembeli, lalu setujui atau tolak.",
-      },
-    },
     ecommerce: {
       afterSale: {
         pageTitle: "Tinjauan purna jual",
@@ -1442,19 +1364,6 @@ export const AFTER_SALE_TRANSLATIONS = {
   },
   it: {
     nav: { customerServiceAfterSales: "Revisione post-vendita" },
-    tutorial: {
-      ecommerceAfterSale: {
-        welcomeTitle: "Revisione post-vendita",
-        welcomeBody:
-          "Tutte le richieste di annullamento, rimborso, reso e sostituzione dei tuoi negozi arrivano qui. La vista predefinita mostra ciò che attende la tua decisione.",
-        filtersTitle: "Filtri",
-        filtersBody:
-          "Passa tra Da rivedere e Tutte, scegli i negozi e, in Tutte, restringi per data, tipo, stato o azione del venditore.",
-        tableTitle: "Richieste",
-        tableBody:
-          "Le righe con scadenza della piattaforma vengono per prime, la più vicina in alto, con il tempo rimasto. Apri una riga per leggere i dettagli e le prove dell'acquirente, poi approva o rifiuta.",
-      },
-    },
     ecommerce: {
       afterSale: {
         pageTitle: "Revisione post-vendita",
@@ -1681,19 +1590,6 @@ export const AFTER_SALE_TRANSLATIONS = {
   },
   th: {
     nav: { customerServiceAfterSales: "ตรวจสอบหลังการขาย" },
-    tutorial: {
-      ecommerceAfterSale: {
-        welcomeTitle: "ตรวจสอบหลังการขาย",
-        welcomeBody:
-          "คำขอยกเลิก คืนเงิน คืนสินค้า และเปลี่ยนสินค้าจากทุกร้านค้าจะมารวมกันที่นี่ มุมมองเริ่มต้นแสดงรายการที่รอการตัดสินใจจากคุณ",
-        filtersTitle: "ตัวกรอง",
-        filtersBody:
-          "สลับระหว่างรอตรวจสอบและทั้งหมด เลือกร้านค้า และในมุมมองทั้งหมดสามารถกรองตามวันที่ ประเภท สถานะ หรือการดำเนินการของผู้ขาย",
-        tableTitle: "รายการคำขอ",
-        tableBody:
-          "แถวที่มีกำหนดของแพลตฟอร์มจะอยู่ก่อน โดยรายการที่ครบกำหนดเร็วที่สุดอยู่บนสุด พร้อมเวลาที่เหลือ เปิดแถวเพื่อดูรายละเอียดและหลักฐานของผู้ซื้อ แล้วอนุมัติหรือปฏิเสธ",
-      },
-    },
     ecommerce: {
       afterSale: {
         pageTitle: "ตรวจสอบหลังการขาย",

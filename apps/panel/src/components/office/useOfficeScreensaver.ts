@@ -21,15 +21,14 @@ export type OfficeScreensaver = {
  * set while idle, or closing a manually opened office would arm a latch that
  * nothing ever clears.
  */
-export function useOfficeScreensaver(paused = false): OfficeScreensaver {
+export function useOfficeScreensaver(): OfficeScreensaver {
   const idle = useSystemIdle();
   const [manual, setManual] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    if (paused && idle) setDismissed(true);
-    else if (!idle) setDismissed(false);
-  }, [idle, paused]);
+    if (!idle) setDismissed(false);
+  }, [idle]);
 
   const open = useCallback(() => {
     setManual(true);
@@ -48,5 +47,5 @@ export function useOfficeScreensaver(paused = false): OfficeScreensaver {
     setDismissed(idle);
   }, [idle]);
 
-  return { active: !paused && (manual || (idle && !dismissed)), open, close };
+  return { active: (manual || (idle && !dismissed)), open, close };
 }

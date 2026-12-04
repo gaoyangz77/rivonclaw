@@ -47,10 +47,6 @@ import { CUSTOMER_SERVICE_MESSAGE_TRANSLATION_TRANSLATIONS } from "../customer-s
 import { CUSTOMER_SERVICE_CONVERSATION_TAB_TRANSLATIONS } from "../customer-service-conversation-tab-translations.js";
 import { AFTER_SALE_TRANSLATIONS } from "../after-sale-translations.js";
 import { BAD_REVIEW_TRANSLATIONS } from "../bad-review-translations.js";
-import { TUTORIAL_SEPTEMBER_TRANSLATIONS } from "../tutorial-september-translations.js";
-import { TUTORIAL_WORKBENCHES_TRANSLATIONS } from "../tutorial-workbenches-translations.js";
-import { TUTORIAL_OCTOBER_TRANSLATIONS } from "../tutorial-october-translations.js";
-import { novemberTutorialTranslations } from "../tutorial-november-translations.js";
 import { ONBOARDING_ENTRY_TRANSLATIONS } from "../onboarding-entry-translations.js";
 import { ONBOARDING_AFFILIATE_TRANSLATIONS } from "../onboarding-affiliate-translations.js";
 import { ONBOARDING_CS_TRANSLATIONS } from "../onboarding-cs-translations.js";
@@ -145,16 +141,12 @@ export function applyPostBaseOptionOverlays(
     AFFILIATE_SETTING_GROUP_TRANSLATIONS[code],
     DATA_PAGE_TRANSLATIONS[code],
     COPILOT_PLAN_TRANSLATIONS[code],
-    TUTORIAL_SEPTEMBER_TRANSLATIONS[code],
-    TUTORIAL_WORKBENCHES_TRANSLATIONS[code],
-    TUTORIAL_OCTOBER_TRANSLATIONS[code],
-    novemberTutorialTranslations(code),
     ONBOARDING_ENTRY_TRANSLATIONS[code],
     ONBOARDING_AFFILIATE_TRANSLATIONS[code],
     ONBOARDING_CS_TRANSLATIONS[code],
     ONBOARDING_MODULES_TRANSLATIONS[code],
     ONBOARDING_ASSISTANT_TRANSLATIONS[code],
-    // Last: it replaces the tutorial copy written for the five-tab Team page.
+    // Last: it replaces the copy written for the five-tab Team page.
     AFFILIATE_STRUCTURE_TRANSLATIONS[code],
   );
 }

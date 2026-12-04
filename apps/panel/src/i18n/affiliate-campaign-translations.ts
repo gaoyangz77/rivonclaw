@@ -1383,32 +1383,6 @@ const zh = {
   },
 };
 
-const enTutorial = {
-  welcomeTitle: "Creator campaign operations",
-  welcomeBody:
-    "Create and operate deterministic TikTok creator acquisition loops from one workspace.",
-  windowTitle: "A protected local sending window",
-  windowBody:
-    "First messages are paced from 08:00 to 22:00 in the shop timezone and never fall back to another channel.",
-  funnelTitle: "Follow today's funnel",
-  funnelBody:
-    "Track marketplace discovery, strict event-time scoring, selection, confirmed delivery, and creator replies.",
-  statesTitle: "Inspect every creator decision",
-  statesBody:
-    "Each creator keeps a deduplicated state and decision reason for audit, retries, and campaign attribution.",
-};
-
-const zhTutorial = {
-  welcomeTitle: "达人定邀计划运营",
-  welcomeBody: "在一个工作台中创建并管理确定性的 TikTok 达人主动获客循环。",
-  windowTitle: "受保护的当地发送窗口",
-  windowBody: "首信仅在店铺当地 08:00–22:00 均匀发送，且不会降级到其他渠道。",
-  funnelTitle: "查看今日漏斗",
-  funnelBody: "跟踪达人广场发现、严格的事件时间评分、选中、确认投递和达人回复。",
-  statesTitle: "检查每一位达人的决策",
-  statesBody: "每位达人都有去重后的状态和决策原因，支持审计、重试与定邀计划归因。",
-};
-
 const operationalCopy = {
   de: {
     messageProductNameTooLong:
@@ -3369,7 +3343,6 @@ function locale(
 type AffiliateCampaignTranslationResource = {
   nav: { affiliateCampaigns: string };
   ecommerce: { affiliateCampaign: typeof en };
-  tutorial: { ecommerceAffiliateCampaign: typeof enTutorial };
 };
 
 export const AFFILIATE_CAMPAIGN_TRANSLATIONS: Record<
@@ -3379,16 +3352,13 @@ export const AFFILIATE_CAMPAIGN_TRANSLATIONS: Record<
   en: {
     nav: { affiliateCampaigns: "Creator campaigns" },
     ecommerce: { affiliateCampaign: en },
-    tutorial: { ecommerceAffiliateCampaign: enTutorial },
   },
   zh: {
     nav: { affiliateCampaigns: "定邀计划" },
     ecommerce: { affiliateCampaign: zh },
-    tutorial: { ecommerceAffiliateCampaign: zhTutorial },
   },
   de: {
     nav: { affiliateCampaigns: "Creator-Kampagnen" },
-    tutorial: { ecommerceAffiliateCampaign: enTutorial },
     ecommerce: {
       affiliateCampaign: locale(
         "Creator-Kampagnen",
@@ -3433,7 +3403,6 @@ export const AFFILIATE_CAMPAIGN_TRANSLATIONS: Record<
   },
   es: {
     nav: { affiliateCampaigns: "Campañas de creators" },
-    tutorial: { ecommerceAffiliateCampaign: enTutorial },
     ecommerce: {
       affiliateCampaign: locale(
         "Campañas de creators",
@@ -3478,7 +3447,6 @@ export const AFFILIATE_CAMPAIGN_TRANSLATIONS: Record<
   },
   fr: {
     nav: { affiliateCampaigns: "Campagnes créateurs" },
-    tutorial: { ecommerceAffiliateCampaign: enTutorial },
     ecommerce: {
       affiliateCampaign: locale(
         "Campagnes créateurs",
@@ -3523,7 +3491,6 @@ export const AFFILIATE_CAMPAIGN_TRANSLATIONS: Record<
   },
   id: {
     nav: { affiliateCampaigns: "Kampanye kreator" },
-    tutorial: { ecommerceAffiliateCampaign: enTutorial },
     ecommerce: {
       affiliateCampaign: locale(
         "Kampanye kreator",
@@ -3568,7 +3535,6 @@ export const AFFILIATE_CAMPAIGN_TRANSLATIONS: Record<
   },
   it: {
     nav: { affiliateCampaigns: "Campagne creator" },
-    tutorial: { ecommerceAffiliateCampaign: enTutorial },
     ecommerce: {
       affiliateCampaign: locale(
         "Campagne creator",
@@ -3613,7 +3579,6 @@ export const AFFILIATE_CAMPAIGN_TRANSLATIONS: Record<
   },
   th: {
     nav: { affiliateCampaigns: "แคมเปญครีเอเตอร์" },
-    tutorial: { ecommerceAffiliateCampaign: enTutorial },
     ecommerce: {
       affiliateCampaign: locale(
         "แคมเปญครีเอเตอร์",

@@ -86,7 +86,6 @@
     "pages/stt/SttPage.css": 13,
     "pages/tiktok-shops/TikTokShopsPage.css": 32,
     "pages/welcome/WelcomePage.css": 66,
-    "providers/GraphQLLoading.css": 4,
-    "tutorial/Tutorial.css": 42
+    "providers/GraphQLLoading.css": 4
   }
 }

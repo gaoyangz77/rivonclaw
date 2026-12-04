@@ -406,30 +406,6 @@ const englishAnalytics = {
   },
 } as const;
 
-const englishTutorial = {
-  welcomeTitle: "Three cohorts, three time axes",
-  welcomeBody:
-    "The Overview follows one journey in three stages. Each stage states the cohort date it is counted against, because those dates are not interchangeable.",
-  scopeTitle: "Choose the business scope",
-  scopeBody:
-    "Pick authorized shops and a 30 / 60 / 90 day cohort window. The portfolio counts on the right are current values and do not move with the window.",
-  reachoutTitle: "Reachout, counted on the invitation date",
-  reachoutBody:
-    "Response rates are plotted per horizon because raw response counts are gated on invitation maturity. Trailing cohorts are drawn in grey while their responses are still arriving.",
-  approvalTitle: "Sample approval, counted on the application date",
-  approvalBody:
-    "Every application resolves into approved, merchant-rejected, ignored, overdue on our side, or still in flight. The overdue share is ours to fix.",
-  postApprovalTitle: "Post-approval performance, measured in units",
-  postApprovalBody:
-    "Units never go missing, so this stage uses units rather than GMV. Beside them it sets the free samples shipped on a day against the affiliate units sold that same day, with the trailing 7-day ratio of the two on the right axis.",
-  exploreTitle: "Compose a contract-safe query",
-  exploreBody:
-    "Choose one contract, metrics, dimensions and filters. Unsupported physical Aggregate combinations are disabled before you run.",
-  resultsTitle: "Drill without changing semantics",
-  resultsBody:
-    "Charts and tables use the same rows. Click an entity to add a filter; rates are always recomputed from total numerator and denominator.",
-} as const;
-
 const CUSTOM_SHOP_SCOPE: Record<string, string> = {
   zh: "自定义店铺范围",
   de: "Benutzerdefinierter Shop-Bereich",
@@ -440,7 +416,7 @@ const CUSTOM_SHOP_SCOPE: Record<string, string> = {
   th: "ขอบเขตร้านค้าแบบกำหนดเอง",
 };
 
-function resource(code: string, analytics: TranslationTree, tutorial: TranslationTree) {
+function resource(code: string, analytics: TranslationTree) {
   const localizedCustomScope = CUSTOM_SHOP_SCOPE[code];
   return {
     ecommerce: {
@@ -451,12 +427,11 @@ function resource(code: string, analytics: TranslationTree, tutorial: Translatio
           : analytics,
       ),
     },
-    tutorial: { ecommerceAffiliateAnalytics: merge(englishTutorial, tutorial) },
   };
 }
 
 export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
-  en: resource("en", {}, {}),
+  en: resource("en", {}),
   zh: resource(
     "zh",
     {
@@ -824,28 +799,6 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
         rateTooltip: "由 {{numerator}} / {{denominator}} 推导；行级 Rate 绝不做平均。",
       },
     },
-    {
-      welcomeTitle: "三段队列，三条时间轴",
-      welcomeBody:
-        "概览把同一条经营链路拆成三段，每段都写明自己按哪个队列日期统计——这三个日期不能互换。",
-      scopeTitle: "选择业务范围",
-      scopeBody:
-        "选择授权店铺和 30 / 60 / 90 天的队列时间窗。右侧的存量计数是当前值，不随时间窗变化。",
-      reachoutTitle: "定邀触达：按定邀日统计",
-      reachoutBody:
-        "回应按各时长的回应率呈现，因为原始回应数受定邀成熟度限制。末尾队列以灰色绘制，表示回应仍在到达。",
-      approvalTitle: "申样通过：按申请日统计",
-      approvalBody:
-        "每个申请最终落到已通过、商家拒绝、已忽略、我方超时或仍在处理中。超时的那部分是我们自己要解决的。",
-      postApprovalTitle: "通过后表现：以件数计量",
-      postApprovalBody:
-        "件数不会缺失，因此这一段用件数而非 GMV。旁边把当天寄出的免费样品与当天联盟渠道卖出的件数放在一起，右轴给出两者的滚动 7 天比值。",
-      exploreTitle: "组合符合合同的查询",
-      exploreBody:
-        "一次选择一套合同、指标、维度和筛选；不受物理 Aggregate 支持的组合会在运行前禁用。",
-      resultsTitle: "不改变语义地钻取",
-      resultsBody: "图表和表格共用查询结果；点击实体即可筛选，Rate 始终用总分子和总分母重算。",
-    },
   ),
   de: resource(
     "de",
@@ -990,28 +943,6 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
         filters: "Dimensionsfilter",
         resultTable: "Ergebnistabelle",
       },
-    },
-    {
-      welcomeTitle: "Drei Kohorten, drei Zeitachsen",
-      welcomeBody:
-        "Die Übersicht zeigt einen Ablauf in drei Stufen; jede nennt das Kohortendatum, gegen das sie zählt.",
-      scopeTitle: "Geschäftsbereich wählen",
-      scopeBody:
-        "Autorisierte Shops und ein Fenster von 30 / 60 / 90 Tagen wählen; die Bestandszahlen bleiben davon unberührt.",
-      reachoutTitle: "Reachout nach Einladungsdatum",
-      reachoutBody:
-        "Nur Raten sind über Zeithorizonte vergleichbar; junge Kohorten erscheinen grau, solange Antworten eintreffen.",
-      approvalTitle: "Sample-Freigabe nach Antragsdatum",
-      approvalBody:
-        "Jeder Antrag endet als freigegeben, abgelehnt, ignoriert, überfällig auf unserer Seite oder noch offen.",
-      postApprovalTitle: "Nach der Freigabe, gemessen in Einheiten",
-      postApprovalBody:
-        "Einheiten fehlen nie, deshalb ersetzen sie hier den GMV; daneben stehen die an einem Tag versandten Gratismuster den am selben Tag verkauften Affiliate-Einheiten gegenüber, mit dem gleitenden 7-Tage-Verhältnis auf der rechten Achse.",
-      exploreTitle: "Vertragssichere Abfrage erstellen",
-      exploreBody: "Nicht unterstützte Aggregate-Kombinationen werden vor dem Start deaktiviert.",
-      resultsTitle: "Mit stabiler Semantik aufschlüsseln",
-      resultsBody:
-        "Diagramm und Tabelle nutzen dieselben Zeilen; Raten werden aus Gesamtzähler und -nenner berechnet.",
     },
   ),
   es: resource(
@@ -1158,28 +1089,6 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
         resultTable: "Tabla de resultados",
       },
     },
-    {
-      welcomeTitle: "Tres cohortes, tres ejes temporales",
-      welcomeBody:
-        "El resumen sigue un mismo recorrido en tres etapas; cada una declara la fecha de cohorte con la que cuenta.",
-      scopeTitle: "Elige el alcance",
-      scopeBody:
-        "Selecciona tiendas autorizadas y una ventana de 30 / 60 / 90 días; los recuentos de cartera no cambian con ella.",
-      reachoutTitle: "Contacto, por fecha de invitación",
-      reachoutBody:
-        "Solo las tasas son comparables entre horizontes; las cohortes recientes se dibujan en gris mientras llegan respuestas.",
-      approvalTitle: "Aprobación, por fecha de solicitud",
-      approvalBody:
-        "Cada solicitud acaba aprobada, rechazada por el comerciante, ignorada, vencida por nuestra parte o aún en curso.",
-      postApprovalTitle: "Tras la aprobación, medido en unidades",
-      postApprovalBody:
-        "Las unidades nunca faltan, por eso sustituyen al GMV; junto a ellas se comparan las muestras gratuitas enviadas un día con las unidades de afiliados vendidas ese mismo día, con la razón móvil de 7 días en el eje derecho.",
-      exploreTitle: "Compón una consulta segura",
-      exploreBody: "Las combinaciones Aggregate no admitidas se desactivan antes de ejecutar.",
-      resultsTitle: "Profundiza sin cambiar la semántica",
-      resultsBody:
-        "Gráfico y tabla comparten filas; las tasas se recalculan con numerador y denominador totales.",
-    },
   ),
   fr: resource(
     "fr",
@@ -1324,29 +1233,6 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
         filters: "Filtres de dimension",
         resultTable: "Tableau de résultats",
       },
-    },
-    {
-      welcomeTitle: "Trois cohortes, trois axes temporels",
-      welcomeBody:
-        "La vue d’ensemble suit un même parcours en trois étapes ; chacune annonce la date de cohorte qu’elle utilise.",
-      scopeTitle: "Choisir le périmètre",
-      scopeBody:
-        "Sélectionnez des boutiques autorisées et une fenêtre de 30 / 60 / 90 jours ; les compteurs de portefeuille n’en dépendent pas.",
-      reachoutTitle: "Prise de contact, à la date d’invitation",
-      reachoutBody:
-        "Seuls les taux se comparent entre horizons ; les cohortes récentes restent grises tant que les réponses arrivent.",
-      approvalTitle: "Validation, à la date de demande",
-      approvalBody:
-        "Chaque demande finit validée, refusée par le marchand, ignorée, en retard de notre côté ou encore en cours.",
-      postApprovalTitle: "Après validation, mesuré en unités",
-      postApprovalBody:
-        "Les unités ne manquent jamais ; elles remplacent donc le GMV, et à côté les échantillons gratuits expédiés un jour sont comparés aux unités Affiliate vendues le même jour, avec le rapport glissant sur 7 jours sur l’axe de droite.",
-      exploreTitle: "Composer une requête conforme",
-      exploreBody:
-        "Les combinaisons Aggregate non prises en charge sont désactivées avant exécution.",
-      resultsTitle: "Explorer sans changer la sémantique",
-      resultsBody:
-        "Graphique et tableau partagent les lignes ; les taux sont recalculés depuis les totaux.",
     },
   ),
   id: resource(
@@ -1493,28 +1379,6 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
         resultTable: "Tabel hasil",
       },
     },
-    {
-      welcomeTitle: "Tiga kohor, tiga sumbu waktu",
-      welcomeBody:
-        "Ringkasan mengikuti satu alur dalam tiga tahap; tiap tahap menyebut tanggal kohor yang dipakainya.",
-      scopeTitle: "Pilih cakupan bisnis",
-      scopeBody:
-        "Pilih toko yang diizinkan dan jendela 30 / 60 / 90 hari; angka portofolio tidak ikut berubah.",
-      reachoutTitle: "Penjangkauan, per tanggal undangan",
-      reachoutBody:
-        "Hanya rate yang bisa dibandingkan antar horizon; kohor terbaru berwarna abu-abu selama respons masih masuk.",
-      approvalTitle: "Persetujuan, per tanggal pengajuan",
-      approvalBody:
-        "Setiap pengajuan berakhir disetujui, ditolak penjual, diabaikan, terlambat di pihak kami, atau masih berjalan.",
-      postApprovalTitle: "Setelah disetujui, diukur dalam unit",
-      postApprovalBody:
-        "Unit tidak pernah hilang sehingga menggantikan GMV; di sampingnya sampel gratis yang dikirim pada suatu hari dibandingkan dengan unit affiliate yang terjual pada hari yang sama, dengan rasio bergulir 7 hari pada sumbu kanan.",
-      exploreTitle: "Susun kueri yang aman",
-      exploreBody: "Kombinasi Aggregate yang tidak didukung dinonaktifkan sebelum dijalankan.",
-      resultsTitle: "Telusuri tanpa mengubah semantik",
-      resultsBody:
-        "Grafik dan tabel memakai baris yang sama; rate dihitung dari total pembilang dan penyebut.",
-    },
   ),
   it: resource(
     "it",
@@ -1660,28 +1524,6 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
         resultTable: "Tabella risultati",
       },
     },
-    {
-      welcomeTitle: "Tre coorti, tre assi temporali",
-      welcomeBody:
-        "La panoramica segue un unico percorso in tre fasi; ogni fase dichiara la data di coorte con cui conta.",
-      scopeTitle: "Scegli l’ambito",
-      scopeBody:
-        "Seleziona i negozi autorizzati e una finestra di 30 / 60 / 90 giorni; i conteggi di portafoglio non cambiano.",
-      reachoutTitle: "Contatto, alla data dell’invito",
-      reachoutBody:
-        "Solo i tassi sono confrontabili tra orizzonti; le coorti recenti restano grigie finché arrivano risposte.",
-      approvalTitle: "Approvazione, alla data della richiesta",
-      approvalBody:
-        "Ogni richiesta finisce approvata, rifiutata dal merchant, ignorata, scaduta da parte nostra o ancora in corso.",
-      postApprovalTitle: "Dopo l’approvazione, misurato in unità",
-      postApprovalBody:
-        "Le unità non mancano mai e sostituiscono il GMV; accanto, i campioni gratuiti spediti in un giorno vengono confrontati con le unità Affiliate vendute lo stesso giorno, con il rapporto mobile a 7 giorni sull’asse destro.",
-      exploreTitle: "Componi una query sicura",
-      exploreBody:
-        "Le combinazioni Aggregate non supportate vengono disabilitate prima dell’esecuzione.",
-      resultsTitle: "Approfondisci senza cambiare semantica",
-      resultsBody: "Grafico e tabella condividono le righe; i tassi sono ricalcolati dai totali.",
-    },
   ),
   th: resource(
     "th",
@@ -1824,23 +1666,6 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
         filters: "ตัวกรองมิติ",
         resultTable: "ตารางผลลัพธ์",
       },
-    },
-    {
-      welcomeTitle: "สามคอฮอร์ต สามแกนเวลา",
-      welcomeBody: "ภาพรวมติดตามเส้นทางเดียวกันในสามช่วง แต่ละช่วงระบุวันที่คอฮอร์ตที่ใช้นับ",
-      scopeTitle: "เลือกขอบเขตธุรกิจ",
-      scopeBody: "เลือกร้านที่ได้รับอนุญาตและช่วง 30 / 60 / 90 วัน ตัวเลขพอร์ตทางขวาไม่เปลี่ยนตามช่วงเวลา",
-      reachoutTitle: "การเชิญ นับตามวันที่เชิญ",
-      reachoutBody: "เทียบข้ามช่วงเวลาได้เฉพาะอัตราเท่านั้น คอฮอร์ตล่าสุดจะเป็นสีเทาระหว่างที่การตอบกลับยังทยอยเข้ามา",
-      approvalTitle: "การอนุมัติ นับตามวันที่ยื่นคำขอ",
-      approvalBody: "ทุกคำขอจะจบลงที่อนุมัติ ผู้ขายปฏิเสธ เพิกเฉย เกินกำหนดฝั่งเรา หรือยังดำเนินการอยู่",
-      postApprovalTitle: "หลังอนุมัติ วัดเป็นจำนวนชิ้น",
-      postApprovalBody:
-        "จำนวนชิ้นไม่เคยขาดหาย จึงใช้แทน GMV และข้างกันจะเทียบตัวอย่างฟรีที่ส่งออกในแต่ละวันกับจำนวนชิ้นที่ช่อง Affiliate ขายได้ในวันเดียวกัน พร้อมอัตราส่วนเฉลี่ยย้อนหลัง 7 วันบนแกนขวา",
-      exploreTitle: "สร้างคำค้นที่ตรงตามสัญญา",
-      exploreBody: "ระบบจะปิดชุด Aggregate ที่ไม่รองรับก่อนสั่งรัน",
-      resultsTitle: "เจาะลึกโดยไม่เปลี่ยนความหมาย",
-      resultsBody: "กราฟและตารางใช้ข้อมูลเดียวกัน และคำนวณอัตราจากตัวตั้งกับตัวหารรวม",
     },
   ),
 } as const;

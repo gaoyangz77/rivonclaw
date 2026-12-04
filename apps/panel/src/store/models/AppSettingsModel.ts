@@ -116,11 +116,6 @@ export const AppSettingsModel = AppSettingsModelBase.actions(() => ({
     invalidateCache("settings");
   }),
 
-  setTutorialEnabled: flow(function* (enabled: boolean) {
-    yield getHost().settings.update({ tutorial_enabled: enabled ? "true" : "false" });
-    invalidateCache("settings");
-  }),
-
   setChatExamplesCollapsed: flow(function* (collapsed: boolean) {
     yield getHost().settings.update({ chat_examples_collapsed: collapsed ? "1" : "0" });
     invalidateCache("settings");

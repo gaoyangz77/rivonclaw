@@ -11,7 +11,6 @@ import { DependenciesSection } from "./DependenciesSection.js";
 import { DiagnosticsSection } from "./DiagnosticsSection.js";
 import { StateDirectorySection } from "./StateDirectorySection.js";
 import { TelemetrySection } from "./TelemetrySection.js";
-import { TutorialSection } from "./TutorialSection.js";
 
 interface DesktopSettingsSectionsProps {
   toggles: ReturnType<typeof useAppSettingsToggles>;
@@ -40,11 +39,6 @@ export const DesktopSettingsSections = observer(function DesktopSettingsSections
         settingsReady={toggles.settingsReady}
         handleAccentColorChange={appearance.handleAccentColorChange}
         handleTogglePrivacyMode={toggles.handleTogglePrivacyMode}
-      />
-
-      <TutorialSection
-        tutorialEnabled={appearance.tutorialEnabled}
-        handleToggleTutorial={appearance.handleToggleTutorial}
       />
 
       <AutoLaunchSection

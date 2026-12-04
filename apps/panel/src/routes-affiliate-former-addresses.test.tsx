@@ -109,7 +109,7 @@ describe("platform collaborations as a tab of the creators page", () => {
     }
   });
 
-  it("reports the former page on screen to telemetry and the tutorial", () => {
+  it("reports the former page on screen to telemetry", () => {
     const creators = "/commerce/affiliate/creators";
     const history = "/commerce/affiliate/history";
     expect(shownPagePath(creators, {})).toBe(creators);

@@ -223,7 +223,7 @@ export interface RouteEntry {
   /**
    * Set when the page shows what used to be several pages as its own tabs (a "data" page). The
    * address names the tab in the `section` view parameter; this says which former page each tab
-   * replaces, so that page's telemetry name and tutorial keep applying to what is on screen.
+   * replaces, so that page's telemetry name keeps applying to what is on screen.
    */
   formerPages?: FormerPages;
   /** Render as a first-level disclosure instead of a direct navigation leaf. */
@@ -304,8 +304,8 @@ const AFFILIATE_CREATORS_PAGES = {
 
 /**
  * Platform collaborations used to be a page of their own and are now the third tab of the creators
- * page. The tab is named by the `view` parameter, and the former page's telemetry name and tutorial
- * still describe what is on screen (see `FormerPages`).
+ * page. The tab is named by the `view` parameter, and the former page's telemetry name
+ * still describes what is on screen (see `FormerPages`).
  */
 const CREATORS_FORMER_PAGES: FormerPages = {
   param: "view",
@@ -858,7 +858,7 @@ export const ROUTE_MAP = new Map(ROUTES.map((r) => [r.path, r]));
 
 /**
  * The path of the former page a route's view shows: the route's own path, except for a data page,
- * whose tab names the page it replaced. That page's telemetry name and tutorial still describe what
+ * whose tab names the page it replaced. That page's telemetry name still describes what
  * is on screen, so usage numbers stay comparable across the merge.
  */
 export function shownPagePath(path: string, view: Readonly<Record<string, string>>): string {

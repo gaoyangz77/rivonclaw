@@ -10,8 +10,7 @@ import {
   type ActiveAnnouncement,
   type ActiveAnnouncementAction,
 } from "./components/modals/AnnouncementModal.js";
-import { TutorialProvider, TutorialBubble, TutorialOverlay } from "./tutorial/index.js";
-import { RecordingHighlightLayer } from "./tutorial/components/RecordingHighlightLayer.js";
+import { RecordingHighlightLayer } from "./components/recording/RecordingHighlightLayer.js";
 import {
   fetchSettings,
   fetchChangelog,
@@ -689,11 +688,7 @@ export const App = observer(function App() {
   }
 
   return (
-    <TutorialProvider
-      currentPath={shownPagePath(currentPath, activeTab.view)}
-      activeTabId={workspace.activeTabId}
-      workspaceTabsEnabled={workspaceTabsEnabled}
-    >
+    <>
       <Layout
         currentPath={currentPath}
         onNavigate={navigate}
@@ -855,9 +850,7 @@ export const App = observer(function App() {
           onAction={handleAnnouncementAction}
         />
       </Layout>
-      <TutorialOverlay />
-      <TutorialBubble />
       <RecordingHighlightLayer />
-    </TutorialProvider>
+    </>
   );
 });

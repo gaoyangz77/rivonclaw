@@ -257,7 +257,7 @@ code {
   letter-spacing: 0.01em;
 }
 
-/* Recording-only tutorial highlights, controlled by Playwright during video takes. */
+/* Recording-only highlights, controlled by Playwright during video takes (see RecordingHighlightLayer). */
 .recording-highlight-layer {
   position: fixed;
   inset: 0;

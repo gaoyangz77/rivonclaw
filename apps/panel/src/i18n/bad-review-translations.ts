@@ -7,22 +7,6 @@ export const BAD_REVIEW_TRANSLATIONS = {
     nav: {
       customerServiceBadReviews: "Bad-review follow-up",
     },
-    tutorial: {
-      ecommerceBadReview: {
-        welcomeTitle: "Bad-review management",
-        welcomeBody:
-          "Every bad review from all your shops lands here, with who is following it up and how far the AI has got.",
-        importTitle: "Excel import",
-        importBody:
-          "Only US local shops sync reviews through the API. For other sites, download the template, fill it in and import it here. The same workbook updates follow-up status.",
-        filtersTitle: "Filters",
-        filtersBody:
-          "Narrow by shop, rating, follow-up status, source or review date. The follow-up time filter finds reviews left open too long.",
-        tableTitle: "Reviews",
-        tableBody:
-          "Open a row for the details and history. In manual shops, Start follow-up turns AI off for that buyer until the review is finished.",
-      },
-    },
     ecommerce: {
       shopDrawer: {
         aiCS: {
@@ -248,21 +232,6 @@ export const BAD_REVIEW_TRANSLATIONS = {
     nav: {
       customerServiceBadReviews: "差评跟进",
     },
-    tutorial: {
-      ecommerceBadReview: {
-        welcomeTitle: "差评管理",
-        welcomeBody: "所有店铺的差评都在这里,能看到谁在跟进、AI 进行到哪一步。",
-        importTitle: "Excel 导入",
-        importBody:
-          "只有美国本土店能通过接口同步评价。其他站点请下载模板、填写后在这里导入。同一个表格也能更新跟进状态。",
-        filtersTitle: "筛选",
-        filtersBody:
-          "可按店铺、星级、跟进状态、来源或评价时间筛选。“跟进时长”能找出放了太久的差评。",
-        tableTitle: "差评列表",
-        tableBody:
-          "点开一行查看详情和记录。人工跟进的店铺点“开始跟进”后,该买家的 AI 会关闭,直到差评处理结束。",
-      },
-    },
     ecommerce: {
       shopDrawer: {
         aiCS: {
@@ -476,22 +445,6 @@ export const BAD_REVIEW_TRANSLATIONS = {
   de: {
     nav: {
       customerServiceBadReviews: "Nachverfolgung negativer Bewertungen",
-    },
-    tutorial: {
-      ecommerceBadReview: {
-        welcomeTitle: "Negative Bewertungen",
-        welcomeBody:
-          "Alle negativen Bewertungen deiner Shops landen hier, mit dem Stand der Nachverfolgung und dem Fortschritt der KI.",
-        importTitle: "Excel-Import",
-        importBody:
-          "Nur lokale US-Shops synchronisieren Bewertungen über die API. Für andere Märkte lade die Vorlage herunter, fülle sie aus und importiere sie hier. Dieselbe Datei aktualisiert auch den Status.",
-        filtersTitle: "Filter",
-        filtersBody:
-          "Filtere nach Shop, Sternen, Status, Quelle oder Bewertungsdatum. Der Dauer-Filter findet Bewertungen, die zu lange offen sind.",
-        tableTitle: "Bewertungen",
-        tableBody:
-          "Öffne eine Zeile für Details und Verlauf. In manuellen Shops schaltet „Nachverfolgung starten“ die KI für diesen Käufer aus, bis die Bewertung erledigt ist.",
-      },
     },
     ecommerce: {
       shopDrawer: {
@@ -721,22 +674,6 @@ export const BAD_REVIEW_TRANSLATIONS = {
     nav: {
       customerServiceBadReviews: "Seguimiento de reseñas negativas",
     },
-    tutorial: {
-      ecommerceBadReview: {
-        welcomeTitle: "Reseñas negativas",
-        welcomeBody:
-          "Aquí llegan todas las reseñas negativas de tus tiendas, con quién las sigue y hasta dónde ha llegado la IA.",
-        importTitle: "Importación de Excel",
-        importBody:
-          "Solo las tiendas locales de EE. UU. sincronizan reseñas por API. Para otros mercados, descarga la plantilla, rellénala e impórtala aquí. El mismo archivo actualiza el estado.",
-        filtersTitle: "Filtros",
-        filtersBody:
-          "Filtra por tienda, estrellas, estado, origen o fecha de reseña. El filtro de duración encuentra las reseñas abiertas demasiado tiempo.",
-        tableTitle: "Reseñas",
-        tableBody:
-          "Abre una fila para ver detalles e historial. En tiendas manuales, Iniciar seguimiento desactiva la IA para ese comprador hasta terminar la reseña.",
-      },
-    },
     ecommerce: {
       shopDrawer: {
         aiCS: {
@@ -962,22 +899,6 @@ export const BAD_REVIEW_TRANSLATIONS = {
   fr: {
     nav: {
       customerServiceBadReviews: "Suivi des avis négatifs",
-    },
-    tutorial: {
-      ecommerceBadReview: {
-        welcomeTitle: "Avis négatifs",
-        welcomeBody:
-          "Tous les avis négatifs de vos boutiques arrivent ici, avec le responsable du suivi et l'avancement de l'IA.",
-        importTitle: "Import Excel",
-        importBody:
-          "Seules les boutiques locales américaines synchronisent les avis par API. Pour les autres marchés, téléchargez le modèle, remplissez-le et importez-le ici. Le même fichier met à jour le statut.",
-        filtersTitle: "Filtres",
-        filtersBody:
-          "Filtrez par boutique, étoiles, statut, source ou date d'avis. Le filtre de durée retrouve les avis restés ouverts trop longtemps.",
-        tableTitle: "Avis",
-        tableBody:
-          "Ouvrez une ligne pour les détails et l'historique. Dans les boutiques manuelles, Démarrer le suivi coupe l'IA pour cet acheteur jusqu'à la fin de l'avis.",
-      },
     },
     ecommerce: {
       shopDrawer: {
@@ -1205,22 +1126,6 @@ export const BAD_REVIEW_TRANSLATIONS = {
   id: {
     nav: {
       customerServiceBadReviews: "Tindak lanjut ulasan buruk",
-    },
-    tutorial: {
-      ecommerceBadReview: {
-        welcomeTitle: "Ulasan buruk",
-        welcomeBody:
-          "Semua ulasan buruk dari toko Anda ada di sini, lengkap dengan siapa yang menindaklanjuti dan sejauh mana AI bekerja.",
-        importTitle: "Impor Excel",
-        importBody:
-          "Hanya toko lokal AS yang menyinkronkan ulasan lewat API. Untuk pasar lain, unduh templat, isi, lalu impor di sini. File yang sama juga memperbarui status.",
-        filtersTitle: "Filter",
-        filtersBody:
-          "Saring menurut toko, bintang, status, sumber, atau tanggal ulasan. Filter durasi menemukan ulasan yang terlalu lama terbuka.",
-        tableTitle: "Ulasan",
-        tableBody:
-          "Buka baris untuk detail dan riwayat. Di toko manual, Mulai tindak lanjut mematikan AI untuk pembeli itu sampai ulasan selesai.",
-      },
     },
     ecommerce: {
       shopDrawer: {
@@ -1450,22 +1355,6 @@ export const BAD_REVIEW_TRANSLATIONS = {
     nav: {
       customerServiceBadReviews: "Follow-up recensioni negative",
     },
-    tutorial: {
-      ecommerceBadReview: {
-        welcomeTitle: "Recensioni negative",
-        welcomeBody:
-          "Tutte le recensioni negative dei tuoi negozi arrivano qui, con chi le segue e a che punto è l'IA.",
-        importTitle: "Importazione Excel",
-        importBody:
-          "Solo i negozi locali USA sincronizzano le recensioni via API. Per gli altri mercati scarica il modello, compilalo e importalo qui. Lo stesso file aggiorna lo stato.",
-        filtersTitle: "Filtri",
-        filtersBody:
-          "Filtra per negozio, stelle, stato, origine o data. Il filtro di durata trova le recensioni rimaste aperte troppo a lungo.",
-        tableTitle: "Recensioni",
-        tableBody:
-          "Apri una riga per dettagli e cronologia. Nei negozi manuali, Avvia follow-up disattiva l'IA per quell'acquirente fino alla chiusura della recensione.",
-      },
-    },
     ecommerce: {
       shopDrawer: {
         aiCS: {
@@ -1690,20 +1579,6 @@ export const BAD_REVIEW_TRANSLATIONS = {
   th: {
     nav: {
       customerServiceBadReviews: "ติดตามรีวิวเชิงลบ",
-    },
-    tutorial: {
-      ecommerceBadReview: {
-        welcomeTitle: "จัดการรีวิวเชิงลบ",
-        welcomeBody: "รีวิวเชิงลบจากทุกร้านอยู่ที่นี่ พร้อมผู้ติดตามและความคืบหน้าของ AI",
-        importTitle: "นำเข้า Excel",
-        importBody:
-          "มีเฉพาะร้านในสหรัฐฯ ที่ซิงค์รีวิวผ่าน API ได้ ตลาดอื่นให้ดาวน์โหลดเทมเพลต กรอกข้อมูล แล้วนำเข้าที่นี่ ไฟล์เดียวกันอัปเดตสถานะได้ด้วย",
-        filtersTitle: "ตัวกรอง",
-        filtersBody: "กรองตามร้าน ดาว สถานะ แหล่งที่มา หรือวันที่รีวิว ตัวกรองระยะเวลาช่วยหารีวิวที่ค้างนานเกินไป",
-        tableTitle: "รีวิว",
-        tableBody:
-          "เปิดแถวเพื่อดูรายละเอียดและประวัติ ในร้านที่ติดตามโดยคน ปุ่มเริ่มติดตามจะปิด AI สำหรับผู้ซื้อรายนั้นจนกว่ารีวิวจะเสร็จสิ้น",
-      },
     },
     ecommerce: {
       shopDrawer: {

@@ -1,3 +1,11 @@
+/**
+ * Spotlight/ring overlay that Playwright drives during tutorial-video takes through
+ * `window.__RIVONCLAW_TUTORIAL_HIGHLIGHT__`. The API name is relied on by the `video/**` scripts.
+ *
+ * `data-tutorial-id` attributes across the Panel are recording and end-to-end test hooks, not
+ * targets of an in-app tutorial (there is none any more). The `video/**` recording manifests and
+ * `apps/desktop/e2e` select elements by their values, so do not rename them casually.
+ */
 import { useCallback, useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 

@@ -18,7 +18,7 @@ features need the same code, extract it to a shared layer:
 ## Shared Layer Boundary
 
 Shared layers (`api/`, `lib/`, `store/`, `components/`, `providers/`, `layout/`,
-`tutorial/`, `i18n/`, `hooks/`) must not import from `pages/`. Dependency
+`i18n/`, `hooks/`) must not import from `pages/`. Dependency
 direction is always: pages -> shared layers, never the reverse.
 
 ## Route Registry

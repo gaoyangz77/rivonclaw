@@ -58,8 +58,8 @@
 .office-stage {
   position: fixed;
   inset: 0;
-  /* Above the tutorial layer (10000), the highest thing the Panel otherwise
-     draws, and one below the door (`.layout-door--rolling`, 10011) that rolls
+  /* Above everything the Panel otherwise draws (modals, toasts, overlays),
+     and one below the door (`.layout-door--rolling`, 10011) that rolls
      up to reveal it. */
   z-index: 10010;
   background: var(--color-bg);

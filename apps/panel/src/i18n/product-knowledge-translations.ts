@@ -379,34 +379,6 @@ const zh = {
   },
 };
 
-const enTutorial = {
-  welcomeTitle: "A reusable product truth layer",
-  welcomeBody:
-    "Keep product instructions, approved answers, and creative references independent from any one shop listing.",
-  libraryTitle: "Knowledge library",
-  libraryBody:
-    "Use the table to scan internal product codes, status, content coverage, linked products, and freshness before opening a knowledge base.",
-  editorTitle: "Markdown knowledge editor",
-  editorBody:
-    "Edit and preview the three business-owned knowledge sections, then save them with revision protection.",
-  bindingsTitle: "Connect shop products",
-  bindingsBody:
-    "Discover products by each shop's Seller SKU and confirm their Product IDs. One internal product code then identifies the knowledge across shops.",
-};
-
-const zhTutorial = {
-  welcomeTitle: "可复用的产品事实层",
-  welcomeBody: "把使用说明、已确认问答和创作参考独立于任何单一店铺商品进行维护。",
-  libraryTitle: "产品知识库",
-  libraryBody:
-    "通过表格快速查看内部商品编号、状态、内容覆盖、已连接商品和更新时间，再进入知识详情。",
-  editorTitle: "Markdown 知识编辑器",
-  editorBody: "编辑并预览三个业务知识区块，通过 revision 保护后显式保存。",
-  bindingsTitle: "连接店铺商品",
-  bindingsBody:
-    "分别用各店铺的 Seller SKU 发现商品，确认属于这份知识的 Product ID；内部商品编号可跨店定位它们。",
-};
-
 function locale(overrides: Partial<typeof en>) {
   return { ...en, ...overrides };
 }
@@ -415,12 +387,10 @@ export const PRODUCT_KNOWLEDGE_TRANSLATIONS = {
   en: {
     nav: { productKnowledge: "Knowledge base" },
     ecommerce: { productKnowledge: en },
-    tutorial: { productKnowledge: enTutorial },
   },
   zh: {
     nav: { productKnowledge: "知识库" },
     ecommerce: { productKnowledge: zh },
-    tutorial: { productKnowledge: zhTutorial },
   },
   de: {
     nav: { productKnowledge: "Wissensdatenbank" },
@@ -457,7 +427,6 @@ export const PRODUCT_KNOWLEDGE_TRANSLATIONS = {
         },
       }),
     },
-    tutorial: { productKnowledge: enTutorial },
   },
   es: {
     nav: { productKnowledge: "Base de conocimiento" },
@@ -494,7 +463,6 @@ export const PRODUCT_KNOWLEDGE_TRANSLATIONS = {
         },
       }),
     },
-    tutorial: { productKnowledge: enTutorial },
   },
   fr: {
     nav: { productKnowledge: "Base de connaissances" },
@@ -531,7 +499,6 @@ export const PRODUCT_KNOWLEDGE_TRANSLATIONS = {
         },
       }),
     },
-    tutorial: { productKnowledge: enTutorial },
   },
   id: {
     nav: { productKnowledge: "Basis pengetahuan" },
@@ -568,7 +535,6 @@ export const PRODUCT_KNOWLEDGE_TRANSLATIONS = {
         },
       }),
     },
-    tutorial: { productKnowledge: enTutorial },
   },
   it: {
     nav: { productKnowledge: "Base di conoscenza" },
@@ -604,7 +570,6 @@ export const PRODUCT_KNOWLEDGE_TRANSLATIONS = {
         },
       }),
     },
-    tutorial: { productKnowledge: enTutorial },
   },
   th: {
     nav: { productKnowledge: "ฐานความรู้" },
@@ -639,6 +604,5 @@ export const PRODUCT_KNOWLEDGE_TRANSLATIONS = {
         },
       }),
     },
-    tutorial: { productKnowledge: enTutorial },
   },
 } as const;

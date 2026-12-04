@@ -3,8 +3,6 @@ import { LEGACY_I18N_BACKFILL } from "../legacy-backfill.js";
 import { RECENT_TRANSLATIONS } from "../recent-translations.js";
 import { WMS_CREDENTIAL_TRANSLATIONS } from "../wms-credential-translations.js";
 import { AFFILIATE_PERFORMANCE_FOLLOW_UP_TRANSLATIONS } from "../affiliate-performance-follow-up-translations.js";
-import { AFFILIATE_TUTORIAL_TRANSLATIONS } from "../affiliate-tutorial-translations.js";
-import { TUTORIAL_NEW_KEYS_EN } from "../tutorial-catchup-translations.js";
 import {
   applyAccountOverlays,
   applyMidAffiliateOverlays,
@@ -211,11 +209,6 @@ export function buildNonCoreOptionResource(
   merged = applyMidAffiliateOverlays(code, merged);
   merged = mergeTranslationResources(merged, AFFILIATE_PERFORMANCE_FOLLOW_UP_TRANSLATIONS[code]);
   merged = applyAccountOverlays(code, merged);
-  merged = mergeTranslationResources(
-    merged,
-    TUTORIAL_NEW_KEYS_EN,
-    AFFILIATE_TUTORIAL_TRANSLATIONS[code],
-  );
   return applyPostBaseOptionOverlays(code, merged);
 }
 

@@ -9,7 +9,7 @@ and honors reduced motion. It does not alter list data or pagination.
 The control portals into its actual scroll host, staying inside its page/modal
 DOM tree so hidden workspace tabs hide it and modal focus trapping includes it.
 A zero-height sticky rail inside modals avoids transformed/clipping ancestors;
-page controls use a fixed position above the tutorial bubble. Auto-overflow
+page controls use a fixed position above the page content. Auto-overflow
 wrappers without actual vertical overflow are skipped.
 
 Append-list inventory (2026-10-28):

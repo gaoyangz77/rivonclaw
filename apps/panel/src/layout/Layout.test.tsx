@@ -17,10 +17,6 @@ const storeState = vi.hoisted(() => ({
   refreshPlanStatus: vi.fn(() => Promise.resolve()),
 }));
 
-vi.mock("../tutorial/TutorialProvider.js", () => ({
-  useTutorial: () => ({ isPlaying: false }),
-}));
-
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => (key === "common.brandName" ? "TK Copilot" : key),
