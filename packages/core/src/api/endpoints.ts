@@ -73,6 +73,7 @@ const FIRST_PARTY_CN_HOST_BY_GLOBAL_HOST: Record<string, string> = {
   [DEFAULTS.domains.telemetry]: DEFAULTS.domains.telemetryCn,
   [DEFAULTS.domains.csRelay]: DEFAULTS.domains.csRelayCn,
   [DEFAULTS.domains.objectStorage]: DEFAULTS.domains.objectStorageCn,
+  [DEFAULTS.domains.objectStorageLegacy]: DEFAULTS.domains.objectStorageCn,
 };
 
 export function getCnRelayUrlForGlobalFirstPartyUrl(url: string | URL): string | null {

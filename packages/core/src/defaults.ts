@@ -137,7 +137,10 @@ export const DEFAULTS = {
     telemetryCn: "t.zhuazhuaai.cn",
     csRelay: "relay.rivonclaw.com",
     csRelayCn: "relay.zhuazhuaai.cn",
-    objectStorage: "minio.rivonclaw.com",
+    /** The host first-party objects are read from (public objects and signed URLs). */
+    objectStorage: "files.tkcopilot.com",
+    /** The host object URLs carried before 2026-12-04; it still serves the same objects. */
+    objectStorageLegacy: "minio.rivonclaw.com",
     objectStorageCn: "minio.zhuazhuaai.cn",
   },
 

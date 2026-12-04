@@ -48,6 +48,7 @@ function isFirstPartyObjectStorageUrl(sourceUrl: string): boolean {
     const parsed = new URL(sourceUrl);
     return (
       parsed.hostname === DEFAULTS.domains.objectStorage ||
+      parsed.hostname === DEFAULTS.domains.objectStorageLegacy ||
       parsed.hostname === DEFAULTS.domains.objectStorageCn
     );
   } catch {

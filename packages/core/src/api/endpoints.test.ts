@@ -66,7 +66,7 @@ describe("first-party domain routing", () => {
     expect(getCsRelayWsUrl()).toBe("wss://relay.rivonclaw.com/ws");
     expect(getCsRelayHttpUrl()).toBe("https://relay.rivonclaw.com");
     expect(getReleaseFeedUrl("zh")).toBe("https://www.rivonclaw.com/releases");
-    expect(getObjectStorageBaseUrl()).toBe("https://minio.rivonclaw.com");
+    expect(getObjectStorageBaseUrl()).toBe("https://files.tkcopilot.com");
   });
 
   it("switches all first-party service domains to the CN relay route", () => {

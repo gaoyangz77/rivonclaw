@@ -100,9 +100,10 @@ describe("RemoteMediaImage", () => {
     });
   });
 
-  it("renders first-party object-storage URLs directly without resolving again", () => {
-    const sourceUrl = "https://minio.rivonclaw.com/rivonclaw-assets/media-cache/2026-06/avatar.jpg";
-
+  it.each([
+    ["the files host", "https://files.tkcopilot.com/rivonclaw-assets/media-cache/2026-12/avatar.jpg"],
+    ["the host older URLs carry", "https://minio.rivonclaw.com/rivonclaw-assets/media-cache/2026-06/avatar.jpg"],
+  ])("renders a first-party object-storage URL on %s directly without resolving again", (_host, sourceUrl) => {
     render(<RemoteMediaImage alt="cached avatar" cachePolicy="force" sourceUrl={sourceUrl} />);
 
     expect(screen.getByAltText("cached avatar").getAttribute("src")).toBe(sourceUrl);
