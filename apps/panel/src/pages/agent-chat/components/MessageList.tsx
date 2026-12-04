@@ -18,6 +18,7 @@ import { useAgentChatController, useAgentChatStore } from "../AgentChatProvider.
 import type { IChatStore } from "../store/agent-chat-store.js";
 import { ChannelEmptyState } from "./ChannelBadge.js";
 import { FileCard } from "./FileCard.js";
+import { workspaceFileFromHref } from "../agent-chat-links.js";
 
 type Message = IChatStore["messages"][number];
 
@@ -87,7 +88,15 @@ const MessageRow = observer(function MessageRow({ message, toolDisplay, onPrevie
       <div className={`agent-chat-bubble agent-chat-bubble-assistant${status === "RUNNING" ? " agent-chat-streaming" : ""}`}>
         {text && (
           <div className="agent-chat-markdown">
-            <MarkdownMessage text={text} />
+            <MarkdownMessage
+              text={text}
+              onLinkClick={(href, event) => {
+                const file = workspaceFileFromHref(href);
+                if (!file) return;
+                event.preventDefault();
+                onDownload(file.path, file.name);
+              }}
+            />
           </div>
         )}
         {fileCards}

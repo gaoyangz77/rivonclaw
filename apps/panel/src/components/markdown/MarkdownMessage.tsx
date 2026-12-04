@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactElement, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type MouseEvent, type ReactElement, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -38,9 +38,43 @@ const mdComponents = {
   },
 };
 
-export function MarkdownMessage({ text }: { text: string }) {
+export type MarkdownLinkClick = (href: string, event: MouseEvent<HTMLAnchorElement>) => void;
+
+export interface MarkdownMessageProps {
+  text: string;
+  /** Lets a page take over a link click (it may call `event.preventDefault()`). Absent: links behave as before. */
+  onLinkClick?: MarkdownLinkClick;
+}
+
+export function MarkdownMessage({ text, onLinkClick }: MarkdownMessageProps) {
+  // The latest handler is read through a ref so the component map keeps one identity while the
+  // handler is re-created on every render; a new identity would remount the whole message.
+  const onLinkClickRef = useRef(onLinkClick);
+  onLinkClickRef.current = onLinkClick;
+  const takesLinks = onLinkClick !== undefined;
+  const components = useMemo(
+    () =>
+      takesLinks
+        ? {
+            ...mdComponents,
+            a: ({ href, children }: { href?: string; children?: ReactNode }) => (
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(event) => {
+                  if (href !== undefined) onLinkClickRef.current?.(href, event);
+                }}
+              >
+                {children}
+              </a>
+            ),
+          }
+        : mdComponents,
+    [takesLinks],
+  );
   return (
-    <ReactMarkdown remarkPlugins={mdRemarkPlugins} components={mdComponents}>
+    <ReactMarkdown remarkPlugins={mdRemarkPlugins} components={components}>
       {text}
     </ReactMarkdown>
   );

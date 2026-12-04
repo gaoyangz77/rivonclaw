@@ -303,12 +303,16 @@
 .agent-chat-files {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--tk-v1-space-2);
   margin-top: var(--tk-v1-space-2);
 }
 
+/* A row is as wide as its name, size and buttons need, like a message bubble; it never outgrows the
+   conversation, and a name too long for the line is cut with an ellipsis. */
 .agent-chat-file {
   display: flex;
+  max-width: min(100%, 560px);
   align-items: center;
   flex-wrap: wrap;
   gap: var(--tk-v1-space-2);
@@ -320,8 +324,9 @@
 }
 
 .agent-chat-file-name {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

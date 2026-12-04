@@ -141,6 +141,50 @@ describe("AgentChatPage", () => {
     await waitFor(() => expect(screen.queryByRole("button", { name: "Stop" })).toBeNull());
   });
 
+  describe("links to the AI's temporary files", () => {
+    const reply = (text: string): Partial<AgentChatApi> => ({
+      history: vi.fn(async () => ({ messages: [message("r0:2", "r0", "ASSISTANT", text)], hasMore: false, nextBefore: null, activeRun: null })),
+    });
+
+    it("downloads the file a relative link names instead of navigating to it", async () => {
+      const { api } = await mountPage(reply("[报表：库存.xlsx](outputs/%E5%BA%93%E5%AD%98.xlsx)"));
+      const link = await screen.findByRole("link", { name: "报表：库存.xlsx" });
+      const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+      await act(async () => {
+        link.dispatchEvent(click);
+      });
+      expect(click.defaultPrevented).toBe(true);
+      await waitFor(() => expect(api.downloadUrl).toHaveBeenCalledWith("outputs/库存.xlsx"));
+    });
+
+    it("leaves a web link to the browser", async () => {
+      const { api } = await mountPage(reply("[docs](https://example.com/a)"));
+      const link = await screen.findByRole("link", { name: "docs" });
+      const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+      await act(async () => {
+        link.dispatchEvent(click);
+      });
+      expect(click.defaultPrevented).toBe(false);
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(api.downloadUrl).not.toHaveBeenCalled();
+    });
+
+    it("tells the person when the Backend refuses the path", async () => {
+      const { api, store } = await mountPage({
+        ...reply("[x](../secret.xlsx)"),
+        downloadUrl: vi.fn(async (path: string) => {
+          throw new WorkspaceFileUnavailableError(path);
+        }),
+      });
+      const link = await screen.findByRole("link", { name: "x" });
+      await act(async () => {
+        link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+      });
+      await waitFor(() => expect(store.error).toBe("fileUnavailable"));
+      expect(api.downloadUrl).toHaveBeenCalledWith("../secret.xlsx");
+    });
+  });
+
   describe("chat display preferences", () => {
     const FILE = { path: "outputs/stock.xlsx", name: "stock.xlsx", sizeBytes: 2048, contentType: "application/octet-stream" };
 
