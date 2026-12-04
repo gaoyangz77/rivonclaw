@@ -143,7 +143,7 @@ async function reachStepTwo() {
   });
   fireEvent.change(screen.getByLabelText("计划名称"), { target: { value: "My list" } });
   fireEvent.click(screen.getByRole("button", { name: "抓取商品" }));
-  await screen.findByText("已验证商品快照");
+  await screen.findByText("已验证的商品信息");
   fireEvent.click(screen.getByRole("button", { name: "继续" }));
   await screen.findByText("定义每日运行边界");
 }
@@ -211,7 +211,7 @@ describe("reach protected Creators (ADR-121)", () => {
     chooseCreatorListStrategy();
     const checkbox = (await screen.findByLabelText(CHECKBOX)) as HTMLInputElement;
     expect(checkbox.checked).toBe(false);
-    expect(screen.getByText(/保护名单里的达人通常不会收到任何定邀计划的触达/)).toBeTruthy();
+    expect(screen.getByText(/不勾选时，保护名单里的达人不会收到任何定邀计划的联系/)).toBeTruthy();
     fireEvent.click(checkbox);
     expect(checkbox.checked).toBe(true);
 

@@ -11,15 +11,15 @@ const en = {
   retry: "Retry",
   notSetUpTitle: "Your Affiliate access is not set up yet",
   notSetUpDescription:
-    "Your account can open Affiliate, but no team lead or region admin profile is linked to it yet. Ask your admin to set it up on the Team page.",
+    "Your account can open the creator section, but no team lead or region admin profile is linked to it yet. Ask your admin to set it up in Team management.",
   unavailableTitle: "This page is not available for your role",
   unavailableDescription:
-    "This page needs the View business status permission. Ask your admin to enable it on the Team page. You can still work from the Creator list.",
+    "This page needs the View business status permission. Ask your admin to enable it in Team management. You can still work from the creator list.",
   allMyTeam: "All of my team",
   creatorViewOnly:
     "You can view this Creator but not change it. Messages, reviews and edits need the Operate permission for this Creator, or belong to the owning BD or a supervisor.",
   escalationReadOnly:
-    "Answering the Agent needs the Operate permission, or belongs to the owning BD or a supervisor. You can read the question here.",
+    "Answering the AI needs the Operate permission, or you must be the owning BD or a supervisor. You can read the question here.",
   assignBd: "Assign BD",
   changeBd: "Change BD",
   allocateTitle: "Assign a business developer",
@@ -35,11 +35,11 @@ const en = {
   creatorOutsideRegionScope:
     "None of this Creator's shops is in your region scope, so only an admin can change who owns it.",
   noticeCreatorsOnly:
-    "Your profile can open the Creator list only. Ask your admin on the Team page for View business status, Operate business status or Allocate Creators.",
+    "Your profile can open the creator list only. Ask your admin in Team management for View business status, Operate business status or Allocate creators.",
   noticeView:
     "You can view the work of the teams and shops you cover. Changes are not enabled for your profile.",
   noticeViewOperate:
-    "You can view and operate the work of the teams and shops you cover: review samples, message Creators and decide proposals.",
+    "You can view and operate the work of the teams and shops you cover: review samples, message creators and decide on AI actions.",
   noticeAllocate:
     "You can assign, reassign or release the Creators you cover. Viewing and operating their work is not enabled for your profile.",
   noticeViewAllocate:
@@ -68,15 +68,15 @@ const zh: Copy = {
   retry: "重试",
   notSetUpTitle: "你的达人业务权限尚未设置",
   notSetUpDescription:
-    "你的账号可以进入达人业务，但还没有关联组长或站点管理员档案。请联系管理员在团队页面完成设置。",
+    "你的账号可以进入达人业务，但还没有关联组长或站点管理员档案。请联系管理员在团队管理页完成设置。",
   unavailableTitle: "你的角色无法打开此页面",
   unavailableDescription:
-    "此页面需要“查看业务状态”权限。请联系管理员在团队页面开启；你仍可在达人列表中工作。",
+    "此页面需要“查看业务状态”权限。请联系管理员在团队管理页开启；你仍可在达人列表中工作。",
   allMyTeam: "我的整个团队",
   creatorViewOnly:
     "你可以查看该达人，但不能修改。发消息、审核和编辑需要对该达人的“操作业务状态”权限，或由所属 BD 或主管负责。",
   escalationReadOnly:
-    "回复 Agent 需要“操作业务状态”权限，或由所属 BD 或主管负责。你可以在此查看问题。",
+    "回复 AI 需要“操作业务状态”权限，或由所属 BD 或主管负责。你可以在此查看问题。",
   assignBd: "分配 BD",
   changeBd: "更换 BD",
   allocateTitle: "分配 BD",
@@ -90,9 +90,9 @@ const zh: Copy = {
   allocated: "已将该达人分配给 {{name}}。",
   creatorOutsideRegionScope: "该达人的店铺都不在你所辖站点内，只有管理员可以更改其归属。",
   noticeCreatorsOnly:
-    "你的档案目前只能打开达人列表。请联系管理员在团队页面开启“查看业务状态”“操作业务状态”或“分配达人”。",
+    "你的档案目前只能打开达人列表。请联系管理员在团队管理页开启“查看业务状态”“操作业务状态”或“分配达人”。",
   noticeView: "你可以查看所辖团队和店铺的业务状态；你的档案未开启修改权限。",
-  noticeViewOperate: "你可以查看并操作所辖团队和店铺的业务：审核申样、给达人发消息、处理提案等。",
+  noticeViewOperate: "你可以查看并操作所辖团队和店铺的业务：审核申样、给达人发消息、处理待审核的 AI 操作等。",
   noticeAllocate: "你可以为所辖达人分配、更换 BD 或退回公池；你的档案未开启查看和操作业务状态。",
   noticeViewAllocate:
     "你可以查看所辖团队和店铺的业务状态，并为所辖达人分配、更换 BD 或退回公池；其他修改未开启。",
@@ -113,15 +113,15 @@ const de: Copy = {
   retry: "Erneut versuchen",
   notSetUpTitle: "Ihr Affiliate-Zugriff ist noch nicht eingerichtet",
   notSetUpDescription:
-    "Ihr Konto kann Affiliate öffnen, ihm ist aber noch kein Teamleiter- oder Regionsadmin-Profil zugeordnet. Bitten Sie Ihren Admin, es auf der Team-Seite einzurichten.",
+    "Ihr Konto kann den Creator-Bereich öffnen, ihm ist aber noch kein Team-Lead- oder Region-Admin-Profil zugeordnet. Bitten Sie Ihre Administration, es unter Teamverwaltung einzurichten.",
   unavailableTitle: "Diese Seite ist für Ihre Rolle nicht verfügbar",
   unavailableDescription:
-    "Diese Seite erfordert die Berechtigung „Geschäftsstatus ansehen“. Bitten Sie Ihren Admin, sie auf der Team-Seite zu aktivieren. In der Creator-Liste können Sie weiterhin arbeiten.",
+    "Diese Seite erfordert die Berechtigung „Geschäftsstatus ansehen“. Bitten Sie Ihre Administration, sie unter Teamverwaltung zu aktivieren. Sie können weiterhin über die Creator-Liste arbeiten.",
   allMyTeam: "Mein gesamtes Team",
   creatorViewOnly:
     "Sie können diesen Creator ansehen, aber nicht ändern. Nachrichten, Prüfungen und Bearbeitungen erfordern die Berechtigung „Geschäftsstatus bearbeiten“ für diesen Creator oder liegen beim zuständigen BD oder einem Supervisor.",
   escalationReadOnly:
-    "Dem Agent zu antworten erfordert die Berechtigung „Geschäftsstatus bearbeiten“ oder liegt beim zuständigen BD oder einem Supervisor. Sie können die Frage hier lesen.",
+    "Für die Antwort an die KI ist die Berechtigung „Bearbeiten“ nötig, oder Sie müssen der zuständige BD oder eine Führungskraft sein. Die Frage können Sie hier lesen.",
   assignBd: "BD zuweisen",
   changeBd: "BD ändern",
   allocateTitle: "Business Developer zuweisen",
@@ -137,11 +137,11 @@ const de: Copy = {
   creatorOutsideRegionScope:
     "Keiner der Shops dieses Creators liegt in Ihrer Region, daher kann nur ein Admin seine Zuordnung ändern.",
   noticeCreatorsOnly:
-    "Ihr Profil kann nur die Creator-Liste öffnen. Bitten Sie Ihren Admin auf der Team-Seite um „Geschäftsstatus ansehen“, „Geschäftsstatus bearbeiten“ oder „Creator zuweisen“.",
+    "Ihr Profil kann nur die Creator-Liste öffnen. Bitten Sie Ihre Administration unter Teamverwaltung um „Geschäftsstatus ansehen“, „Geschäftsstatus bearbeiten“ oder „Creator zuweisen“.",
   noticeView:
     "Sie können die Arbeit der Teams und Shops ansehen, die Sie abdecken. Änderungen sind für Ihr Profil nicht aktiviert.",
   noticeViewOperate:
-    "Sie können die Arbeit der Teams und Shops, die Sie abdecken, ansehen und bearbeiten: Sample-Anfragen prüfen, Nachrichten an Creator senden und Vorschläge entscheiden.",
+    "Sie können die Arbeit der Teams und Shops in Ihrem Bereich ansehen und bearbeiten: Muster prüfen, Creator anschreiben und über KI-Aktionen entscheiden.",
   noticeAllocate:
     "Sie können die Creator, die Sie abdecken, zuweisen, neu zuweisen oder in den öffentlichen Pool zurückgeben. Ansehen und Bearbeiten ihrer Arbeit ist für Ihr Profil nicht aktiviert.",
   noticeViewAllocate:
@@ -168,15 +168,15 @@ const es: Copy = {
   retry: "Reintentar",
   notSetUpTitle: "Tu acceso a Affiliate aún no está configurado",
   notSetUpDescription:
-    "Tu cuenta puede abrir Affiliate, pero todavía no tiene un perfil de líder de equipo o administrador de región. Pide a tu administrador que lo configure en la página Equipo.",
+    "Tu cuenta puede abrir la sección de creadores, pero aún no tiene vinculado un perfil de jefe de equipo ni de administrador de región. Pide a tu administrador que lo configure en Gestión del equipo.",
   unavailableTitle: "Esta página no está disponible para tu rol",
   unavailableDescription:
-    "Esta página requiere el permiso «Ver el estado del negocio». Pide a tu administrador que lo active en la página Equipo. Puedes seguir trabajando desde la lista de creadores.",
+    "Esta página requiere el permiso «Ver el estado del negocio». Pide a tu administrador que lo active en Gestión del equipo. Aún puedes trabajar desde la lista de creadores.",
   allMyTeam: "Todo mi equipo",
   creatorViewOnly:
     "Puedes ver este creador, pero no cambiarlo. Los mensajes, las revisiones y las ediciones requieren el permiso «Operar el estado del negocio» para este creador, o corresponden al BD propietario o a un supervisor.",
   escalationReadOnly:
-    "Responder al Agent requiere el permiso «Operar el estado del negocio», o corresponde al BD propietario o a un supervisor. Aquí puedes leer la pregunta.",
+    "Responder a la IA requiere el permiso de operar, o ser el BD responsable o un supervisor. Aquí puedes leer la pregunta.",
   assignBd: "Asignar BD",
   changeBd: "Cambiar BD",
   allocateTitle: "Asignar un business developer",
@@ -192,11 +192,11 @@ const es: Copy = {
   creatorOutsideRegionScope:
     "Ninguna de las tiendas de este creador está en tu región, así que solo un administrador puede cambiar su propietario.",
   noticeCreatorsOnly:
-    "Tu perfil solo puede abrir la lista de creadores. Pide a tu administrador, en la página Equipo, «Ver el estado del negocio», «Operar el estado del negocio» o «Asignar creadores».",
+    "Tu perfil solo puede abrir la lista de creadores. Pide a tu administrador en Gestión del equipo «Ver el estado del negocio», «Operar el estado del negocio» o «Asignar creadores».",
   noticeView:
     "Puedes ver el trabajo de los equipos y tiendas que cubres. Los cambios no están activados para tu perfil.",
   noticeViewOperate:
-    "Puedes ver y operar el trabajo de los equipos y tiendas que cubres: revisar muestras, enviar mensajes a creadores y decidir propuestas.",
+    "Puedes ver y operar el trabajo de los equipos y tiendas que cubres: revisar muestras, escribir a creadores y decidir sobre acciones de la IA.",
   noticeAllocate:
     "Puedes asignar, reasignar o devolver al grupo público los creadores que cubres. Ver y operar su trabajo no está activado para tu perfil.",
   noticeViewAllocate:
@@ -223,15 +223,15 @@ const fr: Copy = {
   retry: "Réessayer",
   notSetUpTitle: "Votre accès Affiliate n’est pas encore configuré",
   notSetUpDescription:
-    "Votre compte peut ouvrir Affiliate, mais aucun profil de chef d’équipe ou d’administrateur de région ne lui est encore associé. Demandez à votre administrateur de le configurer sur la page Équipe.",
+    "Votre compte peut ouvrir la section créateurs, mais aucun profil de chef d’équipe ou d’administrateur de région n’y est encore associé. Demandez à votre administrateur de le configurer dans Gestion de l’équipe.",
   unavailableTitle: "Cette page n’est pas disponible pour votre rôle",
   unavailableDescription:
-    "Cette page nécessite l’autorisation « Consulter l’état de l’activité ». Demandez à votre administrateur de l’activer sur la page Équipe. Vous pouvez toujours travailler depuis la liste des créateurs.",
+    "Cette page nécessite l’autorisation « Consulter l’état de l’activité ». Demandez à votre administrateur de l’activer dans Gestion de l’équipe. Vous pouvez toujours travailler depuis la liste des créateurs.",
   allMyTeam: "Toute mon équipe",
   creatorViewOnly:
     "Vous pouvez consulter ce créateur, mais pas le modifier. Les messages, les revues et les modifications nécessitent l’autorisation « Gérer l’état de l’activité » pour ce créateur, ou relèvent du BD propriétaire ou d’un superviseur.",
   escalationReadOnly:
-    "Répondre à l’Agent nécessite l’autorisation « Gérer l’état de l’activité », ou relève du BD propriétaire ou d’un superviseur. Vous pouvez lire la question ici.",
+    "Répondre à l’IA nécessite l’autorisation de gérer, ou d’être le BD responsable ou un superviseur. Vous pouvez lire la question ici.",
   assignBd: "Attribuer un BD",
   changeBd: "Changer de BD",
   allocateTitle: "Attribuer un business developer",
@@ -247,11 +247,11 @@ const fr: Copy = {
   creatorOutsideRegionScope:
     "Aucune boutique de ce créateur n’est dans votre région : seul un administrateur peut changer son propriétaire.",
   noticeCreatorsOnly:
-    "Votre profil ne peut ouvrir que la liste des créateurs. Demandez à votre administrateur, sur la page Équipe, « Consulter l’état de l’activité », « Gérer l’état de l’activité » ou « Attribuer des créateurs ».",
+    "Votre profil ne peut ouvrir que la liste des créateurs. Demandez à votre administrateur, dans Gestion de l’équipe, « Consulter l’état de l’activité », « Gérer l’état de l’activité » ou « Attribuer des créateurs ».",
   noticeView:
     "Vous pouvez consulter le travail des équipes et des boutiques que vous couvrez. Les modifications ne sont pas activées pour votre profil.",
   noticeViewOperate:
-    "Vous pouvez consulter et gérer le travail des équipes et des boutiques que vous couvrez : examiner les échantillons, écrire aux créateurs et décider des propositions.",
+    "Vous pouvez consulter et gérer le travail des équipes et boutiques que vous couvrez : examiner les échantillons, écrire aux créateurs et décider des actions de l’IA.",
   noticeAllocate:
     "Vous pouvez attribuer, réattribuer ou remettre au pool public les créateurs que vous couvrez. Consulter et gérer leur travail n’est pas activé pour votre profil.",
   noticeViewAllocate:
@@ -278,15 +278,15 @@ const id: Copy = {
   retry: "Coba lagi",
   notSetUpTitle: "Akses Affiliate Anda belum diatur",
   notSetUpDescription:
-    "Akun Anda dapat membuka Affiliate, tetapi belum ada profil ketua tim atau admin wilayah yang terhubung. Minta admin Anda mengaturnya di halaman Tim.",
+    "Akun Anda dapat membuka bagian kreator, tetapi belum ada profil ketua tim atau admin wilayah yang terhubung. Minta admin Anda mengaturnya di Manajemen tim.",
   unavailableTitle: "Halaman ini tidak tersedia untuk peran Anda",
   unavailableDescription:
-    "Halaman ini memerlukan izin “Lihat status bisnis”. Minta admin Anda mengaktifkannya di halaman Tim. Anda tetap dapat bekerja dari daftar Creator.",
+    "Halaman ini memerlukan izin “Lihat status bisnis”. Minta admin Anda mengaktifkannya di Manajemen tim. Anda tetap bisa bekerja dari daftar kreator.",
   allMyTeam: "Seluruh tim saya",
   creatorViewOnly:
     "Anda dapat melihat Creator ini, tetapi tidak dapat mengubahnya. Pesan, peninjauan, dan pengeditan memerlukan izin “Operasikan status bisnis” untuk Creator ini, atau menjadi tugas BD pemilik atau supervisor.",
   escalationReadOnly:
-    "Menjawab Agent memerlukan izin “Operasikan status bisnis”, atau menjadi tugas BD pemilik atau supervisor. Anda dapat membaca pertanyaannya di sini.",
+    "Menjawab AI memerlukan izin mengoperasikan, atau Anda harus BD yang bertanggung jawab atau supervisor. Anda bisa membaca pertanyaannya di sini.",
   assignBd: "Tugaskan BD",
   changeBd: "Ganti BD",
   allocateTitle: "Tugaskan business developer",
@@ -302,11 +302,11 @@ const id: Copy = {
   creatorOutsideRegionScope:
     "Tidak ada toko Creator ini yang berada di wilayah Anda, sehingga hanya admin yang dapat mengubah pemiliknya.",
   noticeCreatorsOnly:
-    "Profil Anda hanya dapat membuka daftar Creator. Minta admin Anda di halaman Tim untuk “Lihat status bisnis”, “Operasikan status bisnis”, atau “Alokasikan Creator”.",
+    "Profil Anda hanya dapat membuka daftar kreator. Minta admin Anda di Manajemen tim untuk “Lihat status bisnis”, “Operasikan status bisnis”, atau “Alokasikan kreator”.",
   noticeView:
     "Anda dapat melihat pekerjaan tim dan toko yang Anda cakup. Perubahan belum diaktifkan untuk profil Anda.",
   noticeViewOperate:
-    "Anda dapat melihat dan mengoperasikan pekerjaan tim dan toko yang Anda cakup: meninjau sampel, mengirim pesan ke Creator, dan memutuskan proposal.",
+    "Anda dapat melihat dan mengoperasikan pekerjaan tim dan toko yang Anda cakup: meninjau sampel, mengirim pesan ke kreator, dan memutuskan tindakan AI.",
   noticeAllocate:
     "Anda dapat menugaskan, menugaskan ulang, atau mengembalikan Creator yang Anda cakup ke kolam publik. Melihat dan mengoperasikan pekerjaannya belum diaktifkan untuk profil Anda.",
   noticeViewAllocate:
@@ -333,15 +333,15 @@ const it: Copy = {
   retry: "Riprova",
   notSetUpTitle: "Il tuo accesso Affiliate non è ancora configurato",
   notSetUpDescription:
-    "Il tuo account può aprire Affiliate, ma non ha ancora un profilo di capo team o di amministratore di area collegato. Chiedi al tuo amministratore di configurarlo nella pagina Team.",
+    "Il tuo account può aprire la sezione creator, ma non ha ancora un profilo di team lead o di amministratore regionale collegato. Chiedi al tuo amministratore di configurarlo in Gestione del team.",
   unavailableTitle: "Questa pagina non è disponibile per il tuo ruolo",
   unavailableDescription:
-    "Questa pagina richiede il permesso «Visualizzare lo stato dell’attività». Chiedi al tuo amministratore di attivarlo nella pagina Team. Puoi comunque lavorare dall’elenco dei creator.",
+    "Questa pagina richiede l’autorizzazione «Visualizzare lo stato dell’attività». Chiedi al tuo amministratore di attivarla in Gestione del team. Puoi comunque lavorare dall’elenco dei creator.",
   allMyTeam: "Tutto il mio team",
   creatorViewOnly:
     "Puoi visualizzare questo creator ma non modificarlo. Messaggi, revisioni e modifiche richiedono il permesso «Gestire lo stato dell’attività» per questo creator, oppure spettano al BD proprietario o a un supervisore.",
   escalationReadOnly:
-    "Rispondere all’Agent richiede il permesso «Gestire lo stato dell’attività», oppure spetta al BD proprietario o a un supervisore. Qui puoi leggere la domanda.",
+    "Rispondere all’IA richiede l’autorizzazione di gestire, oppure essere il BD responsabile o un supervisore. Qui puoi leggere la domanda.",
   assignBd: "Assegna BD",
   changeBd: "Cambia BD",
   allocateTitle: "Assegna un business developer",
@@ -357,11 +357,11 @@ const it: Copy = {
   creatorOutsideRegionScope:
     "Nessun negozio di questo creator è nella tua area, quindi solo un amministratore può cambiarne il proprietario.",
   noticeCreatorsOnly:
-    "Il tuo profilo può aprire solo l’elenco dei creator. Chiedi al tuo amministratore, nella pagina Team, «Visualizzare lo stato dell’attività», «Gestire lo stato dell’attività» o «Assegnare i creator».",
+    "Il tuo profilo può aprire solo l’elenco dei creator. Chiedi al tuo amministratore, in Gestione del team, «Visualizzare lo stato dell’attività», «Gestire lo stato dell’attività» o «Assegnare i creator».",
   noticeView:
     "Puoi visualizzare il lavoro dei team e dei negozi che copri. Le modifiche non sono attivate per il tuo profilo.",
   noticeViewOperate:
-    "Puoi visualizzare e gestire il lavoro dei team e dei negozi che copri: rivedere i campioni, scrivere ai creator e decidere le proposte.",
+    "Puoi vedere e gestire il lavoro dei team e dei negozi che copri: rivedere i campioni, scrivere ai creator e decidere sulle azioni dell’IA.",
   noticeAllocate:
     "Puoi assegnare, riassegnare o restituire al pool pubblico i creator che copri. Visualizzare e gestire il loro lavoro non è attivato per il tuo profilo.",
   noticeViewAllocate:
@@ -388,15 +388,15 @@ const th: Copy = {
   retry: "ลองอีกครั้ง",
   notSetUpTitle: "ยังไม่ได้ตั้งค่าสิทธิ์ Affiliate ของคุณ",
   notSetUpDescription:
-    "บัญชีของคุณเปิด Affiliate ได้ แต่ยังไม่มีโปรไฟล์หัวหน้าทีมหรือผู้ดูแลภูมิภาคเชื่อมกับบัญชี โปรดให้แอดมินตั้งค่าในหน้าทีม",
+    "บัญชีของคุณเปิดส่วนครีเอเตอร์ได้ แต่ยังไม่มีโปรไฟล์หัวหน้าทีมหรือผู้ดูแลภูมิภาคเชื่อมอยู่ โปรดให้ผู้ดูแลตั้งค่าที่จัดการทีม",
   unavailableTitle: "หน้านี้ไม่พร้อมใช้งานสำหรับบทบาทของคุณ",
   unavailableDescription:
-    "หน้านี้ต้องมีสิทธิ์ “ดูสถานะธุรกิจ” โปรดให้แอดมินเปิดให้ในหน้าทีม คุณยังทำงานจากรายการ Creator ได้",
+    "หน้านี้ต้องมีสิทธิ์ “ดูสถานะธุรกิจ” โปรดให้ผู้ดูแลเปิดที่จัดการทีม คุณยังทำงานจากรายชื่อครีเอเตอร์ได้",
   allMyTeam: "ทั้งทีมของฉัน",
   creatorViewOnly:
     "คุณดู Creator รายนี้ได้แต่แก้ไขไม่ได้ การส่งข้อความ การตรวจสอบ และการแก้ไขต้องมีสิทธิ์ “ดำเนินการสถานะธุรกิจ” สำหรับ Creator รายนี้ หรือเป็นหน้าที่ของ BD เจ้าของหรือหัวหน้างาน",
   escalationReadOnly:
-    "การตอบ Agent ต้องมีสิทธิ์ “ดำเนินการสถานะธุรกิจ” หรือเป็นหน้าที่ของ BD เจ้าของหรือหัวหน้างาน คุณอ่านคำถามได้ที่นี่",
+    "การตอบ AI ต้องมีสิทธิ์ดำเนินการ หรือเป็น BD ผู้รับผิดชอบหรือหัวหน้า คุณดูคำถามได้ที่นี่",
   assignBd: "มอบหมาย BD",
   changeBd: "เปลี่ยน BD",
   allocateTitle: "มอบหมาย Business Developer",
@@ -412,10 +412,10 @@ const th: Copy = {
   creatorOutsideRegionScope:
     "ไม่มีร้านค้าของ Creator รายนี้อยู่ในภูมิภาคของคุณ จึงมีเพียงแอดมินเท่านั้นที่เปลี่ยนเจ้าของได้",
   noticeCreatorsOnly:
-    "โปรไฟล์ของคุณเปิดได้เฉพาะรายการ Creator โปรดขอแอดมินในหน้าทีมให้เปิดสิทธิ์ “ดูสถานะธุรกิจ” “ดำเนินการสถานะธุรกิจ” หรือ “จัดสรร Creator”",
+    "โปรไฟล์ของคุณเปิดได้เฉพาะรายชื่อครีเอเตอร์ โปรดให้ผู้ดูแลเปิด “ดูสถานะธุรกิจ” “ดำเนินการสถานะธุรกิจ” หรือ “มอบหมายครีเอเตอร์” ที่จัดการทีม",
   noticeView: "คุณดูงานของทีมและร้านค้าที่อยู่ในความดูแลได้ โปรไฟล์ของคุณยังไม่เปิดสิทธิ์การแก้ไข",
   noticeViewOperate:
-    "คุณดูและดำเนินการงานของทีมและร้านค้าที่อยู่ในความดูแลได้ เช่น ตรวจคำขอตัวอย่าง ส่งข้อความหา Creator และตัดสินข้อเสนอ",
+    "คุณดูและดำเนินการงานของทีมและร้านค้าที่ดูแลได้: ตรวจสอบตัวอย่าง ส่งข้อความหาครีเอเตอร์ และตัดสินใจการดำเนินการของ AI",
   noticeAllocate:
     "คุณมอบหมาย เปลี่ยนผู้รับผิดชอบ หรือคืน Creator ที่อยู่ในความดูแลเข้าพูลสาธารณะได้ โปรไฟล์ของคุณยังไม่เปิดสิทธิ์ดูและดำเนินการงานของ Creator เหล่านั้น",
   noticeViewAllocate:

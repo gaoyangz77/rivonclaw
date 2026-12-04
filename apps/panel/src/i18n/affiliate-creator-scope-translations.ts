@@ -12,14 +12,14 @@ const en = {
   selectedShop: "Selected shop",
   noRecentActivity: "No recent business activity",
   shopCounts:
-    "{{agenda}} tasks · {{samples}} samples · {{collaborations}} collaborations · {{proposals}} pending proposals",
+    "{{agenda}} tasks · {{samples}} samples · {{collaborations}} collaborations · {{proposals}} AI actions to review",
   changeView: "Switch view",
   discardDraftHint:
     "Switching views will discard this unsent draft and its attachments, and reset the reply target and sending shop. Continue?",
   discardAndSwitch: "Discard draft and switch",
-  crossShopProposal: "Cross-shop proposal",
+  crossShopProposal: "AI action across shops",
   crossShopProposalHint:
-    "This proposal also affects other shops. Review the full proposal in Global view before making a decision.",
+    "This AI action also involves other shops. Switch to Global view to see all of it before you decide.",
   backToGlobal: "Go to Global view",
 };
 const resource = (creatorScope: Record<keyof typeof en, string>) => ({
@@ -38,12 +38,12 @@ export const AFFILIATE_CREATOR_SCOPE_TRANSLATIONS = {
     selectedShop: "当前店铺",
     noRecentActivity: "暂无最近业务活动",
     shopCounts:
-      "{{agenda}} 项待办 · {{samples}} 条申样 · {{collaborations}} 项合作 · {{proposals}} 项待审批提案",
+      "{{agenda}} 项待办 · {{samples}} 条申样 · {{collaborations}} 项合作 · {{proposals}} 项待审核 AI 操作",
     changeView: "切换视角",
     discardDraftHint: "切换视角将丢弃尚未发送的草稿及附件，并重置回复目标和发送店铺。是否继续？",
     discardAndSwitch: "丢弃草稿并切换",
-    crossShopProposal: "跨店铺提案",
-    crossShopProposalHint: "这份提案还涉及其他店铺，请切换全局视角查看完整内容后再处理。",
+    crossShopProposal: "涉及多家店铺的 AI 操作",
+    crossShopProposalHint: "这条 AI 操作还涉及其他店铺，请切换到全局视角查看完整内容后再处理。",
     backToGlobal: "切换全局视角",
   }),
   de: resource({
@@ -60,14 +60,14 @@ export const AFFILIATE_CREATOR_SCOPE_TRANSLATIONS = {
     selectedShop: "Ausgewählter Shop",
     noRecentActivity: "Keine aktuelle Geschäftsaktivität",
     shopCounts:
-      "{{agenda}} Aufgaben · {{samples}} Muster · {{collaborations}} Kooperationen · {{proposals}} offene Vorschläge",
+      "{{agenda}} Aufgaben · {{samples}} Muster · {{collaborations}} Kooperationen · {{proposals}} KI-Aktionen zur Prüfung",
     changeView: "Ansicht wechseln",
     discardDraftHint:
       "Beim Wechsel werden der ungesendete Entwurf und Anhänge verworfen. Antwortziel und sendender Shop werden zurückgesetzt. Fortfahren?",
     discardAndSwitch: "Verwerfen und wechseln",
-    crossShopProposal: "Shopübergreifender Vorschlag",
+    crossShopProposal: "KI-Aktion über mehrere Shops",
     crossShopProposalHint:
-      "Dieser Vorschlag betrifft weitere Shops. Prüfen Sie ihn vor einer Entscheidung vollständig in der globalen Ansicht.",
+      "Diese KI-Aktion betrifft auch andere Shops. Wechseln Sie zur globalen Ansicht, um alles zu sehen, bevor Sie entscheiden.",
     backToGlobal: "Zur globalen Ansicht",
   }),
   es: resource({
@@ -84,14 +84,14 @@ export const AFFILIATE_CREATOR_SCOPE_TRANSLATIONS = {
     selectedShop: "Tienda seleccionada",
     noRecentActivity: "Sin actividad comercial reciente",
     shopCounts:
-      "{{agenda}} tareas · {{samples}} muestras · {{collaborations}} colaboraciones · {{proposals}} propuestas pendientes",
+      "{{agenda}} tareas · {{samples}} muestras · {{collaborations}} colaboraciones · {{proposals}} acciones de la IA por revisar",
     changeView: "Cambiar vista",
     discardDraftHint:
       "Se descartarán el borrador sin enviar y sus archivos, y se restablecerán el destino de respuesta y la tienda remitente. ¿Continuar?",
     discardAndSwitch: "Descartar y cambiar",
-    crossShopProposal: "Propuesta para varias tiendas",
+    crossShopProposal: "Acción de la IA en varias tiendas",
     crossShopProposalHint:
-      "Esta propuesta también afecta a otras tiendas. Revísela completa en la vista global antes de decidir.",
+      "Esta acción de la IA afecta también a otras tiendas. Cambia a la vista global para verla completa antes de decidir.",
     backToGlobal: "Ir a la vista global",
   }),
   fr: resource({
@@ -108,14 +108,14 @@ export const AFFILIATE_CREATOR_SCOPE_TRANSLATIONS = {
     selectedShop: "Boutique sélectionnée",
     noRecentActivity: "Aucune activité commerciale récente",
     shopCounts:
-      "{{agenda}} tâches · {{samples}} échantillons · {{collaborations}} collaborations · {{proposals}} propositions en attente",
+      "{{agenda}} tâches · {{samples}} échantillons · {{collaborations}} collaborations · {{proposals}} actions de l’IA à valider",
     changeView: "Changer de vue",
     discardDraftHint:
       "Le brouillon non envoyé et ses pièces jointes seront supprimés. La cible de réponse et la boutique d’envoi seront réinitialisées. Continuer ?",
     discardAndSwitch: "Abandonner et changer",
-    crossShopProposal: "Proposition multiboutique",
+    crossShopProposal: "Action de l’IA sur plusieurs boutiques",
     crossShopProposalHint:
-      "Cette proposition concerne aussi d’autres boutiques. Consultez-la intégralement dans la vue globale avant de décider.",
+      "Cette action de l’IA concerne aussi d’autres boutiques. Passez à la vue globale pour tout voir avant de décider.",
     backToGlobal: "Passer à la vue globale",
   }),
   id: resource({
@@ -131,14 +131,14 @@ export const AFFILIATE_CREATOR_SCOPE_TRANSLATIONS = {
     selectedShop: "Toko terpilih",
     noRecentActivity: "Belum ada aktivitas bisnis terbaru",
     shopCounts:
-      "{{agenda}} tugas · {{samples}} sampel · {{collaborations}} kolaborasi · {{proposals}} proposal tertunda",
+      "{{agenda}} tugas · {{samples}} sampel · {{collaborations}} kolaborasi · {{proposals}} tindakan AI untuk ditinjau",
     changeView: "Ganti tampilan",
     discardDraftHint:
       "Draf yang belum dikirim dan lampirannya akan dibuang. Tujuan balasan dan toko pengirim akan direset. Lanjutkan?",
     discardAndSwitch: "Buang dan ganti",
-    crossShopProposal: "Proposal lintas toko",
+    crossShopProposal: "Tindakan AI lintas toko",
     crossShopProposalHint:
-      "Proposal ini juga memengaruhi toko lain. Tinjau proposal lengkap dalam tampilan global sebelum mengambil keputusan.",
+      "Tindakan AI ini juga menyangkut toko lain. Beralih ke tampilan global untuk melihat seluruhnya sebelum memutuskan.",
     backToGlobal: "Buka tampilan global",
   }),
   it: resource({
@@ -155,14 +155,14 @@ export const AFFILIATE_CREATOR_SCOPE_TRANSLATIONS = {
     selectedShop: "Negozio selezionato",
     noRecentActivity: "Nessuna attività commerciale recente",
     shopCounts:
-      "{{agenda}} attività · {{samples}} campioni · {{collaborations}} collaborazioni · {{proposals}} proposte in attesa",
+      "{{agenda}} attività · {{samples}} campioni · {{collaborations}} collaborazioni · {{proposals}} azioni dell’IA da rivedere",
     changeView: "Cambia vista",
     discardDraftHint:
       "La bozza non inviata e gli allegati saranno eliminati. La destinazione della risposta e il negozio mittente saranno reimpostati. Continuare?",
     discardAndSwitch: "Scarta e cambia",
-    crossShopProposal: "Proposta multinegozio",
+    crossShopProposal: "Azione dell’IA su più negozi",
     crossShopProposalHint:
-      "Questa proposta riguarda anche altri negozi. Esaminala per intero nella vista globale prima di decidere.",
+      "Questa azione dell’IA riguarda anche altri negozi. Passa alla vista globale per vederla per intero prima di decidere.",
     backToGlobal: "Vai alla vista globale",
   }),
   th: resource({
@@ -176,13 +176,13 @@ export const AFFILIATE_CREATOR_SCOPE_TRANSLATIONS = {
     selectedShop: "ร้านที่เลือก",
     noRecentActivity: "ยังไม่มีกิจกรรมธุรกิจล่าสุด",
     shopCounts:
-      "{{agenda}} งาน · {{samples}} ตัวอย่าง · {{collaborations}} ความร่วมมือ · {{proposals}} ข้อเสนอรออนุมัติ",
+      "{{agenda}} งาน · {{samples}} ตัวอย่าง · {{collaborations}} ความร่วมมือ · {{proposals}} การดำเนินการของ AI ที่รอตรวจสอบ",
     changeView: "เปลี่ยนมุมมอง",
     discardDraftHint:
       "การเปลี่ยนมุมมองจะทิ้งฉบับร่างและไฟล์แนบที่ยังไม่ได้ส่ง และรีเซ็ตเป้าหมายการตอบกลับกับร้านผู้ส่ง ต้องการดำเนินการต่อหรือไม่?",
     discardAndSwitch: "ทิ้งร่างและเปลี่ยน",
-    crossShopProposal: "ข้อเสนอข้ามร้าน",
-    crossShopProposalHint: "ข้อเสนอนี้มีผลต่อร้านอื่นด้วย โปรดตรวจสอบเนื้อหาทั้งหมดในมุมมองรวมก่อนตัดสินใจ",
+    crossShopProposal: "การดำเนินการของ AI ข้ามหลายร้านค้า",
+    crossShopProposalHint: "การดำเนินการของ AI นี้เกี่ยวข้องกับร้านค้าอื่นด้วย โปรดสลับไปมุมมองรวมเพื่อดูครบก่อนตัดสินใจ",
     backToGlobal: "ไปที่มุมมองรวม",
   }),
 };

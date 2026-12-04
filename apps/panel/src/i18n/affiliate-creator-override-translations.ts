@@ -1,7 +1,7 @@
 /** Excel rows replace state. Manual add-protection remains an additive operation. */
 const copy = {
   en: {
-    hint: "Each Excel row replaces that Creator’s BD, protection, manual tags, UID note and seller note. Blank BD clears the assignment; blank protection removes protection; blank tags clear all manual tags; a blank UID note (creator_uid_note), seller note (creator_note) or protection note clears the saved value. Creators absent from the file and system tags are unchanged.",
+    hint: "Each Excel row overwrites that creator's BD, protection, manual tags, UID note and note. Blank BD: clears the assignment. Blank protection: removes protection. All tags blank: clears every manual tag. Blank UID note (creator_uid_note), note (creator_note) or protection note: clears what was saved. Creators not in the file, and system tags, are unchanged.",
     bd: "Enter the BD’s internal name to assign or reassign. Blank clears the BD assignment (Public creators).",
     protection: "PROTECT enables protection; UNPROTECT or blank removes it.",
     note: "Only with PROTECT. Blank clears the previous protection note.",
@@ -26,7 +26,7 @@ const copy = {
       "Batch {{batch}} / {{total}} timed out. Some rows may have been applied. Retrying the same file reapplies its target state.",
   },
   zh: {
-    hint: "Excel 每行覆盖该达人的 BD、保护状态、人工标签、备注 UID 和备注。BD 留空会清除分配，保护留空会取消保护，标签全空会清除所有人工标签；备注 UID（creator_uid_note）、备注（creator_note）和保护备注留空，都会清除已保存的内容。表格中未出现的达人及系统标签不受影响。",
+    hint: "Excel 里每一行会覆盖该达人的 BD、保护状态、人工标签、备注 UID 和备注。BD 留空：清除分配。保护留空：取消保护。标签全空：清除所有人工标签。备注 UID（creator_uid_note）、备注（creator_note）、保护备注留空：清除已保存的内容。表格里没有的达人和系统标签不受影响。",
     bd: "填写 BD 的内部名称以分配或改派；留空清除 BD 分配，回到公共达人。",
     protection: "PROTECT 表示保护；UNPROTECT 或留空表示取消保护。",
     note: "仅用于 PROTECT；留空会清除原保护备注。",
@@ -48,7 +48,7 @@ const copy = {
       "第 {{batch}} / {{total}} 批超时，部分行可能已生效。重试同一文件会再次应用文件中的目标状态。",
   },
   de: {
-    hint: "Jede Excel-Zeile ersetzt BD, Schutz, manuelle Tags, UID-Notiz und Verkäufernotiz dieses Creators. Leere BD-, Schutz- und Tag-Felder löschen die jeweiligen Werte; eine leere UID-Notiz (creator_uid_note), Verkäufernotiz (creator_note) oder Schutznotiz löscht den gespeicherten Wert. Nicht aufgeführte Creator und System-Tags bleiben unverändert.",
+    hint: "Jede Excel-Zeile überschreibt BD, Schutz, manuelle Tags, UID-Notiz und Notiz dieses Creators. BD leer: Zuordnung wird gelöscht. Schutz leer: Schutz wird aufgehoben. Alle Tags leer: alle manuellen Tags werden gelöscht. UID-Notiz (creator_uid_note), Notiz (creator_note) oder Schutznotiz leer: Gespeichertes wird gelöscht. Creator, die nicht in der Datei stehen, und System-Tags bleiben unverändert.",
     bd: "Internen BD-Namen für Zuweisung oder Wechsel eingeben. Leer entfernt die Zuweisung (Öffentliche Creator).",
     protection: "PROTECT aktiviert den Schutz; UNPROTECT oder leer entfernt ihn.",
     note: "Nur mit PROTECT. Leer löscht die bisherige Schutznotiz.",
@@ -73,7 +73,7 @@ const copy = {
       "Stapel {{batch}} / {{total}} hat das Zeitlimit erreicht. Einige Zeilen können bereits wirksam sein. Ein erneuter Import derselben Datei wendet den Zielzustand erneut an.",
   },
   es: {
-    hint: "Cada fila de Excel reemplaza el BD, la protección, las etiquetas manuales, el UID anotado y la nota del vendedor del creador. Los campos de BD, protección y etiquetas vacíos eliminan esos valores; un UID anotado (creator_uid_note), una nota del vendedor (creator_note) o una nota de protección vacíos borran el valor guardado. No cambia los creadores ausentes ni las etiquetas del sistema.",
+    hint: "Cada fila de Excel sobrescribe el BD, la protección, las etiquetas manuales, el UID de nota y la nota de ese creador. BD vacío: borra la asignación. Protección vacía: quita la protección. Etiquetas todas vacías: borra todas las etiquetas manuales. UID de nota (creator_uid_note), nota (creator_note) o nota de protección vacíos: borra lo guardado. Los creadores que no están en el archivo y las etiquetas del sistema no cambian.",
     bd: "Nombre interno del BD para asignar o reasignar. Vacío elimina la asignación (Creadores públicos).",
     protection: "PROTECT activa la protección; UNPROTECT o vacío la elimina.",
     note: "Solo con PROTECT. Vacío elimina la nota anterior.",
@@ -98,7 +98,7 @@ const copy = {
       "El lote {{batch}} / {{total}} agotó el tiempo. Algunas filas pueden haberse aplicado. Reintentar el mismo archivo vuelve a aplicar su estado objetivo.",
   },
   fr: {
-    hint: "Chaque ligne Excel remplace le BD, la protection, les tags manuels, l’UID noté et la note vendeur du créateur. Des champs BD, protection et tags vides effacent ces valeurs ; un UID noté (creator_uid_note), une note vendeur (creator_note) ou une note de protection vides effacent la valeur enregistrée. Les créateurs absents du fichier et les tags système restent inchangés.",
+    hint: "Chaque ligne Excel remplace le BD, la protection, les étiquettes manuelles, l’UID de note et la note de ce créateur. BD vide : supprime l’affectation. Protection vide : retire la protection. Étiquettes toutes vides : efface toutes les étiquettes manuelles. UID de note (creator_uid_note), note (creator_note) ou note de protection vide : efface la valeur enregistrée. Les créateurs absents du fichier et les étiquettes système ne changent pas.",
     bd: "Nom interne du BD pour affecter ou réaffecter. Vide supprime l’affectation (Créateurs publics).",
     protection: "PROTECT active la protection ; UNPROTECT ou vide la supprime.",
     note: "Uniquement avec PROTECT. Vide efface la note précédente.",
@@ -123,7 +123,7 @@ const copy = {
       "Le lot {{batch}} / {{total}} a expiré. Certaines lignes peuvent être appliquées. Réessayer le même fichier réapplique son état cible.",
   },
   id: {
-    hint: "Setiap baris Excel mengganti BD, perlindungan, tag manual, catatan UID, dan catatan penjual kreator tersebut. Kolom BD, perlindungan, dan tag yang kosong menghapus nilainya; catatan UID (creator_uid_note), catatan penjual (creator_note), atau catatan perlindungan yang kosong menghapus nilai yang tersimpan. Kreator di luar file dan tag sistem tidak berubah.",
+    hint: "Setiap baris Excel menimpa BD, perlindungan, tag manual, UID catatan, dan catatan kreator tersebut. BD kosong: menghapus penugasan. Perlindungan kosong: menghapus perlindungan. Semua tag kosong: menghapus semua tag manual. UID catatan (creator_uid_note), catatan (creator_note), atau catatan perlindungan kosong: menghapus isi yang tersimpan. Kreator yang tidak ada di file dan tag sistem tidak berubah.",
     bd: "Nama internal BD untuk menetapkan atau mengganti BD. Kosong menghapus penugasan (Kreator publik).",
     protection: "PROTECT mengaktifkan perlindungan; UNPROTECT atau kosong menghapusnya.",
     note: "Hanya dengan PROTECT. Kosong menghapus catatan sebelumnya.",
@@ -148,7 +148,7 @@ const copy = {
       "Batch {{batch}} / {{total}} melewati batas waktu. Sebagian baris mungkin sudah diterapkan. Mengulangi file yang sama menerapkan kembali status tujuannya.",
   },
   it: {
-    hint: "Ogni riga Excel sostituisce BD, protezione, tag manuali, UID annotato e nota venditore del creator. I campi BD, protezione e tag vuoti cancellano quei valori; un UID annotato (creator_uid_note), una nota venditore (creator_note) o una nota di protezione vuoti cancellano il valore salvato. I creator assenti dal file e i tag di sistema restano invariati.",
+    hint: "Ogni riga Excel sovrascrive BD, protezione, tag manuali, UID della nota e nota di quel creator. BD vuoto: cancella l’assegnazione. Protezione vuota: rimuove la protezione. Tag tutti vuoti: cancella tutti i tag manuali. UID della nota (creator_uid_note), nota (creator_note) o nota di protezione vuoti: cancella il valore salvato. I creator non presenti nel file e i tag di sistema non cambiano.",
     bd: "Nome interno del BD per assegnare o riassegnare. Vuoto rimuove l’assegnazione (Creator pubblici).",
     protection: "PROTECT attiva la protezione; UNPROTECT o vuoto la rimuove.",
     note: "Solo con PROTECT. Vuoto cancella la nota precedente.",
@@ -173,7 +173,7 @@ const copy = {
       "Il lotto {{batch}} / {{total}} è scaduto. Alcune righe potrebbero essere già applicate. Riprovare lo stesso file riapplica il suo stato di destinazione.",
   },
   th: {
-    hint: "แต่ละแถว Excel จะแทนที่ BD การปกป้อง แท็กที่กำหนดเอง UID ที่บันทึก และหมายเหตุผู้ขายของครีเอเตอร์ ช่อง BD การปกป้อง และแท็กที่ว่างจะล้างค่าเหล่านั้น ส่วน UID ที่บันทึก (creator_uid_note) หมายเหตุผู้ขาย (creator_note) หรือหมายเหตุการปกป้องที่ว่างจะล้างค่าที่บันทึกไว้ ครีเอเตอร์ที่ไม่อยู่ในไฟล์และแท็กระบบจะไม่เปลี่ยน",
+    hint: "แต่ละแถวใน Excel จะเขียนทับ BD การปกป้อง แท็กที่ติดเอง UID บันทึก และบันทึกของครีเอเตอร์คนนั้น BD ว่าง: ล้างการมอบหมาย การปกป้องว่าง: ยกเลิกการปกป้อง แท็กว่างทั้งหมด: ล้างแท็กที่ติดเองทั้งหมด UID บันทึก (creator_uid_note) บันทึก (creator_note) หรือบันทึกการปกป้องว่าง: ล้างค่าที่บันทึกไว้ ครีเอเตอร์ที่ไม่อยู่ในไฟล์และแท็กระบบจะไม่เปลี่ยน",
     bd: "ใช้ชื่อภายในของ BD เพื่อมอบหมายหรือเปลี่ยนผู้ดูแล เว้นว่างเพื่อล้างการมอบหมาย (ครีเอเตอร์ส่วนกลาง)",
     protection: "PROTECT เปิดการปกป้อง ส่วน UNPROTECT หรือช่องว่างยกเลิกการปกป้อง",
     note: "ใช้กับ PROTECT เท่านั้น เว้นว่างเพื่อล้างหมายเหตุเดิม",
