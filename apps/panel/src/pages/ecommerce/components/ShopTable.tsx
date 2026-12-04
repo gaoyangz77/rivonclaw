@@ -18,6 +18,7 @@ import {
 } from "../../../components/design-system/index.js";
 import { formatShopRegionLabel } from "../../../lib/ecommerce-labels.js";
 import { getAuthStatusBadgeTone } from "../ecommerce-utils.js";
+import { ShopAiStateBadge } from "../../../components/ecommerce/ShopAiStateBadge.js";
 import { BalanceBadge } from "./BalanceBadge.js";
 import {
   groupShopsByCollection,
@@ -175,7 +176,8 @@ export const ShopTable = observer(function ShopTable({
                   <th>{t("ecommerce.table.headers.platform")}</th>
                   <th>{t("ecommerce.table.headers.region")}</th>
                   <th>{t("ecommerce.table.headers.authStatus")}</th>
-                  <th>{t("ecommerce.table.headers.csBalance")}</th>
+                  <th>{t("ecommerce.shopAi.customerService")}</th>
+                  <th>{t("ecommerce.shopAi.affiliate")}</th>
                   <th className="text-right">{t("ecommerce.table.headers.actions")}</th>
                 </tr>
               </thead>
@@ -198,11 +200,14 @@ export const ShopTable = observer(function ShopTable({
                   const enabledCustomerServiceCount = group.shops.filter(
                     (shop) => shop.services?.customerService?.enabled,
                   ).length;
+                  const enabledAffiliateCount = group.shops.filter(
+                    (shop) => shop.services?.affiliateService?.enabled,
+                  ).length;
                   return (
                     <Fragment key={group.key}>
                       {groupIndex > 0 && (isCollection || previousGroupIsCollection) && (
                         <tr className="shop-group-spacer" aria-hidden="true">
-                          <td colSpan={7} />
+                          <td colSpan={8} />
                         </tr>
                       )}
                       {isCollection && (
@@ -246,7 +251,9 @@ export const ShopTable = observer(function ShopTable({
                           </td>
                           <td className="shop-table-col-alias">-</td>
                           <td>
-                            {t(`ecommerce.platform.${headerShop.platform}`, { defaultValue: headerShop.platform })}
+                            {t(`ecommerce.platform.${headerShop.platform}`, {
+                              defaultValue: headerShop.platform,
+                            })}
                           </td>
                           <td>
                             {(() => {
@@ -279,7 +286,18 @@ export const ShopTable = observer(function ShopTable({
                               )}
                             >
                               {enabledCustomerServiceCount}/{group.shops.length}{" "}
-                              {t("billing.allowed")}
+                              {t("ecommerce.shopAi.on")}
+                            </TkBadge>
+                          </td>
+                          <td>
+                            <TkBadge
+                              tone={getAggregateStatusBadgeTone(
+                                enabledAffiliateCount,
+                                group.shops.length,
+                              )}
+                            >
+                              {enabledAffiliateCount}/{group.shops.length}{" "}
+                              {t("ecommerce.shopAi.on")}
                             </TkBadge>
                           </td>
                           <td />
@@ -330,7 +348,11 @@ export const ShopTable = observer(function ShopTable({
                                   }}
                                 />
                               </td>
-                              <td>{t(`ecommerce.platform.${shop.platform}`, { defaultValue: shop.platform })}</td>
+                              <td>
+                                {t(`ecommerce.platform.${shop.platform}`, {
+                                  defaultValue: shop.platform,
+                                })}
+                              </td>
                               <td>{formatShopRegionLabel(shop.region, t)}</td>
                               <td>
                                 <TkBadge tone={getAuthStatusBadgeTone(shop.authStatus)}>
@@ -339,6 +361,12 @@ export const ShopTable = observer(function ShopTable({
                               </td>
                               <td>
                                 <BalanceBadge shop={shop} />
+                              </td>
+                              <td>
+                                <ShopAiStateBadge
+                                  kind="affiliate"
+                                  enabled={shop.services?.affiliateService?.enabled ?? false}
+                                />
                               </td>
                               <td className="text-right">
                                 <div className="td-actions shop-table-actions">

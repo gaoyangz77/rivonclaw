@@ -41,13 +41,11 @@ export const TikTokShopsPage = observer(function TikTokShopsPage() {
     editBusinessPrompt,
     setEditBusinessPrompt,
     savingSettings,
-    togglingServiceId,
     confirmDeleteShopId,
     setConfirmDeleteShopId,
     openDetailModal,
     closeDetailModal,
     handleSaveBusinessPrompt,
-    handleToggleCustomerService,
     handleDeleteShop,
   } = useTikTokShopDetail({ handleError, setUpgradePrompt });
 
@@ -126,11 +124,9 @@ export const TikTokShopsPage = observer(function TikTokShopsPage() {
         upgradePrompt={upgradePrompt}
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        togglingServiceId={togglingServiceId}
         editBusinessPrompt={editBusinessPrompt}
         onEditBusinessPrompt={setEditBusinessPrompt}
         savingSettings={savingSettings}
-        onToggleCustomerService={handleToggleCustomerService}
         onSaveBusinessPrompt={handleSaveBusinessPrompt}
       />
 

@@ -2467,8 +2467,7 @@ export default {
   },
   tiktokShops: {
     title: "Boutiques TikTok",
-    description:
-      "Connectez et gérez vos comptes TikTok Shop. Activez un service client basé sur l’IA pour chaque magasin.",
+    description: "Connectez des boutiques et consultez leur état d'autorisation. Dès qu'une boutique est connectée, ses données se synchronisent, et les pages manuelles du service client et des créateurs restent toujours disponibles. Si l'IA travaille et comment se règle dans les règles du service client et les règles créateurs.",
     connectedShops: "Boutiques connectées",
     connectShop: "Connecter la boutique",
     connectShopTitle: "Connectez-vous à la boutique TikTok",
@@ -2486,7 +2485,6 @@ export default {
       region: "Région",
       authStatus: "Statut d'authentification",
       csStatus: "Service client IA",
-      balance: "Service client IA",
       actions: "Actions",
     },
     authStatus_AUTHORIZED: "Autorisé",
@@ -2510,7 +2508,6 @@ export default {
     confirmDisconnect:
       "Déconnecter cette boutique? Votre solde de service sera préservé et restauré si vous vous reconnectez plus tard.",
     disconnectSuccess: "Boutique déconnectée. Equilibre préservé.",
-    customerServiceLabel: "Service client IA",
     customerServiceActiveHint:
       "Le service client AI est actif pour cette boutique. Configurez les compétences dans la page Compétences.",
     detail: {
@@ -2581,7 +2578,17 @@ export default {
   ecommerce: {
     customerServiceExperiments: customerServiceExperimentTranslations.fr,
     title: "Gestion des boutiques",
-    subtitle: "Gérez les boutiques connectées, les autorisations et les paramètres de service.",
+    subtitle: "Connectez des boutiques et consultez leur état d'autorisation. Dès qu'une boutique est connectée, ses données se synchronisent, et les pages manuelles du service client et des créateurs restent toujours disponibles. Si l'IA travaille et comment se règle dans les règles du service client et les règles créateurs.",
+    shopAi: {
+      on: "IA activée",
+      off: "IA désactivée",
+      customerService: "Service client IA",
+      affiliate: "IA créateurs",
+      openCustomerServiceRules: "Modifier dans les règles du service client",
+      openAffiliateRules: "Modifier dans les règles créateurs",
+      customerServiceHint: "Indique si le service client IA est activé pour cette boutique. Modifiez-le dans les règles du service client.",
+      affiliateHint: "Indique si l'IA créateurs est activée pour cette boutique. Modifiez-la dans les règles créateurs.",
+    },
     shops: "Boutiques",
     shopsSubtitle: "Boutiques de vendeurs connectées et statut du service.",
     searchShops: "Rechercher des boutiques",
@@ -3933,7 +3940,6 @@ export default {
         platform: "Plateforme",
         region: "Région",
         authStatus: "Statut d'authentification",
-        csBalance: "Service client IA",
         actions: "Actions",
       },
       aliasPlaceholder: "Définir un alias...",
@@ -3949,14 +3955,7 @@ export default {
         shopInfo: "Informations sur la boutique",
         tokenExpiry: "Expiration du jeton",
         adsReadiness: "État des publicités",
-        services: "Services",
-        csToggle: "Service client IA",
-        csToggleHint:
-          "Activez le service client IA pour répondre aux messages acheteurs et gérer les conversations de commande de cette boutique.",
-        inventoryToggle: "Gestion des stocks",
-        affiliateToggle: "Gestion des affiliations",
-        affiliateToggleHint:
-          "Activez la gestion des affiliations pour que l'agent desktop traite les réponses créateurs, les échantillons et les flux de collaboration.",
+        services: "État de l'IA",
         businessPromptHint:
           "Décrivez votre contexte commercial pour aider l'IA à fournir de meilleures réponses en matière de service client.",
         save: "Enregistrer",
@@ -4155,8 +4154,6 @@ export default {
         "Choisissez une boutique, activez la gestion des stocks et associez les entrepôts de plateforme aux entrepôts WMS canoniques.",
       selectShop: "Boutique",
       enableShopInventory: "Gestion des stocks",
-      enableShopHint:
-        "Activez la gestion des stocks pour cette boutique afin de synchroniser et d'associer les entrepôts de plateforme.",
       noShops: "Aucune boutique connectée.",
       wmsAccounts: "Comptes WMS",
       wmsAccountsSubtitle: "Entrepôts synchronisés à partir de comptes WMS tiers.",

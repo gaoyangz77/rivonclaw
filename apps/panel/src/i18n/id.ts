@@ -2421,8 +2421,7 @@ export default {
   },
   tiktokShops: {
     title: "Toko TikTok",
-    description:
-      "Hubungkan dan kelola akun Toko TikTok Anda. Aktifkan layanan pelanggan bertenaga AI per toko.",
+    description: "Hubungkan toko dan lihat status otorisasinya. Setelah toko terhubung, datanya mulai disinkronkan, dan halaman manual layanan pelanggan dan kreator selalu tersedia. Apakah dan bagaimana AI bekerja diatur di aturan layanan pelanggan dan aturan kreator.",
     connectedShops: "Toko Terhubung",
     connectShop: "Hubungkan Toko",
     connectShopTitle: "Hubungkan Toko TikTok",
@@ -2439,7 +2438,6 @@ export default {
       region: "Wilayah",
       authStatus: "Status Otentikasi",
       csStatus: "Layanan Pelanggan AI",
-      balance: "Layanan Pelanggan AI",
       actions: "Tindakan",
     },
     authStatus_AUTHORIZED: "Resmi",
@@ -2463,7 +2461,6 @@ export default {
     confirmDisconnect:
       "Putuskan sambungan toko ini? Saldo layanan Anda akan dipertahankan dan dipulihkan jika Anda menyambung kembali nanti.",
     disconnectSuccess: "Toko terputus. Keseimbangan terjaga.",
-    customerServiceLabel: "Layanan Pelanggan AI",
     customerServiceActiveHint:
       "Layanan pelanggan AI aktif untuk toko ini. Konfigurasikan keterampilan di halaman Keterampilan.",
     detail: {
@@ -2531,7 +2528,17 @@ export default {
   ecommerce: {
     customerServiceExperiments: customerServiceExperimentTranslations.id,
     title: "Manajemen Toko",
-    subtitle: "Kelola toko terhubung, otorisasi, dan pengaturan layanan.",
+    subtitle: "Hubungkan toko dan lihat status otorisasinya. Setelah toko terhubung, datanya mulai disinkronkan, dan halaman manual layanan pelanggan dan kreator selalu tersedia. Apakah dan bagaimana AI bekerja diatur di aturan layanan pelanggan dan aturan kreator.",
+    shopAi: {
+      on: "AI aktif",
+      off: "AI nonaktif",
+      customerService: "Layanan Pelanggan AI",
+      affiliate: "AI kreator",
+      openCustomerServiceRules: "Ubah di aturan layanan pelanggan",
+      openAffiliateRules: "Ubah di aturan kreator",
+      customerServiceHint: "Menampilkan apakah Layanan Pelanggan AI aktif untuk toko ini. Ubah di aturan layanan pelanggan.",
+      affiliateHint: "Menampilkan apakah AI kreator aktif untuk toko ini. Ubah di aturan kreator.",
+    },
     shops: "Toko",
     shopsSubtitle: "Toko penjual yang terhubung dan status layanan.",
     searchShops: "Cari toko",
@@ -3863,7 +3870,6 @@ export default {
         platform: "Peron",
         region: "Wilayah",
         authStatus: "Status Otentikasi",
-        csBalance: "Layanan Pelanggan AI",
         actions: "Tindakan",
       },
       aliasPlaceholder: "Tetapkan alias...",
@@ -3879,14 +3885,7 @@ export default {
         shopInfo: "Informasi Toko",
         tokenExpiry: "Kedaluwarsa Token",
         adsReadiness: "Status iklan",
-        services: "Layanan",
-        csToggle: "Layanan Pelanggan AI",
-        csToggleHint:
-          "Aktifkan layanan pelanggan AI untuk membalas pesan pembeli dan percakapan pesanan toko ini.",
-        inventoryToggle: "Manajemen Inventaris",
-        affiliateToggle: "Manajemen Afiliasi",
-        affiliateToggleHint:
-          "Aktifkan manajemen afiliasi agar agen desktop menangani balasan kreator, sampel, dan alur kolaborasi.",
+        services: "Status AI",
         businessPromptHint:
           "Jelaskan konteks bisnis Anda untuk membantu AI memberikan respons layanan pelanggan yang lebih baik.",
         save: "Simpan",
@@ -4081,8 +4080,6 @@ export default {
         "Pilih toko, aktifkan manajemen inventaris, dan petakan gudang platform ke gudang WMS kanonis.",
       selectShop: "Toko",
       enableShopInventory: "Manajemen Inventaris",
-      enableShopHint:
-        "Aktifkan manajemen inventaris untuk toko ini agar gudang platform dapat disinkronkan dan dipetakan.",
       noShops: "Tidak ada toko yang terhubung.",
       wmsAccounts: "Akun WMS",
       wmsAccountsSubtitle: "Gudang disinkronkan dari akun WMS pihak ketiga.",

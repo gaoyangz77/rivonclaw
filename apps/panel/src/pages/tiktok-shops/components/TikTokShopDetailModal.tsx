@@ -14,11 +14,9 @@ interface TikTokShopDetailModalProps {
   activeTab: ModalTab;
   onTabChange: (tab: ModalTab) => void;
   // Overview tab props
-  togglingServiceId: string | null;
   editBusinessPrompt: string;
   onEditBusinessPrompt: (value: string) => void;
   savingSettings: boolean;
-  onToggleCustomerService: (shopId: string, currentValue: boolean) => void;
   onSaveBusinessPrompt: () => void;
 }
 
@@ -28,11 +26,9 @@ export function TikTokShopDetailModal({
   upgradePrompt,
   activeTab,
   onTabChange,
-  togglingServiceId,
   editBusinessPrompt,
   onEditBusinessPrompt,
   savingSettings,
-  onToggleCustomerService,
   onSaveBusinessPrompt,
 }: TikTokShopDetailModalProps) {
   const { t } = useTranslation();
@@ -62,11 +58,9 @@ export function TikTokShopDetailModal({
           {activeTab === "overview" && (
             <TikTokShopOverviewTab
               shop={shop}
-              togglingServiceId={togglingServiceId}
               editBusinessPrompt={editBusinessPrompt}
               onEditBusinessPrompt={onEditBusinessPrompt}
               savingSettings={savingSettings}
-              onToggleCustomerService={onToggleCustomerService}
               onSaveBusinessPrompt={onSaveBusinessPrompt}
             />
           )}

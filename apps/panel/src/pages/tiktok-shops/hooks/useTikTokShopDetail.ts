@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "../../../components/Toast.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
-import { useRuntimeStatus } from "../../../store/RuntimeStatusProvider.js";
 import type { ModalTab } from "../tiktok-shops-types.js";
 
 interface UseTikTokShopDetailParams {
@@ -13,7 +12,6 @@ interface UseTikTokShopDetailParams {
 export function useTikTokShopDetail({ handleError, setUpgradePrompt }: UseTikTokShopDetailParams) {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
-  const runtimeStatus = useRuntimeStatus();
   const { showToast } = useToast();
   const shops = entityStore.shops;
 
@@ -21,7 +19,6 @@ export function useTikTokShopDetail({ handleError, setUpgradePrompt }: UseTikTok
   const [activeTab, setActiveTab] = useState<ModalTab>("overview");
   const [editBusinessPrompt, setEditBusinessPrompt] = useState("");
   const [savingSettings, setSavingSettings] = useState(false);
-  const [togglingServiceId, setTogglingServiceId] = useState<string | null>(null);
   const [confirmDeleteShopId, setConfirmDeleteShopId] = useState<string | null>(null);
 
   const selectedShop = shops.find((s) => s.id === selectedShopId) ?? null;
@@ -47,20 +44,6 @@ export function useTikTokShopDetail({ handleError, setUpgradePrompt }: UseTikTok
       showToast(t("tiktokShops.disconnectSuccess"), "success");
     } catch (err) {
       handleError(err, "tiktokShops.deleteFailed");
-    }
-  }
-
-  async function handleToggleCustomerService(shopId: string, currentValue: boolean) {
-    setTogglingServiceId(shopId);
-    setUpgradePrompt(false);
-    try {
-      const shop = shops.find((s) => s.id === shopId);
-      if (!shop) throw new Error(`Shop ${shopId} not found`);
-      await shop.setCustomerServiceEnabled(!currentValue, runtimeStatus.deviceId);
-    } catch (err) {
-      handleError(err, "tiktokShops.updateFailed");
-    } finally {
-      setTogglingServiceId(null);
     }
   }
 
@@ -100,13 +83,11 @@ export function useTikTokShopDetail({ handleError, setUpgradePrompt }: UseTikTok
     editBusinessPrompt,
     setEditBusinessPrompt,
     savingSettings,
-    togglingServiceId,
     confirmDeleteShopId,
     setConfirmDeleteShopId,
     openDetailModal,
     closeDetailModal,
     handleSaveBusinessPrompt,
-    handleToggleCustomerService,
     handleDeleteShop,
   };
 }

@@ -2460,8 +2460,7 @@ export default {
   },
   tiktokShops: {
     title: "TikTok Geschäfte",
-    description:
-      "Verbinden und verwalten Sie Ihre TikTok Shop-Konten. Ermöglichen Sie einen KI-gestützten Kundenservice pro Shop.",
+    description: "Shops verbinden und den Autorisierungsstatus prüfen. Sobald ein Shop verbunden ist, werden seine Daten synchronisiert, und die manuellen Seiten für Kundenservice und Creator sind immer verfügbar. Ob und wie die KI arbeitet, legen Sie in den Regeln für den Kundenservice und den Creator-Regeln fest.",
     connectedShops: "Vernetzte Geschäfte",
     connectShop: "Shop verbinden",
     connectShopTitle: "TikTok-Shop anschließen",
@@ -2479,7 +2478,6 @@ export default {
       region: "Region",
       authStatus: "Authentifizierungsstatus",
       csStatus: "KI-Kundenservice",
-      balance: "KI-Kundenservice",
       actions: "Aktionen",
     },
     authStatus_AUTHORIZED: "Autorisiert",
@@ -2503,7 +2501,6 @@ export default {
     confirmDisconnect:
       "Diesen Shop trennen? Ihr Dienstguthaben bleibt erhalten und wird wiederhergestellt, wenn Sie sich später erneut verbinden.",
     disconnectSuccess: "Shop getrennt. Das Gleichgewicht bleibt erhalten.",
-    customerServiceLabel: "KI-Kundenservice",
     customerServiceActiveHint:
       "Der KI-Kundenservice ist für diesen Shop aktiv. Konfigurieren Sie Fertigkeiten auf der Seite Fertigkeiten.",
     detail: {
@@ -2575,7 +2572,17 @@ export default {
   ecommerce: {
     customerServiceExperiments: customerServiceExperimentTranslations.de,
     title: "Shop-Verwaltung",
-    subtitle: "Verwalten Sie verbundene Shops, Autorisierung und Serviceeinstellungen.",
+    subtitle: "Shops verbinden und den Autorisierungsstatus prüfen. Sobald ein Shop verbunden ist, werden seine Daten synchronisiert, und die manuellen Seiten für Kundenservice und Creator sind immer verfügbar. Ob und wie die KI arbeitet, legen Sie in den Regeln für den Kundenservice und den Creator-Regeln fest.",
+    shopAi: {
+      on: "KI an",
+      off: "KI aus",
+      customerService: "KI-Kundenservice",
+      affiliate: "KI-Creator",
+      openCustomerServiceRules: "In den Regeln für den Kundenservice ändern",
+      openAffiliateRules: "In den Creator-Regeln ändern",
+      customerServiceHint: "Zeigt, ob der KI-Kundenservice für diesen Shop an ist. Ändern Sie dies in den Regeln für den Kundenservice.",
+      affiliateHint: "Zeigt, ob die KI-Creator-Betreuung für diesen Shop an ist. Ändern Sie dies in den Creator-Regeln.",
+    },
     shops: "Geschäfte",
     shopsSubtitle: "Angeschlossene Verkäufershops und Servicestatus.",
     searchShops: "Shops suchen",
@@ -3925,7 +3932,6 @@ export default {
         platform: "Plattform",
         region: "Region",
         authStatus: "Authentifizierungsstatus",
-        csBalance: "KI-Kundenservice",
         actions: "Aktionen",
       },
       aliasPlaceholder: "Alias festlegen...",
@@ -3941,14 +3947,7 @@ export default {
         shopInfo: "Shop-Informationen",
         tokenExpiry: "Token-Ablauf",
         adsReadiness: "Anzeigenstatus",
-        services: "Dienste",
-        csToggle: "KI-Kundenservice",
-        csToggleHint:
-          "Aktivieren Sie den KI-Kundenservice, um Käufernachrichten und Bestellgespräche für diesen Shop zu bearbeiten.",
-        inventoryToggle: "Bestandsverwaltung",
-        affiliateToggle: "Affiliate-Management",
-        affiliateToggleHint:
-          "Aktivieren Sie Affiliate-Management, damit der Desktop-Agent Creator-Antworten, Muster und Kooperationsabläufe bearbeitet.",
+        services: "KI-Status",
         businessPromptHint:
           "Beschreiben Sie Ihren Geschäftskontext, um der KI dabei zu helfen, bessere Kundenservice-Antworten bereitzustellen.",
         save: "Speichern",
@@ -4149,8 +4148,6 @@ export default {
         "Wählen Sie einen Shop, aktivieren Sie die Bestandsverwaltung und ordnen Sie Plattformlager kanonischen WMS-Lagern zu.",
       selectShop: "Shop",
       enableShopInventory: "Bestandsverwaltung",
-      enableShopHint:
-        "Aktivieren Sie die Bestandsverwaltung für diesen Shop, um Plattformlager zu synchronisieren und zuzuordnen.",
       noShops: "Keine verbundenen Shops.",
       wmsAccounts: "WMS-Konten",
       wmsAccountsSubtitle: "Von WMS-Konten von Drittanbietern synchronisierte Lager.",

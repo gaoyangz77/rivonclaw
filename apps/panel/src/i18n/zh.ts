@@ -2469,7 +2469,7 @@ export default {
   },
   tiktokShops: {
     title: "TikTok 店铺",
-    description: "连接并管理你的 TikTok Shop 账户。为每个店铺启用 AI 智能客服。",
+    description: "接入店铺、看授权状态。店铺接入后数据就开始同步，客服和达人的人工处理页面一直可用。AI 做不做、怎么做，在“客服规则”和“达人规则”里定。",
     connectedShops: "已连接店铺",
     connectShop: "连接店铺",
     connectShopTitle: "连接 TikTok Shop",
@@ -2487,7 +2487,6 @@ export default {
       region: "地区",
       authStatus: "授权状态",
       csStatus: "AI 智能客服",
-      balance: "AI 智能客服",
       actions: "操作",
     },
     // Auth status
@@ -2515,7 +2514,6 @@ export default {
     confirmDisconnect: "断开此店铺的连接？您的服务余额将被保留，重新连接后可恢复。",
     disconnectSuccess: "店铺已断开连接。余额已保留。",
     // Service toggles
-    customerServiceLabel: "AI 智能客服",
     customerServiceActiveHint: "此店铺的 AI 客服已激活。可在技能页面配置客服技能。",
     // Detail modal
     detail: {
@@ -2675,7 +2673,17 @@ export default {
   },
   ecommerce: {
     title: "店铺管理",
-    subtitle: "管理已连接店铺、授权和经营服务。",
+    subtitle: "接入店铺、看授权状态。店铺接入后数据就开始同步，客服和达人的人工处理页面一直可用。AI 做不做、怎么做，在“客服规则”和“达人规则”里定。",
+    shopAi: {
+      on: "AI 开",
+      off: "AI 关",
+      customerService: "AI 客服",
+      affiliate: "AI 达人",
+      openCustomerServiceRules: "去“客服规则”修改",
+      openAffiliateRules: "去“达人规则”修改",
+      customerServiceHint: "这里只显示这家店铺的 AI 客服开没开。要改，去“客服规则”。",
+      affiliateHint: "这里只显示这家店铺的 AI 达人开没开。要改，去“达人规则”。",
+    },
     shops: "店铺",
     shopsSubtitle: "已连接店铺与服务状态。",
     searchShops: "搜索店铺",
@@ -4429,7 +4437,6 @@ export default {
         region: "地区",
         authStatus: "授权状态",
         adsStatus: "Ads",
-        csBalance: "AI 智能客服",
         actions: "操作",
       },
       aliasPlaceholder: "设置别名...",
@@ -4454,13 +4461,7 @@ export default {
         shopInfo: "店铺信息",
         tokenExpiry: "令牌过期",
         adsReadiness: "Ads 状态",
-        services: "服务",
-        csToggle: "AI 智能客服",
-        csToggleHint: "为此店铺启用 AI 智能客服后，可以处理买家消息和订单对话。",
-        inventoryToggle: "库存管理",
-        affiliateToggle: "达人管理",
-        affiliateToggleHint:
-          "为此店铺启用达人管理后，桌面 Agent 可以处理达人回复、样品和合作流程。",
+        services: "AI 状态",
         businessPromptHint: "描述你的业务背景，帮助 AI 提供更好的客服回复。",
         save: "保存",
       },
@@ -4752,7 +4753,6 @@ export default {
       shopMappingsSubtitle: "选择店铺，启用库存管理，并将平台仓库映射到统一 WMS 仓库。",
       selectShop: "店铺",
       enableShopInventory: "库存管理",
-      enableShopHint: "为此店铺启用库存管理后，可以同步并映射平台仓库。",
       noShops: "暂无已连接店铺。",
       wmsAccounts: "仓库管理系统账号",
       wmsAccountsSubtitle: "从第三方仓库管理系统账号同步到后端的仓库。",

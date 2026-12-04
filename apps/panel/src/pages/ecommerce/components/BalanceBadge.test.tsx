@@ -15,6 +15,12 @@ const translations: Record<string, string> = {
 const host = vi.hoisted(() => ({ desktop: true }));
 vi.mock("../../../host/index.js", () => ({ hostSupports: () => host.desktop }));
 
+vi.mock("../../../components/ecommerce/ShopAiStateBadge.js", () => ({
+  ShopAiStateBadge: ({ enabled }: { enabled: boolean }) => (
+    <span>{enabled ? "AI on" : "AI off"}</span>
+  ),
+}));
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => translations[key] ?? key }),
 }));
@@ -45,6 +51,17 @@ afterEach(() => {
 });
 
 describe("BalanceBadge", () => {
+  it("shows the AI state, not a disabled service, for a shop whose AI Customer Service is off", () => {
+    const shop = {
+      id: "shop-1",
+      services: { customerService: { enabled: false } },
+    } as unknown as Shop;
+    render(<BalanceBadge shop={shop} />);
+
+    expect(screen.getByText("AI off")).toBeTruthy();
+    expect(screen.queryByText("Enabled")).toBeNull();
+  });
+
   it.each([
     ["unassigned", "Not running", "tk-v1-badge-warning"],
     ["current_device", "Running on this device", "tk-v1-badge-success"],
@@ -52,6 +69,7 @@ describe("BalanceBadge", () => {
   ] as const)("renders the %s assignment state", (assignment, label, className) => {
     render(<BalanceBadge shop={shopWithAssignment(assignment)} />);
 
+    expect(screen.getByText("AI on")).toBeTruthy();
     expect(screen.getByText("Enabled")).toBeTruthy();
     expect(screen.getByText(label).classList.contains(className)).toBe(true);
   });

@@ -5,6 +5,7 @@ import { observer } from "mobx-react-lite";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useRuntimeStatus } from "../../../store/RuntimeStatusProvider.js";
 import { entitlementStatusLabel } from "../../../components/billing/billing-labels.js";
+import { ShopAiStateBadge } from "../../../components/ecommerce/ShopAiStateBadge.js";
 import { TkBadge } from "../../../components/design-system/index.js";
 import { hostSupports } from "../../../host/index.js";
 
@@ -37,7 +38,7 @@ export const BalanceBadge = observer(function BalanceBadge({
   const entityStore = useEntityStore();
   const runtimeStatus = useRuntimeStatus();
   if (!shop.services?.customerService?.enabled) {
-    return <TkBadge tone="neutral">{t("common.disabled")}</TkBadge>;
+    return <ShopAiStateBadge kind="customerService" enabled={false} />;
   }
   const entitlement =
     entityStore.billingOverview?.shops.find((item) => item.shopId === shop.id)?.customerService ??
@@ -53,6 +54,7 @@ export const BalanceBadge = observer(function BalanceBadge({
 
   return (
     <div className="shop-service-badges">
+      <ShopAiStateBadge kind="customerService" enabled />
       <TkBadge tone={entitlement.allowed ? "success" : "warning"}>
         {entitlementStatusLabel(t, entitlement)}
       </TkBadge>
