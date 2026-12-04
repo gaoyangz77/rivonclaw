@@ -8,7 +8,6 @@ import {
   TkIconButton,
   TkModal,
   TkPrivate,
-  TkSwitchControl,
   TkTabs,
 } from "../../../components/design-system/index.js";
 import { ChevronRightIcon, CloseIcon, ShopIcon } from "../../../components/icons.js";
@@ -25,6 +24,7 @@ import { AiCustomerServiceTab } from "./AiCustomerServiceTab.js";
 import { InventoryManagementTab } from "./InventoryManagementTab.js";
 import { AffiliateManagementTab } from "./AffiliateManagementTab.js";
 import type { AffiliateSamplePerformanceFollowUpInput } from "./AffiliateManagementTab.js";
+import { ShopAiStateBadge } from "../../../components/ecommerce/ShopAiStateBadge.js";
 import { CustomerServiceBillingCta } from "../../../components/billing/CustomerServiceBillingCta.js";
 import { isAccountServiceEntitlement } from "../../../components/billing/billing-labels.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
@@ -42,13 +42,8 @@ interface ShopDrawerProps {
   activeTab: DrawerTab;
   onTabChange: (tab: DrawerTab) => void;
   upgradePrompt: boolean;
-  // Overview tab: service toggle
-  togglingServiceId: string | null;
-  onToggleCustomerService: (shopId: string, currentValue: boolean) => void;
-  togglingInventoryServiceId: string | null;
-  onToggleInventoryManagement: (shopId: string, currentValue: boolean) => void;
-  togglingAffiliateServiceId: string | null;
-  onToggleAffiliateService: (shopId: string, currentValue: boolean) => void;
+  /** Whether the warehouse-mapping tab exists: the account has a WMS connection and the plan feature. */
+  warehouseMappingAvailable: boolean;
   // AI CS tab props
   editBusinessPrompt: string;
   onEditBusinessPrompt: (value: string) => void;
@@ -119,12 +114,7 @@ export const ShopDrawer = observer(function ShopDrawer({
   activeTab,
   onTabChange,
   upgradePrompt,
-  togglingServiceId,
-  onToggleCustomerService,
-  togglingInventoryServiceId,
-  onToggleInventoryManagement,
-  togglingAffiliateServiceId,
-  onToggleAffiliateService,
+  warehouseMappingAvailable,
   editBusinessPrompt,
   onEditBusinessPrompt,
   savingSettings,
@@ -230,7 +220,7 @@ export const ShopDrawer = observer(function ShopDrawer({
             label: t("ecommerce.shopDrawer.overview.services"),
           },
         ]
-      : activeTab === "aiCustomerService" && shop.services?.customerService?.enabled
+      : activeTab === "aiCustomerService"
         ? [
             {
               id: workspaceSectionId(activeTab, "service"),
@@ -265,14 +255,14 @@ export const ShopDrawer = observer(function ShopDrawer({
               label: t("ecommerce.shopDrawer.aiCS.businessPrompt"),
             },
           ]
-        : activeTab === "warehouseMapping" && shop.services?.wms?.enabled
+        : activeTab === "warehouseMapping" && warehouseMappingAvailable
           ? [
               {
                 id: workspaceSectionId(activeTab, "warehouses"),
                 label: t("ecommerce.inventory.shopWarehouses"),
               },
             ]
-          : activeTab === "affiliateManagement" && shop.services?.affiliateService?.enabled
+          : activeTab === "affiliateManagement"
             ? [
                 {
                   id: workspaceSectionId(activeTab, "service"),
@@ -385,15 +375,11 @@ export const ShopDrawer = observer(function ShopDrawer({
             label={t("ecommerce.shopDrawer.title", { defaultValue: shop.shopName })}
             items={[
               { id: "overview", label: t("ecommerce.shopDrawer.tabs.overview") },
-              ...(shop.services?.customerService?.enabled
-                ? [
-                    {
-                      id: "aiCustomerService",
-                      label: t("ecommerce.shopDrawer.tabs.aiCustomerService"),
-                    },
-                  ]
-                : []),
-              ...(shop.services?.wms?.enabled
+              {
+                id: "aiCustomerService",
+                label: t("ecommerce.shopDrawer.tabs.aiCustomerService"),
+              },
+              ...(warehouseMappingAvailable
                 ? [
                     {
                       id: "warehouseMapping",
@@ -401,14 +387,10 @@ export const ShopDrawer = observer(function ShopDrawer({
                     },
                   ]
                 : []),
-              ...(shop.services?.affiliateService?.enabled
-                ? [
-                    {
-                      id: "affiliateManagement",
-                      label: t("ecommerce.shopDrawer.tabs.affiliateManagement"),
-                    },
-                  ]
-                : []),
+              {
+                id: "affiliateManagement",
+                label: t("ecommerce.shopDrawer.tabs.affiliateManagement"),
+              },
             ]}
             value={activeTab}
             onChange={(value) => onTabChange(value as DrawerTab)}
@@ -628,25 +610,20 @@ export const ShopDrawer = observer(function ShopDrawer({
                     <div className="drawer-section-label">
                       {t("ecommerce.shopDrawer.overview.services")}
                     </div>
-                    <div className="shop-toggle-card">
-                      <div className="shop-toggle-card-left">
-                        <span className="shop-toggle-card-label">
-                          {t("ecommerce.shopDrawer.overview.csToggle")}
+                    <div className="shop-info-card">
+                      <div className="shop-info-row">
+                        <span className="shop-info-label">
+                          {t("ecommerce.shopAi.customerService")}
                         </span>
-                        <span
-                          className={
-                            shop.services?.customerService?.enabled
-                              ? "badge badge-active"
-                              : "badge badge-muted"
-                          }
-                        >
-                          {shop.services?.customerService?.enabled
-                            ? t("common.enabled")
-                            : t("common.disabled")}
+                        <span className="shop-info-value">
+                          <ShopAiStateBadge
+                            kind="customerService"
+                            enabled={shop.services?.customerService?.enabled ?? false}
+                          />
                         </span>
-                        <span className="shop-info-card-hint">
-                          {t("ecommerce.shopDrawer.overview.csToggleHint")}
-                        </span>
+                      </div>
+                      <div className="shop-info-card-hint">
+                        {t("ecommerce.shopAi.customerServiceHint")}
                         {(!customerServiceEntitlement?.allowed ||
                           isAccountServiceEntitlement(customerServiceEntitlement)) && (
                           <CustomerServiceBillingCta
@@ -658,83 +635,28 @@ export const ShopDrawer = observer(function ShopDrawer({
                           />
                         )}
                       </div>
-                      <TkSwitchControl
-                        label={t("ecommerce.shopDrawer.overview.customerServiceToggle")}
-                        checked={shop.services?.customerService?.enabled ?? false}
-                        onChange={() =>
-                          onToggleCustomerService(
-                            shop.id,
-                            shop.services?.customerService?.enabled ?? false,
-                          )
-                        }
-                        disabled={togglingServiceId === shop.id}
-                      />
                     </div>
 
-                    <div className="shop-toggle-card">
-                      <div className="shop-toggle-card-left">
-                        <span className="shop-toggle-card-label">
-                          {t("ecommerce.shopDrawer.overview.inventoryToggle")}
-                        </span>
-                        <span
-                          className={
-                            shop.services?.wms?.enabled ? "badge badge-active" : "badge badge-muted"
-                          }
-                        >
-                          {shop.services?.wms?.enabled ? t("common.enabled") : t("common.disabled")}
-                        </span>
-                        <span className="shop-info-card-hint">
-                          {t("ecommerce.inventory.enableShopHint")}
+                    <div className="shop-info-card">
+                      <div className="shop-info-row">
+                        <span className="shop-info-label">{t("ecommerce.shopAi.affiliate")}</span>
+                        <span className="shop-info-value">
+                          <ShopAiStateBadge
+                            kind="affiliate"
+                            enabled={shop.services?.affiliateService?.enabled ?? false}
+                          />
                         </span>
                       </div>
-                      <TkSwitchControl
-                        label={t("ecommerce.shopDrawer.overview.inventoryToggle")}
-                        checked={shop.services?.wms?.enabled ?? false}
-                        onChange={() =>
-                          onToggleInventoryManagement(shop.id, shop.services?.wms?.enabled ?? false)
-                        }
-                        disabled={togglingInventoryServiceId === shop.id}
-                      />
-                    </div>
-
-                    <div className="shop-toggle-card">
-                      <div className="shop-toggle-card-left">
-                        <span className="shop-toggle-card-label">
-                          {t("ecommerce.shopDrawer.overview.affiliateToggle")}
-                        </span>
-                        <span
-                          className={
-                            shop.services?.affiliateService?.enabled
-                              ? "badge badge-active"
-                              : "badge badge-muted"
-                          }
-                        >
-                          {shop.services?.affiliateService?.enabled
-                            ? t("common.enabled")
-                            : t("common.disabled")}
-                        </span>
-                        <span className="shop-info-card-hint">
-                          {t("ecommerce.shopDrawer.overview.affiliateToggleHint")}
-                        </span>
+                      <div className="shop-info-card-hint">
+                        {t("ecommerce.shopAi.affiliateHint")}
                       </div>
-                      <TkSwitchControl
-                        label={t("ecommerce.shopDrawer.overview.affiliateToggle")}
-                        checked={shop.services?.affiliateService?.enabled ?? false}
-                        onChange={() =>
-                          onToggleAffiliateService(
-                            shop.id,
-                            shop.services?.affiliateService?.enabled ?? false,
-                          )
-                        }
-                        disabled={togglingAffiliateServiceId === shop.id}
-                      />
                     </div>
                   </section>
                 </div>
               )}
 
               {/* Tab: AI Customer Service */}
-              {activeTab === "aiCustomerService" && shop.services?.customerService?.enabled && (
+              {activeTab === "aiCustomerService" && (
                 <AiCustomerServiceTab
                   shop={shop}
                   editBusinessPrompt={editBusinessPrompt}
@@ -786,11 +708,11 @@ export const ShopDrawer = observer(function ShopDrawer({
                 />
               )}
 
-              {activeTab === "warehouseMapping" && shop.services?.wms?.enabled && (
+              {activeTab === "warehouseMapping" && warehouseMappingAvailable && (
                 <InventoryManagementTab shop={shop} />
               )}
 
-              {activeTab === "affiliateManagement" && shop.services?.affiliateService?.enabled && (
+              {activeTab === "affiliateManagement" && (
                 <AffiliateManagementTab
                   shop={shop}
                   selectedRunProfileId={selectedAffiliateRunProfileId}

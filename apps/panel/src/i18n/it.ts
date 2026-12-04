@@ -2445,8 +2445,7 @@ export default {
   },
   tiktokShops: {
     title: "TikTok Negozi",
-    description:
-      "Connetti e gestisci i tuoi account TikTok Shop. Abilita il servizio clienti basato sull'intelligenza artificiale per ogni negozio.",
+    description: "Collega i negozi e controlla lo stato di autorizzazione. Una volta collegato, un negozio inizia a sincronizzare i dati, e le pagine manuali di servizio clienti e creator sono sempre disponibili. Se e come lavora l'AI si decide nelle regole del servizio clienti e nelle regole creator.",
     connectedShops: "Negozi connessi",
     connectShop: "Connetti il negozio",
     connectShopTitle: "Connetti il negozio TikTok",
@@ -2463,7 +2462,6 @@ export default {
       region: "Regione",
       authStatus: "Stato di autenticazione",
       csStatus: "Servizio clienti AI",
-      balance: "Servizio clienti AI",
       actions: "Azioni",
     },
     authStatus_AUTHORIZED: "Autorizzato",
@@ -2487,7 +2485,6 @@ export default {
     confirmDisconnect:
       "Scollegare questo negozio? Il saldo del tuo servizio verrà preservato e ripristinato se ti riconnetterai in seguito.",
     disconnectSuccess: "Negozio disconnesso. Equilibrio preservato.",
-    customerServiceLabel: "Servizio clienti AI",
     customerServiceActiveHint:
       "Per questo negozio è attivo il servizio clienti AI. Configura le competenze nella pagina Competenze.",
     detail: {
@@ -2558,7 +2555,17 @@ export default {
   ecommerce: {
     customerServiceExperiments: customerServiceExperimentTranslations.it,
     title: "Gestione negozi",
-    subtitle: "Gestisci negozi connessi, autorizzazione e impostazioni dei servizi.",
+    subtitle: "Collega i negozi e controlla lo stato di autorizzazione. Una volta collegato, un negozio inizia a sincronizzare i dati, e le pagine manuali di servizio clienti e creator sono sempre disponibili. Se e come lavora l'AI si decide nelle regole del servizio clienti e nelle regole creator.",
+    shopAi: {
+      on: "AI attiva",
+      off: "AI disattiva",
+      customerService: "Servizio clienti AI",
+      affiliate: "AI creator",
+      openCustomerServiceRules: "Modifica nelle regole del servizio clienti",
+      openAffiliateRules: "Modifica nelle regole creator",
+      customerServiceHint: "Mostra se il servizio clienti AI è attivo per questo negozio. Modificalo nelle regole del servizio clienti.",
+      affiliateHint: "Mostra se l'AI creator è attiva per questo negozio. Modificala nelle regole creator.",
+    },
     shops: "Negozi",
     shopsSubtitle: "Negozi del venditore collegati e stato del servizio.",
     searchShops: "Cerca negozi",
@@ -3909,7 +3916,6 @@ export default {
         platform: "Piattaforma",
         region: "Regione",
         authStatus: "Stato di autenticazione",
-        csBalance: "Servizio clienti AI",
         actions: "Azioni",
       },
       aliasPlaceholder: "Imposta alias...",
@@ -3925,14 +3931,7 @@ export default {
         shopInfo: "Informazioni sul negozio",
         tokenExpiry: "Scadenza del token",
         adsReadiness: "Stato annunci",
-        services: "Servizi",
-        csToggle: "Servizio clienti AI",
-        csToggleHint:
-          "Abilita il servizio clienti AI per rispondere ai messaggi degli acquirenti e alle conversazioni sugli ordini di questo negozio.",
-        inventoryToggle: "Gestione dell'inventario",
-        affiliateToggle: "Gestione degli affiliati",
-        affiliateToggleHint:
-          "Abilita la gestione affiliati per far gestire all'agente desktop risposte dei creator, campioni e flussi di collaborazione.",
+        services: "Stato AI",
         businessPromptHint:
           "Descrivi il contesto aziendale per aiutare l'intelligenza artificiale a fornire risposte migliori al servizio clienti.",
         save: "Salva",
@@ -4134,8 +4133,6 @@ export default {
         "Scegli un negozio, abilita la gestione dell'inventario e mappa i magazzini della piattaforma ai magazzini WMS canonici.",
       selectShop: "Negozio",
       enableShopInventory: "Gestione dell'inventario",
-      enableShopHint:
-        "Abilita la gestione dell'inventario per questo negozio per sincronizzare e mappare i magazzini della piattaforma.",
       noShops: "Nessun negozio connesso.",
       wmsAccounts: "Conti WMS",
       wmsAccountsSubtitle: "Magazzini sincronizzati da account WMS di terze parti.",

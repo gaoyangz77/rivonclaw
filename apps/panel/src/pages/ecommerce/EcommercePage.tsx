@@ -12,8 +12,7 @@ import { DRAWER_TABS } from "./ecommerce-types.js";
 import { useOAuthFlow } from "./hooks/useOAuthFlow.js";
 import { useEscalation } from "./hooks/useEscalation.js";
 import { useDeviceBinding } from "./hooks/useDeviceBinding.js";
-import { useServiceExecutors } from "./hooks/useServiceExecutors.js";
-import { hostSupports } from "../../host/index.js";
+import { useWarehouseMappingAvailable } from "./hooks/useWarehouseMappingAvailable.js";
 import { backendExecutorErrorKey } from "../../lib/backend-executor-errors.js";
 import { ShopTable } from "./components/ShopTable.js";
 import { ConnectShopModal } from "../../components/ecommerce/ConnectShopModal.js";
@@ -87,9 +86,6 @@ export const EcommercePage = observer(function EcommercePage() {
   const [editAffiliateMinExpectedSalesUnits, setEditAffiliateMinExpectedSalesUnits] = useState("");
   const [savingSettings, setSavingSettings] = useState(false);
   const [savingAffiliateSettings, setSavingAffiliateSettings] = useState(false);
-  const [togglingServiceId, setTogglingServiceId] = useState<string | null>(null);
-  const [togglingInventoryServiceId, setTogglingInventoryServiceId] = useState<string | null>(null);
-  const [togglingAffiliateServiceId, setTogglingAffiliateServiceId] = useState<string | null>(null);
   const [savingRunProfile, setSavingRunProfile] = useState(false);
   const [savingAffiliateRunProfile, setSavingAffiliateRunProfile] = useState(false);
   const [savingReviewOptimizationSettings, setSavingReviewOptimizationSettings] = useState(false);
@@ -103,13 +99,11 @@ export const EcommercePage = observer(function EcommercePage() {
   const [refreshing, setRefreshing] = useState(false);
 
   const selectedShop = shops.find((s) => s.id === selectedShopId) ?? null;
-  // A tab exists only while its service is on for the shop; a link to one that is off shows the overview.
+  const warehouseMappingAvailable = useWarehouseMappingAvailable();
+  // The Customer Service and Affiliate tabs exist for every shop; the warehouse tab only where the
+  // account can map warehouses. A link to a tab that is missing shows the overview.
   const shownTab: DrawerTab =
-    (activeTab === "aiCustomerService" && selectedShop?.services?.customerService?.enabled) ||
-    (activeTab === "warehouseMapping" && selectedShop?.services?.wms?.enabled) ||
-    (activeTab === "affiliateManagement" && selectedShop?.services?.affiliateService?.enabled)
-      ? activeTab
-      : "overview";
+    activeTab === "warehouseMapping" && !warehouseMappingAvailable ? "overview" : activeTab;
   // A shop the account does not have (a stale link) opens nothing.
   const openShopId = drawerOpen && selectedShop ? selectedShop.id : null;
   useEffect(() => {
@@ -123,7 +117,6 @@ export const EcommercePage = observer(function EcommercePage() {
   const oauthFlow = useOAuthFlow();
   const escalation = useEscalation(selectedShopId, setUpgradePrompt);
   const deviceBinding = useDeviceBinding();
-  const serviceExecutors = useServiceExecutors();
 
   // ── Error handler ──
   function handleError(err: unknown, fallbackKey: string) {
@@ -322,91 +315,6 @@ export const EcommercePage = observer(function EcommercePage() {
     } catch (err) {
       handleError(err, "ecommerce.updateFailed");
       throw err;
-    }
-  }
-
-  async function handleToggleCustomerService(shopId: string, currentValue: boolean) {
-    setTogglingServiceId(shopId);
-    setUpgradePrompt(false);
-    try {
-      const shop = shops.find((s) => s.id === shopId);
-      if (!shop) throw new Error(`Shop ${shopId} not found`);
-      const enabling = !currentValue;
-      if (enabling && !hostSupports("csBridge") && shop.services?.customerService?.executor !== "DESKTOP") {
-        // A browser has no device: the backend runner serves the shop.
-        if (
-          shop.services?.customerService?.executor === "BACKEND" ||
-          serviceExecutors.customerService
-        ) {
-          await shop.enableCustomerServiceOnBackend();
-        } else {
-          showToast(t("ecommerce.backendExecutor.unavailable"), "error");
-          return;
-        }
-      } else {
-        await shop.setCustomerServiceEnabled(enabling, deviceBinding.myDeviceId);
-      }
-      // If disabling CS while on the AI CS tab, switch back to overview
-      if (currentValue && activeTab === "aiCustomerService") {
-        setActiveTab("overview");
-      }
-    } catch (err) {
-      handleError(err, "ecommerce.updateFailed");
-    } finally {
-      setTogglingServiceId(null);
-    }
-  }
-
-  async function handleToggleInventoryManagement(shopId: string, currentValue: boolean) {
-    setTogglingInventoryServiceId(shopId);
-    setUpgradePrompt(false);
-    try {
-      const shop = shops.find((s) => s.id === shopId);
-      if (!shop) throw new Error(`Shop ${shopId} not found`);
-      const nextValue = !currentValue;
-      await shop.update({
-        services: { wms: { enabled: nextValue } },
-      });
-      if (nextValue) {
-        await entityStore.ecommerceInventory.syncShopWarehouses(shopId);
-      } else if (activeTab === "warehouseMapping") {
-        setActiveTab("overview");
-      }
-    } catch (err) {
-      handleError(err, "ecommerce.updateFailed");
-    } finally {
-      setTogglingInventoryServiceId(null);
-    }
-  }
-
-  async function handleToggleAffiliateService(shopId: string, currentValue: boolean) {
-    setTogglingAffiliateServiceId(shopId);
-    setUpgradePrompt(false);
-    try {
-      const shop = shops.find((s) => s.id === shopId);
-      if (!shop) throw new Error(`Shop ${shopId} not found`);
-      const nextValue = !currentValue;
-      if (nextValue && !hostSupports("csBridge") && shop.services?.affiliateService?.executor !== "DESKTOP") {
-        // A browser has no device: the backend runner serves the shop.
-        if (
-          shop.services?.affiliateService?.executor === "BACKEND" ||
-          serviceExecutors.affiliate
-        ) {
-          await shop.enableAffiliateServiceOnBackend();
-        } else {
-          showToast(t("ecommerce.backendExecutor.unavailable"), "error");
-          return;
-        }
-      } else {
-        await shop.setAffiliateServiceEnabled(nextValue, deviceBinding.myDeviceId);
-      }
-      if (!nextValue && activeTab === "affiliateManagement") {
-        setActiveTab("overview");
-      }
-    } catch (err) {
-      handleError(err, "ecommerce.updateFailed");
-    } finally {
-      setTogglingAffiliateServiceId(null);
     }
   }
 
@@ -755,12 +663,7 @@ export const EcommercePage = observer(function EcommercePage() {
         activeTab={shownTab}
         onTabChange={setActiveTab}
         upgradePrompt={upgradePrompt}
-        togglingServiceId={togglingServiceId}
-        onToggleCustomerService={handleToggleCustomerService}
-        togglingInventoryServiceId={togglingInventoryServiceId}
-        onToggleInventoryManagement={handleToggleInventoryManagement}
-        togglingAffiliateServiceId={togglingAffiliateServiceId}
-        onToggleAffiliateService={handleToggleAffiliateService}
+        warehouseMappingAvailable={warehouseMappingAvailable}
         editBusinessPrompt={editBusinessPrompt}
         onEditBusinessPrompt={setEditBusinessPrompt}
         savingSettings={savingSettings}

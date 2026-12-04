@@ -3,6 +3,7 @@ import type { Shop } from "@rivonclaw/core/models";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { formatShopRegionLabel } from "../../../lib/ecommerce-labels.js";
 import { getAuthStatusBadgeClass } from "../tiktok-shops-utils.js";
+import { ShopAiStateBadge } from "../../../components/ecommerce/ShopAiStateBadge.js";
 import { entitlementStatusLabel } from "../../../components/billing/billing-labels.js";
 import {
   TkPanel,
@@ -36,17 +37,21 @@ export function TikTokShopsList({
   const entityStore = useEntityStore();
 
   function renderCsAccessBadge(shop: Shop) {
-    if (!shop.services?.customerService?.enabled) {
-      return <span className="badge badge-muted">{t("common.disabled")}</span>;
-    }
-    const entitlement =
-      entityStore.billingOverview?.shops.find((item) => item.shopId === shop.id)?.customerService ??
-      null;
-    if (!entitlement) return <span className="badge badge-muted">{t("common.loading")}</span>;
+    const aiOn = shop.services?.customerService?.enabled ?? false;
+    const entitlement = aiOn
+      ? (entityStore.billingOverview?.shops.find((item) => item.shopId === shop.id)
+          ?.customerService ?? null)
+      : null;
     return (
-      <span className={entitlement.allowed ? "badge badge-active" : "badge badge-warning"}>
-        {entitlementStatusLabel(t, entitlement)}
-      </span>
+      <>
+        <ShopAiStateBadge kind="customerService" enabled={aiOn} />
+        {aiOn && !entitlement && <span className="badge badge-muted">{t("common.loading")}</span>}
+        {entitlement && (
+          <span className={entitlement.allowed ? "badge badge-active" : "badge badge-warning"}>
+            {entitlementStatusLabel(t, entitlement)}
+          </span>
+        )}
+      </>
     );
   }
 
@@ -77,7 +82,8 @@ export function TikTokShopsList({
                 <th>{t("tiktokShops.tableHeaders.name")}</th>
                 <th>{t("tiktokShops.tableHeaders.region")}</th>
                 <th>{t("tiktokShops.tableHeaders.authStatus")}</th>
-                <th>{t("tiktokShops.tableHeaders.balance")}</th>
+                <th>{t("ecommerce.shopAi.customerService")}</th>
+                <th>{t("ecommerce.shopAi.affiliate")}</th>
                 <th className="text-right">{t("tiktokShops.tableHeaders.actions")}</th>
               </tr>
             </thead>
@@ -99,6 +105,12 @@ export function TikTokShopsList({
                       </span>
                     </td>
                     <td>{renderCsAccessBadge(shop)}</td>
+                    <td>
+                      <ShopAiStateBadge
+                        kind="affiliate"
+                        enabled={shop.services?.affiliateService?.enabled ?? false}
+                      />
+                    </td>
                     <td className="text-right">
                       <div className="td-actions">
                         {shop.authStatus === "TOKEN_EXPIRED" && (

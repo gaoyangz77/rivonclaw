@@ -3,25 +3,22 @@ import type { Shop } from "@rivonclaw/core/models";
 import { formatShopRegionLabel } from "../../../lib/ecommerce-labels.js";
 import { getAuthStatusBadgeClass } from "../tiktok-shops-utils.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
-import { TkPrivate, TkSwitchControl } from "../../../components/design-system/index.js";
+import { TkPrivate } from "../../../components/design-system/index.js";
+import { ShopAiStateBadge } from "../../../components/ecommerce/ShopAiStateBadge.js";
 
 interface TikTokShopOverviewTabProps {
   shop: Shop;
-  togglingServiceId: string | null;
   editBusinessPrompt: string;
   onEditBusinessPrompt: (value: string) => void;
   savingSettings: boolean;
-  onToggleCustomerService: (shopId: string, currentValue: boolean) => void;
   onSaveBusinessPrompt: () => void;
 }
 
 export function TikTokShopOverviewTab({
   shop,
-  togglingServiceId,
   editBusinessPrompt,
   onEditBusinessPrompt,
   savingSettings,
-  onToggleCustomerService,
   onSaveBusinessPrompt,
 }: TikTokShopOverviewTabProps) {
   const { t, i18n } = useTranslation();
@@ -62,50 +59,44 @@ export function TikTokShopOverviewTab({
         </div>
       </div>
 
-      {/* Service Toggle */}
-      <div className="shop-services-row">
-        <div className="shop-service-toggle">
-          <span className="shop-service-label">{t("tiktokShops.customerServiceLabel")}</span>
-          <TkSwitchControl
-            label={t("tiktokShops.customerServiceLabel")}
-            checked={shop.services?.customerService?.enabled ?? false}
-            onChange={() =>
-              onToggleCustomerService(shop.id, shop.services?.customerService?.enabled ?? false)
-            }
-            disabled={togglingServiceId === shop.id}
+      {/* AI state: read-only, changed on the rules pages */}
+      <div className="shop-detail-grid">
+        <div className="shop-detail-field">
+          <span className="form-label-block">{t("ecommerce.shopAi.customerService")}</span>
+          <ShopAiStateBadge
+            kind="customerService"
+            enabled={shop.services?.customerService?.enabled ?? false}
           />
-          <span
-            className={
-              shop.services?.customerService?.enabled ? "badge badge-active" : "badge badge-muted"
-            }
-          >
-            {shop.services?.customerService?.enabled ? t("common.enabled") : t("common.disabled")}
-          </span>
+        </div>
+        <div className="shop-detail-field">
+          <span className="form-label-block">{t("ecommerce.shopAi.affiliate")}</span>
+          <ShopAiStateBadge
+            kind="affiliate"
+            enabled={shop.services?.affiliateService?.enabled ?? false}
+          />
         </div>
       </div>
 
       {/* Business Prompt */}
-      {shop.services?.customerService?.enabled && (
-        <div>
-          <label className="form-label-block">{t("tiktokShops.detail.businessPrompt")}</label>
-          <div className="form-hint">{t("tiktokShops.detail.businessPromptHint")}</div>
-          <textarea
-            className="input-full textarea-resize-vertical shop-prompt-textarea"
-            value={editBusinessPrompt}
-            onChange={(e) => onEditBusinessPrompt(e.target.value)}
-            rows={4}
-          />
-          <div className="modal-actions">
-            <button
-              className="btn btn-primary btn-sm"
-              onClick={onSaveBusinessPrompt}
-              disabled={savingSettings}
-            >
-              {savingSettings ? t("common.loading") : t("common.save")}
-            </button>
-          </div>
+      <div>
+        <label className="form-label-block">{t("tiktokShops.detail.businessPrompt")}</label>
+        <div className="form-hint">{t("tiktokShops.detail.businessPromptHint")}</div>
+        <textarea
+          className="input-full textarea-resize-vertical shop-prompt-textarea"
+          value={editBusinessPrompt}
+          onChange={(e) => onEditBusinessPrompt(e.target.value)}
+          rows={4}
+        />
+        <div className="modal-actions">
+          <button
+            className="btn btn-primary btn-sm"
+            onClick={onSaveBusinessPrompt}
+            disabled={savingSettings}
+          >
+            {savingSettings ? t("common.loading") : t("common.save")}
+          </button>
         </div>
-      )}
+      </div>
     </div>
   );
 }

@@ -5,7 +5,6 @@ import type { Shop } from "@rivonclaw/core/models";
 import { ShopTable } from "./ShopTable.js";
 
 const translations: Record<string, string> = {
-  "billing.allowed": "Enabled",
   "chat.collapseMessage": "Collapse",
   "chat.expandMessage": "Expand",
   "ecommerce.shops": "Shops",
@@ -19,7 +18,9 @@ const translations: Record<string, string> = {
   "ecommerce.table.headers.platform": "Platform",
   "ecommerce.table.headers.region": "Region",
   "ecommerce.table.headers.authStatus": "Authorization",
-  "ecommerce.table.headers.csBalance": "AI customer service",
+  "ecommerce.shopAi.on": "AI on",
+  "ecommerce.shopAi.customerService": "AI Customer Service",
+  "ecommerce.shopAi.affiliate": "AI Creators",
   "ecommerce.table.headers.actions": "Actions",
   "ecommerce.table.aliasPlaceholder": "Alias",
   "ecommerce.view": "View",
@@ -37,6 +38,12 @@ vi.mock("./BalanceBadge.js", () => ({
   BalanceBadge: () => <span>Balance</span>,
 }));
 
+vi.mock("../../../components/ecommerce/ShopAiStateBadge.js", () => ({
+  ShopAiStateBadge: ({ kind, enabled }: { kind: string; enabled: boolean }) => (
+    <span data-testid={`ai-${kind}`}>{enabled ? "on" : "off"}</span>
+  ),
+}));
+
 function createShop(input: {
   id: string;
   shopName: string;
@@ -44,6 +51,7 @@ function createShop(input: {
   collectionKey?: string;
   authStatus?: "AUTHORIZED" | "TOKEN_EXPIRED";
   customerServiceEnabled?: boolean;
+  affiliateServiceEnabled?: boolean;
 }): Shop {
   return {
     id: input.id,
@@ -55,6 +63,7 @@ function createShop(input: {
     authStatus: input.authStatus ?? "AUTHORIZED",
     services: {
       customerService: { enabled: input.customerServiceEnabled ?? true },
+      affiliateService: { enabled: input.affiliateServiceEnabled ?? false },
     },
   } as unknown as Shop;
 }
@@ -144,6 +153,7 @@ describe("ShopTable collection hierarchy", () => {
             shopName: "Group France",
             collectionKey: "group",
             customerServiceEnabled: false,
+            affiliateServiceEnabled: true,
           }),
           createShop({ id: "group", shopName: "Group", collectionKey: "group" }),
         ]}
@@ -165,8 +175,17 @@ describe("ShopTable collection hierarchy", () => {
     expect(screen.queryByText("Group + 1")).toBeNull();
     expect(screen.getByText("2 Shops")).toBeTruthy();
     expect(screen.getByText("2/2 Authorized")).toBeTruthy();
-    expect(screen.getByText("1/2 Enabled")).toBeTruthy();
+    // Both AI columns count the shops whose AI is on.
+    expect(screen.getAllByText("1/2 AI on")).toHaveLength(2);
     expect(screen.getByText("Group France")).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "AI Customer Service" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "AI Creators" })).toBeTruthy();
+    // Rows in table order: Group, Group France, Solo. Only Group France has AI Creators on.
+    expect(screen.getAllByTestId("ai-affiliate").map((node) => node.textContent)).toEqual([
+      "off",
+      "on",
+      "off",
+    ]);
 
     const collapseButton = screen.getByRole("button", { name: "Collapse Group" });
     expect(collapseButton.getAttribute("aria-expanded")).toBe("true");

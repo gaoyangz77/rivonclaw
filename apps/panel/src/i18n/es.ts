@@ -2448,8 +2448,7 @@ export default {
   },
   tiktokShops: {
     title: "Tiendas TikTok",
-    description:
-      "Conecte y administre sus cuentas de la Tienda TikTok. Habilite el servicio al cliente basado en IA por tienda.",
+    description: "Conecte tiendas y consulte su estado de autorización. Cuando una tienda se conecta, sus datos empiezan a sincronizarse, y las páginas manuales de atención al cliente y de creadores siempre están disponibles. Si la IA trabaja y cómo lo hace se define en las reglas de atención al cliente y en las reglas de creadores.",
     connectedShops: "Tiendas conectadas",
     connectShop: "Conectar tienda",
     connectShopTitle: "Conectar TikTok Tienda",
@@ -2467,7 +2466,6 @@ export default {
       region: "Región",
       authStatus: "Estado de autenticación",
       csStatus: "Servicio al cliente de IA",
-      balance: "Servicio al cliente de IA",
       actions: "Acciones",
     },
     authStatus_AUTHORIZED: "Autorizado",
@@ -2491,7 +2489,6 @@ export default {
     confirmDisconnect:
       "¿Desconectar esta tienda? Su saldo de servicio se conservará y restaurará si se vuelve a conectar más tarde.",
     disconnectSuccess: "Tienda desconectada. Equilibrio preservado.",
-    customerServiceLabel: "Servicio al cliente de IA",
     customerServiceActiveHint:
       "El servicio de atención al cliente de IA está activo para esta tienda. Configure habilidades en la página Habilidades.",
     detail: {
@@ -2562,7 +2559,17 @@ export default {
   ecommerce: {
     customerServiceExperiments: customerServiceExperimentTranslations.es,
     title: "Gestión de tiendas",
-    subtitle: "Gestiona tiendas conectadas, autorización y configuración de servicios.",
+    subtitle: "Conecte tiendas y consulte su estado de autorización. Cuando una tienda se conecta, sus datos empiezan a sincronizarse, y las páginas manuales de atención al cliente y de creadores siempre están disponibles. Si la IA trabaja y cómo lo hace se define en las reglas de atención al cliente y en las reglas de creadores.",
+    shopAi: {
+      on: "IA activada",
+      off: "IA desactivada",
+      customerService: "Servicio al cliente de IA",
+      affiliate: "IA de creadores",
+      openCustomerServiceRules: "Cambiar en las reglas de atención al cliente",
+      openAffiliateRules: "Cambiar en las reglas de creadores",
+      customerServiceHint: "Muestra si el servicio al cliente de IA está activado en esta tienda. Cámbielo en las reglas de atención al cliente.",
+      affiliateHint: "Muestra si la IA de creadores está activada en esta tienda. Cámbielo en las reglas de creadores.",
+    },
     shops: "Tiendas",
     shopsSubtitle: "Tiendas de vendedores conectados y estado del servicio.",
     searchShops: "Buscar tiendas",
@@ -3915,7 +3922,6 @@ export default {
         platform: "Plataforma",
         region: "Región",
         authStatus: "Estado de autenticación",
-        csBalance: "Servicio al cliente de IA",
         actions: "Acciones",
       },
       aliasPlaceholder: "Establecer alias...",
@@ -3931,14 +3937,7 @@ export default {
         shopInfo: "Información de la tienda",
         tokenExpiry: "Vencimiento del token",
         adsReadiness: "Estado de anuncios",
-        services: "Servicios",
-        csToggle: "Servicio al cliente de IA",
-        csToggleHint:
-          "Activa el servicio al cliente con IA para responder mensajes de compradores y conversaciones de pedidos de esta tienda.",
-        inventoryToggle: "Gestión de inventario",
-        affiliateToggle: "Gestión de afiliados",
-        affiliateToggleHint:
-          "Activa la gestión de afiliados para que el agente de escritorio gestione respuestas de creadores, muestras y flujos de colaboración.",
+        services: "Estado de la IA",
         businessPromptHint:
           "Describa su contexto empresarial para ayudar a la IA a proporcionar mejores respuestas de servicio al cliente.",
         save: "Guardar",
@@ -4138,8 +4137,6 @@ export default {
         "Elige una tienda, activa la gestión de inventario y asigna almacenes de plataforma a almacenes WMS canónicos.",
       selectShop: "Tienda",
       enableShopInventory: "Gestión de inventario",
-      enableShopHint:
-        "Activa la gestión de inventario para esta tienda para sincronizar y asignar almacenes de plataforma.",
       noShops: "No hay tiendas conectadas.",
       wmsAccounts: "Cuentas WMS",
       wmsAccountsSubtitle: "Almacenes sincronizados desde cuentas WMS de terceros.",

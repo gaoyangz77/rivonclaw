@@ -2596,8 +2596,7 @@ export default {
   },
   tiktokShops: {
     title: "TikTok Shops",
-    description:
-      "Connect and manage your TikTok Shop accounts. Enable AI-powered customer service per shop.",
+    description: "Connect shops and check their authorization. Once a shop is connected its data starts syncing, and the manual Customer Service and Creator pages are always available. Whether and how the AI works is set in Customer Service rules and Creator rules.",
     connectedShops: "Connected Shops",
     connectShop: "Connect Shop",
     connectShopTitle: "Connect TikTok Shop",
@@ -2616,7 +2615,6 @@ export default {
       region: "Region",
       authStatus: "Auth Status",
       csStatus: "AI Customer Service",
-      balance: "AI Customer Service",
       actions: "Actions",
     },
     // Auth status
@@ -2645,7 +2643,6 @@ export default {
       "Disconnect this shop? Your service balance will be preserved and restored if you reconnect later.",
     disconnectSuccess: "Shop disconnected. Balance preserved.",
     // Service toggles
-    customerServiceLabel: "AI Customer Service",
     customerServiceActiveHint:
       "AI customer service is active for this shop. Configure skills in the Skills page.",
     // Detail modal
@@ -2815,7 +2812,17 @@ export default {
   },
   ecommerce: {
     title: "Shop Management",
-    subtitle: "Manage connected shops, authorization, and service settings.",
+    subtitle: "Connect shops and check their authorization. Once a shop is connected its data starts syncing, and the manual Customer Service and Creator pages are always available. Whether and how the AI works is set in Customer Service rules and Creator rules.",
+    shopAi: {
+      on: "AI on",
+      off: "AI off",
+      customerService: "AI Customer Service",
+      affiliate: "AI Creators",
+      openCustomerServiceRules: "Change it in Customer Service rules",
+      openAffiliateRules: "Change it in Creator rules",
+      customerServiceHint: "Shows whether AI Customer Service is on for this shop. Change it in Customer Service rules.",
+      affiliateHint: "Shows whether AI Creators is on for this shop. Change it in Creator rules.",
+    },
     shops: "Shops",
     shopsSubtitle: "Connected seller shops and service status.",
     searchShops: "Search shops",
@@ -4655,7 +4662,6 @@ export default {
         region: "Region",
         authStatus: "Auth Status",
         adsStatus: "Ads",
-        csBalance: "AI Customer Service",
         actions: "Actions",
       },
       aliasPlaceholder: "Set alias...",
@@ -4682,14 +4688,7 @@ export default {
         shopInfo: "Shop Information",
         tokenExpiry: "Token Expiry",
         adsReadiness: "Ads Readiness",
-        services: "Services",
-        csToggle: "AI Customer Service",
-        csToggleHint:
-          "Enable AI customer service to reply to buyer messages and support order conversations for this shop.",
-        inventoryToggle: "Inventory Management",
-        affiliateToggle: "Affiliate Management",
-        affiliateToggleHint:
-          "Enable affiliate management to let the desktop agent handle creator replies, samples, and collaboration workflows.",
+        services: "AI status",
         businessPromptHint:
           "Describe your business context to help the AI provide better customer service responses.",
         save: "Save",
@@ -5002,8 +5001,6 @@ export default {
         "Choose a shop, enable inventory management, and map platform warehouses to canonical WMS warehouses.",
       selectShop: "Shop",
       enableShopInventory: "Inventory Management",
-      enableShopHint:
-        "Enable inventory management for this shop to sync and map platform warehouses.",
       noShops: "No connected shops.",
       wmsAccounts: "WMS Accounts",
       wmsAccountsSubtitle: "Warehouses synced from third-party WMS accounts.",

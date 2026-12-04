@@ -143,6 +143,9 @@ vi.mock("../../components/onboarding/ModuleNuxBanner.js", () => ({
   ),
 }));
 
+vi.mock("../../components/ecommerce/ShopAiStateBadge.js", () => ({
+  ShopAiStateBadge: () => null,
+}));
 vi.mock("../../components/billing/CustomerServiceBillingCta.js", () => ({
   CustomerServiceBillingCta: () => null,
 }));
@@ -501,12 +504,7 @@ describe("AdsManagementPage", () => {
         activeTab="overview"
         onTabChange={vi.fn()}
         upgradePrompt={false}
-        togglingServiceId={null}
-        onToggleCustomerService={vi.fn()}
-        togglingInventoryServiceId={null}
-        onToggleInventoryManagement={vi.fn()}
-        togglingAffiliateServiceId={null}
-        onToggleAffiliateService={vi.fn()}
+        warehouseMappingAvailable={false}
         editBusinessPrompt=""
         onEditBusinessPrompt={vi.fn()}
         savingSettings={false}
