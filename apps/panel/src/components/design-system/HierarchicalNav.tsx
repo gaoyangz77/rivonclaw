@@ -127,6 +127,18 @@ export interface TkHierarchicalNavProps {
    * icon rail and holds only destinations; every other parent keeps its flyout.
    */
   disclosure?: "flyout" | "inline";
+  /**
+   * Inline only: the groups expanded at first. A group listed here for the first time later on
+   * (it appeared after the first render) is expanded then too; a group the person has collapsed
+   * stays as they left it. Without it only the group holding the current page starts expanded.
+   */
+  defaultExpandedItemIds?: readonly string[];
+  /**
+   * Inline only: called with the expanded groups whenever that set changes, whether by a click, a
+   * key, or the page moving into a group. The component keeps nothing between visits; the caller
+   * decides whether to remember what it is told.
+   */
+  onExpandedItemIdsChange?: (expandedItemIds: readonly string[]) => void;
   defaultOpenItemId?: string;
   hoverOpenDelay?: number;
   hoverCloseDelay?: number;
@@ -143,8 +155,17 @@ function isLink(entry: TkHierarchicalNavEntry): entry is TkHierarchicalNavChild 
 }
 
 /** A parent that can expand in place: it has destinations and nothing else. */
-function holdsOnlyLinks(item: TkHierarchicalNavItem): boolean {
+export function holdsOnlyLinks(item: TkHierarchicalNavItem): boolean {
   return Boolean(item.children?.length) && Boolean(item.children?.every(isLink));
+}
+
+function initialExpandedIds(
+  defaults: readonly string[] | undefined,
+  currentGroupId: string | null,
+): readonly string[] {
+  const ids = [...(defaults ?? [])];
+  if (currentGroupId && !ids.includes(currentGroupId)) ids.push(currentGroupId);
+  return ids;
 }
 
 /** A click the page handles itself; anything else (new tab, new window, download) is the browser's. */
@@ -165,6 +186,8 @@ export function TkHierarchicalNav({
   collapsed = false,
   flyoutAlign = "start",
   disclosure = "flyout",
+  defaultExpandedItemIds,
+  onExpandedItemIdsChange,
   defaultOpenItemId,
   hoverOpenDelay = 140,
   hoverCloseDelay = 180,
@@ -189,9 +212,12 @@ export function TkHierarchicalNav({
         )?.id ?? null)
       : null;
   // Any number of groups may be expanded: opening one never closes another.
-  const [expandedItemIds, setExpandedItemIds] = useState<readonly string[]>(
-    currentGroupId ? [currentGroupId] : [],
+  const [expandedItemIds, setExpandedItemIds] = useState<readonly string[]>(() =>
+    initialExpandedIds(defaultExpandedItemIds, currentGroupId),
   );
+  const seenDefaultIdsRef = useRef<ReadonlySet<string>>(new Set(defaultExpandedItemIds));
+  const reportedExpandedRef = useRef<readonly string[]>(defaultExpandedItemIds ?? []);
+  const defaultExpandedKey = (defaultExpandedItemIds ?? []).join("\u0000");
   const idPrefix = useId();
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -226,6 +252,26 @@ export function TkHierarchicalNav({
   useEffect(() => {
     if (currentGroupId) setInlineExpanded(currentGroupId, true);
   }, [currentGroupId]);
+
+  // A group that shows up in the defaults after the first render starts expanded, once.
+  useEffect(() => {
+    const fresh = (defaultExpandedItemIds ?? []).filter((id) => !seenDefaultIdsRef.current.has(id));
+    if (fresh.length === 0) return;
+    seenDefaultIdsRef.current = new Set([...seenDefaultIdsRef.current, ...fresh]);
+    setExpandedItemIds((current) => [...current, ...fresh.filter((id) => !current.includes(id))]);
+  }, [defaultExpandedKey]);
+
+  useEffect(() => {
+    const reported = reportedExpandedRef.current;
+    if (
+      reported.length === expandedItemIds.length &&
+      reported.every((id) => expandedItemIds.includes(id))
+    ) {
+      return;
+    }
+    reportedExpandedRef.current = expandedItemIds;
+    onExpandedItemIdsChange?.(expandedItemIds);
+  }, [expandedItemIds]);
 
   useEffect(() => {
     setExpandedChoiceKey(null);
