@@ -1,5 +1,5 @@
 /**
- * The notice a search Campaign shows after 20 search rounds in a row qualified nobody (ADR-142):
+ * The notice a search Campaign shows after 10 search rounds in a row qualified nobody (ADR-142):
  * its conditions are probably too strict. The seller loosens them or keeps them as they are.
  */
 export const campaignLowYieldCopy = {
@@ -12,9 +12,9 @@ export const campaignLowYieldCopy = {
       "Consider loosening hard conditions such as the follower range or \"Fast-growing creators only\". The AI never changes your conditions on its own.",
     edit: "Edit conditions",
     keep: "Keep as is",
-    keptToast: "Kept as is. This notice returns only after another 20 search rounds find nobody.",
+    keptToast: "Kept as is. This notice returns only after another 10 search rounds find nobody.",
     listBadge: "Conditions too strict",
-    listBadgeTitle: "20 search rounds in a row found no new qualified Creator. Open the Campaign to review.",
+    listBadgeTitle: "10 search rounds in a row found no new qualified Creator. Open the Campaign to review.",
   },
   zh: {
     title: "搜索条件可能过严",
@@ -25,9 +25,9 @@ export const campaignLowYieldCopy = {
       "建议放宽硬性条件，例如粉丝数范围或「仅快速增长达人」。AI 不会自行改动你的条件。",
     edit: "修改条件",
     keep: "保持现状",
-    keptToast: "已保持现状。再连续 20 轮搜索都没找到合格达人时，才会再次提醒。",
+    keptToast: "已保持现状。再连续 10 轮搜索都没找到合格达人时，才会再次提醒。",
     listBadge: "条件过严",
-    listBadgeTitle: "连续 20 轮搜索没有找到新的合格达人，点开计划查看。",
+    listBadgeTitle: "连续 10 轮搜索没有找到新的合格达人，点开计划查看。",
   },
   de: {
     title: "Suchkriterien möglicherweise zu streng",
@@ -39,10 +39,10 @@ export const campaignLowYieldCopy = {
     edit: "Kriterien bearbeiten",
     keep: "Unverändert lassen",
     keptToast:
-      "Unverändert gelassen. Dieser Hinweis erscheint erst wieder, wenn 20 weitere Suchrunden niemanden finden.",
+      "Unverändert gelassen. Dieser Hinweis erscheint erst wieder, wenn 10 weitere Suchrunden niemanden finden.",
     listBadge: "Kriterien zu streng",
     listBadgeTitle:
-      "20 Suchrunden in Folge haben keinen neuen qualifizierten Creator gefunden. Öffne die Kampagne zur Prüfung.",
+      "10 Suchrunden in Folge haben keinen neuen qualifizierten Creator gefunden. Öffne die Kampagne zur Prüfung.",
   },
   es: {
     title: "Las condiciones de búsqueda pueden ser demasiado estrictas",
@@ -54,10 +54,10 @@ export const campaignLowYieldCopy = {
     edit: "Editar condiciones",
     keep: "Mantener como está",
     keptToast:
-      "Se mantiene como está. Este aviso solo volverá después de otras 20 rondas sin resultados.",
+      "Se mantiene como está. Este aviso solo volverá después de otras 10 rondas sin resultados.",
     listBadge: "Condiciones demasiado estrictas",
     listBadgeTitle:
-      "20 rondas seguidas no encontraron ningún creator cualificado nuevo. Abre la campaña para revisarla.",
+      "10 rondas seguidas no encontraron ningún creator cualificado nuevo. Abre la campaña para revisarla.",
   },
   fr: {
     title: "Les critères de recherche sont peut-être trop stricts",
@@ -69,10 +69,10 @@ export const campaignLowYieldCopy = {
     edit: "Modifier les critères",
     keep: "Laisser tel quel",
     keptToast:
-      "Laissé tel quel. Cet avis ne reviendra qu'après 20 nouvelles séries sans résultat.",
+      "Laissé tel quel. Cet avis ne reviendra qu'après 10 nouvelles séries sans résultat.",
     listBadge: "Critères trop stricts",
     listBadgeTitle:
-      "20 séries de recherche d'affilée n'ont trouvé aucun nouveau créateur qualifié. Ouvrez la campagne pour la vérifier.",
+      "10 séries de recherche d'affilée n'ont trouvé aucun nouveau créateur qualifié. Ouvrez la campagne pour la vérifier.",
   },
   id: {
     title: "Kriteria pencarian mungkin terlalu ketat",
@@ -84,10 +84,10 @@ export const campaignLowYieldCopy = {
     edit: "Ubah kriteria",
     keep: "Biarkan apa adanya",
     keptToast:
-      "Dibiarkan apa adanya. Pemberitahuan ini baru muncul lagi setelah 20 putaran pencarian berikutnya tanpa hasil.",
+      "Dibiarkan apa adanya. Pemberitahuan ini baru muncul lagi setelah 10 putaran pencarian berikutnya tanpa hasil.",
     listBadge: "Kriteria terlalu ketat",
     listBadgeTitle:
-      "20 putaran pencarian berturut-turut tidak menemukan Creator berkualifikasi baru. Buka kampanye untuk meninjau.",
+      "10 putaran pencarian berturut-turut tidak menemukan Creator berkualifikasi baru. Buka kampanye untuk meninjau.",
   },
   it: {
     title: "I criteri di ricerca potrebbero essere troppo rigidi",
@@ -99,10 +99,10 @@ export const campaignLowYieldCopy = {
     edit: "Modifica criteri",
     keep: "Lascia così",
     keptToast:
-      "Lasciato così. L'avviso tornerà solo dopo altri 20 cicli di ricerca senza risultati.",
+      "Lasciato così. L'avviso tornerà solo dopo altri 10 cicli di ricerca senza risultati.",
     listBadge: "Criteri troppo rigidi",
     listBadgeTitle:
-      "20 cicli di ricerca consecutivi non hanno trovato nuovi creator qualificati. Apri la campagna per controllare.",
+      "10 cicli di ricerca consecutivi non hanno trovato nuovi creator qualificati. Apri la campagna per controllare.",
   },
   th: {
     title: "เงื่อนไขการค้นหาอาจเข้มงวดเกินไป",
@@ -113,8 +113,8 @@ export const campaignLowYieldCopy = {
       "ลองผ่อนเงื่อนไขที่เข้มงวด เช่น ช่วงจำนวนผู้ติดตาม หรือ \"เฉพาะครีเอเตอร์ที่เติบโตเร็ว\" AI จะไม่เปลี่ยนเงื่อนไขของคุณเอง",
     edit: "แก้ไขเงื่อนไข",
     keep: "คงไว้ตามเดิม",
-    keptToast: "คงไว้ตามเดิมแล้ว การแจ้งเตือนนี้จะกลับมาอีกครั้งเมื่อค้นหาไม่พบผู้ใดอีก 20 รอบ",
+    keptToast: "คงไว้ตามเดิมแล้ว การแจ้งเตือนนี้จะกลับมาอีกครั้งเมื่อค้นหาไม่พบผู้ใดอีก 10 รอบ",
     listBadge: "เงื่อนไขเข้มเกินไป",
-    listBadgeTitle: "การค้นหา 20 รอบติดต่อกันไม่พบครีเอเตอร์ที่ผ่านเกณฑ์รายใหม่ เปิดแคมเปญเพื่อตรวจสอบ",
+    listBadgeTitle: "การค้นหา 10 รอบติดต่อกันไม่พบครีเอเตอร์ที่ผ่านเกณฑ์รายใหม่ เปิดแคมเปญเพื่อตรวจสอบ",
   },
 };
