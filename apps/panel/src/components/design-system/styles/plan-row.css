@@ -1,0 +1,18 @@
+/* CSS ownership: Design System plan / pricing table row (TkPlanRow).
+ *
+ * Rows live inside `TkTableFrame`, which owns cell geometry and hover. The states only change
+ * paint: the current plan is tinted (a step stronger than the hover tint) with an accent edge, an unavailable level reads quieter.
+ * The selectors carry the frame class so they outrank its row hover. */
+
+.tk-v1-table-frame .tk-v1-plan-row-current,
+.tk-v1-table-frame tbody .tk-v1-plan-row-current:hover {
+  background: var(--tk-v1-accent-soft);
+}
+
+.tk-v1-table-frame .tk-v1-plan-row-current > :first-child {
+  box-shadow: inset var(--tk-v1-space-1) 0 0 var(--tk-v1-accent);
+}
+
+.tk-v1-table-frame .tk-v1-plan-row-unavailable td {
+  color: var(--tk-v1-fg-muted);
+}

@@ -27,6 +27,11 @@ import type {
   BillingPlanDefinitionModel,
   PaymentModel,
 } from "./Subscription.js";
+import type {
+  CopilotPlanCatalogEntryModel,
+  CopilotPlanQuoteModel,
+  CopilotPlanStatusModel,
+} from "./CopilotPlan.js";
 import type { PlatformAppModel } from "./PlatformApp.js";
 import type { InventoryGoodModel } from "./InventoryGood.js";
 import type { ShopWarehouseModel, WarehouseModel, WmsAccountModel } from "./Warehouse.js";
@@ -103,6 +108,23 @@ const _billingPlanDefinitionGuard: _AssertBillingPlanDefinitionCompat = true;
 
 type _AssertPaymentCompat = AssertSubset<GQL.Payment, SnapshotIn<typeof PaymentModel>>;
 const _paymentGuard: _AssertPaymentCompat = true;
+
+// ── Copilot credit plans ─────────────────────────────────────────────
+type _AssertCopilotPlanStatusCompat = AssertSubset<
+  GQL.CopilotPlanStatus,
+  SnapshotIn<typeof CopilotPlanStatusModel>
+>;
+const _copilotPlanStatusGuard: _AssertCopilotPlanStatusCompat = true;
+type _AssertCopilotPlanCatalogEntryCompat = AssertSubset<
+  GQL.CopilotPlanCatalogEntry,
+  SnapshotIn<typeof CopilotPlanCatalogEntryModel>
+>;
+const _copilotPlanCatalogEntryGuard: _AssertCopilotPlanCatalogEntryCompat = true;
+type _AssertCopilotPlanQuoteCompat = AssertSubset<
+  GQL.CopilotPlanQuote,
+  SnapshotIn<typeof CopilotPlanQuoteModel>
+>;
+const _copilotPlanQuoteGuard: _AssertCopilotPlanQuoteCompat = true;
 
 // ── PlatformApp ──────────────────────────────────────────────────────
 type _AssertPlatformAppCompat = AssertSubset<GQL.PlatformApp, SnapshotIn<typeof PlatformAppModel>>;

@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { createCopilotPlanMock } from "./mock-copilot-plans.mjs";
 
 const port = 3210;
 const theme = process.env.WORKBENCH_REVIEW_THEME === "light" ? "light" : "dark";
@@ -660,6 +661,13 @@ const runtimeSnapshot = {
 };
 const statusStreams = new Set();
 
+function broadcastEntityPatch(operations) {
+  const event = `event: entity-patch\ndata: ${JSON.stringify(operations)}\n\n`;
+  for (const stream of statusStreams) stream.write(event);
+}
+
+const copilotPlans = createCopilotPlanMock({ broadcastEntityPatch });
+
 function broadcastRuntimeSnapshot() {
   const event = `event: status-snapshot\ndata: ${JSON.stringify(runtimeSnapshot)}\n\n`;
   for (const stream of statusStreams) stream.write(event);
@@ -1054,6 +1062,11 @@ const server = createServer((request, response) => {
     return;
   }
 
+  if (request.url?.startsWith("/__mock/copilot")) {
+    json(response, copilotPlans.control(new URL(request.url, "http://127.0.0.1").searchParams));
+    return;
+  }
+
   if (request.url?.startsWith("/api/auth/session")) {
     json(response, { authenticated: false, tokenPresent: false });
     return;
@@ -1078,7 +1091,11 @@ const server = createServer((request, response) => {
       } catch {
         // An empty operation produces an empty data object below.
       }
-      json(response, settingGraphQl(operationName, variables) ?? { data: graphQlData(operationName) });
+      json(
+        response,
+        settingGraphQl(operationName, variables) ??
+          copilotPlans.graphQl(operationName, variables) ?? { data: graphQlData(operationName) },
+      );
     });
     return;
   }

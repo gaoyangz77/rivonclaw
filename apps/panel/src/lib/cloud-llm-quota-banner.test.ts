@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { resolveCloudLlmQuotaBannerState } from "./cloud-llm-quota-banner.js";
+import {
+  resolveCloudLlmQuotaBannerState,
+  resolveCopilotCreditsBannerState,
+} from "./cloud-llm-quota-banner.js";
 
 const cloudKey = [{ provider: "rivonclaw-pro", isDefault: true }];
 
@@ -68,5 +71,29 @@ describe("resolveCloudLlmQuotaBannerState", () => {
     expect(
       resolveCloudLlmQuotaBannerState(cloudKey, overview([{ window: "DAY", remainingPercent: 0 }])),
     ).toBeNull();
+  });
+});
+
+describe("resolveCopilotCreditsBannerState", () => {
+  const credits = (remainingCredits: number) => ({
+    enabled: true,
+    credits: { allowanceCredits: 1000, remainingCredits },
+  });
+
+  it("is silent while credits are comfortable", () => {
+    expect(resolveCopilotCreditsBannerState(cloudKey, credits(500))).toBeNull();
+  });
+
+  it("warns at a tenth of the allowance and errors at zero or below", () => {
+    expect(resolveCopilotCreditsBannerState(cloudKey, credits(100))).toEqual({ severity: "warning" });
+    expect(resolveCopilotCreditsBannerState(cloudKey, credits(0))).toEqual({ severity: "error" });
+    expect(resolveCopilotCreditsBannerState(cloudKey, credits(-3))).toEqual({ severity: "error" });
+  });
+
+  it("applies only with credit plans on, and only to the cloud model unless the host is cloud-only", () => {
+    expect(resolveCopilotCreditsBannerState(cloudKey, { ...credits(0), enabled: false })).toBeNull();
+    expect(resolveCopilotCreditsBannerState(cloudKey, null)).toBeNull();
+    expect(resolveCopilotCreditsBannerState([], credits(0))).toBeNull();
+    expect(resolveCopilotCreditsBannerState([], credits(0), true)).toEqual({ severity: "error" });
   });
 });

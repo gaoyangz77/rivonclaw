@@ -14,6 +14,7 @@ import * as documents from "./shops-queries.js";
 import * as knowledgeDocuments from "./product-knowledge-queries.js";
 import * as afterSaleDocuments from "./after-sale-queries.js";
 import * as shopSettingDocuments from "./shop-setting-defaults-queries.js";
+import * as copilotPlanDocuments from "./copilot-plan-queries.js";
 
 function isDocumentNode(value: unknown): value is DocumentNode {
   return Boolean(
@@ -63,7 +64,7 @@ describe("Panel shop GraphQL documents", () => {
     );
     const failures: string[] = [];
 
-    for (const [name, document] of Object.entries({ ...documents, ...knowledgeDocuments, ...afterSaleDocuments, ...shopSettingDocuments })) {
+    for (const [name, document] of Object.entries({ ...documents, ...knowledgeDocuments, ...afterSaleDocuments, ...shopSettingDocuments, ...copilotPlanDocuments })) {
       if (!isDocumentNode(document)) continue;
       for (const error of validate(
         schema,

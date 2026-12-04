@@ -43,6 +43,7 @@ import {
   type TkHierarchicalNavItem,
 } from "../../components/design-system/index.js";
 import { StructurePatternsLab } from "./StructurePatternsLab.js";
+import { BillingSpecimens } from "./BillingSpecimens.js";
 import "./DesignSystemPage.css";
 
 const TAB_ITEMS = [
@@ -699,6 +700,8 @@ export function DesignSystemPage() {
                 </TkAlert>
                 <TkLoadingState label="Loading operational records" />
               </TkSection>
+
+              <BillingSpecimens />
             </div>
 
             <TkTableFrame className="tk-design-lab-contract-wrap">
