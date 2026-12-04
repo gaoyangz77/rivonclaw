@@ -10,6 +10,7 @@ import {
   SettingsIcon,
   BillingIcon,
   AccountIcon,
+  UserPlusIcon,
   ShopIcon,
   EcommerceIcon,
   AdsIcon,
@@ -66,6 +67,9 @@ const WelcomePage = lazyRoute(() =>
 );
 const AccountPage = lazyRoute(() =>
   import("./pages/account/AccountPage.js").then((m) => m.AccountPage),
+);
+const AccountMembersPage = lazyRoute(() =>
+  import("./pages/account/AccountMembersPage.js").then((m) => m.AccountMembersPage),
 );
 const BillingPage = lazyRoute(() =>
   import("./pages/billing/BillingPage.js").then((m) => m.BillingPage),
@@ -228,6 +232,12 @@ export interface RouteEntry {
    * This is job separation, not a security boundary: it only masks nav items.
    */
   scopes?: readonly GQL.PermissionScope[];
+  /**
+   * Only the account owner sees this route in the sidebar, whatever scopes a member's role grants.
+   * For pages no role scope can express, such as sub-account management. Masks nav items only;
+   * the page itself still shows an owner-only notice to anyone who opens its address.
+   */
+  ownerOnly?: boolean;
 }
 
 /**
@@ -674,6 +684,19 @@ export const ROUTES: RouteEntry[] = [
     authRequired: true,
     navAuthOnly: true,
     scopes: [GQL.PermissionScope.Billing],
+    navGroupKey: "nav.group.account",
+    navPlacement: "bottom",
+  },
+  {
+    path: "/account/members",
+    requires: [],
+    pageKey: "account-members",
+    component: AccountMembersPage,
+    icon: <UserPlusIcon />,
+    navLabelKey: "nav.members",
+    authRequired: true,
+    navAuthOnly: true,
+    ownerOnly: true,
     navGroupKey: "nav.group.account",
     navPlacement: "bottom",
   },

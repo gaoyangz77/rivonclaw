@@ -28,6 +28,8 @@ export interface ScopedRoute {
    * Absent = base page, visible to every account.
    */
   scopes?: readonly string[];
+  /** Only the account owner sees it, whatever scopes a member's role grants (e.g. sub-account management). */
+  ownerOnly?: boolean;
 }
 
 export interface ScopeHolder {
@@ -42,6 +44,7 @@ export function canSeeRoute(route: ScopedRoute, user: ScopeHolder | null): boole
   // Signed out: unchanged behavior. `authRequired` already prompts for login.
   if (!user) return true;
   if (user.isOwner) return true;
+  if (route.ownerOnly) return false;
   if (!route.scopes) return true;
   return route.scopes.some((scope) => user.permissionScopes.includes(scope));
 }

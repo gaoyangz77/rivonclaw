@@ -184,11 +184,12 @@ describe("runtime navigation registry (ADR-140)", () => {
     }
   });
 
-  it("pins Shops and the account group at the bottom, in the order shops, billing, usage, channels, settings, profile", () => {
+  it("pins Shops and the account group at the bottom, in the order shops, billing, members, usage, channels, settings, profile", () => {
     const pinned = ROUTES.filter((route) => route.navLabelKey && route.navPlacement === "bottom");
     expect(pinned.map((route) => route.path)).toEqual([
       "/commerce/shops",
       "/account/billing",
+      "/account/members",
       "/account/usage",
       "/connections/channels",
       "/account/settings",
@@ -200,6 +201,15 @@ describe("runtime navigation registry (ADR-140)", () => {
     expect(ROUTES.filter((route) => route.navPlacement === "bottom")).toEqual(pinned);
     const navEntries = ROUTES.filter((route) => route.navLabelKey && !route.navHidden);
     expect(navEntries.slice(-pinned.length)).toEqual(pinned);
+  });
+
+  it("keeps sub-account management out of the profile page and in its own owner-only page", () => {
+    const members = routeByPath.get("/account/members")!;
+    expect(members).toMatchObject({ pageKey: "account-members", ownerOnly: true });
+    expect(canSeeRoute(members, { isOwner: true, permissionScopes: [] })).toBe(true);
+    expect(
+      canSeeRoute(members, { isOwner: false, permissionScopes: Object.values(GQL.PermissionScope) }),
+    ).toBe(false);
   });
 
   it("keeps Account's icon off the registry so Layout renders the signed-in avatar", () => {
@@ -296,6 +306,7 @@ describe("sidebar structure (ADR-140)", () => {
     // The browser has no skills, plugins or local usage: no Desktop-only group, no usage page.
     expect(childIds(bottom[1])).toEqual([
       "/account/billing",
+      "/account/members",
       "/connections/channels",
       "/account/settings",
       "/account/profile",
@@ -320,6 +331,7 @@ describe("sidebar structure (ADR-140)", () => {
     expect(ids(bottom)).toEqual(["/commerce/shops", "nav-group:nav.group.account"]);
     expect(childIds(bottom[1])).toEqual([
       "/account/billing",
+      "/account/members",
       "/account/usage",
       "/connections/channels",
       "/account/settings",
