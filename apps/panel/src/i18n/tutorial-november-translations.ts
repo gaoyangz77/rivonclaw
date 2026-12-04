@@ -27,7 +27,7 @@ export const NOVEMBER_TUTORIAL_COPY = {
   ecommerceCustomerService: {
     tabsBody: [
       "Use these tabs for conversations and escalations. Open After-sale review or Bad-review management separately from the Customer Service sidebar.",
-      "这里切换会话和升级事项。售后审核和差评管理是客服侧栏中的独立入口。",
+      "这里切换会话和转人工事项。售后审核和差评管理是客服侧栏中的独立入口。",
       "Diese Tabs öffnen Unterhaltungen und Eskalationen. Retourenprüfung und negative Bewertungen finden Sie separat in der Kundenservice-Navigation.",
       "Estas pestañas abren conversaciones y escalaciones. Abre la revisión posventa o la gestión de reseñas negativas desde el menú de atención al cliente.",
       "Ces onglets ouvrent les conversations et les escalades. Retrouvez le suivi après-vente et les avis négatifs dans le menu du service client.",
@@ -37,7 +37,7 @@ export const NOVEMBER_TUTORIAL_COPY = {
     ],
     filtersBody: [
       "Filter conversations by shop and status; advanced filters include AI, escalation and bad-review state. Paste multiple order numbers into the order search to find the relevant buyers.",
-      "按店铺和会话状态筛选；高级筛选包含 AI、升级和差评状态。可在订单搜索中粘贴多个订单号，查找对应买家。",
+      "按店铺和会话状态筛选；高级筛选包含 AI、转人工和差评状态。可在订单搜索中粘贴多个订单号，查找对应买家。",
       "Filtern Sie nach Shop und Status; die erweiterten Filter umfassen KI, Eskalation und negative Bewertungen. Fügen Sie mehrere Bestellnummern in die Bestellsuche ein.",
       "Filtra por tienda y estado; los filtros avanzados incluyen IA, escalación y reseñas negativas. Pega varios números de pedido en la búsqueda de pedidos.",
       "Filtrez par boutique et statut ; les filtres avancés couvrent l’IA, les escalades et les avis négatifs. Collez plusieurs numéros dans la recherche de commandes.",
@@ -217,7 +217,7 @@ export const NOVEMBER_TUTORIAL_COPY = {
   ecommerceAffiliateAttention: {
     filtersBody: [
       "Filter proposals by BD, action and text; All Agent Work also adds status. Escalations share owner, text and time filters. Search by creator UID note where available. Shop scope belongs to the Manual Workbench.",
-      "按 BD、动作和文本筛选提案；「全部 Agent 工作」还可按状态筛选。升级事项共用归属、文本和时间筛选，可用达人 UID 备注搜索。店铺范围在人工工作台设置。",
+      "按 BD、动作和文本筛选提案；「全部 Agent 工作」还可按状态筛选。转人工事项共用归属、文本和时间筛选，可用达人 UID 备注搜索。店铺范围在人工工作台设置。",
       "Filtern Sie Vorschläge nach BD, Aktion und Text; Alle Agent-Aufgaben bietet auch Status. Eskalationen teilen Zuständigkeit, Text und Zeit. Suchen Sie ggf. nach UID-Notiz. Shops wählen Sie im manuellen Arbeitsbereich.",
       "Filtra propuestas por BD, acción y texto; Todo el trabajo del agente añade estado. Las escalaciones comparten responsable, texto y fecha. Busca por nota UID si está disponible. El ámbito de tiendas está en el espacio manual.",
       "Filtrez les propositions par BD, action et texte ; Tout le travail Agent ajoute le statut. Les escalades partagent responsable, texte et période. Recherchez la note UID si disponible. Le périmètre des boutiques se règle en mode manuel.",

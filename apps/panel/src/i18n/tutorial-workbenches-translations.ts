@@ -72,15 +72,15 @@ export const TUTORIAL_WORKBENCHES_TRANSLATIONS: Record<SupportedLanguageCode, ty
       ecommerceAffiliateAttention: {
         welcomeTitle: "Agent 工作台",
         welcomeBody:
-          "在这里审核 Agent 提案和处理人工升级事项。样品申请和达人会话已移到独立的「人工工作台」页面。",
+          "在这里审核 Agent 提案和处理转人工事项。样品申请和达人会话已移到独立的「人工工作台」页面。",
         scopeTitle: "三个 Agent 视图",
         scopeBody:
-          "切换待处理 Agent 工作、人工升级事项和全部 Agent 工作。本教程依次介绍，并在结束后返回待处理视图。",
+          "切换待处理 Agent 工作、转人工事项和全部 Agent 工作。本教程依次介绍，并在结束后返回待处理视图。",
         filtersBody:
-          "按负责人、动作类型和文字筛选提案；全部 Agent 工作还支持状态筛选。升级事项共用负责人、文字及时间筛选，店铺筛选位于人工工作台。",
+          "按负责人、动作类型和文字筛选提案；全部 Agent 工作还支持状态筛选。转人工事项共用负责人、文字及时间筛选，店铺筛选位于人工工作台。",
         agentTimeTitle: "按工作创建时间筛选",
         agentTimeBody:
-          "默认不限时间。预设或自定义日期筛选的是提案、升级事项的创建时间，而非完成时间。三个 Agent 标签页共用所选范围；自定义时请填齐起止日期。",
+          "默认不限时间。预设或自定义日期筛选的是提案、转人工事项的创建时间，而非完成时间。三个 Agent 标签页共用所选范围；自定义时请填齐起止日期。",
         manualWelcomeTitle: "人工工作台",
         manualWelcomeBody:
           "直接处理样品申请和达人会话，与 Agent 提案分开管理。本教程仅切换视图，不审批样品，也不发送消息。",

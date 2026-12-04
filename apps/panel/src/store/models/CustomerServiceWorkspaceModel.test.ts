@@ -80,7 +80,7 @@ describe("CustomerServiceWorkspaceModel bad review filter", () => {
 
   it("ignores unrelated live conversations but accepts events with bad reviews", () => {
     const store = CustomerServiceWorkspaceModel.create(
-      { conversationBadReviewFilter: "hasBadReview" },
+      { conversationCategory: "all", conversationBadReviewFilter: "hasBadReview" },
       { apolloClient: {} as any },
     );
     store.ingestConversationChanged(changed());
@@ -94,6 +94,7 @@ describe("CustomerServiceWorkspaceModel bad review filter", () => {
   it("preserves inbox review enrichment when message events omit it", () => {
     const store = CustomerServiceWorkspaceModel.create(
       {
+        conversationCategory: "all",
         conversationBadReviewFilter: "hasBadReview",
         conversationItems: [{ ...conversation(), recentBadReviews: reviews }],
         conversationTotal: 1,
@@ -434,7 +435,7 @@ describe("CustomerServiceWorkspaceModel conversation search", () => {
   }
 
   it("keeps a matching closed conversation while an exact search is active", () => {
-    const store = CustomerServiceWorkspaceModel.create({}, { apolloClient: {} as any });
+    const store = CustomerServiceWorkspaceModel.create({ conversationCategory: "all" }, { apolloClient: {} as any });
     store.setConversationSearchDraft("jennediel");
     store.applyConversationSearch();
 
@@ -455,7 +456,7 @@ describe("CustomerServiceWorkspaceModel conversation search", () => {
   it("displays an order search hit without a linked order and retains it during live updates", async () => {
     const row = { ...conversation(null), conversationId: "conversation-closed", isOpen: false };
     const query = vi.fn().mockResolvedValue({ data: { ecommerceGetCustomerServiceInbox: { items: [row], totalCount: 1 } } });
-    const store = CustomerServiceWorkspaceModel.create({}, { apolloClient: { query } as any });
+    const store = CustomerServiceWorkspaceModel.create({ conversationCategory: "all" }, { apolloClient: { query } as any });
     store.setConversationSearchDraft("576833748427839658");
     store.applyConversationSearch();
     await store.fetchConversations();

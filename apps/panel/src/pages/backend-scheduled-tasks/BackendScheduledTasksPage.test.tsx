@@ -134,7 +134,7 @@ describe("the task list", () => {
     await mountPage();
     const first = within(rowOf("Task t1"));
     expect(first.getByText("Cron: 0 9 * * *")).toBeTruthy();
-    expect(first.getByText("Asia/Shanghai")).toBeTruthy();
+    expect(first.getByText("China Standard Time")).toBeTruthy();
     expect(first.getByText("Succeeded")).toBeTruthy();
     // Next run is a relative time ("in 3 hr."), its exact time is the tooltip.
     const next = first.getAllByRole("cell")[4].querySelector("span") as HTMLElement;
@@ -353,7 +353,9 @@ describe("editing a task", () => {
     await userEvent.click(await screen.findByRole("menuitem", { name: "Edit" }));
     const dialog = within(screen.getByRole("dialog", { name: "Edit scheduled task" }));
     expect((dialog.getByLabelText("Name") as HTMLInputElement).value).toBe("Task t1");
-    expect((dialog.getByLabelText("Time zone") as HTMLSelectElement).value).toBe("Asia/Shanghai");
+    const zoneSelect = dialog.getByLabelText("Time zone") as HTMLSelectElement;
+    expect(zoneSelect.value).toBe("Asia/Shanghai");
+    expect(zoneSelect.selectedOptions[0].textContent).toBe("China Standard Time · Asia/Shanghai");
     expect(dialog.queryByLabelText("Switch the task on right away")).toBeNull();
 
     await userEvent.clear(dialog.getByLabelText("Name"));

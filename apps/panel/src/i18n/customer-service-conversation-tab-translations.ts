@@ -15,7 +15,7 @@ export const CUSTOMER_SERVICE_CONVERSATION_TAB_TRANSLATIONS = {
     ecommerce: {
       customerServiceWorkspace: {
         conversationTabAll: "全部消息",
-        conversationTabEscalated: "客服升级待处理",
+        conversationTabEscalated: "转人工待处理",
         conversationTabPending: "待回复",
         conversationTabResolved: "已回复",
         conversationCountsLoadFailed: "分类数量加载失败，下次刷新时会重试。",

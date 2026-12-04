@@ -1120,7 +1120,7 @@ const zh = {
   unnamedAccount: "未命名账号",
   workingStyle: "工作指引",
   workingStylePlaceholder:
-    "填写该 BD 的沟通语气、业务重点、谈判边界和升级规则。这段内容会作为该 BD 的工作指导提供给 AI Agent。",
+    "填写该 BD 的沟通语气、业务重点、谈判边界和转人工规则。这段内容会作为该 BD 的工作指导提供给 AI Agent。",
   regions: "负责地区",
   name: "姓名",
   newDeveloper: "新增商务开发",

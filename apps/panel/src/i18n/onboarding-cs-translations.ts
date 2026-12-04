@@ -275,7 +275,7 @@ const zh: OnboardingCsBundle = {
     openChannelsBtn: "去绑定飞书 / 微信",
     refreshChannelsBtn: "刷新渠道状态",
     channelsUnavailableHint:
-      "当前端暂不支持在此跳转渠道页，可在「已升级」会话列表中直接处理人工通知。",
+      "当前端暂不支持在此跳转渠道页，可在「转人工待处理」会话列表中直接处理人工通知。",
     skipEscalationBtn: "暂不绑定，直接下一步",
     step3NextBtn: "下一步：检查并开启",
 
@@ -293,7 +293,7 @@ const zh: OnboardingCsBundle = {
     checklistPromptMissing: "尚未保存店铺规则",
     checklistEscalationLabel: "人工通知",
     checklistEscalationDone: "已配置：{{channel}} → {{recipient}}",
-    checklistEscalationSkipped: "已跳过（可在「已升级」列表处理，随时补配）",
+    checklistEscalationSkipped: "已跳过（可在「转人工待处理」列表处理，随时补配）",
     checklistEscalationOptional: "未配置（可选，建议绑定微信/飞书）",
     checklistFixBtn: "去配置",
     activateCsBtn: "立即开启 AI 客服",

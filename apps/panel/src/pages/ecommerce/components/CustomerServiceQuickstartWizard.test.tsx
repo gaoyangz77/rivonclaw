@@ -342,7 +342,7 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
     expect(screen.getByText("已连接：Brightloom 美区店")).toBeTruthy();
     expect(screen.getByText("已绑定当前电脑")).toBeTruthy();
     expect(screen.getByText(/已保存店规/)).toBeTruthy();
-    expect(screen.getByText("已跳过（可在「已升级」列表处理，随时补配）")).toBeTruthy();
+    expect(screen.getByText("已跳过（可在「转人工待处理」列表处理，随时补配）")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "立即开启 AI 客服" }));
 

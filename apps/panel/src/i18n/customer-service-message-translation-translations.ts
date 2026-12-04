@@ -42,7 +42,7 @@ export const CUSTOMER_SERVICE_MESSAGE_TRANSLATION_TRANSLATIONS = {
         title: "消息翻译",
         field: "自动翻译",
         off: "不自动翻译",
-        escalated: "自动翻译升级对话",
+        escalated: "自动翻译转人工对话",
         all: "自动翻译全部对话",
         hint: "在客服页面把买家和卖家的消息翻译成面板语言。需要云端 AI 订阅。无论如何设置，都可以用「翻译」按钮手动翻译单个对话。",
         allHint: "不推荐翻译全部对话：会消耗大量 token。",

@@ -88,6 +88,7 @@ import type {
   ConversationBadReviewFilter,
   ConversationCategory,
 } from "../../store/models/CustomerServiceWorkspaceModel.js";
+import { DEFAULT_CONVERSATION_CATEGORY } from "../../store/models/CustomerServiceWorkspaceModel.js";
 import { useStoreViewInAddress } from "../../lib/workspace-tab-context.js";
 
 type Conversation = GQL.CustomerServiceConversationInboxItem;
@@ -290,14 +291,20 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
   // page of its category does not list is not opened: the list load clears it, here as anywhere.
   useStoreViewInAddress({
     current: () => ({
-      view: workspace.conversationCategory === "all" ? null : workspace.conversationCategory,
+      view:
+        workspace.conversationCategory === DEFAULT_CONVERSATION_CATEGORY
+          ? null
+          : workspace.conversationCategory,
       shop: workspace.selectedConversationId ? workspace.selectedConversationShopId : null,
       conversation: workspace.selectedConversationId,
     }),
     apply: (linked) => {
       // Another page has just asked for an order's conversation: that request stands.
       if (workspace.pendingFocusOrderId) return;
-      const category = CONVERSATION_CATEGORY_TABS.find((tab) => tab.id === linked.view)?.id;
+      // An address that names no tab is the default one; a tab it names that does not exist is ignored.
+      const category = linked.view
+        ? CONVERSATION_CATEGORY_TABS.find((tab) => tab.id === linked.view)?.id
+        : DEFAULT_CONVERSATION_CATEGORY;
       if (category && category !== workspace.conversationCategory) {
         workspace.setConversationCategory(category);
       }

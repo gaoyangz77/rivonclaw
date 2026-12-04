@@ -37,6 +37,9 @@ import type { PanelStoreEnv } from "../types.js";
 
 /** Inbox tabs. Categories overlap: an escalated conversation is also pending or resolved. */
 export type ConversationCategory = "all" | "escalated" | "pending" | "resolved";
+
+/** The tab the conversations page opens on, and the one an address leaves out. */
+export const DEFAULT_CONVERSATION_CATEGORY: ConversationCategory = "escalated";
 export interface ConversationCounts {
   all: number;
   escalated: number;
@@ -351,7 +354,7 @@ export const CustomerServiceWorkspaceModel = types
         "pending",
         "resolved",
       ]),
-      "all",
+      DEFAULT_CONVERSATION_CATEGORY,
     ),
     /** Tab counts for the current shop/AI/review/search filters; null until first loaded. */
     conversationCounts: types.optional(types.maybeNull(types.frozen<ConversationCounts>()), null),

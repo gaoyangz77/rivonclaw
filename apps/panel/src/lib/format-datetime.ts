@@ -281,3 +281,40 @@ export function formatShortDateTime(value: LocalizedDateTimeValue, panelLocale: 
 export function formatShortDate(value: LocalizedDateTimeValue, panelLocale: string): string {
   return formatLocalizedDate(value, panelLocale);
 }
+
+/**
+ * A time zone's long name in the panel language ("中国标准时间" for `Asia/Shanghai`), as it applies
+ * at `at` (daylight saving changes it). The IANA identifier stays what is stored and sent; the name
+ * is display only, so a zone the runtime does not know is shown as its identifier.
+ */
+export function formatLocalizedTimeZoneName(
+  zone: string,
+  panelLocale: string,
+  at: Date = new Date(),
+): string {
+  const intlLocale = resolveIntlLocale(panelLocale);
+  const options: Intl.DateTimeFormatOptions = { timeZone: zone, timeZoneName: "long" };
+  let formatter: Intl.DateTimeFormat;
+  try {
+    formatter = getCachedFormatter(
+      dateTimeFormatterCache,
+      `${intlLocale}${getOptionsKey(options)}`,
+      () => new Intl.DateTimeFormat(intlLocale, options),
+    );
+  } catch (error) {
+    // `Intl` answers an identifier it does not know with a RangeError; any other error is a bug.
+    if (error instanceof RangeError) return zone;
+    throw error;
+  }
+  return formatter.formatToParts(at).find((part) => part.type === "timeZoneName")?.value ?? zone;
+}
+
+/** "中国标准时间 · Asia/Shanghai": the name for people, the identifier to tell zones apart and search. */
+export function formatLocalizedTimeZoneLabel(
+  zone: string,
+  panelLocale: string,
+  at: Date = new Date(),
+): string {
+  const name = formatLocalizedTimeZoneName(zone, panelLocale, at);
+  return name === zone ? zone : `${name} · ${zone}`;
+}

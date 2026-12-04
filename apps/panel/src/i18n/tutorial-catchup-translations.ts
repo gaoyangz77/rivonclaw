@@ -292,19 +292,19 @@ export const TUTORIAL_CATCHUP_ZH = {
     ecommerceAffiliateAttention: {
       welcomeTitle: "工作台",
       welcomeBody:
-        "在一个工作台处理联盟例外：审核 Agent 提案、员工升级工单、申样申请和达人会话，同时保留完整关系上下文。",
+        "在一个工作台处理联盟例外：审核 Agent 提案、员工转人工工单、申样申请和达人会话，同时保留完整关系上下文。",
       scopeTitle: "工作台的五个视图",
       scopeBody:
-        "在待审核 Agent 工作、员工升级工单、全部 Agent 历史、申样申请和达人消息之间切换；教程会逐一打开实时队列，结束后回到“待审核 Agent 工作”。",
+        "在待审核 Agent 工作、员工转人工工单、全部 Agent 历史、申样申请和达人消息之间切换；教程会逐一打开实时队列，结束后回到“待审核 Agent 工作”。",
       filtersTitle: "聚焦当前队列",
       filtersBody:
-        "待审核与全部 Agent 工作可按 BD、操作类型和上下文搜索缩小范围；全部工作还可按提案状态筛选，升级工单沿用负责人和搜索边界。",
+        "待审核与全部 Agent 工作可按 BD、操作类型和上下文搜索缩小范围；全部工作还可按提案状态筛选，转人工工单沿用负责人和搜索边界。",
       queueTitle: "Agent 决策队列",
       queueBody:
         "每一行代表一个审核边界。打开后可对照关系事实、样品或商品、消息草稿、预测证据和修改历史，再批准、拒绝或要求修改。",
-      escalationsTitle: "员工升级工单",
+      escalationsTitle: "员工转人工工单",
       escalationsBody:
-        "Agent 需要人工回答时会暂停在这里。可按负责人筛选并搜索冻结的问题与 Agenda 上下文；通知状态会说明升级工单是否送达指定员工路由。",
+        "Agent 需要人工回答时会暂停在这里。可按负责人筛选并搜索冻结的问题与 Agenda 上下文；通知状态会说明转人工工单是否送达指定员工路由。",
       samplesTitle: "申样申请队列",
       samplesBody:
         "跨店铺查看待处理及软拒绝的申样申请。店铺、处理状态和 BD 分开筛选；打开行后进入关系工作区，审核最终的平台操作或软拒绝动作。",
@@ -345,7 +345,7 @@ export const TUTORIAL_CATCHUP_ZH = {
         "在团队运营、达人分配和安全审批之间切换；摘要会先展示工作量、受保护达人数和设置状态。",
       responsibilitiesTitle: "负责人和触达渠道",
       responsibilitiesBody:
-        "搜索或翻页查看 BD，并比较达人工作量、接单状态、WhatsApp 与 Outlook 健康及 AI 协作模式；BD 详情还管理账号连接/转移、首选发送账号和联盟升级通知路由。",
+        "搜索或翻页查看 BD，并比较达人工作量、接单状态、WhatsApp 与 Outlook 健康及 AI 协作模式；BD 详情还管理账号连接/转移、首选发送账号和联盟转人工通知路由。",
     },
     ecommerceAffiliateCampaign: {
       welcomeTitle: "定邀计划",
@@ -396,7 +396,7 @@ export const TUTORIAL_CATCHUP_ZH = {
       orderContextTitle: "订单上下文",
       orderContextBody: "回复前查看关联订单、商品、配送状态和售后记录。",
       aiControlTitle: "AI 与会话控制",
-      aiControlBody: "可暂停或恢复 AI、生成摘要、清除升级状态，或结束当前客服会话。",
+      aiControlBody: "可暂停或恢复 AI、生成摘要、清除转人工状态，或结束当前客服会话。",
     },
     ecommerceCustomerServicePerformance: {
       welcomeTitle: "客服绩效",
@@ -410,7 +410,7 @@ export const TUTORIAL_CATCHUP_ZH = {
       unpaidFunnelTitle: "未付款订单漏斗",
       unpaidFunnelBody: "查看符合条件、已触达和关联付款阶段；关联结果不等同于增量提升。",
       chartsTitle: "趋势与诊断",
-      chartsBody: "图表展示所选范围内响应、升级、付款和价值信号的变化。",
+      chartsBody: "图表展示所选范围内响应、转人工、付款和价值信号的变化。",
       dailyTableTitle: "每日明细与导出",
       dailyTableBody: "使用每日表格核对精确数值，并按需下载当前数据集进行外部分析或审计。",
     },

@@ -98,7 +98,7 @@ const HIERARCHICAL_NAV_ITEMS: readonly TkHierarchicalNavItem[] = [
     label: "客服",
     icon: <ChannelsIcon />,
     flyoutEyebrow: "SERVICE",
-    description: "会话处理、升级协同与服务质量。",
+    description: "会话处理、转人工协同与服务质量。",
     // A group shows the sum of its destinations' counts; the caller adds them up.
     badge: { count: 14, label: "待处理：14" },
     children: [

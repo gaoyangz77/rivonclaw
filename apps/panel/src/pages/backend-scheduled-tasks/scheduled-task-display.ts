@@ -1,9 +1,12 @@
 import type { TFunction } from "i18next";
-import { formatLocalizedDateTime } from "../../lib/format-datetime.js";
+import { formatLocalizedDateTime, formatLocalizedTimeZoneName } from "../../lib/format-datetime.js";
 
 const PREFIX = "backendScheduledTasks";
 
-/** How a schedule reads in the list: the line, and the time zone beneath it when the zone matters. */
+/**
+ * How a schedule reads in the list: the line, and the time zone beneath it when the zone matters,
+ * named in the panel language ("中国标准时间"), not as its identifier.
+ */
 export function describeSchedule(
   task: {
     scheduleKind: string;
@@ -31,7 +34,9 @@ export function describeSchedule(
       zone: null,
     };
   }
-  return { text: t(`${PREFIX}.schedule.cron`, { expr: task.cronExpr ?? "" }), zone: task.timeZone };
+  return {
+    text: t(`${PREFIX}.schedule.cron`, { expr: task.cronExpr ?? "" }), zone: formatLocalizedTimeZoneName(task.timeZone, locale),
+  };
 }
 
 /** A run's length: `45 s`, `3 min 4 s`. Units are the same in every language. */

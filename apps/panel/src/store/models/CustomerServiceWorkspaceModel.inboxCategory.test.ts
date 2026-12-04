@@ -119,6 +119,13 @@ describe("CustomerServiceWorkspaceModel inbox categories", () => {
   });
 });
 
+describe("CustomerServiceWorkspaceModel default category", () => {
+  it("starts on the escalated tab", () => {
+    const store = CustomerServiceWorkspaceModel.create({}, { apolloClient: { query: vi.fn() } as any });
+    expect(store.conversationCategory).toBe("escalated");
+  });
+});
+
 describe("CustomerServiceWorkspaceModel inbox counts", () => {
   it("is null until loaded, then holds the server counts", async () => {
     const query = mockClient({});

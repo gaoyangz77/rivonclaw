@@ -80,15 +80,15 @@ describe("CS conversation category tabs", () => {
   it("switches the category and refetches the list when a tab is clicked", async () => {
     const { root, query } = setup({ all: 9, escalated: 2, pending: 4, resolved: 5 });
     render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
-    fireEvent.click(await screen.findByRole("tab", { name: new RegExp(key("conversationTabEscalated")) }));
+    fireEvent.click(await screen.findByRole("tab", { name: new RegExp(key("conversationTabPending")) }));
     await waitFor(() =>
-      expect((root as any).customerServiceWorkspace.conversationCategory).toBe("escalated"),
+      expect((root as any).customerServiceWorkspace.conversationCategory).toBe("pending"),
     );
     await waitFor(() =>
       expect(
         query.mock.calls.some(
           ([options]) =>
-            (options as any).variables?.escalation === GQL.CustomerServiceConversationEscalationFilter.Open,
+            (options as any).variables?.status === GQL.CustomerServiceConversationStatus.Pending,
         ),
       ).toBe(true),
     );
@@ -99,25 +99,23 @@ describe("CS conversation category tabs", () => {
     const seen: Array<Record<string, string>> = [];
     render(
       <TestWorkspaceTab
-        initialView={{ view: "escalated", shop: "shop-1", conversation: "conv-9" }}
+        initialView={{ view: "pending", shop: "shop-1", conversation: "conv-9" }}
         onView={(view) => seen.push(view)}
       >
         <CustomerServiceConversationsPage />
       </TestWorkspaceTab>,
     );
     const workspace = (root as any).customerServiceWorkspace;
-    expect(workspace.conversationCategory).toBe("escalated");
+    expect(workspace.conversationCategory).toBe("pending");
     const firstInbox = query.mock.calls.find(
       ([options]) => (options as any).query !== CS_CONVERSATION_INBOX_COUNTS_QUERY,
     )!;
-    expect((firstInbox[0] as any).variables.escalation).toBe(
-      GQL.CustomerServiceConversationEscalationFilter.Open,
-    );
+    expect((firstInbox[0] as any).variables.status).toBe(GQL.CustomerServiceConversationStatus.Pending);
     // The linked conversation is not in the list that came back: it is not kept, and the address
     // says what is on screen.
     await waitFor(() => expect(workspace.conversationsLoading).toBe(false));
     expect(workspace.selectedConversationId).toBeNull();
-    await waitFor(() => expect(seen[seen.length - 1]).toEqual({ view: "escalated" }));
+    await waitFor(() => expect(seen[seen.length - 1]).toEqual({ view: "pending" }));
   });
 
   it("leaves an order another page just asked for alone, whatever the address says", async () => {
@@ -133,6 +131,28 @@ describe("CS conversation category tabs", () => {
     expect(workspace.conversationSearch).toBe("order-1");
   });
 
+  it("opens on the escalated tab when the address names none", async () => {
+    const { root, query } = setup({ all: 9, escalated: 2, pending: 4, resolved: 5 });
+    render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
+    expect((root as any).customerServiceWorkspace.conversationCategory).toBe("escalated");
+    const firstInbox = query.mock.calls.find(
+      ([options]) => (options as any).query !== CS_CONVERSATION_INBOX_COUNTS_QUERY,
+    )!;
+    expect((firstInbox[0] as any).variables.escalation).toBe(
+      GQL.CustomerServiceConversationEscalationFilter.Open,
+    );
+  });
+
+  it("opens on the all tab when the address says view=all", async () => {
+    const { root } = setup({ all: 9, escalated: 2, pending: 4, resolved: 5 });
+    render(
+      <TestWorkspaceTab initialView={{ view: "all" }}>
+        <CustomerServiceConversationsPage />
+      </TestWorkspaceTab>,
+    );
+    expect((root as any).customerServiceWorkspace.conversationCategory).toBe("all");
+  });
+
   it("puts the category the person picks into the address", async () => {
     setup({ all: 9, escalated: 2, pending: 4, resolved: 5 });
     const seen: Array<Record<string, string>> = [];
@@ -144,5 +164,9 @@ describe("CS conversation category tabs", () => {
     expect(seen[seen.length - 1]).toEqual({});
     fireEvent.click(await screen.findByRole("tab", { name: new RegExp(key("conversationTabPending")) }));
     await waitFor(() => expect(seen[seen.length - 1]).toEqual({ view: "pending" }));
+    fireEvent.click(await screen.findByRole("tab", { name: new RegExp(key("conversationTabAll")) }));
+    await waitFor(() => expect(seen[seen.length - 1]).toEqual({ view: "all" }));
+    fireEvent.click(await screen.findByRole("tab", { name: new RegExp(key("conversationTabEscalated")) }));
+    await waitFor(() => expect(seen[seen.length - 1]).toEqual({}));
   });
 });

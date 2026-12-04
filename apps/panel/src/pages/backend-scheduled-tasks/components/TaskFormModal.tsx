@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { GQL } from "@rivonclaw/core";
@@ -13,6 +13,7 @@ import {
   TkSegmented,
   TkSelect,
 } from "../../../components/design-system/index.js";
+import { formatLocalizedTimeZoneLabel } from "../../../lib/format-datetime.js";
 import { useToolDisplayLabel } from "../../../lib/tool-display.js";
 import { useScheduledTasksController, useScheduledTasksStore } from "../ScheduledTasksProvider.js";
 import { failureOf, type ScheduledTaskFailure } from "../scheduled-task-errors.js";
@@ -45,7 +46,7 @@ export const TaskFormModal = observer(function TaskFormModal({
   taskId,
   onClose,
 }: TaskFormModalProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const store = useScheduledTasksStore();
   const controller = useScheduledTasksController();
   const toolLabel = useToolDisplayLabel();
@@ -59,12 +60,23 @@ export const TaskFormModal = observer(function TaskFormModal({
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<ScheduledTaskFailure | null>(null);
 
+  // Naming every zone the browser knows is the costly part: it follows the zone and the language,
+  // not each keystroke in the other fields.
+  const draftZone = draft?.timeZone ?? "";
+  const zones = useMemo(
+    () =>
+      timeZoneOptions(draftZone).map((zone) => ({
+        zone,
+        label: formatLocalizedTimeZoneLabel(zone, i18n.language),
+      })),
+    [draftZone, i18n.language],
+  );
+
   if (!limits || !draft) return null;
   const editing = taskId !== null;
   const maxTasks = limits.maxTasksPerUser;
   const errors: DraftErrors = attempted ? validateDraft(draft, limits) : {};
   const tools = [...limits.availableToolIds];
-  const zones = timeZoneOptions(draft.timeZone);
 
   function update<K extends keyof TaskDraft>(key: K, value: TaskDraft[K]) {
     setDraft((current) => (current ? { ...current, [key]: value } : current));
@@ -224,9 +236,9 @@ export const TaskFormModal = observer(function TaskFormModal({
           hint={errorText(errors.timeZone) ?? t(`${PREFIX}.form.timeZoneHint`)}
           onChange={(event) => update("timeZone", event.target.value)}
         >
-          {zones.map((zone) => (
+          {zones.map(({ zone, label }) => (
             <option key={zone} value={zone}>
-              {zone}
+              {label}
             </option>
           ))}
         </TkSelect>

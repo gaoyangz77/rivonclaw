@@ -37,7 +37,7 @@ function copy(language: string) {
     failed: zh ? "飞书连接失败，请重试。" : "Feishu/Lark setup failed. Please try again.",
     permissionHeading: zh ? "还需开通一项飞书权限" : "One Feishu permission is still required",
     permissionBody: zh
-      ? "请开通“更新应用”权限，以便把客服升级卡片的提交直接发送到 TK匠服务端。完成后回到这里验证。"
+      ? "请开通“更新应用”权限，以便把客服转人工卡片的提交直接发送到 TK匠服务端。完成后回到这里验证。"
       : "Grant the application update permission so customer-service card submissions can go directly to TK Copilot. Return here to verify afterwards.",
     grantPermission: zh ? "开通飞书权限" : "Grant Feishu permission",
     verifyPermission: zh ? "已开通，验证" : "Verify permission",
