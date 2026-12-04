@@ -48,6 +48,8 @@ const mocks = vi.hoisted(() => {
         sellerType: GQL.PlatformSellerType;
       }>,
       providerKeys: [] as Array<{ isDefault: boolean; provider: string }>,
+      // The backend's credit-plan switch: false = off (trial wording), true = on, null = not known yet.
+      copilotPlan: { enabled: false as boolean | null },
       channelAccounts: [] as unknown[],
       billingOverview: null,
       fetchShops: vi.fn().mockResolvedValue(undefined),
@@ -156,6 +158,7 @@ beforeEach(async () => {
   mocks.store.shops = [];
   mocks.store.platformApps = [];
   mocks.store.providerKeys = [];
+  mocks.store.copilotPlan.enabled = false;
   installMockHost();
   await i18n.changeLanguage("zh");
 });
@@ -395,6 +398,25 @@ describe("OnboardingPage", () => {
     );
     expect(mocks.startSignIn).toHaveBeenCalledWith("/onboarding");
   });
+
+  it("promises the trial in the title, badge and description while credit plans are off", () => {
+    render(<OnboardingPage />);
+    expect(screen.getByText(i18n.t("onboardingEntry.title"))).toBeTruthy();
+    expect(screen.getByText(i18n.t("onboardingEntry.trialBadge"))).toBeTruthy();
+    expect(screen.getByText(i18n.t("onboardingEntry.connectPathDesc"))).toBeTruthy();
+  });
+
+  it.each([true, null])(
+    "promises no trial anywhere on the page when credit plans are %s",
+    (enabled) => {
+      mocks.store.copilotPlan.enabled = enabled;
+      render(<OnboardingPage />);
+      expect(screen.getByText(i18n.t("onboardingEntry.titleNoTrial"))).toBeTruthy();
+      expect(screen.getByText(i18n.t("onboardingEntry.connectPathDescNoTrial"))).toBeTruthy();
+      expect(screen.queryByText(i18n.t("onboardingEntry.trialBadge"))).toBeNull();
+      expect(document.body.textContent).not.toMatch(/试用|14 天/);
+    },
+  );
 
   it("opens ConnectShopModal for signed-in users and fetches platform apps", () => {
     mocks.store.currentUser = { userId: "seller-1", isOwner: true };

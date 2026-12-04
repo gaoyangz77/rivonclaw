@@ -16,6 +16,7 @@ import { OnboardingAssistantDrawer } from "./OnboardingAssistantDrawer.js";
 const mockStore = {
   currentUser: { userId: "user-1", isOwner: true },
   shops: [{ id: "shop-1", shopName: "GlowLab US" }],
+  copilotPlan: { enabled: false as boolean | null },
 };
 
 vi.mock("../../store/EntityStoreProvider.js", () => ({
@@ -32,6 +33,7 @@ describe("OnboardingAssistantDrawer", () => {
     } as unknown as HostAdapter);
     mockStore.currentUser = { userId: "user-1", isOwner: true };
     mockStore.shops = [{ id: "shop-1", shopName: "GlowLab US" }];
+    mockStore.copilotPlan.enabled = false;
   });
 
   afterEach(() => {
@@ -117,5 +119,22 @@ describe("OnboardingAssistantDrawer", () => {
     expect(getOnboardingStateSnapshot().assistantDismissed).toBe(true);
     expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
     expect(screen.queryByTestId("onboarding-assistant-fab")).toBeNull();
+  });
+
+  it("tells about the automatic trial only while credit plans are off", () => {
+    syncRealShopPresence(true);
+    openOnboardingAssistant(null);
+
+    render(<OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={vi.fn()} />);
+    expect(document.querySelector(".onboarding-assistant-trial-note")).toBeTruthy();
+    cleanup();
+
+    for (const enabled of [true, null]) {
+      mockStore.copilotPlan.enabled = enabled;
+      render(<OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={vi.fn()} />);
+      expect(screen.getByTestId("onboarding-assistant-drawer")).toBeTruthy();
+      expect(document.querySelector(".onboarding-assistant-trial-note")).toBeNull();
+      cleanup();
+    }
   });
 });

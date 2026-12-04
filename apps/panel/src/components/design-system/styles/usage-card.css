@@ -1,0 +1,79 @@
+/* CSS ownership: Design System usage card (TkUsageCard), a link card over one thin meter. */
+
+.tk-v1-usage-card {
+  display: grid;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-secondary);
+  font-family: var(--tk-v1-font-sans);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  text-decoration: none;
+}
+
+.tk-v1-usage-card:hover {
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-usage-card:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-usage-card-warning {
+  border-color: var(--tk-v1-warning);
+}
+
+.tk-v1-usage-card-danger {
+  border-color: var(--tk-v1-danger);
+}
+
+.tk-v1-usage-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+}
+
+.tk-v1-usage-card-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-usage-card-value {
+  flex: none;
+  color: var(--tk-v1-fg-default);
+  font-weight: 600;
+}
+
+.tk-v1-usage-card-warning .tk-v1-usage-card-value {
+  color: var(--tk-v1-warning);
+}
+
+.tk-v1-usage-card-danger .tk-v1-usage-card-value {
+  color: var(--tk-v1-danger);
+}
+
+.tk-v1-usage-card-detail {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The card's own words say the measure, so the meter's legend (the same number again) is dropped. */
+.tk-v1-usage-card-meter {
+  gap: 0;
+}
+
+.tk-v1-usage-card-meter .tk-v1-meter-legend {
+  display: none;
+}
+
+.tk-v1-usage-card-compact {
+  padding: var(--tk-v1-space-2);
+}

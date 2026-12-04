@@ -121,6 +121,7 @@ const en = {
       starting: "Creating the payment",
       failed: "Could not start the payment: {{message}}",
     },
+    sidebar: { usedOfAllowance: "Used {{used}} / {{allowance}}" },
     payments: { title: "Payment records" },
     gate: {
       featureTitle: "Your plan does not include this",
@@ -252,6 +253,7 @@ const zh: typeof en = {
       starting: "正在创建付款",
       failed: "无法发起付款：{{message}}",
     },
+    sidebar: { usedOfAllowance: "已用 {{used}} / {{allowance}}" },
     payments: { title: "付款记录" },
     gate: {
       featureTitle: "当前套餐不包含此功能",
@@ -389,6 +391,7 @@ const de: typeof en = {
       starting: "Zahlung wird erstellt",
       failed: "Die Zahlung konnte nicht gestartet werden: {{message}}",
     },
+    sidebar: { usedOfAllowance: "Verbraucht {{used}} / {{allowance}}" },
     payments: { title: "Zahlungsverlauf" },
     gate: {
       featureTitle: "Ihr Tarif enthält das nicht",
@@ -522,6 +525,7 @@ const es: typeof en = {
       starting: "Creando el pago",
       failed: "No se pudo iniciar el pago: {{message}}",
     },
+    sidebar: { usedOfAllowance: "Usados {{used}} / {{allowance}}" },
     payments: { title: "Historial de pagos" },
     gate: {
       featureTitle: "Tu plan no incluye esto",
@@ -661,6 +665,7 @@ const fr: typeof en = {
       starting: "Création du paiement",
       failed: "Impossible de lancer le paiement : {{message}}",
     },
+    sidebar: { usedOfAllowance: "Utilisés {{used}} / {{allowance}}" },
     payments: { title: "Historique des paiements" },
     gate: {
       featureTitle: "Votre forfait n’inclut pas cela",
@@ -793,6 +798,7 @@ const id: typeof en = {
       starting: "Membuat pembayaran",
       failed: "Pembayaran tidak dapat dimulai: {{message}}",
     },
+    sidebar: { usedOfAllowance: "Terpakai {{used}} / {{allowance}}" },
     payments: { title: "Riwayat pembayaran" },
     gate: {
       featureTitle: "Paket Anda tidak mencakup ini",
@@ -930,6 +936,7 @@ const it: typeof en = {
       starting: "Creazione del pagamento",
       failed: "Impossibile avviare il pagamento: {{message}}",
     },
+    sidebar: { usedOfAllowance: "Usati {{used}} / {{allowance}}" },
     payments: { title: "Cronologia dei pagamenti" },
     gate: {
       featureTitle: "Il tuo piano non lo include",
@@ -1062,6 +1069,7 @@ const th: typeof en = {
       starting: "กำลังสร้างรายการชำระเงิน",
       failed: "เริ่มการชำระเงินไม่สำเร็จ: {{message}}",
     },
+    sidebar: { usedOfAllowance: "ใช้แล้ว {{used}} / {{allowance}}" },
     payments: { title: "ประวัติการชำระเงิน" },
     gate: {
       featureTitle: "แพ็กเกจของคุณไม่รวมสิ่งนี้",

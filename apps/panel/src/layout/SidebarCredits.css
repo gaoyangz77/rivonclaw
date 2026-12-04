@@ -1,0 +1,5 @@
+/* The credits card pinned above the bottom navigation: placement only; the card is TkUsageCard. */
+.sidebar-credits {
+  flex: none;
+  margin-top: var(--tk-v1-space-2);
+}

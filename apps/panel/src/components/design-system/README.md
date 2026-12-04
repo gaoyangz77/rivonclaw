@@ -703,6 +703,22 @@ and value as text, so colour never carries a part alone.
   (pair it with a `TkAlert` that says what to do).
 - Values are formatted by the caller, in the product language.
 
+### 6.18 Usage card
+
+`TkUsageCard` is a small link card that sums up one allowance: a title ("Credits this month") with
+a short fact beside it (the plan's name), a thin `TkSegmentedMeter` and the measure in words under
+it ("Used 2,640 / 4,000"). The shell uses it to keep the allowance in view and to lead to the page
+that explains it. It is a real link (`href`); a plain click runs `onSelect` (client-side
+navigation) and a modified click is the browser's.
+
+- `state` is `normal`, `warning` or `danger`; `warning` and `danger` colour the card's edge and the
+  fact, and set the meter's state. The numbers are always printed, so colour never carries the
+  state alone.
+- `compact` is the meter alone, for a collapsed rail. The link is then named and titled by
+  `compactLabel`, which must carry the same numbers the full card prints. The meter's legend is
+  never shown inside the card.
+- Values are formatted by the caller, in the product language.
+
 ### 6.11 Plan row
 
 `TkPlanRow` is a row of a plan or pricing table inside `TkTableFrame`; the frame still owns cell

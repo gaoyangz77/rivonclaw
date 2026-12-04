@@ -10,6 +10,11 @@ const storeState = vi.hoisted(() => ({
   counts: {} as Record<string, number | undefined>,
   refresh: vi.fn(() => Promise.resolve([] as unknown[])),
   clear: vi.fn(),
+  collapsed: false,
+  // The credit-plan switch as the store reports it: null = not loaded yet.
+  copilotEnabled: null as boolean | null,
+  copilotStatus: null as unknown,
+  refreshPlanStatus: vi.fn(() => Promise.resolve()),
 }));
 
 vi.mock("../tutorial/TutorialProvider.js", () => ({
@@ -46,6 +51,16 @@ vi.mock("../routes.js", () => ({
     },
     { path: "/inbox", pageKey: "inbox", navLabelKey: "nav.inbox", requires: [], navCount: "csConversations" },
     {
+      path: "/account/billing",
+      pageKey: "billing",
+      navLabelKey: "nav.billing",
+      navLabelKeyWithCreditPlans: "copilotPlan.title",
+      requires: [],
+      navPlacement: "bottom",
+      navAuthOnly: true,
+      scopes: ["BILLING"],
+    },
+    {
       path: "/account/settings",
       pageKey: "settings",
       navLabelKey: "nav.settings",
@@ -71,6 +86,11 @@ vi.mock("../store/EntityStoreProvider.js", () => ({
     currentUser: storeState.currentUser,
     shops: storeState.shops,
     authBootstrap: { status: "ready" },
+    copilotPlan: {
+      enabled: storeState.copilotEnabled,
+      accountStatus: storeState.copilotStatus,
+      refreshStatus: storeState.refreshPlanStatus,
+    },
     sidebarCounts: {
       count: (key: string) => storeState.counts[key],
       refresh: storeState.refresh,
@@ -82,7 +102,7 @@ vi.mock("../store/EntityStoreProvider.js", () => ({
 vi.mock("../store/RuntimeStatusProvider.js", () => ({
   useRuntimeStatus: () => ({
     appSettings: {
-      sidebarCollapsed: false,
+      sidebarCollapsed: storeState.collapsed,
       showAgentName: true,
       setSidebarCollapsed: vi.fn(),
       panelTheme: "system",
@@ -105,6 +125,10 @@ beforeEach(() => {
   storeState.shops = [];
   storeState.counts = {};
   storeState.refresh.mockClear();
+  storeState.collapsed = false;
+  storeState.copilotEnabled = null;
+  storeState.copilotStatus = null;
+  storeState.refreshPlanStatus.mockClear();
   // jsdom has no matchMedia; the shell reads the colour scheme (theme) and the viewport width.
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: false,
@@ -373,5 +397,158 @@ describe("Layout on a narrow screen", () => {
     fireEvent.click(menu);
     fireEvent.keyDown(document, { key: "Escape" });
     expect(sidebar.classList.contains("is-open")).toBe(false);
+  });
+});
+
+describe("Layout credit plans (ADR-136)", () => {
+  const owner = { userId: "u1", isOwner: true, permissionScopes: [] as string[] };
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  function status(used: number, allowance: number, planId = "COPILOT_L3") {
+    return {
+      enabled: true,
+      plan: { planId },
+      credits: {
+        allowanceCredits: allowance,
+        usedCredits: used,
+        remainingCredits: allowance - used,
+      },
+    };
+  }
+
+  function renderShell(currentPath = "/", onNavigate = vi.fn()) {
+    render(
+      <Layout
+        currentPath={currentPath}
+        onNavigate={onNavigate}
+        workspaceTabs={[]}
+        activeTabId=""
+        onActivateTab={() => {}}
+        onCloseTab={() => {}}
+        onReorderTab={() => {}}
+        onAuthSuccess={() => {}}
+        showWorkspaceTabs={false}
+      >
+        <div>Page content</div>
+      </Layout>,
+    );
+    return { onNavigate };
+  }
+
+  function useCreditPlans(used: number, allowance: number) {
+    storeState.currentUser = owner;
+    storeState.copilotEnabled = true;
+    storeState.copilotStatus = status(used, allowance);
+  }
+
+  it("names the billing entry Billing while credit plans are off or not known yet", () => {
+    storeState.currentUser = owner;
+    renderShell();
+    expect(screen.getByRole("link", { name: "nav.billing" })).toBeTruthy();
+    cleanup();
+
+    storeState.copilotEnabled = false;
+    storeState.copilotStatus = { ...status(0, 100), enabled: false };
+    renderShell();
+    expect(screen.getByRole("link", { name: "nav.billing" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /^copilotPlan.credits.title/ })).toBeNull();
+  });
+
+  it("names the billing entry Plan and credits while credit plans are on", () => {
+    useCreditPlans(100, 1000);
+    renderShell();
+    expect(screen.getByRole("link", { name: "copilotPlan.title" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "nav.billing" })).toBeNull();
+  });
+
+  it("reads the plan status once when the switch is not known, and not when it is", () => {
+    storeState.currentUser = owner;
+    renderShell();
+    expect(storeState.refreshPlanStatus).toHaveBeenCalledTimes(1);
+    cleanup();
+    storeState.refreshPlanStatus.mockClear();
+
+    useCreditPlans(100, 1000);
+    renderShell();
+    expect(storeState.refreshPlanStatus).not.toHaveBeenCalled();
+  });
+
+  it("shows the month's credits above the pinned entries with the plan, a meter and the used share", () => {
+    useCreditPlans(2640, 4000);
+    renderShell();
+
+    const card = document.querySelector<HTMLElement>(".sidebar-credits")!;
+    expect(card.getAttribute("href")).toBe("/account/billing");
+    expect(card.textContent).toContain("copilotPlan.credits.title");
+    expect(card.textContent).toContain("copilotPlan.plans.COPILOT_L3");
+    expect(card.textContent).toContain("copilotPlan.sidebar.usedOfAllowance");
+    expect(card.querySelector('[role="meter"]')).toBeTruthy();
+    const pinned = screen.getByRole("navigation", { name: "nav.pinnedNavigation" });
+    expect(card.compareDocumentPosition(pinned) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const main = screen.getByRole("navigation", { name: "nav.mainNavigation" });
+    expect(main.contains(card)).toBe(false);
+    expect(card.className).not.toMatch(/usage-card-(warning|danger)/);
+  });
+
+  it("opens the plan page when the card is clicked", () => {
+    useCreditPlans(2640, 4000);
+    const { onNavigate } = renderShell();
+    fireEvent.click(document.querySelector(".sidebar-credits")!);
+    expect(onNavigate).toHaveBeenCalledWith("/account/billing");
+  });
+
+  it("takes the warning tone when credits are low and the danger tone when they are used up", () => {
+    useCreditPlans(3700, 4000);
+    renderShell();
+    expect(document.querySelector(".tk-v1-usage-card-warning")).toBeTruthy();
+    expect(document.querySelector(".tk-v1-meter-warning")).toBeTruthy();
+    cleanup();
+
+    useCreditPlans(4000, 4000);
+    renderShell();
+    expect(document.querySelector(".tk-v1-usage-card-danger")).toBeTruthy();
+    expect(document.querySelector(".tk-v1-meter-danger")).toBeTruthy();
+  });
+
+  it("shrinks to the meter alone in the collapsed sidebar, named by the same numbers", () => {
+    useCreditPlans(2640, 4000);
+    storeState.collapsed = true;
+    renderShell();
+
+    const card = document.querySelector<HTMLElement>(".sidebar-credits")!;
+    expect(card.classList.contains("tk-v1-usage-card-compact")).toBe(true);
+    expect(card.querySelector(".tk-v1-usage-card-head")).toBeNull();
+    expect(card.querySelector(".tk-v1-usage-card-detail")).toBeNull();
+    expect(card.querySelector('[role="meter"]')).toBeTruthy();
+    const label = card.getAttribute("aria-label")!;
+    expect(label).toContain("copilotPlan.plans.COPILOT_L3");
+    expect(label).toBe(card.getAttribute("title"));
+  });
+
+  it("shows no card without credit plans, without credits, or without the billing entry", () => {
+    storeState.currentUser = owner;
+    storeState.copilotEnabled = false;
+    storeState.copilotStatus = { ...status(10, 100), enabled: false };
+    renderShell();
+    expect(document.querySelector(".sidebar-credits")).toBeNull();
+    cleanup();
+
+    storeState.copilotEnabled = true;
+    storeState.copilotStatus = null;
+    renderShell();
+    expect(document.querySelector(".sidebar-credits")).toBeNull();
+    cleanup();
+
+    // A member whose role has no billing scope has no billing entry and so no card.
+    storeState.currentUser = { userId: "u2", isOwner: false, permissionScopes: ["CHAT"] };
+    storeState.copilotStatus = status(10, 100);
+    renderShell();
+    expect(screen.queryByRole("link", { name: "copilotPlan.title" })).toBeNull();
+    expect(document.querySelector(".sidebar-credits")).toBeNull();
+    expect(storeState.refreshPlanStatus).not.toHaveBeenCalled();
   });
 });

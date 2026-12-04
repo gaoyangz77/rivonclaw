@@ -22,6 +22,9 @@ import {
 import { useAccountMenuEntries } from "./account-menu.js";
 import { useSidebarCounts } from "./useSidebarCounts.js";
 import { useShopAlertCount } from "./useShopAlertCount.js";
+import { useCopilotPlanSwitch } from "./useCopilotPlanSwitch.js";
+import { SIDEBAR_CREDITS_TARGET_PATH, SidebarCredits } from "./SidebarCredits.js";
+import { resolveNavLabelKey } from "../lib/nav-label.js";
 import {
   SIDEBAR_FETCHED_COUNT_KEYS,
   type SidebarCounts,
@@ -136,6 +139,23 @@ export const Layout = observer(function Layout({
       canSeeRoute(r, user),
   );
 
+  // Credit plans (ADR-136): the billing entry's name and the credits card follow the backend's switch.
+  // Both belong to a viewer whose sidebar has the billing entry, so only they read the status here.
+  const hasBillingEntry = navRoutes.some((route) => route.path === SIDEBAR_CREDITS_TARGET_PATH);
+  useCopilotPlanSwitch(user?.userId ?? null, hasBillingEntry);
+  const creditPlans = entityStore.copilotPlan.enabled === true;
+  const planStatus = entityStore.copilotPlan.accountStatus;
+  // Primitives for the card: the status node is replaced on every refresh.
+  const sidebarCredits =
+    creditPlans && hasBillingEntry && planStatus
+      ? {
+          planId: planStatus.plan.planId,
+          allowanceCredits: planStatus.credits.allowanceCredits,
+          usedCredits: planStatus.credits.usedCredits,
+          remainingCredits: planStatus.credits.remainingCredits,
+        }
+      : null;
+
   // Only what the viewer's sidebar shows is counted, so no page they cannot open is ever queried.
   const countedKeys = SIDEBAR_FETCHED_COUNT_KEYS.filter((key) =>
     navRoutes.some((route) => route.navCount === key),
@@ -176,6 +196,7 @@ export const Layout = observer(function Layout({
   const accountMenuEntries = useAccountMenuEntries();
   const navigationOptions = {
     translate: (key: string) => t(key),
+    creditPlans,
     getIcon: renderNavIcon,
     getGroupIcon: (_groupKey: string, groupRoutes: readonly RouteEntry[]) =>
       renderNavIcon(groupRoutes.find((route) => route.pageKey === "account") ?? groupRoutes[0]!),
@@ -195,9 +216,8 @@ export const Layout = observer(function Layout({
   const currentRoute = ROUTES.find((route) => route.path === currentPath);
   // A route kept only for an older address stands for its sidebar entry.
   const currentNavPath = currentRoute?.navAliasOf ?? currentPath;
-  const currentPageLabel = currentRoute?.navLabelKey
-    ? t(currentRoute.navLabelKey)
-    : t("common.brandName");
+  const currentLabelKey = currentRoute && resolveNavLabelKey(currentRoute, { creditPlans });
+  const currentPageLabel = currentLabelKey ? t(currentLabelKey) : t("common.brandName");
 
   function handleNavigationSelect(path: string) {
     const route = navRoutes.find((candidate) => candidate.path === path);
@@ -289,6 +309,13 @@ export const Layout = observer(function Layout({
               collapsed={collapsed}
               className="sidebar-hierarchical-nav"
             />
+            {sidebarCredits && (
+              <SidebarCredits
+                {...sidebarCredits}
+                collapsed={collapsed}
+                onOpen={handleNavigationSelect}
+              />
+            )}
             {bottomNavigationItems.length > 0 && (
               <TkHierarchicalNav
                 items={bottomNavigationItems}

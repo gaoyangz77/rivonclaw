@@ -8,6 +8,7 @@ import {
   TkPageHeader,
   TkPanel,
 } from "../../components/design-system/index.js";
+import { BILLING_NAV_LABEL, resolveNavLabelKey } from "../../lib/nav-label.js";
 import { CopilotPlanBillingBody } from "./components/CopilotPlanBillingBody.js";
 import { LegacyBillingBody } from "./components/LegacyBillingBody.js";
 import { useCopilotPlanStatus } from "./hooks/useCopilotPlanStatus.js";
@@ -51,7 +52,7 @@ export const BillingPage = observer(function BillingPage() {
   return (
     <TkPageFrame className="billing-page" data-tutorial-id="billing-page">
       <TkPageHeader
-        title={t("nav.billing")}
+        title={t(resolveNavLabelKey(BILLING_NAV_LABEL, { creditPlans: enabled === true })!)}
         description={enabled ? t("copilotPlan.description") : undefined}
       />
       {error && <TkAlert tone="danger">{t("copilotPlan.loadFailed", { message: error })}</TkAlert>}

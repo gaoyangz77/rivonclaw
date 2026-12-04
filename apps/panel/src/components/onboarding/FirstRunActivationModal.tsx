@@ -30,6 +30,7 @@ import {
   platformAppsForOnboardingSelection,
 } from "../../lib/shop-onboarding-options.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import { onboardingPricingWording } from "../../lib/onboarding-pricing-wording.js";
 import "./FirstRunActivationModal.css";
 
 interface FirstRunActivationModalProps {
@@ -138,9 +139,15 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
   const headerTitle = isStep2
     ? t("onboardingEntry.firstRunTitleStep2")
     : t("onboardingEntry.firstRunTitleStep1");
+  const pricing = onboardingPricingWording(entityStore.copilotPlan.enabled);
+  const step1SubtitleKey = {
+    trial: "onboardingEntry.firstRunSubtitleStep1",
+    creditPlans: "onboardingEntry.firstRunSubtitleStep1CreditPlans",
+    neutral: "onboardingEntry.firstRunSubtitleStep1Neutral",
+  }[pricing];
   const headerSubtitle = isStep2
     ? t("onboardingEntry.firstRunSubtitleStep2")
-    : t("onboardingEntry.firstRunSubtitleStep1");
+    : t(step1SubtitleKey);
 
   return (
     <TkModal
@@ -247,7 +254,9 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
                   >
                     {t("onboardingEntry.firstRunGenerateAuthLink")}
                   </TkButton>
-                  <TkBadge tone="accent">{t("onboardingEntry.trialBadge")}</TkBadge>
+                  {pricing === "trial" && (
+                    <TkBadge tone="accent">{t("onboardingEntry.trialBadge")}</TkBadge>
+                  )}
                 </div>
               </div>
             ) : (
@@ -302,7 +311,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
           </div>
         ) : (
           <div className="first-run-step">
-            {!isDemo && (
+            {!isDemo && pricing === "trial" && (
               <div className="first-run-primary-row">
                 <TkBadge tone="success" dot>
                   {t("onboardingAssistant.trialAutoActiveBadge")}

@@ -17,6 +17,8 @@ const mocks = vi.hoisted(() => ({
     shops: [] as unknown[],
     platformApps: [] as unknown[],
     fetchPlatformApps: vi.fn(async () => undefined),
+    // The backend's credit-plan switch: false = off (trial wording), true = on, null = not known yet.
+    copilotPlan: { enabled: false as boolean | null },
   },
 }));
 
@@ -57,6 +59,7 @@ beforeEach(async () => {
       update: mocks.update,
     },
   ];
+  mocks.store.copilotPlan.enabled = false;
   await i18n.changeLanguage("en");
 });
 
@@ -102,5 +105,55 @@ describe("FirstRunActivationModal step 2", () => {
     expect(getOnboardingStateSnapshot().pendingWizard).toBe("affiliate");
     expect(mocks.setAffiliateServiceEnabled).not.toHaveBeenCalled();
     expect(mocks.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("FirstRunActivationModal trial wording", () => {
+  const trialClaim = /trial|14-day|14 days/i;
+
+  function renderStep1() {
+    mocks.store.shops = [];
+    render(<FirstRunActivationModal isOpen onRequestClose={vi.fn()} onNavigate={vi.fn()} />);
+  }
+
+  it("promises the trial while credit plans are off", () => {
+    renderStep1();
+    expect(screen.getByText(i18n.t("onboardingEntry.firstRunSubtitleStep1"))).toBeTruthy();
+    expect(screen.getByText(i18n.t("onboardingEntry.trialBadge"))).toBeTruthy();
+  });
+
+  it("promises no trial and states the Free plan while credit plans are on", () => {
+    mocks.store.copilotPlan.enabled = true;
+    renderStep1();
+    expect(
+      screen.getByText(
+        "Connect a shop and start right away. The Free plan has no time limit; upgrade when you need more credits.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText(i18n.t("onboardingEntry.trialBadge"))).toBeNull();
+    expect(document.body.textContent).not.toMatch(trialClaim);
+  });
+
+  it("claims nothing about price while the switch is not known", () => {
+    mocks.store.copilotPlan.enabled = null;
+    renderStep1();
+    expect(screen.getByText("Connect a shop and start right away.")).toBeTruthy();
+    expect(screen.queryByText(i18n.t("onboardingEntry.trialBadge"))).toBeNull();
+    expect(document.body.textContent).not.toMatch(trialClaim);
+  });
+
+  it("shows the automatic trial note after connecting only while credit plans are off", () => {
+    const note = i18n.t("onboardingAssistant.trialAutoNote");
+    render(<FirstRunActivationModal isOpen onRequestClose={vi.fn()} onNavigate={vi.fn()} />);
+    expect(screen.getByText(note)).toBeTruthy();
+    cleanup();
+
+    for (const enabled of [true, null]) {
+      mocks.store.copilotPlan.enabled = enabled;
+      render(<FirstRunActivationModal isOpen onRequestClose={vi.fn()} onNavigate={vi.fn()} />);
+      expect(screen.queryByText(note)).toBeNull();
+      expect(screen.queryByText(i18n.t("onboardingAssistant.trialAutoActiveBadge"))).toBeNull();
+      cleanup();
+    }
   });
 });

@@ -13,6 +13,7 @@ export * from "./TextArea.js";
 export * from "./TextPreview.js";
 export * from "./CountPill.js";
 export * from "./Meter.js";
+export * from "./UsageCard.js";
 export * from "./PlanRow.js";
 export * from "./Checkbox.js";
 export * from "./SelectionBar.js";

@@ -30,6 +30,7 @@ import {
 } from "./api/announcement-queries.js";
 import { normalizeLanguageCode } from "./i18n/meta.js";
 import { canSeeRoute } from "./lib/permission-scope.js";
+import { resolveNavLabelKey } from "./lib/nav-label.js";
 import { useWorkspaceTabs } from "./hooks/useWorkspaceTabs.js";
 import { activeWorkspaceTab } from "./lib/workspace-tabs.js";
 import { PageErrorBoundary } from "./components/PageErrorBoundary.js";
@@ -138,6 +139,8 @@ export const App = observer(function App() {
     categoriesLocale,
     showWelcome === false && !authBootstrapLoading,
   );
+  // Navigation names follow the backend's credit-plan switch (unknown counts as off).
+  const creditPlans = entityStore.copilotPlan.enabled === true;
   const currentUserIsOwner = entityStore.currentUser?.isOwner ?? true;
   const currentUserScopes = entityStore.currentUser?.permissionScopes.join(",") ?? "";
   const workspaceController = useWorkspaceTabs({
@@ -587,14 +590,15 @@ export const App = observer(function App() {
     () =>
       workspace.tabs.map((tab) => {
         const route = ROUTE_MAP.get(tab.path)!;
+        const labelKey = resolveNavLabelKey(route, { creditPlans });
         return {
           id: tab.id,
-          label: route.navLabelKey ? t(route.navLabelKey) : route.pageKey,
+          label: labelKey ? t(labelKey) : route.pageKey,
           icon: route.icon,
           dirty: dirtyTabs.has(tab.id),
         };
       }),
-    [workspace.tabs, dirtyTabs, t],
+    [workspace.tabs, dirtyTabs, t, creditPlans],
   );
 
   const setTabView = useCallback((id: string, view: Record<string, string>) => {

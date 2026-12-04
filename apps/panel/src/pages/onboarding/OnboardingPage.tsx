@@ -25,6 +25,7 @@ import {
 } from "../../lib/onboarding-state.js";
 import { openPanelRoute } from "../../lib/open-route.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import { onboardingPricingWording } from "../../lib/onboarding-pricing-wording.js";
 import "./OnboardingPage.css";
 
 export const OnboardingPage = observer(function OnboardingPage() {
@@ -32,6 +33,7 @@ export const OnboardingPage = observer(function OnboardingPage() {
   const entityStore = useEntityStore();
   const onboardingState = useOnboardingState();
   const user = entityStore.currentUser;
+  const pricing = onboardingPricingWording(entityStore.copilotPlan.enabled);
   const shops = entityStore.shops ?? [];
   const platformApps = entityStore.platformApps ?? [];
 
@@ -105,14 +107,14 @@ export const OnboardingPage = observer(function OnboardingPage() {
     <TkPageFrame className="onboarding-page">
       <TkPageHeader
         eyebrow={t("onboardingEntry.pageEyebrow")}
-        title={t("onboardingEntry.title")}
+        title={t(pricing === "trial" ? "onboardingEntry.title" : "onboardingEntry.titleNoTrial")}
         description={t("onboardingEntry.subtitle")}
         actions={
           isDemo ? (
             <TkBadge tone="warning">{t("onboardingEntry.demoReadOnlyBadge")}</TkBadge>
-          ) : (
+          ) : pricing === "trial" ? (
             <TkBadge tone="accent">{t("onboardingEntry.trialBadge")}</TkBadge>
-          )
+          ) : undefined
         }
       />
 
@@ -134,7 +136,7 @@ export const OnboardingPage = observer(function OnboardingPage() {
                 {t("onboardingEntry.primaryPathBadge")}
               </TkBadge>
               <h2>{t("onboardingEntry.connectButton")}</h2>
-              <p className="onboarding-hero-desc">{t("onboardingEntry.connectPathDesc")}</p>
+              <p className="onboarding-hero-desc">{t(pricing === "trial" ? "onboardingEntry.connectPathDesc" : "onboardingEntry.connectPathDescNoTrial")}</p>
             </div>
 
             <ul className="onboarding-reassurance-list">

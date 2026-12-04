@@ -8,6 +8,9 @@ const en = {
     subtitle:
       "Get an instant 5-second diagnostic snapshot of your products, buyer inquiries, after-sales, and creator sample requests.",
     trialBadge: "14-day full-feature trial included",
+    titleNoTrial: "Connect your first shop and get started",
+    connectPathDescNoTrial:
+      "Authorize your TikTok Shop to get a quick store overview and start using TK Copilot.",
     primaryPathBadge: "Step 1 · ~60s",
     connectPrimaryCta: "Connect first TikTok Shop (~60s)",
     connectPathDesc:
@@ -82,6 +85,9 @@ const en = {
     firstRunTitleStep1: "Step 1: Connect your first TikTok Shop",
     firstRunSubtitleStep1:
       "Authorize in ~60 seconds to unlock your 14-day full trial and live store diagnostic snapshot.",
+    firstRunSubtitleStep1CreditPlans:
+      "Connect a shop and start right away. The Free plan has no time limit; upgrade when you need more credits.",
+    firstRunSubtitleStep1Neutral: "Connect a shop and start right away.",
     firstRunTitleStep2: "Step 2: Shop connected — what should AI help with first?",
     firstRunSubtitleStep2: "Neither AI is on yet. Pick one, set it up step by step, and you decide at the end whether to turn it on.",
     firstRunBrowseFirst: "Explore on my own first",
@@ -112,6 +118,9 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       title: "连接第 1 家店铺，开启 14 天全功能免费试用",
       subtitle: "授权后 5 秒生成本店体检快照：同步在售商品、买家待回消息、售后与达人申样积压。",
       trialBadge: "连店即赠 14 天全功能试用",
+      titleNoTrial: "连接第 1 家店铺，马上开始用",
+      connectPathDescNoTrial:
+        "通过 TikTok Shop 官方授权连接店铺，几秒同步店铺数据，马上开始使用。",
       primaryPathBadge: "第 1 步 · 约 60 秒",
       connectPrimaryCta: "连接第一家 TikTok 店铺（约 60 秒）",
       connectPathDesc:
@@ -180,6 +189,9 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       firstRunEyebrow: "TK匠 · 首登激活向导",
       firstRunTitleStep1: "第 1 步：连接你的第一家 TikTok 店铺",
       firstRunSubtitleStep1: "约 60 秒完成官方授权，立即生成本店体检快照并开启 14 天全功能免费试用。",
+      firstRunSubtitleStep1CreditPlans:
+        "连接店铺后就能开始用。免费版不限时间，积分不够时再升级套餐。",
+      firstRunSubtitleStep1Neutral: "连接店铺后就能开始用。",
       firstRunTitleStep2: "第 2 步：店铺已连好，想让 AI 先帮你做什么？",
       firstRunSubtitleStep2: "两个 AI 现在都还没有打开。选一项，按步骤配好，最后由你确认要不要开启。",
       firstRunBrowseFirst: "先自己逛逛",
@@ -206,6 +218,9 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       subtitle:
         "Erhalten Sie in 5 Sekunden eine Shop-Diagnose zu Produkten, Käuferanfragen, Retouren und Creator-Musteranfragen.",
       trialBadge: "14 Tage kostenloser Volltest inklusive",
+      titleNoTrial: "Ersten Shop verbinden und loslegen",
+      connectPathDescNoTrial:
+        "Autorisieren Sie Ihren TikTok Shop, um schnell einen Überblick über Ihren Shop zu erhalten und TK Copilot zu nutzen.",
       primaryPathBadge: "Schritt 1 · ca. 60 Sek.",
       connectPrimaryCta: "Ersten TikTok Shop verbinden (ca. 60 Sek.)",
       connectPathDesc:
@@ -280,6 +295,9 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       firstRunTitleStep1: "Schritt 1: Ersten TikTok Shop verbinden",
       firstRunSubtitleStep1:
         "In ca. 60 Sekunden autorisieren und 14 Tage Vollzugriff inklusive Live-Diagnose freischalten.",
+      firstRunSubtitleStep1CreditPlans:
+        "Shop verbinden und sofort loslegen. Der Free-Tarif ist zeitlich unbegrenzt; bei Bedarf an mehr Credits lässt sich der Tarif upgraden.",
+      firstRunSubtitleStep1Neutral: "Shop verbinden und sofort loslegen.",
       firstRunTitleStep2: "Schritt 2: Shop verbunden — wobei soll die KI zuerst helfen?",
       firstRunSubtitleStep2: "Noch ist keine der beiden KIs eingeschaltet. Wähle eine aus, richte sie Schritt für Schritt ein und entscheide am Ende selbst, ob du sie einschaltest.",
       firstRunBrowseFirst: "Erst selbst umsehen",
@@ -306,6 +324,9 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       subtitle:
         "Obtén en 5 segundos un diagnóstico de tus productos, consultas, posventa y solicitudes de muestras de creadores.",
       trialBadge: "Incluye 14 días de prueba completa",
+      titleNoTrial: "Conecta tu primera tienda y empieza",
+      connectPathDescNoTrial:
+        "Autoriza tu TikTok Shop para ver un resumen rápido de tu tienda y empezar a usar TK Copilot.",
       primaryPathBadge: "Paso 1 · ~60 s",
       connectPrimaryCta: "Conectar primera tienda TikTok (~60 s)",
       connectPathDesc:
@@ -380,6 +401,9 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       firstRunTitleStep1: "Paso 1: Conecta tu primera tienda TikTok",
       firstRunSubtitleStep1:
         "Autoriza en ~60 s para generar el diagnóstico de tu tienda y activar 14 días de prueba completa.",
+      firstRunSubtitleStep1CreditPlans:
+        "Conecta una tienda y empieza de inmediato. El plan Gratis no tiene límite de tiempo; mejora tu plan cuando necesites más créditos.",
+      firstRunSubtitleStep1Neutral: "Conecta una tienda y empieza de inmediato.",
       firstRunTitleStep2: "Paso 2: Tienda conectada — ¿con qué quieres que te ayude primero la IA?",
       firstRunSubtitleStep2: "Todavía no hay ninguna IA activada. Elige una, configúrala paso a paso y decide al final si la activas.",
       firstRunBrowseFirst: "Explorar por mi cuenta primero",
@@ -406,6 +430,9 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       subtitle:
         "Obtenez en 5 secondes un diagnostic de vos produits, messages clients, SAV et demandes d’échantillons.",
       trialBadge: "Essai complet de 14 jours inclus",
+      titleNoTrial: "Connectez votre 1re boutique et lancez-vous",
+      connectPathDescNoTrial:
+        "Autorisez votre TikTok Shop pour obtenir un aperçu rapide de votre boutique et commencer à utiliser TK Copilot.",
       primaryPathBadge: "Étape 1 · ~60 s",
       connectPrimaryCta: "Connecter ma 1re boutique TikTok (~60 s)",
       connectPathDesc:
@@ -480,6 +507,9 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       firstRunTitleStep1: "Étape 1 : Connecter votre 1re boutique TikTok",
       firstRunSubtitleStep1:
         "Autorisez en ~60 s pour obtenir votre diagnostic instantané et débloquer 14 jours d’essai complet.",
+      firstRunSubtitleStep1CreditPlans:
+        "Connectez une boutique et commencez tout de suite. Le forfait Gratuit n’a pas de limite de durée ; passez à un forfait supérieur quand il vous faut plus de crédits.",
+      firstRunSubtitleStep1Neutral: "Connectez une boutique et commencez tout de suite.",
       firstRunTitleStep2: "Étape 2 : Boutique connectée — par quoi l’IA doit-elle commencer ?",
       firstRunSubtitleStep2: "Aucune des deux IA n’est encore activée. Choisissez-en une, configurez-la pas à pas et décidez à la fin si vous l’activez.",
       firstRunBrowseFirst: "Explorer par moi-même d’abord",
@@ -506,6 +536,9 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       subtitle:
         "Dapatkan ringkasan diagnostik 5 detik untuk produk, pesan pembeli, purnajual, dan permintaan sampel kreator.",
       trialBadge: "Termasuk uji coba penuh 14 hari",
+      titleNoTrial: "Hubungkan toko pertama dan mulai",
+      connectPathDescNoTrial:
+        "Otorisasi TikTok Shop Anda untuk melihat ringkasan toko dengan cepat dan mulai memakai TK Copilot.",
       primaryPathBadge: "Langkah 1 · ~60 dtk",
       connectPrimaryCta: "Hubungkan TikTok Shop Pertama (~60 dtk)",
       connectPathDesc:
@@ -580,6 +613,9 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       firstRunTitleStep1: "Langkah 1: Hubungkan TikTok Shop Pertama Anda",
       firstRunSubtitleStep1:
         "Otorisasi dalam ~60 detik untuk diagnostik toko 5 detik dan uji coba penuh 14 hari.",
+      firstRunSubtitleStep1CreditPlans:
+        "Hubungkan toko dan langsung mulai. Paket Gratis tidak dibatasi waktu; tingkatkan paket saat Anda butuh lebih banyak kredit.",
+      firstRunSubtitleStep1Neutral: "Hubungkan toko dan langsung mulai.",
       firstRunTitleStep2: "Langkah 2: Toko terhubung — apa yang ingin dibantu AI lebih dulu?",
       firstRunSubtitleStep2: "Kedua AI belum aktif. Pilih satu, atur langkah demi langkah, lalu di akhir Anda yang memutuskan apakah akan mengaktifkannya.",
       firstRunBrowseFirst: "Jelajahi sendiri dulu",
@@ -606,6 +642,9 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       subtitle:
         "Ottieni in 5 secondi la diagnosi di prodotti, domande clienti, post-vendita e richieste campioni dei creator.",
       trialBadge: "Prova completa di 14 giorni inclusa",
+      titleNoTrial: "Collega il primo negozio e inizia",
+      connectPathDescNoTrial:
+        "Autorizza il tuo TikTok Shop per ottenere una panoramica rapida del negozio e iniziare a usare TK Copilot.",
       primaryPathBadge: "Passo 1 · ~60 s",
       connectPrimaryCta: "Collega il primo TikTok Shop (~60 s)",
       connectPathDesc:
@@ -680,6 +719,9 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       firstRunTitleStep1: "Passo 1: Collega il tuo primo TikTok Shop",
       firstRunSubtitleStep1:
         "Autorizza in ~60 secondi per ottenere la diagnosi del negozio e 14 giorni di prova completa.",
+      firstRunSubtitleStep1CreditPlans:
+        "Collega un negozio e inizia subito. Il piano Gratuito non ha limiti di tempo; passa a un piano superiore quando ti servono più crediti.",
+      firstRunSubtitleStep1Neutral: "Collega un negozio e inizia subito.",
       firstRunTitleStep2: "Passo 2: Negozio collegato — con cosa deve aiutarti prima l’IA?",
       firstRunSubtitleStep2: "Nessuna delle due IA è ancora attiva. Scegline una, configurala passo dopo passo e decidi alla fine se attivarla.",
       firstRunBrowseFirst: "Esplora prima da solo",
@@ -706,6 +748,9 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       subtitle:
         "รับสรุปผลตรวจสุขภาพร้านใน 5 วินาที ทั้งสินค้า ข้อความผู้ซื้อ เคสหลังการขาย และคำขอตัวอย่างจากครีเอเตอร์",
       trialBadge: "รับสิทธิ์ทดลองใช้ครบทุกฟีเจอร์ 14 วัน",
+      titleNoTrial: "เชื่อมต่อร้านค้าแรกของคุณแล้วเริ่มใช้งาน",
+      connectPathDescNoTrial:
+        "ยืนยันสิทธิ์ TikTok Shop ของคุณเพื่อดูภาพรวมร้านอย่างรวดเร็วและเริ่มใช้ TK Copilot",
       primaryPathBadge: "ขั้นที่ 1 · ~60 วินาที",
       connectPrimaryCta: "เชื่อมต่อ TikTok Shop ร้านแรก (~60 วินาที)",
       connectPathDesc:
@@ -780,6 +825,9 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       firstRunTitleStep1: "ขั้นที่ 1: เชื่อมต่อ TikTok Shop ร้านแรกของคุณ",
       firstRunSubtitleStep1:
         "ยืนยันสิทธิ์ใน ~60 วินาทีเพื่อดูผลตรวจร้านทันทีและรับสิทธิ์ทดลองใช้ครบทุกฟีเจอร์ 14 วัน",
+      firstRunSubtitleStep1CreditPlans:
+        "เชื่อมต่อร้านค้าแล้วเริ่มใช้งานได้ทันที แพ็กเกจฟรีไม่จำกัดเวลา อัปเกรดเมื่อต้องการเครดิตเพิ่ม",
+      firstRunSubtitleStep1Neutral: "เชื่อมต่อร้านค้าแล้วเริ่มใช้งานได้ทันที",
       firstRunTitleStep2: "ขั้นที่ 2: เชื่อมต่อร้านแล้ว — อยากให้ AI ช่วยเรื่องไหนก่อน?",
       firstRunSubtitleStep2: "ตอนนี้ AI ทั้งสองยังไม่ได้เปิด เลือกหนึ่งอย่าง ตั้งค่าทีละขั้น แล้วคุณเป็นคนตัดสินใจตอนท้ายว่าจะเปิดหรือไม่",
       firstRunBrowseFirst: "สำรวจเองก่อน",

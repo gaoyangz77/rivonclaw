@@ -18,6 +18,7 @@ import {
 import type { HostCapability } from "./host/host-adapter.js";
 import { hostSupports } from "./host/index.js";
 import { SECTION_VIEW_PARAM } from "./lib/data-page.js";
+import { BILLING_NAV_LABEL } from "./lib/nav-label.js";
 import { AFFILIATE_SUPERVISOR_SCOPES, AFFILIATE_WORKSPACE_SCOPES } from "./lib/permission-scope.js";
 import type { SidebarCountKey } from "./lib/sidebar-counts.js";
 
@@ -157,6 +158,8 @@ export interface RouteEntry {
   icon?: ReactNode;
   /** i18n key for sidebar nav label; absent = not shown in sidebar */
   navLabelKey?: string;
+  /** i18n key used instead of `navLabelKey` while credit plans are on (see `lib/nav-label.ts`). */
+  navLabelKeyWithCreditPlans?: string;
   /** Optional sidebar group heading. Routes with no group render as primary items. */
   navGroupKey?: string;
   /** Optional icon promoted from this route to its generated first-level group. */
@@ -666,7 +669,8 @@ export const ROUTES: RouteEntry[] = [
     pageKey: "billing",
     component: BillingPage,
     icon: <BillingIcon />,
-    navLabelKey: "nav.billing",
+    navLabelKey: BILLING_NAV_LABEL.navLabelKey,
+    navLabelKeyWithCreditPlans: BILLING_NAV_LABEL.navLabelKeyWithCreditPlans,
     authRequired: true,
     navAuthOnly: true,
     scopes: [GQL.PermissionScope.Billing],

@@ -5,6 +5,7 @@ import type {
   TkHierarchicalNavEntry,
   TkHierarchicalNavItem,
 } from "../components/design-system/index.js";
+import { resolveNavLabelKey } from "../lib/nav-label.js";
 import { SIDEBAR_COUNT_TONES, type SidebarCounts } from "../lib/sidebar-counts.js";
 import type { RouteEntry } from "../routes.js";
 
@@ -20,6 +21,8 @@ export function navGroupItemId(groupKey: string): string {
 
 export interface SidebarNavigationOptions {
   translate: (key: string) => string;
+  /** The backend's credit-plan switch is on (false while off or not yet known): some entries are named differently. */
+  creditPlans?: boolean;
   getIcon?: (route: RouteEntry) => ReactNode;
   getGroupIcon?: (groupKey: string, routes: readonly RouteEntry[]) => ReactNode;
   getFlyoutLabel?: (label: string) => string;
@@ -95,6 +98,7 @@ export function buildSidebarNavigationItems(
   routes: readonly RouteEntry[],
   {
     translate,
+    creditPlans = false,
     getIcon = (route) => route.icon,
     getGroupIcon,
     getFlyoutLabel,
@@ -103,6 +107,11 @@ export function buildSidebarNavigationItems(
     getCountLabel = (count) => String(count),
   }: SidebarNavigationOptions,
 ): TkHierarchicalNavItem[] {
+  /** The translated label of a route that has one. */
+  function routeLabel(route: RouteEntry): string {
+    return translate(resolveNavLabelKey(route, { creditPlans })!);
+  }
+
   /** A route's own count, or `undefined` while there is nothing to show. */
   function routeBadge(route: RouteEntry): TkHierarchicalNavBadge | undefined {
     const count = route.navCount ? counts?.[route.navCount] : undefined;
@@ -122,7 +131,7 @@ export function buildSidebarNavigationItems(
     return {
       id: child.path,
       href: child.path,
-      label: translate(child.navLabelKey!),
+      label: routeLabel(child),
       badge: routeBadge(child),
     };
   }
@@ -173,7 +182,7 @@ export function buildSidebarNavigationItems(
     }
 
     const childRoutes = routesByParent.get(route.path) ?? [];
-    const label = translate(route.navLabelKey);
+    const label = routeLabel(route);
     if (route.navGroupOnly && childRoutes.length > 0) {
       items.push({
         id: route.path,

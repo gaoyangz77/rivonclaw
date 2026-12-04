@@ -241,3 +241,38 @@ describe("placement (ADR-140)", () => {
     ]);
   });
 });
+
+describe("credit-plan labels", () => {
+  const billing = route({
+    path: "/account/billing",
+    pageKey: "billing",
+    navLabelKey: "nav.billing",
+    navLabelKeyWithCreditPlans: "copilotPlan.title",
+  });
+  const grouped = route({
+    path: "/account/billing",
+    pageKey: "billing",
+    navLabelKey: "nav.billing",
+    navLabelKeyWithCreditPlans: "copilotPlan.title",
+    navGroupKey: "nav.group.account",
+  });
+  const labels = (routes: RouteEntry[], creditPlans?: boolean) =>
+    buildSidebarNavigationItems(routes, { translate: (key) => key, creditPlans }).map(
+      (item) => item.label,
+    );
+
+  it("names a leaf by its credit-plan label only while credit plans are on", () => {
+    expect(labels([billing], true)).toEqual(["copilotPlan.title"]);
+    expect(labels([billing], false)).toEqual(["nav.billing"]);
+    expect(labels([billing])).toEqual(["nav.billing"]);
+  });
+
+  it("names a page inside a group the same way", () => {
+    const children = (creditPlans: boolean) =>
+      buildSidebarNavigationItems([grouped], { translate: (key) => key, creditPlans })[0]!.children!.map(
+        (child) => ("label" in child ? child.label : undefined),
+      );
+    expect(children(true)).toEqual(["copilotPlan.title"]);
+    expect(children(false)).toEqual(["nav.billing"]);
+  });
+});
