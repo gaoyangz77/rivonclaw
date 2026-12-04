@@ -235,7 +235,7 @@ describe("Sample card review result", () => {
 
     const [reviewer, reason] = lines();
     expect(reviewer).toMatch(/^审核人：系统.+/);
-    expect(reason).toBe("拒绝理由：不符合店铺达人业务提示词要求");
+    expect(reason).toBe("拒绝理由：不符合店铺的样品审核要求");
     expect(lines()).toHaveLength(2);
   });
 

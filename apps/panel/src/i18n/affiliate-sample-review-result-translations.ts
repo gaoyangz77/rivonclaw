@@ -14,7 +14,7 @@ export const AFFILIATE_SAMPLE_REVIEW_RESULT_TRANSLATIONS = {
         sampleReviewResult: {
           label: "Review result",
           rejectReason: "Rejection reason: {{reason}}",
-          shopRulesReason: "Does not meet the creator requirements in the shop's business prompt",
+          shopRulesReason: "Does not meet the shop's sample review requirements",
         },
       },
     },
@@ -26,7 +26,7 @@ export const AFFILIATE_SAMPLE_REVIEW_RESULT_TRANSLATIONS = {
         sampleReviewResult: {
           label: "审核结果",
           rejectReason: "拒绝理由：{{reason}}",
-          shopRulesReason: "不符合店铺达人业务提示词要求",
+          shopRulesReason: "不符合店铺的样品审核要求",
         },
       },
     },
@@ -38,7 +38,7 @@ export const AFFILIATE_SAMPLE_REVIEW_RESULT_TRANSLATIONS = {
         sampleReviewResult: {
           label: "Prüfergebnis",
           rejectReason: "Ablehnungsgrund: {{reason}}",
-          shopRulesReason: "Erfüllt nicht die Creator-Anforderungen im Business-Prompt des Shops",
+          shopRulesReason: "Erfüllt nicht die Anforderungen des Shops für die Musterprüfung",
         },
       },
     },
@@ -50,7 +50,7 @@ export const AFFILIATE_SAMPLE_REVIEW_RESULT_TRANSLATIONS = {
         sampleReviewResult: {
           label: "Resultado de la revisión",
           rejectReason: "Motivo del rechazo: {{reason}}",
-          shopRulesReason: "No cumple los requisitos de creadores del prompt de negocio de la tienda",
+          shopRulesReason: "No cumple los requisitos de revisión de muestras de la tienda",
         },
       },
     },
@@ -62,7 +62,7 @@ export const AFFILIATE_SAMPLE_REVIEW_RESULT_TRANSLATIONS = {
         sampleReviewResult: {
           label: "Résultat de la vérification",
           rejectReason: "Motif du refus : {{reason}}",
-          shopRulesReason: "Ne répond pas aux exigences créateurs du prompt métier de la boutique",
+          shopRulesReason: "Ne répond pas aux exigences de la boutique pour l'examen des échantillons",
         },
       },
     },
@@ -74,7 +74,7 @@ export const AFFILIATE_SAMPLE_REVIEW_RESULT_TRANSLATIONS = {
         sampleReviewResult: {
           label: "Hasil peninjauan",
           rejectReason: "Alasan penolakan: {{reason}}",
-          shopRulesReason: "Tidak memenuhi persyaratan kreator dalam prompt bisnis toko",
+          shopRulesReason: "Tidak memenuhi persyaratan peninjauan sampel toko",
         },
       },
     },
@@ -86,7 +86,7 @@ export const AFFILIATE_SAMPLE_REVIEW_RESULT_TRANSLATIONS = {
         sampleReviewResult: {
           label: "Esito della revisione",
           rejectReason: "Motivo del rifiuto: {{reason}}",
-          shopRulesReason: "Non soddisfa i requisiti per i creator del prompt aziendale del negozio",
+          shopRulesReason: "Non soddisfa i requisiti del negozio per l'esame dei campioni",
         },
       },
     },
@@ -98,7 +98,7 @@ export const AFFILIATE_SAMPLE_REVIEW_RESULT_TRANSLATIONS = {
         sampleReviewResult: {
           label: "ผลการตรวจสอบ",
           rejectReason: "เหตุผลที่ปฏิเสธ: {{reason}}",
-          shopRulesReason: "ไม่ตรงตามข้อกำหนดครีเอเตอร์ในพรอมต์ธุรกิจของร้าน",
+          shopRulesReason: "ไม่ตรงตามข้อกำหนดการตรวจคำขอตัวอย่างของร้าน",
         },
       },
     },
