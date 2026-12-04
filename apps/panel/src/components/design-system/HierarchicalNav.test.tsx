@@ -623,17 +623,23 @@ describe("TkHierarchicalNav inline disclosure", () => {
     expect(document.getElementById(service.getAttribute("aria-controls") ?? "")?.hidden).toBe(true);
   });
 
-  it("expands one group at a time when a row is clicked, and toggles it shut", () => {
+  it("expands a group without closing the one already open, and toggles each on its own", () => {
     renderInline("/campaigns");
     fireEvent.click(screen.getByRole("button", { name: "客服, 待处理：14" }));
     expect(screen.getByRole("button", { name: "客服" }).getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByRole("button", { name: "达人 · 推广计划" }).getAttribute("aria-expanded")).toBe(
-      "false",
-    );
-    expect(screen.queryByRole("link", { name: "推广计划" })).toBeNull();
+    // The group that was open stays open: both lists are on screen.
+    expect(screen.getByRole("button", { name: "达人" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("link", { name: "推广计划" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "客服" }));
     expect(screen.getByRole("button", { name: /^客服/ }).getAttribute("aria-expanded")).toBe("false");
+    expect(screen.getByRole("button", { name: "达人" }).getAttribute("aria-expanded")).toBe("true");
+
+    // The group holding the current page can be shut as well; it then says where the person is.
+    fireEvent.click(screen.getByRole("button", { name: "达人" }));
+    expect(screen.getByRole("button", { name: "达人 · 推广计划" }).getAttribute("aria-expanded")).toBe(
+      "false",
+    );
   });
 
   it("navigates on a child click and keeps the group open", () => {
@@ -668,12 +674,12 @@ describe("TkHierarchicalNav inline disclosure", () => {
     expect(collapsed.className).toContain("is-active-path");
   });
 
-  it("moves the expansion when the page moves into another group", () => {
+  it("opens the group the page moves into and leaves the other one open", () => {
     const { rerenderWith } = renderInline("/campaigns");
     rerenderWith("/after-sales");
     expect(screen.getByRole("button", { name: "客服" }).getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByRole("button", { name: "达人" }).getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByRole("link", { name: "推广计划" })).toBeNull();
+    expect(screen.getByRole("button", { name: "达人" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("link", { name: "推广计划" })).toBeTruthy();
   });
 
   it("keeps the flyout on the collapsed rail", () => {
@@ -701,7 +707,7 @@ describe("TkHierarchicalNav inline disclosure", () => {
     fireEvent.keyDown(screen.getByRole("button", { name: "客服" }), { key: "ArrowLeft" });
     expect(screen.getByRole("button", { name: /^客服/ }).getAttribute("aria-expanded")).toBe("false");
 
-    fireEvent.click(screen.getByRole("button", { name: /^达人/ }));
+    // The group holding the current page was never closed by opening the other one.
     const child = screen.getByRole("link", { name: "合作达人" });
     child.focus();
     fireEvent.keyDown(child, { key: "Escape" });

@@ -406,9 +406,9 @@ actions.
   above; `"inline"` expands them under the row instead, for the shell's main list. A parent
   expands inline only when the nav is not collapsed and every one of its entries is a destination;
   any parent that holds an action, a choice or a separator, and every parent on the icon rail,
-  keeps its flyout, so one nav can mix both. Inline rules: at most one group is expanded; the
-  group holding the current page is expanded at first, and again whenever the page moves into
-  another group; clicking a row toggles it (no hover or focus opening); picking a destination
+  keeps its flyout, so one nav can mix both. Inline rules: each group expands on its own, and
+  opening one never closes another; the group holding the current page is expanded at first, and
+  again whenever the page moves into another group; clicking a row toggles it (no hover or focus opening); picking a destination
   navigates and leaves the group open. The row is a button with `aria-expanded` and `aria-controls`
   (the nested list, hidden while collapsed) and a chevron that points down while expanded. An
   expanded row is a heading: no "· Page" suffix, no count (each destination shows its own) and no

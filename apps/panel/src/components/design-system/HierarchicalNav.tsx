@@ -123,7 +123,7 @@ export interface TkHierarchicalNavProps {
   flyoutAlign?: "start" | "end";
   /**
    * How a parent shows its destinations. "flyout" (default) opens a portal beside the row. "inline"
-   * expands them under the row, one group at a time, for a parent that is not on the collapsed
+   * expands them under the row (each group on its own), for a parent that is not on the collapsed
    * icon rail and holds only destinations; every other parent keeps its flyout.
    */
   disclosure?: "flyout" | "inline";
@@ -188,7 +188,10 @@ export function TkHierarchicalNav({
             holdsOnlyLinks(item) && item.children?.some((child) => isLink(child) && child.id === value),
         )?.id ?? null)
       : null;
-  const [expandedItemId, setExpandedItemId] = useState<string | null>(currentGroupId);
+  // Any number of groups may be expanded: opening one never closes another.
+  const [expandedItemIds, setExpandedItemIds] = useState<readonly string[]>(
+    currentGroupId ? [currentGroupId] : [],
+  );
   const idPrefix = useId();
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -221,7 +224,7 @@ export function TkHierarchicalNav({
   );
 
   useEffect(() => {
-    if (currentGroupId) setExpandedItemId(currentGroupId);
+    if (currentGroupId) setInlineExpanded(currentGroupId, true);
   }, [currentGroupId]);
 
   useEffect(() => {
@@ -339,18 +342,22 @@ export function TkHierarchicalNav({
     close(itemId, event.detail === 0);
   }
 
-  function toggleInline(itemId: string) {
-    setExpandedItemId((current) => (current === itemId ? null : itemId));
+  function setInlineExpanded(itemId: string, expanded: boolean) {
+    setExpandedItemIds((current) => {
+      if (current.includes(itemId) === expanded) return current;
+      return expanded ? [...current, itemId] : current.filter((id) => id !== itemId);
+    });
   }
 
   function handleInlineTriggerKeyDown(event: KeyboardEvent<HTMLButtonElement>, itemId: string) {
-    if (event.key === "ArrowRight" && expandedItemId !== itemId) {
+    const expanded = expandedItemIds.includes(itemId);
+    if (event.key === "ArrowRight" && !expanded) {
       event.preventDefault();
-      setExpandedItemId(itemId);
+      setInlineExpanded(itemId, true);
     }
-    if (event.key === "ArrowLeft" && expandedItemId === itemId) {
+    if (event.key === "ArrowLeft" && expanded) {
       event.preventDefault();
-      setExpandedItemId(null);
+      setInlineExpanded(itemId, false);
     }
   }
 
@@ -358,7 +365,7 @@ export function TkHierarchicalNav({
     if (event.key !== "ArrowLeft" && event.key !== "Escape") return;
     event.preventDefault();
     event.stopPropagation();
-    setExpandedItemId((current) => (current === itemId ? null : current));
+    setInlineExpanded(itemId, false);
     triggerRefs.current.get(itemId)?.focus();
   }
 
@@ -446,7 +453,7 @@ export function TkHierarchicalNav({
           }
 
           if (disclosure === "inline" && !collapsed && holdsOnlyLinks(item)) {
-            const isExpanded = expandedItemId === item.id;
+            const isExpanded = expandedItemIds.includes(item.id);
             const listId = `${idPrefix}-inline-${item.id}`;
             // Expanded, a group is only a heading: each destination carries its own count and the
             // current one carries the highlight, so the row drops its location, count and fill.
@@ -469,7 +476,7 @@ export function TkHierarchicalNav({
                   aria-expanded={isExpanded}
                   aria-controls={listId}
                   title={!isExpanded && (currentChild || item.badge) ? parentName : undefined}
-                  onClick={() => toggleInline(item.id)}
+                  onClick={() => setInlineExpanded(item.id, !isExpanded)}
                   onKeyDown={(event) => handleInlineTriggerKeyDown(event, item.id)}
                 >
                   <span className="tk-v1-hierarchical-nav-icon" aria-hidden="true">
