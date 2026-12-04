@@ -6,7 +6,7 @@ import {
   SET_SHOP_SETTING_DEFAULT_MUTATION,
   SHOP_SETTING_DEFAULTS_QUERY,
 } from "../../api/shop-setting-defaults-queries.js";
-import { SHOPS_QUERY } from "../../api/shops-queries.js";
+import { SHOPS_QUERY, UPDATE_SHOP_MUTATION } from "../../api/shops-queries.js";
 
 const mocks = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn() }));
 vi.mock("../../api/apollo-client.js", () => ({
@@ -16,6 +16,11 @@ vi.mock("../../store/RuntimeStatusProvider.js", () => ({
   useRuntimeStatus: () => ({ appSettings: { privacyMode: false } }),
 }));
 
+vi.mock("../../lib/my-device-id.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../lib/my-device-id.js")>()),
+  fetchMyDeviceId: async () => "this-computer",
+}));
+
 import { entityStore } from "../../store/entity-store.js";
 import i18n from "../../i18n/index.js";
 import { AffiliateAiSwitchSection } from "./components/AffiliateAiSwitchSection.js";
@@ -23,6 +28,8 @@ import { AffiliateAiSwitchSection } from "./components/AffiliateAiSwitchSection.
 const STAMP = { revision: 1, updatedAt: "2026-12-03T08:00:00.000Z" };
 
 let defaults: Record<string, unknown>;
+/** Ids of the shops that follow the account setting. */
+let followers: string[] = [];
 
 function shopDocument(id: string, enabled: boolean) {
   return {
@@ -34,7 +41,9 @@ function shopDocument(id: string, enabled: boolean) {
     shopName: `Shop ${id}`,
     accessTokenExpiresAt: null,
     refreshTokenExpiresAt: null,
-    settingSources: [],
+    settingSources: followers.includes(id)
+      ? [{ __typename: "ShopSettingSourceView", group: "AFFILIATE_AI_ENABLED", mode: "INHERIT", addition: null, appliedRevision: 1, failedAt: null, failureCode: null, failureMessage: null }]
+      : [],
     services: { affiliateService: { __typename: "AffiliateServiceSettings", enabled } },
   };
 }
@@ -48,12 +57,15 @@ function savedInputs() {
 beforeEach(async () => {
   await i18n.changeLanguage("en");
   defaults = { __typename: "ShopSettingDefaults" };
+  followers = [];
   mocks.query.mockReset().mockImplementation(async ({ query }: { query: unknown }) => {
     if (query === SHOP_SETTING_DEFAULTS_QUERY) return { data: { shopSettingDefaults: defaults } };
     if (query === SHOPS_QUERY) return { data: { shops: [shopDocument("a", true), shopDocument("b", false)] } };
     throw new Error("unexpected query");
   });
   mocks.mutate.mockReset().mockImplementation(async ({ mutation, variables }: any) => {
+    // The runner step that follows a saved switch binds this computer to the shops that have none.
+    if (mutation === UPDATE_SHOP_MUTATION) return { data: { updateShop: shopDocument(variables.id, true) } };
     if (mutation !== SET_SHOP_SETTING_DEFAULT_MUTATION) throw new Error("unexpected mutation");
     defaults = {
       ...defaults,
@@ -105,5 +117,16 @@ describe("the AI Affiliate switch section", () => {
     const list = (await screen.findByText(/Shops with exceptions · 2/)).closest("section")!;
     expect(within(list).getByText("Shop b")).toBeTruthy();
     expect(within(list).getAllByText("Off")).toHaveLength(1);
+  });
+
+  it("offers the shops that follow the account setting as candidates for an exception", async () => {
+    defaults = { __typename: "ShopSettingDefaults", affiliateAiEnabled: { __typename: "x", ...STAMP, value: true } };
+    followers = ["a"];
+    render(<AffiliateAiSwitchSection />);
+    await screen.findByText("AI Affiliate · Account setting");
+    fireEvent.click(await screen.findByRole("button", { name: "Add an exception" }));
+    const picker = await screen.findByRole("dialog");
+    expect(within(picker).getByText("Shop a")).toBeTruthy();
+    expect(within(picker).queryByText("Shop b")).toBeNull();
   });
 });

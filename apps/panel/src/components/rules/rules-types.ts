@@ -14,6 +14,11 @@ export interface SettingEditorProps<TValue> {
   value: TValue;
   onChange: (value: TValue) => void;
   disabled: boolean;
+  /**
+   * Whose value is edited: the account setting (default) or one shop's own. For an editor whose
+   * accessible name differs between the two.
+   */
+  scope?: "account" | "shop";
 }
 
 /** What the dialog of a save confirmation receives. */

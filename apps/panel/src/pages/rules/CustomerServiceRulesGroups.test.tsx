@@ -6,7 +6,7 @@ import {
   SET_SHOP_SETTING_DEFAULT_MUTATION,
   SHOP_SETTING_DEFAULTS_QUERY,
 } from "../../api/shop-setting-defaults-queries.js";
-import { SHOPS_QUERY } from "../../api/shops-queries.js";
+import { SHOPS_QUERY, UPDATE_SHOP_MUTATION } from "../../api/shops-queries.js";
 
 const mocks = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn() }));
 vi.mock("../../api/apollo-client.js", () => ({
@@ -14,6 +14,11 @@ vi.mock("../../api/apollo-client.js", () => ({
 }));
 vi.mock("../../store/RuntimeStatusProvider.js", () => ({
   useRuntimeStatus: () => ({ appSettings: { privacyMode: false } }),
+}));
+
+vi.mock("../../lib/my-device-id.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../lib/my-device-id.js")>()),
+  fetchMyDeviceId: async () => "this-computer",
 }));
 
 import { entityStore } from "../../store/entity-store.js";
@@ -62,6 +67,8 @@ beforeEach(async () => {
     throw new Error("unexpected query");
   });
   mocks.mutate.mockReset().mockImplementation(async ({ mutation, variables }: any) => {
+    // The runner step that follows a saved AI switch binds this computer to the shops that have none.
+    if (mutation === UPDATE_SHOP_MUTATION) return { data: { updateShop: shopDoc(variables.id, {}) } };
     if (mutation !== SET_SHOP_SETTING_DEFAULT_MUTATION) throw new Error("unexpected mutation");
     const input = variables.input;
     defaults = {

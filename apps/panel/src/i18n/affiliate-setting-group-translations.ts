@@ -31,6 +31,7 @@ const en = {
         emptyDescription:
           "There is no account setting yet, so every shop keeps its own creator business prompt. Write one for the whole account, or start from a shop you have already tuned: shops with an identical prompt will follow it automatically, and the rest stay as exceptions.",
         editorLabel: "Account creator business prompt",
+        shopEditorLabel: "Creator business prompt of this shop",
       },
       affiliateDecisionThresholds: {
         title: "Sample review standard",
@@ -114,6 +115,7 @@ const zh: AffiliateSettingGroupTranslations = {
         emptyDescription:
           "目前还没有账号设置，每家店铺都在用自己的达人业务提示词。您可以为整个账号写一份，也可以从已经调好的某家店铺开始：提示词完全相同的店铺会自动改为沿用，其余店铺作为例外保留。",
         editorLabel: "账号达人业务提示词",
+        shopEditorLabel: "这家店铺的达人业务提示词",
       },
       affiliateDecisionThresholds: {
         title: "寄样审核标准",
@@ -192,6 +194,7 @@ const de: AffiliateSettingGroupTranslations = {
         emptyDescription:
           "Es gibt noch keine Kontoeinstellung, daher behält jeder Shop seinen eigenen Creator-Geschäftsprompt. Schreiben Sie einen für das ganze Konto oder starten Sie mit einem Shop, den Sie bereits optimiert haben: Shops mit identischem Prompt folgen ihm automatisch, die übrigen bleiben Ausnahmen.",
         editorLabel: "Creator-Geschäftsprompt des Kontos",
+        shopEditorLabel: "Creator-Geschäftsprompt dieses Shops",
       },
       affiliateDecisionThresholds: {
         title: "Kriterium für Sample-Prüfung",
@@ -274,6 +277,7 @@ const es: AffiliateSettingGroupTranslations = {
         emptyDescription:
           "Todavía no hay configuración de la cuenta, así que cada tienda conserva su propio prompt de negocio para creators. Escribe uno para toda la cuenta o parte de una tienda que ya hayas ajustado: las tiendas con un prompt idéntico lo seguirán automáticamente y el resto quedarán como excepciones.",
         editorLabel: "Prompt de negocio para creators de la cuenta",
+        shopEditorLabel: "Prompt de negocio para creators de esta tienda",
       },
       affiliateDecisionThresholds: {
         title: "Criterio de revisión de Samples",
@@ -355,6 +359,7 @@ const fr: AffiliateSettingGroupTranslations = {
         emptyDescription:
           "Il n'y a pas encore de paramètre du compte : chaque boutique garde son propre prompt métier créateurs. Rédigez-en un pour tout le compte, ou partez d'une boutique déjà bien réglée : les boutiques au prompt identique le suivront automatiquement, les autres resteront des exceptions.",
         editorLabel: "Prompt métier créateurs du compte",
+        shopEditorLabel: "Prompt métier créateurs de cette boutique",
       },
       affiliateDecisionThresholds: {
         title: "Critère de validation des Samples",
@@ -436,6 +441,7 @@ const id: AffiliateSettingGroupTranslations = {
         emptyDescription:
           "Belum ada pengaturan akun, jadi setiap toko memakai prompt bisnis kreatornya sendiri. Tulis satu untuk seluruh akun, atau mulai dari toko yang sudah Anda sempurnakan: toko dengan prompt yang sama persis akan mengikutinya secara otomatis, sisanya tetap menjadi pengecualian.",
         editorLabel: "Prompt bisnis kreator akun",
+        shopEditorLabel: "Prompt bisnis kreator toko ini",
       },
       affiliateDecisionThresholds: {
         title: "Standar peninjauan Sample",
@@ -517,6 +523,7 @@ const it: AffiliateSettingGroupTranslations = {
         emptyDescription:
           "Non c'è ancora un'impostazione dell'account, quindi ogni negozio mantiene il proprio prompt aziendale per i creator. Scrivine uno per l'intero account oppure parti da un negozio che hai già messo a punto: i negozi con un prompt identico lo seguiranno automaticamente e gli altri resteranno eccezioni.",
         editorLabel: "Prompt aziendale per i creator dell'account",
+        shopEditorLabel: "Prompt aziendale per i creator di questo negozio",
       },
       affiliateDecisionThresholds: {
         title: "Criterio di revisione dei Sample",
@@ -597,6 +604,7 @@ const th: AffiliateSettingGroupTranslations = {
         emptyDescription:
           "ยังไม่มีการตั้งค่าบัญชี ทุกร้านค้าจึงใช้พรอมต์ธุรกิจสำหรับครีเอเตอร์ของตัวเอง คุณเขียนหนึ่งชุดสำหรับทั้งบัญชี หรือเริ่มจากร้านที่ปรับไว้ดีแล้วก็ได้ ร้านที่มีพรอมต์เหมือนกันทุกตัวอักษรจะใช้ตามโดยอัตโนมัติ ส่วนร้านอื่นยังเป็นข้อยกเว้น",
         editorLabel: "พรอมต์ธุรกิจสำหรับครีเอเตอร์ของบัญชี",
+        shopEditorLabel: "พรอมต์ธุรกิจสำหรับครีเอเตอร์ของร้านนี้",
       },
       affiliateDecisionThresholds: {
         title: "เกณฑ์ตรวจสอบการส่งตัวอย่าง",

@@ -7,11 +7,11 @@ import type { SettingEditorProps } from "../../../components/rules/rules-types.j
 export const BUSINESS_PROMPT_MAX_LENGTH = 10_000;
 
 /** Editor of the Customer Service business prompt: a free-text field with a character count. */
-export function BusinessPromptEditor({ value, onChange, disabled }: SettingEditorProps<string>) {
+export function BusinessPromptEditor({ value, onChange, disabled, scope }: SettingEditorProps<string>) {
   const { t } = useTranslation();
   return (
     <TkTextArea
-      label={t("shopSettings.groups.csBusinessPrompt.editorLabel")}
+      label={t(`shopSettings.groups.csBusinessPrompt.${scope === "shop" ? "shopEditorLabel" : "editorLabel"}`)}
       hideLabel
       value={value}
       onChange={(event) => onChange(event.target.value)}

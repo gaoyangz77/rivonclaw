@@ -25,6 +25,8 @@ interface ShopSourceDialogProps<TValue> {
   descriptor: SettingGroupDescriptor<TValue>;
   /** The shop being changed, as it is now. */
   row: ShopSettingRow<TValue>;
+  /** The mode the dialog opens on, when it is not the shop's current one (a following shop made an exception). */
+  initialMode?: GQL.ShopSettingSourceMode;
   accountValue: TValue;
   busy: boolean;
   errorKey: string | null;
@@ -44,6 +46,7 @@ interface ShopSourceDialogProps<TValue> {
 export function ShopSourceDialog<TValue>({
   descriptor,
   row,
+  initialMode,
   accountValue,
   busy,
   errorKey,
@@ -52,7 +55,7 @@ export function ShopSourceDialog<TValue>({
 }: ShopSourceDialogProps<TValue>) {
   const { t } = useTranslation();
   const stem = `shopSettings.groups.${descriptor.id}`;
-  const [mode, setMode] = useState(row.mode);
+  const [mode, setMode] = useState(initialMode ?? row.mode);
   const [addition, setAddition] = useState(row.addition);
   const [ownValue, setOwnValue] = useState<TValue>(row.value);
   const [confirming, setConfirming] = useState(false);
@@ -122,7 +125,7 @@ export function ShopSourceDialog<TValue>({
         )}
         {editsOwn && (
           <>
-            <Editor value={ownValue} onChange={setOwnValue} disabled={busy} />
+            <Editor value={ownValue} onChange={setOwnValue} disabled={busy} scope="shop" />
             {problem && (
               <TkAlert tone="warning" role="alert">
                 {problem}

@@ -309,3 +309,78 @@ describe("the runner for the shops whose AI is on", () => {
     expect(calls(ASSIGN_SHOP_SERVICE_TO_BACKEND_MUTATION)).toEqual([]);
   });
 });
+
+describe("adding an exception", () => {
+  const openPicker = async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Add an exception" }));
+    return screen.findByRole("dialog");
+  };
+
+  it("lists only the shops that follow the account setting, and the search narrows them", async () => {
+    backend.account = { enabled: true, releaseChatAssignment: false };
+    backend.shops = [
+      shop("a", { mode: "INHERIT", executor: "BACKEND" }),
+      shop("b", { mode: "INHERIT", executor: "BACKEND" }),
+      shop("c", { executor: "BACKEND" }),
+    ];
+    await renderSection();
+    const picker = await openPicker();
+    expect(within(picker).getByText("Choose the shop to set on its own")).toBeTruthy();
+    expect(within(picker).getByText("Shop a")).toBeTruthy();
+    expect(within(picker).getByText("Shop b")).toBeTruthy();
+    expect(within(picker).queryByText("Shop c")).toBeNull();
+
+    fireEvent.change(within(picker).getByRole("searchbox"), { target: { value: "Shop b" } });
+    expect(within(picker).queryByText("Shop a")).toBeNull();
+    fireEvent.change(within(picker).getByRole("searchbox"), { target: { value: "nothing like it" } });
+    expect(within(picker).getByText("No shop matches your search.")).toBeTruthy();
+  });
+
+  it("opens the shop's dialog on 'use its own', and saving makes it an exception (source, then value)", async () => {
+    backend.account = { enabled: true, releaseChatAssignment: false };
+    backend.shops = [shop("a", { mode: "INHERIT", executor: "BACKEND" }), shop("b", { mode: "INHERIT", executor: "BACKEND" })];
+    await renderSection();
+    const picker = await openPicker();
+    fireEvent.click(within(within(picker).getByText("Shop a").closest("li")!).getByRole("button", { name: "Edit" }));
+
+    const dialog = (await screen.findByText("Shop a · AI Customer Service")).closest("[role=dialog]") as HTMLElement;
+    expect(within(dialog).getByRole("radio", { name: /Use its own/ }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: /AI Customer Service/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    const question = (await screen.findByText("Turn off AI Customer Service?")).closest("[role=dialog]") as HTMLElement;
+    fireEvent.click(within(question).getByRole("button", { name: "Turn off AI Customer Service" }));
+
+    await waitFor(() => expect(find("a").enabled).toBe(false));
+    const order = mocks.mutate.mock.calls.map(([options]) => options.mutation);
+    expect(order).toEqual([SET_SHOP_SETTING_SOURCE_MUTATION, UPDATE_SHOP_MUTATION]);
+    expect(calls(SET_SHOP_SETTING_SOURCE_MUTATION)).toEqual([{ shopId: "a", group: GROUP, mode: "OWN" }]);
+    expect(find("a").mode).toBe("OWN");
+    expect(find("b").mode).toBe("INHERIT");
+  });
+
+  it("cancelling the picker or the dialog leaves the shop following", async () => {
+    backend.account = { enabled: true, releaseChatAssignment: false };
+    backend.shops = [shop("a", { mode: "INHERIT", executor: "BACKEND" })];
+    await renderSection();
+    fireEvent.click(within(await openPicker()).getByRole("button", { name: "Edit" }));
+    const dialog = (await screen.findByText("Shop a · AI Customer Service")).closest("[role=dialog]") as HTMLElement;
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(mocks.mutate).not.toHaveBeenCalled();
+    expect(find("a").mode).toBe("INHERIT");
+  });
+
+  it("is offered when there are no exceptions yet", async () => {
+    backend.account = { enabled: true, releaseChatAssignment: false };
+    backend.shops = [shop("a", { mode: "INHERIT", executor: "BACKEND" })];
+    await renderSection();
+    expect(screen.getByText("No exceptions: every shop follows the account setting.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Add an exception" })).toBeTruthy();
+  });
+
+  it("is not offered when no shop follows the account setting", async () => {
+    backend.account = { enabled: true, releaseChatAssignment: false };
+    backend.shops = [shop("a", { executor: "BACKEND" })];
+    await renderSection();
+    expect(screen.queryByRole("button", { name: "Add an exception" })).toBeNull();
+  });
+});
