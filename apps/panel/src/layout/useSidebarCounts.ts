@@ -17,8 +17,9 @@ const REFRESH_EVENTS: Readonly<Record<SidebarFetchedCountKey, readonly HostEvent
   csConversations: ["cs-conversation-changed", "cs-escalation-event"],
   afterSales: [],
   badReviews: [],
-  affiliateManualWorkbench: ["affiliate-workbench-changed", "affiliate-work-item-changed"],
-  affiliateAgentWorkbench: ["affiliate-escalation-changed"],
+  affiliateWorkbenchSamples: ["affiliate-workbench-changed", "affiliate-work-item-changed"],
+  affiliateWorkbenchMessages: ["affiliate-workbench-changed", "affiliate-work-item-changed"],
+  affiliateWorkbenchEscalations: ["affiliate-escalation-changed"],
 };
 
 /**

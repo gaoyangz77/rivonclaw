@@ -1,11 +1,8 @@
 import { AffiliateStaffGate } from "../../components/ecommerce/AffiliateStaffGate.js";
-import {
-  AffiliateCreatorsPage,
-  AffiliateHistoryPage,
-  AffiliateManualWorkbenchPage,
-  AffiliateWorkbenchPage,
-} from "./AffiliateManagementPage.js";
+import { AffiliateCreatorsPage, AffiliateWorkbenchPage } from "./AffiliateManagementPage.js";
 import { AffiliateCampaignPage } from "./AffiliateCampaignPage.js";
+import type { AffiliateCreatorsPageTab } from "./affiliate-creators-tabs.js";
+import type { AffiliateWorkbenchTab } from "./affiliate-workbench-tabs.js";
 
 /**
  * The Affiliate pages a team lead or region admin may open (ADR-112), each
@@ -13,18 +10,11 @@ import { AffiliateCampaignPage } from "./AffiliateCampaignPage.js";
  * BDs pass through the gate untouched.
  */
 
-export function AffiliateWorkbenchRoute() {
+/** The workbench; `defaultTab` is the tab an address that names none opens (see `routes.tsx`). */
+export function AffiliateWorkbenchRoute({ defaultTab }: { defaultTab: AffiliateWorkbenchTab }) {
   return (
     <AffiliateStaffGate surface="WORKBENCH">
-      <AffiliateWorkbenchPage />
-    </AffiliateStaffGate>
-  );
-}
-
-export function AffiliateManualWorkbenchRoute() {
-  return (
-    <AffiliateStaffGate surface="WORKBENCH">
-      <AffiliateManualWorkbenchPage />
+      <AffiliateWorkbenchPage defaultTab={defaultTab} />
     </AffiliateStaffGate>
   );
 }
@@ -37,10 +27,18 @@ export function AffiliateCreatorsRoute() {
   );
 }
 
-export function AffiliateHistoryRoute() {
+/**
+ * The former platform collaborations address: the creators page on its platform collaborations tab.
+ * It keeps the collaborations gate, so a login that could not open that page still cannot.
+ */
+export function AffiliatePlatformCollaborationsRoute({
+  defaultTab,
+}: {
+  defaultTab: AffiliateCreatorsPageTab;
+}) {
   return (
     <AffiliateStaffGate surface="HISTORY">
-      <AffiliateHistoryPage />
+      <AffiliateCreatorsPage defaultTab={defaultTab} />
     </AffiliateStaffGate>
   );
 }

@@ -21,23 +21,33 @@ import {
 } from "./layout/sidebar-navigation.js";
 
 describe("commerce navigation (ADR-140)", () => {
-  it("opens the Affiliate group on the manual workbench, then the agent workbench, and ends on Team and Creator rules", () => {
-    const affiliateChildren = ROUTES.filter(
-      (route) => route.parentPath === "/commerce/affiliate",
-    ).map((route) => route.path);
+  it("lists the Affiliate group as workbench, campaigns, creators, analytics, team and creator rules", () => {
+    const affiliateChildren = ROUTES.filter((route) => route.parentPath === "/commerce/affiliate");
 
-    expect(affiliateChildren).toEqual([
-      "/commerce/affiliate/manual-workbench",
-      "/commerce/affiliate/attention",
+    expect(affiliateChildren.filter((route) => !route.navHidden).map((route) => route.path)).toEqual([
+      "/commerce/affiliate/workbench",
       "/commerce/affiliate/campaigns",
       "/commerce/affiliate/creators",
-      "/commerce/affiliate/history",
       "/commerce/affiliate/analytics",
-      // Kept so the former Intelligence address still opens; the sidebar never lists it.
-      "/commerce/affiliate/intelligence",
       "/commerce/affiliate/team",
       "/commerce/affiliate/rules",
     ]);
+    // Kept so every former address still opens; the sidebar never lists them.
+    expect(affiliateChildren.filter((route) => route.navHidden).map((route) => route.path)).toEqual([
+      "/commerce/affiliate/manual-workbench",
+      "/commerce/affiliate/attention",
+      "/commerce/affiliate/history",
+      "/commerce/affiliate/intelligence",
+    ]);
+  });
+
+  it("names the Affiliate entries 工作台, 定邀计划, 合作达人, 数据分析, 团队管理 and 达人规则", async () => {
+    await i18n.changeLanguage("zh");
+    const labels = ROUTES.filter(
+      (route) => route.parentPath === "/commerce/affiliate" && !route.navHidden,
+    ).map((route) => i18n.t(route.navLabelKey!));
+    expect(labels).toEqual(["工作台", "定邀计划", "合作达人", "数据分析", "团队管理", "达人规则"]);
+    expect(i18n.t("nav.customerServiceData")).toBe("数据分析");
   });
 
   it("lists the Customer Service group as conversations, after-sales, bad reviews, data, rules", () => {
@@ -281,11 +291,9 @@ describe("sidebar structure (ADR-140)", () => {
     "/commerce/customer-service/performance",
   ];
   const AFFILIATE_WORKSPACE_PAGES = [
-    "/commerce/affiliate/manual-workbench",
-    "/commerce/affiliate/attention",
+    "/commerce/affiliate/workbench",
     "/commerce/affiliate/campaigns",
     "/commerce/affiliate/creators",
-    "/commerce/affiliate/history",
     "/commerce/affiliate/analytics",
   ];
 
@@ -343,10 +351,10 @@ describe("sidebar structure (ADR-140)", () => {
     const { main } = sidebarFor(owner);
     const group = main.find((item) => item.id === "/commerce/customer-service");
     expect(childIds(group)).toEqual([...CUSTOMER_SERVICE_PAGES, "/commerce/customer-service/rules"]);
-    expect(labels(group)).toEqual(["会话", "售后审核", "差评跟进", "数据", "客服规则"]);
+    expect(labels(group)).toEqual(["会话", "售后审核", "差评跟进", "数据分析", "客服规则"]);
   });
 
-  it("lists the Affiliate group manual workbench first and Team and Creator rules last", () => {
+  it("lists the Affiliate group as workbench, campaigns, creators, analytics, team management and creator rules", () => {
     const { main } = sidebarFor(owner);
     const group = main.find((item) => item.id === "/commerce/affiliate");
     expect(childIds(group)).toEqual([
@@ -355,16 +363,7 @@ describe("sidebar structure (ADR-140)", () => {
       "/commerce/affiliate/rules",
     ]);
     const names = labels(group);
-    expect(names).toEqual([
-      "人工工作台",
-      "智能体工作台",
-      "推广计划",
-      "合作达人",
-      "平台合作",
-      "数据",
-      "团队",
-      "达人规则",
-    ]);
+    expect(names).toEqual(["工作台", "定邀计划", "合作达人", "数据分析", "团队管理", "达人规则"]);
   });
 
   it("keeps Operations as shop analytics, ads, inventory", () => {
@@ -478,11 +477,9 @@ describe("permission-scope navigation", () => {
     expect(visible).toEqual([
       "/automation/crons",
       "/commerce/affiliate",
-      "/commerce/affiliate/manual-workbench",
-      "/commerce/affiliate/attention",
+      "/commerce/affiliate/workbench",
       "/commerce/affiliate/campaigns",
       "/commerce/affiliate/creators",
-      "/commerce/affiliate/history",
       "/commerce/affiliate/analytics",
       "/commerce/affiliate/team",
       "/commerce/affiliate/rules",
@@ -507,12 +504,10 @@ describe("permission-scope navigation", () => {
       (route) => route.path,
     );
     const affiliateWorkspace = [
-      "/commerce/affiliate/manual-workbench",
-      "/commerce/affiliate/attention",
+      "/commerce/affiliate/workbench",
       // Creator-list Campaigns (ADR-118): the page narrows itself to that strategy for a BD.
       "/commerce/affiliate/campaigns",
       "/commerce/affiliate/creators",
-      "/commerce/affiliate/history",
       "/commerce/affiliate/analytics",
     ];
     const registryOrder = [
@@ -549,10 +544,8 @@ describe("permission-scope navigation", () => {
     ).map((route) => route.path);
 
     expect(permitted.filter((path) => path.startsWith("/commerce/"))).toEqual([
-      "/commerce/affiliate/manual-workbench",
-      "/commerce/affiliate/attention",
+      "/commerce/affiliate/workbench",
       "/commerce/affiliate/creators",
-      "/commerce/affiliate/history",
     ]);
     // The Affiliate group opens for them, as it does for a BD, though its own overview page does not.
     expect(
@@ -575,11 +568,9 @@ describe("permission-scope navigation", () => {
     ).map((route) => route.path);
 
     expect(permitted.filter((path) => path.startsWith("/commerce/"))).toEqual([
-      "/commerce/affiliate/manual-workbench",
-      "/commerce/affiliate/attention",
+      "/commerce/affiliate/workbench",
       "/commerce/affiliate/campaigns",
       "/commerce/affiliate/creators",
-      "/commerce/affiliate/history",
     ]);
   });
 
@@ -596,11 +587,9 @@ describe("permission-scope navigation", () => {
     ).map((route) => route.path);
 
     expect(permitted.filter((path) => path.startsWith("/commerce/"))).toEqual([
-      "/commerce/affiliate/manual-workbench",
-      "/commerce/affiliate/attention",
+      "/commerce/affiliate/workbench",
       "/commerce/affiliate/campaigns",
       "/commerce/affiliate/creators",
-      "/commerce/affiliate/history",
     ]);
   });
 
@@ -638,9 +627,9 @@ describe("permission-scope navigation", () => {
     expect(canSeeRoute(campaigns, login(GQL.PermissionScope.Affiliate))).toBe(true);
   });
 
-  it("lands a team lead on Needs Attention and a region admin on the Creator list", () => {
+  it("lands a team lead and a business developer on the workbench and a region admin on the Creator list", () => {
     expect(resolveLandingPath([GQL.PermissionScope.AffiliateTeamLead])).toBe(
-      "/commerce/affiliate/attention",
+      "/commerce/affiliate/workbench",
     );
     expect(resolveLandingPath([GQL.PermissionScope.AffiliateRegionAdmin])).toBe(
       "/commerce/affiliate/creators",
@@ -650,12 +639,9 @@ describe("permission-scope navigation", () => {
         GQL.PermissionScope.AffiliateRegionAdmin,
         GQL.PermissionScope.AffiliateTeamLead,
       ]),
-    ).toBe("/commerce/affiliate/attention");
-  });
-
-  it("lands a business developer on Needs Attention", () => {
+    ).toBe("/commerce/affiliate/workbench");
     expect(resolveLandingPath([GQL.PermissionScope.AffiliateBusinessDeveloper])).toBe(
-      "/commerce/affiliate/attention",
+      "/commerce/affiliate/workbench",
     );
   });
 

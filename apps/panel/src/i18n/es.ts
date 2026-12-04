@@ -127,7 +127,6 @@ export default {
     customerServiceExperiments: "Experimentos de recordatorio de pago",
     affiliateManagement: "Creadores",
     affiliateIntelligence: "Inteligencia de afiliados",
-    affiliateNeedsAttention: "Área de trabajo",
     affiliateCreators: "Creadores colaboradores",
     affiliateInProgress: "En curso",
     affiliatePolicies: "Políticas de aprobación",
@@ -2714,9 +2713,9 @@ export default {
       workbench: {
         title: "Área de trabajo",
         subtitle:
-          "Gestiona el trabajo del Agent, las solicitudes de muestras y los mensajes de creadores.",
+          "Todo lo de creadores que espera a una persona: solicitudes de muestras, mensajes de creadores y lo que el Agent pasa para revisar y decidir.",
         tabs: {
-          pendingAgent: "Pendiente de revisión",
+          pendingAgent: "Acciones del Agent por revisar",
           allAgent: "Todo el trabajo del Agent",
           samples: "Solicitudes de muestras",
           messages: "Mensajes de creadores",

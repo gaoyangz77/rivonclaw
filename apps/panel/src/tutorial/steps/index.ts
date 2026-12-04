@@ -20,6 +20,7 @@ import {
 import {
   ecommerceAffiliateAttentionSteps,
   ecommerceAffiliateManualWorkbenchSteps,
+  ecommerceAffiliateWorkbenchSteps,
 } from "./ecommerceAffiliateAttention.js";
 import { ecommerceAffiliateCampaignSteps } from "./ecommerceAffiliateCampaign.js";
 import {
@@ -52,6 +53,7 @@ const stepRegistry: Record<string, TutorialStep[]> = {
   "/commerce/customer-service/performance": customerServicePerformanceSteps,
   "/commerce/customer-service/experiments": customerServiceExperimentsSteps,
   "/commerce/affiliate": ecommerceAffiliateCreatorsSteps,
+  "/commerce/affiliate/workbench": ecommerceAffiliateWorkbenchSteps,
   "/commerce/affiliate/attention": ecommerceAffiliateAttentionSteps,
   "/commerce/affiliate/manual-workbench": ecommerceAffiliateManualWorkbenchSteps,
   "/commerce/affiliate/history": ecommerceAffiliateHistorySteps,
@@ -109,7 +111,10 @@ export function getStepsForRoute(
   if (businessDeveloperOnly && route === "/commerce/affiliate/analytics") {
     steps = ecommerceAffiliateAnalyticsBdSteps;
   }
-  if (businessDeveloperOnly && route === "/commerce/affiliate/attention") {
+  if (
+    businessDeveloperOnly &&
+    (route === "/commerce/affiliate/attention" || route === "/commerce/affiliate/workbench")
+  ) {
     steps = steps.map((step) =>
       step.id === "affiliate-attention-filters"
         ? { ...step, bodyKey: "tutorial.ecommerceAffiliateAttention.bdFiltersBody" }

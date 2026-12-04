@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n/index.js";
 import { ToastProvider } from "../../components/Toast.js";
-import { AffiliateCreatorsPage, AffiliateHistoryPage } from "./AffiliateManagementPage.js";
+import { AffiliateCreatorsPage } from "./AffiliateManagementPage.js";
 import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
 
 /**
@@ -159,7 +159,7 @@ function renderHistory() {
   render(
     <ToastProvider>
       <TestWorkspaceTab>
-        <AffiliateHistoryPage />
+        <AffiliateCreatorsPage defaultTab="platform" />
       </TestWorkspaceTab>
     </ToastProvider>,
   );
@@ -287,6 +287,61 @@ describe("Creators list shop picker", () => {
       </ToastProvider>,
     );
     expect(document.querySelector(".affiliate-workspace-region-select")).toBeNull();
+  });
+});
+
+describe("The creators page's tabs", () => {
+  function renderCreators(defaultTab?: "creators" | "platform") {
+    render(
+      <ToastProvider>
+        <TestWorkspaceTab>
+          <AffiliateCreatorsPage defaultTab={defaultTab} />
+        </TestWorkspaceTab>
+      </ToastProvider>,
+    );
+  }
+  const tabNames = () => screen.getAllByRole("tab").map((tab) => tab.textContent);
+  const addCreator = () =>
+    screen.queryByRole("button", { name: new RegExp(i18n.t("ecommerce.affiliateTeam.creatorAddButton")) });
+
+  it("gives a supervisor creators, the protected list and platform collaborations", () => {
+    signIn(SUPERVISOR);
+    renderCreators();
+    expect(tabNames()).toEqual(["Creators", "Protected list", "Platform collaborations"]);
+    expect(addCreator()).not.toBeNull();
+  });
+
+  it("gives a business developer creators and platform collaborations, without the protected list", () => {
+    signIn(BD_ONLY);
+    renderCreators();
+    expect(tabNames()).toEqual(["Creators", "Platform collaborations"]);
+  });
+
+  it("shows the creator actions on the creator tabs only, and the collaboration controls on the platform tab", () => {
+    signIn(SUPERVISOR);
+    renderCreators();
+    expect(addCreator()).not.toBeNull();
+    expect(screen.queryByText("Summer open plan")).toBeNull();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Platform collaborations" }));
+    expect(addCreator()).toBeNull();
+    expect(screen.getByText("Summer open plan")).toBeTruthy();
+    expect(screen.getByRole("button", { name: collaborationKey("newCollaboration") })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Protected list" }));
+    expect(addCreator()).not.toBeNull();
+    expect(screen.queryByRole("button", { name: collaborationKey("newCollaboration") })).toBeNull();
+  });
+
+  it("opens on platform collaborations when the route says so, and the address can still switch away", () => {
+    signIn(SUPERVISOR);
+    renderCreators("platform");
+    expect(screen.getByRole("tab", { name: "Platform collaborations" }).getAttribute("aria-selected")).toBe(
+      "true",
+    );
+    fireEvent.click(screen.getByRole("tab", { name: "Creators" }));
+    expect(screen.getByRole("tab", { name: "Creators" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.queryByText("Summer open plan")).toBeNull();
   });
 });
 

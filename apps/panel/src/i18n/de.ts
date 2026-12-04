@@ -127,7 +127,6 @@ export default {
     customerServiceExperiments: "Zahlungserinnerungs-Experimente",
     affiliateManagement: "Creator",
     affiliateIntelligence: "Affiliate Intelligence",
-    affiliateNeedsAttention: "Arbeitsbereich",
     affiliateCreators: "Kooperations-Creator",
     affiliateInProgress: "In Bearbeitung",
     affiliatePolicies: "Freigaberichtlinien",
@@ -2727,9 +2726,10 @@ export default {
     affiliateWorkspace: {
       workbench: {
         title: "Arbeitsbereich",
-        subtitle: "Agent-Arbeit, Musteranträge und Creator-Nachrichten zentral bearbeiten.",
+        subtitle:
+          "Alles zu Creators, was auf eine Person wartet: Musteranträge, Creator-Nachrichten und was der Agent zur Prüfung und Entscheidung übergibt.",
         tabs: {
-          pendingAgent: "Zu prüfen",
+          pendingAgent: "Agent-Aktionen zur Prüfung",
           allAgent: "Alle Agent-Aufgaben",
           samples: "Musteranträge",
           messages: "Creator-Nachrichten",

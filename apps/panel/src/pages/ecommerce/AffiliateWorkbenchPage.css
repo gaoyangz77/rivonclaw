@@ -687,3 +687,10 @@
 .affiliate-escalation-actions {
   justify-content: flex-end;
 }
+
+/* The platform collaborations tab's controls sit on their own row above the list, at the right as
+   they did in the page header they replace. */
+.affiliate-page-shell .affiliate-platform-collaborations-controls {
+  justify-content: flex-end;
+  align-self: flex-end;
+}

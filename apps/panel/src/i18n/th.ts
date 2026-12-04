@@ -125,7 +125,6 @@ export default {
     customerServiceExperiments: "การทดลองเตือนชำระเงิน",
     affiliateManagement: "ครีเอเตอร์",
     affiliateIntelligence: "Affiliate Intelligence",
-    affiliateNeedsAttention: "พื้นที่ทำงาน",
     affiliateCreators: "ครีเอเตอร์ที่ร่วมงาน",
     affiliateInProgress: "กำลังดำเนินการ",
     affiliatePolicies: "นโยบายการอนุมัติ",
@@ -2595,9 +2594,10 @@ export default {
     affiliateWorkspace: {
       workbench: {
         title: "พื้นที่ทำงาน",
-        subtitle: "จัดการงาน Agent คำขอตัวอย่าง และข้อความครีเอเตอร์ในที่เดียว",
+        subtitle:
+          "ทุกเรื่องของครีเอเตอร์ที่รอคนจัดการ: คำขอตัวอย่าง ข้อความครีเอเตอร์ และสิ่งที่ Agent ส่งต่อให้คนตรวจสอบและตัดสินใจ",
         tabs: {
-          pendingAgent: "รอตรวจสอบ",
+          pendingAgent: "การดำเนินการของ Agent ที่รอตรวจสอบ",
           allAgent: "งาน Agent ทั้งหมด",
           samples: "คำขอตัวอย่าง",
           messages: "ข้อความครีเอเตอร์",

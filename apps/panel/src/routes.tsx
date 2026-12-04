@@ -21,7 +21,8 @@ import { hostSupports } from "./host/index.js";
 import { SECTION_VIEW_PARAM } from "./lib/data-page.js";
 import { BILLING_NAV_LABEL } from "./lib/nav-label.js";
 import { AFFILIATE_SUPERVISOR_SCOPES, AFFILIATE_WORKSPACE_SCOPES } from "./lib/permission-scope.js";
-import type { SidebarCountKey } from "./lib/sidebar-counts.js";
+import type { SidebarRouteCount } from "./lib/sidebar-counts.js";
+import type { AffiliateWorkbenchTab } from "./pages/ecommerce/affiliate-workbench-tabs.js";
 
 function lazyRoute(loader: () => Promise<ComponentType<any>>): ComponentType<any> {
   const LazyPage = lazy(() => loader().then((Component) => ({ default: Component })));
@@ -92,11 +93,10 @@ const AffiliateCampaignRoute = lazyRoute(() =>
 const AffiliateCreatorsRoute = lazyRoute(() =>
   import("./pages/ecommerce/AffiliateStaffRoutes.js").then((m) => m.AffiliateCreatorsRoute),
 );
-const AffiliateHistoryRoute = lazyRoute(() =>
-  import("./pages/ecommerce/AffiliateStaffRoutes.js").then((m) => m.AffiliateHistoryRoute),
-);
-const AffiliateManualWorkbenchRoute = lazyRoute(() =>
-  import("./pages/ecommerce/AffiliateStaffRoutes.js").then((m) => m.AffiliateManualWorkbenchRoute),
+const AffiliatePlatformCollaborationsRoute = lazyRoute(() =>
+  import("./pages/ecommerce/AffiliateStaffRoutes.js").then(
+    (m) => m.AffiliatePlatformCollaborationsRoute,
+  ),
 );
 const AffiliateWorkbenchRoute = lazyRoute(() =>
   import("./pages/ecommerce/AffiliateStaffRoutes.js").then((m) => m.AffiliateWorkbenchRoute),
@@ -145,6 +145,8 @@ const OnboardingPage = lazyRoute(() =>
 
 /** The tabs of a page that replaced several pages: which former page each tab stands for. */
 export interface FormerPages {
+  /** The view parameter that names the tab. Absent = the data pages' `section` parameter. */
+  param?: string;
   /** The tab shown when the address names none. */
   defaultSection: string;
   /** Tab id → path of the former page it replaces (a registered route). */
@@ -176,9 +178,10 @@ export interface RouteEntry {
   navPlacement?: "bottom";
   /**
    * The to-do count the sidebar shows beside this entry (a pill; a group shows the sum of its
-   * entries'). Absent = no count. Only a route the viewer can see is ever counted.
+   * entries'). Several keys show their sum. Absent = no count. Only a route the viewer can see is
+   * ever counted.
    */
-  navCount?: SidebarCountKey;
+  navCount?: SidebarRouteCount;
   /**
    * Host capabilities this page cannot work without (ADR-123 decision 3). A
    * host missing any of them hides the route and refuses to navigate to it.
@@ -280,6 +283,39 @@ function dataPageRoute(
     formerPages,
   };
 }
+
+/**
+ * The workbench route: one page of five tabs. The default tab is stated once, here, for each
+ * address: a former workbench address (saved links, open pages) opens the tab of its own old page.
+ */
+function workbenchRoute(defaultTab: AffiliateWorkbenchTab): Pick<RouteEntry, "component"> {
+  return {
+    component: function WorkbenchRoute() {
+      return <AffiliateWorkbenchRoute defaultTab={defaultTab} />;
+    },
+  };
+}
+
+const AFFILIATE_CREATORS_PAGES = {
+  creators: "/commerce/affiliate/creators",
+  protections: "/commerce/affiliate/creators",
+  platform: "/commerce/affiliate/history",
+} as const;
+
+/**
+ * Platform collaborations used to be a page of their own and are now the third tab of the creators
+ * page. The tab is named by the `view` parameter, and the former page's telemetry name and tutorial
+ * still describe what is on screen (see `FormerPages`).
+ */
+const CREATORS_FORMER_PAGES: FormerPages = {
+  param: "view",
+  defaultSection: "creators",
+  pages: AFFILIATE_CREATORS_PAGES,
+};
+const PLATFORM_COLLABORATIONS_FORMER_PAGES: FormerPages = {
+  ...CREATORS_FORMER_PAGES,
+  defaultSection: "platform",
+};
 
 const CS_DATA_PAGES = {
   performance: "/commerce/customer-service/performance",
@@ -474,15 +510,35 @@ export const ROUTES: RouteEntry[] = [
     scopes: AFFILIATE_SUPERVISOR_SCOPES,
   },
   {
+    path: "/commerce/affiliate/workbench",
+    requires: [],
+    pageKey: "ecommerce-affiliate-workbench",
+    ...workbenchRoute("SAMPLES"),
+    // Both former workbenches' parameters: one tab's are dropped when the person switches tabs.
+    viewParams: ["view", "creator", "escalation", "work"],
+    icon: <ShopIcon />,
+    navLabelKey: "nav.affiliateWorkbench",
+    navCount: [
+      "affiliateWorkbenchSamples",
+      "affiliateWorkbenchMessages",
+      "affiliateWorkbenchEscalations",
+    ],
+    authRequired: true,
+    parentPath: "/commerce/affiliate",
+    scopes: AFFILIATE_STAFF_WORKSPACE_SCOPES,
+  },
+  {
     path: "/commerce/affiliate/manual-workbench",
     requires: [],
     pageKey: "ecommerce-affiliate-manual-workbench",
-    component: AffiliateManualWorkbenchRoute,
-    viewParams: ["view", "creator"],
+    // The former Manual Workbench address (saved links, open pages): the workbench on its samples tab.
+    ...workbenchRoute("SAMPLES"),
+    viewParams: ["view", "creator", "escalation", "work"],
     icon: <ShopIcon />,
-    navLabelKey: "nav.affiliateManualWorkbench",
-    navCount: "affiliateManualWorkbench",
+    navLabelKey: "nav.affiliateWorkbench",
     authRequired: true,
+    navHidden: true,
+    navAliasOf: "/commerce/affiliate/workbench",
     parentPath: "/commerce/affiliate",
     scopes: AFFILIATE_STAFF_WORKSPACE_SCOPES,
   },
@@ -490,12 +546,15 @@ export const ROUTES: RouteEntry[] = [
     path: "/commerce/affiliate/attention",
     requires: [],
     pageKey: "ecommerce-affiliate-attention",
-    component: AffiliateWorkbenchRoute,
+    // The former Agent Workbench address (saved links, open pages): the workbench on the tab of the
+    // Agent's actions waiting for review.
+    ...workbenchRoute("PENDING_AGENT"),
     viewParams: ["view", "creator", "escalation", "work"],
-    icon: <EcommerceIcon />,
-    navLabelKey: "nav.affiliateNeedsAttention",
-    navCount: "affiliateAgentWorkbench",
+    icon: <ShopIcon />,
+    navLabelKey: "nav.affiliateWorkbench",
     authRequired: true,
+    navHidden: true,
+    navAliasOf: "/commerce/affiliate/workbench",
     parentPath: "/commerce/affiliate",
     scopes: AFFILIATE_STAFF_WORKSPACE_SCOPES,
   },
@@ -516,7 +575,8 @@ export const ROUTES: RouteEntry[] = [
     requires: [],
     pageKey: "ecommerce-affiliate-creators",
     component: AffiliateCreatorsRoute,
-    viewParams: ["creator", "view"],
+    formerPages: CREATORS_FORMER_PAGES,
+    viewParams: ["creator", "view", "collaboration"],
     icon: <EcommerceIcon />,
     navLabelKey: "nav.affiliateCreators",
     authRequired: true,
@@ -527,11 +587,18 @@ export const ROUTES: RouteEntry[] = [
     path: "/commerce/affiliate/history",
     requires: [],
     pageKey: "ecommerce-affiliate-history",
-    component: AffiliateHistoryRoute,
-    viewParams: ["collaboration"],
+    // The former platform collaborations address (saved links, open pages): the creators page on
+    // its platform collaborations tab, with the open collaboration still in the address.
+    component: function PlatformCollaborationsRoute() {
+      return <AffiliatePlatformCollaborationsRoute defaultTab="platform" />;
+    },
+    formerPages: PLATFORM_COLLABORATIONS_FORMER_PAGES,
+    viewParams: ["creator", "view", "collaboration"],
     icon: <EcommerceIcon />,
-    navLabelKey: "nav.affiliateHistory",
+    navLabelKey: "nav.affiliateCreators",
     authRequired: true,
+    navHidden: true,
+    navAliasOf: "/commerce/affiliate/creators",
     parentPath: "/commerce/affiliate",
     scopes: AFFILIATE_STAFF_WORKSPACE_SCOPES,
   },
@@ -798,7 +865,8 @@ export function shownPagePath(path: string, view: Readonly<Record<string, string
   const formerPages = ROUTE_MAP.get(path)?.formerPages;
   if (!formerPages) return path;
   return (
-    formerPages.pages[view[SECTION_VIEW_PARAM] ?? ""] ?? formerPages.pages[formerPages.defaultSection]!
+    formerPages.pages[view[formerPages.param ?? SECTION_VIEW_PARAM] ?? ""] ??
+    formerPages.pages[formerPages.defaultSection]!
   );
 }
 
@@ -809,8 +877,8 @@ export function shownPagePath(path: string, view: Readonly<Record<string, string
 export const SCOPE_LANDING_PATH: Partial<Record<GQL.PermissionScope, string>> = {
   [GQL.PermissionScope.Chat]: "/",
   [GQL.PermissionScope.Affiliate]: "/commerce/affiliate/campaigns",
-  [GQL.PermissionScope.AffiliateBusinessDeveloper]: "/commerce/affiliate/attention",
-  [GQL.PermissionScope.AffiliateTeamLead]: "/commerce/affiliate/attention",
+  [GQL.PermissionScope.AffiliateBusinessDeveloper]: "/commerce/affiliate/workbench",
+  [GQL.PermissionScope.AffiliateTeamLead]: "/commerce/affiliate/workbench",
   [GQL.PermissionScope.AffiliateRegionAdmin]: "/commerce/affiliate/creators",
   [GQL.PermissionScope.CustomerService]: "/commerce/customer-service/conversations",
   [GQL.PermissionScope.ShopManagement]: "/commerce/shops",

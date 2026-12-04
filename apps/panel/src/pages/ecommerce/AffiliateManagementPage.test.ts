@@ -9,7 +9,6 @@ import {
   affiliateProposalPageCursor,
   affiliateProposalPagedQueryKey,
   affiliateProposalPageQueryKey,
-  affiliateWorkbenchTabs,
   appendAffiliateProposalPageBuffer,
   initialAffiliateProposalPageCursorStack,
   parseAffiliateProposalPageSize,
@@ -49,17 +48,6 @@ import {
   resolveProposalMessageDisplay,
   summarizeSampleProposalReviewRows,
 } from "./AffiliateManagementPage.js";
-
-describe("Affiliate workbench boundaries", () => {
-  it("keeps Agent work separate from staff-owned Shop queues", () => {
-    expect(affiliateWorkbenchTabs("AGENT").map(([id]) => id)).toEqual([
-      "PENDING_AGENT",
-      "ESCALATIONS",
-      "ALL_AGENT",
-    ]);
-    expect(affiliateWorkbenchTabs("MANUAL").map(([id]) => id)).toEqual(["SAMPLES", "MESSAGES"]);
-  });
-});
 
 describe("AffiliateManagementPage proposal source", () => {
   it("allows authorized shops in manual Creator CRM without Agent activation", () => {
@@ -1304,20 +1292,21 @@ describe("Affiliate canonical UI contract", () => {
       "utf8",
     );
 
+    const tabs = readFileSync(
+      resolve(process.cwd(), "src/pages/ecommerce/affiliate-workbench-tabs.ts"),
+      "utf8",
+    );
+
     expect(page).toContain("affiliate-agent-workspace-controls");
-    expect(page).toContain('["PENDING_AGENT", "pendingAgent"]');
-    expect(page).toContain('["ESCALATIONS", "pendingEscalations"]');
-    expect(page).toContain('["ALL_AGENT", "allAgent"]');
-    expect(page).toContain('["SAMPLES", "samples"]');
-    expect(page).toContain('["MESSAGES", "messages"]');
+    expect(tabs).toContain('{ id: "PENDING_AGENT", labelKey: "pendingAgent" }');
+    expect(tabs).toContain('{ id: "ESCALATIONS", labelKey: "pendingEscalations"');
+    expect(tabs).toContain('{ id: "ALL_AGENT", labelKey: "allAgent" }');
+    expect(tabs).toContain('{ id: "SAMPLES", labelKey: "samples"');
+    expect(tabs).toContain('{ id: "MESSAGES", labelKey: "messages"');
     expect(page).toContain("<TkTabs");
     expect(page).toContain("onChange={(value) => setWorkbenchTab(value as AffiliateWorkbenchTab)}");
-    expect(page.indexOf('["PENDING_AGENT", "pendingAgent"]')).toBeLessThan(
-      page.indexOf('["ESCALATIONS", "pendingEscalations"]'),
-    );
-    expect(page.indexOf('["ESCALATIONS", "pendingEscalations"]')).toBeLessThan(
-      page.indexOf('["ALL_AGENT", "allAgent"]'),
-    );
+    expect(tabs.indexOf('{ id: "PENDING_AGENT"')).toBeLessThan(tabs.indexOf('{ id: "ESCALATIONS"'));
+    expect(tabs.indexOf('{ id: "ESCALATIONS"')).toBeLessThan(tabs.indexOf('{ id: "ALL_AGENT"'));
     expect(page).toMatch(
       /workbenchTab === "PENDING_AGENT"\s*\|\|\s*workbenchTab === "ALL_AGENT"\s*\|\|\s*workbenchTab === "ESCALATIONS"/,
     );

@@ -54,7 +54,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
   en,
   zh: {
     onboardingAffiliate: {
-      bannerTitle: "手把手创建第 1 个达人推广计划",
+      bannerTitle: "手把手创建第 1 个达人定邀计划",
       bannerDescription:
         "只需 4 步：点选本店在售商品、填入新手推荐目标、让 AI 写好母语邀约信，确认即可发布。",
       bannerCta: "开启新手引导创建首个计划",
@@ -75,7 +75,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       guidedStep4Body: "确认商品、佣金与每日人数无误后，点右下角「创建并开启」。",
       guidedNoShopTitle: "请先连接真实 TikTok Shop 店铺",
       guidedNoShopBody:
-        "当前尚未检测到已授权的真实 TikTok Shop 店铺。创建真实推广计划需要从你的店铺拉取商品快照，请先连接店铺后再返回创建。",
+        "当前尚未检测到已授权的真实 TikTok Shop 店铺。创建真实定邀计划需要从你的店铺拉取商品快照，请先连接店铺后再返回创建。",
       guidedNoShopCta: "去连接真实店铺",
       guidedPrereqTitle: "发布前需完成店铺前置配置",
       guidedPrereqOutreachLimit:
@@ -84,7 +84,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       guidedPrereqFixing: "正在配置店铺...",
       guidedPrereqConfigured: "已设置这个店铺的每日建联上限。",
       aiOffNoticeTitle: "这个店铺的 AI 达人没有打开",
-      aiOffNoticeBody: "推广计划照常会找达人、发邀约。达人回复和样品申请需要你在工作台里自己处理；打开 AI 达人后，由 AI 自动回复和审核。",
+      aiOffNoticeBody: "定邀计划照常会找达人、发邀约。达人回复和样品申请需要你在工作台里自己处理；打开 AI 达人后，由 AI 自动回复和审核。",
       aiOffNoticeAction: "打开 AI 达人",
       aiOffNoticeEnabled: "已打开这个店铺的 AI 达人。",
       aiOffNoticeEnableFailed: "未能打开 AI 达人：{{message}}",

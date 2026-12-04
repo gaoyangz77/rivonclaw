@@ -145,7 +145,7 @@ export const TUTORIAL_OCTOBER_TRANSLATIONS: Record<SupportedLanguageCode, typeof
           "登录页可创建、重置、启用、停用和移除登录。新建或重置后的凭据只显示一次，实际办理时请安全交付。本教程只展示面板，并关闭由教程打开的资料。",
         loginScopeTitle: "了解 BD 工作区权限",
         loginScopeBody:
-          "仅 BD 权限包含授权范围内的工作台、达人和历史、只读商品知识以及分析明细，不包含主管的团队和推广计划管理。授权前请核对范围。",
+          "仅 BD 权限包含授权范围内的工作台、达人和历史、只读商品知识以及分析明细，不包含主管的团队和定邀计划管理。授权前请核对范围。",
       },
       ecommerceAffiliateCreators: {
         resultsBody:

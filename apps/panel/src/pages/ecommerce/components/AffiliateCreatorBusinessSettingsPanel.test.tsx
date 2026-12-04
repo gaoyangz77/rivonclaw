@@ -461,7 +461,7 @@ it("disables restore while on defaults, and only clears the draft without a muta
 });
 
 const bdCampaignDaysInput = () =>
-  screen.getByRole("spinbutton", { name: "BD 自建推广计划的申样归属天数" }) as HTMLInputElement;
+  screen.getByRole("spinbutton", { name: "BD 自建定邀计划的申样归属天数" }) as HTMLInputElement;
 const INVALID_BD_CAMPAIGN_DAYS = "请输入 0–30 之间的整数";
 
 function bdCampaignDaysMock(days: number, onResult = vi.fn()) {
@@ -530,7 +530,7 @@ it("disables save with an inline hint while the BD Campaign window is not an int
 
 // ADR-120: the default Campaign name template.
 const nameTemplateInput = () =>
-  screen.getByRole("textbox", { name: "推广计划默认名称" }) as HTMLInputElement;
+  screen.getByRole("textbox", { name: "定邀计划默认名称" }) as HTMLInputElement;
 const preview = () => screen.queryByTestId("campaign-name-preview")?.textContent ?? null;
 const chip = (name: string) => screen.getByRole("button", { name }) as HTMLButtonElement;
 
@@ -573,7 +573,7 @@ it("says the feature is off for an empty template and renders no preview", () =>
   renderPanel();
   expect(nameTemplateInput().value).toBe("");
   expect(preview()).toBeNull();
-  expect(screen.getByText("未启用：新建和复制推广计划时不会自动命名。")).toBeTruthy();
+  expect(screen.getByText("未启用：新建和复制定邀计划时不会自动命名。")).toBeTruthy();
 });
 
 it("fills the recommended format with one click and saves it with the other values", async () => {
@@ -668,7 +668,7 @@ const bdShopLimitInput = () =>
   }) as HTMLInputElement;
 const listLimitInput = () =>
   screen.getByRole("spinbutton", {
-    name: "BD 用 Excel 上传名单的推广计划：每个推广计划每天最多触达的达人数",
+    name: "BD 用 Excel 上传名单的定邀计划：每个定邀计划每天最多触达的达人数",
   }) as HTMLInputElement;
 const INVALID_LIMIT = "留空表示不限制，或填写 1–10000 之间的整数";
 
@@ -732,7 +732,7 @@ it("saves the BD list size cap and rejects values over 5000", async () => {
   const onResult = vi.fn();
   renderPanel([limitsMock({ bdCreatorListMaxCreators: 300 }, onResult)]);
   const input = screen.getByRole("spinbutton", {
-    name: "BD 用 Excel 上传名单的推广计划：每张名单最多达人数",
+    name: "BD 用 Excel 上传名单的定邀计划：每张名单最多达人数",
   }) as HTMLInputElement;
   fireEvent.change(input, { target: { value: "5001" } });
   expect(saveButton().disabled).toBe(true);

@@ -112,7 +112,7 @@ describe("buildSidebarNavigationItems", () => {
       route({ path: "/service/performance", pageKey: "performance", parentPath: "/service" }),
       route({ path: "/shops", pageKey: "shops", navCount: "shopAlerts" }),
       route({ path: "/ads", pageKey: "ads", navGroupKey: "nav.operations", navCount: "badReviews" }),
-      route({ path: "/stock", pageKey: "stock", navGroupKey: "nav.operations", navCount: "affiliateAgentWorkbench" }),
+      route({ path: "/stock", pageKey: "stock", navGroupKey: "nav.operations", navCount: "affiliateWorkbenchEscalations" }),
     ];
     const options = {
       translate: (key: string) => key,
@@ -153,6 +153,23 @@ describe("buildSidebarNavigationItems", () => {
       );
       const none = buildSidebarNavigationItems(routes, options);
       expect(none.map((item) => item.badge)).toEqual(Array(none.length).fill(undefined));
+    });
+
+    it("shows the sum of the several counts one route names, each read on its own", () => {
+      const workbench = route({
+        path: "/workbench",
+        pageKey: "workbench",
+        navCount: ["affiliateWorkbenchSamples", "affiliateWorkbenchMessages", "affiliateWorkbenchEscalations"],
+      });
+      const badgeOf = (counts: Record<string, number>) =>
+        buildSidebarNavigationItems([workbench], { ...options, counts }).find((item) => item.id === "/workbench")!
+          .badge;
+      expect(
+        badgeOf({ affiliateWorkbenchSamples: 6, affiliateWorkbenchMessages: 4, affiliateWorkbenchEscalations: 2 }),
+      ).toEqual({ count: 12, tone: "attention", label: "attention:12" });
+      // A count that could not be read adds nothing; the others still show.
+      expect(badgeOf({ affiliateWorkbenchSamples: 6, affiliateWorkbenchEscalations: 2 })?.count).toBe(8);
+      expect(badgeOf({})).toBeUndefined();
     });
 
     it("sums only the entries the viewer can see", () => {

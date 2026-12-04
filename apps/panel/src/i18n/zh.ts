@@ -126,7 +126,6 @@ export default {
     customerServiceExperiments: "催付实验",
     affiliateManagement: "达人",
     affiliateIntelligence: "智能分析",
-    affiliateNeedsAttention: "工作台",
     affiliateCreators: "合作达人",
     affiliateInProgress: "进行中",
     affiliatePolicies: "安全策略",
@@ -1609,7 +1608,7 @@ export default {
         ECOM_READ_SHOP_WAREHOUSES: "查询店铺仓库映射",
         ECOM_SET_SHOP_WAREHOUSE_MAPPINGS: "设置店铺仓库映射",
         ECOM_SYNC_SHOP_WAREHOUSES: "同步店铺仓库",
-        ECOM_WRITE_AFFILIATE_CAMPAIGN: "创建或更新达人推广计划",
+        ECOM_WRITE_AFFILIATE_CAMPAIGN: "创建或更新达人定邀计划",
         // 电商运营 — 售后退款
         ECOM_SEARCH_RETURNS: "搜索退货",
         ECOM_SEARCH_CANCELLATIONS: "搜索取消单",
@@ -2977,10 +2976,11 @@ export default {
     affiliateWorkspace: {
       workbench: {
         title: "工作台",
-        subtitle: "集中审核 Agent 工作、样品申请与达人消息。",
+        subtitle:
+          "等人处理的达人事项都在这里：申样、达人消息，以及 AI 交给人审核和决定的事。",
         tabs: {
-          pendingAgent: "待人工审核",
-          allAgent: "全部 Agent 工作",
+          pendingAgent: "AI 操作待审核",
+          allAgent: "全部 AI 工作",
           samples: "待处理申样",
           messages: "待处理消息",
         },
@@ -3096,11 +3096,11 @@ export default {
         lastChangeAdded: "最近变更：{{time}} 添加系统标签 · {{source}}",
         lastChangeRemoved: "最近变更：{{time}} 移除系统标签 · {{source}}",
         noChanges: "暂无系统标签变更记录",
-        proposalScope: "仅阻止新的推广计划主动触达",
+        proposalScope: "仅阻止新的定邀计划主动触达",
         values: {
           NO_CAMPAIGN_DISTURB: {
             label: "勿扰",
-            description: "停止新的自动推广计划触达；正常 Affiliate 工作流和直接回复不受影响。",
+            description: "停止新的自动定邀计划触达；正常 Affiliate 工作流和直接回复不受影响。",
           },
         },
       },

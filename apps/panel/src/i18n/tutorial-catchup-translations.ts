@@ -348,7 +348,7 @@ export const TUTORIAL_CATCHUP_ZH = {
         "搜索或翻页查看 BD，并比较达人工作量、接单状态、WhatsApp 与 Outlook 健康及 AI 协作模式；BD 详情还管理账号连接/转移、首选发送账号和联盟升级通知路由。",
     },
     ecommerceAffiliateCampaign: {
-      welcomeTitle: "推广计划",
+      welcomeTitle: "定邀计划",
       welcomeBody:
         "围绕一个或多个商品创建并运营可重复执行的达人触达计划，明确发现策略、容量、消息和生命周期边界。",
       summaryTitle: "运行窗口与容量",
@@ -363,7 +363,7 @@ export const TUTORIAL_CATCHUP_ZH = {
       detailOperationsTitle: "漏斗与发现证据",
       detailOperationsBody:
         "结合配额健康、计划漏斗、搜索计划代次、达人资格状态和投递结果解释表现，再决定是否重试、编辑、暂停或归档。",
-      createTitle: "创建推广计划",
+      createTitle: "创建定邀计划",
       createBody: "从这里开始新计划。本教程只会打开空白设置，退出时不会创建、启用或保存任何内容。",
       wizardStagesTitle: "四个受保护阶段",
       wizardStagesBody:

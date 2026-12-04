@@ -71,24 +71,25 @@ const READERS: Readonly<Record<SidebarFetchedCountKey, CountReader>> = {
         } satisfies GQL.EcomBadReviewsInput,
       )
     ).totalCount,
-  // The manual workbench's two tabs: conversations waiting for a reply, and open sample applications.
-  affiliateManualWorkbench: async (client) => {
-    const [conversations, samples] = await Promise.all([
-      readPage<Pick<GQL.AffiliateWorkbenchPendingConversationPage, "totalCount">>(
-        client,
-        SIDEBAR_WORKBENCH_PENDING_CONVERSATION_COUNT_QUERY,
-        { limit: COUNT_ONLY_LIMIT } satisfies GQL.AffiliateWorkbenchPendingConversationPageInput,
-      ),
-      readPage<Pick<GQL.AffiliateWorkbenchSamplePage, "openCount">>(
+  // The workbench's three counted tabs, each its own number so one failing leaves the others.
+  affiliateWorkbenchSamples: async (client) =>
+    (
+      await readPage<Pick<GQL.AffiliateWorkbenchSamplePage, "openCount">>(
         client,
         SIDEBAR_WORKBENCH_OPEN_SAMPLE_COUNT_QUERY,
         { limit: COUNT_ONLY_LIMIT } satisfies GQL.AffiliateWorkbenchSamplePageInput,
-      ),
-    ]);
-    return conversations.totalCount + samples.openCount;
-  },
-  // The agent workbench's escalation list shows the open ones.
-  affiliateAgentWorkbench: async (client) =>
+      )
+    ).openCount,
+  affiliateWorkbenchMessages: async (client) =>
+    (
+      await readPage<Pick<GQL.AffiliateWorkbenchPendingConversationPage, "totalCount">>(
+        client,
+        SIDEBAR_WORKBENCH_PENDING_CONVERSATION_COUNT_QUERY,
+        { limit: COUNT_ONLY_LIMIT } satisfies GQL.AffiliateWorkbenchPendingConversationPageInput,
+      )
+    ).totalCount,
+  // The escalations tab lists the open ones.
+  affiliateWorkbenchEscalations: async (client) =>
     (
       await readPage<Pick<GQL.AffiliateEscalationPage, "totalCount">>(
         client,

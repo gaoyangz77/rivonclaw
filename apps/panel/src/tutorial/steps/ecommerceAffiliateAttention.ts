@@ -125,3 +125,18 @@ export const ecommerceAffiliateManualWorkbenchSteps: TutorialStep[] = [
     "samples",
   ),
 ];
+
+/**
+ * The merged workbench (`/commerce/affiliate/workbench`): the staff queues first, then what the
+ * Agent hands over. The Agent steps that only introduced the page or its tab bar are left out,
+ * because the staff steps above already pointed at the same header and tab bar; the first Agent
+ * step opens the Agent tabs itself, as the tour no longer starts on one.
+ */
+export const ecommerceAffiliateWorkbenchSteps: TutorialStep[] = [
+  ...ecommerceAffiliateManualWorkbenchSteps,
+  ...ecommerceAffiliateAttentionSteps
+    .filter((entry) => !["affiliate-attention-welcome", "affiliate-attention-scope"].includes(entry.id ?? ""))
+    .map((entry, index) =>
+      index === 0 ? { ...entry, prepare: () => selectWorkbenchTab("pending-agent") } : entry,
+    ),
+];

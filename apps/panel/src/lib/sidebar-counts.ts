@@ -11,10 +11,12 @@ export const SIDEBAR_COUNT_KEYS = [
   "afterSales",
   /** Bad reviews not followed up yet. */
   "badReviews",
-  /** Manual workbench: conversations waiting for a reply plus sample applications to review. */
-  "affiliateManualWorkbench",
-  /** Agent workbench: open escalations. */
-  "affiliateAgentWorkbench",
+  /** Workbench, samples tab: sample applications waiting to be reviewed. */
+  "affiliateWorkbenchSamples",
+  /** Workbench, messages tab: conversations waiting for a reply. */
+  "affiliateWorkbenchMessages",
+  /** Workbench, escalations tab: open escalations the AI handed to a person. */
+  "affiliateWorkbenchEscalations",
   /** Shops whose authorization is lost or about to run out. Derived from the shops in the store. */
   "shopAlerts",
 ] as const;
@@ -32,9 +34,33 @@ export const SIDEBAR_COUNT_TONES: Readonly<Record<SidebarCountKey, TkCountPillTo
   csConversations: "attention",
   afterSales: "attention",
   badReviews: "attention",
-  affiliateManualWorkbench: "attention",
-  affiliateAgentWorkbench: "attention",
+  affiliateWorkbenchSamples: "attention",
+  affiliateWorkbenchMessages: "attention",
+  affiliateWorkbenchEscalations: "attention",
   shopAlerts: "warning",
 };
 
 export type SidebarCounts = Readonly<Partial<Record<SidebarCountKey, number>>>;
+
+/** What a route's `navCount` names: one count, or several that the entry shows as their sum. */
+export type SidebarRouteCount = SidebarCountKey | readonly SidebarCountKey[];
+
+/** The count keys a route names, as a list (empty for a route with no count). */
+export function routeCountKeys(navCount: SidebarRouteCount | undefined): readonly SidebarCountKey[] {
+  if (navCount === undefined) return [];
+  return typeof navCount === "string" ? [navCount] : navCount;
+}
+
+/**
+ * The number a route's entry shows: the sum of the counts it names. A count that is unread or could
+ * not be read adds nothing (each source fails on its own); `undefined` when none of them is known.
+ */
+export function routeCountTotal(
+  navCount: SidebarRouteCount | undefined,
+  counts: SidebarCounts | undefined,
+): number | undefined {
+  const known = routeCountKeys(navCount)
+    .map((key) => counts?.[key])
+    .filter((count): count is number => count !== undefined);
+  return known.length === 0 ? undefined : known.reduce((sum, count) => sum + count, 0);
+}

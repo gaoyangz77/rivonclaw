@@ -1030,7 +1030,7 @@ const protectionDeveloperImportCopy = {
 
 const en = {
   eyebrow: "Affiliate operations",
-  title: "Team",
+  title: "Team management",
   subtitle:
     "Assign creator relationships and outreach accounts to the people responsible for moving them forward.",
   addDeveloper: "Add BD",
@@ -1097,7 +1097,7 @@ const en = {
 
 const zh = {
   eyebrow: "Affiliate 运营",
-  title: "团队",
+  title: "团队管理",
   subtitle: "把达人关系和联络渠道分配给真正负责推进合作的人。",
   addDeveloper: "新增 BD",
   aiTeam: "公共达人",
@@ -1159,7 +1159,7 @@ const zh = {
 
 const de = {
   eyebrow: "Affiliate-Betrieb",
-  title: "Team",
+  title: "Teamverwaltung",
   subtitle: "Creator-Beziehungen und Kontaktkonten den zuständigen Personen zuweisen.",
   addDeveloper: "BD hinzufügen",
   aiTeam: "Öffentliche Creator",
@@ -1222,7 +1222,7 @@ const de = {
 
 const es = {
   eyebrow: "Operaciones de afiliados",
-  title: "Equipo",
+  title: "Gestión del equipo",
   subtitle: "Asigna relaciones y cuentas de contacto a las personas responsables.",
   addDeveloper: "Añadir BD",
   aiTeam: "Creadores públicos",
@@ -1283,7 +1283,7 @@ const es = {
 
 const fr = {
   eyebrow: "Opérations d'affiliation",
-  title: "Équipe",
+  title: "Gestion de l’équipe",
   subtitle: "Attribuez les relations et comptes de contact aux responsables.",
   addDeveloper: "Ajouter un BD",
   aiTeam: "Créateurs publics",
@@ -1345,7 +1345,7 @@ const fr = {
 
 const id = {
   eyebrow: "Operasi afiliasi",
-  title: "Tim",
+  title: "Manajemen tim",
   subtitle: "Tetapkan relasi kreator dan akun kontak kepada penanggung jawab.",
   addDeveloper: "Tambah BD",
   aiTeam: "Kreator publik",
@@ -1406,7 +1406,7 @@ const id = {
 
 const it = {
   eyebrow: "Operazioni affiliate",
-  title: "Team",
+  title: "Gestione del team",
   subtitle: "Assegna relazioni e account di contatto ai responsabili.",
   addDeveloper: "Aggiungi BD",
   aiTeam: "Creator pubblici",
@@ -1467,7 +1467,7 @@ const it = {
 
 const th = {
   eyebrow: "งาน Affiliate",
-  title: "ทีม",
+  title: "จัดการทีม",
   subtitle: "มอบหมายความสัมพันธ์และบัญชีติดต่อให้ผู้รับผิดชอบ",
   addDeveloper: "เพิ่ม BD",
   aiTeam: "ครีเอเตอร์ส่วนกลาง",
@@ -2948,7 +2948,7 @@ const creatorAddCopy = {
 
 export const AFFILIATE_TEAM_TRANSLATIONS = {
   en: {
-    nav: { affiliateTeam: "Team" },
+    nav: { affiliateTeam: "Team management" },
     ecommerce: {
       affiliateTeam: {
         ...en,
@@ -2982,7 +2982,7 @@ export const AFFILIATE_TEAM_TRANSLATIONS = {
     },
   },
   zh: {
-    nav: { affiliateTeam: "团队" },
+    nav: { affiliateTeam: "团队管理" },
     ecommerce: {
       affiliateTeam: {
         ...zh,
@@ -3016,7 +3016,7 @@ export const AFFILIATE_TEAM_TRANSLATIONS = {
     },
   },
   de: {
-    nav: { affiliateTeam: "Team" },
+    nav: { affiliateTeam: "Teamverwaltung" },
     ecommerce: {
       affiliateTeam: {
         ...de,
@@ -3050,7 +3050,7 @@ export const AFFILIATE_TEAM_TRANSLATIONS = {
     },
   },
   es: {
-    nav: { affiliateTeam: "Equipo" },
+    nav: { affiliateTeam: "Gestión del equipo" },
     ecommerce: {
       affiliateTeam: {
         ...es,
@@ -3084,7 +3084,7 @@ export const AFFILIATE_TEAM_TRANSLATIONS = {
     },
   },
   fr: {
-    nav: { affiliateTeam: "Équipe" },
+    nav: { affiliateTeam: "Gestion de l’équipe" },
     ecommerce: {
       affiliateTeam: {
         ...fr,
@@ -3118,7 +3118,7 @@ export const AFFILIATE_TEAM_TRANSLATIONS = {
     },
   },
   id: {
-    nav: { affiliateTeam: "Tim" },
+    nav: { affiliateTeam: "Manajemen tim" },
     ecommerce: {
       affiliateTeam: {
         ...id,
@@ -3152,7 +3152,7 @@ export const AFFILIATE_TEAM_TRANSLATIONS = {
     },
   },
   it: {
-    nav: { affiliateTeam: "Team" },
+    nav: { affiliateTeam: "Gestione del team" },
     ecommerce: {
       affiliateTeam: {
         ...it,
@@ -3186,7 +3186,7 @@ export const AFFILIATE_TEAM_TRANSLATIONS = {
     },
   },
   th: {
-    nav: { affiliateTeam: "ทีม" },
+    nav: { affiliateTeam: "จัดการทีม" },
     ecommerce: {
       affiliateTeam: {
         ...th,

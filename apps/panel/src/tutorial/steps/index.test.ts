@@ -8,6 +8,7 @@ import { getStepsForRoute } from "./index.js";
 const SRC_ROOT = resolve(__dirname, "../..");
 const TARGET_SELECTOR = /^\[data-tutorial-id="([^"]+)"\]$/;
 const AFFILIATE_TUTORIAL_ROUTES = [
+  "/commerce/affiliate/workbench",
   "/commerce/affiliate/attention",
   "/commerce/affiliate/manual-workbench",
   "/commerce/affiliate/team",
@@ -55,6 +56,8 @@ const renderedTargets = new Set(
 describe("tutorial step registry", () => {
   it("keeps the audited Affiliate tutorials at their intended coverage", () => {
     const expectedStepCounts: Record<string, number> = {
+      // The staff queues' steps, then the Agent's tabs' (the Agent steps that only introduced the page).
+      "/commerce/affiliate/workbench": 13,
       "/commerce/affiliate/attention": 7,
       "/commerce/affiliate/manual-workbench": 8,
       "/commerce/affiliate/team": 5,
@@ -87,6 +90,18 @@ describe("tutorial step registry", () => {
     );
   });
 
+  it("walks the merged workbench through the staff queues first, then the Agent's tabs", () => {
+    const merged = getStepsForRoute("/commerce/affiliate/workbench").map((step) => step.id);
+    const manual = getStepsForRoute("/commerce/affiliate/manual-workbench").map((step) => step.id);
+    const agent = getStepsForRoute("/commerce/affiliate/attention").map((step) => step.id);
+    expect(merged.slice(0, manual.length)).toEqual(manual);
+    // The Agent tour's own welcome and tab-bar steps would point at what the staff steps already did.
+    expect(merged.slice(manual.length)).toEqual(
+      agent.filter((id) => id !== "affiliate-attention-welcome" && id !== "affiliate-attention-scope"),
+    );
+    expect(new Set(merged).size).toBe(merged.length);
+  });
+
   it("walks through the Customer Service rules page in three steps", () => {
     expect(getStepsForRoute("/commerce/customer-service/rules").map((step) => step.id)).toEqual([
       "rules-welcome",
@@ -112,10 +127,12 @@ describe("tutorial step registry", () => {
         .filter((step) => step.id !== "product-knowledge-export")
         .every((step) => step.bodyKey.includes("readOnly")),
     ).toBe(true);
-    const agent = getStepsForRoute("/commerce/affiliate/attention", options);
-    expect(agent.find((step) => step.id === "affiliate-attention-filters")?.bodyKey).toBe(
-      "tutorial.ecommerceAffiliateAttention.bdFiltersBody",
-    );
+    for (const route of ["/commerce/affiliate/attention", "/commerce/affiliate/workbench"]) {
+      const agent = getStepsForRoute(route, options);
+      expect(agent.find((step) => step.id === "affiliate-attention-filters")?.bodyKey, route).toBe(
+        "tutorial.ecommerceAffiliateAttention.bdFiltersBody",
+      );
+    }
     expect(getStepsForRoute("/account/members", options)).toEqual([]);
     expect(getStepsForRoute("/account/members").map((step) => step.id)).toEqual([
       "account-members",

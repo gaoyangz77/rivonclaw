@@ -101,7 +101,7 @@ const nameInput = () => screen.getByLabelText("计划名称") as HTMLInputElemen
 const productInput = () => screen.getByPlaceholderText("输入准确的 TikTok Shop 商品 ID");
 
 async function openWizardAndPickShop() {
-  fireEvent.click(screen.getAllByRole("button", { name: /新建推广计划/ })[0]);
+  fireEvent.click(screen.getAllByRole("button", { name: /新建定邀计划/ })[0]);
   fireEvent.click(await screen.findByText("选择已授权店铺"));
   // The dropdown is portalled to the end of the body, after the Campaign table's own shop cell.
   fireEvent.click((await screen.findAllByText("Holylegend")).at(-1)!);
@@ -220,7 +220,7 @@ describe("default Campaign name in the wizard (ADR-120)", () => {
     fireEvent.change(nameInput(), { target: { value: "typed" } });
     fireEvent.change(productInput(), { target: { value: LEAD } });
     fireEvent.click(screen.getByRole("button", { name: "使用默认名称" }));
-    expect(await screen.findByText("卖家还没有设置推广计划默认名称。")).toBeTruthy();
+    expect(await screen.findByText("卖家还没有设置定邀计划默认名称。")).toBeTruthy();
     expect(nameInput().value).toBe("typed");
   });
 
@@ -245,7 +245,7 @@ describe("copying a Campaign (ADR-120)", () => {
     state.duplicate.mockResolvedValue({ data: { duplicateAffiliateCampaign: copy } });
     renderCampaigns();
     fireEvent.click(await screen.findByText("Summer list"));
-    fireEvent.click(await screen.findByRole("button", { name: "复制推广计划" }));
+    fireEvent.click(await screen.findByRole("button", { name: "复制定邀计划" }));
     await waitFor(() => expect(state.duplicate).toHaveBeenCalledOnce());
   }
 
@@ -296,7 +296,7 @@ describe("copying a Campaign (ADR-120)", () => {
     state.namingContext.mockRejectedValue(new Error("network failure"));
     renderCampaigns();
     fireEvent.click(await screen.findByText("Summer list"));
-    fireEvent.click(await screen.findByRole("button", { name: "复制推广计划" }));
+    fireEvent.click(await screen.findByRole("button", { name: "复制定邀计划" }));
     await waitFor(() => expect(state.namingContext).toHaveBeenCalledOnce());
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(state.duplicate).not.toHaveBeenCalled();
