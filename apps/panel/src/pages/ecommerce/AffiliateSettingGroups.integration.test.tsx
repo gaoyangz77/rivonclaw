@@ -173,19 +173,19 @@ describe("Affiliate setting groups in the shared section", () => {
     await screen.findByText("Post-fulfillment sales follow-up · Account setting");
 
     const create = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
-    fireEvent.click(screen.getByRole("checkbox", { name: /Enable low-sales Sample follow-up/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Follow up with creators who bring few orders/ }));
     // Enabled but incomplete: nothing to save yet.
     expect(create.disabled).toBe(true);
 
-    fireEvent.change(screen.getByLabelText("Low attributed-order threshold"), { target: { value: "3" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add checkpoint" }));
-    fireEvent.change(screen.getByLabelText("Checkpoint 1 (days after latest content)"), { target: { value: "7" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add checkpoint" }));
-    fireEvent.change(screen.getByLabelText("Checkpoint 2 (days after latest content)"), { target: { value: "8" } });
-    expect(screen.getAllByText(/Checkpoint days must be whole numbers from 1 to 88/)).toHaveLength(1);
+    fireEvent.change(screen.getByLabelText("Fewer than how many orders counts as few"), { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add a check" }));
+    fireEvent.change(screen.getByLabelText("Check 1 (day after the latest video)"), { target: { value: "7" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add a check" }));
+    fireEvent.change(screen.getByLabelText("Check 2 (day after the latest video)"), { target: { value: "8" } });
+    expect(screen.getAllByText(/A day must be a whole number from 1 to 88/)).toHaveLength(1);
     expect(create.disabled).toBe(true);
 
-    fireEvent.change(screen.getByLabelText("Checkpoint 2 (days after latest content)"), { target: { value: "14" } });
+    fireEvent.change(screen.getByLabelText("Check 2 (day after the latest video)"), { target: { value: "14" } });
     expect(create.disabled).toBe(false);
     fireEvent.click(create);
 
@@ -206,13 +206,13 @@ describe("Affiliate setting groups in the shared section", () => {
     await renderGroups();
     fireEvent.click(screen.getByRole("button", { name: /Post-fulfillment sales follow-up/ }));
     await screen.findByText("Post-fulfillment sales follow-up · Account setting");
-    fireEvent.click(screen.getByRole("checkbox", { name: /Enable low-sales Sample follow-up/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Follow up with creators who bring few orders/ }));
 
-    const add = screen.getByRole("button", { name: "Add checkpoint" }) as HTMLButtonElement;
+    const add = screen.getByRole("button", { name: "Add a check" }) as HTMLButtonElement;
     for (let count = 0; count < 3; count += 1) fireEvent.click(add);
     expect(add.disabled).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Remove checkpoint 2" }));
-    expect(screen.queryByLabelText("Checkpoint 3 (days after latest content)")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Remove check 2" }));
+    expect(screen.queryByLabelText("Check 3 (day after the latest video)")).toBeNull();
     expect(add.disabled).toBe(false);
   });
 });

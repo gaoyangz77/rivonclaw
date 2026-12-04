@@ -1,4 +1,4 @@
-/* Creator rules page (ADR-140): the link under the AI gate and the space between the page's parts. */
+/* Creator rules page (ADR-140): the link under the AI gate, and the approval block as the first thing in its pane. */
 
 .affiliate-protection-boundary-link {
   display: flex;
@@ -6,15 +6,6 @@
   padding: var(--tk-v1-space-3) var(--tk-v1-space-6);
 }
 
-.affiliate-rules-ai-switch {
-  margin-bottom: var(--tk-v1-space-8);
-}
-
-.affiliate-rules-account,
-.affiliate-rules-exceptions {
-  margin-top: var(--tk-v1-space-8);
-}
-
-.affiliate-rules-business {
-  margin-top: var(--tk-v1-space-4);
+.affiliate-rules-approvals .affiliate-team-policy-section {
+  margin-top: 0;
 }

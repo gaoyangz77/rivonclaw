@@ -10,6 +10,9 @@ import {
 } from "../../api/shops-queries.js";
 
 const store = vi.hoisted(() => ({
+  // The list rows of the groups read the shops and the account defaults.
+  shops: [] as unknown[],
+  shopSettingDefaults: null as unknown,
   affiliateWorkspace: {
     operationalSettings: null as { onboardingCompletedAt: string | null } | null,
     setAffiliateOperationalSettings: vi.fn(),
@@ -26,20 +29,18 @@ vi.mock("./components/AffiliateApprovalPolicyPanel.js", () => ({
 vi.mock("./components/AffiliateCreatorBusinessSettingsPanel.js", () => ({
   AffiliateCreatorBusinessSettingsPanel: () => <div data-testid="creator-business" />,
 }));
-// The AI switch section loads shops and defaults itself; a stub marks where it sits.
-vi.mock("./components/AffiliateAiSwitchSection.js", () => ({
-  AffiliateAiSwitchSection: () => <div data-testid="ai-switch" />,
+// The shared shell loads the shops and defaults, and its section edits a group; stubs mark which one is shown.
+vi.mock("../../components/rules/RulesLoadGate.js", () => ({
+  RulesLoadGate: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
-// The shop-exception browser loads shops and defaults; a stub marks that it was mounted.
-vi.mock("../../components/rules/SettingGroupBrowser.js", () => ({
-  SettingGroupBrowser: ({ groups }: { groups: readonly unknown[] }) => (
-    <div data-testid="group-browser">{groups.length}</div>
+vi.mock("../../components/rules/SettingGroupSection.js", () => ({
+  SettingGroupSection: ({ descriptor }: { descriptor: { id: string } }) => (
+    <div data-testid={`group-${descriptor.id}`} />
   ),
 }));
 
 import { AffiliateRulesPage } from "./AffiliateRulesPage.js";
-import { AffiliateShopExceptionSettings } from "./components/AffiliateShopExceptionSettings.js";
-import { AFFILIATE_SETTING_GROUPS } from "./affiliate-setting-groups.js";
+import { AFFILIATE_RULES_ENTRIES } from "./affiliate-rules-entries.js";
 
 const settings = (onboardingCompletedAt: string | null) => ({
   __typename: "AffiliateOperationalSettings" as const,
@@ -85,43 +86,74 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 
+const nav = () => screen.getByRole("navigation", { name: i18n.t("shopSettings.groupList.title") });
 const gate = () => document.querySelector<HTMLElement>('[data-tutorial-id="affiliate-rules-gate"]')!;
-const account = () => document.querySelector('[data-tutorial-id="affiliate-rules-account"]')!;
+const rowTitles = () =>
+  within(nav())
+    .getAllByRole("button")
+    .map((row) => row.querySelector("strong, span")?.textContent);
 
 describe("Creator rules page", () => {
-  it("puts the AI switch at the very top, above the setup gate and the account-wide rules", () => {
-    renderRules();
-    const aiSwitch = screen.getByTestId("ai-switch");
-    expect(aiSwitch.compareDocumentPosition(gate()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(aiSwitch.compareDocumentPosition(account()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // The switch is not one of the detail settings in the exception list.
-    expect(screen.getByTestId("group-browser").textContent).toBe("4");
-  });
-
-  it("holds the AI gate first, then the account-wide rules, then the shop exception settings", () => {
+  it("is a header over one list: the switch, the four settings, then the account-only rules under their label", () => {
     renderRules();
 
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
       i18n.t("ecommerce.affiliateRules.title"),
     );
-    expect(gate()).toBeTruthy();
-    expect(account()).toBeTruthy();
-    expect(gate().compareDocumentPosition(account()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(
-      screen.getByRole("heading", { name: i18n.t("ecommerce.affiliateRules.accountRulesTitle") }),
-    ).toBeTruthy();
-    for (const id of ["lookback", "approval-policies", "creator-business"]) {
-      expect(account().contains(screen.getByTestId(id)), id).toBe(true);
+    expect(rowTitles()).toEqual([
+      "AI Affiliate",
+      "Creator business prompt",
+      "Sample review standard",
+      "Daily outreach limit",
+      "Post-fulfillment sales follow-up",
+      "Approvals",
+      "BD team rules",
+      "Message range",
+    ]);
+    expect(AFFILIATE_RULES_ENTRIES.map((entry) => entry.accountOnly ?? false)).toEqual([
+      false, false, false, false, false, true, true, true,
+    ]);
+    const labels = [...nav().querySelectorAll(".tk-v1-selectable-list-label")].map((label) => label.textContent);
+    expect(labels).toEqual([i18n.t("shopSettings.accountOnly.listLabel")]);
+    // The label sits between the fifth and the sixth row.
+    const label = nav().querySelector(".tk-v1-selectable-list-label")!;
+    const rows = within(nav()).getAllByRole("button");
+    expect(rows[4]!.compareDocumentPosition(label) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(label.compareDocumentPosition(rows[5]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Nothing is stacked outside the browser, below the header.
+    expect(document.querySelector('[data-tutorial-id="affiliate-rules-header"]')).toBeTruthy();
+    expect(screen.getAllByRole("heading", { level: 2 }).every((heading) => !nav().contains(heading))).toBe(true);
+  });
+
+  it("shows the selected entry's section in the detail pane", () => {
+    renderRules();
+    expect(screen.getByTestId("group-affiliateAiEnabled")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Sample review standard/ }));
+    expect(screen.getByTestId("group-affiliateDecisionThresholds")).toBeTruthy();
+    expect(screen.queryByTestId("group-affiliateAiEnabled")).toBeNull();
+
+    for (const [title, id] of [
+      ["Approvals", "approval-policies"],
+      ["BD team rules", "creator-business"],
+      ["Message range", "lookback"],
+    ] as const) {
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(title) }));
+      expect(screen.getByTestId(id), title).toBeTruthy();
+      expect(screen.queryByTestId("group-affiliateDecisionThresholds")).toBeNull();
     }
-    // The last section is the shared shell with the four registered Affiliate groups.
-    expect(AFFILIATE_SETTING_GROUPS).toHaveLength(4);
-    expect(screen.getByTestId("group-browser").textContent).toBe("4");
-    const exceptions = document.querySelector('[data-tutorial-id="affiliate-rules-exceptions"]')!;
-    expect(exceptions).toBeTruthy();
-    expect(account().compareDocumentPosition(exceptions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(
-      screen.getByRole("heading", { name: i18n.t("ecommerce.affiliateRules.shopExceptionsTitle") }),
-    ).toBeTruthy();
+  });
+
+  it("keeps the set-up gate above the AI switch in the switch's own pane", () => {
+    renderRules();
+    const aiSwitch = screen.getByTestId("group-affiliateAiEnabled");
+    expect(gate()).toBeTruthy();
+    expect(gate().compareDocumentPosition(aiSwitch) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(aiSwitch.closest('[data-tutorial-id="affiliate-rules-ai-switch"]')).toBeTruthy();
+
+    // The gate belongs to that entry: another entry shows none.
+    fireEvent.click(screen.getByRole("button", { name: /Daily outreach limit/ }));
+    expect(gate()).toBeNull();
   });
 
   it("keeps the setup gate as it was: confirm the protected list, then enable the AI", async () => {
@@ -172,26 +204,5 @@ describe("Creator rules page", () => {
     );
     window.removeEventListener("rivonclaw:open-route", record);
     expect(opened).toEqual([{ path: "/commerce/affiliate/creators", view: { view: "protections" } }]);
-  });
-});
-
-describe("shop exception settings section", () => {
-  const registration = {
-    group: "AFFILIATE_BUSINESS_PROMPT" as never,
-    ListItem: () => null,
-    Section: () => null,
-  };
-
-  it("renders nothing without registered groups", () => {
-    const { container } = render(<AffiliateShopExceptionSettings groups={[]} />);
-    expect(container.innerHTML).toBe("");
-  });
-
-  it("shows the shared shell under its own heading as soon as a group is registered", () => {
-    render(<AffiliateShopExceptionSettings groups={[registration]} />);
-    expect(
-      screen.getByRole("heading", { name: i18n.t("ecommerce.affiliateRules.shopExceptionsTitle") }),
-    ).toBeTruthy();
-    expect(screen.getByTestId("group-browser").textContent).toBe("1");
   });
 });

@@ -1,16 +1,14 @@
 import { useTranslation } from "react-i18next";
-import { AffiliateAccountRulesSection } from "./components/AffiliateAccountRulesSection.js";
-import { AffiliateAiSwitchSection } from "./components/AffiliateAiSwitchSection.js";
-import { AffiliateAiEnablementGate } from "./components/AffiliateAiEnablementGate.js";
-import { AffiliateShopExceptionSettings } from "./components/AffiliateShopExceptionSettings.js";
+import { SettingGroupBrowser } from "../../components/rules/SettingGroupBrowser.js";
 import { AffiliatePageFrame, AffiliatePageHeader } from "./components/AffiliateUi.js";
 import "./components/AffiliateUi.css";
-import { AFFILIATE_SETTING_GROUPS } from "./affiliate-setting-groups.js";
+import { AFFILIATE_RULES_ENTRIES } from "./affiliate-rules-entries.js";
 import "./AffiliateRulesPage.css";
 
 /**
- * Creator rules (ADR-140): what the Affiliate AI may do. Top to bottom: the AI Affiliate switch
- * (ADR-141), whether the AI is set up, the rules that hold for the whole account, and the settings a shop may except.
+ * Creator rules (ADR-140): what the Affiliate AI may do. A header over the shared setting-group
+ * browser, as Customer Service rules are: the AI Affiliate switch (ADR-141) and the settings a
+ * shop may except, then the rules that hold for the whole account.
  */
 export function AffiliateRulesPage() {
   const { t } = useTranslation();
@@ -21,12 +19,7 @@ export function AffiliateRulesPage() {
         title={t("ecommerce.affiliateRules.title")}
         subtitle={t("ecommerce.affiliateRules.subtitle")}
       />
-      <div className="affiliate-rules-ai-switch">
-        <AffiliateAiSwitchSection />
-      </div>
-      <AffiliateAiEnablementGate />
-      <AffiliateAccountRulesSection />
-      <AffiliateShopExceptionSettings groups={AFFILIATE_SETTING_GROUPS} />
+      <SettingGroupBrowser groups={AFFILIATE_RULES_ENTRIES} />
     </AffiliatePageFrame>
   );
 }

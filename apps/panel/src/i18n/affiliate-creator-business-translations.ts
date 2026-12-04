@@ -15,7 +15,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             CAMPAIGN_FIRST_TOUCH: { label: "First outreach of an invitation", hint: "When an invitation task contacts the Creator for the first time" },
             PLATFORM_ACTION: { label: "Platform action", hint: "When a platform action such as an approval is performed on the Creator in the system" },
           },
-          title: "Creator business rules",
+          title: "BD team rules",
           description:
             "These rules apply to all shops of this seller account and are off by default.",
           autoClaim: "Auto-claim when a new Creator's sample application is approved",
@@ -99,7 +99,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             CAMPAIGN_FIRST_TOUCH: { label: "邀约首次触达", hint: "邀约任务第一次联系达人时" },
             PLATFORM_ACTION: { label: "平台操作", hint: "在系统里对达人执行审批等平台操作时" },
           },
-          title: "达人业务配置",
+          title: "BD 团队规则",
           description: "以下规则对本卖家账号下的所有店铺生效，默认均为关闭。",
           autoClaim: "新达人申样通过时自动申领",
           autoClaimHint:
@@ -177,7 +177,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             CAMPAIGN_FIRST_TOUCH: { label: "Erste Kontaktaufnahme einer Einladung", hint: "Wenn eine Einladungsaufgabe den Creator zum ersten Mal kontaktiert" },
             PLATFORM_ACTION: { label: "Plattformaktion", hint: "Wenn im System eine Plattformaktion wie eine Genehmigung für den Creator ausgeführt wird" },
           },
-          title: "Creator-Geschäftsregeln",
+          title: "BD-Team-Regeln",
           description:
             "Diese Regeln gelten für alle Shops dieses Verkäuferkontos und sind standardmäßig deaktiviert.",
           autoClaim:
@@ -264,7 +264,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             CAMPAIGN_FIRST_TOUCH: { label: "Primer contacto de una invitación", hint: "Cuando una tarea de invitación contacta al creador por primera vez" },
             PLATFORM_ACTION: { label: "Acción de la plataforma", hint: "Cuando se realiza en el sistema una acción de la plataforma, como una aprobación, sobre el creador" },
           },
-          title: "Reglas de negocio de creadores",
+          title: "Reglas del equipo de BD",
           description:
             "Estas reglas se aplican a todas las tiendas de esta cuenta de vendedor y están desactivadas de forma predeterminada.",
           autoClaim:
@@ -351,7 +351,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             CAMPAIGN_FIRST_TOUCH: { label: "Premier contact d’une invitation", hint: "Lorsqu’une tâche d’invitation contacte le créateur pour la première fois" },
             PLATFORM_ACTION: { label: "Action de la plateforme", hint: "Lorsqu’une action de la plateforme, comme une approbation, est effectuée sur le créateur dans le système" },
           },
-          title: "Règles métier créateurs",
+          title: "Règles de l'équipe BD",
           description:
             "Ces règles s’appliquent à toutes les boutiques de ce compte vendeur et sont désactivées par défaut.",
           autoClaim:
@@ -438,7 +438,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             CAMPAIGN_FIRST_TOUCH: { label: "Kontak pertama undangan", hint: "Saat tugas undangan menghubungi kreator untuk pertama kali" },
             PLATFORM_ACTION: { label: "Aksi platform", hint: "Saat aksi platform seperti persetujuan dilakukan pada kreator di dalam sistem" },
           },
-          title: "Aturan bisnis kreator",
+          title: "Aturan tim BD",
           description:
             "Aturan ini berlaku untuk semua toko di akun penjual ini dan nonaktif secara default.",
           autoClaim: "Klaim otomatis saat permintaan sampel kreator baru disetujui",
@@ -523,7 +523,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             CAMPAIGN_FIRST_TOUCH: { label: "Primo contatto di un invito", hint: "Quando un’attività di invito contatta il creator per la prima volta" },
             PLATFORM_ACTION: { label: "Azione della piattaforma", hint: "Quando nel sistema viene eseguita sul creator un’azione della piattaforma, come un’approvazione" },
           },
-          title: "Regole business creator",
+          title: "Regole del team BD",
           description:
             "Queste regole valgono per tutti i negozi di questo account venditore e sono disattivate per impostazione predefinita.",
           autoClaim:
@@ -610,7 +610,7 @@ export const AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS = {
             CAMPAIGN_FIRST_TOUCH: { label: "การติดต่อครั้งแรกจากคำเชิญ", hint: "เมื่องานคำเชิญติดต่อครีเอเตอร์เป็นครั้งแรก" },
             PLATFORM_ACTION: { label: "การดำเนินการของแพลตฟอร์ม", hint: "เมื่อมีการดำเนินการของแพลตฟอร์ม เช่น การอนุมัติ กับครีเอเตอร์ในระบบ" },
           },
-          title: "กฎธุรกิจครีเอเตอร์",
+          title: "กฎทีม BD",
           description: "กฎเหล่านี้ใช้กับทุกร้านค้าของบัญชีผู้ขายนี้ และปิดอยู่ตามค่าเริ่มต้น",
           autoClaim: "รับครีเอเตอร์ใหม่อัตโนมัติเมื่ออนุมัติคำขอตัวอย่าง",
           autoClaimHint:

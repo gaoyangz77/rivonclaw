@@ -47,7 +47,7 @@ describe("Affiliate setting group translations", () => {
     expect(zh("shopSettings.groups.affiliateDecisionThresholds.cardHint")).toContain("预期销量低于多少不建议寄样");
     expect(zh("shopSettings.groups.affiliateDailyOutreachLimit.cardHint")).toContain("每个店铺每天最多主动联系多少达人");
     expect(zh("shopSettings.groups.affiliateSamplePerformanceFollowUp.cardHint")).toContain(
-      "达人收到样品后多久跟进、出单少于多少算低",
+      "达人发布作品后出单少时，AI 在第几天跟进、少于多少单算少",
     );
     expect(zh("shopSettings.groups.affiliateBusinessPrompt.cardTitle")).toContain("账号设置");
   });
@@ -56,11 +56,17 @@ describe("Affiliate setting group translations", () => {
     const zh = i18n.getFixedT("zh");
     expect(zh("shopSettings.groups.affiliateAiEnabled.title")).toBe("AI 达人");
     expect(zh("shopSettings.groups.affiliateAiEnabled.cardHint")).toBe(
-      "关掉后 AI 不再处理达人业务；达人数据照常同步，两个工作台照常可用。开着时，受保护的达人和分配给人工 BD 的达人，AI 也不会联系。",
+      "开着时，AI 自动回复达人消息、审核样品申请，并按规则跟进合作。受保护的达人和分配给人工 BD 的达人，AI 不会联系。",
+    );
+    expect(zh("shopSettings.groups.affiliateAiEnabled.editorNote")).toBe(
+      "不管开不开：达人数据照常同步，工作台一直可用，人可以随时自己处理；定邀计划的建联不受这个开关影响。",
     );
     expect(zh("shopSettings.groups.affiliateAiEnabled.turnOff.title")).toBe("关闭 AI 达人？");
     expect(zh("shopSettings.groups.affiliateAiEnabled.turnOff.message")).toBe(
-      "关闭后 AI 不再处理这些店铺的达人业务；达人数据照常同步，两个工作台照常可用。",
+      "关闭后，AI 不再回复这些店铺的达人消息，也不再审核样品申请。达人数据照常同步，工作台照常可用，定邀计划照常建联。",
+    );
+    expect(zh("shopSettings.groups.affiliateAiEnabled.turnOff.messageShop")).toBe(
+      "关闭后，AI 不再回复这家店铺的达人消息，也不再审核样品申请。达人数据照常同步，工作台照常可用，定邀计划照常建联。",
     );
   });
 });

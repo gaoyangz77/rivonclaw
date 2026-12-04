@@ -23,7 +23,18 @@ vi.mock("../../lib/my-device-id.js", async (importOriginal) => ({
 
 import { entityStore } from "../../store/entity-store.js";
 import i18n from "../../i18n/index.js";
-import { AffiliateAiSwitchSection } from "./components/AffiliateAiSwitchSection.js";
+import { RulesLoadGate } from "../../components/rules/RulesLoadGate.js";
+import { AFFILIATE_AI_ENABLED_REGISTRATION } from "./affiliate-setting-groups.js";
+
+/** The switch's own entry, as the Creator rules page lists it, without the set-up gate above it. */
+function AffiliateAiSwitchSection() {
+  const { Section } = AFFILIATE_AI_ENABLED_REGISTRATION;
+  return (
+    <RulesLoadGate>
+      <Section />
+    </RulesLoadGate>
+  );
+}
 
 const STAMP = { revision: 1, updatedAt: "2026-12-03T08:00:00.000Z" };
 
@@ -82,7 +93,7 @@ describe("the AI Affiliate switch section", () => {
   it("loads the shops itself and explains what the switch does and does not touch", async () => {
     render(<AffiliateAiSwitchSection />);
     await screen.findByText("AI Affiliate · Account setting");
-    expect(screen.getByText(/creator data keeps syncing and both workbenches stay available/)).toBeTruthy();
+    expect(screen.getByText(/Either way: creator data keeps syncing, the workbench stays available/)).toBeTruthy();
   });
 
   it("saves it on at once and asks first before saving it off", async () => {

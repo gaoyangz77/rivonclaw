@@ -13,15 +13,16 @@ import type { SettingGroupRegistration } from "./setting-group-registration.js";
 /**
  * The part of a rules page that works on shop settings (ADR-139, ADR-140): the registered setting
  * groups listed on the left, the selected one on the right, with the shops and defaults they need
- * loaded first. Settings that exist only per shop are listed below the groups under their own
- * label. A rules page of any agent differs only in the entries it registers and in what else
+ * loaded first. Settings that hold for the whole account without shop exceptions, and settings
+ * that exist only per shop, are listed below the groups, each under its own label. A rules page of any agent differs only in the entries it registers and in what else
  * it shows around this.
  */
 export function SettingGroupBrowser({ groups }: { groups: readonly SettingGroupRegistration[] }) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState(groups[0]?.group);
   const current = groups.find((entry) => entry.group === selected) ?? groups[0];
-  const accountGroups = groups.filter((entry) => !entry.perShop);
+  const accountGroups = groups.filter((entry) => !entry.perShop && !entry.accountOnly);
+  const accountOnlyEntries = groups.filter((entry) => entry.accountOnly);
   const perShopEntries = groups.filter((entry) => entry.perShop);
 
   function list(entries: readonly SettingGroupRegistration[]) {
@@ -34,6 +35,17 @@ export function SettingGroupBrowser({ groups }: { groups: readonly SettingGroupR
     );
   }
 
+  /** A list of entries under its own label, or nothing when there are none. */
+  function labelled(labelKey: string, entries: readonly SettingGroupRegistration[]) {
+    if (entries.length === 0) return null;
+    return (
+      <>
+        <TkSelectableListLabel>{t(labelKey)}</TkSelectableListLabel>
+        {list(entries)}
+      </>
+    );
+  }
+
   return (
     <RulesLoadGate>
       <TkMasterDetail
@@ -41,12 +53,8 @@ export function SettingGroupBrowser({ groups }: { groups: readonly SettingGroupR
           <TkPanel padding="none" role="navigation" aria-label={t("shopSettings.groupList.title")}>
             <TkPanelBody>
               {list(accountGroups)}
-              {perShopEntries.length > 0 && (
-                <>
-                  <TkSelectableListLabel>{t("shopSettings.perShop.listLabel")}</TkSelectableListLabel>
-                  {list(perShopEntries)}
-                </>
-              )}
+              {labelled("shopSettings.accountOnly.listLabel", accountOnlyEntries)}
+              {labelled("shopSettings.perShop.listLabel", perShopEntries)}
             </TkPanelBody>
           </TkPanel>
         }
