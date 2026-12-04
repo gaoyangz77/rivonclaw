@@ -68,12 +68,17 @@ async function query<T>(document: Parameters<ReturnType<typeof getClient>["query
   return result.data as T;
 }
 
-/** A workspace file read; the Backend's NOT_FOUND becomes {@link WorkspaceFileUnavailableError}. */
+/**
+ * A workspace file read. The Backend's NOT_FOUND becomes {@link WorkspaceFileUnavailableError}, and so
+ * does BAD_USER_INPUT: the only input is the path, and a path the Backend refuses (for example a link
+ * the AI wrote that points outside the workspace) names no file the person can get.
+ */
 async function queryWorkspaceFile<T>(document: Parameters<typeof query>[0], path: string): Promise<T> {
   try {
     return await query<T>(document, { path });
   } catch (error) {
-    if (graphQLErrorCode(error) === "NOT_FOUND") throw new WorkspaceFileUnavailableError(path);
+    const code = graphQLErrorCode(error);
+    if (code === "NOT_FOUND" || code === "BAD_USER_INPUT") throw new WorkspaceFileUnavailableError(path);
     throw error;
   }
 }
