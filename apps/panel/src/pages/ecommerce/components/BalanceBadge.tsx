@@ -43,7 +43,8 @@ export const BalanceBadge = observer(function BalanceBadge({
   const entitlement =
     entityStore.billingOverview?.shops.find((item) => item.shopId === shop.id)?.customerService ??
     null;
-  if (!entitlement) return null;
+  // The plan state is not loaded yet (or the host has none): the AI state is still known.
+  if (!entitlement) return <ShopAiStateBadge kind="customerService" enabled />;
 
   // A browser has no device: the backend runner is the only place a service runs.
   const servedByCloud =

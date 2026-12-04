@@ -61,6 +61,7 @@ import { MESSAGE_EMOJI_TRANSLATIONS } from "../message-emoji-translations.js";
 import { MESSAGE_ATTACHMENT_TRANSLATIONS } from "../message-attachment-translations.js";
 import { MESSAGE_TRANSLATION_TRANSLATIONS } from "../message-translation-translations.js";
 import { SIDEBAR_COUNT_TRANSLATIONS } from "../sidebar-count-translations.js";
+import { COMMON_GAP_TRANSLATIONS } from "../common-gap-translations.js";
 
 export function applyPreTimelineOverlays(
   code: SupportedLanguageCode,
@@ -169,5 +170,6 @@ export function applyResourceOverlays(
     MESSAGE_ATTACHMENT_TRANSLATIONS[code],
     MESSAGE_TRANSLATION_TRANSLATIONS[code],
     SIDEBAR_COUNT_TRANSLATIONS[code],
+    COMMON_GAP_TRANSLATIONS[code],
   );
 }
