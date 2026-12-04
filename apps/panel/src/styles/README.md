@@ -43,3 +43,19 @@ cycles are rejected, and every CSS file must be reachable from a real applicatio
 with the selector-usage check, this catches both abandoned rules and migration files that exist on
 disk but are no longer loaded. The size ceiling only prevents another monolith; normal component
 stylesheets should remain much smaller.
+
+## Feature stylesheets are layout-only
+
+Rule `feature-css-layout-only` (in `scripts/check-panel-architecture.mjs`, run by `pnpm lint`)
+allows a feature or component stylesheet to place things (display, flex/grid, gap, margin,
+padding, sizing, position, z-index, overflow, container queries) but not to paint them: colour,
+background, border, radius, shadow, outline, font, text styling, opacity, cursor, transition and
+animation are violations. A visual pattern belongs in the design system. Custom properties may
+carry layout values only (lengths, `auto`, `--tk-v1-space-*`-style tokens).
+
+Out of scope: `components/design-system/`, `styles/`, `theme-*.css` and any file whose name
+contains `legacy`. Existing violations are recorded per file in
+`scripts/panel-feature-css-baseline.json` and may only go down: a file not in the baseline must
+have zero, a file above its baseline fails, and a file below it fails until you run
+`node scripts/check-panel-architecture.mjs --update-css-baseline` (it refuses to raise anything;
+`--css-report` prints current counts). Commit the updated baseline with your change.
