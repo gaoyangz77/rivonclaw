@@ -167,6 +167,8 @@ export const Layout = observer(function Layout({
   });
 
   const currentRoute = ROUTES.find((route) => route.path === currentPath);
+  // A route kept only for an older address stands for its sidebar entry.
+  const currentNavPath = currentRoute?.navAliasOf ?? currentPath;
   const currentPageLabel = currentRoute?.navLabelKey
     ? t(currentRoute.navLabelKey)
     : t("common.brandName");
@@ -255,7 +257,7 @@ export const Layout = observer(function Layout({
             </h2>
             <TkHierarchicalNav
               items={navigationItems}
-              value={currentPath}
+              value={currentNavPath}
               onChange={handleNavigationSelect}
               label={t("nav.mainNavigation")}
               collapsed={collapsed}
@@ -264,7 +266,7 @@ export const Layout = observer(function Layout({
             {bottomNavigationItems.length > 0 && (
               <TkHierarchicalNav
                 items={bottomNavigationItems}
-                value={currentPath}
+                value={currentNavPath}
                 onChange={handleNavigationSelect}
                 label={t("nav.pinnedNavigation")}
                 collapsed={collapsed}

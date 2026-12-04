@@ -6,7 +6,7 @@ import type { AffiliateAnalyticsShop } from "./affiliate-analytics-scope.js";
 import { AffiliateExploreTab } from "./components/AffiliateExploreTab.js";
 import { AffiliateDetailsTab } from "./components/AffiliateDetailsTab.js";
 import { AffiliateOverviewTab } from "./components/AffiliateOverviewTab.js";
-import { AffiliatePageFrame, AffiliatePageHeader } from "./components/AffiliateUi.js";
+import { AffiliatePageFrame } from "./components/AffiliateUi.js";
 import { TkPanel, TkTabs } from "../../components/design-system/index.js";
 import "./AffiliateAnalyticsPage.css";
 import "./components/AffiliateUi.css";
@@ -54,13 +54,6 @@ export function AffiliateAnalyticsPage() {
 
   return (
     <AffiliatePageFrame className="affiliate-analytics-page">
-      <AffiliatePageHeader
-        className="affiliate-analytics-hero"
-        data-tutorial-id="affiliate-analytics-header"
-        eyebrow={t("ecommerce.affiliateAnalytics.eyebrow")}
-        title={t("ecommerce.affiliateAnalytics.title")}
-        subtitle={t("ecommerce.affiliateAnalytics.subtitle")}
-      />
       <TkTabs
         items={[
           ...(detailsOnly

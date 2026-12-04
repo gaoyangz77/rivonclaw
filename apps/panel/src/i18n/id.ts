@@ -124,7 +124,7 @@ export default {
     customerService: "Layanan Pelanggan",
     customerServiceConversations: "Percakapan",
     customerServicePerformance: "Performa",
-    customerServiceExperiments: "Eksperimen",
+    customerServiceExperiments: "Eksperimen pengingat pembayaran",
     affiliateManagement: "Kreator",
     affiliateIntelligence: "Intelijen Afiliasi",
     affiliateNeedsAttention: "Ruang kerja",

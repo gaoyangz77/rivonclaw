@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { Layout } from "./layout/Layout.js";
-import { ROUTE_MAP, isRouteAvailableOnHost, isRoutableOnHost } from "./routes.js";
+import { ROUTE_MAP, isRouteAvailableOnHost, isRoutableOnHost, shownPagePath } from "./routes.js";
 import { WhatsNewModal } from "./components/modals/WhatsNewModal.js";
 import { TelemetryConsentModal } from "./components/modals/TelemetryConsentModal.js";
 import {
@@ -59,8 +59,9 @@ function resolveRoute(pathname: string): string {
   return isRoutableOnHost(pathname) ? pathname : "/";
 }
 
-function pageNameFromRoute(path: string): string {
-  return ROUTE_MAP.get(path)?.pageKey ?? "chat";
+/** The telemetry name of the page a tab shows: for a data page, the former page its tab replaced. */
+function pageNameFromRoute(path: string, view: Readonly<Record<string, string>> = {}): string {
+  return ROUTE_MAP.get(shownPagePath(path, view))?.pageKey ?? "chat";
 }
 
 const WELCOME_PAGE_COMPLETED_KEY = "welcome_page_completed";
@@ -167,6 +168,9 @@ export const App = observer(function App() {
     ROUTE_MAP.get(window.location.pathname)?.authRequired ? window.location.pathname : null,
   );
 
+  const tabViewOf = (path: string) =>
+    workspaceControllerRef.current.workspace.tabs.find((tab) => tab.path === path)?.view;
+
   const navigate = useCallback(
     (path: string, view?: Record<string, string>) => {
       const route = resolveRoute(path);
@@ -180,7 +184,9 @@ export const App = observer(function App() {
       } else if (result === "forbidden" && ROUTE_MAP.get(route)?.authRequired && !currentUserId) {
         getHost().auth.startSignIn(route);
       } else if (result === "opened") {
-        trackEvent("panel.page_viewed", { page: pageNameFromRoute(route) });
+        trackEvent("panel.page_viewed", {
+          page: pageNameFromRoute(route, view ?? tabViewOf(route)),
+        });
       }
     },
     [
@@ -482,7 +488,7 @@ export const App = observer(function App() {
   // Track initial page view when main app mounts (not during the welcome page)
   useEffect(() => {
     if (workspaceController.ready) {
-      trackEvent("panel.page_viewed", { page: pageNameFromRoute(currentPath) });
+      trackEvent("panel.page_viewed", { page: pageNameFromRoute(currentPath, activeTab.view) });
     }
   }, [workspaceController.ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -592,7 +598,13 @@ export const App = observer(function App() {
   );
 
   const setTabView = useCallback((id: string, view: Record<string, string>) => {
-    workspaceControllerRef.current.setTabView(id, view);
+    const controller = workspaceControllerRef.current;
+    const tab = controller.workspace.tabs.find((candidate) => candidate.id === id);
+    controller.setTabView(id, view);
+    // Switching to another tab of a data page is opening another former page: count it as one.
+    if (!tab || id !== controller.workspace.activeTabId) return;
+    const page = pageNameFromRoute(tab.path, view);
+    if (page !== pageNameFromRoute(tab.path, tab.view)) trackEvent("panel.page_viewed", { page });
   }, []);
 
   const handleActivateTab = useCallback((id: string) => {
@@ -600,7 +612,9 @@ export const App = observer(function App() {
     const controller = workspaceControllerRef.current;
     controller.activateTab(id);
     const route = controller.workspace.tabs.find((tab) => tab.id === id);
-    if (route) trackEvent("panel.page_viewed", { page: pageNameFromRoute(route.path) });
+    if (route) {
+      trackEvent("panel.page_viewed", { page: pageNameFromRoute(route.path, route.view) });
+    }
   }, []);
 
   const handleReorderTab = useCallback((id: string, index: number) => {
@@ -672,7 +686,7 @@ export const App = observer(function App() {
 
   return (
     <TutorialProvider
-      currentPath={currentPath}
+      currentPath={shownPagePath(currentPath, activeTab.view)}
       activeTabId={workspace.activeTabId}
       workspaceTabsEnabled={workspaceTabsEnabled}
     >
@@ -775,7 +789,7 @@ export const App = observer(function App() {
             setPendingLegacyPath(null);
             if (path) {
               workspaceController.openRoute(path);
-              trackEvent("panel.page_viewed", { page: pageNameFromRoute(path) });
+              trackEvent("panel.page_viewed", { page: pageNameFromRoute(path, tabViewOf(path)) });
             }
           }}
           onCancel={() => setPendingLegacyPath(null)}

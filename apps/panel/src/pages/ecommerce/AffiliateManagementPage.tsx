@@ -967,6 +967,30 @@ export function AffiliateManagementPage() {
   return <AffiliateCreatorsPage />;
 }
 
+/** Reloads the model insights. Sits in the header of the Affiliate data page while the Intelligence tab shows. */
+export const AffiliateIntelligenceRefreshButton = observer(function AffiliateIntelligenceRefreshButton() {
+  const { t } = useTranslation();
+  const entityStore = useEntityStore();
+  return (
+    <AffiliateToolbar className="affiliate-intelligence-controls">
+      <button
+        className="btn btn-secondary affiliate-intelligence-refresh"
+        type="button"
+        data-tutorial-id="affiliate-intelligence-refresh"
+        onClick={() => entityStore.fetchAffiliateMlInsights().catch(() => {})}
+        disabled={entityStore.affiliateMlInsightsLoading}
+      >
+        <RefreshIcon />
+        <span>
+          {entityStore.affiliateMlInsightsLoading
+            ? t("common.loading")
+            : t("ecommerce.affiliateWorkspace.intelligenceRefresh")}
+        </span>
+      </button>
+    </AffiliateToolbar>
+  );
+});
+
 export const AffiliateIntelligencePage = observer(function AffiliateIntelligencePage() {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
@@ -1073,32 +1097,6 @@ export const AffiliateIntelligencePage = observer(function AffiliateIntelligence
 
   return (
     <AffiliatePageFrame className="affiliate-workbench affiliate-intelligence-page">
-      <AffiliatePageHeader
-        className="affiliate-intelligence-hero"
-        data-tutorial-id="affiliate-intelligence-header"
-        eyebrow={t("ecommerce.affiliateWorkspace.intelligenceKicker")}
-        title={t("ecommerce.affiliateWorkspace.mlInsightsTitle")}
-        subtitle={t("ecommerce.affiliateWorkspace.mlInsightsHint")}
-        actions={
-          <AffiliateToolbar className="affiliate-intelligence-controls">
-            <button
-              className="btn btn-secondary affiliate-intelligence-refresh"
-              type="button"
-              data-tutorial-id="affiliate-intelligence-refresh"
-              onClick={() => entityStore.fetchAffiliateMlInsights().catch(() => {})}
-              disabled={entityStore.affiliateMlInsightsLoading}
-            >
-              <RefreshIcon />
-              <span>
-                {entityStore.affiliateMlInsightsLoading
-                  ? t("common.loading")
-                  : t("ecommerce.affiliateWorkspace.intelligenceRefresh")}
-              </span>
-            </button>
-          </AffiliateToolbar>
-        }
-      />
-
       <AffiliateMlInsightsPanel
         loading={entityStore.affiliateMlInsightsLoading}
         subjects={insightSubjects}

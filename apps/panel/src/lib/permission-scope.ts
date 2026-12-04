@@ -13,6 +13,15 @@ export const AFFILIATE_SUPERVISOR_SCOPES: readonly GQL.PermissionScope[] = [
   GQL.PermissionScope.Affiliate,
 ];
 
+/**
+ * Affiliate pages that make up the business developer workspace (ADR 085):
+ * open to full Affiliate control and to AFFILIATE_BUSINESS_DEVELOPER alike.
+ */
+export const AFFILIATE_WORKSPACE_SCOPES: readonly GQL.PermissionScope[] = [
+  GQL.PermissionScope.Affiliate,
+  GQL.PermissionScope.AffiliateBusinessDeveloper,
+];
+
 export interface ScopedRoute {
   /**
    * Scopes that each unlock this route: holding ANY one of them is enough.

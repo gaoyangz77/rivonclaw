@@ -27,7 +27,6 @@ import panelI18n from "../../i18n/index.js";
 import { formatLocalizedTime } from "../../lib/format-datetime.js";
 import {
   TkPageFrame,
-  TkPageHeader,
   TkIconButton,
   TkPanel,
   TkPanelHeader,
@@ -359,11 +358,6 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
 
   return (
     <TkPageFrame className="cs-performance-page">
-      <TkPageHeader
-        data-tutorial-id="cs-performance-header"
-        title={t("ecommerce.customerServicePerformance.title")}
-        description={t("ecommerce.customerServicePerformance.subtitle")}
-      />
       <TkTabs
         label={t("ecommerce.customerServicePerformance.tabs.label")}
         value={activeTab}
