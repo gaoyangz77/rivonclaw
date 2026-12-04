@@ -602,6 +602,15 @@ import-only cascade manifests. Design System contracts are owned by the responsi
 `pnpm css:check` rejects CSS rules with no live caller, and the architecture guard prevents either
 manifest or a new monolithic stylesheet from accumulating declarations.
 
+### Feature stylesheets are layout-only
+
+A feature stylesheet may position and size (display, flex/grid, gap, margin, padding, sizing,
+position, overflow, container queries); it may not declare colour, background, border, radius,
+shadow, font, text styling, opacity, cursor or motion. Needing one means a component contract is
+missing: add or extend it here (with README section, test and demo entry) and compose it. The
+rule `feature-css-layout-only` enforces this in `pnpm lint` with a decreasing baseline; see
+`apps/panel/src/styles/README.md`.
+
 ### Prohibited in migrated product code
 
 - raw hex, RGB, shadow, radius, duration, or z-index values;

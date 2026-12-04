@@ -28,16 +28,30 @@
  *  19. control-boundary       — Legacy focus bridges cannot override Design System controls
  *  20. scroll-axis-contract   — Horizontal navigation declares and suppresses vertical overflow
  *  21. workspace-url-contract — Pages delegate URL navigation to the workspace controller
+ *  22. feature-css-layout-only — Feature stylesheets declare layout only (ratcheted baseline)
  *
  * Exit 0 = PASS
  * Exit 1 = FAIL
  */
 
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const SRC_ROOT = join(ROOT, "apps", "panel", "src");
+
+// Test hooks: the rule's own tests point the script at a fixture tree and baseline.
+const cliValue = (flag) => {
+  const index = process.argv.indexOf(flag);
+  return index === -1 ? undefined : process.argv[index + 1];
+};
+const SRC_ROOT = cliValue("--src-root")
+  ? resolve(cliValue("--src-root"))
+  : join(ROOT, "apps", "panel", "src");
+const CSS_BASELINE_PATH = cliValue("--css-baseline")
+  ? resolve(cliValue("--css-baseline"))
+  : join(import.meta.dirname, "panel-feature-css-baseline.json");
+const UPDATE_CSS_BASELINE = process.argv.includes("--update-css-baseline");
+const REPORT_CSS = process.argv.includes("--css-report");
 const PAGES_DIR = join(SRC_ROOT, "pages");
 
 const SOURCE_EXTENSIONS = new Set([".ts", ".tsx"]);
@@ -623,6 +637,237 @@ for (const filePath of walkFilesByExtension(SRC_ROOT, ".css")) {
       }
     }
   }
+}
+
+// Rule 22: feature-css-layout-only — a feature stylesheet may place things, not paint them.
+//
+// Principle: a visual pattern (colour, surface, border, radius, shadow, type, motion) belongs in
+// the design system, where it has one definition, a contract, a test and a demo entry. A feature
+// stylesheet that declares one is a page-local clone of a missing component. Add or extend the
+// component (apps/panel/src/components/design-system/README.md, "Feature stylesheets are
+// layout-only") and compose it; do not restyle in the feature.
+//
+// Scope: every .css under apps/panel/src EXCEPT
+//   - components/design-system/   (the owner of visual contracts)
+//   - styles/                      (global layers: foundation and the legacy-* bridges)
+//   - theme-*.css                  (per-theme brand tokens, in src/ root)
+//   - any file whose name contains "legacy" (case-insensitive): the compatibility bridges named
+//     in styles/README.md ("files containing `Legacy`"), which are policy-frozen separately.
+//
+// Ratchet: existing violations are recorded per stylesheet in panel-feature-css-baseline.json.
+// A stylesheet absent from the baseline must have zero. A count above the baseline fails; a count
+// below it also fails, so the baseline always equals reality and a reduction cannot be silently
+// spent later. `--update-css-baseline` lowers counts and drops deleted/clean files; it refuses to
+// raise a count or add an entry (raising is a deliberate hand edit that review will see).
+// `--css-report` prints the current per-file counts as JSON.
+const LAYOUT_PROPERTY_ALLOW_LIST = [
+  // box and flow
+  /^display$/,
+  /^box-sizing$/,
+  /^float$/,
+  /^clear$/,
+  /^vertical-align$/,
+  /^table-layout$/,
+  // flex / grid / alignment
+  /^flex(-[a-z]+)?$/,
+  /^grid(-[a-z]+)*$/,
+  /^(row-|column-)?gap$/,
+  /^order$/,
+  /^place-(items|content|self)$/,
+  /^(align|justify)-(items|content|self)$/,
+  /^columns?$/,
+  /^column-(count|width)$/,
+  // spacing
+  /^margin(-[a-z]+)*$/,
+  /^padding(-[a-z]+)*$/,
+  /^scroll-(margin|padding)(-[a-z]+)*$/,
+  // sizing
+  /^(min-|max-)?(width|height|inline-size|block-size)$/,
+  /^aspect-ratio$/,
+  // position and stacking
+  /^position$/,
+  /^(top|right|bottom|left)$/,
+  /^inset(-[a-z]+)*$/,
+  /^z-index$/,
+  // overflow
+  /^overflow(-[a-z]+)*$/,
+  /^overscroll-behavior(-[a-z]+)*$/,
+  // container-query plumbing
+  /^container(-type|-name)?$/,
+];
+
+// A custom property may carry a layout value only, so it cannot smuggle a colour, shadow, url or
+// gradient past the property allow-list: after removing math functions and operators, every token
+// must be a number (length, %, fr or unitless; no time units), `auto`, or a layout design token.
+const LAYOUT_CUSTOM_PROPERTY_TOKEN =
+  /^(?:-?\d*\.?\d+(?:px|rem|em|%|vh|vw|vi|vb|dvh|svh|lvh|ch|fr|cqw|cqh)?|auto|__layout-token__)$/;
+const LAYOUT_TOKEN_VAR =
+  /var\(--tk-v1-(?:space-\d+|control-[\w-]+|row-[\w-]+|shell-content-[\w-]+|page-gap)\)/g;
+
+function isLayoutDeclaration(property, value) {
+  if (property.startsWith("--")) {
+    const stripped = value
+      .replace(/!important/g, "")
+      .replace(/\b(?:calc|min|max|clamp|minmax|repeat)\(/g, "( ")
+      .replace(LAYOUT_TOKEN_VAR, " __layout-token__ ")
+      .replace(/[(),*/+]|\s-\s/g, " ");
+    const tokens = stripped.split(/\s+/).filter(Boolean);
+    return tokens.length > 0 && tokens.every((token) => LAYOUT_CUSTOM_PROPERTY_TOKEN.test(token));
+  }
+  return LAYOUT_PROPERTY_ALLOW_LIST.some((pattern) => pattern.test(property));
+}
+
+function isFeatureCssInScope(relPath) {
+  if (relPath.startsWith("components/design-system/")) return false;
+  if (relPath.startsWith("styles/")) return false;
+  if (/^theme-[^/]+\.css$/.test(relPath)) return false;
+  if (/legacy/i.test(relPath.slice(relPath.lastIndexOf("/") + 1))) return false;
+  return true;
+}
+
+/** Every declaration of a stylesheet at any depth (media, container, keyframes included). */
+function cssDeclarations(source) {
+  const css = source.replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, " "));
+  const declarations = [];
+  let buffer = "";
+  let bufferLine = 1;
+  let line = 1;
+  let depth = 0;
+  let quote = null;
+  let parens = 0;
+  const flush = () => {
+    const text = buffer.trim();
+    buffer = "";
+    const colon = text.indexOf(":");
+    if (depth > 0 && colon > 0) {
+      declarations.push({
+        property: text.slice(0, colon).trim().toLowerCase(),
+        value: text.slice(colon + 1).trim(),
+        line: bufferLine,
+      });
+    }
+  };
+  for (const char of css) {
+    if (char === "\n") line += 1;
+    if (quote) {
+      buffer += char;
+      if (char === quote) quote = null;
+      continue;
+    }
+    if (char === '"' || char === "'") {
+      quote = char;
+      buffer += char;
+      continue;
+    }
+    if (char === "(") parens += 1;
+    if (char === ")") parens = Math.max(0, parens - 1);
+    if (parens > 0) {
+      buffer += char;
+      continue;
+    }
+    if (char === "{") {
+      buffer = "";
+      depth += 1;
+    } else if (char === "}") {
+      flush();
+      depth = Math.max(0, depth - 1);
+    } else if (char === ";") {
+      flush();
+    } else {
+      if (buffer.trim() === "" && char.trim() !== "") bufferLine = line;
+      buffer += char;
+    }
+  }
+  return declarations;
+}
+
+const featureCssViolations = new Map();
+for (const filePath of walkFilesByExtension(SRC_ROOT, ".css")) {
+  const relPath = relative(SRC_ROOT, filePath).replace(/\\/g, "/");
+  if (!isFeatureCssInScope(relPath)) continue;
+  featureCssViolations.set(
+    relPath,
+    cssDeclarations(readFileSync(filePath, "utf-8")).filter(
+      (declaration) => !isLayoutDeclaration(declaration.property, declaration.value),
+    ),
+  );
+}
+
+const baselineFiles = existsSync(CSS_BASELINE_PATH)
+  ? (JSON.parse(readFileSync(CSS_BASELINE_PATH, "utf-8")).files ?? {})
+  : {};
+
+if (REPORT_CSS) {
+  const counts = Object.fromEntries(
+    [...featureCssViolations].filter(([, list]) => list.length > 0).map(([f, l]) => [f, l.length]),
+  );
+  console.log(JSON.stringify({ inScope: featureCssViolations.size, files: counts }, null, 2));
+  process.exit(0);
+}
+
+if (UPDATE_CSS_BASELINE) {
+  const next = {};
+  const refused = [];
+  for (const [relPath, list] of [...featureCssViolations].sort(([a], [b]) => a.localeCompare(b))) {
+    if (list.length === 0) continue;
+    const recorded = baselineFiles[relPath];
+    if (recorded === undefined || list.length > recorded) {
+      refused.push(
+        `${relPath}: ${list.length} violation(s), baseline ${recorded ?? "none"} — remove the visual declarations instead`,
+      );
+    } else {
+      next[relPath] = list.length;
+    }
+  }
+  if (refused.length > 0) {
+    console.error(
+      "Refusing to update the feature CSS baseline: it may only go down.\n  " +
+        refused.join("\n  "),
+    );
+    process.exit(1);
+  }
+  writeFileSync(
+    CSS_BASELINE_PATH,
+    `${JSON.stringify(
+      {
+        $comment:
+          "Rule feature-css-layout-only: visual declarations per feature stylesheet. May only decrease; update with `node scripts/check-panel-architecture.mjs --update-css-baseline`. Raising a number needs a deliberate manual edit.",
+        files: next,
+      },
+      null,
+      2,
+    )}\n`,
+  );
+  console.log(`Feature CSS baseline updated (${Object.keys(next).length} stylesheets).`);
+  process.exit(0);
+}
+
+const FEATURE_CSS_ADVICE =
+  "Use or add a design-system component instead of styling it here (apps/panel/src/components/design-system/README.md, \"Feature stylesheets are layout-only\").";
+const UPDATE_HINT =
+  "Run `node scripts/check-panel-architecture.mjs --update-css-baseline` to record the reduction.";
+for (const [relPath, list] of featureCssViolations) {
+  const recorded = baselineFiles[relPath] ?? 0;
+  if (list.length === recorded) continue;
+  if (list.length > recorded) {
+    const shown = list
+      .slice(0, 3)
+      .map((d) => `${d.line}: ${d.property}: ${d.value.length > 40 ? `${d.value.slice(0, 37)}...` : d.value}`)
+      .join("; ");
+    violations.push(
+      `FAIL [feature-css-layout-only] ${relPath} has ${list.length} visual declaration(s)${recorded ? ` (baseline ${recorded})` : ""}, e.g. line ${shown}. ${FEATURE_CSS_ADVICE}`,
+    );
+  } else {
+    violations.push(
+      `FAIL [feature-css-layout-only] ${relPath} has ${list.length} visual declaration(s) but the baseline records ${recorded}. ${UPDATE_HINT}`,
+    );
+  }
+}
+for (const relPath of Object.keys(baselineFiles)) {
+  if (featureCssViolations.has(relPath)) continue;
+  violations.push(
+    `FAIL [feature-css-layout-only] baseline lists ${relPath}, which no longer exists or is out of scope. ${UPDATE_HINT}`,
+  );
 }
 
 // Rule 6: route-registry-exists — routes.tsx must exist
