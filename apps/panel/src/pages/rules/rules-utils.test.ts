@@ -13,7 +13,7 @@ import {
   settingErrorKey,
   tallyRows,
 } from "../../components/rules/rules-utils.js";
-import { csBusinessPromptGroup } from "./setting-groups.js";
+import { csBusinessPromptGroup, csLogisticsRemindersGroup } from "./setting-groups.js";
 
 const { Own, Inherit, Append } = GQL.ShopSettingSourceMode;
 
@@ -193,12 +193,26 @@ describe("what the AI receives", () => {
   });
 });
 
+describe("what a group without platform text or addition receives", () => {
+  it("leaves out the platform and addition parts the group does not have", () => {
+    const value = { pickupReminderEnabled: true, deliveryFailureReminderEnabled: false };
+    const account = { pickupReminderEnabled: false, deliveryFailureReminderEnabled: false };
+    const kinds = (mode: GQL.ShopSettingSourceMode) =>
+      previewSections(csLogisticsRemindersGroup, mode, account, { value, platformText: "" }, "").map(
+        (section) => section.kind,
+      );
+    expect(kinds(Inherit)).toEqual(["account"]);
+    expect(kinds(Own)).toEqual(["account", "own"]);
+  });
+});
+
 describe("error messages", () => {
   it.each([
     "SHOP_SETTING_VALUE_INVALID",
     "SHOP_SETTING_DEFAULT_REQUIRED",
     "SHOP_SETTING_DEFAULT_EXISTS",
     "SHOP_SETTING_APPEND_NOT_SUPPORTED",
+    "SHOP_SETTING_SHOP_NOT_FOUND",
   ])("maps %s to its own message", (code) => {
     expect(settingErrorKey({ errors: [{ extensions: { code } }] })).toBe(`shopSettings.errors.${code}`);
   });

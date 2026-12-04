@@ -381,12 +381,13 @@ export function graphQLIngestionActions(self: any) {
       > = {
         me: SINGLETONS.MeResponse,
         billingOverview: SINGLETONS.BillingOverview,
-        // The five operations that answer with the account's setting defaults.
+        // The operations that answer with the account's setting defaults.
         shopSettingDefaults: SINGLETONS.ShopSettingDefaults,
         setShopSettingDefault: SINGLETONS.ShopSettingDefaults,
         clearShopSettingDefault: SINGLETONS.ShopSettingDefaults,
         adoptShopSettingDefault: SINGLETONS.ShopSettingDefaults,
         alignShopSettingSources: SINGLETONS.ShopSettingDefaults,
+        followShopSettingDefault: SINGLETONS.ShopSettingDefaults,
       };
 
       // --- Key-based fallback for arrays without __typename ---

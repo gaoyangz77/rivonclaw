@@ -59,6 +59,7 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
             setChangingShopId(shopId);
           }}
           onAlign={state.alignShops}
+          onFollow={state.followShops}
           onClear={state.clearAccountSetting}
         />
       )}

@@ -34,6 +34,7 @@ export interface SettingGroupState<TValue> extends SettingGroupData<TValue> {
   saveAccountSetting: (value: TValue) => Promise<boolean>;
   adoptShop: (shopId: string) => Promise<boolean>;
   alignShops: () => Promise<boolean>;
+  followShops: (shopIds: readonly string[]) => Promise<boolean>;
   clearAccountSetting: () => Promise<boolean>;
   setShopSource: (
     shopId: string,
@@ -188,6 +189,16 @@ export function useSettingGroup<TValue>(
     [currentTally, descriptor, entityStore, refresh, run],
   );
 
+  const followShops = useCallback(
+    (shopIds: readonly string[]) =>
+      run(async () => {
+        await entityStore.followShopSettingDefault(descriptor.group, shopIds);
+        await refresh();
+        return { key: "shopSettings.notice.followed", count: shopIds.length };
+      }),
+    [descriptor, entityStore, refresh, run],
+  );
+
   const clearAccountSetting = useCallback(
     () =>
       run(async () => {
@@ -228,6 +239,7 @@ export function useSettingGroup<TValue>(
     saveAccountSetting,
     adoptShop,
     alignShops,
+    followShops,
     clearAccountSetting,
     setShopSource,
   };

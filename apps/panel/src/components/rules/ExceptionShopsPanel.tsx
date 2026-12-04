@@ -4,15 +4,18 @@ import { GQL } from "@rivonclaw/core";
 import {
   TkBadge,
   TkButton,
+  TkCheckbox,
   TkCluster,
   TkConfirmDialog,
   TkEmptyState,
   TkField,
+  TkFormStack,
   TkPanel,
   TkPanelBody,
   TkPanelFooter,
   TkPanelHeader,
   TkPrivate,
+  TkSelectionBar,
   TkTableFrame,
   TkText,
   TkToolbar,
@@ -36,12 +39,16 @@ interface ExceptionShopsPanelProps<TValue> {
   busy: boolean;
   onChange: (shopId: string) => void;
   onAlign: () => Promise<boolean>;
+  /** Make the named shops follow the account setting; resolves true when it went through. */
+  onFollow: (shopIds: readonly string[]) => Promise<boolean>;
   onClear: () => Promise<boolean>;
 }
 
 /**
- * The shops that do not simply follow the account setting: searchable, paged, one at a time,
- * and the two actions that act on all shops (align identical ones, remove the account setting).
+ * The shops that do not simply follow the account setting: searchable, paged, changed one at a
+ * time or selected and made to follow together, and the two actions that act on all shops
+ * (align identical ones, remove the account setting). The selection is held as shop ids and read
+ * against the current rows, so a shop that stopped being an exception drops out of it.
  */
 export function ExceptionShopsPanel<TValue>({
   descriptor,
@@ -51,15 +58,28 @@ export function ExceptionShopsPanel<TValue>({
   busy,
   onChange,
   onAlign,
+  onFollow,
   onClear,
 }: ExceptionShopsPanelProps<TValue>) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [requestedPage, setRequestedPage] = useState(0);
   const [confirmingClear, setConfirmingClear] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);
+  const [confirmingFollow, setConfirmingFollow] = useState(false);
+  const stem = `shopSettings.groups.${descriptor.id}`;
 
   const exceptions = exceptionRows(rows);
   const slice = pageOf(filterRows(exceptions, query), requestedPage, EXCEPTION_PAGE_SIZE);
+  const selected = exceptions.filter((row) => selectedIds.includes(row.id));
+  const shownSelected = slice.items.filter((row) => selectedIds.includes(row.id));
+
+  function toggleShops(ids: readonly string[], on: boolean) {
+    setSelectedIds((current) => [
+      ...current.filter((id) => !ids.includes(id)),
+      ...(on ? ids : []),
+    ]);
+  }
 
   return (
     <TkPanel as="section" padding="none" clip data-tutorial-id="rules-exceptions">
@@ -74,19 +94,51 @@ export function ExceptionShopsPanel<TValue>({
       ) : (
         <>
           <TkPanelBody>
-            <TkToolbar variant="open">
-              <TkField
-                type="search"
-                label={t("shopSettings.exceptions.search")}
-                hideLabel
-                placeholder={t("shopSettings.exceptions.search")}
-                value={query}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setRequestedPage(0);
-                }}
-              />
-            </TkToolbar>
+            <TkFormStack gap="sm">
+              <TkToolbar variant="open">
+                <TkField
+                  type="search"
+                  label={t("shopSettings.exceptions.search")}
+                  hideLabel
+                  placeholder={t("shopSettings.exceptions.search")}
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setRequestedPage(0);
+                  }}
+                />
+              </TkToolbar>
+              {selected.length > 0 && (
+                <TkSelectionBar
+                  label={t("shopSettings.bulk.label")}
+                  summary={t("shopSettings.bulk.selected", { count: selected.length })}
+                  actions={
+                    <>
+                      {selected.length < exceptions.length && (
+                        <TkButton
+                          size="sm"
+                          disabled={busy}
+                          onClick={() => setSelectedIds(exceptions.map((row) => row.id))}
+                        >
+                          {t("shopSettings.bulk.selectAll", { count: exceptions.length })}
+                        </TkButton>
+                      )}
+                      <TkButton
+                        size="sm"
+                        variant="danger"
+                        disabled={busy}
+                        onClick={() => setConfirmingFollow(true)}
+                      >
+                        {t("shopSettings.bulk.follow")}
+                      </TkButton>
+                      <TkButton size="sm" variant="ghost" disabled={busy} onClick={() => setSelectedIds([])}>
+                        {t("shopSettings.bulk.clear")}
+                      </TkButton>
+                    </>
+                  }
+                />
+              )}
+            </TkFormStack>
           </TkPanelBody>
           {slice.total === 0 ? (
             <TkPanelBody>
@@ -99,6 +151,21 @@ export function ExceptionShopsPanel<TValue>({
               <table>
                 <thead>
                   <tr>
+                    <th>
+                      <TkCheckbox
+                        label={t("shopSettings.bulk.selectPage")}
+                        hideLabel
+                        checked={shownSelected.length === slice.items.length}
+                        indeterminate={shownSelected.length > 0}
+                        disabled={busy}
+                        onChange={(on) =>
+                          toggleShops(
+                            slice.items.map((row) => row.id),
+                            on,
+                          )
+                        }
+                      />
+                    </th>
                     <th>{t("shopSettings.exceptions.shop")}</th>
                     <th>{t("shopSettings.exceptions.source")}</th>
                     <th>{t("shopSettings.exceptions.content")}</th>
@@ -108,6 +175,15 @@ export function ExceptionShopsPanel<TValue>({
                 <tbody>
                   {slice.items.map((row) => (
                     <tr key={row.id}>
+                      <td>
+                        <TkCheckbox
+                          label={t("shopSettings.bulk.selectShop", { shop: row.label })}
+                          hideLabel
+                          checked={selectedIds.includes(row.id)}
+                          disabled={busy}
+                          onChange={(on) => toggleShops([row.id], on)}
+                        />
+                      </td>
                       <td>
                         <TkPrivate className="tk-v1-table-record-name" sensitive={row.labelSensitive}>
                           {row.label}
@@ -129,8 +205,8 @@ export function ExceptionShopsPanel<TValue>({
                         ) : null}
                       </td>
                       <td>
-                        <span className="tk-v1-table-truncate tk-v1-table-truncate-wide" title={descriptor.describeValue(row.value)}>
-                          {descriptor.describeValue(row.value)}
+                        <span className="tk-v1-table-truncate tk-v1-table-truncate-wide" title={descriptor.describeValue(row.value, t)}>
+                          {descriptor.describeValue(row.value, t)}
                         </span>
                       </td>
                       <td className="text-right">
@@ -180,13 +256,30 @@ export function ExceptionShopsPanel<TValue>({
       <TkConfirmDialog
         isOpen={confirmingClear}
         title={t("shopSettings.clear.title")}
-        message={t("shopSettings.clear.message")}
+        message={t([`${stem}.clearMessage`, "shopSettings.clear.message"])}
         confirmLabel={t("shopSettings.clear.confirm")}
         cancelLabel={t("shopSettings.account.cancel")}
         onCancel={() => setConfirmingClear(false)}
         onConfirm={() => {
           setConfirmingClear(false);
           void onClear();
+        }}
+      />
+      <TkConfirmDialog
+        isOpen={confirmingFollow}
+        title={t("shopSettings.bulk.confirmTitle")}
+        message={t("shopSettings.bulk.confirmMessage", {
+          count: selected.length,
+          group: t(`${stem}.title`),
+        })}
+        confirmLabel={t("shopSettings.bulk.confirm", { count: selected.length })}
+        cancelLabel={t("shopSettings.account.cancel")}
+        onCancel={() => setConfirmingFollow(false)}
+        onConfirm={() => {
+          setConfirmingFollow(false);
+          void onFollow(selected.map((row) => row.id)).then((followed) => {
+            if (followed) setSelectedIds([]);
+          });
         }}
       />
     </TkPanel>

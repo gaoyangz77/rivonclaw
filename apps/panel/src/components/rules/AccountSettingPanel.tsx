@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  TkAlert,
   TkButton,
   TkCluster,
   TkFormStack,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
+  TkText,
 } from "../design-system/index.js";
 import type { AccountSetting, SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
 import { isFailed, type SourceTally } from "./rules-utils.js";
@@ -47,8 +49,11 @@ export function AccountSettingPanel<TValue>({
 
   const editing = account !== null || composing;
   const draft = edited ?? account?.value ?? descriptor.emptyValue;
-  const unchanged = edited === null || (account !== null && Object.is(edited, account.value));
-  const canSave = !busy && !unchanged && !descriptor.isEmptyValue(draft);
+  const same = descriptor.equal ?? Object.is;
+  const unchanged = edited === null || (account !== null && same(edited, account.value));
+  // Why the draft cannot be saved; said only once the seller has changed something.
+  const problem = unchanged ? null : (descriptor.validate?.(draft, t) ?? null);
+  const canSave = !busy && !unchanged && !descriptor.isEmptyValue(draft) && problem === null;
 
   async function save() {
     if (await onSave(draft)) {
@@ -62,7 +67,7 @@ export function AccountSettingPanel<TValue>({
     <TkPanel as="section" padding="none" data-tutorial-id="rules-account">
       <TkPanelHeader
         title={t(`${stem}.cardTitle`)}
-        description={t(account ? `${stem}.cardHint` : `${stem}.emptyDescription`)}
+        description={t([`${stem}.summary`, `${stem}.cardHint`])}
         actions={
           editing && (
             <>
@@ -85,14 +90,19 @@ export function AccountSettingPanel<TValue>({
       />
       <TkPanelBody>
         {!editing ? (
-          <TkCluster>
-            <TkButton variant="primary" disabled={busy} onClick={() => setComposing(true)}>
-              {t("shopSettings.account.write")}
-            </TkButton>
-            <TkButton disabled={busy} onClick={onAdopt}>
-              {t("shopSettings.account.adopt")}
-            </TkButton>
-          </TkCluster>
+          <TkFormStack gap="sm">
+            <TkText as="p" tone="muted">
+              {t(`${stem}.emptyDescription`)}
+            </TkText>
+            <TkCluster>
+              <TkButton variant="primary" disabled={busy} onClick={() => setComposing(true)}>
+                {t("shopSettings.account.write")}
+              </TkButton>
+              <TkButton disabled={busy} onClick={onAdopt}>
+                {t([`${stem}.adoptAction`, "shopSettings.account.adopt"])}
+              </TkButton>
+            </TkCluster>
+          </TkFormStack>
         ) : (
           <TkFormStack gap="sm">
             {TemplateBuilder && templateOpen && (
@@ -104,6 +114,11 @@ export function AccountSettingPanel<TValue>({
               />
             )}
             <Editor value={draft} onChange={setEdited} disabled={busy} />
+            {problem && (
+              <TkAlert tone="warning" role="alert">
+                {problem}
+              </TkAlert>
+            )}
             {account && (
               <ShopSettingStatus tally={tally} failedRows={rows.filter((row) => isFailed(row))} />
             )}

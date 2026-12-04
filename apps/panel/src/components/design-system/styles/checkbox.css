@@ -1,0 +1,31 @@
+/* CSS ownership: Design System checkbox (TkCheckbox). */
+
+.tk-v1-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-control);
+  line-height: var(--tk-v1-line-control);
+  cursor: pointer;
+}
+
+.tk-v1-checkbox.is-disabled {
+  color: var(--tk-v1-fg-disabled);
+  cursor: not-allowed;
+}
+
+.tk-v1-checkbox-input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border-radius: var(--tk-v1-radius-2);
+  accent-color: var(--tk-v1-accent);
+  cursor: inherit;
+}
+
+.tk-v1-checkbox-input:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}

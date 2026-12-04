@@ -37,6 +37,7 @@ export function AdoptShopDialog<TValue>({
   onClose,
 }: AdoptShopDialogProps<TValue>) {
   const { t } = useTranslation();
+  const stem = `shopSettings.groups.${descriptor.id}`;
   const [query, setQuery] = useState("");
 
   const candidates = rows.filter((row) => !descriptor.isEmptyValue(row.value));
@@ -44,14 +45,14 @@ export function AdoptShopDialog<TValue>({
   const shown = matches.slice(0, ADOPT_LIST_LIMIT);
 
   return (
-    <TkModal isOpen onClose={onClose} title={t("shopSettings.adopt.title")} maxWidth={640}>
+    <TkModal isOpen onClose={onClose} title={t([`${stem}.adoptTitle`, "shopSettings.adopt.title"])} maxWidth={640}>
       <TkFormStack>
         <TkText as="p" tone="muted">
-          {t("shopSettings.adopt.description")}
+          {t([`${stem}.adoptDescription`, "shopSettings.adopt.description"])}
         </TkText>
         {errorKey && <TkAlert tone="danger">{t(errorKey)}</TkAlert>}
         {candidates.length === 0 ? (
-          <p role="status">{t("shopSettings.adopt.noCandidates")}</p>
+          <p role="status">{t([`${stem}.adoptNone`, "shopSettings.adopt.noCandidates"])}</p>
         ) : (
           <>
             <TkField
@@ -65,7 +66,7 @@ export function AdoptShopDialog<TValue>({
             {matches.length === 0 && <p role="status">{t("shopSettings.adopt.noMatch")}</p>}
             <TkItemList>
               {shown.map((row) => {
-                const text = descriptor.describeValue(row.value);
+                const text = descriptor.describeValue(row.value, t);
                 return (
                   <TkItemListRow
                     key={row.id}
@@ -73,7 +74,7 @@ export function AdoptShopDialog<TValue>({
                     description={text.length > EXCERPT_LENGTH ? `${text.slice(0, EXCERPT_LENGTH)}…` : text}
                     action={
                       <TkButton size="sm" disabled={busy} onClick={() => void onAdopt(row.id)}>
-                        {t("shopSettings.adopt.use")}
+                        {t([`${stem}.adoptUse`, "shopSettings.adopt.use"])}
                       </TkButton>
                     }
                   />

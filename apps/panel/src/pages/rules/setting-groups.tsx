@@ -4,10 +4,39 @@ import {
   registerSettingGroup,
   type SettingGroupRegistration,
 } from "../../components/rules/setting-group-registration.js";
+import { BadReviewFollowUpEditor } from "./components/BadReviewFollowUpEditor.js";
 import {
   BusinessPromptEditor,
   BusinessPromptTemplateBuilder,
 } from "./components/BusinessPromptEditor.js";
+import { EscalationRouteEditor } from "./components/EscalationRouteEditor.js";
+import { LogisticsRemindersEditor } from "./components/LogisticsRemindersEditor.js";
+import { MessageAutoTranslationEditor } from "./components/MessageAutoTranslationEditor.js";
+import {
+  EMPTY_BAD_REVIEW_FOLLOW_UP,
+  EMPTY_ESCALATION_ROUTE,
+  EMPTY_LOGISTICS_REMINDERS,
+  badReviewFollowUpFromDefault,
+  badReviewFollowUpInput,
+  describeBadReviewFollowUp,
+  describeEscalationRoute,
+  describeLogisticsReminders,
+  describeMessageAutoTranslation,
+  isEmptyEscalationRoute,
+  readShopBadReviewFollowUp,
+  readShopEscalationRoute,
+  readShopLogisticsReminders,
+  sameBadReviewFollowUp,
+  sameEscalationRoute,
+  sameLogisticsReminders,
+  validateBadReviewFollowUp,
+  validateEscalationRoute,
+  readShopMessageAutoTranslation,
+  type BadReviewFollowUpValue,
+  type EscalationRouteValue,
+  type LogisticsRemindersValue,
+  type MessageAutoTranslationValue,
+} from "./cs-setting-values.js";
 
 export const csBusinessPromptGroup: SettingGroupDescriptor<string> = {
   group: GQL.ShopSettingGroup.CsBusinessPrompt,
@@ -31,12 +60,127 @@ export const csBusinessPromptGroup: SettingGroupDescriptor<string> = {
   describeValue: (value) => value,
 };
 
+const OWN_OR_FOLLOW = [GQL.ShopSettingSourceMode.Inherit, GQL.ShopSettingSourceMode.Own] as const;
+
+export const csLogisticsRemindersGroup: SettingGroupDescriptor<LogisticsRemindersValue> = {
+  group: GQL.ShopSettingGroup.CsLogisticsReminders,
+  id: "csLogisticsReminders",
+  modes: OWN_OR_FOLLOW,
+  emptyValue: EMPTY_LOGISTICS_REMINDERS,
+  Editor: LogisticsRemindersEditor,
+  readAccountSetting: (defaults) => {
+    const current = defaults?.csLogisticsReminders;
+    return current
+      ? {
+          revision: current.revision,
+          updatedAt: current.updatedAt,
+          value: {
+            pickupReminderEnabled: current.value.pickupReminderEnabled,
+            deliveryFailureReminderEnabled: current.value.deliveryFailureReminderEnabled,
+          },
+        }
+      : null;
+  },
+  readShopValue: readShopLogisticsReminders,
+  toDefaultInput: (value) => ({
+    group: GQL.ShopSettingGroup.CsLogisticsReminders,
+    logisticsReminders: {
+      pickupReminderEnabled: value.pickupReminderEnabled,
+      deliveryFailureReminderEnabled: value.deliveryFailureReminderEnabled,
+    },
+  }),
+  // Both switches off is a setting like any other.
+  isEmptyValue: () => false,
+  equal: sameLogisticsReminders,
+  describeValue: describeLogisticsReminders,
+};
+
+export const csMessageAutoTranslationGroup: SettingGroupDescriptor<MessageAutoTranslationValue> = {
+  group: GQL.ShopSettingGroup.CsMessageAutoTranslation,
+  id: "csMessageAutoTranslation",
+  modes: OWN_OR_FOLLOW,
+  emptyValue: GQL.CustomerServiceMessageAutoTranslation.Off,
+  Editor: MessageAutoTranslationEditor,
+  readAccountSetting: (defaults) => defaults?.csMessageAutoTranslation ?? null,
+  readShopValue: readShopMessageAutoTranslation,
+  toDefaultInput: (value) => ({
+    group: GQL.ShopSettingGroup.CsMessageAutoTranslation,
+    messageAutoTranslation: value,
+  }),
+  isEmptyValue: () => false,
+  describeValue: describeMessageAutoTranslation,
+};
+
+export const csEscalationRouteGroup: SettingGroupDescriptor<EscalationRouteValue> = {
+  group: GQL.ShopSettingGroup.CsEscalationRoute,
+  id: "csEscalationRoute",
+  modes: OWN_OR_FOLLOW,
+  emptyValue: EMPTY_ESCALATION_ROUTE,
+  Editor: EscalationRouteEditor,
+  readAccountSetting: (defaults) => {
+    const current = defaults?.csEscalationRoute;
+    return current
+      ? {
+          revision: current.revision,
+          updatedAt: current.updatedAt,
+          value: {
+            escalationChannelId: current.value.escalationChannelId,
+            escalationRecipientId: current.value.escalationRecipientId,
+          },
+        }
+      : null;
+  },
+  readShopValue: readShopEscalationRoute,
+  toDefaultInput: (value) => ({
+    group: GQL.ShopSettingGroup.CsEscalationRoute,
+    escalationRoute: {
+      escalationChannelId: value.escalationChannelId,
+      escalationRecipientId: value.escalationRecipientId,
+    },
+  }),
+  isEmptyValue: isEmptyEscalationRoute,
+  validate: validateEscalationRoute,
+  equal: sameEscalationRoute,
+  describeValue: describeEscalationRoute,
+};
+
+export const csBadReviewFollowUpGroup: SettingGroupDescriptor<BadReviewFollowUpValue> = {
+  group: GQL.ShopSettingGroup.CsBadReviewFollowUp,
+  id: "csBadReviewFollowUp",
+  modes: OWN_OR_FOLLOW,
+  emptyValue: EMPTY_BAD_REVIEW_FOLLOW_UP,
+  Editor: BadReviewFollowUpEditor,
+  readAccountSetting: (defaults) => {
+    const current = defaults?.csBadReviewFollowUp;
+    return current
+      ? {
+          revision: current.revision,
+          updatedAt: current.updatedAt,
+          value: badReviewFollowUpFromDefault(current.value),
+        }
+      : null;
+  },
+  readShopValue: readShopBadReviewFollowUp,
+  toDefaultInput: (value) => ({
+    group: GQL.ShopSettingGroup.CsBadReviewFollowUp,
+    badReviewFollowUp: badReviewFollowUpInput(value),
+  }),
+  isEmptyValue: () => false,
+  validate: validateBadReviewFollowUp,
+  equal: sameBadReviewFollowUp,
+  describeValue: describeBadReviewFollowUp,
+};
+
 /**
  * The Customer Service setting groups, in order. Adding a group is: its field in the defaults
  * document and model, a descriptor and an editor like the one above, its translations, and a
- * line here. The page shell, the list and the section do not change. Only groups that are
- * built appear.
+ * line here. The page shell, the list and the section do not change. The approved order is business
+ * prompt, logistics reminders, escalation route, bad-review follow-up, message auto-translation.
  */
 export const CUSTOMER_SERVICE_SETTING_GROUPS: readonly SettingGroupRegistration[] = [
   registerSettingGroup(csBusinessPromptGroup),
+  registerSettingGroup(csLogisticsRemindersGroup),
+  registerSettingGroup(csEscalationRouteGroup),
+  registerSettingGroup(csBadReviewFollowUpGroup),
+  registerSettingGroup(csMessageAutoTranslationGroup),
 ];

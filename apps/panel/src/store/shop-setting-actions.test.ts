@@ -5,6 +5,7 @@ import {
   ADOPT_SHOP_SETTING_DEFAULT_MUTATION,
   ALIGN_SHOP_SETTING_SOURCES_MUTATION,
   CLEAR_SHOP_SETTING_DEFAULT_MUTATION,
+  FOLLOW_SHOP_SETTING_DEFAULT_MUTATION,
   SET_SHOP_SETTING_DEFAULT_MUTATION,
   SET_SHOP_SETTING_SOURCE_MUTATION,
   SHOP_SETTING_DEFAULTS_QUERY,
@@ -124,6 +125,49 @@ describe("shop setting actions on the Desktop host (event stream)", () => {
     expect(entityStore.shopSettingDefaults?.csBusinessPrompt?.value).toBe("Be kind.");
   });
 
+  it("followShopSettingDefault names the shops and stores the answer", async () => {
+    mocks.mutate.mockResolvedValue({ data: { followShopSettingDefault: defaultsAnswer(TEXT_DEFAULT) } });
+    await entityStore.followShopSettingDefault(GROUP, ["shop-1", "shop-2"]);
+    expect(mocks.mutate.mock.calls[0]![0]).toMatchObject({
+      mutation: FOLLOW_SHOP_SETTING_DEFAULT_MUTATION,
+      variables: { group: GROUP, shopIds: ["shop-1", "shop-2"] },
+    });
+    expect(entityStore.shopSettingDefaults?.csBusinessPrompt?.value).toBe("Be kind.");
+  });
+
+  it("followShopSettingDefault lets a refusal through and keeps the defaults", async () => {
+    entityStore.ingestGraphQLResponse({ shopSettingDefaults: defaultsAnswer(TEXT_DEFAULT) });
+    const refusal = { errors: [{ extensions: { code: "SHOP_SETTING_SHOP_NOT_FOUND" } }] };
+    mocks.mutate.mockRejectedValue(refusal);
+    await expect(entityStore.followShopSettingDefault(GROUP, ["gone"])).rejects.toBe(refusal);
+    expect(entityStore.shopSettingDefaults?.csBusinessPrompt?.revision).toBe(2);
+  });
+
+  it("stores the new groups' defaults from the defaults query", async () => {
+    mocks.query.mockResolvedValue({
+      data: {
+        shopSettingDefaults: {
+          __typename: "ShopSettingDefaults",
+          csLogisticsReminders: {
+            __typename: "ShopSettingLogisticsRemindersDefault",
+            revision: 1,
+            updatedAt: "2026-12-03T08:00:00.000Z",
+            value: {
+              __typename: "ShopSettingLogisticsReminders",
+              pickupReminderEnabled: true,
+              deliveryFailureReminderEnabled: false,
+            },
+          },
+        },
+      },
+    });
+    await entityStore.fetchShopSettingDefaults();
+    expect(entityStore.shopSettingDefaults?.csLogisticsReminders?.value).toEqual({
+      pickupReminderEnabled: true,
+      deliveryFailureReminderEnabled: false,
+    });
+  });
+
   it("setShopSettingSource puts the shop's new source into its row", async () => {
     entityStore.replaceShopsFromGraphQL([shopAnswer("s1", "OWN")], "test");
     mocks.mutate.mockResolvedValue({
@@ -170,6 +214,12 @@ describe("shop setting actions on the web host (local state feed)", () => {
   it("leaves writing to the host's GraphQL link: the answer alone does not reach the store", async () => {
     mocks.mutate.mockResolvedValue({ data: { setShopSettingDefault: defaultsAnswer(TEXT_DEFAULT) } });
     await entityStore.setShopSettingDefault({ group: GROUP, csBusinessPrompt: "Be kind." });
+    expect(entityStore.shopSettingDefaults).toBeNull();
+  });
+
+  it("leaves the follow answer to the link as well", async () => {
+    mocks.mutate.mockResolvedValue({ data: { followShopSettingDefault: defaultsAnswer(TEXT_DEFAULT) } });
+    await entityStore.followShopSettingDefault(GROUP, ["shop-1"]);
     expect(entityStore.shopSettingDefaults).toBeNull();
   });
 

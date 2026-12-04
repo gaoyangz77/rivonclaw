@@ -1,0 +1,63 @@
+// @vitest-environment jsdom
+
+import { useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { TkCheckbox } from "./Checkbox.js";
+import { TkInteractiveTableRow, TkTableFrame } from "./Primitives.js";
+
+afterEach(cleanup);
+
+describe("TkCheckbox", () => {
+  it("is named by its label and reports the new state", () => {
+    const onChange = vi.fn();
+    render(<TkCheckbox label="Select Lumen Home" checked={false} onChange={onChange} />);
+    const box = screen.getByRole("checkbox", { name: "Select Lumen Home" });
+    fireEvent.click(box);
+    expect(onChange).toHaveBeenCalledWith(true);
+  });
+
+  it("keeps its name without a visible label", () => {
+    render(<TkCheckbox label="Select all" hideLabel checked onChange={() => {}} />);
+    expect(screen.getByRole("checkbox", { name: "Select all" })).toBeTruthy();
+    expect(document.querySelector(".tk-v1-checkbox-label")).toBeNull();
+  });
+
+  it("shows a partial selection as indeterminate, until everything is checked", () => {
+    const { rerender } = render(
+      <TkCheckbox label="All" hideLabel checked={false} indeterminate onChange={() => {}} />,
+    );
+    const box = screen.getByRole("checkbox", { name: "All" }) as HTMLInputElement;
+    expect(box.indeterminate).toBe(true);
+    rerender(<TkCheckbox label="All" hideLabel checked indeterminate onChange={() => {}} />);
+    expect(box.indeterminate).toBe(false);
+  });
+
+  it("does not activate a clickable table row", () => {
+    const onActivate = vi.fn();
+    function Row() {
+      const [checked, setChecked] = useState(false);
+      return (
+        <TkTableFrame>
+          <table>
+            <tbody>
+            <TkInteractiveTableRow onActivate={onActivate}>
+              <td>
+                <TkCheckbox label="Select row" hideLabel checked={checked} onChange={setChecked} />
+              </td>
+            </TkInteractiveTableRow>
+            </tbody>
+          </table>
+        </TkTableFrame>
+      );
+    }
+    render(<Row />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select row" }));
+    expect(onActivate).not.toHaveBeenCalled();
+  });
+
+  it("is disabled with its input", () => {
+    render(<TkCheckbox label="Locked" checked={false} disabled onChange={() => {}} />);
+    expect((screen.getByRole("checkbox", { name: "Locked" }) as HTMLInputElement).disabled).toBe(true);
+  });
+});

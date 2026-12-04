@@ -13,6 +13,41 @@ export const SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT = gql`
       updatedAt
       value
     }
+    csLogisticsReminders {
+      revision
+      updatedAt
+      value {
+        pickupReminderEnabled
+        deliveryFailureReminderEnabled
+      }
+    }
+    csMessageAutoTranslation {
+      revision
+      updatedAt
+      value
+    }
+    csEscalationRoute {
+      revision
+      updatedAt
+      value {
+        escalationChannelId
+        escalationRecipientId
+      }
+    }
+    csBadReviewFollowUp {
+      revision
+      updatedAt
+      value {
+        enabled
+        badReviewReachout {
+          enabled
+          mode
+          stars
+          recentDays
+          maxAttempts
+        }
+      }
+    }
   }
 `;
 
@@ -56,6 +91,15 @@ export const ALIGN_SHOP_SETTING_SOURCES_MUTATION = gql`
   ${SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT}
   mutation AlignShopSettingSources($group: ShopSettingGroup!) {
     alignShopSettingSources(group: $group) {
+      ...ShopSettingDefaultsFields
+    }
+  }
+`;
+
+export const FOLLOW_SHOP_SETTING_DEFAULT_MUTATION = gql`
+  ${SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT}
+  mutation FollowShopSettingDefault($group: ShopSettingGroup!, $shopIds: [ID!]) {
+    followShopSettingDefault(group: $group, shopIds: $shopIds) {
       ...ShopSettingDefaultsFields
     }
   }
