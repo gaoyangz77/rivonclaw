@@ -10,6 +10,18 @@ import type { SupportedLanguageCode } from "./languages.js";
 const en = {
   shopSettings: {
     groups: {
+      affiliateAiEnabled: {
+        title: "AI Affiliate",
+        cardTitle: "AI Affiliate · Account setting",
+        cardHint: "When off, the AI no longer handles creator business; creator data keeps syncing and both workbenches stay available. When on, the AI still does not contact protected creators or creators assigned to a human BD.",
+        emptyDescription: "There is no account setting yet, so every shop decides on its own whether AI Affiliate is on. Set it once for the whole account, or start from a shop you have already set up: shops with the same switch will follow it automatically, and the rest stay as exceptions.",
+        editorLabel: "AI Affiliate",
+        turnOff: {
+          title: "Turn off AI Affiliate?",
+          message: "Once it is off, the AI no longer handles creator business for these shops. Creator data keeps syncing and both workbenches stay available.",
+          confirm: "Turn off AI Affiliate",
+        },
+      },
       affiliateBusinessPrompt: {
         title: "Creator business prompt",
         cardTitle: "Creator business prompt · Account setting",
@@ -81,6 +93,18 @@ type AffiliateSettingGroupTranslations = typeof en;
 const zh: AffiliateSettingGroupTranslations = {
   shopSettings: {
     groups: {
+      affiliateAiEnabled: {
+        title: "AI 达人",
+        cardTitle: "AI 达人 · 账号设置",
+        cardHint: "关掉后 AI 不再处理达人业务；达人数据照常同步，两个工作台照常可用。开着时，受保护的达人和分配给人工 BD 的达人，AI 也不会联系。",
+        emptyDescription: "目前还没有账号设置，每家店铺各自决定 AI 达人开不开。您可以为整个账号设置一次，也可以从已经设好的某家店铺开始：开关相同的店铺会自动改为沿用，其余店铺作为例外保留。",
+        editorLabel: "AI 达人",
+        turnOff: {
+          title: "关闭 AI 达人？",
+          message: "关闭后 AI 不再处理这些店铺的达人业务；达人数据照常同步，两个工作台照常可用。",
+          confirm: "关闭 AI 达人",
+        },
+      },
       affiliateBusinessPrompt: {
         title: "达人业务提示词",
         cardTitle: "达人业务提示词 · 账号设置",
@@ -145,6 +169,18 @@ const zh: AffiliateSettingGroupTranslations = {
 const de: AffiliateSettingGroupTranslations = {
   shopSettings: {
     groups: {
+      affiliateAiEnabled: {
+        title: "KI für Creator",
+        cardTitle: "KI für Creator · Kontoeinstellung",
+        cardHint: "Wenn aus, bearbeitet die KI das Creator-Geschäft nicht mehr; die Creator-Daten werden weiter synchronisiert und beide Arbeitsbereiche bleiben verfügbar. Wenn an, kontaktiert die KI geschützte Creator und Creator, die einem menschlichen BD zugewiesen sind, trotzdem nicht.",
+        emptyDescription: "Es gibt noch keine Kontoeinstellung, daher entscheidet jeder Shop selbst, ob die KI für Creator an ist. Legen Sie sie einmal für das ganze Konto fest oder starten Sie mit einem bereits eingerichteten Shop: Shops mit gleichem Schalter folgen ihr automatisch, die übrigen bleiben Ausnahmen.",
+        editorLabel: "KI für Creator",
+        turnOff: {
+          title: "KI für Creator ausschalten?",
+          message: "Danach bearbeitet die KI das Creator-Geschäft dieser Shops nicht mehr. Die Creator-Daten werden weiter synchronisiert und beide Arbeitsbereiche bleiben verfügbar.",
+          confirm: "KI für Creator ausschalten",
+        },
+      },
       affiliateBusinessPrompt: {
         title: "Creator-Geschäftsprompt",
         cardTitle: "Creator-Geschäftsprompt · Kontoeinstellung",
@@ -214,6 +250,18 @@ const de: AffiliateSettingGroupTranslations = {
 const es: AffiliateSettingGroupTranslations = {
   shopSettings: {
     groups: {
+      affiliateAiEnabled: {
+        title: "IA de creators",
+        cardTitle: "IA de creators · Configuración de la cuenta",
+        cardHint: "Cuando está desactivada, la IA deja de gestionar el negocio con creators; los datos de creators se siguen sincronizando y los dos espacios de trabajo siguen disponibles. Cuando está activada, la IA tampoco contacta con creators protegidos ni con los asignados a un BD humano.",
+        emptyDescription: "Todavía no hay configuración de la cuenta, así que cada tienda decide por su cuenta si la IA de creators está activada. Defínela una vez para toda la cuenta o parte de una tienda que ya hayas ajustado: las tiendas con el mismo interruptor la seguirán automáticamente y el resto quedarán como excepciones.",
+        editorLabel: "IA de creators",
+        turnOff: {
+          title: "¿Desactivar la IA de creators?",
+          message: "Una vez desactivada, la IA deja de gestionar el negocio con creators de estas tiendas. Los datos de creators se siguen sincronizando y los dos espacios de trabajo siguen disponibles.",
+          confirm: "Desactivar la IA de creators",
+        },
+      },
       affiliateBusinessPrompt: {
         title: "Prompt de negocio para creators",
         cardTitle: "Prompt de negocio para creators · Configuración de la cuenta",
@@ -282,6 +330,18 @@ const es: AffiliateSettingGroupTranslations = {
 const fr: AffiliateSettingGroupTranslations = {
   shopSettings: {
     groups: {
+      affiliateAiEnabled: {
+        title: "IA créateurs",
+        cardTitle: "IA créateurs · Paramètre du compte",
+        cardHint: "Lorsqu'elle est désactivée, l'IA ne gère plus les affaires avec les créateurs ; les données des créateurs continuent d'être synchronisées et les deux espaces de travail restent disponibles. Lorsqu'elle est activée, l'IA ne contacte toujours pas les créateurs protégés ni ceux attribués à un BD humain.",
+        emptyDescription: "Il n'y a pas encore de paramètre du compte : chaque boutique décide seule si l'IA créateurs est activée. Définissez-le une fois pour tout le compte, ou partez d'une boutique déjà réglée : les boutiques au même interrupteur le suivront automatiquement, les autres resteront des exceptions.",
+        editorLabel: "IA créateurs",
+        turnOff: {
+          title: "Désactiver l'IA créateurs ?",
+          message: "Une fois désactivée, l'IA ne gère plus les affaires avec les créateurs de ces boutiques. Les données des créateurs continuent d'être synchronisées et les deux espaces de travail restent disponibles.",
+          confirm: "Désactiver l'IA créateurs",
+        },
+      },
       affiliateBusinessPrompt: {
         title: "Prompt métier créateurs",
         cardTitle: "Prompt métier créateurs · Paramètre du compte",
@@ -350,6 +410,18 @@ const fr: AffiliateSettingGroupTranslations = {
 const id: AffiliateSettingGroupTranslations = {
   shopSettings: {
     groups: {
+      affiliateAiEnabled: {
+        title: "AI kreator",
+        cardTitle: "AI kreator · Pengaturan akun",
+        cardHint: "Saat nonaktif, AI tidak lagi menangani bisnis kreator; data kreator tetap disinkronkan dan kedua ruang kerja tetap tersedia. Saat aktif, AI tetap tidak menghubungi kreator yang dilindungi maupun kreator yang ditugaskan ke BD manusia.",
+        emptyDescription: "Belum ada pengaturan akun, jadi setiap toko menentukan sendiri apakah AI kreator aktif. Atur sekali untuk seluruh akun, atau mulai dari toko yang sudah Anda atur: toko dengan sakelar yang sama akan mengikutinya secara otomatis, sisanya tetap menjadi pengecualian.",
+        editorLabel: "AI kreator",
+        turnOff: {
+          title: "Nonaktifkan AI kreator?",
+          message: "Setelah dinonaktifkan, AI tidak lagi menangani bisnis kreator untuk toko-toko ini. Data kreator tetap disinkronkan dan kedua ruang kerja tetap tersedia.",
+          confirm: "Nonaktifkan AI kreator",
+        },
+      },
       affiliateBusinessPrompt: {
         title: "Prompt bisnis kreator",
         cardTitle: "Prompt bisnis kreator · Pengaturan akun",
@@ -418,6 +490,18 @@ const id: AffiliateSettingGroupTranslations = {
 const it: AffiliateSettingGroupTranslations = {
   shopSettings: {
     groups: {
+      affiliateAiEnabled: {
+        title: "IA per i creator",
+        cardTitle: "IA per i creator · Impostazione dell'account",
+        cardHint: "Quando è disattivata, l'IA non gestisce più l'attività con i creator; i dati dei creator continuano a sincronizzarsi e i due spazi di lavoro restano disponibili. Quando è attiva, l'IA non contatta comunque i creator protetti né quelli assegnati a un BD umano.",
+        emptyDescription: "Non c'è ancora un'impostazione dell'account, quindi ogni negozio decide da sé se l'IA per i creator è attiva. Impostala una volta per l'intero account oppure parti da un negozio che hai già configurato: i negozi con lo stesso interruttore la seguiranno automaticamente e gli altri resteranno eccezioni.",
+        editorLabel: "IA per i creator",
+        turnOff: {
+          title: "Disattivare l'IA per i creator?",
+          message: "Una volta disattivata, l'IA non gestisce più l'attività con i creator di questi negozi. I dati dei creator continuano a sincronizzarsi e i due spazi di lavoro restano disponibili.",
+          confirm: "Disattiva l'IA per i creator",
+        },
+      },
       affiliateBusinessPrompt: {
         title: "Prompt aziendale per i creator",
         cardTitle: "Prompt aziendale per i creator · Impostazione dell'account",
@@ -486,6 +570,18 @@ const it: AffiliateSettingGroupTranslations = {
 const th: AffiliateSettingGroupTranslations = {
   shopSettings: {
     groups: {
+      affiliateAiEnabled: {
+        title: "AI ครีเอเตอร์",
+        cardTitle: "AI ครีเอเตอร์ · การตั้งค่าบัญชี",
+        cardHint: "เมื่อปิด AI จะไม่จัดการงานครีเอเตอร์อีก ข้อมูลครีเอเตอร์ยังซิงก์ตามปกติและพื้นที่ทำงานทั้งสองยังใช้งานได้ เมื่อเปิด AI ก็ยังไม่ติดต่อครีเอเตอร์ที่ได้รับการป้องกันและครีเอเตอร์ที่มอบหมายให้ BD ที่เป็นคน",
+        emptyDescription: "ยังไม่มีการตั้งค่าบัญชี ร้านค้าแต่ละร้านจึงตัดสินใจเองว่าจะเปิด AI ครีเอเตอร์หรือไม่ คุณตั้งค่าครั้งเดียวสำหรับทั้งบัญชี หรือเริ่มจากร้านที่ตั้งค่าไว้แล้วก็ได้ ร้านที่มีสวิตช์เหมือนกันจะใช้ตามโดยอัตโนมัติ ส่วนร้านอื่นยังเป็นข้อยกเว้น",
+        editorLabel: "AI ครีเอเตอร์",
+        turnOff: {
+          title: "ปิด AI ครีเอเตอร์?",
+          message: "เมื่อปิดแล้ว AI จะไม่จัดการงานครีเอเตอร์ของร้านเหล่านี้ ข้อมูลครีเอเตอร์ยังซิงก์ตามปกติและพื้นที่ทำงานทั้งสองยังใช้งานได้",
+          confirm: "ปิด AI ครีเอเตอร์",
+        },
+      },
       affiliateBusinessPrompt: {
         title: "พรอมต์ธุรกิจสำหรับครีเอเตอร์",
         cardTitle: "พรอมต์ธุรกิจสำหรับครีเอเตอร์ · การตั้งค่าบัญชี",

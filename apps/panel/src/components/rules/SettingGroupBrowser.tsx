@@ -1,15 +1,12 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  TkAlert,
-  TkButton,
-  TkLoadingState,
   TkMasterDetail,
   TkPanel,
   TkPanelBody,
   TkSelectableList,
 } from "../design-system/index.js";
-import { useRulesLoad } from "./useSettingGroup.js";
+import { RulesLoadGate } from "./RulesLoadGate.js";
 import type { SettingGroupRegistration } from "./setting-group-registration.js";
 
 /**
@@ -20,24 +17,11 @@ import type { SettingGroupRegistration } from "./setting-group-registration.js";
  */
 export function SettingGroupBrowser({ groups }: { groups: readonly SettingGroupRegistration[] }) {
   const { t } = useTranslation();
-  const { loadState, reload } = useRulesLoad();
   const [selected, setSelected] = useState(groups[0]?.group);
   const current = groups.find((entry) => entry.group === selected) ?? groups[0];
 
-  let content: ReactNode;
-  if (loadState === "loading") {
-    content = <TkLoadingState label={t("shopSettings.loading")} size="inline" />;
-  } else if (loadState === "error") {
-    content = (
-      <TkAlert
-        tone="danger"
-        actions={<TkButton size="sm" onClick={() => void reload()}>{t("shopSettings.retry")}</TkButton>}
-      >
-        {t("shopSettings.loadFailed")}
-      </TkAlert>
-    );
-  } else {
-    content = (
+  return (
+    <RulesLoadGate>
       <TkMasterDetail
         master={
           <TkPanel padding="none" role="navigation" aria-label={t("shopSettings.groupList.title")}>
@@ -53,8 +37,6 @@ export function SettingGroupBrowser({ groups }: { groups: readonly SettingGroupR
       >
         {current && <current.Section key={current.group} />}
       </TkMasterDetail>
-    );
-  }
-
-  return <>{content}</>;
+    </RulesLoadGate>
+  );
 }

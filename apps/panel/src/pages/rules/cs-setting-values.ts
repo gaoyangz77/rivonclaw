@@ -10,6 +10,52 @@ import type { Shop } from "../../components/rules/rules-types.js";
  */
 
 // ---------------------------------------------------------------------------------------------
+// AI Customer Service (ADR-141): whether the AI handles this shop's buyer conversations
+
+export interface CsAiEnabledValue {
+  enabled: boolean;
+  /**
+   * Only meaningful when `enabled` is false: also tell TikTok to stop assigning chats to the owner
+   * account. Never a setting of its own; the turn-off confirmation sets it, and it is sent as false
+   * whenever the AI is on.
+   */
+  releaseChatAssignment: boolean;
+}
+
+/** An account setting being written for the first time starts as "on": the AI the seller is setting up. */
+export const EMPTY_CS_AI_ENABLED: CsAiEnabledValue = { enabled: true, releaseChatAssignment: false };
+
+export function csAiEnabledFromDefault(value: CsAiEnabledValue): CsAiEnabledValue {
+  return { enabled: value.enabled, releaseChatAssignment: value.releaseChatAssignment };
+}
+
+/** A shop stores only the switch; what it was last turned off with is not kept (the backend does not store it). */
+export function readShopCsAiEnabled(shop: Shop): CsAiEnabledValue {
+  return {
+    enabled: shop.services?.customerService?.enabled ?? false,
+    releaseChatAssignment: false,
+  };
+}
+
+/** The switch is the setting; the release choice never makes two values different. */
+export function sameCsAiEnabled(a: CsAiEnabledValue, b: CsAiEnabledValue): boolean {
+  return a.enabled === b.enabled;
+}
+
+export function csAiEnabledInput(value: CsAiEnabledValue): GQL.ShopSettingCsAiEnabledInput {
+  return {
+    enabled: value.enabled,
+    releaseChatAssignment: value.enabled ? false : value.releaseChatAssignment,
+  };
+}
+
+export function describeCsAiEnabled(value: CsAiEnabledValue, t: TFunction): string {
+  return t("shopSettings.groups.csAiEnabled.describe", {
+    state: t(value.enabled ? "shopSettings.values.on" : "shopSettings.values.off"),
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
 // Logistics reminders (the shop drawer's pickup and delivery-failure switches)
 
 export interface LogisticsRemindersValue {

@@ -5,6 +5,9 @@ import {
   registerSettingGroup,
   type SettingGroupRegistration,
 } from "../../components/rules/setting-group-registration.js";
+import { describeSwitchAccountState } from "../../components/rules/rules-utils.js";
+import { AffiliateAiEnabledEditor } from "./components/affiliate-settings/AffiliateAiEnabledEditor.js";
+import { AffiliateAiTurnOffDialog } from "./components/affiliate-settings/AffiliateAiTurnOffDialog.js";
 import { AffiliateBusinessPromptEditor } from "./components/affiliate-settings/AffiliateBusinessPromptEditor.js";
 import { AffiliateDailyOutreachLimitEditor } from "./components/affiliate-settings/AffiliateDailyOutreachLimitEditor.js";
 import { AffiliateDecisionThresholdsEditor } from "./components/affiliate-settings/AffiliateDecisionThresholdsEditor.js";
@@ -36,6 +39,30 @@ function accountSetting<TStored extends { revision: number; updatedAt: string; v
 function affiliateServiceOf(shop: Shop) {
   return shop.services?.affiliateService ?? null;
 }
+
+/**
+ * AI 达人 (ADR-141): whether the AI handles the shop's creator business. The shop's own value is
+ * `services.affiliateService.enabled`. It is registered apart from `AFFILIATE_SETTING_GROUPS`: the
+ * Creator rules page shows it as its own section at the top, not in the list of detail settings.
+ */
+export const affiliateAiEnabledGroup: SettingGroupDescriptor<boolean> = {
+  group: GQL.ShopSettingGroup.AffiliateAiEnabled,
+  id: "affiliateAiEnabled",
+  modes: [Inherit, Own],
+  emptyValue: true,
+  Editor: AffiliateAiEnabledEditor,
+  readAccountSetting: (defaults) => accountSetting(defaults?.affiliateAiEnabled, (value) => value),
+  readShopValue: (shop) => affiliateServiceOf(shop)?.enabled ?? false,
+  toDefaultInput: (value) => ({
+    group: GQL.ShopSettingGroup.AffiliateAiEnabled,
+    affiliateAiEnabled: value,
+  }),
+  // Off is a setting like any other.
+  isEmptyValue: () => false,
+  saveConfirmation: { isRequired: (value) => !value, Dialog: AffiliateAiTurnOffDialog },
+  describeAccountState: (account, rows, t) => describeSwitchAccountState((value) => value, account, rows, t),
+  describeValue: (value, t) => t(value ? "shopSettings.values.on" : "shopSettings.values.off"),
+};
 
 /** 达人业务提示词: the rules the AI follows when it talks to creators. Text, so a shop may add to it. */
 export const affiliateBusinessPromptGroup: SettingGroupDescriptor<string> = {
@@ -139,6 +166,10 @@ export const affiliateSamplePerformanceFollowUpGroup: SettingGroupDescriptor<Per
     });
   },
 };
+
+/** The AI 达人 switch, bound to the shared section; the Creator rules page renders it at its top. */
+export const AFFILIATE_AI_ENABLED_REGISTRATION: SettingGroupRegistration =
+  registerSettingGroup(affiliateAiEnabledGroup);
 
 /**
  * The Affiliate setting groups that a shop may except from the account's default, in the order the

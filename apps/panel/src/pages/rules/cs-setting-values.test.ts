@@ -15,6 +15,7 @@ import {
   type BadReviewFollowUpValue,
 } from "./cs-setting-values.js";
 import {
+  csAiEnabledGroup,
   csBadReviewFollowUpGroup,
   csEscalationRouteGroup,
   csLogisticsRemindersGroup,
@@ -195,6 +196,79 @@ describe("bad-review follow-up", () => {
     );
     expect(describeBadReviewFollowUp(on(GQL.BadReviewFollowUpMode.Manual), i18n.t)).toBe(
       "A person follows up reviews of 2 stars or fewer from the last 14 days",
+    );
+  });
+});
+
+describe("AI Customer Service switch", () => {
+  const row = (enabled: boolean, mode: GQL.ShopSettingSourceMode) =>
+    ({ mode, value: { enabled, releaseChatAssignment: false } }) as never;
+
+  it("reads a shop's switch, off when it has no Customer Service settings, and never a release choice", () => {
+    expect(csAiEnabledGroup.readShopValue(shopWith({ enabled: true }))).toEqual({
+      enabled: true,
+      releaseChatAssignment: false,
+    });
+    expect(csAiEnabledGroup.readShopValue(shopWith(null))).toEqual({
+      enabled: false,
+      releaseChatAssignment: false,
+    });
+  });
+
+  it("reads the account setting without the response's type name", () => {
+    const defaults = {
+      csAiEnabled: { ...stamp, value: { __typename: "ShopSettingCsAiEnabled", enabled: false, releaseChatAssignment: true } },
+    } as unknown as ShopSettingDefaults;
+    expect(csAiEnabledGroup.readAccountSetting(defaults)).toEqual({
+      ...stamp,
+      value: { enabled: false, releaseChatAssignment: true },
+    });
+    expect(csAiEnabledGroup.readAccountSetting(null)).toBeNull();
+  });
+
+  it("sends the release choice only together with the switch off", () => {
+    expect(csAiEnabledGroup.toDefaultInput({ enabled: true, releaseChatAssignment: true })).toEqual({
+      group: GQL.ShopSettingGroup.CsAiEnabled,
+      csAiEnabled: { enabled: true, releaseChatAssignment: false },
+    });
+    expect(csAiEnabledGroup.toDefaultInput({ enabled: false, releaseChatAssignment: true })).toEqual({
+      group: GQL.ShopSettingGroup.CsAiEnabled,
+      csAiEnabled: { enabled: false, releaseChatAssignment: true },
+    });
+    expect(csAiEnabledGroup.toDefaultInput({ enabled: false, releaseChatAssignment: false }).csAiEnabled).toEqual({
+      enabled: false,
+      releaseChatAssignment: false,
+    });
+  });
+
+  it("treats two values with the same switch as the same setting, whatever the release choice", () => {
+    const same = csAiEnabledGroup.equal!;
+    expect(same({ enabled: false, releaseChatAssignment: true }, { enabled: false, releaseChatAssignment: false })).toBe(true);
+    expect(same({ enabled: true, releaseChatAssignment: false }, { enabled: false, releaseChatAssignment: false })).toBe(false);
+  });
+
+  it("asks for confirmation when, and only when, the switch is saved off", () => {
+    const required = csAiEnabledGroup.saveConfirmation!.isRequired;
+    expect(required({ enabled: false, releaseChatAssignment: false }, null)).toBe(true);
+    expect(required({ enabled: false, releaseChatAssignment: false }, { enabled: true, releaseChatAssignment: false })).toBe(true);
+    expect(required({ enabled: true, releaseChatAssignment: false }, { enabled: false, releaseChatAssignment: false })).toBe(false);
+  });
+
+  it("describes the account state with the exceptions that hold the other state", () => {
+    const account = { ...stamp, value: { enabled: true, releaseChatAssignment: false } };
+    const rows = [
+      row(true, GQL.ShopSettingSourceMode.Inherit),
+      row(false, GQL.ShopSettingSourceMode.Own),
+      row(true, GQL.ShopSettingSourceMode.Own),
+    ];
+    const describe = csAiEnabledGroup.describeAccountState!;
+    expect(describe(account, rows, i18n.t.bind(i18n))).toBe("Account setting: on · Exceptions that are off: 1");
+    expect(describe(account, rows.slice(0, 1), i18n.t.bind(i18n))).toBe("Account setting: on");
+    expect(
+      describe({ ...stamp, value: { enabled: false, releaseChatAssignment: false } }, rows, i18n.t.bind(i18n)),
+    ).toBe("Account setting: off · Exceptions that are on: 1");
+    expect(csAiEnabledGroup.describeValue({ enabled: false, releaseChatAssignment: false }, i18n.t.bind(i18n))).toBe(
+      "AI Customer Service: Off",
     );
   });
 });

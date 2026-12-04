@@ -40,4 +40,15 @@ describe("Customer Service rules translations", () => {
     expect(zh("shopSettings.clear.action")).toBe("移除账号设置");
     expect(zh("nav.customerServiceRules")).toBe("客服规则");
   });
+
+  it("uses the product owner's wording for the AI Customer Service switch", () => {
+    const zh = i18n.getFixedT("zh");
+    expect(zh("shopSettings.groups.csAiEnabled.cardTitle")).toBe("AI 客服 · 账号设置");
+    expect(zh("shopSettings.groups.csAiEnabled.editorNote")).toBe(
+      "不管开不开：所有已接入店铺的会话都会同步进来，“会话”页一直可用，人可以随时自己回复。",
+    );
+    expect(zh("shopSettings.groups.csAiEnabled.turnOff.title")).toBe("关闭 AI 客服？");
+    expect(zh("shopSettings.groups.csAiEnabled.turnOff.releaseLabel")).toBe("同时让 TikTok 不再把会话自动分给店主账号");
+    expect(zh("shopSettings.aiSwitch.listOnWithExceptions", { count: 2 })).toBe("账号设置：开 · 2 个店铺例外关着");
+  });
 });

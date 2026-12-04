@@ -3,7 +3,7 @@ import type { TFunction } from "i18next";
 import i18n from "../../i18n/index.js";
 import { graphQLErrorCode } from "../../lib/graphql-error-code.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../lib/shop-display.js";
-import type { SettingGroupDescriptor, Shop, ShopSettingRow } from "./rules-types.js";
+import type { AccountSetting, SettingGroupDescriptor, Shop, ShopSettingRow } from "./rules-types.js";
 
 export const EXCEPTION_PAGE_SIZE = 20;
 /** How often the page re-reads the shops while some of them are still being updated. */
@@ -192,4 +192,20 @@ export function settingErrorKey(error: unknown): string {
 export function isKnownSettingError(error: unknown): boolean {
   const code = graphQLErrorCode(error);
   return !!code && SETTING_ERROR_CODES.includes(code);
+}
+
+/**
+ * Where the account stands for an on/off group, as its row in the group list says it: the account's
+ * switch, and how many exception shops hold the other state. For a group whose value is a switch.
+ */
+export function describeSwitchAccountState<TValue>(
+  isOn: (value: TValue) => boolean,
+  account: AccountSetting<TValue>,
+  rows: readonly ShopSettingRow<TValue>[],
+  t: TFunction,
+): string {
+  const accountOn = isOn(account.value);
+  const opposite = exceptionRows(rows).filter((row) => isOn(row.value) !== accountOn).length;
+  const state = accountOn ? "listOn" : "listOff";
+  return t(`shopSettings.aiSwitch.${state}${opposite > 0 ? "WithExceptions" : ""}`, { count: opposite });
 }

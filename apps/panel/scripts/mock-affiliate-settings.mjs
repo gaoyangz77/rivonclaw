@@ -41,6 +41,16 @@ function whole(value) {
 
 /** The groups: wire name, defaults field, input field, shop field, validation and the shop's seed. */
 const GROUPS = {
+  // AI Affiliate (ADR-141): the switch is the shop's own `affiliateService.enabled`.
+  AFFILIATE_AI_ENABLED: {
+    field: "affiliateAiEnabled",
+    typename: "ShopSettingAffiliateAiEnabledDefault",
+    input: "affiliateAiEnabled",
+    appendable: false,
+    valid: (value) => typeof value === "boolean",
+    // Cedar and the last three Bulk shops have the AI off, so the exception list has both states.
+    seed: (shop) => !(shop.id === "shop-cedar" || bulkIndex(shop) >= 38),
+  },
   AFFILIATE_BUSINESS_PROMPT: {
     field: "affiliateBusinessPrompt",
     typename: "ShopSettingTextDefault",
@@ -238,7 +248,7 @@ export function createAffiliateSettingMock({ shops }) {
     const thresholds = valueOf(shop, "AFFILIATE_DECISION_THRESHOLDS");
     return {
       __typename: "AffiliateServiceSettings",
-      enabled: true,
+      enabled: valueOf(shop, "AFFILIATE_AI_ENABLED"),
       deviceId: null,
       runProfileId: null,
       businessPrompt: valueOf(shop, "AFFILIATE_BUSINESS_PROMPT"),

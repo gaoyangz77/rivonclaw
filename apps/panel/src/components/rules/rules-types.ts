@@ -15,6 +15,25 @@ export interface SettingEditorProps<TValue> {
   disabled: boolean;
 }
 
+/** What the dialog of a save confirmation receives. */
+export interface SaveConfirmationProps<TValue> {
+  /** The value about to be saved. */
+  value: TValue;
+  /** Go on and save. The dialog may amend the value first (an extra choice the seller made in it). */
+  onConfirm: (value: TValue) => void;
+  onCancel: () => void;
+}
+
+/**
+ * A question the seller must answer before a value of this group is saved, for a save that has
+ * consequences beyond the setting itself (turning an AI off).
+ */
+export interface SaveConfirmation<TValue> {
+  /** Whether saving `value` over what is saved now (`saved`, null when nothing is) needs the question. */
+  isRequired: (value: TValue, saved: TValue | null) => boolean;
+  Dialog: ComponentType<SaveConfirmationProps<TValue>>;
+}
+
 /** The account's default of one group, as plain values (never a store node). */
 export interface AccountSetting<TValue> {
   revision: number;
@@ -58,6 +77,20 @@ export interface SettingGroupDescriptor<TValue> {
   validate?: (value: TValue, t: TFunction) => string | null;
   /** Whether two values are the same setting, for "unchanged" and "identical" checks. Default `Object.is`. */
   equal?: (a: TValue, b: TValue) => boolean;
+  /**
+   * Asked before the account setting is saved, when `isRequired` says the value needs it. Absent
+   * for a group whose saves need no question.
+   */
+  saveConfirmation?: SaveConfirmation<TValue>;
+  /**
+   * Where the account stands, as the group's row in the list says it. Absent: the generic
+   * "following / exceptions" counts. `rows` are all shops; a group may count the ones that differ.
+   */
+  describeAccountState?: (
+    account: AccountSetting<TValue>,
+    rows: readonly ShopSettingRow<TValue>[],
+    t: TFunction,
+  ) => string;
   /** Plain text of a value, for lists and previews. `t` is the page's translator, for descriptions that need text. */
   describeValue: (value: TValue, t: TFunction) => string;
 }

@@ -45,3 +45,28 @@ describe("Affiliate setting defaults ingestion", () => {
     expect(defaults.csBusinessPrompt).toBeNull();
   });
 });
+
+describe("AI switch defaults ingestion", () => {
+  it("keeps AI Customer Service and AI Affiliate defaults as plain values, and null when absent", () => {
+    const store = RootStoreModel.create({});
+    store.ingestGraphQLResponse({
+      shopSettingDefaults: {
+        __typename: "ShopSettingDefaults",
+        csAiEnabled: {
+          __typename: "ShopSettingCsAiEnabledDefault",
+          ...STAMP,
+          value: { __typename: "ShopSettingCsAiEnabled", enabled: false, releaseChatAssignment: true },
+        },
+        affiliateAiEnabled: { __typename: "ShopSettingAffiliateAiEnabledDefault", ...STAMP, value: false },
+      },
+    });
+    const defaults = store.shopSettingDefaults!;
+    expect(defaults.csAiEnabled).toEqual({ ...STAMP, value: { enabled: false, releaseChatAssignment: true } });
+    expect(defaults.affiliateAiEnabled).toEqual({ ...STAMP, value: false });
+
+    const empty = RootStoreModel.create({});
+    empty.ingestGraphQLResponse({ shopSettingDefaults: { __typename: "ShopSettingDefaults" } });
+    expect(empty.shopSettingDefaults!.csAiEnabled).toBeNull();
+    expect(empty.shopSettingDefaults!.affiliateAiEnabled).toBeNull();
+  });
+});

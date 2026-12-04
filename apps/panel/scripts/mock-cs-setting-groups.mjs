@@ -16,6 +16,22 @@ const DRAIN_INTERVAL_MS = 2000;
 const isWhole = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
 
 const GROUPS = {
+  // AI Customer Service (ADR-141): the switch is the shop's own `enabled`. `releaseChatAssignment`
+  // is not stored on a shop, so a following shop receives the switch only.
+  CS_AI_ENABLED: {
+    field: "csAiEnabled",
+    inputKey: "csAiEnabled",
+    typename: "ShopSettingCsAiEnabledDefault",
+    valueTypename: "ShopSettingCsAiEnabled",
+    initial: (index) => ({ enabled: index % 5 !== 3, releaseChatAssignment: false }),
+    normalize: (input) =>
+      typeof input?.enabled === "boolean" && typeof input?.releaseChatAssignment === "boolean"
+        ? { enabled: input.enabled, releaseChatAssignment: input.releaseChatAssignment }
+        : null,
+    isEmpty: () => false,
+    forShop: (value) => ({ enabled: value.enabled, releaseChatAssignment: false }),
+    toShopFields: (value) => ({ enabled: value.enabled }),
+  },
   CS_LOGISTICS_REMINDERS: {
     field: "csLogisticsReminders",
     inputKey: "logisticsReminders",
@@ -112,6 +128,8 @@ const GROUPS = {
 };
 
 const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** What a shop holds of a default's value (most groups: all of it). */
+const shopValueOf = (group, value) => GROUPS[group].forShop?.(value) ?? structuredClone(value);
 
 // group enum -> { revision, updatedAt, value } | absent
 const defaults = new Map();
@@ -146,7 +164,7 @@ function applyDefault(shop, group) {
   const source = sourceOf(shop, group);
   if (!current || source.mode !== "INHERIT" || source.appliedRevision === current.revision) return;
   const state = stateOf(shop);
-  state.values.set(group, structuredClone(current.value));
+  state.values.set(group, shopValueOf(group, current.value));
   state.sources.set(group, { ...source, appliedRevision: current.revision, failedAt: null });
 }
 
@@ -259,7 +277,7 @@ export function handleCsGroupOperation(operationName, variables, shops, shopDocu
       const current = defaults.get(group);
       if (!current) return refuse("SHOP_SETTING_DEFAULT_REQUIRED", "No default to align to");
       for (const shop of shops) {
-        if (sourceOf(shop, group).mode === "OWN" && sameValue(stateOf(shop).values.get(group), current.value)) {
+        if (sourceOf(shop, group).mode === "OWN" && sameValue(stateOf(shop).values.get(group), shopValueOf(group, current.value))) {
           setInherit(shop, current);
         }
       }
