@@ -3462,9 +3462,24 @@
   padding-top: 2px;
 }
 
+/* The source mark and the status sit side by side at the card's top right and wrap as two
+   badges when the card is narrow. */
+.affiliate-collaboration-sample-status-group {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--tk-v1-space-2);
+  max-width: 45%;
+}
+
+.affiliate-collaboration-sample-status-group .affiliate-sample-origin-badge {
+  margin-inline-end: 0;
+}
+
 .affiliate-collaboration-sample-status {
   flex: 0 0 auto;
-  max-width: 45%;
   padding: 5px 9px;
   border-radius: var(--tk-v1-radius-full);
   background: color-mix(in srgb, var(--tk-v1-accent) 9%, var(--tk-v1-bg-subtle));

@@ -9981,9 +9981,10 @@ export function SampleApplicationSummaryCard({
             />
           </div>
         </div>
-        <div className="affiliate-collaboration-sample-status">
+        {/* Two badges side by side: the source mark is never nested inside the status pill. */}
+        <div className="affiliate-collaboration-sample-status-group">
           <AffiliateSampleOriginBadge sampleApplication={sampleApplication} />
-          {status}
+          <div className="affiliate-collaboration-sample-status">{status}</div>
         </div>
       </div>
       {!isEmbedded ? (

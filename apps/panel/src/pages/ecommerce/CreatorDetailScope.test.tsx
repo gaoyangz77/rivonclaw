@@ -197,6 +197,19 @@ describe("Sample card review result", () => {
     expect(screen.getAllByText("已拒绝")).toHaveLength(2);
   });
 
+  it("shows the source mark beside the status pill, not inside it", () => {
+    render(card({
+      sourceCollaboration: {
+        type: "TARGET", name: "Nov invite", platformCollaborationId: "7709030149057251124", campaignId: null, campaignName: null,
+      },
+    }));
+    const group = document.querySelector(".affiliate-collaboration-sample-status-group");
+    const pill = group?.querySelector(".affiliate-collaboration-sample-status");
+    expect(pill?.textContent).toBe("已拒绝");
+    expect(pill?.querySelector(".affiliate-sample-origin-badge")).toBeNull();
+    expect(group?.querySelector(":scope > .affiliate-sample-origin-badge")?.textContent).toBe("定向合作");
+  });
+
   it("keeps the work status for an application the platform did not reject", () => {
     render(card({ platformStatus: "CANCELLED" }));
     expect(document.querySelector(".affiliate-collaboration-sample-status")?.textContent).toBe("已取消");
