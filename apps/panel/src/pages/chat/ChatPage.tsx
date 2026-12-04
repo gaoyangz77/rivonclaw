@@ -271,7 +271,6 @@ const ChatPageInner = observer(function ChatPageInner() {
   const triggerStoreDiagnosisPrompt = useCallback(
     (prompt: string) => {
       consumeOnboardingWizard("chat-diagnosis");
-      completeOnboardingMilestone("chatDiagnosisDone");
       session.setDraft(prompt);
       if (
         connectionState === "connected" &&
@@ -280,6 +279,8 @@ const ChatPageInner = observer(function ChatPageInner() {
         !isStreaming
       ) {
         controller.sendMessage(prompt, session.thinkingLevel, entityStore);
+        // Only a prompt that went to the assistant counts: otherwise it stays a draft.
+        completeOnboardingMilestone("chatDiagnosisDone");
       }
     },
     [connectionState, controller, entityStore, isStreaming, session],

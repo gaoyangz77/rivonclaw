@@ -7,15 +7,11 @@ import {
   TkPanel,
   type TkBadgeTone,
 } from "../design-system/index.js";
-import {
-  DEMO_STORE_FIXTURE,
-  dismissModuleGuide,
-  useOnboardingState,
-} from "../../lib/onboarding-state.js";
+import { dismissModuleGuide, useOnboardingState } from "../../lib/onboarding-state.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import "./ModuleNuxBanner.css";
 
-export type ModuleNuxKey = "afterSale" | "badReview" | "ads" | "productKnowledge";
+export type ModuleNuxKey = "afterSale" | "badReview" | "ads";
 
 export interface ModuleNuxBannerProps {
   moduleKey: ModuleNuxKey;
@@ -115,32 +111,30 @@ export interface StoreDiagnosticPromptItem {
 
 export interface StoreDiagnosticContext {
   shopName: string | null;
-  isDemo: boolean;
   prompts: StoreDiagnosticPromptItem[];
 }
 
+/**
+ * The diagnosis cards send the shop's name to the real assistant, so they exist only for a real
+ * shop: demo mode has no shop the assistant could look up.
+ */
 export function useStoreDiagnosticPrompts(): StoreDiagnosticContext {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
-  const onboarding = useOnboardingState();
 
   const shops = entityStore.shops;
   const primaryShop =
     shops.find((shop) => shop.authStatus === "AUTHORIZED") ?? shops[0] ?? null;
-  const isDemo = !primaryShop && onboarding.demoModeActive;
   const shopName = primaryShop
     ? primaryShop.alias?.trim() || primaryShop.shopName || primaryShop.platformShopId
-    : isDemo
-      ? DEMO_STORE_FIXTURE.shopName
-      : null;
+    : null;
 
   return useMemo(() => {
     if (!shopName) {
-      return { shopName: null, isDemo: false, prompts: [] };
+      return { shopName: null, prompts: [] };
     }
     return {
       shopName,
-      isDemo,
       prompts: [
         {
           id: "checkup",
@@ -159,18 +153,16 @@ export function useStoreDiagnosticPrompts(): StoreDiagnosticContext {
         },
       ],
     };
-  }, [isDemo, shopName, t]);
+  }, [shopName, t]);
 }
 
 export function StoreDiagnosticPromptStrip({
   shopName,
-  isDemo,
   prompts,
   onSelectPrompt,
   className,
 }: {
   shopName: string;
-  isDemo: boolean;
   prompts: StoreDiagnosticPromptItem[];
   onSelectPrompt: (prompt: string) => void;
   className?: string;
@@ -190,11 +182,6 @@ export function StoreDiagnosticPromptStrip({
         <span className="store-diag-title-group">
           <span>{t("onboardingModules.chatDiagnosisTitle", { shopName })}</span>
           <TkBadge tone="info">{t("onboardingModules.chatDiagPendingBadge")}</TkBadge>
-          {isDemo ? (
-            <TkBadge tone="accent" dot>
-              {t("onboardingModules.demoBadge")}
-            </TkBadge>
-          ) : null}
         </span>
         <span className="store-diag-subtitle">
           {t("onboardingModules.chatDiagSectionSubtitle")}

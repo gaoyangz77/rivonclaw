@@ -67,11 +67,13 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
     }
   }, [isOpen, entityStore, platformApps.length]);
 
+  // Demo mode shows the second step, but only a real shop counts as connected.
+  const hasRealShop = shops.length > 0;
   useEffect(() => {
-    if (isOpen && isStep2) {
+    if (isOpen && hasRealShop) {
       completeOnboardingMilestone("shopConnectedAndDiagnosed");
     }
-  }, [isOpen, isStep2]);
+  }, [isOpen, hasRealShop]);
 
   const availablePlatforms = onboardingPlatforms(platformApps);
   const preferredPlatform = availablePlatforms.includes(GQL.PlatformType.TiktokShop)
@@ -378,7 +380,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
                 </div>
                 <div className="first-run-snapshot-item">
                   <span>{t("onboardingEntry.snapshotMetricBadReviewsLabel")}</span>
-                  <strong>{snapshot.recentBadReviewCount}</strong>
+                  <strong>{snapshot.badReviewTotalCount}</strong>
                 </div>
               </div>
             ) : null}

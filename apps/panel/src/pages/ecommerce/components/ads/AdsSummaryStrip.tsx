@@ -26,7 +26,7 @@ export const AdsSummaryStrip = memo(function AdsSummaryStrip({
           variant="framed"
           padding="md"
           className="module-ads-health-panel"
-          data-testid="ads-7d-health-strip"
+          data-testid="ads-health-strip"
         >
           <div className="module-ads-health-top">
             <span className="module-ads-health-title">

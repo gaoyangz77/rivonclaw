@@ -83,12 +83,12 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
   const handleStorePrompt = useCallback(
     async (prompt: string) => {
       consumeOnboardingWizard("chat-diagnosis");
-      completeOnboardingMilestone("chatDiagnosisDone");
       if (store.activeChannel) {
         await controller.newChat();
       }
       if (!store.activeRun && !store.hasUploadsInFlight) {
-        await controller.send(prompt);
+        // Only a prompt that was sent to the assistant counts.
+        if (await controller.send(prompt)) completeOnboardingMilestone("chatDiagnosisDone");
       }
     },
     [controller, store],
@@ -168,7 +168,6 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
           !hasActiveRun ? (
             <StoreDiagnosticPromptStrip
               shopName={storeDiagnosis.shopName}
-              isDemo={storeDiagnosis.isDemo}
               prompts={storeDiagnosis.prompts}
               onSelectPrompt={handleSelectStorePrompt}
             />

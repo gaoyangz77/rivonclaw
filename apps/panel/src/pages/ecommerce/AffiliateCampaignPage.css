@@ -3684,23 +3684,6 @@
   box-shadow: inset 3px 0 0 var(--tk-v1-signal);
 }
 
-.affiliate-quickstart-demo-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--tk-v1-space-3);
-  margin-top: var(--tk-v1-space-3);
-}
-
-.affiliate-quickstart-demo-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-2);
-  padding: var(--tk-v1-space-3);
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-surface);
-}
-
 .affiliate-quickstart-creator-top {
   display: flex;
   align-items: flex-start;

@@ -55,7 +55,7 @@ const en = {
     step2Title: "Step 2: Set customer service & refund rules",
     ruleBuilderTitle: "Quick Rule Helper",
     ruleBuilderSubtitle:
-      "Pick your store category and 3 refund boundaries to generate clear rules below.",
+      "Pick your store category and a few reply rules. They are written into the AI's instructions below; the AI follows them when it replies, but the system does not enforce any limit.",
     ruleBuilderExpand: "Open Rule Helper",
     ruleBuilderCollapse: "Hide Rule Helper",
     applyRuleTemplate: "Apply Template to Rules",
@@ -67,7 +67,7 @@ const en = {
       electronics: "3C & Electronics",
       general: "General Merchandise",
     },
-    redlineRefundLabel: "Small refund / compensation authority",
+    redlineRefundLabel: "Refund / compensation the AI may offer on its own",
     refundCapZero: "$0 Always confirm with me",
     refundCap15: "Up to $15",
     refundCap30: "Up to $30",
@@ -76,12 +76,14 @@ const en = {
       "Always apologize politely and ask for 1–2 photos of the damaged/wrong item before promising any payout.",
     redlineAngryLabel: "Angry buyer or bad-review threat",
     redlineAngryDesc:
-      "Freeze any auto-refund immediately and escalate to Feishu/WeChat when a buyer threatens a 1-star review or dispute.",
-    ruleSummaryTitle: "3-Rule Guardrail Summary",
-    ruleSummaryRefund: "Compensation limit: {{value}}",
-    ruleSummaryDamagedOn: "Damaged / wrong item: Politely ask for 1–2 photos before promising payout",
+      "Tell the AI to stop promising any refund or compensation and to notify you on Feishu/WeChat when a buyer threatens a 1-star review or dispute.",
+    ruleSummaryTitle: "Rules written into the AI's instructions",
+    ruleSummaryRefund: "Compensation the AI may offer on its own: {{value}}",
+    ruleSummaryDamagedOn:
+      "Damaged / wrong item: the AI politely asks for 1–2 photos before promising payout",
     ruleSummaryDamagedOff: "Damaged / wrong item: Handle via standard store after-sales workflow",
-    ruleSummaryAngryOn: "Bad-review / dispute threat: Freeze auto-refund & escalate immediately",
+    ruleSummaryAngryOn:
+      "Bad-review / dispute threat: the AI stops promising refunds and hands over to a person",
     ruleSummaryAngryOff: "Bad-review / dispute threat: De-escalate politely and hand over when needed",
     regeneratePrompt: "Regenerate from selected rules",
     generatedPromptLabel: "Store customer service rules (saved to this shop)",
@@ -156,13 +158,6 @@ const en = {
     liveStatusBar:
       "AI Customer Service is live for this store · Incoming buyer messages follow your saved rules and escalation settings.",
     editRulesBtn: "Edit CS Rules",
-    demoWorkspaceBadge: "Read-Only Demo Threads · Connect a real store to receive live buyer messages",
-    demoWorkspaceTitle: "Demo Store AI Customer Service Preview",
-    replaySafeBadge: "Safe preview · 0 messages sent to buyers",
-    buyerOriginalLabel: "Buyer message",
-    humanDelayLabel: "Previous human reply",
-    aiReplyLabel: "TK Copilot AI draft ({{seconds}}s)",
-    aiTranslationLabel: "Chinese translation",
   },
 };
 
@@ -218,8 +213,7 @@ const zh: OnboardingCsBundle = {
 
     step2Title: "第 2 步：设置本店客服规则与退款红线",
     ruleBuilderTitle: "快速规则生成器",
-    ruleBuilderSubtitle:
-      "选好主营类目和 3 条退款上限，一键生成本店专属客服规则。",
+    ruleBuilderSubtitle: "选好主营类目和几条回复原则，写成下方 AI 的客服规则。AI 回复买家时会照着做，系统不会强制执行任何限额。",
     ruleBuilderExpand: "展开规则生成器",
     ruleBuilderCollapse: "收起规则生成器",
     applyRuleTemplate: "套用模板到店规",
@@ -231,7 +225,7 @@ const zh: OnboardingCsBundle = {
       electronics: "3C 数码",
       general: "通用百货",
     },
-    redlineRefundLabel: "小额退款 / 补偿权限",
+    redlineRefundLabel: "AI 可自行答应的退款 / 补偿额度",
     refundCapZero: "$0 全部人工确认",
     refundCap15: "≤ $15",
     refundCap30: "≤ $30",
@@ -239,13 +233,12 @@ const zh: OnboardingCsBundle = {
     redlineDamagedDesc:
       "永远先礼貌安抚并请买家拍 1–2 张破损/错发照片凭证，核实前不承诺赔付。",
     redlineAngryLabel: "买家情绪激动 / 威胁差评或投诉",
-    redlineAngryDesc:
-      "遇到 1 星差评威胁、投诉或争议升级，立即冻结自动退款并推送飞书/微信人工拍板。",
-    ruleSummaryTitle: "已生成的 3 条红线规则摘要",
-    ruleSummaryRefund: "自动补偿上限：{{value}}",
-    ruleSummaryDamagedOn: "破损/发错货：永远先礼貌请买家拍照核实，绝不盲目赔付",
+    redlineAngryDesc: "遇到买家威胁 1 星差评、投诉或争议升级时，让 AI 不再答应任何退款或补偿，并推送飞书/微信请你拍板。",
+    ruleSummaryTitle: "写进 AI 指令的规则摘要",
+    ruleSummaryRefund: "AI 可自行答应的补偿：{{value}}",
+    ruleSummaryDamagedOn: "破损/发错货：让 AI 先礼貌请买家拍照核实，再决定是否答应赔付",
     ruleSummaryDamagedOff: "破损/发错货：安抚并按店铺常规售后流程处理",
-    ruleSummaryAngryOn: "差评/投诉威胁：立即冻结自动退款，第一时间推送飞书/微信拍板",
+    ruleSummaryAngryOn: "差评/投诉威胁：AI 不再答应退款，并转人工，推送飞书/微信请你拍板",
     ruleSummaryAngryOff: "差评/投诉威胁：保持温和回应，必要时转人工接管",
     regeneratePrompt: "按当前选项重新生成",
     generatedPromptLabel: "本店客服规则内容（直接保存至店铺）",
@@ -314,13 +307,6 @@ const zh: OnboardingCsBundle = {
     liveStatusBar:
       "AI 客服已为本店正式开启 · 新买家消息将按已保存的店规与通知配置自动处理",
     editRulesBtn: "修改客服规则",
-    demoWorkspaceBadge: "只读演示会话 · 连接真实店铺后自动接入真实买家消息",
-    demoWorkspaceTitle: "演示店 AI 客服对话对比预览",
-    replaySafeBadge: "安全演练模式 · 绝不外发",
-    buyerOriginalLabel: "买家原话",
-    humanDelayLabel: "当时人工响应",
-    aiReplyLabel: "TK匠 AI 秒回（{{seconds}} 秒）",
-    aiTranslationLabel: "中文对照",
   },
 };
 
@@ -362,6 +348,17 @@ export const ONBOARDING_CS_TRANSLATIONS: Record<SupportedLanguageCode, Onboardin
     bannerCta: "4-Schritte-Einrichtung starten",
     bannerDismiss: "Ausblenden",
     editRulesBtn: "Einrichtung anpassen",
+    ruleSummaryAngryOn:
+      "Drohung mit Bewertung / Streitfall: Die KI sagt keine Erstattung mehr zu und gibt an eine Person ab",
+    ruleSummaryDamagedOn:
+      "Beschädigt / falscher Artikel: Die KI bittet höflich um 1–2 Fotos, bevor sie etwas zusagt",
+    ruleSummaryRefund: "Entschädigung, die die KI selbst zusagen darf: {{value}}",
+    ruleSummaryTitle: "In die KI-Anweisungen geschriebene Regeln",
+    redlineAngryDesc:
+      "Die KI soll keine Erstattung oder Entschädigung mehr zusagen und dich über Feishu/WeChat benachrichtigen, wenn ein Käufer mit einer 1-Sterne-Bewertung oder einem Streitfall droht.",
+    redlineRefundLabel: "Erstattung / Entschädigung, die die KI selbst zusagen darf",
+    ruleBuilderSubtitle:
+      "Wähle deine Shop-Kategorie und ein paar Antwortregeln. Sie werden unten in die Anweisungen der KI geschrieben; die KI befolgt sie beim Antworten, das System erzwingt aber keine Grenze.",
   }),
   es: withEnglishFallback({
     wizardTitle: "Asistente de Despliegue de Atención IA",
@@ -387,6 +384,17 @@ export const ONBOARDING_CS_TRANSLATIONS: Record<SupportedLanguageCode, Onboardin
     bannerCta: "Iniciar despliegue en 4 pasos",
     bannerDismiss: "Ocultar",
     editRulesBtn: "Ajustar despliegue",
+    ruleSummaryAngryOn:
+      "Amenaza de reseña / disputa: la IA deja de prometer reembolsos y lo pasa a una persona",
+    ruleSummaryDamagedOn:
+      "Artículo dañado / equivocado: la IA pide amablemente 1–2 fotos antes de prometer un pago",
+    ruleSummaryRefund: "Compensación que la IA puede ofrecer por sí sola: {{value}}",
+    ruleSummaryTitle: "Reglas escritas en las instrucciones de la IA",
+    redlineAngryDesc:
+      "Indica a la IA que deje de prometer reembolsos o compensaciones y que te avise por Feishu/WeChat cuando un comprador amenace con una reseña de 1 estrella o una disputa.",
+    redlineRefundLabel: "Reembolso / compensación que la IA puede ofrecer por sí sola",
+    ruleBuilderSubtitle:
+      "Elige la categoría de tu tienda y unas reglas de respuesta. Se escriben abajo en las instrucciones de la IA; la IA las sigue al responder, pero el sistema no impone ningún límite.",
   }),
   fr: withEnglishFallback({
     wizardTitle: "Assistant de Déploiement du Service Client IA",
@@ -412,6 +420,17 @@ export const ONBOARDING_CS_TRANSLATIONS: Record<SupportedLanguageCode, Onboardin
     bannerCta: "Démarrer le déploiement en 4 étapes",
     bannerDismiss: "Masquer",
     editRulesBtn: "Modifier le déploiement",
+    ruleSummaryAngryOn:
+      "Menace d'avis / de litige : l'IA ne promet plus de remboursement et passe la main à une personne",
+    ruleSummaryDamagedOn:
+      "Article abîmé / erroné : l'IA demande poliment 1 à 2 photos avant de promettre un remboursement",
+    ruleSummaryRefund: "Compensation que l'IA peut proposer seule : {{value}}",
+    ruleSummaryTitle: "Règles écrites dans les instructions de l'IA",
+    redlineAngryDesc:
+      "Demande à l'IA de ne plus promettre aucun remboursement ni compensation et de te prévenir sur Feishu/WeChat quand un acheteur menace d'un avis 1 étoile ou d'un litige.",
+    redlineRefundLabel: "Remboursement / compensation que l'IA peut proposer seule",
+    ruleBuilderSubtitle:
+      "Choisis la catégorie de ta boutique et quelques règles de réponse. Elles sont écrites ci-dessous dans les instructions de l'IA ; l'IA les suit quand elle répond, mais le système n'impose aucune limite.",
   }),
   id: withEnglishFallback({
     wizardTitle: "Panduan Penerapan Layanan Pelanggan AI",
@@ -437,6 +456,17 @@ export const ONBOARDING_CS_TRANSLATIONS: Record<SupportedLanguageCode, Onboardin
     bannerCta: "Mulai Penerapan 4 Langkah",
     bannerDismiss: "Tutup",
     editRulesBtn: "Ubah Penerapan",
+    ruleSummaryAngryOn:
+      "Ancaman ulasan / sengketa: AI berhenti menjanjikan pengembalian dana dan menyerahkan ke manusia",
+    ruleSummaryDamagedOn:
+      "Barang rusak / salah kirim: AI dengan sopan meminta 1–2 foto sebelum menjanjikan ganti rugi",
+    ruleSummaryRefund: "Kompensasi yang boleh ditawarkan AI sendiri: {{value}}",
+    ruleSummaryTitle: "Aturan yang ditulis ke instruksi AI",
+    redlineAngryDesc:
+      "Minta AI berhenti menjanjikan pengembalian dana atau kompensasi dan memberitahumu lewat Feishu/WeChat saat pembeli mengancam ulasan 1 bintang atau sengketa.",
+    redlineRefundLabel: "Pengembalian dana / kompensasi yang boleh ditawarkan AI sendiri",
+    ruleBuilderSubtitle:
+      "Pilih kategori tokomu dan beberapa aturan balasan. Aturan itu ditulis ke dalam instruksi AI di bawah; AI mengikutinya saat membalas, tetapi sistem tidak memaksakan batas apa pun.",
   }),
   it: withEnglishFallback({
     wizardTitle: "Procedura guidata Assistenza Clienti IA",
@@ -462,6 +492,17 @@ export const ONBOARDING_CS_TRANSLATIONS: Record<SupportedLanguageCode, Onboardin
     bannerCta: "Avvia configurazione in 4 passi",
     bannerDismiss: "Chiudi",
     editRulesBtn: "Modifica configurazione",
+    ruleSummaryAngryOn:
+      "Minaccia di recensione / contestazione: l'IA non promette più rimborsi e passa la mano a una persona",
+    ruleSummaryDamagedOn:
+      "Articolo danneggiato / sbagliato: l'IA chiede con gentilezza 1–2 foto prima di promettere un rimborso",
+    ruleSummaryRefund: "Compenso che l'IA può offrire da sola: {{value}}",
+    ruleSummaryTitle: "Regole scritte nelle istruzioni dell'IA",
+    redlineAngryDesc:
+      "Di' all'IA di non promettere più rimborsi o compensi e di avvisarti su Feishu/WeChat quando un acquirente minaccia una recensione a 1 stella o una contestazione.",
+    redlineRefundLabel: "Rimborso / compenso che l'IA può offrire da sola",
+    ruleBuilderSubtitle:
+      "Scegli la categoria del negozio e qualche regola di risposta. Vengono scritte qui sotto nelle istruzioni dell'IA; l'IA le segue quando risponde, ma il sistema non impone alcun limite.",
   }),
   th: withEnglishFallback({
     wizardTitle: "ตัวช่วยตั้งค่าเปิดใช้งาน AI ตอบลูกค้า",
@@ -487,5 +528,14 @@ export const ONBOARDING_CS_TRANSLATIONS: Record<SupportedLanguageCode, Onboardin
     bannerCta: "เริ่มตั้งค่า 4 ขั้นตอน",
     bannerDismiss: "ซ่อน",
     editRulesBtn: "แก้ไขการตั้งค่า",
+    ruleSummaryAngryOn: "ขู่รีวิว / ข้อพิพาท: AI เลิกสัญญาว่าจะคืนเงินและส่งต่อให้คน",
+    ruleSummaryDamagedOn: "สินค้าเสียหาย / ส่งผิด: AI ขอรูป 1–2 รูปอย่างสุภาพก่อนสัญญาว่าจะชดเชย",
+    ruleSummaryRefund: "ชดเชยที่ AI เสนอได้เอง: {{value}}",
+    ruleSummaryTitle: "กฎที่เขียนลงในคำสั่งของ AI",
+    redlineAngryDesc:
+      "สั่งให้ AI เลิกสัญญาว่าจะคืนเงินหรือชดเชย และแจ้งคุณทาง Feishu/WeChat เมื่อผู้ซื้อขู่ว่าจะให้ 1 ดาวหรือเปิดข้อพิพาท",
+    redlineRefundLabel: "การคืนเงิน / ชดเชยที่ AI เสนอได้เอง",
+    ruleBuilderSubtitle:
+      "เลือกหมวดหมู่ร้านและกฎการตอบบางข้อ ระบบจะเขียนลงในคำสั่งของ AI ด้านล่าง AI จะทำตามเมื่อตอบ แต่ระบบไม่ได้บังคับวงเงินใดๆ",
   }),
 };

@@ -171,8 +171,10 @@ export const MessageList = observer(function MessageList({
       return;
     }
     consumeOnboardingWizard("chat-diagnosis");
-    completeOnboardingMilestone("chatDiagnosisDone");
-    void controller.send(prompt);
+    // Only a prompt that was sent to the assistant counts.
+    void controller.send(prompt).then((sent) => {
+      if (sent) completeOnboardingMilestone("chatDiagnosisDone");
+    });
   };
 
   if (!sessionId || (store.historyLoaded && messages.length === 0 && !run)) {
@@ -186,7 +188,6 @@ export const MessageList = observer(function MessageList({
             {storeDiagnosis.shopName && storeDiagnosis.prompts.length > 0 ? (
               <StoreDiagnosticPromptStrip
                 shopName={storeDiagnosis.shopName}
-                isDemo={storeDiagnosis.isDemo}
                 prompts={storeDiagnosis.prompts}
                 onSelectPrompt={handleStorePrompt}
               />

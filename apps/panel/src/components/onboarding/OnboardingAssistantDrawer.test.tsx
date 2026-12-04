@@ -137,4 +137,28 @@ describe("OnboardingAssistantDrawer", () => {
       cleanup();
     }
   });
+
+  it("says only that the shop is connected in the connect step, in every pricing mode", () => {
+    syncRealShopPresence(true);
+    openOnboardingAssistant(null);
+
+    for (const enabled of [false, true, null]) {
+      mockStore.copilotPlan.enabled = enabled;
+      render(<OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={vi.fn()} />);
+      const connectCard = screen.getByTestId("onboarding-assistant-step-shopConnectedAndDiagnosed");
+      expect(connectCard.textContent).toContain("店铺已连好");
+      expect(connectCard.textContent).not.toMatch(/试用|额度|生效/);
+      cleanup();
+    }
+  });
+
+  it("words the trial note as an offer for new accounts, not as a fact about this account", () => {
+    syncRealShopPresence(true);
+    openOnboardingAssistant(null);
+
+    render(<OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={vi.fn()} />);
+    const note = document.querySelector(".onboarding-assistant-trial-note");
+    expect(note?.textContent).toContain("可获赠 14 天试用");
+    expect(note?.textContent).not.toContain("已自动开启");
+  });
 });

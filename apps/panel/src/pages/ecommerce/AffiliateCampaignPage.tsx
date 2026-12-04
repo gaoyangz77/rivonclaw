@@ -2123,25 +2123,15 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     void executeDeleteDraftCampaign(pending.campaignId);
   };
 
-  const showDemoCampaigns =
-    onboardingState.demoModeActive &&
-    shops.length === 0 &&
-    onboardingState.demoCampaigns.length > 0;
   const activeCampaigns = campaignPortfolio.filter(
     (campaign) => campaign.status === GQL.AffiliateCampaignStatus.Active,
   );
-  const activeCount = showDemoCampaigns
-    ? onboardingState.demoCampaigns.length
-    : activeCampaigns.length;
-  const activeShopCount = showDemoCampaigns
-    ? 1
-    : countDistinctActiveCampaignShops(activeCampaigns);
-  const dailyTargetTotal = showDemoCampaigns
-    ? onboardingState.demoCampaigns.length * 30
-    : activeCampaigns.reduce(
-        (sum, campaign) => sum + campaign.dailyOutreachTarget,
-        0,
-      );
+  const activeCount = activeCampaigns.length;
+  const activeShopCount = countDistinctActiveCampaignShops(activeCampaigns);
+  const dailyTargetTotal = activeCampaigns.reduce(
+    (sum, campaign) => sum + campaign.dailyOutreachTarget,
+    0,
+  );
 
   const creatorStatesNextCursor = activeCreatorStatePageBuffer.nextCursor;
   const loadMoreCreatorStates = async () => {
@@ -2458,55 +2448,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
           data-tutorial-id="affiliate-campaign-directory"
         >
           <LoadingSpinner variant="page" />
-        </TkPanel>
-      ) : campaignPortfolio.length === 0 && showDemoCampaigns ? (
-        <TkPanel
-          as="section"
-          padding="none"
-          clip
-          className="affiliate-campaign-directory"
-          data-tutorial-id="affiliate-campaign-directory"
-        >
-          <TkPanelHeader
-            headingLevel={2}
-            title={t("onboardingAffiliate.demoPageSectionTitle")}
-            actions={
-              <div className="affiliate-quickstart-badge-row">
-                <TkBadge tone="warning">{t("onboardingAffiliate.demoPageSectionBadge")}</TkBadge>
-                <TkButton
-                  variant="primary"
-                  size="sm"
-                  onClick={() => {
-                    setDemoModeActive(false);
-                    setFirstRunModalDismissed(false);
-                  }}
-                >
-                  {t("onboardingAffiliate.demoPageConnectCta")}
-                </TkButton>
-              </div>
-            }
-          />
-          <TkPanelBody padding="md">
-            <div className="affiliate-quickstart-demo-cards">
-              {onboardingState.demoCampaigns.map((demo) => (
-                <div key={demo.id} className="affiliate-quickstart-demo-card">
-                  <div className="affiliate-quickstart-creator-top">
-                    <div className="affiliate-quickstart-creator-name">
-                      <strong>{demo.name}</strong>
-                      <small>{demo.productName}</small>
-                    </div>
-                    <TkBadge tone="warning">{t("onboardingAffiliate.demoPageSectionBadge")}</TkBadge>
-                  </div>
-                  <div className="affiliate-quickstart-metrics-row">
-                    <span>{demo.region}</span>
-                    <span>{demo.commissionRate}%</span>
-                    <span>{demo.strategyLabel}</span>
-                  </div>
-                  <p className="affiliate-quickstart-reason">{demo.sendWindow}</p>
-                </div>
-              ))}
-            </div>
-          </TkPanelBody>
         </TkPanel>
       ) : campaignPortfolio.length === 0 ? (
         <section

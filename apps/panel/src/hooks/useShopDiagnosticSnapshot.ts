@@ -46,7 +46,7 @@ export interface ShopDiagnosticSnapshot {
   sampleApplications: ShopDiagnosticSamplePreview[];
   pendingAfterSaleCount: number;
   urgentAfterSaleCount: number;
-  recentBadReviewCount: number;
+  badReviewTotalCount: number;
   partialErrors: string[];
 }
 
@@ -86,7 +86,7 @@ function buildDemoSnapshot(): ShopDiagnosticSnapshot {
     urgentAfterSaleCount: DEMO_STORE_FIXTURE.afterSaleRequests.filter(
       (req) => req.deadlineHoursLeft <= 12,
     ).length,
-    recentBadReviewCount: DEMO_STORE_FIXTURE.recentBadReviewCount,
+    badReviewTotalCount: DEMO_STORE_FIXTURE.badReviewTotalCount,
     partialErrors: [],
   };
 }
@@ -295,7 +295,7 @@ export function useShopDiagnosticSnapshot(options: UseShopDiagnosticSnapshotOpti
       })),
       pendingAfterSaleCount: afterSalePage?.totalCount ?? afterSaleItems.length,
       urgentAfterSaleCount,
-      recentBadReviewCount: badReviewPage?.totalCount ?? badReviewItems.length,
+      badReviewTotalCount: badReviewPage?.totalCount ?? badReviewItems.length,
       partialErrors,
     };
 

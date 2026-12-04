@@ -46,11 +46,13 @@ export const OnboardingPage = observer(function OnboardingPage() {
   const isStoreReady = shops.length > 0 || onboardingState.demoModeActive;
   const chatSupported = hostSupports("localGateway") || hostSupports("backendChat");
 
+  // Demo mode shows the connected view, but only a real shop counts as connected.
+  const hasRealShop = shops.length > 0;
   useEffect(() => {
-    if (isStoreReady) {
+    if (hasRealShop) {
       completeOnboardingMilestone("shopConnectedAndDiagnosed");
     }
-  }, [isStoreReady]);
+  }, [hasRealShop]);
 
   useEffect(() => {
     if (user && connectModalOpen && platformApps.length === 0) {
@@ -293,11 +295,11 @@ export const OnboardingPage = observer(function OnboardingPage() {
                         {t("onboardingEntry.snapshotMetricBadReviewsLabel")}
                       </span>
                       <strong className="onboarding-snapshot-stat-value">
-                        {snapshot.recentBadReviewCount}
+                        {snapshot.badReviewTotalCount}
                       </strong>
                       <span className="onboarding-snapshot-stat-detail">
-                        {t("onboardingEntry.recentBadReviews", {
-                          count: snapshot.recentBadReviewCount,
+                        {t("onboardingEntry.totalBadReviews", {
+                          count: snapshot.badReviewTotalCount,
                         })}
                       </span>
                     </div>

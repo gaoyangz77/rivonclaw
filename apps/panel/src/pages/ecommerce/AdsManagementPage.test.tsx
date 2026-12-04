@@ -285,7 +285,7 @@ describe("AdsManagementPage", () => {
       ).toBeTruthy();
     }
 
-    expect(screen.getByTestId("ads-7d-health-strip")).toBeTruthy();
+    expect(screen.getByTestId("ads-health-strip")).toBeTruthy();
     expect(screen.getByTestId("module-nux-banner-ads")).toBeTruthy();
   });
 

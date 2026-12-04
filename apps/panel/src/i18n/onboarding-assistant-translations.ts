@@ -16,9 +16,9 @@ const en = {
     graduationHideCta: "Got it, hide guide",
     hideGuideCta: "Hide guide",
     reopenHint: "Reopen anytime from the bottom-left Setup Guide icon.",
-    trialAutoActiveBadge: "14-day full trial + AI credits auto-activated",
+    trialAutoActiveBadge: "Trial",
     trialAutoNote:
-      "Your 14-day trial and AI credits turn on automatically once a shop is connected.",
+      "Accounts that connect their first shop can get a 14-day trial covering AI Customer Service and the account's AI allowance.",
     handoffAffiliateTitle: "1st Creator Outreach Plan is live!",
     handoffAffiliateDesc:
       "Next recommended step: spend 2 minutes setting up AI Customer Service rules.",
@@ -30,7 +30,7 @@ const en = {
       "Want creator traffic too? Jump into the guided 1st Creator Outreach Plan.",
     handoffCsToAffiliateCta: "Go to Step 2: 1st Creator Plan →",
     stepConnectTitle: "1. Connect TikTok Shop",
-    stepConnectDescConnected: "Store connected · 14-day trial & AI credits active",
+    stepConnectDescConnected: "Shop connected",
     stepConnectDescEmpty: "Official sign-in (~60s) — never asks for your password",
     stepConnectCtaConnected: "Manage shops",
     stepConnectCtaEmpty: "Connect store now →",
@@ -85,8 +85,8 @@ const zh: OnboardingAssistantBundle = {
     graduationHideCta: "知道了，收起引导",
     hideGuideCta: "先隐藏引导",
     reopenHint: "随时可在左下角「新手引导」图标重新打开",
-    trialAutoActiveBadge: "14 天全功能试用（含 AI 额度）已自动激活",
-    trialAutoNote: "连好店铺后已自动开启 14 天试用与 AI 额度，无需手动绑定套餐。",
+    trialAutoActiveBadge: "试用",
+    trialAutoNote: "首次连接店铺的账号可获赠 14 天试用，涵盖 AI 客服和账号的 AI 额度。",
     handoffAffiliateTitle: "第 1 个达人定邀计划已生效！",
     handoffAffiliateDesc: "建议下一步：花 2 分钟配好 AI 客服和退款红线，自动回复买家咨询。",
     handoffAffiliateCta: "继续第 3 步：开启 AI 客服 →",
@@ -95,7 +95,7 @@ const zh: OnboardingAssistantBundle = {
     handoffCsDescNeedAffiliate: "还差「创建第 1 个达人定邀计划」，点下方按钮手把手带您建好。",
     handoffCsToAffiliateCta: "去完成第 2 步：建首个达人计划 →",
     stepConnectTitle: "1. 连接 TikTok 店铺",
-    stepConnectDescConnected: "店铺已连好 · 14 天试用与 AI 额度已生效",
+    stepConnectDescConnected: "店铺已连好",
     stepConnectDescEmpty: "约 60 秒完成官方安全授权，不索要账号密码",
     stepConnectCtaConnected: "查看店铺",
     stepConnectCtaEmpty: "去连店铺 →",
@@ -131,16 +131,47 @@ const zh: OnboardingAssistantBundle = {
   },
 };
 
+/** The other locales still show English for the guide text; only the claims below are translated. */
+function withEnglishFallback(
+  overrides: Partial<OnboardingAssistantBundle["onboardingAssistant"]>,
+): OnboardingAssistantBundle {
+  return { onboardingAssistant: { ...en.onboardingAssistant, ...overrides } };
+}
+
 export const ONBOARDING_ASSISTANT_TRANSLATIONS: Record<
   SupportedLanguageCode,
   OnboardingAssistantBundle
 > = {
   en,
   zh,
-  de: en,
-  es: en,
-  fr: en,
-  id: en,
-  it: en,
-  th: en,
+  de: withEnglishFallback({
+    trialAutoActiveBadge: "Test",
+    trialAutoNote: "Konten, die ihren ersten Shop verbinden, können 14 Tage Test erhalten, der den KI-Kundenservice und das KI-Kontingent des Kontos umfasst.",
+    stepConnectDescConnected: "Shop verbunden",
+  }),
+  es: withEnglishFallback({
+    trialAutoActiveBadge: "Prueba",
+    trialAutoNote: "Las cuentas que conectan su primera tienda pueden recibir una prueba de 14 días que incluye la atención al cliente con IA y la cuota de IA de la cuenta.",
+    stepConnectDescConnected: "Tienda conectada",
+  }),
+  fr: withEnglishFallback({
+    trialAutoActiveBadge: "Essai",
+    trialAutoNote: "Les comptes qui connectent leur première boutique peuvent obtenir un essai de 14 jours couvrant le service client IA et le quota d'IA du compte.",
+    stepConnectDescConnected: "Boutique connectée",
+  }),
+  id: withEnglishFallback({
+    trialAutoActiveBadge: "Uji coba",
+    trialAutoNote: "Akun yang menghubungkan toko pertamanya bisa mendapat uji coba 14 hari yang mencakup Layanan Pelanggan AI dan kuota AI akun.",
+    stepConnectDescConnected: "Toko terhubung",
+  }),
+  it: withEnglishFallback({
+    trialAutoActiveBadge: "Prova",
+    trialAutoNote: "Gli account che collegano il primo negozio possono ottenere una prova di 14 giorni che copre il servizio clienti IA e la quota IA dell'account.",
+    stepConnectDescConnected: "Negozio collegato",
+  }),
+  th: withEnglishFallback({
+    trialAutoActiveBadge: "ทดลองใช้",
+    trialAutoNote: "บัญชีที่เชื่อมต่อร้านแรกอาจได้รับทดลองใช้ 14 วัน ครอบคลุมบริการลูกค้า AI และโควต้า AI ของบัญชี",
+    stepConnectDescConnected: "เชื่อมต่อร้านแล้ว",
+  }),
 };

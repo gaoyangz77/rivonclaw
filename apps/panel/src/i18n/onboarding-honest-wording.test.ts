@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import { ONBOARDING_ASSISTANT_TRANSLATIONS } from "./onboarding-assistant-translations.js";
+import { ONBOARDING_CS_TRANSLATIONS } from "./onboarding-cs-translations.js";
+import { ONBOARDING_ENTRY_TRANSLATIONS } from "./onboarding-entry-translations.js";
+import { ONBOARDING_MODULES_TRANSLATIONS } from "./onboarding-modules-translations.js";
+import { SUPPORTED_LANGUAGE_CODES } from "./languages.js";
+
+/**
+ * The guided onboarding copy must not promise what the product does not do. Each phrase below was
+ * a claim that did not hold (see the onboarding wording review); keep them out of every locale's
+ * source of truth.
+ */
+const RETIRED_ZH_CLAIMS = [
+  "全功能",
+  "只出草稿",
+  "不自动发送",
+  "一键生成卖点",
+  "未经你确认，绝不擅自",
+  "盯盘",
+  "实时拦截",
+  "黄金安抚",
+  "已自动开启 14 天",
+  "14 天试用与 AI 额度已生效",
+  "自动补偿上限",
+  "立即冻结自动退款",
+  "真实美区美妆演示店",
+];
+
+function collectStrings(value: unknown, out: string[] = []): string[] {
+  if (typeof value === "string") out.push(value);
+  else if (value && typeof value === "object") {
+    for (const child of Object.values(value)) collectStrings(child, out);
+  }
+  return out;
+}
+
+describe("guided onboarding wording", () => {
+  it("keeps retired claims out of the Chinese copy", () => {
+    const text = [
+      ONBOARDING_MODULES_TRANSLATIONS.zh,
+      ONBOARDING_ENTRY_TRANSLATIONS.zh,
+      ONBOARDING_ASSISTANT_TRANSLATIONS.zh,
+      ONBOARDING_CS_TRANSLATIONS.zh,
+    ]
+      .flatMap((bundle) => collectStrings(bundle))
+      .join("\n");
+    for (const claim of RETIRED_ZH_CLAIMS) {
+      expect(text, claim).not.toContain(claim);
+    }
+  });
+
+  it("has dropped the strings of the removed selling-point generator and the unused rewards", () => {
+    for (const code of SUPPORTED_LANGUAGE_CODES) {
+      const modules = ONBOARDING_MODULES_TRANSLATIONS[code].onboardingModules as Record<string, unknown>;
+      const entry = ONBOARDING_ENTRY_TRANSLATIONS[code].onboardingEntry as Record<string, unknown>;
+      expect(Object.keys(modules).filter((key) => key.startsWith("knowledge")), code).toEqual([]);
+      for (const key of ["afterSaleBanner", "badReviewBanner", "compliantDraftHint", "adsDescription", "adsQuickReportTitle"]) {
+        expect(modules, `${code}.${key}`).not.toHaveProperty(key);
+      }
+      expect(entry, `${code}.rewardHint`).not.toHaveProperty("rewardHint");
+    }
+  });
+});

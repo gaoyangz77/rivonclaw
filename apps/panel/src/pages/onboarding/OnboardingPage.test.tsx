@@ -255,8 +255,9 @@ describe("FirstRunActivationModal", () => {
 
       await waitFor(() => {
         expect(getOnboardingStateSnapshot().demoModeActive).toBe(true);
-        expect(getOnboardingStateSnapshot().milestones.shopConnectedAndDiagnosed).toBe(true);
       });
+      // Demo data is not a connected shop.
+      expect(getOnboardingStateSnapshot().milestones.shopConnectedAndDiagnosed).toBe(false);
       expect(screen.getByText(i18n.t("onboardingEntry.demoReadOnlyBadge"))).toBeTruthy();
     } finally {
       openSpy.mockRestore();
@@ -438,9 +439,10 @@ describe("OnboardingPage", () => {
 
     await waitFor(() => {
       expect(getOnboardingStateSnapshot().demoModeActive).toBe(true);
-      expect(getOnboardingStateSnapshot().milestones.shopConnectedAndDiagnosed).toBe(true);
     });
 
+    // Demo data is not a connected shop.
+    expect(getOnboardingStateSnapshot().milestones.shopConnectedAndDiagnosed).toBe(false);
     expect(screen.getByText(i18n.t("onboardingEntry.demoReadOnlyBadge"))).toBeTruthy();
     expect(
       screen.getByText(

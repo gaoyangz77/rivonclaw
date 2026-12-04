@@ -178,8 +178,6 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
       <ModuleNuxBanner
         moduleKey="badReview"
         title={t("onboardingModules.badReviewGuideTitle")}
-        badgeLabel={t("onboardingModules.badReviewGuideBadge")}
-        badgeTone="success"
         description={t("onboardingModules.badReviewGuideDesc")}
         ctaLabel={firstReview ? t("onboardingModules.aiSuggestionBtn") : undefined}
         onCtaClick={firstReview ? () => badReview.selectReview(firstReview.id) : undefined}
@@ -212,7 +210,6 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
         {showReassuringEmpty ? (
           <TkPanel variant="subtle" padding="lg" data-testid="bad-review-reassuring-empty">
             <TkEmptyState
-              eyebrow={t("onboardingModules.badReviewGuideBadge")}
               title={t("onboardingModules.badReviewEmptyCleanTitle")}
               description={t("onboardingModules.badReviewEmptyCleanDesc")}
               action={

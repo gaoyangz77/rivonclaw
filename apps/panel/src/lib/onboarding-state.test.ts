@@ -4,7 +4,6 @@ import { installHost, type HostAdapter } from "../host/index.js";
 import {
   DEMO_STORE_FIXTURE,
   ONBOARDING_STATE_STORAGE_KEY,
-  addDemoCampaign,
   completeOnboardingMilestone,
   consumeOnboardingWizard,
   countCompletedMilestones,
@@ -17,7 +16,6 @@ import {
   resetOnboardingStateForTests,
   setChecklistCollapsed,
   setChecklistDismissed,
-  setCsConfiguredSummary,
   setDemoModeActive,
   setFirstRunModalDismissed,
   setAssistantDismissed,
@@ -134,7 +132,7 @@ describe("onboarding-state", () => {
     expect(consumeOnboardingWizard()).toBeNull();
   });
 
-  it("hydrates valid persisted state and ignores corrupt JSON", async () => {
+  it("hydrates valid persisted state, drops retired keys and ignores corrupt JSON", async () => {
     const saved = {
       demoModeActive: true,
       onboardingAutoOpened: true,
@@ -190,25 +188,6 @@ describe("onboarding-state", () => {
       pendingWizard: "chat-diagnosis",
       dismissedModuleGuides: { "product-knowledge": true },
       lastCreatedCampaignId: "camp-123",
-      csConfiguredSummary: {
-        enabled: true,
-        category: "beauty",
-        refundCap: "$15",
-        launchMode: "conservative",
-        updatedAt: 1_700_000_000_000,
-      },
-      demoCampaigns: [
-        {
-          id: "demo-camp-1",
-          name: "Vitamin C Mid-tier",
-          productName: "Vitamin C Brightening Serum 30ml",
-          region: "US",
-          commissionRate: 18,
-          strategyLabel: "Balanced",
-          sendWindow: "08:00 PST",
-          createdAt: 1_700_000_000_123,
-        },
-      ],
     });
 
     resetOnboardingStateForTests();
@@ -217,8 +196,6 @@ describe("onboarding-state", () => {
     expect(fallback.demoModeActive).toBe(false);
     expect(fallback.firstRunModalDismissed).toBe(false);
     expect(fallback.lastCreatedCampaignId).toBeNull();
-    expect(fallback.csConfiguredSummary).toBeNull();
-    expect(fallback.demoCampaigns).toEqual([]);
   });
 
   it("manages v2 NUX fields and supersedes demo mode when real shops appear", () => {
@@ -227,45 +204,10 @@ describe("onboarding-state", () => {
     setFirstRunModalDismissed(true);
     setAssistantDismissed(true);
     setLastCreatedCampaignId("camp-real-1");
-    setCsConfiguredSummary({
-      enabled: true,
-      category: "apparel",
-      refundCap: "$30",
-      launchMode: "full_auto",
-      updatedAt: 1_700_000_001_000,
-    });
-    addDemoCampaign({
-      id: "demo-1",
-      name: "Demo Plan A",
-      productName: "Barrier Repair Gel Cream 50ml",
-      region: "US",
-      commissionRate: 15,
-      strategyLabel: "Balanced",
-      sendWindow: "08:00 PST",
-      createdAt: 1_700_000_002_000,
-    });
-    addDemoCampaign({
-      id: "demo-1",
-      name: "Demo Plan A Updated",
-      productName: "Barrier Repair Gel Cream 50ml",
-      region: "US",
-      commissionRate: 20,
-      strategyLabel: "KOC",
-      sendWindow: "08:00 PST",
-      createdAt: 1_700_000_003_000,
-    });
 
     let snap = getOnboardingStateSnapshot();
     expect(snap.firstRunModalDismissed).toBe(true);
     expect(snap.lastCreatedCampaignId).toBe("camp-real-1");
-    expect(snap.csConfiguredSummary).toMatchObject({
-      enabled: true,
-      category: "apparel",
-      refundCap: "$30",
-      launchMode: "full_auto",
-    });
-    expect(snap.demoCampaigns).toHaveLength(1);
-    expect(snap.demoCampaigns[0]?.commissionRate).toBe(20);
 
     setDemoModeActive(true);
     expect(getOnboardingStateSnapshot().demoModeActive).toBe(true);
@@ -289,8 +231,6 @@ describe("onboarding-state", () => {
     expect(persisted.firstRunModalDismissed).toBe(true);
     expect(persisted.assistantDismissed).toBe(true);
     expect(persisted.lastCreatedCampaignId).toBe("camp-real-1");
-    expect(persisted.csConfiguredSummary.launchMode).toBe("full_auto");
-    expect(persisted.demoCampaigns).toHaveLength(1);
     expect(persisted.demoModeActive).toBe(false);
   });
 
@@ -312,20 +252,10 @@ describe("onboarding-state", () => {
       ]),
     );
     expect(DEMO_STORE_FIXTURE.unreadInquiryCount).toBe(12);
-    expect(DEMO_STORE_FIXTURE.csConversations).toHaveLength(3);
     expect(DEMO_STORE_FIXTURE.pendingSampleCount).toBe(5);
     expect(DEMO_STORE_FIXTURE.sampleApplications).toHaveLength(5);
-    expect(DEMO_STORE_FIXTURE.detailedSampleCards).toHaveLength(2);
     expect(DEMO_STORE_FIXTURE.pendingAfterSaleCount).toBe(2);
     expect(DEMO_STORE_FIXTURE.afterSaleRequests).toHaveLength(2);
-    expect(DEMO_STORE_FIXTURE.recentBadReviewCount).toBe(1);
-    expect(DEMO_STORE_FIXTURE.badReviews).toHaveLength(1);
-    expect(DEMO_STORE_FIXTURE.creatorCandidates).toHaveLength(10);
-    expect(
-      DEMO_STORE_FIXTURE.creatorCandidates.filter((c) => c.decision === "qualified"),
-    ).toHaveLength(6);
-    expect(
-      DEMO_STORE_FIXTURE.creatorCandidates.filter((c) => c.decision === "filtered"),
-    ).toHaveLength(4);
+    expect(DEMO_STORE_FIXTURE.badReviewTotalCount).toBe(1);
   });
 });

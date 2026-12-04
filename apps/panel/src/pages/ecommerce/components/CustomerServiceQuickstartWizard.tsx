@@ -5,7 +5,6 @@ import { hostSupports } from "../../../host/index.js";
 import {
   completeOnboardingMilestone,
   openOnboardingAssistant,
-  setCsConfiguredSummary,
   setDemoModeActive,
   setFirstRunModalDismissed,
 } from "../../../lib/onboarding-state.js";
@@ -491,12 +490,6 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
         await activeShop.setCustomerServiceEnabled(true, effectiveDeviceId);
       }
       completeOnboardingMilestone("csQuickstartDone");
-      setCsConfiguredSummary({
-        enabled: true,
-        category: ruleMeta.category,
-        refundCap: ruleMeta.refundCap,
-        updatedAt: Date.now(),
-      });
       onCompleted?.();
       onNotify?.(t("onboardingCs.activatedSuccess"), "success");
       onClose();
@@ -510,12 +503,6 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
 
   function handleFinishAlreadyEnabled() {
     completeOnboardingMilestone("csQuickstartDone");
-    setCsConfiguredSummary({
-      enabled: true,
-      category: ruleMeta.category,
-      refundCap: ruleMeta.refundCap,
-      updatedAt: Date.now(),
-    });
     onCompleted?.();
     onClose();
     openOnboardingAssistant("cs");

@@ -352,12 +352,6 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
 
     const snap = getOnboardingStateSnapshot();
     expect(snap.milestones.csQuickstartDone).toBe(true);
-    expect(snap.csConfiguredSummary).toMatchObject({
-      enabled: true,
-      category: "electronics",
-      refundCap: "upTo15",
-    });
-    expect(snap.csConfiguredSummary?.launchMode).toBeUndefined();
     expect(onCompleted).toHaveBeenCalledTimes(1);
     expect(onNotify).toHaveBeenCalledWith("已为本店开启 AI 客服！", "success");
     expect(onClose).toHaveBeenCalledTimes(1);

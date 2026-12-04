@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n/index.js";
 import { installHost, type HostAdapter } from "../../host/index.js";
 import {
-  DEMO_STORE_FIXTURE,
   ONBOARDING_STATE_STORAGE_KEY,
   dismissModuleGuide,
   getOnboardingStateSnapshot,
@@ -138,14 +137,13 @@ describe("ModuleNuxBanner", () => {
       <ModuleNuxBanner
         moduleKey="badReview"
         title={i18n.t("onboardingModules.badReviewGuideTitle")}
-        badgeLabel={i18n.t("onboardingModules.badReviewGuideBadge")}
         description={i18n.t("onboardingModules.badReviewGuideDesc")}
       />,
     );
 
-    expect(screen.getByText("差评 24h 黄金安抚")).toBeTruthy();
-    expect(screen.getByText("只出草稿 · 不自动发送")).toBeTruthy();
-    expect(screen.getByText("24 小时内生成合规安抚草稿（无返现诱导），确认后再发送。")).toBeTruthy();
+    expect(screen.getByText("差评跟进")).toBeTruthy();
+    expect(screen.queryByText(/只出草稿/)).toBeNull();
+    expect(screen.getByText(/差评跟进是「客服规则」里的开关，默认关闭/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "知道了，收起提示" })).toBeTruthy();
 
     act(() => {
@@ -158,9 +156,9 @@ describe("ModuleNuxBanner", () => {
     const onCtaClick = vi.fn();
     render(
       <ModuleNuxBanner
-        moduleKey="productKnowledge"
-        title="Product Knowledge Guide"
-        description="Extract selling points."
+        moduleKey="badReview"
+        title="Bad-Review Follow-up"
+        description="Open the first review."
         ctaLabel="Generate"
         ctaLoading
         onCtaClick={onCtaClick}
@@ -190,42 +188,15 @@ describe("StoreDiagnosticPromptStrip & useStoreDiagnosticPrompts", () => {
     expect(result.current.prompts).toEqual([]);
   });
 
-  it("uses DEMO_STORE_FIXTURE.shopName and shows Demo badge when demo mode is active", async () => {
-    await i18n.changeLanguage("zh");
+  it("offers no diagnosis cards in demo mode: the demo shop does not exist for the assistant", () => {
     setDemoModeActive(true);
-    const onSelectPrompt = vi.fn();
 
     const { result } = renderHook(() => useStoreDiagnosticPrompts());
-    expect(result.current.shopName).toBe(DEMO_STORE_FIXTURE.shopName);
-    expect(result.current.isDemo).toBe(true);
-    expect(result.current.prompts).toHaveLength(3);
-
-    render(
-      <StoreDiagnosticPromptStrip
-        shopName={result.current.shopName!}
-        isDemo={result.current.isDemo}
-        prompts={result.current.prompts}
-        onSelectPrompt={onSelectPrompt}
-      />,
-    );
-
-    expect(screen.getByText(`一键诊断 ${DEMO_STORE_FIXTURE.shopName}`)).toBeTruthy();
-    expect(screen.getByText("演示数据")).toBeTruthy();
-    expect(screen.getByTestId("store-diag-card-checkup").textContent).toContain(
-      DEMO_STORE_FIXTURE.shopName,
-    );
-    expect(screen.getByTestId("store-diag-card-affiliate").textContent).toContain(
-      DEMO_STORE_FIXTURE.shopName,
-    );
-    expect(screen.getByTestId("store-diag-card-csPlaybook").textContent).toContain(
-      DEMO_STORE_FIXTURE.shopName,
-    );
-
-    fireEvent.click(screen.getByTestId("store-diag-card-affiliate"));
-    expect(onSelectPrompt).toHaveBeenCalledWith(result.current.prompts[1]!.prompt);
+    expect(result.current.shopName).toBeNull();
+    expect(result.current.prompts).toEqual([]);
   });
 
-  it("prefers authorized shop alias or shopName over demo fixture when shops exist", () => {
+  it("uses the authorized shop alias or shopName when shops exist, even in demo mode", () => {
     setDemoModeActive(true);
     mocks.store.shops = [
       { id: "s1", shopName: "Old Store", alias: null, authStatus: "REVOKED" },
@@ -235,20 +206,17 @@ describe("StoreDiagnosticPromptStrip & useStoreDiagnosticPrompts", () => {
 
     const { result } = renderHook(() => useStoreDiagnosticPrompts());
     expect(result.current.shopName).toBe("Brightloom Flagship");
-    expect(result.current.isDemo).toBe(false);
     expect(result.current.prompts).toHaveLength(3);
 
     render(
       <StoreDiagnosticPromptStrip
         shopName={result.current.shopName!}
-        isDemo={result.current.isDemo}
         prompts={result.current.prompts}
         onSelectPrompt={onSelectPrompt}
       />,
     );
 
     expect(screen.getByText("1-Click Store Diagnosis for Brightloom Flagship")).toBeTruthy();
-    expect(screen.queryByText("Demo Preview")).toBeNull();
 
     fireEvent.click(screen.getByTestId("store-diag-card-csPlaybook"));
     expect(onSelectPrompt).toHaveBeenCalledWith(

@@ -50,7 +50,6 @@ export function ChatExamples({
           {storeDiagnosis?.shopName && storeDiagnosis.prompts.length > 0 && onSelectStorePrompt ? (
             <StoreDiagnosticPromptStrip
               shopName={storeDiagnosis.shopName}
-              isDemo={storeDiagnosis.isDemo}
               prompts={storeDiagnosis.prompts}
               onSelectPrompt={onSelectStorePrompt}
             />
