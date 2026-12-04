@@ -326,6 +326,53 @@
   clip-path: inset(50%);
 }
 
+/*
+ * Inline disclosure: a group in the main list expands its destinations under its own row.
+ * Destinations are rows of the same family as a leaf, shorter and without an icon; their text
+ * lines up with the group's label (border + inset + icon column).
+ */
+.tk-v1-hierarchical-nav-trigger[aria-expanded] .tk-v1-hierarchical-nav-chevron {
+  transform: rotate(0deg);
+}
+
+.tk-v1-hierarchical-nav-trigger[aria-expanded="true"] .tk-v1-hierarchical-nav-chevron {
+  transform: rotate(90deg);
+}
+
+/* An expanded group is a heading: no fill, no marker; the current destination carries them. */
+.tk-v1-hierarchical-nav-trigger.is-expanded {
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-hierarchical-nav-trigger.is-expanded.is-contains-current {
+  color: var(--tk-v1-accent-text);
+  font-weight: 600;
+}
+
+.tk-v1-hierarchical-nav-children {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 var(--tk-v1-space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.tk-v1-hierarchical-nav-children[hidden] {
+  display: none;
+}
+
+.tk-v1-hierarchical-nav-subitem.tk-v1-hierarchical-nav-trigger {
+  grid-template-columns: minmax(0, 1fr);
+  height: 32px;
+  padding-left: calc(var(--tk-v1-space-2) + 26px);
+  text-decoration: none;
+}
+
+.tk-v1-hierarchical-nav-subitem.tk-v1-hierarchical-nav-trigger:has(.tk-v1-hierarchical-nav-subitem-count) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--tk-v1-space-1);
+}
+
 .tk-v1-popover.tk-v1-nav-flyout {
   width: min(284px, calc(100vw - 16px));
   max-height: calc(100vh - 16px);

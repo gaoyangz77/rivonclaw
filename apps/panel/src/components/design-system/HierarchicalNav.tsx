@@ -121,6 +121,12 @@ export interface TkHierarchicalNavProps {
    * inside itself when it is taller than the space (the popover clamps and caps it).
    */
   flyoutAlign?: "start" | "end";
+  /**
+   * How a parent shows its destinations. "flyout" (default) opens a portal beside the row. "inline"
+   * expands them under the row, one group at a time, for a parent that is not on the collapsed
+   * icon rail and holds only destinations; every other parent keeps its flyout.
+   */
+  disclosure?: "flyout" | "inline";
   defaultOpenItemId?: string;
   hoverOpenDelay?: number;
   hoverCloseDelay?: number;
@@ -134,6 +140,11 @@ const BADGE_SEPARATOR = ", ";
 
 function isLink(entry: TkHierarchicalNavEntry): entry is TkHierarchicalNavChild {
   return entry.type === undefined || entry.type === "link";
+}
+
+/** A parent that can expand in place: it has destinations and nothing else. */
+function holdsOnlyLinks(item: TkHierarchicalNavItem): boolean {
+  return Boolean(item.children?.length) && Boolean(item.children?.every(isLink));
 }
 
 /** A click the page handles itself; anything else (new tab, new window, download) is the browser's. */
@@ -153,6 +164,7 @@ export function TkHierarchicalNav({
   label,
   collapsed = false,
   flyoutAlign = "start",
+  disclosure = "flyout",
   defaultOpenItemId,
   hoverOpenDelay = 140,
   hoverCloseDelay = 180,
@@ -167,6 +179,16 @@ export function TkHierarchicalNav({
   const [pinnedItemId, setPinnedItemId] = useState<string | null>(initialOpenItem);
   /** The choice whose options are showing, as `<item id>\u0000<choice id>`; at most one, and only while its flyout is open. */
   const [expandedChoiceKey, setExpandedChoiceKey] = useState<string | null>(null);
+  // The group holding the open page: it is the one expanded at first and again whenever the page
+  // moves into another group. Which group is expanded is otherwise the person's to toggle.
+  const currentGroupId =
+    disclosure === "inline"
+      ? (items.find(
+          (item) =>
+            holdsOnlyLinks(item) && item.children?.some((child) => isLink(child) && child.id === value),
+        )?.id ?? null)
+      : null;
+  const [expandedItemId, setExpandedItemId] = useState<string | null>(currentGroupId);
   const idPrefix = useId();
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -197,6 +219,10 @@ export function TkHierarchicalNav({
     },
     [],
   );
+
+  useEffect(() => {
+    if (currentGroupId) setExpandedItemId(currentGroupId);
+  }, [currentGroupId]);
 
   useEffect(() => {
     setExpandedChoiceKey(null);
@@ -313,6 +339,29 @@ export function TkHierarchicalNav({
     close(itemId, event.detail === 0);
   }
 
+  function toggleInline(itemId: string) {
+    setExpandedItemId((current) => (current === itemId ? null : itemId));
+  }
+
+  function handleInlineTriggerKeyDown(event: KeyboardEvent<HTMLButtonElement>, itemId: string) {
+    if (event.key === "ArrowRight" && expandedItemId !== itemId) {
+      event.preventDefault();
+      setExpandedItemId(itemId);
+    }
+    if (event.key === "ArrowLeft" && expandedItemId === itemId) {
+      event.preventDefault();
+      setExpandedItemId(null);
+    }
+  }
+
+  function handleInlineListKeyDown(event: KeyboardEvent<HTMLUListElement>, itemId: string) {
+    if (event.key !== "ArrowLeft" && event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    setExpandedItemId((current) => (current === itemId ? null : current));
+    triggerRefs.current.get(itemId)?.focus();
+  }
+
   function selectLeaf(itemId: string) {
     clearTimers();
     setOpenItemId(null);
@@ -392,6 +441,119 @@ export function TkHierarchicalNav({
                     {leafContent}
                   </button>
                 )}
+              </li>
+            );
+          }
+
+          if (disclosure === "inline" && !collapsed && holdsOnlyLinks(item)) {
+            const isExpanded = expandedItemId === item.id;
+            const listId = `${idPrefix}-inline-${item.id}`;
+            // Expanded, a group is only a heading: each destination carries its own count and the
+            // current one carries the highlight, so the row drops its location, count and fill.
+            const inlineName = isExpanded ? item.label : parentName;
+            return (
+              <li key={item.id} className="tk-v1-hierarchical-nav-item">
+                <button
+                  type="button"
+                  ref={(node) => {
+                    if (node) triggerRefs.current.set(item.id, node);
+                    else triggerRefs.current.delete(item.id);
+                  }}
+                  className={cx(
+                    "tk-v1-hierarchical-nav-trigger",
+                    isExpanded ? "is-expanded" : isActivePath && "is-active-path",
+                    isExpanded && isActivePath && "is-contains-current",
+                  )}
+                  data-active={isActivePath && !isExpanded ? "" : undefined}
+                  aria-label={inlineName}
+                  aria-expanded={isExpanded}
+                  aria-controls={listId}
+                  title={!isExpanded && (currentChild || item.badge) ? parentName : undefined}
+                  onClick={() => toggleInline(item.id)}
+                  onKeyDown={(event) => handleInlineTriggerKeyDown(event, item.id)}
+                >
+                  <span className="tk-v1-hierarchical-nav-icon" aria-hidden="true">
+                    {item.icon}
+                  </span>
+                  <span className="tk-v1-hierarchical-nav-label" aria-hidden="true">
+                    <span className="tk-v1-hierarchical-nav-name">{item.label}</span>
+                    {currentChild && !isExpanded && (
+                      <span className="tk-v1-hierarchical-nav-location">
+                        {LOCATION_SEPARATOR}
+                        {currentChild.label}
+                      </span>
+                    )}
+                  </span>
+                  {item.badge && !isExpanded && (
+                    <TkCountPill
+                      count={item.badge.count}
+                      tone={item.badge.tone}
+                      className="tk-v1-hierarchical-nav-count"
+                    />
+                  )}
+                  <span className="tk-v1-hierarchical-nav-chevron" aria-hidden="true">
+                    <ChevronRightIcon size={14} strokeWidth={1.75} />
+                  </span>
+                </button>
+                <ul
+                  id={listId}
+                  className="tk-v1-hierarchical-nav-children"
+                  hidden={!isExpanded}
+                  onKeyDown={(event) => handleInlineListKeyDown(event, item.id)}
+                >
+                  {links.map((child) => {
+                    const childIsCurrent = child.id === value;
+                    const childProps = {
+                      "data-tk-nav-child": true,
+                      className: cx(
+                        "tk-v1-hierarchical-nav-trigger",
+                        "tk-v1-hierarchical-nav-subitem",
+                        childIsCurrent && "is-current",
+                      ),
+                      "aria-current": childIsCurrent ? ("page" as const) : undefined,
+                      "data-state": childIsCurrent ? ("active" as const) : ("inactive" as const),
+                      "data-active": childIsCurrent ? "" : undefined,
+                      // The pill is hidden from assistive technology, so a counted entry says it.
+                      "aria-label":
+                        child.badge && child.badge.count > 0
+                          ? nameWithBadge(child.label, child.badge)
+                          : undefined,
+                    };
+                    const childContent = (
+                      <>
+                        <span className="tk-v1-hierarchical-nav-label">{child.label}</span>
+                        {child.badge && (
+                          <TkCountPill
+                            count={child.badge.count}
+                            tone={child.badge.tone}
+                            className="tk-v1-hierarchical-nav-subitem-count"
+                          />
+                        )}
+                      </>
+                    );
+                    return (
+                      <li key={child.id} className="tk-v1-hierarchical-nav-item">
+                        {child.href ? (
+                          <a
+                            {...childProps}
+                            href={child.href}
+                            onClick={(event) => {
+                              if (!isPlainClick(event)) return;
+                              event.preventDefault();
+                              onChange(child.id);
+                            }}
+                          >
+                            {childContent}
+                          </a>
+                        ) : (
+                          <button type="button" {...childProps} onClick={() => onChange(child.id)}>
+                            {childContent}
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
               </li>
             );
           }

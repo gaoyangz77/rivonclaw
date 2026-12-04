@@ -562,3 +562,151 @@ describe("TkHierarchicalNav current-location row", () => {
   });
 });
 
+
+describe("TkHierarchicalNav inline disclosure", () => {
+  const INLINE: readonly TkHierarchicalNavItem[] = [
+    {
+      id: "service",
+      label: "客服",
+      badge: { count: 14, label: "待处理：14" },
+      children: [
+        { id: "/conversations", href: "/conversations", label: "会话", badge: { count: 12, label: "待处理：12" } },
+        { id: "/after-sales", href: "/after-sales", label: "售后审核", badge: { count: 2, label: "待处理：2" } },
+      ],
+    },
+    {
+      id: "affiliate",
+      label: "达人",
+      children: [
+        { id: "/campaigns", href: "/campaigns", label: "推广计划" },
+        { id: "/creators", href: "/creators", label: "合作达人" },
+      ],
+    },
+    {
+      id: "account",
+      label: "账号",
+      children: [
+        { id: "/settings", href: "/settings", label: "设置" },
+        { type: "action", id: "help", label: "帮助", href: "#help" },
+      ],
+    },
+  ];
+
+  function renderInline(value: string, extra: { collapsed?: boolean } = {}) {
+    const props = { items: INLINE, label: "主导航", disclosure: "inline" as const, ...extra };
+    const view = render(<TkHierarchicalNav value={value} onChange={() => {}} {...props} />);
+    return {
+      ...view,
+      rerenderWith: (nextValue: string) =>
+        view.rerender(<TkHierarchicalNav value={nextValue} onChange={() => {}} {...props} />),
+    };
+  }
+
+  it("expands the group that holds the current page at first", () => {
+    renderInline("/campaigns");
+    const affiliate = screen.getByRole("button", { name: "达人" });
+    expect(affiliate.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("link", { name: "推广计划" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("button", { name: "客服, 待处理：14" }).getAttribute("aria-expanded")).toBe(
+      "false",
+    );
+    expect(screen.queryByRole("link", { name: /会话/ })).toBeNull();
+  });
+
+  it("points the row at its list with aria-controls", () => {
+    renderInline("/campaigns");
+    const affiliate = screen.getByRole("button", { name: "达人" });
+    const list = document.getElementById(affiliate.getAttribute("aria-controls") ?? "");
+    expect(list?.querySelectorAll("[data-tk-nav-child]").length).toBe(2);
+    // A collapsed group's list still exists for aria-controls, but is hidden.
+    const service = screen.getByRole("button", { name: "客服, 待处理：14" });
+    expect(document.getElementById(service.getAttribute("aria-controls") ?? "")?.hidden).toBe(true);
+  });
+
+  it("expands one group at a time when a row is clicked, and toggles it shut", () => {
+    renderInline("/campaigns");
+    fireEvent.click(screen.getByRole("button", { name: "客服, 待处理：14" }));
+    expect(screen.getByRole("button", { name: "客服" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: "达人 · 推广计划" }).getAttribute("aria-expanded")).toBe(
+      "false",
+    );
+    expect(screen.queryByRole("link", { name: "推广计划" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "客服" }));
+    expect(screen.getByRole("button", { name: /^客服/ }).getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("navigates on a child click and keeps the group open", () => {
+    const onChange = vi.fn();
+    render(
+      <TkHierarchicalNav
+        items={INLINE}
+        value="/campaigns"
+        onChange={onChange}
+        label="主导航"
+        disclosure="inline"
+      />,
+    );
+    expect(fireEvent.click(screen.getByRole("link", { name: "合作达人" }))).toBe(false);
+    expect(onChange).toHaveBeenCalledWith("/creators");
+    expect(screen.getByRole("button", { name: "达人" }).getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("hides the group's count and location while expanded, and shows them again collapsed", () => {
+    renderInline("/conversations");
+    const expanded = screen.getByRole("button", { name: "客服" });
+    expect(expanded.querySelector(".tk-v1-count-pill")).toBeNull();
+    expect(expanded.querySelector(".tk-v1-hierarchical-nav-location")).toBeNull();
+    expect(expanded.className).not.toContain("is-active-path");
+    expect(expanded.className).toContain("is-contains-current");
+    const child = screen.getByRole("link", { name: "会话, 待处理：12" });
+    expect(child.querySelector(".tk-v1-count-pill")?.textContent).toBe("12");
+
+    fireEvent.click(expanded);
+    const collapsed = screen.getByRole("button", { name: "客服 · 会话, 待处理：14" });
+    expect(collapsed.querySelector(".tk-v1-count-pill")?.textContent).toBe("14");
+    expect(collapsed.className).toContain("is-active-path");
+  });
+
+  it("moves the expansion when the page moves into another group", () => {
+    const { rerenderWith } = renderInline("/campaigns");
+    rerenderWith("/after-sales");
+    expect(screen.getByRole("button", { name: "客服" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: "达人" }).getAttribute("aria-expanded")).toBe("false");
+    expect(screen.queryByRole("link", { name: "推广计划" })).toBeNull();
+  });
+
+  it("keeps the flyout on the collapsed rail", () => {
+    renderInline("/campaigns", { collapsed: true });
+    const affiliate = screen.getByRole("button", { name: "达人 · 推广计划" });
+    expect(document.querySelector(".tk-v1-hierarchical-nav-children")).toBeNull();
+    fireEvent.click(affiliate);
+    expect(screen.getByRole("navigation", { name: "达人" })).toBeTruthy();
+  });
+
+  it("keeps the flyout for a group that holds an action", () => {
+    renderInline("/campaigns");
+    const account = screen.getByRole("button", { name: "账号" });
+    expect(account.getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelectorAll(".tk-v1-hierarchical-nav-children").length).toBe(2);
+    fireEvent.click(account);
+    expect(screen.getByRole("navigation", { name: "账号" })).toBeTruthy();
+  });
+
+  it("opens with Arrow Right, closes with Arrow Left, and Escape on a child returns to the row", () => {
+    renderInline("/campaigns");
+    const service = screen.getByRole("button", { name: "客服, 待处理：14" });
+    fireEvent.keyDown(service, { key: "ArrowRight" });
+    expect(screen.getByRole("button", { name: "客服" }).getAttribute("aria-expanded")).toBe("true");
+    fireEvent.keyDown(screen.getByRole("button", { name: "客服" }), { key: "ArrowLeft" });
+    expect(screen.getByRole("button", { name: /^客服/ }).getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(screen.getByRole("button", { name: /^达人/ }));
+    const child = screen.getByRole("link", { name: "合作达人" });
+    child.focus();
+    fireEvent.keyDown(child, { key: "Escape" });
+    const affiliate = screen.getByRole("button", { name: /^达人/ });
+    expect(affiliate.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(affiliate);
+  });
+});

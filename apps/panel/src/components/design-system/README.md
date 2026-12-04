@@ -402,6 +402,21 @@ actions.
   scrolls inside itself, and a focused entry scrolls into view), and re-places it when its content
   grows. `flyoutAlign="end"` lines it up with its row's bottom edge so it grows upward; a list
   pinned to the bottom of the sidebar sets it.
+- `disclosure` chooses how a parent shows its destinations: `"flyout"` (default) is everything
+  above; `"inline"` expands them under the row instead, for the shell's main list. A parent
+  expands inline only when the nav is not collapsed and every one of its entries is a destination;
+  any parent that holds an action, a choice or a separator, and every parent on the icon rail,
+  keeps its flyout, so one nav can mix both. Inline rules: at most one group is expanded; the
+  group holding the current page is expanded at first, and again whenever the page moves into
+  another group; clicking a row toggles it (no hover or focus opening); picking a destination
+  navigates and leaves the group open. The row is a button with `aria-expanded` and `aria-controls`
+  (the nested list, hidden while collapsed) and a chevron that points down while expanded. An
+  expanded row is a heading: no "· Page" suffix, no count (each destination shows its own) and no
+  current fill; if it holds the current page only its text turns to the active colour. A collapsed
+  row looks as it does with a flyout. Destinations are 32px rows without icons whose text lines up
+  with the group's label. Arrow Right expands a collapsed row, Arrow Left collapses an expanded
+  one, and Arrow Left or Escape on a destination collapses its group and returns focus to the row;
+  destinations stay in the normal Tab order.
 - In the "Group · Page" row the group name stays whole and the page part truncates first.
 - Placement (which entries sit in the scrolling list and which are pinned to the bottom) is not
   the component's concern: the shell renders one `TkHierarchicalNav` per list, each its own

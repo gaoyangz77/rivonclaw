@@ -769,6 +769,7 @@ export function DesignSystemPage() {
               <TkSegmented
                 items={[
                   { id: "expanded", label: "展开侧栏" },
+                  { id: "inline", label: "行内展开" },
                   { id: "collapsed", label: "图标 Rail" },
                 ]}
                 value={navMode}
@@ -802,6 +803,7 @@ export function DesignSystemPage() {
                   onChange={setNavValue}
                   label="Panel 原型导航"
                   collapsed={navMode === "collapsed"}
+                  disclosure={navMode === "inline" ? "inline" : "flyout"}
                 />
                 <div className="tk-design-lab-navigation-sidebar-note">
                   <span>2L</span>

@@ -307,6 +307,7 @@ export const Layout = observer(function Layout({
               onChange={handleNavigationSelect}
               label={t("nav.mainNavigation")}
               collapsed={collapsed}
+              disclosure="inline"
               className="sidebar-hierarchical-nav"
             />
             {sidebarCredits && (
