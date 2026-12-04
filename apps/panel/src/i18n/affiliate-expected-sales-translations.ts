@@ -5,7 +5,7 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         productionModel: "Production model",
         bestAvailableModel: "Expected Sales",
         bestAvailableExplanation: "Predicted sales for affiliate sample applications.",
-        bestAvailableCurrentReview: "Best-available model · used for current sample review",
+        bestAvailableCurrentReview: "Best current prediction · used when reviewing samples",
         bestAvailableNoEvaluation:
           "The best-available model is ready; this version has no backtest report yet.",
         bootstrapModel: "Bootstrap model",
@@ -25,7 +25,7 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
           "There is not enough historical data to generate a reliable comparison.",
         intelligenceOutperformanceProbability: "Probability of outperforming historical selection",
         intelligenceOutperformanceProbabilityTooltip:
-          "How likely the model is to deliver more expected sales than historical staff selections when given the same sample budget. This is a probability, not the size of the expected lift.",
+          "With the same number of samples, how likely the AI's picks are to sell more than the creators your staff chose in the past. This is the chance of doing better, not how much better.",
         intelligencePrimaryRange: "{{level}}% reference range",
         intelligencePrimaryRangeTooltip:
           "The range where the estimated sales lift is more likely to fall. A wider range means the size of the lift is less certain.",
@@ -49,24 +49,24 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         productionNoEvaluation:
           "Production model is ready; this version has no backtest report yet.",
         modelAvailabilityUnavailable: "No READY artifact matches this scope and contract.",
-        modelAvailabilityEmpty: "Live model availability could not be loaded.",
-        modelReady: "Model ready",
+        modelAvailabilityEmpty: "Could not load whether expected sales is available right now.",
+        modelReady: "Expected sales ready",
         modelFallback: "Using {{scope}}",
         predictionComparison: {
           bootstrapEstimate: "Bootstrap estimate",
           bootstrapBadge: "Bootstrap",
           humanDecision: "Human decision",
-          modelUnavailable: "Model unavailable",
+          modelUnavailable: "No prediction available",
           humanBootstrapEstimate: "Bootstrap human-decision estimate",
           humanBootstrapExplanation:
             "Built from current-state proxy features and historical staff decisions. Used until enough decision-time Human Decision examples accumulate.",
           bootstrapExplanation:
             "Built from creators’ current performance and recently completed collaborations. Used as the Expected Sales fallback until enough decision-time data accumulates.",
-          effectiveScope: "Effective model scope: {{scope}}",
+          effectiveScope: "Prediction scope: {{scope}}",
           evidenceMissing: "Prediction evidence missing — data contract violation",
           merchantApprovalTendency: "Merchant historical approval tendency",
           merchantApprovalTendencyHint:
-            "A policy prior from this merchant's past staff approvals — not an AI recommendation and not a sales prediction.",
+            "Based on how your staff approved samples in the past. It is not an AI recommendation and not a sales prediction.",
         },
       },
     },
@@ -77,7 +77,7 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         productionModel: "正式模型",
         bestAvailableModel: "预计销量",
         bestAvailableExplanation: "预测达人样品申请可能带来的销量。",
-        bestAvailableCurrentReview: "当前最佳模型 · 当前审样使用",
+        bestAvailableCurrentReview: "当前最佳预测 · 审核样品时使用",
         bestAvailableNoEvaluation: "当前最佳模型已就绪，当前版本尚无回测报告。",
         bootstrapModel: "冷启动模型",
         bootstrapApproximation: "使用 CURRENT_STATE_PROXY 特征的冷启动近似。",
@@ -88,13 +88,13 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         evaluationSamples: "历史申请数量",
         evaluationLift: "预计销量提升",
         intelligenceHistoricalSelectedCount: "历史选择数量",
-        intelligenceModelSelectedCount: "模型建议选择数量",
+        intelligenceModelSelectedCount: "建议选择数量",
         intelligenceClaimPrecisionTitle: "预计销量提升",
         intelligenceSellerSafeDisclaimer: "基于历史申请与销量数据预测，实际结果可能不同。",
         intelligenceComparisonUnavailable: "历史数据暂不足以生成可靠对比。",
         intelligenceOutperformanceProbability: "优于历史选择的概率",
         intelligenceOutperformanceProbabilityTooltip:
-          "在相同发样预算下，模型选择预计销量高于历史人工选择的可能性。它表示胜出的概率，不代表预计提升幅度。",
+          "发样数量相同时，AI 挑出的达人预计销量高于过去人工所选达人的可能性。这是胜出的概率，不是预计多卖多少。",
         intelligencePrimaryRange: "{{level}}% 参考范围",
         intelligencePrimaryRangeTooltip:
           "预计销量提升较可能落入的范围。范围越宽，表示提升幅度的不确定性越高。",
@@ -116,24 +116,24 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         bootstrapNoEvaluation: "冷启动模型可用于审样，当前版本尚无回测报告",
         productionNoEvaluation: "正式模型已就绪，当前版本尚无回测报告",
         modelAvailabilityUnavailable: "当前范围与契约下没有 READY artifact。",
-        modelAvailabilityEmpty: "无法读取实时模型可用性。",
-        modelReady: "模型已就绪",
+        modelAvailabilityEmpty: "暂时无法读取预计销量的可用状态。",
+        modelReady: "预计销量已就绪",
         modelFallback: "使用{{scope}}",
         predictionComparison: {
           bootstrapEstimate: "冷启动估算",
           bootstrapBadge: "冷启动",
           humanDecision: "人工决策",
-          modelUnavailable: "模型不可用",
+          modelUnavailable: "暂无预测",
           humanBootstrapEstimate: "人工决策冷启动估算",
           humanBootstrapExplanation:
             "基于当前状态近似特征和历史真实人工审核构建。在积累足够的决策时点人工审核样本前使用。",
           bootstrapExplanation:
             "基于 Creator 当前表现和近期已完成合作构建。在积累足够的决策时点数据前，作为 Expected Sales 的 fallback。",
-          effectiveScope: "实际模型范围：{{scope}}",
+          effectiveScope: "预测所用范围：{{scope}}",
           evidenceMissing: "预测证据缺失（数据契约异常）",
           merchantApprovalTendency: "商家历史审批倾向",
           merchantApprovalTendencyHint:
-            "来自商家历史员工审批的策略先验——不是 AI 推荐，也不是销量预测。",
+            "根据你们员工过去的审批习惯得出，不是 AI 的建议，也不是销量预测。",
         },
       },
     },
@@ -144,7 +144,7 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         productionModel: "Produktionsmodell",
         bestAvailableModel: "Erwartete Verkäufe",
         bestAvailableExplanation: "Prognostizierte Verkäufe für Affiliate-Musteranträge.",
-        bestAvailableCurrentReview: "Bestverfügbares Modell · für die aktuelle Prüfung",
+        bestAvailableCurrentReview: "Beste aktuelle Prognose · für die Musterprüfung verwendet",
         bestAvailableNoEvaluation:
           "Das bestverfügbare Modell ist bereit; für diese Version liegt noch kein Backtest vor.",
         bootstrapModel: "Kaltstartmodell",
@@ -165,7 +165,7 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         intelligenceOutperformanceProbability:
           "Wahrscheinlichkeit, die historische Auswahl zu übertreffen",
         intelligenceOutperformanceProbabilityTooltip:
-          "Wie wahrscheinlich das Modell bei gleichem Musterbudget mehr erwartete Verkäufe erzielt als die historische Mitarbeiterauswahl. Dies ist eine Wahrscheinlichkeit, nicht die Höhe der erwarteten Steigerung.",
+          "Bei gleicher Musteranzahl: wie wahrscheinlich die Auswahl der KI mehr verkauft als die Creator, die Ihr Team früher gewählt hat. Das ist die Wahrscheinlichkeit, besser zu sein, nicht wie viel besser.",
         intelligencePrimaryRange: "{{level}}-%-Referenzbereich",
         intelligencePrimaryRangeTooltip:
           "Der Bereich, in dem die geschätzte Verkaufssteigerung wahrscheinlich liegt. Ein breiterer Bereich bedeutet mehr Unsicherheit über die Höhe der Steigerung.",
@@ -189,24 +189,24 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         productionNoEvaluation:
           "Das Produktionsmodell ist bereit; für diese Version liegt noch kein Backtest vor.",
         modelAvailabilityUnavailable: "Kein READY-Artefakt entspricht diesem Bereich und Vertrag.",
-        modelAvailabilityEmpty: "Die Live-Modellverfügbarkeit konnte nicht geladen werden.",
-        modelReady: "Modell bereit",
+        modelAvailabilityEmpty: "Es konnte nicht geladen werden, ob die erwarteten Verkäufe gerade verfügbar sind.",
+        modelReady: "Erwartete Verkäufe bereit",
         modelFallback: "Verwendet {{scope}}",
         predictionComparison: {
           bootstrapEstimate: "Kaltstart-Schätzung",
           bootstrapBadge: "Kaltstart",
           humanDecision: "Menschliche Entscheidung",
-          modelUnavailable: "Modell nicht verfügbar",
+          modelUnavailable: "Keine Prognose verfügbar",
           humanBootstrapEstimate: "Kaltstart-Schätzung der menschlichen Entscheidung",
           humanBootstrapExplanation:
             "Basiert auf aktuellen Proxy-Merkmalen und historischen Teamentscheidungen. Wird genutzt, bis genügend Human-Decision-Beispiele zum Entscheidungszeitpunkt vorliegen.",
           bootstrapExplanation:
             "Basiert auf der aktuellen Creator-Leistung und kürzlich abgeschlossenen Kooperationen. Dient als Expected-Sales-Fallback, bis genügend Daten zum Entscheidungszeitpunkt vorliegen.",
-          effectiveScope: "Effektiver Modellbereich: {{scope}}",
+          effectiveScope: "Prognosebereich: {{scope}}",
           evidenceMissing: "Vorhersage-Evidenz fehlt – Verstoß gegen den Datenvertrag",
           merchantApprovalTendency: "Historische Freigabetendenz des Händlers",
           merchantApprovalTendencyHint:
-            "Ein Policy-Prior aus früheren Mitarbeiterfreigaben dieses Händlers – keine KI-Empfehlung und keine Verkaufsprognose.",
+            "Basiert darauf, wie Ihre Mitarbeitenden Muster bisher freigegeben haben. Es ist weder eine KI-Empfehlung noch eine Verkaufsprognose.",
         },
       },
     },
@@ -217,7 +217,7 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         productionModel: "Modelo de producción",
         bestAvailableModel: "Ventas previstas",
         bestAvailableExplanation: "Ventas previstas para solicitudes de muestras de afiliados.",
-        bestAvailableCurrentReview: "Mejor modelo disponible · usado en la revisión actual",
+        bestAvailableCurrentReview: "Mejor predicción actual · se usa al revisar muestras",
         bestAvailableNoEvaluation:
           "El mejor modelo disponible está listo; esta versión aún no tiene informe de backtest.",
         bootstrapModel: "Modelo de arranque",
@@ -237,7 +237,7 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
           "No hay suficientes datos históricos para generar una comparación fiable.",
         intelligenceOutperformanceProbability: "Probabilidad de superar la selección histórica",
         intelligenceOutperformanceProbabilityTooltip:
-          "La probabilidad de que el modelo genere más ventas previstas que la selección histórica del equipo con el mismo presupuesto de muestras. Es una probabilidad, no el tamaño de la mejora prevista.",
+          "Con el mismo número de muestras, la probabilidad de que los creadores elegidos por la IA vendan más que los que eligió tu equipo antes. Es la probabilidad de ganar, no cuánto más se vendería.",
         intelligencePrimaryRange: "Rango de referencia del {{level}}%",
         intelligencePrimaryRangeTooltip:
           "El rango donde es más probable que se sitúe la mejora estimada de ventas. Un rango más amplio implica mayor incertidumbre sobre la magnitud de la mejora.",
@@ -261,24 +261,24 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         productionNoEvaluation:
           "El modelo de producción está listo; esta versión aún no tiene informe retrospectivo.",
         modelAvailabilityUnavailable: "Ningún artefacto READY coincide con este ámbito y contrato.",
-        modelAvailabilityEmpty: "No se pudo cargar la disponibilidad del modelo en vivo.",
-        modelReady: "Modelo listo",
+        modelAvailabilityEmpty: "No se pudo cargar si las ventas esperadas están disponibles ahora.",
+        modelReady: "Ventas esperadas listas",
         modelFallback: "Usando {{scope}}",
         predictionComparison: {
           bootstrapEstimate: "Estimación de arranque",
           bootstrapBadge: "Arranque",
           humanDecision: "Decisión humana",
-          modelUnavailable: "Modelo no disponible",
+          modelUnavailable: "Predicción no disponible",
           humanBootstrapEstimate: "Estimación inicial de decisión humana",
           humanBootstrapExplanation:
             "Se basa en características proxy del estado actual y decisiones históricas reales. Se usa hasta reunir suficientes ejemplos de decisión humana en el momento de decidir.",
           bootstrapExplanation:
             "Se basa en el rendimiento actual de los creadores y en colaboraciones finalizadas recientemente. Se usa como respaldo de Expected Sales hasta reunir suficientes datos del momento de decisión.",
-          effectiveScope: "Ámbito efectivo del modelo: {{scope}}",
+          effectiveScope: "Alcance de la predicción: {{scope}}",
           evidenceMissing: "Falta la evidencia de predicción: infracción del contrato de datos",
           merchantApprovalTendency: "Tendencia histórica de aprobación del comerciante",
           merchantApprovalTendencyHint:
-            "Un prior de política basado en las aprobaciones históricas del personal de este comerciante; no es una recomendación de IA ni una predicción de ventas.",
+            "Se basa en cómo tu equipo aprobó muestras en el pasado. No es una recomendación de la IA ni una predicción de ventas.",
         },
       },
     },
@@ -289,7 +289,7 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         productionModel: "Modèle de production",
         bestAvailableModel: "Ventes prévues",
         bestAvailableExplanation: "Ventes prévues pour les demandes d’échantillons affiliés.",
-        bestAvailableCurrentReview: "Meilleur modèle disponible · utilisé pour la revue actuelle",
+        bestAvailableCurrentReview: "Meilleure prévision actuelle · utilisée pour l’examen des échantillons",
         bestAvailableNoEvaluation:
           "Le meilleur modèle disponible est prêt ; cette version n’a pas encore de rapport de backtest.",
         bootstrapModel: "Modèle de démarrage",
@@ -310,7 +310,7 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
           "Les données historiques sont insuffisantes pour produire une comparaison fiable.",
         intelligenceOutperformanceProbability: "Probabilité de dépasser la sélection historique",
         intelligenceOutperformanceProbabilityTooltip:
-          "La probabilité que le modèle génère plus de ventes prévues que les sélections historiques de l’équipe avec le même budget d’échantillons. Il s’agit d’une probabilité, pas de l’ampleur du gain prévu.",
+          "À nombre d’échantillons égal, la probabilité que les créateurs choisis par l’IA vendent plus que ceux choisis par votre équipe par le passé. C’est une probabilité de faire mieux, pas l’ampleur du gain.",
         intelligencePrimaryRange: "Plage de référence à {{level}} %",
         intelligencePrimaryRangeTooltip:
           "La plage dans laquelle la hausse estimée des ventes a le plus de chances de se situer. Une plage plus large indique davantage d’incertitude sur l’ampleur du gain.",
@@ -335,24 +335,24 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
           "Le modèle de production est prêt ; cette version n’a pas encore de rapport de backtest.",
         modelAvailabilityUnavailable:
           "Aucun artefact READY ne correspond à ce périmètre et à ce contrat.",
-        modelAvailabilityEmpty: "La disponibilité en direct des modèles n’a pas pu être chargée.",
-        modelReady: "Modèle prêt",
+        modelAvailabilityEmpty: "Impossible de charger la disponibilité des ventes attendues pour le moment.",
+        modelReady: "Ventes attendues prêtes",
         modelFallback: "Utilise {{scope}}",
         predictionComparison: {
           bootstrapEstimate: "Estimation de démarrage",
           bootstrapBadge: "Démarrage",
           humanDecision: "Décision humaine",
-          modelUnavailable: "Modèle indisponible",
+          modelUnavailable: "Aucune prévision disponible",
           humanBootstrapEstimate: "Estimation de démarrage de la décision humaine",
           humanBootstrapExplanation:
             "Fondée sur des caractéristiques proxy actuelles et des décisions humaines historiques. Utilisée jusqu’à disposer de suffisamment d’exemples au moment de la décision.",
           bootstrapExplanation:
             "Fondée sur les performances actuelles des créateurs et les collaborations récemment terminées. Sert de solution de repli pour Expected Sales jusqu’à disposer de suffisamment de données au moment de la décision.",
-          effectiveScope: "Périmètre effectif du modèle : {{scope}}",
+          effectiveScope: "Périmètre de la prévision : {{scope}}",
           evidenceMissing: "Évidence de prédiction manquante — violation du contrat de données",
           merchantApprovalTendency: "Tendance historique d’approbation du marchand",
           merchantApprovalTendencyHint:
-            "Un a priori de politique issu des approbations historiques de l’équipe de ce marchand — ni une recommandation d’IA, ni une prévision de ventes.",
+            "Basé sur la façon dont votre équipe a approuvé les échantillons par le passé. Ce n’est ni une recommandation de l’IA ni une prévision de ventes.",
         },
       },
     },
@@ -363,7 +363,7 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         productionModel: "Model produksi",
         bestAvailableModel: "Perkiraan penjualan",
         bestAvailableExplanation: "Perkiraan penjualan untuk permohonan sampel afiliasi.",
-        bestAvailableCurrentReview: "Model terbaik yang tersedia · dipakai untuk tinjauan saat ini",
+        bestAvailableCurrentReview: "Prediksi terbaik saat ini · dipakai saat meninjau sampel",
         bestAvailableNoEvaluation:
           "Model terbaik yang tersedia sudah siap; versi ini belum memiliki laporan backtest.",
         bootstrapModel: "Model bootstrap",
@@ -383,7 +383,7 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
           "Data historis belum cukup untuk membuat perbandingan yang andal.",
         intelligenceOutperformanceProbability: "Peluang mengungguli pilihan historis",
         intelligenceOutperformanceProbabilityTooltip:
-          "Peluang model menghasilkan perkiraan penjualan lebih tinggi daripada pilihan historis staf dengan anggaran sampel yang sama. Ini adalah peluang, bukan besarnya peningkatan yang diperkirakan.",
+          "Dengan jumlah sampel yang sama, seberapa besar kemungkinan kreator pilihan AI menjual lebih banyak daripada pilihan staf Anda sebelumnya. Ini peluang untuk lebih baik, bukan seberapa besar peningkatannya.",
         intelligencePrimaryRange: "Rentang referensi {{level}}%",
         intelligencePrimaryRangeTooltip:
           "Rentang tempat perkiraan peningkatan penjualan kemungkinan besar berada. Rentang yang lebih lebar berarti besarnya peningkatan lebih tidak pasti.",
@@ -407,24 +407,24 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         productionNoEvaluation: "Model produksi siap; versi ini belum memiliki laporan backtest.",
         modelAvailabilityUnavailable:
           "Tidak ada artefak READY yang cocok dengan cakupan dan kontrak ini.",
-        modelAvailabilityEmpty: "Ketersediaan model langsung tidak dapat dimuat.",
-        modelReady: "Model siap",
+        modelAvailabilityEmpty: "Tidak dapat memuat apakah perkiraan penjualan tersedia saat ini.",
+        modelReady: "Perkiraan penjualan siap",
         modelFallback: "Menggunakan {{scope}}",
         predictionComparison: {
           bootstrapEstimate: "Estimasi bootstrap",
           bootstrapBadge: "Bootstrap",
           humanDecision: "Keputusan manusia",
-          modelUnavailable: "Model tidak tersedia",
+          modelUnavailable: "Prediksi belum tersedia",
           humanBootstrapEstimate: "Estimasi bootstrap keputusan manusia",
           humanBootstrapExplanation:
             "Dibangun dari fitur proxy keadaan saat ini dan keputusan staf historis. Digunakan sampai contoh Human Decision pada waktu keputusan mencukupi.",
           bootstrapExplanation:
             "Dibangun dari performa kreator saat ini dan kolaborasi yang baru selesai. Digunakan sebagai fallback Expected Sales sampai data pada waktu keputusan mencukupi.",
-          effectiveScope: "Cakupan model efektif: {{scope}}",
+          effectiveScope: "Cakupan prediksi: {{scope}}",
           evidenceMissing: "Bukti prediksi hilang — pelanggaran kontrak data",
           merchantApprovalTendency: "Kecenderungan persetujuan historis merchant",
           merchantApprovalTendencyHint:
-            "Prior kebijakan dari persetujuan staf merchant ini di masa lalu — bukan rekomendasi AI dan bukan prediksi penjualan.",
+            "Berdasarkan cara staf Anda menyetujui sampel sebelumnya. Ini bukan rekomendasi AI dan bukan prediksi penjualan.",
         },
       },
     },
@@ -435,7 +435,7 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         productionModel: "Modello di produzione",
         bestAvailableModel: "Vendite previste",
         bestAvailableExplanation: "Vendite previste per le richieste di campioni affiliati.",
-        bestAvailableCurrentReview: "Miglior modello disponibile · usato per la revisione attuale",
+        bestAvailableCurrentReview: "Migliore previsione attuale · usata per la revisione dei campioni",
         bestAvailableNoEvaluation:
           "Il miglior modello disponibile è pronto; questa versione non ha ancora un report di backtest.",
         bootstrapModel: "Modello di avvio",
@@ -455,7 +455,7 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
           "I dati storici non sono ancora sufficienti per un confronto affidabile.",
         intelligenceOutperformanceProbability: "Probabilità di superare la selezione storica",
         intelligenceOutperformanceProbabilityTooltip:
-          "La probabilità che il modello generi più vendite previste rispetto alle selezioni storiche del personale con lo stesso budget di campioni. È una probabilità, non l’entità dell’aumento previsto.",
+          "A parità di campioni, la probabilità che i creator scelti dall’IA vendano più di quelli scelti in passato dal tuo team. È la probabilità di fare meglio, non di quanto.",
         intelligencePrimaryRange: "Intervallo di riferimento {{level}}%",
         intelligencePrimaryRangeTooltip:
           "L’intervallo in cui è più probabile che ricada l’aumento stimato delle vendite. Un intervallo più ampio indica maggiore incertezza sull’entità dell’aumento.",
@@ -480,24 +480,24 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
           "Il modello di produzione è pronto; questa versione non ha ancora un report di backtest.",
         modelAvailabilityUnavailable:
           "Nessun artefatto READY corrisponde a questo ambito e contratto.",
-        modelAvailabilityEmpty: "Impossibile caricare la disponibilità live dei modelli.",
-        modelReady: "Modello pronto",
+        modelAvailabilityEmpty: "Impossibile caricare la disponibilità delle vendite previste in questo momento.",
+        modelReady: "Vendite previste pronte",
         modelFallback: "Usa {{scope}}",
         predictionComparison: {
           bootstrapEstimate: "Stima di avvio",
           bootstrapBadge: "Avvio",
           humanDecision: "Decisione umana",
-          modelUnavailable: "Modello non disponibile",
+          modelUnavailable: "Previsione non disponibile",
           humanBootstrapEstimate: "Stima iniziale della decisione umana",
           humanBootstrapExplanation:
             "Basata su feature proxy dello stato attuale e decisioni storiche reali. Usata finché non sono disponibili esempi sufficienti al momento della decisione.",
           bootstrapExplanation:
             "Basata sulle prestazioni attuali dei creator e sulle collaborazioni concluse di recente. Viene usata come fallback di Expected Sales finché non sono disponibili dati sufficienti al momento della decisione.",
-          effectiveScope: "Ambito effettivo del modello: {{scope}}",
+          effectiveScope: "Ambito della previsione: {{scope}}",
           evidenceMissing: "Evidenza di previsione mancante — violazione del contratto dati",
           merchantApprovalTendency: "Tendenza storica di approvazione del merchant",
           merchantApprovalTendencyHint:
-            "Un prior di policy basato sulle approvazioni storiche dello staff di questo merchant: non è una raccomandazione dell’IA né una previsione di vendita.",
+            "Basato su come il tuo team ha approvato i campioni in passato. Non è un consiglio dell’IA né una previsione di vendite.",
         },
       },
     },
@@ -508,7 +508,7 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         productionModel: "โมเดลใช้งานจริง",
         bestAvailableModel: "ยอดขายที่คาดการณ์",
         bestAvailableExplanation: "ยอดขายที่คาดการณ์สำหรับคำขอตัวอย่าง Affiliate",
-        bestAvailableCurrentReview: "โมเดลที่ดีที่สุดในขณะนี้ · ใช้กับการตรวจสอบปัจจุบัน",
+        bestAvailableCurrentReview: "การคาดการณ์ที่ดีที่สุดตอนนี้ · ใช้เมื่อตรวจสอบตัวอย่าง",
         bestAvailableNoEvaluation: "โมเดลที่ดีที่สุดในขณะนี้พร้อมใช้งาน แต่เวอร์ชันนี้ยังไม่มีรายงาน backtest",
         bootstrapModel: "โมเดลเริ่มต้น",
         bootstrapApproximation: "การประมาณช่วงเริ่มต้นด้วยฟีเจอร์ CURRENT_STATE_PROXY",
@@ -525,7 +525,7 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         intelligenceComparisonUnavailable: "ข้อมูลในอดีตยังไม่เพียงพอสำหรับการเปรียบเทียบที่น่าเชื่อถือ",
         intelligenceOutperformanceProbability: "โอกาสที่จะดีกว่าการเลือกในอดีต",
         intelligenceOutperformanceProbabilityTooltip:
-          "โอกาสที่โมเดลจะสร้างยอดขายคาดการณ์ได้มากกว่าการเลือกของพนักงานในอดีต เมื่อใช้งบตัวอย่างเท่ากัน ค่านี้เป็นความน่าจะเป็น ไม่ใช่ขนาดของยอดขายที่คาดว่าจะเพิ่มขึ้น",
+          "เมื่อใช้จำนวนตัวอย่างเท่ากัน โอกาสที่ครีเอเตอร์ที่ AI เลือกจะขายได้มากกว่าที่พนักงานเคยเลือก นี่คือโอกาสที่จะทำได้ดีกว่า ไม่ใช่ว่าดีกว่าเท่าไร",
         intelligencePrimaryRange: "ช่วงอ้างอิง {{level}}%",
         intelligencePrimaryRangeTooltip:
           "ช่วงที่ยอดขายที่คาดว่าจะเพิ่มขึ้นมีแนวโน้มอยู่ภายใน ช่วงที่กว้างขึ้นหมายถึงขนาดของการเพิ่มขึ้นมีความไม่แน่นอนมากขึ้น",
@@ -547,24 +547,24 @@ export const AFFILIATE_EXPECTED_SALES_TRANSLATIONS = {
         bootstrapNoEvaluation: "โมเดลเริ่มต้นพร้อมตรวจตัวอย่าง แต่เวอร์ชันนี้ยังไม่มีรายงาน backtest",
         productionNoEvaluation: "โมเดลใช้งานจริงพร้อมแล้ว แต่เวอร์ชันนี้ยังไม่มีรายงาน backtest",
         modelAvailabilityUnavailable: "ไม่มี artifact สถานะ READY ที่ตรงกับขอบเขตและสัญญานี้",
-        modelAvailabilityEmpty: "ไม่สามารถโหลดสถานะโมเดลแบบสดได้",
-        modelReady: "โมเดลพร้อมใช้งาน",
+        modelAvailabilityEmpty: "ไม่สามารถโหลดสถานะว่ายอดขายคาดการณ์พร้อมใช้งานหรือไม่ในตอนนี้",
+        modelReady: "ยอดขายคาดการณ์พร้อมแล้ว",
         modelFallback: "กำลังใช้ {{scope}}",
         predictionComparison: {
           bootstrapEstimate: "ค่าประมาณช่วงเริ่มต้น",
           bootstrapBadge: "ช่วงเริ่มต้น",
           humanDecision: "การตัดสินใจของพนักงาน",
-          modelUnavailable: "โมเดลไม่พร้อมใช้งาน",
+          modelUnavailable: "ยังไม่มีการคาดการณ์",
           humanBootstrapEstimate: "ค่าประมาณช่วงเริ่มต้นของการตัดสินใจ",
           humanBootstrapExplanation:
             "สร้างจากฟีเจอร์ตัวแทนของสถานะปัจจุบันและการตัดสินใจจริงในอดีต ใช้จนกว่าจะมีตัวอย่าง Human Decision ณ เวลาตัดสินใจเพียงพอ",
           bootstrapExplanation:
             "สร้างจากผลงานปัจจุบันของ Creator และความร่วมมือที่เพิ่งเสร็จสิ้น ใช้เป็น fallback ของ Expected Sales จนกว่าจะมีข้อมูล ณ เวลาตัดสินใจเพียงพอ",
-          effectiveScope: "ขอบเขตโมเดลที่ใช้จริง: {{scope}}",
+          effectiveScope: "ขอบเขตการคาดการณ์: {{scope}}",
           evidenceMissing: "ไม่มีหลักฐานการคาดการณ์ — ผิดสัญญาข้อมูล",
           merchantApprovalTendency: "แนวโน้มการอนุมัติในอดีตของร้านค้า",
           merchantApprovalTendencyHint:
-            "ข้อมูลเชิงนโยบายจากการอนุมัติของพนักงานร้านค้าในอดีต ไม่ใช่คำแนะนำจาก AI และไม่ใช่การคาดการณ์ยอดขาย",
+            "อิงจากวิธีที่พนักงานของคุณเคยอนุมัติตัวอย่างในอดีต ไม่ใช่คำแนะนำจาก AI และไม่ใช่การคาดการณ์ยอดขาย",
         },
       },
     },

@@ -2,7 +2,7 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
   en: {
     templateReadOnly: "Read-only",
     templatePerformanceHint:
-      "Read-only reference from the Creator performance snapshot, as of the export. Ignored on upload; do not edit.",
+      "Creator performance as of the export, for reference only. Ignored on upload; do not edit.",
     creatorExport: "Export filtered Creators",
     creatorExportProgress: "Exporting · {{count}} Creators",
     creatorExportEmpty: "No Creators match the current filters.",
@@ -19,7 +19,7 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
   zh: {
     templateReadOnly: "只读",
     templatePerformanceHint:
-      "来自达人业绩快照的只读参考数据，截至导出时。上传时会被忽略，请勿修改。",
+      "导出时的达人业绩数据，只供参考。上传时会被忽略，请勿修改。",
     creatorExport: "导出当前筛选的达人",
     creatorExportProgress: "正在导出 · {{count}} 位达人",
     creatorExportEmpty: "当前筛选没有匹配的达人。",
@@ -35,7 +35,7 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
   de: {
     templateReadOnly: "Nur lesen",
     templatePerformanceHint:
-      "Schreibgeschützte Referenz aus dem Creator-Leistungsstand zum Exportzeitpunkt. Wird beim Upload ignoriert; nicht ändern.",
+      "Creator-Leistung zum Zeitpunkt des Exports, nur zur Orientierung. Wird beim Hochladen ignoriert; bitte nicht ändern.",
     creatorExport: "Gefilterte Creator exportieren",
     creatorExportProgress: "Export läuft · {{count}} Creator",
     creatorExportEmpty: "Keine Creator entsprechen den aktuellen Filtern.",
@@ -52,7 +52,7 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
   es: {
     templateReadOnly: "Solo lectura",
     templatePerformanceHint:
-      "Referencia de solo lectura del resumen de rendimiento del creador al exportar. Se ignora al subir; no la edite.",
+      "Rendimiento del creador en el momento de la exportación, solo de referencia. Se ignora al subir; no lo edites.",
     creatorExport: "Exportar creadores filtrados",
     creatorExportProgress: "Exportando · {{count}} creadores",
     creatorExportEmpty: "Ningún creador coincide con los filtros actuales.",
@@ -69,7 +69,7 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
   fr: {
     templateReadOnly: "Lecture seule",
     templatePerformanceHint:
-      "Référence en lecture seule issue de l’aperçu des performances du créateur à l’export. Ignorée au téléversement ; ne pas modifier.",
+      "Performance du créateur au moment de l’export, à titre indicatif. Ignorée à l’import ; ne pas modifier.",
     creatorExport: "Exporter les créateurs filtrés",
     creatorExportProgress: "Export en cours · {{count}} créateurs",
     creatorExportEmpty: "Aucun créateur ne correspond aux filtres actuels.",
@@ -86,7 +86,7 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
   id: {
     templateReadOnly: "Hanya baca",
     templatePerformanceHint:
-      "Referensi hanya baca dari ringkasan performa kreator saat ekspor. Diabaikan saat unggah; jangan diubah.",
+      "Performa kreator saat ekspor, hanya sebagai acuan. Diabaikan saat unggah; jangan diubah.",
     creatorExport: "Ekspor kreator yang difilter",
     creatorExportProgress: "Mengekspor · {{count}} kreator",
     creatorExportEmpty: "Tidak ada kreator yang cocok dengan filter saat ini.",
@@ -103,7 +103,7 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
   it: {
     templateReadOnly: "Sola lettura",
     templatePerformanceHint:
-      "Riferimento in sola lettura dal riepilogo prestazioni del creator al momento dell’esportazione. Ignorato al caricamento; non modificare.",
+      "Prestazioni del creator al momento dell’esportazione, solo di riferimento. Ignorate al caricamento; non modificarle.",
     creatorExport: "Esporta i creator filtrati",
     creatorExportProgress: "Esportazione · {{count}} creator",
     creatorExportEmpty: "Nessun creator corrisponde ai filtri attuali.",
@@ -120,7 +120,7 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
   th: {
     templateReadOnly: "อ่านอย่างเดียว",
     templatePerformanceHint:
-      "ข้อมูลอ้างอิงแบบอ่านอย่างเดียวจากสรุปผลงานครีเอเตอร์ ณ เวลาส่งออก จะถูกละเว้นเมื่ออัปโหลด ห้ามแก้ไข",
+      "ผลงานครีเอเตอร์ ณ เวลาที่ส่งออก ไว้อ้างอิงเท่านั้น จะถูกข้ามเมื่ออัปโหลด โปรดอย่าแก้ไข",
     creatorExport: "ส่งออกครีเอเตอร์ตามตัวกรอง",
     creatorExportProgress: "กำลังส่งออก · {{count}} ครีเอเตอร์",
     creatorExportEmpty: "ไม่มีครีเอเตอร์ที่ตรงกับตัวกรองปัจจุบัน",

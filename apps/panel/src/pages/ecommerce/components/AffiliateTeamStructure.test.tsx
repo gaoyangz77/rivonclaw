@@ -254,8 +254,8 @@ describe("AffiliateTeamLeadEditor", () => {
         onSave={vi.fn()}
       />,
     );
-    expect(screen.getByText(/No free member holds the Affiliate Team Lead role/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Open members" }));
+    expect(screen.getByText(/No free member holds the Team Lead role/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open Members & permissions" }));
     expect(openPanelRoute).toHaveBeenCalledWith("/account/profile");
     expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
   });
@@ -407,7 +407,7 @@ describe("staff permission checkboxes", () => {
     expect(box("Operate business status").checked).toBe(false);
   });
 
-  it("offers Create Campaigns on a region admin profile and never on a team lead profile (ADR-118)", () => {
+  it("offers Create campaigns on a region admin profile and never on a team lead profile (ADR-118)", () => {
     render(
       <AffiliateTeamLeadEditor
         structure={structure()}
@@ -417,7 +417,7 @@ describe("staff permission checkboxes", () => {
         onSave={vi.fn()}
       />,
     );
-    expect(screen.queryByRole("checkbox", { name: /^Create Campaigns/ })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: /^Create campaigns/ })).toBeNull();
     cleanup();
     render(
       <AffiliateRegionAdminEditor
@@ -428,7 +428,7 @@ describe("staff permission checkboxes", () => {
         onSave={vi.fn()}
       />,
     );
-    expect(box("Create Campaigns").checked).toBe(false);
+    expect(box("Create campaigns").checked).toBe(false);
   });
 
   it("saves CAMPAIGN on a region admin independently of the other permissions", () => {
@@ -442,7 +442,7 @@ describe("staff permission checkboxes", () => {
         onSave={onSave}
       />,
     );
-    fireEvent.click(box("Create Campaigns"));
+    fireEvent.click(box("Create campaigns"));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({

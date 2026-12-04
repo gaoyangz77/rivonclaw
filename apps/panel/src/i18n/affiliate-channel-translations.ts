@@ -1,7 +1,7 @@
 const en = {
   whatsapp: {
     title: "WhatsApp outreach accounts",
-    subtitle: "Linked-device accounts used for affiliate creator outreach.",
+    subtitle: "Linked-device accounts used to contact creators.",
     connectorStatus: "Connector status",
     connectorStatusLoading: "Checking the WhatsApp connector.",
     connectorReady: "WhatsApp is ready for account onboarding.",
@@ -131,7 +131,7 @@ const en = {
 const zh = {
   whatsapp: {
     title: "WhatsApp 外联账号",
-    subtitle: "用于 Affiliate 达人外联的已连接设备账号。",
+    subtitle: "用于联系达人的已连接设备账号。",
     connectorStatus: "连接器状态",
     connectorStatusLoading: "正在检查 WhatsApp 连接器。",
     connectorReady: "WhatsApp 连接器已就绪，可以添加账号。",
@@ -253,7 +253,7 @@ const zh = {
 const de = {
   whatsapp: {
     title: "WhatsApp-Konten für Outreach",
-    subtitle: "Verknüpfte Geräte für die Kontaktaufnahme mit Creatorn.",
+    subtitle: "Verknüpfte Gerätekonten, über die Creator kontaktiert werden.",
     connectorStatus: "Connector-Status",
     connectorStatusLoading: "WhatsApp-Connector wird geprüft.",
     connectorReady: "WhatsApp ist bereit, Konten hinzuzufügen.",
@@ -381,7 +381,7 @@ const de = {
 const es = {
   whatsapp: {
     title: "Cuentas de contacto de WhatsApp",
-    subtitle: "Dispositivos vinculados para contactar con creadores.",
+    subtitle: "Cuentas de dispositivo vinculadas que se usan para contactar con creadores.",
     connectorStatus: "Estado del conector",
     connectorStatusLoading: "Comprobando el conector de WhatsApp.",
     connectorReady: "WhatsApp está listo para añadir cuentas.",
@@ -510,7 +510,7 @@ const es = {
 const fr = {
   whatsapp: {
     title: "Comptes WhatsApp de prospection",
-    subtitle: "Appareils liés utilisés pour contacter les créateurs.",
+    subtitle: "Comptes d’appareils liés utilisés pour contacter les créateurs.",
     connectorStatus: "État du connecteur",
     connectorStatusLoading: "Vérification du connecteur WhatsApp.",
     connectorReady: "WhatsApp est prêt à ajouter des comptes.",
@@ -638,7 +638,7 @@ const fr = {
 const id = {
   whatsapp: {
     title: "Akun outreach WhatsApp",
-    subtitle: "Perangkat tertaut untuk menghubungi kreator afiliasi.",
+    subtitle: "Akun perangkat tertaut yang dipakai untuk menghubungi kreator.",
     connectorStatus: "Status konektor",
     connectorStatusLoading: "Memeriksa konektor WhatsApp.",
     connectorReady: "WhatsApp siap menambahkan akun.",
@@ -766,7 +766,7 @@ const id = {
 const it = {
   whatsapp: {
     title: "Account WhatsApp per contatti",
-    subtitle: "Dispositivi collegati usati per contattare i creator.",
+    subtitle: "Account di dispositivi collegati usati per contattare i creator.",
     connectorStatus: "Stato connettore",
     connectorStatusLoading: "Verifica del connettore WhatsApp.",
     connectorReady: "WhatsApp è pronto per aggiungere account.",
@@ -894,7 +894,7 @@ const it = {
 const th = {
   whatsapp: {
     title: "บัญชี WhatsApp สำหรับติดต่อนักสร้างสรรค์",
-    subtitle: "อุปกรณ์ที่เชื่อมโยงสำหรับงาน Affiliate",
+    subtitle: "บัญชีอุปกรณ์ที่เชื่อมไว้สำหรับติดต่อครีเอเตอร์",
     connectorStatus: "สถานะตัวเชื่อมต่อ",
     connectorStatusLoading: "กำลังตรวจสอบ WhatsApp",
     connectorReady: "WhatsApp พร้อมเพิ่มบัญชี",

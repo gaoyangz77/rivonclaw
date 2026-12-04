@@ -60,7 +60,7 @@ describe("Campaign qualification funnel", () => {
     const { container } = await showFunnel();
     expect(screen.getByText("当前模式 · 智能筛选")).toBeTruthy();
     expect(screen.getByText("32.4%")).toBeTruthy();
-    const rejected = screen.getByText("AI 模型筛除").closest("article")!;
+    const rejected = screen.getByText("AI 筛除").closest("article")!;
     expect(rejected.querySelector(".affiliate-campaign-funnel-stage-value")?.textContent).toBe(
       "600",
     );
@@ -71,7 +71,7 @@ describe("Campaign qualification funnel", () => {
     expect(container.querySelectorAll(".affiliate-campaign-funnel-mainline article")).toHaveLength(
       4,
     );
-    expect(screen.getByText(/AI 筛除单独按实际决策归因/)).toBeTruthy();
+    expect(screen.getByText(/AI 筛除按实际发生的筛选记录单独统计/)).toBeTruthy();
   });
 
   it("keeps the AI card at zero in Marketplace mode and explains why", async () => {
@@ -79,26 +79,26 @@ describe("Campaign qualification funnel", () => {
     expect(screen.getByText("当前模式 · 达人广场规则")).toBeTruthy();
     expect(screen.queryByText("当前模式 · 智能筛选")).toBeNull();
     expect(screen.queryByText(/智能模式使用预审模型/)).toBeNull();
-    const aiCard = screen.getByText("AI 模型筛除").closest("article")!;
+    const aiCard = screen.getByText("AI 筛除").closest("article")!;
     expect(aiCard.querySelector(".affiliate-campaign-funnel-stage-value")?.textContent).toBe("0");
-    expect(aiCard.textContent).toContain("当前 Campaign 使用达人广场模式");
+    expect(aiCard.textContent).toContain("当前定邀计划按达人广场的规则筛选");
     expect(aiCard.textContent).not.toContain("其他条件筛除");
   });
 
   it("does not infer AI rejection counts from legacy totals or current mode", async () => {
     await showFunnel(GQL.AffiliateCampaignSelectionStrategy.AiPreApproval, 1);
-    expect(screen.getByText("AI 模型筛除").closest("article")?.textContent).toContain("600");
+    expect(screen.getByText("AI 筛除").closest("article")?.textContent).toContain("600");
     expect(screen.queryByText("32.4%")).toBeNull();
   });
 
   it("explains the AI model tradeoff from the funnel card", async () => {
     await showFunnel();
     const tooltipTrigger = screen.getByRole("button", {
-      name: /AI 模型筛除: AI 模式使用机器学习/,
+      name: /AI 筛除: AI 模式会从你们员工过去的审核决定中学习/,
     });
     fireEvent.focus(tooltipTrigger);
-    expect(screen.getByRole("tooltip").textContent).toContain("减少可触达达人数量");
-    expect(screen.getByRole("tooltip").textContent).toContain("提高触达达人的平均质量");
+    expect(screen.getByRole("tooltip").textContent).toContain("减少能联系到的达人数量");
+    expect(screen.getByRole("tooltip").textContent).toContain("提高他们的平均质量");
   });
 
   it("shows missing attribution as unavailable, never as all qualification failures or zero", async () => {
@@ -121,7 +121,7 @@ describe("Campaign qualification funnel", () => {
     );
     expect(
       screen
-        .getByText("AI 模型筛除")
+        .getByText("AI 筛除")
         .closest("article")
         ?.querySelector(".affiliate-campaign-funnel-stage-value")?.textContent,
     ).toBe("—");

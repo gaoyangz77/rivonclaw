@@ -45,7 +45,7 @@ const developerManagementFallback = {
   makePreferred: "Make preferred",
   creatorContacts: "Creator contacts on these accounts",
   creatorContactsHint: "Each row is one concrete sender account → Creator contact route.",
-  unknownContact: "Provider identity",
+  unknownContact: "Platform contact",
   unknownAccount: "Unavailable sender",
   noCreatorContacts: "No Creator contact has been added on this BD's accounts yet.",
 } as const;
@@ -55,7 +55,7 @@ const operationalCopy = {
     ...developerManagementFallback,
     globalApprovalPolicies: "Account-wide approval rules",
     globalApprovalPoliciesHint: "Applies to every shop of this seller account. A message that needs approval is shown to a person as the exact draft before it is sent.",
-    operationsOverview: "Affiliate operations overview",
+    operationsOverview: "Creator operations overview",
     setupStatus: "Setup status",
     setupReady: "Ready for operations",
     setupRequired: "Review the AI boundary",
@@ -64,7 +64,7 @@ const operationalCopy = {
     unassignedChannels: "{{count}} unassigned accounts",
     protectedCreators: "Protected creators",
     appliedProtections: "{{count}} matched to relationships",
-    protectionBoundary: "AI operating boundary",
+    protectionBoundary: "Protected list",
     protectionBoundaryReady: "The protected list is in effect. When a human BD takes on a new creator, you can add them to the protected list at any time.",
     showProtectionManager: "Add protected creators",
     hideProtectionManager: "Close",
@@ -136,7 +136,7 @@ const operationalCopy = {
     ...developerManagementFallback,
     globalApprovalPolicies: "全账号审批规则",
     globalApprovalPoliciesHint: "对这个卖家账号下的所有店铺生效。需要审批的消息，会在发出前把完整草稿交给人确认。",
-    operationsOverview: "Affiliate 运营概览",
+    operationsOverview: "达人运营概览",
     setupStatus: "设置状态",
     setupReady: "已可投入运营",
     setupRequired: "待确认 AI 边界",
@@ -145,7 +145,7 @@ const operationalCopy = {
     unassignedChannels: "{{count}} 个账号未分配",
     protectedCreators: "受保护达人",
     appliedProtections: "{{count}} 个已匹配达人关系",
-    protectionBoundary: "AI 工作边界",
+    protectionBoundary: "保护名单",
     protectionBoundaryReady: "保护名单已生效。人工 BD 接手新的达人时，随时可以把他们加进保护名单。",
     showProtectionManager: "添加受保护达人",
     hideProtectionManager: "收起",
@@ -185,7 +185,7 @@ const operationalCopy = {
     makePreferred: "设为首选",
     creatorContacts: "这些账号下的达人联系人",
     creatorContactsHint: "每一行代表一个明确的发件账号 → 达人联系方式。",
-    unknownContact: "Provider 联系人",
+    unknownContact: "平台联系人",
     unknownAccount: "发件账号不可用",
     noCreatorContacts: "该 BD 的账号下尚未添加达人联系方式。",
     tableSearch: "搜索 BD",
@@ -223,7 +223,8 @@ const operationalCopy = {
     globalApprovalPolicies: "Kontoweite Freigaberegeln",
     globalApprovalPoliciesHint: "Gilt für alle Shops dieses Verkäuferkontos. Eine Nachricht, die eine Freigabe braucht, wird einer Person vor dem Senden als genauer Entwurf vorgelegt.",
     ...developerManagementFallback,
-    operationsOverview: "Übersicht Affiliate-Betrieb",
+    unknownContact: "Plattform-Kontakt",
+    operationsOverview: "Übersicht Creator-Betrieb",
     setupStatus: "Einrichtungsstatus",
     setupReady: "Betriebsbereit",
     setupRequired: "KI-Grenze prüfen",
@@ -232,7 +233,7 @@ const operationalCopy = {
     unassignedChannels: "{{count}} nicht zugewiesene Konten",
     protectedCreators: "Geschützte Creator",
     appliedProtections: "{{count}} Beziehungen zugeordnet",
-    protectionBoundary: "KI-Arbeitsgrenze",
+    protectionBoundary: "Schutzliste",
     protectionBoundaryReady: "Die Schutzliste ist wirksam. Übernimmt ein menschlicher BD einen neuen Creator, können Sie ihn jederzeit der Schutzliste hinzufügen.",
     showProtectionManager: "Creator schützen",
     hideProtectionManager: "Schließen",
@@ -273,7 +274,8 @@ const operationalCopy = {
     globalApprovalPolicies: "Reglas de aprobación de la cuenta",
     globalApprovalPoliciesHint: "Se aplica a todas las tiendas de esta cuenta de vendedor. Un mensaje que necesita aprobación se muestra a una persona como borrador exacto antes de enviarse.",
     ...developerManagementFallback,
-    operationsOverview: "Resumen de operaciones",
+    unknownContact: "Contacto de la plataforma",
+    operationsOverview: "Resumen de operaciones con creadores",
     setupStatus: "Estado de configuración",
     setupReady: "Listo para operar",
     setupRequired: "Revisar el límite de IA",
@@ -282,7 +284,7 @@ const operationalCopy = {
     unassignedChannels: "{{count}} cuentas sin asignar",
     protectedCreators: "Creadores protegidos",
     appliedProtections: "{{count}} relaciones vinculadas",
-    protectionBoundary: "Límite operativo de IA",
+    protectionBoundary: "Lista de protegidos",
     protectionBoundaryReady: "La lista de protegidos está en vigor. Cuando un BD humano se encargue de un creator nuevo, puedes añadirlo a la lista en cualquier momento.",
     showProtectionManager: "Añadir protegidos",
     hideProtectionManager: "Cerrar",
@@ -323,7 +325,8 @@ const operationalCopy = {
     globalApprovalPolicies: "Règles d’approbation du compte",
     globalApprovalPoliciesHint: "S'applique à toutes les boutiques de ce compte vendeur. Un message qui nécessite une approbation est présenté à une personne sous forme de brouillon exact avant son envoi.",
     ...developerManagementFallback,
-    operationsOverview: "Vue des opérations",
+    unknownContact: "Contact de la plateforme",
+    operationsOverview: "Aperçu de la gestion des créateurs",
     setupStatus: "État de configuration",
     setupReady: "Prêt à fonctionner",
     setupRequired: "Vérifier la limite IA",
@@ -332,7 +335,7 @@ const operationalCopy = {
     unassignedChannels: "{{count}} comptes non attribués",
     protectedCreators: "Créateurs protégés",
     appliedProtections: "{{count}} relations associées",
-    protectionBoundary: "Limite d'action de l'IA",
+    protectionBoundary: "Liste protégée",
     protectionBoundaryReady: "La liste protégée est en vigueur. Lorsqu'un BD humain prend en charge un nouveau créateur, vous pouvez l'ajouter à la liste protégée à tout moment.",
     showProtectionManager: "Ajouter des protégés",
     hideProtectionManager: "Fermer",
@@ -373,7 +376,8 @@ const operationalCopy = {
     globalApprovalPolicies: "Aturan persetujuan seluruh akun",
     globalApprovalPoliciesHint: "Berlaku untuk semua toko di akun penjual ini. Pesan yang perlu persetujuan ditampilkan kepada seseorang sebagai draf persis sebelum dikirim.",
     ...developerManagementFallback,
-    operationsOverview: "Ringkasan operasi afiliasi",
+    unknownContact: "Kontak platform",
+    operationsOverview: "Ringkasan operasional kreator",
     setupStatus: "Status penyiapan",
     setupReady: "Siap beroperasi",
     setupRequired: "Tinjau batas AI",
@@ -382,7 +386,7 @@ const operationalCopy = {
     unassignedChannels: "{{count}} akun belum ditugaskan",
     protectedCreators: "Kreator terlindungi",
     appliedProtections: "{{count}} relasi cocok",
-    protectionBoundary: "Batas kerja AI",
+    protectionBoundary: "Daftar terlindungi",
     protectionBoundaryReady: "Daftar terlindungi sudah berlaku. Saat BD manusia mengambil alih kreator baru, Anda bisa menambahkannya ke daftar terlindungi kapan saja.",
     showProtectionManager: "Tambah kreator terlindungi",
     hideProtectionManager: "Tutup",
@@ -423,7 +427,8 @@ const operationalCopy = {
     globalApprovalPolicies: "Regole di approvazione dell’account",
     globalApprovalPoliciesHint: "Vale per tutti i negozi di questo account venditore. Un messaggio che richiede approvazione viene mostrato a una persona come bozza esatta prima dell'invio.",
     ...developerManagementFallback,
-    operationsOverview: "Panoramica operativa",
+    unknownContact: "Contatto della piattaforma",
+    operationsOverview: "Panoramica della gestione dei creator",
     setupStatus: "Stato configurazione",
     setupReady: "Pronto per operare",
     setupRequired: "Verifica il confine AI",
@@ -432,7 +437,7 @@ const operationalCopy = {
     unassignedChannels: "{{count}} account non assegnati",
     protectedCreators: "Creator protetti",
     appliedProtections: "{{count}} relazioni associate",
-    protectionBoundary: "Confine operativo AI",
+    protectionBoundary: "Elenco protetti",
     protectionBoundaryReady: "La lista protetta è in vigore. Quando un BD umano prende in carico un nuovo creator, puoi aggiungerlo alla lista protetta in qualsiasi momento.",
     showProtectionManager: "Aggiungi protetti",
     hideProtectionManager: "Chiudi",
@@ -473,7 +478,8 @@ const operationalCopy = {
     globalApprovalPolicies: "กฎอนุมัติทั้งบัญชี",
     globalApprovalPoliciesHint: "ใช้กับทุกร้านค้าของบัญชีผู้ขายนี้ ข้อความที่ต้องได้รับการอนุมัติจะแสดงให้คนดูเป็นฉบับร่างตามจริงก่อนส่ง",
     ...developerManagementFallback,
-    operationsOverview: "ภาพรวมงาน Affiliate",
+    unknownContact: "ผู้ติดต่อบนแพลตฟอร์ม",
+    operationsOverview: "ภาพรวมการดำเนินงานครีเอเตอร์",
     setupStatus: "สถานะการตั้งค่า",
     setupReady: "พร้อมใช้งาน",
     setupRequired: "ตรวจสอบขอบเขต AI",
@@ -482,7 +488,7 @@ const operationalCopy = {
     unassignedChannels: "{{count}} บัญชียังไม่ได้มอบหมาย",
     protectedCreators: "ครีเอเตอร์ที่ปกป้อง",
     appliedProtections: "จับคู่แล้ว {{count}} ความสัมพันธ์",
-    protectionBoundary: "ขอบเขตการทำงานของ AI",
+    protectionBoundary: "รายชื่อที่ได้รับการปกป้อง",
     protectionBoundaryReady: "รายชื่อที่ได้รับการป้องกันมีผลแล้ว เมื่อ BD ที่เป็นคนรับดูแลครีเอเตอร์ใหม่ คุณเพิ่มเข้ารายชื่อได้ทุกเมื่อ",
     showProtectionManager: "เพิ่มครีเอเตอร์ที่ปกป้อง",
     hideProtectionManager: "ปิด",
@@ -530,7 +536,7 @@ const protectionDirectoryCopy = {
     protectionUpdatedAt: "Updated",
     removeProtection: "Remove protection",
     removeProtectionConfirm:
-      "Remove protection for {{creator}}? Existing work may become eligible for AI immediately.",
+      "Remove protection for {{creator}}? Existing work may be handed to the AI right away.",
     protectionRemoved: "Protection removed",
     noProtectedCreators: "No protected Creators match this search.",
     allDevelopers: "All BDs",
@@ -542,7 +548,7 @@ const protectionDirectoryCopy = {
     protectionUnresolved: "等待达人身份",
     protectionUpdatedAt: "更新时间",
     removeProtection: "移除保护",
-    removeProtectionConfirm: "移除 {{creator}} 的保护？现有工作可能立即恢复 AI 派发。",
+    removeProtectionConfirm: "移除 {{creator}} 的保护？现有工作可能立即交给 AI 处理。",
     protectionRemoved: "已移除保护",
     noProtectedCreators: "没有符合当前条件的受保护达人。",
     allDevelopers: "全部 BD",
@@ -555,7 +561,7 @@ const protectionDirectoryCopy = {
     protectionUpdatedAt: "Aktualisiert",
     removeProtection: "Schutz entfernen",
     removeProtectionConfirm:
-      "Schutz für {{creator}} entfernen? Bestehende Arbeit kann sofort wieder KI-fähig werden.",
+      "Schutz für {{creator}} entfernen? Bestehende Arbeit kann sofort an die KI übergeben werden.",
     protectionRemoved: "Schutz entfernt",
     noProtectedCreators: "Keine passenden geschützten Creator.",
     allDevelopers: "Alle BDs",
@@ -568,7 +574,7 @@ const protectionDirectoryCopy = {
     protectionUpdatedAt: "Actualizado",
     removeProtection: "Quitar protección",
     removeProtectionConfirm:
-      "¿Quitar la protección de {{creator}}? El trabajo existente puede volver a ser elegible para IA.",
+      "¿Quitar la protección de {{creator}}? El trabajo existente puede pasar a la IA de inmediato.",
     protectionRemoved: "Protección eliminada",
     noProtectedCreators: "No hay creadores protegidos que coincidan.",
     allDevelopers: "Todos los BD",
@@ -581,7 +587,7 @@ const protectionDirectoryCopy = {
     protectionUpdatedAt: "Mis à jour",
     removeProtection: "Retirer la protection",
     removeProtectionConfirm:
-      "Retirer la protection de {{creator}} ? Le travail existant peut redevenir immédiatement éligible à l’IA.",
+      "Retirer la protection de {{creator}} ? Le travail existant peut être confié à l’IA immédiatement.",
     protectionRemoved: "Protection retirée",
     noProtectedCreators: "Aucun créateur protégé correspondant.",
     allDevelopers: "Tous les BD",
@@ -594,7 +600,7 @@ const protectionDirectoryCopy = {
     protectionUpdatedAt: "Diperbarui",
     removeProtection: "Hapus perlindungan",
     removeProtectionConfirm:
-      "Hapus perlindungan {{creator}}? Pekerjaan yang ada dapat langsung memenuhi syarat AI.",
+      "Hapus perlindungan {{creator}}? Pekerjaan yang ada bisa langsung diserahkan ke AI.",
     protectionRemoved: "Perlindungan dihapus",
     noProtectedCreators: "Tidak ada kreator terlindungi yang cocok.",
     allDevelopers: "Semua BD",
@@ -607,7 +613,7 @@ const protectionDirectoryCopy = {
     protectionUpdatedAt: "Aggiornato",
     removeProtection: "Rimuovi protezione",
     removeProtectionConfirm:
-      "Rimuovere la protezione di {{creator}}? Il lavoro esistente può tornare subito idoneo per l’AI.",
+      "Rimuovere la protezione di {{creator}}? Il lavoro esistente può passare subito all’IA.",
     protectionRemoved: "Protezione rimossa",
     noProtectedCreators: "Nessun creator protetto corrispondente.",
     allDevelopers: "Tutti i BD",
@@ -619,7 +625,7 @@ const protectionDirectoryCopy = {
     protectionUnresolved: "รอระบุตัวตน",
     protectionUpdatedAt: "อัปเดต",
     removeProtection: "ยกเลิกการปกป้อง",
-    removeProtectionConfirm: "ยกเลิกการปกป้อง {{creator}} หรือไม่ งานเดิมอาจกลับไปเข้าเกณฑ์ AI ทันที",
+    removeProtectionConfirm: "ยกเลิกการปกป้อง {{creator}} หรือไม่ งานเดิมอาจถูกส่งให้ AI จัดการทันที",
     protectionRemoved: "ยกเลิกการปกป้องแล้ว",
     noProtectedCreators: "ไม่พบครีเอเตอร์ที่ปกป้องตามเงื่อนไข",
     allDevelopers: "BD ทั้งหมด",
@@ -1015,7 +1021,7 @@ const protectionDeveloperImportCopy = {
 } as const;
 
 const en = {
-  eyebrow: "Affiliate operations",
+  eyebrow: "Creator operations",
   title: "Team management",
   subtitle:
     "Assign creator relationships and outreach accounts to the people responsible for moving them forward.",
@@ -1042,7 +1048,7 @@ const en = {
   unnamedAccount: "Unnamed account",
   workingStyle: "AI work guidance",
   workingStylePlaceholder:
-    "Describe this BD's tone, priorities, negotiation boundaries, and escalation rules. This guidance is provided to the AI agent working for this BD.",
+    "Describe this BD's tone, priorities, negotiation limits and when to hand over to a person. The AI uses this as guidance when working for this BD.",
   regions: "Regions",
   name: "Name",
   newDeveloper: "New business developer",
@@ -1080,7 +1086,7 @@ const en = {
 } as const;
 
 const zh = {
-  eyebrow: "Affiliate 运营",
+  eyebrow: "达人运营",
   title: "团队管理",
   subtitle: "把达人关系和联络渠道分配给真正负责推进合作的人。",
   addDeveloper: "新增 BD",
@@ -1104,7 +1110,7 @@ const zh = {
   unnamedAccount: "未命名账号",
   workingStyle: "工作指引",
   workingStylePlaceholder:
-    "填写该 BD 的沟通语气、业务重点、谈判边界和转人工规则。这段内容会作为该 BD 的工作指导提供给 AI Agent。",
+    "填写该 BD 的沟通语气、业务重点、谈判边界和转人工规则。这段内容会作为该 BD 的工作指导提供给 AI。",
   regions: "负责地区",
   name: "姓名",
   newDeveloper: "新增商务开发",
@@ -1141,7 +1147,7 @@ const zh = {
 } as const;
 
 const de = {
-  eyebrow: "Affiliate-Betrieb",
+  eyebrow: "Creator-Betrieb",
   title: "Teamverwaltung",
   subtitle: "Creator-Beziehungen und Kontaktkonten den zuständigen Personen zuweisen.",
   addDeveloper: "BD hinzufügen",
@@ -1165,7 +1171,7 @@ const de = {
   unnamedAccount: "Unbenanntes Konto",
   workingStyle: "KI-Arbeitsanweisung",
   workingStylePlaceholder:
-    "Ton, Prioritäten, Verhandlungsgrenzen und Eskalationsregeln festlegen. Diese Anleitung wird dem KI-Agenten dieses BD bereitgestellt.",
+    "Beschreiben Sie Tonfall, Schwerpunkte, Verhandlungsgrenzen und wann an eine Person übergeben wird. Die KI nutzt dies als Anleitung, wenn sie für diesen BD arbeitet.",
   regions: "Regionen",
   name: "Name",
   newDeveloper: "Neuer Business Developer",
@@ -1202,7 +1208,7 @@ const de = {
 } as const;
 
 const es = {
-  eyebrow: "Operaciones de afiliados",
+  eyebrow: "Operaciones con creadores",
   title: "Gestión del equipo",
   subtitle: "Asigna relaciones y cuentas de contacto a las personas responsables.",
   addDeveloper: "Añadir BD",
@@ -1225,7 +1231,7 @@ const es = {
   noChannels: "No hay cuentas asignadas.",
   unnamedAccount: "Cuenta sin nombre",
   workingStyle: "Estilo de trabajo",
-  workingStylePlaceholder: "Describe tono, prioridades, negociación y traspasos.",
+  workingStylePlaceholder: "Describe el tono, las prioridades, los límites de negociación y cuándo pasar a una persona. La IA lo usa como guía cuando trabaja para este BD.",
   regions: "Regiones",
   name: "Nombre",
   newDeveloper: "Nuevo BD",
@@ -1262,7 +1268,7 @@ const es = {
 } as const;
 
 const fr = {
-  eyebrow: "Opérations d'affiliation",
+  eyebrow: "Gestion des créateurs",
   title: "Gestion de l’équipe",
   subtitle: "Attribuez les relations et comptes de contact aux responsables.",
   addDeveloper: "Ajouter un BD",
@@ -1285,7 +1291,7 @@ const fr = {
   noChannels: "Aucun compte attribué.",
   unnamedAccount: "Compte sans nom",
   workingStyle: "Méthode de travail",
-  workingStylePlaceholder: "Décrivez ton, priorités, négociation et transmission.",
+  workingStylePlaceholder: "Décrivez le ton, les priorités, les limites de négociation et quand passer la main à une personne. L’IA s’en sert comme consigne lorsqu’elle travaille pour ce BD.",
   regions: "Régions",
   name: "Nom",
   newDeveloper: "Nouveau BD",
@@ -1322,7 +1328,7 @@ const fr = {
 } as const;
 
 const id = {
-  eyebrow: "Operasi afiliasi",
+  eyebrow: "Operasional kreator",
   title: "Manajemen tim",
   subtitle: "Tetapkan relasi kreator dan akun kontak kepada penanggung jawab.",
   addDeveloper: "Tambah BD",
@@ -1345,7 +1351,7 @@ const id = {
   noChannels: "Belum ada akun yang ditugaskan.",
   unnamedAccount: "Akun tanpa nama",
   workingStyle: "Gaya kerja",
-  workingStylePlaceholder: "Jelaskan nada, prioritas, negosiasi, dan serah terima.",
+  workingStylePlaceholder: "Jelaskan nada bicara, prioritas, batas negosiasi, dan kapan diserahkan ke orang. AI memakainya sebagai panduan saat bekerja untuk BD ini.",
   regions: "Wilayah",
   name: "Nama",
   newDeveloper: "BD baru",
@@ -1382,7 +1388,7 @@ const id = {
 } as const;
 
 const it = {
-  eyebrow: "Operazioni affiliate",
+  eyebrow: "Gestione dei creator",
   title: "Gestione del team",
   subtitle: "Assegna relazioni e account di contatto ai responsabili.",
   addDeveloper: "Aggiungi BD",
@@ -1405,7 +1411,7 @@ const it = {
   noChannels: "Nessun account assegnato.",
   unnamedAccount: "Account senza nome",
   workingStyle: "Stile di lavoro",
-  workingStylePlaceholder: "Descrivi tono, priorità, negoziazione e passaggi di consegna.",
+  workingStylePlaceholder: "Descrivi tono, priorità, limiti di negoziazione e quando passare a una persona. L’IA lo usa come guida quando lavora per questo BD.",
   regions: "Regioni",
   name: "Nome",
   newDeveloper: "Nuovo BD",
@@ -1442,7 +1448,7 @@ const it = {
 } as const;
 
 const th = {
-  eyebrow: "งาน Affiliate",
+  eyebrow: "การดำเนินงานครีเอเตอร์",
   title: "จัดการทีม",
   subtitle: "มอบหมายความสัมพันธ์และบัญชีติดต่อให้ผู้รับผิดชอบ",
   addDeveloper: "เพิ่ม BD",
@@ -1465,7 +1471,7 @@ const th = {
   noChannels: "ยังไม่มีบัญชีที่มอบหมาย",
   unnamedAccount: "บัญชีไม่มีชื่อ",
   workingStyle: "รูปแบบการทำงาน",
-  workingStylePlaceholder: "ระบุน้ำเสียง ลำดับความสำคัญ การเจรจา และการส่งต่องาน",
+  workingStylePlaceholder: "อธิบายน้ำเสียง สิ่งที่ให้ความสำคัญ ขอบเขตการเจรจา และเมื่อไรให้ส่งต่อให้คน AI จะใช้เป็นแนวทางเมื่อทำงานให้ BD คนนี้",
   regions: "ภูมิภาค",
   name: "ชื่อ",
   newDeveloper: "BD ใหม่",
@@ -1749,84 +1755,84 @@ const developerDeviceCopy = {
 const protectionWorkspaceCopy = {
   en: {
     relationshipProtectionChangeConfirm:
-      "Change Creator protection? Removing protection may immediately resume AI dispatch for existing work.",
+      "Change this creator's protection? If you remove it, existing work may be handed to the AI right away.",
     protectionDispatchBlocked:
-      "This Creator is protected. The work remains visible for staff, but AI dispatch is blocked.",
+      "This creator is protected. Staff can still see and handle the work, but the AI will not handle it.",
   },
   zh: {
     relationshipProtectionChangeConfirm:
-      "修改达人保护状态？移除保护后，现有工作可能立即恢复 AI 派发。",
-    protectionDispatchBlocked: "该达人已受保护。人工仍可查看和处理工作，但系统不会派发给 AI。",
+      "修改达人保护状态？移除保护后，现有工作可能立即交给 AI 处理。",
+    protectionDispatchBlocked: "该达人已受保护。人工仍可查看和处理工作，但不会交给 AI 处理。",
   },
   de: {
     relationshipProtectionChangeConfirm:
-      "Creator-Schutz ändern? Nach dem Entfernen kann bestehende Arbeit sofort wieder an die KI gesendet werden.",
+      "Schutz dieses Creators ändern? Wenn Sie ihn entfernen, kann bestehende Arbeit sofort an die KI übergeben werden.",
     protectionDispatchBlocked:
-      "Dieser Creator ist geschützt. Die Arbeit bleibt für Mitarbeitende sichtbar, wird aber nicht an die KI gesendet.",
+      "Dieser Creator ist geschützt. Mitarbeitende können die Arbeit weiterhin sehen und bearbeiten, die KI übernimmt sie jedoch nicht.",
   },
   es: {
     relationshipProtectionChangeConfirm:
-      "¿Cambiar la protección? Al quitarla, el trabajo existente puede volver a enviarse a la IA de inmediato.",
+      "¿Cambiar la protección de este creador? Si la quitas, el trabajo existente puede pasar a la IA de inmediato.",
     protectionDispatchBlocked:
-      "Este creador está protegido. El trabajo sigue visible para el personal, pero no se envía a la IA.",
+      "Este creador está protegido. El equipo puede seguir viendo y gestionando el trabajo, pero la IA no lo gestionará.",
   },
   fr: {
     relationshipProtectionChangeConfirm:
-      "Modifier la protection ? Sa suppression peut relancer immédiatement l’envoi à l’IA pour le travail existant.",
+      "Modifier la protection de ce créateur ? Si vous la retirez, le travail existant peut être confié à l’IA immédiatement.",
     protectionDispatchBlocked:
-      "Ce créateur est protégé. Le travail reste visible pour l’équipe, mais n’est pas envoyé à l’IA.",
+      "Ce créateur est protégé. L’équipe peut toujours voir et traiter le travail, mais l’IA ne le traitera pas.",
   },
   id: {
     relationshipProtectionChangeConfirm:
-      "Ubah perlindungan kreator? Menghapusnya dapat langsung melanjutkan dispatch AI untuk pekerjaan yang ada.",
+      "Ubah perlindungan kreator ini? Jika dihapus, pekerjaan yang ada bisa langsung diserahkan ke AI.",
     protectionDispatchBlocked:
-      "Kreator ini dilindungi. Pekerjaan tetap terlihat oleh staf, tetapi tidak dikirim ke AI.",
+      "Kreator ini dilindungi. Staf tetap bisa melihat dan menangani pekerjaannya, tetapi AI tidak akan menanganinya.",
   },
   it: {
     relationshipProtectionChangeConfirm:
-      "Modificare la protezione? Rimuovendola, il lavoro esistente può tornare subito all’AI.",
+      "Modificare la protezione di questo creator? Se la rimuovi, il lavoro esistente può passare subito all’IA.",
     protectionDispatchBlocked:
-      "Questo creator è protetto. Il lavoro resta visibile allo staff, ma non viene inviato all’AI.",
+      "Questo creator è protetto. Il team può ancora vedere e gestire il lavoro, ma l’IA non lo gestirà.",
   },
   th: {
     relationshipProtectionChangeConfirm:
-      "เปลี่ยนสถานะการปกป้องหรือไม่ การยกเลิกอาจทำให้งานเดิมกลับไปถูกส่งให้ AI ทันที",
-    protectionDispatchBlocked: "ครีเอเตอร์นี้ถูกปกป้อง งานยังแสดงให้พนักงานเห็น แต่จะไม่ถูกส่งให้ AI",
+      "เปลี่ยนการปกป้องครีเอเตอร์คนนี้หรือไม่ หากยกเลิก งานเดิมอาจถูกส่งให้ AI จัดการทันที",
+    protectionDispatchBlocked: "ครีเอเตอร์คนนี้ได้รับการปกป้อง พนักงานยังดูและจัดการงานได้ แต่ AI จะไม่จัดการ",
   },
 } as const;
 
 const accountTransferCopy = {
   en: {
     transferConfirm:
-      "Move this account? Existing contact routes will follow the account owner; in-flight Agent runs and pending Proposals keep their frozen context.",
+      "Move this account? Creator contact follows the account's new owner. Work already in progress and AI actions waiting for review stay as they are.",
   },
   zh: {
     transferConfirm:
-      "转移这个账号？现有联络路由会跟随账号负责人；已派发的 Agent run 和待审批 Proposal 保留原有冻结上下文。",
+      "转移这个账号？达人的联系会跟着账号的新负责人走；已经在处理的工作和待审核的 AI 操作保持原样。",
   },
   de: {
     transferConfirm:
-      "Konto verschieben? Bestehende Kontaktrouten folgen dem Kontoinhaber; laufende Agent-Runs und offene Vorschläge behalten ihren eingefrorenen Kontext.",
+      "Dieses Konto verschieben? Der Creator-Kontakt folgt dem neuen Kontoinhaber. Laufende Arbeit und KI-Aktionen zur Prüfung bleiben unverändert.",
   },
   es: {
     transferConfirm:
-      "¿Mover esta cuenta? Las rutas de contacto seguirán al responsable de la cuenta; las ejecuciones y propuestas en curso conservarán su contexto congelado.",
+      "¿Mover esta cuenta? El contacto con los creadores sigue al nuevo responsable de la cuenta. El trabajo en curso y las acciones de la IA pendientes de revisión no cambian.",
   },
   fr: {
     transferConfirm:
-      "Déplacer ce compte ? Les routes de contact suivront le responsable du compte ; les exécutions et propositions en cours conserveront leur contexte figé.",
+      "Transférer ce compte ? Le contact avec les créateurs suit le nouveau responsable du compte. Le travail en cours et les actions de l’IA en attente de validation restent inchangés.",
   },
   id: {
     transferConfirm:
-      "Pindahkan akun ini? Rute kontak akan mengikuti pemilik akun; Agent run dan Proposal yang sedang berjalan tetap memakai konteks yang dibekukan.",
+      "Pindahkan akun ini? Kontak dengan kreator mengikuti pemilik akun yang baru. Pekerjaan yang sedang berjalan dan tindakan AI yang menunggu tinjauan tetap seperti semula.",
   },
   it: {
     transferConfirm:
-      "Spostare questo account? Le route di contatto seguiranno il titolare; le esecuzioni Agent e le Proposal in corso manterranno il contesto congelato.",
+      "Spostare questo account? Il contatto con i creator segue il nuovo responsabile dell’account. Il lavoro in corso e le azioni dell’IA in attesa di revisione restano invariati.",
   },
   th: {
     transferConfirm:
-      "ย้ายบัญชีนี้หรือไม่ เส้นทางติดต่อจะย้ายตามผู้ดูแลบัญชี ส่วน Agent run และ Proposal ที่กำลังดำเนินการจะคงบริบทเดิมที่ถูกตรึงไว้",
+      "ย้ายบัญชีนี้หรือไม่ การติดต่อครีเอเตอร์จะตามไปที่ผู้รับผิดชอบบัญชีคนใหม่ งานที่กำลังทำอยู่และการดำเนินการของ AI ที่รอตรวจสอบจะคงเดิม",
   },
 } as const;
 
@@ -1838,7 +1844,7 @@ const relationshipWorkspaceCopy = {
     relationshipAiEnabled: "AI enabled",
     relationshipProtected: "Protected",
     relationshipOwnerChangeConfirm:
-      "Change the owner? This applies to future dispatches only; in-flight Agent runs and pending Proposals keep their frozen BD context.",
+      "Change the owner? This only applies to work the AI picks up from now on. Work already in progress and AI actions waiting for review keep the previous BD.",
     relationshipHumanOnlyHint: "{{name}} is human-only, so AI will not run for this relationship.",
   },
   zh: {
@@ -1848,7 +1854,7 @@ const relationshipWorkspaceCopy = {
     relationshipAiEnabled: "允许 AI",
     relationshipProtected: "受保护",
     relationshipOwnerChangeConfirm:
-      "更换负责人？这只影响后续派发；已派发的 Agent run 和待审批 Proposal 保留原有冻结 BD 上下文。",
+      "更换负责人？只对之后交给 AI 的工作生效；已经在处理的工作和待审核的 AI 操作仍按原来的 BD 处理。",
     relationshipHumanOnlyHint: "{{name}} 设置为仅人工处理，因此该达人关系不会触发 AI。",
   },
   de: {
@@ -1858,7 +1864,7 @@ const relationshipWorkspaceCopy = {
     relationshipAiEnabled: "KI aktiviert",
     relationshipProtected: "Geschützt",
     relationshipOwnerChangeConfirm:
-      "Verantwortlichen ändern? Dies gilt nur für künftige Dispatches; laufende Agent-Runs und offene Vorschläge behalten ihren eingefrorenen BD-Kontext.",
+      "Verantwortlichen ändern? Das gilt nur für Arbeit, die die KI ab jetzt übernimmt. Bereits laufende Arbeit und KI-Aktionen zur Prüfung behalten den bisherigen BD.",
     relationshipHumanOnlyHint:
       "{{name}} arbeitet nur manuell; für diese Beziehung startet keine KI.",
   },
@@ -1869,7 +1875,7 @@ const relationshipWorkspaceCopy = {
     relationshipAiEnabled: "IA activada",
     relationshipProtected: "Protegida",
     relationshipOwnerChangeConfirm:
-      "¿Cambiar responsable? Solo afectará a futuros envíos; las ejecuciones y propuestas en curso conservarán su contexto BD congelado.",
+      "¿Cambiar al responsable? Solo afecta al trabajo que la IA asuma a partir de ahora. El trabajo en curso y las acciones de la IA pendientes de revisión conservan el BD anterior.",
     relationshipHumanOnlyHint: "{{name}} es solo humano; la IA no se ejecutará.",
   },
   fr: {
@@ -1879,7 +1885,7 @@ const relationshipWorkspaceCopy = {
     relationshipAiEnabled: "IA activée",
     relationshipProtected: "Protégée",
     relationshipOwnerChangeConfirm:
-      "Changer le responsable ? Cela ne s'applique qu'aux prochains envois ; les exécutions et propositions en cours conservent leur contexte BD figé.",
+      "Changer le responsable ? Cela ne s’applique qu’au travail que l’IA prendra en charge à partir de maintenant. Le travail en cours et les actions de l’IA en attente de validation gardent l’ancien BD.",
     relationshipHumanOnlyHint: "{{name}} est en mode humain uniquement ; l'IA ne sera pas lancée.",
   },
   id: {
@@ -1889,7 +1895,7 @@ const relationshipWorkspaceCopy = {
     relationshipAiEnabled: "AI aktif",
     relationshipProtected: "Dilindungi",
     relationshipOwnerChangeConfirm:
-      "Ubah penanggung jawab? Ini hanya berlaku untuk dispatch berikutnya; Agent run dan Proposal yang sedang berjalan tetap memakai konteks BD yang dibekukan.",
+      "Ganti penanggung jawab? Ini hanya berlaku untuk pekerjaan yang diambil AI mulai sekarang. Pekerjaan yang sedang berjalan dan tindakan AI yang menunggu tinjauan tetap memakai BD sebelumnya.",
     relationshipHumanOnlyHint: "{{name}} hanya manusia; AI tidak akan berjalan.",
   },
   it: {
@@ -1899,7 +1905,7 @@ const relationshipWorkspaceCopy = {
     relationshipAiEnabled: "AI attiva",
     relationshipProtected: "Protetta",
     relationshipOwnerChangeConfirm:
-      "Cambiare responsabile? La modifica vale solo per i dispatch futuri; le esecuzioni Agent e le Proposal in corso mantengono il contesto BD congelato.",
+      "Cambiare responsabile? Vale solo per il lavoro che l’IA prenderà in carico da ora. Il lavoro già in corso e le azioni dell’IA in attesa di revisione mantengono il BD precedente.",
     relationshipHumanOnlyHint: "{{name}} è solo umano; l'AI non verrà eseguita.",
   },
   th: {
@@ -1909,7 +1915,7 @@ const relationshipWorkspaceCopy = {
     relationshipAiEnabled: "เปิด AI",
     relationshipProtected: "ปกป้อง",
     relationshipOwnerChangeConfirm:
-      "เปลี่ยนผู้รับผิดชอบหรือไม่ การเปลี่ยนแปลงนี้มีผลกับการส่งงานครั้งถัดไปเท่านั้น Agent run และ Proposal ที่กำลังดำเนินการจะคงบริบท BD เดิมที่ถูกตรึงไว้",
+      "เปลี่ยนผู้รับผิดชอบหรือไม่ มีผลเฉพาะงานที่ AI รับต่อจากนี้ งานที่กำลังทำอยู่และการดำเนินการของ AI ที่รอตรวจสอบจะยังใช้ BD เดิม",
     relationshipHumanOnlyHint: "{{name}} ตั้งเป็นคนดูแลเท่านั้น จึงไม่เรียกใช้ AI",
   },
 } as const;
@@ -2158,7 +2164,7 @@ const tagCatalogCopy = {
     tagCatalog: {
       eyebrow: "达人标签",
       title: "标签库",
-      hint: "该卖家账号下的全部标签，所有 Affiliate 店铺共用。在这里重命名或删除，会影响所有带该标签的达人；给单个达人打标签请在该达人的关系页操作。",
+      hint: "该卖家账号下的全部标签，所有店铺共用。在这里重命名或删除，会影响所有带该标签的达人；给单个达人打标签请在该达人的关系页操作。",
       searchLabel: "搜索标签",
       searchPlaceholder: "按标签名筛选",
       createLabel: "新建标签",

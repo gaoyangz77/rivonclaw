@@ -31,7 +31,7 @@ const en = {
     "Creators we already have on record match at once. The rest are looked up one at a time, about one every 2 minutes per shop, and the results appear in the campaign details.",
   selectionSummary: "Reaches exactly the creators in your uploaded list",
   screeningHint:
-    "Every creator in your list is contacted as is: no filter or model score is applied. Protection, cooldown and already-contacted rules still apply.",
+    "Creators on your list are not screened and get no AI score. Protection, cooldown and already-contacted rules still apply.",
   notScreened: "From your list",
   template: {
     instructionsSheetName: "Instructions",
@@ -116,7 +116,7 @@ const zh: CreatorListCopy = {
   lookupNote:
     "系统里已有记录的达人会立即匹配，其余的逐个查找，每个店铺约每 2 分钟查一个，结果会显示在计划详情中。",
   selectionSummary: "只联系你上传名单中的达人",
-  screeningHint: "名单中的达人不做筛选，也没有模型评分。保护期、冷却期和已联系过的规则仍然适用。",
+  screeningHint: "名单中的达人不做筛选，也没有 AI 评分。保护期、冷却期和已联系过的规则仍然适用。",
   notScreened: "来自名单",
   template: {
     instructionsSheetName: "填写说明",
@@ -203,7 +203,7 @@ const de: CreatorListCopy = {
     "Creator, die wir bereits erfasst haben, werden sofort zugeordnet. Die übrigen werden nacheinander gesucht, etwa einer alle 2 Minuten pro Shop; die Ergebnisse erscheinen in den Kampagnendetails.",
   selectionSummary: "Erreicht genau die Creator Ihrer hochgeladenen Liste",
   screeningHint:
-    "Jeder Creator Ihrer Liste wird unverändert kontaktiert: Es gibt weder Filter noch Modellbewertung. Schutz-, Abkühlungs- und Bereits-kontaktiert-Regeln gelten weiterhin.",
+    "Creator auf Ihrer Liste werden nicht gefiltert und erhalten keine KI-Bewertung. Schutz-, Wartezeit- und Bereits-kontaktiert-Regeln gelten weiterhin.",
   notScreened: "Aus Ihrer Liste",
   template: {
     instructionsSheetName: "Anleitung",
@@ -292,7 +292,7 @@ const es: CreatorListCopy = {
     "Los creadores que ya tenemos registrados se emparejan al instante. El resto se busca uno a uno, aproximadamente uno cada 2 minutos por tienda, y los resultados aparecen en los detalles de la campaña.",
   selectionSummary: "Llega exactamente a los creadores de tu lista subida",
   screeningHint:
-    "Se contacta a cada creador de tu lista tal cual: no se aplica ningún filtro ni puntuación de modelo. Las reglas de protección, enfriamiento y contacto previo siguen vigentes.",
+    "Los creadores de tu lista no se filtran ni reciben puntuación de la IA. Siguen aplicándose las reglas de protección, de enfriamiento y de ya contactados.",
   notScreened: "De tu lista",
   template: {
     instructionsSheetName: "Instrucciones",
@@ -382,7 +382,7 @@ const fr: CreatorListCopy = {
     "Les créateurs déjà enregistrés chez nous sont associés immédiatement. Les autres sont recherchés un par un, environ un toutes les 2 minutes par boutique, et les résultats apparaissent dans les détails de la campagne.",
   selectionSummary: "Contacte exactement les créateurs de votre liste importée",
   screeningHint:
-    "Chaque créateur de votre liste est contacté tel quel : aucun filtre ni score de modèle n’est appliqué. Les règles de protection, de délai de carence et de contact préalable restent en vigueur.",
+    "Les créateurs de votre liste ne sont pas filtrés et n’ont pas de note de l’IA. Les règles de protection, de délai d’attente et de contact déjà établi s’appliquent toujours.",
   notScreened: "De votre liste",
   template: {
     instructionsSheetName: "Instructions",
@@ -471,7 +471,7 @@ const id: CreatorListCopy = {
     "Kreator yang sudah kami catat langsung dicocokkan. Sisanya dicari satu per satu, sekitar satu setiap 2 menit per toko, dan hasilnya muncul di detail kampanye.",
   selectionSummary: "Menjangkau tepat kreator dalam daftar yang Anda unggah",
   screeningHint:
-    "Setiap kreator dalam daftar Anda dihubungi apa adanya: tanpa filter dan tanpa skor model. Aturan perlindungan, jeda, dan sudah pernah dihubungi tetap berlaku.",
+    "Kreator dalam daftar Anda tidak disaring dan tidak mendapat skor AI. Aturan perlindungan, masa jeda, dan sudah pernah dihubungi tetap berlaku.",
   notScreened: "Dari daftar Anda",
   template: {
     instructionsSheetName: "Petunjuk",
@@ -559,7 +559,7 @@ const it: CreatorListCopy = {
     "I creator che abbiamo già in archivio vengono abbinati subito. Gli altri vengono cercati uno alla volta, circa uno ogni 2 minuti per negozio, e i risultati compaiono nei dettagli della campagna.",
   selectionSummary: "Raggiunge esattamente i creator del tuo elenco caricato",
   screeningHint:
-    "Ogni creator del tuo elenco viene contattato così com’è: nessun filtro né punteggio del modello. Le regole di protezione, di attesa e di contatto già avvenuto restano valide.",
+    "I creator nel tuo elenco non vengono filtrati e non ricevono un punteggio dell’IA. Restano valide le regole di protezione, di attesa e di già contattati.",
   notScreened: "Dal tuo elenco",
   template: {
     instructionsSheetName: "Istruzioni",
@@ -647,7 +647,7 @@ const th: CreatorListCopy = {
     "ครีเอเตอร์ที่เรามีบันทึกอยู่แล้วจะจับคู่ทันที ที่เหลือจะค้นหาทีละราย ประมาณ 1 รายทุก 2 นาทีต่อร้านค้า และผลลัพธ์จะแสดงในรายละเอียดแคมเปญ",
   selectionSummary: "ติดต่อเฉพาะครีเอเตอร์ในรายชื่อที่คุณอัปโหลดเท่านั้น",
   screeningHint:
-    "ครีเอเตอร์ทุกรายในรายชื่อของคุณจะถูกติดต่อตามที่ระบุ ไม่มีการกรองหรือคะแนนจากโมเดล กฎการคุ้มครอง ช่วงพัก และการติดต่อไปแล้วยังคงมีผล",
+    "ครีเอเตอร์ในรายชื่อของคุณจะไม่ถูกคัดกรองและไม่มีคะแนนจาก AI กฎการปกป้อง ช่วงพัก และเคยติดต่อแล้วยังคงใช้อยู่",
   notScreened: "จากรายชื่อของคุณ",
   template: {
     instructionsSheetName: "คำแนะนำ",

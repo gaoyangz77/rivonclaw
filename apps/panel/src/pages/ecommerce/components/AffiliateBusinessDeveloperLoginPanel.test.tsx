@@ -123,7 +123,7 @@ describe("AffiliateBusinessDeveloperLoginPanel layout", () => {
     expect(screen.getByText("This BD cannot sign in yet")).toBeTruthy();
     expect(
       screen.getByText(
-        "Create a login so this BD can sign in with their own email and work in the BD workspace.",
+        "Create a login so this BD can sign in with their own email and work in the workbench.",
       ),
     ).toBeTruthy();
     const create = screen.getByRole("button", {

@@ -3,7 +3,7 @@
  * shown on the Creator list, the Creator detail and the Creator export.
  */
 const en = {
-  title: "Performance snapshot",
+  title: "Performance",
   asOf: "Data as of {{time}}",
   notSynced: "Not synced yet",
   scopeShop: "This shop",
@@ -26,7 +26,7 @@ const resource = (creatorSnapshot: Record<keyof typeof en, string>) => ({
 export const AFFILIATE_CREATOR_SNAPSHOT_TRANSLATIONS = {
   en: resource(en),
   zh: resource({
-    title: "业绩快照",
+    title: "业绩数据",
     asOf: "数据截至 {{time}}",
     notSynced: "尚未同步",
     scopeShop: "当前店铺",
@@ -44,7 +44,7 @@ export const AFFILIATE_CREATOR_SNAPSHOT_TRANSLATIONS = {
       "视频数仅统计与样品关联的内容。寄样日期仅覆盖 2026-07-22 起观察到的发货。累计寄出数量包含买返样品。",
   }),
   de: resource({
-    title: "Leistungsstand",
+    title: "Leistung",
     asOf: "Datenstand {{time}}",
     notSynced: "Noch nicht synchronisiert",
     scopeShop: "Dieser Shop",
@@ -62,7 +62,7 @@ export const AFFILIATE_CREATOR_SNAPSHOT_TRANSLATIONS = {
       "Videos zählen nur Inhalte mit Musterbezug. Versanddaten gibt es nur für Sendungen seit dem 22.07.2026. Die Versandzahl enthält Rückkauf-Muster.",
   }),
   es: resource({
-    title: "Resumen de rendimiento",
+    title: "Rendimiento",
     asOf: "Datos al {{time}}",
     notSynced: "Aún sin sincronizar",
     scopeShop: "Esta tienda",
@@ -80,7 +80,7 @@ export const AFFILIATE_CREATOR_SNAPSHOT_TRANSLATIONS = {
       "Los videos solo cuentan contenido vinculado a muestras. Las fechas de envío existen solo para envíos observados desde el 22/07/2026. El total enviado incluye muestras de recompra.",
   }),
   fr: resource({
-    title: "Aperçu des performances",
+    title: "Performance",
     asOf: "Données au {{time}}",
     notSynced: "Pas encore synchronisé",
     scopeShop: "Cette boutique",
@@ -98,7 +98,7 @@ export const AFFILIATE_CREATOR_SNAPSHOT_TRANSLATIONS = {
       "Les vidéos ne comptent que les contenus liés à un échantillon. Les dates d’envoi n’existent que pour les envois observés depuis le 22/07/2026. Le total envoyé inclut les échantillons de rachat.",
   }),
   id: resource({
-    title: "Ringkasan performa",
+    title: "Performa",
     asOf: "Data per {{time}}",
     notSynced: "Belum disinkronkan",
     scopeShop: "Toko ini",
@@ -116,7 +116,7 @@ export const AFFILIATE_CREATOR_SNAPSHOT_TRANSLATIONS = {
       "Video hanya menghitung konten yang terkait sampel. Tanggal pengiriman hanya ada untuk pengiriman yang teramati sejak 22/07/2026. Jumlah terkirim mencakup sampel beli-kembali.",
   }),
   it: resource({
-    title: "Riepilogo prestazioni",
+    title: "Prestazioni",
     asOf: "Dati al {{time}}",
     notSynced: "Non ancora sincronizzato",
     scopeShop: "Questo negozio",
@@ -134,7 +134,7 @@ export const AFFILIATE_CREATOR_SNAPSHOT_TRANSLATIONS = {
       "I video contano solo i contenuti collegati a un campione. Le date di spedizione esistono solo per le spedizioni osservate dal 22/07/2026. Il totale spedito include i campioni di riacquisto.",
   }),
   th: resource({
-    title: "สรุปผลงาน",
+    title: "ผลงาน",
     asOf: "ข้อมูล ณ {{time}}",
     notSynced: "ยังไม่ซิงค์",
     scopeShop: "ร้านค้านี้",

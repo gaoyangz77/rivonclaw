@@ -3,7 +3,7 @@
 
 const en = {
   discoveryDescription:
-    "While the campaign runs, your default model creates one set of search conditions at a time from the product, direction, and previous results. Generation runs in the cloud.",
+    "While the campaign runs, the AI creates one set of search conditions at a time from the product, your long-term direction and earlier results.",
   hint: "{{count}} / 500 characters. Write “prefer” or “focus on” for a search direction hint; write “must”, “at least” or “exclude” to filter strictly.",
   checklistTitle: "Checklist",
   checklistDescription:
@@ -69,7 +69,7 @@ type GuidanceCopy = typeof en;
 
 const zh: GuidanceCopy = {
   discoveryDescription:
-    "定邀计划运行期间，默认模型会结合商品、长期方向和历史结果，一次生成一组搜索条件。搜索条件在云端生成。",
+    "定邀计划运行期间，AI 会结合商品、长期方向和以往结果，每次生成一组搜索条件。",
   hint: "{{count}} / 500 字。写“优先、重点”作为搜索方向参考；写“必须、至少、排除”会严格筛选。",
   checklistTitle: "执行清单",
   checklistDescription: "你的搜索方向说明会这样执行，实际运行的就是这份清单。确认无误后再继续。",
@@ -125,7 +125,7 @@ const zh: GuidanceCopy = {
 
 const de: GuidanceCopy = {
   discoveryDescription:
-    "Solange die Kampagne läuft, erstellt Ihr Standardmodell jeweils einen Satz Suchbedingungen aus Produkt, Ausrichtung und bisherigen Ergebnissen. Die Erstellung läuft in der Cloud.",
+    "Solange die Kampagne läuft, erstellt die KI nacheinander je einen Satz Suchbedingungen aus Produkt, Ihrer langfristigen Ausrichtung und früheren Ergebnissen.",
   hint: "{{count}} / 500 Zeichen. „Bevorzugt“ oder „Schwerpunkt“ ist nur ein Suchhinweis; „muss“, „mindestens“ oder „ausschließen“ filtert strikt.",
   checklistTitle: "Ausführungsliste",
   checklistDescription:
@@ -189,7 +189,7 @@ const de: GuidanceCopy = {
 
 const es: GuidanceCopy = {
   discoveryDescription:
-    "Mientras la campaña se ejecuta, tu modelo predeterminado crea un conjunto de condiciones de búsqueda cada vez a partir del producto, la orientación y los resultados anteriores. La generación se ejecuta en la nube.",
+    "Mientras la campaña está activa, la IA crea un conjunto de condiciones de búsqueda cada vez a partir del producto, tu dirección a largo plazo y los resultados anteriores.",
   hint: "{{count}} / 500 caracteres. “Preferir” o “centrarse en” es solo una pista de búsqueda; “debe”, “al menos” o “excluir” filtra de forma estricta.",
   checklistTitle: "Lista de ejecución",
   checklistDescription:
@@ -254,7 +254,7 @@ const es: GuidanceCopy = {
 
 const fr: GuidanceCopy = {
   discoveryDescription:
-    "Pendant l’exécution de la campagne, votre modèle par défaut crée un jeu de conditions de recherche à la fois à partir du produit, de l’orientation et des résultats précédents. La génération s’exécute dans le cloud.",
+    "Tant que la campagne est active, l’IA crée un jeu de critères de recherche à la fois à partir du produit, de votre orientation à long terme et des résultats précédents.",
   hint: "{{count}} / 500 caractères. « Privilégier » ou « se concentrer sur » ne sert que d’indication de recherche ; « doit », « au moins » ou « exclure » filtre strictement.",
   checklistTitle: "Liste d’exécution",
   checklistDescription:
@@ -319,7 +319,7 @@ const fr: GuidanceCopy = {
 
 const id: GuidanceCopy = {
   discoveryDescription:
-    "Selama kampanye berjalan, model default Anda membuat satu set kondisi pencarian setiap kali dari produk, arahan, dan hasil sebelumnya. Pembuatan berjalan di cloud.",
+    "Selama kampanye berjalan, AI membuat satu set kondisi pencarian setiap kali dari produk, arahan jangka panjang Anda, dan hasil sebelumnya.",
   hint: "{{count}} / 500 karakter. Tulis “utamakan” atau “fokus pada” sebagai petunjuk arah pencarian; tulis “harus”, “minimal”, atau “kecualikan” untuk menyaring secara ketat.",
   checklistTitle: "Daftar eksekusi",
   checklistDescription:
@@ -383,7 +383,7 @@ const id: GuidanceCopy = {
 
 const it: GuidanceCopy = {
   discoveryDescription:
-    "Mentre la campagna è in corso, il tuo modello predefinito crea un set di condizioni di ricerca alla volta a partire da prodotto, indirizzo e risultati precedenti. La generazione avviene nel cloud.",
+    "Mentre la campagna è attiva, l’IA crea un set di condizioni di ricerca alla volta in base al prodotto, alla tua direzione a lungo termine e ai risultati precedenti.",
   hint: "{{count}} / 500 caratteri. “Preferisci” o “concentrati su” è solo un suggerimento di ricerca; “deve”, “almeno” o “escludi” filtra in modo rigoroso.",
   checklistTitle: "Elenco di esecuzione",
   checklistDescription:
@@ -448,7 +448,7 @@ const it: GuidanceCopy = {
 
 const th: GuidanceCopy = {
   discoveryDescription:
-    "ขณะที่แคมเปญทำงาน โมเดลเริ่มต้นของคุณจะสร้างเงื่อนไขการค้นหาทีละชุดจากสินค้า แนวทาง และผลลัพธ์ก่อนหน้า การสร้างทำงานบนคลาวด์",
+    "ขณะที่แคมเปญทำงาน AI จะสร้างเงื่อนไขค้นหาทีละชุดจากสินค้า ทิศทางระยะยาวของคุณ และผลลัพธ์ก่อนหน้า",
   hint: "{{count}} / 500 ตัวอักษร เขียนว่า “ให้ความสำคัญ” หรือ “เน้น” เพื่อเป็นแนวทางการค้นหา เขียนว่า “ต้อง” “อย่างน้อย” หรือ “ไม่รวม” เพื่อกรองอย่างเข้มงวด",
   checklistTitle: "รายการที่จะดำเนินการ",
   checklistDescription:

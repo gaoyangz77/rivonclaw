@@ -1,7 +1,7 @@
 const en = {
-  projectionSyncing: "Affiliate data is syncing",
-  projectionHistorySyncing: "Current Affiliate data is ready; historical coverage is still syncing",
-  projectionCurrentReady: "Affiliate operational data is ready",
+  projectionSyncing: "Creator data is syncing",
+  projectionHistorySyncing: "Current creator data is ready; older data is still syncing",
+  projectionCurrentReady: "Creator data is ready",
   projectionLastSynced: "Operational data last synced",
   projectionDataset: {
     COLLABORATIONS: "Collaborations",
@@ -18,9 +18,9 @@ const en = {
 } as const;
 
 const zh = {
-  projectionSyncing: "Affiliate 数据正在同步",
-  projectionHistorySyncing: "当前 Affiliate 数据已就绪，历史数据仍在同步",
-  projectionCurrentReady: "Affiliate 业务数据已就绪",
+  projectionSyncing: "达人数据正在同步",
+  projectionHistorySyncing: "当前达人数据已就绪，历史数据仍在同步",
+  projectionCurrentReady: "达人业务数据已就绪",
   projectionLastSynced: "业务数据最近同步时间",
   projectionDataset: {
     COLLABORATIONS: "合作记录",
@@ -37,10 +37,10 @@ const zh = {
 } as const;
 
 const de = {
-  projectionSyncing: "Affiliate-Daten werden synchronisiert",
+  projectionSyncing: "Creator-Daten werden synchronisiert",
   projectionHistorySyncing:
-    "Aktuelle Affiliate-Daten sind bereit; historische Daten werden noch synchronisiert",
-  projectionCurrentReady: "Affiliate-Betriebsdaten sind bereit",
+    "Aktuelle Creator-Daten sind bereit; ältere Daten werden noch synchronisiert",
+  projectionCurrentReady: "Creator-Daten sind bereit",
   projectionLastSynced: "Letzte Synchronisierung der Betriebsdaten",
   projectionDataset: {
     COLLABORATIONS: "Kooperationen",
@@ -57,10 +57,10 @@ const de = {
 } as const;
 
 const es = {
-  projectionSyncing: "Los datos de afiliados se están sincronizando",
+  projectionSyncing: "Los datos de creadores se están sincronizando",
   projectionHistorySyncing:
-    "Los datos actuales están listos; el historial aún se está sincronizando",
-  projectionCurrentReady: "Los datos operativos de afiliados están listos",
+    "Los datos actuales de creadores están listos; los anteriores aún se sincronizan",
+  projectionCurrentReady: "Los datos de creadores están listos",
   projectionLastSynced: "Última sincronización de datos operativos",
   projectionDataset: {
     COLLABORATIONS: "Colaboraciones",
@@ -77,10 +77,10 @@ const es = {
 } as const;
 
 const fr = {
-  projectionSyncing: "Les données Affiliate sont en cours de synchronisation",
+  projectionSyncing: "Les données des créateurs se synchronisent",
   projectionHistorySyncing:
-    "Les données actuelles sont prêtes ; l’historique est encore en cours de synchronisation",
-  projectionCurrentReady: "Les données opérationnelles Affiliate sont prêtes",
+    "Les données actuelles des créateurs sont prêtes ; les plus anciennes se synchronisent encore",
+  projectionCurrentReady: "Les données des créateurs sont prêtes",
   projectionLastSynced: "Dernière synchronisation des données opérationnelles",
   projectionDataset: {
     COLLABORATIONS: "Collaborations",
@@ -97,9 +97,9 @@ const fr = {
 } as const;
 
 const id = {
-  projectionSyncing: "Data Affiliate sedang disinkronkan",
-  projectionHistorySyncing: "Data Affiliate saat ini sudah siap; riwayat masih disinkronkan",
-  projectionCurrentReady: "Data operasional Affiliate sudah siap",
+  projectionSyncing: "Data kreator sedang disinkronkan",
+  projectionHistorySyncing: "Data kreator terkini sudah siap; data lama masih disinkronkan",
+  projectionCurrentReady: "Data kreator sudah siap",
   projectionLastSynced: "Sinkronisasi terakhir data operasional",
   projectionDataset: {
     COLLABORATIONS: "Kolaborasi",
@@ -116,10 +116,10 @@ const id = {
 } as const;
 
 const it = {
-  projectionSyncing: "I dati Affiliate sono in sincronizzazione",
+  projectionSyncing: "I dati dei creator si stanno sincronizzando",
   projectionHistorySyncing:
-    "I dati correnti sono pronti; la cronologia è ancora in sincronizzazione",
-  projectionCurrentReady: "I dati operativi Affiliate sono pronti",
+    "I dati attuali dei creator sono pronti; quelli meno recenti si stanno ancora sincronizzando",
+  projectionCurrentReady: "I dati dei creator sono pronti",
   projectionLastSynced: "Ultima sincronizzazione dei dati operativi",
   projectionDataset: {
     COLLABORATIONS: "Collaborazioni",
@@ -136,9 +136,9 @@ const it = {
 } as const;
 
 const th = {
-  projectionSyncing: "กำลังซิงค์ข้อมูล Affiliate",
-  projectionHistorySyncing: "ข้อมูล Affiliate ปัจจุบันพร้อมแล้ว และกำลังซิงค์ข้อมูลย้อนหลัง",
-  projectionCurrentReady: "ข้อมูลดำเนินงาน Affiliate พร้อมใช้งาน",
+  projectionSyncing: "กำลังซิงค์ข้อมูลครีเอเตอร์",
+  projectionHistorySyncing: "ข้อมูลครีเอเตอร์ปัจจุบันพร้อมแล้ว ข้อมูลเก่ากำลังซิงค์อยู่",
+  projectionCurrentReady: "ข้อมูลครีเอเตอร์พร้อมแล้ว",
   projectionLastSynced: "ซิงค์ข้อมูลดำเนินงานล่าสุด",
   projectionDataset: {
     COLLABORATIONS: "ความร่วมมือ",

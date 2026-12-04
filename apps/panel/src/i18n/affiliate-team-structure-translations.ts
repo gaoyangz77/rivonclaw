@@ -25,15 +25,15 @@ const en = {
   teamStructureMemberIneligible:
     "This member no longer holds the matching role, so this profile is ignored until the role is restored.",
   teamStructureMemberIneligibleShort: "Role missing",
-  teamStructureOpenMembers: "Open members",
+  teamStructureOpenMembers: "Open Members & permissions",
   teamLeadNoEligibleMembers:
-    "No free member holds the Affiliate Team Lead role. Create a member with that role on the members page first.",
+    "No free member holds the Team Lead role. Create a member with that role in Members & permissions first.",
   teamLeadMemberHint:
-    "Only members with the Affiliate Team Lead role are listed. The member cannot be changed later.",
+    "Only members with the Team Lead role are listed. The member cannot be changed later.",
   regionAdminNoEligibleMembers:
-    "No free member holds the Affiliate Region Admin role. Create a member with that role on the members page first.",
+    "No free member holds the Region Admin role. Create a member with that role in Members & permissions first.",
   regionAdminMemberHint:
-    "Only members with the Affiliate Region Admin role are listed. The member cannot be changed later.",
+    "Only members with the Region Admin role are listed. The member cannot be changed later.",
   teamStructureDisplayName: "Display name",
   teamStructureDisplayNameHint: "Shown in the team structure.",
   teamStructureReportsTo: "Reports to",
@@ -79,19 +79,19 @@ const en = {
     "Reach comes from the team structure or the shop scope. These choose what this person may do within it. Everyone can open the Creator list.",
   permissionView: "View business status",
   permissionViewHint:
-    "Workbenches, conversations, proposals, escalations, collaborations and Creator contacts.",
+    "Workbench, conversations, AI actions, hand-offs to a person, collaboration records and creator contacts.",
   permissionOperate: "Operate business status",
   permissionOperateHint:
-    "Review samples, send messages, decide proposals, tag and edit contacts. Needs View.",
+    "Review samples, send messages, decide on AI actions, tag and edit contacts. Needs “View business status”.",
   permissionAllocate: "Allocate Creators",
   permissionAllocateHint:
     "Assign or reassign Creators to a BD, or release them to the public pool.",
   permissionViewShort: "View",
   permissionOperateShort: "Operate",
   permissionAllocateShort: "Allocate",
-  permissionCampaign: "Create Campaigns",
+  permissionCampaign: "Create campaigns",
   permissionCampaignHint:
-    "Can create and manage Campaigns for the sites and shops they cover, with all three strategies.",
+    "Can create and manage campaigns for the sites and shops they cover, whichever way the creators are chosen.",
   permissionCampaignShort: "Campaigns",
   permissionNoneShort: "Creator list only",
 };
@@ -118,13 +118,13 @@ const zh: Copy = {
   teamStructureMemberPlaceholder: "选择成员",
   teamStructureMemberIneligible: "该成员已不再拥有对应角色，在角色恢复前此档案不会生效。",
   teamStructureMemberIneligibleShort: "角色缺失",
-  teamStructureOpenMembers: "前往成员页",
+  teamStructureOpenMembers: "前往成员与权限",
   teamLeadNoEligibleMembers:
-    "没有可用的成员拥有“Affiliate Team Lead”角色。请先在成员页创建一个该角色的成员。",
-  teamLeadMemberHint: "只列出拥有“Affiliate Team Lead”角色的成员，选定后不能更换。",
+    "没有可选的成员拥有“组长”角色。请先到“成员与权限”创建一个该角色的成员。",
+  teamLeadMemberHint: "只列出拥有“组长”角色的成员，选定后不能更换。",
   regionAdminNoEligibleMembers:
-    "没有可用的成员拥有“Affiliate Region Admin”角色。请先在成员页创建一个该角色的成员。",
-  regionAdminMemberHint: "只列出拥有“Affiliate Region Admin”角色的成员，选定后不能更换。",
+    "没有可选的成员拥有“站点管理员”角色。请先到“成员与权限”创建一个该角色的成员。",
+  regionAdminMemberHint: "只列出拥有“站点管理员”角色的成员，选定后不能更换。",
   teamStructureDisplayName: "显示名称",
   teamStructureDisplayNameHint: "显示在团队架构中。",
   teamStructureReportsTo: "上级组长",
@@ -165,18 +165,18 @@ const zh: Copy = {
   permissionsHint:
     "范围来自团队结构或店铺范围，这里决定此人在范围内能做什么。所有人都能打开达人列表。",
   permissionView: "查看业务状态",
-  permissionViewHint: "工作台、会话、提案、转人工、合作记录和达人联系方式。",
+  permissionViewHint: "工作台、会话、AI 操作、转人工、合作记录和达人联系方式。",
   permissionOperate: "操作业务状态",
   permissionOperateHint:
-    "审核申样、发消息、处理提案、打标签、编辑联系方式。需要同时勾选“查看业务状态”。",
+    "审核申样、发消息、处理 AI 操作、打标签、编辑联系方式。需要同时勾选“查看业务状态”。",
   permissionAllocate: "分配达人",
   permissionAllocateHint: "为达人分配或更换 BD，或退回公池。",
   permissionViewShort: "查看",
   permissionOperateShort: "操作",
   permissionAllocateShort: "分配",
-  permissionCampaign: "创建 campaign",
+  permissionCampaign: "创建定邀计划",
   permissionCampaignHint:
-    "可以创建和管理所负责站点/店铺的 campaign（三种都可以）",
+    "可以创建和管理所负责站点/店铺的定邀计划，不限创建方式。",
   permissionCampaignShort: "campaign",
   permissionNoneShort: "仅达人列表",
 };
@@ -202,15 +202,15 @@ const de: Copy = {
   teamStructureMemberIneligible:
     "Dieses Mitglied hat die passende Rolle nicht mehr. Das Profil wird ignoriert, bis die Rolle wiederhergestellt ist.",
   teamStructureMemberIneligibleShort: "Rolle fehlt",
-  teamStructureOpenMembers: "Mitglieder öffnen",
+  teamStructureOpenMembers: "Mitglieder & Berechtigungen öffnen",
   teamLeadNoEligibleMembers:
-    "Kein freies Mitglied hat die Rolle “Affiliate Team Lead”. Legen Sie zuerst auf der Mitgliederseite ein Mitglied mit dieser Rolle an.",
+    "Kein freies Mitglied hat die Rolle Team Lead. Legen Sie zuerst unter Mitglieder & Berechtigungen ein Mitglied mit dieser Rolle an.",
   teamLeadMemberHint:
-    "Es werden nur Mitglieder mit der Rolle “Affiliate Team Lead” angezeigt. Das Mitglied kann später nicht geändert werden.",
+    "Es werden nur Mitglieder mit der Rolle Team Lead angezeigt. Das Mitglied kann später nicht geändert werden.",
   regionAdminNoEligibleMembers:
-    "Kein freies Mitglied hat die Rolle “Affiliate Region Admin”. Legen Sie zuerst auf der Mitgliederseite ein Mitglied mit dieser Rolle an.",
+    "Kein freies Mitglied hat die Rolle Region Admin. Legen Sie zuerst unter Mitglieder & Berechtigungen ein Mitglied mit dieser Rolle an.",
   regionAdminMemberHint:
-    "Es werden nur Mitglieder mit der Rolle “Affiliate Region Admin” angezeigt. Das Mitglied kann später nicht geändert werden.",
+    "Es werden nur Mitglieder mit der Rolle Region Admin angezeigt. Das Mitglied kann später nicht geändert werden.",
   teamStructureDisplayName: "Anzeigename",
   teamStructureDisplayNameHint: "Wird in der Teamstruktur angezeigt.",
   teamStructureReportsTo: "Berichtet an",
@@ -259,10 +259,10 @@ const de: Copy = {
     "Der Zuständigkeitsbereich ergibt sich aus der Teamstruktur oder dem Shop-Umfang. Hier legen Sie fest, was die Person darin tun darf. Die Creator-Liste kann jeder öffnen.",
   permissionView: "Geschäftsstatus ansehen",
   permissionViewHint:
-    "Arbeitsbereiche, Unterhaltungen, Vorschläge, Eskalationen, Kooperationen und Creator-Kontakte.",
+    "Arbeitsbereich, Unterhaltungen, KI-Aktionen, Übergaben an Personen, Kooperationsdaten und Creator-Kontakte.",
   permissionOperate: "Geschäftsstatus bearbeiten",
   permissionOperateHint:
-    "Sample-Anfragen prüfen, Nachrichten senden, Vorschläge entscheiden, Tags setzen und Kontakte bearbeiten. Erfordert „Geschäftsstatus ansehen“.",
+    "Muster prüfen, Nachrichten senden, über KI-Aktionen entscheiden, taggen und Kontakte bearbeiten. Erfordert „Geschäftsstatus ansehen“.",
   permissionAllocate: "Creator zuweisen",
   permissionAllocateHint:
     "Creator einem BD zuweisen oder neu zuweisen, oder in den öffentlichen Pool zurückgeben.",
@@ -271,7 +271,7 @@ const de: Copy = {
   permissionAllocateShort: "Zuweisen",
   permissionCampaign: "Kampagnen erstellen",
   permissionCampaignHint:
-    "Darf Kampagnen für die zugeordneten Sites und Shops erstellen und verwalten, mit allen drei Strategien.",
+    "Darf Kampagnen für die zugeordneten Sites und Shops erstellen und verwalten, unabhängig davon, wie die Creator ausgewählt werden.",
   permissionCampaignShort: "Kampagnen",
   permissionNoneShort: "Nur Creator-Liste",
 };
@@ -297,15 +297,15 @@ const es: Copy = {
   teamStructureMemberIneligible:
     "Este miembro ya no tiene el rol correspondiente, así que este perfil se ignora hasta que se restablezca el rol.",
   teamStructureMemberIneligibleShort: "Falta el rol",
-  teamStructureOpenMembers: "Abrir miembros",
+  teamStructureOpenMembers: "Abrir Miembros y permisos",
   teamLeadNoEligibleMembers:
-    "Ningún miembro libre tiene el rol “Affiliate Team Lead”. Cree antes en la página de miembros un miembro con ese rol.",
+    "Ningún miembro libre tiene el rol Team Lead. Crea primero un miembro con ese rol en Miembros y permisos.",
   teamLeadMemberHint:
-    "Solo se listan los miembros con el rol “Affiliate Team Lead”. El miembro no se puede cambiar después.",
+    "Solo se muestran los miembros con el rol Team Lead. El miembro no se puede cambiar después.",
   regionAdminNoEligibleMembers:
-    "Ningún miembro libre tiene el rol “Affiliate Region Admin”. Cree antes en la página de miembros un miembro con ese rol.",
+    "Ningún miembro libre tiene el rol Region Admin. Crea primero un miembro con ese rol en Miembros y permisos.",
   regionAdminMemberHint:
-    "Solo se listan los miembros con el rol “Affiliate Region Admin”. El miembro no se puede cambiar después.",
+    "Solo se muestran los miembros con el rol Region Admin. El miembro no se puede cambiar después.",
   teamStructureDisplayName: "Nombre visible",
   teamStructureDisplayNameHint: "Se muestra en la estructura del equipo.",
   teamStructureReportsTo: "Depende de",
@@ -353,10 +353,10 @@ const es: Copy = {
     "El alcance viene de la estructura del equipo o de las tiendas concedidas. Aquí eliges qué puede hacer la persona dentro de él. Todos pueden abrir la lista de creadores.",
   permissionView: "Ver el estado del negocio",
   permissionViewHint:
-    "Espacios de trabajo, conversaciones, propuestas, escalaciones, colaboraciones y contactos de creadores.",
+    "Espacio de trabajo, conversaciones, acciones de la IA, traspasos a una persona, registros de colaboración y contactos de creadores.",
   permissionOperate: "Operar el estado del negocio",
   permissionOperateHint:
-    "Revisar muestras, enviar mensajes, decidir propuestas, etiquetar y editar contactos. Requiere «Ver el estado del negocio».",
+    "Revisar muestras, enviar mensajes, decidir sobre acciones de la IA, etiquetar y editar contactos. Requiere «Ver el estado del negocio».",
   permissionAllocate: "Asignar creadores",
   permissionAllocateHint: "Asignar o reasignar creadores a un BD, o devolverlos al grupo público.",
   permissionViewShort: "Ver",
@@ -364,7 +364,7 @@ const es: Copy = {
   permissionAllocateShort: "Asignar",
   permissionCampaign: "Crear campañas",
   permissionCampaignHint:
-    "Puede crear y gestionar campañas de los sitios y tiendas que cubre, con las tres estrategias.",
+    "Puede crear y gestionar campañas de los sitios y tiendas que cubre, sea cual sea la forma de elegir a los creadores.",
   permissionCampaignShort: "Campañas",
   permissionNoneShort: "Solo lista de creadores",
 };
@@ -390,15 +390,15 @@ const fr: Copy = {
   teamStructureMemberIneligible:
     "Ce membre n'a plus le rôle correspondant ; ce profil est ignoré tant que le rôle n'est pas rétabli.",
   teamStructureMemberIneligibleShort: "Rôle manquant",
-  teamStructureOpenMembers: "Ouvrir les membres",
+  teamStructureOpenMembers: "Ouvrir Membres et autorisations",
   teamLeadNoEligibleMembers:
-    "Aucun membre disponible n'a le rôle “Affiliate Team Lead”. Créez d'abord, sur la page des membres, un membre avec ce rôle.",
+    "Aucun membre disponible n’a le rôle Team Lead. Créez d’abord un membre avec ce rôle dans Membres et autorisations.",
   teamLeadMemberHint:
-    "Seuls les membres ayant le rôle “Affiliate Team Lead” sont listés. Le membre ne pourra plus être changé.",
+    "Seuls les membres ayant le rôle Team Lead sont listés. Le membre ne pourra plus être changé ensuite.",
   regionAdminNoEligibleMembers:
-    "Aucun membre disponible n'a le rôle “Affiliate Region Admin”. Créez d'abord, sur la page des membres, un membre avec ce rôle.",
+    "Aucun membre disponible n’a le rôle Region Admin. Créez d’abord un membre avec ce rôle dans Membres et autorisations.",
   regionAdminMemberHint:
-    "Seuls les membres ayant le rôle “Affiliate Region Admin” sont listés. Le membre ne pourra plus être changé.",
+    "Seuls les membres ayant le rôle Region Admin sont listés. Le membre ne pourra plus être changé ensuite.",
   teamStructureDisplayName: "Nom affiché",
   teamStructureDisplayNameHint: "Affiché dans la structure de l'équipe.",
   teamStructureReportsTo: "Rattaché à",
@@ -446,10 +446,10 @@ const fr: Copy = {
     "Le périmètre vient de la structure d'équipe ou des boutiques accordées. Vous choisissez ici ce que la personne peut y faire. Tout le monde peut ouvrir la liste des créateurs.",
   permissionView: "Consulter l’état de l’activité",
   permissionViewHint:
-    "Espaces de travail, conversations, propositions, escalades, collaborations et contacts des créateurs.",
+    "Espace de travail, conversations, actions de l’IA, transferts à une personne, historique des collaborations et contacts des créateurs.",
   permissionOperate: "Gérer l’état de l’activité",
   permissionOperateHint:
-    "Examiner les échantillons, envoyer des messages, décider des propositions, étiqueter et modifier les contacts. Nécessite « Consulter l’état de l’activité ».",
+    "Examiner les échantillons, envoyer des messages, décider des actions de l’IA, étiqueter et modifier les contacts. Nécessite « Consulter l’état de l’activité ».",
   permissionAllocate: "Attribuer des créateurs",
   permissionAllocateHint:
     "Attribuer ou réattribuer des créateurs à un BD, ou les remettre au pool public.",
@@ -458,7 +458,7 @@ const fr: Copy = {
   permissionAllocateShort: "Attribuer",
   permissionCampaign: "Créer des campagnes",
   permissionCampaignHint:
-    "Peut créer et gérer les campagnes des sites et boutiques qu'il couvre, avec les trois stratégies.",
+    "Peut créer et gérer les campagnes des sites et boutiques qu’il couvre, quelle que soit la façon de choisir les créateurs.",
   permissionCampaignShort: "Campagnes",
   permissionNoneShort: "Liste des créateurs seulement",
 };
@@ -484,15 +484,15 @@ const id: Copy = {
   teamStructureMemberIneligible:
     "Anggota ini tidak lagi memiliki peran yang sesuai, jadi profil ini diabaikan sampai peran dipulihkan.",
   teamStructureMemberIneligibleShort: "Peran hilang",
-  teamStructureOpenMembers: "Buka anggota",
+  teamStructureOpenMembers: "Buka Anggota & izin",
   teamLeadNoEligibleMembers:
-    "Tidak ada anggota bebas dengan peran “Affiliate Team Lead”. Buat dulu anggota dengan peran itu di halaman anggota.",
+    "Tidak ada anggota bebas dengan peran Team Lead. Buat dulu anggota dengan peran itu di Anggota & izin.",
   teamLeadMemberHint:
-    "Hanya anggota dengan peran “Affiliate Team Lead” yang ditampilkan. Anggota tidak dapat diganti nanti.",
+    "Hanya anggota dengan peran Team Lead yang ditampilkan. Anggota tidak dapat diganti setelahnya.",
   regionAdminNoEligibleMembers:
-    "Tidak ada anggota bebas dengan peran “Affiliate Region Admin”. Buat dulu anggota dengan peran itu di halaman anggota.",
+    "Tidak ada anggota bebas dengan peran Region Admin. Buat dulu anggota dengan peran itu di Anggota & izin.",
   regionAdminMemberHint:
-    "Hanya anggota dengan peran “Affiliate Region Admin” yang ditampilkan. Anggota tidak dapat diganti nanti.",
+    "Hanya anggota dengan peran Region Admin yang ditampilkan. Anggota tidak dapat diganti setelahnya.",
   teamStructureDisplayName: "Nama tampilan",
   teamStructureDisplayNameHint: "Ditampilkan di struktur tim.",
   teamStructureReportsTo: "Melapor ke",
@@ -539,19 +539,19 @@ const id: Copy = {
   permissionsHint:
     "Cakupan berasal dari struktur tim atau toko yang diberikan. Di sini Anda memilih apa yang boleh dilakukan orang ini di dalamnya. Semua orang dapat membuka daftar Creator.",
   permissionView: "Lihat status bisnis",
-  permissionViewHint: "Meja kerja, percakapan, proposal, eskalasi, kolaborasi, dan kontak Creator.",
+  permissionViewHint: "Ruang kerja, percakapan, tindakan AI, penyerahan ke orang, catatan kolaborasi, dan kontak kreator.",
   permissionOperate: "Operasikan status bisnis",
   permissionOperateHint:
-    "Meninjau sampel, mengirim pesan, memutuskan proposal, memberi tag, dan mengedit kontak. Memerlukan “Lihat status bisnis”.",
+    "Meninjau sampel, mengirim pesan, memutuskan tindakan AI, memberi tag, dan mengedit kontak. Memerlukan “Lihat status bisnis”.",
   permissionAllocate: "Alokasikan Creator",
   permissionAllocateHint:
     "Menugaskan atau menugaskan ulang Creator ke BD, atau mengembalikannya ke kolam publik.",
   permissionViewShort: "Lihat",
   permissionOperateShort: "Operasi",
   permissionAllocateShort: "Alokasi",
-  permissionCampaign: "Membuat kampanye",
+  permissionCampaign: "Buat kampanye",
   permissionCampaignHint:
-    "Dapat membuat dan mengelola kampanye untuk situs dan toko yang dicakup, dengan ketiga strategi.",
+    "Dapat membuat dan mengelola kampanye untuk situs dan toko yang dicakup, apa pun cara memilih kreatornya.",
   permissionCampaignShort: "Kampanye",
   permissionNoneShort: "Hanya daftar Creator",
 };
@@ -577,15 +577,15 @@ const it: Copy = {
   teamStructureMemberIneligible:
     "Questo membro non ha più il ruolo corrispondente, quindi il profilo viene ignorato finché il ruolo non viene ripristinato.",
   teamStructureMemberIneligibleShort: "Ruolo mancante",
-  teamStructureOpenMembers: "Apri membri",
+  teamStructureOpenMembers: "Apri Membri e autorizzazioni",
   teamLeadNoEligibleMembers:
-    "Nessun membro libero ha il ruolo “Affiliate Team Lead”. Crea prima nella pagina dei membri un membro con quel ruolo.",
+    "Nessun membro libero ha il ruolo Team Lead. Crea prima un membro con quel ruolo in Membri e autorizzazioni.",
   teamLeadMemberHint:
-    "Sono elencati solo i membri con il ruolo “Affiliate Team Lead”. Il membro non può essere cambiato in seguito.",
+    "Sono elencati solo i membri con il ruolo Team Lead. Il membro non potrà essere cambiato in seguito.",
   regionAdminNoEligibleMembers:
-    "Nessun membro libero ha il ruolo “Affiliate Region Admin”. Crea prima nella pagina dei membri un membro con quel ruolo.",
+    "Nessun membro libero ha il ruolo Region Admin. Crea prima un membro con quel ruolo in Membri e autorizzazioni.",
   regionAdminMemberHint:
-    "Sono elencati solo i membri con il ruolo “Affiliate Region Admin”. Il membro non può essere cambiato in seguito.",
+    "Sono elencati solo i membri con il ruolo Region Admin. Il membro non potrà essere cambiato in seguito.",
   teamStructureDisplayName: "Nome visualizzato",
   teamStructureDisplayNameHint: "Mostrato nella struttura del team.",
   teamStructureReportsTo: "Risponde a",
@@ -634,10 +634,10 @@ const it: Copy = {
     "L'ambito deriva dalla struttura del team o dai negozi concessi. Qui scegli cosa può fare la persona al suo interno. Tutti possono aprire l'elenco dei creator.",
   permissionView: "Visualizzare lo stato dell’attività",
   permissionViewHint:
-    "Aree di lavoro, conversazioni, proposte, escalation, collaborazioni e contatti dei creator.",
+    "Area di lavoro, conversazioni, azioni dell’IA, passaggi a una persona, registri di collaborazione e contatti dei creator.",
   permissionOperate: "Gestire lo stato dell’attività",
   permissionOperateHint:
-    "Rivedere i campioni, inviare messaggi, decidere le proposte, applicare tag e modificare i contatti. Richiede «Visualizzare lo stato dell’attività».",
+    "Rivedere i campioni, inviare messaggi, decidere sulle azioni dell’IA, taggare e modificare i contatti. Richiede «Visualizzare lo stato dell’attività».",
   permissionAllocate: "Assegnare i creator",
   permissionAllocateHint:
     "Assegnare o riassegnare i creator a un BD, o restituirli al pool pubblico.",
@@ -646,7 +646,7 @@ const it: Copy = {
   permissionAllocateShort: "Assegna",
   permissionCampaign: "Creare campagne",
   permissionCampaignHint:
-    "Può creare e gestire le campagne dei siti e dei negozi che copre, con tutte e tre le strategie.",
+    "Può creare e gestire le campagne dei siti e dei negozi che copre, in qualsiasi modo vengano scelti i creator.",
   permissionCampaignShort: "Campagne",
   permissionNoneShort: "Solo elenco creator",
 };
@@ -671,13 +671,13 @@ const th: Copy = {
   teamStructureMemberPlaceholder: "เลือกสมาชิก",
   teamStructureMemberIneligible: "สมาชิกคนนี้ไม่มีบทบาทที่ตรงกันแล้ว โปรไฟล์นี้จึงไม่มีผลจนกว่าจะคืนบทบาท",
   teamStructureMemberIneligibleShort: "ไม่มีบทบาท",
-  teamStructureOpenMembers: "เปิดหน้าสมาชิก",
+  teamStructureOpenMembers: "ไปที่สมาชิกและสิทธิ์",
   teamLeadNoEligibleMembers:
-    "ไม่มีสมาชิกว่างที่มีบทบาท“Affiliate Team Lead” กรุณาสร้างสมาชิกที่มีบทบาทนี้ในหน้าสมาชิกก่อน",
-  teamLeadMemberHint: "แสดงเฉพาะสมาชิกที่มีบทบาท“Affiliate Team Lead” และเปลี่ยนสมาชิกภายหลังไม่ได้",
+    "ไม่มีสมาชิกที่ว่างซึ่งมีบทบาท Team Lead โปรดสร้างสมาชิกที่มีบทบาทนี้ในสมาชิกและสิทธิ์ก่อน",
+  teamLeadMemberHint: "แสดงเฉพาะสมาชิกที่มีบทบาท Team Lead และเปลี่ยนสมาชิกภายหลังไม่ได้",
   regionAdminNoEligibleMembers:
-    "ไม่มีสมาชิกว่างที่มีบทบาท“Affiliate Region Admin” กรุณาสร้างสมาชิกที่มีบทบาทนี้ในหน้าสมาชิกก่อน",
-  regionAdminMemberHint: "แสดงเฉพาะสมาชิกที่มีบทบาท“Affiliate Region Admin” และเปลี่ยนสมาชิกภายหลังไม่ได้",
+    "ไม่มีสมาชิกที่ว่างซึ่งมีบทบาท Region Admin โปรดสร้างสมาชิกที่มีบทบาทนี้ในสมาชิกและสิทธิ์ก่อน",
+  regionAdminMemberHint: "แสดงเฉพาะสมาชิกที่มีบทบาท Region Admin และเปลี่ยนสมาชิกภายหลังไม่ได้",
   teamStructureDisplayName: "ชื่อที่แสดง",
   teamStructureDisplayNameHint: "แสดงในโครงสร้างทีม",
   teamStructureReportsTo: "รายงานต่อ",
@@ -718,10 +718,10 @@ const th: Copy = {
   permissionsHint:
     "ขอบเขตมาจากโครงสร้างทีมหรือร้านค้าที่มอบให้ ที่นี่คุณเลือกว่าบุคคลนี้ทำอะไรได้ในขอบเขตนั้น ทุกคนเปิดรายการ Creator ได้",
   permissionView: "ดูสถานะธุรกิจ",
-  permissionViewHint: "พื้นที่ทำงาน การสนทนา ข้อเสนอ การส่งต่อให้คน ความร่วมมือ และข้อมูลติดต่อ Creator",
+  permissionViewHint: "พื้นที่ทำงาน บทสนทนา การดำเนินการของ AI การส่งต่อให้คน บันทึกความร่วมมือ และช่องทางติดต่อครีเอเตอร์",
   permissionOperate: "ดำเนินการสถานะธุรกิจ",
   permissionOperateHint:
-    "ตรวจคำขอตัวอย่าง ส่งข้อความ ตัดสินข้อเสนอ ติดแท็ก และแก้ไขข้อมูลติดต่อ ต้องเปิด “ดูสถานะธุรกิจ” ด้วย",
+    "ตรวจสอบตัวอย่าง ส่งข้อความ ตัดสินใจการดำเนินการของ AI ติดแท็ก และแก้ไขช่องทางติดต่อ ต้องเปิด “ดูสถานะธุรกิจ” ด้วย",
   permissionAllocate: "จัดสรร Creator",
   permissionAllocateHint: "มอบหมายหรือเปลี่ยนผู้รับผิดชอบ Creator ให้ BD หรือคืนเข้าพูลสาธารณะ",
   permissionViewShort: "ดู",
@@ -729,7 +729,7 @@ const th: Copy = {
   permissionAllocateShort: "จัดสรร",
   permissionCampaign: "สร้างแคมเปญ",
   permissionCampaignHint:
-    "สร้างและจัดการแคมเปญของไซต์และร้านค้าที่ดูแล ได้ทั้งสามกลยุทธ์",
+    "สร้างและจัดการแคมเปญของไซต์และร้านค้าที่ดูแล ไม่ว่าจะเลือกครีเอเตอร์ด้วยวิธีใด",
   permissionCampaignShort: "แคมเปญ",
   permissionNoneShort: "เฉพาะรายการ Creator",
 };

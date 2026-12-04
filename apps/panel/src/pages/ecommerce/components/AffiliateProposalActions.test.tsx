@@ -133,7 +133,7 @@ describe("single sample proposal actions", () => {
       const { onApprove } = renderProposal(proposal);
       expect(screen.queryByRole("button", { name: "改为…" })).toBeNull();
       expect(screen.getByRole("button", { name: "请求重写" })).toBeTruthy();
-      fireEvent.click(screen.getByRole("button", { name: "确认全部 Agent 建议" }));
+      fireEvent.click(screen.getByRole("button", { name: "确认全部 AI 建议" }));
       expect(onApprove).toHaveBeenCalledWith(proposal);
     },
   );
