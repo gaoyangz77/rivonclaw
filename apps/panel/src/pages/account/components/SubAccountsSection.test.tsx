@@ -231,7 +231,7 @@ describe("SubAccountsSection", () => {
     ],
     [
       "ACCOUNT_SWITCH_BACKEND_UNAVAILABLE",
-      "服务端尚未部署子账号登录功能，请部署完成后再试。这不是子账号权限问题。",
+      "系统暂时还不支持用子账号登录，请稍后再试。这不是子账号的权限问题。",
     ],
   ])("explains version mismatch in Chinese (%s)", async (code, message) => {
     await i18n.changeLanguage("zh");
@@ -261,7 +261,7 @@ describe("SubAccountsSection", () => {
     expect(within(bd).getByRole("button", { name: "Sign in as sub-account" })).toBeTruthy();
     expect(within(bd).queryByRole("button", { name: "Edit" })).toBeNull();
     expect(within(bd).getByText(/Manage it in .* → Team management\./)).toBeTruthy();
-    expect(within(bd).getByText("BD workspace")).toBeTruthy();
+    expect(within(bd).getByText("Creators · Workbench")).toBeTruthy();
 
     const ops = memberRow("ops@example.com");
     expect(within(ops).getByRole("button", { name: "Edit" })).toBeTruthy();
@@ -283,7 +283,7 @@ describe("SubAccountsSection", () => {
     const scopeLabels = Array.from(
       document.querySelectorAll(".acct-role-scope-grid .form-checkbox-label"),
     ).map((label) => label.textContent);
-    expect(scopeLabels).toContain("Affiliate");
-    expect(scopeLabels).not.toContain("BD workspace");
+    expect(scopeLabels).toContain("Creators");
+    expect(scopeLabels).not.toContain("Creators · Workbench");
   });
 });

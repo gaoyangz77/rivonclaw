@@ -23,7 +23,7 @@ const en = {
     guidedStep4Body: "Check product, rates, and daily target, then click Create & Activate.",
     guidedNoShopTitle: "Connect a real TikTok Shop first",
     guidedNoShopBody:
-      "No authorized TikTok Shop is connected yet. Creating a real campaign requires fetching a live product snapshot from your shop—connect a shop first, then return here to launch.",
+      "No real TikTok Shop is connected yet. A campaign uses the products in your shop, so connect a shop first, then come back to create it.",
     guidedNoShopCta: "Connect real shop",
     guidedPrereqTitle: "Shop prerequisites needed before launch",
     guidedPrereqOutreachLimit:
@@ -32,7 +32,7 @@ const en = {
     guidedPrereqFixing: "Configuring shop...",
     guidedPrereqConfigured: "Daily outreach limit set for this shop.",
     aiOffNoticeTitle: "AI Affiliate is off for this shop",
-    aiOffNoticeBody: "The plan will still find creators and send invitations. You will handle creator replies and sample requests yourself in the workbench; turn on AI Affiliate and the AI replies and reviews for you.",
+    aiOffNoticeBody: "When AI Affiliate is on, the AI replies to creators and reviews sample requests for you. It is off now: the plan still finds creators and sends invitations, and you handle creator replies and sample requests yourself in the workbench.",
     aiOffNoticeAction: "Turn on AI Affiliate",
     aiOffNoticeEnabled: "AI Affiliate is now on for this shop.",
     aiOffNoticeEnableFailed: "Could not turn on AI Affiliate: {{message}}",
@@ -75,7 +75,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       guidedStep4Body: "确认商品、佣金与每日人数无误后，点右下角「创建并开启」。",
       guidedNoShopTitle: "请先连接真实 TikTok Shop 店铺",
       guidedNoShopBody:
-        "当前尚未检测到已授权的真实 TikTok Shop 店铺。创建真实定邀计划需要从你的店铺拉取商品快照，请先连接店铺后再返回创建。",
+        "还没有连接真实的 TikTok Shop 店铺。创建定邀计划要用到你店铺里的商品，请先连接店铺，再回来创建。",
       guidedNoShopCta: "去连接真实店铺",
       guidedPrereqTitle: "发布前需完成店铺前置配置",
       guidedPrereqOutreachLimit:
@@ -84,7 +84,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       guidedPrereqFixing: "正在配置店铺...",
       guidedPrereqConfigured: "已设置这个店铺的每日建联上限。",
       aiOffNoticeTitle: "这个店铺的 AI 达人没有打开",
-      aiOffNoticeBody: "定邀计划照常会找达人、发邀约。达人回复和样品申请需要你在工作台里自己处理；打开 AI 达人后，由 AI 自动回复和审核。",
+      aiOffNoticeBody: "打开 AI 达人后，AI 会自动回复达人、审核样品申请。现在没打开：定邀计划照常找达人、发邀约，达人回复和样品申请要你在工作台里自己处理。",
       aiOffNoticeAction: "打开 AI 达人",
       aiOffNoticeEnabled: "已打开这个店铺的 AI 达人。",
       aiOffNoticeEnableFailed: "未能打开 AI 达人：{{message}}",
@@ -123,7 +123,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
         "Prüfen Sie Produkt, Provisionen, Tagesziel und Versandfenster. Mit Erstellen & Aktivieren starten Sie Ihre echte Kampagne und schließen diesen Schritt ab.",
       guidedNoShopTitle: "Zuerst einen echten TikTok Shop verbinden",
       guidedNoShopBody:
-        "Es ist noch kein autorisierter TikTok Shop verbunden. Für eine echte Kampagne muss ein Produkt-Snapshot aus Ihrem Shop abgerufen werden.",
+        "Es ist noch kein echter TikTok Shop verbunden. Eine Kampagne nutzt die Produkte aus Ihrem Shop – verbinden Sie zuerst einen Shop und kehren Sie dann zurück.",
       guidedNoShopCta: "Echten Shop verbinden",
       guidedPrereqTitle: "Shop-Voraussetzungen vor dem Start erforderlich",
       guidedPrereqOutreachLimit:
@@ -132,7 +132,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       guidedPrereqFixing: "Shop wird konfiguriert...",
       guidedPrereqConfigured: "Das tägliche Outreach-Limit für diesen Shop wurde gesetzt.",
       aiOffNoticeTitle: "KI für Creator ist für diesen Shop aus",
-      aiOffNoticeBody: "Der Plan findet trotzdem Creator und verschickt Einladungen. Antworten von Creatorn und Musteranfragen bearbeitest du selbst im Arbeitsbereich; mit eingeschalteter KI für Creator antwortet und prüft die KI für dich.",
+      aiOffNoticeBody: "Mit eingeschalteter KI für Creator antwortet die KI Creatorn und prüft Musteranfragen für dich. Aktuell ist sie aus: Der Plan findet trotzdem Creator und verschickt Einladungen; Antworten von Creatorn und Musteranfragen bearbeitest du selbst im Arbeitsbereich.",
       aiOffNoticeAction: "KI für Creator einschalten",
       aiOffNoticeEnabled: "KI für Creator ist für diesen Shop jetzt eingeschaltet.",
       aiOffNoticeEnableFailed: "KI für Creator konnte nicht eingeschaltet werden: {{message}}",
@@ -171,7 +171,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
         "Confirma producto, comisiones, objetivo diario y horario de envío. Al crear y activar se lanza tu campaña real y se completa este paso de bienvenida.",
       guidedNoShopTitle: "Conecta primero una tienda real de TikTok Shop",
       guidedNoShopBody:
-        "Aún no hay una tienda TikTok Shop autorizada conectada. Crear una campaña real requiere obtener el producto desde tu tienda conectada.",
+        "Aún no hay una tienda TikTok Shop real conectada. Una campaña usa los productos de tu tienda, así que conecta primero una tienda y vuelve para crearla.",
       guidedNoShopCta: "Conectar tienda real",
       guidedPrereqTitle: "Requisitos de tienda necesarios antes de lanzar",
       guidedPrereqOutreachLimit:
@@ -180,7 +180,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       guidedPrereqFixing: "Configurando tienda...",
       guidedPrereqConfigured: "Se ha fijado el límite diario de contactos de esta tienda.",
       aiOffNoticeTitle: "La IA de creators está desactivada en esta tienda",
-      aiOffNoticeBody: "El plan seguirá buscando creadores y enviando invitaciones. Las respuestas de los creadores y las solicitudes de muestras las gestionas tú en el panel de trabajo; si activas la IA de creators, la IA responde y revisa por ti.",
+      aiOffNoticeBody: "Con la IA de creators activada, la IA responde a los creadores y revisa las solicitudes de muestras por ti. Ahora está desactivada: el plan sigue buscando creadores y enviando invitaciones, y tú gestionas las respuestas y las solicitudes de muestras en el área de trabajo.",
       aiOffNoticeAction: "Activar la IA de creators",
       aiOffNoticeEnabled: "La IA de creators está activada en esta tienda.",
       aiOffNoticeEnableFailed: "No se pudo activar la IA de creators: {{message}}",
@@ -219,7 +219,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
         "Vérifiez le produit, les commissions, l’objectif quotidien et la fenêtre d’envoi. Créer et activer lance votre vraie campagne et valide cette étape.",
       guidedNoShopTitle: "Connectez d’abord une vraie boutique TikTok Shop",
       guidedNoShopBody:
-        "Aucune boutique TikTok Shop autorisée n’est connectée. La création d’une vraie campagne nécessite de récupérer un produit réel de votre boutique.",
+        "Aucune vraie boutique TikTok Shop n’est encore connectée. Une campagne utilise les produits de votre boutique : connectez d’abord une boutique, puis revenez la créer.",
       guidedNoShopCta: "Connecter une vraie boutique",
       guidedPrereqTitle: "Prérequis boutique requis avant le lancement",
       guidedPrereqOutreachLimit:
@@ -228,7 +228,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       guidedPrereqFixing: "Configuration de la boutique...",
       guidedPrereqConfigured: "La limite quotidienne de prise de contact est définie pour cette boutique.",
       aiOffNoticeTitle: "L’IA créateurs est désactivée pour cette boutique",
-      aiOffNoticeBody: "Le plan trouvera quand même des créateurs et enverra des invitations. Vous traitez vous-même les réponses des créateurs et les demandes d’échantillons dans l’espace de travail ; si vous activez l’IA créateurs, l’IA répond et valide à votre place.",
+      aiOffNoticeBody: "Quand l’IA créateurs est activée, l’IA répond aux créateurs et valide les demandes d’échantillons à votre place. Elle est désactivée : le plan trouve quand même des créateurs et envoie des invitations, et vous traitez vous-même les réponses et les demandes d’échantillons dans l’espace de travail.",
       aiOffNoticeAction: "Activer l’IA créateurs",
       aiOffNoticeEnabled: "L’IA créateurs est activée pour cette boutique.",
       aiOffNoticeEnableFailed: "Impossible d’activer l’IA créateurs : {{message}}",
@@ -267,7 +267,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
         "Periksa kembali produk, komisi, target harian, dan jendela kirim. Klik Buat & Aktifkan untuk meluncurkan kampanye nyata dan menyelesaikan panduan ini.",
       guidedNoShopTitle: "Hubungkan TikTok Shop asli terlebih dahulu",
       guidedNoShopBody:
-        "Belum ada TikTok Shop resmi yang terhubung. Pembuatan kampanye nyata memerlukan pengambilan snapshot produk langsung dari toko Anda.",
+        "Belum ada TikTok Shop nyata yang terhubung. Kampanye memakai produk di toko Anda, jadi hubungkan toko lebih dulu, lalu kembali untuk membuatnya.",
       guidedNoShopCta: "Hubungkan toko asli",
       guidedPrereqTitle: "Prasyarat toko diperlukan sebelum peluncuran",
       guidedPrereqOutreachLimit:
@@ -276,7 +276,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       guidedPrereqFixing: "Mengatur toko...",
       guidedPrereqConfigured: "Batas penjangkauan harian untuk toko ini sudah diatur.",
       aiOffNoticeTitle: "AI kreator belum aktif di toko ini",
-      aiOffNoticeBody: "Rencana tetap akan mencari kreator dan mengirim undangan. Balasan kreator dan permintaan sampel Anda tangani sendiri di ruang kerja; jika AI kreator diaktifkan, AI yang membalas dan meninjau untuk Anda.",
+      aiOffNoticeBody: "Saat AI kreator aktif, AI membalas kreator dan meninjau permintaan sampel untuk Anda. Sekarang belum aktif: rencana tetap mencari kreator dan mengirim undangan, sedangkan balasan kreator dan permintaan sampel Anda tangani sendiri di ruang kerja.",
       aiOffNoticeAction: "Aktifkan AI kreator",
       aiOffNoticeEnabled: "AI kreator sudah aktif di toko ini.",
       aiOffNoticeEnableFailed: "Gagal mengaktifkan AI kreator: {{message}}",
@@ -315,7 +315,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
         "Verifica prodotto, commissioni, obiettivo giornaliero e fascia oraria. Cliccando Crea e attiva avvii la campagna reale e completi questo passaggio.",
       guidedNoShopTitle: "Collega prima un negozio TikTok Shop reale",
       guidedNoShopBody:
-        "Nessun negozio TikTok Shop autorizzato è ancora collegato. Per creare una campagna reale è necessario recuperare un prodotto reale dal tuo negozio.",
+        "Nessun vero negozio TikTok Shop è ancora collegato. Una campagna usa i prodotti del tuo negozio: collega prima un negozio, poi torna qui per crearla.",
       guidedNoShopCta: "Collega negozio reale",
       guidedPrereqTitle: "Prerequisiti del negozio necessari prima del lancio",
       guidedPrereqOutreachLimit:
@@ -324,7 +324,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       guidedPrereqFixing: "Configurazione negozio...",
       guidedPrereqConfigured: "Il limite giornaliero di contatti per questo negozio è stato impostato.",
       aiOffNoticeTitle: "L’IA per i creator è disattivata per questo negozio",
-      aiOffNoticeBody: "Il piano troverà comunque creator e invierà inviti. Risposte dei creator e richieste di campioni le gestisci tu nell’area di lavoro; se attivi l’IA per i creator, risponde e verifica l’IA al posto tuo.",
+      aiOffNoticeBody: "Con l’IA per i creator attiva, l’IA risponde ai creator e verifica le richieste di campioni al posto tuo. Ora è disattivata: il piano trova comunque creator e invia inviti, mentre risposte e richieste di campioni le gestisci tu nell’area di lavoro.",
       aiOffNoticeAction: "Attiva l’IA per i creator",
       aiOffNoticeEnabled: "L’IA per i creator è ora attiva per questo negozio.",
       aiOffNoticeEnableFailed: "Impossibile attivare l’IA per i creator: {{message}}",
@@ -363,7 +363,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
         "ตรวจสอบสินค้า ค่าคอมมิชชัน เป้าหมายรายวัน และช่วงเวลาส่ง กดสร้างและเปิดใช้งานเพื่อเริ่มแคมเปญจริงและเสร็จสิ้นขั้นตอนนี้",
       guidedNoShopTitle: "กรุณาเชื่อมต่อร้าน TikTok Shop จริงก่อน",
       guidedNoShopBody:
-        "ยังไม่มีร้าน TikTok Shop ที่เชื่อมต่อ การสร้างแคมเปญจริงต้องดึงข้อมูลสินค้าจากร้านของคุณ กรุณาเชื่อมต่อร้านก่อนแล้วกลับมาเริ่มต้น",
+        "ยังไม่ได้เชื่อมต่อร้าน TikTok Shop จริง แคมเปญใช้สินค้าในร้านของคุณ กรุณาเชื่อมต่อร้านก่อน แล้วกลับมาสร้างแคมเปญ",
       guidedNoShopCta: "เชื่อมต่อร้านจริง",
       guidedPrereqTitle: "ต้องตั้งค่าร้านค้าให้พร้อมก่อนเปิดใช้งาน",
       guidedPrereqOutreachLimit:
@@ -372,7 +372,7 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       guidedPrereqFixing: "กำลังตั้งค่าร้าน...",
       guidedPrereqConfigured: "ตั้งเพดานการติดต่อรายวันของร้านนี้แล้ว",
       aiOffNoticeTitle: "AI ครีเอเตอร์ของร้านนี้ยังไม่เปิด",
-      aiOffNoticeBody: "แผนยังคงค้นหาครีเอเตอร์และส่งคำเชิญตามปกติ คำตอบจากครีเอเตอร์และคำขอตัวอย่างสินค้าคุณต้องจัดการเองในพื้นที่ทำงาน หากเปิด AI ครีเอเตอร์ AI จะตอบและตรวจสอบให้อัตโนมัติ",
+      aiOffNoticeBody: "เมื่อเปิด AI ครีเอเตอร์ AI จะตอบครีเอเตอร์และตรวจสอบคำขอตัวอย่างให้คุณ ตอนนี้ยังปิดอยู่ แผนยังคงค้นหาครีเอเตอร์และส่งคำเชิญตามปกติ ส่วนคำตอบจากครีเอเตอร์และคำขอตัวอย่างคุณต้องจัดการเองในพื้นที่ทำงาน",
       aiOffNoticeAction: "เปิด AI ครีเอเตอร์",
       aiOffNoticeEnabled: "เปิด AI ครีเอเตอร์ของร้านนี้แล้ว",
       aiOffNoticeEnableFailed: "เปิด AI ครีเอเตอร์ไม่สำเร็จ: {{message}}",

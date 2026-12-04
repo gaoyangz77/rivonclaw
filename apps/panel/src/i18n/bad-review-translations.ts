@@ -18,11 +18,11 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
       },
       badReview: {
-        pageTitle: "Bad-review management",
+        pageTitle: "Bad-review follow-up",
         pageSubtitle: "Follow up bad reviews across your shops, by AI or by hand.",
         totalCount: "{{count}} reviews",
         coverageNotice:
-          "Only US local shops sync reviews through the API. Shops on other sites add their bad reviews with the Excel import.",
+          "Only US local shops sync reviews automatically. Shops on other sites add their bad reviews with the Excel import.",
         loadFailed: "Could not load bad reviews",
         bulk: {
           button: "Bulk start follow-up ({{count}})",
@@ -104,7 +104,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           CLOSED: "Closed",
         },
         source: {
-          PLATFORM_API: "TikTok API",
+          PLATFORM_API: "TikTok sync",
           MANUAL_IMPORT: "Excel import",
         },
         columns: {
@@ -146,7 +146,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
         empty: {
           title: "No bad reviews",
-          body: "Reviews from the API and from Excel imports appear here.",
+          body: "Reviews synced automatically and reviews from Excel imports appear here.",
         },
         detail: {
           title: "Bad review",
@@ -242,10 +242,10 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
       },
       badReview: {
-        pageTitle: "差评管理",
+        pageTitle: "差评跟进",
         pageSubtitle: "跟进所有店铺的差评,可由 AI 或人工处理。",
         totalCount: "{{count}} 条差评",
-        coverageNotice: "只有美国本土店能通过接口同步评价,其他站点的店铺请用 Excel 导入差评。",
+        coverageNotice: "只有美国本土店能自动同步评价,其他站点的店铺请用 Excel 导入差评。",
         loadFailed: "差评加载失败",
         bulk: {
           button: "批量开始跟进({{count}})",
@@ -321,7 +321,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           CLOSED: "已结束",
         },
         source: {
-          PLATFORM_API: "TikTok 接口",
+          PLATFORM_API: "TikTok 同步",
           MANUAL_IMPORT: "Excel 导入",
         },
         columns: {
@@ -363,7 +363,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
         empty: {
           title: "暂无差评",
-          body: "接口同步和 Excel 导入的差评都会显示在这里。",
+          body: "自动同步和 Excel 导入的差评都会显示在这里。",
         },
         detail: {
           title: "差评详情",
@@ -455,11 +455,11 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
       },
       badReview: {
-        pageTitle: "Negative Bewertungen",
+        pageTitle: "Nachverfolgung negativer Bewertungen",
         pageSubtitle: "Bearbeite negative Bewertungen aller Shops per KI oder von Hand.",
         totalCount: "{{count}} Bewertungen",
         coverageNotice:
-          "Nur lokale US-Shops synchronisieren Bewertungen über die API. Shops anderer Märkte fügen negative Bewertungen per Excel-Import hinzu.",
+          "Nur lokale US-Shops synchronisieren Bewertungen automatisch. Shops anderer Märkte fügen negative Bewertungen per Excel-Import hinzu.",
         loadFailed: "Negative Bewertungen konnten nicht geladen werden",
         bulk: {
           button: "Nachverfolgung gesammelt starten ({{count}})",
@@ -540,7 +540,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           CLOSED: "Abgeschlossen",
         },
         source: {
-          PLATFORM_API: "TikTok-API",
+          PLATFORM_API: "TikTok-Synchronisierung",
           MANUAL_IMPORT: "Excel-Import",
         },
         columns: {
@@ -582,7 +582,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
         empty: {
           title: "Keine negativen Bewertungen",
-          body: "Bewertungen aus der API und aus Excel-Importen erscheinen hier.",
+          body: "Automatisch synchronisierte Bewertungen und Bewertungen aus Excel-Importen erscheinen hier.",
         },
         detail: {
           title: "Negative Bewertung",
@@ -683,11 +683,11 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
       },
       badReview: {
-        pageTitle: "Reseñas negativas",
+        pageTitle: "Seguimiento de reseñas negativas",
         pageSubtitle: "Gestiona las reseñas negativas de tus tiendas con IA o a mano.",
         totalCount: "{{count}} reseñas",
         coverageNotice:
-          "Solo las tiendas locales de EE. UU. sincronizan reseñas por API. Las tiendas de otros mercados añaden sus reseñas negativas con la importación de Excel.",
+          "Solo las tiendas locales de EE. UU. sincronizan reseñas automáticamente. Las tiendas de otros mercados añaden sus reseñas negativas con la importación de Excel.",
         loadFailed: "No se pudieron cargar las reseñas negativas",
         bulk: {
           button: "Iniciar seguimiento en lote ({{count}})",
@@ -768,7 +768,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           CLOSED: "Cerrada",
         },
         source: {
-          PLATFORM_API: "API de TikTok",
+          PLATFORM_API: "Sincronización de TikTok",
           MANUAL_IMPORT: "Importación de Excel",
         },
         columns: {
@@ -810,7 +810,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
         empty: {
           title: "No hay reseñas negativas",
-          body: "Aquí aparecen las reseñas de la API y de las importaciones de Excel.",
+          body: "Aquí aparecen las reseñas sincronizadas automáticamente y las importadas con Excel.",
         },
         detail: {
           title: "Reseña negativa",
@@ -907,11 +907,11 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
       },
       badReview: {
-        pageTitle: "Avis négatifs",
+        pageTitle: "Suivi des avis négatifs",
         pageSubtitle: "Suivez les avis négatifs de vos boutiques, avec l'IA ou à la main.",
         totalCount: "{{count}} avis",
         coverageNotice:
-          "Seules les boutiques locales américaines synchronisent les avis par API. Les boutiques des autres marchés ajoutent leurs avis négatifs par import Excel.",
+          "Seules les boutiques locales américaines synchronisent les avis automatiquement. Les boutiques des autres marchés ajoutent leurs avis négatifs par import Excel.",
         loadFailed: "Impossible de charger les avis négatifs",
         bulk: {
           button: "Démarrer le suivi en masse ({{count}})",
@@ -992,7 +992,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           CLOSED: "Clôturé",
         },
         source: {
-          PLATFORM_API: "API TikTok",
+          PLATFORM_API: "Synchronisation TikTok",
           MANUAL_IMPORT: "Import Excel",
         },
         columns: {
@@ -1034,7 +1034,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
         empty: {
           title: "Aucun avis négatif",
-          body: "Les avis de l'API et des imports Excel apparaissent ici.",
+          body: "Les avis synchronisés automatiquement et ceux importés depuis Excel apparaissent ici.",
         },
         detail: {
           title: "Avis négatif",
@@ -1133,11 +1133,11 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
       },
       badReview: {
-        pageTitle: "Ulasan buruk",
+        pageTitle: "Tindak lanjut ulasan buruk",
         pageSubtitle: "Tindak lanjuti ulasan buruk di semua toko, dengan AI atau manual.",
         totalCount: "{{count}} ulasan",
         coverageNotice:
-          "Hanya toko lokal AS yang menyinkronkan ulasan lewat API. Toko di pasar lain menambahkan ulasan buruk lewat impor Excel.",
+          "Hanya toko lokal AS yang menyinkronkan ulasan secara otomatis. Toko di pasar lain menambahkan ulasan buruk lewat impor Excel.",
         loadFailed: "Gagal memuat ulasan buruk",
         bulk: {
           button: "Mulai tindak lanjut massal ({{count}})",
@@ -1219,7 +1219,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           CLOSED: "Selesai",
         },
         source: {
-          PLATFORM_API: "API TikTok",
+          PLATFORM_API: "Sinkronisasi TikTok",
           MANUAL_IMPORT: "Impor Excel",
         },
         columns: {
@@ -1261,7 +1261,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
         empty: {
           title: "Tidak ada ulasan buruk",
-          body: "Ulasan dari API dan impor Excel muncul di sini.",
+          body: "Ulasan yang disinkronkan otomatis dan ulasan dari impor Excel muncul di sini.",
         },
         detail: {
           title: "Ulasan buruk",
@@ -1360,11 +1360,11 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
       },
       badReview: {
-        pageTitle: "Recensioni negative",
+        pageTitle: "Follow-up recensioni negative",
         pageSubtitle: "Gestisci le recensioni negative dei tuoi negozi con l'IA o a mano.",
         totalCount: "{{count}} recensioni",
         coverageNotice:
-          "Solo i negozi locali USA sincronizzano le recensioni via API. I negozi degli altri mercati aggiungono le recensioni negative con l'importazione Excel.",
+          "Solo i negozi locali USA sincronizzano le recensioni automaticamente. I negozi degli altri mercati aggiungono le recensioni negative con l'importazione Excel.",
         loadFailed: "Impossibile caricare le recensioni negative",
         bulk: {
           button: "Avvia follow-up in blocco ({{count}})",
@@ -1445,7 +1445,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           CLOSED: "Chiuso",
         },
         source: {
-          PLATFORM_API: "API TikTok",
+          PLATFORM_API: "Sincronizzazione TikTok",
           MANUAL_IMPORT: "Importazione Excel",
         },
         columns: {
@@ -1487,7 +1487,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
         empty: {
           title: "Nessuna recensione negativa",
-          body: "Qui compaiono le recensioni dall'API e dalle importazioni Excel.",
+          body: "Qui compaiono le recensioni sincronizzate automaticamente e quelle importate con Excel.",
         },
         detail: {
           title: "Recensione negativa",
@@ -1584,11 +1584,11 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
       },
       badReview: {
-        pageTitle: "จัดการรีวิวเชิงลบ",
+        pageTitle: "ติดตามรีวิวเชิงลบ",
         pageSubtitle: "ติดตามรีวิวเชิงลบของทุกร้านด้วย AI หรือด้วยตนเอง",
         totalCount: "{{count}} รีวิว",
         coverageNotice:
-          "มีเฉพาะร้านในสหรัฐฯ ที่ซิงค์รีวิวผ่าน API ได้ ร้านในตลาดอื่นให้เพิ่มรีวิวเชิงลบด้วยการนำเข้า Excel",
+          "มีเฉพาะร้านในสหรัฐฯ ที่ซิงค์รีวิวอัตโนมัติได้ ร้านในตลาดอื่นให้เพิ่มรีวิวเชิงลบด้วยการนำเข้า Excel",
         loadFailed: "โหลดรีวิวเชิงลบไม่สำเร็จ",
         bulk: {
           button: "เริ่มติดตามแบบกลุ่ม ({{count}})",
@@ -1665,7 +1665,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
           CLOSED: "ปิดแล้ว",
         },
         source: {
-          PLATFORM_API: "TikTok API",
+          PLATFORM_API: "ซิงค์จาก TikTok",
           MANUAL_IMPORT: "นำเข้า Excel",
         },
         columns: {
@@ -1707,7 +1707,7 @@ export const BAD_REVIEW_TRANSLATIONS = {
         },
         empty: {
           title: "ไม่มีรีวิวเชิงลบ",
-          body: "รีวิวจาก API และการนำเข้า Excel จะแสดงที่นี่",
+          body: "รีวิวที่ซิงค์อัตโนมัติและรีวิวที่นำเข้าจาก Excel จะแสดงที่นี่",
         },
         detail: {
           title: "รีวิวเชิงลบ",

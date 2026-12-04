@@ -25,11 +25,11 @@ const en = {
     afterSaleGuideTitle: "After-Sale Review",
     afterSaleGuideBadge: "Deadlines highlighted",
     afterSaleGuideDesc:
-      "Lists after-sale requests waiting for your decision. Requests close to their deadline are highlighted, and the list refreshes every minute.",
+      "Lists after-sale requests waiting for your decision. Requests close to their deadline are highlighted.",
     afterSaleGuideCta: "Inspect First Request",
     afterSaleEmptyActiveTitle: "No after-sale requests are waiting for you",
     afterSaleEmptyActiveDesc:
-      "New requests appear here as they arrive, and the list refreshes every minute. Requests close to their deadline are highlighted.",
+      "New requests appear here as they arrive. Requests close to their deadline are highlighted.",
     afterSaleEmptyViewAllBtn: "View all historical requests",
     badReviewGuideTitle: "Bad-Review Follow-up",
     badReviewGuideDesc:
@@ -83,10 +83,10 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       chatPromptHotProducts: "{{shopName}} 本月哪几款商品最受达人欢迎、出单转化最高？",
       afterSaleGuideTitle: "售后审核",
       afterSaleGuideBadge: "临近时限会高亮",
-      afterSaleGuideDesc: "这里列出等你决定的售后申请；临近处理时限的会高亮显示，列表每分钟自动刷新。",
+      afterSaleGuideDesc: "这里列出等你决定的售后申请；临近处理时限的会高亮显示。",
       afterSaleGuideCta: "查看首笔待处理",
       afterSaleEmptyActiveTitle: "当前没有等你处理的售后申请",
-      afterSaleEmptyActiveDesc: "有新的申请进来时会出现在这里，列表每分钟自动刷新；临近处理时限的会高亮显示。",
+      afterSaleEmptyActiveDesc: "有新的申请进来时会出现在这里；临近处理时限的会高亮显示。",
       afterSaleEmptyViewAllBtn: "查看全部历史售后",
       badReviewGuideTitle: "差评跟进",
       badReviewGuideDesc:
@@ -135,11 +135,11 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       afterSaleGuideTitle: "After-Sales-Prüfung",
       afterSaleGuideBadge: "Fristen hervorgehoben",
       afterSaleGuideDesc:
-        "Hier stehen After-Sales-Anfragen, über die du entscheidest. Anfragen kurz vor der Frist werden hervorgehoben; die Liste aktualisiert sich jede Minute.",
+        "Hier stehen After-Sales-Anfragen, über die du entscheidest. Anfragen kurz vor der Frist werden hervorgehoben.",
       afterSaleGuideCta: "Ersten Fall prüfen",
       afterSaleEmptyActiveTitle: "Keine After-Sales-Anfragen warten auf dich",
       afterSaleEmptyActiveDesc:
-        "Neue Anfragen erscheinen hier, sobald sie eingehen; die Liste aktualisiert sich jede Minute. Anfragen kurz vor der Frist werden hervorgehoben.",
+        "Neue Anfragen erscheinen hier, sobald sie eingehen. Anfragen kurz vor der Frist werden hervorgehoben.",
       afterSaleEmptyViewAllBtn: "Alle historischen Fälle ansehen",
       badReviewGuideTitle: "Nachverfolgung negativer Bewertungen",
       badReviewGuideDesc:
@@ -190,11 +190,11 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       afterSaleGuideTitle: "Revisión de posventa",
       afterSaleGuideBadge: "Plazos destacados",
       afterSaleGuideDesc:
-        "Aquí aparecen las solicitudes de posventa que esperan tu decisión. Las más cercanas a su plazo se destacan y la lista se actualiza cada minuto.",
+        "Aquí aparecen las solicitudes de posventa que esperan tu decisión. Las más cercanas a su plazo se destacan.",
       afterSaleGuideCta: "Revisar primera solicitud",
       afterSaleEmptyActiveTitle: "No hay solicitudes de posventa esperando tu decisión",
       afterSaleEmptyActiveDesc:
-        "Las nuevas solicitudes aparecerán aquí al llegar y la lista se actualiza cada minuto. Las más cercanas a su plazo se destacan.",
+        "Las solicitudes nuevas aparecen aquí al llegar. Las más cercanas a su plazo se destacan.",
       afterSaleEmptyViewAllBtn: "Ver todo el historial",
       badReviewGuideTitle: "Seguimiento de reseñas negativas",
       badReviewGuideDesc:
@@ -245,11 +245,11 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       afterSaleGuideTitle: "Examen SAV",
       afterSaleGuideBadge: "Échéances mises en évidence",
       afterSaleGuideDesc:
-        "Voici les demandes SAV qui attendent ta décision. Celles proches de leur échéance sont mises en évidence, et la liste s'actualise chaque minute.",
+        "Voici les demandes SAV qui attendent ta décision. Celles proches de leur échéance sont mises en évidence.",
       afterSaleGuideCta: "Examiner le 1er dossier",
       afterSaleEmptyActiveTitle: "Aucune demande SAV n'attend ta décision",
       afterSaleEmptyActiveDesc:
-        "Les nouvelles demandes apparaissent ici dès leur arrivée et la liste s'actualise chaque minute. Celles proches de leur échéance sont mises en évidence.",
+        "Les nouvelles demandes apparaissent ici dès leur arrivée. Celles proches de leur échéance sont mises en évidence.",
       afterSaleEmptyViewAllBtn: "Voir tout l’historique",
       badReviewGuideTitle: "Suivi des avis négatifs",
       badReviewGuideDesc:
@@ -300,11 +300,11 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       afterSaleGuideTitle: "Tinjauan Purna Jual",
       afterSaleGuideBadge: "Tenggat disorot",
       afterSaleGuideDesc:
-        "Daftar permintaan purna jual yang menunggu keputusanmu. Yang mendekati tenggat disorot, dan daftar diperbarui setiap menit.",
+        "Daftar permintaan purna jual yang menunggu keputusanmu. Yang mendekati tenggat disorot.",
       afterSaleGuideCta: "Periksa Kasus Pertama",
       afterSaleEmptyActiveTitle: "Tidak ada permintaan purna jual yang menunggu keputusanmu",
       afterSaleEmptyActiveDesc:
-        "Permintaan baru muncul di sini saat masuk, dan daftar diperbarui setiap menit. Yang mendekati tenggat disorot.",
+        "Permintaan baru muncul di sini saat masuk. Yang mendekati tenggat disorot.",
       afterSaleEmptyViewAllBtn: "Lihat semua riwayat",
       badReviewGuideTitle: "Tindak Lanjut Ulasan Buruk",
       badReviewGuideDesc:
@@ -355,11 +355,11 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       afterSaleGuideTitle: "Revisione assistenza post-vendita",
       afterSaleGuideBadge: "Scadenze evidenziate",
       afterSaleGuideDesc:
-        "Qui trovi le richieste di assistenza post-vendita in attesa della tua decisione. Quelle vicine alla scadenza sono evidenziate e l'elenco si aggiorna ogni minuto.",
+        "Qui trovi le richieste di assistenza post-vendita in attesa della tua decisione. Quelle vicine alla scadenza sono evidenziate.",
       afterSaleGuideCta: "Controlla la prima richiesta",
       afterSaleEmptyActiveTitle: "Nessuna richiesta di assistenza post-vendita in attesa",
       afterSaleEmptyActiveDesc:
-        "Le nuove richieste compaiono qui appena arrivano e l'elenco si aggiorna ogni minuto. Quelle vicine alla scadenza sono evidenziate.",
+        "Le nuove richieste compaiono qui appena arrivano. Quelle vicine alla scadenza sono evidenziate.",
       afterSaleEmptyViewAllBtn: "Vedi tutto lo storico",
       badReviewGuideTitle: "Follow-up delle recensioni negative",
       badReviewGuideDesc:
@@ -407,11 +407,11 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
       afterSaleGuideTitle: "ตรวจสอบหลังการขาย",
       afterSaleGuideBadge: "เน้นรายการใกล้ครบกำหนด",
       afterSaleGuideDesc:
-        "รายการคำขอหลังการขายที่รอให้คุณตัดสินใจ รายการที่ใกล้ครบกำหนดจะถูกเน้น และรายการรีเฟรชทุกนาที",
+        "รายการคำขอหลังการขายที่รอให้คุณตัดสินใจ รายการที่ใกล้ครบกำหนดจะถูกเน้น",
       afterSaleGuideCta: "ตรวจคำขอแรก",
       afterSaleEmptyActiveTitle: "ไม่มีคำขอหลังการขายที่รอคุณดำเนินการ",
       afterSaleEmptyActiveDesc:
-        "คำขอใหม่จะแสดงที่นี่เมื่อเข้ามา และรายการรีเฟรชทุกนาที รายการที่ใกล้ครบกำหนดจะถูกเน้น",
+        "คำขอใหม่จะแสดงที่นี่เมื่อเข้ามา รายการที่ใกล้ครบกำหนดจะถูกเน้น",
       afterSaleEmptyViewAllBtn: "ดูประวัติทั้งหมด",
       badReviewGuideTitle: "ติดตามรีวิวแย่",
       badReviewGuideDesc:

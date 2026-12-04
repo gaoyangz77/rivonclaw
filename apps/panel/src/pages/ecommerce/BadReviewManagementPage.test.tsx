@@ -80,7 +80,7 @@ afterEach(() => {
 describe("BadReviewManagementPage", () => {
   it("says which shops sync through the API and which use the import", async () => {
     mount([dto()]);
-    expect(await screen.findByText(/Only US local shops sync reviews through the API/)).toBeTruthy();
+    expect(await screen.findByText(/Only US local shops sync reviews automatically/)).toBeTruthy();
     expect(await screen.findByText("Arrived broken")).toBeTruthy();
   });
 
