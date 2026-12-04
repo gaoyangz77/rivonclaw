@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useTranslation } from "react-i18next";
-import type { GQL } from "@rivonclaw/core";
+import { GQL } from "@rivonclaw/core";
 import type { Shop } from "@rivonclaw/core/models";
 import { TkModal as Modal } from "../../../components/design-system/index.js";
 import { useToast } from "../../../components/Toast.js";
@@ -19,6 +19,8 @@ import {
 import type { UnpaidReachoutStageDraft } from "../hooks/useUnpaidReachoutDraft.js";
 import { TkPrivate, TkSwitchControl } from "../../../components/design-system/index.js";
 import { shopDisplayLabel } from "../../../lib/shop-display.js";
+import { PlanFeatureNotice } from "../../../components/billing/PlanNotices.js";
+import { usePlanFeature } from "../../../components/billing/usePlanAccess.js";
 
 const TOKENS = ["{{order_id}}", "{{product_count}}", "{{shop_name}}"] as const;
 const MAX_VARIANTS = 20;
@@ -248,6 +250,7 @@ export function UnpaidOrderReachoutSettings({
   onHoldoutPercentChange,
 }: Props) {
   const { t, i18n } = useTranslation();
+  const planLocked = usePlanFeature(GQL.PlanFeature.AbandonedCartFollowUp).state === "missing";
   const { showToast } = useToast();
   const entityStore = useEntityStore();
   const shopLabel = shopDisplayLabel(shop);
@@ -606,6 +609,8 @@ export function UnpaidOrderReachoutSettings({
         )}
       </div>
 
+      <PlanFeatureNotice feature={GQL.PlanFeature.AbandonedCartFollowUp} />
+
       <div className="unpaid-master-row">
         <div>
           <strong>{t("ecommerce.shopDrawer.aiCS.unpaidReachoutEnabled")}</strong>
@@ -614,6 +619,8 @@ export function UnpaidOrderReachoutSettings({
         <TkSwitchControl
           label={t("ecommerce.shopDrawer.aiCS.unpaidReachoutEnabled")}
           checked={enabled}
+          // A plan without the feature cannot turn reminders on; one that is on can still be turned off.
+          disabled={planLocked && !enabled}
           onChange={(checked) => {
             onEnabledChange(checked);
             if (!checked) onEvaluationEnabledChange(false);
