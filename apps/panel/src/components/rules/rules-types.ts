@@ -57,7 +57,8 @@ export interface SettingGroupDescriptor<TValue> {
    */
   validate?: (value: TValue, t: TFunction) => string | null;
   /** Whether two values are the same setting, for "unchanged" and "identical" checks. Default `Object.is`. */
-  equal?: (a: TValue, b: TValue) => boolean;  /** Plain text of a value, for lists and previews. `t` is the page's translator, for descriptions that need text. */
+  equal?: (a: TValue, b: TValue) => boolean;
+  /** Plain text of a value, for lists and previews. `t` is the page's translator, for descriptions that need text. */
   describeValue: (value: TValue, t: TFunction) => string;
 }
 

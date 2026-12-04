@@ -50,10 +50,14 @@ export function AccountSettingPanel<TValue>({
   const editing = account !== null || composing;
   const draft = edited ?? account?.value ?? descriptor.emptyValue;
   const same = descriptor.equal ?? Object.is;
-  const unchanged = edited === null || (account !== null && same(edited, account.value));
+  const untouched = edited === null;
+  // A first account setting may be saved as the editor opens: for a group of switches, "everything
+  // off" is a setting like any other, and the seller should not have to flip one twice to say so.
+  const unchanged = account !== null && (untouched || same(edited, account.value));
+  const invalid = descriptor.validate?.(draft, t) ?? null;
   // Why the draft cannot be saved; said only once the seller has changed something.
-  const problem = unchanged ? null : (descriptor.validate?.(draft, t) ?? null);
-  const canSave = !busy && !unchanged && !descriptor.isEmptyValue(draft) && problem === null;
+  const problem = untouched || unchanged ? null : invalid;
+  const canSave = !busy && !unchanged && !descriptor.isEmptyValue(draft) && invalid === null;
 
   async function save() {
     if (await onSave(draft)) {

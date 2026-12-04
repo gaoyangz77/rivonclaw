@@ -8,6 +8,35 @@ import { SHOP_FIELDS_FRAGMENT } from "./shops-queries.js";
  */
 export const SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT = gql`
   fragment ShopSettingDefaultsFields on ShopSettingDefaults {
+    affiliateBusinessPrompt {
+      revision
+      updatedAt
+      value
+    }
+    affiliateDecisionThresholds {
+      revision
+      updatedAt
+      value {
+        minExpectedSalesUnits
+      }
+    }
+    affiliateDailyOutreachLimit {
+      revision
+      updatedAt
+      value
+    }
+    affiliateSamplePerformanceFollowUp {
+      revision
+      updatedAt
+      value {
+        enabled
+        lowOrderThreshold
+        stages {
+          id
+          delayDays
+        }
+      }
+    }
     csBusinessPrompt {
       revision
       updatedAt

@@ -1,0 +1,211 @@
+import { describe, expect, it } from "vitest";
+import { GQL } from "@rivonclaw/core";
+import type { ShopSettingDefaults } from "@rivonclaw/core/models";
+import { ShopModel } from "../../store/models/index.js";
+import i18n from "../../i18n/index.js";
+import {
+  AFFILIATE_SETTING_GROUPS,
+  affiliateBusinessPromptGroup,
+  affiliateDailyOutreachLimitGroup,
+  affiliateDecisionThresholdsGroup,
+  affiliateSamplePerformanceFollowUpGroup,
+} from "./affiliate-setting-groups.js";
+
+const { Inherit, Append, Own } = GQL.ShopSettingSourceMode;
+const STAMP = { revision: 4, updatedAt: "2026-12-03T08:00:00.000Z" };
+
+function defaults(fields: Record<string, unknown>): ShopSettingDefaults {
+  return fields as unknown as ShopSettingDefaults;
+}
+
+function shopWith(affiliateService: Record<string, unknown> | null) {
+  return ShopModel.create({
+    id: "s1",
+    platform: "TIKTOK_SHOP",
+    platformShopId: "P1",
+    shopName: "Alpha",
+    accessTokenExpiresAt: null,
+    refreshTokenExpiresAt: null,
+    services: { affiliateService },
+  } as never);
+}
+
+describe("registered groups", () => {
+  it("lists the four groups in the order of the page", () => {
+    expect(AFFILIATE_SETTING_GROUPS.map((registration) => registration.group)).toEqual([
+      GQL.ShopSettingGroup.AffiliateBusinessPrompt,
+      GQL.ShopSettingGroup.AffiliateDecisionThresholds,
+      GQL.ShopSettingGroup.AffiliateDailyOutreachLimit,
+      GQL.ShopSettingGroup.AffiliateSamplePerformanceFollowUp,
+    ]);
+  });
+
+  it("offers APPEND only to the prompt group", () => {
+    expect(affiliateBusinessPromptGroup.modes).toEqual([Inherit, Append, Own]);
+    for (const group of [
+      affiliateDecisionThresholdsGroup,
+      affiliateDailyOutreachLimitGroup,
+      affiliateSamplePerformanceFollowUpGroup,
+    ]) {
+      expect(group.modes).toEqual([Inherit, Own]);
+    }
+  });
+});
+
+describe("Creator business prompt", () => {
+  const group = affiliateBusinessPromptGroup;
+
+  it("reads the account setting and the shop's prompt as text", () => {
+    expect(group.readAccountSetting(null)).toBeNull();
+    expect(group.readAccountSetting(defaults({ affiliateBusinessPrompt: null }))).toBeNull();
+    expect(
+      group.readAccountSetting(defaults({ affiliateBusinessPrompt: { ...STAMP, value: "Be brief." } })),
+    ).toEqual({ ...STAMP, value: "Be brief." });
+    expect(group.readShopValue(shopWith({ businessPrompt: "Mine" }))).toBe("Mine");
+    expect(group.readShopValue(shopWith({ businessPrompt: null }))).toBe("");
+    expect(group.readShopValue(shopWith(null))).toBe("");
+  });
+
+  it("sets the default through its own input field", () => {
+    expect(group.toDefaultInput("Be brief.")).toEqual({
+      group: "AFFILIATE_BUSINESS_PROMPT",
+      affiliateBusinessPrompt: "Be brief.",
+    });
+  });
+
+  it("is empty when blank, and describes itself as the text", () => {
+    expect(group.emptyValue).toBe("");
+    expect(group.isEmptyValue("  \n")).toBe(true);
+    expect(group.isEmptyValue("x")).toBe(false);
+    expect(group.describeValue("Be brief.", i18n.t)).toBe("Be brief.");
+  });
+});
+
+describe("Sample review standard", () => {
+  const group = affiliateDecisionThresholdsGroup;
+
+  it("reads the minimum expected sales as the text of the number", () => {
+    expect(
+      group.readAccountSetting(
+        defaults({ affiliateDecisionThresholds: { ...STAMP, value: { minExpectedSalesUnits: 3.5 } } }),
+      ),
+    ).toEqual({ ...STAMP, value: "3.5" });
+    // A default that holds no threshold is still an account setting, with nothing in it.
+    expect(
+      group.readAccountSetting(
+        defaults({ affiliateDecisionThresholds: { ...STAMP, value: { minExpectedSalesUnits: null } } }),
+      ),
+    ).toEqual({ ...STAMP, value: "" });
+    expect(group.readShopValue(shopWith({ decisionThresholds: { minExpectedSalesUnits: 0 } }))).toBe("0");
+    expect(group.readShopValue(shopWith({ decisionThresholds: null }))).toBe("");
+  });
+
+  it("sets the default with the number, and refuses text that is not one", () => {
+    expect(group.toDefaultInput("3.5")).toEqual({
+      group: "AFFILIATE_DECISION_THRESHOLDS",
+      decisionThresholds: { minExpectedSalesUnits: 3.5 },
+    });
+    expect(group.toDefaultInput("0")).toMatchObject({ decisionThresholds: { minExpectedSalesUnits: 0 } });
+    expect(() => group.toDefaultInput("-1")).toThrow();
+  });
+
+  it("cannot be saved, or adopted, without a valid number; 0 is a valid one", () => {
+    expect(group.emptyValue).toBe("");
+    expect(group.isEmptyValue("")).toBe(true);
+    expect(group.isEmptyValue("-2")).toBe(true);
+    expect(group.isEmptyValue("0")).toBe(false);
+    expect(group.describeValue("3.5", i18n.t)).toBe("≥ 3.5");
+    expect(group.describeValue("", i18n.t)).toBe("");
+  });
+});
+
+describe("Daily outreach limit", () => {
+  const group = affiliateDailyOutreachLimitGroup;
+
+  it("reads the limit as text, and a shop with none as the platform allowance", () => {
+    expect(
+      group.readAccountSetting(defaults({ affiliateDailyOutreachLimit: { ...STAMP, value: 800 } })),
+    ).toEqual({ ...STAMP, value: "800" });
+    expect(group.readShopValue(shopWith({ campaignDailyCreatorOutreachLimit: 500 }))).toBe("500");
+    expect(group.readShopValue(shopWith({ campaignDailyCreatorOutreachLimit: null }))).toBe("10000");
+    expect(group.readShopValue(shopWith(null))).toBe("10000");
+  });
+
+  it("sets the default with a whole number from 1 to 20,000 only", () => {
+    expect(group.toDefaultInput("800")).toEqual({
+      group: "AFFILIATE_DAILY_OUTREACH_LIMIT",
+      dailyOutreachLimit: 800,
+    });
+    for (const text of ["", "0", "20001", "1.5"]) {
+      expect(() => group.toDefaultInput(text), text).toThrow();
+      expect(group.isEmptyValue(text), text).toBe(true);
+    }
+    expect(group.isEmptyValue("20000")).toBe(false);
+    expect(group.describeValue("800", i18n.t)).toBe("800");
+  });
+});
+
+describe("Post-fulfillment sales follow-up", () => {
+  const group = affiliateSamplePerformanceFollowUpGroup;
+  const policy = {
+    enabled: true,
+    lowOrderThreshold: 2,
+    stages: [
+      { id: "a", delayDays: 7 },
+      { id: "b", delayDays: 14 },
+    ],
+  };
+  const draft = {
+    enabled: true,
+    lowOrderThreshold: "2",
+    stages: [
+      { id: "a", delayDays: "7" },
+      { id: "b", delayDays: "14" },
+    ],
+  };
+
+  it("reads the account setting and the shop's policy as an editor draft", () => {
+    expect(
+      group.readAccountSetting(
+        defaults({ affiliateSamplePerformanceFollowUp: { ...STAMP, value: policy } }),
+      ),
+    ).toEqual({ ...STAMP, value: draft });
+    expect(
+      group.readShopValue(
+        shopWith({
+          samplePerformanceFollowUp: { ...policy, revision: 1, updatedAt: "2026-12-01T00:00:00.000Z" },
+        }),
+      ),
+    ).toEqual(draft);
+    expect(group.readShopValue(shopWith({ samplePerformanceFollowUp: null }))).toEqual(group.emptyValue);
+    expect(group.emptyValue).toEqual({ enabled: false, lowOrderThreshold: "", stages: [] });
+  });
+
+  it("sets the default with numbers, and an off policy with nothing else", () => {
+    expect(group.toDefaultInput(draft)).toEqual({
+      group: "AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP",
+      samplePerformanceFollowUp: policy,
+    });
+    expect(group.toDefaultInput({ ...draft, enabled: false })).toEqual({
+      group: "AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP",
+      samplePerformanceFollowUp: { enabled: false },
+    });
+    expect(() => group.toDefaultInput({ ...draft, lowOrderThreshold: "" })).toThrow();
+  });
+
+  it("can be saved when off or fully valid, and not while an enabled policy is incomplete", () => {
+    expect(group.isEmptyValue(group.emptyValue)).toBe(false);
+    expect(group.isEmptyValue(draft)).toBe(false);
+    expect(group.isEmptyValue({ ...draft, stages: [] })).toBe(true);
+    expect(group.isEmptyValue({ ...draft, stages: [{ id: "a", delayDays: "7" }, { id: "b", delayDays: "8" }] })).toBe(true);
+  });
+
+  it("describes itself in the seller's language", async () => {
+    await i18n.changeLanguage("en");
+    expect(group.describeValue(draft, i18n.t)).toBe("Under 2 orders · day 7, 14");
+    expect(group.describeValue(group.emptyValue, i18n.t)).toBe("Off");
+    await i18n.changeLanguage("zh");
+    expect(group.describeValue(draft, i18n.t)).toBe("出单少于 2 单 · 第 7, 14 天");
+    await i18n.changeLanguage("en");
+  });
+});

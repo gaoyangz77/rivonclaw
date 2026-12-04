@@ -128,8 +128,8 @@ describe("the structured Customer Service groups on the rules page", () => {
     await screen.findByText("Bad-review follow-up · Account setting");
     fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
     const create = screen.getByRole("button", { name: "Create account setting" }) as HTMLButtonElement;
-    // Nothing is changed yet.
-    expect(create.disabled).toBe(true);
+    // "Everything off" is a setting like any other, so the first account setting can be saved as it opens.
+    expect(create.disabled).toBe(false);
     fireEvent.click(screen.getByRole("checkbox", { name: new RegExp(i18n.t("ecommerce.shopDrawer.aiCS.reviewOptimizationEnabled")) }));
     expect(create.disabled).toBe(false);
 

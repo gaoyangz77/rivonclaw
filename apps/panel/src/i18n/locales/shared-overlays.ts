@@ -28,6 +28,7 @@ import { AFFILIATE_CAMPAIGN_INVITATION_TRANSLATIONS } from "../affiliate-campaig
 import { AFFILIATE_CAMPAIGN_REPLY_TRANSLATIONS } from "../affiliate-campaign-reply-translations.js";
 import { PRODUCT_KNOWLEDGE_TRANSLATIONS } from "../product-knowledge-translations.js";
 import { SHOP_SETTING_TRANSLATIONS } from "../shop-setting-translations.js";
+import { AFFILIATE_SETTING_GROUP_TRANSLATIONS } from "../affiliate-setting-group-translations.js";
 import { DATA_PAGE_TRANSLATIONS } from "../data-page-translations.js";
 import { COPILOT_PLAN_TRANSLATIONS } from "../copilot-plan-translations.js";
 import { AFFILIATE_ANALYTICS_TRANSLATIONS } from "../affiliate-analytics-translations.js";
@@ -136,6 +137,7 @@ export function applyPostBaseOptionOverlays(
     AFTER_SALE_TRANSLATIONS[code],
     BAD_REVIEW_TRANSLATIONS[code],
     SHOP_SETTING_TRANSLATIONS[code],
+    AFFILIATE_SETTING_GROUP_TRANSLATIONS[code],
     DATA_PAGE_TRANSLATIONS[code],
     COPILOT_PLAN_TRANSLATIONS[code],
     TUTORIAL_SEPTEMBER_TRANSLATIONS[code],
