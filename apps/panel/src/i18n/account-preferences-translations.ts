@@ -29,7 +29,7 @@ const copy = {
     timeZoneHint: "AI 在对话中处理日期和时间时使用的时区。",
     timeZoneSearch: "搜索时区",
     notSetNotice: "尚未设置，AI 目前使用 {{locale}} 和 {{timeZone}}。",
-    ownerOnly: "只有账号所有者可以修改这些设置。",
+    ownerOnly: "只有主账号可以修改这些设置。",
     save: "保存",
     saved: "已保存。",
     saveFailed: "保存失败：{{message}}",

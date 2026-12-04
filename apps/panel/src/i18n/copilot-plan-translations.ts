@@ -194,7 +194,7 @@ const zh: typeof en = {
       upgrade: "升级",
       renew: "续费",
       contract: "此账号使用企业合同套餐，如需调整请联系我们。",
-      ownerOnly: "只有账号主人可以购买或更换套餐。",
+      ownerOnly: "只有主账号可以购买或更换套餐。",
     },
     credits: {
       title: "本月积分",

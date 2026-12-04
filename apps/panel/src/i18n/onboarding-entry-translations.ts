@@ -6,7 +6,7 @@ const en = {
     pageEyebrow: "Quick Start · Immediate Value",
     title: "Connect your first shop and start a 14-day free trial",
     subtitle:
-      "Get an instant 5-second diagnostic snapshot of your products, buyer inquiries, after-sales, and creator sample requests.",
+      "Get a 5-second check-up of your products, buyer inquiries, after-sales and creator sample requests.",
     trialBadge: "14-day free trial: AI Customer Service + your AI allowance",
     titleNoTrial: "Connect your first shop and get started",
     connectPathDescNoTrial:
@@ -38,9 +38,9 @@ const en = {
     demoStripBadge: "Read-only demo",
     exitDemo: "Exit demo mode",
     connectRealShop: "Connect my real shop",
-    snapshotTitle: "Your 5-second Shop Diagnostic Snapshot",
+    snapshotTitle: "Your shop diagnostic",
     snapshotLoading: "Syncing your shop products, inquiries, after-sales, and creator samples...",
-    snapshotErrorTitle: "Could not load shop diagnostic snapshot",
+    snapshotErrorTitle: "Could not load the shop diagnostic",
     snapshotPartialWarning:
       "Some store metrics could not be loaded right now; available numbers are shown below.",
     snapshotShopConnected: "Connected shop: {{shopName}} ({{region}})",
@@ -67,7 +67,7 @@ const en = {
     nextChatDesc:
       "Run a 1-click store diagnosis in Chat for today's top priorities, refund risks, and hero products.",
     nextChatButton: "Run Store AI Health Check (30s)",
-    refreshSnapshot: "Refresh snapshot",
+    refreshSnapshot: "Refresh diagnostic",
     checklistRegionLabel: "Quick-start onboarding checklist",
     checklistTitle: "Quick-Start",
     progressLabel: "{{completed}}/{{total}}",
@@ -75,7 +75,7 @@ const en = {
     expand: "Expand",
     dismiss: "Dismiss",
     stepConnect: "Connect shop",
-    stepAffiliate: "1st creator plan",
+    stepAffiliate: "1st campaign",
     stepCs: "AI CS setup",
     stepChat: "Store AI checkup",
     doneTag: "Done",
@@ -83,7 +83,7 @@ const en = {
     firstRunEyebrow: "TK Copilot · First-Run Setup",
     firstRunTitleStep1: "Step 1: Connect your first TikTok Shop",
     firstRunSubtitleStep1:
-      "Authorize in ~60 seconds to see a live store snapshot and get a 14-day free trial.",
+      "Authorize in ~60 seconds to get an instant shop check-up and a 14-day free trial.",
     firstRunSubtitleStep1CreditPlans:
       "Connect a shop and start right away. The Free plan has no time limit; upgrade when you need more credits.",
     firstRunSubtitleStep1Neutral: "Connect a shop and start right away.",
@@ -116,7 +116,7 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       tabTitle: "新手引导",
       pageEyebrow: "新手引导 · 当场看结果",
       title: "连接第 1 家店铺，开启 14 天免费试用",
-      subtitle: "授权后 5 秒生成本店体检快照：同步在售商品、买家待回消息、售后与达人申样积压。",
+      subtitle: "授权后 5 秒生成本店体检：同步在售商品、买家待回消息、售后与达人申样积压。",
       trialBadge: "连店即赠 14 天试用：AI 客服与 AI 额度",
       titleNoTrial: "连接第 1 家店铺，马上开始用",
       connectPathDescNoTrial:
@@ -145,9 +145,9 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       demoStripBadge: "只读体验中",
       exitDemo: "退出演示模式",
       connectRealShop: "连接真实店铺",
-      snapshotTitle: "你的店铺诊断快照",
+      snapshotTitle: "你的店铺诊断",
       snapshotLoading: "正在拉取本店商品、买家消息、售后与达人申样数据...",
-      snapshotErrorTitle: "暂时无法拉取店铺诊断快照",
+      snapshotErrorTitle: "暂时无法获取店铺诊断",
       snapshotPartialWarning: "部分店铺指标暂时未能拉取，以下展示当前可用数据。",
       snapshotShopConnected: "已连上店铺：{{shopName}}（{{region}}）",
       snapshotMetricProductsLabel: "在售商品",
@@ -162,7 +162,7 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       pendingSamples: "待审核达人申样 {{count}} 条",
       nextActionsHeading: "选择你的第 1 个 2 分钟 AI 激活动作",
       nextAffiliateTitle: "达人建联 1 分钟向导",
-      nextAffiliateDesc: "挑 1 款在售商品，自动写好当地母语达人邀约信，创建并开启首个建联计划。",
+      nextAffiliateDesc: "挑 1 款在售商品，自动写好当地母语达人邀约信，创建并开启首个定邀计划。",
       nextAffiliateButton: "手把手创建第 1 个达人定邀计划",
       nextCsTitle: "配置 AI 客服",
       nextCsDesc: "2 分钟选好店铺类目、写好客服规则，最后由你决定要不要开启 AI 自动回复。",
@@ -170,7 +170,7 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       nextChatTitle: "门店 AI 体检分析",
       nextChatDesc: "在对话中一键盘点本店今日最急事项、售后风险与主推潜力品。",
       nextChatButton: "一键启动门店 AI 体检（30 秒）",
-      refreshSnapshot: "刷新快照",
+      refreshSnapshot: "刷新诊断",
       checklistRegionLabel: "新手激活清单",
       checklistTitle: "激活进度",
       progressLabel: "{{completed}}/{{total}}",
@@ -178,14 +178,14 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       expand: "展开",
       dismiss: "关闭",
       stepConnect: "连接店铺",
-      stepAffiliate: "建首个达人计划",
+      stepAffiliate: "建首个定邀计划",
       stepCs: "配好 AI 客服",
       stepChat: "AI 全店体检",
       doneTag: "已完成",
       actionTag: "去配置",
       firstRunEyebrow: "TK匠 · 首登激活向导",
       firstRunTitleStep1: "第 1 步：连接你的第一家 TikTok 店铺",
-      firstRunSubtitleStep1: "约 60 秒完成官方授权，立即生成本店体检快照，并获赠 14 天免费试用。",
+      firstRunSubtitleStep1: "约 60 秒完成官方授权，立即生成本店体检，并获赠 14 天免费试用。",
       firstRunSubtitleStep1CreditPlans:
         "连接店铺后就能开始用。免费版不限时间，积分不够时再升级套餐。",
       firstRunSubtitleStep1Neutral: "连接店铺后就能开始用。",
@@ -213,7 +213,7 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       pageEyebrow: "Schnellstart · Sofortiger Mehrwert",
       title: "Verbinde deinen ersten Shop und starte 14 Tage kostenlos",
       subtitle:
-        "Erhalten Sie in 5 Sekunden eine Shop-Diagnose zu Produkten, Käuferanfragen, Retouren und Creator-Musteranfragen.",
+        "Erhalten Sie in 5 Sekunden einen Check-up zu Produkten, Käuferanfragen, After-Sales und Muster-Anfragen von Creatorn.",
       trialBadge: "14 Tage Test: KI-Kundenservice + dein KI-Kontingent",
       titleNoTrial: "Ersten Shop verbinden und loslegen",
       connectPathDescNoTrial:
@@ -283,7 +283,7 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       expand: "Ausklappen",
       dismiss: "Ausblenden",
       stepConnect: "Shop verbinden",
-      stepAffiliate: "1. Creator-Plan",
+      stepAffiliate: "1. Kampagne",
       stepCs: "KI-Service",
       stepChat: "KI-Shop-Check",
       doneTag: "Erledigt",
@@ -320,7 +320,7 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       pageEyebrow: "Inicio rápido · Valor inmediato",
       title: "Conecta tu primera tienda y empieza una prueba gratuita de 14 días",
       subtitle:
-        "Obtén en 5 segundos un diagnóstico de tus productos, consultas, posventa y solicitudes de muestras de creadores.",
+        "Obtén en 5 segundos un chequeo de tus productos, consultas de compradores, posventa y solicitudes de muestras de creadores.",
       trialBadge: "Prueba de 14 días: atención al cliente con IA + tu cuota de IA",
       titleNoTrial: "Conecta tu primera tienda y empieza",
       connectPathDescNoTrial:
@@ -390,7 +390,7 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       expand: "Expandir",
       dismiss: "Ocultar",
       stepConnect: "Conectar tienda",
-      stepAffiliate: "1.er plan creadores",
+      stepAffiliate: "1.ª campaña",
       stepCs: "Configurar CS IA",
       stepChat: "Chequeo IA",
       doneTag: "Hecho",
@@ -427,7 +427,7 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       pageEyebrow: "Démarrage rapide · Résultat immédiat",
       title: "Connecte ta première boutique et démarre un essai gratuit de 14 jours",
       subtitle:
-        "Obtenez en 5 secondes un diagnostic de vos produits, messages clients, SAV et demandes d’échantillons.",
+        "Obtenez en 5 secondes un bilan de vos produits, des demandes d’acheteurs, du SAV et des demandes d’échantillons des créateurs.",
       trialBadge: "Essai de 14 jours : service client IA + ton quota d'IA",
       titleNoTrial: "Connectez votre 1re boutique et lancez-vous",
       connectPathDescNoTrial:
@@ -497,7 +497,7 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       expand: "Déplier",
       dismiss: "Masquer",
       stepConnect: "Connecter boutique",
-      stepAffiliate: "1er plan créateurs",
+      stepAffiliate: "1re campagne",
       stepCs: "SAV IA",
       stepChat: "Bilan IA",
       doneTag: "Fait",
@@ -534,7 +534,7 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       pageEyebrow: "Panduan Cepat · Hasil Langsung",
       title: "Hubungkan toko pertamamu dan mulai uji coba gratis 14 hari",
       subtitle:
-        "Dapatkan ringkasan diagnostik 5 detik untuk produk, pesan pembeli, purnajual, dan permintaan sampel kreator.",
+        "Dapatkan pemeriksaan 5 detik atas produk, pertanyaan pembeli, purna jual, dan permintaan sampel kreator.",
       trialBadge: "Uji coba 14 hari: Layanan Pelanggan AI + kuota AI-mu",
       titleNoTrial: "Hubungkan toko pertama dan mulai",
       connectPathDescNoTrial:
@@ -604,7 +604,7 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       expand: "Bentangkan",
       dismiss: "Tutup",
       stepConnect: "Hubungkan toko",
-      stepAffiliate: "Rencana kreator ke-1",
+      stepAffiliate: "Kampanye ke-1",
       stepCs: "Atur CS AI",
       stepChat: "Cek kesehatan AI",
       doneTag: "Selesai",
@@ -641,7 +641,7 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       pageEyebrow: "Avvio rapido · Valore immediato",
       title: "Collega il tuo primo negozio e inizia la prova gratuita di 14 giorni",
       subtitle:
-        "Ottieni in 5 secondi la diagnosi di prodotti, domande clienti, post-vendita e richieste campioni dei creator.",
+        "Ottieni in 5 secondi un check-up di prodotti, richieste degli acquirenti, post-vendita e richieste di campioni dei creator.",
       trialBadge: "Prova di 14 giorni: servizio clienti IA + la tua quota IA",
       titleNoTrial: "Collega il primo negozio e inizia",
       connectPathDescNoTrial:
@@ -711,7 +711,7 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       expand: "Espandi",
       dismiss: "Nascondi",
       stepConnect: "Collega negozio",
-      stepAffiliate: "1° piano creator",
+      stepAffiliate: "1ª campagna",
       stepCs: "Assistenza IA",
       stepChat: "Controllo IA",
       doneTag: "Fatto",
@@ -748,7 +748,7 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       pageEyebrow: "เริ่มต้นใช้งาน · เห็นผลทันที",
       title: "เชื่อมต่อร้านแรกและเริ่มทดลองใช้ฟรี 14 วัน",
       subtitle:
-        "รับสรุปผลตรวจสุขภาพร้านใน 5 วินาที ทั้งสินค้า ข้อความผู้ซื้อ เคสหลังการขาย และคำขอตัวอย่างจากครีเอเตอร์",
+        "รับผลตรวจร้านใน 5 วินาที ครอบคลุมสินค้า คำถามผู้ซื้อ หลังการขาย และคำขอตัวอย่างจากครีเอเตอร์",
       trialBadge: "ทดลองใช้ 14 วัน: บริการลูกค้า AI + โควต้า AI ของคุณ",
       titleNoTrial: "เชื่อมต่อร้านค้าแรกของคุณแล้วเริ่มใช้งาน",
       connectPathDescNoTrial:
@@ -818,7 +818,7 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       expand: "ขยาย",
       dismiss: "ปิด",
       stepConnect: "เชื่อมต่อร้าน",
-      stepAffiliate: "สร้างแผนครีเอเตอร์แรก",
+      stepAffiliate: "สร้างแคมเปญแรก",
       stepCs: "ตั้งค่า AI ตอบลูกค้า",
       stepChat: "ตรวจสุขภาพร้าน AI",
       doneTag: "เสร็จแล้ว",

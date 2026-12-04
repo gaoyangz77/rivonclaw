@@ -79,7 +79,7 @@ it("keeps the clicked status and search across pages and downloads every entry",
   const [workbook, filename] = mocks.download.mock.calls[0] as [Workbook, string];
   expect(filename).toMatch(/^product-knowledge-active-\d{4}-\d{2}-\d{2}\.xlsx$/);
   const sheet = workbook.worksheets[0];
-  expect(sheet.name).toBe("产品知识");
+  expect(sheet.name).toBe("知识库");
   expect(sheet.rowCount).toBe(3);
   expect(sheet.getCell("A1").value).toBe("知识库名称");
   expect(sheet.getCell("A2").value).toBe("折叠风扇");

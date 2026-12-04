@@ -37,7 +37,7 @@ export const AFTER_SALE_TRANSLATIONS = {
         windowIssue: {
           missing: "Choose both dates.",
           reversed: "The start date is after the end date.",
-          tooLong: "The window can span at most {{days}} days.",
+          tooLong: "The date range can span at most {{days}} days.",
         },
         shopsRequired: "Select at least one shop to see its requests.",
         columns: {
@@ -83,7 +83,7 @@ export const AFTER_SALE_TRANSLATIONS = {
         empty: {
           toReviewTitle: "Nothing to review",
           toReviewBody: "No request is waiting for your decision.",
-          allTitle: "No requests in this window",
+          allTitle: "No requests in this date range",
           allBody: "Widen the dates or clear a filter to see more requests.",
         },
         loadMore: "Load more",
@@ -262,7 +262,7 @@ export const AFTER_SALE_TRANSLATIONS = {
         windowIssue: {
           missing: "请选择起止日期。",
           reversed: "开始日期晚于结束日期。",
-          tooLong: "时间窗口最长 {{days}} 天。",
+          tooLong: "日期范围最长 {{days}} 天。",
         },
         shopsRequired: "请至少选择一个店铺。",
         columns: {
@@ -308,7 +308,7 @@ export const AFTER_SALE_TRANSLATIONS = {
         empty: {
           toReviewTitle: "没有待审核的申请",
           toReviewBody: "目前没有等待你处理的申请。",
-          allTitle: "该时间窗口内没有申请",
+          allTitle: "该日期范围内没有申请",
           allBody: "放宽日期范围或清除筛选条件，查看更多申请。",
         },
         loadMore: "加载更多",
