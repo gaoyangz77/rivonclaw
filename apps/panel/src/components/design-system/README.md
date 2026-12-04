@@ -417,6 +417,10 @@ actions.
   with the group's label. Arrow Right expands a collapsed row, Arrow Left collapses an expanded
   one, and Arrow Left or Escape on a destination collapses its group and returns focus to the row;
   destinations stay in the normal Tab order.
+  `defaultExpandedItemIds` lists the groups expanded at first (a group that joins the list later
+  is expanded then, once; the group holding the current page is always expanded) and
+  `onExpandedItemIdsChange` reports the expanded groups whenever they change. The component keeps
+  nothing between visits: a shell that wants a choice remembered stores what it is told.
 - In the "Group · Page" row the group name stays whole and the page part truncates first.
 - Placement (which entries sit in the scrolling list and which are pinned to the bottom) is not
   the component's concern: the shell renders one `TkHierarchicalNav` per list, each its own

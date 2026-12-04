@@ -602,6 +602,51 @@ describe("TkHierarchicalNav inline disclosure", () => {
     };
   }
 
+  it("expands the groups given as the default, plus the one holding the current page", () => {
+    const view = render(
+      <TkHierarchicalNav
+        items={INLINE}
+        value="/campaigns"
+        onChange={() => {}}
+        label="主导航"
+        disclosure="inline"
+        defaultExpandedItemIds={["service"]}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "客服" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: "达人" }).getAttribute("aria-expanded")).toBe("true");
+    view.unmount();
+  });
+
+  it("expands a group that joins the defaults later, and leaves one the person collapsed alone", () => {
+    const props = { items: INLINE, value: "/x", onChange: () => {}, label: "主导航", disclosure: "inline" as const };
+    const view = render(<TkHierarchicalNav {...props} defaultExpandedItemIds={["service"]} />);
+    fireEvent.click(screen.getByRole("button", { name: "客服" }));
+    view.rerender(<TkHierarchicalNav {...props} defaultExpandedItemIds={["service", "affiliate"]} />);
+    expect(screen.getByRole("button", { name: "达人" }).getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: /^客服/ }).getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("reports the expanded groups on a click and when the page moves into a group", () => {
+    const onExpanded = vi.fn();
+    const props = {
+      items: INLINE,
+      onChange: () => {},
+      label: "主导航",
+      disclosure: "inline" as const,
+      defaultExpandedItemIds: ["service"],
+      onExpandedItemIdsChange: onExpanded,
+    };
+    const view = render(<TkHierarchicalNav value="/x" {...props} />);
+    expect(onExpanded).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "客服" }));
+    expect(onExpanded).toHaveBeenLastCalledWith([]);
+
+    view.rerender(<TkHierarchicalNav value="/creators" {...props} />);
+    expect(onExpanded).toHaveBeenLastCalledWith(["affiliate"]);
+  });
+
   it("expands the group that holds the current page at first", () => {
     renderInline("/campaigns");
     const affiliate = screen.getByRole("button", { name: "达人" });

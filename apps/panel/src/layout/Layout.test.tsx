@@ -49,6 +49,8 @@ vi.mock("../routes.js", () => ({
       navPlacement: "bottom",
       navCount: "shopAlerts",
     },
+    { path: "/ops/orders", pageKey: "orders", navLabelKey: "nav.orders", requires: [], navGroupKey: "nav.group.ops" },
+    { path: "/ops/ads", pageKey: "ads", navLabelKey: "nav.ads", requires: [], navGroupKey: "nav.group.ops" },
     { path: "/inbox", pageKey: "inbox", navLabelKey: "nav.inbox", requires: [], navCount: "csConversations" },
     {
       path: "/account/billing",
@@ -550,5 +552,74 @@ describe("Layout credit plans (ADR-136)", () => {
     expect(screen.queryByRole("link", { name: "copilotPlan.title" })).toBeNull();
     expect(document.querySelector(".sidebar-credits")).toBeNull();
     expect(storeState.refreshPlanStatus).not.toHaveBeenCalled();
+  });
+});
+
+describe("Layout sidebar group disclosure", () => {
+  const STORAGE_KEY = "tkc.panel.sidebar.collapsedGroups.guest";
+
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    window.localStorage.clear();
+  });
+
+  function renderShell(currentPath = "/") {
+    render(
+      <Layout
+        currentPath={currentPath}
+        onNavigate={() => {}}
+        workspaceTabs={[]}
+        activeTabId=""
+        onActivateTab={() => {}}
+        onCloseTab={() => {}}
+        onReorderTab={() => {}}
+        onAuthSuccess={() => {}}
+        showWorkspaceTabs={false}
+      >
+        <div>Page content</div>
+      </Layout>,
+    );
+    return screen.getByRole("navigation", { name: "nav.mainNavigation" });
+  }
+
+  it("starts with every group expanded when nothing is remembered", () => {
+    const main = renderShell();
+    expect(within(main).getByRole("button", { name: "nav.group.ops" }).getAttribute("aria-expanded")).toBe("true");
+    expect(within(main).getByRole("link", { name: "nav.orders" })).toBeTruthy();
+  });
+
+  it("remembers the groups the person collapsed, and restores them after a reload", () => {
+    let main = renderShell();
+    fireEvent.click(within(main).getByRole("button", { name: "nav.group.ops" }));
+    expect(JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null")).toEqual(["nav-group:nav.group.ops"]);
+    cleanup();
+
+    main = renderShell();
+    expect(within(main).getByRole("button", { name: "nav.group.ops" }).getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(within(main).getByRole("button", { name: "nav.group.ops" }));
+    expect(JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null")).toEqual([]);
+  });
+
+  it("expands the group holding the open page even when it was remembered as collapsed", () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(["nav-group:nav.group.ops"]));
+    const main = renderShell("/ops/ads");
+    expect(within(main).getByRole("button", { name: "nav.group.ops" }).getAttribute("aria-expanded")).toBe("true");
+    expect(JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null")).toEqual([]);
+  });
+
+  it("keeps working with the default when storage throws", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    const main = renderShell();
+    const group = within(main).getByRole("button", { name: "nav.group.ops" });
+    expect(group.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(group);
+    expect(group.getAttribute("aria-expanded")).toBe("false");
   });
 });

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { GlobalBannerStack } from "../components/banners/GlobalBannerStack.js";
@@ -11,7 +11,8 @@ import { useRuntimeStatus } from "../store/RuntimeStatusProvider.js";
 import { AuthModal } from "../components/modals/AuthModal.js";
 import { getUserInitial } from "../lib/user-manager.js";
 import { canSeeRoute } from "../lib/permission-scope.js";
-import { TkHierarchicalNav } from "../components/design-system/index.js";
+import { TkHierarchicalNav, holdsOnlyLinks } from "../components/design-system/index.js";
+import { readCollapsedSidebarGroups, writeCollapsedSidebarGroups } from "../lib/sidebar-collapsed-groups.js";
 import { TkWorkspaceTabs, type TkWorkspaceTabItem } from "../components/design-system/index.js";
 import {
   ACCOUNT_NAV_GROUP_KEY,
@@ -238,6 +239,20 @@ export const Layout = observer(function Layout({
     onNavigate(route.path);
   }
 
+  // The main list starts with every group expanded; what is remembered is the groups this person
+  // collapsed, per browser and per account. Only ids are kept, never nav items.
+  const userKey = user?.userId ?? null;
+  const inlineGroupIds = navigationItems.filter(holdsOnlyLinks).map((item) => item.id);
+  const collapsedGroupIds = useMemo(() => readCollapsedSidebarGroups(userKey), [userKey]);
+  const defaultExpandedGroupIds = inlineGroupIds.filter((id) => !collapsedGroupIds.includes(id));
+
+  function handleExpandedGroupsChange(expandedIds: readonly string[]) {
+    writeCollapsedSidebarGroups(
+      userKey,
+      inlineGroupIds.filter((id) => !expandedIds.includes(id)),
+    );
+  }
+
   return (
     <div className="layout-root">
       {/* The whole app is a roller shutter door with the pixel office behind
@@ -303,12 +318,15 @@ export const Layout = observer(function Layout({
               )}
             </h2>
             <TkHierarchicalNav
+              key={userKey ?? "guest"}
               items={navigationItems}
               value={currentNavPath}
               onChange={handleNavigationSelect}
               label={t("nav.mainNavigation")}
               collapsed={collapsed}
               disclosure="inline"
+              defaultExpandedItemIds={defaultExpandedGroupIds}
+              onExpandedItemIdsChange={handleExpandedGroupsChange}
               className="sidebar-hierarchical-nav"
             />
             {sidebarCredits && (
