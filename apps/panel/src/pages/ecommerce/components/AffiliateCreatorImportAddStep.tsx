@@ -27,13 +27,13 @@ export function AffiliateCreatorImportAddStep({
       <TkSegmented
         items={[
           {
-            id: "FULL",
-            label: t("ecommerce.affiliateTeam.creatorUpdateFull"),
+            id: "BD_ONLY",
+            label: t("ecommerce.affiliateTeam.creatorUpdateBdOnlyMode"),
             disabled: protectionImportBusy,
           },
           {
-            id: "BD_ONLY",
-            label: t("ecommerce.affiliateTeam.creatorUpdateBdOnlyMode"),
+            id: "FULL",
+            label: t("ecommerce.affiliateTeam.creatorUpdateFull"),
             disabled: protectionImportBusy,
           },
         ]}

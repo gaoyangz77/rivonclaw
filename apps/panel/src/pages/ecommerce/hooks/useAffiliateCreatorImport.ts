@@ -41,6 +41,12 @@ import {
  * roster does not know, review the planned changes, then send them in batches. The state of the
  * three steps lives here; `AffiliateCreatorImportModal` only draws it.
  */
+/**
+ * An upload starts in the mode that cannot lose data: "FULL" takes every template column from the
+ * sheet, so an empty cell clears the creator's protection, tags or notes.
+ */
+const DEFAULT_CREATOR_UPDATE_MODE: "FULL" | "BD_ONLY" = "BD_ONLY";
+
 export function useAffiliateCreatorImport({
   refetchDevelopers,
   refetchManualTagCatalogNames,
@@ -72,7 +78,9 @@ export function useAffiliateCreatorImport({
   >([]);
   const [protectionImportOpen, setProtectionImportOpen] = useState(false);
   const [protectionImportView, setProtectionImportView] = useState<ProtectionImportView>("ADD");
-  const [creatorUpdateMode, setCreatorUpdateMode] = useState<"FULL" | "BD_ONLY">("FULL");
+  const [creatorUpdateMode, setCreatorUpdateMode] = useState<"FULL" | "BD_ONLY">(
+    DEFAULT_CREATOR_UPDATE_MODE,
+  );
   const [protectionImportFileName, setProtectionImportFileName] = useState("");
   /** The uploaded header row, as read; always replaced together with `protectionRows`. */
   const [protectionImportSourceHeaders, setProtectionImportSourceHeaders] = useState<unknown[]>([]);
@@ -127,7 +135,7 @@ export function useAffiliateCreatorImport({
 
   function resetProtectionImportDraft() {
     setProtectionRows([]);
-    setCreatorUpdateMode("FULL");
+    setCreatorUpdateMode(DEFAULT_CREATOR_UPDATE_MODE);
     setProtectionImportProgress(null);
     setProtectionImportPhase("IDLE");
     setProtectionImportOperationId(null);

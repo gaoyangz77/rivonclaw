@@ -300,7 +300,8 @@ describe("Affiliate Creator bulk update failed-rows export button", () => {
     expect(importSource).toContain("sourceValues: row.sourceValues");
   });
 
-  it("starts the import in the all-template-fields mode, as the page it came from did", () => {
-    expect(importSource).toContain('useState<"FULL" | "BD_ONLY">("FULL")');
+  it("starts the import in the BD-only mode, so an upload does not clear protection, tags or notes unless asked", () => {
+    expect(importSource).toContain('DEFAULT_CREATOR_UPDATE_MODE: "FULL" | "BD_ONLY" = "BD_ONLY"');
+    expect(importSource).not.toContain('setCreatorUpdateMode("FULL")');
   });
 });
