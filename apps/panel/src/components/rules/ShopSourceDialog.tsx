@@ -14,21 +14,39 @@ import {
 import type { SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
 import { previewSections } from "./rules-utils.js";
 
+/** The shop's own value as the seller left it, for a group whose value the dialog edits. */
+export interface ShopOwnValue<TValue> {
+  value: TValue;
+  /** The value differs from what the shop holds now, so it has to be written. */
+  changed: boolean;
+}
+
 interface ShopSourceDialogProps<TValue> {
   descriptor: SettingGroupDescriptor<TValue>;
   /** The shop being changed, as it is now. */
   row: ShopSettingRow<TValue>;
+  /** The mode the dialog opens on, when it is not the shop's current one (a following shop made an exception). */
+  initialMode?: GQL.ShopSettingSourceMode;
   accountValue: TValue;
   busy: boolean;
   errorKey: string | null;
-  onSave: (mode: GQL.ShopSettingSourceMode, addition: string) => Promise<boolean>;
+  onSave: (
+    mode: GQL.ShopSettingSourceMode,
+    addition: string,
+    own: ShopOwnValue<TValue> | null,
+  ) => Promise<boolean>;
   onClose: () => void;
 }
 
-/** Choose where one shop gets a setting group from, and see what the AI will receive. */
+/**
+ * Choose where one shop gets a setting group from, and see what the AI will receive. For a group
+ * that can write a shop's own value, "use its own" also shows the group's editor with the shop's
+ * value, and saving applies the same checks and the same confirmation as the account setting.
+ */
 export function ShopSourceDialog<TValue>({
   descriptor,
   row,
+  initialMode,
   accountValue,
   busy,
   errorKey,
@@ -37,13 +55,39 @@ export function ShopSourceDialog<TValue>({
 }: ShopSourceDialogProps<TValue>) {
   const { t } = useTranslation();
   const stem = `shopSettings.groups.${descriptor.id}`;
-  const [mode, setMode] = useState(row.mode);
+  const [mode, setMode] = useState(initialMode ?? row.mode);
   const [addition, setAddition] = useState(row.addition);
+  const [ownValue, setOwnValue] = useState<TValue>(row.value);
+  const [confirming, setConfirming] = useState(false);
+  const { Editor, saveConfirmation } = descriptor;
 
   const appending = mode === GQL.ShopSettingSourceMode.Append;
-  const unchanged = mode === row.mode && (!appending || addition === row.addition);
+  const editsOwn = mode === GQL.ShopSettingSourceMode.Own && !!descriptor.toShopServicesInput;
+  const same = descriptor.equal ?? Object.is;
+  const valueChanged = editsOwn && !same(ownValue, row.value);
+  const unchanged = mode === row.mode && (!appending || addition === row.addition) && !valueChanged;
   const missingAddition = appending && addition.trim() === "";
-  const sections = previewSections(descriptor, mode, accountValue, row, addition, t);
+  // Only a value the seller changed has to be valid and non-empty; the shop's current one is already in use.
+  const problem = valueChanged ? (descriptor.validate?.(ownValue, t) ?? null) : null;
+  const emptyValue = valueChanged && descriptor.isEmptyValue(ownValue);
+  const canSave = !busy && !unchanged && !missingAddition && !emptyValue && problem === null;
+  const sections = previewSections(
+    descriptor,
+    mode,
+    accountValue,
+    { value: editsOwn ? ownValue : row.value, platformText: row.platformText },
+    addition,
+    t,
+  );
+
+  function submit(value: TValue) {
+    void onSave(mode, addition, editsOwn ? { value, changed: valueChanged } : null);
+  }
+
+  function requestSave() {
+    if (valueChanged && saveConfirmation?.isRequired(ownValue, row.value)) setConfirming(true);
+    else submit(ownValue);
+  }
 
   return (
     <TkModal
@@ -79,6 +123,16 @@ export function ShopSourceDialog<TValue>({
             disabled={busy}
           />
         )}
+        {editsOwn && (
+          <>
+            <Editor value={ownValue} onChange={setOwnValue} disabled={busy} scope="shop" />
+            {problem && (
+              <TkAlert tone="warning" role="alert">
+                {problem}
+              </TkAlert>
+            )}
+          </>
+        )}
         <TkTextPreview
           label={t([`${stem}.previewLabel`, "shopSettings.dialog.preview"])}
           sections={sections.map((section) => ({
@@ -99,12 +153,23 @@ export function ShopSourceDialog<TValue>({
         </TkButton>
         <TkButton
           variant="primary"
-          disabled={busy || unchanged || missingAddition}
-          onClick={() => void onSave(mode, addition)}
+          disabled={!canSave}
+          onClick={requestSave}
         >
           {t("shopSettings.dialog.save")}
         </TkButton>
       </div>
+      {confirming && saveConfirmation && (
+        <saveConfirmation.Dialog
+          scope="shop"
+          value={ownValue}
+          onCancel={() => setConfirming(false)}
+          onConfirm={(value) => {
+            setConfirming(false);
+            submit(value);
+          }}
+        />
+      )}
     </TkModal>
   );
 }

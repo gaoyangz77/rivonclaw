@@ -26,6 +26,10 @@ vi.mock("./components/AffiliateApprovalPolicyPanel.js", () => ({
 vi.mock("./components/AffiliateCreatorBusinessSettingsPanel.js", () => ({
   AffiliateCreatorBusinessSettingsPanel: () => <div data-testid="creator-business" />,
 }));
+// The AI switch section loads shops and defaults itself; a stub marks where it sits.
+vi.mock("./components/AffiliateAiSwitchSection.js", () => ({
+  AffiliateAiSwitchSection: () => <div data-testid="ai-switch" />,
+}));
 // The shop-exception browser loads shops and defaults; a stub marks that it was mounted.
 vi.mock("../../components/rules/SettingGroupBrowser.js", () => ({
   SettingGroupBrowser: ({ groups }: { groups: readonly unknown[] }) => (
@@ -85,6 +89,15 @@ const gate = () => document.querySelector<HTMLElement>('[data-tutorial-id="affil
 const account = () => document.querySelector('[data-tutorial-id="affiliate-rules-account"]')!;
 
 describe("Creator rules page", () => {
+  it("puts the AI switch at the very top, above the setup gate and the account-wide rules", () => {
+    renderRules();
+    const aiSwitch = screen.getByTestId("ai-switch");
+    expect(aiSwitch.compareDocumentPosition(gate()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(aiSwitch.compareDocumentPosition(account()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The switch is not one of the detail settings in the exception list.
+    expect(screen.getByTestId("group-browser").textContent).toBe("4");
+  });
+
   it("holds the AI gate first, then the account-wide rules, then the shop exception settings", () => {
     renderRules();
 

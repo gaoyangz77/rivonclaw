@@ -46,6 +46,7 @@ export function AccountSettingPanel<TValue>({
   const [edited, setEdited] = useState<TValue | null>(null);
   const [composing, setComposing] = useState(false);
   const [templateOpen, setTemplateOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   const editing = account !== null || composing;
   const draft = edited ?? account?.value ?? descriptor.emptyValue;
@@ -59,12 +60,18 @@ export function AccountSettingPanel<TValue>({
   const problem = untouched || unchanged ? null : invalid;
   const canSave = !busy && !unchanged && !descriptor.isEmptyValue(draft) && invalid === null;
 
-  async function save() {
-    if (await onSave(draft)) {
+  async function save(value: TValue) {
+    if (await onSave(value)) {
       setEdited(null);
       setComposing(false);
       setTemplateOpen(false);
     }
+  }
+
+  /** Save, after the group's question when this value needs one. */
+  function requestSave() {
+    if (descriptor.saveConfirmation?.isRequired(draft, account?.value ?? null)) setConfirming(true);
+    else void save(draft);
   }
 
   return (
@@ -85,7 +92,7 @@ export function AccountSettingPanel<TValue>({
                   {t("shopSettings.account.cancel")}
                 </TkButton>
               )}
-              <TkButton size="sm" variant="primary" disabled={!canSave} onClick={() => void save()}>
+              <TkButton size="sm" variant="primary" disabled={!canSave} onClick={requestSave}>
                 {t(account ? "shopSettings.account.save" : "shopSettings.account.create")}
               </TkButton>
             </>
@@ -129,6 +136,17 @@ export function AccountSettingPanel<TValue>({
           </TkFormStack>
         )}
       </TkPanelBody>
+      {confirming && descriptor.saveConfirmation && (
+        <descriptor.saveConfirmation.Dialog
+          scope="account"
+          value={draft}
+          onCancel={() => setConfirming(false)}
+          onConfirm={(value) => {
+            setConfirming(false);
+            void save(value);
+          }}
+        />
+      )}
     </TkPanel>
   );
 }

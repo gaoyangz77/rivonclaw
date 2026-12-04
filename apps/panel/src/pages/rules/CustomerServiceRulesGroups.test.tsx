@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   SET_SHOP_SETTING_DEFAULT_MUTATION,
   SHOP_SETTING_DEFAULTS_QUERY,
 } from "../../api/shop-setting-defaults-queries.js";
-import { SHOPS_QUERY } from "../../api/shops-queries.js";
+import { SHOPS_QUERY, UPDATE_SHOP_MUTATION } from "../../api/shops-queries.js";
 
 const mocks = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn() }));
 vi.mock("../../api/apollo-client.js", () => ({
@@ -14,6 +14,11 @@ vi.mock("../../api/apollo-client.js", () => ({
 }));
 vi.mock("../../store/RuntimeStatusProvider.js", () => ({
   useRuntimeStatus: () => ({ appSettings: { privacyMode: false } }),
+}));
+
+vi.mock("../../lib/my-device-id.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../lib/my-device-id.js")>()),
+  fetchMyDeviceId: async () => "this-computer",
 }));
 
 import { entityStore } from "../../store/entity-store.js";
@@ -62,12 +67,17 @@ beforeEach(async () => {
     throw new Error("unexpected query");
   });
   mocks.mutate.mockReset().mockImplementation(async ({ mutation, variables }: any) => {
+    // The runner step that follows a saved AI switch binds this computer to the shops that have none.
+    if (mutation === UPDATE_SHOP_MUTATION) return { data: { updateShop: shopDoc(variables.id, {}) } };
     if (mutation !== SET_SHOP_SETTING_DEFAULT_MUTATION) throw new Error("unexpected mutation");
     const input = variables.input;
     defaults = {
       ...defaults,
       ...(input.logisticsReminders && {
         csLogisticsReminders: { __typename: "x", ...STAMP, value: input.logisticsReminders },
+      }),
+      ...(input.csAiEnabled && {
+        csAiEnabled: { __typename: "x", ...STAMP, value: input.csAiEnabled },
       }),
       ...(input.messageAutoTranslation && {
         csMessageAutoTranslation: { __typename: "x", ...STAMP, value: input.messageAutoTranslation },
@@ -88,8 +98,7 @@ afterEach(cleanup);
 
 async function openGroup(name: string) {
   render(<CustomerServiceRulesPage />);
-  await screen.findByText("Business prompt · Account setting");
-  const nav = screen.getByRole("navigation", { name: "Settings" });
+  const nav = await screen.findByRole("navigation", { name: "Settings" });
   fireEvent.click(within(nav).getByText(name));
 }
 
@@ -147,5 +156,107 @@ describe("the structured Customer Service groups on the rules page", () => {
     await screen.findByText("Account setting saved. Shops that follow it will be updated shortly.");
     const [options] = mocks.mutate.mock.calls.find(([o]) => o.mutation === SET_SHOP_SETTING_DEFAULT_MUTATION)!;
     expect(options.variables.input.badReviewFollowUp.badReviewReachout.recentDays).toBe(30);
+  });
+});
+
+describe("the AI Customer Service switch on the rules page", () => {
+  const saved = (enabled: boolean) => ({
+    ...STAMP,
+    value: { enabled, releaseChatAssignment: false },
+  });
+
+  function savedInputs() {
+    return mocks.mutate.mock.calls
+      .filter(([options]) => options.mutation === SET_SHOP_SETTING_DEFAULT_MUTATION)
+      .map(([options]) => options.variables.input);
+  }
+
+  async function startAccountSetting() {
+    await openGroup("AI Customer Service");
+    await screen.findByText("AI Customer Service · Account setting");
+    fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
+    return screen.getByRole("checkbox", { name: /AI Customer Service/ });
+  }
+
+  it("is the first group, and tells the seller that conversations sync either way", async () => {
+    render(<CustomerServiceRulesPage />);
+    const nav = await screen.findByRole("navigation", { name: "Settings" });
+    expect(within(nav).getAllByRole("button")[0]!.textContent).toContain("AI Customer Service");
+    await screen.findByText("AI Customer Service · Account setting");
+    fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
+    expect(screen.getByText(/conversations of every connected shop keep syncing/)).toBeTruthy();
+  });
+
+  it("saves the switch on without asking anything, and never sends a release choice", async () => {
+    await startAccountSetting();
+    fireEvent.click(screen.getByRole("button", { name: "Create account setting" }));
+    await screen.findByText("Account setting saved. Shops that follow it will be updated shortly.");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(savedInputs()).toEqual([
+      { group: "CS_AI_ENABLED", csAiEnabled: { enabled: true, releaseChatAssignment: false } },
+    ]);
+  });
+
+  it("asks before saving it off, and saves nothing when the seller backs out", async () => {
+    const aiSwitch = await startAccountSetting();
+    fireEvent.click(aiSwitch);
+    fireEvent.click(screen.getByRole("button", { name: "Create account setting" }));
+
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Turn off AI Customer Service?")).toBeTruthy();
+    expect(within(dialog).getByText(/Conversations keep syncing/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(savedInputs()).toEqual([]);
+  });
+
+  it("releases TikTok's chat assignment only when the box in the question is ticked", async () => {
+    const aiSwitch = await startAccountSetting();
+    fireEvent.click(aiSwitch);
+    fireEvent.click(screen.getByRole("button", { name: "Create account setting" }));
+    let dialog = await screen.findByRole("dialog");
+    const release = within(dialog).getByRole("checkbox", {
+      name: "Also stop TikTok from assigning conversations to the owner account",
+    }) as HTMLInputElement;
+    expect(release.checked).toBe(false);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Turn off AI Customer Service" }));
+    await screen.findByText("Account setting saved. Shops that follow it will be updated shortly.");
+    expect(savedInputs()).toEqual([
+      { group: "CS_AI_ENABLED", csAiEnabled: { enabled: false, releaseChatAssignment: false } },
+    ]);
+
+    // Turn it on, then off again with the box ticked.
+    fireEvent.click(screen.getByRole("checkbox", { name: /AI Customer Service/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(savedInputs()).toHaveLength(2));
+    expect(savedInputs()[1]).toEqual({
+      group: "CS_AI_ENABLED",
+      csAiEnabled: { enabled: true, releaseChatAssignment: false },
+    });
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /AI Customer Service/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    dialog = await screen.findByRole("dialog");
+    fireEvent.click(
+      within(dialog).getByRole("checkbox", {
+        name: "Also stop TikTok from assigning conversations to the owner account",
+      }),
+    );
+    fireEvent.click(within(dialog).getByRole("button", { name: "Turn off AI Customer Service" }));
+    await waitFor(() => expect(savedInputs()).toHaveLength(3));
+    expect(savedInputs()[2]).toEqual({
+      group: "CS_AI_ENABLED",
+      csAiEnabled: { enabled: false, releaseChatAssignment: true },
+    });
+  });
+
+  it("says in the group list where the account stands", async () => {
+    defaults = { __typename: "ShopSettingDefaults", csAiEnabled: { __typename: "x", ...saved(true) } };
+    render(<CustomerServiceRulesPage />);
+    const nav = await screen.findByRole("navigation", { name: "Settings" });
+    // The one shop is on, like the account, so no exception differs.
+    expect(within(nav).getByText("Account setting: on")).toBeTruthy();
   });
 });

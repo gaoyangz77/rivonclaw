@@ -41,6 +41,16 @@ function whole(value) {
 
 /** The groups: wire name, defaults field, input field, shop field, validation and the shop's seed. */
 const GROUPS = {
+  // AI Affiliate (ADR-141): the switch is the shop's own `affiliateService.enabled`.
+  AFFILIATE_AI_ENABLED: {
+    field: "affiliateAiEnabled",
+    typename: "ShopSettingAffiliateAiEnabledDefault",
+    input: "affiliateAiEnabled",
+    appendable: false,
+    valid: (value) => typeof value === "boolean",
+    // Cedar and the last three Bulk shops have the AI off, so the exception list has both states.
+    seed: (shop) => !(shop.id === "shop-cedar" || bulkIndex(shop) >= 38),
+  },
   AFFILIATE_BUSINESS_PROMPT: {
     field: "affiliateBusinessPrompt",
     typename: "ShopSettingTextDefault",
@@ -233,13 +243,31 @@ export function createAffiliateSettingMock({ shops }) {
       });
   }
 
-  function serviceDocument(shop) {
+  /** The Affiliate part of a shop update; as on the backend, a changed value takes a following shop out of its group. */
+  function applyServices(shop, input) {
+    const read = {
+      AFFILIATE_AI_ENABLED: () => (typeof input.enabled === "boolean" ? input.enabled : undefined),
+      AFFILIATE_BUSINESS_PROMPT: () => input.businessPrompt ?? undefined,
+      AFFILIATE_DECISION_THRESHOLDS: () => input.decisionThresholds ?? undefined,
+      AFFILIATE_DAILY_OUTREACH_LIMIT: () => input.campaignDailyCreatorOutreachLimit ?? undefined,
+      AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP: () => input.samplePerformanceFollowUp ?? undefined,
+    };
+    for (const [group, reader] of Object.entries(read)) {
+      const next = reader();
+      if (next === undefined || same(next, valueOf(shop, group))) continue;
+      stateOf(shop).values.set(group, next);
+      if (sourceOf(shop, group).mode !== "OWN") stateOf(shop).sources.set(group, EMPTY_SOURCE);
+    }
+  }
+
+  function serviceDocument(shop, runner = { deviceId: null, executor: "NONE" }) {
     const followUp = valueOf(shop, "AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP");
     const thresholds = valueOf(shop, "AFFILIATE_DECISION_THRESHOLDS");
     return {
       __typename: "AffiliateServiceSettings",
-      enabled: true,
-      deviceId: null,
+      enabled: valueOf(shop, "AFFILIATE_AI_ENABLED"),
+      deviceId: runner.deviceId,
+      executor: runner.executor,
       runProfileId: null,
       businessPrompt: valueOf(shop, "AFFILIATE_BUSINESS_PROMPT"),
       campaignDailyCreatorOutreachLimit: valueOf(shop, "AFFILIATE_DAILY_OUTREACH_LIMIT"),
@@ -340,5 +368,5 @@ export function createAffiliateSettingMock({ shops }) {
     }
   }
 
-  return { defaultsFields, sourceViews, serviceDocument, graphQl };
+  return { defaultsFields, sourceViews, serviceDocument, applyServices, graphQl };
 }

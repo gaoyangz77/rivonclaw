@@ -17,7 +17,7 @@ function SettingGroupListItemImpl<TValue>({
   onSelect,
 }: SettingGroupListItemProps<TValue>) {
   const { t } = useTranslation();
-  const { account, tally } = useSettingGroupData(descriptor);
+  const { account, rows, tally } = useSettingGroupData(descriptor);
   const stem = `shopSettings.groups.${descriptor.id}`;
 
   return (
@@ -25,10 +25,11 @@ function SettingGroupListItemImpl<TValue>({
       title={t(`${stem}.title`)}
       description={
         account
-          ? t("shopSettings.groupList.withAccount", {
+          ? (descriptor.describeAccountState?.(account, rows, t) ??
+            t("shopSettings.groupList.withAccount", {
               following: tally.following,
               exceptions: tally.exceptions,
-            })
+            }))
           : t("shopSettings.groupList.withoutAccount")
       }
       selected={selected}

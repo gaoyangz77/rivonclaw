@@ -28,6 +28,15 @@ export type ShopSettingEscalationRouteDefaultValue = Omit<GQL.ShopSettingEscalat
 /** An account default of the bad-review follow-up group. */
 export type ShopSettingBadReviewFollowUpDefaultValue = Omit<GQL.ShopSettingBadReviewFollowUpDefault, "__typename">;
 
+/** An account default of the AI Customer Service switch (and whether turning it off also releases TikTok's chat assignment). */
+export type ShopSettingCsAiEnabledDefaultValue = Omit<GQL.ShopSettingCsAiEnabledDefault, "__typename">;
+
+/** An account default of the AI Affiliate switch. */
+export type ShopSettingAffiliateAiEnabledDefaultValue = Omit<
+  GQL.ShopSettingAffiliateAiEnabledDefault,
+  "__typename"
+>;
+
 /** An account default of the daily outreach limit, as the backend reports it. */
 export type ShopSettingDailyOutreachLimitDefaultValue = Omit<
   GQL.ShopSettingDailyOutreachLimitDefault,
@@ -57,11 +66,13 @@ export type ShopSettingSource = Omit<GQL.ShopSettingSourceView, "__typename">;
 export const ShopSettingDefaultsModel = types.model("ShopSettingDefaults", {
   // `frozen` accepts undefined itself, so the null default is declared on it
   // (`maybeNull(frozen())` would leave an absent group undefined).
+  affiliateAiEnabled: types.frozen<ShopSettingAffiliateAiEnabledDefaultValue | null>(null),
   affiliateBusinessPrompt: types.frozen<ShopSettingTextDefaultValue | null>(null),
   affiliateDecisionThresholds: types.frozen<ShopSettingDecisionThresholdsDefaultValue | null>(null),
   affiliateDailyOutreachLimit: types.frozen<ShopSettingDailyOutreachLimitDefaultValue | null>(null),
   affiliateSamplePerformanceFollowUp:
     types.frozen<ShopSettingSamplePerformanceFollowUpDefaultValue | null>(null),
+  csAiEnabled: types.frozen<ShopSettingCsAiEnabledDefaultValue | null>(null),
   csBusinessPrompt: types.frozen<ShopSettingTextDefaultValue | null>(null),
   csLogisticsReminders: types.frozen<ShopSettingLogisticsRemindersDefaultValue | null>(null),
   csMessageAutoTranslation: types.frozen<ShopSettingMessageAutoTranslationDefaultValue | null>(null),

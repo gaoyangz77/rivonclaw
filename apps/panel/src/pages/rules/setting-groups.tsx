@@ -4,26 +4,36 @@ import {
   registerSettingGroup,
   type SettingGroupRegistration,
 } from "../../components/rules/setting-group-registration.js";
+import { describeSwitchAccountState } from "../../components/rules/rules-utils.js";
 import { BadReviewFollowUpEditor } from "./components/BadReviewFollowUpEditor.js";
 import {
   BusinessPromptEditor,
   BusinessPromptTemplateBuilder,
 } from "./components/BusinessPromptEditor.js";
+import { CsAiEnabledEditor } from "./components/CsAiEnabledEditor.js";
+import { CsAiTurnOffDialog } from "./components/CsAiTurnOffDialog.js";
 import { EscalationRouteEditor } from "./components/EscalationRouteEditor.js";
 import { LogisticsRemindersEditor } from "./components/LogisticsRemindersEditor.js";
 import { MessageAutoTranslationEditor } from "./components/MessageAutoTranslationEditor.js";
 import {
+  EMPTY_CS_AI_ENABLED,
   EMPTY_BAD_REVIEW_FOLLOW_UP,
   EMPTY_ESCALATION_ROUTE,
   EMPTY_LOGISTICS_REMINDERS,
   badReviewFollowUpFromDefault,
   badReviewFollowUpInput,
+  csAiEnabledFromDefault,
+  csAiEnabledInput,
+  csAiEnabledShopInput,
   describeBadReviewFollowUp,
+  describeCsAiEnabled,
   describeEscalationRoute,
   describeLogisticsReminders,
   describeMessageAutoTranslation,
   isEmptyEscalationRoute,
   readShopBadReviewFollowUp,
+  readShopCsAiEnabled,
+  sameCsAiEnabled,
   readShopEscalationRoute,
   readShopLogisticsReminders,
   sameBadReviewFollowUp,
@@ -33,10 +43,48 @@ import {
   validateEscalationRoute,
   readShopMessageAutoTranslation,
   type BadReviewFollowUpValue,
+  type CsAiEnabledValue,
   type EscalationRouteValue,
   type LogisticsRemindersValue,
   type MessageAutoTranslationValue,
 } from "./cs-setting-values.js";
+
+/**
+ * AI 客服 (ADR-141): whether the AI handles the shop's buyer conversations. The shop's own value is
+ * `services.customerService.enabled`. Turning it off asks first, and the question can also release
+ * TikTok's chat assignment, which is why the value carries `releaseChatAssignment`.
+ */
+export const csAiEnabledGroup: SettingGroupDescriptor<CsAiEnabledValue> = {
+  group: GQL.ShopSettingGroup.CsAiEnabled,
+  id: "csAiEnabled",
+  modes: [GQL.ShopSettingSourceMode.Inherit, GQL.ShopSettingSourceMode.Own],
+  emptyValue: EMPTY_CS_AI_ENABLED,
+  Editor: CsAiEnabledEditor,
+  readAccountSetting: (defaults) => {
+    const current = defaults?.csAiEnabled;
+    return current
+      ? { revision: current.revision, updatedAt: current.updatedAt, value: csAiEnabledFromDefault(current.value) }
+      : null;
+  },
+  readShopValue: readShopCsAiEnabled,
+  toDefaultInput: (value) => ({
+    group: GQL.ShopSettingGroup.CsAiEnabled,
+    csAiEnabled: csAiEnabledInput(value),
+  }),
+  // Off is a setting like any other.
+  isEmptyValue: () => false,
+  equal: sameCsAiEnabled,
+  toShopServicesInput: (value) => ({ customerService: csAiEnabledShopInput(value) }),
+  aiService: { service: "CUSTOMER_SERVICE", isOn: (value) => value.enabled },
+  // Only a save that turns it off from on (or from nothing saved) asks.
+  saveConfirmation: {
+    isRequired: (value, saved) => !value.enabled && saved?.enabled !== false,
+    Dialog: CsAiTurnOffDialog,
+  },
+  describeAccountState: (account, rows, t) =>
+    describeSwitchAccountState((value) => value.enabled, account, rows, t),
+  describeValue: describeCsAiEnabled,
+};
 
 export const csBusinessPromptGroup: SettingGroupDescriptor<string> = {
   group: GQL.ShopSettingGroup.CsBusinessPrompt,
@@ -56,6 +104,7 @@ export const csBusinessPromptGroup: SettingGroupDescriptor<string> = {
     group: GQL.ShopSettingGroup.CsBusinessPrompt,
     csBusinessPrompt: value,
   }),
+  toShopServicesInput: (value) => ({ customerService: { businessPrompt: value } }),
   isEmptyValue: (value) => value.trim() === "",
   describeValue: (value) => value,
 };
@@ -89,6 +138,12 @@ export const csLogisticsRemindersGroup: SettingGroupDescriptor<LogisticsReminder
       deliveryFailureReminderEnabled: value.deliveryFailureReminderEnabled,
     },
   }),
+  toShopServicesInput: (value) => ({
+    customerService: {
+      pickupReminderEnabled: value.pickupReminderEnabled,
+      deliveryFailureReminderEnabled: value.deliveryFailureReminderEnabled,
+    },
+  }),
   // Both switches off is a setting like any other.
   isEmptyValue: () => false,
   equal: sameLogisticsReminders,
@@ -107,6 +162,7 @@ export const csMessageAutoTranslationGroup: SettingGroupDescriptor<MessageAutoTr
     group: GQL.ShopSettingGroup.CsMessageAutoTranslation,
     messageAutoTranslation: value,
   }),
+  toShopServicesInput: (value) => ({ customerService: { messageAutoTranslation: value } }),
   isEmptyValue: () => false,
   describeValue: describeMessageAutoTranslation,
 };
@@ -138,6 +194,12 @@ export const csEscalationRouteGroup: SettingGroupDescriptor<EscalationRouteValue
       escalationRecipientId: value.escalationRecipientId,
     },
   }),
+  toShopServicesInput: (value) => ({
+    customerService: {
+      escalationChannelId: value.escalationChannelId,
+      escalationRecipientId: value.escalationRecipientId,
+    },
+  }),
   isEmptyValue: isEmptyEscalationRoute,
   validate: validateEscalationRoute,
   equal: sameEscalationRoute,
@@ -165,6 +227,7 @@ export const csBadReviewFollowUpGroup: SettingGroupDescriptor<BadReviewFollowUpV
     group: GQL.ShopSettingGroup.CsBadReviewFollowUp,
     badReviewFollowUp: badReviewFollowUpInput(value),
   }),
+  toShopServicesInput: (value) => ({ customerService: { reviewOptimization: badReviewFollowUpInput(value) } }),
   isEmptyValue: () => false,
   validate: validateBadReviewFollowUp,
   equal: sameBadReviewFollowUp,
@@ -174,10 +237,11 @@ export const csBadReviewFollowUpGroup: SettingGroupDescriptor<BadReviewFollowUpV
 /**
  * The Customer Service setting groups, in order. Adding a group is: its field in the defaults
  * document and model, a descriptor and an editor like the one above, its translations, and a
- * line here. The page shell, the list and the section do not change. The approved order is business
- * prompt, logistics reminders, escalation route, bad-review follow-up, message auto-translation.
+ * line here. The page shell, the list and the section do not change. The approved order is AI Customer
+ * Service, business prompt, logistics reminders, escalation route, bad-review follow-up, message auto-translation.
  */
 export const CUSTOMER_SERVICE_SETTING_GROUPS: readonly SettingGroupRegistration[] = [
+  registerSettingGroup(csAiEnabledGroup),
   registerSettingGroup(csBusinessPromptGroup),
   registerSettingGroup(csLogisticsRemindersGroup),
   registerSettingGroup(csEscalationRouteGroup),

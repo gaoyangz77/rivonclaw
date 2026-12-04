@@ -20,6 +20,7 @@ import {
   TkText,
   TkToolbar,
 } from "../design-system/index.js";
+import { AddExceptionDialog } from "./AddExceptionDialog.js";
 import type { SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
 import {
   EXCEPTION_PAGE_SIZE,
@@ -38,6 +39,8 @@ interface ExceptionShopsPanelProps<TValue> {
   followingCount: number;
   busy: boolean;
   onChange: (shopId: string) => void;
+  /** Open the shop's dialog for a shop that follows the account setting, to give it a setting of its own. */
+  onAddException: (shopId: string) => void;
   onAlign: () => Promise<boolean>;
   /** Make the named shops follow the account setting; resolves true when it went through. */
   onFollow: (shopIds: readonly string[]) => Promise<boolean>;
@@ -57,6 +60,7 @@ export function ExceptionShopsPanel<TValue>({
   followingCount,
   busy,
   onChange,
+  onAddException,
   onAlign,
   onFollow,
   onClear,
@@ -67,9 +71,11 @@ export function ExceptionShopsPanel<TValue>({
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);
   const [confirmingFollow, setConfirmingFollow] = useState(false);
+  const [addingException, setAddingException] = useState(false);
   const stem = `shopSettings.groups.${descriptor.id}`;
 
   const exceptions = exceptionRows(rows);
+  const followers = rows.filter((row) => row.mode === GQL.ShopSettingSourceMode.Inherit);
   const slice = pageOf(filterRows(exceptions, query), requestedPage, EXCEPTION_PAGE_SIZE);
   const selected = exceptions.filter((row) => selectedIds.includes(row.id));
   const shownSelected = slice.items.filter((row) => selectedIds.includes(row.id));
@@ -86,6 +92,13 @@ export function ExceptionShopsPanel<TValue>({
       <TkPanelHeader
         title={t("shopSettings.exceptions.title", { count: exceptions.length })}
         description={t("shopSettings.exceptions.description", { count: followingCount })}
+        actions={
+          followingCount > 0 && (
+            <TkButton size="sm" disabled={busy} onClick={() => setAddingException(true)}>
+              {t("shopSettings.exceptions.add")}
+            </TkButton>
+          )
+        }
       />
       {exceptions.length === 0 ? (
         <TkPanelBody>
@@ -253,6 +266,17 @@ export function ExceptionShopsPanel<TValue>({
           {t("shopSettings.clear.action")}
         </TkButton>
       </TkPanelFooter>
+      {addingException && (
+        <AddExceptionDialog
+          descriptor={descriptor}
+          rows={followers}
+          onClose={() => setAddingException(false)}
+          onPick={(shopId) => {
+            setAddingException(false);
+            onAddException(shopId);
+          }}
+        />
+      )}
       <TkConfirmDialog
         isOpen={confirmingClear}
         title={t("shopSettings.clear.title")}

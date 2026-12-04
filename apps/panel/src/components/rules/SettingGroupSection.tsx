@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { GQL } from "@rivonclaw/core";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { TkAlert, TkFormStack } from "../design-system/index.js";
@@ -6,6 +7,7 @@ import type { SettingGroupDescriptor } from "./rules-types.js";
 import { useSettingGroup } from "./useSettingGroup.js";
 import { AccountSettingPanel } from "./AccountSettingPanel.js";
 import { AdoptShopDialog } from "./AdoptShopDialog.js";
+import { AiRunnerStatus } from "./AiRunnerStatus.js";
 import { ExceptionShopsPanel } from "./ExceptionShopsPanel.js";
 import { ShopSourceDialog } from "./ShopSourceDialog.js";
 
@@ -24,6 +26,8 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
   const [adopting, setAdopting] = useState(false);
   // The id of the shop being changed; the dialog reads its row again on every render.
   const [changingShopId, setChangingShopId] = useState<string | null>(null);
+  // Set when a following shop is made an exception: the dialog opens on "use its own".
+  const [startAsOwn, setStartAsOwn] = useState(false);
 
   const { account, rows } = state;
   const changingRow = changingShopId ? rows.find((row) => row.id === changingShopId) : undefined;
@@ -35,6 +39,7 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
       {!dialogOpen && state.notice && (
         <TkAlert tone="success">{t(state.notice.key, { count: state.notice.count })}</TkAlert>
       )}
+      {descriptor.aiService && <AiRunnerStatus runner={state.runner} busy={state.busy} />}
       <AccountSettingPanel
         descriptor={descriptor}
         account={account}
@@ -56,6 +61,12 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
           busy={state.busy}
           onChange={(shopId) => {
             state.clearMessages();
+            setStartAsOwn(false);
+            setChangingShopId(shopId);
+          }}
+          onAddException={(shopId) => {
+            state.clearMessages();
+            setStartAsOwn(true);
             setChangingShopId(shopId);
           }}
           onAlign={state.alignShops}
@@ -82,11 +93,14 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
           key={changingRow.id}
           descriptor={descriptor}
           row={changingRow}
+          initialMode={startAsOwn ? GQL.ShopSettingSourceMode.Own : undefined}
           accountValue={account.value}
           busy={state.busy}
           errorKey={state.errorKey}
-          onSave={async (mode, addition) => {
-            const saved = await state.setShopSource(changingRow.id, mode, addition);
+          onSave={async (mode, addition, own) => {
+            const saved = own
+              ? await state.saveShopOwn(changingRow.id, own.value, mode !== changingRow.mode, own.changed)
+              : await state.setShopSource(changingRow.id, mode, addition);
             if (saved) setChangingShopId(null);
             return saved;
           }}

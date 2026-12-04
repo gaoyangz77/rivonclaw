@@ -6,6 +6,10 @@
   padding: var(--tk-v1-space-3) var(--tk-v1-space-6);
 }
 
+.affiliate-rules-ai-switch {
+  margin-bottom: var(--tk-v1-space-8);
+}
+
 .affiliate-rules-account,
 .affiliate-rules-exceptions {
   margin-top: var(--tk-v1-space-8);

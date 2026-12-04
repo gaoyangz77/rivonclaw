@@ -176,8 +176,11 @@ afterEach(() => {
   cleanup();
 });
 
+/** The page opens on AI Customer Service (the first group); these tests work on the business prompt. */
 async function renderSection() {
   render(<CustomerServiceRulesPage />);
+  const nav = await screen.findByRole("navigation", { name: "Settings" });
+  fireEvent.click(within(nav).getByText("Business prompt"));
   await screen.findByText("Business prompt · Account setting");
 }
 
@@ -202,15 +205,16 @@ describe("Customer Service rules page without an account setting", () => {
     const nav = screen.getByRole("navigation", { name: "Settings" });
     const buttons = within(nav).getAllByRole("button");
     expect(buttons.map((button) => button.querySelector("strong, span")?.textContent)).toEqual([
+      "AI Customer Service",
       "Business prompt",
       "Logistics reminders",
       "Escalation notice",
       "Bad-review follow-up",
       "Message auto-translation",
     ]);
-    expect(within(buttons[0]!).getByText("No account setting yet, shops use their own")).toBeTruthy();
-    expect(buttons[0]!.getAttribute("aria-current")).toBe("true");
-    expect(buttons[1]!.getAttribute("aria-current")).toBeNull();
+    expect(within(buttons[1]!).getByText("No account setting yet, shops use their own")).toBeTruthy();
+    expect(buttons[1]!.getAttribute("aria-current")).toBe("true");
+    expect(buttons[0]!.getAttribute("aria-current")).toBeNull();
   });
 
   it("creates the setting from what the seller writes", async () => {

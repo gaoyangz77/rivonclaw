@@ -16,6 +16,22 @@ const DRAIN_INTERVAL_MS = 2000;
 const isWhole = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
 
 const GROUPS = {
+  // AI Customer Service (ADR-141): the switch is the shop's own `enabled`. `releaseChatAssignment`
+  // is not stored on a shop, so a following shop receives the switch only.
+  CS_AI_ENABLED: {
+    field: "csAiEnabled",
+    inputKey: "csAiEnabled",
+    typename: "ShopSettingCsAiEnabledDefault",
+    valueTypename: "ShopSettingCsAiEnabled",
+    initial: (index) => ({ enabled: index % 5 !== 3, releaseChatAssignment: false }),
+    normalize: (input) =>
+      typeof input?.enabled === "boolean" && typeof input?.releaseChatAssignment === "boolean"
+        ? { enabled: input.enabled, releaseChatAssignment: input.releaseChatAssignment }
+        : null,
+    isEmpty: () => false,
+    forShop: (value) => ({ enabled: value.enabled, releaseChatAssignment: false }),
+    toShopFields: (value) => ({ enabled: value.enabled }),
+  },
   CS_LOGISTICS_REMINDERS: {
     field: "csLogisticsReminders",
     inputKey: "logisticsReminders",
@@ -111,7 +127,36 @@ const GROUPS = {
   },
 };
 
+/**
+ * What a shop update (`updateShop` with a Customer Service input) writes into each group, from the
+ * input's fields; undefined when the input does not touch the group. The business prompt is the
+ * review mock's own and is handled there.
+ */
+const FROM_SHOP_INPUT = {
+  CS_AI_ENABLED: (cs) =>
+    typeof cs.enabled === "boolean" ? { enabled: cs.enabled, releaseChatAssignment: false } : undefined,
+  CS_LOGISTICS_REMINDERS: (cs, current) =>
+    typeof cs.pickupReminderEnabled === "boolean" || typeof cs.deliveryFailureReminderEnabled === "boolean"
+      ? {
+          pickupReminderEnabled: cs.pickupReminderEnabled ?? current.pickupReminderEnabled,
+          deliveryFailureReminderEnabled: cs.deliveryFailureReminderEnabled ?? current.deliveryFailureReminderEnabled,
+        }
+      : undefined,
+  CS_MESSAGE_AUTO_TRANSLATION: (cs) => cs.messageAutoTranslation ?? undefined,
+  CS_ESCALATION_ROUTE: (cs, current) =>
+    cs.escalationChannelId !== undefined || cs.escalationRecipientId !== undefined
+      ? {
+          escalationChannelId: cs.escalationChannelId ?? current.escalationChannelId,
+          escalationRecipientId: cs.escalationRecipientId ?? current.escalationRecipientId,
+        }
+      : undefined,
+  CS_BAD_REVIEW_FOLLOW_UP: (cs) =>
+    cs.reviewOptimization ? GROUPS.CS_BAD_REVIEW_FOLLOW_UP.normalize(cs.reviewOptimization) ?? undefined : undefined,
+};
+
 const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** What a shop holds of a default's value (most groups: all of it). */
+const shopValueOf = (group, value) => GROUPS[group].forShop?.(value) ?? structuredClone(value);
 
 // group enum -> { revision, updatedAt, value } | absent
 const defaults = new Map();
@@ -146,7 +191,7 @@ function applyDefault(shop, group) {
   const source = sourceOf(shop, group);
   if (!current || source.mode !== "INHERIT" || source.appliedRevision === current.revision) return;
   const state = stateOf(shop);
-  state.values.set(group, structuredClone(current.value));
+  state.values.set(group, shopValueOf(group, current.value));
   state.sources.set(group, { ...source, appliedRevision: current.revision, failedAt: null });
 }
 
@@ -259,7 +304,7 @@ export function handleCsGroupOperation(operationName, variables, shops, shopDocu
       const current = defaults.get(group);
       if (!current) return refuse("SHOP_SETTING_DEFAULT_REQUIRED", "No default to align to");
       for (const shop of shops) {
-        if (sourceOf(shop, group).mode === "OWN" && sameValue(stateOf(shop).values.get(group), current.value)) {
+        if (sourceOf(shop, group).mode === "OWN" && sameValue(stateOf(shop).values.get(group), shopValueOf(group, current.value))) {
           setInherit(shop, current);
         }
       }
@@ -295,4 +340,24 @@ export function handleCsGroupOperation(operationName, variables, shops, shopDocu
     default:
       return null;
   }
+}
+
+/**
+ * Apply the Customer Service part of a shop update to the groups' values. As on the backend, an edit
+ * that changes the value of a group the shop follows takes the shop out of that group (it becomes OWN);
+ * an edit that leaves the value as it is does not. Returns the group names it changed.
+ */
+export function applyCsShopServices(shop, cs) {
+  const state = stateOf(shop);
+  const changed = [];
+  for (const [group, read] of Object.entries(FROM_SHOP_INPUT)) {
+    const current = state.values.get(group);
+    const next = read(cs, current);
+    if (next === undefined || sameValue(next, current)) continue;
+    state.values.set(group, next);
+    const source = sourceOf(shop, group);
+    if (source.mode !== "OWN") state.sources.set(group, { mode: "OWN", addition: null, appliedRevision: 0 });
+    changed.push(group);
+  }
+  return changed;
 }

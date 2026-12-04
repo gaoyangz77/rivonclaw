@@ -51,4 +51,16 @@ describe("Affiliate setting group translations", () => {
     );
     expect(zh("shopSettings.groups.affiliateBusinessPrompt.cardTitle")).toContain("账号设置");
   });
+
+  it("uses the product owner's wording for the AI Affiliate switch", () => {
+    const zh = i18n.getFixedT("zh");
+    expect(zh("shopSettings.groups.affiliateAiEnabled.title")).toBe("AI 达人");
+    expect(zh("shopSettings.groups.affiliateAiEnabled.cardHint")).toBe(
+      "关掉后 AI 不再处理达人业务；达人数据照常同步，两个工作台照常可用。开着时，受保护的达人和分配给人工 BD 的达人，AI 也不会联系。",
+    );
+    expect(zh("shopSettings.groups.affiliateAiEnabled.turnOff.title")).toBe("关闭 AI 达人？");
+    expect(zh("shopSettings.groups.affiliateAiEnabled.turnOff.message")).toBe(
+      "关闭后 AI 不再处理这些店铺的达人业务；达人数据照常同步，两个工作台照常可用。",
+    );
+  });
 });

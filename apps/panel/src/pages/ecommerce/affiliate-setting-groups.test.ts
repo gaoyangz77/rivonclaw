@@ -4,7 +4,9 @@ import type { ShopSettingDefaults } from "@rivonclaw/core/models";
 import { ShopModel } from "../../store/models/index.js";
 import i18n from "../../i18n/index.js";
 import {
+  AFFILIATE_AI_ENABLED_REGISTRATION,
   AFFILIATE_SETTING_GROUPS,
+  affiliateAiEnabledGroup,
   affiliateBusinessPromptGroup,
   affiliateDailyOutreachLimitGroup,
   affiliateDecisionThresholdsGroup,
@@ -207,5 +209,76 @@ describe("Post-fulfillment sales follow-up", () => {
     await i18n.changeLanguage("zh");
     expect(group.describeValue(draft, i18n.t)).toBe("出单少于 2 单 · 第 7, 14 天");
     await i18n.changeLanguage("en");
+  });
+});
+
+describe("AI Affiliate switch", () => {
+  it("is registered apart from the list of detail settings", () => {
+    expect(AFFILIATE_AI_ENABLED_REGISTRATION.group).toBe(GQL.ShopSettingGroup.AffiliateAiEnabled);
+    expect(AFFILIATE_SETTING_GROUPS.map((registration) => registration.group)).not.toContain(
+      GQL.ShopSettingGroup.AffiliateAiEnabled,
+    );
+    expect(affiliateAiEnabledGroup.modes).toEqual([Inherit, Own]);
+  });
+
+  it("reads a shop's switch, off when it has no Affiliate settings", () => {
+    expect(affiliateAiEnabledGroup.readShopValue(shopWith({ enabled: true }))).toBe(true);
+    expect(affiliateAiEnabledGroup.readShopValue(shopWith({ enabled: false }))).toBe(false);
+    expect(affiliateAiEnabledGroup.readShopValue(shopWith(null))).toBe(false);
+  });
+
+  it("reads and writes the account setting as a plain boolean", () => {
+    expect(affiliateAiEnabledGroup.readAccountSetting(defaults({ affiliateAiEnabled: { ...STAMP, value: false } }))).toEqual({
+      ...STAMP,
+      value: false,
+    });
+    expect(affiliateAiEnabledGroup.readAccountSetting(defaults({}))).toBeNull();
+    expect(affiliateAiEnabledGroup.toDefaultInput(false)).toEqual({
+      group: GQL.ShopSettingGroup.AffiliateAiEnabled,
+      affiliateAiEnabled: false,
+    });
+    expect(affiliateAiEnabledGroup.isEmptyValue(false)).toBe(false);
+  });
+
+  it("asks for confirmation only when the switch is saved off", () => {
+    const required = affiliateAiEnabledGroup.saveConfirmation!.isRequired;
+    expect(required(false, true)).toBe(true);
+    expect(required(false, null)).toBe(true);
+    expect(required(true, false)).toBe(false);
+    // Already off: nothing is being turned off.
+    expect(required(false, false)).toBe(false);
+  });
+
+  it("is marked as the Affiliate AI switch, on when true", () => {
+    expect(affiliateAiEnabledGroup.aiService).toMatchObject({ service: "AFFILIATE" });
+    expect(affiliateAiEnabledGroup.aiService!.isOn(true)).toBe(true);
+    expect(affiliateAiEnabledGroup.aiService!.isOn(false)).toBe(false);
+  });
+});
+
+describe("writing one shop's own value", () => {
+  it("gives every Affiliate group the services part of the shop update", () => {
+    expect(affiliateAiEnabledGroup.toShopServicesInput!(false)).toEqual({ affiliateService: { enabled: false } });
+    expect(affiliateBusinessPromptGroup.toShopServicesInput!("Be brief.")).toEqual({
+      affiliateService: { businessPrompt: "Be brief." },
+    });
+    expect(affiliateDecisionThresholdsGroup.toShopServicesInput!("3.5")).toEqual({
+      affiliateService: { decisionThresholds: { minExpectedSalesUnits: 3.5 } },
+    });
+    expect(affiliateDailyOutreachLimitGroup.toShopServicesInput!("800")).toEqual({
+      affiliateService: { campaignDailyCreatorOutreachLimit: 800 },
+    });
+    expect(
+      affiliateSamplePerformanceFollowUpGroup.toShopServicesInput!({
+        enabled: true,
+        lowOrderThreshold: "2",
+        stages: [{ id: "a", delayDays: "7" }],
+      }),
+    ).toEqual({
+      affiliateService: {
+        samplePerformanceFollowUp: { enabled: true, lowOrderThreshold: 2, stages: [{ id: "a", delayDays: 7 }] },
+      },
+    });
+    expect(() => affiliateDecisionThresholdsGroup.toShopServicesInput!("")).toThrow();
   });
 });

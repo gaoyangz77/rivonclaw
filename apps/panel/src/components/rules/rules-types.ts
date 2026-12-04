@@ -3,6 +3,7 @@ import type { TFunction } from "i18next";
 import type { GQL } from "@rivonclaw/core";
 import type { Instance } from "mobx-state-tree";
 import type { ShopSettingDefaults } from "@rivonclaw/core/models";
+import type { ShopAiService } from "../../lib/shop-ai-runner.js";
 import type { ShopModel } from "../../store/models/index.js";
 
 /** A shop of the Panel store, with its setting sources. */
@@ -13,6 +14,35 @@ export interface SettingEditorProps<TValue> {
   value: TValue;
   onChange: (value: TValue) => void;
   disabled: boolean;
+  /**
+   * Whose value is edited: the account setting (default) or one shop's own. For an editor whose
+   * accessible name differs between the two.
+   */
+  scope?: "account" | "shop";
+}
+
+/** What the dialog of a save confirmation receives. */
+export interface SaveConfirmationProps<TValue> {
+  /** Whose setting is saved: the account's (for the shops that follow it) or one shop's own. */
+  scope: "account" | "shop";
+  /** The value about to be saved. */
+  value: TValue;
+  /** Go on and save. The dialog may amend the value first (an extra choice the seller made in it). */
+  onConfirm: (value: TValue) => void;
+  onCancel: () => void;
+}
+
+/**
+ * A question the seller must answer before a value of this group is saved, for a save that has
+ * consequences beyond the setting itself (turning an AI off).
+ */
+export interface SaveConfirmation<TValue> {
+  /**
+   * Whether saving `value` over what is saved now (`saved`, null when nothing is) needs the question.
+   * The same test serves the account setting and one shop's own value.
+   */
+  isRequired: (value: TValue, saved: TValue | null) => boolean;
+  Dialog: ComponentType<SaveConfirmationProps<TValue>>;
 }
 
 /** The account's default of one group, as plain values (never a store node). */
@@ -47,6 +77,19 @@ export interface SettingGroupDescriptor<TValue> {
   readPlatformText?: (shop: Shop) => string;
   /** The mutation input that sets the account default to this value. */
   toDefaultInput: (value: TValue) => GQL.SetShopSettingDefaultInput;
+  /**
+   * The services part of the shop update that writes this value as one shop's own (ADR-141). A group
+   * that has it lets the shop's exception dialog edit the value itself, with the group's `Editor`;
+   * `validate`, `equal` and `saveConfirmation` apply to that save as they do to the account setting.
+   * Absent: the dialog can only choose where the shop gets the value from.
+   */
+  toShopServicesInput?: (value: TValue) => GQL.ShopServiceConfigInput;
+  /**
+   * Marks the group as an AI switch and says how to read it: which service the AI belongs to, and
+   * whether a value of the group is "on". A shop whose AI is on needs something that runs it; the
+   * shell offers to start one for the shops that have none.
+   */
+  aiService?: { service: ShopAiService; isOn: (value: TValue) => boolean };
   /** True for a value that says nothing yet (no text, no route). Such a value is never offered as an account setting. */
   isEmptyValue: (value: TValue) => boolean;
   /**
@@ -58,6 +101,20 @@ export interface SettingGroupDescriptor<TValue> {
   validate?: (value: TValue, t: TFunction) => string | null;
   /** Whether two values are the same setting, for "unchanged" and "identical" checks. Default `Object.is`. */
   equal?: (a: TValue, b: TValue) => boolean;
+  /**
+   * Asked before the account setting is saved, when `isRequired` says the value needs it. Absent
+   * for a group whose saves need no question.
+   */
+  saveConfirmation?: SaveConfirmation<TValue>;
+  /**
+   * Where the account stands, as the group's row in the list says it. Absent: the generic
+   * "following / exceptions" counts. `rows` are all shops; a group may count the ones that differ.
+   */
+  describeAccountState?: (
+    account: AccountSetting<TValue>,
+    rows: readonly ShopSettingRow<TValue>[],
+    t: TFunction,
+  ) => string;
   /** Plain text of a value, for lists and previews. `t` is the page's translator, for descriptions that need text. */
   describeValue: (value: TValue, t: TFunction) => string;
 }

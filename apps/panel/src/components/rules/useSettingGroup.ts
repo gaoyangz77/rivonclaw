@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GQL } from "@rivonclaw/core";
+import { shopIdsWithAiButNoRunner } from "../../lib/shop-ai-runner.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import type { AccountSetting, SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
 import {
@@ -10,6 +11,7 @@ import {
   tallyRows,
   type SourceTally,
 } from "./rules-utils.js";
+import { useAiRunner, type AiRunnerState } from "./useAiRunner.js";
 
 /** What an operation tells the seller once it is done. Translation key plus the count it states. */
 export interface SettingNotice {
@@ -41,6 +43,13 @@ export interface SettingGroupState<TValue> extends SettingGroupData<TValue> {
     mode: GQL.ShopSettingSourceMode,
     addition: string,
   ) => Promise<boolean>;
+  /**
+   * Save one shop's own value: put the shop in OWN when it is not (`makeOwn`) and write the value
+   * when it changed (`valueChanged`). For a group with `toShopServicesInput`.
+   */
+  saveShopOwn: (shopId: string, value: TValue, makeOwn: boolean, valueChanged: boolean) => Promise<boolean>;
+  /** The runner step of an AI switch group; `applies` is false for every other group. */
+  runner: AiRunnerState;
 }
 
 /**
@@ -109,6 +118,21 @@ export function useSettingGroup<TValue>(
   const { account, rows, tally } = useSettingGroupData(descriptor);
   const hasPending = tally.pending > 0;
   const refresh = useRefreshRules();
+  const runner = useAiRunner(descriptor);
+  const { runForMissing, runForShops } = runner;
+
+  /**
+   * After a change that can leave shops with their AI on and nothing to run it (the account setting
+   * saved on, adopt, align, follow): start a runner for them, while the account setting is on.
+   * Failures are shown by the runner's own report, not as a failure of the operation.
+   */
+  const startRunnersWhileAccountOn = useCallback(async () => {
+    const aiService = descriptor.aiService;
+    if (!aiService) return;
+    const current = descriptor.readAccountSetting(entityStore.shopSettingDefaults);
+    if (!current || !aiService.isOn(current.value)) return;
+    await runForMissing();
+  }, [descriptor, entityStore, runForMissing]);
 
   // Following shops take a changed default in the background. Re-read until none is waiting;
   // the timer holds the store and a flag, never a node.
@@ -160,9 +184,10 @@ export function useSettingGroup<TValue>(
       run(async () => {
         await entityStore.setShopSettingDefault(descriptor.toDefaultInput(value));
         await refresh();
+        await startRunnersWhileAccountOn();
         return { key: "shopSettings.notice.saved" };
       }),
-    [descriptor, entityStore, refresh, run],
+    [descriptor, entityStore, refresh, run, startRunnersWhileAccountOn],
   );
 
   const adoptShop = useCallback(
@@ -170,9 +195,10 @@ export function useSettingGroup<TValue>(
       run(async () => {
         await entityStore.adoptShopSettingDefault(descriptor.group, shopId);
         await refresh();
+        await startRunnersWhileAccountOn();
         return { key: "shopSettings.notice.adopted", count: currentTally().following };
       }),
-    [currentTally, descriptor, entityStore, refresh, run],
+    [currentTally, descriptor, entityStore, refresh, run, startRunnersWhileAccountOn],
   );
 
   const alignShops = useCallback(
@@ -181,12 +207,13 @@ export function useSettingGroup<TValue>(
         const before = currentTally().following;
         await entityStore.alignShopSettingSources(descriptor.group);
         await refresh();
+        await startRunnersWhileAccountOn();
         const switched = currentTally().following - before;
         return switched > 0
           ? { key: "shopSettings.notice.aligned", count: switched }
           : { key: "shopSettings.notice.alignedNone" };
       }),
-    [currentTally, descriptor, entityStore, refresh, run],
+    [currentTally, descriptor, entityStore, refresh, run, startRunnersWhileAccountOn],
   );
 
   const followShops = useCallback(
@@ -194,9 +221,10 @@ export function useSettingGroup<TValue>(
       run(async () => {
         await entityStore.followShopSettingDefault(descriptor.group, shopIds);
         await refresh();
+        await startRunnersWhileAccountOn();
         return { key: "shopSettings.notice.followed", count: shopIds.length };
       }),
-    [descriptor, entityStore, refresh, run],
+    [descriptor, entityStore, refresh, run, startRunnersWhileAccountOn],
   );
 
   const clearAccountSetting = useCallback(
@@ -218,9 +246,34 @@ export function useSettingGroup<TValue>(
           mode,
           addition: mode === GQL.ShopSettingSourceMode.Append ? addition : null,
         });
+        // A shop that now follows an account setting that is on may have its AI on with no runner.
+        if (mode === GQL.ShopSettingSourceMode.Inherit) await startRunnersWhileAccountOn();
         return null;
       }),
-    [descriptor, entityStore, run],
+    [descriptor, entityStore, run, startRunnersWhileAccountOn],
+  );
+
+  const saveShopOwn = useCallback(
+    (shopId: string, value: TValue, makeOwn: boolean, valueChanged: boolean) =>
+      run(async () => {
+        const toServices = descriptor.toShopServicesInput;
+        if (valueChanged && !toServices) {
+          throw new Error(`Setting group ${descriptor.id} cannot write a shop's own value`);
+        }
+        await entityStore.saveShopSettingOwn({
+          shopId,
+          group: descriptor.group,
+          makeOwn,
+          services: valueChanged && toServices ? toServices(value) : null,
+        });
+        // A shop saved with its AI on needs something to run it.
+        const aiService = descriptor.aiService;
+        if (aiService?.isOn(value) && shopIdsWithAiButNoRunner(entityStore.shops, aiService.service).includes(shopId)) {
+          await runForShops([shopId]);
+        }
+        return null;
+      }),
+    [descriptor, entityStore, run, runForShops],
   );
 
   const clearMessages = useCallback(() => {
@@ -242,5 +295,7 @@ export function useSettingGroup<TValue>(
     followShops,
     clearAccountSetting,
     setShopSource,
+    saveShopOwn,
+    runner,
   };
 }
