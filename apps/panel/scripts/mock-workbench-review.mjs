@@ -1090,6 +1090,7 @@ const server = createServer((request, response) => {
       try {
         const settings = JSON.parse(body);
         if (settings.panel_theme) runtimeSnapshot.appSettings.panelTheme = settings.panel_theme;
+        if (settings.locale) runtimeSnapshot.appSettings.locale = settings.locale;
         if (settings.sidebar_collapsed) {
           runtimeSnapshot.appSettings.sidebarCollapsed = settings.sidebar_collapsed === "true";
         }
