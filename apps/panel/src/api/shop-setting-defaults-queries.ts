@@ -111,24 +111,6 @@ export const SET_SHOP_SETTING_DEFAULT_MUTATION = gql`
   }
 `;
 
-export const CLEAR_SHOP_SETTING_DEFAULT_MUTATION = gql`
-  ${SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT}
-  mutation ClearShopSettingDefault($group: ShopSettingGroup!) {
-    clearShopSettingDefault(group: $group) {
-      ...ShopSettingDefaultsFields
-    }
-  }
-`;
-
-export const ADOPT_SHOP_SETTING_DEFAULT_MUTATION = gql`
-  ${SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT}
-  mutation AdoptShopSettingDefault($group: ShopSettingGroup!, $shopId: ID!) {
-    adoptShopSettingDefault(group: $group, shopId: $shopId) {
-      ...ShopSettingDefaultsFields
-    }
-  }
-`;
-
 export const ALIGN_SHOP_SETTING_SOURCES_MUTATION = gql`
   ${SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT}
   mutation AlignShopSettingSources($group: ShopSettingGroup!) {

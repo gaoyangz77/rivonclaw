@@ -952,8 +952,6 @@ interface PanelEntityOverrides {
 interface PanelRootActions {
   fetchShopSettingDefaults(): Promise<void>;
   setShopSettingDefault(input: GQL.SetShopSettingDefaultInput): Promise<void>;
-  clearShopSettingDefault(group: GQL.ShopSettingGroup): Promise<void>;
-  adoptShopSettingDefault(group: GQL.ShopSettingGroup, shopId: string): Promise<void>;
   alignShopSettingSources(group: GQL.ShopSettingGroup): Promise<void>;
   followShopSettingDefault(group: GQL.ShopSettingGroup, shopIds: readonly string[]): Promise<void>;
   setShopSettingSource(input: {

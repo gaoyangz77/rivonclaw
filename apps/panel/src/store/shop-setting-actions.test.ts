@@ -2,9 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
 import { getHost, installHost, type HostAdapter } from "../host/index.js";
 import {
-  ADOPT_SHOP_SETTING_DEFAULT_MUTATION,
   ALIGN_SHOP_SETTING_SOURCES_MUTATION,
-  CLEAR_SHOP_SETTING_DEFAULT_MUTATION,
   FOLLOW_SHOP_SETTING_DEFAULT_MUTATION,
   SET_SHOP_SETTING_DEFAULT_MUTATION,
   SET_SHOP_SETTING_SOURCE_MUTATION,
@@ -94,27 +92,6 @@ describe("shop setting actions on the Desktop host (event stream)", () => {
     });
   });
 
-  it("clearShopSettingDefault empties the group", async () => {
-    entityStore.ingestGraphQLResponse({ shopSettingDefaults: defaultsAnswer(TEXT_DEFAULT) });
-    mocks.mutate.mockResolvedValue({ data: { clearShopSettingDefault: defaultsAnswer(null) } });
-    await entityStore.clearShopSettingDefault(GROUP);
-    expect(mocks.mutate.mock.calls[0]![0]).toMatchObject({
-      mutation: CLEAR_SHOP_SETTING_DEFAULT_MUTATION,
-      variables: { group: GROUP },
-    });
-    expect(entityStore.shopSettingDefaults?.csBusinessPrompt).toBeNull();
-  });
-
-  it("adoptShopSettingDefault creates the default from the chosen shop", async () => {
-    mocks.mutate.mockResolvedValue({ data: { adoptShopSettingDefault: defaultsAnswer(TEXT_DEFAULT) } });
-    await entityStore.adoptShopSettingDefault(GROUP, "shop-1");
-    expect(mocks.mutate.mock.calls[0]![0]).toMatchObject({
-      mutation: ADOPT_SHOP_SETTING_DEFAULT_MUTATION,
-      variables: { group: GROUP, shopId: "shop-1" },
-    });
-    expect(entityStore.shopSettingDefaults?.csBusinessPrompt?.revision).toBe(2);
-  });
-
   it("alignShopSettingSources stores the answer", async () => {
     mocks.mutate.mockResolvedValue({ data: { alignShopSettingSources: defaultsAnswer(TEXT_DEFAULT) } });
     await entityStore.alignShopSettingSources(GROUP);
@@ -191,9 +168,9 @@ describe("shop setting actions on the Desktop host (event stream)", () => {
 
   it("leaves the store as it was when the backend refuses, and lets the refusal through", async () => {
     entityStore.ingestGraphQLResponse({ shopSettingDefaults: defaultsAnswer(TEXT_DEFAULT) });
-    const refusal = { errors: [{ extensions: { code: "SHOP_SETTING_DEFAULT_EXISTS" } }] };
+    const refusal = { errors: [{ extensions: { code: "SHOP_SETTING_VALUE_INVALID" } }] };
     mocks.mutate.mockRejectedValue(refusal);
-    await expect(entityStore.adoptShopSettingDefault(GROUP, "shop-1")).rejects.toBe(refusal);
+    await expect(entityStore.setShopSettingDefault({ group: GROUP, csBusinessPrompt: "" })).rejects.toBe(refusal);
     expect(entityStore.shopSettingDefaults?.csBusinessPrompt?.revision).toBe(2);
   });
 
