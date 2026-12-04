@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { computed, reaction } from "mobx";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
+import { GQL } from "@rivonclaw/core";
 import {
   TkConfirmDialog as ConfirmDialog,
   TkModal as Modal,
@@ -16,6 +17,8 @@ import {
   InfoIcon,
   RefreshIcon,
 } from "../../components/icons.js";
+import { usePlanFeature } from "../../components/billing/usePlanAccess.js";
+import { PlanFeatureNotice, PlanRefusalAlert, isPlanRefusal } from "../../components/billing/PlanNotices.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useToast } from "../../components/Toast.js";
 import { getHost } from "../../host/index.js";
@@ -36,6 +39,10 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
   const [oauthAuthUrl, setOauthAuthUrl] = useState<string | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
   const [confirmDisconnectId, setConfirmDisconnectId] = useState<string | null>(null);
+  // Connecting an ads account is the GMV Max ads feature of the plan (ADR-136 §4); what the
+  // backend still serves keeps showing, only the controls that would be refused are off.
+  const adsLocked = usePlanFeature(GQL.PlanFeature.GmvMaxAds).state === "missing";
+  const [planRefusal, setPlanRefusal] = useState<unknown>(null);
 
   const baselineAdvertiserIdsRef = useRef<Set<string>>(new Set());
   const baselineAdvertiserStatusRef = useRef<Map<string, string>>(new Map());
@@ -196,6 +203,7 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
 
   const handleConnectBusiness = useCallback(async () => {
     setOauthLoading(true);
+    setPlanRefusal(null);
     oauthCompletionHandledRef.current = false;
     baselineAdvertiserIdsRef.current = new Set(
       entityStore.adsAdvertisers.map((advertiser) => advertiser.id),
@@ -216,7 +224,8 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
         showToast(t("adsManagement.oauthTimeout"), "error");
       }, OAUTH_TIMEOUT_MS);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t("adsManagement.oauthFailed"), "error");
+      if (isPlanRefusal(err)) setPlanRefusal(err);
+      else showToast(err instanceof Error ? err.message : t("adsManagement.oauthFailed"), "error");
     } finally {
       setOauthLoading(false);
     }
@@ -275,7 +284,7 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
             <button
               className="btn btn-primary"
               onClick={handleConnectBusiness}
-              disabled={oauthLoading || oauthWaiting}
+              disabled={oauthLoading || oauthWaiting || adsLocked}
             >
               <AdsIcon />
               {oauthLoading ? t("common.loading") : t("adsManagement.connectBusiness")}
@@ -283,6 +292,9 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
           </div>
         }
       />
+
+      <PlanFeatureNotice feature={GQL.PlanFeature.GmvMaxAds} subject={t("adsManagement.title")} />
+      <PlanRefusalAlert error={planRefusal} subject={t("adsManagement.title")} />
 
       <ModuleNuxBanner
         moduleKey="ads"
@@ -297,7 +309,7 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
           summary.totalAdvertisers === 0 ? () => void handleConnectBusiness() : undefined
         }
         ctaLoading={oauthLoading}
-        ctaDisabled={oauthLoading || oauthWaiting}
+        ctaDisabled={oauthLoading || oauthWaiting || adsLocked}
       />
 
       <AdsSummaryStrip
@@ -311,6 +323,7 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
       <AdvertiserAccountsPanel
         oauthLoading={oauthLoading}
         oauthWaiting={oauthWaiting}
+        connectLocked={adsLocked}
         onConnectBusiness={handleConnectBusiness}
         onRequestDisconnect={handleRequestDisconnect}
       />

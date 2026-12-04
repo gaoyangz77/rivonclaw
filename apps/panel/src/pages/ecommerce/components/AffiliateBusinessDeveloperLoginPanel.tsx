@@ -19,6 +19,8 @@ import {
 import { CopyIcon, RefreshIcon } from "../../../components/icons.js";
 import { useToast } from "../../../components/Toast.js";
 import { graphQLErrorCode } from "../../../lib/graphql-error-code.js";
+import { describePlanGate } from "../../../components/billing/PlanGateAlert.js";
+import { readPlanGateError } from "../../../lib/plan-gate-error.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import {
   PROVISION_AFFILIATE_BUSINESS_DEVELOPER_LOGIN_MUTATION,
@@ -65,6 +67,9 @@ const LOGIN_ERROR_KEYS: Record<string, string> = {
 };
 
 export function loginErrorMessage(error: unknown, t: TFunction): string {
+  // A login takes a sub-account slot (ADR-136 §4): a refusal by the plan says so in the plan's words.
+  const gate = readPlanGateError(error);
+  if (gate) return describePlanGate(t as Parameters<typeof describePlanGate>[0], gate).message;
   const code = graphQLErrorCode(error);
   const key = code ? LOGIN_ERROR_KEYS[code] : undefined;
   if (key) return t(key);

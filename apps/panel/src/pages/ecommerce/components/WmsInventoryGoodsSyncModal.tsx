@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import type { GQL } from "@rivonclaw/core";
+import { GQL } from "@rivonclaw/core";
+import { usePlanFeature } from "../../../components/billing/usePlanAccess.js";
+import { PlanGateRefusal } from "../../../components/billing/PlanNotices.js";
 import { TkModal as Modal, TkPrivate } from "../../../components/design-system/index.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 
@@ -29,6 +31,8 @@ export const WmsInventoryGoodsSyncModal = observer(function WmsInventoryGoodsSyn
   const unrecognized = coverage?.unrecognizedWmsInventoryGoods ?? [];
   const recognizedCount = coverage?.recognizedWmsGoodsCount ?? 0;
   const busy = inventory.wmsInventoryGoodsCoverageLoading || inventory.wmsInventoryGoodsSyncing;
+  // Syncing inventory goods from the WMS is the WMS inventory feature of the plan (ADR-136 §4).
+  const wmsLocked = usePlanFeature(GQL.PlanFeature.WmsInventory).state === "missing";
   const allMatched = Boolean(coverage) && unrecognized.length === 0;
   const hasWmsInventoryGoods = Boolean(coverage) && recognizedCount + unrecognized.length > 0;
 
@@ -63,6 +67,10 @@ export const WmsInventoryGoodsSyncModal = observer(function WmsInventoryGoodsSyn
           <div className="empty-cell">
             {t("ecommerce.inventory.checkingInventoryGoodsCoverage")}
           </div>
+        )}
+
+        {!inventory.wmsInventoryGoodsCoverageLoading && inventory.wmsInventoryGoodsSyncPlanRefusal && (
+          <PlanGateRefusal gate={inventory.wmsInventoryGoodsSyncPlanRefusal} />
         )}
 
         {!inventory.wmsInventoryGoodsCoverageLoading && inventory.wmsInventoryGoodsSyncError && (
@@ -241,7 +249,7 @@ export const WmsInventoryGoodsSyncModal = observer(function WmsInventoryGoodsSyn
                     type="button"
                     className="btn btn-secondary"
                     onClick={() => inventory.syncWmsInventoryGoods(true).catch(() => {})}
-                    disabled={busy}
+                    disabled={busy || wmsLocked}
                   >
                     {inventory.wmsInventoryGoodsSyncing
                       ? t("common.loading")
@@ -253,7 +261,7 @@ export const WmsInventoryGoodsSyncModal = observer(function WmsInventoryGoodsSyn
                     type="button"
                     className="btn btn-primary"
                     onClick={() => inventory.syncWmsInventoryGoods(false).catch(() => {})}
-                    disabled={busy}
+                    disabled={busy || wmsLocked}
                   >
                     {inventory.wmsInventoryGoodsSyncing
                       ? t("common.loading")

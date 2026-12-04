@@ -24,6 +24,7 @@ vi.mock("../../lib/my-device-id.js", async (importOriginal) => ({
 import { entityStore } from "../../store/entity-store.js";
 import { CustomerServiceRulesPage } from "./CustomerServiceRulesPage.js";
 import i18n from "../../i18n/index.js";
+import { featureRefusal, seedPlan, signOut } from "../../../test/plan-notice-fixtures.js";
 
 const STAMP = { revision: 1, updatedAt: "2026-12-03T08:00:00.000Z" };
 
@@ -94,7 +95,10 @@ beforeEach(async () => {
   });
   entityStore.clearCloudEntities();
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  signOut(entityStore);
+});
 
 async function openGroup(name: string) {
   render(<CustomerServiceRulesPage />);
@@ -258,5 +262,45 @@ describe("the AI Customer Service switch on the rules page", () => {
     const nav = await screen.findByRole("navigation", { name: "Settings" });
     // The one shop is on, like the account, so no exception differs.
     expect(within(nav).getByText("Account setting: on")).toBeTruthy();
+  });
+
+  describe("plan notices (ADR-136)", () => {
+    const missing = "Starter does not include this feature. It needs Growth or above.";
+    const pickup = () => screen.getByRole("checkbox", { name: new RegExp(i18n.t("ecommerce.pickupReminder.enabled")) });
+
+    it("changes nothing while credit plans are off", async () => {
+      seedPlan(entityStore, { enabled: false, group: "STARTER", catalog: true });
+      await openGroup("Logistics reminders");
+      await screen.findByText("Logistics reminders · Account setting");
+      fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
+      expect(screen.queryByText(missing)).toBeNull();
+      expect((pickup() as HTMLInputElement).disabled).toBe(false);
+    });
+
+    it("tells a plan without the feature in the group's section and will not turn a reminder on", async () => {
+      seedPlan(entityStore, { enabled: true, group: "STARTER", catalog: true });
+      await openGroup("Logistics reminders");
+      await screen.findByText("Logistics reminders · Account setting");
+      fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
+      expect(await screen.findByText(missing)).toBeTruthy();
+      expect((pickup() as HTMLInputElement).disabled).toBe(true);
+    });
+
+    it("shows a save the plan refused as the plan notice instead of the generic error", async () => {
+      seedPlan(entityStore, { enabled: true, group: "GROWTH", catalog: true });
+      mocks.mutate.mockImplementation(async ({ mutation }: any) => {
+        if (mutation === SET_SHOP_SETTING_DEFAULT_MUTATION) {
+          throw featureRefusal("DELIVERY_REMINDER", "STARTER", "GROWTH");
+        }
+        throw new Error("unexpected mutation");
+      });
+      await openGroup("Logistics reminders");
+      await screen.findByText("Logistics reminders · Account setting");
+      fireEvent.click(screen.getByRole("button", { name: "Write an account setting" }));
+      fireEvent.click(pickup());
+      fireEvent.click(screen.getByRole("button", { name: "Create account setting" }));
+      expect(await screen.findAllByText(missing)).toHaveLength(1);
+      expect(screen.queryByText(i18n.t("shopSettings.errors.generic"))).toBeNull();
+    });
   });
 });

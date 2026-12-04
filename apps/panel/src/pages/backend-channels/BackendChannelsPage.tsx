@@ -13,6 +13,9 @@ import {
   TkPanelBody,
   TkPanelHeader,
 } from "../../components/design-system/index.js";
+import { GQL } from "@rivonclaw/core";
+import { usePlanFeature } from "../../components/billing/usePlanAccess.js";
+import { PlanFeatureNotice } from "../../components/billing/PlanNotices.js";
 import { AccountCard } from "./components/AccountCard.js";
 import { AssignedPeersSection } from "./components/AssignedPeersSection.js";
 import { ConnectNotice } from "./components/ConnectNotice.js";
@@ -34,6 +37,8 @@ export const BackendChannelsPageView = observer(function BackendChannelsPageView
   const controller = useBackendChannelsController();
   // UI-only state: which dialog is open, and which account is being confirmed for disconnect (id and name only).
   const [connecting, setConnecting] = useState<Connecting>(null);
+  // Connecting a Feishu app is the Feishu connection feature of the plan (ADR-136 §4).
+  const feishuLocked = usePlanFeature(GQL.PlanFeature.FeishuConnection).state === "missing";
   const [disconnecting, setDisconnecting] = useState<{ id: string; name: string } | null>(null);
 
   const header = (
@@ -43,7 +48,7 @@ export const BackendChannelsPageView = observer(function BackendChannelsPageView
       actions={
         store.phase === "ready" ? (
           <>
-            <TkButton variant="secondary" onClick={() => setConnecting("FEISHU")}>
+            <TkButton variant="secondary" disabled={feishuLocked} onClick={() => setConnecting("FEISHU")}>
               {t("backendChannels.connectFeishu")}
             </TkButton>
             <TkButton variant="primary" onClick={() => setConnecting("WECHAT")}>
@@ -104,6 +109,10 @@ export const BackendChannelsPageView = observer(function BackendChannelsPageView
   return (
     <TkPageFrame>
       {header}
+      <PlanFeatureNotice
+        feature={GQL.PlanFeature.FeishuConnection}
+        subject={t("backendChannels.connectFeishu")}
+      />
       <ConnectNotice />
       {store.error && (
         <TkAlert

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PlanRefusalAlert } from "../billing/PlanNotices.js";
 import { useTranslation } from "react-i18next";
 import {
   TkAlert,
@@ -23,6 +24,8 @@ interface AdoptShopDialogProps<TValue> {
   rows: readonly ShopSettingRow<TValue>[];
   busy: boolean;
   errorKey: string | null;
+  /** The last operation the plan refused, shown as the plan notice. */
+  planRefusal?: unknown;
   onAdopt: (shopId: string) => Promise<boolean>;
   onClose: () => void;
 }
@@ -33,6 +36,7 @@ export function AdoptShopDialog<TValue>({
   rows,
   busy,
   errorKey,
+  planRefusal,
   onAdopt,
   onClose,
 }: AdoptShopDialogProps<TValue>) {
@@ -50,6 +54,7 @@ export function AdoptShopDialog<TValue>({
         <TkText as="p" tone="muted">
           {t([`${stem}.adoptDescription`, "shopSettings.adopt.description"])}
         </TkText>
+        <PlanRefusalAlert error={planRefusal} />
         {errorKey && <TkAlert tone="danger">{t(errorKey)}</TkAlert>}
         {candidates.length === 0 ? (
           <p role="status">{t([`${stem}.adoptNone`, "shopSettings.adopt.noCandidates"])}</p>

@@ -12,6 +12,8 @@ import {
   TkPanelHeader,
   TkPrivate,
 } from "../../../components/design-system/index.js";
+import { usePlanFeature } from "../../../components/billing/usePlanAccess.js";
+import { PlanFeatureNotice, PlanRefusalAlert, isPlanRefusal } from "../../../components/billing/PlanNotices.js";
 import { LoadingSpinner } from "../../../components/LoadingSpinner.js";
 import { useToast } from "../../../components/Toast.js";
 import { formatLocalizedDate } from "../../../lib/format-datetime.js";
@@ -57,11 +59,22 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
   const [pendingArchive, setPendingArchive] = useState<PendingArchive | null>(null);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  // Changing the structure is the team-permissions feature of the plan (ADR-136 §4).
+  const locked = usePlanFeature(GQL.PlanFeature.TeamPermissions).state === "missing";
+  // The last change the plan refused, shown as the plan notice instead of a raw error toast.
+  const [planRefusal, setPlanRefusal] = useState<unknown>(null);
 
   const structure = team.structure;
 
-  /** The one place write failures are shown: translated when the Backend refused with a known code. */
+  /**
+   * The one place write failures are shown: a plan refusal as the plan notice, otherwise translated
+   * when the Backend refused with a known code.
+   */
   function reportFailure(error: unknown) {
+    if (isPlanRefusal(error)) {
+      setPlanRefusal(error);
+      return;
+    }
     const key = teamStructureErrorKey(error);
     showToast(
       key ? t(key) : error instanceof Error ? error.message : t("ecommerce.updateFailed"),
@@ -70,6 +83,7 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
   }
 
   async function runSave(write: () => Promise<void>, onSaved: () => void) {
+    setPlanRefusal(null);
     setSaving(true);
     try {
       await write();
@@ -97,6 +111,7 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
   }
 
   async function setParent(subject: ParentSubject, parentLeadId: string | null) {
+    setPlanRefusal(null);
     setBusyId(subject.id);
     try {
       await team.setParent(
@@ -116,6 +131,7 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
 
   async function archivePending(pending: PendingArchive) {
     setPendingArchive(null);
+    setPlanRefusal(null);
     setSaving(true);
     try {
       if (pending.kind === "TEAM_LEAD") await team.archiveTeamLead(pending.id);
@@ -165,6 +181,8 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
 
   return (
     <div className="affiliate-team-structure">
+      <PlanFeatureNotice feature={GQL.PlanFeature.TeamPermissions} />
+      {!leadEditor && !adminEditor && <PlanRefusalAlert error={planRefusal} />}
       <TkPanel padding="none">
         <TkPanelHeader
           title={t("ecommerce.affiliateTeam.teamStructureTitle")}
@@ -173,6 +191,7 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
             <TkButton
               variant="primary"
               leadingIcon={<UserPlusIcon />}
+              disabled={locked}
               onClick={() => setLeadEditor({ leadId: null })}
             >
               {t("ecommerce.affiliateTeam.teamLeadAdd")}
@@ -184,6 +203,7 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
             tree={tree}
             structure={structure}
             busyId={busyId}
+            locked={locked}
             onSetParent={(subject, parentLeadId) => void setParent(subject, parentLeadId)}
             onEditLead={(leadId) => setLeadEditor({ leadId })}
             onArchiveLead={(leadId) => {
@@ -207,6 +227,7 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
             <TkButton
               variant="primary"
               leadingIcon={<UserPlusIcon />}
+              disabled={locked}
               onClick={() => setAdminEditor({ adminId: null })}
             >
               {t("ecommerce.affiliateTeam.regionAdminAdd")}
@@ -225,6 +246,7 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
                   <RegionAdminRow
                     admin={admin}
                     structure={structure}
+                    locked={locked}
                     onEdit={() => setAdminEditor({ adminId: admin.id })}
                     onArchive={() =>
                       setPendingArchive({
@@ -270,6 +292,7 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
           structure={structure}
           leadId={leadEditor.leadId}
           saving={saving}
+          planRefusal={planRefusal}
           onClose={() => setLeadEditor(null)}
           onSave={saveLead}
         />
@@ -279,6 +302,7 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
           structure={structure}
           adminId={adminEditor.adminId}
           saving={saving}
+          planRefusal={planRefusal}
           onClose={() => setAdminEditor(null)}
           onSave={saveAdmin}
         />
@@ -309,11 +333,13 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
 function RegionAdminRow({
   admin,
   structure,
+  locked,
   onEdit,
   onArchive,
 }: {
   admin: RegionAdminProfile;
   structure: TeamStructure;
+  locked: boolean;
   onEdit: () => void;
   onArchive: () => void;
 }) {
@@ -349,10 +375,10 @@ function RegionAdminRow({
         />
       </p>
       <div className="affiliate-team-structure-actions">
-        <TkButton size="sm" variant="ghost" onClick={onEdit}>
+        <TkButton size="sm" variant="ghost" disabled={locked} onClick={onEdit}>
           {t("common.edit")}
         </TkButton>
-        <TkButton size="sm" variant="ghost" onClick={onArchive}>
+        <TkButton size="sm" variant="ghost" disabled={locked} onClick={onArchive}>
           {t("ecommerce.affiliateTeam.teamStructureArchive")}
         </TkButton>
       </div>

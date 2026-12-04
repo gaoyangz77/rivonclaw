@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
+import { GQL } from "@rivonclaw/core";
 import { TkPageFrame, TkPageHeader, TkPanel } from "../../components/design-system/index.js";
+import { PlanFeatureNotice } from "../../components/billing/PlanNotices.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { AddWmsAccountModal } from "./components/AddWmsAccountModal.js";
 import { InventoryGoodModal } from "./components/InventoryGoodModal.js";
@@ -48,6 +50,11 @@ export const InventoryManagementPage = observer(function InventoryManagementPage
         title={t("ecommerce.inventory.pageTitle")}
         description={t("ecommerce.inventory.pageSubtitle")}
         data-tutorial-id="inventory-header"
+      />
+
+      <PlanFeatureNotice
+        feature={GQL.PlanFeature.WmsInventory}
+        subject={t("ecommerce.inventory.pageTitle")}
       />
 
       <WmsAccountTable

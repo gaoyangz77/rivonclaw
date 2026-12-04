@@ -35,30 +35,30 @@ export function describePlanGate(
   };
 }
 
-interface PlanGateAlertProps {
-  /** The failure a request raised; anything that is not a plan refusal renders nothing. */
-  error: unknown;
+interface PlanGateNoticeProps {
+  gate: PlanGateError;
   /**
    * Called by the "View plans" action, which opens the plan page. Leave it out on the plan page
    * itself, where there is nowhere further to go: the alert then shows the words only.
    */
   onViewPlans?: () => void;
+  /**
+   * For a person who cannot open the plan page (no billing entry in their sidebar): the alert
+   * then tells them to ask the account owner, instead of offering a way they do not have.
+   */
+  contactOwner?: boolean;
+  /** The page or section the notice stands in; it prefixes the title when the notice tops a whole page. */
+  subject?: string;
 }
 
-/**
- * Presents a plan refusal with its way out. Wire it where a request can be refused by the plan:
- * `<PlanGateAlert error={err} onViewPlans={openPlanPage} />`, with `openPlanPage` calling
- * `openPlanBillingPage()`.
- */
-export function PlanGateAlert({ error, onViewPlans }: PlanGateAlertProps) {
+/** A plan refusal, whether read from a failed request or worked out before the request. */
+export function PlanGateNotice({ gate, onViewPlans, contactOwner, subject }: PlanGateNoticeProps) {
   const { t } = useTranslation();
-  const gate = readPlanGateError(error);
-  if (!gate) return null;
   const { title, message } = describePlanGate(t, gate);
   return (
     <TkAlert
       tone="warning"
-      title={title}
+      title={subject ? t("copilotPlan.notice.subjectTitle", { subject, title }) : title}
       actions={
         onViewPlans ? (
           <TkButton variant="secondary" size="sm" onClick={onViewPlans}>
@@ -67,9 +67,26 @@ export function PlanGateAlert({ error, onViewPlans }: PlanGateAlertProps) {
         ) : undefined
       }
     >
-      {message}
+      {contactOwner && !onViewPlans ? `${message} ${t("copilotPlan.notice.contactOwner")}` : message}
     </TkAlert>
   );
+}
+
+interface PlanGateAlertProps extends Omit<PlanGateNoticeProps, "gate"> {
+  /** The failure a request raised; anything that is not a plan refusal renders nothing. */
+  error: unknown;
+}
+
+/**
+ * Presents a plan refusal with its way out. Wire it where a request can be refused by the plan:
+ * `<PlanGateAlert error={err} onViewPlans={openPlanPage} />`, with `openPlanPage` calling
+ * `openPlanBillingPage()`. Sites outside the plan page use `PlanRefusalAlert`, which picks the
+ * way out from what the viewer can open.
+ */
+export function PlanGateAlert({ error, ...notice }: PlanGateAlertProps) {
+  const gate = readPlanGateError(error);
+  if (!gate) return null;
+  return <PlanGateNotice gate={gate} {...notice} />;
 }
 
 /** Opens the plan and credits page. */

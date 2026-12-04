@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PlanRefusalAlert } from "../../../components/billing/PlanNotices.js";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import {
@@ -55,6 +56,7 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
   structure,
   adminId,
   saving,
+  planRefusal,
   onClose,
   onSave,
 }: {
@@ -62,6 +64,8 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
   /** null creates a new region admin. */
   adminId: string | null;
   saving: boolean;
+  /** The last change the plan refused; the editor stays open on a refusal, so it shows it here. */
+  planRefusal?: unknown;
   onClose: () => void;
   onSave: (input: RegionAdminSaveInput) => void;
 }) {
@@ -130,6 +134,7 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
         }}
       >
         <TkFormStack>
+          <PlanRefusalAlert error={planRefusal} />
           {admin ? (
             <div className="affiliate-team-structure-field">
               <span>{t("ecommerce.affiliateTeam.teamStructureMember")}</span>

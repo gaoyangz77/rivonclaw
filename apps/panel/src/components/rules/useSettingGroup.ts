@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { GQL } from "@rivonclaw/core";
 import { shopIdsWithAiButNoRunner } from "../../lib/shop-ai-runner.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import { isPlanRefusal } from "../billing/PlanNotices.js";
 import type { AccountSetting, SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
 import {
   PENDING_REFRESH_INTERVAL_MS,
@@ -31,6 +32,8 @@ export interface SettingGroupState<TValue> extends SettingGroupData<TValue> {
   busy: boolean;
   /** Translation key of the last failed operation. */
   errorKey: string | null;
+  /** The last operation the plan refused (ADR-136 §4), shown as the plan notice rather than `errorKey`. */
+  planRefusal: unknown;
   notice: SettingNotice | null;
   clearMessages: () => void;
   saveAccountSetting: (value: TValue) => Promise<boolean>;
@@ -112,6 +115,7 @@ export function useSettingGroup<TValue>(
   const entityStore = useEntityStore();
   const [busy, setBusy] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [planRefusal, setPlanRefusal] = useState<unknown>(null);
   const [notice, setNotice] = useState<SettingNotice | null>(null);
   const refreshing = useRef(false);
 
@@ -173,11 +177,16 @@ export function useSettingGroup<TValue>(
     async (operation: () => Promise<SettingNotice | null>): Promise<boolean> => {
       setBusy(true);
       setErrorKey(null);
+      setPlanRefusal(null);
       setNotice(null);
       try {
         setNotice(await operation());
         return true;
       } catch (error) {
+        if (isPlanRefusal(error)) {
+          setPlanRefusal(error);
+          return false;
+        }
         if (!isKnownSettingError(error)) console.error("[shop-settings] operation failed", error);
         setErrorKey(settingErrorKey(error));
         return false;
@@ -287,6 +296,7 @@ export function useSettingGroup<TValue>(
 
   const clearMessages = useCallback(() => {
     setErrorKey(null);
+    setPlanRefusal(null);
     setNotice(null);
   }, []);
 
@@ -296,6 +306,7 @@ export function useSettingGroup<TValue>(
     tally,
     busy,
     errorKey,
+    planRefusal,
     notice,
     clearMessages,
     saveAccountSetting,

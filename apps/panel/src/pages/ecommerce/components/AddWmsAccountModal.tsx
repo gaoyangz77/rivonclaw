@@ -5,6 +5,8 @@ import { TkModal as Modal, TkSegmented } from "../../../components/design-system
 import { Select } from "../../../components/inputs/Select.js";
 import { HelpCircleIcon } from "../../../components/icons.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
+import { usePlanFeature } from "../../../components/billing/usePlanAccess.js";
+import { PlanGateRefusal } from "../../../components/billing/PlanNotices.js";
 import {
   wmsCredentialFields,
   wmsCredentialIssue,
@@ -28,6 +30,7 @@ export const AddWmsAccountModal = observer(function AddWmsAccountModal() {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
   const inventory = entityStore.ecommerceInventory;
+  const wmsLocked = usePlanFeature(GQL.PlanFeature.WmsInventory).state === "missing";
   const draft = inventory.addWmsAccountDraft;
   const isEdit = inventory.isEditingWmsAccount;
 
@@ -342,6 +345,9 @@ export const AddWmsAccountModal = observer(function AddWmsAccountModal() {
           />
         </div>
 
+        {inventory.addWmsAccountPlanRefusal && (
+          <PlanGateRefusal gate={inventory.addWmsAccountPlanRefusal} />
+        )}
         {inventory.addWmsAccountError && (
           <div className="form-hint form-hint-error">{inventory.addWmsAccountError}</div>
         )}
@@ -358,7 +364,7 @@ export const AddWmsAccountModal = observer(function AddWmsAccountModal() {
           <button
             type="submit"
             className="btn btn-primary"
-            disabled={!canSubmit || inventory.addWmsAccountSaving}
+            disabled={!canSubmit || inventory.addWmsAccountSaving || wmsLocked}
           >
             {inventory.addWmsAccountSaving
               ? t("common.loading")

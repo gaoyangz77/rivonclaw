@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PlanRefusalAlert } from "../../../components/billing/PlanNotices.js";
 import { useTranslation } from "react-i18next";
 import {
   TkAlert,
@@ -38,6 +39,7 @@ export function AffiliateTeamLeadEditor({
   structure,
   leadId,
   saving,
+  planRefusal,
   onClose,
   onSave,
 }: {
@@ -45,6 +47,8 @@ export function AffiliateTeamLeadEditor({
   /** null creates a new lead. */
   leadId: string | null;
   saving: boolean;
+  /** The last change the plan refused; the editor stays open on a refusal, so it shows it here. */
+  planRefusal?: unknown;
   onClose: () => void;
   onSave: (input: TeamLeadSaveInput) => void;
 }) {
@@ -115,6 +119,7 @@ export function AffiliateTeamLeadEditor({
         }}
       >
         <TkFormStack>
+          <PlanRefusalAlert error={planRefusal} />
           {lead ? (
             <div className="affiliate-team-structure-field">
               <span>{t("ecommerce.affiliateTeam.teamStructureMember")}</span>

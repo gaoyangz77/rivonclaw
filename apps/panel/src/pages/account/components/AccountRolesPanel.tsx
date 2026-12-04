@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { GQL } from "@rivonclaw/core";
+import { GQL } from "@rivonclaw/core";
 import { TkConfirmDialog as ConfirmDialog } from "../../../components/design-system/index.js";
 import { useRoleDisplayName } from "../hooks/useRoleDisplayName.js";
 import type { AccountRole } from "../hooks/useSubAccounts.js";
+import { usePlanFeature } from "../../../components/billing/usePlanAccess.js";
+import { PlanFeatureNotice } from "../../../components/billing/PlanNotices.js";
 import { GRANTABLE_ROLE_SCOPES, isBusinessDeveloperRole } from "../account-utils.js";
 
 interface AccountRolesPanelProps {
@@ -30,6 +32,9 @@ export function AccountRolesPanel({
 }: AccountRolesPanelProps) {
   const { t } = useTranslation();
   const { ofRole } = useRoleDisplayName(roles);
+  // Writing and deleting roles is the team-permissions feature of the plan (ADR-136 §4).
+  const teamPermissions = usePlanFeature(GQL.PlanFeature.TeamPermissions);
+  const rolesLocked = teamPermissions.state === "missing";
   // "new" = the create form; a role id = that role's inline editor.
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [draftName, setDraftName] = useState("");
@@ -148,12 +153,14 @@ export function AccountRolesPanel({
           <button
             className="btn btn-secondary btn-sm"
             onClick={openCreate}
-            disabled={editingKey === "new"}
+            disabled={editingKey === "new" || rolesLocked}
           >
             {t("subAccounts.createRole")}
           </button>
         </div>
       </div>
+
+      <PlanFeatureNotice feature={GQL.PlanFeature.TeamPermissions} />
 
       {editingKey === "new" && renderEditor()}
 
@@ -173,13 +180,17 @@ export function AccountRolesPanel({
                   )}
                   {!role.isSystem && (
                     <div className="acct-item-actions">
-                      <button className="btn btn-secondary btn-sm" onClick={() => openEdit(role)}>
+                      <button
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => openEdit(role)}
+                        disabled={rolesLocked}
+                      >
                         {t("common.edit")}
                       </button>
                       <button
                         className="btn btn-danger btn-sm"
                         onClick={() => setConfirmDeleteRoleId(role.id)}
-                        disabled={role.memberCount > 0 || deletingRole}
+                        disabled={role.memberCount > 0 || deletingRole || rolesLocked}
                         title={roleLockedHint(role) ?? undefined}
                       >
                         {t("common.delete")}

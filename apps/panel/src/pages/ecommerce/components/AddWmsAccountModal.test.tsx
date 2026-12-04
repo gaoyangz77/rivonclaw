@@ -2,6 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AddWmsAccountModal } from "./AddWmsAccountModal.js";
+import { plainPlanStore } from "../../../../test/plan-notice-fixtures.js";
 
 const translations: Record<string, string> = {
   "ecommerce.inventory.addWmsAccount": "Add WMS Account",
@@ -28,7 +29,8 @@ let draft: Record<string, any>;
 const inventory = {
   addWmsAccountModalOpen: true,
   addWmsAccountSaving: false,
-  addWmsAccountError: null,
+  addWmsAccountError: null as string | null,
+  addWmsAccountPlanRefusal: null as unknown,
   get addWmsAccountDraft() {
     return draft;
   },
@@ -45,8 +47,9 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
+const planState = vi.hoisted(() => ({ plan: null as unknown }));
 vi.mock("../../../store/EntityStoreProvider.js", () => ({
-  useEntityStore: () => ({ ecommerceInventory: inventory }),
+  useEntityStore: () => ({ ecommerceInventory: inventory, copilotPlan: planState.plan }),
 }));
 
 function makeDraft(authorizationMode: "AUTHORIZE" | "EXISTING", provider = "JFWMS") {
@@ -72,6 +75,9 @@ function makeDraft(authorizationMode: "AUTHORIZE" | "EXISTING", provider = "JFWM
 
 beforeEach(() => {
   inventory.isEditingWmsAccount = false;
+  inventory.addWmsAccountError = null;
+  inventory.addWmsAccountPlanRefusal = null;
+  planState.plan = plainPlanStore({ enabled: false });
 });
 
 afterEach(() => {
@@ -115,5 +121,28 @@ describe("AddWmsAccountModal", () => {
     expect(screen.getByText("API Key")).toBeTruthy();
     expect(screen.getByText("API Secret")).toBeTruthy();
     expect(screen.queryByText("API Token")).toBeNull();
+  });
+
+  it("shows a save the plan refused as the plan notice instead of the raw error", () => {
+    draft = makeDraft("EXISTING", "YEJOIN");
+    inventory.addWmsAccountPlanRefusal = {
+      kind: "feature",
+      feature: "WMS_INVENTORY",
+      currentFeatureGroup: "STARTER",
+      requiredFeatureGroup: "GROWTH",
+    };
+    render(<AddWmsAccountModal />);
+
+    expect(screen.getByText("copilotPlan.gate.featureTitle")).toBeTruthy();
+    expect(screen.getByText("copilotPlan.gate.feature")).toBeTruthy();
+  });
+
+  it("keeps the raw message for a failure that is not the plan's", () => {
+    draft = makeDraft("EXISTING", "YEJOIN");
+    inventory.addWmsAccountError = "endpoint unreachable";
+    render(<AddWmsAccountModal />);
+
+    expect(screen.getByText("endpoint unreachable")).toBeTruthy();
+    expect(screen.queryByText("copilotPlan.gate.featureTitle")).toBeNull();
   });
 });

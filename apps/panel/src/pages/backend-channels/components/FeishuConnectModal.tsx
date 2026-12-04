@@ -9,6 +9,7 @@ import {
   TkModal,
   TkSelect,
 } from "../../../components/design-system/index.js";
+import { PlanRefusalAlert, isPlanRefusal } from "../../../components/billing/PlanNotices.js";
 import { useBackendChannelsController } from "../BackendChannelsProvider.js";
 import { ConnectNotice } from "./ConnectNotice.js";
 
@@ -24,7 +25,8 @@ export function FeishuConnectModal({ onClose }: { onClose: () => void }) {
   const [displayName, setDisplayName] = useState("");
   const [domain, setDomain] = useState<GQL.FeishuDomain>(GQL.FeishuDomain.Feishu);
   const [formError, setFormError] = useState<FormError | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
+  // The failed request: a plan refusal renders as the plan notice, anything else as its message.
+  const [failure, setFailure] = useState<unknown>(null);
   const [submitting, setSubmitting] = useState(false);
 
   function validate(): FormError | null {
@@ -51,7 +53,7 @@ export function FeishuConnectModal({ onClose }: { onClose: () => void }) {
       onClose();
     } catch (error) {
       // The form is the boundary for the Backend's refusal (bad secret, app id taken): show it here.
-      setFailure(error instanceof Error ? error.message : String(error));
+      setFailure(error);
       setSubmitting(false);
     }
   }
@@ -98,11 +100,13 @@ export function FeishuConnectModal({ onClose }: { onClose: () => void }) {
             <option value={GQL.FeishuDomain.Feishu}>{t("backendChannels.feishu.domainFeishu")}</option>
             <option value={GQL.FeishuDomain.Lark}>{t("backendChannels.feishu.domainLark")}</option>
           </TkSelect>
-          {failure && (
+          {isPlanRefusal(failure) ? (
+            <PlanRefusalAlert error={failure} />
+          ) : failure ? (
             <TkAlert tone="danger" title={t("backendChannels.feishu.error.failed")}>
-              {failure}
+              {failure instanceof Error ? failure.message : String(failure)}
             </TkAlert>
-          )}
+          ) : null}
           <div className="tk-v1-modal-actions">
             <TkButton variant="secondary" onClick={onClose} disabled={submitting}>
               {t("backendChannels.feishu.cancel")}

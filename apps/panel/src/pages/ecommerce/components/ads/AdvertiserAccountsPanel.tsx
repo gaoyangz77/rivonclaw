@@ -57,6 +57,8 @@ function syncHealthTone(status?: string | null, issueCode?: string | null): TkBa
 export interface AdvertiserAccountsPanelProps {
   oauthLoading: boolean;
   oauthWaiting: boolean;
+  /** The plan does not include the ads feature: connecting would be refused. */
+  connectLocked?: boolean;
   onConnectBusiness: () => void;
   onRequestDisconnect: (advertiserId: string) => void;
 }
@@ -65,6 +67,7 @@ export const AdvertiserAccountsPanel = memo(
   observer(function AdvertiserAccountsPanel({
     oauthLoading,
     oauthWaiting,
+    connectLocked = false,
     onConnectBusiness,
     onRequestDisconnect,
   }: AdvertiserAccountsPanelProps) {
@@ -228,7 +231,7 @@ export const AdvertiserAccountsPanel = memo(
             <button
               className="btn btn-primary"
               onClick={onConnectBusiness}
-              disabled={oauthLoading || oauthWaiting}
+              disabled={oauthLoading || oauthWaiting || connectLocked}
             >
               {oauthLoading ? t("common.loading") : t("adsManagement.connectBusiness")}
             </button>

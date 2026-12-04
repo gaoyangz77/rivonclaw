@@ -6,8 +6,9 @@ import i18n from "../../i18n/index.js";
 import { EcommerceBadReviewModel } from "../../store/models/EcommerceBadReviewModel.js";
 import { BadReviewManagementPage } from "./BadReviewManagementPage.js";
 import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
+import { featureRefusal, plainPlanStore } from "../../../test/plan-notice-fixtures.js";
 
-const mocks = vi.hoisted(() => ({ store: {} as Record<string, unknown>, showToast: vi.fn() }));
+const mocks = vi.hoisted(() => ({ store: {} as Record<string, unknown>, plan: null as unknown, showToast: vi.fn() }));
 vi.mock("../../components/Toast.js", () => ({ useToast: () => ({ showToast: mocks.showToast }) }));
 vi.mock("../../store/EntityStoreProvider.js", () => ({ useEntityStore: () => mocks.store }));
 
@@ -49,7 +50,8 @@ function mount(
   const query = vi.fn().mockResolvedValue({ data: { page: { items, totalCount } } });
   const ecommerceBadReview = EcommerceBadReviewModel.create({}, { apolloClient: { query, mutate } });
   mocks.store = {
-    currentUser: { userId: "user-1" },
+    currentUser: { userId: "user-1", isOwner: true, permissionScopes: [] },
+    copilotPlan: mocks.plan,
     shops: [{ id: "shop-1", shopName: "Shop One", alias: null, region: "US" }],
     ecommerceBadReview,
     customerServiceWorkspace: { focusConversationOrder },
@@ -66,6 +68,7 @@ function mount(
 beforeEach(async () => {
   await i18n.changeLanguage("en");
   vi.clearAllMocks();
+  mocks.plan = plainPlanStore({ enabled: false });
   openedRoutes.length = 0;
   window.addEventListener("rivonclaw:open-route", recordRoute);
 });
@@ -205,7 +208,8 @@ describe("BadReviewManagementPage", () => {
       );
       const ecommerceBadReview = EcommerceBadReviewModel.create({}, { apolloClient: { query, mutate } });
       mocks.store = {
-        currentUser: { userId: "user-1" },
+        currentUser: { userId: "user-1", isOwner: true, permissionScopes: [] },
+    copilotPlan: mocks.plan,
         shops: [],
         ecommerceBadReview,
         customerServiceWorkspace: {},
@@ -222,6 +226,39 @@ describe("BadReviewManagementPage", () => {
       expect(button.disabled).toBe(true);
       fireEvent.click(await screen.findByRole("checkbox", { name: "Select order 576000000000000001" }));
       expect(((await screen.findByRole("button", { name: "Bulk start follow-up (1)" })) as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    it("tells a plan without the follow-up feature, and offers no bulk start", async () => {
+      mocks.plan = plainPlanStore({ enabled: true, group: "STARTER" });
+      mount([dto()]);
+      expect(await screen.findByText("Starter does not include this feature. It needs Growth or above.")).toBeTruthy();
+      fireEvent.click(await screen.findByRole("checkbox", { name: "Select order 576000000000000001" }));
+      expect(((await screen.findByRole("button", { name: "Bulk start follow-up (1)" })) as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it("says nothing and keeps the bulk start while credit plans are off", async () => {
+      mount([dto()]);
+      await screen.findByText("Arrived broken");
+      expect(screen.queryByText("Your plan does not include this")).toBeNull();
+      fireEvent.click(await screen.findByRole("checkbox", { name: "Select order 576000000000000001" }));
+      expect(((await screen.findByRole("button", { name: "Bulk start follow-up (1)" })) as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    it("shows a start the plan refused as the plan notice, not a raw error", async () => {
+      mocks.plan = plainPlanStore({ enabled: true, group: "GROWTH" });
+      const mutate = vi.fn(async (options: { variables: { message?: string } }) => {
+        if (options.variables.message) return { data: { messages: translated } };
+        // The plan changed since the status was read: the page offered the start, the backend refused it.
+        throw featureRefusal("BAD_REVIEW_FOLLOW_UP", "STARTER", "GROWTH");
+      });
+      const { dialog } = await open(mutate);
+      await within(dialog).findByText(/one message to 2 buyers/);
+      fireEvent.change(within(dialog).getByLabelText("Message"), { target: { value: "Sorry" } });
+      fireEvent.click(within(dialog).getByRole("button", { name: "Translate and send" }));
+      await screen.findByText("Send this message?");
+      fireEvent.click((await screen.findAllByRole("button", { name: "Send to 2 buyers" })).at(-1)!);
+      expect(await within(dialog).findByText("Starter does not include this feature. It needs Growth or above.")).toBeTruthy();
+      expect(within(dialog).queryByText("Could not start the follow-up")).toBeNull();
     });
 
     it("names a language whose code is not a browser language tag", async () => {

@@ -132,6 +132,11 @@ const en = {
       generic: "Your plan does not allow this.",
       viewPlans: "View plans",
     },
+    notice: {
+      contactOwner: "Please ask the account owner to upgrade the plan.",
+      subjectTitle: "{{subject}}: {{title}}",
+      subAccountCounter: "Sub-accounts {{active}} / {{limit}}",
+    },
     banner: {
       lowTitle: "TK Copilot credits are running low",
       lowBody:
@@ -262,6 +267,11 @@ const zh: typeof en = {
       limit: "当前套餐允许 {{limit}} 个子账号，已用 {{active}} 个。",
       generic: "当前套餐不允许此操作。",
       viewPlans: "查看套餐",
+    },
+    notice: {
+      contactOwner: "请联系主账号升级套餐。",
+      subjectTitle: "{{subject}}：{{title}}",
+      subAccountCounter: "子账号 {{active}} / {{limit}}",
     },
     banner: {
       lowTitle: "TK匠积分快用完了",
@@ -401,6 +411,11 @@ const de: typeof en = {
       generic: "Ihr Tarif erlaubt das nicht.",
       viewPlans: "Tarife ansehen",
     },
+    notice: {
+      contactOwner: "Bitte wenden Sie sich an den Hauptkonto-Inhaber, um den Tarif zu erweitern.",
+      subjectTitle: "{{subject}}: {{title}}",
+      subAccountCounter: "Unterkonten {{active}} / {{limit}}",
+    },
     banner: {
       lowTitle: "Die Credits von TK Copilot werden knapp",
       lowBody:
@@ -534,6 +549,11 @@ const es: typeof en = {
       limit: "Tu plan permite {{limit}} subcuentas y hay {{active}} en uso.",
       generic: "Tu plan no permite esto.",
       viewPlans: "Ver planes",
+    },
+    notice: {
+      contactOwner: "Pide al titular de la cuenta principal que mejore el plan.",
+      subjectTitle: "{{subject}}: {{title}}",
+      subAccountCounter: "Subcuentas {{active}} / {{limit}}",
     },
     banner: {
       lowTitle: "Quedan pocos créditos de TK Copilot",
@@ -675,6 +695,11 @@ const fr: typeof en = {
       generic: "Votre forfait n’autorise pas cela.",
       viewPlans: "Voir les forfaits",
     },
+    notice: {
+      contactOwner: "Demandez au titulaire du compte principal de faire évoluer le forfait.",
+      subjectTitle: "{{subject}} : {{title}}",
+      subAccountCounter: "Sous-comptes {{active}} / {{limit}}",
+    },
     banner: {
       lowTitle: "Les crédits TK Copilot s’épuisent",
       lowBody:
@@ -807,6 +832,11 @@ const id: typeof en = {
       limit: "Paket Anda mengizinkan {{limit}} sub-akun dan {{active}} sedang dipakai.",
       generic: "Paket Anda tidak mengizinkan ini.",
       viewPlans: "Lihat paket",
+    },
+    notice: {
+      contactOwner: "Silakan hubungi pemilik akun utama untuk meningkatkan paket.",
+      subjectTitle: "{{subject}}: {{title}}",
+      subAccountCounter: "Sub-akun {{active}} / {{limit}}",
     },
     banner: {
       lowTitle: "Kredit TK Copilot hampir habis",
@@ -946,6 +976,11 @@ const it: typeof en = {
       generic: "Il tuo piano non lo consente.",
       viewPlans: "Vedi i piani",
     },
+    notice: {
+      contactOwner: "Chiedi al titolare dell’account principale di passare a un piano superiore.",
+      subjectTitle: "{{subject}}: {{title}}",
+      subAccountCounter: "Sub-account {{active}} / {{limit}}",
+    },
     banner: {
       lowTitle: "I crediti TK Copilot stanno finendo",
       lowBody:
@@ -1078,6 +1113,11 @@ const th: typeof en = {
       limit: "แพ็กเกจของคุณอนุญาต {{limit}} บัญชีย่อย และใช้อยู่ {{active}}",
       generic: "แพ็กเกจของคุณไม่อนุญาตสิ่งนี้",
       viewPlans: "ดูแพ็กเกจ",
+    },
+    notice: {
+      contactOwner: "โปรดติดต่อเจ้าของบัญชีหลักเพื่ออัปเกรดแพ็กเกจ",
+      subjectTitle: "{{subject}}: {{title}}",
+      subAccountCounter: "บัญชีย่อย {{active}} / {{limit}}",
     },
     banner: {
       lowTitle: "เครดิต TK Copilot ใกล้หมด",

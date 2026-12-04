@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useStoreViewInAddress } from "../../lib/workspace-tab-context.js";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
+import { GQL } from "@rivonclaw/core";
 import {
   TkAlert,
   TkBadge,
@@ -15,6 +16,8 @@ import { ModuleNuxBanner } from "../../components/onboarding/ModuleNuxBanner.js"
 import { DownloadIcon } from "../../components/icons.js";
 import { useToast } from "../../components/Toast.js";
 import { openPanelRoute } from "../../lib/open-route.js";
+import { usePlanFeature } from "../../components/billing/usePlanAccess.js";
+import { PlanFeatureNotice } from "../../components/billing/PlanNotices.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { downloadAfterSaleWorkbook } from "./after-sale-export.js";
 import {
@@ -46,6 +49,8 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
   const querySignature = badReview.querySignature;
   const [importOpen, setImportOpen] = useState(false);
   const [bulkOpen, setBulkOpen] = useState(false);
+  // Starting a bulk follow-up is the bad-review follow-up feature of the plan (ADR-136 §4).
+  const followUpLocked = usePlanFeature(GQL.PlanFeature.BadReviewFollowUp).state === "missing";
 
   // The open review is part of the address. One the loaded page does not list is not opened: the
   // list load clears it, here as anywhere.
@@ -154,7 +159,7 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
             </TkButton>
             <TkButton
               variant="secondary"
-              disabled={badReview.bulkSelectedIds.length === 0}
+              disabled={badReview.bulkSelectedIds.length === 0 || followUpLocked}
               data-tutorial-id="bad-review-bulk-followup"
               onClick={() => setBulkOpen(true)}
             >
@@ -178,6 +183,10 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
         description={t("onboardingModules.badReviewGuideDesc")}
         ctaLabel={firstReview ? t("onboardingModules.aiSuggestionBtn") : undefined}
         onCtaClick={firstReview ? () => badReview.selectReview(firstReview.id) : undefined}
+      />
+      <PlanFeatureNotice
+        feature={GQL.PlanFeature.BadReviewFollowUp}
+        subject={t("ecommerce.badReview.bulk.title")}
       />
       <TkAlert tone="info">{t("ecommerce.badReview.coverageNotice")}</TkAlert>
       <BadReviewFilters />

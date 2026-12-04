@@ -10,6 +10,7 @@ import {
   TkModal,
 } from "../../../../components/design-system/index.js";
 import { useEntityStore } from "../../../../store/EntityStoreProvider.js";
+import { PlanRefusalAlert, isPlanRefusal } from "../../../../components/billing/PlanNotices.js";
 
 const PREFIX = "ecommerce.badReview.bulk";
 const MAX_MESSAGE_LENGTH = 1000;
@@ -40,7 +41,8 @@ export const BadReviewBulkFollowUpModal = observer(function BadReviewBulkFollowU
   const [batch, setBatch] = useState<GQL.EcomBadReviewBulkFollowUp | null>(null);
   const [working, setWorking] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // The failed request itself: a plan refusal renders as the plan notice, anything else as its message.
+  const [error, setError] = useState<unknown>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -54,7 +56,7 @@ export const BadReviewBulkFollowUpModal = observer(function BadReviewBulkFollowU
     entityStore.ecommerceBadReview
       .previewBulkFollowUp(chosen)
       .then(setPreview)
-      .catch((err: unknown) => setError(errorText(err)));
+      .catch((err: unknown) => setError(err));
   }, [isOpen, entityStore]);
 
   const batchId = batch?.id ?? null;
@@ -68,7 +70,7 @@ export const BadReviewBulkFollowUpModal = observer(function BadReviewBulkFollowU
           setBatch(latest);
           if (latest.finished) entityStore.ecommerceBadReview.fetchReviews().catch(() => {});
         })
-        .catch((err: unknown) => setError(errorText(err)));
+        .catch((err: unknown) => setError(err));
     }, PROGRESS_POLL_MS);
     return () => clearInterval(timer);
   }, [batchId, finished, entityStore]);
@@ -92,7 +94,7 @@ export const BadReviewBulkFollowUpModal = observer(function BadReviewBulkFollowU
       );
       setConfirming(true);
     } catch (err) {
-      setError(errorText(err));
+      setError(err);
     } finally {
       setWorking(false);
     }
@@ -105,7 +107,7 @@ export const BadReviewBulkFollowUpModal = observer(function BadReviewBulkFollowU
     try {
       setBatch(await entityStore.ecommerceBadReview.startBulkFollowUp(reviewIds, translations));
     } catch (err) {
-      setError(errorText(err));
+      setError(err);
     } finally {
       setWorking(false);
     }
@@ -125,9 +127,11 @@ export const BadReviewBulkFollowUpModal = observer(function BadReviewBulkFollowU
       maxWidth={720}
     >
       <div className="bad-review-import">
-        {error ? (
+        {isPlanRefusal(error) ? (
+          <PlanRefusalAlert error={error} />
+        ) : error ? (
           <TkAlert tone="danger" title={t(`${PREFIX}.failed`)}>
-            {error}
+            {errorText(error)}
           </TkAlert>
         ) : null}
         {!preview && !error ? <p className="bad-review-muted">{t("common.loading")}</p> : null}

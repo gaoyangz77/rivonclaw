@@ -2,6 +2,9 @@ import { Fragment, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import type { Warehouse, WmsAccount } from "@rivonclaw/core/models";
+import { GQL } from "@rivonclaw/core";
+import { usePlanFeature } from "../../../components/billing/usePlanAccess.js";
+import { PlanGateRefusal } from "../../../components/billing/PlanNotices.js";
 import { ChevronRightIcon, HelpCircleIcon, RefreshIcon } from "../../../components/icons.js";
 import { TkConfirmDialog as ConfirmDialog } from "../../../components/design-system/index.js";
 import {
@@ -37,6 +40,8 @@ export const WmsAccountTable = observer(function WmsAccountTable({
   const { t, i18n } = useTranslation();
   const entityStore = useEntityStore();
   const inventory = entityStore.ecommerceInventory;
+  // Every WMS write and sync is the WMS inventory feature of the plan (ADR-136 §4).
+  const wmsLocked = usePlanFeature(GQL.PlanFeature.WmsInventory).state === "missing";
   const [deleteAccountId, setDeleteAccountId] = useState<string | null>(null);
   const deleteAccount = deleteAccountId
     ? accounts.find((account) => account.id === deleteAccountId)
@@ -66,7 +71,7 @@ export const WmsAccountTable = observer(function WmsAccountTable({
             >
               <HelpCircleIcon size={14} />
             </span>
-            <button className="btn btn-primary btn-sm" onClick={onAddAccount}>
+            <button className="btn btn-primary btn-sm" onClick={onAddAccount} disabled={wmsLocked}>
               {t("ecommerce.inventory.addWmsAccount")}
             </button>
           </div>
@@ -74,6 +79,9 @@ export const WmsAccountTable = observer(function WmsAccountTable({
       />
 
       <TkPanelBody className="ecommerce-inventory-body">
+        {inventory.wmsInventoryPlanRefusal && (
+          <PlanGateRefusal gate={inventory.wmsInventoryPlanRefusal} />
+        )}
         {inventory.wmsInventoryError && (
           <div className="form-hint form-hint-error">{inventory.wmsInventoryError}</div>
         )}
@@ -149,7 +157,7 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                               onClick={() =>
                                 inventory.syncWmsWarehouses(account.id).catch(() => {})
                               }
-                              disabled={syncing || syncingGoods || deleting}
+                              disabled={syncing || syncingGoods || deleting || wmsLocked}
                             >
                               {syncing
                                 ? t("common.loading")
@@ -158,7 +166,7 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                             <button
                               className="btn btn-secondary btn-sm"
                               onClick={() => inventory.openEditWmsAccountModal(account)}
-                              disabled={syncing || syncingGoods || deleting}
+                              disabled={syncing || syncingGoods || deleting || wmsLocked}
                             >
                               {t("common.edit")}
                             </button>
@@ -169,7 +177,7 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                                   .startWmsInventoryGoodsSyncWorkflow(account.id)
                                   .catch(() => {})
                               }
-                              disabled={syncing || syncingGoods || deleting}
+                              disabled={syncing || syncingGoods || deleting || wmsLocked}
                             >
                               {syncingGoods
                                 ? t("common.loading")
@@ -178,7 +186,7 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                             <button
                               className="btn btn-danger btn-sm"
                               onClick={() => setDeleteAccountId(account.id)}
-                              disabled={syncing || syncingGoods || deleting}
+                              disabled={syncing || syncingGoods || deleting || wmsLocked}
                             >
                               {deleting ? t("common.loading") : t("common.delete")}
                             </button>

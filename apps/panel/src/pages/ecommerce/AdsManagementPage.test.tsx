@@ -4,6 +4,7 @@ import { applySnapshot, types } from "mobx-state-tree";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AdsManagementPage } from "./AdsManagementPage.js";
 import { ShopDrawer } from "./components/ShopDrawer.js";
+import { featureRefusal, plainPlanStore, plainUser } from "../../../test/plan-notice-fixtures.js";
 
 const {
   mockShowToast,
@@ -33,6 +34,8 @@ const {
   },
   mockState: {
     store: null as any,
+    plan: null as any,
+    user: null as any,
   },
   disconnectSpies: new Map<string, () => Promise<void>>(),
 }));
@@ -120,6 +123,15 @@ const TestStoreModel = types
     availableTools: [],
     providerKeys: [],
     planDefinitions: [],
+  }))
+  // The plan store and the signed-in user are replaced per test (ADR-136 plan notices).
+  .views(() => ({
+    get copilotPlan() {
+      return mockState.plan;
+    },
+    get currentUser() {
+      return mockState.user;
+    },
   }));
 
 vi.mock("../../store/EntityStoreProvider.js", () => ({
@@ -135,6 +147,7 @@ vi.mock("../../host/index.js", () => ({
     events: mockEvents,
     stateFeed: "local",
   }),
+  hostSupports: () => true,
 }));
 
 vi.mock("../../components/onboarding/ModuleNuxBanner.js", () => ({
@@ -211,6 +224,8 @@ function makeShop(
 }
 
 beforeEach(() => {
+  mockState.plan = plainPlanStore({ enabled: false });
+  mockState.user = plainUser();
   mockShowToast.mockReset();
   mockEvents.listeners.clear();
   disconnectSpies.clear();
@@ -570,5 +585,49 @@ describe("AdsManagementPage", () => {
       expect(mockState.store.ensureAdsLoaded).toHaveBeenCalledTimes(1);
     });
     expect(screen.getAllByText("Alpha Account").length).toBeGreaterThanOrEqual(1);
+  });
+
+  describe("plan notices (ADR-136)", () => {
+    const connectButton = () =>
+      screen.getAllByText("adsManagement.connectBusiness").map((node) => node.closest("button")!)[0];
+
+    it("changes nothing while credit plans are off", async () => {
+      render(<AdsManagementPage />);
+      expect(screen.queryByText("copilotPlan.gate.featureTitle")).toBeNull();
+      expect(screen.queryByText("copilotPlan.notice.subjectTitle")).toBeNull();
+      expect(connectButton().disabled).toBe(false);
+    });
+
+    it("tells a plan without the ads feature, and offers no connect", async () => {
+      mockState.plan = plainPlanStore({ enabled: true, group: "GROWTH" });
+      render(<AdsManagementPage />);
+      expect(screen.getByText("copilotPlan.notice.subjectTitle")).toBeTruthy();
+      expect(screen.getByText("copilotPlan.gate.feature")).toBeTruthy();
+      expect(screen.getByText("copilotPlan.gate.viewPlans")).toBeTruthy();
+      expect(connectButton().disabled).toBe(true);
+      // What the backend still serves keeps showing.
+      expect(screen.getByText("Alpha Account")).toBeTruthy();
+    });
+
+    it("shows a connect refused by the plan as the plan notice, not a toast", async () => {
+      mockState.plan = plainPlanStore({ enabled: true, group: "BUSINESS" });
+      mockState.store.initiateTikTokAdsOAuth.mockRejectedValueOnce(featureRefusal("GMV_MAX_ADS", "BUSINESS", "BUSINESS"));
+      render(<AdsManagementPage />);
+      await act(async () => {
+        fireEvent.click(connectButton());
+      });
+      expect(await screen.findByText("copilotPlan.gate.feature")).toBeTruthy();
+      expect(mockShowToast).not.toHaveBeenCalled();
+    });
+
+    it("still toasts a failure that is not the plan's", async () => {
+      mockState.plan = plainPlanStore({ enabled: true, group: "BUSINESS" });
+      mockState.store.initiateTikTokAdsOAuth.mockRejectedValueOnce(new Error("network down"));
+      render(<AdsManagementPage />);
+      await act(async () => {
+        fireEvent.click(connectButton());
+      });
+      expect(mockShowToast).toHaveBeenCalledWith("network down", "error");
+    });
   });
 });

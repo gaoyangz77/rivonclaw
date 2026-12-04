@@ -1,6 +1,7 @@
 import { LoadedListBackToTop } from "../../../components/navigation/LoadedListBackToTop.js";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { observer } from "mobx-react-lite";
 import { TkConfirmDialog as ConfirmDialog } from "../../../components/design-system/index.js";
 import { useRoleDisplayName } from "../hooks/useRoleDisplayName.js";
 import { useSubAccounts } from "../hooks/useSubAccounts.js";
@@ -18,6 +19,12 @@ import {
 } from "../../../components/design-system/index.js";
 import { getHost, hostSupports } from "../../../host/index.js";
 import { useToast } from "../../../components/Toast.js";
+import { usePlanSubAccounts } from "../../../components/billing/usePlanAccess.js";
+import {
+  PlanRefusalAlert,
+  PlanSubAccountCounter,
+  PlanSubAccountLimitNotice,
+} from "../../../components/billing/PlanNotices.js";
 
 const MEMBER_BATCH_SIZE = 5;
 
@@ -27,9 +34,12 @@ const MEMBER_BATCH_SIZE = 5;
  * Members are gated at the sidebar by the scopes their role grants; this
  * section is where those members and roles are administered.
  */
-export function SubAccountsSection() {
+export const SubAccountsSection = observer(function SubAccountsSection() {
   const { t, i18n } = useTranslation();
   const subAccounts = useSubAccounts();
+  // Credit plans (ADR-136 §4): the plan's sub-account limit. Adding and re-enabling take a slot.
+  const planSlots = usePlanSubAccounts();
+  const noFreeSlot = planSlots.applies && planSlots.reached;
   const [formOpen, setFormOpen] = useState(false);
   const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
   const [confirmDeleteMemberId, setConfirmDeleteMemberId] = useState<string | null>(null);
@@ -71,7 +81,7 @@ export function SubAccountsSection() {
       value?.normalize("NFKC").toLocaleLowerCase().includes(search),
     ),
   );
-  const canCreateMember = assignableMemberRoles(roles).length > 0;
+  const canCreateMember = assignableMemberRoles(roles).length > 0 && !noFreeSlot;
   const businessDeveloperLocation = {
     section: t("nav.affiliateManagement"),
     page: t("nav.affiliateTeam"),
@@ -94,6 +104,7 @@ export function SubAccountsSection() {
   }
 
   function closeForm() {
+    subAccounts.clearPlanRefusal();
     setFormOpen(false);
     setEditingMemberId(null);
   }
@@ -110,18 +121,25 @@ export function SubAccountsSection() {
         title={t("subAccounts.title")}
         description={t("subAccounts.description")}
         actions={
-          <button
-            className="btn btn-primary btn-sm"
-            onClick={openCreate}
-            disabled={!canCreateMember}
-            title={canCreateMember ? undefined : t("subAccounts.needRoleFirst")}
-          >
-            {t("subAccounts.createMember")}
-          </button>
+          <>
+            <PlanSubAccountCounter className="form-hint" />
+            <button
+              className="btn btn-primary btn-sm"
+              onClick={openCreate}
+              disabled={!canCreateMember}
+              title={
+                assignableMemberRoles(roles).length === 0 ? t("subAccounts.needRoleFirst") : undefined
+              }
+            >
+              {t("subAccounts.createMember")}
+            </button>
+          </>
         }
       />
 
       <TkPanelBody className="acct-section-body">
+        <PlanSubAccountLimitNotice />
+        {!formOpen && <PlanRefusalAlert error={subAccounts.planRefusal} />}
         {subAccounts.loadError && (
           <TkAlert tone="danger">
             {t("common.operationFailed", { message: subAccounts.loadError.message })}
@@ -185,7 +203,7 @@ export function SubAccountsSection() {
                               disabled: !member.disabled,
                             })
                           }
-                          disabled={subAccounts.savingMember}
+                          disabled={subAccounts.savingMember || (member.disabled && noFreeSlot)}
                         >
                           {member.disabled ? t("subAccounts.enable") : t("subAccounts.disable")}
                         </button>
@@ -255,6 +273,8 @@ export function SubAccountsSection() {
           editingMember={editingMember}
           roles={roles}
           saving={subAccounts.savingMember}
+          planRefusal={subAccounts.planRefusal}
+          reEnableBlocked={noFreeSlot}
           onCreate={subAccounts.createMember}
           onUpdate={subAccounts.updateMember}
           onClose={closeForm}
@@ -278,4 +298,5 @@ export function SubAccountsSection() {
       </TkPanelBody>
     </TkPanel>
   );
-}
+});
+

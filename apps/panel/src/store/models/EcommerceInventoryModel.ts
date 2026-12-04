@@ -15,6 +15,7 @@ import {
   WRITE_WMS_ACCOUNTS_MUTATION,
 } from "../../api/inventory-queries.js";
 import { uploadInventoryGoodImage } from "../../api/uploads.js";
+import { readPlanGateError, type PlanGateError } from "../../lib/plan-gate-error.js";
 import type { PanelStoreEnv } from "../types.js";
 
 const AddWmsAccountDraftModel = types.model("AddWmsAccountDraft", {
@@ -85,6 +86,11 @@ export const EcommerceInventoryModel = types
   .model("EcommerceInventory", {
     wmsInventoryLoading: types.optional(types.boolean, false),
     wmsInventoryError: types.maybeNull(types.string),
+    // A refusal by the plan (ADR-136 §4) is kept as plain data beside each error message, so the
+    // page can show the plan notice instead of the raw message; at most one of the pair is set.
+    wmsInventoryPlanRefusal: types.maybeNull(types.frozen<PlanGateError>()),
+    addWmsAccountPlanRefusal: types.maybeNull(types.frozen<PlanGateError>()),
+    wmsInventoryGoodsSyncPlanRefusal: types.maybeNull(types.frozen<PlanGateError>()),
     shopInventoryLoadingIds: types.optional(types.array(types.string), []),
     shopInventoryError: types.maybeNull(types.string),
     addWmsAccountModalOpen: types.optional(types.boolean, false),
@@ -231,6 +237,28 @@ export const EcommerceInventoryModel = types
       return err instanceof Error ? err.message : "Request failed";
     }
 
+    /**
+     * Records a failed WMS request on the error field of the place that shows it: the plan's own
+     * refusal as structured data (the page renders the plan notice), anything else as its message.
+     */
+    function noteWmsFailure(
+      err: unknown,
+      place: "wmsInventory" | "addWmsAccount" | "wmsInventoryGoodsSync",
+    ) {
+      const gate = readPlanGateError(err);
+      const message = gate ? null : messageFromError(err);
+      if (place === "wmsInventory") {
+        self.wmsInventoryError = message;
+        self.wmsInventoryPlanRefusal = gate;
+      } else if (place === "addWmsAccount") {
+        self.addWmsAccountError = message;
+        self.addWmsAccountPlanRefusal = gate;
+      } else {
+        self.wmsInventoryGoodsSyncError = message;
+        self.wmsInventoryGoodsSyncPlanRefusal = gate;
+      }
+    }
+
     const wmsAccountsInput: GQL.ReadWmsAccountsInput = {};
     const warehousesInput: GQL.ReadWarehousesInput = {};
     function shopWarehousesInput(shopId: string): GQL.ReadShopWarehousesInput {
@@ -317,6 +345,7 @@ export const EcommerceInventoryModel = types
       setAddWmsAccountModalOpen(open: boolean) {
         self.addWmsAccountModalOpen = open;
         self.addWmsAccountError = null;
+        self.addWmsAccountPlanRefusal = null;
         if (open) {
           self.addWmsAccountDraft.id = null;
           self.addWmsAccountDraft.provider = "YEJOIN";
@@ -345,6 +374,7 @@ export const EcommerceInventoryModel = types
         notes?: string | null;
       }) {
         self.addWmsAccountError = null;
+        self.addWmsAccountPlanRefusal = null;
         self.addWmsAccountDraft.id = account.id;
         self.addWmsAccountDraft.provider = account.provider;
         self.addWmsAccountDraft.label = account.label;
@@ -426,6 +456,7 @@ export const EcommerceInventoryModel = types
         self.wmsInventoryGoodsCoverage = null;
         self.wmsInventoryGoodsSyncResult = null;
         self.wmsInventoryGoodsSyncError = null;
+        self.wmsInventoryGoodsSyncPlanRefusal = null;
       },
       setInventoryGoodsSearch(search: string) {
         self.inventoryGoodsSearch = search;
@@ -643,6 +674,7 @@ export const EcommerceInventoryModel = types
       fetchWmsInventory: flow(function* () {
         self.wmsInventoryLoading = true;
         self.wmsInventoryError = null;
+        self.wmsInventoryPlanRefusal = null;
         try {
           yield Promise.all([
             client().query<{ readWmsAccounts: GQL.WmsAccount[] }>({
@@ -657,7 +689,7 @@ export const EcommerceInventoryModel = types
             }),
           ]);
         } catch (err) {
-          self.wmsInventoryError = messageFromError(err);
+          noteWmsFailure(err, "wmsInventory");
           throw err;
         } finally {
           self.wmsInventoryLoading = false;
@@ -702,6 +734,7 @@ export const EcommerceInventoryModel = types
 
         self.addWmsAccountSaving = true;
         self.addWmsAccountError = null;
+        self.addWmsAccountPlanRefusal = null;
         try {
           const result = usesOneTimeAuthorization
             ? yield client().mutate<{
@@ -776,7 +809,7 @@ export const EcommerceInventoryModel = types
           }
           return payload;
         } catch (err) {
-          self.addWmsAccountError = messageFromError(err);
+          noteWmsFailure(err, "addWmsAccount");
           // A failure here does not always mean nothing was written: the
           // account row is created before its credentials are tried, and only
           // a failed first sync rolls it back. Refresh so whatever survived is
@@ -802,6 +835,7 @@ export const EcommerceInventoryModel = types
       archiveWmsAccount: flow(function* (wmsAccountId: string) {
         pushUnique(self.deletingWmsAccountIds, wmsAccountId);
         self.wmsInventoryError = null;
+        self.wmsInventoryPlanRefusal = null;
         try {
           yield client().mutate<{
             writeWmsAccounts: GQL.WriteWmsAccountPayload[];
@@ -830,7 +864,7 @@ export const EcommerceInventoryModel = types
           ]);
           removeValue(self.expandedWmsAccountIds, wmsAccountId);
         } catch (err) {
-          self.wmsInventoryError = messageFromError(err);
+          noteWmsFailure(err, "wmsInventory");
           throw err;
         } finally {
           removeValue(self.deletingWmsAccountIds, wmsAccountId);
@@ -839,6 +873,7 @@ export const EcommerceInventoryModel = types
       syncWmsWarehouses: flow(function* (wmsAccountId: string) {
         pushUnique(self.syncingWmsAccountIds, wmsAccountId);
         self.wmsInventoryError = null;
+        self.wmsInventoryPlanRefusal = null;
         try {
           yield client().mutate<{
             syncWmsWarehouses: GQL.WmsWarehouseSyncPayload;
@@ -859,7 +894,7 @@ export const EcommerceInventoryModel = types
             }),
           ]);
         } catch (err) {
-          self.wmsInventoryError = messageFromError(err);
+          noteWmsFailure(err, "wmsInventory");
           throw err;
         } finally {
           removeValue(self.syncingWmsAccountIds, wmsAccountId);
@@ -957,6 +992,7 @@ export const EcommerceInventoryModel = types
         self.wmsInventoryGoodsCoverage = null;
         self.wmsInventoryGoodsSyncResult = null;
         self.wmsInventoryGoodsSyncError = null;
+        self.wmsInventoryGoodsSyncPlanRefusal = null;
         self.wmsInventoryGoodsCoverageLoading = true;
         try {
           const result = yield client().query<{
@@ -968,7 +1004,7 @@ export const EcommerceInventoryModel = types
           });
           self.wmsInventoryGoodsCoverage = result.data?.readWmsInventoryGoodCoverage ?? null;
         } catch (err) {
-          self.wmsInventoryGoodsSyncError = messageFromError(err);
+          noteWmsFailure(err, "wmsInventoryGoodsSync");
           throw err;
         } finally {
           self.wmsInventoryGoodsCoverageLoading = false;
@@ -979,6 +1015,7 @@ export const EcommerceInventoryModel = types
         if (!wmsAccountId) return null;
         self.wmsInventoryGoodsSyncing = true;
         self.wmsInventoryGoodsSyncError = null;
+        self.wmsInventoryGoodsSyncPlanRefusal = null;
         try {
           const result = yield client().mutate<{
             syncWmsInventoryGoods: GQL.SyncWmsInventoryGoodsPayload;
@@ -999,7 +1036,7 @@ export const EcommerceInventoryModel = types
           self.wmsInventoryGoodsSyncResult = payload;
           return payload;
         } catch (err) {
-          self.wmsInventoryGoodsSyncError = messageFromError(err);
+          noteWmsFailure(err, "wmsInventoryGoodsSync");
           throw err;
         } finally {
           self.wmsInventoryGoodsSyncing = false;

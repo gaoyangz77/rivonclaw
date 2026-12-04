@@ -6,6 +6,7 @@ import { Select } from "../../../components/inputs/Select.js";
 import { useRoleDisplayName } from "../hooks/useRoleDisplayName.js";
 import type { AccountMember, AccountRole } from "../hooks/useSubAccounts.js";
 import { assignableMemberRoles } from "../account-utils.js";
+import { PlanRefusalAlert } from "../../../components/billing/PlanNotices.js";
 
 interface SubAccountFormModalProps {
   isOpen: boolean;
@@ -13,6 +14,10 @@ interface SubAccountFormModalProps {
   editingMember: AccountMember | null;
   roles: AccountRole[];
   saving: boolean;
+  /** The last request the plan refused; shown in the form because the form stays open on a refusal. */
+  planRefusal?: unknown;
+  /** The plan's sub-account limit is reached: a disabled sub-account cannot be turned back on. */
+  reEnableBlocked?: boolean;
   onCreate: (input: GQL.CreateAccountMemberInput) => Promise<boolean>;
   onUpdate: (input: GQL.UpdateAccountMemberInput) => Promise<boolean>;
   onClose: () => void;
@@ -23,6 +28,8 @@ export function SubAccountFormModal({
   editingMember,
   roles,
   saving,
+  planRefusal,
+  reEnableBlocked = false,
   onCreate,
   onUpdate,
   onClose,
@@ -80,6 +87,7 @@ export function SubAccountFormModal({
       title={isEditing ? t("subAccounts.editMember") : t("subAccounts.createMember")}
     >
       <div className="modal-form-col">
+        <PlanRefusalAlert error={planRefusal} />
         <div>
           <label className="form-label-block">{t("subAccounts.emailLabel")}</label>
           <input
@@ -140,6 +148,7 @@ export function SubAccountFormModal({
             <input
               type="checkbox"
               checked={disabled}
+              disabled={reEnableBlocked && editingMember?.disabled === true}
               onChange={(e) => setDisabled(e.target.checked)}
             />
             <span className="form-checkbox-label">{t("subAccounts.disabledLabel")}</span>

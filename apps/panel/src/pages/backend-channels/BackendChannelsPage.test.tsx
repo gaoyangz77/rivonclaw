@@ -13,6 +13,8 @@ import { BackendChannelsServices } from "./BackendChannelsProvider.js";
 import { BackendChannelsPageView } from "./BackendChannelsPage.js";
 import { BackendChannelsController } from "./controllers/BackendChannelsController.js";
 import { createBackendChannelsStore } from "./store/backend-channels-store.js";
+import { entityStore } from "../../store/entity-store.js";
+import { featureRefusal, seedPlan, signOut } from "../../../test/plan-notice-fixtures.js";
 
 const toDataURL = vi.hoisted(() => vi.fn(async (text: string) => `data:image/png;base64,${text}`));
 vi.mock("qrcode", () => ({ default: { toDataURL } }));
@@ -513,6 +515,48 @@ describe("BackendChannelsPage", () => {
       // The member manages this account, so renaming is offered; assigning is not.
       expect(within(screen.getByTestId("account-f1")).getAllByRole("button", { name: /Rename/ }).length).toBeGreaterThan(0);
       expect(screen.queryByTestId("assignee-p2")).toBeNull();
+      unmount();
+    });
+  });
+
+  describe("plan notices (ADR-136)", () => {
+    afterEach(() => signOut(entityStore));
+
+    it("changes nothing while credit plans are off", async () => {
+      seedPlan(entityStore, { enabled: false, group: "STARTER", catalog: true });
+      const { unmount } = await mountPage();
+      expect(screen.queryByText("Connect Feishu: Your plan does not include this")).toBeNull();
+      expect((screen.getByRole("button", { name: "Connect Feishu" }) as HTMLButtonElement).disabled).toBe(false);
+      unmount();
+    });
+
+    it("tells a plan without the Feishu feature and offers no connect", async () => {
+      seedPlan(entityStore, { enabled: true, group: "STARTER", catalog: true });
+      const { unmount } = await mountPage();
+      expect(screen.getByText("Connect Feishu: Your plan does not include this")).toBeTruthy();
+      expect(screen.getByText("Starter does not include this feature. It needs Professional or above.")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "View plans" })).toBeTruthy();
+      expect((screen.getByRole("button", { name: "Connect Feishu" }) as HTMLButtonElement).disabled).toBe(true);
+      // WeChat is another feature: still offered.
+      expect((screen.getByRole("button", { name: "Connect WeChat" }) as HTMLButtonElement).disabled).toBe(false);
+      unmount();
+    });
+
+    it("shows a connect the plan refused as the plan notice in the open form", async () => {
+      seedPlan(entityStore, { enabled: true, group: "PROFESSIONAL", catalog: true });
+      const connectFeishu = vi.fn(async () => {
+        throw featureRefusal("FEISHU_CONNECTION", "STARTER", "PROFESSIONAL");
+      });
+      const { unmount } = await mountPage({ connectFeishu });
+      await userEvent.click(screen.getByRole("button", { name: "Connect Feishu" }));
+      const dialog = screen.getByRole("dialog");
+      await userEvent.type(within(dialog).getByLabelText("App ID"), "cli_0123456789abcdef");
+      await userEvent.type(within(dialog).getByLabelText("App Secret"), "s3cret");
+      await userEvent.click(within(dialog).getByRole("button", { name: "Connect" }));
+      expect(
+        await within(dialog).findByText("Starter does not include this feature. It needs Professional or above."),
+      ).toBeTruthy();
+      expect(within(dialog).queryByText("Could not connect")).toBeNull();
       unmount();
     });
   });

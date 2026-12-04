@@ -24,6 +24,8 @@ interface TreeHandlers {
   onSetParent: (subject: ParentSubject, parentLeadId: string | null) => void;
   onEditLead: (leadId: string) => void;
   onArchiveLead: (leadId: string) => void;
+  /** The plan does not include team permissions: every structure change would be refused. */
+  locked?: boolean;
 }
 
 /**
@@ -131,16 +133,26 @@ function LeadBranch({
           ""
         }
         parentOptions={options}
-        busy={handlers.busyId === lead.id}
+        busy={handlers.busyId === lead.id || handlers.locked === true}
         onParentChange={(parentLeadId) =>
           handlers.onSetParent({ kind: "TEAM_LEAD", id: lead.id }, parentLeadId)
         }
         actions={
           <>
-            <TkButton size="sm" variant="ghost" onClick={() => handlers.onEditLead(lead.id)}>
+            <TkButton
+              size="sm"
+              variant="ghost"
+              disabled={handlers.locked}
+              onClick={() => handlers.onEditLead(lead.id)}
+            >
               {t("common.edit")}
             </TkButton>
-            <TkButton size="sm" variant="ghost" onClick={() => handlers.onArchiveLead(lead.id)}>
+            <TkButton
+              size="sm"
+              variant="ghost"
+              disabled={handlers.locked}
+              onClick={() => handlers.onArchiveLead(lead.id)}
+            >
               {t("ecommerce.affiliateTeam.teamStructureArchive")}
             </TkButton>
           </>
@@ -185,7 +197,7 @@ function BusinessDeveloperRow({
         name={developer.displayName}
         parentValue={liveParentLeadId(developer.parentLeadId, liveLeadIds) ?? ""}
         parentOptions={parentLeadCandidates(structure, { kind: "BUSINESS_DEVELOPER" })}
-        busy={handlers.busyId === developer.id}
+        busy={handlers.busyId === developer.id || handlers.locked === true}
         onParentChange={(parentLeadId) =>
           handlers.onSetParent({ kind: "BUSINESS_DEVELOPER", id: developer.id }, parentLeadId)
         }

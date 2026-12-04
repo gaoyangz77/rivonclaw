@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PlanRefusalAlert } from "../billing/PlanNotices.js";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import {
@@ -30,6 +31,8 @@ interface ShopSourceDialogProps<TValue> {
   accountValue: TValue;
   busy: boolean;
   errorKey: string | null;
+  /** The last operation the plan refused, shown as the plan notice. */
+  planRefusal?: unknown;
   onSave: (
     mode: GQL.ShopSettingSourceMode,
     addition: string,
@@ -50,6 +53,7 @@ export function ShopSourceDialog<TValue>({
   accountValue,
   busy,
   errorKey,
+  planRefusal,
   onSave,
   onClose,
 }: ShopSourceDialogProps<TValue>) {
@@ -103,6 +107,7 @@ export function ShopSourceDialog<TValue>({
             {t("shopSettings.dialog.market", { market: row.market })}
           </TkText>
         )}
+        <PlanRefusalAlert error={planRefusal} />
         {errorKey && <TkAlert tone="danger">{t(errorKey)}</TkAlert>}
         <TkChoiceCards
           label={t("shopSettings.dialog.source")}

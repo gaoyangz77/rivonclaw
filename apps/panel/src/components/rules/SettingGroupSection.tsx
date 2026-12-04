@@ -3,6 +3,7 @@ import { GQL } from "@rivonclaw/core";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { TkAlert, TkFormStack } from "../design-system/index.js";
+import { PlanRefusalAlert } from "../billing/PlanNotices.js";
 import type { SettingGroupDescriptor } from "./rules-types.js";
 import { useSettingGroup } from "./useSettingGroup.js";
 import { AccountSettingPanel } from "./AccountSettingPanel.js";
@@ -35,6 +36,7 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
 
   return (
     <TkFormStack>
+      {!dialogOpen && <PlanRefusalAlert error={state.planRefusal} />}
       {!dialogOpen && state.errorKey && <TkAlert tone="danger">{t(state.errorKey)}</TkAlert>}
       {!dialogOpen && state.notice && (
         <TkAlert tone="success">{t(state.notice.key, { count: state.notice.count })}</TkAlert>
@@ -80,6 +82,7 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
           rows={rows}
           busy={state.busy}
           errorKey={state.errorKey}
+          planRefusal={state.planRefusal}
           onAdopt={async (shopId) => {
             const adopted = await state.adoptShop(shopId);
             if (adopted) setAdopting(false);
@@ -97,6 +100,7 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
           accountValue={account.value}
           busy={state.busy}
           errorKey={state.errorKey}
+          planRefusal={state.planRefusal}
           onSave={async (mode, addition, own) => {
             const saved = own
               ? await state.saveShopOwn(changingRow.id, own.value, mode !== changingRow.mode, own.changed)
