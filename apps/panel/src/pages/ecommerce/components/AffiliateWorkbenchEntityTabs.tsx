@@ -671,7 +671,7 @@ function AffiliateWorkbenchSampleList({
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colTags")}</th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colShop")}</th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colProduct")}</th>
-                <th>{t("ecommerce.affiliateWorkspace.workbench.colSource")}</th>
+                <th>{t("ecommerce.affiliateWorkspace.workbench.colSource")} <TkInfoTip label={t("ecommerce.affiliateWorkspace.workbench.colSourceHint")} /></th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colCreatorMetrics")} <TkInfoTip label={t("ecommerce.affiliateWorkspace.workbench.creatorMetricsHint")} /></th>
                 {ignoredView ? (
                   <>

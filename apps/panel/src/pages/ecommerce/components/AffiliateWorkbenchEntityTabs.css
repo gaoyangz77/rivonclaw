@@ -160,6 +160,19 @@
  * same Creator reads the same on both surfaces, but the classes are owned here
  * — this component imports only its own sheet.
  */
+/* The deadline text can be a sentence ("past the deadline, waiting for the platform"): it wraps
+   inside its own column instead of running under the status badges. */
+.tk-v1-workbench .affiliate-workbench-table-samples-open .affiliate-workbench-col-support {
+  width: 128px;
+}
+
+.tk-v1-workbench
+  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
+  .affiliate-workbench-cell-expiry {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .affiliate-workbench-cell-badges {
   min-width: 0;
 }

@@ -22,10 +22,10 @@ export const AFFILIATE_SAMPLE_SOURCE_TRANSLATIONS = {
       affiliateWorkspace: {
         sampleSource: {
           label: "来源",
-          campaign: "定邀计划「{{name}}」定邀",
+          campaign: "定邀计划「{{name}}」",
           target: "定向合作「{{name}}」",
           campaignBadge: "定邀计划",
-          targetBadge: "定邀",
+          targetBadge: "定向合作",
         },
       },
     },

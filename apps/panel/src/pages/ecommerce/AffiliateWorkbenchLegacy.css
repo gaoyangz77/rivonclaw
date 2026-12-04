@@ -415,7 +415,6 @@
   color: var(--color-text-secondary);
   font-size: 12px;
   font-weight: 600;
-  white-space: nowrap;
 }
 
 .affiliate-workbench-cell-expiry-warning {
