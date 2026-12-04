@@ -13,6 +13,7 @@ import {
   TkTextPreview,
 } from "../design-system/index.js";
 import type { SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
+import { OwnValueEditor } from "./OwnValueEditor.js";
 import { previewSections } from "./rules-utils.js";
 
 /** The shop's own value as the seller left it, for a group whose value the dialog edits. */
@@ -63,7 +64,7 @@ export function ShopSourceDialog<TValue>({
   const [addition, setAddition] = useState(row.addition);
   const [ownValue, setOwnValue] = useState<TValue>(row.value);
   const [confirming, setConfirming] = useState(false);
-  const { Editor, saveConfirmation } = descriptor;
+  const { saveConfirmation } = descriptor;
 
   const appending = mode === GQL.ShopSettingSourceMode.Append;
   const editsOwn = mode === GQL.ShopSettingSourceMode.Own && !!descriptor.toShopServicesInput;
@@ -129,14 +130,14 @@ export function ShopSourceDialog<TValue>({
           />
         )}
         {editsOwn && (
-          <>
-            <Editor value={ownValue} onChange={setOwnValue} disabled={busy} scope="shop" />
-            {problem && (
-              <TkAlert tone="warning" role="alert">
-                {problem}
-              </TkAlert>
-            )}
-          </>
+          <OwnValueEditor
+            descriptor={descriptor}
+            value={ownValue}
+            onChange={setOwnValue}
+            disabled={busy}
+            scope="shop"
+            problem={problem}
+          />
         )}
         <TkTextPreview
           label={t([`${stem}.previewLabel`, "shopSettings.dialog.preview"])}

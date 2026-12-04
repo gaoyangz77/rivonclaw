@@ -15,16 +15,20 @@ export interface SettingEditorProps<TValue> {
   onChange: (value: TValue) => void;
   disabled: boolean;
   /**
-   * Whose value is edited: the account setting (default) or one shop's own. For an editor whose
-   * accessible name differs between the two.
+   * Whose value is edited: the account setting (default), one shop's own, or the same own value
+   * of several shops at once. For an editor whose accessible name differs between them; only
+   * `"shop"` names a single shop.
    */
-  scope?: "account" | "shop";
+  scope?: "account" | "shop" | "shops";
 }
 
 /** What the dialog of a save confirmation receives. */
 export interface SaveConfirmationProps<TValue> {
-  /** Whose setting is saved: the account's (for the shops that follow it) or one shop's own. */
-  scope: "account" | "shop";
+  /**
+   * Whose setting is saved: the account's (for the shops that follow it), one shop's own, or the
+   * same own value of several shops. Only `"shop"` is worded for a single shop.
+   */
+  scope: "account" | "shop" | "shops";
   /** The value about to be saved. */
   value: TValue;
   /** Go on and save. The dialog may amend the value first (an extra choice the seller made in it). */

@@ -71,7 +71,7 @@ export function useSettingGroupData<TValue>(
 }
 
 /** Re-read the defaults and the shops; the shops carry where each one stands. */
-function useRefreshRules() {
+export function useRefreshRules() {
   const entityStore = useEntityStore();
   return useCallback(
     () => Promise.all([entityStore.fetchShopSettingDefaults(), entityStore.fetchShops()]).then(() => {}),

@@ -53,4 +53,15 @@ describe("Customer Service rules translations", () => {
     expect(zh("shopSettings.groups.csAiEnabled.turnOff.releaseLabel")).toBe("同时让 TikTok 不再把会话自动分给店主账号");
     expect(zh("shopSettings.aiSwitch.listOnWithExceptions", { count: 2 })).toBe("账号设置：开 · 2 个店铺例外关着");
   });
+
+  it("uses the product owner's wording for editing several shops together", () => {
+    const zh = i18n.getFixedT("zh");
+    expect(zh("shopSettings.bulk.edit")).toBe("批量修改");
+    expect(zh("shopSettings.bulk.dialogTitle", { count: 3, group: "业务提示词" })).toBe("批量修改 3 家店铺的业务提示词");
+    expect(zh("shopSettings.bulk.dialogWarning", { count: 3 })).toBe(
+      "保存后，这 3 家店铺都改用这份设置，不再跟随账号设置；它们现在各自的设置会被替换。",
+    );
+    expect(zh("shopSettings.bulk.dialogSave", { count: 3 })).toBe("保存到 3 家店铺");
+    expect(zh("shopSettings.bulk.retry")).toBe("重试失败的");
+  });
 });

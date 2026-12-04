@@ -207,3 +207,17 @@ export function describeSwitchAccountState<TValue>(
   const state = accountOn ? "listOn" : "listOff";
   return t(`shopSettings.aiSwitch.${state}${opposite > 0 ? "WithExceptions" : ""}`, { count: opposite });
 }
+
+/**
+ * The value a bulk edit of several shops starts from: what the shops hold when they all hold the
+ * same, otherwise the account setting's value.
+ */
+export function bulkStartValue<TValue>(
+  descriptor: SettingGroupDescriptor<TValue>,
+  rows: readonly ShopSettingRow<TValue>[],
+  accountValue: TValue,
+): TValue {
+  const same = descriptor.equal ?? Object.is;
+  const [first, ...rest] = rows;
+  return first && rest.every((row) => same(row.value, first.value)) ? first.value : accountValue;
+}

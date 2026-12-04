@@ -39,8 +39,13 @@ interface ExceptionShopsPanelProps<TValue> {
   followingCount: number;
   busy: boolean;
   onChange: (shopId: string) => void;
-  /** Open the shop's dialog for a shop that follows the account setting, to give it a setting of its own. */
-  onAddException: (shopId: string) => void;
+  /**
+   * Give shops that follow the account setting a setting of their own: the dialog of the one shop
+   * for one, the bulk dialog for several.
+   */
+  onAddException: (shopIds: readonly string[]) => void;
+  /** Write the same own value into the named exception shops (the bulk dialog). */
+  onBulkEdit: (shopIds: readonly string[]) => void;
   onAlign: () => Promise<boolean>;
   /** Make the named shops follow the account setting; resolves true when it went through. */
   onFollow: (shopIds: readonly string[]) => Promise<boolean>;
@@ -60,6 +65,7 @@ export function ExceptionShopsPanel<TValue>({
   busy,
   onChange,
   onAddException,
+  onBulkEdit,
   onAlign,
   onFollow,
 }: ExceptionShopsPanelProps<TValue>) {
@@ -131,6 +137,20 @@ export function ExceptionShopsPanel<TValue>({
                           onClick={() => setSelectedIds(exceptions.map((row) => row.id))}
                         >
                           {t("shopSettings.bulk.selectAll", { count: exceptions.length })}
+                        </TkButton>
+                      )}
+                      {descriptor.toShopServicesInput && (
+                        <TkButton
+                          size="sm"
+                          variant="primary"
+                          disabled={busy}
+                          onClick={() => {
+                            // The dialog now holds the chosen shops; the list starts clean when it closes.
+                            setSelectedIds([]);
+                            onBulkEdit(selected.map((row) => row.id));
+                          }}
+                        >
+                          {t("shopSettings.bulk.edit")}
                         </TkButton>
                       )}
                       <TkButton
@@ -265,9 +285,9 @@ export function ExceptionShopsPanel<TValue>({
           descriptor={descriptor}
           rows={followers}
           onClose={() => setAddingException(false)}
-          onPick={(shopId) => {
+          onPick={(shopIds) => {
             setAddingException(false);
-            onAddException(shopId);
+            onAddException(shopIds);
           }}
         />
       )}

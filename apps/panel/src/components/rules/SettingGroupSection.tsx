@@ -5,8 +5,10 @@ import { useTranslation } from "react-i18next";
 import { TkAlert, TkButton, TkFormStack } from "../design-system/index.js";
 import { PlanRefusalAlert } from "../billing/PlanNotices.js";
 import type { SettingGroupDescriptor } from "./rules-types.js";
+import { useBulkShopOwn } from "./useBulkShopOwn.js";
 import { useSettingGroup } from "./useSettingGroup.js";
 import { AccountSettingPanel } from "./AccountSettingPanel.js";
+import { BulkShopDialog } from "./BulkShopDialog.js";
 import { AiRunnerStatus } from "./AiRunnerStatus.js";
 import { ExceptionShopsPanel } from "./ExceptionShopsPanel.js";
 import { ShopSourceDialog } from "./ShopSourceDialog.js";
@@ -24,10 +26,13 @@ interface SettingGroupSectionProps<TValue> {
 function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProps<TValue>) {
   const { t } = useTranslation();
   const state = useSettingGroup(descriptor);
+  const bulk = useBulkShopOwn(descriptor, state.runner.runForShops);
   // The id of the shop being changed; the dialog reads its row again on every render.
   const [changingShopId, setChangingShopId] = useState<string | null>(null);
   // Set when a following shop is made an exception: the dialog opens on "use its own".
   const [startAsOwn, setStartAsOwn] = useState(false);
+  // The ids of the shops being given the same own value; the dialog reads their rows on every render.
+  const [bulkShopIds, setBulkShopIds] = useState<readonly string[] | null>(null);
 
   const { account, rows } = state;
   if (!account) {
@@ -46,7 +51,16 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
     );
   }
   const changingRow = changingShopId ? rows.find((row) => row.id === changingShopId) : undefined;
-  const dialogOpen = changingRow !== undefined;
+  const bulkRows = bulkShopIds ? rows.filter((row) => bulkShopIds.includes(row.id)) : [];
+  const dialogOpen = changingRow !== undefined || bulkRows.length > 0;
+  // One operation of the group at a time, whichever kind it is.
+  const busy = state.busy || bulk.running;
+
+  function openBulk(shopIds: readonly string[]) {
+    state.clearMessages();
+    bulk.reset();
+    setBulkShopIds(shopIds);
+  }
 
   return (
     <TkFormStack>
@@ -55,13 +69,17 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
       {!dialogOpen && state.notice && (
         <TkAlert tone="success">{t(state.notice.key, { count: state.notice.count })}</TkAlert>
       )}
-      {descriptor.aiService && <AiRunnerStatus runner={state.runner} busy={state.busy} />}
+      {!dialogOpen && bulk.errorKey && <TkAlert tone="danger">{t(bulk.errorKey)}</TkAlert>}
+      {!dialogOpen && bulk.result && bulk.result.failures.length === 0 && (
+        <TkAlert tone="success">{t("shopSettings.bulk.savedNotice", { count: bulk.result.saved })}</TkAlert>
+      )}
+      {descriptor.aiService && <AiRunnerStatus runner={state.runner} busy={busy} />}
       <AccountSettingPanel
         descriptor={descriptor}
         account={account}
         rows={rows}
         tally={state.tally}
-        busy={state.busy}
+        busy={busy}
         onSave={state.saveAccountSetting}
       />
       <ExceptionShopsPanel
@@ -69,20 +87,27 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
         rows={rows}
         accountRevision={account.revision}
         followingCount={state.tally.following}
-        busy={state.busy}
+        busy={busy}
         onChange={(shopId) => {
           state.clearMessages();
+          bulk.reset();
           setStartAsOwn(false);
           setChangingShopId(shopId);
         }}
-        onAddException={(shopId) => {
-          state.clearMessages();
-          setStartAsOwn(true);
-          setChangingShopId(shopId);
+        onAddException={(shopIds) => {
+          if (shopIds.length === 1) {
+            state.clearMessages();
+            bulk.reset();
+            setStartAsOwn(true);
+            setChangingShopId(shopIds[0]!);
+          } else {
+            openBulk(shopIds);
+          }
         }}
+        onBulkEdit={openBulk}
         onAlign={state.alignShops}
         onFollow={state.followShops}
-        />
+      />
       {changingRow && (
         <ShopSourceDialog
           key={changingRow.id}
@@ -90,7 +115,7 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
           row={changingRow}
           initialMode={startAsOwn ? GQL.ShopSettingSourceMode.Own : undefined}
           accountValue={account.value}
-          busy={state.busy}
+          busy={busy}
           errorKey={state.errorKey}
           planRefusal={state.planRefusal}
           onSave={async (mode, addition, own) => {
@@ -101,6 +126,20 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
             return saved;
           }}
           onClose={() => setChangingShopId(null)}
+        />
+      )}
+      {bulkRows.length > 0 && (
+        <BulkShopDialog
+          descriptor={descriptor}
+          rows={bulkRows}
+          accountValue={account.value}
+          bulk={bulk}
+          busy={state.busy}
+          onSaved={() => setBulkShopIds(null)}
+          onClose={() => {
+            bulk.reset();
+            setBulkShopIds(null);
+          }}
         />
       )}
     </TkFormStack>
