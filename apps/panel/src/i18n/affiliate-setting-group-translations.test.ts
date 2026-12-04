@@ -34,16 +34,17 @@ describe("Affiliate setting group translations", () => {
   it("joins the shared shell's group translations instead of replacing them", () => {
     const t = i18n.getFixedT("en");
     expect(t("shopSettings.groups.csBusinessPrompt.title")).not.toBe("shopSettings.groups.csBusinessPrompt.title");
-    expect(t("shopSettings.groups.affiliateBusinessPrompt.title")).toBe("Creator business prompt");
+    expect(t("shopSettings.groups.affiliateBusinessPrompt.title")).toBe("Reply to creators");
   });
 
   it("uses the product owner's Chinese terms", () => {
     const zh = i18n.getFixedT("zh");
-    expect(zh("shopSettings.groups.affiliateBusinessPrompt.title")).toBe("达人业务提示词");
+    expect(zh("shopSettings.groups.affiliateBusinessPrompt.title")).toBe("回复达人");
+    expect(zh("shopSettings.groups.affiliateSampleReviewInstructions.title")).toBe("样品审核");
     expect(zh("shopSettings.groups.affiliateDecisionThresholds.title")).toBe("寄样审核标准");
     expect(zh("shopSettings.groups.affiliateDailyOutreachLimit.title")).toBe("每日建联上限");
     expect(zh("shopSettings.groups.affiliateSamplePerformanceFollowUp.title")).toBe("履约后销量跟进");
-    expect(zh("shopSettings.groups.affiliateBusinessPrompt.cardHint")).toContain("AI 和达人沟通时遵守的规则");
+    expect(zh("shopSettings.groups.affiliateBusinessPrompt.cardHint")).toContain("AI 回复达人消息时用的口吻和固定话术");
     expect(zh("shopSettings.groups.affiliateDecisionThresholds.cardHint")).toContain("预期销量低于多少不建议寄样");
     expect(zh("shopSettings.groups.affiliateDailyOutreachLimit.cardHint")).toContain("每个店铺每天最多主动联系多少达人");
     expect(zh("shopSettings.groups.affiliateSamplePerformanceFollowUp.cardHint")).toContain(

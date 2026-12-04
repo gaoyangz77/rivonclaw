@@ -217,6 +217,7 @@ export const INIT_SHOPS_QUERY = `
           deviceId
           executor
           businessPrompt
+          sampleReviewInstructions
           campaignDailyCreatorOutreachLimit
           campaignDailyCreatorOutreachLimitRevision
           campaignDailyCreatorOutreachLimitUpdatedAt
@@ -612,6 +613,7 @@ export const OAUTH_COMPLETE_SUBSCRIPTION = `
             deviceId
             executor
             businessPrompt
+            sampleReviewInstructions
             campaignDailyCreatorOutreachLimit
             campaignDailyCreatorOutreachLimitRevision
             campaignDailyCreatorOutreachLimitUpdatedAt
@@ -705,6 +707,7 @@ export const SHOP_UPDATED_SUBSCRIPTION = `
           deviceId
           executor
           businessPrompt
+          sampleReviewInstructions
           campaignDailyCreatorOutreachLimit
           campaignDailyCreatorOutreachLimitRevision
           campaignDailyCreatorOutreachLimitUpdatedAt

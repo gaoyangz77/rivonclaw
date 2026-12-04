@@ -26,6 +26,11 @@ export const SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT = gql`
       updatedAt
       value
     }
+    affiliateSampleReviewInstructions {
+      revision
+      updatedAt
+      value
+    }
     affiliateDecisionThresholds {
       revision
       updatedAt

@@ -94,7 +94,7 @@ const rowTitles = () =>
     .map((row) => row.querySelector("strong, span")?.textContent);
 
 describe("Creator rules page", () => {
-  it("is a header over one list: the switch, the four settings, then the account-only rules under their label", () => {
+  it("is a header over one list: the switch, the four settings (the minimum expected sales sits under Sample review), then the account-only rules under their label", () => {
     renderRules();
 
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
@@ -102,8 +102,8 @@ describe("Creator rules page", () => {
     );
     expect(rowTitles()).toEqual([
       "AI Affiliate",
-      "Creator business prompt",
-      "Sample review standard",
+      "Sample review",
+      "Reply to creators",
       "Daily outreach limit",
       "Post-fulfillment sales follow-up",
       "Approvals",
@@ -129,9 +129,17 @@ describe("Creator rules page", () => {
     renderRules();
     expect(screen.getByTestId("group-affiliateAiEnabled")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: /Sample review standard/ }));
-    expect(screen.getByTestId("group-affiliateDecisionThresholds")).toBeTruthy();
+    // Sample review stacks two sections: its own text, and the minimum expected sales below it.
+    fireEvent.click(screen.getByRole("button", { name: /Sample review/ }));
+    const sections = ["group-affiliateSampleReviewInstructions", "group-affiliateDecisionThresholds"].map((id) =>
+      screen.getByTestId(id),
+    );
+    expect(sections[0]!.compareDocumentPosition(sections[1]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByTestId("group-affiliateAiEnabled")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /Reply to creators/ }));
+    expect(screen.getByTestId("group-affiliateBusinessPrompt")).toBeTruthy();
+    expect(screen.queryByTestId("group-affiliateDecisionThresholds")).toBeNull();
 
     for (const [title, id] of [
       ["Approvals", "approval-policies"],

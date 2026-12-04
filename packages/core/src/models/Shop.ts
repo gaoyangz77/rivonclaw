@@ -134,6 +134,8 @@ export const AffiliateServiceConfigModel = types.model("AffiliateServiceConfig",
   executor: types.optional(types.maybeNull(types.string), null),
   runProfileId: types.maybeNull(types.string),
   businessPrompt: types.maybeNull(types.string),
+  /** Instructions for reviewing sample applications (ADR-143); the sample review rules are compiled from it. */
+  sampleReviewInstructions: types.maybeNull(types.string),
   campaignDailyCreatorOutreachLimit: types.maybeNull(types.number),
   campaignDailyCreatorOutreachLimitRevision: types.optional(types.number, 0),
   campaignDailyCreatorOutreachLimitUpdatedAt: types.maybeNull(types.string),

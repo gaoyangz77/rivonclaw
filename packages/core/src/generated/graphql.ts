@@ -5274,6 +5274,124 @@ export const AffiliateSampleReviewExecutionMode = {
 
 export type AffiliateSampleReviewExecutionMode =
   (typeof AffiliateSampleReviewExecutionMode)[keyof typeof AffiliateSampleReviewExecutionMode];
+/** Why the last compile failed. */
+export const AffiliateSampleReviewRuleCompileFailureCode = {
+  CloudCompileFailed: "CLOUD_COMPILE_FAILED",
+  CloudProviderNotConfigured: "CLOUD_PROVIDER_NOT_CONFIGURED",
+  CloudQuotaExhausted: "CLOUD_QUOTA_EXHAUSTED",
+  CloudTimeout: "CLOUD_TIMEOUT",
+  OutputInvalid: "OUTPUT_INVALID",
+  PromptTooLong: "PROMPT_TOO_LONG",
+} as const;
+
+export type AffiliateSampleReviewRuleCompileFailureCode =
+  (typeof AffiliateSampleReviewRuleCompileFailureCode)[keyof typeof AffiliateSampleReviewRuleCompileFailureCode];
+/** The creator metric a rule condition reads. The window of each metric is part of its name (30d, 90d); fulfillmentRate90d is a ratio between 0 and 1. */
+export const AffiliateSampleReviewRuleField = {
+  AvgShoppableVideoViews: "AVG_SHOPPABLE_VIDEO_VIEWS",
+  ContentCount_30D: "CONTENT_COUNT_30D",
+  FollowerCount: "FOLLOWER_COUNT",
+  FulfillmentRate_90D: "FULFILLMENT_RATE_90D",
+  Gmv_30D: "GMV_30D",
+  MedianShoppableVideoViews_30D: "MEDIAN_SHOPPABLE_VIDEO_VIEWS_30D",
+  UnitsSold: "UNITS_SOLD",
+} as const;
+
+export type AffiliateSampleReviewRuleField =
+  (typeof AffiliateSampleReviewRuleField)[keyof typeof AffiliateSampleReviewRuleField];
+/** NUMERIC: a metric compared with a number. UNSUPPORTED: a condition on a metric TikTok does not provide (always unknown). ALL_OF / ANY_OF / AT_LEAST: combine the children. */
+export const AffiliateSampleReviewRuleNodeKind = {
+  AllOf: "ALL_OF",
+  AnyOf: "ANY_OF",
+  AtLeast: "AT_LEAST",
+  Numeric: "NUMERIC",
+  Unsupported: "UNSUPPORTED",
+} as const;
+
+export type AffiliateSampleReviewRuleNodeKind =
+  (typeof AffiliateSampleReviewRuleNodeKind)[keyof typeof AffiliateSampleReviewRuleNodeKind];
+/** One node of a rule's condition tree. `kind` says which of the other fields are set: NUMERIC carries field, operator, value, currency and emptyMatches; UNSUPPORTED carries label; ALL_OF, ANY_OF and AT_LEAST carry children (AT_LEAST also count). The tree is at most 4 nodes deep: the rule's `when`, then children of children of children. */
+export interface AffiliateSampleReviewRuleNodeView {
+  /** ALL_OF, ANY_OF and AT_LEAST only. */
+  children?: Maybe<Array<AffiliateSampleReviewRuleNodeView>>;
+  /** AT_LEAST only: how many children must hold. */
+  count?: Maybe<Scalars["Int"]["output"]>;
+  /** NUMERIC on a monetary field only: the ISO-4217 currency. */
+  currency?: Maybe<Scalars["String"]["output"]>;
+  /** NUMERIC only: the seller wrote "or empty", so a metric that is empty counts as a hit. */
+  emptyMatches?: Maybe<Scalars["Boolean"]["output"]>;
+  /** NUMERIC only. */
+  field?: Maybe<AffiliateSampleReviewRuleField>;
+  kind: AffiliateSampleReviewRuleNodeKind;
+  /** UNSUPPORTED only: the seller's own wording of the condition that cannot be checked. */
+  label?: Maybe<Scalars["String"]["output"]>;
+  /** NUMERIC only. */
+  operator?: Maybe<AffiliateSampleReviewRuleOperator>;
+  /** NUMERIC only. */
+  value?: Maybe<Scalars["Float"]["output"]>;
+}
+
+/** How the metric is compared with the value: at least, more than, at most, less than, equal. */
+export const AffiliateSampleReviewRuleOperator = {
+  Eq: "EQ",
+  Gt: "GT",
+  Gte: "GTE",
+  Lt: "LT",
+  Lte: "LTE",
+} as const;
+
+export type AffiliateSampleReviewRuleOperator =
+  (typeof AffiliateSampleReviewRuleOperator)[keyof typeof AffiliateSampleReviewRuleOperator];
+/** What a rule does with an application it matches: reject it, leave it alone, approve it, or hand it to the AI. */
+export const AffiliateSampleReviewRuleOutcome = {
+  Agent: "AGENT",
+  Approve: "APPROVE",
+  Ignore: "IGNORE",
+  Reject: "REJECT",
+} as const;
+
+export type AffiliateSampleReviewRuleOutcome =
+  (typeof AffiliateSampleReviewRuleOutcome)[keyof typeof AffiliateSampleReviewRuleOutcome];
+/** What the compiler last established for the source text: PENDING (claimed, no outcome yet), COMPILED, EMPTY (blank text, no rules) or FAILED (the rules shown are from the last successful compile, if any). */
+export const AffiliateSampleReviewRuleSetStatus = {
+  Compiled: "COMPILED",
+  Empty: "EMPTY",
+  Failed: "FAILED",
+  Pending: "PENDING",
+} as const;
+
+export type AffiliateSampleReviewRuleSetStatus =
+  (typeof AffiliateSampleReviewRuleSetStatus)[keyof typeof AffiliateSampleReviewRuleSetStatus];
+/** What was understood from a shop's sample review text (ADR-143), read-only. The rules, unsupported conditions and soft directions are those of the last successful compile. */
+export interface AffiliateSampleReviewRuleSetView {
+  /** Whether this account's rules run automatically (reject, ignore) rather than only being recorded and shown to the AI. */
+  automaticExecution: Scalars["Boolean"]["output"];
+  compiledAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  failedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  failureCode?: Maybe<AffiliateSampleReviewRuleCompileFailureCode>;
+  rules: Array<AffiliateSampleReviewRuleView>;
+  shopId: Scalars["ID"]["output"];
+  /** Sentences that are advice to the AI, not rules. */
+  softDirections: Array<Scalars["String"]["output"]>;
+  /** Null when nothing was ever compiled for the shop: no rule set exists yet. */
+  status?: Maybe<AffiliateSampleReviewRuleSetStatus>;
+  /** Conditions on metrics TikTok does not provide; they never decide anything. */
+  unsupportedConstraints: Array<Scalars["String"]["output"]>;
+  /** The stored outcome describes the shop's current source text (sample review instructions, else the reply instructions) and is a success (COMPILED or EMPTY). False while a changed text waits to be compiled, while a compile is in progress, and after a failed compile: the rules shown are then from an older text. */
+  upToDate: Scalars["Boolean"]["output"];
+  /** Number of successful compiles; 0 before the first. */
+  version: Scalars["Int"]["output"];
+}
+
+/** One compiled rule: the outcome applied to an application whose creator matches `when`. */
+export interface AffiliateSampleReviewRuleView {
+  id: Scalars["String"]["output"];
+  outcome: AffiliateSampleReviewRuleOutcome;
+  /** REJECT only: the reason sent to TikTok. */
+  providerRejectReason?: Maybe<AffiliateSampleRejectReason>;
+  when: AffiliateSampleReviewRuleNodeView;
+}
+
 /** One choice of the Sample reviewer filter. `key` is the value to send as an IN / NOT_IN filter on the AFFILIATE_SAMPLE_REVIEWER BI dimension. */
 export interface AffiliateSampleReviewerOption {
   actor: AffiliateActorDisplay;
@@ -5333,7 +5451,7 @@ export interface AffiliateSellerContactInfoInput {
 export interface AffiliateServiceSettings {
   /** Write-once cutoff for pre-automation affiliate history. Set when affiliate service is first enabled with an assigned device. */
   baselineCutoffAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
-  /** Per-shop affiliate business instructions injected into affiliate agent runs. */
+  /** Per-shop instructions for replying to creators (tone, stock answers; ADR-143), injected into affiliate agent runs. While the shop has no sampleReviewInstructions it is also the source the sample review rules are compiled from. */
   businessPrompt?: Maybe<Scalars["String"]["output"]>;
   /** Maximum creators contacted automatically by Affiliate Campaigns per shop-local day. Defaults to TikTok's standard daily creator outreach allowance; sellers may lower it to pace outreach. */
   campaignDailyCreatorOutreachLimit?: Maybe<Scalars["Int"]["output"]>;
@@ -5351,6 +5469,8 @@ export interface AffiliateServiceSettings {
   runProfileId?: Maybe<Scalars["String"]["output"]>;
   /** Explicit per-shop policy for following up after Sample content is fulfilled but attributed order volume remains low. Absent means unconfigured and disabled. */
   samplePerformanceFollowUp?: Maybe<AffiliateSamplePerformanceFollowUpSettings>;
+  /** Per-shop instructions for reviewing sample applications (ADR-143). The sample review rules are compiled from this text, and the AI reads it under its own heading. Empty means the shop has none yet: the rules then come from businessPrompt. */
+  sampleReviewInstructions?: Maybe<Scalars["String"]["output"]>;
 }
 
 /** Affiliate creator-management settings patch. Omit a field or pass null to keep it; pass empty string to clear string fields; pass a value to set it. */
@@ -5369,6 +5489,8 @@ export interface AffiliateServiceSettingsInput {
   runProfileId?: InputMaybe<Scalars["String"]["input"]>;
   /** Explicit post-fulfillment Sample performance follow-up policy. Omit or null to keep the current value. */
   samplePerformanceFollowUp?: InputMaybe<AffiliateSamplePerformanceFollowUpSettingsInput>;
+  /** Per-shop sample review instructions. Omit or pass null to keep, empty string to clear. */
+  sampleReviewInstructions?: InputMaybe<Scalars["String"]["input"]>;
 }
 
 export interface AffiliateShipmentDailyPoint {
@@ -16492,6 +16614,8 @@ export interface Query {
   /** Read a Provider-backed CreatorRelationship timeline ordered by business occurredAt. */
   affiliateRelationshipTimeline: AffiliateRelationshipTimelinePayload;
   affiliateSampleApplicationState: AffiliateSampleApplicationStatePayload;
+  /** What the rule compiler understood from the shop's sample review instructions (the reply instructions while the shop has none yet): the rules that run, the conditions that cannot be checked, the sentences that are only advice to the AI, whether the result is current, and whether this account's rules run automatically. Same access as reading the shop's settings; a shop of another account is refused. */
+  affiliateSampleReviewRuleSet: AffiliateSampleReviewRuleSetView;
   /** The reviewers the Sample detail analytics can be filtered by: the owner, members who use Affiliate, the Agent and the system. Each key is a value for the AFFILIATE_SAMPLE_REVIEWER BI filter. */
   affiliateSampleReviewerOptions: Array<AffiliateSampleReviewerOption>;
   affiliateShopOpenCollaborations: AffiliateShopCollaborationListPayload;
@@ -17105,6 +17229,10 @@ export interface QueryAffiliateRelationshipTimelineArgs {
 export interface QueryAffiliateSampleApplicationStateArgs {
   creatorRelationshipId: Scalars["ID"]["input"];
   sampleApplicationRecordId: Scalars["ID"]["input"];
+}
+
+export interface QueryAffiliateSampleReviewRuleSetArgs {
+  shopId: Scalars["ID"]["input"];
 }
 
 export interface QueryAffiliateShopOpenCollaborationsArgs {
@@ -18964,8 +19092,10 @@ export interface SetProductKnowledgePayload {
 export interface SetShopSettingDefaultInput {
   /** AFFILIATE_AI_ENABLED */
   affiliateAiEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
-  /** AFFILIATE_BUSINESS_PROMPT */
+  /** AFFILIATE_BUSINESS_PROMPT (replying to creators) */
   affiliateBusinessPrompt?: InputMaybe<Scalars["String"]["input"]>;
+  /** AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS */
+  affiliateSampleReviewInstructions?: InputMaybe<Scalars["String"]["input"]>;
   /** CS_BAD_REVIEW_FOLLOW_UP. Omitted nested fields take the shop defaults. */
   badReviewFollowUp?: InputMaybe<ReviewOptimizationSettingsInput>;
   /** CS_AI_ENABLED */
@@ -19184,6 +19314,7 @@ export interface ShopSettingDefaults {
   affiliateDailyOutreachLimit?: Maybe<ShopSettingDailyOutreachLimitDefault>;
   affiliateDecisionThresholds?: Maybe<ShopSettingDecisionThresholdsDefault>;
   affiliateSamplePerformanceFollowUp?: Maybe<ShopSettingSamplePerformanceFollowUpDefault>;
+  affiliateSampleReviewInstructions?: Maybe<ShopSettingTextDefault>;
   csAiEnabled?: Maybe<ShopSettingCsAiEnabledDefault>;
   csBadReviewFollowUp?: Maybe<ShopSettingBadReviewFollowUpDefault>;
   csBusinessPrompt?: Maybe<ShopSettingTextDefault>;
@@ -19217,6 +19348,7 @@ export const ShopSettingGroup = {
   AffiliateDailyOutreachLimit: "AFFILIATE_DAILY_OUTREACH_LIMIT",
   AffiliateDecisionThresholds: "AFFILIATE_DECISION_THRESHOLDS",
   AffiliateSamplePerformanceFollowUp: "AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP",
+  AffiliateSampleReviewInstructions: "AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS",
   CsAiEnabled: "CS_AI_ENABLED",
   CsBadReviewFollowUp: "CS_BAD_REVIEW_FOLLOW_UP",
   CsBusinessPrompt: "CS_BUSINESS_PROMPT",

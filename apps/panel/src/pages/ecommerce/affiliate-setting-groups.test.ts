@@ -11,7 +11,9 @@ import {
   affiliateDailyOutreachLimitGroup,
   affiliateDecisionThresholdsGroup,
   affiliateSamplePerformanceFollowUpGroup,
+  affiliateSampleReviewInstructionsGroup,
 } from "./affiliate-setting-groups.js";
+import { AFFILIATE_SAMPLE_REVIEW_REGISTRATION } from "./affiliate-sample-review-entry.js";
 
 const { Inherit, Append, Own } = GQL.ShopSettingSourceMode;
 const STAMP = { revision: 4, updatedAt: "2026-12-03T08:00:00.000Z" };
@@ -33,17 +35,24 @@ function shopWith(affiliateService: Record<string, unknown> | null) {
 }
 
 describe("registered groups", () => {
-  it("lists the four groups in the order of the page", () => {
+  it("lists the groups after Sample review in the order of the page", () => {
     expect(AFFILIATE_SETTING_GROUPS.map((registration) => registration.group)).toEqual([
       GQL.ShopSettingGroup.AffiliateBusinessPrompt,
-      GQL.ShopSettingGroup.AffiliateDecisionThresholds,
       GQL.ShopSettingGroup.AffiliateDailyOutreachLimit,
       GQL.ShopSettingGroup.AffiliateSamplePerformanceFollowUp,
     ]);
   });
 
-  it("offers APPEND only to the prompt group", () => {
+  it("gives the minimum expected sales no row of its own: it sits in the Sample review pane", () => {
+    expect(AFFILIATE_SAMPLE_REVIEW_REGISTRATION.group).toBe(GQL.ShopSettingGroup.AffiliateSampleReviewInstructions);
+    expect(AFFILIATE_SETTING_GROUPS.map((registration) => registration.group)).not.toContain(
+      GQL.ShopSettingGroup.AffiliateDecisionThresholds,
+    );
+  });
+
+  it("offers APPEND only to the two text groups", () => {
     expect(affiliateBusinessPromptGroup.modes).toEqual([Inherit, Append, Own]);
+    expect(affiliateSampleReviewInstructionsGroup.modes).toEqual([Inherit, Append, Own]);
     for (const group of [
       affiliateDecisionThresholdsGroup,
       affiliateDailyOutreachLimitGroup,
@@ -80,6 +89,46 @@ describe("Creator business prompt", () => {
     expect(group.isEmptyValue("  \n")).toBe(true);
     expect(group.isEmptyValue("x")).toBe(false);
     expect(group.describeValue("Be brief.", i18n.t)).toBe("Be brief.");
+  });
+});
+
+describe("Sample review instructions", () => {
+  const group = affiliateSampleReviewInstructionsGroup;
+
+  it("reads the account setting and the shop's text, apart from the reply text", () => {
+    expect(group.readAccountSetting(null)).toBeNull();
+    expect(
+      group.readAccountSetting(defaults({ affiliateSampleReviewInstructions: { ...STAMP, value: "Reject under 50 GMV." } })),
+    ).toEqual({ ...STAMP, value: "Reject under 50 GMV." });
+    // The reply text of the same shop is another field.
+    const shop = shopWith({ sampleReviewInstructions: "Reject under 50 GMV.", businessPrompt: "Be kind" });
+    expect(group.readShopValue(shop)).toBe("Reject under 50 GMV.");
+    expect(affiliateBusinessPromptGroup.readShopValue(shop)).toBe("Be kind");
+    expect(group.readShopValue(shopWith({ sampleReviewInstructions: null }))).toBe("");
+    expect(group.readShopValue(shopWith(null))).toBe("");
+  });
+
+  it("writes through its own input field and its own shop field", () => {
+    expect(group.toDefaultInput("Reject under 50 GMV.")).toEqual({
+      group: "AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS",
+      affiliateSampleReviewInstructions: "Reject under 50 GMV.",
+    });
+    expect(group.toShopServicesInput!("Reject under 50 GMV.")).toEqual({
+      affiliateService: { sampleReviewInstructions: "Reject under 50 GMV." },
+    });
+  });
+
+  it("is empty when blank, and describes itself as the text", () => {
+    expect(group.emptyValue).toBe("");
+    expect(group.isEmptyValue("  \n")).toBe(true);
+    expect(group.isEmptyValue("x")).toBe(false);
+    expect(group.describeValue("Reject under 50 GMV.", i18n.t)).toBe("Reject under 50 GMV.");
+  });
+
+  it("says where it is used above its editor, and shows what the system understood below it", () => {
+    expect(group.Note).toBeDefined();
+    expect(group.Outcome).toBeDefined();
+    expect(affiliateBusinessPromptGroup.Outcome).toBeUndefined();
   });
 });
 

@@ -4,12 +4,17 @@ import { RootStoreModel } from "./RootStore.js";
 const STAMP = { revision: 2, updatedAt: "2026-12-03T08:00:00.000Z" };
 
 describe("Affiliate setting defaults ingestion", () => {
-  it("keeps the four Affiliate defaults as plain values without type names", () => {
+  it("keeps the five Affiliate defaults as plain values without type names", () => {
     const store = RootStoreModel.create({});
     store.ingestGraphQLResponse({
       shopSettingDefaults: {
         __typename: "ShopSettingDefaults",
         affiliateBusinessPrompt: { __typename: "ShopSettingTextDefault", ...STAMP, value: "Be brief." },
+        affiliateSampleReviewInstructions: {
+          __typename: "ShopSettingTextDefault",
+          ...STAMP,
+          value: "Reject below 50 GMV.",
+        },
         affiliateDecisionThresholds: {
           __typename: "ShopSettingDecisionThresholdsDefault",
           ...STAMP,
@@ -35,6 +40,7 @@ describe("Affiliate setting defaults ingestion", () => {
 
     const defaults = store.shopSettingDefaults!;
     expect(defaults.affiliateBusinessPrompt).toEqual({ ...STAMP, value: "Be brief." });
+    expect(defaults.affiliateSampleReviewInstructions).toEqual({ ...STAMP, value: "Reject below 50 GMV." });
     expect(defaults.affiliateDecisionThresholds).toEqual({ ...STAMP, value: { minExpectedSalesUnits: 3.5 } });
     expect(defaults.affiliateDailyOutreachLimit).toEqual({ ...STAMP, value: 800 });
     expect(defaults.affiliateSamplePerformanceFollowUp).toEqual({

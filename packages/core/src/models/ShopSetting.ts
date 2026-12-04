@@ -68,6 +68,7 @@ export const ShopSettingDefaultsModel = types.model("ShopSettingDefaults", {
   // (`maybeNull(frozen())` would leave an absent group undefined).
   affiliateAiEnabled: types.frozen<ShopSettingAffiliateAiEnabledDefaultValue | null>(null),
   affiliateBusinessPrompt: types.frozen<ShopSettingTextDefaultValue | null>(null),
+  affiliateSampleReviewInstructions: types.frozen<ShopSettingTextDefaultValue | null>(null),
   affiliateDecisionThresholds: types.frozen<ShopSettingDecisionThresholdsDefaultValue | null>(null),
   affiliateDailyOutreachLimit: types.frozen<ShopSettingDailyOutreachLimitDefaultValue | null>(null),
   affiliateSamplePerformanceFollowUp:

@@ -49,6 +49,21 @@ export interface SaveConfirmation<TValue> {
   Dialog: ComponentType<SaveConfirmationProps<TValue>>;
 }
 
+/** A shop as a read-only result is shown for it: plain values, never a store node. */
+export interface OutcomeShop {
+  id: string;
+  label: string;
+  labelSensitive: boolean;
+}
+
+/**
+ * Whose result a group's `Outcome` shows: for the account setting, the shops that follow it (the
+ * result is read per shop); in a shop's own dialog, that shop.
+ */
+export type SettingOutcomeScope =
+  | { kind: "account"; shops: readonly OutcomeShop[] }
+  | { kind: "shop"; shop: OutcomeShop };
+
 /** The account's default of one group, as plain values (never a store node). */
 export interface AccountSetting<TValue> {
   revision: number;
@@ -73,6 +88,11 @@ export interface SettingGroupDescriptor<TValue> {
   Editor: ComponentType<SettingEditorProps<TValue>>;
   /** An explanatory note shown directly above the editor wherever the group's value is edited; absent when the group has none. */
   Note?: ComponentType;
+  /**
+   * What the system made of the saved value, read-only, shown below the editor of the account
+   * setting and of one shop's own value (not of several shops at once). Absent when the group has none.
+   */
+  Outcome?: ComponentType<{ scope: SettingOutcomeScope }>;
   /** A generator that fills the editor (the rule template builder); absent when the group has none. */
   TemplateBuilder?: ComponentType<{ onApply: (value: TValue) => void }>;
   /** The account default, or null when the group has none. */

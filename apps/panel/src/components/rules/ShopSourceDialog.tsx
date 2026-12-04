@@ -139,6 +139,11 @@ export function ShopSourceDialog<TValue>({
             problem={problem}
           />
         )}
+        {descriptor.Outcome && (
+          <descriptor.Outcome
+            scope={{ kind: "shop", shop: { id: row.id, label: row.label, labelSensitive: row.labelSensitive } }}
+          />
+        )}
         <TkTextPreview
           label={t([`${stem}.previewLabel`, "shopSettings.dialog.preview"])}
           sections={sections.map((section) => ({

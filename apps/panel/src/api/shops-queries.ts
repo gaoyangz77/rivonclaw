@@ -70,6 +70,7 @@ export const SHOP_FIELDS_FRAGMENT = gql`
         deviceId
         executor
         businessPrompt
+        sampleReviewInstructions
         campaignDailyCreatorOutreachLimit
         campaignDailyCreatorOutreachLimitRevision
         campaignDailyCreatorOutreachLimitUpdatedAt

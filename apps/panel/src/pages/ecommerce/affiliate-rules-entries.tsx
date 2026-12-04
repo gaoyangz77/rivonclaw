@@ -7,6 +7,7 @@ import { AffiliateAiEnablementGate } from "./components/AffiliateAiEnablementGat
 import { AffiliateApprovalsSection } from "./components/AffiliateApprovalsSection.js";
 import { AffiliateCreatorBusinessSettingsPanel } from "./components/AffiliateCreatorBusinessSettingsPanel.js";
 import { AffiliateMessageLookbackPanel } from "./components/AffiliateMessageLookbackPanel.js";
+import { AFFILIATE_SAMPLE_REVIEW_REGISTRATION } from "./affiliate-sample-review-entry.js";
 import { AFFILIATE_AI_ENABLED_REGISTRATION, AFFILIATE_SETTING_GROUPS } from "./affiliate-setting-groups.js";
 
 const { Section: AiEnabledSection } = AFFILIATE_AI_ENABLED_REGISTRATION;
@@ -52,14 +53,16 @@ function MessageLookbackEntrySection() {
 }
 
 /**
- * The entries of the Creator rules page, in list order (ADR-140): the AI 达人 switch, the detail
- * settings a shop may except, then the rules that hold the same for every shop. Adding a rule is
+ * The entries of the Creator rules page, in list order (ADR-140, ADR-143): the AI 达人 switch,
+ * 样品审核 (with the minimum expected sales below it), the other detail settings a shop may except,
+ * then the rules that hold the same for every shop. Adding a rule is
  * one registration here, as Customer Service does in `pages/rules/setting-groups.tsx` and
  * `pages/rules/per-shop-entries.tsx`; translations of an account-only entry live under
  * `shopSettings.accountOnly.<id>`.
  */
 export const AFFILIATE_RULES_ENTRIES: readonly SettingGroupRegistration[] = [
   { ...AFFILIATE_AI_ENABLED_REGISTRATION, Section: AiEnabledWithGateSection },
+  AFFILIATE_SAMPLE_REVIEW_REGISTRATION,
   ...AFFILIATE_SETTING_GROUPS,
   registerAccountEntry("affiliateApprovals", ApprovalsEntrySection),
   registerAccountEntry("affiliateBdTeam", BdTeamEntrySection),

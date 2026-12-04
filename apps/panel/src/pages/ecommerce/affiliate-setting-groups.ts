@@ -9,9 +9,13 @@ import { describeSwitchAccountState } from "../../components/rules/rules-utils.j
 import { AffiliateAiEnabledEditor } from "./components/affiliate-settings/AffiliateAiEnabledEditor.js";
 import { AffiliateAiTurnOffDialog } from "./components/affiliate-settings/AffiliateAiTurnOffDialog.js";
 import { AffiliateBusinessPromptEditor } from "./components/affiliate-settings/AffiliateBusinessPromptEditor.js";
+import { AffiliateBusinessPromptNote } from "./components/affiliate-settings/AffiliateBusinessPromptNote.js";
 import { AffiliateDailyOutreachLimitEditor } from "./components/affiliate-settings/AffiliateDailyOutreachLimitEditor.js";
 import { AffiliateDecisionThresholdsEditor } from "./components/affiliate-settings/AffiliateDecisionThresholdsEditor.js";
 import { AffiliateSamplePerformanceFollowUpEditor } from "./components/affiliate-settings/AffiliateSamplePerformanceFollowUpEditor.js";
+import { AffiliateSampleReviewInstructionsEditor } from "./components/affiliate-settings/AffiliateSampleReviewInstructionsEditor.js";
+import { AffiliateSampleReviewNote } from "./components/affiliate-settings/AffiliateSampleReviewNote.js";
+import { AffiliateSampleReviewUnderstood } from "./components/affiliate-settings/AffiliateSampleReviewUnderstood.js";
 import { resolveDailyCreatorOutreachLimit } from "./ecommerce-utils.js";
 import {
   EMPTY_PERFORMANCE_FOLLOW_UP_DRAFT,
@@ -70,13 +74,18 @@ export const affiliateAiEnabledGroup: SettingGroupDescriptor<boolean> = {
   describeValue: (value, t) => t(value ? "shopSettings.values.on" : "shopSettings.values.off"),
 };
 
-/** 达人业务提示词: the rules the AI follows when it talks to creators. Text, so a shop may add to it. */
+/**
+ * 回复达人 (ADR-143; formerly 达人业务提示词): the tone and stock answers the AI replies to creators
+ * with. Text, so a shop may add to it. Its storage, group and API did not change when the sample
+ * review text was split off, so builds that only know this field keep working.
+ */
 export const affiliateBusinessPromptGroup: SettingGroupDescriptor<string> = {
   group: GQL.ShopSettingGroup.AffiliateBusinessPrompt,
   id: "affiliateBusinessPrompt",
   modes: [Inherit, Append, Own],
   emptyValue: "",
   Editor: AffiliateBusinessPromptEditor,
+  Note: AffiliateBusinessPromptNote,
   readAccountSetting: (defaults: ShopSettingDefaults | null) =>
     accountSetting(defaults?.affiliateBusinessPrompt, (value) => value),
   readShopValue: (shop) => affiliateServiceOf(shop)?.businessPrompt ?? "",
@@ -90,8 +99,34 @@ export const affiliateBusinessPromptGroup: SettingGroupDescriptor<string> = {
 };
 
 /**
+ * 样品审核 (ADR-143): what the shop requires of a sample application. The sample review rules are
+ * compiled from this text, and `Outcome` shows what the system made of it. Text, so a shop may add
+ * to it.
+ */
+export const affiliateSampleReviewInstructionsGroup: SettingGroupDescriptor<string> = {
+  group: GQL.ShopSettingGroup.AffiliateSampleReviewInstructions,
+  id: "affiliateSampleReviewInstructions",
+  modes: [Inherit, Append, Own],
+  emptyValue: "",
+  Editor: AffiliateSampleReviewInstructionsEditor,
+  Note: AffiliateSampleReviewNote,
+  Outcome: AffiliateSampleReviewUnderstood,
+  readAccountSetting: (defaults: ShopSettingDefaults | null) =>
+    accountSetting(defaults?.affiliateSampleReviewInstructions, (value) => value),
+  readShopValue: (shop) => affiliateServiceOf(shop)?.sampleReviewInstructions ?? "",
+  toDefaultInput: (value) => ({
+    group: GQL.ShopSettingGroup.AffiliateSampleReviewInstructions,
+    affiliateSampleReviewInstructions: value,
+  }),
+  toShopServicesInput: (value) => ({ affiliateService: { sampleReviewInstructions: value } }),
+  isEmptyValue: (value) => value.trim() === "",
+  describeValue: (value) => value,
+};
+
+/**
  * 寄样审核标准: the minimum expected sales a Sample should reach. Held as the text of the number
- * field; "" is no threshold, and a text that is not a number of 0 or more cannot be saved.
+ * field; "" is no threshold, and a text that is not a number of 0 or more cannot be saved. It has
+ * no row of its own in the list: the page shows it below 样品审核 (ADR-143).
  */
 export const affiliateDecisionThresholdsGroup: SettingGroupDescriptor<string> = {
   group: GQL.ShopSettingGroup.AffiliateDecisionThresholds,
@@ -197,14 +232,14 @@ export const AFFILIATE_AI_ENABLED_REGISTRATION: SettingGroupRegistration =
 
 /**
  * The Affiliate setting groups that a shop may except from the account's default, in the order the
- * page lists them. Adding one is: its field in the defaults document and model, a
+ * page lists them after 样品审核 (which is registered in `affiliate-sample-review-entry.tsx`: its
+ * pane also holds 寄样审核标准). Adding one is: its field in the defaults document and model, a
  * `SettingGroupDescriptor` with its editor and translations (`shopSettings.groups.<id>`), and a
  * `registerSettingGroup(...)` line here, as Customer Service does in `pages/rules/setting-groups.tsx`.
  * The page, its section and the shared shell do not change.
  */
 export const AFFILIATE_SETTING_GROUPS: readonly SettingGroupRegistration[] = [
   registerSettingGroup(affiliateBusinessPromptGroup),
-  registerSettingGroup(affiliateDecisionThresholdsGroup),
   registerSettingGroup(affiliateDailyOutreachLimitGroup),
   registerSettingGroup(affiliateSamplePerformanceFollowUpGroup),
 ];

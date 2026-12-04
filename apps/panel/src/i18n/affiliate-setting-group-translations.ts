@@ -4,8 +4,9 @@ import type { SupportedLanguageCode } from "./languages.js";
  * Creator rules page (ADR-139, ADR-140): the Affiliate setting groups a shop may except from the
  * account setting. They join the shared `shopSettings` shell by adding `shopSettings.groups.<id>`
  * (the shell's own wording lives in `shop-setting-translations.ts`). Terms follow the product
- * owner's wording: "account setting" (账号设置), the groups 达人业务提示词, 寄样审核标准,
- * 每日建联上限 and 履约后销量跟进. Each group's `cardHint` is its one-line description.
+ * owner's wording: "account setting" (账号设置), the groups 回复达人 (ADR-143: what was 达人业务提示词),
+ * 寄样审核标准, 每日建联上限 and 履约后销量跟进. Each group's `cardHint` is its one-line description.
+ * The group 样品审核 (ADR-143) and the notes of 回复达人 are in `affiliate-sample-review-instructions-translations.ts`.
  */
 const en = {
   shopSettings: {
@@ -24,12 +25,12 @@ const en = {
         },
       },
       affiliateBusinessPrompt: {
-        title: "Creator business prompt",
-        cardTitle: "Creator business prompt · Account setting",
+        title: "Reply to creators",
+        cardTitle: "Reply to creators · Account setting",
         cardHint:
-          "The rules the AI follows when it talks to creators. Change it here and every shop that follows changes with it.",
-        editorLabel: "Account creator business prompt",
-        shopEditorLabel: "Creator business prompt of this shop",
+          "The tone and stock answers the AI uses when it replies to creators. Change it here and every shop that follows changes with it.",
+        editorLabel: "Tone and stock answers",
+        shopEditorLabel: "This shop's tone and stock answers",
       },
       affiliateDecisionThresholds: {
         title: "Sample review standard",
@@ -95,11 +96,12 @@ const zh: AffiliateSettingGroupTranslations = {
         },
       },
       affiliateBusinessPrompt: {
-        title: "达人业务提示词",
-        cardTitle: "达人业务提示词 · 账号设置",
-        cardHint: "AI 和达人沟通时遵守的规则。改这里，所有跟随的店铺一起变。",
-        editorLabel: "账号达人业务提示词",
-        shopEditorLabel: "这家店铺的达人业务提示词",
+        title: "回复达人",
+        cardTitle: "回复达人 · 账号设置",
+        cardHint:
+          "AI 回复达人消息时用的口吻和固定话术。改这里，所有跟随的店铺一起变。",
+        editorLabel: "口吻和话术",
+        shopEditorLabel: "这家店铺的口吻和话术",
       },
       affiliateDecisionThresholds: {
         title: "寄样审核标准",
@@ -161,12 +163,12 @@ const de: AffiliateSettingGroupTranslations = {
         },
       },
       affiliateBusinessPrompt: {
-        title: "Creator-Geschäftsprompt",
-        cardTitle: "Creator-Geschäftsprompt · Kontoeinstellung",
+        title: "Antworten an Creator",
+        cardTitle: "Antworten an Creator · Kontoeinstellung",
         cardHint:
-          "Die Regeln, nach denen die KI mit Creatorn spricht. Ändern Sie sie hier, ändern sich alle folgenden Shops mit.",
-        editorLabel: "Creator-Geschäftsprompt des Kontos",
-        shopEditorLabel: "Creator-Geschäftsprompt dieses Shops",
+          "Tonfall und feste Antworten, die die KI beim Antworten an Creator verwendet. Ändern Sie sie hier, ändern sich alle folgenden Shops mit.",
+        editorLabel: "Tonfall und feste Antworten",
+        shopEditorLabel: "Tonfall und feste Antworten dieses Shops",
       },
       affiliateDecisionThresholds: {
         title: "Kriterium für Sample-Prüfung",
@@ -230,12 +232,12 @@ const es: AffiliateSettingGroupTranslations = {
         },
       },
       affiliateBusinessPrompt: {
-        title: "Prompt de negocio para creators",
-        cardTitle: "Prompt de negocio para creators · Configuración de la cuenta",
+        title: "Respuestas a creators",
+        cardTitle: "Respuestas a creators · Configuración de la cuenta",
         cardHint:
-          "Las reglas que sigue la IA cuando habla con los creators. Cámbialo aquí y cambian todas las tiendas que lo siguen.",
-        editorLabel: "Prompt de negocio para creators de la cuenta",
-        shopEditorLabel: "Prompt de negocio para creators de esta tienda",
+          "El tono y las respuestas fijas que usa la IA al responder a los creators. Cámbialos aquí y cambian todas las tiendas que los siguen.",
+        editorLabel: "Tono y respuestas fijas",
+        shopEditorLabel: "Tono y respuestas fijas de esta tienda",
       },
       affiliateDecisionThresholds: {
         title: "Criterio de revisión de Samples",
@@ -299,12 +301,12 @@ const fr: AffiliateSettingGroupTranslations = {
         },
       },
       affiliateBusinessPrompt: {
-        title: "Prompt métier créateurs",
-        cardTitle: "Prompt métier créateurs · Paramètre du compte",
+        title: "Réponses aux créateurs",
+        cardTitle: "Réponses aux créateurs · Paramètre du compte",
         cardHint:
-          "Les règles que l'IA suit quand elle parle aux créateurs. Modifiez-les ici et toutes les boutiques qui les suivent changent avec elles.",
-        editorLabel: "Prompt métier créateurs du compte",
-        shopEditorLabel: "Prompt métier créateurs de cette boutique",
+          "Le ton et les réponses types que l'IA utilise pour répondre aux créateurs. Modifiez-les ici et toutes les boutiques qui les suivent changent avec eux.",
+        editorLabel: "Ton et réponses types",
+        shopEditorLabel: "Ton et réponses types de cette boutique",
       },
       affiliateDecisionThresholds: {
         title: "Critère de validation des Samples",
@@ -368,12 +370,12 @@ const id: AffiliateSettingGroupTranslations = {
         },
       },
       affiliateBusinessPrompt: {
-        title: "Prompt bisnis kreator",
-        cardTitle: "Prompt bisnis kreator · Pengaturan akun",
+        title: "Balasan ke kreator",
+        cardTitle: "Balasan ke kreator · Pengaturan akun",
         cardHint:
-          "Aturan yang diikuti AI saat berbicara dengan kreator. Ubah di sini, semua toko yang mengikuti ikut berubah.",
-        editorLabel: "Prompt bisnis kreator akun",
-        shopEditorLabel: "Prompt bisnis kreator toko ini",
+          "Gaya bicara dan jawaban baku yang dipakai AI saat membalas kreator. Ubah di sini, semua toko yang mengikuti ikut berubah.",
+        editorLabel: "Gaya bicara dan jawaban baku",
+        shopEditorLabel: "Gaya bicara dan jawaban baku toko ini",
       },
       affiliateDecisionThresholds: {
         title: "Standar peninjauan Sample",
@@ -437,12 +439,12 @@ const it: AffiliateSettingGroupTranslations = {
         },
       },
       affiliateBusinessPrompt: {
-        title: "Prompt aziendale per i creator",
-        cardTitle: "Prompt aziendale per i creator · Impostazione dell'account",
+        title: "Risposte ai creator",
+        cardTitle: "Risposte ai creator · Impostazione dell'account",
         cardHint:
-          "Le regole che l'IA segue quando parla con i creator. Modificale qui e cambiano tutti i negozi che le seguono.",
-        editorLabel: "Prompt aziendale per i creator dell'account",
-        shopEditorLabel: "Prompt aziendale per i creator di questo negozio",
+          "Il tono e le risposte fisse che l'IA usa quando risponde ai creator. Modificali qui e cambiano tutti i negozi che li seguono.",
+        editorLabel: "Tono e risposte fisse",
+        shopEditorLabel: "Tono e risposte fisse di questo negozio",
       },
       affiliateDecisionThresholds: {
         title: "Criterio di revisione dei Sample",
@@ -506,11 +508,12 @@ const th: AffiliateSettingGroupTranslations = {
         },
       },
       affiliateBusinessPrompt: {
-        title: "พรอมต์ธุรกิจสำหรับครีเอเตอร์",
-        cardTitle: "พรอมต์ธุรกิจสำหรับครีเอเตอร์ · การตั้งค่าบัญชี",
-        cardHint: "กฎที่ AI ปฏิบัติตามเมื่อสื่อสารกับครีเอเตอร์ แก้ที่นี่ ร้านค้าที่ใช้ตามทุกร้านจะเปลี่ยนไปด้วย",
-        editorLabel: "พรอมต์ธุรกิจสำหรับครีเอเตอร์ของบัญชี",
-        shopEditorLabel: "พรอมต์ธุรกิจสำหรับครีเอเตอร์ของร้านนี้",
+        title: "ตอบกลับครีเอเตอร์",
+        cardTitle: "ตอบกลับครีเอเตอร์ · การตั้งค่าบัญชี",
+        cardHint:
+          "น้ำเสียงและคำตอบสำเร็จรูปที่ AI ใช้เมื่อตอบกลับครีเอเตอร์ แก้ที่นี่ ร้านค้าที่ใช้ตามทุกร้านจะเปลี่ยนไปด้วย",
+        editorLabel: "น้ำเสียงและคำตอบสำเร็จรูป",
+        shopEditorLabel: "น้ำเสียงและคำตอบสำเร็จรูปของร้านนี้",
       },
       affiliateDecisionThresholds: {
         title: "เกณฑ์ตรวจสอบการส่งตัวอย่าง",

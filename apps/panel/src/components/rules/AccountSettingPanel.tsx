@@ -9,6 +9,7 @@ import {
   TkPanelHeader,
   TkText,
 } from "../design-system/index.js";
+import { GQL } from "@rivonclaw/core";
 import type { AccountSetting, SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
 import { isFailed, type SourceTally } from "./rules-utils.js";
 import { ShopSettingStatus } from "./ShopSettingStatus.js";
@@ -37,7 +38,7 @@ export function AccountSettingPanel<TValue>({
 }: AccountSettingPanelProps<TValue>) {
   const { t } = useTranslation();
   const stem = `shopSettings.groups.${descriptor.id}`;
-  const { Editor, Note, TemplateBuilder } = descriptor;
+  const { Editor, Note, Outcome, TemplateBuilder } = descriptor;
   // Unsaved input only: null means "show what is saved", so a change that arrives from the
   // backend shows up until the seller starts typing.
   const [edited, setEdited] = useState<TValue | null>(null);
@@ -103,6 +104,16 @@ export function AccountSettingPanel<TValue>({
             <TkAlert tone="warning" role="alert">
               {problem}
             </TkAlert>
+          )}
+          {Outcome && (
+            <Outcome
+              scope={{
+                kind: "account",
+                shops: rows
+                  .filter((row) => row.mode === GQL.ShopSettingSourceMode.Inherit)
+                  .map(({ id, label, labelSensitive }) => ({ id, label, labelSensitive })),
+              }}
+            />
           )}
           {neverSaved && tally.exceptions > 0 && (
             <TkText as="p" tone="muted">

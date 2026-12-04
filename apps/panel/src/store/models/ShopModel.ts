@@ -67,6 +67,7 @@ interface ShopUpdateInput {
       runProfileId?: string | null;
       deviceId?: string | null;
       businessPrompt?: string | null;
+      sampleReviewInstructions?: string | null;
       campaignDailyCreatorOutreachLimit?: number;
       decisionThresholds?: {
         minExpectedSalesUnits?: number | null;
