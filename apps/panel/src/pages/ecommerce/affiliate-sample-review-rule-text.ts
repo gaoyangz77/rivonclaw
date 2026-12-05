@@ -28,12 +28,23 @@ export const SAMPLE_REVIEW_RULE_FIELD_ORDER: readonly GQL.AffiliateSampleReviewR
 
 type RuleNode = GQL.AffiliateSampleReviewRuleNodeView;
 
+/**
+ * How an amount of money is written. A shop's own result names its currency ("50 USD"). The account
+ * setting is read by shops in several markets, each in its own currency, so there the bare number
+ * is shown and the panel says once that the currency follows the shop's market.
+ */
+export interface ConditionTextOptions {
+  showCurrency: boolean;
+}
+
+const WITH_CURRENCY: ConditionTextOptions = { showCurrency: true };
+
 /** A number as the seller would write it: no float noise, no exponent. */
 export function formatRuleNumber(value: number): string {
   return String(Number(value.toFixed(6)));
 }
 
-function numericText(node: RuleNode, t: TFunction): string {
+function numericText(node: RuleNode, t: TFunction, options: ConditionTextOptions): string {
   if (!node.field || !node.operator || typeof node.value !== "number") {
     throw new Error(`Numeric sample review condition is incomplete: ${JSON.stringify(node)}`);
   }
@@ -44,19 +55,19 @@ function numericText(node: RuleNode, t: TFunction): string {
       : formatRuleNumber(node.value);
   const text = t(`${STEM}.condition.${node.operator}`, {
     field: t(`${STEM}.fields.${node.field}`),
-    value: node.currency ? `${value} ${node.currency}` : value,
+    value: node.currency && options.showCurrency ? `${value} ${node.currency}` : value,
   });
   return node.emptyMatches ? t(`${STEM}.condition.emptyMatches`, { condition: text }) : text;
 }
 
-function groupText(node: RuleNode, t: TFunction): string {
+function groupText(node: RuleNode, t: TFunction, options: ConditionTextOptions): string {
   const children = node.children ?? [];
   if (children.length === 0) {
     throw new Error(`Sample review condition group has no children: ${JSON.stringify(node)}`);
   }
   const items = children
     .map((child) => {
-      const text = conditionText(child, t);
+      const text = conditionText(child, t, options);
       // A group inside a group is bracketed, so its own separators are not read as the outer one's.
       return child.kind === Numeric || child.kind === Unsupported ? text : t(`${STEM}.group.nested`, { text });
     })
@@ -71,16 +82,16 @@ function groupText(node: RuleNode, t: TFunction): string {
 }
 
 /** One condition tree as a sentence. */
-export function conditionText(node: RuleNode, t: TFunction): string {
+export function conditionText(node: RuleNode, t: TFunction, options: ConditionTextOptions = WITH_CURRENCY): string {
   switch (node.kind) {
     case Numeric:
-      return numericText(node, t);
+      return numericText(node, t, options);
     case Unsupported:
       return t(`${STEM}.unsupported`, { label: node.label ?? "" });
     case AllOf:
     case AnyOf:
     case AtLeast:
-      return groupText(node, t);
+      return groupText(node, t, options);
     default:
       throw new Error(`Unknown sample review condition kind: ${String(node.kind)}`);
   }
@@ -105,8 +116,13 @@ export type RuleSetContent = Pick<
   "rules" | "unsupportedConstraints" | "softDirections" | "automaticExecution"
 >;
 
-function ruleCard(rule: GQL.AffiliateSampleReviewRuleView, automatic: boolean, t: TFunction): UnderstoodCard {
-  const body = conditionText(rule.when, t);
+function ruleCard(
+  rule: GQL.AffiliateSampleReviewRuleView,
+  automatic: boolean,
+  t: TFunction,
+  options: ConditionTextOptions,
+): UnderstoodCard {
+  const body = conditionText(rule.when, t, options);
   // Only a rejection or an ignore is ever executed by itself, and only for an account that has it on.
   if (rule.outcome === Reject || rule.outcome === Ignore) {
     const executed = automatic;
@@ -132,8 +148,12 @@ function ruleCard(rule: GQL.AffiliateSampleReviewRuleView, automatic: boolean, t
  * The blocks of "How the system understood it", each only when it has content: the rules, the
  * conditions the platform cannot check (they take no part), and the sentences that are advice to the AI.
  */
-export function understoodCards(content: RuleSetContent, t: TFunction): UnderstoodCard[] {
-  const cards = content.rules.map((rule) => ruleCard(rule, content.automaticExecution, t));
+export function understoodCards(
+  content: RuleSetContent,
+  t: TFunction,
+  options: ConditionTextOptions = WITH_CURRENCY,
+): UnderstoodCard[] {
+  const cards = content.rules.map((rule) => ruleCard(rule, content.automaticExecution, t, options));
   if (content.unsupportedConstraints.length > 0) {
     cards.push({
       key: "unsupported",
@@ -153,4 +173,13 @@ export function understoodCards(content: RuleSetContent, t: TFunction): Understo
     });
   }
   return cards;
+}
+
+function nodeUsesMoney(node: RuleNode): boolean {
+  return (node.kind === Numeric && Boolean(node.currency)) || (node.children ?? []).some(nodeUsesMoney);
+}
+
+/** Whether any rule has a condition on an amount of money (one that is judged in a currency). */
+export function ruleSetUsesMoney(content: Pick<RuleSetContent, "rules">): boolean {
+  return content.rules.some((rule) => nodeUsesMoney(rule.when));
 }

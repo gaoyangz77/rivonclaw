@@ -1,10 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import {
   TkAlert,
   TkButton,
-  TkChoiceSelect,
   TkFormStack,
   TkLoadingState,
   TkPanel,
@@ -13,10 +12,9 @@ import {
   TkText,
 } from "../../../../components/design-system/index.js";
 import type { OutcomeShop, SettingOutcomeScope } from "../../../../components/rules/rules-types.js";
-import { shopSelectSearchTerms } from "../../../../lib/shop-display.js";
 import { formatLocalizedDateTime } from "../../../../lib/format-datetime.js";
 import { useEntityStore } from "../../../../store/EntityStoreProvider.js";
-import { understoodCards, type UnderstoodCard } from "../../affiliate-sample-review-rule-text.js";
+import { ruleSetUsesMoney, understoodCards, type UnderstoodCard } from "../../affiliate-sample-review-rule-text.js";
 import { useAffiliateSampleReviewRuleSet } from "../../hooks/useAffiliateSampleReviewRuleSet.js";
 
 const STEM = "shopSettings.groups.affiliateSampleReviewInstructions.understood";
@@ -41,11 +39,14 @@ function Card({ card }: { card: UnderstoodCard }) {
 }
 
 /**
- * "How the system understood it" (ADR-143), read-only: what the rule compiler made of one shop's
- * sample review text. For the account setting it shows the shop the seller picks among the shops
- * that follow it; in a shop's own dialog it shows that shop. Only ids are held here; the shop's
- * saved texts are read from the store on each render, and a change of them (the save arriving at
- * the shop) reads the result again.
+ * "How the system understood it" (ADR-143), read-only: what the rule compiler made of the sample
+ * review text. The seller wrote one text, so the account setting shows one result and asks for no
+ * shop: the backend compiles per shop, and the result of the first shop that follows the account
+ * setting stands for all of them. The one thing that differs between following shops is the
+ * currency of an amount (each shop is judged in its market's currency), so amounts are shown
+ * without a currency here and a line says so. A shop's own dialog shows that shop, currency
+ * included. Only ids are held here; the shop's saved texts are read from the store on each render,
+ * and a change of them (the save arriving at the shop) reads the result again.
  */
 export const AffiliateSampleReviewUnderstood = observer(function AffiliateSampleReviewUnderstood({
   scope,
@@ -54,19 +55,14 @@ export const AffiliateSampleReviewUnderstood = observer(function AffiliateSample
 }) {
   const { t, i18n } = useTranslation();
   const entityStore = useEntityStore();
-  const [pickedShopId, setPickedShopId] = useState<string | null>(null);
-
-  const shops: readonly OutcomeShop[] = scope.kind === "account" ? scope.shops : [scope.shop];
-  const shop = scope.kind === "shop" ? scope.shop : (shops.find((candidate) => candidate.id === pickedShopId) ?? shops[0] ?? null);
+  const forAccount = scope.kind === "account";
+  const shop: OutcomeShop | null = scope.kind === "shop" ? scope.shop : (scope.shops[0] ?? null);
   const shopId = shop?.id ?? null;
 
   const storeShop = shopId ? entityStore.shops.find((candidate) => candidate.id === shopId) : undefined;
   const service = storeShop?.services?.affiliateService;
   const sampleReviewText = service?.sampleReviewInstructions ?? "";
   const replyText = service?.businessPrompt ?? "";
-  const searchTermsById = new Map(
-    entityStore.shops.map((candidate) => [candidate.id, shopSelectSearchTerms(candidate, candidate.id)] as const),
-  );
 
   const { state, gaveUp, refresh } = useAffiliateSampleReviewRuleSet(shopId, `${sampleReviewText}\u0000${replyText}`);
   const ruleSet = state.phase === "ready" || state.phase === "error" ? state.ruleSet : null;
@@ -74,12 +70,12 @@ export const AffiliateSampleReviewUnderstood = observer(function AffiliateSample
   const cards = useMemo(() => {
     if (!ruleSet) return [];
     try {
-      return understoodCards(ruleSet, t);
+      return understoodCards(ruleSet, t, { showCurrency: !forAccount });
     } catch (error) {
       console.error("[affiliate-rules] could not describe the sample review rules", error);
       return null;
     }
-  }, [ruleSet, t]);
+  }, [ruleSet, t, forAccount]);
 
   const updatedAt = ruleSet?.compiledAt
     ? t(`${STEM}.updatedAt`, { time: formatLocalizedDateTime(ruleSet.compiledAt, i18n.language) })
@@ -121,6 +117,9 @@ export const AffiliateSampleReviewUnderstood = observer(function AffiliateSample
         ) : (
           cards.map((card) => <Card key={card.key} card={card} />)
         )}
+        {forAccount && cards !== null && ruleSetUsesMoney(view) && (
+          <TkText as="p" tone="muted">{t(`${STEM}.currencyNote`)}</TkText>
+        )}
         {view.status !== null && view.rules.length === 0 && (
           <TkText as="p" tone="muted">{t(`${STEM}.noRules`)}</TkText>
         )}
@@ -143,25 +142,7 @@ export const AffiliateSampleReviewUnderstood = observer(function AffiliateSample
         }
       />
       <TkPanelBody>
-        <TkFormStack gap="sm">
-          {scope.kind === "account" && shops.length > 0 && (
-            <TkChoiceSelect
-              label={t(`${STEM}.shopLabel`)}
-              hint={t(`${STEM}.shopHint`)}
-              value={shopId ?? ""}
-              onChange={setPickedShopId}
-              searchable={shops.length > 8}
-              searchPlaceholder={t("shopSettings.exceptions.search")}
-              options={shops.map((candidate) => ({
-                value: candidate.id,
-                label: candidate.label,
-                sensitive: candidate.labelSensitive,
-                searchTerms: searchTermsById.get(candidate.id),
-              }))}
-            />
-          )}
-          {body()}
-        </TkFormStack>
+        {body()}
       </TkPanelBody>
     </TkPanel>
   );

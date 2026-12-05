@@ -36,8 +36,8 @@ const en = {
         understood: {
           title: "How the system understood it",
           updatedAt: "Last updated {{time}}",
-          shopLabel: "Shop to show",
-          shopHint: "Only shops that follow the account setting are listed.",
+          currencyNote:
+            "Amounts are judged in the currency of each shop's market, for example US dollars for a US shop and pounds for a UK shop.",
           noFollowingShops:
             "No shop follows the account setting right now, so there is nothing to show here. For a shop with an exception, see its result in that shop's own settings.",
           loading: "Loading…",
@@ -162,8 +162,8 @@ const zh: SampleReviewInstructionsTranslations = {
         understood: {
           title: "系统是这样理解的",
           updatedAt: "上次更新 {{time}}",
-          shopLabel: "查看哪家店铺",
-          shopHint: "只列出跟随账号设置的店铺。",
+          currencyNote:
+            "金额按每家店铺所在市场的货币判断，例如美国店铺是美元，英国店铺是英镑。",
           noFollowingShops: "现在没有店铺跟随账号设置，这里没有可显示的内容。例外店铺的结果，在各自的设置里看。",
           loading: "正在读取…",
           loadFailed: "没能读取系统的理解结果，请重试。",
@@ -278,8 +278,8 @@ const de: SampleReviewInstructionsTranslations = {
         understood: {
           title: "So hat das System es verstanden",
           updatedAt: "Zuletzt aktualisiert {{time}}",
-          shopLabel: "Anzuzeigender Shop",
-          shopHint: "Nur Shops, die der Kontoeinstellung folgen, werden aufgelistet.",
+          currencyNote:
+            "Beträge werden in der Währung des Marktes des jeweiligen Shops bewertet, zum Beispiel US-Dollar für einen US-Shop und Pfund für einen UK-Shop.",
           noFollowingShops:
             "Derzeit folgt kein Shop der Kontoeinstellung, daher gibt es hier nichts anzuzeigen. Bei einem Shop mit Ausnahme sehen Sie das Ergebnis in dessen eigener Einstellung.",
           loading: "Wird geladen …",
@@ -402,8 +402,8 @@ const es: SampleReviewInstructionsTranslations = {
         understood: {
           title: "Así lo ha entendido el sistema",
           updatedAt: "Última actualización {{time}}",
-          shopLabel: "Tienda que mostrar",
-          shopHint: "Solo se listan las tiendas que siguen la configuración de la cuenta.",
+          currencyNote:
+            "Los importes se evalúan en la moneda del mercado de cada tienda; por ejemplo, dólares para una tienda de EE. UU. y libras para una del Reino Unido.",
           noFollowingShops:
             "Ninguna tienda sigue ahora la configuración de la cuenta, así que no hay nada que mostrar aquí. Para una tienda con excepción, mira su resultado en su propia configuración.",
           loading: "Cargando…",
@@ -526,8 +526,8 @@ const fr: SampleReviewInstructionsTranslations = {
         understood: {
           title: "Ce que le système a compris",
           updatedAt: "Dernière mise à jour {{time}}",
-          shopLabel: "Boutique à afficher",
-          shopHint: "Seules les boutiques qui suivent le paramètre du compte sont listées.",
+          currencyNote:
+            "Les montants sont évalués dans la devise du marché de chaque boutique, par exemple en dollars pour une boutique américaine et en livres pour une boutique britannique.",
           noFollowingShops:
             "Aucune boutique ne suit le paramètre du compte pour le moment, il n'y a donc rien à afficher ici. Pour une boutique avec exception, voyez son résultat dans son propre paramètre.",
           loading: "Chargement…",
@@ -650,8 +650,8 @@ const id: SampleReviewInstructionsTranslations = {
         understood: {
           title: "Begini pemahaman sistem",
           updatedAt: "Terakhir diperbarui {{time}}",
-          shopLabel: "Toko yang ditampilkan",
-          shopHint: "Hanya toko yang mengikuti pengaturan akun yang dicantumkan.",
+          currencyNote:
+            "Jumlah uang dinilai dalam mata uang pasar tiap toko, misalnya dolar AS untuk toko AS dan pound untuk toko Inggris.",
           noFollowingShops:
             "Saat ini tidak ada toko yang mengikuti pengaturan akun, jadi tidak ada yang bisa ditampilkan di sini. Untuk toko dengan pengecualian, lihat hasilnya di pengaturan toko itu sendiri.",
           loading: "Memuat…",
@@ -774,8 +774,8 @@ const it: SampleReviewInstructionsTranslations = {
         understood: {
           title: "Come l'ha capito il sistema",
           updatedAt: "Ultimo aggiornamento {{time}}",
-          shopLabel: "Negozio da mostrare",
-          shopHint: "Sono elencati solo i negozi che seguono l'impostazione dell'account.",
+          currencyNote:
+            "Gli importi sono valutati nella valuta del mercato di ciascun negozio, ad esempio dollari per un negozio USA e sterline per un negozio UK.",
           noFollowingShops:
             "Al momento nessun negozio segue l'impostazione dell'account, quindi qui non c'è nulla da mostrare. Per un negozio con eccezione, vedi il risultato nella sua impostazione.",
           loading: "Caricamento…",
@@ -898,8 +898,8 @@ const th: SampleReviewInstructionsTranslations = {
         understood: {
           title: "ระบบเข้าใจแบบนี้",
           updatedAt: "อัปเดตล่าสุด {{time}}",
-          shopLabel: "ร้านที่จะแสดง",
-          shopHint: "แสดงเฉพาะร้านที่ใช้ตามการตั้งค่าบัญชี",
+          currencyNote:
+            "จำนวนเงินจะพิจารณาตามสกุลเงินของตลาดที่ร้านอยู่ เช่น ดอลลาร์สหรัฐสำหรับร้านในสหรัฐฯ และปอนด์สำหรับร้านในสหราชอาณาจักร",
           noFollowingShops:
             "ตอนนี้ไม่มีร้านที่ใช้ตามการตั้งค่าบัญชี จึงไม่มีอะไรให้แสดงที่นี่ ร้านที่มีข้อยกเว้นให้ดูผลในการตั้งค่าของร้านนั้นเอง",
           loading: "กำลังโหลด…",

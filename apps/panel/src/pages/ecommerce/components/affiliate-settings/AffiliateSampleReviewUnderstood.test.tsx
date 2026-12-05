@@ -87,29 +87,56 @@ describe("what the system understood", () => {
     expect(within(panel()).getByText(/Last updated/)).toBeTruthy();
   });
 
-  it("lists only the shops it is given and reads the one the seller picks", async () => {
+  it("asks for no shop: the account setting shows one result, amounts without a currency and one line about it", async () => {
+    const gmvRule = {
+      id: "r2",
+      outcome: "REJECT",
+      providerRejectReason: null,
+      when: { kind: "NUMERIC", field: "GMV_30D", operator: "LTE", value: 50, currency: "USD", emptyMatches: false },
+    };
+    mocks.fetch.mockResolvedValue(ruleSet({ rules: [gmvRule] }));
     render(<AffiliateSampleReviewUnderstood scope={accountScope("a", "b")} />);
     await settle();
-    fireEvent.click(within(panel()).getByRole("button", { name: text("shopLabel") }));
-    expect(screen.queryByText("Shop c")).toBeNull();
-    fireEvent.click(await screen.findByText("Shop b"));
+
+    expect(mocks.fetch.mock.calls.map(([id]) => id)).toEqual(["a"]);
+    expect(within(panel()).queryByRole("combobox")).toBeNull();
+    expect(within(panel()).getByText("30-day GMV is at most 50")).toBeTruthy();
+    expect(within(panel()).queryByText(/USD/)).toBeNull();
+    expect(within(panel()).getByText(text("currencyNote"))).toBeTruthy();
+  });
+
+  it("names the currency in a shop's own dialog and adds no line about it", async () => {
+    const gmvRule = {
+      id: "r2",
+      outcome: "REJECT",
+      providerRejectReason: null,
+      when: { kind: "NUMERIC", field: "GMV_30D", operator: "LTE", value: 50, currency: "GBP", emptyMatches: false },
+    };
+    mocks.fetch.mockResolvedValue(ruleSet({ shopId: "b", rules: [gmvRule] }));
+    render(<AffiliateSampleReviewUnderstood scope={{ kind: "shop", shop: shop("b") }} />);
     await settle();
-    expect(mocks.fetch.mock.calls.map(([id]) => id)).toEqual(["a", "b"]);
+
+    expect(within(panel()).getByText("30-day GMV is at most 50 GBP")).toBeTruthy();
+    expect(within(panel()).queryByText(text("currencyNote"))).toBeNull();
+  });
+
+  it("adds no line about currency when no condition is an amount of money", async () => {
+    render(<AffiliateSampleReviewUnderstood scope={accountScope("a")} />);
+    await settle();
+    expect(within(panel()).queryByText(text("currencyNote"))).toBeNull();
   });
 
   it("shows a hint and reads nothing when no shop follows the account setting", async () => {
     render(<AffiliateSampleReviewUnderstood scope={accountScope()} />);
     await settle();
     expect(within(panel()).getByText(text("noFollowingShops"))).toBeTruthy();
-    expect(within(panel()).queryByRole("button", { name: text("shopLabel") })).toBeNull();
     expect(mocks.fetch).not.toHaveBeenCalled();
   });
 
-  it("reads exactly the shop of its dialog, without a picker", async () => {
+  it("reads exactly the shop of its dialog", async () => {
     render(<AffiliateSampleReviewUnderstood scope={{ kind: "shop", shop: shop("b") }} />);
     await settle();
     expect(mocks.fetch.mock.calls.map(([id]) => id)).toEqual(["b"]);
-    expect(within(panel()).queryByRole("button", { name: text("shopLabel") })).toBeNull();
   });
 
   it("says nothing has been read yet when no rule set exists", async () => {
