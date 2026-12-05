@@ -3971,7 +3971,7 @@ export default {
       copyFailed: "Failed to copy ID.",
       respondSuccess: "Escalation response sent.",
       conversationStatusPending: "Pending",
-      conversationStatusReplied: "Replied",
+      conversationStatusReplied: "Handled",
       statusPending: "Pending",
       statusInProgress: "In progress",
       statusResolved: "Resolved",

@@ -3372,7 +3372,7 @@ export default {
       copyFailed: "Échec de la copie de ID.",
       respondSuccess: "Réponse d'escalade envoyée.",
       conversationStatusPending: "En attente",
-      conversationStatusReplied: "A répondu",
+      conversationStatusReplied: "Traité",
       statusPending: "En attente",
       statusInProgress: "En cours",
       statusResolved: "Résolu",
