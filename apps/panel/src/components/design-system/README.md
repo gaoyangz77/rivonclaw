@@ -335,6 +335,17 @@ Variants are Primary, Secondary, Ghost, and Danger.
 Every field has a programmatic label. Hint, error, and unit occupy a stable support row. Focus uses
 both border and focus ring. Error uses icon or text in addition to color.
 
+**A control is as wide as what it holds, never as wide as its card.** A form stack is a grid, so a
+control without a width fills the row, and on a wide screen a two-digit number sits in a box a
+metre long. `TkField` and `TkSelect` take `width`: `xs` (96px) for a count of a few digits, `sm`
+(160px) for a number with a unit or a date, `md` (280px) for a name or a choice, `lg` (440px) for
+one line of text such as a title or an address, and `full` (the default) for a search bar or a
+control whose width a surrounding grid decides. The width narrows the control only; the label and
+the support text keep the row. A button placed straight into `TkFormStack` or `TkFormGroup` keeps
+its own width. In `.tk-v1-form-action-row` a field with a width keeps it and the action sits beside
+it; a field without one takes the row. Multi-line text (`TkTextArea`) stays full width. Product code
+never sets a control's width from a feature stylesheet.
+
 `Select` owns `default` / `ghost` appearance and `default` / `compact` density. A page chooses a
 variant through props; it never restyles `.custom-select-trigger`. `TkComposer` owns the combined
 textarea, focus boundary, keyboard submit, disabled state, and send action. Mixed field/action rows

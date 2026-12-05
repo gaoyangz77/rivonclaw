@@ -456,11 +456,19 @@
 }
 
 .tk-v1-form-action-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
+  display: flex;
   align-items: end;
   gap: var(--tk-v1-space-2);
   min-width: 0;
+}
+
+/* The field takes the row; a field with a width of its own keeps it, and the action sits beside it. */
+.tk-v1-form-action-row > .tk-v1-field {
+  flex: 1 1 auto;
+}
+
+.tk-v1-form-action-row > .tk-v1-field[class*="tk-v1-control-width-"] {
+  flex: 0 1 auto;
 }
 
 .tk-v1-form-action-row > :is(.tk-v1-button, .btn) {
@@ -693,6 +701,36 @@ button.tk-v1-badge-action:disabled {
 .tk-v1-form-stack {
   display: grid;
   min-width: 0;
+}
+
+/*
+ * Control width (README 6.2). A control is as wide as what it holds, never as wide as its card:
+ * the width narrows the control itself, while the label and the support text keep the row.
+ */
+.tk-v1-control-width-xs {
+  --_tk-control-width: var(--tk-v1-control-width-xs);
+}
+
+.tk-v1-control-width-sm {
+  --_tk-control-width: var(--tk-v1-control-width-sm);
+}
+
+.tk-v1-control-width-md {
+  --_tk-control-width: var(--tk-v1-control-width-md);
+}
+
+.tk-v1-control-width-lg {
+  --_tk-control-width: var(--tk-v1-control-width-lg);
+}
+
+[class*="tk-v1-control-width-"] > :is(.tk-v1-input-shell, .tk-v1-select-shell) {
+  justify-self: start;
+  width: min(100%, var(--_tk-control-width));
+}
+
+/* A button placed straight into a form keeps its own width; it is never stretched across the form. */
+:is(.tk-v1-form-stack, .tk-v1-form-group-body) > :is(.tk-v1-button, .btn) {
+  justify-self: start;
 }
 
 .tk-v1-form-stack-sm {

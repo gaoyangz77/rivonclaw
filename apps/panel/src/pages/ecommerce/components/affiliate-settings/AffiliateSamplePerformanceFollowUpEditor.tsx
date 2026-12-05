@@ -46,6 +46,7 @@ export function AffiliateSamplePerformanceFollowUpEditor({
         error={issues.threshold && value.lowOrderThreshold.trim() !== "" ? t(`${stem}.thresholdInvalid`) : undefined}
         type="number"
         inputMode="numeric"
+        width="sm"
         min={1}
         step={1}
         value={value.lowOrderThreshold}
@@ -60,6 +61,7 @@ export function AffiliateSamplePerformanceFollowUpEditor({
               error={issues.stages[index] && stage.delayDays.trim() !== "" ? t(`${stem}.delayInvalid`) : undefined}
               type="number"
               inputMode="numeric"
+              width="sm"
               min={1}
               max={PERFORMANCE_FOLLOW_UP_MAX_DELAY_DAYS}
               step={1}

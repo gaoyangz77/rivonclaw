@@ -287,6 +287,18 @@ describe("design-system primitives", () => {
     expect(screen.getByRole("alert").textContent).toContain("Check the connection");
   });
 
+  it("narrows only the control when a field is given a width, and stays full width without one", () => {
+    const { container } = render(
+      <>
+        <TkField label="Orders" width="sm" hint="Fewer than this counts as few." />
+        <TkField label="Search" />
+      </>,
+    );
+    const [narrow, full] = Array.from(container.querySelectorAll(".tk-v1-field"));
+    expect(narrow.classList.contains("tk-v1-control-width-sm")).toBe(true);
+    expect(Array.from(full.classList).some((name) => name.startsWith("tk-v1-control-width-"))).toBe(false);
+  });
+
   it("associates validation copy with the field", () => {
     render(<TkField label="Daily quota" error="Quota is too high." />);
 

@@ -577,6 +577,18 @@ export function TkBadge({
   return <span className={className}>{content}</span>;
 }
 
+/**
+ * How wide a control is (README 6.2): as wide as what it holds, never as wide as its card.
+ * `xs` a count of a few digits, `sm` a number with a unit or a date, `md` a name or a choice,
+ * `lg` a line of text such as a title or an address, `full` the whole row (the default, for
+ * search bars and controls laid out by a grid). The label and the support text keep the row's width.
+ */
+export type TkControlWidth = "xs" | "sm" | "md" | "lg" | "full";
+
+function controlWidthClass(width: TkControlWidth | undefined) {
+  return width && width !== "full" ? `tk-v1-control-width-${width}` : undefined;
+}
+
 export interface TkFieldProps extends Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "prefix" | "size"
@@ -587,6 +599,8 @@ export interface TkFieldProps extends Omit<
   hint?: string;
   error?: string;
   prefix?: ReactNode;
+  /** The control's width; see {@link TkControlWidth}. */
+  width?: TkControlWidth;
   /** Reaches the input (React 19 passes `ref` as a prop); for callers that must read the caret. */
   ref?: Ref<HTMLInputElement>;
 }
@@ -597,6 +611,7 @@ export function TkField({
   hint,
   error,
   prefix,
+  width,
   className,
   id,
   ...props
@@ -606,7 +621,7 @@ export function TkField({
   const supportId = `${inputId}-support`;
 
   return (
-    <div className={cx("tk-v1-field", error && "tk-v1-field-error", className)}>
+    <div className={cx("tk-v1-field", controlWidthClass(width), error && "tk-v1-field-error", className)}>
       <label className={cx("tk-v1-label", hideLabel && "tk-v1-label-hidden")} htmlFor={inputId}>
         {label}
       </label>
@@ -632,16 +647,18 @@ export function TkField({
 export interface TkSelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label: string;
   hint?: string;
+  /** The control's width; see {@link TkControlWidth}. */
+  width?: TkControlWidth;
   children: ReactNode;
 }
 
-export function TkSelect({ label, hint, className, id, children, ...props }: TkSelectProps) {
+export function TkSelect({ label, hint, width, className, id, children, ...props }: TkSelectProps) {
   const generatedId = useId();
   const selectId = id ?? generatedId;
   const hintId = `${selectId}-hint`;
 
   return (
-    <div className={cx("tk-v1-field", className)}>
+    <div className={cx("tk-v1-field", controlWidthClass(width), className)}>
       <label className="tk-v1-label" htmlFor={selectId}>
         {label}
       </label>

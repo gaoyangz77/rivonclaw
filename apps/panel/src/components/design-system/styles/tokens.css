@@ -92,6 +92,11 @@
   --tk-v1-line-micro: 18px;
   --tk-v1-control-compact: 28px;
   --tk-v1-control-default: 34px;
+  /* Control widths (README 6.2): a few digits, a number with a unit or a date, a name or a choice, a line of text. */
+  --tk-v1-control-width-xs: 96px;
+  --tk-v1-control-width-sm: 160px;
+  --tk-v1-control-width-md: 280px;
+  --tk-v1-control-width-lg: 440px;
   --tk-v1-control-prominent: 40px;
   --tk-v1-row-compact: 36px;
   --tk-v1-row-default: 44px;
