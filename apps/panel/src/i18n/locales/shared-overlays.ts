@@ -59,6 +59,7 @@ import { MESSAGE_ATTACHMENT_TRANSLATIONS } from "../message-attachment-translati
 import { MESSAGE_TRANSLATION_TRANSLATIONS } from "../message-translation-translations.js";
 import { SETTINGS_SETUP_GUIDE_TRANSLATIONS } from "../settings-setup-guide-translations.js";
 import { SIDEBAR_COUNT_TRANSLATIONS } from "../sidebar-count-translations.js";
+import { PATTERN_PARTS_TRANSLATIONS } from "../pattern-parts-translations.js";
 import { COMMON_GAP_TRANSLATIONS } from "../common-gap-translations.js";
 import { USED_KEY_GAP_TRANSLATIONS } from "../used-key-gap-translations.js";
 import { ACCOUNT_MEMBERS_TRANSLATIONS } from "../account-members-translations.js";
@@ -168,6 +169,7 @@ export function applyResourceOverlays(
     MESSAGE_ATTACHMENT_TRANSLATIONS[code],
     MESSAGE_TRANSLATION_TRANSLATIONS[code],
     SIDEBAR_COUNT_TRANSLATIONS[code],
+    PATTERN_PARTS_TRANSLATIONS[code],
     SETTINGS_SETUP_GUIDE_TRANSLATIONS[code],
     COMMON_GAP_TRANSLATIONS[code],
     USED_KEY_GAP_TRANSLATIONS[code],
