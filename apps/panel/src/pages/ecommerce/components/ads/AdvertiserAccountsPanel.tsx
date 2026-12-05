@@ -4,7 +4,10 @@ import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import {
   TkBadge,
+  TkButton,
+  TkEmptyState,
   TkPanel,
+  TkPanelBody,
   TkPanelHeader,
   TkSegmented,
   TkTableFrame,
@@ -224,22 +227,30 @@ export const AdvertiserAccountsPanel = memo(
         />
 
         {advertiserEntries.length === 0 ? (
-          <div className="empty-cell ads-empty-state">
-            <AdsIcon />
-            <strong>{t("adsManagement.emptyAdvertisersTitle")}</strong>
-            <span>{t("adsManagement.emptyAdvertisersBody")}</span>
-            <button
-              className="btn btn-primary"
-              onClick={onConnectBusiness}
-              disabled={oauthLoading || oauthWaiting || connectLocked}
-            >
-              {oauthLoading ? t("common.loading") : t("adsManagement.connectBusiness")}
-            </button>
-          </div>
+          <TkPanelBody>
+            <TkEmptyState
+              icon={<AdsIcon />}
+              title={t("adsManagement.emptyAdvertisersTitle")}
+              description={t("adsManagement.emptyAdvertisersBody")}
+              action={
+                <TkButton
+                  variant="primary"
+                  onClick={onConnectBusiness}
+                  disabled={oauthLoading || oauthWaiting || connectLocked}
+                >
+                  {oauthLoading ? t("common.loading") : t("adsManagement.connectBusiness")}
+                </TkButton>
+              }
+            />
+          </TkPanelBody>
         ) : advertiserGroups.length === 0 ? (
-          <div className="empty-cell">
-            {t("adsManagement.noMatchingResults", { defaultValue: "No matching results." })}
-          </div>
+          <TkPanelBody>
+            <TkEmptyState
+              title={t("adsManagement.noMatchingResults", {
+                defaultValue: "No matching results.",
+              })}
+            />
+          </TkPanelBody>
         ) : (
           <TkTableFrame
             variant="embedded"
@@ -343,12 +354,13 @@ export const AdvertiserAccountsPanel = memo(
                             </td>
                             <td>
                               <div className="td-actions">
-                                <button
-                                  className="btn btn-danger btn-sm"
+                                <TkButton
+                                  variant="danger"
+                                  size="sm"
                                   onClick={() => onRequestDisconnect(advertiser.id)}
                                 >
                                   {t("adsManagement.disconnect")}
-                                </button>
+                                </TkButton>
                               </div>
                             </td>
                           </tr>

@@ -19,6 +19,7 @@ export function AffiliateDailyOutreachLimitEditor({ value, onChange, disabled }:
       error={invalid ? t(`${stem}.editorInvalid`) : undefined}
       type="number"
       inputMode="numeric"
+      width="sm"
       min={DAILY_OUTREACH_LIMIT_MIN}
       max={DAILY_OUTREACH_LIMIT_MAX}
       step={1}

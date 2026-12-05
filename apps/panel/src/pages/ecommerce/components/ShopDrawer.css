@@ -3,7 +3,7 @@
 /* ── Drawer ── */
 
 .drawer-panel.modal-content {
-  width: min(1680px, 88vw);
+  width: min(1200px, 88vw);
   height: min(960px, 88vh);
   min-width: 0;
   max-height: 88vh;
@@ -29,6 +29,13 @@
   background: var(--tk-v1-bg-surface);
   flex-shrink: 0;
   gap: var(--tk-v1-space-4);
+}
+
+/* The close button always takes the trailing column, also when the tab bar
+   (the middle column) is absent because the shop has only one tab. */
+.drawer-header > .tk-v1-icon-button {
+  grid-column: -2 / -1;
+  justify-self: end;
 }
 
 .drawer-header-left {

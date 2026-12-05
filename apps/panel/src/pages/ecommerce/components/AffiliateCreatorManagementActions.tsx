@@ -66,23 +66,26 @@ export const AffiliateCreatorManagementActions = observer(
       <>
         <TkButton
           variant="secondary"
+          leadingIcon={<UserPlusIcon />}
           onClick={() => setCreatorAddOpen(true)}
           disabled={importer.protectionImportBusy}
         >
-          <UserPlusIcon /> {t("ecommerce.affiliateTeam.creatorAddButton")}
+          {t("ecommerce.affiliateTeam.creatorAddButton")}
         </TkButton>
         <TkButton
           variant="secondary"
+          leadingIcon={<UserPlusIcon />}
           onClick={importer.openProtectionImport}
           disabled={importer.protectionImportBusy}
         >
-          <UserPlusIcon /> {t("ecommerce.affiliateTeam.importCreatorUpdates")}
+          {t("ecommerce.affiliateTeam.importCreatorUpdates")}
         </TkButton>
         <TkButton
           variant="secondary"
+          leadingIcon={<TagIcon />}
           onClick={() => setTagCatalogOpen(true)}
         >
-          <TagIcon /> {t("ecommerce.affiliateTeam.manageTags")}
+          {t("ecommerce.affiliateTeam.manageTags")}
         </TkButton>
 
         <AffiliateCreatorAddModal

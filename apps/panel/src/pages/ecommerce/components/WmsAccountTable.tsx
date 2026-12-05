@@ -8,6 +8,9 @@ import { PlanGateRefusal } from "../../../components/billing/PlanNotices.js";
 import { ChevronRightIcon, HelpCircleIcon, RefreshIcon } from "../../../components/icons.js";
 import { TkConfirmDialog as ConfirmDialog } from "../../../components/design-system/index.js";
 import {
+  TkButton,
+  TkEmptyState,
+  TkIconButton,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
@@ -54,15 +57,15 @@ export const WmsAccountTable = observer(function WmsAccountTable({
         description={t("ecommerce.inventory.wmsAccountsSubtitle")}
         actions={
           <div className="tk-v1-page-action-group">
-            <button
-              className="btn-icon-inline"
+            <TkIconButton
+              variant="ghost"
+              size="sm"
+              label={t("ecommerce.inventory.refreshInventory")}
               onClick={() => inventory.fetchWmsInventory().catch(() => {})}
-              disabled={inventory.wmsInventoryLoading}
-              aria-label={t("ecommerce.inventory.refreshInventory")}
-              title={t("ecommerce.inventory.refreshInventory")}
+              loading={inventory.wmsInventoryLoading}
             >
-              <RefreshIcon className={inventory.wmsInventoryLoading ? "spin" : ""} />
-            </button>
+              <RefreshIcon />
+            </TkIconButton>
             <span
               className="inventory-wms-help-icon inventory-wms-support-tooltip has-tooltip"
               data-tooltip={t("ecommerce.inventory.wmsProviderSupportTooltip")}
@@ -71,9 +74,9 @@ export const WmsAccountTable = observer(function WmsAccountTable({
             >
               <HelpCircleIcon size={14} />
             </span>
-            <button className="btn btn-primary btn-sm" onClick={onAddAccount} disabled={wmsLocked}>
+            <TkButton variant="primary" size="sm" onClick={onAddAccount} disabled={wmsLocked}>
               {t("ecommerce.inventory.addWmsAccount")}
-            </button>
+            </TkButton>
           </div>
         }
       />
@@ -87,7 +90,7 @@ export const WmsAccountTable = observer(function WmsAccountTable({
         )}
 
         {accounts.length === 0 ? (
-          <div className="empty-cell">{t("ecommerce.inventory.noWmsAccounts")}</div>
+          <TkEmptyState title={t("ecommerce.inventory.noWmsAccounts")} />
         ) : (
           <TkTableFrame className="table-scroll-wrap wms-table-wrap">
             <table className="shop-table wms-account-table">

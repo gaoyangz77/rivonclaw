@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import {
   TkConfirmDialog as ConfirmDialog,
+  TkButton,
   TkModal as Modal,
   TkPageFrame,
   TkPageHeader,
@@ -273,22 +274,21 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
         data-tutorial-id="ads-header"
         actions={
           <div className="tk-v1-page-action-group" data-tutorial-id="ads-actions">
-            <button
-              className="btn btn-secondary"
+            <TkButton
+              leadingIcon={<RefreshIcon />}
               onClick={handleRefresh}
               disabled={loading || oauthWaiting}
             >
-              <RefreshIcon />
               {loading ? t("common.loading") : t("common.refresh")}
-            </button>
-            <button
-              className="btn btn-primary"
+            </TkButton>
+            <TkButton
+              variant="primary"
+              leadingIcon={<AdsIcon />}
               onClick={handleConnectBusiness}
               disabled={oauthLoading || oauthWaiting || adsLocked}
             >
-              <AdsIcon />
               {oauthLoading ? t("common.loading") : t("adsManagement.connectBusiness")}
-            </button>
+            </TkButton>
           </div>
         }
       />
@@ -369,9 +369,7 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
             <span className="oauth-waiting-text">{t("adsManagement.waitingAuth")}</span>
           </div>
           <div className="oauth-flow-actions">
-            <button className="btn btn-secondary" onClick={cleanupOAuthWait}>
-              {t("common.cancel")}
-            </button>
+            <TkButton onClick={cleanupOAuthWait}>{t("common.cancel")}</TkButton>
           </div>
         </div>
       </Modal>

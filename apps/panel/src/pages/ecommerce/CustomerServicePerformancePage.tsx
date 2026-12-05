@@ -18,7 +18,7 @@ import {
   ECOMMERCE_GET_CS_REALTIME_PERFORMANCE_QUERY,
   ECOMMERCE_GET_CS_UNPAID_REACHOUT_PERFORMANCE_QUERY,
 } from "../../api/cs-performance-queries.js";
-import { DownloadIcon, InfoIcon, RefreshIcon } from "../../components/icons.js";
+import { DownloadIcon, RefreshIcon } from "../../components/icons.js";
 import { Select } from "../../components/inputs/Select.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../lib/shop-display.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
@@ -28,7 +28,9 @@ import { formatLocalizedTime } from "../../lib/format-datetime.js";
 import {
   TkPageFrame,
   TkIconButton,
+  TkInfoTip,
   TkPanel,
+  TkPanelBody,
   TkPanelHeader,
   TkTableFrame,
   TkToolbar,
@@ -1118,23 +1120,18 @@ function ChartPanel({
   children: ReactNode;
 }) {
   return (
-    <TkPanel className="section-card cs-performance-chart-card">
-      <div className="cs-performance-chart-title">
-        <h3>{title}</h3>
-        {tooltip && (
-          <span className="cs-performance-info" tabIndex={0}>
-            <InfoIcon aria-hidden="true" />
-            <span className="cs-performance-info-bubble" role="tooltip">
-              {tooltip}
-            </span>
-          </span>
+    <TkPanel as="section" padding="none" className="cs-performance-chart-card">
+      <TkPanelHeader
+        title={title}
+        actions={tooltip ? <TkInfoTip label={tooltip} placement="bottom" /> : undefined}
+      />
+      <TkPanelBody>
+        {empty ? (
+          <div className="cs-performance-empty">{loading ? loadingLabel : emptyLabel}</div>
+        ) : (
+          children
         )}
-      </div>
-      {empty ? (
-        <div className="cs-performance-empty">{loading ? loadingLabel : emptyLabel}</div>
-      ) : (
-        children
-      )}
+      </TkPanelBody>
     </TkPanel>
   );
 }

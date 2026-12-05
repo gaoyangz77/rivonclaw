@@ -133,6 +133,8 @@
 }
 
 .tk-v1-switch-description {
+  /* Read, not scanned: a reading measure however far away the switch itself sits. */
+  max-width: 76ch;
   margin-top: 2px;
   color: var(--tk-v1-fg-muted);
   font-size: var(--tk-v1-type-supporting);

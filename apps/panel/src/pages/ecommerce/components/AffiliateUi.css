@@ -2896,10 +2896,8 @@
   height: var(--tk-v1-row-compact);
   background: var(--tk-v1-bg-subtle);
   color: var(--tk-v1-fg-muted);
-  font-family: var(--tk-v1-font-mono);
   font-size: var(--tk-v1-type-micro);
   font-weight: 500;
-  letter-spacing: 0.045em;
   line-height: var(--tk-v1-line-micro);
 }
 

@@ -3,7 +3,6 @@ import { SettingGroupBrowser } from "../../components/rules/SettingGroupBrowser.
 import { AffiliatePageFrame, AffiliatePageHeader } from "./components/AffiliateUi.js";
 import "./components/AffiliateUi.css";
 import { AFFILIATE_RULES_ENTRIES } from "./affiliate-rules-entries.js";
-import "./AffiliateRulesPage.css";
 
 /**
  * Creator rules (ADR-140): what the Affiliate AI may do. A header over the shared setting-group

@@ -3,8 +3,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import type { GQL } from "@rivonclaw/core";
-import { InfoIcon } from "../../../components/icons.js";
-import { TkButton } from "../../../components/design-system/index.js";
+import { TkButton, TkPanel, TkPanelBody, TkPanelHeader } from "../../../components/design-system/index.js";
 import { useToast } from "../../../components/Toast.js";
 import {
   AFFILIATE_OPERATIONAL_SETTINGS_QUERY,
@@ -53,57 +52,48 @@ export const AffiliateAiEnablementGate = observer(function AffiliateAiEnablement
   }
 
   return (
-    <section
-      className="affiliate-protection-boundary affiliate-team-tokens"
+    <TkPanel
+      as="section"
+      padding="none"
+      className="affiliate-team-tokens"
       data-tutorial-id="affiliate-rules-gate"
     >
-      <div className="affiliate-protection-boundary-head">
-        <div className="affiliate-protection-boundary-title">
-          <span className="affiliate-protection-boundary-icon">
-            <InfoIcon />
-          </span>
-          <div>
-            <span>{t("ecommerce.affiliateTeam.protectionBoundary")}</span>
-            <h2>{t("ecommerce.affiliateTeam.onboardingTitle")}</h2>
-            <p>
-              {t(
-                onboardingComplete
-                  ? "ecommerce.affiliateTeam.protectionBoundaryReady"
-                  : "ecommerce.affiliateTeam.onboardingHint",
-              )}
-            </p>
-          </div>
-        </div>
-      </div>
-
+      <TkPanelHeader
+        headingLevel={2}
+        eyebrow={t("ecommerce.affiliateTeam.protectionBoundary")}
+        title={t("ecommerce.affiliateTeam.onboardingTitle")}
+        description={t(
+          onboardingComplete
+            ? "ecommerce.affiliateTeam.protectionBoundaryReady"
+            : "ecommerce.affiliateTeam.onboardingHint",
+        )}
+        actions={
+          <TkButton size="sm" onClick={() => openPanelRoute(CREATORS_PATH, { view: "protections" })}>
+            {t("ecommerce.affiliateRules.protectionListLink")}
+          </TkButton>
+        }
+      />
       {!onboardingComplete && (
-        <div className="affiliate-onboarding-completion">
-          <label className="affiliate-onboarding-confirm">
-            <input
-              type="checkbox"
-              checked={confirmedProtectionBoundary}
-              onChange={(event) => setConfirmedProtectionBoundary(event.target.checked)}
-            />
-            <span>{t("ecommerce.affiliateTeam.confirmBoundary")}</span>
-          </label>
-          <button
-            className="btn btn-primary"
-            type="button"
-            onClick={finishOnboarding}
-            disabled={!confirmedProtectionBoundary || onboardingState.loading}
-          >
-            {t("ecommerce.affiliateTeam.completeSetup")}
-          </button>
-        </div>
+        <TkPanelBody>
+          <div className="affiliate-onboarding-completion">
+            <label className="affiliate-onboarding-confirm">
+              <input
+                type="checkbox"
+                checked={confirmedProtectionBoundary}
+                onChange={(event) => setConfirmedProtectionBoundary(event.target.checked)}
+              />
+              <span>{t("ecommerce.affiliateTeam.confirmBoundary")}</span>
+            </label>
+            <TkButton
+              variant="primary"
+              onClick={finishOnboarding}
+              disabled={!confirmedProtectionBoundary || onboardingState.loading}
+            >
+              {t("ecommerce.affiliateTeam.completeSetup")}
+            </TkButton>
+          </div>
+        </TkPanelBody>
       )}
-      <div className="affiliate-protection-boundary-link">
-        <TkButton
-          variant="secondary"
-          onClick={() => openPanelRoute(CREATORS_PATH, { view: "protections" })}
-        >
-          {t("ecommerce.affiliateRules.protectionListLink")}
-        </TkButton>
-      </div>
-    </section>
+    </TkPanel>
   );
 });

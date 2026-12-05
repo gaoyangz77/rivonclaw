@@ -16,6 +16,9 @@ import {
 import { ECOMMERCE_GET_SPS_ANALYTICS_QUERY } from "../../api/sps-analytics-query.js";
 import { RefreshIcon } from "../../components/icons.js";
 import {
+  TkButton,
+  TkEmptyState,
+  TkLoadingState,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
@@ -568,17 +571,15 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
             <span className="sps-live-pill">
               <i /> {t("shopAnalytics.liveApi")}
             </span>
-            <button
-              className="btn btn-secondary sps-refresh-button"
-              type="button"
+            <TkButton
+              leadingIcon={<RefreshIcon aria-hidden="true" />}
               onClick={() => void query.refetch()}
               disabled={
                 refreshing || !scopeReady || scopeLoadError || noEligibleShops || selectionRequired
               }
             >
-              <RefreshIcon aria-hidden="true" />
               {refreshing ? t("shopAnalytics.refreshing") : t("shopAnalytics.refresh")}
-            </button>
+            </TkButton>
           </>
         }
       />
@@ -643,8 +644,8 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
       </div>
 
       {loading && (
-        <TkPanel className="section-card sps-state-card">
-          {t("shopAnalytics.states.loading")}
+        <TkPanel>
+          <TkLoadingState size="inline" label={t("shopAnalytics.states.loading")} />
         </TkPanel>
       )}
 
@@ -652,13 +653,9 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
         <TkPanel className="section-card sps-state-card sps-state-card-error">
           <strong>{t("shopAnalytics.states.errorTitle")}</strong>
           <p>{t("shopAnalytics.scope.loadError")}</p>
-          <button
-            className="btn btn-secondary"
-            type="button"
-            onClick={() => setScopeReload((value) => value + 1)}
-          >
+          <TkButton onClick={() => setScopeReload((value) => value + 1)}>
             {t("shopAnalytics.states.retry")}
-          </button>
+          </TkButton>
         </TkPanel>
       )}
 
@@ -678,16 +675,18 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
         <TkPanel className="section-card sps-state-card sps-state-card-error">
           <strong>{t("shopAnalytics.states.errorTitle")}</strong>
           <p>{query.error.message}</p>
-          <button className="btn btn-secondary" type="button" onClick={() => void query.refetch()}>
+          <TkButton onClick={() => void query.refetch()}>
             {t("shopAnalytics.states.retry")}
-          </button>
+          </TkButton>
         </TkPanel>
       )}
 
       {!loading && !scopeLoadError && noEligibleShops && (
-        <TkPanel className="section-card sps-state-card">
-          <strong>{t("shopAnalytics.states.noEligibleShopsTitle")}</strong>
-          <p>{t("shopAnalytics.states.noEligibleShopsBody")}</p>
+        <TkPanel>
+          <TkEmptyState
+            title={t("shopAnalytics.states.noEligibleShopsTitle")}
+            description={t("shopAnalytics.states.noEligibleShopsBody")}
+          />
         </TkPanel>
       )}
 
@@ -696,9 +695,11 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
         !noEligibleShops &&
         !query.error &&
         report?.markets.length === 0 && (
-        <TkPanel className="section-card sps-state-card">
-          <strong>{t("shopAnalytics.states.noShopsTitle")}</strong>
-          <p>{t("shopAnalytics.states.noShopsBody")}</p>
+        <TkPanel>
+          <TkEmptyState
+            title={t("shopAnalytics.states.noShopsTitle")}
+            description={t("shopAnalytics.states.noShopsBody")}
+          />
         </TkPanel>
       )}
 

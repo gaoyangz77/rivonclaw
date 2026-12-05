@@ -143,6 +143,7 @@ export const TaskFormModal = observer(function TaskFormModal({
         )}
 
         <TkField
+          width="lg"
           label={t(`${PREFIX}.form.name`)}
           value={draft.name}
           error={errorText(errors.name)}
@@ -189,6 +190,7 @@ export const TaskFormModal = observer(function TaskFormModal({
         {draft.kind === GQL.ScheduleKind.At && (
           <TkField
             type="datetime-local"
+            width="md"
             label={t(`${PREFIX}.form.at`)}
             value={draft.atLocal}
             error={errorText(errors.at)}
@@ -201,12 +203,14 @@ export const TaskFormModal = observer(function TaskFormModal({
             <TkField
               type="number"
               min={1}
+              width="xs"
               label={t(`${PREFIX}.form.every`)}
               value={draft.everyValue}
               error={errorText(errors.every)}
               onChange={(event) => update("everyValue", event.target.value)}
             />
             <TkSelect
+              width="sm"
               label={t(`${PREFIX}.form.everyUnit`)}
               value={draft.everyUnit}
               onChange={(event) => update("everyUnit", event.target.value as GQL.EveryUnit)}
@@ -221,6 +225,7 @@ export const TaskFormModal = observer(function TaskFormModal({
         )}
         {draft.kind === GQL.ScheduleKind.Cron && (
           <TkField
+            width="md"
             label={t(`${PREFIX}.form.cron`)}
             value={draft.cronExpr}
             error={errorText(errors.cron)}
@@ -231,6 +236,7 @@ export const TaskFormModal = observer(function TaskFormModal({
         )}
 
         <TkSelect
+          width="md"
           label={t(`${PREFIX}.form.timeZone`)}
           value={draft.timeZone}
           hint={errorText(errors.timeZone) ?? t(`${PREFIX}.form.timeZoneHint`)}
@@ -247,6 +253,7 @@ export const TaskFormModal = observer(function TaskFormModal({
           type="number"
           min={30}
           max={limits.maxTimeoutSeconds}
+          width="sm"
           label={t(`${PREFIX}.form.timeout`)}
           value={draft.timeoutSeconds}
           error={errorText(errors.timeout)}

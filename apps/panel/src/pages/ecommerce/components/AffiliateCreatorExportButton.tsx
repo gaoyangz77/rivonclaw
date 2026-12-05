@@ -112,8 +112,12 @@ export function AffiliateCreatorExportButton({ input }: { input: GQL.ReadAffilia
   }
 
   return (
-    <TkButton variant="secondary" onClick={() => void download()} disabled={count !== null}>
-      <DownloadIcon />
+    <TkButton
+      variant="secondary"
+      leadingIcon={<DownloadIcon />}
+      onClick={() => void download()}
+      disabled={count !== null}
+    >
       {count === null
         ? t("ecommerce.affiliateTeam.creatorExport")
         : t("ecommerce.affiliateTeam.creatorExportProgress", { count })}

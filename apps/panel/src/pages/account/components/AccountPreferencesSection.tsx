@@ -112,6 +112,7 @@ export const AccountPreferencesSection = observer(function AccountPreferencesSec
       <TkPanelBody>
         <TkFormStack>
           <TkSelect
+            width="md"
             label={t("accountPreferences.localeLabel")}
             hint={t("accountPreferences.localeHint")}
             value={shownLocale}

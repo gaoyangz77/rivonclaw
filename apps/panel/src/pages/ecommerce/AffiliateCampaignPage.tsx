@@ -32,6 +32,7 @@ import { useToast } from "../../components/Toast.js";
 import {
   TkAlert,
   TkButton,
+  TkField,
   TkInfoTip,
   TkInteractiveTableRow,
   TkBadge,
@@ -3921,50 +3922,50 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                       >
                       <div className="affiliate-campaign-offer-item">
                         <div className="affiliate-campaign-offer-row tk-v1-form-action-row">
-                          <label className="affiliate-campaign-offer-field">
-                            <span>{t("ecommerce.affiliateCampaign.productIdLabel")}</span>
-                            <input
-                              value={product.productId}
-                              disabled={!form.shopId}
-                              onChange={(event) => {
-                                updateProduct(index, { productId: event.target.value.trim() });
-                                if (index === 0) {
-                                  updateForm("refreshProductSnapshot", false);
-                                  updateForm("messageProductName", "");
-                                }
-                                setPendingProductResolution(null);
-                              }}
-                              placeholder={t("ecommerce.affiliateCampaign.productIdPlaceholder")}
-                            />
-                          </label>
-                          <label className="affiliate-campaign-offer-field">
-                            <span>{t("ecommerce.affiliateCampaign.ordinaryCommissionColumn")}</span>
-                            <input
-                              type="number"
-                              min={1}
-                              max={80}
-                              step="0.1"
-                              value={product.commissionRate}
-                              onChange={(event) =>
-                                updateProduct(index, { commissionRate: event.target.value })
+                          <TkField
+                            className="affiliate-campaign-offer-field"
+                            width="md"
+                            label={t("ecommerce.affiliateCampaign.productIdLabel")}
+                            value={product.productId}
+                            disabled={!form.shopId}
+                            onChange={(event) => {
+                              updateProduct(index, { productId: event.target.value.trim() });
+                              if (index === 0) {
+                                updateForm("refreshProductSnapshot", false);
+                                updateForm("messageProductName", "");
                               }
-                            />
-                          </label>
-                          <label className="affiliate-campaign-offer-field">
-                            <span>{t("ecommerce.affiliateCampaign.shopAdsCommissionColumn")}</span>
-                            <input
-                              type="number"
-                              min={1}
-                              max={80}
-                              step="0.1"
-                              value={product.shopAdsCommissionRate}
-                              onChange={(event) =>
-                                updateProduct(index, {
-                                  shopAdsCommissionRate: event.target.value,
-                                })
-                              }
-                            />
-                          </label>
+                              setPendingProductResolution(null);
+                            }}
+                            placeholder={t("ecommerce.affiliateCampaign.productIdPlaceholder")}
+                          />
+                          <TkField
+                            className="affiliate-campaign-offer-field"
+                            width="sm"
+                            label={t("ecommerce.affiliateCampaign.ordinaryCommissionColumn")}
+                            type="number"
+                            min={1}
+                            max={80}
+                            step="0.1"
+                            value={product.commissionRate}
+                            onChange={(event) =>
+                              updateProduct(index, { commissionRate: event.target.value })
+                            }
+                          />
+                          <TkField
+                            className="affiliate-campaign-offer-field"
+                            width="sm"
+                            label={t("ecommerce.affiliateCampaign.shopAdsCommissionColumn")}
+                            type="number"
+                            min={1}
+                            max={80}
+                            step="0.1"
+                            value={product.shopAdsCommissionRate}
+                            onChange={(event) =>
+                              updateProduct(index, {
+                                shopAdsCommissionRate: event.target.value,
+                              })
+                            }
+                          />
                           <TkButton
                             className="affiliate-campaign-fetch-button"
                             variant="secondary"
@@ -4063,22 +4064,21 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                 )}
                 <div>
                   <div className="tk-v1-form-action-row">
-                    <label>
-                      <span>{t("ecommerce.affiliateCampaign.campaignName")}</span>
-                      <input
-                        value={form.name}
-                        onChange={(event) => {
-                          setNameEdited(true);
-                          updateForm("name", event.target.value);
-                        }}
-                        placeholder={
-                          !editingCampaignId && !leadProductId
-                            ? t("ecommerce.affiliateCampaign.campaignNameAutoPlaceholder")
-                            : t("ecommerce.affiliateCampaign.campaignNamePlaceholder")
-                        }
-                        maxLength={AFFILIATE_CAMPAIGN_NAME_MAX_LENGTH}
-                      />
-                    </label>
+                    <TkField
+                      width="lg"
+                      label={t("ecommerce.affiliateCampaign.campaignName")}
+                      value={form.name}
+                      onChange={(event) => {
+                        setNameEdited(true);
+                        updateForm("name", event.target.value);
+                      }}
+                      placeholder={
+                        !editingCampaignId && !leadProductId
+                          ? t("ecommerce.affiliateCampaign.campaignNameAutoPlaceholder")
+                          : t("ecommerce.affiliateCampaign.campaignNamePlaceholder")
+                      }
+                      maxLength={AFFILIATE_CAMPAIGN_NAME_MAX_LENGTH}
+                    />
                     {!editingCampaignId && (
                       <TkButton
                         variant="secondary"

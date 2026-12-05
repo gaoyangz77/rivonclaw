@@ -3,7 +3,7 @@
   gap: var(--tk-v1-space-4);
 }
 
+/* The search field takes the toolbar row; its input keeps TkField width="lg". */
 .shop-table-search {
-  flex: 1;
-  max-width: 360px;
+  flex: 1 1 auto;
 }

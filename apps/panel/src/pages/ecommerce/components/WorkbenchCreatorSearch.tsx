@@ -21,7 +21,7 @@ export function WorkbenchCreatorSearch({
       }}
     >
       <TkField
-        className="workbench-creator-search-field"
+        width="md"
         label={t("ecommerce.affiliateWorkspace.workbench.creatorSearch")}
         placeholder={t("ecommerce.affiliateWorkspace.workbench.creatorSearchPlaceholder")}
         type="search"

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { Select } from "../../../components/inputs/Select.js";
 import { useToast } from "../../../components/Toast.js";
+import { TkField } from "../../../components/design-system/index.js";
 import {
   CREATE_WHATSAPP_PROXY_MUTATION,
   UPDATE_WHATSAPP_PROXY_MUTATION,
@@ -191,73 +192,52 @@ export function AffiliateWhatsAppProxyPanel({ onBack }: { onBack?: () => void })
             disabled={proxyBusy}
           />
         </label>
-        <label>
-          <span>{t("ecommerce.affiliateWorkspace.whatsapp.host", { defaultValue: "Host" })}</span>
-          <input
-            className="input"
-            value={proxyForm.host}
-            onChange={(event) => setProxyForm((prev) => ({ ...prev, host: event.target.value }))}
-            placeholder="proxy.example.com"
-            disabled={proxyBusy}
-          />
-        </label>
-        <label>
-          <span>{t("ecommerce.affiliateWorkspace.whatsapp.port", { defaultValue: "Port" })}</span>
-          <input
-            className="input"
-            value={proxyForm.port}
-            onChange={(event) => setProxyForm((prev) => ({ ...prev, port: event.target.value }))}
-            placeholder="1080"
-            inputMode="numeric"
-            disabled={proxyBusy}
-          />
-        </label>
-        <label>
-          <span>
-            {t("ecommerce.affiliateWorkspace.whatsapp.region", { defaultValue: "Region" })}
-          </span>
-          <input
-            className="input"
-            value={proxyForm.region}
-            onChange={(event) => setProxyForm((prev) => ({ ...prev, region: event.target.value }))}
-            placeholder="US"
-            disabled={proxyBusy}
-          />
-        </label>
-        <label>
-          <span>
-            {t("ecommerce.affiliateWorkspace.whatsapp.username", { defaultValue: "Username" })}
-          </span>
-          <input
-            className="input"
-            value={proxyForm.username}
-            onChange={(event) =>
-              setProxyForm((prev) => ({ ...prev, username: event.target.value }))
-            }
-            disabled={proxyBusy}
-          />
-        </label>
-        <label>
-          <span>
-            {t("ecommerce.affiliateWorkspace.whatsapp.password", { defaultValue: "Password" })}
-          </span>
-          <input
-            className="input"
-            value={proxyForm.password}
-            onChange={(event) =>
-              setProxyForm((prev) => ({ ...prev, password: event.target.value }))
-            }
-            placeholder={
-              editingProxyId
-                ? t("ecommerce.affiliateWorkspace.whatsapp.passwordKeep", {
-                    defaultValue: "Leave blank to keep",
-                  })
-                : ""
-            }
-            type="password"
-            disabled={proxyBusy}
-          />
-        </label>
+        <TkField
+          label={t("ecommerce.affiliateWorkspace.whatsapp.host", { defaultValue: "Host" })}
+          value={proxyForm.host}
+          onChange={(event) => setProxyForm((prev) => ({ ...prev, host: event.target.value }))}
+          placeholder="proxy.example.com"
+          disabled={proxyBusy}
+        />
+        <TkField
+          label={t("ecommerce.affiliateWorkspace.whatsapp.port", { defaultValue: "Port" })}
+          value={proxyForm.port}
+          onChange={(event) => setProxyForm((prev) => ({ ...prev, port: event.target.value }))}
+          placeholder="1080"
+          inputMode="numeric"
+          disabled={proxyBusy}
+        />
+        <TkField
+          label={t("ecommerce.affiliateWorkspace.whatsapp.region", { defaultValue: "Region" })}
+          value={proxyForm.region}
+          onChange={(event) => setProxyForm((prev) => ({ ...prev, region: event.target.value }))}
+          placeholder="US"
+          disabled={proxyBusy}
+        />
+        <TkField
+          label={t("ecommerce.affiliateWorkspace.whatsapp.username", { defaultValue: "Username" })}
+          value={proxyForm.username}
+          onChange={(event) =>
+            setProxyForm((prev) => ({ ...prev, username: event.target.value }))
+          }
+          disabled={proxyBusy}
+        />
+        <TkField
+          label={t("ecommerce.affiliateWorkspace.whatsapp.password", { defaultValue: "Password" })}
+          value={proxyForm.password}
+          onChange={(event) =>
+            setProxyForm((prev) => ({ ...prev, password: event.target.value }))
+          }
+          placeholder={
+            editingProxyId
+              ? t("ecommerce.affiliateWorkspace.whatsapp.passwordKeep", {
+                  defaultValue: "Leave blank to keep",
+                })
+              : ""
+          }
+          type="password"
+          disabled={proxyBusy}
+        />
         <button
           type="button"
           className="btn btn-secondary"

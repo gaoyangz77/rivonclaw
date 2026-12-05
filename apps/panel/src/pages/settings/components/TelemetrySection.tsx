@@ -33,21 +33,25 @@ export function TelemetrySection({
       />
 
       <div className="tk-settings-details">
-        <h4>{t("settings.telemetry.whatWeCollect")}</h4>
-        <ul>
-          <li>{t("settings.telemetry.collect.appLifecycle")}</li>
-          <li>{t("settings.telemetry.collect.featureUsage")}</li>
-          <li>{t("settings.telemetry.collect.errors")}</li>
-          <li>{t("settings.telemetry.collect.runtime")}</li>
-        </ul>
+        <div>
+          <h4>{t("settings.telemetry.whatWeCollect")}</h4>
+          <ul>
+            <li>{t("settings.telemetry.collect.appLifecycle")}</li>
+            <li>{t("settings.telemetry.collect.featureUsage")}</li>
+            <li>{t("settings.telemetry.collect.errors")}</li>
+            <li>{t("settings.telemetry.collect.runtime")}</li>
+          </ul>
+        </div>
 
-        <h4>{t("settings.telemetry.whatWeDontCollect")}</h4>
-        <ul>
-          <li>{t("settings.telemetry.dontCollect.conversations")}</li>
-          <li>{t("settings.telemetry.dontCollect.apiKeys")}</li>
-          <li>{t("settings.telemetry.dontCollect.customPrompts")}</li>
-          <li>{t("settings.telemetry.dontCollect.personalInfo")}</li>
-        </ul>
+        <div>
+          <h4>{t("settings.telemetry.whatWeDontCollect")}</h4>
+          <ul>
+            <li>{t("settings.telemetry.dontCollect.conversations")}</li>
+            <li>{t("settings.telemetry.dontCollect.apiKeys")}</li>
+            <li>{t("settings.telemetry.dontCollect.customPrompts")}</li>
+            <li>{t("settings.telemetry.dontCollect.personalInfo")}</li>
+          </ul>
+        </div>
       </div>
     </TkSection>
   );

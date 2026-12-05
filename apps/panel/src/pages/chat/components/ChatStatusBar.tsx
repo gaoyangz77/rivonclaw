@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
+import { TkButton } from "../../../components/design-system/index.js";
 import { Select } from "../../../components/inputs/Select.js";
 import { RunProfileSelector } from "../../../components/inputs/RunProfileSelector.js";
 import { formatTokenCount } from "../chat-utils.js";
@@ -81,14 +82,14 @@ export const ChatStatusBar = observer(function ChatStatusBar({
         onChange={onRunProfileChange}
         className="chat-profile-select"
       />
-      <button
-        className="btn btn-sm btn-secondary"
+      <TkButton
+        size="sm"
         onClick={onReset}
         disabled={connectionState !== "connected"}
         title={t("chat.resetTooltip")}
       >
         {t("chat.resetCommand")}
-      </button>
+      </TkButton>
     </div>
   );
 });

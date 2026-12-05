@@ -123,8 +123,9 @@ export const SubAccountsSection = observer(function SubAccountsSection() {
         actions={
           <>
             <PlanSubAccountCounter className="form-hint" />
-            <button
-              className="btn btn-primary btn-sm"
+            <TkButton
+              variant="primary"
+              size="sm"
               onClick={openCreate}
               disabled={!canCreateMember}
               title={
@@ -132,7 +133,7 @@ export const SubAccountsSection = observer(function SubAccountsSection() {
               }
             >
               {t("subAccounts.createMember")}
-            </button>
+            </TkButton>
           </>
         }
       />
@@ -189,14 +190,11 @@ export const SubAccountsSection = observer(function SubAccountsSection() {
                     )}
                     {!isBusinessDeveloperMember(member) && (
                       <>
-                        <button
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => openEdit(member.id)}
-                        >
+                        <TkButton size="sm" onClick={() => openEdit(member.id)}>
                           {t("common.edit")}
-                        </button>
-                        <button
-                          className="btn btn-secondary btn-sm"
+                        </TkButton>
+                        <TkButton
+                          size="sm"
                           onClick={() =>
                             subAccounts.updateMember({
                               memberId: member.id,
@@ -206,14 +204,15 @@ export const SubAccountsSection = observer(function SubAccountsSection() {
                           disabled={subAccounts.savingMember || (member.disabled && noFreeSlot)}
                         >
                           {member.disabled ? t("subAccounts.enable") : t("subAccounts.disable")}
-                        </button>
-                        <button
-                          className="btn btn-danger btn-sm"
+                        </TkButton>
+                        <TkButton
+                          variant="danger"
+                          size="sm"
                           onClick={() => setConfirmDeleteMemberId(member.id)}
                           disabled={subAccounts.deletingMember}
                         >
                           {t("common.delete")}
-                        </button>
+                        </TkButton>
                       </>
                     )}
                   </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { GQL } from "@rivonclaw/core";
-import { TkModal as Modal } from "../../../components/design-system/index.js";
+import { TkButton, TkModal as Modal } from "../../../components/design-system/index.js";
 import { Select } from "../../../components/inputs/Select.js";
 import { useRoleDisplayName } from "../hooks/useRoleDisplayName.js";
 import type { AccountMember, AccountRole } from "../hooks/useSubAccounts.js";
@@ -156,12 +156,10 @@ export function SubAccountFormModal({
         )}
 
         <div className="modal-actions">
-          <button className="btn btn-secondary" onClick={onClose}>
-            {t("common.cancel")}
-          </button>
-          <button className="btn btn-primary" onClick={handleSave} disabled={!canSave || saving}>
+          <TkButton onClick={onClose}>{t("common.cancel")}</TkButton>
+          <TkButton variant="primary" onClick={handleSave} disabled={!canSave || saving}>
             {saving ? t("common.loading") : t("common.save")}
-          </button>
+          </TkButton>
         </div>
       </div>
     </Modal>

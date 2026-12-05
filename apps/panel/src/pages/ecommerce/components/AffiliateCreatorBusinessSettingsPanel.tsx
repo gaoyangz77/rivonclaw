@@ -14,6 +14,7 @@ import {
   TkPanelBody,
   TkPanelHeader,
   TkSwitch,
+  TkText,
 } from "../../../components/design-system/index.js";
 import {
   CAMPAIGN_NAME_TEMPLATE_VARIABLES,
@@ -360,6 +361,7 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
             <TkField
               className="affiliate-creator-business-hours"
               type="number"
+              width="sm"
               inputMode="numeric"
               min={RELEASE_HOURS_MIN}
               max={RELEASE_HOURS_MAX}
@@ -375,10 +377,13 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
               onChange={(event) => setReleaseHoursDraft(event.target.value)}
             />
           )}
-          <p className="form-hint">{t("ecommerce.affiliateTeam.creatorBusiness.exclusions")}</p>
+          <TkText as="p" tone="muted" size="supporting">
+            {t("ecommerce.affiliateTeam.creatorBusiness.exclusions")}
+          </TkText>
           <TkField
             className="affiliate-creator-business-bd-campaign-days"
             type="number"
+            width="sm"
             inputMode="numeric"
             min={BD_CAMPAIGN_DAYS_MIN}
             max={BD_CAMPAIGN_DAYS_MAX}
@@ -401,8 +406,8 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
           >
             <TkField
               ref={nameTemplateInput}
-              className="affiliate-creator-business-name-input"
               type="text"
+              width="xl"
               label={t("ecommerce.affiliateTeam.creatorBusiness.campaignName.label")}
               hideLabel
               maxLength={CAMPAIGN_NAME_TEMPLATE_MAX_LENGTH}
@@ -441,9 +446,9 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
                 {t("ecommerce.affiliateTeam.creatorBusiness.campaignName.recommended")}
               </TkButton>
             </div>
-            <p className="form-hint">
+            <TkText as="p" tone="muted" size="supporting">
               {t("ecommerce.affiliateTeam.creatorBusiness.campaignName.variablesHint")}
-            </p>
+            </TkText>
             <div className="affiliate-creator-business-name-preview" aria-live="polite">
               <span>{t("ecommerce.affiliateTeam.creatorBusiness.campaignName.preview")}</span>
               {nameTemplateIssue != null ? null : nameTemplate.trim() === "" ? (
@@ -460,8 +465,8 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
             description={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.description")}
           >
             <TkField
-              className="affiliate-creator-business-limit-input"
               type="number"
+              width="sm"
               inputMode="numeric"
               min={OUTREACH_LIMIT_MIN}
               max={OUTREACH_LIMIT_MAX}
@@ -479,8 +484,8 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
               onChange={(event) => setBdLimitDraft(event.target.value)}
             />
             <TkField
-              className="affiliate-creator-business-limit-input"
               type="number"
+              width="sm"
               inputMode="numeric"
               min={OUTREACH_LIMIT_MIN}
               max={OUTREACH_LIMIT_MAX}
@@ -498,8 +503,8 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
               onChange={(event) => setBdShopLimitDraft(event.target.value)}
             />
             <TkField
-              className="affiliate-creator-business-limit-input"
               type="number"
+              width="sm"
               inputMode="numeric"
               min={OUTREACH_LIMIT_MIN}
               max={OUTREACH_LIMIT_MAX}
@@ -519,8 +524,8 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
               onChange={(event) => setListLimitDraft(event.target.value)}
             />
             <TkField
-              className="affiliate-creator-business-limit-input"
               type="number"
+              width="sm"
               inputMode="numeric"
               min={OUTREACH_LIMIT_MIN}
               max={BD_CREATOR_LIST_MAX_CREATORS_MAX}

@@ -2,7 +2,7 @@
 
 .tk-v1-master-detail {
   display: grid;
-  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
   gap: var(--tk-v1-space-4);
   align-items: start;
 }

@@ -1,12 +1,10 @@
-/* The hours field belongs to the deadline-release switch above it. */
+/* The hours field belongs to the deadline-release switch above it; its width is the field's own `sm`. */
 .affiliate-creator-business-hours {
-  max-width: 240px;
   margin-block: var(--tk-v1-space-2) var(--tk-v1-space-4);
 }
 
-/* ADR-119 window: its hint explains the rule, so it gets more width than the hours field. */
+/* ADR-119 window: a number field (`sm`) whose hint explains the rule. */
 .affiliate-creator-business-bd-campaign-days {
-  max-width: 560px;
   margin-block: var(--tk-v1-space-4) 0;
 }
 
@@ -46,10 +44,6 @@
   margin-top: var(--tk-v1-space-4);
 }
 
-.affiliate-creator-business-name-input {
-  max-width: 560px;
-}
-
 .affiliate-creator-business-name-chips {
   display: flex;
   flex-wrap: wrap;
@@ -74,11 +68,7 @@
   font-size: 13px;
 }
 
-/* ADR-124 outreach limits: two number fields; their hints explain the rule, so they get width. */
+/* ADR-124 outreach limits: number fields (`sm`) under the group's title. */
 .affiliate-creator-business-limits {
   margin-top: var(--tk-v1-space-4);
-}
-
-.affiliate-creator-business-limit-input {
-  max-width: 560px;
 }

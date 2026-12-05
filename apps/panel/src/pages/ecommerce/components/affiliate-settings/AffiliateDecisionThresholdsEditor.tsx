@@ -18,6 +18,7 @@ export function AffiliateDecisionThresholdsEditor({ value, onChange, disabled }:
       error={invalid ? t(`${stem}.editorInvalid`) : undefined}
       type="number"
       inputMode="decimal"
+      width="sm"
       min={0}
       step={0.1}
       placeholder="≥ 0"

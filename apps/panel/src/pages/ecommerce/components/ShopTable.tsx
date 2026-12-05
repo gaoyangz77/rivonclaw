@@ -4,6 +4,9 @@ import { useTranslation } from "react-i18next";
 import type { Shop } from "@rivonclaw/core/models";
 import { ChevronRightIcon, RefreshIcon } from "../../../components/icons.js";
 import {
+  TkButton,
+  TkEmptyState,
+  TkIconButton,
   TkInteractiveTableRow,
   TkField,
   TkPanel,
@@ -118,23 +121,24 @@ export const ShopTable = observer(function ShopTable({
         description={t("ecommerce.shopsSubtitle")}
         actions={
           <div className="tk-v1-page-action-group" data-tutorial-id="shops-actions">
-            <button
-              className="btn-icon-inline"
+            <TkIconButton
+              variant="ghost"
+              size="sm"
+              label={t("ecommerce.refreshShops")}
               onClick={onRefresh}
-              disabled={refreshing}
-              aria-label={t("ecommerce.refreshShops")}
-              title={t("ecommerce.refreshShops")}
+              loading={refreshing}
             >
-              <RefreshIcon className={refreshing ? "spin" : ""} />
-            </button>
-            <button
-              className="btn btn-primary btn-sm"
+              <RefreshIcon />
+            </TkIconButton>
+            <TkButton
+              variant="primary"
+              size="sm"
               data-tutorial-id="shops-add"
               onClick={onAddShop}
               disabled={oauthLoading}
             >
               {t("ecommerce.addShop")}
-            </button>
+            </TkButton>
           </div>
         }
       />
@@ -144,6 +148,7 @@ export const ShopTable = observer(function ShopTable({
           <TkToolbar variant="open">
             <TkField
               className="shop-table-search"
+              width="lg"
               type="search"
               label={t("ecommerce.searchShops")}
               hideLabel
@@ -154,10 +159,10 @@ export const ShopTable = observer(function ShopTable({
           </TkToolbar>
         )}
         {shops.length === 0 ? (
-          <div className="empty-cell">{t("ecommerce.noShops")}</div>
+          <TkEmptyState title={t("ecommerce.noShops")} />
         ) : filteredShops.length === 0 ? (
-          <div className="empty-cell" role="status">
-            {t("ecommerce.noMatchingShops")}
+          <div role="status">
+            <TkEmptyState title={t("ecommerce.noMatchingShops")} />
           </div>
         ) : (
           <TkTableFrame className="table-scroll-wrap shop-table-wrap">
@@ -371,20 +376,22 @@ export const ShopTable = observer(function ShopTable({
                               <td className="text-right">
                                 <div className="td-actions shop-table-actions">
                                   {shop.authStatus === "TOKEN_EXPIRED" && (
-                                    <button
-                                      className="btn btn-primary btn-sm"
+                                    <TkButton
+                                      variant="primary"
+                                      size="sm"
                                       onClick={() => onReauthorize(shopId)}
                                       disabled={oauthLoading || oauthWaiting}
                                     >
                                       {t("ecommerce.reauthorize")}
-                                    </button>
+                                    </TkButton>
                                   )}
-                                  <button
-                                    className="btn btn-danger btn-sm"
+                                  <TkButton
+                                    variant="danger"
+                                    size="sm"
                                     onClick={() => onRequestDelete(shopId)}
                                   >
                                     {t("ecommerce.disconnect")}
-                                  </button>
+                                  </TkButton>
                                 </div>
                               </td>
                             </TkInteractiveTableRow>

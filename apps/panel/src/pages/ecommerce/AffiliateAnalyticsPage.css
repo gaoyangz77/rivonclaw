@@ -141,6 +141,12 @@
   min-width: 0;
 }
 
+/* Beside the search action the filters take the rest of the row, so they wrap
+   only when the row is full and the action stays at the row's trailing edge. */
+.tk-v1-form-action-row > .affiliate-detail-controls {
+  flex: 1 1 0;
+}
+
 .affiliate-detail-field {
   flex: 0 1 172px;
   min-width: 148px;

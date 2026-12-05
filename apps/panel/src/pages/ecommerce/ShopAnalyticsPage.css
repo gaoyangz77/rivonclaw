@@ -46,13 +46,6 @@
   background: var(--tk-v1-success);
 }
 
-.sps-refresh-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-}
-
 .sps-metric-selector {
   display: flex;
   align-items: center;
@@ -272,7 +265,11 @@
   gap: 12px;
 }
 
+/* The hint sits at the bottom of every summary card, so hints line up across
+   the row whatever size the value above them has. */
 .sps-summary-card {
+  display: flex;
+  flex-direction: column;
   min-height: 116px;
   padding: 16px 20px;
   border: 1px solid var(--tk-v1-border-subtle);
@@ -303,7 +300,8 @@
 
 .sps-summary-card > small {
   display: block;
-  margin-top: 6px;
+  margin-top: auto;
+  padding-top: var(--tk-v1-space-2);
   color: var(--tk-v1-fg-muted);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
@@ -562,7 +560,7 @@
   background: color-mix(in srgb, var(--tk-v1-warning) 8%, var(--tk-v1-bg-surface));
 }
 
-.sps-state-card .btn {
+.sps-state-card .tk-v1-button {
   justify-self: center;
   margin-top: 14px;
 }

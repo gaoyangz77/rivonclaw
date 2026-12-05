@@ -1,7 +1,3 @@
-.module-nux-banner {
-  margin-bottom: var(--tk-v1-space-3);
-}
-
 .module-nux-banner .module-nux-banner-alert {
   border: 0;
   background: transparent;
@@ -27,9 +23,6 @@
 .module-nux-banner-desc {
   flex: 1 1 220px;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   color: var(--tk-v1-fg-secondary);
   font-size: var(--tk-v1-type-supporting);
   line-height: var(--tk-v1-line-supporting);

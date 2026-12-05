@@ -30,7 +30,7 @@ function AiEnabledWithGateSection() {
  */
 function ApprovalsEntrySection() {
   return (
-    <div className="affiliate-team-tokens affiliate-rules-approvals" data-tutorial-id="affiliate-rules-approvals">
+    <div className="affiliate-team-tokens" data-tutorial-id="affiliate-rules-approvals">
       <AffiliateApprovalsSection />
     </div>
   );

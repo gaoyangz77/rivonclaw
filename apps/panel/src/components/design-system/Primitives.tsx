@@ -580,10 +580,11 @@ export function TkBadge({
 /**
  * How wide a control is (README 6.2): as wide as what it holds, never as wide as its card.
  * `xs` a count of a few digits, `sm` a number with a unit or a date, `md` a name or a choice,
- * `lg` a line of text such as a title or an address, `full` the whole row (the default, for
- * search bars and controls laid out by a grid). The label and the support text keep the row's width.
+ * `lg` a line of text such as a title or an address, `xl` a long single line such as a name
+ * template, `full` the whole row (the default, for search bars and controls laid out by a grid).
+ * The label and the support text keep the row's width.
  */
-export type TkControlWidth = "xs" | "sm" | "md" | "lg" | "full";
+export type TkControlWidth = "xs" | "sm" | "md" | "lg" | "xl" | "full";
 
 function controlWidthClass(width: TkControlWidth | undefined) {
   return width && width !== "full" ? `tk-v1-control-width-${width}` : undefined;
@@ -697,6 +698,8 @@ export interface TkChoiceSelectProps {
   placeholder?: string;
   searchable?: boolean;
   searchPlaceholder?: string;
+  /** The control's width; see {@link TkControlWidth}. */
+  width?: TkControlWidth;
   className?: string;
 }
 
@@ -710,13 +713,14 @@ export function TkChoiceSelect({
   placeholder,
   searchable,
   searchPlaceholder,
+  width,
   className,
 }: TkChoiceSelectProps) {
   const generatedId = useId();
   const hintId = `${generatedId}-hint`;
 
   return (
-    <div className={cx("tk-v1-field", className)}>
+    <div className={cx("tk-v1-field", controlWidthClass(width), className)}>
       <span className="tk-v1-label">{label}</span>
       <Select
         value={value}

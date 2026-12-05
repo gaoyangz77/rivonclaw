@@ -464,7 +464,6 @@
 }
 
 .affiliate-protection-boundary {
-  margin-top: 18px;
   overflow: hidden;
   border: 1px solid var(--border-color);
   border-radius: var(--tk-v1-radius-4);

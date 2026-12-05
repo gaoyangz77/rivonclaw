@@ -51,6 +51,7 @@ function WholeNumberField({ label, hint, value, min, max, disabled, onChange }: 
   return (
     <TkField
       type="number"
+      width="xs"
       label={label}
       hint={hint}
       min={min}

@@ -159,6 +159,10 @@
   gap: var(--tk-v1-space-2);
 }
 
+.tk-settings-field + .tk-settings-actions {
+  margin-top: var(--tk-v1-space-4);
+}
+
 .tk-settings-data-dir-display {
   display: flex;
   align-items: center;

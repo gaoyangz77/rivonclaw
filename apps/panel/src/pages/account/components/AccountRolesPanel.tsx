@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { TkConfirmDialog as ConfirmDialog } from "../../../components/design-system/index.js";
+import {
+  TkButton,
+  TkConfirmDialog as ConfirmDialog,
+  TkField,
+  TkText,
+} from "../../../components/design-system/index.js";
 import { useRoleDisplayName } from "../hooks/useRoleDisplayName.js";
 import type { AccountRole } from "../hooks/useSubAccounts.js";
 import { usePlanFeature } from "../../../components/billing/usePlanAccess.js";
@@ -100,16 +105,13 @@ export function AccountRolesPanel({
   function renderEditor() {
     return (
       <div className="acct-item acct-role-editor">
-        <div>
-          <label className="form-label-block">{t("subAccounts.roleNameLabel")}</label>
-          <input
-            type="text"
-            value={draftName}
-            onChange={(e) => setDraftName(e.target.value)}
-            placeholder={t("subAccounts.roleNamePlaceholder")}
-            className="input-full"
-          />
-        </div>
+        <TkField
+          width="md"
+          label={t("subAccounts.roleNameLabel")}
+          value={draftName}
+          onChange={(e) => setDraftName(e.target.value)}
+          placeholder={t("subAccounts.roleNamePlaceholder")}
+        />
         <div>
           <label className="form-label-block">{t("subAccounts.roleScopesLabel")}</label>
           <div className="form-hint">{t("subAccounts.roleScopesHint")}</div>
@@ -127,16 +129,17 @@ export function AccountRolesPanel({
           </div>
         </div>
         <div className="modal-actions">
-          <button className="btn btn-secondary btn-sm" onClick={closeEditor}>
+          <TkButton size="sm" onClick={closeEditor}>
             {t("common.cancel")}
-          </button>
-          <button
-            className="btn btn-primary btn-sm"
+          </TkButton>
+          <TkButton
+            variant="primary"
+            size="sm"
             onClick={handleSave}
             disabled={!draftName.trim() || savingRole}
           >
             {savingRole ? t("common.loading") : t("common.save")}
-          </button>
+          </TkButton>
         </div>
       </div>
     );
@@ -147,16 +150,14 @@ export function AccountRolesPanel({
       <div className="acct-role-panel-header">
         <div>
           <h4>{t("subAccounts.rolesTitle")}</h4>
-          <p className="acct-section-desc">{t("subAccounts.rolesDescription")}</p>
+          <TkText as="p" tone="muted" size="supporting">
+            {t("subAccounts.rolesDescription")}
+          </TkText>
         </div>
         <div className="td-actions">
-          <button
-            className="btn btn-secondary btn-sm"
-            onClick={openCreate}
-            disabled={editingKey === "new" || rolesLocked}
-          >
+          <TkButton size="sm" onClick={openCreate} disabled={editingKey === "new" || rolesLocked}>
             {t("subAccounts.createRole")}
-          </button>
+          </TkButton>
         </div>
       </div>
 
@@ -180,21 +181,18 @@ export function AccountRolesPanel({
                   )}
                   {!role.isSystem && (
                     <div className="acct-item-actions">
-                      <button
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => openEdit(role)}
-                        disabled={rolesLocked}
-                      >
+                      <TkButton size="sm" onClick={() => openEdit(role)} disabled={rolesLocked}>
                         {t("common.edit")}
-                      </button>
-                      <button
-                        className="btn btn-danger btn-sm"
+                      </TkButton>
+                      <TkButton
+                        variant="danger"
+                        size="sm"
                         onClick={() => setConfirmDeleteRoleId(role.id)}
                         disabled={role.memberCount > 0 || deletingRole || rolesLocked}
                         title={roleLockedHint(role) ?? undefined}
                       >
                         {t("common.delete")}
-                      </button>
+                      </TkButton>
                     </div>
                   )}
                 </div>

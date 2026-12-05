@@ -7,8 +7,3 @@
   margin: 0;
   min-width: 0;
 }
-.workbench-creator-search-field {
-  width: 220px;
-  flex: 1 1 180px;
-  max-width: 100%;
-}

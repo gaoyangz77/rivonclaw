@@ -6,6 +6,8 @@ import { getAuthStatusBadgeClass } from "../tiktok-shops-utils.js";
 import { ShopAiStateBadge } from "../../../components/ecommerce/ShopAiStateBadge.js";
 import { entitlementStatusLabel } from "../../../components/billing/billing-labels.js";
 import {
+  TkButton,
+  TkEmptyState,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
@@ -60,19 +62,20 @@ export function TikTokShopsList({
       <TkPanelHeader
         title={t("tiktokShops.connectedShops")}
         actions={
-          <button
-            className="btn btn-primary btn-sm"
+          <TkButton
+            variant="primary"
+            size="sm"
             onClick={onConnectClick}
             disabled={oauthLoading || oauthWaiting}
           >
             {t("tiktokShops.connectShop")}
-          </button>
+          </TkButton>
         }
       />
 
       {shops.length === 0 ? (
         <TkPanelBody>
-          <div className="empty-cell">{t("tiktokShops.noShops")}</div>
+          <TkEmptyState title={t("tiktokShops.noShops")} />
         </TkPanelBody>
       ) : (
         <TkTableFrame variant="embedded">
@@ -112,19 +115,20 @@ export function TikTokShopsList({
                       />
                     </td>
                     <td className="text-right">
-                      <div className="td-actions">
+                      <div className="td-actions shop-table-actions">
                         {shop.authStatus === "TOKEN_EXPIRED" && (
-                          <button
-                            className="btn btn-primary btn-sm"
+                          <TkButton
+                            variant="primary"
+                            size="sm"
                             onClick={() => onReauthorize(shop.id)}
                             disabled={oauthLoading || oauthWaiting}
                           >
                             {t("tiktokShops.reauthorize")}
-                          </button>
+                          </TkButton>
                         )}
-                        <button className="btn btn-danger btn-sm" onClick={() => onDelete(shop.id)}>
+                        <TkButton variant="danger" size="sm" onClick={() => onDelete(shop.id)}>
                           {t("tiktokShops.disconnect")}
-                        </button>
+                        </TkButton>
                       </div>
                     </td>
                   </TkInteractiveTableRow>

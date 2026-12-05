@@ -467,7 +467,7 @@
   flex: 1 1 auto;
 }
 
-.tk-v1-form-action-row > .tk-v1-field[class*="tk-v1-control-width-"] {
+:is(.tk-v1-form-action-row, .tk-v1-toolbar) > .tk-v1-field[class*="tk-v1-control-width-"] {
   flex: 0 1 auto;
 }
 
@@ -688,6 +688,8 @@ button.tk-v1-badge-action:disabled {
 }
 
 .tk-v1-field-error .tk-v1-field-support {
+  /* A hint is read, not scanned: it keeps a reading measure however wide the card is. */
+  max-width: 76ch;
   color: var(--tk-v1-danger);
 }
 
@@ -723,9 +725,20 @@ button.tk-v1-badge-action:disabled {
   --_tk-control-width: var(--tk-v1-control-width-lg);
 }
 
-[class*="tk-v1-control-width-"] > :is(.tk-v1-input-shell, .tk-v1-select-shell) {
+.tk-v1-control-width-xl {
+  --_tk-control-width: var(--tk-v1-control-width-xl);
+}
+
+/*
+ * The control takes its width and gives way only to a narrower container. `max-width: 100%` rather
+ * than `min(100%, ...)`: in a flex row (a toolbar, a form action row) the field is sized by its
+ * content, and a percentage of that would collapse the control to the width of its label.
+ */
+[class*="tk-v1-control-width-"]
+  > :is(.tk-v1-input-shell, .tk-v1-select-shell, .tk-v1-choice-select-control) {
   justify-self: start;
-  width: min(100%, var(--_tk-control-width));
+  width: var(--_tk-control-width);
+  max-width: 100%;
 }
 
 /* A button placed straight into a form keeps its own width; it is never stretched across the form. */

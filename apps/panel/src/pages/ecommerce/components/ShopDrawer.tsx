@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   TkBadge,
+  TkButton,
   TkIconButton,
   TkModal,
   TkPrivate,
@@ -138,7 +139,7 @@ export const ShopDrawer = observer(function ShopDrawer({
       })}
       hideHeader
       padding="none"
-      maxWidth={1680}
+      maxWidth={1200}
       className="drawer-panel"
       data-tutorial-id="shops-drawer"
     >
@@ -346,12 +347,9 @@ export const ShopDrawer = observer(function ShopDrawer({
                         {adsReadiness && t(`ecommerce.shopAdsStatus.hint_${adsReadiness.status}`)}
                       </div>
                       <div className="shop-info-card-actions">
-                        <button
-                          className="btn btn-secondary btn-sm"
-                          onClick={navigateToAdsManagement}
-                        >
+                        <TkButton size="sm" onClick={navigateToAdsManagement}>
                           {t("ecommerce.table.manageAds")}
-                        </button>
+                        </TkButton>
                       </div>
                     </div>
                   </section>

@@ -339,11 +339,13 @@ both border and focus ring. Error uses icon or text in addition to color.
 control without a width fills the row, and on a wide screen a two-digit number sits in a box a
 metre long. `TkField` and `TkSelect` take `width`: `xs` (96px) for a count of a few digits, `sm`
 (160px) for a number with a unit or a date, `md` (280px) for a name or a choice, `lg` (440px) for
-one line of text such as a title or an address, and `full` (the default) for a search bar or a
-control whose width a surrounding grid decides. The width narrows the control only; the label and
+one line of text such as a title or an address, and `xl` (560px) for a long single line such as a name
+template, and `full` (the default) for a search bar or a control whose width a surrounding grid
+decides. `TkChoiceSelect` takes the same `width`. The width narrows the control only; the label and
 the support text keep the row. A button placed straight into `TkFormStack` or `TkFormGroup` keeps
 its own width. In `.tk-v1-form-action-row` a field with a width keeps it and the action sits beside
-it; a field without one takes the row. Multi-line text (`TkTextArea`) stays full width. Product code
+it; a field without one takes the row; the same holds in `TkToolbar`. Support text keeps a reading
+measure of 76ch however wide the card is. Multi-line text (`TkTextArea`) stays full width. Product code
 never sets a control's width from a feature stylesheet.
 
 `Select` owns `default` / `ghost` appearance and `default` / `compact` density. A page chooses a
@@ -477,6 +479,12 @@ variant is square and flush with its parent `TkPanel`; the parent alone owns out
 8px radius. Never put a rounded table frame inside another rounded surface. Headers remain quiet,
 numbers align on the decimal or right edge, IDs and metrics use mono type, row actions appear
 consistently, and status never relies on color alone.
+
+Column widths follow content. A column that holds one checkbox, an icon or a short status takes
+`.tk-v1-table-cell-shrink` on its header and cells, so it is only as wide as it needs; a trailing
+actions column takes `.tk-v1-table-cell-end`; a column of numbers that are compared takes
+`.tk-v1-table-cell-numeric` (end-aligned, tabular figures). The header cell carries the same class
+as its column. Feature stylesheets never align or size a column themselves.
 
 Long secondary cell text — a list of regions, a path — stays on one line with `.tk-v1-table-truncate`
 and carries the full value in `title`; it never wraps a row taller than its neighbours. Status cells

@@ -93,6 +93,7 @@ export function FeishuConnectModal({ onClose }: { onClose: () => void }) {
             onChange={(event) => setDisplayName(event.target.value)}
           />
           <TkSelect
+            width="md"
             label={t("backendChannels.feishu.domain")}
             value={domain}
             onChange={(event) => setDomain(event.target.value as GQL.FeishuDomain)}

@@ -298,37 +298,21 @@
   flex-wrap: wrap;
 }
 
+/* The filter bar is a framed TkToolbar. The search field takes the free row so
+   the filter actions sit at its trailing edge; the input itself stays at
+   TkField width="lg". */
 .inventory-goods-filter-bar {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) auto;
-  align-items: end;
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-subtle);
+  gap: var(--tk-v1-space-3);
 }
 
-.inventory-goods-filter-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.inventory-goods-filter-field .custom-select {
-  width: 100%;
+.inventory-goods-search {
+  flex: 1 1 auto;
 }
 
 .inventory-goods-filter-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
-  justify-content: flex-end;
+  gap: var(--tk-v1-space-2);
 }
 
 .inventory-goods-column-selector {
@@ -871,10 +855,6 @@
   .inventory-goods-column-selector summary {
     width: 100%;
     justify-content: center;
-  }
-
-  .inventory-goods-filter-bar {
-    grid-template-columns: 1fr;
   }
 
   .inventory-goods-pagination {

@@ -26,13 +26,6 @@
   margin-bottom: var(--tk-v1-space-4);
 }
 
-.acct-section-desc {
-  font-size: 13px;
-  color: var(--tk-v1-fg-muted);
-  margin: 0;
-  line-height: 1.5;
-}
-
 /* ── Account: Default RunProfile selector ── */
 
 .acct-default-profile {
@@ -75,7 +68,7 @@
 }
 
 .acct-role-panel h4 {
-  margin-bottom: 4px;
+  margin: 0 0 var(--tk-v1-space-1);
 }
 
 .acct-role-editor {

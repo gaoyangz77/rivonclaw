@@ -4,7 +4,6 @@ import { GQL } from "@rivonclaw/core";
 import {
   TkBadge,
   TkButton,
-  TkChoiceSelect,
   TkEmptyState,
   TkInteractiveTableRow,
   TkLoadingState,
@@ -13,6 +12,7 @@ import {
   TkPrivate,
   TkTableFrame,
 } from "../../../../components/design-system/index.js";
+import { Select } from "../../../../components/inputs/Select.js";
 import { canBulkSendReview, wholeDaysBetween } from "../../../../lib/bad-review.js";
 import { shopDisplayLabel } from "../../../../lib/shop-display.js";
 import { useEntityStore } from "../../../../store/EntityStoreProvider.js";
@@ -208,8 +208,9 @@ export const BadReviewTable = observer(function BadReviewTable({
           })}
         </span>
         <span className="bad-review-pagination-controls">
-          <TkChoiceSelect
-            label={t(`${PREFIX}.pagination.pageSize`)}
+          <Select
+            size="compact"
+            ariaLabel={t(`${PREFIX}.pagination.pageSize`)}
             value={String(badReview.pageSize)}
             options={BAD_REVIEW_PAGE_SIZES.map((size) => ({
               value: String(size),

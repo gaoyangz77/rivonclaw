@@ -12,6 +12,7 @@ import {
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
+  TkText,
 } from "../../../components/design-system/index.js";
 
 export const AffiliateMessageLookbackPanel = observer(function AffiliateMessageLookbackPanel() {
@@ -64,6 +65,7 @@ export const AffiliateMessageLookbackPanel = observer(function AffiliateMessageL
       <TkPanelBody>
         <TkField
           type="number"
+          width="xs"
           min={1}
           max={90}
           step={1}
@@ -74,9 +76,9 @@ export const AffiliateMessageLookbackPanel = observer(function AffiliateMessageL
           disabled={saving || persistedDays == null}
           onChange={(event) => setDaysDraft(event.target.value)}
         />
-        <p className="form-hint">
+        <TkText as="p" tone="muted" size="supporting">
           {t("ecommerce.affiliateTeam.messageLookback.existingProposals")}
-        </p>
+        </TkText>
       </TkPanelBody>
     </TkPanel>
   );

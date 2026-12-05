@@ -2,7 +2,9 @@ import { Fragment, memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   TkBadge,
+  TkEmptyState,
   TkPanel,
+  TkPanelBody,
   TkPanelHeader,
   TkPrivate,
   TkSegmented,
@@ -115,11 +117,17 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
       />
 
       {totalShops === 0 ? (
-        <div className="empty-cell">{t("adsManagement.noShops")}</div>
+        <TkPanelBody>
+          <TkEmptyState title={t("adsManagement.noShops")} />
+        </TkPanelBody>
       ) : filteredCoverageGroups.length === 0 ? (
-        <div className="empty-cell">
-          {t("adsManagement.noMatchingResults", { defaultValue: "No matching results." })}
-        </div>
+        <TkPanelBody>
+          <TkEmptyState
+            title={t("adsManagement.noMatchingResults", {
+              defaultValue: "No matching results.",
+            })}
+          />
+        </TkPanelBody>
       ) : (
         <TkTableFrame variant="embedded" className="table-scroll-wrap ads-coverage-table-wrap">
           <table className="ads-advertiser-table ads-coverage-table">

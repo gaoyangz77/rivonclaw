@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { TkPanel, TkPanelBody, TkPanelHeader } from "../../../components/design-system/index.js";
 import { AffiliateApprovalPolicyPanel } from "./AffiliateApprovalPolicyPanel.js";
 
 /**
@@ -8,28 +9,20 @@ import { AffiliateApprovalPolicyPanel } from "./AffiliateApprovalPolicyPanel.js"
 export function AffiliateApprovalsSection() {
   const { t } = useTranslation();
   return (
-    <section className="affiliate-team-policy-section is-open">
-      <div className="affiliate-team-policy-heading">
-        <div>
-          <span className="affiliate-team-eyebrow">{t("ecommerce.affiliateWorkspace.policies.title")}</span>
-          <h2>
-            {t("ecommerce.affiliateTeam.globalApprovalPolicies", {
-              defaultValue: "Account-wide approval policies",
-            })}
-          </h2>
-        </div>
-        <div className="affiliate-team-policy-heading-aside">
-          <p>
-            {t("ecommerce.affiliateTeam.globalApprovalPoliciesHint", {
-              defaultValue:
-                "Applies to every Affiliate shop under this seller account. SEND_MESSAGE rules review the exact draft before provider delivery.",
-            })}
-          </p>
-        </div>
-      </div>
-      <div className="affiliate-team-policy-content">
+    <TkPanel as="section" padding="none">
+      <TkPanelHeader
+        eyebrow={t("ecommerce.affiliateWorkspace.policies.title")}
+        title={t("ecommerce.affiliateTeam.globalApprovalPolicies", {
+          defaultValue: "Account-wide approval policies",
+        })}
+        description={t("ecommerce.affiliateTeam.globalApprovalPoliciesHint", {
+          defaultValue:
+            "Applies to every Affiliate shop under this seller account. SEND_MESSAGE rules review the exact draft before provider delivery.",
+        })}
+      />
+      <TkPanelBody>
         <AffiliateApprovalPolicyPanel />
-      </div>
-    </section>
+      </TkPanelBody>
+    </TkPanel>
   );
 }

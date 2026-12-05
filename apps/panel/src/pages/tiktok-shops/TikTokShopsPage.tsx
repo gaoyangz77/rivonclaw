@@ -9,7 +9,12 @@ import { useTikTokShopDetail } from "./hooks/useTikTokShopDetail.js";
 import { TikTokShopsList } from "./components/TikTokShopsList.js";
 import { TikTokShopDetailModal } from "./components/TikTokShopDetailModal.js";
 import { ConnectShopModal } from "../../components/ecommerce/ConnectShopModal.js";
-import { TkPageFrame, TkPageHeader, TkPanel } from "../../components/design-system/index.js";
+import {
+  TkButton,
+  TkPageFrame,
+  TkPageHeader,
+  TkPanel,
+} from "../../components/design-system/index.js";
 
 export const TikTokShopsPage = observer(function TikTokShopsPage() {
   const { t } = useTranslation();
@@ -82,14 +87,9 @@ export const TikTokShopsPage = observer(function TikTokShopsPage() {
       {oauthWaiting && (
         <div className="info-box">
           <span>{t("tiktokShops.oauthWaiting")}</span>
-          <button
-            className="btn btn-secondary btn-sm"
-            onClick={() => {
-              cleanupOAuthWait();
-            }}
-          >
+          <TkButton size="sm" onClick={() => cleanupOAuthWait()}>
             {t("common.cancel")}
-          </button>
+          </TkButton>
         </div>
       )}
 

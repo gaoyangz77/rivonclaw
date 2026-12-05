@@ -7,10 +7,16 @@ import { ImageAssetPreview } from "../../../components/images/ImageAssetPreview.
 import { ProductTableCell } from "../../../components/ecommerce/ProductTableCell.js";
 import { TkConfirmDialog as ConfirmDialog } from "../../../components/design-system/index.js";
 import {
+  TkButton,
+  TkEmptyState,
+  TkField,
+  TkIconButton,
+  TkLoadingState,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
   TkTableFrame,
+  TkToolbar,
   usePrivacyMode,
 } from "../../../components/design-system/index.js";
 import { MASKED_NAME_PLACEHOLDER } from "../../../lib/privacy-placeholder.js";
@@ -86,73 +92,69 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
               className="inventory-goods-header-actions"
               data-tutorial-id="inventory-goods-actions"
             >
-              <button
-                className="btn-icon-inline"
+              <TkIconButton
+                variant="ghost"
+                size="sm"
+                label={t("ecommerce.inventory.refreshInventoryGoods")}
                 onClick={() => inventory.fetchInventoryGoods().catch(() => {})}
-                disabled={inventory.inventoryGoodsLoading}
-                aria-label={t("ecommerce.inventory.refreshInventoryGoods")}
-                title={t("ecommerce.inventory.refreshInventoryGoods")}
+                loading={inventory.inventoryGoodsLoading}
               >
-                <RefreshIcon className={inventory.inventoryGoodsLoading ? "spin" : ""} />
-              </button>
+                <RefreshIcon />
+              </TkIconButton>
               {inventory.selectedInventoryGoodIds.length > 0 && (
-                <button
-                  className="btn btn-danger btn-sm"
+                <TkButton
+                  variant="danger"
+                  size="sm"
                   onClick={() => setConfirmBulkDelete(true)}
                   disabled={inventory.deletingInventoryGoodIds.length > 0}
                 >
                   {t("ecommerce.inventory.deleteSelectedInventoryGoods", {
                     count: inventory.selectedInventoryGoodIds.length,
                   })}
-                </button>
+                </TkButton>
               )}
-              <button
-                className="btn btn-primary btn-sm"
+              <TkButton
+                variant="primary"
+                size="sm"
                 onClick={() => inventory.openAddInventoryGoodModal()}
               >
                 {t("ecommerce.inventory.addInventoryGood")}
-              </button>
+              </TkButton>
             </div>
           }
         />
 
         <TkPanelBody className="inventory-goods-body">
           <form
-            className="inventory-goods-filter-bar"
             data-tutorial-id="inventory-goods-filters"
             onSubmit={(e) => {
               e.preventDefault();
               inventory.applyInventoryGoodsFilters().catch(() => {});
             }}
           >
-            <label className="inventory-goods-filter-field">
-              <span>{t("ecommerce.inventory.searchInventoryGoods")}</span>
-              <input
-                className="form-input"
-                value={inventory.inventoryGoodsSearch}
-                onChange={(e) => inventory.setInventoryGoodsSearch(e.target.value)}
-                placeholder={t("ecommerce.inventory.searchInventoryGoodsPlaceholder")}
-                disabled={inventory.inventoryGoodsLoading}
-              />
-            </label>
+            <TkToolbar variant="framed" className="inventory-goods-filter-bar">
+            <TkField
+              className="inventory-goods-search"
+              width="lg"
+              label={t("ecommerce.inventory.searchInventoryGoods")}
+              value={inventory.inventoryGoodsSearch}
+              onChange={(e) => inventory.setInventoryGoodsSearch(e.target.value)}
+              placeholder={t("ecommerce.inventory.searchInventoryGoodsPlaceholder")}
+              disabled={inventory.inventoryGoodsLoading}
+            />
             <div className="inventory-goods-filter-actions">
-              <button
-                className="btn btn-secondary btn-sm"
-                type="submit"
-                disabled={inventory.inventoryGoodsLoading}
-              >
+              <TkButton type="submit" disabled={inventory.inventoryGoodsLoading}>
                 {t("ecommerce.inventory.applyInventoryGoodsFilters")}
-              </button>
-              <button
-                className="btn btn-ghost btn-sm"
-                type="button"
+              </TkButton>
+              <TkButton
+                variant="ghost"
                 onClick={() => inventory.resetInventoryGoodsFilters().catch(() => {})}
                 disabled={inventory.inventoryGoodsLoading}
               >
                 {t("ecommerce.inventory.resetInventoryGoodsFilters")}
-              </button>
+              </TkButton>
               <details ref={columnSelectorRef} className="inventory-goods-column-selector">
-                <summary className="btn btn-secondary btn-sm">
+                <summary className="btn btn-secondary">
                   {t("ecommerce.inventory.columns")}
                 </summary>
                 <div className="inventory-goods-column-menu">
@@ -169,6 +171,7 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                 </div>
               </details>
             </div>
+            </TkToolbar>
           </form>
 
           {inventory.inventoryGoodsError && (
@@ -176,15 +179,15 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
           )}
 
           {inventory.inventoryGoodsLoading && goods.length === 0 ? (
-            <div className="empty-cell">{t("common.loading")}</div>
+            <TkLoadingState size="inline" label={t("common.loading")} />
           ) : goods.length === 0 ? (
-            <div className="empty-cell">
-              {t(
+            <TkEmptyState
+              title={t(
                 hasInventoryGoodsFilters
                   ? "ecommerce.inventory.noInventoryGoodsForFilters"
                   : "ecommerce.inventory.noInventoryGoods",
               )}
-            </div>
+            />
           ) : (
             <TkTableFrame className="table-scroll-wrap inventory-goods-table-wrap">
               <table

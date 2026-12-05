@@ -581,6 +581,13 @@
   font-size: inherit;
 }
 
+/* The note spans the whole funnel; its text keeps a readable measure (the
+   Design System's 76ch for descriptions) instead of running the full width. */
+.affiliate-campaign-screening-context > :is(p, small) {
+  display: block;
+  max-width: 76ch;
+}
+
 .affiliate-campaign-funnel-branch > span {
   position: relative;
   justify-self: center;
@@ -1560,31 +1567,9 @@
 .affiliate-campaign-offer-item {
   margin-bottom: 12px;
 }
-/* The row also carries `.tk-v1-form-action-row` for its shared action
-   baseline. That contract's default is a two-track field/action shape and it
-   loads later, so this five-track row has to name both classes to keep its
-   own tracks; with one class it collapsed onto two and wrapped over three
-   lines. */
-.affiliate-campaign-offer-row.tk-v1-form-action-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 104px 124px auto auto;
-  gap: var(--tk-v1-space-2);
-}
-.affiliate-campaign-offer-field {
-  display: block;
-  min-width: 0;
-}
-.affiliate-campaign-offer-field > span {
-  display: block;
-  margin-bottom: 5px;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-}
-.affiliate-campaign-offer-field > input {
-  width: 100%;
-}
+/* The row is a `.tk-v1-form-action-row`: each TkField keeps its own width (the
+   product id `md`, the two rates `sm`) and the fetch and remove actions sit
+   beside them, so the row no longer stretches with the dialog. */
 /* The snapshot belongs to the row above it, so it is inset and sits flush
    under that product rather than floating below the whole list. */
 .affiliate-campaign-offer-item .affiliate-campaign-product-preview {
@@ -1651,7 +1636,7 @@
   font-style: normal;
   font-weight: 600;
 }
-.affiliate-campaign-wizard-fields input,
+.affiliate-campaign-wizard-fields input:not(.tk-v1-input),
 .affiliate-campaign-wizard-fields select,
 .affiliate-campaign-wizard-fields textarea {
   width: 100%;
@@ -1666,8 +1651,9 @@
     box-shadow 0.16s ease;
 }
 /* Fields sit on the design-system control baseline so a typed field, the
-   shared Select and the row's action buttons line up without local overrides. */
-.affiliate-campaign-wizard-fields input,
+   shared Select and the row's action buttons line up without local overrides.
+   A TkField's own input (.tk-v1-input) draws nothing: its shell owns the look. */
+.affiliate-campaign-wizard-fields input:not(.tk-v1-input),
 .affiliate-campaign-wizard-fields select {
   height: var(--tk-v1-control-default);
   padding: 0 var(--tk-v1-space-3);
@@ -1677,13 +1663,13 @@
   padding: 13px;
   line-height: 1.55;
 }
-.affiliate-campaign-wizard-fields input:focus,
+.affiliate-campaign-wizard-fields input:not(.tk-v1-input):focus,
 .affiliate-campaign-wizard-fields textarea:focus {
   border-color: var(--tk-v1-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-v1-accent) 10%, var(--tk-v1-bg-surface));
 }
-.affiliate-campaign-wizard-fields input[aria-invalid="true"],
-.affiliate-campaign-wizard-fields input[aria-invalid="true"]:focus,
+.affiliate-campaign-wizard-fields input:not(.tk-v1-input)[aria-invalid="true"],
+.affiliate-campaign-wizard-fields input:not(.tk-v1-input)[aria-invalid="true"]:focus,
 .affiliate-campaign-wizard-fields textarea[aria-invalid="true"],
 .affiliate-campaign-wizard-fields textarea[aria-invalid="true"]:focus {
   border-color: var(--tk-v1-danger);
@@ -2969,10 +2955,10 @@
   color: var(--tk-v1-warning);
 }
 
-.affiliate-campaign-modal-first-touch {
-  margin-left: auto;
-}
-
+/* The fact pills read left to right as one group; the links that open a text
+   (first message, invitation, creator list, guidance) form a second group at the
+   row's trailing edge. Only the first link takes the free space: an auto margin
+   on every item spread them across the row. */
 .affiliate-campaign-template-toggle {
   margin-left: auto;
   padding-inline: 11px;
@@ -2980,6 +2966,10 @@
   background: transparent;
   color: var(--tk-v1-accent);
   cursor: pointer;
+}
+
+.affiliate-campaign-template-toggle ~ .affiliate-campaign-template-toggle {
+  margin-left: 0;
 }
 
 .affiliate-campaign-template-toggle:hover,
@@ -3365,6 +3355,7 @@
     border-right: 0;
   }
   .affiliate-campaign-offer-row.tk-v1-form-action-row {
+    display: grid;
     grid-template-columns: 1fr 1fr;
   }
   .affiliate-campaign-offer-row > .affiliate-campaign-offer-field:first-child {

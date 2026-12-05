@@ -239,6 +239,8 @@
 
 .tk-v1-empty-state p {
   margin: 6px 0 0;
+  /* No last line of one or two characters. */
+  text-wrap: pretty;
   color: var(--tk-v1-fg-secondary);
   font-size: var(--tk-v1-type-supporting);
   line-height: 1.6;

@@ -298,12 +298,10 @@
 
 /* Shared page-level banner & demo preview classes used by CustomerServiceConversationsPage */
 .cs-nux-page-banner {
-  margin-bottom: var(--tk-v1-space-3);
   border-color: color-mix(in srgb, var(--tk-v1-accent) 30%, var(--tk-v1-border-default));
 }
 
 .cs-nux-live-bar {
-  margin-bottom: var(--tk-v1-space-3);
   border-color: color-mix(in srgb, var(--tk-v1-success) 35%, var(--tk-v1-border-default));
   background: var(--tk-v1-success-soft);
 }

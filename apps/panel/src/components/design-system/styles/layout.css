@@ -482,10 +482,31 @@
   max-width: 48ch;
 }
 
+/*
+ * Column helpers (README 6.6). A column that holds one small control or a short status takes only
+ * the room it needs; a trailing action column and a column of numbers that are compared align to
+ * the end, header cell included.
+ */
+.tk-v1-table-frame :is(th, td).tk-v1-table-cell-shrink {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.tk-v1-table-frame :is(th, td).tk-v1-table-cell-end {
+  text-align: end;
+}
+
+.tk-v1-table-frame :is(th, td).tk-v1-table-cell-numeric {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
 .tk-v1-table-record-name {
   display: inline-block;
   max-width: 24ch;
   overflow: hidden;
+  /* An inline-block that clips its overflow sits on its bottom edge; centre it on the row instead. */
+  vertical-align: middle;
   color: var(--tk-v1-fg-default);
   font-weight: 500;
   text-overflow: ellipsis;

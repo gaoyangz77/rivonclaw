@@ -2,11 +2,11 @@
 
 /* Affiliate proposal review */
 
+/* The page rhythm and the workspace fill come from TkPageFrame layout="workspace". */
 .cs-workspace-page {
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 12px;
   min-height: 0;
 }
 
@@ -270,7 +270,8 @@
 .cs-performance-kpi {
   display: grid;
   min-height: 108px;
-  align-content: space-between;
+  /* Label, value and detail start at the same height in every card, whatever the detail's length. */
+  align-content: start;
   gap: 8px;
   padding: 16px 20px;
   border: 1px solid var(--tk-v1-border-subtle);
@@ -313,25 +314,6 @@
 
 .cs-performance-chart-card {
   min-width: 0;
-  padding: 16px 20px;
-  overflow: hidden;
-}
-
-.cs-performance-chart-title {
-  display: flex;
-  min-height: 28px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.cs-performance-chart-title h3 {
-  margin: 0;
-  color: var(--tk-v1-fg-default);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.3;
 }
 
 .cs-performance-chart-card .recharts-default-legend {
@@ -350,46 +332,6 @@
   color: var(--tk-v1-fg-secondary) !important;
   font-size: 13px;
   font-weight: 500;
-}
-
-.cs-performance-info {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--tk-v1-fg-muted);
-  cursor: help;
-  transition: color var(--tk-v1-fast);
-}
-
-.cs-performance-info:hover,
-.cs-performance-info:focus-visible {
-  color: var(--cs-performance-ink);
-}
-
-.cs-performance-info-bubble {
-  position: absolute;
-  z-index: 20;
-  right: 0;
-  bottom: calc(100% + 8px);
-  width: min(310px, 74vw);
-  padding: 10px 12px;
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-raised);
-  box-shadow: var(--tk-v1-elevation-2);
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.45;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--tk-v1-fast);
-}
-
-.cs-performance-info:hover .cs-performance-info-bubble,
-.cs-performance-info:focus-visible .cs-performance-info-bubble {
-  opacity: 1;
 }
 
 .cs-performance-empty {

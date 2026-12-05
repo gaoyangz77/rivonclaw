@@ -27,7 +27,7 @@
 
 .bad-review-pagination-controls {
   display: inline-flex;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--tk-v1-space-2);
   font-variant-numeric: tabular-nums;
 }

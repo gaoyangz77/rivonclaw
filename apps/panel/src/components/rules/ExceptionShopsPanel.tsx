@@ -188,7 +188,7 @@ export function ExceptionShopsPanel<TValue>({
               <table>
                 <thead>
                   <tr>
-                    <th>
+                    <th className="tk-v1-table-cell-shrink">
                       <TkCheckbox
                         label={t("shopSettings.bulk.selectPage")}
                         hideLabel
@@ -206,13 +206,13 @@ export function ExceptionShopsPanel<TValue>({
                     <th>{t("shopSettings.exceptions.shop")}</th>
                     <th>{t("shopSettings.exceptions.source")}</th>
                     <th>{t("shopSettings.exceptions.content")}</th>
-                    <th className="text-right">{t("shopSettings.exceptions.actions")}</th>
+                    <th className="tk-v1-table-cell-end">{t("shopSettings.exceptions.actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {slice.items.map((row) => (
                     <tr key={row.id}>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         <TkCheckbox
                           label={t("shopSettings.bulk.selectShop", { shop: row.label })}
                           hideLabel
@@ -232,39 +232,43 @@ export function ExceptionShopsPanel<TValue>({
                         )}
                       </td>
                       <td>
-                        <TkBadge tone={row.mode === GQL.ShopSettingSourceMode.Append ? "info" : "neutral"}>
-                          {t(`shopSettings.modes.${row.mode}`)}
-                        </TkBadge>
-                        {sameIds.has(row.id) && (
-                          <TkBadge tone="neutral" title={t("shopSettings.exceptions.sameHint")}>
-                            {t("shopSettings.exceptions.sameBadge")}
+                        <TkCluster>
+                          <TkBadge tone={row.mode === GQL.ShopSettingSourceMode.Append ? "info" : "neutral"}>
+                            {t(`shopSettings.modes.${row.mode}`)}
                           </TkBadge>
-                        )}
-                        {isFailed(row) ? (
-                          <TkBadge tone="warning">{t("shopSettings.exceptions.failedBadge")}</TkBadge>
-                        ) : isPending(row, accountRevision) ? (
-                          <TkBadge tone="info">{t("shopSettings.exceptions.pendingBadge")}</TkBadge>
-                        ) : null}
+                          {sameIds.has(row.id) && (
+                            <TkBadge tone="neutral" title={t("shopSettings.exceptions.sameHint")}>
+                              {t("shopSettings.exceptions.sameBadge")}
+                            </TkBadge>
+                          )}
+                          {isFailed(row) ? (
+                            <TkBadge tone="warning">{t("shopSettings.exceptions.failedBadge")}</TkBadge>
+                          ) : isPending(row, accountRevision) ? (
+                            <TkBadge tone="info">{t("shopSettings.exceptions.pendingBadge")}</TkBadge>
+                          ) : null}
+                        </TkCluster>
                       </td>
                       <td>
                         <span className="tk-v1-table-truncate tk-v1-table-truncate-wide" title={descriptor.describeValue(row.value, t)}>
                           {descriptor.describeValue(row.value, t)}
                         </span>
                       </td>
-                      <td className="text-right">
-                        {sameIds.has(row.id) && (
-                          <TkButton
-                            size="sm"
-                            disabled={busy}
-                            title={t("shopSettings.exceptions.sameHint")}
-                            onClick={() => void onFollow([row.id])}
-                          >
-                            {t("shopSettings.exceptions.followOne")}
+                      <td className="tk-v1-table-cell-end">
+                        <TkCluster justify="end">
+                          {sameIds.has(row.id) && (
+                            <TkButton
+                              size="sm"
+                              disabled={busy}
+                              title={t("shopSettings.exceptions.sameHint")}
+                              onClick={() => void onFollow([row.id])}
+                            >
+                              {t("shopSettings.exceptions.followOne")}
+                            </TkButton>
+                          )}
+                          <TkButton size="sm" disabled={busy} onClick={() => onChange(row.id)}>
+                            {t("shopSettings.exceptions.change")}
                           </TkButton>
-                        )}
-                        <TkButton size="sm" disabled={busy} onClick={() => onChange(row.id)}>
-                          {t("shopSettings.exceptions.change")}
-                        </TkButton>
+                        </TkCluster>
                       </td>
                     </tr>
                   ))}

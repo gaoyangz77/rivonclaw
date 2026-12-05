@@ -14,9 +14,12 @@ import {
 import { LoadingSpinner } from "../../../components/LoadingSpinner.js";
 import { CompactProductField } from "../../../components/ecommerce/CompactProductField.js";
 import {
+  TkAlert,
   TkButton,
+  TkEmptyState,
   TkInfoTip,
   TkChoiceSelect,
+  TkPanelBody,
   TkInteractiveTableRow,
   TkPrivate,
   TkSegmented,
@@ -1805,7 +1808,11 @@ function workbenchListViewState(input: {
 }
 
 function WorkbenchEmpty({ children }: { children: string }) {
-  return <div className="affiliate-proposal-empty">{children}</div>;
+  return (
+    <TkPanelBody>
+      <TkEmptyState title={children} />
+    </TkPanelBody>
+  );
 }
 
 function WorkbenchError({
@@ -1819,17 +1826,23 @@ function WorkbenchError({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="affiliate-proposal-empty affiliate-workbench-entity-error">
-      <span>{message}</span>
-      <button className="btn btn-secondary" type="button" onClick={onRetry}>
-        {t("common.refresh")}
-      </button>
-      {onClear ? (
-        <button className="btn btn-secondary" type="button" onClick={onClear}>
-          {t("ecommerce.affiliateWorkspace.workbench.clearProducts")}
-        </button>
-      ) : null}
-    </div>
+    <TkPanelBody>
+      <TkAlert
+        tone="danger"
+        actions={
+          <>
+            <TkButton onClick={onRetry}>{t("common.refresh")}</TkButton>
+            {onClear ? (
+              <TkButton onClick={onClear}>
+                {t("ecommerce.affiliateWorkspace.workbench.clearProducts")}
+              </TkButton>
+            ) : null}
+          </>
+        }
+      >
+        {message}
+      </TkAlert>
+    </TkPanelBody>
   );
 }
 

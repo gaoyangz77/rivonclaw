@@ -12,38 +12,7 @@
   display: none;
 }
 
-.affiliate-page-shell.tk-v1-workbench .affiliate-page-hero {
-  min-height: 74px;
-  gap: var(--tk-v1-space-5);
-  overflow: visible;
-  padding: 16px 20px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-surface);
-  box-shadow: none;
-}
-
-.affiliate-page-shell.tk-v1-workbench .affiliate-page-hero::before,
-.affiliate-page-shell.tk-v1-workbench .affiliate-page-hero::after {
-  display: none;
-}
-
-.tk-v1-workbench .affiliate-page-header-copy {
-  flex: 0 1 380px;
-  gap: 2px;
-}
-
-.affiliate-page-shell.tk-v1-workbench .affiliate-page-hero h1 {
-  margin: 0;
-  color: var(--tk-v1-fg-default);
-  font: 600 20px/1.25 var(--tk-v1-font-sans);
-  letter-spacing: -0.015em;
-}
-
-.tk-v1-workbench .affiliate-page-header-actions {
-  flex: 1 1 auto;
-}
-
+/* The page header is TkPageHeader's (README 6.0, 6.15): this page sets none of its geometry. */
 .affiliate-page-shell.tk-v1-workbench .affiliate-workbench-panel {
   overflow: hidden;
   border: 1px solid var(--tk-v1-border-subtle);
@@ -68,6 +37,11 @@
   grid-template-columns: minmax(168px, 210px) minmax(168px, 210px) minmax(280px, 1fr);
 }
 
+/* Hand-offs have no type filter: the search takes the column the type filter leaves. */
+.tk-v1-workbench .affiliate-agent-workspace-controls .affiliate-attention-toolbar-escalations {
+  grid-template-columns: minmax(168px, 210px) minmax(280px, 1fr);
+}
+
 .tk-v1-workbench .affiliate-attention-toolbar {
   gap: var(--tk-v1-space-2);
 }
@@ -84,12 +58,6 @@
 
 .tk-v1-workbench .tk-v1-field {
   gap: 5px;
-}
-
-.tk-v1-workbench .tk-v1-label {
-  color: var(--tk-v1-fg-muted);
-  font: 600 var(--tk-v1-type-micro) / var(--tk-v1-line-micro) var(--tk-v1-font-mono);
-  letter-spacing: 0.045em;
 }
 
 .tk-v1-workbench .affiliate-attention-search-field .tk-v1-input-shell,
@@ -126,8 +94,8 @@
   border-bottom: 1px solid var(--tk-v1-border-default);
   background: color-mix(in srgb, var(--tk-v1-bg-subtle) 78%, transparent);
   color: var(--tk-v1-fg-muted);
-  font: 600 var(--tk-v1-type-micro) / 1 var(--tk-v1-font-mono);
-  letter-spacing: 0.075em;
+  font-size: var(--tk-v1-type-micro);
+  font-weight: 600;
 }
 
 .tk-v1-workbench .affiliate-agent-work-table-row {
@@ -470,7 +438,7 @@
   padding: 10px 14px;
   border-top-color: var(--tk-v1-border-subtle);
   color: var(--tk-v1-fg-muted);
-  font: 400 var(--tk-v1-type-micro) / var(--tk-v1-line-micro) var(--tk-v1-font-mono);
+  font-size: var(--tk-v1-type-micro);
 }
 
 .tk-v1-workbench .affiliate-escalation-pagination,
@@ -515,23 +483,6 @@
   white-space: nowrap;
 }
 
-@media (max-width: 1120px) {
-  .affiliate-page-shell.tk-v1-workbench .affiliate-page-hero {
-    align-items: stretch;
-    flex-direction: column;
-    gap: var(--tk-v1-space-3);
-  }
-
-  .tk-v1-workbench .affiliate-page-header-copy {
-    flex-basis: auto;
-  }
-
-  .tk-v1-workbench .affiliate-page-header-actions {
-    width: 100%;
-    justify-content: stretch;
-  }
-}
-
 @media (max-width: 900px) {
   .affiliate-page-shell.tk-v1-workbench .affiliate-workbench-panel-head {
     align-items: stretch;
@@ -543,10 +494,6 @@
 }
 
 @media (max-width: 620px) {
-  .affiliate-page-shell.tk-v1-workbench .affiliate-page-hero {
-    padding: 14px;
-  }
-
   .tk-v1-workbench .affiliate-agent-workspace-controls .affiliate-attention-toolbar-compact {
     grid-template-columns: 1fr;
   }
@@ -687,6 +634,23 @@
 
 .affiliate-escalation-actions {
   justify-content: flex-end;
+}
+
+/* Platform collaborations have two filters before the search, so the search takes the third column. */
+.affiliate-attention-toolbar.affiliate-attention-toolbar-history {
+  grid-template-columns: minmax(150px, 180px) minmax(150px, 180px) minmax(240px, 1fr);
+}
+
+@media (max-width: 900px) {
+  .affiliate-attention-toolbar.affiliate-attention-toolbar-history {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .affiliate-attention-toolbar.affiliate-attention-toolbar-history {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* The platform collaborations tab's controls sit on their own row above the list, at the right as

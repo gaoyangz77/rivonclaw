@@ -103,6 +103,7 @@ export const WechatConnectModal = observer(function WechatConnectModal({ onClose
                 {message}
               </TkAlert>
               <TkField
+                width="sm"
                 label={t("backendChannels.wechat.verifyLabel")}
                 value={verifyCode}
                 onChange={(event) => setVerifyCode(event.target.value)}
