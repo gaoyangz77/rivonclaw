@@ -196,7 +196,7 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
               >
                 <thead>
                   <tr>
-                    <th className="inventory-goods-select-cell">
+                    <th className="tk-v1-table-cell-shrink inventory-goods-select-cell">
                       <input
                         type="checkbox"
                         checked={allSelected}
@@ -225,7 +225,7 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                       </th>
                     )}
                     {showColumn("declaredValue") && (
-                      <th className="inventory-goods-value-cell">
+                      <th className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric inventory-goods-value-cell">
                         {t("ecommerce.inventory.declaredValueShort")}
                       </th>
                     )}
@@ -234,7 +234,7 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                         {t("ecommerce.inventory.flags")}
                       </th>
                     )}
-                    <th className="text-right">{t("ecommerce.table.headers.actions")}</th>
+                    <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">{t("ecommerce.table.headers.actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -245,7 +245,7 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                     const src = privacyMode ? null : imageUrl(good);
                     return (
                       <tr key={good.id}>
-                        <td className="inventory-goods-select-cell">
+                        <td className="tk-v1-table-cell-shrink inventory-goods-select-cell">
                           <input
                             type="checkbox"
                             checked={inventory.isInventoryGoodSelected(good.id)}
@@ -296,7 +296,7 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                           </td>
                         )}
                         {showColumn("declaredValue") && (
-                          <td className="inventory-goods-value-cell">{formatMoney(good)}</td>
+                          <td className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric inventory-goods-value-cell">{formatMoney(good)}</td>
                         )}
                         {showColumn("flags") && (
                           <td className="inventory-goods-flags-cell">
@@ -317,7 +317,7 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                             </div>
                           </td>
                         )}
-                        <td className="text-right">
+                        <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
                           <div className="td-actions shop-table-actions">
                             <button
                               className="btn btn-secondary btn-sm"

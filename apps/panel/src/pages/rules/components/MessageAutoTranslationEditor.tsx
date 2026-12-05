@@ -18,6 +18,7 @@ export function MessageAutoTranslationEditor({
     <TkFormStack gap="sm">
       <TkChoiceSelect
         label={t("ecommerce.messageAutoTranslation.field")}
+        width="md"
         value={value}
         onChange={(level) => onChange(level as MessageAutoTranslationValue)}
         options={MESSAGE_AUTO_TRANSLATION_LEVELS.map((level) => ({

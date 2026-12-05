@@ -139,7 +139,7 @@ export const ShopDrawer = observer(function ShopDrawer({
       })}
       hideHeader
       padding="none"
-      maxWidth={1200}
+      maxWidth={1040}
       className="drawer-panel"
       data-tutorial-id="shops-drawer"
     >

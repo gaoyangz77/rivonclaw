@@ -42,11 +42,6 @@
   overflow-y: hidden;
 }
 
-.shop-table td:last-child,
-.shop-table th:last-child {
-  min-width: max-content;
-}
-
 /* The actions box is only as wide as its buttons; auto margin puts it at the
    column's trailing edge under the right-aligned header. */
 .shop-table-actions {

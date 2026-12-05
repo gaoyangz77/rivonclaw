@@ -1,21 +1,8 @@
 /* CSS ownership: after-sale review workspace (ADR-099). */
 
-/* One row of filters, each a label over its control, lined up on the controls' bottom edge. */
-.after-sale-filters {
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--tk-v1-space-4);
-}
-
 .after-sale-table th,
 .after-sale-table td {
-  text-align: left;
   white-space: nowrap;
-}
-
-.after-sale-table .after-sale-amount {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 .after-sale-mono {

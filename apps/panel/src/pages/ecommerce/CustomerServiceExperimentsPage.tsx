@@ -21,6 +21,10 @@ import { Select } from "../../components/inputs/Select.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../lib/shop-display.js";
 import { TkModal as Modal } from "../../components/design-system/index.js";
 import {
+  TkAlert,
+  TkChoiceSelect,
+  TkEmptyState,
+  TkLoadingState,
   TkPageFrame,
   TkIconButton,
   TkPanel,
@@ -460,33 +464,29 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
 
       <TkToolbar
         variant="framed"
-        className="cs-performance-toolbar cs-experiments-toolbar"
+        className="cs-experiments-toolbar"
         data-tutorial-id="cs-experiments-filters"
       >
-        <label className="cs-performance-filter">
-          <span>{t("ecommerce.customerServiceExperiments.filters.shop")}</span>
-          <Select
-            value={shopId}
-            onChange={setShopId}
-            options={shops}
-            searchable
-            searchPlaceholder={t("ecommerce.customerServiceExperiments.filters.searchShops")}
-            className="cs-experiments-filter-select"
-          />
-        </label>
-        <label className="cs-performance-filter">
-          <span>{t("ecommerce.customerServiceExperiments.filters.type")}</span>
-          <Select
-            value={typeFilter}
-            onChange={setTypeFilter}
-            className="cs-experiments-filter-select"
-            options={[
-              { value: "", label: t("ecommerce.customerServiceExperiments.filters.allTypes") },
-              { value: "HOLDOUT", label: t("ecommerce.customerServiceExperiments.types.holdout") },
-              { value: "CONFIG", label: t("ecommerce.customerServiceExperiments.types.config") },
-            ]}
-          />
-        </label>
+        <TkChoiceSelect
+          label={t("ecommerce.customerServiceExperiments.filters.shop")}
+          width="md"
+          value={shopId}
+          onChange={setShopId}
+          options={shops}
+          searchable
+          searchPlaceholder={t("ecommerce.customerServiceExperiments.filters.searchShops")}
+        />
+        <TkChoiceSelect
+          label={t("ecommerce.customerServiceExperiments.filters.type")}
+          width="md"
+          value={typeFilter}
+          onChange={setTypeFilter}
+          options={[
+            { value: "", label: t("ecommerce.customerServiceExperiments.filters.allTypes") },
+            { value: "HOLDOUT", label: t("ecommerce.customerServiceExperiments.types.holdout") },
+            { value: "CONFIG", label: t("ecommerce.customerServiceExperiments.types.config") },
+          ]}
+        />
         <TkIconButton label={t("common.refresh")} onClick={refreshActiveView}>
           <RefreshIcon />
         </TkIconButton>
@@ -499,15 +499,16 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
       </TkToolbar>
 
       {pageQuery.error ? (
-        <TkPanel className="section-card cs-experiments-error">
-          {t("ecommerce.customerServiceExperiments.loadFailed")}: {pageQuery.error.message}
-        </TkPanel>
+        <TkAlert tone="danger" title={t("ecommerce.customerServiceExperiments.loadFailed")}>
+          {pageQuery.error.message}
+        </TkAlert>
       ) : null}
       {!pageQuery.loading && !items.length ? (
-        <TkPanel className="section-card cs-experiments-empty">
-          <div className="cs-experiments-empty-mark">∅</div>
-          <h3>{t("ecommerce.customerServiceExperiments.emptyTitle")}</h3>
-          <p>{t("ecommerce.customerServiceExperiments.emptyBody")}</p>
+        <TkPanel>
+          <TkEmptyState
+            title={t("ecommerce.customerServiceExperiments.emptyTitle")}
+            description={t("ecommerce.customerServiceExperiments.emptyBody")}
+          />
         </TkPanel>
       ) : null}
 
@@ -601,14 +602,10 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
           </TkPanel>
           <main className="cs-experiment-detail">
             {workspaceQuery.error && !detail ? (
-              <TkPanel className="section-card cs-experiments-error">
-                {workspaceQuery.error.message}
-              </TkPanel>
+              <TkAlert tone="danger">{workspaceQuery.error.message}</TkAlert>
             ) : null}
             {!detail && workspaceQuery.loading ? (
-              <TkPanel className="section-card cs-experiments-loading">
-                {t("common.loading")}
-              </TkPanel>
+              <TkLoadingState label={t("common.loading")} />
             ) : null}
             {detail ? (
               <>
@@ -827,7 +824,7 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                       </div>
                       <div className="cs-experiment-chart">
                         {workspaceQuery.loading && !trend ? (
-                          <div className="cs-experiments-loading">{t("common.loading")}</div>
+                          <TkLoadingState label={t("common.loading")} />
                         ) : detail.quality?.maturedUnits === 0 ? (
                           <div className="cs-experiment-maturity-empty">
                             <strong>
@@ -903,13 +900,13 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                         <thead>
                           <tr>
                             <th>{t("ecommerce.customerServiceExperiments.table.comparison")}</th>
-                            <th>{t("ecommerce.customerServiceExperiments.table.rate")}</th>
-                            <th>{t("ecommerce.customerServiceExperiments.table.lift")}</th>
-                            <th>
+                            <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServiceExperiments.table.rate")}</th>
+                            <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServiceExperiments.table.lift")}</th>
+                            <th className="tk-v1-table-cell-numeric">
                               {t("ecommerce.customerServiceExperiments.table.confidenceInterval")}
                             </th>
-                            <th>{t("ecommerce.customerServiceExperiments.table.pValue")}</th>
-                            <th>{t("ecommerce.customerServiceExperiments.table.signal")}</th>
+                            <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServiceExperiments.table.pValue")}</th>
+                            <th className="tk-v1-table-cell-end">{t("ecommerce.customerServiceExperiments.table.signal")}</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -923,23 +920,25 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                                   })}
                                 </span>
                               </td>
-                              <td>{formatMetricValue(metric, item.variantValue)}</td>
+                              <td className="tk-v1-table-cell-numeric">{formatMetricValue(metric, item.variantValue)}</td>
                               <td
                                 className={
-                                  (item.relativeEffect ?? 0) >= 0 ? "positive" : "negative"
+                                  (item.relativeEffect ?? 0) >= 0
+                                    ? "tk-v1-table-cell-numeric positive"
+                                    : "tk-v1-table-cell-numeric negative"
                                 }
                               >
                                 {formatLift(item.relativeEffect)}
                               </td>
-                              <td>
+                              <td className="tk-v1-table-cell-numeric">
                                 {item.confidenceIntervalLow == null
                                   ? "—"
                                   : `${formatLift(item.confidenceIntervalLow)} – ${formatLift(item.confidenceIntervalHigh)}`}
                               </td>
-                              <td>
+                              <td className="tk-v1-table-cell-numeric">
                                 {item.adjustedPValue?.toFixed(4) ?? item.pValue?.toFixed(4) ?? "—"}
                               </td>
-                              <td>
+                              <td className="tk-v1-table-cell-end">
                                 <span
                                   className={
                                     item.insufficientSample ? "signal waiting" : "signal ready"

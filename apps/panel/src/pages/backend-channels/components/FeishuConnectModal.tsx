@@ -71,6 +71,7 @@ export function FeishuConnectModal({ onClose }: { onClose: () => void }) {
             </ul>
           </div>
           <TkField
+            width="lg"
             label={t("backendChannels.feishu.appId")}
             hint={t("backendChannels.feishu.appIdHint")}
             error={formError === "appIdRequired" || formError === "appIdFormat" ? t(`backendChannels.feishu.error.${formError}`) : undefined}
@@ -80,6 +81,7 @@ export function FeishuConnectModal({ onClose }: { onClose: () => void }) {
             spellCheck={false}
           />
           <TkField
+            width="lg"
             label={t("backendChannels.feishu.appSecret")}
             type="password"
             error={formError === "secretRequired" ? t("backendChannels.feishu.error.secretRequired") : undefined}
@@ -88,6 +90,7 @@ export function FeishuConnectModal({ onClose }: { onClose: () => void }) {
             autoComplete="off"
           />
           <TkField
+            width="md"
             label={t("backendChannels.feishu.displayName")}
             value={displayName}
             onChange={(event) => setDisplayName(event.target.value)}

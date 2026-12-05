@@ -58,7 +58,7 @@ export const AssigneeControl = observer(function AssigneeControl({ peer }: { pee
   return (
     <>
       <TkSelect
-        className="backend-channels-assignee"
+        width="md"
         label={t("backendChannels.assign.label")}
         hint={
           current === UNASSIGNED

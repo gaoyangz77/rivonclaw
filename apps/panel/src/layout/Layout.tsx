@@ -256,8 +256,10 @@ export const Layout = observer(function Layout({
       {/* The whole app is a roller shutter door with the pixel office behind
           it. Down (the normal state) the door is just the app plus a grab strip
           along its lower edge; the office is not mounted until something lifts
-          the door, so the canvas renderer costs nothing while people work. */}
-      <OfficeShutter shutter={shutter}>
+          the door, so the canvas renderer costs nothing while people work. A
+          host without the office (the browser) gets the plain door: no grab
+          strip that would lift onto nothing. */}
+      <ShellDoor shutter={shutter} withOffice={hostSupports("office")}>
         <GlobalBannerStack onNavigate={onNavigate} onCurrentVersionChange={setCurrentVersion} />
         {narrow && (
           <div className="shell-topbar">
@@ -373,7 +375,7 @@ export const Layout = observer(function Layout({
             <main>{children}</main>
           </div>
         </div>
-      </OfficeShutter>
+      </ShellDoor>
       <AuthModal
         isOpen={authModalOpen}
         onClose={() => {
@@ -387,3 +389,17 @@ export const Layout = observer(function Layout({
     </div>
   );
 });
+
+/** The app's outer wrapper: the office's roller door where the host has the office, a plain passthrough elsewhere. */
+function ShellDoor({
+  shutter,
+  withOffice,
+  children,
+}: {
+  shutter: ReturnType<typeof useOfficeShutter>;
+  withOffice: boolean;
+  children: ReactNode;
+}) {
+  if (!withOffice) return <div className="layout-door">{children}</div>;
+  return <OfficeShutter shutter={shutter}>{children}</OfficeShutter>;
+}

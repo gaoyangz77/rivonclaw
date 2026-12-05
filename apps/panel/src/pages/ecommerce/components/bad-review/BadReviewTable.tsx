@@ -71,7 +71,7 @@ const BadReviewRow = observer(function BadReviewRow({
   const shop = shopDisplayLabel({ id: review.shopId, alias: shopAlias, shopName: review.shopName });
   return (
     <TkInteractiveTableRow onActivate={() => onOpen(id)} aria-label={t(`${PREFIX}.detail.title`)}>
-      <td>
+      <td className="tk-v1-table-cell-shrink">
         {canBulkSendReview(review) ? (
           <input
             type="checkbox"
@@ -123,7 +123,7 @@ const BadReviewRow = observer(function BadReviewRow({
         </span>
       </td>
       <td>{badReviewAiProgressLabel(t, review)}</td>
-      <td>
+      <td className="tk-v1-table-cell-end">
         <BadReviewActions
           review={review}
           busy={busy}
@@ -166,7 +166,7 @@ export const BadReviewTable = observer(function BadReviewTable({
         <table className="bad-review-table">
           <thead>
             <tr>
-              <th>
+              <th className="tk-v1-table-cell-shrink">
                 {selectableCount > 0 ? (
                   <input
                     type="checkbox"
@@ -177,7 +177,12 @@ export const BadReviewTable = observer(function BadReviewTable({
                 ) : null}
               </th>
               {HEADERS.map((header) => (
-                <th key={header}>{t(`${PREFIX}.columns.${header}`)}</th>
+                <th
+                  key={header}
+                  className={header === "actions" ? "tk-v1-table-cell-end" : undefined}
+                >
+                  {t(`${PREFIX}.columns.${header}`)}
+                </th>
               ))}
             </tr>
           </thead>

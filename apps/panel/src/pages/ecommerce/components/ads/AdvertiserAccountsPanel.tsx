@@ -6,11 +6,13 @@ import {
   TkBadge,
   TkButton,
   TkEmptyState,
+  TkField,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
   TkSegmented,
   TkTableFrame,
+  TkToolbar,
   type TkBadgeTone,
 } from "../../../../components/design-system/index.js";
 import { AdsIcon, ChevronRightIcon } from "../../../../components/icons.js";
@@ -201,9 +203,18 @@ export const AdvertiserAccountsPanel = memo(
           description={t("adsManagement.advertiserTableSubtitle")}
           actions={
             advertiserEntries.length > 0 ? (
-              <div className="ads-section-tools" data-tutorial-id="ads-account-filters">
-                <input
-                  className="ads-search-input"
+              <TkToolbar
+                variant="open"
+                className="ads-section-tools"
+                data-tutorial-id="ads-account-filters"
+              >
+                <TkField
+                  type="search"
+                  width="lg"
+                  label={t("adsManagement.searchPlaceholder", {
+                    defaultValue: "Search ad accounts",
+                  })}
+                  hideLabel
                   value={advertiserQuery}
                   placeholder={t("adsManagement.searchPlaceholder", {
                     defaultValue: "Search ad accounts",
@@ -221,7 +232,7 @@ export const AdvertiserAccountsPanel = memo(
                   onChange={(value) => setAdvertiserFilter(value as AdvertiserFilter)}
                   label={t("adsManagement.advertiserTableTitle")}
                 />
-              </div>
+              </TkToolbar>
             ) : null
           }
         />
@@ -261,9 +272,9 @@ export const AdvertiserAccountsPanel = memo(
               <thead>
                 <tr>
                   <th>{t("adsManagement.columns.name")}</th>
-                  <th>{t("adsManagement.columns.status")}</th>
-                  <th>{t("adsManagement.columns.syncHealth")}</th>
-                  <th>{t("adsManagement.columns.actions")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("adsManagement.columns.status")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("adsManagement.columns.syncHealth")}</th>
+                  <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">{t("adsManagement.columns.actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -312,14 +323,14 @@ export const AdvertiserAccountsPanel = memo(
                                 <span>{advertiser.platform}</span>
                               </div>
                             </td>
-                            <td>
+                            <td className="tk-v1-table-cell-shrink">
                               <TkBadge tone={authStatusTone(advertiser.authStatus)}>
                                 {t(`adsManagement.authStatus.${advertiser.authStatus}`, {
                                   defaultValue: advertiser.authStatus,
                                 })}
                               </TkBadge>
                             </td>
-                            <td>
+                            <td className="tk-v1-table-cell-shrink">
                               <div className="ads-sync-health-cell">
                                 <TkBadge
                                   tone={syncHealthTone(
@@ -352,7 +363,7 @@ export const AdvertiserAccountsPanel = memo(
                                 </div>
                               </div>
                             </td>
-                            <td>
+                            <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
                               <div className="td-actions">
                                 <TkButton
                                   variant="danger"

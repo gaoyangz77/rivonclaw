@@ -1,14 +1,7 @@
 /* CSS ownership: bad-review management page (ADR-102). */
 
-.bad-review-filters {
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--tk-v1-space-4);
-}
-
 .bad-review-table th,
 .bad-review-table td {
-  text-align: left;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }

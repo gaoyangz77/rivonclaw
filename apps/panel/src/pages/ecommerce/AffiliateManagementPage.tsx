@@ -77,6 +77,7 @@ import {
   TkSegmented,
   TkTableFrame,
   TkTabs,
+  TkToolbar,
   usePrivacyMode,
 } from "../../components/design-system/index.js";
 import { MASKED_NAME_PLACEHOLDER } from "../../lib/privacy-placeholder.js";
@@ -1656,11 +1657,13 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
         workbenchTab === "ALL_AGENT" ||
         workbenchTab === "ESCALATIONS" ? (
           <div className="affiliate-workbench-panel-head affiliate-agent-workspace-controls">
-            <div
-              className={`affiliate-attention-toolbar${agentWorkspaceView === "PENDING" ? " affiliate-attention-toolbar-compact" : ""}${workbenchTab === "ESCALATIONS" ? " affiliate-attention-toolbar-escalations" : ""}`}
+            <TkToolbar
+              variant="open"
+              className="affiliate-agent-workspace-filters"
               data-tutorial-id="affiliate-attention-filters"
             >
               <TkChoiceSelect
+                width="sm"
                 label={t("ecommerce.affiliateWorkspace.businessDeveloperFilter")}
                 options={businessDeveloperOptions}
                 searchable
@@ -1669,7 +1672,6 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
                 )}
                 value={selectedBusinessDeveloperId}
                 onChange={setSelectedBusinessDeveloperId}
-                className="affiliate-status-select"
                 disabled={
                   staffAccess
                     ? staffDirectory.loading && staffDevelopers.length === 0
@@ -1682,7 +1684,7 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
                   value={proposalFilter}
                   onChange={(value) => setProposalFilter(value as ProposalFilter)}
                   options={proposalFilterOptions}
-                  className="affiliate-status-select"
+                  width="sm"
                 />
               ) : null}
               {workbenchTab === "ESCALATIONS" ? null : (
@@ -1691,12 +1693,13 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
                   value={proposalTypeFilter}
                   onChange={(value) => setProposalTypeFilter(value as ProposalTypeFilter)}
                   options={proposalTypeFilterOptions}
-                  className="affiliate-status-select affiliate-type-select"
+                  width="sm"
                 />
               )}
               <TkField
                 label={t("ecommerce.affiliateWorkspace.searchFilter")}
-                className="affiliate-filter-field-search affiliate-attention-search-field"
+                width="lg"
+                className="affiliate-attention-search-field"
                 value={attentionSearch}
                 onChange={(event) => setAttentionSearch(event.target.value)}
                 placeholder={t("ecommerce.affiliateWorkspace.searchPlaceholder")}
@@ -1706,7 +1709,7 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
                 onChange={setAgentWorkTimeFilter}
                 selection={agentWorkTimeSelection}
               />
-            </div>
+            </TkToolbar>
             <TkButton
               variant="secondary"
               size="md"
@@ -6891,34 +6894,35 @@ const AffiliatePlatformCollaborationsPanel = observer(function AffiliatePlatform
               <InfoIcon />
             </button>
           </div>
-          <div
-            className="affiliate-attention-toolbar affiliate-attention-toolbar-history"
+          <TkToolbar
+            variant="open"
+            className="affiliate-history-filters"
             data-tutorial-id="affiliate-history-filters"
           >
             <TkChoiceSelect
+              width="sm"
               label={t("ecommerce.affiliateWorkspace.statusFilter")}
               value={historyStatusFilter}
               onChange={(value) => {
                 setHistoryStatusFilter(value as HistoryStatusFilter);
               }}
               options={historyStatusFilterOptions}
-              className="affiliate-status-select"
             />
             <TkChoiceSelect
+              width="sm"
               label={t("ecommerce.affiliateWorkspace.collaborationOperations.collaborationType")}
               value={historyTypeFilter}
               onChange={(value) => setHistoryTypeFilter(value as HistoryTypeFilter)}
               options={historyTypeOptions}
-              className="affiliate-status-select"
             />
             <TkField
+              width="lg"
               label={t("ecommerce.affiliateWorkspace.searchFilter")}
-              className="affiliate-filter-field-search"
               value={historySearch}
               onChange={(event) => setHistorySearch(event.target.value)}
               placeholder={t("ecommerce.affiliateWorkspace.searchPlaceholder")}
             />
-          </div>
+          </TkToolbar>
         </div>
 
         {error ? (

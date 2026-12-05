@@ -52,34 +52,15 @@
 }
 
 /* Filter controls handed to `TkPanelHeader` as `actions`; the header owns the
-   inset and the copy/actions split, this only lays the controls out. */
+   inset and the copy/actions split, this only lays the controls out. The search
+   field keeps TkField width="lg" and the segmented filter sits beside it. */
 .ads-section-tools {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--tk-v1-space-2);
   flex-wrap: wrap;
   min-width: 0;
-}
-
-.ads-search-input {
-  width: min(240px, 100%);
-  height: var(--tk-v1-control-default);
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-3);
-  padding: 0 12px;
-  background: var(--tk-v1-bg-surface);
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-  transition:
-    border-color var(--tk-v1-fast),
-    box-shadow var(--tk-v1-fast);
-}
-
-.ads-search-input:focus {
-  outline: none;
-  border-color: var(--tk-v1-accent);
-  box-shadow: var(--tk-v1-focus);
 }
 
 .ads-compact-table-wrap,
@@ -94,60 +75,11 @@
   max-height: clamp(680px, 84vh, 920px);
 }
 
+/* Column widths follow content through the design-system column helpers. */
 .ads-compact-table,
 .ads-coverage-table {
   min-width: 760px;
   width: 100%;
-  table-layout: fixed;
-}
-
-.ads-coverage-table {
-  min-width: 1040px;
-}
-
-.ads-compact-table th:nth-child(1),
-.ads-compact-table td:nth-child(1) {
-  width: 42%;
-}
-
-.ads-compact-table th:nth-child(2),
-.ads-compact-table td:nth-child(2) {
-  width: 132px;
-}
-
-.ads-compact-table th:nth-child(3),
-.ads-compact-table td:nth-child(3) {
-  width: 260px;
-}
-
-.ads-compact-table th:nth-child(4),
-.ads-compact-table td:nth-child(4) {
-  width: 140px;
-}
-
-.ads-coverage-table th:nth-child(1),
-.ads-coverage-table td:nth-child(1) {
-  width: 28%;
-}
-
-.ads-coverage-table th:nth-child(2),
-.ads-coverage-table td:nth-child(2) {
-  width: 18%;
-}
-
-.ads-coverage-table th:nth-child(3),
-.ads-coverage-table td:nth-child(3) {
-  width: 120px;
-}
-
-.ads-coverage-table th:nth-child(4),
-.ads-coverage-table td:nth-child(4) {
-  width: 29%;
-}
-
-.ads-coverage-table th:nth-child(5),
-.ads-coverage-table td:nth-child(5) {
-  width: 220px;
 }
 
 .ads-compact-table thead th,
@@ -183,14 +115,15 @@
   color: var(--tk-v1-fg-muted);
 }
 
-.ads-sync-health-cell {
-  min-width: 128px;
-  max-width: 180px;
-}
-
+/* An issue message wraps inside the column; the token expiry stays on one line
+   and decides how wide the column is. */
 .ads-sync-health-cell .td-muted {
   white-space: normal;
   line-height: 1.4;
+}
+
+.ads-sync-health-cell .td-date {
+  white-space: nowrap;
 }
 
 .ads-inline-meta {
@@ -200,9 +133,10 @@
   min-width: 0;
 }
 
-.ads-inline-meta span {
+/* The account id is read whole; other meta values are capped. */
+.ads-inline-meta span:not(.td-code) {
   min-width: 0;
-  max-width: 18ch;
+  max-width: 24ch;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -328,9 +262,10 @@
   border-top: 1px solid var(--tk-v1-border-subtle);
 }
 
-.ads-coverage-account .tk-v1-table-record-name {
+.ads-coverage-account-name {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -350,8 +285,8 @@
 
 .shop-ads-accounts-value {
   display: grid;
-  justify-items: end;
-  width: min(100%, 920px);
+  justify-items: start;
+  width: 100%;
   gap: 8px;
 }
 
@@ -416,7 +351,7 @@
 .shop-ads-account-list .ads-coverage-account,
 .shop-ads-account-list .ads-coverage-account + .ads-coverage-account {
   display: grid;
-  justify-items: end;
+  justify-items: start;
   gap: 2px;
   min-width: 0;
   padding: 10px 12px;
@@ -449,10 +384,6 @@
   .ads-section-tools {
     flex: 1 1 100%;
     justify-content: flex-start;
-  }
-
-  .ads-search-input {
-    width: 100%;
   }
 }
 

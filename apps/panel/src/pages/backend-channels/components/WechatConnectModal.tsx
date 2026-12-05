@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import QRCode from "qrcode";
 import { GQL } from "@rivonclaw/core";
-import { TkAlert, TkButton, TkField, TkFormStack, TkLoadingState, TkModal } from "../../../components/design-system/index.js";
+import { TkAlert, TkButton, TkField, TkFormStack, TkLoadingState, TkModal, TkText } from "../../../components/design-system/index.js";
 import { useBackendChannelsController, useBackendChannelsStore } from "../BackendChannelsProvider.js";
 import { ConnectNotice } from "./ConnectNotice.js";
 
@@ -131,7 +131,9 @@ export const WechatConnectModal = observer(function WechatConnectModal({ onClose
             {state === GQL.ChannelLoginState.Expired ? t("backendChannels.wechat.expired") : message || t("backendChannels.wechat.failed")}
           </TkAlert>
         )}
-        <p className="backend-channels-note">{t("backendChannels.wechat.severalHint")}</p>
+        <TkText as="p" tone="secondary">
+          {t("backendChannels.wechat.severalHint")}
+        </TkText>
         <div className="tk-v1-modal-actions">
           <TkButton variant="secondary" onClick={onClose}>
             {confirmed ? t("backendChannels.wechat.close") : t("backendChannels.wechat.cancel")}

@@ -155,15 +155,12 @@
 
 /* ── Account: Tool chips ── */
 
+/* Each chip is as wide as its name; a long list wraps. */
 .acct-tool-chips {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  margin-top: 4px;
-}
-
-html[lang="zh"] .acct-tool-chips {
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-1);
+  margin-top: var(--tk-v1-space-1);
 }
 
 .acct-tool-chip {

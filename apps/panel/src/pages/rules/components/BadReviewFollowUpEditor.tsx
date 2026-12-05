@@ -51,7 +51,7 @@ function WholeNumberField({ label, hint, value, min, max, disabled, onChange }: 
   return (
     <TkField
       type="number"
-      width="xs"
+      width="sm"
       label={label}
       hint={hint}
       min={min}
@@ -105,31 +105,35 @@ export function BadReviewFollowUpEditor({
       />
       <div className="tk-v1-field">
         <span className="tk-v1-label">{t(`${AI_STEM}.badReviewModeLabel`)}</span>
-        <TkSegmented
-          label={t(`${AI_STEM}.badReviewModeLabel`)}
-          items={[
-            { id: GQL.BadReviewFollowUpMode.Ai, label: t(`${AI_STEM}.badReviewModeAi`), disabled: modeDisabled },
-            {
-              id: GQL.BadReviewFollowUpMode.Manual,
-              label: t(`${AI_STEM}.badReviewModeManual`),
-              disabled: modeDisabled,
-            },
-          ]}
-          value={reachout.mode}
-          onChange={(mode) => setReachout({ mode: mode as GQL.BadReviewFollowUpMode })}
-        />
-        <TkText tone="muted">
+        {/* The cluster keeps the two modes as wide as their labels; a grid row would stretch them across the card. */}
+        <TkCluster>
+          <TkSegmented
+            label={t(`${AI_STEM}.badReviewModeLabel`)}
+            items={[
+              { id: GQL.BadReviewFollowUpMode.Ai, label: t(`${AI_STEM}.badReviewModeAi`), disabled: modeDisabled },
+              {
+                id: GQL.BadReviewFollowUpMode.Manual,
+                label: t(`${AI_STEM}.badReviewModeManual`),
+                disabled: modeDisabled,
+              },
+            ]}
+            value={reachout.mode}
+            onChange={(mode) => setReachout({ mode: mode as GQL.BadReviewFollowUpMode })}
+          />
+        </TkCluster>
+        <div className="tk-v1-field-support">
           {t(
             reachout.mode === GQL.BadReviewFollowUpMode.Manual
               ? `${AI_STEM}.badReviewModeManualHint`
               : `${AI_STEM}.badReviewModeAiHint`,
           )}
-        </TkText>
+        </div>
       </div>
       {reachout.mode === GQL.BadReviewFollowUpMode.Ai && (
         <TkFormStack gap="sm">
           <TkChoiceSelect
             label={t(`${AI_STEM}.badReviewReachoutMaxAttempts`)}
+            width="sm"
             value={String(reachout.maxAttempts)}
             onChange={(count) => setReachout({ maxAttempts: Number(count) })}
             options={BAD_REVIEW_MAX_ATTEMPTS_OPTIONS.map((count) => ({

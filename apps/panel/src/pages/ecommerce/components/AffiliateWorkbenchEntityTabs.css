@@ -10,14 +10,6 @@
   min-width: 1220px;
 }
 
-/* Product identity stays compact; Creator performance receives the spare width.
-   Scope to samples: the message table reuses col-product for its channel cell. */
-.tk-v1-workbench
-  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
-  .affiliate-workbench-col-product {
-  width: 200px;
-}
-
 .tk-v1-workbench
   :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
   .affiliate-workbench-col-source {
@@ -58,20 +50,6 @@
 
 .affiliate-workbench-entity-filters {
   gap: var(--tk-v1-space-3);
-}
-
-/*
- * One width for every single-value filter in the band, including the ones
- * owned by shared controls, so the samples band fits one row on a typical
- * desktop window and wraps on a common rhythm when it cannot.
- */
-.affiliate-workbench-filter-select,
-.affiliate-workbench-entity-filters .affiliate-protection-filter,
-.affiliate-workbench-entity-filters .affiliate-workbench-time-preset {
-  flex: 0 1 148px;
-  width: 148px;
-  min-width: 0;
-  max-width: 100%;
 }
 
 .affiliate-workbench-filter-group {

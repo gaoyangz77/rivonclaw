@@ -9,10 +9,14 @@ import { TkConfirmDialog as ConfirmDialog } from "../../components/design-system
 import { TkModal as Modal } from "../../components/design-system/index.js";
 import { useToast } from "../../components/Toast.js";
 import {
+  TkButton,
+  TkField,
   TkInteractiveTableRow,
   TkPanel,
   TkPrivate,
+  TkSegmented,
   TkTableFrame,
+  TkToolbar,
   usePrivacyMode,
 } from "../../components/design-system/index.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
@@ -597,41 +601,40 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
               setSearch(nextSearch);
             }}
           >
-            <input
-              value={searchDraft}
-              onChange={(event) => setSearchDraft(event.target.value)}
-              placeholder={t("ecommerce.productKnowledge.searchPlaceholder")}
-            />
-            <button type="submit">{t("ecommerce.productKnowledge.search")}</button>
+            <TkToolbar variant="open">
+              <TkField
+                type="search"
+                width="lg"
+                label={t("ecommerce.productKnowledge.searchPlaceholder")}
+                hideLabel
+                value={searchDraft}
+                onChange={(event) => setSearchDraft(event.target.value)}
+                placeholder={t("ecommerce.productKnowledge.searchPlaceholder")}
+              />
+              <TkButton type="submit">{t("ecommerce.productKnowledge.search")}</TkButton>
+            </TkToolbar>
           </form>
           <div className="product-knowledge-catalog-controls">
             <span className="product-knowledge-catalog-count">
               {t("ecommerce.productKnowledge.libraryCount", { count: totalCount })}
             </span>
-            <div className="product-knowledge-status-switch">
-              <button
-                className={status === GQL.ProductKnowledgeStatus.Active ? "active" : ""}
-                onClick={() => {
-                  if (status !== GQL.ProductKnowledgeStatus.Active) {
-                    setStatus(GQL.ProductKnowledgeStatus.Active);
-                    setOffset(0);
-                  }
-                }}
-              >
-                {t("ecommerce.productKnowledge.active")}
-              </button>
-              <button
-                className={status === GQL.ProductKnowledgeStatus.Archived ? "active" : ""}
-                onClick={() => {
-                  if (status !== GQL.ProductKnowledgeStatus.Archived) {
-                    setStatus(GQL.ProductKnowledgeStatus.Archived);
-                    setOffset(0);
-                  }
-                }}
-              >
-                {t("ecommerce.productKnowledge.archivedStatus")}
-              </button>
-            </div>
+            <TkSegmented
+              size="sm"
+              label={t("ecommerce.productKnowledge.tableStatus")}
+              items={[
+                { id: GQL.ProductKnowledgeStatus.Active, label: t("ecommerce.productKnowledge.active") },
+                {
+                  id: GQL.ProductKnowledgeStatus.Archived,
+                  label: t("ecommerce.productKnowledge.archivedStatus"),
+                },
+              ]}
+              value={status}
+              onChange={(value) => {
+                if (value === status) return;
+                setStatus(value as GQL.ProductKnowledgeStatus);
+                setOffset(0);
+              }}
+            />
           </div>
         </div>
 
@@ -651,10 +654,10 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
               <thead>
                 <tr>
                   <th>{t("ecommerce.productKnowledge.tableKnowledge")}</th>
-                  <th>{t("ecommerce.productKnowledge.tableStatus")}</th>
-                  <th>{t("ecommerce.productKnowledge.tableCoverage")}</th>
-                  <th>{t("ecommerce.productKnowledge.tableProducts")}</th>
-                  <th>{t("ecommerce.productKnowledge.tableUpdated")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.productKnowledge.tableStatus")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.productKnowledge.tableCoverage")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.productKnowledge.tableProducts")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.productKnowledge.tableUpdated")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -683,7 +686,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                           {t("ecommerce.productKnowledge.characters", { count: characters })}
                         </span>
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         <span
                           className={`product-knowledge-status product-knowledge-status-${item.status.toLowerCase()}`}
                         >
@@ -692,7 +695,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                             : t("ecommerce.productKnowledge.archivedStatus")}
                         </span>
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         <div className="product-knowledge-coverage">
                           <span className="product-knowledge-coverage-meter" aria-hidden="true">
                             {sections.map((value, index) => (
@@ -704,13 +707,13 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                           </span>
                         </div>
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         <span className="product-knowledge-product-count">
                           <ShopIcon size={14} />
                           {item.bindingCount}
                         </span>
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         <time dateTime={item.updatedAt}>
                           {formatLocalizedDateTime(item.updatedAt, i18n.language)}
                         </time>

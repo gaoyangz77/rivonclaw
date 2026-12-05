@@ -84,7 +84,7 @@ const TaskRow = observer(function TaskRow({
         <span className="bst-schedule">{schedule.text}</span>
         {schedule.zone && <div className="bst-zone">{schedule.zone}</div>}
       </td>
-      <td className="bst-enabled-cell">
+      <td className="tk-v1-table-cell-shrink">
         <TkSwitchControl
           label={`${t("backendScheduledTasks.col.enabled")}: ${name}`}
           checked={task.enabled}
@@ -92,7 +92,7 @@ const TaskRow = observer(function TaskRow({
           onChange={(enabled) => void controller.setEnabled(taskId, enabled)}
         />
       </td>
-      <td>
+      <td className="tk-v1-table-cell-shrink">
         <div className="bst-last-run">
           {task.running ? (
             <TkBadge tone="info">{t("backendScheduledTasks.running")}</TkBadge>
@@ -113,7 +113,7 @@ const TaskRow = observer(function TaskRow({
           )}
         </div>
       </td>
-      <td>
+      <td className="tk-v1-table-cell-shrink">
         {task.nextRunAt ? (
           <span title={formatLocalizedDateTime(task.nextRunAt, i18n.language)}>
             {formatLocalizedRelativeTime(new Date(task.nextRunAt).getTime(), now, i18n.language)}
@@ -122,7 +122,7 @@ const TaskRow = observer(function TaskRow({
           <span className="text-muted">—</span>
         )}
       </td>
-      <td>
+      <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
         <div className="bst-row-actions">
           <TkButton
             variant="ghost"
@@ -162,10 +162,12 @@ export const TaskTable = observer(function TaskTable(props: TaskTableProps) {
             <tr>
               <th>{t("backendScheduledTasks.col.name")}</th>
               <th>{t("backendScheduledTasks.col.schedule")}</th>
-              <th>{t("backendScheduledTasks.col.enabled")}</th>
-              <th>{t("backendScheduledTasks.col.lastRun")}</th>
-              <th>{t("backendScheduledTasks.col.nextRun")}</th>
-              <th>{t("backendScheduledTasks.col.actions")}</th>
+              <th className="tk-v1-table-cell-shrink">{t("backendScheduledTasks.col.enabled")}</th>
+              <th className="tk-v1-table-cell-shrink">{t("backendScheduledTasks.col.lastRun")}</th>
+              <th className="tk-v1-table-cell-shrink">{t("backendScheduledTasks.col.nextRun")}</th>
+              <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
+                {t("backendScheduledTasks.col.actions")}
+              </th>
             </tr>
           </thead>
           <tbody>

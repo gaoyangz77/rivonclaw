@@ -4,11 +4,13 @@ import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { affiliateBusinessDeveloperSearchTerms } from "../../../components/ecommerce/AffiliateBusinessDeveloperSelect.js";
-import { Select } from "../../../components/inputs/Select.js";
 import { useToast } from "../../../components/Toast.js";
 import {
+  TkChoiceSelect,
   TkConfirmDialog as ConfirmDialog,
+  TkField,
   TkTableFrame,
+  TkToolbar,
 } from "../../../components/design-system/index.js";
 import { REMOVE_AFFILIATE_CREATOR_PROTECTION_MUTATION } from "../../../api/shops-queries.js";
 import { formatLocalizedDate } from "../../../lib/format-datetime.js";
@@ -108,15 +110,20 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
                 })}
               </span>
             </div>
-            <div className="affiliate-protection-directory-filters">
-              <input
+            <TkToolbar variant="open" className="affiliate-protection-directory-filters">
+              <TkField
+                type="search"
+                width="lg"
+                label={t("ecommerce.affiliateWorkspace.searchFilter")}
                 value={protectionSearch}
                 onChange={(event) => setProtectionSearch(event.target.value)}
                 placeholder={t("ecommerce.affiliateTeam.searchProtectedCreators", {
                   defaultValue: "Search username or OpenID",
                 })}
               />
-              <Select
+              <TkChoiceSelect
+                width="sm"
+                label={t("ecommerce.affiliateWorkspace.businessDeveloperFilter")}
                 value={protectionDeveloperId}
                 onChange={setProtectionDeveloperId}
                 searchable
@@ -135,7 +142,9 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
                   })),
                 ]}
               />
-              <Select
+              <TkChoiceSelect
+                width="sm"
+                label={t("ecommerce.affiliateWorkspace.statusFilter")}
                 value={protectionResolution}
                 onChange={(value) =>
                   setProtectionResolution(value as "" | GQL.AffiliateCreatorProtectionResolution)
@@ -156,7 +165,7 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
                   },
                 ]}
               />
-            </div>
+            </TkToolbar>
           </div>
           <div className="affiliate-protection-directory-counts">
             {(protectionData?.businessDeveloperCounts ?? []).map((entry) => (
@@ -190,7 +199,7 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
                       defaultValue: "Updated",
                     })}
                   </th>
-                  <th>
+                  <th className="tk-v1-table-cell-end">
                     <span className="sr-only">
                       {t("common.actions", { defaultValue: "Actions" })}
                     </span>
@@ -269,7 +278,7 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
                       <td className="affiliate-protection-directory-date">
                         {formatLocalizedDate(protection.updatedAt, i18n.language)}
                       </td>
-                      <td className="affiliate-protection-directory-action-cell">
+                      <td className="tk-v1-table-cell-end">
                         <button
                           className="btn btn-secondary btn-sm affiliate-protection-directory-action"
                           type="button"

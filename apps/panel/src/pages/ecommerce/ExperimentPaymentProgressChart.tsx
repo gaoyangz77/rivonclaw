@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
+import { TkLoadingState } from "../../components/design-system/index.js";
 import { formatLocalizedDateTime } from "../../lib/format-datetime.js";
 import {
   Area,
@@ -378,7 +379,7 @@ export function ExperimentPaymentProgressChart({
     setSelectionEnd(null);
   }
 
-  if (loading && !curve) return <div className="cs-experiments-loading">{t("common.loading")}</div>;
+  if (loading && !curve) return <TkLoadingState label={t("common.loading")} />;
   if (failed)
     return (
       <div className="cs-experiment-curve-empty error">

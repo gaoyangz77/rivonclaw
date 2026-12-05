@@ -51,24 +51,6 @@
   opacity: 1;
 }
 
-.cs-experiments-toolbar {
-  margin-bottom: 0;
-  padding: 12px;
-}
-
-.cs-experiments-toolbar > * {
-  margin-top: 0 !important;
-}
-.cs-experiments-toolbar .cs-performance-filter:first-child {
-  width: min(320px, 48vw);
-}
-.cs-experiments-toolbar .cs-performance-filter:nth-child(2) {
-  width: min(280px, 42vw);
-}
-.cs-experiments-toolbar .cs-experiments-filter-select {
-  width: 100%;
-  min-width: 0;
-}
 .cs-experiments-freshness {
   display: flex;
   min-width: max-content;
@@ -625,13 +607,6 @@
   border-top: 1px solid var(--tk-v1-border-subtle);
 }
 .cs-experiments-chart-empty,
-.cs-experiments-loading {
-  display: grid;
-  min-height: 220px;
-  place-items: center;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
 .cs-experiment-maturity-empty {
   display: grid;
   min-height: 220px;
@@ -1039,19 +1014,11 @@
 .cs-experiment-comparison-table td {
   padding: 12px 11px;
   border-bottom: 1px solid var(--tk-v1-border-subtle);
-  text-align: right;
-}
-.cs-experiment-comparison-table th:first-child,
-.cs-experiment-comparison-table td:first-child {
-  text-align: left;
 }
 .cs-experiment-comparison-table th {
   color: var(--tk-v1-fg-muted);
   font-size: 13px;
   letter-spacing: 0.05em;
-}
-.cs-experiment-comparison-table td {
-  font-variant-numeric: tabular-nums;
 }
 .cs-experiment-comparison-table td:first-child {
   display: grid;
@@ -1080,32 +1047,6 @@
   border-color: color-mix(in srgb, var(--tk-v1-success) 28%, var(--tk-v1-border-subtle));
   color: var(--tk-v1-success);
 }
-.cs-experiments-error {
-  border-color: color-mix(in srgb, var(--tk-v1-danger) 35%, var(--tk-v1-border-subtle));
-  color: var(--tk-v1-danger);
-}
-.cs-experiments-empty {
-  display: grid;
-  min-height: 360px;
-  place-items: center;
-  align-content: center;
-  text-align: center;
-}
-.cs-experiments-empty-mark {
-  color: var(--experiment-ink);
-  font: 300 54px var(--tk-v1-font-mono);
-  opacity: 0.32;
-}
-.cs-experiments-empty h3 {
-  margin: 4px 0;
-}
-.cs-experiments-empty p {
-  max-width: 420px;
-  margin: 0;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
 @media (max-width: 1050px) {
   .cs-experiments-freshness {
     margin-left: 0 !important;
@@ -1132,12 +1073,6 @@
   }
   .cs-experiments-toolbar {
     align-items: stretch;
-  }
-  .cs-experiments-toolbar .cs-performance-filter,
-  .cs-experiments-toolbar .cs-performance-filter:first-child,
-  .cs-experiments-toolbar .cs-performance-filter:nth-child(2) {
-    width: 100%;
-    min-width: 0;
   }
   .cs-experiments-freshness {
     width: calc(100% - 48px);

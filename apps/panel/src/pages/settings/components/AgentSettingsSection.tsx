@@ -25,6 +25,7 @@ export function AgentSettingsSection({
       variant="framed"
     >
       <TkChoiceSelect
+        width="md"
         label={t("settings.browser.mode")}
         value={browserMode}
         onChange={handleBrowserModeChange}

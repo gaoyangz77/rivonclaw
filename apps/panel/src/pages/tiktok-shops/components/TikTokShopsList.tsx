@@ -83,11 +83,11 @@ export function TikTokShopsList({
             <thead>
               <tr>
                 <th>{t("tiktokShops.tableHeaders.name")}</th>
-                <th>{t("tiktokShops.tableHeaders.region")}</th>
-                <th>{t("tiktokShops.tableHeaders.authStatus")}</th>
-                <th>{t("ecommerce.shopAi.customerService")}</th>
-                <th>{t("ecommerce.shopAi.affiliate")}</th>
-                <th className="text-right">{t("tiktokShops.tableHeaders.actions")}</th>
+                <th className="tk-v1-table-cell-shrink">{t("tiktokShops.tableHeaders.region")}</th>
+                <th className="tk-v1-table-cell-shrink">{t("tiktokShops.tableHeaders.authStatus")}</th>
+                <th className="tk-v1-table-cell-shrink">{t("ecommerce.shopAi.customerService")}</th>
+                <th className="tk-v1-table-cell-shrink">{t("ecommerce.shopAi.affiliate")}</th>
+                <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">{t("tiktokShops.tableHeaders.actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -101,20 +101,20 @@ export function TikTokShopsList({
                     <td>
                       <TkPrivate className="tk-v1-table-record-name">{shop.shopName}</TkPrivate>
                     </td>
-                    <td>{formatShopRegionLabel(shop.region, t)}</td>
-                    <td>
+                    <td className="tk-v1-table-cell-shrink">{formatShopRegionLabel(shop.region, t)}</td>
+                    <td className="tk-v1-table-cell-shrink">
                       <span className={getAuthStatusBadgeClass(shop.authStatus)}>
                         {t(`tiktokShops.authStatus_${shop.authStatus}`)}
                       </span>
                     </td>
-                    <td>{renderCsAccessBadge(shop)}</td>
-                    <td>
+                    <td className="tk-v1-table-cell-shrink">{renderCsAccessBadge(shop)}</td>
+                    <td className="tk-v1-table-cell-shrink">
                       <ShopAiStateBadge
                         kind="affiliate"
                         enabled={shop.services?.affiliateService?.enabled ?? false}
                       />
                     </td>
-                    <td className="text-right">
+                    <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
                       <div className="td-actions shop-table-actions">
                         {shop.authStatus === "TOKEN_EXPIRED" && (
                           <TkButton

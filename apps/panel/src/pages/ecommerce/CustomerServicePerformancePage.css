@@ -85,29 +85,23 @@
 }
 
 .cs-filter-control .custom-select,
-.cs-filter-control .cs-workspace-search,
-.cs-filter-control .input-full {
+.cs-filter-control .cs-workspace-search {
   min-width: 0;
   width: 100%;
 }
 
+/* The legacy shop Select keeps the toolbar's control height; the Design System controls already have it. */
 .cs-workspace-header-filters .custom-select-trigger,
-.cs-workspace-header-filters .input-full,
-.cs-workspace-header-filters .btn,
 .cs-conversation-filter-secondary .custom-select-trigger {
   height: var(--cs-filter-control-height);
   min-height: var(--cs-filter-control-height);
   padding-block: 0;
 }
 
-.cs-workspace-header-filters .btn {
-  justify-content: center;
-}
-
 .cs-workspace-search {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--tk-v1-space-2);
   min-width: 0;
 }
 
@@ -118,54 +112,25 @@
   min-width: 0;
 }
 
-.cs-search-input .input-full.has-clear {
-  padding-right: calc(var(--cs-filter-control-height) - var(--tk-v1-space-2));
+.cs-search-input > .tk-v1-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Room for the clear button that sits inside the box. */
+.cs-search-input > .has-clear .tk-v1-input {
+  padding-right: var(--tk-v1-control-default);
 }
 
 .cs-search-clear {
   position: absolute;
   top: 50%;
   right: var(--tk-v1-space-1);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--tk-v1-space-5);
-  height: var(--tk-v1-space-5);
-  padding: 0;
-  border: 0;
-  border-radius: var(--tk-v1-radius-full);
-  background: transparent;
-  color: var(--tk-v1-fg-muted);
-  line-height: 1;
-  cursor: pointer;
   transform: translateY(-50%);
 }
 
-.cs-search-clear:hover {
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-default);
-}
-
-.cs-workspace-search .btn {
+.cs-workspace-search > .tk-v1-button {
   flex: 0 0 auto;
-  min-width: 76px;
-}
-
-.cs-refresh-button {
-  width: var(--cs-filter-control-height);
-  min-width: var(--cs-filter-control-height);
-  padding-inline: 0;
-}
-
-.cs-refresh-button svg {
-  flex: 0 0 auto;
-}
-
-.cs-advanced-filter-toggle {
-  gap: 6px;
-  min-width: 112px;
-  padding-inline: 12px;
-  white-space: nowrap;
 }
 
 .cs-advanced-filter-toggle svg {
@@ -235,35 +200,10 @@
   box-shadow: var(--tk-v1-elevation-1);
 }
 
-.cs-performance-toolbar {
-  display: flex;
-  align-items: end;
-  justify-content: flex-start;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 16px;
-}
-
-.cs-performance-filter {
-  display: grid;
-  gap: 6px;
-  min-width: 160px;
-}
-
-.cs-performance-filter:first-child {
-  min-width: min(320px, 48vw);
-}
-
-.cs-performance-filter > span {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.3;
-}
-
 .cs-performance-kpis {
   display: grid;
-  grid-template-columns: repeat(5, minmax(132px, 1fr));
+  /* As many tiles per row as the tab has (4 or 5), so a short row leaves no empty slot. */
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
   gap: 12px;
 }
 
@@ -338,30 +278,10 @@
   display: grid;
   min-height: 240px;
   place-items: center;
-  border: 1px dashed var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-4);
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.cs-performance-error {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  border-color: color-mix(in srgb, var(--tk-v1-danger) 40%, var(--tk-v1-border-subtle));
-  color: var(--tk-v1-danger);
 }
 
 /* The table panels are padding="none": TkPanelHeader and the embedded
    TkTableFrame carry the inset, so the panel itself must stay flush. */
-
-.cs-performance-download {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
 
 .cs-performance-table-wrap {
   width: 100%;
@@ -383,13 +303,7 @@
 .cs-performance-table td {
   padding: 10px 14px;
   border-bottom: 1px solid var(--tk-v1-border-subtle);
-  text-align: right;
   white-space: nowrap;
-}
-
-.cs-performance-table th:first-child,
-.cs-performance-table td:first-child {
-  text-align: left;
 }
 
 .cs-performance-table th {
@@ -403,7 +317,6 @@
 
 .cs-performance-table td {
   color: var(--tk-v1-fg-default);
-  font-variant-numeric: tabular-nums;
 }
 
 .cs-performance-table tbody tr:hover {
@@ -417,10 +330,6 @@
 }
 
 @media (max-width: 900px) {
-  .cs-performance-toolbar {
-    justify-content: flex-start;
-  }
-
   .cs-performance-tabs {
     align-self: stretch;
     width: 100%;
@@ -434,15 +343,5 @@
   .cs-performance-kpis,
   .cs-performance-chart-grid {
     grid-template-columns: 1fr;
-  }
-
-  .cs-performance-filter,
-  .cs-performance-filter:first-child {
-    min-width: min(100%, 320px);
-  }
-
-  .cs-performance-download {
-    justify-content: center;
-    width: 100%;
   }
 }

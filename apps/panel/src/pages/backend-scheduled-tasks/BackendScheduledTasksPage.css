@@ -14,7 +14,6 @@
 }
 
 .bst-table th {
-  text-align: left;
   white-space: nowrap;
 }
 
@@ -25,10 +24,6 @@
 
 .bst-table tbody tr:last-child td {
   border-bottom: none;
-}
-
-.bst-enabled-cell {
-  text-align: center;
 }
 
 .bst-name {
@@ -88,11 +83,6 @@
 }
 
 /* Form */
-
-.bst-message {
-  min-height: 140px;
-  line-height: 1.55;
-}
 
 .bst-form-row {
   display: grid;

@@ -26,6 +26,12 @@
     box-shadow var(--tk-v1-fast);
 }
 
+/* Above the chat composer (about 117px from the window's bottom edge at every width), so the
+   send button in its bottom-right corner stays uncovered. */
+.onboarding-assistant-fab-raised {
+  bottom: calc(var(--tk-v1-space-12) * 2 + var(--tk-v1-space-8));
+}
+
 .onboarding-assistant-fab:hover {
   border-color: var(--tk-v1-accent);
   background: var(--tk-v1-bg-subtle);

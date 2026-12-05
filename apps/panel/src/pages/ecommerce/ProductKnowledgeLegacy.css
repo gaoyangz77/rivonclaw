@@ -27,31 +27,6 @@
   background: var(--tk-v1-bg-surface);
 }
 
-.product-knowledge-catalog-search {
-  display: grid;
-  grid-template-columns: minmax(220px, 440px) auto;
-  gap: 8px;
-}
-
-.product-knowledge-catalog-search input {
-  width: 100%;
-}
-
-.product-knowledge-catalog-search button {
-  padding: 0 14px;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-text-secondary);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.product-knowledge-catalog-search button:hover {
-  border-color: var(--brand-tint-25);
-  color: var(--color-primary);
-}
-
 .product-knowledge-catalog-controls {
   display: flex;
   align-items: center;
@@ -64,35 +39,8 @@
   white-space: nowrap;
 }
 
-.product-knowledge-status-switch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3px;
-  padding: 3px;
-  border: 1px solid var(--color-border-light);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-}
-
-.product-knowledge-status-switch button {
-  min-height: 30px;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-}
-
-.product-knowledge-status-switch button.active {
-  background: var(--brand-tint-10);
-  color: var(--color-primary);
-  font-weight: 600;
-  box-shadow: var(--tk-v1-elevation-surface);
-}
-
-.product-knowledge-status-switch {
-  min-width: 180px;
-}
-
+/* Row geometry, header and hover come from TkTableFrame / TkInteractiveTableRow;
+   column widths from the design-system column helpers. */
 .product-knowledge-table-shell {
   overflow-x: auto;
 }
@@ -100,69 +48,6 @@
 .product-knowledge-table {
   width: 100%;
   min-width: 760px;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
-
-.product-knowledge-table th,
-.product-knowledge-table td {
-  padding: 17px 16px;
-  border-bottom: 1px solid var(--color-border-light);
-  text-align: left;
-  vertical-align: middle;
-}
-
-.product-knowledge-table th {
-  padding-block: 12px;
-  background: var(--color-bg-alt);
-  color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.product-knowledge-table th:first-child,
-.product-knowledge-table td:first-child {
-  width: 36%;
-  padding-left: 22px;
-}
-
-.product-knowledge-table th:nth-child(2),
-.product-knowledge-table td:nth-child(2) {
-  width: 12%;
-}
-
-.product-knowledge-table th:nth-child(3),
-.product-knowledge-table td:nth-child(3) {
-  width: 19%;
-}
-
-.product-knowledge-table th:nth-child(4),
-.product-knowledge-table td:nth-child(4) {
-  width: 13%;
-}
-
-.product-knowledge-table th:last-child,
-.product-knowledge-table td:last-child {
-  width: 20%;
-  padding-right: 22px;
-}
-
-.product-knowledge-table tbody tr {
-  outline: none;
-  cursor: pointer;
-  transition:
-    background-color 120ms ease,
-    box-shadow 120ms ease;
-}
-
-.product-knowledge-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.product-knowledge-table tbody tr:hover,
-.product-knowledge-table tbody tr:focus-visible {
-  background: var(--brand-tint-10);
-  box-shadow: inset 3px 0 0 var(--color-primary);
 }
 
 .product-knowledge-table-name,
@@ -386,6 +271,7 @@
 }
 
 .product-knowledge-name-field input {
+  flex: 1 1 auto;
   min-width: 0;
   padding: 5px 7px;
   border: 0;
@@ -1112,11 +998,6 @@
 }
 
 @media (max-width: 1100px) {
-  .product-knowledge-table th:first-child,
-  .product-knowledge-table td:first-child {
-    width: 34%;
-  }
-
   .product-knowledge-discovery-form {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -1132,10 +1013,6 @@
   .product-knowledge-catalog-toolbar {
     align-items: stretch;
     flex-direction: column;
-  }
-
-  .product-knowledge-catalog-search {
-    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .product-knowledge-catalog-controls {
@@ -1209,21 +1086,9 @@
     padding: 14px;
   }
 
-  .product-knowledge-catalog-search {
-    grid-template-columns: 1fr;
-  }
-
-  .product-knowledge-catalog-search button {
-    min-height: 36px;
-  }
-
   .product-knowledge-catalog-controls {
     align-items: stretch;
     flex-direction: column;
-  }
-
-  .product-knowledge-status-switch {
-    width: 100%;
   }
 
   .product-knowledge-bindings {

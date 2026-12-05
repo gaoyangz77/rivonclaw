@@ -50,12 +50,15 @@
   color: var(--tk-v1-fg-muted);
 }
 
+/* A key-value row: the label takes a fixed column and the value starts right
+   beside it, so the two stay together however wide the drawer is. */
 .shop-info-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  gap: 12px;
+  justify-items: start;
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
+  gap: var(--tk-v1-space-3);
   transition: background-color var(--tk-v1-fast);
 }
 
@@ -82,7 +85,7 @@
   word-break: break-word;
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 6px;
 }

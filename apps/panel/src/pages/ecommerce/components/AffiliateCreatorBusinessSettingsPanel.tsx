@@ -319,6 +319,7 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
           description={t("ecommerce.affiliateTeam.creatorBusiness.description")}
           actions={
             <TkButton
+              size="sm"
               variant="primary"
               loading={saving}
               disabled={

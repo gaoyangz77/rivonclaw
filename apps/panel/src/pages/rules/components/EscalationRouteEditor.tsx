@@ -87,6 +87,7 @@ export const EscalationRouteEditor = observer(function EscalationRouteEditor({
     <TkFormStack gap="sm">
       <TkChoiceSelect
         label={t("tiktokShops.detail.escalationChannel")}
+        width="md"
         value={channel}
         onChange={(next) => onChange({ escalationChannelId: next, escalationRecipientId: "" })}
         options={channelOptions}
@@ -95,6 +96,7 @@ export const EscalationRouteEditor = observer(function EscalationRouteEditor({
       />
       <TkChoiceSelect
         label={t("tiktokShops.detail.escalationRecipient")}
+        width="md"
         value={recipient}
         onChange={(next) => onChange({ escalationChannelId: channel, escalationRecipientId: next })}
         options={recipientOptions}

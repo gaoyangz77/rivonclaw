@@ -1,6 +1,5 @@
 import { TkField } from "../../../components/design-system/index.js";
 import { pastedOrderSearch } from "../../../lib/order-search.js";
-import "./OrderSearchField.css";
 
 type Props = {
   label: string;
@@ -20,7 +19,7 @@ type Props = {
 export function OrderSearchField({ label, placeholder, error, draft, onDraftChange, onSearch }: Props) {
   return (
     <TkField
-      className="order-search-field"
+      width="md"
       type="search"
       inputMode="numeric"
       autoComplete="off"

@@ -38,19 +38,12 @@
   flex-wrap: wrap;
 }
 
-.backend-channels-meta,
-.backend-channels-note {
+.backend-channels-meta {
   color: var(--color-text-secondary);
 }
 
 .backend-channels-preview {
   overflow-wrap: anywhere;
-}
-
-.backend-channels-contacts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-2);
 }
 
 .backend-channels-contacts ul {
@@ -92,8 +85,4 @@
   align-items: flex-start;
   gap: var(--tk-v1-space-2);
   flex-wrap: wrap;
-}
-
-.backend-channels-assignee {
-  min-width: 12rem;
 }

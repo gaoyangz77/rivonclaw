@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
-import { TkBadge, TkButton, TkPanel } from "../../../components/design-system/index.js";
+import { TkBadge, TkButton, TkPanel, TkSection, TkText } from "../../../components/design-system/index.js";
 import { formatShortDateTime } from "../../../lib/format-datetime.js";
 import { connectionTone } from "../backend-channels-format.js";
 import { useBackendChannelsController, useBackendChannelsStore } from "../BackendChannelsProvider.js";
@@ -83,29 +83,37 @@ export const AccountCard = observer(function AccountCard({
       </div>
 
       {account.contactPolicy === "OPEN" && (
-        <p className="backend-channels-note" data-testid={`open-policy-${account.id}`}>
+        <TkText as="p" tone="secondary" data-testid={`open-policy-${account.id}`}>
           {t("backendChannels.contacts.openPolicy")}
-        </p>
+        </TkText>
       )}
 
       {pending.length > 0 && (
-        <section className="backend-channels-contacts" aria-label={t("backendChannels.contacts.pending")}>
-          <h4>{t("backendChannels.contacts.pending")}</h4>
-          {account.contactPolicy === "APPROVAL" && (
-            <p className="backend-channels-note">{t("backendChannels.contacts.pendingHint")}</p>
-          )}
+        <TkSection
+          className="backend-channels-contacts"
+          aria-label={t("backendChannels.contacts.pending")}
+          title={t("backendChannels.contacts.pending")}
+          description={
+            account.contactPolicy === "APPROVAL" ? t("backendChannels.contacts.pendingHint") : undefined
+          }
+        >
           <ul>
             {pending.map((peer) => (
               <PeerRow key={peer.id} peer={peer} permissions={permissions} />
             ))}
           </ul>
-        </section>
+        </TkSection>
       )}
 
-      <section className="backend-channels-contacts" aria-label={t("backendChannels.contacts.approvedTitle")}>
-        <h4>{t("backendChannels.contacts.approvedTitle")}</h4>
+      <TkSection
+        className="backend-channels-contacts"
+        aria-label={t("backendChannels.contacts.approvedTitle")}
+        title={t("backendChannels.contacts.approvedTitle")}
+      >
         {decided.length === 0 ? (
-          <p className="backend-channels-note">{t("backendChannels.contacts.empty")}</p>
+          <TkText as="p" tone="secondary">
+            {t("backendChannels.contacts.empty")}
+          </TkText>
         ) : (
           <ul>
             {decided.map((peer) => (
@@ -113,7 +121,7 @@ export const AccountCard = observer(function AccountCard({
             ))}
           </ul>
         )}
-      </section>
+      </TkSection>
     </TkPanel>
   );
 });

@@ -32,6 +32,7 @@ import { useToast } from "../../components/Toast.js";
 import {
   TkAlert,
   TkButton,
+  TkChoiceSelect,
   TkField,
   TkInfoTip,
   TkInteractiveTableRow,
@@ -2387,23 +2388,23 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         subtitle={t("ecommerce.affiliateCampaign.subtitle")}
         actions={
           <div className="affiliate-campaign-hero-actions">
-            <button
-              type="button"
-              className="btn btn-secondary"
+            <TkButton
+              variant="secondary"
+              leadingIcon={<RefreshIcon />}
               onClick={() =>
                 void Promise.all([campaignsQuery.refetch(), campaignPortfolioQuery.refetch()])
               }
             >
-              <RefreshIcon /> {t("common.refresh")}
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
+              {t("common.refresh")}
+            </TkButton>
+            <TkButton
+              variant="primary"
+              leadingIcon={<UserPlusIcon />}
               onClick={() => openCreate()}
               data-tutorial-id="affiliate-campaign-create"
             >
-              <UserPlusIcon /> {t("ecommerce.affiliateCampaign.create")}
-            </button>
+              {t("ecommerce.affiliateCampaign.create")}
+            </TkButton>
           </div>
         }
       />
@@ -2576,26 +2577,25 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
           />
           <TkTableFrame variant="embedded" className="affiliate-campaign-directory-table-wrap">
             <table className="affiliate-campaign-directory-table">
-              <colgroup>
-                <col className="affiliate-campaign-col-name" />
-                <col className="affiliate-campaign-col-shop" />
-                <col className="affiliate-campaign-col-status" />
-                <col className="affiliate-campaign-col-target" />
-                <col className="affiliate-campaign-col-boundary" />
-                <col className="affiliate-campaign-col-creator" />
-                <col className="affiliate-campaign-col-product" />
-                <col className="affiliate-campaign-col-open" />
-              </colgroup>
               <thead>
                 <tr>
                   <th>{t("ecommerce.affiliateCampaign.campaign")}</th>
                   <th>{t("ecommerce.affiliateCampaign.shopAndMarket")}</th>
-                  <th>{t("ecommerce.affiliateCampaign.statusLabel")}</th>
-                  <th>{t("ecommerce.affiliateCampaign.dailyTarget")}</th>
+                  <th className="tk-v1-table-cell-shrink">
+                    {t("ecommerce.affiliateCampaign.statusLabel")}
+                  </th>
+                  <th className="tk-v1-table-cell-numeric">
+                    {t("ecommerce.affiliateCampaign.dailyTarget")}
+                  </th>
                   <th>{t("ecommerce.affiliateCampaign.selectionBoundary")}</th>
-                  <th>{t("ecommerce.affiliateCampaign.createdByLabel")}</th>
+                  <th className="tk-v1-table-cell-shrink">
+                    {t("ecommerce.affiliateCampaign.createdByLabel")}
+                  </th>
                   <th>{t("ecommerce.affiliateCampaign.product")}</th>
-                  <th aria-label={t("ecommerce.affiliateCampaign.openDetail")} />
+                  <th
+                    className="tk-v1-table-cell-shrink tk-v1-table-cell-end"
+                    aria-label={t("ecommerce.affiliateCampaign.openDetail")}
+                  />
                 </tr>
               </thead>
               <tbody>
@@ -2655,14 +2655,14 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                           <small>{campaign.market}</small>
                         </div>
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         <span
                           className={`affiliate-campaign-status is-${campaign.status.toLowerCase()}`}
                         >
                           {campaignStatusLabel(campaign.status, t)}
                         </span>
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-numeric">
                         <strong>{formatNumber(campaign.dailyOutreachTarget)}</strong>
                         <small>{t("ecommerce.affiliateCampaign.messagesPerDayShort")}</small>
                       </td>
@@ -2672,7 +2672,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                         </strong>
                         <small>{campaignRuleSummary(campaign, t)}</small>
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         {campaignCreatorLabel(campaign, t)}
                       </td>
                       <td>
@@ -2685,7 +2685,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                           productIdLabel={t("ecommerce.affiliateCampaign.productIdLabel")}
                         />
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
                         <ChevronRightIcon />
                       </td>
                     </TkInteractiveTableRow>
@@ -3532,7 +3532,9 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                         <thead>
                           <tr>
                             <th>{t("ecommerce.affiliateCampaign.creator")}</th>
-                            <th>{t("ecommerce.affiliateCampaign.followers")}</th>
+                            <th className="tk-v1-table-cell-numeric">
+                              {t("ecommerce.affiliateCampaign.followers")}
+                            </th>
                             <th>{t("ecommerce.affiliateCampaign.outreachStatus")}</th>
                             <th>{t("ecommerce.affiliateCampaign.sentAt")}</th>
                             <th>{t("ecommerce.affiliateCampaign.creatorResponse")}</th>
@@ -3818,45 +3820,44 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
               <section className="affiliate-campaign-wizard-fields">
                 {/* The name comes after the products: a new Campaign's default name is rendered
                     from the shop and lead product, and a name typed before them stops it. */}
-                <label>
-                  <span>{t("ecommerce.affiliateCampaign.shop")}</span>
-                  <Select
-                    value={form.shopId}
-                    onChange={(shopId) => {
-                      // Only a new Campaign whose email the seller has not typed
-                      // follows the shop; an edit keeps its stored address.
-                      const defaultSellerContactEmail =
-                        !editingCampaignId && !sellerContactEmailEdited
-                          ? latestShopSellerContactEmail(campaignPortfolio, shopId)
-                          : null;
-                      setForm((current) => ({
-                        ...current,
-                        shopId,
-                        ...(defaultSellerContactEmail === null
-                          ? {}
-                          : { sellerContactEmail: defaultSellerContactEmail }),
-                        productId: "",
-                        refreshProductSnapshot: false,
-                        messageProductName: "",
-                        ageRanges: [],
-                        audienceGender: "",
-                        audienceGenderMinimum: "",
-                        gmvRanges: [],
-                        unitsSoldRanges: [],
-                        languages: [],
-                        creatorLevels: [],
-                        categoryPros: [],
-                      }));
-                      setProductPreviews({});
-                      setPendingProductResolution(null);
-                    }}
-                    options={shopOptions}
-                    searchable
-                    disabled={Boolean(editingCampaignId)}
-                    searchPlaceholder={t("ecommerce.affiliateCampaign.searchShop")}
-                    placeholder={t("ecommerce.affiliateCampaign.selectShop")}
-                  />
-                </label>
+                <TkChoiceSelect
+                  label={t("ecommerce.affiliateCampaign.shop")}
+                  width="md"
+                  value={form.shopId}
+                  onChange={(shopId) => {
+                    // Only a new Campaign whose email the seller has not typed
+                    // follows the shop; an edit keeps its stored address.
+                    const defaultSellerContactEmail =
+                      !editingCampaignId && !sellerContactEmailEdited
+                        ? latestShopSellerContactEmail(campaignPortfolio, shopId)
+                        : null;
+                    setForm((current) => ({
+                      ...current,
+                      shopId,
+                      ...(defaultSellerContactEmail === null
+                        ? {}
+                        : { sellerContactEmail: defaultSellerContactEmail }),
+                      productId: "",
+                      refreshProductSnapshot: false,
+                      messageProductName: "",
+                      ageRanges: [],
+                      audienceGender: "",
+                      audienceGenderMinimum: "",
+                      gmvRanges: [],
+                      unitsSoldRanges: [],
+                      languages: [],
+                      creatorLevels: [],
+                      categoryPros: [],
+                    }));
+                    setProductPreviews({});
+                    setPendingProductResolution(null);
+                  }}
+                  options={shopOptions}
+                  searchable
+                  disabled={Boolean(editingCampaignId)}
+                  searchPlaceholder={t("ecommerce.affiliateCampaign.searchShop")}
+                  placeholder={t("ecommerce.affiliateCampaign.selectShop")}
+                />
                 <div className="affiliate-campaign-offer">
                   <span>{t("ecommerce.affiliateCampaign.offerTitle")}</span>
                   {!editingCampaignId && form.shopId && shopProducts.length > 0 && (
@@ -4026,9 +4027,9 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   })}
                   {/* Not gated on the shop: adding a row is just making space
                       to type an id. Only resolving one needs a shop. */}
-                  <button type="button" className="btn btn-secondary" onClick={addProduct}>
+                  <TkButton variant="secondary" onClick={addProduct}>
                     {t("ecommerce.affiliateCampaign.addProduct")}
-                  </button>
+                  </TkButton>
                   <small>{t("ecommerce.affiliateCampaign.offerHint")}</small>
                 </div>
                 {pendingProductResolution && productPreview && (
@@ -4045,20 +4046,18 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                       </small>
                     </div>
                     <div>
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
+                      <TkButton
+                        variant="secondary"
                         onClick={() => setPendingProductResolution(null)}
                       >
                         {t("common.cancel")}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-primary"
+                      </TkButton>
+                      <TkButton
+                        variant="primary"
                         onClick={() => applyProductResolution(pendingProductResolution)}
                       >
                         {t("ecommerce.affiliateCampaign.useLatestProduct")}
-                      </button>
+                      </TkButton>
                     </div>
                   </div>
                 )}
@@ -5288,7 +5287,7 @@ function CampaignCreatorStateRow({
           </div>
         </button>
       </td>
-      <td className="affiliate-campaign-follower-count">
+      <td className="affiliate-campaign-follower-count tk-v1-table-cell-numeric">
         {followerCount == null ? (
           <span aria-hidden="true">—</span>
         ) : (

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
-import { Select } from "./Select.js";
+import { Select, type SelectProps } from "./Select.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { staffRunProfileChoices } from "../../lib/run-profile-selection.js";
 
@@ -11,6 +11,9 @@ interface RunProfileSelectorProps {
   onChange: (runProfileId: string) => void;
   /** Optional CSS class for the wrapper */
   className?: string;
+  /** Passed to `Select`: match the controls beside it (e.g. `compact` next to a small button). */
+  size?: SelectProps["size"];
+  variant?: SelectProps["variant"];
 }
 
 /**
@@ -24,6 +27,8 @@ export const RunProfileSelector = observer(function RunProfileSelector({
   value,
   onChange,
   className,
+  size,
+  variant,
 }: RunProfileSelectorProps) {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
@@ -54,6 +59,8 @@ export const RunProfileSelector = observer(function RunProfileSelector({
       options={options}
       placeholder={t("runProfileSelector.placeholder")}
       className={className}
+      size={size}
+      variant={variant}
     />
   );
 });

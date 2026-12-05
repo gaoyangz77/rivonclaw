@@ -1,7 +1,7 @@
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { ModuleIcon, RefreshIcon, UserIcon, UserPlusIcon } from "../../components/icons.js";
-import { TkTabs } from "../../components/design-system/index.js";
+import { TkButton, TkTabs } from "../../components/design-system/index.js";
 import { useWorkspaceViewParam } from "../../lib/workspace-tab-context.js";
 import { AffiliateDeveloperDialogs } from "./components/AffiliateDeveloperDialogs.js";
 import { AffiliateDeveloperDetailModal } from "./components/AffiliateDeveloperDetailModal.js";
@@ -37,33 +37,32 @@ export const AffiliateTeamPage = observer(function AffiliateTeamPage() {
         subtitle={t("ecommerce.affiliateTeam.subtitle")}
         actions={
           <div className="affiliate-team-header-actions">
-            <button
-              className="btn btn-secondary"
-              type="button"
+            <TkButton
+              variant="secondary"
+              leadingIcon={<RefreshIcon />}
               onClick={roster.refresh}
               disabled={roster.loading}
             >
-              <RefreshIcon /> {t("common.refresh")}
-            </button>
+              {t("common.refresh")}
+            </TkButton>
             {pageTab === "bd" && (
-              <button
-                className="btn btn-secondary"
-                type="button"
+              <TkButton
+                variant="secondary"
                 onClick={() => roster.proxyPool.setShowProxyPool(true)}
               >
                 {t("ecommerce.affiliateWorkspace.whatsapp.proxyPoolButton", {
                   defaultValue: "Proxy pool",
                 })}
-              </button>
+              </TkButton>
             )}
             {pageTab === "bd" && (
-              <button
-                className="btn btn-primary"
-                type="button"
+              <TkButton
+                variant="primary"
+                leadingIcon={<UserPlusIcon />}
                 onClick={roster.beginCreateDeveloper}
               >
-                <UserPlusIcon /> {t("ecommerce.affiliateTeam.addDeveloper")}
-              </button>
+                {t("ecommerce.affiliateTeam.addDeveloper")}
+              </TkButton>
             )}
           </div>
         }

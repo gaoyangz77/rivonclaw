@@ -111,7 +111,7 @@ const AfterSaleRow = observer(function AfterSaleRow({
   const key = request.key;
   return (
     <TkInteractiveTableRow onActivate={() => onOpen(key)}>
-      <td>
+      <td className="tk-v1-table-cell-shrink">
         <TkBadge tone={request.kind === "CANCELLATION" ? "neutral" : "info"}>
           {afterSaleKindLabel(t, request.kind)}
         </TkBadge>
@@ -151,7 +151,7 @@ const AfterSaleRow = observer(function AfterSaleRow({
           skuLabel={t("ecommerce.afterSale.detail.lineSellerSku")}
         />
       </td>
-      <td className="after-sale-amount">
+      <td className="tk-v1-table-cell-numeric">
         {formatOrderMoney(request.refundTotal, request.currency, i18n.language)}
       </td>
       <td>
@@ -161,7 +161,7 @@ const AfterSaleRow = observer(function AfterSaleRow({
         ) : null}
       </td>
       <td>{afterSaleSellerActionLabel(t, request.sellerNextAction)}</td>
-      <td>
+      <td className="tk-v1-table-cell-end">
         <AfterSaleRowActions
           request={request}
           deciding={decidingKey === key}
@@ -173,6 +173,13 @@ const AfterSaleRow = observer(function AfterSaleRow({
     </TkInteractiveTableRow>
   );
 });
+
+/** Column helpers (README 6.6): the kind badge takes only its room, the refund compares, actions trail. */
+const AFTER_SALE_COLUMN_CLASS: Partial<Record<string, string>> = {
+  kind: "tk-v1-table-cell-shrink",
+  refund: "tk-v1-table-cell-numeric",
+  actions: "tk-v1-table-cell-end",
+};
 
 export const AfterSaleTable = observer(function AfterSaleTable() {
   const { t } = useTranslation();
@@ -255,7 +262,7 @@ export const AfterSaleTable = observer(function AfterSaleTable() {
                 {headers.map((header) => (
                   <th
                     key={header}
-                    className={header === "refund" ? "after-sale-amount" : undefined}
+                    className={AFTER_SALE_COLUMN_CLASS[header]}
                   >
                     {t(`ecommerce.afterSale.columns.${header}`)}
                   </th>

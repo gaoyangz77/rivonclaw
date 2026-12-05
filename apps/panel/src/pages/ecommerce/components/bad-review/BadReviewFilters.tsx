@@ -41,7 +41,7 @@ export const BadReviewFilters = observer(function BadReviewFilters() {
   const selectedShopIds = badReview.allShops ? shops.map((shop) => shop.id) : [...badReview.shopIds];
 
   return (
-    <TkToolbar className="bad-review-filters" data-tutorial-id="bad-review-filters">
+    <TkToolbar data-tutorial-id="bad-review-filters">
       <OrderSearchField
         label={t(`${PREFIX}.orderSearch`)}
         placeholder={t(`${PREFIX}.orderSearchPlaceholder`)}
@@ -126,12 +126,14 @@ export const BadReviewFilters = observer(function BadReviewFilters() {
       />
       <TkField
         type="date"
+        width="sm"
         label={t(`${PREFIX}.reviewFrom`)}
         value={badReview.reviewFrom}
         onChange={(event) => badReview.setReviewFrom(event.target.value)}
       />
       <TkField
         type="date"
+        width="sm"
         label={t(`${PREFIX}.reviewTo`)}
         value={badReview.reviewTo}
         onChange={(event) => badReview.setReviewTo(event.target.value)}

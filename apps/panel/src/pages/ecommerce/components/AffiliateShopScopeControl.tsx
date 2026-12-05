@@ -83,6 +83,7 @@ export function AffiliateShopScopeControl({
     <div className="affiliate-scope-controls">
       {showRegion && (
         <TkChoiceSelect
+          width="sm"
           label={t("ecommerce.affiliateAnalytics.region")}
           value={regionValue}
           options={options}

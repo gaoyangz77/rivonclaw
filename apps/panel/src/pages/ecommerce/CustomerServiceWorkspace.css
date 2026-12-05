@@ -73,8 +73,7 @@
   border-bottom: 0;
 }
 
-.cs-conversation-categories .form-error {
-  margin: 0;
+.cs-conversation-categories > .tk-v1-alert {
   align-self: center;
 }
 
@@ -106,6 +105,15 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+/* A list error or empty list keeps the rows' inset instead of touching the column edge. */
+.cs-conversation-list-scroll > .tk-v1-alert {
+  margin: var(--tk-v1-space-3);
+}
+
+.cs-conversation-list-scroll > .tk-v1-empty-state {
+  margin-inline: var(--tk-v1-space-4);
 }
 
 .cs-conversation-row {
@@ -333,7 +341,8 @@
 
 .cs-conversation-summary {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* The buyer's name keeps room to be read; the tools wrap onto a second line before they cover it. */
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, max-content);
   gap: 8px 12px;
   align-items: start;
   min-width: 0;
@@ -475,25 +484,12 @@
   transform: translateX(13px);
 }
 
-.cs-run-ai-button {
-  width: 100%;
-  min-height: 30px;
-  padding: 5px 12px;
-  box-shadow: none;
-}
-
 .cs-conversation-more {
   position: relative;
 }
 
 .cs-conversation-order-trigger {
   anchor-name: --cs-conversation-order-trigger;
-  display: inline-flex;
-  min-width: 76px;
-  min-height: 30px;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
 }
 
 .cs-conversation-order-trigger.active {
@@ -1044,11 +1040,6 @@
   font-size: 13px;
 }
 
-.cs-conversation-more-trigger {
-  min-width: 70px;
-  min-height: 30px;
-}
-
 .cs-conversation-more-trigger.active {
   border-color: color-mix(in srgb, var(--tk-v1-accent) 40%, var(--tk-v1-border-default));
   background: color-mix(in srgb, var(--tk-v1-accent) 6%, var(--tk-v1-bg-surface));
@@ -1117,16 +1108,6 @@
   white-space: nowrap;
 }
 
-.cs-clear-escalations-button {
-  min-height: 30px;
-  white-space: nowrap;
-}
-
-.cs-end-session-button {
-  min-height: 30px;
-  white-space: nowrap;
-}
-
 .cs-end-session-action {
   display: inline-flex;
 }
@@ -1137,10 +1118,6 @@
   text-align: left;
 }
 
-.cs-summary-button {
-  min-height: 30px;
-  white-space: nowrap;
-}
 
 .cs-dismiss-escalation-action {
   display: inline-flex;
@@ -1167,6 +1144,8 @@
 }
 
 .cs-conversation-popover-footer {
+  display: flex;
+  justify-content: flex-end;
   padding-top: 8px;
   margin-top: 8px;
   border-top: 1px solid var(--tk-v1-border-subtle);
@@ -1181,6 +1160,17 @@
   border-radius: 6px;
   background: var(--tk-v1-bg-surface);
   overflow: hidden;
+}
+
+.cs-message-panel > .tk-v1-alert {
+  flex: 0 0 auto;
+  margin: var(--tk-v1-space-3) var(--tk-v1-space-3) 0;
+}
+
+/* No messages yet, or loading: centred in the room above the reply box. */
+.cs-message-panel > :is(.tk-v1-empty-state, .tk-v1-loading-state) {
+  align-self: center;
+  margin-block: auto;
 }
 
 .cs-dismiss-escalation-modal {
@@ -2009,13 +1999,10 @@
   text-underline-offset: 2px;
 }
 
+/* Nothing selected: the empty state sits in the middle of the whole detail pane. */
 .cs-conversation-detail-empty {
-  display: grid;
-  min-height: 320px;
-  place-items: center;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  text-align: center;
+  grid-row: 1 / -1;
+  place-self: center;
 }
 
 .cs-escalation-search .btn {
@@ -2113,6 +2100,12 @@
   border-color: var(--tk-v1-accent);
   color: var(--tk-v1-accent);
   background: var(--tk-v1-bg-surface);
+}
+
+/* The label never breaks one character per line; the id gives way with an ellipsis instead. */
+.cs-meta-copy > span {
+  flex: none;
+  white-space: nowrap;
 }
 
 .cs-meta-copy code {

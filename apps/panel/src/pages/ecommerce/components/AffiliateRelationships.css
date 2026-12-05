@@ -3921,10 +3921,6 @@
     width: 100%;
   }
 
-  .cs-refresh-button {
-    width: 100%;
-  }
-
   .cs-conversation-shell {
     display: flex;
     flex-direction: column;

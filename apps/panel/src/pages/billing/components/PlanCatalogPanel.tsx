@@ -162,10 +162,10 @@ export const PlanCatalogPanel = observer(function PlanCatalogPanel({
                 <tr>
                   <th>{t("copilotPlan.catalog.columns.plan")}</th>
                   <th>{t("copilotPlan.catalog.columns.featureGroup")}</th>
-                  <th>{t("copilotPlan.catalog.columns.credits")}</th>
-                  <th>{t("copilotPlan.catalog.columns.price")}</th>
-                  <th>{t("copilotPlan.catalog.columns.subAccounts")}</th>
-                  <th>{t("copilotPlan.catalog.columns.action")}</th>
+                  <th className="tk-v1-table-cell-numeric">{t("copilotPlan.catalog.columns.credits")}</th>
+                  <th className="tk-v1-table-cell-numeric">{t("copilotPlan.catalog.columns.price")}</th>
+                  <th className="tk-v1-table-cell-numeric">{t("copilotPlan.catalog.columns.subAccounts")}</th>
+                  <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">{t("copilotPlan.catalog.columns.action")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -175,14 +175,14 @@ export const PlanCatalogPanel = observer(function PlanCatalogPanel({
                       <strong>{t(`copilotPlan.plans.${row.planId}`)}</strong>
                     </td>
                     <td>{t(`copilotPlan.featureGroups.${row.featureGroup}`)}</td>
-                    <td>{formatCredits(row.monthlyCredits, locale)}</td>
-                    <td>{price(row)}</td>
-                    <td>
+                    <td className="tk-v1-table-cell-numeric">{formatCredits(row.monthlyCredits, locale)}</td>
+                    <td className="tk-v1-table-cell-numeric">{price(row)}</td>
+                    <td className="tk-v1-table-cell-numeric">
                       {row.subAccountLimit === 0
                         ? t("copilotPlan.catalog.noSubAccounts")
                         : row.subAccountLimit}
                     </td>
-                    <td>{actionCell(row)}</td>
+                    <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">{actionCell(row)}</td>
                   </TkPlanRow>
                 ))}
               </tbody>

@@ -93,17 +93,17 @@ export const WmsAccountTable = observer(function WmsAccountTable({
           <TkEmptyState title={t("ecommerce.inventory.noWmsAccounts")} />
         ) : (
           <TkTableFrame className="table-scroll-wrap wms-table-wrap">
-            <table className="shop-table wms-account-table">
+            <table className="wms-account-table">
               <thead>
                 <tr>
-                  <th />
+                  <th className="tk-v1-table-cell-shrink" />
                   <th>{t("ecommerce.inventory.label")}</th>
                   <th>{t("ecommerce.inventory.provider")}</th>
-                  <th>{t("ecommerce.inventory.currency")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.inventory.currency")}</th>
                   <th>{t("ecommerce.inventory.endpoint")}</th>
-                  <th>{t("ecommerce.inventory.syncedWarehouses")}</th>
-                  <th>{t("ecommerce.inventory.lastSyncedAt")}</th>
-                  <th className="text-right">{t("ecommerce.table.headers.actions")}</th>
+                  <th className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric">{t("ecommerce.inventory.syncedWarehouses")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.inventory.lastSyncedAt")}</th>
+                  <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">{t("ecommerce.table.headers.actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -119,7 +119,7 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                   return (
                     <Fragment key={account.id}>
                       <tr>
-                        <td className="wms-expand-cell">
+                        <td className="tk-v1-table-cell-shrink wms-expand-cell">
                           <button
                             className={`wms-expand-btn${expanded ? " wms-expand-btn-open" : ""}`}
                             onClick={() => inventory.toggleWmsAccountExpanded(account.id)}
@@ -147,13 +147,17 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                             defaultValue: account.provider,
                           })}
                         </td>
-                        <td>{currencyLabel(t, account.declaredValueCurrency)}</td>
-                        <td className="td-meta wms-endpoint-cell">{account.endpoint}</td>
-                        <td>{accountWarehouses.length}</td>
-                        <td className="td-date">
+                        <td className="tk-v1-table-cell-shrink">{currencyLabel(t, account.declaredValueCurrency)}</td>
+                        <td className="td-meta">
+                          <span className="tk-v1-table-truncate" title={account.endpoint}>
+                            {account.endpoint}
+                          </span>
+                        </td>
+                        <td className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric">{accountWarehouses.length}</td>
+                        <td className="tk-v1-table-cell-shrink td-date">
                           {formatLocalizedDateTime(account.lastSyncedAt, i18n.language)}
                         </td>
-                        <td className="text-right">
+                        <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
                           <div className="td-actions shop-table-actions wms-account-actions">
                             <button
                               className="btn btn-secondary btn-sm"

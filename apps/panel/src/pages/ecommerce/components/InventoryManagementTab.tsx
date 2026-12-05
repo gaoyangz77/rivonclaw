@@ -3,6 +3,7 @@ import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import {
   TkAlert,
+  TkButton,
   TkEmptyState,
   TkLoadingState,
   TkTabs,
@@ -106,16 +107,16 @@ export const InventoryManagementTab = observer(function InventoryManagementTab({
           <div className="drawer-section-label">{t("ecommerce.inventory.shopWarehouses")}</div>
           <div className="form-hint">{t("ecommerce.inventory.shopWarehousesHint")}</div>
         </div>
-        <button
-          className="btn btn-secondary btn-sm"
+        <TkButton
+          size="sm"
+          leadingIcon={<RefreshIcon className={inventory.isShopSyncing(shop.id) ? "spin" : ""} />}
           onClick={() => inventory.syncShopWarehouses(shop.id).catch(() => {})}
           disabled={inventory.isShopSyncing(shop.id)}
         >
-          <RefreshIcon className={inventory.isShopSyncing(shop.id) ? "spin" : ""} />
           {inventory.isShopSyncing(shop.id)
             ? t("common.loading")
             : t("ecommerce.inventory.syncShopWarehouses")}
-        </button>
+        </TkButton>
       </div>
 
       {inventory.shopInventoryError && (
@@ -128,15 +129,16 @@ export const InventoryManagementTab = observer(function InventoryManagementTab({
         <TkEmptyState
           title={t("ecommerce.inventory.noShopWarehouses")}
           action={
-            <button
-              className="btn btn-primary btn-sm"
+            <TkButton
+              variant="primary"
+              size="sm"
               onClick={() => inventory.syncShopWarehouses(shop.id).catch(() => {})}
               disabled={inventory.isShopSyncing(shop.id)}
             >
               {inventory.isShopSyncing(shop.id)
                 ? t("common.loading")
                 : t("ecommerce.inventory.syncShopWarehouses")}
-            </button>
+            </TkButton>
           }
         />
       ) : (
@@ -168,7 +170,7 @@ export const InventoryManagementTab = observer(function InventoryManagementTab({
                 : t("ecommerce.inventory.noThirdPartyShopWarehouses")}
             </div>
           ) : (
-            <>
+            <div className="inventory-mapping-grid">
               <div className="inventory-mapping-header">
                 <span>{t("ecommerce.inventory.shopWarehouseColumn")}</span>
                 <span>{t("ecommerce.inventory.warehouseStatusColumn")}</span>
@@ -249,8 +251,8 @@ export const InventoryManagementTab = observer(function InventoryManagementTab({
                           searchable
                           className="input-full"
                         />
-                        <button
-                          className="btn btn-secondary btn-sm"
+                        <TkButton
+                          size="sm"
                           onClick={() =>
                             inventory
                               .writeShopWarehouseMapping(shop.id, shopWarehouse.id, null)
@@ -259,13 +261,13 @@ export const InventoryManagementTab = observer(function InventoryManagementTab({
                           disabled={saving || !shopWarehouse.warehouseId}
                         >
                           {saving ? t("common.loading") : t("ecommerce.inventory.clearMapping")}
-                        </button>
+                        </TkButton>
                       </div>
                     )}
                   </div>
                 );
               })}
-            </>
+            </div>
           )}
         </div>
       )}

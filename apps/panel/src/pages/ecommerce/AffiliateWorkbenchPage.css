@@ -29,31 +29,10 @@
   background: var(--tk-v1-bg-subtle);
 }
 
-.tk-v1-workbench .affiliate-agent-workspace-controls .affiliate-attention-toolbar {
-  max-width: none;
-}
-
-.tk-v1-workbench .affiliate-agent-workspace-controls .affiliate-attention-toolbar-compact {
-  grid-template-columns: minmax(168px, 210px) minmax(168px, 210px) minmax(280px, 1fr);
-}
-
-/* Hand-offs have no type filter: the search takes the column the type filter leaves. */
-.tk-v1-workbench .affiliate-agent-workspace-controls .affiliate-attention-toolbar-escalations {
-  grid-template-columns: minmax(168px, 210px) minmax(280px, 1fr);
-}
-
-.tk-v1-workbench .affiliate-attention-toolbar {
-  gap: var(--tk-v1-space-2);
-}
-
-/*
- * The toolbar is a fixed-column grid whose templates differ per tab and per
- * breakpoint. The time range takes a row of its own instead of a column, so it
- * keeps the same geometry under every one of them — and so the custom date
- * inputs have room to appear without reflowing the filters above.
- */
-.affiliate-attention-toolbar > .affiliate-workbench-time-filter {
-  grid-column: 1 / -1;
+/* The AI-work filters take the row; the refresh action trails them. Each filter is as wide as what
+   it holds (TkChoiceSelect / TkField width), and the band wraps on narrow windows. */
+.tk-v1-workbench .affiliate-agent-workspace-filters {
+  flex: 1 1 auto;
 }
 
 .tk-v1-workbench .tk-v1-field {
@@ -208,7 +187,8 @@
   table-layout: fixed;
 }
 
-/* Reserve readable identity/status cells; Creator performance uses the remaining width. */
+/* Fixed widths for the short columns; the Creator, product and performance columns share the rest,
+   so a wide window gives the names room instead of spreading four numbers apart. */
 .tk-v1-workbench
   :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
   .affiliate-workbench-col-time {
@@ -218,20 +198,16 @@
 
 .tk-v1-workbench
   :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
-  .affiliate-workbench-col-creator {
-  width: 148px;
-}
-
-.tk-v1-workbench
-  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
   .affiliate-workbench-col-tags {
-  width: 100px;
+  /* Room for the sample rung pill ("agreed to send a sample") without clipping it. */
+  width: 124px;
 }
 
 .tk-v1-workbench
   :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
   .affiliate-workbench-col-shop {
-  width: 80px;
+  /* A shop name of one or two words ("Brightloom US") without an ellipsis. */
+  width: 112px;
 }
 
 .tk-v1-workbench .affiliate-workbench-table-samples-open .affiliate-workbench-col-support {
@@ -260,10 +236,6 @@
 
 .tk-v1-workbench .affiliate-workbench-table-messages .affiliate-workbench-col-time {
   width: 100px;
-}
-
-.tk-v1-workbench .affiliate-workbench-table-messages .affiliate-workbench-col-creator {
-  width: 190px;
 }
 
 .tk-v1-workbench .affiliate-workbench-table-messages .affiliate-workbench-col-tags {
@@ -487,17 +459,9 @@
   .affiliate-page-shell.tk-v1-workbench .affiliate-workbench-panel-head {
     align-items: stretch;
   }
-
-  .tk-v1-workbench .affiliate-agent-workspace-controls .affiliate-attention-toolbar-compact {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 620px) {
-  .tk-v1-workbench .affiliate-agent-workspace-controls .affiliate-attention-toolbar-compact {
-    grid-template-columns: 1fr;
-  }
-
   .tk-v1-workbench .affiliate-escalation-pagination,
   .tk-v1-workbench .affiliate-escalation-pagination-summary,
   .tk-v1-workbench .affiliate-proposal-pagination,
@@ -634,23 +598,6 @@
 
 .affiliate-escalation-actions {
   justify-content: flex-end;
-}
-
-/* Platform collaborations have two filters before the search, so the search takes the third column. */
-.affiliate-attention-toolbar.affiliate-attention-toolbar-history {
-  grid-template-columns: minmax(150px, 180px) minmax(150px, 180px) minmax(240px, 1fr);
-}
-
-@media (max-width: 900px) {
-  .affiliate-attention-toolbar.affiliate-attention-toolbar-history {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 620px) {
-  .affiliate-attention-toolbar.affiliate-attention-toolbar-history {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* The platform collaborations tab's controls sit on their own row above the list, at the right as

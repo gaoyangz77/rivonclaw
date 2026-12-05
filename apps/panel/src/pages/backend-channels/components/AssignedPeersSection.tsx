@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
+import { TkSection, TkText } from "../../../components/design-system/index.js";
 import { useBackendChannelsStore } from "../BackendChannelsProvider.js";
 import { PeerRow } from "./PeerRow.js";
 
@@ -30,10 +31,16 @@ export const AssignedPeersSection = observer(function AssignedPeersSection() {
     }));
 
   return (
-    <section className="backend-channels-contacts" aria-label={t("backendChannels.assign.mine")} data-testid="assigned-to-me">
-      <h4>{t("backendChannels.assign.mine")}</h4>
+    <TkSection
+      className="backend-channels-contacts"
+      aria-label={t("backendChannels.assign.mine")}
+      data-testid="assigned-to-me"
+      title={t("backendChannels.assign.mine")}
+    >
       {peers.length === 0 ? (
-        <p className="backend-channels-note">{t("backendChannels.assign.mineEmpty")}</p>
+        <TkText as="p" tone="secondary">
+          {t("backendChannels.assign.mineEmpty")}
+        </TkText>
       ) : (
         <ul>
           {peers.map(({ accountName, ...peer }) => (
@@ -46,6 +53,6 @@ export const AssignedPeersSection = observer(function AssignedPeersSection() {
           ))}
         </ul>
       )}
-    </section>
+    </TkSection>
   );
 });

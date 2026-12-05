@@ -71,6 +71,7 @@ export const RunProfileEditor = observer(function RunProfileEditor({ shopId, onC
         {errorKey && <TkAlert tone="danger">{t(errorKey)}</TkAlert>}
         <TkChoiceSelect
           label={t("ecommerce.shopDrawer.aiCS.runProfileLabel")}
+          width="md"
           value={draft}
           onChange={setDraft}
           options={options}

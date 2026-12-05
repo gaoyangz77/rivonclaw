@@ -9,11 +9,6 @@
   min-width: 240px;
 }
 
-.crons-filter-field {
-  flex: 0 1 168px;
-  min-width: 144px;
-}
-
 /* Header operational state */
 .crons-header-status {
   display: inline-flex;

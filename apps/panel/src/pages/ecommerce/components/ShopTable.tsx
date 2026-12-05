@@ -178,12 +178,12 @@ export const ShopTable = observer(function ShopTable({
                     </span>
                   </th>
                   <th className="shop-table-col-alias">{t("ecommerce.table.headers.alias")}</th>
-                  <th>{t("ecommerce.table.headers.platform")}</th>
-                  <th>{t("ecommerce.table.headers.region")}</th>
-                  <th>{t("ecommerce.table.headers.authStatus")}</th>
-                  <th>{t("ecommerce.shopAi.customerService")}</th>
-                  <th>{t("ecommerce.shopAi.affiliate")}</th>
-                  <th className="text-right">{t("ecommerce.table.headers.actions")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.table.headers.platform")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.table.headers.region")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.table.headers.authStatus")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.shopAi.customerService")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.shopAi.affiliate")}</th>
+                  <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">{t("ecommerce.table.headers.actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -255,12 +255,12 @@ export const ShopTable = observer(function ShopTable({
                             </div>
                           </td>
                           <td className="shop-table-col-alias">-</td>
-                          <td>
+                          <td className="tk-v1-table-cell-shrink">
                             {t(`ecommerce.platform.${headerShop.platform}`, {
                               defaultValue: headerShop.platform,
                             })}
                           </td>
-                          <td>
+                          <td className="tk-v1-table-cell-shrink">
                             {(() => {
                               const regions = shopCollectionRegions(group.shops)
                                 .map((region) => formatShopRegionLabel(region, t))
@@ -272,7 +272,7 @@ export const ShopTable = observer(function ShopTable({
                               );
                             })()}
                           </td>
-                          <td>
+                          <td className="tk-v1-table-cell-shrink">
                             <TkBadge
                               tone={getAggregateStatusBadgeTone(
                                 authorizedShopCount,
@@ -283,7 +283,7 @@ export const ShopTable = observer(function ShopTable({
                               {t("tiktokShops.authStatus_AUTHORIZED")}
                             </TkBadge>
                           </td>
-                          <td>
+                          <td className="tk-v1-table-cell-shrink">
                             <TkBadge
                               tone={getAggregateStatusBadgeTone(
                                 enabledCustomerServiceCount,
@@ -294,7 +294,7 @@ export const ShopTable = observer(function ShopTable({
                               {t("ecommerce.shopAi.on")}
                             </TkBadge>
                           </td>
-                          <td>
+                          <td className="tk-v1-table-cell-shrink">
                             <TkBadge
                               tone={getAggregateStatusBadgeTone(
                                 enabledAffiliateCount,
@@ -305,7 +305,7 @@ export const ShopTable = observer(function ShopTable({
                               {t("ecommerce.shopAi.on")}
                             </TkBadge>
                           </td>
-                          <td />
+                          <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end" />
                         </tr>
                       )}
                       {(!isCollection || isExpanded) &&
@@ -353,27 +353,27 @@ export const ShopTable = observer(function ShopTable({
                                   }}
                                 />
                               </td>
-                              <td>
+                              <td className="tk-v1-table-cell-shrink">
                                 {t(`ecommerce.platform.${shop.platform}`, {
                                   defaultValue: shop.platform,
                                 })}
                               </td>
-                              <td>{formatShopRegionLabel(shop.region, t)}</td>
-                              <td>
+                              <td className="tk-v1-table-cell-shrink">{formatShopRegionLabel(shop.region, t)}</td>
+                              <td className="tk-v1-table-cell-shrink">
                                 <TkBadge tone={getAuthStatusBadgeTone(shop.authStatus)}>
                                   {t(`tiktokShops.authStatus_${shop.authStatus}`)}
                                 </TkBadge>
                               </td>
-                              <td>
+                              <td className="tk-v1-table-cell-shrink">
                                 <BalanceBadge shop={shop} />
                               </td>
-                              <td>
+                              <td className="tk-v1-table-cell-shrink">
                                 <ShopAiStateBadge
                                   kind="affiliate"
                                   enabled={shop.services?.affiliateService?.enabled ?? false}
                                 />
                               </td>
-                              <td className="text-right">
+                              <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
                                 <div className="td-actions shop-table-actions">
                                   {shop.authStatus === "TOKEN_EXPIRED" && (
                                     <TkButton

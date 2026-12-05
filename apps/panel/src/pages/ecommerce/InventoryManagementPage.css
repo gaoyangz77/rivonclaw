@@ -55,17 +55,6 @@
   min-width: 100%;
 }
 
-.wms-account-table th:first-child,
-.wms-account-table td:first-child {
-  width: 36px;
-}
-
-.wms-account-table th:last-child,
-.wms-account-table td:last-child {
-  width: auto;
-  min-width: max-content;
-}
-
 .wms-account-actions {
   display: grid;
   grid-template-columns: max-content max-content;
@@ -205,10 +194,6 @@
   gap: 12px;
 }
 
-.wms-expand-cell {
-  text-align: center;
-}
-
 .wms-expand-btn {
   display: inline-flex;
   align-items: center;
@@ -245,13 +230,6 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.wms-endpoint-cell {
-  max-width: min(32vw, 360px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .wms-expanded-row td {
@@ -360,11 +338,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.inventory-goods-select-cell {
-  width: 40px;
-  text-align: center;
-}
-
 .inventory-goods-good-cell {
   min-width: 230px;
   max-width: min(32vw, 340px);
@@ -377,13 +350,6 @@
 
 .inventory-goods-measurements-cell {
   max-width: 18ch;
-  font-variant-numeric: tabular-nums;
-}
-
-.inventory-goods-value-cell {
-  width: 1%;
-  max-width: 10ch;
-  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
@@ -628,11 +594,19 @@
   overflow: visible;
 }
 
+/* Header and rows share one column grid (subgrid), so the status and the
+   system-warehouse columns line up however long a shop warehouse name is. */
+.inventory-mapping-grid {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) max-content minmax(240px, 1fr);
+  column-gap: var(--tk-v1-space-4);
+}
+
 .inventory-mapping-header,
 .inventory-mapping-row {
   display: grid;
-  grid-template-columns: minmax(220px, max-content) max-content minmax(320px, 1fr);
-  column-gap: 18px;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
 }
 
@@ -667,10 +641,6 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-}
-
-.inventory-mapping-row-readonly {
-  grid-template-columns: minmax(220px, max-content) max-content minmax(320px, 1fr);
 }
 
 .inventory-tab-empty {
@@ -802,8 +772,8 @@
 
 .inventory-mapping-control {
   display: grid;
-  grid-template-columns: minmax(300px, 1fr) 76px;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--tk-v1-space-2);
   align-items: center;
 }
 
@@ -830,8 +800,7 @@
     flex-direction: column;
   }
 
-  .inventory-mapping-header,
-  .inventory-mapping-row {
+  .inventory-mapping-grid {
     grid-template-columns: 1fr;
   }
 
@@ -877,9 +846,11 @@
   gap: 12px;
 }
 
+/* A badge value keeps its own width instead of stretching across the field. */
 .shop-detail-field {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 2px;
 }
 

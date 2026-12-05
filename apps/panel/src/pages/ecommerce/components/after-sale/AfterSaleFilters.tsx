@@ -59,7 +59,7 @@ export const AfterSaleFilters = observer(function AfterSaleFilters() {
   ];
 
   return (
-    <TkToolbar className="after-sale-filters" data-tutorial-id="after-sale-filters">
+    <TkToolbar data-tutorial-id="after-sale-filters">
       <div className="tk-v1-field">
         <span className="tk-v1-label">{t("ecommerce.afterSale.viewLabel")}</span>
         <TkSegmented
@@ -124,6 +124,7 @@ export const AfterSaleFilters = observer(function AfterSaleFilters() {
           />
           <TkField
             type="date"
+            width="sm"
             label={t("ecommerce.afterSale.filters.createdFrom")}
             value={afterSale.windowFrom}
             max={afterSale.windowTo || undefined}
@@ -132,6 +133,7 @@ export const AfterSaleFilters = observer(function AfterSaleFilters() {
           />
           <TkField
             type="date"
+            width="sm"
             label={t("ecommerce.afterSale.filters.createdTo")}
             value={afterSale.windowTo}
             min={afterSale.windowFrom || undefined}

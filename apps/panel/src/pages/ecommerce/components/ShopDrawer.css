@@ -3,7 +3,7 @@
 /* ── Drawer ── */
 
 .drawer-panel.modal-content {
-  width: min(1200px, 88vw);
+  width: min(1040px, 88vw);
   height: min(960px, 88vh);
   min-width: 0;
   max-height: 88vh;
@@ -106,14 +106,15 @@
   background: var(--tk-v1-bg-canvas);
 }
 
+/* The tab bar is as wide as its tabs and starts beside the shop identity. */
 .drawer-tab-bar-header {
+  justify-self: start;
   min-width: 0;
+  max-width: 100%;
   margin-bottom: 0;
 }
 
 .drawer-tab-bar-header .tk-v1-tab {
-  flex: 1;
-  justify-content: center;
   white-space: nowrap;
 }
 
@@ -214,7 +215,7 @@
 
 @media (max-width: 1040px) {
   .drawer-panel {
-    width: min(1120px, calc(100vw - 40px));
+    width: min(1040px, calc(100vw - 40px));
     height: min(820px, calc(100vh - 40px));
   }
 

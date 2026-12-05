@@ -141,13 +141,22 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
 
   const hideFloatingTrigger =
     suppressFloating || currentPath === "/onboarding" || onboarding.assistantDismissed;
+  // The chat page ends in a message composer whose send button sits in the bottom-right corner;
+  // there the trigger rides above the composer instead of over it.
+  const raiseFloatingTrigger = currentPath === "/";
 
   return (
     <>
       {!assistantUi.open && !hideFloatingTrigger && (
         <button
           type="button"
-          className={`onboarding-assistant-fab${allDone ? " onboarding-assistant-fab-done" : ""}`}
+          className={[
+            "onboarding-assistant-fab",
+            allDone && "onboarding-assistant-fab-done",
+            raiseFloatingTrigger && "onboarding-assistant-fab-raised",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           data-testid="onboarding-assistant-fab"
           onClick={() => openOnboardingAssistant(null)}
         >

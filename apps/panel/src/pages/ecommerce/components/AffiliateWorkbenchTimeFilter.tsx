@@ -53,21 +53,21 @@ export function AffiliateWorkbenchTimeFilter({ value, onChange, selection, class
           value: preset,
           label: t(PRESET_LABEL_KEY[preset]),
         }))}
-        className="affiliate-workbench-time-preset"
+        width="sm"
       />
       {custom ? (
         <>
           <TkField
             type="date"
             label={t("ecommerce.affiliateWorkspace.workbench.timeFrom")}
-            className="affiliate-workbench-time-date"
+            width="sm"
             value={value.customStartDate}
             onChange={(event) => onChange({ ...value, customStartDate: event.target.value })}
           />
           <TkField
             type="date"
             label={t("ecommerce.affiliateWorkspace.workbench.timeTo")}
-            className="affiliate-workbench-time-date"
+            width="sm"
             value={value.customEndDate}
             onChange={(event) => onChange({ ...value, customEndDate: event.target.value })}
             hint={

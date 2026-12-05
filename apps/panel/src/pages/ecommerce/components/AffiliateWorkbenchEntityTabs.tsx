@@ -487,14 +487,14 @@ function AffiliateWorkbenchSampleList({
                 label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusSyncIssue"),
               },
             ]}
-            className="affiliate-workbench-filter-select"
+            width="sm"
           />
           <AffiliateProtectionFilter value={protection} onChange={setProtection} />
           <TkChoiceSelect
             value={selectedBusinessDeveloperId}
             onChange={onSelectBusinessDeveloper}
             options={businessDeveloperOptions}
-            className="affiliate-workbench-filter-select"
+            width="sm"
             label={t("ecommerce.affiliateWorkspace.businessDeveloperFilter")}
             searchable
             searchPlaceholder={t("ecommerce.affiliateWorkspace.businessDeveloperSearchPlaceholder")}
@@ -504,7 +504,7 @@ function AffiliateWorkbenchSampleList({
               value={sourceBusinessDeveloperId}
               onChange={setSourceBusinessDeveloperId}
               options={sourceBusinessDeveloperOptions}
-              className="affiliate-workbench-filter-select"
+              width="sm"
               label={t("ecommerce.affiliateWorkspace.workbench.sourceBusinessDeveloperFilter")}
               searchable
               searchPlaceholder={t(
@@ -596,7 +596,7 @@ function AffiliateWorkbenchSampleList({
                   label: t("ecommerce.affiliateWorkspace.workbench.sampleSortNewestFirst"),
                 },
               ]}
-              className="affiliate-workbench-filter-select"
+              width="sm"
             />
           </div>
         </TkToolbar>
@@ -687,7 +687,7 @@ function AffiliateWorkbenchSampleList({
                     <th>{t("ecommerce.affiliateWorkspace.workbench.colStatus")}</th>
                   </>
                 )}
-                <th>
+                <th className="tk-v1-table-cell-end">
                   <span className="sr-only">
                     {t("common.actions", { defaultValue: "Actions" })}
                   </span>
@@ -762,7 +762,7 @@ function AffiliateWorkbenchSampleList({
                             : "—"}
                         </div>
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-end">
                         <div className="affiliate-workbench-cell-actions">
                           {row.sampleApplication.sampleWorkStatus ===
                             GQL.SampleWorkStatus.RequestPendingReview && canOperate ? (
@@ -814,7 +814,7 @@ function AffiliateWorkbenchSampleList({
                           />
                         </div>
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-end">
                         <div className="affiliate-workbench-sample-actions">
                           <AffiliateSampleOrderCopyButton
                             orderId={row.sampleApplication.order?.platformOrderId}
@@ -1138,7 +1138,7 @@ function AffiliateWorkbenchMessageList({
             onChange={(value) =>
               setStatusFilter(value as GQL.AffiliateWorkbenchConversationStatusFilter)
             }
-            className="affiliate-workbench-filter-select"
+            width="sm"
             options={[
               {
                 value: GQL.AffiliateWorkbenchConversationStatusFilter.Pending,
@@ -1159,7 +1159,7 @@ function AffiliateWorkbenchMessageList({
             value={selectedBusinessDeveloperId}
             onChange={onSelectBusinessDeveloper}
             options={businessDeveloperOptions}
-            className="affiliate-workbench-filter-select"
+            width="sm"
             label={t("ecommerce.affiliateWorkspace.businessDeveloperFilter")}
             searchable
             searchPlaceholder={t("ecommerce.affiliateWorkspace.businessDeveloperSearchPlaceholder")}
@@ -1201,7 +1201,7 @@ function AffiliateWorkbenchMessageList({
                   label: t("ecommerce.affiliateWorkspace.workbench.messageSortNewestFirst"),
                 },
               ]}
-              className="affiliate-workbench-filter-select"
+              width="sm"
             />
           </div>
         </TkToolbar>
@@ -1253,7 +1253,7 @@ function AffiliateWorkbenchMessageList({
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colChannelSource")}</th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colBd")}</th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colStatus")}</th>
-                <th>
+                <th className="tk-v1-table-cell-end">
                   <span className="sr-only">
                     {t("common.actions", { defaultValue: "Actions" })}
                   </span>
@@ -1335,7 +1335,7 @@ function AffiliateWorkbenchMessageList({
                         />
                       </div>
                     </td>
-                    <td>
+                    <td className="tk-v1-table-cell-end">
                       <div className="affiliate-workbench-cell-chevron" aria-hidden="true">
                         ›
                       </div>

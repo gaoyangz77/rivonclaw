@@ -133,7 +133,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--tk-v1-space-3);
-  margin-bottom: var(--tk-v1-space-4);
 }
 
 .module-ads-health-top {

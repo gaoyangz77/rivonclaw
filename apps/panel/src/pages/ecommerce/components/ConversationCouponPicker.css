@@ -7,11 +7,6 @@
 
 .cs-conversation-coupon-trigger {
   anchor-name: --cs-conversation-coupon-trigger;
-  display: inline-flex;
-  min-height: 30px;
-  align-items: center;
-  justify-content: center;
-  gap: var(--tk-v1-space-2);
 }
 
 .cs-conversation-coupon-trigger.active {

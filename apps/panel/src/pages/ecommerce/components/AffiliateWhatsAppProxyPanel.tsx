@@ -2,9 +2,8 @@ import { useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { Select } from "../../../components/inputs/Select.js";
 import { useToast } from "../../../components/Toast.js";
-import { TkField } from "../../../components/design-system/index.js";
+import { TkChoiceSelect, TkField } from "../../../components/design-system/index.js";
 import {
   CREATE_WHATSAPP_PROXY_MUTATION,
   UPDATE_WHATSAPP_PROXY_MUTATION,
@@ -176,22 +175,18 @@ export function AffiliateWhatsAppProxyPanel({ onBack }: { onBack?: () => void })
         </div>
       </div>
       <div className="affiliate-whatsapp-proxy-form">
-        <label>
-          <span>
-            {t("ecommerce.affiliateWorkspace.whatsapp.protocol", { defaultValue: "Protocol" })}
-          </span>
-          <Select
-            value={proxyForm.protocol}
-            onChange={(value) =>
-              setProxyForm((prev) => ({ ...prev, protocol: value as GQL.ProxyProtocol }))
-            }
-            options={[
-              { value: GQL.ProxyProtocol.Socks5, label: "SOCKS5" },
-              { value: GQL.ProxyProtocol.Http, label: "HTTP" },
-            ]}
-            disabled={proxyBusy}
-          />
-        </label>
+        <TkChoiceSelect
+          label={t("ecommerce.affiliateWorkspace.whatsapp.protocol", { defaultValue: "Protocol" })}
+          value={proxyForm.protocol}
+          onChange={(value) =>
+            setProxyForm((prev) => ({ ...prev, protocol: value as GQL.ProxyProtocol }))
+          }
+          options={[
+            { value: GQL.ProxyProtocol.Socks5, label: "SOCKS5" },
+            { value: GQL.ProxyProtocol.Http, label: "HTTP" },
+          ]}
+          disabled={proxyBusy}
+        />
         <TkField
           label={t("ecommerce.affiliateWorkspace.whatsapp.host", { defaultValue: "Host" })}
           value={proxyForm.host}

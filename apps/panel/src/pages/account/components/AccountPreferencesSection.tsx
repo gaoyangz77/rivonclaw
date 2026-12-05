@@ -126,6 +126,7 @@ export const AccountPreferencesSection = observer(function AccountPreferencesSec
             ))}
           </TkSelect>
           <TkChoiceSelect
+            width="lg"
             label={t("accountPreferences.timeZoneLabel")}
             hint={t("accountPreferences.timeZoneHint")}
             value={shownTimeZone}

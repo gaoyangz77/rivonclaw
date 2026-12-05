@@ -12,6 +12,7 @@ import {
   TkPanelBody,
   TkSegmented,
   TkSelect,
+  TkTextArea,
 } from "../../../components/design-system/index.js";
 import { formatLocalizedTimeZoneLabel } from "../../../lib/format-datetime.js";
 import { useToolDisplayLabel } from "../../../lib/tool-display.js";
@@ -150,28 +151,22 @@ export const TaskFormModal = observer(function TaskFormModal({
           onChange={(event) => update("name", event.target.value)}
         />
         <TkField
+          width="lg"
           label={t(`${PREFIX}.form.description`)}
           value={draft.description}
           error={errorText(errors.description)}
           onChange={(event) => update("description", event.target.value)}
         />
 
-        <div className="tk-v1-field">
-          <label className="tk-v1-label" htmlFor="bst-message">
-            {t(`${PREFIX}.form.message`)}
-          </label>
-          <textarea
-            id="bst-message"
-            className="input-full textarea-resize-vertical bst-message"
-            rows={6}
-            value={draft.message}
-            aria-invalid={errors.message ? true : undefined}
-            onChange={(event) => update("message", event.target.value)}
-          />
-          <div className="tk-v1-field-support">
-            {errorText(errors.message) ?? t(`${PREFIX}.form.messageHint`)}
-          </div>
-        </div>
+        <TkTextArea
+          id="bst-message"
+          rows={6}
+          label={t(`${PREFIX}.form.message`)}
+          value={draft.message}
+          error={errorText(errors.message)}
+          hint={t(`${PREFIX}.form.messageHint`)}
+          onChange={(event) => update("message", event.target.value)}
+        />
 
         <div className="tk-v1-field">
           <span className="tk-v1-label">{t(`${PREFIX}.form.kind`)}</span>
@@ -236,7 +231,7 @@ export const TaskFormModal = observer(function TaskFormModal({
         )}
 
         <TkSelect
-          width="md"
+          width="lg"
           label={t(`${PREFIX}.form.timeZone`)}
           value={draft.timeZone}
           hint={errorText(errors.timeZone) ?? t(`${PREFIX}.form.timeZoneHint`)}

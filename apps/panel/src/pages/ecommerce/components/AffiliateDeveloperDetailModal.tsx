@@ -7,9 +7,13 @@ import {
   InfoIcon,
   UserIcon,
 } from "../../../components/icons.js";
-import { Select } from "../../../components/inputs/Select.js";
 import { LoadingSpinner } from "../../../components/LoadingSpinner.js";
-import { TkModal as Modal, TkTabs } from "../../../components/design-system/index.js";
+import {
+  TkButton,
+  TkChoiceSelect,
+  TkModal as Modal,
+  TkTabs,
+} from "../../../components/design-system/index.js";
 import { validDeveloperIntake, validDeveloperShopScope } from "../affiliate-developer-form.js";
 import type {
   DeveloperDetailTab,
@@ -259,33 +263,30 @@ export function AffiliateDeveloperDetailModal({ detail }: { detail: Roster["deta
                       </div>
                     </div>
                   </div>
-                  <div className="affiliate-bd-escalation-routing-fields">
-                    <label>
-                      <span>{t("ecommerce.affiliateWorkspace.escalations.routingChannel")}</span>
-                      <Select
-                        value={form.escalationChannelId}
-                        options={escalationChannelOptions}
-                        onChange={(value) =>
-                          setForm({
-                            ...form,
-                            escalationChannelId: value,
-                            escalationRecipientId: "",
-                          })
-                        }
-                      />
-                    </label>
-                    <label>
-                      <span>{t("ecommerce.affiliateWorkspace.escalations.routingRecipient")}</span>
-                      <Select
-                        value={form.escalationRecipientId}
-                        options={visibleEscalationRecipientOptions}
-                        onChange={(value) => setForm({ ...form, escalationRecipientId: value })}
-                        disabled={!form.escalationChannelId}
-                      />
-                    </label>
-                    <button
-                      className="btn btn-primary"
-                      type="button"
+                  <div className="tk-v1-form-action-row">
+                    <TkChoiceSelect
+                      label={t("ecommerce.affiliateWorkspace.escalations.routingChannel")}
+                      width="md"
+                      value={form.escalationChannelId}
+                      options={escalationChannelOptions}
+                      onChange={(value) =>
+                        setForm({
+                          ...form,
+                          escalationChannelId: value,
+                          escalationRecipientId: "",
+                        })
+                      }
+                    />
+                    <TkChoiceSelect
+                      label={t("ecommerce.affiliateWorkspace.escalations.routingRecipient")}
+                      width="md"
+                      value={form.escalationRecipientId}
+                      options={visibleEscalationRecipientOptions}
+                      onChange={(value) => setForm({ ...form, escalationRecipientId: value })}
+                      disabled={!form.escalationChannelId}
+                    />
+                    <TkButton
+                      variant="primary"
                       onClick={() => void saveDeveloper()}
                       disabled={
                         writeBusy ||
@@ -293,7 +294,7 @@ export function AffiliateDeveloperDetailModal({ detail }: { detail: Roster["deta
                       }
                     >
                       {writeBusy ? t("common.loading") : t("common.save")}
-                    </button>
+                    </TkButton>
                   </div>
                 </section>
                 <div className="affiliate-bd-contact-ledger">

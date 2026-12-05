@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import { TkChoiceSelect } from "../../../components/design-system/index.js";
-import "./AffiliateProtectionFilter.css";
 
 export function workbenchProtectionValue(value: string): boolean | null {
   return value === "PROTECTED" ? true : value === "UNPROTECTED" ? false : null;
@@ -16,7 +15,7 @@ export function AffiliateProtectionFilter({
   const { t } = useTranslation();
   return (
     <TkChoiceSelect
-      className="affiliate-protection-filter"
+      width="sm"
       label={t("ecommerce.affiliateWorkspace.workbench.protectionFilter")}
       value={value}
       onChange={onChange}

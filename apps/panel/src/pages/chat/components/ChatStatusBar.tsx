@@ -81,6 +81,7 @@ export const ChatStatusBar = observer(function ChatStatusBar({
         value={selectedRunProfileId}
         onChange={onRunProfileChange}
         className="chat-profile-select"
+        size="compact"
       />
       <TkButton
         size="sm"

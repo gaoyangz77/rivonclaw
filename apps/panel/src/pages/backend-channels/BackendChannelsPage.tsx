@@ -12,6 +12,7 @@ import {
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
+  TkText,
 } from "../../components/design-system/index.js";
 import { GQL } from "@rivonclaw/core";
 import { usePlanFeature } from "../../components/billing/usePlanAccess.js";
@@ -134,7 +135,9 @@ export const BackendChannelsPageView = observer(function BackendChannelsPageView
           />
           <TkPanelBody className="backend-channels-stack">
             {group.accountIds.length === 0 ? (
-              <p className="backend-channels-note">{t(`backendChannels.empty.${group.platform}`)}</p>
+              <TkText as="p" tone="secondary">
+                {t(`backendChannels.empty.${group.platform}`)}
+              </TkText>
             ) : (
               group.accountIds.map((id) => <AccountCard key={id} accountId={id} onDisconnect={setDisconnecting} />)
             )}
@@ -148,12 +151,12 @@ export const BackendChannelsPageView = observer(function BackendChannelsPageView
           </TkPanelBody>
         </TkPanel>
       )}
-      <p className="backend-channels-note">
+      <TkText as="p" tone="secondary">
         {t("backendChannels.chatsHint")}{" "}
         <TkButton size="sm" variant="ghost" onClick={openChats}>
           {t("backendChannels.openChats")}
         </TkButton>
-      </p>
+      </TkText>
 
       {connecting === "FEISHU" && <FeishuConnectModal onClose={() => setConnecting(null)} />}
       {connecting === "WECHAT" && <WechatConnectModal onClose={() => setConnecting(null)} />}

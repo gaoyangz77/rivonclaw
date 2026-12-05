@@ -134,8 +134,8 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
             <thead>
               <tr>
                 <th>{t("adsManagement.shopColumns.shop")}</th>
-                <th>{t("adsManagement.shopColumns.region")}</th>
-                <th>{t("adsManagement.shopColumns.coverage")}</th>
+                <th className="tk-v1-table-cell-shrink">{t("adsManagement.shopColumns.region")}</th>
+                <th className="tk-v1-table-cell-shrink">{t("adsManagement.shopColumns.coverage")}</th>
                 <th>{t("adsManagement.shopColumns.advertiser")}</th>
                 <th>{t("adsManagement.shopColumns.gmvMax")}</th>
               </tr>
@@ -181,12 +181,12 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                           </span>
                         </button>
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         <span className="tk-v1-table-truncate" title={regions}>
                           {regions || "-"}
                         </span>
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         <TkBadge tone={readinessBadgeTone(group.status)}>
                           {t(`adsManagement.shopAdsStatus.${group.status}`, {
                             defaultValue:
@@ -227,8 +227,8 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                               </TkPrivate>
                               <div className="td-muted td-code">{shop.platformShopId}</div>
                             </td>
-                            <td>{formatShopRegionLabel(shop.region, t)}</td>
-                            <td>
+                            <td className="tk-v1-table-cell-shrink">{formatShopRegionLabel(shop.region, t)}</td>
+                            <td className="tk-v1-table-cell-shrink">
                               <TkBadge tone={readinessBadgeTone(readiness.status)}>
                                 {t(`adsManagement.shopAdsStatus.${readiness.status}`)}
                               </TkBadge>
@@ -242,8 +242,10 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                                       readiness.exclusiveAuthorizedAdvertiserId;
                                     return (
                                       <div className="ads-coverage-account" key={access.id}>
-                                        <div className="tk-v1-table-record-name">
-                                          {advertiser?.advertiserName || access.advertiserId}
+                                        <div className="ads-coverage-account-name">
+                                          <span className="tk-v1-table-record-name">
+                                            {advertiser?.advertiserName || access.advertiserId}
+                                          </span>
                                           {isCurrentGmvMax ? (
                                             <TkBadge tone="success">
                                               {t("adsManagement.currentGmvMaxAccount")}

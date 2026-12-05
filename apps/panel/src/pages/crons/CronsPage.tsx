@@ -225,14 +225,14 @@ export function CronsPage() {
           onChange={(e) => handleSearch(e.target.value)}
         />
         <TkChoiceSelect
-          className="crons-filter-field"
+          width="md"
           label={t("crons.filterLabel")}
           value={enabledFilter}
           onChange={handleFilterChange}
           options={ENABLED_OPTIONS.map((o) => ({ ...o, label: t(`crons.filter${o.label}`) }))}
         />
         <TkChoiceSelect
-          className="crons-filter-field"
+          width="md"
           label={t("crons.sortLabel")}
           value={sortBy}
           onChange={handleSortChange}

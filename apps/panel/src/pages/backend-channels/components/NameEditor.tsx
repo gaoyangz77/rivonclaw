@@ -60,6 +60,7 @@ export function NameEditor({
       }}
     >
       <TkField
+        width="md"
         label={label}
         hideLabel
         value={draft}

@@ -1,8 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { InfoIcon } from "../../../components/icons.js";
-import { Select } from "../../../components/inputs/Select.js";
-import { TkField, TkSwitch, TkSwitchControl } from "../../../components/design-system/index.js";
+import {
+  TkButton,
+  TkChoiceSelect,
+  TkField,
+  TkSwitch,
+  TkSwitchControl,
+} from "../../../components/design-system/index.js";
 import { hostSupports } from "../../../host/index.js";
 import { useServiceExecutors } from "../hooks/useServiceExecutors.js";
 import { AffiliateBusinessDeveloperShopScopeEditor } from "./AffiliateBusinessDeveloperShopScopeEditor.js";
@@ -110,49 +115,39 @@ export function DeveloperEditor({
        */}
       <div className="affiliate-developer-editor-body">
         <div className="affiliate-developer-editor-column">
-          <label>
-            <span>{t("ecommerce.affiliateTeam.internalName")}</span>
-            <input
-              className="input"
-              value={form.displayName}
-              onChange={(event) => setForm({ ...form, displayName: event.target.value })}
-            />
-            <small className="form-hint">{t("ecommerce.affiliateTeam.internalNameHint")}</small>
-          </label>
-          <label>
-            <span>{t("ecommerce.affiliateTeam.creatorDisplayName")}</span>
-            <input
-              className="input"
-              value={form.creatorDisplayName}
-              onChange={(event) => setForm({ ...form, creatorDisplayName: event.target.value })}
-              placeholder={t("ecommerce.affiliateTeam.creatorDisplayNamePlaceholder")}
-            />
-            <small className="form-hint">
-              {t("ecommerce.affiliateTeam.creatorDisplayNameHint")}
-            </small>
-          </label>
-          <label>
-            <span>{t("ecommerce.affiliateTeam.workMode")}</span>
-            <Select
-              value={form.agentAssistanceMode}
-              onChange={(value) =>
-                setForm({
-                  ...form,
-                  agentAssistanceMode: value as GQL.AffiliateAgentAssistanceMode,
-                })
-              }
-              options={[
-                {
-                  value: GQL.AffiliateAgentAssistanceMode.AiAssisted,
-                  label: t("ecommerce.affiliateTeam.aiAssisted"),
-                },
-                {
-                  value: GQL.AffiliateAgentAssistanceMode.HumanOnly,
-                  label: t("ecommerce.affiliateTeam.humanOnly"),
-                },
-              ]}
-            />
-          </label>
+          <TkField
+            label={t("ecommerce.affiliateTeam.internalName")}
+            width="md"
+            value={form.displayName}
+            onChange={(event) => setForm({ ...form, displayName: event.target.value })}
+            hint={t("ecommerce.affiliateTeam.internalNameHint")}
+          />
+          <TkField
+            label={t("ecommerce.affiliateTeam.creatorDisplayName")}
+            width="md"
+            value={form.creatorDisplayName}
+            onChange={(event) => setForm({ ...form, creatorDisplayName: event.target.value })}
+            placeholder={t("ecommerce.affiliateTeam.creatorDisplayNamePlaceholder")}
+            hint={t("ecommerce.affiliateTeam.creatorDisplayNameHint")}
+          />
+          <TkChoiceSelect
+            label={t("ecommerce.affiliateTeam.workMode")}
+            width="md"
+            value={form.agentAssistanceMode}
+            onChange={(value) =>
+              setForm({ ...form, agentAssistanceMode: value as GQL.AffiliateAgentAssistanceMode })
+            }
+            options={[
+              {
+                value: GQL.AffiliateAgentAssistanceMode.AiAssisted,
+                label: t("ecommerce.affiliateTeam.aiAssisted"),
+              },
+              {
+                value: GQL.AffiliateAgentAssistanceMode.HumanOnly,
+                label: t("ecommerce.affiliateTeam.humanOnly"),
+              },
+            ]}
+          />
           <DeveloperDeviceBinding form={form} setForm={setForm} myDeviceId={myDeviceId} t={t} />
         </div>
         <div className="affiliate-developer-editor-column">
@@ -178,12 +173,11 @@ export function DeveloperEditor({
         </label>
       </div>
       <div className="affiliate-developer-editor-actions">
-        <button className="btn btn-secondary" type="button" onClick={onCancel}>
+        <TkButton variant="secondary" onClick={onCancel}>
           {t("common.cancel")}
-        </button>
-        <button
-          className="btn btn-primary"
-          type="button"
+        </TkButton>
+        <TkButton
+          variant="primary"
           onClick={onSave}
           disabled={
             saving ||
@@ -193,7 +187,7 @@ export function DeveloperEditor({
           }
         >
           {t("common.save")}
-        </button>
+        </TkButton>
       </div>
     </div>
   );
@@ -212,44 +206,40 @@ export function DeveloperProfileEditor({
 }) {
   return (
     <div className="affiliate-bd-inline-editor">
-      <label className="affiliate-bd-inline-name">
-        <span>{t("ecommerce.affiliateTeam.internalName")}</span>
-        <input
-          className="input"
-          value={form.displayName}
-          onChange={(event) => setForm({ ...form, displayName: event.target.value })}
-        />
-        <small className="form-hint">{t("ecommerce.affiliateTeam.internalNameHint")}</small>
-      </label>
-      <label>
-        <span>{t("ecommerce.affiliateTeam.creatorDisplayName")}</span>
-        <input
-          className="input"
-          value={form.creatorDisplayName}
-          onChange={(event) => setForm({ ...form, creatorDisplayName: event.target.value })}
-          placeholder={t("ecommerce.affiliateTeam.creatorDisplayNamePlaceholder")}
-        />
-        <small className="form-hint">{t("ecommerce.affiliateTeam.creatorDisplayNameHint")}</small>
-      </label>
-      <label>
-        <span>{t("ecommerce.affiliateTeam.workMode")}</span>
-        <Select
-          value={form.agentAssistanceMode}
-          onChange={(value) =>
-            setForm({ ...form, agentAssistanceMode: value as GQL.AffiliateAgentAssistanceMode })
-          }
-          options={[
-            {
-              value: GQL.AffiliateAgentAssistanceMode.AiAssisted,
-              label: t("ecommerce.affiliateTeam.aiAssisted"),
-            },
-            {
-              value: GQL.AffiliateAgentAssistanceMode.HumanOnly,
-              label: t("ecommerce.affiliateTeam.humanOnly"),
-            },
-          ]}
-        />
-      </label>
+      <TkField
+        className="affiliate-bd-inline-name"
+        label={t("ecommerce.affiliateTeam.internalName")}
+        width="md"
+        value={form.displayName}
+        onChange={(event) => setForm({ ...form, displayName: event.target.value })}
+        hint={t("ecommerce.affiliateTeam.internalNameHint")}
+      />
+      <TkField
+        label={t("ecommerce.affiliateTeam.creatorDisplayName")}
+        width="md"
+        value={form.creatorDisplayName}
+        onChange={(event) => setForm({ ...form, creatorDisplayName: event.target.value })}
+        placeholder={t("ecommerce.affiliateTeam.creatorDisplayNamePlaceholder")}
+        hint={t("ecommerce.affiliateTeam.creatorDisplayNameHint")}
+      />
+      <TkChoiceSelect
+        label={t("ecommerce.affiliateTeam.workMode")}
+        width="md"
+        value={form.agentAssistanceMode}
+        onChange={(value) =>
+          setForm({ ...form, agentAssistanceMode: value as GQL.AffiliateAgentAssistanceMode })
+        }
+        options={[
+          {
+            value: GQL.AffiliateAgentAssistanceMode.AiAssisted,
+            label: t("ecommerce.affiliateTeam.aiAssisted"),
+          },
+          {
+            value: GQL.AffiliateAgentAssistanceMode.HumanOnly,
+            label: t("ecommerce.affiliateTeam.humanOnly"),
+          },
+        ]}
+      />
       <DeveloperDeviceBinding form={form} setForm={setForm} myDeviceId={myDeviceId} t={t} />
       <DeveloperCreatorIntake form={form} setForm={setForm} />
       <AffiliateBusinessDeveloperShopScopeEditor

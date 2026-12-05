@@ -270,6 +270,11 @@
   background: var(--tk-v1-bg-surface);
 }
 
+/* The tab strip starts on the same inset as the tab panel below it, not on the modal edge. */
+.affiliate-relationship-work-modal .affiliate-collaboration-work-pane > .tk-v1-tabs {
+  padding-inline: var(--tk-v1-space-5);
+}
+
 .affiliate-relationship-work-modal .affiliate-collaboration-detail-tabs {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;

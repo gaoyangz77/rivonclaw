@@ -114,7 +114,7 @@ export const PerShopSection = observer(function PerShopSection({
                   <thead>
                     <tr>
                       <th>{t("shopSettings.exceptions.shop")}</th>
-                      <th>{t("shopSettings.perShop.market")}</th>
+                      <th className="tk-v1-table-cell-shrink">{t("shopSettings.perShop.market")}</th>
                       <th>{t("shopSettings.perShop.current")}</th>
                       <th className="tk-v1-table-cell-end">{t("shopSettings.exceptions.actions")}</th>
                     </tr>
@@ -129,7 +129,7 @@ export const PerShopSection = observer(function PerShopSection({
                               {label.text}
                             </TkPrivate>
                           </td>
-                          <td>{shop.region ?? ""}</td>
+                          <td className="tk-v1-table-cell-shrink">{shop.region ?? ""}</td>
                           <td>{describeCurrent(shop, t)}</td>
                           <td className="tk-v1-table-cell-end">
                             <TkButton size="sm" onClick={() => setChangingShopId(shop.id)}>

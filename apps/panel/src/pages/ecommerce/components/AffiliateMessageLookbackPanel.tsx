@@ -9,6 +9,7 @@ import { useToast } from "../../../components/Toast.js";
 import {
   TkButton,
   TkField,
+  TkFormStack,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
@@ -53,6 +54,7 @@ export const AffiliateMessageLookbackPanel = observer(function AffiliateMessageL
         description={t("ecommerce.affiliateTeam.messageLookback.description")}
         actions={
           <TkButton
+            size="sm"
             variant="primary"
             loading={saving}
             disabled={!valid || persistedDays == null || days === persistedDays}
@@ -63,22 +65,24 @@ export const AffiliateMessageLookbackPanel = observer(function AffiliateMessageL
         }
       />
       <TkPanelBody>
-        <TkField
-          type="number"
-          width="xs"
-          min={1}
-          max={90}
-          step={1}
-          label={t("ecommerce.affiliateTeam.messageLookback.days")}
-          hint={t("ecommerce.affiliateTeam.messageLookback.hint")}
-          error={!valid ? t("ecommerce.affiliateTeam.messageLookback.invalid") : undefined}
-          value={daysText}
-          disabled={saving || persistedDays == null}
-          onChange={(event) => setDaysDraft(event.target.value)}
-        />
-        <TkText as="p" tone="muted" size="supporting">
-          {t("ecommerce.affiliateTeam.messageLookback.existingProposals")}
-        </TkText>
+        <TkFormStack gap="sm">
+          <TkField
+            type="number"
+            width="sm"
+            min={1}
+            max={90}
+            step={1}
+            label={t("ecommerce.affiliateTeam.messageLookback.days")}
+            hint={t("ecommerce.affiliateTeam.messageLookback.hint")}
+            error={!valid ? t("ecommerce.affiliateTeam.messageLookback.invalid") : undefined}
+            value={daysText}
+            disabled={saving || persistedDays == null}
+            onChange={(event) => setDaysDraft(event.target.value)}
+          />
+          <TkText as="p" tone="muted" size="supporting">
+            {t("ecommerce.affiliateTeam.messageLookback.existingProposals")}
+          </TkText>
+        </TkFormStack>
       </TkPanelBody>
     </TkPanel>
   );

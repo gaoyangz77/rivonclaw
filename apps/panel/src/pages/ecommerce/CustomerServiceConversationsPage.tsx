@@ -16,6 +16,7 @@ import { useToast } from "../../components/Toast.js";
 import {
   CheckIcon,
   ChevronRightIcon,
+  CloseIcon,
   CopyIcon,
   InfoIcon,
   ModuleIcon,
@@ -66,7 +67,10 @@ import {
   EscalationStateBadge,
 } from "./components/CustomerServiceConversationRow.js";
 import {
+  TkAlert,
   TkButton,
+  TkEmptyState,
+  TkField,
   TkPageFrame,
   TkPageHeader,
   TkIconButton,
@@ -792,9 +796,10 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
       <div className="cs-filter-control cs-filter-control-search">
         <div className="cs-workspace-search">
           <div className="cs-search-input">
-            <input
-              aria-label={t("ecommerce.customerServiceWorkspace.filterSearch")}
-              className={`input-full${workspace.conversationSearch ? " has-clear" : ""}`}
+            <TkField
+              label={t("ecommerce.customerServiceWorkspace.filterSearch")}
+              hideLabel
+              className={workspace.conversationSearch ? "has-clear" : undefined}
               value={workspace.conversationSearchDraft}
               onChange={(event) => workspace.setConversationSearchDraft(event.target.value)}
               onPaste={(event) => {
@@ -816,56 +821,44 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
               placeholder={t("ecommerce.customerServiceWorkspace.conversationSearchPlaceholder")}
             />
             {workspace.conversationSearch ? (
-              <button
-                aria-label={t("ecommerce.customerServiceWorkspace.clearSearch")}
+              <TkIconButton
+                label={t("ecommerce.customerServiceWorkspace.clearSearch")}
+                variant="ghost"
+                size="sm"
                 className="cs-search-clear"
-                title={t("ecommerce.customerServiceWorkspace.clearSearch")}
-                type="button"
                 onClick={() => workspace.clearConversationSearch()}
               >
-                x
-              </button>
+                <CloseIcon aria-hidden="true" />
+              </TkIconButton>
             ) : null}
           </div>
-          <button
-            className="btn btn-secondary"
-            type="button"
-            onClick={() => workspace.applyConversationSearch()}
-          >
+          <TkButton onClick={() => workspace.applyConversationSearch()}>
             {t("ecommerce.customerServiceWorkspace.search")}
-          </button>
+          </TkButton>
         </div>
       </div>
       <div className="cs-conversation-filter-buttons">
-        <button
+        <TkButton
           aria-expanded={conversationAdvancedFiltersOpen}
-          className={`btn btn-secondary cs-advanced-filter-toggle${conversationAdvancedFiltersOpen ? " active" : ""}`}
-          type="button"
+          className={`cs-advanced-filter-toggle${conversationAdvancedFiltersOpen ? " active" : ""}`}
+          leadingIcon={<ChevronRightIcon aria-hidden="true" />}
           onClick={() => setConversationAdvancedFiltersOpen((value) => !value)}
         >
-          <ChevronRightIcon aria-hidden="true" />
           {conversationAdvancedFiltersOpen
             ? t("ecommerce.customerServiceWorkspace.hideAdvancedFilters")
             : t("ecommerce.customerServiceWorkspace.showAdvancedFilters")}
-        </button>
-        <button
-          aria-label={
+        </TkButton>
+        <TkIconButton
+          label={
             workspace.conversationsLoading
               ? t("common.loading")
               : t("ecommerce.customerServiceWorkspace.refresh")
           }
-          className="btn btn-secondary cs-refresh-button"
           disabled={workspace.conversationsLoading}
-          title={
-            workspace.conversationsLoading
-              ? t("common.loading")
-              : t("ecommerce.customerServiceWorkspace.refresh")
-          }
-          type="button"
           onClick={() => workspace.fetchConversations()}
         >
           <RefreshIcon aria-hidden="true" />
-        </button>
+        </TkIconButton>
       </div>
     </>
   );
@@ -971,9 +964,9 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
           />
           {/* A list error (e.g. an invalid search) also fails the counts; show only the list's. */}
           {workspace.conversationCountsError && !workspace.conversationsError ? (
-            <div className="form-error" role="alert">
+            <TkAlert tone="danger">
               {t("ecommerce.customerServiceWorkspace.conversationCountsLoadFailed")}
-            </div>
+            </TkAlert>
           ) : null}
         </div>
 
@@ -999,16 +992,14 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
             </div>
             <div className="cs-conversation-list-scroll">
               {workspace.conversationsError && (
-                <div className="form-error" role="alert">
+                <TkAlert tone="danger">
                   {conversationSearchErrorKey
                     ? t(conversationSearchErrorKey)
                     : workspace.conversationsError}
-                </div>
+                </TkAlert>
               )}
               {workspace.conversationsLoading && conversationItems.length === 0 ? null : conversationItems.length === 0 && orderDrafts.length === 0 ? (
-                <div className="affiliate-proposal-empty">
-                  {t("ecommerce.customerServiceWorkspace.conversationEmpty")}
-                </div>
+                <TkEmptyState title={t("ecommerce.customerServiceWorkspace.conversationEmpty")} />
               ) : (
                 <>
                   {orderDrafts.map((order) => (
@@ -1052,23 +1043,21 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
               )}
             </div>
             <div className="cs-escalation-pagination">
-              <button
-                className="btn btn-secondary btn-sm"
-                type="button"
+              <TkButton
+                size="sm"
                 onClick={() => workspace.setConversationPage(workspace.conversationPage - 1)}
                 disabled={workspace.conversationPage <= 1 || workspace.conversationsLoading}
               >
                 {t("ecommerce.customerServiceWorkspace.previous")}
-              </button>
+              </TkButton>
               <span>
                 {t("ecommerce.customerServiceWorkspace.page", {
                   page: workspace.conversationPage,
                   pages: workspace.conversationPageCount,
                 })}
               </span>
-              <button
-                className="btn btn-secondary btn-sm"
-                type="button"
+              <TkButton
+                size="sm"
                 onClick={() => workspace.setConversationPage(workspace.conversationPage + 1)}
                 disabled={
                   workspace.conversationPage >= workspace.conversationPageCount ||
@@ -1076,7 +1065,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                 }
               >
                 {t("ecommerce.customerServiceWorkspace.next")}
-              </button>
+              </TkButton>
             </div>
             {/* Dims the list while it reloads, so a tab, page or filter switch visibly takes effect. */}
             {workspace.conversationsLoading ? (
@@ -1124,9 +1113,8 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                     </div>
                   </div>
                   <div className="cs-conversation-tools">
-                    <button
-                      className="btn btn-secondary btn-sm cs-summary-button"
-                      type="button"
+                    <TkButton
+                      size="sm"
                       onClick={() => void summarizeConversation()}
                       disabled={
                         workspace.conversationSummaryGenerating ||
@@ -1136,7 +1124,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                       {workspace.conversationSummaryGenerating
                         ? t("common.loading")
                         : t("ecommerce.customerServiceWorkspace.summarize")}
-                    </button>
+                    </TkButton>
                     {selectedConversation.openEscalationCount > 0 && (
                       <span
                         className="has-tooltip cs-dismiss-escalation-action"
@@ -1144,9 +1132,8 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                           "ecommerce.customerServiceWorkspace.dismissEscalationTooltip",
                         )}
                       >
-                        <button
-                          className="btn btn-secondary btn-sm cs-clear-escalations-button"
-                          type="button"
+                        <TkButton
+                          size="sm"
                           onClick={() =>
                             setDismissEscalationConfirm({
                               kind: "conversation",
@@ -1162,7 +1149,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                           )
                             ? t("common.loading")
                             : t("ecommerce.customerServiceWorkspace.dismissEscalation")}
-                        </button>
+                        </TkButton>
                       </span>
                     )}
                     {selectedConversation.isOpen !== false && (
@@ -1174,9 +1161,8 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                             : t("ecommerce.customerServiceWorkspace.endSessionTooltip")
                         }
                       >
-                        <button
-                          className="btn btn-secondary btn-sm cs-end-session-button"
-                          type="button"
+                        <TkButton
+                          size="sm"
                           onClick={() =>
                             setEndSessionConfirm({ conversation: selectedConversation })
                           }
@@ -1192,7 +1178,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                           )
                             ? t("common.loading")
                             : t("ecommerce.customerServiceWorkspace.endSession")}
-                        </button>
+                        </TkButton>
                       </span>
                     )}
                     <TkButton
@@ -1237,14 +1223,15 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                         }
                         ref={conversationOrderRef}
                       >
-                        <button
+                        <TkButton
+                          size="sm"
                           className={
                             conversationOrderOpen
-                              ? "btn btn-secondary btn-sm cs-conversation-order-trigger active"
-                              : "btn btn-secondary btn-sm cs-conversation-order-trigger"
+                              ? "cs-conversation-order-trigger active"
+                              : "cs-conversation-order-trigger"
                           }
                           data-tutorial-id="cs-order-context"
-                          type="button"
+                          leadingIcon={<ModuleIcon size={14} />}
                           aria-expanded={conversationOrderOpen}
                           onClick={() => {
                             const nextOpen = !conversationOrderOpen;
@@ -1255,9 +1242,8 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                             }
                           }}
                         >
-                          <ModuleIcon size={14} />
-                          <span>{t("ecommerce.customerServiceWorkspace.order")}</span>
-                        </button>
+                          {t("ecommerce.customerServiceWorkspace.order")}
+                        </TkButton>
                         <div className="cs-conversation-order-layer">
                           <div className="cs-conversation-order-popover">
                             <ConversationOrderList
@@ -1311,13 +1297,14 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                       }
                       ref={conversationCouponRef}
                     >
-                      <button
+                      <TkButton
+                        size="sm"
                         className={
                           conversationCouponOpen
-                            ? "btn btn-secondary btn-sm cs-conversation-coupon-trigger active"
-                            : "btn btn-secondary btn-sm cs-conversation-coupon-trigger"
+                            ? "cs-conversation-coupon-trigger active"
+                            : "cs-conversation-coupon-trigger"
                         }
-                        type="button"
+                        leadingIcon={<TagIcon size={14} />}
                         aria-expanded={conversationCouponOpen}
                         onClick={() => {
                           const nextOpen = !conversationCouponOpen;
@@ -1328,9 +1315,8 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                           }
                         }}
                       >
-                        <TagIcon size={14} />
-                        <span>{t("ecommerce.customerServiceWorkspace.coupon")}</span>
-                      </button>
+                        {t("ecommerce.customerServiceWorkspace.coupon")}
+                      </TkButton>
                       <div className="cs-conversation-coupon-layer">
                         <div className="cs-conversation-coupon-popover">
                           <ConversationCouponPicker
@@ -1350,13 +1336,13 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                       }
                       ref={conversationDetailsRef}
                     >
-                      <button
+                      <TkButton
+                        size="sm"
                         className={
                           conversationDetailsOpen
-                            ? "btn btn-secondary btn-sm cs-conversation-more-trigger active"
-                            : "btn btn-secondary btn-sm cs-conversation-more-trigger"
+                            ? "cs-conversation-more-trigger active"
+                            : "cs-conversation-more-trigger"
                         }
-                        type="button"
                         aria-expanded={conversationDetailsOpen}
                         onClick={() => {
                           setConversationDetailsOpen((open) => {
@@ -1370,7 +1356,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                         }}
                       >
                         {t("ecommerce.customerServiceWorkspace.details")}
-                      </button>
+                      </TkButton>
                       <div className="cs-conversation-popover">
                         <div className="cs-conversation-popover-head">
                           <span>{t("ecommerce.customerServiceWorkspace.conversationDetails")}</span>
@@ -1438,9 +1424,9 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                           )}
                         </div>
                         <div className="cs-conversation-popover-footer">
-                          <button
-                            className="btn btn-primary btn-sm cs-run-ai-button"
-                            type="button"
+                          <TkButton
+                            variant="primary"
+                            size="sm"
                             onClick={() => void startConversation(selectedConversation)}
                             disabled={
                               !canRunAi ||
@@ -1455,7 +1441,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                             {workspace.isConversationStarting(selectedConversation.conversationId)
                               ? t("common.loading")
                               : t("ecommerce.customerServiceWorkspace.startAi")}
-                          </button>
+                          </TkButton>
                         </div>
                       </div>
                     </div>
@@ -1466,20 +1452,20 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                   aria-label={t("ecommerce.customerServiceWorkspace.messages")}
                 >
                   {workspace.conversationMessagesError && (
-                    <div className="form-error">{workspace.conversationMessagesError}</div>
+                    <TkAlert tone="danger">{workspace.conversationMessagesError}</TkAlert>
                   )}
                   {workspace.conversationSummaryErrorCode && (
-                    <div className="form-error">
+                    <TkAlert tone="danger">
                       {t(csSummaryErrorKey(workspace.conversationSummaryErrorCode))}
-                    </div>
+                    </TkAlert>
                   )}
                   {translationActive && workspace.messageTranslationErrorCode && (
-                    <div className="form-error">
+                    <TkAlert tone="danger">
                       {t(
                         MESSAGE_TRANSLATION_ERROR_KEYS[workspace.messageTranslationErrorCode] ??
                           "ecommerce.customerServiceWorkspace.messageTranslationFailed",
                       )}
-                    </div>
+                    </TkAlert>
                   )}
                   {workspace.conversationSummaryGenerating && (
                     <div className="cs-message-working-overlay" role="status" aria-live="polite">
@@ -1496,12 +1482,10 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                   )}
                   {workspace.conversationMessagesLoading &&
                   workspace.conversationMessages.length === 0 ? (
-                    <div className="affiliate-proposal-empty">{t("common.loading")}</div>
+                    <TkLoadingState label={t("common.loading")} />
                   ) : workspace.conversationMessages.length === 0 &&
                     !workspace.conversationSummary ? (
-                    <div className="affiliate-proposal-empty">
-                      {t("ecommerce.customerServiceWorkspace.noMessages")}
-                    </div>
+                    <TkEmptyState title={t("ecommerce.customerServiceWorkspace.noMessages")} />
                   ) : (
                     <div
                       className="cs-message-list"
@@ -1570,11 +1554,12 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                 </div>
               </>
             ) : workspace.openingOrderKey ? (
-              <div className="cs-conversation-detail-empty">{t("common.loading")}</div>
+              <TkLoadingState label={t("common.loading")} className="cs-conversation-detail-empty" />
             ) : (
-              <div className="cs-conversation-detail-empty">
-                {t("ecommerce.customerServiceWorkspace.selectConversation")}
-              </div>
+              <TkEmptyState
+                className="cs-conversation-detail-empty"
+                title={t("ecommerce.customerServiceWorkspace.selectConversation")}
+              />
             )}
           </div>
         </div>
@@ -1800,27 +1785,24 @@ const EscalationDetailModal = observer(function EscalationDetailModal({
               className="has-tooltip cs-dismiss-escalation-action"
               data-tooltip={t("ecommerce.customerServiceWorkspace.dismissEscalationTooltip")}
             >
-              <button
-                className="btn btn-secondary"
-                type="button"
+              <TkButton
                 onClick={requestDismissEscalation}
                 disabled={workspace.dismissingEscalation || workspace.respondingEscalation}
               >
                 {workspace.dismissingEscalation
                   ? t("common.loading")
                   : t("ecommerce.customerServiceWorkspace.dismissEscalation")}
-              </button>
+              </TkButton>
             </span>
-            <button
-              className="btn btn-primary"
-              type="button"
+            <TkButton
+              variant="primary"
               onClick={() => void respondToEscalation()}
               disabled={workspace.respondingEscalation || !workspace.escalationGuidance.trim()}
             >
               {workspace.respondingEscalation
                 ? t("common.loading")
                 : t("ecommerce.customerServiceWorkspace.sendResponse")}
-            </button>
+            </TkButton>
           </div>
         </div>
       </section>
@@ -2045,12 +2027,12 @@ const DismissEscalationConfirmModal = observer(function DismissEscalationConfirm
         </div>
       </div>
       <div className="modal-actions">
-        <button className="btn btn-secondary" type="button" onClick={onClose} disabled={isBusy}>
+        <TkButton onClick={onClose} disabled={isBusy}>
           {t("common.cancel")}
-        </button>
-        <button className="btn btn-danger" type="button" onClick={onConfirm} disabled={isBusy}>
+        </TkButton>
+        <TkButton variant="danger" onClick={onConfirm} disabled={isBusy}>
           {isBusy ? t("common.loading") : t("ecommerce.customerServiceWorkspace.dismissEscalation")}
-        </button>
+        </TkButton>
       </div>
     </Modal>
   );
@@ -2098,12 +2080,12 @@ const EndSessionConfirmModal = observer(function EndSessionConfirmModal({
         </div>
       </div>
       <div className="modal-actions">
-        <button className="btn btn-secondary" type="button" onClick={onClose} disabled={isBusy}>
+        <TkButton onClick={onClose} disabled={isBusy}>
           {t("common.cancel")}
-        </button>
-        <button className="btn btn-danger" type="button" onClick={onConfirm} disabled={isBusy}>
+        </TkButton>
+        <TkButton variant="danger" onClick={onConfirm} disabled={isBusy}>
           {isBusy ? t("common.loading") : t("ecommerce.customerServiceWorkspace.endSession")}
-        </button>
+        </TkButton>
       </div>
     </Modal>
   );
