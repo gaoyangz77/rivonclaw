@@ -8,6 +8,8 @@ import {
   TkChoiceCards,
   TkFormStack,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
   TkText,
   TkTextArea,
   TkTextPreview,
@@ -100,76 +102,83 @@ export function ShopSourceDialog<TValue>({
       onClose={onClose}
       title={`${row.label} · ${t(`${stem}.title`)}`}
       titleSensitive={row.labelSensitive}
-      maxWidth={720}
+      size="lg"
+      padding="none"
     >
-      <TkFormStack>
-        {row.market && (
+      <TkModalBody>
+        <TkFormStack>
+          {row.market && (
+            <TkText as="p" tone="muted">
+              {t("shopSettings.dialog.market", { market: row.market })}
+            </TkText>
+          )}
+          <PlanRefusalAlert error={planRefusal} />
+          {errorKey && <TkAlert tone="danger">{t(errorKey)}</TkAlert>}
+          <TkChoiceCards
+            label={t("shopSettings.dialog.source")}
+            value={mode}
+            onChange={setMode}
+            options={descriptor.modes.map((value) => ({
+              value,
+              title: t(`shopSettings.modes.${value}`),
+              description: t(`shopSettings.modeHint.${value}`),
+            }))}
+          />
+          {appending && (
+            <TkTextArea
+              label={t("shopSettings.dialog.addition")}
+              value={addition}
+              onChange={(event) => setAddition(event.target.value)}
+              rows={5}
+              disabled={busy}
+            />
+          )}
+          {editsOwn && (
+            <OwnValueEditor
+              descriptor={descriptor}
+              value={ownValue}
+              onChange={setOwnValue}
+              disabled={busy}
+              scope="shop"
+              problem={problem}
+            />
+          )}
+          {descriptor.Outcome && (
+            <descriptor.Outcome
+              scope={{ kind: "shop", shop: { id: row.id, label: row.label, labelSensitive: row.labelSensitive } }}
+            />
+          )}
+          <TkTextPreview
+            label={t([`${stem}.previewLabel`, "shopSettings.dialog.preview"])}
+            sections={sections.map((section) => ({
+              id: section.kind,
+              label: t(`shopSettings.dialog.sections.${section.kind}`),
+              hint: section.kind === "platform" ? t("shopSettings.dialog.sections.platformHint") : undefined,
+              text: section.text,
+              textTestId: `rules-preview-${section.kind}`,
+            }))}
+          />
           <TkText as="p" tone="muted">
-            {t("shopSettings.dialog.market", { market: row.market })}
+            {t([`${stem}.footerHint`, "shopSettings.dialog.footerHint"])}
           </TkText>
-        )}
-        <PlanRefusalAlert error={planRefusal} />
-        {errorKey && <TkAlert tone="danger">{t(errorKey)}</TkAlert>}
-        <TkChoiceCards
-          label={t("shopSettings.dialog.source")}
-          value={mode}
-          onChange={setMode}
-          options={descriptor.modes.map((value) => ({
-            value,
-            title: t(`shopSettings.modes.${value}`),
-            description: t(`shopSettings.modeHint.${value}`),
-          }))}
-        />
-        {appending && (
-          <TkTextArea
-            label={t("shopSettings.dialog.addition")}
-            value={addition}
-            onChange={(event) => setAddition(event.target.value)}
-            rows={5}
-            disabled={busy}
-          />
-        )}
-        {editsOwn && (
-          <OwnValueEditor
-            descriptor={descriptor}
-            value={ownValue}
-            onChange={setOwnValue}
-            disabled={busy}
-            scope="shop"
-            problem={problem}
-          />
-        )}
-        {descriptor.Outcome && (
-          <descriptor.Outcome
-            scope={{ kind: "shop", shop: { id: row.id, label: row.label, labelSensitive: row.labelSensitive } }}
-          />
-        )}
-        <TkTextPreview
-          label={t([`${stem}.previewLabel`, "shopSettings.dialog.preview"])}
-          sections={sections.map((section) => ({
-            id: section.kind,
-            label: t(`shopSettings.dialog.sections.${section.kind}`),
-            hint: section.kind === "platform" ? t("shopSettings.dialog.sections.platformHint") : undefined,
-            text: section.text,
-            textTestId: `rules-preview-${section.kind}`,
-          }))}
-        />
-        <TkText as="p" tone="muted">
-          {t([`${stem}.footerHint`, "shopSettings.dialog.footerHint"])}
-        </TkText>
-      </TkFormStack>
-      <div className="tk-v1-modal-actions">
-        <TkButton disabled={busy} onClick={onClose}>
-          {t("shopSettings.account.cancel")}
-        </TkButton>
-        <TkButton
-          variant="primary"
-          disabled={!canSave}
-          onClick={requestSave}
-        >
-          {t("shopSettings.dialog.save")}
-        </TkButton>
-      </div>
+        </TkFormStack>
+      </TkModalBody>
+      <TkModalFooter
+        cancel={
+          <TkButton disabled={busy} onClick={onClose}>
+            {t("shopSettings.account.cancel")}
+          </TkButton>
+        }
+        primary={
+          <TkButton
+            variant="primary"
+            disabled={!canSave}
+            onClick={requestSave}
+          >
+            {t("shopSettings.dialog.save")}
+          </TkButton>
+        }
+      />
       {confirming && saveConfirmation && (
         <saveConfirmation.Dialog
           scope="shop"

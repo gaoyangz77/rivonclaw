@@ -108,7 +108,7 @@ export const AffiliateCreatorManagementActions = observer(
           isOpen={tagCatalogOpen}
           onClose={() => setTagCatalogOpen(false)}
           title={t("ecommerce.affiliateTeam.manageTags")}
-          maxWidth={880}
+          size="xl"
           closeLabel={t("common.close")}
           portal
         >

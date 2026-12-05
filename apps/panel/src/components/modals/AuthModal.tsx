@@ -9,7 +9,7 @@ import { useToast } from "../Toast.js";
 import { EyeIcon, EyeOffIcon, RefreshIcon } from "../icons.js";
 import { EXTERNAL_LINKS } from "../../lib/external-links.js";
 import { fetchJson } from "../../api/client.js";
-import { TkAlert, TkTabs } from "../design-system/index.js";
+import { TkAlert, TkButton, TkTabs } from "../design-system/index.js";
 
 /** Map known backend error messages to i18n keys. */
 const AUTH_ERROR_MAP: Record<string, string> = {
@@ -473,7 +473,7 @@ export function AuthModal({
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title={modalTitle} maxWidth={400}>
+    <Modal isOpen={isOpen} onClose={handleClose} title={modalTitle} size="sm">
       <div className="auth-modal-form">
         <p className="auth-subtitle">
           {googleLinkRequired
@@ -523,18 +523,18 @@ export function AuthModal({
             <strong>{t("auth.browserLoginWaiting")}</strong>
             <p>{t("auth.browserLoginWaitingHint")}</p>
             <div className="google-auth-waiting-actions">
-              <button
+              <TkButton
                 type="button"
-                className="btn btn-secondary"
+                variant="secondary"
                 onClick={() =>
                   void cancelBrowserFlow(browserFlow.flowId).then(() => setBrowserFlow(null))
                 }
               >
                 {t("auth.googleCancel")}
-              </button>
-              <button
+              </TkButton>
+              <TkButton
                 type="button"
-                className="btn btn-primary"
+                variant="primary"
                 onClick={() =>
                   void cancelBrowserFlow(browserFlow.flowId).then(() => {
                     setBrowserFlow(null);
@@ -543,7 +543,7 @@ export function AuthModal({
                 }
               >
                 {t("auth.googleRetry")}
-              </button>
+              </TkButton>
             </div>
           </div>
         ) : googlePending ? (
@@ -554,22 +554,18 @@ export function AuthModal({
             <strong>{t("auth.googleWaiting")}</strong>
             <p>{t("auth.googleWaitingHint")}</p>
             <div className="google-auth-waiting-actions">
-              <button
+              <TkButton
                 type="button"
-                className="btn btn-secondary"
+                variant="secondary"
                 onClick={() =>
                   void cancelGoogleFlow(googleFlow.flowId).then(() => setGoogleFlow(null))
                 }
               >
                 {t("auth.googleCancel")}
-              </button>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => void retryGoogleFlow()}
-              >
+              </TkButton>
+              <TkButton type="button" variant="primary" onClick={() => void retryGoogleFlow()}>
                 {t("auth.googleRetry")}
-              </button>
+              </TkButton>
             </div>
           </div>
         ) : googleLinkRequired ? (
@@ -631,9 +627,14 @@ export function AuthModal({
                 </button>
               </div>
             </div>
-            <button type="submit" className="btn btn-primary auth-submit-btn" disabled={submitting}>
+            <TkButton
+              type="submit"
+              variant="primary"
+              className="auth-submit-btn"
+              disabled={submitting}
+            >
               {submitting ? t("common.loading") : t("auth.googleLinkAction")}
-            </button>
+            </TkButton>
             <button
               type="button"
               className="google-link-cancel"
@@ -831,9 +832,10 @@ export function AuthModal({
                 </label>
               )}
 
-              <button
+              <TkButton
                 type="submit"
-                className="btn btn-primary auth-submit-btn"
+                variant="primary"
+                className="auth-submit-btn"
                 disabled={submitting}
               >
                 {submitting
@@ -841,7 +843,7 @@ export function AuthModal({
                   : activeTab === "login"
                     ? t("auth.loginAction")
                     : t("auth.registerAction")}
-              </button>
+              </TkButton>
             </form>
           </>
         )}

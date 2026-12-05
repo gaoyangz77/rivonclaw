@@ -3,7 +3,7 @@ import type { Shop } from "@rivonclaw/core/models";
 import { formatShopRegionLabel } from "../../../lib/ecommerce-labels.js";
 import { getAuthStatusBadgeClass } from "../tiktok-shops-utils.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
-import { TkPrivate } from "../../../components/design-system/index.js";
+import { TkButton, TkCluster, TkPrivate } from "../../../components/design-system/index.js";
 import { ShopAiStateBadge } from "../../../components/ecommerce/ShopAiStateBadge.js";
 
 interface TikTokShopOverviewTabProps {
@@ -87,15 +87,16 @@ export function TikTokShopOverviewTab({
           onChange={(e) => onEditBusinessPrompt(e.target.value)}
           rows={4}
         />
-        <div className="modal-actions">
-          <button
-            className="btn btn-primary btn-sm"
+        <TkCluster justify="end">
+          <TkButton
+            variant="primary"
+            size="sm"
             onClick={onSaveBusinessPrompt}
             disabled={savingSettings}
           >
             {savingSettings ? t("common.loading") : t("common.save")}
-          </button>
-        </div>
+          </TkButton>
+        </TkCluster>
       </div>
     </div>
   );

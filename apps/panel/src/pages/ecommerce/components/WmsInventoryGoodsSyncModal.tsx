@@ -4,7 +4,13 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { usePlanFeature } from "../../../components/billing/usePlanAccess.js";
 import { PlanGateRefusal } from "../../../components/billing/PlanNotices.js";
-import { TkModal as Modal, TkPrivate } from "../../../components/design-system/index.js";
+import {
+  TkButton,
+  TkModal as Modal,
+  TkModalBody,
+  TkModalFooter,
+  TkPrivate,
+} from "../../../components/design-system/index.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 
 function formatCount(value: number | undefined) {
@@ -55,10 +61,11 @@ export const WmsInventoryGoodsSyncModal = observer(function WmsInventoryGoodsSyn
       isOpen={inventory.wmsInventoryGoodsSyncModalOpen}
       onClose={() => inventory.closeWmsInventoryGoodsSyncModal()}
       title={t("ecommerce.inventory.syncInventoryGoodsTitle")}
-      maxWidth={720}
+      size="lg"
       preventBackdropClose={busy}
+      padding="none"
     >
-      <div className="modal-form-col">
+      <TkModalBody className="modal-form-col">
         <div className="inventory-sync-modal-account">
           {account?.label ?? inventory.wmsInventoryGoodsSyncAccountId ?? "\u2014"}
         </div>
@@ -129,13 +136,14 @@ export const WmsInventoryGoodsSyncModal = observer(function WmsInventoryGoodsSyn
                     })}
                   </div>
                 </div>
-                <button
+                <TkButton
                   type="button"
-                  className="btn btn-secondary btn-sm"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => setDetailView("summary")}
                 >
                   {t("common.back")}
-                </button>
+                </TkButton>
               </div>
               <div className="info-box info-box-blue">
                 {t("ecommerce.inventory.matchedInventoryGoodsDetailsUnavailable")}
@@ -159,13 +167,14 @@ export const WmsInventoryGoodsSyncModal = observer(function WmsInventoryGoodsSyn
                     })}
                   </div>
                 </div>
-                <button
+                <TkButton
                   type="button"
-                  className="btn btn-secondary btn-sm"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => setDetailView("summary")}
                 >
                   {t("common.back")}
-                </button>
+                </TkButton>
               </div>
               {unrecognized.length === 0 ? (
                 <div className="info-box info-box-blue">
@@ -220,68 +229,69 @@ export const WmsInventoryGoodsSyncModal = observer(function WmsInventoryGoodsSyn
             )}
           </div>
         )}
-
-        {(result || detailView === "summary") && (
-          <div className="modal-actions">
-            {result ? (
-              <button
+      </TkModalBody>
+      {(result || detailView === "summary") && (
+        <TkModalFooter
+          actions={
+            !result && hasWmsInventoryGoods ? (
+              <TkButton
                 type="button"
-                className="btn btn-primary"
+                variant="secondary"
+                onClick={() => inventory.syncWmsInventoryGoods(true).catch(() => {})}
+                disabled={busy || wmsLocked}
+              >
+                {inventory.wmsInventoryGoodsSyncing
+                  ? t("common.loading")
+                  : t("ecommerce.inventory.syncAllInventoryGoods")}
+              </TkButton>
+            ) : null
+          }
+          cancel={
+            !result && !allMatched ? (
+              <TkButton
+                type="button"
+                variant="secondary"
+                onClick={() => inventory.closeWmsInventoryGoodsSyncModal()}
+                disabled={busy}
+              >
+                {t("common.cancel")}
+              </TkButton>
+            ) : null
+          }
+          primary={
+            result ? (
+              <TkButton
+                type="button"
+                variant="primary"
                 onClick={() => inventory.closeWmsInventoryGoodsSyncModal()}
                 disabled={busy}
               >
                 {t("common.done")}
-              </button>
+              </TkButton>
+            ) : unrecognized.length > 0 ? (
+              <TkButton
+                type="button"
+                variant="primary"
+                onClick={() => inventory.syncWmsInventoryGoods(false).catch(() => {})}
+                disabled={busy || wmsLocked}
+              >
+                {inventory.wmsInventoryGoodsSyncing
+                  ? t("common.loading")
+                  : t("ecommerce.inventory.syncNewInventoryGoods")}
+              </TkButton>
             ) : (
-              <>
-                {!allMatched && (
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => inventory.closeWmsInventoryGoodsSyncModal()}
-                    disabled={busy}
-                  >
-                    {t("common.cancel")}
-                  </button>
-                )}
-                {hasWmsInventoryGoods && (
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={() => inventory.syncWmsInventoryGoods(true).catch(() => {})}
-                    disabled={busy || wmsLocked}
-                  >
-                    {inventory.wmsInventoryGoodsSyncing
-                      ? t("common.loading")
-                      : t("ecommerce.inventory.syncAllInventoryGoods")}
-                  </button>
-                )}
-                {unrecognized.length > 0 ? (
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => inventory.syncWmsInventoryGoods(false).catch(() => {})}
-                    disabled={busy || wmsLocked}
-                  >
-                    {inventory.wmsInventoryGoodsSyncing
-                      ? t("common.loading")
-                      : t("ecommerce.inventory.syncNewInventoryGoods")}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => inventory.closeWmsInventoryGoodsSyncModal()}
-                    disabled={busy}
-                  >
-                    {t("ecommerce.inventory.confirmInventoryGoodsSync")}
-                  </button>
-                )}
-              </>
-            )}
-          </div>
-        )}
-      </div>
+              <TkButton
+                type="button"
+                variant="primary"
+                onClick={() => inventory.closeWmsInventoryGoodsSyncModal()}
+                disabled={busy}
+              >
+                {t("ecommerce.inventory.confirmInventoryGoodsSync")}
+              </TkButton>
+            )
+          }
+        />
+      )}
     </Modal>
   );
 });

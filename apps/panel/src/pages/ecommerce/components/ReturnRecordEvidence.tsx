@@ -90,7 +90,7 @@ const EvidenceVideoThumb = observer(function EvidenceVideoThumb({
         onClose={() => setPlayerOpen(false)}
         title={label}
         closeLabel={t("common.close")}
-        maxWidth={420}
+        size="sm"
       >
         {playbackFailed ? (
           <p className="cs-order-empty">{unavailable}</p>

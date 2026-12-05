@@ -4,8 +4,15 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { Select } from "../../../components/inputs/Select.js";
 import { LoadingSpinner } from "../../../components/LoadingSpinner.js";
-import { TkConfirmDialog as ConfirmDialog } from "../../../components/design-system/index.js";
-import { TkModal as Modal } from "../../../components/design-system/index.js";
+import {
+  TkButton,
+  TkConfirmDialog as ConfirmDialog,
+} from "../../../components/design-system/index.js";
+import {
+  TkModal as Modal,
+  TkModalBody,
+  TkModalFooter,
+} from "../../../components/design-system/index.js";
 import { useToast } from "../../../components/Toast.js";
 import { CheckIcon, CopyIcon, InfoIcon, RefreshIcon } from "../../../components/icons.js";
 import {
@@ -363,30 +370,32 @@ export function AffiliateApprovalPolicyPanel() {
           </span>
         </div>
         <div className="affiliate-policy-drawer-actions">
-          <button
-            className="btn btn-secondary btn-sm affiliate-intelligence-refresh"
+          <TkButton
+            variant="secondary"
+            size="sm"
+            leadingIcon={<RefreshIcon />}
             type="button"
             onClick={() => void refetchPolicies()}
             disabled={policiesLoading}
           >
-            <RefreshIcon />
             <span>
               {policiesLoading
                 ? t("common.loading")
                 : t("ecommerce.affiliateWorkspace.policies.refresh")}
             </span>
-          </button>
-          <button
-            className="btn btn-secondary btn-sm"
+          </TkButton>
+          <TkButton
+            variant="secondary"
+            size="sm"
             type="button"
             onClick={() => void createRecommendedPolicies()}
             disabled={savingPolicy || hasRecommendedGlobalPolicies}
           >
             {t("ecommerce.affiliateWorkspace.policies.applyRecommended")}
-          </button>
-          <button className="btn btn-primary btn-sm" type="button" onClick={() => openCreate()}>
+          </TkButton>
+          <TkButton variant="primary" size="sm" type="button" onClick={() => openCreate()}>
             {t("ecommerce.affiliateWorkspace.policies.createTitle")}
-          </button>
+          </TkButton>
         </div>
       </div>
 
@@ -442,13 +451,14 @@ export function AffiliateApprovalPolicyPanel() {
                     count: selectedActionSummary.globalCount,
                   })}
                 </span>
-                <button
-                  className="btn btn-secondary btn-sm"
+                <TkButton
+                  variant="secondary"
+                  size="sm"
                   type="button"
                   onClick={() => openCreate(selectedActionSummary.action)}
                 >
                   {t("ecommerce.affiliateWorkspace.policies.addForAction")}
-                </button>
+                </TkButton>
               </div>
             </div>
 
@@ -486,7 +496,8 @@ export function AffiliateApprovalPolicyPanel() {
             ? t("ecommerce.affiliateWorkspace.policies.editTitle")
             : t("ecommerce.affiliateWorkspace.policies.createTitle")
         }
-        maxWidth={680}
+        size="lg"
+        padding="none"
       >
         <AffiliatePolicyForm
           actionOptions={actionOptions}
@@ -542,180 +553,187 @@ export function AffiliatePolicyForm({
   const supportsProduct = AFFILIATE_POLICY_SUPPORTS_PRODUCT[form.action];
 
   return (
-    <div className="affiliate-policy-form affiliate-policy-modal-form">
-      <label className="affiliate-policy-field">
-        <span>{t("ecommerce.affiliateWorkspace.policies.actionLabel")}</span>
-        <Select
-          value={form.action}
-          onChange={(value) => {
-            const action = value as AffiliatePolicyAction;
-            // Drop conditions the selected action cannot express; the backend
-            // rejects them and a silently retained value would look applied.
-            onChange({
-              ...form,
-              action,
-              sampleReviewDecisions: action === GQL.ActionProposalType.ReviewSampleApplication
-                ? form.sampleReviewDecisions
-                : [],
-              manualTagIds: AFFILIATE_POLICY_SUPPORTS_MANUAL_TAG[action] ? form.manualTagIds : [],
-              excludedManualTagIds: AFFILIATE_POLICY_SUPPORTS_MANUAL_TAG[action]
-                ? form.excludedManualTagIds
-                : [],
-              sampleTiers: AFFILIATE_POLICY_SUPPORTS_SAMPLE_TIER[action] ? form.sampleTiers : [],
-              excludedSampleTiers: AFFILIATE_POLICY_SUPPORTS_SAMPLE_TIER[action]
-                ? form.excludedSampleTiers
-                : [],
-              campaignIds: AFFILIATE_POLICY_SUPPORTS_CAMPAIGN[action] ? form.campaignIds : [],
-              productIdsText: AFFILIATE_POLICY_SUPPORTS_PRODUCT[action] ? form.productIdsText : "",
-            });
-          }}
-          options={actionOptions}
-          ariaLabel={t("ecommerce.affiliateWorkspace.policies.actionLabel")}
-        />
-      </label>
+    <>
+      <TkModalBody>
+        <div className="affiliate-policy-form affiliate-policy-modal-form">
+          <label className="affiliate-policy-field">
+            <span>{t("ecommerce.affiliateWorkspace.policies.actionLabel")}</span>
+            <Select
+              value={form.action}
+              onChange={(value) => {
+                const action = value as AffiliatePolicyAction;
+                // Drop conditions the selected action cannot express; the backend
+                // rejects them and a silently retained value would look applied.
+                onChange({
+                  ...form,
+                  action,
+                  sampleReviewDecisions: action === GQL.ActionProposalType.ReviewSampleApplication
+                    ? form.sampleReviewDecisions
+                    : [],
+                  manualTagIds: AFFILIATE_POLICY_SUPPORTS_MANUAL_TAG[action] ? form.manualTagIds : [],
+                  excludedManualTagIds: AFFILIATE_POLICY_SUPPORTS_MANUAL_TAG[action]
+                    ? form.excludedManualTagIds
+                    : [],
+                  sampleTiers: AFFILIATE_POLICY_SUPPORTS_SAMPLE_TIER[action] ? form.sampleTiers : [],
+                  excludedSampleTiers: AFFILIATE_POLICY_SUPPORTS_SAMPLE_TIER[action]
+                    ? form.excludedSampleTiers
+                    : [],
+                  campaignIds: AFFILIATE_POLICY_SUPPORTS_CAMPAIGN[action] ? form.campaignIds : [],
+                  productIdsText: AFFILIATE_POLICY_SUPPORTS_PRODUCT[action] ? form.productIdsText : "",
+                });
+              }}
+              options={actionOptions}
+              ariaLabel={t("ecommerce.affiliateWorkspace.policies.actionLabel")}
+            />
+          </label>
 
-      {form.action === GQL.ActionProposalType.ReviewSampleApplication ? (
-        <TkChoiceSelect
-          label={t("ecommerce.affiliateWorkspace.policies.sampleReviewDecisionsLabel")}
-          hint={t("ecommerce.affiliateWorkspace.policies.sampleReviewDecisionsHint")}
-          value={sampleReviewDecisionSelection(form.sampleReviewDecisions)}
-          onChange={(value) => onChange({
-            ...form,
-            sampleReviewDecisions: value === "ALL" ? [] : [value as GQL.AffiliateSampleReviewDecision],
-          })}
-          options={[
-            { value: "ALL", label: t("ecommerce.affiliateWorkspace.policies.sampleReviewAllResults") },
-            { value: GQL.AffiliateSampleReviewDecision.Approve, label: t("ecommerce.affiliateWorkspace.policies.sampleReviewApproveOnly") },
-            { value: GQL.AffiliateSampleReviewDecision.Reject, label: t("ecommerce.affiliateWorkspace.policies.sampleReviewRejectOnly") },
-          ]}
-          disabled={saving}
-        />
-      ) : null}
+          {form.action === GQL.ActionProposalType.ReviewSampleApplication ? (
+            <TkChoiceSelect
+              label={t("ecommerce.affiliateWorkspace.policies.sampleReviewDecisionsLabel")}
+              hint={t("ecommerce.affiliateWorkspace.policies.sampleReviewDecisionsHint")}
+              value={sampleReviewDecisionSelection(form.sampleReviewDecisions)}
+              onChange={(value) => onChange({
+                ...form,
+                sampleReviewDecisions: value === "ALL" ? [] : [value as GQL.AffiliateSampleReviewDecision],
+              })}
+              options={[
+                { value: "ALL", label: t("ecommerce.affiliateWorkspace.policies.sampleReviewAllResults") },
+                { value: GQL.AffiliateSampleReviewDecision.Approve, label: t("ecommerce.affiliateWorkspace.policies.sampleReviewApproveOnly") },
+                { value: GQL.AffiliateSampleReviewDecision.Reject, label: t("ecommerce.affiliateWorkspace.policies.sampleReviewRejectOnly") },
+              ]}
+              disabled={saving}
+            />
+          ) : null}
 
-      <label className="affiliate-policy-toggle-row">
-        <input
-          type="checkbox"
-          checked={form.enabled}
-          onChange={(event) => onChange({ ...form, enabled: event.target.checked })}
-        />
-        <span>
-          <strong>{t("ecommerce.affiliateWorkspace.policies.enabledLabel")}</strong>
-          <small>{t("ecommerce.affiliateWorkspace.policies.enabledHint")}</small>
-        </span>
-      </label>
+          <label className="affiliate-policy-toggle-row">
+            <input
+              type="checkbox"
+              checked={form.enabled}
+              onChange={(event) => onChange({ ...form, enabled: event.target.checked })}
+            />
+            <span>
+              <strong>{t("ecommerce.affiliateWorkspace.policies.enabledLabel")}</strong>
+              <small>{t("ecommerce.affiliateWorkspace.policies.enabledHint")}</small>
+            </span>
+          </label>
 
-      <label className="affiliate-policy-field">
-        <span>{t("ecommerce.affiliateWorkspace.policies.reasonLabel")}</span>
-        <textarea
-          value={form.reason}
-          onChange={(event) => onChange({ ...form, reason: event.target.value })}
-          placeholder={t("ecommerce.affiliateWorkspace.policies.reasonPlaceholder")}
-          rows={3}
-        />
-      </label>
+          <label className="affiliate-policy-field">
+            <span>{t("ecommerce.affiliateWorkspace.policies.reasonLabel")}</span>
+            <textarea
+              value={form.reason}
+              onChange={(event) => onChange({ ...form, reason: event.target.value })}
+              placeholder={t("ecommerce.affiliateWorkspace.policies.reasonPlaceholder")}
+              rows={3}
+            />
+          </label>
 
-      {supportsManualTag ? (
-        <>
-          <AffiliateChipMultiSelect
-            label={t("ecommerce.affiliateWorkspace.policies.manualTagsLabel")}
-            emptyLabel={t("ecommerce.affiliateWorkspace.policies.allManualTags")}
-            options={manualTagOptions}
-            selectedIds={form.manualTagIds}
-            onChange={(manualTagIds) => onChange({ ...form, manualTagIds })}
-          />
-          <AffiliateChipMultiSelect
-            label={t("ecommerce.affiliateWorkspace.policies.excludedManualTagsLabel")}
-            hint={t("ecommerce.affiliateWorkspace.policies.exclusionHint")}
-            emptyLabel={t("ecommerce.affiliateWorkspace.policies.noExcludedManualTags")}
-            options={manualTagOptions}
-            selectedIds={form.excludedManualTagIds}
-            onChange={(excludedManualTagIds) => onChange({ ...form, excludedManualTagIds })}
-          />
-        </>
-      ) : null}
+          {supportsManualTag ? (
+            <>
+              <AffiliateChipMultiSelect
+                label={t("ecommerce.affiliateWorkspace.policies.manualTagsLabel")}
+                emptyLabel={t("ecommerce.affiliateWorkspace.policies.allManualTags")}
+                options={manualTagOptions}
+                selectedIds={form.manualTagIds}
+                onChange={(manualTagIds) => onChange({ ...form, manualTagIds })}
+              />
+              <AffiliateChipMultiSelect
+                label={t("ecommerce.affiliateWorkspace.policies.excludedManualTagsLabel")}
+                hint={t("ecommerce.affiliateWorkspace.policies.exclusionHint")}
+                emptyLabel={t("ecommerce.affiliateWorkspace.policies.noExcludedManualTags")}
+                options={manualTagOptions}
+                selectedIds={form.excludedManualTagIds}
+                onChange={(excludedManualTagIds) => onChange({ ...form, excludedManualTagIds })}
+              />
+            </>
+          ) : null}
 
-      {supportsSampleTier ? (
-        <>
-          <AffiliateChipMultiSelect
-            label={t("ecommerce.affiliateWorkspace.policies.sampleTiersLabel")}
-            hint={t("ecommerce.affiliateWorkspace.policies.sampleTierHint")}
-            emptyLabel={t("ecommerce.affiliateWorkspace.policies.allSampleTiers")}
-            options={sampleTierOptions}
-            selectedIds={form.sampleTiers}
-            onChange={(sampleTiers) => onChange({ ...form, sampleTiers })}
-          />
-          <AffiliateChipMultiSelect
-            label={t("ecommerce.affiliateWorkspace.policies.excludedSampleTiersLabel")}
-            hint={t("ecommerce.affiliateWorkspace.policies.exclusionHint")}
-            emptyLabel={t("ecommerce.affiliateWorkspace.policies.noExcludedSampleTiers")}
-            options={sampleTierOptions}
-            selectedIds={form.excludedSampleTiers}
-            onChange={(excludedSampleTiers) => onChange({ ...form, excludedSampleTiers })}
-          />
-        </>
-      ) : null}
+          {supportsSampleTier ? (
+            <>
+              <AffiliateChipMultiSelect
+                label={t("ecommerce.affiliateWorkspace.policies.sampleTiersLabel")}
+                hint={t("ecommerce.affiliateWorkspace.policies.sampleTierHint")}
+                emptyLabel={t("ecommerce.affiliateWorkspace.policies.allSampleTiers")}
+                options={sampleTierOptions}
+                selectedIds={form.sampleTiers}
+                onChange={(sampleTiers) => onChange({ ...form, sampleTiers })}
+              />
+              <AffiliateChipMultiSelect
+                label={t("ecommerce.affiliateWorkspace.policies.excludedSampleTiersLabel")}
+                hint={t("ecommerce.affiliateWorkspace.policies.exclusionHint")}
+                emptyLabel={t("ecommerce.affiliateWorkspace.policies.noExcludedSampleTiers")}
+                options={sampleTierOptions}
+                selectedIds={form.excludedSampleTiers}
+                onChange={(excludedSampleTiers) => onChange({ ...form, excludedSampleTiers })}
+              />
+            </>
+          ) : null}
 
-      {supportsCampaign ? (
-        <AffiliatePolicyMultiSelect
-          label={t("ecommerce.affiliateWorkspace.policies.campaignsLabel")}
-          allLabel={t("ecommerce.affiliateWorkspace.policies.allCampaigns")}
-          options={campaignOptions}
-          selectedIds={form.campaignIds}
-          onChange={(campaignIds) => onChange({ ...form, campaignIds })}
-        />
-      ) : null}
+          {supportsCampaign ? (
+            <AffiliatePolicyMultiSelect
+              label={t("ecommerce.affiliateWorkspace.policies.campaignsLabel")}
+              allLabel={t("ecommerce.affiliateWorkspace.policies.allCampaigns")}
+              options={campaignOptions}
+              selectedIds={form.campaignIds}
+              onChange={(campaignIds) => onChange({ ...form, campaignIds })}
+            />
+          ) : null}
 
-      {supportsProduct ? (
-        <label className="affiliate-policy-field">
-          <span>{t("ecommerce.affiliateWorkspace.policies.productIdsLabel")}</span>
-          <textarea
-            value={form.productIdsText}
-            onChange={(event) => onChange({ ...form, productIdsText: event.target.value })}
-            placeholder={t("ecommerce.affiliateWorkspace.policies.productIdsPlaceholder")}
-            rows={4}
-          />
-          <small>
-            {parsePolicyIds(form.productIdsText).length === 0
-              ? t("ecommerce.affiliateWorkspace.policies.allProducts")
-              : t("ecommerce.affiliateWorkspace.policies.productIdsCount", {
-                  count: parsePolicyIds(form.productIdsText).length,
-                })}
-          </small>
-        </label>
-      ) : null}
+          {supportsProduct ? (
+            <label className="affiliate-policy-field">
+              <span>{t("ecommerce.affiliateWorkspace.policies.productIdsLabel")}</span>
+              <textarea
+                value={form.productIdsText}
+                onChange={(event) => onChange({ ...form, productIdsText: event.target.value })}
+                placeholder={t("ecommerce.affiliateWorkspace.policies.productIdsPlaceholder")}
+                rows={4}
+              />
+              <small>
+                {parsePolicyIds(form.productIdsText).length === 0
+                  ? t("ecommerce.affiliateWorkspace.policies.allProducts")
+                  : t("ecommerce.affiliateWorkspace.policies.productIdsCount", {
+                      count: parsePolicyIds(form.productIdsText).length,
+                    })}
+              </small>
+            </label>
+          ) : null}
 
-      {supportsManualTag && !supportsCampaign && !supportsProduct ? (
-        <div className="affiliate-policy-match-preview">
-          <InfoIcon />
-          <span>{t("ecommerce.affiliateWorkspace.policies.creatorTagOnlyHint")}</span>
+          {supportsManualTag && !supportsCampaign && !supportsProduct ? (
+            <div className="affiliate-policy-match-preview">
+              <InfoIcon />
+              <span>{t("ecommerce.affiliateWorkspace.policies.creatorTagOnlyHint")}</span>
+            </div>
+          ) : null}
+
+          <div className="affiliate-policy-match-preview">
+            <InfoIcon />
+            <span>
+              {policyFormMatchesAll(form)
+                ? t("ecommerce.affiliateWorkspace.policies.allMatchPreview", {
+                    action: policyActionLabel(t, form.action),
+                  })
+                : t("ecommerce.affiliateWorkspace.policies.filteredMatchPreview")}
+            </span>
+          </div>
         </div>
-      ) : null}
-
-      <div className="affiliate-policy-match-preview">
-        <InfoIcon />
-        <span>
-          {policyFormMatchesAll(form)
-            ? t("ecommerce.affiliateWorkspace.policies.allMatchPreview", {
-                action: policyActionLabel(t, form.action),
-              })
-            : t("ecommerce.affiliateWorkspace.policies.filteredMatchPreview")}
-        </span>
-      </div>
-
-      <div className="modal-actions affiliate-policy-form-actions">
-        <button className="btn btn-secondary" type="button" onClick={onCancel} disabled={saving}>
-          {t("common.cancel")}
-        </button>
-        <button
-          className="btn btn-primary"
-          type="button"
-          onClick={() => void onSave()}
-          disabled={saving}
-        >
-          {saving ? t("common.saving") : t("ecommerce.affiliateWorkspace.policies.savePolicy")}
-        </button>
-      </div>
-    </div>
+      </TkModalBody>
+      <TkModalFooter
+        cancel={
+          <TkButton variant="secondary" type="button" onClick={onCancel} disabled={saving}>
+            {t("common.cancel")}
+          </TkButton>
+        }
+        primary={
+          <TkButton
+            variant="primary"
+            type="button"
+            onClick={() => void onSave()}
+            disabled={saving}
+          >
+            {saving ? t("common.saving") : t("ecommerce.affiliateWorkspace.policies.savePolicy")}
+          </TkButton>
+        }
+      />
+    </>
   );
 }
 
@@ -795,16 +813,18 @@ function AffiliatePolicyCard({
       </div>
 
       <div className="affiliate-policy-card-actions">
-        <button
-          className="btn btn-secondary btn-sm"
+        <TkButton
+          variant="secondary"
+          size="sm"
           type="button"
           onClick={() => onEdit(policy)}
           disabled={busy}
         >
           {t("common.edit")}
-        </button>
-        <button
-          className="btn btn-secondary btn-sm"
+        </TkButton>
+        <TkButton
+          variant="secondary"
+          size="sm"
           type="button"
           onClick={() => onToggle(policy)}
           disabled={busy}
@@ -812,15 +832,17 @@ function AffiliatePolicyCard({
           {policy.enabled
             ? t("ecommerce.affiliateWorkspace.policies.disable")
             : t("ecommerce.affiliateWorkspace.policies.enable")}
-        </button>
-        <button
-          className="btn btn-secondary btn-sm affiliate-policy-delete"
+        </TkButton>
+        <TkButton
+          variant="secondary"
+          size="sm"
+          className="affiliate-policy-delete"
           type="button"
           onClick={() => onDelete(policy)}
           disabled={busy}
         >
           {t("common.delete")}
-        </button>
+        </TkButton>
       </div>
     </article>
   );

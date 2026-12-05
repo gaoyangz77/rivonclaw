@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { cloudRestPath } from "@rivonclaw/core/api-contract";
 import { getHost } from "../../../host/index.js";
-import { TkPrivate, usePrivacyMode } from "../../../components/design-system/index.js";
+import { TkButton, TkPrivate, usePrivacyMode } from "../../../components/design-system/index.js";
 
 /** Signed attachment routes are read only after user interaction, never via raw Provider URLs. */
 export function AffiliateMessageAttachmentCard({ part, creatorRelationshipId }: {
@@ -51,9 +51,9 @@ export function AffiliateMessageAttachmentCard({ part, creatorRelationshipId }: 
     {previewUrl && !privacyMode ? <>
       <img className="affiliate-message-image-preview" src={previewUrl} alt={typeLabel} />
       <button type="button" className="affiliate-inline-link-button" onClick={() => setPreviewUrl(null)}>{t("common.close")}</button>
-    </> : part.attachmentRef ? <button type="button" className="btn btn-secondary btn-sm" disabled={loading || (isImage && privacyMode)} onClick={() => void open()}>
+    </> : part.attachmentRef ? <TkButton type="button" variant="secondary" size="sm" disabled={loading || (isImage && privacyMode)} onClick={() => void open()}>
       {loading ? t("common.loading") : t(`${prefix}${isImage ? "viewImage" : "download"}`)}
-    </button> : <span>{t(`${prefix}unavailable`)}</span>}
+    </TkButton> : <span>{t(`${prefix}unavailable`)}</span>}
     {error ? <span role="alert">{t(`${prefix}mediaFailed`)}</span> : null}
   </div>;
 }

@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { useToast } from "../../../components/Toast.js";
-import { TkChoiceSelect, TkField } from "../../../components/design-system/index.js";
+import { TkButton, TkChoiceSelect, TkField } from "../../../components/design-system/index.js";
 import {
   CREATE_WHATSAPP_PROXY_MUTATION,
   UPDATE_WHATSAPP_PROXY_MUTATION,
@@ -158,19 +158,20 @@ export function AffiliateWhatsAppProxyPanel({ onBack }: { onBack?: () => void })
         </div>
         <div className="affiliate-whatsapp-proxy-head-actions">
           {editingProxyId && (
-            <button
+            <TkButton
               type="button"
-              className="btn btn-secondary btn-sm"
+              variant="secondary"
+              size="sm"
               onClick={resetProxyForm}
               disabled={proxyBusy}
             >
               {t("common.cancel", { defaultValue: "Cancel" })}
-            </button>
+            </TkButton>
           )}
           {onBack && (
-            <button type="button" className="btn btn-secondary btn-sm" onClick={onBack}>
+            <TkButton type="button" variant="secondary" size="sm" onClick={onBack}>
               {t("common.back", { defaultValue: "Back" })}
-            </button>
+            </TkButton>
           )}
         </div>
       </div>
@@ -233,9 +234,9 @@ export function AffiliateWhatsAppProxyPanel({ onBack }: { onBack?: () => void })
           type="password"
           disabled={proxyBusy}
         />
-        <button
+        <TkButton
           type="button"
-          className="btn btn-secondary"
+          variant="secondary"
           onClick={handleSaveProxy}
           disabled={proxyBusy}
         >
@@ -244,7 +245,7 @@ export function AffiliateWhatsAppProxyPanel({ onBack }: { onBack?: () => void })
             : editingProxyId
               ? t("common.save", { defaultValue: "Save" })
               : t("ecommerce.affiliateWorkspace.whatsapp.addProxy", { defaultValue: "Add proxy" })}
-        </button>
+        </TkButton>
       </div>
       <div className="affiliate-whatsapp-proxy-list">
         {proxies.length === 0 && (
@@ -266,24 +267,26 @@ export function AffiliateWhatsAppProxyPanel({ onBack }: { onBack?: () => void })
               {proxy.lastError && <em>{proxy.lastError}</em>}
             </div>
             <div className="affiliate-whatsapp-account-actions">
-              <button
+              <TkButton
                 type="button"
-                className="btn btn-secondary btn-sm"
+                variant="secondary"
+                size="sm"
                 onClick={() => handleEditProxy(proxy)}
                 disabled={proxyBusy}
               >
                 {t("common.edit", { defaultValue: "Edit" })}
-              </button>
-              <button
+              </TkButton>
+              <TkButton
                 type="button"
-                className="btn btn-secondary btn-sm"
+                variant="secondary"
+                size="sm"
                 onClick={() => handleToggleProxy(proxy)}
                 disabled={proxyBusy}
               >
                 {proxy.status === GQL.ProxyStatus.Active
                   ? t("common.disable", { defaultValue: "Disable" })
                   : t("common.enable", { defaultValue: "Enable" })}
-              </button>
+              </TkButton>
             </div>
           </div>
         ))}

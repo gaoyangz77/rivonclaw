@@ -153,10 +153,6 @@
   margin-top: 0;
 }
 
-.billing-entitlement-tile-compact .billing-account-actions .btn {
-  min-width: 140px;
-}
-
 .billing-entitlement-tile-compact .billing-account-plan-picker {
   grid-column: 1 / -1;
   grid-row: 3;
@@ -165,14 +161,6 @@
 
 .billing-entitlement-tile-compact .billing-account-plan-list {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.billing-account-plan-actions .btn {
-  justify-content: center;
-  width: 100%;
-  min-width: 0;
-  white-space: normal;
-  text-align: center;
 }
 
 .billing-usage-list {

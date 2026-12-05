@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { Surface, RunProfile } from "../account-types.js";
 import {
   TkAlert,
+  TkButton,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
@@ -49,21 +50,17 @@ export function SurfacesSection({
         description={t("surfaces.description")}
         actions={
           <div className="tk-v1-page-action-group" data-tutorial-id="account-surface-actions">
-            <button
-              className="btn btn-secondary btn-sm"
-              onClick={onRefreshTools}
-              disabled={refreshingTools}
-            >
+            <TkButton variant="secondary" onClick={onRefreshTools} disabled={refreshingTools}>
               {refreshingTools ? t("common.loading") : t("surfaces.refreshTools")}
-            </button>
+            </TkButton>
             {surfaces.length > 0 && (
-              <button className="btn btn-secondary btn-sm" onClick={onOpenPreset}>
+              <TkButton variant="secondary" onClick={onOpenPreset}>
                 {t("surfaces.createFromPreset")}
-              </button>
+              </TkButton>
             )}
-            <button className="btn btn-primary btn-sm" onClick={onCreateSurface}>
+            <TkButton variant="primary" onClick={onCreateSurface}>
               {t("surfaces.createSurface")}
-            </button>
+            </TkButton>
           </div>
         }
       />
@@ -89,18 +86,12 @@ export function SurfacesSection({
                     )}
                     {!isSystem && (
                       <div className="acct-item-actions">
-                        <button
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => onEditSurface(s)}
-                        >
+                        <TkButton variant="secondary" size="sm" onClick={() => onEditSurface(s)}>
                           {t("surfaces.editSurface")}
-                        </button>
-                        <button
-                          className="btn btn-danger btn-sm"
-                          onClick={() => onDeleteSurface(s.id)}
-                        >
+                        </TkButton>
+                        <TkButton variant="danger" size="sm" onClick={() => onDeleteSurface(s.id)}>
                           {t("surfaces.deleteSurface")}
-                        </button>
+                        </TkButton>
                       </div>
                     )}
                   </div>

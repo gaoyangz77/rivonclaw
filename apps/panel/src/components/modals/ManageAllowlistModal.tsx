@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { TkModal as Modal } from "../design-system/Overlays.js";
-import { TkConfirmDialog as ConfirmDialog } from "../design-system/index.js";
+import { TkModal as Modal, TkModalBody, TkModalFooter } from "../design-system/Overlays.js";
+import { TkButton, TkConfirmDialog as ConfirmDialog } from "../design-system/index.js";
 import { TkAlert, TkEmptyState, TkLoadingState, TkTableFrame } from "../design-system/index.js";
 import {
   fetchPairingRequests,
@@ -120,9 +120,10 @@ export function ManageAllowlistModal({
       isOpen={isOpen}
       onClose={onClose}
       title={`${t("pairing.modalTitle")} - ${channelLabel}`}
-      maxWidth={700}
+      size="lg"
+      padding="none"
     >
-      <div className="modal-content-col">
+      <TkModalBody className="modal-content-col">
         {/* Loading State */}
         {loading && <TkLoadingState label={`${t("common.loading")}...`} />}
 
@@ -162,15 +163,16 @@ export function ManageAllowlistModal({
                         <td>{request.id}</td>
                         <td className="td-muted">{formatTimeAgo(request.createdAt)}</td>
                         <td className="text-right">
-                          <button
-                            className="btn btn-primary btn-sm"
+                          <TkButton
+                            variant="primary"
+                            size="sm"
                             onClick={() => handleApprove(request.code)}
                             disabled={processing === request.code}
                           >
                             {processing === request.code
                               ? t("pairing.approving")
                               : t("pairing.approve")}
-                          </button>
+                          </TkButton>
                         </td>
                       </tr>
                     ))}
@@ -204,13 +206,14 @@ export function ManageAllowlistModal({
                       <tr key={entry}>
                         <td>{entry}</td>
                         <td className="text-right">
-                          <button
-                            className="btn btn-danger btn-sm"
+                          <TkButton
+                            variant="danger"
+                            size="sm"
                             onClick={() => setRemoveConfirm(entry)}
                             disabled={processing === entry}
                           >
                             {processing === entry ? t("pairing.removing") : t("common.remove")}
-                          </button>
+                          </TkButton>
                         </td>
                       </tr>
                     ))}
@@ -220,14 +223,14 @@ export function ManageAllowlistModal({
             )}
           </div>
         )}
-
-        {/* Close Button */}
-        <div className="modal-actions">
-          <button className="btn btn-secondary" onClick={onClose}>
+      </TkModalBody>
+      <TkModalFooter
+        cancel={
+          <TkButton variant="secondary" onClick={onClose}>
             {t("common.close")}
-          </button>
-        </div>
-      </div>
+          </TkButton>
+        }
+      />
 
       {/* Remove Confirm Dialog */}
       <ConfirmDialog

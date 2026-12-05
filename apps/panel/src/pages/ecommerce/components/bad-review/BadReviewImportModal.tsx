@@ -103,7 +103,7 @@ export const BadReviewImportModal = observer(function BadReviewImportModal({
       }}
       title={t(`${PREFIX}.title`)}
       closeLabel={t("common.close")}
-      maxWidth={760}
+      size="lg"
     >
       <div className="bad-review-import">
         <input

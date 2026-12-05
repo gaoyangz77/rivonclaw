@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { TkModal as Modal } from "../design-system/Overlays.js";
+import { TkModal as Modal, TkModalBody, TkModalFooter } from "../design-system/Overlays.js";
 import { Select } from "../inputs/Select.js";
 import { CopyIcon, CheckIcon, InfoIcon } from "../icons.js";
 import { GQL } from "@rivonclaw/core";
@@ -11,6 +11,7 @@ import {
   onboardingSellerTypes,
   platformAppsForOnboardingSelection,
 } from "../../lib/shop-onboarding-options.js";
+import { TkButton } from "../design-system/Primitives.js";
 
 interface ConnectShopModalProps {
   isOpen: boolean;
@@ -97,8 +98,9 @@ export function ConnectShopModal({
       }}
       title={t("ecommerce.addShopModal.title")}
       preventBackdropClose={oauthWaiting}
+      padding="none"
     >
-      <div className="modal-form-col" data-tutorial-id="shops-connect-form">
+      <TkModalBody className="modal-form-col" data-tutorial-id="shops-connect-form">
         {!oauthWaiting ? (
           <>
             <div>
@@ -166,22 +168,6 @@ export function ConnectShopModal({
               />
             </div>
             {matchError && <div className="form-hint form-hint-error">{matchError}</div>}
-            <div className="modal-actions" data-tutorial-id="shops-connect-actions">
-              <button
-                className="btn btn-secondary"
-                data-tutorial-id="shops-connect-cancel"
-                onClick={onClose}
-              >
-                {t("common.cancel")}
-              </button>
-              <button
-                className="btn btn-primary"
-                onClick={() => onConnectShop(selectedPlatformAppId)}
-                disabled={oauthLoading || !selectedPlatformAppId}
-              >
-                {oauthLoading ? t("common.loading") : t("ecommerce.addShopModal.addButton")}
-              </button>
-            </div>
           </>
         ) : (
           <div className="oauth-flow" data-tutorial-id="shops-oauth-flow">
@@ -220,13 +206,32 @@ export function ConnectShopModal({
             </div>
 
             <div className="oauth-flow-actions">
-              <button className="btn btn-secondary" onClick={onCancelOAuth}>
+              <TkButton variant="secondary" onClick={onCancelOAuth}>
                 {t("common.cancel")}
-              </button>
+              </TkButton>
             </div>
           </div>
         )}
-      </div>
+      </TkModalBody>
+      {!oauthWaiting && (
+        <TkModalFooter
+          data-tutorial-id="shops-connect-actions"
+          cancel={
+            <TkButton variant="secondary" data-tutorial-id="shops-connect-cancel" onClick={onClose}>
+              {t("common.cancel")}
+            </TkButton>
+          }
+          primary={
+            <TkButton
+              variant="primary"
+              onClick={() => onConnectShop(selectedPlatformAppId)}
+              disabled={oauthLoading || !selectedPlatformAppId}
+            >
+              {oauthLoading ? t("common.loading") : t("ecommerce.addShopModal.addButton")}
+            </TkButton>
+          }
+        />
+      )}
     </Modal>
   );
 }

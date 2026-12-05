@@ -7,6 +7,8 @@ import {
   TkField,
   TkFormStack,
   TkModal as Modal,
+  TkModalBody,
+  TkModalFooter,
   TkPrivate,
 } from "../../../components/design-system/index.js";
 import { Select } from "../../../components/inputs/Select.js";
@@ -99,10 +101,12 @@ export function AffiliateTeamLeadEditor({
           ? "ecommerce.affiliateTeam.teamLeadEditTitle"
           : "ecommerce.affiliateTeam.teamLeadAddTitle",
       )}
-      maxWidth={520}
+      size="md"
       closeLabel={t("common.close")}
+      padding="none"
     >
       <form
+        className="tk-v1-modal-form-shell"
         onSubmit={(event) => {
           event.preventDefault();
           if (!canSave || saving) return;
@@ -118,77 +122,83 @@ export function AffiliateTeamLeadEditor({
           });
         }}
       >
-        <TkFormStack>
-          <PlanRefusalAlert error={planRefusal} />
-          {lead ? (
-            <div className="affiliate-team-structure-field">
-              <span>{t("ecommerce.affiliateTeam.teamStructureMember")}</span>
-              {boundMember ? (
-                <TkPrivate>{memberLabel(boundMember)}</TkPrivate>
-              ) : (
-                <TkAlert tone="warning">
-                  {t("ecommerce.affiliateTeam.teamStructureMemberIneligible")}
-                </TkAlert>
-              )}
-            </div>
-          ) : members.length === 0 ? (
-            <TkAlert
-              tone="info"
-              actions={
-                <TkButton size="sm" onClick={() => openPanelRoute(ACCOUNT_MEMBERS_ROUTE)}>
-                  {t("ecommerce.affiliateTeam.teamStructureOpenMembers")}
-                </TkButton>
-              }
-            >
-              {t("ecommerce.affiliateTeam.teamLeadNoEligibleMembers")}
-            </TkAlert>
-          ) : (
-            <label className="affiliate-team-structure-field">
-              <span>{t("ecommerce.affiliateTeam.teamStructureMember")}</span>
-              <Select
-                value={memberUserId}
-                onChange={pickMember}
-                searchable
-                searchPlaceholder={t("ecommerce.affiliateTeam.teamStructureMemberSearch")}
-                placeholder={t("ecommerce.affiliateTeam.teamStructureMemberPlaceholder")}
-                ariaLabel={t("ecommerce.affiliateTeam.teamStructureMember")}
-                options={members.map((member) => ({
-                  value: member.userId,
-                  label: memberLabel(member),
-                  sensitive: true,
-                  searchTerms: [member.email, member.name ?? ""],
-                }))}
-              />
-              <small className="form-hint">{t("ecommerce.affiliateTeam.teamLeadMemberHint")}</small>
-            </label>
-          )}
-          <TkField
-            label={t("ecommerce.affiliateTeam.teamStructureDisplayName")}
-            hint={t("ecommerce.affiliateTeam.teamStructureDisplayNameHint")}
-            value={displayName}
-            onChange={(event) => setDisplayName(event.target.value)}
-            autoComplete="off"
-          />
-          <label className="affiliate-team-structure-field">
-            <span>{t("ecommerce.affiliateTeam.teamStructureReportsTo")}</span>
-            <Select
-              value={parentLeadId}
-              onChange={setParentLeadId}
-              ariaLabel={t("ecommerce.affiliateTeam.teamStructureReportsTo")}
-              options={[
-                { value: "", label: t("ecommerce.affiliateTeam.teamStructureNoParent") },
-                ...parentOptions.map((candidate) => ({
-                  value: candidate.id,
-                  label: candidate.displayName,
-                })),
-              ]}
+        <TkModalBody>
+          <TkFormStack>
+            <PlanRefusalAlert error={planRefusal} />
+            {lead ? (
+              <div className="affiliate-team-structure-field">
+                <span>{t("ecommerce.affiliateTeam.teamStructureMember")}</span>
+                {boundMember ? (
+                  <TkPrivate>{memberLabel(boundMember)}</TkPrivate>
+                ) : (
+                  <TkAlert tone="warning">
+                    {t("ecommerce.affiliateTeam.teamStructureMemberIneligible")}
+                  </TkAlert>
+                )}
+              </div>
+            ) : members.length === 0 ? (
+              <TkAlert
+                tone="info"
+                actions={
+                  <TkButton size="sm" onClick={() => openPanelRoute(ACCOUNT_MEMBERS_ROUTE)}>
+                    {t("ecommerce.affiliateTeam.teamStructureOpenMembers")}
+                  </TkButton>
+                }
+              >
+                {t("ecommerce.affiliateTeam.teamLeadNoEligibleMembers")}
+              </TkAlert>
+            ) : (
+              <label className="affiliate-team-structure-field">
+                <span>{t("ecommerce.affiliateTeam.teamStructureMember")}</span>
+                <Select
+                  value={memberUserId}
+                  onChange={pickMember}
+                  searchable
+                  searchPlaceholder={t("ecommerce.affiliateTeam.teamStructureMemberSearch")}
+                  placeholder={t("ecommerce.affiliateTeam.teamStructureMemberPlaceholder")}
+                  ariaLabel={t("ecommerce.affiliateTeam.teamStructureMember")}
+                  options={members.map((member) => ({
+                    value: member.userId,
+                    label: memberLabel(member),
+                    sensitive: true,
+                    searchTerms: [member.email, member.name ?? ""],
+                  }))}
+                />
+                <small className="form-hint">{t("ecommerce.affiliateTeam.teamLeadMemberHint")}</small>
+              </label>
+            )}
+            <TkField
+              label={t("ecommerce.affiliateTeam.teamStructureDisplayName")}
+              hint={t("ecommerce.affiliateTeam.teamStructureDisplayNameHint")}
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
+              autoComplete="off"
             />
-          </label>
-          <AffiliateStaffPermissionsField role="TEAM_LEAD" value={permissions} onChange={setPermissions} />
-          <div className="tk-v1-modal-actions">
+            <label className="affiliate-team-structure-field">
+              <span>{t("ecommerce.affiliateTeam.teamStructureReportsTo")}</span>
+              <Select
+                value={parentLeadId}
+                onChange={setParentLeadId}
+                ariaLabel={t("ecommerce.affiliateTeam.teamStructureReportsTo")}
+                options={[
+                  { value: "", label: t("ecommerce.affiliateTeam.teamStructureNoParent") },
+                  ...parentOptions.map((candidate) => ({
+                    value: candidate.id,
+                    label: candidate.displayName,
+                  })),
+                ]}
+              />
+            </label>
+            <AffiliateStaffPermissionsField role="TEAM_LEAD" value={permissions} onChange={setPermissions} />
+          </TkFormStack>
+        </TkModalBody>
+        <TkModalFooter
+          cancel={
             <TkButton type="button" onClick={onClose} disabled={saving}>
               {t("common.cancel")}
             </TkButton>
+          }
+          primary={
             <TkButton
               type="submit"
               variant="primary"
@@ -197,8 +207,8 @@ export function AffiliateTeamLeadEditor({
             >
               {t("common.save")}
             </TkButton>
-          </div>
-        </TkFormStack>
+          }
+        />
       </form>
     </Modal>
   );

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { DownloadIcon } from "../../../components/icons.js";
-import { TkSegmented } from "../../../components/design-system/index.js";
+import { TkButton, TkSegmented } from "../../../components/design-system/index.js";
 import type { useAffiliateCreatorImport } from "../hooks/useAffiliateCreatorImport.js";
 
 /** Step 1 of the Creator import: choose the update mode, get the template, add the file. */
@@ -67,14 +67,15 @@ export function AffiliateCreatorImportAddStep({
             })}
           </p>
         </div>
-        <button
-          className="btn btn-secondary"
+        <TkButton
+          variant="secondary"
+          leadingIcon={<DownloadIcon />}
           type="button"
           onClick={() => void downloadTemplate()}
           disabled={protectionImportBusy}
         >
-          <DownloadIcon /> {t("ecommerce.affiliateTeam.downloadTemplate")}
-        </button>
+          {t("ecommerce.affiliateTeam.downloadTemplate")}
+        </TkButton>
       </div>
       <div
         className={`affiliate-protection-dropzone ${protectionDragActive ? "is-dragging" : ""} ${protectionImportPhase === "PARSING" ? "is-busy" : ""}`}
@@ -101,14 +102,14 @@ export function AffiliateCreatorImportAddStep({
           </h3>
           <p>{t("ecommerce.affiliateTeam.protectionImportDropHint")}</p>
         </div>
-        <button
-          className="btn btn-secondary"
+        <TkButton
+          variant="secondary"
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={protectionImportBusy}
         >
           {t("ecommerce.affiliateTeam.protectionImportChooseFile")}
-        </button>
+        </TkButton>
         <small>.xlsx · .xls · .csv</small>
       </div>
     </div>

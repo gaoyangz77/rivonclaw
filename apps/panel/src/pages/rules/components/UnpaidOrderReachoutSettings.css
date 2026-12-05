@@ -882,10 +882,6 @@
     grid-template-columns: 42px minmax(0, 1fr);
   }
 
-  .unpaid-experiment-summary > .btn {
-    grid-column: 1 / -1;
-  }
-
   .unpaid-workspace-body {
     grid-template-columns: 1fr;
   }

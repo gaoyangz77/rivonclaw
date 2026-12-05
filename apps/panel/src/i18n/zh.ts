@@ -938,6 +938,7 @@ export default {
     tabInstalled: "已安装",
     search: "搜索技能...",
     allCategories: "全部",
+    categoryLabel: "分类",
     install: "安装",
     installing: "安装中...",
     installed: "已安装",

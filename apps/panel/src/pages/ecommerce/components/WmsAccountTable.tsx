@@ -159,8 +159,9 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                         </td>
                         <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
                           <div className="td-actions shop-table-actions wms-account-actions">
-                            <button
-                              className="btn btn-secondary btn-sm"
+                            <TkButton
+                              variant="secondary"
+                              size="sm"
                               onClick={() =>
                                 inventory.syncWmsWarehouses(account.id).catch(() => {})
                               }
@@ -169,16 +170,18 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                               {syncing
                                 ? t("common.loading")
                                 : t("ecommerce.inventory.syncWarehouses")}
-                            </button>
-                            <button
-                              className="btn btn-secondary btn-sm"
+                            </TkButton>
+                            <TkButton
+                              variant="secondary"
+                              size="sm"
                               onClick={() => inventory.openEditWmsAccountModal(account)}
                               disabled={syncing || syncingGoods || deleting || wmsLocked}
                             >
                               {t("common.edit")}
-                            </button>
-                            <button
-                              className="btn btn-secondary btn-sm"
+                            </TkButton>
+                            <TkButton
+                              variant="secondary"
+                              size="sm"
                               onClick={() =>
                                 inventory
                                   .startWmsInventoryGoodsSyncWorkflow(account.id)
@@ -189,14 +192,15 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                               {syncingGoods
                                 ? t("common.loading")
                                 : t("ecommerce.inventory.syncInventoryGoods")}
-                            </button>
-                            <button
-                              className="btn btn-danger btn-sm"
+                            </TkButton>
+                            <TkButton
+                              variant="danger"
+                              size="sm"
                               onClick={() => setDeleteAccountId(account.id)}
                               disabled={syncing || syncingGoods || deleting || wmsLocked}
                             >
                               {deleting ? t("common.loading") : t("common.delete")}
-                            </button>
+                            </TkButton>
                           </div>
                         </td>
                       </tr>

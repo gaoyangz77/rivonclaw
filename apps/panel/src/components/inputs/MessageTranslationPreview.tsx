@@ -1,5 +1,12 @@
 import { useTranslation } from "react-i18next";
-import { TkAlert, TkBadge, TkButton, TkModal } from "../design-system/index.js";
+import {
+  TkAlert,
+  TkBadge,
+  TkButton,
+  TkModal,
+  TkModalBody,
+  TkModalFooter,
+} from "../design-system/index.js";
 import type { useMessageTranslation } from "../../hooks/useMessageTranslation.js";
 import { languageLabel } from "../../lib/message-translation.js";
 import "./MessageTranslationPreview.css";
@@ -21,9 +28,13 @@ export function MessageTranslationPreview({
       closeLabel={t("common.close")}
       hideCloseButton={preview.sending}
       preventBackdropClose={preview.sending}
-      maxWidth={640}
+      size="lg"
+      padding="none"
     >
-      <div className="message-translation-preview" aria-busy={preview.loading || preview.sending}>
+      <TkModalBody
+        className="message-translation-preview"
+        aria-busy={preview.loading || preview.sending}
+      >
         {language ? (
           <div className="message-translation-language">
             <strong>{t("messageTranslation.target", { language })}</strong>
@@ -60,15 +71,21 @@ export function MessageTranslationPreview({
             {preview.error}
           </TkAlert>
         ) : null}
-        <div className="tk-v1-modal-actions">
-          <TkButton disabled={preview.sending} variant="secondary" onClick={controller.close}>
-            {t("common.cancel")}
-          </TkButton>
-          {!preview.loading && !preview.language ? (
+      </TkModalBody>
+      <TkModalFooter
+        actions={
+          !preview.loading && !preview.language ? (
             <TkButton variant="secondary" onClick={() => void controller.generate()}>
               {t("messageTranslation.retry")}
             </TkButton>
-          ) : null}
+          ) : null
+        }
+        cancel={
+          <TkButton disabled={preview.sending} variant="secondary" onClick={controller.close}>
+            {t("common.cancel")}
+          </TkButton>
+        }
+        primary={
           <TkButton
             variant="primary"
             disabled={preview.loading || !preview.text.trim()}
@@ -77,8 +94,8 @@ export function MessageTranslationPreview({
           >
             {t(preview.textSent ? "messageTranslation.retryRemaining" : "messageTranslation.send")}
           </TkButton>
-        </div>
-      </div>
+        }
+      />
     </TkModal>
   );
 }

@@ -2,8 +2,8 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import QRCode from "qrcode";
 import { startQrLogin, waitQrLogin, type QrLoginResult } from "../../api/channels.js";
-import { TkModal as Modal } from "../design-system/Overlays.js";
-import { TkAlert, TkLoadingState } from "../design-system/index.js";
+import { TkModal as Modal, TkModalBody, TkModalFooter } from "../design-system/Overlays.js";
+import { TkAlert, TkButton, TkLoadingState } from "../design-system/index.js";
 
 type QrLoginPhase = "loading" | "scanning" | "refreshing" | "success" | "error";
 
@@ -212,8 +212,8 @@ export function QrLoginModal({ channelId, onClose, onSuccess }: QrLoginModalProp
   }, [startLogin, clearCountdown]);
 
   return (
-    <Modal isOpen onClose={onClose} title={t("qrLogin.title")} maxWidth={420}>
-      <div className="modal-form-col">
+    <Modal isOpen onClose={onClose} title={t("qrLogin.title")} size="sm" padding="none">
+      <TkModalBody className="modal-form-col">
         {errorMessage && <TkAlert tone="danger">{errorMessage}</TkAlert>}
 
         <div className="qr-login-body">
@@ -245,19 +245,22 @@ export function QrLoginModal({ channelId, onClose, onSuccess }: QrLoginModalProp
               )}
             </div>
           )}
-
-          {phase === "error" && (
-            <div className="modal-actions">
-              <button className="btn btn-primary" onClick={startLogin}>
-                {t("qrLogin.retry")}
-              </button>
-              <button className="btn btn-secondary" onClick={onClose}>
-                {t("common.close")}
-              </button>
-            </div>
-          )}
         </div>
-      </div>
+      </TkModalBody>
+      {phase === "error" && (
+        <TkModalFooter
+          cancel={
+            <TkButton variant="secondary" onClick={onClose}>
+              {t("common.close")}
+            </TkButton>
+          }
+          primary={
+            <TkButton variant="primary" onClick={startLogin}>
+              {t("qrLogin.retry")}
+            </TkButton>
+          }
+        />
+      )}
     </Modal>
   );
 }

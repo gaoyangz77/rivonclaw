@@ -200,18 +200,6 @@
   margin-top: 16px;
 }
 
-.cs-billing-access-actions .btn {
-  height: 34px;
-  padding: 6px 12px;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.cs-billing-access-actions .btn svg {
-  flex: 0 0 auto;
-}
-
 .cs-billing-action-btn {
   border-color: var(--tk-v1-border-default);
   background: var(--tk-v1-bg-surface);

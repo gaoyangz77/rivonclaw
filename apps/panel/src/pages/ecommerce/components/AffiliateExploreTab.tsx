@@ -23,6 +23,7 @@ import {
 import { Select } from "../../../components/inputs/Select.js";
 import { ProductTableCell } from "../../../components/ecommerce/ProductTableCell.js";
 import {
+  TkButton,
   TkPanel,
   TkPanelBody,
   TkSegmented,
@@ -526,14 +527,14 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                   if (event.key === "Enter") void searchValues();
                 }}
               />
-              <button
+              <TkButton
                 type="button"
-                className="btn btn-secondary"
+                variant="secondary"
                 onClick={() => void searchValues()}
                 disabled={valueState.loading}
               >
                 {t("ecommerce.affiliateAnalytics.search")}
-              </button>
+              </TkButton>
             </div>
             {/* Rendered only with results: as a bordered field, an empty frame
                 would show before the first search. */}
@@ -631,16 +632,16 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
               {t("ecommerce.affiliateAnalytics.explore.notRun")}
             </span>
           )}
-          <button
+          <TkButton
             type="button"
-            className="btn btn-primary affiliate-run"
+            variant="primary"
             disabled={!legal || !draft.metrics.length || !shopIds.length || queryState.loading}
             onClick={() => void execute(activeDraft)}
           >
             {queryState.loading
               ? t("ecommerce.affiliateAnalytics.running")
               : t("ecommerce.affiliateAnalytics.run")}
-          </button>
+          </TkButton>
         </div>
       </section>
 
@@ -648,13 +649,13 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
         <section className="affiliate-state is-error">
           <strong>{t("ecommerce.affiliateAnalytics.errorTitle")}</strong>
           <p>{queryState.error.message}</p>
-          <button
-            className="btn btn-secondary"
+          <TkButton
+            variant="secondary"
             type="button"
             onClick={() => void execute(activeDraft)}
           >
             {t("ecommerce.affiliateAnalytics.retry")}
-          </button>
+          </TkButton>
         </section>
       )}
       {result && executed && (
@@ -906,14 +907,15 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
             )}
             <LoadedListBackToTop enabled={loadedMore} />
             {result.pageInfo.hasMore && (
-              <button
-                className="btn btn-secondary affiliate-load-more"
+              <TkButton
+                variant="secondary"
+                className="affiliate-load-more"
                 type="button"
                 disabled={queryState.loading}
                 onClick={() => void execute(executed, true)}
               >
                 {t("ecommerce.affiliateAnalytics.loadMore")}
-              </button>
+              </TkButton>
             )}
           </section>
         </>

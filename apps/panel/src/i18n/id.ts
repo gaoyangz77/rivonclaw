@@ -977,6 +977,7 @@ export default {
     tabInstalled: "Dipasang",
     search: "Keterampilan pencarian...",
     allCategories: "Semua",
+    categoryLabel: "Kategori",
     install: "Instal",
     installing: "Memasang...",
     installed: "Dipasang",

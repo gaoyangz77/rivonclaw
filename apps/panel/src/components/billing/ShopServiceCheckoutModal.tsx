@@ -7,7 +7,7 @@ import { Select } from "../inputs/Select.js";
 import { TkModal as Modal } from "../design-system/Overlays.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { PaymentPendingModal } from "./PaymentPendingModal.js";
-import { TkAlert } from "../design-system/index.js";
+import { TkAlert, TkButton, TkModalBody, TkModalFooter } from "../design-system/index.js";
 import {
   billingPlanDisplayName,
   checkoutProviderLabelKey,
@@ -170,8 +170,8 @@ export const ShopServiceCheckoutModal = observer(function ShopServiceCheckoutMod
 
   return (
     <>
-      <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth={560}>
-        <div className="service-checkout-form">
+      <Modal isOpen={isOpen} onClose={onClose} title={title} size="md" padding="none">
+        <TkModalBody className="service-checkout-form">
           <div className="service-checkout-field">
             <span className="service-checkout-label">
               {planLabel ?? t("billing.chooseShopServicePlan")}
@@ -270,21 +270,25 @@ export const ShopServiceCheckoutModal = observer(function ShopServiceCheckoutMod
               {t(`billing.subscriptionStartAction.${checkoutNotice}`)}
             </div>
           )}
+        </TkModalBody>
 
-          <div className="modal-actions">
-            <button className="btn btn-secondary" type="button" onClick={onClose}>
+        <TkModalFooter
+          cancel={
+            <TkButton variant="secondary" type="button" onClick={onClose}>
               {t("common.cancel")}
-            </button>
-            <button
-              className="btn btn-primary"
+            </TkButton>
+          }
+          primary={
+            <TkButton
+              variant="primary"
               type="button"
               onClick={() => startCheckout().catch(() => {})}
               disabled={!selectedPlan || !targetScopeId || entityStore.paymentInFlight}
             >
               {entityStore.paymentInFlight ? t("common.loading") : t("billing.continueToPayment")}
-            </button>
-          </div>
-        </div>
+            </TkButton>
+          }
+        />
       </Modal>
       <PaymentPendingModal
         paymentId={activeCheckoutId}

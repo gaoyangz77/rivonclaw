@@ -9,7 +9,12 @@ import {
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
 import { useIsWorkspaceTabActive } from "../../lib/workspace-tab-context.js";
-import { TkModal as Modal } from "../../components/design-system/index.js";
+import {
+  TkButton,
+  TkModal as Modal,
+  TkModalBody,
+  TkModalFooter,
+} from "../../components/design-system/index.js";
 import { ChatStoreProvider, useChatStore, useChatController } from "./ChatStoreProvider.js";
 import { ChatPreferenceStoreProvider } from "./ChatPreferenceStoreProvider.js";
 import { SessionTabBar } from "./SessionTabBar.js";
@@ -438,39 +443,48 @@ const ChatPageInner = observer(function ChatPageInner() {
         isOpen={examples.editingExample !== null}
         onClose={examples.cancelEdit}
         title={t("chat.editExample")}
-        maxWidth={480}
+        size="md"
+        padding="none"
       >
         {examples.editingExample && (
           <>
-            <textarea
-              className="chat-example-edit-textarea"
-              value={examples.editingExampleDraft}
-              onChange={(e) => examples.setEditingExampleDraft(e.target.value)}
-              rows={3}
-              autoFocus
-            />
-            <div className="modal-actions">
-              {examples.customExamples[examples.editingExample] && (
-                <button
-                  className="btn btn-secondary"
-                  onClick={() => examples.restoreDefault(examples.editingExample!)}
+            <TkModalBody>
+              <textarea
+                className="chat-example-edit-textarea"
+                value={examples.editingExampleDraft}
+                onChange={(e) => examples.setEditingExampleDraft(e.target.value)}
+                rows={3}
+                autoFocus
+              />
+            </TkModalBody>
+            <TkModalFooter
+              actions={
+                examples.customExamples[examples.editingExample] && (
+                  <TkButton
+                    variant="secondary"
+                    onClick={() => examples.restoreDefault(examples.editingExample!)}
+                  >
+                    {t("chat.restoreDefault")}
+                  </TkButton>
+                )
+              }
+              cancel={
+                <TkButton variant="secondary" onClick={examples.cancelEdit}>
+                  {t("common.cancel")}
+                </TkButton>
+              }
+              primary={
+                <TkButton
+                  variant="primary"
+                  disabled={!examples.editingExampleDraft.trim()}
+                  onClick={() =>
+                    examples.saveExample(examples.editingExample!, examples.editingExampleDraft)
+                  }
                 >
-                  {t("chat.restoreDefault")}
-                </button>
-              )}
-              <button className="btn btn-secondary" onClick={examples.cancelEdit}>
-                {t("common.cancel")}
-              </button>
-              <button
-                className="btn btn-primary"
-                disabled={!examples.editingExampleDraft.trim()}
-                onClick={() =>
-                  examples.saveExample(examples.editingExample!, examples.editingExampleDraft)
-                }
-              >
-                {t("common.save")}
-              </button>
-            </div>
+                  {t("common.save")}
+                </TkButton>
+              }
+            />
           </>
         )}
       </Modal>

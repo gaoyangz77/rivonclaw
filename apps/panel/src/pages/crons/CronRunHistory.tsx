@@ -1,7 +1,7 @@
 import { LoadedListBackToTop } from "../../components/navigation/LoadedListBackToTop.js";
 import { useState, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { TkModal as Modal } from "../../components/design-system/index.js";
+import { TkButton, TkModal as Modal } from "../../components/design-system/index.js";
 import type { CronRunLogEntry, CronRunsResult } from "./cron-utils.js";
 import { formatDuration } from "./cron-utils.js";
 import { DEFAULTS } from "@rivonclaw/core";
@@ -91,12 +91,7 @@ export function CronRunHistory({ jobId, jobName, fetchRuns, onClose }: CronRunHi
   }
 
   return (
-    <Modal
-      isOpen
-      onClose={onClose}
-      title={`${t("crons.historyTitle")} — ${jobName}`}
-      maxWidth={720}
-    >
+    <Modal isOpen onClose={onClose} title={`${t("crons.historyTitle")} — ${jobName}`} size="lg">
       <LoadedListBackToTop enabled={loadedMore} />
       {error && <TkAlert tone="danger">{error}</TkAlert>}
 
@@ -151,11 +146,11 @@ export function CronRunHistory({ jobId, jobName, fetchRuns, onClose }: CronRunHi
 
           {hasMore && (
             <div className="form-actions">
-              <button className="btn btn-secondary" onClick={loadMore} disabled={loading}>
+              <TkButton variant="secondary" onClick={loadMore} disabled={loading}>
                 {loading
                   ? t("common.loading")
                   : `${t("crons.loadMore")} (${entries.length}/${total})`}
-              </button>
+              </TkButton>
             </div>
           )}
         </>

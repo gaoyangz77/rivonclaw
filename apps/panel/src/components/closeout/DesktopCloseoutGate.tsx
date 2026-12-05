@@ -6,7 +6,7 @@ import { trackEvent } from "../../api/settings.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useRuntimeStatus } from "../../store/RuntimeStatusProvider.js";
 import { AuthModal } from "../modals/AuthModal.js";
-import { TkAlert, TkButton, TkModal } from "../design-system/index.js";
+import { TkAlert, TkButton, TkModal, TkModalBody, TkModalFooter } from "../design-system/index.js";
 import "./Closeout.css";
 
 const KNOWN_ERROR_CODES = new Set([
@@ -70,70 +70,79 @@ export const DesktopCloseoutGate = observer(function DesktopCloseoutGate() {
         isOpen
         onClose={() => {}}
         title={result ? t("closeout.resultTitle") : t("closeout.modalTitle")}
-        maxWidth={520}
+        size="md"
         hideCloseButton
         preventBackdropClose
+        padding="none"
       >
         {result ? (
-          <div className="closeout-gate-body">
-            <p>
-              {t("closeout.resultCounts", {
-                wechat: result.receipt.wechatAccounts,
-                feishu: result.receipt.feishuAccounts,
-                tasks: result.receipt.scheduledTasks,
-                files: result.receipt.files,
-              })}
-            </p>
-            {skippedIds.length > 0 && (
-              <TkAlert tone="warning">
-                {t("closeout.skippedAccounts", { ids: skippedIds.join(", ") })}
-              </TkAlert>
-            )}
-            {result.filesOverTotalCap > 0 && (
-              <TkAlert tone="warning">
-                {t("closeout.filesOverCap", { count: result.filesOverTotalCap })}
-              </TkAlert>
-            )}
-            <div className="tk-v1-modal-actions">
-              <TkButton variant="primary" onClick={() => setResult(null)}>
-                {t("closeout.done")}
-              </TkButton>
-            </div>
-          </div>
-        ) : (
-          <div className="closeout-gate-body">
-            <p>{t("closeout.modalIntro")}</p>
-            <p className="closeout-gate-secondary">{t("closeout.modalWhat")}</p>
-            <p className="closeout-gate-secondary">{t("closeout.modalHandover")}</p>
-            {!signedIn && <TkAlert tone="info">{t("closeout.signInRequired")}</TkAlert>}
-            {failure && (
-              <TkAlert tone="danger" title={t("closeout.errorTitle")}>
-                <p>
-                  {KNOWN_ERROR_CODES.has(failure.code)
-                    ? t(`closeout.errors.${failure.code}`)
-                    : t("closeout.errors.UNKNOWN")}
-                </p>
-                <p className="closeout-gate-detail">
-                  {t("closeout.errorDetail", { detail: failure.detail })}
-                </p>
-              </TkAlert>
-            )}
-            <div className="tk-v1-modal-actions">
-              {signedIn ? (
-                <TkButton variant="primary" loading={submitting} onClick={() => void migrate()}>
-                  {submitting
-                    ? t("closeout.migrating")
-                    : failure
-                      ? t("closeout.retry")
-                      : t("closeout.migrate")}
-                </TkButton>
-              ) : (
-                <TkButton variant="primary" onClick={() => setSignInOpen(true)}>
-                  {t("closeout.signIn")}
-                </TkButton>
+          <>
+            <TkModalBody className="closeout-gate-body">
+              <p>
+                {t("closeout.resultCounts", {
+                  wechat: result.receipt.wechatAccounts,
+                  feishu: result.receipt.feishuAccounts,
+                  tasks: result.receipt.scheduledTasks,
+                  files: result.receipt.files,
+                })}
+              </p>
+              {skippedIds.length > 0 && (
+                <TkAlert tone="warning">
+                  {t("closeout.skippedAccounts", { ids: skippedIds.join(", ") })}
+                </TkAlert>
               )}
-            </div>
-          </div>
+              {result.filesOverTotalCap > 0 && (
+                <TkAlert tone="warning">
+                  {t("closeout.filesOverCap", { count: result.filesOverTotalCap })}
+                </TkAlert>
+              )}
+            </TkModalBody>
+            <TkModalFooter
+              primary={
+                <TkButton variant="primary" onClick={() => setResult(null)}>
+                  {t("closeout.done")}
+                </TkButton>
+              }
+            />
+          </>
+        ) : (
+          <>
+            <TkModalBody className="closeout-gate-body">
+              <p>{t("closeout.modalIntro")}</p>
+              <p className="closeout-gate-secondary">{t("closeout.modalWhat")}</p>
+              <p className="closeout-gate-secondary">{t("closeout.modalHandover")}</p>
+              {!signedIn && <TkAlert tone="info">{t("closeout.signInRequired")}</TkAlert>}
+              {failure && (
+                <TkAlert tone="danger" title={t("closeout.errorTitle")}>
+                  <p>
+                    {KNOWN_ERROR_CODES.has(failure.code)
+                      ? t(`closeout.errors.${failure.code}`)
+                      : t("closeout.errors.UNKNOWN")}
+                  </p>
+                  <p className="closeout-gate-detail">
+                    {t("closeout.errorDetail", { detail: failure.detail })}
+                  </p>
+                </TkAlert>
+              )}
+            </TkModalBody>
+            <TkModalFooter
+              primary={
+                signedIn ? (
+                  <TkButton variant="primary" loading={submitting} onClick={() => void migrate()}>
+                    {submitting
+                      ? t("closeout.migrating")
+                      : failure
+                        ? t("closeout.retry")
+                        : t("closeout.migrate")}
+                  </TkButton>
+                ) : (
+                  <TkButton variant="primary" onClick={() => setSignInOpen(true)}>
+                    {t("closeout.signIn")}
+                  </TkButton>
+                )
+              }
+            />
+          </>
         )}
       </TkModal>
       <AuthModal isOpen={signInOpen} onClose={() => setSignInOpen(false)} />

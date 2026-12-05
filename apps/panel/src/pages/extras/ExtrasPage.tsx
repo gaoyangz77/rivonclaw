@@ -14,6 +14,7 @@ import { observer } from "mobx-react-lite";
 import { useRuntimeStatus } from "../../store/RuntimeStatusProvider.js";
 import {
   TkAlert,
+  TkButton,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
@@ -446,13 +447,9 @@ export const ExtrasPage = observer(function ExtrasPage() {
           )}
 
           <div className="extras-card-foot">
-            <button
-              className="btn btn-primary btn-action"
-              onClick={handleSaveStt}
-              disabled={sttSaving}
-            >
+            <TkButton variant="primary" onClick={handleSaveStt} disabled={sttSaving}>
               {sttSaving ? t("common.loading") : t("common.save")}
-            </button>
+            </TkButton>
           </div>
         </TkPanel>
 
@@ -593,13 +590,9 @@ export const ExtrasPage = observer(function ExtrasPage() {
           )}
 
           <div className="extras-card-foot">
-            <button
-              className="btn btn-primary btn-action"
-              onClick={handleSaveWebSearch}
-              disabled={webSearchSaving}
-            >
+            <TkButton variant="primary" onClick={handleSaveWebSearch} disabled={webSearchSaving}>
               {webSearchSaving ? t("common.loading") : t("common.save")}
-            </button>
+            </TkButton>
           </div>
         </TkPanel>
 
@@ -737,13 +730,9 @@ export const ExtrasPage = observer(function ExtrasPage() {
           )}
 
           <div className="extras-card-foot">
-            <button
-              className="btn btn-primary btn-action"
-              onClick={handleSaveEmbedding}
-              disabled={embeddingSaving}
-            >
+            <TkButton variant="primary" onClick={handleSaveEmbedding} disabled={embeddingSaving}>
               {embeddingSaving ? t("common.loading") : t("common.save")}
-            </button>
+            </TkButton>
           </div>
         </TkPanel>
       </div>

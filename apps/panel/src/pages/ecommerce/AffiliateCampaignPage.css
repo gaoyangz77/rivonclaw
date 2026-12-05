@@ -1693,12 +1693,6 @@
   font-weight: 600;
   line-height: 1.45;
 }
-.affiliate-campaign-wizard-body .btn-secondary,
-.affiliate-campaign-wizard-footer .btn-secondary {
-  border-color: var(--tk-v1-border-default);
-  background: var(--tk-v1-bg-surface);
-  color: var(--campaign-ink);
-}
 .affiliate-campaign-field-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -2863,23 +2857,6 @@
   flex-wrap: wrap;
 }
 
-.affiliate-campaign-detail-modal .affiliate-campaign-detail-actions .btn {
-  min-height: 34px;
-  padding: 6px 12px;
-  border-radius: var(--tk-v1-radius-3);
-  font-size: 13px;
-}
-
-.affiliate-campaign-detail-modal .affiliate-campaign-detail-actions .btn-secondary {
-  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 50%, var(--tk-v1-bg-surface));
-}
-
-.affiliate-campaign-detail-modal .affiliate-campaign-detail-actions .btn-danger {
-  border-color: color-mix(in srgb, var(--tk-v1-danger) 42%, var(--tk-v1-border-subtle));
-  background: color-mix(in srgb, var(--tk-v1-danger) 6%, var(--tk-v1-bg-surface));
-  color: var(--tk-v1-danger);
-}
-
 .affiliate-campaign-modal-policy-row {
   display: flex;
   flex-wrap: wrap;
@@ -3338,9 +3315,6 @@
   }
   .affiliate-campaign-detail-actions {
     width: 100%;
-  }
-  .affiliate-campaign-detail-actions .btn {
-    flex: 1;
   }
   .affiliate-campaign-modal-overview {
     padding-inline: 16px;

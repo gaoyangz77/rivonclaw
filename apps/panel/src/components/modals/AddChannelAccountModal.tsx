@@ -6,7 +6,7 @@ import { trackEvent } from "../../api/index.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { CHANNEL_SCHEMAS } from "../../lib/channel-schemas.js";
 import { TagInput } from "../inputs/TagInput.js";
-import { TkAlert } from "../design-system/index.js";
+import { TkAlert, TkButton, TkModalBody, TkModalFooter } from "../design-system/index.js";
 
 export interface AddChannelAccountModalProps {
   isOpen: boolean;
@@ -224,17 +224,12 @@ export function AddChannelAccountModal({
   if (!schema) {
     if (!isEdit) {
       return (
-        <Modal
-          isOpen={isOpen}
-          onClose={handleCancel}
-          title={t("channels.errorLabel")}
-          maxWidth={500}
-        >
+        <Modal isOpen={isOpen} onClose={handleCancel} title={t("channels.errorLabel")} size="md">
           <div>
             <p>{t("channels.errorChannelNotSupported", { channelId })}</p>
-            <button className="btn btn-primary" onClick={handleCancel}>
+            <TkButton variant="primary" onClick={handleCancel}>
               {t("channels.buttonCancel")}
-            </button>
+            </TkButton>
           </div>
         </Modal>
       );
@@ -245,9 +240,10 @@ export function AddChannelAccountModal({
         isOpen={isOpen}
         onClose={handleCancel}
         title={t("channels.modalTitleEdit", { channel: channelLabel })}
-        maxWidth={500}
+        size="md"
+        padding="none"
       >
-        <div className="modal-form-col modal-form-relative">
+        <TkModalBody className="modal-form-col modal-form-relative">
           {saving && (
             <div className="modal-saving-overlay">
               <div className="modal-saving-spinner" />
@@ -265,15 +261,19 @@ export function AddChannelAccountModal({
             />
           </div>
           {error && <TkAlert tone="danger">{error}</TkAlert>}
-          <div className="modal-actions">
-            <button className="btn btn-secondary" onClick={handleCancel}>
+        </TkModalBody>
+        <TkModalFooter
+          cancel={
+            <TkButton variant="secondary" onClick={handleCancel}>
               {t("channels.buttonCancel")}
-            </button>
-            <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
+            </TkButton>
+          }
+          primary={
+            <TkButton variant="primary" onClick={handleSave} disabled={saving}>
               {saving ? t("channels.buttonSaving") : t("channels.buttonUpdate")}
-            </button>
-          </div>
-        </div>
+            </TkButton>
+          }
+        />
       </Modal>
     );
   }
@@ -287,9 +287,10 @@ export function AddChannelAccountModal({
           ? t("channels.modalTitleEdit", { channel: channelLabel })
           : t("channels.modalTitleAdd", { channel: channelLabel })
       }
-      maxWidth={600}
+      size="md"
+      padding="none"
     >
-      <div className="modal-form-col modal-form-relative">
+      <TkModalBody className="modal-form-col modal-form-relative">
         {saving && (
           <div className="modal-saving-overlay">
             <div className="modal-saving-spinner" />
@@ -396,19 +397,23 @@ export function AddChannelAccountModal({
         )}
 
         {/* Action Buttons */}
-        <div className="modal-actions">
-          <button className="btn btn-secondary" onClick={handleCancel} disabled={saving}>
+      </TkModalBody>
+      <TkModalFooter
+        cancel={
+          <TkButton variant="secondary" onClick={handleCancel} disabled={saving}>
             {t("channels.buttonCancel")}
-          </button>
-          <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
+          </TkButton>
+        }
+        primary={
+          <TkButton variant="primary" onClick={handleSave} disabled={saving}>
             {saving
               ? t("channels.buttonSaving")
               : isEdit
                 ? t("channels.buttonUpdate")
                 : t("channels.buttonCreate")}
-          </button>
-        </div>
-      </div>
+          </TkButton>
+        }
+      />
     </Modal>
   );
 }

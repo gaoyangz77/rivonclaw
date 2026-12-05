@@ -137,13 +137,6 @@
   color: var(--color-text-secondary);
 }
 
-.modal-actions {
-  display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-  margin-top: 8px;
-}
-
 .modal-content-col {
   display: flex;
   flex-direction: column;

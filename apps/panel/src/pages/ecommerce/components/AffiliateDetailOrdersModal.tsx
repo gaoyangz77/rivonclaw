@@ -66,7 +66,7 @@ export function AffiliateDetailOrdersModal({
       isOpen
       onClose={onClose}
       title={t("ecommerce.affiliateAnalytics.details.ordersAndVideos")}
-      maxWidth={1080}
+      size="2xl"
       className="affiliate-detail-order-modal"
       closeLabel={t("common.close")}
     >

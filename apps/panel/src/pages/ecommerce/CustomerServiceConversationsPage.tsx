@@ -71,11 +71,13 @@ import {
   TkButton,
   TkEmptyState,
   TkField,
-  TkPageFrame,
-  TkPageHeader,
   TkIconButton,
   TkLoadingState,
   TkModal as Modal,
+  TkModalBody,
+  TkModalFooter,
+  TkPageFrame,
+  TkPageHeader,
   TkPanel,
   TkPrivate,
   TkTabs,
@@ -1571,7 +1573,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         title={
           selectedEscalation ? selectedEscalation.id : t("ecommerce.customerServiceWorkspace.title")
         }
-        maxWidth={720}
+        size="lg"
       >
         {selectedEscalation && (
           <EscalationDetailModal
@@ -1851,7 +1853,7 @@ function BadReviewModal({
       isOpen={Boolean(conversation)}
       onClose={onClose}
       title={t("ecommerce.customerServiceWorkspace.badReviewModalTitle")}
-      maxWidth={820}
+      size="xl"
     >
       {conversation && (
         <div className="cs-bad-review-modal">
@@ -2006,34 +2008,41 @@ const DismissEscalationConfirmModal = observer(function DismissEscalationConfirm
       isOpen={Boolean(confirm)}
       onClose={onClose}
       title={t("ecommerce.customerServiceWorkspace.dismissEscalation")}
-      maxWidth={460}
+      size="sm"
       preventBackdropClose={isBusy}
+      padding="none"
     >
-      <div className="cs-dismiss-escalation-modal">
-        <div className="cs-dismiss-escalation-icon">
-          <InfoIcon size={18} />
+      <TkModalBody>
+        <div className="cs-dismiss-escalation-modal">
+          <div className="cs-dismiss-escalation-icon">
+            <InfoIcon size={18} />
+          </div>
+          <div>
+            <p className="cs-dismiss-escalation-copy">
+              {confirm?.kind === "conversation"
+                ? t("ecommerce.customerServiceWorkspace.dismissConversationEscalationsConfirm", {
+                    count,
+                  })
+                : t("ecommerce.customerServiceWorkspace.confirmDismissEscalation")}
+            </p>
+            <p className="cs-dismiss-escalation-hint">
+              {t("ecommerce.customerServiceWorkspace.dismissEscalationTooltip")}
+            </p>
+          </div>
         </div>
-        <div>
-          <p className="cs-dismiss-escalation-copy">
-            {confirm?.kind === "conversation"
-              ? t("ecommerce.customerServiceWorkspace.dismissConversationEscalationsConfirm", {
-                  count,
-                })
-              : t("ecommerce.customerServiceWorkspace.confirmDismissEscalation")}
-          </p>
-          <p className="cs-dismiss-escalation-hint">
-            {t("ecommerce.customerServiceWorkspace.dismissEscalationTooltip")}
-          </p>
-        </div>
-      </div>
-      <div className="modal-actions">
-        <TkButton onClick={onClose} disabled={isBusy}>
-          {t("common.cancel")}
-        </TkButton>
-        <TkButton variant="danger" onClick={onConfirm} disabled={isBusy}>
-          {isBusy ? t("common.loading") : t("ecommerce.customerServiceWorkspace.dismissEscalation")}
-        </TkButton>
-      </div>
+      </TkModalBody>
+      <TkModalFooter
+        cancel={
+          <TkButton onClick={onClose} disabled={isBusy}>
+            {t("common.cancel")}
+          </TkButton>
+        }
+        primary={
+          <TkButton variant="danger" onClick={onConfirm} disabled={isBusy}>
+            {isBusy ? t("common.loading") : t("ecommerce.customerServiceWorkspace.dismissEscalation")}
+          </TkButton>
+        }
+      />
     </Modal>
   );
 });
@@ -2057,36 +2066,43 @@ const EndSessionConfirmModal = observer(function EndSessionConfirmModal({
       isOpen={Boolean(confirm)}
       onClose={onClose}
       title={t("ecommerce.customerServiceWorkspace.endSession")}
-      maxWidth={420}
+      size="sm"
       preventBackdropClose={isBusy}
+      padding="none"
     >
-      <div className="cs-end-session-modal">
-        <div className="cs-end-session-icon">
-          <InfoIcon size={18} />
+      <TkModalBody>
+        <div className="cs-end-session-modal">
+          <div className="cs-end-session-icon">
+            <InfoIcon size={18} />
+          </div>
+          <div>
+            <p className="cs-end-session-copy">
+              {t("ecommerce.customerServiceWorkspace.endSessionConfirmTitle")}
+            </p>
+            <p className="cs-end-session-hint">
+              {t("ecommerce.customerServiceWorkspace.endSessionConfirmBody")}
+            </p>
+            {conversation && (
+              <div className="cs-end-session-target">
+                <span>{t("ecommerce.customerServiceWorkspace.conversation")}</span>
+                <code>{shortId(conversation.conversationId)}</code>
+              </div>
+            )}
+          </div>
         </div>
-        <div>
-          <p className="cs-end-session-copy">
-            {t("ecommerce.customerServiceWorkspace.endSessionConfirmTitle")}
-          </p>
-          <p className="cs-end-session-hint">
-            {t("ecommerce.customerServiceWorkspace.endSessionConfirmBody")}
-          </p>
-          {conversation && (
-            <div className="cs-end-session-target">
-              <span>{t("ecommerce.customerServiceWorkspace.conversation")}</span>
-              <code>{shortId(conversation.conversationId)}</code>
-            </div>
-          )}
-        </div>
-      </div>
-      <div className="modal-actions">
-        <TkButton onClick={onClose} disabled={isBusy}>
-          {t("common.cancel")}
-        </TkButton>
-        <TkButton variant="danger" onClick={onConfirm} disabled={isBusy}>
-          {isBusy ? t("common.loading") : t("ecommerce.customerServiceWorkspace.endSession")}
-        </TkButton>
-      </div>
+      </TkModalBody>
+      <TkModalFooter
+        cancel={
+          <TkButton onClick={onClose} disabled={isBusy}>
+            {t("common.cancel")}
+          </TkButton>
+        }
+        primary={
+          <TkButton variant="danger" onClick={onConfirm} disabled={isBusy}>
+            {isBusy ? t("common.loading") : t("ecommerce.customerServiceWorkspace.endSession")}
+          </TkButton>
+        }
+      />
     </Modal>
   );
 });

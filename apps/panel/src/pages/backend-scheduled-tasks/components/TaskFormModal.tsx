@@ -8,6 +8,8 @@ import {
   TkField,
   TkFormStack,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
   TkPanel,
   TkPanelBody,
   TkSegmented,
@@ -134,191 +136,201 @@ export const TaskFormModal = observer(function TaskFormModal({
       isOpen
       onClose={onClose}
       title={t(editing ? `${PREFIX}.form.editTitle` : `${PREFIX}.form.createTitle`)}
-      maxWidth={720}
+      size="lg"
+      padding="none"
     >
-      <TkFormStack>
-        {failure && (
-          <TkAlert tone="danger" title={t(`${PREFIX}.error.${failure.code}`, { count: maxTasks })}>
-            {showDetail ? failure.detail : null}
-          </TkAlert>
-        )}
-
-        <TkField
-          width="lg"
-          label={t(`${PREFIX}.form.name`)}
-          value={draft.name}
-          error={errorText(errors.name)}
-          onChange={(event) => update("name", event.target.value)}
-        />
-        <TkField
-          width="lg"
-          label={t(`${PREFIX}.form.description`)}
-          value={draft.description}
-          error={errorText(errors.description)}
-          onChange={(event) => update("description", event.target.value)}
-        />
-
-        <TkTextArea
-          id="bst-message"
-          rows={6}
-          label={t(`${PREFIX}.form.message`)}
-          value={draft.message}
-          error={errorText(errors.message)}
-          hint={t(`${PREFIX}.form.messageHint`)}
-          onChange={(event) => update("message", event.target.value)}
-        />
-
-        <div className="tk-v1-field">
-          <span className="tk-v1-label">{t(`${PREFIX}.form.kind`)}</span>
-          <TkSegmented
-            label={t(`${PREFIX}.form.kind`)}
-            value={draft.kind}
-            onChange={(value) => chooseKind(value as GQL.ScheduleKind)}
-            items={[
-              { id: GQL.ScheduleKind.Cron, label: t(`${PREFIX}.form.kindCron`) },
-              { id: GQL.ScheduleKind.Every, label: t(`${PREFIX}.form.kindEvery`) },
-              { id: GQL.ScheduleKind.At, label: t(`${PREFIX}.form.kindAt`) },
-            ]}
-          />
-        </div>
-
-        {draft.kind === GQL.ScheduleKind.At && (
-          <TkField
-            type="datetime-local"
-            width="md"
-            label={t(`${PREFIX}.form.at`)}
-            value={draft.atLocal}
-            error={errorText(errors.at)}
-            hint={t(`${PREFIX}.form.atHint`)}
-            onChange={(event) => update("atLocal", event.target.value)}
-          />
-        )}
-        {draft.kind === GQL.ScheduleKind.Every && (
-          <div className="bst-form-row">
-            <TkField
-              type="number"
-              min={1}
-              width="xs"
-              label={t(`${PREFIX}.form.every`)}
-              value={draft.everyValue}
-              error={errorText(errors.every)}
-              onChange={(event) => update("everyValue", event.target.value)}
-            />
-            <TkSelect
-              width="sm"
-              label={t(`${PREFIX}.form.everyUnit`)}
-              value={draft.everyUnit}
-              onChange={(event) => update("everyUnit", event.target.value as GQL.EveryUnit)}
+      <TkModalBody>
+        <TkFormStack>
+          {failure && (
+            <TkAlert
+              tone="danger"
+              title={t(`${PREFIX}.error.${failure.code}`, { count: maxTasks })}
             >
-              {Object.values(GQL.EveryUnit).map((unit) => (
-                <option key={unit} value={unit}>
-                  {t(`${PREFIX}.form.unit.${unit}`)}
-                </option>
-              ))}
-            </TkSelect>
-          </div>
-        )}
-        {draft.kind === GQL.ScheduleKind.Cron && (
+              {showDetail ? failure.detail : null}
+            </TkAlert>
+          )}
+
           <TkField
-            width="md"
-            label={t(`${PREFIX}.form.cron`)}
-            value={draft.cronExpr}
-            error={errorText(errors.cron)}
-            hint={t(`${PREFIX}.form.cronHint`)}
-            spellCheck={false}
-            onChange={(event) => update("cronExpr", event.target.value)}
+            width="lg"
+            label={t(`${PREFIX}.form.name`)}
+            value={draft.name}
+            error={errorText(errors.name)}
+            onChange={(event) => update("name", event.target.value)}
           />
-        )}
+          <TkField
+            width="lg"
+            label={t(`${PREFIX}.form.description`)}
+            value={draft.description}
+            error={errorText(errors.description)}
+            onChange={(event) => update("description", event.target.value)}
+          />
 
-        <TkSelect
-          width="lg"
-          label={t(`${PREFIX}.form.timeZone`)}
-          value={draft.timeZone}
-          hint={errorText(errors.timeZone) ?? t(`${PREFIX}.form.timeZoneHint`)}
-          onChange={(event) => update("timeZone", event.target.value)}
-        >
-          {zones.map(({ zone, label }) => (
-            <option key={zone} value={zone}>
-              {label}
-            </option>
-          ))}
-        </TkSelect>
+          <TkTextArea
+            id="bst-message"
+            rows={6}
+            label={t(`${PREFIX}.form.message`)}
+            value={draft.message}
+            error={errorText(errors.message)}
+            hint={t(`${PREFIX}.form.messageHint`)}
+            onChange={(event) => update("message", event.target.value)}
+          />
 
-        <TkField
-          type="number"
-          min={30}
-          max={limits.maxTimeoutSeconds}
-          width="sm"
-          label={t(`${PREFIX}.form.timeout`)}
-          value={draft.timeoutSeconds}
-          error={errorText(errors.timeout)}
-          hint={t(`${PREFIX}.form.timeoutHint`, { max: limits.maxTimeoutSeconds })}
-          onChange={(event) => update("timeoutSeconds", event.target.value)}
-        />
-
-        <div className="tk-v1-field">
-          <div className="bst-tools-header">
-            <span className="tk-v1-label">{t(`${PREFIX}.form.tools`)}</span>
-            <span className="bst-tools-actions">
-              <TkButton
-                size="sm"
-                variant="ghost"
-                onClick={() => update("toolIds", [...tools] as GQL.ToolId[])}
-              >
-                {t(`${PREFIX}.form.selectAll`)}
-              </TkButton>
-              <TkButton size="sm" variant="ghost" onClick={() => update("toolIds", [])}>
-                {t(`${PREFIX}.form.selectNone`)}
-              </TkButton>
-            </span>
+          <div className="tk-v1-field">
+            <span className="tk-v1-label">{t(`${PREFIX}.form.kind`)}</span>
+            <TkSegmented
+              label={t(`${PREFIX}.form.kind`)}
+              value={draft.kind}
+              onChange={(value) => chooseKind(value as GQL.ScheduleKind)}
+              items={[
+                { id: GQL.ScheduleKind.Cron, label: t(`${PREFIX}.form.kindCron`) },
+                { id: GQL.ScheduleKind.Every, label: t(`${PREFIX}.form.kindEvery`) },
+                { id: GQL.ScheduleKind.At, label: t(`${PREFIX}.form.kindAt`) },
+              ]}
+            />
           </div>
-          <TkPanel variant="subtle" padding="none">
-            <TkPanelBody scroll className="bst-tools-list">
-              {tools.map((id) => (
-                <label key={id} className="form-checkbox-row">
-                  <input
-                    type="checkbox"
-                    checked={draft.toolIds.includes(id as GQL.ToolId)}
-                    onChange={(event) => toggleTool(id as GQL.ToolId, event.target.checked)}
-                  />
-                  <span className="form-checkbox-label">{toolLabel(id)}</span>
-                </label>
-              ))}
-            </TkPanelBody>
-          </TkPanel>
-          <div className="tk-v1-field-support">{t(`${PREFIX}.form.toolsHint`)}</div>
-        </div>
 
-        {draft.kind === GQL.ScheduleKind.At && (
-          <label className="form-checkbox-row">
-            <input
-              type="checkbox"
-              checked={draft.deleteAfterRun}
-              onChange={(event) => update("deleteAfterRun", event.target.checked)}
+          {draft.kind === GQL.ScheduleKind.At && (
+            <TkField
+              type="datetime-local"
+              width="md"
+              label={t(`${PREFIX}.form.at`)}
+              value={draft.atLocal}
+              error={errorText(errors.at)}
+              hint={t(`${PREFIX}.form.atHint`)}
+              onChange={(event) => update("atLocal", event.target.value)}
             />
-            <span className="form-checkbox-label">{t(`${PREFIX}.form.deleteAfterRun`)}</span>
-          </label>
-        )}
-        {!editing && (
-          <label className="form-checkbox-row">
-            <input
-              type="checkbox"
-              checked={draft.enabled}
-              onChange={(event) => update("enabled", event.target.checked)}
+          )}
+          {draft.kind === GQL.ScheduleKind.Every && (
+            <div className="bst-form-row">
+              <TkField
+                type="number"
+                min={1}
+                width="xs"
+                label={t(`${PREFIX}.form.every`)}
+                value={draft.everyValue}
+                error={errorText(errors.every)}
+                onChange={(event) => update("everyValue", event.target.value)}
+              />
+              <TkSelect
+                width="sm"
+                label={t(`${PREFIX}.form.everyUnit`)}
+                value={draft.everyUnit}
+                onChange={(event) => update("everyUnit", event.target.value as GQL.EveryUnit)}
+              >
+                {Object.values(GQL.EveryUnit).map((unit) => (
+                  <option key={unit} value={unit}>
+                    {t(`${PREFIX}.form.unit.${unit}`)}
+                  </option>
+                ))}
+              </TkSelect>
+            </div>
+          )}
+          {draft.kind === GQL.ScheduleKind.Cron && (
+            <TkField
+              width="md"
+              label={t(`${PREFIX}.form.cron`)}
+              value={draft.cronExpr}
+              error={errorText(errors.cron)}
+              hint={t(`${PREFIX}.form.cronHint`)}
+              spellCheck={false}
+              onChange={(event) => update("cronExpr", event.target.value)}
             />
-            <span className="form-checkbox-label">{t(`${PREFIX}.form.enabled`)}</span>
-          </label>
-        )}
-      </TkFormStack>
+          )}
 
-      <div className="tk-v1-modal-actions">
-        <TkButton variant="secondary" onClick={onClose} disabled={saving}>
-          {t("common.cancel")}
-        </TkButton>
-        <TkButton variant="primary" onClick={() => void submit()} loading={saving}>
-          {t(editing ? `${PREFIX}.form.save` : `${PREFIX}.form.create`)}
-        </TkButton>
-      </div>
+          <TkSelect
+            width="lg"
+            label={t(`${PREFIX}.form.timeZone`)}
+            value={draft.timeZone}
+            hint={errorText(errors.timeZone) ?? t(`${PREFIX}.form.timeZoneHint`)}
+            onChange={(event) => update("timeZone", event.target.value)}
+          >
+            {zones.map(({ zone, label }) => (
+              <option key={zone} value={zone}>
+                {label}
+              </option>
+            ))}
+          </TkSelect>
+
+          <TkField
+            type="number"
+            min={30}
+            max={limits.maxTimeoutSeconds}
+            width="sm"
+            label={t(`${PREFIX}.form.timeout`)}
+            value={draft.timeoutSeconds}
+            error={errorText(errors.timeout)}
+            hint={t(`${PREFIX}.form.timeoutHint`, { max: limits.maxTimeoutSeconds })}
+            onChange={(event) => update("timeoutSeconds", event.target.value)}
+          />
+
+          <div className="tk-v1-field">
+            <div className="bst-tools-header">
+              <span className="tk-v1-label">{t(`${PREFIX}.form.tools`)}</span>
+              <span className="bst-tools-actions">
+                <TkButton
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => update("toolIds", [...tools] as GQL.ToolId[])}
+                >
+                  {t(`${PREFIX}.form.selectAll`)}
+                </TkButton>
+                <TkButton size="sm" variant="ghost" onClick={() => update("toolIds", [])}>
+                  {t(`${PREFIX}.form.selectNone`)}
+                </TkButton>
+              </span>
+            </div>
+            <TkPanel variant="subtle" padding="none">
+              <TkPanelBody scroll className="bst-tools-list">
+                {tools.map((id) => (
+                  <label key={id} className="form-checkbox-row">
+                    <input
+                      type="checkbox"
+                      checked={draft.toolIds.includes(id as GQL.ToolId)}
+                      onChange={(event) => toggleTool(id as GQL.ToolId, event.target.checked)}
+                    />
+                    <span className="form-checkbox-label">{toolLabel(id)}</span>
+                  </label>
+                ))}
+              </TkPanelBody>
+            </TkPanel>
+            <div className="tk-v1-field-support">{t(`${PREFIX}.form.toolsHint`)}</div>
+          </div>
+
+          {draft.kind === GQL.ScheduleKind.At && (
+            <label className="form-checkbox-row">
+              <input
+                type="checkbox"
+                checked={draft.deleteAfterRun}
+                onChange={(event) => update("deleteAfterRun", event.target.checked)}
+              />
+              <span className="form-checkbox-label">{t(`${PREFIX}.form.deleteAfterRun`)}</span>
+            </label>
+          )}
+          {!editing && (
+            <label className="form-checkbox-row">
+              <input
+                type="checkbox"
+                checked={draft.enabled}
+                onChange={(event) => update("enabled", event.target.checked)}
+              />
+              <span className="form-checkbox-label">{t(`${PREFIX}.form.enabled`)}</span>
+            </label>
+          )}
+        </TkFormStack>
+      </TkModalBody>
+
+      <TkModalFooter
+        cancel={
+          <TkButton variant="secondary" onClick={onClose} disabled={saving}>
+            {t("common.cancel")}
+          </TkButton>
+        }
+        primary={
+          <TkButton variant="primary" onClick={() => void submit()} loading={saving}>
+            {t(editing ? `${PREFIX}.form.save` : `${PREFIX}.form.create`)}
+          </TkButton>
+        }
+      />
     </TkModal>
   );
 });

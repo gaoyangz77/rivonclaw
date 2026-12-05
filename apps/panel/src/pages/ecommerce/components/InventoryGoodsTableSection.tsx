@@ -319,22 +319,24 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                         )}
                         <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
                           <div className="td-actions shop-table-actions">
-                            <button
-                              className="btn btn-secondary btn-sm"
+                            <TkButton
+                              variant="secondary"
+                              size="sm"
                               onClick={() => inventory.openEditInventoryGoodModal(good)}
                               disabled={inventory.isInventoryGoodDeleting(good.id)}
                             >
                               {t("common.edit")}
-                            </button>
-                            <button
-                              className="btn btn-danger btn-sm"
+                            </TkButton>
+                            <TkButton
+                              variant="danger"
+                              size="sm"
                               onClick={() => setDeleteOneId(good.id)}
                               disabled={inventory.isInventoryGoodDeleting(good.id)}
                             >
                               {inventory.isInventoryGoodDeleting(good.id)
                                 ? t("common.loading")
                                 : t("common.delete")}
-                            </button>
+                            </TkButton>
                           </div>
                         </td>
                       </tr>
@@ -353,14 +355,15 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                 count: filteredCount,
               })}
             </div>
-            <button
-              className="btn btn-secondary btn-sm"
+            <TkButton
+              variant="secondary"
+              size="sm"
               type="button"
               onClick={() => inventory.previousInventoryGoodsPage().catch(() => {})}
               disabled={inventory.inventoryGoodsLoading || inventory.inventoryGoodsPage <= 1}
             >
               {t("ecommerce.inventory.previousInventoryGoodsPage")}
-            </button>
+            </TkButton>
             <span className="inventory-goods-page-label">
               {t("ecommerce.inventory.inventoryGoodsPage", { page: inventory.inventoryGoodsPage })}
             </span>
@@ -383,22 +386,24 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                 onChange={(e) => setPageInput(e.target.value)}
                 disabled={inventory.inventoryGoodsLoading}
               />
-              <button
-                className="btn btn-secondary btn-sm"
+              <TkButton
+                variant="secondary"
+                size="sm"
                 type="submit"
                 disabled={inventory.inventoryGoodsLoading}
               >
                 {t("ecommerce.inventory.inventoryGoodsGo")}
-              </button>
+              </TkButton>
             </form>
-            <button
-              className="btn btn-secondary btn-sm"
+            <TkButton
+              variant="secondary"
+              size="sm"
               type="button"
               onClick={() => inventory.nextInventoryGoodsPage().catch(() => {})}
               disabled={inventory.inventoryGoodsLoading || !inventory.inventoryGoodsHasNextPage}
             >
               {t("ecommerce.inventory.nextInventoryGoodsPage")}
-            </button>
+            </TkButton>
           </div>
         </TkPanelBody>
       </TkPanel>

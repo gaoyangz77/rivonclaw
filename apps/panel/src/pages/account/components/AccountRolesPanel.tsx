@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import {
   TkButton,
+  TkCluster,
   TkConfirmDialog as ConfirmDialog,
   TkField,
   TkText,
@@ -128,7 +129,7 @@ export function AccountRolesPanel({
             ))}
           </div>
         </div>
-        <div className="modal-actions">
+        <TkCluster justify="end">
           <TkButton size="sm" onClick={closeEditor}>
             {t("common.cancel")}
           </TkButton>
@@ -140,7 +141,7 @@ export function AccountRolesPanel({
           >
             {savingRole ? t("common.loading") : t("common.save")}
           </TkButton>
-        </div>
+        </TkCluster>
       </div>
     );
   }

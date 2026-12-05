@@ -1,5 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { TkModal as Modal } from "../../../components/design-system/index.js";
+import {
+  TkButton,
+  TkModal as Modal,
+  TkModalBody,
+  TkModalFooter,
+} from "../../../components/design-system/index.js";
 import { ToolMultiSelect } from "../../../components/inputs/ToolMultiSelect.js";
 import { Select } from "../../../components/inputs/Select.js";
 import type { Surface } from "../account-types.js";
@@ -42,8 +47,9 @@ export function RunProfileFormModal({
       isOpen={isOpen}
       onClose={onClose}
       title={editingProfileId ? t("surfaces.editRunProfile") : t("surfaces.createRunProfile")}
+      padding="none"
     >
-      <div className="modal-form-col">
+      <TkModalBody className="modal-form-col">
         {!editingProfileId && (
           <div>
             <label className="form-label-block">{t("surfaces.surfacesTitle")}</label>
@@ -77,20 +83,24 @@ export function RunProfileFormModal({
             allowedToolIds={surfaces.find((s) => s.id === profileSurfaceId)?.allowedToolIds}
           />
         </div>
+      </TkModalBody>
 
-        <div className="modal-actions">
-          <button className="btn btn-secondary" onClick={onClose}>
+      <TkModalFooter
+        cancel={
+          <TkButton variant="secondary" onClick={onClose}>
             {t("common.cancel")}
-          </button>
-          <button
-            className="btn btn-primary"
+          </TkButton>
+        }
+        primary={
+          <TkButton
+            variant="primary"
             onClick={onSave}
             disabled={!profileName.trim() || !profileSurfaceId || savingProfile}
           >
             {savingProfile ? t("common.loading") : t("common.save")}
-          </button>
-        </div>
-      </div>
+          </TkButton>
+        }
+      />
     </Modal>
   );
 }

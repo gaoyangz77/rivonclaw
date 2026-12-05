@@ -7,6 +7,8 @@ import {
   TkField,
   TkFormStack,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
   TkSelect,
 } from "../../../components/design-system/index.js";
 import { PlanRefusalAlert, isPlanRefusal } from "../../../components/billing/PlanNotices.js";
@@ -59,67 +61,73 @@ export function FeishuConnectModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <TkModal isOpen onClose={onClose} title={t("backendChannels.feishu.title")} maxWidth={520}>
-      <form onSubmit={submit} noValidate>
-        <TkFormStack>
-          <ConnectNotice />
-          <div className="backend-channels-setup">
-            <strong>{t("backendChannels.feishu.setupTitle")}</strong>
-            <ul>
-              <li>{t("backendChannels.feishu.setupEvent")}</li>
-              <li>{t("backendChannels.feishu.setupPermission")}</li>
-            </ul>
-          </div>
-          <TkField
-            width="lg"
-            label={t("backendChannels.feishu.appId")}
-            hint={t("backendChannels.feishu.appIdHint")}
-            error={formError === "appIdRequired" || formError === "appIdFormat" ? t(`backendChannels.feishu.error.${formError}`) : undefined}
-            value={appId}
-            onChange={(event) => setAppId(event.target.value)}
-            autoComplete="off"
-            spellCheck={false}
-          />
-          <TkField
-            width="lg"
-            label={t("backendChannels.feishu.appSecret")}
-            type="password"
-            error={formError === "secretRequired" ? t("backendChannels.feishu.error.secretRequired") : undefined}
-            value={appSecret}
-            onChange={(event) => setAppSecret(event.target.value)}
-            autoComplete="off"
-          />
-          <TkField
-            width="md"
-            label={t("backendChannels.feishu.displayName")}
-            value={displayName}
-            onChange={(event) => setDisplayName(event.target.value)}
-          />
-          <TkSelect
-            width="md"
-            label={t("backendChannels.feishu.domain")}
-            value={domain}
-            onChange={(event) => setDomain(event.target.value as GQL.FeishuDomain)}
-          >
-            <option value={GQL.FeishuDomain.Feishu}>{t("backendChannels.feishu.domainFeishu")}</option>
-            <option value={GQL.FeishuDomain.Lark}>{t("backendChannels.feishu.domainLark")}</option>
-          </TkSelect>
-          {isPlanRefusal(failure) ? (
-            <PlanRefusalAlert error={failure} />
-          ) : failure ? (
-            <TkAlert tone="danger" title={t("backendChannels.feishu.error.failed")}>
-              {failure instanceof Error ? failure.message : String(failure)}
-            </TkAlert>
-          ) : null}
-          <div className="tk-v1-modal-actions">
+    <TkModal isOpen onClose={onClose} title={t("backendChannels.feishu.title")} size="md" padding="none">
+      <form className="tk-v1-modal-form-shell" onSubmit={submit} noValidate>
+        <TkModalBody>
+          <TkFormStack>
+            <ConnectNotice />
+            <div className="backend-channels-setup">
+              <strong>{t("backendChannels.feishu.setupTitle")}</strong>
+              <ul>
+                <li>{t("backendChannels.feishu.setupEvent")}</li>
+                <li>{t("backendChannels.feishu.setupPermission")}</li>
+              </ul>
+            </div>
+            <TkField
+              width="lg"
+              label={t("backendChannels.feishu.appId")}
+              hint={t("backendChannels.feishu.appIdHint")}
+              error={formError === "appIdRequired" || formError === "appIdFormat" ? t(`backendChannels.feishu.error.${formError}`) : undefined}
+              value={appId}
+              onChange={(event) => setAppId(event.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <TkField
+              width="lg"
+              label={t("backendChannels.feishu.appSecret")}
+              type="password"
+              error={formError === "secretRequired" ? t("backendChannels.feishu.error.secretRequired") : undefined}
+              value={appSecret}
+              onChange={(event) => setAppSecret(event.target.value)}
+              autoComplete="off"
+            />
+            <TkField
+              width="md"
+              label={t("backendChannels.feishu.displayName")}
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
+            />
+            <TkSelect
+              width="md"
+              label={t("backendChannels.feishu.domain")}
+              value={domain}
+              onChange={(event) => setDomain(event.target.value as GQL.FeishuDomain)}
+            >
+              <option value={GQL.FeishuDomain.Feishu}>{t("backendChannels.feishu.domainFeishu")}</option>
+              <option value={GQL.FeishuDomain.Lark}>{t("backendChannels.feishu.domainLark")}</option>
+            </TkSelect>
+            {isPlanRefusal(failure) ? (
+              <PlanRefusalAlert error={failure} />
+            ) : failure ? (
+              <TkAlert tone="danger" title={t("backendChannels.feishu.error.failed")}>
+                {failure instanceof Error ? failure.message : String(failure)}
+              </TkAlert>
+            ) : null}
+          </TkFormStack>
+        </TkModalBody>
+        <TkModalFooter
+          cancel={
             <TkButton variant="secondary" onClick={onClose} disabled={submitting}>
               {t("backendChannels.feishu.cancel")}
             </TkButton>
+          }
+          primary={
             <TkButton variant="primary" type="submit" loading={submitting}>
               {submitting ? t("backendChannels.feishu.submitting") : t("backendChannels.feishu.submit")}
             </TkButton>
-          </div>
-        </TkFormStack>
+          }
+        />
       </form>
     </TkModal>
   );

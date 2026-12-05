@@ -157,7 +157,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
       onClose={() => {}}
       preventBackdropClose
       hideHeader
-      maxWidth={680}
+      size="lg"
       padding="none"
       title={headerTitle}
       className="first-run-modal"

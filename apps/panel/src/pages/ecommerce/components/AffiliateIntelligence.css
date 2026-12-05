@@ -912,12 +912,6 @@
   max-width: min(100%, 560px);
 }
 
-.affiliate-policy-drawer-actions .btn {
-  min-height: 34px;
-  border-radius: var(--tk-v1-radius-full);
-  white-space: nowrap;
-}
-
 .affiliate-policy-control-surface {
   display: grid;
   gap: 12px;
@@ -1229,10 +1223,6 @@
   flex-wrap: wrap;
 }
 
-.affiliate-whatsapp-connect-row .btn-primary {
-  flex: 0 0 auto;
-}
-
 .affiliate-whatsapp-connect-footnote {
   display: flex;
   align-items: center;
@@ -1304,11 +1294,6 @@
   color: var(--tk-v1-fg-muted);
   font-size: 13px;
   line-height: 1.4;
-}
-
-.affiliate-email-connect .btn {
-  min-height: 36px;
-  white-space: nowrap;
 }
 
 .affiliate-whatsapp-connect-row label {
@@ -1513,11 +1498,6 @@
   gap: 8px;
 }
 
-.affiliate-whatsapp-qr .btn,
-.affiliate-whatsapp-scan-warning .btn {
-  width: fit-content;
-}
-
 .affiliate-whatsapp-qr-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1590,10 +1570,6 @@
   color: var(--tk-v1-fg-muted);
   font-size: 13px;
   line-height: 1.45;
-}
-
-.affiliate-whatsapp-done .btn {
-  margin-top: 6px;
 }
 
 .affiliate-whatsapp-done-mark {
@@ -1722,11 +1698,6 @@
   color: var(--tk-v1-fg-muted);
   font-size: 13px;
   line-height: 1.35;
-}
-
-.affiliate-whatsapp-proxy-form .btn {
-  min-height: 36px;
-  white-space: nowrap;
 }
 
 .affiliate-whatsapp-proxy-list {
@@ -1963,11 +1934,6 @@
   color: var(--tk-v1-accent);
 }
 
-.affiliate-policy-form-actions {
-  margin-top: 0;
-  padding-top: 0;
-}
-
 @media (max-width: 1040px) {
   .affiliate-creator-filter-groups,
   .affiliate-creator-filter-groups-with-shop-tier {
@@ -2095,12 +2061,6 @@
   justify-content: flex-end;
   gap: 10px;
   flex-wrap: wrap;
-}
-
-.affiliate-intelligence-refresh {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
 }
 
 .affiliate-ml-insights {
@@ -2949,7 +2909,6 @@
     min-width: 0;
   }
 
-  .affiliate-intelligence-controls .btn,
   .affiliate-intelligence-controls .affiliate-workspace-shop-select {
     width: 100%;
   }

@@ -11,7 +11,7 @@ import { AffiliateApprovalSectionView } from "./AffiliateApprovalSectionView.js"
 import { AffiliatePostApprovalSectionView } from "./AffiliatePostApprovalSectionView.js";
 import { AffiliateReachoutSectionView } from "./AffiliateReachoutSectionView.js";
 import { AffiliateShopScopeControl } from "./AffiliateShopScopeControl.js";
-import { TkSegmented } from "../../../components/design-system/index.js";
+import { TkButton, TkSegmented } from "../../../components/design-system/index.js";
 
 /**
  * Portfolio counts. These are current values read without any date predicate,
@@ -68,17 +68,17 @@ export function AffiliateOverviewTab({ shops }: { shops: AffiliateAnalyticsShop[
             label={t("ecommerce.affiliateAnalytics.window")}
           />
         </div>
-        <button
-          className="btn btn-secondary affiliate-refresh"
+        <TkButton
+          variant="secondary"
+          leadingIcon={<RefreshIcon aria-hidden="true" />}
           type="button"
           onClick={state.refetchAll}
           disabled={state.refreshing || state.shopIds.length === 0}
         >
-          <RefreshIcon aria-hidden="true" />
           {state.refreshing
             ? t("ecommerce.affiliateAnalytics.refreshing")
             : t("ecommerce.affiliateAnalytics.refresh")}
-        </button>
+        </TkButton>
         <AffiliatePortfolioStrip portfolio={state.portfolio} />
       </section>
 

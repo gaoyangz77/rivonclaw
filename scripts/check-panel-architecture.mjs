@@ -29,6 +29,9 @@
  *  20. scroll-axis-contract   — Horizontal navigation declares and suppresses vertical overflow
  *  21. workspace-url-contract — Pages delegate URL navigation to the workspace controller
  *  22. feature-css-layout-only — Feature stylesheets declare layout only (ratcheted baseline)
+ *  23. legacy-btn-class      — Product code renders buttons with TkButton, not a `btn` class (ratchet)
+ *  24. dialog-pixel-width    — Dialogs take a `size` step, not a pixel `maxWidth` (ratchet)
+ *  25. modal-actions-row     — Dialog action rows are TkModalFooter, not a `modal-actions` row (ratchet)
  *
  * Exit 0 = PASS
  * Exit 1 = FAIL
@@ -51,6 +54,11 @@ const CSS_BASELINE_PATH = cliValue("--css-baseline")
   ? resolve(cliValue("--css-baseline"))
   : join(import.meta.dirname, "panel-feature-css-baseline.json");
 const UPDATE_CSS_BASELINE = process.argv.includes("--update-css-baseline");
+const CONTROLS_BASELINE_PATH = cliValue("--controls-baseline")
+  ? resolve(cliValue("--controls-baseline"))
+  : join(import.meta.dirname, "panel-legacy-controls-baseline.json");
+const UPDATE_CONTROLS_BASELINE = process.argv.includes("--update-controls-baseline");
+const REPORT_CONTROLS = process.argv.includes("--controls-report");
 const REPORT_CSS = process.argv.includes("--css-report");
 const PAGES_DIR = join(SRC_ROOT, "pages");
 
@@ -867,6 +875,125 @@ for (const relPath of Object.keys(baselineFiles)) {
   violations.push(
     `FAIL [feature-css-layout-only] baseline lists ${relPath}, which no longer exists or is out of scope. ${UPDATE_HINT}`,
   );
+}
+
+// Rules 23-25: legacy control ratchets — one way to render a button, size a dialog and lay out its
+// actions (README 6.1, 6.19, 6.24).
+//
+//   legacy-btn-class   a string in product code that carries a legacy `btn` / `btn-*` class token.
+//                      Buttons are TkButton / TkIconButton; a group of choices is TkSegmented.
+//   dialog-pixel-width a `maxWidth=` prop: a dialog takes `TkModal size` (sm 440, md 560, lg 760,
+//                      xl 960, 2xl 1200), never a pixel width.
+//   modal-actions-row  a `modal-actions` class (`tk-v1-modal-actions`, `*-modal-actions`): the action
+//                      row of a dialog is TkModalFooter; an inline row elsewhere is TkCluster.
+//
+// Scope: .ts/.tsx under apps/panel/src except components/design-system/ (the owner of the
+// contracts) and tests. Ratchet as in rule 22: the counts per file live in
+// panel-legacy-controls-baseline.json; a file absent from a rule's map must have zero; a count
+// above or below the recorded one fails, so the baseline always equals reality.
+// `--update-controls-baseline` lowers counts and drops clean files and refuses to raise one;
+// `--controls-report` prints the current counts as JSON.
+const LEGACY_BTN_STRING = /(["'`])(?:(?!\1)[^\n\\]|\\.)*?\1/g;
+const LEGACY_BTN_TOKEN = /(?:^|[\s"'`])btn(?:-[a-z]+)*(?=[\s"'`$]|$)/;
+const CONTROL_RULES = {
+  "legacy-btn-class": {
+    count: (content) =>
+      (content.match(LEGACY_BTN_STRING) ?? []).filter((literal) => LEGACY_BTN_TOKEN.test(literal))
+        .length,
+    advice: "Render it with TkButton / TkIconButton (a group of choices: TkSegmented).",
+  },
+  "dialog-pixel-width": {
+    count: (content) => (content.match(/\bmaxWidth=[{"]/g) ?? []).length,
+    advice: 'Give the dialog a width step: `size="sm" | "md" | "lg" | "xl" | "2xl"` (README 6.19).',
+  },
+  "modal-actions-row": {
+    count: (content) =>
+      (content.match(/(["'`])[^"'`\n]*(?<=[\s"'`-])modal-actions(?=[\s"'`])[^"'`\n]*\1/g) ?? [])
+        .length,
+    advice:
+      "Use TkModalFooter (cancel, primary, actions, start) for a dialog's action row, TkCluster for an inline row.",
+  },
+};
+
+function isControlScope(relPath) {
+  return !relPath.startsWith("components/design-system/") && !/\.test\.tsx?$/.test(relPath);
+}
+
+const controlCounts = Object.fromEntries(Object.keys(CONTROL_RULES).map((rule) => [rule, {}]));
+for (const filePath of files) {
+  const relPath = relative(SRC_ROOT, filePath).replace(/\\/g, "/");
+  if (!isControlScope(relPath)) continue;
+  const content = readFileSync(filePath, "utf-8");
+  for (const [rule, { count }] of Object.entries(CONTROL_RULES)) {
+    const n = count(content);
+    if (n > 0) controlCounts[rule][relPath] = n;
+  }
+}
+
+const controlBaseline = existsSync(CONTROLS_BASELINE_PATH)
+  ? (JSON.parse(readFileSync(CONTROLS_BASELINE_PATH, "utf-8")).rules ?? {})
+  : {};
+
+if (REPORT_CONTROLS) {
+  console.log(JSON.stringify({ rules: controlCounts }, null, 2));
+  process.exit(0);
+}
+
+if (UPDATE_CONTROLS_BASELINE) {
+  const next = {};
+  const refused = [];
+  for (const rule of Object.keys(CONTROL_RULES)) {
+    next[rule] = {};
+    const recordedFiles = controlBaseline[rule] ?? {};
+    for (const [relPath, n] of Object.entries(controlCounts[rule]).sort(([a], [b]) => a.localeCompare(b))) {
+      const recorded = recordedFiles[relPath];
+      if (recorded === undefined || n > recorded) {
+        refused.push(`[${rule}] ${relPath}: ${n}, baseline ${recorded ?? "none"} — replace the uses instead`);
+      } else {
+        next[rule][relPath] = n;
+      }
+    }
+  }
+  if (refused.length > 0) {
+    console.error(
+      "Refusing to update the legacy controls baseline: it may only go down.\n  " + refused.join("\n  "),
+    );
+    process.exit(1);
+  }
+  writeFileSync(
+    CONTROLS_BASELINE_PATH,
+    `${JSON.stringify(
+      {
+        $comment:
+          "Rules legacy-btn-class, dialog-pixel-width, modal-actions-row: remaining legacy uses per file. May only decrease; update with `node scripts/check-panel-architecture.mjs --update-controls-baseline`. Raising a number needs a deliberate manual edit.",
+        rules: next,
+      },
+      null,
+      2,
+    )}\n`,
+  );
+  console.log("Legacy controls baseline updated.");
+  process.exit(0);
+}
+
+const CONTROLS_UPDATE_HINT =
+  "Run `node scripts/check-panel-architecture.mjs --update-controls-baseline` to record the reduction.";
+for (const [rule, { advice }] of Object.entries(CONTROL_RULES)) {
+  const recordedFiles = controlBaseline[rule] ?? {};
+  for (const [relPath, n] of Object.entries(controlCounts[rule])) {
+    const recorded = recordedFiles[relPath] ?? 0;
+    if (n > recorded) {
+      violations.push(
+        `FAIL [${rule}] ${relPath} has ${n} use(s)${recorded ? ` (baseline ${recorded})` : ""}. ${advice}`,
+      );
+    } else if (n < recorded) {
+      violations.push(`FAIL [${rule}] ${relPath} has ${n} use(s) but the baseline records ${recorded}. ${CONTROLS_UPDATE_HINT}`);
+    }
+  }
+  for (const relPath of Object.keys(recordedFiles)) {
+    if (controlCounts[rule][relPath] !== undefined) continue;
+    violations.push(`FAIL [${rule}] baseline lists ${relPath}, which has no use left. ${CONTROLS_UPDATE_HINT}`);
+  }
 }
 
 // Rule 6: route-registry-exists — routes.tsx must exist

@@ -3,7 +3,13 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { LoadingSpinner } from "../../../components/LoadingSpinner.js";
-import { TkModal as Modal, TkTableFrame } from "../../../components/design-system/index.js";
+import {
+  TkButton,
+  TkModal as Modal,
+  TkModalBody,
+  TkModalFooter,
+  TkTableFrame,
+} from "../../../components/design-system/index.js";
 import { useToast } from "../../../components/Toast.js";
 import {
   CREATE_CREATOR_MANUAL_TAG_MUTATION,
@@ -255,14 +261,15 @@ export function AffiliateCreatorTagCatalogPanel() {
               }}
             />
           </label>
-          <button
-            className="btn btn-primary"
+          <TkButton
+            variant="primary"
+            size="sm"
             type="button"
             onClick={() => void create()}
             disabled={busy || !canCreate}
           >
             {creating ? t("common.loading") : t("ecommerce.affiliateTeam.tagCatalog.createAction")}
-          </button>
+          </TkButton>
         </div>
         {createIsDuplicate ? (
           <p className="affiliate-tag-catalog-error">
@@ -320,8 +327,9 @@ export function AffiliateCreatorTagCatalogPanel() {
                         fixed width in every locale — the only way the header,
                         an ordinary row and a row being renamed stay aligned. */}
                         <div className="affiliate-tag-catalog-rename-actions">
-                          <button
-                            className="btn btn-secondary btn-sm"
+                          <TkButton
+                            variant="secondary"
+                            size="sm"
                             type="button"
                             onClick={() => {
                               setRenameTagId(null);
@@ -330,9 +338,10 @@ export function AffiliateCreatorTagCatalogPanel() {
                             disabled={renaming}
                           >
                             {t("common.cancel")}
-                          </button>
-                          <button
-                            className="btn btn-primary btn-sm"
+                          </TkButton>
+                          <TkButton
+                            variant="primary"
+                            size="sm"
                             type="button"
                             onClick={() => void rename(tag.id, tag.sensitive)}
                             disabled={busy || renameIssue !== null}
@@ -340,7 +349,7 @@ export function AffiliateCreatorTagCatalogPanel() {
                             {renaming
                               ? t("common.loading")
                               : t("ecommerce.affiliateWorkspace.manualTags.renameConfirm")}
-                          </button>
+                          </TkButton>
                         </div>
                       </div>
                     ) : (
@@ -354,8 +363,9 @@ export function AffiliateCreatorTagCatalogPanel() {
                     <div className="affiliate-tag-catalog-actions">
                       {renameTarget?.id === tag.id ? null : (
                         <>
-                          <button
-                            className="btn btn-secondary btn-sm"
+                          <TkButton
+                            variant="secondary"
+                            size="sm"
                             type="button"
                             onClick={() => {
                               setRenameTagId(tag.id);
@@ -364,15 +374,16 @@ export function AffiliateCreatorTagCatalogPanel() {
                             disabled={busy}
                           >
                             {t("ecommerce.affiliateTeam.tagCatalog.renameAction")}
-                          </button>
-                          <button
-                            className="btn btn-danger btn-sm"
+                          </TkButton>
+                          <TkButton
+                            variant="danger"
+                            size="sm"
                             type="button"
                             onClick={() => setDeleteTagId(tag.id)}
                             disabled={busy}
                           >
                             {t("ecommerce.affiliateTeam.tagCatalog.deleteAction")}
-                          </button>
+                          </TkButton>
                         </>
                       )}
                     </div>
@@ -405,60 +416,67 @@ export function AffiliateCreatorTagCatalogPanel() {
         title={t("ecommerce.affiliateTeam.tagCatalog.deleteTitle", {
           name: deleteTarget?.name ?? "",
         })}
-        maxWidth={520}
+        size="md"
         className="affiliate-tag-catalog-delete-modal"
         closeLabel={t("common.close")}
         preventBackdropClose={deleting}
         portal
+        padding="none"
       >
-        <p className="affiliate-tag-catalog-delete-lead">
-          {t("ecommerce.affiliateTeam.tagCatalog.deleteLead", { name: deleteTarget?.name ?? "" })}
-        </p>
-        {usageLoading || usage === null ? (
-          <LoadingSpinner variant="inline" />
-        ) : (
-          <ul className="affiliate-tag-catalog-delete-consequences">
-            {manualTagDeleteConsequences(usage).map((line) => (
-              <li
-                className={
-                  line.kind === "POLICIES_DISABLED"
-                    ? "affiliate-tag-catalog-delete-consequence is-severe"
-                    : "affiliate-tag-catalog-delete-consequence"
-                }
-                key={line.kind}
-              >
-                {t(CONSEQUENCE_KEYS[line.kind], { count: line.count })}
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="affiliate-tag-catalog-delete-irreversible">
-          {t("ecommerce.affiliateTeam.tagCatalog.deleteIrreversible")}
-        </p>
-        <div className="modal-actions">
-          <button
-            className="btn btn-secondary"
-            type="button"
-            onClick={() => setDeleteTagId(null)}
-            disabled={deleting}
-          >
-            {t("common.cancel")}
-          </button>
-          <button
-            className="btn btn-danger"
-            type="button"
-            onClick={() => {
-              if (deleteTarget) void confirmDelete(deleteTarget.id);
-            }}
-            disabled={deleting || usageLoading || usage === null}
-          >
-            {deleting
-              ? t("common.loading")
-              : t("ecommerce.affiliateTeam.tagCatalog.deleteConfirm", {
-                  name: deleteTarget?.name ?? "",
-                })}
-          </button>
-        </div>
+        <TkModalBody>
+          <p className="affiliate-tag-catalog-delete-lead">
+            {t("ecommerce.affiliateTeam.tagCatalog.deleteLead", { name: deleteTarget?.name ?? "" })}
+          </p>
+          {usageLoading || usage === null ? (
+            <LoadingSpinner variant="inline" />
+          ) : (
+            <ul className="affiliate-tag-catalog-delete-consequences">
+              {manualTagDeleteConsequences(usage).map((line) => (
+                <li
+                  className={
+                    line.kind === "POLICIES_DISABLED"
+                      ? "affiliate-tag-catalog-delete-consequence is-severe"
+                      : "affiliate-tag-catalog-delete-consequence"
+                  }
+                  key={line.kind}
+                >
+                  {t(CONSEQUENCE_KEYS[line.kind], { count: line.count })}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="affiliate-tag-catalog-delete-irreversible">
+            {t("ecommerce.affiliateTeam.tagCatalog.deleteIrreversible")}
+          </p>
+        </TkModalBody>
+        <TkModalFooter
+          cancel={
+            <TkButton
+              variant="secondary"
+              type="button"
+              onClick={() => setDeleteTagId(null)}
+              disabled={deleting}
+            >
+              {t("common.cancel")}
+            </TkButton>
+          }
+          primary={
+            <TkButton
+              variant="danger"
+              type="button"
+              onClick={() => {
+                if (deleteTarget) void confirmDelete(deleteTarget.id);
+              }}
+              disabled={deleting || usageLoading || usage === null}
+            >
+              {deleting
+                ? t("common.loading")
+                : t("ecommerce.affiliateTeam.tagCatalog.deleteConfirm", {
+                    name: deleteTarget?.name ?? "",
+                  })}
+            </TkButton>
+          }
+        />
       </Modal>
     </section>
   );

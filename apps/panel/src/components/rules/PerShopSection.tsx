@@ -18,13 +18,17 @@ import {
   TkTableFrame,
   TkText,
   TkToolbar,
+  type TkModalSize,
 } from "../design-system/index.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../lib/shop-display.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import type { Shop } from "./rules-types.js";
 import { EXCEPTION_PAGE_SIZE, pageOf } from "./rules-utils.js";
 
-/** What the editor of a per-shop entry receives. It holds the shop's id only and reads the shop itself. */
+/**
+ * What the editor of a per-shop entry receives. It holds the shop's id only and reads the shop itself.
+ * The editor renders the dialog's content: a `TkModalBody`, and a `TkModalFooter` when it has actions.
+ */
 export interface PerShopEditorProps {
   shopId: string;
   onClose: () => void;
@@ -36,8 +40,8 @@ interface PerShopSectionProps {
   /** What the shop's table row says the setting is now. Called during render for the shops of one page. */
   describeCurrent: (shop: Shop, t: TFunction) => string;
   Editor: ComponentType<PerShopEditorProps>;
-  /** Width of the dialog that holds the editor. */
-  dialogWidth?: number;
+  /** Width step of the dialog that holds the editor (README 6.19). */
+  dialogSize?: TkModalSize;
 }
 
 /**
@@ -50,7 +54,7 @@ export const PerShopSection = observer(function PerShopSection({
   id,
   describeCurrent,
   Editor,
-  dialogWidth = 720,
+  dialogSize = "lg",
 }: PerShopSectionProps) {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
@@ -175,7 +179,8 @@ export const PerShopSection = observer(function PerShopSection({
           onClose={() => setChangingShopId(null)}
           title={`${changingLabel.text} · ${t(`${stem}.title`)}`}
           titleSensitive={changingLabel.sensitive}
-          maxWidth={dialogWidth}
+          size={dialogSize}
+          padding="none"
         >
           <Editor key={changingShop.id} shopId={changingShop.id} onClose={() => setChangingShopId(null)} />
         </TkModal>

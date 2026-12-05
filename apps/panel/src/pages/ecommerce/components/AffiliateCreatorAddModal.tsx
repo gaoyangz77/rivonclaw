@@ -4,9 +4,12 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { IMPORT_AFFILIATE_CREATOR_UPDATES_MUTATION } from "../../../api/shops-queries.js";
 import {
+  TkButton,
   TkField,
   TkFormStack,
   TkModal as Modal,
+  TkModalBody,
+  TkModalFooter,
   TkPanel,
   TkPanelBody,
 } from "../../../components/design-system/index.js";
@@ -229,196 +232,200 @@ export function AffiliateCreatorAddModal({
       isOpen={isOpen}
       onClose={requestClose}
       title={t("ecommerce.affiliateTeam.creatorAddTitle")}
-      maxWidth={480}
+      size="md"
       closeLabel={t("common.close")}
       preventBackdropClose={loading}
+      padding="none"
     >
-      <form className="affiliate-creator-add-form" onSubmit={(event) => void submit(event)}>
-        <TkFormStack>
-          <TkField
-            label={t("ecommerce.affiliateTeam.creatorAddUsername")}
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            placeholder={t("ecommerce.affiliateTeam.creatorIdentityPlaceholder")}
-            autoComplete="off"
-            required
-            disabled={loading}
-          />
-
-          <div className="tk-v1-field">
-            <span className="tk-v1-label">{t("ecommerce.affiliateTeam.creatorAddBd")}</span>
-            <Select
-              value={bdId}
-              options={bdOptions}
-              onChange={setBdId}
-              ariaLabel={t("ecommerce.affiliateTeam.creatorAddBd")}
-              searchable
-              searchPlaceholder={t("ecommerce.affiliateTeam.ownerSearchPlaceholder")}
+      <form className="tk-v1-modal-form-shell" onSubmit={(event) => void submit(event)}>
+        <TkModalBody className="affiliate-creator-add-form">
+          <TkFormStack>
+            <TkField
+              label={t("ecommerce.affiliateTeam.creatorAddUsername")}
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              placeholder={t("ecommerce.affiliateTeam.creatorIdentityPlaceholder")}
+              autoComplete="off"
+              required
               disabled={loading}
             />
-          </div>
 
-          <div className="affiliate-creator-add-protect-group">
-            <label className="affiliate-creator-add-protect">
-              <input
-                type="checkbox"
-                className="checkbox-sm"
-                checked={protect}
-                onChange={(event) => setProtect(event.target.checked)}
+            <div className="tk-v1-field">
+              <span className="tk-v1-label">{t("ecommerce.affiliateTeam.creatorAddBd")}</span>
+              <Select
+                value={bdId}
+                options={bdOptions}
+                onChange={setBdId}
+                ariaLabel={t("ecommerce.affiliateTeam.creatorAddBd")}
+                searchable
+                searchPlaceholder={t("ecommerce.affiliateTeam.ownerSearchPlaceholder")}
                 disabled={loading}
               />
-              <span className="affiliate-creator-add-protect-copy">
-                <strong>{t("ecommerce.affiliateTeam.creatorAddProtect")}</strong>
-                <small>{t("ecommerce.affiliateTeam.creatorAddProtectHint")}</small>
-              </span>
-            </label>
-            {nothingToApply && (
-              <div className="form-hint form-hint-error">
-                {t("ecommerce.affiliateTeam.creatorAddNothingToApply")}
-              </div>
-            )}
-          </div>
+            </div>
 
-          <TkField
-            label={t("ecommerce.affiliateTeam.creatorAddProtectionNote")}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            placeholder={t("ecommerce.affiliateTeam.notePlaceholder")}
-            autoComplete="off"
-            disabled={loading || !protect}
-          />
+            <div className="affiliate-creator-add-protect-group">
+              <label className="affiliate-creator-add-protect">
+                <input
+                  type="checkbox"
+                  className="checkbox-sm"
+                  checked={protect}
+                  onChange={(event) => setProtect(event.target.checked)}
+                  disabled={loading}
+                />
+                <span className="affiliate-creator-add-protect-copy">
+                  <strong>{t("ecommerce.affiliateTeam.creatorAddProtect")}</strong>
+                  <small>{t("ecommerce.affiliateTeam.creatorAddProtectHint")}</small>
+                </span>
+              </label>
+              {nothingToApply && (
+                <div className="form-hint form-hint-error">
+                  {t("ecommerce.affiliateTeam.creatorAddNothingToApply")}
+                </div>
+              )}
+            </div>
 
-          <div className="form-hint">{t("ecommerce.affiliateTeam.creatorAddRelationshipHint")}</div>
-
-          <TkField
-            label={t("ecommerce.affiliateWorkspace.sellerProvidedUid")}
-            value={sellerUid}
-            onChange={(event) => setSellerUid(event.target.value)}
-            error={
-              uidTooLong
-                ? t("ecommerce.affiliateTeam.creatorAddTooLong", {
-                    max: AFFILIATE_SELLER_PROVIDED_UID_MAX_LENGTH,
-                    count: trimmedUid.length,
-                  })
-                : undefined
-            }
-            autoComplete="off"
-            disabled={loading}
-          />
-
-          <div className={`tk-v1-field${sellerNoteTooLong ? " tk-v1-field-error" : ""}`}>
-            <label className="tk-v1-label" htmlFor={noteFieldId}>
-              {t("ecommerce.affiliateWorkspace.sellerNote")}
-            </label>
-            <textarea
-              id={noteFieldId}
-              className="input-full textarea-resize-vertical"
-              rows={3}
-              value={sellerNote}
-              onChange={(event) => setSellerNote(event.target.value)}
-              placeholder={t("ecommerce.affiliateWorkspace.sellerNotePlaceholder")}
-              aria-invalid={sellerNoteTooLong || undefined}
-              disabled={loading}
-            />
-            {sellerNoteTooLong && (
-              <div className="tk-v1-field-support">
-                {t("ecommerce.affiliateTeam.creatorAddTooLong", {
-                  max: AFFILIATE_SELLER_NOTE_MAX_LENGTH,
-                  count: trimmedSellerNote.length,
-                })}
-              </div>
-            )}
-          </div>
-
-          <div className="tk-v1-field">
-            <span className="tk-v1-label">
-              {t("ecommerce.affiliateWorkspace.manualTags.title")}
-            </span>
-            {selectedTags.length > 0 && (
-              <ul className="affiliate-creator-add-tag-pills">
-                {selectedTags.map((tag) => (
-                  <li key={tag.id} className="affiliate-creator-add-tag-pill">
-                    <span>{tag.name}</span>
-                    <button
-                      type="button"
-                      aria-label={t("ecommerce.affiliateWorkspace.manualTags.remove", {
-                        name: tag.name,
-                      })}
-                      onClick={() => toggleTag(tag.id)}
-                      disabled={loading}
-                    >
-                      ×
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
             <TkField
-              label={t("ecommerce.affiliateWorkspace.manualTags.searchLabel")}
-              hideLabel
-              value={tagSearch}
-              onChange={(event) => setTagSearch(event.target.value)}
-              placeholder={t("ecommerce.affiliateTeam.creatorAddTagSearchPlaceholder")}
+              label={t("ecommerce.affiliateTeam.creatorAddProtectionNote")}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder={t("ecommerce.affiliateTeam.notePlaceholder")}
+              autoComplete="off"
+              disabled={loading || !protect}
+            />
+
+            <div className="form-hint">
+              {t("ecommerce.affiliateTeam.creatorAddRelationshipHint")}
+            </div>
+
+            <TkField
+              label={t("ecommerce.affiliateWorkspace.sellerProvidedUid")}
+              value={sellerUid}
+              onChange={(event) => setSellerUid(event.target.value)}
+              error={
+                uidTooLong
+                  ? t("ecommerce.affiliateTeam.creatorAddTooLong", {
+                      max: AFFILIATE_SELLER_PROVIDED_UID_MAX_LENGTH,
+                      count: trimmedUid.length,
+                    })
+                  : undefined
+              }
               autoComplete="off"
               disabled={loading}
             />
-            <TkPanel variant="subtle" padding="none" className="affiliate-creator-add-tags-frame">
-              <TkPanelBody scroll padding="sm">
-                {tags.length === 0 || visibleTags.length === 0 ? (
-                  <div className="affiliate-creator-add-tags-empty">
-                    {tagsLoading && tags.length === 0
-                      ? t("common.loading")
-                      : t(
-                          tags.length === 0
-                            ? "ecommerce.affiliateTeam.creatorAddTagsEmpty"
-                            : "ecommerce.affiliateTeam.creatorAddTagsNoMatch",
-                        )}
-                  </div>
-                ) : (
-                  <div className="affiliate-creator-add-tag-options">
-                    {visibleTags.map((tag) => (
+
+            <div className={`tk-v1-field${sellerNoteTooLong ? " tk-v1-field-error" : ""}`}>
+              <label className="tk-v1-label" htmlFor={noteFieldId}>
+                {t("ecommerce.affiliateWorkspace.sellerNote")}
+              </label>
+              <textarea
+                id={noteFieldId}
+                className="input-full textarea-resize-vertical"
+                rows={3}
+                value={sellerNote}
+                onChange={(event) => setSellerNote(event.target.value)}
+                placeholder={t("ecommerce.affiliateWorkspace.sellerNotePlaceholder")}
+                aria-invalid={sellerNoteTooLong || undefined}
+                disabled={loading}
+              />
+              {sellerNoteTooLong && (
+                <div className="tk-v1-field-support">
+                  {t("ecommerce.affiliateTeam.creatorAddTooLong", {
+                    max: AFFILIATE_SELLER_NOTE_MAX_LENGTH,
+                    count: trimmedSellerNote.length,
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="tk-v1-field">
+              <span className="tk-v1-label">
+                {t("ecommerce.affiliateWorkspace.manualTags.title")}
+              </span>
+              {selectedTags.length > 0 && (
+                <ul className="affiliate-creator-add-tag-pills">
+                  {selectedTags.map((tag) => (
+                    <li key={tag.id} className="affiliate-creator-add-tag-pill">
+                      <span>{tag.name}</span>
                       <button
-                        key={tag.id}
                         type="button"
-                        className="affiliate-creator-add-tag-option"
-                        aria-pressed={selectedTagIds.includes(tag.id)}
+                        aria-label={t("ecommerce.affiliateWorkspace.manualTags.remove", {
+                          name: tag.name,
+                        })}
                         onClick={() => toggleTag(tag.id)}
                         disabled={loading}
                       >
-                        {tag.name}
+                        ×
                       </button>
-                    ))}
-                  </div>
-                )}
-              </TkPanelBody>
-            </TkPanel>
-          </div>
-        </TkFormStack>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <TkField
+                label={t("ecommerce.affiliateWorkspace.manualTags.searchLabel")}
+                hideLabel
+                value={tagSearch}
+                onChange={(event) => setTagSearch(event.target.value)}
+                placeholder={t("ecommerce.affiliateTeam.creatorAddTagSearchPlaceholder")}
+                autoComplete="off"
+                disabled={loading}
+              />
+              <TkPanel variant="subtle" padding="none" className="affiliate-creator-add-tags-frame">
+                <TkPanelBody scroll padding="sm">
+                  {tags.length === 0 || visibleTags.length === 0 ? (
+                    <div className="affiliate-creator-add-tags-empty">
+                      {tagsLoading && tags.length === 0
+                        ? t("common.loading")
+                        : t(
+                            tags.length === 0
+                              ? "ecommerce.affiliateTeam.creatorAddTagsEmpty"
+                              : "ecommerce.affiliateTeam.creatorAddTagsNoMatch",
+                          )}
+                    </div>
+                  ) : (
+                    <div className="affiliate-creator-add-tag-options">
+                      {visibleTags.map((tag) => (
+                        <button
+                          key={tag.id}
+                          type="button"
+                          className="affiliate-creator-add-tag-option"
+                          aria-pressed={selectedTagIds.includes(tag.id)}
+                          onClick={() => toggleTag(tag.id)}
+                          disabled={loading}
+                        >
+                          {tag.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </TkPanelBody>
+              </TkPanel>
+            </div>
+          </TkFormStack>
 
-        {failure && (
-          <div className="affiliate-creator-add-failure" role="alert">
-            <div className="form-hint form-hint-error">{failure.message}</div>
-            {failure.kind === "rejected" && !protect && (
-              <div className="form-hint">
-                {t("ecommerce.affiliateTeam.creatorAddNotInSystemHint")}
-              </div>
-            )}
-          </div>
-        )}
+          {failure && (
+            <div className="affiliate-creator-add-failure" role="alert">
+              <div className="form-hint form-hint-error">{failure.message}</div>
+              {failure.kind === "rejected" && !protect && (
+                <div className="form-hint">
+                  {t("ecommerce.affiliateTeam.creatorAddNotInSystemHint")}
+                </div>
+              )}
+            </div>
+          )}
+        </TkModalBody>
 
-        <div className="modal-actions">
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={requestClose}
-            disabled={loading}
-          >
-            {t("common.cancel")}
-          </button>
-          <button type="submit" className="btn btn-primary" disabled={!canSubmit}>
-            {loading ? t("common.loading") : t("ecommerce.affiliateTeam.creatorAddSubmit")}
-          </button>
-        </div>
+        <TkModalFooter
+          cancel={
+            <TkButton type="button" variant="secondary" onClick={requestClose} disabled={loading}>
+              {t("common.cancel")}
+            </TkButton>
+          }
+          primary={
+            <TkButton type="submit" variant="primary" disabled={!canSubmit}>
+              {loading ? t("common.loading") : t("ecommerce.affiliateTeam.creatorAddSubmit")}
+            </TkButton>
+          }
+        />
       </form>
     </Modal>
   );

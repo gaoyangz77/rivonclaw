@@ -1,4 +1,5 @@
 import { observer } from "mobx-react-lite";
+import { TkModalBody } from "../../../components/design-system/index.js";
 import type { PerShopEditorProps } from "../../../components/rules/PerShopSection.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useUnpaidReachoutDraft } from "../hooks/useUnpaidReachoutDraft.js";
@@ -13,5 +14,9 @@ export const UnpaidReachoutEditor = observer(function UnpaidReachoutEditor({ sho
   const draft = useUnpaidReachoutDraft(shopId);
   const shop = entityStore.shops.find((item) => item.id === shopId);
   if (!shop) return null;
-  return <UnpaidOrderReachoutSettings shop={shop} {...draft} />;
+  return (
+    <TkModalBody>
+      <UnpaidOrderReachoutSettings shop={shop} {...draft} />
+    </TkModalBody>
+  );
 });

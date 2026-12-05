@@ -2319,49 +2319,52 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const campaignDetailActions = selectedCampaign ? (
     <div className="affiliate-campaign-detail-actions affiliate-campaign-detail-actions-card">
       {!isTerminalCampaignStatus(selectedCampaign.status) && (
-        <button
+        <TkButton
           type="button"
-          className="btn btn-secondary"
+          variant="secondary"
           onClick={() => openEdit(selectedCampaign)}
         >
           {t("ecommerce.affiliateCampaign.edit")}
-        </button>
+        </TkButton>
       )}
-      <button
+      <TkButton
         type="button"
-        className="btn btn-secondary"
+        variant="secondary"
         disabled={duplicateCampaignState.loading}
         onClick={() => void copyCampaign(selectedCampaign)}
       >
         {t("ecommerce.affiliateCampaign.copyCampaign")}
-      </button>
+      </TkButton>
       {selectedCampaign.status !== GQL.AffiliateCampaignStatus.Archived && (
-        <button
+        <TkButton
           type="button"
-          className="btn btn-danger"
+          variant="danger"
           disabled={statusMutationState.loading}
           onClick={() => archiveCampaign(selectedCampaign)}
         >
           {t("ecommerce.affiliateCampaign.archive")}
-        </button>
+        </TkButton>
       )}
       {selectedCampaign.status === GQL.AffiliateCampaignStatus.Draft && (
-        <button
+        <TkButton
           type="button"
-          className="btn btn-danger"
+          variant="danger"
           disabled={deleteDraftState.loading}
           onClick={() => void deleteDraftCampaign(selectedCampaign)}
         >
           {t("ecommerce.affiliateCampaign.deleteDraft")}
-        </button>
+        </TkButton>
       )}
       {!isTerminalCampaignStatus(selectedCampaign.status) && (
-        <button
+        <TkButton
           type="button"
+          variant={
+            selectedCampaign.status === GQL.AffiliateCampaignStatus.Active ? "secondary" : "primary"
+          }
           className={
             selectedCampaign.status === GQL.AffiliateCampaignStatus.Active
-              ? "btn btn-secondary"
-              : "btn btn-primary affiliate-campaign-primary-action"
+              ? undefined
+              : "affiliate-campaign-primary-action"
           }
           disabled={
             statusMutationState.loading ||
@@ -2373,7 +2376,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
           {selectedCampaign.status === GQL.AffiliateCampaignStatus.Active
             ? t("ecommerce.affiliateCampaign.pause")
             : t("ecommerce.affiliateCampaign.reopen")}
-        </button>
+        </TkButton>
       )}
     </div>
   ) : null;
@@ -2505,26 +2508,24 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             <p>{t("ecommerce.affiliateCampaign.emptyDescription")}</p>
             <div className="affiliate-campaign-empty-actions">
               {!onboardingState.milestones.affiliateQuickstartDone && (
-                <button
+                <TkButton
                   type="button"
-                  className="btn btn-primary"
+                  variant="primary"
                   data-testid="affiliate-empty-guided-cta"
                   onClick={() => openCreate({ guided: true })}
                 >
                   {t("onboardingAffiliate.guidedEmptyCta")}
-                </button>
+                </TkButton>
               )}
-              <button
+              <TkButton
                 type="button"
-                className={
-                  onboardingState.milestones.affiliateQuickstartDone
-                    ? "btn btn-primary"
-                    : "btn btn-secondary"
+                variant={
+                  onboardingState.milestones.affiliateQuickstartDone ? "primary" : "secondary"
                 }
                 onClick={() => openCreate()}
               >
                 {t("ecommerce.affiliateCampaign.createFirst")}
-              </button>
+              </TkButton>
             </div>
           </div>
         </section>
@@ -3124,7 +3125,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             </div>
           ) : null
         }
-        maxWidth={1480}
+        size="2xl"
         portal
         className="affiliate-campaign-detail-modal"
       >
@@ -3400,25 +3401,26 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                             t,
                           )}
                         </p>
-                        <button
+                        <TkButton
                           type="button"
-                          className="btn btn-primary"
+                          variant="primary"
                           disabled={retrySearchPlanState.loading}
                           onClick={() => void retryCurrentSearchPlan()}
                         >
                           {t("ecommerce.affiliateCampaign.retrySearchPlan")}
-                        </button>
+                        </TkButton>
                       </div>
                     )}
                     {activeSearchPlanPageBuffer.nextCursor && (
-                      <button
+                      <TkButton
                         type="button"
-                        className="btn btn-secondary affiliate-campaign-load-more"
+                        variant="secondary"
+                        className="affiliate-campaign-load-more"
                         disabled={searchPlansQuery.loading || loadingMoreSearchPlans}
                         onClick={() => void loadMoreSearchPlans()}
                       >
                         {t("ecommerce.affiliateCampaign.loadMoreSearchPlans")}
-                      </button>
+                      </TkButton>
                     )}
                   </div>
 
@@ -3569,13 +3571,14 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                                     label={t("ecommerce.affiliateCampaign.loadingCreatorStates")}
                                   />
                                 ) : (
-                                  <button
+                                  <TkButton
                                     type="button"
-                                    className="btn btn-secondary"
+                                    variant="secondary"
+                                    size="sm"
                                     onClick={() => void loadMoreCreatorStates()}
                                   >
                                     {t("ecommerce.affiliateCampaign.loadMoreCreators")}
-                                  </button>
+                                  </TkButton>
                                 )}
                               </td>
                             </tr>
@@ -3594,13 +3597,13 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                           role="alert"
                         >
                           <span>{t("ecommerce.affiliateCampaign.creatorStatesLoadFailed")}</span>
-                          <button
+                          <TkButton
                             type="button"
-                            className="btn btn-secondary"
+                            variant="secondary"
                             onClick={() => void creatorStatesQuery.refetch()}
                           >
                             {t("ecommerce.affiliateCampaign.retryCreatorStates")}
-                          </button>
+                          </TkButton>
                         </div>
                       )}
                       {creatorStatesViewState === "empty" && (
@@ -3646,7 +3649,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             ? "ecommerce.affiliateCampaign.editWizardTitle"
             : "ecommerce.affiliateCampaign.wizardTitle",
         )}
-        maxWidth={guidedMode && !editingCampaignId ? 840 : 1240}
+        size={guidedMode && !editingCampaignId ? "xl" : "2xl"}
         portal
         className={
           guidedMode && !editingCampaignId
@@ -4702,16 +4705,16 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                     align="end"
                     inline
                   >
-                    <button
+                    <TkButton
                       type="button"
-                      className="btn btn-secondary"
+                      variant="secondary"
                       onClick={() => void generateMessage()}
                       disabled={generatingTemplate}
                     >
                       {generatingTemplate
                         ? t("ecommerce.affiliateCampaign.generating")
                         : t(campaignAiButtonLabelKey(form))}
-                    </button>
+                    </TkButton>
                   </GuidedFocus>
                 </div>
 
@@ -5140,9 +5143,9 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
           )}
         </div>
         <footer className="affiliate-campaign-wizard-footer">
-          <button
+          <TkButton
             type="button"
-            className="btn btn-secondary"
+            variant="secondary"
             data-tutorial-id="affiliate-campaign-wizard-cancel"
             onClick={() => {
               if (wizardStep === 1) {
@@ -5156,7 +5159,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             disabled={writeCampaignState.loading}
           >
             {wizardStep === 1 ? t("common.cancel") : t("ecommerce.affiliateCampaign.back")}
-          </button>
+          </TkButton>
           {wizardStep < 4 ? (
             <GuidedFocus
               active={
@@ -5176,9 +5179,9 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
               align="end"
               inline
             >
-              <button type="button" className="btn btn-primary" onClick={nextStep}>
+              <TkButton type="button" variant="primary" onClick={nextStep}>
                 {t("ecommerce.affiliateCampaign.continue")} <ChevronRightIcon />
-              </button>
+              </TkButton>
             </GuidedFocus>
           ) : (
             <GuidedFocus
@@ -5188,9 +5191,9 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
               align="end"
               inline
             >
-              <button
+              <TkButton
                 type="button"
-                className="btn btn-primary"
+                variant="primary"
                 onClick={() => void createCampaign()}
                 disabled={writeCampaignState.loading}
               >
@@ -5203,7 +5206,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                           ? "ecommerce.affiliateCampaign.saveChanges"
                           : "ecommerce.affiliateCampaign.saveAndActivate",
                     )}
-              </button>
+              </TkButton>
             </GuidedFocus>
           )}
         </footer>

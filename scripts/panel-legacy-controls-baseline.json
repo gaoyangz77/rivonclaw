@@ -1,0 +1,15 @@
+{
+  "$comment": "Rules legacy-btn-class, dialog-pixel-width, modal-actions-row: remaining legacy uses per file. May only decrease; update with `node scripts/check-panel-architecture.mjs --update-controls-baseline`. Raising a number needs a deliberate manual edit.",
+  "rules": {
+    "legacy-btn-class": {
+      "components/SkillCard.tsx": 2,
+      "pages/ecommerce/AffiliateManagementPage.tsx": 1,
+      "pages/ecommerce/components/InventoryGoodModal.tsx": 1,
+      "pages/ecommerce/components/InventoryGoodsTableSection.tsx": 1
+    },
+    "dialog-pixel-width": {
+      "components/modals/AnnouncementModal.tsx": 1
+    },
+    "modal-actions-row": {}
+  }
+}

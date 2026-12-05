@@ -246,7 +246,7 @@ export const AfterSaleDetailModal = observer(function AfterSaleDetailModal() {
         request ? t(`${PREFIX}.detail.title`, { kind: afterSaleKindLabel(t, request.kind) }) : ""
       }
       closeLabel={t("common.close")}
-      maxWidth={1040}
+      size="2xl"
       padding="none"
       className="after-sale-detail-modal"
     >

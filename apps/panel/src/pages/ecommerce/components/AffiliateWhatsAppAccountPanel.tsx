@@ -19,6 +19,7 @@ import {
   WHATSAPP_PROXIES_QUERY,
 } from "../../../api/shops-queries.js";
 import { AffiliateWhatsAppProxyPanel, proxyDisplayLabel } from "./AffiliateWhatsAppProxyPanel.js";
+import { TkButton } from "../../../components/design-system/index.js";
 
 type WhatsAppAccount = GQL.WhatsAppAccountBinding;
 type WhatsAppProxy = GQL.WhatsAppProxy;
@@ -436,22 +437,23 @@ export function AffiliateWhatsAppAccountPanel({
               })}
             </span>
           </div>
-          <button
+          <TkButton
             type="button"
-            className="btn btn-secondary btn-sm"
+            variant="secondary"
+            size="sm"
+            leadingIcon={<RefreshIcon size={15} />}
             onClick={() => {
               void Promise.all([refetchAccounts(), refetchConnectorStatus()]);
             }}
             disabled={accountsLoading || connectorLoading}
             title={t("common.refresh", { defaultValue: "Refresh" })}
           >
-            <RefreshIcon size={15} />
             <span>
               {accountsLoading || connectorLoading
                 ? t("common.loading")
                 : t("common.refresh", { defaultValue: "Refresh" })}
             </span>
-          </button>
+          </TkButton>
         </div>
       )}
 
@@ -500,9 +502,9 @@ export function AffiliateWhatsAppAccountPanel({
                   disabled={onboardingDisabled}
                 />
               </label>
-              <button
+              <TkButton
                 type="button"
-                className="btn btn-primary"
+                variant="primary"
                 onClick={handleConnectNew}
                 disabled={onboardingDisabled}
                 title={onboardingDisabled ? onboardingDisabledReason : undefined}
@@ -512,7 +514,7 @@ export function AffiliateWhatsAppAccountPanel({
                   : t("ecommerce.affiliateWorkspace.whatsapp.connect", {
                       defaultValue: "Connect WhatsApp",
                     })}
-              </button>
+              </TkButton>
             </div>
             <div className="affiliate-whatsapp-connect-footnote">
               <small className="form-hint">
@@ -520,15 +522,16 @@ export function AffiliateWhatsAppAccountPanel({
                   defaultValue: "A proxy is optional. Leave it empty to connect without one.",
                 })}
               </small>
-              <button
+              <TkButton
                 type="button"
-                className="btn btn-secondary btn-sm"
+                variant="secondary"
+                size="sm"
                 onClick={() => setView("PROXIES")}
               >
                 {t("ecommerce.affiliateWorkspace.whatsapp.manageProxies", {
                   defaultValue: "Manage proxy pool",
                 })}
-              </button>
+              </TkButton>
             </div>
           </div>
         </>
@@ -568,37 +571,40 @@ export function AffiliateWhatsAppAccountPanel({
             <div className="affiliate-whatsapp-scan-warning">
               <span>{onboardingDisabledReason}</span>
               <div className="affiliate-whatsapp-qr-actions">
-                <button
+                <TkButton
                   type="button"
-                  className="btn btn-secondary btn-sm"
+                  variant="secondary"
+                  size="sm"
                   onClick={handleCancelScanning}
                   disabled={revokingBinding}
                 >
                   {t("common.cancel", { defaultValue: "Cancel" })}
-                </button>
+                </TkButton>
               </div>
             </div>
           ) : qrError ? (
             <div className="affiliate-whatsapp-scan-warning">
               <span>{qrError}</span>
               <div className="affiliate-whatsapp-qr-actions">
-                <button
+                <TkButton
                   type="button"
-                  className="btn btn-secondary btn-sm"
+                  variant="secondary"
+                  size="sm"
+                  leadingIcon={<RefreshIcon size={15} />}
                   onClick={() => scanBindingId && handleRestartQr(scanBindingId)}
                   disabled={startingQr || !scanBindingId}
                 >
-                  <RefreshIcon size={15} />
                   {t("common.retry", { defaultValue: "Try again" })}
-                </button>
-                <button
+                </TkButton>
+                <TkButton
                   type="button"
-                  className="btn btn-secondary btn-sm"
+                  variant="secondary"
+                  size="sm"
                   onClick={handleCancelScanning}
                   disabled={revokingBinding}
                 >
                   {t("common.cancel", { defaultValue: "Cancel" })}
-                </button>
+                </TkButton>
               </div>
             </div>
           ) : activeQr ? (
@@ -645,25 +651,27 @@ export function AffiliateWhatsAppAccountPanel({
                 </small>
                 {showPairingCode && <code>{pairingCode}</code>}
                 <div className="affiliate-whatsapp-qr-actions">
-                  <button
+                  <TkButton
                     type="button"
-                    className="btn btn-secondary btn-sm"
+                    variant="secondary"
+                    size="sm"
+                    leadingIcon={<RefreshIcon size={15} />}
                     onClick={() => scanBindingId && handleRestartQr(scanBindingId)}
                     disabled={startingQr || !scanBindingId}
                   >
-                    <RefreshIcon size={15} />
                     {t("ecommerce.affiliateWorkspace.whatsapp.refreshQr", {
                       defaultValue: "Refresh QR code",
                     })}
-                  </button>
-                  <button
+                  </TkButton>
+                  <TkButton
                     type="button"
-                    className="btn btn-secondary btn-sm"
+                    variant="secondary"
+                    size="sm"
                     onClick={handleCancelScanning}
                     disabled={revokingBinding}
                   >
                     {t("common.cancel", { defaultValue: "Cancel" })}
-                  </button>
+                  </TkButton>
                 </div>
               </div>
             </div>
@@ -695,9 +703,9 @@ export function AffiliateWhatsAppAccountPanel({
                 connectedAccount.evolutionInstanceName}
             </span>
           )}
-          <button type="button" className="btn btn-primary" onClick={() => onFlowComplete?.()}>
+          <TkButton type="button" variant="primary" onClick={() => onFlowComplete?.()}>
             {t("common.done", { defaultValue: "Done" })}
-          </button>
+          </TkButton>
         </div>
       )}
 
@@ -728,32 +736,35 @@ export function AffiliateWhatsAppAccountPanel({
                 {account.lastError && <em>{account.lastError}</em>}
               </div>
               <div className="affiliate-whatsapp-account-actions">
-                <button
+                <TkButton
                   type="button"
-                  className="btn btn-secondary btn-sm"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => handleStartQr(account.id)}
                   disabled={onboardingDisabled}
                   title={onboardingDisabled ? onboardingDisabledReason : undefined}
                 >
                   {t("ecommerce.affiliateWorkspace.whatsapp.qr", { defaultValue: "QR" })}
-                </button>
-                <button
+                </TkButton>
+                <TkButton
                   type="button"
-                  className="btn btn-secondary btn-sm"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => handleRefresh(account.id)}
                   disabled={busy}
                 >
                   {t("common.refresh", { defaultValue: "Refresh" })}
-                </button>
+                </TkButton>
                 {account.status !== GQL.WhatsAppAccountStatus.Revoked && (
-                  <button
+                  <TkButton
                     type="button"
-                    className="btn btn-secondary btn-sm"
+                    variant="secondary"
+                    size="sm"
                     onClick={() => handleRevoke(account.id)}
                     disabled={busy}
                   >
                     {t("ecommerce.affiliateWorkspace.whatsapp.revoke", { defaultValue: "Revoke" })}
-                  </button>
+                  </TkButton>
                 )}
               </div>
             </div>

@@ -33,7 +33,7 @@ function UnpaidReachoutSection() {
     <PerShopSection
       id="csUnpaidReachout"
       Editor={UnpaidReachoutEditor}
-      dialogWidth={960}
+      dialogSize="xl"
       describeCurrent={(shop, t) => {
         const customerService = shop.services?.customerService;
         return customerService?.unpaidOrderReachoutEnabled

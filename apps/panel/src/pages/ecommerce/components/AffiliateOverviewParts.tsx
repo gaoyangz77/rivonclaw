@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { TkButton } from "../../../components/design-system/index.js";
 
 export type AffiliateMetricTone = "default" | "warning" | "muted" | "projection";
 
@@ -115,9 +116,9 @@ export function AffiliateSectionState({
       <div className="affiliate-section-unavailable is-error">
         <strong>{t("ecommerce.affiliateAnalytics.sectionErrorTitle")}</strong>
         <p>{error.message}</p>
-        <button className="btn btn-secondary" type="button" onClick={onRetry}>
+        <TkButton variant="secondary" type="button" onClick={onRetry}>
           {t("ecommerce.affiliateAnalytics.retry")}
-        </button>
+        </TkButton>
       </div>
     );
   }

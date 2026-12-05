@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { TkModal as Modal } from "../design-system/Overlays.js";
+import { TkModal as Modal, TkModalBody, TkModalFooter } from "../design-system/Overlays.js";
+import { TkButton } from "../design-system/Primitives.js";
 
 export type AnnouncementActionRole = "PRIMARY" | "SECONDARY";
 export type AnnouncementActionType = "DISMISS" | "NAVIGATE" | "EXTERNAL_URL";
@@ -147,25 +148,32 @@ export function AnnouncementModal({
       onBackdropClose={onBackdropClose}
       title={announcement.title}
       maxWidth={announcement.maxWidth || 560}
+      padding="none"
     >
-      <div className="announcement-modal" dangerouslySetInnerHTML={{ __html: sanitizedHtml }} />
-      <div className="announcement-modal-actions">
-        {actions.map((action) => (
-          <button
-            key={`${action.role}-${action.type}-${action.label || ""}`}
-            type="button"
-            className={action.role === "PRIMARY" ? "btn btn-primary" : "btn btn-secondary"}
-            onClick={() => onAction(action, eventTypeForAction(action))}
-          >
-            {action.label || (action.role === "PRIMARY" ? "OK" : "Later")}
-          </button>
-        ))}
-        {actions.length === 0 && (
-          <button type="button" className="btn btn-primary" onClick={onClose}>
-            OK
-          </button>
-        )}
-      </div>
+      <TkModalBody>
+        <div className="announcement-modal" dangerouslySetInnerHTML={{ __html: sanitizedHtml }} />
+      </TkModalBody>
+      <TkModalFooter
+        actions={
+          <>
+            {actions.map((action) => (
+              <TkButton
+                key={`${action.role}-${action.type}-${action.label || ""}`}
+                type="button"
+                variant={action.role === "PRIMARY" ? "primary" : "secondary"}
+                onClick={() => onAction(action, eventTypeForAction(action))}
+              >
+                {action.label || (action.role === "PRIMARY" ? "OK" : "Later")}
+              </TkButton>
+            ))}
+            {actions.length === 0 && (
+              <TkButton type="button" variant="primary" onClick={onClose}>
+                OK
+              </TkButton>
+            )}
+          </>
+        }
+      />
     </Modal>
   );
 }

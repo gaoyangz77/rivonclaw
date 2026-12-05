@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { UserIcon } from "../../../components/icons.js";
 import { Select } from "../../../components/inputs/Select.js";
+import { TkButton } from "../../../components/design-system/index.js";
 
 /** The select value that stands for "no BD" in an account owner picker. */
 export const UNASSIGNED_ID = "__UNASSIGNED__";
@@ -107,13 +108,14 @@ export function ChannelAccountRows({
                   account.status !== GQL.WhatsAppAccountStatus.Connected &&
                   account.status !== GQL.WhatsAppAccountStatus.Revoked &&
                   onReconnect && (
-                    <button
-                      className="btn btn-primary btn-sm affiliate-channel-reconnect"
+                    <TkButton
+                      variant="primary"
+                      size="sm"
                       type="button"
                       onClick={() => onReconnect(account.id)}
                     >
                       {t("ecommerce.affiliateTeam.reconnectChannel", { defaultValue: "Reconnect" })}
-                    </button>
+                    </TkButton>
                   )}
                 {onTransfer && (
                   <button
@@ -199,14 +201,16 @@ export function ChannelWorkspaceCard({
             {healthyCount}/{accounts.length}
           </span>
           {canConnect && (
-            <button
-              className={`btn btn-secondary btn-sm affiliate-channel-connect-button ${connecting ? "is-expanded" : ""}`}
+            <TkButton
+              variant="secondary"
+              size="sm"
+              className={`affiliate-channel-connect-button ${connecting ? "is-expanded" : ""}`}
               type="button"
               onClick={onConnect}
               aria-expanded={connecting}
             >
               {connecting ? t("common.close") : t("ecommerce.affiliateTeam.connectChannel")}
-            </button>
+            </TkButton>
           )}
         </div>
       </header>

@@ -124,7 +124,7 @@ export const BadReviewBulkFollowUpModal = observer(function BadReviewBulkFollowU
       onClose={onClose}
       title={t(`${PREFIX}.title`)}
       closeLabel={t("common.close")}
-      maxWidth={720}
+      size="lg"
     >
       <div className="bad-review-import">
         {isPlanRefusal(error) ? (

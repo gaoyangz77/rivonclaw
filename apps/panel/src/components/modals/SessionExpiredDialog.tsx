@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { getHost } from "../../host/index.js";
-import { TkButton, TkModal } from "../design-system/index.js";
+import { TkButton, TkModal, TkModalBody, TkModalFooter } from "../design-system/index.js";
 
 /**
  * Shown when the session ended while the Panel was open, on a host that can take a new sign-in
@@ -54,24 +54,31 @@ export const SessionExpiredDialog = observer(function SessionExpiredDialog() {
       isOpen={needed}
       onClose={() => {}}
       title={t("workspace.sessionExpiredTitle")}
-      maxWidth={440}
+      size="sm"
       hideCloseButton
       preventBackdropClose
+      padding="none"
     >
-      <p className="tk-v1-confirm-message">{t("workspace.sessionExpiredBody")}</p>
-      {stillSignedOut && (
-        <p className="form-hint" role="status">
-          {t("workspace.sessionExpiredStillOut")}
-        </p>
-      )}
-      <div className="tk-v1-modal-actions">
-        <TkButton variant="secondary" disabled={checking} onClick={() => void checkNow()}>
-          {t("workspace.sessionExpiredResume")}
-        </TkButton>
-        <TkButton variant="primary" onClick={() => signInAgain.open()}>
-          {t("workspace.sessionExpiredSignIn")}
-        </TkButton>
-      </div>
+      <TkModalBody>
+        <p className="tk-v1-confirm-message">{t("workspace.sessionExpiredBody")}</p>
+        {stillSignedOut && (
+          <p className="form-hint" role="status">
+            {t("workspace.sessionExpiredStillOut")}
+          </p>
+        )}
+      </TkModalBody>
+      <TkModalFooter
+        actions={
+          <TkButton variant="secondary" disabled={checking} onClick={() => void checkNow()}>
+            {t("workspace.sessionExpiredResume")}
+          </TkButton>
+        }
+        primary={
+          <TkButton variant="primary" onClick={() => signInAgain.open()}>
+            {t("workspace.sessionExpiredSignIn")}
+          </TkButton>
+        }
+      />
     </TkModal>
   );
 });

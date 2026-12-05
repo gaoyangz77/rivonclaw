@@ -74,7 +74,7 @@ export function AffiliateDeveloperDetailModal({ detail }: { detail: Roster["deta
         detailOnlyDeveloper?.displayName ??
         t("ecommerce.affiliateTeam.businessDeveloper")
       }
-      maxWidth={1180}
+      size="2xl"
       className="affiliate-bd-detail-modal"
       padding="none"
       closeLabel={t("common.close")}
@@ -146,13 +146,14 @@ export function AffiliateDeveloperDetailModal({ detail }: { detail: Roster["deta
                 <strong>{t("ecommerce.affiliateTeam.profileNeedsConfiguration")}</strong>
                 <span>{t("ecommerce.affiliateTeam.profileNeedsConfigurationHint")}</span>
               </div>
-              <button
-                className="btn btn-secondary btn-sm"
+              <TkButton
+                variant="secondary"
+                size="sm"
                 type="button"
                 onClick={() => setDetailTab("SETTINGS")}
               >
                 {t("ecommerce.affiliateTeam.reviewDeveloperProfile")}
-              </button>
+              </TkButton>
             </div>
           )}
 
@@ -457,18 +458,18 @@ export function AffiliateDeveloperDetailModal({ detail }: { detail: Roster["deta
               )}
               <div>
                 {!detailDeveloper.archivedAt && (
-                  <button
-                    className="btn btn-danger"
+                  <TkButton
+                    variant="danger"
                     type="button"
                     onClick={handleArchiveDeveloper}
                     disabled={archiveBusy || archiveBlocked}
                   >
                     {t("ecommerce.affiliateTeam.archive")}
-                  </button>
+                  </TkButton>
                 )}
                 {!detailDeveloper.archivedAt && (
-                  <button
-                    className="btn btn-primary"
+                  <TkButton
+                    variant="primary"
                     type="button"
                     onClick={saveDeveloper}
                     disabled={
@@ -480,7 +481,7 @@ export function AffiliateDeveloperDetailModal({ detail }: { detail: Roster["deta
                     }
                   >
                     {t("common.save")}
-                  </button>
+                  </TkButton>
                 )}
               </div>
             </div>

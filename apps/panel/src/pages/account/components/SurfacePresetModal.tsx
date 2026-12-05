@@ -1,5 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { TkModal as Modal } from "../../../components/design-system/index.js";
+import {
+  TkButton,
+  TkModal as Modal,
+  TkModalBody,
+  TkModalFooter,
+} from "../../../components/design-system/index.js";
 import { Select } from "../../../components/inputs/Select.js";
 import type { Surface } from "../account-types.js";
 
@@ -27,8 +32,8 @@ export function SurfacePresetModal({
   const { t } = useTranslation();
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={t("surfaces.createFromPreset")}>
-      <div className="modal-form-col">
+    <Modal isOpen={isOpen} onClose={onClose} title={t("surfaces.createFromPreset")} padding="none">
+      <TkModalBody className="modal-form-col">
         <div>
           <label className="form-label-block">{t("surfaces.presetLabel")}</label>
           <Select
@@ -42,20 +47,24 @@ export function SurfacePresetModal({
             }))}
           />
         </div>
+      </TkModalBody>
 
-        <div className="modal-actions">
-          <button className="btn btn-secondary" onClick={onClose}>
+      <TkModalFooter
+        cancel={
+          <TkButton variant="secondary" onClick={onClose}>
             {t("common.cancel")}
-          </button>
-          <button
-            className="btn btn-primary"
+          </TkButton>
+        }
+        primary={
+          <TkButton
+            variant="primary"
             onClick={onCreateFromPreset}
             disabled={!selectedPresetId || savingSurface}
           >
             {savingSurface ? t("common.loading") : t("common.add")}
-          </button>
-        </div>
-      </div>
+          </TkButton>
+        }
+      />
     </Modal>
   );
 }

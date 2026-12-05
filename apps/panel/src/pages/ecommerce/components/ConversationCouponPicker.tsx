@@ -161,14 +161,15 @@ export const ConversationCouponPicker = observer(function ConversationCouponPick
         {error && (
           <div className="cs-order-context-state error" role="alert">
             <span>{t(`${PREFIX}.couponsLoadFailed`)}</span>
-            <button
-              className="btn btn-secondary btn-sm"
+            <TkButton
+              variant="secondary"
+              size="sm"
               type="button"
               onClick={() => void workspace.fetchCoupons(shopId, true)}
               disabled={loading}
             >
               {t(`${PREFIX}.orderRetry`)}
-            </button>
+            </TkButton>
           </div>
         )}
         {list && list.truncated && (

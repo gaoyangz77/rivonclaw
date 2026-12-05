@@ -379,13 +379,14 @@ export const AdvertiserAccountsPanel = memo(
                       {hasMore ? (
                         <tr className="ads-load-more-row">
                           <td colSpan={4}>
-                            <button
+                            <TkButton
                               type="button"
-                              className="btn btn-secondary btn-sm ads-load-more-btn"
+                              variant="secondary"
+                              size="sm"
                               onClick={() => showMoreForGroup(group.id)}
                             >
                               {`${t("crons.loadMore", { defaultValue: "Load more" })} (${visibleAdvertisers.length}/${group.advertisers.length})`}
-                            </button>
+                            </TkButton>
                           </td>
                         </tr>
                       ) : null}

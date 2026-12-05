@@ -7,6 +7,8 @@ import {
   TkEmptyState,
   TkLoadingState,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
   TkTableFrame,
 } from "../../../components/design-system/index.js";
 import { hostSupports } from "../../../host/index.js";
@@ -44,74 +46,81 @@ export const TaskRunsModal = observer(function TaskRunsModal() {
       isOpen
       onClose={() => controller.closeHistory()}
       title={t(`${PREFIX}.history.title`, { name })}
-      maxWidth={760}
+      size="lg"
+      padding="none"
     >
-      {failure && (
-        <TkAlert tone="danger" title={t(`${PREFIX}.error.${failure.code}`)}>
-          {failure.detail}
-        </TkAlert>
-      )}
+      <TkModalBody>
+        {failure && (
+          <TkAlert tone="danger" title={t(`${PREFIX}.error.${failure.code}`)}>
+            {failure.detail}
+          </TkAlert>
+        )}
 
-      {store.runsLoading && runs.length === 0 ? (
-        <TkLoadingState label={t("common.loading")} />
-      ) : runs.length === 0 ? (
-        <TkEmptyState title={t(`${PREFIX}.history.empty`)} />
-      ) : (
-        <TkTableFrame compact className="table-scroll-wrap">
-          <table className="bst-table">
-            <thead>
-              <tr>
-                <th>{t(`${PREFIX}.history.col.started`)}</th>
-                <th>{t(`${PREFIX}.history.col.trigger`)}</th>
-                <th>{t(`${PREFIX}.history.col.status`)}</th>
-                <th>{t(`${PREFIX}.history.col.duration`)}</th>
-                <th>{t(`${PREFIX}.history.col.detail`)}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {runs.map((run) => (
-                <tr key={run.id}>
-                  <td>{formatLocalizedDateTime(run.startedAt, i18n.language)}</td>
-                  <td>{t(`${PREFIX}.history.trigger.${run.trigger}`)}</td>
-                  <td>
-                    <TkBadge tone={runStatusTone(run.status)}>
-                      {t(`${PREFIX}.status.${run.status}`)}
-                    </TkBadge>
-                  </td>
-                  <td>{formatRunDuration(run.durationMs)}</td>
-                  <td>
-                    {run.detail ? (
-                      <span className="bst-run-detail" title={run.detail}>
-                        {run.detail}
-                      </span>
-                    ) : (
-                      <span className="text-muted">{t(`${PREFIX}.history.noDetail`)}</span>
-                    )}
-                  </td>
+        {store.runsLoading && runs.length === 0 ? (
+          <TkLoadingState label={t("common.loading")} />
+        ) : runs.length === 0 ? (
+          <TkEmptyState title={t(`${PREFIX}.history.empty`)} />
+        ) : (
+          <TkTableFrame compact className="table-scroll-wrap">
+            <table className="bst-table">
+              <thead>
+                <tr>
+                  <th>{t(`${PREFIX}.history.col.started`)}</th>
+                  <th>{t(`${PREFIX}.history.col.trigger`)}</th>
+                  <th>{t(`${PREFIX}.history.col.status`)}</th>
+                  <th>{t(`${PREFIX}.history.col.duration`)}</th>
+                  <th>{t(`${PREFIX}.history.col.detail`)}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </TkTableFrame>
-      )}
+              </thead>
+              <tbody>
+                {runs.map((run) => (
+                  <tr key={run.id}>
+                    <td>{formatLocalizedDateTime(run.startedAt, i18n.language)}</td>
+                    <td>{t(`${PREFIX}.history.trigger.${run.trigger}`)}</td>
+                    <td>
+                      <TkBadge tone={runStatusTone(run.status)}>
+                        {t(`${PREFIX}.status.${run.status}`)}
+                      </TkBadge>
+                    </td>
+                    <td>{formatRunDuration(run.durationMs)}</td>
+                    <td>
+                      {run.detail ? (
+                        <span className="bst-run-detail" title={run.detail}>
+                          {run.detail}
+                        </span>
+                      ) : (
+                        <span className="text-muted">{t(`${PREFIX}.history.noDetail`)}</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TkTableFrame>
+        )}
+      </TkModalBody>
 
       {(hasMore || canOpenChat) && (
-        <div className="tk-v1-modal-actions">
-          {hasMore && (
-            <TkButton
-              variant="secondary"
-              loading={store.runsLoading}
-              onClick={() => void controller.loadMoreRuns()}
-            >
-              {t(`${PREFIX}.history.loadMore`)}
-            </TkButton>
-          )}
-          {sessionId && canOpenChat && (
-            <TkButton variant="secondary" onClick={() => requestChatSession(sessionId)}>
-              {t(`${PREFIX}.action.openChat`)}
-            </TkButton>
-          )}
-        </div>
+        <TkModalFooter
+          actions={
+            <>
+              {hasMore && (
+                <TkButton
+                  variant="secondary"
+                  loading={store.runsLoading}
+                  onClick={() => void controller.loadMoreRuns()}
+                >
+                  {t(`${PREFIX}.history.loadMore`)}
+                </TkButton>
+              )}
+              {sessionId && canOpenChat && (
+                <TkButton variant="secondary" onClick={() => requestChatSession(sessionId)}>
+                  {t(`${PREFIX}.action.openChat`)}
+                </TkButton>
+              )}
+            </>
+          }
+        />
       )}
     </TkModal>
   );

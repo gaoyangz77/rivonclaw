@@ -9,7 +9,10 @@ import {
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { pollGatewayReady } from "./poll-gateway.js";
 import { AddChannelAccountModal } from "../../components/modals/AddChannelAccountModal.js";
-import { TkConfirmDialog as ConfirmDialog } from "../../components/design-system/index.js";
+import {
+  TkButton,
+  TkConfirmDialog as ConfirmDialog,
+} from "../../components/design-system/index.js";
 import { Select } from "../../components/inputs/Select.js";
 import { KNOWN_CHANNELS, QR_LOGIN_CHANNELS } from "../../lib/channel-defs.js";
 import { getVisibleChannels, buildAccountsList } from "./channel-defs.jsx";
@@ -220,9 +223,9 @@ export const ChannelsPage = observer(function ChannelsPage() {
           tone="danger"
           title={t("channels.errorLoadingChannels")}
           actions={
-            <button className="btn btn-danger" onClick={() => loadChannelStatus()}>
+            <TkButton variant="danger" onClick={() => loadChannelStatus()}>
               {t("channels.retry")}
-            </button>
+            </TkButton>
           }
         >
           {error}
@@ -248,9 +251,9 @@ export const ChannelsPage = observer(function ChannelsPage() {
         title={t("channels.title")}
         description={t("channels.statusSubtitle")}
         actions={
-          <button className="btn btn-secondary" onClick={handleRefresh} disabled={refreshing}>
+          <TkButton variant="secondary" onClick={handleRefresh} disabled={refreshing}>
             {refreshing ? t("channels.refreshing") : `\u21bb ${t("channels.refreshButton")}`}
-          </button>
+          </TkButton>
         }
       />
 
@@ -258,9 +261,9 @@ export const ChannelsPage = observer(function ChannelsPage() {
         <TkAlert
           tone="danger"
           actions={
-            <button className="btn btn-secondary btn-sm" onClick={() => setDeleteError(null)}>
+            <TkButton variant="secondary" size="sm" onClick={() => setDeleteError(null)}>
               {t("common.close")}
-            </button>
+            </TkButton>
           }
         >
           {deleteError}
@@ -289,13 +292,13 @@ export const ChannelsPage = observer(function ChannelsPage() {
                 }))}
                 className="select-min-w-200"
               />
-              <button
-                className="btn btn-primary"
+              <TkButton
+                variant="primary"
                 onClick={handleAddAccountFromDropdown}
                 disabled={!selectedDropdownChannel}
               >
                 {t("channels.connectBtn")}
-              </button>
+              </TkButton>
             </div>
 
             {selectedDropdownChannel &&

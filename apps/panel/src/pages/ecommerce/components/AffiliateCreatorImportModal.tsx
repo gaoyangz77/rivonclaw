@@ -24,7 +24,7 @@ export function AffiliateCreatorImportModal({
       isOpen={protectionImportOpen}
       onClose={closeProtectionImport}
       title={t("ecommerce.affiliateTeam.protectionImportModalTitle")}
-      maxWidth={1080}
+      size="2xl"
       className="affiliate-protection-import-modal"
       padding="none"
       closeLabel={t("common.close")}

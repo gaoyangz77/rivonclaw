@@ -970,20 +970,20 @@ export const AffiliateIntelligenceRefreshButton = observer(function AffiliateInt
   const entityStore = useEntityStore();
   return (
     <AffiliateToolbar className="affiliate-intelligence-controls">
-      <button
-        className="btn btn-secondary affiliate-intelligence-refresh"
+      <TkButton
+        variant="secondary"
+        leadingIcon={<RefreshIcon />}
         type="button"
         data-tutorial-id="affiliate-intelligence-refresh"
         onClick={() => entityStore.fetchAffiliateMlInsights().catch(() => {})}
         disabled={entityStore.affiliateMlInsightsLoading}
       >
-        <RefreshIcon />
         <span>
           {entityStore.affiliateMlInsightsLoading
             ? t("common.loading")
             : t("ecommerce.affiliateWorkspace.intelligenceRefresh")}
         </span>
-      </button>
+      </TkButton>
     </AffiliateToolbar>
   );
 });
@@ -1844,8 +1844,8 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
             </div>
           ) : workbenchTab === "PENDING_AGENT" && (hasMoreProposals || loadingMoreProposals) ? (
             <div className="affiliate-proposal-stream-footer">
-              <button
-                className="btn btn-secondary affiliate-proposal-load-more"
+              <TkButton
+                variant="secondary"
                 type="button"
                 onClick={() => void loadMoreProposals()}
                 disabled={loadingMoreProposals}
@@ -1853,7 +1853,7 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
                 {loadingMoreProposals
                   ? t("ecommerce.affiliateWorkspace.loadingMoreProposals")
                   : t("ecommerce.affiliateWorkspace.loadMoreProposals")}
-              </button>
+              </TkButton>
               <span>
                 {t("ecommerce.affiliateWorkspace.loadedProposalCount", {
                   count: loadedProposals.length,
@@ -3372,9 +3372,9 @@ function AffiliateQueryErrorState({ error, onRetry }: { error: unknown; onRetry:
     <div className="affiliate-proposal-empty affiliate-query-error" role="alert">
       <strong>{t("common.error", { defaultValue: "Unable to load data" })}</strong>
       <span>{message}</span>
-      <button className="btn btn-secondary" type="button" onClick={onRetry}>
+      <TkButton variant="secondary" type="button" onClick={onRetry}>
         {t("common.retry", { defaultValue: "Retry" })}
-      </button>
+      </TkButton>
     </div>
   );
 }
@@ -3926,23 +3926,23 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
                     {creatorPageStart}–{creatorPageEnd}
                   </span>
                   <div className="affiliate-collaboration-pagination-actions">
-                    <button
-                      className="btn btn-secondary"
+                    <TkButton
+                      variant="secondary"
                       type="button"
                       disabled={creatorPage <= 1}
                       onClick={() => setCreatorPage((page) => Math.max(1, page - 1))}
                     >
                       {t("ecommerce.affiliateWorkspace.prevPage")}
-                    </button>
+                    </TkButton>
                     <span className="affiliate-collaboration-page-pill">{creatorPage}</span>
-                    <button
-                      className="btn btn-secondary"
+                    <TkButton
+                      variant="secondary"
                       type="button"
                       disabled={!hasMoreCreators}
                       onClick={() => setCreatorPage((page) => page + 1)}
                     >
                       {t("ecommerce.affiliateWorkspace.nextPage")}
-                    </button>
+                    </TkButton>
                   </div>
                 </div>
               ) : null}
@@ -4563,15 +4563,15 @@ function AffiliateCollaborationDetailModal({
           </div>
           <div className="affiliate-platform-collaboration-header-actions">
             {collaboration && canManage ? (
-              <button
-                className={editing ? "btn btn-secondary" : "btn btn-primary"}
+              <TkButton
+                variant={editing ? "secondary" : "primary"}
                 type="button"
                 onClick={() => setEditing((value) => !value)}
               >
                 {editing
                   ? t("common.cancel")
                   : t("ecommerce.affiliateWorkspace.collaborationOperations.editConfiguration")}
-              </button>
+              </TkButton>
             ) : null}
           </div>
         </header>
@@ -4772,13 +4772,13 @@ function AffiliateCollaborationDetailModal({
                       )}
                     </span>
                   </div>
-                  <button
-                    className="btn btn-danger"
+                  <TkButton
+                    variant="danger"
                     type="button"
                     onClick={() => setRemoveConfirmOpen(true)}
                   >
                     {t("ecommerce.affiliateWorkspace.collaborationOperations.removeFromPlatform")}
-                  </button>
+                  </TkButton>
                 </footer>
               ) : null}
 
@@ -5288,11 +5288,11 @@ function AffiliateOpenCollaborationEditor({
         <span>
           {t("ecommerce.affiliateWorkspace.collaborationOperations.immediateProjectionHint")}
         </span>
-        <button className="btn btn-primary" type="submit" disabled={saveRuleState.loading}>
+        <TkButton variant="primary" type="submit" disabled={saveRuleState.loading}>
           {saveRuleState.loading
             ? t("common.loading")
             : t("ecommerce.affiliateWorkspace.collaborationOperations.saveChanges")}
-        </button>
+        </TkButton>
       </div>
     </form>
   );
@@ -5585,15 +5585,15 @@ function AffiliateTargetCollaborationEditor({
         <span>
           {t("ecommerce.affiliateWorkspace.collaborationOperations.immediateProjectionHint")}
         </span>
-        <button
-          className="btn btn-primary"
+        <TkButton
+          variant="primary"
           type="submit"
           disabled={updateTargetState.loading || missingSafetyFields.length > 0}
         >
           {updateTargetState.loading
             ? t("common.loading")
             : t("ecommerce.affiliateWorkspace.collaborationOperations.saveChanges")}
-        </button>
+        </TkButton>
       </div>
     </form>
   );
@@ -5618,8 +5618,8 @@ function AffiliateTargetProductRows({
             {t("ecommerce.affiliateWorkspace.collaborationOperations.fullProductListHint")}
           </small>
         </div>
-        <button
-          className="btn btn-secondary"
+        <TkButton
+          variant="secondary"
           type="button"
           onClick={() =>
             onChange([
@@ -5629,7 +5629,7 @@ function AffiliateTargetProductRows({
           }
         >
           {t("ecommerce.affiliateWorkspace.collaborationOperations.addProduct")}
-        </button>
+        </TkButton>
       </div>
       <div className="affiliate-platform-product-editor-list">
         {products.map((product, index) => (
@@ -6095,14 +6095,14 @@ function AffiliateCollaborationCreateModal({
             {t("ecommerce.affiliateWorkspace.collaborationOperations.immediateProjectionHint")}
           </span>
           <div>
-            <button className="btn btn-secondary" type="button" onClick={onClose}>
+            <TkButton variant="secondary" type="button" onClick={onClose}>
               {t("common.cancel")}
-            </button>
-            <button className="btn btn-primary" type="submit" disabled={submitting}>
+            </TkButton>
+            <TkButton variant="primary" type="submit" disabled={submitting}>
               {submitting
                 ? t("common.loading")
                 : t("ecommerce.affiliateWorkspace.collaborationOperations.createOnTikTok")}
-            </button>
+            </TkButton>
           </div>
         </div>
       </form>
@@ -6289,18 +6289,18 @@ function AffiliateOpenCollaborationSettingsModal({
         <div className="affiliate-platform-create-actions">
           <span>{t("ecommerce.affiliateWorkspace.collaborationOperations.writesImmediately")}</span>
           <div>
-            <button className="btn btn-secondary" type="button" onClick={onClose}>
+            <TkButton variant="secondary" type="button" onClick={onClose}>
               {t("common.cancel")}
-            </button>
-            <button
-              className="btn btn-primary"
+            </TkButton>
+            <TkButton
+              variant="primary"
               type="submit"
               disabled={loading || saveSettingsState.loading || !commissionPercent}
             >
               {saveSettingsState.loading
                 ? t("common.loading")
                 : t("ecommerce.affiliateWorkspace.collaborationOperations.saveSettings")}
-            </button>
+            </TkButton>
           </div>
         </div>
       </form>
@@ -6973,14 +6973,14 @@ const AffiliatePlatformCollaborationsPanel = observer(function AffiliatePlatform
                   })}
                 </span>
                 <div className="affiliate-collaboration-pagination-actions">
-                  <button
-                    className="btn btn-secondary"
+                  <TkButton
+                    variant="secondary"
                     type="button"
                     disabled={historyPage <= 1}
                     onClick={() => setHistoryPage((page) => Math.max(1, page - 1))}
                   >
                     {t("ecommerce.affiliateWorkspace.prevPage")}
-                  </button>
+                  </TkButton>
                   <span className="affiliate-collaboration-page-pill">
                     {t("ecommerce.affiliateWorkspace.page", {
                       page: historyPage,
@@ -7004,14 +7004,14 @@ const AffiliatePlatformCollaborationsPanel = observer(function AffiliatePlatform
                       }}
                     />
                   </label>
-                  <button
-                    className="btn btn-secondary"
+                  <TkButton
+                    variant="secondary"
                     type="button"
                     disabled={historyPage >= historyPageCount}
                     onClick={() => setHistoryPage((page) => Math.min(historyPageCount, page + 1))}
                   >
                     {t("ecommerce.affiliateWorkspace.nextPage")}
-                  </button>
+                  </TkButton>
                 </div>
               </div>
             ) : null}
@@ -7231,9 +7231,9 @@ export function AffiliateMessageTargetCollaborationCard({ part, creatorRelations
       </div>}
       {part.targetCollaborationRefreshToken ? <div className="affiliate-platform-collaboration-empty-row">
         <p>{t("ecommerce.affiliateWorkspace.messageTargetCard.missing")}</p>
-        {readOnly ? null : <button className="btn btn-secondary" type="button" disabled={refreshing} onClick={() => void loadDetails()}>
+        {readOnly ? null : <TkButton variant="secondary" type="button" disabled={refreshing} onClick={() => void loadDetails()}>
           {refreshing ? t("common.loading") : t("ecommerce.affiliateWorkspace.messageTargetCard.load")}
-        </button>}
+        </TkButton>}
       </div> : null}
       {refreshError ? <div role="alert" className="affiliate-message-send-error">{t("ecommerce.affiliateWorkspace.messageTargetCard.failed")} {refreshError}</div> : null}
       {detailOpen && collaboration ? <AffiliateCollaborationDetailModal collaborationId={collaboration.id}
@@ -7272,9 +7272,9 @@ export function AffiliateMessageEntityCard({ part, creatorRelationshipId, shopId
         allowInlineLoad={false} variant="compact" /> : <span>{t(`${prefix}unavailable`)}</span>}
       {sample && part.platformSampleApplicationId ? <PlatformIdCopy value={part.platformSampleApplicationId} /> : null}
     </>}
-    {part.cardRefreshToken && !readOnly ? <button type="button" className="btn btn-secondary btn-sm" disabled={loading} onClick={() => void load()}>
+    {part.cardRefreshToken && !readOnly ? <TkButton type="button" variant="secondary" size="sm" disabled={loading} onClick={() => void load()}>
       {loading ? t("common.loading") : t(`${prefix}load`)}
-    </button> : null}
+    </TkButton> : null}
     {errorKey ? <span role="alert">{t(`${prefix}${errorKey}`)}</span> : null}
   </div>;
 }
@@ -10159,13 +10159,14 @@ function RelationshipAgendaCard({
           {sampleState.error && !hydratedSample ? (
             <div className="affiliate-relationship-agenda-entity-state is-error" role="alert">
               <span>{sampleState.error.message}</span>
-              <button
-                className="btn btn-secondary btn-sm"
+              <TkButton
+                variant="secondary"
+                size="sm"
                 type="button"
                 onClick={() => void sampleState.refetch()}
               >
                 {t("common.retry", { defaultValue: "Retry" })}
-              </button>
+              </TkButton>
             </div>
           ) : null}
           {!sampleState.loading && !sampleState.error && !hydratedSample ? (
@@ -10576,14 +10577,15 @@ function CreatorContactPanel({
                 placeholder="creator@example.com"
                 onChange={(event) => setEmail(event.target.value)}
               />
-              <button
-                className="btn btn-secondary btn-sm"
+              <TkButton
+                variant="secondary"
+                size="sm"
                 type="button"
                 disabled={!canEdit || !email.trim() || saveEmailState.loading}
                 onClick={() => void updateEmail()}
               >
                 {t("common.save")}
-              </button>
+              </TkButton>
             </div>
           </label>
           <label className="affiliate-creator-contact-field">
@@ -10594,14 +10596,15 @@ function CreatorContactPanel({
                 placeholder="+1 555 000 0000"
                 onChange={(event) => setWhatsApp(event.target.value)}
               />
-              <button
-                className="btn btn-secondary btn-sm"
+              <TkButton
+                variant="secondary"
+                size="sm"
                 type="button"
                 disabled={!canEdit || !whatsApp.trim() || saveWhatsAppState.loading}
                 onClick={() => void updateWhatsApp()}
               >
                 {t("common.save")}
-              </button>
+              </TkButton>
             </div>
           </label>
           <div className="affiliate-creator-contact-health">
@@ -11962,15 +11965,17 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                         autoFocus
                         aria-label={t("ecommerce.affiliateWorkspace.sellerProvidedUid")}
                       />
-                      <button
-                        className="btn btn-primary btn-sm"
+                      <TkButton
+                        variant="primary"
+                        size="sm"
                         type="submit"
                         disabled={updateSellerMetadataState.loading}
                       >
                         {t("common.save")}
-                      </button>
-                      <button
-                        className="btn btn-secondary btn-sm"
+                      </TkButton>
+                      <TkButton
+                        variant="secondary"
+                        size="sm"
                         type="button"
                         onClick={() => {
                           setSellerUidDraft(relationship?.sellerProvidedUid ?? "");
@@ -11978,7 +11983,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                         }}
                       >
                         {t("common.cancel")}
-                      </button>
+                      </TkButton>
                     </form>
                   ) : (
                     <button
@@ -12017,14 +12022,16 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                 ),
               }))}
             />
-            <button
-              className="btn btn-secondary btn-sm affiliate-relationship-inspector-mobile-toggle"
+            <TkButton
+              variant="secondary"
+              size="sm"
+              className="affiliate-relationship-inspector-mobile-toggle"
               type="button"
               aria-expanded={contextInspectorOpen}
               onClick={() => setContextInspectorOpen((open) => !open)}
             >
               {t("ecommerce.affiliateWorkspace.relationshipInformation")}
-            </button>
+            </TkButton>
             <button
               className="modal-close-btn"
               type="button"
@@ -12193,8 +12200,9 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                       ? t("ecommerce.affiliateWorkspace.relationshipProtected")
                       : t("ecommerce.affiliateWorkspace.relationshipAiEnabled")}
                   </strong>
-                  <button
-                    className="btn btn-secondary btn-sm"
+                  <TkButton
+                    variant="secondary"
+                    size="sm"
                     type="button"
                     onClick={toggleRelationshipProtection}
                     disabled={!canEditCreatorConfiguration || !relationshipId || ownershipBusy}
@@ -12204,7 +12212,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                           defaultValue: "Remove protection",
                         })
                       : t("ecommerce.affiliateTeam.addProtectedCreator")}
-                  </button>
+                  </TkButton>
                   {relationshipProtection?.note ? (
                     <small>{relationshipProtection.note}</small>
                   ) : null}
@@ -12245,8 +12253,9 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                     />
                     <div>
                       <span>{sellerNoteDraft.length}/5000</span>
-                      <button
-                        className="btn btn-secondary btn-sm"
+                      <TkButton
+                        variant="secondary"
+                        size="sm"
                         type="button"
                         onClick={() => {
                           setSellerNoteDraft(relationship?.sellerNote ?? "");
@@ -12254,15 +12263,16 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                         }}
                       >
                         {t("common.cancel")}
-                      </button>
-                      <button
-                        className="btn btn-primary btn-sm"
+                      </TkButton>
+                      <TkButton
+                        variant="primary"
+                        size="sm"
                         type="button"
                         disabled={updateSellerMetadataState.loading}
                         onClick={() => void saveSellerMetadata("sellerNote", sellerNoteDraft)}
                       >
                         {t("common.save")}
-                      </button>
+                      </TkButton>
                     </div>
                   </div>
                 ) : relationship?.sellerNote ? (
@@ -13014,8 +13024,9 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                             {t("ecommerce.affiliateWorkspace.manualMessageProposalHint")}
                           </span>
                         ) : pendingReplyToLifecycleEventId ? (
-                          <button
-                            className="btn btn-secondary btn-sm"
+                          <TkButton
+                            variant="secondary"
+                            size="sm"
                             type="button"
                             disabled={
                               translation.locked || markingConversationHandled || sendingMessage || sendingInvitation || uploadingAttachments
@@ -13025,14 +13036,15 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                             {markingConversationHandled
                               ? t("common.loading")
                               : t("ecommerce.affiliateWorkspace.manualMessageNoReplyNeeded")}
-                          </button>
+                          </TkButton>
                         ) : null}
-                        <button type="button" className="btn btn-secondary btn-sm"
+                        <TkButton type="button" variant="secondary" size="sm"
                           disabled={translation.locked || !entityStore.currentUser || !composerText.trim() || !composerRouteReady ||
                             sendingMessage || sendingInvitation || markingConversationHandled || uploadingAttachments || !attachmentDrafts.ready || tooManyMessageParts}
-                          onClick={() => void translation.generate()}>{t("messageTranslation.button")}</button>
-                        <button
-                          className="btn btn-primary btn-sm"
+                          onClick={() => void translation.generate()}>{t("messageTranslation.button")}</TkButton>
+                        <TkButton
+                          variant="primary"
+                          size="sm"
                           type="button"
                           disabled={
                             translation.locked || !composerRouteReady ||
@@ -13044,7 +13056,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                           onClick={() => void submitComposerMessage()}
                         >
                           {sendingMessage ? t("common.loading") : t("chat.send")}
-                        </button>
+                        </TkButton>
                       </div>
                     </div>
                   </div> : null}
@@ -13070,8 +13082,9 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                     />
                   ) : null}
                   {canLoadOlderActivity ? (
-                    <button
-                      className="btn btn-secondary affiliate-conversation-load-more"
+                    <TkButton
+                      variant="secondary"
+                      className="affiliate-conversation-load-more"
                       type="button"
                       disabled={relationshipTimelineLoading}
                       onClick={loadOlderActivity}
@@ -13079,7 +13092,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                       {relationshipTimelineLoading
                         ? t("common.loading")
                         : t("ecommerce.affiliateWorkspace.activity.loadOlder")}
-                    </button>
+                    </TkButton>
                   ) : null}
                   {relationshipTimelineLoading && activityEntries.length === 0 ? (
                     <div className="affiliate-proposal-empty">{t("common.loading")}</div>
@@ -13215,8 +13228,9 @@ const CreatorProfilePanel = observer(function CreatorProfilePanel({
           >
             {freshnessLabel}
           </span>
-          <button
-            className="btn btn-secondary btn-sm"
+          <TkButton
+            variant="secondary"
+            size="sm"
             type="button"
             disabled={loading}
             onClick={onRefresh}
@@ -13226,7 +13240,7 @@ const CreatorProfilePanel = observer(function CreatorProfilePanel({
               : t("ecommerce.affiliateWorkspace.creatorDetail.refresh", {
                   defaultValue: "Refresh profile",
                 })}
-          </button>
+          </TkButton>
         </div>
       </div>
 

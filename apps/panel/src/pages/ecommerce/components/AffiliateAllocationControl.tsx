@@ -11,6 +11,8 @@ import {
   TkChoiceSelect,
   TkLoadingState,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
   TkPrivate,
 } from "../../../components/design-system/index.js";
 import { useToast } from "../../../components/Toast.js";
@@ -142,9 +144,10 @@ export const AffiliateAllocationControl = observer(function AffiliateAllocationC
           if (!loading) setDialog(null);
         }}
         title={t("ecommerce.affiliateStaff.allocateTitle")}
-        maxWidth={480}
+        size="md"
+        padding="none"
       >
-        <div className="affiliate-allocation-dialog">
+        <TkModalBody className="affiliate-allocation-dialog">
           <p>{t("ecommerce.affiliateStaff.allocateDescription")}</p>
           {candidates.error ? (
             <TkAlert tone="danger" title={t("ecommerce.affiliateStaff.allocateLoadFailed")}>
@@ -183,10 +186,14 @@ export const AffiliateAllocationControl = observer(function AffiliateAllocationC
               </TkPrivate>
             </TkAlert>
           ) : null}
-          <div className="tk-v1-modal-actions">
+        </TkModalBody>
+        <TkModalFooter
+          cancel={
             <TkButton variant="secondary" disabled={loading} onClick={() => setDialog(null)}>
               {t("common.cancel")}
             </TkButton>
+          }
+          primary={
             <TkButton
               variant="primary"
               loading={loading}
@@ -195,8 +202,8 @@ export const AffiliateAllocationControl = observer(function AffiliateAllocationC
             >
               {t("ecommerce.affiliateStaff.allocateConfirm")}
             </TkButton>
-          </div>
-        </div>
+          }
+        />
       </TkModal>
     </div>
   );

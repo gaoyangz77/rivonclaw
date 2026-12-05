@@ -1003,6 +1003,7 @@ export default {
     tabInstalled: "Installiert",
     search: "Suchfähigkeiten...",
     allCategories: "Alle",
+    categoryLabel: "Kategorie",
     install: "Installieren",
     installing: "Installieren...",
     installed: "Installiert",

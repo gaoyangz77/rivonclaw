@@ -12,7 +12,7 @@ import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { ChevronRightIcon } from "../icons.js";
 import { ShopServiceCheckoutModal } from "./ShopServiceCheckoutModal.js";
 import { AccountServiceMembershipStatus } from "./AccountServiceMembershipStatus.js";
-import { TkConfirmDialog as ConfirmDialog } from "../design-system/index.js";
+import { TkButton, TkConfirmDialog as ConfirmDialog } from "../design-system/index.js";
 import { TkModal as Modal } from "../design-system/Overlays.js";
 import {
   billingEnumLabel,
@@ -215,7 +215,7 @@ function AccountSubscriptionDetailModal({
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth={560}>
+    <Modal isOpen={isOpen} onClose={onClose} title={title} size="md">
       <div className="service-detail-body">
         <div className="billing-meta-grid">
           <BillingMetaItem
@@ -267,9 +267,9 @@ function AccountSubscriptionDetailModal({
                 })}
               </span>
             </div>
-            <button type="button" className="btn btn-primary" onClick={onExtendPrepaid}>
+            <TkButton type="button" variant="primary" onClick={onExtendPrepaid}>
               {t("billing.extendPrepaid")}
-            </button>
+            </TkButton>
           </div>
         )}
         {onManagePaymentMethod && (
@@ -278,14 +278,14 @@ function AccountSubscriptionDetailModal({
               <strong>{t("billing.managePaymentMethod")}</strong>
               <span>{t("billing.managePaymentMethodMessage")}</span>
             </div>
-            <button
+            <TkButton
               type="button"
-              className="btn btn-secondary"
+              variant="secondary"
               onClick={() => handleManagePaymentMethod().catch(() => {})}
               disabled={portalPending}
             >
               {portalPending ? t("common.loading") : t("billing.changePaymentMethod")}
-            </button>
+            </TkButton>
           </div>
         )}
         {portalError && (
@@ -303,9 +303,9 @@ function AccountSubscriptionDetailModal({
                 })}
               </span>
             </div>
-            <button type="button" className="btn btn-danger" onClick={onCancelSubscription}>
+            <TkButton type="button" variant="danger" onClick={onCancelSubscription}>
               {t("billing.cancelSubscription")}
-            </button>
+            </TkButton>
           </div>
         )}
       </div>
@@ -477,15 +477,15 @@ function EntitlementSummary({
             <span className="billing-warning-text">{t("billing.cancelAtPeriodEnd")}</span>
           )}
           {hasAccountSubscription && !canExtendPrepaid && (
-            <button className="btn btn-secondary" onClick={() => setDetailModalOpen(true)}>
+            <TkButton variant="secondary" onClick={() => setDetailModalOpen(true)}>
               {t("billing.manageSubscription")}
-            </button>
+            </TkButton>
           )}
           {!canOpenAccountPlanPicker ? (
             <span className="badge badge-muted">{t("billing.highestPlan")}</span>
           ) : (
-            <button
-              className="btn btn-primary"
+            <TkButton
+              variant="primary"
               onClick={() => {
                 if (canResumeAccountSubscription) {
                   openAccountCheckout({
@@ -514,12 +514,12 @@ function EntitlementSummary({
                     : canRenewOrResumeAccountPlan && isHighestPlan
                       ? t("billing.renewSubscription")
                       : t("billing.upgradeAccountPlan")}
-            </button>
+            </TkButton>
           )}
           {(canResumeAccountSubscription || canExtendPrepaid) && upgradeAccountPlans.length > 0 && (
-            <button className="btn btn-secondary" onClick={() => openAccountCheckout()}>
+            <TkButton variant="secondary" onClick={() => openAccountCheckout()}>
               {t("billing.upgradeAccountPlan")}
-            </button>
+            </TkButton>
           )}
         </div>
       )}
@@ -646,7 +646,7 @@ function ShopServiceDetailModal({
 
   if (entitlement && isAccountServiceEntitlement(entitlement)) {
     return (
-      <Modal isOpen={serviceKey !== null} onClose={onClose} title={title} titleSensitive={titleSensitive} maxWidth={560}>
+      <Modal isOpen={serviceKey !== null} onClose={onClose} title={title} titleSensitive={titleSensitive} size="md">
         <AccountServiceMembershipStatus entitlement={entitlement} />
       </Modal>
     );
@@ -658,7 +658,7 @@ function ShopServiceDetailModal({
       onClose={onClose}
       title={title}
       titleSensitive={titleSensitive}
-      maxWidth={560}
+      size="md"
     >
       <div className="service-detail-body">
         <div className="billing-meta-grid">
@@ -718,13 +718,13 @@ function ShopServiceDetailModal({
                   })}
                 </span>
               </div>
-              <button
+              <TkButton
                 type="button"
-                className="btn btn-primary"
+                variant="primary"
                 onClick={() => onExtendPrepaid(serviceKey, entitlement)}
               >
                 {t("billing.extendPrepaid")}
-              </button>
+              </TkButton>
             </div>
           )}
         {canManagePaymentMethod && onManagePaymentMethod && (
@@ -733,14 +733,14 @@ function ShopServiceDetailModal({
               <strong>{t("billing.managePaymentMethod")}</strong>
               <span>{t("billing.managePaymentMethodMessage")}</span>
             </div>
-            <button
+            <TkButton
               type="button"
-              className="btn btn-secondary"
+              variant="secondary"
               onClick={() => handleManagePaymentMethod().catch(() => {})}
               disabled={portalPending}
             >
               {portalPending ? t("common.loading") : t("billing.changePaymentMethod")}
-            </button>
+            </TkButton>
           </div>
         )}
         {portalError && (
@@ -758,13 +758,13 @@ function ShopServiceDetailModal({
                 })}
               </span>
             </div>
-            <button
+            <TkButton
               type="button"
-              className="btn btn-danger"
+              variant="danger"
               onClick={() => onCancelSubscription(entitlement)}
             >
               {t("billing.cancelSubscription")}
-            </button>
+            </TkButton>
           </div>
         )}
       </div>
@@ -1098,13 +1098,13 @@ const ShopServiceSubscriptionFlow = observer(function ShopServiceSubscriptionFlo
         <div className="billing-empty">{t("billing.noShopsNeedService")}</div>
       ) : (
         <div className="billing-flow-cta">
-          <button
+          <TkButton
             type="button"
-            className="btn btn-primary"
+            variant="primary"
             onClick={() => setCheckoutModalOpen(true)}
           >
             {t("billing.openServiceCheckout")}
-          </button>
+          </TkButton>
         </div>
       )}
       <ShopServiceCheckoutModal

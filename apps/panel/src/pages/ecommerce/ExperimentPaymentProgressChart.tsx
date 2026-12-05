@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { TkLoadingState } from "../../components/design-system/index.js";
+import { TkButton, TkLoadingState } from "../../components/design-system/index.js";
 import { formatLocalizedDateTime } from "../../lib/format-datetime.js";
 import {
   Area,
@@ -384,9 +384,9 @@ export function ExperimentPaymentProgressChart({
     return (
       <div className="cs-experiment-curve-empty error">
         <strong>{t("ecommerce.customerServiceExperiments.curve.loadFailed")}</strong>
-        <button className="btn btn-secondary" type="button" onClick={onRetry}>
+        <TkButton variant="secondary" type="button" onClick={onRetry}>
           {t("ecommerce.customerServiceExperiments.curve.retry")}
-        </button>
+        </TkButton>
       </div>
     );
   if (!curve?.series.length)

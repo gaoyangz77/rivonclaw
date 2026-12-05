@@ -552,8 +552,13 @@ export interface TkModalProps extends Omit<ModalProps, "className" | "portal"> {
 /** Dialog width from the shared scale (README 6.19); see `TkModalProps.size`. */
 export type TkModalSize = ModalSize;
 
-export function TkModal({ className, portal: _portal, ...props }: TkModalProps) {
-  return <Modal {...props} portal className={className} />;
+/**
+ * A dialog always sits on the size scale (README 6.19): without a `size` it is `md`, the short
+ * form. Only a caller that still passes the deprecated pixel `maxWidth` keeps that width.
+ */
+export function TkModal({ className, portal: _portal, size, maxWidth, ...props }: TkModalProps) {
+  const resolvedSize = size ?? (maxWidth === undefined ? "md" : undefined);
+  return <Modal {...props} size={resolvedSize} maxWidth={maxWidth} portal className={className} />;
 }
 
 export interface TkModalHeaderProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {

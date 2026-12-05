@@ -289,7 +289,7 @@ describe("Affiliate Creator bulk update failed-rows export button", () => {
 
   it("renders only when at least one preview row is in the ERROR disposition", () => {
     expect(modalSource).toMatch(
-      /protectionPreviewCounts\.ERROR > 0 && \(\s*<button[^>]*>[\s\S]*?exportFailedProtectionRows\(\)[\s\S]*?disabled=\{protectionImportBusy\}[\s\S]*?ecommerce\.affiliateTeam\.exportFailedRows/u,
+      /protectionPreviewCounts\.ERROR > 0 && \(\s*<TkButton[^>]*>[\s\S]*?exportFailedProtectionRows\(\)[\s\S]*?disabled=\{protectionImportBusy\}[\s\S]*?ecommerce\.affiliateTeam\.exportFailedRows/u,
     );
   });
 

@@ -319,16 +319,6 @@
   font-size: 13px;
 }
 
-.affiliate-refresh {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-.affiliate-refresh svg {
-  width: 14px;
-  height: 14px;
-}
-
 /* --- Portfolio: current values, deliberately not windowed ---------------- */
 
 .affiliate-portfolio-current {
@@ -689,14 +679,6 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 2px;
-}
-.affiliate-coverage-actions .btn {
-  padding: 5px 11px;
-  font-size: 13px;
-}
-.affiliate-coverage-actions .btn[aria-pressed="true"] {
-  border-color: var(--affiliate-coverage);
-  color: var(--tk-v1-fg-default);
 }
 
 /*
@@ -1124,10 +1106,6 @@
   color: var(--tk-v1-warning);
   font-size: 13px;
 }
-.affiliate-run {
-  min-width: 110px;
-}
-
 .affiliate-result-status {
   display: flex;
   flex-wrap: wrap;

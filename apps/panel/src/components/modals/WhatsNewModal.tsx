@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { TkModal as Modal } from "../design-system/Overlays.js";
+import { TkModal as Modal, TkModalBody, TkModalFooter } from "../design-system/Overlays.js";
 import { useRuntimeStatus } from "../../store/RuntimeStatusProvider.js";
 import type { ChangelogEntry } from "../../api/index.js";
+import { TkButton } from "../design-system/Primitives.js";
 
 export function WhatsNewModal({
   isOpen,
@@ -32,28 +33,33 @@ export function WhatsNewModal({
       isOpen={isOpen}
       onClose={handleClose}
       title={isZh ? "更新内容" : "What's New"}
-      maxWidth={480}
+      size="md"
       hideCloseButton
+      padding="none"
     >
-      {entry && (
-        <>
-          <div className="whats-new-version">
-            v{entry.version} — {entry.date}
-          </div>
-          <ul className="whats-new-list">
-            {changes.map((item, i) => (
-              <li key={i} className="whats-new-item">
-                {item}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      <div className="mt-lg text-right">
-        <button className="btn btn-primary" onClick={handleClose}>
-          {isZh ? "知道了" : "Got it"}
-        </button>
-      </div>
+      <TkModalBody>
+        {entry && (
+          <>
+            <div className="whats-new-version">
+              v{entry.version} — {entry.date}
+            </div>
+            <ul className="whats-new-list">
+              {changes.map((item, i) => (
+                <li key={i} className="whats-new-item">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </TkModalBody>
+      <TkModalFooter
+        primary={
+          <TkButton variant="primary" onClick={handleClose}>
+            {isZh ? "知道了" : "Got it"}
+          </TkButton>
+        }
+      />
     </Modal>
   );
 }

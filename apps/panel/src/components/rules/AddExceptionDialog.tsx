@@ -8,6 +8,8 @@ import {
   TkItemList,
   TkItemListRow,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
   TkPrivate,
   TkText,
 } from "../design-system/index.js";
@@ -46,61 +48,67 @@ export function AddExceptionDialog<TValue>({ descriptor, rows, onPick, onClose }
   }
 
   return (
-    <TkModal isOpen onClose={onClose} title={t("shopSettings.exceptions.addTitle")} maxWidth={640}>
-      <TkFormStack>
-        <TkText as="p" tone="muted">
-          {t("shopSettings.exceptions.addDescription")}
-        </TkText>
-        {rows.length === 0 ? (
-          <p role="status">{t("shopSettings.exceptions.addEmpty")}</p>
-        ) : (
-          <>
-            <TkField
-              type="search"
-              label={t("shopSettings.exceptions.search")}
-              hideLabel
-              placeholder={t("shopSettings.exceptions.search")}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            {matches.length === 0 && <p role="status">{t("shopSettings.exceptions.noMatch")}</p>}
-            <TkItemList>
-              {shown.map((row) => {
-                const text = descriptor.describeValue(row.value, t);
-                return (
-                  <TkItemListRow
-                    key={row.id}
-                    title={<TkPrivate sensitive={row.labelSensitive}>{row.label}</TkPrivate>}
-                    description={text.length > EXCERPT_LENGTH ? `${text.slice(0, EXCERPT_LENGTH)}…` : text}
-                    action={
-                      <TkCheckbox
-                        label={t("shopSettings.bulk.selectShop", { shop: row.label })}
-                        hideLabel
-                        checked={selectedIds.includes(row.id)}
-                        onChange={(on) => toggle(row.id, on)}
-                      />
-                    }
-                  />
-                );
-              })}
-            </TkItemList>
-            <TkText as="p" tone="muted" role="status">
-              {t("shopSettings.bulk.selected", { count: chosen.length })}
-            </TkText>
-            {matches.length > shown.length && (
-              <TkText as="p" tone="muted">
-                {t("shopSettings.exceptions.addMore", { count: shown.length })}
+    <TkModal isOpen onClose={onClose} title={t("shopSettings.exceptions.addTitle")} size="lg" padding="none">
+      <TkModalBody>
+        <TkFormStack>
+          <TkText as="p" tone="muted">
+            {t("shopSettings.exceptions.addDescription")}
+          </TkText>
+          {rows.length === 0 ? (
+            <p role="status">{t("shopSettings.exceptions.addEmpty")}</p>
+          ) : (
+            <>
+              <TkField
+                type="search"
+                label={t("shopSettings.exceptions.search")}
+                hideLabel
+                placeholder={t("shopSettings.exceptions.search")}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              {matches.length === 0 && <p role="status">{t("shopSettings.exceptions.noMatch")}</p>}
+              <TkItemList>
+                {shown.map((row) => {
+                  const text = descriptor.describeValue(row.value, t);
+                  return (
+                    <TkItemListRow
+                      key={row.id}
+                      title={<TkPrivate sensitive={row.labelSensitive}>{row.label}</TkPrivate>}
+                      description={text.length > EXCERPT_LENGTH ? `${text.slice(0, EXCERPT_LENGTH)}…` : text}
+                      action={
+                        <TkCheckbox
+                          label={t("shopSettings.bulk.selectShop", { shop: row.label })}
+                          hideLabel
+                          checked={selectedIds.includes(row.id)}
+                          onChange={(on) => toggle(row.id, on)}
+                        />
+                      }
+                    />
+                  );
+                })}
+              </TkItemList>
+              <TkText as="p" tone="muted" role="status">
+                {t("shopSettings.bulk.selected", { count: chosen.length })}
               </TkText>
-            )}
-          </>
-        )}
-      </TkFormStack>
-      <div className="tk-v1-modal-actions">
-        <TkButton onClick={onClose}>{t("shopSettings.account.cancel")}</TkButton>
-        <TkButton variant="primary" disabled={chosen.length === 0} onClick={() => onPick(chosen)}>
-          {t("shopSettings.exceptions.addConfirm", { count: chosen.length })}
-        </TkButton>
-      </div>
+              {matches.length > shown.length && (
+                <TkText as="p" tone="muted">
+                  {t("shopSettings.exceptions.addMore", { count: shown.length })}
+                </TkText>
+              )}
+            </>
+          )}
+        </TkFormStack>
+      </TkModalBody>
+      <TkModalFooter
+        cancel={
+          <TkButton onClick={onClose}>{t("shopSettings.account.cancel")}</TkButton>
+        }
+        primary={
+          <TkButton variant="primary" disabled={chosen.length === 0} onClick={() => onPick(chosen)}>
+            {t("shopSettings.exceptions.addConfirm", { count: chosen.length })}
+          </TkButton>
+        }
+      />
     </TkModal>
   );
 }

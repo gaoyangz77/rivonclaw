@@ -5,7 +5,11 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { CheckIcon, EcommerceIcon, RefreshIcon, ShopIcon } from "../../components/icons.js";
 import { ProductCard } from "../../components/ecommerce/ProductCard.js";
-import { TkConfirmDialog as ConfirmDialog } from "../../components/design-system/index.js";
+import {
+  TkConfirmDialog as ConfirmDialog,
+  TkModalBody,
+  TkModalFooter,
+} from "../../components/design-system/index.js";
 import { TkModal as Modal } from "../../components/design-system/index.js";
 import { useToast } from "../../components/Toast.js";
 import {
@@ -571,13 +575,13 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
             {readOnly ? (
               <span className="badge badge-muted">{t("ecommerce.productKnowledge.readOnly")}</span>
             ) : (
-              <button
-                className="btn btn-primary"
+              <TkButton
+                variant="primary"
                 data-tutorial-id="product-knowledge-create"
                 onClick={() => setCreateOpen(true)}
               >
                 + {t("ecommerce.productKnowledge.create")}
-              </button>
+              </TkButton>
             )}
           </>
         }
@@ -728,23 +732,23 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
 
         {totalCount > PAGE_SIZE ? (
           <div className="product-knowledge-pagination">
-            <button
-              className="btn btn-secondary"
+            <TkButton
+              variant="secondary"
               disabled={offset === 0}
               onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
             >
               {t("ecommerce.productKnowledge.previous")}
-            </button>
+            </TkButton>
             <span>
               {Math.floor(offset / PAGE_SIZE) + 1} / {Math.ceil(totalCount / PAGE_SIZE)}
             </span>
-            <button
-              className="btn btn-secondary"
+            <TkButton
+              variant="secondary"
               disabled={offset + PAGE_SIZE >= totalCount}
               onClick={() => setOffset(offset + PAGE_SIZE)}
             >
               {t("ecommerce.productKnowledge.next")}
-            </button>
+            </TkButton>
           </div>
         ) : null}
       </TkPanel>
@@ -778,17 +782,17 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                   <span className="badge badge-muted">v{knowledge.revision}</span>
                 )}
                 {readOnly ? null : isArchived ? (
-                  <button
-                    className="btn btn-primary"
+                  <TkButton
+                    variant="primary"
                     disabled={restoreState.loading}
                     onClick={handleRestore}
                   >
                     {t("ecommerce.productKnowledge.restore")}
-                  </button>
+                  </TkButton>
                 ) : (
                   <>
-                    <button
-                      className="btn btn-secondary"
+                    <TkButton
+                      variant="secondary"
                       disabled={archiveState.loading || dirty}
                       onClick={() =>
                         setConfirmation({
@@ -800,9 +804,9 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                       }
                     >
                       {t("ecommerce.productKnowledge.archive")}
-                    </button>
-                    <button
-                      className="btn btn-primary"
+                    </TkButton>
+                    <TkButton
+                      variant="primary"
                       disabled={
                         !dirty ||
                         updateState.loading ||
@@ -813,7 +817,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                       onClick={handleSave}
                     >
                       {updateState.loading ? t("common.saving") : t("common.save")}
-                    </button>
+                    </TkButton>
                   </>
                 )}
               </div>
@@ -822,7 +826,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
         }
         className="product-knowledge-management-modal"
         closeLabel={t("common.close")}
-        maxWidth={1320}
+        size="2xl"
         padding="none"
         portal
       >
@@ -840,8 +844,8 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                     <span>{t("ecommerce.productKnowledge.staleBody")}</span>
                   </div>
                   <div>
-                    <button
-                      className="btn btn-secondary"
+                    <TkButton
+                      variant="secondary"
                       onClick={() => {
                         if (knowledge) {
                           setDraft(draftFromKnowledge(knowledge));
@@ -851,9 +855,9 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                       }}
                     >
                       {t("ecommerce.productKnowledge.useServerVersion")}
-                    </button>
-                    <button
-                      className="btn btn-outline"
+                    </TkButton>
+                    <TkButton
+                      variant="secondary"
                       onClick={() => {
                         if (knowledge) {
                           setDraftRevision(knowledge.revision);
@@ -862,7 +866,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                       }}
                     >
                       {t("ecommerce.productKnowledge.keepDraft")}
-                    </button>
+                    </TkButton>
                   </div>
                 </div>
               ) : null}
@@ -1052,8 +1056,8 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                           }}
                           placeholder={t("ecommerce.productKnowledge.sellerSkuPlaceholder")}
                         />
-                        <button
-                          className="btn btn-primary"
+                        <TkButton
+                          variant="primary"
                           disabled={
                             splitSellerSkuInput(sellerSku).length === 0 || discovery.loading
                           }
@@ -1062,7 +1066,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                           {discovery.loading
                             ? t("ecommerce.productKnowledge.searching")
                             : t("ecommerce.productKnowledge.discover")}
-                        </button>
+                        </TkButton>
                       </form>
                     </div>
 
@@ -1079,11 +1083,11 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                           {selectableCandidates.some(
                             (candidate) => !candidate.existingProductKnowledgeId,
                           ) ? (
-                            <button className="btn btn-secondary" onClick={toggleAllCandidates}>
+                            <TkButton variant="secondary" onClick={toggleAllCandidates}>
                               {allCandidatesSelected
                                 ? t("ecommerce.productKnowledge.deselectAll")
                                 : t("ecommerce.productKnowledge.selectAll")}
-                            </button>
+                            </TkButton>
                           ) : null}
                         </div>
                         {/* When nothing matched and no shop failed, the no-results
@@ -1121,13 +1125,13 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                                 </span>
                               );
                             })}
-                            <button
-                              className="btn btn-secondary"
+                            <TkButton
+                              variant="secondary"
+                              leadingIcon={<RefreshIcon />}
                               onClick={() => void runDiscovery()}
                             >
-                              <RefreshIcon />
                               {t("common.refresh")}
-                            </button>
+                            </TkButton>
                           </div>
                         ) : null}
                         {linkFailures.length > 0 ? (
@@ -1209,13 +1213,13 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                                 count: selectedCandidates.size,
                               })}
                             </span>
-                            <button
-                              className="btn btn-primary"
+                            <TkButton
+                              variant="primary"
                               disabled={linkState.loading}
                               onClick={handleLinkProducts}
                             >
                               {t("ecommerce.productKnowledge.linkSelected")}
-                            </button>
+                            </TkButton>
                           </div>
                         ) : null}
                       </div>
@@ -1232,44 +1236,51 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
         isOpen={createOpen}
         onClose={() => setCreateOpen(false)}
         title={t("ecommerce.productKnowledge.createTitle")}
-        maxWidth={480}
+        size="md"
         portal
+        padding="none"
       >
-        <label className="form-label-block">
-          <span>{t("ecommerce.productKnowledge.name")}</span>
-          <input
-            autoFocus
-            value={createName}
-            maxLength={120}
-            onChange={(event) => setCreateName(event.target.value)}
-            placeholder={t("ecommerce.productKnowledge.namePlaceholder")}
-          />
-        </label>
-        <label className="form-label-block">
-          <span>{t("ecommerce.productKnowledge.merchantPid")}</span>
-          <input
-            value={createPid}
-            onChange={(event) => setCreatePid(event.target.value)}
-            placeholder={t("ecommerce.productKnowledge.merchantPidPlaceholder")}
-            aria-invalid={!pidIsValid(createPid)}
-          />
-        </label>
-        {!pidIsValid(createPid) ? (
-          <p role="alert">{t("ecommerce.productKnowledge.merchantPidInvalid")}</p>
-        ) : null}
-        <p className="form-hint">{t("ecommerce.productKnowledge.createHint")}</p>
-        <div className="modal-actions">
-          <button className="btn btn-secondary" onClick={() => setCreateOpen(false)}>
-            {t("common.cancel")}
-          </button>
-          <button
-            className="btn btn-primary"
-            disabled={!createName.trim() || !pidIsValid(createPid) || createState.loading}
-            onClick={handleCreate}
-          >
-            {createState.loading ? t("common.saving") : t("ecommerce.productKnowledge.create")}
-          </button>
-        </div>
+        <TkModalBody>
+          <label className="form-label-block">
+            <span>{t("ecommerce.productKnowledge.name")}</span>
+            <input
+              autoFocus
+              value={createName}
+              maxLength={120}
+              onChange={(event) => setCreateName(event.target.value)}
+              placeholder={t("ecommerce.productKnowledge.namePlaceholder")}
+            />
+          </label>
+          <label className="form-label-block">
+            <span>{t("ecommerce.productKnowledge.merchantPid")}</span>
+            <input
+              value={createPid}
+              onChange={(event) => setCreatePid(event.target.value)}
+              placeholder={t("ecommerce.productKnowledge.merchantPidPlaceholder")}
+              aria-invalid={!pidIsValid(createPid)}
+            />
+          </label>
+          {!pidIsValid(createPid) ? (
+            <p role="alert">{t("ecommerce.productKnowledge.merchantPidInvalid")}</p>
+          ) : null}
+          <p className="form-hint">{t("ecommerce.productKnowledge.createHint")}</p>
+        </TkModalBody>
+        <TkModalFooter
+          cancel={
+            <TkButton variant="secondary" onClick={() => setCreateOpen(false)}>
+              {t("common.cancel")}
+            </TkButton>
+          }
+          primary={
+            <TkButton
+              variant="primary"
+              disabled={!createName.trim() || !pidIsValid(createPid) || createState.loading}
+              onClick={handleCreate}
+            >
+              {createState.loading ? t("common.saving") : t("ecommerce.productKnowledge.create")}
+            </TkButton>
+          }
+        />
       </Modal>
 
       <ConfirmDialog

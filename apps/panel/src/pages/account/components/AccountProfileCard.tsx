@@ -12,7 +12,7 @@ import { CheckIcon, CopyIcon, InfoIcon } from "../../../components/icons.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { getUserAccountLabel, getUserInitial } from "../../../lib/user-manager.js";
 import { formatLocalizedDate, formatShortDateTime } from "../../../lib/format-datetime.js";
-import { TkPanel } from "../../../components/design-system/index.js";
+import { TkButton, TkPanel } from "../../../components/design-system/index.js";
 
 interface AccountProfileCardProps {
   onLogout: () => void;
@@ -79,9 +79,9 @@ export function AccountProfileCard({ onLogout }: AccountProfileCardProps) {
             <span className="account-profile-email">{getUserAccountLabel(user)}</span>
           </div>
         </div>
-        <button className="btn btn-danger btn-sm" onClick={onLogout}>
+        <TkButton variant="danger" size="sm" onClick={onLogout}>
           {t("auth.logout")}
-        </button>
+        </TkButton>
       </div>
 
       <div className="account-info-grid">

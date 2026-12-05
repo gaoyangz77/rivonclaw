@@ -6,6 +6,7 @@ import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useWorkspaceTab } from "../../lib/workspace-tab-context.js";
 import {
   TkAlert,
+  TkButton,
   TkConfirmDialog as ConfirmDialog,
   TkInteractiveTableRow,
   TkPanel,
@@ -409,8 +410,9 @@ export function ChannelAccountsTable({
                           <td>{request.id}</td>
                           <td className="td-muted">{formatTimeAgo(request.createdAt)}</td>
                           <td className="text-right">
-                            <button
-                              className="btn btn-primary btn-sm"
+                            <TkButton
+                              variant="primary"
+                              size="sm"
                               onClick={() =>
                                 handleApprove(compositeKey, channelId, accountId, request.code)
                               }
@@ -419,7 +421,7 @@ export function ChannelAccountsTable({
                               {processing === request.code
                                 ? t("pairing.approving")
                                 : t("pairing.approve")}
-                            </button>
+                            </TkButton>
                           </td>
                         </tr>
                       ))}
@@ -508,15 +510,16 @@ export function ChannelAccountsTable({
                               </div>
                             </td>
                             <td className="text-right">
-                              <button
-                                className="btn btn-danger btn-sm"
+                              <TkButton
+                                variant="danger"
+                                size="sm"
                                 onClick={() =>
                                   requestRemove(compositeKey, channelId, accountId, entry)
                                 }
                                 disabled={processing === entry}
                               >
                                 {processing === entry ? t("pairing.removing") : t("common.remove")}
-                              </button>
+                              </TkButton>
                             </td>
                           </tr>
                         );
@@ -632,9 +635,10 @@ export function ChannelAccountsTable({
                       <td>
                         <div className="td-actions">
                           {account.warningActionUrl && (
-                            <button
+                            <TkButton
                               type="button"
-                              className="btn btn-secondary"
+                              variant="secondary"
+                              size="sm"
                               disabled={permissionVerifying === compositeKey}
                               onClick={async (event) => {
                                 event.stopPropagation();
@@ -689,22 +693,24 @@ export function ChannelAccountsTable({
                                         ? "开通权限"
                                         : "Grant permission",
                                     })}
-                            </button>
+                            </TkButton>
                           )}
-                          <button
-                            className="btn btn-secondary"
+                          <TkButton
+                            variant="secondary"
+                            size="sm"
                             onClick={() => onEdit(channelId, account)}
                             disabled={isDeleting}
                           >
                             {t("common.edit")}
-                          </button>
-                          <button
-                            className="btn btn-danger"
+                          </TkButton>
+                          <TkButton
+                            variant="danger"
+                            size="sm"
                             onClick={() => onDelete(channelId, account.accountId)}
                             disabled={isDeleting}
                           >
                             {isDeleting ? t("channels.deleting") : t("common.delete")}
-                          </button>
+                          </TkButton>
                         </div>
                       </td>
                     </TkInteractiveTableRow>

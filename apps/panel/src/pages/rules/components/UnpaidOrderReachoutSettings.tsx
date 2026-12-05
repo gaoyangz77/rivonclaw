@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import type { Shop } from "@rivonclaw/core/models";
-import { TkModal as Modal } from "../../../components/design-system/index.js";
+import { TkButton, TkModal as Modal } from "../../../components/design-system/index.js";
 import { useToast } from "../../../components/Toast.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import {
@@ -682,14 +682,15 @@ export function UnpaidOrderReachoutSettings({
                         disabled={!!running}
                         onChange={(checked) => updateStage(index, { enabled: checked })}
                       />
-                      <button
+                      <TkButton
                         type="button"
-                        className="btn btn-ghost btn-sm"
+                        variant="ghost"
+                        size="sm"
                         disabled={!!running}
                         onClick={() => onStagesChange(stages.filter((_, item) => item !== index))}
                       >
                         {t("common.delete")}
-                      </button>
+                      </TkButton>
                     </div>
                   </header>
                   <label className="unpaid-field-label">
@@ -893,9 +894,9 @@ export function UnpaidOrderReachoutSettings({
                             })}
                   </p>
                 </div>
-                <button
+                <TkButton
                   type="button"
-                  className="btn btn-secondary"
+                  variant="secondary"
                   disabled={experimentActionDisabled}
                   onClick={() =>
                     running
@@ -916,7 +917,7 @@ export function UnpaidOrderReachoutSettings({
                       : t("ecommerce.shopDrawer.aiCS.unpaidConfigureExperiment", {
                           defaultValue: "Configure A/B test",
                         })}
-                </button>
+                </TkButton>
               </div>
               {settingsDirty && (
                 <p className="unpaid-inline-note">
@@ -939,9 +940,9 @@ export function UnpaidOrderReachoutSettings({
               : t("ecommerce.shopDrawer.aiCS.unpaidReachoutUnsaved")}
           </span>
           <div>
-            <button
+            <TkButton
               type="button"
-              className="btn btn-ghost"
+              variant="ghost"
               disabled={updateState.loading}
               onClick={() => {
                 onEnabledChange(savedEnabled);
@@ -951,15 +952,15 @@ export function UnpaidOrderReachoutSettings({
               }}
             >
               {t("common.cancel")}
-            </button>
-            <button
+            </TkButton>
+            <TkButton
               type="button"
-              className="btn btn-primary"
+              variant="primary"
               disabled={updateState.loading}
               onClick={saveSettings}
             >
               {t("common.save")}
-            </button>
+            </TkButton>
           </div>
         </div>
       )}
@@ -971,7 +972,7 @@ export function UnpaidOrderReachoutSettings({
           defaultValue: "Unpaid order reachout experiment",
         })}
         closeLabel={t("common.close")}
-        maxWidth={1180}
+        size="2xl"
         className="unpaid-experiment-modal"
         padding="none"
         portal
@@ -1125,9 +1126,10 @@ export function UnpaidOrderReachoutSettings({
                 <div className="unpaid-variant-toolbar">
                   {workspaceMode === "DRAFT" && (
                     <>
-                      <button
+                      <TkButton
                         type="button"
-                        className="btn btn-secondary btn-sm"
+                        variant="secondary"
+                        size="sm"
                         onClick={() => {
                           const key = nextVariantKey(workspaceVariants);
                           setVariants(
@@ -1149,10 +1151,11 @@ export function UnpaidOrderReachoutSettings({
                         }}
                       >
                         {t("common.copy", { defaultValue: "Copy" })}
-                      </button>
-                      <button
+                      </TkButton>
+                      <TkButton
                         type="button"
-                        className="btn btn-ghost btn-sm"
+                        variant="ghost"
+                        size="sm"
                         disabled={workspaceVariants.length <= 2 || selectedIsProduction}
                         onClick={() => {
                           const remaining = rebalanceUnpaidExperimentVariants(
@@ -1166,7 +1169,7 @@ export function UnpaidOrderReachoutSettings({
                         }}
                       >
                         {t("common.delete")}
-                      </button>
+                      </TkButton>
                     </>
                   )}
                 </div>
@@ -1195,9 +1198,10 @@ export function UnpaidOrderReachoutSettings({
                           {t("common.enabled", { defaultValue: "Enabled" })}
                         </label>
                         {workspaceMode === "DRAFT" && !selectedIsProduction && (
-                          <button
+                          <TkButton
                             type="button"
-                            className="btn btn-ghost btn-sm"
+                            variant="ghost"
+                            size="sm"
                             onClick={() =>
                               updateVariant({
                                 stages: selectedVariant.stages.filter(
@@ -1207,7 +1211,7 @@ export function UnpaidOrderReachoutSettings({
                             }
                           >
                             {t("common.delete")}
-                          </button>
+                          </TkButton>
                         )}
                       </header>
                       <div className="unpaid-variant-delay">
@@ -1316,18 +1320,18 @@ export function UnpaidOrderReachoutSettings({
           <div>
             {workspaceMode === "DRAFT" ? (
               <>
-                <button
+                <TkButton
                   type="button"
-                  className="btn btn-secondary"
+                  variant="secondary"
                   disabled={workspaceBusy || !workspaceValid}
                   onClick={() => void persistDraft()}
                 >
                   {t("ecommerce.shopDrawer.aiCS.unpaidSaveDraft", { defaultValue: "Save draft" })}
-                </button>
+                </TkButton>
                 {workspaceExperimentId && (
-                  <button
+                  <TkButton
                     type="button"
-                    className="btn btn-ghost"
+                    variant="ghost"
                     disabled={workspaceBusy}
                     onClick={async () => {
                       await archiveDraft({ variables: { experimentId: workspaceExperimentId } });
@@ -1338,11 +1342,11 @@ export function UnpaidOrderReachoutSettings({
                     {t("ecommerce.shopDrawer.aiCS.unpaidDiscardDraft", {
                       defaultValue: "Discard draft",
                     })}
-                  </button>
+                  </TkButton>
                 )}
-                <button
+                <TkButton
                   type="button"
-                  className="btn btn-primary"
+                  variant="primary"
                   disabled={workspaceBusy || !workspaceValid}
                   onClick={() => void launchExperiment()}
                 >
@@ -1353,15 +1357,11 @@ export function UnpaidOrderReachoutSettings({
                     : t("ecommerce.shopDrawer.aiCS.unpaidStartExperiment", {
                         defaultValue: "Start experiment",
                       })}
-                </button>
+                </TkButton>
               </>
             ) : (
               <>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={openNewVersionWorkspace}
-                >
+                <TkButton type="button" variant="secondary" onClick={openNewVersionWorkspace}>
                   {serverDraft
                     ? t("ecommerce.shopDrawer.aiCS.unpaidContinueDraft", {
                         defaultValue: "Continue draft",
@@ -1369,17 +1369,17 @@ export function UnpaidOrderReachoutSettings({
                     : t("ecommerce.shopDrawer.aiCS.unpaidCreateVersion", {
                         defaultValue: "Create new version",
                       })}
-                </button>
-                <button
+                </TkButton>
+                <TkButton
                   type="button"
-                  className="btn btn-danger"
+                  variant="danger"
                   disabled={workspaceBusy}
                   onClick={() => void stopRunning()}
                 >
                   {t("ecommerce.shopDrawer.aiCS.unpaidStopExperiment", {
                     defaultValue: "Stop experiment",
                   })}
-                </button>
+                </TkButton>
               </>
             )}
           </div>
@@ -1397,11 +1397,11 @@ export function UnpaidOrderReachoutSettings({
               })}
             </p>
             <div>
-              <button className="btn btn-ghost" onClick={() => setClosePrompt(false)}>
+              <TkButton variant="ghost" onClick={() => setClosePrompt(false)}>
                 {t("common.cancel")}
-              </button>
-              <button
-                className="btn btn-secondary"
+              </TkButton>
+              <TkButton
+                variant="secondary"
                 onClick={() => {
                   setWorkspaceDirty(false);
                   setWorkspaceOpen(false);
@@ -1410,9 +1410,9 @@ export function UnpaidOrderReachoutSettings({
                 {t("ecommerce.shopDrawer.aiCS.unpaidDiscardChanges", {
                   defaultValue: "Discard changes",
                 })}
-              </button>
-              <button
-                className="btn btn-primary"
+              </TkButton>
+              <TkButton
+                variant="primary"
                 onClick={async () => {
                   const id = await persistDraft();
                   if (id) setWorkspaceOpen(false);
@@ -1421,7 +1421,7 @@ export function UnpaidOrderReachoutSettings({
                 {t("ecommerce.shopDrawer.aiCS.unpaidSaveAndClose", {
                   defaultValue: "Save & close",
                 })}
-              </button>
+              </TkButton>
             </div>
           </div>
         )}
@@ -1443,9 +1443,10 @@ export function UnpaidOrderReachoutSettings({
                   · v{experiment.version}
                 </span>
                 {experiment.variants.map((variant) => (
-                  <button
+                  <TkButton
                     type="button"
-                    className="btn btn-ghost btn-sm"
+                    variant="ghost"
+                    size="sm"
                     key={variant.variantKey}
                     onClick={async () => {
                       await applyVariant({
@@ -1456,7 +1457,7 @@ export function UnpaidOrderReachoutSettings({
                   >
                     {t("ecommerce.shopDrawer.aiCS.unpaidUsePlan", { defaultValue: "Use plan" })}{" "}
                     {variant.label}
-                  </button>
+                  </TkButton>
                 ))}
               </div>
             ))}

@@ -232,20 +232,6 @@
 }
 
 /* Solid primary — "Add Rule", "Save", main CTA */
-.btn-primary {
-  background: var(--btn-primary-bg);
-  color: var(--tk-v1-on-accent);
-  border: 1px solid transparent;
-  box-shadow: var(--tk-v1-elevation-1);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: var(--btn-primary-bg-hover);
-}
-
-.btn-primary:active:not(:disabled) {
-  background: var(--btn-primary-bg-active);
-}
 
 /* Outlined primary — "Activate", "Browse Path", "Add Account" */
 .btn-outline {
@@ -270,15 +256,6 @@
 }
 
 /* Outlined danger — "Remove", "Delete" */
-.btn-danger {
-  background-color: transparent;
-  color: var(--color-danger);
-  border: 1px solid color-mix(in srgb, var(--tk-v1-danger) 35%, transparent);
-}
-
-.btn-danger:hover:not(:disabled) {
-  background-color: var(--color-danger-light);
-}
 
 /* ===== 16. Tooltip ===== */
 .has-tooltip,
@@ -639,11 +616,6 @@
   white-space: nowrap;
 }
 
-.td-actions .btn {
-  padding: 4px 10px;
-  font-size: 12px;
-}
-
 .td-date {
   font-size: 12px;
   color: var(--color-text-muted);
@@ -742,10 +714,6 @@
 /* In tile context, form rows stack vertically so the input gets full tile
    width (readable pasted tokens / URLs) and the Save button sits below
    right-aligned rather than squeezed to 60px. */
-
-.key-card .key-expanded .form-row .btn {
-  align-self: flex-end;
-}
 
 /* Sub-section divider inside the expanded panel — tighten it up for the
    narrower tile width. */

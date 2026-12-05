@@ -1284,14 +1284,6 @@
   gap: 6px;
 }
 
-.affiliate-platform-collaboration-detail-modal
-  .affiliate-platform-collaboration-header-actions
-  .btn {
-  min-height: 32px;
-  padding: var(--tk-v1-space-1) var(--tk-v1-space-2);
-  font-size: 13px;
-}
-
 .affiliate-platform-collaboration-detail-body {
   position: relative;
   display: flex;
@@ -1785,12 +1777,6 @@
   gap: 2px;
 }
 
-.affiliate-platform-collaboration-detail-modal .affiliate-platform-collaboration-danger-zone .btn {
-  min-height: 32px;
-  padding: 5px 10px;
-  font-size: 13px;
-}
-
 .affiliate-platform-collaboration-detail-modal
   .affiliate-platform-collaboration-section-heading
   h3 {
@@ -2085,10 +2071,6 @@
 
   .affiliate-platform-collaboration-header-actions {
     justify-content: stretch;
-  }
-
-  .affiliate-platform-collaboration-header-actions .btn {
-    width: auto;
   }
 
   .affiliate-campaign-product-rate-row {
@@ -2718,24 +2700,6 @@
   font-size: var(--tk-v1-type-supporting);
 }
 
-.affiliate-page-shell.tk-v1-business-page .btn-primary {
-  border-color: color-mix(in srgb, var(--tk-v1-accent-active) 76%, transparent);
-  background-color: var(--tk-v1-accent);
-  background-image: var(--tk-v1-primary-optical);
-  box-shadow:
-    var(--tk-v1-highlight),
-    0 2px 7px color-mix(in srgb, var(--tk-v1-accent) 24%, transparent);
-  color: var(--tk-v1-on-accent);
-}
-
-.affiliate-page-shell.tk-v1-business-page .btn-primary:hover:not(:disabled) {
-  border-color: var(--tk-v1-accent-active);
-  background-image: var(--tk-v1-primary-optical);
-  box-shadow:
-    var(--tk-v1-highlight),
-    0 5px 15px color-mix(in srgb, var(--tk-v1-accent) 28%, transparent);
-}
-
 .affiliate-page-shell.tk-v1-business-page :is(.btn-secondary, .btn-outline) {
   border-color: var(--tk-v1-border-default);
   background-color: var(--tk-v1-bg-raised);
@@ -2750,20 +2714,6 @@
   box-shadow:
     var(--tk-v1-highlight),
     0 3px 9px color-mix(in srgb, var(--tk-v1-fg-default) 10%, transparent);
-}
-
-.affiliate-page-shell.tk-v1-business-page .btn-ghost {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  color: var(--tk-v1-fg-secondary);
-}
-
-.affiliate-page-shell.tk-v1-business-page .btn-danger {
-  border-color: color-mix(in srgb, var(--tk-v1-danger) 30%, var(--tk-v1-border-default));
-  background: color-mix(in srgb, var(--tk-v1-danger) 8%, var(--tk-v1-bg-surface));
-  box-shadow: var(--tk-v1-highlight);
-  color: var(--tk-v1-danger);
 }
 
 .affiliate-page-shell.tk-v1-business-page .btn:focus-visible,

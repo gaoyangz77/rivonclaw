@@ -989,7 +989,7 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
             : "",
         })}
         closeLabel={t("common.close")}
-        maxWidth={760}
+        size="lg"
         className="cs-experiment-config-modal"
         padding="none"
         portal

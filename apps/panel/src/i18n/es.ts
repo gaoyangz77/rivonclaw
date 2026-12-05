@@ -993,6 +993,7 @@ export default {
     tabInstalled: "Instalado",
     search: "Habilidades de búsqueda...",
     allCategories: "Todos",
+    categoryLabel: "Categoría",
     install: "Instalar",
     installing: "Instalando...",
     installed: "Instalado",

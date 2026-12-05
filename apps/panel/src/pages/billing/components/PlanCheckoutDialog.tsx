@@ -8,6 +8,8 @@ import {
   TkLoadingState,
   TkMetric,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
 } from "../../../components/design-system/index.js";
 import { PlanGateAlert } from "../../../components/billing/PlanGateAlert.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
@@ -84,52 +86,59 @@ export const PlanCheckoutDialog = observer(function PlanCheckoutDialog({
       isOpen
       onClose={onClose}
       title={t(`copilotPlan.confirm.title.${target.kind}`, { plan: planName })}
-      maxWidth={480}
+      size="md"
+      padding="none"
     >
-      <TkFormStack>
-        {!quote && !error && <TkLoadingState size="inline" label={t("copilotPlan.catalog.quoteLoading")} />}
-        {quote && (
-          <>
-            <TkMetric
-              label={t("copilotPlan.confirm.payNow")}
-              value={formatCnyMinor(quote.amountMinor, locale)}
-            />
-            {quote.amountMinor !== quote.listAmountMinor && (
-              <TkAlert tone="info">
-                {t("copilotPlan.confirm.listPrice")}: {formatCnyMinor(quote.listAmountMinor, locale)}.{" "}
-                {t("copilotPlan.confirm.percentOfList", { percent: quote.percentOfList })}.{" "}
-                {quote.couponId
-                  ? t("copilotPlan.confirm.couponApplied")
-                  : t("copilotPlan.confirm.annualApplied")}
+      <TkModalBody>
+        <TkFormStack>
+          {!quote && !error && <TkLoadingState size="inline" label={t("copilotPlan.catalog.quoteLoading")} />}
+          {quote && (
+            <>
+              <TkMetric
+                label={t("copilotPlan.confirm.payNow")}
+                value={formatCnyMinor(quote.amountMinor, locale)}
+              />
+              {quote.amountMinor !== quote.listAmountMinor && (
+                <TkAlert tone="info">
+                  {t("copilotPlan.confirm.listPrice")}: {formatCnyMinor(quote.listAmountMinor, locale)}.{" "}
+                  {t("copilotPlan.confirm.percentOfList", { percent: quote.percentOfList })}.{" "}
+                  {quote.couponId
+                    ? t("copilotPlan.confirm.couponApplied")
+                    : t("copilotPlan.confirm.annualApplied")}
+                </TkAlert>
+              )}
+              <p>{reason}</p>
+            </>
+          )}
+          {error !== null &&
+            (readPlanGateError(error) ? (
+              <PlanGateAlert error={error} />
+            ) : (
+              <TkAlert tone="danger">
+                {t("copilotPlan.confirm.failed", {
+                  message: error instanceof Error ? error.message : String(error),
+                })}
               </TkAlert>
-            )}
-            <p>{reason}</p>
-          </>
-        )}
-        {error !== null &&
-          (readPlanGateError(error) ? (
-            <PlanGateAlert error={error} />
-          ) : (
-            <TkAlert tone="danger">
-              {t("copilotPlan.confirm.failed", {
-                message: error instanceof Error ? error.message : String(error),
-              })}
-            </TkAlert>
-          ))}
-      </TkFormStack>
-      <div className="tk-v1-modal-actions">
-        <TkButton variant="secondary" onClick={onClose}>
-          {t("copilotPlan.confirm.cancel")}
-        </TkButton>
-        <TkButton
-          variant="primary"
-          loading={entityStore.paymentInFlight}
-          disabled={!quote}
-          onClick={start}
-        >
-          {t("copilotPlan.confirm.proceed")}
-        </TkButton>
-      </div>
+            ))}
+        </TkFormStack>
+      </TkModalBody>
+      <TkModalFooter
+        cancel={
+          <TkButton variant="secondary" onClick={onClose}>
+            {t("copilotPlan.confirm.cancel")}
+          </TkButton>
+        }
+        primary={
+          <TkButton
+            variant="primary"
+            loading={entityStore.paymentInFlight}
+            disabled={!quote}
+            onClick={start}
+          >
+            {t("copilotPlan.confirm.proceed")}
+          </TkButton>
+        }
+      />
     </TkModal>
   );
 });

@@ -51,10 +51,6 @@
   content: none;
 }
 
-.welcome-skip-guest {
-  min-width: 148px;
-}
-
 .welcome-card {
   max-width: 980px;
   min-height: 0;

@@ -4,6 +4,7 @@ import { Select } from "../../../components/inputs/Select.js";
 import { affiliateBusinessDeveloperSearchTerms } from "../../../components/ecommerce/AffiliateBusinessDeveloperSelect.js";
 import { type BusinessDeveloperResolution } from "../affiliate-creator-import-types.js";
 import type { useAffiliateCreatorImport } from "../hooks/useAffiliateCreatorImport.js";
+import { TkButton } from "../../../components/design-system/index.js";
 
 /** Step 2 of the Creator import: settle every BD name the roster does not know. */
 export function AffiliateCreatorImportResolveStep({
@@ -229,16 +230,16 @@ export function AffiliateCreatorImportResolveStep({
           </span>
         </div>
         <div>
-          <button
-            className="btn btn-secondary"
+          <TkButton
+            variant="secondary"
             type="button"
             onClick={() => setProtectionImportView("ADD")}
             disabled={provisioningDevelopers}
           >
             {t("common.back", { defaultValue: "Back" })}
-          </button>
-          <button
-            className="btn btn-primary"
+          </TkButton>
+          <TkButton
+            variant="primary"
             type="button"
             onClick={() => void confirmDeveloperResolutions()}
             disabled={
@@ -256,7 +257,7 @@ export function AffiliateCreatorImportResolveStep({
               : developerResolutionGroups.length > 0
                 ? t("ecommerce.affiliateTeam.resolveAndReview")
                 : t("ecommerce.affiliateTeam.confirmAssignmentsAndReview")}
-          </button>
+          </TkButton>
         </div>
       </div>
     </div>

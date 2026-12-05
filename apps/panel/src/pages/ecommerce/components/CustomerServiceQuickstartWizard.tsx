@@ -519,7 +519,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
       isOpen={isOpen}
       onClose={onClose}
       title={t("onboardingCs.wizardTitle")}
-      maxWidth={820}
+      size="xl"
       padding="none"
       hideHeader
       className="cs-nux-modal"

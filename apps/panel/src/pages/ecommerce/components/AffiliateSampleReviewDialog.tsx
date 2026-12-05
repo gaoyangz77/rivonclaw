@@ -1,6 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { TkAlert, TkModal } from "../../../components/design-system/index.js";
+import {
+  TkAlert,
+  TkButton,
+  TkModal,
+  TkModalBody,
+  TkModalFooter,
+} from "../../../components/design-system/index.js";
 import { Select } from "../../../components/inputs/Select.js";
 import "./AffiliateSampleReview.css";
 
@@ -47,18 +53,19 @@ export function AffiliateSampleReviewDialog({
         if (!busy) onClose();
       }}
       title={t(`${prefix}.reviewTitles.${kind}`)}
-      maxWidth={520}
+      size="md"
       portal
+      padding="none"
     >
-      <div className="affiliate-workbench-review-dialog">
+      <TkModalBody className="affiliate-workbench-review-dialog">
         {ignorePhase === "checking" || ignorePhase === "unconfirmed" ? (
           <TkAlert
             tone="info"
             actions={
               ignorePhase === "unconfirmed" ? (
-                <button className="btn btn-secondary" type="button" onClick={onCheck}>
+                <TkButton variant="secondary" type="button" onClick={onCheck}>
                   {t(`${prefix}.ignoreCheckAgain`)}
-                </button>
+                </TkButton>
               ) : undefined
             }
           >
@@ -110,12 +117,16 @@ export function AffiliateSampleReviewDialog({
             </small>
           </label>
         ) : null}
-        <div className="modal-actions">
-          <button className="btn btn-secondary" type="button" disabled={busy} onClick={onClose}>
+      </TkModalBody>
+      <TkModalFooter
+        cancel={
+          <TkButton variant="secondary" type="button" disabled={busy} onClick={onClose}>
             {t("common.cancel")}
-          </button>
-          <button
-            className={`btn ${kind === "PLATFORM_REJECT" ? "btn-danger" : "btn-primary"}`}
+          </TkButton>
+        }
+        primary={
+          <TkButton
+            variant={kind === "PLATFORM_REJECT" ? "danger" : "primary"}
             type="button"
             disabled={
               locked ||
@@ -126,9 +137,9 @@ export function AffiliateSampleReviewDialog({
             onClick={onConfirm}
           >
             {busy ? t("common.loading") : t("common.confirm")}
-          </button>
-        </div>
-      </div>
+          </TkButton>
+        }
+      />
     </TkModal>
   );
 }

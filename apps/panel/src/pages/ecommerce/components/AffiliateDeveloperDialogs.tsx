@@ -2,8 +2,11 @@ import { useTranslation } from "react-i18next";
 import { InfoIcon } from "../../../components/icons.js";
 import { Select } from "../../../components/inputs/Select.js";
 import {
+  TkButton,
   TkConfirmDialog as ConfirmDialog,
   TkModal as Modal,
+  TkModalBody,
+  TkModalFooter,
 } from "../../../components/design-system/index.js";
 import type { useAffiliateDeveloperRoster } from "../hooks/useAffiliateDeveloperRoster.js";
 import { AffiliateEmailAccountPanel } from "./AffiliateEmailAccountPanel.js";
@@ -82,7 +85,7 @@ export function AffiliateDeveloperDialogs({
             ? `${t("ecommerce.affiliateTeam.transferAccount")} · ${pendingAccountTransfer.channel === "WHATSAPP" ? "WhatsApp" : "Outlook"}`
             : t("ecommerce.affiliateTeam.transferAccount")
         }
-        maxWidth={520}
+        size="md"
         className="affiliate-account-transfer-modal"
         padding="none"
         closeLabel={t("common.close")}
@@ -91,7 +94,7 @@ export function AffiliateDeveloperDialogs({
       >
         {pendingAccountTransfer && (
           <>
-            <div className="affiliate-account-transfer-content">
+            <TkModalBody className="affiliate-account-transfer-content">
               <div
                 className={`affiliate-account-transfer-summary is-${pendingAccountTransfer.channel.toLowerCase()}`}
               >
@@ -132,28 +135,32 @@ export function AffiliateDeveloperDialogs({
                 <InfoIcon />
                 {t("ecommerce.affiliateTeam.transferConfirm")}
               </p>
-            </div>
-            <div className="affiliate-account-transfer-footer">
-              <button
-                className="btn btn-secondary"
-                type="button"
-                onClick={() => {
-                  setPendingAccountTransfer(null);
-                  setTransferTargetId("");
-                }}
-                disabled={transferBusy}
-              >
-                {t("common.cancel")}
-              </button>
-              <button
-                className="btn btn-primary"
-                type="button"
-                onClick={confirmAccountTransfer}
-                disabled={transferBusy || !transferTargetId}
-              >
-                {t("ecommerce.affiliateTeam.confirmTransfer")}
-              </button>
-            </div>
+            </TkModalBody>
+            <TkModalFooter
+              cancel={
+                <TkButton
+                  variant="secondary"
+                  type="button"
+                  onClick={() => {
+                    setPendingAccountTransfer(null);
+                    setTransferTargetId("");
+                  }}
+                  disabled={transferBusy}
+                >
+                  {t("common.cancel")}
+                </TkButton>
+              }
+              primary={
+                <TkButton
+                  variant="primary"
+                  type="button"
+                  onClick={confirmAccountTransfer}
+                  disabled={transferBusy || !transferTargetId}
+                >
+                  {t("ecommerce.affiliateTeam.confirmTransfer")}
+                </TkButton>
+              }
+            />
           </>
         )}
       </Modal>
@@ -169,7 +176,7 @@ export function AffiliateDeveloperDialogs({
             ? `${t("ecommerce.affiliateTeam.connectChannel")} · WhatsApp`
             : `${t("ecommerce.affiliateTeam.connectChannel")} · Outlook`
         }
-        maxWidth={connectChannel === "WHATSAPP" ? 760 : 680}
+        size="lg"
         className={`affiliate-channel-onboarding-modal ${connectChannel === "WHATSAPP" ? "is-whatsapp" : "is-email"}`}
         padding="none"
         closeLabel={t("common.close")}
@@ -200,7 +207,7 @@ export function AffiliateDeveloperDialogs({
         isOpen={showProxyPool}
         onClose={() => setShowProxyPool(false)}
         title={t("ecommerce.affiliateWorkspace.whatsapp.proxyPool", { defaultValue: "Proxy pool" })}
-        maxWidth={920}
+        size="xl"
         className="affiliate-proxy-pool-modal"
         closeLabel={t("common.close")}
         portal
@@ -214,7 +221,7 @@ export function AffiliateDeveloperDialogs({
         title={t("ecommerce.affiliateTeam.unassignedAccountsTitle", {
           defaultValue: "Unassigned outreach accounts",
         })}
-        maxWidth={920}
+        size="xl"
         className="affiliate-unassigned-modal"
         padding="none"
         closeLabel={t("common.close")}
@@ -255,7 +262,7 @@ export function AffiliateDeveloperDialogs({
         isOpen={editing}
         onClose={closeDeveloperEditor}
         title={editingDeveloperName ?? t("ecommerce.affiliateTeam.newDeveloper")}
-        maxWidth={960}
+        size="xl"
         className="affiliate-developer-modal"
         padding="none"
         closeLabel={t("common.close")}

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { Instance } from "mobx-state-tree";
 import type { GQL } from "@rivonclaw/core";
 import { CheckIcon, ChevronRightIcon, CopyIcon } from "../../../components/icons.js";
-import { TkBadge, type TkBadgeTone } from "../../../components/design-system/index.js";
+import { TkBadge, type TkBadgeTone, TkButton } from "../../../components/design-system/index.js";
 import {
   conversationOrderDetailKey,
   type CustomerServiceWorkspaceModel,
@@ -68,9 +68,9 @@ function DetailState({
     return (
       <div className="cs-order-inline-error" role="alert">
         <span>{errorLabel}</span>
-        <button className="btn btn-secondary btn-sm" type="button" onClick={onRetry}>
+        <TkButton variant="secondary" size="sm" type="button" onClick={onRetry}>
           {t("ecommerce.customerServiceWorkspace.orderRetry")}
-        </button>
+        </TkButton>
       </div>
     );
   }

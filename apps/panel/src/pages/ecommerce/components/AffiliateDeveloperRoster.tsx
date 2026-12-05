@@ -8,7 +8,11 @@ import {
   UserPlusIcon,
 } from "../../../components/icons.js";
 import { LoadingSpinner } from "../../../components/LoadingSpinner.js";
-import { TkInteractiveTableRow, TkTableFrame } from "../../../components/design-system/index.js";
+import {
+  TkButton,
+  TkInteractiveTableRow,
+  TkTableFrame,
+} from "../../../components/design-system/index.js";
 import {
   DEVELOPER_PAGE_SIZE,
   type useAffiliateDeveloperRoster,
@@ -146,8 +150,9 @@ export function AffiliateDeveloperRoster({
                   })}
                 </span>
               </label>
-              <button
-                className="btn btn-secondary btn-sm"
+              <TkButton
+                variant="secondary"
+                size="sm"
                 type="button"
                 onClick={() => setShowUnassignedAccounts(true)}
                 disabled={unassignedChannelCount === 0}
@@ -156,7 +161,7 @@ export function AffiliateDeveloperRoster({
                   count: unassignedChannelCount,
                   defaultValue: `Unassigned accounts (${unassignedChannelCount})`,
                 })}
-              </button>
+              </TkButton>
             </div>
           </div>
 
@@ -333,10 +338,14 @@ export function AffiliateDeveloperRoster({
                   : t("ecommerce.affiliateTeam.emptyDevelopersHint")}
               </p>
               {!deferredDeveloperSearch && (
-                <button className="btn btn-primary" type="button" onClick={beginCreateDeveloper}>
-                  <UserPlusIcon />
+                <TkButton
+                  variant="primary"
+                  leadingIcon={<UserPlusIcon />}
+                  type="button"
+                  onClick={beginCreateDeveloper}
+                >
                   {t("ecommerce.affiliateTeam.addDeveloper")}
-                </button>
+                </TkButton>
               )}
             </div>
           )}

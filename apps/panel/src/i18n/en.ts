@@ -980,6 +980,7 @@ export default {
     tabInstalled: "Installed",
     search: "Search skills...",
     allCategories: "All",
+    categoryLabel: "Category",
     install: "Install",
     installing: "Installing...",
     installed: "Installed",

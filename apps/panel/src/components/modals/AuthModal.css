@@ -42,12 +42,7 @@
 
 .auth-submit-btn {
   margin-top: 4px;
-  padding: 10px 20px;
-  font-size: 14px;
   width: 100%;
-  justify-content: center;
-  text-align: center;
-  border-radius: 8px;
 }
 
 /* Brand exception: Google sign-in button colours follow Google's published branding guidelines. */
@@ -180,11 +175,6 @@
 .google-auth-waiting-actions {
   display: flex;
   gap: 8px;
-}
-
-.google-auth-waiting-actions .btn {
-  min-width: 104px;
-  justify-content: center;
 }
 
 .google-link-form {
@@ -613,13 +603,6 @@
   line-height: 1.45;
 }
 
-.announcement-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 22px;
-}
-
 @media (max-width: 560px) {
   .announcement-modal .ann-card {
     grid-template-columns: 1fr;
@@ -627,13 +610,5 @@
 
   .announcement-modal .ann-meter {
     min-height: 126px;
-  }
-
-  .announcement-modal-actions {
-    flex-direction: column-reverse;
-  }
-
-  .announcement-modal-actions .btn {
-    width: 100%;
   }
 }

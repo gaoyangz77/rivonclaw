@@ -5,6 +5,8 @@ import {
   TkCheckbox,
   TkFormStack,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
   TkText,
 } from "../../../components/design-system/index.js";
 import type { SaveConfirmationProps } from "../../../components/rules/rules-types.js";
@@ -22,25 +24,31 @@ export function CsAiTurnOffDialog({ scope, value, onConfirm, onCancel }: SaveCon
   const [release, setRelease] = useState(false);
 
   return (
-    <TkModal isOpen onClose={onCancel} title={t(`${stem}.title`)} maxWidth={480}>
-      <TkFormStack>
-        <TkText as="p">{t(`${stem}.${scope === "shop" ? "consequenceShop" : "consequence"}`)}</TkText>
-        <TkText as="p">{t(`${stem}.conversations`)}</TkText>
-        <TkFormStack gap="sm">
-          <TkCheckbox label={t(`${stem}.releaseLabel`)} checked={release} onChange={setRelease} />
-          <TkText as="p" tone="muted">
-            {t(`${stem}.releaseHint`)}
-          </TkText>
+    <TkModal isOpen onClose={onCancel} title={t(`${stem}.title`)} size="md" padding="none">
+      <TkModalBody>
+        <TkFormStack>
+          <TkText as="p">{t(`${stem}.${scope === "shop" ? "consequenceShop" : "consequence"}`)}</TkText>
+          <TkText as="p">{t(`${stem}.conversations`)}</TkText>
+          <TkFormStack gap="sm">
+            <TkCheckbox label={t(`${stem}.releaseLabel`)} checked={release} onChange={setRelease} />
+            <TkText as="p" tone="muted">
+              {t(`${stem}.releaseHint`)}
+            </TkText>
+          </TkFormStack>
         </TkFormStack>
-      </TkFormStack>
-      <div className="tk-v1-modal-actions">
-        <TkButton variant="secondary" onClick={onCancel}>
-          {t("shopSettings.account.cancel")}
-        </TkButton>
-        <TkButton variant="danger" onClick={() => onConfirm({ ...value, releaseChatAssignment: release })}>
-          {t(`${stem}.confirm`)}
-        </TkButton>
-      </div>
+      </TkModalBody>
+      <TkModalFooter
+        cancel={
+          <TkButton variant="secondary" onClick={onCancel}>
+            {t("shopSettings.account.cancel")}
+          </TkButton>
+        }
+        primary={
+          <TkButton variant="danger" onClick={() => onConfirm({ ...value, releaseChatAssignment: release })}>
+            {t(`${stem}.confirm`)}
+          </TkButton>
+        }
+      />
     </TkModal>
   );
 }

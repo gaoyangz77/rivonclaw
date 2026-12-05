@@ -25,22 +25,24 @@ import {
   TkComposer,
   TkEmptyState,
   TkField,
-  TkMetric,
-  TkLoadingState,
-  TkIconButton,
   TkHierarchicalNav,
+  type TkHierarchicalNavItem,
+  TkIconButton,
+  TkInteractiveTableRow,
+  TkLoadingState,
   TkMenu,
+  TkMetric,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
   TkPopover,
   TkSection,
   TkSegmented,
   TkStatus,
   TkSwitch,
-  TkInteractiveTableRow,
   TkTableFrame,
   TkTabs,
   TkWorkspaceTabs,
-  type TkHierarchicalNavItem,
 } from "../../components/design-system/index.js";
 import { StructurePatternsLab } from "./StructurePatternsLab.js";
 import { PagePatternsLab } from "./PagePatternsLab.js";
@@ -980,21 +982,28 @@ export function DesignSystemPage() {
         onClose={() => setModalOpen(false)}
         title="Approval checkpoint"
         size="sm"
+        padding="none"
       >
-        <div className="tk-design-lab-modal-copy">
-          <span className="tk-v1-micro-label">L3 / DECISION REQUIRED</span>
-          <p>
-            The agent prepared 18 creator outreach messages. Review the decision before dispatch.
-          </p>
-        </div>
-        <div className="tk-v1-modal-actions">
-          <TkButton variant="secondary" onClick={() => setModalOpen(false)}>
-            Keep reviewing
-          </TkButton>
-          <TkButton variant="primary" onClick={() => setModalOpen(false)}>
-            Approve dispatch
-          </TkButton>
-        </div>
+        <TkModalBody>
+          <div className="tk-design-lab-modal-copy">
+            <span className="tk-v1-micro-label">L3 / DECISION REQUIRED</span>
+            <p>
+              The agent prepared 18 creator outreach messages. Review the decision before dispatch.
+            </p>
+          </div>
+        </TkModalBody>
+        <TkModalFooter
+          cancel={
+            <TkButton variant="secondary" onClick={() => setModalOpen(false)}>
+              Keep reviewing
+            </TkButton>
+          }
+          primary={
+            <TkButton variant="primary" onClick={() => setModalOpen(false)}>
+              Approve dispatch
+            </TkButton>
+          }
+        />
       </TkModal>
     </div>
   );

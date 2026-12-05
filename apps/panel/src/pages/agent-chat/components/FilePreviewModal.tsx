@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { TkAlert, TkButton, TkLoadingState, TkModal, TkTableFrame, TkTabs } from "../../../components/design-system/index.js";
+import {
+  TkAlert,
+  TkButton,
+  TkLoadingState,
+  TkModal,
+  TkModalBody,
+  TkModalFooter,
+  TkTableFrame,
+  TkTabs,
+} from "../../../components/design-system/index.js";
 import { WorkspaceFileUnavailableError } from "../../../api/workspace-file-unavailable.js";
 import { MarkdownMessage } from "../../../components/markdown/MarkdownMessage.js";
 import { MAX_PREVIEW_ROWS, type PreviewContent, type PreviewSheet } from "../agent-chat-preview.js";
@@ -112,8 +121,14 @@ export function FilePreviewModal({ file, onClose }: { file: { path: string; name
   }, [controller, path]);
 
   return (
-    <TkModal isOpen={file !== null} onClose={onClose} title={file?.name ?? ""} maxWidth={960}>
-      <div className="agent-chat-preview">
+    <TkModal
+      isOpen={file !== null}
+      onClose={onClose}
+      title={file?.name ?? ""}
+      size="xl"
+      padding="none"
+    >
+      <TkModalBody className="agent-chat-preview">
         {state.status === "loading" && <TkLoadingState size="inline" label={t("agentChat.preview.loading")} />}
         {state.status === "unavailable" && (
           <TkAlert tone="warning" title={t("agentChat.preview.unavailableTitle")}>
@@ -126,16 +141,20 @@ export function FilePreviewModal({ file, onClose }: { file: { path: string; name
           </TkAlert>
         )}
         {state.status === "ready" && file && <PreviewBody name={file.name} content={state.content} />}
-      </div>
+      </TkModalBody>
       {file && (
-        <div className="tk-v1-modal-actions">
-          <TkButton variant="secondary" onClick={() => void controller.download(file.path, file.name)}>
-            {t("agentChat.file.download")}
-          </TkButton>
-          <TkButton variant="primary" onClick={onClose}>
-            {t("agentChat.preview.close")}
-          </TkButton>
-        </div>
+        <TkModalFooter
+          actions={
+            <TkButton variant="secondary" onClick={() => void controller.download(file.path, file.name)}>
+              {t("agentChat.file.download")}
+            </TkButton>
+          }
+          primary={
+            <TkButton variant="primary" onClick={onClose}>
+              {t("agentChat.preview.close")}
+            </TkButton>
+          }
+        />
       )}
     </TkModal>
   );

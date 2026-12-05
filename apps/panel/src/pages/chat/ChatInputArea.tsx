@@ -5,6 +5,7 @@ import type { PendingImage } from "./chat-utils.js";
 import { IMAGE_TYPES } from "./chat-utils.js";
 import { readFileAsPending } from "./chat-image-utils.js";
 import { DEFAULTS } from "@rivonclaw/core";
+import { TkButton } from "../../components/design-system/index.js";
 
 // Gateway attachment limit (image-only for webchat)
 const MAX_IMAGE_ATTACHMENT_BYTES = DEFAULTS.chat.maxImageAttachmentBytes;
@@ -271,12 +272,12 @@ export function ChatInputArea({
           )}
         </div>
         {isStreaming || canAbort ? (
-          <button className="btn btn-danger" onClick={onStop}>
+          <TkButton variant="danger" onClick={onStop}>
             {t("chat.stop")}
-          </button>
+          </TkButton>
         ) : (
-          <button
-            className="btn btn-primary"
+          <TkButton
+            variant="primary"
             onClick={onSend}
             disabled={
               (!draft.trim() && pendingImages.length === 0) ||
@@ -286,7 +287,7 @@ export function ChatInputArea({
             title={!hasProviderKeys ? t("chat.noProviderError") : undefined}
           >
             {t("chat.send")}
-          </button>
+          </TkButton>
         )}
       </div>
     </div>

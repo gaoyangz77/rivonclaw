@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { useEntityStore } from "../store/EntityStoreProvider.js";
-import { TkPanel } from "./design-system/index.js";
+import { TkButton, TkPanel } from "./design-system/index.js";
 
 interface AuthGateProps {
   children: ReactNode;
@@ -46,9 +46,9 @@ export const AuthGate = observer(function AuthGate({
       <TkPanel className="section-card auth-gate-card" data-testid="auth-gate-login">
         <h3>{t("authGate.loginRequired")}</h3>
         <p className="form-hint">{t("authGate.loginRequiredDesc")}</p>
-        <button className="btn btn-primary" onClick={() => onNavigate(loginPath)} type="button">
+        <TkButton variant="primary" onClick={() => onNavigate(loginPath)} type="button">
           {t("auth.login")}
-        </button>
+        </TkButton>
       </TkPanel>
     );
   }
@@ -58,9 +58,9 @@ export const AuthGate = observer(function AuthGate({
       <TkPanel className="section-card auth-gate-card" data-testid="auth-gate-upgrade">
         <h3>{t("authGate.subscriptionRequired")}</h3>
         <p className="form-hint">{t("authGate.subscriptionRequiredDesc")}</p>
-        <button className="btn btn-primary" onClick={() => onNavigate(upgradePath)} type="button">
+        <TkButton variant="primary" onClick={() => onNavigate(upgradePath)} type="button">
           {t("authGate.upgradeAction")}
-        </button>
+        </TkButton>
       </TkPanel>
     );
   }

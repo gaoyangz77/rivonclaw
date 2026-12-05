@@ -54,13 +54,9 @@ export function WelcomePage({ onComplete }: { onComplete: (targetPath?: string) 
         >
           {t("onboardingEntry.demoButton")}
         </TkButton>
-        <button
-          className="btn-ghost welcome-skip-guest"
-          onClick={() => void complete("guest")}
-          disabled={completing}
-        >
+        <TkButton variant="ghost" onClick={() => void complete("guest")} disabled={completing}>
           {t("welcome.useAsGuest")}
-        </button>
+        </TkButton>
       </div>
 
       <main className="welcome-card" aria-labelledby="welcome-title">

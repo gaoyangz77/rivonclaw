@@ -13,6 +13,7 @@ import { LoadingSpinner } from "../../../components/LoadingSpinner.js";
 import { useToast } from "../../../components/Toast.js";
 import { getHost } from "../../../host/index.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
+import { TkButton } from "../../../components/design-system/index.js";
 
 type EmailAccount = GQL.EmailAccountBinding;
 
@@ -196,8 +197,9 @@ export function AffiliateEmailAccountPanel({
             })}
           </span>
         </div>
-        <button
-          className="btn btn-secondary btn-sm"
+        <TkButton
+          variant="secondary"
+          size="sm"
           type="button"
           onClick={() => {
             void Promise.all([refetch(), refetchConnectorStatus()]);
@@ -207,7 +209,7 @@ export function AffiliateEmailAccountPanel({
           {loading || connectorLoading
             ? t("common.loading", { defaultValue: "Loading..." })
             : t("common.refresh", { defaultValue: "Refresh" })}
-        </button>
+        </TkButton>
       </div>
 
       {connectorStatus && (
@@ -296,8 +298,8 @@ export function AffiliateEmailAccountPanel({
             </span>
           </div>
         )}
-        <button
-          className="btn btn-primary"
+        <TkButton
+          variant="primary"
           type="button"
           onClick={handleStartOAuth}
           disabled={onboardingDisabled}
@@ -306,7 +308,7 @@ export function AffiliateEmailAccountPanel({
           {startingOAuth
             ? t("ecommerce.affiliateWorkspace.email.connecting", { defaultValue: "Opening..." })
             : t("ecommerce.affiliateWorkspace.email.connect", { defaultValue: "Connect Outlook" })}
-        </button>
+        </TkButton>
       </div>
 
       {showAccountList && (
@@ -342,14 +344,15 @@ export function AffiliateEmailAccountPanel({
                   </small>
                 </div>
                 <div className="affiliate-whatsapp-account-actions">
-                  <button
-                    className="btn btn-danger btn-sm"
+                  <TkButton
+                    variant="danger"
+                    size="sm"
                     type="button"
                     onClick={() => handleRevoke(account.id)}
                     disabled={revokingBinding || account.status === GQL.EmailAccountStatus.Revoked}
                   >
                     {t("ecommerce.affiliateWorkspace.email.revoke", { defaultValue: "Revoke" })}
-                  </button>
+                  </TkButton>
                 </div>
               </div>
             ))

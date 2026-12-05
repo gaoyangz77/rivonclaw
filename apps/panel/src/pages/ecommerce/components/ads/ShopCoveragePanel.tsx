@@ -2,6 +2,7 @@ import { Fragment, memo, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   TkBadge,
+  TkButton,
   TkEmptyState,
   TkPanel,
   TkPanelBody,
@@ -294,13 +295,14 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                     {hasMore ? (
                       <tr className="ads-load-more-row">
                         <td colSpan={5}>
-                          <button
+                          <TkButton
                             type="button"
-                            className="btn btn-secondary btn-sm ads-load-more-btn"
+                            variant="secondary"
+                            size="sm"
                             onClick={() => showMoreForGroup(group.key)}
                           >
                             {`${t("crons.loadMore", { defaultValue: "Load more" })} (${visibleRows.length}/${group.rows.length})`}
-                          </button>
+                          </TkButton>
                         </td>
                       </tr>
                     ) : null}

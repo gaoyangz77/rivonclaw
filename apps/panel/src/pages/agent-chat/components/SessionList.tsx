@@ -8,12 +8,14 @@ import {
   TkField,
   TkLoadingState,
   TkMenu,
+  type TkMenuItem,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
   TkSegmented,
-  type TkMenuItem,
 } from "../../../components/design-system/index.js";
 import { ChannelBadge } from "./ChannelBadge.js";
 import { useAgentChatController, useAgentChatStore } from "../AgentChatProvider.js";
@@ -123,23 +125,29 @@ export const SessionList = observer(function SessionList({ onOpened }: { onOpene
         )}
       </TkPanelBody>
 
-      <TkModal isOpen={renaming !== null} onClose={() => setRenaming(null)} title={t("agentChat.rename.title")} maxWidth={420}>
-        <TkField label={t("agentChat.rename.label")} value={renameDraft} maxLength={200} autoFocus onChange={(event) => setRenameDraft(event.target.value)} />
-        <div className="tk-v1-modal-actions">
-          <TkButton variant="secondary" onClick={() => setRenaming(null)}>
-            {t("common.cancel")}
-          </TkButton>
-          <TkButton
-            variant="primary"
-            disabled={!renameDraft.trim()}
-            onClick={() => {
-              if (renaming) void controller.rename(renaming.id, renameDraft);
-              setRenaming(null);
-            }}
-          >
-            {t("common.save")}
-          </TkButton>
-        </div>
+      <TkModal isOpen={renaming !== null} onClose={() => setRenaming(null)} title={t("agentChat.rename.title")} size="sm" padding="none">
+        <TkModalBody>
+          <TkField label={t("agentChat.rename.label")} value={renameDraft} maxLength={200} autoFocus onChange={(event) => setRenameDraft(event.target.value)} />
+        </TkModalBody>
+        <TkModalFooter
+          cancel={
+            <TkButton variant="secondary" onClick={() => setRenaming(null)}>
+              {t("common.cancel")}
+            </TkButton>
+          }
+          primary={
+            <TkButton
+              variant="primary"
+              disabled={!renameDraft.trim()}
+              onClick={() => {
+                if (renaming) void controller.rename(renaming.id, renameDraft);
+                setRenaming(null);
+              }}
+            >
+              {t("common.save")}
+            </TkButton>
+          }
+        />
       </TkModal>
       <TkConfirmDialog
         isOpen={deleting !== null}

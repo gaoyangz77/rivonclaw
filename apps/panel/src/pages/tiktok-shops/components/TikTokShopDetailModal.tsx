@@ -36,7 +36,7 @@ export function TikTokShopDetailModal({
   const shop = shopId ? (entityStore.shops.find((item) => item.id === shopId) ?? null) : null;
 
   return (
-    <Modal isOpen={!!shop} onClose={onClose} title={shop?.shopName ?? ""} maxWidth={680}>
+    <Modal isOpen={!!shop} onClose={onClose} title={shop?.shopName ?? ""} size="lg">
       {shop && (
         <div className="modal-form-col">
           {upgradePrompt && (

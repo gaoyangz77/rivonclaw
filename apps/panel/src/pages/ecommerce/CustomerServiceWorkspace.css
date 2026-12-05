@@ -387,16 +387,6 @@
   overflow-wrap: anywhere;
 }
 
-.cs-conversation-detail-actions .btn {
-  min-height: 32px;
-  padding: 6px 12px;
-  font-size: 13px;
-}
-
-.cs-conversation-detail-actions .btn-primary {
-  box-shadow: none;
-}
-
 .cs-conversation-facts {
   display: grid;
   grid-template-columns: 1fr;
@@ -1118,7 +1108,6 @@
   text-align: left;
 }
 
-
 .cs-dismiss-escalation-action {
   display: inline-flex;
 }
@@ -1137,10 +1126,6 @@
 
 .cs-conversation-popover .cs-meta-copy svg {
   justify-self: end;
-}
-
-.cs-conversation-popover-actions .btn {
-  flex: 1;
 }
 
 .cs-conversation-popover-footer {
@@ -2005,10 +1990,6 @@
   place-self: center;
 }
 
-.cs-escalation-search .btn {
-  flex: 0 0 auto;
-}
-
 .cs-escalation-page-summary {
   display: flex;
   align-items: center;
@@ -2189,10 +2170,6 @@
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   margin-top: auto;
-}
-
-.affiliate-proposal-toolbar .btn {
-  flex-shrink: 0;
 }
 
 .cs-order-logistics-head {

@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
-import { TkModal as Modal } from "../design-system/Overlays.js";
+import { TkModal as Modal, TkModalBody, TkModalFooter } from "../design-system/Overlays.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { billingEnumLabel } from "./billing-labels.js";
-import { TkAlert } from "../design-system/index.js";
+import { TkAlert, TkButton } from "../design-system/index.js";
 
 interface PaymentPendingModalProps {
   paymentId: string | null;
@@ -174,64 +174,68 @@ export const PaymentPendingModal = observer(function PaymentPendingModal({
       isOpen={payment !== null}
       onClose={closeModal}
       title={t("billing.paymentPending.title")}
-      maxWidth={520}
+      size="md"
+      padding="none"
     >
       {payment && (
-        <div className="payment-pending-body">
-          <div className="payment-pending-summary">
-            <span className={paymentBadgeClass(status ?? "")}>
-              {billingEnumLabel(t, "paymentStatus", status)}
-            </span>
-            <span>{subject}</span>
-          </div>
-
-          {isStripe && (
-            <div className="payment-pending-copy">{t("billing.paymentPending.stripeHelp")}</div>
-          )}
-
-          {isLakala && (
-            <div className="payment-qr-wrap">
-              {qrDataUrl ? (
-                <img
-                  className="payment-qr-image"
-                  src={qrDataUrl}
-                  alt={t("billing.paymentPending.qrAlt")}
-                />
-              ) : qrSource ? (
-                <div className="payment-qr-placeholder">{t("common.loading")}</div>
-              ) : (
-                <div className="payment-qr-placeholder">
-                  {t("billing.paymentPending.qrUnavailable")}
-                </div>
-              )}
-              {!qrSource && <TkAlert tone="danger">{t("billing.errors.missingQrCode")}</TkAlert>}
-              <div className="payment-pending-copy">{t("billing.paymentPending.lakalaHelp")}</div>
-            </div>
-          )}
-
-          {checkoutError && (
-            <TkAlert tone="danger">
-              {t("billing.errors.checkoutFailed", { message: checkoutError })}
-            </TkAlert>
-          )}
-
-          {succeeded && (
-            <div className="payment-success-box">
-              <strong>{t("billing.paymentPending.success")}</strong>
-              <span>
-                {finalizing
-                  ? t("billing.paymentPending.successCountdown", { count: autoCloseSeconds ?? 5 })
-                  : t("billing.paymentPending.successClosing")}
+        <>
+          <TkModalBody className="payment-pending-body">
+            <div className="payment-pending-summary">
+              <span className={paymentBadgeClass(status ?? "")}>
+                {billingEnumLabel(t, "paymentStatus", status)}
               </span>
+              <span>{subject}</span>
             </div>
-          )}
 
-          <div className="modal-actions">
-            <button className="btn btn-secondary" onClick={closeModal}>
-              {t("common.close")}
-            </button>
-          </div>
-        </div>
+            {isStripe && (
+              <div className="payment-pending-copy">{t("billing.paymentPending.stripeHelp")}</div>
+            )}
+
+            {isLakala && (
+              <div className="payment-qr-wrap">
+                {qrDataUrl ? (
+                  <img
+                    className="payment-qr-image"
+                    src={qrDataUrl}
+                    alt={t("billing.paymentPending.qrAlt")}
+                  />
+                ) : qrSource ? (
+                  <div className="payment-qr-placeholder">{t("common.loading")}</div>
+                ) : (
+                  <div className="payment-qr-placeholder">
+                    {t("billing.paymentPending.qrUnavailable")}
+                  </div>
+                )}
+                {!qrSource && <TkAlert tone="danger">{t("billing.errors.missingQrCode")}</TkAlert>}
+                <div className="payment-pending-copy">{t("billing.paymentPending.lakalaHelp")}</div>
+              </div>
+            )}
+
+            {checkoutError && (
+              <TkAlert tone="danger">
+                {t("billing.errors.checkoutFailed", { message: checkoutError })}
+              </TkAlert>
+            )}
+
+            {succeeded && (
+              <div className="payment-success-box">
+                <strong>{t("billing.paymentPending.success")}</strong>
+                <span>
+                  {finalizing
+                    ? t("billing.paymentPending.successCountdown", { count: autoCloseSeconds ?? 5 })
+                    : t("billing.paymentPending.successClosing")}
+                </span>
+              </div>
+            )}
+          </TkModalBody>
+          <TkModalFooter
+            cancel={
+              <TkButton variant="secondary" onClick={closeModal}>
+                {t("common.close")}
+              </TkButton>
+            }
+          />
+        </>
       )}
     </Modal>
   );

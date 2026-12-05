@@ -16,19 +16,6 @@
   border-radius: 7px;
 }
 
-.btn-ghost {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 4px 12px;
-  font-size: 13px;
-  color: var(--color-text-secondary);
-}
-
-.btn-ghost:hover {
-  color: var(--color-text);
-}
-
 .text-muted {
   color: var(--color-text-muted);
 }
@@ -49,21 +36,6 @@
   height: 1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
-}
-
-/* Layout utilities */
-
-.flex-row-end {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  align-items: center;
-}
-
-/* Spacing utilities */
-
-.mt-lg {
-  margin-top: 20px;
 }
 
 /* Display/hide utilities */

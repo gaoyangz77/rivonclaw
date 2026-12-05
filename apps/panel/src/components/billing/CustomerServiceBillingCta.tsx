@@ -5,7 +5,7 @@ import { GQL } from "@rivonclaw/core";
 import type { BillingEntitlementStatus, BillingPlanDefinition } from "@rivonclaw/core/models";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { BillingIcon, CloseIcon } from "../icons.js";
-import { TkConfirmDialog as ConfirmDialog } from "../design-system/index.js";
+import { TkButton, TkConfirmDialog as ConfirmDialog } from "../design-system/index.js";
 import { ShopServiceCheckoutModal } from "./ShopServiceCheckoutModal.js";
 import { AccountServiceMembershipStatus } from "./AccountServiceMembershipStatus.js";
 import {
@@ -193,9 +193,10 @@ export const CustomerServiceBillingCta = observer(function CustomerServiceBillin
             canCancelSubscription) && (
             <div className="cs-billing-payment-actions cs-billing-access-actions">
               {canResumeSubscription && (
-                <button
+                <TkButton
                   type="button"
-                  className="btn btn-primary btn-sm"
+                  variant="primary"
+                  size="sm"
                   onClick={() => {
                     setPrepaidCheckout(true);
                     setCheckoutModalOpen(true);
@@ -203,12 +204,13 @@ export const CustomerServiceBillingCta = observer(function CustomerServiceBillin
                   disabled={!plan}
                 >
                   {t("billing.renewSubscription")}
-                </button>
+                </TkButton>
               )}
               {canExtendPrepaid && (
-                <button
+                <TkButton
                   type="button"
-                  className="btn btn-primary btn-sm"
+                  variant="primary"
+                  size="sm"
                   onClick={() => {
                     setPrepaidCheckout(true);
                     setCheckoutModalOpen(true);
@@ -216,12 +218,13 @@ export const CustomerServiceBillingCta = observer(function CustomerServiceBillin
                   disabled={!plan}
                 >
                   {t("billing.extendPrepaid")}
-                </button>
+                </TkButton>
               )}
               {showRenewalReminder && !canResumeSubscription && !canExtendPrepaid && (
-                <button
+                <TkButton
                   type="button"
-                  className="btn btn-primary btn-sm"
+                  variant="primary"
+                  size="sm"
                   onClick={() => {
                     setPrepaidCheckout(true);
                     setCheckoutModalOpen(true);
@@ -229,28 +232,32 @@ export const CustomerServiceBillingCta = observer(function CustomerServiceBillin
                   disabled={!plan}
                 >
                   {t("billing.renewSubscription")}
-                </button>
+                </TkButton>
               )}
               {canManagePaymentMethod && (
-                <button
+                <TkButton
                   type="button"
-                  className="btn btn-secondary btn-sm cs-billing-action-btn cs-billing-action-card"
+                  variant="secondary"
+                  size="sm"
+                  className="cs-billing-action-btn cs-billing-action-card"
+                  leadingIcon={<BillingIcon size={15} />}
                   onClick={() => managePaymentMethod().catch(() => {})}
                   disabled={portalPending}
                 >
-                  <BillingIcon size={15} />
                   {portalPending ? t("common.loading") : t("billing.changePaymentMethod")}
-                </button>
+                </TkButton>
               )}
               {canCancelSubscription && (
-                <button
+                <TkButton
                   type="button"
-                  className="btn btn-secondary btn-sm cs-billing-action-btn cs-billing-action-cancel"
+                  variant="secondary"
+                  size="sm"
+                  className="cs-billing-action-btn cs-billing-action-cancel"
+                  leadingIcon={<CloseIcon size={15} />}
                   onClick={() => setCancelConfirmOpen(true)}
                 >
-                  <CloseIcon size={15} />
                   {t("billing.cancelSubscription")}
-                </button>
+                </TkButton>
               )}
             </div>
           )}
@@ -329,8 +336,9 @@ export const CustomerServiceBillingCta = observer(function CustomerServiceBillin
           </p>
           {!plan && <TkAlert tone="danger">{t("billing.planDefinitionsUnavailable")}</TkAlert>}
           <div className="cs-billing-payment-actions cs-billing-payment-actions-inline">
-            <button
-              className="btn btn-primary btn-sm"
+            <TkButton
+              variant="primary"
+              size="sm"
               onClick={() => {
                 setPrepaidCheckout(false);
                 setCheckoutModalOpen(true);
@@ -338,7 +346,7 @@ export const CustomerServiceBillingCta = observer(function CustomerServiceBillin
               disabled={!plan}
             >
               {t("billing.subscribeCustomerService")}
-            </button>
+            </TkButton>
           </div>
         </div>
         {checkoutModal}
@@ -362,8 +370,8 @@ export const CustomerServiceBillingCta = observer(function CustomerServiceBillin
         </p>
         {!plan && <TkAlert tone="danger">{t("billing.planDefinitionsUnavailable")}</TkAlert>}
         <div className="cs-billing-payment-actions">
-          <button
-            className="btn btn-primary"
+          <TkButton
+            variant="primary"
             onClick={() => {
               setPrepaidCheckout(false);
               setCheckoutModalOpen(true);
@@ -371,7 +379,7 @@ export const CustomerServiceBillingCta = observer(function CustomerServiceBillin
             disabled={!plan}
           >
             {t("billing.subscribeCustomerService")}
-          </button>
+          </TkButton>
         </div>
       </div>
       {checkoutModal}

@@ -766,8 +766,9 @@ function AffiliateWorkbenchSampleList({
                         <div className="affiliate-workbench-cell-actions">
                           {row.sampleApplication.sampleWorkStatus ===
                             GQL.SampleWorkStatus.RequestPendingReview && canOperate ? (
-                            <button
-                              className="btn btn-secondary"
+                            <TkButton
+                              variant="secondary"
+                              size="sm"
                               type="button"
                               disabled={row.viewerCanPerformDailyOperations !== true || reopeningRowId === row.id}
                               onClick={() => void reopenRow(row)}
@@ -775,7 +776,7 @@ function AffiliateWorkbenchSampleList({
                               {reopeningRowId === row.id
                                 ? t("common.loading")
                                 : t("ecommerce.affiliateWorkspace.workbench.reopen")}
-                            </button>
+                            </TkButton>
                           ) : (
                             <span className="affiliate-workbench-cell-chevron" aria-hidden="true">
                               ›
@@ -850,14 +851,15 @@ function AffiliateWorkbenchSampleList({
       )}
       <LoadedListBackToTop enabled={pagination.pageCount > 1} />
       {hasMore ? (
-        <button
-          className="btn btn-secondary affiliate-workbench-load-more"
+        <TkButton
+          variant="secondary"
+          className="affiliate-workbench-load-more"
           type="button"
           disabled={loading}
           onClick={() => void loadMore()}
         >
           {loading ? t("common.loading") : t("ecommerce.affiliateWorkspace.workbench.loadMore")}
-        </button>
+        </TkButton>
       ) : null}
     </section>
   );
@@ -1375,14 +1377,15 @@ function AffiliateWorkbenchMessageList({
       )}
       <LoadedListBackToTop enabled={pagination.pageCount > 1} />
       {hasMore ? (
-        <button
-          className="btn btn-secondary affiliate-workbench-load-more"
+        <TkButton
+          variant="secondary"
+          className="affiliate-workbench-load-more"
           type="button"
           disabled={loading}
           onClick={() => void loadMore()}
         >
           {loading ? t("common.loading") : t("ecommerce.affiliateWorkspace.workbench.loadMore")}
-        </button>
+        </TkButton>
       ) : null}
     </section>
   );

@@ -8,6 +8,8 @@ import {
   TkFormStack,
   TkItemList,
   TkItemListRow,
+  TkModalBody,
+  TkModalFooter,
   TkPanel,
   TkPanelBody,
   TkText,
@@ -67,47 +69,53 @@ export const RunProfileEditor = observer(function RunProfileEditor({ shopId, onC
 
   return (
     <>
-      <TkFormStack>
-        {errorKey && <TkAlert tone="danger">{t(errorKey)}</TkAlert>}
-        <TkChoiceSelect
-          label={t("ecommerce.shopDrawer.aiCS.runProfileLabel")}
-          width="md"
-          value={draft}
-          onChange={setDraft}
-          options={options}
-          placeholder={t("ecommerce.shopDrawer.aiCS.runProfileNone")}
-          disabled={busy}
-        />
-        {profile ? (
-          <TkFormStack gap="sm">
-            <TkText as="div">{t("ecommerce.shopDrawer.aiCS.availableTools")}</TkText>
-            <TkPanel variant="subtle" padding="none">
-              <TkPanelBody scroll padding="sm" className="run-profile-tools">
-                <TkItemList>
-                  {profile.selectedToolIds.map((toolId) => (
-                    <TkItemListRow key={toolId} title={toolDisplayName(toolId)} />
-                  ))}
-                </TkItemList>
-              </TkPanelBody>
-            </TkPanel>
+      <TkModalBody>
+        <TkFormStack>
+          {errorKey && <TkAlert tone="danger">{t(errorKey)}</TkAlert>}
+          <TkChoiceSelect
+            label={t("ecommerce.shopDrawer.aiCS.runProfileLabel")}
+            width="md"
+            value={draft}
+            onChange={setDraft}
+            options={options}
+            placeholder={t("ecommerce.shopDrawer.aiCS.runProfileNone")}
+            disabled={busy}
+          />
+          {profile ? (
+            <TkFormStack gap="sm">
+              <TkText as="div">{t("ecommerce.shopDrawer.aiCS.availableTools")}</TkText>
+              <TkPanel variant="subtle" padding="none">
+                <TkPanelBody scroll padding="sm" className="run-profile-tools">
+                  <TkItemList>
+                    {profile.selectedToolIds.map((toolId) => (
+                      <TkItemListRow key={toolId} title={toolDisplayName(toolId)} />
+                    ))}
+                  </TkItemList>
+                </TkPanelBody>
+              </TkPanel>
+              <TkText as="p" tone="muted">
+                {t("ecommerce.shopDrawer.aiCS.toolCount", { count: profile.selectedToolIds.length })}
+              </TkText>
+            </TkFormStack>
+          ) : (
             <TkText as="p" tone="muted">
-              {t("ecommerce.shopDrawer.aiCS.toolCount", { count: profile.selectedToolIds.length })}
+              {t("ecommerce.shopDrawer.aiCS.runProfileHint")}
             </TkText>
-          </TkFormStack>
-        ) : (
-          <TkText as="p" tone="muted">
-            {t("ecommerce.shopDrawer.aiCS.runProfileHint")}
-          </TkText>
-        )}
-      </TkFormStack>
-      <div className="tk-v1-modal-actions">
-        <TkButton disabled={busy} onClick={onClose}>
-          {t("shopSettings.account.cancel")}
-        </TkButton>
-        <TkButton variant="primary" disabled={busy || draft === "" || draft === saved} onClick={() => void save()}>
-          {t("shopSettings.dialog.save")}
-        </TkButton>
-      </div>
+          )}
+        </TkFormStack>
+      </TkModalBody>
+      <TkModalFooter
+        cancel={
+          <TkButton disabled={busy} onClick={onClose}>
+            {t("shopSettings.account.cancel")}
+          </TkButton>
+        }
+        primary={
+          <TkButton variant="primary" disabled={busy || draft === "" || draft === saved} onClick={() => void save()}>
+            {t("shopSettings.dialog.save")}
+          </TkButton>
+        }
+      />
     </>
   );
 });

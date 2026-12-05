@@ -6,6 +6,7 @@ import { GQL } from "@rivonclaw/core";
 import { affiliateBusinessDeveloperSearchTerms } from "../../../components/ecommerce/AffiliateBusinessDeveloperSelect.js";
 import { useToast } from "../../../components/Toast.js";
 import {
+  TkButton,
   TkChoiceSelect,
   TkConfirmDialog as ConfirmDialog,
   TkField,
@@ -279,8 +280,10 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
                         {formatLocalizedDate(protection.updatedAt, i18n.language)}
                       </td>
                       <td className="tk-v1-table-cell-end">
-                        <button
-                          className="btn btn-secondary btn-sm affiliate-protection-directory-action"
+                        <TkButton
+                          variant="secondary"
+                          size="sm"
+                          className="affiliate-protection-directory-action"
                           type="button"
                           disabled={removeProtectionState.loading}
                           onClick={() => requestRemovePersistedProtection(protection)}
@@ -288,7 +291,7 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
                           {t("ecommerce.affiliateTeam.removeProtection", {
                             defaultValue: "Remove protection",
                           })}
-                        </button>
+                        </TkButton>
                       </td>
                     </tr>
                   );
@@ -311,25 +314,27 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
           </TkTableFrame>
           {protectionTotalPages > 1 && (
             <div className="affiliate-pagination">
-              <button
-                className="btn btn-secondary btn-sm"
+              <TkButton
+                variant="secondary"
+                size="sm"
                 type="button"
                 disabled={protectionPage === 0}
                 onClick={() => setProtectionPage((page) => Math.max(0, page - 1))}
               >
                 ‹
-              </button>
+              </TkButton>
               <span>
                 {protectionPage + 1} / {protectionTotalPages}
               </span>
-              <button
-                className="btn btn-secondary btn-sm"
+              <TkButton
+                variant="secondary"
+                size="sm"
                 type="button"
                 disabled={protectionPage + 1 >= protectionTotalPages}
                 onClick={() => setProtectionPage((page) => page + 1)}
               >
                 ›
-              </button>
+              </TkButton>
             </div>
           )}
         </div>

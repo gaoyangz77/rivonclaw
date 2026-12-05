@@ -700,6 +700,12 @@ The pieces named here that did not exist before this section (`TkFilterBar`, `Tk
 that needs one uses it, and until a page has been moved over it is listed in the migration
 register, not excused.
 
+**Kept by the architecture check.** `scripts/check-panel-architecture.mjs` counts three leftovers per
+file in `scripts/panel-legacy-controls-baseline.json`, and a count may only go down: a `btn` class in
+product code (`legacy-btn-class`), a `maxWidth` prop on a dialog (`dialog-pixel-width`), and a
+`modal-actions` row (`modal-actions-row`). `--controls-report` prints what is left;
+`--update-controls-baseline` records a reduction. A dialog without a `size` is `md`.
+
 ### 6.20 Filter bar (`TkFilterBar`)
 
 `TkFilterBar` is the filter row of a list page or a dashboard. It owns the slot order and its own

@@ -931,6 +931,7 @@ export default {
     tabInstalled: "ติดตั้งแล้ว",
     search: "ทักษะการค้นหา...",
     allCategories: "ทั้งหมด",
+    categoryLabel: "หมวดหมู่",
     install: "ติดตั้ง",
     installing: "กำลังติดตั้ง...",
     installed: "ติดตั้งแล้ว",

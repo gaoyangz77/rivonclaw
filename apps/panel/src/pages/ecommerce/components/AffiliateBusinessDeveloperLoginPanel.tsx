@@ -13,6 +13,8 @@ import {
   TkFormStack,
   TkIconButton,
   TkModal as Modal,
+  TkModalBody,
+  TkModalFooter,
   TkPanel,
   TkPanelBody,
 } from "../../../components/design-system/index.js";
@@ -411,7 +413,8 @@ export const AffiliateBusinessDeveloperLoginPanel = observer(
                     name: displayName,
                   })
           }
-          maxWidth={480}
+          size="md"
+          padding="none"
         >
           {dialog === "CREDENTIALS" && issued ? (
             <LoginCredentialsCard
@@ -436,67 +439,74 @@ export const AffiliateBusinessDeveloperLoginPanel = observer(
             />
           ) : (
             <form
+              className="tk-v1-modal-form-shell"
               onSubmit={(event) => {
                 event.preventDefault();
                 void (dialog === "RESET" ? handleReset() : handleCreate());
               }}
             >
-              <TkFormStack>
-                {dialog === "RESET" ? (
-                  <p className="affiliate-bd-login-copy">
-                    {t("ecommerce.affiliateTeam.login.resetHint", {
-                      email: loginEmail ?? "",
-                    })}
-                  </p>
-                ) : (
-                  <>
+              <TkModalBody>
+                <TkFormStack>
+                  {dialog === "RESET" ? (
                     <p className="affiliate-bd-login-copy">
-                      {t("ecommerce.affiliateTeam.login.createHint")}
+                      {t("ecommerce.affiliateTeam.login.resetHint", {
+                        email: loginEmail ?? "",
+                      })}
                     </p>
-                    <TkField
-                      label={t("ecommerce.affiliateTeam.login.email")}
-                      type="email"
-                      value={emailDraft}
-                      onChange={(event) => setEmailDraft(event.target.value)}
-                      placeholder={t("ecommerce.affiliateTeam.login.emailPlaceholder")}
-                      autoComplete="off"
-                    />
-                  </>
-                )}
-                <div className="affiliate-bd-login-password">
-                  <div className="affiliate-bd-login-password-row">
-                    {/* Shown in clear text: the owner is about to hand this password over. */}
-                    <TkField
-                      className="affiliate-bd-login-password-field"
-                      label={
-                        dialog === "RESET"
-                          ? t("ecommerce.affiliateTeam.login.newPassword")
-                          : t("ecommerce.affiliateTeam.login.password")
-                      }
-                      type="text"
-                      value={passwordDraft}
-                      onChange={(event) => setPasswordDraft(event.target.value)}
-                      placeholder={t("ecommerce.affiliateTeam.login.passwordPlaceholder")}
-                      autoComplete="off"
-                      spellCheck={false}
-                    />
-                    <TkButton
-                      type="button"
-                      leadingIcon={<RefreshIcon />}
-                      onClick={() => setPasswordDraft(generateLoginPassword())}
-                      disabled={busy}
-                    >
-                      {t("ecommerce.affiliateTeam.login.regeneratePassword")}
-                    </TkButton>
+                  ) : (
+                    <>
+                      <p className="affiliate-bd-login-copy">
+                        {t("ecommerce.affiliateTeam.login.createHint")}
+                      </p>
+                      <TkField
+                        label={t("ecommerce.affiliateTeam.login.email")}
+                        type="email"
+                        value={emailDraft}
+                        onChange={(event) => setEmailDraft(event.target.value)}
+                        placeholder={t("ecommerce.affiliateTeam.login.emailPlaceholder")}
+                        autoComplete="off"
+                      />
+                    </>
+                  )}
+                  <div className="affiliate-bd-login-password">
+                    <div className="affiliate-bd-login-password-row">
+                      {/* Shown in clear text: the owner is about to hand this password over. */}
+                      <TkField
+                        className="affiliate-bd-login-password-field"
+                        label={
+                          dialog === "RESET"
+                            ? t("ecommerce.affiliateTeam.login.newPassword")
+                            : t("ecommerce.affiliateTeam.login.password")
+                        }
+                        type="text"
+                        value={passwordDraft}
+                        onChange={(event) => setPasswordDraft(event.target.value)}
+                        placeholder={t("ecommerce.affiliateTeam.login.passwordPlaceholder")}
+                        autoComplete="off"
+                        spellCheck={false}
+                      />
+                      <TkButton
+                        type="button"
+                        leadingIcon={<RefreshIcon />}
+                        onClick={() => setPasswordDraft(generateLoginPassword())}
+                        disabled={busy}
+                      >
+                        {t("ecommerce.affiliateTeam.login.regeneratePassword")}
+                      </TkButton>
+                    </div>
+                    <p className="affiliate-bd-login-copy">
+                      {t("ecommerce.affiliateTeam.login.generatedPasswordHint")}
+                    </p>
                   </div>
-                  <p className="affiliate-bd-login-copy">
-                    {t("ecommerce.affiliateTeam.login.generatedPasswordHint")}
-                  </p>
-                </div>
-                <div className="tk-v1-modal-actions">
+                </TkFormStack>
+              </TkModalBody>
+              <TkModalFooter
+                cancel={
                   <TkButton type="button" onClick={closeDialog} disabled={busy}>
                     {t("common.cancel")}
                   </TkButton>
+                }
+                primary={
                   <TkButton
                     type="submit"
                     variant="primary"
@@ -507,8 +517,8 @@ export const AffiliateBusinessDeveloperLoginPanel = observer(
                       ? t("ecommerce.affiliateTeam.login.resetSubmit")
                       : t("ecommerce.affiliateTeam.login.createSubmit")}
                   </TkButton>
-                </div>
-              </TkFormStack>
+                }
+              />
             </form>
           )}
         </Modal>
@@ -553,49 +563,57 @@ function LoginCredentialsCard({
 }) {
   const { t } = useTranslation();
   return (
-    <TkFormStack>
-      <TkAlert tone="warning">{t("ecommerce.affiliateTeam.login.credentialsOnceNote")}</TkAlert>
-      <p className="affiliate-bd-login-copy">{instructions}</p>
-      <TkPanel variant="subtle" padding="md">
-        <dl className="affiliate-bd-login-credentials">
-          <div className="affiliate-bd-login-credential">
-            <dt>{t("ecommerce.affiliateTeam.login.credentialsEmail")}</dt>
-            <dd>
-              <span className="affiliate-bd-login-credential-value">{email}</span>
-              <TkIconButton
-                label={t("ecommerce.affiliateTeam.login.copyEmail")}
-                size="sm"
-                variant="ghost"
-                onClick={onCopyEmail}
-              >
-                <CopyIcon />
-              </TkIconButton>
-            </dd>
-          </div>
-          <div className="affiliate-bd-login-credential">
-            <dt>{t("ecommerce.affiliateTeam.login.credentialsPassword")}</dt>
-            <dd>
-              <span className="affiliate-bd-login-credential-value">{password}</span>
-              <TkIconButton
-                label={t("ecommerce.affiliateTeam.login.copyPassword")}
-                size="sm"
-                variant="ghost"
-                onClick={onCopyPassword}
-              >
-                <CopyIcon />
-              </TkIconButton>
-            </dd>
-          </div>
-        </dl>
-      </TkPanel>
-      <div className="tk-v1-modal-actions">
-        <TkButton type="button" onClick={onClose}>
-          {t("common.done")}
-        </TkButton>
-        <TkButton type="button" variant="primary" leadingIcon={<CopyIcon />} onClick={onCopyAll}>
-          {t("ecommerce.affiliateTeam.login.copyAll")}
-        </TkButton>
-      </div>
-    </TkFormStack>
+    <>
+      <TkModalBody>
+        <TkFormStack>
+          <TkAlert tone="warning">{t("ecommerce.affiliateTeam.login.credentialsOnceNote")}</TkAlert>
+          <p className="affiliate-bd-login-copy">{instructions}</p>
+          <TkPanel variant="subtle" padding="md">
+            <dl className="affiliate-bd-login-credentials">
+              <div className="affiliate-bd-login-credential">
+                <dt>{t("ecommerce.affiliateTeam.login.credentialsEmail")}</dt>
+                <dd>
+                  <span className="affiliate-bd-login-credential-value">{email}</span>
+                  <TkIconButton
+                    label={t("ecommerce.affiliateTeam.login.copyEmail")}
+                    size="sm"
+                    variant="ghost"
+                    onClick={onCopyEmail}
+                  >
+                    <CopyIcon />
+                  </TkIconButton>
+                </dd>
+              </div>
+              <div className="affiliate-bd-login-credential">
+                <dt>{t("ecommerce.affiliateTeam.login.credentialsPassword")}</dt>
+                <dd>
+                  <span className="affiliate-bd-login-credential-value">{password}</span>
+                  <TkIconButton
+                    label={t("ecommerce.affiliateTeam.login.copyPassword")}
+                    size="sm"
+                    variant="ghost"
+                    onClick={onCopyPassword}
+                  >
+                    <CopyIcon />
+                  </TkIconButton>
+                </dd>
+              </div>
+            </dl>
+          </TkPanel>
+        </TkFormStack>
+      </TkModalBody>
+      <TkModalFooter
+        cancel={
+          <TkButton type="button" onClick={onClose}>
+            {t("common.done")}
+          </TkButton>
+        }
+        primary={
+          <TkButton type="button" variant="primary" leadingIcon={<CopyIcon />} onClick={onCopyAll}>
+            {t("ecommerce.affiliateTeam.login.copyAll")}
+          </TkButton>
+        }
+      />
+    </>
   );
 }

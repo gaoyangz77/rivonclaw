@@ -4,6 +4,7 @@ import type { Surface, RunProfile } from "../account-types.js";
 import { staffRunProfileChoices } from "../../../lib/run-profile-selection.js";
 import {
   TkAlert,
+  TkButton,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
@@ -57,20 +58,12 @@ export function RunProfilesSection({
         description={t("account.runProfilesDesc")}
         actions={
           <>
-            <button
-              className="btn btn-secondary btn-sm"
-              onClick={onOpenPreset}
-              disabled={profiles.length === 0}
-            >
+            <TkButton variant="secondary" onClick={onOpenPreset} disabled={profiles.length === 0}>
               {t("surfaces.createFromPreset")}
-            </button>
-            <button
-              className="btn btn-primary btn-sm"
-              onClick={onCreateProfile}
-              disabled={surfaces.length === 0}
-            >
+            </TkButton>
+            <TkButton variant="primary" onClick={onCreateProfile} disabled={surfaces.length === 0}>
               {t("surfaces.createRunProfile")}
-            </button>
+            </TkButton>
           </>
         }
       />
@@ -124,18 +117,12 @@ export function RunProfilesSection({
                     {isSystem && <span className="acct-badge-system">{t("surfaces.system")}</span>}
                     {!isSystem && (
                       <div className="acct-item-actions">
-                        <button
-                          className="btn btn-secondary btn-sm"
-                          onClick={() => onEditProfile(p)}
-                        >
+                        <TkButton variant="secondary" size="sm" onClick={() => onEditProfile(p)}>
                           {t("surfaces.editRunProfile")}
-                        </button>
-                        <button
-                          className="btn btn-danger btn-sm"
-                          onClick={() => onDeleteProfile(p.id)}
-                        >
+                        </TkButton>
+                        <TkButton variant="danger" size="sm" onClick={() => onDeleteProfile(p.id)}>
                           {t("surfaces.deleteRunProfile")}
-                        </button>
+                        </TkButton>
                       </div>
                     )}
                   </div>

@@ -606,10 +606,6 @@
   font-size: 13px;
 }
 
-.affiliate-proposal-load-more {
-  min-width: 150px;
-}
-
 .affiliate-proposal-stream-complete {
   min-height: 44px;
   padding-block: 10px 14px;
@@ -929,13 +925,6 @@
   padding: 0;
 }
 
-.affiliate-proposal-row-decision .affiliate-work-item-actions .btn {
-  min-width: 104px;
-  min-height: 36px;
-  justify-content: center;
-  white-space: nowrap;
-}
-
 .affiliate-proposal-row-decision .affiliate-proposal-override-button {
   border-color: color-mix(in srgb, var(--tk-v1-warning) 42%, var(--tk-v1-border-subtle));
   background: color-mix(in srgb, var(--tk-v1-warning) 7%, var(--tk-v1-bg-surface));
@@ -1064,10 +1053,6 @@
 
   .affiliate-proposal-row-decision .affiliate-work-item-actions {
     justify-content: stretch;
-  }
-
-  .affiliate-proposal-row-decision .affiliate-work-item-actions .btn {
-    flex: 1 1 100px;
   }
 }
 
@@ -1968,11 +1953,6 @@
   word-break: break-word;
 }
 
-.affiliate-collaboration-staff-actions-buttons .btn {
-  min-height: 34px;
-  white-space: nowrap;
-}
-
 @media (max-width: 720px) {
   .affiliate-collaboration-pagination {
     align-items: stretch;
@@ -1984,18 +1964,10 @@
     flex-wrap: wrap;
   }
 
-  .affiliate-collaboration-pagination-actions .btn {
-    flex: 1 1 0;
-  }
-
   .affiliate-collaboration-page-pill,
   .affiliate-collaboration-page-jump {
     flex: 1 1 100%;
     justify-content: center;
-  }
-
-  .affiliate-collaboration-staff-actions-buttons .btn {
-    flex: 1 1 0;
   }
 }
 
@@ -3869,10 +3841,6 @@
     justify-content: flex-start;
   }
 
-  .billing-entitlement-tile-compact .billing-account-actions .btn {
-    width: 100%;
-  }
-
   .billing-entitlement-tile-compact .billing-account-plan-picker {
     grid-column: auto;
     grid-row: auto;
@@ -3968,16 +3936,8 @@
     grid-template-columns: 1fr;
   }
 
-  .billing-shop-checkout-actions .btn {
-    width: 100%;
-  }
-
   .cs-billing-payment-actions {
     flex-direction: column;
-  }
-
-  .cs-billing-payment-actions .btn {
-    width: 100%;
   }
 }
 

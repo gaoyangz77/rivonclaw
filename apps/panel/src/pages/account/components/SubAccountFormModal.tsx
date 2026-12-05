@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { GQL } from "@rivonclaw/core";
-import { TkButton, TkModal as Modal } from "../../../components/design-system/index.js";
+import {
+  TkButton,
+  TkModal as Modal,
+  TkModalBody,
+  TkModalFooter,
+} from "../../../components/design-system/index.js";
 import { Select } from "../../../components/inputs/Select.js";
 import { useRoleDisplayName } from "../hooks/useRoleDisplayName.js";
 import type { AccountMember, AccountRole } from "../hooks/useSubAccounts.js";
@@ -85,8 +90,9 @@ export function SubAccountFormModal({
       isOpen={isOpen}
       onClose={onClose}
       title={isEditing ? t("subAccounts.editMember") : t("subAccounts.createMember")}
+      padding="none"
     >
-      <div className="modal-form-col">
+      <TkModalBody className="modal-form-col">
         <PlanRefusalAlert error={planRefusal} />
         <div>
           <label className="form-label-block">{t("subAccounts.emailLabel")}</label>
@@ -154,14 +160,16 @@ export function SubAccountFormModal({
             <span className="form-checkbox-label">{t("subAccounts.disabledLabel")}</span>
           </label>
         )}
+      </TkModalBody>
 
-        <div className="modal-actions">
-          <TkButton onClick={onClose}>{t("common.cancel")}</TkButton>
+      <TkModalFooter
+        cancel={<TkButton onClick={onClose}>{t("common.cancel")}</TkButton>}
+        primary={
           <TkButton variant="primary" onClick={handleSave} disabled={!canSave || saving}>
             {saving ? t("common.loading") : t("common.save")}
           </TkButton>
-        </div>
-      </div>
+        }
+      />
     </Modal>
   );
 }

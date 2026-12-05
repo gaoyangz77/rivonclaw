@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronRightIcon, RefreshIcon } from "../../../components/icons.js";
-import { TkIconButton } from "../../../components/design-system/index.js";
+import { TkButton, TkIconButton } from "../../../components/design-system/index.js";
 
 export function ConversationOrderList({
   orderIds,
@@ -46,9 +46,9 @@ export function ConversationOrderList({
         {idsError && (
           <div className="cs-order-context-state error" role="alert">
             <span>{t("ecommerce.customerServiceWorkspace.ordersLoadFailed")}</span>
-            <button className="btn btn-secondary btn-sm" type="button" onClick={onRetryIds}>
+            <TkButton variant="secondary" size="sm" type="button" onClick={onRetryIds}>
               {t("ecommerce.customerServiceWorkspace.orderRetry")}
-            </button>
+            </TkButton>
           </div>
         )}
         {!loadingIds && !idsError && orderIds.length === 0 && (
@@ -95,14 +95,15 @@ export function ConversationOrderList({
                   ) : detailError ? (
                     <div className="cs-order-context-state error" role="alert">
                       <span>{t("ecommerce.customerServiceWorkspace.orderLoadFailed")}</span>
-                      <button
-                        className="btn btn-secondary btn-sm"
+                      <TkButton
+                        variant="secondary"
+                        size="sm"
                         type="button"
                         onClick={onRefresh}
                         disabled={loadingDetail}
                       >
                         {t("ecommerce.customerServiceWorkspace.orderRetry")}
-                      </button>
+                      </TkButton>
                     </div>
                   ) : (
                     children

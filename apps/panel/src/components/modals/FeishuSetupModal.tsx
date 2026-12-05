@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import QRCode from "qrcode";
 import { pollFeishuSetup, retryFeishuCallbackSetup, startFeishuSetup } from "../../api/channels.js";
 import { TkModal as Modal } from "../design-system/Overlays.js";
-import { TkAlert, TkLoadingState } from "../design-system/index.js";
+import { TkAlert, TkButton, TkCluster, TkLoadingState } from "../design-system/index.js";
 
 type Phase = "starting" | "scanning" | "refreshing" | "permission" | "verifying" | "error";
 type SetupToken = { aborted: boolean; controller: AbortController };
@@ -217,7 +217,7 @@ export function FeishuSetupModal({
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title={text.title} maxWidth={460}>
+    <Modal isOpen={isOpen} onClose={handleClose} title={text.title} size="sm">
       <div className="feishu-setup-modal">
         <div className="feishu-setup-intro">
           <span>{text.eyebrow}</span>
@@ -237,22 +237,22 @@ export function FeishuSetupModal({
           <div className="feishu-setup-permission">
             <h3>{text.permissionHeading}</h3>
             <p>{text.permissionBody}</p>
-            <div className="modal-actions">
-              <button
+            <TkCluster justify="end">
+              <TkButton
                 type="button"
-                className="btn btn-secondary"
+                variant="secondary"
                 onClick={() => window.open(permissionUrl, "_blank", "noopener,noreferrer")}
               >
                 {text.grantPermission}
-              </button>
-              <button
+              </TkButton>
+              <TkButton
                 type="button"
-                className="btn btn-primary"
+                variant="primary"
                 onClick={() => void handleVerifyPermission()}
               >
                 {text.verifyPermission}
-              </button>
-            </div>
+              </TkButton>
+            </TkCluster>
           </div>
         )}
 
@@ -271,20 +271,20 @@ export function FeishuSetupModal({
         )}
 
         {phase === "error" && (
-          <div className="modal-actions">
-            <button className="btn btn-secondary" onClick={handleClose}>
+          <TkCluster justify="end">
+            <TkButton variant="secondary" onClick={handleClose}>
               {text.cancel}
-            </button>
-            <button className="btn btn-primary" onClick={() => void begin()}>
+            </TkButton>
+            <TkButton variant="primary" onClick={() => void begin()}>
               {text.retry}
-            </button>
-          </div>
+            </TkButton>
+          </TkCluster>
         )}
 
         <div className="feishu-setup-advanced">
-          <button type="button" className="btn btn-secondary btn-sm" onClick={handleManualSetup}>
+          <TkButton type="button" variant="secondary" size="sm" onClick={handleManualSetup}>
             {text.advanced}
-          </button>
+          </TkButton>
         </div>
       </div>
     </Modal>

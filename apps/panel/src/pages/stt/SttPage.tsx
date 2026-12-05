@@ -270,12 +270,7 @@ export const SttPage = observer(function SttPage() {
 
         {/* Save button */}
         <div className="form-actions">
-          <TkButton
-            variant="primary"
-            className="btn btn-primary"
-            onClick={handleSave}
-            disabled={saving}
-          >
+          <TkButton variant="primary" onClick={handleSave} disabled={saving}>
             {saving
               ? t("common.loading")
               : enabled &&

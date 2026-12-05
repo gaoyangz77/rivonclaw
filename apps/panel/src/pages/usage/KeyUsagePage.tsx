@@ -26,6 +26,7 @@ import { formatLocalizedTime } from "../../lib/format-datetime.js";
 import { useWorkspaceTab } from "../../lib/workspace-tab-context.js";
 import {
   TkAlert,
+  TkButton,
   TkEmptyState,
   TkLoadingState,
   TkPageFrame,
@@ -220,9 +221,9 @@ export function KeyUsagePage() {
         data-tutorial-id="usage-header"
         title={t("keyUsage.title")}
         actions={
-          <button className="btn btn-secondary" onClick={loadAll} disabled={loading}>
+          <TkButton variant="secondary" onClick={loadAll} disabled={loading}>
             {t("keyUsage.refresh")}
-          </button>
+          </TkButton>
         }
       />
 

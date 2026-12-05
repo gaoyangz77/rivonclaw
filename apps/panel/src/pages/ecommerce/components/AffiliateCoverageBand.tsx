@@ -3,6 +3,7 @@ import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "rec
 import type { GQL } from "@rivonclaw/core";
 import { formatCohortDay, formatNumber } from "../affiliate-analytics-format.js";
 import { buildCoverageBandRows, coverageShopLabel } from "../affiliate-overview.js";
+import { TkButton } from "../../../components/design-system/index.js";
 
 /**
  * Recharts' default `YAxis` width. The band is a separate chart from the one it
@@ -161,8 +162,8 @@ export function AffiliateCoverageNotice({
       ) : null}
       <div className="affiliate-coverage-actions">
         {partialDays > 0 ? (
-          <button
-            className="btn btn-secondary"
+          <TkButton
+            variant="secondary"
             type="button"
             aria-pressed={restrictToCovered}
             onClick={() => onRestrictToCoveredChange(!restrictToCovered)}
@@ -170,16 +171,12 @@ export function AffiliateCoverageNotice({
             {restrictToCovered
               ? t("ecommerce.affiliateAnalytics.coverage.showFullRange")
               : t("ecommerce.affiliateAnalytics.coverage.restrictToCovered")}
-          </button>
+          </TkButton>
         ) : null}
         {canExclude ? (
-          <button
-            className="btn btn-secondary"
-            type="button"
-            onClick={() => onExcludeShops?.(remaining)}
-          >
+          <TkButton variant="secondary" type="button" onClick={() => onExcludeShops?.(remaining)}>
             {t("ecommerce.affiliateAnalytics.coverage.excludeLimiting", { count: limiting.length })}
-          </button>
+          </TkButton>
         ) : null}
       </div>
       {limiting.length > 0 ? (

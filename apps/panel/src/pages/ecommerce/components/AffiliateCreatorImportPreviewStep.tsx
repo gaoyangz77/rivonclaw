@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { CloseIcon } from "../../../components/icons.js";
-import { TkTableFrame } from "../../../components/design-system/index.js";
+import { TkButton, TkTableFrame } from "../../../components/design-system/index.js";
 import { PROTECTION_PREVIEW_PAGE_SIZE } from "../affiliate-creator-import-types.js";
 import { classifyAffiliateProtectionPreviewRow } from "../affiliate-protection-import.js";
 import type { useAffiliateCreatorImport } from "../hooks/useAffiliateCreatorImport.js";
@@ -41,23 +41,25 @@ export function AffiliateCreatorImportPreviewStep({
         </div>
         <div className="affiliate-team-detail-actions">
           {protectionPreviewCounts.ERROR > 0 && (
-            <button
-              className="btn btn-secondary btn-sm"
+            <TkButton
+              variant="secondary"
+              size="sm"
               type="button"
               onClick={() => void exportFailedProtectionRows()}
               disabled={protectionImportBusy}
             >
               {t("ecommerce.affiliateTeam.exportFailedRows")}
-            </button>
+            </TkButton>
           )}
-          <button
-            className="btn btn-secondary btn-sm"
+          <TkButton
+            variant="secondary"
+            size="sm"
             type="button"
             onClick={() => setProtectionImportView("ADD")}
             disabled={protectionImportBusy}
           >
             {t("ecommerce.affiliateTeam.protectionImportContinueAdding")}
-          </button>
+          </TkButton>
         </div>
       </div>
 
@@ -204,25 +206,27 @@ export function AffiliateCreatorImportPreviewStep({
           })}
         </span>
         <div className="affiliate-pagination">
-          <button
-            className="btn btn-secondary btn-sm"
+          <TkButton
+            variant="secondary"
+            size="sm"
             type="button"
             disabled={protectionPreviewPage === 0}
             onClick={() => setProtectionPreviewPage((page) => Math.max(0, page - 1))}
           >
             ‹
-          </button>
+          </TkButton>
           <span>
             {protectionPreviewPage + 1} / {protectionPreviewTotalPages}
           </span>
-          <button
-            className="btn btn-secondary btn-sm"
+          <TkButton
+            variant="secondary"
+            size="sm"
             type="button"
             disabled={protectionPreviewPage + 1 >= protectionPreviewTotalPages}
             onClick={() => setProtectionPreviewPage((page) => page + 1)}
           >
             ›
-          </button>
+          </TkButton>
         </div>
       </div>
 
@@ -251,16 +255,16 @@ export function AffiliateCreatorImportPreviewStep({
       )}
 
       <div className="affiliate-protection-import-footer">
-        <button
-          className="btn btn-secondary"
+        <TkButton
+          variant="secondary"
           type="button"
           onClick={closeProtectionImport}
           disabled={protectionImportBusy}
         >
           {t("common.cancel")}
-        </button>
-        <button
-          className="btn btn-primary"
+        </TkButton>
+        <TkButton
+          variant="primary"
           type="button"
           onClick={
             protectionImportPhase === "AWAITING_CONFIRMATION"
@@ -278,7 +282,7 @@ export function AffiliateCreatorImportPreviewStep({
               : t("ecommerce.affiliateTeam.importValid", {
                   count: protectionRows.filter((row) => !row.error && !row.excluded).length,
                 })}
-        </button>
+        </TkButton>
       </div>
     </div>
   );

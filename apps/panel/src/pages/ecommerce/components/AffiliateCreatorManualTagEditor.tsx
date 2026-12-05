@@ -18,7 +18,7 @@ import {
   creatorSystemTagLabel,
 } from "../affiliate-creator-system-tags.js";
 import panelI18n from "../../../i18n/index.js";
-import { TkPanel, TkPanelBody } from "../../../components/design-system/index.js";
+import { TkButton, TkPanel, TkPanelBody } from "../../../components/design-system/index.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
 
 export type CreatorManualTagChange = {
@@ -333,8 +333,9 @@ export function AffiliateCreatorManualTagEditor({
                   <strong>{creatorSystemTagLabel(t, definition.tag)}</strong>
                   <span>{creatorSystemTagDescription(t, definition.tag)}</span>
                 </div>
-                <button
-                  className={attached ? "btn btn-secondary btn-sm" : "btn btn-primary btn-sm"}
+                <TkButton
+                  variant={attached ? "secondary" : "primary"}
+                  size="sm"
                   type="button"
                   onClick={() => void setSystemTag(definition.tag, attached)}
                   disabled={busy}
@@ -344,7 +345,7 @@ export function AffiliateCreatorManualTagEditor({
                       ? "ecommerce.affiliateWorkspace.systemTags.remove"
                       : "ecommerce.affiliateWorkspace.systemTags.add",
                   )}
-                </button>
+                </TkButton>
               </div>
             );
           })}
@@ -440,16 +441,18 @@ export function AffiliateCreatorManualTagEditor({
             </p>
           ) : null}
           <div className="affiliate-manual-tag-rename-actions">
-            <button
-              className="btn btn-secondary btn-sm"
+            <TkButton
+              variant="secondary"
+              size="sm"
               type="button"
               onClick={closeRename}
               disabled={renaming}
             >
               {t("common.cancel")}
-            </button>
-            <button
-              className="btn btn-primary btn-sm"
+            </TkButton>
+            <TkButton
+              variant="primary"
+              size="sm"
               type="button"
               onClick={() => void rename(renameTarget.id, renameTarget.sensitive)}
               disabled={busy || renameIssue !== null}
@@ -457,7 +460,7 @@ export function AffiliateCreatorManualTagEditor({
               {renaming
                 ? t("common.loading")
                 : t("ecommerce.affiliateWorkspace.manualTags.renameConfirm")}
-            </button>
+            </TkButton>
           </div>
         </div>
       ) : null}
@@ -500,14 +503,16 @@ export function AffiliateCreatorManualTagEditor({
       </TkPanel>
 
       {canCreate ? (
-        <button
-          className="btn btn-secondary btn-sm affiliate-manual-tag-create"
+        <TkButton
+          variant="secondary"
+          size="sm"
+          className="affiliate-manual-tag-create"
           type="button"
           onClick={() => void createAndAssign()}
           disabled={busy}
         >
           {t("ecommerce.affiliateWorkspace.manualTags.createAndAdd", { name: trimmedSearch })}
-        </button>
+        </TkButton>
       ) : null}
 
       <div className="affiliate-manual-tag-last-change">

@@ -12,7 +12,10 @@ import {
   trackEvent,
 } from "../../api/index.js";
 import type { InstalledSkill } from "../../api/index.js";
-import { TkConfirmDialog as ConfirmDialog } from "../../components/design-system/index.js";
+import {
+  TkButton,
+  TkConfirmDialog as ConfirmDialog,
+} from "../../components/design-system/index.js";
 import { SkillCard } from "../../components/SkillCard.js";
 import { DEFAULTS } from "@rivonclaw/core";
 import { useToast } from "../../components/Toast.js";
@@ -22,6 +25,7 @@ import {
   TkLoadingState,
   TkPageFrame,
   TkPageHeader,
+  TkSegmented,
   TkTabs,
 } from "../../components/design-system/index.js";
 
@@ -223,27 +227,19 @@ export function SkillsPage() {
           {/* Category chips */}
           {categories.length > 0 && (
             <div className="skills-category-chips" data-tutorial-id="skills-categories">
-              <button
-                className={`btn btn-sm ${selectedCategory === "" ? "btn-outline" : "btn-secondary"}`}
-                onClick={() => {
-                  setSelectedCategory("");
+              <TkSegmented
+                size="sm"
+                label={t("skills.categoryLabel")}
+                value={selectedCategory}
+                items={[
+                  { id: "", label: t("skills.allCategories") },
+                  ...categories.map((cat) => ({ id: cat, label: cat })),
+                ]}
+                onChange={(cat) => {
+                  setSelectedCategory(cat);
                   setPage(1);
                 }}
-              >
-                {t("skills.allCategories")}
-              </button>
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  className={`btn btn-sm ${selectedCategory === cat ? "btn-outline" : "btn-secondary"}`}
-                  onClick={() => {
-                    setSelectedCategory(cat);
-                    setPage(1);
-                  }}
-                >
-                  {cat}
-                </button>
-              ))}
+              />
             </div>
           )}
 
@@ -283,13 +279,14 @@ export function SkillsPage() {
           {/* Pagination */}
           {!loading && totalPages > 1 && (
             <div className="skills-pagination" data-tutorial-id="skills-pagination">
-              <button
-                className="btn btn-secondary btn-sm"
+              <TkButton
+                variant="secondary"
+                size="sm"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
                 {t("skills.prevPage")}
-              </button>
+              </TkButton>
               {(() => {
                 // Build page number list with ellipsis gaps
                 const pages: (number | "ellipsis-left" | "ellipsis-right")[] = [];
@@ -313,23 +310,26 @@ export function SkillsPage() {
                       ...
                     </span>
                   ) : (
-                    <button
+                    <TkButton
                       key={p}
-                      className={`btn btn-sm pagination-page-btn${p === page ? " pagination-page-btn-active" : ""}`}
+                      variant={p === page ? "primary" : "secondary"}
+                      size="sm"
+                      aria-current={p === page ? "page" : undefined}
                       onClick={() => setPage(p)}
                     >
                       {p}
-                    </button>
+                    </TkButton>
                   ),
                 );
               })()}
-              <button
-                className="btn btn-secondary btn-sm"
+              <TkButton
+                variant="secondary"
+                size="sm"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               >
                 {t("skills.nextPage")}
-              </button>
+              </TkButton>
             </div>
           )}
         </>
@@ -339,9 +339,9 @@ export function SkillsPage() {
       {activeTab === "installed" && (
         <>
           <div className="skills-installed-header" data-tutorial-id="skills-installed-header">
-            <button className="btn btn-secondary btn-sm" onClick={() => openSkillsFolder()}>
+            <TkButton variant="secondary" size="sm" onClick={() => openSkillsFolder()}>
               {t("skills.openFolder")}
-            </button>
+            </TkButton>
           </div>
 
           {installedLoading && <TkLoadingState label={t("common.loading")} />}

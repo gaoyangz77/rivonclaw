@@ -77,7 +77,7 @@ export const BadReviewDetailModal = observer(function BadReviewDetailModal({
       onClose={() => badReview.selectReview(null)}
       title={t(`${PREFIX}.detail.title`)}
       closeLabel={t("common.close")}
-      maxWidth={720}
+      size="lg"
     >
       {review ? (
         <div className="bad-review-detail">

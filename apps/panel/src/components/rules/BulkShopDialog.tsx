@@ -9,6 +9,8 @@ import {
   TkCluster,
   TkFormStack,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
   TkPrivate,
   TkText,
 } from "../design-system/index.js";
@@ -93,73 +95,80 @@ export function BulkShopDialog<TValue>({
       isOpen
       onClose={onClose}
       title={t("shopSettings.bulk.dialogTitle", { count: rows.length, group: t(`${stem}.title`) })}
-      maxWidth={720}
+      size="lg"
+      padding="none"
     >
-      <TkFormStack>
-        <TkFormStack gap="sm">
-          <TkText as="p" tone="muted">
-            {t("shopSettings.bulk.dialogShops", { count: rows.length })}
-          </TkText>
-          <TkCluster>
-            {named.map((row) => (
-              <TkBadge key={row.id}>
-                <TkPrivate sensitive={row.labelSensitive}>{row.label}</TkPrivate>
-              </TkBadge>
-            ))}
-            {rows.length > named.length && (
-              <TkText tone="muted">{t("shopSettings.bulk.dialogMore", { count: rows.length - named.length })}</TkText>
-            )}
-          </TkCluster>
-        </TkFormStack>
-        <PlanRefusalAlert error={planRefusal} />
-        {bulk.errorKey && <TkAlert tone="danger">{t(bulk.errorKey)}</TkAlert>}
-        <OwnValueEditor
-          descriptor={descriptor}
-          value={value}
-          onChange={setValue}
-          disabled={working}
-          scope="shops"
-          problem={problem}
-        />
-        <TkAlert tone="warning">{t("shopSettings.bulk.dialogWarning", { count: rows.length })}</TkAlert>
-        {bulk.progress && (
-          <TkAlert tone="info" role="status">
-            {t("shopSettings.bulk.progress", bulk.progress)}
-          </TkAlert>
-        )}
-        {!bulk.progress && bulk.result && failures.length > 0 && (
-          <TkAlert
-            tone="danger"
-            title={t("shopSettings.bulk.resultTitle", { saved: bulk.result.saved, failed: failures.length })}
-            actions={
-              <TkButton size="sm" disabled={working} onClick={() => void retry()}>
-                {t("shopSettings.bulk.retry")}
-              </TkButton>
-            }
-          >
-            <ul>
-              {failures.slice(0, NAMED_FAILURES).map((failure) => (
-                <li key={failure.shopId}>
-                  <TkPrivate sensitive={failure.labelSensitive}>{failure.label}</TkPrivate>
-                  {": "}
-                  {t(failure.reasonKey)}
-                </li>
+      <TkModalBody>
+        <TkFormStack>
+          <TkFormStack gap="sm">
+            <TkText as="p" tone="muted">
+              {t("shopSettings.bulk.dialogShops", { count: rows.length })}
+            </TkText>
+            <TkCluster>
+              {named.map((row) => (
+                <TkBadge key={row.id}>
+                  <TkPrivate sensitive={row.labelSensitive}>{row.label}</TkPrivate>
+                </TkBadge>
               ))}
-            </ul>
-            {failures.length > NAMED_FAILURES && (
-              <p>{t("shopSettings.bulk.resultMore", { count: failures.length - NAMED_FAILURES })}</p>
-            )}
-          </TkAlert>
-        )}
-      </TkFormStack>
-      <div className="tk-v1-modal-actions">
-        <TkButton disabled={working} onClick={onClose}>
-          {t("shopSettings.account.cancel")}
-        </TkButton>
-        <TkButton variant="primary" disabled={!canSave} onClick={requestSave}>
-          {t("shopSettings.bulk.dialogSave", { count: rows.length })}
-        </TkButton>
-      </div>
+              {rows.length > named.length && (
+                <TkText tone="muted">{t("shopSettings.bulk.dialogMore", { count: rows.length - named.length })}</TkText>
+              )}
+            </TkCluster>
+          </TkFormStack>
+          <PlanRefusalAlert error={planRefusal} />
+          {bulk.errorKey && <TkAlert tone="danger">{t(bulk.errorKey)}</TkAlert>}
+          <OwnValueEditor
+            descriptor={descriptor}
+            value={value}
+            onChange={setValue}
+            disabled={working}
+            scope="shops"
+            problem={problem}
+          />
+          <TkAlert tone="warning">{t("shopSettings.bulk.dialogWarning", { count: rows.length })}</TkAlert>
+          {bulk.progress && (
+            <TkAlert tone="info" role="status">
+              {t("shopSettings.bulk.progress", bulk.progress)}
+            </TkAlert>
+          )}
+          {!bulk.progress && bulk.result && failures.length > 0 && (
+            <TkAlert
+              tone="danger"
+              title={t("shopSettings.bulk.resultTitle", { saved: bulk.result.saved, failed: failures.length })}
+              actions={
+                <TkButton size="sm" disabled={working} onClick={() => void retry()}>
+                  {t("shopSettings.bulk.retry")}
+                </TkButton>
+              }
+            >
+              <ul>
+                {failures.slice(0, NAMED_FAILURES).map((failure) => (
+                  <li key={failure.shopId}>
+                    <TkPrivate sensitive={failure.labelSensitive}>{failure.label}</TkPrivate>
+                    {": "}
+                    {t(failure.reasonKey)}
+                  </li>
+                ))}
+              </ul>
+              {failures.length > NAMED_FAILURES && (
+                <p>{t("shopSettings.bulk.resultMore", { count: failures.length - NAMED_FAILURES })}</p>
+              )}
+            </TkAlert>
+          )}
+        </TkFormStack>
+      </TkModalBody>
+      <TkModalFooter
+        cancel={
+          <TkButton disabled={working} onClick={onClose}>
+            {t("shopSettings.account.cancel")}
+          </TkButton>
+        }
+        primary={
+          <TkButton variant="primary" disabled={!canSave} onClick={requestSave}>
+            {t("shopSettings.bulk.dialogSave", { count: rows.length })}
+          </TkButton>
+        }
+      />
       {confirming && saveConfirmation && (
         <saveConfirmation.Dialog
           scope="shops"
