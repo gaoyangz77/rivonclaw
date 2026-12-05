@@ -15,6 +15,7 @@ import {
   humanizePlatformValue,
   platformValueLabel,
 } from "../customer-service-order-utils.js";
+import { afterSaleStatusLabel } from "../after-sale-labels.js";
 import { ReturnRecordEvidence } from "./ReturnRecordEvidence.js";
 
 type Workspace = Instance<typeof CustomerServiceWorkspaceModel>;
@@ -351,8 +352,10 @@ const ReturnCard = observer(function ReturnCard({
         t("ecommerce.customerServiceWorkspace.afterSaleRequest")
       }
       statusLabel={
-        platformValueLabel(t, "returnStatus", item.returnStatus) ||
-        t("ecommerce.customerServiceWorkspace.unknownStatus")
+        // The same table the after-sale page reads, so one status never has two names.
+        item.returnStatus
+          ? afterSaleStatusLabel(t, item.returnStatus)
+          : t("ecommerce.customerServiceWorkspace.unknownStatus")
       }
       open={isOpenAfterSaleStatus(item.returnStatus)}
       refund={refund}

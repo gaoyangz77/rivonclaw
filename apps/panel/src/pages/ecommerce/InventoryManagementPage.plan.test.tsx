@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n/index.js";
 import { plainPlanStore, plainUser } from "../../../test/plan-notice-fixtures.js";
@@ -70,8 +70,14 @@ describe("InventoryManagementPage plan notices (ADR-136)", () => {
     expect(screen.getByText("Inventory Management: Your plan does not include this")).toBeTruthy();
     expect(screen.getByText("Professional does not include this feature. It needs Growth or above.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "View plans" })).toBeTruthy();
-    for (const name of ["Add WMS Account", "Sync warehouses", "Edit", "Sync Inventory Goods", "Delete"]) {
+    for (const name of ["Add WMS Account", "Sync warehouses", "Edit"]) {
       expect(button(name).disabled, name).toBe(true);
+    }
+    // The rarer row actions sit in the row's menu; they are disabled there too.
+    fireEvent.click(screen.getByRole("button", { name: /Main WMS/ }));
+    for (const name of ["Sync Inventory Goods", "Delete"]) {
+      const item = screen.getByRole("menuitem", { name }) as HTMLButtonElement;
+      expect(item.disabled, name).toBe(true);
     }
   });
 

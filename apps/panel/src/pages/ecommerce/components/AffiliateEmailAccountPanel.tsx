@@ -8,12 +8,25 @@ import {
   REVOKE_EMAIL_ACCOUNT_BINDING_MUTATION,
   START_MICROSOFT_EMAIL_OAUTH_MUTATION,
 } from "../../../api/shops-queries.js";
-import { Select } from "../../../components/inputs/Select.js";
 import { LoadingSpinner } from "../../../components/LoadingSpinner.js";
 import { useToast } from "../../../components/Toast.js";
 import { getHost } from "../../../host/index.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
-import { TkButton } from "../../../components/design-system/index.js";
+import {
+  TkAlert,
+  TkBadge,
+  TkButton,
+  TkChoiceSelect,
+  TkCluster,
+  TkEmptyState,
+  TkField,
+  TkFormStack,
+  TkPanel,
+  TkPanelHeader,
+  TkTableFrame,
+  TkText,
+  type TkBadgeTone,
+} from "../../../components/design-system/index.js";
 
 type EmailAccount = GQL.EmailAccountBinding;
 
@@ -182,49 +195,43 @@ export function AffiliateEmailAccountPanel({
   }
 
   return (
-    <div className="affiliate-email-panel">
-      <div className="affiliate-whatsapp-head">
-        <div>
-          <strong>
-            {t("ecommerce.affiliateWorkspace.email.headline", {
-              defaultValue: "Outlook email accounts",
-            })}
-          </strong>
-          <span>
-            {t("ecommerce.affiliateWorkspace.email.hint", {
-              defaultValue:
-                "Connect seller-level Microsoft mailboxes for creator outreach and inbound email sync.",
-            })}
-          </span>
-        </div>
-        <TkButton
-          variant="secondary"
-          size="sm"
-          type="button"
-          onClick={() => {
-            void Promise.all([refetch(), refetchConnectorStatus()]);
-          }}
-          disabled={loading || connectorLoading}
-        >
-          {loading || connectorLoading
-            ? t("common.loading", { defaultValue: "Loading..." })
-            : t("common.refresh", { defaultValue: "Refresh" })}
-        </TkButton>
-      </div>
+    <TkFormStack>
+      <TkPanel padding="none" clip>
+        <TkPanelHeader
+          title={t("ecommerce.affiliateWorkspace.email.headline", {
+            defaultValue: "Outlook email accounts",
+          })}
+          description={t("ecommerce.affiliateWorkspace.email.hint", {
+            defaultValue:
+              "Connect seller-level Microsoft mailboxes for creator outreach and inbound email sync.",
+          })}
+          actions={
+            <TkButton
+              variant="secondary"
+              size="sm"
+              type="button"
+              onClick={() => {
+                void Promise.all([refetch(), refetchConnectorStatus()]);
+              }}
+              disabled={loading || connectorLoading}
+            >
+              {loading || connectorLoading
+                ? t("common.loading", { defaultValue: "Loading..." })
+                : t("common.refresh", { defaultValue: "Refresh" })}
+            </TkButton>
+          }
+        />
+      </TkPanel>
 
       {connectorStatus && (
-        <div
-          className={`affiliate-whatsapp-connector affiliate-whatsapp-connector-${connectorStatus.ready ? "ready" : "warning"}`}
+        <TkAlert
+          tone={connectorStatus.ready ? "success" : "warning"}
+          title={t("ecommerce.affiliateWorkspace.email.connectorStatus", {
+            defaultValue: "Connector status",
+          })}
         >
-          <div>
-            <strong>
-              {t("ecommerce.affiliateWorkspace.email.connectorStatus", {
-                defaultValue: "Connector status",
-              })}
-            </strong>
-            <span>{microsoftGraphConnectorStatusText(t, connectorStatus)}</span>
-          </div>
-          <div className="affiliate-whatsapp-connector-metrics">
+          <p>{microsoftGraphConnectorStatusText(t, connectorStatus)}</p>
+          <TkCluster gap="md">
             <span>
               {t("ecommerce.affiliateWorkspace.email.connectedAccounts", {
                 defaultValue: "Connected",
@@ -251,116 +258,144 @@ export function AffiliateEmailAccountPanel({
                 GQL.MicrosoftGraphSubscriptionHealth.Missing,
               )}
             </span>
-          </div>
-        </div>
+          </TkCluster>
+        </TkAlert>
       )}
 
-      <div className="affiliate-email-connect">
-        <label>
-          <span>
-            {t("ecommerce.affiliateWorkspace.email.mailboxType", { defaultValue: "Mailbox type" })}
-          </span>
-          <Select
-            value={mailboxType}
-            onChange={(value) => setMailboxType(value as GQL.EmailMailboxType)}
-            options={mailboxOptions}
-            disabled={onboardingDisabled}
-          />
-        </label>
+      <TkFormStack>
+        <TkChoiceSelect
+          label={t("ecommerce.affiliateWorkspace.email.mailboxType", {
+            defaultValue: "Mailbox type",
+          })}
+          value={mailboxType}
+          onChange={(value) => setMailboxType(value as GQL.EmailMailboxType)}
+          options={mailboxOptions}
+          disabled={onboardingDisabled}
+          width="md"
+        />
         {mailboxType === GQL.EmailMailboxType.Shared && (
-          <label>
-            <span>
-              {t("ecommerce.affiliateWorkspace.email.sharedMailboxAddress", {
-                defaultValue: "Shared mailbox",
-              })}
-            </span>
-            <input
-              className="input"
-              value={sharedMailboxAddress}
-              onChange={(event) => setSharedMailboxAddress(event.target.value)}
-              placeholder="creators@brand.com"
-              disabled={onboardingDisabled}
-            />
-          </label>
+          <TkField
+            label={t("ecommerce.affiliateWorkspace.email.sharedMailboxAddress", {
+              defaultValue: "Shared mailbox",
+            })}
+            value={sharedMailboxAddress}
+            onChange={(event) => setSharedMailboxAddress(event.target.value)}
+            placeholder="creators@brand.com"
+            disabled={onboardingDisabled}
+            width="lg"
+          />
         )}
         {mailboxType === GQL.EmailMailboxType.Personal && (
-          <div className="affiliate-email-native-rule" role="note">
-            <strong>
-              {t("ecommerce.affiliateWorkspace.email.nativeOutlookTitle", {
-                defaultValue: "Native Outlook.com account required",
-              })}
-            </strong>
-            <span>
-              {t("ecommerce.affiliateWorkspace.email.nativeOutlookOnly", {
-                defaultValue:
-                  "Sign in with an account whose Microsoft login and mailbox both end in @outlook.com. Gmail-based Microsoft accounts are rejected.",
-              })}
-            </span>
-          </div>
+          <TkAlert
+            tone="info"
+            title={t("ecommerce.affiliateWorkspace.email.nativeOutlookTitle", {
+              defaultValue: "Native Outlook.com account required",
+            })}
+          >
+            {t("ecommerce.affiliateWorkspace.email.nativeOutlookOnly", {
+              defaultValue:
+                "Sign in with an account whose Microsoft login and mailbox both end in @outlook.com. Gmail-based Microsoft accounts are rejected.",
+            })}
+          </TkAlert>
         )}
-        <TkButton
-          variant="primary"
-          type="button"
-          onClick={handleStartOAuth}
-          disabled={onboardingDisabled}
-          title={onboardingDisabled ? onboardingDisabledReason : undefined}
-        >
-          {startingOAuth
-            ? t("ecommerce.affiliateWorkspace.email.connecting", { defaultValue: "Opening..." })
-            : t("ecommerce.affiliateWorkspace.email.connect", { defaultValue: "Connect Outlook" })}
-        </TkButton>
-      </div>
-
-      {showAccountList && (
-        <div className="affiliate-email-list">
-          {visibleAccounts.length === 0 ? (
-            loading ? (
-              <LoadingSpinner variant="inline" />
-            ) : (
-              <div className="affiliate-email-empty">
-                {t("ecommerce.affiliateWorkspace.email.empty", {
-                  defaultValue: "No Outlook mailbox connected yet.",
+        <div>
+          <TkButton
+            variant="primary"
+            type="button"
+            onClick={handleStartOAuth}
+            disabled={onboardingDisabled}
+            title={onboardingDisabled ? onboardingDisabledReason : undefined}
+          >
+            {startingOAuth
+              ? t("ecommerce.affiliateWorkspace.email.connecting", { defaultValue: "Opening..." })
+              : t("ecommerce.affiliateWorkspace.email.connect", {
+                  defaultValue: "Connect Outlook",
                 })}
-              </div>
-            )
-          ) : (
-            visibleAccounts.map((account) => (
-              <div className="affiliate-whatsapp-account" key={account.id}>
-                <div className="affiliate-whatsapp-account-main">
-                  <strong>{account.displayName || account.emailAddress}</strong>
-                  <small>
-                    {account.emailAddress}
-                    {account.sharedMailboxAddress ? ` · ${account.sharedMailboxAddress}` : ""}
-                  </small>
-                  <span
-                    className={`affiliate-whatsapp-status affiliate-whatsapp-status-${account.status.toLowerCase()}`}
-                  >
-                    {emailStatusLabel(t, account.status)}
-                  </span>
-                  {account.lastError ? <em>{account.lastError}</em> : null}
-                  <small>
-                    {t("ecommerce.affiliateWorkspace.email.updatedAt", { defaultValue: "Updated" })}
-                    : {formatDate(account.updatedAt, i18n.resolvedLanguage || i18n.language)}
-                  </small>
-                </div>
-                <div className="affiliate-whatsapp-account-actions">
-                  <TkButton
-                    variant="danger"
-                    size="sm"
-                    type="button"
-                    onClick={() => handleRevoke(account.id)}
-                    disabled={revokingBinding || account.status === GQL.EmailAccountStatus.Revoked}
-                  >
-                    {t("ecommerce.affiliateWorkspace.email.revoke", { defaultValue: "Revoke" })}
-                  </TkButton>
-                </div>
-              </div>
-            ))
-          )}
+          </TkButton>
         </div>
-      )}
-    </div>
+      </TkFormStack>
+
+      {showAccountList &&
+        (visibleAccounts.length === 0 ? (
+          loading ? (
+            <LoadingSpinner variant="inline" />
+          ) : (
+            <TkEmptyState
+              title={t("ecommerce.affiliateWorkspace.email.empty", {
+                defaultValue: "No Outlook mailbox connected yet.",
+              })}
+            />
+          )
+        ) : (
+          <TkPanel padding="none" clip>
+            <TkTableFrame variant="embedded">
+              <table>
+                <tbody>
+                  {visibleAccounts.map((account) => (
+                    <tr key={account.id}>
+                      <td>
+                        <strong>{account.displayName || account.emailAddress}</strong>
+                        <br />
+                        <TkText tone="muted" size="supporting">
+                          {account.emailAddress}
+                          {account.sharedMailboxAddress ? ` · ${account.sharedMailboxAddress}` : ""}
+                        </TkText>
+                        {account.lastError && (
+                          <>
+                            <br />
+                            <TkText tone="muted" size="supporting">
+                              {account.lastError}
+                            </TkText>
+                          </>
+                        )}
+                        <br />
+                        <TkText tone="muted" size="supporting">
+                          {t("ecommerce.affiliateWorkspace.email.updatedAt", {
+                            defaultValue: "Updated",
+                          })}
+                          : {formatDate(account.updatedAt, i18n.resolvedLanguage || i18n.language)}
+                        </TkText>
+                      </td>
+                      <td className="tk-v1-table-cell-shrink">
+                        <TkBadge tone={emailStatusTone(account.status)}>
+                          {emailStatusLabel(t, account.status)}
+                        </TkBadge>
+                      </td>
+                      <td className="tk-v1-table-cell-end">
+                        <TkButton
+                          variant="danger"
+                          size="sm"
+                          type="button"
+                          onClick={() => handleRevoke(account.id)}
+                          disabled={
+                            revokingBinding || account.status === GQL.EmailAccountStatus.Revoked
+                          }
+                        >
+                          {t("ecommerce.affiliateWorkspace.email.revoke", {
+                            defaultValue: "Revoke",
+                          })}
+                        </TkButton>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TkTableFrame>
+          </TkPanel>
+        ))}
+    </TkFormStack>
   );
+}
+
+function emailStatusTone(status: GQL.EmailAccountStatus): TkBadgeTone {
+  switch (status) {
+    case GQL.EmailAccountStatus.Connected:
+      return "success";
+    case GQL.EmailAccountStatus.Error:
+      return "danger";
+    default:
+      return "neutral";
+  }
 }
 
 function emailStatusLabel(

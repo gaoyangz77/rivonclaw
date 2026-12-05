@@ -19,7 +19,7 @@ function CommonFilters({ value, onChange, reviewerOptions }: Props) {
   return (
     <>
       <TkChoiceSelect
-        className="affiliate-detail-field"
+        width="sm"
         label={t("ecommerce.affiliateAnalytics.details.origin")}
         value={value.origin}
         onChange={(next) => set("origin", next)}
@@ -30,21 +30,21 @@ function CommonFilters({ value, onChange, reviewerOptions }: Props) {
         ]}
       />
       <TkChoiceSelect
-        className="affiliate-detail-field"
+        width="md"
         label={t("ecommerce.affiliateAnalytics.details.reviewer")}
         value={value.reviewer}
         onChange={(next) => set("reviewer", next)}
         options={affiliateReviewerSelectOptions(t, reviewerOptions)}
       />
       <TkField
-        className="affiliate-detail-field affiliate-detail-field-wide"
+        width="md"
         type="search"
         label={t("ecommerce.affiliateAnalytics.details.creatorId")}
         value={value.creatorId}
         onChange={(event) => set("creatorId", event.target.value)}
       />
       <TkField
-        className="affiliate-detail-field affiliate-detail-field-wide"
+        width="md"
         type="search"
         label={t("ecommerce.affiliateAnalytics.details.productId")}
         value={value.productId}
@@ -61,7 +61,7 @@ export function AffiliateReviewFilters(props: Props) {
     <>
       <CommonFilters {...props} />
       <TkChoiceSelect
-        className="affiliate-detail-field"
+        width="sm"
         label={t("ecommerce.affiliateAnalytics.details.decision")}
         value={value.decision}
         onChange={(next) => onChange({ ...value, decision: next })}
@@ -91,21 +91,21 @@ export function AffiliateFulfillmentFilters(props: Props) {
     <>
       <CommonFilters {...props} />
       <TkChoiceSelect
-        className="affiliate-detail-field"
+        width="sm"
         label={t("ecommerce.affiliateAnalytics.details.shipmentObserved")}
         value={value.shipped}
         options={yesNo}
         onChange={(next) => set("shipped", next)}
       />
       <TkChoiceSelect
-        className="affiliate-detail-field"
+        width="sm"
         label={t("ecommerce.affiliateAnalytics.details.contentObserved")}
         value={value.hasContent}
         options={yesNo}
         onChange={(next) => set("hasContent", next)}
       />
       <TkChoiceSelect
-        className="affiliate-detail-field"
+        width="sm"
         label={t("ecommerce.affiliateAnalytics.details.postApplicationOrder")}
         value={value.postApplicationOrder}
         options={yesNo}

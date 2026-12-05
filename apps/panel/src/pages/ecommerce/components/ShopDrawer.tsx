@@ -3,14 +3,19 @@ import { observer } from "mobx-react-lite";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  TkAlert,
   TkBadge,
   TkButton,
-  TkIconButton,
+  TkFormStack,
+  TkKeyValueList,
   TkModal,
+  TkModalBody,
+  TkModalHeader,
+  TkModalTabs,
   TkPrivate,
-  TkTabs,
+  TkSection,
+  TkText,
 } from "../../../components/design-system/index.js";
-import { ChevronRightIcon, CloseIcon, ShopIcon } from "../../../components/icons.js";
 import { formatShopRegionLabel } from "../../../lib/ecommerce-labels.js";
 import { shopDisplayLabel } from "../../../lib/shop-display.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
@@ -27,7 +32,6 @@ import { isAccountServiceEntitlement } from "../../../components/billing/billing
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import type { DrawerTab } from "../ecommerce-types.js";
 
-const workspaceSectionId = (tab: DrawerTab, section: string) => `shop-workspace-${tab}-${section}`;
 const ADS_ACCOUNT_COLLAPSE_THRESHOLD = 4;
 
 interface ShopDrawerProps {
@@ -75,42 +79,7 @@ export const ShopDrawer = observer(function ShopDrawer({
     ({ access }) => access.advertiserId === adsReadiness?.exclusiveAuthorizedAdvertiserId,
   );
   const hasGmvMaxAvailableAccount = shopAdsAccounts.some(({ access }) => access.isGmvMaxAvailable);
-  const workspaceSections = !shop
-    ? []
-    : activeTab === "overview"
-      ? [
-          {
-            id: workspaceSectionId(activeTab, "shop-info"),
-            label: t("ecommerce.shopDrawer.overview.shopInfo"),
-          },
-          {
-            id: workspaceSectionId(activeTab, "ads"),
-            label: t("ecommerce.shopDrawer.overview.adsReadiness"),
-          },
-          {
-            id: workspaceSectionId(activeTab, "tokens"),
-            label: t("ecommerce.shopDrawer.overview.tokenExpiry"),
-          },
-          {
-            id: workspaceSectionId(activeTab, "services"),
-            label: t("ecommerce.shopDrawer.overview.services"),
-          },
-        ]
-      : activeTab === "warehouseMapping" && warehouseMappingAvailable
-        ? [
-            {
-              id: workspaceSectionId(activeTab, "warehouses"),
-              label: t("ecommerce.inventory.shopWarehouses"),
-            },
-          ]
-        : [];
-  const firstWorkspaceSectionId = workspaceSections[0]?.id ?? "";
-  const [activeWorkspaceSection, setActiveWorkspaceSection] = useState("");
   const [adsAccountsExpanded, setAdsAccountsExpanded] = useState(false);
-
-  useEffect(() => {
-    setActiveWorkspaceSection(firstWorkspaceSectionId);
-  }, [firstWorkspaceSectionId]);
 
   const activeShopId = shop?.id ?? null;
   useEffect(() => {
@@ -122,9 +91,11 @@ export const ShopDrawer = observer(function ShopDrawer({
     setAdsAccountsExpanded(false);
   }, [shopId]);
 
-  const handleWorkspaceSectionClick = (sectionId: string) => {
-    setActiveWorkspaceSection(sectionId);
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const isExpired = (value?: string | null) =>
+    Boolean(value && new Date(value).getTime() < Date.now());
+  const tokenExpiry = (value?: string | null) => {
+    const label = formatLocalizedDateTime(value, i18n.language);
+    return isExpired(value) ? <TkBadge tone="danger">{label}</TkBadge> : label;
   };
 
   return (
@@ -134,315 +105,237 @@ export const ShopDrawer = observer(function ShopDrawer({
       title={t("ecommerce.shopDrawer.title", {
         defaultValue: shopAlias || shop?.shopName || "Shop",
       })}
-      ariaLabel={t("ecommerce.shopDrawer.title", {
-        defaultValue: shopAlias || shop?.shopName || "Shop",
-      })}
       hideHeader
       padding="none"
       size="2xl"
-      className="drawer-panel"
       data-tutorial-id="shops-drawer"
     >
-      <div className="drawer-header">
-        <div className="drawer-header-left">
-          <span className="drawer-header-icon">
-            <ShopIcon size={20} />
-          </span>
-          <div className="drawer-header-info">
-            <div className="drawer-header-identity">
-              <TkPrivate as="h3" className="drawer-header-title" sensitive={shopLabel.sensitive}>
-                {shopLabel.text}
-              </TkPrivate>
-              {shopAlias && shop?.shopName && (
-                <TkPrivate className="drawer-header-shop-name" title={shop.shopName}>
-                  {shop.shopName}
-                </TkPrivate>
-              )}
-            </div>
-            {shop && (
-              <TkBadge tone={getAuthStatusBadgeTone(shop.authStatus)}>
-                {t(`tiktokShops.authStatus_${shop.authStatus}`)}
-              </TkBadge>
-            )}
-          </div>
-        </div>
-        {shop && warehouseMappingAvailable && (
-          <TkTabs
-            className="drawer-tab-bar-header"
-            scrollable
-            data-tutorial-id="shops-drawer-tabs"
-            idPrefix="shop-drawer"
-            label={t("ecommerce.shopDrawer.title", { defaultValue: shop.shopName })}
-            items={[
-              { id: "overview", label: t("ecommerce.shopDrawer.tabs.overview") },
-              { id: "warehouseMapping", label: t("ecommerce.inventory.shopMappings") },
-            ]}
-            value={activeTab}
-            onChange={(value) => onTabChange(value as DrawerTab)}
-          />
-        )}
-        <TkIconButton
-          label={t("common.close")}
-          variant="ghost"
-          data-tutorial-id="shops-drawer-close"
-          onClick={onClose}
-        >
-          <CloseIcon size={18} />
-        </TkIconButton>
-      </div>
+      <TkModalHeader
+        title={<TkPrivate sensitive={shopLabel.sensitive}>{shopLabel.text}</TkPrivate>}
+        description={
+          shopAlias && shop?.shopName ? (
+            <TkPrivate title={shop.shopName}>{shop.shopName}</TkPrivate>
+          ) : undefined
+        }
+        actions={
+          shop ? (
+            <TkBadge tone={getAuthStatusBadgeTone(shop.authStatus)}>
+              {t(`tiktokShops.authStatus_${shop.authStatus}`)}
+            </TkBadge>
+          ) : undefined
+        }
+      />
+
+      {shop && warehouseMappingAvailable && (
+        <TkModalTabs
+          data-tutorial-id="shops-drawer-tabs"
+          idPrefix="shop-drawer"
+          label={t("ecommerce.shopDrawer.title", { defaultValue: shop.shopName })}
+          items={[
+            { id: "overview", label: t("ecommerce.shopDrawer.tabs.overview") },
+            { id: "warehouseMapping", label: t("ecommerce.inventory.shopMappings") },
+          ]}
+          value={activeTab}
+          onChange={(value) => onTabChange(value as DrawerTab)}
+        />
+      )}
 
       {shop && (
-        <div className="drawer-body">
-          {upgradePrompt && (
-            <div className="info-box info-box-blue">{t("ecommerce.upgradeRequired")}</div>
-          )}
-          <div className="shop-workspace-shell">
-            <aside
-              className="shop-workspace-side-menu"
-              data-tutorial-id="shops-drawer-navigation"
-              aria-label={t("ecommerce.shopDrawer.tabs.overview")}
-            >
-              {workspaceSections.map((section) => (
-                <button
-                  key={section.id}
-                  type="button"
-                  className={`shop-workspace-side-menu-item${activeWorkspaceSection === section.id ? " shop-workspace-side-menu-item-active" : ""}`}
-                  onClick={() => handleWorkspaceSectionClick(section.id)}
+        <TkModalBody scroll>
+          <TkFormStack gap="lg">
+            {upgradePrompt && <TkAlert tone="info">{t("ecommerce.upgradeRequired")}</TkAlert>}
+
+            {activeTab === "overview" && (
+              <>
+                <TkSection title={t("ecommerce.shopDrawer.overview.shopInfo")}>
+                  <TkKeyValueList
+                    items={[
+                      {
+                        id: "name",
+                        label: t("ecommerce.table.headers.name"),
+                        value: shop.shopName,
+                        sensitive: true,
+                      },
+                      {
+                        id: "region",
+                        label: t("ecommerce.table.headers.region"),
+                        value: formatShopRegionLabel(shop.region, t),
+                      },
+                      {
+                        id: "platform",
+                        label: t("ecommerce.table.headers.platform"),
+                        value: t(`ecommerce.platform.${shop.platform}`, {
+                          defaultValue: shop.platform,
+                        }),
+                      },
+                      {
+                        id: "auth",
+                        label: t("ecommerce.table.headers.authStatus"),
+                        value: (
+                          <TkBadge tone={getAuthStatusBadgeTone(shop.authStatus)}>
+                            {t(`tiktokShops.authStatus_${shop.authStatus}`)}
+                          </TkBadge>
+                        ),
+                      },
+                    ]}
+                  />
+                </TkSection>
+
+                <TkSection
+                  title={t("ecommerce.shopDrawer.overview.adsReadiness")}
+                  action={
+                    <TkButton size="sm" onClick={navigateToAdsManagement}>
+                      {t("ecommerce.table.manageAds")}
+                    </TkButton>
+                  }
                 >
-                  {section.label}
-                </button>
-              ))}
-            </aside>
-
-            <div className="shop-workspace-main">
-              {/* Tab: Overview */}
-              {activeTab === "overview" && (
-                <div className="shop-detail-section">
-                  <section
-                    id={workspaceSectionId("overview", "shop-info")}
-                    className="shop-workspace-section"
-                  >
-                    <div className="drawer-section-label">
-                      {t("ecommerce.shopDrawer.overview.shopInfo")}
-                    </div>
-                    <div className="shop-info-card">
-                      <div className="shop-info-row">
-                        <span className="shop-info-label">{t("ecommerce.table.headers.name")}</span>
-                        <TkPrivate className="shop-info-value">{shop.shopName}</TkPrivate>
-                      </div>
-                      <div className="shop-info-row">
-                        <span className="shop-info-label">
-                          {t("ecommerce.table.headers.region")}
-                        </span>
-                        <span className="shop-info-value">
-                          {formatShopRegionLabel(shop.region, t)}
-                        </span>
-                      </div>
-                      <div className="shop-info-row">
-                        <span className="shop-info-label">
-                          {t("ecommerce.table.headers.platform")}
-                        </span>
-                        <span className="shop-info-value">
-                          {t(`ecommerce.platform.${shop.platform}`, {
-                            defaultValue: shop.platform,
-                          })}
-                        </span>
-                      </div>
-                      <div className="shop-info-row">
-                        <span className="shop-info-label">
-                          {t("ecommerce.table.headers.authStatus")}
-                        </span>
-                        <TkBadge tone={getAuthStatusBadgeTone(shop.authStatus)}>
-                          {t(`tiktokShops.authStatus_${shop.authStatus}`)}
-                        </TkBadge>
-                      </div>
-                    </div>
-                  </section>
-
-                  <section
-                    id={workspaceSectionId("overview", "ads")}
-                    className="shop-workspace-section"
-                  >
-                    <div className="drawer-section-label">
-                      {t("ecommerce.shopDrawer.overview.adsReadiness")}
-                    </div>
-                    <div className="shop-info-card">
-                      <div className="shop-info-row">
-                        <span className="shop-info-label">
-                          {t("ecommerce.table.headers.adsStatus")}
-                        </span>
-                        <span className="shop-info-value">
-                          {adsReadiness && (
+                  <TkFormStack gap="sm">
+                    <TkKeyValueList
+                      items={[
+                        {
+                          id: "status",
+                          label: t("ecommerce.table.headers.adsStatus"),
+                          value: adsReadiness ? (
                             <TkBadge tone={readinessBadgeTone(adsReadiness.status)}>
                               {t(`ecommerce.shopAdsStatus.${adsReadiness.status}`)}
                             </TkBadge>
-                          )}
-                        </span>
-                      </div>
-                      <div className="shop-info-row shop-ads-accounts-row">
-                        <span className="shop-info-label">
-                          {t("adsManagement.shopColumns.advertiser")}
-                        </span>
-                        <div className="shop-info-value shop-ads-accounts-value">
-                          {shopAdsAccounts.length > ADS_ACCOUNT_COLLAPSE_THRESHOLD && (
-                            <button
-                              type="button"
-                              className="shop-ads-accounts-toggle"
-                              aria-expanded={adsAccountsExpanded}
-                              aria-controls={`shop-ads-accounts-${shop.id}`}
-                              onClick={() => setAdsAccountsExpanded((expanded) => !expanded)}
-                            >
-                              <span className="shop-ads-accounts-count">
-                                {shopAdsAccounts.length}
-                              </span>
-                              <span>
-                                {adsAccountsExpanded
-                                  ? t("chat.collapseMessage")
-                                  : t("chat.expandMessage")}
-                              </span>
-                              <ChevronRightIcon size={14} />
-                            </button>
-                          )}
-                          {shopAdsAccounts.length === 0 ? (
-                            "-"
-                          ) : shopAdsAccounts.length <= ADS_ACCOUNT_COLLAPSE_THRESHOLD ||
-                            adsAccountsExpanded ? (
-                            <div
-                              id={`shop-ads-accounts-${shop.id}`}
-                              className="ads-coverage-account-list shop-ads-account-list"
-                            >
-                              {shopAdsAccounts.map(({ access, advertiser }) => (
-                                <span className="ads-coverage-account" key={access.id}>
-                                  <span>{advertiser?.advertiserName || access.advertiserId}</span>
-                                  <span className="td-muted td-code">{access.advertiserId}</span>
-                                </span>
-                              ))}
-                            </div>
-                          ) : null}
-                        </div>
-                      </div>
-                      <div className="shop-info-row">
-                        <span className="shop-info-label">
-                          {t("adsManagement.shopColumns.gmvMax")}
-                        </span>
-                        <span className="shop-info-value">
-                          {currentGmvMaxAccount ? (
+                          ) : null,
+                        },
+                        {
+                          id: "accounts",
+                          label: t("adsManagement.shopColumns.advertiser"),
+                          span: "full",
+                          value: (
                             <>
-                              <span>
-                                {currentGmvMaxAccount.advertiser?.advertiserName ||
-                                  currentGmvMaxAccount.access.advertiserId}
-                              </span>
-                              <span className="td-code">
+                              {shopAdsAccounts.length > ADS_ACCOUNT_COLLAPSE_THRESHOLD && (
+                                <TkButton
+                                  size="sm"
+                                  variant="ghost"
+                                  aria-expanded={adsAccountsExpanded}
+                                  aria-controls={`shop-ads-accounts-${shop.id}`}
+                                  onClick={() => setAdsAccountsExpanded((expanded) => !expanded)}
+                                >
+                                  {shopAdsAccounts.length}{" "}
+                                  {adsAccountsExpanded
+                                    ? t("chat.collapseMessage")
+                                    : t("chat.expandMessage")}
+                                </TkButton>
+                              )}
+                              {shopAdsAccounts.length === 0 ? (
+                                "-"
+                              ) : shopAdsAccounts.length <= ADS_ACCOUNT_COLLAPSE_THRESHOLD ||
+                                adsAccountsExpanded ? (
+                                <div id={`shop-ads-accounts-${shop.id}`}>
+                                  {shopAdsAccounts.map(({ access, advertiser }) => (
+                                    <div key={access.id}>
+                                      {advertiser?.advertiserName || access.advertiserId}{" "}
+                                      <TkText tone="muted">{access.advertiserId}</TkText>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : null}
+                            </>
+                          ),
+                        },
+                        {
+                          id: "gmvMax",
+                          label: t("adsManagement.shopColumns.gmvMax"),
+                          value: currentGmvMaxAccount ? (
+                            <>
+                              {currentGmvMaxAccount.advertiser?.advertiserName ||
+                                currentGmvMaxAccount.access.advertiserId}{" "}
+                              <TkText tone="muted">
                                 {currentGmvMaxAccount.access.advertiserId}
-                              </span>
+                              </TkText>
                             </>
                           ) : hasGmvMaxAvailableAccount ? (
                             t("adsManagement.currentGmvMaxUnknown")
                           ) : (
                             "-"
-                          )}
-                        </span>
-                      </div>
-                      <div className="shop-info-card-hint">
-                        {adsReadiness && t(`ecommerce.shopAdsStatus.hint_${adsReadiness.status}`)}
-                      </div>
-                      <div className="shop-info-card-actions">
-                        <TkButton size="sm" onClick={navigateToAdsManagement}>
-                          {t("ecommerce.table.manageAds")}
-                        </TkButton>
-                      </div>
-                    </div>
-                  </section>
+                          ),
+                        },
+                      ]}
+                    />
+                    {adsReadiness && (
+                      <TkText as="p" tone="muted" size="supporting" measure>
+                        {t(`ecommerce.shopAdsStatus.hint_${adsReadiness.status}`)}
+                      </TkText>
+                    )}
+                  </TkFormStack>
+                </TkSection>
 
-                  <section
-                    id={workspaceSectionId("overview", "tokens")}
-                    className="shop-workspace-section"
-                  >
-                    <div className="drawer-section-label">
-                      {t("ecommerce.shopDrawer.overview.tokenExpiry")}
-                    </div>
-                    <div className="shop-info-card">
-                      <div className="shop-info-row">
-                        <span className="shop-info-label">
-                          {t("tiktokShops.detail.accessTokenExpiry")}
-                        </span>
-                        <span
-                          className={`shop-info-value${shop.accessTokenExpiresAt && new Date(shop.accessTokenExpiresAt).getTime() < Date.now() ? " shop-info-value-danger" : ""}`}
-                        >
-                          {formatLocalizedDateTime(shop.accessTokenExpiresAt, i18n.language)}
-                        </span>
-                      </div>
-                      <div className="shop-info-row">
-                        <span className="shop-info-label">
-                          {t("tiktokShops.detail.refreshTokenExpiry")}
-                        </span>
-                        <span
-                          className={`shop-info-value${shop.refreshTokenExpiresAt && new Date(shop.refreshTokenExpiresAt).getTime() < Date.now() ? " shop-info-value-danger" : ""}`}
-                        >
-                          {formatLocalizedDateTime(shop.refreshTokenExpiresAt, i18n.language)}
-                        </span>
-                      </div>
-                    </div>
-                  </section>
+                <TkSection title={t("ecommerce.shopDrawer.overview.tokenExpiry")}>
+                  <TkKeyValueList
+                    items={[
+                      {
+                        id: "access",
+                        label: t("tiktokShops.detail.accessTokenExpiry"),
+                        value: tokenExpiry(shop.accessTokenExpiresAt),
+                      },
+                      {
+                        id: "refresh",
+                        label: t("tiktokShops.detail.refreshTokenExpiry"),
+                        value: tokenExpiry(shop.refreshTokenExpiresAt),
+                      },
+                    ]}
+                  />
+                </TkSection>
 
-                  <section
-                    id={workspaceSectionId("overview", "services")}
-                    className="shop-workspace-section"
-                  >
-                    <div className="drawer-section-label">
-                      {t("ecommerce.shopDrawer.overview.services")}
-                    </div>
-                    <div className="shop-info-card">
-                      <div className="shop-info-row">
-                        <span className="shop-info-label">
-                          {t("ecommerce.shopAi.customerService")}
-                        </span>
-                        <span className="shop-info-value">
-                          <ShopAiStateBadge
-                            kind="customerService"
-                            enabled={shop.services?.customerService?.enabled ?? false}
-                          />
-                        </span>
-                      </div>
-                      <div className="shop-info-card-hint">
-                        {t("ecommerce.shopAi.customerServiceHint")}
-                        {(!customerServiceEntitlement?.allowed ||
-                          isAccountServiceEntitlement(customerServiceEntitlement)) && (
-                          <CustomerServiceBillingCta
-                            shopId={shop.id}
-                            shopName={shopLabel.text}
-                            shopNameSensitive={shopLabel.sensitive}
-                            entitlement={customerServiceEntitlement}
-                            variant="inline"
-                          />
-                        )}
-                      </div>
-                    </div>
+                <TkSection title={t("ecommerce.shopDrawer.overview.services")}>
+                  <TkKeyValueList
+                    columns="single"
+                    items={[
+                      {
+                        id: "customerService",
+                        label: t("ecommerce.shopAi.customerService"),
+                        value: (
+                          <>
+                            <ShopAiStateBadge
+                              kind="customerService"
+                              enabled={shop.services?.customerService?.enabled ?? false}
+                            />
+                            <TkText as="p" tone="muted" size="supporting" measure>
+                              {t("ecommerce.shopAi.customerServiceHint")}
+                            </TkText>
+                            {(!customerServiceEntitlement?.allowed ||
+                              isAccountServiceEntitlement(customerServiceEntitlement)) && (
+                              <CustomerServiceBillingCta
+                                shopId={shop.id}
+                                shopName={shopLabel.text}
+                                shopNameSensitive={shopLabel.sensitive}
+                                entitlement={customerServiceEntitlement}
+                                variant="inline"
+                              />
+                            )}
+                          </>
+                        ),
+                      },
+                      {
+                        id: "affiliate",
+                        label: t("ecommerce.shopAi.affiliate"),
+                        value: (
+                          <>
+                            <ShopAiStateBadge
+                              kind="affiliate"
+                              enabled={shop.services?.affiliateService?.enabled ?? false}
+                            />
+                            <TkText as="p" tone="muted" size="supporting" measure>
+                              {t("ecommerce.shopAi.affiliateHint")}
+                            </TkText>
+                          </>
+                        ),
+                      },
+                    ]}
+                  />
+                </TkSection>
+              </>
+            )}
 
-                    <div className="shop-info-card">
-                      <div className="shop-info-row">
-                        <span className="shop-info-label">{t("ecommerce.shopAi.affiliate")}</span>
-                        <span className="shop-info-value">
-                          <ShopAiStateBadge
-                            kind="affiliate"
-                            enabled={shop.services?.affiliateService?.enabled ?? false}
-                          />
-                        </span>
-                      </div>
-                      <div className="shop-info-card-hint">
-                        {t("ecommerce.shopAi.affiliateHint")}
-                      </div>
-                    </div>
-                  </section>
-                </div>
-              )}
-
-              {activeTab === "warehouseMapping" && warehouseMappingAvailable && (
-                <InventoryManagementTab shop={shop} />
-              )}
-            </div>
-          </div>
-        </div>
+            {activeTab === "warehouseMapping" && warehouseMappingAvailable && (
+              <InventoryManagementTab shop={shop} />
+            )}
+          </TkFormStack>
+        </TkModalBody>
       )}
     </TkModal>
   );

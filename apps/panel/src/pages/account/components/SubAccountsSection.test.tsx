@@ -97,15 +97,28 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 
+/** The sub-account row whose meta line (or name) holds this email, or null when it is not shown. */
+function queryMemberRow(email: string): HTMLElement | null {
+  return (
+    Array.from(
+      document.querySelectorAll<HTMLElement>(
+        '[data-tutorial-id="account-members"] .tk-v1-item-list-row',
+      ),
+    ).find((row) => row.textContent?.includes(email)) ?? null
+  );
+}
+
 function memberRow(email: string): HTMLElement {
-  return screen.getAllByText(email)[0]!.closest(".acct-item") as HTMLElement;
+  const row = queryMemberRow(email);
+  if (!row) throw new Error(`No sub-account row for ${email}`);
+  return row;
 }
 
 function roleRow(name: string): HTMLElement {
   return screen
     .getAllByText(name)
-    .map((element) => element.closest(".acct-item"))
-    .find((row) => row?.closest(".acct-role-panel")) as HTMLElement;
+    .map((element) => element.closest('[data-tutorial-id="account-roles"] .tk-v1-item-list-row'))
+    .find(Boolean) as HTMLElement;
 }
 
 describe("SubAccountFormModal", () => {
@@ -142,9 +155,9 @@ describe("SubAccountsSection", () => {
   it("starts with five accounts and progressively reveals five more until exhausted", () => {
     manyMembers(12);
     render(<SubAccountsSection />);
-    const rows = () => document.querySelectorAll(".acct-section-body > .acct-item-list > .acct-item");
+    const rows = () => document.querySelectorAll('[data-tutorial-id="account-members"] .tk-v1-item-list-row');
     expect(rows()).toHaveLength(5);
-    expect(screen.queryByText("bd5@example.com")).toBeNull();
+    expect(queryMemberRow("bd5@example.com")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
     expect(rows()).toHaveLength(10);
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
@@ -159,20 +172,20 @@ describe("SubAccountsSection", () => {
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
     fireEvent.change(search, { target: { value: "bd11@" } });
     expect(memberRow("bd11@example.com")).toBeTruthy();
-    expect(document.querySelectorAll(".acct-section-body > .acct-item-list > .acct-item")).toHaveLength(1);
+    expect(document.querySelectorAll('[data-tutorial-id="account-members"] .tk-v1-item-list-row')).toHaveLength(1);
     expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
     fireEvent.change(search, { target: { value: "BD" } });
-    expect(document.querySelectorAll(".acct-section-body > .acct-item-list > .acct-item")).toHaveLength(5);
+    expect(document.querySelectorAll('[data-tutorial-id="account-members"] .tk-v1-item-list-row')).toHaveLength(5);
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
-    expect(document.querySelectorAll(".acct-section-body > .acct-item-list > .acct-item")).toHaveLength(10);
+    expect(document.querySelectorAll('[data-tutorial-id="account-members"] .tk-v1-item-list-row')).toHaveLength(10);
     fireEvent.change(search, { target: { value: "" } });
-    expect(document.querySelectorAll(".acct-section-body > .acct-item-list > .acct-item")).toHaveLength(5);
+    expect(document.querySelectorAll('[data-tutorial-id="account-members"] .tk-v1-item-list-row')).toHaveLength(5);
   });
 
   it("does not show an expansion button when there are at most five accounts", () => {
     manyMembers(5);
     render(<SubAccountsSection />);
-    expect(document.querySelectorAll(".acct-section-body > .acct-item-list > .acct-item")).toHaveLength(5);
+    expect(document.querySelectorAll('[data-tutorial-id="account-members"] .tk-v1-item-list-row')).toHaveLength(5);
     expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
   });
 
@@ -184,7 +197,7 @@ describe("SubAccountsSection", () => {
         target: { value: query },
       });
       expect(memberRow("maria@example.com")).toBeTruthy();
-      expect(screen.queryByText("ops@example.com")).toBeNull();
+      expect(queryMemberRow("ops@example.com")).toBeNull();
       // Role management is independent of the member search.
       expect(roleRow("Ops")).toBeTruthy();
       expect(within(memberRow("maria@example.com")).getByRole("button", {
@@ -199,7 +212,7 @@ describe("SubAccountsSection", () => {
     fireEvent.change(search, { target: { value: "not-a-member" } });
     expect(screen.getByRole("status").textContent).toBe(i18n.t("subAccounts.noMatchingMembers"));
     expect(screen.queryByText(i18n.t("subAccounts.noMembers"))).toBeNull();
-    expect(screen.queryByText("maria@example.com")).toBeNull();
+    expect(queryMemberRow("maria@example.com")).toBeNull();
     fireEvent.change(search, { target: { value: "" } });
     expect(memberRow("maria@example.com")).toBeTruthy();
     expect(memberRow("ops@example.com")).toBeTruthy();
@@ -280,9 +293,9 @@ describe("SubAccountsSection", () => {
     expect(within(supervisorRole).getByText(/cannot be edited or deleted/)).toBeTruthy();
 
     fireEvent.click(within(roleRow("Ops")).getByRole("button", { name: "Edit" }));
-    const scopeLabels = Array.from(
-      document.querySelectorAll(".acct-role-scope-grid .form-checkbox-label"),
-    ).map((label) => label.textContent);
+    const scopeLabels = within(screen.getByRole("dialog"))
+      .getAllByRole("checkbox")
+      .map((box) => box.closest("label")!.textContent);
     expect(scopeLabels).toContain("Creators");
     expect(scopeLabels).not.toContain("Creators · Workbench");
   });

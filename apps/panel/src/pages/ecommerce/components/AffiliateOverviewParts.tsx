@@ -1,70 +1,69 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { TkButton } from "../../../components/design-system/index.js";
+import {
+  TkAlert,
+  TkButton,
+  TkEmptyState,
+  TkLoadingState,
+  TkMetric,
+  TkPanel,
+  TkPanelBody,
+  TkPanelHeader,
+  TkSection,
+  TkTableFrame,
+} from "../../../components/design-system/index.js";
 
-export type AffiliateMetricTone = "default" | "warning" | "muted" | "projection";
-
-/** One number in a section's metric strip. No period comparison exists on this page. */
+/**
+ * One number in a section's stat grid. No period comparison exists on this page.
+ *
+ * `basis` is what the figure was computed over — shop count and coverage start.
+ * Server-side figures span the whole window and the whole selected scope, and
+ * the boundary layer only changes what is PLOTTED. A rate shown next to a
+ * truncated chart would otherwise read as if it shared the chart's basis, so
+ * it stays a line of the card, after the hint.
+ */
 export function AffiliateMetric({
   label,
   value,
   hint,
   basis,
-  tone = "default",
 }: {
   label: string;
   value: string;
   hint?: string;
-  /**
-   * What the figure was computed over — shop count and coverage start.
-   *
-   * Server-side figures span the whole window and the whole selected scope, and
-   * the boundary layer only changes what is PLOTTED. A rate shown next to a
-   * truncated chart would otherwise read as if it shared the chart's basis.
-   */
   basis?: string;
-  tone?: AffiliateMetricTone;
+}) {
+  const note = [hint, basis].filter(Boolean).join(" ");
+  return <TkMetric label={label} value={value} note={note || undefined} />;
+}
+
+/**
+ * A numbered Overview section. Every section states its own cohort time axis
+ * as its description, because the three axes are not interchangeable and a
+ * reader who assumes one axis for all three will misread two of them.
+ */
+export function AffiliateSection({
+  title,
+  axis,
+  children,
+  ...props
+}: {
+  title: string;
+  axis: string;
+  children: ReactNode;
+  "data-tutorial-id"?: string;
 }) {
   return (
-    <div className="affiliate-metric" data-tone={tone}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-      {hint ? <small>{hint}</small> : null}
-      {basis ? <small className="affiliate-metric-basis">{basis}</small> : null}
-    </div>
+    <TkSection headingLevel={2} title={title} description={axis} {...props}>
+      <div className="affiliate-section-stack">{children}</div>
+    </TkSection>
   );
 }
 
 /**
- * The header of a numbered Overview section. Every section states its own
- * cohort time axis here, because the three axes are not interchangeable and a
- * reader who assumes one axis for all three will misread two of them.
+ * A chart in a card of its own: the title and the reading note in the header,
+ * then the plot and an optional coverage strip.
  */
-export function AffiliateSectionHeader({
-  index,
-  title,
-  axis,
-}: {
-  index: string;
-  title: string;
-  axis: string;
-}) {
-  return (
-    <header className="affiliate-section-header">
-      <div className="affiliate-section-heading">
-        <b className="affiliate-section-index" aria-hidden="true">
-          {index}
-        </b>
-        <div>
-          <h2>{title}</h2>
-          <p className="affiliate-section-axis">{axis}</p>
-        </div>
-      </div>
-    </header>
-  );
-}
-
-/** A chart with its own title, an optional coverage strip, and a reading note. */
 export function AffiliateChartCard({
   title,
   note,
@@ -85,14 +84,66 @@ export function AffiliateChartCard({
   children: ReactNode;
 }) {
   return (
-    <article className="affiliate-chart-card">
-      <h3>{title}</h3>
-      <div className={height === "tall" ? "affiliate-chart-large" : "affiliate-chart-medium"}>
-        {children}
-      </div>
-      {band}
-      {note ? <p className="affiliate-chart-note">{note}</p> : null}
-    </article>
+    <TkPanel as="article" padding="none" className="affiliate-chart-card">
+      <TkPanelHeader headingLevel={4} title={title} description={note} />
+      <TkPanelBody>
+        <div className={height === "tall" ? "affiliate-chart-large" : "affiliate-chart-medium"}>
+          {children}
+        </div>
+        {band}
+      </TkPanelBody>
+    </TkPanel>
+  );
+}
+
+/**
+ * The decision-origin matrix of a section: one row per figure, one column per
+ * origin. The columns follow the origins the producer sent, so the header and
+ * every row take them from the same list.
+ */
+export function AffiliateOriginTable({
+  title,
+  description,
+  originLabels,
+  rows,
+  metricHeader,
+}: {
+  title: string;
+  description: string;
+  originLabels: string[];
+  rows: Array<{ key: string; label: string; cells: string[] }>;
+  metricHeader: string;
+}) {
+  return (
+    <TkPanel as="section" padding="none">
+      <TkPanelHeader headingLevel={4} title={title} description={description} />
+      <TkTableFrame variant="embedded">
+        <table aria-label={title}>
+          <thead>
+            <tr>
+              <th scope="col">{metricHeader}</th>
+              {originLabels.map((label) => (
+                <th key={label} scope="col" className="tk-v1-table-cell-numeric">
+                  {label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.key}>
+                <th scope="row">{row.label}</th>
+                {row.cells.map((cell, index) => (
+                  <td key={originLabels[index]} className="tk-v1-table-cell-numeric">
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TkTableFrame>
+    </TkPanel>
   );
 }
 
@@ -113,32 +164,34 @@ export function AffiliateSectionState({
 
   if (error) {
     return (
-      <div className="affiliate-section-unavailable is-error">
-        <strong>{t("ecommerce.affiliateAnalytics.sectionErrorTitle")}</strong>
-        <p>{error.message}</p>
-        <TkButton variant="secondary" type="button" onClick={onRetry}>
-          {t("ecommerce.affiliateAnalytics.retry")}
-        </TkButton>
-      </div>
+      <TkAlert
+        tone="danger"
+        title={t("ecommerce.affiliateAnalytics.sectionErrorTitle")}
+        actions={
+          <TkButton size="sm" onClick={onRetry}>
+            {t("ecommerce.affiliateAnalytics.retry")}
+          </TkButton>
+        }
+      >
+        {error.message}
+      </TkAlert>
     );
   }
 
   if (loading) {
     return (
-      <div
-        className="affiliate-section-loading"
-        aria-label={t("ecommerce.affiliateAnalytics.loading")}
-      >
-        <i />
-        <i />
-      </div>
+      <TkPanel>
+        <TkLoadingState size="inline" label={t("ecommerce.affiliateAnalytics.loading")} />
+      </TkPanel>
     );
   }
 
   return (
-    <div className="affiliate-section-unavailable">
-      <strong>{t("ecommerce.affiliateAnalytics.sectionUnavailableTitle")}</strong>
-      <p>{t("ecommerce.affiliateAnalytics.sectionUnavailableBody")}</p>
-    </div>
+    <TkPanel>
+      <TkEmptyState
+        title={t("ecommerce.affiliateAnalytics.sectionUnavailableTitle")}
+        description={t("ecommerce.affiliateAnalytics.sectionUnavailableBody")}
+      />
+    </TkPanel>
   );
 }

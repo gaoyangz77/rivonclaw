@@ -2,7 +2,6 @@
    The page keeps optical depth through edge light and compact elevation, while
    removing the decorative hero treatment and oversized soft geometry. */
 .tk-v1-workbench {
-  --affiliate-shell-gap: var(--tk-v1-space-3);
   --affiliate-panel-radius: var(--tk-v1-radius-4);
   color: var(--tk-v1-fg-default);
   font-family: var(--tk-v1-font-sans);
@@ -12,34 +11,10 @@
   display: none;
 }
 
-/* The page header is TkPageHeader's (README 6.0, 6.15): this page sets none of its geometry. */
-.affiliate-page-shell.tk-v1-workbench .affiliate-workbench-panel {
-  overflow: hidden;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-surface);
-  box-shadow: none;
-}
-
-.affiliate-page-shell.tk-v1-workbench .affiliate-workbench-panel-head {
-  align-items: flex-end;
-  gap: var(--tk-v1-space-4);
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-subtle);
-}
-
-/* The AI-work filters take the row; the refresh action trails them. Each filter is as wide as what
-   it holds (TkChoiceSelect / TkField width), and the band wraps on narrow windows. */
-.tk-v1-workbench .affiliate-agent-workspace-filters {
-  flex: 1 1 auto;
-}
-
 .tk-v1-workbench .tk-v1-field {
   gap: 5px;
 }
 
-.tk-v1-workbench .affiliate-attention-search-field .tk-v1-input-shell,
 .tk-v1-workbench .custom-select.tk-v1-choice-select-control .custom-select-trigger {
   height: var(--tk-v1-control-default);
   min-height: var(--tk-v1-control-default);
@@ -52,10 +27,6 @@
 .tk-v1-workbench .affiliate-agent-workspace-controls > .tk-v1-button svg {
   width: 14px;
   height: 14px;
-}
-
-.tk-v1-workbench .affiliate-attention-active-list {
-  min-height: 180px;
 }
 
 .tk-v1-workbench .affiliate-agent-work-table-shell {
@@ -104,30 +75,7 @@
   font-size: 13px;
 }
 
-.tk-v1-workbench
-  .affiliate-agent-work-table
-  :is(
-    .affiliate-agent-work-table-time time strong,
-    .affiliate-agent-work-table-shop strong,
-    .affiliate-agent-work-table-creator-copy strong,
-    .affiliate-agent-work-creator-metric-grid strong
-  ) {
-  color: var(--tk-v1-fg-default);
-}
-
-.tk-v1-workbench
-  .affiliate-agent-work-table
-  :is(
-    .affiliate-agent-work-table-time time span,
-    .affiliate-agent-work-table-shop span,
-    .affiliate-agent-work-table-creator-copy small,
-    .affiliate-agent-work-creator-metric-grid small
-  ) {
-  color: var(--tk-v1-fg-muted);
-}
-
-.tk-v1-workbench .affiliate-agent-work-table-time time,
-.tk-v1-workbench .affiliate-agent-work-creator-metric-grid strong {
+.tk-v1-workbench .affiliate-agent-work-table-time time {
   font-family: var(--tk-v1-font-mono);
   font-variant-numeric: tabular-nums;
 }
@@ -151,10 +99,6 @@
   box-shadow: var(--tk-v1-focus);
 }
 
-.tk-v1-workbench .affiliate-agent-work-creator-metric-grid > span {
-  border-left-color: var(--tk-v1-border-subtle);
-}
-
 .tk-v1-workbench .affiliate-agent-work-table-type > span,
 .tk-v1-workbench .affiliate-agent-work-table-action {
   min-height: 22px;
@@ -172,90 +116,10 @@
   letter-spacing: 0.02em;
 }
 
-.tk-v1-workbench .affiliate-workbench-entity-table-frame {
-  background: transparent;
-}
-
 /* Keep scrolling inside the table on narrow windows, never at page level. */
 .tk-v1-workbench .affiliate-workbench-entity-section {
   min-width: 0;
   max-width: 100%;
-}
-
-.tk-v1-workbench .affiliate-workbench-entity-table {
-  min-width: 1000px;
-  table-layout: fixed;
-}
-
-/* Fixed widths for the short columns; the Creator, product and performance columns share the rest,
-   so a wide window gives the names room instead of spreading four numbers apart. */
-.tk-v1-workbench
-  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
-  .affiliate-workbench-col-time {
-  /* Room for the header label and its info tip on one line. */
-  width: 108px;
-}
-
-.tk-v1-workbench
-  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
-  .affiliate-workbench-col-tags {
-  /* Room for the sample rung pill ("agreed to send a sample") without clipping it. */
-  width: 124px;
-}
-
-.tk-v1-workbench
-  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
-  .affiliate-workbench-col-shop {
-  /* A shop name of one or two words ("Brightloom US") without an ellipsis. */
-  width: 112px;
-}
-
-.tk-v1-workbench .affiliate-workbench-table-samples-open .affiliate-workbench-col-support {
-  width: 88px;
-}
-
-.tk-v1-workbench .affiliate-workbench-table-samples-open .affiliate-workbench-col-status {
-  width: 136px;
-}
-
-.tk-v1-workbench .affiliate-workbench-table-samples-open .affiliate-workbench-col-action {
-  width: 64px;
-}
-
-.tk-v1-workbench .affiliate-workbench-table-samples-rejected .affiliate-workbench-col-support {
-  width: 104px;
-}
-
-.tk-v1-workbench .affiliate-workbench-table-samples-rejected .affiliate-workbench-col-status {
-  width: 104px;
-}
-
-.tk-v1-workbench .affiliate-workbench-table-samples-rejected .affiliate-workbench-col-action {
-  width: 104px;
-}
-
-.tk-v1-workbench .affiliate-workbench-table-messages .affiliate-workbench-col-time {
-  width: 100px;
-}
-
-.tk-v1-workbench .affiliate-workbench-table-messages .affiliate-workbench-col-tags {
-  width: 124px;
-}
-
-.tk-v1-workbench .affiliate-workbench-table-messages .affiliate-workbench-col-support {
-  width: 140px;
-}
-
-.tk-v1-workbench .affiliate-workbench-table-messages .affiliate-workbench-col-status {
-  width: 160px;
-}
-
-.tk-v1-workbench .affiliate-workbench-table-messages .affiliate-workbench-col-action {
-  width: 36px;
-}
-
-.tk-v1-workbench .affiliate-workbench-entity-table th {
-  padding-inline: var(--tk-v1-space-2);
 }
 
 .tk-v1-workbench .affiliate-workbench-entity-table-row {
@@ -285,31 +149,9 @@
   font-size: var(--tk-v1-type-supporting);
 }
 
-.tk-v1-workbench .affiliate-escalation-queue {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-}
-
-.tk-v1-workbench .affiliate-escalation-table-shell {
-  background: transparent;
-}
-
 .tk-v1-workbench .affiliate-escalation-table {
   min-width: 980px;
   table-layout: fixed;
-}
-
-.tk-v1-workbench .affiliate-escalation-col-creator {
-  width: 220px;
-}
-
-.tk-v1-workbench .affiliate-escalation-col-waiting {
-  width: 280px;
-}
-
-.tk-v1-workbench .affiliate-escalation-col-status {
-  width: 190px;
 }
 
 .tk-v1-workbench .affiliate-escalation-table-row {
@@ -352,20 +194,6 @@
   gap: 2px;
 }
 
-.tk-v1-workbench
-  :is(
-    .affiliate-escalation-table-creator strong,
-    .affiliate-escalation-table-creator small,
-    .affiliate-escalation-table-request strong,
-    .affiliate-escalation-table-request span,
-    .affiliate-escalation-table-request small,
-    .affiliate-escalation-table-waiting time
-  ) {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .tk-v1-workbench .affiliate-escalation-table-creator strong,
 .tk-v1-workbench .affiliate-escalation-table-request strong {
   color: var(--tk-v1-fg-default);
@@ -375,20 +203,13 @@
 
 .tk-v1-workbench .affiliate-escalation-table-creator small,
 .tk-v1-workbench .affiliate-escalation-table-request span,
-.tk-v1-workbench .affiliate-escalation-table-request small,
-.tk-v1-workbench .affiliate-escalation-table-waiting time {
+.tk-v1-workbench .affiliate-escalation-table-request small {
   color: var(--tk-v1-fg-muted);
   font-size: var(--tk-v1-type-supporting);
 }
 
 .tk-v1-workbench .affiliate-escalation-table-request span {
   color: var(--tk-v1-fg-secondary);
-}
-
-.tk-v1-workbench .affiliate-escalation-table-waiting time {
-  display: block;
-  font-family: var(--tk-v1-font-mono);
-  font-variant-numeric: tabular-nums;
 }
 
 .tk-v1-workbench .affiliate-escalation-table-status {
@@ -413,7 +234,6 @@
   font-size: var(--tk-v1-type-micro);
 }
 
-.tk-v1-workbench .affiliate-escalation-pagination,
 .tk-v1-workbench .affiliate-proposal-pagination {
   display: flex;
   align-items: center;
@@ -422,56 +242,10 @@
   text-align: left;
 }
 
-.tk-v1-workbench .affiliate-escalation-pagination-summary,
-.tk-v1-workbench .affiliate-escalation-pagination > div,
-.tk-v1-workbench .affiliate-proposal-pagination-summary,
-.tk-v1-workbench .affiliate-proposal-pagination-controls {
-  display: flex;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-}
-
-.tk-v1-workbench .affiliate-escalation-pagination-summary strong,
-.tk-v1-workbench .affiliate-proposal-pagination-summary strong {
-  color: var(--tk-v1-fg-secondary);
-  font-weight: 600;
-}
-
-.tk-v1-workbench .affiliate-escalation-pagination-summary span,
-.tk-v1-workbench .affiliate-proposal-pagination-summary span {
-  color: var(--tk-v1-fg-muted);
-}
-
-/* The page-size field sits inline in the footer: label beside the select, not above it. */
-.tk-v1-workbench .affiliate-proposal-page-size-select {
-  grid-auto-flow: column;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-  margin-right: var(--tk-v1-space-2);
-}
-
-.tk-v1-workbench .affiliate-proposal-page-size-select .tk-v1-label {
-  color: var(--tk-v1-fg-muted);
-  white-space: nowrap;
-}
-
-@media (max-width: 900px) {
-  .affiliate-page-shell.tk-v1-workbench .affiliate-workbench-panel-head {
-    align-items: stretch;
-  }
-}
-
 @media (max-width: 620px) {
-  .tk-v1-workbench .affiliate-escalation-pagination,
-  .tk-v1-workbench .affiliate-escalation-pagination-summary,
-  .tk-v1-workbench .affiliate-proposal-pagination,
-  .tk-v1-workbench .affiliate-proposal-pagination-summary {
+  .tk-v1-workbench .affiliate-proposal-pagination {
     align-items: stretch;
     flex-direction: column;
-  }
-
-  .tk-v1-workbench .affiliate-proposal-pagination-controls {
-    flex-wrap: wrap;
   }
 }
 
@@ -542,67 +316,4 @@
 /* Escalation detail modal: TkModalHeader owns the header; one body region owns scroll. */
 .affiliate-escalation-detail-modal {
   max-width: 760px;
-}
-
-.affiliate-escalation-modal-body {
-  display: grid;
-  gap: var(--tk-v1-space-5);
-  max-height: min(72vh, 720px);
-  padding: var(--tk-v1-space-6);
-  overflow: auto;
-}
-
-.affiliate-escalation-block {
-  display: grid;
-  gap: var(--tk-v1-space-2);
-}
-
-.affiliate-escalation-block-label {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.affiliate-escalation-block > p,
-.affiliate-escalation-block > pre {
-  margin: 0;
-  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-default);
-  font: inherit;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.affiliate-escalation-block-question > p {
-  border-left: 3px solid var(--tk-v1-accent);
-  font-weight: 600;
-}
-
-.affiliate-escalation-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-}
-
-.affiliate-escalation-form {
-  display: grid;
-  gap: var(--tk-v1-space-4);
-  padding: var(--tk-v1-space-4);
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-3);
-}
-
-.affiliate-escalation-actions {
-  justify-content: flex-end;
-}
-
-/* The platform collaborations tab's controls sit on their own row above the list, at the right as
-   they did in the page header they replace. */
-.affiliate-page-shell .affiliate-platform-collaborations-controls {
-  justify-content: flex-end;
-  align-self: flex-end;
 }

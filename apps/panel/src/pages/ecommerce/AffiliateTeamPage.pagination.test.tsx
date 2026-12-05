@@ -201,9 +201,9 @@ function renderRoster({
   return pageRequests;
 }
 
-const next = () => screen.getByRole("button", { name: i18n.t("ecommerce.affiliateTeam.nextPage") });
+const next = () => screen.getByRole("button", { name: i18n.t("patternParts.pagination.next") });
 const previous = () =>
-  screen.getByRole("button", { name: i18n.t("ecommerce.affiliateTeam.previousPage") });
+  screen.getByRole("button", { name: i18n.t("patternParts.pagination.previous") });
 
 describe("BD roster pagination", () => {
   it("loads the uncached second page without resetting and returns to the cached first page", async () => {
@@ -214,7 +214,9 @@ describe("BD roster pagination", () => {
     fireEvent.click(next());
     await screen.findByText("BD 26");
     expect(screen.queryByText("BD 01")).toBeNull();
-    expect(screen.getByText("2 / 2")).toBeTruthy();
+    expect(
+      screen.getByText(i18n.t("patternParts.pagination.range", { from: 26, to: 35, total: 35 })),
+    ).toBeTruthy();
     expect(next()).toHaveProperty("disabled", true);
     expect(previous()).toHaveProperty("disabled", false);
     fireEvent.click(previous());
@@ -246,7 +248,9 @@ describe("BD roster pagination", () => {
     await waitFor(() => expect(previous()).toHaveProperty("disabled", true));
     await screen.findByText("BD 01");
     await waitFor(() => expect(requests).toEqual([0, 25, 25, 0]));
-    expect(screen.getByText("1 / 1")).toBeTruthy();
+    expect(
+      screen.getByText(i18n.t("patternParts.pagination.range", { from: 1, to: 20, total: 20 })),
+    ).toBeTruthy();
   });
 });
 

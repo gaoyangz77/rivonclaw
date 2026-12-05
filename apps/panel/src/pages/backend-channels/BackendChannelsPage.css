@@ -1,59 +1,6 @@
-/* Backend channels page. Panels, buttons, fields and dialogs come from the Design System; this file
-   only lays out the account cards and contact rows. */
-
-.backend-channels-stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-4);
-}
-
-.backend-channels-account {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-4);
-}
-
-.backend-channels-account-head,
-.backend-channels-peer {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--tk-v1-space-3);
-  flex-wrap: wrap;
-}
-
-.backend-channels-account-copy,
-.backend-channels-peer-copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-1);
-  min-width: 0;
-}
-
-.backend-channels-account-actions,
-.backend-channels-peer-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-  flex-wrap: wrap;
-}
-
-.backend-channels-meta {
-  color: var(--color-text-secondary);
-}
-
-.backend-channels-preview {
-  overflow-wrap: anywhere;
-}
-
-.backend-channels-contacts ul {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
+/* Backend channels page. Panels, account and contact lists, facts, dialogs and fields come from the
+   Design System; this file only lays out the Feishu setup steps and the WeChat QR code in the
+   connect dialogs. */
 
 .backend-channels-setup ul {
   margin: var(--tk-v1-space-1) 0 0;
@@ -71,18 +18,4 @@
 .backend-channels-qr img {
   border-radius: var(--tk-v1-radius-4);
   background: var(--color-bg);
-}
-
-.backend-channels-name {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-  flex-wrap: wrap;
-}
-
-.backend-channels-name-form {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--tk-v1-space-2);
-  flex-wrap: wrap;
 }

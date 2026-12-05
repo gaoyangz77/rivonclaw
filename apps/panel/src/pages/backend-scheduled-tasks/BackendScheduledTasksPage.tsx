@@ -10,6 +10,8 @@ import {
   TkPageFrame,
   TkPageHeader,
   TkPanel,
+  TkPanelBody,
+  TkText,
 } from "../../components/design-system/index.js";
 import {
   ScheduledTasksProvider,
@@ -50,11 +52,13 @@ export const BackendScheduledTasksPageView = observer(function BackendScheduledT
     body = <TkLoadingState label={t("common.loading")} />;
   } else if (status === "disabled") {
     body = (
-      <TkPanel as="section">
-        <TkEmptyState
-          title={t(`${PREFIX}.disabled.title`)}
-          description={t(`${PREFIX}.disabled.description`)}
-        />
+      <TkPanel as="section" padding="none">
+        <TkPanelBody>
+          <TkEmptyState
+            title={t(`${PREFIX}.disabled.title`)}
+            description={t(`${PREFIX}.disabled.description`)}
+          />
+        </TkPanelBody>
       </TkPanel>
     );
   } else if (status === "failed") {
@@ -73,16 +77,18 @@ export const BackendScheduledTasksPageView = observer(function BackendScheduledT
     );
   } else if (count === 0) {
     body = (
-      <TkPanel as="section">
-        <TkEmptyState
-          title={t(`${PREFIX}.empty.title`)}
-          description={t(`${PREFIX}.empty.description`)}
-          action={
-            <TkButton variant="primary" onClick={() => setForm({ kind: "create" })}>
-              {t(`${PREFIX}.add`)}
-            </TkButton>
-          }
-        />
+      <TkPanel as="section" padding="none">
+        <TkPanelBody>
+          <TkEmptyState
+            title={t(`${PREFIX}.empty.title`)}
+            description={t(`${PREFIX}.empty.description`)}
+            action={
+              <TkButton variant="primary" onClick={() => setForm({ kind: "create" })}>
+                {t(`${PREFIX}.add`)}
+              </TkButton>
+            }
+          />
+        </TkPanelBody>
       </TkPanel>
     );
   } else {
@@ -99,7 +105,9 @@ export const BackendScheduledTasksPageView = observer(function BackendScheduledT
         actions={
           status === "ready" ? (
             <>
-              <span className="bst-count">{t(`${PREFIX}.taskCount`, { count })}</span>
+              <TkText tone="muted" size="supporting">
+                {t(`${PREFIX}.taskCount`, { count })}
+              </TkText>
               <TkButton variant="primary" onClick={() => setForm({ kind: "create" })}>
                 {t(`${PREFIX}.add`)}
               </TkButton>

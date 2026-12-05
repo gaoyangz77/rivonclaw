@@ -6,15 +6,19 @@ import {
   TkAlert,
   TkBadge,
   TkButton,
+  TkCluster,
   TkConfirmDialog as ConfirmDialog,
+  TkEmptyState,
+  TkLoadingState,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
   TkPrivate,
+  TkTableFrame,
+  TkText,
 } from "../../../components/design-system/index.js";
 import { usePlanFeature } from "../../../components/billing/usePlanAccess.js";
 import { PlanFeatureNotice, PlanRefusalAlert, isPlanRefusal } from "../../../components/billing/PlanNotices.js";
-import { LoadingSpinner } from "../../../components/LoadingSpinner.js";
 import { useToast } from "../../../components/Toast.js";
 import { formatLocalizedDate } from "../../../lib/format-datetime.js";
 import { UserPlusIcon } from "../../../components/icons.js";
@@ -164,7 +168,7 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
         {team.error.message}
       </TkAlert>
     ) : (
-      <LoadingSpinner variant="inline" />
+      <TkLoadingState label={t("common.loading")} />
     );
   }
 
@@ -234,16 +238,17 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
             </TkButton>
           }
         />
-        <TkPanelBody>
-          {liveAdmins.length === 0 ? (
-            <p className="affiliate-team-structure-empty">
-              {t("ecommerce.affiliateTeam.regionAdminsEmpty")}
-            </p>
-          ) : (
-            <ul className="affiliate-team-structure-list">
-              {liveAdmins.map((admin) => (
-                <li className="affiliate-team-structure-node" key={admin.id}>
+        {liveAdmins.length === 0 ? (
+          <TkPanelBody>
+            <TkEmptyState title={t("ecommerce.affiliateTeam.regionAdminsEmpty")} />
+          </TkPanelBody>
+        ) : (
+          <TkTableFrame variant="embedded">
+            <table>
+              <tbody>
+                {liveAdmins.map((admin) => (
                   <RegionAdminRow
+                    key={admin.id}
                     admin={admin}
                     structure={structure}
                     locked={locked}
@@ -256,11 +261,11 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
                       })
                     }
                   />
-                </li>
-              ))}
-            </ul>
-          )}
-        </TkPanelBody>
+                ))}
+              </tbody>
+            </table>
+          </TkTableFrame>
+        )}
       </TkPanel>
 
       {archivedCount > 0 && (
@@ -348,40 +353,52 @@ function RegionAdminRow({
     (candidate) => candidate.userId === admin.memberUserId,
   );
   return (
-    <div className="affiliate-team-structure-row is-region-admin">
-      <div className="affiliate-team-structure-identity">
+    <tr>
+      <td className="tk-v1-table-cell-shrink">
         <TkBadge tone="accent">{t("ecommerce.affiliateTeam.regionAdminRole")}</TkBadge>
-        <div className="affiliate-team-structure-name">
-          <strong>
-            <TkPrivate>{admin.displayName}</TkPrivate>
-          </strong>
-          {member && (
-            <small>
+      </td>
+      <td>
+        <strong>
+          <TkPrivate>{admin.displayName}</TkPrivate>
+        </strong>
+        {member && (
+          <>
+            <br />
+            <TkText tone="muted" size="supporting">
               <TkPrivate>{memberLabel(member)}</TkPrivate>
-            </small>
-          )}
-        </div>
-        <AffiliateStaffPermissionBadges permissions={admin.permissions} />
-        {!member && (
-          <TkBadge tone="warning">
-            {t("ecommerce.affiliateTeam.teamStructureMemberIneligibleShort")}
-          </TkBadge>
+            </TkText>
+          </>
         )}
-      </div>
-      <p className="affiliate-team-structure-scope">
-        <AffiliateBusinessDeveloperShopScopeSummary
-          regions={admin.regions}
-          shopIds={admin.shopIds}
-        />
-      </p>
-      <div className="affiliate-team-structure-actions">
-        <TkButton size="sm" variant="ghost" disabled={locked} onClick={onEdit}>
-          {t("common.edit")}
-        </TkButton>
-        <TkButton size="sm" variant="ghost" disabled={locked} onClick={onArchive}>
-          {t("ecommerce.affiliateTeam.teamStructureArchive")}
-        </TkButton>
-      </div>
-    </div>
+        {!member && (
+          <>
+            {" "}
+            <TkBadge tone="warning">
+              {t("ecommerce.affiliateTeam.teamStructureMemberIneligibleShort")}
+            </TkBadge>
+          </>
+        )}
+      </td>
+      <td>
+        <AffiliateStaffPermissionBadges permissions={admin.permissions} />
+      </td>
+      <td>
+        <TkText tone="muted" size="supporting">
+          <AffiliateBusinessDeveloperShopScopeSummary
+            regions={admin.regions}
+            shopIds={admin.shopIds}
+          />
+        </TkText>
+      </td>
+      <td className="tk-v1-table-cell-end">
+        <TkCluster gap="sm" justify="end">
+          <TkButton size="sm" variant="ghost" disabled={locked} onClick={onEdit}>
+            {t("common.edit")}
+          </TkButton>
+          <TkButton size="sm" variant="ghost" disabled={locked} onClick={onArchive}>
+            {t("ecommerce.affiliateTeam.teamStructureArchive")}
+          </TkButton>
+        </TkCluster>
+      </td>
+    </tr>
   );
 }

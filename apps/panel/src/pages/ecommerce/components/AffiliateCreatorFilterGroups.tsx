@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { Select } from "../../../components/inputs/Select.js";
+import { TkCheckbox, TkChoiceSelect } from "../../../components/design-system/index.js";
 import { CREATOR_SAMPLE_TIER_ORDER, creatorSampleTierLabel } from "../affiliate-creator-tiers.js";
 import { creatorSystemTagLabel } from "../affiliate-creator-system-tags.js";
 import { AffiliateChipMultiSelect } from "./AffiliateChipMultiSelect.js";
@@ -13,10 +13,8 @@ import { AffiliateChipMultiSelect } from "./AffiliateChipMultiSelect.js";
  * why the group is labelled 合作进度 rather than 标签. Progress is a cancellable
  * single choice so each selection has one unambiguous milestone sort.
  *
- * Order is layout-bearing: both progress groups hold the same fixed four
- * chips, so they sit adjacent and take only the width those chips need, the
- * open-ended manual tag group absorbs the remainder, and the needs-attention
- * switch closes the row flush against the panel edge.
+ * The groups are items of the filter bar's "more filters" row (TkFilterBar), which
+ * owns their layout; each group keeps its explanation on its label tooltip.
  *
  * The switch lives here rather than beside the search box because it is a
  * condition, not a lookup: it narrows the same result set the chips narrow,
@@ -78,15 +76,20 @@ export function AffiliateCreatorFilterGroups({
     label: creatorSystemTagLabel(t, definition.tag),
   }));
 
+  const matchModeOptions = [
+    {
+      value: GQL.TagMatchMode.Any,
+      label: t("ecommerce.affiliateWorkspace.manualTagMatchModes.ANY"),
+    },
+    {
+      value: GQL.TagMatchMode.All,
+      label: t("ecommerce.affiliateWorkspace.manualTagMatchModes.ALL"),
+    },
+  ];
+
+  // Each group is one item of the filter bar's "more filters" row, which owns the layout.
   return (
-    <div
-      className={
-        shopSelected
-          ? "affiliate-creator-filter-groups affiliate-creator-filter-groups-with-shop-tier"
-          : "affiliate-creator-filter-groups"
-      }
-      data-tutorial-id="affiliate-creators-filters"
-    >
+    <>
       <AffiliateChipMultiSelect
         label={t("ecommerce.affiliateWorkspace.sampleTierFilterLabel")}
         labelTitle={t("ecommerce.affiliateWorkspace.sampleTierFilterHint")}
@@ -114,25 +117,13 @@ export function AffiliateCreatorFilterGroups({
           onChange={(tags) => onSelectedSystemTagsChange(tags as GQL.AffiliateCreatorSystemTag[])}
         />
         {selectedSystemTags.length > 1 ? (
-          <label className="affiliate-filter-field affiliate-creator-filter-match-mode">
-            <span>{t("ecommerce.affiliateWorkspace.systemTagMatchModeLabel")}</span>
-            <Select
-              value={systemTagMatchMode}
-              onChange={(value) => onSystemTagMatchModeChange(value as GQL.TagMatchMode)}
-              options={[
-                {
-                  value: GQL.TagMatchMode.Any,
-                  label: t("ecommerce.affiliateWorkspace.manualTagMatchModes.ANY"),
-                },
-                {
-                  value: GQL.TagMatchMode.All,
-                  label: t("ecommerce.affiliateWorkspace.manualTagMatchModes.ALL"),
-                },
-              ]}
-              className="affiliate-status-select"
-              ariaLabel={t("ecommerce.affiliateWorkspace.systemTagMatchModeLabel")}
-            />
-          </label>
+          <TkChoiceSelect
+            width="sm"
+            label={t("ecommerce.affiliateWorkspace.systemTagMatchModeLabel")}
+            value={systemTagMatchMode}
+            onChange={(value) => onSystemTagMatchModeChange(value as GQL.TagMatchMode)}
+            options={matchModeOptions}
+          />
         ) : null}
       </div>
 
@@ -144,48 +135,28 @@ export function AffiliateCreatorFilterGroups({
           onChange={onSelectedManualTagIdsChange}
         />
         {selectedManualTagIds.length > 1 ? (
-          <label className="affiliate-filter-field affiliate-creator-filter-match-mode">
-            <span>{t("ecommerce.affiliateWorkspace.manualTagMatchModeLabel")}</span>
-            <Select
-              value={manualTagMatchMode}
-              onChange={(value) => onManualTagMatchModeChange(value as GQL.TagMatchMode)}
-              options={[
-                {
-                  value: GQL.TagMatchMode.Any,
-                  label: t("ecommerce.affiliateWorkspace.manualTagMatchModes.ANY"),
-                },
-                {
-                  value: GQL.TagMatchMode.All,
-                  label: t("ecommerce.affiliateWorkspace.manualTagMatchModes.ALL"),
-                },
-              ]}
-              className="affiliate-status-select"
-              ariaLabel={t("ecommerce.affiliateWorkspace.manualTagMatchModeLabel")}
-            />
-          </label>
+          <TkChoiceSelect
+            width="sm"
+            label={t("ecommerce.affiliateWorkspace.manualTagMatchModeLabel")}
+            value={manualTagMatchMode}
+            onChange={(value) => onManualTagMatchModeChange(value as GQL.TagMatchMode)}
+            options={matchModeOptions}
+          />
         ) : null}
       </div>
 
-      <label className="affiliate-creators-toggle">
-        <input
-          type="checkbox"
-          checked={needsAttentionOnly}
-          onChange={(event) => onNeedsAttentionOnlyChange(event.target.checked)}
-        />
-        <span>{t("ecommerce.affiliateWorkspace.creatorAttentionOnly")}</span>
-      </label>
+      <TkCheckbox
+        label={t("ecommerce.affiliateWorkspace.creatorAttentionOnly")}
+        checked={needsAttentionOnly}
+        onChange={onNeedsAttentionOnlyChange}
+      />
 
-      <label
-        className="affiliate-creators-toggle"
+      <TkCheckbox
+        label={t("ecommerce.affiliateWorkspace.creatorIncludeWithoutUsername")}
         title={t("ecommerce.affiliateWorkspace.creatorIncludeWithoutUsernameHint")}
-      >
-        <input
-          type="checkbox"
-          checked={includeCreatorsWithoutUsername}
-          onChange={(event) => onIncludeCreatorsWithoutUsernameChange(event.target.checked)}
-        />
-        <span>{t("ecommerce.affiliateWorkspace.creatorIncludeWithoutUsername")}</span>
-      </label>
-    </div>
+        checked={includeCreatorsWithoutUsername}
+        onChange={onIncludeCreatorsWithoutUsernameChange}
+      />
+    </>
   );
 }

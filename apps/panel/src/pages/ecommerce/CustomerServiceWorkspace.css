@@ -14,7 +14,7 @@
 .cs-conversation-list {
   position: relative;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 0;
   border-right: 1px solid var(--tk-v1-border-subtle);
@@ -55,11 +55,6 @@
   );
 }
 
-.cs-conversation-list-head {
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 54%, var(--tk-v1-bg-surface) 46%);
-}
-
 /* Inbox category tabs span the whole panel above the list/detail split. */
 .cs-conversation-categories {
   display: flex;
@@ -75,21 +70,6 @@
 
 .cs-conversation-categories > .tk-v1-alert {
   align-self: center;
-}
-
-.cs-conversation-list-head .cs-escalation-page-summary {
-  padding: 7px 12px;
-  border-bottom: 0;
-  background: transparent;
-  font-size: 13px;
-  line-height: 1.25;
-}
-
-.cs-conversation-list-head .cs-escalation-page-summary > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .cs-conversation-list-loading {
@@ -1990,73 +1970,6 @@
   place-self: center;
 }
 
-.cs-escalation-page-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 88%, var(--tk-v1-bg-surface) 12%);
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.cs-escalation-detail-head,
-.cs-escalation-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-/* .cs-escalation-modal sits directly in a padded modal, whose body is the one
-   vertical scroll region, so it does not scroll on its own. */
-.cs-escalation-modal .cs-escalation-detail {
-  padding: 0;
-  overflow: visible;
-}
-
-.cs-escalation-detail {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 14px;
-  padding: 22px 24px 26px;
-  overflow: auto;
-}
-
-.cs-escalation-detail-title {
-  color: var(--tk-v1-fg-default);
-  font-family: var(--tk-v1-font-mono);
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.1;
-}
-
-.cs-escalation-detail-subtitle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 6px;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.cs-escalation-detail-subtitle span + span::before {
-  content: "/";
-  margin-right: 8px;
-  color: color-mix(in srgb, var(--tk-v1-fg-muted) 55%, transparent);
-}
-
-.cs-escalation-meta-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
 .cs-meta-copy {
   display: inline-flex;
   align-items: center;
@@ -2105,71 +2018,11 @@
   background: color-mix(in srgb, var(--tk-v1-success) 8%, var(--tk-v1-bg-surface));
 }
 
-.cs-escalation-created-at {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
-.cs-escalation-block {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.cs-escalation-block p,
-.cs-escalation-block pre {
+/* The hand-off reason and context keep the line breaks the AI wrote. */
+.cs-escalation-text {
   margin: 0;
-  padding: 13px 14px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 6px;
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-secondary);
-  font-size: 14px;
-  line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-word;
-}
-
-.cs-response-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 2px;
-  padding: 14px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--tk-v1-bg-subtle) 58%, var(--tk-v1-bg-surface) 42%);
-}
-
-.cs-resolved-toggle {
-  align-items: center;
-  margin-top: 2px;
-}
-
-.cs-final-decision-help {
-  display: inline-flex;
-  align-items: center;
-  color: var(--tk-v1-fg-muted);
-}
-
-.cs-final-decision-help::after {
-  width: min(320px, 70vw);
-  white-space: normal;
-}
-
-.cs-escalation-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-surface);
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  margin-top: auto;
 }
 
 .cs-order-logistics-head {

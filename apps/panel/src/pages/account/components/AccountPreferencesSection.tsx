@@ -11,7 +11,7 @@ import {
   TkPanelBody,
   TkPanelFooter,
   TkPanelHeader,
-  TkSelect,
+  TkText,
 } from "../../../components/design-system/index.js";
 import { LANGUAGE_META } from "../../../i18n/meta.js";
 import { accountTimeZoneOptions } from "../../../lib/account-time-zones.js";
@@ -98,33 +98,22 @@ export const AccountPreferencesSection = observer(function AccountPreferencesSec
     TIME_ZONE_CHOICES.find((choice) => choice.value === value)?.label ?? value;
 
   return (
-    <TkPanel
-      as="section"
-      padding="none"
-      clip
-      className="section-card"
-      data-tutorial-id="account-preferences"
-    >
+    <TkPanel as="section" padding="none" clip data-tutorial-id="account-preferences">
       <TkPanelHeader
         title={t("accountPreferences.title")}
         description={t("accountPreferences.description")}
       />
       <TkPanelBody>
         <TkFormStack>
-          <TkSelect
+          <TkChoiceSelect
             width="md"
             label={t("accountPreferences.localeLabel")}
             hint={t("accountPreferences.localeHint")}
             value={shownLocale}
+            options={LOCALE_CHOICES}
             disabled={!isOwner || saving}
-            onChange={(event) => edit(() => setLocaleDraft(event.target.value))}
-          >
-            {LOCALE_CHOICES.map((choice) => (
-              <option key={choice.value} value={choice.value}>
-                {choice.label}
-              </option>
-            ))}
-          </TkSelect>
+            onChange={(value) => edit(() => setLocaleDraft(value))}
+          />
           <TkChoiceSelect
             width="lg"
             label={t("accountPreferences.timeZoneLabel")}
@@ -137,14 +126,18 @@ export const AccountPreferencesSection = observer(function AccountPreferencesSec
             onChange={(value) => edit(() => setTimeZoneDraft(value))}
           />
           {notSet && (
-            <p className="form-hint">
+            <TkText as="p" tone="muted" size="supporting" measure>
               {t("accountPreferences.notSetNotice", {
                 locale: localeLabel(DEFAULT_LOCALE),
                 timeZone: timeZoneLabel(DEFAULT_TIME_ZONE),
               })}
-            </p>
+            </TkText>
           )}
-          {!isOwner && <p className="form-hint">{t("accountPreferences.ownerOnly")}</p>}
+          {!isOwner && (
+            <TkText as="p" tone="muted" size="supporting" measure>
+              {t("accountPreferences.ownerOnly")}
+            </TkText>
+          )}
           {saveError && (
             <TkAlert tone="danger">
               {t("accountPreferences.saveFailed", { message: saveError })}

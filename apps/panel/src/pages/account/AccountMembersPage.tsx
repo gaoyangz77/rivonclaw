@@ -6,6 +6,7 @@ import {
   TkPageFrame,
   TkPageHeader,
   TkPanel,
+  TkPanelBody,
 } from "../../components/design-system/index.js";
 import { SubAccountsSection } from "./components/SubAccountsSection.js";
 
@@ -23,11 +24,13 @@ export const AccountMembersPage = observer(function AccountMembersPage() {
       {user?.isOwner ? (
         <SubAccountsSection />
       ) : (
-        <TkPanel>
-          <TkEmptyState
-            title={t("accountMembers.ownerOnlyTitle")}
-            description={t("accountMembers.ownerOnlyDescription")}
-          />
+        <TkPanel padding="none">
+          <TkPanelBody>
+            <TkEmptyState
+              title={t("accountMembers.ownerOnlyTitle")}
+              description={t("accountMembers.ownerOnlyDescription")}
+            />
+          </TkPanelBody>
         </TkPanel>
       )}
     </TkPageFrame>

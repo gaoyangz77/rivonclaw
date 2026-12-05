@@ -3,7 +3,14 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import type { GQL } from "@rivonclaw/core";
-import { TkButton, TkPanel, TkPanelBody, TkPanelHeader } from "../../../components/design-system/index.js";
+import {
+  TkButton,
+  TkCheckbox,
+  TkFormStack,
+  TkPanel,
+  TkPanelBody,
+  TkPanelHeader,
+} from "../../../components/design-system/index.js";
 import { useToast } from "../../../components/Toast.js";
 import {
   AFFILIATE_OPERATIONAL_SETTINGS_QUERY,
@@ -75,15 +82,12 @@ export const AffiliateAiEnablementGate = observer(function AffiliateAiEnablement
       />
       {!onboardingComplete && (
         <TkPanelBody>
-          <div className="affiliate-onboarding-completion">
-            <label className="affiliate-onboarding-confirm">
-              <input
-                type="checkbox"
-                checked={confirmedProtectionBoundary}
-                onChange={(event) => setConfirmedProtectionBoundary(event.target.checked)}
-              />
-              <span>{t("ecommerce.affiliateTeam.confirmBoundary")}</span>
-            </label>
+          <TkFormStack gap="sm">
+            <TkCheckbox
+              label={t("ecommerce.affiliateTeam.confirmBoundary")}
+              checked={confirmedProtectionBoundary}
+              onChange={setConfirmedProtectionBoundary}
+            />
             <TkButton
               variant="primary"
               onClick={finishOnboarding}
@@ -91,7 +95,7 @@ export const AffiliateAiEnablementGate = observer(function AffiliateAiEnablement
             >
               {t("ecommerce.affiliateTeam.completeSetup")}
             </TkButton>
-          </div>
+          </TkFormStack>
         </TkPanelBody>
       )}
     </TkPanel>

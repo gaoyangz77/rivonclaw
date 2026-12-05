@@ -160,9 +160,14 @@ const COPY: Record<string, string> = {
   "ecommerce.affiliateAnalytics.details.exportTooLarge":
     "Downloads are limited to {{max}} rows. Narrow the date range, shops or filters and download in parts.",
   "ecommerce.affiliateAnalytics.details.exportPreparing": "Preparing {{done}} / {{total}}",
-  "ecommerce.affiliateAnalytics.details.pageSummary": "{{start}}–{{end}} of {{total}}",
-  "ecommerce.affiliateAnalytics.details.previousPage": "Previous page",
-  "ecommerce.affiliateAnalytics.details.nextPage": "Next page",
+  "patternParts.pagination.label": "Pages",
+  "patternParts.pagination.previous": "Previous page",
+  "patternParts.pagination.next": "Next page",
+  "patternParts.pagination.range": "{{from}}–{{to}} of {{total}}",
+  "patternParts.pagination.rangeNoTotal": "{{from}}–{{to}}",
+  "patternParts.filters.label": "Filters",
+  "patternParts.filters.more": "More filters",
+  "patternParts.filters.refresh": "Refresh",
   "ecommerce.affiliateAnalytics.details.creatorId": "Creator Open ID",
   "ecommerce.affiliateAnalytics.details.decision": "Current decision",
   "ecommerce.affiliateAnalytics.details.decisions.IGNORED": "Ignored",
@@ -764,7 +769,7 @@ describe("AffiliateAnalyticsPage Overview data coverage", () => {
 
     expect(
       within(section(container, "reachout")).getByText(
-        "Computed over 2 of 3 shops · fully covered from Aug 19",
+        /Computed over 2 of 3 shops · fully covered from Aug 19/,
       ),
     ).toBeTruthy();
   });
@@ -1002,6 +1007,8 @@ describe("AffiliateAnalyticsPage Details", () => {
     });
     openDetails();
 
+    fireEvent.click(screen.getByRole("button", { name: /More filters/ }));
+
     fireEvent.click(screen.getByRole("button", { name: "Reviewer" }));
     const popup = document.querySelector(".custom-select-dropdown")!;
     expect(
@@ -1087,7 +1094,7 @@ describe("AffiliateAnalyticsPage Details", () => {
     expect(cellOf("AFFILIATE_CREATOR_POST_RATE_AT_APPLICATION").textContent).toBe("8.12%");
     expect(cellOf("AFFILIATE_CREATOR_COMMISSION_RATE_AT_APPLICATION").textContent).toBe("—");
     for (const key of CREATOR_COLUMNS) {
-      expect(cellOf(key).classList.contains("affiliate-detail-num")).toBe(
+      expect(cellOf(key).classList.contains("tk-v1-table-cell-numeric")).toBe(
         key !== "AFFILIATE_CREATOR_GMV_CURRENCY",
       );
     }
@@ -1098,7 +1105,6 @@ describe("AffiliateAnalyticsPage Details", () => {
     openDetails();
     fireEvent.click(screen.getByRole("button", { name: "Search details" }));
     await screen.findByText("1–50 of 120");
-    expect(screen.getByText("1 / 3")).toBeTruthy();
     expect(screen.getByText("creator-0")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Previous page" })).toHaveProperty("disabled", true);
 
@@ -1111,7 +1117,6 @@ describe("AffiliateAnalyticsPage Details", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     await screen.findByText("101–120 of 120");
-    expect(screen.getByText("3 / 3")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Next page" })).toHaveProperty("disabled", true);
 
     expect(mocks.dataQuery).toHaveBeenCalledTimes(3);
@@ -1128,6 +1133,7 @@ describe("AffiliateAnalyticsPage Details", () => {
     Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     openDetails();
+    fireEvent.click(screen.getByRole("button", { name: /More filters/ }));
     fireEvent.click(screen.getByRole("button", { name: "Current decision" }));
     fireEvent.click(screen.getByRole("button", { name: "Ignored" }));
     fireEvent.click(screen.getByRole("button", { name: "Search details" }));
@@ -1158,7 +1164,7 @@ describe("AffiliateAnalyticsPage Details", () => {
     serveReview(10_001);
     openDetails();
     fireEvent.click(screen.getByRole("button", { name: "Search details" }));
-    await screen.findByText("1–50 of 10,001");
+    await screen.findByText("1–50 of 10001");
     const download = screen.getByRole("button", { name: "Download all 10,001 rows (.xlsx)" });
     expect(download).toHaveProperty("disabled", true);
     expect(screen.getByText(/Downloads are limited to 10,000 rows/)).toBeTruthy();
@@ -1267,6 +1273,7 @@ describe("AffiliateAnalyticsPage Details", () => {
       chooseReviewTime();
       setTime("Start time", "2026-10-30T00:00");
       setTime("End time (exclusive)", "2026-10-31T00:00");
+      fireEvent.click(screen.getByRole("button", { name: /More filters/ }));
       fireEvent.click(screen.getByRole("button", { name: "Current decision" }));
       fireEvent.click(screen.getByRole("button", { name: "Ignored" }));
       expect(mocks.dataQuery).not.toHaveBeenCalled();
@@ -1424,7 +1431,7 @@ describe("AffiliateAnalyticsPage Explore", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Explore" }));
 
     expect(mocks.dataQuery).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Sample conversion" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Sample conversion" }));
     expect(screen.getAllByText("Applications").length).toBeGreaterThan(0);
     expect(mocks.dataQuery).not.toHaveBeenCalled();
 
@@ -1478,7 +1485,7 @@ describe("AffiliateAnalyticsPage Explore", () => {
     const { container } = render(<AnalyticsPage />);
     fireEvent.click(screen.getByRole("tab", { name: "Explore" }));
 
-    const explore = container.querySelector(".affiliate-explore")!;
+    const explore = container.querySelector('[data-tutorial-id="affiliate-analytics-explore"]')!;
     expect(within(explore as HTMLElement).getByText("Is one of")).toBeTruthy();
     expect(within(explore as HTMLElement).getByText("Descending")).toBeTruthy();
     expect(within(explore as HTMLElement).queryByText("NOT IN")).toBeNull();
@@ -1488,11 +1495,11 @@ describe("AffiliateAnalyticsPage Explore", () => {
   it("offers decision origin only for Sample and clears it on contract switch", () => {
     render(<AnalyticsPage />);
     fireEvent.click(screen.getByRole("tab", { name: "Explore" }));
-    expect(screen.queryByRole("button", { name: "Decision origin" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Sample conversion" }));
-    fireEvent.click(screen.getByRole("button", { name: "Decision origin" }));
-    expect(screen.getByRole("button", { name: "Decision origin" }).className).toContain("active");
-    fireEvent.click(screen.getByRole("button", { name: "Platform performance" }));
-    expect(screen.queryByRole("button", { name: "Decision origin" })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: "Decision origin" })).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Sample conversion" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Decision origin" }));
+    expect(screen.getByRole("checkbox", { name: "Decision origin" })).toHaveProperty("checked", true);
+    fireEvent.click(screen.getByRole("radio", { name: "Platform performance" }));
+    expect(screen.queryByRole("checkbox", { name: "Decision origin" })).toBeNull();
   });
 });

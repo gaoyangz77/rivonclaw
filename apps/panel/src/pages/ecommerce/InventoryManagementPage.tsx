@@ -2,7 +2,12 @@ import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { TkPageFrame, TkPageHeader, TkPanel } from "../../components/design-system/index.js";
+import {
+  TkLoadingState,
+  TkPageFrame,
+  TkPageHeader,
+  TkPanel,
+} from "../../components/design-system/index.js";
 import { PlanFeatureNotice } from "../../components/billing/PlanNotices.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { AddWmsAccountModal } from "./components/AddWmsAccountModal.js";
@@ -26,9 +31,7 @@ export const InventoryManagementPage = observer(function InventoryManagementPage
   if (authChecking) {
     return (
       <TkPageFrame>
-        <TkPanel className="section-card">
-          <p>{t("common.loading")}</p>
-        </TkPanel>
+        <TkLoadingState label={t("common.loading")} />
       </TkPageFrame>
     );
   }
@@ -36,7 +39,7 @@ export const InventoryManagementPage = observer(function InventoryManagementPage
   if (!user) {
     return (
       <TkPageFrame>
-        <TkPanel className="section-card">
+        <TkPanel>
           <h2>{t("auth.loginRequired")}</h2>
           <p>{t("auth.loginFromSidebar")}</p>
         </TkPanel>
@@ -45,7 +48,7 @@ export const InventoryManagementPage = observer(function InventoryManagementPage
   }
 
   return (
-    <TkPageFrame className="inventory-page">
+    <TkPageFrame>
       <TkPageHeader
         title={t("ecommerce.inventory.pageTitle")}
         description={t("ecommerce.inventory.pageSubtitle")}

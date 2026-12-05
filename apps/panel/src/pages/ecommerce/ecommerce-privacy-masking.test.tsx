@@ -80,10 +80,22 @@ describe("shop labels on the ecommerce pages", () => {
 
 describe("product images on the ecommerce pages", () => {
   it("opts the Campaign product covers into masking", () => {
-    const blocks = remoteMediaImageBlocks(pageSource("AffiliateCampaignPage.tsx"));
-
-    expect(blockFor(blocks, "selectedCampaign.productSnapshot.coverImage")).toContain("sensitive");
-    expect(blockFor(blocks, "summary.coverImage")).toContain("sensitive");
+    // Every Campaign product cover (list row, detail overview, per-product rates) is drawn by the
+    // shared ProductTableCell, whose image opts into masking.
+    const source = pageSource("AffiliateCampaignPage.tsx");
+    expect(source).toMatch(
+      /<ProductTableCell[\s\S]*?imageUrl=\{campaign\.productSnapshot\?\.coverImage\}/,
+    );
+    expect(source).toMatch(
+      /<ProductTableCell[\s\S]*?imageUrl=\{selectedCampaign\.productSnapshot\?\.coverImage\}/,
+    );
+    expect(source).toMatch(/<ProductTableCell[\s\S]*?imageUrl=\{productSummary\?\.coverImage\}/);
+    expect(remoteMediaImageBlocks(source)).toHaveLength(0);
+    const cell = readFileSync(
+      resolve(process.cwd(), "src/components/ecommerce/ProductTableCell.tsx"),
+      "utf8",
+    );
+    expect(blockFor(remoteMediaImageBlocks(cell), "imageUrl")).toContain("sensitive");
   });
 
   it("opts the Affiliate workspace product covers in and leaves creator avatars alone", () => {

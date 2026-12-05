@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { CheckIcon } from "../../../components/icons.js";
-import { TkModal as Modal } from "../../../components/design-system/index.js";
+import { TkModal as Modal, TkModalHeader } from "../../../components/design-system/index.js";
 import type { useAffiliateCreatorImport } from "../hooks/useAffiliateCreatorImport.js";
 import { AffiliateCreatorImportAddStep } from "./AffiliateCreatorImportAddStep.js";
 import { AffiliateCreatorImportPreviewStep } from "./AffiliateCreatorImportPreviewStep.js";
@@ -24,13 +24,15 @@ export function AffiliateCreatorImportModal({
       isOpen={protectionImportOpen}
       onClose={closeProtectionImport}
       title={t("ecommerce.affiliateTeam.protectionImportModalTitle")}
-      size="2xl"
-      className="affiliate-protection-import-modal"
+      size="xl"
+      className="affiliate-team-tokens"
       padding="none"
+      hideHeader
       closeLabel={t("common.close")}
       preventBackdropClose={protectionImportBusy}
       portal
     >
+      <TkModalHeader title={t("ecommerce.affiliateTeam.protectionImportModalTitle")} />
       <div
         className="affiliate-protection-import-steps"
         aria-label={t("ecommerce.affiliateTeam.protectionImportSteps")}

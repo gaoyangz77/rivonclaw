@@ -80,7 +80,7 @@ describe("per-shop entries of the Customer Service rules page", () => {
 
       expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(20);
       expect(screen.getByText("1–20 of 45")).toBeTruthy();
-      fireEvent.click(screen.getByRole("button", { name: "Next" }));
+      fireEvent.click(screen.getByRole("button", { name: "Next page" }));
       expect(screen.getByText("21–40 of 45")).toBeTruthy();
 
       fireEvent.change(screen.getByRole("searchbox"), { target: { value: "s44" } });

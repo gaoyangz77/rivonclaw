@@ -13,13 +13,21 @@ import {
   TkModal,
   TkModalBody,
   TkModalFooter,
+  TkModalHeader,
   TkText,
 } from "../../../components/design-system/index.js";
-import { useBackendChannelsController, useBackendChannelsStore } from "../BackendChannelsProvider.js";
+import {
+  useBackendChannelsController,
+  useBackendChannelsStore,
+} from "../BackendChannelsProvider.js";
 import { ConnectNotice } from "./ConnectNotice.js";
 
 /** The WeChat QR login: the Backend keeps the login, this dialog shows what it reports. */
-export const WechatConnectModal = observer(function WechatConnectModal({ onClose }: { onClose: () => void }) {
+export const WechatConnectModal = observer(function WechatConnectModal({
+  onClose,
+}: {
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const store = useBackendChannelsStore();
   const controller = useBackendChannelsController();
@@ -37,7 +45,11 @@ export const WechatConnectModal = observer(function WechatConnectModal({ onClose
   function start() {
     setStartError(null);
     setVerifyCode("");
-    controller.startWechatLogin().catch((error: unknown) => setStartError(error instanceof Error ? error.message : String(error)));
+    controller
+      .startWechatLogin()
+      .catch((error: unknown) =>
+        setStartError(error instanceof Error ? error.message : String(error)),
+      );
   }
 
   useEffect(() => {
@@ -82,8 +94,16 @@ export const WechatConnectModal = observer(function WechatConnectModal({ onClose
   const showQr = login !== null && !ended && !confirmed;
 
   return (
-    <TkModal isOpen onClose={onClose} title={t("backendChannels.wechat.title")} size="sm" padding="none">
-      <TkModalBody>
+    <TkModal
+      isOpen
+      onClose={onClose}
+      title={t("backendChannels.wechat.title")}
+      hideHeader
+      size="sm"
+      padding="none"
+    >
+      <TkModalHeader title={t("backendChannels.wechat.title")} />
+      <TkModalBody scroll>
         <TkFormStack>
           <ConnectNotice />
           {startError && (
@@ -99,15 +119,30 @@ export const WechatConnectModal = observer(function WechatConnectModal({ onClose
               {startError}
             </TkAlert>
           )}
-          {!login && !startError && <TkLoadingState size="inline" label={t("backendChannels.wechat.starting")} />}
+          {!login && !startError && (
+            <TkLoadingState size="inline" label={t("backendChannels.wechat.starting")} />
+          )}
           {showQr && (
             <div className="backend-channels-qr">
-              {qrImage ? <img src={qrImage} width={240} height={240} alt={t("backendChannels.wechat.qrAlt")} /> : null}
-              {qrError && <TkAlert tone="danger" title={t("backendChannels.wechat.qrFailed")}>{qrError}</TkAlert>}
+              {qrImage ? (
+                <img
+                  src={qrImage}
+                  width={240}
+                  height={240}
+                  alt={t("backendChannels.wechat.qrAlt")}
+                />
+              ) : null}
+              {qrError && (
+                <TkAlert tone="danger" title={t("backendChannels.wechat.qrFailed")}>
+                  {qrError}
+                </TkAlert>
+              )}
               <p>{t("backendChannels.wechat.scan")}</p>
             </div>
           )}
-          {state === GQL.ChannelLoginState.Scanned && <TkAlert tone="info">{t("backendChannels.wechat.scanned")}</TkAlert>}
+          {state === GQL.ChannelLoginState.Scanned && (
+            <TkAlert tone="info">{t("backendChannels.wechat.scanned")}</TkAlert>
+          )}
           {needsCode && (
             <form onSubmit={submitCode} noValidate>
               <TkFormStack>
@@ -123,8 +158,15 @@ export const WechatConnectModal = observer(function WechatConnectModal({ onClose
                   autoComplete="off"
                 />
                 <TkCluster justify="end">
-                  <TkButton variant="primary" type="submit" loading={verifying} disabled={!verifyCode.trim()}>
-                    {verifying ? t("backendChannels.wechat.verifying") : t("backendChannels.wechat.verifySubmit")}
+                  <TkButton
+                    variant="primary"
+                    type="submit"
+                    loading={verifying}
+                    disabled={!verifyCode.trim()}
+                  >
+                    {verifying
+                      ? t("backendChannels.wechat.verifying")
+                      : t("backendChannels.wechat.verifySubmit")}
                   </TkButton>
                 </TkCluster>
               </TkFormStack>
@@ -140,7 +182,9 @@ export const WechatConnectModal = observer(function WechatConnectModal({ onClose
                 </TkButton>
               }
             >
-              {state === GQL.ChannelLoginState.Expired ? t("backendChannels.wechat.expired") : message || t("backendChannels.wechat.failed")}
+              {state === GQL.ChannelLoginState.Expired
+                ? t("backendChannels.wechat.expired")
+                : message || t("backendChannels.wechat.failed")}
             </TkAlert>
           )}
           <TkText as="p" tone="secondary">

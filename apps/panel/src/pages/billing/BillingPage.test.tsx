@@ -48,10 +48,13 @@ const paidOnL2 = (extra: StatusOptions = {}): StatusOptions => ({
   ...extra,
 });
 
-/** The table row of a plan, by the plan name in its first cell. */
+/** The table row of a plan, by the plan name in its first cell (the current plan's badge sits beside it). */
 async function rowOf(plan: string) {
   const rows = await screen.findAllByRole("row");
-  const row = rows.find((candidate) => within(candidate).queryAllByRole("cell")[0]?.textContent === plan);
+  const row = rows.find(
+    (candidate) =>
+      within(candidate).queryAllByRole("cell")[0]?.querySelector("strong")?.textContent === plan,
+  );
   if (!row) throw new Error(`No table row for ${plan}`);
   return row;
 }

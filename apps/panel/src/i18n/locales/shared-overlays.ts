@@ -46,6 +46,7 @@ import { CUSTOMER_SERVICE_ORDER_TRANSLATIONS } from "../customer-service-order-t
 import { CUSTOMER_SERVICE_COUPON_TRANSLATIONS } from "../customer-service-coupon-translations.js";
 import { CUSTOMER_SERVICE_MESSAGE_TRANSLATION_TRANSLATIONS } from "../customer-service-message-translation-translations.js";
 import { CUSTOMER_SERVICE_CONVERSATION_TAB_TRANSLATIONS } from "../customer-service-conversation-tab-translations.js";
+import { CUSTOMER_SERVICE_UNPAID_REACHOUT_TRANSLATIONS } from "../customer-service-unpaid-reachout-translations.js";
 import { AFTER_SALE_TRANSLATIONS } from "../after-sale-translations.js";
 import { BAD_REVIEW_TRANSLATIONS } from "../bad-review-translations.js";
 import { ONBOARDING_ENTRY_TRANSLATIONS } from "../onboarding-entry-translations.js";
@@ -138,6 +139,7 @@ export function applyPostBaseOptionOverlays(
     CUSTOMER_SERVICE_COUPON_TRANSLATIONS[code],
     CUSTOMER_SERVICE_MESSAGE_TRANSLATION_TRANSLATIONS[code],
     CUSTOMER_SERVICE_CONVERSATION_TAB_TRANSLATIONS[code],
+    CUSTOMER_SERVICE_UNPAID_REACHOUT_TRANSLATIONS[code],
     AFTER_SALE_TRANSLATIONS[code],
     BAD_REVIEW_TRANSLATIONS[code],
     SHOP_SETTING_TRANSLATIONS[code],

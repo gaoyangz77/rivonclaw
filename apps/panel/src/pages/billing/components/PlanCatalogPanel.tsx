@@ -4,24 +4,27 @@ import {
   TkAlert,
   TkBadge,
   TkButton,
+  TkCluster,
+  TkFormStack,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
   TkPlanRow,
   TkSegmented,
   TkTableFrame,
+  TkText,
   type TkPlanRowState,
 } from "../../../components/design-system/index.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import {
   formatCnyMinor,
   formatCredits,
+  offeredCheckout,
   type CopilotCheckoutKind,
   type CopilotInterval,
 } from "../../../lib/copilot-plan.js";
 import { buildPlanRows, type PlanRowView } from "../billing-utils.js";
 import { useCopilotPlanTable } from "../hooks/useCopilotPlanTable.js";
-import "../billing-plan.css";
 
 export const PLAN_CATALOG_ANCHOR = "billing-plan-catalog";
 
@@ -85,35 +88,26 @@ export const PlanCatalogPanel = observer(function PlanCatalogPanel({
     return kind === "UPGRADE" ? t("copilotPlan.catalog.upgrade") : t("copilotPlan.catalog.renew");
   }
 
+  /** The checkout this row offers to the signed-in user, or null. */
+  function rowCheckout(row: PlanRowView): CopilotCheckoutKind | null {
+    return canManage ? offeredCheckout(row.offer) : null;
+  }
+
+  /** The trailing action: the purchase button, or the reason there is none. */
   function actionCell(row: PlanRowView) {
     const { offer } = row;
     if (offer.state === "contract") return t("copilotPlan.catalog.contract");
     if (offer.state === "later") return t("copilotPlan.catalog.later");
-    if (offer.state === "current") {
-      const renewal = offer.checkout;
-      return (
-        <div className="billing-plan-action-cell">
-          <TkBadge tone="accent">{t("copilotPlan.catalog.currentBadge")}</TkBadge>
-          {renewal && canManage && (
-            <>
-              <TkButton variant="secondary" size="sm" onClick={() => onChoose(row.planId, renewal)}>
-                {actionLabel(renewal)}
-              </TkButton>
-              <span>{payNow(row)}</span>
-            </>
-          )}
-        </div>
-      );
-    }
-    if (!canManage) return null;
-    const purchase = offer.checkout;
+    const checkout = rowCheckout(row);
+    if (!checkout) return null;
     return (
-      <div className="billing-plan-action-cell">
-        <TkButton variant="primary" size="sm" onClick={() => onChoose(row.planId, purchase)}>
-          {actionLabel(purchase)}
-        </TkButton>
-        <span>{payNow(row)}</span>
-      </div>
+      <TkButton
+        variant={offer.state === "current" ? "secondary" : "primary"}
+        size="sm"
+        onClick={() => onChoose(row.planId, checkout)}
+      >
+        {actionLabel(checkout)}
+      </TkButton>
     );
   }
 
@@ -141,55 +135,74 @@ export const PlanCatalogPanel = observer(function PlanCatalogPanel({
           />
         }
       />
-      <TkPanelBody>
-        <div className="billing-plan-stack">
-          {error && (
-            <TkAlert tone="danger">{t("copilotPlan.loadFailed", { message: error })}</TkAlert>
-          )}
-          {selectedInterval === "YEAR" && (
-            <TkAlert tone="info">{t("copilotPlan.catalog.annualNote")}</TkAlert>
-          )}
-          {upgradeKeepsInterval && (
-            <TkAlert tone="info">
-              {t("copilotPlan.catalog.upgradeKeepsInterval", {
-                interval: t(`copilotPlan.intervals.${currentInterval}`),
-              })}
-            </TkAlert>
-          )}
-          <TkTableFrame>
-            <table aria-busy={quotesPending || undefined}>
-              <thead>
-                <tr>
-                  <th>{t("copilotPlan.catalog.columns.plan")}</th>
-                  <th>{t("copilotPlan.catalog.columns.featureGroup")}</th>
-                  <th className="tk-v1-table-cell-numeric">{t("copilotPlan.catalog.columns.credits")}</th>
-                  <th className="tk-v1-table-cell-numeric">{t("copilotPlan.catalog.columns.price")}</th>
-                  <th className="tk-v1-table-cell-numeric">{t("copilotPlan.catalog.columns.subAccounts")}</th>
-                  <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">{t("copilotPlan.catalog.columns.action")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <TkPlanRow key={row.planId} state={rowState(row)}>
-                    <td>
-                      <strong>{t(`copilotPlan.plans.${row.planId}`)}</strong>
-                    </td>
-                    <td>{t(`copilotPlan.featureGroups.${row.featureGroup}`)}</td>
-                    <td className="tk-v1-table-cell-numeric">{formatCredits(row.monthlyCredits, locale)}</td>
-                    <td className="tk-v1-table-cell-numeric">{price(row)}</td>
-                    <td className="tk-v1-table-cell-numeric">
-                      {row.subAccountLimit === 0
-                        ? t("copilotPlan.catalog.noSubAccounts")
-                        : row.subAccountLimit}
-                    </td>
-                    <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">{actionCell(row)}</td>
-                  </TkPlanRow>
-                ))}
-              </tbody>
-            </table>
-          </TkTableFrame>
-        </div>
-      </TkPanelBody>
+      {(error || selectedInterval === "YEAR" || upgradeKeepsInterval) && (
+        <TkPanelBody>
+          <TkFormStack>
+            {error && (
+              <TkAlert tone="danger">{t("copilotPlan.loadFailed", { message: error })}</TkAlert>
+            )}
+            {selectedInterval === "YEAR" && (
+              <TkAlert tone="info">{t("copilotPlan.catalog.annualNote")}</TkAlert>
+            )}
+            {upgradeKeepsInterval && (
+              <TkAlert tone="info">
+                {t("copilotPlan.catalog.upgradeKeepsInterval", {
+                  interval: t(`copilotPlan.intervals.${currentInterval}`),
+                })}
+              </TkAlert>
+            )}
+          </TkFormStack>
+        </TkPanelBody>
+      )}
+      <TkTableFrame variant="embedded">
+        <table aria-busy={quotesPending || undefined}>
+          <thead>
+            <tr>
+              <th>{t("copilotPlan.catalog.columns.plan")}</th>
+              <th>{t("copilotPlan.catalog.columns.featureGroup")}</th>
+              <th className="tk-v1-table-cell-numeric">{t("copilotPlan.catalog.columns.credits")}</th>
+              <th className="tk-v1-table-cell-numeric">{t("copilotPlan.catalog.columns.price")}</th>
+              <th className="tk-v1-table-cell-numeric">{t("copilotPlan.catalog.columns.subAccounts")}</th>
+              <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
+                {t("copilotPlan.catalog.columns.action")}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <TkPlanRow key={row.planId} state={rowState(row)}>
+                <td>
+                  <TkCluster gap="sm">
+                    <strong>{t(`copilotPlan.plans.${row.planId}`)}</strong>
+                    {row.offer.state === "current" && (
+                      <TkBadge tone="accent">{t("copilotPlan.catalog.currentBadge")}</TkBadge>
+                    )}
+                  </TkCluster>
+                </td>
+                <td>{t(`copilotPlan.featureGroups.${row.featureGroup}`)}</td>
+                <td className="tk-v1-table-cell-numeric">{formatCredits(row.monthlyCredits, locale)}</td>
+                <td className="tk-v1-table-cell-numeric">
+                  {price(row)}
+                  {rowCheckout(row) && (
+                    <>
+                      <br />
+                      <TkText tone="muted" size="supporting">
+                        {payNow(row)}
+                      </TkText>
+                    </>
+                  )}
+                </td>
+                <td className="tk-v1-table-cell-numeric">
+                  {row.subAccountLimit === 0
+                    ? t("copilotPlan.catalog.noSubAccounts")
+                    : row.subAccountLimit}
+                </td>
+                <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">{actionCell(row)}</td>
+              </TkPlanRow>
+            ))}
+          </tbody>
+        </table>
+      </TkTableFrame>
     </TkPanel>
   );
 });

@@ -31,9 +31,13 @@ export const backendChannelsTranslations = {
     },
     "account": {
       "fallbackName": "Account {{id}}",
-      "lastInbound": "Last message {{time}}",
+      "facts": {
+        "lastInbound": "Last message",
+        "pausedUntil": "Paused until",
+        "manager": "Manager",
+        "status": "Status details"
+      },
       "noInbound": "No message received yet",
-      "pausedUntil": "Paused until {{time}}",
       "scannedBy": "Owner: {{id}}",
       "disconnect": "Disconnect",
       "disconnecting": "Disconnecting…",
@@ -81,7 +85,6 @@ export const backendChannelsTranslations = {
       "unassigned": "Unassigned",
       "mainAccount": "Main account (you)",
       "assignedTo": "Assigned to {{name}}",
-      "manager": "Manager: {{name}}",
       "unassignedHint": "Still answered, as an unassigned contact.",
       "wechatHint": "A WeChat bot has one contact. Assigning it also makes that person the bot’s manager.",
       "mine": "Assigned to you",
@@ -177,9 +180,13 @@ export const backendChannelsTranslations = {
     },
     "account": {
       "fallbackName": "账号 {{id}}",
-      "lastInbound": "最近一条消息 {{time}}",
+      "facts": {
+        "lastInbound": "最近一条消息",
+        "pausedUntil": "已暂停至",
+        "manager": "管理者",
+        "status": "状态说明"
+      },
       "noInbound": "还没有收到消息",
-      "pausedUntil": "已暂停至 {{time}}",
       "scannedBy": "所有者:{{id}}",
       "disconnect": "断开",
       "disconnecting": "正在断开…",
@@ -227,7 +234,6 @@ export const backendChannelsTranslations = {
       "unassigned": "未指派",
       "mainAccount": "主账号(我)",
       "assignedTo": "已指派给 {{name}}",
-      "manager": "管理者:{{name}}",
       "unassignedHint": "仍会收到回复,按“未指派联系人”处理。",
       "wechatHint": "一个微信机器人只有一个联系人。指派后,这个人也会成为机器人的管理者。",
       "mine": "指派给我的联系人",
@@ -323,9 +329,13 @@ export const backendChannelsTranslations = {
     },
     "account": {
       "fallbackName": "Konto {{id}}",
-      "lastInbound": "Letzte Nachricht {{time}}",
+      "facts": {
+        "lastInbound": "Letzte Nachricht",
+        "pausedUntil": "Pausiert bis",
+        "manager": "Verwalter",
+        "status": "Statusdetails"
+      },
       "noInbound": "Noch keine Nachricht empfangen",
-      "pausedUntil": "Pausiert bis {{time}}",
       "scannedBy": "Inhaber: {{id}}",
       "disconnect": "Trennen",
       "disconnecting": "Wird getrennt…",
@@ -373,7 +383,6 @@ export const backendChannelsTranslations = {
       "unassigned": "Nicht zugewiesen",
       "mainAccount": "Hauptkonto (Sie)",
       "assignedTo": "Zugewiesen an {{name}}",
-      "manager": "Verwalter: {{name}}",
       "unassignedHint": "Wird trotzdem beantwortet, als nicht zugewiesener Kontakt.",
       "wechatHint": "Ein WeChat-Bot hat einen Kontakt. Mit der Zuweisung wird diese Person auch Verwalter des Bots.",
       "mine": "Ihnen zugewiesen",
@@ -469,9 +478,13 @@ export const backendChannelsTranslations = {
     },
     "account": {
       "fallbackName": "Cuenta {{id}}",
-      "lastInbound": "Último mensaje {{time}}",
+      "facts": {
+        "lastInbound": "Último mensaje",
+        "pausedUntil": "En pausa hasta",
+        "manager": "Responsable",
+        "status": "Detalle del estado"
+      },
       "noInbound": "Aún no se ha recibido ningún mensaje",
-      "pausedUntil": "En pausa hasta {{time}}",
       "scannedBy": "Propietario: {{id}}",
       "disconnect": "Desconectar",
       "disconnecting": "Desconectando…",
@@ -519,7 +532,6 @@ export const backendChannelsTranslations = {
       "unassigned": "Sin asignar",
       "mainAccount": "Cuenta principal (usted)",
       "assignedTo": "Asignado a {{name}}",
-      "manager": "Responsable: {{name}}",
       "unassignedHint": "Se le sigue respondiendo, como contacto sin asignar.",
       "wechatHint": "Un bot de WeChat tiene un solo contacto. Al asignarlo, esa persona también pasa a ser la responsable del bot.",
       "mine": "Asignados a usted",
@@ -615,9 +627,13 @@ export const backendChannelsTranslations = {
     },
     "account": {
       "fallbackName": "Compte {{id}}",
-      "lastInbound": "Dernier message {{time}}",
+      "facts": {
+        "lastInbound": "Dernier message",
+        "pausedUntil": "En pause jusqu’à",
+        "manager": "Responsable",
+        "status": "Détail de l’état"
+      },
       "noInbound": "Aucun message reçu pour l’instant",
-      "pausedUntil": "En pause jusqu’à {{time}}",
       "scannedBy": "Propriétaire : {{id}}",
       "disconnect": "Déconnecter",
       "disconnecting": "Déconnexion…",
@@ -665,7 +681,6 @@ export const backendChannelsTranslations = {
       "unassigned": "Non attribué",
       "mainAccount": "Compte principal (vous)",
       "assignedTo": "Attribué à {{name}}",
-      "manager": "Responsable : {{name}}",
       "unassignedHint": "Il reçoit quand même des réponses, comme contact non attribué.",
       "wechatHint": "Un bot WeChat n’a qu’un contact. L’attribuer rend aussi cette personne responsable du bot.",
       "mine": "Attribués à vous",
@@ -761,9 +776,13 @@ export const backendChannelsTranslations = {
     },
     "account": {
       "fallbackName": "Akun {{id}}",
-      "lastInbound": "Pesan terakhir {{time}}",
+      "facts": {
+        "lastInbound": "Pesan terakhir",
+        "pausedUntil": "Dijeda sampai",
+        "manager": "Pengelola",
+        "status": "Detail status"
+      },
       "noInbound": "Belum ada pesan masuk",
-      "pausedUntil": "Dijeda sampai {{time}}",
       "scannedBy": "Pemilik: {{id}}",
       "disconnect": "Putuskan",
       "disconnecting": "Memutuskan…",
@@ -811,7 +830,6 @@ export const backendChannelsTranslations = {
       "unassigned": "Belum ditugaskan",
       "mainAccount": "Akun utama (Anda)",
       "assignedTo": "Ditugaskan ke {{name}}",
-      "manager": "Pengelola: {{name}}",
       "unassignedHint": "Tetap dibalas, sebagai kontak yang belum ditugaskan.",
       "wechatHint": "Satu bot WeChat hanya punya satu kontak. Menugaskannya juga menjadikan orang itu pengelola bot.",
       "mine": "Ditugaskan ke Anda",
@@ -907,9 +925,13 @@ export const backendChannelsTranslations = {
     },
     "account": {
       "fallbackName": "Account {{id}}",
-      "lastInbound": "Ultimo messaggio {{time}}",
+      "facts": {
+        "lastInbound": "Ultimo messaggio",
+        "pausedUntil": "In pausa fino a",
+        "manager": "Responsabile",
+        "status": "Dettaglio stato"
+      },
       "noInbound": "Nessun messaggio ricevuto finora",
-      "pausedUntil": "In pausa fino a {{time}}",
       "scannedBy": "Proprietario: {{id}}",
       "disconnect": "Scollega",
       "disconnecting": "Scollegamento…",
@@ -957,7 +979,6 @@ export const backendChannelsTranslations = {
       "unassigned": "Non assegnato",
       "mainAccount": "Account principale (tu)",
       "assignedTo": "Assegnato a {{name}}",
-      "manager": "Responsabile: {{name}}",
       "unassignedHint": "Riceve comunque risposta, come contatto non assegnato.",
       "wechatHint": "Un bot WeChat ha un solo contatto. Assegnarlo rende anche quella persona responsabile del bot.",
       "mine": "Assegnati a te",
@@ -1053,9 +1074,13 @@ export const backendChannelsTranslations = {
     },
     "account": {
       "fallbackName": "บัญชี {{id}}",
-      "lastInbound": "ข้อความล่าสุด {{time}}",
+      "facts": {
+        "lastInbound": "ข้อความล่าสุด",
+        "pausedUntil": "หยุดชั่วคราวถึง",
+        "manager": "ผู้ดูแล",
+        "status": "รายละเอียดสถานะ"
+      },
       "noInbound": "ยังไม่ได้รับข้อความ",
-      "pausedUntil": "หยุดชั่วคราวถึง {{time}}",
       "scannedBy": "เจ้าของ: {{id}}",
       "disconnect": "ยกเลิกการเชื่อมต่อ",
       "disconnecting": "กำลังยกเลิกการเชื่อมต่อ…",
@@ -1103,7 +1128,6 @@ export const backendChannelsTranslations = {
       "unassigned": "ยังไม่ได้มอบหมาย",
       "mainAccount": "บัญชีหลัก (คุณ)",
       "assignedTo": "มอบหมายให้ {{name}}",
-      "manager": "ผู้ดูแล: {{name}}",
       "unassignedHint": "ยังตอบกลับตามปกติ โดยถือเป็นผู้ติดต่อที่ยังไม่ได้มอบหมาย",
       "wechatHint": "บอท WeChat มีผู้ติดต่อเพียงคนเดียว การมอบหมายจะทำให้คนนั้นเป็นผู้ดูแลบอทด้วย",
       "mine": "มอบหมายให้คุณ",

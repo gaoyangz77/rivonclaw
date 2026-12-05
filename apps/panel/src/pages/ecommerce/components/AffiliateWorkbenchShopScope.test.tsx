@@ -236,7 +236,7 @@ it("keeps scope controls visible and clears their scope when switching message c
   fireEvent.click(screen.getByRole("button", { name: "Test messages tab" }));
   await waitFor(() => expect(inputs.length).toBeGreaterThan(beforeTabSwitch));
   expect(inputs.at(-1)).toMatchObject({ channel: "PLATFORM_CHAT", shopIds: ["shop-1", "shop-2"] });
-  fireEvent.click(screen.getByRole("button", { name: /^WhatsApp/ }));
+  fireEvent.click(screen.getByRole("radio", { name: /^WhatsApp/ }));
   await waitFor(() => expect(inputs.at(-1)?.channel).toBe("WHATSAPP"));
   expect(inputs.at(-1)?.shopIds).toBeUndefined();
   expect(screen.getByRole("button", { name: shopLabel })).toBeTruthy();
@@ -256,7 +256,7 @@ it("keeps scope controls visible and clears their scope when switching message c
   expect(inputs.at(-1)?.channel).toBe("PLATFORM_CHAT");
   fireEvent.keyDown(document, { key: "Escape" });
   fireEvent.click(
-    screen.getByRole("button", {
+    screen.getByRole("radio", {
       name: new RegExp("^" + i18n.t("ecommerce.affiliateWorkspace.workbench.channelEmail")),
     }),
   );
@@ -272,7 +272,7 @@ it("keeps scope controls visible and clears their scope when switching message c
     expect(inputs.at(-1)).toMatchObject({ channel: "PLATFORM_CHAT", shopIds: [] }),
   );
   fireEvent.keyDown(document, { key: "Escape" });
-  fireEvent.click(screen.getByRole("button", { name: /^全部/ }));
+  fireEvent.click(screen.getByRole("radio", { name: /^全部/ }));
   await waitFor(() => expect(inputs.at(-1)?.channel).toBeNull());
   expect(inputs.at(-1)?.shopIds).toBeUndefined();
   expect(inputs.every((input) => input.shopIds == null || input.channel === "PLATFORM_CHAT")).toBe(

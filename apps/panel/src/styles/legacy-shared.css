@@ -234,15 +234,6 @@
 /* Solid primary — "Add Rule", "Save", main CTA */
 
 /* Outlined primary — "Activate", "Browse Path", "Add Account" */
-.btn-outline {
-  background-color: transparent;
-  color: var(--color-primary);
-  border: 1px solid var(--color-primary);
-}
-
-.btn-outline:hover:not(:disabled) {
-  background-color: var(--color-primary-light);
-}
 
 /* Outlined secondary — "Update Key", "Edit", "Recompile", "Cancel" */
 .btn-secondary {
@@ -613,12 +604,6 @@
   gap: 6px;
   flex-wrap: nowrap;
   flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.td-date {
-  font-size: 12px;
-  color: var(--color-text-muted);
   white-space: nowrap;
 }
 

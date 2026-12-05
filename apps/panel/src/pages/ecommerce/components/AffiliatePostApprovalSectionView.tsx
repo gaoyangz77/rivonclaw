@@ -36,9 +36,11 @@ import { AffiliateCoverageBand, AffiliateCoverageNotice } from "./AffiliateCover
 import {
   AffiliateChartCard,
   AffiliateMetric,
-  AffiliateSectionHeader,
+  AffiliateOriginTable,
+  AffiliateSection,
   AffiliateSectionState,
 } from "./AffiliateOverviewParts.js";
+import { TkAlert, TkSection, TkStatGrid } from "../../../components/design-system/index.js";
 
 /** Partial-range series are drawn with this dash so they cannot read as a trend. */
 const PARTIAL_DASH = "4 4";
@@ -176,7 +178,7 @@ export function AffiliatePostApprovalSectionView({
 
     return (
       <>
-        <p className="affiliate-section-window-note">
+        <TkAlert tone="info">
           {t("ecommerce.affiliateAnalytics.postApproval.twoBases", {
             applicationDate: basis.fullCoverageFrom
               ? formatCohortDay(basis.fullCoverageFrom, locale)
@@ -185,11 +187,13 @@ export function AffiliatePostApprovalSectionView({
               ? formatCohortDay(shipmentBasis.fullCoverageFrom, locale)
               : t("ecommerce.affiliateAnalytics.coverage.noDate"),
           })}
-        </p>
+        </TkAlert>
 
-        <div className="affiliate-metric-group">
-          <h3>{t("ecommerce.affiliateAnalytics.postApproval.approvalBasisTitle")}</h3>
-          <div className="affiliate-metric-strip">
+        <TkSection
+          headingLevel={3}
+          title={t("ecommerce.affiliateAnalytics.postApproval.approvalBasisTitle")}
+        >
+          <TkStatGrid>
             <AffiliateMetric
               label={t("ecommerce.affiliateAnalytics.postApproval.approvedApplications")}
               value={formatNumber(section.approvedApplications, locale)}
@@ -213,51 +217,28 @@ export function AffiliatePostApprovalSectionView({
                 value: formatRatio(section.unitsPerApprovedActual, locale),
               })}
             />
-          </div>
-        </div>
+          </TkStatGrid>
+        </TkSection>
 
-        <div className="affiliate-origin-disclosure">
-          <strong>{t("ecommerce.affiliateAnalytics.decisionOrigin.postApprovalTitle")}</strong>
-          <span>{t("ecommerce.affiliateAnalytics.decisionOrigin.activityDisclosure")}</span>
-        </div>
-
-        {/* Design-system exception: this is a variable-axis analytics matrix, not a record table. Affiliate Analytics owns its complete ARIA grid. */}
-        <div
-          className="affiliate-origin-matrix affiliate-origin-post-matrix"
-          role="table"
-          data-tk-table-exception="analytics-matrix"
-          aria-label={t("ecommerce.affiliateAnalytics.decisionOrigin.postApprovalTitle")}
-        >
-          <div className="affiliate-origin-matrix-head" role="row">
-            <span role="columnheader">
-              {t("ecommerce.affiliateAnalytics.decisionOrigin.metric")}
-            </span>
-            {section.byDecisionOrigin.map((row) => (
-              <strong key={row.decidedBy} role="columnheader">
-                {t(`ecommerce.affiliateAnalytics.decisionOrigin.${row.decidedBy}`)}
-              </strong>
-            ))}
-          </div>
-          {[
-            ["approvedApplications", "approvedApplications", "number"],
-            ["applicationsWithOrder", "applicationsWithOrder", "number"],
-            ["orderRate", "orderRate", "percent"],
-            ["actualUnits", "actualUnits", "number"],
-          ].map(([key, label, format]) => (
-            <div key={key} role="row">
-              <span role="rowheader">
-                {t(`ecommerce.affiliateAnalytics.postApproval.${label}`)}
-              </span>
-              {section.byDecisionOrigin.map((row) => (
-                <b key={row.decidedBy} role="cell">
-                  {format === "percent"
-                    ? formatPercent(row[key as keyof typeof row] as number | null, locale)
-                    : formatNumber(row[key as keyof typeof row] as number, locale)}
-                </b>
-              ))}
-            </div>
-          ))}
-        </div>
+        <AffiliateOriginTable
+          title={t("ecommerce.affiliateAnalytics.decisionOrigin.postApprovalTitle")}
+          description={t("ecommerce.affiliateAnalytics.decisionOrigin.activityDisclosure")}
+          metricHeader={t("ecommerce.affiliateAnalytics.decisionOrigin.metric")}
+          originLabels={section.byDecisionOrigin.map((row) =>
+            t(`ecommerce.affiliateAnalytics.decisionOrigin.${row.decidedBy}`),
+          )}
+          rows={(
+            ["approvedApplications", "applicationsWithOrder", "orderRate", "actualUnits"] as const
+          ).map((key) => ({
+            key,
+            label: t(`ecommerce.affiliateAnalytics.postApproval.${key}`),
+            cells: section.byDecisionOrigin.map((row) =>
+              key === "orderRate"
+                ? formatPercent(row.orderRate, locale)
+                : formatNumber(row[key], locale),
+            ),
+          }))}
+        />
 
         <AffiliateChartCard
           title={t("ecommerce.affiliateAnalytics.postApproval.originActivityTitle")}
@@ -311,9 +292,11 @@ export function AffiliatePostApprovalSectionView({
           </ResponsiveContainer>
         </AffiliateChartCard>
 
-        <div className="affiliate-metric-group">
-          <h3>{t("ecommerce.affiliateAnalytics.postApproval.shipmentBasisTitle")}</h3>
-          <div className="affiliate-metric-strip">
+        <TkSection
+          headingLevel={3}
+          title={t("ecommerce.affiliateAnalytics.postApproval.shipmentBasisTitle")}
+        >
+          <TkStatGrid>
             <AffiliateMetric
               label={t("ecommerce.affiliateAnalytics.postApproval.samplesShipped")}
               value={formatNumber(section.samplesShipped, locale)}
@@ -336,10 +319,9 @@ export function AffiliatePostApprovalSectionView({
                   : t("ecommerce.affiliateAnalytics.coverage.noDate")
               }
               hint={t("ecommerce.affiliateAnalytics.postApproval.shipmentBoundaryHint")}
-              tone="muted"
             />
-          </div>
-        </div>
+          </TkStatGrid>
+        </TkSection>
 
         <AffiliateCoverageNotice
           coverage={shipmentCoverage}
@@ -455,16 +437,15 @@ export function AffiliatePostApprovalSectionView({
   })();
 
   return (
-    <section className="affiliate-section" data-tutorial-id="affiliate-analytics-post-approval">
-      <AffiliateSectionHeader
-        index="3"
-        title={t("ecommerce.affiliateAnalytics.postApproval.title")}
-        axis={t("ecommerce.affiliateAnalytics.postApproval.axis")}
-      />
-      <p className="affiliate-section-window-note">
+    <AffiliateSection
+      title={t("ecommerce.affiliateAnalytics.postApproval.title")}
+      axis={t("ecommerce.affiliateAnalytics.postApproval.axis")}
+      data-tutorial-id="affiliate-analytics-post-approval"
+    >
+      <TkAlert tone="info">
         {t("ecommerce.affiliateAnalytics.postApproval.pinnedWindow", { count: windowDays })}
-      </p>
+      </TkAlert>
       {body}
-    </section>
+    </AffiliateSection>
   );
 }

@@ -7,17 +7,19 @@ import {
   TkButton,
   TkEmptyState,
   TkField,
+  TkFilterBar,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
   TkSegmented,
   TkTableFrame,
-  TkToolbar,
+  TkText,
   type TkBadgeTone,
 } from "../../../../components/design-system/index.js";
 import { AdsIcon, ChevronRightIcon } from "../../../../components/icons.js";
 import { formatLocalizedDateTime } from "../../../../lib/format-datetime.js";
 import { useEntityStore } from "../../../../store/EntityStoreProvider.js";
+import { filterBarLabels } from "../../../../lib/pattern-labels.js";
 
 export const ADS_ADVERTISER_PAGE_SIZE = 50;
 
@@ -43,7 +45,6 @@ interface AdvertiserRowEntry {
 interface AdvertiserViewGroup {
   id: "attention" | "authorized" | "disconnected";
   label: string;
-  tone: "warning" | "healthy" | "neutral";
   advertisers: AdvertiserRowEntry[];
 }
 
@@ -156,19 +157,16 @@ export const AdvertiserAccountsPanel = memo(
         {
           id: "attention",
           label: t("adsManagement.needsAttention"),
-          tone: "warning",
           advertisers: attention,
         },
         {
           id: "authorized",
           label: t("adsManagement.authorizedAdvertisers"),
-          tone: "healthy",
           advertisers: authorized,
         },
         {
           id: "disconnected",
           label: t("adsManagement.authStatus.DISCONNECTED", { defaultValue: "Disconnected" }),
-          tone: "neutral",
           advertisers: disconnected,
         },
       ];
@@ -194,48 +192,54 @@ export const AdvertiserAccountsPanel = memo(
         as="section"
         padding="none"
         clip
-        className="panel-card"
         data-tutorial-id="ads-accounts"
       >
         <TkPanelHeader
-          className="ads-panel-header"
-          title={t("adsManagement.advertiserTableTitle")}
+          title={
+            <>
+              {t("adsManagement.advertiserTableTitle")}{" "}
+              <TkText tone="muted">{advertiserEntries.length}</TkText>
+            </>
+          }
           description={t("adsManagement.advertiserTableSubtitle")}
           actions={
             advertiserEntries.length > 0 ? (
-              <TkToolbar
-                variant="open"
-                className="ads-section-tools"
-                data-tutorial-id="ads-account-filters"
-              >
-                <TkField
-                  type="search"
-                  width="lg"
-                  label={t("adsManagement.searchPlaceholder", {
-                    defaultValue: "Search ad accounts",
-                  })}
-                  hideLabel
-                  value={advertiserQuery}
-                  placeholder={t("adsManagement.searchPlaceholder", {
-                    defaultValue: "Search ad accounts",
-                  })}
-                  onChange={(event) => setAdvertiserQuery(event.target.value)}
-                />
-                <TkSegmented
-                  size="sm"
-                  items={[
-                    { id: "all", label: t("adsManagement.filters.all", { defaultValue: "All" }) },
-                    { id: "attention", label: t("adsManagement.needsAttention") },
-                    { id: "authorized", label: t("adsManagement.authorizedAdvertisers") },
-                  ]}
-                  value={advertiserFilter}
-                  onChange={(value) => setAdvertiserFilter(value as AdvertiserFilter)}
-                  label={t("adsManagement.advertiserTableTitle")}
-                />
-              </TkToolbar>
+              <TkSegmented
+                size="sm"
+                items={[
+                  { id: "all", label: t("adsManagement.filters.all", { defaultValue: "All" }) },
+                  { id: "attention", label: t("adsManagement.needsAttention") },
+                  { id: "authorized", label: t("adsManagement.authorizedAdvertisers") },
+                ]}
+                value={advertiserFilter}
+                onChange={(value) => setAdvertiserFilter(value as AdvertiserFilter)}
+                label={t("adsManagement.advertiserTableTitle")}
+              />
             ) : null
           }
         />
+
+        {advertiserEntries.length > 0 ? (
+          <TkFilterBar
+            label={filterBarLabels(t).label}
+            data-tutorial-id="ads-account-filters"
+            search={
+              <TkField
+                type="search"
+                width="lg"
+                label={t("adsManagement.searchPlaceholder", {
+                  defaultValue: "Search ad accounts",
+                })}
+                hideLabel
+                value={advertiserQuery}
+                placeholder={t("adsManagement.searchPlaceholder", {
+                  defaultValue: "Search ad accounts",
+                })}
+                onChange={(event) => setAdvertiserQuery(event.target.value)}
+              />
+            }
+          />
+        ) : null}
 
         {advertiserEntries.length === 0 ? (
           <TkPanelBody>
@@ -266,7 +270,7 @@ export const AdvertiserAccountsPanel = memo(
           <TkTableFrame
             variant="embedded"
             compact
-            className="table-scroll-wrap ads-compact-table-wrap"
+            className="ads-compact-table-wrap"
           >
             <table className="ads-advertiser-table ads-compact-table">
               <thead>
@@ -288,7 +292,7 @@ export const AdvertiserAccountsPanel = memo(
 
                   return (
                     <Fragment key={group.id}>
-                      <tr className={`ads-group-row ads-group-row-${group.tone}`}>
+                      <tr className="ads-group-row">
                         <td colSpan={4}>
                           <button
                             type="button"
@@ -298,14 +302,14 @@ export const AdvertiserAccountsPanel = memo(
                             <ChevronRightIcon
                               className={expanded ? "ads-chevron-open" : undefined}
                             />
-                            <span className="ads-group-title">{group.label}</span>
-                            <span className="ads-group-count">{group.advertisers.length}</span>
+                            <strong>{group.label}</strong>
+                            <TkBadge tone="neutral">{group.advertisers.length}</TkBadge>
                           </button>
                         </td>
                       </tr>
                       {expanded &&
                         visibleAdvertisers.map((advertiser) => (
-                          <tr className="table-hover-row" key={advertiser.id}>
+                          <tr key={advertiser.id}>
                             <td
                               title={
                                 advertiser.syncIssueMessage ||
@@ -316,12 +320,12 @@ export const AdvertiserAccountsPanel = memo(
                               <div className="tk-v1-table-record-name">
                                 {advertiser.advertiserName || advertiser.advertiserId}
                               </div>
-                              <div className="td-muted ads-inline-meta">
-                                <span className="td-code">{advertiser.advertiserId}</span>
+                              <TkText as="div" tone="muted" size="supporting" className="ads-inline-meta">
+                                <span>{advertiser.advertiserId}</span>
                                 <span>{advertiser.advertiserRole || "-"}</span>
                                 <span>{advertiser.currency || "-"}</span>
                                 <span>{advertiser.platform}</span>
-                              </div>
+                              </TkText>
                             </td>
                             <td className="tk-v1-table-cell-shrink">
                               <TkBadge tone={authStatusTone(advertiser.authStatus)}>
@@ -346,13 +350,13 @@ export const AdvertiserAccountsPanel = memo(
                                   )}
                                 </TkBadge>
                                 {advertiser.syncIssueCode ? (
-                                  <div className="td-muted">
+                                  <TkText as="div" tone="muted" size="supporting">
                                     {t(`adsManagement.syncIssue.${advertiser.syncIssueCode}`, {
                                       defaultValue: advertiser.syncIssueCode,
                                     })}
-                                  </div>
+                                  </TkText>
                                 ) : null}
-                                <div className="td-muted td-date">
+                                <TkText as="div" tone="muted" size="supporting" className="ads-sync-health-date">
                                   {t("adsManagement.columns.tokenExpiry")}:{" "}
                                   {formatLocalizedDateTime(
                                     advertiser.accessTokenExpiresAt,
@@ -360,7 +364,7 @@ export const AdvertiserAccountsPanel = memo(
                                     undefined,
                                     "-",
                                   )}
-                                </div>
+                                </TkText>
                               </div>
                             </td>
                             <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">

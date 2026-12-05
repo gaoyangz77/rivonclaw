@@ -14,17 +14,30 @@ import {
   YAxis,
 } from "recharts";
 import { ECOMMERCE_GET_SPS_ANALYTICS_QUERY } from "../../api/sps-analytics-query.js";
-import { RefreshIcon } from "../../components/icons.js";
 import {
+  TkAlert,
+  TkBadge,
   TkButton,
+  TkCluster,
   TkEmptyState,
+  TkFilterBar,
+  TkKeyValueList,
   TkLoadingState,
+  TkMetric,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
+  TkPanelBody,
+  TkPanelHeader,
   TkPrivate,
+  TkSection,
   TkSegmented,
+  TkStatGrid,
+  TkText,
+  type TkBadgeTone,
+  type TkKeyValueItem,
 } from "../../components/design-system/index.js";
+import { filterBarLabels } from "../../lib/pattern-labels.js";
 import { formatLocalizedDateTime, formatLocalizedMonthDay } from "../../lib/format-datetime.js";
 import { shopDisplayLabel } from "../../lib/shop-display.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
@@ -140,11 +153,12 @@ function marketName(market: string, locale: string): string {
   }
 }
 
-function scoreTone(value?: number | null): string {
+/** The SPS score's band, told by the tier badge's tone: good, to watch, at risk. */
+function scoreTone(value?: number | null): TkBadgeTone {
   if (value == null) return "neutral";
-  if (value >= 4) return "good";
-  if (value >= 3) return "watch";
-  return "risk";
+  if (value >= 4) return "success";
+  if (value >= 3) return "warning";
+  return "danger";
 }
 
 function ShopDiagnosisCard({ shop }: { shop: GQL.SpsAnalyticsShopView }) {
@@ -157,141 +171,141 @@ function ShopDiagnosisCard({ shop }: { shop: GQL.SpsAnalyticsShopView }) {
     defaultValue: shop.unavailableReason || t("shopAnalytics.unavailableReasons.PLATFORM_ERROR"),
   });
   const nameLabel = spsShopLabel(shop);
+  const tierText = shop.spsTierText || shop.spsTier || t("shopAnalytics.shop.currentTier");
+  const peerLine =
+    shop.peerPercentile == null
+      ? shop.primaryCategoryName || t("shopAnalytics.shop.defaultCategory")
+      : t("shopAnalytics.shop.aheadOfPeers", {
+          percent: shop.peerPercentile.toLocaleString(i18n.language, {
+            maximumFractionDigits: 1,
+          }),
+        });
+
+  const findings: TkKeyValueItem[] = [
+    {
+      id: "issues",
+      label: t("shopAnalytics.shop.topIssues"),
+      value: (
+        <>
+          <strong>{issueCodes}</strong>
+          {shop.topIssueSummary && (
+            <TkText as="p" tone="secondary">
+              {shop.topIssueSummary}
+            </TkText>
+          )}
+        </>
+      ),
+    },
+  ];
+  if (shop.diagnosisSummaries.length > 0 || shop.diagnosisDetails.length > 0) {
+    findings.push({
+      id: "diagnosis",
+      label: t("shopAnalytics.shop.diagnosis"),
+      value: (
+        <>
+          {shop.diagnosisSummaries.map((summary) => (
+            <strong key={summary} className="sps-diagnosis-line">
+              {summary}
+            </strong>
+          ))}
+          {shop.diagnosisDetails.map((detail) => (
+            <TkText key={detail} as="p" tone="secondary">
+              {detail}
+            </TkText>
+          ))}
+        </>
+      ),
+    });
+  }
+
+  const method: TkKeyValueItem[] = [
+    {
+      id: "numerator",
+      label: shop.calculationNumeratorLabel || t("shopAnalytics.shop.numerator"),
+      value: formatSpsValue(shop.calculationNumeratorValue, undefined, i18n.language),
+    },
+    {
+      id: "denominator",
+      label: shop.calculationDenominatorLabel || t("shopAnalytics.shop.denominator"),
+      value: formatSpsValue(shop.calculationDenominatorValue, undefined, i18n.language),
+    },
+    {
+      id: "excellent",
+      label: t("shopAnalytics.shop.excellentThreshold"),
+      value: formatSpsValue(shop.excellentThreshold, shop.metricValueUnit, i18n.language),
+    },
+    {
+      id: "poor",
+      label: t("shopAnalytics.shop.poorThreshold"),
+      value: formatSpsValue(shop.poorThreshold, shop.metricValueUnit, i18n.language),
+    },
+    ...shop.distributionDetails.map((detail, index) => ({
+      id: `range-${index}`,
+      label: detail.name || t("shopAnalytics.shop.range"),
+      value: `${detail.count?.toLocaleString(i18n.language) ?? "—"}${
+        detail.percent == null
+          ? ""
+          : ` · ${detail.percent.toLocaleString(i18n.language, {
+              maximumFractionDigits: 1,
+            })}%`
+      }`,
+    })),
+  ];
 
   return (
-    <article
-      className={`sps-shop-card data-card-hover sps-shop-card-${available ? "available" : "unavailable"}`}
-    >
-      <div className="sps-shop-card-heading">
-        <div>
-          <TkPrivate as="h3" sensitive={nameLabel.sensitive}>
-            {nameLabel.text}
-          </TkPrivate>
-          {shop.shopAlias && <TkPrivate as="p">{shop.shopName}</TkPrivate>}
-        </div>
-        <span
-          className={`sps-availability sps-availability-${available ? "available" : "unavailable"}`}
-        >
-          {t(`shopAnalytics.availability.${shop.availability}`)}
-        </span>
-      </div>
-
-      {!available ? (
-        <p className="sps-unavailable-reason">{unavailableReason}</p>
-      ) : (
-        <>
-          <div className="sps-score-row">
-            <div className={`sps-score-orb sps-score-${scoreTone(shop.spsScore)}`}>
-              <span>SPS</span>
-              <strong>{formatSpsValue(shop.spsScore, undefined, i18n.language)}</strong>
-            </div>
-            <div className="sps-score-copy">
-              <strong>
-                {shop.spsTierText || shop.spsTier || t("shopAnalytics.shop.currentTier")}
-              </strong>
-              <span>
-                {shop.peerPercentile == null
-                  ? shop.primaryCategoryName || t("shopAnalytics.shop.defaultCategory")
-                  : t("shopAnalytics.shop.aheadOfPeers", {
-                      percent: shop.peerPercentile.toLocaleString(i18n.language, {
-                        maximumFractionDigits: 1,
-                      }),
-                    })}
-              </span>
-              <small>
-                {t("shopAnalytics.shop.observed", {
-                  date: formatTimestamp(shop.observedAt, i18n.language),
-                })}
-              </small>
-            </div>
-          </div>
-
-          <div className="sps-metric-strip">
-            <div>
-              <span>{t("shopAnalytics.shop.metricValue")}</span>
-              <strong>
-                {formatSpsValue(shop.metricValue, shop.metricValueUnit, i18n.language)}
-              </strong>
-            </div>
-            <div>
-              <span>{t("shopAnalytics.shop.metricScore")}</span>
-              <strong>{formatSpsValue(shop.metricScore, undefined, i18n.language)}</strong>
-            </div>
-            <div>
-              <span>{t("shopAnalytics.shop.status")}</span>
-              <strong>{shop.metricStatusText || shop.metricStatus || "—"}</strong>
-            </div>
-          </div>
-
-          <div className="sps-issue-block">
-            <span>{t("shopAnalytics.shop.topIssues")}</span>
-            <strong>{issueCodes}</strong>
-            {shop.topIssueSummary && <p>{shop.topIssueSummary}</p>}
-          </div>
-
-          {(shop.diagnosisSummaries.length > 0 || shop.diagnosisDetails.length > 0) && (
-            <div className="sps-diagnosis-block">
-              <span>{t("shopAnalytics.shop.diagnosis")}</span>
-              {shop.diagnosisSummaries.map((summary) => (
-                <strong key={summary}>{summary}</strong>
-              ))}
-              {shop.diagnosisDetails.map((detail) => (
-                <p key={detail}>{detail}</p>
-              ))}
-            </div>
-          )}
-
-          <details className="sps-method-details">
-            <summary>{t("shopAnalytics.shop.method")}</summary>
-            <div className="sps-method-grid">
-              <div>
-                <span>{shop.calculationNumeratorLabel || t("shopAnalytics.shop.numerator")}</span>
-                <strong>
-                  {formatSpsValue(shop.calculationNumeratorValue, undefined, i18n.language)}
-                </strong>
-              </div>
-              <div>
-                <span>
-                  {shop.calculationDenominatorLabel || t("shopAnalytics.shop.denominator")}
-                </span>
-                <strong>
-                  {formatSpsValue(shop.calculationDenominatorValue, undefined, i18n.language)}
-                </strong>
-              </div>
-              <div>
-                <span>{t("shopAnalytics.shop.excellentThreshold")}</span>
-                <strong>
-                  {formatSpsValue(shop.excellentThreshold, shop.metricValueUnit, i18n.language)}
-                </strong>
-              </div>
-              <div>
-                <span>{t("shopAnalytics.shop.poorThreshold")}</span>
-                <strong>
-                  {formatSpsValue(shop.poorThreshold, shop.metricValueUnit, i18n.language)}
-                </strong>
-              </div>
-            </div>
-            {shop.distributionDetails.length > 0 && (
-              <div className="sps-distribution-list">
-                {shop.distributionDetails.map((detail, index) => (
-                  <div key={`${detail.name ?? "range"}-${index}`}>
-                    <span>{detail.name || t("shopAnalytics.shop.range")}</span>
-                    <strong>
-                      {detail.count?.toLocaleString(i18n.language) ?? "—"}
-                      {detail.percent == null
-                        ? ""
-                        : ` · ${detail.percent.toLocaleString(i18n.language, {
-                            maximumFractionDigits: 1,
-                          })}%`}
-                    </strong>
-                  </div>
-                ))}
-              </div>
-            )}
-          </details>
-        </>
-      )}
-    </article>
+    <TkPanel as="article" padding="none">
+      <TkPanelHeader
+        title={<TkPrivate sensitive={nameLabel.sensitive}>{nameLabel.text}</TkPrivate>}
+        description={shop.shopAlias ? <TkPrivate>{shop.shopName}</TkPrivate> : undefined}
+        actions={
+          <TkCluster>
+            {available && <TkBadge tone={scoreTone(shop.spsScore)}>{tierText}</TkBadge>}
+            <TkBadge tone={available ? "success" : "warning"}>
+              {t(`shopAnalytics.availability.${shop.availability}`)}
+            </TkBadge>
+          </TkCluster>
+        }
+      />
+      <TkPanelBody className="sps-shop-body">
+        {!available ? (
+          <TkText as="p" tone="secondary">
+            {unavailableReason}
+          </TkText>
+        ) : (
+          <>
+            <TkStatGrid minItemWidth="sm">
+              <TkMetric
+                label="SPS"
+                value={formatSpsValue(shop.spsScore, undefined, i18n.language)}
+                note={peerLine}
+              />
+              <TkMetric
+                label={t("shopAnalytics.shop.metricValue")}
+                value={formatSpsValue(shop.metricValue, shop.metricValueUnit, i18n.language)}
+              />
+              <TkMetric
+                label={t("shopAnalytics.shop.metricScore")}
+                value={formatSpsValue(shop.metricScore, undefined, i18n.language)}
+              />
+              <TkMetric
+                label={t("shopAnalytics.shop.status")}
+                value={shop.metricStatusText || shop.metricStatus || "—"}
+              />
+            </TkStatGrid>
+            <TkText as="p" tone="muted" size="supporting">
+              {t("shopAnalytics.shop.observed", {
+                date: formatTimestamp(shop.observedAt, i18n.language),
+              })}
+            </TkText>
+            <TkKeyValueList items={findings} labelWidth="sm" />
+            <details className="sps-method-details">
+              <summary>{t("shopAnalytics.shop.method")}</summary>
+              <TkKeyValueList items={method} labelWidth="md" columns="single" />
+            </details>
+          </>
+        )}
+      </TkPanelBody>
+    </TkPanel>
   );
 }
 
@@ -312,121 +326,136 @@ function MarketSection({ market }: { market: GQL.SpsAnalyticsMarketView }) {
     market.shops.map((shop) => [shop.shopId, spsShopLabel(shop).sensitive]),
   );
 
+  const chartNotes = [
+    market.apiSupported ? t("shopAnalytics.chart.autoScale") : null,
+    trendShopCount > SPS_CHART_SERIES_LIMIT
+      ? t("shopAnalytics.chart.seriesLimit", { max: SPS_CHART_SERIES_LIMIT })
+      : null,
+  ].filter((note): note is string => Boolean(note));
+
   return (
-    <section className="sps-market-section" data-tutorial-id="analytics-market">
-      <div className="sps-market-heading">
-        <div>
-          <span className="sps-market-code">{market.market}</span>
-          <div>
-            <h2>{marketName(market.market, i18n.language)}</h2>
-            <p>
-              {market.shops.length === 1
-                ? t("shopAnalytics.market.oneShop")
-                : t("shopAnalytics.market.shops", { count: market.shops.length })}
-            </p>
-          </div>
-        </div>
-        <span
-          className={`sps-market-support sps-market-support-${market.apiSupported ? "live" : "unsupported"}`}
-        >
-          {market.apiSupported
-            ? t("shopAnalytics.market.live")
-            : t("shopAnalytics.market.unavailable")}
-        </span>
-      </div>
-
-      <TkPanel as="section" className="section-card sps-chart-card">
-        <div className="sps-chart-header">
-          <div>
-            <span>{t("shopAnalytics.chart.trendByShop")}</span>
-            <h3>
-              {market.apiSupported
+    <TkSection
+      headingLevel={2}
+      title={marketName(market.market, i18n.language)}
+      description={
+        market.shops.length === 1
+          ? t("shopAnalytics.market.oneShop")
+          : t("shopAnalytics.market.shops", { count: market.shops.length })
+      }
+      action={
+        <TkCluster>
+          <TkBadge tone="neutral">{market.market}</TkBadge>
+          <TkBadge tone={market.apiSupported ? "success" : "warning"}>
+            {market.apiSupported
+              ? t("shopAnalytics.market.live")
+              : t("shopAnalytics.market.unavailable")}
+          </TkBadge>
+        </TkCluster>
+      }
+      data-tutorial-id="analytics-market"
+    >
+      <div className="sps-market-body">
+        <TkPanel as="section" padding="none">
+          <TkPanelHeader
+            eyebrow={t("shopAnalytics.chart.trendByShop")}
+            title={
+              market.apiSupported
                 ? t("shopAnalytics.chart.latestObservations", { days: 90 })
-                : t("shopAnalytics.chart.unsupportedTitle")}
-            </h3>
-            {market.apiSupported && <small>{t("shopAnalytics.chart.autoScale")}</small>}
-            {trendShopCount > SPS_CHART_SERIES_LIMIT && (
-              <small>{t("shopAnalytics.chart.seriesLimit", { max: SPS_CHART_SERIES_LIMIT })}</small>
+                : t("shopAnalytics.chart.unsupportedTitle")
+            }
+            description={
+              chartNotes.length > 0
+                ? chartNotes.map((note) => (
+                    <span key={note} className="sps-chart-note">
+                      {note}
+                    </span>
+                  ))
+                : undefined
+            }
+            actions={
+              chart.series.length > 0 ? (
+                <TkCluster aria-label={t("shopAnalytics.chart.seriesAria")}>
+                  {chart.series.map((series, index) => (
+                    <TkPrivate
+                      key={series.shopId}
+                      className={`sps-series-key sps-series-key-${index % SERIES_COLORS.length}`}
+                      sensitive={sensitiveByShopId.get(series.shopId) ?? true}
+                    >
+                      {series.shopName}
+                    </TkPrivate>
+                  ))}
+                </TkCluster>
+              ) : undefined
+            }
+          />
+          <TkPanelBody>
+            {chart.rows.length > 0 ? (
+              <div className="sps-chart">
+                <ResponsiveContainer width="100%" height={320}>
+                  <LineChart data={chart.rows}>
+                    <CartesianGrid
+                      stroke="var(--color-border-light)"
+                      strokeDasharray="2 6"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="recordDate"
+                      tickFormatter={(value) => formatChartDate(value, i18n.language)}
+                      minTickGap={36}
+                      tick={{ fontSize: 11 }}
+                    />
+                    <YAxis
+                      domain={yAxisDomain}
+                      padding={{ top: 12, bottom: 12 }}
+                      tickFormatter={(value) => formatSpsValue(Number(value), unit, i18n.language)}
+                      tick={{ fontSize: 11 }}
+                      width={68}
+                    />
+                    <Tooltip
+                      content={
+                        <SpsChartTooltip unit={unit} sensitiveByShopId={sensitiveByShopId} />
+                      }
+                    />
+                    {chart.series.map((series, index) => (
+                      <Line
+                        key={series.shopId}
+                        type="monotone"
+                        dataKey={series.shopId}
+                        name={series.shopName}
+                        stroke={SERIES_COLORS[index % SERIES_COLORS.length]}
+                        strokeWidth={2}
+                        dot={false}
+                        activeDot={{ r: 4 }}
+                        connectNulls
+                      />
+                    ))}
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <TkEmptyState
+                title={
+                  market.apiSupported
+                    ? t("shopAnalytics.chart.noTrendTitle")
+                    : t("shopAnalytics.chart.usOnlyTitle")
+                }
+                description={
+                  market.apiSupported
+                    ? t("shopAnalytics.chart.noTrendBody")
+                    : t("shopAnalytics.chart.unsupportedBody")
+                }
+              />
             )}
-          </div>
-          {chart.series.length > 0 && (
-            <div className="sps-chart-legend" aria-label={t("shopAnalytics.chart.seriesAria")}>
-              {chart.series.map((series, index) => (
-                <TkPrivate
-                  key={series.shopId}
-                  className={`sps-series-key sps-series-key-${index % SERIES_COLORS.length}`}
-                  sensitive={sensitiveByShopId.get(series.shopId) ?? true}
-                >
-                  {series.shopName}
-                </TkPrivate>
-              ))}
-            </div>
-          )}
+          </TkPanelBody>
+        </TkPanel>
+
+        <div className="sps-shop-grid" data-tutorial-id="analytics-shops">
+          {market.shops.map((shop) => (
+            <ShopDiagnosisCard key={shop.shopId} shop={shop} />
+          ))}
         </div>
-
-        {chart.rows.length > 0 ? (
-          <div className="sps-chart">
-            <ResponsiveContainer width="100%" height={320}>
-              <LineChart data={chart.rows}>
-                <CartesianGrid
-                  stroke="var(--color-border-light)"
-                  strokeDasharray="2 6"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="recordDate"
-                  tickFormatter={(value) => formatChartDate(value, i18n.language)}
-                  minTickGap={36}
-                  tick={{ fontSize: 11 }}
-                />
-                <YAxis
-                  domain={yAxisDomain}
-                  padding={{ top: 12, bottom: 12 }}
-                  tickFormatter={(value) => formatSpsValue(Number(value), unit, i18n.language)}
-                  tick={{ fontSize: 11 }}
-                  width={68}
-                />
-                <Tooltip
-                  content={<SpsChartTooltip unit={unit} sensitiveByShopId={sensitiveByShopId} />}
-                />
-                {chart.series.map((series, index) => (
-                  <Line
-                    key={series.shopId}
-                    type="monotone"
-                    dataKey={series.shopId}
-                    name={series.shopName}
-                    stroke={SERIES_COLORS[index % SERIES_COLORS.length]}
-                    strokeWidth={2}
-                    dot={false}
-                    activeDot={{ r: 4 }}
-                    connectNulls
-                  />
-                ))}
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        ) : (
-          <div className="sps-chart-empty">
-            <strong>
-              {market.apiSupported
-                ? t("shopAnalytics.chart.noTrendTitle")
-                : t("shopAnalytics.chart.usOnlyTitle")}
-            </strong>
-            <p>
-              {market.apiSupported
-                ? t("shopAnalytics.chart.noTrendBody")
-                : t("shopAnalytics.chart.unsupportedBody")}
-            </p>
-          </div>
-        )}
-      </TkPanel>
-
-      <div className="sps-shop-grid" data-tutorial-id="analytics-shops">
-        {market.shops.map((shop) => (
-          <ShopDiagnosisCard key={shop.shopId} shop={shop} />
-        ))}
       </div>
-    </section>
+    </TkSection>
   );
 }
 
@@ -542,7 +571,9 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
   if (authChecking) {
     return (
       <TkPageFrame>
-        <TkPanel className="section-card">{t("shopAnalytics.loadingPage")}</TkPanel>
+        <TkPanel>
+          <TkLoadingState size="inline" label={t("shopAnalytics.loadingPage")} />
+        </TkPanel>
       </TkPageFrame>
     );
   }
@@ -550,98 +581,100 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
   if (!user) {
     return (
       <TkPageFrame>
-        <TkPanel className="section-card">
-          <h2>{t("shopAnalytics.signInTitle")}</h2>
-          <p>{t("shopAnalytics.signInBody")}</p>
+        <TkPanel>
+          <TkEmptyState
+            title={t("shopAnalytics.signInTitle")}
+            description={t("shopAnalytics.signInBody")}
+          />
         </TkPanel>
       </TkPageFrame>
     );
   }
 
+  const refreshDisabled =
+    refreshing || !scopeReady || scopeLoadError || noEligibleShops || selectionRequired;
+
   return (
-    <TkPageFrame className="sps-analytics-page">
+    <TkPageFrame>
       <TkPageHeader
         eyebrow={t("shopAnalytics.eyebrow")}
         title={t("shopAnalytics.title")}
         description={t("shopAnalytics.subtitle")}
         data-tutorial-id="analytics-header"
-        actionsClassName="sps-hero-actions"
         actions={
-          <>
-            <span className="sps-live-pill">
-              <i /> {t("shopAnalytics.liveApi")}
-            </span>
-            <TkButton
-              leadingIcon={<RefreshIcon aria-hidden="true" />}
-              onClick={() => void query.refetch()}
-              disabled={
-                refreshing || !scopeReady || scopeLoadError || noEligibleShops || selectionRequired
-              }
-            >
-              {refreshing ? t("shopAnalytics.refreshing") : t("shopAnalytics.refresh")}
-            </TkButton>
-          </>
+          <TkBadge tone="success" dot>
+            {t("shopAnalytics.liveApi")}
+          </TkBadge>
         }
       />
 
-      <div className="sps-metric-selector" data-tutorial-id="analytics-metrics">
-        <div className="sps-metric-selector-copy">
-          <span>{t("shopAnalytics.diagnosisLens")}</span>
-          <strong>{t(`shopAnalytics.metrics.${selectedMetric.code}`)}</strong>
-        </div>
-        <TkSegmented
-          size="sm"
-          items={METRICS.map((metric) => ({ id: metric.code, label: metric.shortLabel }))}
-          value={metricCode}
-          onChange={(value) => setMetricCode(value as GQL.SpsAnalyticsMetricCode)}
-          label={t("shopAnalytics.metricSelectorAria")}
+      <TkFilterBar
+        variant="standalone"
+        label={filterBarLabels(t).label}
+        filters={
+          <>
+            {scopeReady && liveScopeShops.length > 0 && (
+              <SpsShopScopeControl
+                shops={liveScopeShops}
+                selectedIds={selectedShopIds}
+                onChange={setSelectedShopIds}
+              />
+            )}
+            <div className="tk-v1-field" data-tutorial-id="analytics-metrics">
+              <span className="tk-v1-label">{t("shopAnalytics.diagnosisLens")}</span>
+              <TkSegmented
+                size="sm"
+                items={METRICS.map((metric) => ({ id: metric.code, label: metric.shortLabel }))}
+                value={metricCode}
+                onChange={(value) => setMetricCode(value as GQL.SpsAnalyticsMetricCode)}
+                label={t("shopAnalytics.metricSelectorAria")}
+              />
+              <div className="tk-v1-field-support">
+                {t(`shopAnalytics.metrics.${selectedMetric.code}`)}
+              </div>
+            </div>
+          </>
+        }
+        refresh={{
+          label: refreshing ? t("shopAnalytics.refreshing") : t("shopAnalytics.refresh"),
+          onClick: () => void query.refetch(),
+          disabled: refreshDisabled,
+          loading: refreshing,
+        }}
+      />
+
+      <TkStatGrid data-tutorial-id="analytics-summary">
+        <TkMetric
+          label={t("shopAnalytics.summary.markets")}
+          value={String(report?.markets.length ?? "—")}
+          note={t("shopAnalytics.summary.marketsHint")}
         />
-      </div>
-
-      {scopeReady && liveScopeShops.length > 0 && (
-        <SpsShopScopeControl
-          shops={liveScopeShops}
-          selectedIds={selectedShopIds}
-          onChange={setSelectedShopIds}
+        <TkMetric
+          label={t("shopAnalytics.summary.liveShops")}
+          value={report ? String(availableShops.length) : "—"}
+          note={t("shopAnalytics.summary.liveShopsHint")}
         />
-      )}
+        <TkMetric
+          label={t("shopAnalytics.summary.averageSps")}
+          value={formatSpsValue(averageScore, undefined, i18n.language)}
+          note={t("shopAnalytics.summary.averageSpsHint")}
+        />
+        <TkMetric
+          label={t("shopAnalytics.summary.lastObserved")}
+          value={formatTimestamp(latestObservation, i18n.language)}
+          note={t("shopAnalytics.summary.trendWindow", {
+            days: report?.trendDurationDays ?? 90,
+          })}
+        />
+      </TkStatGrid>
 
-      <div className="sps-summary-grid" data-tutorial-id="analytics-summary">
-        <TkPanel padding="sm" className="sps-summary-card data-card-hover">
-          <span>{t("shopAnalytics.summary.markets")}</span>
-          <strong>{report?.markets.length ?? "—"}</strong>
-          <small>{t("shopAnalytics.summary.marketsHint")}</small>
-        </TkPanel>
-        <TkPanel padding="sm" className="sps-summary-card data-card-hover">
-          <span>{t("shopAnalytics.summary.liveShops")}</span>
-          <strong>{report ? availableShops.length : "—"}</strong>
-          <small>{t("shopAnalytics.summary.liveShopsHint")}</small>
-        </TkPanel>
-        <TkPanel
-          padding="sm"
-          className="sps-summary-card data-card-hover sps-summary-card-featured"
-        >
-          <span>{t("shopAnalytics.summary.averageSps")}</span>
-          <strong>{formatSpsValue(averageScore, undefined, i18n.language)}</strong>
-          <small>{t("shopAnalytics.summary.averageSpsHint")}</small>
-        </TkPanel>
-        <TkPanel padding="sm" className="sps-summary-card data-card-hover">
-          <span>{t("shopAnalytics.summary.lastObserved")}</span>
-          <strong className="sps-summary-time">
-            {formatTimestamp(latestObservation, i18n.language)}
-          </strong>
-          <small>
-            {t("shopAnalytics.summary.trendWindow", {
-              days: report?.trendDurationDays ?? 90,
-            })}
-          </small>
-        </TkPanel>
-      </div>
-
-      <div className="sps-data-note" data-tutorial-id="analytics-timeline">
-        <strong>{t("shopAnalytics.timeline.title")}</strong>
-        <p>{t("shopAnalytics.timeline.body")}</p>
-      </div>
+      <TkAlert
+        tone="info"
+        title={t("shopAnalytics.timeline.title")}
+        data-tutorial-id="analytics-timeline"
+      >
+        {t("shopAnalytics.timeline.body")}
+      </TkAlert>
 
       {loading && (
         <TkPanel>
@@ -650,35 +683,40 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
       )}
 
       {scopeLoadError && (
-        <TkPanel className="section-card sps-state-card sps-state-card-error">
-          <strong>{t("shopAnalytics.states.errorTitle")}</strong>
-          <p>{t("shopAnalytics.scope.loadError")}</p>
-          <TkButton onClick={() => setScopeReload((value) => value + 1)}>
-            {t("shopAnalytics.states.retry")}
-          </TkButton>
-        </TkPanel>
+        <TkAlert
+          tone="danger"
+          title={t("shopAnalytics.states.errorTitle")}
+          actions={
+            <TkButton size="sm" onClick={() => setScopeReload((value) => value + 1)}>
+              {t("shopAnalytics.states.retry")}
+            </TkButton>
+          }
+        >
+          {t("shopAnalytics.scope.loadError")}
+        </TkAlert>
       )}
 
       {(selectionRequired || selectionQueryError) && (
-        <TkPanel className="section-card sps-state-card sps-state-card-selection">
-          <strong>{t("shopAnalytics.scope.requiredTitle")}</strong>
-          <p>
-            {t("shopAnalytics.scope.selectionRequired", {
-              total: liveScopeShops.length,
-              max: SPS_LIVE_SHOP_LIMIT,
-            })}
-          </p>
-        </TkPanel>
+        <TkAlert tone="warning" title={t("shopAnalytics.scope.requiredTitle")}>
+          {t("shopAnalytics.scope.selectionRequired", {
+            total: liveScopeShops.length,
+            max: SPS_LIVE_SHOP_LIMIT,
+          })}
+        </TkAlert>
       )}
 
       {query.error && !selectionQueryError && !scopeLoadError && !selectionRequired && (
-        <TkPanel className="section-card sps-state-card sps-state-card-error">
-          <strong>{t("shopAnalytics.states.errorTitle")}</strong>
-          <p>{query.error.message}</p>
-          <TkButton onClick={() => void query.refetch()}>
-            {t("shopAnalytics.states.retry")}
-          </TkButton>
-        </TkPanel>
+        <TkAlert
+          tone="danger"
+          title={t("shopAnalytics.states.errorTitle")}
+          actions={
+            <TkButton size="sm" onClick={() => void query.refetch()}>
+              {t("shopAnalytics.states.retry")}
+            </TkButton>
+          }
+        >
+          {query.error.message}
+        </TkAlert>
       )}
 
       {!loading && !scopeLoadError && noEligibleShops && (
@@ -695,13 +733,13 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
         !noEligibleShops &&
         !query.error &&
         report?.markets.length === 0 && (
-        <TkPanel>
-          <TkEmptyState
-            title={t("shopAnalytics.states.noShopsTitle")}
-            description={t("shopAnalytics.states.noShopsBody")}
-          />
-        </TkPanel>
-      )}
+          <TkPanel>
+            <TkEmptyState
+              title={t("shopAnalytics.states.noShopsTitle")}
+              description={t("shopAnalytics.states.noShopsBody")}
+            />
+          </TkPanel>
+        )}
 
       {!scopeLoadError &&
         !noEligibleShops &&

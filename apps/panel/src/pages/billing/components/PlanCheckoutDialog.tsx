@@ -10,6 +10,8 @@ import {
   TkModal,
   TkModalBody,
   TkModalFooter,
+  TkModalHeader,
+  TkText,
 } from "../../../components/design-system/index.js";
 import { PlanGateAlert } from "../../../components/billing/PlanGateAlert.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
@@ -81,17 +83,16 @@ export const PlanCheckoutDialog = observer(function PlanCheckoutDialog({
           })
     : null;
 
+  const title = t(`copilotPlan.confirm.title.${target.kind}`, { plan: planName });
+
   return (
-    <TkModal
-      isOpen
-      onClose={onClose}
-      title={t(`copilotPlan.confirm.title.${target.kind}`, { plan: planName })}
-      size="md"
-      padding="none"
-    >
-      <TkModalBody>
+    <TkModal isOpen onClose={onClose} title={title} hideHeader size="md" padding="none">
+      <TkModalHeader title={title} />
+      <TkModalBody scroll>
         <TkFormStack>
-          {!quote && !error && <TkLoadingState size="inline" label={t("copilotPlan.catalog.quoteLoading")} />}
+          {!quote && !error && (
+            <TkLoadingState size="inline" label={t("copilotPlan.catalog.quoteLoading")} />
+          )}
           {quote && (
             <>
               <TkMetric
@@ -100,14 +101,15 @@ export const PlanCheckoutDialog = observer(function PlanCheckoutDialog({
               />
               {quote.amountMinor !== quote.listAmountMinor && (
                 <TkAlert tone="info">
-                  {t("copilotPlan.confirm.listPrice")}: {formatCnyMinor(quote.listAmountMinor, locale)}.{" "}
+                  {t("copilotPlan.confirm.listPrice")}:{" "}
+                  {formatCnyMinor(quote.listAmountMinor, locale)}.{" "}
                   {t("copilotPlan.confirm.percentOfList", { percent: quote.percentOfList })}.{" "}
                   {quote.couponId
                     ? t("copilotPlan.confirm.couponApplied")
                     : t("copilotPlan.confirm.annualApplied")}
                 </TkAlert>
               )}
-              <p>{reason}</p>
+              <TkText as="p">{reason}</TkText>
             </>
           )}
           {error !== null &&
@@ -142,4 +144,3 @@ export const PlanCheckoutDialog = observer(function PlanCheckoutDialog({
     </TkModal>
   );
 });
-

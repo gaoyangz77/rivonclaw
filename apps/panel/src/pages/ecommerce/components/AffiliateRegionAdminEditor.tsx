@@ -5,14 +5,16 @@ import { useTranslation } from "react-i18next";
 import {
   TkAlert,
   TkButton,
+  TkChoiceSelect,
   TkField,
   TkFormStack,
   TkModal as Modal,
   TkModalBody,
   TkModalFooter,
+  TkModalHeader,
   TkPrivate,
+  TkKeyValueList,
 } from "../../../components/design-system/index.js";
-import { Select } from "../../../components/inputs/Select.js";
 import { openPanelRoute } from "../../../lib/open-route.js";
 import {
   isShopScopeDraftChanged,
@@ -108,18 +110,20 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
   const canSave =
     Boolean(name) && scopeSaveable && changed && (admin ? true : Boolean(memberUserId));
 
+  const editorTitle = t(
+    admin
+      ? "ecommerce.affiliateTeam.regionAdminEditTitle"
+      : "ecommerce.affiliateTeam.regionAdminAddTitle",
+  );
+
   return (
     <Modal
       isOpen
       onClose={onClose}
       preventBackdropClose={saving}
-      title={t(
-        admin
-          ? "ecommerce.affiliateTeam.regionAdminEditTitle"
-          : "ecommerce.affiliateTeam.regionAdminAddTitle",
-      )}
+      title={editorTitle}
+      hideHeader
       size="lg"
-      closeLabel={t("common.close")}
       padding="none"
     >
       <form
@@ -137,20 +141,28 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
           });
         }}
       >
-        <TkModalBody>
+        <TkModalHeader title={editorTitle} />
+        <TkModalBody scroll>
           <TkFormStack>
             <PlanRefusalAlert error={planRefusal} />
             {admin ? (
-              <div className="affiliate-team-structure-field">
-                <span>{t("ecommerce.affiliateTeam.teamStructureMember")}</span>
-                {boundMember ? (
-                  <TkPrivate>{memberLabel(boundMember)}</TkPrivate>
-                ) : (
-                  <TkAlert tone="warning">
-                    {t("ecommerce.affiliateTeam.teamStructureMemberIneligible")}
-                  </TkAlert>
-                )}
-              </div>
+              boundMember ? (
+                <TkKeyValueList
+                  labelWidth="sm"
+                  columns="single"
+                  items={[
+                    {
+                      id: "member",
+                      label: t("ecommerce.affiliateTeam.teamStructureMember"),
+                      value: <TkPrivate>{memberLabel(boundMember)}</TkPrivate>,
+                    },
+                  ]}
+                />
+              ) : (
+                <TkAlert tone="warning" title={t("ecommerce.affiliateTeam.teamStructureMember")}>
+                  {t("ecommerce.affiliateTeam.teamStructureMemberIneligible")}
+                </TkAlert>
+              )
             ) : members.length === 0 ? (
               <TkAlert
                 tone="info"
@@ -163,26 +175,22 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
                 {t("ecommerce.affiliateTeam.regionAdminNoEligibleMembers")}
               </TkAlert>
             ) : (
-              <label className="affiliate-team-structure-field">
-                <span>{t("ecommerce.affiliateTeam.teamStructureMember")}</span>
-                <Select
+              <TkChoiceSelect
+                  label={t("ecommerce.affiliateTeam.teamStructureMember")}
+                  hint={t("ecommerce.affiliateTeam.regionAdminMemberHint")}
+                  width="lg"
                   value={memberUserId}
                   onChange={pickMember}
                   searchable
                   searchPlaceholder={t("ecommerce.affiliateTeam.teamStructureMemberSearch")}
                   placeholder={t("ecommerce.affiliateTeam.teamStructureMemberPlaceholder")}
-                  ariaLabel={t("ecommerce.affiliateTeam.teamStructureMember")}
                   options={members.map((member) => ({
                     value: member.userId,
                     label: memberLabel(member),
                     sensitive: true,
                     searchTerms: [member.email, member.name ?? ""],
                   }))}
-                />
-                <small className="form-hint">
-                  {t("ecommerce.affiliateTeam.regionAdminMemberHint")}
-                </small>
-              </label>
+              />
             )}
             <TkField
               label={t("ecommerce.affiliateTeam.teamStructureDisplayName")}
@@ -190,6 +198,7 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
               value={displayName}
               onChange={(event) => setDisplayName(event.target.value)}
               autoComplete="off"
+              width="lg"
             />
             <AffiliateBusinessDeveloperShopScopeEditor
               value={scope}

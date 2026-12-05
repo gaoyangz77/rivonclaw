@@ -1,55 +1,5 @@
 /* CSS ownership: OnboardingAssistantDrawer (TK UI v2 Style 1 tokens). */
 
-.onboarding-assistant-fab {
-  position: fixed;
-  right: 84px;
-  bottom: var(--tk-v1-space-6);
-  z-index: var(--tk-v1-z-popover);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-  height: var(--tk-v1-control-prominent);
-  padding: 0 var(--tk-v1-space-4);
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-bg-raised);
-  color: var(--tk-v1-fg-default);
-  font-family: var(--tk-v1-font-sans);
-  font-size: var(--tk-v1-type-control);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  box-shadow: var(--tk-v1-elevation-2);
-  transition:
-    border-color var(--tk-v1-fast),
-    background-color var(--tk-v1-fast),
-    box-shadow var(--tk-v1-fast);
-}
-
-/* Above the chat composer (about 117px from the window's bottom edge at every width), so the
-   send button in its bottom-right corner stays uncovered. */
-.onboarding-assistant-fab-raised {
-  bottom: calc(var(--tk-v1-space-12) * 2 + var(--tk-v1-space-8));
-}
-
-.onboarding-assistant-fab:hover {
-  border-color: var(--tk-v1-accent);
-  background: var(--tk-v1-bg-subtle);
-}
-
-.onboarding-assistant-fab-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-signal);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-v1-signal) 22%, transparent);
-}
-
-.onboarding-assistant-fab-done .onboarding-assistant-fab-dot {
-  background: var(--tk-v1-success);
-  box-shadow: none;
-}
-
 .onboarding-assistant-drawer {
   position: fixed;
   right: var(--tk-v1-space-6);

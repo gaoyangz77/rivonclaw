@@ -5,21 +5,20 @@ import { useTranslation } from "react-i18next";
 import {
   TkAlert,
   TkButton,
-  TkCluster,
   TkEmptyState,
   TkField,
-  TkFormStack,
+  TkFilterBar,
   TkModal,
+  TkPagination,
   TkPanel,
   TkPanelBody,
   TkPanelFooter,
   TkPanelHeader,
   TkPrivate,
   TkTableFrame,
-  TkText,
-  TkToolbar,
   type TkModalSize,
 } from "../design-system/index.js";
+import { filterBarLabels, paginationLabels, paginationSummary } from "../../lib/pattern-labels.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../lib/shop-display.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import type { Shop } from "./rules-types.js";
@@ -79,7 +78,7 @@ export const PerShopSection = observer(function PerShopSection({
   const changingLabel = shopDisplayLabel(changingShop, changingShop?.id);
 
   return (
-    <TkFormStack>
+    <>
       <TkPanel as="section" padding="none" clip>
         <TkPanelHeader title={t(`${stem}.title`)} description={t(`${stem}.description`)} />
         <TkPanelBody>
@@ -91,10 +90,12 @@ export const PerShopSection = observer(function PerShopSection({
           </TkPanelBody>
         ) : (
           <>
-            <TkPanelBody>
-              <TkToolbar variant="open">
+            <TkFilterBar
+              label={filterBarLabels(t).label}
+              search={
                 <TkField
                   type="search"
+                  width="lg"
                   label={t("shopSettings.exceptions.search")}
                   hideLabel
                   placeholder={t("shopSettings.exceptions.search")}
@@ -104,13 +105,11 @@ export const PerShopSection = observer(function PerShopSection({
                     setRequestedPage(0);
                   }}
                 />
-              </TkToolbar>
-            </TkPanelBody>
+              }
+            />
             {slice.total === 0 ? (
               <TkPanelBody>
-                <TkText as="p" tone="muted" role="status">
-                  {t("shopSettings.exceptions.noMatch")}
-                </TkText>
+                <TkEmptyState title={t("shopSettings.exceptions.noMatch")} />
               </TkPanelBody>
             ) : (
               <TkTableFrame variant="embedded">
@@ -149,25 +148,18 @@ export const PerShopSection = observer(function PerShopSection({
             )}
             {slice.total > 0 && (
               <TkPanelFooter>
-                <TkText tone="muted">
-                  {t("shopSettings.exceptions.summary", {
-                    from: slice.from,
-                    to: slice.to,
+                <TkPagination
+                  {...paginationLabels(t)}
+                  summary={paginationSummary(t, {
+                    page: slice.page + 1,
+                    pageSize: EXCEPTION_PAGE_SIZE,
+                    shown: slice.items.length,
                     total: slice.total,
                   })}
-                </TkText>
-                <TkCluster>
-                  <TkButton size="sm" disabled={slice.page === 0} onClick={() => setRequestedPage(slice.page - 1)}>
-                    {t("shopSettings.exceptions.previous")}
-                  </TkButton>
-                  <TkButton
-                    size="sm"
-                    disabled={slice.page >= slice.pageCount - 1}
-                    onClick={() => setRequestedPage(slice.page + 1)}
-                  >
-                    {t("shopSettings.exceptions.next")}
-                  </TkButton>
-                </TkCluster>
+                  page={slice.page + 1}
+                  pageCount={slice.pageCount}
+                  onPageChange={(page) => setRequestedPage(page - 1)}
+                />
               </TkPanelFooter>
             )}
           </>
@@ -185,6 +177,6 @@ export const PerShopSection = observer(function PerShopSection({
           <Editor key={changingShop.id} shopId={changingShop.id} onClose={() => setChangingShopId(null)} />
         </TkModal>
       )}
-    </TkFormStack>
+    </>
   );
 });

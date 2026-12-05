@@ -1,7 +1,16 @@
 import { useTranslation } from "react-i18next";
-import { TkTabs } from "../../../components/design-system/index.js";
-import { TkModal as Modal } from "../../../components/design-system/index.js";
+import {
+  TkAlert,
+  TkBadge,
+  TkFormStack,
+  TkModal as Modal,
+  TkModalBody,
+  TkModalHeader,
+  TkModalTabs,
+  TkPrivate,
+} from "../../../components/design-system/index.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
+import { getAuthStatusBadgeTone } from "../tiktok-shops-utils.js";
 import type { ModalTab } from "../tiktok-shops-types.js";
 import { TikTokShopOverviewTab } from "./TikTokShopOverviewTab.js";
 import { TikTokShopBillingTab } from "./TikTokShopBillingTab.js";
@@ -20,6 +29,7 @@ interface TikTokShopDetailModalProps {
   onSaveBusinessPrompt: () => void;
 }
 
+/** A shop's record detail (README 6.19): name and status in the header, tabs for its subjects. */
 export function TikTokShopDetailModal({
   shopId,
   onClose,
@@ -36,14 +46,25 @@ export function TikTokShopDetailModal({
   const shop = shopId ? (entityStore.shops.find((item) => item.id === shopId) ?? null) : null;
 
   return (
-    <Modal isOpen={!!shop} onClose={onClose} title={shop?.shopName ?? ""} size="lg">
+    <Modal
+      isOpen={!!shop}
+      onClose={onClose}
+      title={shop?.shopName ?? ""}
+      hideHeader
+      padding="none"
+      size="2xl"
+    >
       {shop && (
-        <div className="modal-form-col">
-          {upgradePrompt && (
-            <div className="info-box info-box-blue">{t("tiktokShops.upgradeRequired")}</div>
-          )}
-
-          <TkTabs
+        <>
+          <TkModalHeader
+            title={<TkPrivate>{shop.shopName}</TkPrivate>}
+            actions={
+              <TkBadge tone={getAuthStatusBadgeTone(shop.authStatus)}>
+                {t(`tiktokShops.authStatus_${shop.authStatus}`)}
+              </TkBadge>
+            }
+          />
+          <TkModalTabs
             idPrefix="tiktok-shop-detail"
             label={t("tiktokShops.modal.title", { defaultValue: shop.shopName })}
             items={[
@@ -54,21 +75,26 @@ export function TikTokShopDetailModal({
             value={activeTab}
             onChange={(value) => onTabChange(value as ModalTab)}
           />
+          <TkModalBody scroll>
+            <TkFormStack>
+              {upgradePrompt && <TkAlert tone="info">{t("tiktokShops.upgradeRequired")}</TkAlert>}
 
-          {activeTab === "overview" && (
-            <TikTokShopOverviewTab
-              shop={shop}
-              editBusinessPrompt={editBusinessPrompt}
-              onEditBusinessPrompt={onEditBusinessPrompt}
-              savingSettings={savingSettings}
-              onSaveBusinessPrompt={onSaveBusinessPrompt}
-            />
-          )}
+              {activeTab === "overview" && (
+                <TikTokShopOverviewTab
+                  shop={shop}
+                  editBusinessPrompt={editBusinessPrompt}
+                  onEditBusinessPrompt={onEditBusinessPrompt}
+                  savingSettings={savingSettings}
+                  onSaveBusinessPrompt={onSaveBusinessPrompt}
+                />
+              )}
 
-          {activeTab === "billing" && <TikTokShopBillingTab shop={shop} />}
+              {activeTab === "billing" && <TikTokShopBillingTab shop={shop} />}
 
-          {activeTab === "sessions" && <TikTokShopSessionsTab shop={shop} />}
-        </div>
+              {activeTab === "sessions" && <TikTokShopSessionsTab shop={shop} />}
+            </TkFormStack>
+          </TkModalBody>
+        </>
       )}
     </Modal>
   );

@@ -12,6 +12,19 @@ import {
   syncRealShopPresence,
 } from "../../lib/onboarding-state.js";
 import { OnboardingAssistantDrawer } from "./OnboardingAssistantDrawer.js";
+import { OnboardingGuideEntry } from "./OnboardingGuideEntry.js";
+
+/** The sidebar entry and the drawer, as the layout and the app render them together. */
+function renderGuide(onNavigate = vi.fn(), currentPath = "/commerce/shops") {
+  return render(
+    <>
+      <OnboardingGuideEntry currentPath={currentPath} collapsed={false} />
+      <OnboardingAssistantDrawer onNavigate={onNavigate} />
+    </>,
+  );
+}
+
+const guideEntry = () => screen.queryByRole("button", { name: /新手引导/ });
 
 const mockStore = {
   currentUser: { userId: "user-1", isOwner: true },
@@ -41,16 +54,16 @@ describe("OnboardingAssistantDrawer", () => {
     vi.clearAllMocks();
   });
 
-  it("renders persistent floating guide trigger and opens the linear checklist drawer", () => {
+  it("shows the guide entry with its progress in the sidebar and opens the linear checklist drawer", () => {
     syncRealShopPresence(true);
     const onNavigate = vi.fn();
 
-    render(<OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={onNavigate} />);
+    renderGuide(onNavigate);
 
-    const fab = screen.getByTestId("onboarding-assistant-fab");
-    expect(fab.textContent).toContain("新手引导 · 1/3");
+    const entry = guideEntry();
+    expect(entry?.textContent).toContain("新手引导 · 1/3");
 
-    fireEvent.click(fab);
+    fireEvent.click(entry!);
 
     const drawer = screen.getByTestId("onboarding-assistant-drawer");
     expect(drawer).toBeTruthy();
@@ -70,9 +83,7 @@ describe("OnboardingAssistantDrawer", () => {
     openOnboardingAssistant("affiliate");
     const onNavigate = vi.fn();
 
-    render(
-      <OnboardingAssistantDrawer currentPath="/commerce/affiliate/campaigns" onNavigate={onNavigate} />,
-    );
+    renderGuide(onNavigate, "/commerce/affiliate/campaigns");
 
     const handoff = screen.getByTestId("onboarding-handoff-affiliate");
     expect(handoff.textContent).toContain("第 1 个达人定邀计划已生效");
@@ -82,16 +93,16 @@ describe("OnboardingAssistantDrawer", () => {
     expect(onNavigate).toHaveBeenCalledWith("/commerce/customer-service/conversations");
   });
 
-  it("shows graduation banner once all steps complete and permanently hides floating pill on acknowledge, while sidebar icon reopens it", () => {
+  it("shows graduation banner once all steps complete and permanently hides the sidebar entry on acknowledge, while the account menu reopens it", () => {
     syncRealShopPresence(true);
     completeOnboardingMilestone("affiliateQuickstartDone");
     completeOnboardingMilestone("csQuickstartDone");
 
-    render(<OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={vi.fn()} />);
+    renderGuide();
 
-    const fab = screen.getByTestId("onboarding-assistant-fab");
-    expect(fab.textContent).toContain("新手引导 ✓");
-    fireEvent.click(fab);
+    const entry = guideEntry();
+    expect(entry?.textContent).toContain("新手引导 ✓");
+    fireEvent.click(entry!);
 
     const graduation = screen.getByTestId("onboarding-graduation-banner");
     expect(graduation.textContent).toContain("新手设置全部完成");
@@ -99,39 +110,39 @@ describe("OnboardingAssistantDrawer", () => {
     fireEvent.click(screen.getByTestId("onboarding-graduate-hide"));
     expect(getOnboardingStateSnapshot().assistantDismissed).toBe(true);
     expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
-    expect(screen.queryByTestId("onboarding-assistant-fab")).toBeNull();
+    expect(guideEntry()).toBeNull();
 
     // The account flyout's setup guide entry reopens the drawer anytime (layout/account-menu.test.tsx).
     act(() => {
       openOnboardingAssistant(null);
     });
     expect(screen.getByTestId("onboarding-assistant-drawer")).toBeTruthy();
-    expect(screen.queryByTestId("onboarding-assistant-fab")).toBeNull();
+    expect(guideEntry()).toBeNull();
   });
 
-  it("allows hiding the floating guide early via Hide guide button in drawer footer", () => {
+  it("allows hiding the guide entry early via Hide guide button in drawer footer", () => {
     syncRealShopPresence(true);
     openOnboardingAssistant(null);
 
-    render(<OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={vi.fn()} />);
+    renderGuide();
 
     fireEvent.click(screen.getByTestId("onboarding-hide-guide"));
     expect(getOnboardingStateSnapshot().assistantDismissed).toBe(true);
     expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
-    expect(screen.queryByTestId("onboarding-assistant-fab")).toBeNull();
+    expect(guideEntry()).toBeNull();
   });
 
   it("tells about the automatic trial only while credit plans are off", () => {
     syncRealShopPresence(true);
     openOnboardingAssistant(null);
 
-    render(<OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={vi.fn()} />);
+    render(<OnboardingAssistantDrawer onNavigate={vi.fn()} />);
     expect(document.querySelector(".onboarding-assistant-trial-note")).toBeTruthy();
     cleanup();
 
     for (const enabled of [true, null]) {
       mockStore.copilotPlan.enabled = enabled;
-      render(<OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={vi.fn()} />);
+      render(<OnboardingAssistantDrawer onNavigate={vi.fn()} />);
       expect(screen.getByTestId("onboarding-assistant-drawer")).toBeTruthy();
       expect(document.querySelector(".onboarding-assistant-trial-note")).toBeNull();
       cleanup();
@@ -144,7 +155,7 @@ describe("OnboardingAssistantDrawer", () => {
 
     for (const enabled of [false, true, null]) {
       mockStore.copilotPlan.enabled = enabled;
-      render(<OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={vi.fn()} />);
+      render(<OnboardingAssistantDrawer onNavigate={vi.fn()} />);
       const connectCard = screen.getByTestId("onboarding-assistant-step-shopConnectedAndDiagnosed");
       expect(connectCard.textContent).toContain("店铺已连好");
       expect(connectCard.textContent).not.toMatch(/试用|额度|生效/);
@@ -152,11 +163,22 @@ describe("OnboardingAssistantDrawer", () => {
     }
   });
 
+  it("keeps the guide entry off the onboarding page and away from non-owners", () => {
+    syncRealShopPresence(true);
+    renderGuide(vi.fn(), "/onboarding");
+    expect(guideEntry()).toBeNull();
+    cleanup();
+
+    mockStore.currentUser = { userId: "user-2", isOwner: false };
+    renderGuide();
+    expect(guideEntry()).toBeNull();
+  });
+
   it("words the trial note as an offer for new accounts, not as a fact about this account", () => {
     syncRealShopPresence(true);
     openOnboardingAssistant(null);
 
-    render(<OnboardingAssistantDrawer currentPath="/commerce/shops" onNavigate={vi.fn()} />);
+    render(<OnboardingAssistantDrawer onNavigate={vi.fn()} />);
     const note = document.querySelector(".onboarding-assistant-trial-note");
     expect(note?.textContent).toContain("可获赠 14 天试用");
     expect(note?.textContent).not.toContain("已自动开启");

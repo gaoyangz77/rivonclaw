@@ -1,18 +1,23 @@
 import { useTranslation } from "react-i18next";
-import { InfoIcon } from "../../../components/icons.js";
-import { Select } from "../../../components/inputs/Select.js";
 import {
+  TkAlert,
   TkButton,
+  TkChoiceSelect,
   TkConfirmDialog as ConfirmDialog,
+  TkEmptyState,
+  TkFormStack,
+  TkKeyValueList,
   TkModal as Modal,
   TkModalBody,
   TkModalFooter,
+  TkModalHeader,
+  TkText,
 } from "../../../components/design-system/index.js";
 import type { useAffiliateDeveloperRoster } from "../hooks/useAffiliateDeveloperRoster.js";
 import { AffiliateEmailAccountPanel } from "./AffiliateEmailAccountPanel.js";
 import { AffiliateWhatsAppAccountPanel } from "./AffiliateWhatsAppAccountPanel.js";
 import { AffiliateWhatsAppProxyPanel } from "./AffiliateWhatsAppProxyPanel.js";
-import { ChannelAccountRows } from "./AffiliateDeveloperChannels.js";
+import { ChannelAccountsTable } from "./AffiliateDeveloperChannels.js";
 import { DeveloperEditor } from "./AffiliateDeveloperEditor.js";
 
 type Roster = ReturnType<typeof useAffiliateDeveloperRoster>;
@@ -71,6 +76,19 @@ export function AffiliateDeveloperDialogs({
     setForm,
     myDeviceId,
   } = editor;
+  const channelName = (channel: "WHATSAPP" | "EMAIL" | null) =>
+    channel === "WHATSAPP" ? "WhatsApp" : "Outlook";
+  const transferTitle = pendingAccountTransfer
+    ? `${t("ecommerce.affiliateTeam.transferAccount")} · ${channelName(pendingAccountTransfer.channel)}`
+    : t("ecommerce.affiliateTeam.transferAccount");
+  const connectTitle = `${t("ecommerce.affiliateTeam.connectChannel")} · ${channelName(connectChannel)}`;
+  const proxyPoolTitle = t("ecommerce.affiliateWorkspace.whatsapp.proxyPool", {
+    defaultValue: "Proxy pool",
+  });
+  const unassignedTitle = t("ecommerce.affiliateTeam.unassignedAccountsTitle", {
+    defaultValue: "Unassigned outreach accounts",
+  });
+  const editorTitle = editingDeveloperName ?? t("ecommerce.affiliateTeam.newDeveloper");
   return (
     <>
       <Modal
@@ -80,61 +98,58 @@ export function AffiliateDeveloperDialogs({
           setPendingAccountTransfer(null);
           setTransferTargetId("");
         }}
-        title={
-          pendingAccountTransfer
-            ? `${t("ecommerce.affiliateTeam.transferAccount")} · ${pendingAccountTransfer.channel === "WHATSAPP" ? "WhatsApp" : "Outlook"}`
-            : t("ecommerce.affiliateTeam.transferAccount")
-        }
+        title={transferTitle}
+        hideHeader
         size="md"
-        className="affiliate-account-transfer-modal"
         padding="none"
-        closeLabel={t("common.close")}
         preventBackdropClose={transferBusy}
         portal
       >
         {pendingAccountTransfer && (
           <>
-            <TkModalBody className="affiliate-account-transfer-content">
-              <div
-                className={`affiliate-account-transfer-summary is-${pendingAccountTransfer.channel.toLowerCase()}`}
-              >
-                <span className="affiliate-account-transfer-mark" aria-hidden="true">
-                  {pendingAccountTransfer.channel === "WHATSAPP" ? "W" : "O"}
-                </span>
-                <div>
-                  <small>
-                    {pendingAccountTransfer.channel === "WHATSAPP" ? "WhatsApp" : "Outlook"}
-                  </small>
-                  <strong>
-                    {pendingAccountTransfer.displayName ||
-                      pendingAccountTransfer.phoneNumber ||
-                      pendingAccountTransfer.emailAddress ||
-                      t("ecommerce.affiliateTeam.unnamedAccount")}
-                  </strong>
-                  {(pendingAccountTransfer.phoneNumber || pendingAccountTransfer.emailAddress) &&
-                    pendingAccountTransfer.displayName && (
-                      <span>
-                        {pendingAccountTransfer.phoneNumber || pendingAccountTransfer.emailAddress}
-                      </span>
-                    )}
-                </div>
-              </div>
-              <label className="affiliate-account-transfer-target">
-                <span>{t("ecommerce.affiliateTeam.transferTarget")}</span>
-                <Select
+            <TkModalHeader title={transferTitle} />
+            <TkModalBody scroll>
+              <TkFormStack>
+                <TkKeyValueList
+                  labelWidth="sm"
+                  columns="single"
+                  items={[
+                    {
+                      id: "account",
+                      label: pendingAccountTransfer.channel === "WHATSAPP" ? "WhatsApp" : "Outlook",
+                      value: (
+                        <>
+                          {pendingAccountTransfer.displayName ||
+                            pendingAccountTransfer.phoneNumber ||
+                            pendingAccountTransfer.emailAddress ||
+                            t("ecommerce.affiliateTeam.unnamedAccount")}
+                          {(pendingAccountTransfer.phoneNumber ||
+                            pendingAccountTransfer.emailAddress) &&
+                            pendingAccountTransfer.displayName && (
+                              <TkText tone="muted" size="supporting" as="span">
+                                {" "}
+                                {pendingAccountTransfer.phoneNumber ||
+                                  pendingAccountTransfer.emailAddress}
+                              </TkText>
+                            )}
+                        </>
+                      ),
+                      sensitive: true,
+                    },
+                  ]}
+                />
+                <TkChoiceSelect
+                  label={t("ecommerce.affiliateTeam.transferTarget")}
                   value={transferTargetId}
                   onChange={setTransferTargetId}
                   options={transferOwnerOptions}
                   placeholder={t("ecommerce.affiliateTeam.transferTargetPlaceholder")}
-                  ariaLabel={t("ecommerce.affiliateTeam.transferTarget")}
                   searchable
                   searchPlaceholder={t("ecommerce.affiliateTeam.ownerSearchPlaceholder")}
+                  width="lg"
                 />
-              </label>
-              <p className="affiliate-account-transfer-warning">
-                <InfoIcon />
-                {t("ecommerce.affiliateTeam.transferConfirm")}
-              </p>
+                <TkAlert tone="warning">{t("ecommerce.affiliateTeam.transferConfirm")}</TkAlert>
+              </TkFormStack>
             </TkModalBody>
             <TkModalFooter
               cancel={
@@ -171,104 +186,100 @@ export function AffiliateDeveloperDialogs({
           setConnectChannel(null);
           setReconnectWhatsAppAccountId(null);
         }}
-        title={
-          connectChannel === "WHATSAPP"
-            ? `${t("ecommerce.affiliateTeam.connectChannel")} · WhatsApp`
-            : `${t("ecommerce.affiliateTeam.connectChannel")} · Outlook`
-        }
+        title={connectTitle}
+        hideHeader
         size="lg"
-        className={`affiliate-channel-onboarding-modal ${connectChannel === "WHATSAPP" ? "is-whatsapp" : "is-email"}`}
         padding="none"
-        closeLabel={t("common.close")}
         portal
       >
-        {businessDeveloperId && connectChannel === "WHATSAPP" && (
-          <AffiliateWhatsAppAccountPanel
-            businessDeveloperId={businessDeveloperId}
-            showAccountList={false}
-            reconnectBindingId={reconnectWhatsAppAccountId}
-            onFlowComplete={() => {
-              setReconnectWhatsAppAccountId(null);
-              setConnectChannel(null);
-            }}
-            onAccountsChanged={refreshChannelData}
-          />
-        )}
-        {businessDeveloperId && connectChannel === "EMAIL" && (
-          <AffiliateEmailAccountPanel
-            businessDeveloperId={businessDeveloperId}
-            showAccountList={false}
-            onAccountsChanged={refreshChannelData}
-          />
-        )}
+        <TkModalHeader title={connectTitle} />
+        <TkModalBody scroll>
+          {businessDeveloperId && connectChannel === "WHATSAPP" && (
+            <AffiliateWhatsAppAccountPanel
+              businessDeveloperId={businessDeveloperId}
+              showAccountList={false}
+              reconnectBindingId={reconnectWhatsAppAccountId}
+              onFlowComplete={() => {
+                setReconnectWhatsAppAccountId(null);
+                setConnectChannel(null);
+              }}
+              onAccountsChanged={refreshChannelData}
+            />
+          )}
+          {businessDeveloperId && connectChannel === "EMAIL" && (
+            <AffiliateEmailAccountPanel
+              businessDeveloperId={businessDeveloperId}
+              showAccountList={false}
+              onAccountsChanged={refreshChannelData}
+            />
+          )}
+        </TkModalBody>
       </Modal>
 
       <Modal
         isOpen={showProxyPool}
         onClose={() => setShowProxyPool(false)}
-        title={t("ecommerce.affiliateWorkspace.whatsapp.proxyPool", { defaultValue: "Proxy pool" })}
+        title={proxyPoolTitle}
+        hideHeader
         size="xl"
-        className="affiliate-proxy-pool-modal"
-        closeLabel={t("common.close")}
+        padding="none"
         portal
       >
-        <AffiliateWhatsAppProxyPanel />
+        <TkModalHeader title={proxyPoolTitle} />
+        <TkModalBody scroll>
+          <AffiliateWhatsAppProxyPanel />
+        </TkModalBody>
       </Modal>
 
       <Modal
         isOpen={showUnassignedAccounts}
         onClose={() => setShowUnassignedAccounts(false)}
-        title={t("ecommerce.affiliateTeam.unassignedAccountsTitle", {
-          defaultValue: "Unassigned outreach accounts",
-        })}
+        title={unassignedTitle}
+        hideHeader
         size="xl"
-        className="affiliate-unassigned-modal"
         padding="none"
-        closeLabel={t("common.close")}
         portal
       >
-        <div className="affiliate-unassigned-body">
-          <p>
-            {t("ecommerce.affiliateTeam.unassignedAccountsHint", {
-              defaultValue:
-                "Assign each account to the BD who will use it for creator communication.",
-            })}
-          </p>
-          <ChannelAccountRows
-            channel="WHATSAPP"
-            accounts={unassignedWhatsapp}
-            ownerOptions={ownerOptions}
-            onOwnerChange={requestAccountOwnerChange}
-            t={t}
-          />
-          <ChannelAccountRows
-            channel="EMAIL"
-            accounts={unassignedEmail}
-            ownerOptions={ownerOptions}
-            onOwnerChange={requestAccountOwnerChange}
-            t={t}
-          />
-          {unassignedChannelCount === 0 && (
-            <div className="affiliate-channel-empty">
-              {t("ecommerce.affiliateTeam.noUnassignedAccounts", {
+        <TkModalHeader
+          title={unassignedTitle}
+          description={t("ecommerce.affiliateTeam.unassignedAccountsHint", {
+            defaultValue:
+              "Assign each account to the BD who will use it for creator communication.",
+          })}
+        />
+        <TkModalBody scroll>
+          {unassignedChannelCount === 0 ? (
+            <TkEmptyState
+              title={t("ecommerce.affiliateTeam.noUnassignedAccounts", {
                 defaultValue: "All outreach accounts are assigned.",
               })}
-            </div>
+            />
+          ) : (
+            <ChannelAccountsTable
+              showChannel
+              entries={[
+                ...unassignedWhatsapp.map((account) => ({ channel: "WHATSAPP" as const, account })),
+                ...unassignedEmail.map((account) => ({ channel: "EMAIL" as const, account })),
+              ]}
+              ownerOptions={ownerOptions}
+              onOwnerChange={requestAccountOwnerChange}
+              t={t}
+            />
           )}
-        </div>
+        </TkModalBody>
       </Modal>
 
       <Modal
         isOpen={editing}
         onClose={closeDeveloperEditor}
-        title={editingDeveloperName ?? t("ecommerce.affiliateTeam.newDeveloper")}
-        size="xl"
-        className="affiliate-developer-modal"
+        title={editorTitle}
+        hideHeader
+        size="lg"
         padding="none"
-        closeLabel={t("common.close")}
         preventBackdropClose={writeBusy}
         portal
       >
+        <TkModalHeader title={editorTitle} />
         <DeveloperEditor
           form={form}
           setForm={setForm}

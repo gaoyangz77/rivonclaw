@@ -5,16 +5,21 @@ import { GQL } from "@rivonclaw/core";
 import {
   TkAlert,
   TkButton,
+  TkCheckbox,
+  TkCluster,
   TkField,
+  TkFormGroup,
   TkFormStack,
   TkModal,
   TkModalBody,
   TkModalFooter,
+  TkModalHeader,
   TkPanel,
   TkPanelBody,
   TkSegmented,
   TkSelect,
   TkTextArea,
+  TkToolbar,
 } from "../../../components/design-system/index.js";
 import { formatLocalizedTimeZoneLabel } from "../../../lib/format-datetime.js";
 import { useToolDisplayLabel } from "../../../lib/tool-display.js";
@@ -136,10 +141,14 @@ export const TaskFormModal = observer(function TaskFormModal({
       isOpen
       onClose={onClose}
       title={t(editing ? `${PREFIX}.form.editTitle` : `${PREFIX}.form.createTitle`)}
+      hideHeader
       size="lg"
       padding="none"
     >
-      <TkModalBody>
+      <TkModalHeader
+        title={t(editing ? `${PREFIX}.form.editTitle` : `${PREFIX}.form.createTitle`)}
+      />
+      <TkModalBody scroll>
         <TkFormStack>
           {failure && (
             <TkAlert
@@ -201,7 +210,7 @@ export const TaskFormModal = observer(function TaskFormModal({
             />
           )}
           {draft.kind === GQL.ScheduleKind.Every && (
-            <div className="bst-form-row">
+            <TkToolbar variant="open">
               <TkField
                 type="number"
                 min={1}
@@ -223,7 +232,7 @@ export const TaskFormModal = observer(function TaskFormModal({
                   </option>
                 ))}
               </TkSelect>
-            </div>
+            </TkToolbar>
           )}
           {draft.kind === GQL.ScheduleKind.Cron && (
             <TkField
@@ -263,58 +272,51 @@ export const TaskFormModal = observer(function TaskFormModal({
             onChange={(event) => update("timeoutSeconds", event.target.value)}
           />
 
-          <div className="tk-v1-field">
-            <div className="bst-tools-header">
-              <span className="tk-v1-label">{t(`${PREFIX}.form.tools`)}</span>
-              <span className="bst-tools-actions">
-                <TkButton
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => update("toolIds", [...tools] as GQL.ToolId[])}
-                >
-                  {t(`${PREFIX}.form.selectAll`)}
-                </TkButton>
-                <TkButton size="sm" variant="ghost" onClick={() => update("toolIds", [])}>
-                  {t(`${PREFIX}.form.selectNone`)}
-                </TkButton>
-              </span>
-            </div>
+          <TkFormGroup
+            title={t(`${PREFIX}.form.tools`)}
+            description={t(`${PREFIX}.form.toolsHint`)}
+          >
+            <TkCluster>
+              <TkButton
+                size="sm"
+                variant="ghost"
+                onClick={() => update("toolIds", [...tools] as GQL.ToolId[])}
+              >
+                {t(`${PREFIX}.form.selectAll`)}
+              </TkButton>
+              <TkButton size="sm" variant="ghost" onClick={() => update("toolIds", [])}>
+                {t(`${PREFIX}.form.selectNone`)}
+              </TkButton>
+            </TkCluster>
             <TkPanel variant="subtle" padding="none">
               <TkPanelBody scroll className="bst-tools-list">
-                {tools.map((id) => (
-                  <label key={id} className="form-checkbox-row">
-                    <input
-                      type="checkbox"
+                <TkFormStack gap="sm">
+                  {tools.map((id) => (
+                    <TkCheckbox
+                      key={id}
+                      label={toolLabel(id)}
                       checked={draft.toolIds.includes(id as GQL.ToolId)}
-                      onChange={(event) => toggleTool(id as GQL.ToolId, event.target.checked)}
+                      onChange={(checked) => toggleTool(id as GQL.ToolId, checked)}
                     />
-                    <span className="form-checkbox-label">{toolLabel(id)}</span>
-                  </label>
-                ))}
+                  ))}
+                </TkFormStack>
               </TkPanelBody>
             </TkPanel>
-            <div className="tk-v1-field-support">{t(`${PREFIX}.form.toolsHint`)}</div>
-          </div>
+          </TkFormGroup>
 
           {draft.kind === GQL.ScheduleKind.At && (
-            <label className="form-checkbox-row">
-              <input
-                type="checkbox"
-                checked={draft.deleteAfterRun}
-                onChange={(event) => update("deleteAfterRun", event.target.checked)}
-              />
-              <span className="form-checkbox-label">{t(`${PREFIX}.form.deleteAfterRun`)}</span>
-            </label>
+            <TkCheckbox
+              label={t(`${PREFIX}.form.deleteAfterRun`)}
+              checked={draft.deleteAfterRun}
+              onChange={(checked) => update("deleteAfterRun", checked)}
+            />
           )}
           {!editing && (
-            <label className="form-checkbox-row">
-              <input
-                type="checkbox"
-                checked={draft.enabled}
-                onChange={(event) => update("enabled", event.target.checked)}
-              />
-              <span className="form-checkbox-label">{t(`${PREFIX}.form.enabled`)}</span>
-            </label>
+            <TkCheckbox
+              label={t(`${PREFIX}.form.enabled`)}
+              checked={draft.enabled}
+              onChange={(checked) => update("enabled", checked)}
+            />
           )}
         </TkFormStack>
       </TkModalBody>

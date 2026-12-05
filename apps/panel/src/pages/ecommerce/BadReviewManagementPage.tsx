@@ -5,12 +5,13 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import {
   TkAlert,
-  TkBadge,
   TkButton,
   TkEmptyState,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
+  TkPanelBody,
+  TkPanelHeader,
 } from "../../components/design-system/index.js";
 import { ModuleNuxBanner } from "../../components/onboarding/ModuleNuxBanner.js";
 import { DownloadIcon } from "../../components/icons.js";
@@ -131,49 +132,6 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
         data-tutorial-id="bad-review-header"
         title={t("ecommerce.badReview.pageTitle")}
         description={t("ecommerce.badReview.pageSubtitle")}
-        actions={
-          <>
-            {badReview.loaded ? (
-              <TkBadge tone="info">
-                {t("ecommerce.badReview.totalCount", { count: badReview.totalCount })}
-              </TkBadge>
-            ) : null}
-            <TkButton
-              variant="secondary"
-              disabled={badReview.loading}
-              aria-busy={badReview.loading || undefined}
-              onClick={() => badReview.fetchReviews().catch(() => {})}
-            >
-              {t("common.refresh")}
-            </TkButton>
-            <TkButton
-              variant="secondary"
-              leadingIcon={<DownloadIcon />}
-              onClick={() => {
-                downloadTemplate().catch((err: unknown) =>
-                  showToast(err instanceof Error ? err.message : String(err), "error"),
-                );
-              }}
-            >
-              {t("ecommerce.badReview.downloadTemplate")}
-            </TkButton>
-            <TkButton
-              variant="secondary"
-              disabled={badReview.bulkSelectedIds.length === 0 || followUpLocked}
-              data-tutorial-id="bad-review-bulk-followup"
-              onClick={() => setBulkOpen(true)}
-            >
-              {t("ecommerce.badReview.bulk.button", { count: badReview.bulkSelectedIds.length })}
-            </TkButton>
-            <TkButton
-              variant="primary"
-              data-tutorial-id="bad-review-import"
-              onClick={() => setImportOpen(true)}
-            >
-              {t("ecommerce.badReview.importButton")}
-            </TkButton>
-          </>
-        }
       />
       <ModuleNuxBanner
         moduleKey="badReview"
@@ -187,12 +145,6 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
         subject={t("ecommerce.badReview.bulk.title")}
       />
       <TkAlert tone="info">{t("ecommerce.badReview.coverageNotice")}</TkAlert>
-      <BadReviewFilters />
-      {badReview.error ? (
-        <TkAlert tone="danger" title={t("ecommerce.badReview.loadFailed")}>
-          {badReview.error}
-        </TkAlert>
-      ) : null}
       {badReview.actionError && !badReview.selectedReviewId ? (
         <TkAlert
           tone="danger"
@@ -206,9 +158,55 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
           {badReview.actionError}
         </TkAlert>
       ) : null}
-      <div data-tutorial-id="bad-review-table">
+      {/* List page (README 6.19): one panel holding the header, the filter bar, the table and paging. */}
+      <TkPanel padding="none" data-tutorial-id="bad-review-table">
+        <TkPanelHeader
+          title={
+            badReview.loaded
+              ? t("ecommerce.badReview.totalCount", { count: badReview.totalCount })
+              : t("ecommerce.badReview.pageTitle")
+          }
+          actions={
+            <>
+              <TkButton
+                variant="secondary"
+                leadingIcon={<DownloadIcon />}
+                onClick={() => {
+                  downloadTemplate().catch((err: unknown) =>
+                    showToast(err instanceof Error ? err.message : String(err), "error"),
+                  );
+                }}
+              >
+                {t("ecommerce.badReview.downloadTemplate")}
+              </TkButton>
+              <TkButton
+                variant="secondary"
+                disabled={badReview.bulkSelectedIds.length === 0 || followUpLocked}
+                data-tutorial-id="bad-review-bulk-followup"
+                onClick={() => setBulkOpen(true)}
+              >
+                {t("ecommerce.badReview.bulk.button", { count: badReview.bulkSelectedIds.length })}
+              </TkButton>
+              <TkButton
+                variant="primary"
+                data-tutorial-id="bad-review-import"
+                onClick={() => setImportOpen(true)}
+              >
+                {t("ecommerce.badReview.importButton")}
+              </TkButton>
+            </>
+          }
+        />
+        <BadReviewFilters />
+        {badReview.error ? (
+          <TkPanelBody>
+            <TkAlert tone="danger" title={t("ecommerce.badReview.loadFailed")}>
+              {badReview.error}
+            </TkAlert>
+          </TkPanelBody>
+        ) : null}
         {showReassuringEmpty ? (
-          <TkPanel variant="subtle" padding="lg" data-testid="bad-review-reassuring-empty">
+          <TkPanelBody data-testid="bad-review-reassuring-empty">
             <TkEmptyState
               title={t("onboardingModules.badReviewEmptyCleanTitle")}
               description={t("onboardingModules.badReviewEmptyCleanDesc")}
@@ -218,11 +216,11 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
                 </TkButton>
               }
             />
-          </TkPanel>
+          </TkPanelBody>
         ) : (
           <BadReviewTable onStart={startFollowUp} onOpenConversation={openConversation} />
         )}
-      </div>
+      </TkPanel>
       <BadReviewDetailModal onStart={startFollowUp} onOpenConversation={openConversation} />
       <BadReviewImportModal isOpen={importOpen} onClose={() => setImportOpen(false)} />
       <BadReviewBulkFollowUpModal isOpen={bulkOpen} onClose={() => setBulkOpen(false)} />

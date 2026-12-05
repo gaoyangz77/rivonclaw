@@ -94,6 +94,62 @@ describe("protected Creator directory", () => {
     expect(screen.getByText("Keep with the founder")).toBeTruthy();
   });
 
+  it("pages through the list with the shared pager", async () => {
+    const firstPage = page([protection]);
+    firstPage.data.affiliateCreatorProtections.totalCount = 60;
+    const secondPage = page([{ ...protection, id: "protection-26", username: "bob_tk" }]);
+    secondPage.data.affiliateCreatorProtections.totalCount = 60;
+    secondPage.data.affiliateCreatorProtections.offset = 25;
+    render(
+      <MockedProvider
+        mocks={
+          [
+            { request: protectionsRequest, result: firstPage, maxUsageCount: 5 },
+            {
+              request: {
+                query: AFFILIATE_CREATOR_PROTECTIONS_QUERY,
+                variables: {
+                  input: {
+                    offset: 25,
+                    limit: 25,
+                    search: null,
+                    businessDeveloperId: null,
+                    resolution: null,
+                  },
+                },
+              },
+              result: secondPage,
+              maxUsageCount: 5,
+            },
+            {
+              request: {
+                query: AFFILIATE_BUSINESS_DEVELOPERS_QUERY,
+                variables: { includeArchived: true },
+              },
+              result: { data: { affiliateBusinessDevelopers: [] } },
+              maxUsageCount: 5,
+            },
+          ] as never
+        }
+      >
+        <ToastProvider>
+          <AffiliateProtectionDirectory />
+        </ToastProvider>
+      </MockedProvider>,
+    );
+    await screen.findByText("@alice_tk");
+    const pager = screen.getByRole("navigation", { name: i18n.t("patternParts.pagination.label") });
+    expect(
+      within(pager).getByText(
+        i18n.t("patternParts.pagination.range", { from: 1, to: 1, total: 60 }),
+      ),
+    ).toBeTruthy();
+    fireEvent.click(
+      within(pager).getByRole("button", { name: i18n.t("patternParts.pagination.next") }),
+    );
+    expect(await screen.findByText("@bob_tk")).toBeTruthy();
+  });
+
   it("asks before removing a protection, and removes it only on confirmation", async () => {
     const removed = vi.fn(() => ({
       data: {
@@ -108,12 +164,17 @@ describe("protected Creator directory", () => {
     }));
     renderDirectory([
       {
-        request: { query: REMOVE_AFFILIATE_CREATOR_PROTECTION_MUTATION, variables: { id: "protection-1" } },
+        request: {
+          query: REMOVE_AFFILIATE_CREATOR_PROTECTION_MUTATION,
+          variables: { id: "protection-1" },
+        },
         result: removed,
       },
     ]);
     await screen.findByText("@alice_tk");
-    const remove = i18n.t("ecommerce.affiliateTeam.removeProtection", { defaultValue: "Remove protection" });
+    const remove = i18n.t("ecommerce.affiliateTeam.removeProtection", {
+      defaultValue: "Remove protection",
+    });
 
     fireEvent.click(screen.getByRole("button", { name: remove }));
     expect(removed).not.toHaveBeenCalled();
@@ -123,7 +184,9 @@ describe("protected Creator directory", () => {
 
     fireEvent.click(screen.getByRole("button", { name: remove }));
     fireEvent.click(
-      within(await screen.findByRole("dialog")).getByRole("button", { name: i18n.t("common.remove") }),
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: i18n.t("common.remove"),
+      }),
     );
     await waitFor(() => expect(removed).toHaveBeenCalledOnce());
   });
@@ -141,7 +204,10 @@ describe("protected Creator directory", () => {
     const mocks = [
       counting,
       {
-        request: { query: AFFILIATE_BUSINESS_DEVELOPERS_QUERY, variables: { includeArchived: true } },
+        request: {
+          query: AFFILIATE_BUSINESS_DEVELOPERS_QUERY,
+          variables: { includeArchived: true },
+        },
         result: { data: { affiliateBusinessDevelopers: [] } },
         maxUsageCount: 5,
       },

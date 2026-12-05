@@ -44,8 +44,7 @@ it("looks up one internal code and selects a Knowledge identity, not shop/produc
   expect(
     screen.getByText(
       (_content, element) =>
-        element?.textContent?.includes("已关联 3 个店铺商品") === true &&
-        element.classList.contains("merchant-pid-filter-result"),
+        element?.tagName === "P" && element.textContent?.includes("已关联 3 个店铺商品") === true,
     ),
   ).toBeTruthy();
   expect(screen.getByText("结果仅包含当前选中的店铺。")).toBeTruthy();

@@ -20,15 +20,29 @@ import {
   AFFILIATE_BI_DATA_QUERY,
   AFFILIATE_BI_DIMENSION_VALUES_QUERY,
 } from "../../../api/affiliate-analytics-queries.js";
-import { Select } from "../../../components/inputs/Select.js";
 import { ProductTableCell } from "../../../components/ecommerce/ProductTableCell.js";
 import {
+  TkAlert,
+  TkBadge,
   TkButton,
+  TkCheckbox,
+  TkChoiceSelect,
+  TkCluster,
+  TkEmptyState,
+  TkField,
+  TkFilterBar,
+  TkFormGroup,
+  TkMetric,
   TkPanel,
   TkPanelBody,
+  TkPanelFooter,
+  TkPanelHeader,
   TkSegmented,
+  TkStatGrid,
   TkTableFrame,
+  TkText,
 } from "../../../components/design-system/index.js";
+import { filterBarLabels } from "../../../lib/pattern-labels.js";
 import {
   PLATFORM_DATASET,
   RATE_COMPONENTS,
@@ -119,18 +133,12 @@ function FreshnessBadge({
 }) {
   const { t, i18n } = useTranslation();
   return (
-    <span
-      className={`affiliate-freshness${freshness?.stale ? " is-stale" : ""}`}
-      title={freshness?.warnings.join("\n")}
-    >
-      <i />
-      <strong>{label}</strong>
-      <span>
-        {freshness?.stale
-          ? t("ecommerce.affiliateAnalytics.stale")
-          : formatTimestamp(freshness?.asOf, i18n.language)}
-      </span>
-    </span>
+    <TkBadge tone={freshness?.stale ? "warning" : "success"} dot>
+      {label}{" "}
+      {freshness?.stale
+        ? t("ecommerce.affiliateAnalytics.stale")
+        : formatTimestamp(freshness?.asOf, i18n.language)}
+    </TkBadge>
   );
 }
 
@@ -150,12 +158,7 @@ function ExploreKpi({
       : kind === "rate"
         ? formatPercent(value, i18n.language)
         : formatNumber(value, i18n.language, true);
-  return (
-    <div className="affiliate-kpi">
-      <span>{label}</span>
-      <strong>{formatted}</strong>
-    </div>
-  );
+  return <TkMetric label={label} value={formatted} />;
 }
 
 export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[] }) {
@@ -364,276 +367,300 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
     void execute(next);
   };
 
+  const datasetTitle = (datasetId: string) =>
+    datasetId === PLATFORM_DATASET
+      ? t("ecommerce.affiliateAnalytics.platformTitle")
+      : t("ecommerce.affiliateAnalytics.sampleTitle");
+  const sortOrLimitSet =
+    (draft.sortField ? 1 : 0) +
+    (draft.sortDirection !== "DESC" ? 1 : 0) +
+    (draft.limit !== 100 ? 1 : 0);
+
   return (
-    <div className="affiliate-explore" data-tutorial-id="affiliate-analytics-explore">
-      <section className="affiliate-contract-selector" data-tutorial-id="affiliate-analytics-query">
-        <div>
-          <span>{t("ecommerce.affiliateAnalytics.explore.contract")}</span>
-          <h2>{t("ecommerce.affiliateAnalytics.explore.chooseContract")}</h2>
-        </div>
-        {CONTRACTS.map((datasetId) => (
-          <button
-            key={datasetId}
-            type="button"
-            className={`${draft.datasetId === datasetId ? "active" : ""} ${datasetId === PLATFORM_DATASET ? "platform" : "sample"}`}
-            onClick={() => {
-              setDraft((current) => nextAffiliateDatasetDraft(current, datasetId));
-              setRows([]);
-              setResult(null);
-              setExecuted(null);
-            }}
-          >
-            {datasetId === PLATFORM_DATASET
-              ? t("ecommerce.affiliateAnalytics.platformTitle")
-              : t("ecommerce.affiliateAnalytics.sampleTitle")}
-          </button>
-        ))}
-      </section>
-
-      <section className="affiliate-query-composer">
-        <div className="affiliate-composer-row">
-          <AffiliateShopScopeControl
-            shops={shops}
-            selected={shopIds}
-            onChange={(next) => setDraft((current) => ({ ...current, shopIds: next }))}
-          />
-          <label>
-            <span>{t("ecommerce.affiliateAnalytics.startDate")}</span>
-            <input
-              type="date"
-              value={draft.startDateGe}
-              onChange={(event) =>
-                setDraft((current) => ({ ...current, startDateGe: event.target.value }))
-              }
-            />
-          </label>
-          <label>
-            <span>{t("ecommerce.affiliateAnalytics.endDate")}</span>
-            <input
-              type="date"
-              value={formatInputEndDate(draft.endDateLt)}
-              onChange={(event) =>
-                setDraft((current) => ({
-                  ...current,
-                  endDateLt: endDateLtFromInclusive(event.target.value),
-                }))
-              }
-            />
-          </label>
-          <label>
-            <span>{t("ecommerce.affiliateAnalytics.granularity")}</span>
-            <Select
-              ariaLabel={t("ecommerce.affiliateAnalytics.granularity")}
-              value={draft.granularity}
-              options={GRANULARITIES.map((item) => ({
-                value: item,
-                label: t(`ecommerce.affiliateAnalytics.granularities.${item}`),
+    <div className="affiliate-tab" data-tutorial-id="affiliate-analytics-explore">
+      <TkPanel as="section" padding="none" data-tutorial-id="affiliate-analytics-query">
+        <TkPanelHeader
+          eyebrow={t("ecommerce.affiliateAnalytics.explore.contract")}
+          title={t("ecommerce.affiliateAnalytics.explore.chooseContract")}
+          actions={
+            <TkSegmented
+              size="sm"
+              items={CONTRACTS.map((datasetId) => ({
+                id: datasetId,
+                label: datasetTitle(datasetId),
               }))}
-              onChange={(value) =>
-                setDraft((current) => ({ ...current, granularity: value as AffiliateGranularity }))
-              }
+              value={draft.datasetId}
+              onChange={(value) => {
+                setDraft((current) => nextAffiliateDatasetDraft(current, value as AffiliateDataset));
+                setRows([]);
+                setResult(null);
+                setExecuted(null);
+              }}
+              label={t("ecommerce.affiliateAnalytics.explore.contract")}
             />
-          </label>
-        </div>
+          }
+        />
+        <TkFilterBar
+          label={filterBarLabels(t).label}
+          filters={
+            <>
+              <AffiliateShopScopeControl
+                shops={shops}
+                selected={shopIds}
+                onChange={(next) => setDraft((current) => ({ ...current, shopIds: next }))}
+              />
+              <>
+                <TkField
+                  type="date"
+                  width="sm"
+                  label={t("ecommerce.affiliateAnalytics.startDate")}
+                  value={draft.startDateGe}
+                  onChange={(event) =>
+                    setDraft((current) => ({ ...current, startDateGe: event.target.value }))
+                  }
+                />
+                <TkField
+                  type="date"
+                  width="sm"
+                  label={t("ecommerce.affiliateAnalytics.endDate")}
+                  value={formatInputEndDate(draft.endDateLt)}
+                  onChange={(event) =>
+                    setDraft((current) => ({
+                      ...current,
+                      endDateLt: endDateLtFromInclusive(event.target.value),
+                    }))
+                  }
+                />
+              </>
+              <TkChoiceSelect
+                width="sm"
+                label={t("ecommerce.affiliateAnalytics.granularity")}
+                value={draft.granularity}
+                options={GRANULARITIES.map((item) => ({
+                  value: item,
+                  label: t(`ecommerce.affiliateAnalytics.granularities.${item}`),
+                }))}
+                onChange={(value) =>
+                  setDraft((current) => ({ ...current, granularity: value as AffiliateGranularity }))
+                }
+              />
+            </>
+          }
+          moreFilters={{
+            label: filterBarLabels(t).more,
+            activeCount: sortOrLimitSet,
+            content: (
+              <>
+                <TkChoiceSelect
+                  width="md"
+                  label={t("ecommerce.affiliateAnalytics.explore.sort")}
+                  value={draft.sortField}
+                  options={[
+                    { value: "", label: t("ecommerce.affiliateAnalytics.none") },
+                    ...[...draft.dimensions, ...draft.metrics].map((field) => ({
+                      value: field,
+                      label: fieldLabel(field),
+                    })),
+                  ]}
+                  onChange={(value) => setDraft((current) => ({ ...current, sortField: value }))}
+                />
+                <TkChoiceSelect
+                  width="sm"
+                  label={t("ecommerce.affiliateAnalytics.explore.direction")}
+                  value={draft.sortDirection}
+                  options={SORT_DIRECTIONS.map((direction) => ({
+                    value: direction,
+                    label: t(`ecommerce.affiliateAnalytics.explore.directions.${direction}`),
+                  }))}
+                  onChange={(value) =>
+                    setDraft((current) => ({ ...current, sortDirection: value as "ASC" | "DESC" }))
+                  }
+                />
+                <TkChoiceSelect
+                  width="xs"
+                  label={t("ecommerce.affiliateAnalytics.explore.limit")}
+                  value={String(draft.limit)}
+                  options={ROW_LIMITS.map((limit) => ({
+                    value: String(limit),
+                    label: String(limit),
+                  }))}
+                  onChange={(value) => setDraft((current) => ({ ...current, limit: Number(value) }))}
+                />
+              </>
+            ),
+          }}
+        />
+        <TkPanelBody>
+          <div className="affiliate-composer">
+            <div className="affiliate-composer-grid">
+              <TkFormGroup title={t("ecommerce.affiliateAnalytics.explore.metrics")}>
+                <TkPanel variant="subtle" padding="none" className="affiliate-composer-list">
+                  <TkPanelBody scroll padding="sm" className="affiliate-composer-choices">
+                    {catalog?.metrics.map((metric) => (
+                      <TkCheckbox
+                        key={metric.id}
+                        label={metricLabel(metric.id)}
+                        title={metric.description ?? undefined}
+                        checked={draft.metrics.includes(metric.id)}
+                        onChange={() =>
+                          setDraft((current) => ({
+                            ...current,
+                            metrics: current.metrics.includes(metric.id)
+                              ? current.metrics.filter((item) => item !== metric.id)
+                              : [...current.metrics, metric.id],
+                          }))
+                        }
+                      />
+                    ))}
+                  </TkPanelBody>
+                </TkPanel>
+              </TkFormGroup>
+              <TkFormGroup title={t("ecommerce.affiliateAnalytics.explore.groupBy")}>
+                <TkCluster gap="md">
+                  {GROUP_PRESETS.filter((preset) =>
+                    preset.dimensions.every((dimension) =>
+                      catalog?.dimensions.some((candidate) => candidate.id === dimension),
+                    ),
+                  ).map((preset) => {
+                    const active = preset.dimensions.every((dimension) =>
+                      draft.dimensions.includes(dimension),
+                    );
+                    const prospective = active
+                      ? draft.dimensions.filter(
+                          (dimension) => !preset.dimensions.includes(dimension as never),
+                        )
+                      : [...new Set([...draft.dimensions, ...preset.dimensions])];
+                    const disabled =
+                      !active &&
+                      !isAffiliateGroupingLegal(
+                        prospective,
+                        draft.filters.map((filter) => filter.dimension),
+                        groupingSets,
+                      );
+                    return (
+                      <TkCheckbox
+                        key={preset.key}
+                        label={t(`ecommerce.affiliateAnalytics.groupPresets.${preset.key}`)}
+                        checked={active}
+                        disabled={disabled}
+                        onChange={() => selectPreset(preset)}
+                      />
+                    );
+                  })}
+                </TkCluster>
+                {!legal && (
+                  <TkAlert tone="warning">
+                    {t("ecommerce.affiliateAnalytics.explore.invalidGrouping")}
+                  </TkAlert>
+                )}
+              </TkFormGroup>
+              <TkFormGroup title={t("ecommerce.affiliateAnalytics.explore.filters")}>
+                <div className="tk-v1-form-action-row">
+                  <TkChoiceSelect
+                    width="md"
+                    label={t("ecommerce.affiliateAnalytics.explore.filterDimension")}
+                    hideLabel
+                    value={filterDimension}
+                    options={filterDimensionOptions}
+                    onChange={setFilterDimension}
+                  />
+                  <TkChoiceSelect
+                    width="sm"
+                    label={t("ecommerce.affiliateAnalytics.explore.filterOperator")}
+                    hideLabel
+                    value={filterOperator}
+                    options={FILTER_OPERATORS.map((operator) => ({
+                      value: operator,
+                      label: t(`ecommerce.affiliateAnalytics.explore.operators.${operator}`),
+                    }))}
+                    onChange={(value) => setFilterOperator(value as "IN" | "NOT_IN")}
+                  />
+                </div>
+                <div className="tk-v1-form-action-row">
+                  <TkField
+                    type="search"
+                    width="lg"
+                    label={t("ecommerce.affiliateAnalytics.explore.searchValues")}
+                    hideLabel
+                    value={filterSearch}
+                    placeholder={t("ecommerce.affiliateAnalytics.explore.searchValues")}
+                    onChange={(event) => setFilterSearch(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") void searchValues();
+                    }}
+                  />
+                  <TkButton onClick={() => void searchValues()} disabled={valueState.loading}>
+                    {t("ecommerce.affiliateAnalytics.search")}
+                  </TkButton>
+                </div>
+                {/* Rendered only with results: as a bordered field, an empty frame
+                    would show before the first search. */}
+                {(valueState.data?.getEcommerceBiDimensionValues.items.length ?? 0) > 0 && (
+                  <TkPanel variant="subtle" padding="none" className="affiliate-value-results-frame">
+                    <TkPanelBody scroll padding="sm">
+                      <TkCluster>
+                        {valueState.data?.getEcommerceBiDimensionValues.items.map((item) => (
+                          <TkButton
+                            size="sm"
+                            key={item.value}
+                            onClick={() => addFilter(item.value, item.label)}
+                          >
+                            {item.label}
+                            {item.secondaryLabel && (
+                              <TkText tone="muted" size="supporting">
+                                {" "}
+                                {item.secondaryLabel}
+                              </TkText>
+                            )}
+                          </TkButton>
+                        ))}
+                      </TkCluster>
+                    </TkPanelBody>
+                  </TkPanel>
+                )}
+                <div className="tk-v1-form-action-row">
+                  <TkField
+                    width="lg"
+                    label={t("ecommerce.affiliateAnalytics.explore.exactValue")}
+                    hideLabel
+                    value={manualFilterValue}
+                    placeholder={t("ecommerce.affiliateAnalytics.explore.exactValue")}
+                    onChange={(event) => setManualFilterValue(event.target.value)}
+                  />
+                  <TkButton onClick={() => addFilter(manualFilterValue)}>
+                    {t("ecommerce.affiliateAnalytics.add")}
+                  </TkButton>
+                </div>
+              </TkFormGroup>
+            </div>
 
-        <div className="affiliate-composer-grid">
-          <div className="affiliate-composer-block">
-            <h3>{t("ecommerce.affiliateAnalytics.explore.metrics")}</h3>
-            <div className="affiliate-check-list">
-              {catalog?.metrics.map((metric) => (
-                <label key={metric.id} title={metric.description ?? undefined}>
-                  <input
-                    type="checkbox"
-                    checked={draft.metrics.includes(metric.id)}
-                    onChange={() =>
+            {draft.filters.length > 0 && (
+              <TkCluster>
+                {draft.filters.map((filter) => (
+                  <TkButton
+                    size="sm"
+                    key={filter.dimension}
+                    onClick={() =>
                       setDraft((current) => ({
                         ...current,
-                        metrics: current.metrics.includes(metric.id)
-                          ? current.metrics.filter((item) => item !== metric.id)
-                          : [...current.metrics, metric.id],
+                        filters: removeAffiliateFilter(current.filters, filter.dimension),
                       }))
                     }
-                  />
-                  <span>{metricLabel(metric.id)}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-          <div className="affiliate-composer-block">
-            <h3>{t("ecommerce.affiliateAnalytics.explore.groupBy")}</h3>
-            <div className="affiliate-chip-list">
-              {GROUP_PRESETS.filter((preset) =>
-                preset.dimensions.every((dimension) =>
-                  catalog?.dimensions.some((candidate) => candidate.id === dimension),
-                ),
-              ).map((preset) => {
-                const active = preset.dimensions.every((dimension) =>
-                  draft.dimensions.includes(dimension),
-                );
-                const prospective = active
-                  ? draft.dimensions.filter(
-                      (dimension) => !preset.dimensions.includes(dimension as never),
-                    )
-                  : [...new Set([...draft.dimensions, ...preset.dimensions])];
-                const disabled =
-                  !active &&
-                  !isAffiliateGroupingLegal(
-                    prospective,
-                    draft.filters.map((filter) => filter.dimension),
-                    groupingSets,
-                  );
-                return (
-                  <button
-                    type="button"
-                    key={preset.key}
-                    className={active ? "active" : ""}
-                    disabled={disabled}
-                    onClick={() => selectPreset(preset)}
                   >
-                    {t(`ecommerce.affiliateAnalytics.groupPresets.${preset.key}`)}
-                  </button>
-                );
-              })}
-            </div>
-            {!legal && (
-              <p className="affiliate-inline-warning">
-                {t("ecommerce.affiliateAnalytics.explore.invalidGrouping")}
-              </p>
+                    {dimensionLabel(filter.dimension)}{" "}
+                    {t(`ecommerce.affiliateAnalytics.explore.operators.${filter.operator}`)}{" "}
+                    {filter.values.map((value) => filter.labels?.[value] ?? value).join(", ")} ×
+                  </TkButton>
+                ))}
+              </TkCluster>
             )}
           </div>
-          <div className="affiliate-composer-block affiliate-filter-builder">
-            <h3>{t("ecommerce.affiliateAnalytics.explore.filters")}</h3>
-            <div className="affiliate-filter-fields">
-              <Select
-                ariaLabel={t("ecommerce.affiliateAnalytics.explore.filterDimension")}
-                value={filterDimension}
-                options={filterDimensionOptions}
-                onChange={setFilterDimension}
-              />
-              <Select
-                ariaLabel={t("ecommerce.affiliateAnalytics.explore.filterOperator")}
-                value={filterOperator}
-                options={FILTER_OPERATORS.map((operator) => ({
-                  value: operator,
-                  label: t(`ecommerce.affiliateAnalytics.explore.operators.${operator}`),
-                }))}
-                onChange={(value) => setFilterOperator(value as "IN" | "NOT_IN")}
-              />
-              <input
-                value={filterSearch}
-                placeholder={t("ecommerce.affiliateAnalytics.explore.searchValues")}
-                onChange={(event) => setFilterSearch(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") void searchValues();
-                }}
-              />
-              <TkButton
-                type="button"
-                variant="secondary"
-                onClick={() => void searchValues()}
-                disabled={valueState.loading}
-              >
-                {t("ecommerce.affiliateAnalytics.search")}
-              </TkButton>
-            </div>
-            {/* Rendered only with results: as a bordered field, an empty frame
-                would show before the first search. */}
-            {(valueState.data?.getEcommerceBiDimensionValues.items.length ?? 0) > 0 && (
-              <TkPanel variant="subtle" padding="none" className="affiliate-value-results-frame">
-                <TkPanelBody scroll padding="sm" className="affiliate-value-results">
-                  {valueState.data?.getEcommerceBiDimensionValues.items.map((item) => (
-                    <button
-                      type="button"
-                      key={item.value}
-                      onClick={() => addFilter(item.value, item.label)}
-                    >
-                      <strong>{item.label}</strong>
-                      {item.secondaryLabel && <small>{item.secondaryLabel}</small>}
-                    </button>
-                  ))}
-                </TkPanelBody>
-              </TkPanel>
-            )}
-            <div className="affiliate-manual-filter">
-              <input
-                value={manualFilterValue}
-                placeholder={t("ecommerce.affiliateAnalytics.explore.exactValue")}
-                onChange={(event) => setManualFilterValue(event.target.value)}
-              />
-              <button type="button" onClick={() => addFilter(manualFilterValue)}>
-                {t("ecommerce.affiliateAnalytics.add")}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className="affiliate-breadcrumbs">
-          {draft.filters.map((filter) => (
-            <button
-              type="button"
-              key={filter.dimension}
-              onClick={() =>
-                setDraft((current) => ({
-                  ...current,
-                  filters: removeAffiliateFilter(current.filters, filter.dimension),
-                }))
-              }
-            >
-              <span>{dimensionLabel(filter.dimension)}</span>
-              <strong>
-                {t(`ecommerce.affiliateAnalytics.explore.operators.${filter.operator}`)}{" "}
-                {filter.values.map((value) => filter.labels?.[value] ?? value).join(", ")}
-              </strong>
-              <b>×</b>
-            </button>
-          ))}
-        </div>
-        <div className="affiliate-run-row">
-          <label>
-            <span>{t("ecommerce.affiliateAnalytics.explore.sort")}</span>
-            <Select
-              ariaLabel={t("ecommerce.affiliateAnalytics.explore.sort")}
-              value={draft.sortField}
-              options={[
-                { value: "", label: t("ecommerce.affiliateAnalytics.none") },
-                ...[...draft.dimensions, ...draft.metrics].map((field) => ({
-                  value: field,
-                  label: fieldLabel(field),
-                })),
-              ]}
-              onChange={(value) => setDraft((current) => ({ ...current, sortField: value }))}
-            />
-          </label>
-          <label>
-            <span>{t("ecommerce.affiliateAnalytics.explore.direction")}</span>
-            <Select
-              ariaLabel={t("ecommerce.affiliateAnalytics.explore.direction")}
-              value={draft.sortDirection}
-              options={SORT_DIRECTIONS.map((direction) => ({
-                value: direction,
-                label: t(`ecommerce.affiliateAnalytics.explore.directions.${direction}`),
-              }))}
-              onChange={(value) =>
-                setDraft((current) => ({ ...current, sortDirection: value as "ASC" | "DESC" }))
-              }
-            />
-          </label>
-          <label>
-            <span>{t("ecommerce.affiliateAnalytics.explore.limit")}</span>
-            <Select
-              ariaLabel={t("ecommerce.affiliateAnalytics.explore.limit")}
-              value={String(draft.limit)}
-              options={ROW_LIMITS.map((limit) => ({ value: String(limit), label: String(limit) }))}
-              onChange={(value) => setDraft((current) => ({ ...current, limit: Number(value) }))}
-            />
-          </label>
-          {resultChanged && (
-            <span className="affiliate-dirty-query">
-              {t("ecommerce.affiliateAnalytics.explore.notRun")}
-            </span>
-          )}
+        </TkPanelBody>
+        <TkPanelFooter align="between">
+          <TkText tone="muted" size="supporting">
+            {resultChanged ? t("ecommerce.affiliateAnalytics.explore.notRun") : null}
+          </TkText>
           <TkButton
-            type="button"
             variant="primary"
             disabled={!legal || !draft.metrics.length || !shopIds.length || queryState.loading}
             onClick={() => void execute(activeDraft)}
@@ -642,48 +669,43 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
               ? t("ecommerce.affiliateAnalytics.running")
               : t("ecommerce.affiliateAnalytics.run")}
           </TkButton>
-        </div>
-      </section>
+        </TkPanelFooter>
+      </TkPanel>
 
       {queryState.error && (
-        <section className="affiliate-state is-error">
-          <strong>{t("ecommerce.affiliateAnalytics.errorTitle")}</strong>
-          <p>{queryState.error.message}</p>
-          <TkButton
-            variant="secondary"
-            type="button"
-            onClick={() => void execute(activeDraft)}
-          >
-            {t("ecommerce.affiliateAnalytics.retry")}
-          </TkButton>
-        </section>
+        <TkAlert
+          tone="danger"
+          title={t("ecommerce.affiliateAnalytics.errorTitle")}
+          actions={
+            <TkButton size="sm" onClick={() => void execute(activeDraft)}>
+              {t("ecommerce.affiliateAnalytics.retry")}
+            </TkButton>
+          }
+        >
+          {queryState.error.message}
+        </TkAlert>
       )}
       {result && executed && (
         <>
-          <section
-            className="affiliate-result-status"
-            data-tutorial-id="affiliate-analytics-results"
-          >
-            <div>
-              <strong>
-                {executed.datasetId === PLATFORM_DATASET
-                  ? t("ecommerce.affiliateAnalytics.platformTitle")
-                  : t("ecommerce.affiliateAnalytics.sampleTitle")}
-              </strong>
-              <span>
-                {executed.startDateGe} → {formatInputEndDate(executed.endDateLt)}
-              </span>
-              <span>{t("ecommerce.affiliateAnalytics.explore.rows", { count: rows.length })}</span>
-            </div>
-            <FreshnessBadge
-              label={t("ecommerce.affiliateAnalytics.materialized")}
-              freshness={result.freshness}
+          <TkPanel as="section" padding="none" data-tutorial-id="affiliate-analytics-results">
+            <TkPanelHeader
+              headingLevel={2}
+              title={datasetTitle(executed.datasetId)}
+              description={`${executed.startDateGe} → ${formatInputEndDate(executed.endDateLt)} · ${t("ecommerce.affiliateAnalytics.explore.rows", { count: rows.length })}`}
+              actions={
+                <FreshnessBadge
+                  label={t("ecommerce.affiliateAnalytics.materialized")}
+                  freshness={result.freshness}
+                />
+              }
             />
-            {result.freshness?.warnings.map((warning) => (
-              <small key={warning}>{warning}</small>
-            ))}
-          </section>
-          <section className="affiliate-query-kpis">
+          </TkPanel>
+          {result.freshness?.warnings.map((warning) => (
+            <TkAlert key={warning} tone="warning">
+              {warning}
+            </TkAlert>
+          ))}
+          <TkStatGrid minItemWidth="sm">
             {executed.metrics.slice(0, 6).map((metric) => (
               <ExploreKpi
                 key={metric}
@@ -698,128 +720,130 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                 }
               />
             ))}
-          </section>
+          </TkStatGrid>
           {executed.metrics.some(
             (metric) => metric.endsWith("_NATIVE") && summary[metric] == null,
-          ) && (
-            <div className="affiliate-currency-warning">
-              {t("ecommerce.affiliateAnalytics.explore.mixedCurrency")}
-            </div>
-          )}
-          <section className="affiliate-panel affiliate-explore-chart">
-            <header>
-              <div>
-                <span>{t("ecommerce.affiliateAnalytics.explore.visualization")}</span>
-                <h2>{chartMetric ? metricLabel(chartMetric) : ""}</h2>
-              </div>
-              <TkSegmented
-                size="sm"
-                items={CHART_MODES.map((mode) => ({
-                  id: mode,
-                  label: t(`ecommerce.affiliateAnalytics.chartModes.${mode}`),
-                }))}
-                value={chartMode}
-                onChange={(value) => setChartMode(value as AffiliateChartMode)}
-                label={t("ecommerce.affiliateAnalytics.explore.visualization")}
-              />
-            </header>
+          ) && <TkAlert tone="warning">{t("ecommerce.affiliateAnalytics.explore.mixedCurrency")}</TkAlert>}
+          <TkPanel as="section" padding="none">
+            <TkPanelHeader
+              eyebrow={t("ecommerce.affiliateAnalytics.explore.visualization")}
+              title={chartMetric ? metricLabel(chartMetric) : ""}
+              actions={
+                <TkSegmented
+                  size="sm"
+                  items={CHART_MODES.map((mode) => ({
+                    id: mode,
+                    label: t(`ecommerce.affiliateAnalytics.chartModes.${mode}`),
+                  }))}
+                  value={chartMode}
+                  onChange={(value) => setChartMode(value as AffiliateChartMode)}
+                  label={t("ecommerce.affiliateAnalytics.explore.visualization")}
+                />
+              }
+            />
             {resolvedChartMode !== "TABLE" && (
-              <div className="affiliate-chart-large">
-                <ResponsiveContainer width="100%" height="100%">
-                  {resolvedChartMode === "LINE" ? (
-                    <LineChart
-                      data={chartRows}
-                      onClick={(state) => drillFromPayload(activeChartPayload(state))}
-                    >
-                      <CartesianGrid strokeDasharray="3 6" vertical={false} />
-                      <XAxis
-                        dataKey={executed.dimensions.includes("DATE") ? "DATE" : categoryDimension}
-                      />
-                      <YAxis
-                        tickFormatter={(value) => formatNumber(Number(value), i18n.language, true)}
-                      />
-                      <Tooltip />
-                      <Line
-                        type="monotone"
-                        dataKey={chartMetric}
-                        stroke={
-                          executed.datasetId === PLATFORM_DATASET
-                            ? "var(--affiliate-platform)"
-                            : "var(--affiliate-sample)"
-                        }
-                        strokeWidth={3}
-                      />
-                    </LineChart>
-                  ) : (
-                    <BarChart
-                      data={
-                        resolvedChartMode === "STACKED" && stackedChart
-                          ? stackedChart.rows
-                          : chartRows
-                      }
-                      layout="vertical"
-                      onClick={(state) => drillFromPayload(activeChartPayload(state))}
-                    >
-                      <CartesianGrid strokeDasharray="3 6" horizontal={false} />
-                      <XAxis type="number" />
-                      <YAxis
-                        type="category"
-                        dataKey={
-                          resolvedChartMode === "STACKED" && stackedChart
-                            ? "category"
-                            : categoryDimension
-                        }
-                        width={120}
-                      />
-                      <Tooltip />
-                      <Legend />
-                      {resolvedChartMode === "STACKED" && stackedChart ? (
-                        stackedChart.series.map((series, index) => (
-                          <Bar
-                            key={series.key}
-                            dataKey={series.key}
-                            name={series.label}
-                            stackId="affiliate"
-                            fill={STACK_COLOR_VARS[index % STACK_COLOR_VARS.length]}
-                          />
-                        ))
-                      ) : (
-                        <Bar
+              <TkPanelBody>
+                <div className="affiliate-chart-large">
+                  <ResponsiveContainer width="100%" height="100%">
+                    {resolvedChartMode === "LINE" ? (
+                      <LineChart
+                        data={chartRows}
+                        onClick={(state) => drillFromPayload(activeChartPayload(state))}
+                      >
+                        <CartesianGrid strokeDasharray="3 6" vertical={false} />
+                        <XAxis
+                          dataKey={executed.dimensions.includes("DATE") ? "DATE" : categoryDimension}
+                        />
+                        <YAxis
+                          tickFormatter={(value) => formatNumber(Number(value), i18n.language, true)}
+                        />
+                        <Tooltip />
+                        <Line
+                          type="monotone"
                           dataKey={chartMetric}
-                          fill={
+                          stroke={
                             executed.datasetId === PLATFORM_DATASET
                               ? "var(--affiliate-platform)"
                               : "var(--affiliate-sample)"
                           }
+                          strokeWidth={3}
                         />
-                      )}
-                    </BarChart>
-                  )}
-                </ResponsiveContainer>
-              </div>
+                      </LineChart>
+                    ) : (
+                      <BarChart
+                        data={
+                          resolvedChartMode === "STACKED" && stackedChart
+                            ? stackedChart.rows
+                            : chartRows
+                        }
+                        layout="vertical"
+                        onClick={(state) => drillFromPayload(activeChartPayload(state))}
+                      >
+                        <CartesianGrid strokeDasharray="3 6" horizontal={false} />
+                        <XAxis type="number" />
+                        <YAxis
+                          type="category"
+                          dataKey={
+                            resolvedChartMode === "STACKED" && stackedChart
+                              ? "category"
+                              : categoryDimension
+                          }
+                          width={120}
+                        />
+                        <Tooltip />
+                        <Legend />
+                        {resolvedChartMode === "STACKED" && stackedChart ? (
+                          stackedChart.series.map((series, index) => (
+                            <Bar
+                              key={series.key}
+                              dataKey={series.key}
+                              name={series.label}
+                              stackId="affiliate"
+                              fill={STACK_COLOR_VARS[index % STACK_COLOR_VARS.length]}
+                            />
+                          ))
+                        ) : (
+                          <Bar
+                            dataKey={chartMetric}
+                            fill={
+                              executed.datasetId === PLATFORM_DATASET
+                                ? "var(--affiliate-platform)"
+                                : "var(--affiliate-sample)"
+                            }
+                          />
+                        )}
+                      </BarChart>
+                    )}
+                  </ResponsiveContainer>
+                </div>
+              </TkPanelBody>
             )}
-          </section>
-          <section className="affiliate-panel affiliate-result-section">
-            <header>
-              <div>
-                <span>{t("ecommerce.affiliateAnalytics.explore.detail")}</span>
-                <h2>{t("ecommerce.affiliateAnalytics.explore.resultTable")}</h2>
-              </div>
-            </header>
+          </TkPanel>
+          <TkPanel as="section" padding="none">
+            <TkPanelHeader
+              eyebrow={t("ecommerce.affiliateAnalytics.explore.detail")}
+              title={t("ecommerce.affiliateAnalytics.explore.resultTable")}
+            />
             {rows.length === 0 ? (
-              <div className="affiliate-state">
-                <strong>{t("ecommerce.affiliateAnalytics.noDataTitle")}</strong>
-                <p>{t("ecommerce.affiliateAnalytics.noDataBody")}</p>
-              </div>
+              <TkPanelBody>
+                <TkEmptyState
+                  title={t("ecommerce.affiliateAnalytics.noDataTitle")}
+                  description={t("ecommerce.affiliateAnalytics.noDataBody")}
+                />
+              </TkPanelBody>
             ) : (
               <TkTableFrame variant="embedded" className="affiliate-table-scroll">
                 <table>
                   <thead>
                     <tr>
                       {displayedColumns.map((column) => (
-                        <th key={column.key}>
-                          <button
-                            type="button"
+                        <th
+                          key={column.key}
+                          className={column.dimension ? undefined : "tk-v1-table-cell-numeric"}
+                        >
+                          <TkButton
+                            variant="ghost"
+                            size="sm"
                             title={
                               column.metric && RATE_COMPONENTS[column.metric]
                                 ? t("ecommerce.affiliateAnalytics.explore.rateTooltip", {
@@ -843,7 +867,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                             {column.dimension
                               ? dimensionLabel(column.key)
                               : metricLabel(column.key)}
-                          </button>
+                          </TkButton>
                         </th>
                       ))}
                     </tr>
@@ -852,11 +876,15 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                     {rows.map((row, rowIndex) => (
                       <tr key={rowIndex}>
                         {displayedColumns.map((column) => (
-                          <td key={column.key}>
+                          <td
+                            key={column.key}
+                            className={column.dimension ? undefined : "tk-v1-table-cell-numeric"}
+                          >
                             {column.dimension && (row[column.key] != null ||
                               (column.key === "PRODUCT_NAME" && row.PRODUCT_ID != null)) ? (
-                              <button
-                                type="button"
+                              <TkButton
+                                variant="ghost"
+                                size="sm"
                                 onClick={() => {
                                   const missingProductName = column.key === "PRODUCT_NAME" && row[column.key] == null;
                                   const dimension = missingProductName ? "PRODUCT_ID" : column.dimension!;
@@ -889,7 +917,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                                     productIdLabel={t("ecommerce.affiliateCampaign.productIdLabel")}
                                   />
                                 ) : String(row[column.key])}
-                              </button>
+                              </TkButton>
                             ) : (
                               metricDisplay(
                                 row[column.key] == null ? null : numberValue(row[column.key]),
@@ -907,17 +935,17 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
             )}
             <LoadedListBackToTop enabled={loadedMore} />
             {result.pageInfo.hasMore && (
-              <TkButton
-                variant="secondary"
-                className="affiliate-load-more"
-                type="button"
-                disabled={queryState.loading}
-                onClick={() => void execute(executed, true)}
-              >
-                {t("ecommerce.affiliateAnalytics.loadMore")}
-              </TkButton>
+              <TkPanelFooter align="end">
+                <TkButton
+                  size="sm"
+                  disabled={queryState.loading}
+                  onClick={() => void execute(executed, true)}
+                >
+                  {t("ecommerce.affiliateAnalytics.loadMore")}
+                </TkButton>
+              </TkPanelFooter>
             )}
-          </section>
+          </TkPanel>
         </>
       )}
     </div>

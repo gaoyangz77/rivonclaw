@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
-import { TkSection, TkText } from "../../../components/design-system/index.js";
+import { TkEmptyState, TkItemList, TkSection } from "../../../components/design-system/index.js";
 import { useBackendChannelsStore } from "../BackendChannelsProvider.js";
 import { PeerRow } from "./PeerRow.js";
 
@@ -12,7 +12,9 @@ export const AssignedPeersSection = observer(function AssignedPeersSection() {
   const { t } = useTranslation();
   const store = useBackendChannelsStore();
 
-  const shownAccountIds = new Set(store.groups.flatMap((group) => group.accounts.map((account) => account.id)));
+  const shownAccountIds = new Set(
+    store.groups.flatMap((group) => group.accounts.map((account) => account.id)),
+  );
   const peers = store.assignedPeers
     .filter((peer) => !shownAccountIds.has(peer.channelAccountId))
     .map((peer) => ({
@@ -32,17 +34,14 @@ export const AssignedPeersSection = observer(function AssignedPeersSection() {
 
   return (
     <TkSection
-      className="backend-channels-contacts"
       aria-label={t("backendChannels.assign.mine")}
       data-testid="assigned-to-me"
       title={t("backendChannels.assign.mine")}
     >
       {peers.length === 0 ? (
-        <TkText as="p" tone="secondary">
-          {t("backendChannels.assign.mineEmpty")}
-        </TkText>
+        <TkEmptyState title={t("backendChannels.assign.mineEmpty")} />
       ) : (
-        <ul>
+        <TkItemList divided>
           {peers.map(({ accountName, ...peer }) => (
             <PeerRow
               key={peer.id}
@@ -51,7 +50,7 @@ export const AssignedPeersSection = observer(function AssignedPeersSection() {
               permissions={{ canDecide: false, canRename: false, canAssign: false }}
             />
           ))}
-        </ul>
+        </TkItemList>
       )}
     </TkSection>
   );

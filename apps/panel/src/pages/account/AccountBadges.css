@@ -12,16 +12,3 @@
 /* ===== Doctor Diagnostics ===== */
 
 /* ===== 32b. Account Page ===== */
-
-.acct-badge {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: var(--tk-v1-radius-3);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.acct-badge-plan {
-  background: var(--color-primary-light, #eef2ff);
-  color: var(--tk-v1-accent);
-}

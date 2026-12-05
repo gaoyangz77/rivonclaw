@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { TkIconButton } from "../../../components/design-system/index.js";
-import { ChevronRightIcon } from "../../../components/icons.js";
+import { TkPagination } from "../../../components/design-system/index.js";
+import { paginationLabels, paginationSummary } from "../../../lib/pattern-labels.js";
 
 /**
  * "start–end of total" summary plus previous/next for one offset-paged result.
- * Navigation is disabled while a page is loading so requests cannot interleave.
+ * Navigation is held while a page is loading so requests cannot interleave.
  */
 export function AffiliateDetailPager({
   pageIndex,
@@ -19,48 +19,20 @@ export function AffiliateDetailPager({
   loading: boolean;
   onPageChange: (pageIndex: number) => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const pages = Math.max(1, Math.ceil(totalRows / pageSize));
-  const start = totalRows ? pageIndex * pageSize + 1 : 0;
-  const end = Math.min((pageIndex + 1) * pageSize, totalRows);
-  const number = new Intl.NumberFormat(i18n.language);
+  const { t } = useTranslation();
+  const pageCount = Math.max(1, Math.ceil(totalRows / pageSize));
+  const page = pageIndex + 1;
+  const shown = Math.max(0, Math.min(pageSize, totalRows - pageIndex * pageSize));
 
   return (
-    <nav
-      className="affiliate-detail-pager"
-      aria-label={t("ecommerce.affiliateAnalytics.details.pagination")}
-      aria-busy={loading || undefined}
-    >
-      <span className="affiliate-detail-pager-summary">
-        {t("ecommerce.affiliateAnalytics.details.pageSummary", {
-          start: number.format(start),
-          end: number.format(end),
-          total: number.format(totalRows),
-        })}
-      </span>
-      <div className="affiliate-detail-pager-controls">
-        <TkIconButton
-          className="affiliate-detail-pager-previous"
-          size="sm"
-          label={t("ecommerce.affiliateAnalytics.details.previousPage")}
-          disabled={loading || pageIndex === 0}
-          onClick={() => onPageChange(pageIndex - 1)}
-        >
-          <ChevronRightIcon />
-        </TkIconButton>
-        <span className="affiliate-detail-pager-position">
-          {number.format(pageIndex + 1)} / {number.format(pages)}
-        </span>
-        <TkIconButton
-          size="sm"
-          label={t("ecommerce.affiliateAnalytics.details.nextPage")}
-          disabled={loading || pageIndex + 1 >= pages}
-          onClick={() => onPageChange(pageIndex + 1)}
-        >
-          <ChevronRightIcon />
-        </TkIconButton>
-      </div>
-    </nav>
+    <TkPagination
+      {...paginationLabels(t)}
+      summary={paginationSummary(t, { page, pageSize, shown, total: totalRows })}
+      page={page}
+      pageCount={pageCount}
+      loading={loading}
+      onPageChange={(next) => onPageChange(next - 1)}
+    />
   );
 }
 

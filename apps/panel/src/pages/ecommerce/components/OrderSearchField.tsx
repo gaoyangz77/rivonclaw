@@ -19,7 +19,7 @@ type Props = {
 export function OrderSearchField({ label, placeholder, error, draft, onDraftChange, onSearch }: Props) {
   return (
     <TkField
-      width="md"
+      width="lg"
       type="search"
       inputMode="numeric"
       autoComplete="off"

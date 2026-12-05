@@ -54,7 +54,7 @@ it("spells out the Creator metric names in the Chinese agent workbench", () => {
     bundles={[bundle("metrics", GQL.ActionProposalStatus.Pending, null)]}
     shopLabelForId={label} onOpen={vi.fn()} onOpenCreator={vi.fn()}
   /></ToastProvider>);
-  for (const name of ["达人表现", "粉丝数", "平均视频播放量", "互动率", "带货视频数"]) {
+  for (const name of ["粉丝数", "平均视频播放量", "互动率", "带货视频数"]) {
     expect(screen.getByText(name)).toBeTruthy();
   }
   expect(screen.queryByText("Followers")).toBeNull();

@@ -11,8 +11,14 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--_tk-stat-min)), 1fr));
   grid-auto-rows: auto;
-  gap: var(--tk-v1-space-3);
+  /* The row gap is the gap INSIDE a card (its four lines are tracks of this grid). The space
+     between two rows of cards is the cards' own top margin, taken back once at the grid's top, so
+     a card is exactly as tall as its lines and never carries the card gap three times over. */
+  column-gap: var(--tk-v1-space-3);
+  row-gap: var(--tk-v1-space-1);
+  margin-top: calc(0px - var(--_tk-stat-row-gap));
   min-width: 0;
+  --_tk-stat-row-gap: calc(var(--tk-v1-space-3) - var(--tk-v1-space-1));
 }
 
 .tk-v1-stat-grid-sm {
@@ -22,8 +28,8 @@
 .tk-v1-stat-grid > .tk-v1-metric {
   grid-row: span 4;
   grid-template-rows: subgrid;
-  row-gap: var(--tk-v1-space-1);
   align-content: start;
+  margin-top: var(--_tk-stat-row-gap);
   padding: var(--tk-v1-space-4);
   border: 1px solid var(--tk-v1-border-default);
   border-radius: var(--tk-v1-radius-4);

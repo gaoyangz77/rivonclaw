@@ -214,20 +214,6 @@
   justify-content: flex-end;
 }
 
-.skill-install-btn {
-  background: var(--brand-tint-06);
-}
-
-.skill-install-btn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--tk-v1-accent) 10%, var(--tk-v1-bg-surface));
-}
-
-/* "已安装" label — outline style, non-interactive */
-.skill-installed-label {
-  cursor: default;
-  pointer-events: none;
-}
-
 .skills-pagination {
   display: flex;
   justify-content: center;

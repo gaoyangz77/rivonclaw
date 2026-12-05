@@ -180,7 +180,7 @@ describe("AfterSaleReviewPage", () => {
     expect(within(dialog).getByRole("button", { name: "Approve refund" })).toBeTruthy();
     expect(within(dialog).getByRole("button", { name: "Reject refund" })).toBeTruthy();
     expect(afterSale.detail.key).toBe("shop-1:REFUND:r1");
-    const bar = dialog.querySelector(".after-sale-action-bar")!;
+    const bar = dialog.querySelector(".tk-v1-modal-footer")!;
     expect(within(bar as HTMLElement).getByText("Respond to refund")).toBeTruthy();
     expect(within(bar as HTMLElement).getByRole("button", { name: "Approve refund" })).toBeTruthy();
   });
@@ -397,11 +397,11 @@ describe("AfterSaleReviewPage", () => {
     await waitFor(() => expect(afterSale.detail.rejectReasons).toHaveLength(1));
     expect(afterSale.detail.decisionMode).toBe("reject");
     expect(within(dialog).getByRole("button", { name: "Reject request" })).toBeTruthy();
-    // The form expands in the action bar pinned under the preview, not inside the scrolling preview.
-    const bar = dialog.querySelector(".after-sale-action-bar")!;
-    expect(bar.querySelector(".after-sale-reject-form")).toBeTruthy();
-    expect(dialog.querySelector(".after-sale-detail-scroll .after-sale-reject-form")).toBeNull();
-    expect(bar.closest(".after-sale-detail-scroll")).toBeNull();
+    // The form opens in a body that does not scroll, between the scrolling preview and the footer.
+    const footer = dialog.querySelector<HTMLElement>(".tk-v1-modal-footer")!;
+    expect(within(footer).getByRole("button", { name: "Reject request" })).toBeTruthy();
+    expect(dialog.querySelector(".tk-v1-modal-body-scroll textarea")).toBeNull();
+    expect(dialog.querySelector(".tk-v1-modal-body:not(.tk-v1-modal-body-scroll) textarea")).toBeTruthy();
   });
 
   it("copies the order id from the list without opening the row", async () => {

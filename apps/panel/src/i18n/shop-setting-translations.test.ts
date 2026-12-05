@@ -69,7 +69,7 @@ describe("Customer Service rules translations", () => {
   it("uses the product owner's wording for editing several shops together", () => {
     const zh = i18n.getFixedT("zh");
     expect(zh("shopSettings.bulk.edit")).toBe("批量修改");
-    expect(zh("shopSettings.bulk.dialogTitle", { count: 3, group: "业务提示词" })).toBe("批量修改 3 家店铺的业务提示词");
+    expect(zh("shopSettings.bulk.dialogTitle", { count: 3, group: "业务提示词" })).toBe("批量修改 3 家店铺 · 业务提示词");
     expect(zh("shopSettings.bulk.dialogWarning", { count: 3 })).toBe(
       "保存后，这 3 家店铺都改用这份设置，不再跟随账号设置；它们现在各自的设置会被替换。",
     );

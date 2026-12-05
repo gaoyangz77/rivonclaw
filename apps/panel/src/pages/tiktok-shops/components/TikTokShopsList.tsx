@@ -2,10 +2,11 @@ import { useTranslation } from "react-i18next";
 import type { Shop } from "@rivonclaw/core/models";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { formatShopRegionLabel } from "../../../lib/ecommerce-labels.js";
-import { getAuthStatusBadgeClass } from "../tiktok-shops-utils.js";
+import { getAuthStatusBadgeTone } from "../tiktok-shops-utils.js";
 import { ShopAiStateBadge } from "../../../components/ecommerce/ShopAiStateBadge.js";
 import { entitlementStatusLabel } from "../../../components/billing/billing-labels.js";
 import {
+  TkBadge,
   TkButton,
   TkEmptyState,
   TkPanel,
@@ -47,24 +48,23 @@ export function TikTokShopsList({
     return (
       <>
         <ShopAiStateBadge kind="customerService" enabled={aiOn} />
-        {aiOn && !entitlement && <span className="badge badge-muted">{t("common.loading")}</span>}
+        {aiOn && !entitlement && <TkBadge tone="neutral">{t("common.loading")}</TkBadge>}
         {entitlement && (
-          <span className={entitlement.allowed ? "badge badge-active" : "badge badge-warning"}>
+          <TkBadge tone={entitlement.allowed ? "success" : "warning"}>
             {entitlementStatusLabel(t, entitlement)}
-          </span>
+          </TkBadge>
         )}
       </>
     );
   }
 
   return (
-    <TkPanel as="section" padding="none" clip className="section-card">
+    <TkPanel as="section" padding="none" clip>
       <TkPanelHeader
         title={t("tiktokShops.connectedShops")}
         actions={
           <TkButton
             variant="primary"
-            size="sm"
             onClick={onConnectClick}
             disabled={oauthLoading || oauthWaiting}
           >
@@ -84,10 +84,14 @@ export function TikTokShopsList({
               <tr>
                 <th>{t("tiktokShops.tableHeaders.name")}</th>
                 <th className="tk-v1-table-cell-shrink">{t("tiktokShops.tableHeaders.region")}</th>
-                <th className="tk-v1-table-cell-shrink">{t("tiktokShops.tableHeaders.authStatus")}</th>
+                <th className="tk-v1-table-cell-shrink">
+                  {t("tiktokShops.tableHeaders.authStatus")}
+                </th>
                 <th className="tk-v1-table-cell-shrink">{t("ecommerce.shopAi.customerService")}</th>
                 <th className="tk-v1-table-cell-shrink">{t("ecommerce.shopAi.affiliate")}</th>
-                <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">{t("tiktokShops.tableHeaders.actions")}</th>
+                <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
+                  {t("tiktokShops.tableHeaders.actions")}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -101,13 +105,17 @@ export function TikTokShopsList({
                     <td>
                       <TkPrivate className="tk-v1-table-record-name">{shop.shopName}</TkPrivate>
                     </td>
-                    <td className="tk-v1-table-cell-shrink">{formatShopRegionLabel(shop.region, t)}</td>
                     <td className="tk-v1-table-cell-shrink">
-                      <span className={getAuthStatusBadgeClass(shop.authStatus)}>
-                        {t(`tiktokShops.authStatus_${shop.authStatus}`)}
-                      </span>
+                      {formatShopRegionLabel(shop.region, t)}
                     </td>
-                    <td className="tk-v1-table-cell-shrink">{renderCsAccessBadge(shop)}</td>
+                    <td className="tk-v1-table-cell-shrink">
+                      <TkBadge tone={getAuthStatusBadgeTone(shop.authStatus)}>
+                        {t(`tiktokShops.authStatus_${shop.authStatus}`)}
+                      </TkBadge>
+                    </td>
+                    <td className="tk-v1-table-cell-shrink">
+                      <div className="shop-service-badges">{renderCsAccessBadge(shop)}</div>
+                    </td>
                     <td className="tk-v1-table-cell-shrink">
                       <ShopAiStateBadge
                         kind="affiliate"

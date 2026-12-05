@@ -702,24 +702,6 @@
 
 /* ── Quota progress bars ── */
 
-.quota-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.quota-refresh-time {
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-
-.quota-bar-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 2px;
-}
-
 .quota-bar {
   flex: 1;
   height: 14px;
@@ -770,13 +752,4 @@
   padding-top: 10px;
   border-top: 1px solid var(--color-border-light);
   margin-top: auto;
-}
-
-.quota-bar-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  min-width: 32px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
 }

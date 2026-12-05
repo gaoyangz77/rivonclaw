@@ -18,6 +18,14 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 
+/** These controls sit behind the filter bar's "more filters" toggle; open it when closed. */
+function openMoreFilters() {
+  const toggle = screen.getByRole("button", {
+    name: new RegExp(`^${i18n.t("patternParts.filters.more")}`),
+  });
+  if (toggle.getAttribute("aria-expanded") !== "true") fireEvent.click(toggle);
+}
+
 describe("workbench time-order control", () => {
   it.each(["SAMPLES", "MESSAGES"] as const)(
     "sends the order on %s queries and pagination, resetting the cursor when it changes",
@@ -110,6 +118,7 @@ describe("workbench time-order control", () => {
         ? "ecommerce.affiliateWorkspace.workbench.sampleSortNewestFirst"
         : "ecommerce.affiliateWorkspace.workbench.messageSortNewestFirst";
       const selectOrder = (label: string) => {
+        openMoreFilters();
         fireEvent.click(screen.getByRole("button", { name: i18n.t(sortLabelKey) }));
         const popup = document.querySelector(".custom-select-dropdown")!;
         const option = Array.from(popup.querySelectorAll(".custom-select-option")).find(
@@ -119,6 +128,7 @@ describe("workbench time-order control", () => {
       };
 
       await waitFor(() => expect(results[0]).toHaveBeenCalledOnce());
+      openMoreFilters();
       const label = screen.getByText(i18n.t(sortLabelKey));
       expect(label.classList.contains("tk-v1-label")).toBe(true);
       expect(document.querySelector("select")).toBeNull();
@@ -148,7 +158,13 @@ describe("workbench time-order control", () => {
         },
       },
     });
-    const input = { shopId: null, businessDeveloperId: null, protected: null, limit: 25, cursor: null };
+    const input = {
+      shopId: null,
+      businessDeveloperId: null,
+      protected: null,
+      limit: 25,
+      cursor: null,
+    };
     const request = (statusFilter: string, sortBy: string) => ({
       request: {
         query: AFFILIATE_WORKBENCH_SAMPLE_PAGE_QUERY,
@@ -181,7 +197,9 @@ describe("workbench time-order control", () => {
     const statusLabel = i18n.t("ecommerce.affiliateWorkspace.workbench.colStatus");
     const optionLabels = () => {
       const popup = document.querySelector(".custom-select-dropdown")!;
-      return Array.from(popup.querySelectorAll(".custom-select-option")).map((node) => node.textContent?.trim());
+      return Array.from(popup.querySelectorAll(".custom-select-option")).map((node) =>
+        node.textContent?.trim(),
+      );
     };
     const chooseStatus = (label: string) => {
       fireEvent.click(screen.getByRole("button", { name: statusLabel }));
@@ -194,6 +212,7 @@ describe("workbench time-order control", () => {
     };
 
     await waitFor(() => expect(pending.result).toHaveBeenCalledOnce());
+    openMoreFilters();
     expect(sortLabel).toBe("排序");
     // The deadline option is the default selection in the pending-review view.
     expect(screen.getByRole("button", { name: sortLabel }).textContent).toContain("最快到期优先");

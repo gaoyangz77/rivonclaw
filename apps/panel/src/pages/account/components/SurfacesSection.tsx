@@ -2,11 +2,16 @@ import { useTranslation } from "react-i18next";
 import type { Surface, RunProfile } from "../account-types.js";
 import {
   TkAlert,
+  TkBadge,
   TkButton,
+  TkCluster,
+  TkEmptyState,
+  TkItemList,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
 } from "../../../components/design-system/index.js";
+import { AccountListRow } from "./AccountChipList.js";
 
 interface SurfacesSectionProps {
   surfaces: Surface[];
@@ -38,88 +43,85 @@ export function SurfacesSection({
   const { t } = useTranslation();
 
   return (
-    <TkPanel
-      as="section"
-      padding="none"
-      clip
-      className="section-card"
-      data-tutorial-id="account-surfaces"
-    >
-      <TkPanelHeader
-        title={t("surfaces.surfacesTitle")}
-        description={t("surfaces.description")}
-        actions={
-          <div className="tk-v1-page-action-group" data-tutorial-id="account-surface-actions">
-            <TkButton variant="secondary" onClick={onRefreshTools} disabled={refreshingTools}>
-              {refreshingTools ? t("common.loading") : t("surfaces.refreshTools")}
-            </TkButton>
-            {surfaces.length > 0 && (
-              <TkButton variant="secondary" onClick={onOpenPreset}>
-                {t("surfaces.createFromPreset")}
+    <>
+      {surfaceError && <TkAlert tone="danger">{surfaceError}</TkAlert>}
+      <TkPanel as="section" padding="none" clip data-tutorial-id="account-surfaces">
+        <TkPanelHeader
+          title={t("surfaces.surfacesTitle")}
+          description={t("surfaces.description")}
+          actions={
+            <TkCluster data-tutorial-id="account-surface-actions">
+              <TkButton variant="secondary" onClick={onRefreshTools} disabled={refreshingTools}>
+                {refreshingTools ? t("common.loading") : t("surfaces.refreshTools")}
               </TkButton>
-            )}
-            <TkButton variant="primary" onClick={onCreateSurface}>
-              {t("surfaces.createSurface")}
-            </TkButton>
-          </div>
-        }
-      />
-
-      <TkPanelBody className="acct-section-body">
-        {surfaceError && <TkAlert tone="danger">{surfaceError}</TkAlert>}
-
-        {surfaces.length === 0 ? (
-          <div className="empty-cell">{t("surfaces.noSurfaces")}</div>
-        ) : (
-          <div className="acct-item-list" data-tutorial-id="account-surface-list">
-            {surfaces.map((s) => {
-              const isSystem = !s.userId;
-              const isDefault = isSystem && s.id === "Default";
-              const profileCount = profiles.filter((p) => p.surfaceId === s.id).length;
-              return (
-                <div key={s.id} className={`acct-item${isSystem ? " acct-item-system" : ""}`}>
-                  <div className="acct-item-title-row">
-                    <span className="acct-item-name">{resolveSystemName(s.name, isSystem)}</span>
-                    {isSystem && <span className="acct-badge-system">{t("surfaces.system")}</span>}
-                    {isDefault && (
-                      <span className="acct-badge-subtle">{t("surfaces.unrestricted")}</span>
-                    )}
-                    {!isSystem && (
-                      <div className="acct-item-actions">
-                        <TkButton variant="secondary" size="sm" onClick={() => onEditSurface(s)}>
-                          {t("surfaces.editSurface")}
-                        </TkButton>
-                        <TkButton variant="danger" size="sm" onClick={() => onDeleteSurface(s.id)}>
-                          {t("surfaces.deleteSurface")}
-                        </TkButton>
-                      </div>
-                    )}
-                  </div>
-                  <div className="acct-item-meta">
-                    {profileCount > 0 && (
-                      <span>
-                        {profileCount} {t("surfaces.runProfilesTitle").toLowerCase()}
-                      </span>
-                    )}
-                    {!isDefault && s.allowedToolIds.length > 0 && (
-                      <span>{t("surfaces.toolCount", { count: s.allowedToolIds.length })}</span>
-                    )}
-                  </div>
-                  {!isDefault && s.allowedToolIds.length > 0 && (
-                    <div className="acct-tool-chips">
-                      {s.allowedToolIds.map((toolId) => (
-                        <span key={toolId} className="acct-tool-chip">
-                          {toolDisplayLabel(toolId)}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </TkPanelBody>
-    </TkPanel>
+              {surfaces.length > 0 && (
+                <TkButton variant="secondary" onClick={onOpenPreset}>
+                  {t("surfaces.createFromPreset")}
+                </TkButton>
+              )}
+              <TkButton variant="primary" onClick={onCreateSurface}>
+                {t("surfaces.createSurface")}
+              </TkButton>
+            </TkCluster>
+          }
+        />
+        <TkPanelBody>
+          {surfaces.length === 0 ? (
+            <TkEmptyState title={t("surfaces.noSurfaces")} />
+          ) : (
+            <TkItemList divided data-tutorial-id="account-surface-list">
+              {surfaces.map((s) => {
+                const isSystem = !s.userId;
+                const isDefault = isSystem && s.id === "Default";
+                const profileCount = profiles.filter((p) => p.surfaceId === s.id).length;
+                const showsTools = !isDefault && s.allowedToolIds.length > 0;
+                return (
+                  <AccountListRow
+                    key={s.id}
+                    name={resolveSystemName(s.name, isSystem)}
+                    badges={
+                      <>
+                        {isSystem && <TkBadge tone="accent">{t("surfaces.system")}</TkBadge>}
+                        {isDefault && <TkBadge>{t("surfaces.unrestricted")}</TkBadge>}
+                      </>
+                    }
+                    meta={[
+                      profileCount > 0
+                        ? `${profileCount} ${t("surfaces.runProfilesTitle").toLowerCase()}`
+                        : "",
+                      showsTools ? t("surfaces.toolCount", { count: s.allowedToolIds.length }) : "",
+                    ]}
+                    chips={
+                      showsTools
+                        ? s.allowedToolIds.map((toolId) => ({
+                            key: toolId,
+                            label: toolDisplayLabel(toolId),
+                          }))
+                        : undefined
+                    }
+                    actions={
+                      isSystem ? null : (
+                        <>
+                          <TkButton variant="secondary" size="sm" onClick={() => onEditSurface(s)}>
+                            {t("surfaces.editSurface")}
+                          </TkButton>
+                          <TkButton
+                            variant="danger"
+                            size="sm"
+                            onClick={() => onDeleteSurface(s.id)}
+                          >
+                            {t("surfaces.deleteSurface")}
+                          </TkButton>
+                        </>
+                      )
+                    }
+                  />
+                );
+              })}
+            </TkItemList>
+          )}
+        </TkPanelBody>
+      </TkPanel>
+    </>
   );
 }

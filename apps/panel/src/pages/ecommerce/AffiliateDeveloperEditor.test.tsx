@@ -64,18 +64,18 @@ describe("optional automatic Creator intake limits", () => {
     const form = { ...developerFormFrom(source()), acceptingCreators: false, creatorIntakeLimitsEnabled: true, weeklyCreatorLimit: 25, monthlyCreatorLimit: 90 };
     const setForm = vi.fn();
     const instance = render(<DeveloperCreatorIntake form={form} setForm={setForm} />);
-    expect(screen.getByRole("checkbox", { name: "接收新达人" }).closest("label")?.classList.contains("affiliate-bd-intake-toggle")).toBe(true);
+    expect(screen.getByRole("checkbox", { name: "接收新达人" }).closest("label")?.classList.contains("tk-v1-switch-row")).toBe(true);
     expect(screen.queryByRole("checkbox", { name: "限制自动接收数量" })).toBeNull();
     expect(screen.queryByRole("spinbutton")).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "接收新达人" }));
     const accepting = { ...form, acceptingCreators: true };
     expect(setForm).toHaveBeenLastCalledWith(accepting);
     instance.rerender(<DeveloperCreatorIntake form={accepting} setForm={setForm} />);
-    expect(screen.getByRole("checkbox", { name: "限制自动接收数量" }).closest("label")?.classList.contains("affiliate-bd-intake-toggle")).toBe(true);
+    expect(screen.getByRole("checkbox", { name: "限制自动接收数量" }).closest("label")?.classList.contains("tk-v1-switch-row")).toBe(true);
     // The limit is a nested block of the intake card, with the quota rules beside it, not a section.
-    const limitBlock = screen.getByRole("checkbox", { name: "限制自动接收数量" }).closest(".affiliate-bd-intake-limits")!;
-    expect(limitBlock.closest(".affiliate-bd-creator-intake")).toBe(
-      screen.getByRole("checkbox", { name: "接收新达人" }).closest(".affiliate-bd-creator-intake"),
+    const limitBlock = screen.getByRole("checkbox", { name: "限制自动接收数量" }).closest('[data-testid="developer-intake-limits"]')!;
+    expect(limitBlock.closest('[data-testid="developer-creator-intake"]')).toBe(
+      screen.getByRole("checkbox", { name: "接收新达人" }).closest('[data-testid="developer-creator-intake"]'),
     );
     expect(limitBlock.textContent).toMatch(/UTC\+8/);
     expect(screen.queryByRole("heading")).toBeNull();
@@ -251,7 +251,7 @@ describe("Affiliate business developer detail from creators", () => {
       "if (!detailOnlyDeveloper || detailSummary || developerPageQuery.loading) return;",
     );
     expect(rosterSource).toContain("openDeveloperDetail(summary)");
-    expect(modalSource).toContain('className="affiliate-bd-detail-modal"');
+    expect(modalSource).toContain("<TkModalBody scroll>");
   });
 });
 

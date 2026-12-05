@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkButton, TkPrivate } from "../../../components/design-system/index.js";
+import {
+  TkBadge,
+  TkButton,
+  TkEmptyState,
+  TkPrivate,
+} from "../../../components/design-system/index.js";
 import { Select } from "../../../components/inputs/Select.js";
 import {
   liveParentLeadId,
@@ -43,9 +48,7 @@ export function AffiliateTeamStructureTree({
   return (
     <div className="affiliate-team-structure-tree">
       {tree.roots.length === 0 && (
-        <p className="affiliate-team-structure-empty">
-          {t("ecommerce.affiliateTeam.teamStructureNoLeads")}
-        </p>
+        <TkEmptyState title={t("ecommerce.affiliateTeam.teamStructureNoLeads")} />
       )}
       {tree.roots.length > 0 && (
         <ul className="affiliate-team-structure-list">
@@ -70,9 +73,7 @@ export function AffiliateTeamStructureTree({
           </small>
         </header>
         {tree.unparentedBusinessDevelopers.length === 0 ? (
-          <p className="affiliate-team-structure-empty">
-            {t("ecommerce.affiliateTeam.teamStructureUnparentedEmpty")}
-          </p>
+          <TkEmptyState title={t("ecommerce.affiliateTeam.teamStructureUnparentedEmpty")} />
         ) : (
           <ul className="affiliate-team-structure-list">
             {tree.unparentedBusinessDevelopers.map((developer) => (

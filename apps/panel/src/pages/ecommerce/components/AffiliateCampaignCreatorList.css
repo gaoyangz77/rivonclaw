@@ -66,10 +66,6 @@
 
 /* Detail toggle, next to "View first message" */
 
-.affiliate-campaign-template-toggle + .affiliate-creator-list-toggle {
-  margin-left: 0;
-}
-
 .affiliate-creator-list-toggle-counts {
   display: inline-flex;
   gap: var(--tk-v1-space-1);

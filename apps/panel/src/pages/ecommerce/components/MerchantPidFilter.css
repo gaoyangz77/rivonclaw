@@ -1,36 +1,3 @@
 .merchant-pid-filter-body {
-  display: grid;
-  gap: var(--tk-v1-space-3);
   width: min(360px, 80vw);
-}
-
-.merchant-pid-filter-body form {
-  display: flex;
-  align-items: end;
-  gap: var(--tk-v1-space-2);
-}
-
-.merchant-pid-filter-body form > :first-child {
-  flex: 1;
-  min-width: 0;
-}
-
-.merchant-pid-filter-result,
-.merchant-pid-filter-selected {
-  display: grid;
-  gap: var(--tk-v1-space-2);
-  padding: var(--tk-v1-space-3);
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-subtle);
-}
-
-.merchant-pid-filter-result > span,
-.merchant-pid-filter-scope {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.merchant-pid-filter-body [role="alert"] {
-  color: var(--tk-v1-danger);
 }

@@ -161,9 +161,6 @@ const en = {
       followOne: "Make it follow",
       sameSummary: "Shops whose own setting is the same as the account setting: {{count}}",
       followAllSame: "Make all of them follow",
-      summary: "{{from}}–{{to}} of {{total}}",
-      previous: "Previous",
-      next: "Next",
     },
     modes: {
       INHERIT: "Follow the account setting",
@@ -384,9 +381,6 @@ const zh: ShopSettingTranslations = {
       followOne: "改为跟随",
       sameSummary: "有 {{count}} 家店铺的设置和账号设置相同",
       followAllSame: "全部改为跟随",
-      summary: "第 {{from}}–{{to}} 个，共 {{total}} 个",
-      previous: "上一页",
-      next: "下一页",
     },
     modes: {
       INHERIT: "跟随账号设置",
@@ -425,7 +419,7 @@ const zh: ShopSettingTranslations = {
       confirmMessage: "{{count}} 家店铺将改为跟随账号设置「{{group}}」。它们现在各自的内容会被账号设置替换，且无法恢复。",
       confirm: "让 {{count}} 家店铺跟随",
       edit: "批量修改",
-      dialogTitle: "批量修改 {{count}} 家店铺的{{group}}",
+      dialogTitle: "批量修改 {{count}} 家店铺 · {{group}}",
       dialogShops: "涉及 {{count}} 家店铺：",
       dialogMore: "等另外 {{count}} 家",
       dialogWarning: "保存后，这 {{count}} 家店铺都改用这份设置，不再跟随账号设置；它们现在各自的设置会被替换。",
@@ -604,9 +598,6 @@ const de: ShopSettingTranslations = {
       followOne: "Folgen lassen",
       sameSummary: "Shops, deren eigene Einstellung mit der Kontoeinstellung übereinstimmt: {{count}}",
       followAllSame: "Alle folgen lassen",
-      summary: "{{from}}–{{to}} von {{total}}",
-      previous: "Zurück",
-      next: "Weiter",
     },
     modes: {
       INHERIT: "Der Kontoeinstellung folgen",
@@ -826,9 +817,6 @@ const es: ShopSettingTranslations = {
       followOne: "Hacer que siga",
       sameSummary: "Tiendas cuya configuración propia es igual a la de la cuenta: {{count}}",
       followAllSame: "Hacer que todas sigan",
-      summary: "{{from}}–{{to}} de {{total}}",
-      previous: "Anterior",
-      next: "Siguiente",
     },
     modes: {
       INHERIT: "Seguir la configuración de la cuenta",
@@ -1048,9 +1036,6 @@ const fr: ShopSettingTranslations = {
       followOne: "La faire suivre",
       sameSummary: "Boutiques dont le paramètre propre est identique à celui du compte : {{count}}",
       followAllSame: "Toutes les faire suivre",
-      summary: "{{from}}–{{to}} sur {{total}}",
-      previous: "Précédent",
-      next: "Suivant",
     },
     modes: {
       INHERIT: "Suivre le paramètre du compte",
@@ -1270,9 +1255,6 @@ const id: ShopSettingTranslations = {
       followOne: "Buat mengikuti",
       sameSummary: "Toko yang pengaturannya sendiri sama dengan pengaturan akun: {{count}}",
       followAllSame: "Buat semuanya mengikuti",
-      summary: "{{from}}–{{to}} dari {{total}}",
-      previous: "Sebelumnya",
-      next: "Berikutnya",
     },
     modes: {
       INHERIT: "Ikuti pengaturan akun",
@@ -1491,9 +1473,6 @@ const it: ShopSettingTranslations = {
       followOne: "Fallo seguire",
       sameSummary: "Negozi la cui impostazione propria è uguale a quella dell'account: {{count}}",
       followAllSame: "Falli seguire tutti",
-      summary: "{{from}}–{{to}} di {{total}}",
-      previous: "Precedente",
-      next: "Successiva",
     },
     modes: {
       INHERIT: "Segui l'impostazione dell'account",
@@ -1713,9 +1692,6 @@ const th: ShopSettingTranslations = {
       followOne: "เปลี่ยนเป็นใช้ตาม",
       sameSummary: "ร้านค้าที่การตั้งค่าแยกเหมือนกับการตั้งค่าบัญชี: {{count}}",
       followAllSame: "เปลี่ยนทั้งหมดเป็นใช้ตาม",
-      summary: "{{from}}–{{to}} จาก {{total}}",
-      previous: "ก่อนหน้า",
-      next: "ถัดไป",
     },
     modes: {
       INHERIT: "ใช้ตามการตั้งค่าบัญชี",

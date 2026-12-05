@@ -3,16 +3,21 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import {
   TkBadge,
-  TkButton,
   TkEmptyState,
   TkInteractiveTableRow,
   TkLoadingState,
-  TkPanel,
+  TkPagination,
+  TkPanelBody,
   TkPanelFooter,
   TkPrivate,
   TkTableFrame,
+  TkText,
 } from "../../../../components/design-system/index.js";
-import { Select } from "../../../../components/inputs/Select.js";
+import {
+  paginationLabels,
+  paginationPageSizeLabels,
+  paginationSummary,
+} from "../../../../lib/pattern-labels.js";
 import { canBulkSendReview, wholeDaysBetween } from "../../../../lib/bad-review.js";
 import { shopDisplayLabel } from "../../../../lib/shop-display.js";
 import { useEntityStore } from "../../../../store/EntityStoreProvider.js";
@@ -114,11 +119,11 @@ const BadReviewRow = observer(function BadReviewRow({
             </TkBadge>
           ) : null}
           {inProgress && review.handlingChangedAt ? (
-            <span className="bad-review-muted">
+            <TkText tone="muted" size="supporting">
               {t(`${PREFIX}.inProgressAge`, {
                 count: wholeDaysBetween(review.handlingChangedAt, nowMs),
               })}
-            </span>
+            </TkText>
           ) : null}
         </span>
       </td>
@@ -147,21 +152,26 @@ export const BadReviewTable = observer(function BadReviewTable({
   const badReview = entityStore.ecommerceBadReview;
   const nowMs = useNow();
 
-  if (badReview.loading && !badReview.loaded) return <TkLoadingState label={t("common.loading")} />;
+  // Every state sits in the panel body, the same place on every list page (README 6.19).
+  if (badReview.loading && !badReview.loaded) {
+    return (
+      <TkPanelBody>
+        <TkLoadingState label={t("common.loading")} />
+      </TkPanelBody>
+    );
+  }
   if (badReview.loaded && badReview.rows.length === 0) {
     return (
-      <TkEmptyState
-        title={t(`${PREFIX}.empty.title`)}
-        description={t(`${PREFIX}.empty.body`)}
-        className="bad-review-empty"
-      />
+      <TkPanelBody>
+        <TkEmptyState title={t(`${PREFIX}.empty.title`)} description={t(`${PREFIX}.empty.body`)} />
+      </TkPanelBody>
     );
   }
 
   const selectableCount = badReview.bulkSelectableIds.length;
   const aliasByShopId = new Map(entityStore.shops.map((shop) => [shop.id, shop.alias ?? null]));
   return (
-    <TkPanel padding="none">
+    <>
       <TkTableFrame variant="embedded">
         <table className="bad-review-table">
           <thead>
@@ -205,43 +215,26 @@ export const BadReviewTable = observer(function BadReviewTable({
         </table>
       </TkTableFrame>
       <TkPanelFooter>
-        <span className="bad-review-muted">
-          {t(`${PREFIX}.pagination.position`, {
+        <TkPagination
+          {...paginationLabels(t)}
+          summary={paginationSummary(t, {
             page: badReview.page,
-            pages: badReview.pageCount,
+            pageSize: badReview.pageSize,
+            shown: badReview.rows.length,
             total: badReview.totalCount,
           })}
-        </span>
-        <span className="bad-review-pagination-controls">
-          <Select
-            size="compact"
-            ariaLabel={t(`${PREFIX}.pagination.pageSize`)}
-            value={String(badReview.pageSize)}
-            options={BAD_REVIEW_PAGE_SIZES.map((size) => ({
-              value: String(size),
-              label: t(`${PREFIX}.pagination.pageSizeOption`, { count: size }),
-            }))}
-            disabled={badReview.loading}
-            onChange={(size) => badReview.setPageSize(Number(size))}
-          />
-          <TkButton
-            variant="secondary"
-            size="sm"
-            disabled={badReview.loading || badReview.page <= 1}
-            onClick={() => badReview.setPage(badReview.page - 1)}
-          >
-            {t(`${PREFIX}.pagination.previous`)}
-          </TkButton>
-          <TkButton
-            variant="secondary"
-            size="sm"
-            disabled={badReview.loading || badReview.page >= badReview.pageCount}
-            onClick={() => badReview.setPage(badReview.page + 1)}
-          >
-            {t(`${PREFIX}.pagination.next`)}
-          </TkButton>
-        </span>
+          page={badReview.page}
+          pageCount={badReview.pageCount}
+          loading={badReview.loading}
+          onPageChange={(page) => badReview.setPage(page)}
+          pageSize={{
+            ...paginationPageSizeLabels(t),
+            value: badReview.pageSize,
+            options: BAD_REVIEW_PAGE_SIZES,
+            onChange: (size) => badReview.setPageSize(size),
+          }}
+        />
       </TkPanelFooter>
-    </TkPanel>
+    </>
   );
 });

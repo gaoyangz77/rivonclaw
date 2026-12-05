@@ -10,7 +10,6 @@ import {
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { Select } from "../../components/inputs/Select.js";
 import { CustomerServiceReplyComposer } from "./components/CustomerServiceReplyComposer.js";
 import { useToast } from "../../components/Toast.js";
 import {
@@ -68,20 +67,34 @@ import {
 } from "./components/CustomerServiceConversationRow.js";
 import {
   TkAlert,
+  TkBadge,
   TkButton,
+  TkCheckbox,
+  TkChoiceSelect,
+  TkCluster,
   TkEmptyState,
   TkField,
+  TkFormStack,
   TkIconButton,
+  TkInfoTip,
+  TkKeyValueList,
   TkLoadingState,
   TkModal as Modal,
   TkModalBody,
   TkModalFooter,
+  TkModalHeader,
   TkPageFrame,
   TkPageHeader,
+  TkPagination,
   TkPanel,
+  TkPanelFooter,
   TkPrivate,
+  TkSection,
   TkTabs,
+  TkText,
+  TkTextArea,
 } from "../../components/design-system/index.js";
+import { paginationLabels, paginationSummary } from "../../lib/pattern-labels.js";
 import type { TkTabItem } from "../../components/design-system/index.js";
 import type { Instance } from "mobx-state-tree";
 import type {
@@ -785,60 +798,55 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
 
   const conversationFilterControls = (
     <>
-      <div className="cs-filter-control">
-        <Select
-          ariaLabel={t("ecommerce.customerServiceWorkspace.filterShop")}
-          value={workspace.conversationShopId}
-          onChange={(value) => workspace.setConversationShopId(value)}
-          options={shopOptions}
-          searchable
-          searchPlaceholder={t("common.searchShops")}
-        />
-      </div>
-      <div className="cs-filter-control cs-filter-control-search">
-        <div className="cs-workspace-search">
-          <div className="cs-search-input">
-            <TkField
-              label={t("ecommerce.customerServiceWorkspace.filterSearch")}
-              hideLabel
-              className={workspace.conversationSearch ? "has-clear" : undefined}
-              value={workspace.conversationSearchDraft}
-              onChange={(event) => workspace.setConversationSearchDraft(event.target.value)}
-              onPaste={(event) => {
-                const pasted = event.clipboardData.getData("text");
-                if (!/[\r\n]/.test(pasted)) return;
-                event.preventDefault();
-                const input = event.currentTarget;
-                const start = input.selectionStart ?? input.value.length;
-                const end = input.selectionEnd ?? start;
-                workspace.setConversationSearchDraft(
-                  input.value.slice(0, start) +
-                    pasted.replace(/\r\n?|\n/g, ",") +
-                    input.value.slice(end),
-                );
-              }}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") workspace.applyConversationSearch();
-              }}
-              placeholder={t("ecommerce.customerServiceWorkspace.conversationSearchPlaceholder")}
-            />
-            {workspace.conversationSearch ? (
-              <TkIconButton
-                label={t("ecommerce.customerServiceWorkspace.clearSearch")}
-                variant="ghost"
-                size="sm"
-                className="cs-search-clear"
-                onClick={() => workspace.clearConversationSearch()}
-              >
-                <CloseIcon aria-hidden="true" />
-              </TkIconButton>
-            ) : null}
-          </div>
-          <TkButton onClick={() => workspace.applyConversationSearch()}>
-            {t("ecommerce.customerServiceWorkspace.search")}
-          </TkButton>
-        </div>
-      </div>
+      <TkChoiceSelect
+        label={t("ecommerce.customerServiceWorkspace.filterShop")}
+        hideLabel
+        width="md"
+        value={workspace.conversationShopId}
+        onChange={(value) => workspace.setConversationShopId(value)}
+        options={shopOptions}
+        searchable
+        searchPlaceholder={t("common.searchShops")}
+      />
+      <TkField
+        label={t("ecommerce.customerServiceWorkspace.filterSearch")}
+        hideLabel
+        width="lg"
+        value={workspace.conversationSearchDraft}
+        onChange={(event) => workspace.setConversationSearchDraft(event.target.value)}
+        onPaste={(event) => {
+          const pasted = event.clipboardData.getData("text");
+          if (!/[\r\n]/.test(pasted)) return;
+          event.preventDefault();
+          const input = event.currentTarget;
+          const start = input.selectionStart ?? input.value.length;
+          const end = input.selectionEnd ?? start;
+          workspace.setConversationSearchDraft(
+            input.value.slice(0, start) +
+              pasted.replace(/\r\n?|\n/g, ",") +
+              input.value.slice(end),
+          );
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") workspace.applyConversationSearch();
+        }}
+        placeholder={t("ecommerce.customerServiceWorkspace.conversationSearchPlaceholder")}
+        suffix={
+          workspace.conversationSearch ? (
+            <TkIconButton
+              label={t("ecommerce.customerServiceWorkspace.clearSearch")}
+              variant="ghost"
+              size="sm"
+              onClick={() => workspace.clearConversationSearch()}
+            >
+              <CloseIcon aria-hidden="true" />
+            </TkIconButton>
+          ) : undefined
+        }
+      />
+      <TkButton onClick={() => workspace.applyConversationSearch()}>
+        {t("ecommerce.customerServiceWorkspace.search")}
+      </TkButton>
       <div className="cs-conversation-filter-buttons">
         <TkButton
           aria-expanded={conversationAdvancedFiltersOpen}
@@ -913,45 +921,45 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
       <TkPanel as="section" padding="none" clip className="cs-workspace-panel">
         {conversationAdvancedFiltersOpen ? (
           <div className="cs-conversation-filter-secondary">
-            <div className="cs-filter-control">
-              <Select
-                ariaLabel={t("ecommerce.customerServiceWorkspace.filterAiState")}
-                value={workspace.conversationAiFilter}
-                onChange={(value) =>
-                  workspace.setConversationAiFilter(value as ConversationAiFilter)
-                }
-                options={[
-                  { value: "all", label: t("ecommerce.customerServiceWorkspace.aiAll") },
-                  {
-                    value: "enabled",
-                    label: t("ecommerce.customerServiceWorkspace.aiEnabled"),
-                  },
-                  {
-                    value: "disabled",
-                    label: t("ecommerce.customerServiceWorkspace.aiDisabled"),
-                  },
-                ]}
-              />
-            </div>
-            <div className="cs-filter-control">
-              <Select
-                ariaLabel={t("ecommerce.customerServiceWorkspace.filterBadReviewState")}
-                value={workspace.conversationBadReviewFilter}
-                onChange={(value) =>
-                  workspace.setConversationBadReviewFilter(value as ConversationBadReviewFilter)
-                }
-                options={[
-                  {
-                    value: "all",
-                    label: t("ecommerce.customerServiceWorkspace.badReviewAll"),
-                  },
-                  {
-                    value: "hasBadReview",
-                    label: t("ecommerce.customerServiceWorkspace.hasBadReview"),
-                  },
-                ]}
-              />
-            </div>
+            <TkChoiceSelect
+              label={t("ecommerce.customerServiceWorkspace.filterAiState")}
+              hideLabel
+              width="sm"
+              value={workspace.conversationAiFilter}
+              onChange={(value) =>
+                workspace.setConversationAiFilter(value as ConversationAiFilter)
+              }
+              options={[
+                { value: "all", label: t("ecommerce.customerServiceWorkspace.aiAll") },
+                {
+                  value: "enabled",
+                  label: t("ecommerce.customerServiceWorkspace.aiEnabled"),
+                },
+                {
+                  value: "disabled",
+                  label: t("ecommerce.customerServiceWorkspace.aiDisabled"),
+                },
+              ]}
+            />
+            <TkChoiceSelect
+              label={t("ecommerce.customerServiceWorkspace.filterBadReviewState")}
+              hideLabel
+              width="sm"
+              value={workspace.conversationBadReviewFilter}
+              onChange={(value) =>
+                workspace.setConversationBadReviewFilter(value as ConversationBadReviewFilter)
+              }
+              options={[
+                {
+                  value: "all",
+                  label: t("ecommerce.customerServiceWorkspace.badReviewAll"),
+                },
+                {
+                  value: "hasBadReview",
+                  label: t("ecommerce.customerServiceWorkspace.hasBadReview"),
+                },
+              ]}
+            />
           </div>
         ) : null}
 
@@ -983,15 +991,6 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
             data-tutorial-id="cs-conversation-list"
             aria-busy={workspace.conversationsLoading || undefined}
           >
-            <div className="cs-conversation-list-head">
-              <PageSummary
-                start={workspace.conversationPageStart}
-                end={workspace.conversationPageEnd}
-                total={workspace.conversationTotal}
-                page={workspace.conversationPage}
-                pages={workspace.conversationPageCount}
-              />
-            </div>
             <div className="cs-conversation-list-scroll">
               {workspace.conversationsError && (
                 <TkAlert tone="danger">
@@ -1044,31 +1043,25 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                 </>
               )}
             </div>
-            <div className="cs-escalation-pagination">
-              <TkButton
-                size="sm"
-                onClick={() => workspace.setConversationPage(workspace.conversationPage - 1)}
-                disabled={workspace.conversationPage <= 1 || workspace.conversationsLoading}
-              >
-                {t("ecommerce.customerServiceWorkspace.previous")}
-              </TkButton>
-              <span>
-                {t("ecommerce.customerServiceWorkspace.page", {
-                  page: workspace.conversationPage,
-                  pages: workspace.conversationPageCount,
-                })}
-              </span>
-              <TkButton
-                size="sm"
-                onClick={() => workspace.setConversationPage(workspace.conversationPage + 1)}
-                disabled={
-                  workspace.conversationPage >= workspace.conversationPageCount ||
-                  workspace.conversationsLoading
+            {/* The queue's one pager (README 6.21): range and total at the start, previous and next at the end. */}
+            <TkPanelFooter>
+              <TkPagination
+                {...paginationLabels(t)}
+                summary={
+                  workspace.conversationTotal === 0
+                    ? paginationSummary(t, { page: 1, pageSize: 1, shown: 0, total: 0 })
+                    : t("patternParts.pagination.range", {
+                        from: workspace.conversationPageStart,
+                        to: workspace.conversationPageEnd,
+                        total: workspace.conversationTotal,
+                      })
                 }
-              >
-                {t("ecommerce.customerServiceWorkspace.next")}
-              </TkButton>
-            </div>
+                page={workspace.conversationPage}
+                pageCount={workspace.conversationPageCount}
+                loading={workspace.conversationsLoading}
+                onPageChange={(page) => workspace.setConversationPage(page)}
+              />
+            </TkPanelFooter>
             {/* Dims the list while it reloads, so a tab, page or filter switch visibly takes effect. */}
             {workspace.conversationsLoading ? (
               <div className="cs-conversation-list-loading">
@@ -1574,6 +1567,8 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
           selectedEscalation ? selectedEscalation.id : t("ecommerce.customerServiceWorkspace.title")
         }
         size="lg"
+        padding="none"
+        hideHeader
       >
         {selectedEscalation && (
           <EscalationDetailModal
@@ -1676,139 +1671,138 @@ const EscalationDetailModal = observer(function EscalationDetailModal({
   const entityStore = useEntityStore();
   const workspace = entityStore.customerServiceWorkspace;
 
+  const shop = shopLabel(selected.shopId);
+
   return (
-    <div className="cs-escalation-modal">
-      <section className="cs-escalation-detail">
-        <div className="cs-escalation-detail-head">
-          <div>
-            <div className="cs-escalation-detail-title">{selected.id}</div>
-            <div className="cs-escalation-detail-subtitle">
-              <TkPrivate as="span" sensitive={shopLabel(selected.shopId).sensitive}>
-                {shopLabel(selected.shopId).text}
-              </TkPrivate>
-              <span>{escalationBuyerLabel(selected)}</span>
-              <span>
-                {t("ecommerce.customerServiceWorkspace.version", { version: selected.version })}
-              </span>
-              <span>{formatCompactDateTime(selected.updatedAt)}</span>
-            </div>
-          </div>
-          <span
-            className={
-              selected.status === GQL.CsEscalationStatus.Pending
-                ? "badge badge-warning"
-                : "badge badge-info"
-            }
-          >
-            {escalationStatusLabel(selected.status, t)}
-          </span>
-        </div>
-
-        <div className="cs-escalation-block">
-          <div className="drawer-section-label">
-            {t("ecommerce.customerServiceWorkspace.reason")}
-          </div>
-          <p>{selected.reason}</p>
-        </div>
-        {selected.context && (
-          <div className="cs-escalation-block">
-            <div className="drawer-section-label">
-              {t("ecommerce.customerServiceWorkspace.context")}
-            </div>
-            <pre>{selected.context}</pre>
-          </div>
-        )}
-
-        <div className="cs-escalation-meta-actions">
-          <CopyMetaButton
-            label={t("ecommerce.customerServiceWorkspace.conversation")}
-            value={selected.conversationId}
-            copied={
-              workspace.copiedMeta ===
-              `${t("ecommerce.customerServiceWorkspace.conversation")}:${selected.conversationId}`
-            }
-            onCopy={copyMeta}
-          />
-          <CopyMetaButton
-            label={t("ecommerce.customerServiceWorkspace.buyer")}
-            value={selected.buyerUserId}
-            copied={
-              workspace.copiedMeta ===
-              `${t("ecommerce.customerServiceWorkspace.buyer")}:${selected.buyerUserId}`
-            }
-            onCopy={copyMeta}
-          />
-          {selected.orderId && (
+    <>
+      {/* Record detail (README 6.19): the id once, in the header, with the status and the copy chips. */}
+      <TkModalHeader
+        title={selected.id}
+        meta={
+          <>
+            <TkBadge
+              tone={selected.status === GQL.CsEscalationStatus.Pending ? "warning" : "info"}
+            >
+              {escalationStatusLabel(selected.status, t)}
+            </TkBadge>
             <CopyMetaButton
-              label={t("ecommerce.customerServiceWorkspace.order")}
-              value={selected.orderId}
+              label={t("ecommerce.customerServiceWorkspace.conversation")}
+              value={selected.conversationId}
               copied={
                 workspace.copiedMeta ===
-                `${t("ecommerce.customerServiceWorkspace.order")}:${selected.orderId}`
+                `${t("ecommerce.customerServiceWorkspace.conversation")}:${selected.conversationId}`
               }
               onCopy={copyMeta}
             />
+            <CopyMetaButton
+              label={t("ecommerce.customerServiceWorkspace.buyer")}
+              value={selected.buyerUserId}
+              copied={
+                workspace.copiedMeta ===
+                `${t("ecommerce.customerServiceWorkspace.buyer")}:${selected.buyerUserId}`
+              }
+              onCopy={copyMeta}
+            />
+            {selected.orderId && (
+              <CopyMetaButton
+                label={t("ecommerce.customerServiceWorkspace.order")}
+                value={selected.orderId}
+                copied={
+                  workspace.copiedMeta ===
+                  `${t("ecommerce.customerServiceWorkspace.order")}:${selected.orderId}`
+                }
+                onCopy={copyMeta}
+              />
+            )}
+          </>
+        }
+      />
+      <TkModalBody scroll>
+        <TkFormStack>
+          <TkKeyValueList
+            labelWidth="sm"
+            items={[
+              {
+                id: "shop",
+                label: t("ecommerce.customerServiceWorkspace.filterShop"),
+                value: shop.text,
+                sensitive: shop.sensitive,
+              },
+              {
+                id: "buyer",
+                label: t("ecommerce.customerServiceWorkspace.buyer"),
+                value: escalationBuyerLabel(selected),
+              },
+              {
+                id: "updated",
+                label: t("ecommerce.customerServiceWorkspace.updatedAt"),
+                value: `${formatCompactDateTime(selected.updatedAt)} · ${t(
+                  "ecommerce.customerServiceWorkspace.version",
+                  { version: selected.version },
+                )}`,
+              },
+              {
+                id: "created",
+                label: t("ecommerce.customerServiceWorkspace.createdAt"),
+                value: formatDateTime(selected.createdAt),
+              },
+            ]}
+          />
+          <TkSection title={t("ecommerce.customerServiceWorkspace.reason")}>
+            <TkText as="p" className="cs-escalation-text">
+              {selected.reason}
+            </TkText>
+          </TkSection>
+          {selected.context && (
+            <TkSection title={t("ecommerce.customerServiceWorkspace.context")}>
+              <pre className="cs-escalation-text">{selected.context}</pre>
+            </TkSection>
           )}
-          <span className="cs-escalation-created-at">
-            {t("ecommerce.customerServiceWorkspace.createdAt")} {formatDateTime(selected.createdAt)}
-          </span>
-        </div>
-
-        <div className="cs-response-form">
-          <label className="form-label-block">
-            {t("ecommerce.customerServiceWorkspace.managerGuidance")}
-          </label>
-          <textarea
-            className="input-full textarea-resize-vertical"
-            rows={6}
+          <TkTextArea
+            label={t("ecommerce.customerServiceWorkspace.managerGuidance")}
             value={workspace.escalationGuidance}
             onChange={(event) => workspace.setEscalationGuidance(event.target.value)}
             placeholder={t("ecommerce.customerServiceWorkspace.managerGuidancePlaceholder")}
           />
-          <label className="form-checkbox-row cs-resolved-toggle">
-            <input
-              type="checkbox"
+          <TkCluster>
+            <TkCheckbox
+              label={t("ecommerce.customerServiceWorkspace.markResolved")}
               checked={workspace.escalationResolved}
-              onChange={(event) => workspace.setEscalationResolved(event.target.checked)}
+              onChange={(checked) => workspace.setEscalationResolved(checked)}
             />
-            <span className="form-checkbox-label">
-              {t("ecommerce.customerServiceWorkspace.markResolved")}
-            </span>
-            <span
-              className="has-tooltip cs-final-decision-help"
-              data-tooltip={t("ecommerce.customerServiceWorkspace.finalDecisionTooltip")}
-              aria-label={t("ecommerce.customerServiceWorkspace.finalDecisionTooltip")}
-            >
-              <InfoIcon size={14} />
-            </span>
-          </label>
-          <div className="cs-escalation-actions">
-            <span
-              className="has-tooltip cs-dismiss-escalation-action"
-              data-tooltip={t("ecommerce.customerServiceWorkspace.dismissEscalationTooltip")}
-            >
-              <TkButton
-                onClick={requestDismissEscalation}
-                disabled={workspace.dismissingEscalation || workspace.respondingEscalation}
-              >
-                {workspace.dismissingEscalation
-                  ? t("common.loading")
-                  : t("ecommerce.customerServiceWorkspace.dismissEscalation")}
-              </TkButton>
-            </span>
+            <TkInfoTip label={t("ecommerce.customerServiceWorkspace.finalDecisionTooltip")} />
+          </TkCluster>
+        </TkFormStack>
+      </TkModalBody>
+      <TkModalFooter
+        actions={
+          <span
+            className="has-tooltip cs-dismiss-escalation-action"
+            data-tooltip={t("ecommerce.customerServiceWorkspace.dismissEscalationTooltip")}
+          >
             <TkButton
-              variant="primary"
-              onClick={() => void respondToEscalation()}
-              disabled={workspace.respondingEscalation || !workspace.escalationGuidance.trim()}
+              onClick={requestDismissEscalation}
+              disabled={workspace.dismissingEscalation || workspace.respondingEscalation}
             >
-              {workspace.respondingEscalation
+              {workspace.dismissingEscalation
                 ? t("common.loading")
-                : t("ecommerce.customerServiceWorkspace.sendResponse")}
+                : t("ecommerce.customerServiceWorkspace.dismissEscalation")}
             </TkButton>
-          </div>
-        </div>
-      </section>
-    </div>
+          </span>
+        }
+        primary={
+          <TkButton
+            variant="primary"
+            onClick={() => void respondToEscalation()}
+            disabled={workspace.respondingEscalation || !workspace.escalationGuidance.trim()}
+          >
+            {workspace.respondingEscalation
+              ? t("common.loading")
+              : t("ecommerce.customerServiceWorkspace.sendResponse")}
+          </TkButton>
+        }
+      />
+    </>
   );
 });
 
@@ -2301,29 +2295,6 @@ function orderPackageIds(order: GQL.EcomOrder): string[] {
         .filter((value): value is string => Boolean(value)),
     ),
   ].slice(0, 5);
-}
-
-function PageSummary({
-  start,
-  end,
-  total,
-  page,
-  pages,
-}: {
-  start: number;
-  end: number;
-  total: number;
-  page: number;
-  pages: number;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="cs-escalation-page-summary">
-      <span>
-        {t("ecommerce.customerServiceWorkspace.pageSummary", { start, end, total, page, pages })}
-      </span>
-    </div>
-  );
 }
 
 function CopyMetaButton({

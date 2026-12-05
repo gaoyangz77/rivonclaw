@@ -165,10 +165,11 @@ describe("BadReviewManagementPage", () => {
 
   it("turns the page and reads the next rows", async () => {
     const { query } = mount([dto()], vi.fn(), 120);
-    expect(await screen.findByText("Page 1 of 3, 120 reviews")).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Previous" }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(await screen.findByText("Page 2 of 3, 120 reviews")).toBeTruthy();
+    // One row comes back per page here; the summary is the shared pagination's range and total.
+    expect(await screen.findByText("1–1 of 120")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Previous page" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(await screen.findByText("51–51 of 120")).toBeTruthy();
     await waitFor(() =>
       expect(query.mock.calls.at(-1)![0].variables.input).toMatchObject({ limit: 50, offset: 50 }),
     );

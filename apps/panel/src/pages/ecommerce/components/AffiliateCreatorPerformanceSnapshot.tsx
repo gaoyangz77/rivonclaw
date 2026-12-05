@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { TkBadge } from "../../../components/design-system/index.js";
+import { TkBadge, TkKeyValueList } from "../../../components/design-system/index.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
 import {
   formatCreatorPerformanceCount,
@@ -123,14 +123,17 @@ export function CreatorPerformanceSnapshotCard({
         </TkBadge>
       </div>
       <CreatorPerformanceCaption scopeShopId={scopeShopId} />
-      <dl className="affiliate-creator-snapshot-fields">
-        {fields.map((field) => (
-          <div key={field.id}>
-            <dt>{field.label}</dt>
-            <dd title={"hint" in field ? field.hint : undefined}>{field.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <TkKeyValueList
+        columns="single"
+        labelWidth="sm"
+        items={fields.map((field) => ({
+          id: field.id,
+          label: field.label,
+          value: field.value,
+          // The hint rides on the value's tooltip, as before.
+          ...("hint" in field ? { overflow: "truncate" as const, title: field.hint } : {}),
+        }))}
+      />
       <small className="affiliate-creator-snapshot-limits">{t(`${KEY}limits`)}</small>
     </section>
   );

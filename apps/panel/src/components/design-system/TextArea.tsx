@@ -18,6 +18,9 @@ export interface TkTextAreaProps extends Omit<
   value: string;
   /** Show `length / maxLength` in the corner; requires `maxLength`. */
   showCount?: boolean;
+  /** How much text the field is for: `sm` a short message (about three lines), `md` (default) a
+   *  paragraph or longer. The seller can still drag it taller. */
+  size?: "sm" | "md";
   /** Class of the field wrapper. */
   className?: string;
 }
@@ -34,6 +37,7 @@ export function TkTextArea({
   error,
   value,
   showCount = false,
+  size = "md",
   maxLength,
   className,
   id,
@@ -54,7 +58,7 @@ export function TkTextArea({
       <label className={cx("tk-v1-label", hideLabel && "tk-v1-label-hidden")} htmlFor={fieldId}>
         {label}
       </label>
-      <div className="tk-v1-textarea-shell">
+      <div className={cx("tk-v1-textarea-shell", size === "sm" && "tk-v1-textarea-shell-sm")}>
         <textarea
           id={fieldId}
           className="tk-v1-textarea"

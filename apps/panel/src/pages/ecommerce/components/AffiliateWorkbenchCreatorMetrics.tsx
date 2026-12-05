@@ -1,7 +1,7 @@
 import type { GQL } from "@rivonclaw/core";
 import { useTranslation } from "react-i18next";
+import { TkInfoTip, TkText } from "../../../components/design-system/index.js";
 import { formatShortDateTime } from "../../../lib/format-datetime.js";
-import "./AffiliateWorkbenchCreatorMetrics.css";
 
 type Metrics = Pick<
   GQL.AffiliateWorkbenchSampleRow,
@@ -13,9 +13,35 @@ type Metrics = Pick<
   | "creatorPerformanceObservedAt"
 >;
 
-export function AffiliateWorkbenchCreatorMetrics({ row }: { row: Metrics }) {
+const KEY = "ecommerce.affiliateWorkspace.workbench.";
+const METRIC_LABEL_KEYS = ["metricGmv", "metricPostRate", "metricViews", "metricUnits"] as const;
+
+/**
+ * The header cells of the creator performance columns (README 6.19, table): each metric is its own
+ * compared-number column with its name in the header, never repeated in every cell.
+ */
+export function AffiliateWorkbenchCreatorMetricHeaders() {
+  const { t } = useTranslation();
+  return (
+    <>
+      {METRIC_LABEL_KEYS.map((label, index) => (
+        <th key={label} className="tk-v1-table-cell-numeric">
+          {t(`${KEY}${label}`)}
+          {index === 0 ? (
+            <>
+              {" "}
+              <TkInfoTip label={t(`${KEY}creatorMetricsHint`)} />
+            </>
+          ) : null}
+        </th>
+      ))}
+    </>
+  );
+}
+
+/** The four data cells under {@link AffiliateWorkbenchCreatorMetricHeaders}. */
+export function AffiliateWorkbenchCreatorMetricCells({ row }: { row: Metrics }) {
   const { t, i18n } = useTranslation();
-  const key = "ecommerce.affiliateWorkspace.workbench.";
   const count = (value: number | null | undefined) =>
     value == null
       ? "—"
@@ -45,39 +71,36 @@ export function AffiliateWorkbenchCreatorMetrics({ row }: { row: Metrics }) {
         : gmv?.window === "LIFETIME"
           ? "metricWindowLifetime"
           : "metricWindowUnknown";
-  const values = [
-    ["metricGmv", amount],
-    [
-      "metricPostRate",
-      row.creatorPostRate == null
-        ? "—"
-        : new Intl.NumberFormat(i18n.language, {
-            style: "percent",
-            maximumFractionDigits: 1,
-          }).format(row.creatorPostRate),
-    ],
-    ["metricViews", count(row.creatorAverageVideoViews)],
-    ["metricUnits", count(row.creatorUnitsSold)],
-  ];
+  const postRate =
+    row.creatorPostRate == null
+      ? "—"
+      : new Intl.NumberFormat(i18n.language, {
+          style: "percent",
+          maximumFractionDigits: 1,
+        }).format(row.creatorPostRate);
+  // Where and when the numbers were read, on hover of any of the four cells.
+  const source = row.creatorPerformanceObservedAt
+    ? `${row.creatorPerformanceMarket ?? ""} · ${formatShortDateTime(row.creatorPerformanceObservedAt, i18n.language)}`
+    : undefined;
   return (
-    <div className="affiliate-workbench-creator-metrics">
-      <dl aria-label={t(`${key}colCreatorMetrics`)}>
-        {values.map(([label, value]) => (
-          <div key={label}>
-            <dt>
-              {t(`${key}${label}`)}
-              {label === "metricGmv" && gmv ? <small>{t(`${key}${windowKey}`)}</small> : null}
-            </dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-      {row.creatorPerformanceObservedAt ? (
-        <small className="affiliate-workbench-creator-metrics-source">
-          {row.creatorPerformanceMarket} ·{" "}
-          {formatShortDateTime(row.creatorPerformanceObservedAt, i18n.language)}
-        </small>
-      ) : null}
-    </div>
+    <>
+      <td className="tk-v1-table-cell-numeric" title={source}>
+        {amount}
+        {gmv ? (
+          <TkText as="div" tone="muted" size="supporting">
+            {t(`${KEY}${windowKey}`)}
+          </TkText>
+        ) : null}
+      </td>
+      <td className="tk-v1-table-cell-numeric" title={source}>
+        {postRate}
+      </td>
+      <td className="tk-v1-table-cell-numeric" title={source}>
+        {count(row.creatorAverageVideoViews)}
+      </td>
+      <td className="tk-v1-table-cell-numeric" title={source}>
+        {count(row.creatorUnitsSold)}
+      </td>
+    </>
   );
 }

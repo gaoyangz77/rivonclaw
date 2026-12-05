@@ -4,6 +4,7 @@ import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import {
   CartesianGrid,
+  Legend,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -16,25 +17,35 @@ import {
   ECOMMERCE_GET_CS_EXPERIMENT_PAGE,
   ECOMMERCE_GET_CS_EXPERIMENT_WORKSPACE,
 } from "../../api/cs-experiment-queries.js";
-import { RefreshIcon } from "../../components/icons.js";
-import { Select } from "../../components/inputs/Select.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../lib/shop-display.js";
 import { TkModal as Modal } from "../../components/design-system/index.js";
 import {
   TkAlert,
+  TkBadge,
+  TkButton,
   TkChoiceSelect,
+  TkCluster,
   TkEmptyState,
+  TkFilterBar,
+  TkItemList,
+  TkItemListRow,
   TkLoadingState,
+  TkMetric,
+  TkModalBody,
   TkPageFrame,
-  TkIconButton,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
   TkSegmented,
+  TkStatGrid,
   TkTableFrame,
   TkTabs,
+  TkText,
+  TkTextPreview,
   TkToolbar,
 } from "../../components/design-system/index.js";
+import { filterBarLabels } from "../../lib/pattern-labels.js";
+import { CHART_COLOR, ChartSeriesSwatch, ChartShareBar, chartSeriesColor } from "./cs-chart-palette.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useWorkspaceTab } from "../../lib/workspace-tab-context.js";
 import { ExperimentPaymentProgressChart } from "./ExperimentPaymentProgressChart.js";
@@ -68,16 +79,6 @@ const METRICS: GQL.CsExperimentMetricKey[] = [
   "UNITS_PER_ASSIGNED_ORDER",
   "PAYMENT_LATENCY",
   "MESSAGE_SEND_FAILURE_RATE",
-];
-const SERIES_COLORS = [
-  "#176b67",
-  "#d58b38",
-  "#5e75b8",
-  "#a6546f",
-  "#6a8d3b",
-  "#845ec2",
-  "#b85f3c",
-  "#2b7a9b",
 ];
 
 function readUrlState(params: URLSearchParams) {
@@ -449,8 +450,14 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
       </TkPageFrame>
     );
 
+  const typeLabel = (experimentType: string) =>
+    experimentType === "HOLDOUT"
+      ? t("ecommerce.customerServiceExperiments.types.holdout")
+      : t("ecommerce.customerServiceExperiments.types.config");
+  const awaitingMaturity = detail?.quality?.maturedUnits === 0 ? detail.quality : null;
+
   return (
-    <TkPageFrame className="cs-experiments-page">
+    <TkPageFrame>
       <TkSegmented
         label={t("ecommerce.customerServiceExperiments.tabs.label")}
         value={view}
@@ -462,82 +469,89 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
         data-tutorial-id="cs-experiments-tabs"
       />
 
-      <TkToolbar
-        variant="framed"
-        className="cs-experiments-toolbar"
+      <TkFilterBar
+        variant="standalone"
+        label={filterBarLabels(t).label}
         data-tutorial-id="cs-experiments-filters"
-      >
-        <TkChoiceSelect
-          label={t("ecommerce.customerServiceExperiments.filters.shop")}
-          width="md"
-          value={shopId}
-          onChange={setShopId}
-          options={shops}
-          searchable
-          searchPlaceholder={t("ecommerce.customerServiceExperiments.filters.searchShops")}
-        />
-        <TkChoiceSelect
-          label={t("ecommerce.customerServiceExperiments.filters.type")}
-          width="md"
-          value={typeFilter}
-          onChange={setTypeFilter}
-          options={[
-            { value: "", label: t("ecommerce.customerServiceExperiments.filters.allTypes") },
-            { value: "HOLDOUT", label: t("ecommerce.customerServiceExperiments.types.holdout") },
-            { value: "CONFIG", label: t("ecommerce.customerServiceExperiments.types.config") },
-          ]}
-        />
-        <TkIconButton label={t("common.refresh")} onClick={refreshActiveView}>
-          <RefreshIcon />
-        </TkIconButton>
-        <div className="cs-experiments-freshness">
-          <span />
-          {t("ecommerce.customerServiceExperiments.asOf", {
-            time: formatDate(pageQuery.data?.ecommerceGetCSExperimentPage.asOf, true, locale),
-          })}
-        </div>
-      </TkToolbar>
+        filters={[
+          <TkChoiceSelect
+            key="shop"
+            label={t("ecommerce.customerServiceExperiments.filters.shop")}
+            width="md"
+            value={shopId}
+            onChange={setShopId}
+            options={shops}
+            searchable
+            searchPlaceholder={t("ecommerce.customerServiceExperiments.filters.searchShops")}
+          />,
+          <TkChoiceSelect
+            key="type"
+            label={t("ecommerce.customerServiceExperiments.filters.type")}
+            width="md"
+            value={typeFilter}
+            onChange={setTypeFilter}
+            options={[
+              { value: "", label: t("ecommerce.customerServiceExperiments.filters.allTypes") },
+              { value: "HOLDOUT", label: t("ecommerce.customerServiceExperiments.types.holdout") },
+              { value: "CONFIG", label: t("ecommerce.customerServiceExperiments.types.config") },
+            ]}
+          />,
+        ]}
+        refresh={{
+          label: filterBarLabels(t).refresh,
+          onClick: refreshActiveView,
+          loading: pageQuery.loading,
+        }}
+      />
 
       {pageQuery.error ? (
-        <TkAlert tone="danger" title={t("ecommerce.customerServiceExperiments.loadFailed")}>
+        <TkAlert
+          tone="danger"
+          title={t("ecommerce.customerServiceExperiments.loadFailed")}
+          actions={
+            <TkButton size="sm" onClick={refreshActiveView}>
+              {t("ecommerce.customerServiceExperiments.curve.retry")}
+            </TkButton>
+          }
+        >
           {pageQuery.error.message}
         </TkAlert>
       ) : null}
       {!pageQuery.loading && !items.length ? (
-        <TkPanel>
-          <TkEmptyState
-            title={t("ecommerce.customerServiceExperiments.emptyTitle")}
-            description={t("ecommerce.customerServiceExperiments.emptyBody")}
-          />
+        <TkPanel padding="none">
+          <TkPanelBody>
+            <TkEmptyState
+              title={t("ecommerce.customerServiceExperiments.emptyTitle")}
+              description={t("ecommerce.customerServiceExperiments.emptyBody")}
+            />
+          </TkPanelBody>
         </TkPanel>
       ) : null}
 
       {items.length ? (
         <>
-          <TkPanel
-            as="section"
-            className="section-card cs-experiment-picker"
-            data-tutorial-id="cs-experiment-picker"
-          >
-            <div className="cs-experiment-picker-control">
-              <div className="cs-experiment-picker-label">
-                <span>
-                  {view === "REALTIME"
-                    ? t("ecommerce.customerServiceExperiments.liveQueue")
-                    : t("ecommerce.customerServiceExperiments.archive")}
-                  <b>{items.length}</b>
-                </span>
-                {nextExperimentCursor ? (
-                  <button
-                    type="button"
-                    onClick={() => void loadMore()}
-                    disabled={pageQuery.loading}
-                  >
+          <TkPanel as="section" padding="none" data-tutorial-id="cs-experiment-picker">
+            <TkPanelHeader
+              title={`${
+                view === "REALTIME"
+                  ? t("ecommerce.customerServiceExperiments.liveQueue")
+                  : t("ecommerce.customerServiceExperiments.archive")
+              } · ${items.length}`}
+              description={t("ecommerce.customerServiceExperiments.asOf", {
+                time: formatDate(pageQuery.data?.ecommerceGetCSExperimentPage.asOf, true, locale),
+              })}
+              actions={
+                nextExperimentCursor ? (
+                  <TkButton size="sm" onClick={() => void loadMore()} disabled={pageQuery.loading}>
                     {t("ecommerce.customerServiceExperiments.loadMore")}
-                  </button>
-                ) : null}
-              </div>
-              <Select
+                  </TkButton>
+                ) : null
+              }
+            />
+            <TkPanelBody className="cs-experiment-picker-body">
+              <TkChoiceSelect
+                label={t("ecommerce.customerServiceExperiments.experimentList")}
+                width="lg"
                 value={experimentId}
                 onChange={setExperimentId}
                 options={experimentOptions}
@@ -545,181 +559,156 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                 searchPlaceholder={t(
                   "ecommerce.customerServiceExperiments.filters.searchExperiments",
                 )}
-                ariaLabel={t("ecommerce.customerServiceExperiments.experimentList")}
-                className="cs-experiment-picker-select"
+                hint={selectedContext?.id ?? "—"}
               />
-              <small>{selectedContext?.id ?? "—"}</small>
-            </div>
-            <div className="cs-experiment-picker-meta status">
-              <span>{t("ecommerce.customerServiceExperiments.filters.type")}</span>
-              {selectedContext ? (
-                <strong>
-                  {selectedContext.experimentType === "HOLDOUT"
-                    ? t("ecommerce.customerServiceExperiments.types.holdout")
-                    : t("ecommerce.customerServiceExperiments.types.config")}
-                </strong>
-              ) : null}
-              {selectedContext ? (
-                <i
-                  className={`cs-experiment-status ${selectedContext.displayStatus.toLowerCase()}`}
-                >
-                  {t(
-                    `ecommerce.customerServiceExperiments.status.${selectedContext.displayStatus}`,
-                  )}
-                </i>
-              ) : null}
-            </div>
-            <div className="cs-experiment-picker-meta">
-              <span>{t("ecommerce.customerServiceExperiments.kpis.started")}</span>
-              <strong>{formatDate(selectedContext?.startedAt, true, locale)}</strong>
-              <small>
-                v{selectedContext?.version ?? "—"} · {selectedContext?.variantCount ?? "—"}{" "}
-                {t("ecommerce.customerServiceExperiments.variants")}
-              </small>
-            </div>
-            <div className="cs-experiment-picker-meta">
-              <span>{t("ecommerce.customerServiceExperiments.kpis.assigned")}</span>
-              <strong>{selectedContext?.quality?.assignedUnits.toLocaleString() ?? "—"}</strong>
-              <small>
-                {t("ecommerce.customerServiceExperiments.kpis.matured")}{" "}
-                {Math.round(maturity * 100)}%
-              </small>
-            </div>
-            <div className="cs-experiment-picker-meta">
-              <span>{t("ecommerce.customerServiceExperiments.kpis.srm")}</span>
-              <strong>
-                {selectedContext?.quality?.srmPValue == null
-                  ? "—"
-                  : selectedContext.quality.srmPValue.toFixed(3)}
-              </strong>
-              <small>
-                {selectedContext?.quality?.srmPValue != null &&
-                selectedContext.quality.srmPValue < 0.01
-                  ? t("ecommerce.customerServiceExperiments.kpis.review")
-                  : t("ecommerce.customerServiceExperiments.kpis.healthy")}
-              </small>
-            </div>
+              <TkStatGrid minItemWidth="sm">
+                <TkMetric
+                  label={t("ecommerce.customerServiceExperiments.filters.type")}
+                  value={selectedContext ? typeLabel(selectedContext.experimentType) : "—"}
+                  note={
+                    selectedContext
+                      ? t(
+                          `ecommerce.customerServiceExperiments.status.${selectedContext.displayStatus}`,
+                        )
+                      : undefined
+                  }
+                />
+                <TkMetric
+                  label={t("ecommerce.customerServiceExperiments.kpis.started")}
+                  value={formatDate(selectedContext?.startedAt, true, locale)}
+                  note={`v${selectedContext?.version ?? "—"} · ${selectedContext?.variantCount ?? "—"} ${t("ecommerce.customerServiceExperiments.variants")}`}
+                />
+                <TkMetric
+                  label={t("ecommerce.customerServiceExperiments.kpis.assigned")}
+                  value={selectedContext?.quality?.assignedUnits.toLocaleString() ?? "—"}
+                  note={`${t("ecommerce.customerServiceExperiments.kpis.matured")} ${Math.round(maturity * 100)}%`}
+                />
+                <TkMetric
+                  label={t("ecommerce.customerServiceExperiments.kpis.srm")}
+                  value={
+                    selectedContext?.quality?.srmPValue == null
+                      ? "—"
+                      : selectedContext.quality.srmPValue.toFixed(3)
+                  }
+                  note={
+                    selectedContext?.quality?.srmPValue != null &&
+                    selectedContext.quality.srmPValue < 0.01
+                      ? t("ecommerce.customerServiceExperiments.kpis.review")
+                      : t("ecommerce.customerServiceExperiments.kpis.healthy")
+                  }
+                />
+              </TkStatGrid>
+            </TkPanelBody>
           </TkPanel>
-          <main className="cs-experiment-detail">
-            {workspaceQuery.error && !detail ? (
-              <TkAlert tone="danger">{workspaceQuery.error.message}</TkAlert>
-            ) : null}
-            {!detail && workspaceQuery.loading ? (
-              <TkLoadingState label={t("common.loading")} />
-            ) : null}
-            {detail ? (
-              <>
-                <TkPanel
-                  as="section"
-                  className="section-card cs-experiment-variants"
-                  data-tutorial-id="cs-experiment-variants"
-                >
-                  <div className="cs-experiment-section-heading">
-                    <div>
-                      <span>01</span>
-                      <h3>{t("ecommerce.customerServiceExperiments.allocation")}</h3>
-                    </div>
-                    <small>
-                      {t(
-                        detail.experimentType === "HOLDOUT" && detail.analysisPopulation.length
-                          ? "ecommerce.customerServiceExperiments.actualAllocationHint"
-                          : "ecommerce.customerServiceExperiments.allocationHint",
-                      )}
-                    </small>
-                  </div>
-                  <div className="cs-experiment-allocation-bar">
+
+          {workspaceQuery.error && !detail ? (
+            <TkAlert
+              tone="danger"
+              actions={
+                <TkButton size="sm" onClick={() => void workspaceQuery.refetch()}>
+                  {t("ecommerce.customerServiceExperiments.curve.retry")}
+                </TkButton>
+              }
+            >
+              {workspaceQuery.error.message}
+            </TkAlert>
+          ) : null}
+          {!detail && workspaceQuery.loading ? <TkLoadingState label={t("common.loading")} /> : null}
+          {detail ? (
+            <>
+              <TkPanel as="section" padding="none" data-tutorial-id="cs-experiment-variants">
+                <TkPanelHeader
+                  eyebrow="01"
+                  title={t("ecommerce.customerServiceExperiments.allocation")}
+                  description={t(
+                    detail.experimentType === "HOLDOUT" && detail.analysisPopulation.length
+                      ? "ecommerce.customerServiceExperiments.actualAllocationHint"
+                      : "ecommerce.customerServiceExperiments.allocationHint",
+                  )}
+                />
+                <TkPanelBody className="cs-experiment-allocation">
+                  <ChartShareBar
+                    segments={allocationItems.map((item, index) => ({
+                      key: item.variantKey,
+                      share: item.weightBps / 100,
+                      color: chartSeriesColor(index),
+                      title: `${variantDisplayLabel(item.variantKey, item.variant?.label)}: ${(item.weightBps / 100).toFixed(2)}%`,
+                    }))}
+                  />
+                  <TkItemList>
                     {allocationItems.map((item, index) => (
-                      <i
+                      <TkItemListRow
                         key={item.variantKey}
-                        style={{
-                          width: `${item.weightBps / 100}%`,
-                          background: SERIES_COLORS[index % SERIES_COLORS.length],
-                        }}
-                        title={`${variantDisplayLabel(item.variantKey, item.variant?.label)}: ${(item.weightBps / 100).toFixed(2)}%`}
+                        title={
+                          <TkCluster>
+                            <ChartSeriesSwatch color={chartSeriesColor(index)} />
+                            {variantDisplayLabel(item.variantKey, item.variant?.label)}
+                            <TkBadge tone="neutral">{(item.weightBps / 100).toFixed(2)}%</TkBadge>
+                          </TkCluster>
+                        }
+                        description={
+                          <>
+                            <div>
+                              {item.assignedUnits == null
+                                ? variantDisplayLabel(item.variantKey)
+                                : t("ecommerce.customerServiceExperiments.actualAssignedOrders", {
+                                    count: item.assignedUnits,
+                                  })}
+                              {item.variant
+                                ? ` · ${t(`ecommerce.customerServiceExperiments.actions.${item.variant.action}`)}`
+                                : null}
+                            </div>
+                            {item.variant?.stages.length ? (
+                              <TkCluster>
+                                {item.variant.stages.map((stage) => (
+                                  <TkBadge key={stage.stageId} tone={stage.enabled ? "info" : "neutral"}>
+                                    {stage.enabled
+                                      ? formatDuration(stage.delayMinutes)
+                                      : `${formatDuration(stage.delayMinutes)} · ${t("ecommerce.customerServiceExperiments.disabledStage")}`}
+                                  </TkBadge>
+                                ))}
+                              </TkCluster>
+                            ) : (
+                              <div>
+                                {!item.includedInPrimaryAnalysis
+                                  ? t("ecommerce.customerServiceExperiments.excludedFromIncrementality")
+                                  : item.variant?.action === "CONTINUE"
+                                    ? t("ecommerce.customerServiceExperiments.usesBaseConfiguration")
+                                    : t("ecommerce.customerServiceExperiments.noReachout")}
+                              </div>
+                            )}
+                          </>
+                        }
+                        action={
+                          item.variant &&
+                          item.variant.action !== "NO_REACHOUT" &&
+                          item.includedInPrimaryAnalysis ? (
+                            <TkButton
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setConfigurationVariantKey(item.variant!.variantKey)}
+                            >
+                              {t("ecommerce.customerServiceExperiments.viewConfiguration")}
+                            </TkButton>
+                          ) : undefined
+                        }
                       />
                     ))}
-                  </div>
-                  <div className="cs-experiment-variant-grid">
-                    {allocationItems.map((item, index) => (
-                      <article
-                        key={item.variantKey}
-                        className={!item.includedInPrimaryAnalysis ? "is-excluded" : ""}
-                      >
-                        <header>
-                          <i style={{ background: SERIES_COLORS[index % SERIES_COLORS.length] }} />
-                          <strong>
-                            {variantDisplayLabel(item.variantKey, item.variant?.label)}
-                          </strong>
-                          <b>{(item.weightBps / 100).toFixed(2)}%</b>
-                        </header>
-                        <small>
-                          {item.assignedUnits == null
-                            ? variantDisplayLabel(item.variantKey)
-                            : t("ecommerce.customerServiceExperiments.actualAssignedOrders", {
-                                count: item.assignedUnits,
-                              })}
-                          {item.variant ? (
-                            <>
-                              {" · "}
-                              {t(
-                                `ecommerce.customerServiceExperiments.actions.${item.variant.action}`,
-                              )}
-                            </>
-                          ) : null}
-                        </small>
-                        {item.variant?.stages.length ? (
-                          <div className="cs-experiment-stage-line">
-                            {item.variant.stages.map((stage) => (
-                              <span
-                                key={stage.stageId}
-                                className={!stage.enabled ? "disabled" : ""}
-                              >
-                                {formatDuration(stage.delayMinutes)}
-                              </span>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="cs-experiment-stage-line muted">
-                            {!item.includedInPrimaryAnalysis
-                              ? t("ecommerce.customerServiceExperiments.excludedFromIncrementality")
-                              : item.variant?.action === "CONTINUE"
-                                ? t("ecommerce.customerServiceExperiments.usesBaseConfiguration")
-                                : t("ecommerce.customerServiceExperiments.noReachout")}
-                          </div>
-                        )}
-                        {item.variant &&
-                        item.variant.action !== "NO_REACHOUT" &&
-                        item.includedInPrimaryAnalysis ? (
-                          <button
-                            type="button"
-                            className="cs-experiment-config-quick-view"
-                            onClick={() => setConfigurationVariantKey(item.variant!.variantKey)}
-                          >
-                            {t("ecommerce.customerServiceExperiments.viewConfiguration")}
-                            <span aria-hidden="true">↗</span>
-                          </button>
-                        ) : null}
-                      </article>
-                    ))}
-                  </div>
-                </TkPanel>
+                  </TkItemList>
+                </TkPanelBody>
+              </TkPanel>
 
-                <TkPanel
-                  as="section"
-                  className="section-card cs-experiment-analysis"
-                  data-tutorial-id="cs-experiment-analysis"
-                >
-                  <div className="cs-experiment-section-heading">
-                    <div>
-                      <span>02</span>
-                      <h3>{t("ecommerce.customerServiceExperiments.analysis")}</h3>
-                    </div>
-                    <span
-                      className={`cs-experiment-data-status ${detail.dataStatus.toLowerCase()}`}
-                    >
+              <TkPanel as="section" padding="none" data-tutorial-id="cs-experiment-analysis">
+                <TkPanelHeader
+                  eyebrow="02"
+                  title={t("ecommerce.customerServiceExperiments.analysis")}
+                  actions={
+                    <TkBadge tone={detail.dataStatus === "FINAL" ? "success" : "warning"}>
                       {t(`ecommerce.customerServiceExperiments.dataStatus.${detail.dataStatus}`)}
-                    </span>
-                  </div>
+                    </TkBadge>
+                  }
+                />
+                <TkPanelBody className="cs-experiment-analysis-body">
                   <TkTabs
                     items={[
                       {
@@ -741,31 +730,11 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                         items={[
                           {
                             id: GQL.CsExperimentCurveEstimator.SharedShapeConstrainedHazard,
-                            label: (
-                              <span>
-                                <strong>
-                                  {t("ecommerce.customerServiceExperiments.curve.modelEstimator")}
-                                </strong>
-                                <small>
-                                  {t(
-                                    "ecommerce.customerServiceExperiments.curve.modelEstimatorHint",
-                                  )}
-                                </small>
-                              </span>
-                            ),
+                            label: t("ecommerce.customerServiceExperiments.curve.modelEstimator"),
                           },
                           {
                             id: GQL.CsExperimentCurveEstimator.AalenJohansen,
-                            label: (
-                              <span>
-                                <strong>
-                                  {t("ecommerce.customerServiceExperiments.curve.rawEstimator")}
-                                </strong>
-                                <small>
-                                  {t("ecommerce.customerServiceExperiments.curve.rawEstimatorHint")}
-                                </small>
-                              </span>
-                            ),
+                            label: t("ecommerce.customerServiceExperiments.curve.rawEstimator"),
                           },
                         ]}
                         value={curveEstimator}
@@ -774,6 +743,11 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                         }
                         label={t("ecommerce.customerServiceExperiments.curve.estimatorLabel")}
                       />
+                      <TkText as="p" tone="muted" size="supporting">
+                        {curveEstimator === GQL.CsExperimentCurveEstimator.AalenJohansen
+                          ? t("ecommerce.customerServiceExperiments.curve.rawEstimatorHint")
+                          : t("ecommerce.customerServiceExperiments.curve.modelEstimatorHint")}
+                      </TkText>
                       <ExperimentPaymentProgressChart
                         experimentId={detail.id}
                         curve={curve}
@@ -785,199 +759,188 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                     </>
                   ) : (
                     <>
-                      <div className="cs-experiment-analysis-controls">
-                        <Select
-                          value={metric}
-                          onChange={(value) => setMetric(value as GQL.CsExperimentMetricKey)}
-                          options={METRICS.map((value) => ({
-                            value,
-                            label: t(`ecommerce.customerServiceExperiments.metrics.${value}`),
-                          }))}
-                        />
-                        <Select
-                          value={range}
-                          onChange={setRange}
-                          options={validRanges.map((value) => ({
-                            value,
-                            label: t(`ecommerce.customerServiceExperiments.ranges.${value}`),
-                          }))}
-                        />
-                      </div>
-                      <div className="cs-experiment-metric-cards">
-                        {metricRows.map((item, index) => (
-                          <div key={`${item.variantKey}:${item.dimensionValue}`}>
-                            <i
-                              style={{ background: SERIES_COLORS[index % SERIES_COLORS.length] }}
+                      <TkToolbar variant="open">
+                            <TkChoiceSelect
+                              label={t("ecommerce.customerServiceExperiments.curve.metricTrend")}
+                              hideLabel
+                              width="lg"
+                              value={metric}
+                              onChange={(value) => setMetric(value as GQL.CsExperimentMetricKey)}
+                              options={METRICS.map((value) => ({
+                                value,
+                                label: t(`ecommerce.customerServiceExperiments.metrics.${value}`),
+                              }))}
                             />
-                            <span>
-                              {variantDisplayLabel(item.variantKey)}
-                              {item.dimensionValue ? ` · ${item.dimensionValue}` : ""}
-                            </span>
-                            <strong>{formatMetricValue(metric, item.value)}</strong>
-                            <small>
-                              {t("ecommerce.customerServiceExperiments.sampleSize", {
+                            <TkChoiceSelect
+                              label={t("ecommerce.customerServiceExperiments.curve.timeWindow")}
+                              hideLabel
+                              width="sm"
+                              value={range}
+                              onChange={setRange}
+                              options={validRanges.map((value) => ({
+                                value,
+                                label: t(`ecommerce.customerServiceExperiments.ranges.${value}`),
+                              }))}
+                            />
+                      </TkToolbar>
+                      {metricRows.length ? (
+                        <TkStatGrid minItemWidth="sm">
+                          {metricRows.map((item) => (
+                            <TkMetric
+                              key={`${item.variantKey}:${item.dimensionValue}`}
+                              label={`${variantDisplayLabel(item.variantKey)}${item.dimensionValue ? ` · ${item.dimensionValue}` : ""}`}
+                              value={formatMetricValue(metric, item.value)}
+                              note={t("ecommerce.customerServiceExperiments.sampleSize", {
                                 value: item.observedUnits.toLocaleString(),
                               })}
-                            </small>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="cs-experiment-chart">
-                        {workspaceQuery.loading && !trend ? (
-                          <TkLoadingState label={t("common.loading")} />
-                        ) : detail.quality?.maturedUnits === 0 ? (
-                          <div className="cs-experiment-maturity-empty">
-                            <strong>
-                              {t("ecommerce.customerServiceExperiments.awaitingMaturityTitle")}
-                            </strong>
-                            <p>
-                              {t("ecommerce.customerServiceExperiments.awaitingMaturityBody", {
-                                assigned: detail.quality.assignedUnits.toLocaleString(),
-                                time: formatDate(detail.quality.nextMaturityAt, true, locale),
-                              })}
-                            </p>
-                          </div>
-                        ) : chart.rows.length ? (
-                          <ResponsiveContainer width="100%" height={280}>
-                            <LineChart
-                              data={chart.rows}
-                              margin={{ top: 12, right: 18, left: 4, bottom: 4 }}
-                            >
-                              <CartesianGrid
-                                strokeDasharray="2 6"
-                                vertical={false}
-                                stroke="var(--color-border-light)"
+                            />
+                          ))}
+                        </TkStatGrid>
+                      ) : null}
+                      {workspaceQuery.loading && !trend ? (
+                        <TkLoadingState label={t("common.loading")} />
+                      ) : awaitingMaturity ? (
+                        <TkEmptyState
+                          title={t("ecommerce.customerServiceExperiments.awaitingMaturityTitle")}
+                          description={t(
+                            "ecommerce.customerServiceExperiments.awaitingMaturityBody",
+                            {
+                              assigned: awaitingMaturity.assignedUnits.toLocaleString(),
+                              time: formatDate(awaitingMaturity.nextMaturityAt, true, locale),
+                            },
+                          )}
+                        />
+                      ) : chart.rows.length ? (
+                        <ResponsiveContainer width="100%" height={280}>
+                          <LineChart
+                            data={chart.rows}
+                            margin={{ top: 12, right: 18, left: 4, bottom: 4 }}
+                          >
+                            <CartesianGrid
+                              strokeDasharray="2 6"
+                              vertical={false}
+                              stroke={CHART_COLOR.grid}
+                            />
+                            <XAxis dataKey="label" tick={{ fontSize: 11 }} minTickGap={36} />
+                            <YAxis
+                              tick={{ fontSize: 11 }}
+                              tickFormatter={(value) => formatMetricValue(metric, value)}
+                              width={64}
+                            />
+                            <Tooltip
+                              formatter={(value) => formatMetricValue(metric, Number(value))}
+                            />
+                            <Legend />
+                            {chart.series.map((series, index) => (
+                              <Line
+                                key={series}
+                                type="monotone"
+                                dataKey={series}
+                                stroke={chartSeriesColor(index)}
+                                strokeWidth={2}
+                                dot={false}
+                                connectNulls
                               />
-                              <XAxis dataKey="label" tick={{ fontSize: 11 }} minTickGap={36} />
-                              <YAxis
-                                tick={{ fontSize: 11 }}
-                                tickFormatter={(value) => formatMetricValue(metric, value)}
-                                width={64}
-                              />
-                              <Tooltip
-                                formatter={(value) => formatMetricValue(metric, Number(value))}
-                              />
-                              {chart.series.map((series, index) => (
-                                <Line
-                                  key={series}
-                                  type="monotone"
-                                  dataKey={series}
-                                  stroke={SERIES_COLORS[index % SERIES_COLORS.length]}
-                                  strokeWidth={2}
-                                  dot={false}
-                                  connectNulls
-                                />
-                              ))}
-                            </LineChart>
-                          </ResponsiveContainer>
-                        ) : (
-                          <div className="cs-experiments-chart-empty">
-                            {t("ecommerce.customerServiceExperiments.noTrend")}
-                          </div>
-                        )}
-                      </div>
+                            ))}
+                          </LineChart>
+                        </ResponsiveContainer>
+                      ) : (
+                        <TkEmptyState title={t("ecommerce.customerServiceExperiments.noTrend")} />
+                      )}
                     </>
                   )}
-                </TkPanel>
+                </TkPanelBody>
+              </TkPanel>
 
-                <TkPanel
-                  as="section"
-                  padding="none"
-                  clip
-                  className="section-card cs-experiment-comparisons"
-                  data-tutorial-id="cs-experiment-comparisons"
-                >
-                  <TkPanelHeader
-                    eyebrow="03"
-                    title={t("ecommerce.customerServiceExperiments.comparisons")}
-                    actions={
-                      <small>{t("ecommerce.customerServiceExperiments.comparisonHint")}</small>
-                    }
-                  />
-                  {comparisons.length ? (
-                    <TkTableFrame variant="embedded" className="cs-experiment-comparison-table">
-                      <table>
-                        <thead>
-                          <tr>
-                            <th>{t("ecommerce.customerServiceExperiments.table.comparison")}</th>
-                            <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServiceExperiments.table.rate")}</th>
-                            <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServiceExperiments.table.lift")}</th>
-                            <th className="tk-v1-table-cell-numeric">
-                              {t("ecommerce.customerServiceExperiments.table.confidenceInterval")}
-                            </th>
-                            <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServiceExperiments.table.pValue")}</th>
-                            <th className="tk-v1-table-cell-end">{t("ecommerce.customerServiceExperiments.table.signal")}</th>
+              <TkPanel
+                as="section"
+                padding="none"
+                clip
+                data-tutorial-id="cs-experiment-comparisons"
+              >
+                <TkPanelHeader
+                  eyebrow="03"
+                  title={t("ecommerce.customerServiceExperiments.comparisons")}
+                  description={t("ecommerce.customerServiceExperiments.comparisonHint")}
+                />
+                {comparisons.length ? (
+                  <TkTableFrame variant="embedded">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>{t("ecommerce.customerServiceExperiments.table.comparison")}</th>
+                          <th className="tk-v1-table-cell-numeric">
+                            {t("ecommerce.customerServiceExperiments.table.rate")}
+                          </th>
+                          <th className="tk-v1-table-cell-numeric">
+                            {t("ecommerce.customerServiceExperiments.table.lift")}
+                          </th>
+                          <th className="tk-v1-table-cell-numeric">
+                            {t("ecommerce.customerServiceExperiments.table.confidenceInterval")}
+                          </th>
+                          <th className="tk-v1-table-cell-numeric">
+                            {t("ecommerce.customerServiceExperiments.table.pValue")}
+                          </th>
+                          <th className="tk-v1-table-cell-shrink">
+                            {t("ecommerce.customerServiceExperiments.table.signal")}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {comparisons.map((item) => (
+                          <tr key={`${item.baselineVariantKey}:${item.variantKey}`}>
+                            <td>
+                              <div>{variantDisplayLabel(item.variantKey)}</div>
+                              <TkText as="div" tone="muted" size="supporting">
+                                {t("ecommerce.customerServiceExperiments.table.versus", {
+                                  baseline: variantDisplayLabel(item.baselineVariantKey),
+                                })}
+                              </TkText>
+                            </td>
+                            <td className="tk-v1-table-cell-numeric">
+                              {formatMetricValue(metric, item.variantValue)}
+                            </td>
+                            <td className="tk-v1-table-cell-numeric">
+                              {formatLift(item.relativeEffect)}
+                            </td>
+                            <td className="tk-v1-table-cell-numeric">
+                              {item.confidenceIntervalLow == null
+                                ? "—"
+                                : `${formatLift(item.confidenceIntervalLow)} – ${formatLift(item.confidenceIntervalHigh)}`}
+                            </td>
+                            <td className="tk-v1-table-cell-numeric">
+                              {item.adjustedPValue?.toFixed(4) ?? item.pValue?.toFixed(4) ?? "—"}
+                            </td>
+                            <td className="tk-v1-table-cell-shrink">
+                              <TkBadge tone={item.insufficientSample ? "warning" : "success"}>
+                                {item.insufficientSample
+                                  ? t("ecommerce.customerServiceExperiments.insufficient")
+                                  : t("ecommerce.customerServiceExperiments.ready")}
+                              </TkBadge>
+                            </td>
                           </tr>
-                        </thead>
-                        <tbody>
-                          {comparisons.map((item) => (
-                            <tr key={`${item.baselineVariantKey}:${item.variantKey}`}>
-                              <td>
-                                <strong>{variantDisplayLabel(item.variantKey)}</strong>
-                                <span>
-                                  {t("ecommerce.customerServiceExperiments.table.versus", {
-                                    baseline: variantDisplayLabel(item.baselineVariantKey),
-                                  })}
-                                </span>
-                              </td>
-                              <td className="tk-v1-table-cell-numeric">{formatMetricValue(metric, item.variantValue)}</td>
-                              <td
-                                className={
-                                  (item.relativeEffect ?? 0) >= 0
-                                    ? "tk-v1-table-cell-numeric positive"
-                                    : "tk-v1-table-cell-numeric negative"
-                                }
-                              >
-                                {formatLift(item.relativeEffect)}
-                              </td>
-                              <td className="tk-v1-table-cell-numeric">
-                                {item.confidenceIntervalLow == null
-                                  ? "—"
-                                  : `${formatLift(item.confidenceIntervalLow)} – ${formatLift(item.confidenceIntervalHigh)}`}
-                              </td>
-                              <td className="tk-v1-table-cell-numeric">
-                                {item.adjustedPValue?.toFixed(4) ?? item.pValue?.toFixed(4) ?? "—"}
-                              </td>
-                              <td className="tk-v1-table-cell-end">
-                                <span
-                                  className={
-                                    item.insufficientSample ? "signal waiting" : "signal ready"
-                                  }
-                                >
-                                  {item.insufficientSample
-                                    ? t("ecommerce.customerServiceExperiments.insufficient")
-                                    : t("ecommerce.customerServiceExperiments.ready")}
-                                </span>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </TkTableFrame>
-                  ) : detail.quality?.maturedUnits === 0 ? (
-                    <TkPanelBody>
-                      <div className="cs-experiment-maturity-empty compact">
-                        <strong>
-                          {t("ecommerce.customerServiceExperiments.comparisonAwaitingTitle")}
-                        </strong>
-                        <p>
-                          {t("ecommerce.customerServiceExperiments.comparisonAwaitingBody", {
-                            time: formatDate(detail.quality.nextMaturityAt, true, locale),
-                          })}
-                        </p>
-                      </div>
-                    </TkPanelBody>
-                  ) : (
-                    <TkPanelBody>
-                      <div className="cs-experiments-chart-empty">
-                        {t("ecommerce.customerServiceExperiments.noComparison")}
-                      </div>
-                    </TkPanelBody>
-                  )}
-                </TkPanel>
-              </>
-            ) : null}
-          </main>
+                        ))}
+                      </tbody>
+                    </table>
+                  </TkTableFrame>
+                ) : (
+                  <TkPanelBody>
+                    {awaitingMaturity ? (
+                      <TkEmptyState
+                        title={t("ecommerce.customerServiceExperiments.comparisonAwaitingTitle")}
+                        description={t(
+                          "ecommerce.customerServiceExperiments.comparisonAwaitingBody",
+                          { time: formatDate(awaitingMaturity.nextMaturityAt, true, locale) },
+                        )}
+                      />
+                    ) : (
+                      <TkEmptyState title={t("ecommerce.customerServiceExperiments.noComparison")} />
+                    )}
+                  </TkPanelBody>
+                )}
+              </TkPanel>
+            </>
+          ) : null}
         </>
       ) : null}
       <Modal
@@ -988,76 +951,55 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
             ? variantDisplayLabel(configurationVariant.variantKey, configurationVariant.label)
             : "",
         })}
+        headerContent={
+          configurationVariant ? (
+            <TkCluster>
+              {variantDisplayLabel(configurationVariant.variantKey) !==
+              variantDisplayLabel(configurationVariant.variantKey, configurationVariant.label) ? (
+                <TkBadge tone="neutral">{variantDisplayLabel(configurationVariant.variantKey)}</TkBadge>
+              ) : null}
+              <TkBadge tone="accent">{(configurationVariant.weightBps / 100).toFixed(0)}%</TkBadge>
+            </TkCluster>
+          ) : null
+        }
         closeLabel={t("common.close")}
         size="lg"
-        className="cs-experiment-config-modal"
         padding="none"
         portal
       >
         {configurationVariant ? (
-          <div className="cs-experiment-config-modal-body">
-            <div className="cs-experiment-config-modal-intro">
-              <div>
-                <span>{variantDisplayLabel(configurationVariant.variantKey)}</span>
-                <strong>
-                  {variantDisplayLabel(configurationVariant.variantKey, configurationVariant.label)}
-                </strong>
-              </div>
-              <b>{(configurationVariant.weightBps / 100).toFixed(0)}%</b>
-              <p>{t("ecommerce.customerServiceExperiments.configurationSubtitle")}</p>
-            </div>
+          <TkModalBody scroll className="cs-experiment-config-body">
+            <TkText as="p" tone="secondary" measure>
+              {t("ecommerce.customerServiceExperiments.configurationSubtitle")}
+            </TkText>
             {configurationVariant.stages.length ? (
-              <div className="cs-experiment-config-stage-list">
-                {[...configurationVariant.stages]
+              <TkTextPreview
+                label={t("ecommerce.customerServiceExperiments.messageTemplate")}
+                emptyText={t("ecommerce.customerServiceExperiments.configurationUnavailable")}
+                sections={[...configurationVariant.stages]
                   .sort((left, right) => left.delayMinutes - right.delayMinutes)
-                  .map((stage, index) => (
-                    <article key={`${stage.stageId}:${stage.stageIndex}`}>
-                      <div className="cs-experiment-config-stage-rail">
-                        <span>{String(index + 1).padStart(2, "0")}</span>
-                        <i />
-                      </div>
-                      <div className="cs-experiment-config-stage-content">
-                        <header>
-                          <div>
-                            <strong>
-                              {t("ecommerce.customerServiceExperiments.stageLabel", {
-                                index: index + 1,
-                              })}
-                            </strong>
-                            <span className={stage.enabled ? "enabled" : "disabled"}>
-                              {t(
-                                stage.enabled
-                                  ? "ecommerce.customerServiceExperiments.enabledStage"
-                                  : "ecommerce.customerServiceExperiments.disabledStage",
-                              )}
-                            </span>
-                          </div>
-                          <div className="cs-experiment-config-delay">
-                            <b>{formatDuration(stage.delayMinutes)}</b>
-                            <small>
-                              {t("ecommerce.customerServiceExperiments.afterOrder", {
-                                minutes: stage.delayMinutes,
-                              })}
-                            </small>
-                          </div>
-                        </header>
-                        <div className="cs-experiment-config-template-label">
-                          {t("ecommerce.customerServiceExperiments.messageTemplate")}
-                        </div>
-                        <pre>
-                          {stage.messageTemplate ||
-                            t("ecommerce.customerServiceExperiments.configurationUnavailable")}
-                        </pre>
-                      </div>
-                    </article>
-                  ))}
-              </div>
+                  .map((stage, index) => ({
+                    id: `${stage.stageId}:${stage.stageIndex}`,
+                    label: t("ecommerce.customerServiceExperiments.stageLabel", {
+                      index: index + 1,
+                    }),
+                    hint: `${formatDuration(stage.delayMinutes)} · ${t(
+                      "ecommerce.customerServiceExperiments.afterOrder",
+                      { minutes: stage.delayMinutes },
+                    )} · ${t(
+                      stage.enabled
+                        ? "ecommerce.customerServiceExperiments.enabledStage"
+                        : "ecommerce.customerServiceExperiments.disabledStage",
+                    )}`,
+                    text: stage.messageTemplate ?? "",
+                  }))}
+              />
             ) : (
-              <div className="cs-experiment-config-empty">
-                {t("ecommerce.customerServiceExperiments.configurationUnavailable")}
-              </div>
+              <TkEmptyState
+                title={t("ecommerce.customerServiceExperiments.configurationUnavailable")}
+              />
             )}
-          </div>
+          </TkModalBody>
         ) : null}
       </Modal>
     </TkPageFrame>

@@ -244,6 +244,25 @@
   line-height: var(--tk-v1-line-supporting);
 }
 
+/* A record's badges and copyable ids under its title: one wrapping row, one gap. */
+.tk-v1-modal-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-1) var(--tk-v1-space-3);
+  margin-top: var(--tk-v1-space-2);
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-modal-header-meta > * {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+  min-width: 0;
+}
+
 /* Distinct from .tk-v1-modal-actions, which is the footer decision row and owns a
    top margin. Header actions are inline affordances and must not inherit it. */
 .tk-v1-modal-header-actions {
@@ -315,6 +334,20 @@
 /* TkModalBody owns the body inset of a dialog composed from parts, as TkPanelBody does in a
    panel. With `scroll` it is the dialog's one scroll region: the dialog becomes a column, the
    header and footer keep their height, and the inset sits inside the scroll box. */
+/* The tab band of a record detail: under the header, above the scrolling body. It shares the
+   header's inline inset; the tabs' own line closes the band, so the header gives up its line. */
+.tk-v1-modal-tabs {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 0 var(--tk-v1-modal-header-inline);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-modal-header:has(+ .tk-v1-modal-tabs) {
+  padding-bottom: var(--tk-v1-space-2);
+  border-bottom: 0;
+}
+
 .tk-v1-modal-body {
   min-width: 0;
   padding: var(--tk-v1-modal-body-block) var(--tk-v1-modal-body-inline);

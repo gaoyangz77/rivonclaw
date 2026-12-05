@@ -18,6 +18,14 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 
+/** Protection sits behind the filter bar's "more filters" toggle; open it when closed. */
+function openMoreFilters() {
+  const toggle = screen.getByRole("button", {
+    name: new RegExp(`^${i18n.t("patternParts.filters.more")}`),
+  });
+  if (toggle.getAttribute("aria-expanded") !== "true") fireEvent.click(toggle);
+}
+
 describe("workbench protection filter", () => {
   it("distinguishes false from no filter", () => {
     expect(workbenchProtectionValue("ALL")).toBeNull();
@@ -57,7 +65,9 @@ describe("workbench protection filter", () => {
         businessDeveloperId: "bd-1",
         sortOrder: "ASC",
         limit: 25,
-        ...(samples ? { statusFilter: "PENDING_REVIEW", sortBy: "REVIEW_DEADLINE" } : { channel: null }),
+        ...(samples
+          ? { statusFilter: "PENDING_REVIEW", sortBy: "REVIEW_DEADLINE" }
+          : { channel: null }),
       };
       const counts = samples
         ? { openCount: 0, expiringSoonCount: 0 }
@@ -113,6 +123,7 @@ describe("workbench protection filter", () => {
         </MockedProvider>,
       );
       const selectProtection = (label: string) => {
+        openMoreFilters();
         fireEvent.click(screen.getByRole("button", { name: "达人保护状态" }));
         // All is also a message-channel chip, so scope selection to the popup.
         const popup = document.querySelector(".custom-select-dropdown")!;

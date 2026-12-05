@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -14,7 +15,14 @@ import {
 import { createPortal } from "react-dom";
 import { CircleHelp } from "lucide-react";
 import { Modal, type ModalProps, type ModalSize } from "../modals/Modal.js";
-import { TkButton, type TkButtonSize, type TkButtonVariant } from "./Primitives.js";
+import { ModalDismissContext } from "../modals/modal-dismiss-context.js";
+import {
+  TkButton,
+  TkTabs,
+  type TkButtonSize,
+  type TkButtonVariant,
+  type TkTabsProps,
+} from "./Primitives.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -564,9 +572,20 @@ export function TkModal({ className, portal: _portal, size, maxWidth, ...props }
 export interface TkModalHeaderProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   title: ReactNode;
   description?: ReactNode;
+  /**
+   * A record's identifying facts under its title: status badges and copyable ids (README 6.19,
+   * record detail). Each child is one item of a wrapping row; put a label and its value in one
+   * element. Not for prose, which is `description`.
+   */
+  meta?: ReactNode;
   eyebrow?: ReactNode;
   actions?: ReactNode;
   headingLevel?: 2 | 3 | 4;
+  /**
+   * The header draws the dialog's close button itself, after `actions`, when it sits in a `Modal`
+   * that allows one. Pass `false` only for a header that is not the dialog's top bar.
+   */
+  closeButton?: boolean;
 }
 
 /**
@@ -580,13 +599,17 @@ export interface TkModalHeaderProps extends Omit<HTMLAttributes<HTMLElement>, "t
 export function TkModalHeader({
   title,
   description,
+  meta,
   eyebrow,
   actions,
   headingLevel = 2,
+  closeButton = true,
   className,
   ...props
 }: TkModalHeaderProps) {
   const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
+  const dismiss = useContext(ModalDismissContext);
+  const showClose = closeButton && dismiss !== null && !dismiss.hideCloseButton;
 
   return (
     <header className={cx("tk-v1-modal-header", className)} {...props}>
@@ -594,9 +617,37 @@ export function TkModalHeader({
         {eyebrow ? <span className="tk-v1-modal-eyebrow">{eyebrow}</span> : null}
         <Heading>{title}</Heading>
         {description ? <p>{description}</p> : null}
+        {meta ? <div className="tk-v1-modal-header-meta">{meta}</div> : null}
       </div>
-      {actions ? <div className="tk-v1-modal-header-actions">{actions}</div> : null}
+      {actions || showClose ? (
+        <div className="tk-v1-modal-header-actions">
+          {actions}
+          {showClose ? (
+            <button
+              type="button"
+              className="modal-close-btn"
+              aria-label={dismiss.closeLabel}
+              onClick={dismiss.onClose}
+            >
+              ×
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </header>
+  );
+}
+
+/**
+ * The tabs of a record detail (README 6.19): a band of its own between `TkModalHeader` and
+ * `TkModalBody`, so the tabs stay in place while the body scrolls. Takes the props of `TkTabs`.
+ * Never put a dialog's tabs inside its scrolling body or into the header's actions.
+ */
+export function TkModalTabs(props: TkTabsProps) {
+  return (
+    <div className="tk-v1-modal-tabs">
+      <TkTabs {...props} />
+    </div>
   );
 }
 

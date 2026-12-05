@@ -27,6 +27,16 @@ function mount(user: Record<string, unknown>, mutate = vi.fn().mockResolvedValue
   return { root, mutate, feed };
 }
 
+/** The AI language control: a `TkChoiceSelect`, like the time zone beside it. */
+function localeTrigger(label = "AI language") {
+  return screen.getByRole("button", { name: label }) as HTMLButtonElement;
+}
+
+function pickLocale(optionLabel: string) {
+  fireEvent.click(localeTrigger());
+  fireEvent.click(screen.getByRole("button", { name: optionLabel }));
+}
+
 beforeEach(async () => {
   await i18n.changeLanguage("en");
 });
@@ -38,9 +48,11 @@ describe("AccountPreferencesSection", () => {
       locale: GQL.AppLocale.De,
       timeZone: GQL.SupportedTimezone.EuropeBerlin,
     });
-    const select = screen.getByLabelText("AI language") as HTMLSelectElement;
-    expect(select.value).toBe("DE");
-    expect(Array.from(select.options).map((o) => o.textContent)).toEqual([
+    expect(localeTrigger().textContent).toContain("Deutsch");
+    fireEvent.click(localeTrigger());
+    expect(
+      Array.from(document.querySelectorAll(".custom-select-option")).map((o) => o.textContent),
+    ).toEqual([
       "Deutsch",
       "English",
       "Español",
@@ -50,32 +62,33 @@ describe("AccountPreferencesSection", () => {
       "ไทย",
       "中文",
     ]);
+    fireEvent.click(localeTrigger());
     expect(screen.getByText("Europe/Berlin")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
 
-    fireEvent.change(select, { target: { value: "ZH" } });
+    pickLocale("中文");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(screen.getByText("Saved.")).toBeTruthy());
     expect(mutate.mock.calls[0]![0].variables).toEqual({ locale: GQL.AppLocale.Zh });
     // The saved value is still shown before the feed delivers it, and stays once it does.
-    expect((screen.getByLabelText("AI language") as HTMLSelectElement).value).toBe("ZH");
+    expect(localeTrigger().textContent).toContain("中文");
     feed({ locale: GQL.AppLocale.Zh, timeZone: GQL.SupportedTimezone.EuropeBerlin });
     await waitFor(() =>
       expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(
         true,
       ),
     );
-    expect((screen.getByLabelText("AI language") as HTMLSelectElement).value).toBe("ZH");
+    expect(localeTrigger().textContent).toContain("中文");
   });
 
   it("shows English and UTC with a notice when nothing is set, and lets the owner pin the default", async () => {
     const { mutate } = mount({});
-    expect((screen.getByLabelText("AI language") as HTMLSelectElement).value).toBe("EN");
+    expect(localeTrigger().textContent).toContain("English");
     expect(screen.getByText("UTC")).toBeTruthy();
     expect(screen.getByText("Not set yet. The AI currently uses English and UTC.")).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText("AI language"), { target: { value: "EN" } });
+    pickLocale("English");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     await waitFor(() => expect(mutate).toHaveBeenCalled());
     expect(mutate.mock.calls[0]![0].variables).toEqual({ locale: GQL.AppLocale.En });
@@ -86,7 +99,7 @@ describe("AccountPreferencesSection", () => {
       { locale: GQL.AppLocale.Fr, timeZone: GQL.SupportedTimezone.Utc },
       vi.fn().mockRejectedValue(new Error("Only the account owner can do this")),
     );
-    fireEvent.change(screen.getByLabelText("AI language"), { target: { value: "IT" } });
+    pickLocale("Italiano");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() =>
@@ -103,8 +116,8 @@ describe("AccountPreferencesSection", () => {
       locale: GQL.AppLocale.Th,
       timeZone: GQL.SupportedTimezone.AsiaBangkok,
     });
-    expect((screen.getByLabelText("AI language") as HTMLSelectElement).disabled).toBe(true);
-    expect((screen.getByLabelText("AI language") as HTMLSelectElement).value).toBe("TH");
+    expect(localeTrigger().disabled).toBe(true);
+    expect(localeTrigger().textContent).toContain("ไทย");
     expect(screen.getByText("Only the account owner can change these settings.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
   });
@@ -113,6 +126,6 @@ describe("AccountPreferencesSection", () => {
     mount({ locale: GQL.AppLocale.Zh });
     await i18n.changeLanguage("de");
     expect(i18n.language).toBe("de");
-    expect((screen.getByLabelText("KI-Sprache") as HTMLSelectElement).value).toBe("ZH");
+    expect(localeTrigger("KI-Sprache").textContent).toContain("中文");
   });
 });

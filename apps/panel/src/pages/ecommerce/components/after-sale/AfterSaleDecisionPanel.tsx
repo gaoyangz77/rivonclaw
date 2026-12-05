@@ -6,7 +6,13 @@ import {
   TkButton,
   TkChoiceSelect,
   TkConfirmDialog,
+  TkFormGroup,
+  TkFormStack,
   TkLoadingState,
+  TkModalBody,
+  TkModalFooter,
+  TkText,
+  TkTextArea,
 } from "../../../../components/design-system/index.js";
 import { MessageAttachmentPreviews } from "../../../../components/inputs/MessageAttachmentPreviews.js";
 import { useToast } from "../../../../components/Toast.js";
@@ -30,8 +36,9 @@ import {
 const MB = 1024 * 1024;
 
 /**
- * The detail's action area: approve / reject for the open request, offered only when a backend
- * decision maps to it. A rejection expands here into its form; the preview above stays scrollable.
+ * The detail's footer (TkModalFooter): approve / reject for the open request, offered only when a
+ * backend decision maps to it. A rejection opens its form above the footer; the preview above it
+ * stays scrollable.
  */
 export const AfterSaleDecisionPanel = observer(function AfterSaleDecisionPanel({
   request,
@@ -54,20 +61,21 @@ export const AfterSaleDecisionPanel = observer(function AfterSaleDecisionPanel({
     onError: (message) => showToast(message, "error"),
   });
 
+  // A request the seller cannot decide here keeps the footer, with the reason at its start.
   if (request.decisionAwaitingPlatform) {
     return (
-      <p className="after-sale-muted">
-        {t("ecommerce.afterSale.decision.awaitingPlatform", {
+      <TkModalFooter
+        start={t("ecommerce.afterSale.decision.awaitingPlatform", {
           decision: afterSaleSellerDecisionLabel(t, request.sellerDecision),
         })}
-      </p>
+      />
     );
   }
   if (!request.needsReview) {
-    return <p className="after-sale-muted">{t("ecommerce.afterSale.decision.notAwaiting")}</p>;
+    return <TkModalFooter start={t("ecommerce.afterSale.decision.notAwaiting")} />;
   }
   if (!request.decision) {
-    return <p className="after-sale-muted">{t("ecommerce.afterSale.decision.readOnly")}</p>;
+    return <TkModalFooter start={t("ecommerce.afterSale.decision.readOnly")} />;
   }
 
   const labels = afterSaleActionLabels(request.decision);
@@ -94,93 +102,109 @@ export const AfterSaleDecisionPanel = observer(function AfterSaleDecisionPanel({
       label: reason.reasonText || (reason.reasonId as string),
     }));
 
+  const decisionError = detail.decisionError ? (
+    <TkAlert tone="danger" title={t("ecommerce.afterSale.decision.failed")}>
+      {afterSaleDecisionErrorText(t, detail.decisionError)}
+    </TkAlert>
+  ) : null;
+
   return (
-    <div className="after-sale-decision">
-      {detail.decisionError ? (
-        <TkAlert tone="danger" title={t("ecommerce.afterSale.decision.failed")}>
-          {afterSaleDecisionErrorText(t, detail.decisionError)}
-        </TkAlert>
+    <>
+      {/* The reject form and a failed decision sit in a second body that does not scroll, between
+          the scrolling preview and the footer, so they are never scrolled out of sight. */}
+      {rejecting ? (
+        <TkModalBody>
+          <TkFormStack>
+            {decisionError}
+            <TkFormGroup title={t(`ecommerce.afterSale.actions.${labels.reject}`)} headingLevel={3}>
+              {detail.reasonsLoading ? (
+                <TkLoadingState
+                  size="inline"
+                  label={t("ecommerce.afterSale.decision.reasonsLoading")}
+                />
+              ) : detail.reasonsError ? (
+                <TkAlert tone="danger" title={t("ecommerce.afterSale.decision.reasonsFailed")}>
+                  {detail.reasonsError}
+                </TkAlert>
+              ) : reasonOptions.length === 0 ? (
+                <TkText as="p" tone="muted">
+                  {t("ecommerce.afterSale.decision.reasonsEmpty")}
+                </TkText>
+              ) : (
+                <TkChoiceSelect
+                  width="lg"
+                  label={t("ecommerce.afterSale.decision.rejectReason")}
+                  placeholder={t("ecommerce.afterSale.decision.rejectReasonPlaceholder")}
+                  value={detail.rejectReasonDraft}
+                  options={reasonOptions}
+                  disabled={busy}
+                  onChange={(value) => afterSale.setRejectReason(value)}
+                />
+              )}
+              <TkTextArea
+                size="sm"
+                rows={3}
+                label={t("ecommerce.afterSale.decision.rejectComment")}
+                value={detail.rejectCommentDraft}
+                disabled={busy}
+                onChange={(event) => afterSale.setRejectComment(event.target.value)}
+                onPaste={evidence.onPaste}
+              />
+              <div className="tk-v1-field after-sale-evidence">
+                <span className="tk-v1-label">
+                  {t("ecommerce.afterSale.decision.evidenceImages")}
+                </span>
+                <MessageAttachmentPreviews
+                  items={evidence.items}
+                  onRemove={evidence.remove}
+                  disabled={busy}
+                />
+                <div className="after-sale-evidence-actions">
+                  <TkButton
+                    size="sm"
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => fileInput.current?.click()}
+                  >
+                    {t("ecommerce.afterSale.decision.addEvidenceImages")}
+                  </TkButton>
+                  <span className="tk-v1-field-support">
+                    {t("ecommerce.afterSale.decision.evidenceImagesHint", {
+                      imageMb: AFTER_SALE_REJECT_IMAGE_MAX_BYTES / MB,
+                      totalMb: AFTER_SALE_REJECT_IMAGES_MAX_TOTAL_BYTES / MB,
+                    })}
+                  </span>
+                </div>
+                {evidenceTooLarge ? (
+                  <p className="after-sale-evidence-error" role="alert">
+                    {t("ecommerce.afterSale.decision.evidenceImagesTooLarge", {
+                      totalMb: AFTER_SALE_REJECT_IMAGES_MAX_TOTAL_BYTES / MB,
+                    })}
+                  </p>
+                ) : null}
+                <input
+                  ref={fileInput}
+                  className="message-attachment-file-input"
+                  type="file"
+                  accept={AFTER_SALE_REJECT_IMAGE_TYPES.join(",")}
+                  multiple
+                  disabled={busy}
+                  aria-label={t("ecommerce.afterSale.decision.addEvidenceImages")}
+                  onChange={(event) => {
+                    void evidence.addFiles(event.currentTarget.files);
+                    event.currentTarget.value = "";
+                  }}
+                />
+              </div>
+            </TkFormGroup>
+          </TkFormStack>
+        </TkModalBody>
+      ) : decisionError ? (
+        <TkModalBody>{decisionError}</TkModalBody>
       ) : null}
       {rejecting ? (
-        <div className="after-sale-reject-form">
-          <h3>{t(`ecommerce.afterSale.actions.${labels.reject}`)}</h3>
-          {detail.reasonsLoading ? (
-            <TkLoadingState
-              size="inline"
-              label={t("ecommerce.afterSale.decision.reasonsLoading")}
-            />
-          ) : detail.reasonsError ? (
-            <TkAlert tone="danger" title={t("ecommerce.afterSale.decision.reasonsFailed")}>
-              {detail.reasonsError}
-            </TkAlert>
-          ) : reasonOptions.length === 0 ? (
-            <p className="after-sale-muted">{t("ecommerce.afterSale.decision.reasonsEmpty")}</p>
-          ) : (
-            <TkChoiceSelect
-              label={t("ecommerce.afterSale.decision.rejectReason")}
-              placeholder={t("ecommerce.afterSale.decision.rejectReasonPlaceholder")}
-              value={detail.rejectReasonDraft}
-              options={reasonOptions}
-              disabled={busy}
-              onChange={(value) => afterSale.setRejectReason(value)}
-            />
-          )}
-          <label className="tk-v1-field">
-            <span className="tk-v1-label">{t("ecommerce.afterSale.decision.rejectComment")}</span>
-            <textarea
-              className="form-input"
-              rows={3}
-              value={detail.rejectCommentDraft}
-              disabled={busy}
-              onChange={(event) => afterSale.setRejectComment(event.target.value)}
-              onPaste={evidence.onPaste}
-            />
-          </label>
-          <div className="tk-v1-field after-sale-evidence">
-            <span className="tk-v1-label">{t("ecommerce.afterSale.decision.evidenceImages")}</span>
-            <MessageAttachmentPreviews
-              items={evidence.items}
-              onRemove={evidence.remove}
-              disabled={busy}
-            />
-            <div className="after-sale-evidence-actions">
-              <TkButton
-                size="sm"
-                variant="secondary"
-                disabled={busy}
-                onClick={() => fileInput.current?.click()}
-              >
-                {t("ecommerce.afterSale.decision.addEvidenceImages")}
-              </TkButton>
-              <span className="tk-v1-field-support">
-                {t("ecommerce.afterSale.decision.evidenceImagesHint", {
-                  imageMb: AFTER_SALE_REJECT_IMAGE_MAX_BYTES / MB,
-                  totalMb: AFTER_SALE_REJECT_IMAGES_MAX_TOTAL_BYTES / MB,
-                })}
-              </span>
-            </div>
-            {evidenceTooLarge ? (
-              <p className="after-sale-evidence-error" role="alert">
-                {t("ecommerce.afterSale.decision.evidenceImagesTooLarge", {
-                  totalMb: AFTER_SALE_REJECT_IMAGES_MAX_TOTAL_BYTES / MB,
-                })}
-              </p>
-            ) : null}
-            <input
-              ref={fileInput}
-              className="message-attachment-file-input"
-              type="file"
-              accept={AFTER_SALE_REJECT_IMAGE_TYPES.join(",")}
-              multiple
-              disabled={busy}
-              aria-label={t("ecommerce.afterSale.decision.addEvidenceImages")}
-              onChange={(event) => {
-                void evidence.addFiles(event.currentTarget.files);
-                event.currentTarget.value = "";
-              }}
-            />
-          </div>
-          <div className="after-sale-decision-actions">
+        <TkModalFooter
+          cancel={
             <TkButton
               variant="secondary"
               disabled={busy}
@@ -188,6 +212,8 @@ export const AfterSaleDecisionPanel = observer(function AfterSaleDecisionPanel({
             >
               {t("common.cancel")}
             </TkButton>
+          }
+          primary={
             <TkButton
               variant="danger"
               disabled={
@@ -198,15 +224,17 @@ export const AfterSaleDecisionPanel = observer(function AfterSaleDecisionPanel({
             >
               {t("ecommerce.afterSale.decision.submitReject")}
             </TkButton>
-          </div>
-        </div>
+          }
+        />
       ) : (
-        <div className="after-sale-action-row">
-          <span className="after-sale-action-hint">
-            {t("ecommerce.afterSale.detail.fields.action")}:{" "}
-            <strong>{afterSaleSellerActionLabel(t, request.sellerNextAction)}</strong>
-          </span>
-          <div className="after-sale-decision-actions">
+        <TkModalFooter
+          start={
+            <span>
+              {t("ecommerce.afterSale.detail.fields.action")}:{" "}
+              <strong>{afterSaleSellerActionLabel(t, request.sellerNextAction)}</strong>
+            </span>
+          }
+          actions={
             <TkButton
               variant="danger"
               disabled={detail.deciding}
@@ -214,6 +242,8 @@ export const AfterSaleDecisionPanel = observer(function AfterSaleDecisionPanel({
             >
               {t(`ecommerce.afterSale.actions.${labels.reject}`)}
             </TkButton>
+          }
+          primary={
             <TkButton
               variant="primary"
               disabled={detail.deciding}
@@ -222,8 +252,8 @@ export const AfterSaleDecisionPanel = observer(function AfterSaleDecisionPanel({
             >
               {approveLabel}
             </TkButton>
-          </div>
-        </div>
+          }
+        />
       )}
       <TkConfirmDialog
         isOpen={detail.decisionMode === "confirmApprove"}
@@ -241,6 +271,6 @@ export const AfterSaleDecisionPanel = observer(function AfterSaleDecisionPanel({
           afterSale.approve().catch(() => {});
         }}
       />
-    </div>
+    </>
   );
 });

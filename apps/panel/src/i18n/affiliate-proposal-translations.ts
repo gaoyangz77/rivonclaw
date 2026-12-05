@@ -33,12 +33,6 @@ export const AFFILIATE_PROPOSAL_TRANSLATIONS = {
         loadingMoreProposals: "Loading more AI actions…",
         loadedProposalCount: "{{count}} AI actions loaded",
         allProposalsLoaded: "All {{count}} AI actions in this view are loaded",
-        proposalPagination: {
-          pageSize: "Per page",
-          pageSizeOption: "{{count}} per page",
-          pagePosition: "Page {{page}}",
-          pageRange: "Items {{start}}–{{end}}",
-        },
         workbench: {
           loadMore: "Load more",
           reviewActorAgent: "Agent",
@@ -125,12 +119,6 @@ export const AFFILIATE_PROPOSAL_TRANSLATIONS = {
         loadingMoreProposals: "正在加载更多 AI 操作…",
         loadedProposalCount: "已加载 {{count}} 条 AI 操作",
         allProposalsLoaded: "当前视图的 {{count}} 条 AI 操作已全部加载",
-        proposalPagination: {
-          pageSize: "每页条数",
-          pageSizeOption: "每页 {{count}} 条",
-          pagePosition: "第 {{page}} 页",
-          pageRange: "第 {{start}}–{{end}} 条",
-        },
         workbench: {
           loadMore: "加载更多",
           reviewActorAgent: "Agent",
@@ -218,12 +206,6 @@ export const AFFILIATE_PROPOSAL_TRANSLATIONS = {
         loadingMoreProposals: "Weitere KI-Aktionen werden geladen …",
         loadedProposalCount: "{{count}} KI-Aktionen geladen",
         allProposalsLoaded: "Alle {{count}} KI-Aktionen in dieser Ansicht sind geladen",
-        proposalPagination: {
-          pageSize: "Pro Seite",
-          pageSizeOption: "{{count}} pro Seite",
-          pagePosition: "Seite {{page}}",
-          pageRange: "Einträge {{start}}–{{end}}",
-        },
         workbench: {
           loadMore: "Mehr laden",
           reviewActorAgent: "Agent",
@@ -251,7 +233,6 @@ export const AFFILIATE_PROPOSAL_TRANSLATIONS = {
           shop: "Shop",
           creator: "Creator",
           creatorMetrics: {
-            title: "Creatordaten",
             followers: "Follower",
             avgViews: "Ø Aufrufe",
             engagementRate: "Interaktion",
@@ -390,12 +371,6 @@ export const AFFILIATE_PROPOSAL_TRANSLATIONS = {
         loadingMoreProposals: "Cargando más acciones de la IA…",
         loadedProposalCount: "{{count}} acciones de la IA cargadas",
         allProposalsLoaded: "Se cargaron las {{count}} acciones de la IA de esta vista",
-        proposalPagination: {
-          pageSize: "Por página",
-          pageSizeOption: "{{count}} por página",
-          pagePosition: "Página {{page}}",
-          pageRange: "Elementos {{start}}–{{end}}",
-        },
         workbench: {
           loadMore: "Cargar más",
           reviewActorAgent: "Agent",
@@ -423,7 +398,6 @@ export const AFFILIATE_PROPOSAL_TRANSLATIONS = {
           shop: "Tienda",
           creator: "Creador",
           creatorMetrics: {
-            title: "Datos del creador",
             followers: "Seguidores",
             avgViews: "Vistas prom.",
             engagementRate: "Interacción",
@@ -563,12 +537,6 @@ export const AFFILIATE_PROPOSAL_TRANSLATIONS = {
         loadingMoreProposals: "Chargement d’autres actions de l’IA…",
         loadedProposalCount: "{{count}} actions de l’IA chargées",
         allProposalsLoaded: "Les {{count}} actions de l’IA de cette vue sont toutes chargées",
-        proposalPagination: {
-          pageSize: "Par page",
-          pageSizeOption: "{{count}} par page",
-          pagePosition: "Page {{page}}",
-          pageRange: "Éléments {{start}}–{{end}}",
-        },
         workbench: {
           loadMore: "Charger plus",
           reviewActorAgent: "Agent",
@@ -596,7 +564,6 @@ export const AFFILIATE_PROPOSAL_TRANSLATIONS = {
           shop: "Boutique",
           creator: "Créateur",
           creatorMetrics: {
-            title: "Données du créateur",
             followers: "Abonnés",
             avgViews: "Vues moy.",
             engagementRate: "Engagement",
@@ -733,12 +700,6 @@ export const AFFILIATE_PROPOSAL_TRANSLATIONS = {
         loadingMoreProposals: "Memuat tindakan AI lainnya…",
         loadedProposalCount: "{{count}} tindakan AI dimuat",
         allProposalsLoaded: "Semua {{count}} tindakan AI di tampilan ini sudah dimuat",
-        proposalPagination: {
-          pageSize: "Per halaman",
-          pageSizeOption: "{{count}} per halaman",
-          pagePosition: "Halaman {{page}}",
-          pageRange: "Item {{start}}–{{end}}",
-        },
         workbench: {
           loadMore: "Muat lagi",
           reviewActorAgent: "Agent",
@@ -769,7 +730,6 @@ export const AFFILIATE_PROPOSAL_TRANSLATIONS = {
           shop: "Toko",
           creator: "Kreator",
           creatorMetrics: {
-            title: "Data kreator",
             followers: "Pengikut",
             avgViews: "Rata-rata tayangan",
             engagementRate: "Interaksi",
@@ -906,12 +866,6 @@ export const AFFILIATE_PROPOSAL_TRANSLATIONS = {
         loadingMoreProposals: "Caricamento di altre azioni dell’IA…",
         loadedProposalCount: "{{count}} azioni dell’IA caricate",
         allProposalsLoaded: "Tutte le {{count}} azioni dell’IA di questa vista sono state caricate",
-        proposalPagination: {
-          pageSize: "Per pagina",
-          pageSizeOption: "{{count}} per pagina",
-          pagePosition: "Pagina {{page}}",
-          pageRange: "Elementi {{start}}–{{end}}",
-        },
         workbench: {
           loadMore: "Carica altro",
           reviewActorAgent: "Agent",
@@ -939,7 +893,6 @@ export const AFFILIATE_PROPOSAL_TRANSLATIONS = {
           shop: "Negozio",
           creator: "Creator",
           creatorMetrics: {
-            title: "Dati del creator",
             followers: "Follower",
             avgViews: "Visualizzazioni medie",
             engagementRate: "Interazione",
@@ -1079,12 +1032,6 @@ export const AFFILIATE_PROPOSAL_TRANSLATIONS = {
         loadingMoreProposals: "กำลังโหลดการดำเนินการของ AI เพิ่ม…",
         loadedProposalCount: "โหลดการดำเนินการของ AI แล้ว {{count}} รายการ",
         allProposalsLoaded: "โหลดการดำเนินการของ AI ทั้ง {{count}} รายการในมุมมองนี้แล้ว",
-        proposalPagination: {
-          pageSize: "ต่อหน้า",
-          pageSizeOption: "{{count}} รายการต่อหน้า",
-          pagePosition: "หน้า {{page}}",
-          pageRange: "รายการที่ {{start}}–{{end}}",
-        },
         workbench: {
           loadMore: "โหลดเพิ่มเติม",
           reviewActorAgent: "Agent",
@@ -1112,7 +1059,6 @@ export const AFFILIATE_PROPOSAL_TRANSLATIONS = {
           shop: "ร้านค้า",
           creator: "ครีเอเตอร์",
           creatorMetrics: {
-            title: "ข้อมูลครีเอเตอร์",
             followers: "ผู้ติดตาม",
             avgViews: "ยอดดูเฉลี่ย",
             engagementRate: "อัตราการมีส่วนร่วม",

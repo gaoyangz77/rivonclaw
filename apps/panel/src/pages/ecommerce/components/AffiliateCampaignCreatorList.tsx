@@ -161,12 +161,7 @@ export function AffiliateCampaignCreatorListToggle({
 }) {
   const { t } = useTranslation();
   return (
-    <button
-      type="button"
-      className="affiliate-campaign-template-toggle affiliate-creator-list-toggle"
-      aria-expanded={open}
-      onClick={onToggle}
-    >
+    <TkButton type="button" variant="ghost" aria-expanded={open} onClick={onToggle}>
       {t(`${KEY_PREFIX}detail.${open ? "hideList" : "viewList"}`)}
       {progress && (
         <span className="affiliate-creator-list-toggle-counts" aria-hidden="true">
@@ -179,7 +174,7 @@ export function AffiliateCampaignCreatorListToggle({
           )}
         </span>
       )}
-    </button>
+    </TkButton>
   );
 }
 

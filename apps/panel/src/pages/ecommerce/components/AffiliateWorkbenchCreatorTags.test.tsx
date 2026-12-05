@@ -44,8 +44,12 @@ const TAG_FIXTURES = [
 function sampleRow(index: number) {
   return {
     __typename: "AffiliateWorkbenchSampleRow" as const,
-    creatorGmv: null, creatorPostRate: null, creatorAverageVideoViews: null, creatorUnitsSold: null,
-    creatorPerformanceMarket: null, creatorPerformanceObservedAt: null,
+    creatorGmv: null,
+    creatorPostRate: null,
+    creatorAverageVideoViews: null,
+    creatorUnitsSold: null,
+    creatorPerformanceMarket: null,
+    creatorPerformanceObservedAt: null,
     id: `sample-${index}`,
     creatorRelationshipId: `rel-${index}`,
     creatorName: `Creator ${index}`,
@@ -53,7 +57,11 @@ function sampleRow(index: number) {
     creatorAvatarUrl: null,
     shopName: "Shop",
     productTitle: "Product",
-    businessDeveloperName: null, sourceCampaignId: null, sourceCampaignName: null, sourceBusinessDeveloperId: null, sourceBusinessDeveloperName: null,
+    businessDeveloperName: null,
+    sourceCampaignId: null,
+    sourceCampaignName: null,
+    sourceBusinessDeveloperId: null,
+    sourceBusinessDeveloperName: null,
     protected: false,
     humanOnly: false,
     ...TAG_FIXTURES[index],
@@ -88,7 +96,9 @@ function sampleRow(index: number) {
       appliedAtBasis: "EXACT_SUBMISSION_EVENT",
       lastObservedAt: "2026-09-01T00:00:00.000Z",
       projectionRevision: 1,
-      order: null, shippedAt: null, deliveredAt: null,
+      order: null,
+      shippedAt: null,
+      deliveredAt: null,
     },
     proposal: null,
   };
@@ -132,7 +142,9 @@ function renderTab(tab: "SAMPLES" | "MESSAGES") {
     sortOrder: "ASC",
     limit: 25,
     cursor: null,
-    ...(samples ? { statusFilter: "PENDING_REVIEW", sortBy: "REVIEW_DEADLINE" } : { channel: null }),
+    ...(samples
+      ? { statusFilter: "PENDING_REVIEW", sortBy: "REVIEW_DEADLINE" }
+      : { channel: null }),
   };
   const counts = samples
     ? { openCount: 3, expiringSoonCount: 0 }
@@ -166,28 +178,42 @@ function renderTab(tab: "SAMPLES" | "MESSAGES") {
           },
           delay: 0,
         },
-        ...(samples ? [{
-          request: {
-            query: AFFILIATE_PRODUCT_SUMMARIES_QUERY,
-            variables: { input: { refs: [{ shopId: "shop-1", productId: "product-1" }] } },
-          },
-          result: {
-            data: {
-              affiliateProductSummaries: [{
-                shopId: "shop-1",
-                product: {
-                  productId: "product-1",
-                  title: "Product",
-                  coverImage: null,
-                  status: null,
-                  priceMin: null,
-                  priceMax: null,
-                  skus: [{ skuId: "sku-1", skuName: null, sellerSku: "SELLER-1", price: null, currency: null }],
+        ...(samples
+          ? [
+              {
+                request: {
+                  query: AFFILIATE_PRODUCT_SUMMARIES_QUERY,
+                  variables: { input: { refs: [{ shopId: "shop-1", productId: "product-1" }] } },
                 },
-              }],
-            },
-          },
-        }] : []),
+                result: {
+                  data: {
+                    affiliateProductSummaries: [
+                      {
+                        shopId: "shop-1",
+                        product: {
+                          productId: "product-1",
+                          title: "Product",
+                          coverImage: null,
+                          status: null,
+                          priceMin: null,
+                          priceMax: null,
+                          skus: [
+                            {
+                              skuId: "sku-1",
+                              skuName: null,
+                              sellerSku: "SELLER-1",
+                              price: null,
+                              currency: null,
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            ]
+          : []),
       ]}
     >
       <ToastProvider>
@@ -217,9 +243,12 @@ describe.each(["SAMPLES", "MESSAGES"] as const)("%s creator tag column", (tab) =
     expect(headers[1]).toBe(i18n.t("ecommerce.affiliateWorkspace.workbench.colCreator"));
     expect(headers[2]).toBe(i18n.t("ecommerce.affiliateWorkspace.workbench.colTags"));
 
-    // The footer spans every column, the new one included.
-    const footerCell = document.querySelector("tfoot td");
-    expect(footerCell?.getAttribute("colspan")).toBe(String(headers.length));
+    // Every row has one cell per header, the new column included; the list footer
+    // sits below the table, so no row spans the columns.
+    for (const row of document.querySelectorAll("tbody tr")) {
+      expect(row.querySelectorAll(":scope > td")).toHaveLength(headers.length);
+    }
+    expect(document.querySelector("tfoot")).toBeNull();
 
     const cells = [...document.querySelectorAll(".affiliate-workbench-cell-tags")];
     expect(cells).toHaveLength(3);

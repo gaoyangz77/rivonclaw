@@ -10,7 +10,10 @@ import { TikTokShopsList } from "./components/TikTokShopsList.js";
 import { TikTokShopDetailModal } from "./components/TikTokShopDetailModal.js";
 import { ConnectShopModal } from "../../components/ecommerce/ConnectShopModal.js";
 import {
+  TkAlert,
   TkButton,
+  TkEmptyState,
+  TkLoadingState,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
@@ -57,9 +60,7 @@ export const TikTokShopsPage = observer(function TikTokShopsPage() {
   if (authChecking) {
     return (
       <TkPageFrame>
-        <TkPanel>
-          <p>{t("common.loading")}</p>
-        </TkPanel>
+        <TkLoadingState label={t("common.loading")} />
       </TkPageFrame>
     );
   }
@@ -68,8 +69,7 @@ export const TikTokShopsPage = observer(function TikTokShopsPage() {
     return (
       <TkPageFrame>
         <TkPanel>
-          <h2>{t("auth.loginRequired")}</h2>
-          <p>{t("auth.loginFromSidebar")}</p>
+          <TkEmptyState title={t("auth.loginRequired")} description={t("auth.loginFromSidebar")} />
         </TkPanel>
       </TkPageFrame>
     );
@@ -79,18 +79,20 @@ export const TikTokShopsPage = observer(function TikTokShopsPage() {
     <TkPageFrame>
       <TkPageHeader title={t("tiktokShops.title")} description={t("tiktokShops.description")} />
 
-      {upgradePrompt && (
-        <div className="info-box info-box-blue">{t("tiktokShops.upgradeRequired")}</div>
-      )}
+      {upgradePrompt && <TkAlert tone="info">{t("tiktokShops.upgradeRequired")}</TkAlert>}
 
       {/* OAuth Waiting State */}
       {oauthWaiting && (
-        <div className="info-box">
-          <span>{t("tiktokShops.oauthWaiting")}</span>
-          <TkButton size="sm" onClick={() => cleanupOAuthWait()}>
-            {t("common.cancel")}
-          </TkButton>
-        </div>
+        <TkAlert
+          tone="info"
+          actions={
+            <TkButton size="sm" onClick={() => cleanupOAuthWait()}>
+              {t("common.cancel")}
+            </TkButton>
+          }
+        >
+          {t("tiktokShops.oauthWaiting")}
+        </TkAlert>
       )}
 
       <TikTokShopsList

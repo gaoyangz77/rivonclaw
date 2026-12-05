@@ -5,10 +5,9 @@ import { useTranslation } from "react-i18next";
 import { AFFILIATE_SAMPLE_REVIEWER_OPTIONS_QUERY } from "../../../api/affiliate-analytics-queries.js";
 import {
   TkAlert,
-  TkButton,
   TkChoiceSelect,
   TkEmptyState,
-  TkFormStack,
+  TkFilterBar,
   TkInteractiveTableRow,
   TkLoadingState,
   TkPanel,
@@ -17,8 +16,9 @@ import {
   TkPanelHeader,
   TkPrivate,
   TkTableFrame,
+  TkText,
 } from "../../../components/design-system/index.js";
-import { isAffiliateDetailNumberField } from "../affiliate-detail-export.js";
+import { filterBarLabels } from "../../../lib/pattern-labels.js";
 import {
   AFFILIATE_DETAIL_COLUMNS,
   EMPTY_AFFILIATE_DETAIL_FILTERS,
@@ -52,6 +52,7 @@ import {
 } from "./AffiliateDetailWindowFields.js";
 import { AffiliateShopScopeControl } from "./AffiliateShopScopeControl.js";
 import { AffiliateFulfillmentFilters, AffiliateReviewFilters } from "./AffiliateDetailFilters.js";
+import { affiliateDetailCellClass } from "./AffiliateDetailCells.js";
 import { AffiliateDetailPager, revealTableStart } from "./AffiliateDetailPager.js";
 import {
   AffiliateDetailExportAlert,
@@ -62,12 +63,6 @@ import { AffiliateDetailOrdersModal } from "./AffiliateDetailOrdersModal.js";
 type Row = Record<string, unknown>;
 
 const SENSITIVE_TEXT_FIELDS = new Set(["CREATOR_USERNAME", "PRODUCT_NAME"]);
-
-function cellClass(key: string): string | undefined {
-  if (isAffiliateDetailNumberField(key)) return "affiliate-detail-num";
-  if (SENSITIVE_TEXT_FIELDS.has(key)) return "affiliate-detail-text";
-  return undefined;
-}
 
 export function AffiliateDetailsTab({ shops }: { shops: AffiliateAnalyticsShop[] }) {
   const { t, i18n } = useTranslation();
@@ -173,34 +168,37 @@ export function AffiliateDetailsTab({ shops }: { shops: AffiliateAnalyticsShop[]
     columns.map((key) => (
       <td
         key={key}
-        className={cellClass(key)}
+        className={affiliateDetailCellClass(key)}
         title={key === "AFFILIATE_SAMPLE_REVIEWER" ? cell(row, key) : affiliateDetailTitle(row[key])}
       >
         {SENSITIVE_TEXT_FIELDS.has(key) ? (
-          <TkPrivate sensitive>{cell(row, key)}</TkPrivate>
+          <TkPrivate sensitive>
+            <span className="tk-v1-table-record-name">{cell(row, key)}</span>
+          </TkPrivate>
         ) : (
           cell(row, key)
         )}
       </td>
     ));
 
+  const activeFilterCount = Object.values(filters).filter((value) => value.trim() !== "").length;
+
   return (
-    <section className="affiliate-details">
-      <TkPanel as="section" padding="none">
+    <div className="affiliate-tab">
+      <TkPanel as="section" padding="none" data-tutorial-id="affiliate-analytics-details-query">
         <TkPanelHeader
           eyebrow={t("ecommerce.affiliateAnalytics.details.eyebrow")}
           title={t("ecommerce.affiliateAnalytics.details.title")}
           description={t("ecommerce.affiliateAnalytics.details.subtitle")}
         />
-        <TkPanelBody>
-          <TkFormStack
-            gap="md"
-            className="affiliate-detail-query"
-            data-tutorial-id="affiliate-analytics-details-query"
-          >
-            <div className="affiliate-detail-controls">
+        <TkFilterBar
+          variant="embedded"
+          label={filterBarLabels(t).label}
+          data-tutorial-id="affiliate-analytics-details-filters"
+          filters={
+            <>
               <TkChoiceSelect
-                className="affiliate-detail-field"
+                width="sm"
                 label={t("ecommerce.affiliateAnalytics.details.entity")}
                 value={entity}
                 onChange={(next) => {
@@ -230,57 +228,53 @@ export function AffiliateDetailsTab({ shops }: { shops: AffiliateAnalyticsShop[]
                 reviewRange={reviewRange}
                 onReviewRangeChange={setReviewRange}
               />
-            </div>
-            {basis === "REVIEW_ACTION" && (
-              <p className="affiliate-detail-note">
-                {t("ecommerce.affiliateAnalytics.details.deviceTimeZone", {
-                  zone: deviceTimeZoneLabel(),
-                })}
-                {reviewBounds === null &&
-                  ` ${t("ecommerce.affiliateAnalytics.details.reviewTimeInvalid")}`}
-              </p>
+            </>
+          }
+          moreFilters={{
+            label: filterBarLabels(t).more,
+            activeCount: activeFilterCount,
+            content:
+              entity === "REVIEW" ? (
+                <AffiliateReviewFilters
+                  value={filters}
+                  onChange={setFilters}
+                  reviewerOptions={reviewerOptions}
+                />
+              ) : (
+                <AffiliateFulfillmentFilters
+                  value={filters}
+                  onChange={setFilters}
+                  reviewerOptions={reviewerOptions}
+                />
+              ),
+          }}
+          submit={{
+            label: t("ecommerce.affiliateAnalytics.details.search"),
+            onClick: search,
+            loading: searching,
+            disabled: !shopIds.length || !windowValid || pages.loading,
+          }}
+        />
+        <TkPanelBody className="affiliate-detail-alerts">
+          {basis === "REVIEW_ACTION" && (
+            <TkText as="p" tone="muted" size="supporting" measure>
+              {t("ecommerce.affiliateAnalytics.details.deviceTimeZone", {
+                zone: deviceTimeZoneLabel(),
+              })}
+              {reviewBounds === null &&
+                ` ${t("ecommerce.affiliateAnalytics.details.reviewTimeInvalid")}`}
+            </TkText>
+          )}
+          <TkText as="p" tone="muted" size="supporting" measure>
+            {t(
+              basis === "REVIEW_ACTION"
+                ? "ecommerce.affiliateAnalytics.details.reviewTimeNote"
+                : "ecommerce.affiliateAnalytics.details.dateNote",
             )}
-            <div
-              className="tk-v1-form-action-row"
-              data-tutorial-id="affiliate-analytics-details-filters"
-            >
-              <div className="affiliate-detail-controls">
-                {entity === "REVIEW" ? (
-                  <AffiliateReviewFilters
-                    value={filters}
-                    onChange={setFilters}
-                    reviewerOptions={reviewerOptions}
-                  />
-                ) : (
-                  <AffiliateFulfillmentFilters
-                    value={filters}
-                    onChange={setFilters}
-                    reviewerOptions={reviewerOptions}
-                  />
-                )}
-              </div>
-              <TkButton
-                variant="primary"
-                loading={searching}
-                disabled={!shopIds.length || !windowValid || pages.loading}
-                onClick={search}
-              >
-                {t("ecommerce.affiliateAnalytics.details.search")}
-              </TkButton>
-            </div>
-            <div className="affiliate-detail-notes">
-              <p className="affiliate-detail-note">
-                {t(
-                  basis === "REVIEW_ACTION"
-                    ? "ecommerce.affiliateAnalytics.details.reviewTimeNote"
-                    : "ecommerce.affiliateAnalytics.details.dateNote",
-                )}
-              </p>
-              <p className="affiliate-detail-note">
-                {t("ecommerce.affiliateAnalytics.details.creatorNote")}
-              </p>
-            </div>
-          </TkFormStack>
+          </TkText>
+          <TkText as="p" tone="muted" size="supporting" measure>
+            {t("ecommerce.affiliateAnalytics.details.creatorNote")}
+          </TkText>
         </TkPanelBody>
       </TkPanel>
 
@@ -343,7 +337,7 @@ export function AffiliateDetailsTab({ shops }: { shops: AffiliateAnalyticsShop[]
                 <thead>
                   <tr>
                     {columns.map((key) => (
-                      <th key={key} className={cellClass(key)}>
+                      <th key={key} className={affiliateDetailCellClass(key)}>
                         {label(key)}
                       </th>
                     ))}
@@ -391,6 +385,6 @@ export function AffiliateDetailsTab({ shops }: { shops: AffiliateAnalyticsShop[]
           onClose={() => setSelectedApplication(null)}
         />
       )}
-    </section>
+    </div>
   );
 }

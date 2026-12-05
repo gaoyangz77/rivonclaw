@@ -8,11 +8,24 @@ import {
   sortUsageWindows,
   usagePercentLabel,
 } from "../../../components/billing/billing-labels.js";
-import { CheckIcon, CopyIcon, InfoIcon } from "../../../components/icons.js";
+import { CheckIcon, CopyIcon } from "../../../components/icons.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
-import { getUserAccountLabel, getUserInitial } from "../../../lib/user-manager.js";
+import { getUserAccountLabel } from "../../../lib/user-manager.js";
 import { formatLocalizedDate, formatShortDateTime } from "../../../lib/format-datetime.js";
-import { TkButton, TkPanel } from "../../../components/design-system/index.js";
+import {
+  TkBadge,
+  TkButton,
+  TkCluster,
+  TkIconButton,
+  TkInfoTip,
+  TkKeyValueList,
+  TkPanel,
+  TkPanelBody,
+  TkPanelHeader,
+  TkSegmentedMeter,
+  TkText,
+  type TkKeyValueItem,
+} from "../../../components/design-system/index.js";
 
 interface AccountProfileCardProps {
   onLogout: () => void;
@@ -24,7 +37,6 @@ export function AccountProfileCard({ onLogout }: AccountProfileCardProps) {
   const user = entityStore.currentUser;
   const [inviteCopied, setInviteCopied] = useState(false);
   if (!user) return null;
-  const initial = getUserInitial(user);
   const billingOverview = entityStore.billingOverview;
   const planDefinitions = entityStore.billingPlanDefinitions;
   const accountLlm = billingOverview?.accountLlm ?? null;
@@ -65,116 +77,100 @@ export function AccountProfileCard({ onLogout }: AccountProfileCardProps) {
     }
   }
 
-  return (
-    <TkPanel
-      as="section"
-      className="section-card account-profile-card"
-      data-tutorial-id="account-profile"
-    >
-      <div className="account-profile-header">
-        <div className="account-profile-identity">
-          <div className="account-avatar">{initial}</div>
-          <div className="account-profile-name-group">
-            {user.name && <span className="account-profile-name">{user.name}</span>}
-            <span className="account-profile-email">{getUserAccountLabel(user)}</span>
-          </div>
-        </div>
-        <TkButton variant="danger" size="sm" onClick={onLogout}>
-          {t("auth.logout")}
-        </TkButton>
-      </div>
-
-      <div className="account-info-grid">
-        <div className="account-info-item">
-          <span className="account-info-label">{t("account.plan")}</span>
-          <span className="account-info-value">
-            <span className="acct-badge acct-badge-plan">
-              {accountLlm?.entitlement ? planLabel : "\u2014"}
-            </span>
-          </span>
-        </div>
-        <div className="account-info-item">
-          <span className="account-info-label">{t("account.memberSince")}</span>
-          <span className="account-info-value">
-            {formatLocalizedDate(user.createdAt, i18n.language)}
-          </span>
-        </div>
-        <div className="account-info-item">
-          <span className="account-info-label">{t("account.validUntil")}</span>
-          <span className="account-info-value">
-            {formatLocalizedDate(validUntil, i18n.language)}
-          </span>
-        </div>
-        {inviteCode && (
-          <div
-            className="account-info-item account-invite-item"
-            data-tutorial-id="account-invite-code"
+  const accountLabel = getUserAccountLabel(user);
+  const facts: TkKeyValueItem[] = [
+    {
+      id: "plan",
+      label: t("account.plan"),
+      value: <TkBadge tone="accent">{accountLlm?.entitlement ? planLabel : "\u2014"}</TkBadge>,
+    },
+    {
+      id: "memberSince",
+      label: t("account.memberSince"),
+      value: formatLocalizedDate(user.createdAt, i18n.language),
+    },
+    {
+      id: "validUntil",
+      label: t("account.validUntil"),
+      value: formatLocalizedDate(validUntil, i18n.language),
+    },
+  ];
+  if (inviteCode) {
+    facts.push({
+      id: "inviteCode",
+      label: (
+        <TkCluster gap="sm" data-tutorial-id="account-invite-code">
+          {t("account.inviteCode")}
+          <TkInfoTip label={t("account.inviteCodeTooltip")} />
+        </TkCluster>
+      ),
+      value: (
+        <TkCluster gap="sm">
+          <strong>{inviteCode}</strong>
+          <TkIconButton
+            size="sm"
+            variant="ghost"
+            label={inviteCopied ? t("common.copied") : t("common.copy")}
+            onClick={() => void copyInviteCode()}
           >
-            <span className="account-info-label account-invite-label">
-              {t("account.inviteCode")}
-              <span
-                className="account-invite-help has-tooltip"
-                data-tooltip={t("account.inviteCodeTooltip")}
-                aria-label={t("account.inviteCodeTooltip")}
-                tabIndex={0}
-              >
-                <InfoIcon size={13} />
-              </span>
-            </span>
-            <span className="account-info-value account-invite-value">
-              <span className="account-invite-code">{inviteCode}</span>
-              <button
-                type="button"
-                className={`account-invite-copy${inviteCopied ? " account-invite-copy-copied" : ""}`}
-                onClick={() => void copyInviteCode()}
-                title={inviteCopied ? t("common.copied") : t("common.copy")}
-                aria-label={inviteCopied ? t("common.copied") : t("common.copy")}
-              >
-                {inviteCopied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
-              </button>
-            </span>
-          </div>
-        )}
-        {llmUsages.length > 0 && (
-          <div
-            className="account-info-item account-info-item-wide quota-weekly account-usage-list"
-            data-tutorial-id="account-quota"
-          >
-            {llmUsages.map((usage) => {
-              const remainingPercent = usage.remainingPercent;
-              return (
-                <div className="account-usage-row" key={`${usage.metric}:${usage.window}`}>
-                  <div className="quota-header">
-                    <span className="account-info-label">
-                      {billingEnumLabel(t, "usageMetric", usage.metric)}
-                      <span className="account-usage-window">
-                        {billingEnumLabel(t, "usageWindow", usage.window)}
-                      </span>
-                    </span>
-                    <span className="quota-refresh-time">
-                      {t("account.quotaRefreshAt", {
-                        time: formatShortDateTime(usage.refreshAt, i18n.language),
-                      })}
-                    </span>
-                  </div>
-                  <div className="quota-bar-wrap">
-                    <progress
-                      className={`quota-bar${remainingPercent < 20 ? " quota-bar-low" : ""}`}
-                      value={remainingPercent}
-                      max={100}
-                    />
-                    <span className="quota-bar-label">
-                      {t("billing.usageRemainingPercent", {
-                        percent: usagePercentLabel(remainingPercent),
-                      })}
-                    </span>
-                  </div>
-                </div>
-              );
+            {inviteCopied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
+          </TkIconButton>
+        </TkCluster>
+      ),
+    });
+  }
+  for (const usage of llmUsages) {
+    const remaining = usage.remainingPercent;
+    const remainingText = t("billing.usageRemainingPercent", {
+      percent: usagePercentLabel(remaining),
+    });
+    const metricLabel = billingEnumLabel(t, "usageMetric", usage.metric);
+    const windowLabel = billingEnumLabel(t, "usageWindow", usage.window);
+    facts.push({
+      id: `usage:${usage.metric}:${usage.window}`,
+      label: metricLabel,
+      span: "full",
+      value: (
+        <>
+          <TkSegmentedMeter
+            label={`${metricLabel} ${windowLabel}`}
+            total={100}
+            valueText={remainingText}
+            state={remaining < 20 ? "warning" : "normal"}
+            segments={[
+              {
+                id: "remaining",
+                label: windowLabel,
+                value: remaining,
+                valueLabel: remainingText,
+                series: 1,
+              },
+            ]}
+          />
+          <TkText tone="muted" size="supporting">
+            {t("account.quotaRefreshAt", {
+              time: formatShortDateTime(usage.refreshAt, i18n.language),
             })}
-          </div>
-        )}
-      </div>
+          </TkText>
+        </>
+      ),
+    });
+  }
+
+  return (
+    <TkPanel as="section" padding="none" clip data-tutorial-id="account-profile">
+      <TkPanelHeader
+        title={user.name || accountLabel}
+        description={user.name ? accountLabel : undefined}
+        actions={
+          <TkButton variant="danger" onClick={onLogout}>
+            {t("auth.logout")}
+          </TkButton>
+        }
+      />
+      <TkPanelBody data-tutorial-id={llmUsages.length > 0 ? "account-quota" : undefined}>
+        <TkKeyValueList items={facts} />
+      </TkPanelBody>
     </TkPanel>
   );
 }

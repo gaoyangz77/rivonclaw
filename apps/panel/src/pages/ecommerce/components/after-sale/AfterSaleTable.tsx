@@ -9,10 +9,11 @@ import {
   TkEmptyState,
   TkInteractiveTableRow,
   TkLoadingState,
-  TkPanel,
+  TkPanelBody,
   TkPanelFooter,
   TkPrivate,
   TkTableFrame,
+  TkText,
 } from "../../../../components/design-system/index.js";
 import { shopDisplayLabel } from "../../../../lib/shop-display.js";
 import { useEntityStore } from "../../../../store/EntityStoreProvider.js";
@@ -50,7 +51,7 @@ const AfterSaleRowActions = observer(function AfterSaleRowActions({
 }) {
   const { t } = useTranslation();
   const decision = request.decision;
-  if (!decision) return <span className="after-sale-muted">-</span>;
+  if (!decision) return <TkText tone="muted">-</TkText>;
   const labels = afterSaleActionLabels(decision);
   const key = request.key;
   return (
@@ -187,38 +188,49 @@ export const AfterSaleTable = observer(function AfterSaleTable() {
   const afterSale = entityStore.ecommerceAfterSale;
   const nowMs = useNow();
 
+  // Every state sits in the panel body, the same place on every list page (README 6.19).
   if (afterSale.loading && !afterSale.loaded) {
-    return <TkLoadingState label={t("common.loading")} />;
+    return (
+      <TkPanelBody>
+        <TkLoadingState label={t("common.loading")} />
+      </TkPanelBody>
+    );
   }
   if (!afterSale.allShops && afterSale.shopIds.length === 0) {
     return (
-      <TkEmptyState title={t("ecommerce.afterSale.shopsRequired")} className="after-sale-empty" />
+      <TkPanelBody>
+        <TkEmptyState title={t("ecommerce.afterSale.shopsRequired")} />
+      </TkPanelBody>
     );
   }
   if (afterSale.windowIssue) {
     return (
-      <TkEmptyState
-        title={t(`ecommerce.afterSale.windowIssue.${afterSale.windowIssue}`, {
-          days: AFTER_SALE_MAX_WINDOW_DAYS,
-        })}
-        className="after-sale-empty"
-      />
+      <TkPanelBody>
+        <TkEmptyState
+          title={t(`ecommerce.afterSale.windowIssue.${afterSale.windowIssue}`, {
+            days: AFTER_SALE_MAX_WINDOW_DAYS,
+          })}
+        />
+      </TkPanelBody>
     );
   }
   if (afterSale.loaded && afterSale.requests.length === 0) {
     const toReview = afterSale.view === "TO_REVIEW";
     return (
-      <TkEmptyState
-        title={t(
-          toReview
-            ? "ecommerce.afterSale.empty.toReviewTitle"
-            : "ecommerce.afterSale.empty.allTitle",
-        )}
-        description={t(
-          toReview ? "ecommerce.afterSale.empty.toReviewBody" : "ecommerce.afterSale.empty.allBody",
-        )}
-        className="after-sale-empty"
-      />
+      <TkPanelBody>
+        <TkEmptyState
+          title={t(
+            toReview
+              ? "ecommerce.afterSale.empty.toReviewTitle"
+              : "ecommerce.afterSale.empty.allTitle",
+          )}
+          description={t(
+            toReview
+              ? "ecommerce.afterSale.empty.toReviewBody"
+              : "ecommerce.afterSale.empty.allBody",
+          )}
+        />
+      </TkPanelBody>
     );
   }
 
@@ -242,62 +254,67 @@ export const AfterSaleTable = observer(function AfterSaleTable() {
   return (
     <>
       {rowError ? (
-        <TkAlert
-          tone="danger"
-          title={t("ecommerce.afterSale.rowDecisionFailed", { requestId: rowError.requestId })}
-          actions={
-            <TkButton variant="ghost" size="sm" onClick={() => afterSale.dismissRowDecisionError()}>
-              {t("ecommerce.afterSale.notice.dismiss")}
-            </TkButton>
-          }
-        >
-          {afterSaleDecisionErrorText(t, rowError.message)}
-        </TkAlert>
+        <TkPanelBody>
+          <TkAlert
+            tone="danger"
+            title={t("ecommerce.afterSale.rowDecisionFailed", { requestId: rowError.requestId })}
+            actions={
+              <TkButton
+                variant="ghost"
+                size="sm"
+                onClick={() => afterSale.dismissRowDecisionError()}
+              >
+                {t("ecommerce.afterSale.notice.dismiss")}
+              </TkButton>
+            }
+          >
+            {afterSaleDecisionErrorText(t, rowError.message)}
+          </TkAlert>
+        </TkPanelBody>
       ) : null}
-      <TkPanel padding="none" className="after-sale-table-panel">
-        <TkTableFrame variant="embedded">
-          <table className="after-sale-table">
-            <thead>
-              <tr>
-                {headers.map((header) => (
-                  <th
-                    key={header}
-                    className={AFTER_SALE_COLUMN_CLASS[header]}
-                  >
-                    {t(`ecommerce.afterSale.columns.${header}`)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {afterSale.requests.map((request) => (
-                <AfterSaleRow
-                  key={request.key}
-                  request={request}
-                  shopAlias={aliasByShopId.get(request.shopId) ?? null}
-                  nowMs={nowMs}
-                  decidingKey={afterSale.rowDecidingKey}
-                  onOpen={(key) => afterSale.openDetail(key).catch(() => {})}
-                  onApprove={(key) => afterSale.beginRowApprove(key)}
-                  onReject={(key) => afterSale.openDetailForReject(key).catch(() => {})}
-                />
+      <TkTableFrame variant="embedded">
+        <table className="after-sale-table">
+          <thead>
+            <tr>
+              {headers.map((header) => (
+                <th
+                  key={header}
+                  className={AFTER_SALE_COLUMN_CLASS[header]}
+                >
+                  {t(`ecommerce.afterSale.columns.${header}`)}
+                </th>
               ))}
-            </tbody>
-          </table>
-        </TkTableFrame>
-        {afterSale.hasMore ? (
-          <TkPanelFooter>
-            <TkButton
-              variant="secondary"
-              disabled={afterSale.loadingMore}
-              aria-busy={afterSale.loadingMore || undefined}
-              onClick={() => afterSale.fetchMore().catch(() => {})}
-            >
-              {afterSale.loadingMore ? t("common.loading") : t("ecommerce.afterSale.loadMore")}
-            </TkButton>
-          </TkPanelFooter>
-        ) : null}
-      </TkPanel>
+            </tr>
+          </thead>
+          <tbody>
+            {afterSale.requests.map((request) => (
+              <AfterSaleRow
+                key={request.key}
+                request={request}
+                shopAlias={aliasByShopId.get(request.shopId) ?? null}
+                nowMs={nowMs}
+                decidingKey={afterSale.rowDecidingKey}
+                onOpen={(key) => afterSale.openDetail(key).catch(() => {})}
+                onApprove={(key) => afterSale.beginRowApprove(key)}
+                onReject={(key) => afterSale.openDetailForReject(key).catch(() => {})}
+              />
+            ))}
+          </tbody>
+        </table>
+      </TkTableFrame>
+      {/* An append-style list, not paging: it keeps its own footer (README 6.21). */}
+      {afterSale.hasMore ? (
+        <TkPanelFooter>
+          <TkButton
+            variant="secondary"
+            disabled={afterSale.loadingMore}
+            aria-busy={afterSale.loadingMore || undefined}
+            onClick={() => afterSale.fetchMore().catch(() => {})}
+          >
+            {afterSale.loadingMore ? t("common.loading") : t("ecommerce.afterSale.loadMore")}
+          </TkButton>
+        </TkPanelFooter>
+      ) : null}
       <TkConfirmDialog
         isOpen={approveDecision != null}
         title={

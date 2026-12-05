@@ -6,6 +6,14 @@ import { CustomerServiceBillingCta } from "../../../components/billing/CustomerS
 import { billingEnumLabel, usagePercentLabel } from "../../../components/billing/billing-labels.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
 import { shopDisplayLabel } from "../../../lib/shop-display.js";
+import {
+  TkBadge,
+  TkCluster,
+  TkFormGroup,
+  TkFormStack,
+  TkItemList,
+  TkItemListRow,
+} from "../../../components/design-system/index.js";
 
 interface TikTokShopBillingTabProps {
   shop: Shop;
@@ -25,7 +33,7 @@ export function TikTokShopBillingTab({ shop }: TikTokShopBillingTabProps) {
   }, [entityStore]);
 
   return (
-    <div className="shop-detail-section">
+    <TkFormStack>
       <CustomerServiceBillingCta
         shopId={shop.id}
         shopName={shopLabel.text}
@@ -34,32 +42,32 @@ export function TikTokShopBillingTab({ shop }: TikTokShopBillingTabProps) {
       />
 
       {entitlement?.usage.length ? (
-        <div>
-          <span className="form-label-block">{t("tiktokShops.modal.billing.credits")}</span>
-          <div className="acct-item-list">
+        <TkFormGroup title={t("tiktokShops.modal.billing.credits")} headingLevel={4}>
+          <TkItemList divided>
             {entitlement.usage.map((usage) => (
-              <div key={`${usage.metric}:${usage.window}`} className="acct-item">
-                <div className="acct-item-title-row">
-                  <span className="acct-item-name">
-                    {billingEnumLabel(t, "usageMetric", usage.metric)}
-                  </span>
-                  <span className="badge badge-muted">
+              <TkItemListRow
+                key={`${usage.metric}:${usage.window}`}
+                title={billingEnumLabel(t, "usageMetric", usage.metric)}
+                badges={
+                  <TkBadge tone="neutral">
                     {billingEnumLabel(t, "usageWindow", usage.window)}
-                  </span>
-                </div>
-                <div className="acct-item-meta">
-                  <span>
-                    {t("billing.usageUsedPercent", {
-                      percent: usagePercentLabel(usage.usedPercent),
-                    })}
-                  </span>
-                  <span>{formatLocalizedDateTime(usage.refreshAt, i18n.language)}</span>
-                </div>
-              </div>
+                  </TkBadge>
+                }
+                description={
+                  <TkCluster>
+                    <span>
+                      {t("billing.usageUsedPercent", {
+                        percent: usagePercentLabel(usage.usedPercent),
+                      })}
+                    </span>
+                    <span>{formatLocalizedDateTime(usage.refreshAt, i18n.language)}</span>
+                  </TkCluster>
+                }
+              />
             ))}
-          </div>
-        </div>
+          </TkItemList>
+        </TkFormGroup>
       ) : null}
-    </div>
+    </TkFormStack>
   );
 }

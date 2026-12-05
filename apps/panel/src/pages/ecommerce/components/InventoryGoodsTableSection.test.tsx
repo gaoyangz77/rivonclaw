@@ -28,6 +28,7 @@ const inventory = {
   inventoryGoodsPageCount: 1,
   inventoryGoodsFilteredCount: 1,
   inventoryGoodsPage: 1,
+  inventoryGoodsPageSize: 20,
   inventoryGoodsSearch: "",
   inventoryGoodsLoading: false,
   inventoryGoodsError: null,
@@ -132,22 +133,21 @@ describe("InventoryGoodsTableSection privacy masking", () => {
 describe("InventoryGoodsTableSection column picker", () => {
   it("stays open for column choices and closes on an outside press or Escape", () => {
     render(<InventoryGoodsTableSection />);
-    const picker = document.querySelector<HTMLDetailsElement>(".inventory-goods-column-selector")!;
-    const summary = picker.querySelector("summary")!;
+    const trigger = screen.getByRole("button", { name: "ecommerce.inventory.columns" });
 
-    fireEvent.click(summary);
-    expect(picker.open).toBe(true);
+    fireEvent.click(trigger);
+    const picker = screen.getByRole("dialog", { name: "ecommerce.inventory.columns" });
     const checkbox = picker.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
     fireEvent.pointerDown(checkbox);
     fireEvent.click(checkbox);
-    expect(picker.open).toBe(true);
+    expect(screen.queryByRole("dialog", { name: "ecommerce.inventory.columns" })).not.toBeNull();
 
-    fireEvent.pointerDown(screen.getByText("ecommerce.inventory.inventoryGoods"));
-    expect(picker.open).toBe(false);
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("dialog", { name: "ecommerce.inventory.columns" })).toBeNull();
 
-    fireEvent.click(summary);
-    expect(picker.open).toBe(true);
-    fireEvent.keyDown(summary, { key: "Escape" });
-    expect(picker.open).toBe(false);
+    fireEvent.click(trigger);
+    expect(screen.queryByRole("dialog", { name: "ecommerce.inventory.columns" })).not.toBeNull();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "ecommerce.inventory.columns" })).toBeNull();
   });
 });

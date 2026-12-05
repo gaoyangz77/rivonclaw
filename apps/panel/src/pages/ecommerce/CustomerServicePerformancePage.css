@@ -13,12 +13,6 @@
 /* The workspace page header is TkPageHeader; its geometry and typography come
    from --tk-v1-page-header-* and must not be restated here. */
 
-.cs-workspace-tab.active {
-  background: var(--tk-v1-bg-surface);
-  color: var(--tk-v1-fg-default);
-  box-shadow: var(--tk-v1-elevation-1);
-}
-
 .cs-workspace-panel {
   display: flex;
   flex-direction: column;
@@ -46,16 +40,12 @@
 }
 
 .tk-v1-page-actions.cs-workspace-header-filters {
-  --cs-filter-control-height: var(--tk-v1-control-default);
-
   flex: 1 1 560px;
   flex-wrap: wrap;
   justify-content: flex-end;
 }
 
 .cs-conversation-filter-secondary {
-  --cs-filter-control-height: var(--tk-v1-control-default);
-
   display: flex;
   flex: 0 0 auto;
   flex-wrap: wrap;
@@ -73,66 +63,6 @@
   min-width: 0;
 }
 
-.cs-filter-control {
-  flex: 0 1 170px;
-  min-width: 130px;
-}
-
-.cs-filter-control-search {
-  flex: 1 1 260px;
-  min-width: 220px;
-  max-width: 420px;
-}
-
-.cs-filter-control .custom-select,
-.cs-filter-control .cs-workspace-search {
-  min-width: 0;
-  width: 100%;
-}
-
-/* The legacy shop Select keeps the toolbar's control height; the Design System controls already have it. */
-.cs-workspace-header-filters .custom-select-trigger,
-.cs-conversation-filter-secondary .custom-select-trigger {
-  height: var(--cs-filter-control-height);
-  min-height: var(--cs-filter-control-height);
-  padding-block: 0;
-}
-
-.cs-workspace-search {
-  display: flex;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-  min-width: 0;
-}
-
-.cs-search-input {
-  position: relative;
-  display: flex;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.cs-search-input > .tk-v1-field {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-/* Room for the clear button that sits inside the box. */
-.cs-search-input > .has-clear .tk-v1-input {
-  padding-right: var(--tk-v1-control-default);
-}
-
-.cs-search-clear {
-  position: absolute;
-  top: 50%;
-  right: var(--tk-v1-space-1);
-  transform: translateY(-50%);
-}
-
-.cs-workspace-search > .tk-v1-button {
-  flex: 0 0 auto;
-}
-
 .cs-advanced-filter-toggle svg {
   flex: 0 0 auto;
   transition: transform var(--tk-v1-fast);
@@ -142,205 +72,19 @@
   transform: rotate(90deg);
 }
 
-.cs-performance-page {
-  --cs-performance-ink: var(--tk-v1-accent);
-  --cs-performance-accent: var(--tk-v1-signal);
-  --cs-performance-good: var(--tk-v1-success);
-  --cs-performance-gmv: var(--tk-v1-success);
-  --cs-performance-warn: var(--tk-v1-warning);
-  --cs-performance-danger: var(--tk-v1-danger);
-  --cs-performance-muted: var(--tk-v1-fg-muted);
-
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-/* The page header is TkPageHeader; its geometry comes from
-   --tk-v1-page-header-* and must not be restated here. */
-
-.cs-performance-tabs {
-  display: inline-flex;
-  flex: 0 0 auto;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-subtle);
-}
-
-.cs-performance-tab {
-  min-width: 112px;
-  height: 32px;
-  padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: var(--tk-v1-radius-3);
-  background: transparent;
-  color: var(--tk-v1-fg-secondary);
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1;
-  transition:
-    background-color var(--tk-v1-fast),
-    border-color var(--tk-v1-fast),
-    color var(--tk-v1-fast);
-}
-
-.cs-performance-tab:hover {
-  color: var(--tk-v1-fg-default);
-}
-
-.cs-performance-tab.active {
-  border-color: var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-surface);
-  color: var(--tk-v1-accent-text);
-  font-weight: 600;
-  box-shadow: var(--tk-v1-elevation-1);
-}
-
-.cs-performance-kpis {
-  display: grid;
-  /* As many tiles per row as the tab has (4 or 5), so a short row leaves no empty slot. */
-  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
-  gap: 12px;
-}
-
-.cs-performance-kpi {
-  display: grid;
-  min-height: 108px;
-  /* Label, value and detail start at the same height in every card, whatever the detail's length. */
-  align-content: start;
-  gap: 8px;
-  padding: 16px 20px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-left: 3px solid var(--cs-performance-ink);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-surface);
-}
-
-.cs-performance-kpi span {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-.cs-performance-kpi strong {
-  color: var(--tk-v1-fg-default);
-  font-size: 24px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.15;
-}
-
-.cs-performance-kpi small {
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.35;
-}
-
-.cs-performance-kpi.gmv {
-  border-left-color: var(--cs-performance-gmv);
-}
-
+/* Customer Service data pages: the charts sit two to a row and stack on narrow screens. Panels,
+   stat tiles and tables come from the Design System; this file only places them. */
 .cs-performance-chart-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--tk-v1-space-4);
 }
 
-.cs-performance-chart-card {
+.cs-performance-chart {
   min-width: 0;
 }
 
-.cs-performance-chart-card .recharts-default-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 14px;
-  line-height: 1.3;
-}
-
-.cs-performance-chart-card .recharts-legend-item {
-  margin-right: 0 !important;
-}
-
-.cs-performance-chart-card .recharts-legend-item-text {
-  color: var(--tk-v1-fg-secondary) !important;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.cs-performance-empty {
-  display: grid;
-  min-height: 240px;
-  place-items: center;
-}
-
-/* The table panels are padding="none": TkPanelHeader and the embedded
-   TkTableFrame carry the inset, so the panel itself must stay flush. */
-
-.cs-performance-table-wrap {
-  width: 100%;
-  max-height: min(520px, 58vh);
-  overflow-x: auto;
-  overflow-y: auto;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-4);
-}
-
-.cs-performance-table {
-  width: 100%;
-  min-width: 900px;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.cs-performance-table th,
-.cs-performance-table td {
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-  white-space: nowrap;
-}
-
-.cs-performance-table th {
-  position: sticky;
-  z-index: 2;
-  top: 0;
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-muted);
-  font-weight: 600;
-}
-
-.cs-performance-table td {
-  color: var(--tk-v1-fg-default);
-}
-
-.cs-performance-table tbody tr:hover {
-  background: color-mix(in srgb, var(--tk-v1-accent) 4%, var(--tk-v1-bg-surface));
-}
-
-@media (max-width: 1180px) {
-  .cs-performance-kpis {
-    grid-template-columns: repeat(2, minmax(150px, 1fr));
-  }
-}
-
 @media (max-width: 900px) {
-  .cs-performance-tabs {
-    align-self: stretch;
-    width: 100%;
-  }
-
-  .cs-performance-tab {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .cs-performance-kpis,
   .cs-performance-chart-grid {
     grid-template-columns: 1fr;
   }

@@ -1,7 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { TkButton, TkLoadingState } from "../../components/design-system/index.js";
+import {
+  TkAlert,
+  TkBadge,
+  TkButton,
+  TkCluster,
+  TkEmptyState,
+  TkField,
+  TkKeyValueList,
+  TkLoadingState,
+  TkPanel,
+  TkSegmented,
+  TkText,
+  TkToolbar,
+} from "../../components/design-system/index.js";
+import { CHART_COLOR, ChartSeriesSwatch, chartSeriesColor } from "./cs-chart-palette.js";
 import { formatLocalizedDateTime } from "../../lib/format-datetime.js";
 import {
   Area,
@@ -20,16 +34,8 @@ const RELIABLE_CI_WIDTH = 0.1;
 const RELIABLE_COVERAGE = 0.8;
 const RELIABLE_ASSIGNED_UNITS = 100;
 const FLOAT_TOLERANCE = 1e-9;
-const SERIES_COLORS = [
-  "var(--experiment-ink)",
-  "var(--experiment-brass)",
-  "var(--color-info)",
-  "var(--color-warning)",
-  "var(--color-danger)",
-  "var(--color-success)",
-  "var(--color-accent-secondary)",
-  "var(--color-primary)",
-];
+/** Id of the time-window choice that shows the whole observation period. */
+const FULL_WINDOW = "full";
 
 interface ExperimentPaymentProgressChartProps {
   experimentId: string;
@@ -197,9 +203,7 @@ export function withPreReachoutInterpolationAnchor(
 }
 
 function curveColor(index: number, series: CurveSeries): string {
-  return series.seriesRole === "CONTROL"
-    ? "var(--experiment-ink)"
-    : SERIES_COLORS[index % SERIES_COLORS.length]!;
+  return series.seriesRole === "CONTROL" ? CHART_COLOR.ink : chartSeriesColor(index);
 }
 
 export function curveLinePresentation(
@@ -382,142 +386,164 @@ export function ExperimentPaymentProgressChart({
   if (loading && !curve) return <TkLoadingState label={t("common.loading")} />;
   if (failed)
     return (
-      <div className="cs-experiment-curve-empty error">
-        <strong>{t("ecommerce.customerServiceExperiments.curve.loadFailed")}</strong>
-        <TkButton variant="secondary" type="button" onClick={onRetry}>
-          {t("ecommerce.customerServiceExperiments.curve.retry")}
-        </TkButton>
-      </div>
+      <TkAlert
+        tone="danger"
+        title={t("ecommerce.customerServiceExperiments.curve.loadFailed")}
+        actions={
+          <TkButton size="sm" onClick={onRetry}>
+            {t("ecommerce.customerServiceExperiments.curve.retry")}
+          </TkButton>
+        }
+      />
     );
   if (!curve?.series.length)
     return (
-      <div className="cs-experiment-curve-empty">
-        <strong>{t("ecommerce.customerServiceExperiments.curve.preparingTitle")}</strong>
-        <p>{t("ecommerce.customerServiceExperiments.curve.preparingBody")}</p>
-      </div>
+      <TkEmptyState
+        title={t("ecommerce.customerServiceExperiments.curve.preparingTitle")}
+        description={t("ecommerce.customerServiceExperiments.curve.preparingBody")}
+      />
     );
 
+  const activeWindow = !normalizedTimeDomain
+    ? FULL_WINDOW
+    : normalizedTimeDomain.start === firstElapsedMinute &&
+        timeWindowPresets.includes(normalizedTimeDomain.end)
+      ? String(normalizedTimeDomain.end)
+      : "";
+
   return (
-    <div className="cs-experiment-curve-workbench">
-      <div className="cs-experiment-curve-toolbar">
-        <div>
-          <span className={`cs-experiment-data-status ${curve.dataStatus.toLowerCase()}`}>
+    <div className="cs-experiment-curve">
+      <TkCluster justify="between">
+        <TkCluster>
+          <TkBadge tone={curve.dataStatus === "FINAL" ? "success" : "warning"}>
             {t(`ecommerce.customerServiceExperiments.dataStatus.${curve.dataStatus}`)}
-          </span>
-          <small>
+          </TkBadge>
+          <TkText tone="muted" size="supporting">
             {t("ecommerce.customerServiceExperiments.curve.asOf", {
               time: formatLocalizedDateTime(curve.asOf, locale),
             })}
-          </small>
-        </div>
-        <output className="cs-experiment-curve-scale" aria-live="polite">
-          {t("ecommerce.customerServiceExperiments.curve.focusedScale", {
-            low: yDomain[0],
-            high: yDomain[1],
-          })}
-        </output>
-      </div>
-      <div className="cs-experiment-curve-time-controls">
-        <div
-          className="cs-experiment-curve-time-presets"
-          role="group"
-          aria-label={t("ecommerce.customerServiceExperiments.curve.timeWindow")}
-        >
-          <span>{t("ecommerce.customerServiceExperiments.curve.timeWindow")}</span>
-          {timeWindowPresets.map((minutes) => {
-            const active =
-              normalizedTimeDomain?.start === firstElapsedMinute &&
-              normalizedTimeDomain.end === minutes;
-            return (
-              <button
-                key={minutes}
-                type="button"
-                className={active ? "active" : ""}
-                aria-pressed={active}
-                onClick={() => setTimeDomain({ start: firstElapsedMinute, end: minutes })}
-              >
-                {formatElapsed(minutes)}
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            className={!normalizedTimeDomain ? "active" : ""}
-            aria-pressed={!normalizedTimeDomain}
-            onClick={() => setTimeDomain(null)}
-          >
-            {t("ecommerce.customerServiceExperiments.curve.fullWindow")}
-          </button>
-        </div>
-        <div className="cs-experiment-curve-window-state">
+          </TkText>
+        </TkCluster>
+        <TkText tone="muted" size="supporting">
           <output aria-live="polite">
-            {formatElapsed(xDomain[0])}–{formatElapsed(xDomain[1])}
+            {t("ecommerce.customerServiceExperiments.curve.focusedScale", {
+              low: yDomain[0],
+              high: yDomain[1],
+            })}
           </output>
+        </TkText>
+      </TkCluster>
+      <TkCluster justify="between">
+        <TkCluster>
+          <TkText tone="muted" size="supporting">
+            {t("ecommerce.customerServiceExperiments.curve.timeWindow")}
+          </TkText>
+          <TkSegmented
+            size="sm"
+            label={t("ecommerce.customerServiceExperiments.curve.timeWindow")}
+            value={activeWindow}
+            onChange={(value) =>
+              setTimeDomain(
+                value === FULL_WINDOW ? null : { start: firstElapsedMinute, end: Number(value) },
+              )
+            }
+            items={[
+              ...timeWindowPresets.map((minutes) => ({
+                id: String(minutes),
+                label: formatElapsed(minutes),
+              })),
+              {
+                id: FULL_WINDOW,
+                label: t("ecommerce.customerServiceExperiments.curve.fullWindow"),
+              },
+            ]}
+          />
+        </TkCluster>
+        <TkCluster>
+          <TkText size="supporting">
+            <output aria-live="polite">
+              {formatElapsed(xDomain[0])}–{formatElapsed(xDomain[1])}
+            </output>
+          </TkText>
           {normalizedTimeDomain ? (
-            <button type="button" onClick={() => setTimeDomain(null)}>
+            <TkButton size="sm" variant="ghost" onClick={() => setTimeDomain(null)}>
               {t("ecommerce.customerServiceExperiments.curve.resetWindow")}
-            </button>
+            </TkButton>
           ) : (
-            <small>{t("ecommerce.customerServiceExperiments.curve.dragHint")}</small>
+            <TkText tone="muted" size="supporting">
+              {t("ecommerce.customerServiceExperiments.curve.dragHint")}
+            </TkText>
           )}
-        </div>
-      </div>
+        </TkCluster>
+      </TkCluster>
       {exposedUnits === 0 ? (
-        <div className="cs-experiment-curve-context-warning" role="status">
-          <strong>{t("ecommerce.customerServiceExperiments.curve.noExposureTitle")}</strong>
-          <span>{t("ecommerce.customerServiceExperiments.curve.noExposureBody")}</span>
-        </div>
+        <TkAlert
+          tone="warning"
+          role="status"
+          title={t("ecommerce.customerServiceExperiments.curve.noExposureTitle")}
+        >
+          {t("ecommerce.customerServiceExperiments.curve.noExposureBody")}
+        </TkAlert>
       ) : null}
-      <div className="cs-experiment-curve-legend">
-        {orderedSeries.length > 6 ? (
-          <div className="cs-experiment-curve-legend-tools">
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={t("ecommerce.customerServiceExperiments.curve.searchVariants")}
-              aria-label={t("ecommerce.customerServiceExperiments.curve.searchVariants")}
-            />
-            <button
-              type="button"
-              onClick={() => setVisibleKeys(orderedSeries.map((series) => series.seriesKey))}
+      {orderedSeries.length > 6 ? (
+        <TkToolbar variant="open">
+          <TkField
+            label={t("ecommerce.customerServiceExperiments.curve.searchVariants")}
+            hideLabel
+            type="search"
+            width="md"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t("ecommerce.customerServiceExperiments.curve.searchVariants")}
+          />
+          <TkButton
+            size="sm"
+            variant="ghost"
+            onClick={() => setVisibleKeys(orderedSeries.map((series) => series.seriesKey))}
+          >
+            {t("ecommerce.customerServiceExperiments.curve.selectAll")}
+          </TkButton>
+          <TkButton size="sm" variant="ghost" onClick={() => setVisibleKeys([])}>
+            {t("ecommerce.customerServiceExperiments.curve.clear")}
+          </TkButton>
+        </TkToolbar>
+      ) : null}
+      <TkCluster>
+        {filteredSeries.map((series) => {
+          const index = orderedSeries.findIndex((item) => item.seriesKey === series.seriesKey);
+          const shown = visibleKeys.includes(series.seriesKey);
+          return (
+            <TkButton
+              key={series.seriesKey}
+              size="sm"
+              variant={shown ? "secondary" : "ghost"}
+              aria-pressed={shown}
+              leadingIcon={
+                <ChartSeriesSwatch
+                  color={curveColor(index, series)}
+                  dashed={series.seriesRole === "CONTROL"}
+                />
+              }
+              onClick={() => {
+                setFocusedKey(series.seriesKey);
+                setVisibleKeys((keys) =>
+                  keys.includes(series.seriesKey)
+                    ? keys.filter((key) => key !== series.seriesKey)
+                    : [...keys, series.seriesKey],
+                );
+              }}
             >
-              {t("ecommerce.customerServiceExperiments.curve.selectAll")}
-            </button>
-            <button type="button" onClick={() => setVisibleKeys([])}>
-              {t("ecommerce.customerServiceExperiments.curve.clear")}
-            </button>
-          </div>
-        ) : null}
-        <div className="cs-experiment-curve-legend-items">
-          {filteredSeries.map((series) => {
-            const index = orderedSeries.findIndex((item) => item.seriesKey === series.seriesKey);
-            return (
-              <button
-                type="button"
-                key={series.seriesKey}
-                className={`${visibleKeys.includes(series.seriesKey) ? "active" : ""} ${series.seriesRole === "CONTROL" ? "control" : ""}`}
-                onClick={() => {
-                  setFocusedKey(series.seriesKey);
-                  setVisibleKeys((keys) =>
-                    keys.includes(series.seriesKey)
-                      ? keys.filter((key) => key !== series.seriesKey)
-                      : [...keys, series.seriesKey],
-                  );
-                }}
-              >
-                <i className={`series-color series-color-${index % SERIES_COLORS.length}`} />
-                {displayLabel(series)}
-                {series.seriesRole === "CONTROL" ? (
-                  <small className="series-role-badge">
-                    {t("ecommerce.customerServiceExperiments.curve.baselineBadge")}
-                  </small>
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      <div className="cs-experiment-curve-chart focused-scale">
+              {displayLabel(series)}
+              {series.seriesRole === "CONTROL" ? (
+                <TkBadge tone="neutral">
+                  {t("ecommerce.customerServiceExperiments.curve.baselineBadge")}
+                </TkBadge>
+              ) : null}
+            </TkButton>
+          );
+        })}
+      </TkCluster>
+      <div className="cs-experiment-curve-chart">
         <ResponsiveContainer width="100%" height={380}>
           <LineChart
             data={renderedChartRows}
@@ -535,11 +561,7 @@ export function ExperimentPaymentProgressChart({
             }}
             onMouseUp={(event) => finishTimeSelection(activeChartMinute(event))}
           >
-            <CartesianGrid
-              strokeDasharray="2 6"
-              vertical={false}
-              stroke="var(--color-border-light)"
-            />
+            <CartesianGrid strokeDasharray="2 6" vertical={false} stroke={CHART_COLOR.grid} />
             <XAxis
               type="number"
               dataKey="elapsedMinutes"
@@ -568,7 +590,7 @@ export function ExperimentPaymentProgressChart({
                   dataKey={`${focused.seriesKey}:ciSpan`}
                   stackId="focused-ci"
                   stroke="none"
-                  fill="var(--experiment-curve-ci)"
+                  fill={CHART_COLOR.band}
                 />
                 {focused.stages
                   .filter(
@@ -578,11 +600,11 @@ export function ExperimentPaymentProgressChart({
                     <ReferenceLine
                       key={`${focused.seriesKey}:${stage.stageIndex}:${stage.delayMinutes}`}
                       x={stage.delayMinutes}
-                      stroke="var(--experiment-brass)"
+                      stroke={CHART_COLOR.warn}
                       strokeDasharray="3 5"
                       label={{
                         value: formatElapsed(stage.delayMinutes),
-                        fill: "var(--color-text-muted)",
+                        fill: CHART_COLOR.muted,
                         fontSize: 9,
                       }}
                     />
@@ -593,9 +615,9 @@ export function ExperimentPaymentProgressChart({
               <ReferenceArea
                 x1={Math.min(selectionStart, selectionEnd)}
                 x2={Math.max(selectionStart, selectionEnd)}
-                fill="var(--experiment-ink)"
+                fill={CHART_COLOR.ink}
                 fillOpacity={0.12}
-                stroke="var(--experiment-ink)"
+                stroke={CHART_COLOR.ink}
                 strokeOpacity={0.5}
               />
             ) : null}
@@ -604,7 +626,7 @@ export function ExperimentPaymentProgressChart({
                 const row = rows.find((item) => item.elapsedMinutes === Number(label));
                 const tooltipSeries = row ? sortCurveTooltipSeries(visibleSeries, row.points) : [];
                 return row ? (
-                  <div className="cs-experiment-curve-tooltip">
+                  <TkPanel variant="raised" padding="sm" className="cs-experiment-curve-tooltip">
                     <strong>{formatElapsed(row.elapsedMinutes)}</strong>
                     {tooltipSeries.map((series) => {
                       const point = row.points[series.seriesKey];
@@ -612,18 +634,19 @@ export function ExperimentPaymentProgressChart({
                       const reliable = isCurvePointReliable(point);
                       return (
                         <div key={series.seriesKey}>
-                          <b>{displayLabel(series)}</b>
-                          <span className={!reliable ? "directional-estimate" : undefined}>
+                          <div>
+                            <strong>{displayLabel(series)}</strong>{" "}
                             {t("ecommerce.customerServiceExperiments.curve.pointEstimate", {
                               value: (point.estimate * 100).toFixed(1),
                             })}
-                          </span>
-                          {!reliable ? (
-                            <em>
-                              {t("ecommerce.customerServiceExperiments.curve.directionalOnly")}
-                            </em>
-                          ) : null}
-                          <small>
+                            {!reliable ? (
+                              <TkText tone="muted">
+                                {" · "}
+                                {t("ecommerce.customerServiceExperiments.curve.directionalOnly")}
+                              </TkText>
+                            ) : null}
+                          </div>
+                          <TkText as="div" tone="muted" size="supporting">
                             {t(
                               curve.estimator === GQL.CsExperimentCurveEstimator.AalenJohansen
                                 ? "ecommerce.customerServiceExperiments.curve.rawIntervalLabel"
@@ -631,8 +654,8 @@ export function ExperimentPaymentProgressChart({
                             )}{" "}
                             {(point.confidenceIntervalLow * 100).toFixed(1)}–
                             {(point.confidenceIntervalHigh * 100).toFixed(1)}%
-                          </small>
-                          <small>
+                          </TkText>
+                          <TkText as="div" tone="muted" size="supporting">
                             {t("ecommerce.customerServiceExperiments.curve.tooltipCounts", {
                               assigned: point.assignedUnits,
                               paid: point.cumulativePaidUnits,
@@ -641,11 +664,11 @@ export function ExperimentPaymentProgressChart({
                               risk: point.atRiskUnits,
                               coverage: (point.coverageRate * 100).toFixed(0),
                             })}
-                          </small>
+                          </TkText>
                         </div>
                       );
                     })}
-                  </div>
+                  </TkPanel>
                 ) : null;
               }}
             />
@@ -701,50 +724,56 @@ export function ExperimentPaymentProgressChart({
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <footer className="cs-experiment-curve-note">
-        <div className="cs-experiment-curve-caption">
-          <span>
-            {t(
-              curve.estimator === GQL.CsExperimentCurveEstimator.AalenJohansen
-                ? "ecommerce.customerServiceExperiments.curve.rawAxisNote"
-                : "ecommerce.customerServiceExperiments.curve.modelAxisNote",
-            )}
-          </span>
-          <span>{t("ecommerce.customerServiceExperiments.curve.reliabilityNote")}</span>
-          <div className="cs-experiment-curve-glossary">
-            <strong>{t("ecommerce.customerServiceExperiments.curve.glossaryTitle")}</strong>
-            <span>{t("ecommerce.customerServiceExperiments.curve.censoredDefinition")}</span>
-            <span>{t("ecommerce.customerServiceExperiments.curve.atRiskDefinition")}</span>
-            <span>{t("ecommerce.customerServiceExperiments.curve.coverageDefinition")}</span>
-          </div>
-        </div>
-        {focusedEndpoint && isCurvePointReliable(focusedEndpoint) ? (
-          <div className="cs-experiment-curve-endpoint">
-            <strong>{displayLabel(focused)}</strong>
-            <span>
-              {t("ecommerce.customerServiceExperiments.curve.endpointCancelled", {
-                value: (
-                  (focusedEndpoint.cumulativeCancelledUnits / focusedEndpoint.assignedUnits) *
-                  100
-                ).toFixed(1),
-              })}
-            </span>
-            <span>
-              {t("ecommerce.customerServiceExperiments.curve.endpointStillUnpaid", {
-                value: (
-                  (focusedEndpoint.censoredUnits / focusedEndpoint.assignedUnits) *
-                  100
-                ).toFixed(1),
-              })}
-            </span>
-          </div>
-        ) : focusedEndpoint ? (
-          <div className="cs-experiment-curve-endpoint directional">
-            <strong>{displayLabel(focused)}</strong>
-            <span>{t("ecommerce.customerServiceExperiments.curve.endpointDirectional")}</span>
-          </div>
+      <TkPanel variant="subtle" padding="sm" className="cs-experiment-curve-notes">
+        <TkText as="p" tone="secondary" size="supporting" measure>
+          {t(
+            curve.estimator === GQL.CsExperimentCurveEstimator.AalenJohansen
+              ? "ecommerce.customerServiceExperiments.curve.rawAxisNote"
+              : "ecommerce.customerServiceExperiments.curve.modelAxisNote",
+          )}
+        </TkText>
+        <TkText as="p" tone="secondary" size="supporting" measure>
+          {t("ecommerce.customerServiceExperiments.curve.reliabilityNote")}
+        </TkText>
+        {focusedEndpoint && focused ? (
+          <TkKeyValueList
+            columns="single"
+            items={[
+              {
+                id: "endpoint",
+                label: displayLabel(focused),
+                value: isCurvePointReliable(focusedEndpoint)
+                  ? `${t("ecommerce.customerServiceExperiments.curve.endpointCancelled", {
+                      value: (
+                        (focusedEndpoint.cumulativeCancelledUnits / focusedEndpoint.assignedUnits) *
+                        100
+                      ).toFixed(1),
+                    })} · ${t("ecommerce.customerServiceExperiments.curve.endpointStillUnpaid", {
+                      value: (
+                        (focusedEndpoint.censoredUnits / focusedEndpoint.assignedUnits) *
+                        100
+                      ).toFixed(1),
+                    })}`
+                  : t("ecommerce.customerServiceExperiments.curve.endpointDirectional"),
+              },
+            ]}
+          />
         ) : null}
-      </footer>
+        <div>
+          <TkText as="div" size="supporting">
+            <strong>{t("ecommerce.customerServiceExperiments.curve.glossaryTitle")}</strong>
+          </TkText>
+          <TkText as="p" tone="muted" size="supporting" measure>
+            {t("ecommerce.customerServiceExperiments.curve.censoredDefinition")}
+          </TkText>
+          <TkText as="p" tone="muted" size="supporting" measure>
+            {t("ecommerce.customerServiceExperiments.curve.atRiskDefinition")}
+          </TkText>
+          <TkText as="p" tone="muted" size="supporting" measure>
+            {t("ecommerce.customerServiceExperiments.curve.coverageDefinition")}
+          </TkText>
+        </div>
+      </TkPanel>
     </div>
   );
 }

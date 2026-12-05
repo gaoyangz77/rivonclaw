@@ -1,9 +1,24 @@
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
-import { TkBadge, TkButton, TkPanel, TkSection, TkText } from "../../../components/design-system/index.js";
+import {
+  TkBadge,
+  TkButton,
+  TkCluster,
+  TkEmptyState,
+  TkFormStack,
+  TkItemList,
+  TkItemListRow,
+  TkKeyValueList,
+  TkSection,
+  TkText,
+  type TkKeyValueItem,
+} from "../../../components/design-system/index.js";
 import { formatShortDateTime } from "../../../lib/format-datetime.js";
 import { connectionTone } from "../backend-channels-format.js";
-import { useBackendChannelsController, useBackendChannelsStore } from "../BackendChannelsProvider.js";
+import {
+  useBackendChannelsController,
+  useBackendChannelsStore,
+} from "../BackendChannelsProvider.js";
 import { NameEditor } from "./NameEditor.js";
 import { PeerRow, type PeerPermissions } from "./PeerRow.js";
 
@@ -21,7 +36,9 @@ export const AccountCard = observer(function AccountCard({
   const account = store.accountById(accountId);
   if (!account) return null;
 
-  const name = account.displayName || t("backendChannels.account.fallbackName", { id: account.platformAccountId });
+  const name =
+    account.displayName ||
+    t("backendChannels.account.fallbackName", { id: account.platformAccountId });
   const permissions: PeerPermissions = {
     canDecide: true,
     canRename: store.canManageAccount(account.id),
@@ -43,44 +60,68 @@ export const AccountCard = observer(function AccountCard({
   const pending = account.pendingPeers.map(toView);
   const decided = account.decidedPeers.map(toView);
 
+  const facts: TkKeyValueItem[] = [
+    {
+      id: "lastInbound",
+      label: t("backendChannels.account.facts.lastInbound"),
+      value: account.lastInboundAt
+        ? formatShortDateTime(account.lastInboundAt, i18n.language)
+        : t("backendChannels.account.noInbound"),
+    },
+  ];
+  if (account.pausedUntil) {
+    facts.push({
+      id: "pausedUntil",
+      label: t("backendChannels.account.facts.pausedUntil"),
+      value: formatShortDateTime(account.pausedUntil, i18n.language),
+    });
+  }
+  if (account.managerName) {
+    facts.push({
+      id: "manager",
+      label: t("backendChannels.account.facts.manager"),
+      value: <span data-testid={`manager-${account.id}`}>{account.managerName}</span>,
+    });
+  }
+  if (account.statusMessage) {
+    facts.push({
+      id: "status",
+      label: t("backendChannels.account.facts.status"),
+      value: account.statusMessage,
+    });
+  }
+
   return (
-    <TkPanel variant="subtle" className="backend-channels-account" data-testid={`account-${account.id}`}>
-      <div className="backend-channels-account-head">
-        <div className="backend-channels-account-copy">
-          <NameEditor
-            name={name}
-            initial={account.displayName ?? ""}
-            label={t("backendChannels.edit.accountName")}
-            canRename={permissions.canRename}
-            onSave={(next) => controller.renameAccount(account.id, next)}
-          />
-          <span className="backend-channels-meta">
-            {account.lastInboundAt
-              ? t("backendChannels.account.lastInbound", { time: formatShortDateTime(account.lastInboundAt, i18n.language) })
-              : t("backendChannels.account.noInbound")}
-            {account.pausedUntil && (
-              <>
-                {" · "}
-                {t("backendChannels.account.pausedUntil", { time: formatShortDateTime(account.pausedUntil, i18n.language) })}
-              </>
-            )}
-          </span>
-          {account.managerName && (
-            <span className="backend-channels-meta" data-testid={`manager-${account.id}`}>
-              {t("backendChannels.assign.manager", { name: account.managerName })}
-            </span>
-          )}
-          {account.statusMessage && <span className="backend-channels-meta">{account.statusMessage}</span>}
-        </div>
-        <div className="backend-channels-account-actions">
-          <TkBadge tone={connectionTone(account.status)} dot>
-            {t(`backendChannels.status.${account.status}`)}
-          </TkBadge>
-          <TkButton size="sm" variant="ghost" onClick={() => onDisconnect({ id: account.id, name })}>
-            {t("backendChannels.account.disconnect")}
-          </TkButton>
-        </div>
-      </div>
+    <TkFormStack gap="md" data-testid={`account-${account.id}`}>
+      <TkItemList>
+        <TkItemListRow
+          title={
+            <TkCluster gap="sm">
+              <NameEditor
+                name={name}
+                initial={account.displayName ?? ""}
+                label={t("backendChannels.edit.accountName")}
+                canRename={permissions.canRename}
+                onSave={(next) => controller.renameAccount(account.id, next)}
+              />
+              <TkBadge tone={connectionTone(account.status)} dot>
+                {t(`backendChannels.status.${account.status}`)}
+              </TkBadge>
+            </TkCluster>
+          }
+          action={
+            <TkButton
+              size="sm"
+              variant="ghost"
+              onClick={() => onDisconnect({ id: account.id, name })}
+            >
+              {t("backendChannels.account.disconnect")}
+            </TkButton>
+          }
+        />
+      </TkItemList>
+
+      <TkKeyValueList items={facts} labelWidth="sm" />
 
       {account.contactPolicy === "OPEN" && (
         <TkText as="p" tone="secondary" data-testid={`open-policy-${account.id}`}>
@@ -90,38 +131,36 @@ export const AccountCard = observer(function AccountCard({
 
       {pending.length > 0 && (
         <TkSection
-          className="backend-channels-contacts"
           aria-label={t("backendChannels.contacts.pending")}
           title={t("backendChannels.contacts.pending")}
           description={
-            account.contactPolicy === "APPROVAL" ? t("backendChannels.contacts.pendingHint") : undefined
+            account.contactPolicy === "APPROVAL"
+              ? t("backendChannels.contacts.pendingHint")
+              : undefined
           }
         >
-          <ul>
+          <TkItemList divided>
             {pending.map((peer) => (
               <PeerRow key={peer.id} peer={peer} permissions={permissions} />
             ))}
-          </ul>
+          </TkItemList>
         </TkSection>
       )}
 
       <TkSection
-        className="backend-channels-contacts"
         aria-label={t("backendChannels.contacts.approvedTitle")}
         title={t("backendChannels.contacts.approvedTitle")}
       >
         {decided.length === 0 ? (
-          <TkText as="p" tone="secondary">
-            {t("backendChannels.contacts.empty")}
-          </TkText>
+          <TkEmptyState title={t("backendChannels.contacts.empty")} />
         ) : (
-          <ul>
+          <TkItemList divided>
             {decided.map((peer) => (
               <PeerRow key={peer.id} peer={peer} permissions={permissions} />
             ))}
-          </ul>
+          </TkItemList>
         )}
       </TkSection>
-    </TkPanel>
+    </TkFormStack>
   );
 });

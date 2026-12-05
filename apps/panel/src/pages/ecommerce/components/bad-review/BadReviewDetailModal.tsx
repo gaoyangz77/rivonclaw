@@ -1,13 +1,22 @@
 import { useEffect, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
+import { GQL } from "@rivonclaw/core";
 import {
   TkAlert,
+  TkBadge,
   TkButton,
   TkChoiceSelect,
   TkField,
+  TkKeyValueList,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
+  TkModalHeader,
   TkPrivate,
+  TkSection,
+  TkText,
+  type TkKeyValueItem,
 } from "../../../../components/design-system/index.js";
 import {
   BAD_REVIEW_PICKABLE_STATUSES,
@@ -20,6 +29,7 @@ import {
   badReviewStatusLabel,
 } from "../../bad-review-labels.js";
 import { formatCompactDateTime } from "../../customer-service-order-utils.js";
+import { AfterSaleCopyValue } from "../after-sale/AfterSaleCopyValue.js";
 import { BadReviewActions } from "./BadReviewActions.js";
 
 const PREFIX = "ecommerce.badReview";
@@ -57,19 +67,25 @@ export const BadReviewDetailModal = observer(function BadReviewDetailModal({
       .catch(() => {});
   };
 
-  const facts: Array<[string, string]> = review
+  const facts: TkKeyValueItem[] = review
     ? [
-        [t(`${PREFIX}.columns.shop`), review.shopName],
-        [t(`${PREFIX}.columns.order`), review.orderId ?? "-"],
-        [t(`${PREFIX}.columns.rating`), review.rating == null ? "-" : String(review.rating)],
-        [
-          t(`${PREFIX}.columns.reviewTime`),
-          review.reviewTime ? formatCompactDateTime(review.reviewTime) : "-",
-        ],
-        [t(`${PREFIX}.columns.source`), badReviewSourceLabel(t, review.source)],
-        [t(`${PREFIX}.columns.ai`), badReviewAiProgressLabel(t, review)],
-      ]
+        { id: "shop", label: t(`${PREFIX}.columns.shop`), value: review.shopName },
+        {
+          id: "rating",
+          label: t(`${PREFIX}.columns.rating`),
+          value: review.rating == null ? "-" : String(review.rating),
+        },
+        {
+          id: "reviewTime",
+          label: t(`${PREFIX}.columns.reviewTime`),
+          value: review.reviewTime ? formatCompactDateTime(review.reviewTime) : "-",
+        },
+        { id: "source", label: t(`${PREFIX}.columns.source`), value: badReviewSourceLabel(t, review.source) },
+        { id: "ai", label: t(`${PREFIX}.columns.ai`), value: badReviewAiProgressLabel(t, review) },
+        // Every fact of a review is masked in privacy mode, as before.
+      ].map((item) => ({ ...item, sensitive: true }))
     : [];
+  const busy = review ? badReview.busyReviewIds.includes(review.id) : false;
 
   return (
     <TkModal
@@ -78,101 +94,129 @@ export const BadReviewDetailModal = observer(function BadReviewDetailModal({
       title={t(`${PREFIX}.detail.title`)}
       closeLabel={t("common.close")}
       size="lg"
+      padding="none"
+      hideHeader
     >
       {review ? (
-        <div className="bad-review-detail">
-          {badReview.actionError ? (
-            <TkAlert tone="danger" title={t(`${PREFIX}.actions.failed`)}>
-              {badReview.actionError}
-            </TkAlert>
-          ) : null}
-          <dl className="bad-review-facts">
-            {facts.map(([label, value]) => (
-              <div key={label} className="bad-review-fact">
-                <dt>{label}</dt>
-                <dd>
-                  <TkPrivate>{value}</TkPrivate>
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <section>
-            <h3>{t(`${PREFIX}.detail.content`)}</h3>
-            <p>
-              <TkPrivate>{review.content || review.title || t(`${PREFIX}.detail.noContent`)}</TkPrivate>
-            </p>
-          </section>
-          <section>
-            <h3>{t(`${PREFIX}.detail.statusSection`)}</h3>
-            <div className="bad-review-status-form">
-              <TkChoiceSelect
-                label={t(`${PREFIX}.columns.status`)}
-                value={draftStatus || review.handlingStatus || ""}
-                options={[
-                  ...(review.handlingStatus &&
-                  !BAD_REVIEW_PICKABLE_STATUSES.includes(review.handlingStatus)
-                    ? [
-                        {
-                          value: review.handlingStatus,
-                          label: badReviewStatusLabel(t, review.handlingStatus),
-                        },
-                      ]
-                    : []),
-                  ...(review.handlingStatus
-                    ? []
-                    : [{ value: "", label: badReviewStatusLabel(t, null) }]),
-                  ...BAD_REVIEW_PICKABLE_STATUSES.map((status) => ({
-                    value: status,
-                    label: badReviewStatusLabel(t, status),
-                  })),
-                ]}
-                onChange={setDraftStatus}
-              />
-              <TkField
-                label={t(`${PREFIX}.detail.note`)}
-                value={draftNote}
-                maxLength={2000}
-                onChange={(event) => setDraftNote(event.target.value)}
-              />
-              <TkButton
-                variant="primary"
-                disabled={!draftStatus && !draftNote.trim()}
-                loading={badReview.busyReviewIds.includes(review.id)}
-                onClick={save}
-              >
-                {t(`${PREFIX}.detail.save`)}
-              </TkButton>
+        <>
+          <TkModalHeader
+            title={t(`${PREFIX}.detail.title`)}
+            meta={
+              <>
+                <TkBadge
+                  tone={
+                    review.handlingStatus === GQL.ProductReviewHandlingStatus.InProgress
+                      ? "warning"
+                      : "neutral"
+                  }
+                >
+                  {badReviewStatusLabel(t, review.handlingStatus)}
+                </TkBadge>
+                {review.orderId ? (
+                  <span>
+                    {t(`${PREFIX}.columns.order`)}
+                    <AfterSaleCopyValue value={review.orderId} label={t(`${PREFIX}.columns.order`)} />
+                  </span>
+                ) : null}
+              </>
+            }
+          />
+          <TkModalBody scroll>
+            <div className="bad-review-detail">
+              {badReview.actionError ? (
+                <TkAlert tone="danger" title={t(`${PREFIX}.actions.failed`)}>
+                  {badReview.actionError}
+                </TkAlert>
+              ) : null}
+              <TkKeyValueList items={facts} labelWidth="sm" />
+              <TkSection title={t(`${PREFIX}.detail.content`)}>
+                <TkText as="p" className="bad-review-content">
+                  <TkPrivate>
+                    {review.content || review.title || t(`${PREFIX}.detail.noContent`)}
+                  </TkPrivate>
+                </TkText>
+              </TkSection>
+              <TkSection title={t(`${PREFIX}.detail.statusSection`)}>
+                <div className="tk-v1-form-action-row">
+                  <TkChoiceSelect
+                    width="sm"
+                    label={t(`${PREFIX}.columns.status`)}
+                    value={draftStatus || review.handlingStatus || ""}
+                    options={[
+                      ...(review.handlingStatus &&
+                      !BAD_REVIEW_PICKABLE_STATUSES.includes(review.handlingStatus)
+                        ? [
+                            {
+                              value: review.handlingStatus,
+                              label: badReviewStatusLabel(t, review.handlingStatus),
+                            },
+                          ]
+                        : []),
+                      ...(review.handlingStatus
+                        ? []
+                        : [{ value: "", label: badReviewStatusLabel(t, null) }]),
+                      ...BAD_REVIEW_PICKABLE_STATUSES.map((status) => ({
+                        value: status,
+                        label: badReviewStatusLabel(t, status),
+                      })),
+                    ]}
+                    onChange={setDraftStatus}
+                  />
+                  <TkField
+                    width="lg"
+                    label={t(`${PREFIX}.detail.note`)}
+                    value={draftNote}
+                    maxLength={2000}
+                    onChange={(event) => setDraftNote(event.target.value)}
+                  />
+                  <TkButton
+                    variant="primary"
+                    disabled={!draftStatus && !draftNote.trim()}
+                    loading={busy}
+                    onClick={save}
+                  >
+                    {t(`${PREFIX}.detail.save`)}
+                  </TkButton>
+                </div>
+              </TkSection>
+              <TkSection title={t(`${PREFIX}.detail.history`)}>
+                {review.handlingEvents.length === 0 ? (
+                  <TkText as="p" tone="muted">
+                    {t(`${PREFIX}.detail.noHistory`)}
+                  </TkText>
+                ) : (
+                  <ol className="bad-review-history">
+                    {[...review.handlingEvents].reverse().map((event) => (
+                      <li key={`${event.at}:${event.to}:${event.note ?? ""}`}>
+                        <strong>{badReviewStatusLabel(t, event.to)}</strong>
+                        <TkText tone="muted">
+                          {formatCompactDateTime(event.at)} ·{" "}
+                          {t(`${PREFIX}.eventSource.${event.source}`)}
+                        </TkText>
+                        {event.note ? (
+                          <TkText as="p" className="bad-review-content">
+                            <TkPrivate>{event.note}</TkPrivate>
+                          </TkText>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </TkSection>
             </div>
-            <BadReviewActions
-              review={review}
-              busy={badReview.busyReviewIds.includes(review.id)}
-              onStart={onStart}
-              onOpenConversation={onOpenConversation}
-            />
-          </section>
-          <section>
-            <h3>{t(`${PREFIX}.detail.history`)}</h3>
-            {review.handlingEvents.length === 0 ? (
-              <p className="bad-review-muted">{t(`${PREFIX}.detail.noHistory`)}</p>
-            ) : (
-              <ol className="bad-review-history">
-                {[...review.handlingEvents].reverse().map((event) => (
-                  <li key={`${event.at}:${event.to}:${event.note ?? ""}`}>
-                    <strong>{badReviewStatusLabel(t, event.to)}</strong>
-                    <span className="bad-review-muted">
-                      {formatCompactDateTime(event.at)} · {t(`${PREFIX}.eventSource.${event.source}`)}
-                    </span>
-                    {event.note ? (
-                      <p>
-                        <TkPrivate>{event.note}</TkPrivate>
-                      </p>
-                    ) : null}
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
-        </div>
+          </TkModalBody>
+          {/* The review's own actions: start the follow-up, open the buyer's conversation. */}
+          <TkModalFooter
+            actions={
+              <BadReviewActions
+                review={review}
+                busy={busy}
+                onStart={onStart}
+                onOpenConversation={onOpenConversation}
+              />
+            }
+          />
+        </>
       ) : null}
     </TkModal>
   );

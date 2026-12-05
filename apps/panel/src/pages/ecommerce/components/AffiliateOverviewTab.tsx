@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { RefreshIcon } from "../../../components/icons.js";
+import { filterBarLabels } from "../../../lib/pattern-labels.js";
 import { formatNumber } from "../affiliate-analytics-format.js";
 import type { AffiliateAnalyticsShop } from "../affiliate-analytics-scope.js";
 import {
@@ -11,7 +11,13 @@ import { AffiliateApprovalSectionView } from "./AffiliateApprovalSectionView.js"
 import { AffiliatePostApprovalSectionView } from "./AffiliatePostApprovalSectionView.js";
 import { AffiliateReachoutSectionView } from "./AffiliateReachoutSectionView.js";
 import { AffiliateShopScopeControl } from "./AffiliateShopScopeControl.js";
-import { TkButton, TkSegmented } from "../../../components/design-system/index.js";
+import {
+  TkFilterBar,
+  TkMetric,
+  TkSegmented,
+  TkStatGrid,
+  TkText,
+} from "../../../components/design-system/index.js";
 
 /**
  * Portfolio counts. These are current values read without any date predicate,
@@ -27,16 +33,19 @@ function AffiliatePortfolioStrip({ portfolio }: { portfolio: AffiliateOverviewPo
   ] as const;
 
   return (
-    <div className="affiliate-portfolio-current">
-      <span className="affiliate-portfolio-caption">
+    <div className="affiliate-portfolio">
+      <TkText as="p" tone="muted" size="supporting">
         {t("ecommerce.affiliateAnalytics.portfolio.caption")}
-      </span>
-      {entries.map(([key, value]) => (
-        <div key={key}>
-          <span>{t(`ecommerce.affiliateAnalytics.portfolio.${key}`)}</span>
-          <strong>{value == null ? "—" : formatNumber(value, i18n.language)}</strong>
-        </div>
-      ))}
+      </TkText>
+      <TkStatGrid minItemWidth="sm">
+        {entries.map(([key, value]) => (
+          <TkMetric
+            key={key}
+            label={t(`ecommerce.affiliateAnalytics.portfolio.${key}`)}
+            value={value == null ? "—" : formatNumber(value, i18n.language)}
+          />
+        ))}
+      </TkStatGrid>
     </div>
   );
 }
@@ -46,41 +55,44 @@ export function AffiliateOverviewTab({ shops }: { shops: AffiliateAnalyticsShop[
   const state = useAffiliateOverview(shops);
 
   return (
-    <div className="affiliate-overview">
-      <section className="affiliate-control-bar" data-tutorial-id="affiliate-analytics-controls">
-        <AffiliateShopScopeControl
-          shops={shops}
-          selected={state.shopIds}
-          onChange={state.setShopIds}
-        />
-        <div className="affiliate-window-control">
-          <span>{t("ecommerce.affiliateAnalytics.window")}</span>
-          <TkSegmented
-            size="sm"
-            items={AFFILIATE_WINDOW_DAYS.map((days) => ({
-              id: String(days),
-              label: t("ecommerce.affiliateAnalytics.windowDays", { count: days }),
-            }))}
-            value={String(state.windowDays)}
-            onChange={(value) =>
-              state.setWindowDays(Number(value) as (typeof AFFILIATE_WINDOW_DAYS)[number])
-            }
-            label={t("ecommerce.affiliateAnalytics.window")}
-          />
-        </div>
-        <TkButton
-          variant="secondary"
-          leadingIcon={<RefreshIcon aria-hidden="true" />}
-          type="button"
-          onClick={state.refetchAll}
-          disabled={state.refreshing || state.shopIds.length === 0}
-        >
-          {state.refreshing
-            ? t("ecommerce.affiliateAnalytics.refreshing")
-            : t("ecommerce.affiliateAnalytics.refresh")}
-        </TkButton>
-        <AffiliatePortfolioStrip portfolio={state.portfolio} />
-      </section>
+    <div className="affiliate-tab">
+      <TkFilterBar
+        variant="standalone"
+        label={filterBarLabels(t).label}
+        data-tutorial-id="affiliate-analytics-controls"
+        filters={
+          <>
+            <AffiliateShopScopeControl
+              shops={shops}
+              selected={state.shopIds}
+              onChange={state.setShopIds}
+            />
+            <div className="tk-v1-field">
+              <span className="tk-v1-label">{t("ecommerce.affiliateAnalytics.window")}</span>
+              <TkSegmented
+                size="sm"
+                items={AFFILIATE_WINDOW_DAYS.map((days) => ({
+                  id: String(days),
+                  label: t("ecommerce.affiliateAnalytics.windowDays", { count: days }),
+                }))}
+                value={String(state.windowDays)}
+                onChange={(value) =>
+                  state.setWindowDays(Number(value) as (typeof AFFILIATE_WINDOW_DAYS)[number])
+                }
+                label={t("ecommerce.affiliateAnalytics.window")}
+              />
+            </div>
+          </>
+        }
+        refresh={{
+          label: filterBarLabels(t).refresh,
+          onClick: state.refetchAll,
+          disabled: state.refreshing || state.shopIds.length === 0,
+          loading: state.refreshing,
+        }}
+      />
+
+      <AffiliatePortfolioStrip portfolio={state.portfolio} />
 
       {/*
         Excluding a section's limiting shops narrows the PAGE's shop scope, not

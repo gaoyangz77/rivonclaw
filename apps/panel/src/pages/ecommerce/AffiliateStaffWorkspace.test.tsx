@@ -270,6 +270,18 @@ const toast = (node: React.ReactNode) => (
 );
 const text = (key: string, options?: Record<string, unknown>) => i18n.t(key, options) as string;
 
+/**
+ * The BD filter. The staff queues keep it under "More filters", so the panel is opened first when the
+ * filter is not already on screen; the Agent's tabs show it in the filter bar itself.
+ */
+function businessDeveloperFilter(): HTMLElement {
+  const name = text("ecommerce.affiliateWorkspace.businessDeveloperFilter");
+  const shown = screen.queryByRole("button", { name });
+  if (shown) return shown;
+  fireEvent.click(screen.getByRole("button", { name: new RegExp(text("patternParts.filters.more")) }));
+  return screen.getByRole("button", { name });
+}
+
 describe("Creator list for a team lead", () => {
   it("reads BDs from the subtree, never the roster, and offers the team as the default filter", () => {
     asLead();
@@ -278,9 +290,7 @@ describe("Creator list for a team lead", () => {
     expect(state.operations).toContain("AffiliateTeamLeadSubtree");
     expect(state.operations).not.toContain("AffiliateRegionBusinessDeveloperOptions");
     for (const refused of REFUSED_TO_STAFF) expect(state.operations).not.toContain(refused);
-    const filter = screen.getByRole("button", {
-      name: text("ecommerce.affiliateWorkspace.businessDeveloperFilter"),
-    });
+    const filter = businessDeveloperFilter();
     expect(filter.textContent).toContain(text("ecommerce.affiliateStaff.allMyTeam"));
     // The default sends no BD filter: the Backend answers with the whole subtree.
     expect(state.creatorInputs.at(-1)).toMatchObject({ businessDeveloperId: null });
@@ -311,9 +321,7 @@ describe("Creator list for a region admin", () => {
     for (const refused of [...REFUSED_TO_STAFF, ...REFUSED_TO_REGION_ADMIN]) {
       expect(state.operations).not.toContain(refused);
     }
-    const filter = screen.getByRole("button", {
-      name: text("ecommerce.affiliateWorkspace.businessDeveloperFilter"),
-    });
+    const filter = businessDeveloperFilter();
     expect(filter.textContent).toContain(
       text("ecommerce.affiliateWorkspace.allBusinessDevelopers"),
     );
@@ -408,9 +416,7 @@ describe("Workbenches for a team lead", () => {
 
     expect(state.operations).toContain("AffiliateTeamLeadSubtree");
     for (const refused of REFUSED_TO_STAFF) expect(state.operations).not.toContain(refused);
-    const filter = screen.getByRole("button", {
-      name: text("ecommerce.affiliateWorkspace.businessDeveloperFilter"),
-    });
+    const filter = businessDeveloperFilter();
     expect(filter.textContent).toContain(text("ecommerce.affiliateStaff.allMyTeam"));
     expect(screen.getByText(text("ecommerce.affiliateStaff.noticeView"))).toBeTruthy();
   });
@@ -484,9 +490,7 @@ describe("The workbench's tabs", () => {
     signIn(BD, caps(null, null));
     renderWorkbench("SAMPLES");
     const filter = () =>
-      screen.getByRole("button", {
-        name: text("ecommerce.affiliateWorkspace.businessDeveloperFilter"),
-      });
+      businessDeveloperFilter();
     // The staff queues stay open to every creator a business developer may read.
     expect(filter().textContent).toContain(text("ecommerce.affiliateWorkspace.allBusinessDevelopers"));
     fireEvent.click(screen.getByRole("tab", { name: /AI actions to review/ }));
@@ -509,9 +513,7 @@ describe("The workbench's tabs", () => {
     asLead();
     renderWorkbench("SAMPLES");
     const filter = () =>
-      screen.getByRole("button", {
-        name: text("ecommerce.affiliateWorkspace.businessDeveloperFilter"),
-      });
+      businessDeveloperFilter();
     expect(filter().textContent).toContain(text("ecommerce.affiliateStaff.allMyTeam"));
     fireEvent.click(screen.getByRole("tab", { name: /AI actions to review/ }));
     expect(selectedTab().textContent).toBe("AI actions to review");

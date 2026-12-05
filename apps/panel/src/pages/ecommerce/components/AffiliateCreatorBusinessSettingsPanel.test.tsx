@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MockedProvider } from "@apollo/client/testing/react";
 import { AffiliateWorkspaceModel } from "@rivonclaw/core/models";
 import { SET_AFFILIATE_CREATOR_BUSINESS_SETTINGS_MUTATION } from "../../../api/shops-queries.js";
@@ -308,8 +308,8 @@ it("renders the five assignment scenarios from the store, defaults checked", () 
     ["CAMPAIGN_FIRST_TOUCH", false],
     ["PLATFORM_ACTION", false],
   ]);
-  expect(screen.getAllByRole("checkbox", { name: /./ }).filter((box) =>
-    box.closest(".affiliate-creator-business-triggers") != null).length).toBe(5);
+  const scenarios = screen.getByText("新达人分配 BD 的场景").closest("section")!;
+  expect(within(scenarios).getAllByRole("checkbox", { name: /./ })).toHaveLength(5);
   expect(screen.queryByText("服务商管理的申样")).toBeNull();
   expect(screen.queryByText("买返样品")).toBeNull();
   expect(screen.getByText(/服务商管理的申样和买返样品不会触发分配/)).toBeTruthy();

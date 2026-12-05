@@ -18,7 +18,9 @@ import {
   ECOMMERCE_GET_CS_REALTIME_PERFORMANCE_QUERY,
   ECOMMERCE_GET_CS_UNPAID_REACHOUT_PERFORMANCE_QUERY,
 } from "../../api/cs-performance-queries.js";
-import { DownloadIcon, RefreshIcon } from "../../components/icons.js";
+import { DownloadIcon } from "../../components/icons.js";
+import { filterBarLabels } from "../../lib/pattern-labels.js";
+import { CHART_COLOR } from "./cs-chart-palette.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../lib/shop-display.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useWorkspaceTab, useWorkspaceViewParam } from "../../lib/workspace-tab-context.js";
@@ -29,18 +31,21 @@ import {
   TkButton,
   TkChoiceSelect,
   TkEmptyState,
+  TkFilterBar,
   TkLoadingState,
+  TkMetric,
   TkPageFrame,
-  TkIconButton,
   TkInfoTip,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
+  TkStatGrid,
   TkTableFrame,
-  TkToolbar,
 } from "../../components/design-system/index.js";
 
 const PERFORMANCE_TABS = ["history", "realtime", "unpaid"] as const;
+/** Translations of the 催付 (unpaid-order reminder) tab. */
+const UNPAID = "ecommerce.customerServicePerformance.unpaid";
 type TimeRange = "7d" | "30d" | "90d";
 type RealtimeRange = "1" | "6" | "12" | "24";
 
@@ -84,8 +89,14 @@ function formatRate(value: number | null | undefined): string {
 
 function formatSeconds(value: number | null | undefined): string {
   if (value == null || Number.isNaN(value)) return "--";
-  if (value < 60) return `${Math.round(value)}s`;
-  return `${(value / 60).toFixed(value >= 600 ? 0 : 1)}m`;
+  if (value < 60) {
+    return panelI18n.t("ecommerce.customerServicePerformance.units.seconds", {
+      value: Math.round(value),
+    });
+  }
+  return panelI18n.t("ecommerce.customerServicePerformance.units.minutes", {
+    value: (value / 60).toFixed(value >= 600 ? 0 : 1),
+  });
 }
 
 function formatRealtimeLabel(value: string): string {
@@ -340,6 +351,18 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
     URL.revokeObjectURL(url);
   };
 
+  /** A/B group names the backend sends as keys; known ones read in the seller's words. */
+  const armLabel = (assignment: string): string => {
+    const key = assignment.trim().toUpperCase();
+    if (key === "CONTROL") return t("ecommerce.customerServiceExperiments.terms.control");
+    if (key === "TREATMENT") return t("ecommerce.customerServiceExperiments.terms.treatment");
+    if (key === "PRODUCTION_CONFIG")
+      return t("ecommerce.customerServiceExperiments.terms.productionConfig");
+    if (key === "CONFIG_EXPLORATION")
+      return t("ecommerce.customerServiceExperiments.terms.configExploration");
+    return assignment;
+  };
+
   if (authChecking) {
     return (
       <TkPageFrame>
@@ -362,50 +385,54 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
   }
 
   return (
-    <TkPageFrame className="cs-performance-page">
-      <TkToolbar
-        variant="framed"
+    <TkPageFrame>
+      <TkFilterBar
+        variant="standalone"
+        label={filterBarLabels(t).label}
         data-tutorial-id="cs-performance-filters"
-      >
-        <TkChoiceSelect
-          label={t("ecommerce.customerServicePerformance.shopFilter")}
-          width="md"
-          options={shopOptions}
-          value={shopId}
-          onChange={setShopId}
-          searchable
-          searchPlaceholder={t("common.searchShops")}
-        />
-        {activeTab !== "realtime" ? (
+        filters={[
           <TkChoiceSelect
-            label={t("ecommerce.customerServicePerformance.timeRange")}
-            width="sm"
-            options={rangeOptions}
-            value={timeRange}
-            onChange={(value) => setTimeRange(value as TimeRange)}
-          />
-        ) : (
-          <TkChoiceSelect
-            label={t("ecommerce.customerServicePerformance.timeRange")}
-            width="sm"
-            options={realtimeRangeOptions}
-            value={realtimeRange}
-            onChange={(value) => setRealtimeRange(value as RealtimeRange)}
-          />
-        )}
-        <TkIconButton
-          label={t("common.refresh")}
-          onClick={() =>
-            activeTab === "realtime"
+            key="shop"
+            label={t("ecommerce.customerServicePerformance.shopFilter")}
+            width="md"
+            options={shopOptions}
+            value={shopId}
+            onChange={setShopId}
+            searchable
+            searchPlaceholder={t("common.searchShops")}
+          />,
+          activeTab !== "realtime" ? (
+            <TkChoiceSelect
+              key="range"
+              label={t("ecommerce.customerServicePerformance.timeRange")}
+              width="sm"
+              options={rangeOptions}
+              value={timeRange}
+              onChange={(value) => setTimeRange(value as TimeRange)}
+            />
+          ) : (
+            <TkChoiceSelect
+              key="realtime-range"
+              label={t("ecommerce.customerServicePerformance.timeRange")}
+              width="sm"
+              options={realtimeRangeOptions}
+              value={realtimeRange}
+              onChange={(value) => setRealtimeRange(value as RealtimeRange)}
+            />
+          ),
+        ]}
+        refresh={{
+          label: filterBarLabels(t).refresh,
+          loading,
+          onClick: () => {
+            void (activeTab === "realtime"
               ? realtimeQuery.refetch()
               : activeTab === "unpaid"
                 ? unpaidQuery.refetch()
-                : historyQuery.refetch()
-          }
-        >
-          <RefreshIcon aria-hidden="true" />
-        </TkIconButton>
-      </TkToolbar>
+                : historyQuery.refetch());
+          },
+        }}
+      />
 
       {error && (
         <TkAlert tone="danger" title={t("ecommerce.customerServicePerformance.loadFailed")}>
@@ -415,60 +442,64 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
 
       {activeTab === "unpaid" ? (
         <>
-          <div className="cs-performance-kpis" data-tutorial-id="cs-performance-kpis">
-            <MetricTile
-              label="Eligible orders"
+          <TkStatGrid data-tutorial-id="cs-performance-kpis">
+            <TkMetric
+              label={t(`${UNPAID}.metrics.eligible`)}
               value={formatCount(unpaidReport?.summary.eligible)}
-              detail="Reached opportunity cohort"
+              note={t(`${UNPAID}.metrics.eligibleNote`)}
             />
-            <MetricTile
-              label="Reached orders"
+            <TkMetric
+              label={t(`${UNPAID}.metrics.reached`)}
               value={formatCount(unpaidReport?.summary.reached)}
-              detail={`${formatCount(unpaidReport?.summary.sentMessages)} messages sent`}
+              note={t(`${UNPAID}.metrics.reachedNote`, {
+                value: formatCount(unpaidReport?.summary.sentMessages),
+              })}
             />
-            <MetricTile
-              label="Associated paid orders"
+            <TkMetric
+              label={t(`${UNPAID}.metrics.paid`)}
               value={formatCount(unpaidReport?.summary.associatedPaidOrders)}
-              detail={`${formatRate(unpaidReport?.summary.associatedConversionRate)} associated conversion`}
+              note={t(`${UNPAID}.metrics.paidNote`, {
+                rate: formatRate(unpaidReport?.summary.associatedConversionRate),
+              })}
             />
-            <MetricTile
-              label="Associated units"
+            <TkMetric
+              label={t(`${UNPAID}.metrics.units`)}
               value={formatCount(unpaidReport?.summary.associatedSalesUnits)}
-              detail={
+              note={
                 (unpaidReport?.summary.associatedGmv ?? [])
                   .map((item: any) => formatMoney(item.amount, item.currency, i18n.language))
-                  .join(" · ") || "No associated GMV"
+                  .join(" · ") || t(`${UNPAID}.metrics.noSales`)
               }
             />
-          </div>
-          <TkPanel
-            className="section-card cs-unpaid-funnel"
-            data-tutorial-id="cs-performance-unpaid-funnel"
-          >
-            <h3>Eligible → Reached → Paid</h3>
-            <div className="cs-unpaid-funnel-steps">
-              {[
-                ["Eligible", unpaidReport?.summary.eligible],
-                ["Reached", unpaidReport?.summary.reached],
-                ["Paid", unpaidReport?.summary.associatedPaidOrders],
-              ].map(([label, value]) => (
-                <div key={String(label)}>
-                  <strong>{formatCount(value as number)}</strong>
-                  <span>{label}</span>
-                </div>
-              ))}
-            </div>
-            <p className="form-hint">
-              {unpaidReport?.semanticsNotice ??
-                "Associated results do not represent incremental sales."}
-            </p>
+          </TkStatGrid>
+          <TkPanel as="section" padding="none" data-tutorial-id="cs-performance-unpaid-funnel">
+            <TkPanelHeader
+              title={t(`${UNPAID}.funnel.title`)}
+              description={t(`${UNPAID}.caveat`)}
+            />
+            <TkPanelBody>
+              <TkStatGrid minItemWidth="sm">
+                <TkMetric
+                  label={t(`${UNPAID}.funnel.eligible`)}
+                  value={formatCount(unpaidReport?.summary.eligible)}
+                />
+                <TkMetric
+                  label={t(`${UNPAID}.funnel.reached`)}
+                  value={formatCount(unpaidReport?.summary.reached)}
+                />
+                <TkMetric
+                  label={t(`${UNPAID}.funnel.paid`)}
+                  value={formatCount(unpaidReport?.summary.associatedPaidOrders)}
+                />
+              </TkStatGrid>
+            </TkPanelBody>
           </TkPanel>
           <ChartPanel
-            title="Cohort trend"
+            title={t(`${UNPAID}.trend.title`)}
             loading={loading}
             empty={!unpaidReport?.byDate?.length}
             loadingLabel={t("common.loading")}
-            emptyLabel="No data"
+            emptyLabel={t("ecommerce.customerServicePerformance.noData")}
           >
             <ResponsiveContainer width="100%" height={280}>
               <LineChart
@@ -483,24 +514,24 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                 <Line
                   type="monotone"
                   dataKey="eligible"
-                  name="Eligible"
-                  stroke="var(--cs-performance-ink)"
+                  name={t(`${UNPAID}.funnel.eligible`)}
+                  stroke={CHART_COLOR.ink}
                   strokeWidth={2.4}
                   dot={false}
                 />
                 <Line
                   type="monotone"
                   dataKey="reached"
-                  name="Reached"
-                  stroke="var(--cs-performance-accent)"
+                  name={t(`${UNPAID}.funnel.reached`)}
+                  stroke={CHART_COLOR.accent}
                   strokeWidth={2.4}
                   dot={false}
                 />
                 <Line
                   type="monotone"
                   dataKey="associatedPaidOrders"
-                  name="Associated paid"
-                  stroke="var(--cs-performance-good)"
+                  name={t(`${UNPAID}.funnel.paid`)}
+                  stroke={CHART_COLOR.good}
                   strokeWidth={2.4}
                   dot={false}
                 />
@@ -508,73 +539,79 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
             </ResponsiveContainer>
           </ChartPanel>
           <TkPanel as="section" padding="none" clip>
-            <TkPanelHeader title="Stage comparison" />
-            <TkTableFrame variant="embedded" className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Stage</th>
-                    <th className="tk-v1-table-cell-numeric">Delay</th>
-                    <th className="tk-v1-table-cell-numeric">Eligible</th>
-                    <th className="tk-v1-table-cell-numeric">Sent</th>
-                    <th className="tk-v1-table-cell-numeric">Associated payments</th>
-                    <th className="tk-v1-table-cell-numeric">Units</th>
-                    <th className="tk-v1-table-cell-numeric">GMV</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(unpaidReport?.byStage ?? []).map((row: any) => (
-                    <tr key={row.stageId}>
-                      <td>Stage {row.stageIndex + 1}</td>
-                      <td className="tk-v1-table-cell-numeric">{row.delayMinutes}m</td>
-                      <td className="tk-v1-table-cell-numeric">{formatCount(row.eligible)}</td>
-                      <td className="tk-v1-table-cell-numeric">{formatCount(row.sent)}</td>
-                      <td className="tk-v1-table-cell-numeric">{formatCount(row.associatedPayments)}</td>
-                      <td className="tk-v1-table-cell-numeric">{formatCount(row.associatedSalesUnits)}</td>
-                      <td className="tk-v1-table-cell-numeric">
-                        {row.associatedGmv
-                          .map((item: any) =>
-                            formatMoney(item.amount, item.currency, i18n.language),
-                          )
-                          .join(" · ") || "--"}
-                      </td>
-                    </tr>
-                  ))}
-                  {!loading && !unpaidReport?.byStage?.length && (
+            <TkPanelHeader title={t(`${UNPAID}.stages.title`)} />
+            {!loading && !unpaidReport?.byStage?.length ? (
+              <TkPanelBody>
+                <TkEmptyState title={t("ecommerce.customerServicePerformance.noData")} />
+              </TkPanelBody>
+            ) : (
+              <TkTableFrame variant="embedded">
+                <table>
+                  <thead>
                     <tr>
-                      <td colSpan={7}>No data</td>
+                      <th>{t(`${UNPAID}.stages.stage`)}</th>
+                      <th className="tk-v1-table-cell-numeric">{t(`${UNPAID}.stages.delay`)}</th>
+                      <th className="tk-v1-table-cell-numeric">{t(`${UNPAID}.stages.eligible`)}</th>
+                      <th className="tk-v1-table-cell-numeric">{t(`${UNPAID}.stages.sent`)}</th>
+                      <th className="tk-v1-table-cell-numeric">{t(`${UNPAID}.stages.payments`)}</th>
+                      <th className="tk-v1-table-cell-numeric">{t(`${UNPAID}.stages.units`)}</th>
+                      <th className="tk-v1-table-cell-numeric">{t(`${UNPAID}.stages.gmv`)}</th>
                     </tr>
-                  )}
-                </tbody>
-              </table>
-            </TkTableFrame>
+                  </thead>
+                  <tbody>
+                    {(unpaidReport?.byStage ?? []).map((row: any) => (
+                      <tr key={row.stageId}>
+                        <td>{t(`${UNPAID}.stages.stageValue`, { index: row.stageIndex + 1 })}</td>
+                        <td className="tk-v1-table-cell-numeric">
+                          {t(`${UNPAID}.stages.delayValue`, { value: row.delayMinutes })}
+                        </td>
+                        <td className="tk-v1-table-cell-numeric">{formatCount(row.eligible)}</td>
+                        <td className="tk-v1-table-cell-numeric">{formatCount(row.sent)}</td>
+                        <td className="tk-v1-table-cell-numeric">{formatCount(row.associatedPayments)}</td>
+                        <td className="tk-v1-table-cell-numeric">{formatCount(row.associatedSalesUnits)}</td>
+                        <td className="tk-v1-table-cell-numeric">
+                          {row.associatedGmv
+                            .map((item: any) =>
+                              formatMoney(item.amount, item.currency, i18n.language),
+                            )
+                            .join(" · ") || "--"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </TkTableFrame>
+            )}
           </TkPanel>
           {unpaidReport?.experiment?.experimentId && (
             <TkPanel as="section" padding="none" clip>
               <TkPanelHeader
-                title="A/B experiment"
+                title={t(`${UNPAID}.experiment.title`)}
                 description={
                   unpaidReport.experiment.insufficientSample
-                    ? "Sample is still too small for a reliable conclusion"
-                    : `95% CI ${formatRate(unpaidReport.experiment.confidenceIntervalLow)} to ${formatRate(unpaidReport.experiment.confidenceIntervalHigh)}`
+                    ? t(`${UNPAID}.experiment.insufficient`)
+                    : t(`${UNPAID}.experiment.interval`, {
+                        low: formatRate(unpaidReport.experiment.confidenceIntervalLow),
+                        high: formatRate(unpaidReport.experiment.confidenceIntervalHigh),
+                      })
                 }
               />
-              <TkTableFrame variant="embedded" className="table-scroll">
+              <TkTableFrame variant="embedded">
                 <table>
                   <thead>
                     <tr>
-                      <th>Arm</th>
-                      <th className="tk-v1-table-cell-numeric">Eligible</th>
-                      <th className="tk-v1-table-cell-numeric">Paid</th>
-                      <th className="tk-v1-table-cell-numeric">Payment rate</th>
-                      <th className="tk-v1-table-cell-numeric">GMV / eligible</th>
-                      <th className="tk-v1-table-cell-numeric">Units / eligible</th>
+                      <th>{t(`${UNPAID}.experiment.arm`)}</th>
+                      <th className="tk-v1-table-cell-numeric">{t(`${UNPAID}.experiment.eligible`)}</th>
+                      <th className="tk-v1-table-cell-numeric">{t(`${UNPAID}.experiment.paid`)}</th>
+                      <th className="tk-v1-table-cell-numeric">{t(`${UNPAID}.experiment.paymentRate`)}</th>
+                      <th className="tk-v1-table-cell-numeric">{t(`${UNPAID}.experiment.gmvPerOrder`)}</th>
+                      <th className="tk-v1-table-cell-numeric">{t(`${UNPAID}.experiment.unitsPerOrder`)}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {unpaidReport.experiment.arms.map((arm: any) => (
                       <tr key={arm.assignment}>
-                        <td>{arm.assignment}</td>
+                        <td>{armLabel(arm.assignment)}</td>
                         <td className="tk-v1-table-cell-numeric">{formatCount(arm.eligible)}</td>
                         <td className="tk-v1-table-cell-numeric">{formatCount(arm.paidOrders)}</td>
                         <td className="tk-v1-table-cell-numeric">{formatRate(arm.paymentRate)}</td>
@@ -596,51 +633,50 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
         </>
       ) : activeTab === "history" ? (
         <>
-          <div className="cs-performance-kpis">
-            <MetricTile
+          <TkStatGrid>
+            <TkMetric
               label={t("ecommerce.customerServicePerformance.metrics.sessionFlow")}
               value={formatCount(summary?.supportSessionCount)}
-              detail={t("ecommerce.customerServicePerformance.metrics.newSessions", {
+              note={t("ecommerce.customerServicePerformance.metrics.newSessions", {
                 value: formatCount(summary?.newSessionCount),
                 defaultValue: "{{value}} new sessions",
               })}
             />
-            <MetricTile
+            <TkMetric
               label={t("ecommerce.customerServicePerformance.metrics.escalations")}
               value={formatCount(summary?.escalateConversations)}
-              detail={t("ecommerce.customerServicePerformance.metrics.resolvedWithRate", {
+              note={t("ecommerce.customerServicePerformance.metrics.resolvedWithRate", {
                 value: formatCount(summary?.escalationResolved),
                 rate: formatRate(summary?.escalationResolveRate),
                 defaultValue: "{{value}} resolved · {{rate}} resolve rate",
               })}
             />
-            <MetricTile
+            <TkMetric
               label={t("ecommerce.customerServicePerformance.metrics.satisfaction")}
               value={formatRate(summary?.satisfactionRate)}
-              detail={t("ecommerce.customerServicePerformance.metrics.ratedSessions", {
+              note={t("ecommerce.customerServicePerformance.metrics.ratedSessions", {
                 value: formatCount(summary?.ratedSessions),
                 defaultValue: "{{value}} rated sessions",
               })}
             />
-            <MetricTile
+            <TkMetric
               label={t("ecommerce.customerServicePerformance.metrics.firstResponse")}
               value={formatSeconds(summary?.firstResponseP50Secs)}
-              detail={t("ecommerce.customerServicePerformance.metrics.firstResponseSamples", {
+              note={t("ecommerce.customerServicePerformance.metrics.firstResponseSamples", {
                 value: formatCount(summary?.firstResponseCount),
                 defaultValue: "{{value}} measured conversations",
               })}
             />
-            <MetricTile
+            <TkMetric
               label={t("ecommerce.customerServicePerformance.metrics.guidedGmv")}
               value={formatMoney(
                 latestGuidedGmvAverageRow?.guidedGmv7dAverageValue,
                 guidedGmvCurrency,
                 i18n.resolvedLanguage,
               )}
-              detail={t("ecommerce.customerServicePerformance.metrics.guidedGmvMaturity")}
-              accent="gmv"
+              note={t("ecommerce.customerServicePerformance.metrics.guidedGmvMaturity")}
             />
-          </div>
+          </TkStatGrid>
 
           <div className="cs-performance-chart-grid" data-tutorial-id="cs-performance-charts">
             <ChartPanel
@@ -661,7 +697,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     type="monotone"
                     dataKey="newSessionCount"
                     name={t("ecommerce.customerServicePerformance.series.newSessions")}
-                    stroke="var(--cs-performance-accent)"
+                    stroke={CHART_COLOR.accent}
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
@@ -670,7 +706,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     type="monotone"
                     dataKey="supportSessionCount"
                     name={t("ecommerce.customerServicePerformance.series.endedSessions")}
-                    stroke="var(--cs-performance-ink)"
+                    stroke={CHART_COLOR.ink}
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
@@ -698,7 +734,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     type="monotone"
                     dataKey="escalateConversations"
                     name={t("ecommerce.customerServicePerformance.series.escalated")}
-                    stroke="var(--cs-performance-danger)"
+                    stroke={CHART_COLOR.danger}
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
@@ -707,7 +743,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     type="monotone"
                     dataKey="escalationResolved"
                     name={t("ecommerce.customerServicePerformance.series.resolved")}
-                    stroke="var(--cs-performance-good)"
+                    stroke={CHART_COLOR.good}
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
@@ -738,7 +774,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     type="monotone"
                     dataKey="satisfactionRate"
                     name={t("ecommerce.customerServicePerformance.series.satisfaction")}
-                    stroke="var(--cs-performance-good)"
+                    stroke={CHART_COLOR.good}
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
@@ -747,7 +783,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     type="monotone"
                     dataKey="satisfaction7dWeighted"
                     name={t("ecommerce.customerServicePerformance.series.satisfaction7dWeighted")}
-                    stroke="var(--cs-performance-accent)"
+                    stroke={CHART_COLOR.accent}
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
@@ -778,7 +814,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     type="monotone"
                     dataKey="firstResponseP50Secs"
                     name={t("ecommerce.customerServicePerformance.series.firstResponseP50")}
-                    stroke="var(--cs-performance-ink)"
+                    stroke={CHART_COLOR.ink}
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
@@ -808,7 +844,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="activeConversations"
                   name={t("ecommerce.customerServicePerformance.series.active")}
-                  stroke="var(--cs-performance-ink)"
+                  stroke={CHART_COLOR.ink}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -817,7 +853,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="pendingConversations"
                   name={t("ecommerce.customerServicePerformance.series.pending")}
-                  stroke="var(--cs-performance-warn)"
+                  stroke={CHART_COLOR.warn}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -826,7 +862,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="escalatedConversations"
                   name={t("ecommerce.customerServicePerformance.series.escalated")}
-                  stroke="var(--cs-performance-danger)"
+                  stroke={CHART_COLOR.danger}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -856,7 +892,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="escalationCreatedCount"
                   name={t("ecommerce.customerServicePerformance.series.escalationCreated")}
-                  stroke="var(--cs-performance-danger)"
+                  stroke={CHART_COLOR.danger}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -865,7 +901,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="escalationResolvedCount"
                   name={t("ecommerce.customerServicePerformance.series.escalationResolved")}
-                  stroke="var(--cs-performance-accent)"
+                  stroke={CHART_COLOR.accent}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -892,7 +928,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="pendingOver5m"
                   name={t("ecommerce.customerServicePerformance.series.pendingOver5m")}
-                  stroke="var(--cs-performance-accent)"
+                  stroke={CHART_COLOR.accent}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -901,7 +937,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="pendingOver15m"
                   name={t("ecommerce.customerServicePerformance.series.pendingOver15m")}
-                  stroke="var(--cs-performance-warn)"
+                  stroke={CHART_COLOR.warn}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -910,7 +946,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="pendingOver30m"
                   name={t("ecommerce.customerServicePerformance.series.pendingOver30m")}
-                  stroke="var(--cs-performance-danger)"
+                  stroke={CHART_COLOR.danger}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -938,7 +974,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="agentRoundCount"
                   name={t("ecommerce.customerServicePerformance.series.agentRounds")}
-                  stroke="var(--cs-performance-accent)"
+                  stroke={CHART_COLOR.accent}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -947,7 +983,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="endedSessionCount"
                   name={t("ecommerce.customerServicePerformance.series.endedSessions")}
-                  stroke="var(--cs-performance-ink)"
+                  stroke={CHART_COLOR.ink}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -989,7 +1025,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="guidedGmv7dAverageValue"
                   name={t("ecommerce.customerServicePerformance.series.guidedGmv")}
-                  stroke="var(--cs-performance-gmv)"
+                  stroke={CHART_COLOR.good}
                   strokeWidth={2.6}
                   dot={false}
                   connectNulls={false}
@@ -1017,8 +1053,8 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                 </TkButton>
               }
             />
-            <TkTableFrame variant="embedded" className="cs-performance-table-wrap">
-              <table className="cs-performance-table">
+            <TkTableFrame variant="embedded">
+              <table>
                 <thead>
                   <tr>
                     <th>{t("ecommerce.customerServicePerformance.table.date")}</th>
@@ -1077,26 +1113,6 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
   );
 });
 
-function MetricTile({
-  label,
-  value,
-  detail,
-  accent,
-}: {
-  label: string;
-  value: string;
-  detail: string;
-  accent?: "gmv";
-}) {
-  return (
-    <div className={`cs-performance-kpi${accent ? ` ${accent}` : ""}`}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-      <small>{detail}</small>
-    </div>
-  );
-}
-
 function ChartPanel({
   title,
   tooltip,
@@ -1115,20 +1131,18 @@ function ChartPanel({
   children: ReactNode;
 }) {
   return (
-    <TkPanel as="section" padding="none" className="cs-performance-chart-card">
+    <TkPanel as="section" padding="none" className="cs-performance-chart">
       <TkPanelHeader
         title={title}
         actions={tooltip ? <TkInfoTip label={tooltip} placement="bottom" /> : undefined}
       />
       <TkPanelBody>
         {empty ? (
-          <div className="cs-performance-empty">
-            {loading ? (
-              <TkLoadingState label={loadingLabel} size="inline" />
-            ) : (
-              <TkEmptyState title={emptyLabel} />
-            )}
-          </div>
+          loading ? (
+            <TkLoadingState label={loadingLabel} size="inline" />
+          ) : (
+            <TkEmptyState title={emptyLabel} />
+          )
         ) : (
           children
         )}

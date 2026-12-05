@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { TkAlert, TkButton } from "../../../components/design-system/index.js";
+import { TkAlert, TkButton, TkCluster, TkText } from "../../../components/design-system/index.js";
 import { DownloadIcon } from "../../../components/icons.js";
 import {
   AFFILIATE_DETAIL_EXPORT_MAX_ROWS,
@@ -33,17 +33,17 @@ export function AffiliateDetailExportControl({
 
   if (exporter.progress) {
     return (
-      <div className="affiliate-detail-export-progress">
-        <span role="status" aria-live="polite">
+      <TkCluster>
+        <TkText tone="muted" size="supporting" role="status" aria-live="polite">
           {t("ecommerce.affiliateAnalytics.details.exportPreparing", {
             done: number.format(exporter.progress.done),
             total: number.format(exporter.progress.total ?? totalRows),
           })}
-        </span>
+        </TkText>
         <TkButton variant="ghost" size="sm" onClick={exporter.cancel}>
           {t("common.cancel")}
         </TkButton>
-      </div>
+      </TkCluster>
     );
   }
   const tooLarge = totalRows > AFFILIATE_DETAIL_EXPORT_MAX_ROWS;
@@ -60,14 +60,14 @@ export function AffiliateDetailExportControl({
   );
   if (!tooLarge) return button;
   return (
-    <div className="affiliate-detail-export-limit">
+    <TkCluster>
       {button}
-      <span className="affiliate-detail-note">
+      <TkText tone="muted" size="supporting">
         {t("ecommerce.affiliateAnalytics.details.exportTooLarge", {
           max: number.format(AFFILIATE_DETAIL_EXPORT_MAX_ROWS),
         })}
-      </span>
-    </div>
+      </TkText>
+    </TkCluster>
   );
 }
 

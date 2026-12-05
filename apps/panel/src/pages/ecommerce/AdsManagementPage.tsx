@@ -5,8 +5,13 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import {
   TkConfirmDialog as ConfirmDialog,
+  TkAlert,
   TkButton,
+  TkCluster,
+  TkLoadingState,
   TkModal as Modal,
+  TkModalBody,
+  TkModalFooter,
   TkPageFrame,
   TkPageHeader,
 } from "../../components/design-system/index.js";
@@ -15,7 +20,6 @@ import {
   AdsIcon,
   CheckIcon,
   CopyIcon,
-  InfoIcon,
   RefreshIcon,
 } from "../../components/icons.js";
 import { usePlanFeature } from "../../components/billing/usePlanAccess.js";
@@ -338,8 +342,10 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
         onClose={cleanupOAuthWait}
         title={t("adsManagement.oauthModalTitle")}
         preventBackdropClose={oauthWaiting}
+        size="md"
+        padding="none"
       >
-        <div className="oauth-flow">
+        <TkModalBody className="oauth-flow">
           <div className="oauth-flow-step">
             <span className="oauth-flow-step-num">1</span>
             <span className="oauth-flow-step-text">{t("adsManagement.openAuthLink")}</span>
@@ -347,31 +353,28 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
           <div className="auth-link-box">
             <div className="auth-link-url-row">
               <div className="auth-link-url">{oauthAuthUrl}</div>
-              <button
-                className={`auth-link-copy-btn${linkCopied ? " auth-link-copy-btn-success" : ""}`}
-                onClick={handleCopyAuthUrl}
-              >
-                {linkCopied ? <CheckIcon /> : <CopyIcon />}
-                {linkCopied ? t("common.copied") : t("common.copy")}
-              </button>
+              <TkCluster justify="end">
+                <TkButton
+                  variant="ghost"
+                  size="sm"
+                  leadingIcon={linkCopied ? <CheckIcon /> : <CopyIcon />}
+                  onClick={handleCopyAuthUrl}
+                >
+                  {linkCopied ? t("common.copied") : t("common.copy")}
+                </TkButton>
+              </TkCluster>
             </div>
           </div>
-          <div className="auth-link-hint">
-            <InfoIcon />
-            <span>{t("adsManagement.oauthHint")}</span>
-          </div>
+          <TkAlert tone="info">{t("adsManagement.oauthHint")}</TkAlert>
           <div className="oauth-flow-step">
             <span className="oauth-flow-step-num">2</span>
             <span className="oauth-flow-step-text">{t("adsManagement.waitingAuth")}</span>
           </div>
-          <div className="oauth-waiting-indicator">
-            <span className="oauth-waiting-spinner" />
-            <span className="oauth-waiting-text">{t("adsManagement.waitingAuth")}</span>
-          </div>
-          <div className="oauth-flow-actions">
-            <TkButton onClick={cleanupOAuthWait}>{t("common.cancel")}</TkButton>
-          </div>
-        </div>
+          <TkLoadingState size="inline" label={t("adsManagement.waitingAuth")} />
+        </TkModalBody>
+        <TkModalFooter
+          cancel={<TkButton onClick={cleanupOAuthWait}>{t("common.cancel")}</TkButton>}
+        />
       </Modal>
 
       <ConfirmDialog

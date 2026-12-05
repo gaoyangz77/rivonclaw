@@ -7,7 +7,13 @@ import {
   TkBadge,
   TkButton,
   TkConfirmDialog,
+  TkLoadingState,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
+  TkModalHeader,
+  TkText,
+  TkTextArea,
 } from "../../../../components/design-system/index.js";
 import { useEntityStore } from "../../../../store/EntityStoreProvider.js";
 import { PlanRefusalAlert, isPlanRefusal } from "../../../../components/billing/PlanNotices.js";
@@ -125,8 +131,11 @@ export const BadReviewBulkFollowUpModal = observer(function BadReviewBulkFollowU
       title={t(`${PREFIX}.title`)}
       closeLabel={t("common.close")}
       size="lg"
+      padding="none"
+      hideHeader
     >
-      <div className="bad-review-import">
+      <TkModalHeader title={t(`${PREFIX}.title`)} />
+      <TkModalBody scroll className="bad-review-import">
         {isPlanRefusal(error) ? (
           <PlanRefusalAlert error={error} />
         ) : error ? (
@@ -134,22 +143,22 @@ export const BadReviewBulkFollowUpModal = observer(function BadReviewBulkFollowU
             {errorText(error)}
           </TkAlert>
         ) : null}
-        {!preview && !error ? <p className="bad-review-muted">{t("common.loading")}</p> : null}
+        {!preview && !error ? <TkLoadingState size="inline" label={t("common.loading")} /> : null}
 
         {preview && !batch ? (
           <>
             {buyers === 0 ? (
               <TkAlert tone="info">{t(`${PREFIX}.none`)}</TkAlert>
             ) : (
-              <p>{t(`${PREFIX}.summary`, { buyers, reviews: preview.reviews })}</p>
+              <TkText as="p">{t(`${PREFIX}.summary`, { buyers, reviews: preview.reviews })}</TkText>
             )}
             {preview.skippedUnavailable + preview.skippedNoBuyer + preview.skippedNotManual > 0 ? (
-              <p className="bad-review-muted">
+              <TkText as="p" tone="muted">
                 {t(`${PREFIX}.skipped`, {
                   count:
                     preview.skippedUnavailable + preview.skippedNoBuyer + preview.skippedNotManual,
                 })}
-              </p>
+              </TkText>
             ) : null}
             <div className="bad-review-import-summary">
               {preview.languages.map((entry) => (
@@ -166,67 +175,40 @@ export const BadReviewBulkFollowUpModal = observer(function BadReviewBulkFollowU
 
         {preview && !batch && buyers > 0 ? (
           <>
-            <label className="bad-review-bulk-field">
-              <span className="form-label-block">{t(`${PREFIX}.messageLabel`)}</span>
-              <textarea
-                className="form-input"
-                rows={4}
-                maxLength={MAX_MESSAGE_LENGTH}
-                value={message}
-                disabled={working}
-                onChange={(event) => {
-                  setMessage(event.target.value);
-                  // Translations of the old text must not go out with the new one.
-                  setTranslations([]);
-                }}
-              />
-            </label>
-            <span className="form-hint">{t(`${PREFIX}.messageHint`)}</span>
+            <TkTextArea
+              rows={4}
+              label={t(`${PREFIX}.messageLabel`)}
+              hint={t(`${PREFIX}.messageHint`)}
+              maxLength={MAX_MESSAGE_LENGTH}
+              value={message}
+              disabled={working}
+              onChange={(event) => {
+                setMessage(event.target.value);
+                // Translations of the old text must not go out with the new one.
+                setTranslations([]);
+              }}
+            />
             {translations.map((entry) => (
-              <label key={entry.language} className="bad-review-bulk-field">
-                <span className="form-label-block">{languageName(entry.language)}</span>
-                <textarea
-                  className="form-input"
-                  rows={3}
-                  maxLength={MAX_MESSAGE_LENGTH}
-                  value={entry.text}
-                  disabled={working}
-                  onChange={(event) =>
-                    setTranslations((current) =>
-                      current.map((candidate) =>
-                        candidate.language === entry.language
-                          ? { ...candidate, text: event.target.value }
-                          : candidate,
-                      ),
-                    )
-                  }
-                />
-              </label>
+              <TkTextArea
+                key={entry.language}
+                size="sm"
+                rows={3}
+                label={languageName(entry.language)}
+                maxLength={MAX_MESSAGE_LENGTH}
+                value={entry.text}
+                disabled={working}
+                onChange={(event) =>
+                  setTranslations((current) =>
+                    current.map((candidate) =>
+                      candidate.language === entry.language
+                        ? { ...candidate, text: event.target.value }
+                        : candidate,
+                    ),
+                  )
+                }
+              />
             ))}
             <TkAlert tone="warning">{t(`${PREFIX}.warning`)}</TkAlert>
-            <div className="bad-review-bulk-actions">
-              {translations.length > 0 ? (
-                <TkButton
-                  variant="primary"
-                  disabled={!translationsReady}
-                  loading={working}
-                  onClick={() => setConfirming(true)}
-                >
-                  {t(`${PREFIX}.send`, { count: buyers })}
-                </TkButton>
-              ) : (
-                <TkButton
-                  variant="primary"
-                  disabled={!message.trim()}
-                  loading={working}
-                  onClick={() => {
-                    translateAndSend().catch(() => {});
-                  }}
-                >
-                  {t(`${PREFIX}.translateAndSend`)}
-                </TkButton>
-              )}
-            </div>
           </>
         ) : null}
 
@@ -244,13 +226,40 @@ export const BadReviewBulkFollowUpModal = observer(function BadReviewBulkFollowU
               <TkBadge tone="neutral">{t(`${PREFIX}.skippedCount`, { count: batch.skipped })}</TkBadge>
             </div>
             {batch.problems.map((entry) => (
-              <p key={entry.problem} className="bad-review-muted">
+              <TkText as="p" tone="muted" key={entry.problem}>
                 {t(`${PREFIX}.problem.${entry.problem}`, { count: entry.buyers })}
-              </p>
+              </TkText>
             ))}
           </>
         ) : null}
-      </div>
+      </TkModalBody>
+      {preview && !batch && buyers > 0 ? (
+        <TkModalFooter
+          primary={
+            translations.length > 0 ? (
+              <TkButton
+                variant="primary"
+                disabled={!translationsReady}
+                loading={working}
+                onClick={() => setConfirming(true)}
+              >
+                {t(`${PREFIX}.send`, { count: buyers })}
+              </TkButton>
+            ) : (
+              <TkButton
+                variant="primary"
+                disabled={!message.trim()}
+                loading={working}
+                onClick={() => {
+                  translateAndSend().catch(() => {});
+                }}
+              >
+                {t(`${PREFIX}.translateAndSend`)}
+              </TkButton>
+            )
+          }
+        />
+      ) : null}
       <TkConfirmDialog
         isOpen={confirming}
         title={t(`${PREFIX}.confirmTitle`)}

@@ -91,7 +91,7 @@ describe("Affiliate UI primitives", () => {
   it("isolates shared detail-modal content clicks from the backdrop", () => {
     const onClose = vi.fn();
     render(
-      <AffiliateDetailModal ariaLabel="Creator detail" onClose={onClose}>
+      <AffiliateDetailModal size="xl" ariaLabel="Creator detail" onClose={onClose}>
         <button type="button">Inspect</button>
       </AffiliateDetailModal>,
     );

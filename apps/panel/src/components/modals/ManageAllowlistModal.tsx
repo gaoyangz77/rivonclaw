@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { TkModal as Modal, TkModalBody, TkModalFooter } from "../design-system/Overlays.js";
+import { TkModal as Modal, TkModalBody } from "../design-system/Overlays.js";
 import { TkButton, TkConfirmDialog as ConfirmDialog } from "../design-system/index.js";
 import { TkAlert, TkEmptyState, TkLoadingState, TkTableFrame } from "../design-system/index.js";
 import {
@@ -224,13 +224,6 @@ export function ManageAllowlistModal({
           </div>
         )}
       </TkModalBody>
-      <TkModalFooter
-        cancel={
-          <TkButton variant="secondary" onClick={onClose}>
-            {t("common.close")}
-          </TkButton>
-        }
-      />
 
       {/* Remove Confirm Dialog */}
       <ConfirmDialog

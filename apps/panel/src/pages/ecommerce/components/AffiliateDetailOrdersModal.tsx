@@ -6,9 +6,11 @@ import {
   TkEmptyState,
   TkLoadingState,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
+  TkModalHeader,
   TkTableFrame,
 } from "../../../components/design-system/index.js";
-import { isAffiliateDetailNumberField } from "../affiliate-detail-export.js";
 import {
   AFFILIATE_ORDER_COLUMNS,
   affiliateDetailCell,
@@ -20,6 +22,7 @@ import {
   useAffiliateDetailPages,
 } from "../hooks/useAffiliateDetailPages.js";
 import { useAffiliateDetailExport } from "../hooks/useAffiliateDetailExport.js";
+import { affiliateDetailCellClass } from "./AffiliateDetailCells.js";
 import { AffiliateDetailPager, revealTableStart } from "./AffiliateDetailPager.js";
 import {
   AffiliateDetailExportAlert,
@@ -61,39 +64,64 @@ export function AffiliateDetailOrdersModal({
     if (await orders.goTo(pageIndex)) revealTableStart(tableRef.current);
   };
 
+  const exportControl =
+    orders.input && orders.totalRows ? (
+      <AffiliateDetailExportControl
+        totalRows={orders.totalRows}
+        exporter={exporter}
+        onStart={() => {
+          if (!orders.input) return;
+          void exporter.start({
+            input: orders.input,
+            columns: AFFILIATE_ORDER_COLUMNS,
+            sheetName: "Post-application orders",
+            filename: `affiliate-sample-orders-${applicationId}-${new Date().toISOString().slice(0, 10)}.xlsx`,
+            label,
+            displayText: (key, value) => cell({ [key]: value }, key),
+          });
+        }}
+      />
+    ) : null;
+
   return (
     <TkModal
       isOpen
       onClose={onClose}
       title={t("ecommerce.affiliateAnalytics.details.ordersAndVideos")}
       size="2xl"
+      padding="none"
+      hideHeader
       className="affiliate-detail-order-modal"
       closeLabel={t("common.close")}
     >
-      <div className="affiliate-detail-order-body">
-        <p className="affiliate-detail-order-context">
-          {t("ecommerce.affiliateAnalytics.details.applicationId")}: {applicationId}
-        </p>
-        <p className="affiliate-detail-note">{t("ecommerce.affiliateAnalytics.details.orderNote")}</p>
-        {orders.error && (
-          <TkAlert tone="danger" title={t("ecommerce.affiliateAnalytics.sectionErrorTitle")}>
-            {orders.error}
-          </TkAlert>
-        )}
-        <AffiliateDetailExportAlert error={exporter.error} />
-        {!orders.rows.length ? (
-          orders.loading ? (
-            <TkLoadingState size="inline" label={t("ecommerce.affiliateAnalytics.loading")} />
-          ) : orders.error ? null : (
-            <TkEmptyState
-              title={t("ecommerce.affiliateAnalytics.details.noPostApplicationOrders")}
-            />
-          )
-        ) : (
-          <>
+      <TkModalHeader
+        title={t("ecommerce.affiliateAnalytics.details.ordersAndVideos")}
+        description={t("ecommerce.affiliateAnalytics.details.orderNote")}
+        meta={
+          <span>
+            {t("ecommerce.affiliateAnalytics.details.applicationId")}: {applicationId}
+          </span>
+        }
+      />
+      <TkModalBody scroll>
+        <div className="affiliate-detail-order-body">
+          {orders.error && (
+            <TkAlert tone="danger" title={t("ecommerce.affiliateAnalytics.sectionErrorTitle")}>
+              {orders.error}
+            </TkAlert>
+          )}
+          <AffiliateDetailExportAlert error={exporter.error} />
+          {!orders.rows.length ? (
+            orders.loading ? (
+              <TkLoadingState size="inline" label={t("ecommerce.affiliateAnalytics.loading")} />
+            ) : orders.error ? null : (
+              <TkEmptyState
+                title={t("ecommerce.affiliateAnalytics.details.noPostApplicationOrders")}
+              />
+            )
+          ) : (
             <TkTableFrame
               ref={tableRef}
-              variant="embedded"
               className="affiliate-detail-table"
               aria-busy={orders.loading || undefined}
             >
@@ -101,10 +129,7 @@ export function AffiliateDetailOrdersModal({
                 <thead>
                   <tr>
                     {AFFILIATE_ORDER_COLUMNS.map((key) => (
-                      <th
-                        key={key}
-                        className={isAffiliateDetailNumberField(key) ? "affiliate-detail-num" : undefined}
-                      >
+                      <th key={key} className={affiliateDetailCellClass(key)}>
                         {label(key)}
                       </th>
                     ))}
@@ -114,10 +139,7 @@ export function AffiliateDetailOrdersModal({
                   {orders.rows.map((row, index) => (
                     <tr key={`${String(row.ORDER_ID)}:${String(row.CONTENT_ID)}:${index}`}>
                       {AFFILIATE_ORDER_COLUMNS.map((key) => (
-                        <td
-                          key={key}
-                          className={isAffiliateDetailNumberField(key) ? "affiliate-detail-num" : undefined}
-                        >
+                        <td key={key} className={affiliateDetailCellClass(key)}>
                           {cell(row, key)}
                         </td>
                       ))}
@@ -126,37 +148,25 @@ export function AffiliateDetailOrdersModal({
                 </tbody>
               </table>
             </TkTableFrame>
-            <div className="affiliate-detail-order-footer">
-              {orders.totalRows !== null && (
-                <AffiliateDetailPager
-                  pageIndex={orders.pageIndex}
-                  pageSize={AFFILIATE_DETAIL_PAGE_SIZE}
-                  totalRows={orders.totalRows}
-                  loading={orders.loading}
-                  onPageChange={(pageIndex) => void goTo(pageIndex)}
-                />
-              )}
-              {orders.input && orders.totalRows ? (
-                <AffiliateDetailExportControl
-                  totalRows={orders.totalRows}
-                  exporter={exporter}
-                  onStart={() => {
-                    if (!orders.input) return;
-                    void exporter.start({
-                      input: orders.input,
-                      columns: AFFILIATE_ORDER_COLUMNS,
-                      sheetName: "Post-application orders",
-                      filename: `affiliate-sample-orders-${applicationId}-${new Date().toISOString().slice(0, 10)}.xlsx`,
-                      label,
-                      displayText: (key, value) => cell({ [key]: value }, key),
-                    });
-                  }}
-                />
-              ) : null}
-            </div>
-          </>
-        )}
-      </div>
+          )}
+        </div>
+      </TkModalBody>
+      {orders.rows.length > 0 && (
+        <TkModalFooter
+          start={
+            orders.totalRows !== null ? (
+              <AffiliateDetailPager
+                pageIndex={orders.pageIndex}
+                pageSize={AFFILIATE_DETAIL_PAGE_SIZE}
+                totalRows={orders.totalRows}
+                loading={orders.loading}
+                onPageChange={(pageIndex) => void goTo(pageIndex)}
+              />
+            ) : undefined
+          }
+          actions={exportControl}
+        />
+      )}
     </TkModal>
   );
 }

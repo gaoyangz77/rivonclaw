@@ -150,9 +150,6 @@
 /* ---- Campaign detail: collapsed toggle beside "View first message", expanded panel ---- */
 
 /* Both detail toggles sit right-aligned; only the first one takes the free space. */
-.affiliate-campaign-template-toggle + .affiliate-guidance-toggle {
-  margin-left: 0;
-}
 
 .affiliate-guidance-toggle-counts {
   display: inline-flex;

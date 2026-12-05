@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next";
 import {
   TkButton,
+  TkChoiceSelect,
   TkModal as Modal,
   TkModalBody,
   TkModalFooter,
+  TkModalHeader,
 } from "../../../components/design-system/index.js";
-import { Select } from "../../../components/inputs/Select.js";
 import type { Surface } from "../account-types.js";
 
 interface SurfacePresetModalProps {
@@ -32,21 +33,27 @@ export function SurfacePresetModal({
   const { t } = useTranslation();
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={t("surfaces.createFromPreset")} padding="none">
-      <TkModalBody className="modal-form-col">
-        <div>
-          <label className="form-label-block">{t("surfaces.presetLabel")}</label>
-          <Select
-            value={selectedPresetId}
-            onChange={onSelectedPresetIdChange}
-            placeholder={t("surfaces.selectPreset")}
-            className="input-full"
-            options={surfaces.map((s) => ({
-              value: s.id,
-              label: resolveSystemName(s.name, !s.userId),
-            }))}
-          />
-        </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={t("surfaces.createFromPreset")}
+      hideHeader
+      padding="none"
+      size="md"
+    >
+      <TkModalHeader title={t("surfaces.createFromPreset")} />
+      <TkModalBody>
+        <TkChoiceSelect
+          width="md"
+          label={t("surfaces.presetLabel")}
+          value={selectedPresetId}
+          onChange={onSelectedPresetIdChange}
+          placeholder={t("surfaces.selectPreset")}
+          options={surfaces.map((s) => ({
+            value: s.id,
+            label: resolveSystemName(s.name, !s.userId),
+          }))}
+        />
       </TkModalBody>
 
       <TkModalFooter
@@ -59,9 +66,10 @@ export function SurfacePresetModal({
           <TkButton
             variant="primary"
             onClick={onCreateFromPreset}
-            disabled={!selectedPresetId || savingSurface}
+            disabled={!selectedPresetId}
+            loading={savingSurface}
           >
-            {savingSurface ? t("common.loading") : t("common.add")}
+            {t("common.add")}
           </TkButton>
         }
       />

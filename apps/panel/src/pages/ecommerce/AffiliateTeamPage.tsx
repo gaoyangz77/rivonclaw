@@ -1,7 +1,7 @@
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { ModuleIcon, RefreshIcon, UserIcon, UserPlusIcon } from "../../components/icons.js";
-import { TkButton, TkTabs } from "../../components/design-system/index.js";
+import { TkButton, TkStack, TkTabs } from "../../components/design-system/index.js";
 import { useWorkspaceViewParam } from "../../lib/workspace-tab-context.js";
 import { AffiliateDeveloperDialogs } from "./components/AffiliateDeveloperDialogs.js";
 import { AffiliateDeveloperDetailModal } from "./components/AffiliateDeveloperDetailModal.js";
@@ -30,13 +30,12 @@ export const AffiliateTeamPage = observer(function AffiliateTeamPage() {
   return (
     <AffiliatePageFrame className="affiliate-team-page">
       <AffiliatePageHeader
-        className="affiliate-team-header"
         data-tutorial-id="affiliate-team-header"
         eyebrow={t("ecommerce.affiliateTeam.eyebrow")}
         title={t("ecommerce.affiliateTeam.title")}
         subtitle={t("ecommerce.affiliateTeam.subtitle")}
         actions={
-          <div className="affiliate-team-header-actions">
+          <>
             <TkButton
               variant="secondary"
               leadingIcon={<RefreshIcon />}
@@ -64,7 +63,7 @@ export const AffiliateTeamPage = observer(function AffiliateTeamPage() {
                 {t("ecommerce.affiliateTeam.addDeveloper")}
               </TkButton>
             )}
-          </div>
+          </>
         }
       />
 
@@ -100,9 +99,8 @@ export const AffiliateTeamPage = observer(function AffiliateTeamPage() {
         data-tutorial-id="affiliate-team-tabs"
       />
 
-      <div
+      <TkStack
         id="affiliate-team-panel-bd"
-        className="affiliate-team-page-tab-panel"
         role="tabpanel"
         aria-labelledby="affiliate-team-tab-bd"
         hidden={pageTab !== "bd"}
@@ -113,11 +111,10 @@ export const AffiliateTeamPage = observer(function AffiliateTeamPage() {
           protectedCreatorCount={protectedCreatorCount}
           appliedProtectionCount={appliedProtectionCount}
         />
-      </div>
+      </TkStack>
 
-      <div
+      <TkStack
         id="affiliate-team-panel-structure"
-        className="affiliate-team-page-tab-panel is-structure"
         role="tabpanel"
         aria-labelledby="affiliate-team-tab-structure"
         data-tutorial-id="affiliate-team-structure"
@@ -125,7 +122,7 @@ export const AffiliateTeamPage = observer(function AffiliateTeamPage() {
       >
         {/* Mounted only while open: the structure is an admin-only read nobody else needs. */}
         {pageTab === "structure" && <AffiliateTeamStructurePanel />}
-      </div>
+      </TkStack>
 
       <AffiliateDeveloperDetailModal detail={roster.detail} />
       <AffiliateDeveloperDialogs

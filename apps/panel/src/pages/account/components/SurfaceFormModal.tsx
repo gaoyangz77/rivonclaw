@@ -1,9 +1,14 @@
 import { useTranslation } from "react-i18next";
 import {
+  TkAlert,
   TkButton,
+  TkField,
+  TkFormGroup,
+  TkFormStack,
   TkModal as Modal,
   TkModalBody,
   TkModalFooter,
+  TkModalHeader,
 } from "../../../components/design-system/index.js";
 import { ToolMultiSelect } from "../../../components/inputs/ToolMultiSelect.js";
 import type { RunProfile } from "../account-types.js";
@@ -39,59 +44,51 @@ export function SurfaceFormModal({
 }: SurfaceFormModalProps) {
   const { t } = useTranslation();
 
+  const title = editingSurfaceId ? t("surfaces.editSurface") : t("surfaces.createSurface");
+  const affectedProfiles = editingSurfaceId
+    ? profiles
+        .filter((p) => p.surfaceId === editingSurfaceId)
+        .filter((p) =>
+          p.selectedToolIds.some((tid) => surfaceToolIds.size > 0 && !surfaceToolIds.has(tid)),
+        )
+    : [];
+
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={editingSurfaceId ? t("surfaces.editSurface") : t("surfaces.createSurface")}
-      padding="none"
-    >
-      <TkModalBody className="modal-form-col">
-        <div>
-          <label className="form-label-block">{t("surfaces.name")}</label>
-          <input
-            type="text"
+    <Modal isOpen={isOpen} onClose={onClose} title={title} hideHeader padding="none" size="lg">
+      <TkModalHeader title={title} />
+      <TkModalBody scroll>
+        <TkFormStack>
+          <TkField
+            width="md"
+            label={t("surfaces.name")}
             value={surfaceName}
             onChange={(e) => onNameChange(e.target.value)}
             placeholder={t("surfaces.namePlaceholder")}
-            className="input-full"
           />
-        </div>
-        <div>
-          <label className="form-label-block">{t("surfaces.descriptionLabel")}</label>
-          <input
-            type="text"
+          <TkField
+            width="lg"
+            label={t("surfaces.descriptionLabel")}
             value={surfaceDescription}
             onChange={(e) => onDescriptionChange(e.target.value)}
             placeholder={t("surfaces.descriptionPlaceholder")}
-            className="input-full"
           />
-        </div>
-        <div>
-          <label className="form-label-block">{t("surfaces.allowedToolIds")}</label>
-          <div className="form-hint">{t("surfaces.allowedToolIdsHint")}</div>
-          <ToolMultiSelect selected={surfaceToolIds} onChange={onToolIdsChange} />
-        </div>
-
-        {editingSurfaceId &&
-          (() => {
-            const currentAllowed = surfaceToolIds;
-            const childProfiles = profiles.filter((p) => p.surfaceId === editingSurfaceId);
-            const affectedProfiles = childProfiles.filter((p) =>
-              p.selectedToolIds.some((tid) => currentAllowed.size > 0 && !currentAllowed.has(tid)),
-            );
-            if (affectedProfiles.length === 0) return null;
-            return (
-              <div className="form-warning">
-                {t("surfaces.surfaceNarrowWarning", { count: affectedProfiles.length })}
-                <ul className="form-warning-list">
-                  {affectedProfiles.map((p) => (
-                    <li key={p.id}>{p.name}</li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })()}
+          <TkFormGroup
+            title={t("surfaces.allowedToolIds")}
+            description={t("surfaces.allowedToolIdsHint")}
+          >
+            <ToolMultiSelect selected={surfaceToolIds} onChange={onToolIdsChange} />
+          </TkFormGroup>
+          {affectedProfiles.length > 0 && (
+            <TkAlert tone="warning">
+              {t("surfaces.surfaceNarrowWarning", { count: affectedProfiles.length })}
+              <ul>
+                {affectedProfiles.map((p) => (
+                  <li key={p.id}>{p.name}</li>
+                ))}
+              </ul>
+            </TkAlert>
+          )}
+        </TkFormStack>
       </TkModalBody>
 
       <TkModalFooter
@@ -104,9 +101,10 @@ export function SurfaceFormModal({
           <TkButton
             variant="primary"
             onClick={onSave}
-            disabled={!surfaceName.trim() || savingSurface}
+            disabled={!surfaceName.trim()}
+            loading={savingSurface}
           >
-            {savingSurface ? t("common.loading") : t("common.save")}
+            {t("common.save")}
           </TkButton>
         }
       />

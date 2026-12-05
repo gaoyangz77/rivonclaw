@@ -144,14 +144,9 @@ export function FilePreviewModal({ file, onClose }: { file: { path: string; name
       </TkModalBody>
       {file && (
         <TkModalFooter
-          actions={
-            <TkButton variant="secondary" onClick={() => void controller.download(file.path, file.name)}>
-              {t("agentChat.file.download")}
-            </TkButton>
-          }
           primary={
-            <TkButton variant="primary" onClick={onClose}>
-              {t("agentChat.preview.close")}
+            <TkButton variant="primary" onClick={() => void controller.download(file.path, file.name)}>
+              {t("agentChat.file.download")}
             </TkButton>
           }
         />

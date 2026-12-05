@@ -302,7 +302,7 @@ describe("Customer Service rules page with an account setting", () => {
     await renderSection();
     const list = screen.getByText(/Shops with exceptions · 27/).closest("section")!;
     expect(within(list).getByText("1–20 of 27")).toBeTruthy();
-    fireEvent.click(within(list).getByRole("button", { name: "Next" }));
+    fireEvent.click(within(list).getByRole("button", { name: "Next page" }));
     expect(within(list).getByText("21–27 of 27")).toBeTruthy();
 
     fireEvent.change(within(list).getByRole("searchbox"), { target: { value: "x7" } });

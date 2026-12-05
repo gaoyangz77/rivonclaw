@@ -18,18 +18,6 @@
   text-overflow: ellipsis;
 }
 
-.bad-review-pagination-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.bad-review-muted {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
 .bad-review-status-cell {
   display: inline-flex;
   flex-direction: column;
@@ -48,40 +36,6 @@
   gap: var(--tk-v1-space-4);
 }
 
-.bad-review-detail h3 {
-  margin: 0 0 var(--tk-v1-space-2);
-}
-
-.bad-review-detail p {
-  margin: 0;
-  white-space: pre-wrap;
-}
-
-.bad-review-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--tk-v1-space-3);
-  margin: 0;
-}
-
-.bad-review-fact dt {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.bad-review-fact dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.bad-review-status-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--tk-v1-space-3);
-  margin-bottom: var(--tk-v1-space-3);
-}
-
 .bad-review-history {
   display: flex;
   flex-direction: column;
@@ -89,6 +43,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* A review and a note keep the buyer's line breaks. */
+.bad-review-content {
+  white-space: pre-wrap;
 }
 
 .bad-review-history li {
@@ -105,17 +64,6 @@
   display: flex;
   align-items: center;
   gap: var(--tk-v1-space-3);
-}
-
-.bad-review-bulk-actions {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.bad-review-bulk-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-1);
 }
 
 .bad-review-import-summary {

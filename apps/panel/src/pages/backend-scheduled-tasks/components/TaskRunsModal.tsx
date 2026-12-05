@@ -9,7 +9,9 @@ import {
   TkModal,
   TkModalBody,
   TkModalFooter,
+  TkModalHeader,
   TkTableFrame,
+  TkText,
 } from "../../../components/design-system/index.js";
 import { hostSupports } from "../../../host/index.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
@@ -46,10 +48,12 @@ export const TaskRunsModal = observer(function TaskRunsModal() {
       isOpen
       onClose={() => controller.closeHistory()}
       title={t(`${PREFIX}.history.title`, { name })}
+      hideHeader
       size="lg"
       padding="none"
     >
-      <TkModalBody>
+      <TkModalHeader title={t(`${PREFIX}.history.title`, { name })} />
+      <TkModalBody scroll>
         {failure && (
           <TkAlert tone="danger" title={t(`${PREFIX}.error.${failure.code}`)}>
             {failure.detail}
@@ -61,14 +65,16 @@ export const TaskRunsModal = observer(function TaskRunsModal() {
         ) : runs.length === 0 ? (
           <TkEmptyState title={t(`${PREFIX}.history.empty`)} />
         ) : (
-          <TkTableFrame compact className="table-scroll-wrap">
-            <table className="bst-table">
+          <TkTableFrame>
+            <table>
               <thead>
                 <tr>
                   <th>{t(`${PREFIX}.history.col.started`)}</th>
                   <th>{t(`${PREFIX}.history.col.trigger`)}</th>
-                  <th>{t(`${PREFIX}.history.col.status`)}</th>
-                  <th>{t(`${PREFIX}.history.col.duration`)}</th>
+                  <th className="tk-v1-table-cell-shrink">{t(`${PREFIX}.history.col.status`)}</th>
+                  <th className="tk-v1-table-cell-numeric">
+                    {t(`${PREFIX}.history.col.duration`)}
+                  </th>
                   <th>{t(`${PREFIX}.history.col.detail`)}</th>
                 </tr>
               </thead>
@@ -77,19 +83,21 @@ export const TaskRunsModal = observer(function TaskRunsModal() {
                   <tr key={run.id}>
                     <td>{formatLocalizedDateTime(run.startedAt, i18n.language)}</td>
                     <td>{t(`${PREFIX}.history.trigger.${run.trigger}`)}</td>
-                    <td>
+                    <td className="tk-v1-table-cell-shrink">
                       <TkBadge tone={runStatusTone(run.status)}>
                         {t(`${PREFIX}.status.${run.status}`)}
                       </TkBadge>
                     </td>
-                    <td>{formatRunDuration(run.durationMs)}</td>
+                    <td className="tk-v1-table-cell-numeric">
+                      {formatRunDuration(run.durationMs)}
+                    </td>
                     <td>
                       {run.detail ? (
-                        <span className="bst-run-detail" title={run.detail}>
+                        <span className="tk-v1-table-truncate" title={run.detail}>
                           {run.detail}
                         </span>
                       ) : (
-                        <span className="text-muted">{t(`${PREFIX}.history.noDetail`)}</span>
+                        <TkText tone="muted">{t(`${PREFIX}.history.noDetail`)}</TkText>
                       )}
                     </td>
                   </tr>
@@ -100,7 +108,7 @@ export const TaskRunsModal = observer(function TaskRunsModal() {
         )}
       </TkModalBody>
 
-      {(hasMore || canOpenChat) && (
+      {(hasMore || (sessionId && canOpenChat)) && (
         <TkModalFooter
           actions={
             <>

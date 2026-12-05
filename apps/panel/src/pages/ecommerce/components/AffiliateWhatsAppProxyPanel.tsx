@@ -3,7 +3,21 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { useToast } from "../../../components/Toast.js";
-import { TkButton, TkChoiceSelect, TkField } from "../../../components/design-system/index.js";
+import {
+  TkBadge,
+  TkButton,
+  TkChoiceSelect,
+  TkCluster,
+  TkEmptyState,
+  TkField,
+  TkFormStack,
+  TkPanel,
+  TkPanelBody,
+  TkPanelHeader,
+  TkTableFrame,
+  TkText,
+  type TkBadgeTone,
+} from "../../../components/design-system/index.js";
 import {
   CREATE_WHATSAPP_PROXY_MUTATION,
   UPDATE_WHATSAPP_PROXY_MUTATION,
@@ -143,156 +157,195 @@ export function AffiliateWhatsAppProxyPanel({ onBack }: { onBack?: () => void })
   }
 
   return (
-    <div className="affiliate-whatsapp-proxy-panel">
-      <div className="affiliate-whatsapp-proxy-head">
-        <div>
-          <strong>
-            {t("ecommerce.affiliateWorkspace.whatsapp.proxyPool", { defaultValue: "Proxy pool" })}
-          </strong>
-          <span>
-            {t("ecommerce.affiliateWorkspace.whatsapp.proxyPoolHint", {
-              defaultValue:
-                "Assign one stable egress proxy before scanning a seller WhatsApp account.",
-            })}
-          </span>
-        </div>
-        <div className="affiliate-whatsapp-proxy-head-actions">
-          {editingProxyId && (
-            <TkButton
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={resetProxyForm}
-              disabled={proxyBusy}
-            >
-              {t("common.cancel", { defaultValue: "Cancel" })}
-            </TkButton>
-          )}
-          {onBack && (
-            <TkButton type="button" variant="secondary" size="sm" onClick={onBack}>
-              {t("common.back", { defaultValue: "Back" })}
-            </TkButton>
-          )}
-        </div>
-      </div>
-      <div className="affiliate-whatsapp-proxy-form">
-        <TkChoiceSelect
-          label={t("ecommerce.affiliateWorkspace.whatsapp.protocol", { defaultValue: "Protocol" })}
-          value={proxyForm.protocol}
-          onChange={(value) =>
-            setProxyForm((prev) => ({ ...prev, protocol: value as GQL.ProxyProtocol }))
+    <TkFormStack>
+      <TkPanel padding="none" clip>
+        <TkPanelHeader
+          title={t("ecommerce.affiliateWorkspace.whatsapp.proxyPool", { defaultValue: "Proxy pool" })}
+          description={t("ecommerce.affiliateWorkspace.whatsapp.proxyPoolHint", {
+            defaultValue: "Assign one stable egress proxy before scanning a seller WhatsApp account.",
+          })}
+          actions={
+            <TkCluster gap="sm">
+              {editingProxyId && (
+                <TkButton
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={resetProxyForm}
+                  disabled={proxyBusy}
+                >
+                  {t("common.cancel", { defaultValue: "Cancel" })}
+                </TkButton>
+              )}
+              {onBack && (
+                <TkButton type="button" variant="secondary" size="sm" onClick={onBack}>
+                  {t("common.back", { defaultValue: "Back" })}
+                </TkButton>
+              )}
+            </TkCluster>
           }
-          options={[
-            { value: GQL.ProxyProtocol.Socks5, label: "SOCKS5" },
-            { value: GQL.ProxyProtocol.Http, label: "HTTP" },
-          ]}
-          disabled={proxyBusy}
         />
-        <TkField
-          label={t("ecommerce.affiliateWorkspace.whatsapp.host", { defaultValue: "Host" })}
-          value={proxyForm.host}
-          onChange={(event) => setProxyForm((prev) => ({ ...prev, host: event.target.value }))}
-          placeholder="proxy.example.com"
-          disabled={proxyBusy}
-        />
-        <TkField
-          label={t("ecommerce.affiliateWorkspace.whatsapp.port", { defaultValue: "Port" })}
-          value={proxyForm.port}
-          onChange={(event) => setProxyForm((prev) => ({ ...prev, port: event.target.value }))}
-          placeholder="1080"
-          inputMode="numeric"
-          disabled={proxyBusy}
-        />
-        <TkField
-          label={t("ecommerce.affiliateWorkspace.whatsapp.region", { defaultValue: "Region" })}
-          value={proxyForm.region}
-          onChange={(event) => setProxyForm((prev) => ({ ...prev, region: event.target.value }))}
-          placeholder="US"
-          disabled={proxyBusy}
-        />
-        <TkField
-          label={t("ecommerce.affiliateWorkspace.whatsapp.username", { defaultValue: "Username" })}
-          value={proxyForm.username}
-          onChange={(event) =>
-            setProxyForm((prev) => ({ ...prev, username: event.target.value }))
-          }
-          disabled={proxyBusy}
-        />
-        <TkField
-          label={t("ecommerce.affiliateWorkspace.whatsapp.password", { defaultValue: "Password" })}
-          value={proxyForm.password}
-          onChange={(event) =>
-            setProxyForm((prev) => ({ ...prev, password: event.target.value }))
-          }
-          placeholder={
-            editingProxyId
-              ? t("ecommerce.affiliateWorkspace.whatsapp.passwordKeep", {
-                  defaultValue: "Leave blank to keep",
-                })
-              : ""
-          }
-          type="password"
-          disabled={proxyBusy}
-        />
-        <TkButton
-          type="button"
-          variant="secondary"
-          onClick={handleSaveProxy}
-          disabled={proxyBusy}
-        >
-          {proxyBusy
-            ? t("common.loading")
-            : editingProxyId
-              ? t("common.save", { defaultValue: "Save" })
-              : t("ecommerce.affiliateWorkspace.whatsapp.addProxy", { defaultValue: "Add proxy" })}
-        </TkButton>
-      </div>
-      <div className="affiliate-whatsapp-proxy-list">
-        {proxies.length === 0 && (
-          <div className="affiliate-policy-option-empty">
-            {t("ecommerce.affiliateWorkspace.whatsapp.noProxies", {
-              defaultValue: "No proxy configured yet.",
-            })}
-          </div>
-        )}
-        {proxies.map((proxy) => (
-          <div className="affiliate-whatsapp-proxy-row" key={proxy.id}>
-            <div>
-              <span
-                className={`affiliate-whatsapp-status affiliate-whatsapp-status-${proxy.status.toLowerCase()}`}
-              >
-                {proxyStatusLabel(t, proxy.status)}
-              </span>
-              <strong>{proxyDisplayLabel(proxy)}</strong>
-              {proxy.lastError && <em>{proxy.lastError}</em>}
+        <TkPanelBody>
+          <TkFormStack>
+            <div className="tk-v1-form-action-row">
+              <TkChoiceSelect
+                label={t("ecommerce.affiliateWorkspace.whatsapp.protocol", {
+                  defaultValue: "Protocol",
+                })}
+                value={proxyForm.protocol}
+                onChange={(value) =>
+                  setProxyForm((prev) => ({ ...prev, protocol: value as GQL.ProxyProtocol }))
+                }
+                options={[
+                  { value: GQL.ProxyProtocol.Socks5, label: "SOCKS5" },
+                  { value: GQL.ProxyProtocol.Http, label: "HTTP" },
+                ]}
+                disabled={proxyBusy}
+                width="md"
+              />
+              <TkField
+                label={t("ecommerce.affiliateWorkspace.whatsapp.host", { defaultValue: "Host" })}
+                value={proxyForm.host}
+                onChange={(event) => setProxyForm((prev) => ({ ...prev, host: event.target.value }))}
+                placeholder="proxy.example.com"
+                disabled={proxyBusy}
+                width="lg"
+              />
+              <TkField
+                label={t("ecommerce.affiliateWorkspace.whatsapp.port", { defaultValue: "Port" })}
+                value={proxyForm.port}
+                onChange={(event) => setProxyForm((prev) => ({ ...prev, port: event.target.value }))}
+                placeholder="1080"
+                inputMode="numeric"
+                disabled={proxyBusy}
+                width="xs"
+              />
+              <TkField
+                label={t("ecommerce.affiliateWorkspace.whatsapp.region", { defaultValue: "Region" })}
+                value={proxyForm.region}
+                onChange={(event) =>
+                  setProxyForm((prev) => ({ ...prev, region: event.target.value }))
+                }
+                placeholder="US"
+                disabled={proxyBusy}
+                width="xs"
+              />
             </div>
-            <div className="affiliate-whatsapp-account-actions">
+            <div className="tk-v1-form-action-row">
+              <TkField
+                label={t("ecommerce.affiliateWorkspace.whatsapp.username", {
+                  defaultValue: "Username",
+                })}
+                value={proxyForm.username}
+                onChange={(event) =>
+                  setProxyForm((prev) => ({ ...prev, username: event.target.value }))
+                }
+                disabled={proxyBusy}
+                width="md"
+              />
+              <TkField
+                label={t("ecommerce.affiliateWorkspace.whatsapp.password", {
+                  defaultValue: "Password",
+                })}
+                value={proxyForm.password}
+                onChange={(event) =>
+                  setProxyForm((prev) => ({ ...prev, password: event.target.value }))
+                }
+                placeholder={
+                  editingProxyId
+                    ? t("ecommerce.affiliateWorkspace.whatsapp.passwordKeep", {
+                        defaultValue: "Leave blank to keep",
+                      })
+                    : ""
+                }
+                type="password"
+                disabled={proxyBusy}
+                width="md"
+              />
               <TkButton
                 type="button"
                 variant="secondary"
-                size="sm"
-                onClick={() => handleEditProxy(proxy)}
+                onClick={handleSaveProxy}
                 disabled={proxyBusy}
               >
-                {t("common.edit", { defaultValue: "Edit" })}
-              </TkButton>
-              <TkButton
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => handleToggleProxy(proxy)}
-                disabled={proxyBusy}
-              >
-                {proxy.status === GQL.ProxyStatus.Active
-                  ? t("common.disable", { defaultValue: "Disable" })
-                  : t("common.enable", { defaultValue: "Enable" })}
+                {proxyBusy
+                  ? t("common.loading")
+                  : editingProxyId
+                    ? t("common.save", { defaultValue: "Save" })
+                    : t("ecommerce.affiliateWorkspace.whatsapp.addProxy", {
+                        defaultValue: "Add proxy",
+                      })}
               </TkButton>
             </div>
-          </div>
-        ))}
-      </div>
-    </div>
+          </TkFormStack>
+        </TkPanelBody>
+      </TkPanel>
+      {proxies.length === 0 ? (
+        <TkEmptyState
+          title={t("ecommerce.affiliateWorkspace.whatsapp.noProxies", {
+            defaultValue: "No proxy configured yet.",
+          })}
+        />
+      ) : (
+        <TkPanel padding="none" clip>
+          <TkTableFrame variant="embedded">
+            <table>
+              <tbody>
+                {proxies.map((proxy) => (
+                  <tr key={proxy.id}>
+                    <td className="tk-v1-table-cell-shrink">
+                      <TkBadge tone={proxyStatusTone(proxy.status)}>
+                        {proxyStatusLabel(t, proxy.status)}
+                      </TkBadge>
+                    </td>
+                    <td>
+                      <strong>{proxyDisplayLabel(proxy)}</strong>
+                      {proxy.lastError && (
+                        <>
+                          <br />
+                          <TkText tone="muted" size="supporting">
+                            {proxy.lastError}
+                          </TkText>
+                        </>
+                      )}
+                    </td>
+                    <td className="tk-v1-table-cell-end">
+                      <TkCluster gap="sm" justify="end">
+                        <TkButton
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => handleEditProxy(proxy)}
+                          disabled={proxyBusy}
+                        >
+                          {t("common.edit", { defaultValue: "Edit" })}
+                        </TkButton>
+                        <TkButton
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => handleToggleProxy(proxy)}
+                          disabled={proxyBusy}
+                        >
+                          {proxy.status === GQL.ProxyStatus.Active
+                            ? t("common.disable", { defaultValue: "Disable" })
+                            : t("common.enable", { defaultValue: "Enable" })}
+                        </TkButton>
+                      </TkCluster>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TkTableFrame>
+        </TkPanel>
+      )}
+    </TkFormStack>
   );
+}
+
+function proxyStatusTone(status: GQL.ProxyStatus): TkBadgeTone {
+  return status === GQL.ProxyStatus.Active ? "success" : "neutral";
 }
 
 function proxyStatusLabel(

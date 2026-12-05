@@ -36,6 +36,14 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 
+/** BD, protection and product sit behind the filter bar's "more filters" toggle. */
+function openMoreFilters() {
+  const toggle = screen.getByRole("button", {
+    name: new RegExp(`^${i18n.t("patternParts.filters.more")}`),
+  });
+  if (toggle.getAttribute("aria-expanded") !== "true") fireEvent.click(toggle);
+}
+
 it.each(["SAMPLES", "MESSAGES"] as const)(
   "sends creator search on %s first/next pages and resets on clear",
   async (tab) => {
@@ -52,7 +60,9 @@ it.each(["SAMPLES", "MESSAGES"] as const)(
       protected: null,
       sortOrder: "ASC",
       limit: 25,
-      ...(samples ? { statusFilter: "PENDING_REVIEW", sortBy: "REVIEW_DEADLINE" } : { channel: null }),
+      ...(samples
+        ? { statusFilter: "PENDING_REVIEW", sortBy: "REVIEW_DEADLINE" }
+        : { channel: null }),
     };
     const counts = samples
       ? { openCount: 0, expiringSoonCount: 0 }
@@ -122,6 +132,7 @@ it.each(["SAMPLES", "MESSAGES"] as const)(
       </MockedProvider>,
     );
     await waitFor(() => expect(results[0]).toHaveBeenCalledOnce());
+    openMoreFilters();
     for (const key of [
       "ecommerce.affiliateWorkspace.workbench.protectionFilter",
       "ecommerce.affiliateWorkspace.businessDeveloperFilter",
@@ -151,17 +162,19 @@ it.each(["SAMPLES", "MESSAGES"] as const)(
       expect(screen.getByText("MXTK-02")).toBeTruthy();
       fireEvent.keyDown(document, { key: "Escape" });
     }
-    const searchActions = screen
+    // Search, refresh and the submit button all live in the one filter bar.
+    const filterBar = screen
       .getByRole("searchbox", { name: "搜索达人" })
-      .closest(".affiliate-workbench-filter-search-actions");
-    expect(searchActions).not.toBeNull();
-    expect(searchActions?.contains(screen.getByRole("button", { name: "搜索" }))).toBe(true);
-    expect(searchActions?.contains(screen.getByRole("button", { name: "刷新" }))).toBe(true);
+      .closest('[role="search"]');
+    expect(filterBar).not.toBeNull();
+    const submitLabel = i18n.t("patternParts.filters.search");
+    expect(filterBar?.contains(screen.getByRole("button", { name: submitLabel }))).toBe(true);
+    expect(filterBar?.contains(screen.getByRole("button", { name: "刷新" }))).toBe(true);
     fireEvent.change(screen.getByRole("searchbox", { name: "搜索达人" }), {
       target: { value: " @alice " },
     });
     expect(results[1]).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "搜索" }));
+    fireEvent.click(screen.getByRole("button", { name: submitLabel }));
     await waitFor(() => expect(results[1]).toHaveBeenCalledOnce());
     if (samples) {
       fireEvent.click(screen.getByText("Choose product"));
@@ -173,7 +186,10 @@ it.each(["SAMPLES", "MESSAGES"] as const)(
       }),
     );
     await waitFor(() => expect(results.at(-2)).toHaveBeenCalledOnce());
-    fireEvent.click(screen.getByRole("button", { name: "清除搜索" }));
+    // Emptying the field applies an empty search at once.
+    fireEvent.change(screen.getByRole("searchbox", { name: "搜索达人" }), {
+      target: { value: "" },
+    });
     await waitFor(() => expect(results.at(-1)).toHaveBeenCalledOnce());
   },
 );
@@ -263,6 +279,7 @@ it("passes selected Product Knowledge to both the first and next sample pages", 
     </MockedProvider>,
   );
   await waitFor(() => expect(initial).toHaveBeenCalledOnce());
+  openMoreFilters();
   fireEvent.click(screen.getByRole("radio", { name: "内部编号" }));
   fireEvent.click(screen.getByText("Choose internal code"));
   await waitFor(() => expect(filtered).toHaveBeenCalledOnce());

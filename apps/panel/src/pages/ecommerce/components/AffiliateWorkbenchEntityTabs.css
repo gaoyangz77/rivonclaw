@@ -1,20 +1,4 @@
-/*
- * The toolbar stacks fixed bands, top to bottom: (messages only) the channel
- * row and its notes, the filter fields, then search and ordering, then the
- * queue summary. Each band wraps on its own, so a long note or a wide control
- * never staggers the controls of another band.
- */
-.tk-v1-workbench .affiliate-workbench-entity-table.affiliate-workbench-table-samples-open,
-.tk-v1-workbench .affiliate-workbench-entity-table.affiliate-workbench-table-samples-rejected {
-  /* Compact fixed columns leave room for the product and trailing actions. */
-  min-width: 1220px;
-}
-
-.tk-v1-workbench
-  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
-  .affiliate-workbench-col-source {
-  width: 140px;
-}
+/* CSS ownership: the cells of the workbench samples and messages tables (AffiliateWorkbenchEntityTabs.tsx). */
 
 .affiliate-workbench-cell-source {
   display: grid;
@@ -24,131 +8,13 @@
 }
 
 .affiliate-workbench-cell-source-campaign {
-  max-width: 100%;
-  overflow: hidden;
   color: var(--tk-v1-fg-secondary);
   font-size: var(--tk-v1-type-supporting);
   line-height: var(--tk-v1-line-supporting);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .affiliate-workbench-cell-source-empty {
   color: var(--tk-v1-fg-muted);
-}
-
-.affiliate-workbench-col-metrics {
-  width: auto;
-}
-
-.affiliate-workbench-entity-toolbar {
-  display: grid;
-  gap: var(--tk-v1-space-3);
-  padding: var(--tk-v1-space-4);
-  border-bottom: 1px solid var(--tk-v1-border-default);
-}
-
-.affiliate-workbench-entity-filters {
-  gap: var(--tk-v1-space-3);
-}
-
-.affiliate-workbench-filter-group {
-  display: grid;
-  gap: var(--tk-v1-space-1);
-  min-width: 0;
-  max-width: 100%;
-}
-
-/* Search and ordering share one band, split by a hairline from the filters above. */
-.affiliate-workbench-filter-actions-row {
-  gap: var(--tk-v1-space-3);
-  padding-top: var(--tk-v1-space-3);
-  border-top: 1px solid var(--tk-v1-border-subtle);
-}
-
-.affiliate-workbench-filter-refresh {
-  flex: 0 0 auto;
-}
-
-.affiliate-workbench-filter-search-actions {
-  display: flex;
-  align-items: end;
-  gap: var(--tk-v1-space-2);
-  min-width: 0;
-  max-width: 100%;
-}
-
-/*
- * Ordering is not a filter. It trails the search band and hugs its right edge
- * so the two kinds of control never read as one group.
- */
-.affiliate-workbench-filter-order {
-  display: flex;
-  align-items: end;
-  margin-left: auto;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.affiliate-workbench-filter-channel-row {
-  display: grid;
-  gap: var(--tk-v1-space-1);
-  min-width: 0;
-}
-
-/* The channel label reads inline with its chips, like a segmented header. */
-.affiliate-workbench-filter-channel-head {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--tk-v1-space-3);
-  min-width: 0;
-}
-
-.affiliate-workbench-filter-channels {
-  min-height: var(--tk-v1-control-default);
-}
-
-.affiliate-workbench-filter-notes {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-/*
- * Says what a count or a scope actually covers. Sized like the design
- * system's field support text so it reads as guidance, not as a value.
- */
-.affiliate-workbench-filter-note {
-  color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-micro);
-  line-height: var(--tk-v1-line-micro);
-}
-
-.affiliate-workbench-entity-summary {
-  margin: 0;
-  color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-supporting);
-  line-height: var(--tk-v1-line-supporting);
-}
-
-/*
- * The Creator's three kinds of tag share one cell: sample rung, system tags,
- * then manual tags. They keep the pill vocabulary the Creators page uses so the
- * same Creator reads the same on both surfaces, but the classes are owned here
- * — this component imports only its own sheet.
- */
-/* The deadline text can be a sentence ("past the deadline, waiting for the platform"): it wraps
-   inside its own column instead of running under the status badges. */
-.tk-v1-workbench .affiliate-workbench-table-samples-open .affiliate-workbench-col-support {
-  width: 128px;
-}
-
-.tk-v1-workbench
-  :is(.affiliate-workbench-table-samples-open, .affiliate-workbench-table-samples-rejected)
-  .affiliate-workbench-cell-expiry {
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .affiliate-workbench-cell-badges {
@@ -159,6 +25,12 @@
   max-width: 100%;
 }
 
+/*
+ * The Creator's three kinds of tag share one cell: sample rung, system tags,
+ * then manual tags. They keep the pill vocabulary the Creators page uses so the
+ * same Creator reads the same on both surfaces, but the classes are owned here
+ * — this component imports only its own sheet.
+ */
 .affiliate-workbench-cell-tags {
   display: flex;
   align-items: center;
@@ -168,11 +40,11 @@
   color: var(--tk-v1-fg-muted);
 }
 
+/* A long tag stops at a readable length with an ellipsis; its title carries the whole name. */
 .affiliate-workbench-tag {
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
   overflow: hidden;
-  max-width: 100%;
+  max-width: 16ch;
   min-height: 20px;
   padding: 2px 8px;
   border: 1px solid var(--tk-v1-border-subtle);
@@ -210,15 +82,6 @@
 .affiliate-workbench-tag-overflow {
   border-style: dashed;
 }
-/*
- * The small segmented switch carries its own 3px inset and border; trimming
- * its items keeps the whole switch at the shared control height so it lines
- * up with the selects beside it.
- */
-.affiliate-workbench-product-mode .tk-v1-segmented-item {
-  height: calc(var(--tk-v1-control-default) - 8px);
-}
-
 .affiliate-workbench-product-controls {
   display: flex;
   align-items: center;

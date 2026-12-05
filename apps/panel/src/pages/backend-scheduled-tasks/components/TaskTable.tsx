@@ -3,11 +3,13 @@ import { observer } from "mobx-react-lite";
 import {
   TkBadge,
   TkButton,
+  TkCluster,
   TkInteractiveTableRow,
   TkMenu,
   TkPanel,
   TkSwitchControl,
   TkTableFrame,
+  TkText,
 } from "../../../components/design-system/index.js";
 import { hostSupports } from "../../../host/index.js";
 import {
@@ -73,16 +75,31 @@ const TaskRow = observer(function TaskRow({
       onActivate={() => onEdit(taskId)}
     >
       <td>
-        <div className="bst-name">{name}</div>
+        <strong>{name}</strong>
         {task.description && (
-          <div className="bst-description" title={task.description}>
-            {task.description}
-          </div>
+          <>
+            <br />
+            <TkText
+              tone="muted"
+              size="supporting"
+              className="tk-v1-table-truncate"
+              title={task.description}
+            >
+              {task.description}
+            </TkText>
+          </>
         )}
       </td>
       <td>
-        <span className="bst-schedule">{schedule.text}</span>
-        {schedule.zone && <div className="bst-zone">{schedule.zone}</div>}
+        {schedule.text}
+        {schedule.zone && (
+          <>
+            <br />
+            <TkText tone="muted" size="supporting">
+              {schedule.zone}
+            </TkText>
+          </>
+        )}
       </td>
       <td className="tk-v1-table-cell-shrink">
         <TkSwitchControl
@@ -93,7 +110,7 @@ const TaskRow = observer(function TaskRow({
         />
       </td>
       <td className="tk-v1-table-cell-shrink">
-        <div className="bst-last-run">
+        <TkCluster>
           {task.running ? (
             <TkBadge tone="info">{t("backendScheduledTasks.running")}</TkBadge>
           ) : task.lastRunStatus ? (
@@ -104,14 +121,11 @@ const TaskRow = observer(function TaskRow({
             <TkBadge>{t("backendScheduledTasks.neverRun")}</TkBadge>
           )}
           {task.lastRunAt && (
-            <span
-              className="text-muted"
-              title={formatLocalizedDateTime(task.lastRunAt, i18n.language)}
-            >
+            <TkText tone="muted" title={formatLocalizedDateTime(task.lastRunAt, i18n.language)}>
               {formatLocalizedRelativeTime(new Date(task.lastRunAt).getTime(), now, i18n.language)}
-            </span>
+            </TkText>
           )}
-        </div>
+        </TkCluster>
       </td>
       <td className="tk-v1-table-cell-shrink">
         {task.nextRunAt ? (
@@ -119,11 +133,11 @@ const TaskRow = observer(function TaskRow({
             {formatLocalizedRelativeTime(new Date(task.nextRunAt).getTime(), now, i18n.language)}
           </span>
         ) : (
-          <span className="text-muted">—</span>
+          <TkText tone="muted">—</TkText>
         )}
       </td>
       <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
-        <div className="bst-row-actions">
+        <TkCluster justify="end">
           <TkButton
             variant="ghost"
             size="sm"
@@ -142,7 +156,7 @@ const TaskRow = observer(function TaskRow({
             placement="bottom-end"
             items={menu}
           />
-        </div>
+        </TkCluster>
       </td>
     </TkInteractiveTableRow>
   );
@@ -156,8 +170,8 @@ export const TaskTable = observer(function TaskTable(props: TaskTableProps) {
 
   return (
     <TkPanel as="section" padding="none" clip>
-      <TkTableFrame compact variant="embedded" className="table-scroll-wrap">
-        <table className="bst-table">
+      <TkTableFrame variant="embedded">
+        <table>
           <thead>
             <tr>
               <th>{t("backendScheduledTasks.col.name")}</th>

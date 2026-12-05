@@ -8,14 +8,15 @@ import {
   TkField,
   TkLoadingState,
   TkMenu,
-  type TkMenuItem,
   TkModal,
   TkModalBody,
   TkModalFooter,
+  TkModalHeader,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
   TkSegmented,
+  type TkMenuItem,
 } from "../../../components/design-system/index.js";
 import { ChannelBadge } from "./ChannelBadge.js";
 import { useAgentChatController, useAgentChatStore } from "../AgentChatProvider.js";
@@ -68,7 +69,12 @@ export const SessionList = observer(function SessionList({ onOpened }: { onOpene
         onSelect: () => void controller.setArchived(target.id, !session.archived),
       },
       { type: "separator", id: "separator" },
-      { id: "delete", label: t("agentChat.menu.delete"), tone: "danger", onSelect: () => setDeleting(target) },
+      {
+        id: "delete",
+        label: t("agentChat.menu.delete"),
+        tone: "danger",
+        onSelect: () => setDeleting(target),
+      },
     ];
   }
 
@@ -77,7 +83,11 @@ export const SessionList = observer(function SessionList({ onOpened }: { onOpene
       <TkPanelHeader
         title={t("agentChat.sessions.title")}
         actions={
-          <TkButton size="sm" variant="primary" onClick={() => void controller.newChat().then(onOpened)}>
+          <TkButton
+            size="sm"
+            variant="primary"
+            onClick={() => void controller.newChat().then(onOpened)}
+          >
             {t("agentChat.newChat")}
           </TkButton>
         }
@@ -93,13 +103,22 @@ export const SessionList = observer(function SessionList({ onOpened }: { onOpene
             { id: "ARCHIVED", label: t("agentChat.sessions.archived") },
           ]}
         />
-        {!store.sessionsLoaded && store.sessionsLoading && <TkLoadingState size="inline" label={t("agentChat.loading")} />}
+        {!store.sessionsLoaded && store.sessionsLoading && (
+          <TkLoadingState size="inline" label={t("agentChat.loading")} />
+        )}
         {store.sessionsLoaded && sessions.length === 0 && (
-          <TkEmptyState title={archivedView ? t("agentChat.sessions.emptyArchived") : t("agentChat.sessions.empty")} />
+          <TkEmptyState
+            title={
+              archivedView ? t("agentChat.sessions.emptyArchived") : t("agentChat.sessions.empty")
+            }
+          />
         )}
         <ul className="agent-chat-session-list">
           {sessions.map((session) => (
-            <li key={session.id} className={`agent-chat-session${session.id === activeId ? " agent-chat-session-active" : ""}`}>
+            <li
+              key={session.id}
+              className={`agent-chat-session${session.id === activeId ? " agent-chat-session-active" : ""}`}
+            >
               <button
                 type="button"
                 className="agent-chat-session-open"
@@ -109,25 +128,63 @@ export const SessionList = observer(function SessionList({ onOpened }: { onOpene
                   onOpened();
                 }}
               >
-                {session.pinned && <span className="agent-chat-session-pin" aria-label={t("agentChat.pinned")} />}
-                <span className="agent-chat-session-title">{session.title || t("agentChat.untitled")}</span>
+                {session.pinned && (
+                  <span className="agent-chat-session-pin" aria-label={t("agentChat.pinned")} />
+                )}
+                <span className="agent-chat-session-title">
+                  {session.title || t("agentChat.untitled")}
+                </span>
                 {session.channel && <ChannelBadge channel={session.channel} />}
-                {running.has(session.id) && <span className="agent-chat-session-running" role="status" aria-label={t("agentChat.working")} />}
+                {running.has(session.id) && (
+                  <span
+                    className="agent-chat-session-running"
+                    role="status"
+                    aria-label={t("agentChat.working")}
+                  />
+                )}
               </button>
-              <TkMenu label={t("agentChat.menu.label")} triggerLabel="…" triggerAriaLabel={t("agentChat.menu.label")} triggerVariant="ghost" triggerSize="sm" placement="bottom-end" items={menuItems(session)} />
+              <TkMenu
+                label={t("agentChat.menu.label")}
+                triggerLabel="…"
+                triggerAriaLabel={t("agentChat.menu.label")}
+                triggerVariant="ghost"
+                triggerSize="sm"
+                placement="bottom-end"
+                items={menuItems(session)}
+              />
             </li>
           ))}
         </ul>
         {store.sessionsNextCursor && (
-          <TkButton size="sm" variant="ghost" loading={store.sessionsLoading} onClick={() => void controller.loadMoreSessions()}>
+          <TkButton
+            size="sm"
+            variant="ghost"
+            loading={store.sessionsLoading}
+            onClick={() => void controller.loadMoreSessions()}
+          >
             {t("agentChat.sessions.loadMore")}
           </TkButton>
         )}
       </TkPanelBody>
 
-      <TkModal isOpen={renaming !== null} onClose={() => setRenaming(null)} title={t("agentChat.rename.title")} size="sm" padding="none">
-        <TkModalBody>
-          <TkField label={t("agentChat.rename.label")} value={renameDraft} maxLength={200} autoFocus onChange={(event) => setRenameDraft(event.target.value)} />
+      <TkModal
+        isOpen={renaming !== null}
+        onClose={() => setRenaming(null)}
+        title={t("agentChat.rename.title")}
+        hideHeader
+        size="sm"
+        padding="none"
+      >
+        <TkModalHeader title={t("agentChat.rename.title")} />
+        <TkModalBody scroll>
+          <TkField
+            width="full"
+            label={t("agentChat.rename.label")}
+            value={renameDraft}
+            maxLength={200}
+            autoFocus
+            onChange={(event) => setRenameDraft(event.target.value)}
+          />
         </TkModalBody>
         <TkModalFooter
           cancel={
@@ -152,7 +209,9 @@ export const SessionList = observer(function SessionList({ onOpened }: { onOpene
       <TkConfirmDialog
         isOpen={deleting !== null}
         title={t("agentChat.delete.title")}
-        message={t("agentChat.delete.message", { title: deleting?.title || t("agentChat.untitled") })}
+        message={t("agentChat.delete.message", {
+          title: deleting?.title || t("agentChat.untitled"),
+        })}
         confirmLabel={t("agentChat.menu.delete")}
         cancelLabel={t("common.cancel")}
         onCancel={() => setDeleting(null)}

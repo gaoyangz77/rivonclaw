@@ -2,7 +2,33 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import type { GQL } from "@rivonclaw/core";
 import i18n from "../../../i18n/index.js";
-import { AffiliateWorkbenchCreatorMetrics } from "./AffiliateWorkbenchCreatorMetrics.js";
+import { TkTableFrame } from "../../../components/design-system/index.js";
+import {
+  AffiliateWorkbenchCreatorMetricCells,
+  AffiliateWorkbenchCreatorMetricHeaders,
+} from "./AffiliateWorkbenchCreatorMetrics.js";
+
+type Row = Parameters<typeof AffiliateWorkbenchCreatorMetricCells>[0]["row"];
+
+/** The metric columns as they sit in the samples table: names in the header, values in the row. */
+function AffiliateWorkbenchCreatorMetrics({ row }: { row: Row }) {
+  return (
+    <TkTableFrame variant="embedded">
+      <table>
+        <thead>
+          <tr>
+            <AffiliateWorkbenchCreatorMetricHeaders />
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <AffiliateWorkbenchCreatorMetricCells row={row} />
+          </tr>
+        </tbody>
+      </table>
+    </TkTableFrame>
+  );
+}
 
 beforeEach(async () => {
   await i18n.changeLanguage("zh");
@@ -26,7 +52,15 @@ it("shows market metrics with GMV currency/window, preserving zeros", () => {
   expect(screen.getByText(/近30天/)).toBeTruthy();
   expect(screen.getByText("85%")).toBeTruthy();
   expect(screen.getAllByText("0")).toHaveLength(2);
-  expect(screen.getByText(/MX ·/)).toBeTruthy();
+  // Where and when the numbers were read moves into each metric cell's title.
+  const cells = [...document.querySelectorAll("tbody td")];
+  expect(cells).toHaveLength(4);
+  for (const cell of cells) {
+    expect(cell.getAttribute("title")).toMatch(/^MX · /);
+    expect(cell.classList.contains("tk-v1-table-cell-numeric")).toBe(true);
+  }
+  const headers = [...document.querySelectorAll("thead th")];
+  expect(headers.every((th) => th.classList.contains("tk-v1-table-cell-numeric"))).toBe(true);
 });
 
 it("keeps range GMV and does not invent a lifetime reporting period", () => {
@@ -59,14 +93,22 @@ it("renders absent performance without turning it into zero", () => {
 });
 
 it("uses clear Chinese metric names and follows live language changes", async () => {
-  render(<AffiliateWorkbenchCreatorMetrics row={{
-    creatorGmv: { amount: 100, currency: "USD", window: "UNSPECIFIED", precision: "EXACT" },
-  } as GQL.AffiliateWorkbenchSampleRow} />);
+  render(
+    <AffiliateWorkbenchCreatorMetrics
+      row={
+        {
+          creatorGmv: { amount: 100, currency: "USD", window: "UNSPECIFIED", precision: "EXACT" },
+        } as GQL.AffiliateWorkbenchSampleRow
+      }
+    />,
+  );
   for (const label of ["GMV", "样品履约率", "平均视频播放量", "出售件数", "统计周期未注明"]) {
     expect(screen.getByText(label)).toBeTruthy();
   }
   expect(screen.queryByText("Period unspecified")).toBeNull();
-  await act(async () => { await i18n.changeLanguage("en"); });
+  await act(async () => {
+    await i18n.changeLanguage("en");
+  });
   expect(screen.getByText("Average video views")).toBeTruthy();
   expect(screen.getByText("Reporting period not specified")).toBeTruthy();
   expect(screen.queryByText("统计周期未注明")).toBeNull();

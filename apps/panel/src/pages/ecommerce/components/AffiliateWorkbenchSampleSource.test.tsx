@@ -20,6 +20,14 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 
+/** These controls sit behind the filter bar's "more filters" toggle; open it when closed. */
+function openMoreFilters() {
+  const toggle = screen.getByRole("button", {
+    name: new RegExp(`^${i18n.t("patternParts.filters.more")}`),
+  });
+  if (toggle.getAttribute("aria-expanded") !== "true") fireEvent.click(toggle);
+}
+
 interface Source {
   campaign: string | null;
   bd: string | null;
@@ -28,8 +36,12 @@ interface Source {
 function sampleRow(index: number, source: Source) {
   return {
     __typename: "AffiliateWorkbenchSampleRow" as const,
-    creatorGmv: null, creatorPostRate: null, creatorAverageVideoViews: null, creatorUnitsSold: null,
-    creatorPerformanceMarket: null, creatorPerformanceObservedAt: null,
+    creatorGmv: null,
+    creatorPostRate: null,
+    creatorAverageVideoViews: null,
+    creatorUnitsSold: null,
+    creatorPerformanceMarket: null,
+    creatorPerformanceObservedAt: null,
     viewerCanPerformDailyOperations: true,
     id: `sample-${index}`,
     hasPendingAgentProposal: false,
@@ -78,7 +90,9 @@ function sampleRow(index: number, source: Source) {
       firstObservedAt: "2026-09-01T00:00:00.000Z",
       lastObservedAt: "2026-09-01T00:00:00.000Z",
       projectionRevision: 1,
-      order: null, shippedAt: null, deliveredAt: null,
+      order: null,
+      shippedAt: null,
+      deliveredAt: null,
     },
     proposal: null,
   };
@@ -112,7 +126,11 @@ const PRODUCT_SUMMARY_MOCK = {
 
 function pageMock(
   items: unknown[],
-  extra: { sourceBusinessDeveloperId?: string; cursor?: string | null; nextCursor?: string | null } = {},
+  extra: {
+    sourceBusinessDeveloperId?: string;
+    cursor?: string | null;
+    nextCursor?: string | null;
+  } = {},
 ) {
   const nextCursor = extra.nextCursor ?? null;
   return {
@@ -199,7 +217,8 @@ describe("workbench Sample source column", () => {
     const cells = [...document.querySelectorAll("tbody tr")].map((row) => {
       const cell = row.querySelector(".affiliate-workbench-cell-source");
       return {
-        campaign: cell?.querySelector(".affiliate-workbench-cell-source-campaign")?.textContent ?? null,
+        campaign:
+          cell?.querySelector(".affiliate-workbench-cell-source-campaign")?.textContent ?? null,
         bd: cell?.querySelector(".affiliate-workbench-badge")?.textContent ?? null,
         dash: row.querySelector(".affiliate-workbench-cell-source-empty")?.textContent ?? null,
       };
@@ -229,6 +248,7 @@ describe("workbench source BD filter", () => {
     );
     await waitFor(() => expect(second.result).toHaveBeenCalledOnce());
 
+    openMoreFilters();
     fireEvent.click(screen.getByRole("button", { name: sourceFilterLabel() }));
     const popup = document.querySelector(".custom-select-dropdown")!;
     const options = Array.from(popup.querySelectorAll(".custom-select-option"));
@@ -239,21 +259,23 @@ describe("workbench source BD filter", () => {
     // Page 1 again: no cursor, so the backend never sees a cursor minted for another filter.
     await waitFor(() => expect(filtered.result).toHaveBeenCalledOnce());
     await waitFor(() => expect(document.querySelectorAll("tbody tr")).toHaveLength(1));
-    expect(
-      document.querySelector(".affiliate-workbench-cell-source-campaign")?.textContent,
-    ).toBe("C");
+    expect(document.querySelector(".affiliate-workbench-cell-source-campaign")?.textContent).toBe(
+      "C",
+    );
   });
 
   it("is hidden for a BD-only login and shown otherwise", async () => {
     const supervisor = pageMock([]);
     renderSamples([supervisor, PRODUCT_SUMMARY_MOCK]);
     await waitFor(() => expect(supervisor.result).toHaveBeenCalledOnce());
+    openMoreFilters();
     expect(screen.queryByRole("button", { name: sourceFilterLabel() })).not.toBeNull();
     cleanup();
 
     const bdOnly = pageMock([]);
     renderSamples([bdOnly, PRODUCT_SUMMARY_MOCK], true);
     await waitFor(() => expect(bdOnly.result).toHaveBeenCalledOnce());
+    openMoreFilters();
     expect(screen.queryByRole("button", { name: sourceFilterLabel() })).toBeNull();
     // The Creator-owner filter stays: this is a separate control.
     expect(

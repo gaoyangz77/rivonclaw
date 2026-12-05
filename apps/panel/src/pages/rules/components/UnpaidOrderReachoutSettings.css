@@ -1,51 +1,6 @@
-/* CSS ownership: unpaid order reachout. Imported in original cascade order. */
+/* CSS ownership: unpaid order reachout, the evaluation section and the experiment workspace. The
+   reminder stages and the dialog footer are Design System parts. */
 
-/* Unpaid order reachout — operational console and experiment workspace */
-.unpaid-console {
-  display: grid;
-  gap: 0;
-  overflow: clip;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-surface);
-  color: var(--tk-v1-fg-default);
-}
-
-.unpaid-console-status {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  min-height: 52px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-}
-
-.unpaid-console-status > div {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-right: auto;
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-}
-
-.unpaid-status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--tk-v1-fg-muted);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tk-v1-fg-muted) 12%, transparent);
-}
-
-.unpaid-status-dot.is-active {
-  background: var(--tk-v1-success);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--tk-v1-success) 14%, transparent);
-}
-
-.unpaid-master-row,
 .unpaid-evaluation-toggle,
 .unpaid-experiment-summary {
   display: flex;
@@ -54,15 +9,8 @@
   gap: 24px;
 }
 
-.unpaid-master-row {
-  padding: 18px 20px;
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-}
-
-.unpaid-master-row p,
 .unpaid-evaluation-toggle p,
 .unpaid-experiment-summary p,
-.unpaid-section-heading p,
 .unpaid-holdout-control p {
   margin: 5px 0 0;
   color: var(--tk-v1-fg-muted);
@@ -70,16 +18,10 @@
   line-height: 1.5;
 }
 
-.unpaid-console-section,
 .unpaid-evaluation {
   overflow: hidden;
 }
 
-.unpaid-console-section {
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-}
-
-.unpaid-section-heading,
 .unpaid-evaluation > summary {
   display: flex;
   align-items: center;
@@ -90,145 +32,29 @@
   background: transparent;
 }
 
-.unpaid-section-heading > div,
 .unpaid-evaluation > summary {
   display: flex;
   align-items: center;
 }
 
-.unpaid-section-heading > div {
-  gap: 13px;
-}
-
-.unpaid-section-heading > div > span,
-.unpaid-evaluation > summary > span:first-child {
-  color: var(--tk-v1-accent);
-  font-family: var(--tk-v1-font-mono);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-}
-
-.unpaid-lock-note,
 .unpaid-inline-note {
   color: var(--tk-v1-warning);
   font-size: 13px;
 }
 
-.unpaid-stage-timeline {
-  display: grid;
-  gap: 0;
-  padding: 6px 20px 20px;
-}
-
-.unpaid-stage-card {
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr);
-  padding-top: 18px;
-}
-
-.unpaid-stage-rail {
-  position: relative;
-  display: flex;
-  justify-content: flex-start;
-}
-
-.unpaid-stage-rail::after {
-  position: absolute;
-  top: 26px;
-  bottom: -18px;
-  left: 12px;
-  width: 1px;
-  background: var(--tk-v1-border-subtle);
-  content: "";
-}
-
-.unpaid-stage-card:last-of-type .unpaid-stage-rail::after {
-  display: none;
-}
-
-.unpaid-stage-rail span {
-  display: grid;
-  width: 25px;
-  height: 25px;
-  place-items: center;
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: 50%;
-  background: var(--tk-v1-bg-surface);
-  color: var(--tk-v1-fg-secondary);
-  font-family: var(--tk-v1-font-mono);
-  font-size: 13px;
-  font-weight: 600;
-  z-index: 1;
-}
-
-.unpaid-stage-card.is-enabled .unpaid-stage-rail span {
-  border-color: color-mix(in srgb, var(--tk-v1-accent) 35%, var(--tk-v1-border-default));
-  color: var(--tk-v1-accent);
-}
-
-.unpaid-stage-body {
-  display: grid;
-  gap: 10px;
-  padding: 15px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-surface);
-}
-
-.unpaid-stage-card.is-disabled .unpaid-stage-body {
-  background: var(--tk-v1-bg-subtle);
-  opacity: 0.72;
-}
-
-.unpaid-stage-body > header,
-.unpaid-stage-actions,
-.unpaid-delay-control,
 .unpaid-token-row {
   display: flex;
   align-items: center;
 }
 
-.unpaid-stage-body > header {
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.unpaid-stage-body > header > div:first-child {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.unpaid-stage-body > header span,
-.unpaid-delay-control span {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.unpaid-stage-actions,
 .unpaid-token-row {
   gap: 8px;
 }
 
-.unpaid-field-label {
-  margin-top: 3px;
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.unpaid-delay-control {
-  gap: 10px;
-}
-
-.unpaid-delay-control input,
 .unpaid-variant-delay input {
   width: 148px;
 }
 
-.unpaid-stage-body textarea,
 .unpaid-variant-stage-card textarea {
   width: 100%;
   resize: vertical;
@@ -471,34 +297,6 @@
   font-size: 13px;
 }
 
-.unpaid-sticky-footer {
-  position: sticky;
-  bottom: -1px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 16px;
-  border-top: 1px solid color-mix(in srgb, var(--tk-v1-warning) 22%, var(--tk-v1-border-subtle));
-  background: color-mix(in srgb, var(--tk-v1-warning) 4%, var(--tk-v1-bg-surface));
-  z-index: 5;
-}
-
-.unpaid-sticky-footer > span {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
-.unpaid-sticky-footer > span.is-dirty {
-  color: var(--tk-v1-warning);
-}
-
-.unpaid-sticky-footer > div,
-.unpaid-workspace-footer > div:last-child {
-  display: flex;
-  gap: 8px;
-}
-
 .unpaid-experiment-modal {
   position: relative;
   display: flex;
@@ -518,8 +316,7 @@
 .unpaid-workspace-meta,
 .unpaid-workspace-allocation,
 .unpaid-workspace-allocation-note,
-.unpaid-workspace-body,
-.unpaid-workspace-footer {
+.unpaid-workspace-body {
   margin-right: 22px;
   margin-left: 22px;
 }
@@ -683,8 +480,7 @@
 }
 
 .unpaid-variant-editor > header,
-.unpaid-variant-stage-card > header,
-.unpaid-workspace-footer {
+.unpaid-variant-stage-card > header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -804,14 +600,6 @@
   font-size: 13px;
 }
 
-.unpaid-workspace-footer {
-  flex: 0 0 auto;
-  min-height: 68px;
-  padding: 12px 0;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-
 .unpaid-close-prompt {
   position: absolute;
   inset: 0;
@@ -851,21 +639,8 @@
 }
 
 @media (max-width: 760px) {
-  .unpaid-console-status {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 7px;
-  }
-
-  .unpaid-console-status > div {
-    margin-right: 0;
-  }
-
-  .unpaid-master-row,
   .unpaid-evaluation-toggle,
-  .unpaid-sticky-footer,
-  .unpaid-variant-editor > header,
-  .unpaid-workspace-footer {
+  .unpaid-variant-editor > header {
     align-items: stretch;
     flex-direction: column;
   }
@@ -908,32 +683,6 @@
     width: calc(100vw - 16px);
     height: calc(100vh - 16px);
   }
-}
-
-.cs-unpaid-funnel {
-  display: grid;
-  gap: 14px;
-}
-.cs-unpaid-funnel-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-.cs-unpaid-funnel-steps > div {
-  display: grid;
-  gap: 4px;
-  padding: 18px;
-  border-radius: var(--tk-v1-radius-4);
-  background: color-mix(in srgb, var(--bg-secondary) 90%, var(--accent-primary));
-  border-left: 4px solid var(--accent-primary);
-}
-.cs-unpaid-funnel-steps strong {
-  font-size: 24px;
-}
-.cs-unpaid-funnel-steps span {
-  color: var(--text-secondary);
-  font-size: 13px;
-  letter-spacing: 0.08em;
 }
 
 .shop-review-management-card {

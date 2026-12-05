@@ -1,12 +1,16 @@
 import { useTranslation } from "react-i18next";
 import {
   TkButton,
+  TkChoiceSelect,
+  TkField,
+  TkFormGroup,
+  TkFormStack,
   TkModal as Modal,
   TkModalBody,
   TkModalFooter,
+  TkModalHeader,
 } from "../../../components/design-system/index.js";
 import { ToolMultiSelect } from "../../../components/inputs/ToolMultiSelect.js";
-import { Select } from "../../../components/inputs/Select.js";
 import type { Surface } from "../account-types.js";
 
 interface RunProfileFormModalProps {
@@ -42,47 +46,43 @@ export function RunProfileFormModal({
 }: RunProfileFormModalProps) {
   const { t } = useTranslation();
 
+  const title = editingProfileId ? t("surfaces.editRunProfile") : t("surfaces.createRunProfile");
+
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={editingProfileId ? t("surfaces.editRunProfile") : t("surfaces.createRunProfile")}
-      padding="none"
-    >
-      <TkModalBody className="modal-form-col">
-        {!editingProfileId && (
-          <div>
-            <label className="form-label-block">{t("surfaces.surfacesTitle")}</label>
-            <Select
+    <Modal isOpen={isOpen} onClose={onClose} title={title} hideHeader padding="none" size="lg">
+      <TkModalHeader title={title} />
+      <TkModalBody scroll>
+        <TkFormStack>
+          {!editingProfileId && (
+            <TkChoiceSelect
+              width="md"
+              label={t("surfaces.surfacesTitle")}
               value={profileSurfaceId}
               onChange={onSurfaceIdChange}
-              className="input-full"
               options={surfaces.map((s) => ({
                 value: s.id,
                 label: resolveSystemName(s.name, !s.userId),
               }))}
             />
-          </div>
-        )}
-        <div>
-          <label className="form-label-block">{t("surfaces.profileName")}</label>
-          <input
-            type="text"
+          )}
+          <TkField
+            width="md"
+            label={t("surfaces.profileName")}
             value={profileName}
             onChange={(e) => onNameChange(e.target.value)}
             placeholder={t("surfaces.profileNamePlaceholder")}
-            className="input-full"
           />
-        </div>
-        <div>
-          <label className="form-label-block">{t("surfaces.selectedToolIds")}</label>
-          <div className="form-hint">{t("surfaces.selectedToolIdsHint")}</div>
-          <ToolMultiSelect
-            selected={profileToolIds}
-            onChange={onToolIdsChange}
-            allowedToolIds={surfaces.find((s) => s.id === profileSurfaceId)?.allowedToolIds}
-          />
-        </div>
+          <TkFormGroup
+            title={t("surfaces.selectedToolIds")}
+            description={t("surfaces.selectedToolIdsHint")}
+          >
+            <ToolMultiSelect
+              selected={profileToolIds}
+              onChange={onToolIdsChange}
+              allowedToolIds={surfaces.find((s) => s.id === profileSurfaceId)?.allowedToolIds}
+            />
+          </TkFormGroup>
+        </TkFormStack>
       </TkModalBody>
 
       <TkModalFooter
@@ -95,9 +95,10 @@ export function RunProfileFormModal({
           <TkButton
             variant="primary"
             onClick={onSave}
-            disabled={!profileName.trim() || !profileSurfaceId || savingProfile}
+            disabled={!profileName.trim() || !profileSurfaceId}
+            loading={savingProfile}
           >
-            {savingProfile ? t("common.loading") : t("common.save")}
+            {t("common.save")}
           </TkButton>
         }
       />

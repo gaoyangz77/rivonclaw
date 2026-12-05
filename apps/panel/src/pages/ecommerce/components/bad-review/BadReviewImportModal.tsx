@@ -6,9 +6,14 @@ import {
   TkAlert,
   TkBadge,
   TkButton,
+  TkLoadingState,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
+  TkModalHeader,
   TkPrivate,
   TkTableFrame,
+  TkText,
 } from "../../../../components/design-system/index.js";
 import { useEntityStore } from "../../../../store/EntityStoreProvider.js";
 import { BadReviewWorkbookError, readBadReviewWorkbook } from "../../bad-review-import.js";
@@ -104,8 +109,11 @@ export const BadReviewImportModal = observer(function BadReviewImportModal({
       title={t(`${PREFIX}.title`)}
       closeLabel={t("common.close")}
       size="lg"
+      padding="none"
+      hideHeader
     >
-      <div className="bad-review-import">
+      <TkModalHeader title={t(`${PREFIX}.title`)} />
+      <TkModalBody scroll className="bad-review-import">
         <input
           ref={fileInput}
           className="bad-review-file-input"
@@ -124,14 +132,14 @@ export const BadReviewImportModal = observer(function BadReviewImportModal({
           >
             {t(`${PREFIX}.chooseFile`)}
           </TkButton>
-          <span className="form-hint">{t(`${PREFIX}.fileHint`)}</span>
+          <TkText tone="muted" size="supporting">{t(`${PREFIX}.fileHint`)}</TkText>
         </div>
         {error ? (
           <TkAlert tone="danger" title={t(`${PREFIX}.failed`)}>
             {error}
           </TkAlert>
         ) : null}
-        {working && !shown ? <p className="bad-review-muted">{t("common.loading")}</p> : null}
+        {working && !shown ? <TkLoadingState size="inline" label={t("common.loading")} /> : null}
         {shown ? (
           <>
             {applied ? <TkAlert tone="success">{t(`${PREFIX}.done`)}</TkAlert> : null}
@@ -172,26 +180,26 @@ export const BadReviewImportModal = observer(function BadReviewImportModal({
                 </table>
               </TkTableFrame>
             ) : null}
-            {!applied ? (
-              <>
-                <TkAlert tone="warning">{t(`${PREFIX}.aiWarning`)}</TkAlert>
-                <div className="bad-review-import-row">
-                  <TkButton
-                    variant="primary"
-                    disabled={writable === 0}
-                    loading={working}
-                    onClick={() => {
-                      apply().catch(() => {});
-                    }}
-                  >
-                    {t(`${PREFIX}.apply`, { count: writable })}
-                  </TkButton>
-                </div>
-              </>
-            ) : null}
+            {!applied ? <TkAlert tone="warning">{t(`${PREFIX}.aiWarning`)}</TkAlert> : null}
           </>
         ) : null}
-      </div>
+      </TkModalBody>
+      {shown && !applied ? (
+        <TkModalFooter
+          primary={
+            <TkButton
+              variant="primary"
+              disabled={writable === 0}
+              loading={working}
+              onClick={() => {
+                apply().catch(() => {});
+              }}
+            >
+              {t(`${PREFIX}.apply`, { count: writable })}
+            </TkButton>
+          }
+        />
+      ) : null}
     </TkModal>
   );
 });

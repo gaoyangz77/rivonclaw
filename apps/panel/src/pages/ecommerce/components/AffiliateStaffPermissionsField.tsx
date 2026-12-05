@@ -1,6 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { TkBadge } from "../../../components/design-system/index.js";
+import {
+  TkBadge,
+  TkCheckbox,
+  TkCluster,
+  TkFormGroup,
+  TkFormStack,
+  TkText,
+} from "../../../components/design-system/index.js";
 import {
   AFFILIATE_STAFF_PERMISSIONS,
   staffPermissionsForRole,
@@ -55,23 +62,26 @@ export function AffiliateStaffPermissionsField({
 }) {
   const { t } = useTranslation();
   return (
-    <fieldset className="affiliate-staff-permissions" disabled={disabled}>
-      <legend>{t("ecommerce.affiliateTeam.permissionsLabel")}</legend>
-      <small className="form-hint">{t("ecommerce.affiliateTeam.permissionsHint")}</small>
-      {staffPermissionsForRole(role).map((permission) => (
-        <label className="affiliate-staff-permissions-option" key={permission}>
-          <input
-            type="checkbox"
-            checked={value.includes(permission)}
-            onChange={(event) =>
-              onChange(toggleStaffPermission(value, permission, event.target.checked))
-            }
-          />
-          <span>{t(PERMISSION_COPY[permission].label)}</span>
-          <small>{t(PERMISSION_COPY[permission].hint)}</small>
-        </label>
-      ))}
-    </fieldset>
+    <TkFormGroup
+      title={t("ecommerce.affiliateTeam.permissionsLabel")}
+      description={t("ecommerce.affiliateTeam.permissionsHint")}
+    >
+      <TkFormStack gap="sm">
+        {staffPermissionsForRole(role).map((permission) => (
+          <div key={permission}>
+            <TkCheckbox
+              label={t(PERMISSION_COPY[permission].label)}
+              checked={value.includes(permission)}
+              onChange={(checked) => onChange(toggleStaffPermission(value, permission, checked))}
+              disabled={disabled}
+            />
+            <TkText tone="muted" size="supporting" as="p">
+              {t(PERMISSION_COPY[permission].hint)}
+            </TkText>
+          </div>
+        ))}
+      </TkFormStack>
+    </TkFormGroup>
   );
 }
 
@@ -84,7 +94,7 @@ export function AffiliateStaffPermissionBadges({
   const { t } = useTranslation();
   const held = AFFILIATE_STAFF_PERMISSIONS.filter((permission) => permissions.includes(permission));
   return (
-    <span className="affiliate-staff-permission-badges">
+    <TkCluster gap="sm">
       {held.length === 0 ? (
         <TkBadge tone="neutral">{t("ecommerce.affiliateTeam.permissionNoneShort")}</TkBadge>
       ) : (
@@ -94,6 +104,6 @@ export function AffiliateStaffPermissionBadges({
           </TkBadge>
         ))
       )}
-    </span>
+    </TkCluster>
   );
 }

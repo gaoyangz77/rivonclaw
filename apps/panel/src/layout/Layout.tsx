@@ -12,7 +12,10 @@ import { AuthModal } from "../components/modals/AuthModal.js";
 import { getUserInitial } from "../lib/user-manager.js";
 import { canSeeRoute } from "../lib/permission-scope.js";
 import { TkHierarchicalNav, holdsOnlyLinks } from "../components/design-system/index.js";
-import { readCollapsedSidebarGroups, writeCollapsedSidebarGroups } from "../lib/sidebar-collapsed-groups.js";
+import {
+  readCollapsedSidebarGroups,
+  writeCollapsedSidebarGroups,
+} from "../lib/sidebar-collapsed-groups.js";
 import { TkWorkspaceTabs, type TkWorkspaceTabItem } from "../components/design-system/index.js";
 import {
   ACCOUNT_NAV_GROUP_KEY,
@@ -25,6 +28,7 @@ import { useSidebarCounts } from "./useSidebarCounts.js";
 import { useShopAlertCount } from "./useShopAlertCount.js";
 import { useCopilotPlanSwitch } from "./useCopilotPlanSwitch.js";
 import { SIDEBAR_CREDITS_TARGET_PATH, SidebarCredits } from "./SidebarCredits.js";
+import { OnboardingGuideEntry } from "../components/onboarding/OnboardingGuideEntry.js";
 import { resolveNavLabelKey } from "../lib/nav-label.js";
 import {
   routeCountKeys,
@@ -296,7 +300,9 @@ export const Layout = observer(function Layout({
             ]
               .filter(Boolean)
               .join(" ")}
-            style={collapsed || narrow ? undefined : { width: sidebarWidth, minWidth: sidebarWidth }}
+            style={
+              collapsed || narrow ? undefined : { width: sidebarWidth, minWidth: sidebarWidth }
+            }
             inert={narrow && !drawerOpen}
           >
             {!narrow && (
@@ -329,6 +335,7 @@ export const Layout = observer(function Layout({
               onExpandedItemIdsChange={handleExpandedGroupsChange}
               className="sidebar-hierarchical-nav"
             />
+            <OnboardingGuideEntry currentPath={currentPath} collapsed={collapsed} />
             {sidebarCredits && (
               <SidebarCredits
                 {...sidebarCredits}
@@ -362,16 +369,18 @@ export const Layout = observer(function Layout({
             )}
           </aside>
           <div className="main-content">
-            {showWorkspaceTabs && <TkWorkspaceTabs
-              items={workspaceTabs}
-              value={activeTabId}
-              onChange={onActivateTab}
-              onClose={onCloseTab}
-              onReorder={onReorderTab}
-              label={t("workspace.tabs")}
-              closeLabel={t("workspace.closeTab")}
-              dirtyLabel={t("workspace.unsaved")}
-            />}
+            {showWorkspaceTabs && (
+              <TkWorkspaceTabs
+                items={workspaceTabs}
+                value={activeTabId}
+                onChange={onActivateTab}
+                onClose={onCloseTab}
+                onReorder={onReorderTab}
+                label={t("workspace.tabs")}
+                closeLabel={t("workspace.closeTab")}
+                dirtyLabel={t("workspace.unsaved")}
+              />
+            )}
             <main>{children}</main>
           </div>
         </div>

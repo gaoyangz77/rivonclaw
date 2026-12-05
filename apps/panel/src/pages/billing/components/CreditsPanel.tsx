@@ -3,11 +3,13 @@ import { observer } from "mobx-react-lite";
 import {
   TkAlert,
   TkButton,
+  TkFormStack,
   TkMetric,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
   TkSegmentedMeter,
+  TkStatGrid,
   type TkMeterSeries,
 } from "../../../components/design-system/index.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
@@ -19,7 +21,6 @@ import {
   type CreditBucket,
 } from "../../../lib/copilot-plan.js";
 import { formatLocalizedDate } from "../../../lib/format-datetime.js";
-import "../billing-plan.css";
 
 const BUCKET_SERIES: Record<CreditBucket, TkMeterSeries> = {
   customerService: 1,
@@ -72,7 +73,7 @@ export const CreditsPanel = observer(function CreditsPanel({
         description={t("copilotPlan.credits.resetsOn", { date: resetDate })}
       />
       <TkPanelBody>
-        <div className="billing-plan-stack">
+        <TkFormStack>
           {level === "exhausted" && (
             <TkAlert
               tone="danger"
@@ -91,11 +92,11 @@ export const CreditsPanel = observer(function CreditsPanel({
               {t("copilotPlan.credits.lowBody", { remaining, allowance, date: resetDate })}
             </TkAlert>
           )}
-          <div className="billing-plan-facts">
+          <TkStatGrid>
             <TkMetric label={t("copilotPlan.credits.used")} value={used} />
             <TkMetric label={t("copilotPlan.credits.remaining")} value={remaining} />
             <TkMetric label={t("copilotPlan.current.creditsPerMonth")} value={allowance} />
-          </div>
+          </TkStatGrid>
           <TkSegmentedMeter
             label={t("copilotPlan.credits.meterLabel")}
             total={credits.allowanceCredits}
@@ -109,7 +110,7 @@ export const CreditsPanel = observer(function CreditsPanel({
               series: BUCKET_SERIES[bucket],
             }))}
           />
-        </div>
+        </TkFormStack>
       </TkPanelBody>
     </TkPanel>
   );

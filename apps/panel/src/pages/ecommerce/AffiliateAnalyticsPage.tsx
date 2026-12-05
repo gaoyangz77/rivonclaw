@@ -13,7 +13,7 @@ import { AffiliateExploreTab } from "./components/AffiliateExploreTab.js";
 import { AffiliateDetailsTab } from "./components/AffiliateDetailsTab.js";
 import { AffiliateOverviewTab } from "./components/AffiliateOverviewTab.js";
 import { AffiliatePageFrame } from "./components/AffiliateUi.js";
-import { TkPanel } from "../../components/design-system/index.js";
+import { TkEmptyState, TkPanel } from "../../components/design-system/index.js";
 import "./AffiliateAnalyticsPage.css";
 import "./components/AffiliateUi.css";
 
@@ -91,9 +91,11 @@ export function AffiliateAnalyticsPage() {
   if (!user) {
     return (
       <AffiliatePageFrame>
-        <TkPanel as="section" className="affiliate-state">
-          <strong>{t("ecommerce.affiliateAnalytics.signInTitle")}</strong>
-          <p>{t("ecommerce.affiliateAnalytics.signInBody")}</p>
+        <TkPanel as="section">
+          <TkEmptyState
+            title={t("ecommerce.affiliateAnalytics.signInTitle")}
+            description={t("ecommerce.affiliateAnalytics.signInBody")}
+          />
         </TkPanel>
       </AffiliatePageFrame>
     );
@@ -102,9 +104,11 @@ export function AffiliateAnalyticsPage() {
   return (
     <AffiliatePageFrame className="affiliate-analytics-page">
       {shops.length === 0 ? (
-        <TkPanel as="section" className="affiliate-state is-upgrade">
-          <strong>{t("ecommerce.affiliateAnalytics.noEntitlementTitle")}</strong>
-          <p>{t("ecommerce.affiliateAnalytics.noEntitlementBody")}</p>
+        <TkPanel as="section">
+          <TkEmptyState
+            title={t("ecommerce.affiliateAnalytics.noEntitlementTitle")}
+            description={t("ecommerce.affiliateAnalytics.noEntitlementBody")}
+          />
         </TkPanel>
       ) : tab === "OVERVIEW" ? (
         <AffiliateOverviewTab shops={shops} />

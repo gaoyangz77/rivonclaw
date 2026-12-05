@@ -4,7 +4,7 @@ import {
 } from "../../components/rules/setting-group-registration.js";
 import { TkFormStack } from "../../components/design-system/index.js";
 import { AffiliateAiEnablementGate } from "./components/AffiliateAiEnablementGate.js";
-import { AffiliateApprovalsSection } from "./components/AffiliateApprovalsSection.js";
+import { AffiliateApprovalPolicyPanel } from "./components/AffiliateApprovalPolicyPanel.js";
 import { AffiliateCreatorBusinessSettingsPanel } from "./components/AffiliateCreatorBusinessSettingsPanel.js";
 import { AffiliateMessageLookbackPanel } from "./components/AffiliateMessageLookbackPanel.js";
 import { AFFILIATE_SAMPLE_REVIEW_REGISTRATION } from "./affiliate-sample-review-entry.js";
@@ -31,7 +31,7 @@ function AiEnabledWithGateSection() {
 function ApprovalsEntrySection() {
   return (
     <div className="affiliate-team-tokens" data-tutorial-id="affiliate-rules-approvals">
-      <AffiliateApprovalsSection />
+      <AffiliateApprovalPolicyPanel />
     </div>
   );
 }

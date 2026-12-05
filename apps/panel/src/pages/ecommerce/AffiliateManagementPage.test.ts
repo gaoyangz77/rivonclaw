@@ -474,10 +474,10 @@ describe("AffiliateManagementPage proposal source", () => {
 
     expect(page).toContain('const pagedProposalView = agentWorkspaceView === "ALL";');
     expect(page).toContain('workbenchTab === "ALL_AGENT" &&');
-    expect(page).toContain(
-      'className="affiliate-workbench-table-footer affiliate-proposal-pagination"',
-    );
-    expect(page).toContain("ecommerce.affiliateWorkspace.proposalPagination.pagePosition");
+    expect(page).toContain('<TkPanelFooter data-tutorial-id="affiliate-agent-work-pagination">');
+    expect(page).toContain("page={activeProposalPageStack.pageIndex + 1}");
+    expect(page).toContain("options: AFFILIATE_PROPOSAL_PAGE_SIZE_OPTIONS");
+    expect(page).not.toContain("ecommerce.affiliateWorkspace.proposalPagination");
     expect(page).toContain(
       'workbenchTab === "PENDING_AGENT" && (hasMoreProposals || loadingMoreProposals)',
     );
@@ -1297,7 +1297,7 @@ describe("Affiliate canonical UI contract", () => {
       "utf8",
     );
 
-    expect(page).toContain("affiliate-agent-workspace-controls");
+    expect(page).toContain("<AgentWorkFilterBar");
     expect(tabs).toContain('{ id: "PENDING_AGENT", labelKey: "pendingAgent" }');
     expect(tabs).toContain('{ id: "ESCALATIONS", labelKey: "pendingEscalations"');
     expect(tabs).toContain('{ id: "ALL_AGENT", labelKey: "allAgent" }');
@@ -1307,9 +1307,8 @@ describe("Affiliate canonical UI contract", () => {
     expect(page).toContain("onChange={(value) => setWorkbenchTab(value as AffiliateWorkbenchTab)}");
     expect(tabs.indexOf('{ id: "PENDING_AGENT"')).toBeLessThan(tabs.indexOf('{ id: "ESCALATIONS"'));
     expect(tabs.indexOf('{ id: "ESCALATIONS"')).toBeLessThan(tabs.indexOf('{ id: "ALL_AGENT"'));
-    expect(page).toMatch(
-      /workbenchTab === "PENDING_AGENT"\s*\|\|\s*workbenchTab === "ALL_AGENT"\s*\|\|\s*workbenchTab === "ESCALATIONS"/,
-    );
+    expect(page).toContain('{workbenchTab === "SAMPLES" || workbenchTab === "MESSAGES" ? (');
+    expect(page).toMatch(/workbenchTab === "ESCALATIONS" \? \(\s*<AffiliateEscalationQueue/);
     expect(page).not.toContain('role="switch"');
     expect(page).not.toContain("AGENT_WORKSPACE_VIEWS.map");
     expect(page).not.toContain("ecommerce.affiliateWorkspace.approvalQueueTitle");
@@ -1319,6 +1318,7 @@ describe("Affiliate canonical UI contract", () => {
     expect(page).toContain("AFFILIATE_ESCALATION_PAGE_SIZE = 25");
     expect(page).toContain("offset: escalationOffset");
     expect(page).toContain("onPageChange={setEscalationOffset}");
+    expect(page).toContain("onPageChange={(page) => onPageChange((page - 1) * pageSize)}");
   });
 
   it("renders pending escalations with the shared interactive table contract", () => {
@@ -1336,7 +1336,7 @@ describe("Affiliate canonical UI contract", () => {
     expect(queue).toContain("<TkInteractiveTableRow");
     expect(queue).toContain("onActivate={() => onOpen(item)}");
     expect(queue).toContain("<TkBadge");
-    expect(queue).toContain('<TkButton\n            variant="secondary"\n            size="sm"');
+    expect(queue).toContain("<TkPagination");
     expect(queue).not.toContain('role="table"');
     expect(queue).not.toContain('className="btn btn-secondary"');
     expect(queue).not.toContain("affiliate-workbench-entity-row");
@@ -1405,7 +1405,8 @@ describe("Affiliate canonical UI contract", () => {
     expect(table).toContain("affiliate-agent-work-table-creator-button");
     expect(table).toContain("event.stopPropagation()");
     expect(table).toContain("proposal.creatorProfile.username");
-    expect(table).toContain("affiliate-agent-work-table-creator-metrics");
+    expect(table).toContain('<th scope="col" className="tk-v1-table-cell-numeric">');
+    expect(table).not.toContain("affiliate-agent-work-table-creator-metrics");
     expect(table).toContain("proposal.creatorFollowerCount");
     expect(table).toContain("proposal.creatorAverageVideoViews");
     expect(table).toContain("proposal.creatorEngagementRate");
@@ -2420,11 +2421,11 @@ describe("creator tag catalog wiring", () => {
     expect(creatorCard).toContain("<CreatorPlatformHandle handle={handle} />");
     expect(creatorCard).not.toContain("<CreatorPlatformId");
     expect(creatorCard).not.toContain("creatorPlatformIdentity(profile)");
-    expect(creatorDetail).toContain("affiliate-relationship-header-progress");
-    expect(creatorDetail).toContain("affiliate-relationship-detail-title-row");
+    // The collaboration progress is the first badge of the detail header's meta row.
+    expect(creatorDetail).toContain("meta={");
     expect(creatorDetail).toContain("creatorSampleTierDisplay(t, cooperationProgressTier)");
-    expect(creatorDetail.indexOf("affiliate-relationship-header-progress")).toBeLessThan(
-      creatorDetail.indexOf("affiliate-relationship-work-modal-meta"),
+    expect(creatorDetail.indexOf("creatorSampleTierDisplay(t, cooperationProgressTier)")).toBeLessThan(
+      creatorDetail.indexOf("ecommerce.affiliateWorkspace.creatorRelationshipPrimaryObject"),
     );
     expect(chinese).toContain('sampleTierColumnLabel: "合作进度"');
     expect(chinese).toContain('sampleTierFilterLabel: "合作进度"');

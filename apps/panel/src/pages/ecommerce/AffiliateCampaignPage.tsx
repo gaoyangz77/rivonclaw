@@ -24,15 +24,30 @@ import {
 } from "../../components/icons.js";
 import { Select } from "../../components/inputs/Select.js";
 import { LoadingSpinner } from "../../components/LoadingSpinner.js";
-import { RemoteMediaImage } from "../../components/images/RemoteMediaImage.js";
 import { ProductTableCell } from "../../components/ecommerce/ProductTableCell.js";
 import { TkConfirmDialog as ConfirmDialog } from "../../components/design-system/index.js";
 import { TkModal as Modal } from "../../components/design-system/index.js";
 import { useToast } from "../../components/Toast.js";
+import { filterBarLabels, paginationLabels, paginationSummary } from "../../lib/pattern-labels.js";
 import {
   TkAlert,
   TkButton,
+  TkCheckbox,
   TkChoiceSelect,
+  TkCluster,
+  TkEmptyState,
+  TkFilterBar,
+  TkLoadingState,
+  TkFormStack,
+  TkKeyValueList,
+  TkMetric,
+  TkModalBody,
+  TkModalFooter,
+  TkModalHeader,
+  TkPagination,
+  TkPanelFooter,
+  TkStatGrid,
+  TkSelect,
   TkField,
   TkInfoTip,
   TkInteractiveTableRow,
@@ -42,6 +57,7 @@ import {
   TkPanelHeader,
   TkPrivate,
   TkTableFrame,
+  TkText,
   usePrivacyMode,
 } from "../../components/design-system/index.js";
 import {
@@ -471,7 +487,10 @@ export function campaignSkipsDirectMessage(mode: GQL.AffiliateCampaignFirstTouch
  */
 export const CAMPAIGN_MESSAGE_TEMPLATE_MAX_LENGTH = 2000;
 
-export type CampaignTemplateContentIssue = "templateTooLong" | "templateContainsHtml" | "templateContainsUrl";
+export type CampaignTemplateContentIssue =
+  | "templateTooLong"
+  | "templateContainsHtml"
+  | "templateContainsUrl";
 
 /**
  * Mirrors Backend `validateAffiliateCampaignMessageTemplate` for the rules the
@@ -899,7 +918,10 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     >;
   }>(AFFILIATE_CAMPAIGN_CREATOR_LIST_SUMMARY_QUERY, {
     variables: { input: { id: editingCampaignId, limit: 1 } },
-    skip: !wizardOpen || !editingCampaignId || form.strategy !== GQL.AffiliateCampaignSelectionStrategy.CreatorList,
+    skip:
+      !wizardOpen ||
+      !editingCampaignId ||
+      form.strategy !== GQL.AffiliateCampaignSelectionStrategy.CreatorList,
     fetchPolicy: "cache-and-network",
   });
   const screeningQuery = useQuery<{
@@ -1186,10 +1208,10 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
 
   const selectedShop = shops.find((shop) => shop.id === form.shopId);
   const selectedShopPrereqIssues = affiliateShopPrerequisiteIssues(selectedShop);
-  const selectedShopModel = (
-    (entityStore?.shops ?? []).find((model) => model.id === selectedShop?.id) ?? null
-  ) as
-    | (typeof entityStore.shops[number] & {
+  const selectedShopModel = ((entityStore?.shops ?? []).find(
+    (model) => model.id === selectedShop?.id,
+  ) ?? null) as
+    | ((typeof entityStore.shops)[number] & {
         enableAffiliateServiceOnBackend?: () => Promise<unknown>;
       })
     | null;
@@ -1201,13 +1223,13 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   }
   const canAutoFixShopPrereqs = Boolean(
     selectedShop &&
-      selectedShopPrereqIssues.missingDailyOutreachLimit &&
-      typeof selectedShopModel?.update === "function",
+    selectedShopPrereqIssues.missingDailyOutreachLimit &&
+    typeof selectedShopModel?.update === "function",
   );
   const canEnableAffiliateAi = Boolean(
     selectedShop &&
-      (typeof selectedShopModel?.setAffiliateServiceEnabled === "function" ||
-        typeof selectedShopModel?.enableAffiliateServiceOnBackend === "function"),
+    (typeof selectedShopModel?.setAffiliateServiceEnabled === "function" ||
+      typeof selectedShopModel?.enableAffiliateServiceOnBackend === "function"),
   );
   const showAffiliateAiOffNotice = Boolean(
     selectedShop && selectedShopPrereqIssues.affiliateServiceDisabled,
@@ -1218,9 +1240,10 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     selectedCampaign?.shopId ?? "",
   );
   const capabilities = capabilitiesQuery.data?.affiliateMarketplaceCreatorRuleCapabilities;
-  const selectedCampaignInterpretationNode = guidanceInterpretationQuery.data?.affiliateCampaigns.find(
-    (campaign) => campaign.id === selectedCampaignId,
-  )?.guidanceInterpretation;
+  const selectedCampaignInterpretationNode =
+    guidanceInterpretationQuery.data?.affiliateCampaigns.find(
+      (campaign) => campaign.id === selectedCampaignId,
+    )?.guidanceInterpretation;
   const selectedCampaignInterpretation = selectedCampaignInterpretationNode
     ? {
         checklist: guidanceChecklistView(selectedCampaignInterpretationNode.checklist),
@@ -1247,11 +1270,12 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         (campaign) => campaign.id === selectedCampaignId,
       )?.creatorList ?? null)
     : null;
-  const editingCreatorListTotal = formIsCreatorList && editingCampaignId
-    ? (editingCreatorListQuery.data?.affiliateCampaigns.find(
-        (campaign) => campaign.id === editingCampaignId,
-      )?.creatorList?.total ?? null)
-    : null;
+  const editingCreatorListTotal =
+    formIsCreatorList && editingCampaignId
+      ? (editingCreatorListQuery.data?.affiliateCampaigns.find(
+          (campaign) => campaign.id === editingCampaignId,
+        )?.creatorList?.total ?? null)
+      : null;
   const searchPlanSummaries = activeSearchPlanPageBuffer.items;
   const selectedSearchPlanSummary =
     searchPlanSummaries.find((summaryItem) => summaryItem.plan.id === selectedSearchPlanId) ?? null;
@@ -1396,13 +1420,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   ]);
 
   useEffect(() => {
-    if (
-      !wizardOpen ||
-      !guidedMode ||
-      editingCampaignId ||
-      form.shopId ||
-      shops.length === 0
-    ) {
+    if (!wizardOpen || !guidedMode || editingCampaignId || form.shopId || shops.length === 0) {
       return;
     }
     const firstShopId = shops[0]!.id;
@@ -1634,7 +1652,10 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     const productId = leadProductId;
     setRestoringDefaultName(true);
     try {
-      const name = defaultCampaignName(await fetchCampaignNamingContext(shopId, productId), productId);
+      const name = defaultCampaignName(
+        await fetchCampaignNamingContext(shopId, productId),
+        productId,
+      );
       if (!name) {
         showToast(t("ecommerce.affiliateCampaign.campaignNameNoTemplate"), "warning");
         return;
@@ -1952,9 +1973,9 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const isGuidedActive = guidedMode && !editingCampaignId;
   const step1ProductReady = Boolean(
     form.shopId &&
-      leadProductId &&
-      productPreview?.productId === leadProductId &&
-      isAffiliateCampaignNameValid(form.name),
+    leadProductId &&
+    productPreview?.productId === leadProductId &&
+    isAffiliateCampaignNameValid(form.name),
   );
   const step2Ready =
     targetStepIssues.length === 0 &&
@@ -1991,8 +2012,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       if (!suggestion) throw new Error("CAMPAIGN_AI_SUGGESTION_FAILED");
       setForm((current) => ({ ...current, ...applyCampaignAiSuggestion(current, suggestion) }));
       const requiresPlaceholderRepair =
-        !skipDirectMessage &&
-        affiliateCampaignAiTemplateMissingCreatorPlaceholder(suggestion.text);
+        !skipDirectMessage && affiliateCampaignAiTemplateMissingCreatorPlaceholder(suggestion.text);
       showToast(
         t(
           requiresPlaceholderRepair
@@ -2112,8 +2132,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         variables: {
           input: {
             campaignId: campaign.id,
-            name:
-              defaultName || t("ecommerce.affiliateCampaign.copyName", { name: campaign.name }),
+            name: defaultName || t("ecommerce.affiliateCampaign.copyName", { name: campaign.name }),
           },
         },
       });
@@ -2317,13 +2336,9 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   };
 
   const campaignDetailActions = selectedCampaign ? (
-    <div className="affiliate-campaign-detail-actions affiliate-campaign-detail-actions-card">
+    <>
       {!isTerminalCampaignStatus(selectedCampaign.status) && (
-        <TkButton
-          type="button"
-          variant="secondary"
-          onClick={() => openEdit(selectedCampaign)}
-        >
+        <TkButton type="button" variant="secondary" onClick={() => openEdit(selectedCampaign)}>
           {t("ecommerce.affiliateCampaign.edit")}
         </TkButton>
       )}
@@ -2361,11 +2376,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
           variant={
             selectedCampaign.status === GQL.AffiliateCampaignStatus.Active ? "secondary" : "primary"
           }
-          className={
-            selectedCampaign.status === GQL.AffiliateCampaignStatus.Active
-              ? undefined
-              : "affiliate-campaign-primary-action"
-          }
           disabled={
             statusMutationState.loading ||
             (selectedCampaign.status !== GQL.AffiliateCampaignStatus.Active &&
@@ -2378,7 +2388,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             : t("ecommerce.affiliateCampaign.reopen")}
         </TkButton>
       )}
-    </div>
+    </>
   ) : null;
 
   return (
@@ -2390,7 +2400,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         title={t("ecommerce.affiliateCampaign.title")}
         subtitle={t("ecommerce.affiliateCampaign.subtitle")}
         actions={
-          <div className="affiliate-campaign-hero-actions">
+          <>
             <TkButton
               variant="secondary"
               leadingIcon={<RefreshIcon />}
@@ -2408,7 +2418,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             >
               {t("ecommerce.affiliateCampaign.create")}
             </TkButton>
-          </div>
+          </>
         }
       />
 
@@ -2428,11 +2438,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                 >
                   {t("onboardingAffiliate.bannerCta")}
                 </TkButton>
-                <TkButton
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => dismissModuleGuide("affiliate")}
-                >
+                <TkButton variant="ghost" size="sm" onClick={() => dismissModuleGuide("affiliate")}>
                   {t("onboardingAffiliate.bannerDismiss")}
                 </TkButton>
               </div>
@@ -2442,294 +2448,240 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
           </TkAlert>
         )}
 
-      <section
-        className="affiliate-campaign-command-strip"
-        data-tutorial-id="affiliate-campaign-summary"
-      >
-        <div className="affiliate-campaign-window">
-          <div className="affiliate-campaign-window-copy">
-            <span>{t("ecommerce.affiliateCampaign.sendingWindow")}</span>
-            <small>
-              {t("ecommerce.affiliateCampaign.localTime")} ·{" "}
-              {t("ecommerce.affiliateCampaign.pacing.uniform")}
-            </small>
-          </div>
-          <div className="affiliate-campaign-window-range">
-            <strong>08:00</strong>
-            <div aria-hidden="true">
-              <i />
-              <i />
-            </div>
-            <strong>22:00</strong>
-          </div>
-        </div>
-        <CampaignMetric
-          label={t("ecommerce.affiliateCampaign.activeShops")}
-          value={activeShopCount}
-          detail={t("ecommerce.affiliateCampaign.activeShopsDescription")}
+      <TkStatGrid data-tutorial-id="affiliate-campaign-summary">
+        <TkMetric
+          label={t("ecommerce.affiliateCampaign.sendingWindow")}
+          value="08:00 – 22:00"
+          note={`${t("ecommerce.affiliateCampaign.localTime")} · ${t("ecommerce.affiliateCampaign.pacing.uniform")}`}
         />
-        <CampaignMetric
+        <TkMetric
+          label={t("ecommerce.affiliateCampaign.activeShops")}
+          value={formatNumber(activeShopCount)}
+          note={t("ecommerce.affiliateCampaign.activeShopsDescription")}
+        />
+        <TkMetric
           label={t("ecommerce.affiliateCampaign.activeCampaigns")}
-          value={activeCount}
-          detail={t("ecommerce.affiliateCampaign.totalCampaigns", {
+          value={formatNumber(activeCount)}
+          note={t("ecommerce.affiliateCampaign.totalCampaigns", {
             count: campaignPortfolio.length,
           })}
         />
-        <CampaignMetric
+        <TkMetric
           label={t("ecommerce.affiliateCampaign.dailyTargetTotal")}
-          value={dailyTargetTotal}
-          detail={t("ecommerce.affiliateCampaign.acrossActiveCampaigns")}
+          value={formatNumber(dailyTargetTotal)}
+          note={t("ecommerce.affiliateCampaign.acrossActiveCampaigns")}
         />
-      </section>
+      </TkStatGrid>
 
       {campaignPortfolio.length === 0 && campaignPortfolioQuery.loading ? (
-        <TkPanel
-          as="section"
-          padding="none"
-          clip
-          className="affiliate-campaign-directory"
-          data-tutorial-id="affiliate-campaign-directory"
-        >
-          <LoadingSpinner variant="page" />
+        <TkPanel as="section" padding="none" clip data-tutorial-id="affiliate-campaign-directory">
+          <TkPanelBody>
+            <TkLoadingState label={t("common.loading")} />
+          </TkPanelBody>
         </TkPanel>
       ) : campaignPortfolio.length === 0 ? (
-        <section
-          className="affiliate-campaign-empty"
-          data-tutorial-id="affiliate-campaign-directory"
-        >
-          <div className="affiliate-campaign-empty-orbit" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-          <div>
-            <span>{t("ecommerce.affiliateCampaign.emptyLabel")}</span>
-            <h2>{t("ecommerce.affiliateCampaign.emptyTitle")}</h2>
-            <p>{t("ecommerce.affiliateCampaign.emptyDescription")}</p>
-            <div className="affiliate-campaign-empty-actions">
-              {!onboardingState.milestones.affiliateQuickstartDone && (
-                <TkButton
-                  type="button"
-                  variant="primary"
-                  data-testid="affiliate-empty-guided-cta"
-                  onClick={() => openCreate({ guided: true })}
-                >
-                  {t("onboardingAffiliate.guidedEmptyCta")}
-                </TkButton>
-              )}
-              <TkButton
-                type="button"
-                variant={
-                  onboardingState.milestones.affiliateQuickstartDone ? "primary" : "secondary"
-                }
-                onClick={() => openCreate()}
-              >
-                {t("ecommerce.affiliateCampaign.createFirst")}
-              </TkButton>
-            </div>
-          </div>
-        </section>
+        <TkPanel as="section" padding="none" clip data-tutorial-id="affiliate-campaign-directory">
+          <TkPanelBody>
+            <TkEmptyState
+              eyebrow={t("ecommerce.affiliateCampaign.emptyLabel")}
+              title={t("ecommerce.affiliateCampaign.emptyTitle")}
+              description={t("ecommerce.affiliateCampaign.emptyDescription")}
+              action={
+                <TkCluster>
+                  {!onboardingState.milestones.affiliateQuickstartDone && (
+                    <TkButton
+                      type="button"
+                      variant="primary"
+                      data-testid="affiliate-empty-guided-cta"
+                      onClick={() => openCreate({ guided: true })}
+                    >
+                      {t("onboardingAffiliate.guidedEmptyCta")}
+                    </TkButton>
+                  )}
+                  <TkButton
+                    type="button"
+                    variant={
+                      onboardingState.milestones.affiliateQuickstartDone ? "primary" : "secondary"
+                    }
+                    onClick={() => openCreate()}
+                  >
+                    {t("ecommerce.affiliateCampaign.createFirst")}
+                  </TkButton>
+                </TkCluster>
+              }
+            />
+          </TkPanelBody>
+        </TkPanel>
       ) : (
-        <TkPanel
-          as="section"
-          padding="none"
-          clip
-          className="affiliate-campaign-directory"
-          data-tutorial-id="affiliate-campaign-directory"
-        >
+        <TkPanel as="section" padding="none" clip data-tutorial-id="affiliate-campaign-directory">
           <TkPanelHeader
-            className="affiliate-campaign-directory-header"
             headingLevel={2}
             eyebrow={t("ecommerce.affiliateCampaign.portfolio")}
             title={t("ecommerce.affiliateCampaign.campaignTableTitle")}
             description={t("ecommerce.affiliateCampaign.campaignTableDescription")}
             actions={
-              <div className="affiliate-campaign-directory-tools">
-                <fieldset
-                  className="affiliate-campaign-directory-status-filter"
-                  aria-label={t("ecommerce.affiliateCampaign.statusFilter")}
-                >
-                  <legend>{t("ecommerce.affiliateCampaign.statusFilter")}</legend>
-                  <div className="affiliate-campaign-status-options">
-                    {CAMPAIGN_STATUS_FILTER_OPTIONS.map((status) => {
-                      const checked = campaignStatusFilters.includes(status);
-                      return (
-                        <label
-                          key={status}
-                          className={`affiliate-campaign-status-option${checked ? " affiliate-campaign-status-option-selected" : ""}`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => toggleCampaignStatusFilter(status)}
-                          />
-                          <span>{campaignStatusLabel(status, t)}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </fieldset>
-                <div className="affiliate-campaign-directory-count">
-                  <strong>{formatNumber(campaigns.length)}</strong>
-                  <span>{t("ecommerce.affiliateCampaign.campaignCountLabel")}</span>
-                </div>
+              <TkBadge>
+                {formatNumber(campaigns.length)}{" "}
+                {t("ecommerce.affiliateCampaign.campaignCountLabel")}
+              </TkBadge>
+            }
+          />
+          <TkFilterBar
+            label={filterBarLabels(t).label}
+            filters={
+              <div
+                className="tk-v1-field"
+                role="group"
+                aria-labelledby="affiliate-campaign-status-filter-label"
+              >
+                <span id="affiliate-campaign-status-filter-label" className="tk-v1-label">
+                  {t("ecommerce.affiliateCampaign.statusFilter")}
+                </span>
+                <TkCluster>
+                  {CAMPAIGN_STATUS_FILTER_OPTIONS.map((status) => (
+                    <TkCheckbox
+                      key={status}
+                      label={campaignStatusLabel(status, t)}
+                      checked={campaignStatusFilters.includes(status)}
+                      onChange={() => toggleCampaignStatusFilter(status)}
+                    />
+                  ))}
+                </TkCluster>
               </div>
             }
           />
-          <TkTableFrame variant="embedded" className="affiliate-campaign-directory-table-wrap">
-            <table className="affiliate-campaign-directory-table">
-              <thead>
-                <tr>
-                  <th>{t("ecommerce.affiliateCampaign.campaign")}</th>
-                  <th>{t("ecommerce.affiliateCampaign.shopAndMarket")}</th>
-                  <th className="tk-v1-table-cell-shrink">
-                    {t("ecommerce.affiliateCampaign.statusLabel")}
-                  </th>
-                  <th className="tk-v1-table-cell-numeric">
-                    {t("ecommerce.affiliateCampaign.dailyTarget")}
-                  </th>
-                  <th>{t("ecommerce.affiliateCampaign.selectionBoundary")}</th>
-                  <th className="tk-v1-table-cell-shrink">
-                    {t("ecommerce.affiliateCampaign.createdByLabel")}
-                  </th>
-                  <th>{t("ecommerce.affiliateCampaign.product")}</th>
-                  <th
-                    className="tk-v1-table-cell-shrink tk-v1-table-cell-end"
-                    aria-label={t("ecommerce.affiliateCampaign.openDetail")}
-                  />
-                </tr>
-              </thead>
-              <tbody>
-                {visibleCampaigns.length === 0 && (
-                  <tr className="affiliate-campaign-directory-empty-row">
-                    <td colSpan={8}>{t("ecommerce.affiliateCampaign.noCampaignsForStatus")}</td>
+          {visibleCampaigns.length === 0 ? (
+            <TkPanelBody>
+              <TkEmptyState title={t("ecommerce.affiliateCampaign.noCampaignsForStatus")} />
+            </TkPanelBody>
+          ) : (
+            <TkTableFrame variant="embedded">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{t("ecommerce.affiliateCampaign.campaign")}</th>
+                    <th>{t("ecommerce.affiliateCampaign.shopAndMarket")}</th>
+                    <th className="tk-v1-table-cell-shrink">
+                      {t("ecommerce.affiliateCampaign.statusLabel")}
+                    </th>
+                    <th className="tk-v1-table-cell-numeric">
+                      {t("ecommerce.affiliateCampaign.dailyTarget")}
+                    </th>
+                    <th>{t("ecommerce.affiliateCampaign.selectionBoundary")}</th>
+                    <th className="tk-v1-table-cell-shrink">
+                      {t("ecommerce.affiliateCampaign.createdByLabel")}
+                    </th>
+                    <th>{t("ecommerce.affiliateCampaign.product")}</th>
+                    <th
+                      className="tk-v1-table-cell-shrink tk-v1-table-cell-end"
+                      aria-label={t("ecommerce.affiliateCampaign.openDetail")}
+                    />
                   </tr>
-                )}
-                {visibleCampaigns.map((campaign) => {
-                  const campaignShop = shops.find((shop) => shop.id === campaign.shopId);
-                  const campaignShopLabel = campaignShopDisplayName(campaignShop, campaign.shopId);
-                  const campaignProductTitle = campaign.productSnapshot?.title?.trim() ?? "";
-                  const isJustCreated = onboardingState.lastCreatedCampaignId === campaign.id;
-                  return (
-                    <TkInteractiveTableRow
-                      key={campaign.id}
-                      data-tutorial-id="affiliate-campaign-item"
-                      className={isJustCreated ? "affiliate-quickstart-row-highlight" : undefined}
-                      onActivate={() => setSelectedCampaignId(campaign.id)}
-                    >
-                      <td>
-                        <div className="affiliate-campaign-directory-name">
-                          <span
-                            className={`affiliate-campaign-status-dot is-${campaign.status.toLowerCase()}`}
-                          />
-                          <div>
-                            <div className="affiliate-quickstart-badge-row">
-                              <strong>{campaign.name}</strong>
-                              {campaign.searchYield.needsAttention && (
-                                <TkBadge
-                                  tone="warning"
-                                  title={t("ecommerce.affiliateCampaign.lowYield.listBadgeTitle")}
-                                >
-                                  {t("ecommerce.affiliateCampaign.lowYield.listBadge")}
-                                </TkBadge>
-                              )}
-                              {isJustCreated && (
-                                <TkBadge tone="success">
-                                  {t("onboardingAffiliate.justCreatedBadge")}
-                                </TkBadge>
-                              )}
-                            </div>
-                            <small>
-                              {t("ecommerce.affiliateCampaign.templateVersion", {
-                                version: campaign.templateVersion,
-                              })}{" "}
-                              · {formatDateTime(campaign.updatedAt)}
-                            </small>
+                </thead>
+                <tbody>
+                  {visibleCampaigns.map((campaign) => {
+                    const campaignShop = shops.find((shop) => shop.id === campaign.shopId);
+                    const campaignShopLabel = campaignShopDisplayName(
+                      campaignShop,
+                      campaign.shopId,
+                    );
+                    const campaignProductTitle = campaign.productSnapshot?.title?.trim() ?? "";
+                    const isJustCreated = onboardingState.lastCreatedCampaignId === campaign.id;
+                    return (
+                      <TkInteractiveTableRow
+                        key={campaign.id}
+                        data-tutorial-id="affiliate-campaign-item"
+                        className={isJustCreated ? "affiliate-quickstart-row-highlight" : undefined}
+                        onActivate={() => setSelectedCampaignId(campaign.id)}
+                      >
+                        <td>
+                          <div className="affiliate-quickstart-badge-row">
+                            <strong>{campaign.name}</strong>
+                            {campaign.searchYield.needsAttention && (
+                              <TkBadge
+                                tone="warning"
+                                title={t("ecommerce.affiliateCampaign.lowYield.listBadgeTitle")}
+                              >
+                                {t("ecommerce.affiliateCampaign.lowYield.listBadge")}
+                              </TkBadge>
+                            )}
+                            {isJustCreated && (
+                              <TkBadge tone="success">
+                                {t("onboardingAffiliate.justCreatedBadge")}
+                              </TkBadge>
+                            )}
                           </div>
-                        </div>
-                      </td>
-                      <td>
-                        <div className="affiliate-campaign-directory-shop">
+                          <TkText as="div" tone="muted" size="supporting">
+                            {t("ecommerce.affiliateCampaign.templateVersion", {
+                              version: campaign.templateVersion,
+                            })}{" "}
+                            · {formatDateTime(campaign.updatedAt)}
+                          </TkText>
+                        </td>
+                        <td>
                           <TkPrivate as="strong" sensitive={campaignShopLabel.sensitive}>
                             {campaignShopLabel.text}
                           </TkPrivate>
-                          <small>{campaign.market}</small>
-                        </div>
-                      </td>
-                      <td className="tk-v1-table-cell-shrink">
-                        <span
-                          className={`affiliate-campaign-status is-${campaign.status.toLowerCase()}`}
-                        >
-                          {campaignStatusLabel(campaign.status, t)}
-                        </span>
-                      </td>
-                      <td className="tk-v1-table-cell-numeric">
-                        <strong>{formatNumber(campaign.dailyOutreachTarget)}</strong>
-                        <small>{t("ecommerce.affiliateCampaign.messagesPerDayShort")}</small>
-                      </td>
-                      <td>
-                        <strong>
-                          {campaignStrategyLabel(campaign.selectionPolicy.strategy, t)}
-                        </strong>
-                        <small>{campaignRuleSummary(campaign, t)}</small>
-                      </td>
-                      <td className="tk-v1-table-cell-shrink">
-                        {campaignCreatorLabel(campaign, t)}
-                      </td>
-                      <td>
-                        <ProductTableCell
-                          title={campaignProductTitle}
-                          imageUrl={campaign.productSnapshot?.coverImage}
-                          skus={campaign.productSnapshot?.sellerSkus}
-                          skuLabel={t("ecommerce.affiliateCampaign.skuLabel")}
-                          productId={campaignLeadProductId(campaign)}
-                          productIdLabel={t("ecommerce.affiliateCampaign.productIdLabel")}
-                        />
-                      </td>
-                      <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
-                        <ChevronRightIcon />
-                      </td>
-                    </TkInteractiveTableRow>
-                  );
-                })}
-              </tbody>
-            </table>
-          </TkTableFrame>
-          <footer className="affiliate-campaign-directory-pagination">
-            <span>
-              {t("ecommerce.affiliateCampaign.paginationSummary", {
-                from: campaigns.length === 0 ? 0 : campaignPageStart + 1,
-                to: Math.min(campaignPageStart + CAMPAIGNS_PER_PAGE, campaigns.length),
+                          <TkText as="div" tone="muted" size="supporting">
+                            {campaign.market}
+                          </TkText>
+                        </td>
+                        <td className="tk-v1-table-cell-shrink">
+                          <TkBadge tone={campaignStatusTone(campaign.status)}>
+                            {campaignStatusLabel(campaign.status, t)}
+                          </TkBadge>
+                        </td>
+                        <td className="tk-v1-table-cell-numeric">
+                          <strong>{formatNumber(campaign.dailyOutreachTarget)}</strong>
+                          <TkText as="div" tone="muted" size="supporting">
+                            {t("ecommerce.affiliateCampaign.messagesPerDayShort")}
+                          </TkText>
+                        </td>
+                        <td>
+                          <strong>
+                            {campaignStrategyLabel(campaign.selectionPolicy.strategy, t)}
+                          </strong>
+                          <TkText as="div" tone="muted" size="supporting">
+                            {campaignRuleSummary(campaign, t)}
+                          </TkText>
+                        </td>
+                        <td className="tk-v1-table-cell-shrink">
+                          {campaignCreatorLabel(campaign, t)}
+                        </td>
+                        <td>
+                          <ProductTableCell
+                            title={campaignProductTitle}
+                            imageUrl={campaign.productSnapshot?.coverImage}
+                            skus={campaign.productSnapshot?.sellerSkus}
+                            skuLabel={t("ecommerce.affiliateCampaign.skuLabel")}
+                            productId={campaignLeadProductId(campaign)}
+                            productIdLabel={t("ecommerce.affiliateCampaign.productIdLabel")}
+                          />
+                        </td>
+                        <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
+                          <ChevronRightIcon />
+                        </td>
+                      </TkInteractiveTableRow>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </TkTableFrame>
+          )}
+          <TkPanelFooter>
+            <TkPagination
+              {...paginationLabels(t)}
+              summary={paginationSummary(t, {
+                page: campaignPage,
+                pageSize: CAMPAIGNS_PER_PAGE,
+                shown: visibleCampaigns.length,
                 total: campaigns.length,
               })}
-            </span>
-            <div>
-              <button
-                type="button"
-                className="affiliate-campaign-page-button is-direction"
-                aria-label={t("ecommerce.affiliateCampaign.previousPage")}
-                disabled={campaignPage <= 1}
-                onClick={() => setCampaignPage((page) => Math.max(1, page - 1))}
-              >
-                <ChevronRightIcon />
-              </button>
-              <span>
-                {t("ecommerce.affiliateCampaign.pageOf", {
-                  page: campaignPage,
-                  total: campaignPageCount,
-                })}
-              </span>
-              <button
-                type="button"
-                className="affiliate-campaign-page-button is-direction"
-                aria-label={t("ecommerce.affiliateCampaign.nextPage")}
-                disabled={campaignPage >= campaignPageCount}
-                onClick={() => setCampaignPage((page) => Math.min(campaignPageCount, page + 1))}
-              >
-                <ChevronRightIcon />
-              </button>
-            </div>
-          </footer>
+              page={campaignPage}
+              pageCount={campaignPageCount}
+              onPageChange={setCampaignPage}
+            />
+          </TkPanelFooter>
         </TkPanel>
       )}
 
@@ -2745,199 +2697,53 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
               )}`
             : t("ecommerce.affiliateCampaign.detailTitle")
         }
-        hideCloseButton
-        bodyLeadContent={
-          selectedCampaign ? (
-            <div
-              className="affiliate-campaign-modal-lead"
-              data-tutorial-id="affiliate-campaign-detail-overview"
-            >
-              {selectedCampaign.searchYield.needsAttention && (
-                <AffiliateCampaignLowYieldNotice
-                  facts={{
-                    zeroYieldRounds: selectedCampaign.searchYield.zeroYieldRounds,
-                    scanned: selectedCampaign.searchYield.scanned,
-                    slowedUntil: selectedCampaign.searchYield.slowedUntil,
-                  }}
-                  keeping={acknowledgeLowYieldState.loading}
-                  onEdit={() => openEdit(selectedCampaign)}
-                  onKeep={() => void keepLowYieldCampaign(selectedCampaign.id)}
-                />
-              )}
-              <section className="affiliate-campaign-modal-overview">
-                <div className="affiliate-campaign-modal-overview-top">
-                  <div className="affiliate-campaign-modal-identity">
-                    <div className="affiliate-campaign-modal-product-image">
-                      {selectedCampaign.productSnapshot?.coverImage ? (
-                        <RemoteMediaImage
-                          sourceUrl={selectedCampaign.productSnapshot.coverImage}
-                          alt={selectedCampaign.productSnapshot.title}
-                          loading="lazy"
-                          sensitive
-                        />
-                      ) : (
-                        <ShopIcon />
-                      )}
-                    </div>
-                    <div className="affiliate-campaign-modal-identity-copy">
-                      <div className="affiliate-campaign-modal-campaign-heading">
-                        <strong className="affiliate-campaign-modal-campaign-name">
-                          {selectedCampaign.name}
-                        </strong>
-                        <span
-                          className={`affiliate-campaign-status is-${selectedCampaign.status.toLowerCase()}`}
-                        >
-                          {campaignStatusLabel(selectedCampaign.status, t)}
-                        </span>
-                      </div>
-                      <div className="affiliate-campaign-modal-context">
-                        <span>{selectedCampaign.market}</span>
-                        <span>{selectedCampaign.resolvedTimeZone}</span>
-                        <span>
-                          {t("ecommerce.affiliateCampaign.templateVersion", {
-                            version: selectedCampaign.templateVersion,
-                          })}
-                        </span>
-                      </div>
-                      <div className="affiliate-campaign-modal-shop-line">
-                        <ShopIcon />
-                        <TkPrivate as="strong" sensitive={selectedCampaignShopLabel.sensitive}>
-                          {selectedCampaignShopLabel.text}
-                        </TkPrivate>
-                        {selectedCampaignShop?.alias?.trim() &&
-                          selectedCampaignShop.shopName?.trim() &&
-                          selectedCampaignShop.alias.trim() !==
-                            selectedCampaignShop.shopName.trim() && (
-                            <TkPrivate as="small">{selectedCampaignShop.shopName.trim()}</TkPrivate>
-                          )}
-                      </div>
-                      <div className="affiliate-campaign-modal-product-line">
-                        <TkPrivate
-                          as="strong"
-                          sensitive={Boolean(selectedCampaign.productSnapshot?.title?.trim())}
-                          title={selectedCampaign.productSnapshot?.title ?? undefined}
-                        >
-                          {selectedCampaign.productSnapshot?.title?.trim() ||
-                            campaignLeadProductId(selectedCampaign)}
-                        </TkPrivate>
-                        <span>
-                          {t("ecommerce.affiliateCampaign.skuLabel")} ·{" "}
-                          <TkPrivate
-                            sensitive={Boolean(selectedCampaign.productSnapshot?.sellerSkus?.[0])}
-                          >
-                            {selectedCampaign.productSnapshot?.sellerSkus?.[0] ?? "—"}
-                          </TkPrivate>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  {campaignDetailActions}
-                </div>
-
-                <div className="affiliate-campaign-modal-policy-row">
-                  <span
-                    className="affiliate-campaign-modal-policy-pill"
-                    title={t(
-                      `ecommerce.affiliateCampaign.pacing.${selectedCampaign.outreachPacingMode === GQL.AffiliateCampaignOutreachPacingMode.Fast ? "fastHint" : "uniformHint"}`,
-                    )}
-                  >
-                    {t(
-                      `ecommerce.affiliateCampaign.pacing.${selectedCampaign.outreachPacingMode === GQL.AffiliateCampaignOutreachPacingMode.Fast ? "fast" : "uniform"}`,
-                    )}
-                  </span>
-                  <span className="affiliate-campaign-modal-policy-pill">
-                    {campaignStrategyLabel(selectedCampaign.selectionPolicy.strategy, t)}
-                  </span>
-                  <span className="affiliate-campaign-modal-policy-pill">
-                    {t("ecommerce.affiliateCampaign.createdByValue", {
-                      creator: campaignCreatorLabel(selectedCampaign, t),
+        hideHeader
+        padding="none"
+        size="2xl"
+        portal
+        className="affiliate-campaign-detail-modal"
+      >
+        {selectedCampaign && (
+          <>
+            <TkModalHeader
+              title={selectedCampaign.name}
+              meta={
+                <>
+                  <TkBadge tone={campaignStatusTone(selectedCampaign.status)}>
+                    {campaignStatusLabel(selectedCampaign.status, t)}
+                  </TkBadge>
+                  <TkText tone="muted" size="supporting">
+                    {t("ecommerce.affiliateCampaign.templateVersion", {
+                      version: selectedCampaign.templateVersion,
                     })}
-                  </span>
-                  <span
-                    className={`affiliate-campaign-modal-readiness${
-                      selectionReadiness == null
-                        ? ""
-                        : selectionReadiness.ready
-                          ? " is-ready"
-                          : " is-blocked"
-                    }`}
-                    title={
-                      selectionReadiness == null
-                        ? t("ecommerce.affiliateCampaign.checkingReadiness")
-                        : selectionReadiness.ready
-                          ? t("ecommerce.affiliateCampaign.ready")
-                          : campaignReadinessMessage(selectionReadiness.reasonCode, t)
-                    }
-                  >
-                    {selectionReadiness == null
-                      ? t("ecommerce.affiliateCampaign.checkingReadiness")
-                      : selectionReadiness.ready
-                        ? t("ecommerce.affiliateCampaign.ready")
-                        : campaignReadinessMessage(selectionReadiness.reasonCode, t)}
-                  </span>
-                  <span className="affiliate-campaign-modal-commission">
-                    {t("ecommerce.affiliateCampaign.ordinaryCommissionRate")} ·{" "}
-                    {affiliateCampaignCommissionRange(
-                      selectedCampaign.products.map((product) => product.commissionRatePercent),
-                    )}
-                  </span>
-                  <span className="affiliate-campaign-modal-commission">
-                    {t("ecommerce.affiliateCampaign.shopAdsCommissionRate")} ·{" "}
-                    {affiliateCampaignCommissionRange(
-                      selectedCampaign.products.map(
-                        (product) =>
-                          product.shopAdsCommissionRatePercent ?? product.commissionRatePercent,
-                      ),
-                    )}
-                  </span>
-                  {selectedCampaign.reachProtectedCreators && (
-                    <span className="affiliate-campaign-modal-commission affiliate-campaign-modal-first-touch">
-                      {t("ecommerce.affiliateCampaign.reachProtectedCreators")}
-                    </span>
-                  )}
-                  {selectedCampaign.excludeOtherBusinessDevelopersCreators && (
-                    <span className="affiliate-campaign-modal-commission affiliate-campaign-modal-first-touch">
-                      {t("ecommerce.affiliateCampaign.excludeOtherBdCreators")}
-                    </span>
-                  )}
-                  {selectedCampaign.selectionPolicy.strategy !==
-                    GQL.AffiliateCampaignSelectionStrategy.CreatorList && (
-                    <span className="affiliate-campaign-modal-commission affiliate-campaign-modal-first-touch">
-                      {t("ecommerce.affiliateCampaign.verticalCreatorsOnly")}:{" "}
-                      {t(
-                        selectedCampaign.verticalCreatorsOnly
-                          ? "ecommerce.affiliateCampaign.verticalCreatorsOnlyYes"
-                          : "ecommerce.affiliateCampaign.verticalCreatorsOnlyNo",
-                      )}
-                    </span>
-                  )}
-                  {campaignSkipsDirectMessage(selectedCampaign.firstTouchMode) ? (
-                    <span className="affiliate-campaign-modal-commission affiliate-campaign-modal-first-touch">
-                      {t("ecommerce.affiliateCampaign.noDirectMessage")}
-                    </span>
-                  ) : (
-                    <button
+                  </TkText>
+                </>
+              }
+              actions={
+                <>
+                  {campaignSkipsDirectMessage(selectedCampaign.firstTouchMode) ? null : (
+                    <TkButton
                       type="button"
-                      className="affiliate-campaign-template-toggle"
+                      variant="ghost"
                       aria-expanded={messageTemplateOpen}
                       onClick={() => setMessageTemplateOpen((open) => !open)}
                     >
                       {messageTemplateOpen
                         ? t("ecommerce.affiliateCampaign.hideFirstMessage")
                         : t("ecommerce.affiliateCampaign.viewFirstMessage")}
-                    </button>
+                    </TkButton>
                   )}
                   {selectedCampaign.collaborationInvitationText && (
-                    <button
+                    <TkButton
                       type="button"
-                      className="affiliate-campaign-template-toggle"
+                      variant="ghost"
                       aria-expanded={invitationTextOpen}
                       onClick={() => setInvitationTextOpen((open) => !open)}
                     >
                       {invitationTextOpen
                         ? t("ecommerce.affiliateCampaign.hideInvitationText")
                         : t("ecommerce.affiliateCampaign.viewInvitationText")}
-                    </button>
+                    </TkButton>
                   )}
                   {selectedCampaignIsCreatorList && (
                     <AffiliateCampaignCreatorListToggle
@@ -2953,110 +2759,307 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                       onToggle={() => setGuidanceChecklistOpen((open) => !open)}
                     />
                   )}
-                </div>
-
-                {selectedCampaign.products.length > 1 ? (
-                  <div className="affiliate-campaign-product-rate-list">
-                    {selectedCampaign.products.map((product, index) => {
-                      const summary = selectedCampaignProductSummaries.find(
-                        (entry) =>
-                          entry.shopId === selectedCampaign.shopId &&
-                          entry.product.productId === product.productId,
-                      )?.product;
-                      return (
-                        <div
-                          className="affiliate-campaign-product-rate-row"
-                          key={product.productId}
-                        >
-                          <div className="affiliate-campaign-product-rate-identity">
-                            {summary?.coverImage ? (
-                              <RemoteMediaImage
-                                sourceUrl={summary.coverImage}
-                                alt=""
-                                loading="lazy"
-                                sensitive
+                  {campaignDetailActions}
+                </>
+              }
+            />
+            <TkModalBody scroll>
+              <LoadedListBackToTop
+                enabled={
+                  searchWorkspaceView === "conditions"
+                    ? activeSearchPlanPageBuffer.loadedMore
+                    : activeCreatorStatePageBuffer.loadedMore
+                }
+              />
+              <TkFormStack gap="lg">
+                {selectedCampaign.searchYield.needsAttention && (
+                  <AffiliateCampaignLowYieldNotice
+                    facts={{
+                      zeroYieldRounds: selectedCampaign.searchYield.zeroYieldRounds,
+                      scanned: selectedCampaign.searchYield.scanned,
+                      slowedUntil: selectedCampaign.searchYield.slowedUntil,
+                    }}
+                    keeping={acknowledgeLowYieldState.loading}
+                    onEdit={() => openEdit(selectedCampaign)}
+                    onKeep={() => void keepLowYieldCampaign(selectedCampaign.id)}
+                  />
+                )}
+                <TkPanel
+                  as="section"
+                  padding="none"
+                  data-tutorial-id="affiliate-campaign-detail-overview"
+                >
+                  <TkPanelBody>
+                    <TkFormStack>
+                      <TkKeyValueList
+                        items={[
+                          {
+                            id: "shop",
+                            label: t("ecommerce.affiliateCampaign.shop"),
+                            value: (
+                              <>
+                                <TkPrivate
+                                  as="strong"
+                                  sensitive={selectedCampaignShopLabel.sensitive}
+                                >
+                                  {selectedCampaignShopLabel.text}
+                                </TkPrivate>
+                                {selectedCampaignShop?.alias?.trim() &&
+                                  selectedCampaignShop.shopName?.trim() &&
+                                  selectedCampaignShop.alias.trim() !==
+                                    selectedCampaignShop.shopName.trim() && (
+                                    <>
+                                      {" "}
+                                      <TkText tone="muted" size="supporting">
+                                        <TkPrivate>
+                                          {selectedCampaignShop.shopName.trim()}
+                                        </TkPrivate>
+                                      </TkText>
+                                    </>
+                                  )}
+                              </>
+                            ),
+                          },
+                          {
+                            id: "market",
+                            label: t("ecommerce.affiliateCampaign.marketAndTimeZone"),
+                            value: `${selectedCampaign.market} · ${selectedCampaign.resolvedTimeZone}`,
+                          },
+                          {
+                            id: "product",
+                            label: t("ecommerce.affiliateCampaign.product"),
+                            value: (
+                              <ProductTableCell
+                                title={selectedCampaign.productSnapshot?.title}
+                                imageUrl={selectedCampaign.productSnapshot?.coverImage}
+                                skus={selectedCampaign.productSnapshot?.sellerSkus}
+                                skuLabel={t("ecommerce.affiliateCampaign.skuLabel")}
+                                productId={campaignLeadProductId(selectedCampaign)}
+                                productIdLabel={t("ecommerce.affiliateCampaign.productIdLabel")}
                               />
-                            ) : (
-                              <span className="affiliate-campaign-product-rate-fallback">
-                                <ShopIcon />
-                              </span>
-                            )}
-                            <div>
-                              <TkPrivate as="strong" sensitive={Boolean(summary?.title)}>
-                                {summary?.title || `Product ${index + 1}`}
-                              </TkPrivate>
-                              <TkPrivate
-                                as="small"
-                                sensitive={Boolean(summary?.skus?.[0]?.sellerSku)}
-                              >
-                                {summary?.skus?.[0]?.sellerSku ||
-                                  t("ecommerce.affiliateCampaign.skuLabel")}
-                              </TkPrivate>
-                            </div>
-                          </div>
-                          <div>
-                            <span>{t("ecommerce.affiliateCampaign.ordinaryCommissionRate")}</span>
-                            <strong>
-                              {affiliateCampaignCommissionRange([product.commissionRatePercent])}
-                            </strong>
-                          </div>
-                          <div>
-                            <span>{t("ecommerce.affiliateCampaign.shopAdsCommissionRate")}</span>
-                            <strong>
-                              {affiliateCampaignCommissionRange([
+                            ),
+                          },
+                        ]}
+                      />
+                      <TkCluster>
+                        <TkBadge
+                          tone="info"
+                          title={t(
+                            `ecommerce.affiliateCampaign.pacing.${selectedCampaign.outreachPacingMode === GQL.AffiliateCampaignOutreachPacingMode.Fast ? "fastHint" : "uniformHint"}`,
+                          )}
+                        >
+                          {t(
+                            `ecommerce.affiliateCampaign.pacing.${selectedCampaign.outreachPacingMode === GQL.AffiliateCampaignOutreachPacingMode.Fast ? "fast" : "uniform"}`,
+                          )}
+                        </TkBadge>
+                        <TkBadge tone="info">
+                          {campaignStrategyLabel(selectedCampaign.selectionPolicy.strategy, t)}
+                        </TkBadge>
+                        <TkBadge tone="info">
+                          {t("ecommerce.affiliateCampaign.createdByValue", {
+                            creator: campaignCreatorLabel(selectedCampaign, t),
+                          })}
+                        </TkBadge>
+                        <TkBadge
+                          tone={
+                            selectionReadiness == null
+                              ? "neutral"
+                              : selectionReadiness.ready
+                                ? "success"
+                                : "warning"
+                          }
+                          title={
+                            selectionReadiness == null
+                              ? t("ecommerce.affiliateCampaign.checkingReadiness")
+                              : selectionReadiness.ready
+                                ? t("ecommerce.affiliateCampaign.ready")
+                                : campaignReadinessMessage(selectionReadiness.reasonCode, t)
+                          }
+                        >
+                          {selectionReadiness == null
+                            ? t("ecommerce.affiliateCampaign.checkingReadiness")
+                            : selectionReadiness.ready
+                              ? t("ecommerce.affiliateCampaign.ready")
+                              : campaignReadinessMessage(selectionReadiness.reasonCode, t)}
+                        </TkBadge>
+                        <TkBadge>
+                          {t("ecommerce.affiliateCampaign.ordinaryCommissionRate")} ·{" "}
+                          {affiliateCampaignCommissionRange(
+                            selectedCampaign.products.map(
+                              (product) => product.commissionRatePercent,
+                            ),
+                          )}
+                        </TkBadge>
+                        <TkBadge>
+                          {t("ecommerce.affiliateCampaign.shopAdsCommissionRate")} ·{" "}
+                          {affiliateCampaignCommissionRange(
+                            selectedCampaign.products.map(
+                              (product) =>
                                 product.shopAdsCommissionRatePercent ??
-                                  product.commissionRatePercent,
-                              ])}
-                            </strong>
-                          </div>
-                          <button
-                            type="button"
-                            title={product.productId}
-                            onClick={() => void copyCampaignProductId(product.productId)}
-                          >
-                            <CopyIcon />
-                            {t("ecommerce.affiliateWorkspace.copyProductPlatformId")}
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : null}
+                                product.commissionRatePercent,
+                            ),
+                          )}
+                        </TkBadge>
+                        {selectedCampaign.reachProtectedCreators && (
+                          <TkBadge>
+                            {t("ecommerce.affiliateCampaign.reachProtectedCreators")}
+                          </TkBadge>
+                        )}
+                        {selectedCampaign.excludeOtherBusinessDevelopersCreators && (
+                          <TkBadge>
+                            {t("ecommerce.affiliateCampaign.excludeOtherBdCreators")}
+                          </TkBadge>
+                        )}
+                        {selectedCampaign.selectionPolicy.strategy !==
+                          GQL.AffiliateCampaignSelectionStrategy.CreatorList && (
+                          <TkBadge>
+                            {t("ecommerce.affiliateCampaign.verticalCreatorsOnly")}:{" "}
+                            {t(
+                              selectedCampaign.verticalCreatorsOnly
+                                ? "ecommerce.affiliateCampaign.verticalCreatorsOnlyYes"
+                                : "ecommerce.affiliateCampaign.verticalCreatorsOnlyNo",
+                            )}
+                          </TkBadge>
+                        )}
+                        {campaignSkipsDirectMessage(selectedCampaign.firstTouchMode) && (
+                          <TkBadge>{t("ecommerce.affiliateCampaign.noDirectMessage")}</TkBadge>
+                        )}
+                      </TkCluster>
+                    </TkFormStack>
+                  </TkPanelBody>
+                  {selectedCampaign.products.length > 1 ? (
+                    <TkTableFrame variant="embedded">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>{t("ecommerce.affiliateCampaign.product")}</th>
+                            <th className="tk-v1-table-cell-numeric">
+                              {t("ecommerce.affiliateCampaign.ordinaryCommissionRate")}
+                            </th>
+                            <th className="tk-v1-table-cell-numeric">
+                              {t("ecommerce.affiliateCampaign.shopAdsCommissionRate")}
+                            </th>
+                            <th className="tk-v1-table-cell-end">
+                              <span className="tk-v1-label-hidden">
+                                {t("ecommerce.affiliateWorkspace.copyProductPlatformId")}
+                              </span>
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {selectedCampaign.products.map((product, index) => {
+                            const productSummary = selectedCampaignProductSummaries.find(
+                              (entry) =>
+                                entry.shopId === selectedCampaign.shopId &&
+                                entry.product.productId === product.productId,
+                            )?.product;
+                            return (
+                              <tr key={product.productId}>
+                                <td>
+                                  <ProductTableCell
+                                    title={productSummary?.title || `Product ${index + 1}`}
+                                    imageUrl={productSummary?.coverImage}
+                                    skus={
+                                      productSummary?.skus?.[0]?.sellerSku
+                                        ? [productSummary.skus[0].sellerSku]
+                                        : undefined
+                                    }
+                                    skuLabel={t("ecommerce.affiliateCampaign.skuLabel")}
+                                    productId={product.productId}
+                                    productIdLabel={t("ecommerce.affiliateCampaign.productIdLabel")}
+                                  />
+                                </td>
+                                <td className="tk-v1-table-cell-numeric">
+                                  {affiliateCampaignCommissionRange([
+                                    product.commissionRatePercent,
+                                  ])}
+                                </td>
+                                <td className="tk-v1-table-cell-numeric">
+                                  {affiliateCampaignCommissionRange([
+                                    product.shopAdsCommissionRatePercent ??
+                                      product.commissionRatePercent,
+                                  ])}
+                                </td>
+                                <td className="tk-v1-table-cell-end">
+                                  <TkButton
+                                    type="button"
+                                    size="sm"
+                                    variant="ghost"
+                                    leadingIcon={<CopyIcon />}
+                                    title={product.productId}
+                                    onClick={() => void copyCampaignProductId(product.productId)}
+                                  >
+                                    {t("ecommerce.affiliateWorkspace.copyProductPlatformId")}
+                                  </TkButton>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </TkTableFrame>
+                  ) : null}
+                </TkPanel>
 
                 {messageTemplateOpen &&
                   !campaignSkipsDirectMessage(selectedCampaign.firstTouchMode) && (
-                    <div
-                      className="affiliate-campaign-modal-template data-card-hover"
-                      role="region"
+                    <TkPanel
+                      as="section"
+                      variant="subtle"
+                      padding="none"
                       aria-label={t("ecommerce.affiliateCampaign.firstMessage")}
                     >
-                      <div className="affiliate-campaign-modal-template-heading">
-                        <AffiliateMetricLabel
-                          label={t("ecommerce.affiliateCampaign.firstMessage")}
-                          tooltip={t("ecommerce.affiliateCampaign.firstMessageTooltip")}
-                        />
-                        <button type="button" onClick={() => void copyFirstMessage()}>
-                          {t("ecommerce.affiliateCampaign.copyFirstMessage")}
-                        </button>
-                      </div>
-                      <p>{selectedCampaign.messageTemplateText}</p>
-                    </div>
+                      <TkPanelHeader
+                        title={
+                          <>
+                            {t("ecommerce.affiliateCampaign.firstMessage")}{" "}
+                            <TkInfoTip
+                              label={t("ecommerce.affiliateCampaign.firstMessageTooltip")}
+                            />
+                          </>
+                        }
+                        actions={
+                          <TkButton
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => void copyFirstMessage()}
+                          >
+                            {t("ecommerce.affiliateCampaign.copyFirstMessage")}
+                          </TkButton>
+                        }
+                      />
+                      <TkPanelBody>
+                        <TkText as="p" measure>
+                          {selectedCampaign.messageTemplateText}
+                        </TkText>
+                      </TkPanelBody>
+                    </TkPanel>
                   )}
 
                 {invitationTextOpen && selectedCampaign.collaborationInvitationText && (
-                  <div
-                    className="affiliate-campaign-modal-template data-card-hover"
-                    role="region"
+                  <TkPanel
+                    as="section"
+                    variant="subtle"
+                    padding="none"
                     aria-label={t("ecommerce.affiliateCampaign.invitationText")}
                   >
-                    <div className="affiliate-campaign-modal-template-heading">
-                      <AffiliateMetricLabel
-                        label={t("ecommerce.affiliateCampaign.invitationText")}
-                        tooltip={t("ecommerce.affiliateCampaign.invitationTextTooltip")}
-                      />
-                    </div>
-                    <p>{selectedCampaign.collaborationInvitationText}</p>
-                  </div>
+                    <TkPanelHeader
+                      title={
+                        <>
+                          {t("ecommerce.affiliateCampaign.invitationText")}{" "}
+                          <TkInfoTip
+                            label={t("ecommerce.affiliateCampaign.invitationTextTooltip")}
+                          />
+                        </>
+                      }
+                    />
+                    <TkPanelBody>
+                      <TkText as="p" measure>
+                        {selectedCampaign.collaborationInvitationText}
+                      </TkText>
+                    </TkPanelBody>
+                  </TkPanel>
                 )}
 
                 {creatorListOpen && selectedCampaignIsCreatorList && (
@@ -3070,559 +3073,575 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
 
                 {guidanceChecklistOpen && selectedCampaign.searchPlanGuidance?.trim() && (
                   <AffiliateCampaignGuidanceSummary
-                    loading={
-                      guidanceInterpretationQuery.loading && !selectedCampaignInterpretation
-                    }
+                    loading={guidanceInterpretationQuery.loading && !selectedCampaignInterpretation}
                     interpretation={selectedCampaignInterpretation}
                   />
                 )}
-              </section>
-
-              <section className="affiliate-campaign-kpi-strip data-card-hover">
-                <CampaignKpiCard
-                  label={t("ecommerce.affiliateCampaign.campaignTodayReachout")}
-                  value={latestExecution?.counters.sent ?? 0}
-                  denominator={
-                    latestExecution?.effectiveTarget ?? selectedCampaign.dailyOutreachTarget
-                  }
-                  denominatorLabel={t("ecommerce.affiliateCampaign.todayTargetUnit")}
-                  supportingText={campaignTodayReachoutSupportingText(
-                    latestExecution,
-                    selectedCampaign.dailyOutreachTarget,
-                    selectedCampaign.outreachPacingMode,
-                    t,
-                    deliveryRetryReasons.length > 0,
-                  )}
-                  progress
-                  emphasis
-                />
-                <CampaignKpiCard
-                  label={t("ecommerce.affiliateCampaign.campaignLifetimeReachout")}
-                  value={summary?.lifetimeReachedOut ?? 0}
-                  denominator={summary?.activeDayCount ?? 0}
-                  denominatorLabel={t("ecommerce.affiliateCampaign.activeDaysUnit")}
-                  supportingText={t("ecommerce.affiliateCampaign.lifetimeReachoutDescription")}
-                />
-                <CampaignKpiCard
-                  label={t("ecommerce.affiliateCampaign.shopTodayReachout")}
-                  value={summary?.shopDailyCapacity?.countedOutreachCount ?? 0}
-                  denominator={summary?.shopDailyCapacity?.effectiveDailyLimit ?? null}
-                  denominatorLabel={t("ecommerce.affiliateCampaign.shopCapacityUnit")}
-                  supportingText={
-                    summary?.shopDailyCapacity?.effectiveDailyLimit == null
-                      ? t("ecommerce.affiliateCampaign.dailyCreatorOutreachLimitRequired")
-                      : summary.shopDailyCapacity?.circuitOpenUntil
-                        ? t("ecommerce.affiliateCampaign.shopCircuitUntil", {
-                            time: formatDateTime(summary.shopDailyCapacity.circuitOpenUntil),
-                          })
-                        : t("ecommerce.affiliateCampaign.shopCapacityRemaining", {
-                            count: summary.shopDailyCapacity?.remainingOutreachCapacity ?? 0,
-                          })
-                  }
-                  progress
-                />
-              </section>
-            </div>
-          ) : null
-        }
-        size="2xl"
-        portal
-        className="affiliate-campaign-detail-modal"
-      >
-        <LoadedListBackToTop
-          enabled={Boolean(selectedCampaign) && (
-            searchWorkspaceView === "conditions"
-              ? activeSearchPlanPageBuffer.loadedMore
-              : activeCreatorStatePageBuffer.loadedMore
-          )}
-        />
-        {selectedCampaign && (
-          <div className="affiliate-campaign-detail-modal-body">
-            {targetCollaborationQuota?.active && (
-              <section className="affiliate-campaign-quota-issue" role="status">
-                <div className="affiliate-campaign-quota-issue-copy">
-                  <strong>{t("ecommerce.affiliateCampaign.targetCollaborationQuotaTitle")}</strong>
-                  <p>
-                    {t("ecommerce.affiliateCampaign.targetCollaborationQuotaDescription", {
-                      count: targetCollaborationQuota.waitingDeliveryCount,
-                    })}
-                  </p>
-                </div>
-                <dl>
-                  <div>
-                    <dt>
-                      {t("ecommerce.affiliateCampaign.targetCollaborationQuotaFirstObserved")}
-                    </dt>
-                    <dd>
-                      {targetCollaborationQuota.firstObservedAt
-                        ? formatDateTime(targetCollaborationQuota.firstObservedAt)
-                        : "—"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t("ecommerce.affiliateCampaign.targetCollaborationQuotaLastObserved")}</dt>
-                    <dd>
-                      {targetCollaborationQuota.lastObservedAt
-                        ? formatDateTime(targetCollaborationQuota.lastObservedAt)
-                        : "—"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t("ecommerce.affiliateCampaign.targetCollaborationQuotaFailures")}</dt>
-                    <dd>{formatNumber(targetCollaborationQuota.liveQuotaErrorCountToday)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("ecommerce.affiliateCampaign.targetCollaborationQuotaAffected")}</dt>
-                    <dd>{formatNumber(targetCollaborationQuota.affectedDeliveryCountToday)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("ecommerce.affiliateCampaign.targetCollaborationQuotaNextRetry")}</dt>
-                    <dd>
-                      {targetCollaborationQuota.nextRetryAt
-                        ? formatDateTime(targetCollaborationQuota.nextRetryAt)
-                        : "—"}
-                    </dd>
-                  </div>
-                </dl>
-                {targetCollaborationQuota.recentEvents.length > 0 && (
-                  <details>
-                    <summary>
-                      {t("ecommerce.affiliateCampaign.targetCollaborationQuotaRecent")}
-                    </summary>
-                    <ol>
-                      {targetCollaborationQuota.recentEvents.map((event, index) => (
-                        <li key={`${event.occurredAt}-${index}`}>
-                          <time>{formatDateTime(event.occurredAt)}</time>
-                          <span>
-                            {t(
-                              event.outcome === "CREATED"
-                                ? "ecommerce.affiliateCampaign.targetCollaborationQuotaEventCreated"
-                                : "ecommerce.affiliateCampaign.targetCollaborationQuotaEventExhausted",
-                              { count: event.affectedDeliveryCount },
-                            )}
-                          </span>
-                          {event.inferredFromLegacy && (
-                            <small>
-                              {t("ecommerce.affiliateCampaign.targetCollaborationQuotaLegacy")}
-                            </small>
-                          )}
-                        </li>
-                      ))}
-                    </ol>
-                  </details>
-                )}
-              </section>
-            )}
-            {targetCollaborationQuotaRecovered &&
-              targetCollaborationQuota?.lastSuccessfulCreateAt && (
-                <section className="affiliate-campaign-quota-recovered" role="status">
-                  <strong>
-                    {t("ecommerce.affiliateCampaign.targetCollaborationQuotaRecovered")}
-                  </strong>
-                  <span>
-                    {t("ecommerce.affiliateCampaign.targetCollaborationQuotaRecoveredAt", {
-                      time: formatDateTime(targetCollaborationQuota.lastSuccessfulCreateAt),
-                    })}
-                  </span>
-                </section>
-              )}
-
-            {deliveryRetryReasons.length > 0 && (
-              <CampaignDeliveryRetryIssue reasons={deliveryRetryReasons} t={t} />
-            )}
-
-            <CampaignFunnel
-              screeningBreakdown={
-                screeningQuery.error
-                  ? undefined
-                  : screeningQuery.data?.affiliateCampaignScreeningBreakdown
-              }
-              screeningUnavailable={Boolean(screeningQuery.error)}
-              counters={summary?.counters}
-              selectionStrategy={latestExecution?.selectionStrategy}
-              counterSchemaVersion={latestExecution?.counterSchemaVersion ?? 3}
-              deliveryFailureReasons={summary?.deliveryFailureReasons ?? []}
-              searchPlanCount={latestExecution?.searchPlanExecutions?.length ?? 0}
-              onOpenSentCreators={showSentCreators}
-              t={t}
-            />
-
-            <TkPanel
-              as="section"
-              padding="none"
-              clip
-              className="affiliate-campaign-search-plan-panel data-card-hover"
-              data-tutorial-id="affiliate-campaign-detail-operations"
-            >
-              <div
-                ref={searchWorkspaceRef}
-                className={`affiliate-campaign-search-workspace${
-                  searchWorkspaceView === "creators" ? " is-detail" : ""
-                }`}
-              >
-                <div className="affiliate-campaign-search-workspace-track">
-                  <div
-                    className="affiliate-campaign-search-workspace-pane is-conditions"
-                    aria-hidden={searchWorkspaceView !== "conditions"}
-                    inert={searchWorkspaceView !== "conditions" ? true : undefined}
+                <TkStatGrid>
+                  <TkMetric
+                    label={t("ecommerce.affiliateCampaign.campaignTodayReachout")}
+                    value={campaignRatioValue(
+                      latestExecution?.counters.sent ?? 0,
+                      latestExecution?.effectiveTarget ?? selectedCampaign.dailyOutreachTarget,
+                      t("ecommerce.affiliateCampaign.todayTargetUnit"),
+                    )}
+                    note={campaignTodayReachoutSupportingText(
+                      latestExecution,
+                      selectedCampaign.dailyOutreachTarget,
+                      selectedCampaign.outreachPacingMode,
+                      t,
+                      deliveryRetryReasons.length > 0,
+                    )}
+                  />
+                  <TkMetric
+                    label={t("ecommerce.affiliateCampaign.campaignLifetimeReachout")}
+                    value={campaignRatioValue(
+                      summary?.lifetimeReachedOut ?? 0,
+                      summary?.activeDayCount ?? 0,
+                      t("ecommerce.affiliateCampaign.activeDaysUnit"),
+                    )}
+                    note={t("ecommerce.affiliateCampaign.lifetimeReachoutDescription")}
+                  />
+                  <TkMetric
+                    label={t("ecommerce.affiliateCampaign.shopTodayReachout")}
+                    value={campaignRatioValue(
+                      summary?.shopDailyCapacity?.countedOutreachCount ?? 0,
+                      summary?.shopDailyCapacity?.effectiveDailyLimit ?? null,
+                      t("ecommerce.affiliateCampaign.shopCapacityUnit"),
+                    )}
+                    note={
+                      summary?.shopDailyCapacity?.effectiveDailyLimit == null
+                        ? t("ecommerce.affiliateCampaign.dailyCreatorOutreachLimitRequired")
+                        : summary.shopDailyCapacity?.circuitOpenUntil
+                          ? t("ecommerce.affiliateCampaign.shopCircuitUntil", {
+                              time: formatDateTime(summary.shopDailyCapacity.circuitOpenUntil),
+                            })
+                          : t("ecommerce.affiliateCampaign.shopCapacityRemaining", {
+                              count: summary.shopDailyCapacity?.remainingOutreachCapacity ?? 0,
+                            })
+                    }
+                  />
+                </TkStatGrid>
+                {targetCollaborationQuota?.active && (
+                  <TkAlert
+                    tone="warning"
+                    title={t("ecommerce.affiliateCampaign.targetCollaborationQuotaTitle")}
                   >
-                    <div className="affiliate-campaign-section-heading">
-                      <div>
-                        <span>{t("ecommerce.affiliateCampaign.dynamicDiscoveryEyebrow")}</span>
-                        <h3>{t("ecommerce.affiliateCampaign.searchPlanPerformance")}</h3>
-                        <p>{t("ecommerce.affiliateCampaign.searchPlanPerformanceDescription")}</p>
-                      </div>
-                      <button
-                        type="button"
-                        className="affiliate-campaign-search-forward"
-                        onClick={showCampaignCreators}
-                      >
-                        {t("ecommerce.affiliateCampaign.viewCampaignCreators")}
-                        <span aria-hidden="true">→</span>
-                      </button>
-                    </div>
-                    {searchPlanSummaries.length ? (
-                      <TkTableFrame className="affiliate-campaign-search-plan-table-wrap">
-                        <table className="affiliate-campaign-search-plan-table">
-                          <thead>
-                            <tr>
-                              <th>{t("ecommerce.affiliateCampaign.searchPlan")}</th>
-                              <th>{t("ecommerce.affiliateCampaign.searchProgress")}</th>
-                              <th>{t("ecommerce.affiliateCampaign.searchYield")}</th>
-                              <th>{t("ecommerce.affiliateCampaign.searchFiltered")}</th>
-                              <th>{t("ecommerce.affiliateCampaign.funnel.scheduled")}</th>
-                              <th>{t("ecommerce.affiliateCampaign.deliveryOutcome")}</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {searchPlanSummaries.map((summaryItem) => {
-                              const plan = summaryItem.plan;
-                              const filtered =
-                                summaryItem.duplicateCount +
-                                plan.totals.protected +
-                                plan.totals.outreachPolicyBlocked +
-                                plan.totals.qualificationFailed;
-                              const openDetails = () => showSearchPlanCreators(plan.id);
-                              return (
-                                <TkInteractiveTableRow key={plan.id} onActivate={openDetails}>
-                                  <td>
-                                    <div className="affiliate-campaign-search-plan-select">
-                                      <span>#{plan.generation}</span>
-                                      <strong>
-                                        {searchPlanTitle(plan, t) ??
-                                          searchPlanStatusLabel(plan.status, t)}
-                                      </strong>
-                                      <small lang={plan.phrase?.explanationLocale || undefined}>
-                                        {plan.phrase?.explanation ??
-                                          t(
-                                            "ecommerce.affiliateCampaign.dynamicSearchPlanGenerationDescription",
-                                          )}
-                                      </small>
-                                      <em>
-                                        {plan.discoveryRules
-                                          ? campaignSearchGroupRuleSummary(
-                                              plan.discoveryRules,
-                                              t,
-                                            ).join(" · ")
-                                          : t(
-                                              "ecommerce.affiliateCampaign.noAdditionalProviderRules",
-                                            )}
-                                      </em>
-                                    </div>
-                                  </td>
-                                  <td>
-                                    <span
-                                      className={`affiliate-campaign-plan-status is-${plan.status.toLowerCase()}`}
-                                    >
-                                      {searchPlanStatusLabel(plan.status, t)}
-                                    </span>
-                                    <small>
-                                      {plan.pageSequence} / 50{" "}
-                                      {t("ecommerce.affiliateCampaign.pagesUnit")}
-                                    </small>
-                                  </td>
-                                  <td>
-                                    <strong>{formatNumber(plan.totals.scanned)}</strong>
-                                    <small>
-                                      {formatNumber(plan.totals.matched)}{" "}
-                                      {t("ecommerce.affiliateCampaign.uniqueCreatorsUnit")}
-                                    </small>
-                                  </td>
-                                  <td>
-                                    <strong>{formatNumber(filtered)}</strong>
-                                    <small>
-                                      {t("ecommerce.affiliateCampaign.searchFilteredBreakdown", {
-                                        duplicate: summaryItem.duplicateCount,
-                                        protected: plan.totals.protected,
-                                        policy: plan.totals.outreachPolicyBlocked,
-                                        qualification: plan.totals.qualificationFailed,
-                                      })}
-                                    </small>
-                                  </td>
-                                  <td>
-                                    <strong>{formatNumber(plan.totals.scheduled)}</strong>
-                                    <small>
-                                      {formatNumber(plan.totals.qualified)}{" "}
-                                      {t("ecommerce.affiliateCampaign.qualifiedCreatorsUnit")}
-                                    </small>
-                                  </td>
-                                  <td>
-                                    <strong>{formatNumber(summaryItem.delivery.sent)}</strong>
-                                    <small>
-                                      {t("ecommerce.affiliateCampaign.searchPlanDeliveryOutcome", {
-                                        sent: summaryItem.delivery.sent,
-                                        failed: summaryItem.delivery.failed,
-                                      })}
-                                    </small>
-                                  </td>
-                                </TkInteractiveTableRow>
-                              );
-                            })}
-                          </tbody>
-                        </table>
-                      </TkTableFrame>
-                    ) : (
-                      <div className="affiliate-campaign-plan-waiting">
-                        <strong>
-                          {searchPlanStatusLabel(selectedCampaign.searchPlanning.state, t)}
-                        </strong>
-                        <p>
-                          {t("ecommerce.affiliateCampaign.dynamicSearchPlanGenerationDescription")}
-                        </p>
-                      </div>
-                    )}
-                    {(activeSearchPlan?.status === "BLOCKED" ||
-                      selectedCampaign.searchPlanning.state === "BLOCKED") && (
-                      <div className="affiliate-campaign-search-plan-blocked">
-                        <p>
-                          {searchPlanGenerationErrorMessage(
-                            activeSearchPlan?.errorCode ??
-                              selectedCampaign.searchPlanning.generationRequest?.errorCode,
-                            t,
-                          )}
-                        </p>
-                        <TkButton
-                          type="button"
-                          variant="primary"
-                          disabled={retrySearchPlanState.loading}
-                          onClick={() => void retryCurrentSearchPlan()}
-                        >
-                          {t("ecommerce.affiliateCampaign.retrySearchPlan")}
-                        </TkButton>
-                      </div>
-                    )}
-                    {activeSearchPlanPageBuffer.nextCursor && (
-                      <TkButton
-                        type="button"
-                        variant="secondary"
-                        className="affiliate-campaign-load-more"
-                        disabled={searchPlansQuery.loading || loadingMoreSearchPlans}
-                        onClick={() => void loadMoreSearchPlans()}
-                      >
-                        {t("ecommerce.affiliateCampaign.loadMoreSearchPlans")}
-                      </TkButton>
-                    )}
-                  </div>
-
-                  <div
-                    className="affiliate-campaign-search-workspace-pane is-creators"
-                    aria-hidden={searchWorkspaceView !== "creators"}
-                    inert={searchWorkspaceView !== "creators" ? true : undefined}
-                  >
-                    <div className="affiliate-campaign-search-detail-heading">
-                      {currentSearchPlan ? (
-                        <button
-                          type="button"
-                          className="affiliate-campaign-search-back"
-                          onClick={openSearchConditions}
-                        >
-                          <span aria-hidden="true">←</span>
-                          {t("ecommerce.affiliateCampaign.backToSearchConditions")}
-                        </button>
-                      ) : !selectedCampaignIsCreatorList ? (
-                        <button
-                          type="button"
-                          className="affiliate-campaign-search-forward"
-                          onClick={openSearchConditions}
-                        >
-                          {t("ecommerce.affiliateCampaign.browseSearchConditions")}
-                          <span aria-hidden="true">→</span>
-                        </button>
-                      ) : null}
-                      <div className="affiliate-campaign-section-heading">
-                        <div>
-                          <span>{t("ecommerce.affiliateCampaign.creatorPipeline")}</span>
-                          <h3>{t("ecommerce.affiliateCampaign.creatorStates")}</h3>
-                          <p>
-                            {currentSearchPlan?.phrase
-                              ? t("ecommerce.affiliateCampaign.creatorStatesForSearchPlan", {
-                                  generation: currentSearchPlan.generation,
-                                  phrase: searchPlanTitle(currentSearchPlan, t),
-                                })
-                              : t("ecommerce.affiliateCampaign.creatorStatesForAllSearchPlans")}
-                          </p>
-                        </div>
-                        {currentSearchPlan && (
-                          <span className="affiliate-campaign-selected-plan-chip">
-                            #{currentSearchPlan.generation} · {searchPlanTitle(currentSearchPlan, t)}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="affiliate-campaign-state-filters">
-                      <button
-                        type="button"
-                        className={`affiliate-campaign-state-preset${
-                          isSentCreatorStatePreset(stateStatuses) ? " is-active" : ""
-                        }`}
-                        aria-pressed={isSentCreatorStatePreset(stateStatuses)}
-                        onClick={() => setStateStatuses(toggleSentCreatorStatePreset)}
-                      >
-                        {t("ecommerce.affiliateCampaign.sentCreatorsPreset")}
-                      </button>
-                      <CampaignStateFilterGroup
-                        label={t("ecommerce.affiliateCampaign.filterState")}
-                        options={stateStatusOptions.map((status) => ({
-                          value: status,
-                          label: campaignStateLabel(status, t),
-                        }))}
-                        selected={stateStatuses}
-                        onToggle={(status) =>
-                          setStateStatuses((current) => toggleValue(current, status))
-                        }
+                    <TkFormStack>
+                      <TkText as="p">
+                        {t("ecommerce.affiliateCampaign.targetCollaborationQuotaDescription", {
+                          count: targetCollaborationQuota.waitingDeliveryCount,
+                        })}
+                      </TkText>
+                      <TkKeyValueList
+                        items={[
+                          {
+                            id: "firstObserved",
+                            label: t(
+                              "ecommerce.affiliateCampaign.targetCollaborationQuotaFirstObserved",
+                            ),
+                            value: targetCollaborationQuota.firstObservedAt
+                              ? formatDateTime(targetCollaborationQuota.firstObservedAt)
+                              : "—",
+                          },
+                          {
+                            id: "lastObserved",
+                            label: t(
+                              "ecommerce.affiliateCampaign.targetCollaborationQuotaLastObserved",
+                            ),
+                            value: targetCollaborationQuota.lastObservedAt
+                              ? formatDateTime(targetCollaborationQuota.lastObservedAt)
+                              : "—",
+                          },
+                          {
+                            id: "failures",
+                            label: t(
+                              "ecommerce.affiliateCampaign.targetCollaborationQuotaFailures",
+                            ),
+                            value: formatNumber(targetCollaborationQuota.liveQuotaErrorCountToday),
+                          },
+                          {
+                            id: "affected",
+                            label: t(
+                              "ecommerce.affiliateCampaign.targetCollaborationQuotaAffected",
+                            ),
+                            value: formatNumber(
+                              targetCollaborationQuota.affectedDeliveryCountToday,
+                            ),
+                          },
+                          {
+                            id: "nextRetry",
+                            label: t(
+                              "ecommerce.affiliateCampaign.targetCollaborationQuotaNextRetry",
+                            ),
+                            value: targetCollaborationQuota.nextRetryAt
+                              ? formatDateTime(targetCollaborationQuota.nextRetryAt)
+                              : "—",
+                          },
+                        ]}
                       />
-                      <CampaignStateFilterGroup
-                        label={t("ecommerce.affiliateCampaign.eligibilityCategoryFilter")}
-                        options={eligibilityCategoryOptions.map((category) => ({
-                          value: category,
-                          label: eligibilityCategoryLabel(category, t),
-                        }))}
-                        selected={eligibilityCategories}
-                        onToggle={(category) =>
-                          setEligibilityCategories((current) => toggleValue(current, category))
-                        }
-                      />
-                      <CampaignStateFilterGroup
-                        label={t("ecommerce.affiliateCampaign.reasonFilter")}
-                        options={eligibilityReasonOptions.map((reason) => ({
-                          value: reason,
-                          label: eligibilityReasonLabel(reason, t),
-                        }))}
-                        selected={eligibilityReasons}
-                        onToggle={(reason) =>
-                          setEligibilityReasons((current) => toggleValue(current, reason))
-                        }
-                      />
-                      {(stateStatuses.length > 0 ||
-                        eligibilityCategories.length > 0 ||
-                        eligibilityReasons.length > 0) && (
-                        <button
-                          type="button"
-                          className="affiliate-campaign-clear-state-filters"
-                          onClick={() => {
-                            setStateStatuses([]);
-                            setEligibilityCategories([]);
-                            setEligibilityReasons([]);
-                          }}
-                        >
-                          {t("ecommerce.affiliateCampaign.clearFilters")}
-                        </button>
-                      )}
-                    </div>
-                    <TkTableFrame className="affiliate-campaign-state-table-wrap">
-                      <table className="affiliate-campaign-state-table">
-                        <thead>
-                          <tr>
-                            <th>{t("ecommerce.affiliateCampaign.creator")}</th>
-                            <th className="tk-v1-table-cell-numeric">
-                              {t("ecommerce.affiliateCampaign.followers")}
-                            </th>
-                            <th>{t("ecommerce.affiliateCampaign.outreachStatus")}</th>
-                            <th>{t("ecommerce.affiliateCampaign.sentAt")}</th>
-                            <th>{t("ecommerce.affiliateCampaign.creatorResponse")}</th>
-                            <th>{t("ecommerce.affiliateCampaign.selectionBasis")}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {activeCreatorStatePageBuffer.items.map((state) => (
-                            <CampaignCreatorStateRow
-                              key={state.id}
-                              state={state}
-                              t={t}
-                              waitingForTargetCollaborationQuota={Boolean(
-                                targetCollaborationQuota?.active,
-                              )}
-                              onOpen={() =>
-                                setSelectedCreatorDetail(campaignCreatorDetailItem(state))
-                              }
-                            />
-                          ))}
-                        </tbody>
-                        {creatorStatesNextCursor && (
-                          <tfoot>
-                            <tr
-                              ref={setLoadMoreSentinel}
-                              className="affiliate-campaign-state-table-more"
-                            >
-                              <td colSpan={6}>
-                                {loadingMoreCreatorStates ? (
-                                  <LoadingSpinner
-                                    variant="inline"
-                                    label={t("ecommerce.affiliateCampaign.loadingCreatorStates")}
-                                  />
-                                ) : (
-                                  <TkButton
-                                    type="button"
-                                    variant="secondary"
-                                    size="sm"
-                                    onClick={() => void loadMoreCreatorStates()}
-                                  >
-                                    {t("ecommerce.affiliateCampaign.loadMoreCreators")}
-                                  </TkButton>
+                      {targetCollaborationQuota.recentEvents.length > 0 && (
+                        <details>
+                          <summary>
+                            {t("ecommerce.affiliateCampaign.targetCollaborationQuotaRecent")}
+                          </summary>
+                          <ol>
+                            {targetCollaborationQuota.recentEvents.map((event, index) => (
+                              <li key={`${event.occurredAt}-${index}`}>
+                                <time>{formatDateTime(event.occurredAt)}</time>
+                                <span>
+                                  {t(
+                                    event.outcome === "CREATED"
+                                      ? "ecommerce.affiliateCampaign.targetCollaborationQuotaEventCreated"
+                                      : "ecommerce.affiliateCampaign.targetCollaborationQuotaEventExhausted",
+                                    { count: event.affectedDeliveryCount },
+                                  )}
+                                </span>
+                                {event.inferredFromLegacy && (
+                                  <small>
+                                    {t(
+                                      "ecommerce.affiliateCampaign.targetCollaborationQuotaLegacy",
+                                    )}
+                                  </small>
                                 )}
-                              </td>
-                            </tr>
-                          </tfoot>
-                        )}
-                      </table>
-                      {creatorStatesViewState === "loading" && (
-                        <LoadingSpinner
-                          variant="inline"
-                          label={t("ecommerce.affiliateCampaign.loadingCreatorStates")}
-                        />
+                              </li>
+                            ))}
+                          </ol>
+                        </details>
                       )}
-                      {creatorStatesViewState === "error" && (
-                        <div
-                          className="affiliate-campaign-table-empty affiliate-campaign-table-error"
-                          role="alert"
-                        >
-                          <span>{t("ecommerce.affiliateCampaign.creatorStatesLoadFailed")}</span>
+                    </TkFormStack>
+                  </TkAlert>
+                )}
+                {targetCollaborationQuotaRecovered &&
+                  targetCollaborationQuota?.lastSuccessfulCreateAt && (
+                    <TkAlert
+                      tone="success"
+                      title={t("ecommerce.affiliateCampaign.targetCollaborationQuotaRecovered")}
+                    >
+                      {t("ecommerce.affiliateCampaign.targetCollaborationQuotaRecoveredAt", {
+                        time: formatDateTime(targetCollaborationQuota.lastSuccessfulCreateAt),
+                      })}
+                    </TkAlert>
+                  )}
+
+                {deliveryRetryReasons.length > 0 && (
+                  <CampaignDeliveryRetryIssue reasons={deliveryRetryReasons} t={t} />
+                )}
+
+                <CampaignFunnel
+                  screeningBreakdown={
+                    screeningQuery.error
+                      ? undefined
+                      : screeningQuery.data?.affiliateCampaignScreeningBreakdown
+                  }
+                  screeningUnavailable={Boolean(screeningQuery.error)}
+                  counters={summary?.counters}
+                  selectionStrategy={latestExecution?.selectionStrategy}
+                  counterSchemaVersion={latestExecution?.counterSchemaVersion ?? 3}
+                  deliveryFailureReasons={summary?.deliveryFailureReasons ?? []}
+                  searchPlanCount={latestExecution?.searchPlanExecutions?.length ?? 0}
+                  onOpenSentCreators={showSentCreators}
+                  t={t}
+                />
+
+                <TkPanel
+                  as="section"
+                  padding="none"
+                  clip
+                  className="affiliate-campaign-search-plan-panel data-card-hover"
+                  data-tutorial-id="affiliate-campaign-detail-operations"
+                >
+                  <div
+                    ref={searchWorkspaceRef}
+                    className={`affiliate-campaign-search-workspace${
+                      searchWorkspaceView === "creators" ? " is-detail" : ""
+                    }`}
+                  >
+                    <div className="affiliate-campaign-search-workspace-track">
+                      <div
+                        className="affiliate-campaign-search-workspace-pane is-conditions"
+                        aria-hidden={searchWorkspaceView !== "conditions"}
+                        inert={searchWorkspaceView !== "conditions" ? true : undefined}
+                      >
+                        <div className="affiliate-campaign-section-heading">
+                          <div>
+                            <span>{t("ecommerce.affiliateCampaign.dynamicDiscoveryEyebrow")}</span>
+                            <h3>{t("ecommerce.affiliateCampaign.searchPlanPerformance")}</h3>
+                            <p>
+                              {t("ecommerce.affiliateCampaign.searchPlanPerformanceDescription")}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            className="affiliate-campaign-search-forward"
+                            onClick={showCampaignCreators}
+                          >
+                            {t("ecommerce.affiliateCampaign.viewCampaignCreators")}
+                            <span aria-hidden="true">→</span>
+                          </button>
+                        </div>
+                        {searchPlanSummaries.length ? (
+                          <TkTableFrame className="affiliate-campaign-search-plan-table-wrap">
+                            <table className="affiliate-campaign-search-plan-table">
+                              <thead>
+                                <tr>
+                                  <th>{t("ecommerce.affiliateCampaign.searchPlan")}</th>
+                                  <th>{t("ecommerce.affiliateCampaign.searchProgress")}</th>
+                                  <th>{t("ecommerce.affiliateCampaign.searchYield")}</th>
+                                  <th>{t("ecommerce.affiliateCampaign.searchFiltered")}</th>
+                                  <th>{t("ecommerce.affiliateCampaign.funnel.scheduled")}</th>
+                                  <th>{t("ecommerce.affiliateCampaign.deliveryOutcome")}</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {searchPlanSummaries.map((summaryItem) => {
+                                  const plan = summaryItem.plan;
+                                  const filtered =
+                                    summaryItem.duplicateCount +
+                                    plan.totals.protected +
+                                    plan.totals.outreachPolicyBlocked +
+                                    plan.totals.qualificationFailed;
+                                  const openDetails = () => showSearchPlanCreators(plan.id);
+                                  return (
+                                    <TkInteractiveTableRow key={plan.id} onActivate={openDetails}>
+                                      <td>
+                                        <div className="affiliate-campaign-search-plan-select">
+                                          <span>#{plan.generation}</span>
+                                          <strong>
+                                            {searchPlanTitle(plan, t) ??
+                                              searchPlanStatusLabel(plan.status, t)}
+                                          </strong>
+                                          <small lang={plan.phrase?.explanationLocale || undefined}>
+                                            {plan.phrase?.explanation ??
+                                              t(
+                                                "ecommerce.affiliateCampaign.dynamicSearchPlanGenerationDescription",
+                                              )}
+                                          </small>
+                                          <em>
+                                            {plan.discoveryRules
+                                              ? campaignSearchGroupRuleSummary(
+                                                  plan.discoveryRules,
+                                                  t,
+                                                ).join(" · ")
+                                              : t(
+                                                  "ecommerce.affiliateCampaign.noAdditionalProviderRules",
+                                                )}
+                                          </em>
+                                        </div>
+                                      </td>
+                                      <td>
+                                        <span
+                                          className={`affiliate-campaign-plan-status is-${plan.status.toLowerCase()}`}
+                                        >
+                                          {searchPlanStatusLabel(plan.status, t)}
+                                        </span>
+                                        <small>
+                                          {plan.pageSequence} / 50{" "}
+                                          {t("ecommerce.affiliateCampaign.pagesUnit")}
+                                        </small>
+                                      </td>
+                                      <td>
+                                        <strong>{formatNumber(plan.totals.scanned)}</strong>
+                                        <small>
+                                          {formatNumber(plan.totals.matched)}{" "}
+                                          {t("ecommerce.affiliateCampaign.uniqueCreatorsUnit")}
+                                        </small>
+                                      </td>
+                                      <td>
+                                        <strong>{formatNumber(filtered)}</strong>
+                                        <small>
+                                          {t(
+                                            "ecommerce.affiliateCampaign.searchFilteredBreakdown",
+                                            {
+                                              duplicate: summaryItem.duplicateCount,
+                                              protected: plan.totals.protected,
+                                              policy: plan.totals.outreachPolicyBlocked,
+                                              qualification: plan.totals.qualificationFailed,
+                                            },
+                                          )}
+                                        </small>
+                                      </td>
+                                      <td>
+                                        <strong>{formatNumber(plan.totals.scheduled)}</strong>
+                                        <small>
+                                          {formatNumber(plan.totals.qualified)}{" "}
+                                          {t("ecommerce.affiliateCampaign.qualifiedCreatorsUnit")}
+                                        </small>
+                                      </td>
+                                      <td>
+                                        <strong>{formatNumber(summaryItem.delivery.sent)}</strong>
+                                        <small>
+                                          {t(
+                                            "ecommerce.affiliateCampaign.searchPlanDeliveryOutcome",
+                                            {
+                                              sent: summaryItem.delivery.sent,
+                                              failed: summaryItem.delivery.failed,
+                                            },
+                                          )}
+                                        </small>
+                                      </td>
+                                    </TkInteractiveTableRow>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
+                          </TkTableFrame>
+                        ) : (
+                          <div className="affiliate-campaign-plan-waiting">
+                            <strong>
+                              {searchPlanStatusLabel(selectedCampaign.searchPlanning.state, t)}
+                            </strong>
+                            <p>
+                              {t(
+                                "ecommerce.affiliateCampaign.dynamicSearchPlanGenerationDescription",
+                              )}
+                            </p>
+                          </div>
+                        )}
+                        {(activeSearchPlan?.status === "BLOCKED" ||
+                          selectedCampaign.searchPlanning.state === "BLOCKED") && (
+                          <div className="affiliate-campaign-search-plan-blocked">
+                            <p>
+                              {searchPlanGenerationErrorMessage(
+                                activeSearchPlan?.errorCode ??
+                                  selectedCampaign.searchPlanning.generationRequest?.errorCode,
+                                t,
+                              )}
+                            </p>
+                            <TkButton
+                              type="button"
+                              variant="primary"
+                              disabled={retrySearchPlanState.loading}
+                              onClick={() => void retryCurrentSearchPlan()}
+                            >
+                              {t("ecommerce.affiliateCampaign.retrySearchPlan")}
+                            </TkButton>
+                          </div>
+                        )}
+                        {activeSearchPlanPageBuffer.nextCursor && (
                           <TkButton
                             type="button"
                             variant="secondary"
-                            onClick={() => void creatorStatesQuery.refetch()}
+                            className="affiliate-campaign-load-more"
+                            disabled={searchPlansQuery.loading || loadingMoreSearchPlans}
+                            onClick={() => void loadMoreSearchPlans()}
                           >
-                            {t("ecommerce.affiliateCampaign.retryCreatorStates")}
+                            {t("ecommerce.affiliateCampaign.loadMoreSearchPlans")}
                           </TkButton>
+                        )}
+                      </div>
+
+                      <div
+                        className="affiliate-campaign-search-workspace-pane is-creators"
+                        aria-hidden={searchWorkspaceView !== "creators"}
+                        inert={searchWorkspaceView !== "creators" ? true : undefined}
+                      >
+                        <div className="affiliate-campaign-search-detail-heading">
+                          {currentSearchPlan ? (
+                            <button
+                              type="button"
+                              className="affiliate-campaign-search-back"
+                              onClick={openSearchConditions}
+                            >
+                              <span aria-hidden="true">←</span>
+                              {t("ecommerce.affiliateCampaign.backToSearchConditions")}
+                            </button>
+                          ) : !selectedCampaignIsCreatorList ? (
+                            <button
+                              type="button"
+                              className="affiliate-campaign-search-forward"
+                              onClick={openSearchConditions}
+                            >
+                              {t("ecommerce.affiliateCampaign.browseSearchConditions")}
+                              <span aria-hidden="true">→</span>
+                            </button>
+                          ) : null}
+                          <div className="affiliate-campaign-section-heading">
+                            <div>
+                              <span>{t("ecommerce.affiliateCampaign.creatorPipeline")}</span>
+                              <h3>{t("ecommerce.affiliateCampaign.creatorStates")}</h3>
+                              <p>
+                                {currentSearchPlan?.phrase
+                                  ? t("ecommerce.affiliateCampaign.creatorStatesForSearchPlan", {
+                                      generation: currentSearchPlan.generation,
+                                      phrase: searchPlanTitle(currentSearchPlan, t),
+                                    })
+                                  : t("ecommerce.affiliateCampaign.creatorStatesForAllSearchPlans")}
+                              </p>
+                            </div>
+                            {currentSearchPlan && (
+                              <span className="affiliate-campaign-selected-plan-chip">
+                                #{currentSearchPlan.generation} ·{" "}
+                                {searchPlanTitle(currentSearchPlan, t)}
+                              </span>
+                            )}
+                          </div>
                         </div>
-                      )}
-                      {creatorStatesViewState === "empty" && (
-                        <div className="affiliate-campaign-table-empty">
-                          {t("ecommerce.affiliateCampaign.noCreatorStates")}
-                        </div>
-                      )}
-                    </TkTableFrame>
-                    {selectedCampaign.selectionPolicy.strategy ===
-                      GQL.AffiliateCampaignSelectionStrategy.AiPreApproval && (
-                      <p className="affiliate-campaign-state-table-footnote form-hint">
-                        {t("ecommerce.affiliateCampaign.preApprovalDisclaimer")}
-                      </p>
-                    )}
+                        <TkFilterBar
+                          label={filterBarLabels(t).label}
+                          filters={
+                            <>
+                              <TkCheckbox
+                                label={t("ecommerce.affiliateCampaign.sentCreatorsPreset")}
+                                checked={isSentCreatorStatePreset(stateStatuses)}
+                                onChange={() => setStateStatuses(toggleSentCreatorStatePreset)}
+                              />
+                              <CampaignStateFilterGroup
+                                label={t("ecommerce.affiliateCampaign.filterState")}
+                                options={stateStatusOptions.map((status) => ({
+                                  value: status,
+                                  label: campaignStateLabel(status, t),
+                                }))}
+                                selected={stateStatuses}
+                                onToggle={(status) =>
+                                  setStateStatuses((current) => toggleValue(current, status))
+                                }
+                              />
+                              <CampaignStateFilterGroup
+                                label={t("ecommerce.affiliateCampaign.eligibilityCategoryFilter")}
+                                options={eligibilityCategoryOptions.map((category) => ({
+                                  value: category,
+                                  label: eligibilityCategoryLabel(category, t),
+                                }))}
+                                selected={eligibilityCategories}
+                                onToggle={(category) =>
+                                  setEligibilityCategories((current) =>
+                                    toggleValue(current, category),
+                                  )
+                                }
+                              />
+                            </>
+                          }
+                          moreFilters={{
+                            label: filterBarLabels(t).more,
+                            activeCount: eligibilityReasons.length > 0 ? 1 : 0,
+                            content: (
+                              <CampaignStateFilterGroup
+                                label={t("ecommerce.affiliateCampaign.reasonFilter")}
+                                options={eligibilityReasonOptions.map((reason) => ({
+                                  value: reason,
+                                  label: eligibilityReasonLabel(reason, t),
+                                }))}
+                                selected={eligibilityReasons}
+                                onToggle={(reason) =>
+                                  setEligibilityReasons((current) => toggleValue(current, reason))
+                                }
+                              />
+                            ),
+                          }}
+                          reset={{
+                            label: filterBarLabels(t).reset,
+                            disabled:
+                              stateStatuses.length === 0 &&
+                              eligibilityCategories.length === 0 &&
+                              eligibilityReasons.length === 0,
+                            onClick: () => {
+                              setStateStatuses([]);
+                              setEligibilityCategories([]);
+                              setEligibilityReasons([]);
+                            },
+                          }}
+                        />
+                        <TkTableFrame className="affiliate-campaign-state-table-wrap">
+                          <table className="affiliate-campaign-state-table">
+                            <thead>
+                              <tr>
+                                <th>{t("ecommerce.affiliateCampaign.creator")}</th>
+                                <th className="tk-v1-table-cell-numeric">
+                                  {t("ecommerce.affiliateCampaign.followers")}
+                                </th>
+                                <th>{t("ecommerce.affiliateCampaign.outreachStatus")}</th>
+                                <th>{t("ecommerce.affiliateCampaign.sentAt")}</th>
+                                <th>{t("ecommerce.affiliateCampaign.creatorResponse")}</th>
+                                <th>{t("ecommerce.affiliateCampaign.selectionBasis")}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {activeCreatorStatePageBuffer.items.map((state) => (
+                                <CampaignCreatorStateRow
+                                  key={state.id}
+                                  state={state}
+                                  t={t}
+                                  waitingForTargetCollaborationQuota={Boolean(
+                                    targetCollaborationQuota?.active,
+                                  )}
+                                  onOpen={() =>
+                                    setSelectedCreatorDetail(campaignCreatorDetailItem(state))
+                                  }
+                                />
+                              ))}
+                            </tbody>
+                            {creatorStatesNextCursor && (
+                              <tfoot>
+                                <tr
+                                  ref={setLoadMoreSentinel}
+                                  className="affiliate-campaign-state-table-more"
+                                >
+                                  <td colSpan={6}>
+                                    {loadingMoreCreatorStates ? (
+                                      <LoadingSpinner
+                                        variant="inline"
+                                        label={t(
+                                          "ecommerce.affiliateCampaign.loadingCreatorStates",
+                                        )}
+                                      />
+                                    ) : (
+                                      <TkButton
+                                        type="button"
+                                        variant="secondary"
+                                        size="sm"
+                                        onClick={() => void loadMoreCreatorStates()}
+                                      >
+                                        {t("ecommerce.affiliateCampaign.loadMoreCreators")}
+                                      </TkButton>
+                                    )}
+                                  </td>
+                                </tr>
+                              </tfoot>
+                            )}
+                          </table>
+                          {creatorStatesViewState === "loading" && (
+                            <LoadingSpinner
+                              variant="inline"
+                              label={t("ecommerce.affiliateCampaign.loadingCreatorStates")}
+                            />
+                          )}
+                          {creatorStatesViewState === "error" && (
+                            <div
+                              className="affiliate-campaign-table-empty affiliate-campaign-table-error"
+                              role="alert"
+                            >
+                              <span>
+                                {t("ecommerce.affiliateCampaign.creatorStatesLoadFailed")}
+                              </span>
+                              <TkButton
+                                type="button"
+                                variant="secondary"
+                                onClick={() => void creatorStatesQuery.refetch()}
+                              >
+                                {t("ecommerce.affiliateCampaign.retryCreatorStates")}
+                              </TkButton>
+                            </div>
+                          )}
+                          {creatorStatesViewState === "empty" && (
+                            <div className="affiliate-campaign-table-empty">
+                              {t("ecommerce.affiliateCampaign.noCreatorStates")}
+                            </div>
+                          )}
+                        </TkTableFrame>
+                        {selectedCampaign.selectionPolicy.strategy ===
+                          GQL.AffiliateCampaignSelectionStrategy.AiPreApproval && (
+                          <p className="affiliate-campaign-state-table-footnote form-hint">
+                            {t("ecommerce.affiliateCampaign.preApprovalDisclaimer")}
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            </TkPanel>
-          </div>
+                </TkPanel>
+              </TkFormStack>
+            </TkModalBody>
+          </>
         )}
       </Modal>
 
@@ -3657,7 +3676,16 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             : "affiliate-campaign-wizard"
         }
         preventBackdropClose={writeCampaignState.loading}
+        hideHeader
+        padding="none"
       >
+        <TkModalHeader
+          title={t(
+            editingCampaignId
+              ? "ecommerce.affiliateCampaign.editWizardTitle"
+              : "ecommerce.affiliateCampaign.wizardTitle",
+          )}
+        />
         <CampaignWizardSteps step={wizardStep} t={t} />
         {!editingCampaignId &&
           (guidedMode ||
@@ -3667,66 +3695,67 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
               selectedShopPrereqIssues.blocksCampaign &&
               (!canAutoFixShopPrereqs || prereqAutoFixFailed))) && (
             <div className="affiliate-campaign-guided-stack">
-              {guidedMode && (() => {
-                const stepCopy = guidedStepCopyKeys(wizardStep);
-                return (
-                  <div
-                    className="affiliate-campaign-guided-banner"
-                    data-testid="affiliate-guided-banner"
-                    data-guided-step={wizardStep}
-                  >
-                    <div className="affiliate-campaign-guided-banner-copy">
-                      <div className="affiliate-campaign-guided-banner-head">
-                        <span className="affiliate-campaign-guided-step-pill">
-                          {t("onboardingAffiliate.guidedBadge", { step: wizardStep })}
-                        </span>
-                        <strong>{t(stepCopy.titleKey)}</strong>
+              {guidedMode &&
+                (() => {
+                  const stepCopy = guidedStepCopyKeys(wizardStep);
+                  return (
+                    <div
+                      className="affiliate-campaign-guided-banner"
+                      data-testid="affiliate-guided-banner"
+                      data-guided-step={wizardStep}
+                    >
+                      <div className="affiliate-campaign-guided-banner-copy">
+                        <div className="affiliate-campaign-guided-banner-head">
+                          <span className="affiliate-campaign-guided-step-pill">
+                            {t("onboardingAffiliate.guidedBadge", { step: wizardStep })}
+                          </span>
+                          <strong>{t(stepCopy.titleKey)}</strong>
+                        </div>
+                        <p>{t(stepCopy.bodyKey)}</p>
                       </div>
-                      <p>{t(stepCopy.bodyKey)}</p>
-                    </div>
-                    <div className="affiliate-campaign-guided-banner-actions">
-                      {wizardStep === 2 && (
-                        <GuidedFocus
-                          active={isGuidedActive && !step2Ready}
-                          label={t("onboardingAssistant.coachStep2ApplyDefaults")}
-                          placement="bottom"
-                          align="end"
-                          inline
-                        >
-                          <TkButton
-                            variant="secondary"
-                            size="sm"
-                            onClick={applyStarterDefaults}
-                            data-testid="affiliate-apply-starter-defaults"
+                      <div className="affiliate-campaign-guided-banner-actions">
+                        {wizardStep === 2 && (
+                          <GuidedFocus
+                            active={isGuidedActive && !step2Ready}
+                            label={t("onboardingAssistant.coachStep2ApplyDefaults")}
+                            placement="bottom"
+                            align="end"
+                            inline
                           >
-                            {t("onboardingAffiliate.applyStarterDefaults")}
-                          </TkButton>
-                        </GuidedFocus>
-                      )}
-                      <TkButton
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setWizardOpen(false);
-                          setGuidedMode(false);
-                          openOnboardingAssistant(null);
-                        }}
-                        data-testid="affiliate-guided-back-to-assistant"
-                      >
-                        {t("onboardingAssistant.backToAssistantBtn")}
-                      </TkButton>
-                      <TkButton
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setGuidedMode(false)}
-                        data-testid="affiliate-guided-dismiss"
-                      >
-                        {t("onboardingAffiliate.guidedExit")}
-                      </TkButton>
+                            <TkButton
+                              variant="secondary"
+                              size="sm"
+                              onClick={applyStarterDefaults}
+                              data-testid="affiliate-apply-starter-defaults"
+                            >
+                              {t("onboardingAffiliate.applyStarterDefaults")}
+                            </TkButton>
+                          </GuidedFocus>
+                        )}
+                        <TkButton
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setWizardOpen(false);
+                            setGuidedMode(false);
+                            openOnboardingAssistant(null);
+                          }}
+                          data-testid="affiliate-guided-back-to-assistant"
+                        >
+                          {t("onboardingAssistant.backToAssistantBtn")}
+                        </TkButton>
+                        <TkButton
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setGuidedMode(false)}
+                          data-testid="affiliate-guided-dismiss"
+                        >
+                          {t("onboardingAffiliate.guidedExit")}
+                        </TkButton>
+                      </div>
                     </div>
-                  </div>
-                );
-              })()}
+                  );
+                })()}
               {shops.length === 0 && (
                 <TkAlert
                   tone="warning"
@@ -3778,41 +3807,38 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
               {selectedShop &&
                 selectedShopPrereqIssues.blocksCampaign &&
                 (!canAutoFixShopPrereqs || prereqAutoFixFailed) && (
-                <TkAlert
-                  tone="warning"
-                  className="affiliate-campaign-guided-alert"
-                  data-testid="affiliate-prereq-notice"
-                  title={t("onboardingAffiliate.guidedPrereqTitle")}
-                  actions={
-                    canAutoFixShopPrereqs ? (
-                      <TkButton
-                        variant="secondary"
-                        size="sm"
-                        loading={configuringPrereqs}
-                        disabled={configuringPrereqs}
-                        onClick={() => void configureShopOutreachLimit()}
-                        data-testid="affiliate-prereq-fix-cta"
-                      >
-                        {configuringPrereqs
-                          ? t("onboardingAffiliate.guidedPrereqFixing")
-                          : t("onboardingAffiliate.guidedPrereqAction")}
-                      </TkButton>
-                    ) : undefined
-                  }
-                >
-                  <ul className="affiliate-campaign-prereq-list">
-                    {selectedShopPrereqIssues.missingDailyOutreachLimit && (
-                      <li>{t("onboardingAffiliate.guidedPrereqOutreachLimit")}</li>
-                    )}
-                  </ul>
-                </TkAlert>
-              )}
+                  <TkAlert
+                    tone="warning"
+                    className="affiliate-campaign-guided-alert"
+                    data-testid="affiliate-prereq-notice"
+                    title={t("onboardingAffiliate.guidedPrereqTitle")}
+                    actions={
+                      canAutoFixShopPrereqs ? (
+                        <TkButton
+                          variant="secondary"
+                          size="sm"
+                          loading={configuringPrereqs}
+                          disabled={configuringPrereqs}
+                          onClick={() => void configureShopOutreachLimit()}
+                          data-testid="affiliate-prereq-fix-cta"
+                        >
+                          {configuringPrereqs
+                            ? t("onboardingAffiliate.guidedPrereqFixing")
+                            : t("onboardingAffiliate.guidedPrereqAction")}
+                        </TkButton>
+                      ) : undefined
+                    }
+                  >
+                    <ul className="affiliate-campaign-prereq-list">
+                      {selectedShopPrereqIssues.missingDailyOutreachLimit && (
+                        <li>{t("onboardingAffiliate.guidedPrereqOutreachLimit")}</li>
+                      )}
+                    </ul>
+                  </TkAlert>
+                )}
             </div>
           )}
-        <div
-          className="affiliate-campaign-wizard-body"
-          data-tutorial-id="affiliate-campaign-wizard"
-        >
+        <TkModalBody scroll data-tutorial-id="affiliate-campaign-wizard">
           {wizardStep === 1 && (
             <div className="affiliate-campaign-wizard-grid">
               <section className="affiliate-campaign-wizard-copy">
@@ -3920,111 +3946,118 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                       // instead of in a pile below the list.
                       <GuidedFocus
                         key={`offer-${index}`}
-                        active={isGuidedActive && index === 0 && !step1ProductReady && shopProducts.length === 0}
+                        active={
+                          isGuidedActive &&
+                          index === 0 &&
+                          !step1ProductReady &&
+                          shopProducts.length === 0
+                        }
                         label={t("onboardingAssistant.coachStep1PickProduct")}
                         placement="bottom"
                       >
-                      <div className="affiliate-campaign-offer-item">
-                        <div className="affiliate-campaign-offer-row tk-v1-form-action-row">
-                          <TkField
-                            className="affiliate-campaign-offer-field"
-                            width="md"
-                            label={t("ecommerce.affiliateCampaign.productIdLabel")}
-                            value={product.productId}
-                            disabled={!form.shopId}
-                            onChange={(event) => {
-                              updateProduct(index, { productId: event.target.value.trim() });
-                              if (index === 0) {
-                                updateForm("refreshProductSnapshot", false);
-                                updateForm("messageProductName", "");
+                        <div className="affiliate-campaign-offer-item">
+                          <div className="affiliate-campaign-offer-row tk-v1-form-action-row">
+                            <TkField
+                              className="affiliate-campaign-offer-field"
+                              width="md"
+                              label={t("ecommerce.affiliateCampaign.productIdLabel")}
+                              value={product.productId}
+                              disabled={!form.shopId}
+                              onChange={(event) => {
+                                updateProduct(index, { productId: event.target.value.trim() });
+                                if (index === 0) {
+                                  updateForm("refreshProductSnapshot", false);
+                                  updateForm("messageProductName", "");
+                                }
+                                setPendingProductResolution(null);
+                              }}
+                              placeholder={t("ecommerce.affiliateCampaign.productIdPlaceholder")}
+                            />
+                            <TkField
+                              className="affiliate-campaign-offer-field"
+                              width="sm"
+                              label={t("ecommerce.affiliateCampaign.ordinaryCommissionColumn")}
+                              type="number"
+                              min={1}
+                              max={80}
+                              step="0.1"
+                              value={product.commissionRate}
+                              onChange={(event) =>
+                                updateProduct(index, { commissionRate: event.target.value })
                               }
-                              setPendingProductResolution(null);
-                            }}
-                            placeholder={t("ecommerce.affiliateCampaign.productIdPlaceholder")}
-                          />
-                          <TkField
-                            className="affiliate-campaign-offer-field"
-                            width="sm"
-                            label={t("ecommerce.affiliateCampaign.ordinaryCommissionColumn")}
-                            type="number"
-                            min={1}
-                            max={80}
-                            step="0.1"
-                            value={product.commissionRate}
-                            onChange={(event) =>
-                              updateProduct(index, { commissionRate: event.target.value })
-                            }
-                          />
-                          <TkField
-                            className="affiliate-campaign-offer-field"
-                            width="sm"
-                            label={t("ecommerce.affiliateCampaign.shopAdsCommissionColumn")}
-                            type="number"
-                            min={1}
-                            max={80}
-                            step="0.1"
-                            value={product.shopAdsCommissionRate}
-                            onChange={(event) =>
-                              updateProduct(index, {
-                                shopAdsCommissionRate: event.target.value,
-                              })
-                            }
-                          />
-                          <TkButton
-                            className="affiliate-campaign-fetch-button"
-                            variant="secondary"
-                            loading={
-                              fetchingProductId === rowProductId && resolveProductState.loading
-                            }
-                            disabled={!form.shopId || !rowProductId || resolveProductState.loading}
-                            onClick={() => fetchProduct(index)}
-                          >
-                            {fetchingProductId === rowProductId && resolveProductState.loading
-                              ? t("ecommerce.affiliateCampaign.fetchingProduct")
-                              : t("ecommerce.affiliateCampaign.fetchProduct")}
-                          </TkButton>
-                          <TkButton
-                            variant="danger"
-                            disabled={form.products.length < 2}
-                            onClick={() => removeProduct(index)}
-                          >
-                            {t("ecommerce.affiliateCampaign.removeProduct")}
-                          </TkButton>
-                        </div>
-                        {rowPreview && (
-                          <article className="affiliate-campaign-product-preview">
-                            {/* A plain <img>, so it cannot carry
+                            />
+                            <TkField
+                              className="affiliate-campaign-offer-field"
+                              width="sm"
+                              label={t("ecommerce.affiliateCampaign.shopAdsCommissionColumn")}
+                              type="number"
+                              min={1}
+                              max={80}
+                              step="0.1"
+                              value={product.shopAdsCommissionRate}
+                              onChange={(event) =>
+                                updateProduct(index, {
+                                  shopAdsCommissionRate: event.target.value,
+                                })
+                              }
+                            />
+                            <TkButton
+                              className="affiliate-campaign-fetch-button"
+                              variant="secondary"
+                              loading={
+                                fetchingProductId === rowProductId && resolveProductState.loading
+                              }
+                              disabled={
+                                !form.shopId || !rowProductId || resolveProductState.loading
+                              }
+                              onClick={() => fetchProduct(index)}
+                            >
+                              {fetchingProductId === rowProductId && resolveProductState.loading
+                                ? t("ecommerce.affiliateCampaign.fetchingProduct")
+                                : t("ecommerce.affiliateCampaign.fetchProduct")}
+                            </TkButton>
+                            <TkButton
+                              variant="danger"
+                              disabled={form.products.length < 2}
+                              onClick={() => removeProduct(index)}
+                            >
+                              {t("ecommerce.affiliateCampaign.removeProduct")}
+                            </TkButton>
+                          </div>
+                          {rowPreview && (
+                            <article className="affiliate-campaign-product-preview">
+                              {/* A plain <img>, so it cannot carry
                                 RemoteMediaImage's masked branch: while masked
                                 it falls back to the same empty-state box, which
                                 also means the cover is never requested. */}
-                            {rowPreview.coverImage && !privacyMode ? (
-                              <img src={rowPreview.coverImage} alt="" />
-                            ) : (
-                              <div className="affiliate-campaign-product-preview-placeholder">
-                                <ShopIcon />
+                              {rowPreview.coverImage && !privacyMode ? (
+                                <img src={rowPreview.coverImage} alt="" />
+                              ) : (
+                                <div className="affiliate-campaign-product-preview-placeholder">
+                                  <ShopIcon />
+                                </div>
+                              )}
+                              <div>
+                                <span>{t("ecommerce.affiliateCampaign.productVerified")}</span>
+                                <TkPrivate as="strong">{rowPreview.title}</TkPrivate>
+                                <p>{rowPreview.categoryPathNames.join(" / ")}</p>
+                                <small>
+                                  ${rowPreview.minimumPriceUsdAmount.toFixed(2)}
+                                  {rowPreview.maximumPriceUsdAmount !==
+                                    rowPreview.minimumPriceUsdAmount &&
+                                    ` – $${rowPreview.maximumPriceUsdAmount.toFixed(2)}`}
+                                  {" · "}
+                                  {rowPreview.brandName || t("ecommerce.affiliateCampaign.noBrand")}
+                                  {" · "}
+                                  {t("ecommerce.affiliateCampaign.snapshotObservedAt", {
+                                    time: formatDateTime(rowPreview.observedAt),
+                                  })}
+                                </small>
                               </div>
-                            )}
-                            <div>
-                              <span>{t("ecommerce.affiliateCampaign.productVerified")}</span>
-                              <TkPrivate as="strong">{rowPreview.title}</TkPrivate>
-                              <p>{rowPreview.categoryPathNames.join(" / ")}</p>
-                              <small>
-                                ${rowPreview.minimumPriceUsdAmount.toFixed(2)}
-                                {rowPreview.maximumPriceUsdAmount !==
-                                  rowPreview.minimumPriceUsdAmount &&
-                                  ` – $${rowPreview.maximumPriceUsdAmount.toFixed(2)}`}
-                                {" · "}
-                                {rowPreview.brandName || t("ecommerce.affiliateCampaign.noBrand")}
-                                {" · "}
-                                {t("ecommerce.affiliateCampaign.snapshotObservedAt", {
-                                  time: formatDateTime(rowPreview.observedAt),
-                                })}
-                              </small>
-                            </div>
-                            <i>{rowPreview.status ?? "—"}</i>
-                          </article>
-                        )}
-                      </div>
+                              <i>{rowPreview.status ?? "—"}</i>
+                            </article>
+                          )}
+                        </div>
                       </GuidedFocus>
                     );
                   })}
@@ -4125,294 +4158,258 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                     access.campaignStrategies,
                     GQL.AffiliateCampaignSelectionStrategy.MarketplaceRules,
                   ) && (
-                  <div className="affiliate-campaign-strategy-option">
-                    <button
-                      type="button"
-                      className="affiliate-campaign-strategy-choice"
-                      disabled={strategyLockedToCreatorList}
-                      data-selected={
-                        form.strategy === GQL.AffiliateCampaignSelectionStrategy.MarketplaceRules ||
-                        undefined
-                      }
-                      onClick={() =>
-                        updateForm(
-                          "strategy",
-                          GQL.AffiliateCampaignSelectionStrategy.MarketplaceRules,
-                        )
-                      }
-                    >
-                      <span>{t("ecommerce.affiliateCampaign.strategyRuleKicker")}</span>
-                      <strong>{t("ecommerce.affiliateCampaign.strategyRuleTitle")}</strong>
-                      <small>{t("ecommerce.affiliateCampaign.strategyRuleDescription")}</small>
-                      <i>{t("ecommerce.affiliateCampaign.strategyRuleOrder")}</i>
-                    </button>
-                  </div>
+                    <div className="affiliate-campaign-strategy-option">
+                      <button
+                        type="button"
+                        className="affiliate-campaign-strategy-choice"
+                        disabled={strategyLockedToCreatorList}
+                        data-selected={
+                          form.strategy ===
+                            GQL.AffiliateCampaignSelectionStrategy.MarketplaceRules || undefined
+                        }
+                        onClick={() =>
+                          updateForm(
+                            "strategy",
+                            GQL.AffiliateCampaignSelectionStrategy.MarketplaceRules,
+                          )
+                        }
+                      >
+                        <span>{t("ecommerce.affiliateCampaign.strategyRuleKicker")}</span>
+                        <strong>{t("ecommerce.affiliateCampaign.strategyRuleTitle")}</strong>
+                        <small>{t("ecommerce.affiliateCampaign.strategyRuleDescription")}</small>
+                        <i>{t("ecommerce.affiliateCampaign.strategyRuleOrder")}</i>
+                      </button>
+                    </div>
                   )}
                   {campaignStrategyOffered(
                     access.campaignStrategies,
                     GQL.AffiliateCampaignSelectionStrategy.AiPreApproval,
                   ) && (
-                  <div className="affiliate-campaign-strategy-option">
-                    <button
-                      type="button"
-                      className="affiliate-campaign-strategy-choice"
-                      disabled={!aiReadiness?.ready || strategyLockedToCreatorList}
-                      aria-disabled={!aiReadiness?.ready || strategyLockedToCreatorList || undefined}
-                      data-selected={
-                        form.strategy === GQL.AffiliateCampaignSelectionStrategy.AiPreApproval ||
-                        undefined
-                      }
-                      onClick={() =>
-                        updateForm("strategy", GQL.AffiliateCampaignSelectionStrategy.AiPreApproval)
-                      }
-                    >
-                      <span>{t("ecommerce.affiliateCampaign.strategyMlKicker")}</span>
-                      <strong>{t("ecommerce.affiliateCampaign.strategyMlTitle")}</strong>
-                      <small>{t("ecommerce.affiliateCampaign.strategyMlDescription")}</small>
-                      <i>{campaignAiReadinessNote(aiReadiness, aiReadinessLoading, t)}</i>
-                    </button>
-                    <TkInfoTip
-                      className="affiliate-campaign-strategy-info"
-                      placement="bottom"
-                      label={t("ecommerce.affiliateCampaign.screening.aiModeTooltip")}
-                    />
-                  </div>
+                    <div className="affiliate-campaign-strategy-option">
+                      <button
+                        type="button"
+                        className="affiliate-campaign-strategy-choice"
+                        disabled={!aiReadiness?.ready || strategyLockedToCreatorList}
+                        aria-disabled={
+                          !aiReadiness?.ready || strategyLockedToCreatorList || undefined
+                        }
+                        data-selected={
+                          form.strategy === GQL.AffiliateCampaignSelectionStrategy.AiPreApproval ||
+                          undefined
+                        }
+                        onClick={() =>
+                          updateForm(
+                            "strategy",
+                            GQL.AffiliateCampaignSelectionStrategy.AiPreApproval,
+                          )
+                        }
+                      >
+                        <span>{t("ecommerce.affiliateCampaign.strategyMlKicker")}</span>
+                        <strong>{t("ecommerce.affiliateCampaign.strategyMlTitle")}</strong>
+                        <small>{t("ecommerce.affiliateCampaign.strategyMlDescription")}</small>
+                        <i>{campaignAiReadinessNote(aiReadiness, aiReadinessLoading, t)}</i>
+                      </button>
+                      <TkInfoTip
+                        className="affiliate-campaign-strategy-info"
+                        placement="bottom"
+                        label={t("ecommerce.affiliateCampaign.screening.aiModeTooltip")}
+                      />
+                    </div>
                   )}
                   {campaignStrategyOffered(
                     access.campaignStrategies,
                     GQL.AffiliateCampaignSelectionStrategy.CreatorList,
                   ) && (
-                  <div className="affiliate-campaign-strategy-option">
-                    <button
-                      type="button"
-                      className="affiliate-campaign-strategy-choice"
-                      disabled={strategyLockedToSearch}
-                      data-selected={formIsCreatorList || undefined}
-                      onClick={() =>
-                        updateForm("strategy", GQL.AffiliateCampaignSelectionStrategy.CreatorList)
-                      }
-                    >
-                      <span>{t("ecommerce.affiliateCampaign.creatorList.strategyKicker")}</span>
-                      <strong>{t("ecommerce.affiliateCampaign.creatorList.strategyTitle")}</strong>
-                      <small>
-                        {t("ecommerce.affiliateCampaign.creatorList.strategyDescription")}
-                      </small>
-                      <i>{t("ecommerce.affiliateCampaign.creatorList.strategyOrder")}</i>
-                    </button>
-                  </div>
+                    <div className="affiliate-campaign-strategy-option">
+                      <button
+                        type="button"
+                        className="affiliate-campaign-strategy-choice"
+                        disabled={strategyLockedToSearch}
+                        data-selected={formIsCreatorList || undefined}
+                        onClick={() =>
+                          updateForm("strategy", GQL.AffiliateCampaignSelectionStrategy.CreatorList)
+                        }
+                      >
+                        <span>{t("ecommerce.affiliateCampaign.creatorList.strategyKicker")}</span>
+                        <strong>
+                          {t("ecommerce.affiliateCampaign.creatorList.strategyTitle")}
+                        </strong>
+                        <small>
+                          {t("ecommerce.affiliateCampaign.creatorList.strategyDescription")}
+                        </small>
+                        <i>{t("ecommerce.affiliateCampaign.creatorList.strategyOrder")}</i>
+                      </button>
+                    </div>
                   )}
                 </div>
                 {!formIsCreatorList && (
-                <div className="affiliate-campaign-provider-notes">
-                  <div className="affiliate-campaign-capability-note">
-                    <strong>
-                      {capabilitiesQuery.loading
-                        ? t("ecommerce.affiliateCampaign.loadingCapabilities")
-                        : capabilities
-                          ? t("ecommerce.affiliateCampaign.providerRulesReady", {
-                              market: capabilities.market,
-                            })
-                          : t("ecommerce.affiliateCampaign.providerRulesUnavailable")}
-                    </strong>
-                    <small>{t("ecommerce.affiliateCampaign.providerRulesAuthority")}</small>
+                  <div className="affiliate-campaign-provider-notes">
+                    <div className="affiliate-campaign-capability-note">
+                      <strong>
+                        {capabilitiesQuery.loading
+                          ? t("ecommerce.affiliateCampaign.loadingCapabilities")
+                          : capabilities
+                            ? t("ecommerce.affiliateCampaign.providerRulesReady", {
+                                market: capabilities.market,
+                              })
+                            : t("ecommerce.affiliateCampaign.providerRulesUnavailable")}
+                      </strong>
+                      <small>{t("ecommerce.affiliateCampaign.providerRulesAuthority")}</small>
+                    </div>
+                    <div className="affiliate-campaign-search-boundary">
+                      <strong>{t("ecommerce.affiliateCampaign.tiktokSearchConditions")}</strong>
+                      <p>{t("ecommerce.affiliateCampaign.tiktokSearchConditionsDescription")}</p>
+                    </div>
                   </div>
-                  <div className="affiliate-campaign-search-boundary">
-                    <strong>{t("ecommerce.affiliateCampaign.tiktokSearchConditions")}</strong>
-                    <p>{t("ecommerce.affiliateCampaign.tiktokSearchConditionsDescription")}</p>
-                  </div>
-                </div>
                 )}
-                <div className="affiliate-campaign-settings-grid">
-                  <label>
-                    <span>{t("ecommerce.affiliateCampaign.pacing.label")}</span>
-                    <select
-                      value={form.outreachPacingMode}
-                      onChange={(event) =>
-                        updateForm(
-                          "outreachPacingMode",
-                          event.target.value as GQL.AffiliateCampaignOutreachPacingMode,
-                        )
-                      }
-                    >
-                      <option value={GQL.AffiliateCampaignOutreachPacingMode.Uniform}>
-                        {t("ecommerce.affiliateCampaign.pacing.uniform")}
-                      </option>
-                      <option value={GQL.AffiliateCampaignOutreachPacingMode.Fast}>
-                        {t("ecommerce.affiliateCampaign.pacing.fast")}
-                      </option>
-                    </select>
-                    <small>
-                      {t(
-                        `ecommerce.affiliateCampaign.pacing.${form.outreachPacingMode === GQL.AffiliateCampaignOutreachPacingMode.Fast ? "fastHint" : "uniformHint"}`,
-                      )}
-                    </small>
-                  </label>
-                  <label>
-                    <span>{t("ecommerce.affiliateCampaign.dailyTarget")}</span>
-                    <input
-                      ref={(node) => {
-                        targetFieldRefs.current.dailyTarget = node;
-                      }}
-                      type="number"
-                      min={1}
-                      value={form.dailyTarget}
-                      aria-invalid={dailyTargetIssue ? true : undefined}
-                      aria-describedby={
-                        dailyTargetIssue ? targetFieldErrorId("dailyTarget") : undefined
-                      }
-                      onChange={(event) => updateForm("dailyTarget", event.target.value)}
-                    />
-                    {dailyTargetIssue && (
-                      <TargetFieldError field="dailyTarget" code={dailyTargetIssue.code} />
+                <TkFormStack>
+                  <TkSelect
+                    label={t("ecommerce.affiliateCampaign.pacing.label")}
+                    width="md"
+                    value={form.outreachPacingMode}
+                    hint={t(
+                      `ecommerce.affiliateCampaign.pacing.${form.outreachPacingMode === GQL.AffiliateCampaignOutreachPacingMode.Fast ? "fastHint" : "uniformHint"}`,
                     )}
-                  </label>
-                  <label>
-                    <span>{t("ecommerce.affiliateCampaign.endDays")}</span>
-                    <input
-                      type="number"
-                      min={1}
-                      max={365}
-                      step="1"
-                      ref={(node) => {
-                        targetFieldRefs.current.endDays = node;
-                      }}
-                      value={form.endDays}
-                      aria-invalid={endDaysIssue ? true : undefined}
-                      aria-describedby={endDaysIssue ? targetFieldErrorId("endDays") : undefined}
-                      onChange={(event) => updateForm("endDays", event.target.value)}
+                    onChange={(event) =>
+                      updateForm(
+                        "outreachPacingMode",
+                        event.target.value as GQL.AffiliateCampaignOutreachPacingMode,
+                      )
+                    }
+                  >
+                    <option value={GQL.AffiliateCampaignOutreachPacingMode.Uniform}>
+                      {t("ecommerce.affiliateCampaign.pacing.uniform")}
+                    </option>
+                    <option value={GQL.AffiliateCampaignOutreachPacingMode.Fast}>
+                      {t("ecommerce.affiliateCampaign.pacing.fast")}
+                    </option>
+                  </TkSelect>
+                  <TkField
+                    ref={(node) => {
+                      targetFieldRefs.current.dailyTarget = node;
+                    }}
+                    label={t("ecommerce.affiliateCampaign.dailyTarget")}
+                    width="xs"
+                    type="number"
+                    min={1}
+                    value={form.dailyTarget}
+                    error={
+                      dailyTargetIssue
+                        ? t(TARGET_STEP_ISSUE_MESSAGE_KEYS[dailyTargetIssue.code])
+                        : undefined
+                    }
+                    onChange={(event) => updateForm("dailyTarget", event.target.value)}
+                  />
+                  <TkField
+                    ref={(node) => {
+                      targetFieldRefs.current.endDays = node;
+                    }}
+                    label={t("ecommerce.affiliateCampaign.endDays")}
+                    width="xs"
+                    type="number"
+                    min={1}
+                    max={365}
+                    step="1"
+                    value={form.endDays}
+                    error={
+                      endDaysIssue
+                        ? t(TARGET_STEP_ISSUE_MESSAGE_KEYS[endDaysIssue.code])
+                        : undefined
+                    }
+                    hint={t("ecommerce.affiliateCampaign.endDaysHint")}
+                    onChange={(event) => updateForm("endDays", event.target.value)}
+                  />
+                  <TkField
+                    ref={(node) => {
+                      targetFieldRefs.current.sellerContactEmail = node;
+                    }}
+                    label={t("ecommerce.affiliateCampaign.sellerContactEmail")}
+                    width="lg"
+                    type="email"
+                    required
+                    aria-required="true"
+                    value={form.sellerContactEmail}
+                    error={
+                      sellerContactEmailIssue
+                        ? t(TARGET_STEP_ISSUE_MESSAGE_KEYS[sellerContactEmailIssue.code])
+                        : undefined
+                    }
+                    hint={
+                      sellerContactEmailPrefilled
+                        ? `${t("ecommerce.affiliateCampaign.sellerContactEmailPrefilled")} ${t("ecommerce.affiliateCampaign.sellerContactEmailHint")}`
+                        : t("ecommerce.affiliateCampaign.sellerContactEmailHint")
+                    }
+                    onChange={(event) => {
+                      setSellerContactEmailEdited(true);
+                      updateForm("sellerContactEmail", event.target.value);
+                    }}
+                  />
+                  <TkField
+                    ref={(node) => {
+                      targetFieldRefs.current.sellerContactWhatsapp = node;
+                    }}
+                    label={t("ecommerce.affiliateCampaign.sellerContactWhatsapp")}
+                    width="md"
+                    type="tel"
+                    value={form.sellerContactWhatsapp}
+                    placeholder={t("ecommerce.affiliateCampaign.sellerContactWhatsappPlaceholder")}
+                    error={
+                      sellerContactWhatsappIssue
+                        ? t(TARGET_STEP_ISSUE_MESSAGE_KEYS[sellerContactWhatsappIssue.code])
+                        : undefined
+                    }
+                    hint={t("ecommerce.affiliateCampaign.sellerContactWhatsappHint")}
+                    onChange={(event) => updateForm("sellerContactWhatsapp", event.target.value)}
+                  />
+                  <TkFormStack gap="sm">
+                    <TkCheckbox
+                      label={t("ecommerce.affiliateCampaign.sampleApprovalExempt")}
+                      checked={form.isSampleApprovalExempt}
+                      onChange={(checked) => updateForm("isSampleApprovalExempt", checked)}
                     />
-                    {endDaysIssue && <TargetFieldError field="endDays" code={endDaysIssue.code} />}
-                    <small>{t("ecommerce.affiliateCampaign.endDaysHint")}</small>
-                  </label>
-                  <label className="affiliate-campaign-settings-wide">
-                    <span>
-                      {t("ecommerce.affiliateCampaign.sellerContactEmail")}{" "}
-                      <span className="required" aria-hidden="true">
-                        *
-                      </span>
-                    </span>
-                    <input
-                      ref={(node) => {
-                        targetFieldRefs.current.sellerContactEmail = node;
-                      }}
-                      type="email"
-                      required
-                      aria-required="true"
-                      value={form.sellerContactEmail}
-                      aria-invalid={sellerContactEmailIssue ? true : undefined}
-                      aria-describedby={
-                        sellerContactEmailIssue
-                          ? targetFieldErrorId("sellerContactEmail")
-                          : undefined
-                      }
-                      onChange={(event) => {
-                        setSellerContactEmailEdited(true);
-                        updateForm("sellerContactEmail", event.target.value);
-                      }}
-                    />
-                    {sellerContactEmailIssue && (
-                      <TargetFieldError
-                        field="sellerContactEmail"
-                        code={sellerContactEmailIssue.code}
-                      />
-                    )}
-                    {sellerContactEmailPrefilled && (
-                      <small>{t("ecommerce.affiliateCampaign.sellerContactEmailPrefilled")}</small>
-                    )}
-                    <small>{t("ecommerce.affiliateCampaign.sellerContactEmailHint")}</small>
-                  </label>
-                  <label className="affiliate-campaign-settings-wide">
-                    <span>{t("ecommerce.affiliateCampaign.sellerContactWhatsapp")}</span>
-                    <input
-                      ref={(node) => {
-                        targetFieldRefs.current.sellerContactWhatsapp = node;
-                      }}
-                      type="tel"
-                      value={form.sellerContactWhatsapp}
-                      placeholder={t("ecommerce.affiliateCampaign.sellerContactWhatsappPlaceholder")}
-                      aria-invalid={sellerContactWhatsappIssue ? true : undefined}
-                      aria-describedby={
-                        sellerContactWhatsappIssue
-                          ? targetFieldErrorId("sellerContactWhatsapp")
-                          : undefined
-                      }
-                      onChange={(event) => updateForm("sellerContactWhatsapp", event.target.value)}
-                    />
-                    {sellerContactWhatsappIssue && (
-                      <TargetFieldError
-                        field="sellerContactWhatsapp"
-                        code={sellerContactWhatsappIssue.code}
-                      />
-                    )}
-                    <small>{t("ecommerce.affiliateCampaign.sellerContactWhatsappHint")}</small>
-                  </label>
-                  <div className="affiliate-campaign-settings-check">
-                    <label className="affiliate-campaign-check-rule">
-                      <input
-                        type="checkbox"
-                        checked={form.isSampleApprovalExempt}
-                        onChange={(event) =>
-                          updateForm("isSampleApprovalExempt", event.target.checked)
-                        }
-                      />
-                      <span>{t("ecommerce.affiliateCampaign.sampleApprovalExempt")}</span>
-                    </label>
-                    <p className="form-hint">
+                    <TkText as="p" tone="muted" size="supporting" measure>
                       {t("ecommerce.affiliateCampaign.sampleApprovalExemptHint")}
-                    </p>
-                  </div>
-                </div>
-                {formIsCreatorList && (
-                  <div className="affiliate-campaign-settings-check">
-                    <label className="affiliate-campaign-check-rule">
-                      <input
-                        type="checkbox"
+                    </TkText>
+                  </TkFormStack>
+                  {formIsCreatorList && (
+                    <TkFormStack gap="sm">
+                      <TkCheckbox
+                        label={t("ecommerce.affiliateCampaign.reachProtectedCreators")}
                         checked={form.reachProtectedCreators}
-                        onChange={(event) =>
-                          updateForm("reachProtectedCreators", event.target.checked)
-                        }
+                        onChange={(checked) => updateForm("reachProtectedCreators", checked)}
                       />
-                      <span>{t("ecommerce.affiliateCampaign.reachProtectedCreators")}</span>
-                    </label>
-                    <p className="form-hint">
-                      {t("ecommerce.affiliateCampaign.reachProtectedCreatorsHint")}
-                    </p>
-                  </div>
-                )}
-                {formIsCreatorList && formCampaignIsBdCreated && (
-                  <div className="affiliate-campaign-settings-check">
-                    <label className="affiliate-campaign-check-rule">
-                      <input
-                        type="checkbox"
+                      <TkText as="p" tone="muted" size="supporting" measure>
+                        {t("ecommerce.affiliateCampaign.reachProtectedCreatorsHint")}
+                      </TkText>
+                    </TkFormStack>
+                  )}{" "}
+                  {formIsCreatorList && formCampaignIsBdCreated && (
+                    <TkFormStack gap="sm">
+                      <TkCheckbox
+                        label={t("ecommerce.affiliateCampaign.excludeOtherBdCreators")}
                         checked={form.excludeOtherBusinessDevelopersCreators}
-                        onChange={(event) =>
-                          updateForm("excludeOtherBusinessDevelopersCreators", event.target.checked)
+                        onChange={(checked) =>
+                          updateForm("excludeOtherBusinessDevelopersCreators", checked)
                         }
                       />
-                      <span>{t("ecommerce.affiliateCampaign.excludeOtherBdCreators")}</span>
-                    </label>
-                    <p className="form-hint">
-                      {t("ecommerce.affiliateCampaign.excludeOtherBdCreatorsHint")}
-                    </p>
-                  </div>
-                )}
-                {!formIsCreatorList && (
-                  <div className="affiliate-campaign-settings-check">
-                    <label className="affiliate-campaign-check-rule">
-                      <input
-                        type="checkbox"
+                      <TkText as="p" tone="muted" size="supporting" measure>
+                        {t("ecommerce.affiliateCampaign.excludeOtherBdCreatorsHint")}
+                      </TkText>
+                    </TkFormStack>
+                  )}{" "}
+                  {!formIsCreatorList && (
+                    <TkFormStack gap="sm">
+                      <TkCheckbox
+                        label={t("ecommerce.affiliateCampaign.verticalCreatorsOnly")}
                         checked={form.verticalCreatorsOnly}
-                        onChange={(event) =>
-                          updateForm("verticalCreatorsOnly", event.target.checked)
-                        }
+                        onChange={(checked) => updateForm("verticalCreatorsOnly", checked)}
                       />
-                      <span>{t("ecommerce.affiliateCampaign.verticalCreatorsOnly")}</span>
-                    </label>
-                    <p className="form-hint">
-                      {t("ecommerce.affiliateCampaign.verticalCreatorsOnlyHint")}
-                    </p>
-                  </div>
-                )}
+                      <TkText as="p" tone="muted" size="supporting" measure>
+                        {t("ecommerce.affiliateCampaign.verticalCreatorsOnlyHint")}
+                      </TkText>
+                    </TkFormStack>
+                  )}{" "}
+                </TkFormStack>
                 {formIsCreatorList ? (
                   <AffiliateCampaignCreatorListSection
                     draft={creatorListFile.draft}
@@ -4421,59 +4418,61 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                     onDownloadTemplate={() => void downloadCreatorListTemplate()}
                   />
                 ) : (
-                <section className="affiliate-campaign-dynamic-discovery">
-                  <div>
-                    <strong>{t("ecommerce.affiliateCampaign.dynamicDiscoveryTitle")}</strong>
-                    <p>{t("ecommerce.affiliateCampaign.guidance.discoveryDescription")}</p>
-                  </div>
-                  <ul>
-                    <li>{t("ecommerce.affiliateCampaign.dynamicDiscoverySequential")}</li>
-                    <li>{t("ecommerce.affiliateCampaign.dynamicDiscoveryPageLimit")}</li>
-                  </ul>
-                  <div className="affiliate-campaign-guidance-editor">
-                    <label>
-                      <span>{t("ecommerce.affiliateCampaign.searchPlanGuidance")}</span>
-                      <textarea
-                        ref={(node) => {
-                          targetFieldRefs.current.searchPlanGuidance = node;
-                        }}
-                        value={form.searchPlanGuidance}
-                        maxLength={CAMPAIGN_SEARCH_PLAN_GUIDANCE_MAX_LENGTH}
-                        rows={4}
-                        aria-invalid={searchPlanGuidanceIssue ? true : undefined}
-                        aria-describedby={
-                          searchPlanGuidanceIssue
-                            ? targetFieldErrorId("searchPlanGuidance")
-                            : undefined
-                        }
-                        onChange={(event) => updateForm("searchPlanGuidance", event.target.value)}
-                        placeholder={t("ecommerce.affiliateCampaign.searchPlanGuidancePlaceholder")}
-                      />
-                      {searchPlanGuidanceIssue && (
-                        <TargetFieldError
-                          field="searchPlanGuidance"
-                          code={searchPlanGuidanceIssue.code}
+                  <section className="affiliate-campaign-dynamic-discovery">
+                    <div>
+                      <strong>{t("ecommerce.affiliateCampaign.dynamicDiscoveryTitle")}</strong>
+                      <p>{t("ecommerce.affiliateCampaign.guidance.discoveryDescription")}</p>
+                    </div>
+                    <ul>
+                      <li>{t("ecommerce.affiliateCampaign.dynamicDiscoverySequential")}</li>
+                      <li>{t("ecommerce.affiliateCampaign.dynamicDiscoveryPageLimit")}</li>
+                    </ul>
+                    <div className="affiliate-campaign-guidance-editor">
+                      <label>
+                        <span>{t("ecommerce.affiliateCampaign.searchPlanGuidance")}</span>
+                        <textarea
+                          ref={(node) => {
+                            targetFieldRefs.current.searchPlanGuidance = node;
+                          }}
+                          value={form.searchPlanGuidance}
+                          maxLength={CAMPAIGN_SEARCH_PLAN_GUIDANCE_MAX_LENGTH}
+                          rows={4}
+                          aria-invalid={searchPlanGuidanceIssue ? true : undefined}
+                          aria-describedby={
+                            searchPlanGuidanceIssue
+                              ? targetFieldErrorId("searchPlanGuidance")
+                              : undefined
+                          }
+                          onChange={(event) => updateForm("searchPlanGuidance", event.target.value)}
+                          placeholder={t(
+                            "ecommerce.affiliateCampaign.searchPlanGuidancePlaceholder",
+                          )}
                         />
-                      )}
-                      <small className="affiliate-campaign-guidance-contract-hint">
-                        {t("ecommerce.affiliateCampaign.guidance.hint", {
-                          count: form.searchPlanGuidance.length,
-                        })}
-                      </small>
-                    </label>
-                    <AffiliateCampaignGuidanceUsage
-                      capabilities={capabilities}
-                      marketplaceLabel={marketplaceEnumLabel}
-                    />
-                  </div>
-                  {currentGuidancePreviewInput && (
-                    <AffiliateCampaignGuidancePreview
-                      state={guidancePreview}
-                      stale={guidancePreview !== null && !guidancePreviewIsCurrent}
-                      onRequest={requestGuidancePreview}
-                    />
-                  )}
-                </section>
+                        {searchPlanGuidanceIssue && (
+                          <TargetFieldError
+                            field="searchPlanGuidance"
+                            code={searchPlanGuidanceIssue.code}
+                          />
+                        )}
+                        <small className="affiliate-campaign-guidance-contract-hint">
+                          {t("ecommerce.affiliateCampaign.guidance.hint", {
+                            count: form.searchPlanGuidance.length,
+                          })}
+                        </small>
+                      </label>
+                      <AffiliateCampaignGuidanceUsage
+                        capabilities={capabilities}
+                        marketplaceLabel={marketplaceEnumLabel}
+                      />
+                    </div>
+                    {currentGuidancePreviewInput && (
+                      <AffiliateCampaignGuidancePreview
+                        state={guidancePreview}
+                        stale={guidancePreview !== null && !guidancePreviewIsCurrent}
+                        onRequest={requestGuidancePreview}
+                      />
+                    )}
+                  </section>
                 )}
                 <div className="affiliate-campaign-limits-row">
                   <section className="affiliate-campaign-outreach-limits">
@@ -4750,7 +4749,9 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                             value={form.collaborationInvitationText}
                             aria-invalid={invitationTextIssue !== null}
                             aria-describedby={
-                              invitationTextIssue ? "affiliate-campaign-invitation-text-error" : undefined
+                              invitationTextIssue
+                                ? "affiliate-campaign-invitation-text-error"
+                                : undefined
                             }
                             onChange={(event) =>
                               updateForm("collaborationInvitationText", event.target.value)
@@ -4827,41 +4828,53 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                           />
                           <span>{t("ecommerce.affiliateCampaign.noDirectMessage")}</span>
                         </label>
-                        <p className="form-hint">{t("ecommerce.affiliateCampaign.noDirectMessageHint")}</p>
+                        <p className="form-hint">
+                          {t("ecommerce.affiliateCampaign.noDirectMessageHint")}
+                        </p>
                       </div>
                       {!skipDirectMessage && (
                         <div className="affiliate-campaign-message-layout">
                           <div className="affiliate-campaign-message-editor">
                             <div className="affiliate-campaign-template-toolbar">
                               <div>
-                                <strong>{t("ecommerce.affiliateCampaign.supportedVariables")}</strong>
+                                <strong>
+                                  {t("ecommerce.affiliateCampaign.supportedVariables")}
+                                </strong>
                                 <span>{"{{creator_name}} · {{product_name}} · {{shop_name}}"}</span>
                               </div>
                             </div>
-                                <label>
-                                  <span>{t("ecommerce.affiliateCampaign.messageProductName")}</span>
-                                  <input
-                                    ref={messageProductNameRef}
-                                    value={form.messageProductName}
-                                    maxLength={CAMPAIGN_MESSAGE_PRODUCT_NAME_MAX_LENGTH}
-                                    disabled={skipDirectMessage}
-                                    aria-invalid={messageProductNameTooLong ? true : undefined}
-                                    aria-describedby={
-                                      messageProductNameTooLong ? "affiliate-campaign-message-product-name-error" : undefined
-                                    }
-                                    onChange={(event) => updateForm("messageProductName", event.target.value)}
-                                    placeholder={t("ecommerce.affiliateCampaign.messageProductNamePlaceholder")}
-                                  />
-                                  {messageProductNameTooLong && (
-                                    <small
-                                      id="affiliate-campaign-message-product-name-error"
-                                      className="affiliate-campaign-field-error"
-                                      role="alert"
-                                    >
-                                      {t("ecommerce.affiliateCampaign.messageProductNameTooLong")}
-                                    </small>
+                            <label>
+                              <span>{t("ecommerce.affiliateCampaign.messageProductName")}</span>
+                              <input
+                                ref={messageProductNameRef}
+                                value={form.messageProductName}
+                                maxLength={CAMPAIGN_MESSAGE_PRODUCT_NAME_MAX_LENGTH}
+                                disabled={skipDirectMessage}
+                                aria-invalid={messageProductNameTooLong ? true : undefined}
+                                aria-describedby={
+                                  messageProductNameTooLong
+                                    ? "affiliate-campaign-message-product-name-error"
+                                    : undefined
+                                }
+                                onChange={(event) =>
+                                  updateForm("messageProductName", event.target.value)
+                                }
+                                placeholder={t(
+                                  "ecommerce.affiliateCampaign.messageProductNamePlaceholder",
+                                )}
+                              />
+                              {messageProductNameTooLong && (
+                                <small
+                                  id="affiliate-campaign-message-product-name-error"
+                                  className="affiliate-campaign-field-error"
+                                  role="alert"
+                                >
+                                  {t("ecommerce.affiliateCampaign.messageProductNameTooLong")}
+                                </small>
                               )}
-                              <small>{t("ecommerce.affiliateCampaign.messageProductNameHint")}</small>
+                              <small>
+                                {t("ecommerce.affiliateCampaign.messageProductNameHint")}
+                              </small>
                             </label>
                             <label>
                               <span>{t("ecommerce.affiliateCampaign.messageTemplate")}</span>
@@ -4919,7 +4932,9 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                                     className="affiliate-campaign-template-error"
                                     role="alert"
                                   >
-                                    {t("ecommerce.affiliateCampaign.templatePlaceholderRepairRequired")}
+                                    {t(
+                                      "ecommerce.affiliateCampaign.templatePlaceholderRepairRequired",
+                                    )}
                                     {" {{creator_name}}"}
                                   </small>
                                 )}
@@ -4931,17 +4946,20 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                                     className="affiliate-campaign-template-error"
                                     role="alert"
                                   >
-                                    {t(`ecommerce.affiliateCampaign.errors.${templateContentIssue}`)}
+                                    {t(
+                                      `ecommerce.affiliateCampaign.errors.${templateContentIssue}`,
+                                    )}
                                   </small>
                                 )}
                               <small>
                                 {form.templateText.length}/{CAMPAIGN_MESSAGE_TEMPLATE_MAX_LENGTH} ·{" "}
-                                {form.templateSource === GQL.AffiliateCampaignMessageTemplateSource.AiGenerated
+                                {form.templateSource ===
+                                GQL.AffiliateCampaignMessageTemplateSource.AiGenerated
                                   ? t("ecommerce.affiliateCampaign.aiDraftReviewRequired")
                                   : t("ecommerce.affiliateCampaign.userAuthored")}
                               </small>
                             </label>
-                      </div>
+                          </div>
                           <div className="affiliate-campaign-message-preview">
                             <span>{t("ecommerce.affiliateCampaign.preview")}</span>
                             <p>
@@ -4953,12 +4971,14 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                               {renderAffiliateCampaignTemplatePreview(
                                 form.templateText,
                                 maskedIfSensitive(
-                                  previewProductName || t("ecommerce.affiliateCampaign.previewProduct"),
+                                  previewProductName ||
+                                    t("ecommerce.affiliateCampaign.previewProduct"),
                                   previewProductName !== "",
                                   privacyMode,
                                 ),
                                 maskedIfSensitive(
-                                  selectedShop?.shopName || t("ecommerce.affiliateCampaign.previewShop"),
+                                  selectedShop?.shopName ||
+                                    t("ecommerce.affiliateCampaign.previewShop"),
                                   Boolean(selectedShop?.shopName),
                                   privacyMode,
                                 ),
@@ -4987,7 +5007,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                               </div>
                             )}
                           </div>
-                    </div>
+                        </div>
                       )}
                     </div>
                   </TkPanelBody>
@@ -5141,75 +5161,79 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
               </div>
             </div>
           )}
-        </div>
-        <footer className="affiliate-campaign-wizard-footer">
-          <TkButton
-            type="button"
-            variant="secondary"
-            data-tutorial-id="affiliate-campaign-wizard-cancel"
-            onClick={() => {
-              if (wizardStep === 1) {
-                setWizardOpen(false);
-                setGuidedMode(false);
-              } else {
-                if (wizardStep === 3) ensureGuidancePreview();
-                setWizardStep((step) => step - 1);
-              }
-            }}
-            disabled={writeCampaignState.loading}
-          >
-            {wizardStep === 1 ? t("common.cancel") : t("ecommerce.affiliateCampaign.back")}
-          </TkButton>
-          {wizardStep < 4 ? (
-            <GuidedFocus
-              active={
-                isGuidedActive &&
-                ((wizardStep === 1 && step1ProductReady) ||
-                  (wizardStep === 2 && step2Ready) ||
-                  (wizardStep === 3 && step3Ready))
-              }
-              label={
-                wizardStep === 1
-                  ? t("onboardingAssistant.coachStep1Continue")
-                  : wizardStep === 2
-                    ? t("onboardingAssistant.coachStep2Continue")
-                    : t("onboardingAssistant.coachStep3Continue")
-              }
-              placement="top"
-              align="end"
-              inline
+        </TkModalBody>
+        <TkModalFooter
+          cancel={
+            <TkButton
+              type="button"
+              variant="secondary"
+              data-tutorial-id="affiliate-campaign-wizard-cancel"
+              onClick={() => {
+                if (wizardStep === 1) {
+                  setWizardOpen(false);
+                  setGuidedMode(false);
+                } else {
+                  if (wizardStep === 3) ensureGuidancePreview();
+                  setWizardStep((step) => step - 1);
+                }
+              }}
+              disabled={writeCampaignState.loading}
             >
-              <TkButton type="button" variant="primary" onClick={nextStep}>
-                {t("ecommerce.affiliateCampaign.continue")} <ChevronRightIcon />
-              </TkButton>
-            </GuidedFocus>
-          ) : (
-            <GuidedFocus
-              active={isGuidedActive}
-              label={t("onboardingAssistant.coachStep4Publish")}
-              placement="top"
-              align="end"
-              inline
-            >
-              <TkButton
-                type="button"
-                variant="primary"
-                onClick={() => void createCampaign()}
-                disabled={writeCampaignState.loading}
+              {wizardStep === 1 ? t("common.cancel") : t("ecommerce.affiliateCampaign.back")}
+            </TkButton>
+          }
+          primary={
+            wizardStep < 4 ? (
+              <GuidedFocus
+                active={
+                  isGuidedActive &&
+                  ((wizardStep === 1 && step1ProductReady) ||
+                    (wizardStep === 2 && step2Ready) ||
+                    (wizardStep === 3 && step3Ready))
+                }
+                label={
+                  wizardStep === 1
+                    ? t("onboardingAssistant.coachStep1Continue")
+                    : wizardStep === 2
+                      ? t("onboardingAssistant.coachStep2Continue")
+                      : t("onboardingAssistant.coachStep3Continue")
+                }
+                placement="top"
+                align="end"
+                inline
               >
-                {writeCampaignState.loading
-                  ? t("ecommerce.affiliateCampaign.activating")
-                  : t(
-                      !editingCampaignId
-                        ? "ecommerce.affiliateCampaign.createAndActivate"
-                        : editingCampaign?.status === GQL.AffiliateCampaignStatus.Active
-                          ? "ecommerce.affiliateCampaign.saveChanges"
-                          : "ecommerce.affiliateCampaign.saveAndActivate",
-                    )}
-              </TkButton>
-            </GuidedFocus>
-          )}
-        </footer>
+                <TkButton type="button" variant="primary" onClick={nextStep}>
+                  {t("ecommerce.affiliateCampaign.continue")} <ChevronRightIcon />
+                </TkButton>
+              </GuidedFocus>
+            ) : (
+              <GuidedFocus
+                active={isGuidedActive}
+                label={t("onboardingAssistant.coachStep4Publish")}
+                placement="top"
+                align="end"
+                inline
+              >
+                <TkButton
+                  type="button"
+                  variant="primary"
+                  onClick={() => void createCampaign()}
+                  disabled={writeCampaignState.loading}
+                >
+                  {writeCampaignState.loading
+                    ? t("ecommerce.affiliateCampaign.activating")
+                    : t(
+                        !editingCampaignId
+                          ? "ecommerce.affiliateCampaign.createAndActivate"
+                          : editingCampaign?.status === GQL.AffiliateCampaignStatus.Active
+                            ? "ecommerce.affiliateCampaign.saveChanges"
+                            : "ecommerce.affiliateCampaign.saveAndActivate",
+                      )}
+                </TkButton>
+              </GuidedFocus>
+            )
+          }
+        />
       </Modal>
       <ConfirmDialog
         isOpen={confirmation !== null}
@@ -5663,24 +5687,6 @@ function normalizeDiscoveryRules(
   };
 }
 
-function CampaignMetric({
-  label,
-  value,
-  detail,
-}: {
-  label: string;
-  value: string | number;
-  detail: string;
-}) {
-  return (
-    <div className="affiliate-campaign-command-metric">
-      <span>{label}</span>
-      <strong>{value}</strong>
-      <small>{detail}</small>
-    </div>
-  );
-}
-
 /**
  * What names a plan in the list: its keyword, or for a broad plan the scope it searches in.
  * Null when the plan has no phrase yet (still being generated).
@@ -5805,32 +5811,41 @@ export function CampaignDeliveryRetryIssue({
 }) {
   const total = reasons.reduce((sum, reason) => sum + reason.count, 0);
   return (
-    <section className="affiliate-campaign-quota-issue" role="status">
-      <div className="affiliate-campaign-quota-issue-copy">
-        <strong>{t("ecommerce.affiliateCampaign.deliveryRetryTitle")}</strong>
-        <p>{t("ecommerce.affiliateCampaign.deliveryRetryDescription", { count: total })}</p>
-      </div>
-      {reasons.map((reason) => (
-        <div key={reason.reason} className="affiliate-campaign-delivery-retry-reason">
-          <span>{t("ecommerce.affiliateCampaign.deliveryRetryReason")}</span>
-          <p>{reason.reason}</p>
-          <dl>
-            <div>
-              <dt>{t("ecommerce.affiliateCampaign.deliveryRetryAffected")}</dt>
-              <dd>{formatNumber(reason.count)}</dd>
-            </div>
-            <div>
-              <dt>{t("ecommerce.affiliateCampaign.deliveryRetryLastFailed")}</dt>
-              <dd>{reason.lastFailedAt ? formatDateTime(reason.lastFailedAt) : "—"}</dd>
-            </div>
-            <div>
-              <dt>{t("ecommerce.affiliateCampaign.deliveryRetryNextRetry")}</dt>
-              <dd>{reason.nextRetryAt ? formatDateTime(reason.nextRetryAt) : "—"}</dd>
-            </div>
-          </dl>
-        </div>
-      ))}
-    </section>
+    <TkAlert tone="warning" title={t("ecommerce.affiliateCampaign.deliveryRetryTitle")}>
+      <TkFormStack>
+        <TkText as="p">
+          {t("ecommerce.affiliateCampaign.deliveryRetryDescription", { count: total })}
+        </TkText>
+        {reasons.map((reason) => (
+          <TkKeyValueList
+            key={reason.reason}
+            items={[
+              {
+                id: "reason",
+                label: t("ecommerce.affiliateCampaign.deliveryRetryReason"),
+                value: reason.reason,
+                span: "full",
+              },
+              {
+                id: "affected",
+                label: t("ecommerce.affiliateCampaign.deliveryRetryAffected"),
+                value: formatNumber(reason.count),
+              },
+              {
+                id: "lastFailed",
+                label: t("ecommerce.affiliateCampaign.deliveryRetryLastFailed"),
+                value: reason.lastFailedAt ? formatDateTime(reason.lastFailedAt) : "—",
+              },
+              {
+                id: "nextRetry",
+                label: t("ecommerce.affiliateCampaign.deliveryRetryNextRetry"),
+                value: reason.nextRetryAt ? formatDateTime(reason.nextRetryAt) : "—",
+              },
+            ]}
+          />
+        ))}
+      </TkFormStack>
+    </TkAlert>
   );
 }
 
@@ -5894,7 +5909,8 @@ export function CampaignFunnel({
   const creatorListMode = selectionStrategy === GQL.AffiliateCampaignSelectionStrategy.CreatorList;
   // Neither mode runs a model, so there is no AI rejection to report.
   const marketplaceRulesMode =
-    creatorListMode || selectionStrategy === GQL.AffiliateCampaignSelectionStrategy.MarketplaceRules;
+    creatorListMode ||
+    selectionStrategy === GQL.AffiliateCampaignSelectionStrategy.MarketplaceRules;
   const aiRejectedCount = marketplaceRulesMode ? 0 : (screeningBreakdown?.aiRejectedCount ?? null);
   return (
     <section className="affiliate-campaign-funnel">
@@ -6077,44 +6093,6 @@ export function CampaignFunnel({
   );
 }
 
-function CampaignKpiCard({
-  label,
-  value,
-  denominator,
-  denominatorLabel,
-  supportingText,
-  progress = false,
-  emphasis = false,
-}: {
-  label: string;
-  value: number;
-  denominator: number | null;
-  denominatorLabel: string;
-  supportingText: string;
-  progress?: boolean;
-  emphasis?: boolean;
-}) {
-  const progressValue =
-    denominator && denominator > 0 ? Math.min(100, Math.max(0, (value / denominator) * 100)) : 0;
-  return (
-    <article className={`affiliate-campaign-kpi-card${emphasis ? " is-emphasis" : ""}`}>
-      <span>{label}</span>
-      <div className="affiliate-campaign-kpi-value">
-        <strong>{formatNumber(value)}</strong>
-        <small>
-          / {denominator == null ? "—" : formatNumber(denominator)} {denominatorLabel}
-        </small>
-      </div>
-      {progress && (
-        <div className="affiliate-campaign-kpi-progress" aria-hidden="true">
-          <i style={{ width: `${progressValue}%` }} />
-        </div>
-      )}
-      <p>{supportingText}</p>
-    </article>
-  );
-}
-
 type CampaignFunnelDetail = {
   label: string;
   value: number | null;
@@ -6282,6 +6260,19 @@ function ConfirmationItem({ title, value }: { title: string; value: string }) {
       <strong>{value}</strong>
     </div>
   );
+}
+
+/** "6 / 40 target": a count against its denominator, as one metric value. */
+function campaignRatioValue(value: number, denominator: number | null, unit: string): string {
+  return `${formatNumber(value)} / ${denominator == null ? "—" : formatNumber(denominator)} ${unit}`;
+}
+
+function campaignStatusTone(
+  status: GQL.AffiliateCampaignStatus,
+): "success" | "warning" | "neutral" {
+  if (status === GQL.AffiliateCampaignStatus.Active) return "success";
+  if (status === GQL.AffiliateCampaignStatus.Paused) return "warning";
+  return "neutral";
 }
 
 function campaignStatusLabel(status: GQL.AffiliateCampaignStatus, t: (key: string) => string) {
@@ -6541,8 +6532,14 @@ export function isEnglishCampaignSearchPhrase(value: string): boolean {
  * Order matters where one message contains another.
  */
 export const CAMPAIGN_ERROR_MESSAGE_KEYS: ReadonlyArray<readonly [string, string]> = [
-  ["AFFILIATE_CAMPAIGN_DAILY_CREATOR_OUTREACH_LIMIT_REQUIRED", "errors.dailyCreatorOutreachLimitRequired"],
-  ["AFFILIATE_CAMPAIGN_DAILY_CREATOR_OUTREACH_LIMIT_INVALID", "errors.dailyCreatorOutreachLimitInvalid"],
+  [
+    "AFFILIATE_CAMPAIGN_DAILY_CREATOR_OUTREACH_LIMIT_REQUIRED",
+    "errors.dailyCreatorOutreachLimitRequired",
+  ],
+  [
+    "AFFILIATE_CAMPAIGN_DAILY_CREATOR_OUTREACH_LIMIT_INVALID",
+    "errors.dailyCreatorOutreachLimitInvalid",
+  ],
   ["AFFILIATE_CAMPAIGN_MAINTENANCE", "errors.campaignMaintenance"],
   ["AFFILIATE_CAMPAIGN_QUALIFICATION_MODEL_NOT_READY", "errors.modelNotReady"],
   ["AFFILIATE_CAMPAIGN_MODEL_READINESS_RETRY", "errors.modelTemporarilyUnavailable"],

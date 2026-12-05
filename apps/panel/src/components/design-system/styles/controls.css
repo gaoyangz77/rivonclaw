@@ -480,8 +480,16 @@
 }
 
 .tk-v1-form-action-row:has(> .tk-v1-field > .tk-v1-label:not(.tk-v1-label-hidden))
-  > :is(.tk-v1-button, .btn) {
+  > :is(.tk-v1-button, .btn, .tk-v1-switch-control) {
   margin-top: var(--tk-v1-field-label-offset);
+}
+
+/* A switch in the row is centred on the control's line, like a button. */
+.tk-v1-form-action-row > .tk-v1-switch-control {
+  flex: 0 0 auto;
+  align-self: start;
+  min-height: var(--tk-v1-control-default);
+  align-items: center;
 }
 
 .tk-v1-badge {
@@ -632,6 +640,14 @@ button.tk-v1-badge-action:disabled {
   font-size: var(--tk-v1-type-control);
   font-weight: 500;
   line-height: var(--tk-v1-line-control);
+}
+
+/* The required mark. A field is required when its control says so (`required` on TkField,
+   TkSelect and TkTextArea; the `required` prop of TkChoiceSelect), so the mark and the browser's
+   own validation can never disagree. Pages never type an asterisk into a label. */
+.tk-v1-field:is(:has(:required), [data-required]) > .tk-v1-label::after {
+  content: " *";
+  color: var(--tk-v1-danger);
 }
 
 .tk-v1-label-hidden {

@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next";
 import {
   TkButton,
+  TkChoiceSelect,
   TkModal as Modal,
   TkModalBody,
   TkModalFooter,
+  TkModalHeader,
 } from "../../../components/design-system/index.js";
-import { Select } from "../../../components/inputs/Select.js";
 import type { RunProfile } from "../account-types.js";
 
 interface RunProfilePresetModalProps {
@@ -34,22 +35,28 @@ export function RunProfilePresetModal({
   const { t } = useTranslation();
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={t("surfaces.createFromPreset")} padding="none">
-      <TkModalBody className="modal-form-col">
-        <div>
-          <label className="form-label-block">{t("surfaces.presetLabel")}</label>
-          <Select
-            value={selectedPresetId}
-            onChange={onSelectedPresetIdChange}
-            placeholder={t("surfaces.selectPreset")}
-            className="input-full"
-            options={profiles.map((p) => ({
-              value: p.id,
-              label: resolveSystemName(p.name, !p.userId),
-              description: surfaceNameById[p.surfaceId] || p.surfaceId,
-            }))}
-          />
-        </div>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title={t("surfaces.createFromPreset")}
+      hideHeader
+      padding="none"
+      size="md"
+    >
+      <TkModalHeader title={t("surfaces.createFromPreset")} />
+      <TkModalBody>
+        <TkChoiceSelect
+          width="md"
+          label={t("surfaces.presetLabel")}
+          value={selectedPresetId}
+          onChange={onSelectedPresetIdChange}
+          placeholder={t("surfaces.selectPreset")}
+          options={profiles.map((p) => ({
+            value: p.id,
+            label: resolveSystemName(p.name, !p.userId),
+            description: surfaceNameById[p.surfaceId] || p.surfaceId,
+          }))}
+        />
       </TkModalBody>
 
       <TkModalFooter
@@ -62,9 +69,10 @@ export function RunProfilePresetModal({
           <TkButton
             variant="primary"
             onClick={onCreateFromPreset}
-            disabled={!selectedPresetId || savingProfile}
+            disabled={!selectedPresetId}
+            loading={savingProfile}
           >
-            {savingProfile ? t("common.loading") : t("common.add")}
+            {t("common.add")}
           </TkButton>
         }
       />

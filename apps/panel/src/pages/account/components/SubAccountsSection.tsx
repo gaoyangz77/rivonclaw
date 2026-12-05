@@ -11,12 +11,20 @@ import { SubAccountFormModal } from "./SubAccountFormModal.js";
 import { assignableMemberRoles, isBusinessDeveloperMember } from "../account-utils.js";
 import {
   TkAlert,
+  TkBadge,
+  TkButton,
+  TkEmptyState,
+  TkField,
+  TkFilterBar,
+  TkItemList,
+  TkLoadingState,
   TkPanel,
   TkPanelBody,
+  TkPanelFooter,
   TkPanelHeader,
-  TkButton,
-  TkField,
+  TkText,
 } from "../../../components/design-system/index.js";
+import { AccountListRow } from "./AccountChipList.js";
 import { getHost, hostSupports } from "../../../host/index.js";
 import { useToast } from "../../../components/Toast.js";
 import { usePlanSubAccounts } from "../../../components/billing/usePlanAccess.js";
@@ -110,192 +118,200 @@ export const SubAccountsSection = observer(function SubAccountsSection() {
   }
 
   return (
-    <TkPanel
-      as="section"
-      padding="none"
-      clip
-      className="section-card"
-      data-tutorial-id="account-members"
-    >
-      <TkPanelHeader
-        title={t("subAccounts.title")}
-        description={t("subAccounts.description")}
-        actions={
-          <>
-            <PlanSubAccountCounter className="form-hint" />
+    <>
+      <PlanSubAccountLimitNotice />
+      {!formOpen && <PlanRefusalAlert error={subAccounts.planRefusal} />}
+      {subAccounts.loadError && (
+        <TkAlert tone="danger">
+          {t("common.operationFailed", { message: subAccounts.loadError.message })}
+        </TkAlert>
+      )}
+
+      <TkPanel as="section" padding="none" clip data-tutorial-id="account-members">
+        <TkPanelHeader
+          title={t("subAccounts.title")}
+          description={t("subAccounts.description")}
+          actions={
+            <>
+              <TkText tone="muted" size="supporting">
+                <PlanSubAccountCounter />
+              </TkText>
+              <TkButton
+                variant="primary"
+                onClick={openCreate}
+                disabled={!canCreateMember}
+                title={
+                  assignableMemberRoles(roles).length === 0
+                    ? t("subAccounts.needRoleFirst")
+                    : undefined
+                }
+              >
+                {t("subAccounts.createMember")}
+              </TkButton>
+            </>
+          }
+        />
+        <TkFilterBar
+          label={t("subAccounts.searchMembers")}
+          search={
+            <TkField
+              type="search"
+              width="lg"
+              hideLabel
+              label={t("subAccounts.searchMembers")}
+              placeholder={t("subAccounts.searchMembersPlaceholder")}
+              value={memberSearch}
+              onChange={(event) => {
+                setMemberSearch(event.target.value);
+                setVisibleMemberLimit(MEMBER_BATCH_SIZE);
+              }}
+            />
+          }
+        />
+        <TkPanelBody>
+          {subAccounts.loading && members.length === 0 ? (
+            <TkLoadingState label={t("common.loading")} />
+          ) : members.length === 0 ? (
+            <TkEmptyState title={t("subAccounts.noMembers")} />
+          ) : visibleMembers.length === 0 ? (
+            <div role="status">
+              <TkEmptyState title={t("subAccounts.noMatchingMembers")} />
+            </div>
+          ) : (
+            <TkItemList divided>
+              {visibleMembers.slice(0, visibleMemberLimit).map((member) => (
+                <AccountListRow
+                  key={member.id}
+                  name={member.name || member.email}
+                  badges={
+                    <TkBadge tone={member.disabled ? "neutral" : "success"}>
+                      {member.disabled
+                        ? t("subAccounts.statusDisabled")
+                        : t("subAccounts.statusActive")}
+                    </TkBadge>
+                  }
+                  meta={[
+                    member.email,
+                    ofMember(member) || t("subAccounts.noRole"),
+                    t("subAccounts.createdAt", {
+                      date: formatLocalizedDate(member.createdAt, i18n.language),
+                    }),
+                  ]}
+                  hint={
+                    isBusinessDeveloperMember(member)
+                      ? t("subAccounts.businessDeveloperMemberHint", businessDeveloperLocation)
+                      : null
+                  }
+                  chips={
+                    member.scopes.length === 0
+                      ? [{ key: "none", label: t("subAccounts.noScopes") }]
+                      : member.scopes.map((scope) => ({
+                          key: scope,
+                          label: t(`subAccounts.scope.${scope}`),
+                        }))
+                  }
+                  actions={
+                    <>
+                      {hostSupports("desktopAuthFlows") && (
+                        <TkButton
+                          size="sm"
+                          variant="secondary"
+                          disabled={member.disabled || switchingMemberId !== null}
+                          onClick={() => void loginAsMember(member.id)}
+                        >
+                          {t(
+                            switchingMemberId === member.id
+                              ? "common.loading"
+                              : "subAccounts.loginAs",
+                          )}
+                        </TkButton>
+                      )}
+                      {!isBusinessDeveloperMember(member) && (
+                        <>
+                          <TkButton size="sm" onClick={() => openEdit(member.id)}>
+                            {t("common.edit")}
+                          </TkButton>
+                          <TkButton
+                            size="sm"
+                            onClick={() =>
+                              subAccounts.updateMember({
+                                memberId: member.id,
+                                disabled: !member.disabled,
+                              })
+                            }
+                            disabled={subAccounts.savingMember || (member.disabled && noFreeSlot)}
+                          >
+                            {member.disabled ? t("subAccounts.enable") : t("subAccounts.disable")}
+                          </TkButton>
+                          <TkButton
+                            variant="danger"
+                            size="sm"
+                            onClick={() => setConfirmDeleteMemberId(member.id)}
+                            disabled={subAccounts.deletingMember}
+                          >
+                            {t("common.delete")}
+                          </TkButton>
+                        </>
+                      )}
+                    </>
+                  }
+                />
+              ))}
+            </TkItemList>
+          )}
+          <LoadedListBackToTop
+            enabled={
+              visibleMemberLimit > MEMBER_BATCH_SIZE && visibleMembers.length > MEMBER_BATCH_SIZE
+            }
+          />
+        </TkPanelBody>
+        {visibleMembers.length > visibleMemberLimit && (
+          <TkPanelFooter align="end">
             <TkButton
-              variant="primary"
-              size="sm"
-              onClick={openCreate}
-              disabled={!canCreateMember}
-              title={
-                assignableMemberRoles(roles).length === 0 ? t("subAccounts.needRoleFirst") : undefined
-              }
+              variant="secondary"
+              onClick={() => setVisibleMemberLimit((limit) => limit + MEMBER_BATCH_SIZE)}
             >
-              {t("subAccounts.createMember")}
+              {t("subAccounts.showMoreMembers")}
             </TkButton>
-          </>
-        }
+          </TkPanelFooter>
+        )}
+      </TkPanel>
+
+      <AccountRolesPanel
+        roles={roles}
+        savingRole={subAccounts.savingRole}
+        deletingRole={subAccounts.deletingRole}
+        onWriteRole={subAccounts.writeRole}
+        onDeleteRole={subAccounts.deleteRole}
       />
 
-      <TkPanelBody className="acct-section-body">
-        <PlanSubAccountLimitNotice />
-        {!formOpen && <PlanRefusalAlert error={subAccounts.planRefusal} />}
-        {subAccounts.loadError && (
-          <TkAlert tone="danger">
-            {t("common.operationFailed", { message: subAccounts.loadError.message })}
-          </TkAlert>
-        )}
+      <SubAccountFormModal
+        isOpen={formOpen}
+        editingMember={editingMember}
+        roles={roles}
+        saving={subAccounts.savingMember}
+        planRefusal={subAccounts.planRefusal}
+        reEnableBlocked={noFreeSlot}
+        onCreate={subAccounts.createMember}
+        onUpdate={subAccounts.updateMember}
+        onClose={closeForm}
+      />
 
-        <TkField
-          type="search"
-          label={t("subAccounts.searchMembers")}
-          placeholder={t("subAccounts.searchMembersPlaceholder")}
-          value={memberSearch}
-          onChange={(event) => {
-            setMemberSearch(event.target.value);
-            setVisibleMemberLimit(MEMBER_BATCH_SIZE);
-          }}
-        />
-
-        {subAccounts.loading && members.length === 0 ? (
-          <div className="empty-cell">{t("common.loading")}</div>
-        ) : members.length === 0 ? (
-          <div className="empty-cell">{t("subAccounts.noMembers")}</div>
-        ) : visibleMembers.length === 0 ? (
-          <div className="empty-cell" role="status">{t("subAccounts.noMatchingMembers")}</div>
-        ) : (
-          <div className="acct-item-list">
-            {visibleMembers.slice(0, visibleMemberLimit).map((member) => (
-              <div key={member.id} className="acct-item">
-                <div className="acct-item-title-row">
-                  <span className="acct-item-name">{member.name || member.email}</span>
-                  <span className={`badge ${member.disabled ? "badge-muted" : "badge-active"}`}>
-                    {member.disabled
-                      ? t("subAccounts.statusDisabled")
-                      : t("subAccounts.statusActive")}
-                  </span>
-                  <div className="acct-item-actions">
-                    {hostSupports("desktopAuthFlows") && (
-                      <TkButton
-                        size="sm"
-                        variant="secondary"
-                        disabled={member.disabled || switchingMemberId !== null}
-                        onClick={() => void loginAsMember(member.id)}
-                      >
-                        {t(
-                          switchingMemberId === member.id ? "common.loading" : "subAccounts.loginAs",
-                        )}
-                      </TkButton>
-                    )}
-                    {!isBusinessDeveloperMember(member) && (
-                      <>
-                        <TkButton size="sm" onClick={() => openEdit(member.id)}>
-                          {t("common.edit")}
-                        </TkButton>
-                        <TkButton
-                          size="sm"
-                          onClick={() =>
-                            subAccounts.updateMember({
-                              memberId: member.id,
-                              disabled: !member.disabled,
-                            })
-                          }
-                          disabled={subAccounts.savingMember || (member.disabled && noFreeSlot)}
-                        >
-                          {member.disabled ? t("subAccounts.enable") : t("subAccounts.disable")}
-                        </TkButton>
-                        <TkButton
-                          variant="danger"
-                          size="sm"
-                          onClick={() => setConfirmDeleteMemberId(member.id)}
-                          disabled={subAccounts.deletingMember}
-                        >
-                          {t("common.delete")}
-                        </TkButton>
-                      </>
-                    )}
-                  </div>
-                </div>
-                <div className="acct-item-meta">
-                  <span>{member.email}</span>
-                  <span>{ofMember(member) || t("subAccounts.noRole")}</span>
-                  <span>
-                    {t("subAccounts.createdAt", {
-                      date: formatLocalizedDate(member.createdAt, i18n.language),
-                    })}
-                  </span>
-                </div>
-                {isBusinessDeveloperMember(member) && (
-                  <div className="form-hint">
-                    {t("subAccounts.businessDeveloperMemberHint", businessDeveloperLocation)}
-                  </div>
-                )}
-                <div className="acct-tool-chips">
-                  {member.scopes.length === 0 ? (
-                    <span className="acct-tool-chip">{t("subAccounts.noScopes")}</span>
-                  ) : (
-                    member.scopes.map((scope) => (
-                      <span key={scope} className="acct-tool-chip">
-                        {t(`subAccounts.scope.${scope}`)}
-                      </span>
-                    ))
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <LoadedListBackToTop
-          enabled={visibleMemberLimit > MEMBER_BATCH_SIZE && visibleMembers.length > MEMBER_BATCH_SIZE}
-        />
-        {visibleMembers.length > visibleMemberLimit && (
-          <TkButton
-            variant="secondary"
-            onClick={() => setVisibleMemberLimit((limit) => limit + MEMBER_BATCH_SIZE)}
-          >
-            {t("subAccounts.showMoreMembers")}
-          </TkButton>
-        )}
-
-        <AccountRolesPanel
-          roles={roles}
-          savingRole={subAccounts.savingRole}
-          deletingRole={subAccounts.deletingRole}
-          onWriteRole={subAccounts.writeRole}
-          onDeleteRole={subAccounts.deleteRole}
-        />
-
-        <SubAccountFormModal
-          isOpen={formOpen}
-          editingMember={editingMember}
-          roles={roles}
-          saving={subAccounts.savingMember}
-          planRefusal={subAccounts.planRefusal}
-          reEnableBlocked={noFreeSlot}
-          onCreate={subAccounts.createMember}
-          onUpdate={subAccounts.updateMember}
-          onClose={closeForm}
-        />
-
-        <ConfirmDialog
-          isOpen={confirmDeleteMember !== null}
-          title={t("subAccounts.deleteMemberTitle")}
-          message={t("subAccounts.deleteMemberMessage", {
-            email: confirmDeleteMember?.email ?? "",
-          })}
-          confirmLabel={t("common.delete")}
-          cancelLabel={t("common.cancel")}
-          onConfirm={() => {
-            const memberId = confirmDeleteMemberId;
-            setConfirmDeleteMemberId(null);
-            if (memberId) subAccounts.deleteMember(memberId);
-          }}
-          onCancel={() => setConfirmDeleteMemberId(null)}
-        />
-      </TkPanelBody>
-    </TkPanel>
+      <ConfirmDialog
+        isOpen={confirmDeleteMember !== null}
+        title={t("subAccounts.deleteMemberTitle")}
+        message={t("subAccounts.deleteMemberMessage", {
+          email: confirmDeleteMember?.email ?? "",
+        })}
+        confirmLabel={t("common.delete")}
+        cancelLabel={t("common.cancel")}
+        onConfirm={() => {
+          const memberId = confirmDeleteMemberId;
+          setConfirmDeleteMemberId(null);
+          if (memberId) subAccounts.deleteMember(memberId);
+        }}
+        onCancel={() => setConfirmDeleteMemberId(null)}
+      />
+    </>
   );
 });
-

@@ -37,9 +37,10 @@ import { AffiliateCoverageBand, AffiliateCoverageNotice } from "./AffiliateCover
 import {
   AffiliateChartCard,
   AffiliateMetric,
-  AffiliateSectionHeader,
+  AffiliateSection,
   AffiliateSectionState,
 } from "./AffiliateOverviewParts.js";
+import { TkEmptyState, TkStatGrid, TkText } from "../../../components/design-system/index.js";
 
 /** Partial-range series are drawn with this dash so they cannot read as a trend. */
 const PARTIAL_DASH = "4 4";
@@ -140,7 +141,7 @@ export function AffiliateReachoutSectionView({
 
     return (
       <>
-        <div className="affiliate-metric-strip">
+        <TkStatGrid>
           <AffiliateMetric
             label={t("ecommerce.affiliateAnalytics.reachout.invitations")}
             value={formatNumber(section.invitations, locale)}
@@ -159,9 +160,8 @@ export function AffiliateReachoutSectionView({
             label={t("ecommerce.affiliateAnalytics.reachout.immatureShare")}
             value={formatPercent(section.immatureShare, locale)}
             hint={t("ecommerce.affiliateAnalytics.reachout.immatureShareHint")}
-            tone="warning"
           />
-        </div>
+        </TkStatGrid>
 
         <AffiliateCoverageNotice
           coverage={coverage}
@@ -177,12 +177,12 @@ export function AffiliateReachoutSectionView({
             note={horizonNote}
           >
             {horizonSeries.cohortTooSmall ? (
-              <p className="affiliate-chart-suppressed">
-                {t("ecommerce.affiliateAnalytics.reachout.cohortTooSmall", {
+              <TkEmptyState
+                title={t("ecommerce.affiliateAnalytics.reachout.cohortTooSmall", {
                   count: horizonSeries.cohortSize,
                   minimum: formatNumber(AFFILIATE_HORIZON_MIN_COHORT, locale),
                 })}
-              </p>
+              />
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={horizonSeries.points}>
@@ -319,33 +319,34 @@ export function AffiliateReachoutSectionView({
           </AffiliateChartCard>
         </div>
 
-        <div className="affiliate-evidence-strip">
-          <span>
-            {t("ecommerce.affiliateAnalytics.reachout.exactResponses")}
-            <b>{formatNumber(section.responsesExact, locale)}</b>
-          </span>
-          <span>
-            {t("ecommerce.affiliateAnalytics.reachout.proxyResponses")}
-            <b>{formatNumber(section.responsesProxy, locale)}</b>
-          </span>
-          <span>
-            {t("ecommerce.affiliateAnalytics.reachout.exactShare")}
-            <b>{formatPercent(horizonSeries.exactShare, locale)}</b>
-          </span>
-          <small>{t("ecommerce.affiliateAnalytics.reachout.timeBasisDisclosure")}</small>
-        </div>
+        <TkStatGrid minItemWidth="sm">
+          <AffiliateMetric
+            label={t("ecommerce.affiliateAnalytics.reachout.exactResponses")}
+            value={formatNumber(section.responsesExact, locale)}
+          />
+          <AffiliateMetric
+            label={t("ecommerce.affiliateAnalytics.reachout.proxyResponses")}
+            value={formatNumber(section.responsesProxy, locale)}
+          />
+          <AffiliateMetric
+            label={t("ecommerce.affiliateAnalytics.reachout.exactShare")}
+            value={formatPercent(horizonSeries.exactShare, locale)}
+          />
+        </TkStatGrid>
+        <TkText as="p" tone="muted" size="supporting" measure>
+          {t("ecommerce.affiliateAnalytics.reachout.timeBasisDisclosure")}
+        </TkText>
       </>
     );
   })();
 
   return (
-    <section className="affiliate-section" data-tutorial-id="affiliate-analytics-reachout">
-      <AffiliateSectionHeader
-        index="1"
-        title={t("ecommerce.affiliateAnalytics.reachout.title")}
-        axis={t("ecommerce.affiliateAnalytics.reachout.axis")}
-      />
+    <AffiliateSection
+      title={t("ecommerce.affiliateAnalytics.reachout.title")}
+      axis={t("ecommerce.affiliateAnalytics.reachout.axis")}
+      data-tutorial-id="affiliate-analytics-reachout"
+    >
       {body}
-    </section>
+    </AffiliateSection>
   );
 }

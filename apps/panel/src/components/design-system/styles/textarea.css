@@ -39,6 +39,11 @@
   font: 400 var(--tk-v1-type-control) / var(--tk-v1-line-body) var(--tk-v1-font-sans);
 }
 
+/* A short message: three lines of text plus the control's own padding. */
+.tk-v1-textarea-shell-sm .tk-v1-textarea {
+  min-height: calc(var(--tk-v1-line-body) * 3 + var(--tk-v1-space-2) * 2);
+}
+
 .tk-v1-textarea-shell .tk-v1-textarea::placeholder {
   color: var(--tk-v1-fg-muted);
 }

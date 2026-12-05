@@ -223,8 +223,20 @@ describe("Creators list shop picker", () => {
     ];
   }
 
-  function openPicker(selector: string) {
-    const trigger = document.querySelector<HTMLButtonElement>(`${selector} .custom-select-trigger`);
+  // The creators list's pickers sit in the shared filter bar; each is found by its field label.
+  const shopPickerLabel = () => i18n.t("ecommerce.affiliateWorkspace.workbench.colShop");
+  const regionPickerLabel = () => i18n.t("ecommerce.affiliateAnalytics.region");
+
+  function pickerField(label: string) {
+    return (
+      [...document.querySelectorAll<HTMLElement>(".tk-v1-field")].find(
+        (field) => field.querySelector(".tk-v1-label")?.textContent === label,
+      ) ?? null
+    );
+  }
+
+  function openPicker(label: string) {
+    const trigger = pickerField(label)?.querySelector<HTMLButtonElement>(".custom-select-trigger");
     expect(trigger).toBeTruthy();
     fireEvent.click(trigger!);
   }
@@ -252,17 +264,17 @@ describe("Creators list shop picker", () => {
     );
     const unitedStates = `${i18n.t("ecommerce.market.US")} (2)`;
 
-    openPicker(".affiliate-workspace-shop-select");
+    openPicker(shopPickerLabel());
     pickOption("MXTK-05");
     expect(state.creatorInputs.at(-1)).toMatchObject({ shopId: "shop-mx-1" });
 
     // The selected shop is outside the new region, so the picker falls back to All shops.
-    openPicker(".affiliate-workspace-region-select");
+    openPicker(regionPickerLabel());
     pickOption(unitedStates);
     expect(state.creatorInputs.at(-1)).toMatchObject({ shopId: null });
     expect(state.creatorInputs.at(-1)).not.toHaveProperty("region");
 
-    openPicker(".affiliate-workspace-shop-select");
+    openPicker(shopPickerLabel());
     expect(optionLabels()).toEqual([
       i18n.t("ecommerce.affiliateWorkspace.allShops"),
       "USTK-01",
@@ -272,7 +284,7 @@ describe("Creators list shop picker", () => {
     expect(state.creatorInputs.at(-1)).toMatchObject({ shopId: "shop-us-3" });
 
     // A shop already inside the picked region stays selected.
-    openPicker(".affiliate-workspace-region-select");
+    openPicker(regionPickerLabel());
     pickOption(i18n.t("ecommerce.affiliateAnalytics.allRegions"));
     expect(state.creatorInputs.at(-1)).toMatchObject({ shopId: "shop-us-3" });
   });
@@ -286,7 +298,7 @@ describe("Creators list shop picker", () => {
         </TestWorkspaceTab>
       </ToastProvider>,
     );
-    expect(document.querySelector(".affiliate-workspace-region-select")).toBeNull();
+    expect(pickerField(regionPickerLabel())).toBeNull();
   });
 });
 
@@ -468,6 +480,6 @@ describe("Creator ownership work on the Creators list (ADR-140)", () => {
     expect(screen.queryByText("Test Creator")).toBeNull();
     expect(screen.getByRole("button", { name: importLabel() })).toBeTruthy();
     // The creator-list-only controls are not offered over the protected list.
-    expect(document.querySelector(".affiliate-workspace-shop-select")).toBeNull();
+    expect(screen.queryByPlaceholderText(i18n.t("ecommerce.affiliateWorkspace.creatorSearchPlaceholder"))).toBeNull();
   });
 });

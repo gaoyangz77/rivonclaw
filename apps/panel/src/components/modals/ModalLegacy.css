@@ -466,25 +466,6 @@
   margin-top: 6px;
 }
 
-.form-hint-error {
-  color: var(--color-danger);
-}
-
-.form-warning {
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--tk-v1-warning);
-  background: color-mix(in srgb, var(--tk-v1-warning) 11%, transparent);
-  border-radius: var(--tk-v1-radius-3);
-  padding: 8px 12px;
-}
-
-.form-warning-list {
-  margin: 4px 0 0;
-  padding-left: 18px;
-  font-size: 12px;
-}
-
 /* -- OAuth waiting indicator -- */
 
 @keyframes oauth-spin {

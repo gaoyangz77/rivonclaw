@@ -335,6 +335,10 @@ Variants are Primary, Secondary, Ghost, and Danger.
 Every field has a programmatic label. Hint, error, and unit occupy a stable support row. Focus uses
 both border and focus ring. Error uses icon or text in addition to color.
 
+A required field shows a mark after its label. The mark comes from the control itself (`required`
+on `TkField`, `TkSelect` and `TkTextArea`; the `required` prop of `TkChoiceSelect`), so it can never
+disagree with what the form enforces. Product code never types an asterisk into a label.
+
 **A control is as wide as what it holds, never as wide as its card.** A form stack is a grid, so a
 control without a width fills the row, and on a wide screen a two-digit number sits in a box a
 metre long. `TkField` and `TkSelect` take `width`: `xs` (96px) for a count of a few digits, `sm`
@@ -373,6 +377,10 @@ Customer-service and Affiliate composers use `useMessageAttachmentDrafts` and
 `MessageAttachmentPreviews` for clipboard images. Paste only stages an unsent draft;
 removal, conversation changes and unmount revoke local preview URLs. Affiliate
 staging reuses draft-asset upload; CS uploads and sends only when the operator clicks Send.
+
+Sections of a page that share one wrapper (the content of a tab panel) go in `TkStack`: it keeps
+the page's own gap (`--tk-v1-page-gap`) between them, so a wrapper never changes the rhythm. A page
+does not set its own gap between sections, and a feature stylesheet never declares one.
 
 Vertical settings and edit forms use `TkFormStack`; a titled subset of related fields uses
 `TkFormGroup`. Framed composites use `TkPanelBody` for content padding and `TkPanelFooter` for
@@ -573,7 +581,9 @@ stack (master first) at 900px. The master slot brings its own surface and landma
 carries `aria-current="true"`. This is the navigation-list pattern, not a listbox: the rows swap a
 detail region instead of setting a form value, and each row stays a normal tab stop. A list
 whose rows each carry their own action (pick, open) is `TkItemList` / `TkItemListRow` (title,
-secondary line, trailing `action`), not a selectable list. When one master list holds two kinds
+`badges` on the title's line, secondary line, a `footer` chip line, trailing `action`), not a
+selectable list. Records of several lines (a member, a role, a contact) use `TkItemList divided`:
+a line between rows, never a card per row and never rows that run together. When one master list holds two kinds
 of entry, a `TkSelectableListLabel` names the second kind and a second `TkSelectableList` follows
 it.
 
@@ -583,8 +593,9 @@ it.
 without the row), hint or error in the support row, `aria-invalid`. The text is controlled so the
 optional counter (`showCount` with `maxLength`, rendered as `length / max` in the corner) cannot
 disagree with the field; the counter is part of the field's `aria-describedby`, not a live region.
-The field owns its border, focus ring and 160px minimum height; the legacy field bridge excludes
-`.tk-v1-textarea`.
+The field owns its border, focus ring and minimum height: 160px by default, three lines with
+`size="sm"` for a short message (a reminder, a reply template in a repeated row). Never set a
+height from a feature stylesheet. The legacy field bridge excludes `.tk-v1-textarea`.
 
 ### 6.13 Text preview
 
@@ -777,6 +788,16 @@ cards or grids of its own.
   `TkModalBody` and `TkModalFooter`, each owning its inset (`--tk-v1-modal-body-*`,
   `--tk-v1-modal-footer-*`). `TkModalBody scroll` is the dialog's one scroll region: header and
   footer stay in place and the scrollbar meets the dialog's edge.
+- `TkModalHeader meta` holds a record's status badges and copyable ids in one wrapping row under
+  the title (each child one item; a label and its value in one element). `description` is for a
+  sentence only.
+- `TkModalHeader` draws the dialog's close button itself, after its `actions`, with the dialog's
+  own `onClose` and `closeLabel` (it reads them from `Modal`); a dialog that passes
+  `hideCloseButton` gets none. Product code never adds its own × to a header and never adds a
+  footer "close" only so the dialog can be closed.
+- `TkModalTabs` (the props of `TkTabs`) is the tab band of a record detail: its own row between
+  `TkModalHeader` and `TkModalBody`, so the tabs stay while the body scrolls. A dialog's tabs never
+  sit inside the scrolling body or in the header's actions.
 - `TkModalFooter` fixes the order through slots: `start` (a note, or a destructive action set
   apart) at the leading edge; then `actions`, `cancel` and the one `primary` at the trailing edge.
   Product code does not hand-roll a footer row or put cancel after the primary.

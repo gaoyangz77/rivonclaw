@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import {
   TkModal,
+  type TkModalSize,
   TkPageFrame,
   TkPageHeader,
   TkToolbar,
@@ -56,8 +57,6 @@ export function AffiliatePageHeader({
       description={subtitle}
       eyebrow={eyebrow}
       actions={actions}
-      copyClassName="affiliate-page-header-copy"
-      eyebrowClassName="affiliate-page-header-eyebrow"
       actionsClassName="affiliate-page-header-actions"
     />
   );
@@ -93,9 +92,12 @@ export function AffiliateDetailModal({
   className,
   backdropClassName,
   tutorialId,
+  size,
 }: {
   children: ReactNode;
   onClose: () => void;
+  /** The dialog's width step (README 6.19): `2xl` a creator, `xl` an AI action or a hand-off. */
+  size: TkModalSize;
   ariaLabel?: string;
   ariaLabelledBy?: string;
   className?: string;
@@ -109,6 +111,7 @@ export function AffiliateDetailModal({
       title={ariaLabel ?? "Affiliate detail"}
       hideHeader
       padding="none"
+      size={size}
       className={classes("affiliate-detail-modal", className)}
       backdropClassName={classes("affiliate-detail-modal-backdrop", backdropClassName)}
       ariaLabel={ariaLabel}

@@ -26,9 +26,11 @@ import { AffiliateCoverageBand, AffiliateCoverageNotice } from "./AffiliateCover
 import {
   AffiliateChartCard,
   AffiliateMetric,
-  AffiliateSectionHeader,
+  AffiliateOriginTable,
+  AffiliateSection,
   AffiliateSectionState,
 } from "./AffiliateOverviewParts.js";
+import { TkStatGrid, TkText } from "../../../components/design-system/index.js";
 
 /** How solid a bar in the partial range is drawn, relative to a covered one. */
 const PARTIAL_BAR_OPACITY = 0.35;
@@ -106,7 +108,7 @@ export function AffiliateApprovalSectionView({
 
     return (
       <>
-        <div className="affiliate-metric-strip">
+        <TkStatGrid>
           <AffiliateMetric
             label={t("ecommerce.affiliateAnalytics.approval.applications")}
             value={formatNumber(section.applications, locale)}
@@ -124,58 +126,38 @@ export function AffiliateApprovalSectionView({
             label={t("ecommerce.affiliateAnalytics.approval.overdueRate")}
             value={formatPercent(section.overdueRate, locale)}
             hint={t("ecommerce.affiliateAnalytics.approval.overdueRateHint")}
-            tone="warning"
           />
-        </div>
+        </TkStatGrid>
 
-        <div className="affiliate-origin-disclosure">
-          <strong>{t("ecommerce.affiliateAnalytics.decisionOrigin.title")}</strong>
-          <span>{t("ecommerce.affiliateAnalytics.decisionOrigin.notAiDisclosure")}</span>
-        </div>
-
-        {/* Design-system exception: this is a variable-axis analytics matrix, not a record table. Affiliate Analytics owns its complete ARIA grid. */}
-        <div
-          className="affiliate-origin-matrix"
-          role="table"
-          data-tk-table-exception="analytics-matrix"
-          aria-label={t("ecommerce.affiliateAnalytics.decisionOrigin.title")}
-        >
-          <div className="affiliate-origin-matrix-head" role="row">
-            <span role="columnheader">
-              {t("ecommerce.affiliateAnalytics.decisionOrigin.metric")}
-            </span>
-            {section.byDecisionOrigin.map((row) => (
-              <strong key={row.decidedBy} role="columnheader">
-                {t(`ecommerce.affiliateAnalytics.decisionOrigin.${row.decidedBy}`)}
-              </strong>
-            ))}
-          </div>
-          {[
-            ["applications", "applications"],
-            ["approved", "approved"],
-            ["merchantRejected", "merchantRejected"],
-            ["overdueByUs", "overdueByUs"],
-            ["ignored", "ignored"],
-            ["inFlight", "inFlight"],
-          ].map(([key, label]) => (
-            <div key={key} role="row">
-              <span role="rowheader">{t(`ecommerce.affiliateAnalytics.approval.${label}`)}</span>
-              {section.byDecisionOrigin.map((row) => (
-                <b key={row.decidedBy} role="cell">
-                  {formatNumber(row[key as keyof typeof row] as number, locale)}
-                </b>
-              ))}
-            </div>
-          ))}
-          <div role="row">
-            <span role="rowheader">{t("ecommerce.affiliateAnalytics.approval.approvalRate")}</span>
-            {section.byDecisionOrigin.map((row) => (
-              <b key={row.decidedBy} role="cell">
-                {formatPercent(row.approvalRate, locale)}
-              </b>
-            ))}
-          </div>
-        </div>
+        <AffiliateOriginTable
+          title={t("ecommerce.affiliateAnalytics.decisionOrigin.title")}
+          description={t("ecommerce.affiliateAnalytics.decisionOrigin.notAiDisclosure")}
+          metricHeader={t("ecommerce.affiliateAnalytics.decisionOrigin.metric")}
+          originLabels={section.byDecisionOrigin.map((row) =>
+            t(`ecommerce.affiliateAnalytics.decisionOrigin.${row.decidedBy}`),
+          )}
+          rows={[
+            ...(
+              [
+                "applications",
+                "approved",
+                "merchantRejected",
+                "overdueByUs",
+                "ignored",
+                "inFlight",
+              ] as const
+            ).map((key) => ({
+              key,
+              label: t(`ecommerce.affiliateAnalytics.approval.${key}`),
+              cells: section.byDecisionOrigin.map((row) => formatNumber(row[key], locale)),
+            })),
+            {
+              key: "approvalRate",
+              label: t("ecommerce.affiliateAnalytics.approval.approvalRate"),
+              cells: section.byDecisionOrigin.map((row) => formatPercent(row.approvalRate, locale)),
+            },
+          ]}
+        />
 
         <AffiliateCoverageNotice
           coverage={coverage}
@@ -195,11 +177,10 @@ export function AffiliateApprovalSectionView({
               {DECISION_ORIGINS.map((origin) => {
                 const rows = originDailyRows.filter((point) => point.decidedBy === origin);
                 return (
-                  <div
-                    key={origin}
-                    className={`affiliate-origin-chart is-${origin.toLowerCase().replace("_", "-")}`}
-                  >
-                    <h4>{t(`ecommerce.affiliateAnalytics.decisionOrigin.${origin}`)}</h4>
+                  <div key={origin} className="affiliate-origin-chart">
+                    <TkText as="p" tone="secondary" size="supporting">
+                      {t(`ecommerce.affiliateAnalytics.decisionOrigin.${origin}`)}
+                    </TkText>
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={rows}>
                         <CartesianGrid strokeDasharray="3 6" vertical={false} />
@@ -264,11 +245,10 @@ export function AffiliateApprovalSectionView({
                   (point) => point.decidedBy === origin,
                 );
                 return (
-                  <div
-                    key={origin}
-                    className={`affiliate-origin-chart is-${origin.toLowerCase().replace("_", "-")}`}
-                  >
-                    <h4>{t(`ecommerce.affiliateAnalytics.decisionOrigin.${origin}`)}</h4>
+                  <div key={origin} className="affiliate-origin-chart">
+                    <TkText as="p" tone="secondary" size="supporting">
+                      {t(`ecommerce.affiliateAnalytics.decisionOrigin.${origin}`)}
+                    </TkText>
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={rows}>
                         <CartesianGrid strokeDasharray="3 6" vertical={false} />
@@ -301,26 +281,26 @@ export function AffiliateApprovalSectionView({
           </AffiliateChartCard>
         </div>
 
-        <div className="affiliate-evidence-strip">
+        <TkStatGrid minItemWidth="sm">
           {OUTCOME_SERIES.map((series) => (
-            <span key={series.key}>
-              {t(`ecommerce.affiliateAnalytics.approval.${series.labelKey}`)}
-              <b>{formatNumber(section[series.key], locale)}</b>
-            </span>
+            <AffiliateMetric
+              key={series.key}
+              label={t(`ecommerce.affiliateAnalytics.approval.${series.labelKey}`)}
+              value={formatNumber(section[series.key], locale)}
+            />
           ))}
-        </div>
+        </TkStatGrid>
       </>
     );
   })();
 
   return (
-    <section className="affiliate-section" data-tutorial-id="affiliate-analytics-approval">
-      <AffiliateSectionHeader
-        index="2"
-        title={t("ecommerce.affiliateAnalytics.approval.title")}
-        axis={t("ecommerce.affiliateAnalytics.approval.axis")}
-      />
+    <AffiliateSection
+      title={t("ecommerce.affiliateAnalytics.approval.title")}
+      axis={t("ecommerce.affiliateAnalytics.approval.axis")}
+      data-tutorial-id="affiliate-analytics-approval"
+    >
       {body}
-    </section>
+    </AffiliateSection>
   );
 }

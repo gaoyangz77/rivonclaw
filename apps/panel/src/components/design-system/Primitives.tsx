@@ -218,6 +218,23 @@ export function TkPanelFooter({
   );
 }
 
+export interface TkStackProps extends HTMLAttributes<HTMLDivElement> {
+  /** `md` (default) is the page's own gap between sections; `sm` and `lg` are for tighter or looser groups. */
+  gap?: "sm" | "md" | "lg";
+}
+
+/**
+ * A column of page sections that share one wrapper (a tab panel's content): they keep the gap the
+ * page gives its own sections. For fields in a form use `TkFormStack`.
+ */
+export function TkStack({ gap = "md", className, children, ...props }: TkStackProps) {
+  return (
+    <div className={cx("tk-v1-stack", gap !== "md" && `tk-v1-stack-${gap}`, className)} {...props}>
+      {children}
+    </div>
+  );
+}
+
 export interface TkFormStackProps extends HTMLAttributes<HTMLDivElement> {
   gap?: "sm" | "md" | "lg";
 }
@@ -709,6 +726,8 @@ export interface TkChoiceSelectProps {
   searchPlaceholder?: string;
   /** The control's width; see {@link TkControlWidth}. */
   width?: TkControlWidth;
+  /** A choice must be made before the form can be submitted; the label shows the required mark. */
+  required?: boolean;
   className?: string;
 }
 
@@ -724,13 +743,17 @@ export function TkChoiceSelect({
   searchable,
   searchPlaceholder,
   width,
+  required,
   className,
 }: TkChoiceSelectProps) {
   const generatedId = useId();
   const hintId = `${generatedId}-hint`;
 
   return (
-    <div className={cx("tk-v1-field", controlWidthClass(width), className)}>
+    <div
+      className={cx("tk-v1-field", controlWidthClass(width), className)}
+      data-required={required ? "" : undefined}
+    >
       <span className={cx("tk-v1-label", hideLabel && "tk-v1-label-hidden")}>{label}</span>
       <Select
         value={value}

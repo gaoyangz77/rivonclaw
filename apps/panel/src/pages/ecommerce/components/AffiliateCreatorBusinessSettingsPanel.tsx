@@ -8,8 +8,10 @@ import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useToast } from "../../../components/Toast.js";
 import {
   TkButton,
+  TkCluster,
   TkField,
   TkFormGroup,
+  TkFormStack,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
@@ -337,245 +339,241 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
           }
         />
         <TkPanelBody>
-          <TkSwitch
-            label={t("ecommerce.affiliateTeam.creatorBusiness.autoClaim")}
-            description={t("ecommerce.affiliateTeam.creatorBusiness.autoClaimHint")}
-            checked={autoClaim}
-            disabled={!loaded || saving}
-            onChange={setAutoClaimDraft}
-          />
-          <TkSwitch
-            label={t("ecommerce.affiliateTeam.creatorBusiness.autoRelease")}
-            description={t("ecommerce.affiliateTeam.creatorBusiness.autoReleaseHint")}
-            checked={autoRelease}
-            disabled={!loaded || saving}
-            onChange={setAutoReleaseDraft}
-          />
-          <TkSwitch
-            label={t("ecommerce.affiliateTeam.creatorBusiness.deadlineRelease")}
-            description={t("ecommerce.affiliateTeam.creatorBusiness.deadlineReleaseHint")}
-            checked={deadlineRelease}
-            disabled={!loaded || saving}
-            onChange={setDeadlineReleaseDraft}
-          />
-          {deadlineRelease && (
-            <TkField
-              className="affiliate-creator-business-hours"
-              type="number"
-              width="sm"
-              inputMode="numeric"
-              min={RELEASE_HOURS_MIN}
-              max={RELEASE_HOURS_MAX}
-              step={1}
-              label={t("ecommerce.affiliateTeam.creatorBusiness.deadlineReleaseHours")}
-              error={
-                hoursInvalid
-                  ? t("ecommerce.affiliateTeam.creatorBusiness.deadlineReleaseHoursInvalid")
-                  : undefined
-              }
-              value={releaseHoursText}
+          <TkFormStack>
+            <TkSwitch
+              label={t("ecommerce.affiliateTeam.creatorBusiness.autoClaim")}
+              description={t("ecommerce.affiliateTeam.creatorBusiness.autoClaimHint")}
+              checked={autoClaim}
               disabled={!loaded || saving}
-              onChange={(event) => setReleaseHoursDraft(event.target.value)}
+              onChange={setAutoClaimDraft}
             />
-          )}
-          <TkText as="p" tone="muted" size="supporting">
-            {t("ecommerce.affiliateTeam.creatorBusiness.exclusions")}
-          </TkText>
-          <TkField
-            className="affiliate-creator-business-bd-campaign-days"
-            type="number"
-            width="sm"
-            inputMode="numeric"
-            min={BD_CAMPAIGN_DAYS_MIN}
-            max={BD_CAMPAIGN_DAYS_MAX}
-            step={1}
-            label={t("ecommerce.affiliateTeam.creatorBusiness.bdCampaignDays")}
-            hint={t("ecommerce.affiliateTeam.creatorBusiness.bdCampaignDaysHint")}
-            error={
-              loaded && bdCampaignDaysInvalid
-                ? t("ecommerce.affiliateTeam.creatorBusiness.bdCampaignDaysInvalid")
-                : undefined
-            }
-            value={bdCampaignDaysText}
-            disabled={!loaded || saving}
-            onChange={(event) => setBdCampaignDaysDraft(event.target.value)}
-          />
-          <TkFormGroup
-            className="affiliate-creator-business-name"
-            title={t("ecommerce.affiliateTeam.creatorBusiness.campaignName.label")}
-            description={t("ecommerce.affiliateTeam.creatorBusiness.campaignName.hint")}
-          >
-            <TkField
-              ref={nameTemplateInput}
-              type="text"
-              width="xl"
-              label={t("ecommerce.affiliateTeam.creatorBusiness.campaignName.label")}
-              hideLabel
-              maxLength={CAMPAIGN_NAME_TEMPLATE_MAX_LENGTH}
-              placeholder={RECOMMENDED_CAMPAIGN_NAME_TEMPLATE}
-              error={nameIssueMessage}
-              value={nameTemplate}
+            <TkSwitch
+              label={t("ecommerce.affiliateTeam.creatorBusiness.autoRelease")}
+              description={t("ecommerce.affiliateTeam.creatorBusiness.autoReleaseHint")}
+              checked={autoRelease}
               disabled={!loaded || saving}
-              onChange={(event) => setNameTemplateDraft(event.target.value)}
+              onChange={setAutoReleaseDraft}
             />
-            <div
-              className="affiliate-creator-business-name-chips"
-              role="group"
-              aria-label={t("ecommerce.affiliateTeam.creatorBusiness.campaignName.variablesTitle")}
-            >
-              {CAMPAIGN_NAME_CHIPS.map((chip) => (
-                <TkButton
-                  key={chip.token}
-                  size="sm"
-                  disabled={!loaded || saving}
-                  title={`{{${chip.token}}}`}
-                  onClick={() => insertNameVariable(chip.token)}
-                >
-                  {chip.format
-                    ? `${t(`ecommerce.affiliateTeam.creatorBusiness.campaignName.variables.${chip.nameKey}`)} ${chip.format}`
-                    : t(
-                        `ecommerce.affiliateTeam.creatorBusiness.campaignName.variables.${chip.nameKey}`,
-                      )}
-                </TkButton>
-              ))}
-              <TkButton
-                size="sm"
-                variant="ghost"
-                disabled={!loaded || saving || nameTemplate === RECOMMENDED_CAMPAIGN_NAME_TEMPLATE}
-                onClick={() => setNameTemplateDraft(RECOMMENDED_CAMPAIGN_NAME_TEMPLATE)}
-              >
-                {t("ecommerce.affiliateTeam.creatorBusiness.campaignName.recommended")}
-              </TkButton>
-            </div>
+            <TkSwitch
+              label={t("ecommerce.affiliateTeam.creatorBusiness.deadlineRelease")}
+              description={t("ecommerce.affiliateTeam.creatorBusiness.deadlineReleaseHint")}
+              checked={deadlineRelease}
+              disabled={!loaded || saving}
+              onChange={setDeadlineReleaseDraft}
+            />
+            {deadlineRelease && (
+              <TkField
+                type="number"
+                width="sm"
+                inputMode="numeric"
+                min={RELEASE_HOURS_MIN}
+                max={RELEASE_HOURS_MAX}
+                step={1}
+                label={t("ecommerce.affiliateTeam.creatorBusiness.deadlineReleaseHours")}
+                error={
+                  hoursInvalid
+                    ? t("ecommerce.affiliateTeam.creatorBusiness.deadlineReleaseHoursInvalid")
+                    : undefined
+                }
+                value={releaseHoursText}
+                disabled={!loaded || saving}
+                onChange={(event) => setReleaseHoursDraft(event.target.value)}
+              />
+            )}
             <TkText as="p" tone="muted" size="supporting">
-              {t("ecommerce.affiliateTeam.creatorBusiness.campaignName.variablesHint")}
+              {t("ecommerce.affiliateTeam.creatorBusiness.exclusions")}
             </TkText>
-            <div className="affiliate-creator-business-name-preview" aria-live="polite">
-              <span>{t("ecommerce.affiliateTeam.creatorBusiness.campaignName.preview")}</span>
-              {nameTemplateIssue != null ? null : nameTemplate.trim() === "" ? (
-                <em>{t("ecommerce.affiliateTeam.creatorBusiness.campaignName.previewOff")}</em>
-              ) : (
-                <code data-testid="campaign-name-preview">{namePreview}</code>
-              )}
-              <small>{t("ecommerce.affiliateTeam.creatorBusiness.campaignName.previewNote")}</small>
-            </div>
-          </TkFormGroup>
-          <TkFormGroup
-            className="affiliate-creator-business-limits"
-            title={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.title")}
-            description={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.description")}
-          >
             <TkField
               type="number"
               width="sm"
               inputMode="numeric"
-              min={OUTREACH_LIMIT_MIN}
-              max={OUTREACH_LIMIT_MAX}
+              min={BD_CAMPAIGN_DAYS_MIN}
+              max={BD_CAMPAIGN_DAYS_MAX}
               step={1}
-              label={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.bdDaily")}
-              hint={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.bdDailyHint")}
-              placeholder={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.unlimited")}
+              label={t("ecommerce.affiliateTeam.creatorBusiness.bdCampaignDays")}
+              hint={t("ecommerce.affiliateTeam.creatorBusiness.bdCampaignDaysHint")}
               error={
-                loaded && !bdLimit.valid
-                  ? t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.invalid")
+                loaded && bdCampaignDaysInvalid
+                  ? t("ecommerce.affiliateTeam.creatorBusiness.bdCampaignDaysInvalid")
                   : undefined
               }
-              value={bdLimitText}
+              value={bdCampaignDaysText}
               disabled={!loaded || saving}
-              onChange={(event) => setBdLimitDraft(event.target.value)}
+              onChange={(event) => setBdCampaignDaysDraft(event.target.value)}
             />
-            <TkField
-              type="number"
-              width="sm"
-              inputMode="numeric"
-              min={OUTREACH_LIMIT_MIN}
-              max={OUTREACH_LIMIT_MAX}
-              step={1}
-              label={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.bdShopDaily")}
-              hint={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.bdShopDailyHint")}
-              placeholder={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.unlimited")}
-              error={
-                loaded && !bdShopLimit.valid
-                  ? t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.invalid")
-                  : undefined
-              }
-              value={bdShopLimitText}
-              disabled={!loaded || saving}
-              onChange={(event) => setBdShopLimitDraft(event.target.value)}
-            />
-            <TkField
-              type="number"
-              width="sm"
-              inputMode="numeric"
-              min={OUTREACH_LIMIT_MIN}
-              max={OUTREACH_LIMIT_MAX}
-              step={1}
-              label={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListDaily")}
-              hint={t(
-                "ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListDailyHint",
-              )}
-              placeholder={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.unlimited")}
-              error={
-                loaded && !listLimit.valid
-                  ? t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.invalid")
-                  : undefined
-              }
-              value={listLimitText}
-              disabled={!loaded || saving}
-              onChange={(event) => setListLimitDraft(event.target.value)}
-            />
-            <TkField
-              type="number"
-              width="sm"
-              inputMode="numeric"
-              min={OUTREACH_LIMIT_MIN}
-              max={BD_CREATOR_LIST_MAX_CREATORS_MAX}
-              step={1}
-              label={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListMax")}
-              hint={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListMaxHint")}
-              placeholder={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.unlimited")}
-              error={
-                loaded && !listMax.valid
-                  ? t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListMaxInvalid")
-                  : undefined
-              }
-              value={listMaxText}
-              disabled={!loaded || saving}
-              onChange={(event) => setListMaxDraft(event.target.value)}
-            />
-          </TkFormGroup>
-          <TkFormGroup
-            className="affiliate-creator-business-triggers"
-            title={t("ecommerce.affiliateTeam.creatorBusiness.triggers.title")}
-            description={t("ecommerce.affiliateTeam.creatorBusiness.triggers.description")}
-          >
-            {ASSIGNMENT_TRIGGERS.map((trigger) => (
-              <label key={trigger} className="affiliate-creator-business-trigger">
-                <input
-                  type="checkbox"
-                  checked={triggers.includes(trigger)}
-                  disabled={!loaded || saving}
-                  onChange={(event) => toggleTrigger(trigger, event.target.checked)}
-                />
-                <span>
-                  <span className="affiliate-creator-business-trigger-label">
-                    {t(`ecommerce.affiliateTeam.creatorBusiness.triggers.${trigger}.label`)}
-                  </span>
-                  <span className="affiliate-creator-business-trigger-hint">
-                    {t(`ecommerce.affiliateTeam.creatorBusiness.triggers.${trigger}.hint`)}
-                  </span>
-                </span>
-              </label>
-            ))}
-            <div>
-              <TkButton
-                disabled={!loaded || saving || (!triggersCustomized && triggersDraft == null)}
-                onClick={() => void restoreDefaults()}
+            <TkFormGroup
+              title={t("ecommerce.affiliateTeam.creatorBusiness.campaignName.label")}
+              description={t("ecommerce.affiliateTeam.creatorBusiness.campaignName.hint")}
+            >
+              <TkField
+                ref={nameTemplateInput}
+                type="text"
+                width="xl"
+                label={t("ecommerce.affiliateTeam.creatorBusiness.campaignName.label")}
+                hideLabel
+                maxLength={CAMPAIGN_NAME_TEMPLATE_MAX_LENGTH}
+                placeholder={RECOMMENDED_CAMPAIGN_NAME_TEMPLATE}
+                error={nameIssueMessage}
+                value={nameTemplate}
+                disabled={!loaded || saving}
+                onChange={(event) => setNameTemplateDraft(event.target.value)}
+              />
+              <TkCluster
+                role="group"
+                aria-label={t("ecommerce.affiliateTeam.creatorBusiness.campaignName.variablesTitle")}
               >
-                {t("ecommerce.affiliateTeam.creatorBusiness.triggers.restoreDefaults")}
-              </TkButton>
-            </div>
-          </TkFormGroup>
+                {CAMPAIGN_NAME_CHIPS.map((chip) => (
+                  <TkButton
+                    key={chip.token}
+                    size="sm"
+                    disabled={!loaded || saving}
+                    title={`{{${chip.token}}}`}
+                    onClick={() => insertNameVariable(chip.token)}
+                  >
+                    {chip.format
+                      ? `${t(`ecommerce.affiliateTeam.creatorBusiness.campaignName.variables.${chip.nameKey}`)} ${chip.format}`
+                      : t(
+                          `ecommerce.affiliateTeam.creatorBusiness.campaignName.variables.${chip.nameKey}`,
+                        )}
+                  </TkButton>
+                ))}
+                <TkButton
+                  size="sm"
+                  variant="ghost"
+                  disabled={!loaded || saving || nameTemplate === RECOMMENDED_CAMPAIGN_NAME_TEMPLATE}
+                  onClick={() => setNameTemplateDraft(RECOMMENDED_CAMPAIGN_NAME_TEMPLATE)}
+                >
+                  {t("ecommerce.affiliateTeam.creatorBusiness.campaignName.recommended")}
+                </TkButton>
+              </TkCluster>
+              <TkText as="p" tone="muted" size="supporting">
+                {t("ecommerce.affiliateTeam.creatorBusiness.campaignName.variablesHint")}
+              </TkText>
+              <div className="affiliate-creator-business-name-preview" aria-live="polite">
+                <span>{t("ecommerce.affiliateTeam.creatorBusiness.campaignName.preview")}</span>
+                {nameTemplateIssue != null ? null : nameTemplate.trim() === "" ? (
+                  <em>{t("ecommerce.affiliateTeam.creatorBusiness.campaignName.previewOff")}</em>
+                ) : (
+                  <code data-testid="campaign-name-preview">{namePreview}</code>
+                )}
+                <small>{t("ecommerce.affiliateTeam.creatorBusiness.campaignName.previewNote")}</small>
+              </div>
+            </TkFormGroup>
+            <TkFormGroup
+              title={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.title")}
+              description={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.description")}
+            >
+              <TkField
+                type="number"
+                width="sm"
+                inputMode="numeric"
+                min={OUTREACH_LIMIT_MIN}
+                max={OUTREACH_LIMIT_MAX}
+                step={1}
+                label={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.bdDaily")}
+                hint={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.bdDailyHint")}
+                placeholder={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.unlimited")}
+                error={
+                  loaded && !bdLimit.valid
+                    ? t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.invalid")
+                    : undefined
+                }
+                value={bdLimitText}
+                disabled={!loaded || saving}
+                onChange={(event) => setBdLimitDraft(event.target.value)}
+              />
+              <TkField
+                type="number"
+                width="sm"
+                inputMode="numeric"
+                min={OUTREACH_LIMIT_MIN}
+                max={OUTREACH_LIMIT_MAX}
+                step={1}
+                label={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.bdShopDaily")}
+                hint={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.bdShopDailyHint")}
+                placeholder={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.unlimited")}
+                error={
+                  loaded && !bdShopLimit.valid
+                    ? t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.invalid")
+                    : undefined
+                }
+                value={bdShopLimitText}
+                disabled={!loaded || saving}
+                onChange={(event) => setBdShopLimitDraft(event.target.value)}
+              />
+              <TkField
+                type="number"
+                width="sm"
+                inputMode="numeric"
+                min={OUTREACH_LIMIT_MIN}
+                max={OUTREACH_LIMIT_MAX}
+                step={1}
+                label={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListDaily")}
+                hint={t(
+                  "ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListDailyHint",
+                )}
+                placeholder={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.unlimited")}
+                error={
+                  loaded && !listLimit.valid
+                    ? t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.invalid")
+                    : undefined
+                }
+                value={listLimitText}
+                disabled={!loaded || saving}
+                onChange={(event) => setListLimitDraft(event.target.value)}
+              />
+              <TkField
+                type="number"
+                width="sm"
+                inputMode="numeric"
+                min={OUTREACH_LIMIT_MIN}
+                max={BD_CREATOR_LIST_MAX_CREATORS_MAX}
+                step={1}
+                label={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListMax")}
+                hint={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListMaxHint")}
+                placeholder={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.unlimited")}
+                error={
+                  loaded && !listMax.valid
+                    ? t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListMaxInvalid")
+                    : undefined
+                }
+                value={listMaxText}
+                disabled={!loaded || saving}
+                onChange={(event) => setListMaxDraft(event.target.value)}
+              />
+            </TkFormGroup>
+            <TkFormGroup
+              title={t("ecommerce.affiliateTeam.creatorBusiness.triggers.title")}
+              description={t("ecommerce.affiliateTeam.creatorBusiness.triggers.description")}
+            >
+              {ASSIGNMENT_TRIGGERS.map((trigger) => (
+                <label key={trigger} className="affiliate-creator-business-trigger">
+                  <input
+                    type="checkbox"
+                    checked={triggers.includes(trigger)}
+                    disabled={!loaded || saving}
+                    onChange={(event) => toggleTrigger(trigger, event.target.checked)}
+                  />
+                  <span>
+                    <span className="affiliate-creator-business-trigger-label">
+                      {t(`ecommerce.affiliateTeam.creatorBusiness.triggers.${trigger}.label`)}
+                    </span>
+                    <span className="affiliate-creator-business-trigger-hint">
+                      {t(`ecommerce.affiliateTeam.creatorBusiness.triggers.${trigger}.hint`)}
+                    </span>
+                  </span>
+                </label>
+              ))}
+              <div>
+                <TkButton
+                  disabled={!loaded || saving || (!triggersCustomized && triggersDraft == null)}
+                  onClick={() => void restoreDefaults()}
+                >
+                  {t("ecommerce.affiliateTeam.creatorBusiness.triggers.restoreDefaults")}
+                </TkButton>
+              </div>
+            </TkFormGroup>
+          </TkFormStack>
         </TkPanelBody>
       </TkPanel>
     );

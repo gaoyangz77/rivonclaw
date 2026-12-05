@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import {
   TkButton,
   TkCheckbox,
+  TkEmptyState,
   TkField,
   TkFormStack,
   TkItemList,
@@ -55,18 +56,19 @@ export function AddExceptionDialog<TValue>({ descriptor, rows, onPick, onClose }
             {t("shopSettings.exceptions.addDescription")}
           </TkText>
           {rows.length === 0 ? (
-            <p role="status">{t("shopSettings.exceptions.addEmpty")}</p>
+            <TkEmptyState title={t("shopSettings.exceptions.addEmpty")} />
           ) : (
             <>
               <TkField
                 type="search"
+                width="lg"
                 label={t("shopSettings.exceptions.search")}
                 hideLabel
                 placeholder={t("shopSettings.exceptions.search")}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
-              {matches.length === 0 && <p role="status">{t("shopSettings.exceptions.noMatch")}</p>}
+              {matches.length === 0 && <TkEmptyState title={t("shopSettings.exceptions.noMatch")} />}
               <TkItemList>
                 {shown.map((row) => {
                   const text = descriptor.describeValue(row.value, t);

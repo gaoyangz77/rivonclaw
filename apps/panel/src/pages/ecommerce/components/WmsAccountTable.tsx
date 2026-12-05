@@ -5,16 +5,23 @@ import type { Warehouse, WmsAccount } from "@rivonclaw/core/models";
 import { GQL } from "@rivonclaw/core";
 import { usePlanFeature } from "../../../components/billing/usePlanAccess.js";
 import { PlanGateRefusal } from "../../../components/billing/PlanNotices.js";
-import { ChevronRightIcon, HelpCircleIcon, RefreshIcon } from "../../../components/icons.js";
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { RefreshIcon } from "../../../components/icons.js";
 import { TkConfirmDialog as ConfirmDialog } from "../../../components/design-system/index.js";
 import {
+  TkAlert,
+  TkBadge,
   TkButton,
+  TkCluster,
   TkEmptyState,
   TkIconButton,
+  TkInfoTip,
+  TkMenu,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
   TkTableFrame,
+  TkText,
 } from "../../../components/design-system/index.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
@@ -51,12 +58,17 @@ export const WmsAccountTable = observer(function WmsAccountTable({
     : null;
 
   return (
-    <TkPanel padding="none" className="ecommerce-inventory-section" data-tutorial-id="shops-wms">
+    <TkPanel padding="none" clip data-tutorial-id="shops-wms">
       <TkPanelHeader
-        title={t("ecommerce.inventory.wmsAccounts")}
+        title={
+          <>
+            {t("ecommerce.inventory.wmsAccounts")}{" "}
+            <TkText tone="muted">{accounts.length}</TkText>
+          </>
+        }
         description={t("ecommerce.inventory.wmsAccountsSubtitle")}
         actions={
-          <div className="tk-v1-page-action-group">
+          <>
             <TkIconButton
               variant="ghost"
               size="sm"
@@ -66,191 +78,203 @@ export const WmsAccountTable = observer(function WmsAccountTable({
             >
               <RefreshIcon />
             </TkIconButton>
-            <span
-              className="inventory-wms-help-icon inventory-wms-support-tooltip has-tooltip"
-              data-tooltip={t("ecommerce.inventory.wmsProviderSupportTooltip")}
-              aria-label={t("ecommerce.inventory.wmsProviderSupportTooltip")}
-              tabIndex={0}
-            >
-              <HelpCircleIcon size={14} />
-            </span>
+            <TkInfoTip label={t("ecommerce.inventory.wmsProviderSupportTooltip")} />
             <TkButton variant="primary" size="sm" onClick={onAddAccount} disabled={wmsLocked}>
               {t("ecommerce.inventory.addWmsAccount")}
             </TkButton>
-          </div>
+          </>
         }
       />
 
-      <TkPanelBody className="ecommerce-inventory-body">
-        {inventory.wmsInventoryPlanRefusal && (
-          <PlanGateRefusal gate={inventory.wmsInventoryPlanRefusal} />
-        )}
-        {inventory.wmsInventoryError && (
-          <div className="form-hint form-hint-error">{inventory.wmsInventoryError}</div>
-        )}
+      {(inventory.wmsInventoryPlanRefusal || inventory.wmsInventoryError) && (
+        <TkPanelBody>
+          {inventory.wmsInventoryPlanRefusal && (
+            <PlanGateRefusal gate={inventory.wmsInventoryPlanRefusal} />
+          )}
+          {inventory.wmsInventoryError && (
+            <TkAlert tone="danger">{inventory.wmsInventoryError}</TkAlert>
+          )}
+        </TkPanelBody>
+      )}
 
-        {accounts.length === 0 ? (
+      {accounts.length === 0 ? (
+        <TkPanelBody>
           <TkEmptyState title={t("ecommerce.inventory.noWmsAccounts")} />
-        ) : (
-          <TkTableFrame className="table-scroll-wrap wms-table-wrap">
-            <table className="wms-account-table">
-              <thead>
-                <tr>
-                  <th className="tk-v1-table-cell-shrink" />
-                  <th>{t("ecommerce.inventory.label")}</th>
-                  <th>{t("ecommerce.inventory.provider")}</th>
-                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.inventory.currency")}</th>
-                  <th>{t("ecommerce.inventory.endpoint")}</th>
-                  <th className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric">{t("ecommerce.inventory.syncedWarehouses")}</th>
-                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.inventory.lastSyncedAt")}</th>
-                  <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">{t("ecommerce.table.headers.actions")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {accounts.map((account) => {
-                  const accountWarehouses = warehouses.filter(
-                    (warehouse) => warehouse.sourceId === account.id,
-                  );
-                  const expanded = inventory.isWmsAccountExpanded(account.id);
-                  const syncing = inventory.isWmsAccountSyncing(account.id);
-                  const syncingGoods = inventory.isWmsInventoryGoodsWorkflowBusy(account.id);
-                  const deleting = inventory.isWmsAccountDeleting(account.id);
+        </TkPanelBody>
+      ) : (
+        <TkTableFrame variant="embedded">
+          <table>
+            <thead>
+              <tr>
+                <th className="tk-v1-table-cell-shrink" />
+                <th>{t("ecommerce.inventory.label")}</th>
+                <th>{t("ecommerce.inventory.provider")}</th>
+                <th className="tk-v1-table-cell-shrink">{t("ecommerce.inventory.currency")}</th>
+                <th>{t("ecommerce.inventory.endpoint")}</th>
+                <th className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric">
+                  {t("ecommerce.inventory.syncedWarehouses")}
+                </th>
+                <th className="tk-v1-table-cell-shrink">{t("ecommerce.inventory.lastSyncedAt")}</th>
+                <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
+                  {t("ecommerce.table.headers.actions")}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {accounts.map((account) => {
+                const accountWarehouses = warehouses.filter(
+                  (warehouse) => warehouse.sourceId === account.id,
+                );
+                const expanded = inventory.isWmsAccountExpanded(account.id);
+                const syncing = inventory.isWmsAccountSyncing(account.id);
+                const syncingGoods = inventory.isWmsInventoryGoodsWorkflowBusy(account.id);
+                const deleting = inventory.isWmsAccountDeleting(account.id);
+                const rowBusy = syncing || syncingGoods || deleting || wmsLocked;
+                const accountId = account.id;
 
-                  return (
-                    <Fragment key={account.id}>
-                      <tr>
-                        <td className="tk-v1-table-cell-shrink wms-expand-cell">
-                          <button
-                            className={`wms-expand-btn${expanded ? " wms-expand-btn-open" : ""}`}
-                            onClick={() => inventory.toggleWmsAccountExpanded(account.id)}
-                            aria-label={
-                              expanded
-                                ? t("ecommerce.inventory.collapse")
-                                : t("ecommerce.inventory.expand")
-                            }
+                return (
+                  <Fragment key={accountId}>
+                    <tr>
+                      <td className="tk-v1-table-cell-shrink">
+                        <TkIconButton
+                          variant="ghost"
+                          size="sm"
+                          aria-expanded={expanded}
+                          label={
+                            expanded
+                              ? t("ecommerce.inventory.collapse")
+                              : t("ecommerce.inventory.expand")
+                          }
+                          onClick={() => inventory.toggleWmsAccountExpanded(accountId)}
+                        >
+                          {expanded ? (
+                            <ChevronDown strokeWidth={1.75} aria-hidden="true" />
+                          ) : (
+                            <ChevronRight strokeWidth={1.75} aria-hidden="true" />
+                          )}
+                        </TkIconButton>
+                      </td>
+                      <td>
+                        <TkCluster gap="sm" align="center">
+                          <span className="tk-v1-table-record-name">{account.label}</span>
+                          {account.lastSyncError && (
+                            <TkBadge tone="danger">{t("ecommerce.inventory.syncError")}</TkBadge>
+                          )}
+                        </TkCluster>
+                      </td>
+                      <td>
+                        {t(`ecommerce.inventory.providers.${account.provider}`, {
+                          defaultValue: account.provider,
+                        })}
+                      </td>
+                      <td className="tk-v1-table-cell-shrink">
+                        {currencyLabel(t, account.declaredValueCurrency)}
+                      </td>
+                      <td>
+                        <span className="tk-v1-table-truncate" title={account.endpoint}>
+                          {account.endpoint}
+                        </span>
+                      </td>
+                      <td className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric">
+                        {accountWarehouses.length}
+                      </td>
+                      <td className="tk-v1-table-cell-shrink">
+                        {formatLocalizedDateTime(account.lastSyncedAt, i18n.language)}
+                      </td>
+                      <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
+                        <div className="td-actions">
+                          <TkButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => inventory.syncWmsWarehouses(accountId).catch(() => {})}
+                            disabled={rowBusy}
                           >
-                            <ChevronRightIcon />
-                          </button>
-                        </td>
-                        <td>
-                          <div className="wms-account-label">
-                            <span className="tk-v1-table-record-name">{account.label}</span>
-                            {account.lastSyncError && (
-                              <span className="badge badge-danger">
-                                {t("ecommerce.inventory.syncError")}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td>
-                          {t(`ecommerce.inventory.providers.${account.provider}`, {
-                            defaultValue: account.provider,
-                          })}
-                        </td>
-                        <td className="tk-v1-table-cell-shrink">{currencyLabel(t, account.declaredValueCurrency)}</td>
-                        <td className="td-meta">
-                          <span className="tk-v1-table-truncate" title={account.endpoint}>
-                            {account.endpoint}
-                          </span>
-                        </td>
-                        <td className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric">{accountWarehouses.length}</td>
-                        <td className="tk-v1-table-cell-shrink td-date">
-                          {formatLocalizedDateTime(account.lastSyncedAt, i18n.language)}
-                        </td>
-                        <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
-                          <div className="td-actions shop-table-actions wms-account-actions">
-                            <TkButton
-                              variant="secondary"
-                              size="sm"
-                              onClick={() =>
-                                inventory.syncWmsWarehouses(account.id).catch(() => {})
-                              }
-                              disabled={syncing || syncingGoods || deleting || wmsLocked}
-                            >
-                              {syncing
-                                ? t("common.loading")
-                                : t("ecommerce.inventory.syncWarehouses")}
-                            </TkButton>
-                            <TkButton
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => inventory.openEditWmsAccountModal(account)}
-                              disabled={syncing || syncingGoods || deleting || wmsLocked}
-                            >
-                              {t("common.edit")}
-                            </TkButton>
-                            <TkButton
-                              variant="secondary"
-                              size="sm"
-                              onClick={() =>
-                                inventory
-                                  .startWmsInventoryGoodsSyncWorkflow(account.id)
-                                  .catch(() => {})
-                              }
-                              disabled={syncing || syncingGoods || deleting || wmsLocked}
-                            >
-                              {syncingGoods
-                                ? t("common.loading")
-                                : t("ecommerce.inventory.syncInventoryGoods")}
-                            </TkButton>
-                            <TkButton
-                              variant="danger"
-                              size="sm"
-                              onClick={() => setDeleteAccountId(account.id)}
-                              disabled={syncing || syncingGoods || deleting || wmsLocked}
-                            >
-                              {deleting ? t("common.loading") : t("common.delete")}
-                            </TkButton>
-                          </div>
+                            {syncing ? t("common.loading") : t("ecommerce.inventory.syncWarehouses")}
+                          </TkButton>
+                          <TkButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => inventory.openEditWmsAccountModal(account)}
+                            disabled={rowBusy}
+                          >
+                            {t("common.edit")}
+                          </TkButton>
+                          <TkMenu
+                            label={`${t("ecommerce.table.headers.actions")}: ${account.label}`}
+                            triggerLabel={"\u2026"}
+                            triggerAriaLabel={`${t("ecommerce.table.headers.actions")}: ${account.label}`}
+                            triggerVariant="ghost"
+                            triggerSize="sm"
+                            placement="bottom-end"
+                            items={[
+                              {
+                                id: "sync-goods",
+                                label: syncingGoods
+                                  ? t("common.loading")
+                                  : t("ecommerce.inventory.syncInventoryGoods"),
+                                disabled: rowBusy,
+                                onSelect: () =>
+                                  inventory
+                                    .startWmsInventoryGoodsSyncWorkflow(accountId)
+                                    .catch(() => {}),
+                              },
+                              { type: "separator", id: "separator" },
+                              {
+                                id: "delete",
+                                label: deleting ? t("common.loading") : t("common.delete"),
+                                tone: "danger",
+                                disabled: rowBusy,
+                                onSelect: () => setDeleteAccountId(accountId),
+                              },
+                            ]}
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                    {expanded && (
+                      <tr className="wms-expanded-row">
+                        <td />
+                        <td colSpan={7}>
+                          {account.lastSyncError && (
+                            <TkAlert tone="danger">{account.lastSyncError}</TkAlert>
+                          )}
+                          {accountWarehouses.length === 0 ? (
+                            <TkText as="p" tone="muted">
+                              {t("ecommerce.inventory.noSyncedWarehouses")}
+                            </TkText>
+                          ) : (
+                            <div className="wms-warehouse-list">
+                              <div className="wms-warehouse-list-header">
+                                <span>{t("ecommerce.inventory.warehouseName")}</span>
+                                <span>{t("ecommerce.inventory.warehouseCode")}</span>
+                                <span>{t("ecommerce.inventory.warehouseType")}</span>
+                                <span>{t("ecommerce.inventory.region")}</span>
+                              </div>
+                              {accountWarehouses.map((warehouse) => (
+                                <div className="wms-warehouse-row" key={warehouse.id}>
+                                  <div className="tk-v1-table-record-name">{warehouse.name}</div>
+                                  <TkText tone="muted">{warehouseCode(warehouse)}</TkText>
+                                  <div>
+                                    {t(
+                                      `ecommerce.inventory.warehouseTypes.${warehouse.warehouseType}`,
+                                      { defaultValue: warehouse.warehouseType },
+                                    )}
+                                  </div>
+                                  <div>{warehouse.regionCode || "\u2014"}</div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </td>
                       </tr>
-                      {expanded && (
-                        <tr className="wms-expanded-row">
-                          <td />
-                          <td colSpan={7}>
-                            {account.lastSyncError && (
-                              <div className="form-hint form-hint-error">
-                                {account.lastSyncError}
-                              </div>
-                            )}
-                            {accountWarehouses.length === 0 ? (
-                              <div className="empty-cell">
-                                {t("ecommerce.inventory.noSyncedWarehouses")}
-                              </div>
-                            ) : (
-                              <div className="wms-warehouse-list">
-                                <div className="wms-warehouse-list-header">
-                                  <span>{t("ecommerce.inventory.warehouseName")}</span>
-                                  <span>{t("ecommerce.inventory.warehouseCode")}</span>
-                                  <span>{t("ecommerce.inventory.warehouseType")}</span>
-                                  <span>{t("ecommerce.inventory.region")}</span>
-                                </div>
-                                {accountWarehouses.map((warehouse) => (
-                                  <div className="wms-warehouse-row" key={warehouse.id}>
-                                    <div className="tk-v1-table-record-name">{warehouse.name}</div>
-                                    <div className="td-meta">{warehouseCode(warehouse)}</div>
-                                    <div>
-                                      {t(
-                                        `ecommerce.inventory.warehouseTypes.${warehouse.warehouseType}`,
-                                        { defaultValue: warehouse.warehouseType },
-                                      )}
-                                    </div>
-                                    <div>{warehouse.regionCode || "\u2014"}</div>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          </TkTableFrame>
-        )}
-      </TkPanelBody>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </TkTableFrame>
+      )}
 
       <ConfirmDialog
         isOpen={Boolean(deleteAccount)}

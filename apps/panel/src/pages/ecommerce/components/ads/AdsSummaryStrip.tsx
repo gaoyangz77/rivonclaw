@@ -1,6 +1,11 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkMetric, TkPanel } from "../../../../components/design-system/index.js";
+import {
+  TkBadge,
+  TkMetric,
+  TkSection,
+  TkStatGrid,
+} from "../../../../components/design-system/index.js";
 
 export interface AdsSummaryStripProps {
   totalAdvertisers: number;
@@ -10,6 +15,10 @@ export interface AdsSummaryStripProps {
   totalShops: number;
 }
 
+/**
+ * The numbers of the ads page (README 6.19 numbers part): the read-only health overview, once an
+ * account is connected, and the four account counts, each a `TkStatGrid` of `TkMetric`.
+ */
 export const AdsSummaryStrip = memo(function AdsSummaryStrip({
   totalAdvertisers,
   authorizedCount,
@@ -22,21 +31,16 @@ export const AdsSummaryStrip = memo(function AdsSummaryStrip({
   return (
     <>
       {totalAdvertisers > 0 ? (
-        <TkPanel
-          variant="framed"
-          padding="md"
-          className="module-ads-health-panel"
-          data-testid="ads-health-strip"
-        >
-          <div className="module-ads-health-top">
-            <span className="module-ads-health-title">
-              {t("onboardingModules.adsHealthStripTitle")}
-            </span>
+        <TkSection
+          title={t("onboardingModules.adsHealthStripTitle")}
+          action={
             <TkBadge tone="success" dot>
               {t("onboardingModules.adsReadOnlyBadge")}
             </TkBadge>
-          </div>
-          <div className="module-ads-health-grid">
+          }
+          data-testid="ads-health-strip"
+        >
+          <TkStatGrid>
             <TkMetric
               label={t("onboardingModules.adsHealthAuthorizedLabel")}
               value={`${authorizedCount} / ${totalAdvertisers}`}
@@ -55,30 +59,22 @@ export const AdsSummaryStrip = memo(function AdsSummaryStrip({
                     })
               }
             />
-          </div>
-        </TkPanel>
+          </TkStatGrid>
+        </TkSection>
       ) : null}
 
-      <div className="ads-summary-strip ads-summary-strip-five" data-tutorial-id="ads-summary">
-        <TkPanel padding="sm" className="ads-summary-item">
-          <span>{t("adsManagement.totalAdvertisers")}</span>
-          <strong>{totalAdvertisers}</strong>
-        </TkPanel>
-        <TkPanel padding="sm" className="ads-summary-item">
-          <span>{t("adsManagement.authorizedAdvertisers")}</span>
-          <strong>{authorizedCount}</strong>
-        </TkPanel>
-        <TkPanel padding="sm" className="ads-summary-item">
-          <span>{t("adsManagement.needsAttention")}</span>
-          <strong>{attentionCount}</strong>
-        </TkPanel>
-        <TkPanel padding="sm" className="ads-summary-item">
-          <span>{t("adsManagement.adsReadyShops")}</span>
-          <strong>
-            {coveredShopCount}/{totalShops}
-          </strong>
-        </TkPanel>
-      </div>
+      <TkStatGrid minItemWidth="sm" data-tutorial-id="ads-summary">
+        <TkMetric label={t("adsManagement.totalAdvertisers")} value={String(totalAdvertisers)} />
+        <TkMetric
+          label={t("adsManagement.authorizedAdvertisers")}
+          value={String(authorizedCount)}
+        />
+        <TkMetric label={t("adsManagement.needsAttention")} value={String(attentionCount)} />
+        <TkMetric
+          label={t("adsManagement.adsReadyShops")}
+          value={`${coveredShopCount}/${totalShops}`}
+        />
+      </TkStatGrid>
     </>
   );
 });

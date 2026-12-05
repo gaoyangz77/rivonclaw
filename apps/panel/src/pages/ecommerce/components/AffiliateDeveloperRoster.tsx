@@ -1,18 +1,30 @@
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
+import { ChevronRightIcon, UserPlusIcon } from "../../../components/icons.js";
 import {
-  CheckIcon,
-  ChevronRightIcon,
-  InfoIcon,
-  UserIcon,
-  UserPlusIcon,
-} from "../../../components/icons.js";
-import { LoadingSpinner } from "../../../components/LoadingSpinner.js";
-import {
+  TkBadge,
   TkButton,
+  TkCheckbox,
+  TkEmptyState,
+  TkField,
+  TkFilterBar,
   TkInteractiveTableRow,
+  TkLoadingState,
+  TkMetric,
+  TkPagination,
+  TkPanel,
+  TkPanelBody,
+  TkPanelFooter,
+  TkPanelHeader,
+  TkStatGrid,
   TkTableFrame,
+  TkText,
 } from "../../../components/design-system/index.js";
+import {
+  filterBarLabels,
+  paginationLabels,
+  paginationSummary,
+} from "../../../lib/pattern-labels.js";
 import {
   DEVELOPER_PAGE_SIZE,
   type useAffiliateDeveloperRoster,
@@ -23,8 +35,9 @@ import { ChannelCount } from "./AffiliateDeveloperChannels.js";
 type Roster = ReturnType<typeof useAffiliateDeveloperRoster>;
 
 /**
- * The team operations tab: the status and count cards over the paged BD table. Opening a row opens
- * that BD's detail (`AffiliateDeveloperDetailModal`).
+ * The team operations tab, a list page: the numbers of the team over one panel with the BD table
+ * (header, filter bar, table, pagination). Opening a row opens that BD's detail
+ * (`AffiliateDeveloperDetailModal`).
  */
 export function AffiliateDeveloperRoster({
   overview,
@@ -57,102 +70,54 @@ export function AffiliateDeveloperRoster({
     openDeveloperDetail,
     beginCreateDeveloper,
   } = list;
+  const filterLabels = filterBarLabels(t);
+  const filtersSet = developerSearch !== "" || showArchivedDevelopers;
   return (
     <>
-      <section
-        className="affiliate-team-overview"
-        aria-label={t("ecommerce.affiliateTeam.operationsOverview")}
-      >
-        <div
-          className={`affiliate-team-overview-status ${onboardingComplete ? "is-ready" : "needs-setup"}`}
-        >
-          <span className="affiliate-team-overview-icon">
-            {onboardingComplete ? <CheckIcon /> : <InfoIcon />}
-          </span>
-          <div>
-            <span>{t("ecommerce.affiliateTeam.setupStatus")}</span>
-            <strong>
-              {t(
-                onboardingComplete
-                  ? "ecommerce.affiliateTeam.setupReady"
-                  : "ecommerce.affiliateTeam.setupRequired",
-              )}
-            </strong>
-          </div>
-        </div>
-        <div>
-          <span>{t("ecommerce.affiliateTeam.humanDevelopers")}</span>
-          <strong>{activeDeveloperCount}</strong>
-        </div>
-        <div>
-          <span>{t("ecommerce.affiliateTeam.connectedChannels")}</span>
-          <strong>{totalChannelCount}</strong>
-          <small>
-            {t("ecommerce.affiliateTeam.unassignedChannels", {
-              count: unassignedChannelCount,
-            })}
-          </small>
-        </div>
-        <div>
-          <span>{t("ecommerce.affiliateTeam.protectedCreators")}</span>
-          <strong>{protectedCreatorCount}</strong>
-          <small>
-            {t("ecommerce.affiliateTeam.appliedProtections", {
-              count: appliedProtectionCount,
-            })}
-          </small>
-        </div>
-      </section>
+      <TkStatGrid role="group" aria-label={t("ecommerce.affiliateTeam.operationsOverview")}>
+        <TkMetric
+          label={t("ecommerce.affiliateTeam.setupStatus")}
+          value={t(
+            onboardingComplete
+              ? "ecommerce.affiliateTeam.setupReady"
+              : "ecommerce.affiliateTeam.setupRequired",
+          )}
+        />
+        <TkMetric
+          label={t("ecommerce.affiliateTeam.humanDevelopers")}
+          value={String(activeDeveloperCount)}
+        />
+        <TkMetric
+          label={t("ecommerce.affiliateTeam.connectedChannels")}
+          value={String(totalChannelCount)}
+          note={t("ecommerce.affiliateTeam.unassignedChannels", {
+            count: unassignedChannelCount,
+          })}
+        />
+        <TkMetric
+          label={t("ecommerce.affiliateTeam.protectedCreators")}
+          value={String(protectedCreatorCount)}
+          note={t("ecommerce.affiliateTeam.appliedProtections", {
+            count: appliedProtectionCount,
+          })}
+        />
+      </TkStatGrid>
 
-      <section
-        className="affiliate-team-responsibility"
-        data-tutorial-id="affiliate-team-responsibilities"
-      >
-        <div className="affiliate-team-responsibility-head">
-          <div>
-            <span>{t("ecommerce.affiliateTeam.responsibilityMap")}</span>
-            <h2>{t("ecommerce.affiliateTeam.responsibilityTitle")}</h2>
-            <p>
-              {t("ecommerce.affiliateTeam.responsibilityHint", {
-                defaultValue: "Review each BD's workload and outreach accounts.",
-              })}
-            </p>
-          </div>
-          <span className="affiliate-team-owner-count">
-            {t("ecommerce.affiliateTeam.ownerCount", { count: developerTotalCount })}
-          </span>
-        </div>
-        <div className="affiliate-team-workspace">
-          <div className="affiliate-bd-table-toolbar">
-            <label className="affiliate-bd-search">
-              <span>
-                {t("ecommerce.affiliateTeam.tableSearch", { defaultValue: "Search BDs" })}
-              </span>
-              <input
-                className="input"
-                value={developerSearch}
-                onChange={(event) => setDeveloperSearch(event.target.value)}
-                placeholder={t("ecommerce.affiliateTeam.ownerSearchPlaceholder", {
-                  defaultValue: "Search by name",
-                })}
-              />
-            </label>
-            <div className="affiliate-bd-table-filters">
-              <label className="affiliate-bd-archive-toggle">
-                <input
-                  type="checkbox"
-                  checked={showArchivedDevelopers}
-                  onChange={(event) => setShowArchivedDevelopers(event.target.checked)}
-                />
-                <span>
-                  {t("ecommerce.affiliateTeam.showArchived", {
-                    defaultValue: "Show archived",
-                  })}
-                </span>
-              </label>
+      <TkPanel padding="none" clip as="section" data-tutorial-id="affiliate-team-responsibilities">
+        <TkPanelHeader
+          headingLevel={2}
+          eyebrow={t("ecommerce.affiliateTeam.responsibilityMap")}
+          title={t("ecommerce.affiliateTeam.responsibilityTitle")}
+          description={t("ecommerce.affiliateTeam.responsibilityHint", {
+            defaultValue: "Review each BD's workload and outreach accounts.",
+          })}
+          actions={
+            <>
+              <TkBadge>
+                {t("ecommerce.affiliateTeam.ownerCount", { count: developerTotalCount })}
+              </TkBadge>
               <TkButton
                 variant="secondary"
-                size="sm"
                 type="button"
                 onClick={() => setShowUnassignedAccounts(true)}
                 disabled={unassignedChannelCount === 0}
@@ -162,195 +127,195 @@ export function AffiliateDeveloperRoster({
                   defaultValue: `Unassigned accounts (${unassignedChannelCount})`,
                 })}
               </TkButton>
-            </div>
-          </div>
-
-          {developerSummaries.length > 0 ? (
-            <>
-              <TkTableFrame variant="embedded" className="affiliate-bd-table-scroll">
-                <table className="affiliate-bd-table">
-                  <thead>
-                    <tr>
-                      <th>{t("ecommerce.affiliateTeam.businessDeveloper")}</th>
-                      <th>{t("ecommerce.affiliateTeam.acceptingCreators")}</th>
-                      <th className="is-numeric">
-                        {t("ecommerce.affiliateTeam.managedCreators", {
-                          defaultValue: "Creators",
-                        })}
-                      </th>
-                      <th className="is-numeric">WhatsApp</th>
-                      <th className="is-numeric">Outlook</th>
-                      <th>{t("ecommerce.affiliateTeam.workMode")}</th>
-                      <th>
-                        <span className="sr-only">
-                          {t("common.actions", { defaultValue: "Actions" })}
-                        </span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {developerSummaries.map((summary) => {
-                      const developer = summary.developer;
-                      return (
-                        <TkInteractiveTableRow
-                          key={developer.id}
-                          data-tutorial-id="affiliate-team-developer"
-                          className={developer.archivedAt ? "is-archived" : undefined}
-                          onActivate={() => openDeveloperDetail(summary)}
-                        >
-                          <td>
-                            <div className="affiliate-bd-identity">
-                              <span className="affiliate-bd-avatar">
-                                <UserIcon />
-                              </span>
-                              <span>
-                                <strong>
-                                  {developer.displayName}
-                                  {developer.profileStatus ===
-                                    GQL.AffiliateBusinessDeveloperProfileStatus
-                                      .NeedsConfiguration && (
-                                    <span className="affiliate-bd-profile-status">
-                                      {t("ecommerce.affiliateTeam.profileNeedsConfiguration")}
-                                    </span>
-                                  )}
-                                </strong>
-                                <small>
-                                  <AffiliateBusinessDeveloperShopScopeSummary
-                                    regions={developer.regions}
-                                    shopIds={developer.shopIds}
-                                  />
-                                </small>
-                              </span>
-                            </div>
-                          </td>
-                          <td>
-                            <span
-                              className={`affiliate-bd-availability ${developer.acceptingCreators && !developer.archivedAt ? "is-accepting" : "is-paused"}`}
-                            >
-                              {developer.archivedAt
-                                ? t("ecommerce.affiliateTeam.archivedStatus", {
-                                    defaultValue: "Archived",
-                                  })
-                                : developer.acceptingCreators
-                                  ? t("ecommerce.affiliateTeam.acceptingStatus", {
-                                      defaultValue: "Accepting",
-                                    })
-                                  : t("ecommerce.affiliateTeam.pausedStatus", {
-                                      defaultValue: "Paused",
-                                    })}
-                            </span>
-                          </td>
-                          <td className="is-numeric">
-                            <strong>{summary.creatorRelationshipCount}</strong>
-                          </td>
-                          <td className="is-numeric">
-                            <ChannelCount
-                              total={summary.whatsappAccountCount}
-                              unhealthy={summary.unhealthyWhatsappAccountCount}
-                            />
-                          </td>
-                          <td className="is-numeric">
-                            <ChannelCount
-                              total={summary.emailAccountCount}
-                              unhealthy={summary.unhealthyEmailAccountCount}
-                            />
-                          </td>
-                          <td>
-                            {developer.agentAssistanceMode ===
-                            GQL.AffiliateAgentAssistanceMode.HumanOnly
-                              ? t("ecommerce.affiliateTeam.humanOnly")
-                              : t("ecommerce.affiliateTeam.aiAssisted")}
-                          </td>
-                          <td className="affiliate-bd-row-action">
-                            <ChevronRightIcon />
-                          </td>
-                        </TkInteractiveTableRow>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </TkTableFrame>
-              <div className="affiliate-bd-pagination">
-                <span>
-                  {t("ecommerce.affiliateTeam.paginationSummary", {
-                    start: developerPage * DEVELOPER_PAGE_SIZE + 1,
-                    end: Math.min((developerPage + 1) * DEVELOPER_PAGE_SIZE, developerTotalCount),
-                    total: developerTotalCount,
-                    defaultValue: `${developerPage * DEVELOPER_PAGE_SIZE + 1}-${Math.min((developerPage + 1) * DEVELOPER_PAGE_SIZE, developerTotalCount)} of ${developerTotalCount}`,
-                  })}
-                </span>
-                <div>
-                  <button
-                    className="affiliate-bd-page-button is-previous"
-                    type="button"
-                    onClick={() => setDeveloperPage((page) => Math.max(0, page - 1))}
-                    disabled={developerLoading || developerPage === 0}
-                    title={t("ecommerce.affiliateTeam.previousPage", {
-                      defaultValue: "Previous page",
-                    })}
-                    aria-label={t("ecommerce.affiliateTeam.previousPage", {
-                      defaultValue: "Previous page",
-                    })}
-                  >
-                    <ChevronRightIcon />
-                  </button>
-                  <span>
-                    {developerPage + 1} / {developerTotalPages}
-                  </span>
-                  <button
-                    className="affiliate-bd-page-button"
-                    type="button"
-                    onClick={() =>
-                      setDeveloperPage((page) => Math.min(developerTotalPages - 1, page + 1))
-                    }
-                    disabled={developerLoading || developerPage + 1 >= developerTotalPages}
-                    title={t("ecommerce.affiliateTeam.nextPage", {
-                      defaultValue: "Next page",
-                    })}
-                    aria-label={t("ecommerce.affiliateTeam.nextPage", {
-                      defaultValue: "Next page",
-                    })}
-                  >
-                    <ChevronRightIcon />
-                  </button>
-                </div>
-              </div>
             </>
-          ) : developerLoading ? (
-            <LoadingSpinner variant="page" />
-          ) : (
-            <div className="affiliate-team-empty-developers">
-              <span className="affiliate-team-empty-developers-icon">
-                <UserPlusIcon />
-              </span>
-              <h3>
-                {deferredDeveloperSearch
-                  ? t("ecommerce.affiliateTeam.noSearchResults", {
-                      defaultValue: "No matching business developers",
-                    })
-                  : t("ecommerce.affiliateTeam.emptyDevelopersTitle")}
-              </h3>
-              <p>
-                {deferredDeveloperSearch
-                  ? t("ecommerce.affiliateTeam.noSearchResultsHint", {
-                      defaultValue: "Try a different name or clear the archived filter.",
-                    })
-                  : t("ecommerce.affiliateTeam.emptyDevelopersHint")}
-              </p>
-              {!deferredDeveloperSearch && (
-                <TkButton
-                  variant="primary"
-                  leadingIcon={<UserPlusIcon />}
-                  type="button"
-                  onClick={beginCreateDeveloper}
-                >
-                  {t("ecommerce.affiliateTeam.addDeveloper")}
-                </TkButton>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
+          }
+        />
+        <TkFilterBar
+          label={filterLabels.label}
+          search={
+            <TkField
+              type="search"
+              width="lg"
+              label={t("ecommerce.affiliateTeam.tableSearch", { defaultValue: "Search BDs" })}
+              value={developerSearch}
+              onChange={(event) => setDeveloperSearch(event.target.value)}
+              placeholder={t("ecommerce.affiliateTeam.ownerSearchPlaceholder", {
+                defaultValue: "Search by name",
+              })}
+            />
+          }
+          filters={
+            <TkCheckbox
+              label={t("ecommerce.affiliateTeam.showArchived", {
+                defaultValue: "Show archived",
+              })}
+              checked={showArchivedDevelopers}
+              onChange={setShowArchivedDevelopers}
+            />
+          }
+          reset={{
+            label: filterLabels.reset,
+            disabled: !filtersSet,
+            onClick: () => {
+              setDeveloperSearch("");
+              setShowArchivedDevelopers(false);
+            },
+          }}
+        />
+
+        {developerSummaries.length > 0 ? (
+          <>
+            <TkTableFrame variant="embedded">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{t("ecommerce.affiliateTeam.businessDeveloper")}</th>
+                    <th>{t("ecommerce.affiliateTeam.workMode")}</th>
+                    <th className="tk-v1-table-cell-numeric">
+                      {t("ecommerce.affiliateTeam.managedCreators", {
+                        defaultValue: "Creators",
+                      })}
+                    </th>
+                    <th className="tk-v1-table-cell-numeric">WhatsApp</th>
+                    <th className="tk-v1-table-cell-numeric">Outlook</th>
+                    <th className="tk-v1-table-cell-shrink">
+                      {t("ecommerce.affiliateTeam.acceptingCreators")}
+                    </th>
+                    <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
+                      <span className="sr-only">
+                        {t("common.actions", { defaultValue: "Actions" })}
+                      </span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {developerSummaries.map((summary) => {
+                    const developer = summary.developer;
+                    const accepting = developer.acceptingCreators && !developer.archivedAt;
+                    return (
+                      <TkInteractiveTableRow
+                        key={developer.id}
+                        data-tutorial-id="affiliate-team-developer"
+                        onActivate={() => openDeveloperDetail(summary)}
+                      >
+                        <td>
+                          <strong>{developer.displayName}</strong>
+                          {developer.profileStatus ===
+                            GQL.AffiliateBusinessDeveloperProfileStatus.NeedsConfiguration && (
+                            <>
+                              {" "}
+                              <TkBadge tone="warning">
+                                {t("ecommerce.affiliateTeam.profileNeedsConfiguration")}
+                              </TkBadge>
+                            </>
+                          )}
+                          <br />
+                          <TkText tone="muted" size="supporting">
+                            <AffiliateBusinessDeveloperShopScopeSummary
+                              regions={developer.regions}
+                              shopIds={developer.shopIds}
+                            />
+                          </TkText>
+                        </td>
+                        <td>
+                          {developer.agentAssistanceMode ===
+                          GQL.AffiliateAgentAssistanceMode.HumanOnly
+                            ? t("ecommerce.affiliateTeam.humanOnly")
+                            : t("ecommerce.affiliateTeam.aiAssisted")}
+                        </td>
+                        <td className="tk-v1-table-cell-numeric">
+                          {summary.creatorRelationshipCount}
+                        </td>
+                        <td className="tk-v1-table-cell-numeric">
+                          <ChannelCount
+                            total={summary.whatsappAccountCount}
+                            unhealthy={summary.unhealthyWhatsappAccountCount}
+                          />
+                        </td>
+                        <td className="tk-v1-table-cell-numeric">
+                          <ChannelCount
+                            total={summary.emailAccountCount}
+                            unhealthy={summary.unhealthyEmailAccountCount}
+                          />
+                        </td>
+                        <td className="tk-v1-table-cell-shrink">
+                          <TkBadge dot tone={accepting ? "success" : "neutral"}>
+                            {developer.archivedAt
+                              ? t("ecommerce.affiliateTeam.archivedStatus", {
+                                  defaultValue: "Archived",
+                                })
+                              : developer.acceptingCreators
+                                ? t("ecommerce.affiliateTeam.acceptingStatus", {
+                                    defaultValue: "Accepting",
+                                  })
+                                : t("ecommerce.affiliateTeam.pausedStatus", {
+                                    defaultValue: "Paused",
+                                  })}
+                          </TkBadge>
+                        </td>
+                        <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
+                          <ChevronRightIcon />
+                        </td>
+                      </TkInteractiveTableRow>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </TkTableFrame>
+            <TkPanelFooter>
+              <TkPagination
+                {...paginationLabels(t)}
+                summary={paginationSummary(t, {
+                  page: developerPage + 1,
+                  pageSize: DEVELOPER_PAGE_SIZE,
+                  shown: developerSummaries.length,
+                  total: developerTotalCount,
+                })}
+                page={developerPage + 1}
+                pageCount={developerTotalPages}
+                onPageChange={(page) => setDeveloperPage(page - 1)}
+                loading={developerLoading}
+              />
+            </TkPanelFooter>
+          </>
+        ) : (
+          <TkPanelBody>
+            {developerLoading ? (
+              <TkLoadingState label={t("common.loading")} />
+            ) : (
+              <TkEmptyState
+                icon={<UserPlusIcon />}
+                title={
+                  deferredDeveloperSearch
+                    ? t("ecommerce.affiliateTeam.noSearchResults", {
+                        defaultValue: "No matching business developers",
+                      })
+                    : t("ecommerce.affiliateTeam.emptyDevelopersTitle")
+                }
+                description={
+                  deferredDeveloperSearch
+                    ? t("ecommerce.affiliateTeam.noSearchResultsHint", {
+                        defaultValue: "Try a different name or clear the archived filter.",
+                      })
+                    : t("ecommerce.affiliateTeam.emptyDevelopersHint")
+                }
+                action={
+                  deferredDeveloperSearch ? undefined : (
+                    <TkButton
+                      variant="primary"
+                      leadingIcon={<UserPlusIcon />}
+                      type="button"
+                      onClick={beginCreateDeveloper}
+                    >
+                      {t("ecommerce.affiliateTeam.addDeveloper")}
+                    </TkButton>
+                  )
+                }
+              />
+            )}
+          </TkPanelBody>
+        )}
+      </TkPanel>
     </>
   );
 }

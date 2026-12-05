@@ -836,11 +836,7 @@ export const App = observer(function App() {
           onRequestClose={() => setFirstRunModalOpen(false)}
           onNavigate={navigate}
         />
-        <OnboardingAssistantDrawer
-          currentPath={currentPath}
-          suppressFloating={firstRunModalOpen}
-          onNavigate={navigate}
-        />
+        <OnboardingAssistantDrawer onNavigate={navigate} />
         <WhatsNewModal
           isOpen={showWhatsNew && !suppressOnboardingModals}
           onClose={() => setShowWhatsNew(false)}

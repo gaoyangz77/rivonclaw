@@ -1,7 +1,14 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { TkConfirmDialog as ConfirmDialog } from "../../components/design-system/index.js";
-import { TkPageFrame, TkPageHeader, TkPanel } from "../../components/design-system/index.js";
+import {
+  TkAlert,
+  TkEmptyState,
+  TkLoadingState,
+  TkPageFrame,
+  TkPageHeader,
+  TkPanel,
+} from "../../components/design-system/index.js";
 import { observer } from "mobx-react-lite";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useToast } from "../../components/Toast.js";
@@ -201,9 +208,7 @@ export const EcommercePage = observer(function EcommercePage() {
   if (authChecking) {
     return (
       <TkPageFrame>
-        <TkPanel className="section-card">
-          <p>{t("common.loading")}</p>
-        </TkPanel>
+        <TkLoadingState label={t("common.loading")} />
       </TkPageFrame>
     );
   }
@@ -211,9 +216,8 @@ export const EcommercePage = observer(function EcommercePage() {
   if (!user) {
     return (
       <TkPageFrame>
-        <TkPanel className="section-card">
-          <h2>{t("auth.loginRequired")}</h2>
-          <p>{t("auth.loginFromSidebar")}</p>
+        <TkPanel>
+          <TkEmptyState title={t("auth.loginRequired")} description={t("auth.loginFromSidebar")} />
         </TkPanel>
       </TkPageFrame>
     );
@@ -227,9 +231,7 @@ export const EcommercePage = observer(function EcommercePage() {
         data-tutorial-id="shops-header"
       />
 
-      {upgradePrompt && (
-        <div className="info-box info-box-blue">{t("ecommerce.upgradeRequired")}</div>
-      )}
+      {upgradePrompt && <TkAlert tone="info">{t("ecommerce.upgradeRequired")}</TkAlert>}
 
       {/* Shop Table */}
       <ShopTable

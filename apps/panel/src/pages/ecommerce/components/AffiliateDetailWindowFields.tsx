@@ -35,7 +35,7 @@ export function AffiliateDetailWindowFields({
   return (
     <>
       <TkChoiceSelect
-        className="affiliate-detail-field"
+        width="md"
         label={t("ecommerce.affiliateAnalytics.details.timeBasis")}
         value={basis}
         onChange={(next) => onBasisChange(next as AffiliateDetailTimeBasis)}
@@ -53,14 +53,14 @@ export function AffiliateDetailWindowFields({
       {basis === "REVIEW_ACTION" ? (
         <>
           <TkField
-            className="affiliate-detail-field affiliate-detail-field-wide"
+            width="md"
             type="datetime-local"
             label={t("ecommerce.affiliateAnalytics.details.reviewStartTime")}
             value={reviewRange.start}
             onChange={(event) => onReviewRangeChange({ ...reviewRange, start: event.target.value })}
           />
           <TkField
-            className="affiliate-detail-field affiliate-detail-field-wide"
+            width="md"
             type="datetime-local"
             label={t("ecommerce.affiliateAnalytics.details.reviewEndTime")}
             value={reviewRange.end}
@@ -70,7 +70,7 @@ export function AffiliateDetailWindowFields({
       ) : (
         <>
           <TkField
-            className="affiliate-detail-field"
+            width="sm"
             type="date"
             label={t("ecommerce.affiliateAnalytics.startDate")}
             value={dateRange.startDateGe}
@@ -79,7 +79,7 @@ export function AffiliateDetailWindowFields({
             }
           />
           <TkField
-            className="affiliate-detail-field"
+            width="sm"
             type="date"
             label={t("ecommerce.affiliateAnalytics.endDate")}
             value={formatInputEndDate(dateRange.endDateLt)}

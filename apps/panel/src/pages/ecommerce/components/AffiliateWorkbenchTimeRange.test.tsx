@@ -28,6 +28,14 @@ afterEach(() => {
   cleanup();
 });
 
+/** These controls sit behind the filter bar's "more filters" toggle; open it when closed. */
+function openMoreFilters() {
+  const toggle = screen.getByRole("button", {
+    name: new RegExp(`^${i18n.t("patternParts.filters.more")}`),
+  });
+  if (toggle.getAttribute("aria-expanded") !== "true") fireEvent.click(toggle);
+}
+
 describe("workbench time-range filter", () => {
   it.each(["SAMPLES", "MESSAGES"] as const)(
     "omits both bounds by default on %s, then sends a preset and restarts pagination",
@@ -50,7 +58,9 @@ describe("workbench time-range filter", () => {
         protected: null,
         sortOrder: "ASC",
         limit: 25,
-        ...(samples ? { statusFilter: "PENDING_REVIEW", sortBy: "REVIEW_DEADLINE" } : { channel: null }),
+        ...(samples
+          ? { statusFilter: "PENDING_REVIEW", sortBy: "REVIEW_DEADLINE" }
+          : { channel: null }),
       };
       const counts = samples
         ? { openCount: 0, expiringSoonCount: 0 }
@@ -105,6 +115,8 @@ describe("workbench time-range filter", () => {
       );
       const timeLabel = i18n.t("ecommerce.affiliateWorkspace.workbench.timeFilter");
       const selectPreset = (label: string) => {
+        // SAMPLES shows time in the filter row; MESSAGES keeps it under "more filters".
+        openMoreFilters();
         fireEvent.click(screen.getByRole("button", { name: timeLabel }));
         const popup = document.querySelector(".custom-select-dropdown")!;
         const option = Array.from(popup.querySelectorAll(".custom-select-option")).find(
@@ -116,6 +128,7 @@ describe("workbench time-range filter", () => {
       // The default selection must leave the request byte-identical to the one
       // sent before a time filter existed: neither bound present.
       await waitFor(() => expect(results[0]).toHaveBeenCalledOnce());
+      openMoreFilters();
       expect(
         screen.getByText(i18n.t("ecommerce.affiliateWorkspace.workbench.timeAll")),
       ).toBeTruthy();

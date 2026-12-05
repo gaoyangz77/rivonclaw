@@ -10,6 +10,7 @@ import {
   TkPrivate,
   TkSegmented,
   TkTableFrame,
+  TkText,
 } from "../../../../components/design-system/index.js";
 import { ChevronRightIcon, ShopIcon } from "../../../../components/icons.js";
 import { formatShopRegionLabel } from "../../../../lib/ecommerce-labels.js";
@@ -87,33 +88,34 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
       as="section"
       padding="none"
       clip
-      className="panel-card"
       data-tutorial-id="ads-coverage"
     >
       <TkPanelHeader
-        className="ads-panel-header"
-        title={t("adsManagement.shopCoverageTitle")}
+        title={
+          <>
+            {t("adsManagement.shopCoverageTitle")} <TkText tone="muted">{totalShops}</TkText>
+          </>
+        }
         description={t("adsManagement.shopCoverageSubtitle")}
         actions={
-          <div className="ads-section-tools" data-tutorial-id="ads-coverage-filters">
-            <TkSegmented
-              size="sm"
-              items={[
-                { id: "all", label: t("adsManagement.filters.all", { defaultValue: "All" }) },
-                {
-                  id: "partial",
-                  label: t("adsManagement.shopAdsStatus.partial", {
-                    defaultValue: "Partially covered",
-                  }),
-                },
-                { id: "needs_link", label: t("adsManagement.shopAdsStatus.needs_link") },
-                { id: "connected", label: t("adsManagement.shopAdsStatus.connected") },
-              ]}
-              value={coverageFilter}
-              onChange={(value) => setCoverageFilter(value as CoverageFilter)}
-              label={t("adsManagement.shopCoverageTitle")}
-            />
-          </div>
+          <TkSegmented
+            data-tutorial-id="ads-coverage-filters"
+            size="sm"
+            items={[
+              { id: "all", label: t("adsManagement.filters.all", { defaultValue: "All" }) },
+              {
+                id: "partial",
+                label: t("adsManagement.shopAdsStatus.partial", {
+                  defaultValue: "Partially covered",
+                }),
+              },
+              { id: "needs_link", label: t("adsManagement.shopAdsStatus.needs_link") },
+              { id: "connected", label: t("adsManagement.shopAdsStatus.connected") },
+            ]}
+            value={coverageFilter}
+            onChange={(value) => setCoverageFilter(value as CoverageFilter)}
+            label={t("adsManagement.shopCoverageTitle")}
+          />
         }
       />
 
@@ -130,7 +132,7 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
           />
         </TkPanelBody>
       ) : (
-        <TkTableFrame variant="embedded" className="table-scroll-wrap ads-coverage-table-wrap">
+        <TkTableFrame variant="embedded" className="ads-coverage-table-wrap">
           <table className="ads-advertiser-table ads-coverage-table">
             <thead>
               <tr>
@@ -158,7 +160,7 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
 
                 return (
                   <Fragment key={group.key}>
-                    <tr className="table-hover-row ads-coverage-group-row">
+                    <tr className="ads-coverage-group-row">
                       <td>
                         <button
                           type="button"
@@ -176,9 +178,9 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                             >
                               {group.collectionDisplayName}
                             </TkPrivate>
-                            <span className="td-muted">
+                            <TkText tone="muted" size="supporting" className="ads-coverage-count">
                               {group.shops.length} {t("ecommerce.shops", { defaultValue: "shops" })}
-                            </span>
+                            </TkText>
                           </span>
                         </button>
                       </td>
@@ -194,9 +196,9 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                               group.status === "partial" ? "Partially covered" : group.status,
                           })}
                         </TkBadge>
-                        <div className="td-muted">
+                        <TkText as="div" tone="muted" size="supporting">
                           {group.connectedCount}/{group.shops.length}
-                        </div>
+                        </TkText>
                       </td>
                       <td>{advertiserLabel}</td>
                       <td>
@@ -226,7 +228,7 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                               >
                                 {shopLabel.text}
                               </TkPrivate>
-                              <div className="td-muted td-code">{shop.platformShopId}</div>
+                              <TkText as="div" tone="muted" size="supporting">{shop.platformShopId}</TkText>
                             </td>
                             <td className="tk-v1-table-cell-shrink">{formatShopRegionLabel(shop.region, t)}</td>
                             <td className="tk-v1-table-cell-shrink">
@@ -253,9 +255,9 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                                             </TkBadge>
                                           ) : null}
                                         </div>
-                                        <div className="td-muted td-code">
+                                        <TkText as="div" tone="muted" size="supporting">
                                           {access.advertiserId}
-                                        </div>
+                                        </TkText>
                                       </div>
                                     );
                                   })}
@@ -271,18 +273,18 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                                     {currentGmvMaxAccount.advertiser?.advertiserName ||
                                       currentGmvMaxAccount.access.advertiserId}
                                   </div>
-                                  <div className="td-muted td-code">
+                                  <TkText as="div" tone="muted" size="supporting">
                                     {currentGmvMaxAccount.access.advertiserId}
-                                  </div>
+                                  </TkText>
                                 </>
                               ) : hasGmvMaxAvailableAccount ? (
                                 <>
                                   <TkBadge tone="warning">
                                     {t("adsManagement.gmvMaxAvailable")}
                                   </TkBadge>
-                                  <div className="td-muted">
+                                  <TkText as="div" tone="muted" size="supporting">
                                     {t("adsManagement.currentGmvMaxUnknown")}
-                                  </div>
+                                  </TkText>
                                 </>
                               ) : (
                                 "-"

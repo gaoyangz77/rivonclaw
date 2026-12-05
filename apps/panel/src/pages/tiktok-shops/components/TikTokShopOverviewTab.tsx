@@ -1,10 +1,17 @@
 import { useTranslation } from "react-i18next";
 import type { Shop } from "@rivonclaw/core/models";
 import { formatShopRegionLabel } from "../../../lib/ecommerce-labels.js";
-import { getAuthStatusBadgeClass } from "../tiktok-shops-utils.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
-import { TkButton, TkCluster, TkPrivate } from "../../../components/design-system/index.js";
+import {
+  TkBadge,
+  TkButton,
+  TkCluster,
+  TkFormStack,
+  TkKeyValueList,
+  TkTextArea,
+} from "../../../components/design-system/index.js";
 import { ShopAiStateBadge } from "../../../components/ecommerce/ShopAiStateBadge.js";
+import { getAuthStatusBadgeTone } from "../tiktok-shops-utils.js";
 
 interface TikTokShopOverviewTabProps {
   shop: Shop;
@@ -24,80 +31,84 @@ export function TikTokShopOverviewTab({
   const { t, i18n } = useTranslation();
 
   return (
-    <div className="shop-detail-section">
-      {/* Shop Info */}
-      <div className="shop-detail-grid">
-        <div className="shop-detail-field">
-          <span className="form-label-block">{t("tiktokShops.tableHeaders.name")}</span>
-          <TkPrivate>{shop.shopName}</TkPrivate>
-        </div>
-        <div className="shop-detail-field">
-          <span className="form-label-block">{t("tiktokShops.tableHeaders.region")}</span>
-          <span>{formatShopRegionLabel(shop.region, t)}</span>
-        </div>
-        <div className="shop-detail-field">
-          <span className="form-label-block">{t("tiktokShops.detail.platform")}</span>
-          <span>{shop.platform === "TIKTOK_SHOP" ? "TikTok Shop" : shop.platform}</span>
-        </div>
-        <div className="shop-detail-field">
-          <span className="form-label-block">{t("tiktokShops.tableHeaders.authStatus")}</span>
-          <span className={getAuthStatusBadgeClass(shop.authStatus)}>
-            {t(`tiktokShops.authStatus_${shop.authStatus}`)}
-          </span>
-        </div>
-      </div>
+    <TkFormStack>
+      <TkKeyValueList
+        items={[
+          {
+            id: "name",
+            label: t("tiktokShops.tableHeaders.name"),
+            value: shop.shopName,
+            sensitive: true,
+          },
+          {
+            id: "region",
+            label: t("tiktokShops.tableHeaders.region"),
+            value: formatShopRegionLabel(shop.region, t),
+          },
+          {
+            id: "platform",
+            label: t("tiktokShops.detail.platform"),
+            value: shop.platform === "TIKTOK_SHOP" ? "TikTok Shop" : shop.platform,
+          },
+          {
+            id: "auth",
+            label: t("tiktokShops.tableHeaders.authStatus"),
+            value: (
+              <TkBadge tone={getAuthStatusBadgeTone(shop.authStatus)}>
+                {t(`tiktokShops.authStatus_${shop.authStatus}`)}
+              </TkBadge>
+            ),
+          },
+          {
+            id: "access",
+            label: t("tiktokShops.detail.accessTokenExpiry"),
+            value: formatLocalizedDateTime(shop.accessTokenExpiresAt, i18n.language),
+          },
+          {
+            id: "refresh",
+            label: t("tiktokShops.detail.refreshTokenExpiry"),
+            value: formatLocalizedDateTime(shop.refreshTokenExpiresAt, i18n.language),
+          },
+          // AI state: read-only, changed on the rules pages
+          {
+            id: "cs",
+            label: t("ecommerce.shopAi.customerService"),
+            value: (
+              <ShopAiStateBadge
+                kind="customerService"
+                enabled={shop.services?.customerService?.enabled ?? false}
+              />
+            ),
+          },
+          {
+            id: "affiliate",
+            label: t("ecommerce.shopAi.affiliate"),
+            value: (
+              <ShopAiStateBadge
+                kind="affiliate"
+                enabled={shop.services?.affiliateService?.enabled ?? false}
+              />
+            ),
+          },
+        ]}
+      />
 
-      {/* Token Info */}
-      <div className="shop-detail-grid">
-        <div className="shop-detail-field">
-          <span className="form-label-block">{t("tiktokShops.detail.accessTokenExpiry")}</span>
-          <span>{formatLocalizedDateTime(shop.accessTokenExpiresAt, i18n.language)}</span>
-        </div>
-        <div className="shop-detail-field">
-          <span className="form-label-block">{t("tiktokShops.detail.refreshTokenExpiry")}</span>
-          <span>{formatLocalizedDateTime(shop.refreshTokenExpiresAt, i18n.language)}</span>
-        </div>
-      </div>
-
-      {/* AI state: read-only, changed on the rules pages */}
-      <div className="shop-detail-grid">
-        <div className="shop-detail-field">
-          <span className="form-label-block">{t("ecommerce.shopAi.customerService")}</span>
-          <ShopAiStateBadge
-            kind="customerService"
-            enabled={shop.services?.customerService?.enabled ?? false}
-          />
-        </div>
-        <div className="shop-detail-field">
-          <span className="form-label-block">{t("ecommerce.shopAi.affiliate")}</span>
-          <ShopAiStateBadge
-            kind="affiliate"
-            enabled={shop.services?.affiliateService?.enabled ?? false}
-          />
-        </div>
-      </div>
-
-      {/* Business Prompt */}
-      <div>
-        <label className="form-label-block">{t("tiktokShops.detail.businessPrompt")}</label>
-        <div className="form-hint">{t("tiktokShops.detail.businessPromptHint")}</div>
-        <textarea
-          className="input-full textarea-resize-vertical shop-prompt-textarea"
-          value={editBusinessPrompt}
-          onChange={(e) => onEditBusinessPrompt(e.target.value)}
-          rows={4}
-        />
-        <TkCluster justify="end">
-          <TkButton
-            variant="primary"
-            size="sm"
-            onClick={onSaveBusinessPrompt}
-            disabled={savingSettings}
-          >
-            {savingSettings ? t("common.loading") : t("common.save")}
-          </TkButton>
-        </TkCluster>
-      </div>
-    </div>
+      <TkTextArea
+        label={t("tiktokShops.detail.businessPrompt")}
+        hint={t("tiktokShops.detail.businessPromptHint")}
+        value={editBusinessPrompt}
+        onChange={(e) => onEditBusinessPrompt(e.target.value)}
+      />
+      <TkCluster justify="end">
+        <TkButton
+          variant="primary"
+          size="sm"
+          onClick={onSaveBusinessPrompt}
+          disabled={savingSettings}
+        >
+          {savingSettings ? t("common.loading") : t("common.save")}
+        </TkButton>
+      </TkCluster>
+    </TkFormStack>
   );
 }

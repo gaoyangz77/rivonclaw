@@ -1,7 +1,7 @@
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { TkButton } from "../../../../components/design-system/index.js";
+import { TkButton, TkText } from "../../../../components/design-system/index.js";
 import type { BadReviewRowNode } from "../../../../store/models/EcommerceBadReviewModel.js";
 
 const PREFIX = "ecommerce.badReview.actions";
@@ -20,7 +20,13 @@ export const BadReviewActions = observer(function BadReviewActions({
 }) {
   const { t } = useTranslation();
   const { id, shopId, orderId, hasBuyer, shopFollowUpMode, handlingStatus } = review;
-  if (!hasBuyer || !orderId) return <span className="bad-review-muted">{t(`${PREFIX}.noBuyer`)}</span>;
+  if (!hasBuyer || !orderId) {
+    return (
+      <TkText tone="muted" size="supporting">
+        {t(`${PREFIX}.noBuyer`)}
+      </TkText>
+    );
+  }
   const canStart =
     shopFollowUpMode === GQL.BadReviewFollowUpMode.Manual &&
     handlingStatus !== GQL.ProductReviewHandlingStatus.InProgress;

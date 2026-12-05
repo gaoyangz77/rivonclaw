@@ -1,47 +1,3 @@
-.affiliate-creator-add-form {
-  display: grid;
-  gap: var(--tk-v1-space-4);
-}
-
-.affiliate-creator-add-protect {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: var(--tk-v1-space-3);
-  cursor: pointer;
-}
-
-.affiliate-creator-add-protect input {
-  margin-top: var(--tk-v1-space-1);
-}
-
-.affiliate-creator-add-protect-copy {
-  display: grid;
-  gap: var(--tk-v1-space-1);
-  min-width: 0;
-}
-
-.affiliate-creator-add-protect-copy strong {
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-}
-
-.affiliate-creator-add-protect-copy small {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.affiliate-creator-add-failure {
-  display: grid;
-  gap: var(--tk-v1-space-1);
-}
-
-.affiliate-creator-add-protect-group {
-  display: grid;
-  gap: var(--tk-v1-space-2);
-}
-
 .affiliate-creator-add-tag-pills {
   display: flex;
   flex-wrap: wrap;
@@ -85,12 +41,6 @@
   max-height: 160px;
 }
 
-.affiliate-creator-add-tag-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--tk-v1-space-2);
-}
-
 .affiliate-creator-add-tag-option {
   padding: var(--tk-v1-space-1) var(--tk-v1-space-3);
   border: 1px solid var(--tk-v1-border-default);
@@ -115,10 +65,4 @@
 .affiliate-creator-add-tag-option:disabled {
   cursor: default;
   opacity: 0.5;
-}
-
-.affiliate-creator-add-tags-empty {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.5;
 }

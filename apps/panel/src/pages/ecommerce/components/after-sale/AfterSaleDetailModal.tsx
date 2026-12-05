@@ -1,7 +1,16 @@
-import type { ReactNode } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkModal, TkPrivate } from "../../../../components/design-system/index.js";
+import {
+  TkBadge,
+  TkKeyValueList,
+  TkModal,
+  TkModalBody,
+  TkModalHeader,
+  TkPrivate,
+  TkSection,
+  TkText,
+  type TkKeyValueItem,
+} from "../../../../components/design-system/index.js";
 import { ModuleIcon } from "../../../../components/icons.js";
 import { RemoteMediaImage } from "../../../../components/images/RemoteMediaImage.js";
 import { shopDisplayLabel } from "../../../../lib/shop-display.js";
@@ -28,74 +37,44 @@ import { AfterSaleOrderSection } from "./AfterSaleOrderSection.js";
 
 const PREFIX = "ecommerce.afterSale";
 
-/** Status, refund, deadline and the ids of the request: what the seller decides on, at a glance. */
-const AfterSaleDetailSummary = observer(function AfterSaleDetailSummary({
+/**
+ * The detail's header (record detail, README 6.19): the request kind as its name, then its status
+ * badges and the ids that copy themselves (the header draws the close button itself).
+ */
+const AfterSaleDetailHeader = observer(function AfterSaleDetailHeader({
   request,
 }: {
   request: AfterSaleRequestNode;
 }) {
-  const { t, i18n } = useTranslation();
-  const entityStore = useEntityStore();
-  const nowMs = useNow();
-  const alias = entityStore.shops.find((shop) => shop.id === request.shopId)?.alias ?? null;
-  const shop = shopDisplayLabel({ id: request.shopId, alias, shopName: request.shopName });
+  const { t } = useTranslation();
   return (
-    <header className="after-sale-summary">
-      <div className="after-sale-summary-badges">
-        <TkBadge tone={request.kind === "CANCELLATION" ? "neutral" : "info"}>
-          {afterSaleKindLabel(t, request.kind)}
-        </TkBadge>
-        <TkBadge tone="neutral">{afterSaleStatusLabel(t, request.status)}</TkBadge>
-        {request.isQuickRefund ? (
-          <TkBadge tone="accent">{t(`${PREFIX}.detail.quickRefund`)}</TkBadge>
-        ) : null}
-        {request.decisionAwaitingPlatform ? (
-          <TkBadge tone="accent">{t(`${PREFIX}.awaitingPlatform`)}</TkBadge>
-        ) : null}
-      </div>
-      <div className="after-sale-summary-main">
-        <div className="after-sale-summary-figure">
-          <span>{t(`${PREFIX}.detail.fields.refund`)}</span>
-          <strong>{formatOrderMoney(request.refundTotal, request.currency, i18n.language)}</strong>
-        </div>
-        {request.needsReview ? (
-          <div className="after-sale-summary-figure">
-            <span>{t(`${PREFIX}.columns.timeLeft`)}</span>
-            <strong>
-              <AfterSaleDeadline
-                sellerActionDeadline={request.sellerActionDeadline}
-                createTime={request.createTime}
-                nowMs={nowMs}
-              />
-            </strong>
-          </div>
-        ) : null}
-        <dl className="after-sale-summary-ids">
-          <div>
-            <dt>{t(`${PREFIX}.detail.fields.requestId`)}</dt>
-            <dd>
-              <AfterSaleCopyValue value={request.requestId} label={t(`${PREFIX}.copyRequestId`)} />
-            </dd>
-          </div>
-          <div>
-            <dt>{t(`${PREFIX}.detail.fields.order`)}</dt>
-            <dd>
-              {request.orderId ? (
-                <AfterSaleCopyValue value={request.orderId} label={t(`${PREFIX}.copyOrderId`)} />
-              ) : (
-                "-"
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt>{t(`${PREFIX}.detail.fields.shop`)}</dt>
-            <dd>
-              <TkPrivate sensitive={shop.sensitive}>{shop.text}</TkPrivate>
-            </dd>
-          </div>
-        </dl>
-      </div>
-    </header>
+    <TkModalHeader
+      title={t(`${PREFIX}.detail.title`, { kind: afterSaleKindLabel(t, request.kind) })}
+      meta={
+        <>
+          <TkBadge tone={request.kind === "CANCELLATION" ? "neutral" : "info"}>
+            {afterSaleKindLabel(t, request.kind)}
+          </TkBadge>
+          <TkBadge tone="neutral">{afterSaleStatusLabel(t, request.status)}</TkBadge>
+          {request.isQuickRefund ? (
+            <TkBadge tone="accent">{t(`${PREFIX}.detail.quickRefund`)}</TkBadge>
+          ) : null}
+          {request.decisionAwaitingPlatform ? (
+            <TkBadge tone="accent">{t(`${PREFIX}.awaitingPlatform`)}</TkBadge>
+          ) : null}
+          <span>
+            {t(`${PREFIX}.detail.fields.requestId`)}
+            <AfterSaleCopyValue value={request.requestId} label={t(`${PREFIX}.copyRequestId`)} />
+          </span>
+          {request.orderId ? (
+            <span>
+              {t(`${PREFIX}.detail.fields.order`)}
+              <AfterSaleCopyValue value={request.orderId} label={t(`${PREFIX}.copyOrderId`)} />
+            </span>
+          ) : null}
+        </>
+      }
+    />
   );
 });
 
@@ -108,8 +87,7 @@ const AfterSaleDetailLines = observer(function AfterSaleDetailLines({
   const { t, i18n } = useTranslation();
   if (request.lines.length === 0) return null;
   return (
-    <section>
-      <h3>{t(`${PREFIX}.detail.linesSection`)}</h3>
+    <TkSection title={t(`${PREFIX}.detail.linesSection`)}>
       <ul className="after-sale-lines">
         {request.lines.map((line) => {
           const name = line.productName ?? line.skuName ?? null;
@@ -154,7 +132,7 @@ const AfterSaleDetailLines = observer(function AfterSaleDetailLines({
           );
         })}
       </ul>
-    </section>
+    </TkSection>
   );
 });
 
@@ -163,74 +141,113 @@ const AfterSaleDetailBody = observer(function AfterSaleDetailBody({
 }: {
   request: AfterSaleRequestNode;
 }) {
-  const { t } = useTranslation();
-  const facts: Array<[string, ReactNode]> = [
-    [t(`${PREFIX}.detail.fields.reason`), request.reasonText ?? request.reason ?? "-"],
-    [
-      t(`${PREFIX}.detail.fields.requestType`),
-      request.requestType ? humanizePlatformValue(request.requestType) : "-",
-    ],
-    [
-      t(`${PREFIX}.detail.fields.role`),
-      request.role ? platformValueLabel(t, "recordRole", request.role) : "-",
-    ],
-    [t(`${PREFIX}.detail.fields.action`), afterSaleSellerActionLabel(t, request.sellerNextAction)],
-    [
-      t(`${PREFIX}.detail.fields.deadline`),
-      request.sellerActionDeadline
+  const { t, i18n } = useTranslation();
+  const entityStore = useEntityStore();
+  const nowMs = useNow();
+  const alias = entityStore.shops.find((shop) => shop.id === request.shopId)?.alias ?? null;
+  const shop = shopDisplayLabel({ id: request.shopId, alias, shopName: request.shopName });
+  // What the seller decides on comes first: the refund, the time left and the shop.
+  const facts: TkKeyValueItem[] = [
+    {
+      id: "refund",
+      label: t(`${PREFIX}.detail.fields.refund`),
+      value: formatOrderMoney(request.refundTotal, request.currency, i18n.language),
+    },
+    ...(request.needsReview
+      ? [
+          {
+            id: "timeLeft",
+            label: t(`${PREFIX}.columns.timeLeft`),
+            value: (
+              <AfterSaleDeadline
+                sellerActionDeadline={request.sellerActionDeadline}
+                createTime={request.createTime}
+                nowMs={nowMs}
+              />
+            ),
+          },
+        ]
+      : []),
+    {
+      id: "shop",
+      label: t(`${PREFIX}.detail.fields.shop`),
+      value: shop.text,
+      sensitive: shop.sensitive,
+    },
+    {
+      id: "reason",
+      label: t(`${PREFIX}.detail.fields.reason`),
+      value: request.reasonText ?? request.reason ?? "-",
+    },
+    {
+      id: "requestType",
+      label: t(`${PREFIX}.detail.fields.requestType`),
+      value: request.requestType ? humanizePlatformValue(request.requestType) : "-",
+    },
+    {
+      id: "role",
+      label: t(`${PREFIX}.detail.fields.role`),
+      value: request.role ? platformValueLabel(t, "recordRole", request.role) : "-",
+    },
+    {
+      id: "action",
+      label: t(`${PREFIX}.detail.fields.action`),
+      value: afterSaleSellerActionLabel(t, request.sellerNextAction),
+    },
+    {
+      id: "deadline",
+      label: t(`${PREFIX}.detail.fields.deadline`),
+      value: request.sellerActionDeadline
         ? formatCompactDateTime(request.sellerActionDeadline)
         : t(`${PREFIX}.timeLeft.noDeadline`),
-    ],
-    [t(`${PREFIX}.detail.fields.created`), formatCompactDateTime(request.createTime)],
-    [t(`${PREFIX}.detail.fields.updated`), formatCompactDateTime(request.updateTime)],
+    },
+    {
+      id: "created",
+      label: t(`${PREFIX}.detail.fields.created`),
+      value: formatCompactDateTime(request.createTime),
+    },
+    {
+      id: "updated",
+      label: t(`${PREFIX}.detail.fields.updated`),
+      value: formatCompactDateTime(request.updateTime),
+    },
   ];
   if (request.sellerDecision) {
-    facts.push([
-      t(`${PREFIX}.detail.fields.sellerDecision`),
-      <>
-        {afterSaleSellerDecisionLabel(t, request.sellerDecision)}
-        {request.sellerDecidedAt ? ` · ${formatCompactDateTime(request.sellerDecidedAt)}` : null}
-      </>,
-    ]);
+    facts.push({
+      id: "sellerDecision",
+      label: t(`${PREFIX}.detail.fields.sellerDecision`),
+      value: (
+        <>
+          {afterSaleSellerDecisionLabel(t, request.sellerDecision)}
+          {request.sellerDecidedAt ? ` · ${formatCompactDateTime(request.sellerDecidedAt)}` : null}
+        </>
+      ),
+    });
   }
 
   return (
-    <div className="after-sale-detail">
-      <div className="after-sale-detail-scroll">
-        <AfterSaleDetailSummary request={request} />
-        <div className="after-sale-detail-grid">
-          <div className="after-sale-detail-main">
-            <AfterSaleDetailLines request={request} />
-            <section>
-              <h3>{t(`${PREFIX}.detail.requestSection`)}</h3>
-              <dl className="after-sale-facts">
-                {facts.map(([label, value]) => (
-                  <div key={label} className="after-sale-fact">
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-            <section>
-              <h3>{t(`${PREFIX}.detail.historySection`)}</h3>
-              {request.kind === "CANCELLATION" ? (
-                <p className="after-sale-muted">{t(`${PREFIX}.history.cancellationNone`)}</p>
-              ) : (
-                <AfterSaleHistory />
-              )}
-            </section>
-          </div>
-          <aside className="after-sale-detail-aside">
-            <AfterSaleOrderSection />
-          </aside>
+    <TkModalBody scroll>
+      <div className="after-sale-detail-grid">
+        <div className="after-sale-detail-column">
+          <TkSection title={t(`${PREFIX}.detail.requestSection`)}>
+            <TkKeyValueList items={facts} labelWidth="sm" />
+          </TkSection>
+          <AfterSaleDetailLines request={request} />
+          <TkSection title={t(`${PREFIX}.detail.historySection`)}>
+            {request.kind === "CANCELLATION" ? (
+              <TkText as="p" tone="muted">
+                {t(`${PREFIX}.history.cancellationNone`)}
+              </TkText>
+            ) : (
+              <AfterSaleHistory />
+            )}
+          </TkSection>
+        </div>
+        <div className="after-sale-detail-column">
+          <AfterSaleOrderSection />
         </div>
       </div>
-      {/* The action area stays pinned under the scrolling preview; a rejection expands in it. */}
-      <footer className="after-sale-action-bar">
-        <AfterSaleDecisionPanel request={request} />
-      </footer>
-    </div>
+    </TkModalBody>
   );
 });
 
@@ -248,9 +265,16 @@ export const AfterSaleDetailModal = observer(function AfterSaleDetailModal() {
       closeLabel={t("common.close")}
       size="2xl"
       padding="none"
-      className="after-sale-detail-modal"
+      hideHeader
     >
-      {request ? <AfterSaleDetailBody request={request} /> : null}
+      {request ? (
+        <>
+          <AfterSaleDetailHeader request={request} />
+          <AfterSaleDetailBody request={request} />
+          {/* The decision stays under the scrolling preview; a rejection opens its form there. */}
+          <AfterSaleDecisionPanel request={request} />
+        </>
+      ) : null}
     </TkModal>
   );
 });

@@ -2,12 +2,24 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import {
+  TkBadge,
   TkButton,
-  TkCluster,
+  TkCheckbox,
   TkConfirmDialog as ConfirmDialog,
+  TkEmptyState,
   TkField,
-  TkText,
+  TkFormGroup,
+  TkFormStack,
+  TkItemList,
+  TkModal,
+  TkModalBody,
+  TkModalFooter,
+  TkModalHeader,
+  TkPanel,
+  TkPanelBody,
+  TkPanelHeader,
 } from "../../../components/design-system/index.js";
+import { AccountListRow } from "./AccountChipList.js";
 import { useRoleDisplayName } from "../hooks/useRoleDisplayName.js";
 import type { AccountRole } from "../hooks/useSubAccounts.js";
 import { usePlanFeature } from "../../../components/billing/usePlanAccess.js";
@@ -23,7 +35,7 @@ interface AccountRolesPanelProps {
 }
 
 /**
- * Compact role editor, so the owner can adjust what each sub-account sees.
+ * The roles panel and its form dialog, so the owner can adjust what each sub-account sees.
  *
  * The built-in Business Developer role is shown but never edited: its sections
  * are fixed, and it is handed out only by creating a business developer's
@@ -41,7 +53,7 @@ export function AccountRolesPanel({
   // Writing and deleting roles is the team-permissions feature of the plan (ADR-136 §4).
   const teamPermissions = usePlanFeature(GQL.PlanFeature.TeamPermissions);
   const rolesLocked = teamPermissions.state === "missing";
-  // "new" = the create form; a role id = that role's inline editor.
+  // "new" = the create dialog; a role id = that role's edit dialog.
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [draftName, setDraftName] = useState("");
   const [draftScopes, setDraftScopes] = useState<GQL.PermissionScope[]>([]);
@@ -102,121 +114,117 @@ export function AccountRolesPanel({
     ? (roles.find((role) => role.id === confirmDeleteRoleId) ?? null)
     : null;
 
-  /** The create form, or the editor of a custom role (built-in roles are never edited). */
-  function renderEditor() {
-    return (
-      <div className="acct-item acct-role-editor">
-        <TkField
-          width="md"
-          label={t("subAccounts.roleNameLabel")}
-          value={draftName}
-          onChange={(e) => setDraftName(e.target.value)}
-          placeholder={t("subAccounts.roleNamePlaceholder")}
-        />
-        <div>
-          <label className="form-label-block">{t("subAccounts.roleScopesLabel")}</label>
-          <div className="form-hint">{t("subAccounts.roleScopesHint")}</div>
-          <div className="acct-role-scope-grid">
-            {GRANTABLE_ROLE_SCOPES.map((scope) => (
-              <label key={scope} className="form-checkbox-row">
-                <input
-                  type="checkbox"
-                  checked={draftScopes.includes(scope)}
-                  onChange={() => toggleDraftScope(scope)}
-                />
-                <span className="form-checkbox-label">{t(`subAccounts.scope.${scope}`)}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-        <TkCluster justify="end">
-          <TkButton size="sm" onClick={closeEditor}>
-            {t("common.cancel")}
-          </TkButton>
-          <TkButton
-            variant="primary"
-            size="sm"
-            onClick={handleSave}
-            disabled={!draftName.trim() || savingRole}
-          >
-            {savingRole ? t("common.loading") : t("common.save")}
-          </TkButton>
-        </TkCluster>
-      </div>
-    );
-  }
+  const editorOpen = editingKey !== null;
 
   return (
-    <div className="acct-role-panel" data-tutorial-id="account-roles">
-      <div className="acct-role-panel-header">
-        <div>
-          <h4>{t("subAccounts.rolesTitle")}</h4>
-          <TkText as="p" tone="muted" size="supporting">
-            {t("subAccounts.rolesDescription")}
-          </TkText>
-        </div>
-        <div className="td-actions">
-          <TkButton size="sm" onClick={openCreate} disabled={editingKey === "new" || rolesLocked}>
-            {t("subAccounts.createRole")}
-          </TkButton>
-        </div>
-      </div>
-
+    <>
       <PlanFeatureNotice feature={GQL.PlanFeature.TeamPermissions} />
-
-      {editingKey === "new" && renderEditor()}
-
-      {roles.length === 0 && editingKey !== "new" ? (
-        <div className="empty-cell">{t("subAccounts.noRoles")}</div>
-      ) : (
-        <div className="acct-item-list">
-          {roles.map((role) =>
-            editingKey === role.id ? (
-              <div key={role.id}>{renderEditor()}</div>
-            ) : (
-              <div key={role.id} className="acct-item">
-                <div className="acct-item-title-row">
-                  <span className="acct-item-name">{ofRole(role)}</span>
-                  {role.isSystem && (
-                    <span className="badge badge-muted">{t("subAccounts.systemRole")}</span>
-                  )}
-                  {!role.isSystem && (
-                    <div className="acct-item-actions">
-                      <TkButton size="sm" onClick={() => openEdit(role)} disabled={rolesLocked}>
-                        {t("common.edit")}
-                      </TkButton>
-                      <TkButton
-                        variant="danger"
-                        size="sm"
-                        onClick={() => setConfirmDeleteRoleId(role.id)}
-                        disabled={role.memberCount > 0 || deletingRole || rolesLocked}
-                        title={roleLockedHint(role) ?? undefined}
-                      >
-                        {t("common.delete")}
-                      </TkButton>
-                    </div>
-                  )}
-                </div>
-                <div className="acct-item-meta">
-                  <span>{t("subAccounts.roleMemberCount", { count: role.memberCount })}</span>
-                </div>
-                {roleLockedHint(role) && <div className="form-hint">{roleLockedHint(role)}</div>}
-                <div className="acct-tool-chips">
-                  {role.scopes.length === 0 ? (
-                    <span className="acct-tool-chip">{t("subAccounts.noScopes")}</span>
-                  ) : (
-                    role.scopes.map((scope) => (
-                      <span key={scope} className="acct-tool-chip">
-                        {t(`subAccounts.scope.${scope}`)}
-                      </span>
-                    ))
-                  )}
-                </div>
-              </div>
-            ),
+      <TkPanel as="section" padding="none" clip data-tutorial-id="account-roles">
+        <TkPanelHeader
+          title={t("subAccounts.rolesTitle")}
+          description={t("subAccounts.rolesDescription")}
+          actions={
+            <TkButton onClick={openCreate} disabled={rolesLocked}>
+              {t("subAccounts.createRole")}
+            </TkButton>
+          }
+        />
+        <TkPanelBody>
+          {roles.length === 0 ? (
+            <TkEmptyState title={t("subAccounts.noRoles")} />
+          ) : (
+            <TkItemList divided>
+              {roles.map((role) => (
+                <AccountListRow
+                  key={role.id}
+                  name={ofRole(role)}
+                  badges={role.isSystem ? <TkBadge>{t("subAccounts.systemRole")}</TkBadge> : null}
+                  meta={[t("subAccounts.roleMemberCount", { count: role.memberCount })]}
+                  hint={roleLockedHint(role)}
+                  chips={
+                    role.scopes.length === 0
+                      ? [{ key: "none", label: t("subAccounts.noScopes") }]
+                      : role.scopes.map((scope) => ({
+                          key: scope,
+                          label: t(`subAccounts.scope.${scope}`),
+                        }))
+                  }
+                  actions={
+                    role.isSystem ? null : (
+                      <>
+                        <TkButton size="sm" onClick={() => openEdit(role)} disabled={rolesLocked}>
+                          {t("common.edit")}
+                        </TkButton>
+                        <TkButton
+                          variant="danger"
+                          size="sm"
+                          onClick={() => setConfirmDeleteRoleId(role.id)}
+                          disabled={role.memberCount > 0 || deletingRole || rolesLocked}
+                          title={roleLockedHint(role) ?? undefined}
+                        >
+                          {t("common.delete")}
+                        </TkButton>
+                      </>
+                    )
+                  }
+                />
+              ))}
+            </TkItemList>
           )}
-        </div>
-      )}
+        </TkPanelBody>
+      </TkPanel>
+
+      <TkModal
+        isOpen={editorOpen}
+        onClose={closeEditor}
+        title={editingKey === "new" ? t("subAccounts.createRole") : t("subAccounts.editRole")}
+        hideHeader
+        padding="none"
+        size="lg"
+      >
+        <TkModalHeader
+          title={editingKey === "new" ? t("subAccounts.createRole") : t("subAccounts.editRole")}
+        />
+        <TkModalBody scroll>
+          <TkFormStack>
+            <TkField
+              width="md"
+              label={t("subAccounts.roleNameLabel")}
+              value={draftName}
+              onChange={(e) => setDraftName(e.target.value)}
+              placeholder={t("subAccounts.roleNamePlaceholder")}
+            />
+            <TkFormGroup
+              title={t("subAccounts.roleScopesLabel")}
+              description={t("subAccounts.roleScopesHint")}
+            >
+              <div className="acct-role-scope-grid">
+                {GRANTABLE_ROLE_SCOPES.map((scope) => (
+                  <TkCheckbox
+                    key={scope}
+                    label={t(`subAccounts.scope.${scope}`)}
+                    checked={draftScopes.includes(scope)}
+                    onChange={() => toggleDraftScope(scope)}
+                  />
+                ))}
+              </div>
+            </TkFormGroup>
+          </TkFormStack>
+        </TkModalBody>
+        <TkModalFooter
+          cancel={<TkButton onClick={closeEditor}>{t("common.cancel")}</TkButton>}
+          primary={
+            <TkButton
+              variant="primary"
+              onClick={handleSave}
+              disabled={!draftName.trim()}
+              loading={savingRole}
+            >
+              {t("common.save")}
+            </TkButton>
+          }
+        />
+      </TkModal>
 
       <ConfirmDialog
         isOpen={confirmDeleteRole !== null}
@@ -233,6 +241,6 @@ export function AccountRolesPanel({
         }}
         onCancel={() => setConfirmDeleteRoleId(null)}
       />
-    </div>
+    </>
   );
 }

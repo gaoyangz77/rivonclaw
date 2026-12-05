@@ -2,7 +2,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { TkConfirmDialog, TkSelect } from "../../../components/design-system/index.js";
-import { useBackendChannelsController, useBackendChannelsStore } from "../BackendChannelsProvider.js";
+import {
+  useBackendChannelsController,
+  useBackendChannelsStore,
+} from "../BackendChannelsProvider.js";
 
 const UNASSIGNED = "";
 
@@ -29,10 +32,13 @@ export const AssigneeControl = observer(function AssigneeControl({ peer }: { pee
   const [busy, setBusy] = useState(false);
 
   const options = [
-    ...(store.viewer ? [{ id: store.viewer.userId, label: t("backendChannels.assign.mainAccount") }] : []),
+    ...(store.viewer
+      ? [{ id: store.viewer.userId, label: t("backendChannels.assign.mainAccount") }]
+      : []),
     ...store.assignees.map((member) => ({ id: member.id, label: member.name || member.email })),
   ];
-  const labelOf = (userId: string) => options.find((option) => option.id === userId)?.label ?? userId;
+  const labelOf = (userId: string) =>
+    options.find((option) => option.id === userId)?.label ?? userId;
   const current = peer.assignedUserId ?? UNASSIGNED;
 
   const assigneeLabel = pending && pending !== UNASSIGNED ? labelOf(pending) : "";

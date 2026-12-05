@@ -2,14 +2,6 @@
 
 /* Section Labels */
 
-.drawer-section-label {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--tk-v1-fg-muted);
-  margin-bottom: 6px;
-}
-
 /* Collapse gap between label and its following card —
    the label is visually grouped with the card below it, not the section above */
 .drawer-section-label + .shop-info-card,
@@ -35,64 +27,6 @@
   color: var(--tk-v1-fg-muted);
   font-size: 13px;
   line-height: var(--tk-v1-line-body);
-}
-
-.shop-info-card-actions {
-  display: flex;
-  justify-content: flex-end;
-  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
-  border-top: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-subtle);
-}
-
-.select-strikethrough .custom-select-label {
-  text-decoration: line-through;
-  color: var(--tk-v1-fg-muted);
-}
-
-/* A key-value row: the label takes a fixed column and the value starts right
-   beside it, so the two stay together however wide the drawer is. */
-.shop-info-row {
-  display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr);
-  align-items: center;
-  justify-items: start;
-  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
-  gap: var(--tk-v1-space-3);
-  transition: background-color var(--tk-v1-fast);
-}
-
-.shop-info-row:hover {
-  background: var(--tk-v1-bg-subtle);
-}
-
-.shop-info-row + .shop-info-row {
-  border-top: 1px solid var(--tk-v1-border-subtle);
-}
-
-.shop-info-label {
-  font-size: 13px;
-  color: var(--tk-v1-fg-secondary);
-  flex-shrink: 0;
-}
-
-.shop-info-value {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--tk-v1-fg-default);
-  font-variant-numeric: tabular-nums;
-  min-width: 0;
-  word-break: break-word;
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.shop-info-value-danger {
-  color: var(--tk-v1-danger);
-  font-weight: 600;
 }
 
 .cs-billing-access-card {
@@ -333,20 +267,4 @@
 .shop-toggle-card > .toggle-switch {
   margin-top: 2px;
   flex-shrink: 0;
-}
-
-.shop-unpaid-reachout-copy .form-hint {
-  margin-top: 0;
-}
-
-.shop-unpaid-reachout-delay .form-label-block {
-  margin-bottom: 0;
-  color: var(--tk-v1-fg-default);
-  font-size: 14px;
-}
-
-.shop-unpaid-reachout-template .form-label-block {
-  margin-bottom: 0;
-  color: var(--tk-v1-fg-default);
-  font-size: 14px;
 }

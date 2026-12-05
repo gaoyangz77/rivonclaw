@@ -3,7 +3,6 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import QRCode from "qrcode";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { Select } from "../../../components/inputs/Select.js";
 import { LoadingSpinner } from "../../../components/LoadingSpinner.js";
 import { useToast } from "../../../components/Toast.js";
 import { RefreshIcon } from "../../../components/icons.js";
@@ -19,7 +18,20 @@ import {
   WHATSAPP_PROXIES_QUERY,
 } from "../../../api/shops-queries.js";
 import { AffiliateWhatsAppProxyPanel, proxyDisplayLabel } from "./AffiliateWhatsAppProxyPanel.js";
-import { TkButton } from "../../../components/design-system/index.js";
+import {
+  TkAlert,
+  TkBadge,
+  TkButton,
+  TkChoiceSelect,
+  TkCluster,
+  TkEmptyState,
+  TkFormStack,
+  TkPanel,
+  TkPanelHeader,
+  TkTableFrame,
+  TkText,
+  type TkBadgeTone,
+} from "../../../components/design-system/index.js";
 
 type WhatsAppAccount = GQL.WhatsAppAccountBinding;
 type WhatsAppProxy = GQL.WhatsAppProxy;
@@ -399,11 +411,7 @@ export function AffiliateWhatsAppAccountPanel({
   }
 
   if (view === "PROXIES") {
-    return (
-      <div className="affiliate-whatsapp-panel">
-        <AffiliateWhatsAppProxyPanel onBack={() => setView("CONNECT")} />
-      </div>
-    );
+    return <AffiliateWhatsAppProxyPanel onBack={() => setView("CONNECT")} />;
   }
 
   const scanBindingId =
@@ -419,122 +427,110 @@ export function AffiliateWhatsAppAccountPanel({
     pairingCode.length <= MAX_PAIRING_CODE_LENGTH;
 
   return (
-    <div
-      className={`affiliate-whatsapp-panel ${stage === "SCANNING" ? "affiliate-whatsapp-scan-panel" : ""}`}
+    <TkFormStack
+      className={
+        stage === "SCANNING" ? "affiliate-whatsapp-panel affiliate-whatsapp-scan-panel" : undefined
+      }
     >
       {showAccountList && stage === "IDLE" && (
-        <div className="affiliate-whatsapp-head">
-          <div>
-            <strong>
-              {t("ecommerce.affiliateWorkspace.whatsapp.title", {
-                defaultValue: "WhatsApp outreach accounts",
-              })}
-            </strong>
-            <span>
-              {t("ecommerce.affiliateWorkspace.whatsapp.subtitle", {
-                defaultValue:
-                  "Seller-level linked-device accounts used for affiliate creator outreach.",
-              })}
-            </span>
-          </div>
-          <TkButton
-            type="button"
-            variant="secondary"
-            size="sm"
-            leadingIcon={<RefreshIcon size={15} />}
-            onClick={() => {
-              void Promise.all([refetchAccounts(), refetchConnectorStatus()]);
-            }}
-            disabled={accountsLoading || connectorLoading}
-            title={t("common.refresh", { defaultValue: "Refresh" })}
-          >
-            <span>
-              {accountsLoading || connectorLoading
-                ? t("common.loading")
-                : t("common.refresh", { defaultValue: "Refresh" })}
-            </span>
-          </TkButton>
-        </div>
+        <TkPanel padding="none" clip>
+          <TkPanelHeader
+            title={t("ecommerce.affiliateWorkspace.whatsapp.title", {
+              defaultValue: "WhatsApp outreach accounts",
+            })}
+            description={t("ecommerce.affiliateWorkspace.whatsapp.subtitle", {
+              defaultValue:
+                "Seller-level linked-device accounts used for affiliate creator outreach.",
+            })}
+            actions={
+              <TkButton
+                type="button"
+                variant="secondary"
+                size="sm"
+                leadingIcon={<RefreshIcon size={15} />}
+                onClick={() => {
+                  void Promise.all([refetchAccounts(), refetchConnectorStatus()]);
+                }}
+                disabled={accountsLoading || connectorLoading}
+                title={t("common.refresh", { defaultValue: "Refresh" })}
+              >
+                {accountsLoading || connectorLoading
+                  ? t("common.loading")
+                  : t("common.refresh", { defaultValue: "Refresh" })}
+              </TkButton>
+            }
+          />
+        </TkPanel>
       )}
 
       {connectorStatus && !connectorStatus.ready && (
-        <div className="affiliate-whatsapp-connector affiliate-whatsapp-connector-warning">
-          <div>
-            <strong>
-              {t("ecommerce.affiliateWorkspace.whatsapp.connectorStatus", {
-                defaultValue: "Connector status",
-              })}
-            </strong>
-            <span>{connectorStatusText(t, connectorStatus)}</span>
-          </div>
-        </div>
+        <TkAlert
+          tone="warning"
+          title={t("ecommerce.affiliateWorkspace.whatsapp.connectorStatus", {
+            defaultValue: "Connector status",
+          })}
+        >
+          {connectorStatusText(t, connectorStatus)}
+        </TkAlert>
       )}
 
       {stage === "IDLE" && (
-        <>
-          <div className="affiliate-whatsapp-intro">
+        <TkFormStack>
+          <div>
             <strong>
               {t("ecommerce.affiliateWorkspace.whatsapp.connectIntroTitle", {
                 defaultValue: "Connect a WhatsApp account",
               })}
             </strong>
-            <span>
+            <br />
+            <TkText tone="muted" as="span">
               {t("ecommerce.affiliateWorkspace.whatsapp.connectIntroHint", {
                 defaultValue:
                   "Scan a QR code with the seller phone. The account is assigned to this BD automatically.",
               })}
-            </span>
+            </TkText>
           </div>
-
-          <div className="affiliate-whatsapp-connect">
-            <div className="affiliate-whatsapp-connect-row">
-              <label>
-                <span>
-                  {t("ecommerce.affiliateWorkspace.whatsapp.proxyLabel", {
-                    defaultValue: "Proxy for new account",
+          <div className="tk-v1-form-action-row">
+            <TkChoiceSelect
+              label={t("ecommerce.affiliateWorkspace.whatsapp.proxyLabel", {
+                defaultValue: "Proxy for new account",
+              })}
+              hint={t("ecommerce.affiliateWorkspace.whatsapp.proxyOptional", {
+                defaultValue: "A proxy is optional. Leave it empty to connect without one.",
+              })}
+              value={effectiveProxyId}
+              onChange={setSelectedProxyId}
+              options={proxyOptions}
+              disabled={onboardingDisabled}
+              width="lg"
+            />
+            <TkButton
+              type="button"
+              variant="primary"
+              onClick={handleConnectNew}
+              disabled={onboardingDisabled}
+              title={onboardingDisabled ? onboardingDisabledReason : undefined}
+            >
+              {startingQr || creatingBinding
+                ? t("common.loading")
+                : t("ecommerce.affiliateWorkspace.whatsapp.connect", {
+                    defaultValue: "Connect WhatsApp",
                   })}
-                </span>
-                <Select
-                  value={effectiveProxyId}
-                  onChange={setSelectedProxyId}
-                  options={proxyOptions}
-                  className="input-full"
-                  disabled={onboardingDisabled}
-                />
-              </label>
-              <TkButton
-                type="button"
-                variant="primary"
-                onClick={handleConnectNew}
-                disabled={onboardingDisabled}
-                title={onboardingDisabled ? onboardingDisabledReason : undefined}
-              >
-                {startingQr || creatingBinding
-                  ? t("common.loading")
-                  : t("ecommerce.affiliateWorkspace.whatsapp.connect", {
-                      defaultValue: "Connect WhatsApp",
-                    })}
-              </TkButton>
-            </div>
-            <div className="affiliate-whatsapp-connect-footnote">
-              <small className="form-hint">
-                {t("ecommerce.affiliateWorkspace.whatsapp.proxyOptional", {
-                  defaultValue: "A proxy is optional. Leave it empty to connect without one.",
-                })}
-              </small>
-              <TkButton
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => setView("PROXIES")}
-              >
-                {t("ecommerce.affiliateWorkspace.whatsapp.manageProxies", {
-                  defaultValue: "Manage proxy pool",
-                })}
-              </TkButton>
-            </div>
+            </TkButton>
           </div>
-        </>
+          <div>
+            <TkButton
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => setView("PROXIES")}
+            >
+              {t("ecommerce.affiliateWorkspace.whatsapp.manageProxies", {
+                defaultValue: "Manage proxy pool",
+              })}
+            </TkButton>
+          </div>
+        </TkFormStack>
       )}
 
       {stage === "SCANNING" && (
@@ -709,70 +705,108 @@ export function AffiliateWhatsAppAccountPanel({
         </div>
       )}
 
-      {showAccountList && view === "CONNECT" && stage === "IDLE" && (
-        <div className="affiliate-whatsapp-list">
-          {visibleAccounts.length === 0 &&
-            (accountsLoading ? (
-              <LoadingSpinner variant="inline" />
-            ) : (
-              <div className="affiliate-policy-option-empty">
-                {t("ecommerce.affiliateWorkspace.whatsapp.empty", {
-                  defaultValue: "No WhatsApp account connected yet.",
-                })}
-              </div>
-            ))}
-          {visibleAccounts.map((account) => (
-            <div className="affiliate-whatsapp-account" key={account.id}>
-              <div className="affiliate-whatsapp-account-main">
-                <span
-                  className={`affiliate-whatsapp-status affiliate-whatsapp-status-${account.status.toLowerCase()}`}
-                >
-                  {whatsAppStatusLabel(t, account.status)}
-                </span>
-                <strong>
-                  {account.displayName || account.phoneNumber || account.evolutionInstanceName}
-                </strong>
-                <small>{account.phoneNumber || account.evolutionInstanceName}</small>
-                {account.lastError && <em>{account.lastError}</em>}
-              </div>
-              <div className="affiliate-whatsapp-account-actions">
-                <TkButton
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => handleStartQr(account.id)}
-                  disabled={onboardingDisabled}
-                  title={onboardingDisabled ? onboardingDisabledReason : undefined}
-                >
-                  {t("ecommerce.affiliateWorkspace.whatsapp.qr", { defaultValue: "QR" })}
-                </TkButton>
-                <TkButton
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => handleRefresh(account.id)}
-                  disabled={busy}
-                >
-                  {t("common.refresh", { defaultValue: "Refresh" })}
-                </TkButton>
-                {account.status !== GQL.WhatsAppAccountStatus.Revoked && (
-                  <TkButton
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => handleRevoke(account.id)}
-                    disabled={busy}
-                  >
-                    {t("ecommerce.affiliateWorkspace.whatsapp.revoke", { defaultValue: "Revoke" })}
-                  </TkButton>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+      {showAccountList &&
+        view === "CONNECT" &&
+        stage === "IDLE" &&
+        (visibleAccounts.length === 0 ? (
+          accountsLoading ? (
+            <LoadingSpinner variant="inline" />
+          ) : (
+            <TkEmptyState
+              title={t("ecommerce.affiliateWorkspace.whatsapp.empty", {
+                defaultValue: "No WhatsApp account connected yet.",
+              })}
+            />
+          )
+        ) : (
+          <TkPanel padding="none" clip>
+            <TkTableFrame variant="embedded">
+              <table>
+                <tbody>
+                  {visibleAccounts.map((account) => (
+                    <tr key={account.id}>
+                      <td>
+                        <strong>
+                          {account.displayName ||
+                            account.phoneNumber ||
+                            account.evolutionInstanceName}
+                        </strong>
+                        <br />
+                        <TkText tone="muted" size="supporting">
+                          {account.phoneNumber || account.evolutionInstanceName}
+                        </TkText>
+                        {account.lastError && (
+                          <>
+                            <br />
+                            <TkText tone="muted" size="supporting">
+                              {account.lastError}
+                            </TkText>
+                          </>
+                        )}
+                      </td>
+                      <td className="tk-v1-table-cell-shrink">
+                        <TkBadge tone={whatsAppStatusTone(account.status)}>
+                          {whatsAppStatusLabel(t, account.status)}
+                        </TkBadge>
+                      </td>
+                      <td className="tk-v1-table-cell-end">
+                        <TkCluster gap="sm" justify="end">
+                          <TkButton
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => handleStartQr(account.id)}
+                            disabled={onboardingDisabled}
+                            title={onboardingDisabled ? onboardingDisabledReason : undefined}
+                          >
+                            {t("ecommerce.affiliateWorkspace.whatsapp.qr", { defaultValue: "QR" })}
+                          </TkButton>
+                          <TkButton
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => handleRefresh(account.id)}
+                            disabled={busy}
+                          >
+                            {t("common.refresh", { defaultValue: "Refresh" })}
+                          </TkButton>
+                          {account.status !== GQL.WhatsAppAccountStatus.Revoked && (
+                            <TkButton
+                              type="button"
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => handleRevoke(account.id)}
+                              disabled={busy}
+                            >
+                              {t("ecommerce.affiliateWorkspace.whatsapp.revoke", {
+                                defaultValue: "Revoke",
+                              })}
+                            </TkButton>
+                          )}
+                        </TkCluster>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TkTableFrame>
+          </TkPanel>
+        ))}
+    </TkFormStack>
   );
+}
+
+function whatsAppStatusTone(status: GQL.WhatsAppAccountStatus): TkBadgeTone {
+  switch (status) {
+    case GQL.WhatsAppAccountStatus.Connected:
+      return "success";
+    case GQL.WhatsAppAccountStatus.Revoked:
+      return "neutral";
+    case GQL.WhatsAppAccountStatus.Error:
+      return "danger";
+    default:
+      return "warning";
+  }
 }
 
 function whatsAppStatusLabel(

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MockedProvider } from "@apollo/client/testing/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
@@ -198,8 +198,8 @@ describe("sample review policy editor", () => {
           </ToastProvider>
         </MockedProvider>,
       );
-      await screen.findByRole("tab", { name: /Review sample application/i });
       if (mode === "create") {
+        await screen.findByText(i18n.t(key("empty")));
         fireEvent.click(screen.getByRole("button", { name: "Create policy" }));
         fireEvent.click(screen.getByRole("button", { name: i18n.t(key("actionLabel")) }));
         fireEvent.click(screen.getByRole("button", { name: "Review sample application" }));
@@ -211,11 +211,14 @@ describe("sample review policy editor", () => {
         );
         fireEvent.click(screen.getByRole("button", { name: "Save policy" }));
       } else {
-        fireEvent.click(screen.getByRole("tab", { name: /Review sample application/i }));
-        fireEvent.click(
-          await screen.findByRole("button", { name: mode === "toggle" ? "Disable" : "Edit" }),
-        );
-        if (mode === "edit") {
+        // The rule is one row of the table, under its action.
+        const row = (await screen.findByText(i18n.t(key("sampleReviewApproveOnly")))).closest(
+          "tr",
+        )!;
+        if (mode === "toggle") {
+          fireEvent.click(within(row).getByRole("checkbox", { name: i18n.t(key("enabledLabel")) }));
+        } else {
+          fireEvent.click(within(row).getByRole("button", { name: "Edit" }));
           expect(
             screen.getByRole("button", { name: i18n.t(key("sampleReviewDecisionsLabel")) })
               .textContent,
@@ -232,8 +235,50 @@ describe("sample review policy editor", () => {
         },
       });
       await waitFor(() => expect(read).toHaveBeenCalledTimes(2));
-      fireEvent.click(screen.getByRole("tab", { name: /Review sample application/i }));
-      expect(screen.getByText(i18n.t(key("sampleReviewApproveOnly")))).toBeTruthy();
+      const row = (await screen.findByText(i18n.t(key("sampleReviewApproveOnly")))).closest("tr")!;
+      expect(within(row).getByText("Review sample application")).toBeTruthy();
     },
   );
+});
+
+describe("approval rules table", () => {
+  it("lists every action with its rules, and creates a rule for an action that has none", async () => {
+    await i18n.changeLanguage("en");
+    render(
+      <MockedProvider
+        mocks={[
+          {
+            request: { query: AFFILIATE_APPROVAL_POLICIES_QUERY, variables: { input: {} } },
+            result: {
+              data: {
+                affiliateApprovalPolicies: [policy({ action: GQL.ActionProposalType.SendMessage })],
+              },
+            },
+          },
+          {
+            request: { query: AFFILIATE_POLICY_CONTEXT_QUERY },
+            result: { data: { affiliateApprovalPolicyContext: { shops: [] } } },
+          },
+          {
+            request: { query: CREATOR_MANUAL_TAGS_QUERY, variables: { input: {} } },
+            result: { data: { creatorManualTags: [] } },
+          },
+        ]}
+      >
+        <ToastProvider>
+          <AffiliateApprovalPolicyPanel />
+        </ToastProvider>
+      </MockedProvider>,
+    );
+    const table = await screen.findByRole("table");
+    // One row per rule, and one row for each action without a rule.
+    expect(within(table).getAllByRole("row")).toHaveLength(1 + 4);
+    const tagRow = within(table).getByText("Manage creator tags").closest("tr")!;
+    expect(within(tagRow).getByText(i18n.t(key("noPolicyForAction")))).toBeTruthy();
+    fireEvent.click(within(tagRow).getByRole("button", { name: "Create policy" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByRole("button", { name: i18n.t(key("actionLabel")) }).textContent,
+    ).toContain("Manage creator tags");
+  });
 });

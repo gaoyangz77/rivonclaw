@@ -94,6 +94,27 @@
   min-height: 0;
 }
 
+/* A column of sections inside a page: a tab panel's content, or a group of sections that share one
+   wrapper. It stacks them with the page's own gap, so a wrapper never changes the rhythm. */
+.tk-v1-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-page-gap);
+  min-width: 0;
+}
+
+.tk-v1-stack-sm {
+  gap: var(--tk-v1-space-2);
+}
+
+.tk-v1-stack-lg {
+  gap: var(--tk-v1-space-6);
+}
+
+.tk-v1-stack[hidden] {
+  display: none;
+}
+
 /* Page sections define the scroll height; they must never compress each other
    to fit the current viewport. The main content pane owns scrolling. */
 .tk-v1-page > * {

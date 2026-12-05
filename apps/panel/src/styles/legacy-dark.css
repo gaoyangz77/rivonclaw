@@ -122,14 +122,6 @@
 }
 
 /* ===== D9. Buttons ===== */
-[data-theme="dark"] .btn-outline {
-  border-color: var(--brand-tint-50);
-  color: var(--color-primary);
-}
-
-[data-theme="dark"] .btn-outline:hover:not(:disabled) {
-  background-color: var(--brand-tint-12);
-}
 
 /* ===== D10. Custom Select ===== */
 [data-theme="dark"] .custom-select-trigger {
@@ -392,8 +384,4 @@
 [data-theme="dark"] .skills-search-input {
   background: rgba(30, 30, 30, 0.8);
   border-color: rgba(255, 255, 255, 0.1);
-}
-
-[data-theme="dark"] .skill-install-btn {
-  background: var(--brand-tint-08);
 }

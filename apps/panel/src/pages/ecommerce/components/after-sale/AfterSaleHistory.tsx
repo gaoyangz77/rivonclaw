@@ -1,6 +1,11 @@
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { TkAlert, TkLoadingState, TkPrivate } from "../../../../components/design-system/index.js";
+import {
+  TkAlert,
+  TkLoadingState,
+  TkPrivate,
+  TkText,
+} from "../../../../components/design-system/index.js";
 import { formatCompactDateTime, platformValueLabel } from "../../customer-service-order-utils.js";
 import { useEntityStore } from "../../../../store/EntityStoreProvider.js";
 import { ReturnRecordEvidence } from "../ReturnRecordEvidence.js";
@@ -21,7 +26,11 @@ export const AfterSaleHistory = observer(function AfterSaleHistory() {
     );
   }
   if (detail.records.length === 0) {
-    return <p className="after-sale-muted">{t("ecommerce.afterSale.history.empty")}</p>;
+    return (
+      <TkText as="p" tone="muted">
+        {t("ecommerce.afterSale.history.empty")}
+      </TkText>
+    );
   }
   return (
     <ol className="after-sale-history">

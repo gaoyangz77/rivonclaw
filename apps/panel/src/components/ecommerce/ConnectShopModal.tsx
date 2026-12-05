@@ -1,8 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { TkModal as Modal, TkModalBody, TkModalFooter } from "../design-system/Overlays.js";
-import { Select } from "../inputs/Select.js";
-import { CopyIcon, CheckIcon, InfoIcon } from "../icons.js";
+import { CopyIcon, CheckIcon } from "../icons.js";
 import { GQL } from "@rivonclaw/core";
 import type { PlatformApp } from "@rivonclaw/core/models";
 import {
@@ -11,7 +10,16 @@ import {
   onboardingSellerTypes,
   platformAppsForOnboardingSelection,
 } from "../../lib/shop-onboarding-options.js";
-import { TkButton } from "../design-system/Primitives.js";
+import {
+  TkAlert,
+  TkButton,
+  TkChoiceSelect,
+  TkFormGroup,
+  TkFormStack,
+  TkLoadingState,
+} from "../design-system/Primitives.js";
+import { TkCluster } from "../design-system/Cluster.js";
+import { TkText } from "../design-system/Text.js";
 
 interface ConnectShopModalProps {
   isOpen: boolean;
@@ -98,79 +106,74 @@ export function ConnectShopModal({
       }}
       title={t("ecommerce.addShopModal.title")}
       preventBackdropClose={oauthWaiting}
+      size="md"
       padding="none"
     >
-      <TkModalBody className="modal-form-col" data-tutorial-id="shops-connect-form">
-        {!oauthWaiting ? (
-          <>
-            <div>
-              <label className="form-label-block">
-                {t("ecommerce.addShopModal.platformLabel")} <span className="required">*</span>
-              </label>
-              {platformApps.length === 0 ? (
-                <div className="form-hint">{t("tiktokShops.noPlatformApps")}</div>
-              ) : (
-                <Select
-                  value={selectedPlatform}
-                  onChange={(value) => {
-                    setSelectedPlatform(value);
-                    setSelectedMarket("");
-                    setSelectedSellerType("");
-                  }}
-                  className="input-full"
-                  ariaLabel={t("ecommerce.addShopModal.platformLabel")}
-                  placeholder={t("ecommerce.addShopModal.platformPlaceholder")}
-                  options={availablePlatforms.map((platform) => ({
-                    value: platform,
-                    label: t(`ecommerce.platform.${platform}`, { defaultValue: platform }),
-                  }))}
-                />
-              )}
-            </div>
-            <div>
-              <label className="form-label-block">
-                {t("ecommerce.addShopModal.marketLabel")} <span className="required">*</span>
-              </label>
-              <Select
-                value={selectedMarket}
+      {!oauthWaiting ? (
+        <TkModalBody data-tutorial-id="shops-connect-form">
+          <TkFormStack>
+            {platformApps.length === 0 ? (
+              <TkFormGroup title={t("ecommerce.addShopModal.platformLabel")} headingLevel={4}>
+                <TkText tone="muted" size="supporting">
+                  {t("tiktokShops.noPlatformApps")}
+                </TkText>
+              </TkFormGroup>
+            ) : (
+              <TkChoiceSelect
+                required
+                width="md"
+                label={t("ecommerce.addShopModal.platformLabel")}
+                value={selectedPlatform}
                 onChange={(value) => {
-                  setSelectedMarket(value);
-                  const sellerTypes = onboardingSellerTypes(platformApps, selectedPlatform, value);
-                  setSelectedSellerType(sellerTypes[0] ?? "");
+                  setSelectedPlatform(value);
+                  setSelectedMarket("");
+                  setSelectedSellerType("");
                 }}
-                className="input-full"
-                ariaLabel={t("ecommerce.addShopModal.marketLabel")}
-                placeholder={t("ecommerce.addShopModal.marketPlaceholder")}
-                searchable
-                searchPlaceholder={t("ecommerce.addShopModal.marketSearchPlaceholder")}
-                disabled={!selectedPlatform}
-                options={availableMarkets.map((market) => ({
-                  value: market,
-                  label: t(`ecommerce.market.${market}`, { defaultValue: market }),
+                placeholder={t("ecommerce.addShopModal.platformPlaceholder")}
+                options={availablePlatforms.map((platform) => ({
+                  value: platform,
+                  label: t(`ecommerce.platform.${platform}`, { defaultValue: platform }),
                 }))}
               />
-            </div>
-            <div>
-              <label className="form-label-block">
-                {t("ecommerce.addShopModal.sellerTypeLabel")} <span className="required">*</span>
-              </label>
-              <Select
-                value={selectedSellerType}
-                onChange={setSelectedSellerType}
-                className="input-full"
-                ariaLabel={t("ecommerce.addShopModal.sellerTypeLabel")}
-                placeholder={t("ecommerce.addShopModal.sellerTypePlaceholder")}
-                disabled={!selectedPlatform || !selectedMarket}
-                options={availableSellerTypes.map((sellerType) => ({
-                  value: sellerType,
-                  label: t(`ecommerce.sellerType.${sellerType}`, { defaultValue: sellerType }),
-                }))}
-              />
-            </div>
-            {matchError && <div className="form-hint form-hint-error">{matchError}</div>}
-          </>
-        ) : (
-          <div className="oauth-flow" data-tutorial-id="shops-oauth-flow">
+            )}
+            <TkChoiceSelect
+              required
+              width="md"
+              label={t("ecommerce.addShopModal.marketLabel")}
+              value={selectedMarket}
+              onChange={(value) => {
+                setSelectedMarket(value);
+                const sellerTypes = onboardingSellerTypes(platformApps, selectedPlatform, value);
+                setSelectedSellerType(sellerTypes[0] ?? "");
+              }}
+              placeholder={t("ecommerce.addShopModal.marketPlaceholder")}
+              searchable
+              searchPlaceholder={t("ecommerce.addShopModal.marketSearchPlaceholder")}
+              disabled={!selectedPlatform}
+              options={availableMarkets.map((market) => ({
+                value: market,
+                label: t(`ecommerce.market.${market}`, { defaultValue: market }),
+              }))}
+            />
+            <TkChoiceSelect
+              required
+              width="md"
+              label={t("ecommerce.addShopModal.sellerTypeLabel")}
+              value={selectedSellerType}
+              onChange={setSelectedSellerType}
+              placeholder={t("ecommerce.addShopModal.sellerTypePlaceholder")}
+              disabled={!selectedPlatform || !selectedMarket}
+              options={availableSellerTypes.map((sellerType) => ({
+                value: sellerType,
+                label: t(`ecommerce.sellerType.${sellerType}`, { defaultValue: sellerType }),
+              }))}
+            />
+            {matchError && <TkAlert tone="danger">{matchError}</TkAlert>}
+          </TkFormStack>
+        </TkModalBody>
+      ) : (
+        <>
+          <TkModalBody className="oauth-flow" data-tutorial-id="shops-oauth-flow">
             <div className="oauth-flow-step">
               <span className="oauth-flow-step-num">1</span>
               <span className="oauth-flow-step-text">{t("ecommerce.addShopModal.authLink")}</span>
@@ -178,41 +181,38 @@ export function ConnectShopModal({
             <div className="auth-link-box">
               <div className="auth-link-url-row">
                 <div className="auth-link-url">{oauthAuthUrl}</div>
-                <button
-                  className={`auth-link-copy-btn${linkCopied ? " auth-link-copy-btn-success" : ""}`}
-                  onClick={onCopyAuthUrl}
-                >
-                  {linkCopied ? <CheckIcon /> : <CopyIcon />}
-                  {linkCopied
-                    ? t("ecommerce.addShopModal.copySuccess")
-                    : t("ecommerce.addShopModal.copyButton")}
-                </button>
+                <TkCluster justify="end">
+                  <TkButton
+                    variant="ghost"
+                    size="sm"
+                    leadingIcon={linkCopied ? <CheckIcon /> : <CopyIcon />}
+                    onClick={onCopyAuthUrl}
+                  >
+                    {linkCopied
+                      ? t("ecommerce.addShopModal.copySuccess")
+                      : t("ecommerce.addShopModal.copyButton")}
+                  </TkButton>
+                </TkCluster>
               </div>
             </div>
-            <div className="auth-link-hint">
-              <InfoIcon />
-              <span>{t("ecommerce.addShopModal.tooltip")}</span>
-            </div>
-
+            <TkAlert tone="info">{t("ecommerce.addShopModal.tooltip")}</TkAlert>
             <div className="oauth-flow-step">
               <span className="oauth-flow-step-num">2</span>
               <span className="oauth-flow-step-text">
                 {t("ecommerce.addShopModal.waitingAuth")}
               </span>
             </div>
-            <div className="oauth-waiting-indicator">
-              <span className="oauth-waiting-spinner" />
-              <span className="oauth-waiting-text">{t("ecommerce.addShopModal.waitingAuth")}</span>
-            </div>
-
-            <div className="oauth-flow-actions">
+            <TkLoadingState size="inline" label={t("ecommerce.addShopModal.waitingAuth")} />
+          </TkModalBody>
+          <TkModalFooter
+            cancel={
               <TkButton variant="secondary" onClick={onCancelOAuth}>
                 {t("common.cancel")}
               </TkButton>
-            </div>
-          </div>
-        )}
-      </TkModalBody>
+            }
+          />
+        </>
+      )}
       {!oauthWaiting && (
         <TkModalFooter
           data-tutorial-id="shops-connect-actions"

@@ -3,26 +3,45 @@ import { useLazyQuery, useMutation, useQuery } from "@apollo/client/react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { CheckIcon, EcommerceIcon, RefreshIcon, ShopIcon } from "../../components/icons.js";
-import { ProductCard } from "../../components/ecommerce/ProductCard.js";
+import { CheckIcon, EcommerceIcon, RefreshIcon } from "../../components/icons.js";
+import { ProductTableCell } from "../../components/ecommerce/ProductTableCell.js";
 import {
+  TkAlert,
+  TkBadge,
+  TkButton,
+  TkCheckbox,
+  TkCluster,
   TkConfirmDialog as ConfirmDialog,
+  TkEmptyState,
+  TkField,
+  TkFilterBar,
+  TkFormStack,
+  TkInteractiveTableRow,
+  TkItemList,
+  TkItemListRow,
+  TkLoadingState,
+  TkModal as Modal,
   TkModalBody,
   TkModalFooter,
-} from "../../components/design-system/index.js";
-import { TkModal as Modal } from "../../components/design-system/index.js";
-import { useToast } from "../../components/Toast.js";
-import {
-  TkButton,
-  TkField,
-  TkInteractiveTableRow,
+  TkModalHeader,
+  TkPageFrame,
+  TkPageHeader,
+  TkPagination,
   TkPanel,
+  TkPanelBody,
+  TkPanelFooter,
+  TkPanelHeader,
   TkPrivate,
+  TkSection,
   TkSegmented,
+  TkSelectionBar,
   TkTableFrame,
-  TkToolbar,
+  TkTabs,
+  TkText,
+  type TkBadgeTone,
   usePrivacyMode,
 } from "../../components/design-system/index.js";
+import { useToast } from "../../components/Toast.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import {
   useWorkspaceTab,
@@ -33,6 +52,7 @@ import { isBusinessDeveloperOnly } from "../../lib/permission-scope.js";
 import { shopDisplayLabel } from "../../lib/shop-display.js";
 import { MASKED_NAME_PLACEHOLDER } from "../../lib/privacy-placeholder.js";
 import { formatLocalizedDateTime } from "../../lib/format-datetime.js";
+import { filterBarLabels, paginationLabels, paginationSummary } from "../../lib/pattern-labels.js";
 import {
   ARCHIVE_PRODUCT_KNOWLEDGE_MUTATION,
   CREATE_PRODUCT_KNOWLEDGE_MUTATION,
@@ -46,9 +66,7 @@ import {
   UPDATE_PRODUCT_KNOWLEDGE_MUTATION,
 } from "../../api/product-knowledge-queries.js";
 import { splitSellerSkuInput } from "./product-knowledge-seller-sku.js";
-import { AffiliatePageFrame, AffiliatePageHeader } from "./components/AffiliateUi.js";
 import { ProductKnowledgeExportButton } from "./components/ProductKnowledgeExportButton.js";
-import "./components/AffiliateUi.css";
 
 const ProductKnowledgeMarkdownEditor = lazy(async () => {
   const module = await import("./components/ProductKnowledgeMarkdownEditor.js");
@@ -493,23 +511,24 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
     }
   }
 
+
   if (authChecking) {
     return (
-      <AffiliatePageFrame>
-        <TkPanel className="section-card">
-          <p>{t("common.loading")}</p>
+      <TkPageFrame>
+        <TkPanel>
+          <TkLoadingState label={t("common.loading")} />
         </TkPanel>
-      </AffiliatePageFrame>
+      </TkPageFrame>
     );
   }
   if (!user) {
     return (
-      <AffiliatePageFrame>
+      <TkPageFrame>
         <TkPanel className="section-card">
           <h2>{t("auth.loginRequired")}</h2>
           <p>{t("auth.loginFromSidebar")}</p>
         </TkPanel>
-      </AffiliatePageFrame>
+      </TkPageFrame>
     );
   }
 
@@ -547,15 +566,37 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
     ),
   );
   const shopById = new Map(entityStore.shops.map((shop) => [shop.id, shop]));
-  const productCardLabels = {
-    alias: t("ecommerce.productKnowledge.shopAlias"),
-    sellerSku: t("ecommerce.productKnowledge.sellerSkuLabel"),
-  };
+  const aliasLabel = t("ecommerce.productKnowledge.shopAlias");
+  const sellerSkuLabel = t("ecommerce.productKnowledge.sellerSkuLabel");
+  const filterLabels = filterBarLabels(t);
+  const page = Math.floor(offset / PAGE_SIZE) + 1;
+  const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const statusLabel = (value: GQL.ProductKnowledgeStatus) =>
+    value === GQL.ProductKnowledgeStatus.Active
+      ? t("ecommerce.productKnowledge.active")
+      : t("ecommerce.productKnowledge.archivedStatus");
+
+  /** The shop a product sits in: its alias when the seller gave one, then the platform name. */
+  function productShopLine(shopId: string, shopName: string) {
+    const alias = shopById.get(shopId)?.alias?.trim();
+    return (
+      <TkText tone="muted" size="supporting">
+        {alias ? <span title={`${aliasLabel}: ${alias}`}>{alias} · </span> : null}
+        <TkPrivate title={shopName}>{shopName}</TkPrivate>
+      </TkText>
+    );
+  }
+
+  function submitSearch() {
+    const nextSearch = searchDraft.trim();
+    if (nextSearch === search) return;
+    setOffset(0);
+    setSearch(nextSearch);
+  }
 
   return (
-    <AffiliatePageFrame className="product-knowledge-page">
-      <AffiliatePageHeader
-        className="product-knowledge-header"
+    <TkPageFrame className="product-knowledge-page">
+      <TkPageHeader
         data-tutorial-id="product-knowledge-header"
         eyebrow={
           <>
@@ -564,104 +605,134 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
           </>
         }
         title={t("ecommerce.productKnowledge.pageTitle")}
-        subtitle={t("ecommerce.productKnowledge.pageSubtitle")}
-        actions={
-          <>
-            <ProductKnowledgeExportButton
-              status={status}
-              search={search}
-              disabled={listQuery.loading || totalCount === 0}
-            />
-            {readOnly ? (
-              <span className="badge badge-muted">{t("ecommerce.productKnowledge.readOnly")}</span>
-            ) : (
-              <TkButton
-                variant="primary"
-                data-tutorial-id="product-knowledge-create"
-                onClick={() => setCreateOpen(true)}
-              >
-                + {t("ecommerce.productKnowledge.create")}
-              </TkButton>
-            )}
-          </>
-        }
+        description={t("ecommerce.productKnowledge.pageSubtitle")}
       />
 
-      <TkPanel
-        as="section"
-        padding="none"
-        clip
-        className="product-knowledge-catalog"
-        data-tutorial-id="product-knowledge-library"
-      >
-        <div className="product-knowledge-catalog-toolbar">
-          <form
-            className="product-knowledge-catalog-search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const nextSearch = searchDraft.trim();
-              if (nextSearch === search) return;
-              setOffset(0);
-              setSearch(nextSearch);
-            }}
-          >
-            <TkToolbar variant="open">
-              <TkField
-                type="search"
-                width="lg"
-                label={t("ecommerce.productKnowledge.searchPlaceholder")}
-                hideLabel
-                value={searchDraft}
-                onChange={(event) => setSearchDraft(event.target.value)}
-                placeholder={t("ecommerce.productKnowledge.searchPlaceholder")}
+      <TkPanel as="section" padding="none" clip data-tutorial-id="product-knowledge-library">
+        <TkPanelHeader
+          title={
+            <>
+              {t("ecommerce.productKnowledge.pageTitle")}{" "}
+              <TkText tone="muted">{totalCount}</TkText>
+            </>
+          }
+          actions={
+            <>
+              <TkSegmented
+                size="sm"
+                label={t("ecommerce.productKnowledge.tableStatus")}
+                items={[
+                  { id: GQL.ProductKnowledgeStatus.Active, label: statusLabel(GQL.ProductKnowledgeStatus.Active) },
+                  {
+                    id: GQL.ProductKnowledgeStatus.Archived,
+                    label: statusLabel(GQL.ProductKnowledgeStatus.Archived),
+                  },
+                ]}
+                value={status}
+                onChange={(value) => {
+                  if (value === status) return;
+                  setStatus(value as GQL.ProductKnowledgeStatus);
+                  setOffset(0);
+                }}
               />
-              <TkButton type="submit">{t("ecommerce.productKnowledge.search")}</TkButton>
-            </TkToolbar>
-          </form>
-          <div className="product-knowledge-catalog-controls">
-            <span className="product-knowledge-catalog-count">
-              {t("ecommerce.productKnowledge.libraryCount", { count: totalCount })}
-            </span>
-            <TkSegmented
-              size="sm"
-              label={t("ecommerce.productKnowledge.tableStatus")}
-              items={[
-                { id: GQL.ProductKnowledgeStatus.Active, label: t("ecommerce.productKnowledge.active") },
-                {
-                  id: GQL.ProductKnowledgeStatus.Archived,
-                  label: t("ecommerce.productKnowledge.archivedStatus"),
-                },
-              ]}
-              value={status}
-              onChange={(value) => {
-                if (value === status) return;
-                setStatus(value as GQL.ProductKnowledgeStatus);
-                setOffset(0);
-              }}
+              <ProductKnowledgeExportButton
+                status={status}
+                search={search}
+                disabled={listQuery.loading || totalCount === 0}
+              />
+              {readOnly ? (
+                <TkBadge>{t("ecommerce.productKnowledge.readOnly")}</TkBadge>
+              ) : (
+                <TkButton
+                  variant="primary"
+                  data-tutorial-id="product-knowledge-create"
+                  onClick={() => setCreateOpen(true)}
+                >
+                  + {t("ecommerce.productKnowledge.create")}
+                </TkButton>
+              )}
+            </>
+          }
+        />
+
+        <TkFilterBar
+          label={t("ecommerce.productKnowledge.searchPlaceholder")}
+          search={
+            <TkField
+              type="search"
+              width="lg"
+              label={t("ecommerce.productKnowledge.searchPlaceholder")}
+              hideLabel
+              value={searchDraft}
+              onChange={(event) => setSearchDraft(event.target.value)}
+              placeholder={t("ecommerce.productKnowledge.searchPlaceholder")}
             />
-          </div>
-        </div>
+          }
+          reset={
+            search || searchDraft
+              ? {
+                  label: filterLabels.reset,
+                  onClick: () => {
+                    setSearchDraft("");
+                    if (search) {
+                      setOffset(0);
+                      setSearch("");
+                    }
+                  },
+                }
+              : undefined
+          }
+          refresh={{
+            label: filterLabels.refresh,
+            loading: listQuery.loading,
+            onClick: () => void listQuery.refetch(),
+          }}
+          submit={{ label: filterLabels.search, onClick: submitSearch }}
+        />
 
         {listQuery.loading && items.length === 0 ? (
-          <div className="product-knowledge-table-state">
-            <p>{t("common.loading")}</p>
-          </div>
-        ) : !listQuery.loading && items.length === 0 ? (
-          <div className="product-knowledge-table-state">
-            <EcommerceIcon size={28} />
-            <strong>{t("ecommerce.productKnowledge.emptyTitle")}</strong>
-            <span>{t("ecommerce.productKnowledge.emptyBody")}</span>
-          </div>
+          <TkPanelBody>
+            <TkLoadingState label={t("common.loading")} />
+          </TkPanelBody>
+        ) : listQuery.error && items.length === 0 ? (
+          <TkPanelBody>
+            <TkAlert
+              tone="danger"
+              actions={
+                <TkButton size="sm" onClick={() => void listQuery.refetch()}>
+                  {t("common.refresh")}
+                </TkButton>
+              }
+            >
+              {t("common.operationFailed", { message: listQuery.error.message })}
+            </TkAlert>
+          </TkPanelBody>
+        ) : items.length === 0 ? (
+          <TkPanelBody>
+            <TkEmptyState
+              icon={<EcommerceIcon size={20} />}
+              title={t("ecommerce.productKnowledge.emptyTitle")}
+              description={t("ecommerce.productKnowledge.emptyBody")}
+            />
+          </TkPanelBody>
         ) : (
-          <TkTableFrame variant="embedded" className="product-knowledge-table-shell">
-            <table className="product-knowledge-table">
+          <TkTableFrame variant="embedded">
+            <table>
               <thead>
                 <tr>
                   <th>{t("ecommerce.productKnowledge.tableKnowledge")}</th>
-                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.productKnowledge.tableStatus")}</th>
-                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.productKnowledge.tableCoverage")}</th>
-                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.productKnowledge.tableProducts")}</th>
-                  <th className="tk-v1-table-cell-shrink">{t("ecommerce.productKnowledge.tableUpdated")}</th>
+                  <th className="tk-v1-table-cell-shrink">
+                    {t("ecommerce.productKnowledge.tableStatus")}
+                  </th>
+                  <th className="tk-v1-table-cell-shrink">
+                    {t("ecommerce.productKnowledge.tableCoverage")}
+                  </th>
+                  <th className="tk-v1-table-cell-numeric">
+                    {t("ecommerce.productKnowledge.tableProducts")}
+                  </th>
+                  <th className="tk-v1-table-cell-shrink">
+                    {t("ecommerce.productKnowledge.tableUpdated")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -680,43 +751,35 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                       onActivate={() => selectKnowledge(item.id)}
                     >
                       <td>
-                        <span className="product-knowledge-table-name">{item.name}</span>
-                        <span className="product-knowledge-table-meta">
+                        <strong
+                          className="tk-v1-table-truncate tk-v1-table-truncate-wide"
+                          title={item.name}
+                        >
+                          {item.name}
+                        </strong>
+                        <TkText tone="muted" size="supporting">
                           {item.merchantPid ? (
                             <>
                               <TkPrivate>{item.merchantPid}</TkPrivate> ·{" "}
                             </>
                           ) : null}
                           {t("ecommerce.productKnowledge.characters", { count: characters })}
-                        </span>
+                        </TkText>
                       </td>
                       <td className="tk-v1-table-cell-shrink">
-                        <span
-                          className={`product-knowledge-status product-knowledge-status-${item.status.toLowerCase()}`}
+                        <TkBadge
+                          dot
+                          tone={item.status === GQL.ProductKnowledgeStatus.Active ? "success" : "neutral"}
                         >
-                          {item.status === GQL.ProductKnowledgeStatus.Active
-                            ? t("ecommerce.productKnowledge.active")
-                            : t("ecommerce.productKnowledge.archivedStatus")}
-                        </span>
+                          {statusLabel(item.status)}
+                        </TkBadge>
                       </td>
                       <td className="tk-v1-table-cell-shrink">
-                        <div className="product-knowledge-coverage">
-                          <span className="product-knowledge-coverage-meter" aria-hidden="true">
-                            {sections.map((value, index) => (
-                              <i className={value.trim() ? "filled" : ""} key={index} />
-                            ))}
-                          </span>
-                          <span>
-                            {t("ecommerce.productKnowledge.coverageCount", { count: completion })}
-                          </span>
-                        </div>
+                        <TkBadge tone={coverageTone(completion, sections.length)}>
+                          {t("ecommerce.productKnowledge.coverageCount", { count: completion })}
+                        </TkBadge>
                       </td>
-                      <td className="tk-v1-table-cell-shrink">
-                        <span className="product-knowledge-product-count">
-                          <ShopIcon size={14} />
-                          {item.bindingCount}
-                        </span>
-                      </td>
+                      <td className="tk-v1-table-cell-numeric">{item.bindingCount}</td>
                       <td className="tk-v1-table-cell-shrink">
                         <time dateTime={item.updatedAt}>
                           {formatLocalizedDateTime(item.updatedAt, i18n.language)}
@@ -730,26 +793,22 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
           </TkTableFrame>
         )}
 
-        {totalCount > PAGE_SIZE ? (
-          <div className="product-knowledge-pagination">
-            <TkButton
-              variant="secondary"
-              disabled={offset === 0}
-              onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-            >
-              {t("ecommerce.productKnowledge.previous")}
-            </TkButton>
-            <span>
-              {Math.floor(offset / PAGE_SIZE) + 1} / {Math.ceil(totalCount / PAGE_SIZE)}
-            </span>
-            <TkButton
-              variant="secondary"
-              disabled={offset + PAGE_SIZE >= totalCount}
-              onClick={() => setOffset(offset + PAGE_SIZE)}
-            >
-              {t("ecommerce.productKnowledge.next")}
-            </TkButton>
-          </div>
+        {totalCount > 0 ? (
+          <TkPanelFooter>
+            <TkPagination
+              {...paginationLabels(t)}
+              summary={paginationSummary(t, {
+                page,
+                pageSize: PAGE_SIZE,
+                shown: items.length,
+                total: totalCount,
+              })}
+              page={page}
+              pageCount={pageCount}
+              loading={listQuery.loading}
+              onPageChange={(next) => setOffset((next - 1) * PAGE_SIZE)}
+            />
+          </TkPanelFooter>
         ) : null}
       </TkPanel>
 
@@ -758,256 +817,215 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
         onClose={closeDetail}
         onBackdropClose={closeDetail}
         title={t("ecommerce.productKnowledge.manageTitle")}
-        headerContent={
-          knowledge && draft ? (
-            <div className="product-knowledge-modal-toolbar">
-              <div className="product-knowledge-name-field">
-                <label className="sr-only" htmlFor="product-knowledge-name">
-                  {t("ecommerce.productKnowledge.name")}
-                </label>
-                <input
-                  id="product-knowledge-name"
-                  value={draft.name}
-                  maxLength={120}
-                  readOnly={locked}
-                  onChange={(event) => setDraft({ ...draft, name: event.target.value })}
-                />
-              </div>
-              <div className="product-knowledge-detail-actions">
-                {dirty ? (
-                  <span className="badge badge-warning">
-                    {t("ecommerce.productKnowledge.unsaved")}
-                  </span>
-                ) : (
-                  <span className="badge badge-muted">v{knowledge.revision}</span>
-                )}
-                {readOnly ? null : isArchived ? (
-                  <TkButton
-                    variant="primary"
-                    disabled={restoreState.loading}
-                    onClick={handleRestore}
-                  >
-                    {t("ecommerce.productKnowledge.restore")}
-                  </TkButton>
-                ) : (
-                  <>
-                    <TkButton
-                      variant="secondary"
-                      disabled={archiveState.loading || dirty}
-                      onClick={() =>
-                        setConfirmation({
-                          kind: "archive",
-                          id: knowledge.id,
-                          name: knowledge.name,
-                          revision: knowledge.revision,
-                        })
-                      }
-                    >
-                      {t("ecommerce.productKnowledge.archive")}
-                    </TkButton>
-                    <TkButton
-                      variant="primary"
-                      disabled={
-                        !dirty ||
-                        updateState.loading ||
-                        !draft.name.trim() ||
-                        contentOverLimit ||
-                        !pidIsValid(draft.merchantPid)
-                      }
-                      onClick={handleSave}
-                    >
-                      {updateState.loading ? t("common.saving") : t("common.save")}
-                    </TkButton>
-                  </>
-                )}
-              </div>
-            </div>
-          ) : null
-        }
-        className="product-knowledge-management-modal"
-        closeLabel={t("common.close")}
+        hideHeader
         size="2xl"
         padding="none"
-        portal
       >
-        <div className="product-knowledge-detail" data-tutorial-id="product-knowledge-editor">
-          {detailQuery.loading && !knowledge ? (
-            <div className="product-knowledge-detail-empty">
-              <p>{t("common.loading")}</p>
-            </div>
-          ) : knowledge && draft ? (
+        <TkModalHeader
+          eyebrow={t("ecommerce.productKnowledge.manageTitle")}
+          title={
+            knowledge && draft ? (
+              <TkField
+                id="product-knowledge-name"
+                label={t("ecommerce.productKnowledge.name")}
+                hideLabel
+                width="lg"
+                value={draft.name}
+                maxLength={120}
+                readOnly={locked}
+                onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+              />
+            ) : (
+              t("ecommerce.productKnowledge.manageTitle")
+            )
+          }
+          actions={
             <>
-              {staleConflict ? (
-                <div className="product-knowledge-conflict-banner">
-                  <div>
-                    <strong>{t("ecommerce.productKnowledge.staleTitle")}</strong>
-                    <span>{t("ecommerce.productKnowledge.staleBody")}</span>
-                  </div>
-                  <div>
+              {knowledge && draft ? (
+                <>
+                  <TkBadge dot tone={isArchived ? "neutral" : "success"}>
+                    {statusLabel(knowledge.status)}
+                  </TkBadge>
+                  {dirty ? (
+                    <TkBadge tone="warning">{t("ecommerce.productKnowledge.unsaved")}</TkBadge>
+                  ) : (
+                    <TkBadge>v{knowledge.revision}</TkBadge>
+                  )}
+                  {readOnly ? null : isArchived ? (
                     <TkButton
-                      variant="secondary"
-                      onClick={() => {
-                        if (knowledge) {
+                      variant="primary"
+                      disabled={restoreState.loading}
+                      onClick={handleRestore}
+                    >
+                      {t("ecommerce.productKnowledge.restore")}
+                    </TkButton>
+                  ) : (
+                    <>
+                      <TkButton
+                        variant="secondary"
+                        disabled={archiveState.loading || dirty}
+                        onClick={() =>
+                          setConfirmation({
+                            kind: "archive",
+                            id: knowledge.id,
+                            name: knowledge.name,
+                            revision: knowledge.revision,
+                          })
+                        }
+                      >
+                        {t("ecommerce.productKnowledge.archive")}
+                      </TkButton>
+                      <TkButton
+                        variant="primary"
+                        disabled={
+                          !dirty ||
+                          updateState.loading ||
+                          !draft.name.trim() ||
+                          contentOverLimit ||
+                          !pidIsValid(draft.merchantPid)
+                        }
+                        onClick={handleSave}
+                      >
+                        {updateState.loading ? t("common.saving") : t("common.save")}
+                      </TkButton>
+                    </>
+                  )}
+                </>
+              ) : null}
+            </>
+          }
+        />
+        <TkModalBody scroll data-tutorial-id="product-knowledge-editor">
+          {detailQuery.loading && !knowledge ? (
+            <TkLoadingState label={t("common.loading")} />
+          ) : knowledge && draft ? (
+            <TkFormStack gap="lg">
+              {staleConflict ? (
+                <TkAlert
+                  tone="warning"
+                  title={t("ecommerce.productKnowledge.staleTitle")}
+                  actions={
+                    <>
+                      <TkButton
+                        size="sm"
+                        onClick={() => {
                           setDraft(draftFromKnowledge(knowledge));
                           setDraftRevision(knowledge.revision);
                           setStaleConflict(false);
-                        }
-                      }}
-                    >
-                      {t("ecommerce.productKnowledge.useServerVersion")}
-                    </TkButton>
-                    <TkButton
-                      variant="secondary"
-                      onClick={() => {
-                        if (knowledge) {
+                        }}
+                      >
+                        {t("ecommerce.productKnowledge.useServerVersion")}
+                      </TkButton>
+                      <TkButton
+                        size="sm"
+                        onClick={() => {
                           setDraftRevision(knowledge.revision);
                           setStaleConflict(false);
-                        }
-                      }}
-                    >
-                      {t("ecommerce.productKnowledge.keepDraft")}
-                    </TkButton>
-                  </div>
-                </div>
+                        }}
+                      >
+                        {t("ecommerce.productKnowledge.keepDraft")}
+                      </TkButton>
+                    </>
+                  }
+                >
+                  {t("ecommerce.productKnowledge.staleBody")}
+                </TkAlert>
               ) : null}
 
-              <div className="product-knowledge-merchant-pid-field">
-                <label htmlFor="product-knowledge-merchant-pid">
-                  {t("ecommerce.productKnowledge.merchantPid")}
-                </label>
-                <input
-                  id="product-knowledge-merchant-pid"
-                  value={draft.merchantPid}
-                  readOnly={locked}
-                  onChange={(event) => setDraft({ ...draft, merchantPid: event.target.value })}
-                  placeholder={t("ecommerce.productKnowledge.merchantPidPlaceholder")}
-                  aria-invalid={!pidIsValid(draft.merchantPid)}
-                />
-                {!pidIsValid(draft.merchantPid) ? (
-                  <span role="alert">{t("ecommerce.productKnowledge.merchantPidInvalid")}</span>
-                ) : (
-                  <span>{t("ecommerce.productKnowledge.merchantPidHint")}</span>
-                )}
-              </div>
+              <TkField
+                id="product-knowledge-merchant-pid"
+                label={t("ecommerce.productKnowledge.merchantPid")}
+                width="md"
+                value={draft.merchantPid}
+                readOnly={locked}
+                onChange={(event) => setDraft({ ...draft, merchantPid: event.target.value })}
+                placeholder={t("ecommerce.productKnowledge.merchantPidPlaceholder")}
+                error={
+                  pidIsValid(draft.merchantPid)
+                    ? undefined
+                    : t("ecommerce.productKnowledge.merchantPidInvalid")
+                }
+                hint={t("ecommerce.productKnowledge.merchantPidHint")}
+              />
 
-              <section
-                className="product-knowledge-content-studio"
+              <TkSection
+                title={t("ecommerce.productKnowledge.contentTitle")}
+                description={t("ecommerce.productKnowledge.contentSubtitle")}
                 data-tutorial-id="product-knowledge-content"
               >
-                <div className="product-knowledge-content-sections">
-                  <div className="product-knowledge-content-heading">
-                    <div className="product-knowledge-content-heading-title">
-                      <span className="product-knowledge-section-index">01</span>
-                      <div>
-                        <h2>{t("ecommerce.productKnowledge.contentTitle")}</h2>
-                        <p>{t("ecommerce.productKnowledge.contentSubtitle")}</p>
-                      </div>
-                    </div>
-                    <p className="product-knowledge-markdown-note">
+                <TkFormStack>
+                  <TkTabs
+                    variant="rail"
+                    label={t("ecommerce.productKnowledge.contentTitle")}
+                    items={tabConfig.map((tab) => ({
+                      id: tab.id,
+                      label: tab.label,
+                      description: tab.description,
+                      count: draft[tab.field].length,
+                    }))}
+                    value={activeTab}
+                    onChange={(value) => setActiveTab(value as ContentTab)}
+                  />
+                  <TkCluster justify="between">
+                    <TkText tone="muted" size="supporting" measure>
                       {t("ecommerce.productKnowledge.markdownNativeHint")}
-                    </p>
-                  </div>
-                  <nav aria-label={t("ecommerce.productKnowledge.contentTitle")}>
-                    {tabConfig.map((tab, index) => {
-                      const markdown = draft[tab.field];
-                      return (
-                        <button
-                          type="button"
-                          key={tab.id}
-                          className={activeTab === tab.id ? "active" : ""}
-                          onClick={() => setActiveTab(tab.id)}
-                        >
-                          <span className="product-knowledge-content-number">0{index + 1}</span>
-                          <span className="product-knowledge-content-copy">
-                            <strong>{tab.label}</strong>
-                            <small>{tab.description}</small>
-                          </span>
-                          <span
-                            className={`product-knowledge-content-state${activeTab === tab.id ? " active" : ""}`}
-                          >
-                            {activeTab === tab.id
-                              ? t("ecommerce.productKnowledge.editingSection")
-                              : t("ecommerce.productKnowledge.characters", {
-                                  count: markdown.length,
-                                })}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </nav>
-                </div>
-
-                <div className="product-knowledge-editor-panel">
-                  <div className="product-knowledge-editor-panel-heading">
-                    <div>
-                      <h3>{activeTabConfig.label}</h3>
-                      <p>{activeTabConfig.description}</p>
-                    </div>
-                    <span className={activeMarkdown.length > MARKDOWN_MAX_LENGTH ? "limit" : ""}>
+                    </TkText>
+                    <TkBadge tone={activeMarkdown.length > MARKDOWN_MAX_LENGTH ? "danger" : "neutral"}>
                       {activeMarkdown.length.toLocaleString(i18n.language)} /{" "}
                       {MARKDOWN_MAX_LENGTH.toLocaleString(i18n.language)}
-                    </span>
-                  </div>
-                  <Suspense
-                    fallback={
-                      <div className="product-knowledge-editor-loading">{t("common.loading")}</div>
-                    }
-                  >
-                    <ProductKnowledgeMarkdownEditor
-                      key={`${knowledge.id}:${activeTab}`}
-                      value={activeMarkdown}
-                      readOnly={locked}
-                      placeholder={t(`ecommerce.productKnowledge.${activeTab}Placeholder`)}
-                      onChange={(markdown) =>
-                        setDraft({ ...draft, [activeTabConfig.field]: markdown })
-                      }
-                    />
-                  </Suspense>
+                    </TkBadge>
+                  </TkCluster>
+                  <TkPanel padding="none" clip>
+                    <Suspense fallback={<TkLoadingState label={t("common.loading")} />}>
+                      <ProductKnowledgeMarkdownEditor
+                        key={`${knowledge.id}:${activeTab}`}
+                        value={activeMarkdown}
+                        readOnly={locked}
+                        placeholder={t(`ecommerce.productKnowledge.${activeTab}Placeholder`)}
+                        onChange={(markdown) =>
+                          setDraft({ ...draft, [activeTabConfig.field]: markdown })
+                        }
+                      />
+                    </Suspense>
+                  </TkPanel>
                   {activeMarkdown.length > MARKDOWN_MAX_LENGTH ? (
-                    <p className="product-knowledge-editor-limit-message">
-                      {t("ecommerce.productKnowledge.overLimit")}
-                    </p>
+                    <TkAlert tone="danger">{t("ecommerce.productKnowledge.overLimit")}</TkAlert>
                   ) : null}
-                </div>
-              </section>
+                </TkFormStack>
+              </TkSection>
 
-              <section
-                className="product-knowledge-bindings"
-                data-tutorial-id="product-knowledge-bindings"
-              >
-                <div className="product-knowledge-section-heading">
-                  <div>
-                    <span className="product-knowledge-section-index">02</span>
-                    <div>
-                      <h2>{t("ecommerce.productKnowledge.bindingsTitle")}</h2>
-                      <p>{t("ecommerce.productKnowledge.bindingsSubtitle")}</p>
-                    </div>
-                  </div>
-                  <span className="badge badge-info">
+              <TkSection
+                title={t("ecommerce.productKnowledge.bindingsTitle")}
+                description={t("ecommerce.productKnowledge.bindingsSubtitle")}
+                action={
+                  <TkBadge tone="info">
                     {t("ecommerce.productKnowledge.productCount", {
                       count: knowledge.bindingCount,
                     })}
-                  </span>
-                </div>
-
-                {knowledge.bindings.length > 0 ? (
-                  <div className="product-knowledge-bound-grid">
-                    {knowledge.bindings.map((binding) => {
-                      const shop = shopById.get(binding.shopId);
-                      return (
-                        <ProductCard
+                  </TkBadge>
+                }
+                data-tutorial-id="product-knowledge-bindings"
+              >
+                <TkFormStack>
+                  {knowledge.bindings.length > 0 ? (
+                    <TkItemList>
+                      {knowledge.bindings.map((binding) => (
+                        <TkItemListRow
                           key={binding.id}
-                          title={binding.productTitleSnapshot}
-                          imageUrl={binding.productCoverImageSnapshot}
-                          shopAlias={shop?.alias}
-                          shopName={binding.shopNameSnapshot}
-                          sellerSkus={binding.sellerSkusSnapshot}
-                          aliasLabel={productCardLabels.alias}
-                          sellerSkuLabel={productCardLabels.sellerSku}
-                          actions={
+                          title={
+                            <ProductTableCell
+                              title={binding.productTitleSnapshot}
+                              imageUrl={binding.productCoverImageSnapshot}
+                              skus={binding.sellerSkusSnapshot}
+                              skuLabel={sellerSkuLabel}
+                            />
+                          }
+                          description={productShopLine(binding.shopId, binding.shopNameSnapshot)}
+                          action={
                             readOnly ? undefined : (
-                              <button
-                                className="commerce-product-card-action"
+                              <TkButton
+                                size="sm"
+                                variant="ghost"
                                 onClick={() =>
                                   setConfirmation({
                                     kind: "unlink",
@@ -1017,97 +1035,102 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                                 }
                               >
                                 {t("ecommerce.productKnowledge.unlink")}
-                              </button>
+                              </TkButton>
                             )
                           }
                         />
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <p className="product-knowledge-no-bindings">
-                    {t("ecommerce.productKnowledge.noBindings")}
-                  </p>
-                )}
+                      ))}
+                    </TkItemList>
+                  ) : (
+                    <TkEmptyState title={t("ecommerce.productKnowledge.noBindings")} />
+                  )}
 
-                {!locked ? (
-                  <div className="product-knowledge-discovery">
-                    <div className="product-knowledge-discovery-form">
-                      <div>
-                        <label htmlFor="seller-sku-search">
-                          {t("ecommerce.productKnowledge.sellerSku")}
-                        </label>
-                        <span>{t("ecommerce.productKnowledge.sellerSkuHint")}</span>
-                      </div>
-                      <form
-                        onSubmit={(event) => {
-                          event.preventDefault();
-                          void runDiscovery();
+                  {!locked ? (
+                    <form
+                      className="tk-v1-form-action-row"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        void runDiscovery();
+                      }}
+                    >
+                      <TkField
+                        id="seller-sku-search"
+                        label={t("ecommerce.productKnowledge.sellerSku")}
+                        hint={t("ecommerce.productKnowledge.sellerSkuHint")}
+                        width="xl"
+                        value={sellerSku}
+                        onChange={(event) => {
+                          setSellerSku(event.target.value);
+                          setDiscoveryKnowledgeId("");
+                          setSelectedCandidates(new Set());
+                          setLinkFailures([]);
                         }}
+                        placeholder={t("ecommerce.productKnowledge.sellerSkuPlaceholder")}
+                      />
+                      <TkButton
+                        variant="primary"
+                        disabled={splitSellerSkuInput(sellerSku).length === 0 || discovery.loading}
+                        type="submit"
                       >
-                        <input
-                          id="seller-sku-search"
-                          value={sellerSku}
-                          onChange={(event) => {
-                            setSellerSku(event.target.value);
-                            setDiscoveryKnowledgeId("");
-                            setSelectedCandidates(new Set());
-                            setLinkFailures([]);
-                          }}
-                          placeholder={t("ecommerce.productKnowledge.sellerSkuPlaceholder")}
-                        />
-                        <TkButton
-                          variant="primary"
-                          disabled={
-                            splitSellerSkuInput(sellerSku).length === 0 || discovery.loading
-                          }
-                          type="submit"
-                        >
-                          {discovery.loading
-                            ? t("ecommerce.productKnowledge.searching")
-                            : t("ecommerce.productKnowledge.discover")}
-                        </TkButton>
-                      </form>
-                    </div>
+                        {discovery.loading
+                          ? t("ecommerce.productKnowledge.searching")
+                          : t("ecommerce.productKnowledge.discover")}
+                      </TkButton>
+                    </form>
+                  ) : null}
 
-                    {discoveryPayload ? (
-                      <div className="product-knowledge-discovery-results">
-                        <div className="product-knowledge-results-summary">
-                          <span>
-                            {t("ecommerce.productKnowledge.searchSummary", {
-                              found: candidates.length,
-                              successful: discoveryPayload.successfulShopCount,
-                              total: discoveryPayload.searchedShopCount,
-                            })}
-                          </span>
-                          {selectableCandidates.some(
-                            (candidate) => !candidate.existingProductKnowledgeId,
-                          ) ? (
-                            <TkButton variant="secondary" onClick={toggleAllCandidates}>
-                              {allCandidatesSelected
-                                ? t("ecommerce.productKnowledge.deselectAll")
-                                : t("ecommerce.productKnowledge.selectAll")}
-                            </TkButton>
-                          ) : null}
-                        </div>
-                        {/* When nothing matched and no shop failed, the no-results
-                            box below already names every searched SKU. */}
-                        {discoveryPayload.unmatchedSellerSkus.length > 0 &&
-                        (candidates.length > 0 || discoveryPayload.shopFailures.length > 0) ? (
-                          <div className="product-knowledge-unmatched-skus">
-                            <strong>
-                              {t("ecommerce.productKnowledge.unmatchedSellerSkus", {
-                                count: discoveryPayload.unmatchedSellerSkus.length,
-                              })}
-                            </strong>
+                  {!locked && discoveryPayload ? (
+                    <>
+                      <TkCluster justify="between">
+                        <TkText tone="muted" size="supporting">
+                          {t("ecommerce.productKnowledge.searchSummary", {
+                            found: candidates.length,
+                            successful: discoveryPayload.successfulShopCount,
+                            total: discoveryPayload.searchedShopCount,
+                          })}
+                        </TkText>
+                        {selectableCandidates.some(
+                          (candidate) => !candidate.existingProductKnowledgeId,
+                        ) ? (
+                          <TkButton size="sm" onClick={toggleAllCandidates}>
+                            {allCandidatesSelected
+                              ? t("ecommerce.productKnowledge.deselectAll")
+                              : t("ecommerce.productKnowledge.selectAll")}
+                          </TkButton>
+                        ) : null}
+                      </TkCluster>
+                      {/* When nothing matched and no shop failed, the no-results
+                          state below already names every searched SKU. */}
+                      {discoveryPayload.unmatchedSellerSkus.length > 0 &&
+                      (candidates.length > 0 || discoveryPayload.shopFailures.length > 0) ? (
+                        <TkAlert
+                          tone="warning"
+                          title={t("ecommerce.productKnowledge.unmatchedSellerSkus", {
+                            count: discoveryPayload.unmatchedSellerSkus.length,
+                          })}
+                        >
+                          <TkCluster>
                             {discoveryPayload.unmatchedSellerSkus.map((value) => (
                               <code key={value}>{value}</code>
                             ))}
-                          </div>
-                        ) : null}
-                        {discoveryPayload.shopFailures.length > 0 ? (
-                          <div className="product-knowledge-shop-failures">
-                            <strong>{t("ecommerce.productKnowledge.partialFailure")}</strong>
+                          </TkCluster>
+                        </TkAlert>
+                      ) : null}
+                      {discoveryPayload.shopFailures.length > 0 ? (
+                        <TkAlert
+                          tone="warning"
+                          title={t("ecommerce.productKnowledge.partialFailure")}
+                          actions={
+                            <TkButton
+                              size="sm"
+                              leadingIcon={<RefreshIcon />}
+                              onClick={() => void runDiscovery()}
+                            >
+                              {t("common.refresh")}
+                            </TkButton>
+                          }
+                        >
+                          <ul>
                             {discoveryPayload.shopFailures.map((failure) => {
                               // The failure carries only a snapshot name; when
                               // the shop is still in the store its alias wins,
@@ -1117,39 +1140,56 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                                 shopById.get(failure.shopId) ?? { shopName: failure.shopName },
                               );
                               return (
-                                <span key={failure.shopId}>
+                                <li key={failure.shopId}>
                                   <TkPrivate sensitive={failureShop.sensitive}>
                                     {failureShop.text}
                                   </TkPrivate>
                                   : {failure.message}
-                                </span>
+                                </li>
                               );
                             })}
-                            <TkButton
-                              variant="secondary"
-                              leadingIcon={<RefreshIcon />}
-                              onClick={() => void runDiscovery()}
-                            >
-                              {t("common.refresh")}
-                            </TkButton>
-                          </div>
-                        ) : null}
-                        {linkFailures.length > 0 ? (
-                          <div className="product-knowledge-link-failures">
-                            <strong>{t("ecommerce.productKnowledge.linkFailureTitle")}</strong>
+                          </ul>
+                        </TkAlert>
+                      ) : null}
+                      {linkFailures.length > 0 ? (
+                        <TkAlert
+                          tone="danger"
+                          title={t("ecommerce.productKnowledge.linkFailureTitle")}
+                        >
+                          <ul>
                             {linkFailures.map((failure) => (
-                              <span key={`${failure.shopId}:${failure.productId}`}>
+                              <li key={`${failure.shopId}:${failure.productId}`}>
                                 <code>{failure.productId}</code> ·{" "}
                                 {failure.existingProductKnowledgeName
                                   ? t("ecommerce.productKnowledge.boundElsewhere", {
                                       name: failure.existingProductKnowledgeName,
                                     })
                                   : failure.message}
-                              </span>
+                              </li>
                             ))}
-                          </div>
-                        ) : null}
-                        <div className="product-knowledge-candidate-grid">
+                          </ul>
+                        </TkAlert>
+                      ) : null}
+                      {selectedCandidates.size > 0 ? (
+                        <TkSelectionBar
+                          label={t("ecommerce.productKnowledge.linkSelected")}
+                          summary={t("ecommerce.productKnowledge.selectedCount", {
+                            count: selectedCandidates.size,
+                          })}
+                          actions={
+                            <TkButton
+                              variant="primary"
+                              size="sm"
+                              disabled={linkState.loading}
+                              onClick={handleLinkProducts}
+                            >
+                              {t("ecommerce.productKnowledge.linkSelected")}
+                            </TkButton>
+                          }
+                        />
+                      ) : null}
+                      {candidates.length > 0 ? (
+                        <TkItemList>
                           {candidates.map((candidate) => {
                             const key = candidateKey(candidate);
                             const boundElsewhere = Boolean(
@@ -1157,79 +1197,66 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                               candidate.existingProductKnowledgeId !== selectedId,
                             );
                             const boundHere = candidate.existingProductKnowledgeId === selectedId;
-                            const shop = shopById.get(candidate.shopId);
                             return (
-                              <ProductCard
+                              <TkItemListRow
                                 key={key}
-                                title={candidate.productTitle}
-                                imageUrl={candidate.productCoverImage}
-                                shopAlias={shop?.alias}
-                                shopName={candidate.shopName}
-                                sellerSkus={
-                                  candidate.matchedSellerSkus.length > 0
-                                    ? candidate.matchedSellerSkus
-                                    : candidate.sellerSkus
+                                title={
+                                  <ProductTableCell
+                                    title={candidate.productTitle}
+                                    imageUrl={candidate.productCoverImage}
+                                    skus={
+                                      candidate.matchedSellerSkus.length > 0
+                                        ? candidate.matchedSellerSkus
+                                        : candidate.sellerSkus
+                                    }
+                                    skuLabel={sellerSkuLabel}
+                                  />
                                 }
-                                aliasLabel={productCardLabels.alias}
-                                sellerSkuLabel={productCardLabels.sellerSku}
-                                selection={{
-                                  checked: boundHere || selectedCandidates.has(key),
-                                  disabled: boundElsewhere || boundHere,
-                                  label: candidate.productTitle,
-                                  onChange: () => toggleCandidate(key),
-                                }}
-                                status={
+                                description={productShopLine(candidate.shopId, candidate.shopName)}
+                                action={
                                   boundHere ? (
-                                    <span className="badge badge-success">
+                                    <TkBadge tone="success">
                                       <CheckIcon />
                                       {t("ecommerce.productKnowledge.linkedHere")}
-                                    </span>
+                                    </TkBadge>
                                   ) : boundElsewhere ? (
                                     <span
-                                      className="badge badge-warning"
                                       title={t("ecommerce.productKnowledge.boundElsewhere", {
                                         name: candidate.existingProductKnowledgeName,
                                       })}
                                     >
-                                      {t("ecommerce.productKnowledge.linkedElsewhereShort")}
+                                      <TkBadge tone="warning">
+                                        {t("ecommerce.productKnowledge.linkedElsewhereShort")}
+                                      </TkBadge>
                                     </span>
-                                  ) : null
+                                  ) : (
+                                    <TkCheckbox
+                                      label={privacyMode ? MASKED_NAME_PLACEHOLDER : candidate.productTitle}
+                                      hideLabel
+                                      checked={selectedCandidates.has(key)}
+                                      onChange={() => toggleCandidate(key)}
+                                    />
+                                  )
                                 }
                               />
                             );
                           })}
-                        </div>
-                        {candidates.length === 0 && discoveryPayload.shopFailures.length === 0 ? (
-                          <p className="product-knowledge-no-results">
-                            {t("ecommerce.productKnowledge.noResults", {
-                              skus: discoveryPayload.sellerSkus.join(", "),
-                            })}
-                          </p>
-                        ) : null}
-                        {selectedCandidates.size > 0 ? (
-                          <div className="product-knowledge-link-bar">
-                            <span>
-                              {t("ecommerce.productKnowledge.selectedCount", {
-                                count: selectedCandidates.size,
-                              })}
-                            </span>
-                            <TkButton
-                              variant="primary"
-                              disabled={linkState.loading}
-                              onClick={handleLinkProducts}
-                            >
-                              {t("ecommerce.productKnowledge.linkSelected")}
-                            </TkButton>
-                          </div>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </div>
-                ) : null}
-              </section>
-            </>
+                        </TkItemList>
+                      ) : null}
+                      {candidates.length === 0 && discoveryPayload.shopFailures.length === 0 ? (
+                        <TkEmptyState
+                          title={t("ecommerce.productKnowledge.noResults", {
+                            skus: discoveryPayload.sellerSkus.join(", "),
+                          })}
+                        />
+                      ) : null}
+                    </>
+                  ) : null}
+                </TkFormStack>
+              </TkSection>
+            </TkFormStack>
           ) : null}
-        </div>
+        </TkModalBody>
       </Modal>
 
       <Modal
@@ -1237,33 +1264,29 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
         onClose={() => setCreateOpen(false)}
         title={t("ecommerce.productKnowledge.createTitle")}
         size="md"
-        portal
         padding="none"
       >
         <TkModalBody>
-          <label className="form-label-block">
-            <span>{t("ecommerce.productKnowledge.name")}</span>
-            <input
+          <TkFormStack>
+            <TkField
               autoFocus
+              label={t("ecommerce.productKnowledge.name")}
+              width="lg"
               value={createName}
               maxLength={120}
               onChange={(event) => setCreateName(event.target.value)}
               placeholder={t("ecommerce.productKnowledge.namePlaceholder")}
+              hint={t("ecommerce.productKnowledge.createHint")}
             />
-          </label>
-          <label className="form-label-block">
-            <span>{t("ecommerce.productKnowledge.merchantPid")}</span>
-            <input
+            <TkField
+              label={t("ecommerce.productKnowledge.merchantPid")}
+              width="md"
               value={createPid}
               onChange={(event) => setCreatePid(event.target.value)}
               placeholder={t("ecommerce.productKnowledge.merchantPidPlaceholder")}
-              aria-invalid={!pidIsValid(createPid)}
+              error={pidIsValid(createPid) ? undefined : t("ecommerce.productKnowledge.merchantPidInvalid")}
             />
-          </label>
-          {!pidIsValid(createPid) ? (
-            <p role="alert">{t("ecommerce.productKnowledge.merchantPidInvalid")}</p>
-          ) : null}
-          <p className="form-hint">{t("ecommerce.productKnowledge.createHint")}</p>
+          </TkFormStack>
         </TkModalBody>
         <TkModalFooter
           cancel={
@@ -1312,6 +1335,12 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
         }
         confirmVariant="danger"
       />
-    </AffiliatePageFrame>
+    </TkPageFrame>
   );
 });
+
+/** How a knowledge entry's coverage reads: all sections written, some, or none yet. */
+function coverageTone(completed: number, total: number): TkBadgeTone {
+  if (completed >= total) return "success";
+  return completed > 0 ? "warning" : "neutral";
+}

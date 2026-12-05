@@ -111,8 +111,8 @@ describe("SubAccountsSection plan notices (ADR-136)", () => {
     expect(screen.getByText("Sub-accounts 0 / 0")).toBeTruthy();
     expect(screen.getByText("Your plan allows 0 sub-accounts and 0 are in use.")).toBeTruthy();
     expect(button("New sub-account").disabled).toBe(true);
-    const roles = document.querySelector(".acct-role-panel") as HTMLElement;
-    expect(within(roles).getByText("Starter does not include this feature. It needs Professional or above.")).toBeTruthy();
+    const roles = document.querySelector('[data-tutorial-id="account-roles"]') as HTMLElement;
+    expect(screen.getByText("Starter does not include this feature. It needs Professional or above.")).toBeTruthy();
     expect(button("New role", roles).disabled).toBe(true);
     expect(button("Edit", roles).disabled).toBe(true);
     expect(button("Delete", roles).disabled).toBe(true);

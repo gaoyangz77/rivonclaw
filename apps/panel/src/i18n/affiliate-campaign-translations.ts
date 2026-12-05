@@ -76,12 +76,9 @@ const en = {
   statusFilter: "Campaign status",
   allStatuses: "All statuses",
   noCampaignsForStatus: "No campaigns match this status.",
-  paginationSummary: "Showing {{from}}–{{to}} of {{total}} campaigns",
-  pageOf: "{{page}} / {{total}}",
-  previousPage: "Previous page",
-  nextPage: "Next page",
   campaign: "Campaign",
   shopAndMarket: "Shop / market",
+  marketAndTimeZone: "Market / time zone",
   statusLabel: "Status",
   selectionBoundary: "Selection boundary",
   product: "Product",
@@ -320,7 +317,6 @@ const en = {
   filterState: "Filter creator state",
   eligibilityCategoryFilter: "Reachability category",
   reasonFilter: "Detailed reason",
-  clearFilters: "Clear creator filters",
   allStates: "All states",
   creator: "Creator",
   expectedSales: "Expected sales",
@@ -794,12 +790,9 @@ const zh = {
   statusFilter: "定邀计划状态",
   allStatuses: "全部状态",
   noCampaignsForStatus: "当前状态下没有定邀计划。",
-  paginationSummary: "显示第 {{from}}–{{to}} 条，共 {{total}} 条",
-  pageOf: "{{page}} / {{total}}",
-  previousPage: "上一页",
-  nextPage: "下一页",
   campaign: "定邀计划",
   shopAndMarket: "店铺 / 市场",
+  marketAndTimeZone: "市场 / 时区",
   statusLabel: "状态",
   selectionBoundary: "筛选边界",
   product: "商品",
@@ -1022,7 +1015,6 @@ const zh = {
   filterState: "筛选达人状态",
   eligibilityCategoryFilter: "可触达性分类",
   reasonFilter: "具体原因",
-  clearFilters: "清除达人筛选",
   allStates: "全部状态",
   creator: "达人",
   expectedSales: "预期销量",
@@ -3306,6 +3298,7 @@ const operationalCopy = {
 
 const commissionCopy = {
   de: {
+    marketAndTimeZone: "Markt / Zeitzone",
     ordinaryCommissionColumn: "Standardprovision %",
     shopAdsCommissionColumn: "Shop-Ads-Provision %",
     ordinaryCommissionRate: "Standardprovision",
@@ -3316,6 +3309,7 @@ const commissionCopy = {
       "Gilt für Bestellungen aus vom Verkäufer finanzierten Shop Ads und kann höher oder niedriger als die Standardprovision sein.",
   },
   es: {
+    marketAndTimeZone: "Mercado / zona horaria",
     ordinaryCommissionColumn: "Comisión estándar %",
     shopAdsCommissionColumn: "Comisión de Shop Ads %",
     ordinaryCommissionRate: "Comisión estándar",
@@ -3326,6 +3320,7 @@ const commissionCopy = {
       "Se usa para pedidos atribuidos a Shop Ads financiados por el vendedor y puede ser mayor o menor que la comisión estándar.",
   },
   fr: {
+    marketAndTimeZone: "Marché / fuseau horaire",
     ordinaryCommissionColumn: "Commission standard %",
     shopAdsCommissionColumn: "Commission Shop Ads %",
     ordinaryCommissionRate: "Commission standard",
@@ -3336,6 +3331,7 @@ const commissionCopy = {
       "Utilisée pour les commandes attribuées aux Shop Ads financées par le vendeur ; elle peut être supérieure ou inférieure à la commission standard.",
   },
   id: {
+    marketAndTimeZone: "Pasar / zona waktu",
     ordinaryCommissionColumn: "Komisi standar %",
     shopAdsCommissionColumn: "Komisi Shop Ads %",
     ordinaryCommissionRate: "Komisi standar",
@@ -3346,6 +3342,7 @@ const commissionCopy = {
       "Digunakan untuk pesanan dari Shop Ads yang didanai penjual dan dapat lebih tinggi atau lebih rendah dari komisi standar.",
   },
   it: {
+    marketAndTimeZone: "Mercato / fuso orario",
     ordinaryCommissionColumn: "Commissione standard %",
     shopAdsCommissionColumn: "Commissione Shop Ads %",
     ordinaryCommissionRate: "Commissione standard",
@@ -3356,6 +3353,7 @@ const commissionCopy = {
       "Usata per gli ordini attribuiti a Shop Ads finanziati dal venditore; può essere superiore o inferiore alla commissione standard.",
   },
   th: {
+    marketAndTimeZone: "ตลาด / เขตเวลา",
     ordinaryCommissionColumn: "คอมมิชชันปกติ %",
     shopAdsCommissionColumn: "คอมมิชชัน Shop Ads %",
     ordinaryCommissionRate: "อัตราคอมมิชชันปกติ",

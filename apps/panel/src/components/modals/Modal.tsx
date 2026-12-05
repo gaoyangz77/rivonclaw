@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 // re-exports `Overlays`, which imports this file, and that cycle would bite at
 // module-init time.
 import { TkPrivate } from "../design-system/Privacy.js";
+import { ModalDismissContext } from "./modal-dismiss-context.js";
 
 const openModalStack: string[] = [];
 let documentOverflowBeforeModal = "";
@@ -181,14 +182,18 @@ export function Modal({
             )}
           </div>
         )}
-        {bodyLeadContent ? (
-          <div className="modal-scroll-region">
-            {bodyLeadContent}
-            {children}
-          </div>
-        ) : (
-          children
-        )}
+        <ModalDismissContext.Provider
+          value={{ onClose, closeLabel, hideCloseButton: hideCloseButton === true }}
+        >
+          {bodyLeadContent ? (
+            <div className="modal-scroll-region">
+              {bodyLeadContent}
+              {children}
+            </div>
+          ) : (
+            children
+          )}
+        </ModalDismissContext.Provider>
       </div>
     </div>
   );

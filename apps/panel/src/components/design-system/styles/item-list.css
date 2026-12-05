@@ -8,6 +8,26 @@
   list-style: none;
 }
 
+/* Records of several lines: a line between rows, each row with its own block inset. The first and
+   last rows keep the container's own inset, so the list does not add space at either end. */
+.tk-v1-item-list-divided {
+  gap: 0;
+}
+
+.tk-v1-item-list-divided > .tk-v1-item-list-row {
+  padding-block: var(--tk-v1-space-3);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+}
+
+.tk-v1-item-list-divided > .tk-v1-item-list-row:first-child {
+  padding-top: 0;
+}
+
+.tk-v1-item-list-divided > .tk-v1-item-list-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
 .tk-v1-item-list-row {
   display: flex;
   align-items: center;
@@ -40,4 +60,16 @@
 
 .tk-v1-item-list-action {
   flex: 0 0 auto;
+}
+
+.tk-v1-item-list-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+}
+
+.tk-v1-item-list-footer {
+  margin-top: var(--tk-v1-space-1);
 }

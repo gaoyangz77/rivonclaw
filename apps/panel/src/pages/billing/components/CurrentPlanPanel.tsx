@@ -3,7 +3,8 @@ import { observer } from "mobx-react-lite";
 import {
   TkAlert,
   TkButton,
-  TkMetric,
+  TkFormStack,
+  TkKeyValueList,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
@@ -16,7 +17,6 @@ import {
   formatCredits,
 } from "../../../lib/copilot-plan.js";
 import { formatLocalizedDate } from "../../../lib/format-datetime.js";
-import "../billing-plan.css";
 
 interface CurrentPlanPanelProps {
   /** The signed-in user may buy or change the plan (the account owner). */
@@ -94,38 +94,47 @@ export const CurrentPlanPanel = observer(function CurrentPlanPanel({
     >
       <TkPanelHeader title={t("copilotPlan.current.title")} actions={manageActions} />
       <TkPanelBody>
-        <div className="billing-plan-stack">
-          <div className="billing-plan-facts">
-            <TkMetric label={t("copilotPlan.current.plan")} value={t(`copilotPlan.plans.${plan.planId}`)} />
-            <TkMetric
-              label={t("copilotPlan.current.featureGroup")}
-              value={t(`copilotPlan.featureGroups.${plan.featureGroup}`)}
-            />
-            <TkMetric
-              label={t("copilotPlan.current.creditsPerMonth")}
-              value={formatCredits(plan.monthlyCredits, locale)}
-            />
-            <TkMetric label={t("copilotPlan.current.price")} value={price} />
-            <TkMetric
-              label={t("copilotPlan.current.interval")}
-              value={onFree || onContract ? "—" : t(`copilotPlan.intervals.${interval}`)}
-            />
-            <TkMetric
-              label={t("copilotPlan.current.periodEnd")}
-              value={
-                plan.validUntil
+        <TkFormStack>
+          <TkKeyValueList
+            items={[
+              {
+                id: "plan",
+                label: t("copilotPlan.current.plan"),
+                value: t(`copilotPlan.plans.${plan.planId}`),
+              },
+              {
+                id: "featureGroup",
+                label: t("copilotPlan.current.featureGroup"),
+                value: t(`copilotPlan.featureGroups.${plan.featureGroup}`),
+              },
+              {
+                id: "credits",
+                label: t("copilotPlan.current.creditsPerMonth"),
+                value: formatCredits(plan.monthlyCredits, locale),
+              },
+              { id: "price", label: t("copilotPlan.current.price"), value: price },
+              {
+                id: "interval",
+                label: t("copilotPlan.current.interval"),
+                value: onFree || onContract ? "—" : t(`copilotPlan.intervals.${interval}`),
+              },
+              {
+                id: "periodEnd",
+                label: t("copilotPlan.current.periodEnd"),
+                value: plan.validUntil
                   ? formatLocalizedDate(plan.validUntil, locale)
-                  : t("copilotPlan.current.noPeriodEnd")
-              }
-            />
-            <TkMetric
-              label={t("copilotPlan.current.subAccounts")}
-              value={t("copilotPlan.current.subAccountsValue", {
-                active: status.subAccounts.active,
-                limit: status.subAccounts.limit,
-              })}
-            />
-          </div>
+                  : t("copilotPlan.current.noPeriodEnd"),
+              },
+              {
+                id: "subAccounts",
+                label: t("copilotPlan.current.subAccounts"),
+                value: t("copilotPlan.current.subAccountsValue", {
+                  active: status.subAccounts.active,
+                  limit: status.subAccounts.limit,
+                }),
+              },
+            ]}
+          />
           {couponText && (
             <TkAlert tone="info" title={t("copilotPlan.current.coupon")}>
               {couponText}
@@ -133,7 +142,7 @@ export const CurrentPlanPanel = observer(function CurrentPlanPanel({
           )}
           {onContract && <TkAlert tone="info">{t("copilotPlan.current.contract")}</TkAlert>}
           {!canManage && <TkAlert tone="info">{t("copilotPlan.current.ownerOnly")}</TkAlert>}
-        </div>
+        </TkFormStack>
       </TkPanelBody>
     </TkPanel>
   );

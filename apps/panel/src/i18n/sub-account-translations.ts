@@ -59,6 +59,7 @@ const copy = {
     rolesDescription:
       "A role is a named set of sections. Change a role and every sub-account using it follows.",
     createRole: "New role",
+    editRole: "Edit role",
     noRoles: "No roles yet.",
     systemRole: "Built-in",
     /** Localized names for the built-in roles the backend seeds, keyed by `AccountSystemRoleKey`. */
@@ -147,6 +148,7 @@ const copy = {
     rolesTitle: "角色",
     rolesDescription: "角色是一组板块权限的集合。修改角色后，使用该角色的所有子账号同步生效。",
     createRole: "新建角色",
+    editRole: "编辑角色",
     noRoles: "还没有角色。",
     systemRole: "内置",
     systemRoleNames: {
@@ -235,6 +237,7 @@ const copy = {
     rolesDescription:
       "Eine Rolle ist ein benannter Satz von Bereichen. Ändern Sie die Rolle, gilt das sofort für alle Unterkonten mit dieser Rolle.",
     createRole: "Neue Rolle",
+    editRole: "Rolle bearbeiten",
     noRoles: "Noch keine Rollen.",
     systemRole: "Vorgegeben",
     systemRoleNames: {
@@ -326,6 +329,7 @@ const copy = {
     rolesDescription:
       "Un rol es un conjunto de secciones con nombre. Si cambias el rol, todas las subcuentas que lo usan se actualizan.",
     createRole: "Nuevo rol",
+    editRole: "Editar rol",
     noRoles: "Aún no hay roles.",
     systemRole: "Integrado",
     systemRoleNames: {
@@ -417,6 +421,7 @@ const copy = {
     rolesDescription:
       "Un rôle est un ensemble de sections nommé. Modifiez le rôle et tous les sous-comptes qui l’utilisent suivent.",
     createRole: "Nouveau rôle",
+    editRole: "Modifier le rôle",
     noRoles: "Aucun rôle pour l’instant.",
     systemRole: "Intégré",
     systemRoleNames: {
@@ -507,6 +512,7 @@ const copy = {
     rolesDescription:
       "Peran adalah kumpulan bagian yang diberi nama. Ubah perannya, semua subakun yang memakainya ikut berubah.",
     createRole: "Peran baru",
+    editRole: "Ubah peran",
     noRoles: "Belum ada peran.",
     systemRole: "Bawaan",
     systemRoleNames: {
@@ -597,6 +603,7 @@ const copy = {
     rolesDescription:
       "Un ruolo è un insieme di sezioni con un nome. Modifica il ruolo e tutti i sottoaccount che lo usano si adeguano.",
     createRole: "Nuovo ruolo",
+    editRole: "Modifica ruolo",
     noRoles: "Ancora nessun ruolo.",
     systemRole: "Predefinito",
     systemRoleNames: {
@@ -683,6 +690,7 @@ const copy = {
     rolesTitle: "บทบาท",
     rolesDescription: "บทบาทคือชุดของส่วนงานที่ตั้งชื่อไว้ เมื่อแก้ไขบทบาท บัญชีย่อยทุกบัญชีที่ใช้บทบาทนั้นจะเปลี่ยนตาม",
     createRole: "สร้างบทบาท",
+    editRole: "แก้ไขบทบาท",
     noRoles: "ยังไม่มีบทบาท",
     systemRole: "ในระบบ",
     systemRoleNames: {

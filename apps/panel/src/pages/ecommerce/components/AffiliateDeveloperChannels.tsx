@@ -1,8 +1,18 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { UserIcon } from "../../../components/icons.js";
-import { Select } from "../../../components/inputs/Select.js";
-import { TkButton } from "../../../components/design-system/index.js";
+import {
+  TkBadge,
+  TkButton,
+  TkChoiceSelect,
+  TkCluster,
+  TkPanel,
+  TkPanelBody,
+  TkPanelHeader,
+  TkTableFrame,
+  TkText,
+  type TkBadgeTone,
+} from "../../../components/design-system/index.js";
 
 /** The select value that stands for "no BD" in an account owner picker. */
 export const UNASSIGNED_ID = "__UNASSIGNED__";
@@ -17,138 +27,212 @@ export type ChannelAccount = {
   lastError?: string | null;
 };
 
+export type ChannelKind = "WHATSAPP" | "EMAIL";
+
+type Translate = ReturnType<typeof useTranslation>["t"];
+
+const channelLabel = (channel: ChannelKind) => (channel === "WHATSAPP" ? "WhatsApp" : "Outlook");
+
+/** A count of accounts, with the number of unhealthy ones beside it when there are any. */
 export function ChannelCount({ total, unhealthy }: { total: number; unhealthy: number }) {
   return (
-    <span className={`affiliate-bd-channel-count ${unhealthy > 0 ? "has-warning" : ""}`}>
-      <strong>{total}</strong>
-      {unhealthy > 0 && <small>{unhealthy}</small>}
-    </span>
+    <TkCluster gap="sm" justify="end">
+      <span>{total}</span>
+      {unhealthy > 0 && <TkBadge tone="warning">{unhealthy}</TkBadge>}
+    </TkCluster>
   );
 }
 
-export function ChannelAccountRows({
-  channel,
-  accounts,
+function statusTone(status: string): TkBadgeTone {
+  switch (status.toUpperCase()) {
+    case GQL.WhatsAppAccountStatus.Connected:
+      return "success";
+    case GQL.WhatsAppAccountStatus.Error:
+      return "danger";
+    default:
+      return "neutral";
+  }
+}
+
+function statusLabel(channel: ChannelKind, status: string, t: Translate): string {
+  return channel === "WHATSAPP"
+    ? t(`ecommerce.affiliateWorkspace.whatsapp.status.${status}`, { defaultValue: status })
+    : t(`ecommerce.affiliateWorkspace.email.status.${status.toLowerCase()}`, {
+        defaultValue: status,
+      });
+}
+
+/**
+ * Outreach accounts as table rows: the account, its status, and what can be done with it. The BD
+ * detail passes `onTransfer` (and the preferred-sender controls); the unassigned-accounts dialog
+ * passes the owner picker instead and shows the channel column, since both channels share a table.
+ */
+export function ChannelAccountsTable({
+  entries,
+  showChannel = false,
   ownerOptions,
   onOwnerChange,
   onTransfer,
   onReconnect,
-  preferredAccountId,
+  preferredAccountIds,
   onSetPreferred,
   preferredBusy,
   t,
 }: {
-  channel: "WHATSAPP" | "EMAIL";
-  accounts: ChannelAccount[];
+  entries: Array<{ channel: ChannelKind; account: ChannelAccount }>;
+  /** A column naming the channel, for a table that mixes WhatsApp and Outlook accounts. */
+  showChannel?: boolean;
   ownerOptions?: Array<{ value: string; label: string }>;
-  onOwnerChange?: (channel: "WHATSAPP" | "EMAIL", accountId: string, ownerId: string) => void;
-  onTransfer?: (channel: "WHATSAPP" | "EMAIL", account: ChannelAccount) => void;
+  onOwnerChange?: (channel: ChannelKind, accountId: string, ownerId: string) => void;
+  onTransfer?: (channel: ChannelKind, account: ChannelAccount) => void;
   onReconnect?: (accountId: string) => void;
-  preferredAccountId?: string | null;
-  onSetPreferred?: (channel: "WHATSAPP" | "EMAIL", accountId: string) => void;
+  /** The preferred account of each channel, by channel. */
+  preferredAccountIds?: Partial<Record<ChannelKind, string | null>>;
+  onSetPreferred?: (channel: ChannelKind, accountId: string) => void;
   preferredBusy?: boolean;
-  t: ReturnType<typeof useTranslation>["t"];
+  t: Translate;
 }) {
+  const owners = Boolean(ownerOptions && onOwnerChange);
+  const hasActions = Boolean(onTransfer || onReconnect);
   return (
-    <>
-      {accounts.map((account) => {
-        const address = account.phoneNumber || account.emailAddress;
-        const statusLabel =
-          channel === "WHATSAPP"
-            ? t(`ecommerce.affiliateWorkspace.whatsapp.status.${account.status}`, {
-                defaultValue: account.status,
-              })
-            : t(`ecommerce.affiliateWorkspace.email.status.${account.status.toLowerCase()}`, {
-                defaultValue: account.status,
-              });
-        const preferred = preferredAccountId === account.id;
-        return (
-          <div className="affiliate-channel-row" key={account.id}>
-            <span className="affiliate-channel-kind">
-              {channel === "WHATSAPP" ? "WhatsApp" : "Outlook"}
-            </span>
-            <div className="affiliate-channel-account-identity">
-              <span className="affiliate-channel-account-avatar">
-                <UserIcon />
-              </span>
-              <div>
-                <strong>
-                  {account.displayName || address || t("ecommerce.affiliateTeam.unnamedAccount")}
-                </strong>
-                {address && account.displayName && <small>{address}</small>}
-                {account.lastError && (
-                  <small className="affiliate-channel-error-reason">{account.lastError}</small>
-                )}
-              </div>
-            </div>
-            <span className={`affiliate-channel-health ${account.status.toLowerCase()}`}>
-              {statusLabel}
-            </span>
+    <TkTableFrame variant="embedded">
+      <table>
+        <thead>
+          <tr>
+            {showChannel && (
+              <th className="tk-v1-table-cell-shrink">{t("ecommerce.affiliateTeam.channels")}</th>
+            )}
+            <th>{t("ecommerce.affiliateTeam.accountColumn")}</th>
+            <th className="tk-v1-table-cell-shrink">{t("ecommerce.affiliateTeam.statusColumn")}</th>
             {onSetPreferred && (
-              <button
-                className={`affiliate-channel-preferred ${preferred ? "is-preferred" : ""}`}
-                type="button"
-                onClick={() => onSetPreferred(channel, account.id)}
-                disabled={preferredBusy || preferred}
-                aria-pressed={preferred}
-              >
-                <span aria-hidden="true">★</span>
-                {preferred
-                  ? t("ecommerce.affiliateTeam.preferredAccount", { defaultValue: "Preferred" })
-                  : t("ecommerce.affiliateTeam.makePreferred", { defaultValue: "Make preferred" })}
-              </button>
+              <th className="tk-v1-table-cell-shrink">
+                {t("ecommerce.affiliateTeam.preferredAccount", { defaultValue: "Preferred" })}
+              </th>
             )}
-            {(onTransfer ||
-              (channel === "WHATSAPP" &&
-                account.status !== GQL.WhatsAppAccountStatus.Connected &&
-                account.status !== GQL.WhatsAppAccountStatus.Revoked &&
-                onReconnect)) && (
-              <div className="affiliate-channel-row-actions">
-                {channel === "WHATSAPP" &&
-                  account.status !== GQL.WhatsAppAccountStatus.Connected &&
-                  account.status !== GQL.WhatsAppAccountStatus.Revoked &&
-                  onReconnect && (
-                    <TkButton
-                      variant="primary"
-                      size="sm"
-                      type="button"
-                      onClick={() => onReconnect(account.id)}
-                    >
-                      {t("ecommerce.affiliateTeam.reconnectChannel", { defaultValue: "Reconnect" })}
-                    </TkButton>
-                  )}
-                {onTransfer && (
-                  <button
-                    className="affiliate-channel-transfer-button"
-                    type="button"
-                    onClick={() => onTransfer(channel, account)}
-                  >
-                    {t("ecommerce.affiliateTeam.transferAccount")}
-                  </button>
+            {owners && <th>{t("ecommerce.affiliateTeam.assignDeveloper")}</th>}
+            {hasActions && (
+              <th className="tk-v1-table-cell-end">
+                <span className="sr-only">{t("common.actions", { defaultValue: "Actions" })}</span>
+              </th>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map(({ channel, account }) => {
+            const address = account.phoneNumber || account.emailAddress;
+            const preferred = preferredAccountIds?.[channel] === account.id;
+            const canReconnect =
+              channel === "WHATSAPP" &&
+              account.status !== GQL.WhatsAppAccountStatus.Connected &&
+              account.status !== GQL.WhatsAppAccountStatus.Revoked &&
+              onReconnect;
+            return (
+              <tr key={`${channel}-${account.id}`}>
+                {showChannel && (
+                  <td className="tk-v1-table-cell-shrink">{channelLabel(channel)}</td>
                 )}
-              </div>
-            )}
-            {ownerOptions && onOwnerChange && (
-              <label className="affiliate-channel-owner-field">
-                <span>{t("ecommerce.affiliateTeam.assignDeveloper")}</span>
-                <Select
-                  value={account.businessDeveloperId ?? UNASSIGNED_ID}
-                  onChange={(value) => onOwnerChange(channel, account.id, value)}
-                  options={ownerOptions}
-                  ariaLabel={t("ecommerce.affiliateTeam.assignDeveloper")}
-                  searchable
-                  searchPlaceholder={t("ecommerce.affiliateTeam.ownerSearchPlaceholder")}
-                />
-              </label>
-            )}
-          </div>
-        );
-      })}
-    </>
+                <td>
+                  <strong>
+                    {account.displayName || address || t("ecommerce.affiliateTeam.unnamedAccount")}
+                  </strong>
+                  {address && account.displayName && (
+                    <>
+                      <br />
+                      <TkText tone="muted" size="supporting">
+                        {address}
+                      </TkText>
+                    </>
+                  )}
+                  {account.lastError && (
+                    <>
+                      <br />
+                      <TkText tone="muted" size="supporting">
+                        {account.lastError}
+                      </TkText>
+                    </>
+                  )}
+                </td>
+                <td className="tk-v1-table-cell-shrink">
+                  <TkBadge tone={statusTone(account.status)}>
+                    {statusLabel(channel, account.status, t)}
+                  </TkBadge>
+                </td>
+                {onSetPreferred && (
+                  <td className="tk-v1-table-cell-shrink">
+                    <TkButton
+                      size="sm"
+                      variant={preferred ? "primary" : "secondary"}
+                      type="button"
+                      onClick={() => onSetPreferred(channel, account.id)}
+                      disabled={preferredBusy || preferred}
+                      aria-pressed={preferred}
+                    >
+                      {preferred
+                        ? t("ecommerce.affiliateTeam.preferredAccount", {
+                            defaultValue: "Preferred",
+                          })
+                        : t("ecommerce.affiliateTeam.makePreferred", {
+                            defaultValue: "Make preferred",
+                          })}
+                    </TkButton>
+                  </td>
+                )}
+                {owners && ownerOptions && onOwnerChange && (
+                  <td>
+                    <TkChoiceSelect
+                      label={t("ecommerce.affiliateTeam.assignDeveloper")}
+                      hideLabel
+                      width="md"
+                      value={account.businessDeveloperId ?? UNASSIGNED_ID}
+                      onChange={(value) => onOwnerChange(channel, account.id, value)}
+                      options={ownerOptions}
+                      searchable
+                      searchPlaceholder={t("ecommerce.affiliateTeam.ownerSearchPlaceholder")}
+                    />
+                  </td>
+                )}
+                {hasActions && (
+                  <td className="tk-v1-table-cell-end">
+                    <TkCluster gap="sm" justify="end">
+                      {canReconnect && (
+                        <TkButton
+                          variant="primary"
+                          size="sm"
+                          type="button"
+                          onClick={() => onReconnect(account.id)}
+                        >
+                          {t("ecommerce.affiliateTeam.reconnectChannel", {
+                            defaultValue: "Reconnect",
+                          })}
+                        </TkButton>
+                      )}
+                      {onTransfer && (
+                        <TkButton
+                          variant="secondary"
+                          size="sm"
+                          type="button"
+                          onClick={() => onTransfer(channel, account)}
+                        >
+                          {t("ecommerce.affiliateTeam.transferAccount")}
+                        </TkButton>
+                      )}
+                    </TkCluster>
+                  </td>
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </TkTableFrame>
   );
 }
 
-export function ChannelWorkspaceCard({
+/**
+ * One channel of a BD (WhatsApp or Outlook) as a panel: the channel's name and health, its connect
+ * action in the header, and its accounts as a table.
+ */
+export function ChannelAccountsPanel({
   channel,
   accounts,
   onTransfer,
@@ -161,77 +245,67 @@ export function ChannelWorkspaceCard({
   preferredBusy,
   t,
 }: {
-  channel: "WHATSAPP" | "EMAIL";
+  channel: ChannelKind;
   accounts: ChannelAccount[];
-  onTransfer: (channel: "WHATSAPP" | "EMAIL", account: ChannelAccount) => void;
+  onTransfer: (channel: ChannelKind, account: ChannelAccount) => void;
   canConnect: boolean;
   connecting: boolean;
   onConnect: () => void;
   onReconnect?: (accountId: string) => void;
   preferredAccountId?: string | null;
-  onSetPreferred?: (channel: "WHATSAPP" | "EMAIL", accountId: string) => void;
+  onSetPreferred?: (channel: ChannelKind, accountId: string) => void;
   preferredBusy?: boolean;
-  t: ReturnType<typeof useTranslation>["t"];
+  t: Translate;
 }) {
-  const label = channel === "WHATSAPP" ? "WhatsApp" : "Outlook";
   const healthyCount = accounts.filter(
     (account) => account.status.toLowerCase() === "connected",
   ).length;
+  const healthy = healthyCount === accounts.length && accounts.length > 0;
+  let body: ReactNode;
+  if (accounts.length > 0) {
+    body = (
+      <ChannelAccountsTable
+        entries={accounts.map((account) => ({ channel, account }))}
+        onTransfer={onTransfer}
+        onReconnect={onReconnect}
+        preferredAccountIds={{ [channel]: preferredAccountId ?? null }}
+        onSetPreferred={onSetPreferred}
+        preferredBusy={preferredBusy}
+        t={t}
+      />
+    );
+  } else {
+    body = <TkPanelBody>{t("ecommerce.affiliateTeam.noChannels")}</TkPanelBody>;
+  }
   return (
-    <section
-      className={`affiliate-bd-channel-card is-${channel.toLowerCase()} ${connecting ? "is-expanded" : ""}`}
-    >
-      <header className="affiliate-bd-channel-card-head">
-        <div className="affiliate-bd-channel-brand">
-          <span aria-hidden="true">{channel === "WHATSAPP" ? "W" : "O"}</span>
-          <div>
-            <strong>{label}</strong>
-            <small>
-              {channel === "WHATSAPP"
-                ? t("ecommerce.affiliateTeam.whatsappAccounts")
-                : t("ecommerce.affiliateTeam.emailAccounts")}
-            </small>
-          </div>
-        </div>
-        <div className="affiliate-bd-channel-card-actions">
-          <span
-            className={`affiliate-bd-channel-signal ${healthyCount === accounts.length && accounts.length > 0 ? "is-healthy" : ""}`}
-          >
-            <i aria-hidden="true" />
-            {healthyCount}/{accounts.length}
-          </span>
-          {canConnect && (
-            <TkButton
-              variant="secondary"
-              size="sm"
-              className={`affiliate-channel-connect-button ${connecting ? "is-expanded" : ""}`}
-              type="button"
-              onClick={onConnect}
-              aria-expanded={connecting}
-            >
-              {connecting ? t("common.close") : t("ecommerce.affiliateTeam.connectChannel")}
-            </TkButton>
-          )}
-        </div>
-      </header>
-      <div className="affiliate-bd-channel-card-body">
-        {accounts.length > 0 ? (
-          <ChannelAccountRows
-            channel={channel}
-            accounts={accounts}
-            onTransfer={onTransfer}
-            onReconnect={onReconnect}
-            preferredAccountId={preferredAccountId}
-            onSetPreferred={onSetPreferred}
-            preferredBusy={preferredBusy}
-            t={t}
-          />
-        ) : (
-          <div className="affiliate-bd-channel-card-empty">
-            {t("ecommerce.affiliateTeam.noChannels")}
-          </div>
-        )}
-      </div>
-    </section>
+    <TkPanel padding="none" clip>
+      <TkPanelHeader
+        headingLevel={4}
+        title={channelLabel(channel)}
+        description={
+          channel === "WHATSAPP"
+            ? t("ecommerce.affiliateTeam.whatsappAccounts")
+            : t("ecommerce.affiliateTeam.emailAccounts")
+        }
+        actions={
+          <>
+            <TkBadge dot tone={healthy ? "success" : "neutral"}>
+              {healthyCount}/{accounts.length}
+            </TkBadge>
+            {canConnect && (
+              <TkButton
+                variant="secondary"
+                type="button"
+                onClick={onConnect}
+                aria-expanded={connecting}
+              >
+                {connecting ? t("common.close") : t("ecommerce.affiliateTeam.connectChannel")}
+              </TkButton>
+            )}
+          </>
+        }
+      />
+      {body}
+    </TkPanel>
   );
 }

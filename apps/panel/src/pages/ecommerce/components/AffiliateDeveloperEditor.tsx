@@ -1,12 +1,19 @@
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { InfoIcon } from "../../../components/icons.js";
 import {
+  TkBadge,
   TkButton,
   TkChoiceSelect,
+  TkCluster,
   TkField,
+  TkFormStack,
+  TkModalBody,
+  TkModalFooter,
+  TkPanel,
+  TkPanelBody,
   TkSwitch,
-  TkSwitchControl,
+  TkText,
+  TkTextArea,
 } from "../../../components/design-system/index.js";
 import { hostSupports } from "../../../host/index.js";
 import { useServiceExecutors } from "../hooks/useServiceExecutors.js";
@@ -18,6 +25,8 @@ import {
   type DeveloperForm,
 } from "../affiliate-developer-form.js";
 
+type Translate = ReturnType<typeof useTranslation>["t"];
+
 export function DeveloperIntakeLimits({
   form,
   setForm,
@@ -27,45 +36,39 @@ export function DeveloperIntakeLimits({
 }) {
   const { t } = useTranslation();
   if (!form.acceptingCreators) return null;
-  // A sub-setting of intake, so it is a nested row of the same card rather than
-  // a section of its own. The quota rules sit right under the switch but outside
-  // its <label>: TkSwitch's description would fold the whole paragraph into the
-  // switch's accessible name.
+  // A sub-setting of intake, so it is a nested row of the same panel rather than a section of its
+  // own. The quota rules sit right under the switch but outside its <label>: TkSwitch's
+  // description would fold the whole paragraph into the switch's accessible name.
   return (
-    <div className="affiliate-bd-intake-limits">
-      <div className="affiliate-bd-intake-limits-head">
-        <TkSwitch
-          className="affiliate-bd-intake-toggle"
-          label={t("ecommerce.affiliateTeam.intakeLimitsEnabled")}
-          checked={form.creatorIntakeLimitsEnabled}
-          onChange={(checked) => setForm({ ...form, creatorIntakeLimitsEnabled: checked })}
-        />
-        <p className="affiliate-bd-intake-hint">
-          {t("ecommerce.affiliateTeam.creatorIntakeLimitsHint")}
-        </p>
-      </div>
-      {form.creatorIntakeLimitsEnabled && (
-        <div className="affiliate-bd-intake-fields">
-          {(["weeklyCreatorLimit", "monthlyCreatorLimit"] as const).map((field) => (
-            <TkField
-              key={field}
-              label={t(`ecommerce.affiliateTeam.${field}`)}
-              type="number"
-              min={1}
-              max={2_147_483_647}
-              step={1}
-              value={form[field] || ""}
-              error={
-                !validIntakeLimit(form[field])
-                  ? t("ecommerce.affiliateTeam.creatorIntakeLimitInvalid")
-                  : undefined
-              }
-              onChange={(event) => setForm({ ...form, [field]: Number(event.target.value) })}
-            />
-          ))}
-        </div>
-      )}
-    </div>
+    <TkFormStack gap="sm" data-testid="developer-intake-limits">
+      <TkSwitch
+        label={t("ecommerce.affiliateTeam.intakeLimitsEnabled")}
+        checked={form.creatorIntakeLimitsEnabled}
+        onChange={(checked) => setForm({ ...form, creatorIntakeLimitsEnabled: checked })}
+      />
+      <TkText tone="muted" size="supporting" as="p" measure>
+        {t("ecommerce.affiliateTeam.creatorIntakeLimitsHint")}
+      </TkText>
+      {form.creatorIntakeLimitsEnabled &&
+        (["weeklyCreatorLimit", "monthlyCreatorLimit"] as const).map((field) => (
+          <TkField
+            key={field}
+            label={t(`ecommerce.affiliateTeam.${field}`)}
+            width="xs"
+            type="number"
+            min={1}
+            max={2_147_483_647}
+            step={1}
+            value={form[field] || ""}
+            error={
+              !validIntakeLimit(form[field])
+                ? t("ecommerce.affiliateTeam.creatorIntakeLimitInvalid")
+                : undefined
+            }
+            onChange={(event) => setForm({ ...form, [field]: Number(event.target.value) })}
+          />
+        ))}
+    </TkFormStack>
   );
 }
 
@@ -78,121 +81,25 @@ export function DeveloperCreatorIntake({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="affiliate-bd-creator-intake">
-      <TkSwitch
-        className="affiliate-bd-intake-toggle"
-        label={t("ecommerce.affiliateTeam.acceptingCreators")}
-        checked={form.acceptingCreators}
-        onChange={(checked) => setForm({ ...form, acceptingCreators: checked })}
-      />
-      <DeveloperIntakeLimits form={form} setForm={setForm} />
-    </div>
+    <TkPanel variant="subtle" padding="none" data-testid="developer-creator-intake">
+      <TkPanelBody>
+        <TkFormStack>
+          <TkSwitch
+            label={t("ecommerce.affiliateTeam.acceptingCreators")}
+            checked={form.acceptingCreators}
+            onChange={(checked) => setForm({ ...form, acceptingCreators: checked })}
+          />
+          <DeveloperIntakeLimits form={form} setForm={setForm} />
+        </TkFormStack>
+      </TkPanelBody>
+    </TkPanel>
   );
 }
 
-export function DeveloperEditor({
-  form,
-  setForm,
-  onCancel,
-  onSave,
-  saving,
-  myDeviceId,
-  t,
-}: {
-  form: DeveloperForm;
-  setForm: (form: DeveloperForm) => void;
-  onCancel: () => void;
-  onSave: () => void;
-  saving: boolean;
-  myDeviceId: string | null;
-  t: ReturnType<typeof useTranslation>["t"];
-}) {
-  return (
-    <div className="affiliate-developer-editor">
-      {/*
-       * Only the body scrolls; the modal's title bar above and the decision row
-       * below stay put, so Save is reachable however tall the form grows.
-       */}
-      <div className="affiliate-developer-editor-body">
-        <div className="affiliate-developer-editor-column">
-          <TkField
-            label={t("ecommerce.affiliateTeam.internalName")}
-            width="md"
-            value={form.displayName}
-            onChange={(event) => setForm({ ...form, displayName: event.target.value })}
-            hint={t("ecommerce.affiliateTeam.internalNameHint")}
-          />
-          <TkField
-            label={t("ecommerce.affiliateTeam.creatorDisplayName")}
-            width="md"
-            value={form.creatorDisplayName}
-            onChange={(event) => setForm({ ...form, creatorDisplayName: event.target.value })}
-            placeholder={t("ecommerce.affiliateTeam.creatorDisplayNamePlaceholder")}
-            hint={t("ecommerce.affiliateTeam.creatorDisplayNameHint")}
-          />
-          <TkChoiceSelect
-            label={t("ecommerce.affiliateTeam.workMode")}
-            width="md"
-            value={form.agentAssistanceMode}
-            onChange={(value) =>
-              setForm({ ...form, agentAssistanceMode: value as GQL.AffiliateAgentAssistanceMode })
-            }
-            options={[
-              {
-                value: GQL.AffiliateAgentAssistanceMode.AiAssisted,
-                label: t("ecommerce.affiliateTeam.aiAssisted"),
-              },
-              {
-                value: GQL.AffiliateAgentAssistanceMode.HumanOnly,
-                label: t("ecommerce.affiliateTeam.humanOnly"),
-              },
-            ]}
-          />
-          <DeveloperDeviceBinding form={form} setForm={setForm} myDeviceId={myDeviceId} t={t} />
-        </div>
-        <div className="affiliate-developer-editor-column">
-          <AffiliateBusinessDeveloperShopScopeEditor
-            value={form}
-            onChange={(scope) => setForm({ ...form, ...scope })}
-          />
-          <DeveloperCreatorIntake form={form} setForm={setForm} />
-        </div>
-        <label className="affiliate-developer-editor-guidance">
-          <span>{t("ecommerce.affiliateTeam.workingStyle")}</span>
-          <textarea
-            className="input"
-            rows={4}
-            value={form.businessPrompt}
-            onChange={(event) => setForm({ ...form, businessPrompt: event.target.value })}
-            placeholder={t("ecommerce.affiliateTeam.workingStylePlaceholder")}
-          />
-          <small className="affiliate-bd-prompt-hint">
-            <InfoIcon />
-            {t("ecommerce.affiliateTeam.workingStylePlaceholder")}
-          </small>
-        </label>
-      </div>
-      <div className="affiliate-developer-editor-actions">
-        <TkButton variant="secondary" onClick={onCancel}>
-          {t("common.cancel")}
-        </TkButton>
-        <TkButton
-          variant="primary"
-          onClick={onSave}
-          disabled={
-            saving ||
-            !form.displayName.trim() ||
-            !validDeveloperIntake(form) ||
-            !validDeveloperShopScope(form)
-          }
-        >
-          {t("common.save")}
-        </TkButton>
-      </div>
-    </div>
-  );
-}
-
+/**
+ * The fields of a BD's profile, in one order for both places that edit it: the new-BD dialog and
+ * the Work settings tab of the BD detail.
+ */
 export function DeveloperProfileEditor({
   form,
   setForm,
@@ -202,12 +109,11 @@ export function DeveloperProfileEditor({
   form: DeveloperForm;
   setForm: (form: DeveloperForm) => void;
   myDeviceId: string | null;
-  t: ReturnType<typeof useTranslation>["t"];
+  t: Translate;
 }) {
   return (
-    <div className="affiliate-bd-inline-editor">
+    <TkFormStack>
       <TkField
-        className="affiliate-bd-inline-name"
         label={t("ecommerce.affiliateTeam.internalName")}
         width="md"
         value={form.displayName}
@@ -241,26 +147,71 @@ export function DeveloperProfileEditor({
         ]}
       />
       <DeveloperDeviceBinding form={form} setForm={setForm} myDeviceId={myDeviceId} t={t} />
-      <DeveloperCreatorIntake form={form} setForm={setForm} />
       <AffiliateBusinessDeveloperShopScopeEditor
         value={form}
         onChange={(scope) => setForm({ ...form, ...scope })}
       />
-      <label className="affiliate-bd-inline-prompt">
-        <span>{t("ecommerce.affiliateTeam.workingStyle")}</span>
-        <textarea
-          className="input"
-          rows={5}
-          value={form.businessPrompt}
-          onChange={(event) => setForm({ ...form, businessPrompt: event.target.value })}
-          placeholder={t("ecommerce.affiliateTeam.workingStylePlaceholder")}
-        />
-        <small className="affiliate-bd-prompt-hint">
-          <InfoIcon />
-          {t("ecommerce.affiliateTeam.workingStylePlaceholder")}
-        </small>
-      </label>
-    </div>
+      <DeveloperCreatorIntake form={form} setForm={setForm} />
+      <TkTextArea
+        label={t("ecommerce.affiliateTeam.workingStyle")}
+        rows={5}
+        value={form.businessPrompt}
+        onChange={(event) => setForm({ ...form, businessPrompt: event.target.value })}
+        placeholder={t("ecommerce.affiliateTeam.workingStylePlaceholder")}
+        hint={t("ecommerce.affiliateTeam.workingStylePlaceholder")}
+      />
+    </TkFormStack>
+  );
+}
+
+/**
+ * The body and footer of the new-BD dialog (a form dialog); the dialog's header is the caller's.
+ * Only the body scrolls, so Save stays reachable however tall the form grows.
+ */
+export function DeveloperEditor({
+  form,
+  setForm,
+  onCancel,
+  onSave,
+  saving,
+  myDeviceId,
+  t,
+}: {
+  form: DeveloperForm;
+  setForm: (form: DeveloperForm) => void;
+  onCancel: () => void;
+  onSave: () => void;
+  saving: boolean;
+  myDeviceId: string | null;
+  t: Translate;
+}) {
+  return (
+    <>
+      <TkModalBody scroll>
+        <DeveloperProfileEditor form={form} setForm={setForm} myDeviceId={myDeviceId} t={t} />
+      </TkModalBody>
+      <TkModalFooter
+        cancel={
+          <TkButton variant="secondary" onClick={onCancel}>
+            {t("common.cancel")}
+          </TkButton>
+        }
+        primary={
+          <TkButton
+            variant="primary"
+            onClick={onSave}
+            disabled={
+              saving ||
+              !form.displayName.trim() ||
+              !validDeveloperIntake(form) ||
+              !validDeveloperShopScope(form)
+            }
+          >
+            {t("common.save")}
+          </TkButton>
+        }
+      />
+    </>
   );
 }
 
@@ -280,25 +231,27 @@ function DeveloperDeviceBinding({
   form: DeveloperForm;
   setForm: (form: DeveloperForm) => void;
   myDeviceId: string | null;
-  t: ReturnType<typeof useTranslation>["t"];
+  t: Translate;
 }) {
   const serviceExecutors = useServiceExecutors();
   if (!hostSupports("csBridge")) {
     // A browser has no device: show where the outreach runs instead of a switch.
     if (form.executor === "BACKEND") {
       return (
-        <div className="affiliate-bd-device-field">
-          <span>{t("ecommerce.affiliateTeam.outreachDevice")}</span>
-          <span className="badge badge-success">{t("ecommerce.affiliateTeam.outreachCloud")}</span>
-        </div>
+        <TkCluster>
+          <TkText>{t("ecommerce.affiliateTeam.outreachDevice")}</TkText>
+          <TkBadge tone="success">{t("ecommerce.affiliateTeam.outreachCloud")}</TkBadge>
+        </TkCluster>
       );
     }
     if (serviceExecutors.affiliate) {
       return (
-        <div className="affiliate-bd-device-field">
-          <span>{t("ecommerce.affiliateTeam.outreachDevice")}</span>
-          <small className="form-hint">{t("ecommerce.affiliateTeam.outreachCloudPending")}</small>
-        </div>
+        <TkFormStack gap="sm">
+          <TkText>{t("ecommerce.affiliateTeam.outreachDevice")}</TkText>
+          <TkText tone="muted" size="supporting">
+            {t("ecommerce.affiliateTeam.outreachCloudPending")}
+          </TkText>
+        </TkFormStack>
       );
     }
   }
@@ -310,22 +263,17 @@ function DeveloperDeviceBinding({
       ? t("ecommerce.affiliateTeam.outreachDeviceOther")
       : t("ecommerce.affiliateTeam.outreachDeviceNone");
   return (
-    <div className="affiliate-bd-device-field">
-      <span>{t("ecommerce.affiliateTeam.outreachDevice")}</span>
-      <div className="affiliate-bd-device-control">
-        <TkSwitchControl
-          label={t("ecommerce.affiliateTeam.outreachDevice")}
-          checked={boundToThisDevice}
-          onChange={() =>
-            setForm({ ...form, deviceId: boundToThisDevice ? "" : (myDeviceId ?? "") })
-          }
-          disabled={!myDeviceId}
-        />
-        <span className={`badge ${boundToThisDevice ? "badge-success" : "badge-warning"}`}>
-          {statusLabel}
-        </span>
-      </div>
-      <small className="form-hint">{t("ecommerce.affiliateTeam.outreachDeviceHint")}</small>
-    </div>
+    <TkFormStack gap="sm">
+      <TkSwitch
+        label={t("ecommerce.affiliateTeam.outreachDevice")}
+        description={t("ecommerce.affiliateTeam.outreachDeviceHint")}
+        checked={boundToThisDevice}
+        onChange={() => setForm({ ...form, deviceId: boundToThisDevice ? "" : (myDeviceId ?? "") })}
+        disabled={!myDeviceId}
+      />
+      <TkCluster>
+        <TkBadge tone={boundToThisDevice ? "success" : "warning"}>{statusLabel}</TkBadge>
+      </TkCluster>
+    </TkFormStack>
   );
 }

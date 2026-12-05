@@ -4,12 +4,13 @@ import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import {
   TkAlert,
-  TkBadge,
   TkButton,
   TkEmptyState,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
+  TkPanelBody,
+  TkPanelHeader,
 } from "../../components/design-system/index.js";
 import { ModuleNuxBanner } from "../../components/onboarding/ModuleNuxBanner.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
@@ -101,24 +102,6 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
         data-tutorial-id="after-sale-header"
         title={t("ecommerce.afterSale.pageTitle")}
         description={t("ecommerce.afterSale.pageSubtitle")}
-        actions={
-          <>
-            {afterSale.loaded ? (
-              <TkBadge tone="info">
-                {t("ecommerce.afterSale.totalCount", { count: afterSale.totalCount })}
-              </TkBadge>
-            ) : null}
-            <TkButton
-              variant="secondary"
-              disabled={afterSale.loading}
-              aria-busy={afterSale.loading || undefined}
-              onClick={() => afterSale.fetchRequests().catch(() => {})}
-            >
-              {t("common.refresh")}
-            </TkButton>
-            <AfterSaleExportButton />
-          </>
-        }
       />
       <ModuleNuxBanner
         moduleKey="afterSale"
@@ -129,7 +112,6 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
         ctaLabel={firstRequest ? t("onboardingModules.afterSaleGuideCta") : undefined}
         onCtaClick={firstRequest ? () => void afterSale.openDetail(firstRequest.key).catch(() => {}) : undefined}
       />
-      <AfterSaleFilters />
       {notice ? (
         <TkAlert
           tone="success"
@@ -145,14 +127,26 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
           })}
         </TkAlert>
       ) : null}
-      {afterSale.error ? (
-        <TkAlert tone="danger" title={t("ecommerce.afterSale.loadFailed")}>
-          {afterSale.error}
-        </TkAlert>
-      ) : null}
-      <div data-tutorial-id="after-sale-table">
+      {/* List page (README 6.19): one panel holding the header, the filter bar and the table. */}
+      <TkPanel padding="none" data-tutorial-id="after-sale-table">
+        <TkPanelHeader
+          title={
+            afterSale.loaded
+              ? t("ecommerce.afterSale.totalCount", { count: afterSale.totalCount })
+              : t("ecommerce.afterSale.pageTitle")
+          }
+          actions={<AfterSaleExportButton />}
+        />
+        <AfterSaleFilters />
+        {afterSale.error ? (
+          <TkPanelBody>
+            <TkAlert tone="danger" title={t("ecommerce.afterSale.loadFailed")}>
+              {afterSale.error}
+            </TkAlert>
+          </TkPanelBody>
+        ) : null}
         {showReassuringEmpty ? (
-          <TkPanel variant="subtle" padding="lg" data-testid="after-sale-reassuring-empty">
+          <TkPanelBody data-testid="after-sale-reassuring-empty">
             <TkEmptyState
               eyebrow={t("onboardingModules.afterSaleGuideBadge")}
               title={t("onboardingModules.afterSaleEmptyActiveTitle")}
@@ -167,11 +161,11 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
                 </TkButton>
               }
             />
-          </TkPanel>
+          </TkPanelBody>
         ) : (
           <AfterSaleTable />
         )}
-      </div>
+      </TkPanel>
       <AfterSaleDetailModal />
     </TkPageFrame>
   );

@@ -3,7 +3,7 @@ import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "rec
 import type { GQL } from "@rivonclaw/core";
 import { formatCohortDay, formatNumber } from "../affiliate-analytics-format.js";
 import { buildCoverageBandRows, coverageShopLabel } from "../affiliate-overview.js";
-import { TkButton } from "../../../components/design-system/index.js";
+import { TkAlert, TkButton, TkText } from "../../../components/design-system/index.js";
 
 /**
  * Recharts' default `YAxis` width. The band is a separate chart from the one it
@@ -85,9 +85,9 @@ export function AffiliateCoverageBand({
           </AreaChart>
         </ResponsiveContainer>
       </div>
-      <p className="affiliate-coverage-band-caption">
+      <TkText as="p" tone="muted" size="supporting">
         {t("ecommerce.affiliateAnalytics.coverage.bandCaption", { count: coverage.shopsSelected })}
-      </p>
+      </TkText>
     </div>
   );
 }
@@ -129,12 +129,9 @@ export function AffiliateCoverageNotice({
 
   if (boundary === null) {
     return (
-      <div className="affiliate-coverage-notice is-empty" role="note">
-        <strong>{t("ecommerce.affiliateAnalytics.coverage.noneTitle")}</strong>
-        <p>
-          {t("ecommerce.affiliateAnalytics.coverage.noneBody", { count: coverage.shopsSelected })}
-        </p>
-      </div>
+      <TkAlert tone="warning" title={t("ecommerce.affiliateAnalytics.coverage.noneTitle")}>
+        {t("ecommerce.affiliateAnalytics.coverage.noneBody", { count: coverage.shopsSelected })}
+      </TkAlert>
     );
   }
 
@@ -146,51 +143,59 @@ export function AffiliateCoverageNotice({
   const remaining = coverage.shops
     .filter((shop) => !limiting.some((limit) => limit.shopId === shop.shopId))
     .map((shop) => shop.shopId);
+  const hasActions = partialDays > 0 || canExclude;
 
   return (
-    <div className="affiliate-coverage-notice" role="note">
-      <p className="affiliate-coverage-boundary">
-        {t("ecommerce.affiliateAnalytics.coverage.boundary", {
-          date: formatCohortDay(boundary, locale),
-          shops: formatNumber(shopsWithData, locale),
-        })}
-      </p>
-      {partialDays > 0 ? (
-        <p className="affiliate-coverage-partial">
-          {t("ecommerce.affiliateAnalytics.coverage.partialDays", { count: partialDays })}
-        </p>
-      ) : null}
-      <div className="affiliate-coverage-actions">
-        {partialDays > 0 ? (
-          <TkButton
-            variant="secondary"
-            type="button"
-            aria-pressed={restrictToCovered}
-            onClick={() => onRestrictToCoveredChange(!restrictToCovered)}
-          >
-            {restrictToCovered
-              ? t("ecommerce.affiliateAnalytics.coverage.showFullRange")
-              : t("ecommerce.affiliateAnalytics.coverage.restrictToCovered")}
-          </TkButton>
-        ) : null}
-        {canExclude ? (
-          <TkButton variant="secondary" type="button" onClick={() => onExcludeShops?.(remaining)}>
-            {t("ecommerce.affiliateAnalytics.coverage.excludeLimiting", { count: limiting.length })}
-          </TkButton>
-        ) : null}
-      </div>
-      {limiting.length > 0 ? (
-        <p className="affiliate-coverage-limiting">
-          {t("ecommerce.affiliateAnalytics.coverage.limitingShops", {
-            shops: limiting.map((shop) => coverageShopLabel(shop)).join(" · "),
+    <TkAlert
+      tone="info"
+      actions={
+        hasActions ? (
+          <>
+            {partialDays > 0 ? (
+              <TkButton
+                size="sm"
+                aria-pressed={restrictToCovered}
+                onClick={() => onRestrictToCoveredChange(!restrictToCovered)}
+              >
+                {restrictToCovered
+                  ? t("ecommerce.affiliateAnalytics.coverage.showFullRange")
+                  : t("ecommerce.affiliateAnalytics.coverage.restrictToCovered")}
+              </TkButton>
+            ) : null}
+            {canExclude ? (
+              <TkButton size="sm" onClick={() => onExcludeShops?.(remaining)}>
+                {t("ecommerce.affiliateAnalytics.coverage.excludeLimiting", {
+                  count: limiting.length,
+                })}
+              </TkButton>
+            ) : null}
+          </>
+        ) : undefined
+      }
+    >
+      <div className="affiliate-coverage-notice-body">
+        <TkText as="p">
+          {t("ecommerce.affiliateAnalytics.coverage.boundary", {
+            date: formatCohortDay(boundary, locale),
+            shops: formatNumber(shopsWithData, locale),
           })}
-        </p>
-      ) : null}
-      {restrictToCovered ? null : (
-        <p className="affiliate-coverage-dashed">
-          {t("ecommerce.affiliateAnalytics.coverage.dashedNote")}
-        </p>
-      )}
-    </div>
+        </TkText>
+        {partialDays > 0 ? (
+          <TkText as="p">
+            {t("ecommerce.affiliateAnalytics.coverage.partialDays", { count: partialDays })}
+          </TkText>
+        ) : null}
+        {limiting.length > 0 ? (
+          <TkText as="p">
+            {t("ecommerce.affiliateAnalytics.coverage.limitingShops", {
+              shops: limiting.map((shop) => coverageShopLabel(shop)).join(" · "),
+            })}
+          </TkText>
+        ) : null}
+        {restrictToCovered ? null : (
+          <TkText as="p">{t("ecommerce.affiliateAnalytics.coverage.dashedNote")}</TkText>
+        )}
+      </div>
+    </TkAlert>
   );
 }

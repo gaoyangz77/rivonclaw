@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { TkButton, TkField } from "../../../components/design-system/index.js";
+import { TkButton, TkCluster, TkField } from "../../../components/design-system/index.js";
 
 /** The longest name the Backend accepts. */
 export const MAX_NAME_LENGTH = 80;
@@ -40,41 +40,47 @@ export function NameEditor({
 
   if (draft === null) {
     return (
-      <span className="backend-channels-name">
+      <TkCluster gap="sm">
         <strong>{name}</strong>
         {canRename && (
-          <TkButton size="sm" variant="ghost" aria-label={`${t("backendChannels.edit.rename")}: ${name}`} onClick={() => setDraft(initial)}>
+          <TkButton
+            size="sm"
+            variant="ghost"
+            aria-label={`${t("backendChannels.edit.rename")}: ${name}`}
+            onClick={() => setDraft(initial)}
+          >
             {t("backendChannels.edit.rename")}
           </TkButton>
         )}
-      </span>
+      </TkCluster>
     );
   }
 
   return (
     <form
-      className="backend-channels-name-form"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
       }}
     >
-      <TkField
-        width="md"
-        label={label}
-        hideLabel
-        value={draft}
-        maxLength={MAX_NAME_LENGTH}
-        hint={t("backendChannels.edit.hint", { max: MAX_NAME_LENGTH })}
-        autoFocus
-        onChange={(event) => setDraft(event.target.value)}
-      />
-      <TkButton size="sm" variant="primary" type="submit" loading={saving}>
-        {t("backendChannels.edit.save")}
-      </TkButton>
-      <TkButton size="sm" variant="secondary" disabled={saving} onClick={() => setDraft(null)}>
-        {t("backendChannels.edit.cancel")}
-      </TkButton>
+      <TkCluster gap="sm" align="start">
+        <TkField
+          width="md"
+          label={label}
+          hideLabel
+          value={draft}
+          maxLength={MAX_NAME_LENGTH}
+          hint={t("backendChannels.edit.hint", { max: MAX_NAME_LENGTH })}
+          autoFocus
+          onChange={(event) => setDraft(event.target.value)}
+        />
+        <TkButton size="sm" variant="primary" type="submit" loading={saving}>
+          {t("backendChannels.edit.save")}
+        </TkButton>
+        <TkButton size="sm" variant="secondary" disabled={saving} onClick={() => setDraft(null)}>
+          {t("backendChannels.edit.cancel")}
+        </TkButton>
+      </TkCluster>
     </form>
   );
 }

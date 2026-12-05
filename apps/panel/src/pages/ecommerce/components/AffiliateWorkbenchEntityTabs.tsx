@@ -1,7 +1,10 @@
 import { LoadedListBackToTop } from "../../../components/navigation/LoadedListBackToTop.js";
 import { AffiliateSampleShipmentWarning } from "./AffiliateSampleShipment.js";
-import { useMemo, useState } from "react";
-import { AffiliateWorkbenchCreatorMetrics } from "./AffiliateWorkbenchCreatorMetrics.js";
+import { useMemo, useState, type ReactNode } from "react";
+import {
+  AffiliateWorkbenchCreatorMetricCells,
+  AffiliateWorkbenchCreatorMetricHeaders,
+} from "./AffiliateWorkbenchCreatorMetrics.js";
 import { useMutation, useQuery } from "@apollo/client/react";
 import { GQL } from "@rivonclaw/core";
 import { useTranslation } from "react-i18next";
@@ -15,17 +18,24 @@ import { LoadingSpinner } from "../../../components/LoadingSpinner.js";
 import { CompactProductField } from "../../../components/ecommerce/CompactProductField.js";
 import {
   TkAlert,
+  TkBadge,
   TkButton,
+  TkCluster,
   TkEmptyState,
   TkInfoTip,
   TkChoiceSelect,
+  TkField,
+  TkFilterBar,
+  TkPanel,
   TkPanelBody,
+  TkPanelFooter,
   TkInteractiveTableRow,
   TkPrivate,
   TkSegmented,
   TkTableFrame,
-  TkToolbar,
+  TkText,
 } from "../../../components/design-system/index.js";
+import { filterBarLabels } from "../../../lib/pattern-labels.js";
 import { useToast } from "../../../components/Toast.js";
 import { formatAffiliateActor } from "../../../lib/affiliate-actor.js";
 import {
@@ -40,7 +50,6 @@ import {
   type ProductFilterValue,
 } from "../../../components/ecommerce/ProductFilter.js";
 import { MerchantPidFilter, type MerchantPidSelection } from "./MerchantPidFilter.js";
-import { WorkbenchCreatorSearch } from "./WorkbenchCreatorSearch.js";
 import { AffiliateWorkbenchTimeFilter } from "./AffiliateWorkbenchTimeFilter.js";
 import {
   ALL_TIME_WORKBENCH_FILTER,
@@ -239,10 +248,12 @@ function AffiliateWorkbenchSampleList({
     GQL.AffiliateWorkbenchSampleStatusFilter.PendingReview,
   );
   const [protection, setProtection] = useState("ALL");
-  const [creatorSearch, setCreatorSearch] = useState("");
+  const search = useWorkbenchCreatorSearch();
+  const creatorSearch = search.value;
   /** The BD who created the source Campaign. Independent of the Creator-owner BD filter. */
   const [sourceBusinessDeveloperId, setSourceBusinessDeveloperId] = useState("");
-  const sourceBusinessDeveloperOptions = affiliateWorkbenchSourceBdOptions(businessDeveloperOptions);
+  const sourceBusinessDeveloperOptions =
+    affiliateWorkbenchSourceBdOptions(businessDeveloperOptions);
   const pendingReviewView = statusFilter === GQL.AffiliateWorkbenchSampleStatusFilter.PendingReview;
   /**
    * The seller's sort choice. Soonest deadline is the default, but the backend
@@ -426,206 +437,220 @@ function AffiliateWorkbenchSampleList({
           rowCount: items.length,
           completedRowCount: pagination.loaded ? items.length : null,
         });
-  const tableVariant = ignoredView
-    ? "affiliate-workbench-table-samples-rejected"
-    : "affiliate-workbench-table-samples-open";
+  const labels = filterBarLabels(t);
+  const sampleStatusOptions = [
+    {
+      value: GQL.AffiliateWorkbenchSampleStatusFilter.All,
+      label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusAll"),
+    },
+    {
+      value: GQL.AffiliateWorkbenchSampleStatusFilter.PendingReview,
+      label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusPendingReview"),
+    },
+    {
+      value: GQL.AffiliateWorkbenchSampleStatusFilter.Ignored,
+      label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusIgnored"),
+    },
+    {
+      value: GQL.AffiliateWorkbenchSampleStatusFilter.Approved,
+      label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusApproved"),
+    },
+    {
+      value: GQL.AffiliateWorkbenchSampleStatusFilter.Rejected,
+      label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusRejected"),
+    },
+    {
+      value: GQL.AffiliateWorkbenchSampleStatusFilter.Cancelled,
+      label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusCancelled"),
+    },
+    {
+      value: GQL.AffiliateWorkbenchSampleStatusFilter.Expired,
+      label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusExpired"),
+    },
+    {
+      value: GQL.AffiliateWorkbenchSampleStatusFilter.SyncIssue,
+      label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusSyncIssue"),
+    },
+  ];
+  // Filters behind "more filters" that differ from their default, so a set one is never out of sight.
+  const hiddenFilterCount = [
+    selectedBusinessDeveloperId !== (businessDeveloperOptions[0]?.value ?? ""),
+    protection !== "ALL",
+    !businessDeveloperOnly && sourceBusinessDeveloperId !== "",
+    products.length > 0 || Boolean(productKnowledgeId),
+    sortChoice !== "SOONEST_DEADLINE",
+  ].filter(Boolean).length;
+  const summary: ReactNode = ignoredView ? (
+    <TkText tone="muted" size="supporting">
+      {t("ecommerce.affiliateWorkspace.workbench.softRejectedHint")}
+    </TkText>
+  ) : pendingReviewView && page ? (
+    <>
+      <TkText tone="muted" size="supporting">
+        {t("ecommerce.affiliateWorkspace.workbench.summaryOpenCount", {
+          count: page.openCount,
+        })}
+      </TkText>
+      {page.expiringSoonCount > 0 ? (
+        <TkBadge tone="warning">
+          {t("ecommerce.affiliateWorkspace.workbench.summaryExpiringSoon", {
+            count: page.expiringSoonCount,
+          })}
+        </TkBadge>
+      ) : null}
+    </>
+  ) : null;
 
   return (
-    <section
-      className="affiliate-workbench-entity-section"
-      data-tutorial-id="affiliate-workbench-samples"
-    >
-      <div
-        className="affiliate-workbench-entity-toolbar"
+    <TkPanel padding="none" clip data-tutorial-id="affiliate-workbench-samples">
+      <TkFilterBar
+        label={labels.label}
         data-tutorial-id="affiliate-workbench-sample-controls"
-      >
-        <TkToolbar variant="open" className="affiliate-workbench-entity-filters">
-          <AffiliateShopScopeControl
-            label={t("ecommerce.affiliateWorkspace.workbench.colShop")}
-            shops={shops}
-            selected={shopIds ?? shops.map((shop) => shop.id)}
-            onChange={(next) => {
-              setProductSelection({ scope: JSON.stringify([...next].sort()), values: [] });
-              onSelectShops(next.length === shops.length ? null : next);
-            }}
-          />
-          <TkChoiceSelect
-            label={t("ecommerce.affiliateWorkspace.workbench.colStatus")}
-            value={statusFilter}
-            onChange={(value) => setStatusFilter(value as GQL.AffiliateWorkbenchSampleStatusFilter)}
-            options={[
-              {
-                value: GQL.AffiliateWorkbenchSampleStatusFilter.All,
-                label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusAll"),
-              },
-              {
-                value: GQL.AffiliateWorkbenchSampleStatusFilter.PendingReview,
-                label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusPendingReview"),
-              },
-              {
-                value: GQL.AffiliateWorkbenchSampleStatusFilter.Ignored,
-                label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusIgnored"),
-              },
-              {
-                value: GQL.AffiliateWorkbenchSampleStatusFilter.Approved,
-                label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusApproved"),
-              },
-              {
-                value: GQL.AffiliateWorkbenchSampleStatusFilter.Rejected,
-                label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusRejected"),
-              },
-              {
-                value: GQL.AffiliateWorkbenchSampleStatusFilter.Cancelled,
-                label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusCancelled"),
-              },
-              {
-                value: GQL.AffiliateWorkbenchSampleStatusFilter.Expired,
-                label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusExpired"),
-              },
-              {
-                value: GQL.AffiliateWorkbenchSampleStatusFilter.SyncIssue,
-                label: t("ecommerce.affiliateWorkspace.workbench.sampleStatusSyncIssue"),
-              },
-            ]}
-            width="sm"
-          />
-          <AffiliateProtectionFilter value={protection} onChange={setProtection} />
-          <TkChoiceSelect
-            value={selectedBusinessDeveloperId}
-            onChange={onSelectBusinessDeveloper}
-            options={businessDeveloperOptions}
-            width="sm"
-            label={t("ecommerce.affiliateWorkspace.businessDeveloperFilter")}
-            searchable
-            searchPlaceholder={t("ecommerce.affiliateWorkspace.businessDeveloperSearchPlaceholder")}
-          />
-          {businessDeveloperOnly ? null : (
-            <TkChoiceSelect
-              value={sourceBusinessDeveloperId}
-              onChange={setSourceBusinessDeveloperId}
-              options={sourceBusinessDeveloperOptions}
-              width="sm"
-              label={t("ecommerce.affiliateWorkspace.workbench.sourceBusinessDeveloperFilter")}
-              searchable
-              searchPlaceholder={t(
-                "ecommerce.affiliateWorkspace.businessDeveloperSearchPlaceholder",
-              )}
+        search={<WorkbenchCreatorSearchField search={search} />}
+        filters={
+          <>
+            <AffiliateShopScopeControl
+              label={t("ecommerce.affiliateWorkspace.workbench.colShop")}
+              shops={shops}
+              selected={shopIds ?? shops.map((shop) => shop.id)}
+              onChange={(next) => {
+                setProductSelection({ scope: JSON.stringify([...next].sort()), values: [] });
+                onSelectShops(next.length === shops.length ? null : next);
+              }}
             />
-          )}
-          <div className="affiliate-workbench-filter-group">
-            <span className="tk-v1-label">
-              {t("ecommerce.affiliateWorkspace.workbench.colProduct")}
-            </span>
-            <div className="affiliate-workbench-product-controls">
-              <TkSegmented
-                size="sm"
-                className="affiliate-workbench-product-mode"
-                label={t("ecommerce.affiliateWorkspace.workbench.colProduct")}
-                value={productFilterMode}
-                items={[
+            <TkChoiceSelect
+              label={t("ecommerce.affiliateWorkspace.workbench.colStatus")}
+              value={statusFilter}
+              onChange={(value) =>
+                setStatusFilter(value as GQL.AffiliateWorkbenchSampleStatusFilter)
+              }
+              options={sampleStatusOptions}
+              width="sm"
+            />
+            <AffiliateWorkbenchTimeFilter
+              value={timeFilter}
+              onChange={setTimeFilter}
+              selection={timeSelection}
+            />
+          </>
+        }
+        moreFilters={{
+          label: labels.more,
+          activeCount: hiddenFilterCount,
+          content: (
+            <>
+              <TkChoiceSelect
+                value={selectedBusinessDeveloperId}
+                onChange={onSelectBusinessDeveloper}
+                options={businessDeveloperOptions}
+                width="md"
+                label={t("ecommerce.affiliateWorkspace.businessDeveloperFilter")}
+                searchable
+                searchPlaceholder={t(
+                  "ecommerce.affiliateWorkspace.businessDeveloperSearchPlaceholder",
+                )}
+              />
+              <AffiliateProtectionFilter value={protection} onChange={setProtection} />
+              {businessDeveloperOnly ? null : (
+                <TkChoiceSelect
+                  value={sourceBusinessDeveloperId}
+                  onChange={setSourceBusinessDeveloperId}
+                  options={sourceBusinessDeveloperOptions}
+                  width="md"
+                  label={t("ecommerce.affiliateWorkspace.workbench.sourceBusinessDeveloperFilter")}
+                  searchable
+                  searchPlaceholder={t(
+                    "ecommerce.affiliateWorkspace.businessDeveloperSearchPlaceholder",
+                  )}
+                />
+              )}
+              <div className="tk-v1-field">
+                <span className="tk-v1-label">
+                  {t("ecommerce.affiliateWorkspace.workbench.colProduct")}
+                </span>
+                <div className="affiliate-workbench-product-controls">
+                  <TkSegmented
+                    size="sm"
+                    label={t("ecommerce.affiliateWorkspace.workbench.colProduct")}
+                    value={productFilterMode}
+                    items={[
+                      {
+                        id: "catalog",
+                        label: t("ecommerce.affiliateWorkspace.workbench.catalogProducts"),
+                      },
+                      {
+                        id: "knowledge",
+                        label: t("ecommerce.affiliateWorkspace.workbench.merchantPidMode"),
+                      },
+                    ]}
+                    onChange={(mode) => {
+                      if (mode === productFilterMode) return;
+                      if (mode === "catalog") {
+                        setProductFilterMode("catalog");
+                        setKnowledgeSelection(null);
+                      } else {
+                        setProductFilterMode("knowledge");
+                        setProductSelection({ scope: shopScope, values: [] });
+                      }
+                    }}
+                  />
+                  {productFilterMode === "catalog" ? (
+                    <ProductFilter
+                      key={shopScope}
+                      shopIds={shopIds ?? undefined}
+                      value={products}
+                      onChange={(values) => setProductSelection({ scope: shopScope, values })}
+                    />
+                  ) : (
+                    <MerchantPidFilter
+                      value={knowledgeSelection}
+                      onChange={setKnowledgeSelection}
+                      shopScoped={shopIds !== null}
+                    />
+                  )}
+                </div>
+              </div>
+              <TkChoiceSelect
+                label={t("ecommerce.affiliateWorkspace.workbench.sampleSortLabel")}
+                value={effectiveSortChoice}
+                onChange={(value) => setSortChoice(value as SampleSortChoice)}
+                options={[
+                  ...(pendingReviewView
+                    ? [
+                        {
+                          value: "SOONEST_DEADLINE",
+                          label: t(
+                            "ecommerce.affiliateWorkspace.workbench.sampleSortSoonestDeadlineFirst",
+                          ),
+                        },
+                      ]
+                    : []),
                   {
-                    id: "catalog",
-                    label: t("ecommerce.affiliateWorkspace.workbench.catalogProducts"),
+                    value: "OLDEST_APPLICATION",
+                    label: t("ecommerce.affiliateWorkspace.workbench.sampleSortOldestFirst"),
                   },
                   {
-                    id: "knowledge",
-                    label: t("ecommerce.affiliateWorkspace.workbench.merchantPidMode"),
+                    value: "NEWEST_APPLICATION",
+                    label: t("ecommerce.affiliateWorkspace.workbench.sampleSortNewestFirst"),
                   },
                 ]}
-                onChange={(mode) => {
-                  if (mode === productFilterMode) return;
-                  if (mode === "catalog") {
-                    setProductFilterMode("catalog");
-                    setKnowledgeSelection(null);
-                  } else {
-                    setProductFilterMode("knowledge");
-                    setProductSelection({ scope: shopScope, values: [] });
-                  }
-                }}
+                width="sm"
               />
-              {productFilterMode === "catalog" ? (
-                <ProductFilter
-                  key={shopScope}
-                  shopIds={shopIds ?? undefined}
-                  value={products}
-                  onChange={(values) => setProductSelection({ scope: shopScope, values })}
-                />
-              ) : (
-                <MerchantPidFilter
-                  value={knowledgeSelection}
-                  onChange={setKnowledgeSelection}
-                  shopScoped={shopIds !== null}
-                />
-              )}
-            </div>
-          </div>
-          <AffiliateWorkbenchTimeFilter
-            value={timeFilter}
-            onChange={setTimeFilter}
-            selection={timeSelection}
-          />
-        </TkToolbar>
-        <TkToolbar variant="open" className="affiliate-workbench-filter-actions-row">
-          <div className="affiliate-workbench-filter-search-actions">
-            <WorkbenchCreatorSearch value={creatorSearch} onChange={setCreatorSearch} />
-            <TkButton className="affiliate-workbench-filter-refresh" onClick={() => void refetch()}>
-              {t("common.refresh")}
-            </TkButton>
-          </div>
-          {/* Ordering is not a filter, so it sits apart from them at the row's end. */}
-          <div className="affiliate-workbench-filter-order">
-            <TkChoiceSelect
-              label={t("ecommerce.affiliateWorkspace.workbench.sampleSortLabel")}
-              value={effectiveSortChoice}
-              onChange={(value) => setSortChoice(value as SampleSortChoice)}
-              options={[
-                ...(pendingReviewView
-                  ? [
-                      {
-                        value: "SOONEST_DEADLINE",
-                        label: t("ecommerce.affiliateWorkspace.workbench.sampleSortSoonestDeadlineFirst"),
-                      },
-                    ]
-                  : []),
-                {
-                  value: "OLDEST_APPLICATION",
-                  label: t("ecommerce.affiliateWorkspace.workbench.sampleSortOldestFirst"),
-                },
-                {
-                  value: "NEWEST_APPLICATION",
-                  label: t("ecommerce.affiliateWorkspace.workbench.sampleSortNewestFirst"),
-                },
-              ]}
-              width="sm"
-            />
-          </div>
-        </TkToolbar>
-        {ignoredView ? (
-          <p className="affiliate-workbench-entity-summary">
-            {t("ecommerce.affiliateWorkspace.workbench.softRejectedHint")}
-          </p>
-        ) : pendingReviewView && page ? (
-          <p className="affiliate-workbench-entity-summary">
-            {t("ecommerce.affiliateWorkspace.workbench.summaryOpenCount", {
-              count: page.openCount,
-            })}
-            {page.expiringSoonCount > 0 ? (
-              <>
-                <span className="affiliate-workbench-summary-divider" aria-hidden="true">
-                  ·
-                </span>
-                <span className="affiliate-workbench-summary-warning">
-                  {t("ecommerce.affiliateWorkspace.workbench.summaryExpiringSoon", {
-                    count: page.expiringSoonCount,
-                  })}
-                </span>
-              </>
-            ) : null}
-          </p>
-        ) : null}
-      </div>
+            </>
+          ),
+        }}
+        refresh={{ label: labels.refresh, onClick: () => void refetch(), loading }}
+        submit={{ label: labels.search, onClick: search.apply }}
+      />
+      {summary ? (
+        <TkPanelBody padding="sm">
+          <TkCluster>{summary}</TkCluster>
+        </TkPanelBody>
+      ) : null}
       {viewState === "loading" ? (
-        <LoadingSpinner variant="page" />
+        <TkPanelBody>
+          <LoadingSpinner variant="page" />
+        </TkPanelBody>
       ) : viewState === "error" ? (
         <WorkbenchError
           message={
@@ -643,39 +668,35 @@ function AffiliateWorkbenchSampleList({
           onClear={productKnowledgeId ? () => setKnowledgeSelection(null) : undefined}
         />
       ) : viewState === "empty" ? (
-        <WorkbenchEmpty>
-          {t(
-            ignoredView
-              ? "ecommerce.affiliateWorkspace.workbench.noSoftRejectedSamples"
-              : pendingReviewView
-                ? "ecommerce.affiliateWorkspace.workbench.noSamples"
-                : "ecommerce.affiliateWorkspace.workbench.noSamplesForStatus",
-          )}
-        </WorkbenchEmpty>
+        <TkPanelBody>
+          <TkEmptyState
+            title={t(
+              ignoredView
+                ? "ecommerce.affiliateWorkspace.workbench.noSoftRejectedSamples"
+                : pendingReviewView
+                  ? "ecommerce.affiliateWorkspace.workbench.noSamples"
+                  : "ecommerce.affiliateWorkspace.workbench.noSamplesForStatus",
+            )}
+          />
+        </TkPanelBody>
       ) : (
-        <TkTableFrame variant="embedded" className="affiliate-workbench-entity-table-frame">
-          <table className={`affiliate-workbench-entity-table ${tableVariant}`}>
-            <colgroup>
-              <col className="affiliate-workbench-col-time" />
-              <col className="affiliate-workbench-col-creator" />
-              <col className="affiliate-workbench-col-tags" />
-              <col className="affiliate-workbench-col-shop" />
-              <col className="affiliate-workbench-col-product" />
-              <col className="affiliate-workbench-col-source" />
-              <col className="affiliate-workbench-col-metrics" />
-              <col className="affiliate-workbench-col-support" />
-              <col className="affiliate-workbench-col-status" />
-              <col className="affiliate-workbench-col-action" />
-            </colgroup>
+        <TkTableFrame variant="embedded">
+          <table>
             <thead>
               <tr>
-                <th>{t("ecommerce.affiliateWorkspace.workbench.colAppliedAt")} <TkInfoTip label={t("ecommerce.affiliateWorkspace.workbench.appliedAtHint")} /></th>
+                <th className="tk-v1-table-cell-shrink">
+                  {t("ecommerce.affiliateWorkspace.workbench.colAppliedAt")}{" "}
+                  <TkInfoTip label={t("ecommerce.affiliateWorkspace.workbench.appliedAtHint")} />
+                </th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colCreator")}</th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colTags")}</th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colShop")}</th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colProduct")}</th>
-                <th>{t("ecommerce.affiliateWorkspace.workbench.colSource")} <TkInfoTip label={t("ecommerce.affiliateWorkspace.workbench.colSourceHint")} /></th>
-                <th>{t("ecommerce.affiliateWorkspace.workbench.colCreatorMetrics")} <TkInfoTip label={t("ecommerce.affiliateWorkspace.workbench.creatorMetricsHint")} /></th>
+                <th>
+                  {t("ecommerce.affiliateWorkspace.workbench.colSource")}{" "}
+                  <TkInfoTip label={t("ecommerce.affiliateWorkspace.workbench.colSourceHint")} />
+                </th>
+                <AffiliateWorkbenchCreatorMetricHeaders />
                 {ignoredView ? (
                   <>
                     <th>{t("ecommerce.affiliateWorkspace.workbench.colHandler")}</th>
@@ -701,7 +722,7 @@ function AffiliateWorkbenchSampleList({
                   className="affiliate-workbench-entity-table-row"
                   onActivate={() => openRow(row)}
                 >
-                  <td>
+                  <td className="tk-v1-table-cell-shrink">
                     <TimeCell
                       value={row.sampleApplication.appliedAt}
                       marker={sampleAppliedAtMarker(row.sampleApplication.appliedAtBasis)}
@@ -741,7 +762,7 @@ function AffiliateWorkbenchSampleList({
                   <td>
                     <SampleSourceCell row={row} />
                   </td>
-                  <td><AffiliateWorkbenchCreatorMetrics row={row} /></td>
+                  <AffiliateWorkbenchCreatorMetricCells row={row} />
                   {ignoredView ? (
                     <>
                       <td>
@@ -752,14 +773,14 @@ function AffiliateWorkbenchSampleList({
                           {awaitingPlatformExpiry(row.sampleApplication, nowMs)
                             ? t("ecommerce.affiliateWorkspace.workbench.awaitingPlatformExpiry")
                             : row.sampleApplication.approveExpirationAt
-                            ? t("ecommerce.affiliateWorkspace.workbench.expiresAt", {
-                                value: formatLocalizedRelativeTime(
-                                  new Date(row.sampleApplication.approveExpirationAt).getTime(),
-                                  nowMs,
-                                  panelI18n.language,
-                                ),
-                              })
-                            : "—"}
+                              ? t("ecommerce.affiliateWorkspace.workbench.expiresAt", {
+                                  value: formatLocalizedRelativeTime(
+                                    new Date(row.sampleApplication.approveExpirationAt).getTime(),
+                                    nowMs,
+                                    panelI18n.language,
+                                  ),
+                                })
+                              : "—"}
                         </div>
                       </td>
                       <td className="tk-v1-table-cell-end">
@@ -770,7 +791,10 @@ function AffiliateWorkbenchSampleList({
                               variant="secondary"
                               size="sm"
                               type="button"
-                              disabled={row.viewerCanPerformDailyOperations !== true || reopeningRowId === row.id}
+                              disabled={
+                                row.viewerCanPerformDailyOperations !== true ||
+                                reopeningRowId === row.id
+                              }
                               onClick={() => void reopenRow(row)}
                             >
                               {reopeningRowId === row.id
@@ -797,7 +821,10 @@ function AffiliateWorkbenchSampleList({
                       <td>
                         <div className="affiliate-workbench-cell-badges">
                           <SampleStateBadge sampleApplication={row.sampleApplication} />
-                          <AffiliateSampleShipmentWarning sample={row.sampleApplication} nowMs={nowMs} />
+                          <AffiliateSampleShipmentWarning
+                            sample={row.sampleApplication}
+                            nowMs={nowMs}
+                          />
                           <StatusBadges
                             protectedCreator={row.protected}
                             humanOnly={row.humanOnly}
@@ -830,38 +857,28 @@ function AffiliateWorkbenchSampleList({
                 </TkInteractiveTableRow>
               ))}
             </tbody>
-            {!hasMore && items.length > 0 ? (
-              <tfoot>
-                <tr>
-                  <td className="affiliate-workbench-table-footer" colSpan={10}>
-                    {t(
-                      ignoredView
-                        ? "ecommerce.affiliateWorkspace.workbench.allSamplesLoadedSoftRejected"
-                        : pendingReviewView
-                          ? "ecommerce.affiliateWorkspace.workbench.allSamplesLoadedOpen"
-                          : "ecommerce.affiliateWorkspace.workbench.allSamplesLoaded",
-                      { count: items.length },
-                    )}
-                  </td>
-                </tr>
-              </tfoot>
-            ) : null}
           </table>
         </TkTableFrame>
       )}
       <LoadedListBackToTop enabled={pagination.pageCount > 1} />
-      {hasMore ? (
-        <TkButton
-          variant="secondary"
-          className="affiliate-workbench-load-more"
-          type="button"
-          disabled={loading}
-          onClick={() => void loadMore()}
-        >
-          {loading ? t("common.loading") : t("ecommerce.affiliateWorkspace.workbench.loadMore")}
-        </TkButton>
-      ) : null}
-    </section>
+      <LoadMoreFooter
+        hasMore={hasMore}
+        loading={loading}
+        onLoadMore={() => void loadMore()}
+        loadedText={
+          items.length > 0
+            ? t(
+                ignoredView
+                  ? "ecommerce.affiliateWorkspace.workbench.allSamplesLoadedSoftRejected"
+                  : pendingReviewView
+                    ? "ecommerce.affiliateWorkspace.workbench.allSamplesLoadedOpen"
+                    : "ecommerce.affiliateWorkspace.workbench.allSamplesLoaded",
+                { count: items.length },
+              )
+            : null
+        }
+      />
+    </TkPanel>
   );
 }
 
@@ -898,7 +915,10 @@ function SampleSourceCell({ row }: { row: GQL.AffiliateWorkbenchSampleRow }) {
   }
   return (
     <div className="affiliate-workbench-cell-source">
-      <span className="affiliate-workbench-cell-source-campaign" title={row.sourceCampaignName}>
+      <span
+        className="affiliate-workbench-cell-source-campaign tk-v1-table-truncate"
+        title={row.sourceCampaignName}
+      >
         {row.sourceCampaignName}
       </span>
       {row.sourceBusinessDeveloperName ? (
@@ -942,7 +962,8 @@ function AffiliateWorkbenchMessageList({
   const queryShopScope = JSON.stringify(queryShopIds ? [...queryShopIds].sort() : null);
   const shopFilter = { shopId: null, ...(queryShopIds !== null ? { shopIds: queryShopIds } : {}) };
   const [protection, setProtection] = useState("ALL");
-  const [creatorSearch, setCreatorSearch] = useState("");
+  const search = useWorkbenchCreatorSearch();
+  const creatorSearch = search.value;
   /**
    * Waiting-time order. A backend cursor is bound to the order that minted it,
    * so this belongs in `filterKey` — changing it must start a fresh page 1,
@@ -1077,173 +1098,164 @@ function AffiliateWorkbenchMessageList({
     },
   ];
 
+  const labels = filterBarLabels(t);
+  const hiddenFilterCount = [
+    timeFilter.preset !== ALL_TIME_WORKBENCH_FILTER.preset,
+    selectedBusinessDeveloperId !== (businessDeveloperOptions[0]?.value ?? ""),
+    protection !== "ALL",
+    sortOrder !== GQL.EcomSortOrder.Asc,
+  ].filter(Boolean).length;
+
   return (
-    <section
-      className="affiliate-workbench-entity-section"
-      data-tutorial-id="affiliate-workbench-messages"
-    >
-      <div
-        className="affiliate-workbench-entity-toolbar"
+    <TkPanel padding="none" clip data-tutorial-id="affiliate-workbench-messages">
+      <TkFilterBar
+        label={labels.label}
         data-tutorial-id="affiliate-workbench-message-controls"
-      >
-        <div className="affiliate-workbench-filter-channel-row">
-          <div className="affiliate-workbench-filter-channel-head">
-            <span className="tk-v1-label">
-              {t("ecommerce.affiliateWorkspace.workbench.colChannelSource")}
-            </span>
-            <div
-              className="affiliate-workbench-channel-chips affiliate-workbench-filter-channels"
-              role="group"
-              aria-label={t("ecommerce.affiliateWorkspace.workbench.colChannelSource")}
-            >
-              {channelChips.map((chip) => (
-                <button
-                  key={chip.value || "ALL"}
-                  type="button"
-                  className={`affiliate-workbench-channel-chip${channel === chip.value ? " affiliate-workbench-channel-chip-active" : ""}`}
-                  aria-pressed={channel === chip.value}
-                  onClick={() => selectChannel(chip.value)}
-                >
-                  {chip.label}
-                  {chip.count != null ? <span>{chip.count}</span> : null}
-                </button>
-              ))}
+        search={<WorkbenchCreatorSearchField search={search} />}
+        filters={
+          <>
+            <div className="tk-v1-field">
+              <span className="tk-v1-label">
+                {t("ecommerce.affiliateWorkspace.workbench.colChannelSource")}
+              </span>
+              <TkSegmented
+                label={t("ecommerce.affiliateWorkspace.workbench.colChannelSource")}
+                value={channel || "ALL"}
+                onChange={(next) =>
+                  selectChannel(next === "ALL" ? "" : (next as GQL.AffiliateMessageChannel))
+                }
+                items={channelChips.map((chip) => ({
+                  id: chip.value || "ALL",
+                  label: chip.count != null ? `${chip.label} ${chip.count}` : chip.label,
+                }))}
+              />
             </div>
-          </div>
-          {/*
-           * The chip counts follow the selected status and ownership scope,
-           * but remain across channels and outside the time range. Said plainly here so
-           * a filtered list beside a much larger count does not read as a bug.
-           * The shop note sits beside it because it is also about channels: only
-           * TikTok Shop messages carry a shop. Both stay under the channel chips
-           * rather than under a field, so they never stagger the filter row.
-           */}
-          <div className="affiliate-workbench-filter-notes">
-            <span className="affiliate-workbench-filter-note">
-              {t("ecommerce.affiliateWorkspace.workbench.messageStatusCountsHint")}
-            </span>
-            <span className="affiliate-workbench-filter-note">
-              {t("ecommerce.affiliateWorkspace.workbench.messageShopScopeHint")}
-            </span>
-          </div>
-        </div>
-        <TkToolbar variant="open" className="affiliate-workbench-entity-filters">
-          <AffiliateShopScopeControl
-            label={t("ecommerce.affiliateWorkspace.workbench.colShop")}
-            shops={shops}
-            selected={queryShopIds ?? shops.map((shop) => shop.id)}
-            onChange={selectMessageShops}
-          />
-          <TkChoiceSelect
-            label={t("ecommerce.affiliateWorkspace.workbench.colStatus")}
-            value={statusFilter}
-            onChange={(value) =>
-              setStatusFilter(value as GQL.AffiliateWorkbenchConversationStatusFilter)
-            }
-            width="sm"
-            options={[
-              {
-                value: GQL.AffiliateWorkbenchConversationStatusFilter.Pending,
-                label: t("ecommerce.affiliateWorkspace.workbench.messageStatusPending"),
-              },
-              {
-                value: GQL.AffiliateWorkbenchConversationStatusFilter.Resolved,
-                label: t("ecommerce.affiliateWorkspace.workbench.messageStatusResolved"),
-              },
-              {
-                value: GQL.AffiliateWorkbenchConversationStatusFilter.All,
-                label: t("ecommerce.affiliateWorkspace.workbench.chipAll"),
-              },
-            ]}
-          />
-          <AffiliateProtectionFilter value={protection} onChange={setProtection} />
-          <TkChoiceSelect
-            value={selectedBusinessDeveloperId}
-            onChange={onSelectBusinessDeveloper}
-            options={businessDeveloperOptions}
-            width="sm"
-            label={t("ecommerce.affiliateWorkspace.businessDeveloperFilter")}
-            searchable
-            searchPlaceholder={t("ecommerce.affiliateWorkspace.businessDeveloperSearchPlaceholder")}
-          />
-          <AffiliateWorkbenchTimeFilter
-            value={timeFilter}
-            onChange={setTimeFilter}
-            selection={timeSelection}
-          />
-        </TkToolbar>
-        <TkToolbar variant="open" className="affiliate-workbench-filter-actions-row">
-          <div className="affiliate-workbench-filter-search-actions">
-            <WorkbenchCreatorSearch value={creatorSearch} onChange={setCreatorSearch} />
-            <TkButton className="affiliate-workbench-filter-refresh" onClick={() => void refetch()}>
-              {t("common.refresh")}
-            </TkButton>
-          </div>
-          {/* Ordering is not a filter, so it sits apart from them at the row's end. */}
-          <div className="affiliate-workbench-filter-order">
+            <AffiliateShopScopeControl
+              label={t("ecommerce.affiliateWorkspace.workbench.colShop")}
+              shops={shops}
+              selected={queryShopIds ?? shops.map((shop) => shop.id)}
+              onChange={selectMessageShops}
+            />
             <TkChoiceSelect
-              label={t(
-                pendingView
-                  ? "ecommerce.affiliateWorkspace.workbench.messageSortLabel"
-                  : "ecommerce.affiliateWorkspace.workbench.messageTimeSortLabel",
-              )}
-              value={sortOrder}
-              onChange={(value) => setSortOrder(value as GQL.EcomSortOrder)}
+              label={t("ecommerce.affiliateWorkspace.workbench.colStatus")}
+              value={statusFilter}
+              onChange={(value) =>
+                setStatusFilter(value as GQL.AffiliateWorkbenchConversationStatusFilter)
+              }
+              width="sm"
               options={[
                 {
-                  value: GQL.EcomSortOrder.Asc,
-                  label: t(
-                    pendingView
-                      ? "ecommerce.affiliateWorkspace.workbench.messageSortLongestWaitingFirst"
-                      : "ecommerce.affiliateWorkspace.workbench.messageSortOldestFirst",
-                  ),
+                  value: GQL.AffiliateWorkbenchConversationStatusFilter.Pending,
+                  label: t("ecommerce.affiliateWorkspace.workbench.messageStatusPending"),
                 },
                 {
-                  value: GQL.EcomSortOrder.Desc,
-                  label: t("ecommerce.affiliateWorkspace.workbench.messageSortNewestFirst"),
+                  value: GQL.AffiliateWorkbenchConversationStatusFilter.Resolved,
+                  label: t("ecommerce.affiliateWorkspace.workbench.messageStatusResolved"),
+                },
+                {
+                  value: GQL.AffiliateWorkbenchConversationStatusFilter.All,
+                  label: t("ecommerce.affiliateWorkspace.workbench.chipAll"),
                 },
               ]}
-              width="sm"
             />
-          </div>
-        </TkToolbar>
-        {page && page.waitingOver24hCount > 0 ? (
-          <p className="affiliate-workbench-entity-summary">
-            <span className="affiliate-workbench-summary-warning">
+          </>
+        }
+        moreFilters={{
+          label: labels.more,
+          activeCount: hiddenFilterCount,
+          content: (
+            <>
+              <TkChoiceSelect
+                value={selectedBusinessDeveloperId}
+                onChange={onSelectBusinessDeveloper}
+                options={businessDeveloperOptions}
+                width="md"
+                label={t("ecommerce.affiliateWorkspace.businessDeveloperFilter")}
+                searchable
+                searchPlaceholder={t(
+                  "ecommerce.affiliateWorkspace.businessDeveloperSearchPlaceholder",
+                )}
+              />
+              <AffiliateProtectionFilter value={protection} onChange={setProtection} />
+              <AffiliateWorkbenchTimeFilter
+                value={timeFilter}
+                onChange={setTimeFilter}
+                selection={timeSelection}
+              />
+              <TkChoiceSelect
+                label={t(
+                  pendingView
+                    ? "ecommerce.affiliateWorkspace.workbench.messageSortLabel"
+                    : "ecommerce.affiliateWorkspace.workbench.messageTimeSortLabel",
+                )}
+                value={sortOrder}
+                onChange={(value) => setSortOrder(value as GQL.EcomSortOrder)}
+                options={[
+                  {
+                    value: GQL.EcomSortOrder.Asc,
+                    label: t(
+                      pendingView
+                        ? "ecommerce.affiliateWorkspace.workbench.messageSortLongestWaitingFirst"
+                        : "ecommerce.affiliateWorkspace.workbench.messageSortOldestFirst",
+                    ),
+                  },
+                  {
+                    value: GQL.EcomSortOrder.Desc,
+                    label: t("ecommerce.affiliateWorkspace.workbench.messageSortNewestFirst"),
+                  },
+                ]}
+                width="sm"
+              />
+            </>
+          ),
+        }}
+        refresh={{ label: labels.refresh, onClick: () => void refetch(), loading }}
+        submit={{ label: labels.search, onClick: search.apply }}
+      />
+      {/*
+       * The chip counts follow the selected status and ownership scope, but remain across
+       * channels and outside the time range; only TikTok Shop messages carry a shop. Said
+       * plainly here so a filtered list beside a much larger count does not read as a bug.
+       */}
+      <TkPanelBody padding="sm">
+        <TkCluster>
+          <TkText tone="muted" size="supporting">
+            {t("ecommerce.affiliateWorkspace.workbench.messageStatusCountsHint")}
+          </TkText>
+          <TkText tone="muted" size="supporting">
+            {t("ecommerce.affiliateWorkspace.workbench.messageShopScopeHint")}
+          </TkText>
+          {page && page.waitingOver24hCount > 0 ? (
+            <TkBadge tone="warning">
               {t("ecommerce.affiliateWorkspace.workbench.summaryWaitingOver24h", {
                 count: page.waitingOver24hCount,
               })}
-            </span>
-          </p>
-        ) : null}
-      </div>
+            </TkBadge>
+          ) : null}
+        </TkCluster>
+      </TkPanelBody>
       {viewState === "loading" ? (
-        <LoadingSpinner variant="page" />
+        <TkPanelBody>
+          <LoadingSpinner variant="page" />
+        </TkPanelBody>
       ) : viewState === "error" ? (
         <WorkbenchError message={error?.message ?? ""} onRetry={() => void refetch()} />
       ) : viewState === "empty" ? (
-        <WorkbenchEmpty>
-          {t(
-            pendingView
-              ? "ecommerce.affiliateWorkspace.workbench.noMessages"
-              : "ecommerce.affiliateWorkspace.workbench.noMessagesForStatus",
-          )}
-        </WorkbenchEmpty>
+        <TkPanelBody>
+          <TkEmptyState
+            title={t(
+              pendingView
+                ? "ecommerce.affiliateWorkspace.workbench.noMessages"
+                : "ecommerce.affiliateWorkspace.workbench.noMessagesForStatus",
+            )}
+          />
+        </TkPanelBody>
       ) : (
-        <TkTableFrame variant="embedded" className="affiliate-workbench-entity-table-frame">
-          <table className="affiliate-workbench-entity-table affiliate-workbench-table-messages">
-            <colgroup>
-              <col className="affiliate-workbench-col-time" />
-              <col className="affiliate-workbench-col-creator" />
-              <col className="affiliate-workbench-col-tags" />
-              <col className="affiliate-workbench-col-product" />
-              <col className="affiliate-workbench-col-support" />
-              <col className="affiliate-workbench-col-status" />
-              <col className="affiliate-workbench-col-action" />
-            </colgroup>
+        <TkTableFrame variant="embedded">
+          <table>
             <thead>
               <tr>
-                <th>
+                <th className="tk-v1-table-cell-shrink">
                   {t(
                     pendingView
                       ? "ecommerce.affiliateWorkspace.workbench.colWaiting"
@@ -1253,7 +1265,9 @@ function AffiliateWorkbenchMessageList({
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colCreator")}</th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colTags")}</th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colChannelSource")}</th>
-                <th>{t("ecommerce.affiliateWorkspace.workbench.colBd")}</th>
+                <th className="tk-v1-table-cell-shrink">
+                  {t("ecommerce.affiliateWorkspace.workbench.colBd")}
+                </th>
                 <th>{t("ecommerce.affiliateWorkspace.workbench.colStatus")}</th>
                 <th className="tk-v1-table-cell-end">
                   <span className="sr-only">
@@ -1271,7 +1285,7 @@ function AffiliateWorkbenchMessageList({
                     initialTab: "conversation",
                     replyToLifecycleEventId:
                       row.conversationStatus === GQL.AffiliateChannelConversationStatus.Pending
-                        ? row.replyToLifecycleEventId ?? undefined
+                        ? (row.replyToLifecycleEventId ?? undefined)
                         : undefined,
                     hasPendingProposal:
                       row.conversationStatus === GQL.AffiliateChannelConversationStatus.Pending &&
@@ -1346,48 +1360,33 @@ function AffiliateWorkbenchMessageList({
                 );
               })}
             </tbody>
-            {!hasMore && items.length > 0 ? (
-              <tfoot>
-                <tr>
-                  <td className="affiliate-workbench-table-footer" colSpan={7}>
-                    {channel
-                      ? t(
-                          pendingView
-                            ? "ecommerce.affiliateWorkspace.workbench.allMessagesLoadedChannel"
-                            : "ecommerce.affiliateWorkspace.workbench.allMatchingMessagesLoadedChannel",
-                          {
-                            count: items.length,
-                            channel: channelDisplayName(channel, t),
-                          },
-                        )
-                      : t(
-                          pendingView
-                            ? "ecommerce.affiliateWorkspace.workbench.allMessagesLoaded"
-                            : "ecommerce.affiliateWorkspace.workbench.allMatchingMessagesLoaded",
-                          {
-                            count: items.length,
-                          },
-                        )}
-                  </td>
-                </tr>
-              </tfoot>
-            ) : null}
           </table>
         </TkTableFrame>
       )}
       <LoadedListBackToTop enabled={pagination.pageCount > 1} />
-      {hasMore ? (
-        <TkButton
-          variant="secondary"
-          className="affiliate-workbench-load-more"
-          type="button"
-          disabled={loading}
-          onClick={() => void loadMore()}
-        >
-          {loading ? t("common.loading") : t("ecommerce.affiliateWorkspace.workbench.loadMore")}
-        </TkButton>
-      ) : null}
-    </section>
+      <LoadMoreFooter
+        hasMore={hasMore}
+        loading={loading}
+        onLoadMore={() => void loadMore()}
+        loadedText={
+          items.length === 0
+            ? null
+            : channel
+              ? t(
+                  pendingView
+                    ? "ecommerce.affiliateWorkspace.workbench.allMessagesLoadedChannel"
+                    : "ecommerce.affiliateWorkspace.workbench.allMatchingMessagesLoadedChannel",
+                  { count: items.length, channel: channelDisplayName(channel, t) },
+                )
+              : t(
+                  pendingView
+                    ? "ecommerce.affiliateWorkspace.workbench.allMessagesLoaded"
+                    : "ecommerce.affiliateWorkspace.workbench.allMatchingMessagesLoaded",
+                  { count: items.length },
+                )
+        }
+      />
+    </TkPanel>
   );
 }
 
@@ -1423,10 +1422,10 @@ function awaitingPlatformExpiry(
   nowMs: number,
 ): boolean {
   return (
-    (sampleApplication.sampleWorkStatus === GQL.SampleWorkStatus.RequestPendingReview
-      || sampleApplication.sampleWorkStatus === GQL.SampleWorkStatus.RequestPendingPartnerReview)
-    && sampleApplication.approveExpirationAt != null
-    && new Date(sampleApplication.approveExpirationAt).getTime() <= nowMs
+    (sampleApplication.sampleWorkStatus === GQL.SampleWorkStatus.RequestPendingReview ||
+      sampleApplication.sampleWorkStatus === GQL.SampleWorkStatus.RequestPendingPartnerReview) &&
+    sampleApplication.approveExpirationAt != null &&
+    new Date(sampleApplication.approveExpirationAt).getTime() <= nowMs
   );
 }
 
@@ -1558,7 +1557,8 @@ function CreatorTagsCell({
         <span
           className="affiliate-workbench-tag affiliate-workbench-tag-manual"
           key={tag.id}
-          title={t("ecommerce.affiliateWorkspace.manualTagFilterLabel")}
+          // The chip truncates a long tag; its title carries the whole name.
+          title={`${t("ecommerce.affiliateWorkspace.manualTagFilterLabel")}: ${tag.name}`}
         >
           {tag.name}
         </span>
@@ -1810,11 +1810,80 @@ function workbenchListViewState(input: {
   return "loading";
 }
 
-function WorkbenchEmpty({ children }: { children: string }) {
+interface WorkbenchCreatorSearch {
+  /** The search the list is filtered by. */
+  value: string;
+  /** What is typed in the field, applied on submit. */
+  draft: string;
+  setDraft: (draft: string) => void;
+  apply: () => void;
+}
+
+/** The creator search is applied on submit; emptying the field clears it at once. */
+function useWorkbenchCreatorSearch(): WorkbenchCreatorSearch {
+  const [value, setValue] = useState("");
+  const [draft, setDraftState] = useState("");
+  return {
+    value,
+    draft,
+    setDraft: (next) => {
+      setDraftState(next);
+      if (!next) setValue("");
+    },
+    apply: () => setValue(draft.trim()),
+  };
+}
+
+function WorkbenchCreatorSearchField({ search }: { search: WorkbenchCreatorSearch }) {
+  const { t } = useTranslation();
   return (
-    <TkPanelBody>
-      <TkEmptyState title={children} />
-    </TkPanelBody>
+    <TkField
+      width="lg"
+      type="search"
+      label={t("ecommerce.affiliateWorkspace.workbench.creatorSearch")}
+      placeholder={t("ecommerce.affiliateWorkspace.workbench.creatorSearchPlaceholder")}
+      maxLength={200}
+      value={search.draft}
+      onChange={(event) => search.setDraft(event.target.value)}
+    />
+  );
+}
+
+/**
+ * The footer of an append-style list (README 6.21, not paging): the load-more action while more
+ * rows exist, then how many were loaded.
+ */
+function LoadMoreFooter({
+  hasMore,
+  loading,
+  onLoadMore,
+  loadedText,
+}: {
+  hasMore: boolean;
+  loading: boolean;
+  onLoadMore: () => void;
+  loadedText: string | null;
+}) {
+  const { t } = useTranslation();
+  if (!hasMore && !loadedText) return null;
+  return (
+    <TkPanelFooter align={hasMore ? "end" : "between"}>
+      {hasMore ? (
+        <TkButton
+          variant="secondary"
+          size="sm"
+          type="button"
+          disabled={loading}
+          onClick={onLoadMore}
+        >
+          {loading ? t("common.loading") : t("ecommerce.affiliateWorkspace.workbench.loadMore")}
+        </TkButton>
+      ) : (
+        <TkText tone="muted" size="supporting">
+          {loadedText}
+        </TkText>
+      )}
+    </TkPanelFooter>
   );
 }
 

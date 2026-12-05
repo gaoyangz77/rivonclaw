@@ -6,6 +6,7 @@ import {
   TkButton,
   TkConfirmDialog,
   TkEmptyState,
+  TkFormStack,
   TkLoadingState,
   TkPageFrame,
   TkPageHeader,
@@ -22,7 +23,11 @@ import { AssignedPeersSection } from "./components/AssignedPeersSection.js";
 import { ConnectNotice } from "./components/ConnectNotice.js";
 import { FeishuConnectModal } from "./components/FeishuConnectModal.js";
 import { WechatConnectModal } from "./components/WechatConnectModal.js";
-import { BackendChannelsProvider, useBackendChannelsController, useBackendChannelsStore } from "./BackendChannelsProvider.js";
+import {
+  BackendChannelsProvider,
+  useBackendChannelsController,
+  useBackendChannelsStore,
+} from "./BackendChannelsProvider.js";
 import "./BackendChannelsPage.css";
 
 type Connecting = "FEISHU" | "WECHAT" | null;
@@ -49,7 +54,11 @@ export const BackendChannelsPageView = observer(function BackendChannelsPageView
       actions={
         store.phase === "ready" ? (
           <>
-            <TkButton variant="secondary" disabled={feishuLocked} onClick={() => setConnecting("FEISHU")}>
+            <TkButton
+              variant="secondary"
+              disabled={feishuLocked}
+              onClick={() => setConnecting("FEISHU")}
+            >
               {t("backendChannels.connectFeishu")}
             </TkButton>
             <TkButton variant="primary" onClick={() => setConnecting("WECHAT")}>
@@ -128,18 +137,25 @@ export const BackendChannelsPageView = observer(function BackendChannelsPageView
         </TkAlert>
       )}
       {groups.map((group) => (
-        <TkPanel key={group.platform} padding="none" as="section" data-testid={`group-${group.platform}`}>
+        <TkPanel
+          key={group.platform}
+          padding="none"
+          as="section"
+          data-testid={`group-${group.platform}`}
+        >
           <TkPanelHeader
             title={t(`backendChannels.platform.${group.platform}.name`)}
             description={t(`backendChannels.platform.${group.platform}.description`)}
           />
-          <TkPanelBody className="backend-channels-stack">
+          <TkPanelBody>
             {group.accountIds.length === 0 ? (
-              <TkText as="p" tone="secondary">
-                {t(`backendChannels.empty.${group.platform}`)}
-              </TkText>
+              <TkEmptyState title={t(`backendChannels.empty.${group.platform}`)} />
             ) : (
-              group.accountIds.map((id) => <AccountCard key={id} accountId={id} onDisconnect={setDisconnecting} />)
+              <TkFormStack gap="lg">
+                {group.accountIds.map((id) => (
+                  <AccountCard key={id} accountId={id} onDisconnect={setDisconnecting} />
+                ))}
+              </TkFormStack>
             )}
           </TkPanelBody>
         </TkPanel>
@@ -163,7 +179,11 @@ export const BackendChannelsPageView = observer(function BackendChannelsPageView
       <TkConfirmDialog
         isOpen={disconnecting !== null}
         title={t("backendChannels.account.confirm.title")}
-        message={disconnecting ? `${disconnecting.name}: ${t("backendChannels.account.confirm.message")}` : ""}
+        message={
+          disconnecting
+            ? `${disconnecting.name}: ${t("backendChannels.account.confirm.message")}`
+            : ""
+        }
         confirmLabel={t("backendChannels.account.confirm.confirm")}
         cancelLabel={t("backendChannels.account.confirm.cancel")}
         onCancel={() => setDisconnecting(null)}

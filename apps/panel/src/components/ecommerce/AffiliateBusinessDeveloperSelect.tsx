@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { TkChoiceSelect } from "../design-system/index.js";
+import { TkChoiceSelect, type TkControlWidth } from "../design-system/index.js";
 import type { SelectOption } from "../inputs/Select.js";
 
 export const AFFILIATE_BUSINESS_DEVELOPER_ALL_VALUE = "";
@@ -80,6 +80,8 @@ export function AffiliateBusinessDeveloperSelect({
   ownOrPublicOnly = false,
   options: optionsOverride,
   label,
+  hideLabel,
+  width,
   className,
   disabled,
 }: {
@@ -98,6 +100,10 @@ export function AffiliateBusinessDeveloperSelect({
    */
   options?: SelectOption[];
   label?: string;
+  /** Keep the label as the accessible name without showing it. */
+  hideLabel?: boolean;
+  /** The control's width; see `TkControlWidth`. */
+  width?: TkControlWidth;
   className?: string;
   disabled?: boolean;
 }) {
@@ -131,6 +137,8 @@ export function AffiliateBusinessDeveloperSelect({
   return (
     <TkChoiceSelect
       label={label ?? t("ecommerce.affiliateWorkspace.businessDeveloperFilter")}
+      hideLabel={hideLabel}
+      width={width}
       value={value}
       onChange={onChange}
       options={options}

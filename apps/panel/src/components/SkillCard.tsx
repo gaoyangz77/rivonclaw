@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { TkButton, TkPanel } from "./design-system/index.js";
+import { TkBadge, TkButton, TkPanel } from "./design-system/index.js";
 
 const LABEL_BADGE_MAP: Record<string, string> = {
   [GQL.SkillLabel.Recommended]: "badge badge-info",
@@ -136,13 +136,9 @@ export function SkillCard({
             {isDeleting ? t("skills.deleting") : t("skills.delete")}
           </TkButton>
         ) : isBundled ? (
-          <span className="btn btn-outline btn-action skill-install-btn skill-installed-label">
-            {t("skills.builtIn")}
-          </span>
+          <TkBadge tone="neutral">{t("skills.builtIn")}</TkBadge>
         ) : isInstalled ? (
-          <span className="btn btn-outline btn-action skill-install-btn skill-installed-label">
-            ✓ {t("skills.installed")}
-          </span>
+          <TkBadge tone="success">✓ {t("skills.installed")}</TkBadge>
         ) : (
           <TkButton variant="primary" disabled={isInstalling} onClick={onInstall}>
             {isInstalling ? t("skills.installing") : t("skills.install")}

@@ -21,6 +21,7 @@ import { AffiliateReleaseCreatorButton } from "./components/AffiliateReleaseCrea
 import { AffiliateMessageSendError } from "./components/AffiliateMessageSendError.js";
 import { CreatorPerformanceInsights } from "./components/CreatorPerformanceInsights.js";
 import {
+  Fragment,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -28,6 +29,7 @@ import {
   useRef,
   useState,
   type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent,
   type ReactNode,
   type ComponentProps,
@@ -64,23 +66,44 @@ import {
   TkButton,
   TkChoiceCards,
   TkChoiceSelect,
+  TkCluster,
   TkEmptyState,
   TkField,
+  TkFilterBar,
+  TkFormGroup,
+  TkFormStack,
   TkInfoTip,
   TkIconButton,
   TkInteractiveTableRow,
+  TkKeyValueList,
+  TkMetric,
+  TkModalBody,
+  TkModalFooter,
   TkModalHeader,
   TkMenu,
+  TkPagination,
   TkPanel,
   TkPanelBody,
+  TkPanelFooter,
+  TkPanelHeader,
   TkPrivate,
+  TkStatGrid,
+  TkSwitch,
+  TkText,
+  TkTextArea,
   TkSegmented,
   TkTableFrame,
   TkTabs,
-  TkToolbar,
   usePrivacyMode,
 } from "../../components/design-system/index.js";
 import { MASKED_NAME_PLACEHOLDER } from "../../lib/privacy-placeholder.js";
+import {
+  filterBarLabels,
+  paginationJumpLabels,
+  paginationLabels,
+  paginationPageSizeLabels,
+  paginationSummary,
+} from "../../lib/pattern-labels.js";
 import {
   shopDisplayLabel,
   shopSelectSearchTerms,
@@ -1652,18 +1675,36 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
       <LoadedListBackToTop
         enabled={workbenchTab === "PENDING_AGENT" && proposalPages.pageCount > 1}
       />
-      <div className="affiliate-workbench-panel">
-        {workbenchTab === "PENDING_AGENT" ||
-        workbenchTab === "ALL_AGENT" ||
-        workbenchTab === "ESCALATIONS" ? (
-          <div className="affiliate-workbench-panel-head affiliate-agent-workspace-controls">
-            <TkToolbar
-              variant="open"
-              className="affiliate-agent-workspace-filters"
-              data-tutorial-id="affiliate-attention-filters"
-            >
+      {workbenchTab === "SAMPLES" || workbenchTab === "MESSAGES" ? (
+        <AffiliateWorkbenchEntityTabs
+          tab={workbenchTab}
+          selectedShopIds={selectedManualShopIds}
+          shops={shops
+            .filter((shop) => shop.authStatus === GQL.ShopAuthStatus.Authorized)
+            .map((shop) => ({
+              id: shop.id,
+              shopName: shop.shopName,
+              alias: shop.alias,
+              region: shop.region,
+            }))}
+          onSelectShops={setSelectedManualShopIds}
+          businessDeveloperOptions={businessDeveloperOptions}
+          selectedBusinessDeveloperId={selectedBusinessDeveloperId}
+          onSelectBusinessDeveloper={setSelectedBusinessDeveloperId}
+          businessDeveloperOnly={businessDeveloperOnly}
+          refreshRevision={workbenchEntityRefreshRevision}
+          onOpen={(target) => {
+            setSelectedEntityTarget(target);
+            linkCreator(target.creatorRelationshipId);
+          }}
+        />
+      ) : (
+        <TkPanel padding="none" clip>
+          <AgentWorkFilterBar
+            tab={workbenchTab}
+            businessDeveloperFilter={
               <TkChoiceSelect
-                width="sm"
+                width="md"
                 label={t("ecommerce.affiliateWorkspace.businessDeveloperFilter")}
                 options={businessDeveloperOptions}
                 searchable
@@ -1678,81 +1719,53 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
                     : businessDevelopersLoading && businessDeveloperOptions.length === 1
                 }
               />
-              {workbenchTab === "ESCALATIONS" ? null : agentWorkspaceView === "ALL" ? (
-                <TkChoiceSelect
-                  label={t("ecommerce.affiliateWorkspace.statusFilter")}
-                  value={proposalFilter}
-                  onChange={(value) => setProposalFilter(value as ProposalFilter)}
-                  options={proposalFilterOptions}
-                  width="sm"
-                />
-              ) : null}
-              {workbenchTab === "ESCALATIONS" ? null : (
-                <TkChoiceSelect
-                  label={t("ecommerce.affiliateWorkspace.typeFilter")}
-                  value={proposalTypeFilter}
-                  onChange={(value) => setProposalTypeFilter(value as ProposalTypeFilter)}
-                  options={proposalTypeFilterOptions}
-                  width="sm"
-                />
-              )}
-              <TkField
-                label={t("ecommerce.affiliateWorkspace.searchFilter")}
-                width="lg"
-                className="affiliate-attention-search-field"
-                value={attentionSearch}
-                onChange={(event) => setAttentionSearch(event.target.value)}
-                placeholder={t("ecommerce.affiliateWorkspace.searchPlaceholder")}
+            }
+            businessDeveloperActive={Boolean(selectedBusinessDeveloperId)}
+            statusFilter={
+              <TkChoiceSelect
+                label={t("ecommerce.affiliateWorkspace.statusFilter")}
+                value={proposalFilter}
+                onChange={(value) => setProposalFilter(value as ProposalFilter)}
+                options={proposalFilterOptions}
+                width="sm"
               />
+            }
+            typeFilter={
+              <TkChoiceSelect
+                label={t("ecommerce.affiliateWorkspace.typeFilter")}
+                value={proposalTypeFilter}
+                onChange={(value) => setProposalTypeFilter(value as ProposalTypeFilter)}
+                options={proposalTypeFilterOptions}
+                width="sm"
+              />
+            }
+            timeFilter={
               <AffiliateWorkbenchTimeFilter
                 value={agentWorkTimeFilter}
                 onChange={setAgentWorkTimeFilter}
                 selection={agentWorkTimeSelection}
               />
-            </TkToolbar>
-            <TkButton
-              variant="secondary"
-              size="md"
-              leadingIcon={<RefreshIcon />}
-              onClick={() =>
-                workbenchTab === "ESCALATIONS" ? void refetchEscalations() : void refetchActive()
-              }
-              loading={workbenchTab === "ESCALATIONS" ? escalationsLoading : proposalsLoading}
-            >
-              {(workbenchTab === "ESCALATIONS" ? escalationsLoading : proposalsLoading)
-                ? t("common.loading")
-                : t("ecommerce.shopDrawer.affiliate.refreshProposals")}
-            </TkButton>
-          </div>
-        ) : null}
-
-        <div className="affiliate-attention-active-list">
-          {workbenchTab === "SAMPLES" || workbenchTab === "MESSAGES" ? (
-            <AffiliateWorkbenchEntityTabs
-              tab={workbenchTab}
-              selectedShopIds={selectedManualShopIds}
-              shops={shops
-                .filter((shop) => shop.authStatus === GQL.ShopAuthStatus.Authorized)
-                .map((shop) => ({
-                  id: shop.id,
-                  shopName: shop.shopName,
-                  alias: shop.alias,
-                  region: shop.region,
-                }))}
-              onSelectShops={setSelectedManualShopIds}
-              businessDeveloperOptions={businessDeveloperOptions}
-              selectedBusinessDeveloperId={selectedBusinessDeveloperId}
-              onSelectBusinessDeveloper={setSelectedBusinessDeveloperId}
-              businessDeveloperOnly={businessDeveloperOnly}
-              refreshRevision={workbenchEntityRefreshRevision}
-              onOpen={(target) => {
-                setSelectedEntityTarget(target);
-                linkCreator(target.creatorRelationshipId);
-              }}
-            />
-          ) : workbenchTab === "ESCALATIONS" ? (
-            <div data-tutorial-id="affiliate-workbench-escalations">
-              <AffiliateEscalationQueue
+            }
+            timeActive={agentWorkTimeFilter.preset !== ALL_TIME_WORKBENCH_FILTER.preset}
+            search={
+              <TkField
+                type="search"
+                label={t("ecommerce.affiliateWorkspace.searchFilter")}
+                width="lg"
+                value={attentionSearch}
+                onChange={(event) => setAttentionSearch(event.target.value)}
+                placeholder={t("ecommerce.affiliateWorkspace.searchPlaceholder")}
+              />
+            }
+            refresh={{
+              label: filterBarLabels(t).refresh,
+              onClick: () =>
+                workbenchTab === "ESCALATIONS" ? void refetchEscalations() : void refetchActive(),
+              loading: workbenchTab === "ESCALATIONS" ? escalationsLoading : proposalsLoading,
+            }}
+          />
+          {workbenchTab === "ESCALATIONS" ? (
+            <AffiliateEscalationQueue
                 items={escalationData?.affiliateEscalationPage.items ?? []}
                 totalCount={escalationData?.affiliateEscalationPage.totalCount ?? 0}
                 offset={escalationOffset}
@@ -1761,23 +1774,20 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
                 onOpen={setSelectedEscalation}
                 onPageChange={setEscalationOffset}
               />
-            </div>
           ) : proposalsLoading && visibleAgentWorkBundles.length === 0 ? (
-            <div data-tutorial-id="affiliate-attention-queue">
+            <TkPanelBody data-tutorial-id="affiliate-attention-queue">
               <AffiliateLoadingState />
-            </div>
+            </TkPanelBody>
           ) : visibleAgentWorkBundles.length === 0 ? (
-            <div data-tutorial-id="affiliate-attention-queue">
-              <TkPanelBody>
-                <TkEmptyState
-                  title={
-                    agentWorkspaceView === "PENDING"
-                      ? t("ecommerce.affiliateWorkspace.emptyApprovals")
-                      : t("ecommerce.affiliateWorkspace.emptyProposalEntities")
-                  }
-                />
-              </TkPanelBody>
-            </div>
+            <TkPanelBody data-tutorial-id="affiliate-attention-queue">
+              <TkEmptyState
+                title={
+                  agentWorkspaceView === "PENDING"
+                    ? t("ecommerce.affiliateWorkspace.emptyApprovals")
+                    : t("ecommerce.affiliateWorkspace.emptyProposalEntities")
+                }
+              />
+            </TkPanelBody>
           ) : (
             <AgentWorkBundleTable
               bundles={visibleAgentWorkBundles}
@@ -1788,64 +1798,40 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
           )}
           {workbenchTab === "ALL_AGENT" &&
           (loadedProposals.length > 0 || activeProposalPageStack.pageIndex > 0) ? (
-            <div
-              className="affiliate-workbench-table-footer affiliate-proposal-pagination"
-              data-tutorial-id="affiliate-agent-work-pagination"
-            >
-              <span className="affiliate-proposal-pagination-summary">
-                <strong>
-                  {t("ecommerce.affiliateWorkspace.proposalPagination.pagePosition", {
-                    page: activeProposalPageStack.pageIndex + 1,
-                  })}
-                </strong>
-                {loadedProposals.length > 0 ? (
-                  <span>
-                    {t("ecommerce.affiliateWorkspace.proposalPagination.pageRange", {
-                      start:
-                        activeProposalPageStack.pageIndex * activeProposalPageStack.pageSize + 1,
-                      end:
-                        activeProposalPageStack.pageIndex * activeProposalPageStack.pageSize +
-                        loadedProposals.length,
-                    })}
-                  </span>
-                ) : null}
-              </span>
-              <div className="affiliate-proposal-pagination-controls">
-                <TkChoiceSelect
-                  label={t("ecommerce.affiliateWorkspace.proposalPagination.pageSize")}
-                  value={String(activeProposalPageStack.pageSize)}
-                  onChange={changeProposalPageSize}
-                  options={AFFILIATE_PROPOSAL_PAGE_SIZE_OPTIONS.map((size) => ({
-                    value: String(size),
-                    label: t("ecommerce.affiliateWorkspace.proposalPagination.pageSizeOption", {
-                      count: size,
-                    }),
-                  }))}
-                  className="affiliate-proposal-page-size-select"
-                  disabled={proposalsLoading}
-                />
-                <TkButton
-                  variant="secondary"
-                  size="sm"
-                  disabled={proposalsLoading || activeProposalPageStack.pageIndex === 0}
-                  onClick={goToPreviousProposalPage}
-                >
-                  {t("ecommerce.affiliateWorkspace.prevPage")}
-                </TkButton>
-                <TkButton
-                  variant="secondary"
-                  size="sm"
-                  disabled={proposalsLoading || !hasMoreProposals || !proposalCursor}
-                  onClick={goToNextProposalPage}
-                >
-                  {t("ecommerce.affiliateWorkspace.nextPage")}
-                </TkButton>
-              </div>
-            </div>
+            <TkPanelFooter data-tutorial-id="affiliate-agent-work-pagination">
+              <TkPagination
+                {...paginationLabels(t)}
+                summary={paginationSummary(t, {
+                  page: activeProposalPageStack.pageIndex + 1,
+                  pageSize: activeProposalPageStack.pageSize,
+                  shown: loadedProposals.length,
+                })}
+                page={activeProposalPageStack.pageIndex + 1}
+                hasNext={hasMoreProposals && Boolean(proposalCursor)}
+                loading={proposalsLoading}
+                onPageChange={(page) =>
+                  page > activeProposalPageStack.pageIndex + 1
+                    ? goToNextProposalPage()
+                    : goToPreviousProposalPage()
+                }
+                pageSize={{
+                  ...paginationPageSizeLabels(t),
+                  value: activeProposalPageStack.pageSize,
+                  options: AFFILIATE_PROPOSAL_PAGE_SIZE_OPTIONS,
+                  onChange: (size) => changeProposalPageSize(String(size)),
+                }}
+              />
+            </TkPanelFooter>
           ) : workbenchTab === "PENDING_AGENT" && (hasMoreProposals || loadingMoreProposals) ? (
-            <div className="affiliate-proposal-stream-footer">
+            <TkPanelFooter>
+              <TkText tone="muted" size="supporting">
+                {t("ecommerce.affiliateWorkspace.loadedProposalCount", {
+                  count: loadedProposals.length,
+                })}
+              </TkText>
               <TkButton
                 variant="secondary"
+                size="sm"
                 type="button"
                 onClick={() => void loadMoreProposals()}
                 disabled={loadingMoreProposals}
@@ -1854,21 +1840,18 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
                   ? t("ecommerce.affiliateWorkspace.loadingMoreProposals")
                   : t("ecommerce.affiliateWorkspace.loadMoreProposals")}
               </TkButton>
-              <span>
-                {t("ecommerce.affiliateWorkspace.loadedProposalCount", {
+            </TkPanelFooter>
+          ) : workbenchTab === "PENDING_AGENT" && loadedProposals.length > 0 ? (
+            <TkPanelFooter>
+              <TkText tone="muted" size="supporting">
+                {t("ecommerce.affiliateWorkspace.allProposalsLoaded", {
                   count: loadedProposals.length,
                 })}
-              </span>
-            </div>
-          ) : workbenchTab === "PENDING_AGENT" && loadedProposals.length > 0 ? (
-            <div className="affiliate-proposal-stream-footer affiliate-proposal-stream-complete">
-              {t("ecommerce.affiliateWorkspace.allProposalsLoaded", {
-                count: loadedProposals.length,
-              })}
-            </div>
+              </TkText>
+            </TkPanelFooter>
           ) : null}
-        </div>
-      </div>
+        </TkPanel>
+      )}
 
       {selectedAgentWorkBundle ? (
         <AgentWorkBundleDetailModal
@@ -1942,6 +1925,64 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
   );
 });
 
+/**
+ * The filter row of the three AI-work tabs (README 6.20). The row holds at most three filters in
+ * the area's fixed order (status, type, time, then business developer); the rest go behind
+ * "more filters", so each tab shows the filters it has in the same places.
+ */
+function AgentWorkFilterBar({
+  tab,
+  search,
+  statusFilter,
+  typeFilter,
+  timeFilter,
+  timeActive,
+  businessDeveloperFilter,
+  businessDeveloperActive,
+  refresh,
+}: {
+  tab: AffiliateWorkbenchTab;
+  search: ReactNode;
+  statusFilter: ReactNode;
+  typeFilter: ReactNode;
+  timeFilter: ReactNode;
+  timeActive: boolean;
+  businessDeveloperFilter: ReactNode;
+  businessDeveloperActive: boolean;
+  refresh: { label: string; onClick: () => void; loading?: boolean };
+}) {
+  const { t } = useTranslation();
+  const labels = filterBarLabels(t);
+  const ordered: Array<{ key: string; node: ReactNode; active: boolean }> = [
+    ...(tab === "ALL_AGENT" ? [{ key: "status", node: statusFilter, active: false }] : []),
+    ...(tab === "ESCALATIONS" ? [] : [{ key: "type", node: typeFilter, active: false }]),
+    { key: "time", node: timeFilter, active: timeActive },
+    { key: "bd", node: businessDeveloperFilter, active: businessDeveloperActive },
+  ];
+  const inRow = ordered.slice(0, 3);
+  const hidden = ordered.slice(3);
+  return (
+    <TkFilterBar
+      label={labels.label}
+      data-tutorial-id="affiliate-attention-filters"
+      search={search}
+      filters={inRow.map((entry) => (
+        <Fragment key={entry.key}>{entry.node}</Fragment>
+      ))}
+      moreFilters={
+        hidden.length
+          ? {
+              label: labels.more,
+              activeCount: hidden.filter((entry) => entry.active).length,
+              content: hidden.map((entry) => <Fragment key={entry.key}>{entry.node}</Fragment>),
+            }
+          : undefined
+      }
+      refresh={refresh}
+    />
+  );
+}
+
 export function parseAffiliateEscalationSnapshot(value: string): {
   agendaItems: Array<Record<string, unknown>>;
   latestRequiredAction: string;
@@ -1982,30 +2023,32 @@ function AffiliateEscalationQueue({
   onPageChange: (offset: number) => void;
 }) {
   const { t } = useTranslation();
-  if (loading && items.length === 0) return <AffiliateLoadingState />;
+  if (loading && items.length === 0) {
+    return (
+      <TkPanelBody data-tutorial-id="affiliate-workbench-escalations">
+        <AffiliateLoadingState />
+      </TkPanelBody>
+    );
+  }
   if (items.length === 0) {
     return (
-      <TkPanelBody>
+      <TkPanelBody data-tutorial-id="affiliate-workbench-escalations">
         <TkEmptyState title={t("ecommerce.affiliateWorkspace.escalations.empty")} />
       </TkPanelBody>
     );
   }
   return (
-    <div className="affiliate-escalation-queue">
-      <TkTableFrame compact variant="embedded" className="affiliate-escalation-table-shell">
+    <>
+      <TkTableFrame compact variant="embedded" data-tutorial-id="affiliate-workbench-escalations">
         <table className="affiliate-escalation-table">
-          <colgroup>
-            <col className="affiliate-escalation-col-creator" />
-            <col className="affiliate-escalation-col-request" />
-            <col className="affiliate-escalation-col-waiting" />
-            <col className="affiliate-escalation-col-status" />
-          </colgroup>
           <thead>
             <tr>
               <th scope="col">{t("ecommerce.affiliateWorkspace.agentWorkTable.creator")}</th>
               <th scope="col">{t("ecommerce.affiliateWorkspace.escalations.question")}</th>
-              <th scope="col">{t("ecommerce.affiliateWorkspace.agentWorkTable.time")}</th>
-              <th scope="col">
+              <th scope="col" className="tk-v1-table-cell-shrink">
+                {t("ecommerce.affiliateWorkspace.agentWorkTable.time")}
+              </th>
+              <th scope="col" className="tk-v1-table-cell-shrink">
                 {t("ecommerce.affiliateWorkspace.escalations.notificationStatus")}
               </th>
             </tr>
@@ -2059,12 +2102,12 @@ function AffiliateEscalationQueue({
                       </small>
                     </div>
                   </td>
-                  <td className="affiliate-escalation-table-waiting">
+                  <td className="tk-v1-table-cell-shrink">
                     <time dateTime={item.createdAt} title={waitingLabel}>
                       {waitingLabel}
                     </time>
                   </td>
-                  <td>
+                  <td className="tk-v1-table-cell-shrink">
                     <div className="affiliate-escalation-table-status">
                       <TkBadge
                         dot
@@ -2085,39 +2128,22 @@ function AffiliateEscalationQueue({
           </tbody>
         </table>
       </TkTableFrame>
-      <div className="affiliate-workbench-table-footer affiliate-escalation-pagination">
-        <span className="affiliate-escalation-pagination-summary">
-          <strong>
-            {t("ecommerce.affiliateWorkspace.escalations.openCount", { count: totalCount })}
-          </strong>
-          <span>
-            {t("ecommerce.affiliateWorkspace.escalations.pageRange", {
-              start: offset + 1,
-              end: Math.min(totalCount, offset + items.length),
-              total: totalCount,
-            })}
-          </span>
-        </span>
-        <div>
-          <TkButton
-            variant="secondary"
-            size="sm"
-            disabled={loading || offset === 0}
-            onClick={() => onPageChange(Math.max(0, offset - pageSize))}
-          >
-            {t("ecommerce.affiliateWorkspace.escalations.previousPage")}
-          </TkButton>
-          <TkButton
-            variant="secondary"
-            size="sm"
-            disabled={loading || offset + items.length >= totalCount}
-            onClick={() => onPageChange(offset + pageSize)}
-          >
-            {t("ecommerce.affiliateWorkspace.escalations.nextPage")}
-          </TkButton>
-        </div>
-      </div>
-    </div>
+      <TkPanelFooter>
+        <TkPagination
+          {...paginationLabels(t)}
+          summary={paginationSummary(t, {
+            page: Math.floor(offset / pageSize) + 1,
+            pageSize,
+            shown: items.length,
+            total: totalCount,
+          })}
+          page={Math.floor(offset / pageSize) + 1}
+          pageCount={Math.max(1, Math.ceil(totalCount / pageSize))}
+          loading={loading}
+          onPageChange={(page) => onPageChange((page - 1) * pageSize)}
+        />
+      </TkPanelFooter>
+    </>
   );
 }
 
@@ -2178,7 +2204,6 @@ function AffiliateEscalationDetailModal({
   ];
   const canSubmit = answer.trim().length > 0 && !resolving;
   const answerId = `affiliate-escalation-answer-${escalation.id}`;
-  const answerHintId = `${answerId}-hint`;
 
   async function submitAnswer() {
     if (!canSubmit) return;
@@ -2199,92 +2224,111 @@ function AffiliateEscalationDetailModal({
       onClose={onClose}
       ariaLabel={t("ecommerce.affiliateWorkspace.escalations.detailTitle")}
       className="affiliate-escalation-detail-modal"
+      size="xl"
     >
       <TkModalHeader
         eyebrow={t("ecommerce.affiliateWorkspace.escalations.detailTitle")}
         title={creatorName}
-        description={`${businessDeveloperName} · ${waitingLabel}`}
+        meta={
+          <>
+            <span>{`${businessDeveloperName} · ${waitingLabel}`}</span>
+            {relatedWork.map((work) => (
+              <TkBadge key={work} tone="neutral">
+                {affiliateWorkspaceEnumLabel(t, "requiredActions", work)}
+              </TkBadge>
+            ))}
+            <SystemIdCopy
+              value={escalation.id}
+              labelKey="ecommerce.affiliateWorkspace.escalations.copyEscalationId"
+            />
+            <SystemIdCopy
+              value={escalation.creatorRelationshipId}
+              labelKey="ecommerce.affiliateWorkspace.escalations.copyRelationshipId"
+            />
+          </>
+        }
         actions={
           <TkBadge dot tone="warning">
             {t("ecommerce.affiliateWorkspace.escalations.statusOpen")}
           </TkBadge>
         }
       />
-      <div className="affiliate-escalation-modal-body">
-        <section className="affiliate-escalation-block affiliate-escalation-block-question">
-          <span className="affiliate-escalation-block-label">
-            {t("ecommerce.affiliateWorkspace.escalations.agentQuestion")}
-          </span>
-          <p>{escalation.question}</p>
-        </section>
-        <section className="affiliate-escalation-block">
-          <span className="affiliate-escalation-block-label">
-            {t("ecommerce.affiliateWorkspace.escalations.reason")}
-          </span>
-          <p>{escalation.reason}</p>
-        </section>
-        {escalation.context ? (
-          <section className="affiliate-escalation-block">
-            <span className="affiliate-escalation-block-label">
-              {t("ecommerce.affiliateWorkspace.escalations.context")}
-            </span>
-            <pre>{escalation.context}</pre>
-          </section>
-        ) : null}
-        <div className="affiliate-escalation-meta">
-          {relatedWork.map((work) => (
-            <TkBadge key={work} tone="neutral">
-              {affiliateWorkspaceEnumLabel(t, "requiredActions", work)}
-            </TkBadge>
-          ))}
-          <SystemIdCopy
-            value={escalation.id}
-            labelKey="ecommerce.affiliateWorkspace.escalations.copyEscalationId"
+      <TkModalBody scroll>
+        <TkFormStack>
+          <TkKeyValueList
+            columns="single"
+            items={[
+              {
+                id: "question",
+                label: t("ecommerce.affiliateWorkspace.escalations.agentQuestion"),
+                value: escalation.question,
+              },
+              {
+                id: "reason",
+                label: t("ecommerce.affiliateWorkspace.escalations.reason"),
+                value: escalation.reason,
+              },
+              ...(escalation.context
+                ? [
+                    {
+                      id: "context",
+                      label: t("ecommerce.affiliateWorkspace.escalations.context"),
+                      value: escalation.context
+                        .split("\n")
+                        .filter((line) => line.trim())
+                        .map((line, index) => (
+                          <TkText as="p" key={index}>
+                            {line}
+                          </TkText>
+                        )),
+                    },
+                  ]
+                : []),
+            ]}
           />
-          <SystemIdCopy
-            value={escalation.creatorRelationshipId}
-            labelKey="ecommerce.affiliateWorkspace.escalations.copyRelationshipId"
-          />
-        </div>
-        {!access.canOperate ? (
-          <TkAlert tone="info">{t("ecommerce.affiliateStaff.escalationReadOnly")}</TkAlert>
-        ) : (
-          <form
-            className="affiliate-escalation-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void submitAnswer();
-            }}
-          >
-            <div className="tk-v1-field">
-              <label className="tk-v1-label" htmlFor={answerId}>
-                {t("ecommerce.affiliateWorkspace.escalations.answerLabel")}
-              </label>
-              <textarea
-                id={answerId}
-                className="input-full textarea-resize-vertical"
-                rows={6}
+          {!access.canOperate ? (
+            <TkAlert tone="info">{t("ecommerce.affiliateStaff.escalationReadOnly")}</TkAlert>
+          ) : (
+            <form
+              id={answerId}
+              onSubmit={(event) => {
+                event.preventDefault();
+                void submitAnswer();
+              }}
+            >
+              <TkTextArea
+                label={t("ecommerce.affiliateWorkspace.escalations.answerLabel")}
+                hint={t("ecommerce.affiliateWorkspace.escalations.answerHint")}
+                size="sm"
                 value={answer}
                 disabled={resolving}
-                aria-describedby={answerHintId}
                 placeholder={t("ecommerce.affiliateWorkspace.escalations.answerPlaceholder")}
                 onChange={(event) => setAnswer(event.target.value)}
               />
-              <div id={answerHintId} className="tk-v1-field-support">
-                {t("ecommerce.affiliateWorkspace.escalations.answerHint")}
-              </div>
-            </div>
-            <div className="tk-v1-form-action-row affiliate-escalation-actions">
-              <TkButton variant="secondary" type="button" onClick={onClose} disabled={resolving}>
-                {t("common.close")}
-              </TkButton>
-              <TkButton variant="primary" type="submit" loading={resolving} disabled={!canSubmit}>
-                {t("ecommerce.affiliateWorkspace.escalations.submit")}
-              </TkButton>
-            </div>
-          </form>
-        )}
-      </div>
+            </form>
+          )}
+        </TkFormStack>
+      </TkModalBody>
+      {access.canOperate ? (
+        <TkModalFooter
+          cancel={
+            <TkButton variant="secondary" type="button" onClick={onClose} disabled={resolving}>
+              {t("common.close")}
+            </TkButton>
+          }
+          primary={
+            <TkButton
+              variant="primary"
+              type="submit"
+              form={answerId}
+              loading={resolving}
+              disabled={!canSubmit}
+            >
+              {t("ecommerce.affiliateWorkspace.escalations.submit")}
+            </TkButton>
+          }
+        />
+      ) : null}
     </AffiliateDetailModal>
   );
 }
@@ -3369,13 +3413,18 @@ function AffiliateQueryErrorState({ error, onRetry }: { error: unknown; onRetry:
   const { t } = useTranslation();
   const message = error instanceof Error ? error.message : String(error);
   return (
-    <div className="affiliate-proposal-empty affiliate-query-error" role="alert">
-      <strong>{t("common.error", { defaultValue: "Unable to load data" })}</strong>
-      <span>{message}</span>
-      <TkButton variant="secondary" type="button" onClick={onRetry}>
-        {t("common.retry", { defaultValue: "Retry" })}
-      </TkButton>
-    </div>
+    <TkAlert
+      tone="danger"
+      role="alert"
+      title={t("common.error", { defaultValue: "Unable to load data" })}
+      actions={
+        <TkButton variant="secondary" size="sm" type="button" onClick={onRetry}>
+          {t("common.retry", { defaultValue: "Retry" })}
+        </TkButton>
+      }
+    >
+      {message}
+    </TkAlert>
   );
 }
 
@@ -3557,6 +3606,24 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
     t(PROJECTION_DATASET_I18N_KEY[dataset] ?? dataset, { defaultValue: dataset });
   const projectionStatusLabel = (status: string) =>
     t(PROJECTION_STATUS_I18N_KEY[status] ?? status, { defaultValue: status });
+  const projectionLastSyncedText = projectionHealth
+    ? `${t("ecommerce.affiliateWorkspace.projectionLastSynced")}: ${formatDate(
+        projectionHealth.datasets
+          .map((dataset) => dataset.lastHeadSyncAt ?? dataset.lastSuccessfulSyncAt)
+          .filter((value): value is string => Boolean(value))
+          .sort()
+          .at(0) ?? null,
+      )}${
+        projectionHistoryIncomplete
+          ? ` · ${projectionHealth.datasets
+              .map(
+                (dataset) =>
+                  `${projectionDatasetLabel(dataset.dataset)}: ${projectionStatusLabel(dataset.historyStatus)}`,
+              )
+              .join(" · ")}`
+          : ""
+      }`
+    : "";
 
   const manualTagCatalogSignature = manualTagCatalog.map((tag) => tag.id).join(",");
   useEffect(() => {
@@ -3627,8 +3694,15 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
   const creatorPageResult = data?.affiliateCreators;
   const creatorItems = creatorPageResult?.items ?? [];
   const hasMoreCreators = creatorPageResult?.hasMore ?? false;
-  const creatorPageStart = (creatorPage - 1) * AFFILIATE_CREATORS_PAGE_SIZE + 1;
-  const creatorPageEnd = creatorPageStart + Math.max(0, creatorItems.length - 1);
+  // How many of the filters under "more filters" are set, shown on its toggle.
+  const creatorMoreFilterCount = [
+    selectedSampleTiers.length > 0,
+    selectedShopSampleTiers.length > 0,
+    selectedSystemTags.length > 0,
+    selectedManualTagIds.length > 0,
+    needsAttentionOnly,
+    includeCreatorsWithoutUsername,
+  ].filter(Boolean).length;
 
   useEffect(() => {
     setCreatorPage(1);
@@ -3686,50 +3760,14 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
         title={t("ecommerce.affiliateWorkspace.creatorsTitle")}
         subtitle={t("ecommerce.affiliateWorkspace.creatorsSubtitle")}
         actions={
-          <AffiliateToolbar
-            className="affiliate-workbench-controls"
-            data-tutorial-id="affiliate-creators-controls"
-          >
-            {activeTab === "creators" && shopRegions.length > 1 && (
-              <Select
-                value={shopPickerRegion}
-                onChange={selectShopPickerRegion}
-                options={shopRegionOptions}
-                className="affiliate-workspace-region-select"
-                ariaLabel={t("ecommerce.affiliateAnalytics.region")}
-              />
-            )}
-            {activeTab === "creators" && (
-              <Select
-                value={selectedShopId}
-                onChange={setSelectedShopId}
-                options={shopOptions}
-                className="affiliate-workspace-shop-select"
-                disabled={shopOptions.length === 0}
-                searchable
-                searchPlaceholder={t("common.searchShops")}
-              />
-            )}
-            {activeTab === "creators" && !businessDeveloperOnly && !staffAccess && (
-              <AffiliateCreatorExportButton input={creatorFilters} />
-            )}
-            {canManageCreators && activeTab !== "platform" && (
+          canManageCreators && activeTab !== "platform" ? (
+            <AffiliateToolbar
+              className="affiliate-workbench-controls"
+              data-tutorial-id="affiliate-creators-controls"
+            >
               <AffiliateCreatorManagementActions onChanged={refreshAfterCreatorChange} />
-            )}
-            {activeTab === "creators" && (
-              <TkButton
-                onClick={() => {
-                  void refetch();
-                  if (selectedShopId) void refetchProjectionHealth();
-                }}
-                disabled={loading}
-              >
-                {loading
-                  ? t("common.loading")
-                  : t("ecommerce.shopDrawer.affiliate.refreshProposals")}
-              </TkButton>
-            )}
-          </AffiliateToolbar>
+            </AffiliateToolbar>
+          ) : undefined
         }
       />
 
@@ -3754,62 +3792,76 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
       {activeTab === "platform" && <AffiliatePlatformCollaborationsPanel />}
 
       {activeTab === "creators" && projectionHealth && !projectionHealth.ready ? (
-        <div className="affiliate-projection-health-banner" role="status">
-          <strong>{t("ecommerce.affiliateWorkspace.projectionSyncing")}</strong>
-          <span>
-            {projectionHealth.datasets
+        <TkAlert role="status" title={t("ecommerce.affiliateWorkspace.projectionSyncing")}>
+          {projectionHealth.datasets
               .map(
                 (dataset) =>
                   `${projectionDatasetLabel(dataset.dataset)}: ${projectionStatusLabel(dataset.status)}`,
               )
               .join(" · ")}
-          </span>
-        </div>
+        </TkAlert>
       ) : activeTab === "creators" && projectionHealth?.ready ? (
-        <div
-          className={
-            projectionHistoryIncomplete
-              ? "affiliate-projection-health-banner"
-              : "affiliate-projection-health-meta"
-          }
-        >
-          <strong>
-            {projectionHistoryIncomplete
-              ? t("ecommerce.affiliateWorkspace.projectionHistorySyncing")
-              : t("ecommerce.affiliateWorkspace.projectionCurrentReady")}
-          </strong>
-          <span>
-            {t("ecommerce.affiliateWorkspace.projectionLastSynced")}:{" "}
-            {formatDate(
-              projectionHealth.datasets
-                .map((dataset) => dataset.lastHeadSyncAt ?? dataset.lastSuccessfulSyncAt)
-                .filter((value): value is string => Boolean(value))
-                .sort()
-                .at(0) ?? null,
-            )}
-            {projectionHistoryIncomplete
-              ? ` · ${projectionHealth.datasets
-                  .map(
-                    (dataset) =>
-                      `${projectionDatasetLabel(dataset.dataset)}: ${projectionStatusLabel(dataset.historyStatus)}`,
-                  )
-                  .join(" · ")}`
-              : ""}
-          </span>
-        </div>
+        projectionHistoryIncomplete ? (
+          <TkAlert title={t("ecommerce.affiliateWorkspace.projectionHistorySyncing")}>
+            {projectionLastSyncedText}
+          </TkAlert>
+        ) : (
+          <TkText tone="muted" size="supporting">
+            <strong>{t("ecommerce.affiliateWorkspace.projectionCurrentReady")}</strong>{" "}
+            {projectionLastSyncedText}
+          </TkText>
+        )
       ) : null}
 
       {activeTab === "creators" && (
-        <div className="affiliate-workbench-panel">
-          <div className="affiliate-workbench-panel-head affiliate-creators-panel-head">
-            <div className="affiliate-creators-panel-head-copy">
-              <div className="affiliate-workbench-panel-title">
-                {t("ecommerce.affiliateWorkspace.creatorsPanelTitle")}
-              </div>
-              <div className="form-hint">{t("ecommerce.affiliateWorkspace.creatorsPanelHint")}</div>
-            </div>
-            <div className="affiliate-creators-panel-head-controls">
+        <TkPanel padding="none" clip>
+          <TkPanelHeader
+            title={t("ecommerce.affiliateWorkspace.creatorsPanelTitle")}
+            description={t("ecommerce.affiliateWorkspace.creatorsPanelHint")}
+            actions={
+              !businessDeveloperOnly && !staffAccess ? (
+                <AffiliateCreatorExportButton input={creatorFilters} />
+              ) : undefined
+            }
+          />
+          <TkFilterBar
+            label={filterBarLabels(t).label}
+            search={
+              <TkField
+                type="search"
+                width="lg"
+                label={t("ecommerce.affiliateWorkspace.searchFilter")}
+                value={creatorSearch}
+                onChange={(event) => setCreatorSearch(event.target.value)}
+                placeholder={t("ecommerce.affiliateWorkspace.creatorSearchPlaceholder")}
+              />
+            }
+            filters={[
+              ...(shopRegions.length > 1
+                ? [
+                    <TkChoiceSelect
+                      key="region"
+                      label={t("ecommerce.affiliateAnalytics.region")}
+                      width="sm"
+                      value={shopPickerRegion}
+                      onChange={selectShopPickerRegion}
+                      options={shopRegionOptions}
+                    />,
+                  ]
+                : []),
+              <TkChoiceSelect
+                key="shop"
+                label={t("ecommerce.affiliateWorkspace.workbench.colShop")}
+                width="md"
+                value={selectedShopId}
+                onChange={setSelectedShopId}
+                options={shopOptions}
+                disabled={shopOptions.length === 0}
+                searchable
+                searchPlaceholder={t("common.searchShops")}
+              />,
               <AffiliateBusinessDeveloperSelect
+                key="businessDeveloper"
                 developers={businessDevelopers}
                 value={selectedBusinessDeveloperId}
                 onChange={setSelectedBusinessDeveloperId}
@@ -3830,125 +3882,116 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
                       })
                     : undefined
                 }
-                className="affiliate-creators-bd-filter"
+                width="md"
                 disabled={
                   staffAccess
                     ? staffDirectory.loading && staffDevelopers.length === 0
                     : businessDevelopersLoading && businessDevelopers.length === 0
                 }
-              />
-              <TkField
-                className="affiliate-creators-search"
-                label={t("ecommerce.affiliateWorkspace.searchFilter")}
-                value={creatorSearch}
-                onChange={(event) => setCreatorSearch(event.target.value)}
-                placeholder={t("ecommerce.affiliateWorkspace.creatorSearchPlaceholder")}
-              />
-            </div>
-          </div>
-
-          <AffiliateCreatorFilterGroups
-            manualTagCatalog={manualTagCatalog}
-            manualTagMatchMode={manualTagMatchMode}
-            systemTagDefinitions={systemTagDefinitions}
-            systemTagMatchMode={systemTagMatchMode}
-            needsAttentionOnly={needsAttentionOnly}
-            includeCreatorsWithoutUsername={includeCreatorsWithoutUsername}
-            selectedManualTagIds={selectedManualTagIds}
-            selectedSystemTags={selectedSystemTags}
-            selectedSampleTiers={selectedSampleTiers}
-            selectedShopSampleTiers={selectedShopSampleTiers}
-            shopSelected={Boolean(selectedShopId)}
-            onManualTagMatchModeChange={setManualTagMatchMode}
-            onSystemTagMatchModeChange={setSystemTagMatchMode}
-            onNeedsAttentionOnlyChange={setNeedsAttentionOnly}
-            onIncludeCreatorsWithoutUsernameChange={setIncludeCreatorsWithoutUsername}
-            onSelectedManualTagIdsChange={setSelectedManualTagIds}
-            onSelectedSystemTagsChange={setSelectedSystemTags}
-            onSelectedSampleTiersChange={setSelectedSampleTiers}
-            onSelectedShopSampleTiersChange={setSelectedShopSampleTiers}
+              />,
+            ]}
+            moreFilters={{
+              label: filterBarLabels(t).more,
+              activeCount: creatorMoreFilterCount,
+              content: (
+                <AffiliateCreatorFilterGroups
+                  manualTagCatalog={manualTagCatalog}
+                  manualTagMatchMode={manualTagMatchMode}
+                  systemTagDefinitions={systemTagDefinitions}
+                  systemTagMatchMode={systemTagMatchMode}
+                  needsAttentionOnly={needsAttentionOnly}
+                  includeCreatorsWithoutUsername={includeCreatorsWithoutUsername}
+                  selectedManualTagIds={selectedManualTagIds}
+                  selectedSystemTags={selectedSystemTags}
+                  selectedSampleTiers={selectedSampleTiers}
+                  selectedShopSampleTiers={selectedShopSampleTiers}
+                  shopSelected={Boolean(selectedShopId)}
+                  onManualTagMatchModeChange={setManualTagMatchMode}
+                  onSystemTagMatchModeChange={setSystemTagMatchMode}
+                  onNeedsAttentionOnlyChange={setNeedsAttentionOnly}
+                  onIncludeCreatorsWithoutUsernameChange={setIncludeCreatorsWithoutUsername}
+                  onSelectedManualTagIdsChange={setSelectedManualTagIds}
+                  onSelectedSystemTagsChange={setSelectedSystemTags}
+                  onSelectedSampleTiersChange={setSelectedSampleTiers}
+                  onSelectedShopSampleTiersChange={setSelectedShopSampleTiers}
+                />
+              ),
+            }}
+            refresh={{
+              label: filterBarLabels(t).refresh,
+              onClick: () => {
+                void refetch();
+                if (selectedShopId) void refetchProjectionHealth();
+              },
+              loading,
+            }}
           />
 
           {loading && creatorItems.length === 0 ? (
-            <div data-tutorial-id="affiliate-creators-results">
+            <TkPanelBody data-tutorial-id="affiliate-creators-results">
               <AffiliateLoadingState />
-            </div>
+            </TkPanelBody>
           ) : creatorItems.length === 0 ? (
-            <div data-tutorial-id="affiliate-creators-results">
-              <TkPanelBody>
-                <TkEmptyState title={t("ecommerce.affiliateWorkspace.emptyCreators")} />
-              </TkPanelBody>
-            </div>
+            <TkPanelBody data-tutorial-id="affiliate-creators-results">
+              <TkEmptyState title={t("ecommerce.affiliateWorkspace.emptyCreators")} />
+            </TkPanelBody>
           ) : (
-            <div
-              className="affiliate-creator-compact-list"
-              aria-label={t("ecommerce.affiliateWorkspace.creatorsTitle")}
-            >
-              <div className="affiliate-creator-compact-list-header" aria-hidden="true">
-                <span>{t("ecommerce.affiliateWorkspace.workbench.colCreator")}</span>
-                <span>{t("ecommerce.affiliateWorkspace.creatorCooperationShops")}</span>
-                <span>{t("ecommerce.affiliateWorkspace.creatorDetail.profileFacts")}</span>
-                <span>{t("ecommerce.affiliateWorkspace.workbench.colStatus")}</span>
-                <span>{t("ecommerce.affiliateTeam.businessDeveloper")}</span>
-              </div>
-              <div className="affiliate-creator-compact-list-caption">
-                <CreatorPerformanceCaption scopeShopId={selectedShopId} />
-              </div>
-              {creatorItems.map((item) => (
-                <CreatorRelationshipCompactCard
-                  key={item.creatorId}
-                  item={item}
-                  shopLabel={shopLabel}
-                  businessDeveloper={
-                    item.creatorRelation?.businessDeveloperId
-                      ? (ownerLabelById.get(item.creatorRelation.businessDeveloperId) ?? null)
-                      : null
-                  }
-                  onOpenBusinessDeveloper={
-                    businessDeveloperOnly || staffAccess ? null : setDetailBusinessDeveloperId
-                  }
-                  onOpenRelationship={(relationship) => {
-                    setSelectedRelationship(relationship);
-                    linkCreator(creatorRelationshipIdOf(relationship));
-                  }}
-                  scopeShopId={selectedShopId}
-                  allocation={
-                    access.canAllocate ? { onChanged: async () => void (await refetch()) } : null
-                  }
-                />
-              ))}
-              {creatorPage > 1 || hasMoreCreators ? (
-                <div
-                  className="affiliate-collaboration-pagination affiliate-creator-pagination"
-                  aria-label={t("ecommerce.affiliateWorkspace.creatorsTitle")}
-                >
-                  <span className="affiliate-collaboration-pagination-summary">
-                    {creatorPageStart}–{creatorPageEnd}
-                  </span>
-                  <div className="affiliate-collaboration-pagination-actions">
-                    <TkButton
-                      variant="secondary"
-                      type="button"
-                      disabled={creatorPage <= 1}
-                      onClick={() => setCreatorPage((page) => Math.max(1, page - 1))}
-                    >
-                      {t("ecommerce.affiliateWorkspace.prevPage")}
-                    </TkButton>
-                    <span className="affiliate-collaboration-page-pill">{creatorPage}</span>
-                    <TkButton
-                      variant="secondary"
-                      type="button"
-                      disabled={!hasMoreCreators}
-                      onClick={() => setCreatorPage((page) => page + 1)}
-                    >
-                      {t("ecommerce.affiliateWorkspace.nextPage")}
-                    </TkButton>
-                  </div>
+            <>
+              <div
+                className="affiliate-creator-compact-list"
+                aria-label={t("ecommerce.affiliateWorkspace.creatorsTitle")}
+              >
+                <div className="affiliate-creator-compact-list-header" aria-hidden="true">
+                  <span>{t("ecommerce.affiliateWorkspace.workbench.colCreator")}</span>
+                  <span>{t("ecommerce.affiliateWorkspace.creatorCooperationShops")}</span>
+                  <span>{t("ecommerce.affiliateWorkspace.creatorDetail.profileFacts")}</span>
+                  <span>{t("ecommerce.affiliateWorkspace.workbench.colStatus")}</span>
+                  <span>{t("ecommerce.affiliateTeam.businessDeveloper")}</span>
                 </div>
-              ) : null}
-            </div>
+                <div className="affiliate-creator-compact-list-caption">
+                  <CreatorPerformanceCaption scopeShopId={selectedShopId} />
+                </div>
+                {creatorItems.map((item) => (
+                  <CreatorRelationshipCompactCard
+                    key={item.creatorId}
+                    item={item}
+                    shopLabel={shopLabel}
+                    businessDeveloper={
+                      item.creatorRelation?.businessDeveloperId
+                        ? (ownerLabelById.get(item.creatorRelation.businessDeveloperId) ?? null)
+                        : null
+                    }
+                    onOpenBusinessDeveloper={
+                      businessDeveloperOnly || staffAccess ? null : setDetailBusinessDeveloperId
+                    }
+                    onOpenRelationship={(relationship) => {
+                      setSelectedRelationship(relationship);
+                      linkCreator(creatorRelationshipIdOf(relationship));
+                    }}
+                    scopeShopId={selectedShopId}
+                    allocation={
+                      access.canAllocate ? { onChanged: async () => void (await refetch()) } : null
+                    }
+                  />
+                ))}
+              </div>
+              <TkPanelFooter>
+                <TkPagination
+                  {...paginationLabels(t)}
+                  summary={paginationSummary(t, {
+                    page: creatorPage,
+                    pageSize: AFFILIATE_CREATORS_PAGE_SIZE,
+                    shown: creatorItems.length,
+                  })}
+                  page={creatorPage}
+                  hasNext={hasMoreCreators}
+                  loading={loading}
+                  onPageChange={setCreatorPage}
+                />
+              </TkPanelFooter>
+            </>
           )}
-        </div>
+        </TkPanel>
       )}
 
       {selectedRelationship || linkedCreatorId ? (
@@ -4164,7 +4207,7 @@ function CreatorRelationshipCompactCard({
               {visibleManualTags.length ? (
                 <>
                   {visibleManualTags.map((tag) => (
-                    <span className="affiliate-creator-tag" key={tag.id}>
+                    <span className="affiliate-creator-tag" key={tag.id} title={tag.name}>
                       <span>{tag.name}</span>
                     </span>
                   ))}
@@ -4301,8 +4344,8 @@ export function AffiliateCollaborationCard({
     )
     .map((product) => affiliateBpsPercentValue(product.commission?.shopAdsCommissionRate));
   const statusDisplay = {
-    primary: formatAffiliateEnumLabel(collaboration.status),
-    secondary: formatAffiliateEnumLabel(collaboration.type),
+    primary: affiliateCollaborationStatusLabel(t, collaboration.status),
+    secondary: affiliateCollaborationTypeLabel(t, collaboration.type),
   };
   const tone: CollaborationWorkViewModel["badgeTone"] =
     collaboration.status === GQL.AffiliateCollaborationStatus.Active
@@ -4349,7 +4392,7 @@ export function AffiliateCollaborationCard({
               <strong>{t("ecommerce.affiliateWorkspace.conversation.targetCollaborationCardLabel")}</strong>
               {collaboration.name ? <TkPrivate className="affiliate-chat-invitation-name">{collaboration.name}</TkPrivate> : null}
             </> : <>
-              {formatAffiliateEnumLabel(collaboration.type)} ·{" "}
+              {affiliateCollaborationTypeLabel(t, collaboration.type)} ·{" "}
               <TkPrivate sensitive={shopLabel.sensitive}>{shopLabel.text}</TkPrivate>
             </>}
           </div>
@@ -4382,14 +4425,14 @@ export function AffiliateCollaborationCard({
               collaboration.name
             ) : (
               <>
-                {formatAffiliateEnumLabel(collaboration.type)} ·{" "}
+                {affiliateCollaborationTypeLabel(t, collaboration.type)} ·{" "}
                 <TkPrivate sensitive={shopLabel.sensitive}>{shopLabel.text}</TkPrivate>
               </>
             )}
           </div>
           <div className="affiliate-card-section-copy">
-            {formatAffiliateEnumLabel(collaboration.status)} ·{" "}
-            {formatAffiliateEnumLabel(collaboration.type)}
+            {affiliateCollaborationStatusLabel(t, collaboration.status)} ·{" "}
+            {affiliateCollaborationTypeLabel(t, collaboration.type)}
           </div>
         </section> : null}
 
@@ -4418,43 +4461,65 @@ export function AffiliateCollaborationCard({
           />
         )}
 
-        <div className="affiliate-relationship-work-card-priority">
-          {!compact ? <RelationshipMetric
-            label={t("ecommerce.affiliateWorkspace.sampleApplication.status")}
-            value={formatAffiliateEnumLabel(collaboration.status)}
-          /> : null}
-          {!compact && "creatorIds" in collaboration ? <RelationshipMetric
-            label={t("ecommerce.affiliateWorkspace.collaborationOperations.creators")}
-            value={formatInteger(creatorCount)}
-          /> : null}
-          {!compact ? <RelationshipMetric
-            label={t("ecommerce.affiliateWorkspace.labels.relatedProduct")}
-            value={formatInteger(productCount)}
-          /> : null}
-          {collaboration.type === GQL.AffiliateCollaborationType.Target ? (
-            <>
-              <RelationshipMetric
-                label={t("ecommerce.affiliateWorkspace.collaborationOperations.commissionPercent")}
-                value={affiliateCommissionPercentRange(targetCommissionRates)}
-              />
-              <RelationshipMetric
-                label={t(
-                  "ecommerce.affiliateWorkspace.collaborationOperations.adsCommissionPercent",
-                )}
-                value={affiliateCommissionPercentRange(targetAdsCommissionRates)}
-              />
-            </>
-          ) : (
-            <RelationshipMetric
-              label={t("ecommerce.affiliateWorkspace.collaborationOperations.commissionRate")}
-              value={
-                collaboration.commissionRate == null
-                  ? "—"
-                  : formatPercent(collaboration.commissionRate)
-              }
-            />
-          )}
-        </div>
+        <TkKeyValueList
+          labelWidth="sm"
+          items={[
+            ...(!compact
+              ? [
+                  {
+                    id: "status",
+                    label: t("ecommerce.affiliateWorkspace.sampleApplication.status"),
+                    value: affiliateCollaborationStatusLabel(t, collaboration.status),
+                  },
+                ]
+              : []),
+            ...(!compact && "creatorIds" in collaboration
+              ? [
+                  {
+                    id: "creators",
+                    label: t("ecommerce.affiliateWorkspace.collaborationOperations.creators"),
+                    value: formatInteger(creatorCount),
+                  },
+                ]
+              : []),
+            ...(!compact
+              ? [
+                  {
+                    id: "products",
+                    label: t("ecommerce.affiliateWorkspace.labels.relatedProduct"),
+                    value: formatInteger(productCount),
+                  },
+                ]
+              : []),
+            ...(collaboration.type === GQL.AffiliateCollaborationType.Target
+              ? [
+                  {
+                    id: "commission",
+                    label: t(
+                      "ecommerce.affiliateWorkspace.collaborationOperations.commissionPercent",
+                    ),
+                    value: affiliateCommissionPercentRange(targetCommissionRates),
+                  },
+                  {
+                    id: "adsCommission",
+                    label: t(
+                      "ecommerce.affiliateWorkspace.collaborationOperations.adsCommissionPercent",
+                    ),
+                    value: affiliateCommissionPercentRange(targetAdsCommissionRates),
+                  },
+                ]
+              : [
+                  {
+                    id: "commission",
+                    label: t("ecommerce.affiliateWorkspace.collaborationOperations.commissionRate"),
+                    value:
+                      collaboration.commissionRate == null
+                        ? "—"
+                        : formatPercent(collaboration.commissionRate),
+                  },
+                ]),
+          ]}
+        />
       </div>
     </article>
   );
@@ -4540,29 +4605,43 @@ function AffiliateCollaborationDetailModal({
         className="affiliate-platform-collaboration-detail-modal"
         ariaLabel={t("ecommerce.affiliateWorkspace.collaborationOperations.detailsTitle")}
         onClose={onClose}
+        size="2xl"
       >
-        <header className="modal-header affiliate-platform-collaboration-modal-header">
-          <div className="affiliate-collaboration-modal-title-block">
-            <h2>
-              {collaboration?.name ||
-                t("ecommerce.affiliateWorkspace.collaborationOperations.detailsTitle")}
-            </h2>
-            {collaboration ? (
-              <p>
-                <span
-                  className={`affiliate-platform-collaboration-type-mark is-${collaboration.type.toLowerCase()}`}
-                >
-                  {formatAffiliateEnumLabel(collaboration.type)}
-                </span>
+        <TkModalHeader
+          eyebrow={
+            collaboration
+              ? collaboration.type === GQL.AffiliateCollaborationType.Open
+                ? t("ecommerce.affiliateWorkspace.collaborationOperations.openProductProgram")
+                : t("ecommerce.affiliateWorkspace.collaborationOperations.targetInvitation")
+              : undefined
+          }
+          title={
+            collaboration?.name ||
+            t("ecommerce.affiliateWorkspace.collaborationOperations.detailsTitle")
+          }
+          description={
+            collaboration
+              ? collaboration.type === GQL.AffiliateCollaborationType.Open
+                ? t("ecommerce.affiliateWorkspace.collaborationOperations.openProductProgramHint")
+                : t("ecommerce.affiliateWorkspace.collaborationOperations.targetInvitationHint")
+              : undefined
+          }
+          meta={
+            collaboration ? (
+              <>
+                <TkBadge>{affiliateCollaborationTypeLabel(t, collaboration.type)}</TkBadge>
+                <TkBadge tone={collaboration.status === GQL.AffiliateCollaborationStatus.Active ? "success" : "neutral"}>
+                  {affiliateCollaborationStatusLabel(t, collaboration.status)}
+                </TkBadge>
                 <TkPrivate as="span" sensitive={shopLabel(collaboration.shopId).sensitive}>
                   {shopLabel(collaboration.shopId).text}
                 </TkPrivate>
                 <PlatformIdCopy value={collaboration.platformCollaborationId} />
-              </p>
-            ) : null}
-          </div>
-          <div className="affiliate-platform-collaboration-header-actions">
-            {collaboration && canManage ? (
+              </>
+            ) : undefined
+          }
+          actions={
+            collaboration && canManage ? (
               <TkButton
                 variant={editing ? "secondary" : "primary"}
                 type="button"
@@ -4572,69 +4651,38 @@ function AffiliateCollaborationDetailModal({
                   ? t("common.cancel")
                   : t("ecommerce.affiliateWorkspace.collaborationOperations.editConfiguration")}
               </TkButton>
-            ) : null}
-          </div>
-        </header>
-        <div className="affiliate-platform-collaboration-detail-body">
+            ) : undefined
+          }
+        />
+        <TkModalBody scroll className="affiliate-platform-collaboration-detail-body">
           {error ? (
             <AffiliateQueryErrorState error={error} onRetry={() => void refetch()} />
           ) : loading && !detail ? (
             <AffiliateLoadingState />
           ) : collaboration && detail ? (
             <>
-              <section className="affiliate-platform-collaboration-hero">
-                <div className="affiliate-platform-collaboration-hero-identity">
-                  <span
-                    className={`affiliate-platform-collaboration-status is-${collaboration.status.toLowerCase()}`}
-                  >
-                    {formatAffiliateEnumLabel(collaboration.status)}
-                  </span>
-                  <div className="affiliate-platform-collaboration-hero-copy">
-                    <h3>
-                      {collaboration.type === GQL.AffiliateCollaborationType.Open
-                        ? t(
-                            "ecommerce.affiliateWorkspace.collaborationOperations.openProductProgram",
-                          )
-                        : t(
-                            "ecommerce.affiliateWorkspace.collaborationOperations.targetInvitation",
-                          )}
-                    </h3>
-                    <p>
-                      {collaboration.type === GQL.AffiliateCollaborationType.Open
-                        ? t(
-                            "ecommerce.affiliateWorkspace.collaborationOperations.openProductProgramHint",
-                          )
-                        : t(
-                            "ecommerce.affiliateWorkspace.collaborationOperations.targetInvitationHint",
-                          )}
-                    </p>
-                  </div>
-                </div>
-                <dl className="affiliate-platform-collaboration-detail-summary">
-                  <div>
-                    <dt>{t("ecommerce.affiliateWorkspace.collaborationOperations.creators")}</dt>
-                    <dd>
-                      {formatInteger(detail.creators.length || collaboration.creatorOpenIds.length)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>
-                      {t("ecommerce.affiliateWorkspace.collaborationOperations.sampleApplications")}
-                    </dt>
-                    <dd>{formatInteger(detail.sampleApplications.length)}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("ecommerce.affiliateWorkspace.labels.relatedProduct")}</dt>
-                    <dd>{formatInteger(collaboration.productIds.length)}</dd>
-                  </div>
-                  <div className="is-time">
-                    <dt>
-                      {t("ecommerce.affiliateWorkspace.collaborationOperations.lastObserved")}
-                    </dt>
-                    <dd>{formatProposalTime(collaboration.lastObservedAt)}</dd>
-                  </div>
-                </dl>
-              </section>
+                <TkStatGrid minItemWidth="sm">
+                  <TkMetric
+                    label={t("ecommerce.affiliateWorkspace.collaborationOperations.creators")}
+                    value={formatInteger(
+                      detail.creators.length || collaboration.creatorOpenIds.length,
+                    )}
+                  />
+                  <TkMetric
+                    label={t(
+                      "ecommerce.affiliateWorkspace.collaborationOperations.sampleApplications",
+                    )}
+                    value={formatInteger(detail.sampleApplications.length)}
+                  />
+                  <TkMetric
+                    label={t("ecommerce.affiliateWorkspace.labels.relatedProduct")}
+                    value={formatInteger(collaboration.productIds.length)}
+                  />
+                  <TkMetric
+                    label={t("ecommerce.affiliateWorkspace.collaborationOperations.lastObserved")}
+                    value={formatProposalTime(collaboration.lastObservedAt)}
+                  />
+                </TkStatGrid>
 
               <div className="affiliate-platform-collaboration-workspace">
                 <main className="affiliate-platform-collaboration-primary-panel">
@@ -4760,27 +4808,6 @@ function AffiliateCollaborationDetailModal({
                 </aside>
               </div>
 
-              {canManage ? (
-                <footer className="affiliate-platform-collaboration-danger-zone">
-                  <div>
-                    <strong>
-                      {t("ecommerce.affiliateWorkspace.collaborationOperations.stopCollaboration")}
-                    </strong>
-                    <span>
-                      {t(
-                        "ecommerce.affiliateWorkspace.collaborationOperations.stopCollaborationHint",
-                      )}
-                    </span>
-                  </div>
-                  <TkButton
-                    variant="danger"
-                    type="button"
-                    onClick={() => setRemoveConfirmOpen(true)}
-                  >
-                    {t("ecommerce.affiliateWorkspace.collaborationOperations.removeFromPlatform")}
-                  </TkButton>
-                </footer>
-              ) : null}
 
               {editing && canManage ? (
                 <aside
@@ -4824,7 +4851,26 @@ function AffiliateCollaborationDetailModal({
               ) : null}
             </>
           ) : null}
-        </div>
+        </TkModalBody>
+        {canManage && collaboration && detail ? (
+          <TkModalFooter
+            start={
+              <TkCluster>
+                <TkText as="div" size="supporting">
+                  <strong>
+                    {t("ecommerce.affiliateWorkspace.collaborationOperations.stopCollaboration")}
+                  </strong>{" "}
+                  <TkText tone="muted">
+                    {t("ecommerce.affiliateWorkspace.collaborationOperations.stopCollaborationHint")}
+                  </TkText>
+                </TkText>
+                <TkButton variant="danger" type="button" onClick={() => setRemoveConfirmOpen(true)}>
+                  {t("ecommerce.affiliateWorkspace.collaborationOperations.removeFromPlatform")}
+                </TkButton>
+              </TkCluster>
+            }
+          />
+        ) : null}
       </AffiliateDetailModal>
 
       <ConfirmDialog
@@ -4833,7 +4879,7 @@ function AffiliateCollaborationDetailModal({
         onConfirm={() => void removeCollaboration()}
         title={t("ecommerce.affiliateWorkspace.collaborationOperations.removeConfirmTitle")}
         message={t("ecommerce.affiliateWorkspace.collaborationOperations.removeConfirmMessage", {
-          type: collaboration ? formatAffiliateEnumLabel(collaboration.type) : "",
+          type: collaboration ? affiliateCollaborationTypeLabel(t, collaboration.type) : "",
         })}
         confirmLabel={
           removing
@@ -5021,14 +5067,11 @@ function AffiliateCollaborationConfigurationSnapshot({
       {showHeading ? <div className="affiliate-platform-collaboration-section-heading">
         <h3>{t("ecommerce.affiliateWorkspace.collaborationOperations.currentConfiguration")}</h3>
       </div> : null}
-      <div className="affiliate-platform-collaboration-fact-grid">
-        {facts.map((fact) => (
-          <div className="affiliate-platform-collaboration-fact" key={fact.label}>
-            <span>{fact.label}</span>
-            <strong>{fact.value}</strong>
-          </div>
-        ))}
-      </div>
+      <TkFormStack gap="sm">
+      <TkKeyValueList
+        labelWidth="sm"
+        items={facts.map((fact) => ({ id: fact.label, label: fact.label, value: fact.value }))}
+      />
       {collaboration.type === GQL.AffiliateCollaborationType.Target ? (
         <div className="affiliate-platform-product-commission-snapshot">
           {targetProductDrafts(collaboration).map((product) => (
@@ -5047,13 +5090,11 @@ function AffiliateCollaborationConfigurationSnapshot({
         </div>
       ) : null}
       {collaboration.type === GQL.AffiliateCollaborationType.Open ? (
-        <div className="affiliate-platform-collaboration-guardrail">
-          <InfoIcon />
-          <span>
-            {t("ecommerce.affiliateWorkspace.collaborationOperations.commissionLockedHint")}
-          </span>
-        </div>
+        <TkAlert>
+          {t("ecommerce.affiliateWorkspace.collaborationOperations.commissionLockedHint")}
+        </TkAlert>
       ) : null}
+      </TkFormStack>
     </section>
   );
 }
@@ -5136,185 +5177,117 @@ function AffiliateOpenCollaborationEditor({
   }
 
   return (
-    <form
-      className="affiliate-platform-collaboration-editor"
-      onSubmit={(event) => void submit(event)}
-    >
-      <div className="affiliate-platform-collaboration-editor-heading">
-        <div>
-          <span>
-            {t("ecommerce.affiliateWorkspace.collaborationOperations.platformConfiguration")}
-          </span>
-          <h3>{t("ecommerce.affiliateWorkspace.collaborationOperations.editOpenSampleRule")}</h3>
-        </div>
-        <span className="affiliate-platform-write-badge">
-          {t("ecommerce.affiliateWorkspace.collaborationOperations.writesImmediately")}
-        </span>
-      </div>
-      <div className="affiliate-platform-collaboration-guardrail">
-        <InfoIcon />
-        <span>
-          {t("ecommerce.affiliateWorkspace.collaborationOperations.commissionLockedHint")}
-        </span>
-      </div>
-      <label className="affiliate-platform-toggle-field">
-        <input
-          type="checkbox"
-          checked={enabled}
-          onChange={(event) => setEnabled(event.target.checked)}
-        />
-        <span>
-          <strong>
-            {t("ecommerce.affiliateWorkspace.collaborationOperations.enableSampleRule")}
-          </strong>
-          <small>
-            {t("ecommerce.affiliateWorkspace.collaborationOperations.enableSampleRuleHint")}
-          </small>
-        </span>
-      </label>
-      {enabled ? (
-        <>
-          <div className="affiliate-platform-form-grid">
-            <AffiliateOperationField
-              label={t("ecommerce.affiliateWorkspace.collaborationOperations.sampleQuota")}
-            >
-              <input
-                className="input-full"
+    <form onSubmit={(event) => void submit(event)}>
+      <TkFormStack>
+        <TkFormGroup
+          headingLevel={3}
+          title={
+            <>
+              {t("ecommerce.affiliateWorkspace.collaborationOperations.editOpenSampleRule")}{" "}
+              <TkBadge tone="warning">{t("ecommerce.affiliateWorkspace.collaborationOperations.writesImmediately")}</TkBadge>
+            </>
+          }
+          description={t("ecommerce.affiliateWorkspace.collaborationOperations.platformConfiguration")}
+        >
+          <TkAlert>{t("ecommerce.affiliateWorkspace.collaborationOperations.commissionLockedHint")}</TkAlert>
+          <TkSwitch
+            label={t("ecommerce.affiliateWorkspace.collaborationOperations.enableSampleRule")}
+            description={t("ecommerce.affiliateWorkspace.collaborationOperations.enableSampleRuleHint")}
+            checked={enabled}
+            onChange={setEnabled}
+          />
+        </TkFormGroup>
+        {enabled ? (
+          <>
+            <TkFormGroup title={t("ecommerce.affiliateWorkspace.collaborationOperations.sampleQuota")}>
+              <TkField
+                width="xs"
+                label={t("ecommerce.affiliateWorkspace.collaborationOperations.sampleQuota")}
+                hideLabel
                 type="number"
                 min={0}
                 value={sampleQuota}
                 onChange={(event) => setSampleQuota(event.target.value)}
               />
-            </AffiliateOperationField>
-            <label className="affiliate-platform-toggle-field affiliate-platform-toggle-field-compact">
-              <input
-                type="checkbox"
+              <TkSwitch
+                label={t("ecommerce.affiliateWorkspace.collaborationOperations.unlimitedSampleWindow")}
                 checked={unlimited}
-                onChange={(event) => setUnlimited(event.target.checked)}
+                onChange={setUnlimited}
               />
-              <span>
-                <strong>
-                  {t("ecommerce.affiliateWorkspace.collaborationOperations.unlimitedSampleWindow")}
-                </strong>
-              </span>
-            </label>
-            {!unlimited ? (
-              <>
-                <AffiliateOperationField
-                  label={t("ecommerce.affiliateWorkspace.collaborationOperations.startTime")}
-                >
-                  <input
-                    className="input-full"
+              {!unlimited ? (
+                <div className="tk-v1-form-action-row">
+                  <TkField
+                    width="sm"
+                    label={t("ecommerce.affiliateWorkspace.collaborationOperations.startTime")}
                     type="datetime-local"
                     value={startTime}
                     onChange={(event) => setStartTime(event.target.value)}
                     required
                   />
-                </AffiliateOperationField>
-                <AffiliateOperationField
-                  label={t("ecommerce.affiliateWorkspace.collaborationOperations.endTime")}
-                >
-                  <input
-                    className="input-full"
+                  <TkField
+                    width="sm"
+                    label={t("ecommerce.affiliateWorkspace.collaborationOperations.endTime")}
                     type="datetime-local"
                     value={endTime}
                     onChange={(event) => setEndTime(event.target.value)}
                     required
                   />
-                </AffiliateOperationField>
-              </>
-            ) : null}
-          </div>
-          <div className="affiliate-platform-editor-subsection">
-            <h4>{t("ecommerce.affiliateWorkspace.collaborationOperations.creatorThresholds")}</h4>
-            <div className="affiliate-platform-form-grid affiliate-platform-form-grid-three">
-              <AffiliateOperationField
+                </div>
+              ) : null}
+            </TkFormGroup>
+            <TkFormGroup title={t("ecommerce.affiliateWorkspace.collaborationOperations.creatorThresholds")}>
+              <TkField
+                width="sm"
                 label={t("ecommerce.affiliateWorkspace.collaborationOperations.minimumFollowers")}
-              >
-                <input
-                  className="input-full"
-                  type="number"
-                  min={0}
-                  value={minimumFollowerCount}
-                  onChange={(event) => setMinimumFollowerCount(event.target.value)}
-                />
-              </AffiliateOperationField>
-              <AffiliateOperationField
+                type="number"
+                min={0}
+                value={minimumFollowerCount}
+                onChange={(event) => setMinimumFollowerCount(event.target.value)}
+              />
+              <TkField
+                width="sm"
                 label={t("ecommerce.affiliateWorkspace.collaborationOperations.minimumGmv")}
-              >
-                <input
-                  className="input-full"
-                  type="number"
-                  min={0}
-                  value={minimumGmv}
-                  onChange={(event) => setMinimumGmv(event.target.value)}
-                />
-              </AffiliateOperationField>
-              <AffiliateOperationField
+                type="number"
+                min={0}
+                value={minimumGmv}
+                onChange={(event) => setMinimumGmv(event.target.value)}
+              />
+              <TkField
+                width="sm"
                 label={t("ecommerce.affiliateWorkspace.collaborationOperations.averageVideoViews")}
-              >
-                <input
-                  className="input-full"
-                  type="number"
-                  min={0}
-                  value={avgEcVideoViews}
-                  onChange={(event) => setAvgEcVideoViews(event.target.value)}
-                />
-              </AffiliateOperationField>
-              <AffiliateOperationField
+                type="number"
+                min={0}
+                value={avgEcVideoViews}
+                onChange={(event) => setAvgEcVideoViews(event.target.value)}
+              />
+              <TkField
+                width="lg"
                 label={t("ecommerce.affiliateWorkspace.collaborationOperations.categoryIds")}
                 hint={t("ecommerce.affiliateWorkspace.collaborationOperations.delimitedHint")}
-              >
-                <input
-                  className="input-full"
-                  value={categoryIds}
-                  onChange={(event) => setCategoryIds(event.target.value)}
-                />
-              </AffiliateOperationField>
-              <AffiliateOperationField
+                value={categoryIds}
+                onChange={(event) => setCategoryIds(event.target.value)}
+              />
+              <TkField
+                width="md"
                 label={t("ecommerce.affiliateWorkspace.collaborationOperations.fulfillmentRank")}
-              >
-                <input
-                  className="input-full"
-                  value={predictedFulfillmentRank}
-                  onChange={(event) => setPredictedFulfillmentRank(event.target.value)}
-                />
-              </AffiliateOperationField>
-            </div>
-          </div>
-        </>
-      ) : null}
-      <div className="affiliate-platform-editor-actions">
-        <span>
-          {t("ecommerce.affiliateWorkspace.collaborationOperations.immediateProjectionHint")}
-        </span>
-        <TkButton variant="primary" type="submit" disabled={saveRuleState.loading}>
-          {saveRuleState.loading
-            ? t("common.loading")
-            : t("ecommerce.affiliateWorkspace.collaborationOperations.saveChanges")}
-        </TkButton>
-      </div>
+                value={predictedFulfillmentRank}
+                onChange={(event) => setPredictedFulfillmentRank(event.target.value)}
+              />
+            </TkFormGroup>
+          </>
+        ) : null}
+        <div className="tk-v1-form-action-row">
+          <TkText tone="muted" size="supporting">
+            {t("ecommerce.affiliateWorkspace.collaborationOperations.immediateProjectionHint")}
+          </TkText>
+          <TkButton variant="primary" type="submit" disabled={saveRuleState.loading}>
+            {saveRuleState.loading
+              ? t("common.loading")
+              : t("ecommerce.affiliateWorkspace.collaborationOperations.saveChanges")}
+          </TkButton>
+        </div>
+      </TkFormStack>
     </form>
-  );
-}
-
-function AffiliateOperationField({
-  label,
-  hint,
-  children,
-  className = "",
-}: {
-  label: string;
-  hint?: string;
-  children: ReactNode;
-  className?: string;
-}) {
-  return (
-    <label className={`affiliate-platform-operation-field ${className}`.trim()}>
-      <span>{label}</span>
-      {children}
-      {hint ? <small>{hint}</small> : null}
-    </label>
   );
 }
 
@@ -5443,132 +5416,71 @@ function AffiliateTargetCollaborationEditor({
   }
 
   return (
-    <form
-      className="affiliate-platform-collaboration-editor"
-      onSubmit={(event) => void submit(event)}
-    >
-      <div className="affiliate-platform-collaboration-editor-heading">
-        <div>
-          <span>
-            {t("ecommerce.affiliateWorkspace.collaborationOperations.platformConfiguration")}
-          </span>
-          <h3>
-            {t("ecommerce.affiliateWorkspace.collaborationOperations.editTargetCollaboration")}
-          </h3>
-        </div>
-        <span className="affiliate-platform-write-badge">
-          {t("ecommerce.affiliateWorkspace.collaborationOperations.writesImmediately")}
-        </span>
-      </div>
-      <div className="affiliate-platform-collaboration-guardrail">
-        <InfoIcon />
-        <span>{t("ecommerce.affiliateWorkspace.collaborationOperations.targetFullStateHint")}</span>
-      </div>
-      {missingSafetyFields.length > 0 ? (
-        <div className="affiliate-platform-collaboration-data-warning" role="alert">
-          <strong>
-            {t("ecommerce.affiliateWorkspace.collaborationOperations.editBlockedTitle")}
-          </strong>
-          <span>
-            {t("ecommerce.affiliateWorkspace.collaborationOperations.editBlockedHint", {
-              fields: missingSafetyFields.join(", "),
-            })}
-          </span>
-        </div>
-      ) : null}
-      <div className="affiliate-platform-form-grid">
-        <AffiliateOperationField
-          label={t("ecommerce.affiliateWorkspace.collaborationOperations.name")}
+    <form onSubmit={(event) => void submit(event)}>
+      <TkFormStack>
+        <TkFormGroup
+          headingLevel={3}
+          title={
+            <>
+              {t("ecommerce.affiliateWorkspace.collaborationOperations.editTargetCollaboration")}{" "}
+              <TkBadge tone="warning">{t("ecommerce.affiliateWorkspace.collaborationOperations.writesImmediately")}</TkBadge>
+            </>
+          }
+          description={t("ecommerce.affiliateWorkspace.collaborationOperations.platformConfiguration")}
         >
-          <input
-            className="input-full"
+          <TkAlert>{t("ecommerce.affiliateWorkspace.collaborationOperations.targetFullStateHint")}</TkAlert>
+          {missingSafetyFields.length > 0 ? (
+            <TkAlert tone="warning" role="alert" title={t("ecommerce.affiliateWorkspace.collaborationOperations.editBlockedTitle")}>
+              {t("ecommerce.affiliateWorkspace.collaborationOperations.editBlockedHint", {
+                fields: missingSafetyFields.join(", "),
+              })}
+            </TkAlert>
+          ) : null}
+          <TkField
+            width="lg"
+            label={t("ecommerce.affiliateWorkspace.collaborationOperations.name")}
             value={name}
             onChange={(event) => setName(event.target.value)}
             required
           />
-        </AffiliateOperationField>
-        <AffiliateOperationField
-          label={t("ecommerce.affiliateWorkspace.collaborationOperations.endTime")}
-        >
-          <input
-            className="input-full"
+          <TkField
+            width="sm"
+            label={t("ecommerce.affiliateWorkspace.collaborationOperations.endTime")}
             type="datetime-local"
             value={endTime}
             onChange={(event) => setEndTime(event.target.value)}
             required
           />
-        </AffiliateOperationField>
-        <AffiliateOperationField
-          className="affiliate-platform-operation-field-wide"
-          label={t("ecommerce.affiliateWorkspace.collaborationOperations.creatorOpenIds")}
-          hint={t("ecommerce.affiliateWorkspace.collaborationOperations.fullListHint")}
-        >
-          <textarea
-            className="input-full"
+          <TkTextArea
+            label={t("ecommerce.affiliateWorkspace.collaborationOperations.creatorOpenIds")}
+            hint={t("ecommerce.affiliateWorkspace.collaborationOperations.fullListHint")}
             rows={4}
             value={creatorOpenIds}
             onChange={(event) => setCreatorOpenIds(event.target.value)}
             required
           />
-        </AffiliateOperationField>
-      </div>
+        </TkFormGroup>
 
-      <AffiliateTargetProductRows
-        products={products}
-        onChange={setProducts}
-        onUpdate={updateProduct}
-      />
+        <AffiliateTargetProductRows
+          products={products}
+          onChange={setProducts}
+          onUpdate={updateProduct}
+        />
 
-      <div className="affiliate-platform-editor-subsection">
-        <h4>{t("ecommerce.affiliateWorkspace.collaborationOperations.sellerContact")}</h4>
-        <div className="affiliate-platform-form-grid affiliate-platform-form-grid-three">
-          <AffiliateOperationField
-            label={t("ecommerce.affiliateWorkspace.collaborationOperations.email")}
-          >
-            <input
-              className="input-full"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
-          </AffiliateOperationField>
-          <AffiliateOperationField
-            label={t("ecommerce.affiliateWorkspace.collaborationOperations.phoneNumber")}
-          >
-            <input
-              className="input-full"
-              value={phoneNumber}
-              onChange={(event) => setPhoneNumber(event.target.value)}
-            />
-          </AffiliateOperationField>
-          <AffiliateOperationField label="WhatsApp">
-            <input
-              className="input-full"
-              value={whatsapp}
-              onChange={(event) => setWhatsapp(event.target.value)}
-            />
-          </AffiliateOperationField>
-          <AffiliateOperationField label="Telegram">
-            <input
-              className="input-full"
-              value={telegram}
-              onChange={(event) => setTelegram(event.target.value)}
-            />
-          </AffiliateOperationField>
-          <AffiliateOperationField label="LINE">
-            <input
-              className="input-full"
-              value={line}
-              onChange={(event) => setLine(event.target.value)}
-            />
-          </AffiliateOperationField>
-        </div>
-      </div>
+        <AffiliateSellerContactFields
+          email={email}
+          phoneNumber={phoneNumber}
+          whatsapp={whatsapp}
+          telegram={telegram}
+          line={line}
+          onEmailChange={setEmail}
+          onPhoneNumberChange={setPhoneNumber}
+          onWhatsappChange={setWhatsapp}
+          onTelegramChange={setTelegram}
+          onLineChange={setLine}
+        />
 
-      <div className="affiliate-platform-editor-subsection">
-        <h4>{t("ecommerce.affiliateWorkspace.collaborationOperations.freeSampleRule")}</h4>
-        <div className="affiliate-platform-binary-grid">
+        <TkFormGroup title={t("ecommerce.affiliateWorkspace.collaborationOperations.freeSampleRule")}>
           <AffiliateBinaryChoice
             label={t("ecommerce.affiliateWorkspace.collaborationOperations.freeSamples")}
             value={hasFreeSample}
@@ -5579,23 +5491,85 @@ function AffiliateTargetCollaborationEditor({
             value={isSampleApprovalExempt}
             onChange={setIsSampleApprovalExempt}
           />
+        </TkFormGroup>
+        <div className="tk-v1-form-action-row">
+          <TkText tone="muted" size="supporting">
+            {t("ecommerce.affiliateWorkspace.collaborationOperations.immediateProjectionHint")}
+          </TkText>
+          <TkButton
+            variant="primary"
+            type="submit"
+            disabled={updateTargetState.loading || missingSafetyFields.length > 0}
+          >
+            {updateTargetState.loading
+              ? t("common.loading")
+              : t("ecommerce.affiliateWorkspace.collaborationOperations.saveChanges")}
+          </TkButton>
         </div>
-      </div>
-      <div className="affiliate-platform-editor-actions">
-        <span>
-          {t("ecommerce.affiliateWorkspace.collaborationOperations.immediateProjectionHint")}
-        </span>
-        <TkButton
-          variant="primary"
-          type="submit"
-          disabled={updateTargetState.loading || missingSafetyFields.length > 0}
-        >
-          {updateTargetState.loading
-            ? t("common.loading")
-            : t("ecommerce.affiliateWorkspace.collaborationOperations.saveChanges")}
-        </TkButton>
-      </div>
+      </TkFormStack>
     </form>
+  );
+}
+
+function AffiliateSellerContactFields({
+  email,
+  phoneNumber,
+  whatsapp,
+  telegram,
+  line,
+  onEmailChange,
+  onPhoneNumberChange,
+  onWhatsappChange,
+  onTelegramChange,
+  onLineChange,
+}: {
+  email: string;
+  phoneNumber: string;
+  whatsapp: string;
+  telegram: string;
+  line: string;
+  onEmailChange: (value: string) => void;
+  onPhoneNumberChange: (value: string) => void;
+  onWhatsappChange: (value: string) => void;
+  onTelegramChange: (value: string) => void;
+  onLineChange: (value: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <TkFormGroup title={t("ecommerce.affiliateWorkspace.collaborationOperations.sellerContact")}>
+      <TkField
+        width="lg"
+        label={t("ecommerce.affiliateWorkspace.collaborationOperations.email")}
+        type="email"
+        value={email}
+        onChange={(event) => onEmailChange(event.target.value)}
+        required
+      />
+      <TkField
+        width="md"
+        label={t("ecommerce.affiliateWorkspace.collaborationOperations.phoneNumber")}
+        value={phoneNumber}
+        onChange={(event) => onPhoneNumberChange(event.target.value)}
+      />
+      <TkField
+        width="md"
+        label="WhatsApp"
+        value={whatsapp}
+        onChange={(event) => onWhatsappChange(event.target.value)}
+      />
+      <TkField
+        width="md"
+        label="Telegram"
+        value={telegram}
+        onChange={(event) => onTelegramChange(event.target.value)}
+      />
+      <TkField
+        width="md"
+        label="LINE"
+        value={line}
+        onChange={(event) => onLineChange(event.target.value)}
+      />
+    </TkFormGroup>
   );
 }
 
@@ -5610,14 +5584,50 @@ function AffiliateTargetProductRows({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="affiliate-platform-editor-subsection">
-      <div className="affiliate-platform-editor-subsection-heading">
-        <div>
-          <h4>{t("ecommerce.affiliateWorkspace.collaborationOperations.productsAndCommission")}</h4>
-          <small>
-            {t("ecommerce.affiliateWorkspace.collaborationOperations.fullProductListHint")}
-          </small>
+    <TkFormGroup
+      title={t("ecommerce.affiliateWorkspace.collaborationOperations.productsAndCommission")}
+      description={t("ecommerce.affiliateWorkspace.collaborationOperations.fullProductListHint")}
+    >
+      {products.map((product, index) => (
+        <div className="tk-v1-form-action-row" key={`${product.productId}:${index}`}>
+          <TkField
+            width="md"
+            label={t("ecommerce.affiliateWorkspace.collaborationOperations.productId")}
+            value={product.productId}
+            onChange={(event) => onUpdate(index, { productId: event.target.value })}
+            required
+          />
+          <TkField
+            width="xs"
+            label={t("ecommerce.affiliateWorkspace.collaborationOperations.commissionPercent")}
+            type="number"
+            min={1}
+            max={80}
+            step={0.01}
+            value={product.commissionPercent}
+            onChange={(event) => onUpdate(index, { commissionPercent: event.target.value })}
+            required
+          />
+          <TkField
+            width="xs"
+            label={t("ecommerce.affiliateWorkspace.collaborationOperations.adsCommissionPercent")}
+            type="number"
+            min={1}
+            max={80}
+            step={0.01}
+            value={product.adsCommissionPercent}
+            onChange={(event) => onUpdate(index, { adsCommissionPercent: event.target.value })}
+          />
+          <TkIconButton
+            variant="ghost"
+            label={t("ecommerce.affiliateWorkspace.collaborationOperations.removeProduct")}
+            onClick={() => onChange(products.filter((_, itemIndex) => itemIndex !== index))}
+          >
+            ×
+          </TkIconButton>
         </div>
+      ))}
+      <div>
         <TkButton
           variant="secondary"
           type="button"
@@ -5631,64 +5641,11 @@ function AffiliateTargetProductRows({
           {t("ecommerce.affiliateWorkspace.collaborationOperations.addProduct")}
         </TkButton>
       </div>
-      <div className="affiliate-platform-product-editor-list">
-        {products.map((product, index) => (
-          <div
-            className="affiliate-platform-product-editor-row"
-            key={`${product.productId}:${index}`}
-          >
-            <AffiliateOperationField
-              label={t("ecommerce.affiliateWorkspace.collaborationOperations.productId")}
-            >
-              <input
-                className="input-full input-mono"
-                value={product.productId}
-                onChange={(event) => onUpdate(index, { productId: event.target.value })}
-                required
-              />
-            </AffiliateOperationField>
-            <AffiliateOperationField
-              label={t("ecommerce.affiliateWorkspace.collaborationOperations.commissionPercent")}
-            >
-              <input
-                className="input-full"
-                type="number"
-                min={1}
-                max={80}
-                step={0.01}
-                value={product.commissionPercent}
-                onChange={(event) => onUpdate(index, { commissionPercent: event.target.value })}
-                required
-              />
-            </AffiliateOperationField>
-            <AffiliateOperationField
-              label={t("ecommerce.affiliateWorkspace.collaborationOperations.adsCommissionPercent")}
-            >
-              <input
-                className="input-full"
-                type="number"
-                min={1}
-                max={80}
-                step={0.01}
-                value={product.adsCommissionPercent}
-                onChange={(event) => onUpdate(index, { adsCommissionPercent: event.target.value })}
-              />
-            </AffiliateOperationField>
-            <button
-              className="affiliate-platform-product-remove"
-              type="button"
-              aria-label={t("ecommerce.affiliateWorkspace.collaborationOperations.removeProduct")}
-              onClick={() => onChange(products.filter((_, itemIndex) => itemIndex !== index))}
-            >
-              ×
-            </button>
-          </div>
-        ))}
-      </div>
-    </div>
+    </TkFormGroup>
   );
 }
 
+/** A yes / no choice that may start unanswered (a rule the platform has not reported). */
 function AffiliateBinaryChoice({
   label,
   value,
@@ -5700,23 +5657,18 @@ function AffiliateBinaryChoice({
 }) {
   const { t } = useTranslation();
   return (
-    <fieldset className="affiliate-platform-binary-choice">
-      <legend>{label}</legend>
-      <button
-        className={value === true ? "is-selected" : ""}
-        type="button"
-        onClick={() => onChange(true)}
-      >
-        {t("common.yes")}
-      </button>
-      <button
-        className={value === false ? "is-selected" : ""}
-        type="button"
-        onClick={() => onChange(false)}
-      >
-        {t("common.no")}
-      </button>
-    </fieldset>
+    <div className="tk-v1-field">
+      <span className="tk-v1-label">{label}</span>
+      <TkSegmented
+        label={label}
+        items={[
+          { id: "true", label: t("common.yes") },
+          { id: "false", label: t("common.no") },
+        ]}
+        value={value == null ? "" : String(value)}
+        onChange={(next) => onChange(next === "true")}
+      />
+    </div>
   );
 }
 
@@ -5841,6 +5793,7 @@ function AffiliateCollaborationCreateModal({
     <Modal
       isOpen
       onClose={onClose}
+      size="lg"
       title={t("ecommerce.affiliateWorkspace.collaborationOperations.newCollaboration")}
       hideHeader
       padding="none"
@@ -5849,48 +5802,34 @@ function AffiliateCollaborationCreateModal({
       ariaLabel={t("ecommerce.affiliateWorkspace.collaborationOperations.newCollaboration")}
     >
       <form className="tk-v1-modal-form-shell" onSubmit={(event) => void submit(event)}>
-        <div className="modal-header affiliate-platform-collaboration-modal-header">
-          <div className="affiliate-collaboration-modal-title-block">
-            <div className="affiliate-platform-collaboration-kicker">
-              {t("ecommerce.affiliateWorkspace.collaborationOperations.platformOperation")}
-            </div>
-            <h2>{t("ecommerce.affiliateWorkspace.collaborationOperations.newCollaboration")}</h2>
-            <p>{t("ecommerce.affiliateWorkspace.collaborationOperations.newCollaborationHint")}</p>
-          </div>
-          <button
-            className="modal-close-btn"
-            type="button"
-            onClick={onClose}
-            aria-label={t("common.close")}
-          >
-            ×
-          </button>
-        </div>
-        <div className="affiliate-platform-collaboration-create-body">
-          <div className="affiliate-platform-collaboration-create-rail">
-            <AffiliateOperationField
+        <TkModalHeader
+          eyebrow={t("ecommerce.affiliateWorkspace.collaborationOperations.platformOperation")}
+          title={t("ecommerce.affiliateWorkspace.collaborationOperations.newCollaboration")}
+          description={t("ecommerce.affiliateWorkspace.collaborationOperations.newCollaborationHint")}
+        />
+        <TkModalBody scroll>
+          <TkFormStack>
+            <TkChoiceSelect
+              width="md"
               label={t("ecommerce.affiliateWorkspace.collaborationOperations.shop")}
-            >
-              <Select
-                value={shopId}
-                onChange={setShopId}
-                options={shopOptions}
-                searchable
-                searchPlaceholder={t("common.searchShops")}
-              />
-            </AffiliateOperationField>
+              value={shopId}
+              onChange={setShopId}
+              options={shopOptions}
+              searchable
+              searchPlaceholder={t("common.searchShops")}
+            />
             <TkChoiceCards
               options={[
                 {
                   value: "OPEN",
-                  title: "Open",
+                  title: affiliateCollaborationTypeLabel(t, GQL.AffiliateCollaborationType.Open),
                   description: t(
                     "ecommerce.affiliateWorkspace.collaborationOperations.openCreateChoice",
                   ),
                 },
                 {
                   value: "TARGET",
-                  title: "Target",
+                  title: affiliateCollaborationTypeLabel(t, GQL.AffiliateCollaborationType.Target),
                   description: t(
                     "ecommerce.affiliateWorkspace.collaborationOperations.targetCreateChoice",
                   ),
@@ -5900,211 +5839,135 @@ function AffiliateCollaborationCreateModal({
               onChange={setMode}
               label={t("ecommerce.affiliateWorkspace.collaborationOperations.newCollaboration")}
             />
-            <div className="affiliate-platform-collaboration-rail-note">
-              <InfoIcon />
-              <span>
-                {mode === "OPEN"
-                  ? t("ecommerce.affiliateWorkspace.collaborationOperations.openCreateRailHint")
-                  : t("ecommerce.affiliateWorkspace.collaborationOperations.targetCreateRailHint")}
-              </span>
-            </div>
-          </div>
-          <div className="affiliate-platform-collaboration-create-form">
+            <TkAlert>
+              {mode === "OPEN"
+                ? t("ecommerce.affiliateWorkspace.collaborationOperations.openCreateRailHint")
+                : t("ecommerce.affiliateWorkspace.collaborationOperations.targetCreateRailHint")}
+            </TkAlert>
             {mode === "OPEN" ? (
+              <TkFormGroup
+                title={
+                  <>
+                    {t("ecommerce.affiliateWorkspace.collaborationOperations.enableProduct")}{" "}
+                    <TkBadge tone="warning">{t("ecommerce.affiliateWorkspace.collaborationOperations.writesImmediately")}</TkBadge>
+                  </>
+                }
+              >
+                <TkField
+                  width="md"
+                  label={t("ecommerce.affiliateWorkspace.collaborationOperations.productId")}
+                  value={openProductId}
+                  onChange={(event) => setOpenProductId(event.target.value)}
+                  required
+                />
+                <TkField
+                  width="xs"
+                  label={t("ecommerce.affiliateWorkspace.collaborationOperations.commissionPercent")}
+                  hint={t("ecommerce.affiliateWorkspace.collaborationOperations.commissionRangeHint")}
+                  type="number"
+                  min={1}
+                  max={80}
+                  step={0.01}
+                  value={openCommissionPercent}
+                  onChange={(event) => setOpenCommissionPercent(event.target.value)}
+                  required
+                />
+                <TkAlert title={t("ecommerce.affiliateWorkspace.collaborationOperations.commissionLockedTitle")}>
+                  {t("ecommerce.affiliateWorkspace.collaborationOperations.commissionLockedCreateHint")}
+                </TkAlert>
+              </TkFormGroup>
+            ) : (
               <>
-                <div className="affiliate-platform-collaboration-editor-heading">
-                  <div>
-                    <span>Open Collaboration</span>
-                    <h3>
-                      {t("ecommerce.affiliateWorkspace.collaborationOperations.enableProduct")}
-                    </h3>
-                  </div>
-                  <span className="affiliate-platform-write-badge">
-                    {t("ecommerce.affiliateWorkspace.collaborationOperations.writesImmediately")}
-                  </span>
-                </div>
-                <div className="affiliate-platform-form-grid">
+                <TkFormGroup
+                  title={
+                    <>
+                      {t("ecommerce.affiliateWorkspace.collaborationOperations.createInvitation")}{" "}
+                      <TkBadge tone="warning">{t("ecommerce.affiliateWorkspace.collaborationOperations.writesImmediately")}</TkBadge>
+                    </>
+                  }
+                >
                   <TkField
-                    width="md"
-                    label={t("ecommerce.affiliateWorkspace.collaborationOperations.productId")}
-                    value={openProductId}
-                    onChange={(event) => setOpenProductId(event.target.value)}
+                    width="lg"
+                    label={t("ecommerce.affiliateWorkspace.collaborationOperations.name")}
+                    value={targetName}
+                    onChange={(event) => setTargetName(event.target.value)}
                     required
                   />
                   <TkField
                     width="sm"
-                    label={t(
-                      "ecommerce.affiliateWorkspace.collaborationOperations.commissionPercent",
-                    )}
-                    hint={t(
-                      "ecommerce.affiliateWorkspace.collaborationOperations.commissionRangeHint",
-                    )}
-                    type="number"
-                    min={1}
-                    max={80}
-                    step={0.01}
-                    value={openCommissionPercent}
-                    onChange={(event) => setOpenCommissionPercent(event.target.value)}
+                    label={t("ecommerce.affiliateWorkspace.collaborationOperations.endTime")}
+                    type="datetime-local"
+                    value={targetEndTime}
+                    onChange={(event) => setTargetEndTime(event.target.value)}
                     required
                   />
-                </div>
-                <div className="affiliate-platform-collaboration-data-warning is-neutral">
-                  <strong>
-                    {t(
-                      "ecommerce.affiliateWorkspace.collaborationOperations.commissionLockedTitle",
-                    )}
-                  </strong>
-                  <span>
-                    {t(
-                      "ecommerce.affiliateWorkspace.collaborationOperations.commissionLockedCreateHint",
-                    )}
-                  </span>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="affiliate-platform-collaboration-editor-heading">
-                  <div>
-                    <span>Target Collaboration</span>
-                    <h3>
-                      {t("ecommerce.affiliateWorkspace.collaborationOperations.createInvitation")}
-                    </h3>
-                  </div>
-                  <span className="affiliate-platform-write-badge">
-                    {t("ecommerce.affiliateWorkspace.collaborationOperations.writesImmediately")}
-                  </span>
-                </div>
-                <div className="affiliate-platform-form-grid">
-                  <AffiliateOperationField
-                    label={t("ecommerce.affiliateWorkspace.collaborationOperations.name")}
-                  >
-                    <input
-                      className="input-full"
-                      value={targetName}
-                      onChange={(event) => setTargetName(event.target.value)}
-                      required
-                    />
-                  </AffiliateOperationField>
-                  <AffiliateOperationField
-                    label={t("ecommerce.affiliateWorkspace.collaborationOperations.endTime")}
-                  >
-                    <input
-                      className="input-full"
-                      type="datetime-local"
-                      value={targetEndTime}
-                      onChange={(event) => setTargetEndTime(event.target.value)}
-                      required
-                    />
-                  </AffiliateOperationField>
-                  <AffiliateOperationField
-                    className="affiliate-platform-operation-field-wide"
+                  <TkTextArea
                     label={t("ecommerce.affiliateWorkspace.collaborationOperations.message")}
-                  >
-                    <textarea
-                      className="input-full"
-                      rows={3}
-                      value={targetMessage}
-                      onChange={(event) => setTargetMessage(event.target.value)}
-                    />
-                  </AffiliateOperationField>
-                  <AffiliateOperationField
-                    className="affiliate-platform-operation-field-wide"
+                    size="sm"
+                    value={targetMessage}
+                    onChange={(event) => setTargetMessage(event.target.value)}
+                  />
+                  <TkTextArea
                     label={t("ecommerce.affiliateWorkspace.collaborationOperations.creatorOpenIds")}
                     hint={t("ecommerce.affiliateWorkspace.collaborationOperations.delimitedHint")}
-                  >
-                    <textarea
-                      className="input-full input-mono"
-                      rows={4}
-                      value={targetCreatorOpenIds}
-                      onChange={(event) => setTargetCreatorOpenIds(event.target.value)}
-                      required
-                    />
-                  </AffiliateOperationField>
-                </div>
+                    rows={4}
+                    value={targetCreatorOpenIds}
+                    onChange={(event) => setTargetCreatorOpenIds(event.target.value)}
+                    required
+                  />
+                </TkFormGroup>
                 <AffiliateTargetProductRows
                   products={targetProducts}
                   onChange={setTargetProducts}
                   onUpdate={updateTargetProduct}
                 />
-                <div className="affiliate-platform-editor-subsection">
-                  <h4>{t("ecommerce.affiliateWorkspace.collaborationOperations.sellerContact")}</h4>
-                  <div className="affiliate-platform-form-grid affiliate-platform-form-grid-three">
-                    <AffiliateOperationField
-                      label={t("ecommerce.affiliateWorkspace.collaborationOperations.email")}
-                    >
-                      <input
-                        className="input-full"
-                        type="email"
-                        value={contactEmail}
-                        onChange={(event) => setContactEmail(event.target.value)}
-                        required
-                      />
-                    </AffiliateOperationField>
-                    <AffiliateOperationField
-                      label={t("ecommerce.affiliateWorkspace.collaborationOperations.phoneNumber")}
-                    >
-                      <input
-                        className="input-full"
-                        value={contactPhone}
-                        onChange={(event) => setContactPhone(event.target.value)}
-                      />
-                    </AffiliateOperationField>
-                    <AffiliateOperationField label="WhatsApp">
-                      <input
-                        className="input-full"
-                        value={contactWhatsapp}
-                        onChange={(event) => setContactWhatsapp(event.target.value)}
-                      />
-                    </AffiliateOperationField>
-                    <AffiliateOperationField label="Telegram">
-                      <input
-                        className="input-full"
-                        value={contactTelegram}
-                        onChange={(event) => setContactTelegram(event.target.value)}
-                      />
-                    </AffiliateOperationField>
-                    <AffiliateOperationField label="LINE">
-                      <input
-                        className="input-full"
-                        value={contactLine}
-                        onChange={(event) => setContactLine(event.target.value)}
-                      />
-                    </AffiliateOperationField>
-                  </div>
-                </div>
-                <div className="affiliate-platform-binary-grid">
+                <AffiliateSellerContactFields
+                  email={contactEmail}
+                  phoneNumber={contactPhone}
+                  whatsapp={contactWhatsapp}
+                  telegram={contactTelegram}
+                  line={contactLine}
+                  onEmailChange={setContactEmail}
+                  onPhoneNumberChange={setContactPhone}
+                  onWhatsappChange={setContactWhatsapp}
+                  onTelegramChange={setContactTelegram}
+                  onLineChange={setContactLine}
+                />
+                <TkFormGroup title={t("ecommerce.affiliateWorkspace.collaborationOperations.freeSampleRule")}>
                   <AffiliateBinaryChoice
                     label={t("ecommerce.affiliateWorkspace.collaborationOperations.freeSamples")}
                     value={hasFreeSample}
                     onChange={setHasFreeSample}
                   />
                   <AffiliateBinaryChoice
-                    label={t(
-                      "ecommerce.affiliateWorkspace.collaborationOperations.sampleApprovalExempt",
-                    )}
+                    label={t("ecommerce.affiliateWorkspace.collaborationOperations.sampleApprovalExempt")}
                     value={isSampleApprovalExempt}
                     onChange={setIsSampleApprovalExempt}
                   />
-                </div>
+                </TkFormGroup>
               </>
             )}
-          </div>
-        </div>
-        <div className="affiliate-platform-create-actions">
-          <span>
-            {t("ecommerce.affiliateWorkspace.collaborationOperations.immediateProjectionHint")}
-          </span>
-          <div>
+          </TkFormStack>
+        </TkModalBody>
+        <TkModalFooter
+          start={
+            <TkText tone="muted" size="supporting">
+              {t("ecommerce.affiliateWorkspace.collaborationOperations.immediateProjectionHint")}
+            </TkText>
+          }
+          cancel={
             <TkButton variant="secondary" type="button" onClick={onClose}>
               {t("common.cancel")}
             </TkButton>
+          }
+          primary={
             <TkButton variant="primary" type="submit" disabled={submitting}>
               {submitting
                 ? t("common.loading")
                 : t("ecommerce.affiliateWorkspace.collaborationOperations.createOnTikTok")}
             </TkButton>
-          </div>
-        </div>
+          }
+        />
       </form>
     </Modal>
   );
@@ -6177,6 +6040,7 @@ function AffiliateOpenCollaborationSettingsModal({
     <Modal
       isOpen
       onClose={onClose}
+      size="md"
       title={t("ecommerce.affiliateWorkspace.collaborationOperations.openSettings")}
       hideHeader
       padding="none"
@@ -6189,109 +6053,69 @@ function AffiliateOpenCollaborationSettingsModal({
           eyebrow={t("ecommerce.affiliateWorkspace.collaborationOperations.settingsScopeTitle")}
           title={t("ecommerce.affiliateWorkspace.collaborationOperations.openSettings")}
           description={t("ecommerce.affiliateWorkspace.collaborationOperations.openSettingsHint")}
-          actions={
-            <button
-              className="modal-close-btn"
-              type="button"
-              onClick={onClose}
-              aria-label={t("common.close")}
-            >
-              ×
-            </button>
-          }
         />
-        <div className="affiliate-platform-settings-body">
-          <section className="affiliate-platform-settings-scope">
-            <div className="affiliate-platform-settings-step">
-              <span>01</span>
-              <div>
-                <strong>{t("ecommerce.affiliateWorkspace.collaborationOperations.shop")}</strong>
-                <small>
-                  {t("ecommerce.affiliateWorkspace.collaborationOperations.settingsScopeTitle")}
-                </small>
-              </div>
-            </div>
-            <Select
+        <TkModalBody scroll>
+          <TkFormStack>
+            <TkChoiceSelect
+              width="md"
+              label={t("ecommerce.affiliateWorkspace.collaborationOperations.shop")}
               value={shopId}
               onChange={setShopId}
               options={shopOptions}
               searchable
               searchPlaceholder={t("common.searchShops")}
             />
-          </section>
-          {error ? <AffiliateQueryErrorState error={error} onRetry={() => void refetch()} /> : null}
-          {loading ? (
-            <AffiliateLoadingState />
-          ) : (
-            <>
-              <section className="affiliate-platform-settings-rule">
-                <div className="affiliate-platform-settings-step">
-                  <span>02</span>
-                  <div>
-                    <strong>
-                      {t("ecommerce.affiliateWorkspace.collaborationOperations.autoAddProducts")}
-                    </strong>
-                    <small>
-                      {t(
-                        "ecommerce.affiliateWorkspace.collaborationOperations.autoAddProductsHint",
-                      )}
-                    </small>
-                  </div>
-                </div>
-                <label className="affiliate-platform-settings-switch">
-                  <input
-                    type="checkbox"
-                    checked={enabled}
-                    onChange={(event) => setEnabled(event.target.checked)}
-                  />
-                  <span aria-hidden="true" />
-                  <strong>
-                    {enabled
-                      ? t("ecommerce.affiliateWorkspace.collaborationOperations.enabled")
-                      : t("ecommerce.affiliateWorkspace.collaborationOperations.disabled")}
-                  </strong>
-                </label>
-                <AffiliateOperationField
-                  className="affiliate-platform-settings-commission"
-                  label={t(
-                    "ecommerce.affiliateWorkspace.collaborationOperations.defaultCommissionPercent",
-                  )}
-                  hint={t(
-                    "ecommerce.affiliateWorkspace.collaborationOperations.commissionRangeHint",
-                  )}
+            {error ? <AffiliateQueryErrorState error={error} onRetry={() => void refetch()} /> : null}
+            {loading ? (
+              <AffiliateLoadingState />
+            ) : (
+              <>
+                <TkFormGroup
+                  title={t("ecommerce.affiliateWorkspace.collaborationOperations.autoAddProducts")}
+                  description={t("ecommerce.affiliateWorkspace.collaborationOperations.autoAddProductsHint")}
                 >
-                  <div className="affiliate-platform-settings-percent-input">
-                    <input
-                      className="input-full"
-                      type="number"
-                      min={1}
-                      max={80}
-                      step={0.01}
-                      value={commissionPercent}
-                      onChange={(event) => setCommissionPercent(event.target.value)}
-                      required
-                    />
-                    <span>%</span>
-                  </div>
-                </AffiliateOperationField>
-              </section>
-              <div className="affiliate-platform-collaboration-data-warning is-neutral">
-                <strong>
-                  {t("ecommerce.affiliateWorkspace.collaborationOperations.settingsScopeTitle")}
-                </strong>
-                <span>
+                  <TkSwitch
+                    label={
+                      enabled
+                        ? t("ecommerce.affiliateWorkspace.collaborationOperations.enabled")
+                        : t("ecommerce.affiliateWorkspace.collaborationOperations.disabled")
+                    }
+                    checked={enabled}
+                    onChange={setEnabled}
+                  />
+                  <TkField
+                    width="xs"
+                    label={t("ecommerce.affiliateWorkspace.collaborationOperations.defaultCommissionPercent")}
+                    hint={t("ecommerce.affiliateWorkspace.collaborationOperations.commissionRangeHint")}
+                    type="number"
+                    min={1}
+                    max={80}
+                    step={0.01}
+                    suffix="%"
+                    value={commissionPercent}
+                    onChange={(event) => setCommissionPercent(event.target.value)}
+                    required
+                  />
+                </TkFormGroup>
+                <TkAlert title={t("ecommerce.affiliateWorkspace.collaborationOperations.settingsScopeTitle")}>
                   {t("ecommerce.affiliateWorkspace.collaborationOperations.settingsScopeHint")}
-                </span>
-              </div>
-            </>
-          )}
-        </div>
-        <div className="affiliate-platform-create-actions">
-          <span>{t("ecommerce.affiliateWorkspace.collaborationOperations.writesImmediately")}</span>
-          <div>
+                </TkAlert>
+              </>
+            )}
+          </TkFormStack>
+        </TkModalBody>
+        <TkModalFooter
+          start={
+            <TkText tone="muted" size="supporting">
+              {t("ecommerce.affiliateWorkspace.collaborationOperations.writesImmediately")}
+            </TkText>
+          }
+          cancel={
             <TkButton variant="secondary" type="button" onClick={onClose}>
               {t("common.cancel")}
             </TkButton>
+          }
+          primary={
             <TkButton
               variant="primary"
               type="submit"
@@ -6301,8 +6125,8 @@ function AffiliateOpenCollaborationSettingsModal({
                 ? t("common.loading")
                 : t("ecommerce.affiliateWorkspace.collaborationOperations.saveSettings")}
             </TkButton>
-          </div>
-        </div>
+          }
+        />
       </form>
     </Modal>
   );
@@ -6337,15 +6161,6 @@ function RelationshipPlatformCollaborationCard({
       contextLabels={sourceLabels}
       variant="listing"
     />
-  );
-}
-
-function RelationshipMetric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="affiliate-relationship-work-metric">
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
   );
 }
 
@@ -6671,7 +6486,6 @@ const AffiliatePlatformCollaborationsPanel = observer(function AffiliatePlatform
   );
   const [historySearch, setHistorySearch] = useState("");
   const [historyPage, setHistoryPage] = useState(1);
-  const [historyPageInput, setHistoryPageInput] = useState("1");
   // The collaboration whose detail is open is part of the address.
   const [selectedCollaborationId, setSelectedCollaborationId] = useWorkspaceViewId("collaboration");
   const [createCollaborationOpen, setCreateCollaborationOpen] = useState(false);
@@ -6704,9 +6518,7 @@ const AffiliatePlatformCollaborationsPanel = observer(function AffiliatePlatform
         label:
           filter === "ALL"
             ? t("ecommerce.affiliateWorkspace.historyFilters.ALL")
-            : t(`ecommerce.affiliateWorkspace.statusLabels.${filter}`, {
-                defaultValue: formatAffiliateEnumLabel(filter),
-              }),
+            : affiliateCollaborationStatusLabel(t, filter),
       })),
     [t],
   );
@@ -6761,11 +6573,11 @@ const AffiliatePlatformCollaborationsPanel = observer(function AffiliatePlatform
     () => [
       {
         value: GQL.AffiliateCollaborationType.Open,
-        label: formatAffiliateEnumLabel(GQL.AffiliateCollaborationType.Open),
+        label: affiliateCollaborationTypeLabel(t, GQL.AffiliateCollaborationType.Open),
       },
       {
         value: GQL.AffiliateCollaborationType.Target,
-        label: formatAffiliateEnumLabel(GQL.AffiliateCollaborationType.Target),
+        label: affiliateCollaborationTypeLabel(t, GQL.AffiliateCollaborationType.Target),
       },
       {
         value: "ALL",
@@ -6807,9 +6619,6 @@ const AffiliatePlatformCollaborationsPanel = observer(function AffiliatePlatform
     fetchPolicy: "cache-first",
   });
   const pageProductSummaries = pageProductData?.affiliateProductSummaries ?? [];
-  const pageStart =
-    visibleItems.length === 0 ? 0 : (historyPage - 1) * CREATOR_RELATIONSHIP_WORK_PAGE_SIZE + 1;
-  const pageEnd = Math.min(historyPage * CREATOR_RELATIONSHIP_WORK_PAGE_SIZE, visibleItems.length);
 
   useEffect(() => {
     setHistoryPage(1);
@@ -6818,21 +6627,6 @@ const AffiliatePlatformCollaborationsPanel = observer(function AffiliatePlatform
   useEffect(() => {
     setHistoryPage((page) => Math.min(page, historyPageCount));
   }, [historyPageCount]);
-
-  useEffect(() => {
-    setHistoryPageInput(String(historyPage));
-  }, [historyPage]);
-
-  function commitHistoryPageInput(): void {
-    const nextPage = Number.parseInt(historyPageInput, 10);
-    if (!Number.isFinite(nextPage)) {
-      setHistoryPageInput(String(historyPage));
-      return;
-    }
-    const clampedPage = Math.min(historyPageCount, Math.max(1, nextPage));
-    setHistoryPage(clampedPage);
-    setHistoryPageInput(String(clampedPage));
-  }
 
   function shopLabel(shopId: string): ShopDisplayLabel {
     return shopDisplayLabel(
@@ -6843,63 +6637,60 @@ const AffiliatePlatformCollaborationsPanel = observer(function AffiliatePlatform
 
   return (
     <>
-      {selectedCollaborationId ? null : (
-        <AffiliateToolbar
-          className="affiliate-workbench-controls affiliate-platform-collaborations-controls"
-          data-tutorial-id="affiliate-history-controls"
-        >
-          <Select
-            value={selectedShopId}
-            onChange={setSelectedShopId}
-            options={shopOptions}
-            className="affiliate-workspace-shop-select"
-            searchable
-            searchPlaceholder={t("common.searchShops")}
-          />
-          {canManageCollaborations ? (
+      <TkPanel padding="none" clip>
+        <TkPanelHeader
+          title={
             <>
-              <TkButton
-                onClick={() => setOpenSettingsOpen(true)}
-                disabled={shopOptions.length <= 1}
-              >
-                {t("ecommerce.affiliateWorkspace.collaborationOperations.openSettings")}
-              </TkButton>
-              <TkButton
-                variant="primary"
-                onClick={() => setCreateCollaborationOpen(true)}
-                disabled={shopOptions.length <= 1}
-              >
-                {t("ecommerce.affiliateWorkspace.collaborationOperations.newCollaboration")}
-              </TkButton>
+              {t("ecommerce.affiliateWorkspace.historyTitle")}{" "}
+              <TkInfoTip label={t("ecommerce.affiliateWorkspace.historySubtitle")} />
             </>
-          ) : null}
-          <TkButton onClick={() => void refetch()} disabled={loading}>
-            {loading ? t("common.loading") : t("ecommerce.shopDrawer.affiliate.refreshProposals")}
-          </TkButton>
-        </AffiliateToolbar>
-      )}
-
-      <div className="affiliate-workbench-panel">
-        <div className="affiliate-workbench-panel-head">
-          <div className="affiliate-workbench-panel-title-row">
-            <div className="affiliate-workbench-panel-title">
-              {t("ecommerce.affiliateWorkspace.historyTitle")}
-            </div>
-            <button
-              className="affiliate-panel-info-button"
-              type="button"
-              aria-label={t("ecommerce.affiliateWorkspace.historySubtitle")}
-              data-tooltip={t("ecommerce.affiliateWorkspace.historySubtitle")}
-            >
-              <InfoIcon />
-            </button>
-          </div>
-          <TkToolbar
-            variant="open"
-            className="affiliate-history-filters"
-            data-tutorial-id="affiliate-history-filters"
-          >
+          }
+          actions={
+            canManageCollaborations ? (
+              <>
+                <TkButton
+                  onClick={() => setOpenSettingsOpen(true)}
+                  disabled={shopOptions.length <= 1}
+                >
+                  {t("ecommerce.affiliateWorkspace.collaborationOperations.openSettings")}
+                </TkButton>
+                <TkButton
+                  variant="primary"
+                  onClick={() => setCreateCollaborationOpen(true)}
+                  disabled={shopOptions.length <= 1}
+                >
+                  {t("ecommerce.affiliateWorkspace.collaborationOperations.newCollaboration")}
+                </TkButton>
+              </>
+            ) : undefined
+          }
+        />
+        <TkFilterBar
+          label={filterBarLabels(t).label}
+          data-tutorial-id="affiliate-history-filters"
+          search={
+            <TkField
+              type="search"
+              width="lg"
+              label={t("ecommerce.affiliateWorkspace.searchFilter")}
+              value={historySearch}
+              onChange={(event) => setHistorySearch(event.target.value)}
+              placeholder={t("ecommerce.affiliateWorkspace.searchPlaceholder")}
+            />
+          }
+          filters={[
             <TkChoiceSelect
+              key="shop"
+              label={t("ecommerce.affiliateWorkspace.workbench.colShop")}
+              width="md"
+              value={selectedShopId}
+              onChange={setSelectedShopId}
+              options={shopOptions}
+              searchable
+              searchPlaceholder={t("common.searchShops")}
+            />,
+            <TkChoiceSelect
+              key="status"
               width="sm"
               label={t("ecommerce.affiliateWorkspace.statusFilter")}
               value={historyStatusFilter}
@@ -6907,117 +6698,74 @@ const AffiliatePlatformCollaborationsPanel = observer(function AffiliatePlatform
                 setHistoryStatusFilter(value as HistoryStatusFilter);
               }}
               options={historyStatusFilterOptions}
-            />
+            />,
             <TkChoiceSelect
+              key="type"
               width="sm"
               label={t("ecommerce.affiliateWorkspace.collaborationOperations.collaborationType")}
               value={historyTypeFilter}
               onChange={(value) => setHistoryTypeFilter(value as HistoryTypeFilter)}
               options={historyTypeOptions}
-            />
-            <TkField
-              width="lg"
-              label={t("ecommerce.affiliateWorkspace.searchFilter")}
-              value={historySearch}
-              onChange={(event) => setHistorySearch(event.target.value)}
-              placeholder={t("ecommerce.affiliateWorkspace.searchPlaceholder")}
-            />
-          </TkToolbar>
-        </div>
+            />,
+          ]}
+          refresh={{
+            label: filterBarLabels(t).refresh,
+            onClick: () => void refetch(),
+            loading,
+          }}
+        />
 
         {error ? (
-          <div data-tutorial-id="affiliate-history-results">
+          <TkPanelBody data-tutorial-id="affiliate-history-results">
             <AffiliateQueryErrorState error={error} onRetry={() => void refetch()} />
-          </div>
+          </TkPanelBody>
         ) : loading && visibleItems.length === 0 ? (
-          <div data-tutorial-id="affiliate-history-results">
+          <TkPanelBody data-tutorial-id="affiliate-history-results">
             <AffiliateLoadingState />
-          </div>
+          </TkPanelBody>
         ) : visibleItems.length === 0 ? (
-          <div data-tutorial-id="affiliate-history-results">
-            <TkPanelBody>
-              <TkEmptyState title={t("ecommerce.affiliateWorkspace.emptyHistory")} />
-            </TkPanelBody>
-          </div>
+          <TkPanelBody data-tutorial-id="affiliate-history-results">
+            <TkEmptyState title={t("ecommerce.affiliateWorkspace.emptyHistory")} />
+          </TkPanelBody>
         ) : (
           <>
-            <div className="affiliate-collaboration-list affiliate-platform-collaboration-list">
-              {pagedVisibleItems.map((record) => (
-                <AffiliateCollaborationCard
-                  key={record.id}
-                  collaboration={record}
-                  shopLabel={shopLabel(record.shopId)}
-                  productSummary={
-                    pageProductSummaries.find(
-                      (entry) =>
-                        entry.shopId === record.shopId &&
-                        entry.product.productId === record.productIds[0],
-                    )?.product ?? null
-                  }
-                  onOpen={() => setSelectedCollaborationId(record.id)}
-                />
-              ))}
-            </div>
-            {visibleItems.length > CREATOR_RELATIONSHIP_WORK_PAGE_SIZE ? (
-              <div
-                className="affiliate-collaboration-pagination"
-                aria-label={t("ecommerce.affiliateWorkspace.pagination")}
-              >
-                <span className="affiliate-collaboration-pagination-summary">
-                  {t("ecommerce.affiliateWorkspace.pageSummary", {
-                    start: pageStart,
-                    end: pageEnd,
-                    total: visibleItems.length,
-                    page: historyPage,
-                    pages: historyPageCount,
-                  })}
-                </span>
-                <div className="affiliate-collaboration-pagination-actions">
-                  <TkButton
-                    variant="secondary"
-                    type="button"
-                    disabled={historyPage <= 1}
-                    onClick={() => setHistoryPage((page) => Math.max(1, page - 1))}
-                  >
-                    {t("ecommerce.affiliateWorkspace.prevPage")}
-                  </TkButton>
-                  <span className="affiliate-collaboration-page-pill">
-                    {t("ecommerce.affiliateWorkspace.page", {
-                      page: historyPage,
-                      pages: historyPageCount,
-                    })}
-                  </span>
-                  <label className="affiliate-collaboration-page-jump">
-                    <span>{t("ecommerce.affiliateWorkspace.jumpToPage")}</span>
-                    <input
-                      type="number"
-                      min={1}
-                      max={historyPageCount}
-                      value={historyPageInput}
-                      aria-label={t("ecommerce.affiliateWorkspace.jumpPageAria")}
-                      onChange={(event) => setHistoryPageInput(event.target.value)}
-                      onBlur={commitHistoryPageInput}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter") {
-                          event.currentTarget.blur();
-                        }
-                      }}
-                    />
-                  </label>
-                  <TkButton
-                    variant="secondary"
-                    type="button"
-                    disabled={historyPage >= historyPageCount}
-                    onClick={() => setHistoryPage((page) => Math.min(historyPageCount, page + 1))}
-                  >
-                    {t("ecommerce.affiliateWorkspace.nextPage")}
-                  </TkButton>
-                </div>
+            <TkPanelBody>
+              <div className="affiliate-collaboration-list affiliate-platform-collaboration-list">
+                {pagedVisibleItems.map((record) => (
+                  <AffiliateCollaborationCard
+                    key={record.id}
+                    collaboration={record}
+                    shopLabel={shopLabel(record.shopId)}
+                    productSummary={
+                      pageProductSummaries.find(
+                        (entry) =>
+                          entry.shopId === record.shopId &&
+                          entry.product.productId === record.productIds[0],
+                      )?.product ?? null
+                    }
+                    onOpen={() => setSelectedCollaborationId(record.id)}
+                  />
+                ))}
               </div>
-            ) : null}
+            </TkPanelBody>
+            <TkPanelFooter>
+              <TkPagination
+                {...paginationLabels(t)}
+                summary={paginationSummary(t, {
+                  page: historyPage,
+                  pageSize: CREATOR_RELATIONSHIP_WORK_PAGE_SIZE,
+                  shown: pagedVisibleItems.length,
+                  total: visibleItems.length,
+                })}
+                page={historyPage}
+                pageCount={historyPageCount}
+                onPageChange={setHistoryPage}
+                jump={paginationJumpLabels(t)}
+              />
+            </TkPanelFooter>
           </>
         )}
-      </div>
+      </TkPanel>
 
       {createCollaborationOpen ? (
         <AffiliateCollaborationCreateModal
@@ -7441,7 +7189,7 @@ function AffiliateCreatorMessageTargetRefCard({
         <strong>
           {t("ecommerce.affiliateWorkspace.conversation.targetCollaborationCardLabel")}
         </strong>
-        {collaboration?.status ? <span>{formatAffiliateEnumLabel(collaboration.status)}</span> : null}
+        {collaboration?.status ? <span>{affiliateCollaborationStatusLabel(t, collaboration.status)}</span> : null}
         <div className="affiliate-conversation-card-meta">
           <PlatformIdCopy value={refItem.platformTargetCollaborationId} />
           {productCount > 0 ? (
@@ -7700,6 +7448,24 @@ export function agentWorkTableActions(
 }
 
 /** Who decided the proposal; renders nothing while it is undecided. */
+/** A proposal's status as a badge; the label carries it, the tone only adds emphasis. */
+function ProposalStatusBadge({ status }: { status: GQL.ActionProposalStatus }) {
+  const { t } = useTranslation();
+  const tone =
+    status === GQL.ActionProposalStatus.Pending
+      ? "warning"
+      : status === GQL.ActionProposalStatus.Approved || status === GQL.ActionProposalStatus.Executed
+        ? "success"
+        : status === GQL.ActionProposalStatus.ExecutionFailed
+          ? "danger"
+          : "neutral";
+  return (
+    <TkBadge tone={tone}>
+      {t(`ecommerce.affiliateWorkspace.proposalFilters.${status}`, { defaultValue: status })}
+    </TkBadge>
+  );
+}
+
 function ProposalDecidedBy({ proposal }: { proposal: Pick<GQL.ActionProposal, "decisionActor"> }) {
   const { t } = useTranslation();
   if (!proposal.decisionActor) return null;
@@ -7732,26 +7498,32 @@ export const AgentWorkBundleTable = observer(function AgentWorkBundleTable({
       data-tutorial-id="affiliate-attention-queue"
     >
       <table className="affiliate-agent-work-table">
-        <colgroup>
-          <col className="affiliate-agent-work-col-time" />
-          <col className="affiliate-agent-work-col-shop" />
-          <col className="affiliate-agent-work-col-creator" />
-          <col className="affiliate-agent-work-col-creator-metrics" />
-          <col className="affiliate-agent-work-col-type" />
-          <col className="affiliate-agent-work-col-work" />
-          <col className="affiliate-agent-work-col-status" />
-        </colgroup>
         <thead>
           <tr>
-            <th scope="col">{t("ecommerce.affiliateWorkspace.agentWorkTable.time")}</th>
+            <th scope="col" className="tk-v1-table-cell-shrink">
+              {t("ecommerce.affiliateWorkspace.agentWorkTable.time")}
+            </th>
             <th scope="col">{t("ecommerce.affiliateWorkspace.agentWorkTable.shop")}</th>
             <th scope="col">{t("ecommerce.affiliateWorkspace.agentWorkTable.creator")}</th>
-            <th scope="col">
-              {t("ecommerce.affiliateWorkspace.agentWorkTable.creatorMetrics.title")}
+            <th scope="col" className="tk-v1-table-cell-shrink">
+              {t("ecommerce.affiliateWorkspace.agentWorkTable.type")}
             </th>
-            <th scope="col">{t("ecommerce.affiliateWorkspace.agentWorkTable.type")}</th>
             <th scope="col">{t("ecommerce.affiliateWorkspace.agentWorkTable.work")}</th>
-            <th scope="col">{t("ecommerce.affiliateWorkspace.agentWorkTable.status")}</th>
+            <th scope="col" className="tk-v1-table-cell-shrink">
+              {t("ecommerce.affiliateWorkspace.agentWorkTable.status")}
+            </th>
+            <th scope="col" className="tk-v1-table-cell-numeric">
+              {t("ecommerce.affiliateWorkspace.agentWorkTable.creatorMetrics.followers")}
+            </th>
+            <th scope="col" className="tk-v1-table-cell-numeric">
+              {t("ecommerce.affiliateWorkspace.agentWorkTable.creatorMetrics.avgViews")}
+            </th>
+            <th scope="col" className="tk-v1-table-cell-numeric">
+              {t("ecommerce.affiliateWorkspace.agentWorkTable.creatorMetrics.engagementRate")}
+            </th>
+            <th scope="col" className="tk-v1-table-cell-numeric">
+              {t("ecommerce.affiliateWorkspace.agentWorkTable.creatorMetrics.shoppableVideos")}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -7792,7 +7564,7 @@ export const AgentWorkBundleTable = observer(function AgentWorkBundleTable({
                 aria-label={openLabel}
                 onActivate={() => onOpen(bundle)}
               >
-                <td className="affiliate-agent-work-table-time">
+                <td className="affiliate-agent-work-table-time tk-v1-table-cell-shrink">
                   <time dateTime={proposal.createdAt}>
                     <strong>{formatProposalTableTime(proposal.createdAt)}</strong>
                     <span>{formatProposalTableDate(proposal.createdAt)}</span>
@@ -7838,41 +7610,7 @@ export const AgentWorkBundleTable = observer(function AgentWorkBundleTable({
                     </span>
                   </button>
                 </td>
-                <td className="affiliate-agent-work-table-creator-metrics">
-                  <div className="affiliate-agent-work-creator-metric-grid">
-                    <span>
-                      <small>
-                        {t("ecommerce.affiliateWorkspace.agentWorkTable.creatorMetrics.followers")}
-                      </small>
-                      <strong>{formatCount(proposal.creatorFollowerCount) ?? "—"}</strong>
-                    </span>
-                    <span>
-                      <small>
-                        {t("ecommerce.affiliateWorkspace.agentWorkTable.creatorMetrics.avgViews")}
-                      </small>
-                      <strong>{formatCount(proposal.creatorAverageVideoViews) ?? "—"}</strong>
-                    </span>
-                    <span>
-                      <small>
-                        {t(
-                          "ecommerce.affiliateWorkspace.agentWorkTable.creatorMetrics.engagementRate",
-                        )}
-                      </small>
-                      <strong>
-                        {formatPerformanceRate(proposal.creatorEngagementRate) ?? "—"}
-                      </strong>
-                    </span>
-                    <span>
-                      <small>
-                        {t(
-                          "ecommerce.affiliateWorkspace.agentWorkTable.creatorMetrics.shoppableVideos",
-                        )}
-                      </small>
-                      <strong>{formatCount(proposal.creatorShoppableVideoCount) ?? "—"}</strong>
-                    </span>
-                  </div>
-                </td>
-                <td className="affiliate-agent-work-table-type">
+                <td className="affiliate-agent-work-table-type tk-v1-table-cell-shrink">
                   <span
                     className={`affiliate-agent-work-type-${proposal.type.toLowerCase().replace(/_/g, "-")}`}
                   >
@@ -7894,17 +7632,23 @@ export const AgentWorkBundleTable = observer(function AgentWorkBundleTable({
                     ))}
                   </div>
                 </td>
-                <td className="affiliate-agent-work-table-status">
+                <td className="affiliate-agent-work-table-status tk-v1-table-cell-shrink">
                   <div className="affiliate-agent-work-status-stack">
-                    <span
-                      className={`affiliate-kind-badge affiliate-kind-${proposal.status.toLowerCase()}`}
-                    >
-                      {t(`ecommerce.affiliateWorkspace.proposalFilters.${proposal.status}`, {
-                        defaultValue: proposal.status,
-                      })}
-                    </span>
+                    <ProposalStatusBadge status={proposal.status} />
                     <ProposalDecidedBy proposal={proposal} />
                   </div>
+                </td>
+                <td className="tk-v1-table-cell-numeric">
+                  {formatCount(proposal.creatorFollowerCount) ?? "—"}
+                </td>
+                <td className="tk-v1-table-cell-numeric">
+                  {formatCount(proposal.creatorAverageVideoViews) ?? "—"}
+                </td>
+                <td className="tk-v1-table-cell-numeric">
+                  {formatPerformanceRate(proposal.creatorEngagementRate) ?? "—"}
+                </td>
+                <td className="tk-v1-table-cell-numeric">
+                  {formatCount(proposal.creatorShoppableVideoCount) ?? "—"}
                 </td>
               </TkInteractiveTableRow>
             );
@@ -8045,39 +7789,23 @@ export const AgentWorkBundleDetailModal = observer(function AgentWorkBundleDetai
       ariaLabelledBy={titleId}
       tutorialId="affiliate-attention-detail"
       onClose={onClose}
+      size="xl"
     >
       <TkModalHeader
         className="affiliate-agent-work-detail-header"
         title={<span id={titleId}>{t("ecommerce.affiliateWorkspace.agentWorkDetail.title")}</span>}
-        description={
+        meta={
           <>
             <TkPrivate as="strong" sensitive={primaryShopLabel.sensitive}>
               {primaryShopLabel.text}
             </TkPrivate>
             <span>{formatActionProposalTypeLabel(proposal.type, t)}</span>
-            <span
-              className={`affiliate-kind-badge affiliate-kind-${proposal.status.toLowerCase()}`}
-            >
-              {t(`ecommerce.affiliateWorkspace.proposalFilters.${proposal.status}`, {
-                defaultValue: proposal.status,
-              })}
-            </span>
+            <ProposalStatusBadge status={proposal.status} />
             <ProposalDecidedBy proposal={proposal} />
           </>
         }
-        actions={
-          <button
-            className="modal-close-btn"
-            data-tutorial-id="affiliate-attention-detail-close"
-            type="button"
-            onClick={onClose}
-            aria-label={t("common.close")}
-          >
-            ×
-          </button>
-        }
       />
-      <div className="affiliate-agent-work-detail-body">
+      <TkModalBody scroll className="affiliate-agent-work-detail-body">
         <AgentWorkReviewContext
           proposal={proposal}
           contextEndAt={contextEndAt}
@@ -8122,7 +7850,7 @@ export const AgentWorkBundleDetailModal = observer(function AgentWorkBundleDetai
             onIgnore={canDecide ? onIgnore : undefined}
           />
         </div>
-      </div>
+      </TkModalBody>
     </AffiliateDetailModal>
   );
 });
@@ -8206,16 +7934,15 @@ function AgentWorkReviewContext({
       {triggerFacts.length > 0 ? (
         <section className="affiliate-agent-review-context-section">
           <h4>{t("ecommerce.affiliateWorkspace.agentWorkDetail.triggerContext")}</h4>
-          <div className="affiliate-agent-review-trigger-facts">
-            {triggerFacts.map((fact) => (
-              <div key={`${fact.label}-${fact.value}`}>
-                <span>{fact.label}</span>
-                <TkPrivate as="strong" sensitive={fact.sensitive ?? false}>
-                  {fact.value}
-                </TkPrivate>
-              </div>
-            ))}
-          </div>
+          <TkKeyValueList
+            labelWidth="sm"
+            items={triggerFacts.map((fact) => ({
+              id: `${fact.label}-${fact.value}`,
+              label: fact.label,
+              value: fact.value,
+              sensitive: fact.sensitive ?? false,
+            }))}
+          />
         </section>
       ) : null}
 
@@ -8227,8 +7954,8 @@ function AgentWorkReviewContext({
           </span>
         </div>
         {reviewContextHasCurrentFacts(relationshipDetail) ? (
-          <div className="affiliate-agent-review-metrics">
-            <RelationshipMetric
+          <TkStatGrid minItemWidth="sm">
+            <TkMetric
               label={t("ecommerce.affiliateWorkspace.creatorLastContactedAt")}
               value={
                 relationshipDetail?.lastContactedAt
@@ -8236,19 +7963,19 @@ function AgentWorkReviewContext({
                   : t("ecommerce.affiliateWorkspace.noRecentContact")
               }
             />
-            <RelationshipMetric
+            <TkMetric
               label={t("ecommerce.affiliateWorkspace.creatorDetail.followers")}
               value={formatCount(relationshipDetail?.performance?.followerCount) ?? "—"}
             />
-            <RelationshipMetric
+            <TkMetric
               label={t("ecommerce.affiliateWorkspace.agentWorkDetail.activeSampleApplications")}
               value={formatInteger(counts?.activeSampleApplicationCount ?? 0)}
             />
-            <RelationshipMetric
+            <TkMetric
               label={t("ecommerce.affiliateWorkspace.relationshipPanelPlatformCollaborations")}
               value={formatInteger(counts?.activePlatformCollaborationCount ?? 0)}
             />
-          </div>
+          </TkStatGrid>
         ) : loading ? (
           <div className="affiliate-agent-review-context-state">{t("common.loading")}</div>
         ) : (
@@ -9919,11 +9646,14 @@ export function SampleApplicationSummaryCard({
     </span> : null}
     <details className="affiliate-message-target-config">
       <summary>{t("ecommerce.affiliateWorkspace.sampleApplication.showDetails")}</summary>
-      <div className="affiliate-collaboration-sample-details-grid">
-        {detailFields.map(field => <SampleApplicationFact key={field.label} label={field.label} value={field.value} />)}
-        <SampleApplicationFact label={t("ecommerce.affiliateWorkspace.sampleApplication.orderId")} value={sampleOrderId || "—"} />
-        <SampleApplicationFact label={t("ecommerce.affiliateWorkspace.sampleApplication.updatedAt")} value={formatProposalTime(sampleApplication.lastObservedAt)} />
-      </div>
+      <TkKeyValueList
+        labelWidth="sm"
+        items={[
+          ...detailFields.map((field) => ({ id: field.label, label: field.label, value: field.value })),
+          { id: "orderId", label: t("ecommerce.affiliateWorkspace.sampleApplication.orderId"), value: sampleOrderId || "—" },
+          { id: "updatedAt", label: t("ecommerce.affiliateWorkspace.sampleApplication.updatedAt"), value: factValue(formatProposalTime(sampleApplication.lastObservedAt)) },
+        ]}
+      />
       <AffiliateSampleShipment sample={sampleApplication} />
     </details>
   </article>;
@@ -9979,11 +9709,13 @@ export function SampleApplicationSummaryCard({
           }}
         />
       ) : null}
-      <div className="affiliate-collaboration-sample-grid">
-        <SampleApplicationFact
-          label={t("ecommerce.affiliateWorkspace.sampleApplication.orderId")}
-          value={
-            sampleOrderId ? (
+      <TkKeyValueList
+        labelWidth="sm"
+        items={[
+          {
+            id: "orderId",
+            label: t("ecommerce.affiliateWorkspace.sampleApplication.orderId"),
+            value: sampleOrderId ? (
               <CopyInlineValue
                 value={sampleOrderId}
                 displayValue={sampleOrderId}
@@ -9993,36 +9725,35 @@ export function SampleApplicationSummaryCard({
               />
             ) : (
               t("ecommerce.affiliateWorkspace.sampleApplication.noOrderYet")
-            )
-          }
-        />
-        <SampleApplicationFact
-          label={t("ecommerce.affiliateWorkspace.sampleApplication.contentProgress")}
-          value={t("ecommerce.affiliateWorkspace.sampleApplication.contentProgressValue", {
-            count: contentCount,
-          })}
-        />
-        <SampleApplicationFact
-          label={t("ecommerce.affiliateWorkspace.sampleApplication.shippingProgress")}
-          value={
-            trackingNumber || t("ecommerce.affiliateWorkspace.sampleApplication.noTrackingYet")
-          }
-        />
-        <SampleApplicationFact
-          label={t("ecommerce.affiliateWorkspace.sampleApplication.updatedAt")}
-          value={formatProposalTime(sampleApplication.updatedAt)}
-        />
-        <AffiliateSampleShipment sample={sampleApplication} />
-        <SampleReviewResult sampleApplication={sampleApplication} />
-      </div>
+            ),
+          },
+          {
+            id: "contentProgress",
+            label: t("ecommerce.affiliateWorkspace.sampleApplication.contentProgress"),
+            value: t("ecommerce.affiliateWorkspace.sampleApplication.contentProgressValue", {
+              count: contentCount,
+            }),
+          },
+          {
+            id: "shippingProgress",
+            label: t("ecommerce.affiliateWorkspace.sampleApplication.shippingProgress"),
+            value:
+              trackingNumber || t("ecommerce.affiliateWorkspace.sampleApplication.noTrackingYet"),
+          },
+          {
+            id: "updatedAt",
+            label: t("ecommerce.affiliateWorkspace.sampleApplication.updatedAt"),
+            value: factValue(formatProposalTime(sampleApplication.updatedAt)),
+          },
+        ]}
+      />
+      <AffiliateSampleShipment sample={sampleApplication} />
+      <SampleReviewResult sampleApplication={sampleApplication} />
       {detailOpen ? (
-        <div className="affiliate-collaboration-sample-details">
-          <div className="affiliate-collaboration-sample-details-grid">
-            {detailFields.map((field) => (
-              <SampleApplicationFact key={field.label} label={field.label} value={field.value} />
-            ))}
-          </div>
-        </div>
+        <TkKeyValueList
+          labelWidth="sm"
+          items={detailFields.map((field) => ({ id: field.label, label: field.label, value: field.value }))}
+        />
       ) : null}
       <div className="affiliate-collaboration-sample-footer">
         <TkButton
@@ -10189,13 +9920,9 @@ function RelationshipAgendaCard({
   );
 }
 
-function SampleApplicationFact({ label, value }: { label: string; value?: ReactNode }) {
-  return (
-    <div className="affiliate-entity-fact">
-      <span>{label}</span>
-      <strong>{value == null || value === "" ? "—" : value}</strong>
-    </div>
-  );
+/** A fact's value, or the dash a record detail shows for one that is not known. */
+function factValue(value: ReactNode): ReactNode {
+  return value == null || value === "" ? "—" : value;
 }
 
 function ProposalProductSummary({
@@ -11903,11 +11630,14 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
         backdropClassName="affiliate-creator-detail-backdrop"
         className="affiliate-collaboration-modal"
         onClose={onClose}
+        size="2xl"
       >
-        <AffiliateQueryErrorState
-          error={relationshipDetailError}
-          onRetry={() => void refetchRelationshipDetail()}
-        />
+        <TkModalBody>
+          <AffiliateQueryErrorState
+            error={relationshipDetailError}
+            onRetry={() => void refetchRelationshipDetail()}
+          />
+        </TkModalBody>
       </AffiliateDetailModal>
     );
   }
@@ -11919,36 +11649,40 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
         className="affiliate-collaboration-modal affiliate-relationship-detail-modal affiliate-relationship-work-modal"
         ariaLabel={name}
         onClose={onClose}
+        size="2xl"
       >
-        <div className="modal-header affiliate-relationship-work-modal-header affiliate-creator-scope-header">
-          <div className="affiliate-relationship-work-modal-heading">
-            <CreatorAvatarImage
-              avatarUrl={profile?.avatarUrl}
-              className="affiliate-avatar affiliate-relationship-work-modal-avatar"
-              fallbackClassName="affiliate-creator-avatar-empty"
-              name={name}
-            />
-            <div className="affiliate-collaboration-modal-title-block">
-              <div className="affiliate-relationship-detail-title-row">
-                <h2 className="affiliate-relationship-detail-title">{name}</h2>
-                <span
-                  className="affiliate-relationship-header-progress"
-                  title={
-                    scopeShopId
-                      ? `${t("ecommerce.affiliateWorkspace.creatorScope.selectedShop")} · ${t("ecommerce.affiliateWorkspace.sampleTierColumnLabel")}`
-                      : t("ecommerce.affiliateWorkspace.sampleTierColumnHint")
-                  }
-                >
-                  <span>{t("ecommerce.affiliateWorkspace.sampleTierColumnLabel")}</span>
-                  <strong>{creatorSampleTierDisplay(t, cooperationProgressTier)}</strong>
-                </span>
-              </div>
-              <div className="affiliate-relationship-work-modal-meta">
-                <span className="affiliate-relationship-work-modal-object">
-                  {t("ecommerce.affiliateWorkspace.creatorRelationshipPrimaryObject")}
-                </span>
-                <CreatorPlatformId handle={handle} platformId={platformId} />
-                <div className="affiliate-relationship-seller-uid">
+        <TkModalHeader
+          className="affiliate-relationship-work-modal-header"
+          title={
+            <span className="affiliate-relationship-work-modal-heading">
+              <CreatorAvatarImage
+                avatarUrl={profile?.avatarUrl}
+                className="affiliate-avatar affiliate-relationship-work-modal-avatar"
+                fallbackClassName="affiliate-creator-avatar-empty"
+                name={name}
+              />
+              <span>{name}</span>
+            </span>
+          }
+          meta={
+            <>
+              {/* A non-interactive TkBadge renders no title, so the hint sits on a wrapper. */}
+              <span
+                title={
+                  scopeShopId
+                    ? `${t("ecommerce.affiliateWorkspace.creatorScope.selectedShop")} · ${t("ecommerce.affiliateWorkspace.sampleTierColumnLabel")}`
+                    : t("ecommerce.affiliateWorkspace.sampleTierColumnHint")
+                }
+              >
+                <TkBadge tone="info">
+                  {`${t("ecommerce.affiliateWorkspace.sampleTierColumnLabel")} ${creatorSampleTierDisplay(t, cooperationProgressTier)}`}
+                </TkBadge>
+              </span>
+              <TkText tone="muted">
+                {t("ecommerce.affiliateWorkspace.creatorRelationshipPrimaryObject")}
+              </TkText>
+              <CreatorPlatformId handle={handle} platformId={platformId} />
+              <div className="affiliate-relationship-seller-uid">
                   <span>{t("ecommerce.affiliateWorkspace.sellerProvidedUid")}</span>
                   {sellerUidEditing ? (
                     <form
@@ -11997,11 +11731,11 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                     </button>
                   )}
                 </div>
-                {relationshipId ? <SystemIdCopy value={relationshipId} /> : null}
-              </div>
-            </div>
-          </div>
-          <div className="affiliate-relationship-work-modal-header-actions affiliate-creator-scope-actions">
+              {relationshipId ? <SystemIdCopy value={relationshipId} /> : null}
+            </>
+          }
+          actions={
+            <>
             <CreatorDetailScopeControl
               value={scopeShopId}
               onChange={changeScope}
@@ -12032,16 +11766,9 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
             >
               {t("ecommerce.affiliateWorkspace.relationshipInformation")}
             </TkButton>
-            <button
-              className="modal-close-btn"
-              type="button"
-              onClick={onClose}
-              aria-label={t("common.close")}
-            >
-              ×
-            </button>
-          </div>
-        </div>
+            </>
+          }
+        />
         {relationshipDetail && !canPerformDailyOperations ? (
           <TkAlert className="affiliate-relationship-readonly-banner">
             {staffAccess
@@ -12049,7 +11776,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
               : t("ecommerce.affiliateWorkspace.workbench.otherBdReadOnly")}
           </TkAlert>
         ) : null}
-        <div className="affiliate-collaboration-modal-body affiliate-relationship-workspace-body">
+        <TkModalBody scroll className="affiliate-collaboration-modal-body affiliate-relationship-workspace-body">
           <AffiliateContextInspector
             className="affiliate-collaboration-context-pane"
             open={contextInspectorOpen}
@@ -12244,7 +11971,9 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                 </div>
                 {sellerNoteEditing ? (
                   <div className="affiliate-relationship-seller-note-editor">
-                    <textarea
+                    <TkTextArea
+                      label={t("ecommerce.affiliateWorkspace.sellerNote")}
+                      hideLabel
                       value={sellerNoteDraft}
                       onChange={(event) => setSellerNoteDraft(event.target.value)}
                       maxLength={5000}
@@ -12319,45 +12048,53 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                     })}
                   </div>
                 ) : null}
-                <div className="affiliate-relationship-work-side-facts">
-                  <SampleApplicationFact
-                    label={t("ecommerce.affiliateWorkspace.relationshipWorkPendingProposals")}
-                    value={scopedPendingProposalCount ?? visiblePendingProposals.length}
-                  />
-                  <SampleApplicationFact
-                    label={t("ecommerce.affiliateWorkspace.relationshipPanelSamples")}
-                    value={scopedSampleCount ?? "—"}
-                  />
-                  <SampleApplicationFact
-                    label={t(
-                      "ecommerce.affiliateWorkspace.relationshipPanelPlatformCollaborations",
-                      {
-                        defaultValue: "Active platform collaborations",
-                      },
-                    )}
-                    value={scopedCollaborationCount ?? "—"}
-                  />
-                  <SampleApplicationFact
-                    label={`${t("ecommerce.affiliateWorkspace.creatorBlocked")} · ${t("ecommerce.affiliateWorkspace.creatorScope.globalInformation")}`}
-                    value={blocked ? t("common.yes") : t("common.no")}
-                  />
-                  <SampleApplicationFact
-                    label={t("ecommerce.affiliateWorkspace.creatorLastContactedAt", {
-                      defaultValue: "Last contacted",
-                    })}
-                    value={scopedLastContactedAt ? formatProposalTime(scopedLastContactedAt) : "—"}
-                  />
-                  <SampleApplicationFact
-                    label={t("ecommerce.affiliateWorkspace.creatorLastBusinessActivityAt", {
-                      defaultValue: "Last business activity",
-                    })}
-                    value={
-                      scopedLastBusinessActivityAt
+                <TkKeyValueList
+                  columns="single"
+                  labelWidth="sm"
+                  items={[
+                    {
+                      id: "pendingProposals",
+                      label: t("ecommerce.affiliateWorkspace.relationshipWorkPendingProposals"),
+                      value: factValue(scopedPendingProposalCount ?? visiblePendingProposals.length),
+                    },
+                    {
+                      id: "samples",
+                      label: t("ecommerce.affiliateWorkspace.relationshipPanelSamples"),
+                      value: factValue(scopedSampleCount ?? "—"),
+                    },
+                    {
+                      id: "collaborations",
+                      label: t(
+                        "ecommerce.affiliateWorkspace.relationshipPanelPlatformCollaborations",
+                        {
+                          defaultValue: "Active platform collaborations",
+                        },
+                      ),
+                      value: factValue(scopedCollaborationCount ?? "—"),
+                    },
+                    {
+                      id: "blocked",
+                      label: `${t("ecommerce.affiliateWorkspace.creatorBlocked")} · ${t("ecommerce.affiliateWorkspace.creatorScope.globalInformation")}`,
+                      value: blocked ? t("common.yes") : t("common.no"),
+                    },
+                    {
+                      id: "lastContactedAt",
+                      label: t("ecommerce.affiliateWorkspace.creatorLastContactedAt", {
+                        defaultValue: "Last contacted",
+                      }),
+                      value: scopedLastContactedAt ? formatProposalTime(scopedLastContactedAt) : "—",
+                    },
+                    {
+                      id: "lastBusinessActivityAt",
+                      label: t("ecommerce.affiliateWorkspace.creatorLastBusinessActivityAt", {
+                        defaultValue: "Last business activity",
+                      }),
+                      value: scopedLastBusinessActivityAt
                         ? formatProposalTime(scopedLastBusinessActivityAt)
-                        : "—"
-                    }
-                  />
-                </div>
+                        : "—",
+                    },
+                  ]}
+                />
               </section>
             ) : null}
             {contextInspectorSection === "overview" && shopActivitySummaries.length > 0 ? (
@@ -13110,7 +12847,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
               ) : null}
             </div>
           </section>
-        </div>
+        </TkModalBody>
       </AffiliateDetailModal>
       <ConfirmDialog
         isOpen={pendingScopeShopId !== null}
@@ -13202,6 +12939,7 @@ const CreatorProfilePanel = observer(function CreatorProfilePanel({
   const platformId = creatorPlatformIdentity(profile);
   const marketplaceBio = profile.bioDescription?.trim() || null;
   const marketplaceMetrics = buildMarketplaceMetricRows(performance, t);
+  const unknownValue = t("ecommerce.affiliateWorkspace.creatorDetail.unknown");
   const categoryIds = performance?.categoryIds ?? [];
   const categorySummary = categoryIds?.length ? categoryIds.slice(0, 8).map(id =>
     id === "-1" ? t("ecommerce.affiliateWorkspace.creatorPerformance.other")
@@ -13262,15 +13000,15 @@ const CreatorProfilePanel = observer(function CreatorProfilePanel({
               {t("ecommerce.affiliateWorkspace.creatorDetail.marketplacePerformance")}
             </div>
             {marketplaceMetrics.length ? (
-              <div className="affiliate-creator-detail-grid affiliate-creator-detail-performance-grid">
+              <TkStatGrid minItemWidth="sm">
                 {marketplaceMetrics.map((metric) => (
-                  <CreatorDetailMetric
+                  <TkMetric
                     key={metric.label}
                     label={metric.label}
-                    value={metric.value}
+                    value={metric.value || unknownValue}
                   />
                 ))}
-              </div>
+              </TkStatGrid>
             ) : (
               <div className="affiliate-creator-detail-copy">
                 {t("ecommerce.affiliateWorkspace.creatorDetail.noMarketplacePerformance")}
@@ -13284,53 +13022,58 @@ const CreatorProfilePanel = observer(function CreatorProfilePanel({
             <div className="affiliate-card-section-label">
               {t("ecommerce.affiliateWorkspace.creatorDetail.profileFacts")}
             </div>
-            <div className="affiliate-creator-detail-grid affiliate-creator-profile-fact-grid">
-              <CreatorDetailMetric
-                label={t("ecommerce.affiliateWorkspace.creatorDetail.followers")}
-                value={formatCount(performance?.followerCount)}
-              />
-              <CreatorDetailMetric
-                label={t("ecommerce.affiliateWorkspace.creatorDetail.market")}
-                value={payload?.market ?? performance?.market}
-              />
-              <CreatorDetailMetric
-                label={t("ecommerce.affiliateWorkspace.creatorDetail.platform")}
-                value={t(`ecommerce.platform.${profile.platform}`, {
-                  defaultValue: profile.platform,
-                })}
-              />
-              <CreatorDetailMetric
-                label={t("ecommerce.affiliateWorkspace.creatorDetail.preciseData")}
-                value={
-                  performance
+            <TkKeyValueList
+              columns="single"
+              labelWidth="sm"
+              items={[
+                {
+                  id: "followers",
+                  label: t("ecommerce.affiliateWorkspace.creatorDetail.followers"),
+                  value: formatCount(performance?.followerCount) || unknownValue,
+                },
+                {
+                  id: "market",
+                  label: t("ecommerce.affiliateWorkspace.creatorDetail.market"),
+                  value: (payload?.market ?? performance?.market) || unknownValue,
+                },
+                {
+                  id: "platform",
+                  label: t("ecommerce.affiliateWorkspace.creatorDetail.platform"),
+                  value:
+                    t(`ecommerce.platform.${profile.platform}`, {
+                      defaultValue: profile.platform,
+                    }) || unknownValue,
+                },
+                {
+                  id: "preciseData",
+                  label: t("ecommerce.affiliateWorkspace.creatorDetail.preciseData"),
+                  value: performance
                     ? performance.preciseDataAuthorized
                       ? t("common.yes")
                       : t("common.no")
-                    : null
-                }
-              />
-              <CreatorDetailMetric
-                label={t("ecommerce.affiliateWorkspace.creatorDetail.lastUpdated")}
-                value={
-                  performance?.observedAt
+                    : unknownValue,
+                },
+                {
+                  id: "lastUpdated",
+                  label: t("ecommerce.affiliateWorkspace.creatorDetail.lastUpdated"),
+                  value: performance?.observedAt
                     ? formatProposalTime(performance.observedAt)
                     : profile.lastObservedAt
                       ? formatProposalTime(profile.lastObservedAt)
-                      : null
-                }
-              />
-              <CreatorDetailMetric
-                label={t("ecommerce.affiliateWorkspace.creatorDetail.source")}
-                value={
-                  performance?.sourceType
+                      : unknownValue,
+                },
+                {
+                  id: "source",
+                  label: t("ecommerce.affiliateWorkspace.creatorDetail.source"),
+                  value: performance?.sourceType
                     ? t(
                         `ecommerce.affiliateWorkspace.creatorDetail.sourceTypes.${performance.sourceType}`,
                         { defaultValue: formatAffiliateEnumLabel(performance.sourceType) },
                       )
-                    : null
-                }
-              />
-            </div>
+                    : unknownValue,
+                },
+              ]}
+            />
           </section>
         </aside>
 
@@ -13518,16 +13261,6 @@ function formatPerformanceRate(value: number | null | undefined): string | null 
   return `${percentage.toFixed(1)}%`;
 }
 
-function CreatorDetailMetric({ label, value }: { label: string; value?: string | null }) {
-  const { t } = useTranslation();
-  return (
-    <div className="affiliate-creator-detail-metric">
-      <span>{label}</span>
-      <strong>{value || t("ecommerce.affiliateWorkspace.creatorDetail.unknown")}</strong>
-    </div>
-  );
-}
-
 function CreatorDetailCopyRow({
   label,
   value,
@@ -13685,6 +13418,11 @@ function CopyInlineValue({
     }
   }
 
+  // A copy chip inside a clickable row must not open the row, but Escape still reaches the dialog.
+  function stopRowActivation(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+  }
+
   if (compact)
     return (
       <TkIconButton
@@ -13692,7 +13430,7 @@ function CopyInlineValue({
         size="sm"
         variant="ghost"
         onClick={copyValue}
-        onKeyDown={(event) => event.stopPropagation()}
+        onKeyDown={stopRowActivation}
       >
         <CopyIcon />
       </TkIconButton>
@@ -13703,7 +13441,7 @@ function CopyInlineValue({
       className={className}
       type="button"
       onClick={copyValue}
-      onKeyDown={(event) => event.stopPropagation()}
+      onKeyDown={stopRowActivation}
       aria-label={t(copyLabelKey)}
       title={copied ? t(copiedMessageKey) : t(copyLabelKey)}
     >
@@ -13857,6 +13595,28 @@ export function formatExpectedSalesUnits(value: number): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
+}
+
+/** The seller's name for a TikTok collaboration type (README wording rule: never the enum). */
+function affiliateCollaborationTypeLabel(
+  t: ReturnType<typeof useTranslation>["t"],
+  type: string | null | undefined,
+): string {
+  if (!type) return "—";
+  return t(`ecommerce.affiliateWorkspace.collaborationTypes.${type}`, {
+    defaultValue: formatAffiliateEnumLabel(type),
+  });
+}
+
+/** The seller's name for a TikTok collaboration status. */
+function affiliateCollaborationStatusLabel(
+  t: ReturnType<typeof useTranslation>["t"],
+  status: string | null | undefined,
+): string {
+  if (!status) return "—";
+  return t(`ecommerce.affiliateWorkspace.collaborationStatuses.${status}`, {
+    defaultValue: formatAffiliateEnumLabel(status),
+  });
 }
 
 function formatAffiliateEnumLabel(value: string | null | undefined): string {

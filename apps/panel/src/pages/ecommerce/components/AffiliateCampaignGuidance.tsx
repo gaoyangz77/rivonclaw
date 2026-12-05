@@ -1,7 +1,7 @@
 import { useId } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { TkBadge } from "../../../components/design-system/index.js";
+import { TkBadge, TkButton } from "../../../components/design-system/index.js";
 import {
   guidanceTreatmentCounts,
   guidanceTreatmentPresentation,
@@ -159,9 +159,9 @@ export function AffiliateCampaignGuidanceToggle({
   const { t } = useTranslation();
   const counts = checklist ? guidanceTreatmentCounts(checklist) : null;
   return (
-    <button
+    <TkButton
       type="button"
-      className="affiliate-campaign-template-toggle affiliate-guidance-toggle"
+      variant="ghost"
       aria-expanded={open}
       title={counts ? guidanceCountsLabel(counts, t) : undefined}
       onClick={onToggle}
@@ -174,7 +174,7 @@ export function AffiliateCampaignGuidanceToggle({
           {counts.unsupported > 0 && <span className="is-unsupported">✕{counts.unsupported}</span>}
         </span>
       )}
-    </button>
+    </TkButton>
   );
 }
 

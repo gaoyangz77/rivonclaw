@@ -9,7 +9,8 @@ import {
   TkConfirmDialog,
   TkEmptyState,
   TkField,
-  TkFormStack,
+  TkFilterBar,
+  TkPagination,
   TkPanel,
   TkPanelBody,
   TkPanelFooter,
@@ -18,8 +19,8 @@ import {
   TkSelectionBar,
   TkTableFrame,
   TkText,
-  TkToolbar,
 } from "../design-system/index.js";
+import { filterBarLabels, paginationLabels, paginationSummary } from "../../lib/pattern-labels.js";
 import { AddExceptionDialog } from "./AddExceptionDialog.js";
 import type { SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
 import {
@@ -116,72 +117,72 @@ export function ExceptionShopsPanel<TValue>({
         </TkPanelBody>
       ) : (
         <>
-          <TkPanelBody>
-            <TkFormStack gap="sm">
-              <TkToolbar variant="open">
-                <TkField
-                  type="search"
-                  label={t("shopSettings.exceptions.search")}
-                  hideLabel
-                  placeholder={t("shopSettings.exceptions.search")}
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value);
-                    setRequestedPage(0);
-                  }}
-                />
-              </TkToolbar>
-              {selected.length > 0 && (
-                <TkSelectionBar
-                  label={t("shopSettings.bulk.label")}
-                  summary={t("shopSettings.bulk.selected", { count: selected.length })}
-                  actions={
-                    <>
-                      {selected.length < exceptions.length && (
-                        <TkButton
-                          size="sm"
-                          disabled={busy}
-                          onClick={() => setSelectedIds(exceptions.map((row) => row.id))}
-                        >
-                          {t("shopSettings.bulk.selectAll", { count: exceptions.length })}
-                        </TkButton>
-                      )}
-                      {descriptor.toShopServicesInput && (
-                        <TkButton
-                          size="sm"
-                          variant="primary"
-                          disabled={busy}
-                          onClick={() => {
-                            // The dialog now holds the chosen shops; the list starts clean when it closes.
-                            setSelectedIds([]);
-                            onBulkEdit(selected.map((row) => row.id));
-                          }}
-                        >
-                          {t("shopSettings.bulk.edit")}
-                        </TkButton>
-                      )}
+          <TkFilterBar
+            label={filterBarLabels(t).label}
+            search={
+              <TkField
+                type="search"
+                width="lg"
+                label={t("shopSettings.exceptions.search")}
+                hideLabel
+                placeholder={t("shopSettings.exceptions.search")}
+                value={query}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setRequestedPage(0);
+                }}
+              />
+            }
+          />
+          {selected.length > 0 && (
+            <TkPanelBody>
+              <TkSelectionBar
+                label={t("shopSettings.bulk.label")}
+                summary={t("shopSettings.bulk.selected", { count: selected.length })}
+                actions={
+                  <>
+                    {selected.length < exceptions.length && (
                       <TkButton
                         size="sm"
-                        variant="danger"
                         disabled={busy}
-                        onClick={() => setConfirmingFollow(true)}
+                        onClick={() => setSelectedIds(exceptions.map((row) => row.id))}
                       >
-                        {t("shopSettings.bulk.follow")}
+                        {t("shopSettings.bulk.selectAll", { count: exceptions.length })}
                       </TkButton>
-                      <TkButton size="sm" variant="ghost" disabled={busy} onClick={() => setSelectedIds([])}>
-                        {t("shopSettings.bulk.clear")}
+                    )}
+                    {descriptor.toShopServicesInput && (
+                      <TkButton
+                        size="sm"
+                        variant="primary"
+                        disabled={busy}
+                        onClick={() => {
+                          // The dialog now holds the chosen shops; the list starts clean when it closes.
+                          setSelectedIds([]);
+                          onBulkEdit(selected.map((row) => row.id));
+                        }}
+                      >
+                        {t("shopSettings.bulk.edit")}
                       </TkButton>
-                    </>
-                  }
-                />
-              )}
-            </TkFormStack>
-          </TkPanelBody>
+                    )}
+                    <TkButton
+                      size="sm"
+                      variant="danger"
+                      disabled={busy}
+                      onClick={() => setConfirmingFollow(true)}
+                    >
+                      {t("shopSettings.bulk.follow")}
+                    </TkButton>
+                    <TkButton size="sm" variant="ghost" disabled={busy} onClick={() => setSelectedIds([])}>
+                      {t("shopSettings.bulk.clear")}
+                    </TkButton>
+                  </>
+                }
+              />
+            </TkPanelBody>
+          )}
           {slice.total === 0 ? (
             <TkPanelBody>
-              <TkText as="p" tone="muted" role="status">
-                {t("shopSettings.exceptions.noMatch")}
-              </TkText>
+              <TkEmptyState title={t("shopSettings.exceptions.noMatch")} />
             </TkPanelBody>
           ) : (
             <TkTableFrame variant="embedded">
@@ -278,25 +279,18 @@ export function ExceptionShopsPanel<TValue>({
           )}
           {slice.total > 0 && (
             <TkPanelFooter>
-              <TkText tone="muted">
-                {t("shopSettings.exceptions.summary", {
-                  from: slice.from,
-                  to: slice.to,
+              <TkPagination
+                {...paginationLabels(t)}
+                summary={paginationSummary(t, {
+                  page: slice.page + 1,
+                  pageSize: EXCEPTION_PAGE_SIZE,
+                  shown: slice.items.length,
                   total: slice.total,
                 })}
-              </TkText>
-              <TkCluster>
-                <TkButton size="sm" disabled={slice.page === 0} onClick={() => setRequestedPage(slice.page - 1)}>
-                  {t("shopSettings.exceptions.previous")}
-                </TkButton>
-                <TkButton
-                  size="sm"
-                  disabled={slice.page >= slice.pageCount - 1}
-                  onClick={() => setRequestedPage(slice.page + 1)}
-                >
-                  {t("shopSettings.exceptions.next")}
-                </TkButton>
-              </TkCluster>
+                page={slice.page + 1}
+                pageCount={slice.pageCount}
+                onPageChange={(page) => setRequestedPage(page - 1)}
+              />
             </TkPanelFooter>
           )}
         </>

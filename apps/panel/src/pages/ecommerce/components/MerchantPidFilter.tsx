@@ -4,10 +4,16 @@ import { GQL } from "@rivonclaw/core";
 import { useTranslation } from "react-i18next";
 import { PRODUCT_KNOWLEDGE_BY_MERCHANT_PID_QUERY } from "../../../api/product-knowledge-queries.js";
 import {
+  TkAlert,
   TkButton,
+  TkCluster,
   TkField,
+  TkFormStack,
+  TkPanel,
+  TkPanelBody,
   TkPopover,
   TkPrivate,
+  TkText,
 } from "../../../components/design-system/index.js";
 import "./MerchantPidFilter.css";
 
@@ -52,8 +58,9 @@ export function MerchantPidFilter({
         </TkButton>
       )}
     >
-      <div className="merchant-pid-filter-body">
+      <TkFormStack gap="md" className="merchant-pid-filter-body">
         <form
+          className="tk-v1-form-action-row"
           onSubmit={(event) => {
             event.preventDefault();
             if (!draft.trim() || loading) return;
@@ -77,61 +84,79 @@ export function MerchantPidFilter({
           </TkButton>
         </form>
         {value ? (
-          <div className="merchant-pid-filter-selected">
-            <span>
-              <TkPrivate>{value.name}</TkPrivate> · <TkPrivate>{value.merchantPid}</TkPrivate>
-            </span>
-            <TkButton size="sm" variant="ghost" onClick={() => onChange(null)}>
-              {t("ecommerce.affiliateWorkspace.workbench.clearProducts")}
-            </TkButton>
-          </div>
+          <TkPanel variant="subtle" padding="none">
+            <TkPanelBody>
+              <TkCluster gap="sm" justify="between">
+                <span>
+                  <TkPrivate>{value.name}</TkPrivate> · <TkPrivate>{value.merchantPid}</TkPrivate>
+                </span>
+                <TkButton size="sm" variant="ghost" onClick={() => onChange(null)}>
+                  {t("ecommerce.affiliateWorkspace.workbench.clearProducts")}
+                </TkButton>
+              </TkCluster>
+            </TkPanelBody>
+          </TkPanel>
         ) : null}
         {searched && error ? (
-          <p role="alert">{t("ecommerce.affiliateWorkspace.workbench.merchantPidLoadFailed")}</p>
+          <TkAlert tone="danger">
+            {t("ecommerce.affiliateWorkspace.workbench.merchantPidLoadFailed")}
+          </TkAlert>
         ) : null}
         {searched && !loading && !error && !result ? (
-          <p role="status">{t("ecommerce.affiliateWorkspace.workbench.merchantPidNotFound")}</p>
+          <TkAlert tone="info">
+            {t("ecommerce.affiliateWorkspace.workbench.merchantPidNotFound")}
+          </TkAlert>
         ) : null}
         {searched && !loading && result ? (
-          <div className="merchant-pid-filter-result">
-            <strong>
-              <TkPrivate>{result.name}</TkPrivate>
-            </strong>
-            <span>
-              <TkPrivate>{result.merchantPid}</TkPrivate> ·{" "}
-              {t("ecommerce.affiliateWorkspace.workbench.merchantPidBindings", {
-                count: result.bindingCount,
-              })}
-            </span>
-            {result.status === GQL.ProductKnowledgeStatus.Archived ? (
-              <p role="status">{t("ecommerce.affiliateWorkspace.workbench.merchantPidArchived")}</p>
-            ) : result.bindingCount === 0 ? (
-              <p role="status">{t("ecommerce.affiliateWorkspace.workbench.merchantPidUnbound")}</p>
-            ) : null}
-            <TkButton
-              size="sm"
-              variant="secondary"
-              disabled={!selectable}
-              onClick={() => {
-                onChange({
-                  id: result.id,
-                  merchantPid: result.merchantPid,
-                  name: result.name,
-                  bindingCount: result.bindingCount,
-                });
-                setOpen(false);
-              }}
-            >
-              {t("ecommerce.affiliateWorkspace.workbench.merchantPidSelect")}
-            </TkButton>
-          </div>
+          <TkPanel variant="subtle" padding="none">
+            <TkPanelBody>
+              <TkFormStack gap="sm">
+                <strong>
+                  <TkPrivate>{result.name}</TkPrivate>
+                </strong>
+                <TkText as="p" tone="muted" size="supporting">
+                  <TkPrivate>{result.merchantPid}</TkPrivate> ·{" "}
+                  {t("ecommerce.affiliateWorkspace.workbench.merchantPidBindings", {
+                    count: result.bindingCount,
+                  })}
+                </TkText>
+                {result.status === GQL.ProductKnowledgeStatus.Archived ? (
+                  <TkAlert tone="warning">
+                    {t("ecommerce.affiliateWorkspace.workbench.merchantPidArchived")}
+                  </TkAlert>
+                ) : result.bindingCount === 0 ? (
+                  <TkAlert tone="warning">
+                    {t("ecommerce.affiliateWorkspace.workbench.merchantPidUnbound")}
+                  </TkAlert>
+                ) : null}
+                <div>
+                  <TkButton
+                    size="sm"
+                    variant="secondary"
+                    disabled={!selectable}
+                    onClick={() => {
+                      onChange({
+                        id: result.id,
+                        merchantPid: result.merchantPid,
+                        name: result.name,
+                        bindingCount: result.bindingCount,
+                      });
+                      setOpen(false);
+                    }}
+                  >
+                    {t("ecommerce.affiliateWorkspace.workbench.merchantPidSelect")}
+                  </TkButton>
+                </div>
+              </TkFormStack>
+            </TkPanelBody>
+          </TkPanel>
         ) : null}
         {shopScoped ? (
-          <p className="merchant-pid-filter-scope">
+          <TkText as="p" tone="muted" size="supporting">
             {t("ecommerce.affiliateWorkspace.workbench.merchantPidShopScope")}
-          </p>
+          </TkText>
         ) : null}
-      </div>
+      </TkFormStack>
     </TkPopover>
   );
 }

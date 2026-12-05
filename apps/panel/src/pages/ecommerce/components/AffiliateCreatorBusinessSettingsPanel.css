@@ -1,18 +1,4 @@
-/* The hours field belongs to the deadline-release switch above it; its width is the field's own `sm`. */
-.affiliate-creator-business-hours {
-  margin-block: var(--tk-v1-space-2) var(--tk-v1-space-4);
-}
-
-/* ADR-119 window: a number field (`sm`) whose hint explains the rule. */
-.affiliate-creator-business-bd-campaign-days {
-  margin-block: var(--tk-v1-space-4) 0;
-}
-
-/* Assignment scenarios: a checkbox column with a muted hint under each label. */
-.affiliate-creator-business-triggers {
-  margin-top: var(--tk-v1-space-4);
-}
-
+/* Assignment scenarios: a checkbox column with a muted hint under each label (TkCheckbox has no hint line yet). */
 .affiliate-creator-business-trigger {
   display: flex;
   align-items: flex-start;
@@ -39,17 +25,7 @@
   line-height: 1.4;
 }
 
-/* ADR-120 default Campaign name: field, variable chips, then a live preview. */
-.affiliate-creator-business-name {
-  margin-top: var(--tk-v1-space-4);
-}
-
-.affiliate-creator-business-name-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--tk-v1-space-2);
-}
-
+/* ADR-120 default Campaign name: the live preview under the variable chips. */
 .affiliate-creator-business-name-preview {
   display: flex;
   flex-direction: column;
@@ -66,9 +42,4 @@
 
 .affiliate-creator-business-name-preview small {
   font-size: 13px;
-}
-
-/* ADR-124 outreach limits: number fields (`sm`) under the group's title. */
-.affiliate-creator-business-limits {
-  margin-top: var(--tk-v1-space-4);
 }

@@ -225,9 +225,9 @@ describe("Sample card review result", () => {
     const [reviewer, reason] = lines();
     expect(reviewer).toMatch(/^审核人：孙浩鹏.+/);
     expect(reason).toBe("拒绝理由：不匹配");
-    // The block sits in the card's fact grid, so it shares the other facts' inset.
+    // The block follows the card's fact list directly in the card, so it shares the card's inset.
     expect(document.querySelector(".affiliate-sample-review-result")?.parentElement?.className)
-      .toContain("affiliate-collaboration-sample-grid");
+      .toContain("affiliate-collaboration-sample-card");
   });
 
   it("gives a review the shop's rules made one general reason instead of the code sent to TikTok", () => {
@@ -275,7 +275,7 @@ describe("Sample card order facts", () => {
     render(card("123", { status: "IN_TRANSIT", trackingSyncedAt: "2026-10-20T00:00:00Z",
       latestTrackingEventAt: "2026-10-19T00:00:00Z", latestTrackingEventDescription: "Out for delivery" }));
     const shipment = screen.getByRole("region", { name: "物流状态" });
-    expect(shipment.parentElement?.classList.contains("affiliate-collaboration-sample-grid")).toBe(true);
+    expect(shipment.parentElement?.classList.contains("affiliate-collaboration-sample-card")).toBe(true);
     expect(shipment.querySelectorAll(".affiliate-sample-shipment-summary > .affiliate-entity-fact")).toHaveLength(3);
     expect(screen.getByRole("button", { name: "查看详情" }).classList.contains("tk-v1-button-secondary")).toBe(true);
     expect(screen.getByText("运输中")).toBeTruthy();
@@ -331,7 +331,7 @@ describe("public Creator claim visibility", () => {
     expect(document.querySelector(".affiliate-workbench-sample-review-card")).not.toBeNull();
     const banner = screen.getByText(i18n.t("ecommerce.affiliateWorkspace.workbench.otherBdReadOnly")).closest(".affiliate-relationship-readonly-banner")!;
     expect(banner).not.toBeNull();
-    expect(banner.previousElementSibling?.classList.contains("modal-header")).toBe(true);
+    expect(banner.previousElementSibling?.classList.contains("tk-v1-modal-header")).toBe(true);
     expect(banner.nextElementSibling?.classList.contains("affiliate-relationship-workspace-body")).toBe(true);
     expect(banner.closest(".affiliate-collaboration-tab-panel")).toBeNull();
     expect(screen.queryByRole("button", { name: "同意" })).toBeNull();
@@ -487,16 +487,17 @@ describe("Creator Detail scope integration", () => {
       state.calls.filter((c) => c.operation === "AffiliateRelationshipTimeline").at(-1)?.input
         .shopIds,
     ).toEqual(["1"]);
-    const facts = document.querySelector(".affiliate-relationship-work-side-facts")!;
+    // The side card's "current decision" facts list is the one that counts the work items.
+    const facts = [
+      ...document.querySelectorAll(".affiliate-relationship-work-side-card .tk-v1-kv"),
+    ].find((list) => list.textContent?.includes("样品申请"))!;
     expect(facts.textContent).toContain("样品申请2");
     expect(facts.textContent).toContain("平台合作3");
     expect(document.querySelectorAll(".affiliate-relationship-shop-state")).toHaveLength(1);
-    expect(
-      document.querySelector(".affiliate-relationship-header-progress")?.textContent,
-    ).toContain("已收样");
-    expect(
-      document.querySelector(".affiliate-relationship-header-progress")?.getAttribute("title"),
-    ).toBe("当前店铺 · 合作进度");
+    // The collaboration progress is the first badge in the detail header's meta row.
+    const progress = document.querySelector(".tk-v1-modal-header-meta > [title] > .tk-v1-badge");
+    expect(progress?.textContent).toContain("已收样");
+    expect(progress?.parentElement?.getAttribute("title")).toBe("当前店铺 · 合作进度");
     openTab("达人资料");
     expect(
       screen.getByText(i18n.t("ecommerce.affiliateWorkspace.creatorScope.profileHint")),

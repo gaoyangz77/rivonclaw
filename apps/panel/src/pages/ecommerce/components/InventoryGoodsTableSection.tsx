@@ -1,28 +1,39 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import type { InventoryGood } from "@rivonclaw/core/models";
-import { RefreshIcon } from "../../../components/icons.js";
 import { ImageAssetPreview } from "../../../components/images/ImageAssetPreview.js";
 import { ProductTableCell } from "../../../components/ecommerce/ProductTableCell.js";
 import { TkConfirmDialog as ConfirmDialog } from "../../../components/design-system/index.js";
 import {
+  TkAlert,
+  TkBadge,
   TkButton,
+  TkCheckbox,
+  TkCluster,
   TkEmptyState,
   TkField,
-  TkIconButton,
+  TkFilterBar,
   TkLoadingState,
+  TkPagination,
   TkPanel,
   TkPanelBody,
+  TkPanelFooter,
   TkPanelHeader,
+  TkPopover,
   TkTableFrame,
-  TkToolbar,
+  TkText,
   usePrivacyMode,
 } from "../../../components/design-system/index.js";
+import {
+  filterBarLabels,
+  paginationJumpLabels,
+  paginationLabels,
+  paginationSummary,
+} from "../../../lib/pattern-labels.js";
 import { MASKED_NAME_PLACEHOLDER } from "../../../lib/privacy-placeholder.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { inventoryGoodImageUrl } from "../../../store/models/InventoryGoodModel.js";
-import { useDismissibleDetails } from "../../../hooks/useDismissibleDetails.js";
 
 function imageUrl(good: InventoryGood) {
   return inventoryGoodImageUrl(good.imageUri);
@@ -55,14 +66,14 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
   const filteredCount = inventory.inventoryGoodsFilteredCount;
   const [deleteOneId, setDeleteOneId] = useState<string | null>(null);
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
-  const [pageInput, setPageInput] = useState(String(inventory.inventoryGoodsPage));
-  const columnSelectorRef = useDismissibleDetails();
+  const filterLabels = filterBarLabels(t);
   const deleteOne = deleteOneId ? goods.find((good) => good.id === deleteOneId) : null;
   // `ConfirmDialog` takes a plain `string` message, so the SKU cannot carry the
   // masking marker; substituting it keeps the question itself readable.
   const deleteOneSku = privacyMode ? MASKED_NAME_PLACEHOLDER : (deleteOne?.sku ?? "");
-  const allSelected =
-    goods.length > 0 && goods.every((good) => inventory.isInventoryGoodSelected(good.id));
+  const selectedOnPage = goods.filter((good) => inventory.isInventoryGoodSelected(good.id)).length;
+  const allSelected = goods.length > 0 && selectedOnPage === goods.length;
+  const someSelected = selectedOnPage > 0;
   const hasInventoryGoodsFilters = inventory.inventoryGoodsSearch.trim() !== "";
   const columnOptions = [
     { key: "good", label: t("ecommerce.inventory.inventoryGoodColumn") },
@@ -73,34 +84,19 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
   ];
   const showColumn = (column: string) => inventory.isInventoryGoodsColumnVisible(column);
 
-  useEffect(() => {
-    setPageInput(String(inventory.inventoryGoodsPage));
-  }, [inventory.inventoryGoodsPage, pageCount]);
-
   return (
     <>
-      <TkPanel
-        padding="none"
-        className="ecommerce-inventory-section"
-        data-tutorial-id="inventory-goods"
-      >
+      <TkPanel padding="none" clip data-tutorial-id="inventory-goods">
         <TkPanelHeader
-          title={t("ecommerce.inventory.inventoryGoods")}
+          title={
+            <>
+              {t("ecommerce.inventory.inventoryGoods")}{" "}
+              <TkText tone="muted">{filteredCount}</TkText>
+            </>
+          }
           description={t("ecommerce.inventory.inventoryGoodsSubtitle")}
           actions={
-            <div
-              className="inventory-goods-header-actions"
-              data-tutorial-id="inventory-goods-actions"
-            >
-              <TkIconButton
-                variant="ghost"
-                size="sm"
-                label={t("ecommerce.inventory.refreshInventoryGoods")}
-                onClick={() => inventory.fetchInventoryGoods().catch(() => {})}
-                loading={inventory.inventoryGoodsLoading}
-              >
-                <RefreshIcon />
-              </TkIconButton>
+            <TkCluster data-tutorial-id="inventory-goods-actions">
               {inventory.selectedInventoryGoodIds.length > 0 && (
                 <TkButton
                   variant="danger"
@@ -113,6 +109,26 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                   })}
                 </TkButton>
               )}
+              <TkPopover
+                label={t("ecommerce.inventory.columns")}
+                placement="bottom-end"
+                trigger={(props) => (
+                  <TkButton {...props} variant="secondary" size="sm">
+                    {t("ecommerce.inventory.columns")}
+                  </TkButton>
+                )}
+              >
+                <div className="tk-v1-popover-body">
+                  {columnOptions.map((column) => (
+                    <TkCheckbox
+                      key={column.key}
+                      label={column.label}
+                      checked={showColumn(column.key)}
+                      onChange={() => inventory.toggleInventoryGoodsColumn(column.key)}
+                    />
+                  ))}
+                </div>
+              </TkPopover>
               <TkButton
                 variant="primary"
                 size="sm"
@@ -120,67 +136,49 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
               >
                 {t("ecommerce.inventory.addInventoryGood")}
               </TkButton>
-            </div>
+            </TkCluster>
           }
         />
 
-        <TkPanelBody className="inventory-goods-body">
-          <form
-            data-tutorial-id="inventory-goods-filters"
-            onSubmit={(e) => {
-              e.preventDefault();
-              inventory.applyInventoryGoodsFilters().catch(() => {});
-            }}
-          >
-            <TkToolbar variant="framed" className="inventory-goods-filter-bar">
+        <TkFilterBar
+          label={filterLabels.label}
+          data-tutorial-id="inventory-goods-filters"
+          search={
             <TkField
-              className="inventory-goods-search"
+              type="search"
               width="lg"
               label={t("ecommerce.inventory.searchInventoryGoods")}
+              hideLabel
               value={inventory.inventoryGoodsSearch}
               onChange={(e) => inventory.setInventoryGoodsSearch(e.target.value)}
               placeholder={t("ecommerce.inventory.searchInventoryGoodsPlaceholder")}
               disabled={inventory.inventoryGoodsLoading}
             />
-            <div className="inventory-goods-filter-actions">
-              <TkButton type="submit" disabled={inventory.inventoryGoodsLoading}>
-                {t("ecommerce.inventory.applyInventoryGoodsFilters")}
-              </TkButton>
-              <TkButton
-                variant="ghost"
-                onClick={() => inventory.resetInventoryGoodsFilters().catch(() => {})}
-                disabled={inventory.inventoryGoodsLoading}
-              >
-                {t("ecommerce.inventory.resetInventoryGoodsFilters")}
-              </TkButton>
-              <details ref={columnSelectorRef} className="inventory-goods-column-selector">
-                <summary className="btn btn-secondary">
-                  {t("ecommerce.inventory.columns")}
-                </summary>
-                <div className="inventory-goods-column-menu">
-                  {columnOptions.map((column) => (
-                    <label className="checkbox-row" key={column.key}>
-                      <input
-                        type="checkbox"
-                        checked={showColumn(column.key)}
-                        onChange={() => inventory.toggleInventoryGoodsColumn(column.key)}
-                      />
-                      <span>{column.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </details>
-            </div>
-            </TkToolbar>
-          </form>
+          }
+          reset={{
+            label: filterLabels.reset,
+            onClick: () => inventory.resetInventoryGoodsFilters().catch(() => {}),
+            disabled: inventory.inventoryGoodsLoading || !hasInventoryGoodsFilters,
+          }}
+          refresh={{
+            label: filterLabels.refresh,
+            onClick: () => inventory.fetchInventoryGoods().catch(() => {}),
+            loading: inventory.inventoryGoodsLoading,
+          }}
+        />
 
-          {inventory.inventoryGoodsError && (
-            <div className="form-hint form-hint-error">{inventory.inventoryGoodsError}</div>
-          )}
+        {inventory.inventoryGoodsError && (
+          <TkPanelBody>
+            <TkAlert tone="danger">{inventory.inventoryGoodsError}</TkAlert>
+          </TkPanelBody>
+        )}
 
-          {inventory.inventoryGoodsLoading && goods.length === 0 ? (
+        {inventory.inventoryGoodsLoading && goods.length === 0 ? (
+          <TkPanelBody>
             <TkLoadingState size="inline" label={t("common.loading")} />
-          ) : goods.length === 0 ? (
+          </TkPanelBody>
+        ) : goods.length === 0 ? (
+          <TkPanelBody>
             <TkEmptyState
               title={t(
                 hasInventoryGoodsFilters
@@ -188,224 +186,185 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                   : "ecommerce.inventory.noInventoryGoods",
               )}
             />
-          ) : (
-            <TkTableFrame className="table-scroll-wrap inventory-goods-table-wrap">
-              <table
-                className="shop-table inventory-goods-table"
-                data-tutorial-id="inventory-goods-table"
-              >
-                <thead>
-                  <tr>
-                    <th className="tk-v1-table-cell-shrink inventory-goods-select-cell">
-                      <input
-                        type="checkbox"
-                        checked={allSelected}
-                        onChange={(e) =>
-                          inventory.setAllInventoryGoodsSelected(
-                            goods.map((good) => good.id),
-                            e.target.checked,
-                          )
-                        }
-                        aria-label={t("ecommerce.inventory.selectAllInventoryGoods")}
-                      />
+          </TkPanelBody>
+        ) : (
+          <TkTableFrame variant="embedded">
+            <table data-tutorial-id="inventory-goods-table">
+              <thead>
+                <tr>
+                  <th className="tk-v1-table-cell-shrink">
+                    <TkCheckbox
+                      hideLabel
+                      label={t("ecommerce.inventory.selectAllInventoryGoods")}
+                      checked={allSelected}
+                      indeterminate={someSelected}
+                      onChange={(checked) =>
+                        inventory.setAllInventoryGoodsSelected(
+                          goods.map((good) => good.id),
+                          checked,
+                        )
+                      }
+                    />
+                  </th>
+                  {showColumn("good") && <th>{t("ecommerce.inventory.inventoryGoodColumn")}</th>}
+                  {showColumn("barcodeGtin") && <th>{t("ecommerce.inventory.barcodeGtin")}</th>}
+                  {showColumn("measurements") && <th>{t("ecommerce.inventory.measurements")}</th>}
+                  {showColumn("declaredValue") && (
+                    <th className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric">
+                      {t("ecommerce.inventory.declaredValueShort")}
                     </th>
-                    {showColumn("good") && (
-                      <th className="inventory-goods-good-cell">
-                        {t("ecommerce.inventory.inventoryGoodColumn")}
-                      </th>
-                    )}
-                    {showColumn("barcodeGtin") && (
-                      <th className="inventory-goods-barcode-cell">
-                        {t("ecommerce.inventory.barcodeGtin")}
-                      </th>
-                    )}
-                    {showColumn("measurements") && (
-                      <th className="inventory-goods-measurements-cell">
-                        {t("ecommerce.inventory.measurements")}
-                      </th>
-                    )}
-                    {showColumn("declaredValue") && (
-                      <th className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric inventory-goods-value-cell">
-                        {t("ecommerce.inventory.declaredValueShort")}
-                      </th>
-                    )}
-                    {showColumn("flags") && (
-                      <th className="inventory-goods-flags-cell">
-                        {t("ecommerce.inventory.flags")}
-                      </th>
-                    )}
-                    <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">{t("ecommerce.table.headers.actions")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {goods.map((good) => {
-                    // Withholding the source makes ImageAssetPreview render its
-                    // existing empty branch: no <img>, so nothing is fetched or
-                    // painted. CSS alone cannot un-render a plain <img>.
-                    const src = privacyMode ? null : imageUrl(good);
-                    return (
-                      <tr key={good.id}>
-                        <td className="tk-v1-table-cell-shrink inventory-goods-select-cell">
-                          <input
-                            type="checkbox"
-                            checked={inventory.isInventoryGoodSelected(good.id)}
-                            onChange={() => inventory.toggleInventoryGoodSelected(good.id)}
-                            aria-label={t("ecommerce.inventory.selectInventoryGood", {
-                              sku: good.sku,
-                            })}
+                  )}
+                  {showColumn("flags") && (
+                    <th className="tk-v1-table-cell-shrink">{t("ecommerce.inventory.flags")}</th>
+                  )}
+                  <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
+                    {t("ecommerce.table.headers.actions")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {goods.map((good) => {
+                  // Withholding the source makes ImageAssetPreview render its
+                  // existing empty branch: no <img>, so nothing is fetched or
+                  // painted. CSS alone cannot un-render a plain <img>.
+                  const src = privacyMode ? null : imageUrl(good);
+                  const goodId = good.id;
+                  const deleting = inventory.isInventoryGoodDeleting(goodId);
+                  return (
+                    <tr key={goodId}>
+                      <td className="tk-v1-table-cell-shrink">
+                        <TkCheckbox
+                          hideLabel
+                          label={t("ecommerce.inventory.selectInventoryGood", { sku: good.sku })}
+                          checked={inventory.isInventoryGoodSelected(goodId)}
+                          onChange={() => inventory.toggleInventoryGoodSelected(goodId)}
+                        />
+                      </td>
+                      {showColumn("good") && (
+                        <td>
+                          <ProductTableCell
+                            title={good.name}
+                            image={
+                              <ImageAssetPreview
+                                src={src}
+                                alt={privacyMode ? "" : good.name}
+                                className="inventory-good-thumb"
+                                emptyLabel={t("ecommerce.inventory.noImage")}
+                                failedLabel={t("ecommerce.inventory.imageLoadFailed")}
+                                labelMode="hidden"
+                              />
+                            }
+                            skus={[good.sku]}
+                            skuLabel={t("ecommerce.inventory.sku")}
                           />
                         </td>
-                        {showColumn("good") && (
-                          <td className="inventory-goods-good-cell">
-                            <ProductTableCell
-                              title={good.name}
-                              image={
-                                <ImageAssetPreview
-                                  src={src}
-                                  alt={privacyMode ? "" : good.name}
-                                  className="inventory-good-thumb"
-                                  emptyLabel={t("ecommerce.inventory.noImage")}
-                                  failedLabel={t("ecommerce.inventory.imageLoadFailed")}
-                                  labelMode="hidden"
-                                />
-                              }
-                              skus={[good.sku]}
-                              skuLabel={t("ecommerce.inventory.sku")}
-                            />
-                          </td>
-                        )}
-                        {showColumn("barcodeGtin") && (
-                          <td className="inventory-goods-barcode-cell">
-                            <div className="inventory-good-identifiers">
-                              <span title={good.barcode ?? undefined}>
-                                {good.barcode || "\u2014"}
-                              </span>
-                              {good.gtin && <span title={good.gtin}>GTIN {good.gtin}</span>}
-                              {good.hsCode && <span title={good.hsCode}>HS {good.hsCode}</span>}
-                            </div>
-                          </td>
-                        )}
-                        {showColumn("measurements") && (
-                          <td className="inventory-goods-measurements-cell">
-                            <div>
-                              {good.weightValue == null
-                                ? "\u2014"
-                                : `${good.weightValue} ${good.weightUnit ?? ""}`}
-                            </div>
-                            <div className="td-meta">{formatDimensions(good)}</div>
-                          </td>
-                        )}
-                        {showColumn("declaredValue") && (
-                          <td className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric inventory-goods-value-cell">{formatMoney(good)}</td>
-                        )}
-                        {showColumn("flags") && (
-                          <td className="inventory-goods-flags-cell">
-                            <div className="inventory-good-flag-list">
+                      )}
+                      {showColumn("barcodeGtin") && (
+                        <td>
+                          <div className="tk-v1-table-truncate" title={good.barcode ?? undefined}>
+                            {good.barcode || "\u2014"}
+                          </div>
+                          {good.gtin && (
+                            <TkText
+                              as="div"
+                              tone="muted"
+                              size="supporting"
+                              className="tk-v1-table-truncate"
+                              title={good.gtin}
+                            >
+                              GTIN {good.gtin}
+                            </TkText>
+                          )}
+                          {good.hsCode && (
+                            <TkText
+                              as="div"
+                              tone="muted"
+                              size="supporting"
+                              className="tk-v1-table-truncate"
+                              title={good.hsCode}
+                            >
+                              HS {good.hsCode}
+                            </TkText>
+                          )}
+                        </td>
+                      )}
+                      {showColumn("measurements") && (
+                        <td>
+                          <div>
+                            {good.weightValue == null
+                              ? "\u2014"
+                              : `${good.weightValue} ${good.weightUnit ?? ""}`}
+                          </div>
+                          <TkText as="div" tone="muted" size="supporting">
+                            {formatDimensions(good)}
+                          </TkText>
+                        </td>
+                      )}
+                      {showColumn("declaredValue") && (
+                        <td className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric">
+                          {formatMoney(good)}
+                        </td>
+                      )}
+                      {showColumn("flags") && (
+                        <td className="tk-v1-table-cell-shrink">
+                          {good.isBattery || good.isHazmat ? (
+                            <TkCluster gap="sm">
                               {good.isBattery && (
-                                <span className="inventory-chip inventory-chip-blue">
-                                  {t("ecommerce.inventory.isBattery")}
-                                </span>
+                                <TkBadge tone="info">{t("ecommerce.inventory.isBattery")}</TkBadge>
                               )}
                               {good.isHazmat && (
-                                <span className="inventory-chip inventory-chip-warning">
-                                  {t("ecommerce.inventory.isHazmat")}
-                                </span>
+                                <TkBadge tone="warning">{t("ecommerce.inventory.isHazmat")}</TkBadge>
                               )}
-                              {!good.isBattery && !good.isHazmat && (
-                                <span className="td-meta">{"\u2014"}</span>
-                              )}
-                            </div>
-                          </td>
-                        )}
-                        <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
-                          <div className="td-actions shop-table-actions">
-                            <TkButton
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => inventory.openEditInventoryGoodModal(good)}
-                              disabled={inventory.isInventoryGoodDeleting(good.id)}
-                            >
-                              {t("common.edit")}
-                            </TkButton>
-                            <TkButton
-                              variant="danger"
-                              size="sm"
-                              onClick={() => setDeleteOneId(good.id)}
-                              disabled={inventory.isInventoryGoodDeleting(good.id)}
-                            >
-                              {inventory.isInventoryGoodDeleting(good.id)
-                                ? t("common.loading")
-                                : t("common.delete")}
-                            </TkButton>
-                          </div>
+                            </TkCluster>
+                          ) : (
+                            <TkText tone="muted">{"\u2014"}</TkText>
+                          )}
                         </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </TkTableFrame>
-          )}
+                      )}
+                      <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
+                        <div className="td-actions">
+                          <TkButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => inventory.openEditInventoryGoodModal(good)}
+                            disabled={deleting}
+                          >
+                            {t("common.edit")}
+                          </TkButton>
+                          <TkButton
+                            variant="danger"
+                            size="sm"
+                            onClick={() => setDeleteOneId(goodId)}
+                            disabled={deleting}
+                          >
+                            {deleting ? t("common.loading") : t("common.delete")}
+                          </TkButton>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </TkTableFrame>
+        )}
 
-          <div className="inventory-goods-pagination" data-tutorial-id="inventory-pagination">
-            <div className="inventory-goods-pagination-summary">
-              {t("ecommerce.inventory.inventoryGoodsPageSummary", {
-                page: inventory.inventoryGoodsPage,
-                pages: pageCount,
-                count: filteredCount,
-              })}
-            </div>
-            <TkButton
-              variant="secondary"
-              size="sm"
-              type="button"
-              onClick={() => inventory.previousInventoryGoodsPage().catch(() => {})}
-              disabled={inventory.inventoryGoodsLoading || inventory.inventoryGoodsPage <= 1}
-            >
-              {t("ecommerce.inventory.previousInventoryGoodsPage")}
-            </TkButton>
-            <span className="inventory-goods-page-label">
-              {t("ecommerce.inventory.inventoryGoodsPage", { page: inventory.inventoryGoodsPage })}
-            </span>
-            <form
-              className="inventory-goods-page-jump"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const nextPage = Number(pageInput);
-                if (Number.isFinite(nextPage)) {
-                  inventory.goToInventoryGoodsPage(nextPage).catch(() => {});
-                }
-              }}
-            >
-              <span>{t("ecommerce.inventory.inventoryGoodsGoToPage")}</span>
-              <input
-                type="number"
-                min={1}
-                max={pageCount}
-                value={pageInput}
-                onChange={(e) => setPageInput(e.target.value)}
-                disabled={inventory.inventoryGoodsLoading}
-              />
-              <TkButton
-                variant="secondary"
-                size="sm"
-                type="submit"
-                disabled={inventory.inventoryGoodsLoading}
-              >
-                {t("ecommerce.inventory.inventoryGoodsGo")}
-              </TkButton>
-            </form>
-            <TkButton
-              variant="secondary"
-              size="sm"
-              type="button"
-              onClick={() => inventory.nextInventoryGoodsPage().catch(() => {})}
-              disabled={inventory.inventoryGoodsLoading || !inventory.inventoryGoodsHasNextPage}
-            >
-              {t("ecommerce.inventory.nextInventoryGoodsPage")}
-            </TkButton>
-          </div>
-        </TkPanelBody>
+        <TkPanelFooter data-tutorial-id="inventory-pagination">
+          <TkPagination
+            {...paginationLabels(t)}
+            summary={paginationSummary(t, {
+              page: inventory.inventoryGoodsPage,
+              pageSize: inventory.inventoryGoodsPageSize,
+              shown: goods.length,
+              total: filteredCount,
+            })}
+            page={inventory.inventoryGoodsPage}
+            pageCount={pageCount}
+            loading={inventory.inventoryGoodsLoading}
+            onPageChange={(page) => inventory.goToInventoryGoodsPage(page).catch(() => {})}
+            jump={paginationJumpLabels(t)}
+          />
+        </TkPanelFooter>
       </TkPanel>
 
       <ConfirmDialog

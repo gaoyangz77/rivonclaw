@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { TkPrivate } from "../design-system/index.js";
 
 const DROPDOWN_MAX_HEIGHT = 280;
@@ -234,7 +235,13 @@ export function Select({
             {selected.badge}
           </span>
         ) : null}
-        <span className="custom-select-chevron">{open ? "\u25B2" : "\u25BC"}</span>
+        <span className="custom-select-chevron" aria-hidden="true">
+          {open ? (
+            <ChevronUp size={15} strokeWidth={1.75} />
+          ) : (
+            <ChevronDown size={15} strokeWidth={1.75} />
+          )}
+        </span>
       </button>
       {open &&
         createPortal(

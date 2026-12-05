@@ -1,11 +1,16 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import {
+  TkAlert,
   TkBadge,
   TkButton,
+  TkCluster,
+  TkKeyValueList,
   TkLoadingState,
   TkPrivate,
+  TkSection,
+  TkText,
 } from "../../../../components/design-system/index.js";
 import { ModuleIcon } from "../../../../components/icons.js";
 import { RemoteMediaImage } from "../../../../components/images/RemoteMediaImage.js";
@@ -18,15 +23,6 @@ import {
 } from "../../customer-service-order-utils.js";
 import { AfterSaleCopyValue } from "./AfterSaleCopyValue.js";
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="after-sale-fact">
-      <dt>{label}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
-
 /** Carrier events, newest first; collapsed to the latest one. */
 const AfterSaleTrackingEvents = observer(function AfterSaleTrackingEvents() {
   const { t } = useTranslation();
@@ -37,13 +33,23 @@ const AfterSaleTrackingEvents = observer(function AfterSaleTrackingEvents() {
     return <TkLoadingState size="inline" label={t(`${prefix}.trackingLoading`)} />;
   }
   if (detail.trackingStatus === "error") {
-    return <p className="after-sale-muted">{t(`${prefix}.trackingFailed`)}</p>;
+    return (
+      <TkText as="p" tone="muted">
+        {t(`${prefix}.trackingFailed`)}
+      </TkText>
+    );
   }
   if (detail.trackingStatus !== "loaded") return null;
   const events = [...(detail.tracking?.events ?? [])]
     .filter((event) => event.description)
     .sort((a, b) => (b.updateTimeMillis ?? 0) - (a.updateTimeMillis ?? 0));
-  if (events.length === 0) return <p className="after-sale-muted">{t(`${prefix}.noEvents`)}</p>;
+  if (events.length === 0) {
+    return (
+      <TkText as="p" tone="muted">
+        {t(`${prefix}.noEvents`)}
+      </TkText>
+    );
+  }
   const shown = expanded ? events : events.slice(0, 1);
   return (
     <div className="after-sale-tracking">
@@ -83,34 +89,38 @@ export const AfterSaleOrderSection = observer(function AfterSaleOrderSection() {
   if (detail.orderStatus === "idle") return null;
   if (detail.orderStatus === "loading") {
     return (
-      <section className="after-sale-order">
-        <h3>{t(`${prefix}.title`)}</h3>
+      <TkSection title={t(`${prefix}.title`)}>
         <TkLoadingState size="inline" label={t(`${prefix}.loading`)} />
-      </section>
+      </TkSection>
     );
   }
   if (detail.orderStatus === "error") {
     return (
-      <section className="after-sale-order">
-        <h3>{t(`${prefix}.title`)}</h3>
-        <p className="after-sale-muted">{t(`${prefix}.failed`)}</p>
-        <TkButton
-          variant="secondary"
-          size="sm"
-          onClick={() => afterSale.retryOrder().catch(() => {})}
-        >
-          {t(`${prefix}.retry`)}
-        </TkButton>
-      </section>
+      <TkSection title={t(`${prefix}.title`)}>
+        <TkAlert
+          tone="danger"
+          title={t(`${prefix}.failed`)}
+          actions={
+            <TkButton
+              variant="secondary"
+              size="sm"
+              onClick={() => afterSale.retryOrder().catch(() => {})}
+            >
+              {t(`${prefix}.retry`)}
+            </TkButton>
+          }
+        />
+      </TkSection>
     );
   }
   const order = detail.order;
   if (!order) {
     return (
-      <section className="after-sale-order">
-        <h3>{t(`${prefix}.title`)}</h3>
-        <p className="after-sale-muted">{t(`${prefix}.unavailable`)}</p>
-      </section>
+      <TkSection title={t(`${prefix}.title`)}>
+        <TkText as="p" tone="muted">
+          {t(`${prefix}.unavailable`)}
+        </TkText>
+      </TkSection>
     );
   }
 
@@ -120,56 +130,97 @@ export const AfterSaleOrderSection = observer(function AfterSaleOrderSection() {
   const items = order.lineItems ?? [];
 
   return (
-    <section className="after-sale-order">
-      <h3>{t(`${prefix}.title`)}</h3>
-      <div className="after-sale-order-head">
-        <TkBadge tone="info">
-          {platformValueLabel(t, "orderStatus", order.status) || t(`${prefix}.unknownStatus`)}
-        </TkBadge>
-        <strong className="after-sale-order-total">
-          {formatOrderMoney(order.totalAmount, order.currency, i18n.language)}
-        </strong>
-      </div>
-      <dl className="after-sale-facts">
-        <Fact label={t(`${prefix}.orderedAt`)}>{formatCompactDateTime(order.createTime)}</Fact>
-        <Fact label={t(`${prefix}.paidAt`)}>{formatCompactDateTime(order.paidTime)}</Fact>
-        <Fact label={t(`${prefix}.deliveredAt`)}>{formatCompactDateTime(order.deliveryTime)}</Fact>
-        <Fact label={t(`${prefix}.paymentMethod`)}>{order.paymentMethodName || "-"}</Fact>
-      </dl>
+    <>
+      <TkSection
+        title={t(`${prefix}.title`)}
+        action={
+          <TkCluster>
+            <TkBadge tone="info">
+              {platformValueLabel(t, "orderStatus", order.status) || t(`${prefix}.unknownStatus`)}
+            </TkBadge>
+            <strong>{formatOrderMoney(order.totalAmount, order.currency, i18n.language)}</strong>
+          </TkCluster>
+        }
+      >
+        <TkKeyValueList
+          labelWidth="sm"
+          items={[
+            {
+              id: "ordered",
+              label: t(`${prefix}.orderedAt`),
+              value: formatCompactDateTime(order.createTime),
+            },
+            {
+              id: "paid",
+              label: t(`${prefix}.paidAt`),
+              value: formatCompactDateTime(order.paidTime),
+            },
+            {
+              id: "delivered",
+              label: t(`${prefix}.deliveredAt`),
+              value: formatCompactDateTime(order.deliveryTime),
+            },
+            {
+              id: "payment",
+              label: t(`${prefix}.paymentMethod`),
+              value: order.paymentMethodName || "-",
+            },
+          ]}
+        />
+      </TkSection>
 
-      <h4>{t(`${prefix}.shipping`)}</h4>
-      <dl className="after-sale-facts after-sale-facts-stacked">
-        <Fact label={t(`${prefix}.carrier`)}>{carrier || "-"}</Fact>
-        <Fact label={t(`${prefix}.trackingNumber`)}>
-          {trackingNumber ? (
-            <AfterSaleCopyValue value={trackingNumber} label={t(`${prefix}.copyTrackingNumber`)} />
-          ) : (
-            "-"
-          )}
-        </Fact>
-      </dl>
-      <AfterSaleTrackingEvents />
+      <TkSection title={t(`${prefix}.shipping`)}>
+        <TkKeyValueList
+          labelWidth="sm"
+          items={[
+            { id: "carrier", label: t(`${prefix}.carrier`), value: carrier || "-" },
+            {
+              id: "tracking",
+              label: t(`${prefix}.trackingNumber`),
+              value: trackingNumber ? (
+                <AfterSaleCopyValue
+                  value={trackingNumber}
+                  label={t(`${prefix}.copyTrackingNumber`)}
+                />
+              ) : (
+                "-"
+              ),
+            },
+          ]}
+        />
+        <AfterSaleTrackingEvents />
+      </TkSection>
 
       {recipient ? (
-        <>
-          <h4>{t(`${prefix}.recipient`)}</h4>
-          <dl className="after-sale-facts after-sale-facts-stacked">
-            <Fact label={t(`${prefix}.recipientName`)}>
-              <TkPrivate sensitive>{recipient.name || "-"}</TkPrivate>
-            </Fact>
-            <Fact label={t(`${prefix}.phone`)}>
-              <TkPrivate sensitive>{recipient.phone || "-"}</TkPrivate>
-            </Fact>
-            <Fact label={t(`${prefix}.address`)}>
-              <TkPrivate sensitive>{recipient.fullAddress || "-"}</TkPrivate>
-            </Fact>
-          </dl>
-        </>
+        <TkSection title={t(`${prefix}.recipient`)}>
+          <TkKeyValueList
+            labelWidth="sm"
+            items={[
+              {
+                id: "name",
+                label: t(`${prefix}.recipientName`),
+                value: recipient.name || "-",
+                sensitive: true,
+              },
+              {
+                id: "phone",
+                label: t(`${prefix}.phone`),
+                value: recipient.phone || "-",
+                sensitive: true,
+              },
+              {
+                id: "address",
+                label: t(`${prefix}.address`),
+                value: recipient.fullAddress || "-",
+                sensitive: true,
+              },
+            ]}
+          />
+        </TkSection>
       ) : null}
 
       {items.length > 0 ? (
-        <>
-          <h4>{t(`${prefix}.items`, { count: items.length })}</h4>
+        <TkSection title={t(`${prefix}.items`, { count: items.length })}>
           <ul className="after-sale-order-items">
             {items.map((item, index) => {
               const name = item.productName ?? item.skuName ?? null;
@@ -202,8 +253,8 @@ export const AfterSaleOrderSection = observer(function AfterSaleOrderSection() {
               );
             })}
           </ul>
-        </>
+        </TkSection>
       ) : null}
-    </section>
+    </>
   );
 });

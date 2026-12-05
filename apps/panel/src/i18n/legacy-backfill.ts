@@ -336,7 +336,7 @@ export const LEGACY_I18N_BACKFILL = {
       },
       shopAdsStatus: {
         connected: "Verbunden",
-        hint_connected: "Dieser Shop ist mit einem TikTok Ads Store verknüpft.",
+        hint_connected: "Dieser Shop ist mit einem TikTok-Ads-Konto verknüpft.",
         hint_needs_advertiser:
           "Verknüpfen Sie ein TikTok Ads-Konto, bevor dieser Shop für die Anzeigenberichterstattung verwendet werden kann.",
         hint_needs_link:
@@ -697,7 +697,7 @@ export const LEGACY_I18N_BACKFILL = {
       },
       shopAdsStatus: {
         connected: "Conectado",
-        hint_connected: "Esta tienda está vinculada a un enlace de tienda de TikTok Ads.",
+        hint_connected: "Esta tienda está vinculada a una cuenta de TikTok Ads.",
         hint_needs_advertiser:
           "Conecte una cuenta de TikTok Ads antes de que esta tienda pueda usarse para informes de anuncios.",
         hint_needs_link:
@@ -1059,7 +1059,7 @@ export const LEGACY_I18N_BACKFILL = {
       },
       shopAdsStatus: {
         connected: "Connecté",
-        hint_connected: "Cette boutique est liée à une liaison de boutique TikTok Ads.",
+        hint_connected: "Cette boutique est liée à un compte TikTok Ads.",
         hint_needs_advertiser:
           "Connectez un compte TikTok Ads avant que cette boutique puisse être utilisée pour les rapports publicitaires.",
         hint_needs_link:
@@ -1417,7 +1417,7 @@ export const LEGACY_I18N_BACKFILL = {
       },
       shopAdsStatus: {
         connected: "Terhubung",
-        hint_connected: "Toko ini terhubung dengan pengikatan toko Iklan TikTok.",
+        hint_connected: "Toko ini terhubung dengan akun TikTok Ads.",
         hint_needs_advertiser:
           "Hubungkan akun Iklan TikTok sebelum toko ini dapat digunakan untuk pelaporan Iklan.",
         hint_needs_link:
@@ -1777,7 +1777,7 @@ export const LEGACY_I18N_BACKFILL = {
       },
       shopAdsStatus: {
         connected: "Collegato",
-        hint_connected: "Questo negozio è collegato a un'associazione del negozio TikTok Ads.",
+        hint_connected: "Questo negozio è collegato a un account TikTok Ads.",
         hint_needs_advertiser:
           "Collega un account TikTok Ads prima che questo negozio possa essere utilizzato per i report sugli annunci.",
         hint_needs_link:
@@ -2125,7 +2125,7 @@ export const LEGACY_I18N_BACKFILL = {
       },
       shopAdsStatus: {
         connected: "เชื่อมต่อแล้ว",
-        hint_connected: "ร้านค้านี้เชื่อมโยงกับการผูกร้านค้า TikTok Ads",
+        hint_connected: "ร้านค้านี้เชื่อมโยงกับบัญชี TikTok Ads แล้ว",
         hint_needs_advertiser: "เชื่อมต่อบัญชีโฆษณา TikTok ก่อนที่จะใช้ร้านนี้เพื่อรายงานโฆษณา",
         hint_needs_link: "เชื่อมต่อบัญชีโฆษณา TikTok แล้ว แต่ร้านค้านี้ยังต้องมีการตรวจสอบการเปิดเผยร้านค้าโฆษณา",
         needs_advertiser: "ไม่มีบัญชีโฆษณา",

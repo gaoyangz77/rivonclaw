@@ -47,8 +47,16 @@
    row's fields show labels they drop by the label's height, so a field's hint or error never pushes
    them down. */
 :is(.tk-v1-filter-bar-row, .tk-v1-filter-bar-more):has(> .tk-v1-field > .tk-v1-label:not(.tk-v1-label-hidden))
-  > :is(.tk-v1-button, .tk-v1-filter-bar-actions) {
+  > :is(.tk-v1-button, .tk-v1-filter-bar-actions, .tk-v1-checkbox, .tk-v1-switch-control) {
   margin-top: var(--tk-v1-field-label-offset);
+}
+
+/* A lone checkbox or switch is a filter without a label above it: it sits on the controls' line,
+   centred on a control's height. */
+:is(.tk-v1-filter-bar-row, .tk-v1-filter-bar-more) > :is(.tk-v1-checkbox, .tk-v1-switch-control) {
+  align-self: flex-start;
+  align-items: center;
+  min-height: var(--tk-v1-control-default);
 }
 
 /* The actions stay at the trailing edge of whichever line they wrap onto. */

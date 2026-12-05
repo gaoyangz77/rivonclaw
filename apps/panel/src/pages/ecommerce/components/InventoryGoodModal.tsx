@@ -1,14 +1,21 @@
+import { useRef } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { ImageAssetPreview } from "../../../components/images/ImageAssetPreview.js";
 import {
+  TkAlert,
   TkButton,
+  TkCheckbox,
+  TkChoiceSelect,
+  TkCluster,
+  TkField,
+  TkFormGroup,
+  TkFormStack,
   TkModal as Modal,
   TkModalBody,
   TkModalFooter,
 } from "../../../components/design-system/index.js";
-import { Select } from "../../../components/inputs/Select.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { inventoryGoodImageUrl } from "../../../store/models/InventoryGoodModel.js";
 
@@ -31,6 +38,7 @@ export const InventoryGoodModal = observer(function InventoryGoodModal() {
   const busy = inventory.inventoryGoodSaving || inventory.inventoryGoodUploadingImage;
   const previewUrl = draft.imagePreviewUrl || inventoryGoodImageUrl(draft.imageUri);
   const canSubmit = Boolean(draft.sku.trim() && draft.name.trim()) && !busy;
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   return (
     <Modal
@@ -41,7 +49,7 @@ export const InventoryGoodModal = observer(function InventoryGoodModal() {
           ? t("ecommerce.inventory.editInventoryGood")
           : t("ecommerce.inventory.addInventoryGood")
       }
-      size="lg"
+      size="md"
       preventBackdropClose={busy}
       padding="none"
     >
@@ -53,93 +61,80 @@ export const InventoryGoodModal = observer(function InventoryGoodModal() {
           inventory.saveInventoryGood().catch(() => {});
         }}
       >
-        <TkModalBody className="modal-form-col">
-          <div className="inventory-good-form-grid">
-            <div>
-              <label className="form-label-block">
-                {t("ecommerce.inventory.sku")} <span className="required">*</span>
-              </label>
-              <input
-                className="input-full input-mono"
-                value={draft.sku}
-                onChange={(e) => inventory.updateInventoryGoodDraft({ sku: e.target.value })}
-                disabled={busy}
-                required
-              />
-            </div>
-            <div>
-              <label className="form-label-block">
-                {t("ecommerce.inventory.name")} <span className="required">*</span>
-              </label>
-              <input
-                className="input-full"
-                value={draft.name}
-                onChange={(e) => inventory.updateInventoryGoodDraft({ name: e.target.value })}
-                disabled={busy}
-                required
-              />
-            </div>
-            <div>
-              <label className="form-label-block">{t("ecommerce.inventory.gtin")}</label>
-              <input
-                className="input-full input-mono"
-                value={draft.gtin}
-                onChange={(e) => inventory.updateInventoryGoodDraft({ gtin: e.target.value })}
-                disabled={busy}
-              />
-            </div>
-            <div>
-              <label className="form-label-block">{t("ecommerce.inventory.barcode")}</label>
-              <input
-                className="input-full input-mono"
-                value={draft.barcode}
-                onChange={(e) => inventory.updateInventoryGoodDraft({ barcode: e.target.value })}
-                disabled={busy}
-              />
-            </div>
-            <div>
-              <label className="form-label-block">{t("ecommerce.inventory.hsCode")}</label>
-              <input
-                className="input-full input-mono"
-                value={draft.hsCode}
-                onChange={(e) => inventory.updateInventoryGoodDraft({ hsCode: e.target.value })}
-                disabled={busy}
-              />
-            </div>
-            <div>
-              <label className="form-label-block">{t("ecommerce.inventory.countryOfOrigin")}</label>
-              <Select
-                value={draft.countryOfOrigin}
-                onChange={(countryOfOrigin) =>
-                  inventory.updateInventoryGoodDraft({ countryOfOrigin })
-                }
-                className="input-full"
-                placeholder={t("common.none")}
-                disabled={busy}
-                options={countryOptions.map((option) => ({
-                  value: option.value,
-                  label: t(option.label, { defaultValue: option.value }),
-                }))}
-              />
-            </div>
-            <div>
-              <label className="form-label-block">{t("ecommerce.inventory.weight")}</label>
-              <div className="inventory-good-inline-fields">
-                <input
+        <TkModalBody scroll>
+          <TkFormStack>
+            <TkField
+              label={t("ecommerce.inventory.sku")}
+              width="md"
+              value={draft.sku}
+              onChange={(e) => inventory.updateInventoryGoodDraft({ sku: e.target.value })}
+              disabled={busy}
+              required
+            />
+            <TkField
+              label={t("ecommerce.inventory.name")}
+              width="lg"
+              value={draft.name}
+              onChange={(e) => inventory.updateInventoryGoodDraft({ name: e.target.value })}
+              disabled={busy}
+              required
+            />
+            <TkField
+              label={t("ecommerce.inventory.gtin")}
+              width="md"
+              value={draft.gtin}
+              onChange={(e) => inventory.updateInventoryGoodDraft({ gtin: e.target.value })}
+              disabled={busy}
+            />
+            <TkField
+              label={t("ecommerce.inventory.barcode")}
+              width="md"
+              value={draft.barcode}
+              onChange={(e) => inventory.updateInventoryGoodDraft({ barcode: e.target.value })}
+              disabled={busy}
+            />
+            <TkField
+              label={t("ecommerce.inventory.hsCode")}
+              width="md"
+              value={draft.hsCode}
+              onChange={(e) => inventory.updateInventoryGoodDraft({ hsCode: e.target.value })}
+              disabled={busy}
+            />
+            <TkChoiceSelect
+              label={t("ecommerce.inventory.countryOfOrigin")}
+              width="md"
+              value={draft.countryOfOrigin}
+              onChange={(countryOfOrigin) =>
+                inventory.updateInventoryGoodDraft({ countryOfOrigin })
+              }
+              placeholder={t("common.none")}
+              disabled={busy}
+              options={countryOptions.map((option) => ({
+                value: option.value,
+                label: t(option.label, { defaultValue: option.value }),
+              }))}
+            />
+            <TkFormGroup title={t("ecommerce.inventory.weight")}>
+              <div className="tk-v1-form-action-row">
+                <TkField
+                  label={t("ecommerce.inventory.weight")}
+                  hideLabel
+                  width="sm"
                   type="number"
                   min="0"
                   step="any"
-                  className="input-full"
                   value={draft.weightValue}
                   onChange={(e) =>
                     inventory.updateInventoryGoodDraft({ weightValue: e.target.value })
                   }
                   disabled={busy}
                 />
-                <Select
+                <TkChoiceSelect
+                  label={`${t("ecommerce.inventory.weight")} (kg / g / lb / oz)`}
+                  hideLabel
+                  width="xs"
                   value={draft.weightUnit}
                   onChange={(weightUnit) => inventory.updateInventoryGoodDraft({ weightUnit })}
-                  className="input-full"
                   placeholder={t("common.none")}
                   options={[
                     { value: "KG", label: "kg" },
@@ -149,52 +144,40 @@ export const InventoryGoodModal = observer(function InventoryGoodModal() {
                   ]}
                 />
               </div>
-            </div>
-            <div>
-              <label className="form-label-block">{t("ecommerce.inventory.dimensions")}</label>
-              <div className="inventory-good-inline-fields inventory-good-dimensions-fields">
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  className="input-full"
-                  value={draft.lengthValue}
-                  onChange={(e) =>
-                    inventory.updateInventoryGoodDraft({ lengthValue: e.target.value })
-                  }
-                  placeholder="L"
-                  disabled={busy}
-                />
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  className="input-full"
-                  value={draft.widthValue}
-                  onChange={(e) =>
-                    inventory.updateInventoryGoodDraft({ widthValue: e.target.value })
-                  }
-                  placeholder="W"
-                  disabled={busy}
-                />
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  className="input-full"
-                  value={draft.heightValue}
-                  onChange={(e) =>
-                    inventory.updateInventoryGoodDraft({ heightValue: e.target.value })
-                  }
-                  placeholder="H"
-                  disabled={busy}
-                />
-                <Select
+            </TkFormGroup>
+            <TkFormGroup title={t("ecommerce.inventory.dimensions")}>
+              <div className="tk-v1-form-action-row">
+                {(
+                  [
+                    ["lengthValue", "L"],
+                    ["widthValue", "W"],
+                    ["heightValue", "H"],
+                  ] as const
+                ).map(([field, axis]) => (
+                  <TkField
+                    key={field}
+                    label={`${t("ecommerce.inventory.dimensions")} ${axis}`}
+                    hideLabel
+                    width="xs"
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={draft[field]}
+                    onChange={(e) =>
+                      inventory.updateInventoryGoodDraft({ [field]: e.target.value })
+                    }
+                    placeholder={axis}
+                    disabled={busy}
+                  />
+                ))}
+                <TkChoiceSelect
+                  label={`${t("ecommerce.inventory.dimensions")} (cm / in)`}
+                  hideLabel
+                  width="xs"
                   value={draft.dimensionUnit}
                   onChange={(dimensionUnit) =>
                     inventory.updateInventoryGoodDraft({ dimensionUnit })
                   }
-                  className="input-full"
                   placeholder={t("common.none")}
                   options={[
                     { value: "CM", label: "cm" },
@@ -202,66 +185,67 @@ export const InventoryGoodModal = observer(function InventoryGoodModal() {
                   ]}
                 />
               </div>
-            </div>
-            <div>
-              <label className="form-label-block">{t("ecommerce.inventory.declaredValue")}</label>
-              <input
-                type="number"
-                min="0"
-                step="any"
-                className="input-full"
-                value={draft.declaredValue}
-                onChange={(e) =>
-                  inventory.updateInventoryGoodDraft({ declaredValue: e.target.value })
-                }
-                disabled={busy}
-              />
-            </div>
-            <div>
-              <label className="form-label-block">{t("ecommerce.inventory.currency")}</label>
-              <Select
-                value={draft.declaredValueCurrency}
-                onChange={(declaredValueCurrency) =>
-                  inventory.updateInventoryGoodDraft({ declaredValueCurrency })
-                }
-                className="input-full"
-                placeholder={t("common.none")}
-                disabled={busy}
-                options={currencyOptions.map((option) => ({
-                  value: option.value,
-                  label: t(option.label, { defaultValue: option.value }),
-                }))}
-              />
-            </div>
-          </div>
-
-          <div className="inventory-good-image-editor">
-            <ImageAssetPreview
-              src={previewUrl}
-              alt={draft.name || draft.sku}
-              className="inventory-good-image-preview"
-              emptyLabel={t("ecommerce.inventory.noImage")}
-              failedLabel={t("ecommerce.inventory.imageLoadFailed")}
+            </TkFormGroup>
+            <TkField
+              label={t("ecommerce.inventory.declaredValue")}
+              width="sm"
+              type="number"
+              min="0"
+              step="any"
+              value={draft.declaredValue}
+              onChange={(e) =>
+                inventory.updateInventoryGoodDraft({ declaredValue: e.target.value })
+              }
+              disabled={busy}
             />
-            <div className="inventory-good-image-actions">
-              <label className={`btn btn-secondary btn-sm${busy ? " btn-disabled" : ""}`}>
+            <TkChoiceSelect
+              label={t("ecommerce.inventory.currency")}
+              width="md"
+              value={draft.declaredValueCurrency}
+              onChange={(declaredValueCurrency) =>
+                inventory.updateInventoryGoodDraft({ declaredValueCurrency })
+              }
+              placeholder={t("common.none")}
+              disabled={busy}
+              options={currencyOptions.map((option) => ({
+                value: option.value,
+                label: t(option.label, { defaultValue: option.value }),
+              }))}
+            />
+
+            <TkCluster gap="md">
+              <ImageAssetPreview
+                src={previewUrl}
+                alt={draft.name || draft.sku}
+                className="inventory-good-image-preview"
+                emptyLabel={t("ecommerce.inventory.noImage")}
+                failedLabel={t("ecommerce.inventory.imageLoadFailed")}
+              />
+              <TkButton
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => imageInputRef.current?.click()}
+                disabled={busy}
+              >
                 {inventory.inventoryGoodUploadingImage
                   ? t("common.loading")
                   : t("ecommerce.inventory.uploadImage")}
-                <input
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  disabled={busy}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    e.currentTarget.value = "";
-                    if (file) {
-                      inventory.uploadInventoryGoodImage(file).catch(() => {});
-                    }
-                  }}
-                />
-              </label>
+              </TkButton>
+              <input
+                ref={imageInputRef}
+                type="file"
+                accept="image/*"
+                hidden
+                disabled={busy}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.currentTarget.value = "";
+                  if (file) {
+                    inventory.uploadInventoryGoodImage(file).catch(() => {});
+                  }
+                }}
+              />
               {previewUrl && (
                 <TkButton
                   type="button"
@@ -273,35 +257,27 @@ export const InventoryGoodModal = observer(function InventoryGoodModal() {
                   {t("ecommerce.inventory.clearImage")}
                 </TkButton>
               )}
-            </div>
-          </div>
+            </TkCluster>
 
-          <div className="inventory-good-flags">
-            <label className="checkbox-row">
-              <input
-                type="checkbox"
+            <TkCluster gap="md">
+              <TkCheckbox
+                label={t("ecommerce.inventory.isBattery")}
                 checked={draft.isBattery}
-                onChange={(e) =>
-                  inventory.updateInventoryGoodDraft({ isBattery: e.target.checked })
-                }
+                onChange={(isBattery) => inventory.updateInventoryGoodDraft({ isBattery })}
                 disabled={busy}
               />
-              <span>{t("ecommerce.inventory.isBattery")}</span>
-            </label>
-            <label className="checkbox-row">
-              <input
-                type="checkbox"
+              <TkCheckbox
+                label={t("ecommerce.inventory.isHazmat")}
                 checked={draft.isHazmat}
-                onChange={(e) => inventory.updateInventoryGoodDraft({ isHazmat: e.target.checked })}
+                onChange={(isHazmat) => inventory.updateInventoryGoodDraft({ isHazmat })}
                 disabled={busy}
               />
-              <span>{t("ecommerce.inventory.isHazmat")}</span>
-            </label>
-          </div>
+            </TkCluster>
 
-          {inventory.inventoryGoodFormError && (
-            <div className="form-hint form-hint-error">{inventory.inventoryGoodFormError}</div>
-          )}
+            {inventory.inventoryGoodFormError && (
+              <TkAlert tone="danger">{inventory.inventoryGoodFormError}</TkAlert>
+            )}
+          </TkFormStack>
         </TkModalBody>
 
         <TkModalFooter

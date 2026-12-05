@@ -6,18 +6,37 @@ import { GQL } from "@rivonclaw/core";
 import { affiliateBusinessDeveloperSearchTerms } from "../../../components/ecommerce/AffiliateBusinessDeveloperSelect.js";
 import { useToast } from "../../../components/Toast.js";
 import {
+  TkAlert,
+  TkBadge,
   TkButton,
   TkChoiceSelect,
+  TkCluster,
   TkConfirmDialog as ConfirmDialog,
+  TkEmptyState,
   TkField,
+  TkFilterBar,
+  TkLoadingState,
+  TkPagination,
+  TkPanel,
+  TkPanelBody,
+  TkPanelFooter,
+  TkPanelHeader,
   TkTableFrame,
-  TkToolbar,
+  TkText,
 } from "../../../components/design-system/index.js";
 import { REMOVE_AFFILIATE_CREATOR_PROTECTION_MUTATION } from "../../../api/shops-queries.js";
 import { formatLocalizedDate } from "../../../lib/format-datetime.js";
+import {
+  filterBarLabels,
+  paginationLabels,
+  paginationSummary,
+} from "../../../lib/pattern-labels.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useAffiliateBusinessDevelopers } from "../hooks/useAffiliateBusinessDevelopers.js";
-import { useAffiliateProtectionDirectory } from "../hooks/useAffiliateProtectionDirectory.js";
+import {
+  PROTECTION_PAGE_SIZE,
+  useAffiliateProtectionDirectory,
+} from "../hooks/useAffiliateProtectionDirectory.js";
 import { UNASSIGNED_ID } from "./AffiliateDeveloperChannels.js";
 
 /** Matches the Creator list's chip cap so both tables truncate at the same point. */
@@ -96,34 +115,38 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
     void removePersistedProtection(removal.protectionId);
   }
 
+  const protectionItems = protectionData?.items ?? [];
+  const filterLabels = filterBarLabels(t);
+
   return (
     <>
-      <section className="affiliate-protection-boundary affiliate-team-tokens">
-        <div className="affiliate-protection-directory">
-          <div className="affiliate-protection-directory-head">
-            <div>
-              <strong>{t("ecommerce.affiliateTeam.protectedCreators")}</strong>
-              <span>
-                {t("ecommerce.affiliateTeam.protectionDirectorySummary", {
-                  resolved: protectionData?.resolvedCount ?? 0,
-                  unresolved: protectionData?.unresolvedCount ?? 0,
-                  defaultValue: `${protectionData?.resolvedCount ?? 0} matched · ${protectionData?.unresolvedCount ?? 0} waiting for identity`,
-                })}
-              </span>
-            </div>
-            <TkToolbar variant="open" className="affiliate-protection-directory-filters">
-              <TkField
-                type="search"
-                width="lg"
-                label={t("ecommerce.affiliateWorkspace.searchFilter")}
-                value={protectionSearch}
-                onChange={(event) => setProtectionSearch(event.target.value)}
-                placeholder={t("ecommerce.affiliateTeam.searchProtectedCreators", {
-                  defaultValue: "Search username or OpenID",
-                })}
-              />
+      <TkPanel as="section" padding="none" clip className="affiliate-team-tokens">
+        <TkPanelHeader
+          title={t("ecommerce.affiliateTeam.protectedCreators")}
+          description={t("ecommerce.affiliateTeam.protectionDirectorySummary", {
+            resolved: protectionData?.resolvedCount ?? 0,
+            unresolved: protectionData?.unresolvedCount ?? 0,
+            defaultValue: `${protectionData?.resolvedCount ?? 0} matched · ${protectionData?.unresolvedCount ?? 0} waiting for identity`,
+          })}
+        />
+        <TkFilterBar
+          label={filterLabels.label}
+          search={
+            <TkField
+              type="search"
+              width="lg"
+              label={t("ecommerce.affiliateWorkspace.searchFilter")}
+              value={protectionSearch}
+              onChange={(event) => setProtectionSearch(event.target.value)}
+              placeholder={t("ecommerce.affiliateTeam.searchProtectedCreators", {
+                defaultValue: "Search username or OpenID",
+              })}
+            />
+          }
+          filters={
+            <>
               <TkChoiceSelect
-                width="sm"
+                width="md"
                 label={t("ecommerce.affiliateWorkspace.businessDeveloperFilter")}
                 value={protectionDeveloperId}
                 onChange={setProtectionDeveloperId}
@@ -166,70 +189,67 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
                   },
                 ]}
               />
-            </TkToolbar>
-          </div>
-          <div className="affiliate-protection-directory-counts">
-            {(protectionData?.businessDeveloperCounts ?? []).map((entry) => (
-              <span key={entry.businessDeveloperId ?? UNASSIGNED_ID}>
-                {entry.businessDeveloperId
-                  ? (workspace.getBusinessDeveloper(entry.businessDeveloperId)?.displayName ??
-                    entry.businessDeveloperId)
-                  : t("ecommerce.affiliateTeam.protectedOnly")}
-                : {entry.count}
-              </span>
-            ))}
-          </div>
-          <TkTableFrame variant="embedded" className="affiliate-protection-directory-table">
-            <table className="affiliate-protection-directory-grid">
-              <colgroup>
-                <col className="affiliate-protection-directory-col-creator" />
-                <col className="affiliate-protection-directory-col-owner" />
-                <col className="affiliate-protection-directory-col-tags" />
-                <col className="affiliate-protection-directory-col-note" />
-                <col className="affiliate-protection-directory-col-date" />
-                <col className="affiliate-protection-directory-col-action" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>{t("ecommerce.affiliateTeam.creatorIdentity")}</th>
-                  <th>{t("ecommerce.affiliateTeam.businessDeveloper")}</th>
-                  <th>{t("ecommerce.affiliateWorkspace.manualTags.title")}</th>
-                  <th>{t("ecommerce.affiliateTeam.note")}</th>
-                  <th>
-                    {t("ecommerce.affiliateTeam.protectionUpdatedAt", {
-                      defaultValue: "Updated",
-                    })}
-                  </th>
-                  <th className="tk-v1-table-cell-end">
-                    <span className="sr-only">
-                      {t("common.actions", { defaultValue: "Actions" })}
-                    </span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {(protectionData?.items ?? []).map((protection) => {
-                  const developer = protection.businessDeveloperId
-                    ? workspace.getBusinessDeveloper(protection.businessDeveloperId)
-                    : null;
-                  // Same chip vocabulary and overflow cap as the Creator list: a
-                  // protection row's tags are that Creator's tags, not a second
-                  // tag system.
-                  const manualTags = protection.manualTags ?? [];
-                  const visibleManualTags = manualTags.slice(0, PROTECTION_MANUAL_TAG_CHIP_LIMIT);
-                  const hiddenManualTagCount = manualTags.length - visibleManualTags.length;
-                  return (
-                    <tr className="affiliate-protection-directory-row" key={protection.id}>
-                      <td>
-                        <div className="affiliate-protection-directory-creator">
+            </>
+          }
+        />
+        {(protectionData?.businessDeveloperCounts.length ?? 0) > 0 && (
+          <TkPanelBody>
+            <TkCluster>
+              {(protectionData?.businessDeveloperCounts ?? []).map((entry) => (
+                <TkBadge key={entry.businessDeveloperId ?? UNASSIGNED_ID}>
+                  {entry.businessDeveloperId
+                    ? (workspace.getBusinessDeveloper(entry.businessDeveloperId)?.displayName ??
+                      entry.businessDeveloperId)
+                    : t("ecommerce.affiliateTeam.protectedOnly")}
+                  : {entry.count}
+                </TkBadge>
+              ))}
+            </TkCluster>
+          </TkPanelBody>
+        )}
+        {protectionItems.length > 0 ? (
+          <>
+            <TkTableFrame variant="embedded">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{t("ecommerce.affiliateTeam.creatorIdentity")}</th>
+                    <th>{t("ecommerce.affiliateTeam.businessDeveloper")}</th>
+                    <th>{t("ecommerce.affiliateWorkspace.manualTags.title")}</th>
+                    <th>{t("ecommerce.affiliateTeam.note")}</th>
+                    <th className="tk-v1-table-cell-shrink">
+                      {t("ecommerce.affiliateTeam.protectionUpdatedAt", {
+                        defaultValue: "Updated",
+                      })}
+                    </th>
+                    <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
+                      <span className="sr-only">
+                        {t("common.actions", { defaultValue: "Actions" })}
+                      </span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {protectionItems.map((protection) => {
+                    const developer = protection.businessDeveloperId
+                      ? workspace.getBusinessDeveloper(protection.businessDeveloperId)
+                      : null;
+                    // Same chip vocabulary and overflow cap as the Creator list: a
+                    // protection row's tags are that Creator's tags, not a second
+                    // tag system.
+                    const manualTags = protection.manualTags ?? [];
+                    const visibleManualTags = manualTags.slice(0, PROTECTION_MANUAL_TAG_CHIP_LIMIT);
+                    const hiddenManualTagCount = manualTags.length - visibleManualTags.length;
+                    return (
+                      <tr key={protection.id}>
+                        <td>
                           <strong>
                             {protection.username
                               ? `@${protection.username}`
                               : (protection.creatorOpenId ?? protection.id)}
                           </strong>
-                          <span
-                            className={`affiliate-protection-directory-status ${protection.creatorId ? "is-resolved" : "is-unresolved"}`}
-                          >
+                          <br />
+                          <TkBadge tone={protection.creatorId ? "success" : "warning"}>
                             {protection.creatorId
                               ? t("ecommerce.affiliateTeam.protectionResolved", {
                                   defaultValue: "Matched Creator",
@@ -237,21 +257,20 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
                               : t("ecommerce.affiliateTeam.protectionUnresolved", {
                                   defaultValue: "Waiting for Creator identity",
                                 })}
-                          </span>
-                        </div>
-                      </td>
-                      <td>
-                        <div className="affiliate-protection-directory-owner">
+                          </TkBadge>
+                        </td>
+                        <td>
                           <strong>
                             {developer?.displayName ?? t("ecommerce.affiliateTeam.protectedOnly")}
                           </strong>
-                          <span>{protection.source}</span>
-                        </div>
-                      </td>
-                      <td>
-                        <span className="affiliate-protection-directory-tags">
+                          <br />
+                          <TkText tone="muted" size="supporting">
+                            {t(`ecommerce.affiliateTeam.protectionSources.${protection.source}`)}
+                          </TkText>
+                        </td>
+                        <td>
                           {visibleManualTags.length ? (
-                            <>
+                            <span className="affiliate-creator-tag-list">
                               {visibleManualTags.map((tag) => (
                                 <span className="affiliate-creator-tag" key={tag.id}>
                                   <span>{tag.name}</span>
@@ -265,80 +284,75 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
                                   <span>+{hiddenManualTagCount}</span>
                                 </span>
                               ) : null}
-                            </>
+                            </span>
                           ) : (
                             <span className="affiliate-creator-tag-empty">
                               {t("ecommerce.affiliateWorkspace.manualTagsEmpty")}
                             </span>
                           )}
-                        </span>
-                      </td>
-                      <td className="affiliate-protection-directory-note">
-                        {protection.note || "—"}
-                      </td>
-                      <td className="affiliate-protection-directory-date">
-                        {formatLocalizedDate(protection.updatedAt, i18n.language)}
-                      </td>
-                      <td className="tk-v1-table-cell-end">
-                        <TkButton
-                          variant="secondary"
-                          size="sm"
-                          className="affiliate-protection-directory-action"
-                          type="button"
-                          disabled={removeProtectionState.loading}
-                          onClick={() => requestRemovePersistedProtection(protection)}
-                        >
-                          {t("ecommerce.affiliateTeam.removeProtection", {
-                            defaultValue: "Remove protection",
-                          })}
-                        </TkButton>
-                      </td>
-                    </tr>
-                  );
+                        </td>
+                        <td>
+                          <span
+                            className="tk-v1-table-truncate tk-v1-table-truncate-wide"
+                            title={protection.note || undefined}
+                          >
+                            {protection.note || "—"}
+                          </span>
+                        </td>
+                        <td className="tk-v1-table-cell-shrink">
+                          {formatLocalizedDate(protection.updatedAt, i18n.language)}
+                        </td>
+                        <td className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
+                          <TkButton
+                            variant="secondary"
+                            size="sm"
+                            type="button"
+                            disabled={removeProtectionState.loading}
+                            onClick={() => requestRemovePersistedProtection(protection)}
+                          >
+                            {t("ecommerce.affiliateTeam.removeProtection", {
+                              defaultValue: "Remove protection",
+                            })}
+                          </TkButton>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </TkTableFrame>
+            <TkPanelFooter>
+              <TkPagination
+                {...paginationLabels(t)}
+                summary={paginationSummary(t, {
+                  page: protectionPage + 1,
+                  pageSize: PROTECTION_PAGE_SIZE,
+                  shown: protectionItems.length,
+                  total: protectionData?.totalCount ?? 0,
                 })}
-                {!protectionQuery.loading && (protectionData?.items.length ?? 0) === 0 && (
-                  <tr>
-                    <td colSpan={6}>
-                      <div className="affiliate-empty-state compact">
-                        <p>
-                          {t("ecommerce.affiliateTeam.noProtectedCreators", {
-                            defaultValue: "No protected Creators match this search.",
-                          })}
-                        </p>
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </TkTableFrame>
-          {protectionTotalPages > 1 && (
-            <div className="affiliate-pagination">
-              <TkButton
-                variant="secondary"
-                size="sm"
-                type="button"
-                disabled={protectionPage === 0}
-                onClick={() => setProtectionPage((page) => Math.max(0, page - 1))}
-              >
-                ‹
-              </TkButton>
-              <span>
-                {protectionPage + 1} / {protectionTotalPages}
-              </span>
-              <TkButton
-                variant="secondary"
-                size="sm"
-                type="button"
-                disabled={protectionPage + 1 >= protectionTotalPages}
-                onClick={() => setProtectionPage((page) => page + 1)}
-              >
-                ›
-              </TkButton>
-            </div>
-          )}
-        </div>
-      </section>
+                page={protectionPage + 1}
+                pageCount={protectionTotalPages}
+                onPageChange={(page) => setProtectionPage(page - 1)}
+                loading={protectionQuery.loading}
+              />
+            </TkPanelFooter>
+          </>
+        ) : (
+          <TkPanelBody>
+            {protectionQuery.loading ? (
+              <TkLoadingState label={t("common.loading")} />
+            ) : protectionQuery.error ? (
+              <TkAlert tone="danger">{protectionQuery.error.message}</TkAlert>
+            ) : (
+              <TkEmptyState
+                title={t("ecommerce.affiliateTeam.noProtectedCreators", {
+                  defaultValue: "No protected Creators match this search.",
+                })}
+              />
+            )}
+          </TkPanelBody>
+        )}
+      </TkPanel>
       <ConfirmDialog
         isOpen={Boolean(pendingRemoval)}
         onCancel={() => setPendingRemoval(null)}

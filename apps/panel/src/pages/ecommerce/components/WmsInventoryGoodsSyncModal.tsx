@@ -5,11 +5,21 @@ import { GQL } from "@rivonclaw/core";
 import { usePlanFeature } from "../../../components/billing/usePlanAccess.js";
 import { PlanGateRefusal } from "../../../components/billing/PlanNotices.js";
 import {
+  TkAlert,
+  TkBadge,
   TkButton,
+  TkCluster,
+  TkFormStack,
+  TkItemList,
+  TkItemListRow,
+  TkLoadingState,
+  TkMetric,
   TkModal as Modal,
   TkModalBody,
   TkModalFooter,
   TkPrivate,
+  TkStatGrid,
+  TkText,
 } from "../../../components/design-system/index.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 
@@ -61,174 +71,158 @@ export const WmsInventoryGoodsSyncModal = observer(function WmsInventoryGoodsSyn
       isOpen={inventory.wmsInventoryGoodsSyncModalOpen}
       onClose={() => inventory.closeWmsInventoryGoodsSyncModal()}
       title={t("ecommerce.inventory.syncInventoryGoodsTitle")}
-      size="lg"
+      size="md"
       preventBackdropClose={busy}
       padding="none"
     >
-      <TkModalBody className="modal-form-col">
-        <div className="inventory-sync-modal-account">
-          {account?.label ?? inventory.wmsInventoryGoodsSyncAccountId ?? "\u2014"}
-        </div>
+      <TkModalBody scroll>
+        <TkFormStack>
+          <TkText as="p">
+            <strong>{account?.label ?? inventory.wmsInventoryGoodsSyncAccountId ?? "\u2014"}</strong>
+          </TkText>
 
-        {inventory.wmsInventoryGoodsCoverageLoading && (
-          <div className="empty-cell">
-            {t("ecommerce.inventory.checkingInventoryGoodsCoverage")}
-          </div>
-        )}
+          {inventory.wmsInventoryGoodsCoverageLoading && (
+            <TkLoadingState
+              size="inline"
+              label={t("ecommerce.inventory.checkingInventoryGoodsCoverage")}
+            />
+          )}
 
-        {!inventory.wmsInventoryGoodsCoverageLoading && inventory.wmsInventoryGoodsSyncPlanRefusal && (
-          <PlanGateRefusal gate={inventory.wmsInventoryGoodsSyncPlanRefusal} />
-        )}
+          {!inventory.wmsInventoryGoodsCoverageLoading &&
+            inventory.wmsInventoryGoodsSyncPlanRefusal && (
+              <PlanGateRefusal gate={inventory.wmsInventoryGoodsSyncPlanRefusal} />
+            )}
 
-        {!inventory.wmsInventoryGoodsCoverageLoading && inventory.wmsInventoryGoodsSyncError && (
-          <div className="form-hint form-hint-error">{inventory.wmsInventoryGoodsSyncError}</div>
-        )}
+          {!inventory.wmsInventoryGoodsCoverageLoading && inventory.wmsInventoryGoodsSyncError && (
+            <TkAlert tone="danger">{inventory.wmsInventoryGoodsSyncError}</TkAlert>
+          )}
 
-        {!inventory.wmsInventoryGoodsCoverageLoading &&
-          !result &&
-          coverage &&
-          detailView === "summary" && (
+          {!inventory.wmsInventoryGoodsCoverageLoading &&
+            !result &&
+            coverage &&
+            detailView === "summary" && (
+              <>
+                <TkStatGrid minItemWidth="sm">
+                  <TkMetric
+                    label={t("ecommerce.inventory.recognizedInventoryGoods")}
+                    value={formatCount(recognizedCount)}
+                  />
+                  <TkMetric
+                    label={t("ecommerce.inventory.unrecognizedInventoryGoods")}
+                    value={formatCount(unrecognized.length)}
+                  />
+                </TkStatGrid>
+                <TkCluster>
+                  <TkButton type="button" size="sm" onClick={() => setDetailView("matched")}>
+                    {`${t("ecommerce.inventory.recognizedInventoryGoods")} · ${t("ecommerce.inventory.viewDetails")}`}
+                  </TkButton>
+                  <TkButton type="button" size="sm" onClick={() => setDetailView("needsSync")}>
+                    {`${t("ecommerce.inventory.unrecognizedInventoryGoods")} · ${t("ecommerce.inventory.viewDetails")}`}
+                  </TkButton>
+                </TkCluster>
+
+                {allMatched && (
+                  <TkAlert tone="info">
+                    {recognizedCount > 0
+                      ? t("ecommerce.inventory.allInventoryGoodsMatched")
+                      : t("ecommerce.inventory.noWmsInventoryGoodsFound")}
+                  </TkAlert>
+                )}
+              </>
+            )}
+
+          {!inventory.wmsInventoryGoodsCoverageLoading &&
+            !result &&
+            coverage &&
+            detailView === "matched" && (
+              <>
+                <TkCluster justify="between">
+                  <div>
+                    <strong>{t("ecommerce.inventory.recognizedInventoryGoods")}</strong>
+                    <TkText as="div" tone="muted" size="supporting">
+                      {t("ecommerce.inventory.matchedInventoryGoodsCount", {
+                        count: recognizedCount,
+                      })}
+                    </TkText>
+                  </div>
+                  <TkButton type="button" size="sm" onClick={() => setDetailView("summary")}>
+                    {t("common.back")}
+                  </TkButton>
+                </TkCluster>
+                <TkAlert tone="info">
+                  {t("ecommerce.inventory.matchedInventoryGoodsDetailsUnavailable")}
+                </TkAlert>
+              </>
+            )}
+
+          {!inventory.wmsInventoryGoodsCoverageLoading &&
+            !result &&
+            coverage &&
+            detailView === "needsSync" && (
+              <>
+                <TkCluster justify="between">
+                  <div>
+                    <strong>{t("ecommerce.inventory.unrecognizedInventoryGoodsList")}</strong>
+                    <TkText as="div" tone="muted" size="supporting">
+                      {t("ecommerce.inventory.needSyncInventoryGoodsCount", {
+                        count: unrecognized.length,
+                      })}
+                    </TkText>
+                  </div>
+                  <TkButton type="button" size="sm" onClick={() => setDetailView("summary")}>
+                    {t("common.back")}
+                  </TkButton>
+                </TkCluster>
+                {unrecognized.length === 0 ? (
+                  <TkAlert tone="info">{t("ecommerce.inventory.noInventoryGoodsNeedSync")}</TkAlert>
+                ) : (
+                  <TkItemList>
+                    {unrecognized.map((good, index) => (
+                      <TkItemListRow
+                        key={`${good.sku}-${index}`}
+                        title={<TkPrivate>{good.name}</TkPrivate>}
+                        description={<TkPrivate>{good.sku}</TkPrivate>}
+                        action={
+                          <TkBadge tone="warning">
+                            {reasonKey(good.reason) ? t(reasonKey(good.reason)) : good.reason}
+                          </TkBadge>
+                        }
+                      />
+                    ))}
+                  </TkItemList>
+                )}
+              </>
+            )}
+
+          {result && (
             <>
-              <div className="inventory-coverage-summary">
-                <button
-                  type="button"
-                  className="inventory-coverage-stat inventory-coverage-stat-clickable"
-                  onClick={() => setDetailView("matched")}
-                >
-                  <span>{t("ecommerce.inventory.recognizedInventoryGoods")}</span>
-                  <strong>{formatCount(recognizedCount)}</strong>
-                  <em>{t("ecommerce.inventory.viewDetails")}</em>
-                </button>
-                <button
-                  type="button"
-                  className="inventory-coverage-stat inventory-coverage-stat-clickable"
-                  onClick={() => setDetailView("needsSync")}
-                >
-                  <span>{t("ecommerce.inventory.unrecognizedInventoryGoods")}</span>
-                  <strong>{formatCount(unrecognized.length)}</strong>
-                  <em>{t("ecommerce.inventory.viewDetails")}</em>
-                </button>
-              </div>
-
-              {allMatched && (
-                <div className="info-box info-box-blue">
-                  {recognizedCount > 0
-                    ? t("ecommerce.inventory.allInventoryGoodsMatched")
-                    : t("ecommerce.inventory.noWmsInventoryGoodsFound")}
-                </div>
+              <TkAlert tone="info">
+                {t("ecommerce.inventory.syncInventoryGoodsDone", {
+                  created: result.created,
+                  updated: result.updated,
+                  skipped: result.skippedExisting,
+                  failed: result.failed,
+                })}
+              </TkAlert>
+              {result.errors.length > 0 && (
+                <>
+                  <strong>{t("ecommerce.inventory.syncInventoryGoodsErrors")}</strong>
+                  <TkItemList>
+                    {result.errors.slice(0, 5).map((err, index) => (
+                      <TkItemListRow
+                        key={`${err.sku ?? "row"}-${index}`}
+                        title={
+                          <TkPrivate sensitive={Boolean(err.sku)}>{err.sku ?? "\u2014"}</TkPrivate>
+                        }
+                        description={err.message}
+                      />
+                    ))}
+                  </TkItemList>
+                </>
               )}
             </>
           )}
-
-        {!inventory.wmsInventoryGoodsCoverageLoading &&
-          !result &&
-          coverage &&
-          detailView === "matched" && (
-            <div className="inventory-coverage-detail">
-              <div className="inventory-coverage-detail-header">
-                <div>
-                  <div className="inventory-coverage-list-title inventory-coverage-list-title-inline">
-                    {t("ecommerce.inventory.recognizedInventoryGoods")}
-                  </div>
-                  <div className="td-meta">
-                    {t("ecommerce.inventory.matchedInventoryGoodsCount", {
-                      count: recognizedCount,
-                    })}
-                  </div>
-                </div>
-                <TkButton
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setDetailView("summary")}
-                >
-                  {t("common.back")}
-                </TkButton>
-              </div>
-              <div className="info-box info-box-blue">
-                {t("ecommerce.inventory.matchedInventoryGoodsDetailsUnavailable")}
-              </div>
-            </div>
-          )}
-
-        {!inventory.wmsInventoryGoodsCoverageLoading &&
-          !result &&
-          coverage &&
-          detailView === "needsSync" && (
-            <div className="inventory-coverage-detail">
-              <div className="inventory-coverage-detail-header">
-                <div>
-                  <div className="inventory-coverage-list-title inventory-coverage-list-title-inline">
-                    {t("ecommerce.inventory.unrecognizedInventoryGoodsList")}
-                  </div>
-                  <div className="td-meta">
-                    {t("ecommerce.inventory.needSyncInventoryGoodsCount", {
-                      count: unrecognized.length,
-                    })}
-                  </div>
-                </div>
-                <TkButton
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setDetailView("summary")}
-                >
-                  {t("common.back")}
-                </TkButton>
-              </div>
-              {unrecognized.length === 0 ? (
-                <div className="info-box info-box-blue">
-                  {t("ecommerce.inventory.noInventoryGoodsNeedSync")}
-                </div>
-              ) : (
-                <div className="inventory-coverage-list inventory-coverage-list-scroll">
-                  {unrecognized.map((good, index) => (
-                    <div className="inventory-coverage-row" key={`${good.sku}-${index}`}>
-                      <div>
-                        <TkPrivate as="div" className="tk-v1-table-record-name">
-                          {good.name}
-                        </TkPrivate>
-                        <TkPrivate as="div" className="td-meta">
-                          {good.sku}
-                        </TkPrivate>
-                      </div>
-                      <span className="badge badge-warning">
-                        {reasonKey(good.reason) ? t(reasonKey(good.reason)) : good.reason}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-        {result && (
-          <div className="inventory-sync-result">
-            <div className="info-box info-box-blue">
-              {t("ecommerce.inventory.syncInventoryGoodsDone", {
-                created: result.created,
-                updated: result.updated,
-                skipped: result.skippedExisting,
-                failed: result.failed,
-              })}
-            </div>
-            {result.errors.length > 0 && (
-              <div className="inventory-coverage-list">
-                <div className="inventory-coverage-list-title">
-                  {t("ecommerce.inventory.syncInventoryGoodsErrors")}
-                </div>
-                {result.errors.slice(0, 5).map((err, index) => (
-                  <div className="inventory-coverage-row" key={`${err.sku ?? "row"}-${index}`}>
-                    <TkPrivate as="div" className="td-meta" sensitive={Boolean(err.sku)}>
-                      {err.sku ?? "\u2014"}
-                    </TkPrivate>
-                    <div>{err.message}</div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        </TkFormStack>
       </TkModalBody>
       {(result || detailView === "summary") && (
         <TkModalFooter
