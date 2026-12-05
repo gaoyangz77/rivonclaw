@@ -1059,35 +1059,6 @@
   white-space: nowrap;
 }
 
-/* RunProfile selector in chat status bar — matches chat-tools-toggle style */
-.chat-profile-select {
-  flex-shrink: 0;
-}
-
-.chat-profile-select .custom-select-trigger {
-  padding: 3px 10px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--tk-v1-fg-secondary);
-  background: var(--tk-v1-bg-subtle);
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-3);
-  min-height: auto;
-  height: auto;
-  box-shadow: none;
-  white-space: nowrap;
-}
-
-.chat-profile-select .custom-select-trigger:hover:not(:disabled) {
-  background: var(--tk-v1-bg-surface);
-  border-color: var(--tk-v1-border-strong);
-  color: var(--tk-v1-fg-default);
-}
-
-.chat-profile-select .custom-select-chevron {
-  font-size: 13px;
-  margin-left: 4px;
-}
 
 .custom-select-dropdown.chat-profile-select {
   /* Positioning handled by Select component's overflow detection */

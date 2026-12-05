@@ -38,7 +38,6 @@ interface FrozenChatRenderSnapshot {
   visibleCount: number;
   allFetched: boolean;
   draft: string;
-  selectedRunProfileId: string;
   agentName: string | null;
   runId: string | null;
   streaming: string | null;
@@ -60,7 +59,6 @@ const INITIAL_FROZEN_SNAPSHOT: FrozenChatRenderSnapshot = {
   visibleCount: 0,
   allFetched: false,
   draft: "",
-  selectedRunProfileId: "",
   agentName: null,
   runId: null,
   streaming: null,
@@ -134,7 +132,6 @@ const ChatPageInner = observer(function ChatPageInner() {
       visibleCount: session.visibleCount,
       allFetched: session.allFetched,
       draft: session.draft,
-      selectedRunProfileId: session.selectedRunProfileId,
       agentName: store.agentName,
       runId: runState.localRunId,
       streaming: runState.displayStreaming,
@@ -160,7 +157,6 @@ const ChatPageInner = observer(function ChatPageInner() {
     visibleCount,
     allFetched,
     draft,
-    selectedRunProfileId,
     agentName,
     runId,
     streaming,
@@ -322,11 +318,6 @@ const ChatPageInner = observer(function ChatPageInner() {
     controller.resetSession();
   }
 
-  function handleRunProfileChange(profileId: string) {
-    session.setSelectedRunProfileId(profileId);
-    controller.pushRunProfileToScope(profileId, store.activeSessionKey, entityStore.allRunProfiles);
-  }
-
   // --- Derived render state ---
   let messageListProps: ChatMessageListProps | null = frozenMessageListPropsRef.current;
   if (active) {
@@ -415,8 +406,6 @@ const ChatPageInner = observer(function ChatPageInner() {
             onThinkingLevelChange={(level) => session.setThinkingLevel(level)}
             totalTokens={totalTokens}
             contextWindow={contextWindow}
-            selectedRunProfileId={selectedRunProfileId}
-            onRunProfileChange={handleRunProfileChange}
             onReset={handleReset}
           />
         )}

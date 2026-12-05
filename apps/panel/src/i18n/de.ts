@@ -1312,11 +1312,6 @@ export default {
     status: "Status",
     seats: "Sitze",
     validUntil: "Gültig bis",
-    runProfilesDesc:
-      "Tool-Voreinstellungen, die die KI nutzen kann. Wähle beim Start eines Chats oder einer geplanten Aufgabe eine oder mehrere aus.",
-    defaultRunProfile: "Standardlaufprofil",
-    defaultRunProfileHint:
-      "Wird auf neue Sitzungen angewendet, wenn kein bestimmtes Profil ausgewählt ist",
     noDefault: "Keine (nur Baseline-Tools)",
     llmKey: "LLM-Schlüssel",
     llmKeySuspended: "Suspendiert",
@@ -1898,7 +1893,7 @@ export default {
   surfaces: {
     title: "Oberflächen und Laufprofile",
     description:
-      "Oberflächen definieren, welche Werkzeuge für ein Nutzungsszenario verfügbar sind. Laufprofile wählen bestimmte Werkzeuge innerhalb einer Oberfläche für einzelne Läufe aus.",
+      "Oberflächen definieren, welche Werkzeuge für ein Nutzungsszenario verfügbar sind.",
     surfacesTitle: "Oberflächen",
     refreshTools: "Tools aktualisieren",
     createSurface: "Neue Oberfläche",
@@ -1906,7 +1901,7 @@ export default {
     editSurface: "Oberfläche bearbeiten",
     deleteSurface: "Löschen",
     confirmDeleteSurface:
-      "Sind Sie sicher, dass Sie diese Oberfläche löschen möchten? Alle zugehörigen Laufprofile werden ebenfalls gelöscht.",
+      "Sind Sie sicher, dass Sie diese Oberfläche löschen möchten?",
     name: "Name",
     namePlaceholder: "z.B. Kundensupport",
     descriptionLabel: "Beschreibung",
@@ -1923,21 +1918,6 @@ export default {
     failedToLoad: "Die Oberflächen konnten nicht geladen werden.",
     failedToSave: "Die Oberfläche konnte nicht gespeichert werden.",
     failedToDelete: "Die Oberfläche konnte nicht gelöscht werden.",
-    runProfilesTitle: "Profile ausführen",
-    createRunProfile: "Neues Profil",
-    editRunProfile: "Profil bearbeiten",
-    deleteRunProfile: "Löschen",
-    confirmDeleteRunProfile: "Sind Sie sicher, dass Sie dieses Laufprofil löschen möchten?",
-    profileName: "Name",
-    profileNamePlaceholder: "z.B. Minimale Werkzeuge",
-    selectedToolIds: "Ausgewählte Werkzeug-IDs",
-    selectedToolIdsPlaceholder: "Werkzeug-IDs (durch Kommas getrennt)",
-    selectedToolIdsHint:
-      "Geben Sie die Werkzeug-IDs durch Kommas getrennt ein. Dies sind die für dieses Laufprofil ausgewählten Werkzeuge.",
-    noRunProfiles: "Für diese Oberfläche gibt es keine Laufprofile.",
-    failedToLoadProfiles: "Laufprofile konnten nicht geladen werden.",
-    failedToSaveProfile: "Das Laufprofil konnte nicht gespeichert werden.",
-    failedToDeleteProfile: "Laufprofil konnte nicht gelöscht werden.",
     toolCount: "{{count}} Werkzeuge",
     categoryCount: "{{count}}-Kategorien",
     system: "System",
@@ -1945,8 +1925,6 @@ export default {
     copySuffix: "(Kopie)",
     toolOutOfScope:
       "Dieses Werkzeug ist nicht in der zulässigen Liste der übergeordneten Oberfläche enthalten und wird zur Laufzeit ignoriert.",
-    surfaceNarrowWarning:
-      "{{count}}-Ausführungsprofile verwenden Werkzeuge, die außerhalb des Anwendungsbereichs dieser Oberfläche liegen:",
     systemNames: {
       Default: "Standard",
       ECOMMERCE_SELLER: "E-Commerce-Verkäufer",
@@ -1954,16 +1932,6 @@ export default {
       SHOP_OPERATIONS: "Shop-Betrieb",
       AFFILIATE_OPERATOR: "Affiliate-Betrieb",
     },
-  },
-  runProfileSelector: {
-    placeholder: "Wählen Sie ein Laufprofil aus...",
-    allTools: "Standard",
-    allToolsDesc: "Nur System- und Erweiterungstools",
-    label: "Profil ausführen",
-    hint: "Wählen Sie aus, welche Tools für diesen Lauf verfügbar sind.",
-    restrictedBadge: "Nur für externe Nutzung",
-    restrictedHint:
-      "Für kundenorientierte Agenten. Nach einem Wechsel kann diese Konfiguration nicht erneut ausgewählt werden.",
   },
   tiktokShops: {
     title: "TikTok Geschäfte",
@@ -3488,11 +3456,6 @@ export default {
         credits: "Nutzung",
         sessions: "Sitzungsstatistiken",
         noCredits: "Keine Credits verfügbar",
-        runProfile: "KI-Berechtigungen",
-        runProfileLabel: "Profil ausführen",
-        runProfileHint:
-          "Wähle ein Berechtigungsprofil, das festlegt, welche Tools die Kundenservice-KI nutzen darf.",
-        runProfileNone: "Kein RunProfile ausgewählt",
         availableTools: "Verfügbare Tools",
         toolCount: "{{count}} Werkzeuge insgesamt",
         csBindDevice: "Behandeln Sie CS auf diesem Gerät",
@@ -3539,11 +3502,6 @@ export default {
         bindConflictTitle: "Gerätekonflikt",
         thisDevice: "Wird von diesem Gerät verarbeitet",
         otherDevice: "Wird von einem anderen Gerät verarbeitet",
-        runProfile: "Agentenberechtigungen",
-        runProfileLabel: "Profil ausführen",
-        runProfileHint:
-          "Wählen Sie ein RunProfile aus, um zu steuern, welche Affiliate-Tools der Agent verwenden kann.",
-        runProfileNone: "Kein RunProfile ausgewählt",
         modelScopeDiagnostics: "Modell-Scope-Diagnose (nicht die aktive Modellwahl)",
         modelScopeDiagnosticsLeader: "Leistungsstärkster Scope: {{scope}}",
         modelScopeDiagnosticsHint:

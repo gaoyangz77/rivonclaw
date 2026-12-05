@@ -149,36 +149,6 @@
   background: var(--tk-v1-warning-soft);
 }
 
-.cs-nux-tools-box {
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-2);
-}
-
-.cs-nux-tools-label {
-  color: var(--tk-v1-fg-secondary);
-  font-size: var(--tk-v1-type-supporting);
-  font-weight: 600;
-}
-
-.cs-nux-tool-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--tk-v1-space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cs-nux-tool-chip {
-  padding: 4px 10px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-raised);
-  color: var(--tk-v1-fg-default);
-  font-size: var(--tk-v1-type-supporting);
-}
-
 .cs-nux-escalation-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

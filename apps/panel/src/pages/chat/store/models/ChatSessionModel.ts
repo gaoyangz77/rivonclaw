@@ -14,7 +14,7 @@ import type { ChatMessage, PendingImage, ToolEventStatus } from "../../chat-util
  *
  * Ownership boundaries:
  *   - Session metadata (displayName, derivedTitle, customTitle, etc.): updated by controller from gateway + SQLite
- *   - Chat state (draft, messages, pendingImages, selectedRunProfileId): mutated by controller + ChatPage actions
+ *   - Chat state (draft, messages, pendingImages): mutated by controller + ChatPage actions
  *   - Run state (runState): true source of truth for run lifecycle — phase transitions, streaming, flushed offsets
  *
  * NOT in this model (owned elsewhere):
@@ -46,7 +46,6 @@ export const ChatSessionModel = types
 
     // Per-session composer state
     draft: "",
-    selectedRunProfileId: "",
     thinkingLevel: "",
     messages: types.array(types.frozen<ChatMessage>()),
     visibleCount: INITIAL_VISIBLE,
@@ -70,9 +69,6 @@ export const ChatSessionModel = types
   .actions((self) => ({
     setDraft(text: string) {
       self.draft = text;
-    },
-    setSelectedRunProfileId(id: string) {
-      self.selectedRunProfileId = id;
     },
     setThinkingLevel(level: string) {
       self.thinkingLevel = level;

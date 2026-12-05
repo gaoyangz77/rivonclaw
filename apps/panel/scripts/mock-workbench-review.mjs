@@ -34,7 +34,6 @@ const shop = {
     affiliateService: {
       enabled: true,
       deviceId: null,
-      runProfileId: null,
       businessPrompt: null,
       campaignDailyCreatorOutreachLimit: 40,
       campaignDailyCreatorOutreachLimitRevision: 1,
@@ -97,7 +96,6 @@ function customerServiceDocument(businessPrompt, groupFields = {}) {
     unpaidOrderReachoutStages: [],
     unpaidOrderReachoutExperiment: { enabled: false, holdoutPercent: 5, experimentId: null, startedAt: null },
     businessPrompt,
-    runProfileId: null,
     csDeviceId: null,
     executor: "NONE",
     escalationChannelId: null,

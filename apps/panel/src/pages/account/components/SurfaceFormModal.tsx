@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import {
-  TkAlert,
   TkButton,
   TkField,
   TkFormGroup,
@@ -11,7 +10,6 @@ import {
   TkModalHeader,
 } from "../../../components/design-system/index.js";
 import { ToolMultiSelect } from "../../../components/inputs/ToolMultiSelect.js";
-import type { RunProfile } from "../account-types.js";
 
 interface SurfaceFormModalProps {
   isOpen: boolean;
@@ -20,7 +18,6 @@ interface SurfaceFormModalProps {
   surfaceDescription: string;
   surfaceToolIds: Set<string>;
   savingSurface: boolean;
-  profiles: RunProfile[];
   onNameChange: (name: string) => void;
   onDescriptionChange: (description: string) => void;
   onToolIdsChange: (toolIds: Set<string>) => void;
@@ -35,7 +32,6 @@ export function SurfaceFormModal({
   surfaceDescription,
   surfaceToolIds,
   savingSurface,
-  profiles,
   onNameChange,
   onDescriptionChange,
   onToolIdsChange,
@@ -45,13 +41,6 @@ export function SurfaceFormModal({
   const { t } = useTranslation();
 
   const title = editingSurfaceId ? t("surfaces.editSurface") : t("surfaces.createSurface");
-  const affectedProfiles = editingSurfaceId
-    ? profiles
-        .filter((p) => p.surfaceId === editingSurfaceId)
-        .filter((p) =>
-          p.selectedToolIds.some((tid) => surfaceToolIds.size > 0 && !surfaceToolIds.has(tid)),
-        )
-    : [];
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} hideHeader padding="none" size="lg">
@@ -78,16 +67,6 @@ export function SurfaceFormModal({
           >
             <ToolMultiSelect selected={surfaceToolIds} onChange={onToolIdsChange} />
           </TkFormGroup>
-          {affectedProfiles.length > 0 && (
-            <TkAlert tone="warning">
-              {t("surfaces.surfaceNarrowWarning", { count: affectedProfiles.length })}
-              <ul>
-                {affectedProfiles.map((p) => (
-                  <li key={p.id}>{p.name}</li>
-                ))}
-              </ul>
-            </TkAlert>
-          )}
         </TkFormStack>
       </TkModalBody>
 

@@ -5,7 +5,6 @@ import {
   INIT_INVENTORY_GOODS_QUERY,
   INIT_ME_QUERY,
   INIT_PLATFORM_APPS_QUERY,
-  INIT_RUN_PROFILES_QUERY,
   INIT_SHOPS_QUERY,
   INIT_SURFACES_QUERY,
   INIT_WAREHOUSES_QUERY,
@@ -59,7 +58,6 @@ describe("web host startup population", () => {
     const queries = request.mock.calls.map((c) => c[0]);
     expect(queries).toContain(TOOL_SPECS_SYNC_QUERY);
     expect(queries).toContain(INIT_SURFACES_QUERY);
-    expect(queries).toContain(INIT_RUN_PROFILES_QUERY);
     expect(queries).toContain(INIT_PLATFORM_APPS_QUERY);
     expect(queries).toContain(INIT_BILLING_OVERVIEW_QUERY);
     expect(queries).toContain(INIT_SHOPS_QUERY);

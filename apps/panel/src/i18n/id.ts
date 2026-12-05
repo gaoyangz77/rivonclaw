@@ -1279,10 +1279,6 @@ export default {
     status: "Status",
     seats: "Kursi",
     validUntil: "Berlaku Sampai",
-    runProfilesDesc:
-      "Preset alat yang dapat digunakan AI. Pilih satu atau lebih saat memulai obrolan atau tugas terjadwal.",
-    defaultRunProfile: "Profil Jalankan Default",
-    defaultRunProfileHint: "Diterapkan ke sesi baru ketika tidak ada profil tertentu yang dipilih",
     noDefault: "Tidak ada (hanya alat dasar)",
     llmKey: "Kunci LLM",
     llmKeySuspended: "Ditangguhkan",
@@ -1859,7 +1855,7 @@ export default {
   surfaces: {
     title: "Permukaan & Jalankan Profil",
     description:
-      "Permukaan menentukan alat mana yang tersedia untuk skenario penggunaan. Run Profiles memilih alat tertentu dalam Surface untuk proses individual.",
+      "Permukaan menentukan alat mana yang tersedia untuk skenario penggunaan.",
     surfacesTitle: "Permukaan",
     refreshTools: "Segarkan Alat",
     createSurface: "Permukaan Baru",
@@ -1867,7 +1863,7 @@ export default {
     editSurface: "Sunting Permukaan",
     deleteSurface: "Hapus",
     confirmDeleteSurface:
-      "Apakah Anda yakin ingin menghapus permukaan ini? Semua profil proses terkait juga akan dihapus.",
+      "Apakah Anda yakin ingin menghapus permukaan ini?",
     name: "Nama",
     namePlaceholder: "misalnya Dukungan Pelanggan",
     descriptionLabel: "Deskripsi",
@@ -1883,21 +1879,6 @@ export default {
     failedToLoad: "Gagal memuat permukaan.",
     failedToSave: "Gagal menyimpan permukaan.",
     failedToDelete: "Gagal menghapus permukaan.",
-    runProfilesTitle: "Jalankan Profil",
-    createRunProfile: "Profil Baru",
-    editRunProfile: "Sunting Profil",
-    deleteRunProfile: "Hapus",
-    confirmDeleteRunProfile: "Apakah Anda yakin ingin menghapus profil yang dijalankan ini?",
-    profileName: "Nama",
-    profileNamePlaceholder: "misalnya Alat Minimal",
-    selectedToolIds: "ID Alat yang Dipilih",
-    selectedToolIdsPlaceholder: "ID Alat (dipisahkan koma)",
-    selectedToolIdsHint:
-      "Masukkan ID alat yang dipisahkan dengan koma. Ini adalah alat yang dipilih untuk profil proses ini.",
-    noRunProfiles: "Tidak ada profil proses untuk permukaan ini.",
-    failedToLoadProfiles: "Gagal memuat profil yang dijalankan.",
-    failedToSaveProfile: "Gagal menyimpan profil yang dijalankan.",
-    failedToDeleteProfile: "Gagal menghapus profil yang dijalankan.",
     toolCount: "Alat {{count}}",
     categoryCount: "kategori {{count}}",
     system: "Sistem",
@@ -1905,8 +1886,6 @@ export default {
     copySuffix: "(salinan)",
     toolOutOfScope:
       "Alat ini tidak ada dalam daftar yang diizinkan pada permukaan induk dan akan diabaikan pada waktu proses.",
-    surfaceNarrowWarning:
-      "{{count}} menjalankan profil menggunakan alat yang berada di luar cakupan permukaan ini:",
     systemNames: {
       Default: "Bawaan",
       ECOMMERCE_SELLER: "Penjual E-niaga",
@@ -1914,16 +1893,6 @@ export default {
       SHOP_OPERATIONS: "Operasional Toko",
       AFFILIATE_OPERATOR: "Operasional Afiliasi",
     },
-  },
-  runProfileSelector: {
-    placeholder: "Pilih profil yang dijalankan...",
-    allTools: "Bawaan",
-    allToolsDesc: "Hanya alat sistem dan ekstensi",
-    label: "Jalankan Profil",
-    hint: "Pilih alat mana yang tersedia untuk proses ini.",
-    restrictedBadge: "Hanya untuk eksternal",
-    restrictedHint:
-      "Dipakai oleh agen yang melayani pelanggan. Setelah beralih, Anda tidak dapat memilihnya lagi.",
   },
   tiktokShops: {
     title: "Toko TikTok",
@@ -3425,10 +3394,6 @@ export default {
         credits: "Penggunaan",
         sessions: "Statistik Sesi",
         noCredits: "Tidak ada kredit yang tersedia",
-        runProfile: "Izin AI",
-        runProfileLabel: "Jalankan Profil",
-        runProfileHint: "Pilih profil izin yang mengatur alat mana yang dapat digunakan AI layanan pelanggan.",
-        runProfileNone: "Tidak ada RunProfile yang dipilih",
         availableTools: "Alat yang Tersedia",
         toolCount: "Total alat {{count}}",
         csBindDevice: "Tangani CS di perangkat ini",
@@ -3474,11 +3439,6 @@ export default {
         bindConflictTitle: "Konflik Perangkat",
         thisDevice: "Ditangani oleh perangkat ini",
         otherDevice: "Ditangani oleh perangkat lain",
-        runProfile: "Izin Agen",
-        runProfileLabel: "Jalankan Profil",
-        runProfileHint:
-          "Pilih RunProfile untuk mengontrol alat afiliasi mana yang dapat digunakan agen.",
-        runProfileNone: "Tidak ada RunProfile yang dipilih",
         modelScopeDiagnostics: "Diagnostik cakupan model (bukan pilihan yang dipakai)",
         modelScopeDiagnosticsLeader: "Cakupan berkinerja terbaik: {{scope}}",
         modelScopeDiagnosticsHint:

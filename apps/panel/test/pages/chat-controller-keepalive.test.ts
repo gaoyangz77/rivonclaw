@@ -31,7 +31,6 @@ describe("ChatGatewayController keepalive gating", () => {
     });
     const fetchChatSessions = vi.fn().mockResolvedValue([]);
     const updateChatSession = vi.fn().mockResolvedValue(undefined);
-    const setRunProfileForScope = vi.fn().mockResolvedValue(undefined);
     const trackEvent = vi.fn();
     const saveImages = vi.fn().mockResolvedValue(undefined);
     const clearImages = vi.fn().mockResolvedValue(undefined);
@@ -58,9 +57,6 @@ describe("ChatGatewayController keepalive gating", () => {
     vi.doMock("../../src/api/chat-sessions.js", () => ({
       fetchChatSessions,
       updateChatSession,
-    }));
-    vi.doMock("../../src/api/tool-registry.js", () => ({
-      setRunProfileForScope,
     }));
     vi.doMock("../../src/store/runtime-status-store.js", () => ({
       runtimeStatusStore,
@@ -165,9 +161,6 @@ describe("ChatGatewayController keepalive gating", () => {
     vi.doMock("../../src/api/chat-sessions.js", () => ({
       fetchChatSessions: vi.fn().mockResolvedValue([]),
       updateChatSession: vi.fn().mockResolvedValue(undefined),
-    }));
-    vi.doMock("../../src/api/tool-registry.js", () => ({
-      setRunProfileForScope: vi.fn().mockResolvedValue(undefined),
     }));
     vi.doMock("../../src/store/runtime-status-store.js", () => ({
       runtimeStatusStore,

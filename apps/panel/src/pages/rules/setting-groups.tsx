@@ -12,6 +12,7 @@ import {
   BusinessPromptTemplateBuilder,
 } from "./components/BusinessPromptEditor.js";
 import { CsPlatformNote } from "./components/CsPlatformNote.js";
+import { CsAiAfterSaleDecisionsEditor } from "./components/CsAiAfterSaleDecisionsEditor.js";
 import { CsAiEnabledEditor } from "./components/CsAiEnabledEditor.js";
 import { CsAiTurnOffDialog } from "./components/CsAiTurnOffDialog.js";
 import { EscalationRouteEditor } from "./components/EscalationRouteEditor.js";
@@ -113,6 +114,35 @@ export const csBusinessPromptGroup: SettingGroupDescriptor<string> = {
 };
 
 const OWN_OR_FOLLOW = [GQL.ShopSettingSourceMode.Inherit, GQL.ShopSettingSourceMode.Own] as const;
+
+/**
+ * AI 处理退款和退货 (ADR-146): whether the AI may approve or reject a buyer's refund, return or
+ * cancellation request. The shop's own value is `services.customerService.aiAfterSaleDecisionsEnabled`,
+ * which the backend answers as on for a shop that never set it, so a shop with no stored source
+ * shows the setting as its own, on.
+ */
+export const csAiAfterSaleDecisionsGroup: SettingGroupDescriptor<boolean> = {
+  group: GQL.ShopSettingGroup.CsAiAfterSaleDecisions,
+  id: "csAiAfterSaleDecisions",
+  modes: OWN_OR_FOLLOW,
+  emptyValue: true,
+  Editor: CsAiAfterSaleDecisionsEditor,
+  readAccountSetting: (defaults) => {
+    const current = defaults?.csAiAfterSaleDecisions;
+    return current
+      ? { revision: current.revision, updatedAt: current.updatedAt, value: current.value }
+      : null;
+  },
+  readShopValue: (shop) => shop.services?.customerService?.aiAfterSaleDecisionsEnabled ?? true,
+  toDefaultInput: (value) => ({
+    group: GQL.ShopSettingGroup.CsAiAfterSaleDecisions,
+    aiAfterSaleDecisionsEnabled: value,
+  }),
+  toShopServicesInput: (value) => ({ customerService: { aiAfterSaleDecisionsEnabled: value } }),
+  // Off is a setting like any other.
+  isEmptyValue: () => false,
+  describeValue: (value, t) => t(value ? "shopSettings.values.on" : "shopSettings.values.off"),
+};
 
 export const csLogisticsRemindersGroup: SettingGroupDescriptor<LogisticsRemindersValue> = {
   group: GQL.ShopSettingGroup.CsLogisticsReminders,
@@ -241,8 +271,8 @@ export const csBadReviewFollowUpGroup: SettingGroupDescriptor<BadReviewFollowUpV
  * The Customer Service setting groups, in order. Adding a group is: its field in the defaults
  * document and model, a descriptor and an editor like the one above, its translations, and a
  * line here. The page shell, the list and the section do not change. The approved order is AI Customer
- * Service, business prompt, logistics reminders, escalation route, bad-review follow-up, message auto-translation; the per-shop entries (AI permissions, unpaid-order reminders)
- * come last, under their own label.
+ * Service, business prompt, logistics reminders, escalation route, bad-review follow-up, message auto-translation, AI handles refunds and returns; the per-shop entry (unpaid-order reminders)
+ * comes last, under their own label.
  */
 export const CUSTOMER_SERVICE_SETTING_GROUPS: readonly SettingGroupRegistration[] = [
   registerSettingGroup(csAiEnabledGroup),
@@ -251,5 +281,6 @@ export const CUSTOMER_SERVICE_SETTING_GROUPS: readonly SettingGroupRegistration[
   registerSettingGroup(csEscalationRouteGroup),
   registerSettingGroup(csBadReviewFollowUpGroup),
   registerSettingGroup(csMessageAutoTranslationGroup),
+  registerSettingGroup(csAiAfterSaleDecisionsGroup),
   ...CUSTOMER_SERVICE_PER_SHOP_ENTRIES,
 ];

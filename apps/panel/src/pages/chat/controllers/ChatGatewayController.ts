@@ -33,7 +33,6 @@ import type { RunPhase } from "../run-tracker.js";
 import { fetchGatewayInfo, trackEvent } from "../../../api/index.js";
 import { fetchChatSessions, updateChatSession } from "../../../api/chat-sessions.js";
 import type { ChatSessionMeta } from "../../../api/chat-sessions.js";
-import { setRunProfileForScope } from "../../../api/tool-registry.js";
 import { runtimeStatusStore } from "../../../store/runtime-status-store.js";
 import { saveImages, clearImages, restoreImages } from "../image-cache.js";
 import type { IChatStore } from "../store/chat-store.js";
@@ -155,7 +154,6 @@ export class ChatGatewayController {
   private terminalErrors = new Map<string, { runId: string; text: string; timestamp: number }>();
   private recentlyCompletedTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private pendingStopNotices = new Set<string>();
-  private pendingRunProfileUpdates = new Map<string, Promise<void>>();
   // Scroll hints — one-shot flags consumed by ChatPage on each render
   shouldInstantScroll = false;
   stickyHint = false;
@@ -1637,13 +1635,7 @@ export class ChatGatewayController {
     if (thinkingLevel) params.thinking = thinkingLevel;
 
     const client = this.client;
-    const pendingRunProfileUpdate = this.pendingRunProfileUpdates.get(activeKey);
-    (async () => {
-      if (pendingRunProfileUpdate) {
-        await pendingRunProfileUpdate;
-      }
-      await client.request("chat.send", params, 300_000);
-    })().catch((err) => {
+    client.request("chat.send", params, 300_000).catch((err) => {
       const raw = formatError(err) || this.t("chat.sendError");
       if (isTransientChatSendTransportError(raw)) {
         console.warn("[chat] chat.send transport error ignored; waiting for run events:", raw);
@@ -1730,28 +1722,6 @@ export class ChatGatewayController {
           });
         }
       });
-  }
-
-  pushRunProfileToScope(
-    profileId: string,
-    scopeKey: string,
-    runProfiles: Array<{ id: string }>,
-  ): Promise<void> {
-    let promise: Promise<void>;
-    if (!profileId || !runProfiles.find((p) => p.id === profileId)) {
-      promise = setRunProfileForScope(scopeKey, null);
-    } else {
-      promise = setRunProfileForScope(scopeKey, profileId);
-    }
-    this.pendingRunProfileUpdates.set(scopeKey, promise);
-    promise
-      .finally(() => {
-        if (this.pendingRunProfileUpdates.get(scopeKey) === promise) {
-          this.pendingRunProfileUpdates.delete(scopeKey);
-        }
-      })
-      .catch(() => {});
-    return promise;
   }
 
   // ---------------------------------------------------------------------------

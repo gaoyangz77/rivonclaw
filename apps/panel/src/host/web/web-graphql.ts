@@ -7,7 +7,6 @@ export const DELETION_MUTATION_MAP: Record<string, string> = {
   DeleteShop: "Shop",
   DisconnectAdsAdvertiser: "AdsAdvertiser",
   DeleteSurface: "Surface",
-  DeleteRunProfile: "RunProfile",
 };
 
 export interface OperationResult {

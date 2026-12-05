@@ -5465,7 +5465,7 @@ export interface AffiliateServiceSettings {
   enabled: Scalars["Boolean"]["output"];
   /** Who runs this shop's Affiliate service: the backend runner, a Desktop device, or nobody. Derived from deviceId. */
   executor: ServiceExecutor;
-  /** RunProfile ID for affiliate creator-management agent sessions. */
+  /** Always AFFILIATE_OPERATOR (ADR-146): custom run profiles were removed, so this never names anything else. Kept for older Desktop versions. */
   runProfileId?: Maybe<Scalars["String"]["output"]>;
   /** Explicit per-shop policy for following up after Sample content is fulfilled but attributed order volume remains low. Absent means unconfigured and disabled. */
   samplePerformanceFollowUp?: Maybe<AffiliateSamplePerformanceFollowUpSettings>;
@@ -5485,7 +5485,7 @@ export interface AffiliateServiceSettingsInput {
   deviceId?: InputMaybe<Scalars["String"]["input"]>;
   /** AI Affiliate flag. Omit or pass null to keep, true/false to set. */
   enabled?: InputMaybe<Scalars["Boolean"]["input"]>;
-  /** RunProfile ID for affiliate sessions. Omit or pass null to keep, empty string to clear. */
+  /** Only AFFILIATE_OPERATOR is accepted (custom run profiles were removed, ADR-146); kept for older Desktop versions. Omit or pass null to keep. */
   runProfileId?: InputMaybe<Scalars["String"]["input"]>;
   /** Explicit post-fulfillment Sample performance follow-up policy. Omit or null to keep the current value. */
   samplePerformanceFollowUp?: InputMaybe<AffiliateSamplePerformanceFollowUpSettingsInput>;
@@ -6276,6 +6276,8 @@ export type AgentAbortDisposition =
   (typeof AgentAbortDisposition)[keyof typeof AgentAbortDisposition];
 /** CS settings shared by AI and Panel. For AI updates, updateMask selects the only fields to write; masked null clears optional text/device fields, while masked booleans require true/false. Panel/legacy updates keep null values unchanged and use empty strings to clear optional text/device fields. */
 export interface AgentCsSettingsInput {
+  /** Whether the AI may decide after-sale requests (approve or reject returns, refunds and cancellations). When selected by updateMask, requires true/false. Otherwise unchanged. */
+  aiAfterSaleDecisionsEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Store instructions. When selected by updateMask, null or empty string clears them. Otherwise unchanged. */
   businessPrompt?: InputMaybe<Scalars["String"]["input"]>;
   /** Actual Desktop device ID handling CS; never invent it. When selected by updateMask, null or empty string unbinds without disabling CS. Otherwise unchanged. */
@@ -6308,8 +6310,6 @@ export interface AgentCsSettingsInput {
   pickupReminderEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Review optimization settings. Omit or pass null to keep. */
   reviewOptimization?: InputMaybe<ReviewOptimizationSettingsInput>;
-  /** Existing RunProfile ID for CS; selects a profile without editing permissions. When masked, must be non-empty. Use CUSTOMER_SERVICE to restore the standard profile. */
-  runProfileId?: InputMaybe<Scalars["String"]["input"]>;
   /** Nested configuration optimization within holdout Treatment traffic. Variant A is always the current production configuration. */
   unpaidOrderConfigExperiment?: InputMaybe<AgentUnpaidOrderConfigExperimentInput>;
   /** Unpaid-order evaluation patch. Omit/null to keep. Read the current evaluation first and pass the active experiment IDs when changing it. */
@@ -7613,13 +7613,6 @@ export interface CreateProductKnowledgeInput {
   name: Scalars["String"]["input"];
   qaMarkdown?: InputMaybe<Scalars["String"]["input"]>;
   usageInstructionsMarkdown?: InputMaybe<Scalars["String"]["input"]>;
-}
-
-/** Input for creating a new RunProfile */
-export interface CreateRunProfileInput {
-  name: Scalars["String"]["input"];
-  selectedToolIds: Array<Scalars["String"]["input"]>;
-  surfaceId: Scalars["String"]["input"];
 }
 
 export interface CreateScheduledTaskInput {
@@ -9543,6 +9536,8 @@ export interface CustomerServiceSessionsAcrossShopsResult {
 
 /** Customer service settings per shop (user-configurable) */
 export interface CustomerServiceSettings {
+  /** Whether the AI may decide after-sale requests: approve or reject returns, refunds and cancellations. When off, the AI can still look a request up and tell the buyer where it stands. Absent on shops from before the setting existed, which means on. */
+  aiAfterSaleDecisionsEnabled: Scalars["Boolean"]["output"];
   businessPrompt?: Maybe<Scalars["String"]["output"]>;
   csDeviceId?: Maybe<Scalars["String"]["output"]>;
   /**
@@ -9572,7 +9567,7 @@ export interface CustomerServiceSettings {
   /** Platform-managed CS system prompt (same for all shops on this backend version; versioned by EasyClaw operators). Returns null when no platform prompt is configured. Clients compose this with `businessPrompt` locally via the shared `assembleCsPrompt` helper. */
   platformSystemPrompt?: Maybe<Scalars["String"]["output"]>;
   reviewOptimization: ReviewOptimizationSettings;
-  /** RunProfile ID for CS agent sessions */
+  /** Always CUSTOMER_SERVICE (ADR-146): custom run profiles were removed, so this never names anything else. Kept for older Desktop versions. */
   runProfileId?: Maybe<Scalars["String"]["output"]>;
   /** Whether CS should proactively reach out for eligible unpaid orders. */
   unpaidOrderReachoutEnabled: Scalars["Boolean"]["output"];
@@ -9582,6 +9577,8 @@ export interface CustomerServiceSettings {
 
 /** Full CS settings including the internal holdout representation (Panel/backend use) */
 export interface CustomerServiceSettingsInput {
+  /** Whether the AI may decide after-sale requests (approve or reject returns, refunds and cancellations). When selected by updateMask, requires true/false. Otherwise unchanged. */
+  aiAfterSaleDecisionsEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Store instructions. When selected by updateMask, null or empty string clears them. Otherwise unchanged. */
   businessPrompt?: InputMaybe<Scalars["String"]["input"]>;
   /** Actual Desktop device ID handling CS; never invent it. When selected by updateMask, null or empty string unbinds without disabling CS. Otherwise unchanged. */
@@ -9610,7 +9607,7 @@ export interface CustomerServiceSettingsInput {
   releaseChatAssignment?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Review optimization settings. Omit or pass null to keep. */
   reviewOptimization?: InputMaybe<ReviewOptimizationSettingsInput>;
-  /** Existing RunProfile ID for CS; selects a profile without editing permissions. When masked, must be non-empty. Use CUSTOMER_SERVICE to restore the standard profile. */
+  /** Only CUSTOMER_SERVICE is accepted (custom run profiles were removed, ADR-146); kept for older Desktop versions. */
   runProfileId?: InputMaybe<Scalars["String"]["input"]>;
   /** Nested configuration optimization within holdout Treatment traffic. Variant A is always the current production configuration. */
   unpaidOrderConfigExperiment?: InputMaybe<AgentUnpaidOrderConfigExperimentInput>;
@@ -13952,8 +13949,6 @@ export interface Mutation {
   /** Create a payment through Stripe or Lakala. */
   createPayment: Payment;
   createProductKnowledge: ProductKnowledge;
-  /** Create a new run profile */
-  createRunProfile: RunProfile;
   createScheduledTask: ScheduledTaskInfo;
   /** Create a temporary Stripe Customer Portal session for the current user's active Stripe subscription. Use this for changing cards, viewing invoices, or Stripe-hosted subscription management. */
   createStripeBillingPortalSession: StripeBillingPortalSessionPayload;
@@ -14012,8 +14007,6 @@ export interface Mutation {
   /** Delete a seller-scoped manual tag and every reference to it: the tag is detached from every Creator relationship carrying it, removed from every approval policy condition, and any policy left with an empty positive tag condition is disabled rather than silently widened to every Creator. Staff only; the Agent may only select a tag. */
   deleteCreatorManualTag: DeleteCreatorManualTagResult;
   deleteExpertConversation: Scalars["Boolean"]["output"];
-  /** Delete a run profile */
-  deleteRunProfile: Scalars["Boolean"]["output"];
   /** Delete a task and its run history and stop its run in progress. Its chat session stays. */
   deleteScheduledTask: Scalars["Boolean"]["output"];
   /** Disconnect a shop (soft delete) */
@@ -14327,8 +14320,6 @@ export interface Mutation {
   updateAffiliateTargetCollaboration: UpdateAffiliateTargetCollaborationPayload;
   updateExpertMessage: ExpertMessage;
   updateProductKnowledge: ProductKnowledge;
-  /** Update an existing run profile */
-  updateRunProfile?: Maybe<RunProfile>;
   updateScheduledTask: ScheduledTaskInfo;
   /** Update an existing shop */
   updateShop?: Maybe<Shop>;
@@ -14629,10 +14620,6 @@ export interface MutationCreateProductKnowledgeArgs {
   input: CreateProductKnowledgeInput;
 }
 
-export interface MutationCreateRunProfileArgs {
-  input: CreateRunProfileInput;
-}
-
 export interface MutationCreateScheduledTaskArgs {
   input: CreateScheduledTaskInput;
 }
@@ -14780,10 +14767,6 @@ export interface MutationDeleteCreatorManualTagArgs {
 }
 
 export interface MutationDeleteExpertConversationArgs {
-  id: Scalars["ID"]["input"];
-}
-
-export interface MutationDeleteRunProfileArgs {
   id: Scalars["ID"]["input"];
 }
 
@@ -15626,11 +15609,6 @@ export interface MutationUpdateExpertMessageArgs {
 
 export interface MutationUpdateProductKnowledgeArgs {
   input: UpdateProductKnowledgeInput;
-}
-
-export interface MutationUpdateRunProfileArgs {
-  id: Scalars["ID"]["input"];
-  input: UpdateRunProfileInput;
 }
 
 export interface MutationUpdateScheduledTaskArgs {
@@ -19096,6 +19074,8 @@ export interface SetShopSettingDefaultInput {
   affiliateBusinessPrompt?: InputMaybe<Scalars["String"]["input"]>;
   /** AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS */
   affiliateSampleReviewInstructions?: InputMaybe<Scalars["String"]["input"]>;
+  /** CS_AI_AFTER_SALE_DECISIONS */
+  aiAfterSaleDecisionsEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** CS_BAD_REVIEW_FOLLOW_UP. Omitted nested fields take the shop defaults. */
   badReviewFollowUp?: InputMaybe<ReviewOptimizationSettingsInput>;
   /** CS_AI_ENABLED */
@@ -19260,6 +19240,14 @@ export interface ShopSettingAffiliateAiEnabledDefault {
   value: Scalars["Boolean"]["output"];
 }
 
+/** Account default of CS_AI_AFTER_SALE_DECISIONS: whether the AI may decide after-sale requests (approve or reject returns, refunds and cancellations). */
+export interface ShopSettingAiAfterSaleDecisionsDefault {
+  /** Bumped by one on every change of the value. */
+  revision: Scalars["Int"]["output"];
+  updatedAt: Scalars["DateTimeISO"]["output"];
+  value: Scalars["Boolean"]["output"];
+}
+
 /** Why the account default could not be written into a shop. */
 export const ShopSettingApplyFailureCode = {
   ApplyFailed: "APPLY_FAILED",
@@ -19315,6 +19303,7 @@ export interface ShopSettingDefaults {
   affiliateDecisionThresholds?: Maybe<ShopSettingDecisionThresholdsDefault>;
   affiliateSamplePerformanceFollowUp?: Maybe<ShopSettingSamplePerformanceFollowUpDefault>;
   affiliateSampleReviewInstructions?: Maybe<ShopSettingTextDefault>;
+  csAiAfterSaleDecisions?: Maybe<ShopSettingAiAfterSaleDecisionsDefault>;
   csAiEnabled?: Maybe<ShopSettingCsAiEnabledDefault>;
   csBadReviewFollowUp?: Maybe<ShopSettingBadReviewFollowUpDefault>;
   csBusinessPrompt?: Maybe<ShopSettingTextDefault>;
@@ -19349,6 +19338,7 @@ export const ShopSettingGroup = {
   AffiliateDecisionThresholds: "AFFILIATE_DECISION_THRESHOLDS",
   AffiliateSamplePerformanceFollowUp: "AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP",
   AffiliateSampleReviewInstructions: "AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS",
+  CsAiAfterSaleDecisions: "CS_AI_AFTER_SALE_DECISIONS",
   CsAiEnabled: "CS_AI_ENABLED",
   CsBadReviewFollowUp: "CS_BAD_REVIEW_FOLLOW_UP",
   CsBusinessPrompt: "CS_BUSINESS_PROMPT",
@@ -20803,13 +20793,6 @@ export interface UpdateProductKnowledgeInput {
   name: Scalars["String"]["input"];
   qaMarkdown: Scalars["String"]["input"];
   usageInstructionsMarkdown: Scalars["String"]["input"];
-}
-
-/** Input for updating an existing RunProfile */
-export interface UpdateRunProfileInput {
-  name?: InputMaybe<Scalars["String"]["input"]>;
-  selectedToolIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
-  surfaceId?: InputMaybe<Scalars["String"]["input"]>;
 }
 
 export interface UpdateScheduledTaskInput {

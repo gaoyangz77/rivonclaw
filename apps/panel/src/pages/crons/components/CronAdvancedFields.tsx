@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import { Select } from "../../../components/inputs/Select.js";
-import { RunProfileSelector } from "../../../components/inputs/RunProfileSelector.js";
 import type { CronJobFormData, CronWakeMode } from "../cron-utils.js";
 import { TkInfoTip } from "../../../components/design-system/index.js";
 
@@ -9,16 +8,9 @@ const WAKE_MODES: CronWakeMode[] = ["now", "next-heartbeat"];
 interface CronAdvancedFieldsProps {
   form: CronJobFormData;
   onUpdate: <K extends keyof CronJobFormData>(key: K, value: CronJobFormData[K]) => void;
-  selectedRunProfileId: string;
-  onRunProfileChange: (profileId: string) => void;
 }
 
-export function CronAdvancedFields({
-  form,
-  onUpdate,
-  selectedRunProfileId,
-  onRunProfileChange,
-}: CronAdvancedFieldsProps) {
+export function CronAdvancedFields({ form, onUpdate }: CronAdvancedFieldsProps) {
   const { t } = useTranslation();
 
   return (
@@ -85,15 +77,6 @@ export function CronAdvancedFields({
               value: m,
               label: t(`crons.wakeMode${m === "now" ? "Now" : "Heartbeat"}`),
             }))}
-          />
-        </div>
-        <div className="form-group crons-form-span-2">
-          <label className="form-label-block">{t("runProfileSelector.label")}</label>
-          <div className="form-hint">{t("runProfileSelector.hint")}</div>
-          <RunProfileSelector
-            value={selectedRunProfileId}
-            className="input-full"
-            onChange={onRunProfileChange}
           />
         </div>
       </div>

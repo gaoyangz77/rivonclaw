@@ -29,6 +29,7 @@ export const SHOP_FIELDS_FRAGMENT = gql`
         enabled
         pickupReminderEnabled
         deliveryFailureReminderEnabled
+        aiAfterSaleDecisionsEnabled
         messageAutoTranslation
         unpaidOrderReachoutEnabled
         unpaidOrderReachoutStages {
@@ -44,7 +45,6 @@ export const SHOP_FIELDS_FRAGMENT = gql`
           startedAt
         }
         businessPrompt
-        runProfileId
         csDeviceId
         executor
         escalationChannelId
@@ -66,7 +66,6 @@ export const SHOP_FIELDS_FRAGMENT = gql`
       }
       affiliateService {
         enabled
-        runProfileId
         deviceId
         executor
         businessPrompt

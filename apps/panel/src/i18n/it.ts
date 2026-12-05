@@ -1297,11 +1297,6 @@ export default {
     status: "Stato",
     seats: "Sedili",
     validUntil: "Valido fino al",
-    runProfilesDesc:
-      "Preset di strumenti che l’IA può usare. Selezionane uno o più quando avvii una chat o un’attività pianificata.",
-    defaultRunProfile: "Profilo di esecuzione predefinito",
-    defaultRunProfileHint:
-      "Applicato alle nuove sessioni quando non è selezionato alcun profilo specifico",
     noDefault: "Nessuno (solo strumenti di base)",
     llmKey: "Chiave LLM",
     llmKeySuspended: "Sospeso",
@@ -1883,7 +1878,7 @@ export default {
   surfaces: {
     title: "Superfici e profili di esecuzione",
     description:
-      "Le superfici definiscono quali strumenti sono disponibili per uno scenario di utilizzo. I profili di esecuzione selezionano strumenti specifici all'interno di una superficie per le singole esecuzioni.",
+      "Le superfici definiscono quali strumenti sono disponibili per uno scenario di utilizzo.",
     surfacesTitle: "Superfici",
     refreshTools: "Aggiorna strumenti",
     createSurface: "Nuova superficie",
@@ -1891,7 +1886,7 @@ export default {
     editSurface: "Modifica superficie",
     deleteSurface: "Elimina",
     confirmDeleteSurface:
-      "Sei sicuro di voler eliminare questa superficie? Verranno eliminati anche tutti i profili di corsa associati.",
+      "Sei sicuro di voler eliminare questa superficie?",
     name: "Nome",
     namePlaceholder: "ad es. Assistenza clienti",
     descriptionLabel: "Descrizione",
@@ -1907,21 +1902,6 @@ export default {
     failedToLoad: "Impossibile caricare le superfici.",
     failedToSave: "Impossibile salvare la superficie.",
     failedToDelete: "Impossibile eliminare la superficie.",
-    runProfilesTitle: "Esegui profili",
-    createRunProfile: "Nuovo profilo",
-    editRunProfile: "Modifica profilo",
-    deleteRunProfile: "Elimina",
-    confirmDeleteRunProfile: "Sei sicuro di voler eliminare questo profilo di corsa?",
-    profileName: "Nome",
-    profileNamePlaceholder: "ad es. Strumenti minimi",
-    selectedToolIds: "ID strumento selezionati",
-    selectedToolIdsPlaceholder: "ID strumento (separati da virgole)",
-    selectedToolIdsHint:
-      "Inserisci gli ID strumento separati da virgole. Questi sono gli strumenti selezionati per questo profilo di esecuzione.",
-    noRunProfiles: "Nessun profilo di corsa per questa superficie.",
-    failedToLoadProfiles: "Impossibile caricare i profili di esecuzione.",
-    failedToSaveProfile: "Impossibile salvare il profilo di esecuzione.",
-    failedToDeleteProfile: "Impossibile eliminare il profilo di corsa.",
     toolCount: "Strumenti {{count}}",
     categoryCount: "Categorie {{count}}",
     system: "Sistema",
@@ -1929,8 +1909,6 @@ export default {
     copySuffix: "(copia)",
     toolOutOfScope:
       "Questo strumento non è nell'elenco consentito della superficie principale e verrà ignorato in fase di esecuzione.",
-    surfaceNarrowWarning:
-      "I profili di corsa {{count}} utilizzano strumenti che non rientrano nell'ambito di questa superficie:",
     systemNames: {
       Default: "Predefinito",
       ECOMMERCE_SELLER: "Venditore di e-commerce",
@@ -1938,16 +1916,6 @@ export default {
       SHOP_OPERATIONS: "Operazioni di negozio",
       AFFILIATE_OPERATOR: "Operazioni affiliate",
     },
-  },
-  runProfileSelector: {
-    placeholder: "Seleziona un profilo di corsa...",
-    allTools: "Predefinito",
-    allToolsDesc: "Solo strumenti di sistema e di estensione",
-    label: "Esegui profilo",
-    hint: "Scegli quali strumenti sono disponibili per questa corsa.",
-    restrictedBadge: "Solo uso esterno",
-    restrictedHint:
-      "Usato dagli agenti rivolti ai clienti. Dopo averlo cambiato non potrai più selezionarlo.",
   },
   tiktokShops: {
     title: "TikTok Negozi",
@@ -3471,11 +3439,6 @@ export default {
         credits: "Utilizzo",
         sessions: "Statistiche della sessione",
         noCredits: "Nessun credito disponibile",
-        runProfile: "Autorizzazioni dell’IA",
-        runProfileLabel: "Esegui profilo",
-        runProfileHint:
-          "Scegli un profilo di autorizzazioni che stabilisce quali strumenti può usare l’IA del servizio clienti.",
-        runProfileNone: "Nessun profilo di esecuzione selezionato",
         availableTools: "Strumenti disponibili",
         toolCount: "Totale utensili {{count}}",
         csBindDevice: "Gestisci CS su questo dispositivo",
@@ -3522,11 +3485,6 @@ export default {
         bindConflictTitle: "Conflitto del dispositivo",
         thisDevice: "Gestito da questo dispositivo",
         otherDevice: "Gestito da un altro dispositivo",
-        runProfile: "Autorizzazioni dell'agente",
-        runProfileLabel: "Esegui profilo",
-        runProfileHint:
-          "Seleziona un RunProfile per controllare quali strumenti di affiliazione può utilizzare l'agente.",
-        runProfileNone: "Nessun profilo di esecuzione selezionato",
         modelScopeDiagnostics: "Diagnostica per ambito del modello (non è la selezione in uso)",
         modelScopeDiagnosticsLeader: "Ambito con le migliori prestazioni: {{scope}}",
         modelScopeDiagnosticsHint:

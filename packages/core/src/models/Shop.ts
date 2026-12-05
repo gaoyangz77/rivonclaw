@@ -8,6 +8,11 @@ export const CustomerServiceConfigModel = types
   .model("CustomerServiceConfig", {
     enabled: types.optional(types.boolean, false),
     unpaidOrderReachoutEnabled: types.optional(types.boolean, false),
+    /**
+     * Whether the AI may decide after-sale requests (approve or reject refunds, returns and
+     * cancellations). On unless a shop says otherwise; the backend reports it on every shop.
+     */
+    aiAfterSaleDecisionsEnabled: types.optional(types.boolean, true),
     pickupReminderEnabled: types.optional(types.boolean, false),
     deliveryFailureReminderEnabled: types.optional(types.boolean, false),
     messageAutoTranslation: types.optional(

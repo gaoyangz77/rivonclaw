@@ -22,7 +22,7 @@ const en = {
       "Connect a real store first to save store rules, set up alerts, and turn on live AI Customer Service.",
     connectRealShopBtn: "Connect Real Store",
 
-    // Step 1: Device & Run Profile
+    // Step 1: Device
     step1Title: "Step 1: Choose store & confirm what AI can do",
     selectShopLabel: "Store",
     deviceSectionTitle: "Computer for background replies",
@@ -42,13 +42,6 @@ const en = {
     deviceBridgeUnavailable:
       "You can finish setup right here. Open the desktop app later for background auto-replies.",
     deviceIdLoading: "Detecting this computer's device ID...",
-    runProfileSectionTitle: "AI Permissions & Tools",
-    runProfileLabel: "AI permission template",
-    runProfileNone: "Standard defaults",
-    runProfileHint:
-      "Pick a template to see which shop info AI can look up while replying.",
-    runProfileToolsLabel: "Available tools ({{count}})",
-    runProfileSaved: "Template saved",
     step1NextBtn: "Next: Set Store Rules",
 
     // Step 2: Rules & Redlines + CsRuleTemplateBuilder
@@ -203,12 +196,6 @@ const zh: OnboardingCsBundle = {
     deviceBridgeUnavailable:
       "网页端可直接完成配置；如需电脑后台自动回消息，后续打开桌面端即可。",
     deviceIdLoading: "正在获取当前电脑设备 ID...",
-    runProfileSectionTitle: "AI 权限模板与可用工具",
-    runProfileLabel: "AI 权限模板",
-    runProfileNone: "标准默认模板",
-    runProfileHint: "选择模板后，可查看 AI 回复买家时能自动查询哪些店铺信息。",
-    runProfileToolsLabel: "可用工具（{{count}} 项）",
-    runProfileSaved: "模板已保存",
     step1NextBtn: "下一步：设置客服规则",
 
     step2Title: "第 2 步：设置本店客服规则与退款红线",

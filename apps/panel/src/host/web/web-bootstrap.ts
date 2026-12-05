@@ -2,7 +2,6 @@ import {
   INIT_BILLING_OVERVIEW_QUERY,
   INIT_ME_QUERY,
   INIT_PLATFORM_APPS_QUERY,
-  INIT_RUN_PROFILES_QUERY,
   INIT_SHOPS_QUERY,
   INIT_SURFACES_QUERY,
   TOOL_SPECS_SYNC_QUERY,
@@ -50,7 +49,6 @@ export async function bootstrapEntities(
     const queries: Array<[string, string]> = [
       ["ToolSpecsSync", TOOL_SPECS_SYNC_QUERY],
       ["Surfaces", INIT_SURFACES_QUERY],
-      ["RunProfiles", INIT_RUN_PROFILES_QUERY],
       ["PlatformApps", INIT_PLATFORM_APPS_QUERY],
       ["BillingOverview", INIT_BILLING_OVERVIEW_QUERY],
       ...(hasEcommerce ? ([["Shops", INIT_SHOPS_QUERY]] as Array<[string, string]>) : []),

@@ -80,6 +80,14 @@ const en = {
           },
         },
       },
+      csAiAfterSaleDecisions: {
+        title: "AI handles refunds and returns",
+        cardTitle: "AI handles refunds and returns · Account setting",
+        cardHint: "When on, the AI can approve or reject a buyer's refund, return or cancellation request.",
+        editorLabel: "AI handles refunds and returns",
+        editorNote: "When off, the AI still looks the request up and tells the buyer where it stands, and hands it off to a person when a decision is needed; you handle it in After-sale review.",
+        describe: "AI handles refunds and returns: {{state}}",
+      },
       csLogisticsReminders: {
         title: "Logistics reminders",
         cardTitle: "Logistics reminders · Account setting",
@@ -300,6 +308,14 @@ const zh: ShopSettingTranslations = {
           },
         },
       },
+      csAiAfterSaleDecisions: {
+        title: "AI 处理退款和退货",
+        cardTitle: "AI 处理退款和退货 · 账号设置",
+        cardHint: "开着时，买家申请退款、退货或取消订单，AI 可以直接同意或拒绝。",
+        editorLabel: "AI 处理退款和退货",
+        editorNote: "关掉后，AI 仍会查询申请进度并告诉买家；需要同意或拒绝时转人工，由你在售后审核里处理。",
+        describe: "AI 处理退款和退货：{{state}}",
+      },
       csLogisticsReminders: {
         title: "物流提醒",
         cardTitle: "物流提醒 · 账号设置",
@@ -516,6 +532,14 @@ const de: ShopSettingTranslations = {
             shopFacts: "Informationen zum Shop, die nicht in der Wissensdatenbank stehen, sowie besondere Versand- oder Logistikregelungen.",
           },
         },
+      },
+      csAiAfterSaleDecisions: {
+        title: "KI bearbeitet Erstattungen und Rücksendungen",
+        cardTitle: "KI bearbeitet Erstattungen und Rücksendungen · Kontoeinstellung",
+        cardHint: "Wenn aktiv, kann die KI Erstattungs-, Rücksende- oder Stornierungsanfragen von Käufern direkt genehmigen oder ablehnen.",
+        editorLabel: "KI bearbeitet Erstattungen und Rücksendungen",
+        editorNote: "Wenn aus, schlägt die KI Anfragen weiterhin nach und sagt dem Käufer den Stand; ist eine Entscheidung nötig, übergibt sie an eine Person, und Sie bearbeiten die Anfrage unter „Reklamationsprüfung“.",
+        describe: "KI bearbeitet Erstattungen und Rücksendungen: {{state}}",
       },
       csLogisticsReminders: {
         title: "Logistikerinnerungen",
@@ -736,6 +760,14 @@ const es: ShopSettingTranslations = {
           },
         },
       },
+      csAiAfterSaleDecisions: {
+        title: "La IA gestiona reembolsos y devoluciones",
+        cardTitle: "La IA gestiona reembolsos y devoluciones · Configuración de la cuenta",
+        cardHint: "Si está activado, la IA puede aprobar o rechazar directamente la solicitud de reembolso, devolución o cancelación de un comprador.",
+        editorLabel: "La IA gestiona reembolsos y devoluciones",
+        editorNote: "Si se desactiva, la IA sigue consultando la solicitud e informa al comprador de su estado; cuando hace falta decidir, la pasa a una persona y tú la gestionas en «Revisión posventa».",
+        describe: "La IA gestiona reembolsos y devoluciones: {{state}}",
+      },
       csLogisticsReminders: {
         title: "Recordatorios de logística",
         cardTitle: "Recordatorios de logística · Configuración de la cuenta",
@@ -953,6 +985,14 @@ const fr: ShopSettingTranslations = {
             shopFacts: "Informations sur la boutique absentes de la base de connaissances, et les arrangements particuliers d’expédition ou de logistique.",
           },
         },
+      },
+      csAiAfterSaleDecisions: {
+        title: "L'IA traite les remboursements et retours",
+        cardTitle: "L'IA traite les remboursements et retours · Paramètre du compte",
+        cardHint: "Si c'est activé, l'IA peut accepter ou refuser directement la demande de remboursement, de retour ou d'annulation d'un acheteur.",
+        editorLabel: "L'IA traite les remboursements et retours",
+        editorNote: "Si c'est désactivé, l'IA consulte toujours la demande et informe l'acheteur de son état ; quand une décision est nécessaire, elle la transmet à une personne et vous la traitez dans « Examen des demandes SAV ».",
+        describe: "L'IA traite les remboursements et retours : {{state}}",
       },
       csLogisticsReminders: {
         title: "Rappels logistiques",
@@ -1174,6 +1214,14 @@ const id: ShopSettingTranslations = {
           },
         },
       },
+      csAiAfterSaleDecisions: {
+        title: "AI menangani refund dan retur",
+        cardTitle: "AI menangani refund dan retur · Pengaturan akun",
+        cardHint: "Jika aktif, AI dapat langsung menyetujui atau menolak permintaan refund, retur, atau pembatalan dari pembeli.",
+        editorLabel: "AI menangani refund dan retur",
+        editorNote: "Jika nonaktif, AI tetap memeriksa permintaan dan memberi tahu pembeli statusnya; saat perlu keputusan, AI menyerahkannya ke orang, dan Anda menanganinya di \"Tinjauan purna jual\".",
+        describe: "AI menangani refund dan retur: {{state}}",
+      },
       csLogisticsReminders: {
         title: "Pengingat logistik",
         cardTitle: "Pengingat logistik · Pengaturan akun",
@@ -1391,6 +1439,14 @@ const it: ShopSettingTranslations = {
             shopFacts: "Informazioni sul negozio che non sono nella base di conoscenza e accordi speciali di spedizione o logistica.",
           },
         },
+      },
+      csAiAfterSaleDecisions: {
+        title: "L'AI gestisce rimborsi e resi",
+        cardTitle: "L'AI gestisce rimborsi e resi · Impostazione dell'account",
+        cardHint: "Quando è attivo, l'AI può approvare o rifiutare direttamente la richiesta di rimborso, reso o annullamento di un acquirente.",
+        editorLabel: "L'AI gestisce rimborsi e resi",
+        editorNote: "Quando è disattivato, l'AI continua a consultare la richiesta e a dire all'acquirente a che punto è; se serve una decisione, la passa a una persona e tu la gestisci in «Revisione post-vendita».",
+        describe: "L'AI gestisce rimborsi e resi: {{state}}",
       },
       csLogisticsReminders: {
         title: "Promemoria logistici",
@@ -1610,6 +1666,14 @@ const th: ShopSettingTranslations = {
             shopFacts: "ข้อมูลของร้านที่ไม่มีในฐานความรู้ รวมถึงข้อตกลงพิเศษด้านการจัดส่งหรือโลจิสติกส์",
           },
         },
+      },
+      csAiAfterSaleDecisions: {
+        title: "เอไอจัดการการคืนเงินและการคืนสินค้า",
+        cardTitle: "เอไอจัดการการคืนเงินและการคืนสินค้า · การตั้งค่าบัญชี",
+        cardHint: "เมื่อเปิด เอไอสามารถอนุมัติหรือปฏิเสธคำขอคืนเงิน คืนสินค้า หรือยกเลิกคำสั่งซื้อของผู้ซื้อได้โดยตรง",
+        editorLabel: "เอไอจัดการการคืนเงินและการคืนสินค้า",
+        editorNote: "เมื่อปิด เอไอยังตรวจสอบคำขอและแจ้งสถานะให้ผู้ซื้อ และส่งต่อให้คนเมื่อต้องตัดสินใจ คุณจัดการได้ใน “ตรวจสอบหลังการขาย”",
+        describe: "เอไอจัดการการคืนเงินและการคืนสินค้า: {{state}}",
       },
       csLogisticsReminders: {
         title: "การเตือนด้านโลจิสติกส์",

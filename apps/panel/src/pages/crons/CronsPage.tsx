@@ -1,7 +1,6 @@
 import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { trackEvent } from "../../api/index.js";
-import { setRunProfileForScope } from "../../api/tool-registry.js";
 import { TkConfirmDialog as ConfirmDialog } from "../../components/design-system/index.js";
 import {
   TkAlert,
@@ -15,7 +14,6 @@ import {
 } from "../../components/design-system/index.js";
 import { useCronManager } from "./useCronManager.js";
 import { CronJobForm } from "./CronJobForm.js";
-import { SUBMIT_RUN_PROFILE_ID_KEY } from "./hooks/useCronForm.js";
 import { CronRunHistory } from "./CronRunHistory.js";
 import { CronJobTable } from "./components/CronJobTable.js";
 import type { CronJob, CronListParams } from "./cron-utils.js";
@@ -121,18 +119,11 @@ export function CronsPage() {
 
   const handleFormSubmit = useCallback(
     async (params: Record<string, unknown>) => {
-      const runProfileIdRaw = params[SUBMIT_RUN_PROFILE_ID_KEY];
-      const runProfileId = typeof runProfileIdRaw === "string" ? runProfileIdRaw : null;
-      const cronParams = { ...params };
-      delete cronParams[SUBMIT_RUN_PROFILE_ID_KEY];
-
       const isCreate = !editingJob;
       if (editingJob) {
-        await cron.updateJob(editingJob.id, cronParams);
-        await setRunProfileForScope(editingJob.id, runProfileId);
+        await cron.updateJob(editingJob.id, params);
       } else {
-        const newJob = await cron.addJob(cronParams);
-        await setRunProfileForScope(newJob.id, runProfileId);
+        await cron.addJob(params);
       }
       if (isCreate) trackEvent("cron.created");
       setFormOpen(false);

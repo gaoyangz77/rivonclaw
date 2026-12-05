@@ -44,7 +44,6 @@ interface ShopUpdateInput {
         holdoutPercent?: number;
       };
       businessPrompt?: string | null;
-      runProfileId?: string;
       csDeviceId?: string | null;
       escalationChannelId?: string | null;
       escalationRecipientId?: string | null;
@@ -64,7 +63,6 @@ interface ShopUpdateInput {
     };
     affiliateService?: {
       enabled?: boolean;
-      runProfileId?: string | null;
       deviceId?: string | null;
       businessPrompt?: string | null;
       sampleReviewInstructions?: string | null;
@@ -98,23 +96,20 @@ function requiredDeviceId(deviceId: string | null | undefined): string {
 
 /**
  * What switching Affiliate service on writes onto a shop beyond `enabled`:
- * the operator profile and the expected-sales threshold the Affiliate Agent
- * compares against, each only when the shop has none yet. Shared by the
+ * the expected-sales threshold the Affiliate Agent compares against, only
+ * when the shop has none yet. Shared by the
  * Desktop path (which also binds a device) and the backend path.
  */
 export function affiliateEnableDefaults(
-  affiliateService: { runProfileId?: string | null; decisionThresholds?: { minExpectedSalesUnits?: number | null } | null } | null | undefined,
+  affiliateService: { decisionThresholds?: { minExpectedSalesUnits?: number | null } | null } | null | undefined,
   options: { keepThresholds?: boolean } = {},
 ) {
   const existingMinExpectedSalesUnits = affiliateService?.decisionThresholds?.minExpectedSalesUnits;
-  return {
-    ...(!affiliateService?.runProfileId ? { runProfileId: "AFFILIATE_OPERATOR" } : {}),
-    // `keepThresholds`: the shop follows an account setting for the threshold, and a write of its own
-    // value would take it out of that setting.
-    ...(typeof existingMinExpectedSalesUnits !== "number" && !options.keepThresholds
-      ? { decisionThresholds: { minExpectedSalesUnits: DEFAULT_MIN_EXPECTED_SALES_UNITS } }
-      : {}),
-  };
+  // `keepThresholds`: the shop follows an account setting for the threshold, and a write of its own
+  // value would take it out of that setting.
+  return typeof existingMinExpectedSalesUnits !== "number" && !options.keepThresholds
+    ? { decisionThresholds: { minExpectedSalesUnits: DEFAULT_MIN_EXPECTED_SALES_UNITS } }
+    : {};
 }
 
 /**

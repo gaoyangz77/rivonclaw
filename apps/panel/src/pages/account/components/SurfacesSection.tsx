@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { Surface, RunProfile } from "../account-types.js";
+import type { Surface } from "../account-types.js";
 import {
   TkAlert,
   TkBadge,
@@ -15,7 +15,6 @@ import { AccountListRow } from "./AccountChipList.js";
 
 interface SurfacesSectionProps {
   surfaces: Surface[];
-  profiles: RunProfile[];
   surfaceError: string | null;
   resolveSystemName: (name: string, isSystem: boolean) => string;
   toolDisplayLabel: (toolId: string) => string;
@@ -29,7 +28,6 @@ interface SurfacesSectionProps {
 
 export function SurfacesSection({
   surfaces,
-  profiles,
   surfaceError,
   resolveSystemName,
   toolDisplayLabel,
@@ -73,7 +71,6 @@ export function SurfacesSection({
               {surfaces.map((s) => {
                 const isSystem = !s.userId;
                 const isDefault = isSystem && s.id === "Default";
-                const profileCount = profiles.filter((p) => p.surfaceId === s.id).length;
                 const showsTools = !isDefault && s.allowedToolIds.length > 0;
                 return (
                   <AccountListRow
@@ -86,9 +83,6 @@ export function SurfacesSection({
                       </>
                     }
                     meta={[
-                      profileCount > 0
-                        ? `${profileCount} ${t("surfaces.runProfilesTitle").toLowerCase()}`
-                        : "",
                       showsTools ? t("surfaces.toolCount", { count: s.allowedToolIds.length }) : "",
                     ]}
                     chips={

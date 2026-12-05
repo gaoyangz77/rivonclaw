@@ -21,9 +21,6 @@ async function agentNameAfterStart(identity: Record<string, unknown>): Promise<s
     fetchChatSessions: vi.fn().mockResolvedValue([]),
     updateChatSession: vi.fn().mockResolvedValue(undefined),
   }));
-  vi.doMock("../../src/api/tool-registry.js", () => ({
-    setRunProfileForScope: vi.fn().mockResolvedValue(undefined),
-  }));
   vi.doMock("../../src/store/runtime-status-store.js", () => ({ runtimeStatusStore }));
   vi.doMock("../../src/pages/chat/chat-event-bridge.js", () => ({
     ChatEventBridge: class {

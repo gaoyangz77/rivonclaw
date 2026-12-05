@@ -27,7 +27,7 @@ export type ShopAiRunnerOutcome = "present" | "bound" | "assigned";
 interface ShopAiRunnerSelf {
   shops: ReadonlyArray<
     ShopRunnerFacts & {
-      services?: { affiliateService?: { runProfileId?: string | null; decisionThresholds?: { minExpectedSalesUnits?: number | null } | null } | null } | null;
+      services?: { affiliateService?: { decisionThresholds?: { minExpectedSalesUnits?: number | null } | null } | null } | null;
       settingSource(group: GQL.ShopSettingGroup): { mode: GQL.ShopSettingSourceMode };
     }
   >;
@@ -41,7 +41,7 @@ interface ShopAiRunnerSelf {
  *
  * - the shop already has a bound computer or the cloud runner: nothing is called;
  * - Desktop host: bind this computer to the shop, and for Affiliate also fill in the defaults the
- *   old switch applied (operator profile, a minimum expected sales when the shop has none);
+ *   old switch applied (a minimum expected sales when the shop has none);
  * - web host: hand the service to the cloud runner when the account may (the same `assign` call the
  *   old switch made), otherwise fail with `ShopAiRunnerUnavailableError`.
  *

@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { TkButton } from "../../../components/design-system/index.js";
 import { Select } from "../../../components/inputs/Select.js";
-import { RunProfileSelector } from "../../../components/inputs/RunProfileSelector.js";
 import { formatTokenCount } from "../chat-utils.js";
 
 export interface ChatStatusBarProps {
@@ -12,8 +11,6 @@ export interface ChatStatusBarProps {
   onThinkingLevelChange: (level: string) => void;
   totalTokens: number;
   contextWindow: number | null;
-  selectedRunProfileId: string;
-  onRunProfileChange: (id: string) => void;
   onReset: () => void;
 }
 
@@ -24,8 +21,6 @@ export const ChatStatusBar = observer(function ChatStatusBar({
   onThinkingLevelChange,
   totalTokens,
   contextWindow,
-  selectedRunProfileId,
-  onRunProfileChange,
   onReset,
 }: ChatStatusBarProps) {
   const { t } = useTranslation();
@@ -77,12 +72,6 @@ export const ChatStatusBar = observer(function ChatStatusBar({
         </span>
       )}
       <span className="chat-status-spacer" />
-      <RunProfileSelector
-        value={selectedRunProfileId}
-        onChange={onRunProfileChange}
-        className="chat-profile-select"
-        size="compact"
-      />
       <TkButton
         size="sm"
         onClick={onReset}

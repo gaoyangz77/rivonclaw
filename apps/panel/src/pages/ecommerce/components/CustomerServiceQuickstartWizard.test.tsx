@@ -20,25 +20,6 @@ import {
 
 const mockEntityStore = {
   shops: [] as QuickstartShopHandle[],
-  allRunProfiles: [
-    {
-      id: "CS_STANDARD",
-      name: "CS_STANDARD",
-      userId: "",
-      selectedToolIds: ["ecom_get_order", "ecom_get_logistics"],
-    },
-    {
-      id: "CS_CUSTOM",
-      name: "高阶售后方案",
-      userId: "user-1",
-      selectedToolIds: ["ecom_get_order", "ecom_get_logistics", "ecom_issue_coupon"],
-    },
-  ],
-  availableTools: [
-    { id: "ecom_get_order", category: "orders", displayName: "Query Order" },
-    { id: "ecom_get_logistics", category: "logistics", displayName: "Track Logistics" },
-    { id: "ecom_issue_coupon", category: "marketing", displayName: "Issue Coupon" },
-  ],
   channelAccounts: [] as Array<Record<string, unknown>>,
   billingOverview: null as null | { shops: Array<{ shopId: string; customerService: null }> },
 };
@@ -110,7 +91,6 @@ function createMockShop(overrides?: {
   alias?: string;
   enabled?: boolean;
   csDeviceId?: string | null;
-  runProfileId?: string | null;
   businessPrompt?: string | null;
   escalationChannelId?: string | null;
   escalationRecipientId?: string | null;
@@ -118,7 +98,6 @@ function createMockShop(overrides?: {
   const state = {
     enabled: overrides?.enabled ?? false,
     csDeviceId: overrides?.csDeviceId ?? null,
-    runProfileId: overrides?.runProfileId ?? null,
     businessPrompt: overrides?.businessPrompt ?? null,
     escalationChannelId: overrides?.escalationChannelId ?? null,
     escalationRecipientId: overrides?.escalationRecipientId ?? null,
@@ -145,7 +124,6 @@ function createMockShop(overrides?: {
     const cs = input.services?.customerService;
     if (cs) {
       if (cs.enabled !== undefined) state.enabled = cs.enabled;
-      if (cs.runProfileId !== undefined) state.runProfileId = cs.runProfileId;
       if (cs.businessPrompt !== undefined) state.businessPrompt = cs.businessPrompt;
       if (cs.escalationChannelId !== undefined) state.escalationChannelId = cs.escalationChannelId;
       if (cs.escalationRecipientId !== undefined) {
@@ -263,11 +241,10 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
     vi.clearAllMocks();
   });
 
-  it("does NOT auto-enable CS in Step 1, supports device binding + conflict + run profile, and activates only in Step 4", async () => {
+  it("does NOT auto-enable CS in Step 1, supports device binding + conflict, and activates only in Step 4", async () => {
     const { shop, setCustomerServiceEnabled, update } = createMockShop({
       enabled: false,
       csDeviceId: null,
-      runProfileId: "CS_STANDARD",
     });
     mockEntityStore.shops = [shop];
     mockDeviceBinding.handleBindDevice = vi.fn(async (shopId: string) => {
@@ -297,7 +274,6 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
     // Step 1: CS must NOT be enabled on open
     expect(setCustomerServiceEnabled).not.toHaveBeenCalled();
     expect(screen.getByTestId("cs-wizard-step-1")).toBeTruthy();
-    expect(screen.getByText("可用工具（2 项）")).toBeTruthy();
 
     // Bind current desktop device
     fireEvent.click(screen.getByRole("button", { name: "绑定当前电脑" }));

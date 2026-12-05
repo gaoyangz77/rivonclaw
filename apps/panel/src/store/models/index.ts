@@ -1,7 +1,6 @@
 export { AppSettingsModel } from "./AppSettingsModel.js";
 export { UserModel } from "./UserModel.js";
 export { SurfaceModel } from "./SurfaceModel.js";
-export { RunProfileModel } from "./RunProfileModel.js";
 export { ShopModel } from "./ShopModel.js";
 export { AdsAdvertiserModel } from "./AdsAdvertiserModel.js";
 export { AdsStoreBindingModel } from "@rivonclaw/core/models";

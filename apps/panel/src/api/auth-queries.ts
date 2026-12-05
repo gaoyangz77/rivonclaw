@@ -165,15 +165,6 @@ export const UNENROLL_MODULE_MUTATION = gql`
   }
 `;
 
-export const SET_DEFAULT_RUN_PROFILE_MUTATION = gql`
-  ${ME_FIELDS_FRAGMENT}
-  mutation SetDefaultRunProfile($runProfileId: String) {
-    setDefaultRunProfile(runProfileId: $runProfileId) {
-      ...MeFields
-    }
-  }
-`;
-
 export const SET_ACCOUNT_PREFERENCES_MUTATION = gql`
   ${ME_FIELDS_FRAGMENT}
   mutation SetAccountPreferences($locale: AppLocale, $timeZone: SupportedTimezone) {

@@ -55,6 +55,11 @@ export const SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT = gql`
         }
       }
     }
+    csAiAfterSaleDecisions {
+      revision
+      updatedAt
+      value
+    }
     csBusinessPrompt {
       revision
       updatedAt

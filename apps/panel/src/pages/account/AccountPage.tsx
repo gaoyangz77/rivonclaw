@@ -5,19 +5,14 @@ import { TkConfirmDialog as ConfirmDialog } from "../../components/design-system
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useToolDisplayLabel } from "../../lib/tool-display.js";
 import { useSurfaceForm } from "./hooks/useSurfaceForm.js";
-import { useRunProfileForm } from "./hooks/useRunProfileForm.js";
-import { useDefaultRunProfile } from "./hooks/useDefaultRunProfile.js";
 import { AccountProfileCard } from "./components/AccountProfileCard.js";
 import { SurfacesSection } from "./components/SurfacesSection.js";
 import { SurfaceFormModal } from "./components/SurfaceFormModal.js";
 import { SurfacePresetModal } from "./components/SurfacePresetModal.js";
-import { RunProfilesSection } from "./components/RunProfilesSection.js";
-import { RunProfileFormModal } from "./components/RunProfileFormModal.js";
-import { RunProfilePresetModal } from "./components/RunProfilePresetModal.js";
 import { AccountPreferencesSection } from "./components/AccountPreferencesSection.js";
 import { TkPageFrame, TkPageHeader, TkPanel } from "../../components/design-system/index.js";
 
-/** Resolve a display name for system-provided surfaces/profiles via i18n. */
+/** Resolve a display name for system-provided surfaces via i18n. */
 function useSystemName() {
   const { t } = useTranslation();
   return (name: string, isSystem: boolean) =>
@@ -56,25 +51,17 @@ export const AccountPage = observer(function AccountPage({
     return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   }, [entityStore]);
 
-  // Read surfaces and run-profiles from MST store (auto-synced via SSE)
+  // Read surfaces from MST store (auto-synced via SSE)
   const surfaces = entityStore.allSurfaces;
-  const profiles = entityStore.allRunProfiles;
 
   // ── Refresh tools state ──
   const [refreshingTools, setRefreshingTools] = useState(false);
 
   // ── Confirm dialog state ──
   const [confirmDeleteSurfaceId, setConfirmDeleteSurfaceId] = useState<string | null>(null);
-  const [confirmDeleteProfileId, setConfirmDeleteProfileId] = useState<string | null>(null);
 
   // ── Hooks ──
-  const { savingDefault, defaultProfileError, handleDefaultProfileChange } = useDefaultRunProfile();
-
   const surfaceForm = useSurfaceForm();
-
-  const profileForm = useRunProfileForm({
-    onDefaultProfileCleared: () => handleDefaultProfileChange(""),
-  });
 
   // ── Refresh tools handler ──
   async function handleRefreshTools() {
@@ -115,11 +102,6 @@ export const AccountPage = observer(function AccountPage({
     );
   }
 
-  const surfaceNameById: Record<string, string> = {};
-  for (const s of surfaces) {
-    surfaceNameById[s.id] = resolveSystemName(s.name, !s.userId);
-  }
-
   return (
     <TkPageFrame className="account-page" data-tutorial-id="account-page">
       <TkPageHeader title={t("nav.account")} />
@@ -132,7 +114,6 @@ export const AccountPage = observer(function AccountPage({
       {/* ── Surfaces ── */}
       <SurfacesSection
         surfaces={surfaces}
-        profiles={profiles}
         surfaceError={surfaceForm.surfaceError}
         resolveSystemName={resolveSystemName}
         toolDisplayLabel={toolDisplayLabel}
@@ -144,24 +125,6 @@ export const AccountPage = observer(function AccountPage({
         onOpenPreset={surfaceForm.openPresetModal}
       />
 
-      {/* ── Run Profiles ── */}
-      <RunProfilesSection
-        profiles={profiles}
-        surfaces={surfaces}
-        profileError={profileForm.profileError}
-        defaultRunProfileId={user?.defaultRunProfileId}
-        resolveSystemName={resolveSystemName}
-        toolDisplayLabel={toolDisplayLabel}
-        surfaceNameById={surfaceNameById}
-        savingDefault={savingDefault}
-        defaultProfileError={defaultProfileError}
-        onDefaultProfileChange={handleDefaultProfileChange}
-        onCreateProfile={profileForm.openCreateProfile}
-        onOpenPreset={profileForm.openPresetModal}
-        onEditProfile={profileForm.openEditProfile}
-        onDeleteProfile={(id) => setConfirmDeleteProfileId(id)}
-      />
-
       {/* ── Surface Modal ── */}
       <SurfaceFormModal
         isOpen={surfaceForm.surfaceModalOpen}
@@ -170,7 +133,6 @@ export const AccountPage = observer(function AccountPage({
         surfaceDescription={surfaceForm.surfaceDescription}
         surfaceToolIds={surfaceForm.surfaceToolIds}
         savingSurface={surfaceForm.savingSurface}
-        profiles={profiles}
         onNameChange={surfaceForm.setSurfaceName}
         onDescriptionChange={surfaceForm.setSurfaceDescription}
         onToolIdsChange={surfaceForm.setSurfaceToolIds}
@@ -204,52 +166,6 @@ export const AccountPage = observer(function AccountPage({
           }
         }}
         onCancel={() => setConfirmDeleteSurfaceId(null)}
-      />
-
-      {/* ── Delete RunProfile Confirm ── */}
-      <ConfirmDialog
-        isOpen={confirmDeleteProfileId !== null}
-        title={t("surfaces.deleteRunProfile")}
-        message={t("surfaces.confirmDeleteRunProfile")}
-        confirmLabel={t("common.delete")}
-        cancelLabel={t("common.cancel")}
-        onConfirm={() => {
-          if (confirmDeleteProfileId) {
-            setConfirmDeleteProfileId(null);
-            profileForm.handleDeleteProfile(confirmDeleteProfileId);
-          }
-        }}
-        onCancel={() => setConfirmDeleteProfileId(null)}
-      />
-
-      {/* ── RunProfile Preset Modal ── */}
-      <RunProfilePresetModal
-        isOpen={profileForm.presetModalOpen}
-        profiles={profiles}
-        selectedPresetId={profileForm.selectedPresetId}
-        savingProfile={profileForm.savingProfile}
-        resolveSystemName={resolveSystemName}
-        surfaceNameById={surfaceNameById}
-        onSelectedPresetIdChange={profileForm.setSelectedPresetId}
-        onCreateFromPreset={() => profileForm.handleCreateFromPreset(profiles)}
-        onClose={profileForm.closePresetModal}
-      />
-
-      {/* ── RunProfile Modal ── */}
-      <RunProfileFormModal
-        isOpen={profileForm.profileModalOpen}
-        editingProfileId={profileForm.editingProfileId}
-        profileName={profileForm.profileName}
-        profileToolIds={profileForm.profileToolIds}
-        profileSurfaceId={profileForm.profileSurfaceId}
-        savingProfile={profileForm.savingProfile}
-        surfaces={surfaces}
-        resolveSystemName={resolveSystemName}
-        onNameChange={profileForm.setProfileName}
-        onToolIdsChange={profileForm.setProfileToolIds}
-        onSurfaceIdChange={profileForm.setProfileSurfaceId}
-        onSave={profileForm.handleSaveProfile}
-        onClose={profileForm.closeProfileModal}
       />
     </TkPageFrame>
   );

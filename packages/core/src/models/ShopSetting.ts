@@ -31,6 +31,12 @@ export type ShopSettingBadReviewFollowUpDefaultValue = Omit<GQL.ShopSettingBadRe
 /** An account default of the AI Customer Service switch (and whether turning it off also releases TikTok's chat assignment). */
 export type ShopSettingCsAiEnabledDefaultValue = Omit<GQL.ShopSettingCsAiEnabledDefault, "__typename">;
 
+/** An account default of the switch that lets the AI decide after-sale requests (approve or reject refunds, returns and cancellations). */
+export type ShopSettingAiAfterSaleDecisionsDefaultValue = Omit<
+  GQL.ShopSettingAiAfterSaleDecisionsDefault,
+  "__typename"
+>;
+
 /** An account default of the AI Affiliate switch. */
 export type ShopSettingAffiliateAiEnabledDefaultValue = Omit<
   GQL.ShopSettingAffiliateAiEnabledDefault,
@@ -74,6 +80,7 @@ export const ShopSettingDefaultsModel = types.model("ShopSettingDefaults", {
   affiliateSamplePerformanceFollowUp:
     types.frozen<ShopSettingSamplePerformanceFollowUpDefaultValue | null>(null),
   csAiEnabled: types.frozen<ShopSettingCsAiEnabledDefaultValue | null>(null),
+  csAiAfterSaleDecisions: types.frozen<ShopSettingAiAfterSaleDecisionsDefaultValue | null>(null),
   csBusinessPrompt: types.frozen<ShopSettingTextDefaultValue | null>(null),
   csLogisticsReminders: types.frozen<ShopSettingLogisticsRemindersDefaultValue | null>(null),
   csMessageAutoTranslation: types.frozen<ShopSettingMessageAutoTranslationDefaultValue | null>(null),

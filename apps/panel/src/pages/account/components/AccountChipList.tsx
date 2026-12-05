@@ -10,8 +10,8 @@ export interface AccountChip {
 }
 
 /**
- * The chip line of an account list row (sections of a role or sub-account, tools of a scene or
- * run profile): one neutral badge per entry in a wrapping cluster, under the row's meta line.
+ * The chip line of an account list row (sections of a role or sub-account, tools of a scene):
+ * one neutral badge per entry in a wrapping cluster, under the row's meta line.
  */
 export function AccountChipList({ chips }: { chips: readonly AccountChip[] }) {
   return (
@@ -32,7 +32,7 @@ export function AccountChipList({ chips }: { chips: readonly AccountChip[] }) {
 }
 
 /**
- * One record of an account list (a sub-account, a role, a scene, a run profile), built the same
+ * One record of an account list (a sub-account, a role, a scene), built the same
  * way everywhere: the name with its badges, a meta line, an optional hint, the chip line, and the
  * row's actions at the trailing edge. A `TkItemListRow` inside a `TkItemList`.
  */

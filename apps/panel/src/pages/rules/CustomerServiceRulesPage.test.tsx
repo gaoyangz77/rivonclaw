@@ -204,10 +204,10 @@ describe("Customer Service rules page for a group the account never saved", () =
       "Escalation notice",
       "Bad-review follow-up",
       "Message auto-translation",
-      "AI permissions",
+      "AI handles refunds and returns",
       "Unpaid-order reminders",
     ]);
-    expect(within(buttons[6]!).getByText("Set per shop")).toBeTruthy();
+    expect(within(buttons[7]!).getByText("Set per shop")).toBeTruthy();
     expect(within(nav).getByText("Set per shop", { selector: ".tk-v1-selectable-list-label" })).toBeTruthy();
     // Customer Service registers no account-only entry, so the list has no label for them.
     expect([...nav.querySelectorAll(".tk-v1-selectable-list-label")].map((label) => label.textContent)).toEqual([

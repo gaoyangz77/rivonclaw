@@ -89,7 +89,6 @@ describe("ensureShopAiRunner", () => {
           services: {
             affiliateService: {
               deviceId: "this-computer",
-              runProfileId: "AFFILIATE_OPERATOR",
               decisionThresholds: { minExpectedSalesUnits: 1 },
             },
           },
@@ -102,7 +101,7 @@ describe("ensureShopAiRunner", () => {
     entityStore.replaceShopsFromGraphQL([shopAnswer("s1", affiliateOn(), "INHERIT")], "test");
     await entityStore.ensureShopAiRunner("s1", "AFFILIATE");
     const [{ input }] = calls(UPDATE_SHOP_MUTATION);
-    expect(input.services.affiliateService).toEqual({ deviceId: "this-computer", runProfileId: "AFFILIATE_OPERATOR" });
+    expect(input.services.affiliateService).toEqual({ deviceId: "this-computer" });
   });
 
   it("on Desktop fails, and writes nothing, when the computer has no id yet", async () => {
@@ -131,7 +130,6 @@ describe("ensureShopAiRunner", () => {
     await entityStore.ensureShopAiRunner("s1", "AFFILIATE");
     expect(calls(ASSIGN_SHOP_SERVICE_TO_BACKEND_MUTATION)).toEqual([{ shopId: "s1", service: "AFFILIATE" }]);
     expect(calls(UPDATE_SHOP_MUTATION)[0]!.input.services.affiliateService).toEqual({
-      runProfileId: "AFFILIATE_OPERATOR",
       decisionThresholds: { minExpectedSalesUnits: 1 },
     });
   });

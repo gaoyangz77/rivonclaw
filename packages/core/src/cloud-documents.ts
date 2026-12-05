@@ -186,6 +186,7 @@ export const INIT_SHOPS_QUERY = `
           enabled
           pickupReminderEnabled
           deliveryFailureReminderEnabled
+          aiAfterSaleDecisionsEnabled
           messageAutoTranslation
           unpaidOrderReachoutEnabled
           unpaidOrderReachoutStages { id enabled delayMinutes messageTemplate }
@@ -582,6 +583,7 @@ export const OAUTH_COMPLETE_SUBSCRIPTION = `
             enabled
             pickupReminderEnabled
             deliveryFailureReminderEnabled
+            aiAfterSaleDecisionsEnabled
             messageAutoTranslation
             unpaidOrderReachoutEnabled
             unpaidOrderReachoutStages { id enabled delayMinutes messageTemplate }
@@ -676,6 +678,7 @@ export const SHOP_UPDATED_SUBSCRIPTION = `
           enabled
           pickupReminderEnabled
           deliveryFailureReminderEnabled
+          aiAfterSaleDecisionsEnabled
           messageAutoTranslation
           unpaidOrderReachoutEnabled
           unpaidOrderReachoutStages { id enabled delayMinutes messageTemplate }

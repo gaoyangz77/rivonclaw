@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
-// The four Customer Service setting groups that hold a structured value rather than text
-// (ADR-139), in memory, for the review mock: logistics reminders, message auto-translation,
-// escalation route and bad-review follow-up. `mock-workbench-review.mjs` hands every
+// The Customer Service setting groups that hold a structured value rather than text
+// (ADR-139), in memory, for the review mock: AI after-sale decisions, logistics reminders,
+// message auto-translation, escalation route and bad-review follow-up. `mock-workbench-review.mjs` hands every
 // setting operation to `handleCsGroupOperation` first; it answers the ones that name one of
 // these groups and returns null for the rest. A group's value lives per shop next to its
 // source (OWN / INHERIT; these groups cannot APPEND), so a following shop shows the default's
@@ -31,6 +31,18 @@ const GROUPS = {
     isEmpty: () => false,
     forShop: (value) => ({ enabled: value.enabled, releaseChatAssignment: false }),
     toShopFields: (value) => ({ enabled: value.enabled }),
+  },
+  // AI handles refunds and returns (ADR-146): a plain on/off, the shop's own
+  // `aiAfterSaleDecisionsEnabled`.
+  CS_AI_AFTER_SALE_DECISIONS: {
+    field: "csAiAfterSaleDecisions",
+    inputKey: "aiAfterSaleDecisionsEnabled",
+    typename: "ShopSettingAiAfterSaleDecisionsDefault",
+    valueTypename: null,
+    initial: (index) => index % 4 !== 1,
+    normalize: (input) => (typeof input === "boolean" ? input : null),
+    isEmpty: () => false,
+    toShopFields: (value) => ({ aiAfterSaleDecisionsEnabled: value }),
   },
   CS_LOGISTICS_REMINDERS: {
     field: "csLogisticsReminders",
@@ -135,6 +147,8 @@ const GROUPS = {
 const FROM_SHOP_INPUT = {
   CS_AI_ENABLED: (cs) =>
     typeof cs.enabled === "boolean" ? { enabled: cs.enabled, releaseChatAssignment: false } : undefined,
+  CS_AI_AFTER_SALE_DECISIONS: (cs) =>
+    typeof cs.aiAfterSaleDecisionsEnabled === "boolean" ? cs.aiAfterSaleDecisionsEnabled : undefined,
   CS_LOGISTICS_REMINDERS: (cs, current) =>
     typeof cs.pickupReminderEnabled === "boolean" || typeof cs.deliveryFailureReminderEnabled === "boolean"
       ? {

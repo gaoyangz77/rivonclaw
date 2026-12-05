@@ -23,7 +23,6 @@ import { PRODUCT_CATEGORIES_SYNC_QUERY } from "../api/product-categories-query.j
 import {
   UserModel,
   SurfaceModel,
-  RunProfileModel,
   ShopModel,
   AdsAdvertiserModel,
   AdsStoreBindingModel,
@@ -43,7 +42,6 @@ import { EcommerceBadReviewModel } from "./models/EcommerceBadReviewModel.js";
 import { SidebarCountsModel } from "./models/SidebarCountsModel.js";
 import { CustomerServiceWorkspaceModel } from "./models/CustomerServiceWorkspaceModel.js";
 import { CREATE_SURFACE_MUTATION } from "../api/surfaces-queries.js";
-import { CREATE_RUN_PROFILE_MUTATION } from "../api/run-profiles-queries.js";
 import {
   AFFILIATE_ML_INSIGHTS_BULK_QUERY,
   SHOPS_QUERY,
@@ -208,7 +206,6 @@ function recipientAliasFromAccount(
 const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
   currentUser: types.maybeNull(UserModel),
   surfaces: types.optional(types.array(SurfaceModel), []),
-  runProfiles: types.optional(types.array(RunProfileModel), []),
   shops: types.optional(types.array(ShopModel), []),
   adsAdvertisers: types.optional(types.array(AdsAdvertiserModel), []),
   adsStoreBindings: types.optional(types.array(AdsStoreBindingModel), []),
@@ -848,20 +845,6 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
         return result.data!.createSurface;
       }),
 
-      // ── RunProfile mutations ──
-
-      createRunProfile: flow(function* (input: {
-        name: string;
-        selectedToolIds: string[];
-        surfaceId: string;
-      }) {
-        const result = yield client().mutate({
-          mutation: CREATE_RUN_PROFILE_MUTATION,
-          variables: { input },
-        });
-        return result.data!.createRunProfile;
-      }),
-
       // ── Preset skills ──
 
       /** Fetch preset skills from backend. Returns { key: contentOrZipUrl } map or null. */
@@ -885,7 +868,6 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
 interface PanelEntityOverrides {
   readonly currentUser: Instance<typeof UserModel> | null;
   readonly surfaces: Instance<typeof SurfaceModel>[];
-  readonly runProfiles: Instance<typeof RunProfileModel>[];
   readonly shops: Instance<typeof ShopModel>[];
   readonly adsAdvertisers: Instance<typeof AdsAdvertiserModel>[];
   readonly adsStoreBindings: Instance<typeof AdsStoreBindingModel>[];
@@ -997,7 +979,6 @@ interface PanelRootActions {
   refreshPayment(...args: any[]): Promise<any>;
   setCheckoutError(message: string | null, scopeId?: string | null): void;
   clearActiveCheckout(): void;
-  createRunProfile(input: unknown): Promise<unknown>;
   createSurface(input: unknown): Promise<unknown>;
 }
 

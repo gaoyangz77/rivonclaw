@@ -45,7 +45,6 @@ export interface QuickstartShopHandle {
     customerService?: {
       enabled?: boolean | null;
       csDeviceId?: string | null;
-      runProfileId?: string | null;
       businessPrompt?: string | null;
       escalationChannelId?: string | null;
       escalationRecipientId?: string | null;
@@ -60,7 +59,6 @@ export interface QuickstartShopHandle {
     services?: {
       customerService?: {
         enabled?: boolean;
-        runProfileId?: string;
         businessPrompt?: string | null;
         escalationChannelId?: string;
         escalationRecipientId?: string;
@@ -231,7 +229,6 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
 
   const [step, setStep] = useState<WizardStep>(1);
   const [selectedShopId, setSelectedShopId] = useState<string | null>(shop?.id ?? null);
-  const [savingRunProfile, setSavingRunProfile] = useState(false);
   const [localBindBusy, setLocalBindBusy] = useState(false);
   const [localBindConflict, setLocalBindConflict] = useState(false);
   const [upgradePrompt, setUpgradePrompt] = useState(false);
@@ -320,34 +317,6 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
     localBindBusy ||
     (activeShop != null && deviceBinding.togglingBindShopId === activeShop.id);
 
-  const runProfiles = entityStore.allRunProfiles ?? [];
-  const allTools = entityStore.availableTools ?? [];
-  const selectedRunProfileId = csConfig?.runProfileId ?? "";
-  const selectedRunProfile = runProfiles.find((p) => p.id === selectedRunProfileId) ?? null;
-
-  useEffect(() => {
-    if (!isOpen || isDemo || !activeShop || selectedRunProfileId) return;
-    if (typeof activeShop.update !== "function") return;
-    const defaultProfile = runProfiles.find((p) => p.id === "CUSTOMER_SERVICE_OPERATOR");
-    if (!defaultProfile) return;
-    void activeShop
-      .update({ services: { customerService: { runProfileId: defaultProfile.id } } })
-      .catch(() => {});
-  }, [activeShop, isDemo, isOpen, runProfiles, selectedRunProfileId]);
-
-  const runProfileOptions = useMemo(
-    () => [
-      { value: "", label: t("onboardingCs.runProfileNone") },
-      ...runProfiles.map((p) => ({
-        value: p.id,
-        label: !p.userId
-          ? (t(`surfaces.systemNames.${p.name}`, { defaultValue: p.name }) as string)
-          : p.name,
-      })),
-    ],
-    [runProfiles, t],
-  );
-
   const shopOptions = useMemo(
     () =>
       availableShops.map((candidate) => ({
@@ -356,17 +325,6 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
       })),
     [availableShops],
   );
-
-  function toolDisplayName(toolId: string): string {
-    const tool = allTools.find((item) => item.id === toolId);
-    const catLabel = tool?.category
-      ? t(`tools.selector.category.${tool.category}`, { defaultValue: tool.category })
-      : "";
-    const nameLabel = t(`tools.selector.name.${toolId}`, {
-      defaultValue: tool?.displayName ?? toolId,
-    });
-    return catLabel ? `${catLabel} — ${nameLabel}` : nameLabel;
-  }
 
   async function handleBindThisDevice() {
     if (!activeShop || !effectiveDeviceId) return;
@@ -426,22 +384,6 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
       onNotify?.(t("ecommerce.updateFailed"), "error");
     } finally {
       setLocalBindBusy(false);
-    }
-  }
-
-  async function handleRunProfileChange(profileId: string) {
-    if (!activeShop || typeof activeShop.update !== "function") return;
-    setSavingRunProfile(true);
-    setUpgradePrompt(false);
-    try {
-      await activeShop.update({
-        services: { customerService: { runProfileId: profileId } },
-      });
-      onNotify?.(t("onboardingCs.runProfileSaved"), "success");
-    } catch {
-      onNotify?.(t("ecommerce.updateFailed"), "error");
-    } finally {
-      setSavingRunProfile(false);
     }
   }
 
@@ -674,8 +616,8 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                           </TkButton>
                         ) : (
                           <GuidedFocus
-                            active={!selectedRunProfileId || !isBoundToThisDevice}
-                            label={t("onboardingAssistant.coachCsStep1BindOrProfile")}
+                            active
+                            label={t("onboardingAssistant.coachCsStep1Bind")}
                             placement="bottom"
                             inline
                           >
@@ -716,45 +658,6 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                           </TkButton>
                         </div>
                       </div>
-                    )}
-                  </div>
-                </TkPanel>
-
-                <TkPanel variant="subtle" padding="md">
-                  <div className="cs-nux-section">
-                    <h3 className="cs-nux-panel-title">
-                      {t("onboardingCs.runProfileSectionTitle")}
-                    </h3>
-                    <div className="cs-nux-field">
-                      <label className="cs-nux-field-label">
-                        {t("onboardingCs.runProfileLabel")}
-                      </label>
-                      <Select
-                        value={selectedRunProfileId}
-                        onChange={(value) => void handleRunProfileChange(value)}
-                        options={runProfileOptions}
-                        placeholder={t("onboardingCs.runProfileNone")}
-                        disabled={savingRunProfile}
-                        className="input-full"
-                      />
-                    </div>
-                    {selectedRunProfile ? (
-                      <div className="cs-nux-tools-box">
-                        <span className="cs-nux-tools-label">
-                          {t("onboardingCs.runProfileToolsLabel", {
-                            count: selectedRunProfile.selectedToolIds.length,
-                          })}
-                        </span>
-                        <ul className="cs-nux-tool-list">
-                          {selectedRunProfile.selectedToolIds.map((toolId) => (
-                            <li key={toolId} className="cs-nux-tool-chip">
-                              {toolDisplayName(toolId)}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ) : (
-                      <p className="cs-nux-hint">{t("onboardingCs.runProfileHint")}</p>
                     )}
                   </div>
                 </TkPanel>

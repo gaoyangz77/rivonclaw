@@ -190,12 +190,7 @@ export const CronJobForm = observer(function CronJobForm({
 
               <div className="cron-form-divider" />
 
-              <CronAdvancedFields
-                form={cronForm.form}
-                onUpdate={cronForm.update}
-                selectedRunProfileId={cronForm.selectedRunProfileId}
-                onRunProfileChange={cronForm.handleRunProfileChange}
-              />
+              <CronAdvancedFields form={cronForm.form} onUpdate={cronForm.update} />
             </section>
           </div>
         </div>

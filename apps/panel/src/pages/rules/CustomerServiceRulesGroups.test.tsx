@@ -50,6 +50,7 @@ function productDefaults(): Record<string, unknown> {
     __typename: "ShopSettingDefaults",
     csAiEnabled: { ...unsaved, value: { enabled: true, releaseChatAssignment: false } },
     csBusinessPrompt: { ...unsaved, value: "" },
+    csAiAfterSaleDecisions: { ...unsaved, value: true },
     csLogisticsReminders: { ...unsaved, value: { pickupReminderEnabled: false, deliveryFailureReminderEnabled: false } },
     csEscalationRoute: { ...unsaved, value: { escalationChannelId: "", escalationRecipientId: "" } },
     csBadReviewFollowUp: {
@@ -100,6 +101,9 @@ beforeEach(async () => {
       ...(input.csAiEnabled && {
         csAiEnabled: { __typename: "x", ...STAMP, value: input.csAiEnabled },
       }),
+      ...(typeof input.aiAfterSaleDecisionsEnabled === "boolean" && {
+        csAiAfterSaleDecisions: { __typename: "x", ...STAMP, value: input.aiAfterSaleDecisionsEnabled },
+      }),
       ...(input.messageAutoTranslation && {
         csMessageAutoTranslation: { __typename: "x", ...STAMP, value: input.messageAutoTranslation },
       }),
@@ -143,6 +147,24 @@ describe("the structured Customer Service groups on the rules page", () => {
       pickupReminderEnabled: true,
       deliveryFailureReminderEnabled: false,
     });
+  });
+
+  it("saves the AI refunds and returns account setting from its switch, and says what turning it off does", async () => {
+    await openGroup("AI handles refunds and returns");
+    await screen.findByText("AI handles refunds and returns · Account setting");
+    expect(screen.getByText(i18n.t("shopSettings.groups.csAiAfterSaleDecisions.editorNote"))).toBeTruthy();
+    const toggle = screen.getByRole("checkbox", { name: "AI handles refunds and returns" }) as HTMLInputElement;
+    expect(toggle.checked).toBe(true);
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    await screen.findByText("Account setting saved. Shops that follow it will be updated shortly.");
+    const [options] = mocks.mutate.mock.calls.find(([o]) => o.mutation === SET_SHOP_SETTING_DEFAULT_MUTATION)!;
+    expect(options.variables.input).toEqual({
+      group: "CS_AI_AFTER_SALE_DECISIONS",
+      aiAfterSaleDecisionsEnabled: false,
+    });
+    expect(entityStore.shopSettingDefaults?.csAiAfterSaleDecisions?.value).toBe(false);
   });
 
   it("shows the platform note above the account business prompt", async () => {

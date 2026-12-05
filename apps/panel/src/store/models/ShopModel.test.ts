@@ -7,7 +7,6 @@ function createShop(input?: {
   customerServiceDeviceId?: string | null;
   affiliateServiceEnabled?: boolean;
   affiliateServiceDeviceId?: string | null;
-  affiliateRunProfileId?: string | null;
   affiliateMinExpectedSalesUnits?: number;
   customerServiceExecutor?: string;
   affiliateExecutor?: string;
@@ -33,7 +32,6 @@ function createShop(input?: {
           enabled: input?.affiliateServiceEnabled ?? false,
           deviceId: input?.affiliateServiceDeviceId ?? null,
           executor: input?.affiliateExecutor ?? null,
-          runProfileId: input?.affiliateRunProfileId ?? null,
           decisionThresholds:
             typeof input?.affiliateMinExpectedSalesUnits === "number"
               ? { minExpectedSalesUnits: input.affiliateMinExpectedSalesUnits }
@@ -107,7 +105,6 @@ describe("ShopModel service lifecycle actions", () => {
       services: {
         affiliateService: {
           enabled: true,
-          runProfileId: "AFFILIATE_OPERATOR",
           deviceId: "device-1",
           decisionThresholds: { minExpectedSalesUnits: 1 },
         },
@@ -115,10 +112,9 @@ describe("ShopModel service lifecycle actions", () => {
     });
   });
 
-  it("preserves existing affiliate device, run-profile, and threshold when enabling", async () => {
+  it("preserves existing affiliate device and threshold when enabling", async () => {
     const { mutate, shop } = createShop({
       affiliateServiceDeviceId: "device-2",
-      affiliateRunProfileId: "custom-profile",
       affiliateMinExpectedSalesUnits: 25,
     });
 
@@ -132,7 +128,6 @@ describe("ShopModel service lifecycle actions", () => {
   it("keeps a deliberate zero threshold instead of reseeding the default", async () => {
     const { mutate, shop } = createShop({
       affiliateServiceDeviceId: "device-2",
-      affiliateRunProfileId: "custom-profile",
       affiliateMinExpectedSalesUnits: 0,
     });
 
@@ -147,7 +142,6 @@ describe("ShopModel service lifecycle actions", () => {
     const { mutate, shop } = createShop({
       affiliateServiceEnabled: true,
       affiliateServiceDeviceId: "device-1",
-      affiliateRunProfileId: "custom-profile",
     });
 
     await shop.setAffiliateServiceEnabled(false, "device-1");
@@ -211,7 +205,6 @@ describe("ShopModel service lifecycle actions", () => {
       services: {
         affiliateService: {
           enabled: true,
-          runProfileId: "AFFILIATE_OPERATOR",
           decisionThresholds: { minExpectedSalesUnits: 1 },
         },
       },
@@ -224,7 +217,7 @@ describe("ShopModel service lifecycle actions", () => {
     expect(cs.mutate).toHaveBeenCalledTimes(1);
     expect(updateInput(cs.mutate)).toEqual({ services: { customerService: { enabled: true } } });
 
-    const affiliate = createShop({ affiliateExecutor: "BACKEND", affiliateRunProfileId: "AFFILIATE_OPERATOR", affiliateMinExpectedSalesUnits: 3 });
+    const affiliate = createShop({ affiliateExecutor: "BACKEND", affiliateMinExpectedSalesUnits: 3 });
     await affiliate.shop.enableAffiliateServiceOnBackend();
     expect(affiliate.mutate).toHaveBeenCalledTimes(1);
     expect(updateInput(affiliate.mutate)).toEqual({ services: { affiliateService: { enabled: true } } });

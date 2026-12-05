@@ -71,8 +71,6 @@ export type SessionChatState = {
   visibleCount: number;
   allFetched: boolean;
   lastAccessed: number;
-  /** RunProfile selected for this session — optional for backward compat with older cached states. */
-  selectedRunProfileId?: string;
 };
 
 /** Gateway session metadata row. `sessions.list` and `sessions.describe` share this shape. */

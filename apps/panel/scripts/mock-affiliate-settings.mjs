@@ -314,7 +314,6 @@ export function createAffiliateSettingMock({ shops }) {
       enabled: valueOf(shop, "AFFILIATE_AI_ENABLED"),
       deviceId: runner.deviceId,
       executor: runner.executor,
-      runProfileId: null,
       businessPrompt: valueOf(shop, "AFFILIATE_BUSINESS_PROMPT"),
       sampleReviewInstructions: valueOf(shop, "AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS"),
       campaignDailyCreatorOutreachLimit: valueOf(shop, "AFFILIATE_DAILY_OUTREACH_LIMIT"),

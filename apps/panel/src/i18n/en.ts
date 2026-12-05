@@ -1304,10 +1304,6 @@ export default {
     status: "Status",
     seats: "Seats",
     validUntil: "Valid Until",
-    runProfilesDesc:
-      "Tool presets the AI can use. Select one or more when starting a chat or scheduled task.",
-    defaultRunProfile: "Default Run Profile",
-    defaultRunProfileHint: "Applied to new sessions when no specific profile is selected",
     noDefault: "None (baseline tools only)",
     llmKey: "LLM Key",
     llmKeySuspended: "Suspended",
@@ -1912,7 +1908,7 @@ export default {
   surfaces: {
     title: "Surfaces & Run Profiles",
     description:
-      "Surfaces define which tools are available for a usage scenario. Run Profiles select specific tools within a Surface for individual runs.",
+      "Surfaces define which tools are available for a usage scenario.",
     surfacesTitle: "Surfaces",
     refreshTools: "Refresh Tools",
     createSurface: "New Surface",
@@ -1920,7 +1916,7 @@ export default {
     editSurface: "Edit Surface",
     deleteSurface: "Delete",
     confirmDeleteSurface:
-      "Are you sure you want to delete this surface? All associated run profiles will also be deleted.",
+      "Are you sure you want to delete this surface?",
     name: "Name",
     namePlaceholder: "e.g. Customer Support",
     descriptionLabel: "Description",
@@ -1936,21 +1932,6 @@ export default {
     failedToLoad: "Failed to load surfaces.",
     failedToSave: "Failed to save surface.",
     failedToDelete: "Failed to delete surface.",
-    runProfilesTitle: "Run Profiles",
-    createRunProfile: "New Profile",
-    editRunProfile: "Edit Profile",
-    deleteRunProfile: "Delete",
-    confirmDeleteRunProfile: "Are you sure you want to delete this run profile?",
-    profileName: "Name",
-    profileNamePlaceholder: "e.g. Minimal Tools",
-    selectedToolIds: "Selected Tool IDs",
-    selectedToolIdsPlaceholder: "Tool IDs (comma-separated)",
-    selectedToolIdsHint:
-      "Enter tool IDs separated by commas. These are the tools selected for this run profile.",
-    noRunProfiles: "No run profiles for this surface.",
-    failedToLoadProfiles: "Failed to load run profiles.",
-    failedToSaveProfile: "Failed to save run profile.",
-    failedToDeleteProfile: "Failed to delete run profile.",
     toolCount: "{{count}} tools",
     categoryCount: "{{count}} categories",
     system: "System",
@@ -1958,9 +1939,7 @@ export default {
     copySuffix: "(copy)",
     toolOutOfScope:
       "This tool is not in the parent surface's allowed list and will be ignored at runtime.",
-    surfaceNarrowWarning:
-      "{{count}} run profile(s) use tools that will be outside this surface's scope:",
-    /** Localized names for system-provided surfaces and run profiles (keyed by DB name). */
+    /** Localized names for system-provided surfaces (keyed by DB name). */
     systemNames: {
       Default: "Default",
       ECOMMERCE_SELLER: "E-commerce Seller",
@@ -1968,16 +1947,6 @@ export default {
       SHOP_OPERATIONS: "Shop Operations",
       AFFILIATE_OPERATOR: "Affiliate Operator",
     } as Record<string, string>,
-  },
-  runProfileSelector: {
-    placeholder: "Select a run profile...",
-    allTools: "Default",
-    allToolsDesc: "System and extension tools only",
-    label: "Run Profile",
-    hint: "Choose which tools are available for this run.",
-    restrictedBadge: "For external use",
-    restrictedHint:
-      "Used by customer-facing agents. Once you switch away, you can't select it again.",
   },
   tiktokShops: {
     title: "TikTok Shops",
@@ -4094,10 +4063,6 @@ export default {
         credits: "Usage",
         sessions: "Session Stats",
         noCredits: "No credits available",
-        runProfile: "AI permissions",
-        runProfileLabel: "Run Profile",
-        runProfileHint: "Choose a permission profile that controls which tools the customer-service AI can use.",
-        runProfileNone: "No RunProfile selected",
         availableTools: "Available Tools",
         toolCount: "{{count}} tools total",
         csBindDevice: "Handle CS on this device",
@@ -4252,10 +4217,6 @@ export default {
         bindConflictTitle: "Device Conflict",
         thisDevice: "Handled by this device",
         otherDevice: "Handled by another device",
-        runProfile: "Agent Permissions",
-        runProfileLabel: "Run Profile",
-        runProfileHint: "Select a RunProfile to control which affiliate tools the agent can use.",
-        runProfileNone: "No RunProfile selected",
         modelScopeDiagnostics: "Model scope diagnostics (not the serving selection)",
         modelScopeDiagnosticsLeader: "Best-performing scope: {{scope}}",
         modelScopeDiagnosticsHint:
