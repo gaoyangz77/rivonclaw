@@ -117,11 +117,15 @@
   box-shadow: var(--tk-v1-elevation-surface);
 }
 
+/* The copy's minimum is an inline size, never a flex basis: a basis follows the main axis, so a
+   header stacked as a column turned 320px into a height. A zero basis plus the inline minimum wraps
+   the actions exactly as before in a row, and has no height to impose in a column. */
 .tk-v1-page-header-copy {
   display: grid;
-  flex: 1 1 var(--tk-v1-page-header-copy-min);
+  flex: 1 1 0;
   gap: 2px;
   min-width: 0;
+  min-inline-size: min(100%, var(--tk-v1-page-header-copy-min));
 }
 
 .tk-v1-page > header.tk-v1-page-header h1 {
@@ -147,6 +151,8 @@
 .tk-v1-page-description {
   max-width: 820px;
   margin: 0;
+  /* No last line of one word or one character. */
+  text-wrap: pretty;
   color: var(--tk-v1-fg-secondary);
   font-size: var(--tk-v1-type-supporting);
   line-height: var(--tk-v1-line-supporting);
@@ -350,15 +356,28 @@
 
 /* legacy-shared.css stacks `.section-card > * + *` with a 16px top margin, which
    is the content rhythm inside a padded panel. The one place it is wrong is
-   between a panel's own structure pieces - header band, body, table frame and
-   footer - which abut: a margin there opens a seam in a `clip`ped surface. So
+   between a panel's own structure pieces - header band, embedded filter bar,
+   body, table frame and footer - which abut: a margin there opens a seam in a
+   `clip`ped surface. So
    the exception is keyed on those pieces on BOTH sides, and nothing else.
    An earlier version zeroed the margin whenever EITHER side carried any tk-v1
    class; that also stripped the rhythm after controls such as TkTabs or TkAlert
    and left form content jammed against them. */
 .tk-v1-panel:is(.section-card, .panel-card)
-  > :is(.tk-v1-panel-header, .tk-v1-panel-body, .tk-v1-table-frame, .tk-v1-panel-footer)
-  + :is(.tk-v1-panel-header, .tk-v1-panel-body, .tk-v1-table-frame, .tk-v1-panel-footer) {
+  > :is(
+    .tk-v1-panel-header,
+    .tk-v1-filter-bar-embedded,
+    .tk-v1-panel-body,
+    .tk-v1-table-frame,
+    .tk-v1-panel-footer
+  )
+  + :is(
+    .tk-v1-panel-header,
+    .tk-v1-filter-bar-embedded,
+    .tk-v1-panel-body,
+    .tk-v1-table-frame,
+    .tk-v1-panel-footer
+  ) {
   margin-top: 0;
 }
 
@@ -387,6 +406,9 @@
 }
 
 .tk-v1-table-frame {
+  /* The containing block of anything absolutely positioned inside the table (a visually hidden
+     header label), so it scrolls with the frame instead of widening the page. */
+  position: relative;
   width: 100%;
   min-width: 0;
   overflow: auto;

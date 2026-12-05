@@ -1,0 +1,51 @@
+/* CSS ownership: Design System pagination (TkPagination, README 6.19).
+ *
+ * It sits in a TkPanelFooter, which owns the inset; the pagination only lays out its two ends:
+ * the range and total at the start, the controls at the end.
+ */
+
+.tk-v1-pagination {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-4);
+  min-width: 0;
+  color: var(--tk-v1-fg-secondary);
+  font: 400 var(--tk-v1-type-supporting) / var(--tk-v1-line-supporting) var(--tk-v1-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-pagination[aria-busy="true"] .tk-v1-pagination-summary {
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-pagination-summary {
+  min-width: 0;
+}
+
+.tk-v1-pagination-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  margin-inline-start: auto;
+}
+
+.tk-v1-pagination-jump {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+}
+
+.tk-v1-pagination-jump-shell {
+  width: 64px;
+  height: var(--tk-v1-control-compact);
+}
+
+.tk-v1-pagination-jump-shell .tk-v1-input {
+  padding: 0 var(--tk-v1-space-2);
+  font-size: var(--tk-v1-type-supporting);
+  font-variant-numeric: tabular-nums;
+}

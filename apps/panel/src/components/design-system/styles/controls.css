@@ -455,9 +455,12 @@
   min-width: 72px;
 }
 
+/* A field with actions beside it. The actions sit on the CONTROL's line, not the row's end: the row
+   aligns to the start, and when the field shows its label the actions drop by the label's height,
+   so a hint or an error under the control never pushes them down. */
 .tk-v1-form-action-row {
   display: flex;
-  align-items: end;
+  align-items: start;
   gap: var(--tk-v1-space-2);
   min-width: 0;
 }
@@ -472,8 +475,13 @@
 }
 
 .tk-v1-form-action-row > :is(.tk-v1-button, .btn) {
-  align-self: end;
+  flex: 0 0 auto;
   min-height: var(--tk-v1-control-default);
+}
+
+.tk-v1-form-action-row:has(> .tk-v1-field > .tk-v1-label:not(.tk-v1-label-hidden))
+  > :is(.tk-v1-button, .btn) {
+  margin-top: var(--tk-v1-field-label-offset);
 }
 
 .tk-v1-badge {
@@ -614,7 +622,7 @@ button.tk-v1-badge-action:disabled {
 
 .tk-v1-field {
   display: grid;
-  gap: 6px;
+  gap: var(--tk-v1-field-label-gap);
   min-width: 0;
   font-family: var(--tk-v1-font-sans);
 }
@@ -667,6 +675,23 @@ button.tk-v1-badge-action:disabled {
   color: var(--tk-v1-fg-muted);
 }
 
+/* The mirror of the prefix: a unit or a clear button inside the control's border. */
+.tk-v1-input-suffix {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+  padding-right: var(--tk-v1-space-1);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  white-space: nowrap;
+}
+
+/* Plain text (a unit) keeps the same distance from the edge as the input's own text. */
+.tk-v1-input-suffix:not(:has(button)) {
+  padding-right: 10px;
+}
+
 .tk-v1-input {
   width: 100%;
   height: 100%;
@@ -688,12 +713,12 @@ button.tk-v1-badge-action:disabled {
 }
 
 .tk-v1-field-error .tk-v1-field-support {
-  /* A hint is read, not scanned: it keeps a reading measure however wide the card is. */
-  max-width: 76ch;
   color: var(--tk-v1-danger);
 }
 
 .tk-v1-field-support {
+  /* A hint is read, not scanned: it keeps a reading measure however wide the card is. */
+  max-width: 76ch;
   min-height: 18px;
   color: var(--tk-v1-fg-muted);
   font-size: var(--tk-v1-type-supporting);

@@ -14,6 +14,12 @@ export interface TkTextProps extends HTMLAttributes<HTMLElement> {
   tone?: TkTextTone;
   /** Omit to inherit the surrounding size; `supporting` is the 13px supporting ramp. */
   size?: "body" | "supporting";
+  /**
+   * Cap the text at a reading measure (76ch) however wide its container is. For a note or a
+   * paragraph that is read, not scanned, and that is not a field's own hint (`TkField` already
+   * caps its hint). Feature stylesheets never hard-code the measure themselves.
+   */
+  measure?: boolean;
 }
 
 /**
@@ -24,6 +30,7 @@ export function TkText({
   as = "span",
   tone = "default",
   size,
+  measure = false,
   className,
   children,
   ...props
@@ -31,7 +38,13 @@ export function TkText({
   return createElement(
     as,
     {
-      className: cx("tk-v1-text", `tk-v1-text-${tone}`, size && `tk-v1-text-${size}`, className),
+      className: cx(
+        "tk-v1-text",
+        `tk-v1-text-${tone}`,
+        size && `tk-v1-text-${size}`,
+        measure && "tk-v1-text-measure",
+        className,
+      ),
       ...props,
     },
     children,

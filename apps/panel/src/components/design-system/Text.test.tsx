@@ -24,6 +24,16 @@ describe("TkText", () => {
     expect(note.tagName).toBe("P");
     expect(note.className).toContain("tk-v1-text-secondary");
     expect(note.className).toContain("tk-v1-text-supporting");
+    expect(note.className).not.toContain("tk-v1-text-measure");
+  });
+
+  it("caps a note at the reading measure only on request", () => {
+    render(
+      <TkText as="p" tone="muted" measure>
+        long note
+      </TkText>,
+    );
+    expect(screen.getByText("long note").className).toContain("tk-v1-text-measure");
   });
 });
 

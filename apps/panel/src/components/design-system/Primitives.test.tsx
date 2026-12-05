@@ -454,6 +454,29 @@ describe("design-system primitives", () => {
     expect(hint?.textContent).toBe("Controls browser access.");
   });
 
+  it("hides a choice-select label while keeping it as the trigger's accessible name", () => {
+    render(
+      <TkChoiceSelect
+        label="Rating"
+        hideLabel
+        value=""
+        onChange={() => {}}
+        options={[{ value: "", label: "Any rating" }]}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Rating" })).toBeTruthy();
+    expect(screen.getByText("Rating").className).toContain("tk-v1-label-hidden");
+  });
+
+  it("puts a field's suffix inside the control, after the input", () => {
+    render(<TkField label="Expires after" suffix="days" width="xs" />);
+    const input = screen.getByLabelText("Expires after");
+    const suffix = screen.getByText("days");
+    expect(suffix.className).toBe("tk-v1-input-suffix");
+    expect(suffix.parentElement).toBe(input.parentElement);
+    expect(input.nextElementSibling).toBe(suffix);
+  });
+
   it("forwards searchable choice-select behavior", () => {
     render(
       <TkChoiceSelect

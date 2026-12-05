@@ -43,6 +43,7 @@ import {
   type TkHierarchicalNavItem,
 } from "../../components/design-system/index.js";
 import { StructurePatternsLab } from "./StructurePatternsLab.js";
+import { PagePatternsLab } from "./PagePatternsLab.js";
 import { BillingSpecimens } from "./BillingSpecimens.js";
 import "./DesignSystemPage.css";
 
@@ -324,6 +325,7 @@ export function DesignSystemPage() {
         <a href="#pattern">05 Pattern</a>
         <a href="#rules">06 Rules</a>
         <a href="#structure">07 Structure</a>
+        <a href="#page-patterns">08 Page patterns</a>
       </nav>
 
       <div className="tk-design-lab-layout">
@@ -969,6 +971,7 @@ export function DesignSystemPage() {
           </section>
 
           <StructurePatternsLab />
+          <PagePatternsLab />
         </div>
       </div>
 
@@ -976,7 +979,7 @@ export function DesignSystemPage() {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title="Approval checkpoint"
-        maxWidth={460}
+        size="sm"
       >
         <div className="tk-design-lab-modal-copy">
           <span className="tk-v1-micro-label">L3 / DECISION REQUIRED</span>

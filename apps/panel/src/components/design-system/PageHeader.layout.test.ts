@@ -20,9 +20,10 @@ describe("TkPageHeader wrapping contract", () => {
     expect(ruleBody(layoutCss, ".tk-v1-page > header.tk-v1-page-header")).toMatch(
       /flex-wrap:\s*wrap/,
     );
-    expect(ruleBody(layoutCss, ".tk-v1-page-header-copy")).toMatch(
-      /flex:\s*1 1 var\(--tk-v1-page-header-copy-min\)/,
-    );
+    const copy = ruleBody(layoutCss, ".tk-v1-page-header-copy");
+    // The minimum is an inline size, so a header stacked as a column never turns it into a height.
+    expect(copy).toMatch(/flex:\s*1 1 0;/);
+    expect(copy).toMatch(/min-inline-size:\s*min\(100%, var\(--tk-v1-page-header-copy-min\)\)/);
   });
 
   it("lets the actions shrink, wrap and stay trailing-aligned", () => {

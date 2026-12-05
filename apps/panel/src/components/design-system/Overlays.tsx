@@ -13,7 +13,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { CircleHelp } from "lucide-react";
-import { Modal, type ModalProps } from "../modals/Modal.js";
+import { Modal, type ModalProps, type ModalSize } from "../modals/Modal.js";
 import { TkButton, type TkButtonSize, type TkButtonVariant } from "./Primitives.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
@@ -549,6 +549,9 @@ export interface TkModalProps extends Omit<ModalProps, "className" | "portal"> {
   portal?: true;
 }
 
+/** Dialog width from the shared scale (README 6.19); see `TkModalProps.size`. */
+export type TkModalSize = ModalSize;
+
 export function TkModal({ className, portal: _portal, ...props }: TkModalProps) {
   return <Modal {...props} portal className={className} />;
 }
@@ -592,6 +595,66 @@ export function TkModalHeader({
   );
 }
 
+export interface TkModalBodyProps extends HTMLAttributes<HTMLDivElement> {
+  /**
+   * Make this body the dialog's one vertical scroll region (README 6.8): the header and footer
+   * stay in place and the inset stays inside the scroll box, so the scrollbar meets the edge.
+   */
+  scroll?: boolean;
+}
+
+/**
+ * The content region of a dialog composed from parts (`TkModal padding="none"`): it owns the body
+ * inset, the way `TkPanelBody` does inside `TkPanel padding="none"`. Between `TkModalHeader` and
+ * `TkModalFooter`.
+ */
+export function TkModalBody({ scroll = false, className, children, ...props }: TkModalBodyProps) {
+  return (
+    <div
+      className={cx("tk-v1-modal-body", scroll && "tk-v1-modal-body-scroll", className)}
+      {...props}
+    >
+      {children}
+    </div>
+  );
+}
+
+export interface TkModalFooterProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
+  /** Closes without acting. Rendered before the primary action. */
+  cancel?: ReactNode;
+  /** The one primary action, at the trailing edge. */
+  primary?: ReactNode;
+  /** Further actions, before cancel (a secondary "Save draft"). */
+  actions?: ReactNode;
+  /** Content at the leading edge: a note on what the action does, or a destructive action set apart. */
+  start?: ReactNode;
+}
+
+/**
+ * The action row of a dialog composed from parts (README 6.19, form dialog): the actions at the
+ * trailing edge, cancel before the one primary action. It owns its inset like `TkModalHeader`, so
+ * pair it with `TkModal padding="none"`. The order is fixed by the slots, not by the caller.
+ */
+export function TkModalFooter({
+  cancel,
+  primary,
+  actions,
+  start,
+  className,
+  ...props
+}: TkModalFooterProps) {
+  return (
+    <footer className={cx("tk-v1-modal-footer", className)} {...props}>
+      {start ? <div className="tk-v1-modal-footer-start">{start}</div> : null}
+      <div className="tk-v1-modal-footer-actions">
+        {actions}
+        {cancel}
+        {primary}
+      </div>
+    </footer>
+  );
+}
+
 export interface TkConfirmDialogProps {
   isOpen: boolean;
   onConfirm: () => void;
@@ -614,7 +677,7 @@ export function TkConfirmDialog({
   confirmVariant = "danger",
 }: TkConfirmDialogProps) {
   return (
-    <TkModal isOpen={isOpen} onClose={onCancel} title={title} maxWidth={440}>
+    <TkModal isOpen={isOpen} onClose={onCancel} title={title} size="sm">
       <p className="tk-v1-confirm-message">{message}</p>
       <div className="tk-v1-modal-actions">
         <TkButton variant="secondary" onClick={onCancel}>

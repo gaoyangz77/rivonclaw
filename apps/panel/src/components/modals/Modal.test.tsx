@@ -150,4 +150,26 @@ describe("Modal", () => {
       expect(document.body.style.overflow).toBe("auto");
     });
   });
+
+  it("keeps a deprecated pixel maxWidth for callers that still pass one", () => {
+    render(
+      <Modal isOpen onClose={() => {}} title="Legacy width" maxWidth={720}>
+        <p>Body</p>
+      </Modal>,
+    );
+    const dialog = screen.getByRole("dialog", { name: "Legacy width" });
+    expect(dialog.style.maxWidth).toBe("720px");
+    expect(dialog.className).not.toContain("tk-v1-modal-size-");
+  });
+
+  it("takes its width from the size scale, which wins over a pixel maxWidth", () => {
+    render(
+      <Modal isOpen onClose={() => {}} title="Scaled width" size="lg" maxWidth={720}>
+        <p>Body</p>
+      </Modal>,
+    );
+    const dialog = screen.getByRole("dialog", { name: "Scaled width" });
+    expect(dialog.classList.contains("tk-v1-modal-size-lg")).toBe(true);
+    expect(dialog.style.maxWidth).toBe("");
+  });
 });

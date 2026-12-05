@@ -9,6 +9,13 @@ const openModalStack: string[] = [];
 let documentOverflowBeforeModal = "";
 let bodyOverflowBeforeModal = "";
 
+/**
+ * Dialog width (README 6.19): `sm` 440 a confirmation, `md` 560 a short form, `lg` 760 a form with
+ * two columns or a preview table, `xl` 960 an editor, `2xl` 1200 a record detail. The widths are the
+ * `--tk-v1-modal-width-*` tokens.
+ */
+export type ModalSize = "sm" | "md" | "lg" | "xl" | "2xl";
+
 export interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -27,6 +34,12 @@ export interface ModalProps {
   /** Optional content that shares one scroll region with the modal body while the title stays fixed. */
   bodyLeadContent?: ReactNode;
   children: ReactNode;
+  /** The dialog's width from the shared scale; see {@link ModalSize}. When given, `maxWidth` is ignored. */
+  size?: ModalSize;
+  /**
+   * @deprecated Pass `size` instead. A pixel width chosen per dialog is what README 6.19 retires;
+   * it keeps working only until every caller has moved to `size`.
+   */
   maxWidth?: number;
   /** Omit the visible title bar while retaining the title as the dialog's accessible label. */
   hideHeader?: boolean;
@@ -53,6 +66,7 @@ export function Modal({
   headerContent,
   bodyLeadContent,
   children,
+  size,
   maxWidth,
   hideHeader = false,
   hideCloseButton,
@@ -143,8 +157,8 @@ export function Modal({
     >
       <div
         ref={contentRef}
-        className={`modal-content tk-v1-modal tk-v1-modal-padding-${padding}${className ? ` ${className}` : ""}`}
-        style={maxWidth ? { maxWidth: `${maxWidth}px` } : undefined}
+        className={`modal-content tk-v1-modal tk-v1-modal-padding-${padding}${size ? ` tk-v1-modal-size-${size}` : ""}${className ? ` ${className}` : ""}`}
+        style={!size && maxWidth ? { maxWidth: `${maxWidth}px` } : undefined}
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel ?? (hideHeader ? title : undefined)}

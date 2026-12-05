@@ -1,0 +1,83 @@
+/* CSS ownership: Design System filter bar (TkFilterBar, README 6.19).
+ *
+ * The bar is a structure piece: like TkPanelHeader it carries its own inset, so it composes with
+ * `TkPanel padding="none"` and abuts the header above and the table frame below. Controls keep
+ * the width they were given (README 6.2): nothing in the row grows to fill it, the row wraps.
+ */
+
+.tk-v1-filter-bar {
+  display: grid;
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+  padding: var(--tk-v1-filter-bar-block) var(--tk-v1-filter-bar-inline);
+  font-family: var(--tk-v1-font-sans);
+}
+
+.tk-v1-filter-bar-embedded {
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-filter-bar-standalone {
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-5);
+  background: var(--tk-v1-bg-surface);
+  box-shadow: var(--tk-v1-elevation-surface);
+}
+
+.tk-v1-filter-bar-row,
+.tk-v1-filter-bar-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--tk-v1-space-3) var(--tk-v1-space-2);
+  min-width: 0;
+}
+
+.tk-v1-filter-bar-more[hidden] {
+  display: none;
+}
+
+/* A field keeps its width and never grows; one without a width is as wide as its content. */
+:is(.tk-v1-filter-bar-row, .tk-v1-filter-bar-more) > * {
+  flex: 0 1 auto;
+}
+
+/* Buttons sit on the controls' line, the way README 6.2 places an action beside a field: when the
+   row's fields show labels they drop by the label's height, so a field's hint or error never pushes
+   them down. */
+:is(.tk-v1-filter-bar-row, .tk-v1-filter-bar-more):has(> .tk-v1-field > .tk-v1-label:not(.tk-v1-label-hidden))
+  > :is(.tk-v1-button, .tk-v1-filter-bar-actions) {
+  margin-top: var(--tk-v1-field-label-offset);
+}
+
+/* The actions stay at the trailing edge of whichever line they wrap onto. */
+.tk-v1-filter-bar-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  margin-inline-start: auto;
+}
+
+.tk-v1-filter-bar-more-toggle svg {
+  transition: transform var(--tk-v1-fast);
+}
+
+.tk-v1-filter-bar-more-toggle.is-open svg {
+  transform: rotate(180deg);
+}
+
+.tk-v1-filter-bar-more-count {
+  display: inline-grid;
+  min-width: 18px;
+  height: 18px;
+  margin-inline-start: var(--tk-v1-space-1);
+  padding: 0 5px;
+  place-items: center;
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-accent-soft);
+  color: var(--tk-v1-accent-text);
+  font: 600 12px / 1 var(--tk-v1-font-sans);
+  font-variant-numeric: tabular-nums;
+}

@@ -757,6 +757,11 @@
   box-shadow: none;
 }
 
+/* A segmented control keeps its own width; inside a field's grid it never stretches across the row. */
+.tk-v1-field > .tk-v1-segmented {
+  justify-self: start;
+}
+
 .tk-v1-segmented-item {
   display: inline-flex;
   align-items: center;

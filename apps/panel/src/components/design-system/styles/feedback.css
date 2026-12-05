@@ -201,6 +201,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+.tk-v1-metric > .tk-v1-metric-note {
+  margin: 0;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
 .tk-v1-empty-state {
   display: grid;
   justify-items: start;

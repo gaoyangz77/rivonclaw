@@ -344,9 +344,18 @@ template, and `full` (the default) for a search bar or a control whose width a s
 decides. `TkChoiceSelect` takes the same `width`. The width narrows the control only; the label and
 the support text keep the row. A button placed straight into `TkFormStack` or `TkFormGroup` keeps
 its own width. In `.tk-v1-form-action-row` a field with a width keeps it and the action sits beside
-it; a field without one takes the row; the same holds in `TkToolbar`. Support text keeps a reading
+it; a field without one takes the row; the same holds in `TkToolbar`. An action beside a field sits on
+the line of the field's control, never at the row's end: the row aligns to the start, and when the
+field shows its label the action drops by `--tk-v1-field-label-offset` (the label's line plus the
+label gap), so a hint or an error under the control never pushes the action down. `TkFilterBar`
+places its buttons the same way. Support text keeps a reading
 measure of 76ch however wide the card is. Multi-line text (`TkTextArea`) stays full width. Product code
 never sets a control's width from a feature stylesheet.
+
+`TkField` takes `prefix` and `suffix`, content inside the control's border at its leading and
+trailing edge: an icon, a unit ("days"), or a clear button (`TkIconButton size="sm"
+variant="ghost"`). `TkChoiceSelect` takes `hideLabel` like `TkField`: the label stays the control's
+accessible name, for a filter row whose controls explain themselves.
 
 `Select` owns `default` / `ghost` appearance and `default` / `compact` density. A page chooses a
 variant through props; it never restyles `.custom-select-trigger`. `TkComposer` owns the combined
@@ -453,7 +462,8 @@ vertical scrollbar, and keeps its scrollbar visually hidden while keyboard focus
 
 `TkSegmented` is reserved for mutually exclusive view, metric, time-window, and filter modes. It
 uses radio semantics. Neither tabs nor segmented controls may be recreated as pill-button rows in
-page code.
+page code. A `TkSegmented` placed in a field (`.tk-v1-field`) keeps its own width; it never stretches
+across the row.
 
 ### 6.5 Section and Card
 
@@ -474,7 +484,9 @@ to keyboard users.
 ### 6.6 Table
 
 Tables are the default for comparable operational records. `TkTableFrame` owns the boundary,
-overflow, header density, and row rhythm. The `standalone` variant has a 6px frame. The `embedded`
+overflow, header density, and row rhythm. It is the containing block of anything absolutely positioned inside
+the table (a visually hidden header label), so such content scrolls with the frame and never widens
+the page. The `standalone` variant has a 6px frame. The `embedded`
 variant is square and flush with its parent `TkPanel`; the parent alone owns outer clipping and its
 8px radius. Never put a rounded table frame inside another rounded surface. Headers remain quiet,
 numbers align on the decimal or right edge, IDs and metrics use mono type, row actions appear
@@ -585,7 +597,10 @@ An empty section shows `emptyText` (default "—") so a missing part is visible 
 
 `TkText` gives a run of text a semantic role (`default`, `secondary`, `muted`, optional
 `supporting` size) and, as `as="p"`, owns its margin: it never inherits the legacy 16px paragraph
-margin. `TkCluster` is a wrapping horizontal group (gap `sm`/`md`, `align`, `justify`) for buttons,
+margin. `measure` caps the text at the reading measure (76ch), the same one a field hint and a
+form group description keep: use it for a muted note or a paragraph that is read rather than scanned
+and is not a field's own hint. Product stylesheets never hard-code `76ch`.
+`TkCluster` is a wrapping horizontal group (gap `sm`/`md`, `align`, `justify`) for buttons,
 badges, or badges followed by a hint; it carries no surface. A status line is therefore
 `TkCluster` + `TkBadge` + `TkText tone="muted"`. A badge that opens details is `TkBadge onClick`:
 the badge itself renders as the button (`tk-v1-badge-action`), one focus target, with
@@ -597,7 +612,10 @@ A table's one wide text column adds `.tk-v1-table-truncate-wide` (48ch instead o
 
 `TkPageHeader` never squeezes its title to make room for actions. The copy keeps at least
 `--tk-v1-page-header-copy-min` (320px); when the actions do not fit beside it they wrap below and
-stay trailing-aligned, and the actions themselves wrap when they are wider than the header. At
+stay trailing-aligned, and the actions themselves wrap when they are wider than the header. That
+minimum is an inline size (`min-inline-size`), never a flex basis, so a header stacked as a column
+does not turn it into a height. The description wraps with `text-wrap: pretty`, so its last line is
+never one character. At
 compact width the header stacks as before.
 
 ### 6.16 Checkbox
@@ -615,6 +633,147 @@ the selection bar's job.
 `status` summary ("3 shops selected") and the actions on the selection, right-aligned in a
 `TkCluster`. The actions include a way to select the rest ("Select all 120 shops") and to clear the
 selection. The bar reports the page's selection state; it never owns it and never takes focus.
+
+### 6.19 Page patterns
+
+Pages are not laid out one by one. Every page is an instance of one of six patterns, and a
+structure that recurs (a filter row, a table with paging, a record's facts, a form in a dialog) is
+built from the pattern's part, never arranged again for the page at hand. A page that seems to need
+its own layout is a signal to extend a pattern here, for every page, not to add a rule to that
+page's stylesheet. (Founder, 2026-12-05: changes must not be case by case; the design is decided
+top-down.)
+
+| Pattern | What it is for | Built from, top to bottom |
+|---|---|---|
+| **List page** | Records to scan, filter and act on (conversations lists, after-sale requests, reviews, creators, workbench tabs, campaigns, shops, inventory, ads accounts, members) | `TkPageHeader` · optional notice · one `TkPanel padding="none"`: `TkPanelHeader` (title, count, the page's primary action) · `TkFilterBar` · `TkTableFrame variant="embedded"` (or `TkItemList`) · `TkPanelFooter` with `TkPagination` |
+| **Settings page** | Rules and settings (Customer Service rules, Creator rules, account settings) | `TkPageHeader` · `TkMasterDetail`: the list of entries, and for the selected entry its account card and its exceptions table |
+| **Workspace** | One record worked on at a time beside its queue (conversations, a creator's thread) | `TkPageHeader` with the search in its action slot · `TkTabs` for the queues · a split: queue list, the thread with `TkComposer`, facts beside it |
+| **Dashboard** | Numbers over time (Customer Service analytics, Creator analytics, shop analytics, ads, experiments) | `TkPageHeader` · `TkFilterBar` · a `TkStatGrid` of `TkMetric` · chart cards (`TkPanel` + `TkPanelHeader` with `TkInfoTip` + `TkPanelBody`) on a grid · tables as in the list page |
+| **Record detail** | Everything about one record, in a dialog or drawer (a shop, a BD, a campaign, a creator, a request) | `TkModalHeader` (name, `TkBadge` status, actions) · `TkTabs` when there is more than one subject · sections of `TkKeyValueList`, tables, and timelines |
+| **Form dialog** | Creating or editing (new collaboration, add account, edit BD, a shop's own setting) | `TkModalHeader` · `TkFormStack` of fields with widths, grouped by `TkFormGroup` · `TkModalFooter`: cancel, then the one primary action, at the trailing edge |
+
+**Parts every pattern shares.**
+
+- **Filter bar (`TkFilterBar`).** Order: search (`lg`), then at most three filters, each at the
+  width of what it holds (a shop picker `md`; a status, a rating or a type `sm`; a date range two
+  `sm` fields), then a "more filters" disclosure for the rest; trailing: reset and a
+  refresh `TkIconButton`. Filters apply as they change. Only a query that is slow or costly has one
+  primary "search" button, at the trailing end. No filter bar is built from raw inputs or a grid of
+  its own.
+- **Table.** Column order: selection (`shrink`) · the record's name with a secondary line under it
+  · attributes · compared numbers (`numeric`) · status (`TkBadge`, `shrink`) · time · actions
+  (`end`). A metric's name lives in the column header, never repeated in each cell. At most two row
+  actions show as `TkButton size="sm"`; the rest go in a `TkMenu`. A table wider than its frame
+  scrolls inside the frame; the page never scrolls sideways.
+- **Pagination (`TkPagination`).** One component everywhere, in the panel footer: the range and
+  total at the start ("1–20 of 143"), previous and next at the end; page size and jump-to-page only
+  where a list can be long.
+- **Empty, loading, error.** `TkEmptyState` (icon, title, one sentence, at most one action),
+  `TkLoadingState`, `TkAlert` with a retry; inside `TkPanelBody`, placed the same on every page.
+- **Facts (`TkKeyValueList`).** Label and value side by side with a fixed label column, two
+  columns of pairs when the container is at least 960px wide. Never a label at one edge of a wide
+  surface and its value at the other.
+- **Numbers (`TkStatGrid` + `TkMetric`).** Cards of equal height on an auto-fit grid; the number
+  on one baseline across the row; the note under it.
+- **Repeated rows.** A list the user grows (stages, checks, proxies): one `.tk-v1-form-action-row`
+  per entry with its remove action, and one secondary "add" button under the list.
+- **Buttons.** `TkButton` only; no `btn` class in product code. Default size in headers and dialog
+  footers, `sm` in table rows, toolbars and repeated rows. One primary per decision region.
+
+**Which width a control takes** (so it is not chosen page by page):
+
+| Holds | Width |
+|---|---|
+| A count, days, a percentage, a star rating | `xs` |
+| Money, a number with a unit, a date, a time | `sm` |
+| A name, a code, a phone number, one choice from a list, a shop picker | `md` |
+| A title, an address, a link, an email, a search | `lg` |
+| A template or another long single line | `xl` |
+| Paragraphs | `TkTextArea`, full width |
+
+**Which width a dialog takes.** `TkModal size`: `sm` 440 (a confirmation), `md` 560 (a short form),
+`lg` 760 (a form with two columns or a preview table), `xl` 960 (an editor), `2xl` 1200 (a record
+detail). Product code does not pass a pixel `maxWidth`.
+
+The pieces named here that did not exist before this section (`TkFilterBar`, `TkPagination`,
+`TkKeyValueList`, `TkStatGrid`, `TkModalFooter`, `TkModal size`) are part of the contract: a page
+that needs one uses it, and until a page has been moved over it is listed in the migration
+register, not excused.
+
+### 6.20 Filter bar (`TkFilterBar`)
+
+`TkFilterBar` is the filter row of a list page or a dashboard. It owns the slot order and its own
+inset; product code passes controls into slots and never arranges them itself.
+
+- Slots, in order: `search` (a `TkField type="search" width="lg"`), `filters` (at most three, each
+  with its `width`; a fourth throws), `moreFilters` (a disclosure with `label`, `content`, an
+  `activeCount` shown on the toggle so a set filter is never out of sight, and an optional
+  controlled `open`/`onOpenChange`), then the trailing actions `reset`, `refresh` and `submit`,
+  each `{ label, onClick, disabled?, loading? }`.
+- Filters apply as they change. `submit` is only for a slow or costly query: it adds the one
+  primary Search button and turns the bar into a form, so Enter in any field searches.
+- Controls keep their width and never grow; the row wraps and the actions stay at the trailing
+  edge of whichever line they land on.
+- `variant="embedded"` (default) is a structure piece of `TkPanel padding="none"`, between
+  `TkPanelHeader` and the table, and abuts both. `variant="standalone"` carries its own surface for
+  a dashboard. Inset: `--tk-v1-filter-bar-block` / `-inline`.
+- It is a `search` landmark named by `label`. Product code does not build a filter row from
+  `TkToolbar`, raw inputs or a grid of its own, and adds no export or bulk action to it (those
+  belong to the panel header).
+
+### 6.21 Pagination (`TkPagination`)
+
+`TkPagination` is the one paging control, placed in `TkPanelFooter` (which owns the inset): the
+`summary` at the start, previous and next at the end.
+
+- `summary` is formatted by the caller in the product language: "1–20 of 143", or "Showing 25" for
+  a cursor list with no total.
+- `page` counts from 1. Offset paging passes `pageCount`; cursor paging passes `hasNext` instead
+  (when both are given `hasNext` wins). Missing both throws.
+- `pageSize` (`label`, `value`, `options`, `formatOption`, `onChange`) and `jump` (`label`,
+  `submitLabel`; needs `pageCount`) only where a list can be long. A jump past either end goes to
+  that end.
+- `loading` sets `aria-busy` and holds navigation so requests cannot interleave; `disabled` holds
+  it too. Every control is named through props (`label`, `previousLabel`, `nextLabel`).
+- An append-style "load more" list is not paging and keeps its own footer until it is moved to
+  this component; product code does not build a pager of its own.
+
+### 6.22 Facts (`TkKeyValueList`)
+
+`TkKeyValueList` shows a record's facts as a description list: label beside value, with a fixed
+label column (`labelWidth` `sm` 120px, `md` 160px; `--tk-v1-kv-label-*`).
+
+- It measures its own container (a container query), not the window: two columns of pairs from
+  960px of container width, one column below, label above value under 360px. `columns="single"`
+  keeps one column; an item with `span: "full"` takes both columns (an address, a note).
+- Long values wrap (`overflow="wrap"`, default) or stay on one line with the full text in `title`
+  (`overflow="truncate"`, per list or per item).
+- An item with `sensitive` is marked for privacy mode exactly as `TkPrivate` does, and its tooltip
+  is suppressed while masked.
+- Product code never places a label at one edge of a wide surface and its value at the other, and
+  never builds its own label/value rows.
+
+### 6.23 Numbers (`TkStatGrid`)
+
+`TkStatGrid` lays `TkMetric` children out as cards of equal height on an auto-fit grid
+(`minItemWidth` `sm` 180px, `md` 220px; `--tk-v1-stat-min-*`). Each card takes four of the grid's
+row tracks as a subgrid (label, number, `delta`, `note`), so a label that wraps lowers every number
+in its row together and the numbers stay on one baseline. `TkMetric` gained `note`, a muted line
+under the number (`delta` stays the success-toned change). Product code does not wrap metrics in
+cards or grids of its own.
+
+### 6.24 Dialog parts (`TkModal size`, `TkModalBody`, `TkModalFooter`)
+
+- `TkModal size`: `sm` 440, `md` 560, `lg` 760, `xl` 960, `2xl` 1200 (`--tk-v1-modal-width-*`); see
+  "Which width a dialog takes" in 6.19. When `size` is given, `maxWidth` is ignored. `maxWidth`
+  is deprecated and kept only until every caller has moved.
+- A dialog composed from parts uses `TkModal padding="none" hideHeader` with `TkModalHeader`,
+  `TkModalBody` and `TkModalFooter`, each owning its inset (`--tk-v1-modal-body-*`,
+  `--tk-v1-modal-footer-*`). `TkModalBody scroll` is the dialog's one scroll region: header and
+  footer stay in place and the scrollbar meets the dialog's edge.
+- `TkModalFooter` fixes the order through slots: `start` (a note, or a destructive action set
+  apart) at the leading edge; then `actions`, `cancel` and the one `primary` at the trailing edge.
+  Product code does not hand-roll a footer row or put cancel after the primary.
 
 ## 7. AI interaction patterns
 

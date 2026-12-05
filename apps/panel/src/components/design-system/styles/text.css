@@ -25,3 +25,8 @@
   font-size: var(--tk-v1-type-supporting);
   line-height: var(--tk-v1-line-supporting);
 }
+
+/* The reading measure, the same one a field hint and a form group description keep. */
+.tk-v1-text-measure {
+  max-width: 76ch;
+}

@@ -290,6 +290,85 @@
   margin-top: var(--tk-v1-space-5);
 }
 
+/* Dialog widths (README 6.19). Keyed on the modal's own classes so a width chosen from the scale
+   is not undone by the legacy `.modal-content` default. */
+.tk-v1-modal.modal-content.tk-v1-modal-size-sm {
+  max-width: var(--tk-v1-modal-width-sm);
+}
+
+.tk-v1-modal.modal-content.tk-v1-modal-size-md {
+  max-width: var(--tk-v1-modal-width-md);
+}
+
+.tk-v1-modal.modal-content.tk-v1-modal-size-lg {
+  max-width: var(--tk-v1-modal-width-lg);
+}
+
+.tk-v1-modal.modal-content.tk-v1-modal-size-xl {
+  max-width: var(--tk-v1-modal-width-xl);
+}
+
+.tk-v1-modal.modal-content.tk-v1-modal-size-2xl {
+  max-width: var(--tk-v1-modal-width-2xl);
+}
+
+/* TkModalBody owns the body inset of a dialog composed from parts, as TkPanelBody does in a
+   panel. With `scroll` it is the dialog's one scroll region: the dialog becomes a column, the
+   header and footer keep their height, and the inset sits inside the scroll box. */
+.tk-v1-modal-body {
+  min-width: 0;
+  padding: var(--tk-v1-modal-body-block) var(--tk-v1-modal-body-inline);
+}
+
+.tk-v1-modal.modal-content:has(> .tk-v1-modal-body-scroll) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tk-v1-modal.modal-content:has(> .tk-v1-modal-body-scroll) > :not(.tk-v1-modal-body-scroll) {
+  flex-shrink: 0;
+}
+
+.tk-v1-modal-body-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* TkModalFooter is the only owner of a composed dialog's action row: actions at the trailing
+   edge, cancel before the primary. Self-contained inset, like TkModalHeader. */
+.tk-v1-modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-4);
+  padding: var(--tk-v1-modal-footer-block) var(--tk-v1-modal-footer-inline);
+  border-top: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-modal-footer-start {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-modal-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--tk-v1-space-2);
+  margin-inline-start: auto;
+}
+
 .tk-v1-modal-form-shell {
   display: contents;
 }

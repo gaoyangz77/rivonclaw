@@ -600,6 +600,11 @@ export interface TkFieldProps extends Omit<
   hint?: string;
   error?: string;
   prefix?: ReactNode;
+  /**
+   * Content at the control's trailing edge, inside its border: a unit ("days") or a clear button.
+   * The mirror of `prefix`; a button placed here is a `TkIconButton size="sm" variant="ghost"`.
+   */
+  suffix?: ReactNode;
   /** The control's width; see {@link TkControlWidth}. */
   width?: TkControlWidth;
   /** Reaches the input (React 19 passes `ref` as a prop); for callers that must read the caret. */
@@ -612,6 +617,7 @@ export function TkField({
   hint,
   error,
   prefix,
+  suffix,
   width,
   className,
   id,
@@ -635,6 +641,7 @@ export function TkField({
           aria-describedby={hint || error ? supportId : undefined}
           {...props}
         />
+        {suffix && <span className="tk-v1-input-suffix">{suffix}</span>}
       </div>
       {(error || hint) && (
         <div id={supportId} className="tk-v1-field-support">
@@ -690,6 +697,8 @@ export function TkSelect({ label, hint, width, className, id, children, ...props
 
 export interface TkChoiceSelectProps {
   label: string;
+  /** Keep the label as the accessible name without showing it, as `TkField` does. */
+  hideLabel?: boolean;
   value: string;
   onChange: (value: string) => void;
   options: SelectOption[];
@@ -705,6 +714,7 @@ export interface TkChoiceSelectProps {
 
 export function TkChoiceSelect({
   label,
+  hideLabel,
   value,
   onChange,
   options,
@@ -721,7 +731,7 @@ export function TkChoiceSelect({
 
   return (
     <div className={cx("tk-v1-field", controlWidthClass(width), className)}>
-      <span className="tk-v1-label">{label}</span>
+      <span className={cx("tk-v1-label", hideLabel && "tk-v1-label-hidden")}>{label}</span>
       <Select
         value={value}
         onChange={onChange}
@@ -1131,16 +1141,21 @@ export function TkMetric({
   label,
   value,
   delta,
+  note,
 }: {
   label: string;
   value: string;
+  /** A favourable change ("+12% vs last week"), in the success tone. */
   delta?: string;
+  /** A quiet line under the number: what it covers, or when it was counted. */
+  note?: string;
 }) {
   return (
     <div className="tk-v1-metric">
       <span>{label}</span>
       <strong>{value}</strong>
       {delta && <small>{delta}</small>}
+      {note && <p className="tk-v1-metric-note">{note}</p>}
     </div>
   );
 }

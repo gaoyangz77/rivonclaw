@@ -99,6 +99,10 @@
   --tk-v1-control-width-lg: 440px;
   --tk-v1-control-width-xl: 560px;
   --tk-v1-control-prominent: 40px;
+  /* Gap between a field's label and its control, and so the distance from a labelled field's top to
+     its control: what an action beside the field drops by to sit on the control's line. */
+  --tk-v1-field-label-gap: 6px;
+  --tk-v1-field-label-offset: calc(var(--tk-v1-line-control) + var(--tk-v1-field-label-gap));
   --tk-v1-row-compact: 36px;
   --tk-v1-row-default: 44px;
   --tk-v1-shell-content-top: 16px;
@@ -114,6 +118,26 @@
   --tk-v1-panel-body-inline: var(--tk-v1-space-4);
   --tk-v1-modal-header-block: var(--tk-v1-space-4);
   --tk-v1-modal-header-inline: var(--tk-v1-space-5);
+  --tk-v1-modal-footer-block: var(--tk-v1-space-3);
+  --tk-v1-modal-footer-inline: var(--tk-v1-space-5);
+  --tk-v1-modal-body-block: var(--tk-v1-space-5);
+  --tk-v1-modal-body-inline: var(--tk-v1-space-5);
+  /* Dialog widths (README 6.19): a confirmation, a short form, a two-column form or preview table,
+     an editor, a record detail. */
+  --tk-v1-modal-width-sm: 440px;
+  --tk-v1-modal-width-md: 560px;
+  --tk-v1-modal-width-lg: 760px;
+  --tk-v1-modal-width-xl: 960px;
+  --tk-v1-modal-width-2xl: 1200px;
+  /* Filter bar inset (README 6.19): the panel header's rhythm, so header and bar read as one band. */
+  --tk-v1-filter-bar-block: var(--tk-v1-space-3);
+  --tk-v1-filter-bar-inline: var(--tk-v1-space-4);
+  /* Key-value list label column (README 6.19). */
+  --tk-v1-kv-label-sm: 120px;
+  --tk-v1-kv-label-md: 160px;
+  /* Narrowest stat card before the grid wraps (README 6.19). */
+  --tk-v1-stat-min-sm: 180px;
+  --tk-v1-stat-min-md: 220px;
   --tk-v1-z-shell: 10;
   --tk-v1-z-sticky: 20;
   --tk-v1-z-popover: 50;

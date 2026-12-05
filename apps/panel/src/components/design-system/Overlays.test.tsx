@@ -8,6 +8,8 @@ import {
   TkInfoTip,
   TkMenu,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
   TkModalHeader,
   TkPopover,
   TkTooltip,
@@ -194,5 +196,53 @@ describe("design-system overlays", () => {
     expect(document.querySelector(".tk-v1-modal-eyebrow")).toBeNull();
     expect(document.querySelector(".tk-v1-modal-header-copy p")).toBeNull();
     expect(document.querySelector(".tk-v1-modal-header-actions")).toBeNull();
+  });
+
+  it("orders a modal footer's actions: further actions, then cancel, then the primary", () => {
+    render(
+      <TkModalFooter
+        start="Changes apply to 3 shops"
+        actions={<TkButton>Save draft</TkButton>}
+        cancel={<TkButton>Cancel</TkButton>}
+        primary={<TkButton variant="primary">Save</TkButton>}
+      />,
+    );
+    const footer = document.querySelector("footer.tk-v1-modal-footer");
+    expect(footer?.querySelector(".tk-v1-modal-footer-start")?.textContent).toBe(
+      "Changes apply to 3 shops",
+    );
+    const labels = Array.from(
+      footer?.querySelectorAll(".tk-v1-modal-footer-actions button") ?? [],
+    ).map((button) => button.textContent);
+    expect(labels).toEqual(["Save draft", "Cancel", "Save"]);
+  });
+
+  it("composes a sized dialog from header, scrolling body and footer", () => {
+    render(
+      <TkModal isOpen onClose={() => {}} title="Edit BD" hideHeader padding="none" size="md">
+        <TkModalHeader title="Edit BD" />
+        <TkModalBody scroll>Form</TkModalBody>
+        <TkModalFooter primary={<TkButton variant="primary">Save</TkButton>} />
+      </TkModal>,
+    );
+    const dialog = screen.getByRole("dialog", { name: "Edit BD" });
+    expect(dialog.classList.contains("tk-v1-modal-size-md")).toBe(true);
+    expect(dialog.getAttribute("style")).toBeNull();
+    expect(screen.getByText("Form").className).toContain("tk-v1-modal-body-scroll");
+  });
+
+  it("renders the confirmation dialog at the small width", () => {
+    render(
+      <TkConfirmDialog
+        isOpen
+        onConfirm={() => {}}
+        onCancel={() => {}}
+        title="Remove shop?"
+        message="The shop stops syncing."
+      />,
+    );
+    expect(
+      screen.getByRole("dialog", { name: "Remove shop?" }).classList.contains("tk-v1-modal-size-sm"),
+    ).toBe(true);
   });
 });

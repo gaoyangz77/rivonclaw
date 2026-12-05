@@ -1,0 +1,49 @@
+/* CSS ownership: Design System stat grid (TkStatGrid, README 6.19).
+ *
+ * An auto-fit grid of TkMetric cards. Every card spans four row tracks of the grid (label, number,
+ * change, note) and takes them as a subgrid, so the tracks are sized once per row of cards: a label
+ * that wraps lowers every number in that row together, and the numbers keep one baseline. Cards
+ * stretch to the row's height, so they are always of equal height.
+ */
+
+.tk-v1-stat-grid {
+  --_tk-stat-min: var(--tk-v1-stat-min-md);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--_tk-stat-min)), 1fr));
+  grid-auto-rows: auto;
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+}
+
+.tk-v1-stat-grid-sm {
+  --_tk-stat-min: var(--tk-v1-stat-min-sm);
+}
+
+.tk-v1-stat-grid > .tk-v1-metric {
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: var(--tk-v1-space-1);
+  align-content: start;
+  padding: var(--tk-v1-space-4);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  box-shadow: var(--tk-v1-elevation-surface);
+}
+
+.tk-v1-stat-grid > .tk-v1-metric > span {
+  grid-row: 1;
+  align-self: end;
+}
+
+.tk-v1-stat-grid > .tk-v1-metric > strong {
+  grid-row: 2;
+}
+
+.tk-v1-stat-grid > .tk-v1-metric > small {
+  grid-row: 3;
+}
+
+.tk-v1-stat-grid > .tk-v1-metric > .tk-v1-metric-note {
+  grid-row: 4;
+}

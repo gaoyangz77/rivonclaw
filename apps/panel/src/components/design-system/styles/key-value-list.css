@@ -1,0 +1,74 @@
+/* CSS ownership: Design System key-value list (TkKeyValueList, README 6.19).
+ *
+ * The wrapper is an inline-size container so the list measures the surface it sits in (a drawer,
+ * a dialog, a page), never the window: two columns of pairs from 960px of container width, the
+ * label above its value only in a container too narrow for a label column.
+ */
+
+.tk-v1-kv {
+  --_tk-kv-label: var(--tk-v1-kv-label-md);
+  container-type: inline-size;
+  min-width: 0;
+  font-family: var(--tk-v1-font-sans);
+}
+
+.tk-v1-kv-label-sm {
+  --_tk-kv-label: var(--tk-v1-kv-label-sm);
+}
+
+.tk-v1-kv-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tk-v1-space-3) var(--tk-v1-space-8);
+  margin: 0;
+}
+
+.tk-v1-kv-pair {
+  display: grid;
+  grid-template-columns: var(--_tk-kv-label) minmax(0, 1fr);
+  gap: var(--tk-v1-space-3);
+  align-items: baseline;
+  min-width: 0;
+}
+
+.tk-v1-kv-label {
+  min-width: 0;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-kv-value {
+  min-width: 0;
+  margin: 0;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  line-height: var(--tk-v1-line-body);
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-kv-value-truncate,
+.tk-v1-kv-value-truncate > .tk-v1-kv-value-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@container (min-width: 960px) {
+  .tk-v1-kv:not(.tk-v1-kv-single) > .tk-v1-kv-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tk-v1-kv:not(.tk-v1-kv-single) .tk-v1-kv-pair-full {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (max-width: 359px) {
+  .tk-v1-kv-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tk-v1-space-1);
+  }
+}

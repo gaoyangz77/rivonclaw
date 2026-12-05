@@ -493,6 +493,12 @@
   grid-column: 1 / -1;
 }
 
+.tk-design-lab-patterns {
+  display: grid;
+  gap: var(--tk-v1-space-4);
+  min-width: 0;
+}
+
 .tk-design-lab-composer {
   margin-top: 12px;
 }
