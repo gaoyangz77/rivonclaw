@@ -45,6 +45,7 @@ export function SurfacesSection({
       {surfaceError && <TkAlert tone="danger">{surfaceError}</TkAlert>}
       <TkPanel as="section" padding="none" clip data-tutorial-id="account-surfaces">
         <TkPanelHeader
+          headingLevel={2}
           title={t("surfaces.surfacesTitle")}
           description={t("surfaces.description")}
           actions={

@@ -735,7 +735,7 @@ export function DesignSystemPage() {
                     <th>Component</th>
                     <th>Required states</th>
                     <th>Behavior contract</th>
-                    <th>Status</th>
+                    <th className="tk-v1-table-cell-shrink">Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -746,7 +746,7 @@ export function DesignSystemPage() {
                       </td>
                       <td>{item.states}</td>
                       <td>{item.contract}</td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         <TkBadge tone="success" dot>
                           Implemented
                         </TkBadge>
@@ -967,6 +967,7 @@ export function DesignSystemPage() {
             </div>
 
             <TkEmptyState
+              headingLevel={3}
               eyebrow="No pending decisions"
               title="The queue is clear"
               description="Empty states preserve the product voice without relying on illustrations, sparkles, or oversized gradients."

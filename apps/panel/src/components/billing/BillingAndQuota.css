@@ -8,6 +8,7 @@
 .billing-plan-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  align-items: start;
   gap: 12px;
 }
 
@@ -475,7 +476,7 @@
   margin-left: 8px;
   border-radius: var(--tk-v1-radius-full);
   background: color-mix(in srgb, var(--tk-v1-accent) 11%, transparent);
-  color: var(--color-primary);
+  color: var(--tk-v1-accent-text);
   font-size: 12px;
   font-weight: 500;
 }
@@ -489,7 +490,7 @@
   margin-left: 2px;
   border: 0;
   border-radius: var(--tk-v1-radius-full);
-  color: var(--color-primary);
+  color: var(--tk-v1-accent-text);
   background: color-mix(in srgb, var(--tk-v1-accent) 11%, transparent);
   cursor: pointer;
   transition:
@@ -582,8 +583,8 @@
 .billing-shop-service-promo {
   align-self: flex-start;
   border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--tk-v1-success) 11%, transparent);
-  color: var(--color-success);
+  background: var(--tk-v1-success-soft);
+  color: var(--tk-v1-success);
   font-size: 12px;
   font-weight: 500;
   line-height: 1.2;
@@ -593,6 +594,31 @@
 @media (max-width: 1180px) {
   .billing-shop-services {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .billing-shop-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .billing-shop-services,
+  .billing-entitlement-tile-compact .billing-account-plan-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .billing-entitlement-tile-compact {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .billing-entitlement-tile-compact .billing-tile-copy,
+  .billing-entitlement-tile-compact .billing-tile-status,
+  .billing-entitlement-tile-compact .billing-account-actions {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
   }
 }
 

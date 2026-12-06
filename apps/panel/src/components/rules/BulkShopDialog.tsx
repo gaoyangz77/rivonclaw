@@ -100,7 +100,7 @@ export function BulkShopDialog<TValue>({
       size="lg"
       padding="none"
     >
-      <TkModalBody>
+      <TkModalBody scroll>
         <TkFormStack>
           <TkFormStack gap="sm">
             <TkText as="p" tone="muted">

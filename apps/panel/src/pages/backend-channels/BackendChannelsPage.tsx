@@ -144,6 +144,7 @@ export const BackendChannelsPageView = observer(function BackendChannelsPageView
           data-testid={`group-${group.platform}`}
         >
           <TkPanelHeader
+            headingLevel={2}
             title={t(`backendChannels.platform.${group.platform}.name`)}
             description={t(`backendChannels.platform.${group.platform}.description`)}
           />

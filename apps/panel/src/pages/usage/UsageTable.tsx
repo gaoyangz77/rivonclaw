@@ -1,5 +1,10 @@
 import { formatCost, formatTokens, type ProviderGroup } from "./usage-utils.js";
-import { TkPanel, TkPanelHeader, TkTableFrame } from "../../components/design-system/index.js";
+import {
+  TkBadge,
+  TkPanel,
+  TkPanelHeader,
+  TkTableFrame,
+} from "../../components/design-system/index.js";
 
 export function UsageTable({
   grouped,
@@ -16,7 +21,7 @@ export function UsageTable({
         pg.keys.map((kg) => (
           <TkPanel key={kg.keyId} padding="none" clip className="usage-key-block">
             <TkPanelHeader
-              headingLevel={4}
+              headingLevel={3}
               title={pg.provider}
               description={kg.keyLabel}
               actions={
@@ -45,7 +50,7 @@ export function UsageTable({
                         {mr.isActive && (
                           <>
                             {" "}
-                            <span className="badge badge-active">{t("keyUsage.active")}</span>
+                            <TkBadge tone="success">{t("keyUsage.active")}</TkBadge>
                           </>
                         )}
                       </td>

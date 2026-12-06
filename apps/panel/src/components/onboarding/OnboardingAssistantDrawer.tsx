@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { TkBadge, TkButton } from "../design-system/index.js";
@@ -5,7 +6,6 @@ import { CloseIcon } from "../icons.js";
 import { hostSupports } from "../../host/index.js";
 import {
   closeOnboardingAssistant,
-  openOnboardingAssistant,
   requestOnboardingWizard,
   setAssistantDismissed,
   setDemoModeActive,
@@ -47,6 +47,27 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
   const entityStore = useEntityStore();
   const onboarding = useOnboardingState();
   const assistantUi = useOnboardingAssistantUi();
+  const drawerRef = useRef<HTMLElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!assistantUi.open) {
+      previousFocusRef.current?.focus();
+      previousFocusRef.current = null;
+      return;
+    }
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    requestAnimationFrame(() => drawerRef.current?.focus({ preventScroll: true }));
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeOnboardingAssistant();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [assistantUi.open]);
 
   const user = entityStore.currentUser;
   const isOwner = user?.isOwner ?? true;
@@ -139,6 +160,8 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
 
   return (
     <aside
+      ref={drawerRef}
+      tabIndex={-1}
       className="onboarding-assistant-drawer"
       data-testid="onboarding-assistant-drawer"
       aria-label={t("onboardingAssistant.drawerTitle")}

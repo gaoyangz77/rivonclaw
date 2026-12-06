@@ -160,6 +160,7 @@ export function AccountProfileCard({ onLogout }: AccountProfileCardProps) {
   return (
     <TkPanel as="section" padding="none" clip data-tutorial-id="account-profile">
       <TkPanelHeader
+        headingLevel={2}
         title={user.name || accountLabel}
         description={user.name ? accountLabel : undefined}
         actions={

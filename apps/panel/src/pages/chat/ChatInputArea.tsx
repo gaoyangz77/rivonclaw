@@ -6,6 +6,7 @@ import { IMAGE_TYPES } from "./chat-utils.js";
 import { readFileAsPending } from "./chat-image-utils.js";
 import { DEFAULTS } from "@rivonclaw/core";
 import { TkButton } from "../../components/design-system/index.js";
+import { useToast } from "../../components/Toast.js";
 
 // Gateway attachment limit (image-only for webchat)
 const MAX_IMAGE_ATTACHMENT_BYTES = DEFAULTS.chat.maxImageAttachmentBytes;
@@ -36,6 +37,7 @@ export function ChatInputArea({
   onStop,
 }: ChatInputAreaProps) {
   const { t } = useTranslation();
+  const { showToast } = useToast();
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const emojiPickerRef = useRef<HTMLDivElement>(null);
@@ -93,7 +95,7 @@ export function ChatInputArea({
       for (const file of Array.from(files)) {
         if (!IMAGE_TYPES.includes(file.type)) continue;
         if (file.size > MAX_IMAGE_ATTACHMENT_BYTES) {
-          alert(t("chat.imageTooLarge"));
+          showToast(t("chat.imageTooLarge"), "error");
           continue;
         }
         const pending = await readFileAsPending(file);
@@ -103,7 +105,7 @@ export function ChatInputArea({
         onPendingImagesChange([...pendingImages, ...results]);
       }
     },
-    [pendingImages, onPendingImagesChange, t],
+    [pendingImages, onPendingImagesChange, showToast, t],
   );
 
   function handleAttachClick() {
@@ -183,6 +185,7 @@ export function ChatInputArea({
           onChange={handleInput}
           onKeyDown={handleKeyDown}
           onPaste={handlePaste}
+          aria-label={t("chat.placeholder")}
           placeholder={t("chat.placeholder")}
           rows={1}
         />

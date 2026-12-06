@@ -100,6 +100,7 @@ export const AccountPreferencesSection = observer(function AccountPreferencesSec
   return (
     <TkPanel as="section" padding="none" clip data-tutorial-id="account-preferences">
       <TkPanelHeader
+        headingLevel={2}
         title={t("accountPreferences.title")}
         description={t("accountPreferences.description")}
       />

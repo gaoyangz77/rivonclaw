@@ -127,11 +127,18 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
       <SessionList onOpened={() => setListOpen(false)} />
       <TkPanel padding="none" className="agent-chat-main">
         <TkPanelHeader
+          headingLevel={2}
           title={title}
           actions={
             <>
               {channel && <ChannelBadge channel={channel} />}
-              <TkButton size="sm" variant="secondary" className="agent-chat-list-toggle" onClick={() => setListOpen((open) => !open)}>
+              <TkButton
+                size="sm"
+                variant="secondary"
+                className="agent-chat-list-toggle"
+                aria-expanded={listOpen}
+                onClick={() => setListOpen((open) => !open)}
+              >
                 {t("agentChat.sessions.title")}
               </TkButton>
             </>

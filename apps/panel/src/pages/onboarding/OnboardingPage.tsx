@@ -207,6 +207,7 @@ export const OnboardingPage = observer(function OnboardingPage() {
 
           <TkPanel variant="framed" padding="none">
             <TkPanelHeader
+              headingLevel={2}
               title={t("onboardingEntry.snapshotTitle")}
               description={
                 snapshot

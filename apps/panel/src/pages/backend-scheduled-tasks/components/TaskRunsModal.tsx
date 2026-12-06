@@ -69,8 +69,8 @@ export const TaskRunsModal = observer(function TaskRunsModal() {
             <table>
               <thead>
                 <tr>
-                  <th>{t(`${PREFIX}.history.col.started`)}</th>
-                  <th>{t(`${PREFIX}.history.col.trigger`)}</th>
+                  <th className="tk-v1-table-cell-shrink">{t(`${PREFIX}.history.col.started`)}</th>
+                  <th className="tk-v1-table-cell-shrink">{t(`${PREFIX}.history.col.trigger`)}</th>
                   <th className="tk-v1-table-cell-shrink">{t(`${PREFIX}.history.col.status`)}</th>
                   <th className="tk-v1-table-cell-numeric">
                     {t(`${PREFIX}.history.col.duration`)}
@@ -81,8 +81,12 @@ export const TaskRunsModal = observer(function TaskRunsModal() {
               <tbody>
                 {runs.map((run) => (
                   <tr key={run.id}>
-                    <td>{formatLocalizedDateTime(run.startedAt, i18n.language)}</td>
-                    <td>{t(`${PREFIX}.history.trigger.${run.trigger}`)}</td>
+                    <td className="tk-v1-table-cell-shrink">
+                      {formatLocalizedDateTime(run.startedAt, i18n.language)}
+                    </td>
+                    <td className="tk-v1-table-cell-shrink">
+                      {t(`${PREFIX}.history.trigger.${run.trigger}`)}
+                    </td>
                     <td className="tk-v1-table-cell-shrink">
                       <TkBadge tone={runStatusTone(run.status)}>
                         {t(`${PREFIX}.status.${run.status}`)}

@@ -388,9 +388,9 @@ export function ChannelAccountsTable({
             {/* Pending Pairing Requests */}
             {data.pairingRequests.length > 0 && (
               <div>
-                <h4>
+                <h3>
                   {t("pairing.pendingRequests")} ({data.pairingRequests.length})
-                </h4>
+                </h3>
                 <TkTableFrame variant="embedded">
                   <table className="recipients-table">
                     <thead>
@@ -433,9 +433,9 @@ export function ChannelAccountsTable({
 
             {/* Allowlist */}
             <div>
-              <h4>
+              <h3>
                 {t("pairing.currentAllowlist")} ({data.allowlist.length})
-              </h4>
+              </h3>
               {data.allowlist.length === 0 ? (
                 <div className="recipients-empty">{t("pairing.noRecipients")}</div>
               ) : (
@@ -537,7 +537,7 @@ export function ChannelAccountsTable({
 
   return (
     <TkPanel as="section" padding="none" clip className="section-card">
-      <TkPanelHeader title={t("channels.allAccounts")} />
+      <TkPanelHeader headingLevel={2} title={t("channels.allAccounts")} />
       <TkTableFrame variant="embedded" className="table-scroll-wrap">
         <table className="channel-table" data-tutorial-id="channels-accounts">
           <thead>
@@ -545,10 +545,10 @@ export function ChannelAccountsTable({
               <th className="channel-expand-col"></th>
               <th>{t("channels.colChannel")}</th>
               <th>{t("channels.colName")}</th>
-              <th>{t("channels.statusConfigured")}</th>
-              <th>{t("channels.statusRunning")}</th>
-              <th>{t("channels.colDmPolicy")}</th>
-              <th>{t("channels.colActions")}</th>
+              <th className="tk-v1-table-cell-shrink">{t("channels.statusConfigured")}</th>
+              <th className="tk-v1-table-cell-shrink">{t("channels.statusRunning")}</th>
+              <th className="tk-v1-table-cell-shrink">{t("channels.colDmPolicy")}</th>
+              <th className="tk-v1-table-cell-shrink">{t("channels.colActions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -618,21 +618,29 @@ export function ChannelAccountsTable({
                           <span>{channelLabel}</span>
                         </span>
                       </td>
-                      <td>{account.name || "\u2014"}</td>
                       <td>
+                        {account.name ? (
+                          <span className="tk-v1-table-truncate" title={account.name}>
+                            {account.name}
+                          </span>
+                        ) : (
+                          "\u2014"
+                        )}
+                      </td>
+                      <td className="tk-v1-table-cell-shrink">
                         <StatusBadge status={account.configured} t={t} />
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         <StatusBadge status={displayedRunning} t={t} />
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         {account.dmPolicy
                           ? t(`channels.dmPolicyLabel_${account.dmPolicy}`, {
                               defaultValue: account.dmPolicy,
                             })
                           : "\u2014"}
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         <div className="td-actions">
                           {account.warningActionUrl && (
                             <TkButton

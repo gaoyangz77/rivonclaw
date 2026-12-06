@@ -482,7 +482,7 @@ export function SessionTabBar({
   onReorderSession,
 }: SessionTabBarProps) {
   const { t } = useTranslation();
-  const activeTabRef = useRef<HTMLButtonElement>(null);
+  const activeTabRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [renamingKey, setRenamingKey] = useState<string | null>(null);
   const [showArchived, setShowArchived] = useState(false);
@@ -734,14 +734,11 @@ export function SessionTabBar({
               : undefined;
 
           return (
-            <button
+            <div
               key={session.key}
               ref={isActive ? activeTabRef : undefined}
               className={classes}
               style={dragTransform ? { transform: dragTransform } : undefined}
-              onClick={() => {
-                if (!justDraggedRef.current) onSwitchSession(session.key);
-              }}
               onDoubleClick={() => handleDoubleClick(session.key)}
               onPointerDown={(e) => handleTabPointerDown(e, index)}
               onPointerMove={handleTabPointerMove}
@@ -749,25 +746,51 @@ export function SessionTabBar({
               onPointerCancel={handleTabPointerCancel}
               title={session.key}
             >
-              <span className="chat-tab-dot" style={{ background: getTabDotColor(index) }} />
-              {session.pinned && <PinIcon />}
-              {channel && !isMain && <ChannelBadge channel={channel} />}
-              {isRenaming ? (
-                <InlineRenameInput
-                  initialValue={label}
-                  onConfirm={(v) => handleRenameConfirm(session.key, label, v)}
-                  onCancel={handleRenameCancel}
-                />
-              ) : (
-                <span className="chat-session-tab-label">{label}</span>
-              )}
+              <div
+                className="chat-session-tab-trigger"
+                role={isRenaming ? undefined : "button"}
+                tabIndex={isRenaming ? undefined : 0}
+                aria-current={isActive ? "true" : undefined}
+                onClick={() => {
+                  if (!isRenaming && !justDraggedRef.current) onSwitchSession(session.key);
+                }}
+                onKeyDown={(e) => {
+                  if (!isRenaming && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault();
+                    onSwitchSession(session.key);
+                  }
+                }}
+              >
+                <span className="chat-tab-dot" style={{ background: getTabDotColor(index) }} />
+                {session.pinned && <PinIcon />}
+                {channel && !isMain && <ChannelBadge channel={channel} />}
+                {isRenaming ? (
+                  <InlineRenameInput
+                    initialValue={label}
+                    onConfirm={(v) => handleRenameConfirm(session.key, label, v)}
+                    onCancel={handleRenameCancel}
+                  />
+                ) : (
+                  <span className="chat-session-tab-label">{label}</span>
+                )}
+              </div>
               {!isMain && !isRenaming && (
                 <span
+                  role="button"
+                  tabIndex={0}
                   className="chat-session-tab-close"
                   onClick={(e) => {
                     e.stopPropagation();
                     onArchiveSession(session.key);
                   }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      onArchiveSession(session.key);
+                    }
+                  }}
+                  aria-label={t("chat.archiveSession")}
                   title={t("chat.archiveSession")}
                 >
                   <svg
@@ -783,7 +806,7 @@ export function SessionTabBar({
                   </svg>
                 </span>
               )}
-            </button>
+            </div>
           );
         })}
       </div>

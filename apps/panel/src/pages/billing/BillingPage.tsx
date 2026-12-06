@@ -3,10 +3,12 @@ import { observer } from "mobx-react-lite";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import {
   TkAlert,
+  TkEmptyState,
   TkLoadingState,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
+  TkPanelBody,
 } from "../../components/design-system/index.js";
 import { BILLING_NAV_LABEL, resolveNavLabelKey } from "../../lib/nav-label.js";
 import { CopilotPlanBillingBody } from "./components/CopilotPlanBillingBody.js";
@@ -27,12 +29,15 @@ export const BillingPage = observer(function BillingPage() {
   const { error } = useCopilotPlanStatus(user?.userId ?? null);
   const enabled = entityStore.copilotPlan.enabled;
 
+  const pageTitle = t(
+    resolveNavLabelKey(BILLING_NAV_LABEL, { creditPlans: enabled === true })!,
+  );
+
   if (authChecking) {
     return (
       <TkPageFrame className="billing-page">
-        <TkPanel>
-          <p>{t("common.loading")}</p>
-        </TkPanel>
+        <TkPageHeader title={pageTitle} />
+        <TkLoadingState label={t("common.loading")} />
       </TkPageFrame>
     );
   }
@@ -40,9 +45,15 @@ export const BillingPage = observer(function BillingPage() {
   if (!user) {
     return (
       <TkPageFrame className="billing-page">
+        <TkPageHeader title={pageTitle} />
         <TkPanel>
-          <h2>{t("auth.loginRequired")}</h2>
-          <p>{t("auth.loginFromSidebar")}</p>
+          <TkPanelBody>
+            <TkEmptyState
+              headingLevel={2}
+              title={t("auth.loginRequired")}
+              description={t("auth.loginFromSidebar")}
+            />
+          </TkPanelBody>
         </TkPanel>
       </TkPageFrame>
     );
@@ -52,7 +63,7 @@ export const BillingPage = observer(function BillingPage() {
   return (
     <TkPageFrame className="billing-page" data-tutorial-id="billing-page">
       <TkPageHeader
-        title={t(resolveNavLabelKey(BILLING_NAV_LABEL, { creditPlans: enabled === true })!)}
+        title={pageTitle}
         description={enabled ? t("copilotPlan.description") : undefined}
       />
       {error && <TkAlert tone="danger">{t("copilotPlan.loadFailed", { message: error })}</TkAlert>}

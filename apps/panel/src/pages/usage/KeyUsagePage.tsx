@@ -238,7 +238,7 @@ export function KeyUsagePage() {
       {/* Today's Usage Table */}
       {!loading && !error && hasTodayData && (
         <TkPanel as="section" padding="none" clip data-tutorial-id="usage-today">
-          <TkPanelHeader title={t("keyUsage.todayTitle")} />
+          <TkPanelHeader headingLevel={2} title={t("keyUsage.todayTitle")} />
           <UsageTable grouped={todayGrouped} isCN={isCN} t={t} />
         </TkPanel>
       )}
@@ -260,7 +260,7 @@ export function KeyUsagePage() {
       {/* Historical Usage Table */}
       {!loading && !error && hasData && (
         <TkPanel as="section" padding="none" clip data-tutorial-id="usage-history">
-          <TkPanelHeader title={t("keyUsage.historyTitle")} />
+          <TkPanelHeader headingLevel={2} title={t("keyUsage.historyTitle")} />
           <UsageTable grouped={grouped} isCN={isCN} t={t} />
         </TkPanel>
       )}

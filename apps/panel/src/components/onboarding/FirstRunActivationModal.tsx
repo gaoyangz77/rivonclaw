@@ -9,6 +9,7 @@ import {
   TkField,
   TkLoadingState,
   TkModal,
+  TkModalBody,
   TkModalHeader,
   TkPanel,
   TkSelect,
@@ -177,7 +178,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
         }
       />
 
-      <div className="first-run-modal-body">
+      <TkModalBody scroll>
         {!isStep2 ? (
           <div className="first-run-step">
             {oauthError && (
@@ -417,7 +418,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
             <p className="first-run-browser-hint">{t("onboardingEntry.firstRunChooseLaterHint")}</p>
           </div>
         )}
-      </div>
+      </TkModalBody>
     </TkModal>
   );
 });

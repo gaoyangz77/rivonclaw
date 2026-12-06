@@ -107,7 +107,7 @@ export function ShopSourceDialog<TValue>({
       size="lg"
       padding="none"
     >
-      <TkModalBody>
+      <TkModalBody scroll>
         <TkFormStack>
           {row.market && (
             <TkText as="p" tone="muted">
