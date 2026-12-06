@@ -6276,6 +6276,8 @@ export type AgentAbortDisposition =
   (typeof AgentAbortDisposition)[keyof typeof AgentAbortDisposition];
 /** CS settings shared by AI and Panel. For AI updates, updateMask selects the only fields to write; masked null clears optional text/device fields, while masked booleans require true/false. Panel/legacy updates keep null values unchanged and use empty strings to clear optional text/device fields. */
 export interface AgentCsSettingsInput {
+  /** The seller's after-sale rules. When selected by updateMask, null or empty string clears them. Otherwise unchanged. */
+  afterSaleRules?: InputMaybe<Scalars["String"]["input"]>;
   /** Whether the AI may decide after-sale requests (approve or reject returns, refunds and cancellations). When selected by updateMask, requires true/false. Otherwise unchanged. */
   aiAfterSaleDecisionsEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Store instructions. When selected by updateMask, null or empty string clears them. Otherwise unchanged. */
@@ -9536,7 +9538,9 @@ export interface CustomerServiceSessionsAcrossShopsResult {
 
 /** Customer service settings per shop (user-configurable) */
 export interface CustomerServiceSettings {
-  /** Whether the AI may decide after-sale requests: approve or reject returns, refunds and cancellations. When off, the AI can still look a request up and tell the buyer where it stands. Absent on shops from before the setting existed, which means on. */
+  /** The seller's own after-sale rules (ADR-146): when the AI may approve or reject a refund, return, replacement or cancellation, and how to talk to the buyer about it. The AI always reads them; it may decide requests only while aiAfterSaleDecisionsEnabled is on and this text is not blank. */
+  afterSaleRules?: Maybe<Scalars["String"]["output"]>;
+  /** Whether the AI may decide after-sale requests: approve or reject returns, refunds and cancellations. When off, the AI can still look a request up and tell the buyer where it stands. A new shop starts off and then takes its account setting; shops from before 2026-12-05 hold on. */
   aiAfterSaleDecisionsEnabled: Scalars["Boolean"]["output"];
   businessPrompt?: Maybe<Scalars["String"]["output"]>;
   csDeviceId?: Maybe<Scalars["String"]["output"]>;
@@ -9577,6 +9581,8 @@ export interface CustomerServiceSettings {
 
 /** Full CS settings including the internal holdout representation (Panel/backend use) */
 export interface CustomerServiceSettingsInput {
+  /** The seller's after-sale rules. When selected by updateMask, null or empty string clears them. Otherwise unchanged. */
+  afterSaleRules?: InputMaybe<Scalars["String"]["input"]>;
   /** Whether the AI may decide after-sale requests (approve or reject returns, refunds and cancellations). When selected by updateMask, requires true/false. Otherwise unchanged. */
   aiAfterSaleDecisionsEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Store instructions. When selected by updateMask, null or empty string clears them. Otherwise unchanged. */
@@ -9931,6 +9937,17 @@ export interface EcomAfterSaleRequestsInput {
   view: EcomAfterSaleRequestView;
 }
 
+/** What TikTok is waiting for the seller to decide on a return, refund, replacement or cancellation request. */
+export const EcomAfterSaleSellerAction = {
+  SellerRespondBuyerCancel: "SELLER_RESPOND_BUYER_CANCEL",
+  SellerRespondReceivePackage: "SELLER_RESPOND_RECEIVE_PACKAGE",
+  SellerRespondRefund: "SELLER_RESPOND_REFUND",
+  SellerRespondReplacement: "SELLER_RESPOND_REPLACEMENT",
+  SellerRespondReturn: "SELLER_RESPOND_RETURN",
+} as const;
+
+export type EcomAfterSaleSellerAction =
+  (typeof EcomAfterSaleSellerAction)[keyof typeof EcomAfterSaleSellerAction];
 /** A seller decision TikTok accepted. PARTIAL_REFUND_OFFERED still waits for the buyer. */
 export const EcomAfterSaleSellerDecision = {
   Approved: "APPROVED",
@@ -10985,6 +11002,10 @@ export interface EcomCancellation {
   orderId?: Maybe<Scalars["String"]["output"]>;
   refundAmount?: Maybe<EcomRefundAmount>;
   role?: Maybe<Scalars["String"]["output"]>;
+  /** Unix seconds: when the seller's response to sellerNextAction is due. Null when TikTok sets no deadline or waits for nothing. */
+  sellerActionDeadline?: Maybe<Scalars["Int"]["output"]>;
+  /** SELLER_RESPOND_BUYER_CANCEL while the buyer's cancellation waits for the seller to approve or reject it. Null when it needs no seller decision (TikTok or the buyer completes it). */
+  sellerNextAction?: Maybe<EcomAfterSaleSellerAction>;
   shouldReplenishStock?: Maybe<Scalars["Boolean"]["output"]>;
   /** Unix seconds */
   updateTime?: Maybe<Scalars["Int"]["output"]>;
@@ -11901,10 +11922,14 @@ export interface EcomReturn {
   /** e.g. AWAITING_BUYER_SHIP */
   returnStatus?: Maybe<Scalars["String"]["output"]>;
   returnTrackingNumber?: Maybe<Scalars["String"]["output"]>;
-  /** RETURN_AND_REFUND, REFUND_ONLY, REPLACE */
+  /** REFUND, RETURN_AND_REFUND, REPLACEMENT, EXCHANGE */
   returnType?: Maybe<Scalars["String"]["output"]>;
   /** Who filed the request: BUYER / SELLER / SYSTEM */
   role?: Maybe<Scalars["String"]["output"]>;
+  /** Unix seconds: when the seller's response to sellerNextAction is due. Null when TikTok sets no deadline or waits for nothing. */
+  sellerActionDeadline?: Maybe<Scalars["Int"]["output"]>;
+  /** What TikTok is waiting for the seller to decide on this request. Present only while TikTok waits for the seller; null means the request needs no seller decision (TikTok or the buyer completes it). SELLER_RESPOND_REFUND: approve or reject a refund-only request. SELLER_RESPOND_RETURN: approve or reject a return. SELLER_RESPOND_REPLACEMENT: approve or reject a replacement. SELLER_RESPOND_RECEIVE_PACKAGE: confirm or reject the received returned parcel. */
+  sellerNextAction?: Maybe<EcomAfterSaleSellerAction>;
   /** Unix seconds */
   updateTime?: Maybe<Scalars["Int"]["output"]>;
 }
@@ -12029,6 +12054,10 @@ export interface EcomShopCancellation {
   orderId?: Maybe<Scalars["String"]["output"]>;
   refundAmount?: Maybe<EcomRefundAmount>;
   role?: Maybe<Scalars["String"]["output"]>;
+  /** Unix seconds: when the seller's response to sellerNextAction is due. Null when TikTok sets no deadline or waits for nothing. */
+  sellerActionDeadline?: Maybe<Scalars["Int"]["output"]>;
+  /** SELLER_RESPOND_BUYER_CANCEL while the buyer's cancellation waits for the seller to approve or reject it. Null when it needs no seller decision (TikTok or the buyer completes it). */
+  sellerNextAction?: Maybe<EcomAfterSaleSellerAction>;
   shopId: Scalars["String"]["output"];
   shopName: Scalars["String"]["output"];
   shouldReplenishStock?: Maybe<Scalars["Boolean"]["output"]>;
@@ -12110,10 +12139,14 @@ export interface EcomShopReturn {
   /** e.g. AWAITING_BUYER_SHIP */
   returnStatus?: Maybe<Scalars["String"]["output"]>;
   returnTrackingNumber?: Maybe<Scalars["String"]["output"]>;
-  /** RETURN_AND_REFUND, REFUND_ONLY, REPLACE */
+  /** REFUND, RETURN_AND_REFUND, REPLACEMENT, EXCHANGE */
   returnType?: Maybe<Scalars["String"]["output"]>;
   /** Who filed the request: BUYER / SELLER / SYSTEM */
   role?: Maybe<Scalars["String"]["output"]>;
+  /** Unix seconds: when the seller's response to sellerNextAction is due. Null when TikTok sets no deadline or waits for nothing. */
+  sellerActionDeadline?: Maybe<Scalars["Int"]["output"]>;
+  /** What TikTok is waiting for the seller to decide on this request. Present only while TikTok waits for the seller; null means the request needs no seller decision (TikTok or the buyer completes it). SELLER_RESPOND_REFUND: approve or reject a refund-only request. SELLER_RESPOND_RETURN: approve or reject a return. SELLER_RESPOND_REPLACEMENT: approve or reject a replacement. SELLER_RESPOND_RECEIVE_PACKAGE: confirm or reject the received returned parcel. */
+  sellerNextAction?: Maybe<EcomAfterSaleSellerAction>;
   shopId: Scalars["String"]["output"];
   shopName: Scalars["String"]["output"];
   /** Unix seconds */
@@ -13970,7 +14003,7 @@ export interface Mutation {
   csDismissEscalation: CsRespondResult;
   /** Manually end an active platform CS session from the operator customer-service UI */
   csEndCustomerServiceSession: Scalars["Boolean"]["output"];
-  /** End an active platform CS session and mark the local billing record ended */
+  /** Start the standard customer-service close-out: send the fixed buyer-language closing question now; the rating request and session end follow later unless the buyer replies */
   csEndSession: Scalars["Boolean"]["output"];
   /** Create or update the active cloud CS escalation and queue a local manager-notification side-effect event */
   csEscalate: CsEscalateResult;
@@ -19078,6 +19111,8 @@ export interface SetShopSettingDefaultInput {
   aiAfterSaleDecisionsEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** CS_BAD_REVIEW_FOLLOW_UP. Omitted nested fields take the shop defaults. */
   badReviewFollowUp?: InputMaybe<ReviewOptimizationSettingsInput>;
+  /** CS_AFTER_SALE_RULES */
+  csAfterSaleRules?: InputMaybe<Scalars["String"]["input"]>;
   /** CS_AI_ENABLED */
   csAiEnabled?: InputMaybe<ShopSettingCsAiEnabledInput>;
   /** CS_BUSINESS_PROMPT */
@@ -19303,6 +19338,7 @@ export interface ShopSettingDefaults {
   affiliateDecisionThresholds?: Maybe<ShopSettingDecisionThresholdsDefault>;
   affiliateSamplePerformanceFollowUp?: Maybe<ShopSettingSamplePerformanceFollowUpDefault>;
   affiliateSampleReviewInstructions?: Maybe<ShopSettingTextDefault>;
+  csAfterSaleRules?: Maybe<ShopSettingTextDefault>;
   csAiAfterSaleDecisions?: Maybe<ShopSettingAiAfterSaleDecisionsDefault>;
   csAiEnabled?: Maybe<ShopSettingCsAiEnabledDefault>;
   csBadReviewFollowUp?: Maybe<ShopSettingBadReviewFollowUpDefault>;
@@ -19338,6 +19374,7 @@ export const ShopSettingGroup = {
   AffiliateDecisionThresholds: "AFFILIATE_DECISION_THRESHOLDS",
   AffiliateSamplePerformanceFollowUp: "AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP",
   AffiliateSampleReviewInstructions: "AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS",
+  CsAfterSaleRules: "CS_AFTER_SALE_RULES",
   CsAiAfterSaleDecisions: "CS_AI_AFTER_SALE_DECISIONS",
   CsAiEnabled: "CS_AI_ENABLED",
   CsBadReviewFollowUp: "CS_BAD_REVIEW_FOLLOW_UP",
