@@ -40,7 +40,13 @@ import {
   AffiliateSection,
   AffiliateSectionState,
 } from "./AffiliateOverviewParts.js";
-import { TkEmptyState, TkStatGrid, TkText } from "../../../components/design-system/index.js";
+import {
+  TkEmptyState,
+  TkStatGrid,
+  TkText,
+  tkChartLegendText,
+} from "../../../components/design-system/index.js";
+import { AFFILIATE_CHART_COLOR } from "./affiliate-chart-colors.js";
 
 /** Partial-range series are drawn with this dash so they cannot read as a trend. */
 const PARTIAL_DASH = "4 4";
@@ -207,7 +213,7 @@ export function AffiliateReachoutSectionView({
                     type="monotone"
                     dataKey="responseRate"
                     name={t("ecommerce.affiliateAnalytics.reachout.responseRateSeries")}
-                    stroke="var(--affiliate-reachout)"
+                    stroke={AFFILIATE_CHART_COLOR.responseRate}
                     strokeWidth={3}
                     dot={{ r: 3 }}
                   />
@@ -248,7 +254,7 @@ export function AffiliateReachoutSectionView({
                       : [formatNumber(Number(value), locale), String(name)]
                   }
                 />
-                <Legend />
+                <Legend formatter={tkChartLegendText} />
                 {/*
                   The boundary is marked, not enforced. Days to its left are
                   real and are drawn; they were simply measured over fewer
@@ -259,7 +265,7 @@ export function AffiliateReachoutSectionView({
                   <ReferenceLine
                     yAxisId="invites"
                     x={boundaryOnChart}
-                    stroke="var(--affiliate-coverage)"
+                    stroke={AFFILIATE_CHART_COLOR.coverage}
                     strokeDasharray={PARTIAL_DASH}
                     label={{
                       value: t("ecommerce.affiliateAnalytics.coverage.boundaryMark"),
@@ -273,7 +279,7 @@ export function AffiliateReachoutSectionView({
                     yAxisId="invites"
                     x1={firstImmatureDay}
                     x2={dailyRows[dailyRows.length - 1]?.inviteDs}
-                    fill="var(--affiliate-immature)"
+                    fill={AFFILIATE_CHART_COLOR.immature}
                     fillOpacity={0.28}
                     label={{
                       value: t("ecommerce.affiliateAnalytics.reachout.immatureBand"),
@@ -286,7 +292,7 @@ export function AffiliateReachoutSectionView({
                   yAxisId="invites"
                   dataKey="invitations"
                   name={t("ecommerce.affiliateAnalytics.reachout.inviteSeries")}
-                  fill="var(--affiliate-reachout)"
+                  fill={AFFILIATE_CHART_COLOR.invitations}
                 >
                   {dailyRows.map((row) => (
                     <Cell key={row.inviteDs} fillOpacity={row.covered ? 1 : PARTIAL_BAR_OPACITY} />
@@ -297,7 +303,7 @@ export function AffiliateReachoutSectionView({
                   type="monotone"
                   dataKey="coveredValue"
                   name={t("ecommerce.affiliateAnalytics.reachout.responseRateSeries")}
-                  stroke="var(--affiliate-response)"
+                  stroke={AFFILIATE_CHART_COLOR.responseRate}
                   strokeWidth={2}
                   dot={false}
                   connectNulls={false}
@@ -307,7 +313,7 @@ export function AffiliateReachoutSectionView({
                   type="monotone"
                   dataKey="partialValue"
                   name={t("ecommerce.affiliateAnalytics.coverage.partialSeries")}
-                  stroke="var(--affiliate-response)"
+                  stroke={AFFILIATE_CHART_COLOR.responseRate}
                   strokeDasharray={PARTIAL_DASH}
                   strokeWidth={2}
                   dot={false}

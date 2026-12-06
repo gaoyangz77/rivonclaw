@@ -1,68 +1,7 @@
 /*
- * Affiliate Analytics.
- *
- * All series colours are declared here as custom properties and referenced from
- * TSX as `var(--affiliate-*)`; no hex literal may appear in a component
- * (`.claude/rules/panel-ui.md`).
+ * Affiliate Analytics: layout only. Chart mark colours come from the Design System chart tokens
+ * (`affiliate-chart-colors.ts`).
  */
-.affiliate-analytics-page {
-  /* Explore-tab contract accents */
-  --affiliate-platform: #16a7a0;
-  --affiliate-platform-dark: #0b6c69;
-  --affiliate-platform-soft: color-mix(in srgb, var(--affiliate-platform) 14%, transparent);
-  --affiliate-sample: #d79a21;
-  --affiliate-sample-dark: #8a5b07;
-  --affiliate-not-ai: #7b8794;
-  --affiliate-not-ai-dark: #46515d;
-
-  /* Overview · section 1 — reachout cohorts */
-  --affiliate-reachout: #2f7ec4;
-  --affiliate-response: #0f9d7a;
-  /* Cohorts still accruing: never read as a bad result */
-  --affiliate-immature: #b9c4d1;
-  /* Data-coverage strip: how many selected shops had data that day */
-  --affiliate-coverage: #6b7c8f;
-
-  /* Overview · section 2 — approval outcome mix */
-  --affiliate-approved: #0f9d7a;
-  --affiliate-rejected: #d2603f;
-  --affiliate-overdue: #d79a21;
-  --affiliate-ignored: #7c5cc4;
-  --affiliate-inflight: #b9c4d1;
-
-  /* Overview · section 3 — units */
-  --affiliate-units: #2f7ec4;
-  --affiliate-projection: #a8c7e6;
-
-  /* Explore stacked-series palette */
-  --affiliate-stack-1: #0891b2;
-  --affiliate-stack-2: #f59e0b;
-  --affiliate-stack-3: #64748b;
-  --affiliate-stack-4: #14b8a6;
-  --affiliate-stack-5: #f97316;
-  --affiliate-stack-6: #8b5cf6;
-  --affiliate-stack-7: #0ea5e9;
-  --affiliate-stack-8: #d97706;
-}
-[data-theme="dark"] .affiliate-analytics-page {
-  --affiliate-platform: #3fd0c8;
-  --affiliate-platform-dark: #7fe4de;
-  --affiliate-sample: #edb44a;
-  --affiliate-sample-dark: #f4cd83;
-  --affiliate-not-ai: #82909f;
-  --affiliate-not-ai-dark: #b4bec8;
-  --affiliate-reachout: #6aa9e3;
-  --affiliate-response: #3fc9a2;
-  --affiliate-immature: #4a5563;
-  --affiliate-coverage: #8ea2b8;
-  --affiliate-approved: #3fc9a2;
-  --affiliate-rejected: #e5876a;
-  --affiliate-overdue: #edb44a;
-  --affiliate-ignored: #b69af0;
-  --affiliate-inflight: #4a5563;
-  --affiliate-units: #6aa9e3;
-  --affiliate-projection: #35597c;
-}
 
 /* Page and tab rhythm: the nested page frame and the tab contents stack on the page gap. */
 .affiliate-tab {
@@ -131,11 +70,14 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--tk-v1-space-4);
+  height: 100%;
 }
 .affiliate-origin-chart {
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: var(--tk-v1-space-1);
   min-width: 0;
+  min-height: 0;
 }
 
 .affiliate-composer {

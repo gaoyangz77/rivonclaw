@@ -1,0 +1,20 @@
+/* CSS ownership: Design System chart marks (TkChartSwatch, TkChartShareBar; README 6.30).
+ * The colours are tokens (`--tk-v1-chart-*` in tokens.css) read as SVG attributes by Chart.tsx;
+ * the sizing rules of the shared marks and the legend text live here. */
+
+.tk-v1-chart-swatch {
+  flex: 0 0 auto;
+}
+
+.tk-v1-chart-share-bar {
+  display: block;
+  width: 100%;
+}
+
+/* A series name in a chart library's legend keeps the text colour; its swatch carries the series
+   colour. */
+.tk-v1-chart-legend-text {
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}

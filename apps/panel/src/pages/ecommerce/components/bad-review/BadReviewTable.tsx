@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import {
   TkBadge,
+  TkCheckbox,
   TkEmptyState,
   TkInteractiveTableRow,
   TkLoadingState,
@@ -78,9 +79,9 @@ const BadReviewRow = observer(function BadReviewRow({
     <TkInteractiveTableRow onActivate={() => onOpen(id)} aria-label={t(`${PREFIX}.detail.title`)}>
       <td className="tk-v1-table-cell-shrink">
         {canBulkSendReview(review) ? (
-          <input
-            type="checkbox"
-            aria-label={t(`${PREFIX}.bulk.selectRow`, { order: review.orderId })}
+          <TkCheckbox
+            label={t(`${PREFIX}.bulk.selectRow`, { order: review.orderId })}
+            hideLabel
             checked={selected}
             onChange={() => onToggle(id)}
           />
@@ -178,10 +179,14 @@ export const BadReviewTable = observer(function BadReviewTable({
             <tr>
               <th className="tk-v1-table-cell-shrink">
                 {selectableCount > 0 ? (
-                  <input
-                    type="checkbox"
-                    aria-label={t(`${PREFIX}.bulk.selectPage`)}
+                  <TkCheckbox
+                    label={t(`${PREFIX}.bulk.selectPage`)}
+                    hideLabel
                     checked={badReview.bulkSelectedIds.length === selectableCount}
+                    indeterminate={
+                      badReview.bulkSelectedIds.length > 0 &&
+                      badReview.bulkSelectedIds.length < selectableCount
+                    }
                     onChange={() => badReview.toggleBulkSelectionOfPage()}
                   />
                 ) : null}

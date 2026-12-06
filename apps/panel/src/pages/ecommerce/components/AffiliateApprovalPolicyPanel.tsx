@@ -6,6 +6,7 @@ import {
   TkAlert,
   TkBadge,
   TkButton,
+  TkChipSelect,
   TkChoiceSelect,
   TkCluster,
   TkConfirmDialog as ConfirmDialog,
@@ -36,7 +37,7 @@ import {
   WRITE_AFFILIATE_APPROVAL_POLICY_MUTATION,
 } from "../../../api/shops-queries.js";
 import { CREATOR_SAMPLE_TIER_ORDER, creatorSampleTierLabel } from "../affiliate-creator-tiers.js";
-import { AffiliateChipMultiSelect } from "./AffiliateChipMultiSelect.js";
+import { affiliateChipSelectText } from "./affiliateChipSelectText.js";
 
 type AffiliateApprovalPolicy = GQL.AffiliateApprovalPolicy;
 type AffiliatePolicyAction = GQL.ActionProposalType;
@@ -655,19 +656,27 @@ export function AffiliatePolicyForm({
 
           {supportsManualTag ? (
             <>
-              <AffiliateChipMultiSelect
+              <TkChipSelect
                 label={t("ecommerce.affiliateWorkspace.policies.manualTagsLabel")}
-                emptyLabel={t("ecommerce.affiliateWorkspace.policies.allManualTags")}
                 options={manualTagOptions}
                 selectedIds={form.manualTagIds}
+                {...affiliateChipSelectText(t, {
+                  options: manualTagOptions,
+                  selectedIds: form.manualTagIds,
+                  noneSelectedLabel: t("ecommerce.affiliateWorkspace.policies.allManualTags"),
+                })}
                 onChange={(manualTagIds) => onChange({ ...form, manualTagIds })}
               />
-              <AffiliateChipMultiSelect
+              <TkChipSelect
                 label={t("ecommerce.affiliateWorkspace.policies.excludedManualTagsLabel")}
                 hint={t("ecommerce.affiliateWorkspace.policies.exclusionHint")}
-                emptyLabel={t("ecommerce.affiliateWorkspace.policies.noExcludedManualTags")}
                 options={manualTagOptions}
                 selectedIds={form.excludedManualTagIds}
+                {...affiliateChipSelectText(t, {
+                  options: manualTagOptions,
+                  selectedIds: form.excludedManualTagIds,
+                  noneSelectedLabel: t("ecommerce.affiliateWorkspace.policies.noExcludedManualTags"),
+                })}
                 onChange={(excludedManualTagIds) => onChange({ ...form, excludedManualTagIds })}
               />
             </>
@@ -675,31 +684,43 @@ export function AffiliatePolicyForm({
 
           {supportsSampleTier ? (
             <>
-              <AffiliateChipMultiSelect
+              <TkChipSelect
                 label={t("ecommerce.affiliateWorkspace.policies.sampleTiersLabel")}
                 hint={t("ecommerce.affiliateWorkspace.policies.sampleTierHint")}
-                emptyLabel={t("ecommerce.affiliateWorkspace.policies.allSampleTiers")}
                 options={sampleTierOptions}
                 selectedIds={form.sampleTiers}
+                {...affiliateChipSelectText(t, {
+                  options: sampleTierOptions,
+                  selectedIds: form.sampleTiers,
+                  noneSelectedLabel: t("ecommerce.affiliateWorkspace.policies.allSampleTiers"),
+                })}
                 onChange={(sampleTiers) => onChange({ ...form, sampleTiers })}
               />
-              <AffiliateChipMultiSelect
+              <TkChipSelect
                 label={t("ecommerce.affiliateWorkspace.policies.excludedSampleTiersLabel")}
                 hint={t("ecommerce.affiliateWorkspace.policies.exclusionHint")}
-                emptyLabel={t("ecommerce.affiliateWorkspace.policies.noExcludedSampleTiers")}
                 options={sampleTierOptions}
                 selectedIds={form.excludedSampleTiers}
+                {...affiliateChipSelectText(t, {
+                  options: sampleTierOptions,
+                  selectedIds: form.excludedSampleTiers,
+                  noneSelectedLabel: t("ecommerce.affiliateWorkspace.policies.noExcludedSampleTiers"),
+                })}
                 onChange={(excludedSampleTiers) => onChange({ ...form, excludedSampleTiers })}
               />
             </>
           ) : null}
 
           {supportsCampaign ? (
-            <AffiliateChipMultiSelect
+            <TkChipSelect
               label={t("ecommerce.affiliateWorkspace.policies.campaignsLabel")}
-              emptyLabel={t("ecommerce.affiliateWorkspace.policies.allCampaigns")}
               options={campaignOptions}
               selectedIds={form.campaignIds}
+              {...affiliateChipSelectText(t, {
+                options: campaignOptions,
+                selectedIds: form.campaignIds,
+                noneSelectedLabel: t("ecommerce.affiliateWorkspace.policies.allCampaigns"),
+              })}
               onChange={(campaignIds) => onChange({ ...form, campaignIds })}
             />
           ) : null}

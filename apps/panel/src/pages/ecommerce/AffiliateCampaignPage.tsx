@@ -22,7 +22,6 @@ import {
   ShopIcon,
   UserPlusIcon,
 } from "../../components/icons.js";
-import { Select } from "../../components/inputs/Select.js";
 import { LoadingSpinner } from "../../components/LoadingSpinner.js";
 import { ProductTableCell } from "../../components/ecommerce/ProductTableCell.js";
 import { TkConfirmDialog as ConfirmDialog } from "../../components/design-system/index.js";
@@ -33,17 +32,20 @@ import {
   TkAlert,
   TkButton,
   TkCheckbox,
+  TkChipSelect,
   TkChoiceSelect,
   TkCluster,
   TkEmptyState,
   TkFilterBar,
   TkLoadingState,
+  TkFormRow,
   TkFormStack,
   TkKeyValueList,
   TkMetric,
   TkModalBody,
   TkModalFooter,
   TkModalHeader,
+  TkModalSteps,
   TkPagination,
   TkPanelFooter,
   TkStatGrid,
@@ -58,6 +60,7 @@ import {
   TkPrivate,
   TkTableFrame,
   TkText,
+  TkTextArea,
   usePrivacyMode,
 } from "../../components/design-system/index.js";
 import {
@@ -623,26 +626,6 @@ const TARGET_STEP_ISSUE_MESSAGE_KEYS: Record<CampaignTargetStepIssueCode, string
   sellerContactWhatsappInvalid: "ecommerce.affiliateCampaign.sellerContactWhatsappInvalid",
   searchPlanGuidanceTooLong: "ecommerce.affiliateCampaign.searchPlanGuidanceTooLong",
 };
-
-function targetFieldErrorId(field: CampaignTargetStepField): string {
-  return `affiliate-campaign-${field}-error`;
-}
-
-/** The inline error line under a targets-step field, referenced by `aria-describedby`. */
-function TargetFieldError({
-  field,
-  code,
-}: {
-  field: CampaignTargetStepField;
-  code: CampaignTargetStepIssueCode;
-}) {
-  const { t } = useTranslation();
-  return (
-    <small id={targetFieldErrorId(field)} className="affiliate-campaign-field-error" role="alert">
-      {t(TARGET_STEP_ISSUE_MESSAGE_KEYS[code])}
-    </small>
-  );
-}
 
 export function paginateCampaigns<T>(
   items: readonly T[],
@@ -1728,6 +1711,18 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const aiTemplateMissingCreatorPlaceholder =
     form.templateSource === GQL.AffiliateCampaignMessageTemplateSource.AiGenerated &&
     affiliateCampaignAiTemplateMissingCreatorPlaceholder(form.templateText);
+  // One message at a time: unsupported variables first, then the repair that AI drafts need,
+  // then a content problem.
+  const templateError =
+    unsupportedTemplateVariables.length > 0
+      ? t("ecommerce.affiliateCampaign.templateUnsupportedVariables", {
+          variables: unsupportedTemplateVariables.map((variable) => `{{${variable}}}`).join(", "),
+        })
+      : aiTemplateMissingCreatorPlaceholder
+        ? `${t("ecommerce.affiliateCampaign.templatePlaceholderRepairRequired")} {{creator_name}}`
+        : templateContentIssue
+          ? t(`ecommerce.affiliateCampaign.errors.${templateContentIssue}`)
+          : undefined;
 
   // A Creator-list Campaign stores no search direction, whatever was typed before switching.
   const targetStepIssues = campaignTargetStepIssues(
@@ -3686,7 +3681,16 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
               : "ecommerce.affiliateCampaign.wizardTitle",
           )}
         />
-        <CampaignWizardSteps step={wizardStep} t={t} />
+        <TkModalSteps
+          data-tutorial-id="affiliate-campaign-wizard-stages"
+          label={t(
+            editingCampaignId
+              ? "ecommerce.affiliateCampaign.editWizardTitle"
+              : "ecommerce.affiliateCampaign.wizardTitle",
+          )}
+          steps={campaignWizardSteps(t)}
+          current={String(wizardStep)}
+        />
         {!editingCampaignId &&
           (guidedMode ||
             shops.length === 0 ||
@@ -4428,38 +4432,25 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                       <li>{t("ecommerce.affiliateCampaign.dynamicDiscoveryPageLimit")}</li>
                     </ul>
                     <div className="affiliate-campaign-guidance-editor">
-                      <label>
-                        <span>{t("ecommerce.affiliateCampaign.searchPlanGuidance")}</span>
-                        <textarea
-                          ref={(node) => {
-                            targetFieldRefs.current.searchPlanGuidance = node;
-                          }}
-                          value={form.searchPlanGuidance}
-                          maxLength={CAMPAIGN_SEARCH_PLAN_GUIDANCE_MAX_LENGTH}
-                          rows={4}
-                          aria-invalid={searchPlanGuidanceIssue ? true : undefined}
-                          aria-describedby={
-                            searchPlanGuidanceIssue
-                              ? targetFieldErrorId("searchPlanGuidance")
-                              : undefined
-                          }
-                          onChange={(event) => updateForm("searchPlanGuidance", event.target.value)}
-                          placeholder={t(
-                            "ecommerce.affiliateCampaign.searchPlanGuidancePlaceholder",
-                          )}
-                        />
-                        {searchPlanGuidanceIssue && (
-                          <TargetFieldError
-                            field="searchPlanGuidance"
-                            code={searchPlanGuidanceIssue.code}
-                          />
-                        )}
-                        <small className="affiliate-campaign-guidance-contract-hint">
-                          {t("ecommerce.affiliateCampaign.guidance.hint", {
-                            count: form.searchPlanGuidance.length,
-                          })}
-                        </small>
-                      </label>
+                      <TkTextArea
+                        ref={(node) => {
+                          targetFieldRefs.current.searchPlanGuidance = node;
+                        }}
+                        label={t("ecommerce.affiliateCampaign.searchPlanGuidance")}
+                        value={form.searchPlanGuidance}
+                        maxLength={CAMPAIGN_SEARCH_PLAN_GUIDANCE_MAX_LENGTH}
+                        rows={4}
+                        error={
+                          searchPlanGuidanceIssue
+                            ? t(TARGET_STEP_ISSUE_MESSAGE_KEYS[searchPlanGuidanceIssue.code])
+                            : undefined
+                        }
+                        hint={t("ecommerce.affiliateCampaign.guidance.hint", {
+                          count: form.searchPlanGuidance.length,
+                        })}
+                        onChange={(event) => updateForm("searchPlanGuidance", event.target.value)}
+                        placeholder={t("ecommerce.affiliateCampaign.searchPlanGuidancePlaceholder")}
+                      />
                       <AffiliateCampaignGuidanceUsage
                         capabilities={capabilities}
                         marketplaceLabel={marketplaceEnumLabel}
@@ -4502,44 +4493,36 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                     <small>{t("ecommerce.affiliateCampaign.advancedProviderRulesHint")}</small>
                   </summary>
                   <div className="affiliate-campaign-rule-block">
-                    <strong>{t("ecommerce.affiliateCampaign.audienceRules")}</strong>
-                    <div className="affiliate-campaign-chip-grid">
-                      {(capabilities?.ageRanges ?? []).map((value) => (
-                        <button
-                          type="button"
-                          key={value}
-                          data-selected={form.ageRanges.includes(value) || undefined}
-                          onClick={() =>
-                            updateForm("ageRanges", toggleValue(form.ageRanges, value))
-                          }
-                        >
-                          {marketplaceEnumLabel(value)}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="affiliate-campaign-field-pair">
-                      <label>
-                        <span>{t("ecommerce.affiliateCampaign.audienceGender")}</span>
-                        <Select
+                    <TkFormStack>
+                      <TkChipSelect
+                        label={t("ecommerce.affiliateCampaign.audienceRules")}
+                        options={(capabilities?.ageRanges ?? []).map((value) => ({
+                          id: value,
+                          label: marketplaceEnumLabel(value),
+                        }))}
+                        selectedIds={form.ageRanges}
+                        onChange={(ids) => updateForm("ageRanges", ids)}
+                      />
+                      <TkFormRow>
+                        <TkSelect
+                          label={t("ecommerce.affiliateCampaign.audienceGender")}
                           value={form.audienceGender}
-                          onChange={(value) =>
+                          onChange={(event) =>
                             updateForm(
                               "audienceGender",
-                              value as GQL.CreatorSearchFollowerGender | "",
+                              event.target.value as GQL.CreatorSearchFollowerGender | "",
                             )
                           }
-                          options={[
-                            { value: "", label: t("ecommerce.affiliateCampaign.noMinimum") },
-                            ...(capabilities?.genders ?? []).map((value) => ({
-                              value,
-                              label: marketplaceEnumLabel(value),
-                            })),
-                          ]}
-                        />
-                      </label>
-                      <label>
-                        <span>{t("ecommerce.affiliateCampaign.minimumAudienceShare")}</span>
-                        <input
+                        >
+                          <option value="">{t("ecommerce.affiliateCampaign.noMinimum")}</option>
+                          {(capabilities?.genders ?? []).map((value) => (
+                            <option key={value} value={value}>
+                              {marketplaceEnumLabel(value)}
+                            </option>
+                          ))}
+                        </TkSelect>
+                        <TkField
+                          label={t("ecommerce.affiliateCampaign.minimumAudienceShare")}
                           type="number"
                           min={0}
                           max={100}
@@ -4549,129 +4532,123 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                             updateForm("audienceGenderMinimum", event.target.value)
                           }
                         />
-                      </label>
-                    </div>
+                      </TkFormRow>
+                    </TkFormStack>
                   </div>
                   <RuleChipSection
                     title={t("ecommerce.affiliateCampaign.gmv30d")}
                     values={capabilities?.gmvRanges ?? []}
                     selected={form.gmvRanges}
-                    onToggle={(value) =>
-                      updateForm("gmvRanges", toggleValue(form.gmvRanges, value))
-                    }
+                    onChange={(ids) => updateForm("gmvRanges", ids)}
                   />
                   <RuleChipSection
                     title={t("ecommerce.affiliateCampaign.units30d")}
                     values={capabilities?.unitsSoldRanges ?? []}
                     selected={form.unitsSoldRanges}
-                    onToggle={(value) =>
-                      updateForm("unitsSoldRanges", toggleValue(form.unitsSoldRanges, value))
-                    }
+                    onChange={(ids) => updateForm("unitsSoldRanges", ids)}
                   />
                   <RuleChipSection
                     title={t("ecommerce.affiliateCampaign.languages")}
                     values={capabilities?.languages ?? []}
                     selected={form.languages}
-                    onToggle={(value) =>
-                      updateForm("languages", toggleValue(form.languages, value))
-                    }
+                    onChange={(ids) => updateForm("languages", ids)}
                   />
                   <RuleChipSection
                     title={t("ecommerce.affiliateCampaign.creatorLevels")}
                     values={capabilities?.creatorLevels ?? []}
                     selected={form.creatorLevels}
-                    onToggle={(value) =>
-                      updateForm("creatorLevels", toggleValue(form.creatorLevels, value))
-                    }
+                    onChange={(ids) => updateForm("creatorLevels", ids)}
                   />
                   <RuleChipSection
                     title={t("ecommerce.affiliateCampaign.categoryPros")}
                     values={capabilities?.categoryPros ?? []}
                     selected={form.categoryPros}
-                    onToggle={(value) =>
-                      updateForm("categoryPros", toggleValue(form.categoryPros, value))
-                    }
+                    onChange={(ids) => updateForm("categoryPros", ids)}
                   />
                   <div className="affiliate-campaign-rule-block">
-                    <label>
-                      <span>{t("ecommerce.affiliateCampaign.categoryIds")}</span>
-                      <input
+                    <TkFormStack>
+                      <TkField
+                        label={t("ecommerce.affiliateCampaign.categoryIds")}
+                        width="lg"
                         value={form.categoryIds}
                         onChange={(event) => updateForm("categoryIds", event.target.value)}
                         placeholder={t("ecommerce.affiliateCampaign.categoryIdsHint")}
                       />
-                    </label>
-                    <div className="affiliate-campaign-field-pair">
-                      <RuleTextInput
-                        label={t("ecommerce.affiliateCampaign.averageVideoViews")}
-                        value={form.averageVideoViews}
-                        onChange={(value) => updateForm("averageVideoViews", value)}
+                      <TkFormRow>
+                        <TkField
+                          label={t("ecommerce.affiliateCampaign.averageVideoViews")}
+                          value={form.averageVideoViews}
+                          onChange={(event) => updateForm("averageVideoViews", event.target.value)}
+                        />
+                        <TkField
+                          label={t("ecommerce.affiliateCampaign.averageEngagementRate")}
+                          value={form.averageEngagementRate}
+                          onChange={(event) =>
+                            updateForm("averageEngagementRate", event.target.value)
+                          }
+                        />
+                      </TkFormRow>
+                      <TkFormRow>
+                        <TkField
+                          label={t("ecommerce.affiliateCampaign.averageShoppableVideoViews")}
+                          value={form.averageShoppableVideoViews}
+                          onChange={(event) =>
+                            updateForm("averageShoppableVideoViews", event.target.value)
+                          }
+                        />
+                        <TkField
+                          label={t("ecommerce.affiliateCampaign.averageShoppableEngagementRate")}
+                          value={form.averageShoppableEngagementRate}
+                          onChange={(event) =>
+                            updateForm("averageShoppableEngagementRate", event.target.value)
+                          }
+                        />
+                      </TkFormRow>
+                      <TkFormRow>
+                        <TkField
+                          label={t("ecommerce.affiliateCampaign.averageLiveViewers")}
+                          value={form.averageLiveViewers}
+                          onChange={(event) => updateForm("averageLiveViewers", event.target.value)}
+                        />
+                        <TkField
+                          label={t("ecommerce.affiliateCampaign.averageShoppableLiveViewers")}
+                          value={form.averageShoppableLiveViewers}
+                          onChange={(event) =>
+                            updateForm("averageShoppableLiveViewers", event.target.value)
+                          }
+                        />
+                      </TkFormRow>
+                      <TkFormRow>
+                        <TkField
+                          label={t("ecommerce.affiliateCampaign.averageCommissionRate")}
+                          value={form.averageCommissionRate}
+                          onChange={(event) =>
+                            updateForm("averageCommissionRate", event.target.value)
+                          }
+                        />
+                        <TkField
+                          label={t("ecommerce.affiliateCampaign.postRate")}
+                          value={form.postRate}
+                          onChange={(event) => updateForm("postRate", event.target.value)}
+                        />
+                      </TkFormRow>
+                      <TkField
+                        label={t("ecommerce.affiliateCampaign.creatorAgencyStatus")}
+                        width="md"
+                        value={form.creatorAgencyStatus}
+                        onChange={(event) => updateForm("creatorAgencyStatus", event.target.value)}
                       />
-                      <RuleTextInput
-                        label={t("ecommerce.affiliateCampaign.averageEngagementRate")}
-                        value={form.averageEngagementRate}
-                        onChange={(value) => updateForm("averageEngagementRate", value)}
-                      />
-                    </div>
-                    <div className="affiliate-campaign-field-pair">
-                      <RuleTextInput
-                        label={t("ecommerce.affiliateCampaign.averageShoppableVideoViews")}
-                        value={form.averageShoppableVideoViews}
-                        onChange={(value) => updateForm("averageShoppableVideoViews", value)}
-                      />
-                      <RuleTextInput
-                        label={t("ecommerce.affiliateCampaign.averageShoppableEngagementRate")}
-                        value={form.averageShoppableEngagementRate}
-                        onChange={(value) => updateForm("averageShoppableEngagementRate", value)}
-                      />
-                    </div>
-                    <div className="affiliate-campaign-field-pair">
-                      <RuleTextInput
-                        label={t("ecommerce.affiliateCampaign.averageLiveViewers")}
-                        value={form.averageLiveViewers}
-                        onChange={(value) => updateForm("averageLiveViewers", value)}
-                      />
-                      <RuleTextInput
-                        label={t("ecommerce.affiliateCampaign.averageShoppableLiveViewers")}
-                        value={form.averageShoppableLiveViewers}
-                        onChange={(value) => updateForm("averageShoppableLiveViewers", value)}
-                      />
-                    </div>
-                    <div className="affiliate-campaign-field-pair">
-                      <RuleTextInput
-                        label={t("ecommerce.affiliateCampaign.averageCommissionRate")}
-                        value={form.averageCommissionRate}
-                        onChange={(value) => updateForm("averageCommissionRate", value)}
-                      />
-                      <RuleTextInput
-                        label={t("ecommerce.affiliateCampaign.postRate")}
-                        value={form.postRate}
-                        onChange={(value) => updateForm("postRate", value)}
-                      />
-                    </div>
-                    <RuleTextInput
-                      label={t("ecommerce.affiliateCampaign.creatorAgencyStatus")}
-                      value={form.creatorAgencyStatus}
-                      onChange={(value) => updateForm("creatorAgencyStatus", value)}
-                    />
-                    <label className="affiliate-campaign-check-rule">
-                      <input
-                        type="checkbox"
+                      <TkCheckbox
+                        label={t("ecommerce.affiliateCampaign.fastGrowingOnly")}
                         checked={form.fastGrowingOnly}
-                        onChange={(event) => updateForm("fastGrowingOnly", event.target.checked)}
+                        onChange={(checked) => updateForm("fastGrowingOnly", checked)}
                       />
-                      <span>{t("ecommerce.affiliateCampaign.fastGrowingOnly")}</span>
-                    </label>
-                    <label className="affiliate-campaign-check-rule">
-                      <input
-                        type="checkbox"
+                      <TkCheckbox
+                        label={t("ecommerce.affiliateCampaign.notInvitedLast90Days")}
                         checked={form.notInvitedLast90Days}
-                        onChange={(event) =>
-                          updateForm("notInvitedLast90Days", event.target.checked)
-                        }
+                        onChange={(checked) => updateForm("notInvitedLast90Days", checked)}
                       />
-                      <span>{t("ecommerce.affiliateCampaign.notInvitedLast90Days")}</span>
-                    </label>
+                    </TkFormStack>
                   </div>
                 </details>
               </section>
@@ -4688,15 +4665,13 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
               <section className="affiliate-campaign-wizard-fields affiliate-campaign-touch-fields">
                 {/* Shared by both touches below: one guidance, one AI run. */}
                 <div className="affiliate-campaign-touch-ai">
-                  <label>
-                    <span>{t("ecommerce.affiliateCampaign.templateGuidance")}</span>
-                    <input
-                      value={form.templateGuidance}
-                      onChange={(event) => updateForm("templateGuidance", event.target.value)}
-                      placeholder={t("ecommerce.affiliateCampaign.templateGuidancePlaceholder")}
-                    />
-                    <small>{t("ecommerce.affiliateCampaign.templateGuidanceHint")}</small>
-                  </label>
+                  <TkField
+                    label={t("ecommerce.affiliateCampaign.templateGuidance")}
+                    value={form.templateGuidance}
+                    hint={t("ecommerce.affiliateCampaign.templateGuidanceHint")}
+                    onChange={(event) => updateForm("templateGuidance", event.target.value)}
+                    placeholder={t("ecommerce.affiliateCampaign.templateGuidancePlaceholder")}
+                  />
                   <GuidedFocus
                     active={isGuidedActive && !step3Ready}
                     label={t("onboardingAssistant.coachStep3GenerateAi")}
@@ -4739,43 +4714,25 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   <TkPanelBody>
                     <div className="affiliate-campaign-message-layout">
                       <div className="affiliate-campaign-message-editor">
-                        <label>
-                          <span className="sr-only">
-                            {t("ecommerce.affiliateCampaign.collaborationInvitationText")}
-                          </span>
-                          <textarea
-                            ref={invitationTextRef}
-                            rows={6}
-                            value={form.collaborationInvitationText}
-                            aria-invalid={invitationTextIssue !== null}
-                            aria-describedby={
-                              invitationTextIssue
-                                ? "affiliate-campaign-invitation-text-error"
-                                : undefined
-                            }
-                            onChange={(event) =>
-                              updateForm("collaborationInvitationText", event.target.value)
-                            }
-                            placeholder={t(
-                              "ecommerce.affiliateCampaign.collaborationInvitationTextPlaceholder",
-                            )}
-                          />
-                          {invitationTextIssue && (
-                            <small
-                              id="affiliate-campaign-invitation-text-error"
-                              className="affiliate-campaign-template-error"
-                              role="alert"
-                            >
-                              {t(`ecommerce.affiliateCampaign.errors.${invitationTextIssue}`)}
-                            </small>
+                        <TkTextArea
+                          ref={invitationTextRef}
+                          label={t("ecommerce.affiliateCampaign.collaborationInvitationText")}
+                          hideLabel
+                          rows={6}
+                          value={form.collaborationInvitationText}
+                          error={
+                            invitationTextIssue
+                              ? t(`ecommerce.affiliateCampaign.errors.${invitationTextIssue}`)
+                              : undefined
+                          }
+                          hint={`${campaignInvitationTextLength(form.collaborationInvitationText)}/${CAMPAIGN_INVITATION_TEXT_MAX_CODE_POINTS} · ${t("ecommerce.affiliateCampaign.collaborationInvitationTextHint")}`}
+                          onChange={(event) =>
+                            updateForm("collaborationInvitationText", event.target.value)
+                          }
+                          placeholder={t(
+                            "ecommerce.affiliateCampaign.collaborationInvitationTextPlaceholder",
                           )}
-                          <small>
-                            {campaignInvitationTextLength(form.collaborationInvitationText)}/
-                            {CAMPAIGN_INVITATION_TEXT_MAX_CODE_POINTS}
-                            {" · "}
-                            {t("ecommerce.affiliateCampaign.collaborationInvitationTextHint")}
-                          </small>
-                        </label>
+                        />
                       </div>
                       <div className="affiliate-campaign-message-preview affiliate-campaign-invitation-preview">
                         <span>{t("ecommerce.affiliateCampaign.invitationPreviewLabel")}</span>
@@ -4813,24 +4770,19 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   <TkPanelBody>
                     <div className="affiliate-campaign-touch-dm">
                       <div>
-                        <label className="affiliate-campaign-check-rule">
-                          <input
-                            type="checkbox"
-                            checked={skipDirectMessage}
-                            onChange={(event) =>
-                              updateForm(
-                                "firstTouchMode",
-                                event.target.checked
-                                  ? GQL.AffiliateCampaignFirstTouchMode.CollaborationOnly
-                                  : GQL.AffiliateCampaignFirstTouchMode.DirectMessage,
-                              )
-                            }
-                          />
-                          <span>{t("ecommerce.affiliateCampaign.noDirectMessage")}</span>
-                        </label>
-                        <p className="form-hint">
-                          {t("ecommerce.affiliateCampaign.noDirectMessageHint")}
-                        </p>
+                        <TkCheckbox
+                          label={t("ecommerce.affiliateCampaign.noDirectMessage")}
+                          description={t("ecommerce.affiliateCampaign.noDirectMessageHint")}
+                          checked={skipDirectMessage}
+                          onChange={(checked) =>
+                            updateForm(
+                              "firstTouchMode",
+                              checked
+                                ? GQL.AffiliateCampaignFirstTouchMode.CollaborationOnly
+                                : GQL.AffiliateCampaignFirstTouchMode.DirectMessage,
+                            )
+                          }
+                        />
                       </div>
                       {!skipDirectMessage && (
                         <div className="affiliate-campaign-message-layout">
@@ -4843,19 +4795,20 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                                 <span>{"{{creator_name}} · {{product_name}} · {{shop_name}}"}</span>
                               </div>
                             </div>
-                            <label>
-                              <span>{t("ecommerce.affiliateCampaign.messageProductName")}</span>
-                              <input
+                            <TkFormStack>
+                              <TkField
                                 ref={messageProductNameRef}
+                                label={t("ecommerce.affiliateCampaign.messageProductName")}
+                                width="lg"
                                 value={form.messageProductName}
                                 maxLength={CAMPAIGN_MESSAGE_PRODUCT_NAME_MAX_LENGTH}
                                 disabled={skipDirectMessage}
-                                aria-invalid={messageProductNameTooLong ? true : undefined}
-                                aria-describedby={
+                                error={
                                   messageProductNameTooLong
-                                    ? "affiliate-campaign-message-product-name-error"
+                                    ? t("ecommerce.affiliateCampaign.messageProductNameTooLong")
                                     : undefined
                                 }
+                                hint={t("ecommerce.affiliateCampaign.messageProductNameHint")}
                                 onChange={(event) =>
                                   updateForm("messageProductName", event.target.value)
                                 }
@@ -4863,40 +4816,19 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                                   "ecommerce.affiliateCampaign.messageProductNamePlaceholder",
                                 )}
                               />
-                              {messageProductNameTooLong && (
-                                <small
-                                  id="affiliate-campaign-message-product-name-error"
-                                  className="affiliate-campaign-field-error"
-                                  role="alert"
-                                >
-                                  {t("ecommerce.affiliateCampaign.messageProductNameTooLong")}
-                                </small>
-                              )}
-                              <small>
-                                {t("ecommerce.affiliateCampaign.messageProductNameHint")}
-                              </small>
-                            </label>
-                            <label>
-                              <span>{t("ecommerce.affiliateCampaign.messageTemplate")}</span>
-                              <textarea
+                              <TkTextArea
+                                label={t("ecommerce.affiliateCampaign.messageTemplate")}
                                 rows={8}
                                 maxLength={CAMPAIGN_MESSAGE_TEMPLATE_MAX_LENGTH}
                                 value={form.templateText}
                                 disabled={skipDirectMessage}
-                                aria-invalid={
-                                  unsupportedTemplateVariables.length > 0 ||
-                                  aiTemplateMissingCreatorPlaceholder ||
-                                  templateContentIssue !== null
-                                }
-                                aria-describedby={
-                                  unsupportedTemplateVariables.length > 0
-                                    ? "affiliate-campaign-template-variable-error"
-                                    : aiTemplateMissingCreatorPlaceholder
-                                      ? "affiliate-campaign-template-placeholder-error"
-                                      : templateContentIssue
-                                        ? "affiliate-campaign-template-content-error"
-                                        : undefined
-                                }
+                                error={templateError}
+                                hint={`${form.templateText.length}/${CAMPAIGN_MESSAGE_TEMPLATE_MAX_LENGTH} · ${
+                                  form.templateSource ===
+                                  GQL.AffiliateCampaignMessageTemplateSource.AiGenerated
+                                    ? t("ecommerce.affiliateCampaign.aiDraftReviewRequired")
+                                    : t("ecommerce.affiliateCampaign.userAuthored")
+                                }`}
                                 onChange={(event) => {
                                   const nextText = event.target.value;
                                   setForm((current) => ({
@@ -4912,53 +4844,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                                 }}
                                 placeholder={t("ecommerce.affiliateCampaign.messagePlaceholder")}
                               />
-                              {unsupportedTemplateVariables.length > 0 && (
-                                <small
-                                  id="affiliate-campaign-template-variable-error"
-                                  className="affiliate-campaign-template-error"
-                                  role="alert"
-                                >
-                                  {t("ecommerce.affiliateCampaign.templateUnsupportedVariables", {
-                                    variables: unsupportedTemplateVariables
-                                      .map((variable) => `{{${variable}}}`)
-                                      .join(", "),
-                                  })}
-                                </small>
-                              )}
-                              {unsupportedTemplateVariables.length === 0 &&
-                                aiTemplateMissingCreatorPlaceholder && (
-                                  <small
-                                    id="affiliate-campaign-template-placeholder-error"
-                                    className="affiliate-campaign-template-error"
-                                    role="alert"
-                                  >
-                                    {t(
-                                      "ecommerce.affiliateCampaign.templatePlaceholderRepairRequired",
-                                    )}
-                                    {" {{creator_name}}"}
-                                  </small>
-                                )}
-                              {unsupportedTemplateVariables.length === 0 &&
-                                !aiTemplateMissingCreatorPlaceholder &&
-                                templateContentIssue && (
-                                  <small
-                                    id="affiliate-campaign-template-content-error"
-                                    className="affiliate-campaign-template-error"
-                                    role="alert"
-                                  >
-                                    {t(
-                                      `ecommerce.affiliateCampaign.errors.${templateContentIssue}`,
-                                    )}
-                                  </small>
-                                )}
-                              <small>
-                                {form.templateText.length}/{CAMPAIGN_MESSAGE_TEMPLATE_MAX_LENGTH} ·{" "}
-                                {form.templateSource ===
-                                GQL.AffiliateCampaignMessageTemplateSource.AiGenerated
-                                  ? t("ecommerce.affiliateCampaign.aiDraftReviewRequired")
-                                  : t("ecommerce.affiliateCampaign.userAuthored")}
-                              </small>
-                            </label>
+                            </TkFormStack>
                           </div>
                           <div className="affiliate-campaign-message-preview">
                             <span>{t("ecommerce.affiliateCampaign.preview")}</span>
@@ -5472,14 +5358,12 @@ function CampaignStateFilterGroup<T extends string>({
       </summary>
       <div>
         {options.map((option) => (
-          <label key={option.value}>
-            <input
-              type="checkbox"
-              checked={selected.includes(option.value)}
-              onChange={() => onToggle(option.value)}
-            />
-            <span>{option.label}</span>
-          </label>
+          <TkCheckbox
+            key={option.value}
+            label={option.label}
+            checked={selected.includes(option.value)}
+            onChange={() => onToggle(option.value)}
+          />
         ))}
       </div>
     </details>
@@ -5490,47 +5374,23 @@ function RuleChipSection<T extends string>({
   title,
   values,
   selected,
-  onToggle,
+  onChange,
 }: {
   title: string;
   values: readonly T[];
   selected: readonly T[];
-  onToggle: (value: T) => void;
+  onChange: (ids: T[]) => void;
 }) {
   if (!values.length) return null;
   return (
     <div className="affiliate-campaign-rule-block">
-      <strong>{title}</strong>
-      <div className="affiliate-campaign-chip-grid">
-        {values.map((value) => (
-          <button
-            type="button"
-            key={value}
-            data-selected={selected.includes(value) || undefined}
-            onClick={() => onToggle(value)}
-          >
-            {marketplaceEnumLabel(value)}
-          </button>
-        ))}
-      </div>
+      <TkChipSelect
+        label={title}
+        options={values.map((value) => ({ id: value, label: marketplaceEnumLabel(value) }))}
+        selectedIds={selected}
+        onChange={onChange}
+      />
     </div>
-  );
-}
-
-function RuleTextInput({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <label>
-      <span>{label}</span>
-      <input value={value} onChange={(event) => onChange(event.target.value)} />
-    </label>
   );
 }
 
@@ -6224,33 +6084,13 @@ export function campaignDeliveryFailureBreakdown(
     .filter(({ count }) => count > 0);
 }
 
-function CampaignWizardSteps({ step, t }: { step: number; t: (key: string) => string }) {
-  const labels = [
-    t("ecommerce.affiliateCampaign.wizardShop"),
-    t("ecommerce.affiliateCampaign.wizardTarget"),
-    t("ecommerce.affiliateCampaign.wizardMessage"),
-    t("ecommerce.affiliateCampaign.wizardConfirm"),
+function campaignWizardSteps(t: (key: string) => string) {
+  return [
+    { id: "1", label: t("ecommerce.affiliateCampaign.wizardShop") },
+    { id: "2", label: t("ecommerce.affiliateCampaign.wizardTarget") },
+    { id: "3", label: t("ecommerce.affiliateCampaign.wizardMessage") },
+    { id: "4", label: t("ecommerce.affiliateCampaign.wizardConfirm") },
   ];
-  return (
-    <div
-      className="affiliate-campaign-wizard-steps"
-      data-tutorial-id="affiliate-campaign-wizard-stages"
-    >
-      {labels.map((label, index) => {
-        const number = index + 1;
-        return (
-          <div
-            key={label}
-            data-active={number === step || undefined}
-            data-complete={number < step || undefined}
-          >
-            <span>{number < step ? <CheckIcon size={15} /> : number}</span>
-            <strong>{label}</strong>
-          </div>
-        );
-      })}
-    </div>
-  );
 }
 
 function ConfirmationItem({ title, value }: { title: string; value: string }) {

@@ -15,7 +15,11 @@ import {
   TkText,
   TkToolbar,
 } from "../../components/design-system/index.js";
-import { CHART_COLOR, ChartSeriesSwatch, chartSeriesColor } from "./cs-chart-palette.js";
+import {
+  TK_CHART_COLOR,
+  TkChartSwatch,
+  tkChartSeriesColor,
+} from "../../components/design-system/index.js";
 import { formatLocalizedDateTime } from "../../lib/format-datetime.js";
 import {
   Area,
@@ -29,6 +33,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { experimentSeriesColor } from "./experiment-chart-colors.js";
 
 const RELIABLE_CI_WIDTH = 0.1;
 const RELIABLE_COVERAGE = 0.8;
@@ -203,7 +208,7 @@ export function withPreReachoutInterpolationAnchor(
 }
 
 function curveColor(index: number, series: CurveSeries): string {
-  return series.seriesRole === "CONTROL" ? CHART_COLOR.ink : chartSeriesColor(index);
+  return series.seriesRole === "CONTROL" ? TK_CHART_COLOR.reference : experimentSeriesColor(index);
 }
 
 export function curveLinePresentation(
@@ -519,7 +524,7 @@ export function ExperimentPaymentProgressChart({
               variant={shown ? "secondary" : "ghost"}
               aria-pressed={shown}
               leadingIcon={
-                <ChartSeriesSwatch
+                <TkChartSwatch
                   color={curveColor(index, series)}
                   dashed={series.seriesRole === "CONTROL"}
                 />
@@ -561,7 +566,7 @@ export function ExperimentPaymentProgressChart({
             }}
             onMouseUp={(event) => finishTimeSelection(activeChartMinute(event))}
           >
-            <CartesianGrid strokeDasharray="2 6" vertical={false} stroke={CHART_COLOR.grid} />
+            <CartesianGrid strokeDasharray="2 6" vertical={false} stroke={TK_CHART_COLOR.grid} />
             <XAxis
               type="number"
               dataKey="elapsedMinutes"
@@ -590,7 +595,7 @@ export function ExperimentPaymentProgressChart({
                   dataKey={`${focused.seriesKey}:ciSpan`}
                   stackId="focused-ci"
                   stroke="none"
-                  fill={CHART_COLOR.band}
+                  fill={TK_CHART_COLOR.band}
                 />
                 {focused.stages
                   .filter(
@@ -600,11 +605,11 @@ export function ExperimentPaymentProgressChart({
                     <ReferenceLine
                       key={`${focused.seriesKey}:${stage.stageIndex}:${stage.delayMinutes}`}
                       x={stage.delayMinutes}
-                      stroke={CHART_COLOR.warn}
+                      stroke={TK_CHART_COLOR.reference}
                       strokeDasharray="3 5"
                       label={{
                         value: formatElapsed(stage.delayMinutes),
-                        fill: CHART_COLOR.muted,
+                        fill: TK_CHART_COLOR.axis,
                         fontSize: 9,
                       }}
                     />
@@ -615,9 +620,9 @@ export function ExperimentPaymentProgressChart({
               <ReferenceArea
                 x1={Math.min(selectionStart, selectionEnd)}
                 x2={Math.max(selectionStart, selectionEnd)}
-                fill={CHART_COLOR.ink}
+                fill={tkChartSeriesColor(0)}
                 fillOpacity={0.12}
-                stroke={CHART_COLOR.ink}
+                stroke={tkChartSeriesColor(0)}
                 strokeOpacity={0.5}
               />
             ) : null}

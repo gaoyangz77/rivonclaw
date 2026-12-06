@@ -3,10 +3,10 @@ import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   TkButton,
+  TkCheckbox,
   TkCluster,
   TkField,
   TkPopover,
-  TkPrivate,
   TkText,
 } from "../../../components/design-system/index.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../../lib/shop-display.js";
@@ -108,18 +108,15 @@ export function SpsShopScopeControl({
               visibleShops.map((shop) => {
                 const label = shopDisplayLabel(shop, shop.id);
                 const checked = selected.has(shop.id);
-                // A native row, not TkCheckbox: TkCheckbox takes its label as a plain string and
-                // cannot mark a platform shop name for privacy mode (reported gap).
                 return (
-                  <label key={shop.id}>
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      disabled={!checked && selectedIds.length >= SPS_LIVE_SHOP_LIMIT}
-                      onChange={() => toggleShop(shop.id)}
-                    />
-                    <TkPrivate sensitive={label.sensitive}>{label.text}</TkPrivate>
-                  </label>
+                  <TkCheckbox
+                    key={shop.id}
+                    label={label.text}
+                    labelSensitive={label.sensitive}
+                    checked={checked}
+                    disabled={!checked && selectedIds.length >= SPS_LIVE_SHOP_LIMIT}
+                    onChange={() => toggleShop(shop.id)}
+                  />
                 );
               })
             ) : (

@@ -67,3 +67,12 @@
   line-height: var(--tk-v1-line-supporting);
   pointer-events: none;
 }
+
+/* Read-only: the subtle fill, no hover cue, the text still selectable. */
+.tk-v1-textarea-shell:has(.tk-v1-textarea[readonly]) {
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-textarea-shell:hover:has(.tk-v1-textarea[readonly]) {
+  border-color: var(--tk-v1-border-default);
+}

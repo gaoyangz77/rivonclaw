@@ -60,4 +60,35 @@ describe("TkCheckbox", () => {
     render(<TkCheckbox label="Locked" checked={false} disabled onChange={() => {}} />);
     expect((screen.getByRole("checkbox", { name: "Locked" }) as HTMLInputElement).disabled).toBe(true);
   });
+
+  it("shows a muted description under the label, names the box by the label alone and describes it", () => {
+    render(
+      <TkCheckbox
+        label="Notify me"
+        description="Sent once a day."
+        checked={false}
+        onChange={() => {}}
+      />,
+    );
+    const box = screen.getByRole("checkbox", { name: "Notify me" });
+    const description = document.getElementById(box.getAttribute("aria-describedby") ?? "");
+    expect(description?.textContent).toBe("Sent once a day.");
+    expect(description?.className).toContain("tk-v1-checkbox-description");
+    expect(box.closest("label")?.className).toContain("tk-v1-checkbox-described");
+  });
+
+  it("ignores the description when the label is hidden", () => {
+    render(
+      <TkCheckbox label="Select row" hideLabel description="Ignored." checked onChange={() => {}} />,
+    );
+    expect(screen.queryByText("Ignored.")).toBeNull();
+    expect(screen.getByRole("checkbox", { name: "Select row" }).getAttribute("aria-describedby")).toBeNull();
+  });
+  it("masks a sensitive visible label and keeps the box's name", () => {
+    render(<TkCheckbox label="Windboss Benessere" labelSensitive checked={false} onChange={() => {}} />);
+
+    const box = screen.getByRole("checkbox", { name: "Windboss Benessere" });
+    expect(box).toBeTruthy();
+    expect(screen.getByText("Windboss Benessere").getAttribute("data-tk-private")).toBe("text");
+  });
 });

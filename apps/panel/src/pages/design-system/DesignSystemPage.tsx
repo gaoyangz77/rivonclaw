@@ -46,6 +46,7 @@ import {
 } from "../../components/design-system/index.js";
 import { StructurePatternsLab } from "./StructurePatternsLab.js";
 import { PagePatternsLab } from "./PagePatternsLab.js";
+import { PartsLab } from "./PartsLab.js";
 import { BillingSpecimens } from "./BillingSpecimens.js";
 import "./DesignSystemPage.css";
 
@@ -328,6 +329,7 @@ export function DesignSystemPage() {
         <a href="#rules">06 Rules</a>
         <a href="#structure">07 Structure</a>
         <a href="#page-patterns">08 Page patterns</a>
+        <a href="#parts">09 Added parts</a>
       </nav>
 
       <div className="tk-design-lab-layout">
@@ -974,6 +976,7 @@ export function DesignSystemPage() {
 
           <StructurePatternsLab />
           <PagePatternsLab />
+          <PartsLab />
         </div>
       </div>
 

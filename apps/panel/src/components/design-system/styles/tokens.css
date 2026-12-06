@@ -156,6 +156,20 @@
   --tk-v1-accent-crimson: linear-gradient(145deg, #be123c, #f43f5e);
   --tk-v1-accent-tiffany: linear-gradient(145deg, #086b74, #20c4d4);
   --tk-v1-accent-gray: linear-gradient(145deg, #475569, #64748b);
+  /* Chart marks (README 6.25): categorical series in a fixed order, validated for colour-blind
+     separation on the surface of each theme. A state uses the status tokens, never a series slot. */
+  --tk-v1-chart-1: #0754ad;
+  --tk-v1-chart-2: #f47230;
+  --tk-v1-chart-3: #00b894;
+  --tk-v1-chart-4: #f2a600;
+  --tk-v1-chart-5: #ee7fac;
+  --tk-v1-chart-6: #008a17;
+  --tk-v1-chart-7: #6a4ce2;
+  --tk-v1-chart-8: #ec4647;
+  --tk-v1-chart-grid: var(--tk-v1-border-default);
+  --tk-v1-chart-axis: var(--tk-v1-fg-muted);
+  --tk-v1-chart-reference: var(--tk-v1-fg-muted);
+  --tk-v1-chart-band: var(--tk-v1-accent-soft);
 }
 
 [data-theme="dark"],
@@ -211,4 +225,16 @@
   --tk-v1-elevation-2: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
   --tk-v1-elevation-3: 0 24px 56px -12px rgba(0, 0, 0, 0.6);
   --tk-v1-focus: 0 0 0 2px color-mix(in srgb, var(--tk-v1-accent) 32%, transparent);
+  --tk-v1-chart-1: #4f8df9;
+  --tk-v1-chart-2: #e76624;
+  --tk-v1-chart-3: #00a888;
+  --tk-v1-chart-4: #d28e05;
+  --tk-v1-chart-5: #e24d8b;
+  --tk-v1-chart-6: #0aac23;
+  --tk-v1-chart-7: #9887ef;
+  --tk-v1-chart-8: #eb6263;
+  --tk-v1-chart-grid: var(--tk-v1-border-default);
+  --tk-v1-chart-axis: var(--tk-v1-fg-muted);
+  --tk-v1-chart-reference: var(--tk-v1-fg-muted);
+  --tk-v1-chart-band: var(--tk-v1-accent-soft);
 }

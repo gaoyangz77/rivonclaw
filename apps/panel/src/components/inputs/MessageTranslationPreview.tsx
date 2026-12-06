@@ -6,6 +6,7 @@ import {
   TkModal,
   TkModalBody,
   TkModalFooter,
+  TkTextArea,
 } from "../design-system/index.js";
 import type { useMessageTranslation } from "../../hooks/useMessageTranslation.js";
 import { languageLabel } from "../../lib/message-translation.js";
@@ -41,26 +42,25 @@ export function MessageTranslationPreview({
             <TkBadge tone="neutral">{t(`messageTranslation.source.${preview.source}`)}</TkBadge>
           </div>
         ) : null}
-        <label className="message-translation-field">
-          <span>{t("messageTranslation.original")}</span>
-          <textarea className="form-input" value={preview.original} readOnly rows={3} />
-        </label>
+        <TkTextArea
+          label={t("messageTranslation.original")}
+          value={preview.original}
+          readOnly
+          rows={3}
+        />
         {preview.fromAutoSend && preview.source === "site" && !preview.textSent ? (
           <p className="form-hint">{t("messageTranslation.siteReview")}</p>
         ) : null}
         {preview.loading ? <p role="status">{t("messageTranslation.generating")}</p> : null}
         {preview.language ? (
-          <label className="message-translation-field">
-            <span>{t("messageTranslation.translated")}</span>
-            <textarea
-              className="form-input"
-              value={preview.text}
-              rows={5}
-              dir="auto"
-              disabled={preview.sending || preview.textSent || preview.freezeText}
-              onChange={(event) => controller.edit(event.target.value)}
-            />
-          </label>
+          <TkTextArea
+            label={t("messageTranslation.translated")}
+            value={preview.text}
+            rows={5}
+            dir="auto"
+            disabled={preview.sending || preview.textSent || preview.freezeText}
+            onChange={(event) => controller.edit(event.target.value)}
+          />
         ) : null}
         {preview.textSent ? <p className="form-hint">{t("messageTranslation.textSent")}</p> : null}
         {preview.freezeText ? (

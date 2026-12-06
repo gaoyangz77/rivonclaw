@@ -40,13 +40,23 @@ import {
   AffiliateSection,
   AffiliateSectionState,
 } from "./AffiliateOverviewParts.js";
-import { TkAlert, TkSection, TkStatGrid } from "../../../components/design-system/index.js";
+import {
+  TkAlert,
+  TkSection,
+  TkStatGrid,
+  tkChartLegendText,
+} from "../../../components/design-system/index.js";
+import { AFFILIATE_CHART_COLOR } from "./affiliate-chart-colors.js";
 
 /** Partial-range series are drawn with this dash so they cannot read as a trend. */
 const PARTIAL_DASH = "4 4";
 
 /** How solid a bar in the partial range is drawn, relative to a covered one. */
 const PARTIAL_BAR_OPACITY = 0.35;
+
+/** The comparison series (not AI) is the reference colour: a softer bar and a dashed line. */
+const NOT_AI_BAR_OPACITY = 0.55;
+const COMPARISON_DASH = "6 3";
 
 /**
  * Section 3 — Post-approval performance.
@@ -261,22 +271,23 @@ export function AffiliatePostApprovalSectionView({
                 labelFormatter={(value) => formatCohortDay(String(value), locale)}
                 formatter={(value, name) => [formatNumber(Number(value), locale), String(name)]}
               />
-              <Legend />
+              <Legend formatter={tkChartLegendText} />
               <Bar
                 dataKey="aiOrders"
                 name={t("ecommerce.affiliateAnalytics.postApproval.aiOrdersSeries")}
-                fill="var(--affiliate-sample)"
+                fill={AFFILIATE_CHART_COLOR.aiOrders}
               />
               <Bar
                 dataKey="notAiOrders"
                 name={t("ecommerce.affiliateAnalytics.postApproval.notAiOrdersSeries")}
-                fill="var(--affiliate-not-ai)"
+                fill={AFFILIATE_CHART_COLOR.notAi}
+                fillOpacity={NOT_AI_BAR_OPACITY}
               />
               <Line
                 type="monotone"
                 dataKey="aiUnits"
                 name={t("ecommerce.affiliateAnalytics.postApproval.aiUnitsSeries")}
-                stroke="var(--affiliate-sample-dark)"
+                stroke={AFFILIATE_CHART_COLOR.aiUnits}
                 strokeWidth={2}
                 dot={false}
               />
@@ -284,7 +295,8 @@ export function AffiliatePostApprovalSectionView({
                 type="monotone"
                 dataKey="notAiUnits"
                 name={t("ecommerce.affiliateAnalytics.postApproval.notAiUnitsSeries")}
-                stroke="var(--affiliate-not-ai-dark)"
+                stroke={AFFILIATE_CHART_COLOR.notAi}
+                strokeDasharray={COMPARISON_DASH}
                 strokeWidth={2}
                 dot={false}
               />
@@ -366,7 +378,7 @@ export function AffiliatePostApprovalSectionView({
                     : [formatNumber(Number(value), locale), String(name)]
                 }
               />
-              <Legend />
+              <Legend formatter={tkChartLegendText} />
               {/*
                 The boundary is marked, never used to drop days. A day to its
                 left with zero samples and real units is honest: shipment
@@ -376,7 +388,7 @@ export function AffiliatePostApprovalSectionView({
                 <ReferenceLine
                   yAxisId="counts"
                   x={boundaryOnChart}
-                  stroke="var(--affiliate-coverage)"
+                  stroke={AFFILIATE_CHART_COLOR.coverage}
                   strokeDasharray={PARTIAL_DASH}
                   label={{
                     value: t("ecommerce.affiliateAnalytics.coverage.boundaryMark"),
@@ -389,7 +401,7 @@ export function AffiliatePostApprovalSectionView({
                 yAxisId="counts"
                 dataKey="samplesShipped"
                 name={t("ecommerce.affiliateAnalytics.postApproval.samplesShippedSeries")}
-                fill="var(--affiliate-sample)"
+                fill={AFFILIATE_CHART_COLOR.samples}
               >
                 {dailyRows.map((row) => (
                   <Cell key={row.ds} fillOpacity={row.covered ? 1 : PARTIAL_BAR_OPACITY} />
@@ -399,7 +411,7 @@ export function AffiliatePostApprovalSectionView({
                 yAxisId="counts"
                 dataKey="affiliateUnits"
                 name={t("ecommerce.affiliateAnalytics.postApproval.affiliateUnitsSeries")}
-                fill="var(--affiliate-units)"
+                fill={AFFILIATE_CHART_COLOR.affiliateUnits}
               >
                 {dailyRows.map((row) => (
                   <Cell key={row.ds} fillOpacity={row.covered ? 1 : PARTIAL_BAR_OPACITY} />
@@ -412,7 +424,7 @@ export function AffiliatePostApprovalSectionView({
                 name={t("ecommerce.affiliateAnalytics.postApproval.trailingRatioSeries", {
                   count: AFFILIATE_SHIPMENT_TRAILING_DAYS,
                 })}
-                stroke="var(--affiliate-response)"
+                stroke={AFFILIATE_CHART_COLOR.shipmentRatio}
                 strokeWidth={2}
                 dot={false}
                 connectNulls={false}
@@ -422,7 +434,7 @@ export function AffiliatePostApprovalSectionView({
                 type="monotone"
                 dataKey="partialValue"
                 name={t("ecommerce.affiliateAnalytics.coverage.partialSeries")}
-                stroke="var(--affiliate-response)"
+                stroke={AFFILIATE_CHART_COLOR.shipmentRatio}
                 strokeDasharray={PARTIAL_DASH}
                 strokeWidth={2}
                 dot={false}

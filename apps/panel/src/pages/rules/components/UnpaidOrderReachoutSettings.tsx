@@ -7,6 +7,7 @@ import {
   TkAlert,
   TkBadge,
   TkButton,
+  TkCheckbox,
   TkCluster,
   TkField,
   TkFormGroup,
@@ -1213,23 +1214,18 @@ export function UnpaidOrderReachoutSettings({
                         <strong>
                           {t("ecommerce.shopDrawer.aiCS.unpaidReachoutStage", { index: index + 1 })}
                         </strong>
-                        <label>
-                          <input
-                            type="checkbox"
-                            checked={stage.enabled}
-                            disabled={workspaceMode !== "DRAFT" || selectedIsProduction}
-                            onChange={(event) =>
-                              updateVariant({
-                                stages: selectedVariant.stages.map((item, itemIndex) =>
-                                  itemIndex === index
-                                    ? { ...item, enabled: event.target.checked }
-                                    : item,
-                                ),
-                              })
-                            }
-                          />
-                          {t("common.enabled", { defaultValue: "Enabled" })}
-                        </label>
+                        <TkCheckbox
+                          label={t("common.enabled", { defaultValue: "Enabled" })}
+                          checked={stage.enabled}
+                          disabled={workspaceMode !== "DRAFT" || selectedIsProduction}
+                          onChange={(enabled) =>
+                            updateVariant({
+                              stages: selectedVariant.stages.map((item, itemIndex) =>
+                                itemIndex === index ? { ...item, enabled } : item,
+                              ),
+                            })
+                          }
+                        />
                         {workspaceMode === "DRAFT" && !selectedIsProduction && (
                           <TkButton
                             type="button"
@@ -1266,7 +1262,9 @@ export function UnpaidOrderReachoutSettings({
                         />
                         <span>{humanDelay(Number(stage.delayMinutes), i18n.language)}</span>
                       </div>
-                      <textarea
+                      <TkTextArea
+                        label={t("ecommerce.shopDrawer.aiCS.unpaidReachoutTemplate")}
+                        hideLabel
                         rows={4}
                         value={stage.messageTemplate}
                         disabled={workspaceMode !== "DRAFT" || selectedIsProduction}

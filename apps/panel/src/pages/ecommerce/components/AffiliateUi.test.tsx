@@ -2,7 +2,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  AffiliateContextInspector,
   AffiliateDetailModal,
   AffiliateMetric,
   AffiliateMetricGrid,
@@ -42,50 +41,6 @@ describe("Affiliate UI primitives", () => {
     expect(affiliateEntityCardClassName("embedded", true, "sample-card")).toContain(
       "is-interactive",
     );
-  });
-
-  it("exposes a closable contextual inspector without unmounting its content", () => {
-    const onClose = vi.fn();
-    const { rerender } = render(
-      <AffiliateContextInspector open title="Relationship information" onClose={onClose}>
-        <span>Contacts</span>
-      </AffiliateContextInspector>,
-    );
-
-    expect(screen.getByText("Contacts")).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(onClose).toHaveBeenCalledOnce();
-
-    rerender(
-      <AffiliateContextInspector open={false} title="Relationship information" onClose={onClose}>
-        <span>Contacts</span>
-      </AffiliateContextInspector>,
-    );
-    expect(screen.getByText("Contacts").closest("aside")?.getAttribute("aria-hidden")).toBe("true");
-  });
-
-  it("supports a single-layer navigation header without a redundant title", () => {
-    const { container } = render(
-      <AffiliateContextInspector
-        open
-        onClose={() => undefined}
-        headerContent={
-          <nav aria-label="Relationship sections">
-            <button type="button">Overview</button>
-            <button type="button">Contacts</button>
-            <button type="button">Management</button>
-          </nav>
-        }
-      >
-        <span>Relationship summary</span>
-      </AffiliateContextInspector>,
-    );
-
-    expect(
-      container.querySelector(".affiliate-context-inspector-header.is-navigation-only"),
-    ).not.toBeNull();
-    expect(container.querySelector(".affiliate-context-inspector-header strong")).toBeNull();
-    expect(screen.getByRole("navigation", { name: "Relationship sections" })).not.toBeNull();
   });
 
   it("isolates shared detail-modal content clicks from the backdrop", () => {

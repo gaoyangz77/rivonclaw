@@ -354,75 +354,6 @@
   background: color-mix(in srgb, var(--warning-color) 5%, var(--surface-primary));
 }
 
-/* The surrounding card (.affiliate-team-responsibility) paints its surface
-   through the shared affiliate card rule in AffiliateUi.css and carries no
-   padding of its own, so each child owns its inset. This band is the card's
-   title/description/actions header, so it takes the same inset as every other
-   header in the panel; 0 2px left the eyebrow and title 2px from the card's
-   own edge. The table below stays flush on purpose - that is the embedded
-   table pattern, the same one TkPanel padding="none" + TkTableFrame uses. */
-
-.affiliate-protection-import-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 0 26px;
-  border-bottom: 1px solid var(--border-color);
-  background: color-mix(in srgb, var(--surface-secondary) 72%, var(--surface-primary));
-}
-
-.affiliate-protection-import-step {
-  position: relative;
-  display: flex;
-  min-height: 64px;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
-.affiliate-protection-import-step:not(:last-child)::after {
-  position: absolute;
-  right: -1px;
-  width: 1px;
-  height: 22px;
-  background: var(--border-color);
-  content: "";
-}
-
-.affiliate-protection-import-step > span {
-  display: grid;
-  width: 24px;
-  height: 24px;
-  place-items: center;
-  border: 1px solid var(--border-color);
-  border-radius: 50%;
-  background: var(--surface-primary);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.affiliate-protection-import-step > span svg {
-  width: 13px;
-  height: 13px;
-}
-
-.affiliate-protection-import-step.is-active {
-  color: var(--text-primary);
-}
-
-.affiliate-protection-import-step.is-active > span {
-  border-color: color-mix(in srgb, var(--accent-color) 52%, var(--border-color));
-  background: color-mix(in srgb, var(--accent-color) 10%, var(--surface-primary));
-  color: var(--accent-color);
-}
-
-.affiliate-protection-import-step.is-complete > span {
-  border-color: color-mix(in srgb, var(--success-color) 38%, var(--border-color));
-  background: color-mix(in srgb, var(--success-color) 10%, var(--surface-primary));
-  color: var(--success-color);
-}
-
 .affiliate-protection-dropzone {
   min-height: 300px;
   padding: 36px 28px;
@@ -486,55 +417,6 @@
   font-size: 13px;
 }
 
-.affiliate-protection-import-live-progress {
-  display: grid;
-  gap: 8px;
-  margin: 0 0 14px;
-  padding: 11px 13px;
-  border: 1px solid color-mix(in srgb, var(--accent-color) 24%, var(--border-color));
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--accent-color) 5%, var(--surface-primary));
-}
-
-.affiliate-protection-import-live-progress > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.affiliate-protection-import-live-progress strong,
-.affiliate-protection-import-live-progress > div > span {
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
-.affiliate-protection-import-live-progress > progress {
-  appearance: none;
-  width: 100%;
-  height: 4px;
-  overflow: hidden;
-  border: 0;
-  border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--accent-color) 10%, var(--surface-secondary));
-}
-
-.affiliate-protection-import-live-progress > progress::-webkit-progress-bar {
-  border-radius: var(--tk-v1-radius-full);
-  background: color-mix(in srgb, var(--accent-color) 10%, var(--surface-secondary));
-}
-
-.affiliate-protection-import-live-progress > progress::-webkit-progress-value {
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--accent-color);
-}
-
-.affiliate-protection-import-live-progress > progress::-moz-progress-bar {
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--accent-color);
-}
-
 /* Geometry comes from `.tk-v1-modal .modal-header`; these modals pass
    `padding="none"` so the design-system header owns its own inset. Only the
    BD modal's inline inset is overridden, and only to stay aligned with the
@@ -596,16 +478,6 @@
 }
 
 @media (max-width: 560px) {
-  .affiliate-protection-import-steps {
-    padding: 0 10px;
-  }
-  .affiliate-protection-import-step {
-    min-height: 54px;
-    gap: 5px;
-  }
-  .affiliate-protection-import-step > strong {
-    font-size: 13px;
-  }
   .affiliate-protection-dropzone {
     min-height: 260px;
     padding: 26px 18px;
@@ -619,11 +491,6 @@
   border: 1px solid var(--border-color);
   border-radius: var(--tk-v1-radius-4);
   background: var(--surface-raised, var(--surface));
-}
-
-.affiliate-message-composer-text {
-  width: 100%;
-  resize: vertical;
 }
 
 .affiliate-message-composer-controls,

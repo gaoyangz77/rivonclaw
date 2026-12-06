@@ -14,6 +14,7 @@ import {
   TkPanel,
   TkPanelFooter,
   TkPanelHeader,
+  TkProgress,
   TkStatGrid,
   TkTableFrame,
 } from "../../../components/design-system/index.js";
@@ -230,28 +231,17 @@ export function AffiliateCreatorImportPreviewStep({
           </TkPanel>
 
           {protectionImportProgress && (
-            <div className="affiliate-protection-import-live-progress" aria-live="polite">
-              <div>
-                <strong>
-                  {t(
-                    "ecommerce.affiliateTeam.protectionImportBatchProgress",
-                    protectionImportProgress,
-                  )}
-                </strong>
-                <span>
-                  {Math.round(
-                    (protectionImportProgress.completed / protectionImportProgress.total) * 100,
-                  )}
-                  %
-                </span>
-              </div>
-              <progress
-                max={protectionImportProgress.total}
-                value={protectionImportProgress.completed}
-                aria-label={t(
+            <div aria-live="polite">
+              <TkProgress
+                label={t(
                   "ecommerce.affiliateTeam.protectionImportBatchProgress",
                   protectionImportProgress,
                 )}
+                value={protectionImportProgress.completed}
+                max={protectionImportProgress.total}
+                valueText={`${Math.round(
+                  (protectionImportProgress.completed / protectionImportProgress.total) * 100,
+                )}%`}
               />
             </div>
           )}

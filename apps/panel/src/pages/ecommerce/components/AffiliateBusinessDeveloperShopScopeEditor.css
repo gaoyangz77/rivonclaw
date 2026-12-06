@@ -58,18 +58,6 @@
   color: var(--tk-v1-fg-muted);
 }
 
-.affiliate-bd-scope-check {
-  display: flex;
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-  color: var(--tk-v1-fg-default);
-  font-size: var(--tk-v1-type-supporting);
-}
-
-.affiliate-bd-scope-whole {
-  font-weight: 600;
-}
-
 .affiliate-bd-scope-shops {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));

@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { TkCheckbox, TkChoiceSelect } from "../../../components/design-system/index.js";
+import { TkCheckbox, TkChipSelect, TkChoiceSelect } from "../../../components/design-system/index.js";
 import { CREATOR_SAMPLE_TIER_ORDER, creatorSampleTierLabel } from "../affiliate-creator-tiers.js";
 import { creatorSystemTagLabel } from "../affiliate-creator-system-tags.js";
-import { AffiliateChipMultiSelect } from "./AffiliateChipMultiSelect.js";
+import { affiliateChipSelectText } from "./affiliateChipSelectText.js";
 
 /**
  * Relationship-level creator filters.
@@ -90,30 +90,33 @@ export function AffiliateCreatorFilterGroups({
   // Each group is one item of the filter bar's "more filters" row, which owns the layout.
   return (
     <>
-      <AffiliateChipMultiSelect
+      <TkChipSelect
         label={t("ecommerce.affiliateWorkspace.sampleTierFilterLabel")}
-        labelTitle={t("ecommerce.affiliateWorkspace.sampleTierFilterHint")}
+        labelInfo={t("ecommerce.affiliateWorkspace.sampleTierFilterHint")}
         options={tierOptions}
         selectedIds={selectedSampleTiers}
+        {...affiliateChipSelectText(t, { options: tierOptions, selectedIds: selectedSampleTiers })}
         onChange={(tiers) => onSelectedSampleTiersChange(tiers.length ? [tiers[tiers.length - 1]] : [])}
       />
 
       {shopSelected ? (
-        <AffiliateChipMultiSelect
+        <TkChipSelect
           label={t("ecommerce.affiliateWorkspace.shopSampleTierFilterLabel")}
-          labelTitle={t("ecommerce.affiliateWorkspace.shopSampleTierFilterHint")}
+          labelInfo={t("ecommerce.affiliateWorkspace.shopSampleTierFilterHint")}
           options={tierOptions}
           selectedIds={selectedShopSampleTiers}
+          {...affiliateChipSelectText(t, { options: tierOptions, selectedIds: selectedShopSampleTiers })}
           onChange={(tiers) => onSelectedShopSampleTiersChange(tiers.length ? [tiers[tiers.length - 1]] : [])}
         />
       ) : null}
 
       <div className="affiliate-creator-filter-group">
-        <AffiliateChipMultiSelect
+        <TkChipSelect
           label={t("ecommerce.affiliateWorkspace.systemTagFilterLabel")}
-          labelTitle={t("ecommerce.affiliateWorkspace.systemTags.hint")}
+          labelInfo={t("ecommerce.affiliateWorkspace.systemTags.hint")}
           options={systemTagOptions}
           selectedIds={selectedSystemTags}
+          {...affiliateChipSelectText(t, { options: systemTagOptions, selectedIds: selectedSystemTags })}
           onChange={(tags) => onSelectedSystemTagsChange(tags as GQL.AffiliateCreatorSystemTag[])}
         />
         {selectedSystemTags.length > 1 ? (
@@ -128,10 +131,11 @@ export function AffiliateCreatorFilterGroups({
       </div>
 
       <div className="affiliate-creator-filter-group">
-        <AffiliateChipMultiSelect
+        <TkChipSelect
           label={t("ecommerce.affiliateWorkspace.manualTagFilterLabel")}
           options={manualTagOptions}
           selectedIds={selectedManualTagIds}
+          {...affiliateChipSelectText(t, { options: manualTagOptions, selectedIds: selectedManualTagIds })}
           onChange={onSelectedManualTagIdsChange}
         />
         {selectedManualTagIds.length > 1 ? (

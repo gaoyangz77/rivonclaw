@@ -348,18 +348,34 @@
   border-bottom: 0;
 }
 
+/* The step band of a dialog with several stages (TkModalSteps; README 6.25): the same place and the
+   same inline inset as the tab band; a line of its own closes it. */
+.tk-v1-modal-steps {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: var(--tk-v1-space-3) var(--tk-v1-modal-header-inline);
+  border-bottom: 1px solid var(--tk-v1-border-default);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-modal-header:has(+ .tk-v1-modal-steps) {
+  border-bottom: 0;
+  padding-bottom: var(--tk-v1-space-1);
+}
+
 .tk-v1-modal-body {
   min-width: 0;
   padding: var(--tk-v1-modal-body-block) var(--tk-v1-modal-body-inline);
 }
 
-.tk-v1-modal.modal-content:has(> .tk-v1-modal-body-scroll) {
+.tk-v1-modal.modal-content:has(> :is(.tk-v1-modal-body-scroll, .tk-v1-modal-panes)) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-.tk-v1-modal.modal-content:has(> .tk-v1-modal-body-scroll) > :not(.tk-v1-modal-body-scroll) {
+.tk-v1-modal.modal-content:has(> :is(.tk-v1-modal-body-scroll, .tk-v1-modal-panes))
+  > :not(:is(.tk-v1-modal-body-scroll, .tk-v1-modal-panes)) {
   flex-shrink: 0;
 }
 
@@ -454,5 +470,83 @@
   .tk-v1-popover,
   .tk-v1-modal.modal-content {
     animation: none;
+  }
+}
+
+/* Two panes of a record detail (TkModalPanes; README 6.28): a context column beside the work column,
+   each with its own tab band and its own scroll region. The panes fill what the header and footer
+   leave; each scroll region carries the standard body inset, so its scrollbar meets the pane's edge. */
+.tk-v1-modal-panes {
+  --_tk-aside-width: 400px;
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: var(--_tk-aside-width) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.tk-v1-modal-panes-sm {
+  --_tk-aside-width: 320px;
+}
+
+.tk-v1-modal-panes[data-aside="closed"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tk-v1-modal-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tk-v1-modal-pane[hidden] {
+  display: none;
+}
+
+.tk-v1-modal-pane-aside {
+  border-inline-end: 1px solid var(--tk-v1-border-default);
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-modal-pane-aside > .tk-v1-modal-tabs {
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-modal-pane-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--tk-v1-modal-body-block) var(--tk-v1-modal-body-inline);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Narrow: the panes stack, context first, and scroll together as one region. The dialog's header
+   and footer stay where they are. */
+@media (max-width: 959px) {
+  .tk-v1-modal-panes {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .tk-v1-modal-pane {
+    display: block;
+  }
+
+  .tk-v1-modal-pane[hidden] {
+    display: none;
+  }
+
+  .tk-v1-modal-pane-aside {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--tk-v1-border-default);
+  }
+
+  .tk-v1-modal-pane-scroll {
+    overflow: visible;
   }
 }

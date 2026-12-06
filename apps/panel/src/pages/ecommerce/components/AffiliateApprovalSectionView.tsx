@@ -31,16 +31,17 @@ import {
   AffiliateSectionState,
 } from "./AffiliateOverviewParts.js";
 import { TkStatGrid, TkText } from "../../../components/design-system/index.js";
+import { AFFILIATE_CHART_COLOR } from "./affiliate-chart-colors.js";
 
 /** How solid a bar in the partial range is drawn, relative to a covered one. */
 const PARTIAL_BAR_OPACITY = 0.35;
 
 const OUTCOME_SERIES = [
-  { key: "approved", labelKey: "approved", fill: "var(--affiliate-approved)" },
-  { key: "merchantRejected", labelKey: "merchantRejected", fill: "var(--affiliate-rejected)" },
-  { key: "overdueByUs", labelKey: "overdueByUs", fill: "var(--affiliate-overdue)" },
-  { key: "ignored", labelKey: "ignored", fill: "var(--affiliate-ignored)" },
-  { key: "inFlight", labelKey: "inFlight", fill: "var(--affiliate-inflight)" },
+  { key: "approved", labelKey: "approved", fill: AFFILIATE_CHART_COLOR.approved },
+  { key: "merchantRejected", labelKey: "merchantRejected", fill: AFFILIATE_CHART_COLOR.rejected },
+  { key: "overdueByUs", labelKey: "overdueByUs", fill: AFFILIATE_CHART_COLOR.overdue },
+  { key: "ignored", labelKey: "ignored", fill: AFFILIATE_CHART_COLOR.ignored },
+  { key: "inFlight", labelKey: "inFlight", fill: AFFILIATE_CHART_COLOR.inFlight },
 ] as const;
 
 const DECISION_ORIGINS = ["AI", "NOT_AI"] as const;
@@ -203,7 +204,7 @@ export function AffiliateApprovalSectionView({
                         {boundaryOnChart && (
                           <ReferenceLine
                             x={boundaryOnChart}
-                            stroke="var(--affiliate-coverage)"
+                            stroke={AFFILIATE_CHART_COLOR.coverage}
                             strokeDasharray="4 4"
                           />
                         )}

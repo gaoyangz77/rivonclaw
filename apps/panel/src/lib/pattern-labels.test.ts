@@ -21,4 +21,15 @@ describe("the shared words of the page-pattern parts", () => {
     expect(filterBarLabels(i18n.t).more).toBe("更多筛选");
     expect(paginationSummary(i18n.t, { page: 1, pageSize: 20, shown: 20, total: 143 })).toBe("第 1–20 个，共 143 个");
   });
+
+  it("groups the numbers of the range for the current language", async () => {
+    const range = { page: 62, pageSize: 20, shown: 20, total: 12345 };
+    await i18n.changeLanguage("en");
+    expect(paginationSummary(i18n.t, range)).toBe("1,221–1,240 of 12,345");
+    expect(paginationSummary(i18n.t, { page: 62, pageSize: 20, shown: 20 })).toBe("1,221–1,240");
+    await i18n.changeLanguage("de");
+    expect(paginationSummary(i18n.t, range)).toBe("1.221–1.240 von 12.345");
+    await i18n.changeLanguage("zh");
+    expect(paginationSummary(i18n.t, range)).toBe("第 1,221–1,240 个，共 12,345 个");
+  });
 });

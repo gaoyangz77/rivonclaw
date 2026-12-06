@@ -1523,7 +1523,7 @@ describe("Affiliate canonical UI contract", () => {
     expect(page).toContain("historicalProposals.length");
     expect(page).toContain('t("auth.email")');
     expect(page).not.toContain("<span>Email</span>");
-    expect(styles).toContain(".affiliate-relationship-context-nav");
+    expect(page).toContain("asideTabs={");
     expect(styles).toContain(".affiliate-relationship-proposal-history-toggle");
     expect(chinese).toContain('relationshipInformation: "达人关系信息"');
     expect(chinese).toContain('relationshipContacts: "达人联系方式"');
@@ -1555,7 +1555,7 @@ describe("Affiliate canonical UI contract", () => {
     expect(creatorModal).toContain("<TkTabs");
     expect(creatorModal).toContain("setActiveTab(nextTab);");
     expect(creatorModal).toContain(
-      'activeTab === "conversation" ? " affiliate-conversation-tab-panel"',
+      'activeTab === "conversation" ? "affiliate-conversation-tab-panel"',
     );
     expect(styles).toContain(
       ".affiliate-relationship-work-modal .affiliate-conversation-tab-panel",
@@ -1566,14 +1566,12 @@ describe("Affiliate canonical UI contract", () => {
     );
     expect(creatorModal).toContain('window.matchMedia("(min-width: 1081px)").matches');
     expect(creatorModal).toContain("affiliate-relationship-inspector-mobile-toggle");
-    expect(creatorModal).toContain("headerContent={");
-    const inspectorOpening = creatorModal.slice(
-      creatorModal.indexOf("<AffiliateContextInspector"),
-      creatorModal.indexOf("headerContent={"),
-    );
-    expect(inspectorOpening).not.toContain("title=");
+    expect(creatorModal).toContain("<TkModalPanes");
+    expect(creatorModal).toContain("asideTabs={");
+    expect(creatorModal).toContain("asideOpen={contextInspectorOpen}");
+    expect(creatorModal).toContain("scrollRef={tabPanelRef}");
+    expect(creatorModal).not.toContain("<AffiliateContextInspector");
     expect(styles).toContain(".affiliate-relationship-inspector-mobile-toggle");
-    expect(styles).toContain(".affiliate-context-inspector-header.is-navigation-only");
     expect(collaborationCard).toContain("const products = collaboration.products ?? []");
     expect(collaborationCard).toContain("const productIds = collaboration.productIds ?? []");
     expect(collaborationCard).not.toContain("collaboration.products.filter");

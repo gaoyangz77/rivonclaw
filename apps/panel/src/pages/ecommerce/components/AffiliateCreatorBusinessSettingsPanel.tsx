@@ -8,6 +8,7 @@ import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useToast } from "../../../components/Toast.js";
 import {
   TkButton,
+  TkCheckbox,
   TkCluster,
   TkField,
   TkFormGroup,
@@ -547,22 +548,14 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
               description={t("ecommerce.affiliateTeam.creatorBusiness.triggers.description")}
             >
               {ASSIGNMENT_TRIGGERS.map((trigger) => (
-                <label key={trigger} className="affiliate-creator-business-trigger">
-                  <input
-                    type="checkbox"
-                    checked={triggers.includes(trigger)}
-                    disabled={!loaded || saving}
-                    onChange={(event) => toggleTrigger(trigger, event.target.checked)}
-                  />
-                  <span>
-                    <span className="affiliate-creator-business-trigger-label">
-                      {t(`ecommerce.affiliateTeam.creatorBusiness.triggers.${trigger}.label`)}
-                    </span>
-                    <span className="affiliate-creator-business-trigger-hint">
-                      {t(`ecommerce.affiliateTeam.creatorBusiness.triggers.${trigger}.hint`)}
-                    </span>
-                  </span>
-                </label>
+                <TkCheckbox
+                  key={trigger}
+                  label={t(`ecommerce.affiliateTeam.creatorBusiness.triggers.${trigger}.label`)}
+                  description={t(`ecommerce.affiliateTeam.creatorBusiness.triggers.${trigger}.hint`)}
+                  checked={triggers.includes(trigger)}
+                  disabled={!loaded || saving}
+                  onChange={(checked) => toggleTrigger(trigger, checked)}
+                />
               ))}
               <div>
                 <TkButton

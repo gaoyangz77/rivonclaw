@@ -64,6 +64,7 @@ import {
   TkAlert,
   TkBadge,
   TkButton,
+  TkCheckbox,
   TkChoiceCards,
   TkChoiceSelect,
   TkCluster,
@@ -78,6 +79,7 @@ import {
   TkKeyValueList,
   TkMetric,
   TkModalBody,
+  TkModalPanes,
   TkModalFooter,
   TkModalHeader,
   TkMenu,
@@ -87,11 +89,13 @@ import {
   TkPanelFooter,
   TkPanelHeader,
   TkPrivate,
+  TkProgress,
   TkStatGrid,
   TkSwitch,
   TkText,
   TkTextArea,
   TkSegmented,
+  TkStack,
   TkTableFrame,
   TkTabs,
   usePrivacyMode,
@@ -259,7 +263,6 @@ import {
 } from "./affiliate-workbench-time-filter.js";
 import { ProductSummaryCard, formatProductSummaryPrice } from "./components/ProductSummaryCard.js";
 import {
-  AffiliateContextInspector,
   AffiliateDetailModal,
   AffiliatePageFrame,
   AffiliatePageHeader,
@@ -3259,10 +3262,12 @@ function AffiliateRaceRow({
     <div className={`affiliate-intelligence-race-row affiliate-intelligence-race-${variant}`}>
       <span className="affiliate-intelligence-race-icon">{icon}</span>
       <span className="affiliate-intelligence-race-label">{label}</span>
-      <progress
-        className="affiliate-intelligence-race-track"
-        max={100}
+      <TkProgress
+        label={label}
+        hideLabel
         value={Math.min(100, Math.max(0, barValue))}
+        max={100}
+        tone={variant === "model" ? "success" : "neutral"}
       />
       <strong>{value}</strong>
     </div>
@@ -4256,8 +4261,10 @@ function CreatorRelationshipCompactCard({
           <div>
             <dt>{t("ecommerce.affiliateWorkspace.creatorSampleStatus")}</dt>
             <dd title={sampleStatusDescription ?? sampleStatusLabel}>
-              {latestSample ? <AffiliateSampleOriginBadge sampleApplication={latestSample} /> : null}
-              {sampleStatusLabel}
+              <TkCluster>
+                {latestSample ? <AffiliateSampleOriginBadge sampleApplication={latestSample} /> : null}
+                {sampleStatusLabel}
+              </TkCluster>
             </dd>
           </div>
           <div>
@@ -7154,10 +7161,10 @@ function AffiliateCreatorMessageSampleRefCard({
         <strong>
           {t("ecommerce.affiliateWorkspace.conversation.sampleApplicationCardLabel")}
         </strong>
-        {sample?.sampleWorkStatus ? <span>
+        {sample?.sampleWorkStatus ? <TkCluster>
           <AffiliateSampleOriginBadge sampleApplication={sample} />
-          {affiliateSampleStatusLabel(sample, t)}
-        </span> : null}
+          <span>{affiliateSampleStatusLabel(sample, t)}</span>
+        </TkCluster> : null}
         <div className="affiliate-conversation-card-meta">
           <PlatformIdCopy value={refItem.platformApplicationId} />
           {sample?.observedContentCount != null ? (
@@ -8175,26 +8182,19 @@ export const AgentWorkBundleCard = observer(function AgentWorkBundleCard({
   const revisionEditor =
     canDecide && revisionOpen ? (
       <div className="affiliate-proposal-revision-box" onClick={(event) => event.stopPropagation()}>
-        <label
-          className="affiliate-proposal-revision-label"
-          htmlFor={`proposal-revision-${proposal.id}`}
-        >
-          {t("ecommerce.shopDrawer.affiliate.proposalRevisionNoteLabel")}
-        </label>
-        <textarea
+        <TkTextArea
           id={`proposal-revision-${proposal.id}`}
-          className="affiliate-proposal-revision-textarea"
-          value={revisionNote}
+          label={t("ecommerce.shopDrawer.affiliate.proposalRevisionNoteLabel")}
+          hint={t("ecommerce.shopDrawer.affiliate.proposalRevisionNoteHint")}
+          size="sm"
           rows={3}
           maxLength={1200}
+          showCount
+          value={revisionNote}
           placeholder={t("ecommerce.shopDrawer.affiliate.proposalRevisionNotePlaceholder")}
           disabled={decidingProposal}
           onChange={(event) => setRevisionNote(event.target.value)}
         />
-        <div className="affiliate-proposal-revision-foot">
-          <span>{t("ecommerce.shopDrawer.affiliate.proposalRevisionNoteHint")}</span>
-          <span>{trimmedRevisionNote.length}/1200</span>
-        </div>
       </div>
     ) : null;
   const ignoreConfirmPanel =
@@ -11666,18 +11666,16 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
           }
           meta={
             <>
-              {/* A non-interactive TkBadge renders no title, so the hint sits on a wrapper. */}
-              <span
+              <TkBadge
+                tone="info"
                 title={
                   scopeShopId
                     ? `${t("ecommerce.affiliateWorkspace.creatorScope.selectedShop")} · ${t("ecommerce.affiliateWorkspace.sampleTierColumnLabel")}`
                     : t("ecommerce.affiliateWorkspace.sampleTierColumnHint")
                 }
               >
-                <TkBadge tone="info">
-                  {`${t("ecommerce.affiliateWorkspace.sampleTierColumnLabel")} ${creatorSampleTierDisplay(t, cooperationProgressTier)}`}
-                </TkBadge>
-              </span>
+                {`${t("ecommerce.affiliateWorkspace.sampleTierColumnLabel")} ${creatorSampleTierDisplay(t, cooperationProgressTier)}`}
+              </TkBadge>
               <TkText tone="muted">
                 {t("ecommerce.affiliateWorkspace.creatorRelationshipPrimaryObject")}
               </TkText>
@@ -11776,389 +11774,389 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
               : t("ecommerce.affiliateWorkspace.workbench.otherBdReadOnly")}
           </TkAlert>
         ) : null}
-        <TkModalBody scroll className="affiliate-collaboration-modal-body affiliate-relationship-workspace-body">
-          <AffiliateContextInspector
-            className="affiliate-collaboration-context-pane"
-            open={contextInspectorOpen}
-            onClose={() => setContextInspectorOpen(false)}
-            headerContent={
-              <TkTabs
-                items={[
-                  {
-                    id: "overview",
-                    label: t("ecommerce.affiliateWorkspace.relationshipInspectorOverview"),
-                  },
-                  ...(access.canReadCreatorContacts
-                    ? [
-                        {
-                          id: "contacts",
-                          label: t("ecommerce.affiliateWorkspace.relationshipInspectorContacts"),
-                        },
-                      ]
-                    : []),
-                  {
-                    id: "management",
-                    label: t("ecommerce.affiliateWorkspace.relationshipInspectorManagement"),
-                  },
-                ]}
-                value={contextInspectorSection}
-                onChange={(value) =>
-                  setContextInspectorSection(value as "overview" | "contacts" | "management")
-                }
-                label={t("ecommerce.affiliateWorkspace.relationshipInformation")}
-              />
-            }
-          >
-            {contextInspectorSection === "overview" ? (
-              <section className="affiliate-relationship-work-side-card affiliate-relationship-work-side-card-primary">
-                <div className="affiliate-relationship-work-side-card-head">
-                  <span>{t("ecommerce.affiliateWorkspace.relationshipProfileSummary")}</span>
-                  <TkBadge>
-                    {t("ecommerce.affiliateWorkspace.creatorScope.globalInformation")}
-                  </TkBadge>
-                  {profile ? (
-                    <button
-                      className="affiliate-inline-link-button"
-                      type="button"
-                      onClick={() => setActiveTab("profile")}
-                    >
-                      {t("ecommerce.affiliateWorkspace.openCreatorDetail")}
-                    </button>
-                  ) : null}
-                </div>
-                <div className="affiliate-relationship-work-side-meta">
-                  {handle ? <span>{handle}</span> : null}
-                  <span>
-                    {t("ecommerce.affiliateWorkspace.creatorDetail.followers")}:{" "}
-                    {formatCount(performance?.followerCount)}
-                  </span>
-                  {(authoritativeProfile?.market ?? performance?.market ?? management?.market) ? (
-                    <span className="affiliate-creator-market-pill">
-                      {authoritativeProfile?.market ?? performance?.market ?? management?.market}
+        <TkModalPanes
+          asideLabel={t("ecommerce.affiliateWorkspace.relationshipInformation")}
+          asideOpen={contextInspectorOpen}
+          asideTabs={
+            <TkTabs
+              items={[
+                {
+                  id: "overview",
+                  label: t("ecommerce.affiliateWorkspace.relationshipInspectorOverview"),
+                },
+                ...(access.canReadCreatorContacts
+                  ? [
+                      {
+                        id: "contacts",
+                        label: t("ecommerce.affiliateWorkspace.relationshipInspectorContacts"),
+                      },
+                    ]
+                  : []),
+                {
+                  id: "management",
+                  label: t("ecommerce.affiliateWorkspace.relationshipInspectorManagement"),
+                },
+              ]}
+              value={contextInspectorSection}
+              onChange={(value) =>
+                setContextInspectorSection(value as "overview" | "contacts" | "management")
+              }
+              label={t("ecommerce.affiliateWorkspace.relationshipInformation")}
+            />
+          }
+          aside={
+            <TkStack gap="sm">
+              {contextInspectorSection === "overview" ? (
+                <section className="affiliate-relationship-work-side-card affiliate-relationship-work-side-card-primary">
+                  <div className="affiliate-relationship-work-side-card-head">
+                    <span>{t("ecommerce.affiliateWorkspace.relationshipProfileSummary")}</span>
+                    <TkBadge>
+                      {t("ecommerce.affiliateWorkspace.creatorScope.globalInformation")}
+                    </TkBadge>
+                    {profile ? (
+                      <button
+                        className="affiliate-inline-link-button"
+                        type="button"
+                        onClick={() => setActiveTab("profile")}
+                      >
+                        {t("ecommerce.affiliateWorkspace.openCreatorDetail")}
+                      </button>
+                    ) : null}
+                  </div>
+                  <div className="affiliate-relationship-work-side-meta">
+                    {handle ? <span>{handle}</span> : null}
+                    <span>
+                      {t("ecommerce.affiliateWorkspace.creatorDetail.followers")}:{" "}
+                      {formatCount(performance?.followerCount)}
                     </span>
-                  ) : null}
-                </div>
-                {marketplaceBio ? (
-                  <p className="affiliate-relationship-creator-bio">{marketplaceBio}</p>
-                ) : null}
-              </section>
-            ) : null}
-            {contextInspectorSection === "overview" ? (
-              <CreatorPerformanceSnapshotCard source={relationship} scopeShopId={scopeShopId} />
-            ) : null}
-            {contextInspectorSection !== "overview" ? <CreatorGlobalInformation /> : null}
-            {contextInspectorOpen && contextInspectorSection === "contacts" && relationshipId ? (
-              <CreatorContactPanel relationshipId={relationshipId} canEdit={canEditCreatorConfiguration} />
-            ) : null}
-            {managementVisible ? (
-              <section className="affiliate-relationship-work-side-card affiliate-relationship-owner-card">
-                <div className="affiliate-relationship-work-side-card-head">
-                  <span>{t("ecommerce.affiliateWorkspace.relationshipOwner")}</span>
-                  <strong>{effectiveAiLabel}</strong>
-                </div>
-                {businessDeveloperOnly || staffAccess ? (
-                  <div className="affiliate-relationship-owner-value">
-                    <span>{t("ecommerce.affiliateWorkspace.relationshipOwnerLabel")}</span>
-                    <strong>
-                      {relationshipOwnerId
-                        ? (relationshipOwner?.displayName ?? staffOwnerName ?? "—")
-                        : t("ecommerce.affiliateTeam.aiTeam")}
-                    </strong>
+                    {(authoritativeProfile?.market ?? performance?.market ?? management?.market) ? (
+                      <span className="affiliate-creator-market-pill">
+                        {authoritativeProfile?.market ?? performance?.market ?? management?.market}
+                      </span>
+                    ) : null}
                   </div>
-                ) : (
-                  <label>
-                    <span>{t("ecommerce.affiliateWorkspace.relationshipOwnerLabel")}</span>
-                    <Select
-                      value={relationshipOwnerId}
-                      onChange={updateRelationshipOwner}
-                      options={ownerOptions}
-                      placeholder={t("ecommerce.affiliateTeam.aiTeam")}
-                      ariaLabel={t("ecommerce.affiliateWorkspace.relationshipOwnerLabel")}
-                      searchable
-                      searchPlaceholder={t(
-                        "ecommerce.affiliateWorkspace.businessDeveloperSearchPlaceholder",
-                      )}
-                      disabled={!relationshipId || ownershipBusy}
-                    />
-                    <small className="form-hint">
-                      {t("ecommerce.affiliateTeam.ownerShopScopeHint")}
-                    </small>
-                  </label>
-                )}
-                {businessDeveloperOnly && !relationshipOwnerId && relationshipId && !relationshipProtection ? (
-                  <AffiliateClaimCreatorButton
-                    creatorRelationshipId={relationshipId}
-                    onClaimed={async (businessDeveloperId) => {
-                      setRelationshipOwnerId(businessDeveloperId);
-                      await refetchRelationshipDetail();
-                    }}
-                  />
-                ) : null}
-                {canAllocateCreator && relationshipId ? (
-                  <AffiliateAllocationControl
-                    creatorRelationshipId={relationshipId}
-                    businessDeveloperId={relationshipOwnerId || null}
-                    onChanged={async () => {
-                      await refetchRelationshipDetail();
-                    }}
-                  />
-                ) : null}
-                {/* Release is allocation. Staff get it from the allocation control above, and only with
-                    ALLOCATE (ADR-113), so this standalone button is for supervisors and BDs. */}
-                {relationshipOwnerId &&
-                canEditCreatorConfiguration &&
-                !staffAccess &&
-                relationshipId ? (
-                  <AffiliateReleaseCreatorButton
-                    creatorRelationshipId={relationshipId}
-                    businessDeveloperId={relationshipOwnerId}
-                    onReleased={async () => {
-                      setRelationshipOwnerId("");
-                      await refetchRelationshipDetail();
-                    }}
-                  />
-                ) : null}
-                {/* Protection decides automatic assignment and stays admin-only for staff, whatever the flag says (ADR-113). */}
-                {!staffAccess ? (
-                <div className="affiliate-relationship-protection-control">
-                  <span>{t("ecommerce.affiliateWorkspace.relationshipAiParticipation")}</span>
-                  <strong>
-                    {relationshipProtection
-                      ? t("ecommerce.affiliateWorkspace.relationshipProtected")
-                      : t("ecommerce.affiliateWorkspace.relationshipAiEnabled")}
-                  </strong>
-                  <TkButton
-                    variant="secondary"
-                    size="sm"
-                    type="button"
-                    onClick={toggleRelationshipProtection}
-                    disabled={!canEditCreatorConfiguration || !relationshipId || ownershipBusy}
-                  >
-                    {relationshipProtection
-                      ? t("ecommerce.affiliateTeam.removeProtection", {
-                          defaultValue: "Remove protection",
-                        })
-                      : t("ecommerce.affiliateTeam.addProtectedCreator")}
-                  </TkButton>
-                  {relationshipProtection?.note ? (
-                    <small>{relationshipProtection.note}</small>
+                  {marketplaceBio ? (
+                    <p className="affiliate-relationship-creator-bio">{marketplaceBio}</p>
                   ) : null}
-                </div>
-                ) : null}
-                {relationshipOwner?.agentAssistanceMode ===
-                GQL.AffiliateAgentAssistanceMode.HumanOnly ? (
-                  <small>
-                    {t("ecommerce.affiliateWorkspace.relationshipHumanOnlyHint", {
-                      name: relationshipOwner.displayName,
-                    })}
-                  </small>
-                ) : null}
-              </section>
-            ) : null}
-            {managementVisible && relationshipId ? (
-              <section className="affiliate-relationship-work-side-card affiliate-relationship-seller-note-card">
-                <div className="affiliate-relationship-work-side-card-head">
-                  <span>{t("ecommerce.affiliateWorkspace.sellerNote")}</span>
-                  {!sellerNoteEditing && canEditCreatorConfiguration ? (
-                    <button
-                      className="affiliate-inline-link-button"
-                      type="button"
-                      onClick={() => setSellerNoteEditing(true)}
-                    >
-                      {relationship?.sellerNote ? t("common.edit") : t("common.add")}
-                    </button>
-                  ) : null}
-                </div>
-                {sellerNoteEditing ? (
-                  <div className="affiliate-relationship-seller-note-editor">
-                    <TkTextArea
-                      label={t("ecommerce.affiliateWorkspace.sellerNote")}
-                      hideLabel
-                      value={sellerNoteDraft}
-                      onChange={(event) => setSellerNoteDraft(event.target.value)}
-                      maxLength={5000}
-                      rows={6}
-                      placeholder={t("ecommerce.affiliateWorkspace.sellerNotePlaceholder")}
-                    />
-                    <div>
-                      <span>{sellerNoteDraft.length}/5000</span>
-                      <TkButton
-                        variant="secondary"
-                        size="sm"
-                        type="button"
-                        onClick={() => {
-                          setSellerNoteDraft(relationship?.sellerNote ?? "");
-                          setSellerNoteEditing(false);
-                        }}
-                      >
-                        {t("common.cancel")}
-                      </TkButton>
-                      <TkButton
-                        variant="primary"
-                        size="sm"
-                        type="button"
-                        disabled={updateSellerMetadataState.loading}
-                        onClick={() => void saveSellerMetadata("sellerNote", sellerNoteDraft)}
-                      >
-                        {t("common.save")}
-                      </TkButton>
+                </section>
+              ) : null}
+              {contextInspectorSection === "overview" ? (
+                <CreatorPerformanceSnapshotCard source={relationship} scopeShopId={scopeShopId} />
+              ) : null}
+              {contextInspectorSection !== "overview" ? <CreatorGlobalInformation /> : null}
+              {contextInspectorOpen && contextInspectorSection === "contacts" && relationshipId ? (
+                <CreatorContactPanel relationshipId={relationshipId} canEdit={canEditCreatorConfiguration} />
+              ) : null}
+              {managementVisible ? (
+                <section className="affiliate-relationship-work-side-card affiliate-relationship-owner-card">
+                  <div className="affiliate-relationship-work-side-card-head">
+                    <span>{t("ecommerce.affiliateWorkspace.relationshipOwner")}</span>
+                    <strong>{effectiveAiLabel}</strong>
+                  </div>
+                  {businessDeveloperOnly || staffAccess ? (
+                    <div className="affiliate-relationship-owner-value">
+                      <span>{t("ecommerce.affiliateWorkspace.relationshipOwnerLabel")}</span>
+                      <strong>
+                        {relationshipOwnerId
+                          ? (relationshipOwner?.displayName ?? staffOwnerName ?? "—")
+                          : t("ecommerce.affiliateTeam.aiTeam")}
+                      </strong>
                     </div>
-                  </div>
-                ) : relationship?.sellerNote ? (
-                  <p className="affiliate-relationship-seller-note-text">
-                    {relationship.sellerNote}
-                  </p>
-                ) : (
-                  <p className="affiliate-relationship-seller-note-empty">
-                    {t("ecommerce.affiliateWorkspace.sellerNoteEmpty")}
-                  </p>
-                )}
-              </section>
-            ) : null}
-            {managementVisible && relationshipId && canEditCreatorConfiguration ? (
-              <AffiliateCreatorManualTagEditor
-                relationshipId={relationshipId}
-                manualTags={relationship?.manualTags ?? []}
-                systemTags={relationship?.systemTags ?? []}
-                lastChange={lastManualTagChange}
-                lastSystemTagChange={lastSystemTagChange}
-                canEditTagDefinitions={!businessDeveloperOnly && !staffAccess}
-                onChanged={() => {
-                  void refetchRelationshipDetail();
-                  if (timelineVisible) void refetchRelationshipTimeline();
-                  if (globalManagementTimelineVisible) void refetchGlobalManagementTimeline();
-                }}
-              />
-            ) : null}
-            {contextInspectorSection === "overview" ? (
-              <section className="affiliate-relationship-work-side-card">
-                <div className="affiliate-relationship-work-side-card-head">
-                  <span>{t("ecommerce.affiliateWorkspace.relationshipCurrentDecision")}</span>
-                  <RelationshipStatusBadge
-                    display={relationshipStatusDisplay}
-                    tone={relationshipTone}
-                    compact
-                  />
-                </div>
-                {relationshipProtection ? (
-                  <div className="affiliate-relationship-protection-banner">
-                    {t("ecommerce.affiliateWorkspace.protectionDispatchBlocked", {
-                      defaultValue:
-                        "This Creator is protected. The work remains visible for staff, but AI dispatch is blocked.",
-                    })}
-                  </div>
-                ) : null}
-                <TkKeyValueList
-                  columns="single"
-                  labelWidth="sm"
-                  items={[
-                    {
-                      id: "pendingProposals",
-                      label: t("ecommerce.affiliateWorkspace.relationshipWorkPendingProposals"),
-                      value: factValue(scopedPendingProposalCount ?? visiblePendingProposals.length),
-                    },
-                    {
-                      id: "samples",
-                      label: t("ecommerce.affiliateWorkspace.relationshipPanelSamples"),
-                      value: factValue(scopedSampleCount ?? "—"),
-                    },
-                    {
-                      id: "collaborations",
-                      label: t(
-                        "ecommerce.affiliateWorkspace.relationshipPanelPlatformCollaborations",
-                        {
-                          defaultValue: "Active platform collaborations",
-                        },
-                      ),
-                      value: factValue(scopedCollaborationCount ?? "—"),
-                    },
-                    {
-                      id: "blocked",
-                      label: `${t("ecommerce.affiliateWorkspace.creatorBlocked")} · ${t("ecommerce.affiliateWorkspace.creatorScope.globalInformation")}`,
-                      value: blocked ? t("common.yes") : t("common.no"),
-                    },
-                    {
-                      id: "lastContactedAt",
-                      label: t("ecommerce.affiliateWorkspace.creatorLastContactedAt", {
-                        defaultValue: "Last contacted",
-                      }),
-                      value: scopedLastContactedAt ? formatProposalTime(scopedLastContactedAt) : "—",
-                    },
-                    {
-                      id: "lastBusinessActivityAt",
-                      label: t("ecommerce.affiliateWorkspace.creatorLastBusinessActivityAt", {
-                        defaultValue: "Last business activity",
-                      }),
-                      value: scopedLastBusinessActivityAt
-                        ? formatProposalTime(scopedLastBusinessActivityAt)
-                        : "—",
-                    },
-                  ]}
-                />
-              </section>
-            ) : null}
-            {contextInspectorSection === "overview" && shopActivitySummaries.length > 0 ? (
-              <section className="affiliate-relationship-work-side-card">
-                <div className="affiliate-relationship-work-side-card-head">
-                  <span>{t("ecommerce.affiliateWorkspace.relationshipShopStates")}</span>
-                </div>
-                <div className="affiliate-relationship-shop-state-list">
-                  {shopActivitySummaries.slice(0, 4).map((summary) => (
-                    <div className="affiliate-relationship-shop-state" key={summary.shopId}>
-                      <TkPrivate
-                        as="strong"
-                        sensitive={relationshipShopName(summary.shopId).sensitive}
-                      >
-                        {relationshipShopName(summary.shopId).text}
-                      </TkPrivate>
-                      <span className="affiliate-relationship-shop-tier">
-                        {t("ecommerce.affiliateWorkspace.sampleTierColumnLabel")}:{" "}
-                        {creatorSampleTierDisplay(
-                          t,
-                          rawShopStates.find((state) => state.shopId === summary.shopId)
-                            ?.sampleTier,
+                  ) : (
+                    <label>
+                      <span>{t("ecommerce.affiliateWorkspace.relationshipOwnerLabel")}</span>
+                      <Select
+                        value={relationshipOwnerId}
+                        onChange={updateRelationshipOwner}
+                        options={ownerOptions}
+                        placeholder={t("ecommerce.affiliateTeam.aiTeam")}
+                        ariaLabel={t("ecommerce.affiliateWorkspace.relationshipOwnerLabel")}
+                        searchable
+                        searchPlaceholder={t(
+                          "ecommerce.affiliateWorkspace.businessDeveloperSearchPlaceholder",
                         )}
-                      </span>
-                      <span>
-                        {t("ecommerce.affiliateWorkspace.creatorLastContactedAt", {
-                          defaultValue: "Last contacted",
-                        })}
-                        :{" "}
-                        {summary.lastContactedAt
-                          ? formatProposalTime(summary.lastContactedAt)
-                          : t("ecommerce.affiliateWorkspace.noRecentContact")}
-                      </span>
-                      <span>
-                        {t("ecommerce.affiliateWorkspace.creatorLastBusinessActivityAt", {
-                          defaultValue: "Last business activity",
-                        })}
-                        :{" "}
-                        {summary.lastBusinessActivityAt
-                          ? formatProposalTime(summary.lastBusinessActivityAt)
-                          : t("ecommerce.affiliateWorkspace.creatorScope.noRecentActivity")}
-                      </span>
-                      <span>
-                        {t("ecommerce.affiliateWorkspace.creatorScope.shopCounts", {
-                          agenda: summary.agendaItemCount,
-                          samples: summary.sampleApplicationCount,
-                          collaborations: summary.platformCollaborationCount,
-                          proposals: summary.pendingProposalCount,
-                        })}
-                      </span>
+                        disabled={!relationshipId || ownershipBusy}
+                      />
+                      <small className="form-hint">
+                        {t("ecommerce.affiliateTeam.ownerShopScopeHint")}
+                      </small>
+                    </label>
+                  )}
+                  {businessDeveloperOnly && !relationshipOwnerId && relationshipId && !relationshipProtection ? (
+                    <AffiliateClaimCreatorButton
+                      creatorRelationshipId={relationshipId}
+                      onClaimed={async (businessDeveloperId) => {
+                        setRelationshipOwnerId(businessDeveloperId);
+                        await refetchRelationshipDetail();
+                      }}
+                    />
+                  ) : null}
+                  {canAllocateCreator && relationshipId ? (
+                    <AffiliateAllocationControl
+                      creatorRelationshipId={relationshipId}
+                      businessDeveloperId={relationshipOwnerId || null}
+                      onChanged={async () => {
+                        await refetchRelationshipDetail();
+                      }}
+                    />
+                  ) : null}
+                  {/* Release is allocation. Staff get it from the allocation control above, and only with
+                      ALLOCATE (ADR-113), so this standalone button is for supervisors and BDs. */}
+                  {relationshipOwnerId &&
+                  canEditCreatorConfiguration &&
+                  !staffAccess &&
+                  relationshipId ? (
+                    <AffiliateReleaseCreatorButton
+                      creatorRelationshipId={relationshipId}
+                      businessDeveloperId={relationshipOwnerId}
+                      onReleased={async () => {
+                        setRelationshipOwnerId("");
+                        await refetchRelationshipDetail();
+                      }}
+                    />
+                  ) : null}
+                  {/* Protection decides automatic assignment and stays admin-only for staff, whatever the flag says (ADR-113). */}
+                  {!staffAccess ? (
+                  <div className="affiliate-relationship-protection-control">
+                    <span>{t("ecommerce.affiliateWorkspace.relationshipAiParticipation")}</span>
+                    <strong>
+                      {relationshipProtection
+                        ? t("ecommerce.affiliateWorkspace.relationshipProtected")
+                        : t("ecommerce.affiliateWorkspace.relationshipAiEnabled")}
+                    </strong>
+                    <TkButton
+                      variant="secondary"
+                      size="sm"
+                      type="button"
+                      onClick={toggleRelationshipProtection}
+                      disabled={!canEditCreatorConfiguration || !relationshipId || ownershipBusy}
+                    >
+                      {relationshipProtection
+                        ? t("ecommerce.affiliateTeam.removeProtection", {
+                            defaultValue: "Remove protection",
+                          })
+                        : t("ecommerce.affiliateTeam.addProtectedCreator")}
+                    </TkButton>
+                    {relationshipProtection?.note ? (
+                      <small>{relationshipProtection.note}</small>
+                    ) : null}
+                  </div>
+                  ) : null}
+                  {relationshipOwner?.agentAssistanceMode ===
+                  GQL.AffiliateAgentAssistanceMode.HumanOnly ? (
+                    <small>
+                      {t("ecommerce.affiliateWorkspace.relationshipHumanOnlyHint", {
+                        name: relationshipOwner.displayName,
+                      })}
+                    </small>
+                  ) : null}
+                </section>
+              ) : null}
+              {managementVisible && relationshipId ? (
+                <section className="affiliate-relationship-work-side-card affiliate-relationship-seller-note-card">
+                  <div className="affiliate-relationship-work-side-card-head">
+                    <span>{t("ecommerce.affiliateWorkspace.sellerNote")}</span>
+                    {!sellerNoteEditing && canEditCreatorConfiguration ? (
+                      <button
+                        className="affiliate-inline-link-button"
+                        type="button"
+                        onClick={() => setSellerNoteEditing(true)}
+                      >
+                        {relationship?.sellerNote ? t("common.edit") : t("common.add")}
+                      </button>
+                    ) : null}
+                  </div>
+                  {sellerNoteEditing ? (
+                    <div className="affiliate-relationship-seller-note-editor">
+                      <TkTextArea
+                        label={t("ecommerce.affiliateWorkspace.sellerNote")}
+                        hideLabel
+                        value={sellerNoteDraft}
+                        onChange={(event) => setSellerNoteDraft(event.target.value)}
+                        maxLength={5000}
+                        rows={6}
+                        placeholder={t("ecommerce.affiliateWorkspace.sellerNotePlaceholder")}
+                      />
+                      <div>
+                        <span>{sellerNoteDraft.length}/5000</span>
+                        <TkButton
+                          variant="secondary"
+                          size="sm"
+                          type="button"
+                          onClick={() => {
+                            setSellerNoteDraft(relationship?.sellerNote ?? "");
+                            setSellerNoteEditing(false);
+                          }}
+                        >
+                          {t("common.cancel")}
+                        </TkButton>
+                        <TkButton
+                          variant="primary"
+                          size="sm"
+                          type="button"
+                          disabled={updateSellerMetadataState.loading}
+                          onClick={() => void saveSellerMetadata("sellerNote", sellerNoteDraft)}
+                        >
+                          {t("common.save")}
+                        </TkButton>
+                      </div>
                     </div>
-                  ))}
-                  {shopActivitySummaries.length > 4 ? (
-                    <div className="affiliate-relationship-shop-state affiliate-relationship-shop-state-more">
-                      {t("ecommerce.affiliateWorkspace.relationshipMoreShopStates", {
-                        count: shopActivitySummaries.length - 4,
+                  ) : relationship?.sellerNote ? (
+                    <p className="affiliate-relationship-seller-note-text">
+                      {relationship.sellerNote}
+                    </p>
+                  ) : (
+                    <p className="affiliate-relationship-seller-note-empty">
+                      {t("ecommerce.affiliateWorkspace.sellerNoteEmpty")}
+                    </p>
+                  )}
+                </section>
+              ) : null}
+              {managementVisible && relationshipId && canEditCreatorConfiguration ? (
+                <AffiliateCreatorManualTagEditor
+                  relationshipId={relationshipId}
+                  manualTags={relationship?.manualTags ?? []}
+                  systemTags={relationship?.systemTags ?? []}
+                  lastChange={lastManualTagChange}
+                  lastSystemTagChange={lastSystemTagChange}
+                  canEditTagDefinitions={!businessDeveloperOnly && !staffAccess}
+                  onChanged={() => {
+                    void refetchRelationshipDetail();
+                    if (timelineVisible) void refetchRelationshipTimeline();
+                    if (globalManagementTimelineVisible) void refetchGlobalManagementTimeline();
+                  }}
+                />
+              ) : null}
+              {contextInspectorSection === "overview" ? (
+                <section className="affiliate-relationship-work-side-card">
+                  <div className="affiliate-relationship-work-side-card-head">
+                    <span>{t("ecommerce.affiliateWorkspace.relationshipCurrentDecision")}</span>
+                    <RelationshipStatusBadge
+                      display={relationshipStatusDisplay}
+                      tone={relationshipTone}
+                      compact
+                    />
+                  </div>
+                  {relationshipProtection ? (
+                    <div className="affiliate-relationship-protection-banner">
+                      {t("ecommerce.affiliateWorkspace.protectionDispatchBlocked", {
+                        defaultValue:
+                          "This Creator is protected. The work remains visible for staff, but AI dispatch is blocked.",
                       })}
                     </div>
                   ) : null}
-                </div>
-              </section>
-            ) : null}
-          </AffiliateContextInspector>
-          <section className="affiliate-collaboration-work-pane">
+                  <TkKeyValueList
+                    columns="single"
+                    labelWidth="sm"
+                    items={[
+                      {
+                        id: "pendingProposals",
+                        label: t("ecommerce.affiliateWorkspace.relationshipWorkPendingProposals"),
+                        value: factValue(scopedPendingProposalCount ?? visiblePendingProposals.length),
+                      },
+                      {
+                        id: "samples",
+                        label: t("ecommerce.affiliateWorkspace.relationshipPanelSamples"),
+                        value: factValue(scopedSampleCount ?? "—"),
+                      },
+                      {
+                        id: "collaborations",
+                        label: t(
+                          "ecommerce.affiliateWorkspace.relationshipPanelPlatformCollaborations",
+                          {
+                            defaultValue: "Active platform collaborations",
+                          },
+                        ),
+                        value: factValue(scopedCollaborationCount ?? "—"),
+                      },
+                      {
+                        id: "blocked",
+                        label: `${t("ecommerce.affiliateWorkspace.creatorBlocked")} · ${t("ecommerce.affiliateWorkspace.creatorScope.globalInformation")}`,
+                        value: blocked ? t("common.yes") : t("common.no"),
+                      },
+                      {
+                        id: "lastContactedAt",
+                        label: t("ecommerce.affiliateWorkspace.creatorLastContactedAt", {
+                          defaultValue: "Last contacted",
+                        }),
+                        value: scopedLastContactedAt ? formatProposalTime(scopedLastContactedAt) : "—",
+                      },
+                      {
+                        id: "lastBusinessActivityAt",
+                        label: t("ecommerce.affiliateWorkspace.creatorLastBusinessActivityAt", {
+                          defaultValue: "Last business activity",
+                        }),
+                        value: scopedLastBusinessActivityAt
+                          ? formatProposalTime(scopedLastBusinessActivityAt)
+                          : "—",
+                      },
+                    ]}
+                  />
+                </section>
+              ) : null}
+              {contextInspectorSection === "overview" && shopActivitySummaries.length > 0 ? (
+                <section className="affiliate-relationship-work-side-card">
+                  <div className="affiliate-relationship-work-side-card-head">
+                    <span>{t("ecommerce.affiliateWorkspace.relationshipShopStates")}</span>
+                  </div>
+                  <div className="affiliate-relationship-shop-state-list">
+                    {shopActivitySummaries.slice(0, 4).map((summary) => (
+                      <div className="affiliate-relationship-shop-state" key={summary.shopId}>
+                        <TkPrivate
+                          as="strong"
+                          sensitive={relationshipShopName(summary.shopId).sensitive}
+                        >
+                          {relationshipShopName(summary.shopId).text}
+                        </TkPrivate>
+                        <span className="affiliate-relationship-shop-tier">
+                          {t("ecommerce.affiliateWorkspace.sampleTierColumnLabel")}:{" "}
+                          {creatorSampleTierDisplay(
+                            t,
+                            rawShopStates.find((state) => state.shopId === summary.shopId)
+                              ?.sampleTier,
+                          )}
+                        </span>
+                        <span>
+                          {t("ecommerce.affiliateWorkspace.creatorLastContactedAt", {
+                            defaultValue: "Last contacted",
+                          })}
+                          :{" "}
+                          {summary.lastContactedAt
+                            ? formatProposalTime(summary.lastContactedAt)
+                            : t("ecommerce.affiliateWorkspace.noRecentContact")}
+                        </span>
+                        <span>
+                          {t("ecommerce.affiliateWorkspace.creatorLastBusinessActivityAt", {
+                            defaultValue: "Last business activity",
+                          })}
+                          :{" "}
+                          {summary.lastBusinessActivityAt
+                            ? formatProposalTime(summary.lastBusinessActivityAt)
+                            : t("ecommerce.affiliateWorkspace.creatorScope.noRecentActivity")}
+                        </span>
+                        <span>
+                          {t("ecommerce.affiliateWorkspace.creatorScope.shopCounts", {
+                            agenda: summary.agendaItemCount,
+                            samples: summary.sampleApplicationCount,
+                            collaborations: summary.platformCollaborationCount,
+                            proposals: summary.pendingProposalCount,
+                          })}
+                        </span>
+                      </div>
+                    ))}
+                    {shopActivitySummaries.length > 4 ? (
+                      <div className="affiliate-relationship-shop-state affiliate-relationship-shop-state-more">
+                        {t("ecommerce.affiliateWorkspace.relationshipMoreShopStates", {
+                          count: shopActivitySummaries.length - 4,
+                        })}
+                      </div>
+                    ) : null}
+                  </div>
+                </section>
+              ) : null}
+            </TkStack>
+          }
+          tabs={
             <TkTabs
               items={tabItems}
               value={activeTab}
@@ -12171,118 +12169,200 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
               }}
               label={t("ecommerce.affiliateWorkspace.relationshipInformation")}
             />
-            <div
-              className={`affiliate-collaboration-tab-panel${
-                activeTab === "conversation" ? " affiliate-conversation-tab-panel" : ""
-              }`}
-              ref={tabPanelRef}
-            >
-              <LoadedListBackToTop
-                enabled={
-                  (activeTab === "overview" && proposalQuery.pageCount > 1) ||
-                  (activeTab === "samples" && sampleQuery.pageCount > 1) ||
-                  (activeTab === "platform" && platformQuery.pageCount > 1)
-                }
-              />
-              {activeTab === "profile" ? (
-                <>
-                  <CreatorGlobalInformation profile />
-                  <CreatorProfilePanel
-                    profile={profile}
-                    performance={performance}
-                    payload={authoritativeProfile}
-                    loading={creatorProfileLoading}
-                    onRefresh={() => void refetchCreatorProfile()}
+          }
+          scrollRef={tabPanelRef}
+        >
+          <div className={activeTab === "conversation" ? "affiliate-conversation-tab-panel" : undefined}>
+            <LoadedListBackToTop
+              enabled={
+                (activeTab === "overview" && proposalQuery.pageCount > 1) ||
+                (activeTab === "samples" && sampleQuery.pageCount > 1) ||
+                (activeTab === "platform" && platformQuery.pageCount > 1)
+              }
+            />
+            {activeTab === "profile" ? (
+              <>
+                <CreatorGlobalInformation profile />
+                <CreatorProfilePanel
+                  profile={profile}
+                  performance={performance}
+                  payload={authoritativeProfile}
+                  loading={creatorProfileLoading}
+                  onRefresh={() => void refetchCreatorProfile()}
+                />
+              </>
+            ) : null}
+            {activeTab === "overview" ? (
+              <div className="affiliate-relationship-work-overview-panel">
+                {relationshipDetailLoading && !relationshipDetail ? (
+                  <AffiliateLoadingState />
+                ) : null}
+                {proposalQuery.error ? (
+                  <AffiliateQueryErrorState
+                    error={proposalQuery.error}
+                    onRetry={() => void proposalQuery.refetch()}
                   />
-                </>
-              ) : null}
-              {activeTab === "overview" ? (
-                <div className="affiliate-relationship-work-overview-panel">
-                  {relationshipDetailLoading && !relationshipDetail ? (
-                    <AffiliateLoadingState />
-                  ) : null}
-                  {proposalQuery.error ? (
-                    <AffiliateQueryErrorState
-                      error={proposalQuery.error}
-                      onRetry={() => void proposalQuery.refetch()}
-                    />
-                  ) : null}
-                  {relationshipAgenda.length === 0 && visiblePendingProposals.length === 0 ? (
-                    <section className="affiliate-relationship-work-current-work">
-                      <div className="affiliate-relationship-work-current-work-main">
-                        <span>{t("ecommerce.affiliateWorkspace.relationshipCurrentDecision")}</span>
-                        <h3>{currentTitle}</h3>
-                        <p>{currentSummary}</p>
+                ) : null}
+                {relationshipAgenda.length === 0 && visiblePendingProposals.length === 0 ? (
+                  <section className="affiliate-relationship-work-current-work">
+                    <div className="affiliate-relationship-work-current-work-main">
+                      <span>{t("ecommerce.affiliateWorkspace.relationshipCurrentDecision")}</span>
+                      <h3>{currentTitle}</h3>
+                      <p>{currentSummary}</p>
+                    </div>
+                    <div className="affiliate-relationship-work-current-work-status">
+                      <RelationshipStatusBadge
+                        display={relationshipStatusDisplay}
+                        tone={relationshipTone}
+                      />
+                    </div>
+                    <div className="affiliate-relationship-work-current-work-actions">
+                      <div>
+                        <span>{t("ecommerce.affiliateWorkspace.relationshipPanelSamples")}</span>
+                        <strong>{scopedSampleCount ?? "—"}</strong>
+                        <small>
+                          {scopeShopId
+                            ? t("ecommerce.affiliateWorkspace.creatorScope.selectedShop")
+                            : t("ecommerce.affiliateWorkspace.relationshipAcrossShops")}
+                        </small>
                       </div>
-                      <div className="affiliate-relationship-work-current-work-status">
-                        <RelationshipStatusBadge
-                          display={relationshipStatusDisplay}
-                          tone={relationshipTone}
-                        />
+                      <div>
+                        <span>
+                          {t("ecommerce.affiliateWorkspace.relationshipPanelCommunication")}
+                        </span>
+                        <strong>{conversationMessages.length}</strong>
+                        <small>
+                          {t("ecommerce.affiliateWorkspace.relationshipCommunicationHint")}
+                        </small>
                       </div>
-                      <div className="affiliate-relationship-work-current-work-actions">
-                        <div>
-                          <span>{t("ecommerce.affiliateWorkspace.relationshipPanelSamples")}</span>
-                          <strong>{scopedSampleCount ?? "—"}</strong>
-                          <small>
-                            {scopeShopId
-                              ? t("ecommerce.affiliateWorkspace.creatorScope.selectedShop")
-                              : t("ecommerce.affiliateWorkspace.relationshipAcrossShops")}
-                          </small>
-                        </div>
-                        <div>
-                          <span>
-                            {t("ecommerce.affiliateWorkspace.relationshipPanelCommunication")}
-                          </span>
-                          <strong>{conversationMessages.length}</strong>
-                          <small>
-                            {t("ecommerce.affiliateWorkspace.relationshipCommunicationHint")}
-                          </small>
-                        </div>
-                      </div>
-                    </section>
-                  ) : null}
-                  {relationshipAgenda.length > 0 && visiblePendingProposals.length === 0 ? (
-                    <section className="affiliate-relationship-work-overview-section">
-                      <h3>{t("ecommerce.affiliateWorkspace.relationshipPanelCurrentWork")}</h3>
-                      <div className="affiliate-relationship-work-overview-proposal-list">
-                        {relationshipAgenda.map((agenda) => {
-                          const sampleApplication = agenda.sampleApplicationRecordId
-                            ? relationshipSampleApplications.find(
-                                (sample) => sample.id === agenda.sampleApplicationRecordId,
+                    </div>
+                  </section>
+                ) : null}
+                {relationshipAgenda.length > 0 && visiblePendingProposals.length === 0 ? (
+                  <section className="affiliate-relationship-work-overview-section">
+                    <h3>{t("ecommerce.affiliateWorkspace.relationshipPanelCurrentWork")}</h3>
+                    <div className="affiliate-relationship-work-overview-proposal-list">
+                      {relationshipAgenda.map((agenda) => {
+                        const sampleApplication = agenda.sampleApplicationRecordId
+                          ? relationshipSampleApplications.find(
+                              (sample) => sample.id === agenda.sampleApplicationRecordId,
+                            )
+                          : null;
+                        return (
+                          <RelationshipAgendaCard
+                            key={agenda.key}
+                            agenda={agenda}
+                            creatorRelationshipId={relationshipId ?? ""}
+                            sampleApplication={sampleApplication}
+                            productSummary={productSummaryFor(
+                              agenda.shopId ?? sampleApplication?.shopId ?? "",
+                              agenda.productId ?? sampleApplication?.productId,
+                            )}
+                            shopLabel={
+                              agenda.shopId
+                                ? relationshipShopName(agenda.shopId)
+                                : {
+                                    text: t(
+                                      "ecommerce.affiliateWorkspace.relationshipAcrossShops",
+                                    ),
+                                    sensitive: false,
+                                  }
+                            }
+                          />
+                        );
+                      })}
+                    </div>
+                  </section>
+                ) : null}
+                {visiblePendingProposals.length > 0 ? (
+                  <section className="affiliate-relationship-work-overview-section">
+                    <h3>{t("ecommerce.affiliateWorkspace.relationshipWorkPendingProposals")}</h3>
+                    <div className="affiliate-relationship-work-overview-proposal-list">
+                      {visiblePendingProposals.map((proposal) =>
+                        creatorProposalRequiresGlobalView(proposal, scopeShopId) ? (
+                          <TkAlert
+                            key={proposal.id}
+                            title={t(
+                              "ecommerce.affiliateWorkspace.creatorScope.crossShopProposal",
+                            )}
+                            actions={
+                              <TkButton variant="secondary" onClick={() => changeScope("")}>
+                                {t("ecommerce.affiliateWorkspace.creatorScope.backToGlobal")}
+                              </TkButton>
+                            }
+                          >
+                            {t("ecommerce.affiliateWorkspace.creatorScope.crossShopProposalHint")}
+                          </TkAlert>
+                        ) : (
+                          <AgentWorkBundleCard
+                            key={proposal.id}
+                            proposal={proposal}
+                            shopLabel={{
+                              ...(scopeShopId
+                                ? relationshipShopName(scopeShopId)
+                                : {
+                                    text: t(
+                                      "ecommerce.affiliateWorkspace.relationshipAcrossShops",
+                                    ),
+                                    sensitive: false,
+                                  }),
+                            }}
+                            shopLabelForId={relationshipShopName}
+                            decidingProposal={decidingProposalId === proposal.id}
+                            variant="embedded"
+                            allowDecisionActions={canPerformDailyOperations}
+                            affiliateWorkspace={affiliateWorkspace}
+                            onApprove={(item) =>
+                              decideRelationshipProposal(item, GQL.ActionProposalStatus.Approved)
+                            }
+                            onReject={(item, override) =>
+                              decideRelationshipProposal(
+                                item,
+                                GQL.ActionProposalStatus.Rejected,
+                                undefined,
+                                override,
                               )
-                            : null;
-                          return (
-                            <RelationshipAgendaCard
-                              key={agenda.key}
-                              agenda={agenda}
-                              creatorRelationshipId={relationshipId ?? ""}
-                              sampleApplication={sampleApplication}
-                              productSummary={productSummaryFor(
-                                agenda.shopId ?? sampleApplication?.shopId ?? "",
-                                agenda.productId ?? sampleApplication?.productId,
-                              )}
-                              shopLabel={
-                                agenda.shopId
-                                  ? relationshipShopName(agenda.shopId)
-                                  : {
-                                      text: t(
-                                        "ecommerce.affiliateWorkspace.relationshipAcrossShops",
-                                      ),
-                                      sensitive: false,
-                                    }
-                              }
-                            />
-                          );
-                        })}
-                      </div>
-                    </section>
-                  ) : null}
-                  {visiblePendingProposals.length > 0 ? (
-                    <section className="affiliate-relationship-work-overview-section">
-                      <h3>{t("ecommerce.affiliateWorkspace.relationshipWorkPendingProposals")}</h3>
+                            }
+                            onRequestRevision={(item, revisionNote) =>
+                              decideRelationshipProposal(
+                                item,
+                                GQL.ActionProposalStatus.RevisionRequested,
+                                revisionNote,
+                              )
+                            }
+                            onIgnore={(item) =>
+                              decideRelationshipProposal(item, GQL.ActionProposalStatus.Ignored)
+                            }
+                          />
+                        ),
+                      )}
+                    </div>
+                  </section>
+                ) : null}
+                {historicalProposals.length > 0 ? (
+                  <section className="affiliate-relationship-work-overview-section affiliate-relationship-proposal-history-section">
+                    <button
+                      className="affiliate-relationship-proposal-history-toggle"
+                      type="button"
+                      aria-expanded={proposalHistoryOpen}
+                      onClick={() => setProposalHistoryOpen((open) => !open)}
+                    >
+                      <span>
+                        <strong>
+                          {t("ecommerce.affiliateWorkspace.relationshipProposalHistory")}
+                        </strong>
+                        <small>{historicalProposals.length}</small>
+                      </span>
+                      <span
+                        className="affiliate-relationship-proposal-history-chevron"
+                        aria-hidden="true"
+                      >
+                        ⌄
+                      </span>
+                    </button>
+                    {proposalHistoryOpen ? (
                       <div className="affiliate-relationship-work-overview-proposal-list">
-                        {visiblePendingProposals.map((proposal) =>
+                        {historicalProposals.map((proposal) =>
                           creatorProposalRequiresGlobalView(proposal, scopeShopId) ? (
                             <TkAlert
                               key={proposal.id}
@@ -12295,559 +12375,477 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                                 </TkButton>
                               }
                             >
-                              {t("ecommerce.affiliateWorkspace.creatorScope.crossShopProposalHint")}
+                              {t(
+                                "ecommerce.affiliateWorkspace.creatorScope.crossShopProposalHint",
+                              )}
                             </TkAlert>
                           ) : (
                             <AgentWorkBundleCard
                               key={proposal.id}
                               proposal={proposal}
-                              shopLabel={{
-                                ...(scopeShopId
-                                  ? relationshipShopName(scopeShopId)
-                                  : {
-                                      text: t(
-                                        "ecommerce.affiliateWorkspace.relationshipAcrossShops",
-                                      ),
-                                      sensitive: false,
-                                    }),
-                              }}
+                              // FROZEN-LEGACY-UNTIL-REMOVAL (focusShopId):
+                              // single-shop label slot, same rule as the timeline.
+                              shopLabel={relationshipShopName(proposal.focusShopId)}
                               shopLabelForId={relationshipShopName}
-                              decidingProposal={decidingProposalId === proposal.id}
-                              variant="embedded"
-                              allowDecisionActions={canPerformDailyOperations}
-                              affiliateWorkspace={affiliateWorkspace}
-                              onApprove={(item) =>
-                                decideRelationshipProposal(item, GQL.ActionProposalStatus.Approved)
-                              }
-                              onReject={(item, override) =>
-                                decideRelationshipProposal(
-                                  item,
-                                  GQL.ActionProposalStatus.Rejected,
-                                  undefined,
-                                  override,
-                                )
-                              }
-                              onRequestRevision={(item, revisionNote) =>
-                                decideRelationshipProposal(
-                                  item,
-                                  GQL.ActionProposalStatus.RevisionRequested,
-                                  revisionNote,
-                                )
-                              }
-                              onIgnore={(item) =>
-                                decideRelationshipProposal(item, GQL.ActionProposalStatus.Ignored)
-                              }
+                              variant="compact"
                             />
                           ),
                         )}
                       </div>
-                    </section>
-                  ) : null}
-                  {historicalProposals.length > 0 ? (
-                    <section className="affiliate-relationship-work-overview-section affiliate-relationship-proposal-history-section">
-                      <button
-                        className="affiliate-relationship-proposal-history-toggle"
-                        type="button"
-                        aria-expanded={proposalHistoryOpen}
-                        onClick={() => setProposalHistoryOpen((open) => !open)}
-                      >
-                        <span>
+                    ) : null}
+                  </section>
+                ) : null}
+                {proposalPage?.hasMore ? (
+                  <TkButton
+                    variant="secondary"
+                    disabled={proposalQuery.loading}
+                    onClick={loadMoreProposals}
+                  >
+                    {proposalQuery.loading
+                      ? t("common.loading")
+                      : t("ecommerce.affiliateWorkspace.workbench.loadMore")}
+                  </TkButton>
+                ) : null}
+              </div>
+            ) : null}
+            {activeTab === "samples" ? (
+              <div className="affiliate-relationship-work-collaboration-detail-list affiliate-relationship-sample-list">
+                {sampleQuery.error ? (
+                  <AffiliateQueryErrorState
+                    error={sampleQuery.error}
+                    onRetry={() => void sampleQuery.refetch()}
+                  />
+                ) : null}
+                {sampleQuery.loading && relationshipSampleApplications.length === 0 ? (
+                  <AffiliateLoadingState />
+                ) : null}
+                {relationshipSampleApplications.map((sample) => {
+                  const canPlatformReview =
+                    canPerformDailyOperations && sample.sampleWorkStatus === GQL.SampleWorkStatus.RequestPendingReview;
+                  const commandBase = {
+                    sampleApplicationRecordId: sample.id,
+                    creatorRelationshipId: sample.creatorRelationshipId,
+                    projectionRevision: sample.projectionRevision,
+                    reviewDispositionRevision: sample.reviewDispositionRevision,
+                  };
+                  return (
+                    <TkPanel
+                      className="affiliate-workbench-sample-review-card"
+                      variant="framed"
+                      padding="sm"
+                      key={sample.id}
+                    >
+                      <SampleApplicationSummaryCard
+                        sampleApplication={sample}
+                        productSummary={productSummaryFor(sample.shopId, sample.productId)}
+                        shopId={sample.shopId}
+                        variant="compact"
+                      />
+                      {sample.merchantReviewNote ? (
+                        <div className="affiliate-workbench-review-note">
                           <strong>
-                            {t("ecommerce.affiliateWorkspace.relationshipProposalHistory")}
+                            {t("ecommerce.affiliateWorkspace.workbench.reviewNoteRecorded")}
                           </strong>
-                          <small>{historicalProposals.length}</small>
-                        </span>
-                        <span
-                          className="affiliate-relationship-proposal-history-chevron"
-                          aria-hidden="true"
-                        >
-                          ⌄
-                        </span>
-                      </button>
-                      {proposalHistoryOpen ? (
-                        <div className="affiliate-relationship-work-overview-proposal-list">
-                          {historicalProposals.map((proposal) =>
-                            creatorProposalRequiresGlobalView(proposal, scopeShopId) ? (
-                              <TkAlert
-                                key={proposal.id}
-                                title={t(
-                                  "ecommerce.affiliateWorkspace.creatorScope.crossShopProposal",
-                                )}
-                                actions={
-                                  <TkButton variant="secondary" onClick={() => changeScope("")}>
-                                    {t("ecommerce.affiliateWorkspace.creatorScope.backToGlobal")}
-                                  </TkButton>
-                                }
-                              >
-                                {t(
-                                  "ecommerce.affiliateWorkspace.creatorScope.crossShopProposalHint",
-                                )}
-                              </TkAlert>
-                            ) : (
-                              <AgentWorkBundleCard
-                                key={proposal.id}
-                                proposal={proposal}
-                                // FROZEN-LEGACY-UNTIL-REMOVAL (focusShopId):
-                                // single-shop label slot, same rule as the timeline.
-                                shopLabel={relationshipShopName(proposal.focusShopId)}
-                                shopLabelForId={relationshipShopName}
-                                variant="compact"
-                              />
-                            ),
-                          )}
+                          <TkPrivate as="p">{sample.merchantReviewNote}</TkPrivate>
                         </div>
                       ) : null}
-                    </section>
-                  ) : null}
-                  {proposalPage?.hasMore ? (
-                    <TkButton
-                      variant="secondary"
-                      disabled={proposalQuery.loading}
-                      onClick={loadMoreProposals}
-                    >
-                      {proposalQuery.loading
-                        ? t("common.loading")
-                        : t("ecommerce.affiliateWorkspace.workbench.loadMore")}
-                    </TkButton>
-                  ) : null}
-                </div>
-              ) : null}
-              {activeTab === "samples" ? (
-                <div className="affiliate-relationship-work-collaboration-detail-list affiliate-relationship-sample-list">
-                  {sampleQuery.error ? (
-                    <AffiliateQueryErrorState
-                      error={sampleQuery.error}
-                      onRetry={() => void sampleQuery.refetch()}
-                    />
-                  ) : null}
-                  {sampleQuery.loading && relationshipSampleApplications.length === 0 ? (
-                    <AffiliateLoadingState />
-                  ) : null}
-                  {relationshipSampleApplications.map((sample) => {
-                    const canPlatformReview =
-                      canPerformDailyOperations && sample.sampleWorkStatus === GQL.SampleWorkStatus.RequestPendingReview;
-                    const commandBase = {
-                      sampleApplicationRecordId: sample.id,
-                      creatorRelationshipId: sample.creatorRelationshipId,
-                      projectionRevision: sample.projectionRevision,
-                      reviewDispositionRevision: sample.reviewDispositionRevision,
-                    };
-                    return (
-                      <TkPanel
-                        className="affiliate-workbench-sample-review-card"
-                        variant="framed"
-                        padding="sm"
-                        key={sample.id}
-                      >
-                        <SampleApplicationSummaryCard
-                          sampleApplication={sample}
-                          productSummary={productSummaryFor(sample.shopId, sample.productId)}
-                          shopId={sample.shopId}
-                          variant="compact"
-                        />
-                        {sample.merchantReviewNote ? (
-                          <div className="affiliate-workbench-review-note">
-                            <strong>
-                              {t("ecommerce.affiliateWorkspace.workbench.reviewNoteRecorded")}
-                            </strong>
-                            <TkPrivate as="p">{sample.merchantReviewNote}</TkPrivate>
-                          </div>
-                        ) : null}
-                        {canPerformDailyOperations ? <div className="affiliate-workbench-sample-review-actions">
-                          {sample.reviewDisposition ===
-                          GQL.AffiliateSampleReviewDisposition.SoftRejected ? (
-                            canPlatformReview ? (
-                              <TkButton
-                                variant="secondary"
-                                onClick={() =>
-                                  setSampleReviewCommand({ ...commandBase, kind: "REOPEN" })
-                                }
-                              >
-                                {t("ecommerce.affiliateWorkspace.workbench.reopen")}
-                              </TkButton>
-                            ) : null
-                          ) : (
-                            <>
-                              <TkButton
-                                variant="primary"
-                                disabled={!canPlatformReview}
-                                onClick={() =>
-                                  setSampleReviewCommand({ ...commandBase, kind: "APPROVE" })
-                                }
-                              >
-                                {t("ecommerce.affiliateWorkspace.workbench.approveSample")}
-                              </TkButton>
-                              <TkButton
-                                variant="secondary"
-                                disabled={!canPlatformReview}
-                                onClick={() =>
-                                  setSampleReviewCommand({
-                                    ...commandBase,
-                                    kind: "PLATFORM_REJECT",
-                                  })
-                                }
-                              >
-                                {t("ecommerce.affiliateWorkspace.workbench.platformReject")}
-                              </TkButton>
-                              <AffiliateSampleIgnoreButton
-                                disabled={!canPlatformReview}
-                                onClick={() =>
-                                  setSampleReviewCommand({ ...commandBase, kind: "SOFT_REJECT" })
-                                }
-                              />
-                            </>
-                          )}
-                          {sample.sampleWorkStatus === GQL.SampleWorkStatus.PlatformStatusUnknown &&
-                          sample.reviewDisposition === GQL.AffiliateSampleReviewDisposition.Open ? (
-                            <span className="affiliate-workbench-sample-sync-warning">
-                              {t("ecommerce.affiliateWorkspace.workbench.sampleSyncUnknown")}
-                            </span>
-                          ) : null}
-                        </div> : null}
-                      </TkPanel>
-                    );
-                  })}
-                  {!sampleQuery.loading &&
-                  !sampleQuery.error &&
-                  relationshipSampleApplications.length === 0 ? (
-                    <div className="affiliate-proposal-empty">
-                      {t("ecommerce.affiliateWorkspace.sampleApplication.none")}
-                    </div>
-                  ) : null}
-                  {samplePage?.hasMore ? (
-                    <TkButton
-                      variant="secondary"
-                      disabled={sampleQuery.loading}
-                      onClick={loadMoreSamples}
-                    >
-                      {sampleQuery.loading
-                        ? t("common.loading")
-                        : t("ecommerce.affiliateWorkspace.workbench.loadMore")}
-                    </TkButton>
-                  ) : null}
-                </div>
-              ) : null}
-              {activeTab === "platform" ? (
-                <div className="affiliate-relationship-work-collaboration-detail-list affiliate-relationship-platform-list">
-                  {platformQuery.error ? (
-                    <AffiliateQueryErrorState
-                      error={platformQuery.error}
-                      onRetry={() => void platformQuery.refetch()}
-                    />
-                  ) : null}
-                  {platformQuery.loading && platformCollaborations.length === 0 ? (
-                    <AffiliateLoadingState />
-                  ) : null}
-                  {platformCollaborations.map((entry) => (
-                    <RelationshipPlatformCollaborationCard
-                      key={entry.collaboration.id}
-                      item={entry}
-                      shopLabel={relationshipShopName(entry.collaboration.shopId)}
-                      productSummaries={(entry.collaboration.productIds ?? [])
-                        .map((productId) =>
-                          productSummaryFor(entry.collaboration.shopId, productId),
-                        )
-                        .filter((product): product is GQL.EcomProductSummary => Boolean(product))}
-                    />
-                  ))}
-                  {!platformQuery.loading &&
-                  !platformQuery.error &&
-                  platformCollaborations.length === 0 ? (
-                    <div className="affiliate-proposal-empty">
-                      {t("ecommerce.affiliateWorkspace.relationshipWorkNoCollaborations")}
-                    </div>
-                  ) : null}
-                  {platformPage?.hasMore ? (
-                    <TkButton
-                      variant="secondary"
-                      disabled={platformQuery.loading}
-                      onClick={loadMorePlatformCollaborations}
-                    >
-                      {platformQuery.loading
-                        ? t("common.loading")
-                        : t("ecommerce.affiliateWorkspace.workbench.loadMore")}
-                    </TkButton>
-                  ) : null}
-                </div>
-              ) : null}
-              {activeTab === "conversation" ? (
-                <div className="affiliate-conversation-tab">
-                  <div className="affiliate-conversation-preview" ref={conversationViewportRef}
-                    onScroll={(event) => {
-                      const viewport = event.currentTarget;
-                      if (viewport.scrollTop <= 48 && viewport.scrollHeight > viewport.clientHeight)
-                        void loadOlderConversationMessages();
-                    }}>
-                    {scopeShopId ? (
-                      <p className="affiliate-creator-scope-note">
-                        {t("ecommerce.affiliateWorkspace.creatorScope.sharedMessagesHint")}
-                      </p>
-                    ) : null}
-                    {canLoadOlderConversation ? (
-                      <TkButton
-                        variant="secondary"
-                        className="affiliate-conversation-load-more"
-                        disabled={conversationLoading}
-                        onClick={() => void loadOlderConversationMessages()}
-                      >
-                        {conversationLoading
-                          ? t("common.loading")
-                          : t("ecommerce.affiliateWorkspace.conversation.loadOlder")}
-                      </TkButton>
-                    ) : null}
-                    {conversationError ? (
-                      <AffiliateQueryErrorState
-                        error={conversationError}
-                        onRetry={() => void refetchConversationMessages()}
-                      />
-                    ) : null}
-                    {conversationError ? null : conversationLoading &&
-                      conversationMessages.length === 0 ? (
-                      <div className="affiliate-proposal-empty">{t("common.loading")}</div>
-                    ) : conversationMessages.length === 0 ? (
-                      <div className="affiliate-proposal-empty">
-                        {t(
-                          canLoadOlderConversation
-                            ? "ecommerce.affiliateWorkspace.creatorScope.noLoadedMessages"
-                            : "ecommerce.affiliateWorkspace.conversation.noMessages",
-                        )}
-                      </div>
-                    ) : (
-                      <>
-                        {conversationMessages.map((message) => (
-                          <AffiliateCreatorMessageRow
-                            key={affiliateCreatorMessageKey(message)}
-                            message={message}
-                            creatorRelationshipId={relationshipId!}
-                            onRefresh={refetchConversationMessages}
-                          />
-                        ))}
-                      </>
-                    )}
-                  </div>
-                  {canPerformDailyOperations ? <div className="affiliate-message-composer">
-                    <MessageTranslationPreview controller={translation} />
-                    <div className="affiliate-message-composer-head">
-                      <div>
-                        <strong>{t("ecommerce.affiliateWorkspace.messageComposerTitle")}</strong>
-                        <span>{t("ecommerce.affiliateWorkspace.messageComposerPartsHint")}</span>
-                      </div>
-                    </div>
-                    <div className="affiliate-message-composer-route">
-                      <Select value={effectiveComposerChannel} className="affiliate-message-composer-channel"
-                        disabled={translation.locked || sendingMessage || sendingInvitation || uploadingAttachments}
-                        onChange={value => { setComposerChannel(value as GQL.AffiliateMessageChannel); setComposerContactId(""); setComposerSubject(""); }}
-                        options={[
-                          { value: GQL.AffiliateMessageChannel.PlatformChat, label: t("ecommerce.affiliateWorkspace.messageChannels.PLATFORM_CHAT") },
-                          { value: GQL.AffiliateMessageChannel.Whatsapp, label: "WhatsApp" },
-                          { value: GQL.AffiliateMessageChannel.Email, label: t("ecommerce.affiliateWorkspace.messageChannels.EMAIL") },
-                        ]} ariaLabel={t("ecommerce.affiliateWorkspace.campaignReply.channel")} />
-                      {composerUsesShop ? <>
-                        <Select value={composerShopId} onChange={setComposerShopId} className="affiliate-message-composer-identity"
-                          disabled={translation.locked || sendingMessage || sendingInvitation || Boolean(scopeShopId)}
-                          ariaLabel={t("ecommerce.affiliateWorkspace.selectMessageShop")}
-                          options={(scopeShopId ? [scopeShopId] : includedShopIds).map(shopId => {
-                            const label = relationshipShopName(shopId);
-                            return { value: shopId, label: label.text, sensitive: label.sensitive,
-                              searchTerms: shopSelectSearchTerms(entityStore.shops.find(candidate => candidate.id === shopId), shopId) };
-                          })} placeholder={t("ecommerce.affiliateWorkspace.selectMessageShop")} searchable searchPlaceholder={t("common.searchShops")} />
-                        {relationshipId && composerShopId ? <AffiliateCampaignInvitationComposer
-                          key={`${relationshipId}:${composerShopId}`} shopId={composerShopId} creatorRelationshipId={relationshipId}
-                          replyToLifecycleEventId={pendingReplyToLifecycleEventId}
-                          disabled={translation.locked || sendingMessage || uploadingAttachments || markingConversationHandled}
-                          onBusyChange={setSendingInvitation}
-                          onSent={() => {
-                            setPendingReplyToLifecycleEventId(undefined);
-                            conversationAutoScrollPendingRef.current = true;
-                            onWorkbenchEntityChanged?.();
-                            showToast(t("ecommerce.affiliateWorkspace.campaignInvitation.sent"), "success");
-                            refreshSentMessageHistory();
-                          }} /> : null}
-                      </> : <Select value={effectiveComposerContactId} onChange={setComposerContactId}
-                        className="affiliate-message-composer-identity" disabled={translation.locked || sendingMessage || sendingInvitation || composerContactsLoading}
-                        options={composerAccountOptions} searchable
-                        placeholder={composerContactsLoading ? t("common.loading") : t("ecommerce.affiliateWorkspace.campaignReply.account")}
-                        searchPlaceholder={t("ecommerce.affiliateWorkspace.campaignReply.searchAccounts")}
-                        ariaLabel={t("ecommerce.affiliateWorkspace.campaignReply.account")} />}
-                      {effectiveComposerChannel === GQL.AffiliateMessageChannel.Email ? <input className="form-input affiliate-message-composer-subject"
-                        value={composerSubject} disabled={translation.locked || sendingMessage}
-                        onChange={event => setComposerSubject(event.target.value)}
-                        placeholder={t("ecommerce.affiliateWorkspace.messageComposerEmailSubject")} /> : null}
-                    </div>
-                    {!composerUsesShop && composerContactsError ? <AffiliateQueryErrorState error={composerContactsError} onRetry={() => void refetchComposerContacts()} />
-                      : !composerUsesShop && !composerContactsLoading && !composerAccountOptions.length ? <p className="form-hint">{t("ecommerce.affiliateWorkspace.campaignReply.noAccounts")}</p> : null}
-                    {messageHistorySync ? (
-                      <TkAlert
-                        tone={messageHistorySync === "failed" ? "warning" : "info"}
-                        title={t(
-                          `ecommerce.affiliateWorkspace.messageSendError.${messageHistorySync === "failed" ? "historyFailed" : "historyRefreshing"}`,
-                        )}
-                        actions={
-                          messageHistorySync === "failed" ? (
+                      {canPerformDailyOperations ? <div className="affiliate-workbench-sample-review-actions">
+                        {sample.reviewDisposition ===
+                        GQL.AffiliateSampleReviewDisposition.SoftRejected ? (
+                          canPlatformReview ? (
                             <TkButton
-                              size="sm"
                               variant="secondary"
-                              onClick={refreshSentMessageHistory}
+                              onClick={() =>
+                                setSampleReviewCommand({ ...commandBase, kind: "REOPEN" })
+                              }
                             >
-                              {t("common.refresh")}
+                              {t("ecommerce.affiliateWorkspace.workbench.reopen")}
                             </TkButton>
-                          ) : undefined
-                        }
-                      >
-                        {t("ecommerce.affiliateWorkspace.messageSendError.doNotResend")}
-                      </TkAlert>
-                    ) : null}
-                    {messageSendError ? (
-                      <AffiliateMessageSendError
-                        message={messageSendError}
-                        onDismiss={() => setMessageSendError(null)}
-                      />
-                    ) : null}
-                    <textarea
-                      className="form-input affiliate-message-composer-text"
-                      ref={composerTextareaRef}
-                      value={composerText}
-                      disabled={translation.locked || sendingMessage}
-                      onChange={(event) => setComposerText(event.target.value)}
-                      onPaste={attachmentDrafts.onPaste}
-                      placeholder={t("ecommerce.affiliateWorkspace.messageComposerPlaceholder")}
-                      rows={2}
-                    />
-                    <MessageAttachmentPreviews
-                      items={attachmentDrafts.items}
-                      onRemove={attachmentDrafts.remove}
-                      disabled={translation.locked || sendingMessage || sendingInvitation}
-                      extra={item => effectiveComposerChannel === GQL.AffiliateMessageChannel.Email && item.value && item.file.type.startsWith("image/") ? (
-                        <label>
-                          <input type="checkbox" checked={item.value.inline}
-                            disabled={translation.locked || sendingMessage || sendingInvitation}
-                            onChange={event => attachmentDrafts.updateValue(item.id, { ...item.value!, inline: event.target.checked })} />
-                          {t("ecommerce.affiliateWorkspace.messageComposerInline")}
-                        </label>
-                      ) : null}
-                    />
-                    {tooManyMessageParts ? <TkAlert tone="warning">{t("messageAttachments.tooManyParts")}</TkAlert> : null}
-                    <div className="affiliate-message-composer-footer">
-                      <div className="affiliate-message-composer-footer-tools">
-                        <MessageEmojiButton
-                          key={`${scopeKey}:${effectiveComposerChannel}:${composerShopId}:${composerContactId}`}
-                          textareaRef={composerTextareaRef}
-                          onValueChange={setComposerText}
-                          disabled={translation.locked || sendingMessage || sendingInvitation}
-                        />
-                        <label className="btn btn-secondary btn-sm affiliate-message-file-button">
-                          {uploadingAttachments
-                            ? t("common.loading")
-                            : t("ecommerce.affiliateWorkspace.messageComposerAddFiles")}
-                          <input
-                            type="file"
-                            multiple
-                            disabled={translation.locked || sendingMessage || sendingInvitation || uploadingAttachments || attachmentDrafts.items.length >= 10}
-                            onChange={(event) => {
-                              void attachmentDrafts.addFiles(event.currentTarget.files);
-                              event.currentTarget.value = "";
-                            }}
-                          />
-                        </label>
-                        <span>
-                          {t("ecommerce.affiliateWorkspace.messageComposerAttachmentCount", {
-                            count: attachmentDrafts.items.length,
-                          })}
-                        </span>
-                      </div>
-                      <div className="affiliate-message-composer-footer-actions">
-                        {pendingReplyToLifecycleEventId && hasPendingProposal ? (
-                          <span className="form-hint">
-                            {t("ecommerce.affiliateWorkspace.manualMessageProposalHint")}
+                          ) : null
+                        ) : (
+                          <>
+                            <TkButton
+                              variant="primary"
+                              disabled={!canPlatformReview}
+                              onClick={() =>
+                                setSampleReviewCommand({ ...commandBase, kind: "APPROVE" })
+                              }
+                            >
+                              {t("ecommerce.affiliateWorkspace.workbench.approveSample")}
+                            </TkButton>
+                            <TkButton
+                              variant="secondary"
+                              disabled={!canPlatformReview}
+                              onClick={() =>
+                                setSampleReviewCommand({
+                                  ...commandBase,
+                                  kind: "PLATFORM_REJECT",
+                                })
+                              }
+                            >
+                              {t("ecommerce.affiliateWorkspace.workbench.platformReject")}
+                            </TkButton>
+                            <AffiliateSampleIgnoreButton
+                              disabled={!canPlatformReview}
+                              onClick={() =>
+                                setSampleReviewCommand({ ...commandBase, kind: "SOFT_REJECT" })
+                              }
+                            />
+                          </>
+                        )}
+                        {sample.sampleWorkStatus === GQL.SampleWorkStatus.PlatformStatusUnknown &&
+                        sample.reviewDisposition === GQL.AffiliateSampleReviewDisposition.Open ? (
+                          <span className="affiliate-workbench-sample-sync-warning">
+                            {t("ecommerce.affiliateWorkspace.workbench.sampleSyncUnknown")}
                           </span>
-                        ) : pendingReplyToLifecycleEventId ? (
-                          <TkButton
-                            variant="secondary"
-                            size="sm"
-                            type="button"
-                            disabled={
-                              translation.locked || markingConversationHandled || sendingMessage || sendingInvitation || uploadingAttachments
-                            }
-                            onClick={() => void markConversationHandled()}
-                          >
-                            {markingConversationHandled
-                              ? t("common.loading")
-                              : t("ecommerce.affiliateWorkspace.manualMessageNoReplyNeeded")}
-                          </TkButton>
                         ) : null}
-                        <TkButton type="button" variant="secondary" size="sm"
-                          disabled={translation.locked || !entityStore.currentUser || !composerText.trim() || !composerRouteReady ||
-                            sendingMessage || sendingInvitation || markingConversationHandled || uploadingAttachments || !attachmentDrafts.ready || tooManyMessageParts}
-                          onClick={() => void translation.generate()}>{t("messageTranslation.button")}</TkButton>
-                        <TkButton
-                          variant="primary"
-                          size="sm"
-                          type="button"
-                          disabled={
-                            translation.locked || !composerRouteReady ||
-                            sendingMessage || sendingInvitation ||
-                            markingConversationHandled ||
-                            uploadingAttachments || !attachmentDrafts.ready || tooManyMessageParts ||
-                            (!composerText.trim() && stagedAttachments.length === 0)
-                          }
-                          onClick={() => void submitComposerMessage()}
-                        >
-                          {sendingMessage ? t("common.loading") : t("chat.send")}
-                        </TkButton>
-                      </div>
-                    </div>
-                  </div> : null}
-                </div>
-              ) : null}
-              {activeTab === "activity" ? (
-                <div className="affiliate-collaboration-timeline">
-                  <div className="affiliate-timeline-legend" aria-hidden="true">
-                    <span className="is-creator">
-                      {t("ecommerce.affiliateWorkspace.historyActors.CREATOR_ACTION")}
-                    </span>
-                    <span className="is-system">
-                      {t("ecommerce.affiliateWorkspace.historyActors.SYSTEM_RECORD")}
-                    </span>
-                    <span className="is-operator">
-                      {t("ecommerce.affiliateWorkspace.historyActors.STAFF_ACTION")}
-                    </span>
+                      </div> : null}
+                    </TkPanel>
+                  );
+                })}
+                {!sampleQuery.loading &&
+                !sampleQuery.error &&
+                relationshipSampleApplications.length === 0 ? (
+                  <div className="affiliate-proposal-empty">
+                    {t("ecommerce.affiliateWorkspace.sampleApplication.none")}
                   </div>
-                  {relationshipTimelineError ? (
-                    <AffiliateQueryErrorState
-                      error={relationshipTimelineError}
-                      onRetry={() => void refetchRelationshipTimeline()}
-                    />
+                ) : null}
+                {samplePage?.hasMore ? (
+                  <TkButton
+                    variant="secondary"
+                    disabled={sampleQuery.loading}
+                    onClick={loadMoreSamples}
+                  >
+                    {sampleQuery.loading
+                      ? t("common.loading")
+                      : t("ecommerce.affiliateWorkspace.workbench.loadMore")}
+                  </TkButton>
+                ) : null}
+              </div>
+            ) : null}
+            {activeTab === "platform" ? (
+              <div className="affiliate-relationship-work-collaboration-detail-list affiliate-relationship-platform-list">
+                {platformQuery.error ? (
+                  <AffiliateQueryErrorState
+                    error={platformQuery.error}
+                    onRetry={() => void platformQuery.refetch()}
+                  />
+                ) : null}
+                {platformQuery.loading && platformCollaborations.length === 0 ? (
+                  <AffiliateLoadingState />
+                ) : null}
+                {platformCollaborations.map((entry) => (
+                  <RelationshipPlatformCollaborationCard
+                    key={entry.collaboration.id}
+                    item={entry}
+                    shopLabel={relationshipShopName(entry.collaboration.shopId)}
+                    productSummaries={(entry.collaboration.productIds ?? [])
+                      .map((productId) =>
+                        productSummaryFor(entry.collaboration.shopId, productId),
+                      )
+                      .filter((product): product is GQL.EcomProductSummary => Boolean(product))}
+                  />
+                ))}
+                {!platformQuery.loading &&
+                !platformQuery.error &&
+                platformCollaborations.length === 0 ? (
+                  <div className="affiliate-proposal-empty">
+                    {t("ecommerce.affiliateWorkspace.relationshipWorkNoCollaborations")}
+                  </div>
+                ) : null}
+                {platformPage?.hasMore ? (
+                  <TkButton
+                    variant="secondary"
+                    disabled={platformQuery.loading}
+                    onClick={loadMorePlatformCollaborations}
+                  >
+                    {platformQuery.loading
+                      ? t("common.loading")
+                      : t("ecommerce.affiliateWorkspace.workbench.loadMore")}
+                  </TkButton>
+                ) : null}
+              </div>
+            ) : null}
+            {activeTab === "conversation" ? (
+              <div className="affiliate-conversation-tab">
+                <div className="affiliate-conversation-preview" ref={conversationViewportRef}
+                  onScroll={(event) => {
+                    const viewport = event.currentTarget;
+                    if (viewport.scrollTop <= 48 && viewport.scrollHeight > viewport.clientHeight)
+                      void loadOlderConversationMessages();
+                  }}>
+                  {scopeShopId ? (
+                    <p className="affiliate-creator-scope-note">
+                      {t("ecommerce.affiliateWorkspace.creatorScope.sharedMessagesHint")}
+                    </p>
                   ) : null}
-                  {canLoadOlderActivity ? (
+                  {canLoadOlderConversation ? (
                     <TkButton
                       variant="secondary"
                       className="affiliate-conversation-load-more"
-                      type="button"
-                      disabled={relationshipTimelineLoading}
-                      onClick={loadOlderActivity}
+                      disabled={conversationLoading}
+                      onClick={() => void loadOlderConversationMessages()}
                     >
-                      {relationshipTimelineLoading
+                      {conversationLoading
                         ? t("common.loading")
-                        : t("ecommerce.affiliateWorkspace.activity.loadOlder")}
+                        : t("ecommerce.affiliateWorkspace.conversation.loadOlder")}
                     </TkButton>
                   ) : null}
-                  {relationshipTimelineLoading && activityEntries.length === 0 ? (
+                  {conversationError ? (
+                    <AffiliateQueryErrorState
+                      error={conversationError}
+                      onRetry={() => void refetchConversationMessages()}
+                    />
+                  ) : null}
+                  {conversationError ? null : conversationLoading &&
+                    conversationMessages.length === 0 ? (
                     <div className="affiliate-proposal-empty">{t("common.loading")}</div>
-                  ) : activityEntries.length > 0 ? (
-                    activityEntries.map((entry) => (
-                      <RelationshipTimelineEntry key={entry.id} entry={entry} />
-                    ))
-                  ) : relationshipTimelineError ? null : (
+                  ) : conversationMessages.length === 0 ? (
                     <div className="affiliate-proposal-empty">
-                      {t("ecommerce.affiliateWorkspace.noActivityYet")}
+                      {t(
+                        canLoadOlderConversation
+                          ? "ecommerce.affiliateWorkspace.creatorScope.noLoadedMessages"
+                          : "ecommerce.affiliateWorkspace.conversation.noMessages",
+                      )}
                     </div>
+                  ) : (
+                    <>
+                      {conversationMessages.map((message) => (
+                        <AffiliateCreatorMessageRow
+                          key={affiliateCreatorMessageKey(message)}
+                          message={message}
+                          creatorRelationshipId={relationshipId!}
+                          onRefresh={refetchConversationMessages}
+                        />
+                      ))}
+                    </>
                   )}
-                  <div ref={activityBottomRef} aria-hidden="true" />
                 </div>
-              ) : null}
-            </div>
-          </section>
-        </TkModalBody>
+                {canPerformDailyOperations ? <div className="affiliate-message-composer">
+                  <MessageTranslationPreview controller={translation} />
+                  <div className="affiliate-message-composer-head">
+                    <div>
+                      <strong>{t("ecommerce.affiliateWorkspace.messageComposerTitle")}</strong>
+                      <span>{t("ecommerce.affiliateWorkspace.messageComposerPartsHint")}</span>
+                    </div>
+                  </div>
+                  <div className="affiliate-message-composer-route">
+                    <Select value={effectiveComposerChannel} className="affiliate-message-composer-channel"
+                      disabled={translation.locked || sendingMessage || sendingInvitation || uploadingAttachments}
+                      onChange={value => { setComposerChannel(value as GQL.AffiliateMessageChannel); setComposerContactId(""); setComposerSubject(""); }}
+                      options={[
+                        { value: GQL.AffiliateMessageChannel.PlatformChat, label: t("ecommerce.affiliateWorkspace.messageChannels.PLATFORM_CHAT") },
+                        { value: GQL.AffiliateMessageChannel.Whatsapp, label: "WhatsApp" },
+                        { value: GQL.AffiliateMessageChannel.Email, label: t("ecommerce.affiliateWorkspace.messageChannels.EMAIL") },
+                      ]} ariaLabel={t("ecommerce.affiliateWorkspace.campaignReply.channel")} />
+                    {composerUsesShop ? <>
+                      <Select value={composerShopId} onChange={setComposerShopId} className="affiliate-message-composer-identity"
+                        disabled={translation.locked || sendingMessage || sendingInvitation || Boolean(scopeShopId)}
+                        ariaLabel={t("ecommerce.affiliateWorkspace.selectMessageShop")}
+                        options={(scopeShopId ? [scopeShopId] : includedShopIds).map(shopId => {
+                          const label = relationshipShopName(shopId);
+                          return { value: shopId, label: label.text, sensitive: label.sensitive,
+                            searchTerms: shopSelectSearchTerms(entityStore.shops.find(candidate => candidate.id === shopId), shopId) };
+                        })} placeholder={t("ecommerce.affiliateWorkspace.selectMessageShop")} searchable searchPlaceholder={t("common.searchShops")} />
+                      {relationshipId && composerShopId ? <AffiliateCampaignInvitationComposer
+                        key={`${relationshipId}:${composerShopId}`} shopId={composerShopId} creatorRelationshipId={relationshipId}
+                        replyToLifecycleEventId={pendingReplyToLifecycleEventId}
+                        disabled={translation.locked || sendingMessage || uploadingAttachments || markingConversationHandled}
+                        onBusyChange={setSendingInvitation}
+                        onSent={() => {
+                          setPendingReplyToLifecycleEventId(undefined);
+                          conversationAutoScrollPendingRef.current = true;
+                          onWorkbenchEntityChanged?.();
+                          showToast(t("ecommerce.affiliateWorkspace.campaignInvitation.sent"), "success");
+                          refreshSentMessageHistory();
+                        }} /> : null}
+                    </> : <Select value={effectiveComposerContactId} onChange={setComposerContactId}
+                      className="affiliate-message-composer-identity" disabled={translation.locked || sendingMessage || sendingInvitation || composerContactsLoading}
+                      options={composerAccountOptions} searchable
+                      placeholder={composerContactsLoading ? t("common.loading") : t("ecommerce.affiliateWorkspace.campaignReply.account")}
+                      searchPlaceholder={t("ecommerce.affiliateWorkspace.campaignReply.searchAccounts")}
+                      ariaLabel={t("ecommerce.affiliateWorkspace.campaignReply.account")} />}
+                    {effectiveComposerChannel === GQL.AffiliateMessageChannel.Email ? <input className="form-input affiliate-message-composer-subject"
+                      value={composerSubject} disabled={translation.locked || sendingMessage}
+                      onChange={event => setComposerSubject(event.target.value)}
+                      placeholder={t("ecommerce.affiliateWorkspace.messageComposerEmailSubject")} /> : null}
+                  </div>
+                  {!composerUsesShop && composerContactsError ? <AffiliateQueryErrorState error={composerContactsError} onRetry={() => void refetchComposerContacts()} />
+                    : !composerUsesShop && !composerContactsLoading && !composerAccountOptions.length ? <p className="form-hint">{t("ecommerce.affiliateWorkspace.campaignReply.noAccounts")}</p> : null}
+                  {messageHistorySync ? (
+                    <TkAlert
+                      tone={messageHistorySync === "failed" ? "warning" : "info"}
+                      title={t(
+                        `ecommerce.affiliateWorkspace.messageSendError.${messageHistorySync === "failed" ? "historyFailed" : "historyRefreshing"}`,
+                      )}
+                      actions={
+                        messageHistorySync === "failed" ? (
+                          <TkButton
+                            size="sm"
+                            variant="secondary"
+                            onClick={refreshSentMessageHistory}
+                          >
+                            {t("common.refresh")}
+                          </TkButton>
+                        ) : undefined
+                      }
+                    >
+                      {t("ecommerce.affiliateWorkspace.messageSendError.doNotResend")}
+                    </TkAlert>
+                  ) : null}
+                  {messageSendError ? (
+                    <AffiliateMessageSendError
+                      message={messageSendError}
+                      onDismiss={() => setMessageSendError(null)}
+                    />
+                  ) : null}
+                  <TkTextArea
+                    className="affiliate-message-composer-text"
+                    label={t("ecommerce.affiliateWorkspace.messageComposerPlaceholder")}
+                    hideLabel
+                    size="sm"
+                    ref={composerTextareaRef}
+                    value={composerText}
+                    disabled={translation.locked || sendingMessage}
+                    onChange={(event) => setComposerText(event.target.value)}
+                    onPaste={attachmentDrafts.onPaste}
+                    placeholder={t("ecommerce.affiliateWorkspace.messageComposerPlaceholder")}
+                    rows={2}
+                  />
+                  <MessageAttachmentPreviews
+                    items={attachmentDrafts.items}
+                    onRemove={attachmentDrafts.remove}
+                    disabled={translation.locked || sendingMessage || sendingInvitation}
+                    extra={item => effectiveComposerChannel === GQL.AffiliateMessageChannel.Email && item.value && item.file.type.startsWith("image/") ? (
+                      <TkCheckbox
+                        label={t("ecommerce.affiliateWorkspace.messageComposerInline")}
+                        checked={item.value.inline}
+                        disabled={translation.locked || sendingMessage || sendingInvitation}
+                        onChange={(inline) => attachmentDrafts.updateValue(item.id, { ...item.value!, inline })}
+                      />
+                    ) : null}
+                  />
+                  {tooManyMessageParts ? <TkAlert tone="warning">{t("messageAttachments.tooManyParts")}</TkAlert> : null}
+                  <div className="affiliate-message-composer-footer">
+                    <div className="affiliate-message-composer-footer-tools">
+                      <MessageEmojiButton
+                        key={`${scopeKey}:${effectiveComposerChannel}:${composerShopId}:${composerContactId}`}
+                        textareaRef={composerTextareaRef}
+                        onValueChange={setComposerText}
+                        disabled={translation.locked || sendingMessage || sendingInvitation}
+                      />
+                      <label className="btn btn-secondary btn-sm affiliate-message-file-button">
+                        {uploadingAttachments
+                          ? t("common.loading")
+                          : t("ecommerce.affiliateWorkspace.messageComposerAddFiles")}
+                        <input
+                          type="file"
+                          multiple
+                          disabled={translation.locked || sendingMessage || sendingInvitation || uploadingAttachments || attachmentDrafts.items.length >= 10}
+                          onChange={(event) => {
+                            void attachmentDrafts.addFiles(event.currentTarget.files);
+                            event.currentTarget.value = "";
+                          }}
+                        />
+                      </label>
+                      <span>
+                        {t("ecommerce.affiliateWorkspace.messageComposerAttachmentCount", {
+                          count: attachmentDrafts.items.length,
+                        })}
+                      </span>
+                    </div>
+                    <div className="affiliate-message-composer-footer-actions">
+                      {pendingReplyToLifecycleEventId && hasPendingProposal ? (
+                        <span className="form-hint">
+                          {t("ecommerce.affiliateWorkspace.manualMessageProposalHint")}
+                        </span>
+                      ) : pendingReplyToLifecycleEventId ? (
+                        <TkButton
+                          variant="secondary"
+                          size="sm"
+                          type="button"
+                          disabled={
+                            translation.locked || markingConversationHandled || sendingMessage || sendingInvitation || uploadingAttachments
+                          }
+                          onClick={() => void markConversationHandled()}
+                        >
+                          {markingConversationHandled
+                            ? t("common.loading")
+                            : t("ecommerce.affiliateWorkspace.manualMessageNoReplyNeeded")}
+                        </TkButton>
+                      ) : null}
+                      <TkButton type="button" variant="secondary" size="sm"
+                        disabled={translation.locked || !entityStore.currentUser || !composerText.trim() || !composerRouteReady ||
+                          sendingMessage || sendingInvitation || markingConversationHandled || uploadingAttachments || !attachmentDrafts.ready || tooManyMessageParts}
+                        onClick={() => void translation.generate()}>{t("messageTranslation.button")}</TkButton>
+                      <TkButton
+                        variant="primary"
+                        size="sm"
+                        type="button"
+                        disabled={
+                          translation.locked || !composerRouteReady ||
+                          sendingMessage || sendingInvitation ||
+                          markingConversationHandled ||
+                          uploadingAttachments || !attachmentDrafts.ready || tooManyMessageParts ||
+                          (!composerText.trim() && stagedAttachments.length === 0)
+                        }
+                        onClick={() => void submitComposerMessage()}
+                      >
+                        {sendingMessage ? t("common.loading") : t("chat.send")}
+                      </TkButton>
+                    </div>
+                  </div>
+                </div> : null}
+              </div>
+            ) : null}
+            {activeTab === "activity" ? (
+              <div className="affiliate-collaboration-timeline">
+                <div className="affiliate-timeline-legend" aria-hidden="true">
+                  <span className="is-creator">
+                    {t("ecommerce.affiliateWorkspace.historyActors.CREATOR_ACTION")}
+                  </span>
+                  <span className="is-system">
+                    {t("ecommerce.affiliateWorkspace.historyActors.SYSTEM_RECORD")}
+                  </span>
+                  <span className="is-operator">
+                    {t("ecommerce.affiliateWorkspace.historyActors.STAFF_ACTION")}
+                  </span>
+                </div>
+                {relationshipTimelineError ? (
+                  <AffiliateQueryErrorState
+                    error={relationshipTimelineError}
+                    onRetry={() => void refetchRelationshipTimeline()}
+                  />
+                ) : null}
+                {canLoadOlderActivity ? (
+                  <TkButton
+                    variant="secondary"
+                    className="affiliate-conversation-load-more"
+                    type="button"
+                    disabled={relationshipTimelineLoading}
+                    onClick={loadOlderActivity}
+                  >
+                    {relationshipTimelineLoading
+                      ? t("common.loading")
+                      : t("ecommerce.affiliateWorkspace.activity.loadOlder")}
+                  </TkButton>
+                ) : null}
+                {relationshipTimelineLoading && activityEntries.length === 0 ? (
+                  <div className="affiliate-proposal-empty">{t("common.loading")}</div>
+                ) : activityEntries.length > 0 ? (
+                  activityEntries.map((entry) => (
+                    <RelationshipTimelineEntry key={entry.id} entry={entry} />
+                  ))
+                ) : relationshipTimelineError ? null : (
+                  <div className="affiliate-proposal-empty">
+                    {t("ecommerce.affiliateWorkspace.noActivityYet")}
+                  </div>
+                )}
+                <div ref={activityBottomRef} aria-hidden="true" />
+              </div>
+            ) : null}
+          </div>
+        </TkModalPanes>
       </AffiliateDetailModal>
       <ConfirmDialog
         isOpen={pendingScopeShopId !== null}

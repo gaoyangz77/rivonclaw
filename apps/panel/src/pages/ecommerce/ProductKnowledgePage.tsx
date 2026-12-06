@@ -1220,15 +1220,14 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                                       {t("ecommerce.productKnowledge.linkedHere")}
                                     </TkBadge>
                                   ) : boundElsewhere ? (
-                                    <span
+                                    <TkBadge
+                                      tone="warning"
                                       title={t("ecommerce.productKnowledge.boundElsewhere", {
                                         name: candidate.existingProductKnowledgeName,
                                       })}
                                     >
-                                      <TkBadge tone="warning">
-                                        {t("ecommerce.productKnowledge.linkedElsewhereShort")}
-                                      </TkBadge>
-                                    </span>
+                                      {t("ecommerce.productKnowledge.linkedElsewhereShort")}
+                                    </TkBadge>
                                   ) : (
                                     <TkCheckbox
                                       label={privacyMode ? MASKED_NAME_PLACEHOLDER : candidate.productTitle}

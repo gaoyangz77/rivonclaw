@@ -400,7 +400,7 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "4. 检查并开启" }));
+    fireEvent.click(screen.getByRole("button", { name: "检查并开启" }));
     fireEvent.click(screen.getByRole("button", { name: "立即开启 AI 客服" }));
 
     await waitFor(() => {
@@ -435,7 +435,7 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "3. 人工通知" }));
+    fireEvent.click(screen.getByRole("button", { name: "人工通知" }));
     expect(screen.getByText("已配置人工通知")).toBeTruthy();
     expect(screen.getByText("通知渠道账号")).toBeTruthy();
     expect(screen.getByText("接收人 / 通知对象")).toBeTruthy();

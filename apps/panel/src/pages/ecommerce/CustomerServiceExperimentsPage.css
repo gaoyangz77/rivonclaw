@@ -1,6 +1,6 @@
 /* Unpaid-order reminder experiments (Dashboard pattern). Panels, stat tiles, badges, the item
    list and the table come from the Design System; this file only places them. Chart mark colours
-   live in cs-chart-palette.tsx as SVG attributes. */
+   come from the Design System chart palette (TK_CHART_*) as SVG attributes. */
 
 /* Sections whose body stacks several parts. */
 .cs-experiment-picker-body,
@@ -28,14 +28,4 @@
   flex-direction: column;
   gap: var(--tk-v1-space-2);
   max-width: 420px;
-}
-
-/* Series keys and the allocation bar (SVG marks from cs-chart-palette.tsx). */
-.cs-chart-swatch {
-  flex: 0 0 auto;
-}
-
-.cs-chart-share-bar {
-  display: block;
-  width: 100%;
 }

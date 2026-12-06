@@ -1,30 +1,3 @@
-/* Assignment scenarios: a checkbox column with a muted hint under each label (TkCheckbox has no hint line yet). */
-.affiliate-creator-business-trigger {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--tk-v1-space-3);
-  cursor: pointer;
-}
-
-.affiliate-creator-business-trigger input {
-  margin-top: var(--tk-v1-space-1);
-}
-
-.affiliate-creator-business-trigger-label {
-  display: block;
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.affiliate-creator-business-trigger-hint {
-  display: block;
-  margin-top: var(--tk-v1-space-1);
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
 /* ADR-120 default Campaign name: the live preview under the variable chips. */
 .affiliate-creator-business-name-preview {
   display: flex;

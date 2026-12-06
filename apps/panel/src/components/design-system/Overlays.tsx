@@ -23,6 +23,7 @@ import {
   type TkButtonVariant,
   type TkTabsProps,
 } from "./Primitives.js";
+import { TkSteps, type TkStepsProps } from "./Steps.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -647,6 +648,87 @@ export function TkModalTabs(props: TkTabsProps) {
   return (
     <div className="tk-v1-modal-tabs">
       <TkTabs {...props} />
+    </div>
+  );
+}
+
+/**
+ * The steps of a dialog with several stages (README 6.25): a band of its own between
+ * `TkModalHeader` and `TkModalBody`, with the same inset as `TkModalTabs`, so the sequence stays in
+ * place while the body scrolls. Takes the props of `TkSteps`.
+ */
+export function TkModalSteps({
+  "data-tutorial-id": tutorialId,
+  ...props
+}: TkStepsProps & { "data-tutorial-id"?: string }) {
+  return (
+    <div className="tk-v1-modal-steps" data-tutorial-id={tutorialId}>
+      <TkSteps {...props} />
+    </div>
+  );
+}
+
+export interface TkModalPanesProps {
+  /** The context column: who or what the record is. Scrolls on its own. */
+  aside: ReactNode;
+  /** Accessible name of the context column (it is an `<aside>`). */
+  asideLabel: string;
+  /** A `TkTabs` for the context column, fixed above its scroll region. */
+  asideTabs?: ReactNode;
+  /** A `TkTabs` for the work column, fixed above its scroll region. */
+  tabs?: ReactNode;
+  /** The work column. Scrolls on its own. */
+  children: ReactNode;
+  /** Width of the context column: `sm` 320px, `md` 400px (default). */
+  asideWidth?: "sm" | "md";
+  /**
+   * Whether the context column is shown (default true). When false it is `hidden` and unreachable
+   * and the work column takes the full width. The page keeps its own toggle button in the
+   * dialog's header; this part does not draw one.
+   */
+  asideOpen?: boolean;
+  /**
+   * Reaches the work column's scroll region, for a page that must move it (a conversation that
+   * opens at its newest message).
+   */
+  scrollRef?: Ref<HTMLDivElement>;
+}
+
+/**
+ * A record detail with a context column beside a work column (README 6.28), each scrolling on its
+ * own. Takes the place of `TkModalBody` in a dialog composed from parts. Each pane may carry a tab
+ * band above its scroll region. Below 960px the panes stack (the context column first) and
+ * scroll together as one region; the dialog's header and footer stay in place.
+ */
+export function TkModalPanes({
+  aside,
+  asideLabel,
+  asideTabs,
+  tabs,
+  children,
+  asideWidth = "md",
+  asideOpen = true,
+  scrollRef,
+}: TkModalPanesProps) {
+  return (
+    <div
+      className={cx("tk-v1-modal-panes", `tk-v1-modal-panes-${asideWidth}`)}
+      data-aside={asideOpen ? "open" : "closed"}
+    >
+      <aside
+        className="tk-v1-modal-pane tk-v1-modal-pane-aside"
+        aria-label={asideLabel}
+        hidden={!asideOpen}
+      >
+        {asideTabs ? <div className="tk-v1-modal-tabs">{asideTabs}</div> : null}
+        <div className="tk-v1-modal-pane-scroll">{aside}</div>
+      </aside>
+      <div className="tk-v1-modal-pane tk-v1-modal-pane-work">
+        {tabs ? <div className="tk-v1-modal-tabs">{tabs}</div> : null}
+        <div ref={scrollRef} className="tk-v1-modal-pane-scroll">
+          {children}
+        </div>
+      </div>
     </div>
   );
 }

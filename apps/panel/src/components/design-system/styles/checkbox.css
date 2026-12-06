@@ -29,3 +29,27 @@
   outline: 0;
   box-shadow: var(--tk-v1-focus);
 }
+
+/* With a description the box stays on the label's first line instead of centring on both. */
+.tk-v1-checkbox-described {
+  align-items: flex-start;
+}
+
+.tk-v1-checkbox-described .tk-v1-checkbox-input {
+  margin-top: calc((var(--tk-v1-line-control) - 16px) / 2);
+}
+
+.tk-v1-checkbox-copy {
+  display: grid;
+  min-width: 0;
+}
+
+.tk-v1-checkbox-description {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-checkbox.is-disabled .tk-v1-checkbox-description {
+  color: var(--tk-v1-fg-disabled);
+}

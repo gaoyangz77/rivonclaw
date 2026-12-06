@@ -55,11 +55,6 @@
   width: 148px;
 }
 
-.unpaid-variant-stage-card textarea {
-  width: 100%;
-  resize: vertical;
-}
-
 .unpaid-token-row {
   flex-wrap: wrap;
 }
@@ -573,13 +568,8 @@
   justify-content: flex-start;
 }
 
-.unpaid-variant-stage-card > header > label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.unpaid-variant-stage-card > header > .tk-v1-checkbox {
   margin-left: auto;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
 }
 
 .unpaid-variant-delay {

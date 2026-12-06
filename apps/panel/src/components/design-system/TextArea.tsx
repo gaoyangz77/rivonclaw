@@ -1,4 +1,5 @@
-import { useId, type TextareaHTMLAttributes } from "react";
+import { useId, type ReactNode, type Ref, type TextareaHTMLAttributes } from "react";
+import { FieldSupport, describedBy, fieldSupportIds } from "./FieldSupport.js";
 import "./tk-v1.css";
 
 function cx(...values: Array<string | false | null | undefined>) {
@@ -13,7 +14,15 @@ export interface TkTextAreaProps extends Omit<
   /** Keep an accessible label without adding a visible label row. */
   hideLabel?: boolean;
   hint?: string;
+  /** Shown first, in the danger tone; the hint stays under it. */
   error?: string;
+  /**
+   * At the trailing end of the label row: an "insert variable" menu or a "reset to default" link.
+   * Keep it one small control; it is never the field's primary action.
+   */
+  labelAction?: ReactNode;
+  /** Reaches the `<textarea>` (React 19 passes `ref` as a prop), for callers that must read the caret. */
+  ref?: Ref<HTMLTextAreaElement>;
   /** The text is controlled: the counter and the field must agree on it. */
   value: string;
   /** Show `length / maxLength` in the corner; requires `maxLength`. */
@@ -35,6 +44,7 @@ export function TkTextArea({
   hideLabel,
   hint,
   error,
+  labelAction,
   value,
   showCount = false,
   size = "md",
@@ -46,24 +56,30 @@ export function TkTextArea({
 }: TkTextAreaProps) {
   const generatedId = useId();
   const fieldId = id ?? generatedId;
-  const supportId = `${fieldId}-support`;
+  const { errorId, hintId } = fieldSupportIds(fieldId, error, hint);
   const countId = `${fieldId}-count`;
   const counted = showCount && maxLength !== undefined;
-  const describedBy =
-    [hint || error ? supportId : null, counted ? countId : null].filter(Boolean).join(" ") ||
-    undefined;
 
   return (
     <div className={cx("tk-v1-field", error && "tk-v1-field-error", className)}>
-      <label className={cx("tk-v1-label", hideLabel && "tk-v1-label-hidden")} htmlFor={fieldId}>
-        {label}
-      </label>
+      {labelAction && !hideLabel ? (
+        <div className="tk-v1-label-row">
+          <label className="tk-v1-label" htmlFor={fieldId}>
+            {label}
+          </label>
+          <div className="tk-v1-label-action">{labelAction}</div>
+        </div>
+      ) : (
+        <label className={cx("tk-v1-label", hideLabel && "tk-v1-label-hidden")} htmlFor={fieldId}>
+          {label}
+        </label>
+      )}
       <div className={cx("tk-v1-textarea-shell", size === "sm" && "tk-v1-textarea-shell-sm")}>
         <textarea
           id={fieldId}
           className="tk-v1-textarea"
           aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
+          aria-describedby={describedBy(errorId, hintId, counted ? countId : undefined)}
           value={value}
           maxLength={maxLength}
           rows={rows}
@@ -75,11 +91,7 @@ export function TkTextArea({
           </span>
         ) : null}
       </div>
-      {(error || hint) && (
-        <div id={supportId} className="tk-v1-field-support">
-          {error ?? hint}
-        </div>
-      )}
+      <FieldSupport error={error} hint={hint} errorId={errorId} hintId={hintId} />
     </div>
   );
 }

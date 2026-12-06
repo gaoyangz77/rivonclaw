@@ -6,6 +6,7 @@ import {
   TkModal,
   TkModalBody,
   TkModalFooter,
+  TkTextArea,
 } from "../../../components/design-system/index.js";
 import { Select } from "../../../components/inputs/Select.js";
 import "./AffiliateSampleReview.css";
@@ -88,8 +89,9 @@ export function AffiliateSampleReviewDialog({
               />
             </label>
             {rejectReason === GQL.AffiliateSampleRejectReason.Other ? (
-              <textarea
-                className="form-input"
+              <TkTextArea
+                label={t(`${prefix}.rejectExplanation`)}
+                hideLabel
                 disabled={locked}
                 value={rejectExplanation}
                 onChange={(event) => onRejectExplanation(event.target.value)}
@@ -100,22 +102,19 @@ export function AffiliateSampleReviewDialog({
           </>
         ) : null}
         {kind !== "REOPEN" ? (
-          <label className="affiliate-workbench-review-note-field">
-            <span>{t(`${prefix}.reviewNote`)}</span>
-            <textarea
-              className="form-input"
-              disabled={locked}
-              aria-label={t(`${prefix}.reviewNote`)}
-              value={reviewNote}
-              onChange={(event) => onReviewNote(event.target.value)}
-              placeholder={t(`${prefix}.reviewNotePlaceholder`)}
-              maxLength={NOTE_MAX_LENGTH}
-              rows={3}
-            />
-            <small>
-              {t(`${prefix}.reviewNoteCount`, { count: reviewNote.length, max: NOTE_MAX_LENGTH })}
-            </small>
-          </label>
+          <TkTextArea
+            label={t(`${prefix}.reviewNote`)}
+            disabled={locked}
+            value={reviewNote}
+            onChange={(event) => onReviewNote(event.target.value)}
+            placeholder={t(`${prefix}.reviewNotePlaceholder`)}
+            hint={t(`${prefix}.reviewNoteCount`, {
+              count: reviewNote.length,
+              max: NOTE_MAX_LENGTH,
+            })}
+            maxLength={NOTE_MAX_LENGTH}
+            rows={3}
+          />
         ) : null}
       </TkModalBody>
       <TkModalFooter

@@ -45,43 +45,6 @@
   gap: var(--tk-v1-space-2);
 }
 
-.cs-nux-stepper {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--tk-v1-space-2);
-}
-
-.cs-nux-step-pill {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px var(--tk-v1-space-2);
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-surface);
-  color: var(--tk-v1-fg-secondary);
-  font-size: var(--tk-v1-type-supporting);
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    border-color var(--tk-v1-fast),
-    background var(--tk-v1-fast),
-    color var(--tk-v1-fast);
-}
-
-.cs-nux-step-pill.is-active {
-  border-color: var(--tk-v1-accent);
-  background: var(--tk-v1-accent-soft);
-  color: var(--tk-v1-accent-text);
-  font-weight: 600;
-}
-
-.cs-nux-step-pill.is-done {
-  border-color: color-mix(in srgb, var(--tk-v1-success) 38%, var(--tk-v1-border-default));
-  background: var(--tk-v1-success-soft);
-  color: var(--tk-v1-success);
-}
-
 .cs-nux-section {
   display: flex;
   flex-direction: column;
@@ -102,34 +65,6 @@
   color: var(--tk-v1-fg-default);
   font-size: var(--tk-v1-type-body);
   font-weight: 600;
-}
-
-.cs-nux-charcount {
-  color: var(--tk-v1-fg-secondary);
-  font-size: var(--tk-v1-type-supporting);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
-.cs-nux-textarea {
-  width: 100%;
-  min-height: 120px;
-  padding: var(--tk-v1-space-3);
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-3);
-  background: var(--tk-v1-bg-raised);
-  color: var(--tk-v1-fg-default);
-  font-family: var(--tk-v1-font-sans);
-  font-size: var(--tk-v1-type-body);
-  line-height: var(--tk-v1-line-body);
-  resize: vertical;
-  box-sizing: border-box;
-}
-
-.cs-nux-textarea:focus-visible {
-  outline: none;
-  border-color: var(--tk-v1-accent);
-  box-shadow: var(--tk-v1-focus);
 }
 
 .cs-nux-inline-actions {
@@ -310,7 +245,6 @@
 }
 
 @media (max-width: 720px) {
-  .cs-nux-stepper,
   .cs-nux-escalation-grid {
     grid-template-columns: minmax(0, 1fr);
   }

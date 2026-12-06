@@ -171,13 +171,14 @@
 }
 
 .billing-usage-card {
+  display: grid;
+  gap: var(--tk-v1-space-2);
   border-radius: var(--tk-v1-radius-3);
   background: var(--tk-v1-bg-subtle);
   padding: 12px;
 }
 
-.billing-usage-card-head,
-.billing-usage-progress-row {
+.billing-usage-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -188,22 +189,6 @@
   color: var(--color-text);
   font-size: 13px;
   font-weight: 600;
-}
-
-.billing-usage-progress-row {
-  margin: 10px 0 6px;
-}
-
-.billing-usage-progress {
-  flex: 1;
-  min-width: 120px;
-}
-
-.billing-usage-percent {
-  color: var(--color-text);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 .billing-subsection {
@@ -701,40 +686,6 @@
 }
 
 /* ── Quota progress bars ── */
-
-.quota-bar {
-  flex: 1;
-  height: 14px;
-  border-radius: 4px;
-  appearance: none;
-  -webkit-appearance: none;
-  border: none;
-  overflow: hidden;
-}
-
-.quota-bar::-webkit-progress-bar {
-  background: var(--color-border-light);
-  border-radius: 4px;
-}
-
-.quota-bar::-webkit-progress-value {
-  background: var(--color-primary);
-  border-radius: 4px;
-  transition: width 0.4s ease;
-}
-
-.quota-bar::-moz-progress-bar {
-  background: var(--color-primary);
-  border-radius: 4px;
-}
-
-.quota-bar-low::-webkit-progress-value {
-  background: var(--color-danger);
-}
-
-.quota-bar-low::-moz-progress-bar {
-  background: var(--color-danger);
-}
 
 /* Subscription expiry hint, rendered as a sibling in `.key-meta`. Picks up
    the meta row's 8px gap — no own margin. Tabular numerals so 2/2-digit

@@ -206,8 +206,9 @@ describe("Sample card review result", () => {
     const group = document.querySelector(".affiliate-collaboration-sample-status-group");
     const pill = group?.querySelector(".affiliate-collaboration-sample-status");
     expect(pill?.textContent).toBe("已拒绝");
-    expect(pill?.querySelector(".affiliate-sample-origin-badge")).toBeNull();
-    expect(group?.querySelector(":scope > .affiliate-sample-origin-badge")?.textContent).toBe("定向合作");
+    const mark = screen.getByText("定向合作");
+    expect(pill?.contains(mark)).toBe(false);
+    expect(mark.parentElement).toBe(group);
   });
 
   it("keeps the work status for an application the platform did not reject", () => {
@@ -332,8 +333,8 @@ describe("public Creator claim visibility", () => {
     const banner = screen.getByText(i18n.t("ecommerce.affiliateWorkspace.workbench.otherBdReadOnly")).closest(".affiliate-relationship-readonly-banner")!;
     expect(banner).not.toBeNull();
     expect(banner.previousElementSibling?.classList.contains("tk-v1-modal-header")).toBe(true);
-    expect(banner.nextElementSibling?.classList.contains("affiliate-relationship-workspace-body")).toBe(true);
-    expect(banner.closest(".affiliate-collaboration-tab-panel")).toBeNull();
+    expect(banner.nextElementSibling?.classList.contains("tk-v1-modal-panes")).toBe(true);
+    expect(banner.closest(".tk-v1-modal-panes")).toBeNull();
     expect(screen.queryByRole("button", { name: "同意" })).toBeNull();
     expect(screen.queryByRole("button", { name: "拒绝" })).toBeNull();
     expect(screen.queryByRole("button", { name: "忽略" })).toBeNull();
@@ -495,9 +496,9 @@ describe("Creator Detail scope integration", () => {
     expect(facts.textContent).toContain("平台合作3");
     expect(document.querySelectorAll(".affiliate-relationship-shop-state")).toHaveLength(1);
     // The collaboration progress is the first badge in the detail header's meta row.
-    const progress = document.querySelector(".tk-v1-modal-header-meta > [title] > .tk-v1-badge");
+    const progress = document.querySelector(".tk-v1-modal-header-meta > .tk-v1-badge[title]");
     expect(progress?.textContent).toContain("已收样");
-    expect(progress?.parentElement?.getAttribute("title")).toBe("当前店铺 · 合作进度");
+    expect(progress?.getAttribute("title")).toBe("当前店铺 · 合作进度");
     openTab("达人资料");
     expect(
       screen.getByText(i18n.t("ecommerce.affiliateWorkspace.creatorScope.profileHint")),
@@ -848,7 +849,7 @@ describe("Creator detail loads only visible collections", () => {
       "AffiliateRelationshipTimeline", "AffiliateCreatorSystemTagDefinitions", "CreatorManualTags"].sort());
     expect(state.calls.some(c => c.operation === "AffiliateRelationshipTimeline" && !c.input.shopIds)).toBe(true);
     state.calls.length = 0;
-    fireEvent.click(document.querySelector('.affiliate-context-inspector-close')!);
+    fireEvent.click(document.querySelector('.affiliate-relationship-inspector-mobile-toggle')!);
     expect(queried()).not.toContain("AffiliateBusinessDevelopers");
     // The scoped conversation still uses its shop timeline for messages.
     expect(state.calls.some(c => c.operation === "AffiliateRelationshipTimeline" && !c.input.shopIds)).toBe(false);
@@ -1117,7 +1118,7 @@ describe("creator translation before sending", () => {
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "你好，谢谢" } });
     await translate(); expect(state.mutate).not.toHaveBeenCalled();
     expect(state.entityStore.messageTranslation.translate.mock.calls[0][0].samples).toEqual(["Hola amiga"]);
-    expect((document.querySelector('.affiliate-message-composer-text') as HTMLTextAreaElement).value).toBe("你好，谢谢");
+    expect((document.querySelector('.affiliate-message-composer-text textarea') as HTMLTextAreaElement).value).toBe("你好，谢谢");
     expect((screen.getByRole("button", { name: "回复渠道" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(within(preview()).getByRole("button", { name: "取消" }));
     expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("你好，谢谢");
@@ -1142,7 +1143,7 @@ describe("creator translation before sending", () => {
     fireEvent.click(screen.getByRole("button", { name: "回复渠道" }));
     const label = channel === "EMAIL" ? i18n.t("ecommerce.affiliateWorkspace.messageChannels.EMAIL") : "WhatsApp";
     fireEvent.click(within(document.querySelector('.custom-select-dropdown') as HTMLElement).getByRole("button", { name: label }));
-    const composer = document.querySelector('.affiliate-message-composer-text')!;
+    const composer = document.querySelector('.affiliate-message-composer-text textarea')!;
     fireEvent.change(composer, { target: { value: "你好" } });
     if (channel === "EMAIL") fireEvent.change(document.querySelector('.affiliate-message-composer-subject')!, { target: { value: "原始主题" } });
     await translate();
@@ -1163,6 +1164,6 @@ describe("creator translation before sending", () => {
     fireEvent.click(within(preview()).getByRole("button", { name: "发送译文" }));
     await waitFor(() => expect(state.mutate).toHaveBeenCalledTimes(2));
     expect(state.mutate.mock.calls[0][0].variables.input.idempotencyKey).toBe(state.mutate.mock.calls[1][0].variables.input.idempotencyKey);
-    expect((document.querySelector('.affiliate-message-composer-text') as HTMLTextAreaElement).value).toBe("你好");
+    expect((document.querySelector('.affiliate-message-composer-text textarea') as HTMLTextAreaElement).value).toBe("你好");
   });
 });

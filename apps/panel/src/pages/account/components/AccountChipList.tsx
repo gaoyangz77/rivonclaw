@@ -16,17 +16,11 @@ export interface AccountChip {
 export function AccountChipList({ chips }: { chips: readonly AccountChip[] }) {
   return (
     <TkCluster gap="sm">
-      {chips.map((chip) =>
-        chip.title ? (
-          <span key={chip.key} title={chip.title}>
-            <TkBadge tone={chip.warning ? "warning" : "neutral"}>{chip.label}</TkBadge>
-          </span>
-        ) : (
-          <TkBadge key={chip.key} tone={chip.warning ? "warning" : "neutral"}>
-            {chip.label}
-          </TkBadge>
-        ),
-      )}
+      {chips.map((chip) => (
+        <TkBadge key={chip.key} tone={chip.warning ? "warning" : "neutral"} title={chip.title}>
+          {chip.label}
+        </TkBadge>
+      ))}
     </TkCluster>
   );
 }

@@ -129,36 +129,34 @@ export function AffiliateSampleOriginBadge({
   const partner = sampleApplication.partnerName?.trim();
   if (partner) {
     return (
-      <span
-        className="affiliate-sample-origin-badge"
+      <TkBadge
+        tone="info"
         title={t("ecommerce.affiliateWorkspace.sampleApplication.managedByPartner", { partner })}
       >
-        <TkBadge tone="info">{t("ecommerce.affiliateWorkspace.sampleApplication.partnerBadge")}</TkBadge>
-      </span>
+        {t("ecommerce.affiliateWorkspace.sampleApplication.partnerBadge")}
+      </TkBadge>
     );
   }
   if (sampleApplication.sampleType === GQL.AffiliateSampleApplicationType.RefundableSample) {
     return (
-      <span
-        className="affiliate-sample-origin-badge"
+      <TkBadge
+        tone="info"
         title={t("ecommerce.affiliateWorkspace.sampleApplication.refundableSampleHint")}
       >
-        <TkBadge tone="info">{t("ecommerce.affiliateWorkspace.sampleApplication.refundableSampleBadge")}</TkBadge>
-      </span>
+        {t("ecommerce.affiliateWorkspace.sampleApplication.refundableSampleBadge")}
+      </TkBadge>
     );
   }
   const source = sampleApplication.sourceCollaboration;
   if (source?.type === GQL.AffiliateCollaborationType.Target) {
     return (
-      <span className="affiliate-sample-origin-badge" title={affiliateSampleSourceLabel(source, t) ?? undefined}>
-        <TkBadge tone="info">
-          {t(
-            source.campaignId
-              ? "ecommerce.affiliateWorkspace.sampleSource.campaignBadge"
-              : "ecommerce.affiliateWorkspace.sampleSource.targetBadge",
-          )}
-        </TkBadge>
-      </span>
+      <TkBadge tone="info" title={affiliateSampleSourceLabel(source, t) ?? undefined}>
+        {t(
+          source.campaignId
+            ? "ecommerce.affiliateWorkspace.sampleSource.campaignBadge"
+            : "ecommerce.affiliateWorkspace.sampleSource.targetBadge",
+        )}
+      </TkBadge>
     );
   }
   return null;

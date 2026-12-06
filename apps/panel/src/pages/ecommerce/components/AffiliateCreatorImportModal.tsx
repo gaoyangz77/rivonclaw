@@ -1,6 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { CheckIcon } from "../../../components/icons.js";
-import { TkModal as Modal, TkModalHeader } from "../../../components/design-system/index.js";
+import {
+  TkModal as Modal,
+  TkModalHeader,
+  TkModalSteps,
+} from "../../../components/design-system/index.js";
 import type { useAffiliateCreatorImport } from "../hooks/useAffiliateCreatorImport.js";
 import { AffiliateCreatorImportAddStep } from "./AffiliateCreatorImportAddStep.js";
 import { AffiliateCreatorImportPreviewStep } from "./AffiliateCreatorImportPreviewStep.js";
@@ -33,31 +36,15 @@ export function AffiliateCreatorImportModal({
       portal
     >
       <TkModalHeader title={t("ecommerce.affiliateTeam.protectionImportModalTitle")} />
-      <div
-        className="affiliate-protection-import-steps"
-        aria-label={t("ecommerce.affiliateTeam.protectionImportSteps")}
-      >
-        {(
-          [
-            ["ADD", t("ecommerce.affiliateTeam.protectionImportStepAdd")],
-            ["RESOLVE", t("ecommerce.affiliateTeam.protectionImportStepResolve")],
-            ["PREVIEW", t("ecommerce.affiliateTeam.protectionImportStepReview")],
-          ] as const
-        ).map(([view, label], index) => {
-          const currentIndex =
-            protectionImportView === "ADD" ? 0 : protectionImportView === "RESOLVE" ? 1 : 2;
-          const completed = index < currentIndex;
-          return (
-            <div
-              className={`affiliate-protection-import-step ${view === protectionImportView ? "is-active" : ""} ${completed ? "is-complete" : ""}`}
-              key={view}
-            >
-              <span>{completed ? <CheckIcon /> : index + 1}</span>
-              <strong>{label}</strong>
-            </div>
-          );
-        })}
-      </div>
+      <TkModalSteps
+        label={t("ecommerce.affiliateTeam.protectionImportSteps")}
+        steps={[
+          { id: "ADD", label: t("ecommerce.affiliateTeam.protectionImportStepAdd") },
+          { id: "RESOLVE", label: t("ecommerce.affiliateTeam.protectionImportStepResolve") },
+          { id: "PREVIEW", label: t("ecommerce.affiliateTeam.protectionImportStepReview") },
+        ]}
+        current={protectionImportView}
+      />
 
       {protectionImportView === "ADD" && <AffiliateCreatorImportAddStep importer={importer} />}
 

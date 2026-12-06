@@ -154,8 +154,8 @@ export const PlanCatalogPanel = observer(function PlanCatalogPanel({
           </TkFormStack>
         </TkPanelBody>
       )}
-      <TkTableFrame variant="embedded">
-        <table aria-busy={quotesPending || undefined}>
+      <TkTableFrame variant="embedded" busy={quotesPending}>
+        <table>
           <thead>
             <tr>
               <th>{t("copilotPlan.catalog.columns.plan")}</th>

@@ -2,7 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { TkButton } from "./Primitives.js";
+import { TkButton, TkTabs } from "./Primitives.js";
 import {
   TkConfirmDialog,
   TkInfoTip,
@@ -11,6 +11,8 @@ import {
   TkModalBody,
   TkModalFooter,
   TkModalHeader,
+  TkModalPanes,
+  TkModalSteps,
   TkPopover,
   TkTooltip,
 } from "./Overlays.js";
@@ -244,5 +246,78 @@ describe("design-system overlays", () => {
     expect(
       screen.getByRole("dialog", { name: "Remove shop?" }).classList.contains("tk-v1-modal-size-sm"),
     ).toBe(true);
+  });
+
+  it("keeps the steps of a dialog in a band between the header and the body", () => {
+    render(
+      <TkModal isOpen onClose={() => {}} title="Quick start" padding="none">
+        <TkModalHeader title="Quick start" />
+        <TkModalSteps
+          label="Setup steps"
+          steps={[
+            { id: "a", label: "Connect" },
+            { id: "b", label: "Rules" },
+          ]}
+          current="b"
+        />
+        <TkModalBody scroll>Form</TkModalBody>
+      </TkModal>,
+    );
+    const band = screen.getByRole("list", { name: "Setup steps" }).parentElement;
+    expect(band?.className).toBe("tk-v1-modal-steps");
+    expect(band?.nextElementSibling?.className).toContain("tk-v1-modal-body-scroll");
+  });
+
+  it("splits a record detail into a context column and a work column, each with its own scroll", () => {
+    render(
+      <TkModal isOpen onClose={() => {}} title="Creator" padding="none" size="2xl">
+        <TkModalPanes
+          aside={<p>Facts</p>}
+          asideLabel="Creator facts"
+          asideTabs={
+            <TkTabs label="Facts tabs" value="a" onChange={() => {}} items={[{ id: "a", label: "Facts" }]} />
+          }
+          tabs={
+            <TkTabs label="Work tabs" value="w" onChange={() => {}} items={[{ id: "w", label: "Messages" }]} />
+          }
+        >
+          <p>Thread</p>
+        </TkModalPanes>
+      </TkModal>,
+    );
+    const aside = screen.getByRole("complementary", { name: "Creator facts" });
+    expect(aside.tagName).toBe("ASIDE");
+    expect(aside.querySelector(".tk-v1-modal-tabs [role='tablist'][aria-label='Facts tabs']")).not.toBeNull();
+    expect(aside.querySelector(".tk-v1-modal-pane-scroll")?.textContent).toBe("Facts");
+    const work = screen.getByText("Thread").closest(".tk-v1-modal-pane-work");
+    expect(work?.querySelector(".tk-v1-modal-tabs [role='tablist'][aria-label='Work tabs']")).not.toBeNull();
+    const panes = aside.parentElement;
+    expect(panes?.className).toContain("tk-v1-modal-panes-md");
+    expect(panes?.getAttribute("data-aside")).toBe("open");
+  });
+
+  it("takes the small aside width, and hides the aside entirely when it is closed", () => {
+    const { rerender } = render(
+      <TkModal isOpen onClose={() => {}} title="Creator" padding="none">
+        <TkModalPanes aside={<p>Facts</p>} asideLabel="Creator facts" asideWidth="sm" asideOpen={false}>
+          <p>Thread</p>
+        </TkModalPanes>
+      </TkModal>,
+    );
+    const hidden = document.querySelector("aside") as HTMLElement;
+    expect(hidden.hidden).toBe(true);
+    expect(screen.queryByRole("complementary", { name: "Creator facts" })).toBeNull();
+    expect(hidden.parentElement?.className).toContain("tk-v1-modal-panes-sm");
+    expect(hidden.parentElement?.getAttribute("data-aside")).toBe("closed");
+    expect(screen.getByText("Thread")).toBeTruthy();
+
+    rerender(
+      <TkModal isOpen onClose={() => {}} title="Creator" padding="none">
+        <TkModalPanes aside={<p>Facts</p>} asideLabel="Creator facts" asideWidth="sm" asideOpen>
+          <p>Thread</p>
+        </TkModalPanes>
+      </TkModal>,
+    );
+    expect(screen.getByRole("complementary", { name: "Creator facts" })).toBeTruthy();
   });
 });

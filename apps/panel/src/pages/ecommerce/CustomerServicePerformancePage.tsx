@@ -20,7 +20,7 @@ import {
 } from "../../api/cs-performance-queries.js";
 import { DownloadIcon } from "../../components/icons.js";
 import { filterBarLabels } from "../../lib/pattern-labels.js";
-import { CHART_COLOR } from "./cs-chart-palette.js";
+import { TK_CHART_SERIES, TK_CHART_STATUS, tkChartLegendText } from "../../components/design-system/index.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../lib/shop-display.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useWorkspaceTab, useWorkspaceViewParam } from "../../lib/workspace-tab-context.js";
@@ -510,12 +510,12 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                 <XAxis dataKey="cohortDate" tickFormatter={(value) => String(value).slice(5)} />
                 <YAxis allowDecimals={false} />
                 <Tooltip />
-                <Legend />
+                <Legend formatter={tkChartLegendText} />
                 <Line
                   type="monotone"
                   dataKey="eligible"
                   name={t(`${UNPAID}.funnel.eligible`)}
-                  stroke={CHART_COLOR.ink}
+                  stroke={TK_CHART_SERIES[0]}
                   strokeWidth={2.4}
                   dot={false}
                 />
@@ -523,7 +523,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="reached"
                   name={t(`${UNPAID}.funnel.reached`)}
-                  stroke={CHART_COLOR.accent}
+                  stroke={TK_CHART_SERIES[1]}
                   strokeWidth={2.4}
                   dot={false}
                 />
@@ -531,7 +531,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="associatedPaidOrders"
                   name={t(`${UNPAID}.funnel.paid`)}
-                  stroke={CHART_COLOR.good}
+                  stroke={TK_CHART_SERIES[2]}
                   strokeWidth={2.4}
                   dot={false}
                 />
@@ -692,12 +692,12 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   <XAxis dataKey="dateLabel" tickLine={false} />
                   <YAxis tickLine={false} width={44} />
                   <Tooltip formatter={(value) => formatCount(Number(value))} />
-                  <Legend verticalAlign="bottom" height={36} iconType="line" />
+                  <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                   <Line
                     type="monotone"
                     dataKey="newSessionCount"
                     name={t("ecommerce.customerServicePerformance.series.newSessions")}
-                    stroke={CHART_COLOR.accent}
+                    stroke={TK_CHART_SERIES[1]}
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
@@ -706,7 +706,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     type="monotone"
                     dataKey="supportSessionCount"
                     name={t("ecommerce.customerServicePerformance.series.endedSessions")}
-                    stroke={CHART_COLOR.ink}
+                    stroke={TK_CHART_SERIES[0]}
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
@@ -729,12 +729,12 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   <XAxis dataKey="dateLabel" tickLine={false} />
                   <YAxis tickLine={false} width={44} />
                   <Tooltip formatter={(value) => formatCount(Number(value))} />
-                  <Legend verticalAlign="bottom" height={36} iconType="line" />
+                  <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                   <Line
                     type="monotone"
                     dataKey="escalateConversations"
                     name={t("ecommerce.customerServicePerformance.series.escalated")}
-                    stroke={CHART_COLOR.danger}
+                    stroke={TK_CHART_STATUS.danger}
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
@@ -743,7 +743,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     type="monotone"
                     dataKey="escalationResolved"
                     name={t("ecommerce.customerServicePerformance.series.resolved")}
-                    stroke={CHART_COLOR.good}
+                    stroke={TK_CHART_STATUS.success}
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
@@ -769,12 +769,12 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     width={44}
                   />
                   <Tooltip formatter={(value) => formatRate(Number(value))} />
-                  <Legend verticalAlign="bottom" height={36} iconType="line" />
+                  <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                   <Line
                     type="monotone"
                     dataKey="satisfactionRate"
                     name={t("ecommerce.customerServicePerformance.series.satisfaction")}
-                    stroke={CHART_COLOR.good}
+                    stroke={TK_CHART_SERIES[0]}
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
@@ -783,7 +783,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     type="monotone"
                     dataKey="satisfaction7dWeighted"
                     name={t("ecommerce.customerServicePerformance.series.satisfaction7dWeighted")}
-                    stroke={CHART_COLOR.accent}
+                    stroke={TK_CHART_SERIES[1]}
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
@@ -809,12 +809,12 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     width={44}
                   />
                   <Tooltip formatter={(value) => formatSeconds(Number(value))} />
-                  <Legend verticalAlign="bottom" height={36} iconType="line" />
+                  <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                   <Line
                     type="monotone"
                     dataKey="firstResponseP50Secs"
                     name={t("ecommerce.customerServicePerformance.series.firstResponseP50")}
-                    stroke={CHART_COLOR.ink}
+                    stroke={TK_CHART_SERIES[0]}
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
@@ -839,12 +839,12 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                 <XAxis dataKey="timeLabel" tickLine={false} />
                 <YAxis tickLine={false} width={44} />
                 <Tooltip formatter={(value) => formatCount(Number(value))} />
-                <Legend verticalAlign="bottom" height={36} iconType="line" />
+                <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                 <Line
                   type="monotone"
                   dataKey="activeConversations"
                   name={t("ecommerce.customerServicePerformance.series.active")}
-                  stroke={CHART_COLOR.ink}
+                  stroke={TK_CHART_SERIES[0]}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -853,7 +853,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="pendingConversations"
                   name={t("ecommerce.customerServicePerformance.series.pending")}
-                  stroke={CHART_COLOR.warn}
+                  stroke={TK_CHART_STATUS.warning}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -862,7 +862,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="escalatedConversations"
                   name={t("ecommerce.customerServicePerformance.series.escalated")}
-                  stroke={CHART_COLOR.danger}
+                  stroke={TK_CHART_STATUS.danger}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -887,12 +887,12 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                 <XAxis dataKey="timeLabel" tickLine={false} />
                 <YAxis tickLine={false} width={44} />
                 <Tooltip formatter={(value) => formatCount(Number(value))} />
-                <Legend verticalAlign="bottom" height={36} iconType="line" />
+                <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                 <Line
                   type="monotone"
                   dataKey="escalationCreatedCount"
                   name={t("ecommerce.customerServicePerformance.series.escalationCreated")}
-                  stroke={CHART_COLOR.danger}
+                  stroke={TK_CHART_STATUS.danger}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -901,7 +901,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="escalationResolvedCount"
                   name={t("ecommerce.customerServicePerformance.series.escalationResolved")}
-                  stroke={CHART_COLOR.accent}
+                  stroke={TK_CHART_STATUS.success}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -923,12 +923,12 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                 <XAxis dataKey="timeLabel" tickLine={false} />
                 <YAxis tickLine={false} width={44} />
                 <Tooltip formatter={(value) => formatCount(Number(value))} />
-                <Legend verticalAlign="bottom" height={36} iconType="line" />
+                <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                 <Line
                   type="monotone"
                   dataKey="pendingOver5m"
                   name={t("ecommerce.customerServicePerformance.series.pendingOver5m")}
-                  stroke={CHART_COLOR.accent}
+                  stroke={TK_CHART_SERIES[0]}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -937,7 +937,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="pendingOver15m"
                   name={t("ecommerce.customerServicePerformance.series.pendingOver15m")}
-                  stroke={CHART_COLOR.warn}
+                  stroke={TK_CHART_STATUS.warning}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -946,7 +946,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="pendingOver30m"
                   name={t("ecommerce.customerServicePerformance.series.pendingOver30m")}
-                  stroke={CHART_COLOR.danger}
+                  stroke={TK_CHART_STATUS.danger}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -969,12 +969,12 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                 <XAxis dataKey="timeLabel" tickLine={false} />
                 <YAxis tickLine={false} width={44} />
                 <Tooltip formatter={(value) => formatCount(Number(value))} />
-                <Legend verticalAlign="bottom" height={36} iconType="line" />
+                <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                 <Line
                   type="monotone"
                   dataKey="agentRoundCount"
                   name={t("ecommerce.customerServicePerformance.series.agentRounds")}
-                  stroke={CHART_COLOR.accent}
+                  stroke={TK_CHART_SERIES[1]}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -983,7 +983,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   type="monotone"
                   dataKey="endedSessionCount"
                   name={t("ecommerce.customerServicePerformance.series.endedSessions")}
-                  stroke={CHART_COLOR.ink}
+                  stroke={TK_CHART_SERIES[0]}
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
@@ -1020,12 +1020,12 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     formatMoney(Number(value), guidedGmvCurrency, i18n.resolvedLanguage)
                   }
                 />
-                <Legend verticalAlign="bottom" height={36} iconType="line" />
+                <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                 <Line
                   type="monotone"
                   dataKey="guidedGmv7dAverageValue"
                   name={t("ecommerce.customerServicePerformance.series.guidedGmv")}
-                  stroke={CHART_COLOR.good}
+                  stroke={TK_CHART_SERIES[0]}
                   strokeWidth={2.6}
                   dot={false}
                   connectNulls={false}

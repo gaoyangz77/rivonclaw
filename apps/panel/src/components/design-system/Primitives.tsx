@@ -15,6 +15,8 @@ import {
 } from "react";
 import { ChevronDown, CircleAlert, CircleCheck, Inbox, Info, TriangleAlert } from "lucide-react";
 import { Select, type SelectOption } from "../inputs/Select.js";
+import { FieldSupport, describedBy, fieldSupportIds } from "./FieldSupport.js";
+import { TkProgress, type TkProgressTone } from "./Progress.js";
 import "./tk-v1.css";
 
 function cx(...values: Array<string | false | null | undefined>) {
@@ -248,6 +250,25 @@ export function TkFormStack({ gap = "md", className, children, ...props }: TkFor
   );
 }
 
+export interface TkFormRowProps extends HTMLAttributes<HTMLDivElement> {
+  /** How many fields share the line; default 2. */
+  columns?: 2 | 3;
+}
+
+/**
+ * Fields that belong on one line (README 6.27): a minimum and a maximum, a start and an end, a pair
+ * of selects. The columns are equal and use the form stack's gap; labels share one line and
+ * controls share one line, so a hint or an error under one field never pushes its neighbour's
+ * control down. One column below 640px. A child's own `width` step still applies inside its column.
+ */
+export function TkFormRow({ columns = 2, className, children, ...props }: TkFormRowProps) {
+  return (
+    <div className={cx("tk-v1-form-row", `tk-v1-form-row-${columns}`, className)} {...props}>
+      {children}
+    </div>
+  );
+}
+
 export interface TkFormGroupProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
   title: ReactNode;
   description?: ReactNode;
@@ -298,10 +319,16 @@ export const TkToolbar = forwardRef<HTMLDivElement, TkToolbarProps>(function TkT
 export interface TkTableFrameProps extends HTMLAttributes<HTMLDivElement> {
   compact?: boolean;
   variant?: "standalone" | "embedded";
+  /**
+   * The table is refreshing and its rows are about to change (README 6.6): the body rows dim, a thin
+   * bar moves along the frame's top edge and `aria-busy` is set. The rows stay in place, readable
+   * and clickable. Not for the first load, which is `TkLoadingState`.
+   */
+  busy?: boolean;
 }
 
 export const TkTableFrame = forwardRef<HTMLDivElement, TkTableFrameProps>(function TkTableFrame(
-  { compact = false, variant = "standalone", className, children, ...props },
+  { compact = false, variant = "standalone", busy = false, className, children, ...props },
   ref,
 ) {
   return (
@@ -311,8 +338,10 @@ export const TkTableFrame = forwardRef<HTMLDivElement, TkTableFrameProps>(functi
         "tk-v1-table-frame",
         `tk-v1-table-frame-${variant}`,
         compact && "tk-v1-table-compact",
+        busy && "tk-v1-table-frame-busy",
         className,
       )}
+      aria-busy={busy || undefined}
       {...props}
     >
       {children}
@@ -565,7 +594,8 @@ export interface TkBadgeProps extends Pick<
   /**
    * Makes the badge a button that opens its details. The badge itself is the control, so pair it
    * with `aria-expanded` (or `aria-haspopup`) to say what it opens. Without it the badge is a
-   * non-interactive `span`; the interactive props are ignored in that case.
+   * non-interactive `span`; the interactive props are ignored in that case, except `title`, which
+   * the `span` carries so a badge can explain itself.
    */
   onClick?: MouseEventHandler<HTMLButtonElement>;
 }
@@ -575,6 +605,7 @@ export function TkBadge({
   dot = false,
   children,
   onClick,
+  title,
   ...buttonProps
 }: TkBadgeProps) {
   const className = cx("tk-v1-badge", `tk-v1-badge-${tone}`, onClick && "tk-v1-badge-action");
@@ -586,12 +617,17 @@ export function TkBadge({
   );
   if (onClick) {
     return (
-      <button type="button" className={className} onClick={onClick} {...buttonProps}>
+      <button type="button" className={className} onClick={onClick} title={title} {...buttonProps}>
         {content}
       </button>
     );
   }
-  return <span className={className}>{content}</span>;
+  // The interactive props are ignored here, but a title still explains what the badge says.
+  return (
+    <span className={className} title={title}>
+      {content}
+    </span>
+  );
 }
 
 /**
@@ -642,7 +678,7 @@ export function TkField({
 }: TkFieldProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
-  const supportId = `${inputId}-support`;
+  const { errorId, hintId } = fieldSupportIds(inputId, error, hint);
 
   return (
     <div className={cx("tk-v1-field", controlWidthClass(width), error && "tk-v1-field-error", className)}>
@@ -655,16 +691,12 @@ export function TkField({
           id={inputId}
           className="tk-v1-input"
           aria-invalid={error ? true : undefined}
-          aria-describedby={hint || error ? supportId : undefined}
+          aria-describedby={describedBy(errorId, hintId)}
           {...props}
         />
         {suffix && <span className="tk-v1-input-suffix">{suffix}</span>}
       </div>
-      {(error || hint) && (
-        <div id={supportId} className="tk-v1-field-support">
-          {error ?? hint}
-        </div>
-      )}
+      <FieldSupport error={error} hint={hint} errorId={errorId} hintId={hintId} />
     </div>
   );
 }
@@ -672,18 +704,31 @@ export function TkField({
 export interface TkSelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label: string;
   hint?: string;
+  /** Shown first, in the danger tone; the hint stays under it. */
+  error?: string;
   /** The control's width; see {@link TkControlWidth}. */
   width?: TkControlWidth;
   children: ReactNode;
 }
 
-export function TkSelect({ label, hint, width, className, id, children, ...props }: TkSelectProps) {
+export function TkSelect({
+  label,
+  hint,
+  error,
+  width,
+  className,
+  id,
+  children,
+  ...props
+}: TkSelectProps) {
   const generatedId = useId();
   const selectId = id ?? generatedId;
-  const hintId = `${selectId}-hint`;
+  const { errorId, hintId } = fieldSupportIds(selectId, error, hint);
 
   return (
-    <div className={cx("tk-v1-field", controlWidthClass(width), className)}>
+    <div
+      className={cx("tk-v1-field", controlWidthClass(width), error && "tk-v1-field-error", className)}
+    >
       <label className="tk-v1-label" htmlFor={selectId}>
         {label}
       </label>
@@ -691,7 +736,8 @@ export function TkSelect({ label, hint, width, className, id, children, ...props
         <select
           id={selectId}
           className="tk-v1-select"
-          aria-describedby={hint ? hintId : undefined}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy(errorId, hintId)}
           {...props}
         >
           {children}
@@ -703,11 +749,7 @@ export function TkSelect({ label, hint, width, className, id, children, ...props
           aria-hidden="true"
         />
       </div>
-      {hint && (
-        <div id={hintId} className="tk-v1-field-support">
-          {hint}
-        </div>
-      )}
+      <FieldSupport error={error} hint={hint} errorId={errorId} hintId={hintId} />
     </div>
   );
 }
@@ -720,6 +762,8 @@ export interface TkChoiceSelectProps {
   onChange: (value: string) => void;
   options: SelectOption[];
   hint?: string;
+  /** Shown first, in the danger tone; the hint stays under it. */
+  error?: string;
   disabled?: boolean;
   placeholder?: string;
   searchable?: boolean;
@@ -738,6 +782,7 @@ export function TkChoiceSelect({
   onChange,
   options,
   hint,
+  error,
   disabled,
   placeholder,
   searchable,
@@ -747,11 +792,11 @@ export function TkChoiceSelect({
   className,
 }: TkChoiceSelectProps) {
   const generatedId = useId();
-  const hintId = `${generatedId}-hint`;
+  const { errorId, hintId } = fieldSupportIds(generatedId, error, hint);
 
   return (
     <div
-      className={cx("tk-v1-field", controlWidthClass(width), className)}
+      className={cx("tk-v1-field", controlWidthClass(width), error && "tk-v1-field-error", className)}
       data-required={required ? "" : undefined}
     >
       <span className={cx("tk-v1-label", hideLabel && "tk-v1-label-hidden")}>{label}</span>
@@ -761,17 +806,13 @@ export function TkChoiceSelect({
         options={options}
         placeholder={placeholder}
         ariaLabel={label}
-        ariaDescribedBy={hint ? hintId : undefined}
+        ariaDescribedBy={describedBy(errorId, hintId)}
         disabled={disabled}
         searchable={searchable}
         searchPlaceholder={searchPlaceholder}
         className="tk-v1-choice-select-control"
       />
-      {hint && (
-        <div id={hintId} className="tk-v1-field-support">
-          {hint}
-        </div>
-      )}
+      <FieldSupport error={error} hint={hint} errorId={errorId} hintId={hintId} />
     </div>
   );
 }
@@ -1160,16 +1201,24 @@ export function TkAlert({
   );
 }
 
+export type TkMetricDeltaTone = "success" | "warning" | "danger" | "neutral";
+
 export function TkMetric({
   label,
   value,
   delta,
+  deltaTone = "success",
+  progress,
   note,
 }: {
   label: string;
   value: string;
-  /** A favourable change ("+12% vs last week"), in the success tone. */
+  /** A change ("+12% vs last week"); in the success tone unless `deltaTone` says otherwise. */
   delta?: string;
+  /** The tone of `delta`: `success` (default) a favourable change, `warning` or `danger` an unfavourable one, `neutral` a change that is neither. */
+  deltaTone?: TkMetricDeltaTone;
+  /** A bar under the number: how far the number is toward a limit. `label` names the bar. */
+  progress?: { value: number; max?: number; tone?: TkProgressTone; label: string };
   /** A quiet line under the number: what it covers, or when it was counted. */
   note?: string;
 }) {
@@ -1177,7 +1226,19 @@ export function TkMetric({
     <div className="tk-v1-metric">
       <span>{label}</span>
       <strong>{value}</strong>
-      {delta && <small>{delta}</small>}
+      {delta && <small className={`tk-v1-metric-delta-${deltaTone}`}>{delta}</small>}
+      {progress && (
+        <div className="tk-v1-metric-progress">
+          <TkProgress
+            label={progress.label}
+            hideLabel
+            value={progress.value}
+            max={progress.max}
+            tone={progress.tone}
+            size="sm"
+          />
+        </div>
+      )}
       {note && <p className="tk-v1-metric-note">{note}</p>}
     </div>
   );

@@ -1,0 +1,74 @@
+/* CSS ownership: Design System chip select (TkChipSelect; README 6.26). */
+
+.tk-v1-chip-select-head {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+  min-width: 0;
+}
+
+.tk-v1-chip-select-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+}
+
+.tk-v1-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: var(--tk-v1-control-compact);
+  padding: 0 var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-bg-raised);
+  color: var(--tk-v1-fg-secondary);
+  font: 400 var(--tk-v1-type-control) / var(--tk-v1-line-control) var(--tk-v1-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color var(--tk-v1-fast),
+    background-color var(--tk-v1-fast),
+    color var(--tk-v1-fast);
+}
+
+.tk-v1-chip:hover:not(:disabled) {
+  border-color: var(--tk-v1-border-strong);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-chip:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-chip[aria-pressed="true"] {
+  border-color: var(--tk-v1-accent);
+  background: var(--tk-v1-accent-soft);
+  color: var(--tk-v1-accent-text);
+  font-weight: 500;
+}
+
+.tk-v1-chip:disabled {
+  border-color: var(--tk-v1-border-subtle);
+  color: var(--tk-v1-fg-disabled);
+  cursor: not-allowed;
+}
+
+.tk-v1-chip-select-empty,
+.tk-v1-chip-select-summary {
+  margin: 0;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-chip-select-empty,
+.tk-v1-chip-select-summary {
+  max-width: 76ch;
+}
+
+.tk-v1-chip-select-warning {
+  color: var(--tk-v1-warning);
+}

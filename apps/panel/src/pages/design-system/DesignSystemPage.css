@@ -493,6 +493,18 @@
   grid-column: 1 / -1;
 }
 
+/* Specimen frames of the added parts: a narrow step row, a sample chart. */
+.tk-design-lab-steps-narrow {
+  max-width: 480px;
+}
+
+.tk-design-lab-chart {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+}
+
 .tk-design-lab-patterns {
   display: grid;
   gap: var(--tk-v1-space-4);

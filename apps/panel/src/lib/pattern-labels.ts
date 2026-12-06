@@ -1,4 +1,4 @@
-import type { TFunction } from "i18next";
+import i18next, { type TFunction } from "i18next";
 
 /**
  * The words of the shared page-pattern parts (Design System README 6.19), read from
@@ -15,21 +15,28 @@ export function paginationLabels(t: TFunction) {
   };
 }
 
-/** The summary of an offset-paged list: the range shown and, when it is known, the total. */
+/**
+ * The summary of an offset-paged list: the range shown and, when it is known, the total. The
+ * numbers are grouped for the current language ("1,234" in English, "1.234" in German), the way
+ * every count in the Panel is (`Intl.NumberFormat` with the active i18n language).
+ */
 export function paginationSummary(
   t: TFunction,
   range: { page: number; pageSize: number; shown: number; total?: number | null },
 ): string {
+  const count = new Intl.NumberFormat(i18next.language);
+  const total = range.total == null ? null : count.format(range.total);
   if (range.shown === 0) {
-    return range.total == null
-      ? t("patternParts.pagination.rangeNoTotal", { from: 0, to: 0 })
-      : t("patternParts.pagination.range", { from: 0, to: 0, total: range.total });
+    return total === null
+      ? t("patternParts.pagination.rangeNoTotal", { from: count.format(0), to: count.format(0) })
+      : t("patternParts.pagination.range", { from: count.format(0), to: count.format(0), total });
   }
-  const from = (range.page - 1) * range.pageSize + 1;
-  const to = from + range.shown - 1;
-  return range.total == null
+  const first = (range.page - 1) * range.pageSize + 1;
+  const from = count.format(first);
+  const to = count.format(first + range.shown - 1);
+  return total === null
     ? t("patternParts.pagination.rangeNoTotal", { from, to })
-    : t("patternParts.pagination.range", { from, to, total: range.total });
+    : t("patternParts.pagination.range", { from, to, total });
 }
 
 /** The page-size control of `TkPagination`, without its value and handler. */

@@ -11,7 +11,9 @@ import {
   TkChoiceSelect,
   TkField,
   TkFormGroup,
+  TkFormRow,
   TkFormStack,
+  TkMetric,
   TkEmptyState,
   TkLoadingState,
   TkIconButton,
@@ -538,5 +540,149 @@ describe("design-system primitives", () => {
     expect(badge.getAttribute("type")).toBe("button");
     fireEvent.click(badge);
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("puts a title on the plain badge's span", () => {
+    render(<TkBadge title="Last synced 2 minutes ago">Synced</TkBadge>);
+    const badge = screen.getByText("Synced");
+    expect(badge.tagName).toBe("SPAN");
+    expect(badge.getAttribute("title")).toBe("Last synced 2 minutes ago");
+  });
+
+  it("shows an error first and the hint under it, and describes the control by both", () => {
+    render(<TkField label="Daily quota" error="Quota is too high." hint="Whole numbers, 1 to 500." />);
+    const input = screen.getByRole("textbox", { name: "Daily quota" });
+    const [error, hint] = (input.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .map((id) => document.getElementById(id));
+    expect(error?.textContent).toBe("Quota is too high.");
+    expect(error?.className).toContain("tk-v1-field-support-error");
+    expect(hint?.textContent).toBe("Whole numbers, 1 to 500.");
+    expect(hint?.className).not.toContain("tk-v1-field-support-error");
+    expect(error?.nextElementSibling).toBe(hint);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("keeps the hint alone as before when there is no error", () => {
+    render(<TkField label="Daily quota" hint="Whole numbers." />);
+    const input = screen.getByRole("textbox", { name: "Daily quota" });
+    expect(document.getElementById(input.getAttribute("aria-describedby") ?? "")?.textContent).toBe(
+      "Whole numbers.",
+    );
+    expect(input.getAttribute("aria-invalid")).toBeNull();
+  });
+
+  it("gives TkSelect an error that shows with its hint", () => {
+    render(
+      <TkSelect label="Region" error="Pick a region." hint="Where orders ship from.">
+        <option value="">-</option>
+      </TkSelect>,
+    );
+    const select = screen.getByRole("combobox", { name: "Region" });
+    expect(select.getAttribute("aria-invalid")).toBe("true");
+    const described = (select.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .map((id) => document.getElementById(id)?.textContent);
+    expect(described).toEqual(["Pick a region.", "Where orders ship from."]);
+  });
+
+  it("gives TkChoiceSelect an error that shows with its hint", () => {
+    render(
+      <TkChoiceSelect
+        label="Shop"
+        value=""
+        onChange={() => {}}
+        options={[{ value: "a", label: "Lumen" }]}
+        error="Pick a shop."
+        hint="Shops you manage."
+      />,
+    );
+    const trigger = screen.getByRole("button", { name: "Shop" });
+    const described = (trigger.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .map((id) => document.getElementById(id)?.textContent);
+    expect(described).toEqual(["Pick a shop.", "Shops you manage."]);
+  });
+
+  it("lays fields on one line in equal columns, two by default", () => {
+    const { container } = render(
+      <>
+        <TkFormRow data-testid="pair">
+          <TkField label="Minimum" />
+          <TkField label="Maximum" hint="Up to 500." />
+        </TkFormRow>
+        <TkFormRow columns={3} data-testid="triple">
+          <TkField label="A" />
+          <TkField label="B" />
+          <TkField label="C" />
+        </TkFormRow>
+      </>,
+    );
+    expect(screen.getByTestId("pair").className).toContain("tk-v1-form-row-2");
+    expect(screen.getByTestId("triple").className).toContain("tk-v1-form-row-3");
+    expect(container.querySelectorAll("[data-testid='pair'] > .tk-v1-field")).toHaveLength(2);
+  });
+
+  it("tones a metric's change and draws its progress bar", () => {
+    const { container } = render(
+      <>
+        <TkMetric label="Orders" value="912" delta="+3%" />
+        <TkMetric label="Refunds" value="40" delta="+9%" deltaTone="danger" />
+        <TkMetric
+          label="Quota used"
+          value="64%"
+          progress={{ value: 64, max: 100, tone: "warning", label: "Quota used" }}
+        />
+      </>,
+    );
+    const deltas = Array.from(container.querySelectorAll(".tk-v1-metric > small"));
+    expect(deltas[0]?.className).toBe("tk-v1-metric-delta-success");
+    expect(deltas[1]?.className).toBe("tk-v1-metric-delta-danger");
+    const bar = screen.getByRole("progressbar", { name: "Quota used" }) as HTMLProgressElement;
+    expect(bar.value).toBe(64);
+    expect(bar.closest(".tk-v1-metric-progress")).not.toBeNull();
+    expect(bar.closest(".tk-v1-progress")?.className).toContain("tk-v1-progress-sm");
+    expect(container.querySelectorAll(".tk-v1-metric-progress")).toHaveLength(1);
+  });
+
+  it("marks a refreshing table busy without blocking its rows", () => {
+    const onActivate = vi.fn();
+    const { container } = render(
+      <TkTableFrame busy>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+            </tr>
+          </thead>
+          <tbody>
+            <TkInteractiveTableRow aria-label="Open Row" onActivate={onActivate}>
+              <td>Row</td>
+            </TkInteractiveTableRow>
+          </tbody>
+        </table>
+      </TkTableFrame>,
+    );
+    const frame = container.firstElementChild as HTMLElement;
+    expect(frame.getAttribute("aria-busy")).toBe("true");
+    expect(frame.className).toContain("tk-v1-table-frame-busy");
+    fireEvent.click(screen.getByText("Row"));
+    expect(onActivate).toHaveBeenCalled();
+  });
+
+  it("is not busy unless asked", () => {
+    const { container } = render(
+      <TkTableFrame>
+        <table>
+          <tbody>
+            <tr>
+              <td>Row</td>
+            </tr>
+          </tbody>
+        </table>
+      </TkTableFrame>,
+    );
+    expect(container.firstElementChild?.getAttribute("aria-busy")).toBeNull();
+    expect(container.firstElementChild?.className).not.toContain("tk-v1-table-frame-busy");
   });
 });

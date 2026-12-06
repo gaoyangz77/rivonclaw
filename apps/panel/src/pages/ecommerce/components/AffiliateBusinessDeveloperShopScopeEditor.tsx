@@ -4,10 +4,10 @@ import { useTranslation } from "react-i18next";
 import {
   TkAlert,
   TkButton,
+  TkCheckbox,
   TkField,
   TkPanel,
   TkPanelBody,
-  TkPrivate,
 } from "../../../components/design-system/index.js";
 import { formatShopRegionLabel } from "../../../lib/ecommerce-labels.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../../lib/shop-display.js";
@@ -186,26 +186,21 @@ export const AffiliateBusinessDeveloperShopScopeEditor = observer(
                             </small>
                           </div>
                           {grantableRegion && (
-                            <label className="affiliate-bd-scope-check affiliate-bd-scope-whole">
-                              <input
-                                type="checkbox"
-                                checked={state.wholeRegion}
-                                ref={(element) => {
-                                  if (element) element.indeterminate = state.indeterminate;
-                                }}
-                                onChange={(event) =>
-                                  onChange(
-                                    toggleShopScopeRegion(
-                                      value,
-                                      grantableRegion,
-                                      event.target.checked,
-                                      group.shopIds,
-                                    ),
-                                  )
-                                }
-                              />
-                              <span>{t("ecommerce.affiliateTeam.shopScopeWholeRegion")}</span>
-                            </label>
+                            <TkCheckbox
+                              label={t("ecommerce.affiliateTeam.shopScopeWholeRegion")}
+                              checked={state.wholeRegion}
+                              indeterminate={state.indeterminate}
+                              onChange={(checked) =>
+                                onChange(
+                                  toggleShopScopeRegion(
+                                    value,
+                                    grantableRegion,
+                                    checked,
+                                    group.shopIds,
+                                  ),
+                                )
+                              }
+                            />
                           )}
                         </header>
                         {state.wholeRegion && (
@@ -238,21 +233,15 @@ export const AffiliateBusinessDeveloperShopScopeEditor = observer(
                             const display = shopDisplayLabel(shop, shop.id);
                             return (
                               <li key={shopId}>
-                                <label className="affiliate-bd-scope-check">
-                                  <input
-                                    type="checkbox"
-                                    checked={state.wholeRegion || value.shopIds.includes(shopId)}
-                                    disabled={state.wholeRegion}
-                                    onChange={(event) =>
-                                      onChange(
-                                        toggleShopScopeShop(value, shopId, event.target.checked),
-                                      )
-                                    }
-                                  />
-                                  <TkPrivate sensitive={display.sensitive}>
-                                    {display.text}
-                                  </TkPrivate>
-                                </label>
+                                <TkCheckbox
+                                  label={display.text}
+                                  labelSensitive={display.sensitive}
+                                  checked={state.wholeRegion || value.shopIds.includes(shopId)}
+                                  disabled={state.wholeRegion}
+                                  onChange={(checked) =>
+                                    onChange(toggleShopScopeShop(value, shopId, checked))
+                                  }
+                                />
                               </li>
                             );
                           })}
@@ -279,16 +268,14 @@ export const AffiliateBusinessDeveloperShopScopeEditor = observer(
               </small>
               <div className="affiliate-bd-scope-region-grid">
                 {regionsWithoutShops.map((region) => (
-                  <label className="affiliate-bd-scope-check" key={region}>
-                    <input
-                      type="checkbox"
-                      checked={value.regions.includes(region)}
-                      onChange={(event) =>
-                        onChange(toggleShopScopeRegion(value, region, event.target.checked, []))
-                      }
-                    />
-                    <span>{formatShopRegionLabel(region, t)}</span>
-                  </label>
+                  <TkCheckbox
+                    key={region}
+                    label={formatShopRegionLabel(region, t)}
+                    checked={value.regions.includes(region)}
+                    onChange={(checked) =>
+                      onChange(toggleShopScopeRegion(value, region, checked, []))
+                    }
+                  />
                 ))}
               </div>
             </details>

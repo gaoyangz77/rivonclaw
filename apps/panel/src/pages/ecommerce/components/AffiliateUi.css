@@ -5,7 +5,6 @@
 .affiliate-page-shell {
   --affiliate-panel-radius: var(--tk-v1-radius-4);
   --affiliate-modal-radius: var(--tk-v1-radius-5);
-  --affiliate-inspector-width: 340px;
   --affiliate-line: color-mix(in srgb, var(--tk-v1-border-subtle) 88%, var(--tk-v1-fg-default) 12%);
   --affiliate-panel: var(--tk-v1-bg-surface);
   --affiliate-panel-muted: color-mix(in srgb, var(--tk-v1-bg-subtle) 88%, var(--tk-v1-bg-surface));
@@ -241,81 +240,6 @@
 .affiliate-product-summary.affiliate-entity-card-compact .affiliate-product-thumb-button {
   width: 56px;
   height: 56px;
-}
-
-.affiliate-context-inspector {
-  display: flex;
-  flex-direction: column;
-  width: 0;
-  min-width: 0;
-  overflow: hidden;
-  border-left: 0 solid var(--affiliate-line);
-  background: var(--affiliate-panel-muted);
-  opacity: 0;
-  transition:
-    width 180ms ease,
-    opacity 150ms ease,
-    border-width 180ms ease;
-}
-
-.affiliate-context-inspector.is-open {
-  width: var(--affiliate-inspector-width);
-  min-width: var(--affiliate-inspector-width);
-  border-left-width: 1px;
-  opacity: 1;
-}
-
-.affiliate-context-inspector-header {
-  display: flex;
-  min-width: var(--affiliate-inspector-width);
-  min-height: 48px;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--tk-v1-space-3);
-  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
-  border-bottom: 1px solid var(--affiliate-line);
-  background: var(--affiliate-panel);
-}
-
-.affiliate-context-inspector-header-main {
-  display: grid;
-  min-width: 0;
-  flex: 1 1 auto;
-  gap: 8px;
-}
-
-.affiliate-context-inspector-header strong {
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-}
-
-.affiliate-context-inspector-close {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--tk-v1-fg-muted);
-  cursor: pointer;
-  font-size: 20px;
-}
-
-.affiliate-context-inspector-close:hover {
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-default);
-}
-
-.affiliate-context-inspector-body {
-  display: grid;
-  width: var(--affiliate-inspector-width);
-  align-content: start;
-  gap: 10px;
-  min-height: 0;
-  flex: 1 1 auto;
-  padding: 12px;
-  overflow-y: auto;
 }
 
 .affiliate-campaign-product-rate-list {
@@ -807,25 +731,11 @@
   }
 }
 
-/* Creator workspace: primary work reads first; relationship controls live in
-   a contextual inspector on the right and become a drawer on narrower screens. */
-.affiliate-relationship-work-modal {
-  --affiliate-inspector-width: clamp(340px, 22vw, 380px);
-}
-
+/* Creator detail: the context column and the work column are `TkModalPanes`; the toggle in the
+   dialog header shows from 1080px down, where the column starts closed. */
 .affiliate-relationship-readonly-banner {
   flex: 0 0 auto;
   margin: var(--tk-v1-space-3) var(--tk-v1-space-5);
-}
-
-.affiliate-relationship-work-modal .affiliate-relationship-workspace-body {
-  position: relative;
-  display: flex;
-  min-height: 0;
-  gap: 0;
-  overflow: hidden;
-  padding: 0;
-  background: var(--affiliate-panel);
 }
 
 .affiliate-relationship-work-modal .affiliate-relationship-header-progress {
@@ -865,30 +775,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.affiliate-relationship-work-modal .affiliate-collaboration-work-pane {
-  order: 1;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.affiliate-relationship-work-modal
-  .affiliate-context-inspector.affiliate-collaboration-context-pane {
-  display: flex;
-  flex-direction: column;
-  order: 2;
-  padding: 0;
-  border-right: 0;
-  background: var(--affiliate-panel-muted);
-}
-
-.affiliate-relationship-work-modal
-  .affiliate-context-inspector
-  .affiliate-relationship-work-side-card {
-  padding: 11px;
-  border-radius: var(--tk-v1-radius-3);
-  box-shadow: none;
 }
 
 .affiliate-relationship-work-modal .affiliate-relationship-work-side-facts {
@@ -977,84 +863,8 @@
   color: var(--tk-v1-danger);
 }
 
-.affiliate-relationship-inspector-mobile-toggle,
-.affiliate-relationship-work-modal
-  .affiliate-collaboration-context-pane
-  .affiliate-context-inspector-close {
+.affiliate-relationship-inspector-mobile-toggle {
   display: none;
-}
-
-.affiliate-relationship-context-nav {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0 -2px -10px;
-}
-
-.affiliate-relationship-context-nav button {
-  min-width: 0;
-  min-height: 32px;
-  overflow: hidden;
-  padding: 5px 2px 8px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--tk-v1-fg-muted);
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
-}
-
-.affiliate-relationship-context-nav button:hover {
-  background: transparent;
-  color: var(--tk-v1-fg-default);
-}
-
-.affiliate-relationship-context-nav button.is-active {
-  border-bottom-color: var(--tk-v1-accent);
-  background: transparent;
-  color: var(--tk-v1-accent);
-  box-shadow: none;
-}
-
-.affiliate-context-inspector-header.is-navigation-only {
-  min-height: 44px;
-  align-items: stretch;
-  padding: 0 var(--tk-v1-space-3);
-}
-
-.affiliate-context-inspector-header.is-navigation-only .affiliate-context-inspector-header-main {
-  display: flex;
-  align-items: stretch;
-  gap: 0;
-}
-
-/* The -1px is a border hairline, not spacing: it pulls the tab rail's own
-   bottom border onto the header's so the active tab reads as continuous. The
-   design system has no border-width token -- it writes 1px literally too. */
-.affiliate-context-inspector-header.is-navigation-only .affiliate-relationship-context-nav {
-  flex: 1 1 auto;
-  align-self: stretch;
-  margin: 0 0 -1px;
-}
-
-.affiliate-context-inspector-header.is-navigation-only .affiliate-relationship-context-nav button {
-  min-height: 44px;
-  padding: var(--tk-v1-space-2) var(--tk-v1-space-1);
-  font-size: 13px;
-}
-
-.affiliate-context-inspector-header.is-navigation-only .affiliate-context-inspector-close {
-  align-self: center;
-  margin-left: var(--tk-v1-space-2);
 }
 
 .affiliate-creator-contact-panel {
@@ -1114,10 +924,6 @@
 .affiliate-creator-contact-health span.is-ready {
   background: color-mix(in srgb, var(--tk-v1-success) 10%, var(--tk-v1-bg-surface));
   color: color-mix(in srgb, var(--tk-v1-success) 78%, var(--tk-v1-fg-default));
-}
-
-.affiliate-relationship-work-modal .affiliate-collaboration-tab-panel {
-  background: var(--affiliate-panel);
 }
 
 .affiliate-relationship-work-modal .affiliate-proposal-empty {
@@ -1543,47 +1349,8 @@
     justify-content: flex-start;
   }
 
-  .affiliate-context-inspector {
-    position: absolute;
-    z-index: 5;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(var(--affiliate-inspector-width), calc(100vw - 48px));
-    min-width: 0;
-    border-left-width: 1px;
-    box-shadow: -18px 0 42px color-mix(in srgb, var(--tk-v1-fg-default) 14%, transparent);
-    opacity: 0;
-    pointer-events: none;
-    transform: translateX(100%);
-  }
-
-  .affiliate-context-inspector.is-open {
-    width: min(var(--affiliate-inspector-width), calc(100vw - 48px));
-    min-width: 0;
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateX(0);
-  }
-
   .affiliate-relationship-inspector-mobile-toggle {
     display: inline-flex;
-  }
-
-  .affiliate-relationship-work-modal
-    .affiliate-collaboration-context-pane
-    .affiliate-context-inspector-close {
-    display: grid;
-  }
-
-  .affiliate-relationship-work-modal
-    .affiliate-context-inspector.affiliate-collaboration-context-pane {
-    position: absolute;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    padding: 0;
-    border-bottom: 0;
   }
 
   .affiliate-campaign-product-rate-row {
@@ -1656,7 +1423,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .affiliate-entity-card,
-  .affiliate-context-inspector,
   .affiliate-metric {
     transition: none;
   }
@@ -1734,8 +1500,17 @@
    the compact route-aware composer stays available at the bottom. */
 .affiliate-relationship-work-modal .affiliate-conversation-tab-panel {
   display: flex;
+  height: 100%;
   min-height: 0;
   overflow: hidden;
+}
+
+/* Below 960px the panes stack and the dialog scrolls as one: the conversation keeps its own scroll
+   at a fixed height instead of filling a column. */
+@media (max-width: 959px) {
+  .affiliate-relationship-work-modal .affiliate-conversation-tab-panel {
+    height: min(640px, 80dvh);
+  }
 }
 
 .affiliate-relationship-work-modal .affiliate-conversation-tab {
@@ -1818,13 +1593,6 @@
 .affiliate-message-composer-subject {
   flex: 1 1 18rem;
   min-width: 0;
-}
-
-.affiliate-relationship-work-modal .affiliate-message-composer-text {
-  min-height: 52px;
-  max-height: 108px;
-  padding: 7px 10px;
-  line-height: 1.4;
 }
 
 .affiliate-relationship-work-modal .affiliate-message-composer-footer {

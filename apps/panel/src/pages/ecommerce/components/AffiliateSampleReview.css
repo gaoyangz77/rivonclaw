@@ -36,24 +36,6 @@
   overflow-wrap: anywhere;
 }
 
-.affiliate-workbench-review-note-field {
-  display: grid;
-  gap: var(--tk-v1-space-2);
-  color: var(--tk-v1-fg-secondary);
-  font-size: var(--tk-v1-type-supporting);
-}
-
-.affiliate-workbench-review-note-field > span {
-  color: var(--tk-v1-fg-default);
-  font-weight: 600;
-}
-
-.affiliate-workbench-review-note-field small {
-  justify-self: end;
-  color: var(--tk-v1-fg-muted);
-  font-variant-numeric: tabular-nums;
-}
-
 .affiliate-sample-shop-identity {
   display: flex;
   flex-wrap: wrap;
@@ -114,13 +96,4 @@
 .affiliate-sample-review-result .affiliate-sample-review-result-reviewer time::before {
   content: "·";
   margin-inline-end: var(--tk-v1-space-2);
-}
-
-/* The marker sits before the status text; keep it from stretching or wrapping. */
-.affiliate-sample-origin-badge {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  margin-inline-end: var(--tk-v1-space-2);
-  vertical-align: middle;
 }

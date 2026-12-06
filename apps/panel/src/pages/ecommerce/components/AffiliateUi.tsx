@@ -179,53 +179,6 @@ export function AffiliateStatusPill({
   );
 }
 
-export function AffiliateContextInspector({
-  children,
-  open,
-  title,
-  headerContent,
-  onClose,
-  className,
-}: {
-  children: ReactNode;
-  open: boolean;
-  title?: ReactNode;
-  headerContent?: ReactNode;
-  onClose: () => void;
-  className?: string;
-}) {
-  const hasTitle = title !== null && title !== undefined && title !== false;
-  const hasHeaderContent =
-    headerContent !== null && headerContent !== undefined && headerContent !== false;
-  return (
-    <aside
-      className={classes("affiliate-context-inspector", open && "is-open", className)}
-      aria-hidden={!open}
-    >
-      <div
-        className={classes(
-          "affiliate-context-inspector-header",
-          !hasTitle && hasHeaderContent && "is-navigation-only",
-        )}
-      >
-        <div className="affiliate-context-inspector-header-main">
-          {hasTitle ? <strong>{title}</strong> : null}
-          {headerContent}
-        </div>
-        <button
-          className="affiliate-context-inspector-close"
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-        >
-          ×
-        </button>
-      </div>
-      <div className="affiliate-context-inspector-body">{children}</div>
-    </aside>
-  );
-}
-
 export type AffiliateEntityCardVariant = "listing" | "embedded" | "compact";
 
 export function affiliateEntityCardClassName(

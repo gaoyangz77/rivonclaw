@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TkTextArea } from "./TextArea.js";
@@ -43,13 +43,52 @@ describe("TkTextArea", () => {
     expect(screen.getByRole("textbox", { name: "Business prompt" })).toBeTruthy();
   });
 
-  it("shows no counter unless asked and reports an error instead of the hint", () => {
-    render(<TkTextArea label="Addition" value="x" onChange={() => {}} maxLength={9} error="Required" hint="ignored" />);
+  it("shows no counter unless asked, and shows the error first with the hint under it", () => {
+    render(<TkTextArea label="Addition" value="x" onChange={() => {}} maxLength={9} error="Required" hint="Up to 9 characters" />);
     expect(screen.queryByText("1 / 9")).toBeNull();
     const field = screen.getByRole("textbox", { name: "Addition" });
     expect(field.getAttribute("aria-invalid")).toBe("true");
-    expect(screen.getByText("Required")).toBeTruthy();
-    expect(screen.queryByText("ignored")).toBeNull();
+    const described = (field.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .map((id) => document.getElementById(id));
+    expect(described.map((node) => node?.textContent)).toEqual(["Required", "Up to 9 characters"]);
+    expect(described[0]?.className).toContain("tk-v1-field-support-error");
+    expect(described[1]?.className).not.toContain("tk-v1-field-support-error");
+  });
+
+  it("lists error, hint and counter together in the description", () => {
+    render(
+      <TkTextArea label="Addition" value="ab" onChange={() => {}} maxLength={9} showCount error="Required" hint="Hint" />,
+    );
+    const field = screen.getByRole("textbox", { name: "Addition" });
+    const described = (field.getAttribute("aria-describedby") ?? "")
+      .split(" ")
+      .map((id) => document.getElementById(id)?.textContent);
+    expect(described).toEqual(["Required", "Hint", "2 / 9"]);
+  });
+
+  it("reaches the textarea through ref", () => {
+    const ref = createRef<HTMLTextAreaElement>();
+    render(<TkTextArea ref={ref} label="Addition" value="x" onChange={() => {}} />);
+    expect(ref.current).toBe(screen.getByRole("textbox", { name: "Addition" }));
+  });
+
+  it("puts a label action at the trailing end of the label row, unless the label is hidden", () => {
+    const { rerender } = render(
+      <TkTextArea label="Template" value="" onChange={() => {}} labelAction={<button type="button">Reset</button>} />,
+    );
+    const row = screen.getByText("Template").parentElement;
+    expect(row?.className).toBe("tk-v1-label-row");
+    expect(row?.lastElementChild?.contains(screen.getByRole("button", { name: "Reset" }))).toBe(true);
+    rerender(
+      <TkTextArea label="Template" hideLabel value="" onChange={() => {}} labelAction={<button type="button">Reset</button>} />,
+    );
+    expect(screen.queryByRole("button", { name: "Reset" })).toBeNull();
+  });
+
+  it("passes readOnly through to the textarea", () => {
+    render(<TkTextArea label="Prompt" value="Fixed" onChange={() => {}} readOnly />);
+    expect((screen.getByRole("textbox", { name: "Prompt" }) as HTMLTextAreaElement).readOnly).toBe(true);
   });
 
   it("can be disabled", () => {

@@ -120,11 +120,7 @@ export function AffiliateDetailOrdersModal({
               />
             )
           ) : (
-            <TkTableFrame
-              ref={tableRef}
-              className="affiliate-detail-table"
-              aria-busy={orders.loading || undefined}
-            >
+            <TkTableFrame ref={tableRef} className="affiliate-detail-table" busy={orders.loading}>
               <table>
                 <thead>
                   <tr>

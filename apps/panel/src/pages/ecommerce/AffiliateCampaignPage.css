@@ -408,17 +408,6 @@
   padding-left: 20px;
 }
 
-.affiliate-campaign-dynamic-discovery textarea {
-  min-height: 108px;
-  resize: vertical;
-}
-
-.affiliate-campaign-guidance-contract-hint {
-  display: block;
-  margin-top: 8px;
-  line-height: 1.55;
-}
-
 .affiliate-campaign-search-plan-panel {
   overflow: hidden;
 }
@@ -785,23 +774,8 @@
   box-shadow: var(--tk-v1-elevation-2);
 }
 
-.affiliate-campaign-state-filter label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 8px;
-  border-radius: 7px;
-  color: var(--tk-v1-fg-secondary);
-  cursor: pointer;
-  font-size: 13px;
-}
-
-.affiliate-campaign-state-filter label:hover {
-  background: var(--tk-v1-bg-subtle);
-}
-
-.affiliate-campaign-state-filter input {
-  accent-color: var(--tk-v1-accent);
+.affiliate-campaign-state-filter > div > .tk-v1-checkbox {
+  padding: var(--tk-v1-space-2);
 }
 
 .affiliate-campaign-state-table-wrap {
@@ -877,42 +851,6 @@
   color: var(--tk-v1-danger);
 }
 
-.affiliate-campaign-wizard-steps {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 0 28px var(--tk-v1-space-3);
-  border-bottom: 1px solid var(--campaign-line);
-}
-.affiliate-campaign-wizard-steps > div {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-.affiliate-campaign-wizard-steps > div > span {
-  display: grid;
-  width: 25px;
-  height: 25px;
-  place-items: center;
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: 50%;
-}
-.affiliate-campaign-wizard-steps > div[data-active] {
-  color: var(--campaign-ink);
-}
-.affiliate-campaign-wizard-steps > div[data-active] > span {
-  border-color: var(--campaign-green);
-  background: var(--campaign-green);
-  color: var(--tk-v1-bg-surface);
-}
-.affiliate-campaign-wizard-steps > div[data-complete] {
-  color: var(--campaign-green);
-}
-.affiliate-campaign-wizard-steps > div[data-complete] > span {
-  border-color: var(--campaign-green);
-  background: color-mix(in srgb, var(--tk-v1-accent) 10%, var(--tk-v1-bg-surface));
-}
 .affiliate-campaign-wizard-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -968,14 +906,6 @@
 .affiliate-campaign-wizard-fields {
   display: grid;
   gap: var(--tk-v1-space-4);
-}
-.affiliate-campaign-wizard-fields label:not([class*="tk-v1-"]) > span {
-  display: block;
-  margin-bottom: 7px;
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
 }
 .affiliate-campaign-offer {
   margin-top: 14px;
@@ -1068,69 +998,6 @@
   font-size: 13px;
   font-style: normal;
   font-weight: 600;
-}
-.affiliate-campaign-wizard-fields input:not([class*="tk-v1-"]),
-.affiliate-campaign-wizard-fields select:not([class*="tk-v1-"]),
-.affiliate-campaign-wizard-fields textarea {
-  width: 100%;
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-4);
-  background: var(--tk-v1-bg-surface);
-  color: var(--campaign-ink);
-  font: inherit;
-  outline: none;
-  transition:
-    border-color 0.16s ease,
-    box-shadow 0.16s ease;
-}
-/* Fields sit on the design-system control baseline so a typed field, the
-   shared Select and the row's action buttons line up without local overrides.
-   A TkField's own input (.tk-v1-input) draws nothing: its shell owns the look. */
-.affiliate-campaign-wizard-fields input:not([class*="tk-v1-"]),
-.affiliate-campaign-wizard-fields select:not([class*="tk-v1-"]) {
-  height: var(--tk-v1-control-default);
-  padding: 0 var(--tk-v1-space-3);
-}
-.affiliate-campaign-wizard-fields textarea {
-  resize: vertical;
-  padding: 13px;
-  line-height: 1.55;
-}
-.affiliate-campaign-wizard-fields input:not([class*="tk-v1-"]):focus,
-.affiliate-campaign-wizard-fields textarea:focus {
-  border-color: var(--tk-v1-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-v1-accent) 10%, var(--tk-v1-bg-surface));
-}
-.affiliate-campaign-wizard-fields input:not([class*="tk-v1-"])[aria-invalid="true"],
-.affiliate-campaign-wizard-fields input:not([class*="tk-v1-"])[aria-invalid="true"]:focus,
-.affiliate-campaign-wizard-fields textarea[aria-invalid="true"],
-.affiliate-campaign-wizard-fields textarea[aria-invalid="true"]:focus {
-  border-color: var(--tk-v1-danger);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-v1-danger) 14%, transparent);
-}
-/* A collaboration-only Campaign keeps its template text but never sends it. */
-.affiliate-campaign-wizard-fields textarea:disabled {
-  border-color: var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-subtle);
-  color: var(--tk-v1-fg-muted);
-  cursor: not-allowed;
-}
-.affiliate-campaign-wizard-fields label > small {
-  display: block;
-  margin-top: 6px;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-}
-.affiliate-campaign-wizard-fields label > .affiliate-campaign-template-error,
-.affiliate-campaign-wizard-fields label > .affiliate-campaign-field-error {
-  color: var(--tk-v1-danger);
-  font-weight: 600;
-  line-height: 1.45;
-}
-.affiliate-campaign-field-pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
 }
 .affiliate-campaign-strategy-picker {
   display: grid;
@@ -1263,47 +1130,6 @@
 }
 .affiliate-campaign-rule-block:last-child {
   border-bottom: 0;
-}
-.affiliate-campaign-rule-block > strong {
-  display: block;
-  margin-bottom: 10px;
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-}
-.affiliate-campaign-chip-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-.affiliate-campaign-chip-grid button {
-  padding: 7px 10px;
-  border: 1px solid var(--tk-v1-border-default);
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-bg-surface);
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-}
-.affiliate-campaign-chip-grid button[data-selected] {
-  border-color: var(--tk-v1-accent);
-  background: color-mix(in srgb, var(--tk-v1-accent) 10%, var(--tk-v1-bg-surface));
-  color: var(--campaign-green);
-  font-weight: 600;
-}
-.affiliate-campaign-rule-block .affiliate-campaign-field-pair {
-  margin-top: 13px;
-}
-.affiliate-campaign-check-rule {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  margin-top: 11px;
-}
-.affiliate-campaign-wizard-fields .affiliate-campaign-check-rule input {
-  width: 17px;
-  height: 17px;
-}
-.affiliate-campaign-wizard-fields .affiliate-campaign-check-rule > span {
-  margin: 0;
 }
 .affiliate-campaign-derived-context {
   display: flex;
@@ -1445,9 +1271,6 @@
 .affiliate-campaign-touch-dm {
   display: grid;
   gap: var(--tk-v1-space-4);
-}
-.affiliate-campaign-touch-dm .affiliate-campaign-check-rule {
-  margin-top: 0;
 }
 .affiliate-campaign-invitation-preview > strong {
   display: block;
@@ -1884,7 +1707,6 @@
 }
 
 @media (max-width: 560px) {
-  .affiliate-campaign-field-pair,
   .affiliate-campaign-strategy-picker,
   .affiliate-campaign-confirm-grid {
     grid-template-columns: 1fr;
@@ -1915,9 +1737,6 @@
     border-radius: 0 0 var(--tk-v1-radius-3) var(--tk-v1-radius-3);
     box-shadow: none;
   }
-  .affiliate-campaign-wizard-steps strong {
-    display: none;
-  }
 }
 
 /* The BD handling-device cell sits in the same editor grids as the plain
@@ -1940,10 +1759,6 @@
 }
 
 /* Guided onboarding mode on the real 4-step campaign creation modal (TK UI v2 tokens) */
-.affiliate-campaign-wizard-guided .affiliate-campaign-wizard-steps {
-  padding: 0 var(--tk-v1-space-5) var(--tk-v1-space-2);
-}
-
 .affiliate-campaign-wizard-guided .affiliate-campaign-wizard-grid {
   gap: var(--tk-v1-space-3);
 }

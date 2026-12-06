@@ -27,6 +27,8 @@ import {
   TkModal,
   TkModalHeader,
   TkPanel,
+  TkSteps,
+  TkTextArea,
 } from "../../../components/design-system/index.js";
 import "./CustomerServiceQuickstartWizard.css";
 
@@ -228,6 +230,10 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
   const deviceBinding = useDeviceBinding();
 
   const [step, setStep] = useState<WizardStep>(1);
+  const wizardSteps = (["1", "2", "3", "4"] as const).map((id) => ({
+    id,
+    label: t(`onboardingCs.stepTab${id}`),
+  }));
   const [selectedShopId, setSelectedShopId] = useState<string | null>(shop?.id ?? null);
   const [localBindBusy, setLocalBindBusy] = useState(false);
   const [localBindConflict, setLocalBindConflict] = useState(false);
@@ -494,49 +500,17 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
               >
                 {t("onboardingAssistant.backToAssistantBtn")}
               </TkButton>
-              <TkButton
-                variant="ghost"
-                size="sm"
-                aria-label={t("onboardingCs.closeWizard")}
-                onClick={onClose}
-              >
-                ×
-              </TkButton>
             </div>
           }
         />
 
         {!isDemo && activeShop && (
-          <div className="cs-nux-stepper">
-            <button
-              type="button"
-              className={`cs-nux-step-pill${step === 1 ? " is-active" : step > 1 ? " is-done" : ""}`}
-              onClick={() => setStep(1)}
-            >
-              {t("onboardingCs.stepTab1")}
-            </button>
-            <button
-              type="button"
-              className={`cs-nux-step-pill${step === 2 ? " is-active" : step > 2 ? " is-done" : ""}`}
-              onClick={() => setStep(2)}
-            >
-              {t("onboardingCs.stepTab2")}
-            </button>
-            <button
-              type="button"
-              className={`cs-nux-step-pill${step === 3 ? " is-active" : step > 3 ? " is-done" : ""}`}
-              onClick={() => setStep(3)}
-            >
-              {t("onboardingCs.stepTab3")}
-            </button>
-            <button
-              type="button"
-              className={`cs-nux-step-pill${step === 4 ? " is-active" : ""}`}
-              onClick={() => setStep(4)}
-            >
-              {t("onboardingCs.stepTab4")}
-            </button>
-          </div>
+          <TkSteps
+            label={t("onboardingCs.wizardTitle")}
+            steps={wizardSteps}
+            current={String(step)}
+            onSelect={(id) => setStep(Number(id) as WizardStep)}
+          />
         )}
       </div>
 
@@ -686,28 +660,15 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                   />
                 </GuidedFocus>
 
-                <div className="cs-nux-field">
-                  <div className="cs-nux-field-label">
-                    <label htmlFor="cs-nux-business-prompt">
-                      {t("onboardingCs.generatedPromptLabel")}
-                    </label>
-                    <span className="cs-nux-charcount">
-                      {t("onboardingCs.promptCharCount", {
-                        count: businessPrompt.length,
-                        max: BUSINESS_PROMPT_MAX_LENGTH,
-                      })}
-                    </span>
-                  </div>
-                  <textarea
-                    id="cs-nux-business-prompt"
-                    className="cs-nux-textarea"
-                    rows={7}
-                    maxLength={BUSINESS_PROMPT_MAX_LENGTH}
-                    placeholder={t("onboardingCs.promptPlaceholder")}
-                    value={businessPrompt}
-                    onChange={(event) => setBusinessPrompt(event.target.value)}
-                  />
-                </div>
+                <TkTextArea
+                  label={t("onboardingCs.generatedPromptLabel")}
+                  rows={7}
+                  maxLength={BUSINESS_PROMPT_MAX_LENGTH}
+                  showCount
+                  placeholder={t("onboardingCs.promptPlaceholder")}
+                  value={businessPrompt}
+                  onChange={(event) => setBusinessPrompt(event.target.value)}
+                />
 
                 {saveError && <TkAlert tone="danger">{saveError}</TkAlert>}
               </div>

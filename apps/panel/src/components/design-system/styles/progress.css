@@ -1,0 +1,89 @@
+/* CSS ownership: Design System progress bar (TkProgress; README 6.29).
+ *
+ * A native <progress>, painted for WebKit and Firefox alike. The track is the neutral soft fill with
+ * a hairline; the fill takes the tone. */
+
+.tk-v1-progress {
+  --_tk-progress-tone: var(--tk-v1-accent);
+  --_tk-progress-height: var(--tk-v1-space-2);
+  display: grid;
+  gap: var(--tk-v1-space-1);
+  min-width: 0;
+  font-family: var(--tk-v1-font-sans);
+}
+
+.tk-v1-progress-sm {
+  --_tk-progress-height: var(--tk-v1-space-1);
+}
+
+.tk-v1-progress-success {
+  --_tk-progress-tone: var(--tk-v1-success);
+}
+
+.tk-v1-progress-warning {
+  --_tk-progress-tone: var(--tk-v1-warning);
+}
+
+.tk-v1-progress-danger {
+  --_tk-progress-tone: var(--tk-v1-danger);
+}
+
+.tk-v1-progress-neutral {
+  --_tk-progress-tone: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 500;
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-progress-value {
+  margin-inline-start: auto;
+  color: var(--tk-v1-fg-secondary);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tk-v1-progress-bar {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: var(--_tk-progress-height);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-neutral-soft);
+  box-shadow: inset 0 0 0 1px var(--tk-v1-border-subtle);
+  color: var(--_tk-progress-tone);
+}
+
+.tk-v1-progress-bar::-webkit-progress-bar {
+  border-radius: var(--tk-v1-radius-full);
+  background: transparent;
+}
+
+.tk-v1-progress-bar::-webkit-progress-value {
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--_tk-progress-tone);
+  transition: width var(--tk-v1-slow);
+}
+
+.tk-v1-progress-bar::-moz-progress-bar {
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--_tk-progress-tone);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-v1-progress-bar::-webkit-progress-value {
+    transition: none;
+  }
+}

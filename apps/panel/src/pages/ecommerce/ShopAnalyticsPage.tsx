@@ -34,6 +34,9 @@ import {
   TkSegmented,
   TkStatGrid,
   TkText,
+  TK_CHART_COLOR,
+  TkChartSwatch,
+  tkChartSeriesColor,
   type TkBadgeTone,
   type TkKeyValueItem,
 } from "../../components/design-system/index.js";
@@ -80,15 +83,6 @@ const METRICS: Array<{
 ];
 
 const METRIC_CODES = METRICS.map((metric) => metric.code);
-
-const SERIES_COLORS = [
-  "var(--color-primary)",
-  "var(--color-accent-secondary)",
-  "var(--color-success)",
-  "var(--color-warning)",
-  "var(--color-danger)",
-  "var(--color-info)",
-];
 
 interface ChartTooltipEntry {
   dataKey?: string | number;
@@ -376,13 +370,12 @@ function MarketSection({ market }: { market: GQL.SpsAnalyticsMarketView }) {
               chart.series.length > 0 ? (
                 <TkCluster aria-label={t("shopAnalytics.chart.seriesAria")}>
                   {chart.series.map((series, index) => (
-                    <TkPrivate
-                      key={series.shopId}
-                      className={`sps-series-key sps-series-key-${index % SERIES_COLORS.length}`}
-                      sensitive={sensitiveByShopId.get(series.shopId) ?? true}
-                    >
-                      {series.shopName}
-                    </TkPrivate>
+                    <span key={series.shopId} className="sps-series-key">
+                      <TkChartSwatch color={tkChartSeriesColor(index)} />
+                      <TkPrivate sensitive={sensitiveByShopId.get(series.shopId) ?? true}>
+                        {series.shopName}
+                      </TkPrivate>
+                    </span>
                   ))}
                 </TkCluster>
               ) : undefined
@@ -394,7 +387,7 @@ function MarketSection({ market }: { market: GQL.SpsAnalyticsMarketView }) {
                 <ResponsiveContainer width="100%" height={320}>
                   <LineChart data={chart.rows}>
                     <CartesianGrid
-                      stroke="var(--color-border-light)"
+                      stroke={TK_CHART_COLOR.grid}
                       strokeDasharray="2 6"
                       vertical={false}
                     />
@@ -422,7 +415,7 @@ function MarketSection({ market }: { market: GQL.SpsAnalyticsMarketView }) {
                         type="monotone"
                         dataKey={series.shopId}
                         name={series.shopName}
-                        stroke={SERIES_COLORS[index % SERIES_COLORS.length]}
+                        stroke={tkChartSeriesColor(index)}
                         strokeWidth={2}
                         dot={false}
                         activeDot={{ r: 4 }}

@@ -645,7 +645,8 @@ button.tk-v1-badge-action:disabled {
 /* The required mark. A field is required when its control says so (`required` on TkField,
    TkSelect and TkTextArea; the `required` prop of TkChoiceSelect), so the mark and the browser's
    own validation can never disagree. Pages never type an asterisk into a label. */
-.tk-v1-field:is(:has(:required), [data-required]) > .tk-v1-label::after {
+.tk-v1-field:is(:has(:required), [data-required])
+  > :is(.tk-v1-label, .tk-v1-label-row > .tk-v1-label)::after {
   content: " *";
   color: var(--tk-v1-danger);
 }
@@ -728,8 +729,41 @@ button.tk-v1-badge-action:disabled {
   border-color: var(--tk-v1-danger);
 }
 
-.tk-v1-field-error .tk-v1-field-support {
+/* An error shows first, in the danger tone; a hint under it keeps its usual tone and sits close. */
+/* Two classes, so the error tone wins over the support line's own colour wherever the rules sit. */
+.tk-v1-field-support.tk-v1-field-support-error {
   color: var(--tk-v1-danger);
+}
+
+.tk-v1-field-support-group {
+  display: grid;
+  gap: var(--tk-v1-space-1);
+  min-width: 0;
+}
+
+/* A label with an action at its trailing end ("reset to default", "insert variable"). */
+.tk-v1-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+}
+
+.tk-v1-label-action {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+}
+
+/* A read-only value reads as such: the subtle fill, and no hover cue that suggests typing. */
+.tk-v1-input-shell:has(.tk-v1-input[readonly]) {
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-input-shell:hover:has(.tk-v1-input[readonly]) {
+  border-color: var(--tk-v1-border-default);
 }
 
 .tk-v1-field-support {
@@ -787,16 +821,62 @@ button.tk-v1-badge-action:disabled {
   justify-self: start;
 }
 
+/* The stack's gap is also the gap of a `TkFormRow` inside it (README 6.27). */
 .tk-v1-form-stack-sm {
-  gap: var(--tk-v1-space-3);
+  --tk-v1-form-gap: var(--tk-v1-space-3);
+  gap: var(--tk-v1-form-gap);
 }
 
 .tk-v1-form-stack-md {
-  gap: var(--tk-v1-space-4);
+  --tk-v1-form-gap: var(--tk-v1-space-4);
+  gap: var(--tk-v1-form-gap);
 }
 
 .tk-v1-form-stack-lg {
-  gap: var(--tk-v1-space-5);
+  --tk-v1-form-gap: var(--tk-v1-space-5);
+  gap: var(--tk-v1-form-gap);
+}
+
+/*
+ * Fields that share a line (TkFormRow, README 6.27). Equal columns. Each field takes the row's three
+ * row tracks as a subgrid (label, control, support), so labels share one line and controls share one
+ * line however long a label or a hint runs: a hint or an error under one field never pushes its
+ * neighbour's control down. The gaps are margins on the label and support rows, not grid gaps, so a
+ * field without support adds no empty space under its control.
+ */
+.tk-v1-form-row {
+  display: grid;
+  grid-template-columns: repeat(var(--_tk-form-row-columns, 2), minmax(0, 1fr));
+  column-gap: var(--tk-v1-form-gap, var(--tk-v1-space-4));
+  align-items: start;
+  min-width: 0;
+}
+
+.tk-v1-form-row-3 {
+  --_tk-form-row-columns: 3;
+}
+
+.tk-v1-form-row > .tk-v1-field {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+
+.tk-v1-form-row > .tk-v1-field > .tk-v1-label:not(.tk-v1-label-hidden),
+.tk-v1-form-row > .tk-v1-field > .tk-v1-label-row {
+  margin-bottom: var(--tk-v1-field-label-gap);
+}
+
+.tk-v1-form-row > .tk-v1-field > .tk-v1-field-support-group {
+  margin-top: var(--tk-v1-field-label-gap);
+}
+
+@media (max-width: 639px) {
+  .tk-v1-form-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--tk-v1-form-gap, var(--tk-v1-space-4));
+  }
 }
 
 .tk-v1-form-group {
@@ -829,6 +909,11 @@ button.tk-v1-badge-action:disabled {
   display: grid;
   min-width: 0;
   gap: var(--tk-v1-space-3);
+}
+
+.tk-v1-field-error .tk-v1-select,
+.tk-v1-field-error .custom-select-trigger {
+  border-color: var(--tk-v1-danger);
 }
 
 .tk-v1-select-shell {

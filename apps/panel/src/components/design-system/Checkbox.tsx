@@ -1,4 +1,5 @@
-import { useEffect, useRef, type InputHTMLAttributes } from "react";
+import { useEffect, useId, useRef, type InputHTMLAttributes } from "react";
+import { TkPrivate } from "./Privacy.js";
 import "./tk-v1.css";
 
 function cx(...values: Array<string | false | null | undefined>) {
@@ -12,6 +13,17 @@ export interface TkCheckboxProps extends Omit<
   /** Name of the checkbox; visible beside it unless `hideLabel` (a checkbox in a table cell). */
   label: string;
   hideLabel?: boolean;
+  /**
+   * The visible label is sensitive text (a shop or a person's name) that privacy mode must mask.
+   * Only the visible text is marked; the checkbox's accessible name stays, as for a dialog's
+   * `titleSensitive`.
+   */
+  labelSensitive?: boolean;
+  /**
+   * A second, muted line under the label: what ticking it means. The box stays on the label's
+   * first line and the checkbox is described by it. Ignored with `hideLabel`.
+   */
+  description?: string;
   checked: boolean;
   /** Some, not all, of what the checkbox stands for are selected (a select-all header). */
   indeterminate?: boolean;
@@ -26,6 +38,8 @@ export interface TkCheckboxProps extends Omit<
 export function TkCheckbox({
   label,
   hideLabel = false,
+  labelSensitive = false,
+  description,
   checked,
   indeterminate = false,
   onChange,
@@ -34,6 +48,11 @@ export function TkCheckbox({
   ...props
 }: TkCheckboxProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const baseId = useId();
+  const labelId = `${baseId}-label`;
+  const descriptionId = `${baseId}-description`;
+  const described = !hideLabel && Boolean(description);
+  const labelText = labelSensitive ? <TkPrivate>{label}</TkPrivate> : label;
   // `indeterminate` is a DOM property with no attribute.
   useEffect(() => {
     if (inputRef.current) inputRef.current.indeterminate = indeterminate && !checked;
@@ -41,7 +60,12 @@ export function TkCheckbox({
 
   return (
     <label
-      className={cx("tk-v1-checkbox", disabled && "is-disabled", className)}
+      className={cx(
+        "tk-v1-checkbox",
+        described && "tk-v1-checkbox-described",
+        disabled && "is-disabled",
+        className,
+      )}
       data-tk-row-action-exempt
     >
       <input
@@ -52,9 +76,24 @@ export function TkCheckbox({
         checked={checked}
         disabled={disabled}
         aria-label={hideLabel ? label : undefined}
+        // The enclosing label would otherwise fold the description into the name.
+        aria-labelledby={described ? labelId : undefined}
+        aria-describedby={described ? descriptionId : props["aria-describedby"]}
         onChange={(event) => onChange(event.target.checked)}
       />
-      {!hideLabel && <span className="tk-v1-checkbox-label">{label}</span>}
+      {!hideLabel &&
+        (described ? (
+          <span className="tk-v1-checkbox-copy">
+            <span id={labelId} className="tk-v1-checkbox-label">
+              {labelText}
+            </span>
+            <span id={descriptionId} className="tk-v1-checkbox-description">
+              {description}
+            </span>
+          </span>
+        ) : (
+          <span className="tk-v1-checkbox-label">{labelText}</span>
+        ))}
     </label>
   );
 }

@@ -1,0 +1,141 @@
+/* CSS ownership: Design System steps (TkSteps, TkModalSteps; README 6.25).
+ *
+ * A fixed sequence in one row: a numbered circle and a label per step, a thin line between steps.
+ * The row measures itself (a container query), so a step band in a narrow dialog collapses the same
+ * way as one on a narrow screen: below 640px only the current step keeps its label. */
+
+.tk-v1-steps {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--tk-v1-font-sans);
+}
+
+.tk-v1-step {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+}
+
+/* The line to the next step, in the space the label leaves. */
+.tk-v1-step:not(:last-child)::after {
+  content: "";
+  flex: 1 1 var(--tk-v1-space-4);
+  min-width: var(--tk-v1-space-3);
+  height: 1px;
+  margin-inline-end: var(--tk-v1-space-2);
+  background: var(--tk-v1-border-strong);
+}
+
+.tk-v1-step[data-state="done"]:not(:last-child)::after {
+  background: var(--tk-v1-success);
+}
+
+.tk-v1-step-body {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-control);
+  line-height: var(--tk-v1-line-control);
+}
+
+button.tk-v1-step-button {
+  padding: var(--tk-v1-space-1) var(--tk-v1-space-2) var(--tk-v1-space-1) var(--tk-v1-space-1);
+  margin: calc(0px - var(--tk-v1-space-1)) calc(0px - var(--tk-v1-space-2))
+    calc(0px - var(--tk-v1-space-1)) calc(0px - var(--tk-v1-space-1));
+  border: 0;
+  border-radius: var(--tk-v1-radius-full);
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--tk-v1-fast);
+}
+
+button.tk-v1-step-button:hover {
+  background: var(--tk-v1-neutral-soft);
+}
+
+button.tk-v1-step-button:focus-visible {
+  outline: 0;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-step-marker {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--tk-v1-space-6);
+  height: var(--tk-v1-space-6);
+  border: 1px solid var(--tk-v1-border-strong);
+  border-radius: var(--tk-v1-radius-full);
+  background: transparent;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.tk-v1-step-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-step[data-state="done"] .tk-v1-step-marker {
+  border-color: var(--tk-v1-success);
+  background: var(--tk-v1-success-soft);
+  color: var(--tk-v1-success);
+}
+
+.tk-v1-step[data-state="done"] .tk-v1-step-body {
+  color: var(--tk-v1-fg-secondary);
+}
+
+.tk-v1-step[data-state="current"] .tk-v1-step-marker {
+  border-color: var(--tk-v1-accent);
+  background: var(--tk-v1-accent);
+  color: var(--tk-v1-on-accent);
+}
+
+.tk-v1-step[data-state="current"] .tk-v1-step-body {
+  color: var(--tk-v1-fg-default);
+  font-weight: 600;
+}
+
+/* Below 640px only the current step keeps a visible label; the others stay named for readers. */
+@container (max-width: 639px) {
+  .tk-v1-step {
+    flex: 0 1 auto;
+  }
+
+  .tk-v1-step[data-state="current"] {
+    flex: 1 1 auto;
+  }
+
+  .tk-v1-step:not([data-state="current"]) .tk-v1-step-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tk-v1-step:not(:last-child)::after {
+    flex: 0 0 var(--tk-v1-space-3);
+    min-width: 0;
+  }
+
+  .tk-v1-step[data-state="current"]:not(:last-child)::after {
+    flex: 1 1 var(--tk-v1-space-3);
+  }
+}

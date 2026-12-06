@@ -335,6 +335,13 @@ Variants are Primary, Secondary, Ghost, and Danger.
 Every field has a programmatic label. Hint, error, and unit occupy a stable support row. Focus uses
 both border and focus ring. Error uses icon or text in addition to color.
 
+**Hint and error show together.** `TkField`, `TkSelect` (which takes `error`), `TkChoiceSelect` and
+`TkTextArea` print the error first, in the danger tone, and the hint under it in its usual tone, so
+the seller keeps the format or the limit at the moment they got it wrong. `aria-describedby` names
+both (and the counter of a text area). A read-only `TkField` or `TkTextArea` (`readOnly`) reads as
+one: the subtle fill and no hover cue; its text stays selectable. `TkChoiceSelect` shows the error
+and names it in its description, but the custom trigger has no `aria-invalid`.
+
 A required field shows a mark after its label. The mark comes from the control itself (`required`
 on `TkField`, `TkSelect` and `TkTextArea`; the `required` prop of `TkChoiceSelect`), so it can never
 disagree with what the form enforces. Product code never types an asterisk into a label.
@@ -506,6 +513,11 @@ actions column takes `.tk-v1-table-cell-end`; a column of numbers that are compa
 `.tk-v1-table-cell-numeric` (end-aligned, tabular figures). The header cell carries the same class
 as its column. Feature stylesheets never align or size a column themselves.
 
+`TkTableFrame busy` marks a table that is refreshing and whose rows are about to change (a filter
+just applied, a page just turned): `aria-busy`, the body rows dim, and a thin bar moves along the
+frame's top edge (static under `prefers-reduced-motion`). The rows stay in place, readable and
+clickable. The first load is `TkLoadingState`, not this.
+
 Long secondary cell text — a list of regions, a path — stays on one line with `.tk-v1-table-truncate`
 and carries the full value in `title`; it never wraps a row taller than its neighbours. Status cells
 use `TkBadge`, whose label never wraps.
@@ -590,7 +602,10 @@ it.
 ### 6.12 Multi-line field
 
 `TkTextArea` follows the `TkField` contract: programmatic label (`hideLabel` keeps the name
-without the row), hint or error in the support row, `aria-invalid`. The text is controlled so the
+without the row), error and hint in the support rows (both show, error first), `aria-invalid`.
+`ref` reaches the `<textarea>` (to read the caret). `labelAction` puts one small control at the
+trailing end of the label row (an "insert variable" menu, a "reset to default" link); it is not
+drawn when the label is hidden. `readOnly` shows the subtle fill. The text is controlled so the
 optional counter (`showCount` with `maxLength`, rendered as `length / max` in the corner) cannot
 disagree with the field; the counter is part of the field's `aria-describedby`, not a live region.
 The field owns its border, focus ring and minimum height: 160px by default, three lines with
@@ -613,7 +628,8 @@ form group description keep: use it for a muted note or a paragraph that is read
 and is not a field's own hint. Product stylesheets never hard-code `76ch`.
 `TkCluster` is a wrapping horizontal group (gap `sm`/`md`, `align`, `justify`) for buttons,
 badges, or badges followed by a hint; it carries no surface. A status line is therefore
-`TkCluster` + `TkBadge` + `TkText tone="muted"`. A badge that opens details is `TkBadge onClick`:
+`TkCluster` + `TkBadge` + `TkText tone="muted"`. A plain badge takes `title` on its `span`, so a status can explain itself without a wrapper.
+A badge that opens details is `TkBadge onClick`:
 the badge itself renders as the button (`tk-v1-badge-action`), one focus target, with
 `aria-expanded` / `aria-haspopup` saying what it opens; without `onClick` it is a `span`.
 A table's one wide text column adds `.tk-v1-table-truncate-wide` (48ch instead of 32ch) to
@@ -636,7 +652,10 @@ compact width the header stacks as before.
 checkbox never does. It is a native checkbox named by `label`; inside a table cell the name stays
 with `hideLabel`. Its root carries `data-tk-row-action-exempt`, so a `TkInteractiveTableRow` does
 not take its clicks. A header checkbox marks the rows shown; marking rows that are not shown is
-the selection bar's job.
+the selection bar's job. `labelSensitive` masks the visible label in privacy mode (a shop
+or a person's name), as a dialog's `titleSensitive` does. `description` adds a second, muted line under the label (what ticking it
+means): the box stays on the label's first line, the checkbox is named by the label alone and
+described by the line. It is ignored with `hideLabel`.
 
 ### 6.17 Selection bar
 
@@ -688,6 +707,12 @@ top-down.)
   on one baseline across the row; the note under it.
 - **Repeated rows.** A list the user grows (stages, checks, proxies): one `.tk-v1-form-action-row`
   per entry with its remove action, and one secondary "add" button under the list.
+- **Added parts and where they are used (6.25 to 6.30).** `TkSteps` / `TkModalSteps`: a form
+  dialog with several steps. `TkModalPanes`: a record detail with context beside a long thread.
+  `TkChipSelect`: a filter bar or a form, for any of a short list. `TkFormRow`: fields that share a
+  line in a form. `TkProgress` and `TkMetric progress`: a dashboard tile showing a number against
+  its limit. Chart colours: every chart on a dashboard. `TkTableFrame busy`: a list page while a
+  filter or a page turn reloads.
 - **Buttons.** `TkButton` only; no `btn` class in product code. Default size in headers and dialog
   footers, `sm` in table rows, toolbars and repeated rows. One primary per decision region.
 
@@ -744,7 +769,8 @@ inset; product code passes controls into slots and never arranges them itself.
 `summary` at the start, previous and next at the end.
 
 - `summary` is formatted by the caller in the product language: "1–20 of 143", or "Showing 25" for
-  a cursor list with no total.
+  a cursor list with no total. `paginationSummary` (`lib/pattern-labels.ts`) groups the numbers for
+  the current language ("1,221–1,240 of 12,345"; "1.221–1.240 von 12.345").
 - `page` counts from 1. Offset paging passes `pageCount`; cursor paging passes `hasNext` instead
   (when both are given `hasNext` wins). Missing both throws.
 - `pageSize` (`label`, `value`, `options`, `formatOption`, `onChange`) and `jump` (`label`,
@@ -776,7 +802,10 @@ label column (`labelWidth` `sm` 120px, `md` 160px; `--tk-v1-kv-label-*`).
 (`minItemWidth` `sm` 180px, `md` 220px; `--tk-v1-stat-min-*`). Each card takes four of the grid's
 row tracks as a subgrid (label, number, `delta`, `note`), so a label that wraps lowers every number
 in its row together and the numbers stay on one baseline. `TkMetric` gained `note`, a muted line
-under the number (`delta` stays the success-toned change). Product code does not wrap metrics in
+under the number. `delta` is the success-toned change unless `deltaTone` (`warning`, `danger`,
+`neutral`) says it is not. `progress` draws a `TkProgress size="sm"` under the number (how far the
+number is toward a limit); a grid with any bar gets a fifth row track between the change and the
+note, so the bars of a row share one line. Grids without a bar keep four tracks. Product code does not wrap metrics in
 cards or grids of its own.
 
 ### 6.24 Dialog parts (`TkModal size`, `TkModalBody`, `TkModalFooter`)
@@ -801,6 +830,108 @@ cards or grids of its own.
 - `TkModalFooter` fixes the order through slots: `start` (a note, or a destructive action set
   apart) at the leading edge; then `actions`, `cancel` and the one `primary` at the trailing edge.
   Product code does not hand-roll a footer row or put cancel after the primary.
+
+### 6.25 Steps (`TkSteps`, `TkModalSteps`)
+
+`TkSteps` shows where the seller is in a fixed sequence: an `ol` named by `label`, one numbered
+circle and label per step, a thin line between steps. Steps before `current` show a check
+(success tone), the current one a filled circle (accent) and `aria-current="step"`, later ones are
+muted. Steps share the row equally; below 640px of its own width (a container query) only the
+current step keeps its label. `current` must be one of the step ids; anything else throws.
+
+- Without `onSelect` the steps are plain text: progress is shown, never chosen. With it every step
+  is a `button` that reports its id, for a sequence the seller may jump around in (the Customer
+  Service quick start).
+- Not for peers (`TkTabs`), not for a quantity (`TkProgress`).
+- `TkModalSteps` is the band that holds a `TkSteps` between `TkModalHeader` and `TkModalBody`: the
+  same inset as `TkModalTabs`, a line of its own, and it does not scroll with the body. Used in a
+  form dialog with several steps.
+
+### 6.26 Chip select (`TkChipSelect`)
+
+"Any of these" for a short list of options, as pill toggles: a `group` named by `label`, each chip
+a `button` with `aria-pressed`. Chips wrap and are as tall as a compact control; a selected chip
+takes the accent-soft fill, accent border and text. `onChange` receives ids, in the order they were
+chosen; the part never sees entities.
+
+- `hint` sits under the label. In a filter bar, where a visible hint would push one group's chips
+  down a line, use `labelInfo` instead: the same words behind a `TkInfoTip` beside the label.
+- `summary` is one quiet line under the chips, worded by the caller ("matches all", "3 selected").
+  `warning` is a line in the warning tone for selected ids that are no longer among the options;
+  toggling another chip keeps those ids.
+- `emptyLabel` replaces the chips when there are no options. `disabled` disables every chip.
+- Not for one choice (`TkChoiceCards`, `TkSegmented`), not for a long or searchable list (a
+  select), not for a yes/no setting (`TkSwitch`). Used in a filter bar or a form.
+
+### 6.27 Form row (`TkFormRow`)
+
+Fields that belong on one line (a minimum and a maximum, a start and an end, a pair of selects).
+`columns` 2 (default) or 3; equal columns with the form stack's own gap. Each field takes the row's
+three tracks as a subgrid (label, control, support), so labels share one line and controls share
+one line: a hint or an error under one field never pushes its neighbour's control down, and a field
+without support adds no space under its control. One column below 640px. A child's `width` step
+still applies inside its column. Used in forms and form dialogs; never a grid of its own.
+
+### 6.28 Modal panes (`TkModalPanes`)
+
+A record detail with a context column beside a work column, each scrolling on its own. It takes
+the place of `TkModalBody` in a dialog composed from parts (`TkModal padding="none" hideHeader`),
+between `TkModalHeader` and `TkModalFooter`.
+
+- `aside` and `asideLabel` (the column is an `<aside aria-label>`); `asideWidth` `sm` 320px or `md`
+  400px (default); `children` is the work column.
+- `asideTabs` and `tabs` are a `TkTabs` for each column, fixed above its scroll region (the look of
+  `TkModalTabs`). Each scroll region carries the standard body inset; a divider separates the panes.
+- `asideOpen` (default true): when false the aside is `hidden` and unreachable and the work column
+  takes the full width. The part draws no toggle; the page keeps its own button in the dialog
+  header.
+- `scrollRef`: reaches the work column's scroll region, for a page that must move it (a
+  conversation that opens at its newest message).
+- Below 960px the panes stack, context first, and scroll together as one region; the header and
+  the footer of the dialog stay in place.
+- Used in a record detail whose context (who, facts, owner) stays in view beside a long thread.
+
+### 6.29 Progress (`TkProgress`)
+
+One determinate bar: a native `<progress>` named by `label` (visible above it unless `hideLabel`),
+`value` of `max` (default 1; the value is kept inside the bar; a non-finite value or a `max` of 0
+throws), `valueText` at the trailing end of the label row ("32 / 80") and `aria-valuetext`. `tone`
+`accent` (default), `success`, `warning`, `danger`, or `neutral` for the baseline a toned bar is
+compared with; `size` `md` (6px) or `sm` (4px). A bar whose end
+is unknown is `TkLoadingState`; a split of a whole into shares is `TkSegmentedMeter`. Used in a
+dashboard tile through `TkMetric progress`, or alone in a panel.
+
+### 6.30 Chart colours (`Chart.tsx`, `--tk-v1-chart-*`)
+
+The colours of chart marks. Eight categorical series tokens in a fixed order, validated for
+colour-blind separation on the light (`#ffffff`) and dark (`#161b24`) surfaces; do not change the
+values or the order.
+
+| token | light | dark |
+|---|---|---|
+| `--tk-v1-chart-1` | `#0754ad` | `#4f8df9` |
+| `--tk-v1-chart-2` | `#f47230` | `#e76624` |
+| `--tk-v1-chart-3` | `#00b894` | `#00a888` |
+| `--tk-v1-chart-4` | `#f2a600` | `#d28e05` |
+| `--tk-v1-chart-5` | `#ee7fac` | `#e24d8b` |
+| `--tk-v1-chart-6` | `#008a17` | `#0aac23` |
+| `--tk-v1-chart-7` | `#6a4ce2` | `#9887ef` |
+| `--tk-v1-chart-8` | `#ec4647` | `#eb6263` |
+
+Plus `--tk-v1-chart-grid`, `--tk-v1-chart-axis`, `--tk-v1-chart-reference` (a comparison or baseline
+series, drawn dashed) and `--tk-v1-chart-band` (a highlighted range).
+
+- `TK_CHART_SERIES` lists the eight `var(...)` strings; `tkChartSeriesColor(index)` reads one and
+  throws past the eighth: a ninth series is folded into "other" by the caller, never a recycled
+  colour. `TK_CHART_COLOR` holds grid, axis, reference and band; `TK_CHART_STATUS` the status colours.
+- `tkChartLegendText` is the formatter of a chart library's own legend: the series name keeps the
+  text colour, the swatch carries the series colour.
+- Series colours say which series. A state (good, late, failed) uses the status tokens
+  (`--tk-v1-success` / `-warning` / `-danger`, as `TK_CHART_STATUS`) with a label, never a series
+  slot. Text is never drawn in a series colour.
+- `TkChartSwatch` (the small key beside a series name; `dashed` for a reference series) and
+  `TkChartShareBar` (shares of a whole as one bar) are the shared SVG marks. Chart colours are SVG
+  attributes, so a chart needs no stylesheet colour and no inline style.
 
 ## 7. AI interaction patterns
 

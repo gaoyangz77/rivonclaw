@@ -11,14 +11,6 @@
   overflow-y: auto;
 }
 
-.sps-shop-picker-list label {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--tk-v1-space-2);
-  min-height: 34px;
-}
-
 .sps-market-body {
   display: grid;
   gap: var(--tk-v1-space-4);
@@ -51,41 +43,11 @@
   margin-top: var(--tk-v1-space-3);
 }
 
-/* Chart legend key: a short line in the series colour before each shop name. */
+/* Chart legend key: the series swatch before each shop name. */
 .sps-series-key {
-  position: relative;
-  padding-left: 14px;
-}
-
-.sps-series-key::before {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 8px;
-  height: 2px;
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--series-color);
-  content: "";
-  transform: translateY(-50%);
-}
-
-.sps-series-key-0 {
-  --series-color: var(--tk-v1-accent);
-}
-.sps-series-key-1 {
-  --series-color: var(--tk-v1-signal);
-}
-.sps-series-key-2 {
-  --series-color: var(--tk-v1-success);
-}
-.sps-series-key-3 {
-  --series-color: var(--tk-v1-warning);
-}
-.sps-series-key-4 {
-  --series-color: var(--tk-v1-danger);
-}
-.sps-series-key-5 {
-  --series-color: var(--tk-v1-info);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
 }
 
 .sps-chart .recharts-cartesian-axis-tick-value {

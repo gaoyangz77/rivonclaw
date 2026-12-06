@@ -53,3 +53,19 @@
 .tk-v1-stat-grid > .tk-v1-metric > .tk-v1-metric-note {
   grid-row: 4;
 }
+
+/* A grid where any card carries a progress bar gets a fifth track between the change and the note,
+   so the bars share one line across a row. Grids without a bar keep four tracks. */
+.tk-v1-stat-grid:has(> .tk-v1-metric > .tk-v1-metric-progress) > .tk-v1-metric {
+  grid-row: span 5;
+}
+
+.tk-v1-stat-grid > .tk-v1-metric > .tk-v1-metric-progress {
+  grid-row: 4;
+}
+
+.tk-v1-stat-grid:has(> .tk-v1-metric > .tk-v1-metric-progress)
+  > .tk-v1-metric
+  > .tk-v1-metric-note {
+  grid-row: 5;
+}

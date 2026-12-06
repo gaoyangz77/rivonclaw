@@ -18,7 +18,7 @@ import {
   ECOMMERCE_GET_CS_EXPERIMENT_WORKSPACE,
 } from "../../api/cs-experiment-queries.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../lib/shop-display.js";
-import { TkModal as Modal } from "../../components/design-system/index.js";
+import { TkModal as Modal, tkChartLegendText } from "../../components/design-system/index.js";
 import {
   TkAlert,
   TkBadge,
@@ -45,7 +45,11 @@ import {
   TkToolbar,
 } from "../../components/design-system/index.js";
 import { filterBarLabels } from "../../lib/pattern-labels.js";
-import { CHART_COLOR, ChartSeriesSwatch, ChartShareBar, chartSeriesColor } from "./cs-chart-palette.js";
+import {
+  TK_CHART_COLOR,
+  TkChartShareBar,
+  TkChartSwatch,
+} from "../../components/design-system/index.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useWorkspaceTab } from "../../lib/workspace-tab-context.js";
 import { ExperimentPaymentProgressChart } from "./ExperimentPaymentProgressChart.js";
@@ -55,6 +59,7 @@ import {
   emptyCursorPageBuffer,
   replaceCursorPageBufferFirstPage,
 } from "../../lib/cursor-page-buffer.js";
+import { experimentSeriesColor } from "./experiment-chart-colors.js";
 
 type View = "REALTIME" | "HISTORY";
 type SignalView = "PAYMENT_PROGRESS" | "METRIC_TREND";
@@ -627,11 +632,11 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                   )}
                 />
                 <TkPanelBody className="cs-experiment-allocation">
-                  <ChartShareBar
+                  <TkChartShareBar
                     segments={allocationItems.map((item, index) => ({
                       key: item.variantKey,
                       share: item.weightBps / 100,
-                      color: chartSeriesColor(index),
+                      color: experimentSeriesColor(index),
                       title: `${variantDisplayLabel(item.variantKey, item.variant?.label)}: ${(item.weightBps / 100).toFixed(2)}%`,
                     }))}
                   />
@@ -641,7 +646,7 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                         key={item.variantKey}
                         title={
                           <TkCluster>
-                            <ChartSeriesSwatch color={chartSeriesColor(index)} />
+                            <TkChartSwatch color={experimentSeriesColor(index)} />
                             {variantDisplayLabel(item.variantKey, item.variant?.label)}
                             <TkBadge tone="neutral">{(item.weightBps / 100).toFixed(2)}%</TkBadge>
                           </TkCluster>
@@ -819,7 +824,7 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                             <CartesianGrid
                               strokeDasharray="2 6"
                               vertical={false}
-                              stroke={CHART_COLOR.grid}
+                              stroke={TK_CHART_COLOR.grid}
                             />
                             <XAxis dataKey="label" tick={{ fontSize: 11 }} minTickGap={36} />
                             <YAxis
@@ -830,13 +835,13 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                             <Tooltip
                               formatter={(value) => formatMetricValue(metric, Number(value))}
                             />
-                            <Legend />
+                            <Legend formatter={tkChartLegendText} />
                             {chart.series.map((series, index) => (
                               <Line
                                 key={series}
                                 type="monotone"
                                 dataKey={series}
-                                stroke={chartSeriesColor(index)}
+                                stroke={experimentSeriesColor(index)}
                                 strokeWidth={2}
                                 dot={false}
                                 connectNulls

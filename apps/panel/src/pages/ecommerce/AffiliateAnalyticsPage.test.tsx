@@ -1164,7 +1164,7 @@ describe("AffiliateAnalyticsPage Details", () => {
     serveReview(10_001);
     openDetails();
     fireEvent.click(screen.getByRole("button", { name: "Search details" }));
-    await screen.findByText("1–50 of 10001");
+    await screen.findByText("1–50 of 10,001");
     const download = screen.getByRole("button", { name: "Download all 10,001 rows (.xlsx)" });
     expect(download).toHaveProperty("disabled", true);
     expect(screen.getByText(/Downloads are limited to 10,000 rows/)).toBeTruthy();

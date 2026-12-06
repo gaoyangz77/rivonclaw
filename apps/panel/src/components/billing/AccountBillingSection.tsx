@@ -12,7 +12,7 @@ import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { ChevronRightIcon } from "../icons.js";
 import { ShopServiceCheckoutModal } from "./ShopServiceCheckoutModal.js";
 import { AccountServiceMembershipStatus } from "./AccountServiceMembershipStatus.js";
-import { TkButton, TkConfirmDialog as ConfirmDialog } from "../design-system/index.js";
+import { TkButton, TkConfirmDialog as ConfirmDialog, TkProgress } from "../design-system/index.js";
 import { TkModal as Modal } from "../design-system/Overlays.js";
 import {
   billingEnumLabel,
@@ -149,18 +149,16 @@ function UsageList({ entitlement }: { entitlement: BillingEntitlementStatus | nu
               {billingEnumLabel(t, "usageWindow", usage.window)}
             </span>
           </div>
-          <div className="billing-usage-progress-row">
-            <progress
-              className={`quota-bar billing-usage-progress${usage.remainingPercent <= 20 ? " quota-bar-low" : ""}`}
-              value={usage.remainingPercent}
-              max={100}
-            />
-            <span className="billing-usage-percent">
-              {t("billing.usageRemainingPercent", {
-                percent: usagePercentLabel(usage.remainingPercent),
-              })}
-            </span>
-          </div>
+          <TkProgress
+            label={billingEnumLabel(t, "usageMetric", usage.metric)}
+            hideLabel
+            value={usage.remainingPercent}
+            max={100}
+            tone={usage.remainingPercent <= 20 ? "danger" : "accent"}
+            valueText={t("billing.usageRemainingPercent", {
+              percent: usagePercentLabel(usage.remainingPercent),
+            })}
+          />
           <div className="billing-muted">
             {t("account.quotaRefreshAt", { time: formatDateTime(usage.refreshAt) })}
           </div>

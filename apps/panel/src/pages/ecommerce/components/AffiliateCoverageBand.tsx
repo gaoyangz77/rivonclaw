@@ -4,6 +4,7 @@ import type { GQL } from "@rivonclaw/core";
 import { formatCohortDay, formatNumber } from "../affiliate-analytics-format.js";
 import { buildCoverageBandRows, coverageShopLabel } from "../affiliate-overview.js";
 import { TkAlert, TkButton, TkText } from "../../../components/design-system/index.js";
+import { AFFILIATE_CHART_COLOR } from "./affiliate-chart-colors.js";
 
 /**
  * Recharts' default `YAxis` width. The band is a separate chart from the one it
@@ -76,9 +77,9 @@ export function AffiliateCoverageBand({
               type="stepAfter"
               dataKey="shopsWithData"
               name={t("ecommerce.affiliateAnalytics.coverage.bandSeries")}
-              stroke="var(--affiliate-coverage)"
+              stroke={AFFILIATE_CHART_COLOR.coverage}
               strokeWidth={1}
-              fill="var(--affiliate-coverage)"
+              fill={AFFILIATE_CHART_COLOR.coverage}
               fillOpacity={0.9}
               isAnimationActive={false}
             />

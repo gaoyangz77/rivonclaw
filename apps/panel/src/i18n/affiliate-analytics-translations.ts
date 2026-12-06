@@ -374,6 +374,7 @@ const englishAnalytics = {
     },
   },
   explore: {
+    otherSeries: "Other",
     title: "Explore",
     contract: "Contract",
     chooseContract: "Choose one contract",
@@ -762,6 +763,7 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
         },
       },
       explore: {
+        otherSeries: "其他",
         title: "探索",
         contract: "数据合同",
         chooseContract: "选择一套合同",
@@ -952,6 +954,7 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
       platformTitle: "Plattformleistung",
       sampleTitle: "Sample-Konversion",
       explore: {
+        otherSeries: "Sonstige",
         rateTooltip: "Berechnet als {{numerator}} / {{denominator}}; die Raten einzelner Zeilen werden nie gemittelt.",
         title: "Erkunden",
         contract: "Vertrag",
@@ -1127,6 +1130,7 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
       platformTitle: "Rendimiento de plataforma",
       sampleTitle: "Conversión de muestras",
       explore: {
+        otherSeries: "Otros",
         rateTooltip: "Se calcula como {{numerator}} / {{denominator}}; las tasas de cada fila nunca se promedian.",
         title: "Explorar",
         contract: "Contrato",
@@ -1302,6 +1306,7 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
       platformTitle: "Performance plateforme",
       sampleTitle: "Conversion échantillons",
       explore: {
+        otherSeries: "Autres",
         rateTooltip: "Calculé comme {{numerator}} / {{denominator}} ; les taux de chaque ligne ne sont jamais moyennés.",
         title: "Explorer",
         contract: "Contrat",
@@ -1477,6 +1482,7 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
       platformTitle: "Kinerja platform",
       sampleTitle: "Konversi sampel",
       explore: {
+        otherSeries: "Lainnya",
         rateTooltip: "Dihitung sebagai {{numerator}} / {{denominator}}; rasio tiap baris tidak pernah dirata-ratakan.",
         title: "Jelajahi",
         contract: "Kontrak",
@@ -1652,6 +1658,7 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
       platformTitle: "Performance piattaforma",
       sampleTitle: "Conversione campioni",
       explore: {
+        otherSeries: "Altri",
         rateTooltip: "Calcolato come {{numerator}} / {{denominator}}; i tassi delle singole righe non vengono mai mediati.",
         title: "Esplora",
         contract: "Contratto",
@@ -1825,6 +1832,7 @@ export const AFFILIATE_ANALYTICS_TRANSLATIONS = {
       platformTitle: "ผลงานแพลตฟอร์ม",
       sampleTitle: "การแปลงตัวอย่าง",
       explore: {
+        otherSeries: "อื่น ๆ",
         rateTooltip: "คำนวณจาก {{numerator}} / {{denominator}} อัตราของแต่ละแถวจะไม่ถูกนำมาเฉลี่ย",
         title: "สำรวจ",
         contract: "สัญญา",

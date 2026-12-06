@@ -331,7 +331,7 @@ export function AffiliateDetailsTab({ shops }: { shops: AffiliateAnalyticsShop[]
               ref={tableRef}
               variant="embedded"
               className="affiliate-detail-table"
-              aria-busy={pages.loading || undefined}
+              busy={pages.loading}
             >
               <table>
                 <thead>

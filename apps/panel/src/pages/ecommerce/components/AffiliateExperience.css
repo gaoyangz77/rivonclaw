@@ -237,20 +237,6 @@
   letter-spacing: -0.015em;
 }
 
-.affiliate-relationship-workspace-body {
-  grid-template-columns: 300px minmax(0, 1fr);
-  gap: 0;
-  padding: 0;
-  background: var(--tk-v1-bg-surface);
-}
-
-.affiliate-relationship-work-modal .affiliate-collaboration-context-pane {
-  gap: 12px;
-  padding: 16px 20px;
-  border-right: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-subtle);
-}
-
 .affiliate-relationship-work-modal .affiliate-relationship-work-side-card {
   padding: 14px 16px;
   border-radius: var(--tk-v1-radius-4);
@@ -261,53 +247,6 @@
 .affiliate-relationship-work-modal .affiliate-relationship-work-side-card-primary {
   border-color: color-mix(in srgb, var(--tk-v1-accent) 26%, var(--tk-v1-border-subtle));
   background: var(--tk-v1-bg-surface);
-}
-
-.affiliate-relationship-work-modal .affiliate-collaboration-work-pane {
-  border: 0;
-  border-radius: 0;
-  background: var(--tk-v1-bg-surface);
-}
-
-/* The tab strip starts on the same inset as the tab panel below it, not on the modal edge. */
-.affiliate-relationship-work-modal .affiliate-collaboration-work-pane > .tk-v1-tabs {
-  padding-inline: var(--tk-v1-space-5);
-}
-
-.affiliate-relationship-work-modal .affiliate-collaboration-detail-tabs {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 4px;
-  padding: 10px 16px;
-  background: var(--tk-v1-bg-subtle);
-}
-
-.affiliate-relationship-work-modal .affiliate-collaboration-detail-tab {
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: var(--tk-v1-radius-3);
-  font-size: 13px;
-  transition:
-    background-color var(--tk-v1-fast),
-    border-color var(--tk-v1-fast),
-    color var(--tk-v1-fast);
-}
-
-.affiliate-relationship-work-modal .affiliate-collaboration-detail-tab:hover {
-  background: var(--tk-v1-bg-surface);
-  color: var(--tk-v1-fg-default);
-}
-
-.affiliate-relationship-work-modal .affiliate-collaboration-detail-tab.active {
-  border-color: var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-surface);
-  color: var(--tk-v1-accent-text);
-  box-shadow: var(--tk-v1-elevation-1);
-}
-
-.affiliate-relationship-work-modal .affiliate-collaboration-tab-panel {
-  padding: 20px;
-  scrollbar-gutter: stable;
 }
 
 .affiliate-creator-profile-panel {
@@ -379,10 +318,6 @@
     justify-content: flex-start;
   }
 
-  .affiliate-relationship-workspace-body {
-    grid-template-columns: 260px minmax(0, 1fr);
-  }
-
   .affiliate-creator-profile-fact-grid,
   .affiliate-creator-detail-performance-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -417,42 +352,6 @@
     height: calc(100dvh - 16px);
     max-height: calc(100dvh - 16px);
     border-radius: var(--tk-v1-radius-5);
-  }
-
-  .affiliate-relationship-workspace-body {
-    grid-template-columns: 1fr;
-    overflow-y: auto;
-  }
-
-  .affiliate-relationship-work-modal .affiliate-collaboration-context-pane {
-    display: grid;
-    grid-auto-columns: minmax(230px, 78vw);
-    grid-auto-flow: column;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 14px;
-    border-right: 0;
-    border-bottom: 1px solid var(--tk-v1-border-subtle);
-  }
-
-  .affiliate-relationship-work-modal .affiliate-collaboration-work-pane {
-    min-height: 560px;
-  }
-
-  .affiliate-relationship-work-modal .affiliate-collaboration-detail-tabs {
-    display: flex;
-    overflow-x: auto;
-    overflow-y: hidden;
-    justify-content: flex-start;
-  }
-
-  .affiliate-relationship-work-modal .affiliate-collaboration-detail-tab {
-    flex: 0 0 auto;
-    min-width: 118px;
-  }
-
-  .affiliate-relationship-work-modal .affiliate-collaboration-tab-panel {
-    padding: 16px;
   }
 
   .affiliate-creator-profile-panel-hero.affiliate-creator-profile-toolbar,

@@ -201,6 +201,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+.tk-v1-metric > small.tk-v1-metric-delta-warning {
+  color: var(--tk-v1-warning);
+}
+
+.tk-v1-metric > small.tk-v1-metric-delta-danger {
+  color: var(--tk-v1-danger);
+}
+
+.tk-v1-metric > small.tk-v1-metric-delta-neutral {
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-metric > .tk-v1-metric-progress {
+  min-width: 0;
+  padding-top: var(--tk-v1-space-1);
+}
+
 .tk-v1-metric > .tk-v1-metric-note {
   margin: 0;
   color: var(--tk-v1-fg-muted);

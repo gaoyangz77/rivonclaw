@@ -41,6 +41,9 @@ import {
   TkStatGrid,
   TkTableFrame,
   TkText,
+  TK_CHART_SERIES,
+  tkChartSeriesColor,
+  tkChartLegendText,
 } from "../../../components/design-system/index.js";
 import { filterBarLabels } from "../../../lib/pattern-labels.js";
 import {
@@ -77,6 +80,8 @@ import {
   type AffiliateAnalyticsShop,
 } from "../affiliate-analytics-scope.js";
 import { AffiliateShopScopeControl } from "./AffiliateShopScopeControl.js";
+import { AFFILIATE_CHART_COLOR } from "./affiliate-chart-colors.js";
+import { foldStackedChartSeries } from "./affiliate-stack-fold.js";
 
 type CatalogResult = { getEcommerceBiCatalog: GQL.EcomBiDatasetMetadata[] };
 type DataResult = { getEcommerceBiData: GQL.EcomBiQueryResult };
@@ -88,12 +93,6 @@ const CHART_MODES: AffiliateChartMode[] = ["AUTO", "LINE", "BAR", "STACKED", "TA
 const FILTER_OPERATORS = ["IN", "NOT_IN"] as const;
 const SORT_DIRECTIONS = ["DESC", "ASC"] as const;
 const ROW_LIMITS = [50, 100, 500] as const;
-/** Stacked series colours live in CSS so both themes stay in one place. */
-const STACK_COLOR_VARS = Array.from(
-  { length: 8 },
-  (_, index) => `var(--affiliate-stack-${index + 1})`,
-);
-
 const GROUP_PRESETS = [
   { key: "DATE", dimensions: ["DATE"] },
   { key: "SHOP", dimensions: ["SHOP_ID", "SHOP_NAME"] },
@@ -329,10 +328,22 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
   const chartMetric = executed?.metrics[0];
   const categoryDimension = executed?.dimensions.find((dimension) => dimension !== "DATE");
   const chartRows = rows.slice(0, 50);
-  const stackedChart =
+  const stackedSource =
     executed && chartMetric
       ? buildAffiliateStackedChartData(chartRows, executed.dimensions, chartMetric)
       : null;
+  /** A stack past the chart's colours joins one "other" series; no colour is used twice. */
+  const stackedChart = stackedSource
+    ? foldStackedChartSeries(
+        stackedSource,
+        TK_CHART_SERIES.length,
+        t("ecommerce.affiliateAnalytics.explore.otherSeries"),
+      )
+    : null;
+  const datasetColor =
+    executed?.datasetId === PLATFORM_DATASET
+      ? AFFILIATE_CHART_COLOR.platform
+      : AFFILIATE_CHART_COLOR.samples;
   const resultChanged =
     executed != null && JSON.stringify(activeDraft) !== JSON.stringify(executed);
 
@@ -761,11 +772,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                         <Line
                           type="monotone"
                           dataKey={chartMetric}
-                          stroke={
-                            executed.datasetId === PLATFORM_DATASET
-                              ? "var(--affiliate-platform)"
-                              : "var(--affiliate-sample)"
-                          }
+                          stroke={datasetColor}
                           strokeWidth={3}
                         />
                       </LineChart>
@@ -791,7 +798,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                           width={120}
                         />
                         <Tooltip />
-                        <Legend />
+                        <Legend formatter={tkChartLegendText} />
                         {resolvedChartMode === "STACKED" && stackedChart ? (
                           stackedChart.series.map((series, index) => (
                             <Bar
@@ -799,17 +806,17 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                               dataKey={series.key}
                               name={series.label}
                               stackId="affiliate"
-                              fill={STACK_COLOR_VARS[index % STACK_COLOR_VARS.length]}
+                              fill={
+                                series.key === stackedChart.otherKey
+                                  ? AFFILIATE_CHART_COLOR.other
+                                  : tkChartSeriesColor(index)
+                              }
                             />
                           ))
                         ) : (
                           <Bar
                             dataKey={chartMetric}
-                            fill={
-                              executed.datasetId === PLATFORM_DATASET
-                                ? "var(--affiliate-platform)"
-                                : "var(--affiliate-sample)"
-                            }
+                            fill={datasetColor}
                           />
                         )}
                       </BarChart>

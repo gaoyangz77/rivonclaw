@@ -478,18 +478,7 @@
   min-width: 0;
 }
 
-.affiliate-chip-select-hint {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.35;
-}
-
 /* Marks a label whose explanation is on its tooltip instead of a visible line. */
-.affiliate-chip-select-label-explained {
-  cursor: help;
-  text-decoration: underline dotted var(--tk-v1-fg-muted);
-  text-underline-offset: 3px;
-}
 
 /* Manual tag editor in the relationship detail drawer. */
 .affiliate-manual-tag-card {
@@ -934,43 +923,6 @@
   }
 }
 
-.affiliate-policy-field {
-  display: grid;
-  gap: 7px;
-  min-width: 0;
-}
-
-.affiliate-policy-field > span {
-  color: var(--tk-v1-fg-secondary);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.affiliate-policy-field textarea {
-  width: 100%;
-  resize: vertical;
-  min-height: 72px;
-  padding: 10px 11px;
-  border: 1px solid var(--tk-v1-border-subtle);
-  border-radius: 8px;
-  background: var(--tk-v1-bg-surface);
-  color: var(--tk-v1-fg-default);
-  font: inherit;
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.affiliate-policy-field textarea:focus {
-  outline: 2px solid color-mix(in srgb, var(--tk-v1-accent) 34%, transparent);
-  border-color: color-mix(in srgb, var(--tk-v1-accent) 58%, var(--tk-v1-border-subtle));
-}
-
-.affiliate-policy-field small {
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.35;
-}
-
 .affiliate-policy-option-grid {
   display: flex;
   flex-wrap: wrap;
@@ -1009,10 +961,6 @@
   color: var(--tk-v1-fg-muted);
   font-size: 13px;
   background: color-mix(in srgb, var(--tk-v1-bg-subtle) 68%, var(--tk-v1-bg-surface));
-}
-
-.affiliate-policy-unknown-count {
-  color: var(--tk-v1-warning);
 }
 
 @media (max-width: 1040px) {
@@ -1675,30 +1623,6 @@
   font-weight: 600;
 }
 
-.affiliate-intelligence-race-track {
-  appearance: none;
-  width: 100%;
-  height: 14px;
-  overflow: hidden;
-  border: 0;
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-border-subtle);
-}
-
-.affiliate-intelligence-race-track::-webkit-progress-bar {
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-border-subtle);
-}
-
-.affiliate-intelligence-race-track::-webkit-progress-value {
-  border-radius: var(--tk-v1-radius-full);
-  background: var(--tk-v1-fg-muted);
-}
-
-.affiliate-intelligence-race-model .affiliate-intelligence-race-track::-webkit-progress-value {
-  background: var(--tk-v1-success);
-}
-
 .affiliate-intelligence-race-row > strong {
   color: var(--tk-v1-fg-default);
   font-size: 14px;
@@ -1975,7 +1899,7 @@
     grid-template-columns: 34px minmax(0, 1fr) minmax(60px, auto);
   }
 
-  .affiliate-intelligence-race-track {
+  .affiliate-intelligence-race-row > .tk-v1-progress {
     grid-column: 1 / -1;
   }
 
