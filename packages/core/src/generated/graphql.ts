@@ -1373,6 +1373,8 @@ export interface AffiliateCampaign {
   firstTouchMode: AffiliateCampaignFirstTouchMode;
   /** The stored interpretation of the Campaign's CURRENT guidance, shop capability and locale. Read-only: never calls the model; null until interpreted. Costs two indexed reads per Campaign, so select it in detail views, not list rows. */
   guidanceInterpretation?: Maybe<AffiliateCampaignGuidanceInterpretation>;
+  /** ADR-147: the stored guidance rule set the Campaign is bound to (read it with affiliateCampaignGuidanceRuleSet). Null while unbound. */
+  guidanceRuleSetId?: Maybe<Scalars["ID"]["output"]>;
   id: Scalars["ID"]["output"];
   /** Whether Creators reached by this Campaign skip the seller's sample approval step. Leaving this false keeps producing the approval decisions the screening models learn from. */
   isSampleApprovalExempt: Scalars["Boolean"]["output"];
@@ -19177,7 +19179,11 @@ export interface SetAffiliateBusinessDeveloperPreferredAccountInput {
 }
 
 export interface SetAffiliateCampaignStatusInput {
+  /** ADR-147: the digest of the rule set the seller accepted when it has changes to show. */
+  acceptedGuidanceRuleSetDigest?: InputMaybe<Scalars["String"]["input"]>;
   campaignId: Scalars["ID"]["input"];
+  /** ADR-147: when activating or resuming, the previewed rule set to bind (see WriteAffiliateCampaignInput.guidanceRuleSetId). Omit it to bind the Campaign's current one or have the server parse. */
+  guidanceRuleSetId?: InputMaybe<Scalars["ID"]["input"]>;
   status: AffiliateCampaignStatus;
 }
 
@@ -21507,6 +21513,8 @@ export interface WriteAffiliateBusinessDeveloperInput {
 }
 
 export interface WriteAffiliateCampaignInput {
+  /** ADR-147: the digest of the rule set the seller accepted. Needed when that rule set has changes to show; binds only that exact rule set. */
+  acceptedGuidanceRuleSetDigest?: InputMaybe<Scalars["String"]["input"]>;
   /** ADR-108 Target Collaboration note. Absent or null keeps the existing value; an empty string clears it. */
   collaborationInvitationText?: InputMaybe<Scalars["String"]["input"]>;
   /** Creator-list Campaigns only (selectionPolicy.strategy CREATOR_LIST, ADR-106): the seller's TikTok usernames, one per row (row number = position + 1), at most 5,000 distinct. Required when creating a Creator-list Campaign. On update, omitting it keeps the current list and supplying it replaces the list without changing the Campaign revision. Rejected for other strategies. */
@@ -21517,6 +21525,8 @@ export interface WriteAffiliateCampaignInput {
   excludeOtherBusinessDevelopersCreators?: InputMaybe<Scalars["Boolean"]["input"]>;
   /** Defaults to DIRECT_MESSAGE for a new Campaign; an existing Campaign keeps its stored mode when omitted. Under COLLABORATION_ONLY the message template may be empty. */
   firstTouchMode?: InputMaybe<AffiliateCampaignFirstTouchMode>;
+  /** ADR-147: the id previewAffiliateCampaignGuidanceRules returned for this guidance. The server verifies it against the shop, text and current shop capability and binds it, or refuses with extensions.code AFFILIATE_CAMPAIGN_GUIDANCE_REVIEW_REQUIRED and the id to review. Omit it to have the server parse and bind. Ignored for a Creator-list Campaign. */
+  guidanceRuleSetId?: InputMaybe<Scalars["ID"]["input"]>;
   id?: InputMaybe<Scalars["ID"]["input"]>;
   isSampleApprovalExempt?: InputMaybe<Scalars["Boolean"]["input"]>;
   messageProductName?: InputMaybe<Scalars["String"]["input"]>;
