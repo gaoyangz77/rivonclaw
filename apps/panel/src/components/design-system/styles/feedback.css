@@ -252,6 +252,8 @@
   letter-spacing: 0.04em;
 }
 
+.tk-v1-empty-state h2,
+.tk-v1-empty-state h3,
 .tk-v1-empty-state h4 {
   margin: 6px 0 0;
   color: var(--tk-v1-fg-default);

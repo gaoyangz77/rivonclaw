@@ -1250,6 +1250,7 @@ export function TkEmptyState({
   description,
   icon,
   action,
+  headingLevel = 2,
   className,
 }: {
   eyebrow?: string;
@@ -1257,15 +1258,18 @@ export function TkEmptyState({
   description?: string;
   icon?: ReactNode;
   action?: ReactNode;
+  headingLevel?: 2 | 3 | 4;
   className?: string;
 }) {
+  const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
+
   return (
     <div className={cx("tk-v1-empty-state", className)}>
       <span className="tk-v1-empty-mark" aria-hidden="true">
         {icon ?? <Inbox size={20} strokeWidth={1.75} aria-hidden="true" />}
       </span>
       {eyebrow ? <span className="tk-v1-micro-label">{eyebrow}</span> : null}
-      <h4>{title}</h4>
+      <Heading>{title}</Heading>
       {description ? <p>{description}</p> : null}
       {action && <div className="tk-v1-empty-action">{action}</div>}
     </div>

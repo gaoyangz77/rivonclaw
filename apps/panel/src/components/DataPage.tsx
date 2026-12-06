@@ -1,10 +1,14 @@
-import type { ReactNode } from "react";
+import { useCallback, useMemo, useRef, type ReactNode } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { useEntityStore } from "../store/EntityStoreProvider.js";
 import { canSeeRoute } from "../lib/permission-scope.js";
 import { SECTION_VIEW_PARAM } from "../lib/data-page.js";
-import { useWorkspaceTab, useWorkspaceViewWriter } from "../lib/workspace-tab-context.js";
+import {
+  useWorkspaceTab,
+  useWorkspaceViewWriter,
+  WorkspaceTabProvider,
+} from "../lib/workspace-tab-context.js";
 import { TkPageFrame, TkPageHeader, TkTabs } from "./design-system/index.js";
 
 /** One entry of the data page's single tab row. */
@@ -69,7 +73,8 @@ export const DataPage = observer(function DataPage({
 }) {
   const { t } = useTranslation();
   const user = useEntityStore().currentUser;
-  const { view } = useWorkspaceTab();
+  const workspaceTab = useWorkspaceTab();
+  const { view } = workspaceTab;
   const write = useWorkspaceViewWriter();
 
   const visible = sections
@@ -78,9 +83,43 @@ export const DataPage = observer(function DataPage({
       views: section.views.filter((entry) => canSeeRoute(entry, user)),
     }))
     .filter((candidate) => candidate.views.length > 0);
-  if (visible.length === 0) return null;
-  const fallback = visible.find((candidate) => candidate.section.id === defaultSection) ?? visible[0]!;
-  const current = visible.find((candidate) => candidate.section.id === view[SECTION_VIEW_PARAM]) ?? fallback;
+  const fallback = visible.find((candidate) => candidate.section.id === defaultSection) ?? visible[0];
+  const current = fallback
+    ? (visible.find((candidate) => candidate.section.id === view[SECTION_VIEW_PARAM]) ?? fallback)
+    : undefined;
+  const currentSectionId = current?.section.id ?? defaultSection;
+  const fallbackSectionId = fallback?.section.id ?? defaultSection;
+
+  // Hosted former pages may write their own view parameters via workspaceTab.setView(...);
+  // keep non-default `section` pinned via a stable callback so effect deps on `setView` never loop.
+  const sectionPinRef = useRef({
+    setView: workspaceTab.setView,
+    currentSectionId,
+    fallbackSectionId,
+  });
+  sectionPinRef.current = {
+    setView: workspaceTab.setView,
+    currentSectionId,
+    fallbackSectionId,
+  };
+  const setSectionView = useCallback((nextView: Record<string, string>) => {
+    const { setView, currentSectionId: activeSection, fallbackSectionId: defaultId } =
+      sectionPinRef.current;
+    setView(
+      activeSection === defaultId
+        ? nextView
+        : { ...nextView, [SECTION_VIEW_PARAM]: activeSection },
+    );
+  }, []);
+  const sectionTabContext = useMemo(
+    () => ({
+      ...workspaceTab,
+      setView: setSectionView,
+    }),
+    [workspaceTab, setSectionView],
+  );
+
+  if (visible.length === 0 || !fallback || !current) return null;
   const { section } = current;
   const entry =
     (section.viewParam && current.views.find((candidate) => candidate.view === view[section.viewParam!])) ||
@@ -127,7 +166,9 @@ export const DataPage = observer(function DataPage({
           }))}
         />
       )}
-      {children(section.id)}
+      <WorkspaceTabProvider value={sectionTabContext}>
+        {children(section.id)}
+      </WorkspaceTabProvider>
     </TkPageFrame>
   );
 });

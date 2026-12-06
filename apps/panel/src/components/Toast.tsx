@@ -50,7 +50,18 @@ function ToastItem({ toast, onDismiss }: { toast: ToastState; onDismiss: (key: n
         : "toast-success";
   const exitClass = exiting ? " toast-exit" : "";
 
-  return <div className={`toast ${typeClass}${exitClass}`}>{toast.message}</div>;
+  const isError = toast.type === "error";
+
+  return (
+    <div
+      className={`toast ${typeClass}${exitClass}`}
+      role={isError ? "alert" : "status"}
+      aria-live={isError ? "assertive" : "polite"}
+      aria-atomic="true"
+    >
+      {toast.message}
+    </div>
+  );
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {

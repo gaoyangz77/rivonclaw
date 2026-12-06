@@ -717,7 +717,9 @@ button.tk-v1-badge-action:disabled {
   border: 0;
   outline: 0;
   background: transparent;
+  box-shadow: none;
   color: var(--tk-v1-fg-default);
+  caret-color: var(--tk-v1-accent);
   font: 400 var(--tk-v1-type-control) / 1.2 var(--tk-v1-font-sans);
 }
 

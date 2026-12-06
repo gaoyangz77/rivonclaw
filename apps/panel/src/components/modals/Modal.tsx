@@ -99,9 +99,9 @@ export function Modal({
     const previousFocus =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const content = contentRef.current;
-    const focusable = content?.querySelector<HTMLElement>(
-      "button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex='-1'])",
-    );
+    const focusableSelector =
+      "a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), summary, [role='button']:not([aria-disabled='true']), [tabindex]:not([tabindex='-1'])";
+    const focusable = content?.querySelector<HTMLElement>(focusableSelector);
     (focusable ?? content)?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (openModalStack.at(-1) !== titleId) return;
@@ -111,11 +111,7 @@ export function Modal({
         return;
       }
       if (event.key !== "Tab" || !content) return;
-      const items = Array.from(
-        content.querySelectorAll<HTMLElement>(
-          "button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex='-1'])",
-        ),
-      );
+      const items = Array.from(content.querySelectorAll<HTMLElement>(focusableSelector));
       if (!items.length) return;
       const first = items[0];
       const last = items[items.length - 1];

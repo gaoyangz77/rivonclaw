@@ -61,6 +61,17 @@ function resolveFirstPartyObjectStorageUrl(sourceUrl: string): string | null {
   return String(routeFirstPartyUrl(sourceUrl));
 }
 
+function resolveImmediateMediaUrl(
+  sourceUrl: string,
+  cachePolicy: "auto" | "force",
+): string | undefined {
+  const firstPartyUrl = resolveFirstPartyObjectStorageUrl(sourceUrl);
+  if (firstPartyUrl) return firstPartyUrl;
+  // Without Desktop's media cache the browser loads the image directly from its source URL.
+  if (!hostSupports("mediaCache")) return sourceUrl;
+  return resolvedUrlCache.get(cacheKey(sourceUrl, cachePolicy));
+}
+
 function resolveRemoteMediaUrl(sourceUrl: string, cachePolicy: "auto" | "force"): Promise<string> {
   const firstPartyUrl = resolveFirstPartyObjectStorageUrl(sourceUrl);
   if (firstPartyUrl) return Promise.resolve(firstPartyUrl);
@@ -107,47 +118,52 @@ export const RemoteMediaImage = observer(function RemoteMediaImage({
   const privacyMode = usePrivacyMode();
   // Primitive, not the MST node: safe to close over in the effect below.
   const masked = sensitive && privacyMode;
-  const [src, setSrc] = useState<string | undefined>(
-    () =>
-      resolveFirstPartyObjectStorageUrl(sourceUrl) ??
-      resolvedUrlCache.get(cacheKey(sourceUrl, cachePolicy)),
+  const normalizedSourceUrl = sourceUrl.trim();
+  const requestKey = cacheKey(normalizedSourceUrl, cachePolicy);
+  const immediateSrc = normalizedSourceUrl
+    ? resolveImmediateMediaUrl(normalizedSourceUrl, cachePolicy)
+    : undefined;
+  const [resolvedState, setResolvedState] = useState<{ key: string; url: string | undefined }>(
+    () => ({ key: requestKey, url: immediateSrc }),
   );
-  const [retrying, setRetrying] = useState(false);
+  const [failedKey, setFailedKey] = useState<string | null>(null);
+  const [retryingKey, setRetryingKey] = useState<string | null>(null);
+
+  const src = resolvedState.key === requestKey ? resolvedState.url : immediateSrc;
+  const failureId = `${requestKey}:${src ?? ""}`;
+  const failed = failedKey === failureId;
+  const retrying = retryingKey === requestKey;
 
   useEffect(() => {
-    if (masked) return;
+    if (masked || !normalizedSourceUrl) return;
 
     let cancelled = false;
-    const firstPartyUrl = resolveFirstPartyObjectStorageUrl(sourceUrl);
-    if (firstPartyUrl) {
-      setSrc(firstPartyUrl);
-      onResolvedUrlChange?.(firstPartyUrl);
-      setRetrying(false);
+    const immediate = resolveImmediateMediaUrl(normalizedSourceUrl, cachePolicy);
+    if (immediate) {
+      setResolvedState({ key: requestKey, url: immediate });
+      onResolvedUrlChange?.(immediate);
       return () => {
         cancelled = true;
       };
     }
 
-    const cached = resolvedUrlCache.get(cacheKey(sourceUrl, cachePolicy));
-    setSrc(cached);
-    if (cached) onResolvedUrlChange?.(cached);
-    setRetrying(false);
+    setResolvedState({ key: requestKey, url: undefined });
 
-    resolveRemoteMediaUrl(sourceUrl, cachePolicy)
+    resolveRemoteMediaUrl(normalizedSourceUrl, cachePolicy)
       .then((resolved) => {
         if (!cancelled) {
-          setSrc(resolved);
+          setResolvedState({ key: requestKey, url: resolved });
           onResolvedUrlChange?.(resolved);
         }
       })
       .catch(() => {
         if (!cancelled) {
           if (cachePolicy === "force") {
-            setSrc(undefined);
+            setFailedKey(`${requestKey}:`);
             onImageError?.();
           } else {
-            setSrc(sourceUrl);
-            onResolvedUrlChange?.(sourceUrl);
+            setResolvedState({ key: requestKey, url: normalizedSourceUrl });
+            onResolvedUrlChange?.(normalizedSourceUrl);
           }
         }
       });
@@ -155,20 +171,30 @@ export const RemoteMediaImage = observer(function RemoteMediaImage({
     return () => {
       cancelled = true;
     };
-  }, [cachePolicy, masked, onImageError, onResolvedUrlChange, sourceUrl]);
+  }, [cachePolicy, masked, normalizedSourceUrl, onImageError, onResolvedUrlChange, requestKey]);
+
+  const markFailed = (targetSrc: string | undefined) => {
+    setFailedKey(`${requestKey}:${targetSrc ?? ""}`);
+    onImageError?.();
+  };
 
   const handleError = () => {
-    if (retrying) return;
-    setRetrying(true);
-    void resolveRemoteMediaUrl(sourceUrl, cachePolicy)
+    if (!normalizedSourceUrl || !hostSupports("mediaCache") || retrying) {
+      markFailed(src);
+      return;
+    }
+    setRetryingKey(requestKey);
+    void resolveRemoteMediaUrl(normalizedSourceUrl, cachePolicy)
       .then((resolved) => {
         if (resolved !== src) {
-          setSrc(resolved);
+          setResolvedState({ key: requestKey, url: resolved });
           onResolvedUrlChange?.(resolved);
+          return;
         }
+        markFailed(src);
       })
       .catch(() => {
-        onImageError?.();
+        markFailed(src);
       });
   };
 
@@ -188,6 +214,10 @@ export const RemoteMediaImage = observer(function RemoteMediaImage({
         width={width}
       />
     );
+  }
+
+  if (!normalizedSourceUrl || failed) {
+    return null;
   }
 
   return (

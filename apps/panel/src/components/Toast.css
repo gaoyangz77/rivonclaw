@@ -50,10 +50,9 @@
   pointer-events: auto;
   animation: toast-slide-up 150ms cubic-bezier(0.2, 0, 0, 1) both;
   box-shadow: var(--tk-v1-elevation-2);
-  white-space: nowrap;
-  max-width: 480px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: min(480px, calc(100vw - 32px));
 }
 
 .toast-success {
