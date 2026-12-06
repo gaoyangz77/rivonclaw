@@ -414,7 +414,7 @@ export function DesignSystemPage() {
 
               <TkSection
                 title="Typography"
-                description="IBM Plex Sans + JetBrains Mono."
+                description="Inter + JetBrains Mono."
                 variant="framed"
               >
                 <div className="tk-design-lab-type-stack">
