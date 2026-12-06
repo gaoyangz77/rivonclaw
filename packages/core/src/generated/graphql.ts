@@ -1758,6 +1758,12 @@ export interface AffiliateCampaignGenderDistributionRuleInput {
   minimumPercentage: Scalars["Float"]["input"];
 }
 
+export const AffiliateCampaignGuidanceChangeCode = {
+  RequestOnlyRuleAppliedToEveryAlternative: "REQUEST_ONLY_RULE_APPLIED_TO_EVERY_ALTERNATIVE",
+} as const;
+
+export type AffiliateCampaignGuidanceChangeCode =
+  (typeof AffiliateCampaignGuidanceChangeCode)[keyof typeof AffiliateCampaignGuidanceChangeCode];
 /** One hard requirement from the seller's guidance and how it is enforced. */
 export interface AffiliateCampaignGuidanceChecklistItem {
   /** The filter fields this requirement produced, as 'searchFilter.<field>' / 'resultFilter.<field>' identifiers. Empty for UNSUPPORTED. Null when the interpretation predates interpreter version 4 and did not record it. */
@@ -1777,6 +1783,126 @@ export interface AffiliateCampaignGuidanceInterpretation {
   /** Plain-language 'what we understood'; present when the guidance has alternatives or an ambiguity. */
   restatement?: Maybe<Scalars["String"]["output"]>;
   softDirections: Array<Scalars["String"]["output"]>;
+}
+
+/** The compiled form differs from what the seller wrote, and narrows who matches. The rule set is only active once the seller accepts it or rewrites the guidance. */
+export interface AffiliateCampaignGuidanceRuleChange {
+  code: AffiliateCampaignGuidanceChangeCode;
+  kind: AffiliateCampaignGuidanceRuleKind;
+  /** Indices of the written alternatives that now carry the rule. */
+  narrowedAlternatives: Array<Scalars["Int"]["output"]>;
+  /** JSON of what is now enforced in every alternative. */
+  paramsJson: Scalars["String"]["output"];
+  /** The guidance wording of the rule(s) that stated it. */
+  sources: Array<Scalars["String"]["output"]>;
+}
+
+/** One row per seller requirement of a compiled rule set (ADR-147 §2), as structured data: the viewer renders the wording in its own language. */
+export interface AffiliateCampaignGuidanceRuleChecklistRow {
+  /** Index of the written alternative the rule came from. */
+  alternative?: Maybe<Scalars["Int"]["output"]>;
+  /** CHANGED: index into `changes`. */
+  changeIndex?: Maybe<Scalars["Int"]["output"]>;
+  /** COVERED_BY: the wording of the stricter rule that already enforces this one. */
+  coveredBySource?: Maybe<Scalars["String"]["output"]>;
+  /** Null for a preference or an unsupported requirement. */
+  kind?: Maybe<AffiliateCampaignGuidanceRuleKind>;
+  /** Why an APPROXIMATE rule is approximate. */
+  note?: Maybe<AffiliateCampaignGuidanceRuleNote>;
+  /** JSON of the rule's parameters, as the catalog defines them for its kind. */
+  paramsJson?: Maybe<Scalars["String"]["output"]>;
+  /** The model's reason a requirement is unsupported. */
+  reason?: Maybe<Scalars["String"]["output"]>;
+  /** The guidance wording the requirement came from. */
+  source: Scalars["String"]["output"];
+  /** The model's own paraphrase of an unsupported requirement or a preference. */
+  text?: Maybe<Scalars["String"]["output"]>;
+  treatment: AffiliateCampaignGuidanceRuleTreatment;
+}
+
+/** A kind of Creator requirement in the v5 rule catalog (ADR-147 §1). Defined in the catalog, so it is registered here rather than with the model enums. */
+export const AffiliateCampaignGuidanceRuleKind = {
+  AgencyStatus: "AGENCY_STATUS",
+  AllLiveViewers: "ALL_LIVE_VIEWERS",
+  AllVideoViews: "ALL_VIDEO_VIEWS",
+  CategoryPro: "CATEGORY_PRO",
+  CommissionRateBucket: "COMMISSION_RATE_BUCKET",
+  ContentLanguage: "CONTENT_LANGUAGE",
+  CreatorLevel: "CREATOR_LEVEL",
+  EngagementRate: "ENGAGEMENT_RATE",
+  FastGrowing: "FAST_GROWING",
+  FollowerAgeRanges: "FOLLOWER_AGE_RANGES",
+  FollowerCount: "FOLLOWER_COUNT",
+  FollowerGenderShare: "FOLLOWER_GENDER_SHARE",
+  Gmv: "GMV",
+  LiveGmv: "LIVE_GMV",
+  NotInvited_90Days: "NOT_INVITED_90_DAYS",
+  PostRateBucket: "POST_RATE_BUCKET",
+  SelectionRegion: "SELECTION_REGION",
+  ShoppableEngagementRate: "SHOPPABLE_ENGAGEMENT_RATE",
+  ShoppableLiveViewers: "SHOPPABLE_LIVE_VIEWERS",
+  ShoppableVideoViews: "SHOPPABLE_VIDEO_VIEWS",
+  UnitsSold: "UNITS_SOLD",
+  VideoGmv: "VIDEO_GMV",
+} as const;
+
+export type AffiliateCampaignGuidanceRuleKind =
+  (typeof AffiliateCampaignGuidanceRuleKind)[keyof typeof AffiliateCampaignGuidanceRuleKind];
+export const AffiliateCampaignGuidanceRuleNote = {
+  AgeRangesAreBuckets: "AGE_RANGES_ARE_BUCKETS",
+  CommissionBucket: "COMMISSION_BUCKET",
+  GmvIs_30DaySales: "GMV_IS_30_DAY_SALES",
+  LifetimeUnitsSold: "LIFETIME_UNITS_SOLD",
+  NearestListedLabel: "NEAREST_LISTED_LABEL",
+  PostRateIsSampleFulfillment: "POST_RATE_IS_SAMPLE_FULFILLMENT",
+  TotalVideoGmv: "TOTAL_VIDEO_GMV",
+} as const;
+
+export type AffiliateCampaignGuidanceRuleNote =
+  (typeof AffiliateCampaignGuidanceRuleNote)[keyof typeof AffiliateCampaignGuidanceRuleNote];
+/** A soft direction for the keyword model; never a condition. */
+export interface AffiliateCampaignGuidanceRulePreference {
+  /** The guidance wording it came from. */
+  source: Scalars["String"]["output"];
+  /** In the requested locale. */
+  text: Scalars["String"]["output"];
+}
+
+/** An immutable parse of the seller's Campaign search guidance (ADR-147): what rules it states and how each is enforced. The rule tree itself is not exposed; the checklist is the seller-facing form. */
+export interface AffiliateCampaignGuidanceRuleSet {
+  changes: Array<AffiliateCampaignGuidanceRuleChange>;
+  checklist: Array<AffiliateCampaignGuidanceRuleChecklistRow>;
+  createdAt: Scalars["DateTimeISO"]["output"];
+  /** sha256 of the canonical rule set and its compiled form; what a binding is checked against. */
+  digest: Scalars["String"]["output"];
+  id: Scalars["ID"]["output"];
+  interpreterVersion: Scalars["Int"]["output"];
+  preferences: Array<AffiliateCampaignGuidanceRulePreference>;
+  /** The model's own plain-language reading; present when the guidance has alternatives. */
+  restatement?: Maybe<Scalars["String"]["output"]>;
+  unsupported: Array<AffiliateCampaignGuidanceRuleUnsupported>;
+}
+
+export const AffiliateCampaignGuidanceRuleTreatment = {
+  Approximate: "APPROXIMATE",
+  Changed: "CHANGED",
+  CoveredBy: "COVERED_BY",
+  Exact: "EXACT",
+  Preference: "PREFERENCE",
+  ShopMarket: "SHOP_MARKET",
+  Unsupported: "UNSUPPORTED",
+} as const;
+
+export type AffiliateCampaignGuidanceRuleTreatment =
+  (typeof AffiliateCampaignGuidanceRuleTreatment)[keyof typeof AffiliateCampaignGuidanceRuleTreatment];
+/** A hard requirement no catalog kind can express. Distinct from no condition. */
+export interface AffiliateCampaignGuidanceRuleUnsupported {
+  /** Why it cannot be enforced, in the requested locale. */
+  reason: Scalars["String"]["output"];
+  /** The model's paraphrase, in the requested locale. */
+  requirement: Scalars["String"]["output"];
+  /** The guidance wording it came from. */
+  source: Scalars["String"]["output"];
 }
 
 export const AffiliateCampaignGuidanceTreatment = {
@@ -14173,6 +14299,8 @@ export interface Mutation {
   pollWechatChannelLogin: AgentChannelLoginProgress;
   /** Interpret Campaign search guidance exactly as generation will (ADR-097) and return the seller-facing checklist. A mutation because a cache miss spends Cloud LLM quota and writes the cache; the same text, shop and locale later hit that cache. */
   previewAffiliateCampaignGuidanceInterpretation: AffiliateCampaignGuidanceInterpretation;
+  /** Parse Campaign search guidance into the seller's rule set and show how each requirement is enforced (ADR-147). A mutation because a miss spends Cloud LLM quota and stores an immutable rule set, which the same shop, text and shop capability then reuse. Failures carry extensions.code; RULES_REJECTED also carries extensions.rejections. */
+  previewAffiliateCampaignGuidanceRules: AffiliateCampaignGuidanceRuleSet;
   /** Promote a temporary uploaded image into permanent object storage and link it to an entity. Pass the assetId returned by POST /api/uploads/images; imageUri is accepted as a fallback. */
   promoteImageAsset: ImageAsset;
   protectAffiliateCreatorRelationship: AffiliateCreatorProtection;
@@ -15212,6 +15340,10 @@ export interface MutationPreviewAffiliateCampaignGuidanceInterpretationArgs {
   input: PreviewAffiliateCampaignGuidanceInterpretationInput;
 }
 
+export interface MutationPreviewAffiliateCampaignGuidanceRulesArgs {
+  input: PreviewAffiliateCampaignGuidanceRulesInput;
+}
+
 export interface MutationPromoteImageAssetArgs {
   input: PromoteImageAssetInput;
 }
@@ -16094,6 +16226,13 @@ export interface PreviewAffiliateCampaignGuidanceInterpretationInput {
   shopId: Scalars["ID"]["input"];
 }
 
+export interface PreviewAffiliateCampaignGuidanceRulesInput {
+  guidance?: InputMaybe<Scalars["String"]["input"]>;
+  shopId: Scalars["ID"]["input"];
+  /** The language of the model's own restatement, reasons and preferences. Not part of what is parsed or stored. */
+  uiLocale?: InputMaybe<AffiliateCampaignSearchPlanExplanationLocale>;
+}
+
 export interface ProductCategory {
   categoryId: Scalars["String"]["output"];
   categoryVersion: Scalars["String"]["output"];
@@ -16538,6 +16677,8 @@ export interface Query {
   affiliateCampaignCreatorStates: AffiliateCampaignCreatorStatePage;
   /** Read recent daily execution records for one owned Campaign. */
   affiliateCampaignDailyExecutions: Array<AffiliateCampaignDailyExecution>;
+  /** One stored guidance rule set of the caller's account. Read-only: never calls the model. Null when the id is unknown or not the caller's. */
+  affiliateCampaignGuidanceRuleSet?: Maybe<AffiliateCampaignGuidanceRuleSet>;
   /** The facts for rendering the seller's default Campaign name (ADR-120): the template, the acting Business Developer's names and today's sequence for the lead product. Authorized like a Campaign write, because a Business Developer cannot read the seller settings. */
   affiliateCampaignNamingContext: AffiliateCampaignNamingContext;
   /** Fetch and normalize one owned-shop product for Campaign review without creating persistent draft state. */
@@ -17047,6 +17188,10 @@ export interface QueryAffiliateCampaignCreatorStatesArgs {
 
 export interface QueryAffiliateCampaignDailyExecutionsArgs {
   input: ReadAffiliateCampaignDailyExecutionsInput;
+}
+
+export interface QueryAffiliateCampaignGuidanceRuleSetArgs {
+  id: Scalars["ID"]["input"];
 }
 
 export interface QueryAffiliateCampaignNamingContextArgs {
