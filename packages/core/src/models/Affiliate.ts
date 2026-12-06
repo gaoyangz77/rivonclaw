@@ -876,7 +876,15 @@ export const AffiliateWorkspaceModel = types
       upsertAffiliateLifecycleEvent: upsertLifecycleEvent,
       upsertAffiliateBusinessDeveloper: upsertBusinessDeveloper,
       replaceAffiliateBusinessDevelopers(developers: GQL.AffiliateBusinessDeveloper[]) {
-        self.businessDevelopers.clear();
+        // Reconcile in place instead of calling `.clear()` so existing MST nodes remain alive
+        // across concurrent Apollo cache-and-network observers and never leave uninitialized
+        // child nodes (regions/shopIds/login) on a dead reference.
+        const incomingIds = new Set(developers.map((developer) => developer.id));
+        for (let i = self.businessDevelopers.length - 1; i >= 0; i -= 1) {
+          if (!incomingIds.has(self.businessDevelopers[i]!.id)) {
+            self.businessDevelopers.splice(i, 1);
+          }
+        }
         for (const developer of developers) upsertBusinessDeveloper(developer);
       },
       setAffiliateOperationalSettings(
