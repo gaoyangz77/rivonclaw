@@ -2048,6 +2048,7 @@ export type AffiliateCampaignSearchPlanBlockStage =
 export const AffiliateCampaignSearchPlanCompletionReason = {
   CampaignCompletedOrArchived: "CAMPAIGN_COMPLETED_OR_ARCHIVED",
   CampaignConfigChanged: "CAMPAIGN_CONFIG_CHANGED",
+  CapabilityChanged: "CAPABILITY_CHANGED",
   PageBudgetReached: "PAGE_BUDGET_REACHED",
   ProviderCursorExpired: "PROVIDER_CURSOR_EXPIRED",
   ProviderExhausted: "PROVIDER_EXHAUSTED",
