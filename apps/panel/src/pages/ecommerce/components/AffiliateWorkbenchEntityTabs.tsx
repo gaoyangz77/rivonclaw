@@ -1,6 +1,6 @@
 import { LoadedListBackToTop } from "../../../components/navigation/LoadedListBackToTop.js";
 import { AffiliateSampleShipmentWarning } from "./AffiliateSampleShipment.js";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   AffiliateWorkbenchCreatorMetricCells,
   AffiliateWorkbenchCreatorMetricHeaders,
@@ -680,8 +680,8 @@ function AffiliateWorkbenchSampleList({
           />
         </TkPanelBody>
       ) : (
-        <TkTableFrame variant="embedded">
-          <table>
+        <TkTableFrame compact variant="embedded">
+          <table className="affiliate-workbench-samples-table">
             <thead>
               <tr>
                 <th className="tk-v1-table-cell-shrink">
@@ -700,11 +700,15 @@ function AffiliateWorkbenchSampleList({
                 {ignoredView ? (
                   <>
                     <th>{t("ecommerce.affiliateWorkspace.workbench.colHandler")}</th>
-                    <th>{t("ecommerce.affiliateWorkspace.workbench.colPlatformExpiry")}</th>
+                    <th className="tk-v1-table-cell-shrink">
+                      {t("ecommerce.affiliateWorkspace.workbench.colPlatformExpiry")}
+                    </th>
                   </>
                 ) : (
                   <>
-                    <th>{t("ecommerce.affiliateWorkspace.workbench.colExpiry")}</th>
+                    <th className="tk-v1-table-cell-shrink">
+                      {t("ecommerce.affiliateWorkspace.workbench.colExpiry")}
+                    </th>
                     <th>{t("ecommerce.affiliateWorkspace.workbench.colStatus")}</th>
                   </>
                 )}
@@ -746,6 +750,7 @@ function AffiliateWorkbenchSampleList({
                     <TkPrivate
                       as="div"
                       className="affiliate-workbench-cell-shop"
+                      title={row.shopName || undefined}
                       sensitive={Boolean(row.shopName)}
                     >
                       {row.shopName || t("common.unknown")}
@@ -768,7 +773,7 @@ function AffiliateWorkbenchSampleList({
                       <td>
                         <SoftRejectHandlerCell sampleApplication={row.sampleApplication} />
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         <div className="affiliate-workbench-cell-expiry">
                           {awaitingPlatformExpiry(row.sampleApplication, nowMs)
                             ? t("ecommerce.affiliateWorkspace.workbench.awaitingPlatformExpiry")
@@ -811,7 +816,7 @@ function AffiliateWorkbenchSampleList({
                     </>
                   ) : (
                     <>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         <ExpiryCell
                           approveExpirationAt={row.sampleApplication.approveExpirationAt}
                           awaitingPlatform={awaitingPlatformExpiry(row.sampleApplication, nowMs)}
@@ -1251,8 +1256,8 @@ function AffiliateWorkbenchMessageList({
           />
         </TkPanelBody>
       ) : (
-        <TkTableFrame variant="embedded">
-          <table>
+        <TkTableFrame compact variant="embedded">
+          <table className="affiliate-workbench-samples-table">
             <thead>
               <tr>
                 <th className="tk-v1-table-cell-shrink">
@@ -1297,7 +1302,7 @@ function AffiliateWorkbenchMessageList({
                     className="affiliate-workbench-entity-table-row"
                     onActivate={openMessage}
                   >
-                    <td>
+                    <td className="tk-v1-table-cell-shrink">
                       {pendingView ? (
                         <WaitingCell lastPendingAt={row.conversationAt} nowMs={nowMs} />
                       ) : (
@@ -1321,7 +1326,7 @@ function AffiliateWorkbenchMessageList({
                     <td>
                       <ChannelSourceCell channel={row.channel} sourceLabel={row.sourceLabel} />
                     </td>
-                    <td>
+                    <td className="tk-v1-table-cell-shrink">
                       <div className="affiliate-workbench-cell-badges">
                         {row.businessDeveloperName ? (
                           <span className="affiliate-workbench-badge">
@@ -1398,14 +1403,13 @@ function TimeCell({ value, marker }: { value: string; marker?: SampleAppliedAtMa
       <span>
         {formatLocalizedMonthDay(value, panelI18n.language)}
         {marker ? (
-          <span
+          <abbr
             className="affiliate-workbench-cell-time-basis"
             title={t(marker.hintKey)}
             aria-label={t(marker.hintKey)}
-            tabIndex={0}
           >
             {t(marker.labelKey)}
-          </span>
+          </abbr>
         ) : null}
       </span>
     </div>
@@ -1706,7 +1710,11 @@ function EntityIdentity(props: {
 }) {
   const { t } = useTranslation();
   const [avatarFailed, setAvatarFailed] = useState(false);
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [props.avatarUrl]);
   const name = props.name || props.username || t("ecommerce.affiliateWorkspace.unknownCreator");
+  const handleText = props.username ? `@${props.username.replace(/^@/u, "")}` : null;
   return (
     <div className="affiliate-workbench-entity-identity">
       {props.avatarUrl && !avatarFailed ? (
@@ -1722,8 +1730,8 @@ function EntityIdentity(props: {
         </span>
       )}
       <span>
-        <strong>{name}</strong>
-        {props.username ? <small>@{props.username.replace(/^@/u, "")}</small> : null}
+        <strong title={name}>{name}</strong>
+        {handleText ? <small title={handleText}>{handleText}</small> : null}
       </span>
     </div>
   );

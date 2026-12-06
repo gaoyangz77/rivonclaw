@@ -388,14 +388,14 @@ describe("Creators list for a business developer", () => {
     expect(state.creatorInputs.at(-1)).toMatchObject({ businessDeveloperId: null });
     expect(state.creatorInputs.at(-1)).not.toHaveProperty("unassignedBusinessDeveloperOnly");
     fireEvent.click(filter);
-    expect(screen.queryByRole("button", { name: own })).toBeNull();
-    expect(screen.queryByRole("button", { name: publicCreators })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(i18n.t("ecommerce.affiliateTeam.aiTeam")) }));
+    expect(screen.queryByRole("option", { name: own })).toBeNull();
+    expect(screen.queryByRole("option", { name: publicCreators })).toBeNull();
+    fireEvent.click(screen.getByRole("option", { name: new RegExp(i18n.t("ecommerce.affiliateTeam.aiTeam")) }));
     expect(state.creatorInputs.at(-1)).toMatchObject({ businessDeveloperId: null, unassignedBusinessDeveloperOnly: true });
     fireEvent.click(filter);
     const aliceOption = screen
-      .getAllByRole("button", { name: "Alice" })
-      .find((button) => button.classList.contains("custom-select-option"));
+      .getAllByRole("option", { name: "Alice" })
+      .find((option) => option.classList.contains("custom-select-option"));
     expect(aliceOption).toBeTruthy();
     fireEvent.click(aliceOption!);
     expect(state.creatorInputs.at(-1)).toMatchObject({ businessDeveloperId: "bd-alice" });
@@ -408,8 +408,8 @@ describe("Creators list for a business developer", () => {
     const filter = screen.getByRole("button", { name: i18n.t("ecommerce.affiliateWorkspace.businessDeveloperFilter") });
     expect(filter.textContent).toContain(i18n.t("ecommerce.affiliateWorkspace.allBusinessDevelopers"));
     fireEvent.click(filter);
-    expect(screen.getAllByRole("button", { name: "Alice" }).some((button) => button.classList.contains("custom-select-option"))).toBe(true);
-    expect(screen.getByRole("button", { name: new RegExp(i18n.t("ecommerce.affiliateTeam.aiTeam")) })).toBeTruthy();
+    expect(screen.getAllByRole("option", { name: "Alice" }).some((option) => option.classList.contains("custom-select-option"))).toBe(true);
+    expect(screen.getByRole("option", { name: new RegExp(i18n.t("ecommerce.affiliateTeam.aiTeam")) })).toBeTruthy();
   });
 
   it("lets a supervisor open the BD roster detail from a Creator row", () => {
@@ -481,5 +481,14 @@ describe("Creator ownership work on the Creators list (ADR-140)", () => {
     expect(screen.getByRole("button", { name: importLabel() })).toBeTruthy();
     // The creator-list-only controls are not offered over the protected list.
     expect(screen.queryByPlaceholderText(i18n.t("ecommerce.affiliateWorkspace.creatorSearchPlaceholder"))).toBeNull();
+  });
+
+  it("keeps CreatorRelationshipCompactCard article non-interactive to avoid nested buttons", () => {
+    signIn(SUPERVISOR);
+    renderCreators();
+    const card = document.querySelector("article.affiliate-creator-compact-card");
+    expect(card).toBeTruthy();
+    expect(card?.getAttribute("role")).toBeNull();
+    expect(card?.getAttribute("tabindex")).toBeNull();
   });
 });

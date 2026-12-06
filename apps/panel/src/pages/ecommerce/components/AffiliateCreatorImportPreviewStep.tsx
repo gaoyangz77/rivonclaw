@@ -120,7 +120,7 @@ export function AffiliateCreatorImportPreviewStep({
               }
             />
             <TkTableFrame variant="embedded">
-              <table>
+              <table className="affiliate-wide-table">
                 <thead>
                   <tr>
                     <th className="tk-v1-table-cell-shrink">

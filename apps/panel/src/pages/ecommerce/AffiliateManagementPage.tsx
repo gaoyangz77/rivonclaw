@@ -1122,10 +1122,12 @@ export const AffiliateIntelligencePage = observer(function AffiliateIntelligence
     <AffiliatePageFrame className="affiliate-workbench affiliate-intelligence-page">
       <AffiliateMlInsightsPanel
         loading={entityStore.affiliateMlInsightsLoading}
+        error={entityStore.affiliateMlInsightsError}
         subjects={insightSubjects}
         rows={insightRows}
         selectedKey={selectedScopeKey}
         onSelect={setSelectedScopeKey}
+        onRetry={() => void entityStore.fetchAffiliateMlInsights()}
       />
     </AffiliatePageFrame>
   );
@@ -1377,6 +1379,7 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
   const {
     data: escalationData,
     loading: escalationsLoading,
+    error: escalationsError,
     refetch: refetchEscalations,
   } = useQuery<AffiliateEscalationPageData>(AFFILIATE_ESCALATION_PAGE_QUERY, {
     variables: {
@@ -1774,12 +1777,21 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
                 offset={escalationOffset}
                 pageSize={AFFILIATE_ESCALATION_PAGE_SIZE}
                 loading={escalationsLoading}
+                error={escalationsError}
+                onRetry={() => void refetchEscalations()}
                 onOpen={setSelectedEscalation}
                 onPageChange={setEscalationOffset}
               />
           ) : proposalsLoading && visibleAgentWorkBundles.length === 0 ? (
             <TkPanelBody data-tutorial-id="affiliate-attention-queue">
               <AffiliateLoadingState />
+            </TkPanelBody>
+          ) : proposalPages.error && visibleAgentWorkBundles.length === 0 ? (
+            <TkPanelBody data-tutorial-id="affiliate-attention-queue">
+              <AffiliateQueryErrorState
+                error={proposalPages.error}
+                onRetry={() => void refetchProposals()}
+              />
             </TkPanelBody>
           ) : visibleAgentWorkBundles.length === 0 ? (
             <TkPanelBody data-tutorial-id="affiliate-attention-queue">
@@ -2014,6 +2026,8 @@ function AffiliateEscalationQueue({
   offset,
   pageSize,
   loading,
+  error,
+  onRetry,
   onOpen,
   onPageChange,
 }: {
@@ -2022,6 +2036,8 @@ function AffiliateEscalationQueue({
   offset: number;
   pageSize: number;
   loading: boolean;
+  error?: Error | null;
+  onRetry: () => void;
   onOpen: (item: AffiliateEscalationPanelRow) => void;
   onPageChange: (offset: number) => void;
 }) {
@@ -2030,6 +2046,13 @@ function AffiliateEscalationQueue({
     return (
       <TkPanelBody data-tutorial-id="affiliate-workbench-escalations">
         <AffiliateLoadingState />
+      </TkPanelBody>
+    );
+  }
+  if (error && items.length === 0) {
+    return (
+      <TkPanelBody data-tutorial-id="affiliate-workbench-escalations">
+        <AffiliateQueryErrorState error={error} onRetry={onRetry} />
       </TkPanelBody>
     );
   }
@@ -2338,16 +2361,20 @@ function AffiliateEscalationDetailModal({
 
 function AffiliateMlInsightsPanel({
   loading,
+  error,
   subjects,
   rows,
   selectedKey,
   onSelect,
+  onRetry,
 }: {
   loading: boolean;
+  error?: string | null;
   subjects: AffiliateInsightSubject[];
   rows: AffiliateInsightRow[];
   selectedKey: string;
   onSelect: (key: string) => void;
+  onRetry: () => void;
 }) {
   const { t } = useTranslation();
   const [activeModelScope, setActiveModelScope] = useState<AffiliateInsightModelScope>("user");
@@ -2390,6 +2417,14 @@ function AffiliateMlInsightsPanel({
 
   if (loading && rows.length === 0) {
     return <AffiliateLoadingState />;
+  }
+
+  if (error && rows.length === 0) {
+    return (
+      <TkPanelBody>
+        <AffiliateQueryErrorState error={{ message: error }} onRetry={onRetry} />
+      </TkPanelBody>
+    );
   }
 
   if (!selectedSubject) {
@@ -3107,46 +3142,52 @@ function AffiliateInsightScopeRail({
         placeholder={t("common.searchShops")}
         aria-label={t("common.searchShops")}
       />
-      <div className="affiliate-intelligence-scope-rail">
-        {visibleSubjects.map((subject) => {
-          const subjectRows = rows.filter((row) => row.subjectKey === subject.key);
-          const modelStates = subjectRows.map((row) =>
-            affiliateExpectedSalesModelAvailabilityState(row.availability),
-          );
-          const ready = modelStates.some((state) => state.status === "ready");
-          const fallback = !ready
-            ? (modelStates.find((state) => state.status === "fallback") ?? null)
-            : null;
-          const available = ready || Boolean(fallback);
-          const failed = !available && subjectRows.some((row) => row.failed);
-          const status = ready
-            ? t("ecommerce.affiliateWorkspace.modelReady")
-            : fallback
-              ? affiliateModelFallbackLabel(fallback.effectiveTenantScope, t)
-              : failed
-                ? t("ecommerce.affiliateWorkspace.intelligenceModelUnavailable")
-                : t("ecommerce.affiliateWorkspace.intelligenceNoModel");
-          return (
-            <button
-              key={subject.key}
-              type="button"
-              className={`affiliate-intelligence-scope${selectedKey === subject.key ? " affiliate-intelligence-scope-active" : ""}${available ? "" : " affiliate-intelligence-scope-empty"}`}
-              onClick={() => onSelect(subject.key)}
-            >
-              <span className="affiliate-intelligence-scope-icon">
-                {subject.kind === "user" ? <UserIcon /> : <ShopIcon />}
-              </span>
-              <span className="affiliate-intelligence-scope-copy">
-                <TkPrivate as="strong" sensitive={subject.labelSensitive}>
-                  {subject.label}
-                </TkPrivate>
-                <small>{status}</small>
-              </span>
-              {available ? <CheckIcon /> : <InfoIcon />}
-            </button>
-          );
-        })}
-      </div>
+      <TkPanel variant="subtle" padding="sm">
+        <div className="affiliate-intelligence-scope-rail">
+          {visibleSubjects.map((subject) => {
+            const subjectRows = rows.filter((row) => row.subjectKey === subject.key);
+            const modelStates = subjectRows.map((row) =>
+              affiliateExpectedSalesModelAvailabilityState(row.availability),
+            );
+            const ready = modelStates.some((state) => state.status === "ready");
+            const fallback = !ready
+              ? (modelStates.find((state) => state.status === "fallback") ?? null)
+              : null;
+            const available = ready || Boolean(fallback);
+            const failed = !available && subjectRows.some((row) => row.failed);
+            const status = ready
+              ? t("ecommerce.affiliateWorkspace.modelReady")
+              : fallback
+                ? affiliateModelFallbackLabel(fallback.effectiveTenantScope, t)
+                : failed
+                  ? t("ecommerce.affiliateWorkspace.intelligenceModelUnavailable")
+                  : t("ecommerce.affiliateWorkspace.intelligenceNoModel");
+            return (
+              <button
+                key={subject.key}
+                type="button"
+                className={`affiliate-intelligence-scope${selectedKey === subject.key ? " affiliate-intelligence-scope-active" : ""}${available ? "" : " affiliate-intelligence-scope-empty"}`}
+                onClick={() => onSelect(subject.key)}
+              >
+                <span className="affiliate-intelligence-scope-icon">
+                  {subject.kind === "user" ? <UserIcon /> : <ShopIcon />}
+                </span>
+                <span className="affiliate-intelligence-scope-copy">
+                  <TkPrivate
+                    as="strong"
+                    sensitive={subject.labelSensitive}
+                    title={subject.label}
+                  >
+                    {subject.label}
+                  </TkPrivate>
+                  <small>{status}</small>
+                </span>
+                {available ? <CheckIcon /> : <InfoIcon />}
+              </button>
+            );
+          })}
+        </div>
+      </TkPanel>
     </div>
   );
 }
@@ -3669,7 +3710,7 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
     search: debouncedCreatorSearch || undefined,
   };
 
-  const { data, loading, refetch } = useQuery<
+  const { data, loading, error: creatorsError, refetch } = useQuery<
     { affiliateCreators: GQL.AffiliateCreatorManagementPage },
     { input: GQL.ReadAffiliateCreatorsInput }
   >(AFFILIATE_CREATORS_QUERY, {
@@ -3821,6 +3862,7 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
       {activeTab === "creators" && (
         <TkPanel padding="none" clip>
           <TkPanelHeader
+            headingLevel={2}
             title={t("ecommerce.affiliateWorkspace.creatorsPanelTitle")}
             description={t("ecommerce.affiliateWorkspace.creatorsPanelHint")}
             actions={
@@ -3935,6 +3977,10 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
           {loading && creatorItems.length === 0 ? (
             <TkPanelBody data-tutorial-id="affiliate-creators-results">
               <AffiliateLoadingState />
+            </TkPanelBody>
+          ) : creatorsError && creatorItems.length === 0 ? (
+            <TkPanelBody data-tutorial-id="affiliate-creators-results">
+              <AffiliateQueryErrorState error={creatorsError} onRetry={() => void refetch()} />
             </TkPanelBody>
           ) : creatorItems.length === 0 ? (
             <TkPanelBody data-tutorial-id="affiliate-creators-results">
@@ -4096,14 +4142,14 @@ function CreatorRelationshipCompactCard({
     <article
       className="affiliate-creator-compact-card"
       data-tutorial-id="affiliate-creators-results"
-      role="button"
-      tabIndex={0}
-      onClick={() => onOpenRelationship(relationshipDetail)}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onOpenRelationship(relationshipDetail);
+      onClick={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("button, a, input, select, textarea, [role='button'], [role='combobox']")
+        ) {
+          return;
         }
+        onOpenRelationship(relationshipDetail);
       }}
     >
       <section className="affiliate-creator-compact-identity">
@@ -4383,26 +4429,69 @@ export function AffiliateCollaborationCard({
           .join(" "),
       )}
       data-tutorial-id={variant === "listing" ? "affiliate-history-results" : undefined}
-      role={isInteractive ? "button" : undefined}
-      tabIndex={isInteractive ? 0 : undefined}
-      onClick={onOpen}
-      onKeyDown={(event) => {
-        if (!onOpen || (event.key !== "Enter" && event.key !== " ")) return;
-        event.preventDefault();
-        onOpen();
-      }}
+      onClick={
+        isInteractive
+          ? (event) => {
+              if (
+                event.target instanceof Element &&
+                event.target.closest(
+                  "button, a, input, select, textarea, [role='button'], [role='combobox']",
+                )
+              ) {
+                return;
+              }
+              onOpen?.();
+            }
+          : undefined
+      }
     >
       <div className="affiliate-work-item-head">
         <div className="affiliate-creator-text">
-          <div className="affiliate-creator-name-static">
-            {compact ? <>
-              <strong>{t("ecommerce.affiliateWorkspace.conversation.targetCollaborationCardLabel")}</strong>
-              {collaboration.name ? <TkPrivate className="affiliate-chat-invitation-name">{collaboration.name}</TkPrivate> : null}
-            </> : <>
-              {affiliateCollaborationTypeLabel(t, collaboration.type)} ·{" "}
-              <TkPrivate sensitive={shopLabel.sensitive}>{shopLabel.text}</TkPrivate>
-            </>}
-          </div>
+          {isInteractive ? (
+            <button
+              type="button"
+              className="affiliate-creator-name affiliate-creator-name-static"
+              onClick={onOpen}
+            >
+              {compact ? (
+                <>
+                  <strong>
+                    {t("ecommerce.affiliateWorkspace.conversation.targetCollaborationCardLabel")}
+                  </strong>
+                  {collaboration.name ? (
+                    <TkPrivate className="affiliate-chat-invitation-name">
+                      {collaboration.name}
+                    </TkPrivate>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  {affiliateCollaborationTypeLabel(t, collaboration.type)} ·{" "}
+                  <TkPrivate sensitive={shopLabel.sensitive}>{shopLabel.text}</TkPrivate>
+                </>
+              )}
+            </button>
+          ) : (
+            <div className="affiliate-creator-name-static">
+              {compact ? (
+                <>
+                  <strong>
+                    {t("ecommerce.affiliateWorkspace.conversation.targetCollaborationCardLabel")}
+                  </strong>
+                  {collaboration.name ? (
+                    <TkPrivate className="affiliate-chat-invitation-name">
+                      {collaboration.name}
+                    </TkPrivate>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  {affiliateCollaborationTypeLabel(t, collaboration.type)} ·{" "}
+                  <TkPrivate sensitive={shopLabel.sensitive}>{shopLabel.text}</TkPrivate>
+                </>
+              )}
+            </div>
+          )}
           {!compact ? <div className="affiliate-work-item-meta">
             {contextLabels.length > 0 ? (
               <span>{contextLabels.join(" · ")}</span>
@@ -4814,51 +4903,49 @@ function AffiliateCollaborationDetailModal({
                   </section>
                 </aside>
               </div>
-
-
-              {editing && canManage ? (
-                <aside
-                  className="affiliate-platform-editor-drawer affiliate-platform-collaboration-edit-drawer is-open"
-                  aria-label={t(
-                    "ecommerce.affiliateWorkspace.collaborationOperations.editConfiguration",
-                  )}
-                >
-                  <div className="affiliate-platform-editor-drawer-head">
-                    <strong>
-                      {t("ecommerce.affiliateWorkspace.collaborationOperations.editConfiguration")}
-                    </strong>
-                    <button
-                      type="button"
-                      aria-label={t("common.close")}
-                      onClick={() => setEditing(false)}
-                    >
-                      ×
-                    </button>
-                  </div>
-                  <div className="affiliate-platform-editor-drawer-body">
-                    {collaboration.type === GQL.AffiliateCollaborationType.Open ? (
-                      <AffiliateOpenCollaborationEditor
-                        collaboration={collaboration}
-                        onSaved={async () => {
-                          setEditing(false);
-                          await refreshAfterChange();
-                        }}
-                      />
-                    ) : (
-                      <AffiliateTargetCollaborationEditor
-                        collaboration={collaboration}
-                        onSaved={async () => {
-                          setEditing(false);
-                          await refreshAfterChange();
-                        }}
-                      />
-                    )}
-                  </div>
-                </aside>
-              ) : null}
             </>
           ) : null}
         </TkModalBody>
+        {canManage && collaboration && detail && editing ? (
+          <aside
+            className="affiliate-platform-editor-drawer affiliate-platform-collaboration-edit-drawer is-open"
+            aria-label={t(
+              "ecommerce.affiliateWorkspace.collaborationOperations.editConfiguration",
+            )}
+          >
+            <div className="affiliate-platform-editor-drawer-head">
+              <strong>
+                {t("ecommerce.affiliateWorkspace.collaborationOperations.editConfiguration")}
+              </strong>
+              <button
+                type="button"
+                aria-label={t("common.close")}
+                onClick={() => setEditing(false)}
+              >
+                ×
+              </button>
+            </div>
+            <div className="affiliate-platform-editor-drawer-body">
+              {collaboration.type === GQL.AffiliateCollaborationType.Open ? (
+                <AffiliateOpenCollaborationEditor
+                  collaboration={collaboration}
+                  onSaved={async () => {
+                    setEditing(false);
+                    await refreshAfterChange();
+                  }}
+                />
+              ) : (
+                <AffiliateTargetCollaborationEditor
+                  collaboration={collaboration}
+                  onSaved={async () => {
+                    setEditing(false);
+                    await refreshAfterChange();
+                  }}
+                />
+              )}
+            </div>
+          </aside>
+        ) : null}
         {canManage && collaboration && detail ? (
           <TkModalFooter
             start={
@@ -6646,6 +6733,7 @@ const AffiliatePlatformCollaborationsPanel = observer(function AffiliatePlatform
     <>
       <TkPanel padding="none" clip>
         <TkPanelHeader
+          headingLevel={2}
           title={
             <>
               {t("ecommerce.affiliateWorkspace.historyTitle")}{" "}
@@ -10175,14 +10263,16 @@ function CreatorAvatarImage({
         {initial}
       </div>
     ) : (
-      <RemoteMediaImage
-        alt=""
-        cachePolicy="force"
-        className={className}
-        loading="lazy"
-        onImageError={handleImageError}
-        sourceUrl={avatarUrl}
-      />
+      <span className="affiliate-avatar-image-guard" onErrorCapture={handleImageError}>
+        <RemoteMediaImage
+          alt=""
+          cachePolicy="force"
+          className={className}
+          loading="lazy"
+          onImageError={handleImageError}
+          sourceUrl={avatarUrl}
+        />
+      </span>
     );
 
   if (!onOpen) return avatar;
@@ -10434,6 +10524,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
   const tabPanelRef = useRef<HTMLDivElement>(null);
   const [composerText, setComposerText] = useState("");
   const composerTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const composerFileInputRef = useRef<HTMLInputElement | null>(null);
   const [composerChannel, setComposerChannel] = useState<"AUTO" | GQL.AffiliateMessageChannel>(
     "AUTO",
   );
@@ -12734,20 +12825,28 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                         onValueChange={setComposerText}
                         disabled={translation.locked || sendingMessage || sendingInvitation}
                       />
-                      <label className="btn btn-secondary btn-sm affiliate-message-file-button">
+                      <input
+                        ref={composerFileInputRef}
+                        className="affiliate-message-file-input"
+                        type="file"
+                        multiple
+                        disabled={translation.locked || sendingMessage || sendingInvitation || uploadingAttachments || attachmentDrafts.items.length >= 10}
+                        onChange={(event) => {
+                          void attachmentDrafts.addFiles(event.currentTarget.files);
+                          event.currentTarget.value = "";
+                        }}
+                      />
+                      <TkButton
+                        variant="secondary"
+                        size="sm"
+                        type="button"
+                        disabled={translation.locked || sendingMessage || sendingInvitation || uploadingAttachments || attachmentDrafts.items.length >= 10}
+                        onClick={() => composerFileInputRef.current?.click()}
+                      >
                         {uploadingAttachments
                           ? t("common.loading")
                           : t("ecommerce.affiliateWorkspace.messageComposerAddFiles")}
-                        <input
-                          type="file"
-                          multiple
-                          disabled={translation.locked || sendingMessage || sendingInvitation || uploadingAttachments || attachmentDrafts.items.length >= 10}
-                          onChange={(event) => {
-                            void attachmentDrafts.addFiles(event.currentTarget.files);
-                            event.currentTarget.value = "";
-                          }}
-                        />
-                      </label>
+                      </TkButton>
                       <span>
                         {t("ecommerce.affiliateWorkspace.messageComposerAttachmentCount", {
                           count: attachmentDrafts.items.length,

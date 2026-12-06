@@ -61,17 +61,17 @@
   gap: 16px;
   width: 100%;
   padding: 15px 16px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-4);
-  background: var(--surface-primary);
-  color: var(--text-primary);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-default);
   text-align: left;
   cursor: pointer;
   transition: border-color var(--tk-v1-fast);
 }
 
 .affiliate-workbench-entity-row:hover {
-  border-color: var(--accent-color);
+  border-color: var(--tk-v1-accent);
 }
 
 .affiliate-workbench-entity-identity,
@@ -98,7 +98,7 @@
 }
 
 .affiliate-workbench-entity-identity small {
-  color: var(--text-secondary);
+  color: var(--tk-v1-fg-secondary);
 }
 
 .affiliate-workbench-entity-avatar {
@@ -112,8 +112,8 @@
 .affiliate-workbench-entity-avatar-fallback {
   display: grid;
   place-items: center;
-  color: var(--accent-color);
-  background: color-mix(in srgb, var(--accent-color) 13%, var(--surface-secondary));
+  color: var(--tk-v1-accent-text);
+  background: color-mix(in srgb, var(--tk-v1-accent) 13%, var(--tk-v1-bg-subtle));
   font-weight: 600;
 }
 
@@ -122,8 +122,8 @@
   padding: 4px 8px;
   overflow: hidden;
   border-radius: var(--tk-v1-radius-full);
-  background: var(--surface-secondary);
-  color: var(--text-secondary);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-secondary);
   font-size: 12px;
   line-height: 1.2;
   text-overflow: ellipsis;
@@ -131,16 +131,16 @@
 }
 
 .affiliate-workbench-badge-protected {
-  color: var(--warning-color);
+  color: var(--tk-v1-warning);
 }
 .affiliate-workbench-badge-human {
-  color: var(--danger-color);
+  color: var(--tk-v1-danger);
 }
 .affiliate-workbench-badge-proposal {
-  color: var(--accent-color);
+  color: var(--tk-v1-accent-text);
 }
 .affiliate-workbench-badge-sync {
-  color: var(--warning-color);
+  color: var(--tk-v1-warning);
 }
 
 .affiliate-workbench-entity-section > .affiliate-proposal-empty {
@@ -325,7 +325,7 @@
 }
 
 .affiliate-workbench-sample-sync-warning {
-  color: var(--warning-color);
+  color: var(--tk-v1-warning);
   font-size: 13px;
 }
 

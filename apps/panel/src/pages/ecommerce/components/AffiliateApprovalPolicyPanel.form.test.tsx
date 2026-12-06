@@ -72,7 +72,7 @@ describe("sample review policy editor", () => {
       ["sampleReviewRejectOnly", GQL.AffiliateSampleReviewDecision.Reject],
     ] as const) {
       fireEvent.click(picker());
-      fireEvent.click(screen.getByRole("button", { name: i18n.t(key(label)) }));
+      fireEvent.click(screen.getByRole("option", { name: i18n.t(key(label)) }));
       expect(props.onChange).toHaveBeenLastCalledWith({
         ...props.form,
         sampleReviewDecisions: [decision],
@@ -85,10 +85,10 @@ describe("sample review policy editor", () => {
     view.rerender(<AffiliatePolicyForm {...props} form={selected} />);
     expect(picker().textContent).toContain(i18n.t(key("sampleReviewApproveOnly")));
     fireEvent.click(picker());
-    fireEvent.click(screen.getByRole("button", { name: i18n.t(key("sampleReviewAllResults")) }));
+    fireEvent.click(screen.getByRole("option", { name: i18n.t(key("sampleReviewAllResults")) }));
     expect(props.onChange).toHaveBeenLastCalledWith({ ...selected, sampleReviewDecisions: [] });
     fireEvent.click(screen.getByRole("button", { name: i18n.t(key("actionLabel")) }));
-    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    fireEvent.click(screen.getByRole("option", { name: "Send message" }));
     expect(props.onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({
         action: GQL.ActionProposalType.SendMessage,
@@ -148,10 +148,10 @@ describe("sample review policy editor", () => {
         screen.getByRole("button", { name: i18n.t(key("sampleReviewDecisionsLabel")) }),
       );
       expect(
-        screen.getByRole("button", { name: i18n.t(key("sampleReviewApproveOnly")) }),
+        screen.getByRole("option", { name: i18n.t(key("sampleReviewApproveOnly")) }),
       ).toBeTruthy();
       expect(
-        screen.getByRole("button", { name: i18n.t(key("sampleReviewRejectOnly")) }),
+        screen.getByRole("option", { name: i18n.t(key("sampleReviewRejectOnly")) }),
       ).toBeTruthy();
     },
   );
@@ -202,12 +202,12 @@ describe("sample review policy editor", () => {
         await screen.findByText(i18n.t(key("empty")));
         fireEvent.click(screen.getByRole("button", { name: "Create policy" }));
         fireEvent.click(screen.getByRole("button", { name: i18n.t(key("actionLabel")) }));
-        fireEvent.click(screen.getByRole("button", { name: "Review sample application" }));
+        fireEvent.click(screen.getByRole("option", { name: "Review sample application" }));
         fireEvent.click(
           screen.getByRole("button", { name: i18n.t(key("sampleReviewDecisionsLabel")) }),
         );
         fireEvent.click(
-          screen.getByRole("button", { name: i18n.t(key("sampleReviewApproveOnly")) }),
+          screen.getByRole("option", { name: i18n.t(key("sampleReviewApproveOnly")) }),
         );
         fireEvent.click(screen.getByRole("button", { name: "Save policy" }));
       } else {

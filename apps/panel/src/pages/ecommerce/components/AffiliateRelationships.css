@@ -1,20 +1,20 @@
 /* CSS ownership: affiliate relationships and collaboration. Imported in original cascade order. */
 
 .affiliate-agent-work-type-send-message {
-  border-color: color-mix(in srgb, var(--tk-v1-info) 34%, var(--tk-v1-border-subtle)) !important;
-  background: color-mix(in srgb, var(--tk-v1-info) 10%, var(--tk-v1-bg-surface)) !important;
-  color: color-mix(in srgb, var(--tk-v1-info) 82%, var(--tk-v1-fg-default)) !important;
+  border-color: color-mix(in srgb, var(--tk-v1-info) 34%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-info) 10%, var(--tk-v1-bg-surface));
+  color: color-mix(in srgb, var(--tk-v1-info) 82%, var(--tk-v1-fg-default));
 }
 .affiliate-agent-work-type-review-sample-application {
-  border-color: color-mix(in srgb, var(--tk-v1-warning) 36%, var(--tk-v1-border-subtle)) !important;
-  background: color-mix(in srgb, var(--tk-v1-warning) 10%, var(--tk-v1-bg-surface)) !important;
-  color: color-mix(in srgb, var(--tk-v1-warning) 80%, var(--tk-v1-fg-default)) !important;
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 36%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-warning) 10%, var(--tk-v1-bg-surface));
+  color: color-mix(in srgb, var(--tk-v1-warning) 80%, var(--tk-v1-fg-default));
 }
 
 .affiliate-agent-work-type-no-action-needed {
-  border-color: color-mix(in srgb, var(--tk-v1-success) 32%, var(--tk-v1-border-subtle)) !important;
-  background: color-mix(in srgb, var(--tk-v1-success) 9%, var(--tk-v1-bg-surface)) !important;
-  color: color-mix(in srgb, var(--tk-v1-success) 78%, var(--tk-v1-fg-default)) !important;
+  border-color: color-mix(in srgb, var(--tk-v1-success) 32%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-success) 9%, var(--tk-v1-bg-surface));
+  color: color-mix(in srgb, var(--tk-v1-success) 78%, var(--tk-v1-fg-default));
 }
 
 .affiliate-agent-work-table-work {
@@ -502,7 +502,7 @@
 
   .affiliate-agent-work-table-work {
     grid-area: work;
-    display: block !important;
+    display: block;
     width: auto;
   }
 
@@ -567,17 +567,6 @@
     transform var(--tk-v1-fast);
 }
 
-.affiliate-collaboration-card::before {
-  content: "";
-  position: absolute;
-  inset: 12px auto 12px 0;
-  width: 4px;
-  border-radius: 0 999px 999px 0;
-  background: color-mix(in srgb, var(--tk-v1-accent) 28%, var(--tk-v1-border-subtle));
-  opacity: 0.78;
-  pointer-events: none;
-}
-
 .affiliate-collaboration-card:hover {
   border-color: color-mix(in srgb, var(--tk-v1-accent) 58%, var(--tk-v1-border-subtle));
   background: color-mix(in srgb, var(--tk-v1-accent) 3%, var(--tk-v1-bg-surface));
@@ -606,27 +595,11 @@
   overflow: hidden;
 }
 
-.affiliate-work-item-card::before {
-  content: "";
-  position: absolute;
-  inset: 12px auto 12px 0;
-  width: 4px;
-  border-radius: 0 999px 999px 0;
-  background: color-mix(in srgb, var(--tk-v1-warning) 58%, var(--tk-v1-border-subtle));
-  opacity: 0.84;
-  pointer-events: none;
-}
-
 .affiliate-action-proposal-card-compact {
   gap: 0;
   height: auto;
   min-height: 0;
   box-shadow: none;
-}
-
-.affiliate-action-proposal-card-compact::before {
-  inset: 10px auto 10px 0;
-  width: 3px;
 }
 
 .affiliate-action-proposal-card-compact .affiliate-work-item-head {
@@ -996,7 +969,8 @@
 .affiliate-creator-name {
   display: inline-block;
   max-width: 100%;
-  padding: 0;
+  min-height: 24px;
+  padding: 2px 0;
   border: 0;
   background: transparent;
   color: var(--tk-v1-fg-default);
@@ -1677,7 +1651,7 @@
 }
 
 .product-image-preview-backdrop {
-  z-index: 1200;
+  z-index: var(--tk-v1-z-modal-popover);
 }
 
 .product-image-preview {
@@ -1798,7 +1772,6 @@
 .affiliate-card-bundled-message-section {
   padding: 10px 12px;
   border: 1px solid color-mix(in srgb, var(--tk-v1-info) 24%, var(--tk-v1-border-subtle));
-  border-left: 3px solid color-mix(in srgb, var(--tk-v1-info) 72%, var(--tk-v1-accent));
   border-radius: 8px;
   background: color-mix(in srgb, var(--tk-v1-info) 5%, var(--tk-v1-bg-surface));
 }
@@ -2933,39 +2906,6 @@
   .affiliate-workspace-region-select {
     min-width: 0;
     width: 100%;
-  }
-
-  .cs-workspace-search,
-  .cs-conversation-filter-secondary,
-  .cs-conversation-filter-buttons,
-  .cs-escalation-filter-grid,
-  .cs-escalation-search {
-    display: flex;
-    align-items: stretch;
-    flex-direction: column;
-    min-width: 0;
-  }
-
-  .cs-conversation-shell {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .cs-conversation-resizer {
-    display: none;
-  }
-
-  .cs-conversation-list {
-    max-height: 420px;
-    border-right: 0;
-    border-bottom: 1px solid var(--tk-v1-border-subtle);
-  }
-
-  .cs-conversation-detail-head,
-  .cs-conversation-detail-actions,
-  .cs-escalation-page-summary {
-    align-items: stretch;
-    flex-direction: column;
   }
 }
 

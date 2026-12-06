@@ -682,7 +682,7 @@ describe("AffiliateAnalyticsPage Overview", () => {
     render(<AnalyticsPage />);
 
     fireEvent.click(screen.getByRole("button", { name: "Shop region" }));
-    fireEvent.click(await screen.findByRole("button", { name: "DE" }));
+    fireEvent.click(await screen.findByRole("option", { name: "DE" }));
 
     await waitFor(() =>
       expect(
@@ -1038,7 +1038,7 @@ describe("AffiliateAnalyticsPage Details", () => {
   it("requests every creator metric for fulfillment after its own metrics", async () => {
     openDetails();
     fireEvent.click(screen.getByRole("button", { name: "Record type" }));
-    fireEvent.click(screen.getByRole("button", { name: "Fulfillment results" }));
+    fireEvent.click(screen.getByRole("option", { name: "Fulfillment results" }));
     fireEvent.click(screen.getByRole("button", { name: "Search details" }));
     await waitFor(() => expect(mocks.dataQuery).toHaveBeenCalledTimes(1));
     const input = call(0).variables.input;
@@ -1135,7 +1135,7 @@ describe("AffiliateAnalyticsPage Details", () => {
     openDetails();
     fireEvent.click(screen.getByRole("button", { name: /More filters/ }));
     fireEvent.click(screen.getByRole("button", { name: "Current decision" }));
-    fireEvent.click(screen.getByRole("button", { name: "Ignored" }));
+    fireEvent.click(screen.getByRole("option", { name: "Ignored" }));
     fireEvent.click(screen.getByRole("button", { name: "Search details" }));
     await screen.findByText("1–50 of 120");
     fireEvent.click(screen.getByRole("button", { name: "Download all 120 rows (.xlsx)" }));
@@ -1220,7 +1220,7 @@ describe("AffiliateAnalyticsPage Details", () => {
     });
     openDetails();
     fireEvent.click(screen.getByRole("button", { name: "Record type" }));
-    fireEvent.click(screen.getByRole("button", { name: "Fulfillment results" }));
+    fireEvent.click(screen.getByRole("option", { name: "Fulfillment results" }));
     expect(mocks.dataQuery).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Search details" }));
     await screen.findByText("North Shop");
@@ -1244,7 +1244,7 @@ describe("AffiliateAnalyticsPage Details", () => {
   describe("review action time basis", () => {
     const chooseReviewTime = () => {
       fireEvent.click(screen.getByRole("button", { name: "Time basis" }));
-      fireEvent.click(screen.getByRole("button", { name: "Review action time" }));
+      fireEvent.click(screen.getByRole("option", { name: "Review action time" }));
     };
     const setTime = (label: string, value: string) =>
       fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -1275,7 +1275,7 @@ describe("AffiliateAnalyticsPage Details", () => {
       setTime("End time (exclusive)", "2026-10-31T00:00");
       fireEvent.click(screen.getByRole("button", { name: /More filters/ }));
       fireEvent.click(screen.getByRole("button", { name: "Current decision" }));
-      fireEvent.click(screen.getByRole("button", { name: "Ignored" }));
+      fireEvent.click(screen.getByRole("option", { name: "Ignored" }));
       expect(mocks.dataQuery).not.toHaveBeenCalled();
       fireEvent.click(screen.getByRole("button", { name: "Search details" }));
       await waitFor(() => expect(mocks.dataQuery).toHaveBeenCalledTimes(1));
@@ -1298,7 +1298,7 @@ describe("AffiliateAnalyticsPage Details", () => {
     it("requests the action time for fulfillment results too", async () => {
       openDetails();
       fireEvent.click(screen.getByRole("button", { name: "Record type" }));
-      fireEvent.click(screen.getByRole("button", { name: "Fulfillment results" }));
+      fireEvent.click(screen.getByRole("option", { name: "Fulfillment results" }));
       chooseReviewTime();
       setTime("Start time", "2026-10-30T00:00");
       setTime("End time (exclusive)", "2026-10-31T00:00");
@@ -1409,7 +1409,7 @@ describe("AffiliateAnalyticsPage Details", () => {
       });
       openDetails();
       fireEvent.click(screen.getByRole("button", { name: "Record type" }));
-      fireEvent.click(screen.getByRole("button", { name: "Fulfillment results" }));
+      fireEvent.click(screen.getByRole("option", { name: "Fulfillment results" }));
       chooseReviewTime();
       fireEvent.click(screen.getByRole("button", { name: "Search details" }));
       await screen.findByText("North Shop");

@@ -1050,7 +1050,7 @@ describe("channel-first manual reply routing", () => {
   function selectReplyChannel(label: string) {
     fireEvent.click(screen.getByRole("button", { name: "回复渠道" }));
     const popup = document.querySelector(".custom-select-dropdown")!;
-    fireEvent.click(within(popup as HTMLElement).getByRole("button", { name: label }));
+    fireEvent.click(within(popup as HTMLElement).getByRole("option", { name: label }));
   }
   function contacts() {
     state.detail = { ...state.detail, creatorRelationship: { ...(state.detail.creatorRelationship as object), businessDeveloperId: "bd-1" } };
@@ -1079,7 +1079,7 @@ describe("channel-first manual reply routing", () => {
     expect(screen.queryByRole("button", { name: "发送定邀" })).toBeNull();
     expect(state.calls.some(call => call.operation === "AffiliateCreatorContactState")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "选择发送账号" }));
-    fireEvent.click(screen.getByRole("button", { name: "WA Account B" }));
+    fireEvent.click(screen.getByRole("option", { name: "WA Account B" }));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Reply via the chosen WhatsApp account" } });
     fireEvent.click(screen.getByRole("button", { name: "发送" }));
     await waitFor(() => expect(state.mutate).toHaveBeenCalledOnce());
@@ -1142,7 +1142,7 @@ describe("creator translation before sending", () => {
     state.mutate.mockResolvedValue(accepted); render(view("creator", "conversation"));
     fireEvent.click(screen.getByRole("button", { name: "回复渠道" }));
     const label = channel === "EMAIL" ? i18n.t("ecommerce.affiliateWorkspace.messageChannels.EMAIL") : "WhatsApp";
-    fireEvent.click(within(document.querySelector('.custom-select-dropdown') as HTMLElement).getByRole("button", { name: label }));
+    fireEvent.click(within(document.querySelector('.custom-select-dropdown') as HTMLElement).getByRole("option", { name: label }));
     const composer = document.querySelector('.affiliate-message-composer-text textarea')!;
     fireEvent.change(composer, { target: { value: "你好" } });
     if (channel === "EMAIL") fireEvent.change(document.querySelector('.affiliate-message-composer-subject')!, { target: { value: "原始主题" } });

@@ -413,8 +413,8 @@
 }
 
 .affiliate-campaign-search-workspace {
-  height: min(1040px, 88dvh);
-  min-height: 720px;
+  height: min(820px, 76dvh);
+  min-height: 520px;
   overflow: hidden;
 }
 
@@ -437,7 +437,8 @@
   min-width: 0;
   height: 100%;
   padding: 15px 18px 18px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: visible;
 }
 
 .affiliate-campaign-search-workspace .affiliate-campaign-section-heading {
@@ -789,8 +790,8 @@
   scrollbar-gutter: stable;
 }
 .affiliate-campaign-state-table {
-  width: 100%;
-  min-width: 1000px;
+  width: max-content;
+  min-width: max(100%, 1040px);
   border-collapse: collapse;
   font-size: 13px;
 }
@@ -1422,7 +1423,7 @@
   line-height: 1.5;
 }
 
-.affiliate-campaign-product-diff > div {
+.affiliate-campaign-product-diff-actions {
   display: flex;
   gap: 8px;
   margin-top: 10px;
@@ -1898,7 +1899,8 @@
   background: var(--tk-v1-bg-subtle);
 }
 
-.affiliate-shop-product-chip.is-selected {
+.affiliate-shop-product-chip.is-selected,
+.affiliate-shop-product-chip:focus-visible {
   border-color: var(--tk-v1-accent);
   background: var(--tk-v1-selected-row);
   box-shadow: var(--tk-v1-focus);
@@ -1955,7 +1957,35 @@
 
 .affiliate-quickstart-row-highlight {
   background: var(--tk-v1-selected-row);
-  box-shadow: inset 3px 0 0 var(--tk-v1-signal);
+}
+
+.affiliate-campaign-table {
+  width: max-content;
+  min-width: 100%;
+}
+
+.affiliate-campaign-table-name,
+.affiliate-campaign-table-shop {
+  display: inline-block;
+  max-width: 28ch;
+  vertical-align: bottom;
+}
+
+.affiliate-campaign-table-col-campaign {
+  min-width: 230px;
+}
+
+.affiliate-campaign-table-shop {
+  min-width: 160px;
+}
+
+.affiliate-campaign-table-boundary {
+  min-width: 165px;
+}
+
+.affiliate-campaign-table .commerce-product-table-cell {
+  min-width: 240px;
+  max-width: 340px;
 }
 
 @media (max-width: 720px) {
