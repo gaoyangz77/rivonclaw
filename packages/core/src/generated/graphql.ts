@@ -1300,6 +1300,8 @@ export interface AffiliateCampaign {
   excludeOtherBusinessDevelopersCreators: Scalars["Boolean"]["output"];
   /** Whether the templated message is sent after the Creator is invited into the Target Collaboration. */
   firstTouchMode: AffiliateCampaignFirstTouchMode;
+  /** ADR-147 §5: the notice that the system adapted this Campaign's search rules to a change of the shop's Creator-filter options. Null when it did not, when the change needed no notice, and while unbound. */
+  guidanceAdaptation?: Maybe<AffiliateCampaignGuidanceAdaptation>;
   /** The stored interpretation of the Campaign's CURRENT guidance, shop capability and locale. Read-only: never calls the model; null until interpreted. Costs two indexed reads per Campaign, so select it in detail views, not list rows. */
   guidanceInterpretation?: Maybe<AffiliateCampaignGuidanceInterpretation>;
   /** ADR-147: the stored guidance rule set the Campaign is bound to (read it with affiliateCampaignGuidanceRuleSet). Null while unbound. */
@@ -1689,6 +1691,29 @@ export interface AffiliateCampaignGenderDistributionRuleInput {
   minimumPercentage: Scalars["Float"]["input"];
 }
 
+/** What the system did on its own to a Campaign's search rules after the shop's Creator-filter options changed (ADR-147 §5). The Campaign kept running; this is the notice, and it asks for nothing. Absent when nothing is worth telling the seller. */
+export interface AffiliateCampaignGuidanceAdaptation {
+  at: Scalars["DateTimeISO"]["output"];
+  /** True once the seller dismissed the notice. */
+  dismissed: Scalars["Boolean"]["output"];
+  /** The seller's own wording of the requirements the system had to remove; empty unless kind is DROPPED. */
+  droppedRequirements: Array<Scalars["String"]["output"]>;
+  kind: AffiliateCampaignGuidanceAdaptationKind;
+  /** The stored rule set the Campaign ran under before (read it with affiliateCampaignGuidanceRuleSet). */
+  previousRuleSetId: Scalars["ID"]["output"];
+  /** The stored rule set the Campaign runs under now. */
+  ruleSetId: Scalars["ID"]["output"];
+}
+
+/** How the system adapted a Campaign's search rules after the shop's Creator-filter options changed: RECOMPILED (same rules, nothing to tell the seller), REPARSED (the guidance was read again), DROPPED (rules the shop no longer offers were removed). */
+export const AffiliateCampaignGuidanceAdaptationKind = {
+  Dropped: "DROPPED",
+  Recompiled: "RECOMPILED",
+  Reparsed: "REPARSED",
+} as const;
+
+export type AffiliateCampaignGuidanceAdaptationKind =
+  (typeof AffiliateCampaignGuidanceAdaptationKind)[keyof typeof AffiliateCampaignGuidanceAdaptationKind];
 export const AffiliateCampaignGuidanceChangeCode = {
   RequestOnlyRuleAppliedToEveryAlternative: "REQUEST_ONLY_RULE_APPLIED_TO_EVERY_ALTERNATIVE",
 } as const;
@@ -14171,6 +14196,8 @@ export interface Mutation {
   disconnectAdsAdvertiser: Scalars["Boolean"]["output"];
   /** Disconnect an account: its connection stops within a minute, and its credentials, peers and pending messages are deleted. Its chats stay as history. */
   disconnectChannelAccount: Scalars["Boolean"]["output"];
+  /** Dismiss the notice that the system adapted a Campaign's search rules to a change of the shop's Creator-filter options (ADR-147 §5). Only the notice changes; the Campaign's rules and its running are untouched. Dismissing twice, or a Campaign without a notice, changes nothing. Authorized like a Campaign write. */
+  dismissAffiliateCampaignGuidanceAdaptation: AffiliateCampaign;
   dispatchExpertMessage: ExpertDispatchResult;
   /** Copy Campaign configuration and its immutable product snapshot into a new draft. */
   duplicateAffiliateCampaign: AffiliateCampaign;
@@ -14937,6 +14964,10 @@ export interface MutationDisconnectAdsAdvertiserArgs {
 
 export interface MutationDisconnectChannelAccountArgs {
   channelAccountId: Scalars["ID"]["input"];
+}
+
+export interface MutationDismissAffiliateCampaignGuidanceAdaptationArgs {
+  campaignId: Scalars["ID"]["input"];
 }
 
 export interface MutationDispatchExpertMessageArgs {
