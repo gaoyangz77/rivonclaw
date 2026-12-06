@@ -1,9 +1,9 @@
 # TK Copilot Design System v1
 
-**Status:** Adopted — structural rollout complete
+**Status:** Adopted — structural rollout complete (canonical cross-surface Design System)
 **Version:** 1.2.0
-**Last updated:** 2026-12-03
-**Product surfaces:** Desktop Panel and desktop-class web Panel
+**Last updated:** 2026-12-06
+**Product surfaces:** Desktop Panel and desktop-class web Panel (canonical tokens also shared with `easyclaw-server/web`, browser extension, and Partner/CRM)
 
 This document supersedes the previous "Calm Tech Command Center" specification. The previous
 specification made gradient buttons, lifted cards, glass, and glow default treatments. That
@@ -24,8 +24,12 @@ reserved for code-like values. Legacy `--color-*` aliases resolve into these tok
 **1.2 — Style 1 (2026-12).** The values below come from the TK匠 UI v2 "Style 1" design
 handoff: T Blue `#0754AD` as the default accent with AI Teal `#086B74` for AI
 state, a `#F4F6FA` canvas, a denser 18px page title and 14px body, soft semantic tints
-(`--tk-v1-*-soft`), and Radix primitives with Lucide icons. The 1.1 structure stays: solid
-surfaces, one sans family, aliases resolved once in `styles/foundation.css`, accent-only themes.
+(`--tk-v1-*-soft`), a quiet 12px-radius white card for `TkPageHeader` (see 6.0), and Radix
+primitives with Lucide icons. The 1.1 structure stays: solid surfaces, one sans family
+(`Inter` + system CJK), aliases resolved once in `styles/foundation.css`, accent-only themes.
+Cross-surface brand tokens (light/dark palettes, semantic statuses, radii, elevation, and motion)
+originate here; marketing surfaces (`easyclaw-server/web/DESIGN.md`) inherit these tokens and
+only add an editorial display-serif layer for top-level headlines.
 
 ## 1. Product position
 
