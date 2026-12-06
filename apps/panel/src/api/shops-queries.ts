@@ -45,6 +45,7 @@ export const SHOP_FIELDS_FRAGMENT = gql`
           startedAt
         }
         businessPrompt
+        afterSaleRules
         csDeviceId
         executor
         escalationChannelId

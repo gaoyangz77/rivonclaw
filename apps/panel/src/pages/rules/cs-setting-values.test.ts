@@ -23,6 +23,9 @@ import {
   csMessageAutoTranslationGroup,
 } from "./setting-groups.js";
 
+/** A validation context for groups that do not ask about other groups. */
+const NO_CONTEXT = { isAnyBlank: () => false };
+
 beforeAll(async () => {
   await i18n.changeLanguage("en");
 });
@@ -95,10 +98,10 @@ describe("escalation route", () => {
     const half = { escalationChannelId: "wechat:acc", escalationRecipientId: "" };
     expect(csEscalationRouteGroup.isEmptyValue(half)).toBe(false);
     expect(isCompleteEscalationRoute(half)).toBe(false);
-    expect(csEscalationRouteGroup.validate?.(half, i18n.t)).toBe(
+    expect(csEscalationRouteGroup.validate?.(half, i18n.t, NO_CONTEXT)).toBe(
       i18n.t("shopSettings.groups.csEscalationRoute.incomplete"),
     );
-    expect(csEscalationRouteGroup.validate?.({ ...half, escalationRecipientId: "u1" }, i18n.t)).toBeNull();
+    expect(csEscalationRouteGroup.validate?.({ ...half, escalationRecipientId: "u1" }, i18n.t, NO_CONTEXT)).toBeNull();
     expect(
       csEscalationRouteGroup.equal?.(half, { ...half }),
     ).toBe(true);
@@ -145,11 +148,11 @@ describe("bad-review follow-up", () => {
     expect(badReviewFieldErrors(withReachout({ recentDays: 91 })).recentDays).toBe(true);
     expect(badReviewFieldErrors(withReachout({ recentDays: Number.NaN })).recentDays).toBe(true);
     expect(badReviewFieldErrors(withReachout({ maxAttempts: 4 })).maxAttempts).toBe(true);
-    expect(csBadReviewFollowUpGroup.validate?.(withReachout({ recentDays: Number.NaN }), i18n.t)).toBe(
+    expect(csBadReviewFollowUpGroup.validate?.(withReachout({ recentDays: Number.NaN }), i18n.t, NO_CONTEXT)).toBe(
       i18n.t("ecommerce.shopDrawer.aiCS.reviewOptimizationInvalidRecentDays"),
     );
     expect(
-      csBadReviewFollowUpGroup.validate?.(withReachout({ stars: 1, recentDays: 90, maxAttempts: 2 }), i18n.t),
+      csBadReviewFollowUpGroup.validate?.(withReachout({ stars: 1, recentDays: 90, maxAttempts: 2 }), i18n.t, NO_CONTEXT),
     ).toBeNull();
     // Editing back to the stored value is "unchanged", though the object is a new one.
     expect(

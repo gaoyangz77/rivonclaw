@@ -6,7 +6,7 @@ import { GQL } from "@rivonclaw/core";
 import i18n from "../../i18n/index.js";
 import { BulkShopDialog } from "./BulkShopDialog.js";
 import { AddExceptionDialog } from "./AddExceptionDialog.js";
-import type { SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
+import type { SettingGroupDescriptor, SettingValidationSource, ShopSettingRow } from "./rules-types.js";
 import type { BulkShopOwnState } from "./useBulkShopOwn.js";
 
 const { Own, Inherit, Append } = GQL.ShopSettingSourceMode;
@@ -24,6 +24,12 @@ const descriptor = {
   describeValue: (value: string) => value,
   toShopServicesInput: () => ({}),
 } as unknown as SettingGroupDescriptor<string>;
+
+/** A validation source for groups that do not ask about other groups. */
+const NO_VALIDATION: SettingValidationSource = {
+  forAccount: () => ({ isAnyBlank: () => false }),
+  forShops: () => ({ isAnyBlank: () => false }),
+};
 
 const row = (id: string, extra: Partial<ShopSettingRow<string>> = {}): ShopSettingRow<string> => ({
   id,
@@ -68,6 +74,7 @@ function open(rows: ShopSettingRow<string>[], bulk = bulkState(), extra: Partial
       rows={rows}
       accountValue="account"
       bulk={bulk}
+      validation={NO_VALIDATION}
       busy={false}
       onSaved={onSaved}
       onClose={onClose}
@@ -159,7 +166,7 @@ describe("BulkShopDialog", () => {
     } as SettingGroupDescriptor<string>;
     const bulk = bulkState();
     render(
-      <BulkShopDialog descriptor={asking} rows={[row("a"), row("b")]} accountValue="account" bulk={bulk} busy={false} onSaved={vi.fn()} onClose={vi.fn()} />,
+      <BulkShopDialog descriptor={asking} rows={[row("a"), row("b")]} accountValue="account" bulk={bulk} validation={NO_VALIDATION} busy={false} onSaved={vi.fn()} onClose={vi.fn()} />,
     );
     fireEvent.change(screen.getByLabelText("editor-shops"), { target: { value: "x" } });
     fireEvent.click(screen.getByRole("button", { name: "Save to 2 shops" }));

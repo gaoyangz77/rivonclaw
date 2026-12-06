@@ -81,6 +81,7 @@ export const ShopSettingDefaultsModel = types.model("ShopSettingDefaults", {
     types.frozen<ShopSettingSamplePerformanceFollowUpDefaultValue | null>(null),
   csAiEnabled: types.frozen<ShopSettingCsAiEnabledDefaultValue | null>(null),
   csAiAfterSaleDecisions: types.frozen<ShopSettingAiAfterSaleDecisionsDefaultValue | null>(null),
+  csAfterSaleRules: types.frozen<ShopSettingTextDefaultValue | null>(null),
   csBusinessPrompt: types.frozen<ShopSettingTextDefaultValue | null>(null),
   csLogisticsReminders: types.frozen<ShopSettingLogisticsRemindersDefaultValue | null>(null),
   csMessageAutoTranslation: types.frozen<ShopSettingMessageAutoTranslationDefaultValue | null>(null),

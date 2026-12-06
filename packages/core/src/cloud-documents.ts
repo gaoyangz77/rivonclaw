@@ -192,6 +192,7 @@ export const INIT_SHOPS_QUERY = `
           unpaidOrderReachoutStages { id enabled delayMinutes messageTemplate }
           unpaidOrderReachoutExperiment { enabled holdoutPercent experimentId startedAt }
           businessPrompt
+          afterSaleRules
           runProfileId
           csDeviceId
           executor
@@ -589,6 +590,7 @@ export const OAUTH_COMPLETE_SUBSCRIPTION = `
             unpaidOrderReachoutStages { id enabled delayMinutes messageTemplate }
             unpaidOrderReachoutExperiment { enabled holdoutPercent experimentId startedAt }
             businessPrompt
+            afterSaleRules
             runProfileId
             csDeviceId
             executor
@@ -684,6 +686,7 @@ export const SHOP_UPDATED_SUBSCRIPTION = `
           unpaidOrderReachoutStages { id enabled delayMinutes messageTemplate }
           unpaidOrderReachoutExperiment { enabled holdoutPercent experimentId startedAt }
           businessPrompt
+          afterSaleRules
           runProfileId
           csDeviceId
           executor

@@ -10,7 +10,7 @@ import {
   TkText,
 } from "../design-system/index.js";
 import { GQL } from "@rivonclaw/core";
-import type { AccountSetting, SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
+import type { AccountSetting, SettingGroupDescriptor, SettingValidationSource, ShopSettingRow } from "./rules-types.js";
 import { isFailed, type SourceTally } from "./rules-utils.js";
 import { ShopSettingStatus } from "./ShopSettingStatus.js";
 
@@ -20,6 +20,7 @@ interface AccountSettingPanelProps<TValue> {
   rows: readonly ShopSettingRow<TValue>[];
   tally: SourceTally;
   busy: boolean;
+  validation: SettingValidationSource;
   onSave: (value: TValue) => Promise<boolean>;
 }
 
@@ -34,6 +35,7 @@ export function AccountSettingPanel<TValue>({
   rows,
   tally,
   busy,
+  validation,
   onSave,
 }: AccountSettingPanelProps<TValue>) {
   const { t } = useTranslation();
@@ -52,7 +54,7 @@ export function AccountSettingPanel<TValue>({
   // The first save may be the product default as it stands: for a group of switches, "everything
   // off" is a setting like any other, and the seller should not have to flip one twice to say so.
   const unchanged = !neverSaved && (untouched || same(edited, account.value));
-  const invalid = descriptor.validate?.(draft, t) ?? null;
+  const invalid = descriptor.validate?.(draft, t, validation.forAccount()) ?? null;
   // Why the draft cannot be saved; said only once the seller has changed something.
   const problem = untouched || unchanged ? null : invalid;
   const canSave = !busy && !unchanged && !descriptor.isEmptyValue(draft) && invalid === null;

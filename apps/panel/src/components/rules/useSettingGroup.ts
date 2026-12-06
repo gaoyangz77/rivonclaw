@@ -3,7 +3,12 @@ import { GQL } from "@rivonclaw/core";
 import { shopIdsWithAiButNoRunner } from "../../lib/shop-ai-runner.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { isPlanRefusal } from "../billing/PlanNotices.js";
-import type { AccountSetting, SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
+import type {
+  AccountSetting,
+  SettingGroupDescriptor,
+  SettingValidationSource,
+  ShopSettingRow,
+} from "./rules-types.js";
 import {
   PENDING_REFRESH_INTERVAL_MS,
   buildShopRows,
@@ -75,6 +80,48 @@ export function useSettingGroupData<TValue>(
   const account = descriptor.readAccountSetting(entityStore.shopSettingDefaults);
   const rows = buildShopRows(entityStore.shops, descriptor);
   return { account, rows, tally: tallyRows(rows, account?.revision ?? null) };
+}
+
+/**
+ * What the group's validation may ask about other groups (`validationReads`), read from the store
+ * while rendering and kept as plain facts: which groups are blank for the account setting, and for
+ * which shops. Must run inside an `observer` component, so a change of those groups re-renders it.
+ */
+export function useSettingValidationSource<TValue>(
+  descriptor: SettingGroupDescriptor<TValue>,
+): SettingValidationSource {
+  const entityStore = useEntityStore();
+  const reads = descriptor.validationReads ?? [];
+  const accountBlank = new Set(
+    reads.filter((read) => read.isAccountBlank(entityStore.shopSettingDefaults)).map((read) => read.group),
+  );
+  const blankShops = new Map(
+    reads.map((read) => [
+      read.group,
+      new Set(entityStore.shops.filter((shop) => read.isShopBlank(shop)).map((shop) => shop.id)),
+    ]),
+  );
+  const declared = new Set(reads.map((read) => read.group));
+  const assertDeclared = (group: GQL.ShopSettingGroup) => {
+    if (!declared.has(group)) {
+      throw new Error(`Setting group ${descriptor.id} validates against ${group} without listing it in validationReads`);
+    }
+  };
+  return {
+    forAccount: () => ({
+      isAnyBlank: (group) => {
+        assertDeclared(group);
+        return accountBlank.has(group);
+      },
+    }),
+    forShops: (shopIds) => ({
+      isAnyBlank: (group) => {
+        assertDeclared(group);
+        const blank = blankShops.get(group);
+        return shopIds.some((id) => blank?.has(id));
+      },
+    }),
+  };
 }
 
 /** Re-read the defaults and the shops; the shops carry where each one stands. */

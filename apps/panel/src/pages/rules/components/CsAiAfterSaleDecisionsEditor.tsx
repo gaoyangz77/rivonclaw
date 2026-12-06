@@ -20,6 +20,9 @@ export function CsAiAfterSaleDecisionsEditor({ value, onChange, disabled }: Sett
         {t(`${stem}.whenOff`)}
       </TkText>
       <TkText as="p" tone="muted">
+        {t(`${stem}.rulesNote`)}
+      </TkText>
+      <TkText as="p" tone="muted">
         {t(`${stem}.editorNote`)}
       </TkText>
     </TkFormStack>

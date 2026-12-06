@@ -7,7 +7,7 @@ import { PlanRefusalAlert } from "../billing/PlanNotices.js";
 import type { SettingGroupDescriptor } from "./rules-types.js";
 import { sameAsAccountRows } from "./rules-utils.js";
 import { useBulkShopOwn } from "./useBulkShopOwn.js";
-import { useSettingGroup } from "./useSettingGroup.js";
+import { useSettingGroup, useSettingValidationSource } from "./useSettingGroup.js";
 import { AccountSettingPanel } from "./AccountSettingPanel.js";
 import { BulkShopDialog } from "./BulkShopDialog.js";
 import { AiRunnerStatus } from "./AiRunnerStatus.js";
@@ -28,6 +28,7 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
   const { t } = useTranslation();
   const state = useSettingGroup(descriptor);
   const bulk = useBulkShopOwn(descriptor, state.runner.runForShops);
+  const validation = useSettingValidationSource(descriptor);
   // The id of the shop being changed; the dialog reads its row again on every render.
   const [changingShopId, setChangingShopId] = useState<string | null>(null);
   // Set when a following shop is made an exception: the dialog opens on "use its own".
@@ -100,6 +101,7 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
         rows={rows}
         tally={state.tally}
         busy={busy}
+        validation={validation}
         onSave={state.saveAccountSetting}
       />
       <ExceptionShopsPanel
@@ -136,6 +138,7 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
           row={changingRow}
           initialMode={startAsOwn ? GQL.ShopSettingSourceMode.Own : undefined}
           accountValue={account.value}
+          validation={validation}
           busy={busy}
           errorKey={state.errorKey}
           planRefusal={state.planRefusal}
@@ -155,6 +158,7 @@ function SettingGroupSectionImpl<TValue>({ descriptor }: SettingGroupSectionProp
           rows={bulkRows}
           accountValue={account.value}
           bulk={bulk}
+          validation={validation}
           busy={state.busy}
           onSaved={() => setBulkShopIds(null)}
           onClose={() => {

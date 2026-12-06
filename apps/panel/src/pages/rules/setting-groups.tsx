@@ -4,8 +4,9 @@ import {
   registerSettingGroup,
   type SettingGroupRegistration,
 } from "../../components/rules/setting-group-registration.js";
-import { describeSwitchAccountState } from "../../components/rules/rules-utils.js";
+import { blankness, describeSwitchAccountState } from "../../components/rules/rules-utils.js";
 import { CUSTOMER_SERVICE_PER_SHOP_ENTRIES } from "./per-shop-entries.js";
+import { AfterSaleRulesEditor } from "./components/AfterSaleRulesEditor.js";
 import { BadReviewFollowUpEditor } from "./components/BadReviewFollowUpEditor.js";
 import {
   BusinessPromptEditor,
@@ -113,6 +114,32 @@ export const csBusinessPromptGroup: SettingGroupDescriptor<string> = {
   describeValue: (value) => value,
 };
 
+/**
+ * 退款和退货规则 (ADR-146 amendment 2): the seller's rules for refund, return, replacement and
+ * cancellation requests. The AI always reads them; whether it may decide on its own is the switch
+ * below. A text group like the business prompt, without a platform note or a template builder.
+ */
+export const csAfterSaleRulesGroup: SettingGroupDescriptor<string> = {
+  group: GQL.ShopSettingGroup.CsAfterSaleRules,
+  id: "csAfterSaleRules",
+  modes: [
+    GQL.ShopSettingSourceMode.Inherit,
+    GQL.ShopSettingSourceMode.Append,
+    GQL.ShopSettingSourceMode.Own,
+  ],
+  emptyValue: "",
+  Editor: AfterSaleRulesEditor,
+  readAccountSetting: (defaults) => defaults?.csAfterSaleRules ?? null,
+  readShopValue: (shop) => shop.services?.customerService?.afterSaleRules ?? "",
+  toDefaultInput: (value) => ({
+    group: GQL.ShopSettingGroup.CsAfterSaleRules,
+    csAfterSaleRules: value,
+  }),
+  toShopServicesInput: (value) => ({ customerService: { afterSaleRules: value } }),
+  isEmptyValue: (value) => value.trim() === "",
+  describeValue: (value) => value,
+};
+
 const OWN_OR_FOLLOW = [GQL.ShopSettingSourceMode.Inherit, GQL.ShopSettingSourceMode.Own] as const;
 
 /**
@@ -141,6 +168,12 @@ export const csAiAfterSaleDecisionsGroup: SettingGroupDescriptor<boolean> = {
   toShopServicesInput: (value) => ({ customerService: { aiAfterSaleDecisionsEnabled: value } }),
   // Off is a setting like any other.
   isEmptyValue: () => false,
+  // The AI decides only within the rules, so it cannot be switched on where they are blank. Off is always allowed.
+  validate: (value, t, context) =>
+    value && context.isAnyBlank(GQL.ShopSettingGroup.CsAfterSaleRules)
+      ? t("shopSettings.groups.csAiAfterSaleDecisions.needsRules")
+      : null,
+  validationReads: [blankness(csAfterSaleRulesGroup)],
   describeValue: (value, t) => t(value ? "shopSettings.values.on" : "shopSettings.values.off"),
 };
 
@@ -271,7 +304,7 @@ export const csBadReviewFollowUpGroup: SettingGroupDescriptor<BadReviewFollowUpV
  * The Customer Service setting groups, in order. Adding a group is: its field in the defaults
  * document and model, a descriptor and an editor like the one above, its translations, and a
  * line here. The page shell, the list and the section do not change. The approved order is AI Customer
- * Service, business prompt, logistics reminders, escalation route, bad-review follow-up, message auto-translation, AI handles refunds and returns; the per-shop entry (unpaid-order reminders)
+ * Service, business prompt, logistics reminders, escalation route, bad-review follow-up, message auto-translation, refund and return rules, AI handles refunds and returns; the per-shop entry (unpaid-order reminders)
  * comes last, under their own label.
  */
 export const CUSTOMER_SERVICE_SETTING_GROUPS: readonly SettingGroupRegistration[] = [
@@ -281,6 +314,7 @@ export const CUSTOMER_SERVICE_SETTING_GROUPS: readonly SettingGroupRegistration[
   registerSettingGroup(csEscalationRouteGroup),
   registerSettingGroup(csBadReviewFollowUpGroup),
   registerSettingGroup(csMessageAutoTranslationGroup),
+  registerSettingGroup(csAfterSaleRulesGroup),
   registerSettingGroup(csAiAfterSaleDecisionsGroup),
   ...CUSTOMER_SERVICE_PER_SHOP_ENTRIES,
 ];

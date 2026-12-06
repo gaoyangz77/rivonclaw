@@ -60,6 +60,11 @@ export const SHOP_SETTING_DEFAULTS_FIELDS_FRAGMENT = gql`
       updatedAt
       value
     }
+    csAfterSaleRules {
+      revision
+      updatedAt
+      value
+    }
     csBusinessPrompt {
       revision
       updatedAt

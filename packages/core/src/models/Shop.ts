@@ -43,6 +43,8 @@ export const CustomerServiceConfigModel = types
       {},
     ),
     businessPrompt: types.optional(types.maybeNull(types.string), null),
+    /** The seller's refund, return and cancellation rules (ADR-146 amendment 2); null until the backend reports them. */
+    afterSaleRules: types.optional(types.maybeNull(types.string), null),
     csDeviceId: types.maybeNull(types.string),
     /** Which runner serves this service (GQL.ServiceExecutor); null until the backend reports it. */
     executor: types.optional(types.maybeNull(types.string), null),

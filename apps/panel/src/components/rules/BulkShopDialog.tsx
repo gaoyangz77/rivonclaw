@@ -15,7 +15,7 @@ import {
   TkText,
 } from "../design-system/index.js";
 import { OwnValueEditor } from "./OwnValueEditor.js";
-import type { SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
+import type { SettingGroupDescriptor, SettingValidationSource, ShopSettingRow } from "./rules-types.js";
 import { bulkStartValue } from "./rules-utils.js";
 import type { BulkShopOwnState } from "./useBulkShopOwn.js";
 
@@ -30,6 +30,7 @@ interface BulkShopDialogProps<TValue> {
   rows: readonly ShopSettingRow<TValue>[];
   accountValue: TValue;
   bulk: BulkShopOwnState<TValue>;
+  validation: SettingValidationSource;
   /** Another operation of the group is running. */
   busy: boolean;
   /** Called when every chosen shop has the value; the section closes the dialog. */
@@ -47,6 +48,7 @@ export function BulkShopDialog<TValue>({
   rows,
   accountValue,
   bulk,
+  validation,
   busy,
   onSaved,
   onClose,
@@ -63,7 +65,7 @@ export function BulkShopDialog<TValue>({
   // A change is a shop to move to its own value, or a shop whose own value differs.
   const needsWrite = rows.some((row) => row.mode !== GQL.ShopSettingSourceMode.Own || !same(value, row.value));
   const valueChanged = rows.some((row) => !same(value, row.value));
-  const problem = valueChanged ? (descriptor.validate?.(value, t) ?? null) : null;
+  const problem = valueChanged ? (descriptor.validate?.(value, t, validation.forShops(rows.map((row) => row.id))) ?? null) : null;
   const emptyValue = valueChanged && descriptor.isEmptyValue(value);
   const canSave = !working && rows.length > 0 && needsWrite && !emptyValue && problem === null;
   const named = rows.slice(0, NAMED_SHOPS);

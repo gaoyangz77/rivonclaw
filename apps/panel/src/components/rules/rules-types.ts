@@ -49,6 +49,36 @@ export interface SaveConfirmation<TValue> {
   Dialog: ComponentType<SaveConfirmationProps<TValue>>;
 }
 
+/**
+ * What a draft of one group may need to know about another group, where the draft would take
+ * effect. Plain facts only; never a store node.
+ */
+export interface SettingValidationContext {
+  /**
+   * Whether `group` (one the validating group lists in `validationReads`) has nothing written in
+   * any place the draft would take effect: the account setting for an account save, each chosen
+   * shop (its effective value) for a shop save.
+   */
+  isAnyBlank: (group: GQL.ShopSettingGroup) => boolean;
+}
+
+/**
+ * Where a draft is about to be saved, as a validation context: for the account setting, or for
+ * one or several shops. Built by the section from the store, so the editors and dialogs stay
+ * free of it.
+ */
+export interface SettingValidationSource {
+  forAccount: () => SettingValidationContext;
+  forShops: (shopIds: readonly string[]) => SettingValidationContext;
+}
+
+/** A group seen only as "has the seller written anything here", for another group's validation. */
+export interface SettingBlankness {
+  group: GQL.ShopSettingGroup;
+  isAccountBlank: (defaults: ShopSettingDefaults | null) => boolean;
+  isShopBlank: (shop: Shop) => boolean;
+}
+
 /** A shop as a read-only result is shown for it: plain values, never a store node. */
 export interface OutcomeShop {
   id: string;
@@ -119,12 +149,16 @@ export interface SettingGroupDescriptor<TValue> {
   /** True for a value that says nothing yet (no text, no route). Such a value is never offered as an account setting. */
   isEmptyValue: (value: TValue) => boolean;
   /**
-   * Why a draft of the account setting cannot be saved, as a message for the seller, or null when
-   * it can. For a group whose editor can hold a value that is not valid yet (a route without a
-   * recipient, a number out of range). Separate from `isEmptyValue`: an empty draft has nothing
-   * to say, an invalid one explains itself. The message is shown beside Save.
+   * Why a draft cannot be saved, as a message for the seller, or null when it can. For a group
+   * whose editor can hold a value that is not valid yet (a route without a recipient, a number out
+   * of range), or whose value only makes sense next to another group (`context`, which answers
+   * only for the groups listed in `validationReads`). Separate from `isEmptyValue`: an empty
+   * draft has nothing to say, an invalid one explains itself. The message is shown beside Save,
+   * for the account setting, one shop's own value and several shops at once.
    */
-  validate?: (value: TValue, t: TFunction) => string | null;
+  validate?: (value: TValue, t: TFunction, context: SettingValidationContext) => string | null;
+  /** The other groups `validate` asks about through its context (see `blankness`). */
+  validationReads?: readonly SettingBlankness[];
   /** Whether two values are the same setting, for "unchanged" and "identical" checks. Default `Object.is`. */
   equal?: (a: TValue, b: TValue) => boolean;
   /**

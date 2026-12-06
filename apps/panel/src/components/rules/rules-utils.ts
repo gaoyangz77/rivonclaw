@@ -3,7 +3,7 @@ import type { TFunction } from "i18next";
 import i18n from "../../i18n/index.js";
 import { graphQLErrorCode } from "../../lib/graphql-error-code.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../lib/shop-display.js";
-import type { AccountSetting, SettingGroupDescriptor, Shop, ShopSettingRow } from "./rules-types.js";
+import type { AccountSetting, SettingBlankness, SettingGroupDescriptor, Shop, ShopSettingRow } from "./rules-types.js";
 
 export const EXCEPTION_PAGE_SIZE = 20;
 /** How often the page re-reads the shops while some of them are still being updated. */
@@ -34,6 +34,21 @@ export function buildShopRows<TValue>(
       platformText: descriptor.readPlatformText?.(shop) ?? "",
     };
   });
+}
+
+/**
+ * A group as another group's validation sees it: blank or not, for the account setting and for a
+ * shop's effective value (whichever mode the shop is in).
+ */
+export function blankness<TValue>(descriptor: SettingGroupDescriptor<TValue>): SettingBlankness {
+  return {
+    group: descriptor.group,
+    isAccountBlank: (defaults) => {
+      const account = descriptor.readAccountSetting(defaults);
+      return account === null || descriptor.isEmptyValue(account.value);
+    },
+    isShopBlank: (shop) => descriptor.isEmptyValue(descriptor.readShopValue(shop)),
+  };
 }
 
 /** A shop that takes its value from the account setting (alone or with an addition). */

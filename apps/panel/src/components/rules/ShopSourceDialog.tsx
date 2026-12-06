@@ -14,7 +14,7 @@ import {
   TkTextArea,
   TkTextPreview,
 } from "../design-system/index.js";
-import type { SettingGroupDescriptor, ShopSettingRow } from "./rules-types.js";
+import type { SettingGroupDescriptor, SettingValidationSource, ShopSettingRow } from "./rules-types.js";
 import { OwnValueEditor } from "./OwnValueEditor.js";
 import { previewSections } from "./rules-utils.js";
 
@@ -32,6 +32,7 @@ interface ShopSourceDialogProps<TValue> {
   /** The mode the dialog opens on, when it is not the shop's current one (a following shop made an exception). */
   initialMode?: GQL.ShopSettingSourceMode;
   accountValue: TValue;
+  validation: SettingValidationSource;
   busy: boolean;
   errorKey: string | null;
   /** The last operation the plan refused, shown as the plan notice. */
@@ -54,6 +55,7 @@ export function ShopSourceDialog<TValue>({
   row,
   initialMode,
   accountValue,
+  validation,
   busy,
   errorKey,
   planRefusal,
@@ -75,7 +77,7 @@ export function ShopSourceDialog<TValue>({
   const unchanged = mode === row.mode && (!appending || addition === row.addition) && !valueChanged;
   const missingAddition = appending && addition.trim() === "";
   // Only a value the seller changed has to be valid and non-empty; the shop's current one is already in use.
-  const problem = valueChanged ? (descriptor.validate?.(ownValue, t) ?? null) : null;
+  const problem = valueChanged ? (descriptor.validate?.(ownValue, t, validation.forShops([row.id])) ?? null) : null;
   const emptyValue = valueChanged && descriptor.isEmptyValue(ownValue);
   const canSave = !busy && !unchanged && !missingAddition && !emptyValue && problem === null;
   const sections = previewSections(

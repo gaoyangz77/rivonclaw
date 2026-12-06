@@ -44,6 +44,7 @@ interface ShopUpdateInput {
         holdoutPercent?: number;
       };
       businessPrompt?: string | null;
+      afterSaleRules?: string | null;
       csDeviceId?: string | null;
       escalationChannelId?: string | null;
       escalationRecipientId?: string | null;
