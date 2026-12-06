@@ -479,61 +479,6 @@ export interface ActiveAnnouncementTemplate {
   html: Scalars["String"]["output"];
 }
 
-/** Client log file uploaded by a desktop device. */
-export interface AdminClientLogFile {
-  downloadUrl: Scalars["String"]["output"];
-  filename: Scalars["String"]["output"];
-  path: Scalars["String"]["output"];
-  sizeBytes: Scalars["Int"]["output"];
-  updatedAt: Scalars["DateTimeISO"]["output"];
-}
-
-/** Admin view of the current Telegram debugging channel target stored in the relay. */
-export interface AdminDebugChannelOverview {
-  /** Desktop device ID that currently receives debug-channel Telegram updates. */
-  deviceId?: Maybe<Scalars["String"]["output"]>;
-  /** Last Telegram proxy method observed for the targeted desktop device. */
-  deviceLastMethod?: Maybe<Scalars["String"]["output"]>;
-  /** Last relay activity timestamp for the targeted desktop device, if currently known. */
-  deviceLastSeenAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
-  /** Number of relay requests observed for the targeted desktop device in the active window. */
-  deviceRequestCount?: Maybe<Scalars["Int"]["output"]>;
-  /** Account email matched from the active debug proxy token. */
-  email?: Maybe<Scalars["String"]["output"]>;
-  /** True when the relay currently has a debug-channel target. */
-  enabled: Scalars["Boolean"]["output"];
-  /** Relay target label, usually the customer email. */
-  label?: Maybe<Scalars["String"]["output"]>;
-  /** Account display name matched from the active debug proxy token. */
-  name?: Maybe<Scalars["String"]["output"]>;
-  /** True when the active relay token can be matched to a RivonClaw account. */
-  tokenMatched: Scalars["Boolean"]["output"];
-  /** When the relay target was last changed. */
-  updatedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
-  /** Account ID matched from the active debug proxy token. */
-  userId?: Maybe<Scalars["String"]["output"]>;
-}
-
-/** Admin debug-channel mutation result. */
-export interface AdminDebugChannelResult {
-  deviceId: Scalars["String"]["output"];
-  email: Scalars["String"]["output"];
-  enabled: Scalars["Boolean"]["output"];
-  message?: Maybe<Scalars["String"]["output"]>;
-  requestId: Scalars["String"]["output"];
-  respondedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
-  status: AdminDebugChannelStatus;
-  userId: Scalars["String"]["output"];
-}
-
-export const AdminDebugChannelStatus = {
-  Disabled: "DISABLED",
-  Enabled: "ENABLED",
-  Failed: "FAILED",
-} as const;
-
-export type AdminDebugChannelStatus =
-  (typeof AdminDebugChannelStatus)[keyof typeof AdminDebugChannelStatus];
 export const AdminDesktopPlatform = {
   Darwin: "DARWIN",
   Linux: "LINUX",
@@ -554,22 +499,6 @@ export interface AdminDevicePresenceProbeResponseInput {
   deviceId: Scalars["String"]["input"];
   platform: AdminDesktopPlatform;
   requestId: Scalars["String"]["input"];
-}
-
-/** An online desktop device that answered an admin presence probe. */
-export interface AdminOnlineDevice {
-  appVersion?: Maybe<Scalars["String"]["output"]>;
-  deviceId: Scalars["String"]["output"];
-  platform: AdminDesktopPlatform;
-  respondedAt: Scalars["DateTimeISO"]["output"];
-}
-
-/** Result of probing one user's online desktop clients. */
-export interface AdminUserDevicesProbeResult {
-  devices: Array<AdminOnlineDevice>;
-  email: Scalars["String"]["output"];
-  requestId: Scalars["String"]["output"];
-  userId: Scalars["String"]["output"];
 }
 
 /** Connected advertising account */
@@ -7718,6 +7647,14 @@ export interface CreateCreatorManualTagInput {
   sensitive: Scalars["Boolean"]["input"];
 }
 
+export interface CreateDemoAccountInput {
+  /** Required for TRIAL, not allowed for SALES. */
+  expiresAt?: InputMaybe<Scalars["DateTimeISO"]["input"]>;
+  kind: DemoAccountKind;
+  ownerEmail: Scalars["String"]["input"];
+  ownerName: Scalars["String"]["input"];
+}
+
 /** Create a provider-backed payment. */
 export interface CreatePaymentGraphqlInput {
   /** Amount in the currency minor unit: cents for USD, fen for CNY. */
@@ -9828,6 +9765,64 @@ export interface DeleteCreatorManualTagResult {
   approvalPolicyMatchesStripped: Scalars["Int"]["output"];
   creatorRelationshipsDetached: Scalars["Int"]["output"];
   manualTagId: Scalars["ID"]["output"];
+}
+
+/** A demo account (a copy of the demo environment) for one person. */
+export interface DemoAccount {
+  copyNumber: Scalars["Int"]["output"];
+  createdAt: Scalars["DateTimeISO"]["output"];
+  createdBy?: Maybe<DemoAccountCreator>;
+  error?: Maybe<Scalars["String"]["output"]>;
+  /** Trial accounts only: when the account is deleted. */
+  expiresAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  kind: DemoAccountKind;
+  lastResetAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** How long the last reset took, in milliseconds. */
+  lastResetMs?: Maybe<Scalars["Int"]["output"]>;
+  ownerEmail: Scalars["String"]["output"];
+  ownerName: Scalars["String"]["output"];
+  state: DemoAccountState;
+}
+
+/** The admin who created a demo account. */
+export interface DemoAccountCreator {
+  email: Scalars["String"]["output"];
+  name?: Maybe<Scalars["String"]["output"]>;
+}
+
+export const DemoAccountKind = {
+  Sales: "SALES",
+  Trial: "TRIAL",
+} as const;
+
+export type DemoAccountKind = (typeof DemoAccountKind)[keyof typeof DemoAccountKind];
+/** A sign-in of a demo account with its one-time password. Shown once, never stored. */
+export interface DemoAccountLogin {
+  email: Scalars["String"]["output"];
+  name: Scalars["String"]["output"];
+  password: Scalars["String"]["output"];
+  role: DemoAccountLoginRole;
+}
+
+export const DemoAccountLoginRole = {
+  Bd: "BD",
+  Owner: "OWNER",
+} as const;
+
+export type DemoAccountLoginRole = (typeof DemoAccountLoginRole)[keyof typeof DemoAccountLoginRole];
+export const DemoAccountState = {
+  Creating: "CREATING",
+  Deleting: "DELETING",
+  Failed: "FAILED",
+  Ready: "READY",
+  Resetting: "RESETTING",
+} as const;
+
+export type DemoAccountState = (typeof DemoAccountState)[keyof typeof DemoAccountState];
+/** A demo account together with its one-time sign-in passwords. */
+export interface DemoAccountWithLogins {
+  account: DemoAccount;
+  logins: Array<DemoAccountLogin>;
 }
 
 /** A command for one Desktop device, delivered over the backend subscription. */
@@ -14019,12 +14014,6 @@ export interface Mutation {
   /** Start the connection of an account imported from Desktop (status IMPORTED). Call it only after the bot is disconnected on Desktop: two clients of one WeChat bot race on its cursor and the backend cannot see Desktop. Refused for an account that is not IMPORTED. */
   activateChannelAccount: AgentChannelAccount;
   activateExpertKnowledgeRelease: ExpertKnowledgeRelease;
-  /** Admin-only: probe the target user's currently online desktop clients. The backend publishes a short-lived request over GraphQL subscriptions and returns devices that respond before timeoutMs. */
-  adminProbeUserDevices: AdminUserDevicesProbeResult;
-  /** Admin-only: request a selected online desktop device to upload its current local log. Call adminProbeUserDevices first and pass one returned deviceId. */
-  adminRequestClientLogUpload: ClientLogUploadRequestPayload;
-  /** Admin-only: point the relay debugging channel at one desktop device, or clear that relay target. Desktop clients configure their debug proxy account automatically after login; this mutation only changes the relay target. */
-  adminSetDebugChannel: AdminDebugChannelResult;
   /** Create the account setting of a group from what one shop holds now, and switch every shop of the account whose value is identical to INHERIT. No shop's value changes. Refusals carry extensions.code: SHOP_SETTING_DEFAULT_EXISTS. */
   adoptShopSettingDefault: ShopSettingDefaults;
   /** Read the assigned Business Developer's Creator-shareable contact for one channel and record the expectation that this Creator may reply to that account. */
@@ -14103,6 +14092,8 @@ export interface Mutation {
   createBillingCoupon: BillingCoupon;
   /** Create a seller-scoped manual tag. Staff only; the Agent may only select one. */
   createCreatorManualTag: CreatorManualTag;
+  /** Admin-only: create a demo account. The one-time passwords are in this response only. TRIAL needs expiresAt; SALES must not have one. */
+  createDemoAccount: DemoAccountWithLogins;
   createDesktopToWebLogin: DesktopToWebLoginStart;
   createExpertConversation: ExpertConversation;
   /** Create an additional original LLM proxy API key for the current user. Requires an active RivonClaw AI subscription. Most clients should use provisionLlmApiKey instead. */
@@ -14142,10 +14133,6 @@ export interface Mutation {
   csIngestOrderStatusWebhook: CsOrderStatusWebhookResult;
   /** Publish a CS conversation signal. Buyer-message and unread-detected signals also mark the conversation pending. */
   csPublishConversationSignal: CsConversationSignal;
-  /** Admin/Airflow hook: re-publish failed CS escalation side-effect events to active GraphQL subscribers. Only the latest event per escalation is considered; older failed events are ignored once a newer event exists. */
-  csPublishFailedEscalationEvents: Scalars["Int"]["output"];
-  /** Admin/Airflow hook: re-publish failed CS escalation side-effect events to active GraphQL subscribers. Only the latest event per escalation is considered; older failed events are ignored once a newer event exists. */
-  csPublishPendingEscalationEvents: Scalars["Int"]["output"];
   /** Write a manager response to a CS escalation and queue a local CS-agent wake event */
   csRespond: CsRespondResult;
   /** Publish a manual CS conversation signal that asks the assigned desktop to start a CS agent session */
@@ -14167,6 +14154,8 @@ export interface Mutation {
   deleteAgentChatSession: Scalars["Boolean"]["output"];
   /** Delete a seller-scoped manual tag and every reference to it: the tag is detached from every Creator relationship carrying it, removed from every approval policy condition, and any policy left with an empty positive tag condition is disabled rather than silently widened to every Creator. Staff only; the Agent may only select a tag. */
   deleteCreatorManualTag: DeleteCreatorManualTagResult;
+  /** Admin-only: delete a demo account. */
+  deleteDemoAccount: Scalars["Boolean"]["output"];
   deleteExpertConversation: Scalars["Boolean"]["output"];
   /** Delete a task and its run history and stop its run in progress. Its chat session stays. */
   deleteScheduledTask: Scalars["Boolean"]["output"];
@@ -14267,6 +14256,8 @@ export interface Mutation {
   exchangeBrowserToDesktopLoginCode: AuthPayload;
   /** Exchange a native Google authorization code without exposing the client secret */
   exchangeDesktopGoogleCode: Scalars["String"]["output"];
+  /** Admin-only: set a new expiry on a TRIAL demo account. */
+  extendDemoAccount: DemoAccount;
   /** Make shops follow the account default of a group (INHERIT), whatever their current mode; an APPEND shop loses its addition. Unlike alignShopSettingSources this CHANGES shop values: each shop receives the default's value. shopIds names the shops (every id must be a shop of the account, or nothing changes); omit it for every connected shop. The account setting is stored first, as its product default, when the account never set the group. The first 25 shops are written before returning, the rest in the background; safe to repeat. Refusals carry extensions.code: SHOP_SETTING_SHOP_NOT_FOUND. */
   followShopSettingDefault: ShopSettingDefaults;
   /** Generate or retrieve a cached proxy URL for an external image/video URL. Requires login. */
@@ -14286,6 +14277,8 @@ export interface Mutation {
   initiateTikTokAdsOAuth: InitiateAdsOAuthResponse;
   /** Generate TikTok OAuth authorization URL */
   initiateTikTokOAuth: InitiateOAuthResponse;
+  /** Admin-only: issue new one-time passwords for a demo account. The old passwords stop working. The passwords are in this response only. */
+  issueDemoAccountPasswords: DemoAccountWithLogins;
   linkProductsToKnowledge: LinkProductsToKnowledgePayload;
   /** Log in with email or phone and password */
   login: AuthPayload;
@@ -14361,7 +14354,7 @@ export interface Mutation {
   /** Validate or apply a strict CAS rewind of one executed NO_ACTION_NEEDED Creator-message boundary for an explicitly declared Affiliate live-test remediation replay. This never sends a message or creates a proposal. */
   replayAffiliateAgentMessageBoundaryForLiveTest: ReplayAffiliateAgentMessageBoundaryPayload;
   reportAffiliateCampaignSearchPlanGenerationFailure: Scalars["Boolean"]["output"];
-  /** Desktop-only: report that this authenticated desktop client is online for an admin device probe. */
+  /** Desktop-only: report that this authenticated desktop client is online for an admin device probe. Kept for Desktop clients still in the field; nothing publishes probes any more. */
   reportDevicePresenceProbe: Scalars["Boolean"]["output"];
   /** Ask the Affiliate Agent to draft this one Relationship now, outside its owner's draft buffer. The Relationship's own blockers still apply: a Relationship that already has a pending or approved proposal gets no second draft. The draft arrives as an ordinary proposal push. */
   requestAffiliateAgentDraft: AffiliateCreatorRelationshipStatePayload;
@@ -14377,6 +14370,8 @@ export interface Mutation {
   requestTikTokGmvMaxAuthorization: AdsStoreAccess;
   /** Set a new password on a business developer's login and end its sessions. */
   resetAffiliateBusinessDeveloperLoginPassword: AffiliateBusinessDeveloper;
+  /** Admin-only: reset a demo account to the template. Can take up to about four minutes. */
+  resetDemoAccount: DemoAccount;
   /** Set a new password for a phone account with an SMS code, ending all of its sessions */
   resetPasswordWithPhone: Scalars["Boolean"]["output"];
   /** Resolve one affiliate work item and return only whether the exact work boundary was accepted. Every completed REQUEST_ACTION or NO_ACTION_NEEDED result is persisted as an ActionProposal work bundle; proposal details and model evidence remain available only through staff review APIs. */
@@ -14553,23 +14548,6 @@ export interface MutationActivateChannelAccountArgs {
 
 export interface MutationActivateExpertKnowledgeReleaseArgs {
   releaseId: Scalars["ID"]["input"];
-}
-
-export interface MutationAdminProbeUserDevicesArgs {
-  email: Scalars["String"]["input"];
-  timeoutMs?: InputMaybe<Scalars["Int"]["input"]>;
-}
-
-export interface MutationAdminRequestClientLogUploadArgs {
-  deviceId: Scalars["String"]["input"];
-  email: Scalars["String"]["input"];
-  reason?: InputMaybe<Scalars["String"]["input"]>;
-}
-
-export interface MutationAdminSetDebugChannelArgs {
-  deviceId: Scalars["String"]["input"];
-  email: Scalars["String"]["input"];
-  enabled: Scalars["Boolean"]["input"];
 }
 
 export interface MutationAdoptShopSettingDefaultArgs {
@@ -14770,6 +14748,10 @@ export interface MutationCreateCreatorManualTagArgs {
   input: CreateCreatorManualTagInput;
 }
 
+export interface MutationCreateDemoAccountArgs {
+  input: CreateDemoAccountInput;
+}
+
 export interface MutationCreateDesktopToWebLoginArgs {
   returnPath: Scalars["String"]["input"];
   surface?: InputMaybe<WebAppSurface>;
@@ -14868,14 +14850,6 @@ export interface MutationCsPublishConversationSignalArgs {
   input: PublishCsConversationSignalInput;
 }
 
-export interface MutationCsPublishFailedEscalationEventsArgs {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-}
-
-export interface MutationCsPublishPendingEscalationEventsArgs {
-  limit?: InputMaybe<Scalars["Int"]["input"]>;
-}
-
 export interface MutationCsRespondArgs {
   decision: Scalars["String"]["input"];
   escalationId: Scalars["ID"]["input"];
@@ -14927,6 +14901,10 @@ export interface MutationDeleteAgentChatSessionArgs {
 
 export interface MutationDeleteCreatorManualTagArgs {
   tagId: Scalars["ID"]["input"];
+}
+
+export interface MutationDeleteDemoAccountArgs {
+  copyNumber: Scalars["Int"]["input"];
 }
 
 export interface MutationDeleteExpertConversationArgs {
@@ -15272,6 +15250,11 @@ export interface MutationExchangeDesktopGoogleCodeArgs {
   input: DesktopGoogleCodeExchangeInput;
 }
 
+export interface MutationExtendDemoAccountArgs {
+  copyNumber: Scalars["Int"]["input"];
+  expiresAt: Scalars["DateTimeISO"]["input"];
+}
+
 export interface MutationFollowShopSettingDefaultArgs {
   group: ShopSettingGroup;
   shopIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
@@ -15303,6 +15286,10 @@ export interface MutationImportAffiliateCreatorUpdatesArgs {
 
 export interface MutationInitiateTikTokOAuthArgs {
   platformAppId: Scalars["ID"]["input"];
+}
+
+export interface MutationIssueDemoAccountPasswordsArgs {
+  copyNumber: Scalars["Int"]["input"];
 }
 
 export interface MutationLinkProductsToKnowledgeArgs {
@@ -15514,6 +15501,10 @@ export interface MutationRequestTikTokGmvMaxAuthorizationArgs {
 export interface MutationResetAffiliateBusinessDeveloperLoginPasswordArgs {
   businessDeveloperId: Scalars["ID"]["input"];
   password: Scalars["String"]["input"];
+}
+
+export interface MutationResetDemoAccountArgs {
+  copyNumber: Scalars["Int"]["input"];
 }
 
 export interface MutationResetPasswordWithPhoneArgs {
@@ -16643,10 +16634,6 @@ export interface Query {
   /** Read server-driven announcements for the current user, surface, app version, and locale. */
   activeAnnouncements: Array<ActiveAnnouncement>;
   activeExpertKnowledgeRelease?: Maybe<ExpertKnowledgeRelease>;
-  /** Admin-only: list uploaded client log files for a customer, optionally narrowed to one device. */
-  adminClientLogFiles: Array<AdminClientLogFile>;
-  /** Admin-only: read the current Telegram debugging-channel target from the relay and resolve it back to the RivonClaw account/device when possible. */
-  adminDebugChannelOverview: AdminDebugChannelOverview;
   /** Get one connected advertising account by ID. */
   adsAdvertiser?: Maybe<AdsAdvertiser>;
   /** List connected advertising accounts for the authenticated user */
@@ -16851,6 +16838,8 @@ export interface Query {
   csOpenEscalationsPage: CsOpenEscalationPage;
   /** List unhandled CS escalation side-effect events for the authenticated user's desktop actuator */
   csPendingEscalationEvents: Array<CsEscalationEventDelivery>;
+  /** Admin-only: every demo account. */
+  demoAccounts: Array<DemoAccount>;
   /** Whether this device of the signed-in account has submitted its closeout, and its last release. */
   desktopCloseoutStatus: DesktopCloseoutStatus;
   /** Get public Google sign-in configuration for native desktop clients */
@@ -17128,11 +17117,6 @@ export interface QueryActiveAnnouncementsArgs {
   deviceId?: InputMaybe<Scalars["String"]["input"]>;
   locale: Scalars["String"]["input"];
   surface: AnnouncementSurface;
-}
-
-export interface QueryAdminClientLogFilesArgs {
-  deviceId?: InputMaybe<Scalars["String"]["input"]>;
-  email: Scalars["String"]["input"];
 }
 
 export interface QueryAdsAdvertiserArgs {
@@ -19903,7 +19887,7 @@ export interface Subscription {
   csEscalationEvent: CsEscalationEventDelivery;
   /** Desktop subscription: commands for this device of the signed-in account (release the channels). */
   desktopCloseoutCommands: DesktopCloseoutCommand;
-  /** Desktop subscription: receives short-lived admin presence probes for the authenticated user. */
+  /** Desktop subscription: receives short-lived admin presence probes for the authenticated user. Kept for Desktop clients still in the field; it never emits any more. */
   devicePresenceProbeRequested: AdminDevicePresenceProbeRequest;
   expertRunEvents: ExpertRunEvent;
   /** Fires when an OAuth flow completes (e.g. TikTok shop authorization) */
