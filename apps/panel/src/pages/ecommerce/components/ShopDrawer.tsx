@@ -225,14 +225,14 @@ export const ShopDrawer = observer(function ShopDrawer({
                                 "-"
                               ) : shopAdsAccounts.length <= ADS_ACCOUNT_COLLAPSE_THRESHOLD ||
                                 adsAccountsExpanded ? (
-                                <div id={`shop-ads-accounts-${shop.id}`}>
+                                <TkFormStack gap="sm" id={`shop-ads-accounts-${shop.id}`}>
                                   {shopAdsAccounts.map(({ access, advertiser }) => (
                                     <div key={access.id}>
                                       {advertiser?.advertiserName || access.advertiserId}{" "}
                                       <TkText tone="muted">{access.advertiserId}</TkText>
                                     </div>
                                   ))}
-                                </div>
+                                </TkFormStack>
                               ) : null}
                             </>
                           ),
@@ -289,11 +289,13 @@ export const ShopDrawer = observer(function ShopDrawer({
                         id: "customerService",
                         label: t("ecommerce.shopAi.customerService"),
                         value: (
-                          <>
-                            <ShopAiStateBadge
-                              kind="customerService"
-                              enabled={shop.services?.customerService?.enabled ?? false}
-                            />
+                          <TkFormStack gap="sm">
+                            <div>
+                              <ShopAiStateBadge
+                                kind="customerService"
+                                enabled={shop.services?.customerService?.enabled ?? false}
+                              />
+                            </div>
                             <TkText as="p" tone="muted" size="supporting" measure>
                               {t("ecommerce.shopAi.customerServiceHint")}
                             </TkText>
@@ -307,22 +309,24 @@ export const ShopDrawer = observer(function ShopDrawer({
                                 variant="inline"
                               />
                             )}
-                          </>
+                          </TkFormStack>
                         ),
                       },
                       {
                         id: "affiliate",
                         label: t("ecommerce.shopAi.affiliate"),
                         value: (
-                          <>
-                            <ShopAiStateBadge
-                              kind="affiliate"
-                              enabled={shop.services?.affiliateService?.enabled ?? false}
-                            />
+                          <TkFormStack gap="sm">
+                            <div>
+                              <ShopAiStateBadge
+                                kind="affiliate"
+                                enabled={shop.services?.affiliateService?.enabled ?? false}
+                              />
+                            </div>
                             <TkText as="p" tone="muted" size="supporting" measure>
                               {t("ecommerce.shopAi.affiliateHint")}
                             </TkText>
-                          </>
+                          </TkFormStack>
                         ),
                       },
                     ]}

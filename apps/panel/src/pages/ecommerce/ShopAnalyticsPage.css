@@ -9,6 +9,7 @@
   max-height: 280px;
   gap: var(--tk-v1-space-1);
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .sps-market-body {
@@ -16,11 +17,21 @@
   gap: var(--tk-v1-space-4);
 }
 
+.sps-market-body > * {
+  min-width: 0;
+}
+
+.sps-chart-legend {
+  margin-bottom: var(--tk-v1-space-3);
+}
+
 .sps-chart-note {
   display: block;
 }
 
 .sps-chart {
+  min-width: 0;
+  width: 100%;
   min-height: 320px;
 }
 
@@ -48,6 +59,12 @@
   display: inline-flex;
   align-items: center;
   gap: var(--tk-v1-space-2);
+  max-width: 24ch;
+  min-width: 0;
+}
+
+.sps-series-key > .tk-v1-table-truncate {
+  max-width: 18ch;
 }
 
 .sps-chart .recharts-cartesian-axis-tick-value {
@@ -57,6 +74,7 @@
 /* Chart tooltip (recharts renders it; no design-system chart tooltip yet). */
 .sps-chart-tooltip {
   min-width: 180px;
+  max-width: 320px;
   padding: 12px 14px;
   border: 1px solid var(--tk-v1-border-default);
   border-radius: var(--tk-v1-radius-4);
@@ -74,4 +92,11 @@
   justify-content: space-between;
   gap: 18px;
   padding: 3px 0;
+  min-width: 0;
+}
+
+.sps-chart-tooltip > div > .tk-v1-table-truncate {
+  max-width: 24ch;
+  flex: 1 1 auto;
+  min-width: 0;
 }

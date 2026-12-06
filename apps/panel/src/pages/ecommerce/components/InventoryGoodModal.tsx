@@ -146,7 +146,7 @@ export const InventoryGoodModal = observer(function InventoryGoodModal() {
               </div>
             </TkFormGroup>
             <TkFormGroup title={t("ecommerce.inventory.dimensions")}>
-              <div className="tk-v1-form-action-row">
+              <div className="tk-v1-form-action-row inventory-dimensions-row">
                 {(
                   [
                     ["lengthValue", "L"],

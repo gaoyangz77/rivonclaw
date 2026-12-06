@@ -8,6 +8,7 @@ import {
   TkEmptyState,
   TkField,
   TkFilterBar,
+  TkLoadingState,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
@@ -61,6 +62,7 @@ function syncHealthTone(status?: string | null, issueCode?: string | null): TkBa
 }
 
 export interface AdvertiserAccountsPanelProps {
+  loading?: boolean;
   oauthLoading: boolean;
   oauthWaiting: boolean;
   /** The plan does not include the ads feature: connecting would be refused. */
@@ -71,6 +73,7 @@ export interface AdvertiserAccountsPanelProps {
 
 export const AdvertiserAccountsPanel = memo(
   observer(function AdvertiserAccountsPanel({
+    loading = false,
     oauthLoading,
     oauthWaiting,
     connectLocked = false,
@@ -195,6 +198,7 @@ export const AdvertiserAccountsPanel = memo(
         data-tutorial-id="ads-accounts"
       >
         <TkPanelHeader
+          headingLevel={2}
           title={
             <>
               {t("adsManagement.advertiserTableTitle")}{" "}
@@ -241,9 +245,14 @@ export const AdvertiserAccountsPanel = memo(
           />
         ) : null}
 
-        {advertiserEntries.length === 0 ? (
+        {loading && advertiserEntries.length === 0 ? (
+          <TkPanelBody>
+            <TkLoadingState size="inline" label={t("common.loading")} />
+          </TkPanelBody>
+        ) : advertiserEntries.length === 0 ? (
           <TkPanelBody>
             <TkEmptyState
+              headingLevel={3}
               icon={<AdsIcon />}
               title={t("adsManagement.emptyAdvertisersTitle")}
               description={t("adsManagement.emptyAdvertisersBody")}
@@ -261,6 +270,7 @@ export const AdvertiserAccountsPanel = memo(
         ) : advertiserGroups.length === 0 ? (
           <TkPanelBody>
             <TkEmptyState
+              headingLevel={3}
               title={t("adsManagement.noMatchingResults", {
                 defaultValue: "No matching results.",
               })}
@@ -270,12 +280,13 @@ export const AdvertiserAccountsPanel = memo(
           <TkTableFrame
             variant="embedded"
             compact
+            busy={loading}
             className="ads-compact-table-wrap"
           >
             <table className="ads-advertiser-table ads-compact-table">
               <thead>
                 <tr>
-                  <th>{t("adsManagement.columns.name")}</th>
+                  <th className="ads-advertiser-col-name">{t("adsManagement.columns.name")}</th>
                   <th className="tk-v1-table-cell-shrink">{t("adsManagement.columns.status")}</th>
                   <th className="tk-v1-table-cell-shrink">{t("adsManagement.columns.syncHealth")}</th>
                   <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">{t("adsManagement.columns.actions")}</th>
@@ -297,6 +308,7 @@ export const AdvertiserAccountsPanel = memo(
                           <button
                             type="button"
                             className="ads-group-toggle"
+                            aria-expanded={expanded}
                             onClick={() => toggleAdvertiserGroup(group.id)}
                           >
                             <ChevronRightIcon
@@ -310,19 +322,18 @@ export const AdvertiserAccountsPanel = memo(
                       {expanded &&
                         visibleAdvertisers.map((advertiser) => (
                           <tr key={advertiser.id}>
-                            <td
-                              title={
-                                advertiser.syncIssueMessage ||
-                                advertiser.lastBiSyncError ||
-                                undefined
-                              }
-                            >
-                              <div className="tk-v1-table-record-name">
+                            <td>
+                              <div
+                                className="tk-v1-table-record-name"
+                                title={advertiser.advertiserName || advertiser.advertiserId}
+                              >
                                 {advertiser.advertiserName || advertiser.advertiserId}
                               </div>
                               <TkText as="div" tone="muted" size="supporting" className="ads-inline-meta">
                                 <span>{advertiser.advertiserId}</span>
-                                <span>{advertiser.advertiserRole || "-"}</span>
+                                <span title={advertiser.advertiserRole || undefined}>
+                                  {advertiser.advertiserRole || "-"}
+                                </span>
                                 <span>{advertiser.currency || "-"}</span>
                                 <span>{advertiser.platform}</span>
                               </TkText>
@@ -354,6 +365,17 @@ export const AdvertiserAccountsPanel = memo(
                                     {t(`adsManagement.syncIssue.${advertiser.syncIssueCode}`, {
                                       defaultValue: advertiser.syncIssueCode,
                                     })}
+                                  </TkText>
+                                ) : null}
+                                {(advertiser.syncIssueMessage || advertiser.lastBiSyncError) ? (
+                                  <TkText
+                                    as="div"
+                                    tone="muted"
+                                    size="supporting"
+                                    className="tk-v1-table-truncate"
+                                    title={advertiser.syncIssueMessage || advertiser.lastBiSyncError || undefined}
+                                  >
+                                    {advertiser.syncIssueMessage || advertiser.lastBiSyncError}
                                   </TkText>
                                 ) : null}
                                 <TkText as="div" tone="muted" size="supporting" className="ads-sync-health-date">

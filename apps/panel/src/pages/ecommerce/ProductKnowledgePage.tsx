@@ -524,9 +524,12 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
   if (!user) {
     return (
       <TkPageFrame>
-        <TkPanel className="section-card">
-          <h2>{t("auth.loginRequired")}</h2>
-          <p>{t("auth.loginFromSidebar")}</p>
+        <TkPanel>
+          <TkEmptyState
+            headingLevel={2}
+            title={t("auth.loginRequired")}
+            description={t("auth.loginFromSidebar")}
+          />
         </TkPanel>
       </TkPageFrame>
     );
@@ -610,6 +613,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
 
       <TkPanel as="section" padding="none" clip data-tutorial-id="product-knowledge-library">
         <TkPanelHeader
+          headingLevel={2}
           title={
             <>
               {t("ecommerce.productKnowledge.pageTitle")}{" "}
@@ -618,23 +622,6 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
           }
           actions={
             <>
-              <TkSegmented
-                size="sm"
-                label={t("ecommerce.productKnowledge.tableStatus")}
-                items={[
-                  { id: GQL.ProductKnowledgeStatus.Active, label: statusLabel(GQL.ProductKnowledgeStatus.Active) },
-                  {
-                    id: GQL.ProductKnowledgeStatus.Archived,
-                    label: statusLabel(GQL.ProductKnowledgeStatus.Archived),
-                  },
-                ]}
-                value={status}
-                onChange={(value) => {
-                  if (value === status) return;
-                  setStatus(value as GQL.ProductKnowledgeStatus);
-                  setOffset(0);
-                }}
-              />
               <ProductKnowledgeExportButton
                 status={status}
                 search={search}
@@ -668,6 +655,25 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
               placeholder={t("ecommerce.productKnowledge.searchPlaceholder")}
             />
           }
+          filters={
+            <TkSegmented
+              size="sm"
+              label={t("ecommerce.productKnowledge.tableStatus")}
+              items={[
+                { id: GQL.ProductKnowledgeStatus.Active, label: statusLabel(GQL.ProductKnowledgeStatus.Active) },
+                {
+                  id: GQL.ProductKnowledgeStatus.Archived,
+                  label: statusLabel(GQL.ProductKnowledgeStatus.Archived),
+                },
+              ]}
+              value={status}
+              onChange={(value) => {
+                if (value === status) return;
+                setStatus(value as GQL.ProductKnowledgeStatus);
+                setOffset(0);
+              }}
+            />
+          }
           reset={
             search || searchDraft
               ? {
@@ -690,6 +696,21 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
           submit={{ label: filterLabels.search, onClick: submitSearch }}
         />
 
+        {listQuery.error && items.length > 0 ? (
+          <TkPanelBody>
+            <TkAlert
+              tone="danger"
+              actions={
+                <TkButton size="sm" onClick={() => void listQuery.refetch()}>
+                  {t("common.refresh")}
+                </TkButton>
+              }
+            >
+              {t("common.operationFailed", { message: listQuery.error.message })}
+            </TkAlert>
+          </TkPanelBody>
+        ) : null}
+
         {listQuery.loading && items.length === 0 ? (
           <TkPanelBody>
             <TkLoadingState label={t("common.loading")} />
@@ -710,13 +731,14 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
         ) : items.length === 0 ? (
           <TkPanelBody>
             <TkEmptyState
+              headingLevel={3}
               icon={<EcommerceIcon size={20} />}
               title={t("ecommerce.productKnowledge.emptyTitle")}
               description={t("ecommerce.productKnowledge.emptyBody")}
             />
           </TkPanelBody>
         ) : (
-          <TkTableFrame variant="embedded">
+          <TkTableFrame variant="embedded" busy={listQuery.loading}>
             <table>
               <thead>
                 <tr>
@@ -727,7 +749,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                   <th className="tk-v1-table-cell-shrink">
                     {t("ecommerce.productKnowledge.tableCoverage")}
                   </th>
-                  <th className="tk-v1-table-cell-numeric">
+                  <th className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric">
                     {t("ecommerce.productKnowledge.tableProducts")}
                   </th>
                   <th className="tk-v1-table-cell-shrink">
@@ -757,10 +779,10 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                         >
                           {item.name}
                         </strong>
-                        <TkText tone="muted" size="supporting">
+                        <TkText tone="muted" size="supporting" className="tk-v1-table-truncate">
                           {item.merchantPid ? (
                             <>
-                              <TkPrivate>{item.merchantPid}</TkPrivate> ·{" "}
+                              <TkPrivate title={item.merchantPid}>{item.merchantPid}</TkPrivate> ·{" "}
                             </>
                           ) : null}
                           {t("ecommerce.productKnowledge.characters", { count: characters })}
@@ -779,7 +801,9 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                           {t("ecommerce.productKnowledge.coverageCount", { count: completion })}
                         </TkBadge>
                       </td>
-                      <td className="tk-v1-table-cell-numeric">{item.bindingCount}</td>
+                      <td className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric">
+                        {item.bindingCount}
+                      </td>
                       <td className="tk-v1-table-cell-shrink">
                         <time dateTime={item.updatedAt}>
                           {formatLocalizedDateTime(item.updatedAt, i18n.language)}
@@ -829,7 +853,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                 id="product-knowledge-name"
                 label={t("ecommerce.productKnowledge.name")}
                 hideLabel
-                width="lg"
+                width="full"
                 value={draft.name}
                 maxLength={120}
                 readOnly={locked}
@@ -898,6 +922,17 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
         <TkModalBody scroll data-tutorial-id="product-knowledge-editor">
           {detailQuery.loading && !knowledge ? (
             <TkLoadingState label={t("common.loading")} />
+          ) : detailQuery.error && !knowledge ? (
+            <TkAlert
+              tone="danger"
+              actions={
+                <TkButton size="sm" onClick={() => void detailQuery.refetch()}>
+                  {t("common.refresh")}
+                </TkButton>
+              }
+            >
+              {t("common.operationFailed", { message: detailQuery.error.message })}
+            </TkAlert>
           ) : knowledge && draft ? (
             <TkFormStack gap="lg">
               {staleConflict ? (
@@ -1057,7 +1092,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                         id="seller-sku-search"
                         label={t("ecommerce.productKnowledge.sellerSku")}
                         hint={t("ecommerce.productKnowledge.sellerSkuHint")}
-                        width="xl"
+                        width="lg"
                         value={sellerSku}
                         onChange={(event) => {
                           setSellerSku(event.target.value);
@@ -1254,6 +1289,11 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                 </TkFormStack>
               </TkSection>
             </TkFormStack>
+          ) : !detailQuery.loading && !detailQuery.error ? (
+            <TkEmptyState
+              headingLevel={3}
+              title={t("ecommerce.productKnowledge.emptyTitle")}
+            />
           ) : null}
         </TkModalBody>
       </Modal>
