@@ -32,6 +32,7 @@ import {
   TkLoadingState,
   TkMetric,
   TkModalBody,
+  TkModalHeader,
   TkPageFrame,
   TkPanel,
   TkPanelBody,
@@ -51,7 +52,7 @@ import {
   TkChartSwatch,
 } from "../../components/design-system/index.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
-import { useWorkspaceTab } from "../../lib/workspace-tab-context.js";
+import { useWorkspaceTab, useWorkspaceViewWriter } from "../../lib/workspace-tab-context.js";
 import { ExperimentPaymentProgressChart } from "./ExperimentPaymentProgressChart.js";
 import { formatLocalizedDate, formatLocalizedDateTime } from "../../lib/format-datetime.js";
 import {
@@ -136,6 +137,7 @@ function formatLift(value?: number | null): string {
 export const CustomerServiceExperimentsPage = observer(function CustomerServiceExperimentsPage() {
   const { t, i18n } = useTranslation();
   const workspaceTab = useWorkspaceTab();
+  const writeView = useWorkspaceViewWriter();
   const locale = i18n.resolvedLanguage || i18n.language;
   const entityStore = useEntityStore();
   const initial = useMemo(() => readUrlState(new URLSearchParams(workspaceTab.view)), []);
@@ -213,7 +215,12 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
   }, [entityStore, entityStore.currentUser]);
 
   useEffect(() => {
-    workspaceTab.setView({ view: view.toLowerCase(), experimentId, metric, range });
+    writeView({
+      view: view === "REALTIME" ? null : view.toLowerCase(),
+      experimentId: experimentId || null,
+      metric: metric === "PAYMENT_WITHIN_WINDOW" ? null : metric,
+      range: range === (view === "REALTIME" ? "REALTIME_24H" : "DAILY_30D") ? null : range,
+    });
   }, [view, experimentId, metric, range, workspaceTab.tabId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pageQuery = useQuery<{ ecommerceGetCSExperimentPage: GQL.CsExperimentPageResult }>(
@@ -450,7 +457,10 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
     return (
       <TkPageFrame>
         <TkPanel>
-          <h2>{t("auth.loginRequired")}</h2>
+          <TkEmptyState
+            title={t("auth.loginRequired")}
+            description={t("auth.loginFromSidebar")}
+          />
         </TkPanel>
       </TkPageFrame>
     );
@@ -833,7 +843,25 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                               width={64}
                             />
                             <Tooltip
-                              formatter={(value) => formatMetricValue(metric, Number(value))}
+                              content={({ active, label, payload }) => {
+                                if (!active || !payload?.length) return null;
+                                return (
+                                  <TkPanel variant="raised" padding="sm" className="cs-chart-tooltip">
+                                    {label != null ? <strong>{String(label)}</strong> : null}
+                                    {payload.map((entry, index) => (
+                                      <div
+                                        className="cs-chart-tooltip-row"
+                                        key={`${String(entry.name ?? "series")}:${index}`}
+                                      >
+                                        <TkText tone="secondary" size="supporting">
+                                          {String(entry.name ?? "")}
+                                        </TkText>
+                                        <strong>{formatMetricValue(metric, Number(entry.value))}</strong>
+                                      </div>
+                                    ))}
+                                  </TkPanel>
+                                );
+                              }}
                             />
                             <Legend formatter={tkChartLegendText} />
                             {chart.series.map((series, index) => (
@@ -845,6 +873,7 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                                 strokeWidth={2}
                                 dot={false}
                                 connectNulls
+                                isAnimationActive={false}
                               />
                             ))}
                           </LineChart>
@@ -870,7 +899,7 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                 />
                 {comparisons.length ? (
                   <TkTableFrame variant="embedded">
-                    <table>
+                    <table className="cs-performance-table">
                       <thead>
                         <tr>
                           <th>{t("ecommerce.customerServiceExperiments.table.comparison")}</th>
@@ -894,7 +923,7 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                       <tbody>
                         {comparisons.map((item) => (
                           <tr key={`${item.baselineVariantKey}:${item.variantKey}`}>
-                            <td>
+                            <td className="cs-experiments-comparison-cell">
                               <div>{variantDisplayLabel(item.variantKey)}</div>
                               <TkText as="div" tone="muted" size="supporting">
                                 {t("ecommerce.customerServiceExperiments.table.versus", {
@@ -956,24 +985,37 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
             ? variantDisplayLabel(configurationVariant.variantKey, configurationVariant.label)
             : "",
         })}
-        headerContent={
-          configurationVariant ? (
-            <TkCluster>
-              {variantDisplayLabel(configurationVariant.variantKey) !==
-              variantDisplayLabel(configurationVariant.variantKey, configurationVariant.label) ? (
-                <TkBadge tone="neutral">{variantDisplayLabel(configurationVariant.variantKey)}</TkBadge>
-              ) : null}
-              <TkBadge tone="accent">{(configurationVariant.weightBps / 100).toFixed(0)}%</TkBadge>
-            </TkCluster>
-          ) : null
-        }
         closeLabel={t("common.close")}
         size="lg"
         padding="none"
+        hideHeader
         portal
       >
         {configurationVariant ? (
-          <TkModalBody scroll className="cs-experiment-config-body">
+          <>
+            <TkModalHeader
+              title={t("ecommerce.customerServiceExperiments.configurationTitle", {
+                variant: variantDisplayLabel(
+                  configurationVariant.variantKey,
+                  configurationVariant.label,
+                ),
+              })}
+              meta={
+                <>
+                  {variantDisplayLabel(configurationVariant.variantKey) !==
+                  variantDisplayLabel(
+                    configurationVariant.variantKey,
+                    configurationVariant.label,
+                  ) ? (
+                    <TkBadge tone="neutral">
+                      {variantDisplayLabel(configurationVariant.variantKey)}
+                    </TkBadge>
+                  ) : null}
+                  <TkBadge tone="accent">{(configurationVariant.weightBps / 100).toFixed(0)}%</TkBadge>
+                </>
+              }
+            />
+            <TkModalBody scroll className="cs-experiment-config-body">
             <TkText as="p" tone="secondary" measure>
               {t("ecommerce.customerServiceExperiments.configurationSubtitle")}
             </TkText>
@@ -1004,7 +1046,8 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
                 title={t("ecommerce.customerServiceExperiments.configurationUnavailable")}
               />
             )}
-          </TkModalBody>
+            </TkModalBody>
+          </>
         ) : null}
       </Modal>
     </TkPageFrame>

@@ -977,7 +977,7 @@ export const CustomerServiceWorkspaceModel = types
         }
       }),
       setConversationListWidth(value: number) {
-        self.conversationListWidth = Math.max(240, Math.min(620, Math.round(value)));
+        self.conversationListWidth = Math.max(280, Math.min(620, Math.round(value)));
       },
       setManualReplyDraft(value: string) {
         self.manualReplyDraft = value;

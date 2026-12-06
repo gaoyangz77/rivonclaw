@@ -12,7 +12,6 @@ import { GuidedFocus } from "../../../components/onboarding/GuidedCoach.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useDeviceBinding } from "../hooks/useDeviceBinding.js";
 import { useEscalation } from "../hooks/useEscalation.js";
-import { Select } from "../../../components/inputs/Select.js";
 import {
   CsRuleTemplateBuilder,
   synthesizeBusinessPrompt,
@@ -24,10 +23,13 @@ import {
   TkAlert,
   TkBadge,
   TkButton,
+  TkChoiceSelect,
   TkModal,
+  TkModalBody,
+  TkModalFooter,
   TkModalHeader,
+  TkModalSteps,
   TkPanel,
-  TkSteps,
   TkTextArea,
 } from "../../../components/design-system/index.js";
 import "./CustomerServiceQuickstartWizard.css";
@@ -159,32 +161,22 @@ const WizardEscalationStep = observer(function WizardEscalationStep({
           {hasAvailableChannels ? (
             <div className="cs-nux-section">
               <div className="cs-nux-escalation-grid">
-                <div className="cs-nux-field">
-                  <label className="cs-nux-field-label">
-                    {t("onboardingCs.escalationChannelLabel")}
-                  </label>
-                  <Select
-                    value={escalation.draftEscalationChannel}
-                    onChange={(value) => void escalation.handleDraftEscalationChannelChange(value)}
-                    options={escalation.escalationChannelSelectOptions}
-                    disabled={escalation.savingEscalation}
-                    className="input-full"
-                  />
-                </div>
-                <div className="cs-nux-field">
-                  <label className="cs-nux-field-label">
-                    {t("onboardingCs.escalationRecipientLabel")}
-                  </label>
-                  <Select
-                    value={escalation.draftEscalationRecipient}
-                    onChange={(value) => void escalation.handleEscalationRecipientChange(value)}
-                    options={escalation.escalationRecipientOptions}
-                    disabled={
-                      escalation.savingEscalation || !escalation.draftEscalationChannel
-                    }
-                    className="input-full"
-                  />
-                </div>
+                <TkChoiceSelect
+                  label={t("onboardingCs.escalationChannelLabel")}
+                  value={escalation.draftEscalationChannel}
+                  onChange={(value) => void escalation.handleDraftEscalationChannelChange(value)}
+                  options={escalation.escalationChannelSelectOptions}
+                  disabled={escalation.savingEscalation}
+                />
+                <TkChoiceSelect
+                  label={t("onboardingCs.escalationRecipientLabel")}
+                  value={escalation.draftEscalationRecipient}
+                  onChange={(value) => void escalation.handleEscalationRecipientChange(value)}
+                  options={escalation.escalationRecipientOptions}
+                  disabled={
+                    escalation.savingEscalation || !escalation.draftEscalationChannel
+                  }
+                />
               </div>
               <p className="cs-nux-hint">{t("onboardingCs.escalationHint")}</p>
             </div>
@@ -473,48 +465,46 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
       className="cs-nux-modal"
       closeLabel={t("onboardingCs.closeWizard")}
     >
-      <div className="cs-nux-modal-top" data-testid="cs-quickstart-wizard">
-        <TkModalHeader
-          className="cs-nux-modal-header"
-          title={t("onboardingCs.wizardTitle")}
-          description={t("onboardingCs.wizardSubtitle")}
-          actions={
-            <div className="cs-nux-badges">
-              <TkBadge tone={isDemo || !activeShop ? "warning" : "info"} dot>
-                {isDemo || !activeShop
-                  ? t("onboardingCs.demoBadge")
-                  : t("onboardingCs.realShopBadge", { shopName: shopDisplayName })}
+      <TkModalHeader
+        data-testid="cs-quickstart-wizard"
+        title={t("onboardingCs.wizardTitle")}
+        description={t("onboardingCs.wizardSubtitle")}
+        actions={
+          <div className="cs-nux-badges">
+            <TkBadge tone={isDemo || !activeShop ? "warning" : "info"} dot>
+              {isDemo || !activeShop
+                ? t("onboardingCs.demoBadge")
+                : t("onboardingCs.realShopBadge", { shopName: shopDisplayName })}
+            </TkBadge>
+            {!isDemo && activeShop && (
+              <TkBadge tone="neutral">
+                {t("onboardingCs.stepBadge", { current: step })}
               </TkBadge>
-              {!isDemo && activeShop && (
-                <TkBadge tone="neutral">
-                  {t("onboardingCs.stepBadge", { current: step })}
-                </TkBadge>
-              )}
-              <TkButton
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  onClose();
-                  openOnboardingAssistant(null);
-                }}
-              >
-                {t("onboardingAssistant.backToAssistantBtn")}
-              </TkButton>
-            </div>
-          }
+            )}
+            <TkButton
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                onClose();
+                openOnboardingAssistant(null);
+              }}
+            >
+              {t("onboardingAssistant.backToAssistantBtn")}
+            </TkButton>
+          </div>
+        }
+      />
+
+      {!isDemo && activeShop && (
+        <TkModalSteps
+          label={t("onboardingCs.wizardTitle")}
+          steps={wizardSteps}
+          current={String(step)}
+          onSelect={(id) => setStep(Number(id) as WizardStep)}
         />
+      )}
 
-        {!isDemo && activeShop && (
-          <TkSteps
-            label={t("onboardingCs.wizardTitle")}
-            steps={wizardSteps}
-            current={String(step)}
-            onSelect={(id) => setStep(Number(id) as WizardStep)}
-          />
-        )}
-      </div>
-
-      <div className="cs-nux-modal-body">
+      <TkModalBody scroll>
         {isDemo || !activeShop ? (
           <TkPanel variant="subtle" padding="md">
             <div className="cs-nux-section" data-testid="cs-wizard-no-shop">
@@ -523,7 +513,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
             </div>
           </TkPanel>
         ) : (
-          <>
+          <div className="cs-nux-section">
             {upgradePrompt && (
               <TkAlert tone="warning">{t("onboardingCs.upgradeRequiredHint")}</TkAlert>
             )}
@@ -532,17 +522,12 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
               <div className="cs-nux-section" data-testid="cs-wizard-step-1">
                 {availableShops.length > 1 && (
                   <TkPanel variant="subtle" padding="sm">
-                    <div className="cs-nux-field">
-                      <label className="cs-nux-field-label">
-                        {t("onboardingCs.selectShopLabel")}
-                      </label>
-                      <Select
-                        value={activeShop.id}
-                        onChange={(value) => setSelectedShopId(value)}
-                        options={shopOptions}
-                        className="input-full"
-                      />
-                    </div>
+                    <TkChoiceSelect
+                      label={t("onboardingCs.selectShopLabel")}
+                      value={activeShop.id}
+                      onChange={(value) => setSelectedShopId(value)}
+                      options={shopOptions}
+                    />
                   </TkPanel>
                 )}
 
@@ -806,13 +791,28 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                 {activateError && <TkAlert tone="danger">{activateError}</TkAlert>}
               </div>
             )}
-          </>
+          </div>
         )}
-      </div>
+      </TkModalBody>
 
-      <div className="cs-nux-modal-footer">
-        {isDemo || !activeShop ? (
-          <div className="cs-nux-footer-actions">
+      <TkModalFooter
+        actions={
+          isDemo || !activeShop ? undefined : step === 2 ? (
+            <TkButton variant="ghost" onClick={() => setStep(1)}>
+              {t("onboardingCs.backStep")}
+            </TkButton>
+          ) : step === 3 ? (
+            <TkButton variant="ghost" onClick={() => setStep(2)}>
+              {t("onboardingCs.backStep")}
+            </TkButton>
+          ) : step === 4 ? (
+            <TkButton variant="ghost" onClick={() => setStep(3)}>
+              {t("onboardingCs.backStep")}
+            </TkButton>
+          ) : undefined
+        }
+        primary={
+          isDemo || !activeShop ? (
             <div className="cs-nux-footer-end">
               <TkButton variant="ghost" onClick={onClose}>
                 {t("onboardingCs.closeWizard")}
@@ -821,51 +821,35 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                 {t("onboardingCs.connectRealShopBtn")}
               </TkButton>
             </div>
-          </div>
-        ) : step === 1 ? (
-          <div className="cs-nux-footer-actions">
-            <div className="cs-nux-footer-end">
-              <GuidedFocus
-                active={!supportsDesktopBridge || isBoundToThisDevice}
-                label={t("onboardingAssistant.coachCsStep1Next")}
-                placement="top"
-                align="end"
-                inline
+          ) : step === 1 ? (
+            <GuidedFocus
+              active={!supportsDesktopBridge || isBoundToThisDevice}
+              label={t("onboardingAssistant.coachCsStep1Next")}
+              placement="top"
+              align="end"
+              inline
+            >
+              <TkButton variant="primary" onClick={() => setStep(2)}>
+                {t("onboardingCs.step1NextBtn")}
+              </TkButton>
+            </GuidedFocus>
+          ) : step === 2 ? (
+            <GuidedFocus
+              active={Boolean(businessPrompt.trim())}
+              label={t("onboardingAssistant.coachCsStep2Next")}
+              placement="top"
+              align="end"
+              inline
+            >
+              <TkButton
+                variant="primary"
+                loading={savingPrompt}
+                onClick={() => void handleSavePromptAndNext()}
               >
-                <TkButton variant="primary" onClick={() => setStep(2)}>
-                  {t("onboardingCs.step1NextBtn")}
-                </TkButton>
-              </GuidedFocus>
-            </div>
-          </div>
-        ) : step === 2 ? (
-          <div className="cs-nux-footer-actions">
-            <TkButton variant="ghost" onClick={() => setStep(1)}>
-              {t("onboardingCs.backStep")}
-            </TkButton>
-            <div className="cs-nux-footer-end">
-              <GuidedFocus
-                active={Boolean(businessPrompt.trim())}
-                label={t("onboardingAssistant.coachCsStep2Next")}
-                placement="top"
-                align="end"
-                inline
-              >
-                <TkButton
-                  variant="primary"
-                  loading={savingPrompt}
-                  onClick={() => void handleSavePromptAndNext()}
-                >
-                  {savingPrompt ? t("onboardingCs.savingPrompt") : t("onboardingCs.saveAndNext")}
-                </TkButton>
-              </GuidedFocus>
-            </div>
-          </div>
-        ) : step === 3 ? (
-          <div className="cs-nux-footer-actions">
-            <TkButton variant="ghost" onClick={() => setStep(2)}>
-              {t("onboardingCs.backStep")}
-            </TkButton>
+                {savingPrompt ? t("onboardingCs.savingPrompt") : t("onboardingCs.saveAndNext")}
+              </TkButton>
+            </GuidedFocus>
+          ) : step === 3 ? (
             <div className="cs-nux-footer-end">
               {!hasEscalationConfigured && (
                 <GuidedFocus
@@ -898,12 +882,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                 </TkButton>
               </GuidedFocus>
             </div>
-          </div>
-        ) : (
-          <div className="cs-nux-footer-actions">
-            <TkButton variant="ghost" onClick={() => setStep(3)}>
-              {t("onboardingCs.backStep")}
-            </TkButton>
+          ) : (
             <div className="cs-nux-footer-end">
               {onOpenSettings && (
                 <TkButton
@@ -943,9 +922,9 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                 </GuidedFocus>
               )}
             </div>
-          </div>
-        )}
-      </div>
+          )
+        }
+      />
     </TkModal>
   );
 });

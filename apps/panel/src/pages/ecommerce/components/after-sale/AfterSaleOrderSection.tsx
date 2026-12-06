@@ -12,8 +12,6 @@ import {
   TkSection,
   TkText,
 } from "../../../../components/design-system/index.js";
-import { ModuleIcon } from "../../../../components/icons.js";
-import { RemoteMediaImage } from "../../../../components/images/RemoteMediaImage.js";
 import { useEntityStore } from "../../../../store/EntityStoreProvider.js";
 import { orderTrackingNumbers } from "../../../../store/models/EcommerceAfterSaleModel.js";
 import {
@@ -22,6 +20,7 @@ import {
   platformValueLabel,
 } from "../../customer-service-order-utils.js";
 import { AfterSaleCopyValue } from "./AfterSaleCopyValue.js";
+import { AfterSaleThumb } from "./AfterSaleThumb.js";
 
 /** Carrier events, newest first; collapsed to the latest one. */
 const AfterSaleTrackingEvents = observer(function AfterSaleTrackingEvents() {
@@ -226,13 +225,11 @@ export const AfterSaleOrderSection = observer(function AfterSaleOrderSection() {
               const name = item.productName ?? item.skuName ?? null;
               return (
                 <li key={item.orderLineItemId ?? `${index}`}>
-                  <span className="after-sale-thumb after-sale-thumb-sm" aria-hidden="true">
-                    {item.skuImage ? (
-                      <RemoteMediaImage alt="" loading="lazy" sensitive sourceUrl={item.skuImage} />
-                    ) : (
-                      <ModuleIcon size={14} />
-                    )}
-                  </span>
+                  <AfterSaleThumb
+                    className="after-sale-thumb after-sale-thumb-sm"
+                    iconSize={14}
+                    sourceUrl={item.skuImage}
+                  />
                   <span className="after-sale-order-item-copy">
                     <TkPrivate as="strong" sensitive={name !== null} title={name ?? undefined}>
                       {name ?? "-"}

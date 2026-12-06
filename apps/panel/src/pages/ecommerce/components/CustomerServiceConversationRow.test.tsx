@@ -15,10 +15,10 @@ const BAD_REVIEW_BADGE = "ecommerce.customerServiceWorkspace.badReviewBadge";
 const STATUS_PENDING = "ecommerce.customerServiceWorkspace.conversationStatusPending";
 
 /**
- * jsdom does not lay out, so the guard is the CSS contract that the layout
- * depends on: `.cs-conversation-row-head` wraps and `.cs-conversation-badges`
- * yields (shrinks and wraps) instead of the buyer name. Load the real
- * stylesheet so the assertions track the file the Panel ships, not a copy.
+ * jsdom does not lay out, so the guard verifies the DOM/CSS contract:
+ * `.cs-conversation-row-select` never nests interactive `<button>` badges,
+ * `.cs-conversation-badges` stays left-aligned and wraps without squeezing
+ * the buyer name, and `.cs-conversation-time` does not shrink.
  */
 const WORKSPACE_STYLESHEET = readFileSync(
   resolve(process.cwd(), "src/pages/ecommerce/CustomerServiceWorkspace.css"),
@@ -86,44 +86,44 @@ describe("CustomerServiceConversationRow", () => {
     const item = conversationWithThreeBadges();
     const { container } = renderRow(item);
 
+    const selectBtn = container.querySelector<HTMLButtonElement>(".cs-conversation-row-select");
     const head = container.querySelector<HTMLElement>(".cs-conversation-row-head");
     const name = head?.querySelector<HTMLElement>("strong");
-    const badges = head?.querySelector<HTMLElement>(".cs-conversation-badges");
+    const badges = container.querySelector<HTMLElement>(".cs-conversation-badges");
+    const time = container.querySelector<HTMLElement>(".cs-conversation-time");
+    expect(selectBtn).not.toBeNull();
+    expect(selectBtn?.querySelector("button")).toBeNull();
     expect(head).not.toBeNull();
     expect(name).not.toBeNull();
     expect(badges).not.toBeNull();
+    expect(time).not.toBeNull();
 
-    // All three badges are on the row at once - the case that used to squeeze the name.
-    expect(badges?.querySelectorAll(".badge")).toHaveLength(3);
+    // All three badges are on the row at once without nesting inside the row button.
+    expect(badges?.querySelectorAll(".tk-v1-badge")).toHaveLength(3);
     expect(screen.getByText(ESCALATION_BADGE).classList.contains("cs-open-escalation-badge")).toBe(
       true,
     );
     expect(screen.getByText(BAD_REVIEW_BADGE).classList.contains("cs-bad-review-badge")).toBe(true);
-    expect(screen.getByText(STATUS_PENDING).classList.contains("badge-warning")).toBe(true);
+    expect(screen.getByText(STATUS_PENDING).classList.contains("tk-v1-badge-warning")).toBe(true);
 
     // The name renders in full and keeps a tooltip for the day it does truncate.
     expect(name?.textContent).toBe(item.buyerNickname);
     expect(name?.getAttribute("title")).toBe(item.buyerNickname);
     expect(getComputedStyle(name as HTMLElement).textOverflow).toBe("ellipsis");
+    expect(getComputedStyle(time as HTMLElement).flexShrink).toBe("0");
 
-    // The head wraps, so a badge group that does not fit drops beneath the
-    // name instead of taking the name's width.
-    expect(getComputedStyle(head as HTMLElement).display).toBe("flex");
-    expect(getComputedStyle(head as HTMLElement).flexWrap).toBe("wrap");
-
-    // The badge group is the part that yields: it may shrink (the original bug
-    // was `flex: 0 0 auto`, which pinned it) and wraps its badges internally.
+    // The badge group sits consistently left-aligned and wraps cleanly.
     const badgeStyle = getComputedStyle(badges as HTMLElement);
     expect(badgeStyle.display).toBe("flex");
     expect(badgeStyle.flexWrap).toBe("wrap");
-    expect(badgeStyle.flexShrink).not.toBe("0");
+    expect(badgeStyle.justifyContent).toBe("flex-start");
   });
 
   it("renders only the status badge when the conversation has no escalation or bad review", () => {
     const { container } = renderRow(conversation());
 
     const badges = container.querySelector(".cs-conversation-badges");
-    expect(badges?.querySelectorAll(".badge")).toHaveLength(1);
+    expect(badges?.querySelectorAll(".tk-v1-badge")).toHaveLength(1);
     expect(screen.queryByText(ESCALATION_BADGE)).toBeNull();
     expect(screen.queryByText(BAD_REVIEW_BADGE)).toBeNull();
     expect(screen.getByText(STATUS_PENDING)).not.toBeNull();
@@ -134,7 +134,7 @@ describe("CustomerServiceConversationRow", () => {
     const onOpenBadReviews = vi.fn();
     renderRow(conversationWithThreeBadges(), { onSelect, onOpenBadReviews });
 
-    fireEvent.click(screen.getByText(STATUS_PENDING));
+    fireEvent.click(screen.getByText(conversation().buyerNickname!));
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(onOpenBadReviews).not.toHaveBeenCalled();
 

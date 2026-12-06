@@ -82,9 +82,17 @@ export const BadReviewBulkFollowUpModal = observer(function BadReviewBulkFollowU
   }, [batchId, finished, entityStore]);
 
   // GraphQL enum names use "_" (ZH_HANT); Intl accepts only BCP 47 tags, such as zh-Hant.
-  const languageName = (language: string) =>
-    new Intl.DisplayNames([i18n.language], { type: "language" }).of(language.replace("_", "-")) ??
-    language;
+  const languageName = (language: string) => {
+    try {
+      return (
+        new Intl.DisplayNames([i18n.language], { type: "language" }).of(
+          language.replaceAll("_", "-"),
+        ) ?? language
+      );
+    } catch {
+      return language;
+    }
+  };
 
   /** Sending still waits for the confirmation: messages cannot be recalled. */
   const translateAndSend = async () => {
@@ -127,7 +135,10 @@ export const BadReviewBulkFollowUpModal = observer(function BadReviewBulkFollowU
   return (
     <TkModal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={() => {
+        if (!working) onClose();
+      }}
+      preventBackdropClose={working}
       title={t(`${PREFIX}.title`)}
       closeLabel={t("common.close")}
       size="lg"
@@ -139,7 +150,27 @@ export const BadReviewBulkFollowUpModal = observer(function BadReviewBulkFollowU
         {isPlanRefusal(error) ? (
           <PlanRefusalAlert error={error} />
         ) : error ? (
-          <TkAlert tone="danger" title={t(`${PREFIX}.failed`)}>
+          <TkAlert
+            tone="danger"
+            title={t(`${PREFIX}.failed`)}
+            actions={
+              !preview ? (
+                <TkButton
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    setError(null);
+                    entityStore.ecommerceBadReview
+                      .previewBulkFollowUp(reviewIds)
+                      .then(setPreview)
+                      .catch((err: unknown) => setError(err));
+                  }}
+                >
+                  {t("ecommerce.customerServiceWorkspace.orderRetry")}
+                </TkButton>
+              ) : undefined
+            }
+          >
             {errorText(error)}
           </TkAlert>
         ) : null}

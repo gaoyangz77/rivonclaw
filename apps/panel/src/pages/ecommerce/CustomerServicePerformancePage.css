@@ -84,6 +84,29 @@
   min-width: 0;
 }
 
+.cs-chart-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-1);
+  max-width: 320px;
+}
+
+.cs-chart-tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-3);
+}
+
+.cs-performance-table {
+  min-width: 100%;
+  width: max-content;
+}
+
+.cs-experiments-comparison-cell {
+  min-width: 180px;
+}
+
 @media (max-width: 900px) {
   .cs-performance-chart-grid {
     grid-template-columns: 1fr;

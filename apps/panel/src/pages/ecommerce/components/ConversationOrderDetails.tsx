@@ -189,7 +189,7 @@ const OrderLogisticsSectionBody = observer(function OrderLogisticsSectionBody({
   return (
     <section className="cs-order-context-section">
       <div className="cs-order-context-section-head">
-        <h4>{t("ecommerce.customerServiceWorkspace.shipping")}</h4>
+        <h3>{t("ecommerce.customerServiceWorkspace.shipping")}</h3>
         {events.length > 0 && (
           <DisclosureToggle
             expanded={timelineOpen}
@@ -485,7 +485,7 @@ const OrderAfterSalesSectionBody = observer(function OrderAfterSalesSectionBody(
   return (
     <section className="cs-order-context-section">
       <div className="cs-order-context-section-head">
-        <h4>{t("ecommerce.customerServiceWorkspace.afterSales", { count: total })}</h4>
+        <h3>{t("ecommerce.customerServiceWorkspace.afterSales", { count: total })}</h3>
         {openCount > 0 && (
           <TkBadge tone="warning">
             {t("ecommerce.customerServiceWorkspace.afterSalesOpen", { count: openCount })}

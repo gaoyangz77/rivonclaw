@@ -10,8 +10,8 @@
 }
 
 .cs-conversation-coupon-trigger.active {
-  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
-  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-bg));
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 40%, var(--tk-v1-border-default));
+  background: color-mix(in srgb, var(--tk-v1-accent) 6%, var(--tk-v1-bg-surface));
 }
 
 /* Spans from just under the trigger to the bottom of the detail pane, like the order layer. */
@@ -24,7 +24,8 @@
   z-index: 21;
   display: flex;
   flex-direction: column;
-  width: min(560px, calc(100vw - 56px));
+  width: min(560px, calc(100% - 40px));
+  max-width: calc(100% - 40px);
   pointer-events: none;
 }
 
@@ -33,17 +34,17 @@
   flex-direction: column;
   max-height: 100%;
   min-height: 0;
-  border: 1px solid var(--color-border-light);
+  border: 1px solid var(--tk-v1-border-subtle);
   border-radius: var(--tk-v1-radius-4);
-  background: var(--color-bg);
+  background: var(--tk-v1-bg-surface);
   box-shadow: var(--tk-v1-elevation-3);
   opacity: 0;
   overflow: hidden;
   pointer-events: none;
   transform: translateY(-3px);
   transition:
-    opacity var(--transition-fast),
-    transform var(--transition-fast);
+    opacity var(--tk-v1-fast),
+    transform var(--tk-v1-fast);
 }
 
 .cs-conversation-coupon.open .cs-conversation-coupon-popover {
@@ -55,14 +56,14 @@
 .cs-coupon-search {
   flex: none;
   padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
-  border-bottom: 1px solid var(--color-border-light);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
 }
 
 .cs-coupon-truncated {
   padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
-  border-bottom: 1px solid var(--color-border-light);
-  background: var(--color-bg-alt);
-  color: var(--color-text-muted);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-muted);
   font-size: var(--tk-v1-type-supporting);
 }
 
@@ -75,7 +76,7 @@
 }
 
 .cs-coupon-row + .cs-coupon-row {
-  border-top: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--tk-v1-border-subtle);
 }
 
 .cs-coupon-main {
@@ -95,13 +96,13 @@
 .cs-coupon-title strong {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-size: var(--tk-v1-type-body);
 }
 
 .cs-coupon-title code {
   flex: none;
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
   font-size: var(--tk-v1-type-micro);
 }
 
@@ -109,12 +110,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--tk-v1-space-1) var(--tk-v1-space-3);
-  color: var(--color-text-muted);
+  color: var(--tk-v1-fg-muted);
   font-size: var(--tk-v1-type-supporting);
 }
 
 .cs-coupon-discount {
-  color: var(--color-text);
+  color: var(--tk-v1-fg-default);
   font-weight: 600;
 }
 
@@ -125,6 +126,6 @@
 }
 
 .cs-coupon-reason {
-  color: var(--color-danger);
+  color: var(--tk-v1-danger);
   font-size: var(--tk-v1-type-supporting);
 }
