@@ -25,3 +25,4 @@ export * from "./Steps.js";
 export * from "./ChipSelect.js";
 export * from "./Progress.js";
 export * from "./Chart.js";
+export * from "./motion.js";

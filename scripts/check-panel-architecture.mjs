@@ -32,6 +32,7 @@
  *  23. legacy-btn-class      — Product code renders buttons with TkButton, not a `btn` class (ratchet)
  *  24. dialog-pixel-width    — Dialogs take a `size` step, not a pixel `maxWidth` (ratchet)
  *  25. modal-actions-row     — Dialog action rows are TkModalFooter, not a `modal-actions` row (ratchet)
+ *  26. motion-boundary       — Only the design system and the shell root import `motion`; `m` only
  *
  * Exit 0 = PASS
  * Exit 1 = FAIL
@@ -191,6 +192,55 @@ function resolveRelativeImport(filePath, importPath) {
   return rel.replace(/\\/g, "/");
 }
 
+// Rule 26: motion-boundary — animation is a design-system contract (README 5.7). Product code
+// composes TkTabs, TkSegmented, TkStepTransition, TkAnimatedQueue and the toast; it never writes a
+// spring or a presence animation of its own. Only these may import `motion`: the design system, the
+// shell root that installs <LazyMotion>/<MotionConfig> (App.tsx) and the workspace tab slot that
+// isolates each tab's layout group, plus tests. Everywhere:
+//   - `framer-motion` is never imported (the package is `motion`);
+//   - only `motion/react` and `motion/react-m` are used, and the full `motion.*` component is never
+//     imported: components render `m.*` under <LazyMotion strict>, which keeps the bundle lean.
+const MOTION_PACKAGE_IMPORT = /^(?:motion|framer-motion)(?:\/|$)/;
+const MOTION_ALLOWED_SPECIFIERS = new Set(["motion/react", "motion/react-m"]);
+const FULL_MOTION_COMPONENT_IMPORT =
+  /import\s*(?:type\s+)?\{([^}]*)\}\s*from\s*["']motion\/react["']/g;
+
+function isMotionBoundaryOwner(relPath) {
+  return (
+    relPath.startsWith("components/design-system/") ||
+    relPath === "App.tsx" ||
+    relPath === "components/WorkspaceTabSlot.tsx" ||
+    /\.test\.tsx?$/.test(relPath)
+  );
+}
+
+function motionBoundaryViolations(relPath, content, imports) {
+  const found = [];
+  const motionImports = imports.filter((imp) => MOTION_PACKAGE_IMPORT.test(imp));
+  if (motionImports.length === 0) return found;
+  if (!isMotionBoundaryOwner(relPath)) {
+    found.push(
+      `${relPath} imports ${motionImports.join(", ")}. Compose a design-system motion primitive (TkTabs, TkSegmented, TkStepTransition, TkAnimatedQueue, TkToast) instead.`,
+    );
+  }
+  for (const imp of motionImports) {
+    if (imp.startsWith("framer-motion")) {
+      found.push(`${relPath} imports ${imp}. The package is \`motion\`; framer-motion is never installed.`);
+    } else if (!MOTION_ALLOWED_SPECIFIERS.has(imp)) {
+      found.push(`${relPath} imports ${imp}. Use \`m\` from motion/react-m and helpers from motion/react.`);
+    }
+  }
+  for (const match of content.matchAll(FULL_MOTION_COMPONENT_IMPORT)) {
+    const names = match[1].split(",").map((name) => name.trim().split(/\s+as\s+/)[0]);
+    if (names.includes("motion")) {
+      found.push(
+        `${relPath} imports the full \`motion\` component. Render \`m\` from motion/react-m under <LazyMotion strict>.`,
+      );
+    }
+  }
+  return found;
+}
+
 function countTablesOutsideFrames(content) {
   const tokens = content.matchAll(/<\/TkTableFrame\s*>|<TkTableFrame\b[^>]*>|<table\b/g);
   let frameDepth = 0;
@@ -261,6 +311,10 @@ for (const filePath of files) {
   const relPath = relative(SRC_ROOT, filePath).replace(/\\/g, "/");
   const content = readFileSync(filePath, "utf-8");
   const imports = extractImports(content);
+
+  for (const message of motionBoundaryViolations(relPath, content, imports)) {
+    violations.push(`FAIL [motion-boundary] ${message}`);
+  }
 
   if (relPath.startsWith("pages/") && !relPath.includes(".test.") &&
       /window\.history\.(?:pushState|replaceState)|window\.location\.(?:pathname|search)/.test(content)) {

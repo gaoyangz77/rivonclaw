@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
+import { LazyMotion, MotionConfig, domMax } from "motion/react";
 import { Layout } from "./layout/Layout.js";
 import { ROUTE_MAP, isRouteAvailableOnHost, isRoutableOnHost, shownPagePath } from "./routes.js";
 import { WhatsNewModal } from "./components/modals/WhatsNewModal.js";
@@ -701,166 +702,171 @@ export const App = observer(function App() {
     void entityStore.logout();
   }
 
+  // The shell's motion root (README 5.7): `m` components load their features once, here, and
+  // `strict` rejects the full `motion.*` component anywhere below. `reducedMotion="user"` lets the
+  // operating system's reduced-motion setting turn transform and layout animation off.
   return (
-    <>
-      <Layout
-        currentPath={currentPath}
-        onNavigate={navigate}
-        workspaceTabs={tabItems}
-        activeTabId={workspace.activeTabId}
-        onActivateTab={handleActivateTab}
-        onCloseTab={closeTab}
-        onReorderTab={handleReorderTab}
-        onAuthSuccess={setAuthDestination}
-        showWorkspaceTabs={workspaceTabsEnabled}
-      >
-        {workspaceController.loadError && (
-          <div className="workspace-save-error" role="status">
-            {t("workspace.loadFailed")}
-          </div>
-        )}
-        {workspaceController.saveError && (
-          <div className="workspace-save-error" role="status">
-            {t("workspace.saveFailed")}
-          </div>
-        )}
-        {/* Keep ChatPage always mounted so its WebSocket connection and pending
-            message state survive navigation to other pages (e.g. ProvidersPage). */}
-        <div
-          className="workspace-page"
-          id={chatTab ? `workspace-panel-${chatTab.id}` : undefined}
-          role="tabpanel"
-          aria-labelledby={chatTab ? `workspace-tab-${chatTab.id}` : undefined}
-          hidden={!chatTab || currentPath !== "/"}
-          inert={!chatTab || currentPath !== "/"}
-        >
-          {chatAllowed && (
-            <PageErrorBoundary
-              resetKey={chatTab?.id ?? "chat-suspended"}
-              title={pageErrorTitle}
-              message={pageErrorMessage}
-              retryLabel={pageErrorRetryLabel}
-            >
-              <WorkspaceTabSlot
-                tabId={chatTab?.id ?? "chat-suspended"}
-                active={currentPath === "/"}
-                view={chatTab?.view ?? EMPTY_TAB_VIEW}
-                canMutateTab={Boolean(chatTab)}
-                onSetView={setTabView}
-                onSetDirty={markTabDirty}
-                component={ChatComponent}
-              />
-            </PageErrorBoundary>
-          )}
-        </div>
-        {workspace.tabs
-          .filter((tab) => tab.path !== "/")
-          .map((tab) => {
-            const route = ROUTE_MAP.get(tab.path)!;
-            const active = workspace.activeTabId === tab.id;
-            const rendered =
-              active || (visitedTabs.userId === currentUserId && visitedTabs.ids.has(tab.id));
-            const isAccountProfile = tab.path === "/account/profile";
-            return (
-              <div
-                className="workspace-page"
-                id={`workspace-panel-${tab.id}`}
-                role="tabpanel"
-                aria-labelledby={`workspace-tab-${tab.id}`}
-                hidden={!active}
-                inert={!active}
-                key={tab.id}
-              >
-                  <PageErrorBoundary
-                    resetKey={tab.id}
-                    title={pageErrorTitle}
-                    message={pageErrorMessage}
-                    retryLabel={pageErrorRetryLabel}
-                  >
-                    {rendered && (
-                      <WorkspaceTabActivity active={active}>
-                        <WorkspaceTabSlot
-                          tabId={tab.id}
-                          active={active}
-                          view={tab.view}
-                          onSetView={setTabView}
-                          onSetDirty={markTabDirty}
-                          component={route.component}
-                          onNavigate={isAccountProfile ? stableNavigate : undefined}
-                          onRequestLogout={isAccountProfile ? requestLogout : undefined}
-                        />
-                      </WorkspaceTabActivity>
-                    )}
-                  </PageErrorBoundary>
-              </div>
-            );
-          })}
-        <TkConfirmDialog
-          isOpen={pendingLegacyPath !== null}
-          onConfirm={() => {
-            const path = pendingLegacyPath;
-            setPendingLegacyPath(null);
-            if (path) {
-              workspaceController.openRoute(path);
-              trackEvent("panel.page_viewed", { page: pageNameFromRoute(path, tabViewOf(path)) });
-            }
-          }}
-          onCancel={() => setPendingLegacyPath(null)}
-          title={t("workspace.closeDirtyTitle")}
-          message={t("workspace.closeDirtyBody")}
-          confirmLabel={t("workspace.discard")}
-          cancelLabel={t("workspace.stay")}
-        />
-        <TkConfirmDialog
-          isOpen={pendingLogout}
-          onConfirm={confirmLogout}
-          onCancel={() => setPendingLogout(false)}
-          title={t("workspace.logoutDirtyTitle")}
-          message={t("workspace.logoutDirtyBody")}
-          confirmLabel={t("workspace.discardAndLogout")}
-          cancelLabel={t("workspace.stay")}
-        />
-        <TkConfirmDialog
-          isOpen={pendingCloseId !== null}
-          onConfirm={confirmCloseTab}
-          onCancel={() => setPendingCloseId(null)}
-          title={t("workspace.closeDirtyTitle")}
-          message={t("workspace.closeDirtyBody")}
-          confirmLabel={t("workspace.discard")}
-          cancelLabel={t("workspace.stay")}
-        />
-        <SessionExpiredDialog />
-        {hostSupports("desktopCloseout") && <DesktopCloseoutGate />}
-        <FirstRunActivationModal
-          isOpen={firstRunModalOpen}
-          onRequestClose={() => setFirstRunModalOpen(false)}
+    <LazyMotion features={domMax} strict>
+      <MotionConfig reducedMotion="user">
+        <Layout
+          currentPath={currentPath}
           onNavigate={navigate}
-        />
-        <OnboardingAssistantDrawer onNavigate={navigate} />
-        <WhatsNewModal
-          isOpen={showWhatsNew && !suppressOnboardingModals}
-          onClose={() => setShowWhatsNew(false)}
-          entries={changelogEntries}
-          currentVersion={currentVersion}
-        />
-        <TelemetryConsentModal
-          isOpen={showTelemetryConsent && !showWhatsNew && !suppressOnboardingModals}
-          onClose={() => setShowTelemetryConsent(false)}
-        />
-        <AnnouncementModal
-          announcement={activeAnnouncement}
-          isOpen={
-            !!activeAnnouncement &&
-            !showWhatsNew &&
-            !showTelemetryConsent &&
-            !suppressOnboardingModals
-          }
-          onClose={dismissActiveAnnouncement}
-          onBackdropClose={temporarilyHideActiveAnnouncement}
-          onAction={handleAnnouncementAction}
-        />
-      </Layout>
-      <RecordingHighlightLayer />
-    </>
+          workspaceTabs={tabItems}
+          activeTabId={workspace.activeTabId}
+          onActivateTab={handleActivateTab}
+          onCloseTab={closeTab}
+          onReorderTab={handleReorderTab}
+          onAuthSuccess={setAuthDestination}
+          showWorkspaceTabs={workspaceTabsEnabled}
+        >
+          {workspaceController.loadError && (
+            <div className="workspace-save-error" role="status">
+              {t("workspace.loadFailed")}
+            </div>
+          )}
+          {workspaceController.saveError && (
+            <div className="workspace-save-error" role="status">
+              {t("workspace.saveFailed")}
+            </div>
+          )}
+          {/* Keep ChatPage always mounted so its WebSocket connection and pending
+              message state survive navigation to other pages (e.g. ProvidersPage). */}
+          <div
+            className="workspace-page"
+            id={chatTab ? `workspace-panel-${chatTab.id}` : undefined}
+            role="tabpanel"
+            aria-labelledby={chatTab ? `workspace-tab-${chatTab.id}` : undefined}
+            hidden={!chatTab || currentPath !== "/"}
+            inert={!chatTab || currentPath !== "/"}
+          >
+            {chatAllowed && (
+              <PageErrorBoundary
+                resetKey={chatTab?.id ?? "chat-suspended"}
+                title={pageErrorTitle}
+                message={pageErrorMessage}
+                retryLabel={pageErrorRetryLabel}
+              >
+                <WorkspaceTabSlot
+                  tabId={chatTab?.id ?? "chat-suspended"}
+                  active={currentPath === "/"}
+                  view={chatTab?.view ?? EMPTY_TAB_VIEW}
+                  canMutateTab={Boolean(chatTab)}
+                  onSetView={setTabView}
+                  onSetDirty={markTabDirty}
+                  component={ChatComponent}
+                />
+              </PageErrorBoundary>
+            )}
+          </div>
+          {workspace.tabs
+            .filter((tab) => tab.path !== "/")
+            .map((tab) => {
+              const route = ROUTE_MAP.get(tab.path)!;
+              const active = workspace.activeTabId === tab.id;
+              const rendered =
+                active || (visitedTabs.userId === currentUserId && visitedTabs.ids.has(tab.id));
+              const isAccountProfile = tab.path === "/account/profile";
+              return (
+                <div
+                  className="workspace-page"
+                  id={`workspace-panel-${tab.id}`}
+                  role="tabpanel"
+                  aria-labelledby={`workspace-tab-${tab.id}`}
+                  hidden={!active}
+                  inert={!active}
+                  key={tab.id}
+                >
+                    <PageErrorBoundary
+                      resetKey={tab.id}
+                      title={pageErrorTitle}
+                      message={pageErrorMessage}
+                      retryLabel={pageErrorRetryLabel}
+                    >
+                      {rendered && (
+                        <WorkspaceTabActivity active={active}>
+                          <WorkspaceTabSlot
+                            tabId={tab.id}
+                            active={active}
+                            view={tab.view}
+                            onSetView={setTabView}
+                            onSetDirty={markTabDirty}
+                            component={route.component}
+                            onNavigate={isAccountProfile ? stableNavigate : undefined}
+                            onRequestLogout={isAccountProfile ? requestLogout : undefined}
+                          />
+                        </WorkspaceTabActivity>
+                      )}
+                    </PageErrorBoundary>
+                </div>
+              );
+            })}
+          <TkConfirmDialog
+            isOpen={pendingLegacyPath !== null}
+            onConfirm={() => {
+              const path = pendingLegacyPath;
+              setPendingLegacyPath(null);
+              if (path) {
+                workspaceController.openRoute(path);
+                trackEvent("panel.page_viewed", { page: pageNameFromRoute(path, tabViewOf(path)) });
+              }
+            }}
+            onCancel={() => setPendingLegacyPath(null)}
+            title={t("workspace.closeDirtyTitle")}
+            message={t("workspace.closeDirtyBody")}
+            confirmLabel={t("workspace.discard")}
+            cancelLabel={t("workspace.stay")}
+          />
+          <TkConfirmDialog
+            isOpen={pendingLogout}
+            onConfirm={confirmLogout}
+            onCancel={() => setPendingLogout(false)}
+            title={t("workspace.logoutDirtyTitle")}
+            message={t("workspace.logoutDirtyBody")}
+            confirmLabel={t("workspace.discardAndLogout")}
+            cancelLabel={t("workspace.stay")}
+          />
+          <TkConfirmDialog
+            isOpen={pendingCloseId !== null}
+            onConfirm={confirmCloseTab}
+            onCancel={() => setPendingCloseId(null)}
+            title={t("workspace.closeDirtyTitle")}
+            message={t("workspace.closeDirtyBody")}
+            confirmLabel={t("workspace.discard")}
+            cancelLabel={t("workspace.stay")}
+          />
+          <SessionExpiredDialog />
+          {hostSupports("desktopCloseout") && <DesktopCloseoutGate />}
+          <FirstRunActivationModal
+            isOpen={firstRunModalOpen}
+            onRequestClose={() => setFirstRunModalOpen(false)}
+            onNavigate={navigate}
+          />
+          <OnboardingAssistantDrawer onNavigate={navigate} />
+          <WhatsNewModal
+            isOpen={showWhatsNew && !suppressOnboardingModals}
+            onClose={() => setShowWhatsNew(false)}
+            entries={changelogEntries}
+            currentVersion={currentVersion}
+          />
+          <TelemetryConsentModal
+            isOpen={showTelemetryConsent && !showWhatsNew && !suppressOnboardingModals}
+            onClose={() => setShowTelemetryConsent(false)}
+          />
+          <AnnouncementModal
+            announcement={activeAnnouncement}
+            isOpen={
+              !!activeAnnouncement &&
+              !showWhatsNew &&
+              !showTelemetryConsent &&
+              !suppressOnboardingModals
+            }
+            onClose={dismissActiveAnnouncement}
+            onBackdropClose={temporarilyHideActiveAnnouncement}
+            onAction={handleAnnouncementAction}
+          />
+        </Layout>
+        <RecordingHighlightLayer />
+      </MotionConfig>
+    </LazyMotion>
   );
 });

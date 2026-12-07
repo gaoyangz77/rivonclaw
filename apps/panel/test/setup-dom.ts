@@ -1,5 +1,6 @@
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
+import { MotionGlobalConfig } from "motion/react";
 import i18n from "../src/i18n/index.js";
 import { LANGUAGE_RESOURCES } from "../src/i18n/languages.js";
 import { installHost } from "../src/host/index.js";
@@ -33,6 +34,17 @@ for (const [code, bundle] of Object.entries(LANGUAGE_RESOURCES)) {
  * globals anywhere else, so it should not rely on them here either.
  */
 afterEach(cleanup);
+
+/**
+ * Motion animations finish at once under test.
+ *
+ * The design-system motion primitives (shared tab indicators, presence transitions, the toast
+ * stack) animate in a browser. Tests click and assert synchronously - a toast closed, a step
+ * replaced - and jsdom has no layout to measure, so an exit animation that waits on frames would
+ * leave the old element in the document and make every such assertion flaky. Skipping animations
+ * makes each one jump to its end state, so the suite tests behaviour, not timing.
+ */
+MotionGlobalConfig.skipAnimations = true;
 
 /**
  * jsdom lacks APIs the Panel legitimately uses in a browser.

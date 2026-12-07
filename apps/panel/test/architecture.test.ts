@@ -402,6 +402,38 @@ describe("Panel architecture guardrails", () => {
     expect(violations, `Overlay boundary violations:\n${violations.join("\n")}`).toEqual([]);
   });
 
+  it("keeps motion inside the design system and the shell root (motion-boundary)", () => {
+    const owners = (relPath: string) =>
+      relPath.startsWith("components/design-system/") ||
+      relPath === "App.tsx" ||
+      relPath === "components/WorkspaceTabSlot.tsx" ||
+      /\.test\.tsx?$/.test(relPath);
+    const violations: string[] = [];
+    for (const filePath of allFiles) {
+      const relPath = relative(SRC_ROOT, filePath).replace(/\\/g, "/");
+      const content = readFileSync(filePath, "utf-8");
+      const motionImports = extractImports(content).filter((imp) =>
+        /^(?:motion|framer-motion)(?:\/|$)/.test(imp),
+      );
+      if (motionImports.length === 0) continue;
+      if (!owners(relPath)) violations.push(`${relPath}: imports ${motionImports.join(", ")}`);
+      for (const imp of motionImports) {
+        if (imp !== "motion/react" && imp !== "motion/react-m") {
+          violations.push(`${relPath}: ${imp}`);
+        }
+      }
+      for (const match of content.matchAll(
+        /import\s*(?:type\s+)?\{([^}]*)\}\s*from\s*["']motion\/react["']/g,
+      )) {
+        const names = match[1]!.split(",").map((name) => name.trim().split(/\s+as\s+/)[0]);
+        if (names.includes("motion")) violations.push(`${relPath}: full motion component`);
+      }
+    }
+    expect(violations, `Motion imports outside the boundary:\n${violations.join("\n")}`).toEqual(
+      [],
+    );
+  });
+
   it("routes switch interaction through TkSwitch or TkSwitchControl", () => {
     const violations = allFiles
       .filter((filePath) => filePath.endsWith(".tsx"))
