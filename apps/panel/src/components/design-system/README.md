@@ -1017,6 +1017,31 @@ a 2px bottom countdown trace that pauses while hovered or keyboard-focused, and 
 three visible toasts. `ToastProvider` stays backward-compatible with `showToast(message, type)` and
 also accepts `showToast(message, { type, description, action, durationMs })`.
 
+### 6.36 Keyboard badges, streaming motion and interactive surfaces
+
+- `TkKbd` renders compact tabular monospace keycap hints (`subtle` for quiet chrome, automatic high-contrast
+  adaptation inside primary `TkButton`s).
+- `TkNumberTicker` counts smoothly via `requestAnimationFrame` with cubic ease-out and `tabular-nums`,
+  snapping synchronously to its final value under `prefers-reduced-motion` or `MotionGlobalConfig.skipAnimations`.
+- `TkStaggerGroup` and `TkStaggerItem` provide restrained entrance rhythm (`35ms` per index, capped at `240ms`,
+  `TK_EASE_EMPHASIZED`).
+- `TkStreamingText` reveals AI-drafted text progressively with an AI Teal vertical caret (`.tk-v1-stream-caret`)
+  that disappears once complete; snaps instantly under reduced motion or skipped animations while still calling
+  `onComplete`.
+- `TkTriageStack` animates single-card approval/rejection decks (`approve` glides right, `reject` glides left,
+  `skip` shifts subtly) using `TK_SPRING_SNAPPY` (`bounce: 0`).
+- `styles/interactive-surfaces.css` owns the shared chat preview bubbles (`.tk-v1-chat-*`), triage card deck
+  surfaces (`.tk-v1-triage-*`), and keyboard-focused workbench row highlight (`.tk-v1-row-keyboard-focus`) so
+  feature stylesheets stay layout-only.
+
+### 6.37 Command palette (`TkCommandPalette`, `TkCommandTrigger`)
+
+`TkCommandPalette` renders a document-portaled command surface (`--tk-v1-z-modal-popover`) with a blurred
+backdrop, crisp `TK_SPRING_SNAPPY` entrance, case-insensitive multi-token filtering across `label`,
+`description`, `group` and `keywords`, wrapping `ArrowDown` / `ArrowUp` navigation, `Enter` activation,
+`Escape` dismissal, and a sliding `layoutId` active-row pill. `TkCommandTrigger` provides the matching
+expanded and collapsed-rail launcher button.
+
 ## 7. AI interaction patterns
 
 AI state is expressed with a signal system rather than sparkles.

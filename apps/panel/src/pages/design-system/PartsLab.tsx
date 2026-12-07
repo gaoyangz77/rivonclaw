@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Activity, Command, MessageSquare, Users } from "lucide-react";
 import {
   TK_CHART_COLOR,
   TK_CHART_SERIES,
@@ -14,9 +15,13 @@ import {
   TkCheckbox,
   TkCluster,
   TkCollapsible,
+  TkCommandPalette,
+  TkCommandTrigger,
+  type TkCommandItem,
   TkField,
   TkFormRow,
   TkFormStack,
+  TkKbd,
   TkKeyValueList,
   TkMetric,
   TkModal,
@@ -25,6 +30,7 @@ import {
   TkModalHeader,
   TkModalPanes,
   TkModalSteps,
+  TkNumberTicker,
   TkPanel,
   TkProgress,
   TkSection,
@@ -33,13 +39,18 @@ import {
   TkSignalTrace,
   type TkSignalTraceState,
   TkSkeleton,
+  TkStaggerGroup,
+  TkStaggerItem,
   TkStatGrid,
   TkStepTransition,
   TkSteps,
+  TkStreamingText,
   TkTableFrame,
   TkTabs,
   TkText,
   TkTextArea,
+  TkTriageStack,
+  type TkTriageExitDirection,
   tkChartSeriesColor,
 } from "../../components/design-system/index.js";
 
@@ -86,7 +97,31 @@ const SAMPLE_LINES: ReadonlyArray<readonly number[]> = [
   [12, 16, 14, 20, 18, 26, 30],
 ];
 
-/** Specimens of the parts added in README 6.25 to 6.30, and of the parts they extended. */
+const LAB_TRIAGE_CARDS = [
+  {
+    id: "creator-1",
+    name: "Maya Lin",
+    handle: "@mayaglowdaily",
+    gmv: "$18,400",
+    fulfillment: "96%",
+    avgViews: "42.5k",
+    reason: "High skincare conversion with 96% sample-to-video completion in the past 30 days.",
+  },
+  {
+    id: "creator-2",
+    name: "Chloe Park",
+    handle: "@chloeskincare",
+    gmv: "$11,900",
+    fulfillment: "91%",
+    avgViews: "28.1k",
+    reason: "Consistent routine tutorials matching your serum price tier.",
+  },
+] as const;
+
+const LAB_STREAM_SAMPLE =
+  "Hi Sarah! Your Vitamin C Serum is in stock in our US warehouse and ships within 24 hours (typically arrives in 2–4 business days).";
+
+/** Specimens of the parts added in README 6.25 to 6.37, and of the parts they extended. */
 export function PartsLab() {
   const [step, setStep] = useState<(typeof STEPS)[number]["id"]>("rules");
   const [days, setDays] = useState<string[]>(["mon", "wed", "gone"]);
@@ -107,6 +142,53 @@ export function PartsLab() {
     { id: "q2", label: "Unread buyer inquiries (12)" },
     { id: "q3", label: "Pending sample requests (37)" },
   ]);
+  const [tickerValue, setTickerValue] = useState(1248);
+  const [streamRun, setStreamRun] = useState(0);
+  const [chatAdopted, setChatAdopted] = useState(false);
+  const [triageIndex, setTriageIndex] = useState(0);
+  const [triageExit, setTriageExit] = useState<TkTriageExitDirection>("approve");
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [lastCommandLabel, setLastCommandLabel] = useState("None yet");
+
+  const currentTriageCard = LAB_TRIAGE_CARDS[triageIndex] ?? null;
+  const paletteItems: readonly TkCommandItem[] = [
+    {
+      id: "lab-triage",
+      group: "Workbenches",
+      label: "Open Affiliate Focus Triage",
+      description: "Review pending sample requests one creator at a time",
+      keywords: ["sample", "affiliate", "creator", "triage"],
+      shortcut: "A / R",
+      badge: "Focus",
+      icon: <Users size={15} strokeWidth={1.75} />,
+      onSelect: () => setLastCommandLabel("Open Affiliate Focus Triage"),
+    },
+    {
+      id: "lab-cs",
+      group: "Workbenches",
+      label: "Customer Service Inbox",
+      description: "Inspect buyer threads and AI reply drafts",
+      keywords: ["cs", "inbox", "buyer", "reply"],
+      shortcut: "Tab",
+      icon: <MessageSquare size={15} strokeWidth={1.75} />,
+      onSelect: () => setLastCommandLabel("Customer Service Inbox"),
+    },
+    {
+      id: "lab-onboarding",
+      group: "Quick Actions",
+      label: "Replay Store Diagnostic",
+      description: "Re-run read-only 5-step diagnostic preview",
+      keywords: ["diagnostic", "onboarding", "preview"],
+      badge: "AI",
+      icon: <Activity size={15} strokeWidth={1.75} />,
+      onSelect: () => setLastCommandLabel("Replay Store Diagnostic"),
+    },
+  ];
+
+  function handleLabTriage(direction: TkTriageExitDirection) {
+    setTriageExit(direction);
+    setTriageIndex((prev) => prev + 1);
+  }
 
   return (
     <section id="parts" className="tk-design-lab-block">
@@ -320,8 +402,11 @@ export function PartsLab() {
                     </tr>
                   </thead>
                   <tbody>
-                    {ROWS.map(([shop, orders]) => (
-                      <tr key={shop}>
+                    {ROWS.map(([shop, orders], rowIndex) => (
+                      <tr
+                        key={shop}
+                        className={rowIndex === 0 ? "tk-v1-row-keyboard-focus" : undefined}
+                      >
                         <td>{shop}</td>
                         <td className="tk-v1-table-cell-numeric">{orders}</td>
                       </tr>
@@ -586,7 +671,193 @@ export function PartsLab() {
             </TkAnimatedQueue>
           </TkFormStack>
         </TkSection>
+
+        <TkSection
+          title="Keyboard hints, number ticker and streaming chat preview"
+          description="Tabular counters, keyboard shortcut badges, staggered items and read-only bilingual chat preview bubbles (README 6.36)."
+          variant="raised"
+        >
+          <TkFormStack>
+            <TkCluster>
+              <TkKbd>⌘K</TkKbd>
+              <TkKbd subtle>Esc</TkKbd>
+              <TkButton size="sm" variant="primary" onClick={() => setTickerValue((v) => v + 125)}>
+                Increment ticker <TkKbd>⌘↵</TkKbd>
+              </TkButton>
+              <TkText tone="default">
+                <strong>
+                  GMV:{" "}
+                  <TkNumberTicker
+                    value={tickerValue}
+                    format={(v) => `$${Math.round(v).toLocaleString()}`}
+                  />
+                </strong>
+              </TkText>
+            </TkCluster>
+
+            <TkStaggerGroup>
+              <TkCluster>
+                <TkStaggerItem index={0}>
+                  <TkBadge tone="info">Stagger item 1</TkBadge>
+                </TkStaggerItem>
+                <TkStaggerItem index={1}>
+                  <TkBadge tone="accent">Stagger item 2</TkBadge>
+                </TkStaggerItem>
+                <TkStaggerItem index={2}>
+                  <TkBadge tone="success">Stagger item 3</TkBadge>
+                </TkStaggerItem>
+              </TkCluster>
+            </TkStaggerGroup>
+
+            <div className="tk-v1-chat-preview">
+              <div className="tk-v1-chat-bubble tk-v1-chat-bubble-buyer">
+                <div className="tk-v1-chat-meta">
+                  <span>Buyer · Sarah M.</span>
+                  <span>2m ago</span>
+                </div>
+                <div>Is the Vitamin C Serum shipping from the US warehouse?</div>
+                <div className="tk-v1-chat-translation">译文：维C精华是从美国仓发货吗？</div>
+              </div>
+              <div
+                className={`tk-v1-chat-bubble ${chatAdopted ? "tk-v1-chat-bubble-sent" : "tk-v1-chat-bubble-ai"}`}
+              >
+                <div className="tk-v1-chat-meta">
+                  <span>{chatAdopted ? "Sandbox reply confirmed" : "AI suggested reply"}</span>
+                  <TkBadge tone={chatAdopted ? "success" : "accent"}>
+                    {chatAdopted ? "Adopted" : "Read-only draft"}
+                  </TkBadge>
+                </div>
+                <div>
+                  <TkStreamingText key={streamRun} text={LAB_STREAM_SAMPLE} />
+                </div>
+                <div className="tk-v1-chat-translation">
+                  译文：您好 Sarah！维C精华美国本地仓现货，24 小时内发出（预计 2–4 个工作日送达）。
+                </div>
+              </div>
+            </div>
+
+            <TkCluster>
+              <TkButton size="sm" variant="secondary" onClick={() => setStreamRun((v) => v + 1)}>
+                Replay stream
+              </TkButton>
+              <TkButton
+                size="sm"
+                variant={chatAdopted ? "secondary" : "primary"}
+                onClick={() => setChatAdopted((v) => !v)}
+              >
+                {chatAdopted ? "Reset draft state" : "Simulate adopt reply"}
+              </TkButton>
+            </TkCluster>
+          </TkFormStack>
+        </TkSection>
+
+        <TkSection
+          title="Single-card triage stack and command palette"
+          description="Spring-driven sample triage deck (`TkTriageStack`) and portal command palette (`TkCommandPalette`, README 6.36–6.37)."
+          variant="raised"
+        >
+          <TkFormStack>
+            <div className="tk-v1-triage-progress">
+              <span>
+                Reviewed <TkNumberTicker value={Math.min(triageIndex, LAB_TRIAGE_CARDS.length)} /> /{" "}
+                {LAB_TRIAGE_CARDS.length} creators
+              </span>
+              <TkBadge tone="accent">Focus triage</TkBadge>
+            </div>
+
+            {currentTriageCard ? (
+              <TkTriageStack itemKey={currentTriageCard.id} exitDirection={triageExit}>
+                <div className="tk-v1-triage-card">
+                  <div className="tk-v1-triage-card-head">
+                    <div>
+                      <strong>{currentTriageCard.name}</strong>{" "}
+                      <TkText tone="muted">{currentTriageCard.handle}</TkText>
+                    </div>
+                    <TkBadge tone="success">AI recommended</TkBadge>
+                  </div>
+                  <div className="tk-v1-triage-metrics">
+                    <div className="tk-v1-triage-metric">
+                      <span>30d GMV</span>
+                      <strong>{currentTriageCard.gmv}</strong>
+                    </div>
+                    <div className="tk-v1-triage-metric">
+                      <span>Fulfillment</span>
+                      <strong>{currentTriageCard.fulfillment}</strong>
+                    </div>
+                    <div className="tk-v1-triage-metric">
+                      <span>Avg views</span>
+                      <strong>{currentTriageCard.avgViews}</strong>
+                    </div>
+                  </div>
+                  <div className="tk-v1-triage-reason">{currentTriageCard.reason}</div>
+                  <div className="tk-v1-triage-actions">
+                    <TkButton size="sm" variant="primary" onClick={() => handleLabTriage("approve")}>
+                      Approve <TkKbd>A</TkKbd>
+                    </TkButton>
+                    <TkButton size="sm" variant="secondary" onClick={() => handleLabTriage("reject")}>
+                      Decline <TkKbd subtle>R</TkKbd>
+                    </TkButton>
+                    <TkButton size="sm" variant="ghost" onClick={() => handleLabTriage("skip")}>
+                      Skip <TkKbd subtle>S</TkKbd>
+                    </TkButton>
+                  </div>
+                </div>
+              </TkTriageStack>
+            ) : (
+              <div className="tk-v1-triage-complete">
+                <TkSignalTrace state="complete" label="All sample cards triaged" />
+                <TkCluster>
+                  <TkButton size="sm" variant="secondary" onClick={() => setTriageIndex(0)}>
+                    Reset triage deck
+                  </TkButton>
+                </TkCluster>
+              </div>
+            )}
+
+            <div className="tk-v1-triage-shortcut-bar">
+              <span>
+                <TkKbd>A</TkKbd> Approve
+              </span>
+              <span>
+                <TkKbd>R</TkKbd> Decline
+              </span>
+              <span>
+                <TkKbd>S</TkKbd> Skip
+              </span>
+            </div>
+
+            <TkCluster>
+              <TkCommandTrigger
+                label="Quick commands"
+                shortcut="⌘K"
+                onClick={() => setPaletteOpen(true)}
+              />
+              <TkCommandTrigger
+                label="Quick commands"
+                shortcut="⌘K"
+                collapsed
+                icon={<Command size={15} strokeWidth={1.75} />}
+                onClick={() => setPaletteOpen(true)}
+              />
+              <TkText tone="muted">Last command: {lastCommandLabel}</TkText>
+            </TkCluster>
+          </TkFormStack>
+        </TkSection>
       </div>
+
+      <TkCommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        items={paletteItems}
+        placeholder="Search workbenches and actions..."
+        emptyText="No matching commands."
+        searchLabel="Design lab command palette"
+        footerHints={[
+          { keyLabel: "↑↓", label: "Navigate" },
+          { keyLabel: "↵", label: "Select" },
+          { keyLabel: "Esc", label: "Close" },
+        ]}
+      />
 
       <TkModal
         isOpen={stepsOpen}

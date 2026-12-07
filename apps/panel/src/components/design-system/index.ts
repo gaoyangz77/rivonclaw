@@ -31,3 +31,4 @@ export * from "./Skeleton.js";
 export * from "./SignalTrace.js";
 export * from "./MotionPrimitives.js";
 export * from "./ToastViewport.js";
+export * from "./CommandPalette.js";

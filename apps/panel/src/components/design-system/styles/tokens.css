@@ -155,16 +155,16 @@
   --tk-v1-duration-fast: 120ms;
   --tk-v1-duration-base: 180ms;
   --tk-v1-duration-slow: 240ms;
-  /* A workspace tab fading in when it becomes active: just under `base`, opacity only. */
-  --tk-v1-duration-route: 140ms;
+  /* A workspace tab entering when it becomes active: crisp opacity + micro lift. */
+  --tk-v1-duration-route: 180ms;
   /* How long a completed AI step keeps its success colour before it calms down (README 7). */
   --tk-v1-duration-settle: 900ms;
   /* The one-time AI Teal to success sweep when onboarding finishes. */
   --tk-v1-duration-graduate: 600ms;
   /* One skeleton sweep: slow and even, so a loading surface never flickers. */
   --tk-v1-duration-shimmer: 1400ms;
-  /* Pressing a control or an interactive card: a step too small to move its neighbours. */
-  --tk-v1-press-scale: 0.985;
+  /* Pressing a control or an interactive card: crisp tactile depression without shifting neighbours. */
+  --tk-v1-press-scale: 0.97;
   --tk-v1-fast: var(--tk-v1-duration-fast) var(--tk-v1-ease-standard);
   --tk-v1-base: var(--tk-v1-duration-base) var(--tk-v1-ease-standard);
   --tk-v1-slow: var(--tk-v1-duration-slow) var(--tk-v1-ease-standard);

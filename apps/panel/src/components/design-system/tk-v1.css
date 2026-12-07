@@ -36,3 +36,5 @@
 @import "./styles/skeleton.css";
 @import "./styles/signal-trace.css";
 @import "./styles/toast.css";
+@import "./styles/interactive-surfaces.css";
+@import "./styles/command-palette.css";

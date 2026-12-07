@@ -1351,3 +1351,17 @@ export function TkLoadingState({
     </div>
   );
 }
+
+export interface TkKbdProps extends HTMLAttributes<HTMLElement> {
+  subtle?: boolean;
+  children: ReactNode;
+}
+
+/** Crisp keyboard shortcut badge for toolbar, triage and command surfaces. */
+export function TkKbd({ subtle = false, className, children, ...props }: TkKbdProps) {
+  return (
+    <kbd className={cx("tk-v1-kbd", subtle && "tk-v1-kbd-subtle", className)} {...props}>
+      {children}
+    </kbd>
+  );
+}

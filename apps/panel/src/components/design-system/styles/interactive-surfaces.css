@@ -1,0 +1,270 @@
+/* CSS ownership: Design System interactive operational surfaces — chat preview, streaming caret,
+ * single-card triage deck, and keyboard-focused workbench rows (README 6.36). */
+
+.tk-v1-number-ticker {
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-stagger-group {
+  min-width: 0;
+}
+
+/* Streaming text caret ------------------------------------------------------ */
+.tk-v1-stream-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-inline-start: 2px;
+  border-radius: var(--tk-v1-radius-1);
+  background: var(--tk-v1-ai-teal);
+  vertical-align: -0.14em;
+  animation: tk-v1-caret-blink 900ms steps(2, start) infinite;
+}
+
+@keyframes tk-v1-caret-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+
+  50.01%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+/* Chat preview bubbles ------------------------------------------------------ */
+.tk-v1-chat-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+  padding: var(--tk-v1-space-4);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-subtle);
+  font-family: var(--tk-v1-font-sans);
+}
+
+.tk-v1-chat-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: min(90%, 580px);
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-body);
+  line-height: var(--tk-v1-line-body);
+  overflow-wrap: anywhere;
+  transition:
+    background-color var(--tk-v1-base),
+    border-color var(--tk-v1-base),
+    box-shadow var(--tk-v1-base);
+}
+
+.tk-v1-chat-bubble-buyer {
+  align-self: flex-start;
+  border-top-left-radius: var(--tk-v1-radius-2);
+  border-color: var(--tk-v1-border-default);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-chat-bubble-ai {
+  align-self: flex-end;
+  border-top-right-radius: var(--tk-v1-radius-2);
+  border-color: color-mix(in srgb, var(--tk-v1-ai-teal) 28%, var(--tk-v1-border-subtle));
+  background: var(--tk-v1-ai-teal-soft);
+  box-shadow: inset 2px 0 0 var(--tk-v1-ai-teal);
+}
+
+.tk-v1-chat-bubble-sent {
+  align-self: flex-end;
+  border-top-right-radius: var(--tk-v1-radius-2);
+  border-color: color-mix(in srgb, var(--tk-v1-success) 32%, var(--tk-v1-border-subtle));
+  background: var(--tk-v1-success-soft);
+  box-shadow: inset 2px 0 0 var(--tk-v1-success);
+}
+
+.tk-v1-chat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 500;
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-chat-translation {
+  padding-top: 6px;
+  border-top: 1px dashed var(--tk-v1-border-default);
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+/* Single-card triage deck --------------------------------------------------- */
+.tk-v1-triage-deck {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  font-family: var(--tk-v1-font-sans);
+}
+
+.tk-v1-triage-slot {
+  min-width: 0;
+}
+
+.tk-v1-triage-card {
+  display: grid;
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+  padding: var(--tk-v1-space-4);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-5);
+  background: var(--tk-v1-bg-surface);
+  box-shadow: var(--tk-v1-elevation-surface);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-triage-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+}
+
+.tk-v1-triage-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+}
+
+.tk-v1-triage-metric {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-triage-metric > span {
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-triage-metric > strong {
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-section-title);
+  font-weight: 600;
+  line-height: var(--tk-v1-line-section-title);
+}
+
+.tk-v1-triage-reason {
+  display: grid;
+  gap: var(--tk-v1-space-1);
+  padding: 10px var(--tk-v1-space-3);
+  border: 1px solid color-mix(in srgb, var(--tk-v1-ai-teal) 24%, var(--tk-v1-border-subtle));
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-ai-teal-soft);
+  box-shadow: inset 2px 0 0 var(--tk-v1-ai-teal);
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-triage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+}
+
+.tk-v1-triage-shortcut-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-4);
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-triage-shortcut-bar > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tk-v1-triage-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-4);
+  padding: 10px var(--tk-v1-space-3);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-triage-complete {
+  display: grid;
+  gap: var(--tk-v1-space-3);
+  padding: var(--tk-v1-space-5);
+  border: 1px solid color-mix(in srgb, var(--tk-v1-success) 30%, var(--tk-v1-border-default));
+  border-radius: var(--tk-v1-radius-5);
+  background: var(--tk-v1-success-soft);
+  color: var(--tk-v1-fg-default);
+}
+
+/* Keyboard-focused workbench row -------------------------------------------- */
+.tk-v1-row-keyboard-focus {
+  background: var(--tk-v1-accent-soft);
+  box-shadow: inset 2px 0 0 var(--tk-v1-accent);
+}
+
+.tk-v1-table-frame tbody tr.tk-v1-row-keyboard-focus {
+  box-shadow: none;
+}
+
+.tk-v1-table-frame tbody tr.tk-v1-row-keyboard-focus td {
+  background: var(--tk-v1-accent-soft);
+}
+
+.tk-v1-table-frame tbody tr.tk-v1-row-keyboard-focus td:first-child {
+  box-shadow: inset 2px 0 0 var(--tk-v1-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-v1-stream-caret {
+    animation: none;
+    opacity: 0.85;
+  }
+
+  .tk-v1-chat-bubble {
+    transition: none;
+  }
+}

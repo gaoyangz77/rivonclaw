@@ -1,5 +1,5 @@
-import type { HTMLAttributes, ReactNode } from "react";
-import { AnimatePresence, MotionGlobalConfig } from "motion/react";
+import { useEffect, useMemo, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
+import { AnimatePresence, MotionGlobalConfig, type HTMLMotionProps, type Variants } from "motion/react";
 import * as m from "motion/react-m";
 import {
   TK_DURATION,
@@ -11,6 +11,14 @@ import "./tk-v1.css";
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 }
 
 const STEP_ENTER_TRANSITION = {
@@ -111,6 +119,7 @@ export interface TkAnimatedQueueItemProps {
 }
 
 const STAGGER_STEP_S = 0.035;
+const MAX_STAGGER_DELAY_S = 0.24;
 const MAX_STAGGER_INDEX = 6;
 
 /**
@@ -146,5 +155,298 @@ export function TkAnimatedQueueItem({
     >
       {children}
     </Component>
+  );
+}
+
+function defaultTickerFormat(target: number, current: number): string {
+  if (!Number.isFinite(current)) return String(target);
+  if (Number.isInteger(target)) {
+    return Math.round(current).toLocaleString();
+  }
+  const decimals = String(target).split(".")[1]?.length ?? 1;
+  return Number(current.toFixed(decimals)).toLocaleString(undefined, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+}
+
+export interface TkNumberTickerProps {
+  value: number;
+  format?: (value: number) => string;
+  durationMs?: number;
+  className?: string;
+}
+
+/**
+ * Tabular numeric counter that eases smoothly via requestAnimationFrame with cubic ease-out.
+ * Renders the final formatted value synchronously under reduced motion or skipped animations.
+ */
+export function TkNumberTicker({
+  value,
+  format,
+  durationMs = 420,
+  className,
+}: TkNumberTickerProps) {
+  const instant =
+    MotionGlobalConfig.skipAnimations ||
+    prefersReducedMotion() ||
+    durationMs <= 0 ||
+    !Number.isFinite(value);
+
+  const [displayValue, setDisplayValue] = useState<number>(() => (instant ? value : 0));
+  const currentRef = useRef<number>(instant ? value : 0);
+
+  useEffect(() => {
+    if (instant) {
+      currentRef.current = value;
+      setDisplayValue(value);
+      return;
+    }
+
+    const from = currentRef.current;
+    const delta = value - from;
+    if (delta === 0) {
+      setDisplayValue(value);
+      return;
+    }
+
+    let frameId = 0;
+    let startTime: number | null = null;
+
+    const tick = (timestamp: number) => {
+      if (startTime === null) startTime = timestamp;
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(1, elapsed / durationMs);
+      const eased = 1 - (1 - progress) ** 3;
+      const nextValue = progress >= 1 ? value : from + delta * eased;
+      currentRef.current = nextValue;
+      setDisplayValue(nextValue);
+
+      if (progress < 1) {
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+
+    frameId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frameId);
+    };
+  }, [value, durationMs, instant]);
+
+  const shownValue = instant ? value : displayValue;
+  const text = format ? format(shownValue) : defaultTickerFormat(value, shownValue);
+
+  return <span className={cx("tk-v1-number-ticker", className)}>{text}</span>;
+}
+
+export interface TkStaggerGroupProps extends HTMLAttributes<HTMLDivElement> {
+  children: ReactNode;
+}
+
+/** Semantic wrapper for staggered entrance items (`TkStaggerItem`). */
+export function TkStaggerGroup({ className, children, ...props }: TkStaggerGroupProps) {
+  return (
+    <div className={cx("tk-v1-stagger-group", className)} {...props}>
+      {children}
+    </div>
+  );
+}
+
+export interface TkStaggerItemProps extends HTMLAttributes<HTMLDivElement> {
+  index?: number;
+  children: ReactNode;
+}
+
+/**
+ * Restrained entrance item (opacity 0 -> 1, y 8 -> 0, 35ms per index capped at 240ms).
+ * Renders a plain synchronous div when animations are globally skipped.
+ */
+export function TkStaggerItem({ index = 0, className, children, ...props }: TkStaggerItemProps) {
+  if (MotionGlobalConfig.skipAnimations) {
+    return (
+      <div className={className} {...props}>
+        {children}
+      </div>
+    );
+  }
+
+  const delay = Math.min(Math.max(0, index) * STAGGER_STEP_S, MAX_STAGGER_DELAY_S);
+
+  return (
+    <m.div
+      {...(props as HTMLMotionProps<"div">)}
+      className={className}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{
+        opacity: 1,
+        y: 0,
+        transition: { duration: TK_DURATION.base, ease: TK_EASE_EMPHASIZED, delay },
+      }}
+    >
+      {children}
+    </m.div>
+  );
+}
+
+export interface TkStreamingTextProps {
+  text: string;
+  active?: boolean;
+  chunkSize?: number;
+  intervalMs?: number;
+  onComplete?: () => void;
+  className?: string;
+}
+
+/**
+ * Progressive AI text reveal with an AI Teal vertical caret that disappears when complete.
+ * Renders the full text immediately when animations are skipped or reduced motion is active.
+ */
+export function TkStreamingText({
+  text,
+  active = true,
+  chunkSize = 3,
+  intervalMs = 16,
+  onComplete,
+  className,
+}: TkStreamingTextProps) {
+  const chars = useMemo(() => Array.from(text), [text]);
+  const instant = !active || MotionGlobalConfig.skipAnimations || prefersReducedMotion();
+  const [revealedCount, setRevealedCount] = useState<number>(() => (instant ? chars.length : 0));
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+
+  useEffect(() => {
+    if (!active) {
+      setRevealedCount(chars.length);
+      return;
+    }
+
+    if (instant) {
+      setRevealedCount(chars.length);
+      onCompleteRef.current?.();
+      return;
+    }
+
+    if (chars.length === 0) {
+      setRevealedCount(0);
+      onCompleteRef.current?.();
+      return;
+    }
+
+    const step = Math.max(1, Math.floor(chunkSize));
+    const delay = Math.max(8, intervalMs);
+    let current = 0;
+    setRevealedCount(0);
+
+    const timer = window.setInterval(() => {
+      current = Math.min(chars.length, current + step);
+      setRevealedCount(current);
+      if (current >= chars.length) {
+        window.clearInterval(timer);
+        onCompleteRef.current?.();
+      }
+    }, delay);
+
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [chars, active, instant, chunkSize, intervalMs]);
+
+  const isStreaming = active && !instant && revealedCount < chars.length;
+  const visibleText = instant || revealedCount >= chars.length ? text : chars.slice(0, revealedCount).join("");
+
+  return (
+    <span className={className}>
+      {visibleText}
+      {isStreaming ? <span className="tk-v1-stream-caret" aria-hidden="true" /> : null}
+    </span>
+  );
+}
+
+export type TkTriageExitDirection = "approve" | "reject" | "skip";
+
+export interface TkTriageStackProps {
+  itemKey: string | number;
+  exitDirection?: TkTriageExitDirection;
+  className?: string;
+  children: ReactNode;
+}
+
+const TRIAGE_CARD_VARIANTS: Variants = {
+  enter: {
+    opacity: 0,
+    y: 10,
+    scale: 0.975,
+  },
+  center: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    rotate: 0,
+    x: 0,
+    transition: TK_SPRING_SNAPPY,
+  },
+  exit: (direction: TkTriageExitDirection = "skip") => {
+    if (direction === "approve") {
+      return {
+        x: 42,
+        rotate: 1.5,
+        opacity: 0,
+        transition: { duration: TK_DURATION.base, ease: TK_EASE_STANDARD },
+      };
+    }
+    if (direction === "reject") {
+      return {
+        x: -42,
+        rotate: -1.5,
+        opacity: 0,
+        transition: { duration: TK_DURATION.base, ease: TK_EASE_STANDARD },
+      };
+    }
+    return {
+      x: -18,
+      opacity: 0,
+      transition: { duration: TK_DURATION.fast, ease: TK_EASE_STANDARD },
+    };
+  },
+};
+
+/**
+ * Single-card animated triage deck (`approve` glides right, `reject` glides left, `skip` shifts
+ * subtly). Uses critically damped `TK_SPRING_SNAPPY` and renders synchronously in test runs.
+ */
+export function TkTriageStack({
+  itemKey,
+  exitDirection = "skip",
+  className,
+  children,
+}: TkTriageStackProps) {
+  if (MotionGlobalConfig.skipAnimations) {
+    return (
+      <div className={cx("tk-v1-triage-deck", className)}>
+        <div className="tk-v1-triage-slot" data-exit-direction={exitDirection}>
+          {children}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={cx("tk-v1-triage-deck", className)}>
+      <AnimatePresence mode="popLayout" initial={false} custom={exitDirection}>
+        <m.div
+          key={itemKey}
+          className="tk-v1-triage-slot"
+          custom={exitDirection}
+          variants={TRIAGE_CARD_VARIANTS}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          data-exit-direction={exitDirection}
+        >
+          {children}
+        </m.div>
+      </AnimatePresence>
+    </div>
   );
 }
