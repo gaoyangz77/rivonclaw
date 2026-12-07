@@ -23,6 +23,22 @@
     var(--tk-v1-shell-content-bottom);
 }
 
+/* Top-level workspace entrance: crisp opacity + subtle 5px lift with emphasized deceleration. */
+.main-content > main > .workspace-page:not([hidden]) {
+  animation: tk-v1-route-in var(--tk-v1-duration-route) var(--tk-v1-ease-emphasized);
+}
+
+@keyframes tk-v1-route-in {
+  from {
+    opacity: 0.55;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .tk-v1-tooltip {
   position: fixed;
   z-index: var(--tk-v1-z-popover);
@@ -261,15 +277,17 @@
 
 .tk-v1-panel-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--tk-v1-space-4);
+  gap: var(--tk-v1-space-3) var(--tk-v1-space-4);
   padding: var(--tk-v1-panel-header-block) var(--tk-v1-panel-header-inline);
   border-bottom: 1px solid var(--tk-v1-border-subtle);
   background: var(--tk-v1-bg-surface);
 }
 
 .tk-v1-panel-header-copy {
+  flex: 1 1 200px;
   min-width: 0;
 }
 
@@ -303,9 +321,11 @@
 
 .tk-v1-panel-actions {
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--tk-v1-space-2);
+  max-width: 100%;
 }
 
 .tk-v1-panel-body {
@@ -432,7 +452,9 @@
   position: relative;
   width: 100%;
   min-width: 0;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: auto;
+  overscroll-behavior-x: contain;
   border: 1px solid var(--tk-v1-border-default);
   border-radius: var(--tk-v1-radius-4);
   background: var(--tk-v1-bg-surface);
@@ -451,8 +473,15 @@
   width: 100%;
   height: 2px;
   margin-bottom: -2px;
-  background: linear-gradient(90deg, transparent, var(--tk-v1-accent), transparent) no-repeat;
-  background-size: 40% 100%;
+  background: linear-gradient(
+      90deg,
+      transparent,
+      var(--tk-v1-accent) 32%,
+      var(--tk-v1-signal) 68%,
+      transparent
+    )
+    no-repeat;
+  background-size: 42% 100%;
   animation: tk-v1-table-busy 1.2s linear infinite;
 }
 
@@ -503,6 +532,7 @@
   letter-spacing: 0;
   line-height: var(--tk-v1-line-supporting);
   text-transform: none;
+  white-space: nowrap;
 }
 
 .tk-v1-table-frame td {
@@ -519,6 +549,11 @@
   border-bottom: 0;
 }
 
+.tk-v1-table-frame tbody tr,
+.tk-v1-table-frame .tk-v1-table-row-action td {
+  transition: background-color var(--tk-v1-duration-row) var(--tk-v1-ease-standard);
+}
+
 .tk-v1-table-frame tbody tr:hover {
   background: var(--tk-v1-selected-row);
 }
@@ -533,8 +568,9 @@
   background: var(--tk-v1-selected-row);
 }
 
-.tk-v1-table-frame .tk-v1-table-row-action:focus-visible td:first-child {
-  box-shadow: inset 2px 0 0 var(--tk-v1-accent);
+.tk-v1-table-frame .tk-v1-table-row-action:focus-visible {
+  outline: 2px solid var(--tk-v1-accent);
+  outline-offset: -2px;
 }
 
 .tk-v1-table-frame .tk-v1-table-row-action:active td {
@@ -582,6 +618,7 @@
 
 .tk-v1-table-frame :is(th, td).tk-v1-table-cell-numeric {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   text-align: end;
 }
 
@@ -595,4 +632,8 @@
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.tk-v1-step-transition {
+  min-width: 0;
 }

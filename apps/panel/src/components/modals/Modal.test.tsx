@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act } from "react";
+import { MotionGlobalConfig } from "motion/react";
 import { Modal } from "./Modal.js";
 
 afterEach(cleanup);
@@ -171,5 +173,49 @@ describe("Modal", () => {
     const dialog = screen.getByRole("dialog", { name: "Scaled width" });
     expect(dialog.classList.contains("tk-v1-modal-size-lg")).toBe(true);
     expect(dialog.style.maxWidth).toBe("");
+  });
+
+  it("plays its exit with its last content when animations run, then unmounts", () => {
+    vi.useFakeTimers();
+    MotionGlobalConfig.skipAnimations = false;
+    try {
+      function Record() {
+        const [record, setRecord] = useState<string | null>("Order 42");
+        return (
+          <Modal isOpen={record !== null} onClose={() => setRecord(null)} title="Record">
+            <p>{record ?? "empty"}</p>
+          </Modal>
+        );
+      }
+      render(<Record />);
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+      const backdrop = document.body.querySelector(".modal-backdrop");
+      expect(backdrop?.getAttribute("data-state")).toBe("closed");
+      expect(backdrop?.textContent).toContain("Order 42");
+      expect(screen.queryByRole("dialog")).toBeNull();
+
+      act(() => {
+        vi.advanceTimersByTime(140);
+      });
+      expect(document.body.querySelector(".modal-backdrop")).toBeNull();
+    } finally {
+      MotionGlobalConfig.skipAnimations = true;
+      vi.useRealTimers();
+    }
+  });
+
+  it("unmounts in the same render when animations are skipped", () => {
+    function Toggle() {
+      const [open, setOpen] = useState(true);
+      return (
+        <Modal isOpen={open} onClose={() => setOpen(false)} title="Instant">
+          <p>Body</p>
+        </Modal>
+      );
+    }
+    render(<Toggle />);
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(document.body.querySelector(".modal-backdrop")).toBeNull();
   });
 });

@@ -2,18 +2,67 @@ import type { SupportedLanguageCode } from "./languages.js";
 
 const en = {
   onboardingModules: {
-    chatDiagnosisTitle: "1-Click Store Diagnosis for {{shopName}}",
-    chatDiagSectionSubtitle: "Click any card to run an instant store diagnosis",
-    chatDiagPendingBadge: "1-Click Store Checkup",
-    chatDiagCheckupLabel: "Full Store Checkup",
+    chatDiagnosisTitle: "Try Asking AI in Chat · {{shopName}}",
+    chatDiagSectionSubtitle:
+      "Try all 3 question types below (reports, ads, app Q&A) to see what AI can do",
+    chatDiagSectionProgressSubtitle:
+      "Tried {{done}}/{{total}} capabilities — try {{remaining}} more type(s) to finish onboarding",
+    chatDiagSectionFinishingSubtitle:
+      "All {{total}} capabilities tried — onboarding finishes once this reply completes",
+    chatDiagPendingBadge: "Try {{done}}/{{total}}",
+    chatDiagCardTriedBadge: "Tried ✓",
+    chatDiagGuidedFocusRemaining: "Try {{remaining}} more question type(s) below",
+    chatDiagCheckupLabel: "Pull Store Performance Report",
     chatDiagCheckupPrompt:
-      "Run a full store checkup for {{shopName}}: summarize unread buyer inquiries, pending creator sample reviews, urgent after-sale risks, and the top 3 priorities I should handle today.",
-    chatDiagAffiliateLabel: "Hero Product & 7-Day Seeding Plan",
-    chatDiagAffiliatePrompt:
-      "Analyze {{shopName}} to pick our top affiliate hero product and build a 7-day creator sample seeding plan with target creator profiles and commission advice.",
-    chatDiagCsPlaybookLabel: "Buyer FAQ & Bad-Review CS Playbook",
+      "Pull the 7-day operations report for {{shopName}} (orders, affiliate sales, after-sale & refund rate) and highlight today's top 3 priorities.",
+    chatDiagAdsLabel: "Analyze GMV Max Ads",
+    chatDiagAdsPrompt:
+      "Analyze recent GMV Max ad spend, ROI, and top converting products for {{shopName}}, and point out campaigns worth scaling or tuning.",
+    chatDiagCsPlaybookLabel: "Ask How TK Copilot Works",
     chatDiagCsPlaybookPrompt:
-      "Review frequent buyer questions and recent bad-review root causes in {{shopName}}, and output an actionable customer service pitfalls playbook.",
+      "Explain how CS Rules and Creator Rules work in TK Copilot with account defaults vs. per-shop overrides, and which settings I should check first.",
+    completionEyebrow: "TK Copilot · Onboarding Complete",
+    completionTitle: "🎉 Congratulations! You've completed all onboarding steps",
+    completionSubtitle:
+      "Your shop, creator outreach, AI Customer Service, and AI Chat are ready. Explore deeper rules and the official User Manual below whenever you want to go further.",
+    completionBadgeShop: "Shop Connected",
+    completionBadgeAffiliate: "Creator Plan Ready",
+    completionBadgeCs: "AI CS Ready",
+    completionBadgeChat: "AI Chat Tried",
+    completionExploreHeading: "Where to explore next",
+    completionCardCsRulesTitle: "Customer Service Rules",
+    completionCardCsRulesDesc:
+      "Fine-tune account defaults and per-shop overrides for reply tone, auto-refund guardrails, bad-review follow-up, and escalation alerts.",
+    completionCardCsRulesCta: "Open CS Rules →",
+    completionCardAffiliateRulesTitle: "Creator Outreach Rules",
+    completionCardAffiliateRulesDesc:
+      "Adjust sample approval thresholds, daily outreach limits, post-fulfillment sales follow-up, and BD approval policies.",
+    completionCardAffiliateRulesCta: "Open Creator Rules →",
+    completionCardKnowledgeTitle: "Product Knowledge Base",
+    completionCardKnowledgeDesc:
+      "Add SKU usage instructions, buyer FAQs, and winning selling points referenced by both AI CS and Creator Outreach.",
+    completionCardKnowledgeCta: "Open Knowledge Base →",
+    completionCardManualTitle: "Official User Manual",
+    completionCardManualDesc:
+      "Read task-based guides covering AI CS, creator outreach, BI reports, scheduled tasks, and WeChat/Feishu notifications.",
+    completionCardManualCta: "Read User Manual ↗",
+    completionChatTip:
+      "Anytime you have a question about how TK Copilot works — or want to pull reports, analyze GMV Max ads, or check operations — just ask AI in Chat.",
+    completionPrimaryCta: "Start Using TK Copilot",
+    completionKeepGuideCta: "Keep Setup Guide Icon",
+    completionReopenBtn: "View Completion Guide & Manual",
+    chatDiagGuidedFocusLabel: "Pick an example below or ask anything",
+    rulesNuxNavPill: "More rules",
+    rulesNuxNavTooltip:
+      "Configure account defaults and per-shop overrides here — open to view details for every rule",
+    csRulesGuideBadge: "Full Settings",
+    csRulesGuideTitle: "Configure every AI Customer Service rule here",
+    csRulesGuideDesc:
+      "Rules use Account Defaults + Per-Shop Overrides: set shared defaults above, then add exceptions only for shops that differ. Each item on the left explains its behavior (AI switch, tone, auto-refund & after-sale limits, bad-review follow-up, escalation alerts, and unpaid reminders) — or ask AI in Chat anytime.",
+    affiliateRulesGuideBadge: "Full Settings",
+    affiliateRulesGuideTitle: "Configure every AI Creator rule here",
+    affiliateRulesGuideDesc:
+      "Rules use Account Defaults + Per-Shop Overrides: set shared defaults across all shops and add exceptions only where needed. Select any rule on the left to read full details (AI Creator switch, sample thresholds, reply tone, daily outreach limit, post-fulfillment follow-up, approvals, and BD rules) — or ask AI in Chat anytime.",
     chatPromptReturns:
       "Find the top 3 returned products in {{shopName}} over the last 30 days and their reasons",
     chatPromptDailyReport:
@@ -65,18 +114,63 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
   en,
   zh: {
     onboardingModules: {
-      chatDiagnosisTitle: "一键诊断 {{shopName}}",
-      chatDiagSectionSubtitle: "点击下方任意卡片，立即按本店实况发起诊断",
-      chatDiagPendingBadge: "一键店铺诊断",
-      chatDiagCheckupLabel: "本店全面体检",
+      chatDiagnosisTitle: "试试让 AI 帮你干活 · {{shopName}}",
+      chatDiagSectionSubtitle: "依次试试下面 3 类不同问题（拉报表 / 看广告 / 问软件用法），体验完 3 类即可完成引导",
+      chatDiagSectionProgressSubtitle: "已体验 {{done}}/{{total}} 类能力，再试试另外 {{remaining}} 类问题即可完成引导",
+      chatDiagSectionFinishingSubtitle: "已体验全部 {{total}} 类核心能力，本轮回复完成后将自动结束引导",
+      chatDiagPendingBadge: "体验进度 {{done}}/{{total}}",
+      chatDiagCardTriedBadge: "已体验 ✓",
+      chatDiagGuidedFocusRemaining: "再试试另外 {{remaining}} 类问题，体验完 3 类即可完成引导",
+      chatDiagCheckupLabel: "自动拉取店铺经营报表",
       chatDiagCheckupPrompt:
-        "帮「{{shopName}}」做一次全面体检：汇总未读买家消息、待审达人申样、高风险售后单，并给出今天最优先处理的 Top 3 事项。",
-      chatDiagAffiliateLabel: "达人主打款与 7 天建联寄样方案",
-      chatDiagAffiliatePrompt:
-        "分析「{{shopName}}」最适合找达人带货的主打商品，并制定一份 7 天建联寄样计划（含目标达人画像与佣金建议）。",
-      chatDiagCsPlaybookLabel: "高频买家问题与差评根因 → 客服避坑指南",
+        "帮我拉取「{{shopName}}」近 7 天的核心经营报表（订单销量、达人带货表现、售后退款概况），并总结今天最优先处理的 3 件事。",
+      chatDiagAdsLabel: "分析 GMV Max 广告投流",
+      chatDiagAdsPrompt:
+        "帮我分析「{{shopName}}」近期 GMV Max 广告花费、ROI 和核心出单商品，指出哪些计划值得放量或需要调整。",
+      chatDiagCsPlaybookLabel: "软件怎么用？随时问 AI",
       chatDiagCsPlaybookPrompt:
-        "梳理「{{shopName}}」买家高频咨询与近期差评根因，整理成一份可直接落地的客服避坑指南与回复要点。",
+        "帮我介绍一下 TK匠 的「客服规则」和「达人规则」怎么用全账号默认和单店例外来配置，新手最建议先看哪几项？",
+      completionEyebrow: "TK匠 · 新手引导完成",
+      completionTitle: "🎉 恭喜你完成了所有新手引导！",
+      completionSubtitle:
+        "店铺授权、达人建联、AI 客服与 AI 对话都已跑通。接下来可以按需查看下方设置项与官方手册，更深入地发挥产品能力。",
+      completionBadgeShop: "已连接店铺",
+      completionBadgeAffiliate: "已建达人计划",
+      completionBadgeCs: "已开启 AI 客服",
+      completionBadgeChat: "已体验 AI 对话",
+      completionExploreHeading: "接下来推荐深入探索",
+      completionCardCsRulesTitle: "客服规则（全店默认 + 单店例外）",
+      completionCardCsRulesDesc:
+        "细调回复口吻、自动退款与售后红线、差评跟进、未付款催单和手机端转人工通知，所有配置项都有详细说明。",
+      completionCardCsRulesCta: "去查看客服规则 →",
+      completionCardAffiliateRulesTitle: "达人规则与审批标准",
+      completionCardAffiliateRulesDesc:
+        "调整寄样预测销量门槛、每日建联上限、履约后销量跟进以及人工审批和 BD 团队协作规则。",
+      completionCardAffiliateRulesCta: "去查看达人规则 →",
+      completionCardKnowledgeTitle: "跨店商品知识库",
+      completionCardKnowledgeDesc:
+        "补充主推 SKU 的使用说明、常见问答与爆款卖点，AI 客服回复买家和达人建联写邀约都会自动引用。",
+      completionCardKnowledgeCta: "去补充知识库 →",
+      completionCardManualTitle: "官方用户手册（Manual）",
+      completionCardManualDesc:
+        "按业务场景整理的完整图文手册，涵盖客服、达人、数据报表、定时任务和微信/飞书通知配置。",
+      completionCardManualCta: "打开官方手册 ↗",
+      completionChatTip:
+        "平时对软件有任何不会用的地方，或想拉取经营报表、分析 GMV Max 广告与订单数据，随时回到左侧「对话」直接问 AI。",
+      completionPrimaryCta: "开始使用 TK匠",
+      completionKeepGuideCta: "保留引导入口",
+      completionReopenBtn: "查看完成指引与手册",
+      chatDiagGuidedFocusLabel: "点任意示例立即体验，或直接提问",
+      rulesNuxNavPill: "更多配置",
+      rulesNuxNavTooltip: "这里可配置全账号默认规则与单店例外，点进去查看每项详细说明",
+      csRulesGuideBadge: "进阶配置",
+      csRulesGuideTitle: "这里可以精细配置 AI 客服的全部规则",
+      csRulesGuideDesc:
+        "采用「全账号默认 + 单店例外」机制：先在上方定一份全店通用规则，个别店铺需要特殊口径再点「添加例外」。左侧每一项都有清晰说明（含 AI 开关、回复口吻、自动退款/售后权限、差评跟进、转人工通知与未付款催单），不清楚怎么配随时可在左侧「对话」直接问 AI。",
+      affiliateRulesGuideBadge: "进阶配置",
+      affiliateRulesGuideTitle: "这里可以精细配置 AI 达人建联的全部规则",
+      affiliateRulesGuideDesc:
+        "采用「全账号默认 + 单店例外」机制：统一设定所有店铺默认标准，个别店铺差异再单独加例外。左侧涵盖 AI 达人开关、样品审核门槛、回复口吻、每日建联上限、履约后销量跟进以及人工审批/BD 团队规则，点选即可查看说明；有疑问随时在「对话」直接问 AI。",
       chatPromptReturns: "查查 {{shopName}} 近 30 天退货最多的 3 款商品和退货原因",
       chatPromptDailyReport: "每天早 9 点往我飞书发 {{shopName}} 的昨日经营日报",
       chatPromptBadReviews: "汇总 {{shopName}} 近期差评，拆解最需要改进的产品问题",
@@ -112,18 +206,66 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
   },
   de: {
     onboardingModules: {
-      chatDiagnosisTitle: "1-Klick-Shop-Diagnose für {{shopName}}",
-      chatDiagSectionSubtitle: "Klicken Sie auf eine Karte für eine sofortige Shop-Diagnose",
-      chatDiagPendingBadge: "1-Klick-Shop-Check",
-      chatDiagCheckupLabel: "Kompletter Shop-Check",
+      chatDiagnosisTitle: "KI im Chat testen · {{shopName}}",
+      chatDiagSectionSubtitle:
+        "Probiere alle 3 Fragetypen aus (Berichte, Anzeigen, App-Fragen)",
+      chatDiagSectionProgressSubtitle:
+        "{{done}}/{{total}} getestet — probiere noch {{remaining}} weitere Kategorie(n)",
+      chatDiagSectionFinishingSubtitle:
+        "Alle {{total}} getestet — Einführung endet nach dieser Antwort",
+      chatDiagPendingBadge: "Fortschritt {{done}}/{{total}}",
+      chatDiagCardTriedBadge: "Getestet ✓",
+      chatDiagGuidedFocusRemaining: "Noch {{remaining}} Fragetyp(en) unten ausprobieren",
+      chatDiagCheckupLabel: "Shop-Bericht automatisch abrufen",
       chatDiagCheckupPrompt:
-        "Führe einen Komplett-Check für {{shopName}} durch: ungelesene Käuferanfragen, offene Musteranfragen, After-Sales-Risiken und die Top-3-Prioritäten für heute.",
-      chatDiagAffiliateLabel: "Top-Produkt & 7-Tage-Seeding-Plan",
-      chatDiagAffiliatePrompt:
-        "Analysiere {{shopName}}, wähle das stärkste Affiliate-Produkt und erstelle einen 7-Tage-Musterversandplan samt Provisionsvorschlag.",
-      chatDiagCsPlaybookLabel: "Käufer-FAQ & Fehlerleitfaden für den Support",
+        "Erstelle einen 7-Tage-Bericht für {{shopName}} (Bestellungen, Creator-Umsatz, Retouren) und nenne die Top-3-Prioritäten für heute.",
+      chatDiagAdsLabel: "GMV-Max-Anzeigen analysieren",
+      chatDiagAdsPrompt:
+        "Analysiere aktuelle GMV-Max-Werbeausgaben, ROI und Top-Produkte für {{shopName}} und zeige Kampagnen zum Skalieren oder Anpassen.",
+      chatDiagCsPlaybookLabel: "Wie funktioniert die App?",
       chatDiagCsPlaybookPrompt:
-        "Fasse häufige Käuferfragen und Ursachen negativer Bewertungen in {{shopName}} zusammen und erstelle einen praxistauglichen Support-Leitfaden.",
+        "Erkläre mir, wie Kontostandards und Shop-Ausnahmen bei Kundenservice- und Creator-Regeln funktionieren und was ich zuerst prüfen sollte.",
+      completionEyebrow: "TK Copilot · Einrichtung abgeschlossen",
+      completionTitle: "🎉 Glückwunsch! Alle Einrichtungsschritte sind abgeschlossen",
+      completionSubtitle:
+        "Shop, Creator-Outreach, KI-Kundenservice und KI-Chat sind bereit. Unten findest du vertiefende Einstellungen und das offizielle Handbuch.",
+      completionBadgeShop: "Shop verbunden",
+      completionBadgeAffiliate: "Creator-Plan bereit",
+      completionBadgeCs: "KI-Support bereit",
+      completionBadgeChat: "KI-Chat getestet",
+      completionExploreHeading: "Was du als Nächstes entdecken kannst",
+      completionCardCsRulesTitle: "Kundenserviceregeln",
+      completionCardCsRulesDesc:
+        "Verfeinere Kontostandards und Shop-Ausnahmen für Tonfall, Erstattungsgrenzen, Bewertungs-Follow-up und Eskalationen.",
+      completionCardCsRulesCta: "Kundenserviceregeln öffnen →",
+      completionCardAffiliateRulesTitle: "Creator-Regeln",
+      completionCardAffiliateRulesDesc:
+        "Passe Musterschwellen, Tageslimits, Verkaufs-Follow-up sowie Freigabe- und BD-Regeln an.",
+      completionCardAffiliateRulesCta: "Creator-Regeln öffnen →",
+      completionCardKnowledgeTitle: "Produktwissensdatenbank",
+      completionCardKnowledgeDesc:
+        "Hinterlege SKU-Anleitungen, FAQs und Verkaufsargumente für KI-Support und Creator-Ansprache.",
+      completionCardKnowledgeCta: "Wissensdatenbank öffnen →",
+      completionCardManualTitle: "Offizielles Benutzerhandbuch",
+      completionCardManualDesc:
+        "Schritt-für-Schritt-Anleitungen zu Kundenservice, Creator-Outreach, Berichten und Benachrichtigungen.",
+      completionCardManualCta: "Handbuch öffnen ↗",
+      completionChatTip:
+        "Bei Fragen zur App – oder für Berichte und Anzeigenanalysen – frag die KI jederzeit direkt im Chat.",
+      completionPrimaryCta: "Mit TK Copilot starten",
+      completionKeepGuideCta: "Anleitung sichtbar lassen",
+      completionReopenBtn: "Abschluss-Übersicht & Handbuch",
+      chatDiagGuidedFocusLabel: "Beispiel wählen oder direkt unten fragen",
+      rulesNuxNavPill: "Mehr Regeln",
+      rulesNuxNavTooltip: "Kontostandards und Shop-Ausnahmen konfigurieren",
+      csRulesGuideBadge: "Alle Regeln",
+      csRulesGuideTitle: "Alle KI-Kundenserviceregeln im Detail konfigurieren",
+      csRulesGuideDesc:
+        "Prinzip Kontostandard + Shop-Ausnahme: Oben gilt die Regel für alle Shops, abweichende Shops erhalten eine Ausnahme. Wähle links eine Gruppe für Details – oder frag die KI jederzeit im Chat.",
+      affiliateRulesGuideBadge: "Alle Regeln",
+      affiliateRulesGuideTitle: "Alle KI-Creator-Regeln im Detail konfigurieren",
+      affiliateRulesGuideDesc:
+        "Prinzip Kontostandard + Shop-Ausnahme: Definiere Standards für alle Shops und füge bei Bedarf Shop-Ausnahmen hinzu. Jede Gruppe links erklärt ihre Wirkung – oder frag die KI jederzeit im Chat.",
       chatPromptReturns:
         "Finde die 3 meistretournierten Produkte in {{shopName}} der letzten 30 Tage samt Gründen",
       chatPromptDailyReport:
@@ -167,18 +309,66 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
   },
   es: {
     onboardingModules: {
-      chatDiagnosisTitle: "Diagnóstico en 1 clic para {{shopName}}",
-      chatDiagSectionSubtitle: "Pulsa cualquier tarjeta para iniciar un diagnóstico inmediato",
-      chatDiagPendingBadge: "Chequeo de tienda en 1 clic",
-      chatDiagCheckupLabel: "Chequeo integral de tienda",
+      chatDiagnosisTitle: "Prueba el asistente IA en Chat · {{shopName}}",
+      chatDiagSectionSubtitle:
+        "Prueba los 3 tipos de preguntas (informes, anuncios y dudas de la app)",
+      chatDiagSectionProgressSubtitle:
+        "{{done}}/{{total}} probados — prueba {{remaining}} tipo(s) más para completar",
+      chatDiagSectionFinishingSubtitle:
+        "Los {{total}} probados — la guía finalizará al terminar esta respuesta",
+      chatDiagPendingBadge: "Progreso {{done}}/{{total}}",
+      chatDiagCardTriedBadge: "Probado ✓",
+      chatDiagGuidedFocusRemaining: "Prueba {{remaining}} tipo(s) de pregunta más abajo",
+      chatDiagCheckupLabel: "Extraer informe operativo",
       chatDiagCheckupPrompt:
-        "Realiza un chequeo completo de {{shopName}}: consultas sin leer, muestras pendientes, riesgos posventa y las 3 prioridades principales de hoy.",
-      chatDiagAffiliateLabel: "Producto estrella y plan de 7 días",
-      chatDiagAffiliatePrompt:
-        "Analiza {{shopName}} para elegir el mejor producto estrella para afiliados y crear un plan de envío de muestras de 7 días con comisiones sugeridas.",
-      chatDiagCsPlaybookLabel: "Preguntas frecuentes y guía de errores CS",
+        "Genera el informe de los últimos 7 días de {{shopName}} (pedidos, ventas con creadores y posventa) y resume las 3 prioridades de hoy.",
+      chatDiagAdsLabel: "Analizar anuncios GMV Max",
+      chatDiagAdsPrompt:
+        "Analiza el gasto, ROI y productos con más ventas en GMV Max para {{shopName}} y destaca qué campañas escalar o ajustar.",
+      chatDiagCsPlaybookLabel: "¿Cómo funciona la app?",
       chatDiagCsPlaybookPrompt:
-        "Revisa las preguntas frecuentes y las causas de reseñas negativas en {{shopName}} y genera una guía práctica de atención al cliente.",
+        "Explícame cómo configurar valores predeterminados de cuenta y excepciones por tienda en Reglas de CS y de Creadores.",
+      completionEyebrow: "TK Copilot · Onboarding completado",
+      completionTitle: "🎉 ¡Felicidades! Completaste toda la configuración inicial",
+      completionSubtitle:
+        "Tu tienda, plan de creadores, atención con IA y chat IA están listos. Explora las reglas avanzadas o el manual oficial cuando quieras.",
+      completionBadgeShop: "Tienda conectada",
+      completionBadgeAffiliate: "Plan de creadores listo",
+      completionBadgeCs: "Atención IA lista",
+      completionBadgeChat: "Chat IA probado",
+      completionExploreHeading: "Dónde profundizar a continuación",
+      completionCardCsRulesTitle: "Reglas de atención al cliente",
+      completionCardCsRulesDesc:
+        "Ajusta reglas globales y excepciones por tienda para tono, límites de reembolso, reseñas negativas y avisos.",
+      completionCardCsRulesCta: "Ver reglas de CS →",
+      completionCardAffiliateRulesTitle: "Reglas de creadores",
+      completionCardAffiliateRulesDesc:
+        "Configura umbrales de muestras, límite diario de contacto, seguimiento de ventas y aprobaciones.",
+      completionCardAffiliateRulesCta: "Ver reglas de creadores →",
+      completionCardKnowledgeTitle: "Base de conocimiento",
+      completionCardKnowledgeDesc:
+        "Añade guías de uso, preguntas frecuentes y argumentos de venta que usa la IA al responder.",
+      completionCardKnowledgeCta: "Abrir base de conocimiento →",
+      completionCardManualTitle: "Manual oficial de usuario",
+      completionCardManualDesc:
+        "Guías completas por escenario para atención al cliente, creadores, informes BI y notificaciones.",
+      completionCardManualCta: "Abrir manual oficial ↗",
+      completionChatTip:
+        "Si tienes dudas sobre la app o quieres extraer informes y analizar anuncios GMV Max, pregúntale a la IA en el Chat.",
+      completionPrimaryCta: "Empezar a usar TK Copilot",
+      completionKeepGuideCta: "Mantener acceso a la guía",
+      completionReopenBtn: "Ver resumen final y manual",
+      chatDiagGuidedFocusLabel: "Elige un ejemplo o escribe tu duda abajo",
+      rulesNuxNavPill: "Más reglas",
+      rulesNuxNavTooltip: "Configura reglas predeterminadas y excepciones por tienda",
+      csRulesGuideBadge: "Configuración",
+      csRulesGuideTitle: "Configura aquí todas las reglas de Atención al Cliente IA",
+      csRulesGuideDesc:
+        "Funciona con Predeterminado de cuenta + Excepciones por tienda: define una base común y añade excepciones solo donde cambie. Cada opción de la izquierda detalla para qué sirve, o pregunta a la IA en el Chat.",
+      affiliateRulesGuideBadge: "Configuración",
+      affiliateRulesGuideTitle: "Configura aquí todas las reglas de Creadores IA",
+      affiliateRulesGuideDesc:
+        "Funciona con Predeterminado de cuenta + Excepciones por tienda: ajusta estándares comunes y añade excepciones por tienda si hace falta. Cada grupo a la izquierda explica su función.",
       chatPromptReturns:
         "Busca los 3 productos más devueltos en {{shopName}} en los últimos 30 días y sus motivos",
       chatPromptDailyReport:
@@ -222,18 +412,66 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
   },
   fr: {
     onboardingModules: {
-      chatDiagnosisTitle: "Diagnostic en 1 clic pour {{shopName}}",
-      chatDiagSectionSubtitle: "Cliquez sur une carte pour lancer un diagnostic immédiat",
-      chatDiagPendingBadge: "Bilan boutique en 1 clic",
-      chatDiagCheckupLabel: "Bilan complet de la boutique",
+      chatDiagnosisTitle: "Essayez l’IA dans le Chat · {{shopName}}",
+      chatDiagSectionSubtitle:
+        "Testez les 3 types de questions (rapports, publicités et aide sur l’app)",
+      chatDiagSectionProgressSubtitle:
+        "{{done}}/{{total}} testés — essayez encore {{remaining}} type(s) pour terminer",
+      chatDiagSectionFinishingSubtitle:
+        "Les {{total}} testés — le guide se terminera après cette réponse",
+      chatDiagPendingBadge: "Progression {{done}}/{{total}}",
+      chatDiagCardTriedBadge: "Testé ✓",
+      chatDiagGuidedFocusRemaining: "Essayez encore {{remaining}} type(s) de question ci-dessous",
+      chatDiagCheckupLabel: "Extraire le rapport d’activité",
       chatDiagCheckupPrompt:
-        "Fais un bilan complet de {{shopName}} : messages clients non lus, demandes d’échantillons en attente, risques SAV et top 3 des priorités du jour.",
-      chatDiagAffiliateLabel: "Produit phare & plan d’envoi 7 jours",
-      chatDiagAffiliatePrompt:
-        "Analyse {{shopName}} pour choisir le meilleur produit affilié et bâtir un plan d’envoi d’échantillons sur 7 jours avec profils et commission conseillés.",
-      chatDiagCsPlaybookLabel: "FAQ acheteurs & guide anti-erreurs SAV",
+        "Extrais le rapport des 7 derniers jours de {{shopName}} (commandes, ventes créateurs, SAV) et résume les 3 priorités du jour.",
+      chatDiagAdsLabel: "Analyser les pubs GMV Max",
+      chatDiagAdsPrompt:
+        "Analyse les dépenses GMV Max, le ROI et les meilleurs produits de {{shopName}}, et indique les campagnes à renforcer ou ajuster.",
+      chatDiagCsPlaybookLabel: "Comment utiliser l’application ?",
       chatDiagCsPlaybookPrompt:
-        "Analyse les questions fréquentes et les causes d’avis négatifs sur {{shopName}}, puis génère un guide pratique pour le service client.",
+        "Explique-moi comment configurer les règles par défaut du compte et les exceptions par boutique pour le SAV et les créateurs.",
+      completionEyebrow: "TK Copilot · Prise en main terminée",
+      completionTitle: "🎉 Félicitations ! Vous avez terminé toute la prise en main",
+      completionSubtitle:
+        "Votre boutique, l’affiliation, le SAV IA et le Chat IA sont prêts. Explorez les règles détaillées et le manuel officiel ci-dessous.",
+      completionBadgeShop: "Boutique connectée",
+      completionBadgeAffiliate: "Plan créateurs prêt",
+      completionBadgeCs: "SAV IA prêt",
+      completionBadgeChat: "Chat IA testé",
+      completionExploreHeading: "Pour aller plus loin",
+      completionCardCsRulesTitle: "Règles du service client",
+      completionCardCsRulesDesc:
+        "Affinez les règles du compte et exceptions par boutique : ton, remboursements, avis négatifs et alertes.",
+      completionCardCsRulesCta: "Ouvrir les règles SAV →",
+      completionCardAffiliateRulesTitle: "Règles créateurs",
+      completionCardAffiliateRulesDesc:
+        "Ajustez seuils d’échantillons, limites quotidiennes, relances de ventes et validations humaines.",
+      completionCardAffiliateRulesCta: "Ouvrir les règles créateurs →",
+      completionCardKnowledgeTitle: "Base de connaissances produit",
+      completionCardKnowledgeDesc:
+        "Ajoutez notices SKU, FAQ et arguments clés réutilisés par le SAV IA et les messages créateurs.",
+      completionCardKnowledgeCta: "Ouvrir la base produit →",
+      completionCardManualTitle: "Manuel utilisateur officiel",
+      completionCardManualDesc:
+        "Guides complets par usage : SAV IA, prospection créateurs, rapports d’activité et alertes.",
+      completionCardManualCta: "Ouvrir le manuel ↗",
+      completionChatTip:
+        "Pour toute question sur l’application ou pour analyser vos ventes et pubs GMV Max, demandez à l’IA dans le Chat.",
+      completionPrimaryCta: "Commencer avec TK Copilot",
+      completionKeepGuideCta: "Conserver le raccourci guide",
+      completionReopenBtn: "Voir le guide de fin & manuel",
+      chatDiagGuidedFocusLabel: "Choisissez un exemple ou posez votre question",
+      rulesNuxNavPill: "Plus de règles",
+      rulesNuxNavTooltip: "Configurer les règles du compte et exceptions par boutique",
+      csRulesGuideBadge: "Paramètres",
+      csRulesGuideTitle: "Configurez ici toutes les règles du Service Client IA",
+      csRulesGuideDesc:
+        "Principe Défaut du compte + Exceptions par boutique : définissez la base commune puis ajoutez des exceptions ciblées. Chaque section à gauche explique son rôle — ou demandez à l’IA dans le Chat.",
+      affiliateRulesGuideBadge: "Paramètres",
+      affiliateRulesGuideTitle: "Configurez ici toutes les règles Créateurs IA",
+      affiliateRulesGuideDesc:
+        "Principe Défaut du compte + Exceptions par boutique : fixez les standards globaux et ajustez par boutique si besoin. Chaque groupe à gauche explique son fonctionnement.",
       chatPromptReturns:
         "Trouve les 3 produits les plus retournés dans {{shopName}} sur 30 jours et leurs raisons",
       chatPromptDailyReport:
@@ -277,18 +515,66 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
   },
   id: {
     onboardingModules: {
-      chatDiagnosisTitle: "Diagnostik Toko 1 Klik untuk {{shopName}}",
-      chatDiagSectionSubtitle: "Klik kartu mana saja untuk langsung mendiagnosis toko Anda",
-      chatDiagPendingBadge: "Cek Toko 1 Klik",
-      chatDiagCheckupLabel: "Pemeriksaan Menyeluruh Toko",
+      chatDiagnosisTitle: "Coba Minta Bantuan AI · {{shopName}}",
+      chatDiagSectionSubtitle:
+        "Coba 3 jenis pertanyaan berbeda (laporan, iklan, dan cara pakai aplikasi)",
+      chatDiagSectionProgressSubtitle:
+        "{{done}}/{{total}} dicoba — coba {{remaining}} jenis lagi untuk menyelesaikan panduan",
+      chatDiagSectionFinishingSubtitle:
+        "Semua {{total}} dicoba — panduan selesai setelah balasan ini",
+      chatDiagPendingBadge: "Progres {{done}}/{{total}}",
+      chatDiagCardTriedBadge: "Dicoba ✓",
+      chatDiagGuidedFocusRemaining: "Coba {{remaining}} jenis pertanyaan lagi di bawah",
+      chatDiagCheckupLabel: "Tarik Laporan Performa Toko",
       chatDiagCheckupPrompt:
-        "Lakukan pemeriksaan menyeluruh untuk {{shopName}}: ringkas pesan pembeli belum dibaca, pengajuan sampel tertunda, risiko purnajual, dan 3 prioritas utama hari ini.",
-      chatDiagAffiliateLabel: "Produk Juara & Rencana Sampel 7 Hari",
-      chatDiagAffiliatePrompt:
-        "Analisis {{shopName}} untuk memilih produk unggulan afiliasi terbaik dan susun rencana pengiriman sampel kreator 7 hari beserta saran komisi.",
-      chatDiagCsPlaybookLabel: "FAQ Pembeli & Panduan Anti-Kesalahan CS",
+        "Tarik laporan operasional 7 hari terakhir untuk {{shopName}} (pesanan, penjualan kreator, retur) dan rangkum 3 prioritas hari ini.",
+      chatDiagAdsLabel: "Analisis Iklan GMV Max",
+      chatDiagAdsPrompt:
+        "Analisis biaya iklan GMV Max, ROI, dan produk terlaris {{shopName}} baru-baru ini, lalu soroti kampanye yang layak ditingkatkan atau disesuaikan.",
+      chatDiagCsPlaybookLabel: "Tanya Cara Pakai Aplikasi",
       chatDiagCsPlaybookPrompt:
-        "Tinjau pertanyaan pembeli yang sering muncul dan akar masalah ulasan buruk di {{shopName}}, lalu susun panduan praktis untuk layanan pelanggan.",
+        "Jelaskan cara mengatur default akun dan pengecualian per toko di Aturan CS serta Aturan Kreator, lalu fitur mana yang sebaiknya dicek lebih dulu.",
+      completionEyebrow: "TK Copilot · Panduan Selesai",
+      completionTitle: "🎉 Selamat! Semua langkah panduan awal telah selesai",
+      completionSubtitle:
+        "Toko, jangkauan kreator, CS AI, dan Chat AI sudah siap. Anda dapat menjelajahi pengaturan lanjutan dan panduan resmi di bawah ini.",
+      completionBadgeShop: "Toko Terhubung",
+      completionBadgeAffiliate: "Rencana Kreator Siap",
+      completionBadgeCs: "CS AI Siap",
+      completionBadgeChat: "Chat AI Dicoba",
+      completionExploreHeading: "Langkah lanjutan yang direkomendasikan",
+      completionCardCsRulesTitle: "Aturan Layanan Pelanggan",
+      completionCardCsRulesDesc:
+        "Sesuaikan default akun dan pengecualian toko untuk gaya balasan, batas refund, ulasan buruk, dan notifikasi.",
+      completionCardCsRulesCta: "Buka Aturan CS →",
+      completionCardAffiliateRulesTitle: "Aturan Kreator",
+      completionCardAffiliateRulesDesc:
+        "Atur ambang batas sampel, kuota harian, tindak lanjut penjualan, serta persetujuan tim BD.",
+      completionCardAffiliateRulesCta: "Buka Aturan Kreator →",
+      completionCardKnowledgeTitle: "Basis Pengetahuan Produk",
+      completionCardKnowledgeDesc:
+        "Tambahkan panduan SKU, FAQ, dan keunggulan produk yang dipakai otomatis oleh CS AI dan jangkauan kreator.",
+      completionCardKnowledgeCta: "Buka Basis Pengetahuan →",
+      completionCardManualTitle: "Panduan Resmi (Manual)",
+      completionCardManualDesc:
+        "Dokumentasi lengkap berdasarkan skenario kerja: CS AI, kreator, laporan analitik, dan saluran notifikasi.",
+      completionCardManualCta: "Buka Manual Resmi ↗",
+      completionChatTip:
+        "Kapan pun ada pertanyaan soal aplikasi atau ingin menarik laporan dan analisis iklan GMV Max, langsung tanya AI di Chat.",
+      completionPrimaryCta: "Mulai Pakai TK Copilot",
+      completionKeepGuideCta: "Simpan Ikon Panduan",
+      completionReopenBtn: "Lihat Panduan Akhir & Manual",
+      chatDiagGuidedFocusLabel: "Pilih contoh di bawah atau tanya langsung",
+      rulesNuxNavPill: "Aturan lain",
+      rulesNuxNavTooltip: "Atur default akun dan pengecualian per toko di sini",
+      csRulesGuideBadge: "Pengaturan",
+      csRulesGuideTitle: "Atur semua aturan Layanan Pelanggan AI di sini",
+      csRulesGuideDesc:
+        "Memakai pola Default Akun + Pengecualian per Toko: tetapkan standar umum lalu tambahkan pengecualian hanya untuk toko yang berbeda. Setiap menu di kiri menjelaskan fungsinya — atau tanya AI di Chat.",
+      affiliateRulesGuideBadge: "Pengaturan",
+      affiliateRulesGuideTitle: "Atur semua aturan Kreator AI di sini",
+      affiliateRulesGuideDesc:
+        "Memakai pola Default Akun + Pengecualian per Toko: atur standar bersama untuk semua toko dan pengecualian bila perlu. Pilih tiap menu di kiri untuk melihat penjelasan lengkapnya.",
       chatPromptReturns:
         "Cari 3 produk paling sering diretur di {{shopName}} selama 30 hari terakhir beserta alasannya",
       chatPromptDailyReport:
@@ -332,18 +618,66 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
   },
   it: {
     onboardingModules: {
-      chatDiagnosisTitle: "Diagnosi in 1 clic per {{shopName}}",
-      chatDiagSectionSubtitle: "Clicca una scheda per avviare subito la diagnosi del negozio",
-      chatDiagPendingBadge: "Check-up negozio in 1 clic",
-      chatDiagCheckupLabel: "Check-up completo negozio",
+      chatDiagnosisTitle: "Prova l’assistente IA in Chat · {{shopName}}",
+      chatDiagSectionSubtitle:
+        "Prova tutti e 3 i tipi di domande (report, annunci e guida all’app)",
+      chatDiagSectionProgressSubtitle:
+        "{{done}}/{{total}} provati — prova altri {{remaining}} tipi per completare",
+      chatDiagSectionFinishingSubtitle:
+        "Tutti e {{total}} provati — la guida terminerà dopo questa risposta",
+      chatDiagPendingBadge: "Avanzamento {{done}}/{{total}}",
+      chatDiagCardTriedBadge: "Provato ✓",
+      chatDiagGuidedFocusRemaining: "Prova altri {{remaining}} tipi di domande qui sotto",
+      chatDiagCheckupLabel: "Estrai report operativo negozio",
       chatDiagCheckupPrompt:
-        "Esegui un check-up completo di {{shopName}}: riepiloga domande clienti non lette, campioni in attesa, rischi post-vendita e le 3 priorità di oggi.",
-      chatDiagAffiliateLabel: "Prodotto hero e piano invio campioni 7 giorni",
-      chatDiagAffiliatePrompt:
-        "Analizza {{shopName}} per scegliere il miglior prodotto hero per i creator e crea un piano campioni di 7 giorni con target e commissioni consigliate.",
-      chatDiagCsPlaybookLabel: "FAQ acquirenti e manuale anti-errori CS",
+        "Estrai il report operativo degli ultimi 7 giorni per {{shopName}} (ordini, vendite creator, post-vendita) e indica le 3 priorità di oggi.",
+      chatDiagAdsLabel: "Analizza annunci GMV Max",
+      chatDiagAdsPrompt:
+        "Analizza spesa, ROI e prodotti più convertiti su GMV Max per {{shopName}} e indica le campagne da scalare o rivedere.",
+      chatDiagCsPlaybookLabel: "Chiedi come funziona l’app",
       chatDiagCsPlaybookPrompt:
-        "Analizza le domande frequenti e le cause delle recensioni negative di {{shopName}} e genera un manuale pratico per il servizio clienti.",
+        "Spiegami come configurare i valori predefiniti dell’account e le eccezioni per negozio nelle Regole CS e Regole Creator.",
+      completionEyebrow: "TK Copilot · Onboarding completato",
+      completionTitle: "🎉 Congratulazioni! Hai completato tutto l’onboarding",
+      completionSubtitle:
+        "Negozio, outreach creator, CS IA e Chat IA sono pronti. Qui sotto puoi approfondire le impostazioni e consultare il manuale ufficiale.",
+      completionBadgeShop: "Negozio collegato",
+      completionBadgeAffiliate: "Piano creator pronto",
+      completionBadgeCs: "CS IA pronto",
+      completionBadgeChat: "Chat IA provata",
+      completionExploreHeading: "Cosa puoi esplorare adesso",
+      completionCardCsRulesTitle: "Regole servizio clienti",
+      completionCardCsRulesDesc:
+        "Rifinisci regole account ed eccezioni per negozio: tono, soglie rimborso, recensioni negative e avvisi.",
+      completionCardCsRulesCta: "Apri regole CS →",
+      completionCardAffiliateRulesTitle: "Regole creator",
+      completionCardAffiliateRulesDesc:
+        "Regola soglie campioni, limiti giornalieri, follow-up vendite e approvazioni del team BD.",
+      completionCardAffiliateRulesCta: "Apri regole creator →",
+      completionCardKnowledgeTitle: "Knowledge base prodotti",
+      completionCardKnowledgeDesc:
+        "Aggiungi guide SKU, FAQ e punti di forza riutilizzati da CS IA e messaggi ai creator.",
+      completionCardKnowledgeCta: "Apri knowledge base →",
+      completionCardManualTitle: "Manuale utente ufficiale",
+      completionCardManualDesc:
+        "Guide complete per ogni flusso: CS IA, creator, report BI, attività pianificate e notifiche.",
+      completionCardManualCta: "Apri il manuale ↗",
+      completionChatTip:
+        "Per qualsiasi dubbio sull’app o per estrarre report e analizzare annunci GMV Max, chiedi pure all’IA nella Chat.",
+      completionPrimaryCta: "Inizia a usare TK Copilot",
+      completionKeepGuideCta: "Mantieni icona guida",
+      completionReopenBtn: "Apri riepilogo finale e manuale",
+      chatDiagGuidedFocusLabel: "Scegli un esempio qui sotto o chiedi pure",
+      rulesNuxNavPill: "Altre regole",
+      rulesNuxNavTooltip: "Configura regole account ed eccezioni per negozio",
+      csRulesGuideBadge: "Impostazioni",
+      csRulesGuideTitle: "Configura qui tutte le regole del Servizio Clienti IA",
+      csRulesGuideDesc:
+        "Usa Predefinito account + Eccezioni per negozio: imposta la regola comune e aggiungi eccezioni solo dove serve. Ogni voce a sinistra spiega il comportamento — o chiedi all’IA in Chat.",
+      affiliateRulesGuideBadge: "Impostazioni",
+      affiliateRulesGuideTitle: "Configura qui tutte le regole Creator IA",
+      affiliateRulesGuideDesc:
+        "Usa Predefinito account + Eccezioni per negozio: definisci gli standard comuni e aggiungi eccezioni per singolo negozio. Seleziona ogni voce a sinistra per leggere i dettagli.",
       chatPromptReturns:
         "Trova i 3 prodotti più restituiti in {{shopName}} negli ultimi 30 giorni e i relativi motivi",
       chatPromptDailyReport:
@@ -387,18 +721,66 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
   },
   th: {
     onboardingModules: {
-      chatDiagnosisTitle: "ตรวจสุขภาพร้านใน 1 คลิกสำหรับ {{shopName}}",
-      chatDiagSectionSubtitle: "คลิกการ์ดด้านล่างเพื่อเริ่มวิเคราะห์ร้านค้าของคุณทันที",
-      chatDiagPendingBadge: "ตรวจร้านใน 1 คลิก",
-      chatDiagCheckupLabel: "ตรวจสุขภาพร้านแบบครบวงจร",
+      chatDiagnosisTitle: "ลองสั่ง AI ช่วยทำงานในแชต · {{shopName}}",
+      chatDiagSectionSubtitle:
+        "ลองถามทั้ง 3 หมวดคำถาม (ดึงรายงาน วิเคราะห์โฆษณา และถามวิธีใช้แอป)",
+      chatDiagSectionProgressSubtitle:
+        "ลองแล้ว {{done}}/{{total}} หมวด — ลองอีก {{remaining}} หมวดเพื่อจบการแนะนำ",
+      chatDiagSectionFinishingSubtitle:
+        "ลองครบ {{total}} หมวดแล้ว — จะจบการแนะนำเมื่อ AI ตอบรอบนี้เสร็จ",
+      chatDiagPendingBadge: "ความคืบหน้า {{done}}/{{total}}",
+      chatDiagCardTriedBadge: "ลองแล้ว ✓",
+      chatDiagGuidedFocusRemaining: "ลองอีก {{remaining}} หมวดคำถามด้านล่าง",
+      chatDiagCheckupLabel: "ดึงรายงานยอดขายและร้านค้า",
       chatDiagCheckupPrompt:
-        "ช่วยตรวจสุขภาพร้าน {{shopName}} แบบครบวงจร: สรุปข้อความผู้ซื้อที่ยังไม่อ่าน คำขอตัวอย่างรออนุมัติ ความเสี่ยงหลังการขาย และ 3 งานด่วนที่ควรทำวันนี้",
-      chatDiagAffiliateLabel: "สินค้าตัวท็อป & แผนส่งตัวอย่าง 7 วัน",
-      chatDiagAffiliatePrompt:
-        "วิเคราะห์ร้าน {{shopName}} เพื่อคัดสินค้าตัวท็อปสำหรับปักตะกร้า และวางแผนส่งตัวอย่างให้ครีเอเตอร์ 7 วัน พร้อมแนะนำกลุ่มครีเอเตอร์และค่าคอมมิชชัน",
-      chatDiagCsPlaybookLabel: "คำถามที่พบบ่อย & คู่มือกันพลาดบริการลูกค้า",
+        "ช่วยดึงรายงานผลดำเนินงาน 7 วันล่าสุดของร้าน {{shopName}} (คำสั่งซื้อ ยอดขายครีเอเตอร์ การคืนเงิน/คืนสินค้า) และสรุป 3 งานด่วนวันนี้",
+      chatDiagAdsLabel: "วิเคราะห์โฆษณา GMV Max",
+      chatDiagAdsPrompt:
+        "ช่วยวิเคราะห์ค่าโฆษณา GMV Max ค่า ROI และสินค้าที่ทำยอดหลักของร้าน {{shopName}} พร้อมชี้แคมเปญที่ควรเพิ่มงบหรือปรับแก้",
+      chatDiagCsPlaybookLabel: "ถามวิธีใช้งานซอฟต์แวร์",
       chatDiagCsPlaybookPrompt:
-        "รวบรวมคำถามที่ผู้ซื้อถามบ่อยและสาเหตุของรีวิวแง่ลบในร้าน {{shopName}} แล้วสรุปเป็นคู่มือรับมือและข้อควรระวังสำหรับทีมบริการลูกค้า",
+        "ช่วยอธิบายวิธีตั้งค่ากฎเริ่มต้นทั้งบัญชีและข้อยกเว้นรายร้านในหน้า กฎบริการลูกค้า และ กฎครีเอเตอร์ พร้อมแนะนำจุดที่ควรดูเป็นอันดับแรก",
+      completionEyebrow: "TK Copilot · ตั้งค่าเริ่มต้นครบแล้ว",
+      completionTitle: "🎉 ยินดีด้วย! คุณทำขั้นตอนแนะนำเริ่มต้นครบทั้งหมดแล้ว",
+      completionSubtitle:
+        "ร้านค้า แผนชวนครีเอเตอร์ AI บริการลูกค้า และแชต AI พร้อมใช้งานแล้ว สามารถสำรวจการตั้งค่าเพิ่มเติมและคู่มือทางการด้านล่างได้ทุกเมื่อ",
+      completionBadgeShop: "เชื่อมต่อร้านแล้ว",
+      completionBadgeAffiliate: "แผนครีเอเตอร์พร้อม",
+      completionBadgeCs: "AI บริการลูกค้าพร้อม",
+      completionBadgeChat: "ลองแชต AI แล้ว",
+      completionExploreHeading: "แนะนำจุดที่ควรสำรวจต่อ",
+      completionCardCsRulesTitle: "กฎบริการลูกค้า",
+      completionCardCsRulesDesc:
+        "ปรับละเอียดทั้งกฎหลักและข้อยกเว้นรายร้าน เช่น น้ำเสียงตอบแชต วงเงินคืนเงิน ติดตามรีวิวแย่ และการแจ้งเตือน",
+      completionCardCsRulesCta: "เปิดหน้ากฎบริการลูกค้า →",
+      completionCardAffiliateRulesTitle: "กฎครีเอเตอร์",
+      completionCardAffiliateRulesDesc:
+        "ตั้งเกณฑ์อนุมัติตัวอย่าง โควตาติดต่อรายวัน การติดตามยอดขายหลังส่งตัวอย่าง และกฎอนุมัติทีม BD",
+      completionCardAffiliateRulesCta: "เปิดหน้ากฎครีเอเตอร์ →",
+      completionCardKnowledgeTitle: "คลังความรู้สินค้า",
+      completionCardKnowledgeDesc:
+        "เพิ่มวิธีใช้งาน คำถามที่พบบ่อย และจุดขาย SKU เพื่อให้ทั้ง AI บริการลูกค้าและแชตชวนครีเอเตอร์นำไปอ้างอิง",
+      completionCardKnowledgeCta: "เปิดคลังความรู้ →",
+      completionCardManualTitle: "คู่มือใช้งานทางการ (Manual)",
+      completionCardManualDesc:
+        "คู่มือครบทุกสถานการณ์ ทั้ง AI บริการลูกค้า ครีเอเตอร์ รายงานวิเคราะห์ งานตั้งเวลา และการแจ้งเตือน",
+      completionCardManualCta: "เปิดคู่มือทางการ ↗",
+      completionChatTip:
+        "หากสงสัยวิธีใช้งานส่วนไหน หรืออยากดึงรายงานและวิเคราะห์โฆษณา GMV Max สามารถกลับมาถาม AI ในหน้า แชต ได้ตลอดเวลา",
+      completionPrimaryCta: "เริ่มใช้งาน TK Copilot",
+      completionKeepGuideCta: "เก็บปุ่มคู่มือไว้ที่แถบซ้าย",
+      completionReopenBtn: "ดูสรุปหลังตั้งค่า & คู่มือ",
+      chatDiagGuidedFocusLabel: "เลือกตัวอย่างด้านล่างหรือพิมพ์ถามได้ทันที",
+      rulesNuxNavPill: "ตั้งค่าเพิ่ม",
+      rulesNuxNavTooltip: "ตั้งค่ากฎเริ่มต้นของบัญชีและข้อยกเว้นเฉพาะร้านได้ที่นี่",
+      csRulesGuideBadge: "ตั้งค่าละเอียด",
+      csRulesGuideTitle: "ตั้งค่ากฎบริการลูกค้า AI ทั้งหมดได้ที่นี่",
+      csRulesGuideDesc:
+        "ใช้ระบบค่าเริ่มต้นทั้งบัญชี + ข้อยกเว้นรายร้าน: ตั้งค่าหลักด้านบน แล้วเพิ่มข้อยกเว้นเฉพาะร้านที่แตกต่าง แต่ละหัวข้อด้านซ้ายมีคำอธิบายครบ หรือถาม AI ในแชตได้ตลอดเวลา",
+      affiliateRulesGuideBadge: "ตั้งค่าละเอียด",
+      affiliateRulesGuideTitle: "ตั้งค่ากฎครีเอเตอร์ AI ทั้งหมดได้ที่นี่",
+      affiliateRulesGuideDesc:
+        "ใช้ระบบค่าเริ่มต้นทั้งบัญชี + ข้อยกเว้นรายร้าน: ตั้งเกณฑ์มาตรฐานร่วมกันและปรับเฉพาะร้านได้ตามต้องการ คลิกดูคำอธิบายแต่ละหัวข้อด้านซ้าย หรือถาม AI ในแชตได้ทุกเมื่อ",
       chatPromptReturns:
         "ค้นหาสินค้าที่ถูกคืนมากที่สุด 3 อันดับใน {{shopName}} ช่วง 30 วันที่ผ่านมาพร้อมสาเหตุ",
       chatPromptDailyReport: "ส่งรายงานสรุปยอดเมื่อวานของ {{shopName}} เข้า Feishu ทุกเช้า 09:00 น.",

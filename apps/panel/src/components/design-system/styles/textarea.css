@@ -36,7 +36,12 @@
   background: transparent;
   box-shadow: none;
   color: var(--tk-v1-fg-default);
+  caret-color: var(--tk-v1-accent);
   font: 400 var(--tk-v1-type-control) / var(--tk-v1-line-body) var(--tk-v1-font-sans);
+}
+
+.tk-v1-textarea-shell:has(.tk-v1-textarea-count) .tk-v1-textarea {
+  padding-bottom: calc(var(--tk-v1-line-supporting) + var(--tk-v1-space-3));
 }
 
 /* A short message: three lines of text plus the control's own padding. */

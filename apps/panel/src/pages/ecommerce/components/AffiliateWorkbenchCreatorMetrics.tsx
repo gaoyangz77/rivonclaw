@@ -25,7 +25,7 @@ export function AffiliateWorkbenchCreatorMetricHeaders() {
   return (
     <>
       {METRIC_LABEL_KEYS.map((label, index) => (
-        <th key={label} className="tk-v1-table-cell-numeric">
+        <th key={label} className="tk-v1-table-cell-numeric tk-v1-table-cell-shrink">
           {t(`${KEY}${label}`)}
           {index === 0 ? (
             <>
@@ -84,7 +84,10 @@ export function AffiliateWorkbenchCreatorMetricCells({ row }: { row: Metrics }) 
     : undefined;
   return (
     <>
-      <td className="tk-v1-table-cell-numeric" title={source}>
+      <td
+        className="tk-v1-table-cell-numeric tk-v1-table-cell-shrink affiliate-workbench-metric-gmv"
+        title={source}
+      >
         {amount}
         {gmv ? (
           <TkText as="div" tone="muted" size="supporting">
@@ -92,13 +95,13 @@ export function AffiliateWorkbenchCreatorMetricCells({ row }: { row: Metrics }) 
           </TkText>
         ) : null}
       </td>
-      <td className="tk-v1-table-cell-numeric" title={source}>
+      <td className="tk-v1-table-cell-numeric tk-v1-table-cell-shrink" title={source}>
         {postRate}
       </td>
-      <td className="tk-v1-table-cell-numeric" title={source}>
+      <td className="tk-v1-table-cell-numeric tk-v1-table-cell-shrink" title={source}>
         {count(row.creatorAverageVideoViews)}
       </td>
-      <td className="tk-v1-table-cell-numeric" title={source}>
+      <td className="tk-v1-table-cell-numeric tk-v1-table-cell-shrink" title={source}>
         {count(row.creatorUnitsSold)}
       </td>
     </>

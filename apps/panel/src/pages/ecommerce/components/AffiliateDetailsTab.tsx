@@ -169,11 +169,22 @@ export function AffiliateDetailsTab({ shops }: { shops: AffiliateAnalyticsShop[]
       <td
         key={key}
         className={affiliateDetailCellClass(key)}
-        title={key === "AFFILIATE_SAMPLE_REVIEWER" ? cell(row, key) : affiliateDetailTitle(row[key])}
+        title={
+          SENSITIVE_TEXT_FIELDS.has(key)
+            ? undefined
+            : key === "AFFILIATE_SAMPLE_REVIEWER"
+              ? cell(row, key)
+              : affiliateDetailTitle(row[key])
+        }
       >
         {SENSITIVE_TEXT_FIELDS.has(key) ? (
-          <TkPrivate sensitive>
-            <span className="tk-v1-table-record-name">{cell(row, key)}</span>
+          <TkPrivate
+            as="span"
+            className="tk-v1-table-record-name"
+            sensitive
+            title={affiliateDetailTitle(row[key]) ?? cell(row, key)}
+          >
+            {cell(row, key)}
           </TkPrivate>
         ) : (
           cell(row, key)
@@ -187,6 +198,7 @@ export function AffiliateDetailsTab({ shops }: { shops: AffiliateAnalyticsShop[]
     <div className="affiliate-tab">
       <TkPanel as="section" padding="none" data-tutorial-id="affiliate-analytics-details-query">
         <TkPanelHeader
+          headingLevel={2}
           eyebrow={t("ecommerce.affiliateAnalytics.details.eyebrow")}
           title={t("ecommerce.affiliateAnalytics.details.title")}
           description={t("ecommerce.affiliateAnalytics.details.subtitle")}
@@ -280,6 +292,7 @@ export function AffiliateDetailsTab({ shops }: { shops: AffiliateAnalyticsShop[]
 
       <TkPanel as="section" padding="none" data-tutorial-id="affiliate-analytics-details-results">
         <TkPanelHeader
+          headingLevel={2}
           eyebrow={
             resultEntity === "REVIEW"
               ? t("ecommerce.affiliateAnalytics.details.review")

@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import {
   TkButton,
@@ -30,6 +31,11 @@ export const CronJobForm = observer(function CronJobForm({
   onCancel,
 }: CronJobFormProps) {
   const { t } = useTranslation();
+  const baseId = useId();
+  const nameId = `${baseId}-name`;
+  const descId = `${baseId}-description`;
+  const messageId = `${baseId}-message`;
+  const textId = `${baseId}-text`;
   const cronForm = useCronForm({ mode, initialData, onSubmit });
   const payloadLabel =
     cronForm.form.payloadKind === "agentTurn" ? t("crons.fieldMessage") : t("crons.fieldText");
@@ -42,7 +48,7 @@ export const CronJobForm = observer(function CronJobForm({
       size="2xl"
       padding="none"
     >
-      <TkModalBody>
+      <TkModalBody scroll>
         <div className="crons-form-shell" data-tutorial-id="crons-form">
           {cronForm.submitError && <TkAlert tone="danger">{cronForm.submitError}</TkAlert>}
 
@@ -51,10 +57,11 @@ export const CronJobForm = observer(function CronJobForm({
               <div className="crons-form-section-title">{t("crons.sectionBasics")}</div>
               <div className="crons-form-two-col">
                 <div className="form-group crons-form-span-2">
-                  <label className="form-label-block">
+                  <label className="form-label-block" htmlFor={nameId}>
                     {t("crons.fieldName")} <span className="required">*</span>
                   </label>
                   <input
+                    id={nameId}
                     className="input-full"
                     value={cronForm.form.name}
                     onChange={(e) => cronForm.update("name", e.target.value)}
@@ -66,11 +73,12 @@ export const CronJobForm = observer(function CronJobForm({
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label-block">
+                  <div className="form-label-block">
                     {t("crons.fieldPayloadKind")} <span className="required">*</span>
                     <TkInfoTip label={t("crons.tooltipPayloadKind")} />
-                  </label>
+                  </div>
                   <Select
+                    ariaLabel={t("crons.fieldPayloadKind")}
                     value={cronForm.form.payloadKind}
                     onChange={(v) => cronForm.update("payloadKind", v as PayloadKind)}
                     options={PAYLOAD_KINDS.map((k) => ({
@@ -86,8 +94,11 @@ export const CronJobForm = observer(function CronJobForm({
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label-block">{t("crons.fieldDescription")}</label>
+                  <label className="form-label-block" htmlFor={descId}>
+                    {t("crons.fieldDescription")}
+                  </label>
                   <textarea
+                    id={descId}
                     className="input-full textarea-resize-vertical"
                     rows={2}
                     value={cronForm.form.description}
@@ -117,11 +128,12 @@ export const CronJobForm = observer(function CronJobForm({
               <div className="crons-form-section-title">{t("crons.sectionPayload")}</div>
               {cronForm.form.payloadKind === "agentTurn" ? (
                 <div className="form-group">
-                  <label className="form-label-block">
+                  <label className="form-label-block" htmlFor={messageId}>
                     {payloadLabel} <span className="required">*</span>
                     <TkInfoTip label={t("crons.tooltipMessage")} />
                   </label>
                   <textarea
+                    id={messageId}
                     className="input-full textarea-resize-vertical crons-prompt-textarea"
                     rows={8}
                     value={cronForm.form.message}
@@ -134,11 +146,12 @@ export const CronJobForm = observer(function CronJobForm({
                 </div>
               ) : (
                 <div className="form-group">
-                  <label className="form-label-block">
+                  <label className="form-label-block" htmlFor={textId}>
                     {payloadLabel} <span className="required">*</span>
                     <TkInfoTip label={t("crons.tooltipText")} />
                   </label>
                   <textarea
+                    id={textId}
                     className="input-full textarea-resize-vertical crons-prompt-textarea"
                     rows={8}
                     value={cronForm.form.text}

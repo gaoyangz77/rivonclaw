@@ -61,3 +61,31 @@ export function platformAppsForOnboardingSelection<T extends OnboardingPlatformA
     (app) => app.platform === platform && app.market === market && app.sellerType === sellerType,
   );
 }
+
+export interface ShopForSellerTypeCheck {
+  id: string;
+  platformAppId?: string | null;
+  region?: string | null;
+  shopName?: string | null;
+  alias?: string | null;
+}
+
+export function isUsCrossBorderShop(
+  shop: Pick<ShopForSellerTypeCheck, "platformAppId" | "region"> | null | undefined,
+  platformApps: ReadonlyArray<Pick<PlatformApp, "id" | "market" | "sellerType">>,
+): boolean {
+  if (!shop?.platformAppId) return false;
+  const app = platformApps.find((a) => a.id === shop.platformAppId);
+  return Boolean(
+    app &&
+      app.sellerType === GQL.PlatformSellerType.CrossBorder &&
+      (app.market === GQL.PlatformMarket.Us || shop.region === GQL.PlatformMarket.Us),
+  );
+}
+
+export function findUsCrossBorderShops<T extends ShopForSellerTypeCheck>(
+  shops: readonly T[],
+  platformApps: ReadonlyArray<Pick<PlatformApp, "id" | "market" | "sellerType">>,
+): T[] {
+  return shops.filter((shop) => isUsCrossBorderShop(shop, platformApps));
+}

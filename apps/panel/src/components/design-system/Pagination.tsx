@@ -52,6 +52,8 @@ export interface TkPaginationProps extends Omit<HTMLAttributes<HTMLElement>, "ch
   pageSize?: TkPaginationPageSize;
   /** Only where a list can be long, and only with a known `pageCount`. */
   jump?: TkPaginationJump;
+  /** Compact single-row layout for narrow sidebars/panes. */
+  compact?: boolean;
 }
 
 /**
@@ -72,6 +74,7 @@ export function TkPagination({
   disabled = false,
   pageSize,
   jump,
+  compact = false,
   className,
   ...props
 }: TkPaginationProps) {
@@ -91,10 +94,14 @@ export function TkPagination({
     <nav
       aria-label={label}
       aria-busy={loading || undefined}
-      className={cx("tk-v1-pagination", className)}
+      className={cx("tk-v1-pagination", compact && "tk-v1-pagination-compact", className)}
       {...props}
     >
-      <span className="tk-v1-pagination-summary" aria-live="polite">
+      <span
+        className="tk-v1-pagination-summary"
+        aria-live="polite"
+        title={typeof summary === "string" ? summary : undefined}
+      >
         {summary}
       </span>
       <div className="tk-v1-pagination-controls">

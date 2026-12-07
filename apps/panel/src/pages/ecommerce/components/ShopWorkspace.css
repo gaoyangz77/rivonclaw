@@ -31,15 +31,10 @@
 
 .cs-billing-access-card {
   border: 1px solid var(--tk-v1-border-subtle);
-  border-left: 3px solid var(--tk-v1-warning);
   border-radius: var(--tk-v1-radius-4);
   background: var(--tk-v1-bg-surface);
   padding: 16px;
   margin-bottom: 12px;
-}
-
-.cs-billing-access-active {
-  border-left-color: var(--tk-v1-success);
 }
 
 .cs-billing-access-head {

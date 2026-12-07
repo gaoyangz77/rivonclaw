@@ -5,10 +5,10 @@ import {
   useState,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
-  type ReactNode,
 } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
+import { Search } from "lucide-react";
 import { GQL } from "@rivonclaw/core";
 import { CustomerServiceReplyComposer } from "./components/CustomerServiceReplyComposer.js";
 import { useToast } from "../../components/Toast.js";
@@ -36,12 +36,16 @@ import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useRuntimeStatus } from "../../store/RuntimeStatusProvider.js";
 import {
   consumeOnboardingWizard,
+  consumeOnboardingWizardStep,
   dismissModuleGuide,
+  resolveEffectiveMilestones,
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
+import { openPanelRoute } from "../../lib/open-route.js";
 import {
   CustomerServiceQuickstartWizard,
   type QuickstartShopHandle,
+  type WizardStep,
 } from "./components/CustomerServiceQuickstartWizard.js";
 import { badReviewStatusLabel } from "./bad-review-labels.js";
 import { MarkdownMessage } from "../../components/markdown/MarkdownMessage.js";
@@ -79,12 +83,15 @@ import {
   TkInfoTip,
   TkKeyValueList,
   TkLoadingState,
+  TkMenu,
   TkModal as Modal,
   TkModalBody,
   TkModalFooter,
   TkModalHeader,
+  TkCollapsible,
   TkPageFrame,
-  TkPageHeader,
+  TkSignalTrace,
+  TkSkeleton,
   TkPagination,
   TkPanel,
   TkPanelFooter,
@@ -93,9 +100,10 @@ import {
   TkTabs,
   TkText,
   TkTextArea,
+  TkTooltip,
 } from "../../components/design-system/index.js";
 import { paginationLabels, paginationSummary } from "../../lib/pattern-labels.js";
-import type { TkTabItem } from "../../components/design-system/index.js";
+import type { TkMenuItem, TkTabItem } from "../../components/design-system/index.js";
 import type { Instance } from "mobx-state-tree";
 import type {
   CustomerServiceWorkspaceModel,
@@ -178,7 +186,7 @@ const mediaElementStyle: CSSProperties = {
   objectFit: "contain",
 };
 
-function CustomerServiceRemoteImageMessage({
+function CustomerServiceRemoteImageLink({
   alt,
   rich,
 }: {
@@ -191,20 +199,25 @@ function CustomerServiceRemoteImageMessage({
     setResolvedUrl(undefined);
   }, [rich.url]);
 
+  const frame = (
+    <span className="cs-message-media-frame" style={mediaFrameStyle(rich)}>
+      <RemoteMediaImage
+        alt={alt}
+        className="cs-message-image"
+        height={rich.height}
+        loading="lazy"
+        onResolvedUrlChange={setResolvedUrl}
+        sourceUrl={rich.url}
+        style={mediaElementStyle}
+        width={rich.width}
+      />
+    </span>
+  );
+
+  if (!resolvedUrl) return <span className="cs-message-image-link">{frame}</span>;
   return (
     <a className="cs-message-image-link" href={resolvedUrl} rel="noreferrer" target="_blank">
-      <span className="cs-message-media-frame" style={mediaFrameStyle(rich)}>
-        <RemoteMediaImage
-          alt={alt}
-          className="cs-message-image"
-          height={rich.height}
-          loading="lazy"
-          onResolvedUrlChange={setResolvedUrl}
-          sourceUrl={rich.url}
-          style={mediaElementStyle}
-          width={rich.width}
-        />
-      </span>
+      {frame}
     </a>
   );
 }
@@ -221,6 +234,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
   const onboardingState = useOnboardingState();
   const workspace = entityStore.customerServiceWorkspace;
   const [quickstartOpen, setQuickstartOpen] = useState(false);
+  const [quickstartInitialStep, setQuickstartInitialStep] = useState<WizardStep | null>(null);
   const autoOpenedQuickstartRef = useRef(false);
   const [conversationDetailsOpen, setConversationDetailsOpen] = useState(false);
   const [openConversationOrderKey, setOpenConversationOrderKey] = useState<string | null>(null);
@@ -244,6 +258,8 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
   const conversationDetailsRef = useRef<HTMLDivElement | null>(null);
   const conversationOrderRef = useRef<HTMLDivElement | null>(null);
   const conversationCouponRef = useRef<HTMLDivElement | null>(null);
+  const conversationOrderTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const conversationCouponTriggerRef = useRef<HTMLButtonElement | null>(null);
   const conversationListRef = useRef<HTMLDivElement | null>(null);
   const messageListRef = useRef<HTMLDivElement | null>(null);
   const olderMessagesScrollRef = useRef<OlderMessagesScrollSnapshot | null>(null);
@@ -255,6 +271,14 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
   const shops = entityStore.shops;
   const isDemoMode = onboardingState.demoModeActive && shops.length === 0;
+  const isOwner = user?.isOwner ?? true;
+  const anyShopCsEnabled = shops.some((candidate) =>
+    Boolean(candidate.services?.customerService?.enabled),
+  );
+  const effectiveMilestones = resolveEffectiveMilestones(onboardingState, {
+    shopCount: shops.length,
+    hasAnyCsEnabled: anyShopCsEnabled,
+  });
   const quickstartShop =
     ((workspace.conversationShopId
       ? shops.find((candidate) => candidate.id === workspace.conversationShopId)
@@ -266,14 +290,22 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
 
   useEffect(() => {
     if (onboardingState.pendingWizard === "cs" && consumeOnboardingWizard("cs") === "cs") {
+      const requestedStep = consumeOnboardingWizardStep();
+      setQuickstartInitialStep(
+        requestedStep === 1 || requestedStep === 2 || requestedStep === 3 || requestedStep === 4
+          ? requestedStep
+          : null,
+      );
       autoOpenedQuickstartRef.current = true;
       setQuickstartOpen(true);
       return;
     }
     const isRealShopUnconfigured =
+      isOwner &&
       shops.length > 0 &&
       !isDemoMode &&
-      !onboardingState.milestones.csQuickstartDone &&
+      !anyShopCsEnabled &&
+      !effectiveMilestones.csQuickstartDone &&
       !onboardingState.dismissedModuleGuides.cs &&
       !onboardingState.assistantDismissed &&
       (!quickstartShop?.services?.customerService?.enabled ||
@@ -284,9 +316,11 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
     }
   }, [
     onboardingState.pendingWizard,
-    onboardingState.milestones.csQuickstartDone,
+    effectiveMilestones.csQuickstartDone,
     onboardingState.dismissedModuleGuides.cs,
     onboardingState.assistantDismissed,
+    isOwner,
+    anyShopCsEnabled,
     shops.length,
     isDemoMode,
     quickstartShop,
@@ -453,8 +487,17 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
       if (conversationDetailsRef.current?.contains(event.target as Node)) return;
       setConversationDetailsOpen(false);
     };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setConversationDetailsOpen(false);
+      conversationDetailsRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    };
     document.addEventListener("pointerdown", closeOnOutsidePointer);
-    return () => document.removeEventListener("pointerdown", closeOnOutsidePointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
   }, [conversationDetailsOpen]);
 
   useEffect(() => {
@@ -463,8 +506,17 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
       if (conversationOrderRef.current?.contains(event.target as Node)) return;
       setOpenConversationOrderKey(null);
     };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpenConversationOrderKey(null);
+      conversationOrderTriggerRef.current?.focus();
+    };
     document.addEventListener("pointerdown", closeOnOutsidePointer);
-    return () => document.removeEventListener("pointerdown", closeOnOutsidePointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
   }, [conversationOrderOpen]);
 
   useEffect(() => {
@@ -473,8 +525,17 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
       if (conversationCouponRef.current?.contains(event.target as Node)) return;
       setOpenConversationCouponKey(null);
     };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpenConversationCouponKey(null);
+      conversationCouponTriggerRef.current?.focus();
+    };
     document.addEventListener("pointerdown", closeOnOutsidePointer);
-    return () => document.removeEventListener("pointerdown", closeOnOutsidePointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
   }, [conversationCouponOpen]);
 
   useEffect(() => {
@@ -574,7 +635,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
     try {
       await workspace.generateConversationSummary(i18n.language);
       showToast(t("ecommerce.customerServiceWorkspace.summaryCreated"), "success");
-    } catch (err) {
+    } catch {
       showToast(t(csSummaryErrorKey(workspace.conversationSummaryErrorCode)), "error");
     }
   }
@@ -617,7 +678,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
     return (
       <TkPageFrame>
         <TkPanel>
-          <p>{t("common.loading")}</p>
+          <TkLoadingState label={t("common.loading")} />
         </TkPanel>
       </TkPageFrame>
     );
@@ -627,8 +688,10 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
     return (
       <TkPageFrame>
         <TkPanel>
-          <h2>{t("auth.loginRequired")}</h2>
-          <p>{t("auth.loginFromSidebar")}</p>
+          <TkEmptyState
+            title={t("auth.loginRequired")}
+            description={t("auth.loginFromSidebar")}
+          />
         </TkPanel>
       </TkPageFrame>
     );
@@ -642,21 +705,54 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         } as CSSProperties);
 
   function startConversationResize(event: ReactPointerEvent<HTMLDivElement>) {
+    const target = event.currentTarget;
+    const pointerId = event.pointerId;
     const startX = event.clientX;
     const startWidth =
       conversationListRef.current?.getBoundingClientRect().width ??
       workspace.conversationListWidth ??
-      300;
-    event.currentTarget.setPointerCapture(event.pointerId);
+      320;
+    target.setPointerCapture?.(pointerId);
     const move = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== pointerId) return;
       workspace.setConversationListWidth(startWidth + moveEvent.clientX - startX);
     };
     const stop = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+      window.removeEventListener("blur", stop);
+      target.removeEventListener("lostpointercapture", stop);
+      if (target.hasPointerCapture?.(pointerId)) {
+        target.releasePointerCapture?.(pointerId);
+      }
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    window.addEventListener("blur", stop);
+    target.addEventListener("lostpointercapture", stop);
+  }
+
+  function handleConversationResizeKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const currentWidth =
+      conversationListRef.current?.getBoundingClientRect().width ??
+      workspace.conversationListWidth ??
+      320;
+    const step = event.shiftKey ? 48 : 24;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      workspace.setConversationListWidth(currentWidth - step);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      workspace.setConversationListWidth(currentWidth + step);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      workspace.setConversationListWidth(280);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      workspace.setConversationListWidth(620);
+    }
   }
 
   async function openConversationEscalation(item: Conversation) {
@@ -737,7 +833,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
 
     if (rich.kind === "image") {
       return (
-        <CustomerServiceRemoteImageMessage
+        <CustomerServiceRemoteImageLink
           alt={t("ecommerce.customerServiceWorkspace.imageMessage")}
           rich={rich}
         />
@@ -779,7 +875,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         <div className="cs-message-card-ids">
           {rich.ids.map((id) => (
             <button
-              className="cs-message-card-id"
+              className="cs-message-card-id tk-v1-transition-surface"
               key={`${id.labelKey}:${id.value}`}
               type="button"
               onClick={() =>
@@ -796,12 +892,14 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
     );
   }
 
+  const csLiveRuleEnabled = !isDemoMode && Boolean(quickstartShop?.services?.customerService?.enabled);
+
   const conversationFilterControls = (
     <>
       <TkChoiceSelect
         label={t("ecommerce.customerServiceWorkspace.filterShop")}
         hideLabel
-        width="md"
+        className="cs-conversation-shop-select"
         value={workspace.conversationShopId}
         onChange={(value) => workspace.setConversationShopId(value)}
         options={shopOptions}
@@ -811,7 +909,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
       <TkField
         label={t("ecommerce.customerServiceWorkspace.filterSearch")}
         hideLabel
-        width="lg"
+        className="cs-conversation-search-field"
         value={workspace.conversationSearchDraft}
         onChange={(event) => workspace.setConversationSearchDraft(event.target.value)}
         onPaste={(event) => {
@@ -832,24 +930,33 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         }}
         placeholder={t("ecommerce.customerServiceWorkspace.conversationSearchPlaceholder")}
         suffix={
-          workspace.conversationSearch ? (
+          <>
+            {workspace.conversationSearch ? (
+              <TkIconButton
+                label={t("ecommerce.customerServiceWorkspace.clearSearch")}
+                variant="ghost"
+                size="sm"
+                onClick={() => workspace.clearConversationSearch()}
+              >
+                <CloseIcon aria-hidden="true" />
+              </TkIconButton>
+            ) : null}
             <TkIconButton
-              label={t("ecommerce.customerServiceWorkspace.clearSearch")}
+              label={t("ecommerce.customerServiceWorkspace.search")}
               variant="ghost"
               size="sm"
-              onClick={() => workspace.clearConversationSearch()}
+              onClick={() => workspace.applyConversationSearch()}
             >
-              <CloseIcon aria-hidden="true" />
+              <Search size={14} aria-hidden="true" />
             </TkIconButton>
-          ) : undefined
+          </>
         }
       />
-      <TkButton onClick={() => workspace.applyConversationSearch()}>
-        {t("ecommerce.customerServiceWorkspace.search")}
-      </TkButton>
       <div className="cs-conversation-filter-buttons">
         <TkButton
+          size="sm"
           aria-expanded={conversationAdvancedFiltersOpen}
+          aria-controls="cs-advanced-filters"
           className={`cs-advanced-filter-toggle${conversationAdvancedFiltersOpen ? " active" : ""}`}
           leadingIcon={<ChevronRightIcon aria-hidden="true" />}
           onClick={() => setConversationAdvancedFiltersOpen((value) => !value)}
@@ -859,6 +966,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
             : t("ecommerce.customerServiceWorkspace.showAdvancedFilters")}
         </TkButton>
         <TkIconButton
+          size="sm"
           label={
             workspace.conversationsLoading
               ? t("common.loading")
@@ -869,57 +977,79 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         >
           <RefreshIcon aria-hidden="true" />
         </TkIconButton>
+        {csLiveRuleEnabled ? (
+          // The AI is answering: an AI Teal signal mark (static; the screen's one running signal is
+          // kept for the AI at work).
+          <TkBadge
+            tone="accent"
+            dot
+            aria-haspopup="dialog"
+            title={t("onboardingCs.liveStatusBar")}
+            onClick={() => setQuickstartOpen(true)}
+          >
+            {t("onboardingCs.editRulesBtn")}
+          </TkBadge>
+        ) : null}
       </div>
     </>
   );
 
   return (
     <TkPageFrame className="cs-workspace-page" layout="workspace">
-      <TkPageHeader
-        data-tutorial-id="cs-header"
-        className="cs-workspace-header"
-        copyClassName="cs-workspace-header-copy"
-        actionsClassName="cs-workspace-header-filters"
-        actionsProps={{ "data-tutorial-id": "cs-conversation-filters" }}
-        title={t("ecommerce.customerServiceWorkspace.conversationsPageTitle")}
-        actions={conversationFilterControls}
-      />
+      <h1 className="sr-only">
+        {t("ecommerce.customerServiceWorkspace.conversationsPageTitle")}
+      </h1>
 
-      {!isDemoMode && quickstartShop?.services?.customerService?.enabled ? (
-        <TkPanel variant="subtle" padding="sm" className="cs-nux-live-bar">
-          <div className="cs-nux-page-banner-row">
-            <div className="cs-nux-page-banner-copy">
-              <strong>✅ {t("onboardingCs.liveStatusBar")}</strong>
+      {!isDemoMode &&
+        isOwner &&
+        !anyShopCsEnabled &&
+        !effectiveMilestones.csQuickstartDone &&
+        !onboardingState.dismissedModuleGuides.cs &&
+        !onboardingState.assistantDismissed && (
+          <TkPanel variant="subtle" padding="sm" className="cs-nux-page-banner">
+            <div className="cs-nux-page-banner-row">
+              <div className="cs-nux-page-banner-copy">
+                <strong>{t("onboardingCs.bannerTitle")}</strong>
+                <span>{t("onboardingCs.bannerDescription")}</span>
+              </div>
+              <div className="cs-nux-page-banner-actions">
+                <TkButton variant="primary" size="sm" onClick={() => setQuickstartOpen(true)}>
+                  {t("onboardingCs.bannerCta")}
+                </TkButton>
+                <TkButton variant="ghost" size="sm" onClick={() => dismissModuleGuide("cs")}>
+                  {t("onboardingCs.bannerDismiss")}
+                </TkButton>
+              </div>
             </div>
-            <div className="cs-nux-page-banner-actions">
-              <TkButton variant="secondary" size="sm" onClick={() => setQuickstartOpen(true)}>
-                {t("onboardingCs.editRulesBtn")}
-              </TkButton>
-            </div>
-          </div>
-        </TkPanel>
-      ) : !onboardingState.milestones.csQuickstartDone &&
-        !onboardingState.dismissedModuleGuides.cs ? (
-        <TkPanel variant="subtle" padding="sm" className="cs-nux-page-banner">
-          <div className="cs-nux-page-banner-row">
-            <div className="cs-nux-page-banner-copy">
-              <strong>{t("onboardingCs.bannerTitle")}</strong>
-              <span>{t("onboardingCs.bannerDescription")}</span>
-            </div>
-            <div className="cs-nux-page-banner-actions">
-              <TkButton variant="primary" size="sm" onClick={() => setQuickstartOpen(true)}>
-                {t("onboardingCs.bannerCta")}
-              </TkButton>
-              <TkButton variant="ghost" size="sm" onClick={() => dismissModuleGuide("cs")}>
-                {t("onboardingCs.bannerDismiss")}
-              </TkButton>
-            </div>
-          </div>
-        </TkPanel>
-      ) : null}
+          </TkPanel>
+        )}
 
       <TkPanel as="section" padding="none" clip className="cs-workspace-panel">
-        {conversationAdvancedFiltersOpen ? (
+        <div className="cs-conversation-categories" data-tutorial-id="cs-header">
+          <TkTabs
+            variant="line"
+            scrollable
+            label={t("ecommerce.customerServiceWorkspace.filterConversationStatus")}
+            items={conversationCategoryTabs}
+            value={workspace.conversationCategory}
+            onChange={(value) => workspace.setConversationCategory(value as ConversationCategory)}
+          />
+          <div
+            className="cs-conversation-topbar-controls"
+            data-tutorial-id="cs-conversation-filters"
+          >
+            {conversationFilterControls}
+          </div>
+          {/* A list error (e.g. an invalid search) also fails the counts; show only the list's. */}
+          {workspace.conversationCountsError && !workspace.conversationsError ? (
+            <TkAlert tone="danger">
+              {t("ecommerce.customerServiceWorkspace.conversationCountsLoadFailed")}
+            </TkAlert>
+          ) : null}
+        </div>
+
+        {/* Advanced filters open in place: the row grows and fades in instead of popping. */}
+        <TkCollapsible id="cs-advanced-filters" open={conversationAdvancedFiltersOpen}>
           <div className="cs-conversation-filter-secondary">
             <TkChoiceSelect
               label={t("ecommerce.customerServiceWorkspace.filterAiState")}
@@ -961,24 +1091,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
               ]}
             />
           </div>
-        ) : null}
-
-        <div className="cs-conversation-categories">
-          <TkTabs
-            variant="line"
-            scrollable
-            label={t("ecommerce.customerServiceWorkspace.filterConversationStatus")}
-            items={conversationCategoryTabs}
-            value={workspace.conversationCategory}
-            onChange={(value) => workspace.setConversationCategory(value as ConversationCategory)}
-          />
-          {/* A list error (e.g. an invalid search) also fails the counts; show only the list's. */}
-          {workspace.conversationCountsError && !workspace.conversationsError ? (
-            <TkAlert tone="danger">
-              {t("ecommerce.customerServiceWorkspace.conversationCountsLoadFailed")}
-            </TkAlert>
-          ) : null}
-        </div>
+        </TkCollapsible>
 
         <div
           className="cs-conversation-shell"
@@ -999,7 +1112,11 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                     : workspace.conversationsError}
                 </TkAlert>
               )}
-              {workspace.conversationsLoading && conversationItems.length === 0 ? null : conversationItems.length === 0 && orderDrafts.length === 0 ? (
+              {workspace.conversationsLoading && conversationItems.length === 0 ? (
+                // The first load holds the shape of the inbox, so rows land without a jump; the
+                // dimming overlay below announces the wait.
+                <TkSkeleton variant="list" rows={6} />
+              ) : conversationItems.length === 0 && orderDrafts.length === 0 ? (
                 <TkEmptyState title={t("ecommerce.customerServiceWorkspace.conversationEmpty")} />
               ) : (
                 <>
@@ -1047,6 +1164,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
             <TkPanelFooter>
               <TkPagination
                 {...paginationLabels(t)}
+                compact
                 summary={
                   workspace.conversationTotal === 0
                     ? paginationSummary(t, { page: 1, pageSize: 1, shown: 0, total: 0 })
@@ -1071,11 +1189,16 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
           </div>
 
           <div
-            className="cs-conversation-resizer"
+            className="cs-conversation-resizer tk-v1-transition-surface"
             role="separator"
+            tabIndex={0}
             aria-orientation="vertical"
+            aria-valuemin={280}
+            aria-valuemax={620}
+            aria-valuenow={Math.round(workspace.conversationListWidth ?? 320)}
             aria-label={t("ecommerce.customerServiceWorkspace.resizeConversationList")}
             onPointerDown={startConversationResize}
+            onKeyDown={handleConversationResizeKeyDown}
           />
 
           <div className="cs-conversation-detail" data-tutorial-id="cs-conversation-detail">
@@ -1102,6 +1225,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                       <TkPrivate
                         as="p"
                         sensitive={shopLabel(selectedConversation.shopId).sensitive}
+                        title={shopLabel(selectedConversation.shopId).text}
                       >
                         {shopLabel(selectedConversation.shopId).text}
                       </TkPrivate>
@@ -1121,60 +1245,31 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                         : t("ecommerce.customerServiceWorkspace.summarize")}
                     </TkButton>
                     {selectedConversation.openEscalationCount > 0 && (
-                      <span
-                        className="has-tooltip cs-dismiss-escalation-action"
-                        data-tooltip={t(
-                          "ecommerce.customerServiceWorkspace.dismissEscalationTooltip",
-                        )}
-                      >
-                        <TkButton
-                          size="sm"
-                          onClick={() =>
-                            setDismissEscalationConfirm({
-                              kind: "conversation",
-                              conversation: selectedConversation,
-                            })
-                          }
-                          disabled={workspace.isConversationEscalationClearing(
-                            selectedConversation.conversationId,
-                          )}
-                        >
-                          {workspace.isConversationEscalationClearing(
-                            selectedConversation.conversationId,
-                          )
-                            ? t("common.loading")
-                            : t("ecommerce.customerServiceWorkspace.dismissEscalation")}
-                        </TkButton>
-                      </span>
-                    )}
-                    {selectedConversation.isOpen !== false && (
-                      <span
-                        className="has-tooltip cs-end-session-action"
-                        data-tooltip={
-                          selectedConversation.openEscalationCount > 0
-                            ? t("ecommerce.customerServiceWorkspace.endSessionDisabledTooltip")
-                            : t("ecommerce.customerServiceWorkspace.endSessionTooltip")
-                        }
-                      >
-                        <TkButton
-                          size="sm"
-                          onClick={() =>
-                            setEndSessionConfirm({ conversation: selectedConversation })
-                          }
-                          disabled={
-                            selectedConversation.openEscalationCount > 0 ||
-                            workspace.isConversationSessionEnding(
+                      <TkTooltip
+                        label={t("ecommerce.customerServiceWorkspace.dismissEscalationTooltip")}
+                        placement="bottom"
+                        trigger={(tipProps) => (
+                          <TkButton
+                            {...tipProps}
+                            size="sm"
+                            onClick={() =>
+                              setDismissEscalationConfirm({
+                                kind: "conversation",
+                                conversation: selectedConversation,
+                              })
+                            }
+                            disabled={workspace.isConversationEscalationClearing(
+                              selectedConversation.conversationId,
+                            )}
+                          >
+                            {workspace.isConversationEscalationClearing(
                               selectedConversation.conversationId,
                             )
-                          }
-                        >
-                          {workspace.isConversationSessionEnding(
-                            selectedConversation.conversationId,
-                          )
-                            ? t("common.loading")
-                            : t("ecommerce.customerServiceWorkspace.endSession")}
-                        </TkButton>
-                      </span>
+                              ? t("common.loading")
+                              : t("ecommerce.customerServiceWorkspace.dismissEscalation")}
+                          </TkButton>
+                        )}
+                      />
                     )}
                     <TkButton
                       size="sm"
@@ -1219,6 +1314,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                         ref={conversationOrderRef}
                       >
                         <TkButton
+                          ref={conversationOrderTriggerRef}
                           size="sm"
                           className={
                             conversationOrderOpen
@@ -1239,7 +1335,10 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                         >
                           {t("ecommerce.customerServiceWorkspace.order")}
                         </TkButton>
-                        <div className="cs-conversation-order-layer">
+                        <div
+                          className="cs-conversation-order-layer"
+                          hidden={!conversationOrderOpen}
+                        >
                           <div className="cs-conversation-order-popover">
                             <ConversationOrderList
                               orderIds={conversationOrderIds}
@@ -1293,6 +1392,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                       ref={conversationCouponRef}
                     >
                       <TkButton
+                        ref={conversationCouponTriggerRef}
                         size="sm"
                         className={
                           conversationCouponOpen
@@ -1312,7 +1412,10 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                       >
                         {t("ecommerce.customerServiceWorkspace.coupon")}
                       </TkButton>
-                      <div className="cs-conversation-coupon-layer">
+                      <div
+                        className="cs-conversation-coupon-layer"
+                        hidden={!conversationCouponOpen}
+                      >
                         <div className="cs-conversation-coupon-popover">
                           <ConversationCouponPicker
                             workspace={workspace}
@@ -1331,28 +1434,59 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                       }
                       ref={conversationDetailsRef}
                     >
-                      <TkButton
-                        size="sm"
-                        className={
-                          conversationDetailsOpen
-                            ? "cs-conversation-more-trigger active"
-                            : "cs-conversation-more-trigger"
-                        }
-                        aria-expanded={conversationDetailsOpen}
-                        onClick={() => {
-                          setConversationDetailsOpen((open) => {
-                            const nextOpen = !open;
-                            if (nextOpen) {
-                              setOpenConversationOrderKey(null);
-                              setOpenConversationCouponKey(null);
-                            }
-                            return nextOpen;
-                          });
-                        }}
+                      <TkMenu
+                        label={t("crons.moreActions")}
+                        triggerLabel="···"
+                        triggerAriaLabel={t("crons.moreActions")}
+                        triggerSize="sm"
+                        placement="bottom-end"
+                        items={[
+                          {
+                            id: "details",
+                            label: t("ecommerce.customerServiceWorkspace.details"),
+                            onSelect: () => {
+                              setConversationDetailsOpen((open) => {
+                                const nextOpen = !open;
+                                if (nextOpen) {
+                                  setOpenConversationOrderKey(null);
+                                  setOpenConversationCouponKey(null);
+                                }
+                                return nextOpen;
+                              });
+                            },
+                          },
+                          ...((selectedConversation.isOpen !== false
+                            ? [
+                                {
+                                  id: "end-session",
+                                  label: workspace.isConversationSessionEnding(
+                                    selectedConversation.conversationId,
+                                  )
+                                    ? t("common.loading")
+                                    : t("ecommerce.customerServiceWorkspace.endSession"),
+                                  description:
+                                    selectedConversation.openEscalationCount > 0
+                                      ? t(
+                                          "ecommerce.customerServiceWorkspace.endSessionDisabledTooltip",
+                                        )
+                                      : undefined,
+                                  tone: "danger",
+                                  disabled:
+                                    selectedConversation.openEscalationCount > 0 ||
+                                    workspace.isConversationSessionEnding(
+                                      selectedConversation.conversationId,
+                                    ),
+                                  onSelect: () =>
+                                    setEndSessionConfirm({ conversation: selectedConversation }),
+                                },
+                              ]
+                            : []) satisfies TkMenuItem[]),
+                        ]}
+                      />
+                      <div
+                        className="cs-conversation-popover"
+                        hidden={!conversationDetailsOpen}
                       >
-                        {t("ecommerce.customerServiceWorkspace.details")}
-                      </TkButton>
-                      <div className="cs-conversation-popover">
                         <div className="cs-conversation-popover-head">
                           <span>{t("ecommerce.customerServiceWorkspace.conversationDetails")}</span>
                           {selectedConversation.openEscalationCount > 0 && (
@@ -1447,12 +1581,44 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                   aria-label={t("ecommerce.customerServiceWorkspace.messages")}
                 >
                   {workspace.conversationMessagesError && (
-                    <TkAlert tone="danger">{workspace.conversationMessagesError}</TkAlert>
+                    <TkAlert
+                      tone="danger"
+                      actions={
+                        <TkButton
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => void workspace.fetchConversationMessages(i18n.language)}
+                        >
+                          {t("ecommerce.customerServiceWorkspace.orderRetry")}
+                        </TkButton>
+                      }
+                    >
+                      {workspace.conversationMessagesError}
+                    </TkAlert>
                   )}
                   {workspace.conversationSummaryErrorCode && (
-                    <TkAlert tone="danger">
+                    <TkAlert
+                      tone="danger"
+                      actions={
+                        <TkButton
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => void summarizeConversation()}
+                        >
+                          {t("ecommerce.customerServiceWorkspace.orderRetry")}
+                        </TkButton>
+                      }
+                    >
                       {t(csSummaryErrorKey(workspace.conversationSummaryErrorCode))}
                     </TkAlert>
+                  )}
+                  {workspace.messageTranslationLoading && (
+                    // The AI at work on this conversation: the shared signal trace (README 7).
+                    <TkSignalTrace
+                      compact
+                      state="thinking"
+                      label={t("ecommerce.customerServiceWorkspace.aiSignal.translating")}
+                    />
                   )}
                   {translationActive && workspace.messageTranslationErrorCode && (
                     <TkAlert tone="danger">
@@ -1477,7 +1643,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                   )}
                   {workspace.conversationMessagesLoading &&
                   workspace.conversationMessages.length === 0 ? (
-                    <TkLoadingState label={t("common.loading")} />
+                    <TkSkeleton variant="thread" rows={4} label={t("common.loading")} />
                   ) : workspace.conversationMessages.length === 0 &&
                     !workspace.conversationSummary ? (
                     <TkEmptyState title={t("ecommerce.customerServiceWorkspace.noMessages")} />
@@ -1528,11 +1694,11 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                                 <span>
                                   {message.sender?.nickname || message.sender?.role || "-"}
                                 </span>
-                                <span>
+                                <time className="cs-message-time">
                                   {message.createTime
                                     ? formatCompactDateTime(message.createTime)
                                     : ""}
-                                </span>
+                                </time>
                               </div>
                               {renderMessageContent(message)}
                             </>
@@ -1618,9 +1784,13 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
       />
       <CustomerServiceQuickstartWizard
         isOpen={quickstartOpen}
-        onClose={() => setQuickstartOpen(false)}
+        onClose={() => {
+          setQuickstartOpen(false);
+          setQuickstartInitialStep(null);
+        }}
         shop={quickstartShop}
         isDemo={isDemoMode}
+        initialStep={quickstartInitialStep}
         myDeviceId={runtimeStatus.deviceId || null}
         onCompleted={() => {
           void entityStore.fetchShops().catch(() => {});
@@ -1630,22 +1800,14 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
           if (onNavigate) {
             onNavigate("/connections/channels");
           } else {
-            window.dispatchEvent(
-              new CustomEvent("rivonclaw:open-route", {
-                detail: { path: "/connections/channels" },
-              }),
-            );
+            openPanelRoute("/connections/channels");
           }
         }}
         onOpenSettings={() => {
           if (onNavigate) {
             onNavigate("/commerce/customer-service/rules");
           } else {
-            window.dispatchEvent(
-              new CustomEvent("rivonclaw:open-route", {
-                detail: { path: "/commerce/customer-service/rules" },
-              }),
-            );
+            openPanelRoute("/commerce/customer-service/rules");
           }
         }}
         onNotify={(message, tone) => showToast(message, tone)}
@@ -1776,19 +1938,21 @@ const EscalationDetailModal = observer(function EscalationDetailModal({
       </TkModalBody>
       <TkModalFooter
         actions={
-          <span
-            className="has-tooltip cs-dismiss-escalation-action"
-            data-tooltip={t("ecommerce.customerServiceWorkspace.dismissEscalationTooltip")}
-          >
-            <TkButton
-              onClick={requestDismissEscalation}
-              disabled={workspace.dismissingEscalation || workspace.respondingEscalation}
-            >
-              {workspace.dismissingEscalation
-                ? t("common.loading")
-                : t("ecommerce.customerServiceWorkspace.dismissEscalation")}
-            </TkButton>
-          </span>
+          <TkTooltip
+            label={t("ecommerce.customerServiceWorkspace.dismissEscalationTooltip")}
+            placement="top"
+            trigger={(tipProps) => (
+              <TkButton
+                {...tipProps}
+                onClick={requestDismissEscalation}
+                disabled={workspace.dismissingEscalation || workspace.respondingEscalation}
+              >
+                {workspace.dismissingEscalation
+                  ? t("common.loading")
+                  : t("ecommerce.customerServiceWorkspace.dismissEscalation")}
+              </TkButton>
+            )}
+          />
         }
         primary={
           <TkButton
@@ -1848,114 +2012,125 @@ function BadReviewModal({
       onClose={onClose}
       title={t("ecommerce.customerServiceWorkspace.badReviewModalTitle")}
       size="xl"
+      padding="none"
+      hideHeader
     >
       {conversation && (
-        <div className="cs-bad-review-modal">
-          <div className="cs-bad-review-modal-head">
-            <div>
-              <strong>{buyerLabel(conversation)}</strong>
-              <TkPrivate as="span" sensitive={shopLabel(conversation.shopId).sensitive}>
-                {shopLabel(conversation.shopId).text}
-              </TkPrivate>
-            </div>
-            <div className="cs-bad-review-head-meta">
-              <span>{t("ecommerce.customerServiceWorkspace.badReviewConversation")}</span>
-              <code>{conversation.conversationId}</code>
-            </div>
-          </div>
-          <div className="cs-bad-review-summary">
-            <div className="cs-bad-review-summary-item danger">
-              <span>{t("ecommerce.customerServiceWorkspace.badReviewCount")}</span>
-              <strong>{reviews.length}</strong>
-            </div>
-            <div className="cs-bad-review-summary-item">
-              <span>{t("ecommerce.customerServiceWorkspace.badReviewWorstRating")}</span>
-              <strong>
-                {worstRating == null
-                  ? "-"
-                  : t("ecommerce.customerServiceWorkspace.badReviewRating", {
-                      rating: worstRating,
-                    })}
-              </strong>
-            </div>
-            <div className="cs-bad-review-summary-item">
-              <span>{t("ecommerce.customerServiceWorkspace.badReviewLatest")}</span>
-              <strong>{latestReviewTime ? formatCompactDateTime(latestReviewTime) : "-"}</strong>
-            </div>
-          </div>
-          <div className="cs-bad-review-list">
-            {reviews.map((review) => (
-              <article className="cs-bad-review-card data-card-hover" key={review.id}>
-                <div className="cs-bad-review-card-head">
-                  <div className="cs-bad-review-rating-block">
-                    <span className="cs-bad-review-rating-number">{review.rating ?? "-"}</span>
-                    <span>{t("ecommerce.customerServiceWorkspace.badReviewStars")}</span>
-                  </div>
-                  <div className="cs-bad-review-card-title">
-                    <strong>
-                      {review.title || t("ecommerce.customerServiceWorkspace.badReviewUntitled")}
-                    </strong>
-                    <span>
-                      {review.reviewCreateTime
-                        ? formatCompactDateTime(review.reviewCreateTime)
-                        : "-"}
-                    </span>
-                  </div>
-                  <span
-                    className={`cs-bad-review-status ${badReviewFollowUpClass(review.followUpStatus)}`}
-                  >
-                    {badReviewFollowUpLabel(review.followUpStatus, t)}
-                  </span>
-                  {review.handlingStatus ? (
-                    <span className="cs-bad-review-status">
-                      {badReviewStatusLabel(t, review.handlingStatus)}
-                    </span>
-                  ) : null}
-                  {manualShop &&
-                  conversation?.buyerUserId &&
-                  review.handlingStatus !== GQL.ProductReviewHandlingStatus.InProgress ? (
-                    <TkButton
-                      size="sm"
-                      variant="primary"
-                      loading={startingReviewId === review.id}
-                      onClick={() => startFollowUp(review.id)}
+        <>
+          <TkModalHeader
+            title={t("ecommerce.customerServiceWorkspace.badReviewModalTitle")}
+            meta={
+              <>
+                <span>{buyerLabel(conversation)}</span>
+                <TkPrivate as="span" sensitive={shopLabel(conversation.shopId).sensitive}>
+                  {shopLabel(conversation.shopId).text}
+                </TkPrivate>
+                <span>
+                  {t("ecommerce.customerServiceWorkspace.badReviewConversation")}{" "}
+                  <code>{conversation.conversationId}</code>
+                </span>
+              </>
+            }
+          />
+          <TkModalBody scroll>
+            <div className="cs-bad-review-modal">
+              <div className="cs-bad-review-summary">
+                <div className="cs-bad-review-summary-item danger">
+                  <span>{t("ecommerce.customerServiceWorkspace.badReviewCount")}</span>
+                  <strong>{reviews.length}</strong>
+                </div>
+                <div className="cs-bad-review-summary-item">
+                  <span>{t("ecommerce.customerServiceWorkspace.badReviewWorstRating")}</span>
+                  <strong>
+                    {worstRating == null
+                      ? "-"
+                      : t("ecommerce.customerServiceWorkspace.badReviewRating", {
+                          rating: worstRating,
+                        })}
+                  </strong>
+                </div>
+                <div className="cs-bad-review-summary-item">
+                  <span>{t("ecommerce.customerServiceWorkspace.badReviewLatest")}</span>
+                  <strong>{latestReviewTime ? formatCompactDateTime(latestReviewTime) : "-"}</strong>
+                </div>
+              </div>
+              <div className="cs-bad-review-list">
+                {reviews.map((review) => (
+                  <article className="cs-bad-review-card" key={review.id}>
+                    <div className="cs-bad-review-card-head">
+                      <div className="cs-bad-review-rating-block">
+                        <span className="cs-bad-review-rating-number">{review.rating ?? "-"}</span>
+                        <span>{t("ecommerce.customerServiceWorkspace.badReviewStars")}</span>
+                      </div>
+                      <div className="cs-bad-review-card-title">
+                        <strong>
+                          {review.title || t("ecommerce.customerServiceWorkspace.badReviewUntitled")}
+                        </strong>
+                        <span>
+                          {review.reviewCreateTime
+                            ? formatCompactDateTime(review.reviewCreateTime)
+                            : "-"}
+                        </span>
+                      </div>
+                      <div className="cs-bad-review-card-actions">
+                        <span
+                          className={`cs-bad-review-status ${badReviewFollowUpClass(review.followUpStatus)}`}
+                        >
+                          {badReviewFollowUpLabel(review.followUpStatus, t)}
+                        </span>
+                        {review.handlingStatus ? (
+                          <span className="cs-bad-review-status">
+                            {badReviewStatusLabel(t, review.handlingStatus)}
+                          </span>
+                        ) : null}
+                        {manualShop &&
+                        conversation?.buyerUserId &&
+                        review.handlingStatus !== GQL.ProductReviewHandlingStatus.InProgress ? (
+                          <TkButton
+                            size="sm"
+                            variant="primary"
+                            loading={startingReviewId === review.id}
+                            onClick={() => startFollowUp(review.id)}
+                          >
+                            {t("ecommerce.badReview.actions.startFollowUp")}
+                          </TkButton>
+                        ) : null}
+                      </div>
+                    </div>
+                    <p
+                      className={
+                        review.content || review.title
+                          ? "cs-bad-review-content"
+                          : "cs-bad-review-content empty"
+                      }
                     >
-                      {t("ecommerce.badReview.actions.startFollowUp")}
-                    </TkButton>
-                  ) : null}
-                </div>
-                <p
-                  className={
-                    review.content || review.title
-                      ? "cs-bad-review-content"
-                      : "cs-bad-review-content empty"
-                  }
-                >
-                  {review.content || t("ecommerce.customerServiceWorkspace.badReviewNoContent")}
-                </p>
-                <div className="cs-bad-review-meta-grid">
-                  <BadReviewMeta
-                    label={t("ecommerce.customerServiceWorkspace.order")}
-                    value={review.orderId}
-                  />
-                  <BadReviewMeta
-                    label={t("ecommerce.customerServiceWorkspace.badReviewSku")}
-                    value={review.sellerSkus}
-                    sensitive
-                  />
-                  <BadReviewMeta
-                    label={t("ecommerce.customerServiceWorkspace.badReviewProduct")}
-                    value={review.productId}
-                  />
-                  <BadReviewMeta
-                    label={t("ecommerce.customerServiceWorkspace.badReviewPlatformReviewId")}
-                    value={review.platformReviewId}
-                  />
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
+                      {review.content || t("ecommerce.customerServiceWorkspace.badReviewNoContent")}
+                    </p>
+                    <div className="cs-bad-review-meta-grid">
+                      <BadReviewMeta
+                        label={t("ecommerce.customerServiceWorkspace.order")}
+                        value={review.orderId}
+                      />
+                      <BadReviewMeta
+                        label={t("ecommerce.customerServiceWorkspace.badReviewSku")}
+                        value={review.sellerSkus}
+                        sensitive
+                      />
+                      <BadReviewMeta
+                        label={t("ecommerce.customerServiceWorkspace.badReviewProduct")}
+                        value={review.productId}
+                      />
+                      <BadReviewMeta
+                        label={t("ecommerce.customerServiceWorkspace.badReviewPlatformReviewId")}
+                        value={review.platformReviewId}
+                      />
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </TkModalBody>
+        </>
       )}
     </Modal>
   );
@@ -2193,11 +2368,11 @@ function ConversationOrderPopover({
 
       {order && (
         <section className="cs-order-context-section">
-          <h4>
+          <h3>
             {t("ecommerce.customerServiceWorkspace.orderItems", {
               count: order.lineItems?.length ?? 0,
             })}
-          </h4>
+          </h3>
           <div className="cs-order-items">
             {(order.lineItems ?? []).map((item, index) => {
               // The line item names the seller's own product; only the generic

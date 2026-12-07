@@ -160,6 +160,7 @@ export function AffiliateWhatsAppProxyPanel({ onBack }: { onBack?: () => void })
     <TkFormStack>
       <TkPanel padding="none" clip>
         <TkPanelHeader
+          headingLevel={2}
           title={t("ecommerce.affiliateWorkspace.whatsapp.proxyPool", { defaultValue: "Proxy pool" })}
           description={t("ecommerce.affiliateWorkspace.whatsapp.proxyPoolHint", {
             defaultValue: "Assign one stable egress proxy before scanning a seller WhatsApp account.",

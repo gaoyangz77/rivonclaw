@@ -24,6 +24,10 @@ import {
   type TkTabsProps,
 } from "./Primitives.js";
 import { TkSteps, type TkStepsProps } from "./Steps.js";
+import { useTkExitPresence } from "./MotionPrimitives.js";
+
+/** How long a closing popover, menu or tooltip stays to play its exit; `overlays.css` matches it. */
+const OVERLAY_EXIT_MS = 100;
 
 function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -242,11 +246,12 @@ export function TkTooltip({
     onFocus: () => setOpen(true),
     onBlur: close,
   });
+  const presence = useTkExitPresence(open, OVERLAY_EXIT_MS);
 
   return (
     <>
       {triggerNode}
-      {open &&
+      {presence.present &&
         createPortal(
           <div
             ref={tooltipRef}
@@ -256,7 +261,7 @@ export function TkTooltip({
               isModalChild(anchorRef.current) && "tk-v1-overlay-modal-child",
               className,
             )}
-            data-state="open"
+            data-state={presence.closing ? "closed" : "open"}
             data-side={placement}
             style={position}
             role="tooltip"
@@ -389,11 +394,12 @@ export function TkPopover({
   });
 
   const placementSide = placement.split("-")[0];
+  const presence = useTkExitPresence(isOpen, OVERLAY_EXIT_MS);
 
   return (
     <>
       {triggerNode}
-      {isOpen &&
+      {presence.present &&
         createPortal(
           <div
             ref={(node) => {
@@ -406,11 +412,13 @@ export function TkPopover({
               isModalChild(anchorRef.current) && "tk-v1-overlay-modal-child",
               className,
             )}
-            data-state="open"
+            data-state={presence.closing ? "closed" : "open"}
             data-side={placementSide}
             style={position}
             role={role}
             aria-label={label}
+            aria-hidden={presence.closing || undefined}
+            inert={presence.closing || undefined}
           >
             {children}
           </div>,

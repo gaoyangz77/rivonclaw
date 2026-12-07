@@ -1,0 +1,189 @@
+/* CSS ownership: Design System structured skeleton placeholders (TkSkeleton; README 6.31). */
+
+.tk-v1-skeleton {
+  --_tk-skeleton-base: color-mix(in srgb, var(--tk-v1-fg-default) 7%, var(--tk-v1-bg-subtle));
+  --_tk-skeleton-sheen: color-mix(in srgb, var(--tk-v1-fg-default) 12%, var(--tk-v1-bg-subtle));
+  pointer-events: none;
+  user-select: none;
+}
+
+.tk-v1-skeleton-row {
+  --_tk-skeleton-base: color-mix(in srgb, var(--tk-v1-fg-default) 7%, var(--tk-v1-bg-subtle));
+  --_tk-skeleton-sheen: color-mix(in srgb, var(--tk-v1-fg-default) 12%, var(--tk-v1-bg-subtle));
+  pointer-events: none;
+  user-select: none;
+}
+
+[data-theme="dark"] .tk-v1-skeleton,
+[data-tk-v1-theme="dark"] .tk-v1-skeleton,
+[data-theme="dark"] .tk-v1-skeleton-row,
+[data-tk-v1-theme="dark"] .tk-v1-skeleton-row {
+  --_tk-skeleton-base: color-mix(in srgb, var(--tk-v1-fg-default) 8%, var(--tk-v1-bg-subtle));
+  --_tk-skeleton-sheen: color-mix(in srgb, var(--tk-v1-fg-default) 14%, var(--tk-v1-bg-subtle));
+}
+
+.tk-v1-skeleton-bar {
+  display: inline-block;
+  width: 100%;
+  height: 12px;
+  vertical-align: middle;
+  border-radius: var(--tk-v1-radius-2);
+  background: linear-gradient(
+    110deg,
+    var(--_tk-skeleton-base) 25%,
+    var(--_tk-skeleton-sheen) 50%,
+    var(--_tk-skeleton-base) 75%
+  );
+  background-size: 220% 100%;
+  animation: tk-v1-skeleton-sweep var(--tk-v1-duration-shimmer) linear infinite;
+}
+
+.tk-v1-skeleton-bar-control {
+  height: var(--tk-v1-control-compact);
+  border-radius: var(--tk-v1-radius-4);
+}
+
+.tk-v1-metric.tk-v1-skeleton > strong .tk-v1-skeleton-bar {
+  height: 22px;
+  border-radius: var(--tk-v1-radius-3);
+}
+
+.tk-v1-skeleton-bar[data-width="28"] {
+  width: 28%;
+}
+
+.tk-v1-skeleton-bar[data-width="32"] {
+  width: 32%;
+}
+
+.tk-v1-skeleton-bar[data-width="40"] {
+  width: 40%;
+}
+
+.tk-v1-skeleton-bar[data-width="44"] {
+  width: 44%;
+}
+
+.tk-v1-skeleton-bar[data-width="48"] {
+  width: 48%;
+}
+
+.tk-v1-skeleton-bar[data-width="56"] {
+  width: 56%;
+}
+
+.tk-v1-skeleton-bar[data-width="60"] {
+  width: 60%;
+}
+
+.tk-v1-skeleton-bar[data-width="64"] {
+  width: 64%;
+}
+
+.tk-v1-skeleton-bar[data-width="68"] {
+  width: 68%;
+}
+
+.tk-v1-skeleton-bar[data-width="72"] {
+  width: 72%;
+}
+
+.tk-v1-skeleton-bar[data-width="80"] {
+  width: 80%;
+}
+
+.tk-v1-skeleton-bar[data-width="92"] {
+  width: 92%;
+}
+
+.tk-v1-skeleton-bar[data-width="100"] {
+  width: 100%;
+}
+
+.tk-v1-skeleton-thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-3);
+}
+
+.tk-v1-skeleton-bubble {
+  display: grid;
+  gap: var(--tk-v1-space-2);
+  width: min(72%, 420px);
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-5);
+  background: var(--tk-v1-bg-subtle);
+}
+
+.tk-v1-skeleton-bubble[data-side="inbound"] {
+  align-self: flex-start;
+}
+
+.tk-v1-skeleton-bubble[data-side="outbound"] {
+  align-self: flex-end;
+  width: min(56%, 320px);
+}
+
+.tk-v1-skeleton-card {
+  display: grid;
+  gap: var(--tk-v1-space-3);
+  padding: var(--tk-v1-panel-body-block) var(--tk-v1-panel-body-inline);
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-5);
+  background: var(--tk-v1-bg-surface);
+}
+
+.tk-v1-skeleton-card-title {
+  display: block;
+}
+
+.tk-v1-skeleton-card-title .tk-v1-skeleton-bar {
+  height: 15px;
+}
+
+.tk-v1-skeleton-card-text {
+  display: block;
+}
+
+.tk-v1-skeleton-list {
+  display: grid;
+}
+
+.tk-v1-skeleton-list-item {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--tk-v1-space-3);
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+}
+
+.tk-v1-skeleton-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--_tk-skeleton-base);
+}
+
+.tk-v1-skeleton-list-lines {
+  display: grid;
+  gap: var(--tk-v1-space-2);
+}
+
+@keyframes tk-v1-skeleton-sweep {
+  from {
+    background-position: 110% 0;
+  }
+
+  to {
+    background-position: -110% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-v1-skeleton-bar {
+    background: var(--_tk-skeleton-base);
+    animation: none;
+  }
+}

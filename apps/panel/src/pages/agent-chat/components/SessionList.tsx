@@ -81,6 +81,7 @@ export const SessionList = observer(function SessionList({ onOpened }: { onOpene
   return (
     <TkPanel padding="none" className="agent-chat-sessions">
       <TkPanelHeader
+        headingLevel={2}
         title={t("agentChat.sessions.title")}
         actions={
           <TkButton

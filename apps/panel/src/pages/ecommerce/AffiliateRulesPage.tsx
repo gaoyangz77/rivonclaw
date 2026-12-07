@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { RulesGuideBanner } from "../../components/onboarding/ModuleNuxBanner.js";
 import { SettingGroupBrowser } from "../../components/rules/SettingGroupBrowser.js";
 import { AffiliatePageFrame, AffiliatePageHeader } from "./components/AffiliateUi.js";
 import "./components/AffiliateUi.css";
@@ -17,6 +18,12 @@ export function AffiliateRulesPage() {
         data-tutorial-id="affiliate-rules-header"
         title={t("ecommerce.affiliateRules.title")}
         subtitle={t("ecommerce.affiliateRules.subtitle")}
+      />
+      <RulesGuideBanner
+        moduleKey="affiliateRulesPageNux"
+        badgeLabel={t("onboardingModules.affiliateRulesGuideBadge")}
+        title={t("onboardingModules.affiliateRulesGuideTitle")}
+        description={t("onboardingModules.affiliateRulesGuideDesc")}
       />
       <SettingGroupBrowser groups={AFFILIATE_RULES_ENTRIES} />
     </AffiliatePageFrame>

@@ -1,14 +1,20 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi, afterEach, beforeEach } from "vitest";
 import { applySnapshot } from "mobx-state-tree";
 import { runtimeStatusStore } from "../../store/runtime-status-store.js";
 import { RemoteMediaImage } from "./RemoteMediaImage.js";
 
 const fetchJsonMock = vi.hoisted(() => vi.fn());
+const hostState = vi.hoisted(() => ({ mediaCache: true }));
 
 vi.mock("../../api/client.js", () => ({
   fetchJson: fetchJsonMock,
+}));
+
+vi.mock("../../host/index.js", () => ({
+  hostSupports: (...capabilities: string[]) =>
+    capabilities.every((cap) => (cap === "mediaCache" ? hostState.mediaCache : true)),
 }));
 
 function setPrivacyMode(enabled: boolean) {
@@ -17,6 +23,7 @@ function setPrivacyMode(enabled: boolean) {
 
 describe("RemoteMediaImage", () => {
   beforeEach(() => {
+    hostState.mediaCache = true;
     fetchJsonMock.mockReset();
   });
 
@@ -182,5 +189,67 @@ describe("RemoteMediaImage", () => {
       expect(screen.getByAltText("late product photo").getAttribute("src")).toBe(proxyUrl);
     });
     expect(document.querySelector("[data-tk-private='media']")).toBeNull();
+  });
+
+  it("synchronously sets src without mediaCache and calls onImageError while hiding broken img on error", () => {
+    hostState.mediaCache = false;
+    const sourceUrl = "https://p16-oec-general-useast5.ttcdn-us.com/web-avatar.jpeg";
+    const onImageError = vi.fn();
+
+    render(
+      <RemoteMediaImage
+        alt="web creator avatar"
+        sourceUrl={sourceUrl}
+        onImageError={onImageError}
+      />,
+    );
+
+    const img = screen.getByAltText("web creator avatar");
+    expect(img.getAttribute("src")).toBe(sourceUrl);
+    expect(fetchJsonMock).not.toHaveBeenCalled();
+
+    fireEvent.error(img);
+
+    expect(onImageError).toHaveBeenCalledTimes(1);
+    expect(screen.queryByAltText("web creator avatar")).toBeNull();
+  });
+
+  it("renders nothing when sourceUrl is blank and not masked", () => {
+    hostState.mediaCache = false;
+
+    const { container } = render(<RemoteMediaImage alt="blank media" sourceUrl="   " />);
+
+    expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("calls onImageError and removes the broken img when desktop resolver returns the same failing URL", async () => {
+    const sourceUrl = "https://p16-oec-general-useast5.ttcdn-us.com/same-url-fail.jpeg";
+    const onImageError = vi.fn();
+
+    fetchJsonMock.mockResolvedValue({
+      sourceUrl,
+      url: sourceUrl,
+      proxied: false,
+      route: "global",
+    });
+
+    render(
+      <RemoteMediaImage
+        alt="same url failure"
+        sourceUrl={sourceUrl}
+        onImageError={onImageError}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByAltText("same url failure").getAttribute("src")).toBe(sourceUrl);
+    });
+
+    fireEvent.error(screen.getByAltText("same url failure"));
+
+    await waitFor(() => {
+      expect(onImageError).toHaveBeenCalledTimes(1);
+    });
+    expect(screen.queryByAltText("same url failure")).toBeNull();
   });
 });

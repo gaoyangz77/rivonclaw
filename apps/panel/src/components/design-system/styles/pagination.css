@@ -10,11 +10,17 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--tk-v1-space-2) var(--tk-v1-space-4);
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-3);
   min-width: 0;
   color: var(--tk-v1-fg-secondary);
   font: 400 var(--tk-v1-type-supporting) / var(--tk-v1-line-supporting) var(--tk-v1-font-sans);
   font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-pagination-compact,
+.tk-v1-pagination:not(:has(.tk-v1-pagination-size)):not(:has(.tk-v1-pagination-jump)) {
+  flex-wrap: nowrap;
+  gap: var(--tk-v1-space-2);
 }
 
 .tk-v1-pagination[aria-busy="true"] .tk-v1-pagination-summary {
@@ -25,12 +31,28 @@
   min-width: 0;
 }
 
+.tk-v1-pagination-compact .tk-v1-pagination-summary,
+.tk-v1-pagination:not(:has(.tk-v1-pagination-size)):not(:has(.tk-v1-pagination-jump))
+  .tk-v1-pagination-summary {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .tk-v1-pagination-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--tk-v1-space-2);
   margin-inline-start: auto;
+}
+
+.tk-v1-pagination-compact .tk-v1-pagination-controls,
+.tk-v1-pagination:not(:has(.tk-v1-pagination-size)):not(:has(.tk-v1-pagination-jump))
+  .tk-v1-pagination-controls {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
 }
 
 .tk-v1-pagination-jump {
@@ -48,4 +70,12 @@
   padding: 0 var(--tk-v1-space-2);
   font-size: var(--tk-v1-type-supporting);
   font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.tk-v1-pagination-jump-shell .tk-v1-input::-webkit-inner-spin-button,
+.tk-v1-pagination-jump-shell .tk-v1-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }

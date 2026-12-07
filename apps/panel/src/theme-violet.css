@@ -8,10 +8,12 @@
 /* ===== Light Mode ===== */
 [data-accent="violet"] {
   /* Primary accent */
-  --color-primary: #8b5cf6;
-  --color-primary-hover: #7c3aed;
-  --color-primary-active: #6d28d9;
-  --color-primary-light: rgba(139, 92, 246, 0.16);
+  --color-primary: #7c3aed;
+  --color-primary-hover: #6d28d9;
+  --color-primary-active: #5b21b6;
+  --color-primary-light: rgba(124, 58, 237, 0.16);
+  --color-accent-text: #6d28d9;
+  --color-on-accent: #ffffff;
 
   /* Sidebar brand tints */
   --color-sidebar-active: rgba(139, 92, 246, 0.14);
@@ -61,6 +63,8 @@
   --color-primary-hover: #b49bfb;
   --color-primary-active: #8b5cf6;
   --color-primary-light: rgba(167, 139, 250, 0.16);
+  --color-accent-text: #a78bfa;
+  --color-on-accent: #0b1426;
 
   /* Sidebar brand tints */
   --color-sidebar-active: rgba(167, 139, 250, 0.12);

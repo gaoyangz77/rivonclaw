@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { MotionGlobalConfig } from "motion/react";
 import { TkButton, TkTabs } from "./Primitives.js";
 import {
   TkConfirmDialog,
@@ -60,6 +61,38 @@ describe("design-system overlays", () => {
     const trigger = screen.getByRole("button", { name: "Daily quota resets at midnight." });
     fireEvent.focus(trigger);
     expect(screen.getByRole("tooltip").textContent).toBe("Daily quota resets at midnight.");
+  });
+
+  it("lets a closing popover play its exit, inert, before it unmounts", () => {
+    vi.useFakeTimers();
+    MotionGlobalConfig.skipAnimations = false;
+    try {
+      render(
+        <TkPopover
+          label="Run context"
+          trigger={(props) => <TkButton {...props}>Open context</TkButton>}
+        >
+          <p>Agent run 0841</p>
+        </TkPopover>,
+      );
+      const trigger = screen.getByRole("button", { name: "Open context" });
+      fireEvent.click(trigger);
+      expect(document.querySelector(".tk-v1-popover")?.getAttribute("data-state")).toBe("open");
+
+      fireEvent.click(trigger);
+      const leaving = document.querySelector(".tk-v1-popover");
+      expect(leaving?.getAttribute("data-state")).toBe("closed");
+      expect(leaving?.hasAttribute("inert")).toBe(true);
+      expect(trigger.getAttribute("aria-expanded")).toBe("false");
+
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+      expect(document.querySelector(".tk-v1-popover")).toBeNull();
+    } finally {
+      MotionGlobalConfig.skipAnimations = true;
+      vi.useRealTimers();
+    }
   });
 
   it("connects a popover to its trigger and restores focus on Escape", () => {

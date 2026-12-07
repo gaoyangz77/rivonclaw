@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useMutation } from "@apollo/client/react";
+import { useMutation, useQuery } from "@apollo/client/react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
@@ -24,7 +24,10 @@ import {
   TkTableFrame,
   TkText,
 } from "../../../components/design-system/index.js";
-import { REMOVE_AFFILIATE_CREATOR_PROTECTION_MUTATION } from "../../../api/shops-queries.js";
+import {
+  AFFILIATE_BUSINESS_DEVELOPERS_QUERY,
+  REMOVE_AFFILIATE_CREATOR_PROTECTION_MUTATION,
+} from "../../../api/shops-queries.js";
 import { formatLocalizedDate } from "../../../lib/format-datetime.js";
 import {
   filterBarLabels,
@@ -32,7 +35,6 @@ import {
   paginationSummary,
 } from "../../../lib/pattern-labels.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
-import { useAffiliateBusinessDevelopers } from "../hooks/useAffiliateBusinessDevelopers.js";
 import {
   PROTECTION_PAGE_SIZE,
   useAffiliateProtectionDirectory,
@@ -58,10 +60,19 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
   const { t, i18n } = useTranslation();
   const { showToast } = useToast();
   const workspace = useEntityStore().affiliateWorkspace;
-  useAffiliateBusinessDevelopers();
-  const activeDevelopers = workspace.businessDevelopers.filter(
-    (developer) => !developer.archivedAt,
-  );
+  // Read directly from Apollo's shared query cache without mutating MST
+  // `workspace.businessDevelopers` on mount (multiple concurrent writers clearing the MST array
+  // can orphan active developer references held by observers).
+  const developersQuery = useQuery<{
+    affiliateBusinessDevelopers: GQL.AffiliateBusinessDeveloper[];
+  }>(AFFILIATE_BUSINESS_DEVELOPERS_QUERY, {
+    variables: { includeArchived: true },
+    fetchPolicy: "cache-and-network",
+  });
+  const developers =
+    developersQuery.data?.affiliateBusinessDevelopers ?? workspace.businessDevelopers;
+  const developerById = new Map(developers.map((developer) => [developer.id, developer] as const));
+  const activeDevelopers = developers.filter((developer) => !developer.archivedAt);
   const {
     query: protectionQuery,
     data: protectionData,
@@ -122,6 +133,7 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
     <>
       <TkPanel as="section" padding="none" clip className="affiliate-team-tokens">
         <TkPanelHeader
+          headingLevel={2}
           title={t("ecommerce.affiliateTeam.protectedCreators")}
           description={t("ecommerce.affiliateTeam.protectionDirectorySummary", {
             resolved: protectionData?.resolvedCount ?? 0,
@@ -198,7 +210,7 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
               {(protectionData?.businessDeveloperCounts ?? []).map((entry) => (
                 <TkBadge key={entry.businessDeveloperId ?? UNASSIGNED_ID}>
                   {entry.businessDeveloperId
-                    ? (workspace.getBusinessDeveloper(entry.businessDeveloperId)?.displayName ??
+                    ? (developerById.get(entry.businessDeveloperId)?.displayName ??
                       entry.businessDeveloperId)
                     : t("ecommerce.affiliateTeam.protectedOnly")}
                   : {entry.count}
@@ -210,7 +222,7 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
         {protectionItems.length > 0 ? (
           <>
             <TkTableFrame variant="embedded">
-              <table>
+              <table className="affiliate-wide-table">
                 <thead>
                   <tr>
                     <th>{t("ecommerce.affiliateTeam.creatorIdentity")}</th>
@@ -232,7 +244,7 @@ export const AffiliateProtectionDirectory = observer(function AffiliateProtectio
                 <tbody>
                   {protectionItems.map((protection) => {
                     const developer = protection.businessDeveloperId
-                      ? workspace.getBusinessDeveloper(protection.businessDeveloperId)
+                      ? developerById.get(protection.businessDeveloperId)
                       : null;
                     // Same chip vocabulary and overflow cap as the Creator list: a
                     // protection row's tags are that Creator's tags, not a second

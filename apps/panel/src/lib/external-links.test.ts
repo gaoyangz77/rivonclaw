@@ -26,4 +26,15 @@ describe("EXTERNAL_LINKS", () => {
     setFirstPartyDomainRoute("cn-relay");
     expect(EXTERNAL_LINKS.webApp).toBe("https://app.tkcopilot.com/");
   });
+
+  it("resolves Chinese and English user manual URLs for each domain route", () => {
+    expect(EXTERNAL_LINKS.manual("zh")).toBe("https://www.tkcopilot.com/manual/zh/");
+    expect(EXTERNAL_LINKS.manual("zh-CN")).toBe("https://www.tkcopilot.com/manual/zh/");
+    expect(EXTERNAL_LINKS.manual("en")).toBe("https://www.tkcopilot.com/manual/en/");
+    expect(EXTERNAL_LINKS.manual("de")).toBe("https://www.tkcopilot.com/manual/en/");
+
+    setFirstPartyDomainRoute("cn-relay");
+    expect(EXTERNAL_LINKS.manual("zh")).toBe("https://www.tkjiang.cn/manual/zh/");
+    expect(EXTERNAL_LINKS.manual("en")).toBe("https://www.tkjiang.cn/manual/en/");
+  });
 });

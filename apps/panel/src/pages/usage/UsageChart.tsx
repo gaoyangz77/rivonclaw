@@ -36,13 +36,17 @@ export function UsageChart({
 
   return (
     <TkPanel as="section" className="section-card">
-      <h3 className="usage-section-title">{t("keyUsage.historyChart")}</h3>
+      <h2 className="usage-section-title">{t("keyUsage.historyChart")}</h2>
       <div className="usage-chart-wrap" data-tutorial-id="usage-chart">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
-            <XAxis dataKey="date" stroke="#999" fontSize={12} />
-            <YAxis stroke="#999" fontSize={12} tickFormatter={formatTokens} />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--tk-v1-chart-grid)" />
+            <XAxis dataKey="date" stroke="var(--tk-v1-chart-axis)" fontSize={12} />
+            <YAxis
+              stroke="var(--tk-v1-chart-axis)"
+              fontSize={12}
+              tickFormatter={formatTokens}
+            />
             <Tooltip
               contentStyle={{
                 backgroundColor: "var(--color-bg-alt)",

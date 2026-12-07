@@ -2,25 +2,35 @@ import { renderHook, act } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installHost, type HostAdapter } from "../host/index.js";
 import {
+  CHAT_ONBOARDING_REQUIRED_COUNT,
   DEMO_STORE_FIXTURE,
   ONBOARDING_STATE_STORAGE_KEY,
   completeOnboardingMilestone,
   consumeOnboardingWizard,
+  consumeOnboardingWizardStep,
+  consumePendingReturnWizard,
   countCompletedMilestones,
   disableDemoModeForRealShop,
+  dismissAllModuleGuides,
   dismissModuleGuide,
   getOnboardingStateSnapshot,
   hydrateOnboardingState,
   isOnboardingChecklistComplete,
+  recordChatOnboardingInteraction,
   requestOnboardingWizard,
   resetOnboardingStateForTests,
+  resolveEffectiveMilestones,
+  setAssistantDismissed,
   setChecklistCollapsed,
   setChecklistDismissed,
   setDemoModeActive,
   setFirstRunModalDismissed,
-  setAssistantDismissed,
   setLastCreatedCampaignId,
   setOnboardingAutoOpened,
+  setOnboardingUserScope,
+  setPendingReturnWizard,
+  shouldShowModuleNuxBanner,
+  shouldShowRulesNuxHighlight,
   syncRealShopPresence,
   useOnboardingState,
 } from "./onboarding-state.js";
@@ -186,8 +196,11 @@ describe("onboarding-state", () => {
         chatDiagnosisDone: false,
       },
       pendingWizard: "chat-diagnosis",
+      pendingWizardStep: null,
+      pendingReturnWizard: null,
       dismissedModuleGuides: { "product-knowledge": true },
       lastCreatedCampaignId: "camp-123",
+      chatOnboardingTriedTopics: [],
     });
 
     resetOnboardingStateForTests();
@@ -257,5 +270,205 @@ describe("onboarding-state", () => {
     expect(DEMO_STORE_FIXTURE.pendingAfterSaleCount).toBe(2);
     expect(DEMO_STORE_FIXTURE.afterSaleRequests).toHaveLength(2);
     expect(DEMO_STORE_FIXTURE.badReviewTotalCount).toBe(1);
+  });
+
+  it("scopes storage by userId with legacy fallback and resets in-memory state on switch", async () => {
+    const legacyState = {
+      demoModeActive: true,
+      milestones: {
+        shopConnectedAndDiagnosed: true,
+        affiliateQuickstartDone: false,
+        csQuickstartDone: false,
+        chatDiagnosisDone: false,
+      },
+    };
+    const user2State = {
+      assistantDismissed: true,
+      milestones: {
+        shopConnectedAndDiagnosed: true,
+        affiliateQuickstartDone: true,
+        csQuickstartDone: true,
+        chatDiagnosisDone: true,
+      },
+    };
+    const { settingsStore } = createMockHost({
+      [ONBOARDING_STATE_STORAGE_KEY]: JSON.stringify(legacyState),
+      [`${ONBOARDING_STATE_STORAGE_KEY}:user-2`]: JSON.stringify(user2State),
+    });
+
+    // user-1 has no scoped key yet -> falls back to legacy key, then writes to user-1 scoped key.
+    setOnboardingUserScope("user-1");
+    await hydrateOnboardingState();
+    expect(getOnboardingStateSnapshot().demoModeActive).toBe(true);
+    expect(getOnboardingStateSnapshot().milestones.shopConnectedAndDiagnosed).toBe(true);
+
+    completeOnboardingMilestone("affiliateQuickstartDone");
+    expect(settingsStore[`${ONBOARDING_STATE_STORAGE_KEY}:user-1`]).toBeTruthy();
+    expect(JSON.parse(settingsStore[`${ONBOARDING_STATE_STORAGE_KEY}:user-1`]!).milestones.affiliateQuickstartDone).toBe(true);
+
+    // Switching to user-2 resets in-memory state immediately and loads user-2's scoped key.
+    setOnboardingUserScope("user-2");
+    expect(getOnboardingStateSnapshot().demoModeActive).toBe(false);
+    expect(getOnboardingStateSnapshot().milestones.affiliateQuickstartDone).toBe(false);
+
+    await hydrateOnboardingState();
+    expect(getOnboardingStateSnapshot().assistantDismissed).toBe(true);
+    expect(getOnboardingStateSnapshot().milestones.csQuickstartDone).toBe(true);
+
+    // Switching to fresh user-3 with no scoped key does not inherit user-2's state.
+    delete settingsStore[ONBOARDING_STATE_STORAGE_KEY];
+    setOnboardingUserScope("user-3");
+    await hydrateOnboardingState();
+    expect(getOnboardingStateSnapshot().assistantDismissed).toBe(false);
+    expect(getOnboardingStateSnapshot().milestones.shopConnectedAndDiagnosed).toBe(false);
+  });
+
+  it("supports wizard step, return-to-wizard handoff, effective milestones, and NUX banner rules", () => {
+    createMockHost();
+
+    requestOnboardingWizard("cs", 2);
+    expect(getOnboardingStateSnapshot().pendingWizard).toBe("cs");
+    expect(getOnboardingStateSnapshot().pendingWizardStep).toBe(2);
+    expect(consumeOnboardingWizard("cs")).toBe("cs");
+    expect(getOnboardingStateSnapshot().pendingWizard).toBeNull();
+    expect(consumeOnboardingWizardStep()).toBe(2);
+    expect(consumeOnboardingWizardStep()).toBeNull();
+
+    setPendingReturnWizard({
+      target: "cs",
+      step: 2,
+      returnPath: "/commerce/customer-service/conversations",
+    });
+    expect(getOnboardingStateSnapshot().pendingReturnWizard).toEqual({
+      target: "cs",
+      step: 2,
+      returnPath: "/commerce/customer-service/conversations",
+    });
+    expect(consumePendingReturnWizard()).toEqual({
+      target: "cs",
+      step: 2,
+      returnPath: "/commerce/customer-service/conversations",
+    });
+    expect(consumePendingReturnWizard()).toBeNull();
+
+    const effective = resolveEffectiveMilestones(getOnboardingStateSnapshot(), {
+      shopCount: 2,
+      hasAnyCsEnabled: true,
+      hasAnyAffiliateCampaign: false,
+    });
+    expect(effective).toEqual({
+      shopConnectedAndDiagnosed: true,
+      affiliateQuickstartDone: false,
+      csQuickstartDone: true,
+      chatDiagnosisDone: false,
+    });
+
+    expect(
+      shouldShowModuleNuxBanner(getOnboardingStateSnapshot(), {
+        moduleKey: "ads",
+        isOwner: true,
+        allCoreDone: false,
+        alreadyConfigured: false,
+      }),
+    ).toBe(true);
+    expect(
+      shouldShowModuleNuxBanner(getOnboardingStateSnapshot(), {
+        moduleKey: "ads",
+        isOwner: false,
+        allCoreDone: false,
+      }),
+    ).toBe(false);
+    expect(
+      shouldShowModuleNuxBanner(getOnboardingStateSnapshot(), {
+        moduleKey: "ads",
+        isOwner: true,
+        allCoreDone: true,
+      }),
+    ).toBe(false);
+    expect(
+      shouldShowModuleNuxBanner(getOnboardingStateSnapshot(), {
+        moduleKey: "ads",
+        isOwner: true,
+        allCoreDone: false,
+        alreadyConfigured: true,
+      }),
+    ).toBe(false);
+
+    dismissAllModuleGuides();
+    expect(
+      shouldShowModuleNuxBanner(getOnboardingStateSnapshot(), {
+        moduleKey: "afterSale",
+        isOwner: true,
+        allCoreDone: false,
+      }),
+    ).toBe(false);
+  });
+
+  it("controls shouldShowRulesNuxHighlight by owner, milestone completion, and dismissal", () => {
+    expect(
+      shouldShowRulesNuxHighlight(getOnboardingStateSnapshot(), {
+        moduleKey: "csRulesNavNux",
+        isOwner: true,
+        milestoneDone: false,
+      }),
+    ).toBe(false);
+
+    expect(
+      shouldShowRulesNuxHighlight(getOnboardingStateSnapshot(), {
+        moduleKey: "csRulesNavNux",
+        isOwner: true,
+        milestoneDone: true,
+      }),
+    ).toBe(true);
+
+    expect(
+      shouldShowRulesNuxHighlight(getOnboardingStateSnapshot(), {
+        moduleKey: "csRulesNavNux",
+        isOwner: false,
+        milestoneDone: true,
+      }),
+    ).toBe(false);
+
+    dismissModuleGuide("csRulesNavNux");
+    expect(
+      shouldShowRulesNuxHighlight(getOnboardingStateSnapshot(), {
+        moduleKey: "csRulesNavNux",
+        isOwner: true,
+        milestoneDone: true,
+      }),
+    ).toBe(false);
+  });
+
+  it("requires 3 distinct chat topics before completing chatDiagnosisDone", () => {
+    expect(CHAT_ONBOARDING_REQUIRED_COUNT).toBe(3);
+
+    expect(recordChatOnboardingInteraction("checkup")).toEqual({ count: 1, completed: false });
+    expect(getOnboardingStateSnapshot().milestones.chatDiagnosisDone).toBe(false);
+
+    // Repeating the same topic does not advance the counter
+    expect(recordChatOnboardingInteraction("checkup")).toEqual({ count: 1, completed: false });
+    expect(getOnboardingStateSnapshot().chatOnboardingTriedTopics).toEqual(["checkup"]);
+
+    expect(recordChatOnboardingInteraction("ads")).toEqual({ count: 2, completed: false });
+    expect(getOnboardingStateSnapshot().milestones.chatDiagnosisDone).toBe(false);
+
+    // Deferred completion keeps chatDiagnosisDone false until caller finishes streaming
+    expect(recordChatOnboardingInteraction("csPlaybook", { deferComplete: true })).toEqual({
+      count: 3,
+      completed: false,
+    });
+    expect(getOnboardingStateSnapshot().chatOnboardingTriedTopics).toEqual([
+      "checkup",
+      "ads",
+      "csPlaybook",
+    ]);
+    expect(getOnboardingStateSnapshot().milestones.chatDiagnosisDone).toBe(false);
+
+    // Non-deferred third interaction (or freeform custom prompts) completes automatically
+    resetOnboardingStateForTests();
+    expect(recordChatOnboardingInteraction(null)).toEqual({ count: 1, completed: false });
+    expect(recordChatOnboardingInteraction(null)).toEqual({ count: 2, completed: false });
+    expect(recordChatOnboardingInteraction(null)).toEqual({ count: 3, completed: true });
+    expect(getOnboardingStateSnapshot().milestones.chatDiagnosisDone).toBe(true);
   });
 });

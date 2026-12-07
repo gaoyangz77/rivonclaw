@@ -76,6 +76,13 @@ Design Lab. Do not patch its internal class from a page stylesheet.
 - Validate Light and Dark, long translated labels, 1280px width, 200% zoom, and reduced motion.
 - Overlays close on Escape and restore focus. Tables scroll inside `TkTableFrame`, never through
   body-level horizontal overflow.
+- Motion is a design-system contract (README 5.7). CSS owns press, hover, disclosure and route
+  fades on the `--tk-v1-duration-*` / `--tk-v1-ease-*` tokens. The `motion` package is imported
+  only by `src/components/design-system/`, the shell root (`App.tsx`, `WorkspaceTabSlot.tsx`) and
+  tests (rule `motion-boundary`); product code composes `TkTabs`, `TkSegmented`,
+  `TkStepTransition`, `TkAnimatedQueue` and the toast. Components render `m` from
+  `motion/react-m`, never the full `motion` component or `framer-motion`, and never put `layout` on
+  table rows.
 
 ## 5. Required workflow
 

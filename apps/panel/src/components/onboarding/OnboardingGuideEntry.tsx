@@ -6,6 +6,7 @@ import { hostSupports } from "../../host/index.js";
 import {
   closeOnboardingAssistant,
   openOnboardingAssistant,
+  resolveEffectiveMilestones,
   useOnboardingAssistantUi,
   useOnboardingState,
   type OnboardingMilestoneKey,
@@ -60,19 +61,24 @@ export const OnboardingGuideEntry = observer(function OnboardingGuideEntry({
 
   // The first-run dialog (App.tsx) is open exactly when the owner has no shop, is not in the demo
   // and has not dismissed it; the entry stays out of its way as the floating pill did.
-  const shopsCount = entityStore.shops?.length ?? 0;
+  const shops = entityStore.shops ?? [];
+  const shopsCount = shops.length;
   const firstRunModalOpen =
     shopsCount === 0 && !onboarding.demoModeActive && !onboarding.firstRunModalDismissed;
   if (currentPath === "/onboarding" || onboarding.assistantDismissed || firstRunModalOpen)
     return null;
 
+  const effectiveMilestones = resolveEffectiveMilestones(onboarding, {
+    shopCount: shopsCount,
+    hasAnyCsEnabled: shops.some((shop) => Boolean(shop.services?.customerService?.enabled)),
+  });
+
   const keys = onboardingGuideStepKeys();
   const total = keys.length;
-  const completed = keys.filter((key) => onboarding.milestones[key]).length;
-  const label =
-    completed === total
-      ? t("onboardingAssistant.floatingPillDoneLabel")
-      : t("onboardingAssistant.floatingPillLabel", { completed, total });
+  const completed = keys.filter((key) => effectiveMilestones[key]).length;
+  if (completed === total) return null;
+
+  const label = t("onboardingAssistant.floatingPillLabel", { completed, total });
 
   return (
     <TkHierarchicalNav

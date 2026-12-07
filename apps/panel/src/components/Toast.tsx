@@ -1,18 +1,28 @@
-import { createContext, useContext, useState, useCallback, useEffect, useRef } from "react";
-import type { ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  TkToastViewport,
+  type TkToastAction,
+  type TkToastRecord,
+  type TkToastTone,
+} from "./design-system/index.js";
 
-type ToastType = "success" | "error" | "warning";
+export type ToastType = TkToastTone;
+export type ToastAction = TkToastAction;
 
-interface ToastState {
-  message: string;
-  type: ToastType;
-  key: number;
+export interface ToastOptions {
+  type?: ToastType;
+  description?: string;
+  action?: ToastAction;
+  durationMs?: number;
 }
 
 interface ToastContextValue {
-  showToast: (message: string, type?: ToastType) => void;
+  showToast: (message: string, typeOrOptions?: ToastType | ToastOptions) => void;
+  dismissToast?: (key: number) => void;
 }
+
+const MAX_VISIBLE_TOASTS = 3;
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
@@ -22,62 +32,55 @@ export function useToast(): ToastContextValue {
   return ctx;
 }
 
-function ToastItem({ toast, onDismiss }: { toast: ToastState; onDismiss: (key: number) => void }) {
-  const [exiting, setExiting] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const exitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+export function useOptionalToast(): ToastContextValue | null {
+  return useContext(ToastContext);
+}
 
-  useEffect(() => {
-    const duration = toast.type === "warning" ? 6000 : 3000;
-    timerRef.current = setTimeout(() => {
-      setExiting(true);
-      exitTimerRef.current = setTimeout(() => {
-        onDismiss(toast.key);
-      }, 150);
-    }, duration);
-
-    return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      if (exitTimerRef.current) clearTimeout(exitTimerRef.current);
-    };
-  }, [toast.key, onDismiss]);
-
-  const typeClass =
-    toast.type === "error"
-      ? "toast-error"
-      : toast.type === "warning"
-        ? "toast-warning"
-        : "toast-success";
-  const exitClass = exiting ? " toast-exit" : "";
-
-  return <div className={`toast ${typeClass}${exitClass}`}>{toast.message}</div>;
+function defaultDurationMs(tone: ToastType, hasAction: boolean): number {
+  if (tone === "warning") return 6000;
+  if (hasAction) return 5500;
+  if (tone === "ai") return 4500;
+  return 3500;
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toasts, setToasts] = useState<ToastState[]>([]);
+  const { t } = useTranslation();
+  const [toasts, setToasts] = useState<TkToastRecord[]>([]);
   const keyRef = useRef(0);
 
-  const showToast = useCallback((message: string, type: ToastType = "success") => {
-    keyRef.current += 1;
-    setToasts((prev) => [...prev, { message, type, key: keyRef.current }]);
-  }, []);
+  const showToast = useCallback(
+    (message: string, typeOrOptions?: ToastType | ToastOptions) => {
+      const options: ToastOptions =
+        typeof typeOrOptions === "string"
+          ? { type: typeOrOptions }
+          : (typeOrOptions ?? {});
+      const tone: ToastType = options.type ?? "success";
+      const durationMs = options.durationMs ?? defaultDurationMs(tone, Boolean(options.action));
+      const closeLabel = t("common.close", { defaultValue: "Close" });
 
-  const handleDismiss = useCallback((key: number) => {
-    setToasts((prev) => prev.filter((t) => t.key !== key));
+      keyRef.current += 1;
+      const next: TkToastRecord = {
+        key: keyRef.current,
+        message,
+        tone,
+        description: options.description,
+        action: options.action,
+        durationMs,
+        closeLabel,
+      };
+      setToasts((prev) => [...prev, next].slice(-MAX_VISIBLE_TOASTS));
+    },
+    [t],
+  );
+
+  const dismissToast = useCallback((key: number) => {
+    setToasts((prev) => prev.filter((item) => item.key !== key));
   }, []);
 
   return (
-    <ToastContext.Provider value={{ showToast }}>
+    <ToastContext.Provider value={{ showToast, dismissToast }}>
       {children}
-      {toasts.length > 0 &&
-        createPortal(
-          <div className="toast-container">
-            {toasts.map((toast) => (
-              <ToastItem key={toast.key} toast={toast} onDismiss={handleDismiss} />
-            ))}
-          </div>,
-          document.body,
-        )}
+      <TkToastViewport toasts={toasts} onDismiss={dismissToast} />
     </ToastContext.Provider>
   );
 }

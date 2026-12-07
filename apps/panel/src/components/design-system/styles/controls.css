@@ -231,8 +231,11 @@
   --_tk-button-bg: var(--tk-v1-bg-raised);
   --_tk-button-border: var(--tk-v1-border-default);
   --_tk-button-fg: var(--tk-v1-fg-default);
+  /* Release (README 5.7): the scale comes back on the spring curve; pressing swaps in the quick one. */
+  --_tk-button-press: var(--tk-v1-duration-base) var(--tk-v1-ease-spring);
   appearance: none;
   -webkit-appearance: none;
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -254,23 +257,59 @@
     border-color var(--tk-v1-fast),
     box-shadow var(--tk-v1-fast),
     color var(--tk-v1-fast),
-    opacity var(--tk-v1-fast);
+    opacity var(--tk-v1-fast),
+    transform var(--_tk-button-press);
 }
 
 .tk-v1-button-secondary {
   background: var(--tk-v1-bg-raised);
 }
 
+/* Hover reads at a glance: the edge takes a trace of the accent and the fill a lighter one. */
 .tk-v1-button:hover:not(:disabled) {
-  border-color: var(--tk-v1-border-strong);
-  background: var(--tk-v1-bg-subtle);
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 32%, var(--tk-v1-border-strong));
+  background: color-mix(in srgb, var(--tk-v1-accent) 4%, var(--tk-v1-bg-raised));
   box-shadow: var(--tk-v1-elevation-1);
   transform: none;
 }
 
+/* Press (README 5.7): the control gives a little under the pointer in 90ms and springs back on
+   release with a light overshoot. A scale, not a translate or a size, so nothing beside it moves. */
 .tk-v1-button:active:not(:disabled) {
+  --_tk-button-press: var(--tk-v1-duration-press) var(--tk-v1-ease-standard);
   box-shadow: none;
-  transform: none;
+  transform: scale(var(--tk-v1-press-scale));
+}
+
+/* Loading (README 6.1) keeps the button's own width and colour: the label and icon stay in the
+   layout but fade out, and the spinner fades in over them, centred. The button never changes size
+   and never turns grey while its request runs. */
+.tk-v1-button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.tk-v1-button[aria-busy="true"]:disabled {
+  border-color: var(--_tk-button-border);
+  background: var(--_tk-button-bg);
+  color: var(--_tk-button-fg);
+  cursor: progress;
+}
+
+.tk-v1-button > :not(.tk-v1-button-spinner) {
+  transition: opacity var(--tk-v1-fast);
+}
+
+.tk-v1-button[aria-busy="true"] > :not(.tk-v1-button-spinner) {
+  opacity: 0;
+}
+
+.tk-v1-button-spinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: tk-v1-fade-in var(--tk-v1-fast) both;
+  pointer-events: none;
 }
 
 .tk-v1-button:focus-visible {
@@ -327,19 +366,19 @@
   --_tk-button-bg: var(--tk-v1-accent);
   --_tk-button-border: var(--tk-v1-accent);
   --_tk-button-fg: var(--tk-v1-on-accent);
-  background: var(--tk-v1-accent);
+  background: var(--tk-v1-primary-optical) var(--tk-v1-accent);
   box-shadow: none;
 }
 
 .tk-v1-button-primary:hover:not(:disabled) {
   border-color: var(--tk-v1-accent-hover);
-  background: var(--tk-v1-accent-hover);
+  background: var(--tk-v1-primary-optical) var(--tk-v1-accent-hover);
   box-shadow: none;
 }
 
 .tk-v1-button-primary:active:not(:disabled) {
   border-color: var(--tk-v1-accent-active);
-  background: var(--tk-v1-accent-active);
+  background: var(--tk-v1-primary-optical) var(--tk-v1-accent-active);
   box-shadow: none;
 }
 
@@ -353,7 +392,7 @@
 
 .tk-v1-button-ghost:hover:not(:disabled) {
   border-color: transparent;
-  background: color-mix(in srgb, var(--tk-v1-fg-default) 5%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-accent) 7%, transparent);
   box-shadow: none;
   color: var(--tk-v1-fg-default);
 }
@@ -717,7 +756,9 @@ button.tk-v1-badge-action:disabled {
   border: 0;
   outline: 0;
   background: transparent;
+  box-shadow: none;
   color: var(--tk-v1-fg-default);
+  caret-color: var(--tk-v1-accent);
   font: 400 var(--tk-v1-type-control) / 1.2 var(--tk-v1-font-sans);
 }
 
@@ -1128,4 +1169,39 @@ button.tk-v1-badge-action:disabled {
   .custom-select-badge.info {
   background: var(--tk-v1-info-soft);
   color: var(--tk-v1-info);
+}
+
+/* Keyboard shortcut badge (TkKbd) ------------------------------------------- */
+.tk-v1-kbd {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-2);
+  background: var(--tk-v1-bg-subtle);
+  box-shadow: inset 0 -1px 0 var(--tk-v1-border-default);
+  color: var(--tk-v1-fg-secondary);
+  font: 500 12px / 1 var(--tk-v1-font-mono);
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.tk-v1-kbd-subtle {
+  border-color: var(--tk-v1-border-subtle);
+  background: transparent;
+  box-shadow: none;
+  color: var(--tk-v1-fg-muted);
+}
+
+.tk-v1-button-primary .tk-v1-kbd {
+  border-color: color-mix(in srgb, var(--tk-v1-on-accent) 28%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-on-accent) 14%, transparent);
+  box-shadow: none;
+  color: var(--tk-v1-on-accent);
 }

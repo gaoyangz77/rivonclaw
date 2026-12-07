@@ -1,4 +1,5 @@
 import { memo, useCallback, useMemo, type ComponentType } from "react";
+import { LayoutGroup } from "motion/react";
 import { WorkspaceTabProvider } from "../lib/workspace-tab-context.js";
 
 const EMPTY_VIEW: Readonly<Record<string, string>> = {};
@@ -65,5 +66,12 @@ export const WorkspaceTabSlot = memo(function WorkspaceTabSlot({
       <Page />
     );
 
-  return <WorkspaceTabProvider value={value}>{page}</WorkspaceTabProvider>;
+  // Visited tabs stay mounted behind <Activity mode="hidden">, so two tabs can hold the same
+  // shared indicator at once. A layout group per tab keeps every `layoutId` inside its own tab: an
+  // indicator never measures, or flies to, its twin in another tab.
+  return (
+    <LayoutGroup id={tabId}>
+      <WorkspaceTabProvider value={value}>{page}</WorkspaceTabProvider>
+    </LayoutGroup>
+  );
 });

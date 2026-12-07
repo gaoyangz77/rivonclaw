@@ -61,6 +61,7 @@ export function TikTokShopsList({
   return (
     <TkPanel as="section" padding="none" clip>
       <TkPanelHeader
+        headingLevel={2}
         title={t("tiktokShops.connectedShops")}
         actions={
           <TkButton
@@ -75,14 +76,14 @@ export function TikTokShopsList({
 
       {shops.length === 0 ? (
         <TkPanelBody>
-          <TkEmptyState title={t("tiktokShops.noShops")} />
+          <TkEmptyState headingLevel={3} title={t("tiktokShops.noShops")} />
         </TkPanelBody>
       ) : (
         <TkTableFrame variant="embedded">
           <table className="shop-table">
             <thead>
               <tr>
-                <th>{t("tiktokShops.tableHeaders.name")}</th>
+                <th className="shop-table-col-name">{t("tiktokShops.tableHeaders.name")}</th>
                 <th className="tk-v1-table-cell-shrink">{t("tiktokShops.tableHeaders.region")}</th>
                 <th className="tk-v1-table-cell-shrink">
                   {t("tiktokShops.tableHeaders.authStatus")}
@@ -103,7 +104,9 @@ export function TikTokShopsList({
                     onActivate={() => onView(shop.id)}
                   >
                     <td>
-                      <TkPrivate className="tk-v1-table-record-name">{shop.shopName}</TkPrivate>
+                      <TkPrivate className="tk-v1-table-record-name" title={shop.shopName}>
+                        {shop.shopName}
+                      </TkPrivate>
                     </td>
                     <td className="tk-v1-table-cell-shrink">
                       {formatShopRegionLabel(shop.region, t)}

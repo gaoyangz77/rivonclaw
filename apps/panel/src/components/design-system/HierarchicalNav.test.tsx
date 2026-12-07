@@ -760,4 +760,47 @@ describe("TkHierarchicalNav inline disclosure", () => {
     expect(affiliate.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(affiliate);
   });
+
+  it("renders a lightweight NUX highlight and pill on non-current inline subitems", () => {
+    const itemsWithNux: readonly TkHierarchicalNavItem[] = [
+      {
+        id: "service",
+        label: "客服",
+        children: [
+          { id: "/conversations", href: "/conversations", label: "会话" },
+          {
+            id: "/rules",
+            href: "/rules",
+            label: "客服规则",
+            nuxHint: { label: "更多配置", tooltip: "点进去看详细说明" },
+          },
+        ],
+      },
+    ];
+    const view = render(
+      <TkHierarchicalNav
+        items={itemsWithNux}
+        value="/conversations"
+        onChange={() => {}}
+        label="主导航"
+        disclosure="inline"
+      />,
+    );
+    const rulesLink = screen.getByRole("link", { name: "客服规则" });
+    expect(rulesLink.getAttribute("data-nux-highlight")).toBe("true");
+    expect(rulesLink.getAttribute("title")).toBe("点进去看详细说明");
+    expect(rulesLink.querySelector(".tk-v1-hierarchical-nav-nux-pill")?.textContent).toBe("更多配置");
+
+    // Highlight clears when the item is the current page
+    view.rerender(
+      <TkHierarchicalNav
+        items={itemsWithNux}
+        value="/rules"
+        onChange={() => {}}
+        label="主导航"
+        disclosure="inline"
+      />,
+    );
+    expect(screen.getByRole("link", { name: "客服规则" }).getAttribute("data-nux-highlight")).toBeNull();
+  });
 });

@@ -25,3 +25,9 @@
   --_tk-count-bg: var(--tk-v1-warning);
   --_tk-count-fg: var(--tk-v1-on-warning);
 }
+
+/* A routine count: the accent's soft tint with accent text, quiet beside a red or amber one. */
+.tk-v1-count-pill-accent {
+  --_tk-count-bg: var(--tk-v1-accent-soft);
+  --_tk-count-fg: var(--tk-v1-accent-text);
+}

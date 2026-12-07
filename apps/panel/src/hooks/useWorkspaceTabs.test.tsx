@@ -81,7 +81,8 @@ describe("useWorkspaceTabs", () => {
     }));
     await waitFor(() => expect(result.current.ready).toBe(true));
     expect(result.current.loadError?.message).toBe("unavailable");
-    expect(result.current.workspace.tabs[0]?.path).toBe("/automation/skills");
+    // An owner's fallback tab is the owner landing page, chat (resolveLandingPath with isOwner).
+    expect(result.current.workspace.tabs[0]?.path).toBe("/");
     expect(mocks.saveWorkspace).not.toHaveBeenCalled();
   });
 

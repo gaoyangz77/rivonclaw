@@ -222,7 +222,7 @@ it("keeps scope controls visible and clears their scope when switching message c
   ).toBeTruthy();
   // Site selection from All channels sends one atomic, compatible request.
   fireEvent.click(screen.getByRole("button", { name: regionLabel }));
-  fireEvent.click(screen.getByRole("button", { name: "MX" }));
+  fireEvent.click(screen.getByRole("option", { name: "MX" }));
   await waitFor(() =>
     expect(inputs.at(-1)).toMatchObject({
       channel: "PLATFORM_CHAT",
@@ -262,7 +262,7 @@ it("keeps scope controls visible and clears their scope when switching message c
   );
   await waitFor(() => expect(inputs.at(-1)?.channel).toBe("EMAIL"));
   fireEvent.click(screen.getByRole("button", { name: regionLabel }));
-  fireEvent.click(screen.getByRole("button", { name: "US" }));
+  fireEvent.click(screen.getByRole("option", { name: "US" }));
   await waitFor(() =>
     expect(inputs.at(-1)).toMatchObject({ channel: "PLATFORM_CHAT", shopIds: ["shop-3"] }),
   );

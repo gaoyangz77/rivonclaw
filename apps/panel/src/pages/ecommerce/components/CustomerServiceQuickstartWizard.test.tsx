@@ -1,27 +1,40 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { GQL } from "@rivonclaw/core";
 import { installHost, type HostAdapter, type HostCapability } from "../../../host/index.js";
 import panelI18n from "../../../i18n/index.js";
 import {
   getOnboardingStateSnapshot,
+  requestOnboardingWizard,
   resetOnboardingStateForTests,
   setDemoModeActive,
   setFirstRunModalDismissed,
 } from "../../../lib/onboarding-state.js";
 import {
-  CsRuleTemplateBuilder,
-  synthesizeBusinessPrompt,
-} from "../../../components/ecommerce/CsRuleTemplateBuilder.js";
-import {
   CustomerServiceQuickstartWizard,
   type QuickstartShopHandle,
 } from "./CustomerServiceQuickstartWizard.js";
 
-const mockEntityStore = {
-  shops: [] as QuickstartShopHandle[],
-  channelAccounts: [] as Array<Record<string, unknown>>,
-  billingOverview: null as null | { shops: Array<{ shopId: string; customerService: null }> },
+const openPanelRouteMock = vi.hoisted(() => vi.fn());
+vi.mock("../../../lib/open-route.js", () => ({
+  openPanelRoute: openPanelRouteMock,
+}));
+
+const mockEntityStore: {
+  shops: QuickstartShopHandle[];
+  channelAccounts: Array<Record<string, unknown>>;
+  billingOverview: null | { shops: Array<{ shopId: string; customerService: null }> };
+  shopSettingDefaults?: Record<string, unknown> | null;
+  fetchShopSettingDefaults?: ReturnType<typeof vi.fn>;
+  setShopSettingDefault?: ReturnType<typeof vi.fn>;
+  followShopSettingDefault?: ReturnType<typeof vi.fn>;
+  ensureShopAiRunner?: ReturnType<typeof vi.fn>;
+  fetchChannelAccounts?: ReturnType<typeof vi.fn>;
+} = {
+  shops: [],
+  channelAccounts: [],
+  billingOverview: null,
 };
 
 const mockDeviceBinding = {
@@ -61,6 +74,7 @@ vi.mock("../hooks/useEscalation.js", () => ({
 vi.mock("../../../components/billing/CustomerServiceBillingCta.js", () => ({
   CustomerServiceBillingCta: () => <div data-testid="mock-billing-cta" />,
 }));
+
 function installMockHost(capabilities: readonly HostCapability[] = ["channels", "csBridge"]) {
   const settingsStore: Record<string, string> = {};
   const update = vi.fn(async (entries: Record<string, string>) => {
@@ -92,15 +106,31 @@ function createMockShop(overrides?: {
   enabled?: boolean;
   csDeviceId?: string | null;
   businessPrompt?: string | null;
+  afterSaleRules?: string | null;
+  aiAfterSaleDecisionsEnabled?: boolean | null;
+  pickupReminderEnabled?: boolean | null;
+  deliveryFailureReminderEnabled?: boolean | null;
+  messageAutoTranslation?: GQL.CustomerServiceMessageAutoTranslation | null;
   escalationChannelId?: string | null;
   escalationRecipientId?: string | null;
+  settingMode?: GQL.ShopSettingSourceMode;
 }) {
   const state = {
     enabled: overrides?.enabled ?? false,
     csDeviceId: overrides?.csDeviceId ?? null,
     businessPrompt: overrides?.businessPrompt ?? null,
+    afterSaleRules: overrides?.afterSaleRules ?? null,
+    aiAfterSaleDecisionsEnabled: overrides?.aiAfterSaleDecisionsEnabled ?? null,
+    pickupReminderEnabled: overrides?.pickupReminderEnabled ?? null,
+    deliveryFailureReminderEnabled: overrides?.deliveryFailureReminderEnabled ?? null,
+    messageAutoTranslation: overrides?.messageAutoTranslation ?? null,
     escalationChannelId: overrides?.escalationChannelId ?? null,
     escalationRecipientId: overrides?.escalationRecipientId ?? null,
+    reviewOptimization: null as NonNullable<QuickstartShopHandle["services"]>["customerService"] extends infer C
+      ? C extends { reviewOptimization?: infer R }
+        ? R
+        : never
+      : never,
   };
 
   const setCustomerServiceEnabled = vi.fn(async (enabled: boolean, deviceId?: string | null) => {
@@ -125,10 +155,24 @@ function createMockShop(overrides?: {
     if (cs) {
       if (cs.enabled !== undefined) state.enabled = cs.enabled;
       if (cs.businessPrompt !== undefined) state.businessPrompt = cs.businessPrompt;
+      if (cs.afterSaleRules !== undefined) state.afterSaleRules = cs.afterSaleRules;
+      if (cs.aiAfterSaleDecisionsEnabled !== undefined) {
+        state.aiAfterSaleDecisionsEnabled = cs.aiAfterSaleDecisionsEnabled;
+      }
+      if (cs.pickupReminderEnabled !== undefined) {
+        state.pickupReminderEnabled = cs.pickupReminderEnabled;
+      }
+      if (cs.deliveryFailureReminderEnabled !== undefined) {
+        state.deliveryFailureReminderEnabled = cs.deliveryFailureReminderEnabled;
+      }
+      if (cs.messageAutoTranslation !== undefined) {
+        state.messageAutoTranslation = cs.messageAutoTranslation;
+      }
       if (cs.escalationChannelId !== undefined) state.escalationChannelId = cs.escalationChannelId;
       if (cs.escalationRecipientId !== undefined) {
         state.escalationRecipientId = cs.escalationRecipientId;
       }
+      if (cs.reviewOptimization !== undefined) state.reviewOptimization = cs.reviewOptimization;
     }
     return {};
   });
@@ -138,6 +182,7 @@ function createMockShop(overrides?: {
     shopName: overrides?.shopName ?? "Brightloom US",
     alias: overrides?.alias ?? "Brightloom 美区店",
     region: "US",
+    settingSource: () => ({ mode: overrides?.settingMode ?? GQL.ShopSettingSourceMode.Own }),
     services: {
       customerService: state,
     },
@@ -161,66 +206,20 @@ function createMockShop(overrides?: {
   };
 }
 
-describe("CsRuleTemplateBuilder", () => {
-  beforeEach(async () => {
-    await panelI18n.changeLanguage("zh");
-    installMockHost(["channels", "csBridge"]);
-  });
-
-  afterEach(() => {
-    cleanup();
-    vi.clearAllMocks();
-  });
-
-  it("synthesizes structured Chinese rules reflecting category and 3 redlines", () => {
-    const prompt = synthesizeBusinessPrompt({
-      categoryLabel: "美妆个护",
-      refundCap: "upTo15",
-      askPhotosFirst: true,
-      freezeOnThreat: true,
-    });
-    expect(prompt).toContain("美妆个护");
-    expect(prompt).toContain("≤ $15");
-    expect(prompt).toContain("照片");
-    expect(prompt).toContain("1 星差评威胁");
-  });
-
-  it("applies the template in manual mode only when asked", () => {
-    const onApplyPrompt = vi.fn();
-
-    render(<CsRuleTemplateBuilder applyMode="manual" onApplyPrompt={onApplyPrompt} />);
-
-    // Pick options, then explicitly click Apply Template
-    fireEvent.click(screen.getByRole("button", { name: "3C 数码" }));
-    fireEvent.click(screen.getByRole("radio", { name: "≤ $30" }));
-    // Manual mode does not overwrite the existing prompt until Apply is clicked
-    expect(onApplyPrompt).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", { name: "套用模板到店规" }));
-    expect(onApplyPrompt).toHaveBeenCalledWith(
-      expect.stringContaining("3C 数码"),
-      expect.anything(),
-    );
-    expect(onApplyPrompt).toHaveBeenCalledWith(expect.stringContaining("≤ $30"), expect.anything());
-  });
-
-  it("supports immediate mode in CsRuleTemplateBuilder", () => {
-    const onApplyPrompt = vi.fn();
-    render(<CsRuleTemplateBuilder applyMode="immediate" onApplyPrompt={onApplyPrompt} />);
-    fireEvent.click(screen.getByRole("button", { name: "美妆个护" }));
-    expect(onApplyPrompt).toHaveBeenCalledWith(
-      expect.stringContaining("美妆个护"),
-      expect.objectContaining({ category: "beauty" }),
-    );
-  });
-});
-
-describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
+describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", () => {
   beforeEach(async () => {
     resetOnboardingStateForTests();
     await panelI18n.changeLanguage("zh");
     installMockHost(["channels", "csBridge"]);
+    openPanelRouteMock.mockReset();
     mockEntityStore.shops = [];
+    mockEntityStore.shopSettingDefaults = undefined;
+    mockEntityStore.fetchShopSettingDefaults = undefined;
+    mockEntityStore.setShopSettingDefault = undefined;
+    mockEntityStore.followShopSettingDefault = undefined;
+    mockEntityStore.ensureShopAiRunner = undefined;
+    mockEntityStore.fetchChannelAccounts = undefined;
+
     mockDeviceBinding.myDeviceId = "device-mac-1";
     mockDeviceBinding.bindConflictShopId = null;
     mockDeviceBinding.togglingBindShopId = null;
@@ -241,17 +240,12 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
     vi.clearAllMocks();
   });
 
-  it("does NOT auto-enable CS in Step 1, supports device binding + conflict, and activates only in Step 4", async () => {
+  it("starts on Step 1 (Rules & Redlines), supports fallback activeShop.update, and walks through all 4 steps", async () => {
     const { shop, setCustomerServiceEnabled, update } = createMockShop({
       enabled: false,
       csDeviceId: null,
     });
     mockEntityStore.shops = [shop];
-    mockDeviceBinding.handleBindDevice = vi.fn(async (shopId: string) => {
-      if (shopId === shop.id) {
-        await shop.bindCustomerServiceToDevice?.("device-mac-1");
-      }
-    });
 
     const onCompleted = vi.fn();
     const onClose = vi.fn();
@@ -271,54 +265,97 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
       />,
     );
 
-    // Step 1: CS must NOT be enabled on open
+    // Step 1 is Rules & Redlines (no obsolete device-binding Step 1!)
     expect(setCustomerServiceEnabled).not.toHaveBeenCalled();
     expect(screen.getByTestId("cs-wizard-step-1")).toBeTruthy();
+    expect(screen.getByText(/请关闭 TikTok 商家后台自带的机械自动回复/)).toBeTruthy();
 
-    // Bind current desktop device
-    fireEvent.click(screen.getByRole("button", { name: "绑定当前电脑" }));
-    await waitFor(() => {
-      expect(mockDeviceBinding.handleBindDevice).toHaveBeenCalledWith("shop-real-1");
-    });
+    // Collapsible platform default note
+    const platformNoteToggle = screen.getByRole("button", { name: "平台已默认兜底，不用重复写" });
+    expect(platformNoteToggle.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(platformNoteToggle);
+    expect(platformNoteToggle.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText(/以店铺客服身份回复/)).toBeTruthy();
 
-    // Advance to Step 2
-    fireEvent.click(screen.getByRole("button", { name: "下一步：设置客服规则" }));
-    expect(screen.getByTestId("cs-wizard-step-2")).toBeTruthy();
-
+    // Configure category & cap
     fireEvent.click(screen.getByRole("button", { name: "3C 数码" }));
     fireEvent.click(screen.getByRole("radio", { name: "≤ $15" }));
-    const promptInput = screen.getByLabelText(
-      "本店客服规则内容（直接保存至店铺）",
-    ) as HTMLTextAreaElement;
+    const promptInput = screen.getByLabelText("业务提示词（回复规则与语气）") as HTMLTextAreaElement;
     expect(promptInput.value).toContain("3C 数码");
     expect(promptInput.value).toContain("≤ $15");
 
-    fireEvent.change(promptInput, { target: { value: `${promptInput.value}\n补充：保修一年。` } });
+    // ADR-146 check: turning AI after-sale decisions ON requires non-blank afterSaleRules
+    const aiAfterSaleSwitch = screen.getByRole("checkbox", {
+      name: /AI 是否可直接同意 \/ 拒绝退款退货/,
+    }) as HTMLInputElement;
+    expect(aiAfterSaleSwitch.checked).toBe(false);
+    fireEvent.click(aiAfterSaleSwitch);
+    fireEvent.click(screen.getByRole("button", { name: "保存规则并下一步" }));
+    expect(screen.getByText(/请先填写下方的退款和退货规则/)).toBeTruthy();
+    expect(screen.getByTestId("cs-wizard-step-1")).toBeTruthy();
+
+    // Pick a quick after-sale preset and advance
+    fireEvent.click(screen.getByRole("button", { name: "7天未拆封退货 / ≤$15小额退款" }));
     fireEvent.click(screen.getByRole("button", { name: "保存规则并下一步" }));
 
     await waitFor(() => {
       expect(update).toHaveBeenCalledWith({
         services: {
           customerService: {
-            businessPrompt: expect.stringContaining("补充：保修一年。"),
+            businessPrompt: expect.stringContaining("3C 数码"),
+            afterSaleRules: expect.stringContaining("签收 7 天内"),
+            aiAfterSaleDecisionsEnabled: true,
           },
         },
       });
     });
-    // Still NOT enabled yet!
     expect(setCustomerServiceEnabled).not.toHaveBeenCalled();
 
-    // Step 3: no channels connected -> skip for now
-    expect(screen.getByTestId("cs-wizard-step-3")).toBeTruthy();
-    expect(screen.getByText("暂未检测到已连接的飞书 / 微信渠道")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "暂不绑定，直接下一步" }));
+    // Step 2: Escalation triggers + always-on built-in inbox + optional external channel
+    expect(screen.getByTestId("cs-wizard-step-2")).toBeTruthy();
+    expect(screen.getByText(/站内「客服 → 会话（转人工待处理）」&「售后审核」/)).toBeTruthy();
+    expect(screen.getByText("默认生效")).toBeTruthy();
 
-    // Step 4: Pre-flight checklist + Activate CTA
+    // Uncheck one trigger and verify it updates prompt & proceeds
+    fireEvent.click(screen.getByRole("checkbox", { name: "商品信息或物流异常无法核实时" }));
+    fireEvent.click(screen.getByRole("button", { name: "仅用站内待处理，下一步" }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId("cs-wizard-step-3")).toBeTruthy();
+    });
+
+    // Step 3: Boosters & Product Knowledge
+    fireEvent.click(screen.getByRole("checkbox", { name: /取件提醒/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /开启 AI 差评跟进/ }));
+    fireEvent.click(screen.getByRole("button", { name: "保存并下一步：预览与开启" }));
+
+    await waitFor(() => {
+      expect(update).toHaveBeenCalledWith({
+        services: {
+          customerService: expect.objectContaining({
+            pickupReminderEnabled: true,
+            deliveryFailureReminderEnabled: false,
+            messageAutoTranslation: GQL.CustomerServiceMessageAutoTranslation.Escalated,
+            reviewOptimization: {
+              enabled: true,
+              badReviewReachout: {
+                enabled: true,
+                mode: GQL.BadReviewFollowUpMode.Ai,
+                stars: 3,
+                recentDays: 14,
+                maxAttempts: 3,
+              },
+            },
+          }),
+        },
+      });
+    });
+
+    // Step 4: Preview, Summary & Turn On
     expect(screen.getByTestId("cs-wizard-step-4")).toBeTruthy();
-    expect(screen.getByText("已连接：Brightloom 美区店")).toBeTruthy();
-    expect(screen.getByText("已绑定当前电脑")).toBeTruthy();
-    expect(screen.getByText(/已保存店规/)).toBeTruthy();
-    expect(screen.getByText("已跳过（可在「转人工待处理」列表处理，随时补配）")).toBeTruthy();
+    expect(screen.getByText("AI 模拟回复预览（只读）")).toBeTruthy();
+    expect(screen.getByText("云端 24 小时自动回复（网页端与桌面端均可用）")).toBeTruthy();
+    expect(screen.getByText(/随时可一键暂停 AI 客服/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "立即开启 AI 客服" }));
 
@@ -329,16 +366,107 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
     const snap = getOnboardingStateSnapshot();
     expect(snap.milestones.csQuickstartDone).toBe(true);
     expect(onCompleted).toHaveBeenCalledTimes(1);
-    expect(onNotify).toHaveBeenCalledWith("已为本店开启 AI 客服！", "success");
+    expect(onNotify).toHaveBeenCalledWith("AI 客服已成功开启！", "success");
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("handles device conflict confirmation when shop is bound to another device", async () => {
-    const { shop, bindCustomerServiceToDevice } = createMockShop({
-      enabled: false,
-      csDeviceId: "device-other-99",
+  it("uses account-level setShopSettingDefault + followShopSettingDefault + ensureShopAiRunner when saving account-wide across multiple shops", async () => {
+    installMockHost(["backendChannels"]);
+    const shop1 = createMockShop({ id: "s1", shopName: "GlowLab US" });
+    const shop2 = createMockShop({ id: "s2", shopName: "GlowLab UK" });
+    mockEntityStore.shops = [shop1.shop, shop2.shop];
+    const setDefault = vi.fn(async () => {});
+    const followDefault = vi.fn(async () => {});
+    const ensureRunner = vi.fn(async () => "assigned");
+    mockEntityStore.setShopSettingDefault = setDefault;
+    mockEntityStore.followShopSettingDefault = followDefault;
+    mockEntityStore.ensureShopAiRunner = ensureRunner;
+
+    render(
+      <CustomerServiceQuickstartWizard
+        isOpen
+        onClose={vi.fn()}
+        shop={shop1.shop}
+        isDemo={false}
+      />,
+    );
+
+    expect(screen.getByText(/多店时一次应用到全部 2 家跟随店铺/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "保存规则并下一步" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("cs-wizard-step-2")).toBeTruthy();
     });
-    mockEntityStore.shops = []; // Exercise fallback conflict handling with propMyDeviceId
+
+    expect(setDefault).toHaveBeenCalledWith({
+      group: GQL.ShopSettingGroup.CsBusinessPrompt,
+      csBusinessPrompt: expect.any(String),
+    });
+    expect(setDefault).toHaveBeenCalledWith({
+      group: GQL.ShopSettingGroup.CsAiAfterSaleDecisions,
+      aiAfterSaleDecisionsEnabled: false,
+    });
+    expect(followDefault).toHaveBeenCalledWith(GQL.ShopSettingGroup.CsBusinessPrompt, ["s1", "s2"]);
+    expect(shop1.update).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "保存并下一步：增效与知识库" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("cs-wizard-step-3")).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "保存并下一步：预览与开启" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("cs-wizard-step-4")).toBeTruthy();
+    });
+
+    expect(setDefault).toHaveBeenCalledWith({
+      group: GQL.ShopSettingGroup.CsMessageAutoTranslation,
+      messageAutoTranslation: GQL.CustomerServiceMessageAutoTranslation.Escalated,
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "立即开启 AI 客服" }));
+    await waitFor(() => {
+      expect(setDefault).toHaveBeenCalledWith({
+        group: GQL.ShopSettingGroup.CsAiEnabled,
+        csAiEnabled: { enabled: true, releaseChatAssignment: false },
+      });
+    });
+    expect(ensureRunner).toHaveBeenCalledWith("s1", "CUSTOMER_SERVICE");
+    expect(ensureRunner).toHaveBeenCalledWith("s2", "CUSTOMER_SERVICE");
+  });
+
+  it("saves only to the selected shop when switched to '仅当前店铺'", async () => {
+    const shop1 = createMockShop({ id: "s1", alias: "店铺 A" });
+    const shop2 = createMockShop({ id: "s2", alias: "店铺 B" });
+    mockEntityStore.shops = [shop1.shop, shop2.shop];
+    const setDefault = vi.fn(async () => {});
+    mockEntityStore.setShopSettingDefault = setDefault;
+
+    render(
+      <CustomerServiceQuickstartWizard
+        isOpen
+        onClose={vi.fn()}
+        shop={shop1.shop}
+        isDemo={false}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("radio", { name: "仅当前店铺" }));
+    fireEvent.click(screen.getByRole("button", { name: "保存规则并下一步" }));
+
+    await waitFor(() => {
+      expect(shop1.update).toHaveBeenCalled();
+    });
+    expect(setDefault).not.toHaveBeenCalled();
+  });
+
+  it("restores initial Step 2 from consumeOnboardingWizardStep and saves pendingReturnWizard before opening channels", async () => {
+    installMockHost(["backendChannels"]);
+    const { shop } = createMockShop({ enabled: false });
+    mockEntityStore.shops = [shop];
+    const onOpenChannels = vi.fn();
+
+    requestOnboardingWizard("cs", 2);
 
     render(
       <CustomerServiceQuickstartWizard
@@ -346,9 +474,42 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
         onClose={vi.fn()}
         shop={shop}
         isDemo={false}
+        onOpenChannels={onOpenChannels}
+      />,
+    );
+
+    expect(screen.getByTestId("cs-wizard-step-2")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "去连接微信 / 飞书" }));
+
+    expect(onOpenChannels).toHaveBeenCalledTimes(1);
+    expect(getOnboardingStateSnapshot().pendingReturnWizard).toEqual({
+      target: "cs",
+      step: 2,
+      returnPath: "/commerce/customer-service/conversations",
+    });
+  });
+
+  it("handles optional desktop local device binding inside Step 4 collapsible footnote", async () => {
+    const { shop, bindCustomerServiceToDevice } = createMockShop({
+      enabled: false,
+      csDeviceId: "device-other-99",
+    });
+    mockEntityStore.shops = [];
+
+    render(
+      <CustomerServiceQuickstartWizard
+        isOpen
+        onClose={vi.fn()}
+        shop={shop}
+        isDemo={false}
+        initialStep={4}
         myDeviceId="device-mac-1"
       />,
     );
+
+    expect(screen.getByTestId("cs-wizard-step-4")).toBeTruthy();
+    const deviceToggle = screen.getByRole("button", { name: "桌面端本地设备绑定（可选）" });
+    fireEvent.click(deviceToggle);
 
     expect(screen.getByText("已绑定其他电脑")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "切换到当前电脑" }));
@@ -359,28 +520,6 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
     await waitFor(() => {
       expect(bindCustomerServiceToDevice).toHaveBeenCalledWith("device-mac-1");
     });
-  });
-
-  it("degrades gracefully when desktop bridge (csBridge) is unavailable", () => {
-    installMockHost([]);
-    const { shop } = createMockShop({ enabled: false });
-    mockEntityStore.shops = [shop];
-
-    render(
-      <CustomerServiceQuickstartWizard
-        isOpen
-        onClose={vi.fn()}
-        shop={shop}
-        isDemo={false}
-      />,
-    );
-
-    expect(
-      screen.getByText(
-        "网页端可直接完成配置；如需电脑后台自动回消息，后续打开桌面端即可。",
-      ),
-    ).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "绑定当前电脑" })).toBeNull();
   });
 
   it("enables CS via backend runner on web host without calling device-gated setCustomerServiceEnabled", async () => {
@@ -397,10 +536,11 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
         onClose={vi.fn()}
         shop={shop}
         isDemo={false}
+        initialStep={4}
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "检查并开启" }));
+    expect(screen.queryByRole("button", { name: "桌面端本地设备绑定（可选）" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "立即开启 AI 客服" }));
 
     await waitFor(() => {
@@ -409,7 +549,7 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
     expect(setCustomerServiceEnabled).not.toHaveBeenCalled();
   });
 
-  it("renders real escalation channel/recipient selectors in Step 3 when channels are connected", () => {
+  it("renders escalation channel/recipient selectors in Step 2 and opens Product Knowledge in Step 3", async () => {
     const { shop } = createMockShop({
       enabled: false,
       escalationChannelId: "feishu:acc-1",
@@ -426,22 +566,35 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
       { value: "ou_123", label: "店长小王 (ou_123)" },
     ];
 
+    const onClose = vi.fn();
+
     render(
       <CustomerServiceQuickstartWizard
         isOpen
-        onClose={vi.fn()}
+        onClose={onClose}
         shop={shop}
         isDemo={false}
+        initialStep={2}
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "人工通知" }));
-    expect(screen.getByText("已配置人工通知")).toBeTruthy();
+    expect(screen.getByText("已绑定推送渠道")).toBeTruthy();
     expect(screen.getByText("通知渠道账号")).toBeTruthy();
     expect(screen.getByText("接收人 / 通知对象")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "下一步：检查并开启" }));
-    expect(screen.getByText("已配置：feishu:acc-1 → ou_123")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "保存并下一步：增效与知识库" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("cs-wizard-step-3")).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "打开知识库" }));
+    expect(getOnboardingStateSnapshot().pendingReturnWizard).toEqual({
+      target: "cs",
+      step: 3,
+      returnPath: "/commerce/customer-service/conversations",
+    });
+    expect(openPanelRouteMock).toHaveBeenCalledWith("/commerce/product-knowledge");
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("shows honest no-shop notice in Demo Mode and links to connect real store", () => {
@@ -465,6 +618,95 @@ describe("CustomerServiceQuickstartWizard (4-step real deployment)", () => {
     const snap = getOnboardingStateSnapshot();
     expect(snap.demoModeActive).toBe(false);
     expect(snap.firstRunModalDismissed).toBe(false);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("highlights strictly one configuration at a time sequentially across all 4 steps and explains where to edit & tune advanced settings in Step 4", async () => {
+    const { shop } = createMockShop({ enabled: false });
+    mockEntityStore.shops = [shop];
+    const onOpenSettings = vi.fn();
+    const onClose = vi.fn();
+
+    render(
+      <CustomerServiceQuickstartWizard
+        isOpen
+        onClose={onClose}
+        onOpenSettings={onOpenSettings}
+        shop={shop}
+        isDemo={false}
+      />,
+    );
+
+    const expectOnlyOneActiveFocus = (el: HTMLElement) => {
+      const activeNodes = document.querySelectorAll('[data-guided-focus="active"]');
+      expect(activeNodes).toHaveLength(1);
+      expect(el.closest('[data-guided-focus="active"]')).toBe(activeNodes[0]);
+    };
+
+    // Step 1: walks 1/6 -> 2/6 -> 3/6 -> 4/6 -> 5/6 -> 6/6 -> Save & Next (strictly one highlight at a time)
+    expectOnlyOneActiveFocus(screen.getByRole("radiogroup", { name: "应用范围" }));
+    expect(screen.getByTestId("guided-coach-card").textContent).toContain("1 / 6");
+
+    fireEvent.click(screen.getByTestId("guided-coach-next"));
+    expectOnlyOneActiveFocus(screen.getByRole("group", { name: "店铺主营类目" }));
+    expect(screen.getByTestId("guided-coach-card").textContent).toContain("2 / 6");
+
+    fireEvent.click(screen.getByTestId("guided-coach-next"));
+    expectOnlyOneActiveFocus(
+      screen.getByRole("radiogroup", { name: "AI 可自行答应的退款 / 补偿额度" }),
+    );
+
+    fireEvent.click(screen.getByTestId("guided-coach-next"));
+    expectOnlyOneActiveFocus(screen.getByRole("checkbox", { name: /买家反馈破损/ }));
+
+    fireEvent.click(screen.getByTestId("guided-coach-next"));
+    expectOnlyOneActiveFocus(screen.getByLabelText("业务提示词（回复规则与语气）"));
+
+    fireEvent.click(screen.getByTestId("guided-coach-next"));
+    expectOnlyOneActiveFocus(
+      screen.getByRole("checkbox", { name: /AI 是否可直接同意 \/ 拒绝退款退货/ }),
+    );
+
+    fireEvent.click(screen.getByTestId("guided-coach-next"));
+    expectOnlyOneActiveFocus(screen.getByRole("button", { name: "保存规则并下一步" }));
+
+    // Step 2: 1/2 triggers -> 2/2 destination -> footer button
+    fireEvent.click(screen.getByRole("button", { name: "保存规则并下一步" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("cs-wizard-step-2")).toBeTruthy();
+    });
+    expectOnlyOneActiveFocus(
+      screen.getByRole("checkbox", { name: "超出补偿上限或售后规则金额时" }),
+    );
+    fireEvent.click(screen.getByTestId("guided-coach-next"));
+    expectOnlyOneActiveFocus(screen.getByText("第二部分 · 通知发到哪里"));
+    fireEvent.click(screen.getByTestId("guided-coach-next"));
+    expectOnlyOneActiveFocus(screen.getByRole("button", { name: "仅用站内待处理，下一步" }));
+
+    // Step 3: 1/4 logistics -> skip immediately highlights footer button
+    fireEvent.click(screen.getByRole("button", { name: "仅用站内待处理，下一步" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("cs-wizard-step-3")).toBeTruthy();
+    });
+    expectOnlyOneActiveFocus(screen.getByRole("checkbox", { name: /取件提醒/ }));
+    fireEvent.click(screen.getByTestId("guided-coach-next"));
+    expectOnlyOneActiveFocus(screen.getByRole("checkbox", { name: /开启 AI 差评跟进/ }));
+    fireEvent.click(screen.getByTestId("guided-coach-skip"));
+    expectOnlyOneActiveFocus(screen.getByRole("button", { name: "保存并下一步：预览与开启" }));
+
+    // Step 4: 1/1 preview -> Activate CTA directly (post-setup link wall removed)
+    fireEvent.click(screen.getByRole("button", { name: "保存并下一步：预览与开启" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("cs-wizard-step-4")).toBeTruthy();
+    });
+    expectOnlyOneActiveFocus(screen.getByText("AI 模拟回复预览（只读）"));
+    expect(screen.queryByTestId("cs-wizard-post-setup-guide")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("guided-coach-next"));
+    expectOnlyOneActiveFocus(screen.getByRole("button", { name: "立即开启 AI 客服" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "前往「客服 → 客服规则」" }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

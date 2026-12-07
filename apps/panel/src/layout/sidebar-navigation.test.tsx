@@ -127,7 +127,8 @@ describe("buildSidebarNavigationItems", () => {
       const service = items.find((item) => item.id === "/service")!;
       expect(service.badge).toEqual({ count: 14, tone: "attention", label: "attention:14" });
       expect(service.children).toMatchObject([
-        { id: "/service/conversations", badge: { count: 12, tone: "attention", label: "attention:12" } },
+        // A routine queue is the calm accent; the group takes its most urgent part (after-sales, red).
+        { id: "/service/conversations", badge: { count: 12, tone: "accent", label: "accent:12" } },
         { id: "/service/after-sales", badge: { count: 2 } },
         { id: "/service/performance", badge: undefined },
       ]);
@@ -167,6 +168,10 @@ describe("buildSidebarNavigationItems", () => {
       expect(
         badgeOf({ affiliateWorkbenchSamples: 6, affiliateWorkbenchMessages: 4, affiliateWorkbenchEscalations: 2 }),
       ).toEqual({ count: 12, tone: "attention", label: "attention:12" });
+      // Without an escalation in it, the same badge is a routine queue.
+      expect(badgeOf({ affiliateWorkbenchSamples: 6, affiliateWorkbenchMessages: 4, affiliateWorkbenchEscalations: 0 })).toEqual(
+        { count: 10, tone: "accent", label: "accent:10" },
+      );
       // A count that could not be read adds nothing; the others still show.
       expect(badgeOf({ affiliateWorkbenchSamples: 6, affiliateWorkbenchEscalations: 2 })?.count).toBe(8);
       expect(badgeOf({})).toBeUndefined();
@@ -291,5 +296,24 @@ describe("credit-plan labels", () => {
       );
     expect(children(true)).toEqual(["copilotPlan.title"]);
     expect(children(false)).toEqual(["nav.billing"]);
+  });
+
+  it("attaches nuxHints onto matching child routes", () => {
+    const items = buildSidebarNavigationItems(
+      [
+        route({ path: "/service", pageKey: "service", navGroupOnly: true }),
+        route({ path: "/service/rules", pageKey: "csRules", parentPath: "/service" }),
+      ],
+      {
+        translate: (key) => key,
+        nuxHints: {
+          "/service/rules": { label: "更多配置", tooltip: "点击查看详情" },
+        },
+      },
+    );
+    expect(items[0]!.children![0]).toMatchObject({
+      id: "/service/rules",
+      nuxHint: { label: "更多配置", tooltip: "点击查看详情" },
+    });
   });
 });

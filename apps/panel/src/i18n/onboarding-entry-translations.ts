@@ -4,16 +4,17 @@ const en = {
   onboardingEntry: {
     tabTitle: "Quick Start",
     pageEyebrow: "Quick Start · Immediate Value",
-    title: "Connect your first shop and start a 14-day free trial",
+    title: "Connect your 1st shop — start free with AI CS & Affiliate",
     subtitle:
       "Get a 5-second check-up of your products, buyer inquiries, after-sales and creator sample requests.",
-    trialBadge: "14-day free trial: AI Customer Service + your AI allowance",
-    titleNoTrial: "Connect your first shop and get started",
+    trialBadge: "Start Free · Instant Access",
+    titleNoTrial: "Connect your 1st shop — start free with AI CS & Affiliate",
     connectPathDescNoTrial:
-      "Authorize your TikTok Shop to get a quick store overview and start using TK Copilot.",
+      "Authorize securely in ~60s to connect your shop and get started with core AI workflows.",
     primaryPathBadge: "Step 1 · ~60s",
     connectPrimaryCta: "Connect first TikTok Shop (~60s)",
-    connectPathDesc: "Authorize your TikTok Shop to get a quick store overview and a 14-day free trial.",
+    connectPathDesc:
+      "Authorize securely in ~60s to unlock core AI workflows right away. Start on the Free plan with no time limit — see results first, upgrade only when you want to scale.",
     reassureOAuth: "Official TikTok sign-in — we never ask for your password",
     reassureUnbind: "Unbind anytime with 1 click — you stay in full control",
     reassureNoAutoSend:
@@ -25,12 +26,12 @@ const en = {
     demoButton: "No shop handy? Look at the demo shop",
     connectButton: "Connect first TikTok Shop",
     step1Label: "1. Copy the authorization link below",
-    step2Label: "2. Open it in your store browser (e.g. Ziniao / AdsPower) and confirm",
+    step2Label: "2. Paste into your store browser (e.g. Ziniao / Zhanfu) and confirm",
     copyAuthLink: "Copy authorization link",
     copied: "Copied",
     openInBrowser: "Open in current browser",
     browserHint:
-      "To protect shop environment isolation, paste the link into the browser profile you normally use to sign in to this shop.",
+      "To avoid multi-shop environment association risks, copy the link above and open it inside the dedicated store browser you normally use for this shop (such as Ziniao or Zhanfu).",
     demoBannerTitle: "Read-Only Demo Mode: {{shopName}}",
     demoBannerDesc:
       "You are viewing simulated US beauty shop data (read-only, never affects live shops). Connect your own shop anytime to activate production AI.",
@@ -83,10 +84,11 @@ const en = {
     firstRunEyebrow: "TK Copilot · First-Run Setup",
     firstRunTitleStep1: "Step 1: Connect your first TikTok Shop",
     firstRunSubtitleStep1:
-      "Authorize in ~60 seconds to get an instant shop check-up and a 14-day free trial.",
+      "Authorize securely in ~60s to unlock core AI workflows right away. Start on the Free plan with no time limit — see results first, upgrade only when you want to scale.",
     firstRunSubtitleStep1CreditPlans:
-      "Connect a shop and start right away. The Free plan has no time limit; upgrade when you need more credits.",
-    firstRunSubtitleStep1Neutral: "Connect a shop and start right away.",
+      "Authorize securely in ~60s to unlock core AI workflows right away. Start on the Free plan with no time limit — see results first, upgrade only when you want to scale.",
+    firstRunSubtitleStep1Neutral:
+      "Authorize securely in ~60s to connect your shop and get started with core AI workflows.",
     firstRunTitleStep2: "Step 2: Shop connected — what should AI help with first?",
     firstRunSubtitleStep2: "Neither AI is on yet. Pick one, set it up step by step, and you decide at the end whether to turn it on.",
     firstRunBrowseFirst: "Explore on my own first",
@@ -115,15 +117,16 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
     onboardingEntry: {
       tabTitle: "新手引导",
       pageEyebrow: "新手引导 · 当场看结果",
-      title: "连接第 1 家店铺，开启 14 天免费试用",
+      title: "连接第 1 家店铺，免费启用你的 AI 客服与达人助手",
       subtitle: "授权后 5 秒生成本店体检：同步在售商品、买家待回消息、售后与达人申样积压。",
-      trialBadge: "连店即赠 14 天试用：AI 客服与 AI 额度",
-      titleNoTrial: "连接第 1 家店铺，马上开始用",
+      trialBadge: "免费版起步 · 零门槛体验",
+      titleNoTrial: "连接第 1 家店铺，免费启用你的 AI 客服与达人助手",
       connectPathDescNoTrial:
-        "通过 TikTok Shop 官方授权连接店铺，几秒同步店铺数据，马上开始使用。",
+        "60 秒安全授权，连接店铺即可开启 AI 客服与达人建联核心业务。",
       primaryPathBadge: "第 1 步 · 约 60 秒",
       connectPrimaryCta: "连接第一家 TikTok 店铺（约 60 秒）",
-      connectPathDesc: "通过 TikTok Shop 官方授权连接店铺，几秒同步店铺数据，并获赠 14 天免费试用。",
+      connectPathDesc:
+        "60 秒安全授权，连店即享核心业务体验；当前提供不限时免费版额度，先看效果再决定是否升级。",
       reassureOAuth: "TikTok 官方安全授权，不会索要账号密码",
       reassureUnbind: "随时可一键解绑，授权范围完全可控",
       reassureNoAutoSend: "连接店铺不会打开任何 AI，AI 客服和 AI 达人什么时候开，由你决定",
@@ -133,11 +136,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       demoButton: "手头没店铺？先看演示店",
       connectButton: "连接第 1 家 TikTok 店铺",
       step1Label: "① 点击复制下方授权链接",
-      step2Label: "② 粘贴到平时登录该店铺的紫鸟 / AdsPower 浏览器打开确认",
+      step2Label: "② 复制链接到紫鸟 / 战斧等店铺浏览器中打开并确认授权",
       copyAuthLink: "复制授权链接",
       copied: "已复制",
       openInBrowser: "在当前浏览器打开",
-      browserHint: "为保证店铺环境隔离与安全，请把链接粘贴到平时登录该店铺的指纹浏览器中完成授权。",
+      browserHint:
+        "为避免多店环境关联风险，请务必复制上方授权链接，粘贴到平时登录该店铺的紫鸟浏览器或战斧浏览器（等指纹浏览器）中打开完成授权，不要在当前普通浏览器直接登录店铺账号。",
       demoBannerTitle: "只读体验模式：{{shopName}}",
       demoBannerDesc:
         "当前展示为美区美妆店铺模拟数据（仅作只读体验，不会写入或影响任何真实店铺），随时可连接你的真实店铺正式启用。",
@@ -185,10 +189,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       actionTag: "去配置",
       firstRunEyebrow: "TK匠 · 首登激活向导",
       firstRunTitleStep1: "第 1 步：连接你的第一家 TikTok 店铺",
-      firstRunSubtitleStep1: "约 60 秒完成官方授权，立即生成本店体检，并获赠 14 天免费试用。",
+      firstRunSubtitleStep1:
+        "60 秒安全授权，连店即享核心业务体验；当前提供不限时免费版额度，先看效果再决定是否升级。",
       firstRunSubtitleStep1CreditPlans:
-        "连接店铺后就能开始用。免费版不限时间，积分不够时再升级套餐。",
-      firstRunSubtitleStep1Neutral: "连接店铺后就能开始用。",
+        "60 秒安全授权，连店即享核心业务体验；当前提供不限时免费版额度，先看效果再决定是否升级。",
+      firstRunSubtitleStep1Neutral:
+        "60 秒安全授权，连接店铺即可开启 AI 客服与达人建联核心业务。",
       firstRunTitleStep2: "第 2 步：店铺已连好，想让 AI 先帮你做什么？",
       firstRunSubtitleStep2: "两个 AI 现在都还没有打开。选一项，按步骤配好，最后由你确认要不要开启。",
       firstRunBrowseFirst: "先自己逛逛",
@@ -211,17 +217,17 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
     onboardingEntry: {
       tabTitle: "Schnellstart",
       pageEyebrow: "Schnellstart · Sofortiger Mehrwert",
-      title: "Verbinde deinen ersten Shop und starte 14 Tage kostenlos",
+      title: "Ersten Shop verbinden — kostenlos mit KI-Service & Creator-KI starten",
       subtitle:
         "Erhalten Sie in 5 Sekunden einen Check-up zu Produkten, Käuferanfragen, After-Sales und Muster-Anfragen von Creatorn.",
-      trialBadge: "14 Tage Test: KI-Kundenservice + dein KI-Kontingent",
-      titleNoTrial: "Ersten Shop verbinden und loslegen",
+      trialBadge: "Kostenlos starten · Sofortiger Zugang",
+      titleNoTrial: "Ersten Shop verbinden — kostenlos mit KI-Service & Creator-KI starten",
       connectPathDescNoTrial:
-        "Autorisieren Sie Ihren TikTok Shop, um schnell einen Überblick über Ihren Shop zu erhalten und TK Copilot zu nutzen.",
+        "In ca. 60 Sekunden sicher autorisieren, Shop verbinden und die wichtigsten KI-Workflows nutzen.",
       primaryPathBadge: "Schritt 1 · ca. 60 Sek.",
       connectPrimaryCta: "Ersten TikTok Shop verbinden (ca. 60 Sek.)",
       connectPathDesc:
-        "Autorisiere deinen TikTok Shop über OAuth, erhalte in Sekunden einen Überblick über deinen Shop und 14 Tage kostenlosen Test.",
+        "In ca. 60 Sekunden sicher autorisieren und sofort die wichtigsten KI-Workflows im unbefristeten Free-Tarif nutzen – erst Wirkung sehen, später bei Bedarf upgraden.",
       reassureOAuth: "Offizielles TikTok Shop OAuth — Synchronisation ohne Passwortweitergabe",
       reassureUnbind: "Jederzeit mit 1 Klick trennen — Sie behalten die volle Kontrolle",
       reassureNoAutoSend:
@@ -233,12 +239,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       demoButton: "Kein Shop zur Hand? Demo-Shop ansehen",
       connectButton: "Ersten TikTok Shop verbinden",
       step1Label: "1. Autorisierungslink unten kopieren",
-      step2Label: "2. Im gewohnten Shop-Browser (z. B. Ziniao / AdsPower) öffnen und bestätigen",
+      step2Label: "2. Im gewohnten Shop-Browser (z. B. Ziniao / Zhanfu) öffnen und bestätigen",
       copyAuthLink: "Autorisierungslink kopieren",
       copied: "Kopiert",
       openInBrowser: "Im aktuellen Browser öffnen",
       browserHint:
-        "Zum Schutz der Shop-Umgebung fügen Sie den Link in das Browserprofil ein, mit dem Sie sich üblicherweise anmelden.",
+        "Um Risiken durch Shop-Umgebungszuordnungen zu vermeiden, kopieren Sie den Link und öffnen Sie ihn in Ihrem gewohnten Shop-Browser (z. B. Ziniao oder Zhanfu).",
       demoBannerTitle: "Nur-Lese-Demo-Modus: {{shopName}}",
       demoBannerDesc:
         "Sie sehen simulierte US-Beauty-Shop-Daten (schreibgeschützt, ohne Auswirkung auf echte Shops). Verbinden Sie jederzeit Ihren echten Shop.",
@@ -291,10 +297,11 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       firstRunEyebrow: "TK Copilot · Ersteinrichtung",
       firstRunTitleStep1: "Schritt 1: Ersten TikTok Shop verbinden",
       firstRunSubtitleStep1:
-        "In ca. 60 Sekunden autorisieren, den Live-Shop-Überblick sehen und 14 Tage kostenlos testen.",
+        "In ca. 60 Sekunden sicher autorisieren und sofort die wichtigsten KI-Workflows im unbefristeten Free-Tarif nutzen – erst Wirkung sehen, später bei Bedarf upgraden.",
       firstRunSubtitleStep1CreditPlans:
-        "Shop verbinden und sofort loslegen. Der Free-Tarif ist zeitlich unbegrenzt; bei Bedarf an mehr Credits lässt sich der Tarif upgraden.",
-      firstRunSubtitleStep1Neutral: "Shop verbinden und sofort loslegen.",
+        "In ca. 60 Sekunden sicher autorisieren und sofort die wichtigsten KI-Workflows im unbefristeten Free-Tarif nutzen – erst Wirkung sehen, später bei Bedarf upgraden.",
+      firstRunSubtitleStep1Neutral:
+        "In ca. 60 Sekunden sicher autorisieren, Shop verbinden und die wichtigsten KI-Workflows nutzen.",
       firstRunTitleStep2: "Schritt 2: Shop verbunden — wobei soll die KI zuerst helfen?",
       firstRunSubtitleStep2: "Noch ist keine der beiden KIs eingeschaltet. Wähle eine aus, richte sie Schritt für Schritt ein und entscheide am Ende selbst, ob du sie einschaltest.",
       firstRunBrowseFirst: "Erst selbst umsehen",
@@ -318,17 +325,17 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
     onboardingEntry: {
       tabTitle: "Inicio rápido",
       pageEyebrow: "Inicio rápido · Valor inmediato",
-      title: "Conecta tu primera tienda y empieza una prueba gratuita de 14 días",
+      title: "Conecta tu primera tienda — empieza gratis con IA de atención y creadores",
       subtitle:
         "Obtén en 5 segundos un chequeo de tus productos, consultas de compradores, posventa y solicitudes de muestras de creadores.",
-      trialBadge: "Prueba de 14 días: atención al cliente con IA + tu cuota de IA",
-      titleNoTrial: "Conecta tu primera tienda y empieza",
+      trialBadge: "Empieza gratis · Acceso inmediato",
+      titleNoTrial: "Conecta tu primera tienda — empieza gratis con IA de atención y creadores",
       connectPathDescNoTrial:
-        "Autoriza tu TikTok Shop para ver un resumen rápido de tu tienda y empezar a usar TK Copilot.",
+        "Autoriza en ~60 s de forma segura para conectar tu tienda y comenzar con los flujos clave de IA.",
       primaryPathBadge: "Paso 1 · ~60 s",
       connectPrimaryCta: "Conectar primera tienda TikTok (~60 s)",
       connectPathDesc:
-        "Autoriza tu TikTok Shop con el OAuth oficial para ver un resumen rápido de tu tienda y obtener una prueba gratuita de 14 días.",
+        "Autoriza en ~60 s de forma segura y disfruta de inmediato los flujos clave en el plan Gratis sin límite de tiempo: comprueba los resultados y amplía solo si lo necesitas.",
       reassureOAuth: "OAuth oficial de TikTok Shop — sin compartir contraseñas",
       reassureUnbind: "Desvincula en cualquier momento con 1 clic",
       reassureNoAutoSend:
@@ -340,12 +347,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       demoButton: "¿Sin tienda a mano? Ver la tienda demo",
       connectButton: "Conectar primera tienda TikTok",
       step1Label: "1. Copia el enlace de autorización de abajo",
-      step2Label: "2. Ábrelo en el navegador habitual de tu tienda (Ziniao / AdsPower) y confirma",
+      step2Label: "2. Ábrelo en el navegador habitual de tu tienda (Ziniao / Zhanfu) y confirma",
       copyAuthLink: "Copiar enlace de autorización",
       copied: "Copiado",
       openInBrowser: "Abrir en el navegador actual",
       browserHint:
-        "Para proteger el entorno de tu tienda, pega el enlace en el perfil de navegador donde inicias sesión normalmente.",
+        "Para evitar riesgos de asociación entre tiendas, copia el enlace y ábrelo en el navegador habitual de esta tienda (como Ziniao o Zhanfu).",
       demoBannerTitle: "Modo demo (solo lectura): {{shopName}}",
       demoBannerDesc:
         "Estás viendo datos simulados de belleza en EE. UU. (solo lectura, sin afectar tiendas reales). Conecta tu tienda real en cualquier momento.",
@@ -398,10 +405,11 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       firstRunEyebrow: "TK Copilot · Configuración inicial",
       firstRunTitleStep1: "Paso 1: Conecta tu primera tienda TikTok",
       firstRunSubtitleStep1:
-        "Autoriza en ~60 s para ver el diagnóstico de tu tienda y obtener una prueba gratuita de 14 días.",
+        "Autoriza en ~60 s de forma segura y disfruta de inmediato los flujos clave en el plan Gratis sin límite de tiempo: comprueba los resultados y amplía solo si lo necesitas.",
       firstRunSubtitleStep1CreditPlans:
-        "Conecta una tienda y empieza de inmediato. El plan Gratis no tiene límite de tiempo; mejora tu plan cuando necesites más créditos.",
-      firstRunSubtitleStep1Neutral: "Conecta una tienda y empieza de inmediato.",
+        "Autoriza en ~60 s de forma segura y disfruta de inmediato los flujos clave en el plan Gratis sin límite de tiempo: comprueba los resultados y amplía solo si lo necesitas.",
+      firstRunSubtitleStep1Neutral:
+        "Autoriza en ~60 s de forma segura para conectar tu tienda y comenzar con los flujos clave de IA.",
       firstRunTitleStep2: "Paso 2: Tienda conectada — ¿con qué quieres que te ayude primero la IA?",
       firstRunSubtitleStep2: "Todavía no hay ninguna IA activada. Elige una, configúrala paso a paso y decide al final si la activas.",
       firstRunBrowseFirst: "Explorar por mi cuenta primero",
@@ -425,17 +433,17 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
     onboardingEntry: {
       tabTitle: "Démarrage rapide",
       pageEyebrow: "Démarrage rapide · Résultat immédiat",
-      title: "Connecte ta première boutique et démarre un essai gratuit de 14 jours",
+      title: "Connectez votre 1re boutique — démarrez gratuitement avec l’IA SAV et créateurs",
       subtitle:
         "Obtenez en 5 secondes un bilan de vos produits, des demandes d’acheteurs, du SAV et des demandes d’échantillons des créateurs.",
-      trialBadge: "Essai de 14 jours : service client IA + ton quota d'IA",
-      titleNoTrial: "Connectez votre 1re boutique et lancez-vous",
+      trialBadge: "Démarrez gratuitement · Accès immédiat",
+      titleNoTrial: "Connectez votre 1re boutique — démarrez gratuitement avec l’IA SAV et créateurs",
       connectPathDescNoTrial:
-        "Autorisez votre TikTok Shop pour obtenir un aperçu rapide de votre boutique et commencer à utiliser TK Copilot.",
+        "Autorisez en toute sécurité en ~60 s pour connecter votre boutique et démarrer avec les workflows IA essentiels.",
       primaryPathBadge: "Étape 1 · ~60 s",
       connectPrimaryCta: "Connecter ma 1re boutique TikTok (~60 s)",
       connectPathDesc:
-        "Autorise ta boutique TikTok Shop via l'OAuth officiel pour obtenir un aperçu rapide de ta boutique et un essai gratuit de 14 jours.",
+        "Autorisez en ~60 s pour accéder aussitôt aux workflows IA essentiels avec le forfait Gratuit sans limite de durée : observez les résultats d’abord, évoluez ensuite.",
       reassureOAuth: "OAuth officiel TikTok Shop — aucun partage de mot de passe",
       reassureUnbind: "Dissociez en 1 clic à tout moment — contrôle total",
       reassureNoAutoSend:
@@ -447,12 +455,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       demoButton: "Pas de boutique sous la main ? Voir la boutique démo",
       connectButton: "Connecter ma 1re boutique TikTok",
       step1Label: "1. Copiez le lien d’autorisation ci-dessous",
-      step2Label: "2. Ouvrez-le dans votre navigateur habituel (Ziniao / AdsPower) et confirmez",
+      step2Label: "2. Ouvrez-le dans votre navigateur habituel (Ziniao / Zhanfu) et confirmez",
       copyAuthLink: "Copier le lien d’autorisation",
       copied: "Copié",
       openInBrowser: "Ouvrir dans ce navigateur",
       browserHint:
-        "Pour préserver l’isolation de la boutique, collez le lien dans le profil navigateur utilisé pour cette boutique.",
+        "Pour éviter tout risque d’association d’environnement entre boutiques, copiez le lien et ouvrez-le dans votre navigateur dédié à cette boutique (comme Ziniao ou Zhanfu).",
       demoBannerTitle: "Mode démo lecture seule : {{shopName}}",
       demoBannerDesc:
         "Vous consultez des données beauté US simulées (lecture seule, sans impact sur vos vraies boutiques). Connectez votre boutique réelle à tout moment.",
@@ -505,10 +513,11 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       firstRunEyebrow: "TK Copilot · Démarrage guidé",
       firstRunTitleStep1: "Étape 1 : Connecter votre 1re boutique TikTok",
       firstRunSubtitleStep1:
-        "Autorise en ~60 s pour voir l'état de ta boutique et obtenir un essai gratuit de 14 jours.",
+        "Autorisez en ~60 s pour accéder aussitôt aux workflows IA essentiels avec le forfait Gratuit sans limite de durée : observez les résultats d’abord, évoluez ensuite.",
       firstRunSubtitleStep1CreditPlans:
-        "Connectez une boutique et commencez tout de suite. Le forfait Gratuit n’a pas de limite de durée ; passez à un forfait supérieur quand il vous faut plus de crédits.",
-      firstRunSubtitleStep1Neutral: "Connectez une boutique et commencez tout de suite.",
+        "Autorisez en ~60 s pour accéder aussitôt aux workflows IA essentiels avec le forfait Gratuit sans limite de durée : observez les résultats d’abord, évoluez ensuite.",
+      firstRunSubtitleStep1Neutral:
+        "Autorisez en toute sécurité en ~60 s pour connecter votre boutique et démarrer avec les workflows IA essentiels.",
       firstRunTitleStep2: "Étape 2 : Boutique connectée — par quoi l’IA doit-elle commencer ?",
       firstRunSubtitleStep2: "Aucune des deux IA n’est encore activée. Choisissez-en une, configurez-la pas à pas et décidez à la fin si vous l’activez.",
       firstRunBrowseFirst: "Explorer par moi-même d’abord",
@@ -532,17 +541,17 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
     onboardingEntry: {
       tabTitle: "Panduan Cepat",
       pageEyebrow: "Panduan Cepat · Hasil Langsung",
-      title: "Hubungkan toko pertamamu dan mulai uji coba gratis 14 hari",
+      title: "Hubungkan toko pertama — mulai gratis dengan AI CS & Kreator",
       subtitle:
         "Dapatkan pemeriksaan 5 detik atas produk, pertanyaan pembeli, purna jual, dan permintaan sampel kreator.",
-      trialBadge: "Uji coba 14 hari: Layanan Pelanggan AI + kuota AI-mu",
-      titleNoTrial: "Hubungkan toko pertama dan mulai",
+      trialBadge: "Mulai Gratis · Akses Langsung",
+      titleNoTrial: "Hubungkan toko pertama — mulai gratis dengan AI CS & Kreator",
       connectPathDescNoTrial:
-        "Otorisasi TikTok Shop Anda untuk melihat ringkasan toko dengan cepat dan mulai memakai TK Copilot.",
+        "Otorisasi aman dalam ~60 detik untuk menghubungkan toko dan mulai memakai alur kerja AI inti.",
       primaryPathBadge: "Langkah 1 · ~60 dtk",
       connectPrimaryCta: "Hubungkan TikTok Shop Pertama (~60 dtk)",
       connectPathDesc:
-        "Otorisasi TikTok Shop-mu lewat OAuth resmi untuk melihat ringkasan toko dengan cepat dan mendapat uji coba gratis 14 hari.",
+        "Otorisasi aman dalam ~60 detik untuk langsung menikmati alur AI inti lewat Paket Gratis tanpa batas waktu — lihat hasilnya dulu, upgrade saat siap berkembang.",
       reassureOAuth: "OAuth resmi TikTok Shop — tanpa berbagi kata sandi",
       reassureUnbind: "Putuskan koneksi kapan saja dengan 1 klik",
       reassureNoAutoSend:
@@ -554,12 +563,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       demoButton: "Belum punya toko? Lihat toko demo",
       connectButton: "Hubungkan TikTok Shop Pertama",
       step1Label: "1. Salin tautan otorisasi di bawah ini",
-      step2Label: "2. Buka di browser toko Anda (Ziniao / AdsPower) lalu konfirmasi",
+      step2Label: "2. Buka di browser toko Anda (Ziniao / Zhanfu) lalu konfirmasi",
       copyAuthLink: "Salin tautan otorisasi",
       copied: "Disalin",
       openInBrowser: "Buka di browser ini",
       browserHint:
-        "Demi keamanan lingkungan toko, tempel tautan ke profil browser yang biasa Anda pakai untuk toko ini.",
+        "Untuk menghindari risiko keterkaitan lingkungan antar-toko, salin tautan di atas dan buka di browser toko yang biasa Anda gunakan (seperti Ziniao atau Zhanfu).",
       demoBannerTitle: "Mode Demo Baca-Saja: {{shopName}}",
       demoBannerDesc:
         "Anda melihat data simulasi toko kecantikan AS (baca-saja, tidak memengaruhi toko asli). Hubungkan toko asli Anda kapan saja.",
@@ -612,10 +621,11 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       firstRunEyebrow: "TK Copilot · Aktivasi Pertama",
       firstRunTitleStep1: "Langkah 1: Hubungkan TikTok Shop Pertama Anda",
       firstRunSubtitleStep1:
-        "Otorisasi dalam ~60 detik untuk melihat ringkasan tokomu dan mendapat uji coba gratis 14 hari.",
+        "Otorisasi aman dalam ~60 detik untuk langsung menikmati alur AI inti lewat Paket Gratis tanpa batas waktu — lihat hasilnya dulu, upgrade saat siap berkembang.",
       firstRunSubtitleStep1CreditPlans:
-        "Hubungkan toko dan langsung mulai. Paket Gratis tidak dibatasi waktu; tingkatkan paket saat Anda butuh lebih banyak kredit.",
-      firstRunSubtitleStep1Neutral: "Hubungkan toko dan langsung mulai.",
+        "Otorisasi aman dalam ~60 detik untuk langsung menikmati alur AI inti lewat Paket Gratis tanpa batas waktu — lihat hasilnya dulu, upgrade saat siap berkembang.",
+      firstRunSubtitleStep1Neutral:
+        "Otorisasi aman dalam ~60 detik untuk menghubungkan toko dan mulai memakai alur kerja AI inti.",
       firstRunTitleStep2: "Langkah 2: Toko terhubung — apa yang ingin dibantu AI lebih dulu?",
       firstRunSubtitleStep2: "Kedua AI belum aktif. Pilih satu, atur langkah demi langkah, lalu di akhir Anda yang memutuskan apakah akan mengaktifkannya.",
       firstRunBrowseFirst: "Jelajahi sendiri dulu",
@@ -639,17 +649,17 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
     onboardingEntry: {
       tabTitle: "Avvio rapido",
       pageEyebrow: "Avvio rapido · Valore immediato",
-      title: "Collega il tuo primo negozio e inizia la prova gratuita di 14 giorni",
+      title: "Collega il tuo primo negozio — inizia gratis con IA Assistenza e Creator",
       subtitle:
         "Ottieni in 5 secondi un check-up di prodotti, richieste degli acquirenti, post-vendita e richieste di campioni dei creator.",
-      trialBadge: "Prova di 14 giorni: servizio clienti IA + la tua quota IA",
-      titleNoTrial: "Collega il primo negozio e inizia",
+      trialBadge: "Inizia gratis · Accesso immediato",
+      titleNoTrial: "Collega il tuo primo negozio — inizia gratis con IA Assistenza e Creator",
       connectPathDescNoTrial:
-        "Autorizza il tuo TikTok Shop per ottenere una panoramica rapida del negozio e iniziare a usare TK Copilot.",
+        "Autorizza in sicurezza in ~60 s per collegare il negozio e iniziare con i flussi IA principali.",
       primaryPathBadge: "Passo 1 · ~60 s",
       connectPrimaryCta: "Collega il primo TikTok Shop (~60 s)",
       connectPathDesc:
-        "Autorizza il tuo TikTok Shop con l'OAuth ufficiale per avere una panoramica rapida del negozio e una prova gratuita di 14 giorni.",
+        "Autorizza in sicurezza in ~60 s per sbloccare subito i flussi IA principali con il Piano Gratuito senza limiti di tempo: verifica i risultati prima di decidere l’upgrade.",
       reassureOAuth: "OAuth ufficiale TikTok Shop — nessuna condivisione di password",
       reassureUnbind: "Scollega in qualsiasi momento con 1 clic",
       reassureNoAutoSend:
@@ -661,12 +671,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       demoButton: "Nessun negozio a portata di mano? Guarda il negozio demo",
       connectButton: "Collega il primo TikTok Shop",
       step1Label: "1. Copia il link di autorizzazione qui sotto",
-      step2Label: "2. Aprilo nel browser del negozio (Ziniao / AdsPower) e conferma",
+      step2Label: "2. Aprilo nel browser del negozio (Ziniao / Zhanfu) e conferma",
       copyAuthLink: "Copia link di autorizzazione",
       copied: "Copiato",
       openInBrowser: "Apri nel browser attuale",
       browserHint:
-        "Per proteggere l’ambiente del negozio, incolla il link nel profilo browser usato di solito per accedere.",
+        "Per evitare rischi di associazione dell’ambiente tra negozi, copia il link qui sopra e aprilo nel browser dedicato che usi di solito per questo negozio (come Ziniao o Zhanfu).",
       demoBannerTitle: "Modalità demo sola lettura: {{shopName}}",
       demoBannerDesc:
         "Stai visualizzando dati beauty US simulati (sola lettura, nessun impatto sui negozi reali). Collega il tuo negozio reale in qualsiasi momento.",
@@ -719,10 +729,11 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       firstRunEyebrow: "TK Copilot · Configurazione iniziale",
       firstRunTitleStep1: "Passo 1: Collega il tuo primo TikTok Shop",
       firstRunSubtitleStep1:
-        "Autorizza in ~60 secondi per vedere la panoramica del negozio e ottenere una prova gratuita di 14 giorni.",
+        "Autorizza in sicurezza in ~60 s per sbloccare subito i flussi IA principali con il Piano Gratuito senza limiti di tempo: verifica i risultati prima di decidere l’upgrade.",
       firstRunSubtitleStep1CreditPlans:
-        "Collega un negozio e inizia subito. Il piano Gratuito non ha limiti di tempo; passa a un piano superiore quando ti servono più crediti.",
-      firstRunSubtitleStep1Neutral: "Collega un negozio e inizia subito.",
+        "Autorizza in sicurezza in ~60 s per sbloccare subito i flussi IA principali con il Piano Gratuito senza limiti di tempo: verifica i risultati prima di decidere l’upgrade.",
+      firstRunSubtitleStep1Neutral:
+        "Autorizza in sicurezza in ~60 s per collegare il negozio e iniziare con i flussi IA principali.",
       firstRunTitleStep2: "Passo 2: Negozio collegato — con cosa deve aiutarti prima l’IA?",
       firstRunSubtitleStep2: "Nessuna delle due IA è ancora attiva. Scegline una, configurala passo dopo passo e decidi alla fine se attivarla.",
       firstRunBrowseFirst: "Esplora prima da solo",
@@ -746,17 +757,17 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
     onboardingEntry: {
       tabTitle: "เริ่มต้นใช้งาน",
       pageEyebrow: "เริ่มต้นใช้งาน · เห็นผลทันที",
-      title: "เชื่อมต่อร้านแรกและเริ่มทดลองใช้ฟรี 14 วัน",
+      title: "เชื่อมต่อร้านแรก — เริ่มใช้ AI ตอบลูกค้าและครีเอเตอร์ฟรีทันที",
       subtitle:
         "รับผลตรวจร้านใน 5 วินาที ครอบคลุมสินค้า คำถามผู้ซื้อ หลังการขาย และคำขอตัวอย่างจากครีเอเตอร์",
-      trialBadge: "ทดลองใช้ 14 วัน: บริการลูกค้า AI + โควต้า AI ของคุณ",
-      titleNoTrial: "เชื่อมต่อร้านค้าแรกของคุณแล้วเริ่มใช้งาน",
+      trialBadge: "เริ่มฟรี · เข้าใช้งานได้ทันที",
+      titleNoTrial: "เชื่อมต่อร้านแรก — เริ่มใช้ AI ตอบลูกค้าและครีเอเตอร์ฟรีทันที",
       connectPathDescNoTrial:
-        "ยืนยันสิทธิ์ TikTok Shop ของคุณเพื่อดูภาพรวมร้านอย่างรวดเร็วและเริ่มใช้ TK Copilot",
+        "ยืนยันสิทธิ์อย่างปลอดภัยใน ~60 วินาที เพื่อเชื่อมต่อร้านและเริ่มใช้ฟีเจอร์ AI หลักได้ทันที",
       primaryPathBadge: "ขั้นที่ 1 · ~60 วินาที",
       connectPrimaryCta: "เชื่อมต่อ TikTok Shop ร้านแรก (~60 วินาที)",
       connectPathDesc:
-        "อนุญาต TikTok Shop ของคุณผ่าน OAuth ทางการเพื่อดูภาพรวมร้านอย่างรวดเร็วและรับทดลองใช้ฟรี 14 วัน",
+        "ยืนยันสิทธิ์อย่างปลอดภัยใน ~60 วินาที เพื่อปลดล็อกฟีเจอร์ AI หลักทันทีด้วยแพ็กเกจฟรีแบบไม่จำกัดเวลา ลองเห็นผลลัพธ์ก่อนแล้วค่อยอัปเกรดเมื่อต้องการ",
       reassureOAuth: "ใช้ OAuth อย่างเป็นทางการของ TikTok Shop — ไม่ต้องแชร์รหัสผ่าน",
       reassureUnbind: "ยกเลิกการเชื่อมต่อได้ทุกเมื่อใน 1 คลิก",
       reassureNoAutoSend:
@@ -768,12 +779,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       demoButton: "ยังไม่มีร้าน? ดูร้านเดโมก่อน",
       connectButton: "เชื่อมต่อ TikTok Shop ร้านแรก",
       step1Label: "1. คัดลอกลิงก์ยืนยันสิทธิ์ด้านล่าง",
-      step2Label: "2. เปิดในเบราว์เซอร์ที่ใช้เข้าร้านตามปกติ (เช่น Ziniao / AdsPower) แล้วกดยืนยัน",
+      step2Label: "2. เปิดในเบราว์เซอร์ที่ใช้เข้าร้านตามปกติ (เช่น Ziniao / Zhanfu) แล้วกดยืนยัน",
       copyAuthLink: "คัดลอกลิงก์ยืนยันสิทธิ์",
       copied: "คัดลอกแล้ว",
       openInBrowser: "เปิดในเบราว์เซอร์นี้",
       browserHint:
-        "เพื่อความปลอดภัยของสภาพแวดล้อมร้านค้า โปรดวางลิงก์ในโปรไฟล์เบราว์เซอร์ที่คุณใช้ล็อกอินร้านนั้นเป็นประจำ",
+        "เพื่อหลีกเลี่ยงความเสี่ยงด้านการเชื่อมโยงสภาพแวดล้อมร้านค้า โปรดคัดลอกลิงก์ด้านบนแล้วเปิดในเบราว์เซอร์เฉพาะที่ใช้ล็อกอินร้านนี้เป็นประจำ (เช่น Ziniao หรือ Zhanfu)",
       demoBannerTitle: "โหมดสาธิตแบบอ่านอย่างเดียว: {{shopName}}",
       demoBannerDesc:
         "คุณกำลังดูข้อมูลจำลองร้านความงามสหรัฐฯ (อ่านอย่างเดียว ไม่กระทบต่อร้านจริง) สามารถเชื่อมต่อร้านจริงได้ทุกเมื่อ",
@@ -825,10 +836,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       actionTag: "ตั้งค่า",
       firstRunEyebrow: "TK Copilot · เริ่มใช้งานครั้งแรก",
       firstRunTitleStep1: "ขั้นที่ 1: เชื่อมต่อ TikTok Shop ร้านแรกของคุณ",
-      firstRunSubtitleStep1: "อนุญาตภายในประมาณ 60 วินาทีเพื่อดูภาพรวมร้านและรับทดลองใช้ฟรี 14 วัน",
+      firstRunSubtitleStep1:
+        "ยืนยันสิทธิ์อย่างปลอดภัยใน ~60 วินาที เพื่อปลดล็อกฟีเจอร์ AI หลักทันทีด้วยแพ็กเกจฟรีแบบไม่จำกัดเวลา ลองเห็นผลลัพธ์ก่อนแล้วค่อยอัปเกรดเมื่อต้องการ",
       firstRunSubtitleStep1CreditPlans:
-        "เชื่อมต่อร้านค้าแล้วเริ่มใช้งานได้ทันที แพ็กเกจฟรีไม่จำกัดเวลา อัปเกรดเมื่อต้องการเครดิตเพิ่ม",
-      firstRunSubtitleStep1Neutral: "เชื่อมต่อร้านค้าแล้วเริ่มใช้งานได้ทันที",
+        "ยืนยันสิทธิ์อย่างปลอดภัยใน ~60 วินาที เพื่อปลดล็อกฟีเจอร์ AI หลักทันทีด้วยแพ็กเกจฟรีแบบไม่จำกัดเวลา ลองเห็นผลลัพธ์ก่อนแล้วค่อยอัปเกรดเมื่อต้องการ",
+      firstRunSubtitleStep1Neutral:
+        "ยืนยันสิทธิ์อย่างปลอดภัยใน ~60 วินาที เพื่อเชื่อมต่อร้านและเริ่มใช้ฟีเจอร์ AI หลักได้ทันที",
       firstRunTitleStep2: "ขั้นที่ 2: เชื่อมต่อร้านแล้ว — อยากให้ AI ช่วยเรื่องไหนก่อน?",
       firstRunSubtitleStep2: "ตอนนี้ AI ทั้งสองยังไม่ได้เปิด เลือกหนึ่งอย่าง ตั้งค่าทีละขั้น แล้วคุณเป็นคนตัดสินใจตอนท้ายว่าจะเปิดหรือไม่",
       firstRunBrowseFirst: "สำรวจเองก่อน",

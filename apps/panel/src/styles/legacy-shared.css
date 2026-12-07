@@ -249,16 +249,10 @@
 /* Outlined danger — "Remove", "Delete" */
 
 /* ===== 16. Tooltip ===== */
-.has-tooltip,
 .sidebar-action-tooltip {
   position: relative;
 }
 
-.has-tooltip {
-  cursor: help;
-}
-
-.has-tooltip::after,
 .sidebar-action-tooltip::after {
   content: attr(data-tooltip);
   position: absolute;
@@ -278,8 +272,6 @@
   transition: opacity var(--transition-fast);
 }
 
-.has-tooltip:hover::after,
-.has-tooltip:focus-visible::after,
 .sidebar-action-tooltip:hover::after,
 .sidebar-action-tooltip:focus-visible::after {
   opacity: 1;

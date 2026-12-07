@@ -75,7 +75,7 @@ const TaskRow = observer(function TaskRow({
       onActivate={() => onEdit(taskId)}
     >
       <td>
-        <strong>{name}</strong>
+        <strong className="tk-v1-table-truncate" title={name}>{name}</strong>
         {task.description && (
           <>
             <br />
@@ -90,7 +90,7 @@ const TaskRow = observer(function TaskRow({
           </>
         )}
       </td>
-      <td>
+      <td className="tk-v1-table-cell-shrink">
         {schedule.text}
         {schedule.zone && (
           <>
@@ -175,7 +175,7 @@ export const TaskTable = observer(function TaskTable(props: TaskTableProps) {
           <thead>
             <tr>
               <th>{t("backendScheduledTasks.col.name")}</th>
-              <th>{t("backendScheduledTasks.col.schedule")}</th>
+              <th className="tk-v1-table-cell-shrink">{t("backendScheduledTasks.col.schedule")}</th>
               <th className="tk-v1-table-cell-shrink">{t("backendScheduledTasks.col.enabled")}</th>
               <th className="tk-v1-table-cell-shrink">{t("backendScheduledTasks.col.lastRun")}</th>
               <th className="tk-v1-table-cell-shrink">{t("backendScheduledTasks.col.nextRun")}</th>

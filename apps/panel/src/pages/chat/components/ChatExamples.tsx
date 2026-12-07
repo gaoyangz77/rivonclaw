@@ -9,9 +9,10 @@ export interface ChatExamplesProps {
   resolvedExamples: Record<string, string>;
   overriddenKeys: Set<string>;
   storeDiagnosis?: StoreDiagnosticContext;
+  highlightDiagnosticPrompts?: boolean;
   onToggleExpanded: () => void;
   onSelectExample: (text: string) => void;
-  onSelectStorePrompt?: (prompt: string) => void;
+  onSelectStorePrompt?: (prompt: string, topicId?: string) => void;
   onEditExample: (key: string, currentText: string) => void;
 }
 
@@ -19,6 +20,7 @@ export function ChatExamples({
   chatExamplesExpanded,
   resolvedExamples,
   storeDiagnosis,
+  highlightDiagnosticPrompts = false,
   onToggleExpanded,
   onSelectExample,
   onSelectStorePrompt,
@@ -51,6 +53,7 @@ export function ChatExamples({
             <StoreDiagnosticPromptStrip
               shopName={storeDiagnosis.shopName}
               prompts={storeDiagnosis.prompts}
+              highlighted={highlightDiagnosticPrompts}
               onSelectPrompt={onSelectStorePrompt}
             />
           ) : null}

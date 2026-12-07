@@ -349,7 +349,9 @@ describe("AdsManagementPage", () => {
       (btn) => btn.textContent?.includes("adsManagement.authorizedAdvertisers"),
     );
     expect(authorizedGroupBtn).toBeTruthy();
+    expect(authorizedGroupBtn!.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(authorizedGroupBtn!);
+    expect(authorizedGroupBtn!.getAttribute("aria-expanded")).toBe("true");
     expect(accountsPanel.getByText("Alpha Account")).toBeTruthy();
 
     // Search advertisers

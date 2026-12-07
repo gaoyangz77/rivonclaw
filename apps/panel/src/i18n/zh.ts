@@ -3800,7 +3800,7 @@ export default {
       copyButton: "复制链接",
       copySuccess: "链接已复制！",
       waitingAuth: "正在等待授权……",
-      tooltip: "复制此链接并在你管理 TikTok Shop 卖家账户的浏览器中打开。",
+      tooltip: "为避免多店环境关联风险，请复制此链接，粘贴到平时登录该店铺的紫鸟浏览器或战斧浏览器（等指纹浏览器）中打开完成授权。",
       noMatch: "此组合没有可用的平台应用。",
       multipleMatch: "发现多个平台应用 — 请联系技术支持。",
     },

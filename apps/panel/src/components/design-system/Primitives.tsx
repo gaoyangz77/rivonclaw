@@ -1,7 +1,9 @@
 import {
   forwardRef,
+  useEffect,
   useId,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type FormHTMLAttributes,
   type HTMLAttributes,
@@ -14,8 +16,11 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 import { ChevronDown, CircleAlert, CircleCheck, Inbox, Info, TriangleAlert } from "lucide-react";
+import * as m from "motion/react-m";
 import { Select, type SelectOption } from "../inputs/Select.js";
 import { FieldSupport, describedBy, fieldSupportIds } from "./FieldSupport.js";
+import { TK_SPRING_LIVELY } from "./motion.js";
+import { TkNumberTicker } from "./MotionPrimitives.js";
 import { TkProgress, type TkProgressTone } from "./Progress.js";
 import "./tk-v1.css";
 
@@ -410,6 +415,15 @@ export const TkInteractiveTableRow = forwardRef<HTMLTableRowElement, TkInteracti
   },
 );
 
+/** Laid over a loading button's content, which stays in place (faded) so the width holds. */
+function ButtonSpinner() {
+  return (
+    <span className="tk-v1-button-spinner" aria-hidden="true">
+      <span className="tk-v1-spinner" />
+    </span>
+  );
+}
+
 export type TkButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type TkButtonSize = "sm" | "md" | "lg";
 
@@ -443,8 +457,9 @@ export const TkButton = forwardRef<HTMLButtonElement, TkButtonProps>(function Tk
       type={type}
       {...props}
     >
-      {loading ? <span className="tk-v1-spinner" aria-hidden="true" /> : leadingIcon}
+      {leadingIcon}
       <span>{children}</span>
+      {loading ? <ButtonSpinner /> : null}
     </button>
   );
 });
@@ -488,7 +503,8 @@ export const TkIconButton = forwardRef<HTMLButtonElement, TkIconButtonProps>(fun
       type={type}
       {...props}
     >
-      {loading ? <span className="tk-v1-spinner" aria-hidden="true" /> : children}
+      {children}
+      {loading ? <ButtonSpinner /> : null}
     </button>
   );
 });
@@ -817,6 +833,11 @@ export function TkChoiceSelect({
   );
 }
 
+/** Tab counts read as plain integers, the same text as before they were animated. */
+function formatTabCount(value: number): string {
+  return String(Math.round(value));
+}
+
 export interface TkTabItem {
   id: string;
   label: ReactNode;
@@ -854,6 +875,7 @@ export function TkTabs({
   ...props
 }: TkTabsProps) {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const indicatorGroupId = useId();
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -908,16 +930,39 @@ export function TkTabs({
             onClick={() => onChange(item.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
           >
-            {item.icon ? <span className="tk-v1-tab-icon">{item.icon}</span> : null}
-            {item.description ? (
-              <span className="tk-v1-tab-copy">
-                <strong>{item.label}</strong>
-                <small>{item.description}</small>
-              </span>
-            ) : (
-              item.label
-            )}
-            {item.count !== undefined && <span className="tk-v1-tab-count">{item.count}</span>}
+            {selected && variant === "rail" ? (
+              <m.span
+                className="tk-v1-tab-rail-indicator"
+                layoutId={`tk-tab-rail-${indicatorGroupId}`}
+                transition={TK_SPRING_LIVELY}
+                aria-hidden="true"
+              />
+            ) : null}
+            <span className="tk-v1-tab-content">
+              {item.icon ? <span className="tk-v1-tab-icon">{item.icon}</span> : null}
+              {item.description ? (
+                <span className="tk-v1-tab-copy">
+                  <strong>{item.label}</strong>
+                  <small>{item.description}</small>
+                </span>
+              ) : (
+                item.label
+              )}
+              {item.count !== undefined && (
+                // A queue count rolls to its new value instead of jumping (README 6.36).
+                <span className="tk-v1-tab-count">
+                  <TkNumberTicker value={item.count} format={formatTabCount} />
+                </span>
+              )}
+            </span>
+            {selected && variant === "line" ? (
+              <m.span
+                className="tk-v1-tab-indicator"
+                layoutId={`tk-tab-line-${indicatorGroupId}`}
+                transition={TK_SPRING_LIVELY}
+                aria-hidden="true"
+              />
+            ) : null}
           </button>
         );
       })}
@@ -949,6 +994,7 @@ export function TkSegmented({
   ...props
 }: TkSegmentedProps) {
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const indicatorGroupId = useId();
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -998,7 +1044,15 @@ export function TkSegmented({
             onClick={() => onChange(item.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
           >
-            {item.label}
+            {selected ? (
+              <m.span
+                className="tk-v1-segmented-indicator"
+                layoutId={`tk-seg-${indicatorGroupId}`}
+                transition={TK_SPRING_LIVELY}
+                aria-hidden="true"
+              />
+            ) : null}
+            <span className="tk-v1-segmented-content">{item.label}</span>
           </button>
         );
       })}
@@ -1043,6 +1097,18 @@ export function TkSection({
   );
 }
 
+/**
+ * True while a switch shows "on" because the person turned it on - not because it rendered on. The
+ * track then plays its one-time signal ring (README 5.7); a switch that loads checked stays still.
+ */
+function useSwitchedOnSignal(checked: boolean): boolean {
+  const [armed, setArmed] = useState(!checked);
+  useEffect(() => {
+    if (!checked) setArmed(true);
+  }, [checked]);
+  return checked && armed;
+}
+
 export function TkSwitch({
   label,
   description,
@@ -1060,6 +1126,7 @@ export function TkSwitch({
 }) {
   const state = checked ? "checked" : "unchecked";
   const disabledAttr = disabled ? "" : undefined;
+  const signal = useSwitchedOnSignal(checked);
 
   return (
     <label
@@ -1083,6 +1150,7 @@ export function TkSwitch({
         className="tk-v1-switch-track"
         data-state={state}
         data-disabled={disabledAttr}
+        data-signal={signal ? "" : undefined}
         aria-hidden="true"
       >
         <span className="tk-v1-switch-thumb" data-state={state} data-disabled={disabledAttr} />
@@ -1111,6 +1179,7 @@ export function TkSwitchControl({
 }: TkSwitchControlProps) {
   const state = checked ? "checked" : "unchecked";
   const disabledAttr = disabled ? "" : undefined;
+  const signal = useSwitchedOnSignal(checked);
 
   return (
     <label
@@ -1132,6 +1201,7 @@ export function TkSwitchControl({
         className="tk-v1-switch-track"
         data-state={state}
         data-disabled={disabledAttr}
+        data-signal={signal ? "" : undefined}
         aria-hidden="true"
       >
         <span className="tk-v1-switch-thumb" data-state={state} data-disabled={disabledAttr} />
@@ -1212,7 +1282,8 @@ export function TkMetric({
   note,
 }: {
   label: string;
-  value: string;
+  /** The figure: usually text, or a `TkNumberTicker` when the number updates live. */
+  value: ReactNode;
   /** A change ("+12% vs last week"); in the success tone unless `deltaTone` says otherwise. */
   delta?: string;
   /** The tone of `delta`: `success` (default) a favourable change, `warning` or `danger` an unfavourable one, `neutral` a change that is neither. */
@@ -1250,6 +1321,7 @@ export function TkEmptyState({
   description,
   icon,
   action,
+  headingLevel = 2,
   className,
 }: {
   eyebrow?: string;
@@ -1257,15 +1329,18 @@ export function TkEmptyState({
   description?: string;
   icon?: ReactNode;
   action?: ReactNode;
+  headingLevel?: 2 | 3 | 4;
   className?: string;
 }) {
+  const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
+
   return (
     <div className={cx("tk-v1-empty-state", className)}>
       <span className="tk-v1-empty-mark" aria-hidden="true">
         {icon ?? <Inbox size={20} strokeWidth={1.75} aria-hidden="true" />}
       </span>
       {eyebrow ? <span className="tk-v1-micro-label">{eyebrow}</span> : null}
-      <h4>{title}</h4>
+      <Heading>{title}</Heading>
       {description ? <p>{description}</p> : null}
       {action && <div className="tk-v1-empty-action">{action}</div>}
     </div>
@@ -1290,5 +1365,19 @@ export function TkLoadingState({
       <span className="tk-v1-spinner" aria-hidden="true" />
       <span>{label}</span>
     </div>
+  );
+}
+
+export interface TkKbdProps extends HTMLAttributes<HTMLElement> {
+  subtle?: boolean;
+  children: ReactNode;
+}
+
+/** Crisp keyboard shortcut badge for toolbar, triage and command surfaces. */
+export function TkKbd({ subtle = false, className, children, ...props }: TkKbdProps) {
+  return (
+    <kbd className={cx("tk-v1-kbd", subtle && "tk-v1-kbd-subtle", className)} {...props}>
+      {children}
+    </kbd>
   );
 }

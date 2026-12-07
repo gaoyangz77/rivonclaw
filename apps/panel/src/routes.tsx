@@ -901,11 +901,16 @@ export const HOST_FALLBACK_LANDING_PATH = "/account/profile";
 /**
  * First landing path the given scopes unlock, in SCOPE_LANDING_PATH order.
  * CHAT comes first, so a user who may open the chat page keeps landing on "/".
+ * Owners hold every scope implicitly even when `permissionScopes` is empty.
  */
-export function resolveLandingPath(scopes: readonly string[]): string {
+export function resolveLandingPath(
+  scopes: readonly string[],
+  options?: { isOwner?: boolean },
+): string {
+  const isOwner = Boolean(options?.isOwner);
   const held = new Set(scopes);
   for (const [scope, path] of Object.entries(SCOPE_LANDING_PATH)) {
-    if (held.has(scope) && path && isRoutableOnHost(path)) return path;
+    if ((isOwner || held.has(scope)) && path && isRoutableOnHost(path)) return path;
   }
   return isRoutableOnHost(FALLBACK_LANDING_PATH) ? FALLBACK_LANDING_PATH : HOST_FALLBACK_LANDING_PATH;
 }

@@ -271,7 +271,6 @@ describe("Panel architecture guardrails", () => {
       ["channels", "ChannelsPage.tsx"],
       ["crons", "CronsPage.tsx"],
       ["ecommerce", "AdsManagementPage.tsx"],
-      ["ecommerce", "CustomerServiceConversationsPage.tsx"],
       ["ecommerce", "EcommercePage.tsx"],
       ["ecommerce", "InventoryManagementPage.tsx"],
       ["ecommerce", "ShopAnalyticsPage.tsx"],
@@ -289,6 +288,16 @@ describe("Panel architecture guardrails", () => {
       if (!content.includes("<TkPageFrame") || !content.includes("<TkPageHeader")) {
         violations.push(`${feature}/${fileName}`);
       }
+    }
+    // The Customer Service conversations page is a full-height workspace tool: it keeps the frame
+    // (layout="workspace") and names the page with a visually hidden h1 instead of a header band,
+    // which would cost the inbox its vertical room (the compact topbar, a7a111d4).
+    const csWorkspace = readFileSync(
+      join(SRC_ROOT, "pages", "ecommerce", "CustomerServiceConversationsPage.tsx"),
+      "utf-8",
+    );
+    if (!csWorkspace.includes('<TkPageFrame className="cs-workspace-page" layout="workspace">') || !csWorkspace.includes('<h1 className="sr-only">')) {
+      violations.push("ecommerce/CustomerServiceConversationsPage.tsx");
     }
     // The data pages (Customer Service, Affiliate) show former pages as tabs: the frame and the one
     // page header live in DataPage, not in the tabs' content.
@@ -400,6 +409,38 @@ describe("Panel architecture guardrails", () => {
       if (importsLowLevelModal && !allowed) violations.push(`${relPath}: low-level Modal`);
     }
     expect(violations, `Overlay boundary violations:\n${violations.join("\n")}`).toEqual([]);
+  });
+
+  it("keeps motion inside the design system and the shell root (motion-boundary)", () => {
+    const owners = (relPath: string) =>
+      relPath.startsWith("components/design-system/") ||
+      relPath === "App.tsx" ||
+      relPath === "components/WorkspaceTabSlot.tsx" ||
+      /\.test\.tsx?$/.test(relPath);
+    const violations: string[] = [];
+    for (const filePath of allFiles) {
+      const relPath = relative(SRC_ROOT, filePath).replace(/\\/g, "/");
+      const content = readFileSync(filePath, "utf-8");
+      const motionImports = extractImports(content).filter((imp) =>
+        /^(?:motion|framer-motion)(?:\/|$)/.test(imp),
+      );
+      if (motionImports.length === 0) continue;
+      if (!owners(relPath)) violations.push(`${relPath}: imports ${motionImports.join(", ")}`);
+      for (const imp of motionImports) {
+        if (imp !== "motion/react" && imp !== "motion/react-m") {
+          violations.push(`${relPath}: ${imp}`);
+        }
+      }
+      for (const match of content.matchAll(
+        /import\s*(?:type\s+)?\{([^}]*)\}\s*from\s*["']motion\/react["']/g,
+      )) {
+        const names = match[1]!.split(",").map((name) => name.trim().split(/\s+as\s+/)[0]);
+        if (names.includes("motion")) violations.push(`${relPath}: full motion component`);
+      }
+    }
+    expect(violations, `Motion imports outside the boundary:\n${violations.join("\n")}`).toEqual(
+      [],
+    );
   });
 
   it("routes switch interaction through TkSwitch or TkSwitchControl", () => {

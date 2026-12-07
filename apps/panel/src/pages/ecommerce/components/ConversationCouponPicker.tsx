@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { Instance } from "mobx-state-tree";
 import { GQL } from "@rivonclaw/core";
-import { RefreshIcon } from "../../../components/icons.js";
+import { CloseIcon, RefreshIcon } from "../../../components/icons.js";
 import {
   TkBadge,
   TkButton,
@@ -150,6 +150,18 @@ export const ConversationCouponPicker = observer(function ConversationCouponPick
           placeholder={t(`${PREFIX}.couponSearchPlaceholder`)}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
+          suffix={
+            search ? (
+              <TkIconButton
+                label={t("ecommerce.customerServiceWorkspace.clearSearch")}
+                variant="ghost"
+                size="sm"
+                onClick={() => setSearch("")}
+              >
+                <CloseIcon aria-hidden="true" />
+              </TkIconButton>
+            ) : undefined
+          }
         />
       </div>
       <div className="cs-conversation-order-body">

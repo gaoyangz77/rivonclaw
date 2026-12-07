@@ -60,15 +60,6 @@
   overflow: hidden;
 }
 
-.welcome-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-top: 3px solid var(--tk-v1-accent);
-  opacity: 0.82;
-  pointer-events: none;
-}
-
 .welcome-copy {
   max-width: 680px;
 }
@@ -80,11 +71,36 @@
   min-height: 32px;
   padding: 6px 10px;
   border-radius: var(--tk-v1-radius-3);
-  color: var(--tk-v1-accent);
+  color: var(--tk-v1-accent-text);
   background-color: color-mix(in srgb, var(--tk-v1-accent) 10%, var(--tk-v1-bg-surface));
   font-weight: 600;
   font-size: 13px;
   margin-bottom: 18px;
+}
+
+@media (max-height: 760px), (max-width: 720px) {
+  .welcome-page {
+    justify-content: flex-start;
+    gap: 16px;
+    overflow-y: auto;
+  }
+
+  .welcome-top-controls,
+  .welcome-page > .sidebar-bottom-actions {
+    position: static;
+    width: 100%;
+    max-width: 980px;
+  }
+
+  .welcome-top-controls {
+    order: -1;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .welcome-page > .sidebar-bottom-actions {
+    order: 2;
+  }
 }
 
 .welcome-copy h1 {

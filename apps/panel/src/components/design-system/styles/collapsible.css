@@ -1,0 +1,44 @@
+/* CSS ownership: Design System collapsible region (TkCollapsible; README 6.33). */
+
+/* The row grows from 0fr to 1fr, so the region animates to its content's own height without
+   measuring it. `display` transitions as a discrete property: closing, the region stays laid out
+   until the rows have shrunk, then `hidden` takes it out; opening, @starting-style gives the
+   first frame its closed shape so the rows have something to grow from. */
+.tk-v1-collapsible {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-width: 0;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--tk-v1-base),
+    opacity var(--tk-v1-base),
+    display var(--tk-v1-base) allow-discrete;
+}
+
+.tk-v1-collapsible[hidden] {
+  display: none;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+@starting-style {
+  .tk-v1-collapsible:not([hidden]) {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+/* The content is clipped while the row is shorter than it; the clip margin leaves room for the
+   focus rings of controls at its edges. */
+.tk-v1-collapsible-content {
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: var(--tk-v1-space-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-v1-collapsible {
+    transition: none;
+  }
+}

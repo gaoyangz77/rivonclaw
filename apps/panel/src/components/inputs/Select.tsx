@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useId, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { TkPrivate } from "../design-system/index.js";
@@ -84,10 +84,13 @@ export function Select({
 }: SelectProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const listboxId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
 
   const updatePosition = useCallback(() => {
@@ -204,6 +207,75 @@ export function Select({
     searchable &&
     search.trim() &&
     !filteredOptions.some((o) => o.value === search.trim());
+  const totalOptionCount = filteredOptions.length + (showCreatable ? 1 : 0);
+
+  const selectAndClose = useCallback(
+    (nextValue: string) => {
+      onChange(nextValue);
+      setOpen(false);
+      requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
+    },
+    [onChange],
+  );
+
+  useEffect(() => {
+    if (!open) {
+      setHighlightedIndex(-1);
+      return;
+    }
+    const selectedIdx = filteredOptions.findIndex((o) => o.value === value);
+    setHighlightedIndex(selectedIdx >= 0 ? selectedIdx : totalOptionCount > 0 ? 0 : -1);
+  }, [open, search, value, filteredOptions, totalOptionCount]);
+
+  function handleNavigationKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
+    if (disabled) return;
+    if (!open) {
+      if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+        event.preventDefault();
+        setOpen(true);
+      }
+      return;
+    }
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (totalOptionCount === 0) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      const next = highlightedIndex < 0 ? 0 : (highlightedIndex + 1) % totalOptionCount;
+      setHighlightedIndex(next);
+      optionRefs.current[next]?.scrollIntoView?.({ block: "nearest" });
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      const next =
+        highlightedIndex <= 0 ? totalOptionCount - 1 : highlightedIndex - 1;
+      setHighlightedIndex(next);
+      optionRefs.current[next]?.scrollIntoView?.({ block: "nearest" });
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      setHighlightedIndex(0);
+      optionRefs.current[0]?.scrollIntoView?.({ block: "nearest" });
+    } else if (event.key === "End") {
+      event.preventDefault();
+      const last = totalOptionCount - 1;
+      setHighlightedIndex(last);
+      optionRefs.current[last]?.scrollIntoView?.({ block: "nearest" });
+    } else if (event.key === "Enter" && highlightedIndex >= 0) {
+      event.preventDefault();
+      const chosen = filteredOptions[highlightedIndex];
+      if (chosen) {
+        selectAndClose(chosen.value);
+      } else if (showCreatable && highlightedIndex === filteredOptions.length) {
+        selectAndClose(search.trim());
+      }
+    }
+  }
+
+  const activeOptionId =
+    open && highlightedIndex >= 0 ? `${listboxId}-option-${highlightedIndex}` : undefined;
   const selectClasses = `tk-v1-select-${size} tk-v1-select-${variant}`;
   const modalChild = Boolean(triggerRef.current?.closest('[aria-modal="true"]'));
 
@@ -220,7 +292,10 @@ export function Select({
         aria-describedby={ariaDescribedBy}
         aria-expanded={open}
         aria-haspopup="listbox"
+        aria-controls={open ? listboxId : undefined}
+        aria-activedescendant={activeOptionId}
         onClick={() => !disabled && setOpen((v) => !v)}
+        onKeyDown={handleNavigationKeyDown}
         disabled={disabled}
       >
         <TkPrivate
@@ -247,8 +322,12 @@ export function Select({
         createPortal(
           <div
             ref={dropdownRef}
+            id={listboxId}
+            role="listbox"
+            aria-label={ariaLabel}
             className={`custom-select-dropdown tk-v1-select-dropdown ${selectClasses}${modalChild ? " tk-v1-overlay-modal-child" : ""}${className ? ` ${className}` : ""}`}
             style={dropdownStyle}
+            onKeyDown={handleNavigationKeyDown}
           >
             {searchable && (
               <div className="custom-select-search-wrap">
@@ -260,20 +339,26 @@ export function Select({
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={searchPlaceholder ?? "Search..."}
                   aria-label={searchPlaceholder ?? "Search..."}
+                  aria-activedescendant={activeOptionId}
                   onClick={(e) => e.stopPropagation()}
                 />
               </div>
             )}
-            {filteredOptions.map((opt) => (
+            {filteredOptions.map((opt, index) => (
               <button
                 type="button"
                 key={opt.value}
+                id={`${listboxId}-option-${index}`}
+                ref={(node) => {
+                  optionRefs.current[index] = node;
+                }}
+                role="option"
+                aria-selected={opt.value === value}
                 className="custom-select-option tk-v1-select-option"
                 data-selected={opt.value === value || undefined}
-                onClick={() => {
-                  onChange(opt.value);
-                  setOpen(false);
-                }}
+                data-highlighted={highlightedIndex === index || undefined}
+                onMouseEnter={() => setHighlightedIndex(index)}
+                onClick={() => selectAndClose(opt.value)}
               >
                 <div className="custom-select-option-main">
                   <TkPrivate
@@ -297,11 +382,16 @@ export function Select({
             {showCreatable && (
               <button
                 type="button"
-                className="custom-select-option custom-select-option-create tk-v1-select-option"
-                onClick={() => {
-                  onChange(search.trim());
-                  setOpen(false);
+                id={`${listboxId}-option-${filteredOptions.length}`}
+                ref={(node) => {
+                  optionRefs.current[filteredOptions.length] = node;
                 }}
+                role="option"
+                aria-selected={false}
+                className="custom-select-option custom-select-option-create tk-v1-select-option"
+                data-highlighted={highlightedIndex === filteredOptions.length || undefined}
+                onMouseEnter={() => setHighlightedIndex(filteredOptions.length)}
+                onClick={() => selectAndClose(search.trim())}
               >
                 <div className="custom-select-option-label">{search.trim()}</div>
               </button>

@@ -16,6 +16,7 @@ import {
   TkEmptyState,
   TkIconButton,
   TkInfoTip,
+  TkLoadingState,
   TkMenu,
   TkPanel,
   TkPanelBody,
@@ -60,6 +61,7 @@ export const WmsAccountTable = observer(function WmsAccountTable({
   return (
     <TkPanel padding="none" clip data-tutorial-id="shops-wms">
       <TkPanelHeader
+        headingLevel={2}
         title={
           <>
             {t("ecommerce.inventory.wmsAccounts")}{" "}
@@ -97,20 +99,24 @@ export const WmsAccountTable = observer(function WmsAccountTable({
         </TkPanelBody>
       )}
 
-      {accounts.length === 0 ? (
+      {inventory.wmsInventoryLoading && accounts.length === 0 ? (
         <TkPanelBody>
-          <TkEmptyState title={t("ecommerce.inventory.noWmsAccounts")} />
+          <TkLoadingState size="inline" label={t("common.loading")} />
+        </TkPanelBody>
+      ) : accounts.length === 0 ? (
+        <TkPanelBody>
+          <TkEmptyState headingLevel={3} title={t("ecommerce.inventory.noWmsAccounts")} />
         </TkPanelBody>
       ) : (
-        <TkTableFrame variant="embedded">
-          <table>
+        <TkTableFrame variant="embedded" busy={inventory.wmsInventoryLoading}>
+          <table className="inventory-wms-table">
             <thead>
               <tr>
                 <th className="tk-v1-table-cell-shrink" />
-                <th>{t("ecommerce.inventory.label")}</th>
-                <th>{t("ecommerce.inventory.provider")}</th>
+                <th className="inventory-wms-col-label">{t("ecommerce.inventory.label")}</th>
+                <th className="tk-v1-table-cell-shrink">{t("ecommerce.inventory.provider")}</th>
                 <th className="tk-v1-table-cell-shrink">{t("ecommerce.inventory.currency")}</th>
-                <th>{t("ecommerce.inventory.endpoint")}</th>
+                <th className="inventory-wms-col-endpoint">{t("ecommerce.inventory.endpoint")}</th>
                 <th className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric">
                   {t("ecommerce.inventory.syncedWarehouses")}
                 </th>
@@ -156,13 +162,15 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                       </td>
                       <td>
                         <TkCluster gap="sm" align="center">
-                          <span className="tk-v1-table-record-name">{account.label}</span>
+                          <span className="tk-v1-table-record-name" title={account.label}>
+                            {account.label}
+                          </span>
                           {account.lastSyncError && (
                             <TkBadge tone="danger">{t("ecommerce.inventory.syncError")}</TkBadge>
                           )}
                         </TkCluster>
                       </td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         {t(`ecommerce.inventory.providers.${account.provider}`, {
                           defaultValue: account.provider,
                         })}
@@ -252,7 +260,9 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                               </div>
                               {accountWarehouses.map((warehouse) => (
                                 <div className="wms-warehouse-row" key={warehouse.id}>
-                                  <div className="tk-v1-table-record-name">{warehouse.name}</div>
+                                  <div className="tk-v1-table-record-name" title={warehouse.name}>
+                                    {warehouse.name}
+                                  </div>
                                   <TkText tone="muted">{warehouseCode(warehouse)}</TkText>
                                   <div>
                                     {t(

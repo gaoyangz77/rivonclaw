@@ -28,7 +28,11 @@ const guideEntry = () => screen.queryByRole("button", { name: /新手引导/ });
 
 const mockStore = {
   currentUser: { userId: "user-1", isOwner: true },
-  shops: [{ id: "shop-1", shopName: "GlowLab US" }],
+  shops: [{ id: "shop-1", shopName: "GlowLab US" }] as Array<{
+    id: string;
+    shopName: string;
+    services?: { customerService?: { enabled?: boolean } };
+  }>,
   copilotPlan: { enabled: false as boolean | null },
 };
 
@@ -93,23 +97,16 @@ describe("OnboardingAssistantDrawer", () => {
     expect(onNavigate).toHaveBeenCalledWith("/commerce/customer-service/conversations");
   });
 
-  it("shows graduation banner once all steps complete and permanently hides the sidebar entry on acknowledge, while the account menu reopens it", () => {
-    syncRealShopPresence(true);
+  it("auto-hides the sidebar entry when all core milestones complete and omits the bloated ops jump wall", () => {
+    mockStore.shops = [
+      { id: "shop-1", shopName: "GlowLab US", services: { customerService: { enabled: true } } },
+    ];
     completeOnboardingMilestone("affiliateQuickstartDone");
-    completeOnboardingMilestone("csQuickstartDone");
 
-    renderGuide();
+    const onNavigate = vi.fn();
+    renderGuide(onNavigate);
 
-    const entry = guideEntry();
-    expect(entry?.textContent).toContain("新手引导 ✓");
-    fireEvent.click(entry!);
-
-    const graduation = screen.getByTestId("onboarding-graduation-banner");
-    expect(graduation.textContent).toContain("新手设置全部完成");
-
-    fireEvent.click(screen.getByTestId("onboarding-graduate-hide"));
-    expect(getOnboardingStateSnapshot().assistantDismissed).toBe(true);
-    expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
+    // Sidebar entry auto-graduates once effective milestones are all complete.
     expect(guideEntry()).toBeNull();
 
     // The account flyout's setup guide entry reopens the drawer anytime (layout/account-menu.test.tsx).
@@ -117,7 +114,46 @@ describe("OnboardingAssistantDrawer", () => {
       openOnboardingAssistant(null);
     });
     expect(screen.getByTestId("onboarding-assistant-drawer")).toBeTruthy();
+
+    const graduation = screen.getByTestId("onboarding-graduation-banner");
+    expect(graduation.textContent).toContain("新手设置全部完成");
+    expect(screen.queryByTestId("onboarding-operations-map")).toBeNull();
+
+    // Reopening the full completion guide from the graduation banner works cleanly
+    fireEvent.click(screen.getByTestId("onboarding-open-completion-modal"));
+    expect(getOnboardingAssistantUiSnapshot().completionModalOpen).toBe(true);
+    expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
+
+    // Reopen and test graduation hide button
+    act(() => {
+      openOnboardingAssistant(null);
+    });
+    fireEvent.click(screen.getByTestId("onboarding-graduate-hide"));
+    expect(getOnboardingStateSnapshot().assistantDismissed).toBe(true);
+    expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
     expect(guideEntry()).toBeNull();
+  });
+
+  it("includes the AI Chat onboarding step and CS-to-Chat handoff when backendChat is supported", () => {
+    installHost({
+      kind: "web",
+      capabilities: new Set(["backendChat"]),
+    } as unknown as HostAdapter);
+    syncRealShopPresence(true);
+    completeOnboardingMilestone("affiliateQuickstartDone");
+    completeOnboardingMilestone("csQuickstartDone");
+    openOnboardingAssistant("cs");
+
+    const onNavigate = vi.fn();
+    renderGuide(onNavigate);
+
+    const chatStep = screen.getByTestId("onboarding-assistant-step-chatDiagnosisDone");
+    expect(chatStep.textContent).toContain("体验 AI 经营对话助手");
+    expect(chatStep.textContent).toContain("自动拉取经营报表");
+
+    fireEvent.click(screen.getByTestId("onboarding-handoff-to-chat"));
+    expect(getOnboardingStateSnapshot().pendingWizard).toBe("chat-diagnosis");
+    expect(onNavigate).toHaveBeenCalledWith("/");
   });
 
   it("allows hiding the guide entry early via Hide guide button in drawer footer", () => {
@@ -132,15 +168,11 @@ describe("OnboardingAssistantDrawer", () => {
     expect(guideEntry()).toBeNull();
   });
 
-  it("tells about the automatic trial only while credit plans are off", () => {
+  it("does not render the retired Free plan banner inside the drawer in any pricing mode", () => {
     syncRealShopPresence(true);
     openOnboardingAssistant(null);
 
-    render(<OnboardingAssistantDrawer onNavigate={vi.fn()} />);
-    expect(document.querySelector(".onboarding-assistant-trial-note")).toBeTruthy();
-    cleanup();
-
-    for (const enabled of [true, null]) {
+    for (const enabled of [false, true, null]) {
       mockStore.copilotPlan.enabled = enabled;
       render(<OnboardingAssistantDrawer onNavigate={vi.fn()} />);
       expect(screen.getByTestId("onboarding-assistant-drawer")).toBeTruthy();
@@ -172,15 +204,5 @@ describe("OnboardingAssistantDrawer", () => {
     mockStore.currentUser = { userId: "user-2", isOwner: false };
     renderGuide();
     expect(guideEntry()).toBeNull();
-  });
-
-  it("words the trial note as an offer for new accounts, not as a fact about this account", () => {
-    syncRealShopPresence(true);
-    openOnboardingAssistant(null);
-
-    render(<OnboardingAssistantDrawer onNavigate={vi.fn()} />);
-    const note = document.querySelector(".onboarding-assistant-trial-note");
-    expect(note?.textContent).toContain("可获赠 14 天试用");
-    expect(note?.textContent).not.toContain("已自动开启");
   });
 });

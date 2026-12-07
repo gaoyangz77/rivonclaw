@@ -58,7 +58,7 @@ export function useWorkspaceTabs({
   const initialLoad = useRef(true);
   const accountKey = userId === null ? "guest" : `user:${userId}`;
   const scopes = scopeSignature ? scopeSignature.split(",") : [];
-  const fallbackPath = userId ? resolveLandingPath(scopes) : "/";
+  const fallbackPath = userId ? resolveLandingPath(scopes, { isOwner }) : "/";
 
   // Read while rendering (App is an observer): a capability the host gains or loses re-renders here.
   const capabilitySignature = hostCapabilitySignature();

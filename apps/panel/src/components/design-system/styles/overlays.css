@@ -13,8 +13,20 @@
   box-shadow: var(--tk-v1-elevation-2);
   color: var(--tk-v1-fg-default);
   font-family: var(--tk-v1-font-sans);
-  animation: tk-v1-overlay-in var(--tk-v1-base);
+  animation: tk-v1-overlay-in var(--tk-v1-duration-base) var(--tk-v1-ease-emphasized);
   transform-origin: top left;
+}
+
+.tk-v1-tooltip {
+  animation: tk-v1-overlay-in var(--tk-v1-duration-base) var(--tk-v1-ease-emphasized);
+}
+
+/* Leaving (README 6.8): TkPopover, TkMenu and TkTooltip stay mounted for
+   --tk-v1-duration-overlay-out with data-state="closed", shrink a little and fade, then unmount. */
+.tk-v1-popover[data-state="closed"],
+.tk-v1-tooltip[data-state="closed"] {
+  animation: tk-v1-overlay-out var(--tk-v1-duration-overlay-out) var(--tk-v1-ease-standard) forwards;
+  pointer-events: none;
 }
 
 .tk-v1-overlay-modal-child {
@@ -80,7 +92,9 @@
 }
 
 .tk-v1-menu-item:focus-visible {
-  box-shadow: inset 2px 0 0 var(--tk-v1-accent);
+  outline: 2px solid var(--tk-v1-accent);
+  outline-offset: -2px;
+  box-shadow: none;
 }
 
 .tk-v1-menu-item:disabled {
@@ -96,7 +110,10 @@
 .tk-v1-menu-item.is-danger:focus-visible,
 .tk-v1-menu-item.is-danger[data-highlighted] {
   background: var(--tk-v1-danger-soft);
-  box-shadow: inset 2px 0 0 var(--tk-v1-danger);
+}
+
+.tk-v1-menu-item.is-danger:focus-visible {
+  outline-color: var(--tk-v1-danger);
 }
 
 .tk-v1-menu-icon {
@@ -149,11 +166,37 @@
   background: var(--tk-v1-border-subtle);
 }
 
+/* A floating drawer anchored to the viewport's bottom-right corner, beside its launcher (the
+   onboarding assistant): it grows out of the corner and tucks back into it. Its owner keeps it
+   mounted for --tk-v1-duration-drawer-out with data-state="closed" (useTkExitPresence). */
+.tk-v1-corner-drawer {
+  transform-origin: bottom right;
+  animation: tk-v1-corner-drawer-in var(--tk-v1-duration-drawer-in) var(--tk-v1-ease-emphasized);
+}
+
+.tk-v1-corner-drawer[data-state="closed"] {
+  animation: tk-v1-corner-drawer-out var(--tk-v1-duration-drawer-out) var(--tk-v1-ease-standard)
+    forwards;
+  pointer-events: none;
+}
+
 .modal-backdrop:has(.tk-v1-modal) {
   z-index: var(--tk-v1-z-modal);
   background: var(--tk-v1-overlay-backdrop);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
+  animation: tk-v1-fade-in var(--tk-v1-duration-modal-in) var(--tk-v1-ease-standard);
+}
+
+/* Leaving (README 6.8): Modal keeps the dialog for --tk-v1-duration-modal-out with
+   data-state="closed"; the backdrop fades a little sooner than the dialog settles away. */
+.modal-backdrop:has(.tk-v1-modal)[data-state="closed"] {
+  animation: tk-v1-fade-out var(--tk-v1-duration-backdrop-out) var(--tk-v1-ease-standard) forwards;
+  pointer-events: none;
+}
+
+.modal-backdrop[data-state="closed"] > .tk-v1-modal.modal-content {
+  animation: tk-v1-modal-out var(--tk-v1-duration-modal-out) var(--tk-v1-ease-standard) forwards;
 }
 
 .tk-v1-modal.modal-content {
@@ -167,7 +210,7 @@
   box-shadow: var(--tk-v1-elevation-3);
   color: var(--tk-v1-fg-default);
   font-family: var(--tk-v1-font-sans);
-  animation: tk-v1-modal-in var(--tk-v1-base);
+  animation: tk-v1-modal-in var(--tk-v1-duration-modal-in) var(--tk-v1-ease-emphasized);
 }
 
 .tk-v1-modal.modal-content.tk-v1-modal-padding-none {
@@ -204,15 +247,17 @@
    stay for `Modal`'s own title bar and for pages not yet migrated. */
 .tk-v1-modal-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--tk-v1-space-4);
+  gap: var(--tk-v1-space-3) var(--tk-v1-space-4);
   padding: var(--tk-v1-modal-header-block) var(--tk-v1-modal-header-inline);
   border-bottom: 1px solid var(--tk-v1-border-subtle);
   background: var(--tk-v1-bg-surface);
 }
 
 .tk-v1-modal-header-copy {
+  flex: 1 1 200px;
   min-width: 0;
 }
 
@@ -267,9 +312,11 @@
    top margin. Header actions are inline affordances and must not inherit it. */
 .tk-v1-modal-header-actions {
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--tk-v1-space-2);
+  max-width: 100%;
 }
 
 .tk-v1-modal .modal-title {
@@ -422,6 +469,12 @@
   display: contents;
 }
 
+@keyframes tk-v1-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes tk-v1-spin {
   to {
     transform: rotate(360deg);
@@ -440,27 +493,74 @@
   }
 }
 
+@keyframes tk-v1-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes tk-v1-overlay-in {
   from {
     opacity: 0;
-    transform: translateY(-3px) scale(0.985);
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+@keyframes tk-v1-overlay-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes tk-v1-corner-drawer-in {
+  from {
+    opacity: 0;
+    transform: translate(14px, 14px) scale(0.98);
+  }
+}
+
+@keyframes tk-v1-corner-drawer-out {
+  to {
+    opacity: 0;
+    transform: translate(14px, 14px) scale(0.98);
   }
 }
 
 @keyframes tk-v1-modal-in {
   from {
     opacity: 0;
-    transform: translate(-50%, calc(-50% + 8px)) scale(0.985);
+    transform: translate(-50%, calc(-50% + 12px)) scale(0.965);
+  }
+}
+
+@keyframes tk-v1-modal-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 4px)) scale(0.98);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tk-v1-button,
-  .tk-v1-tab::after,
+  .tk-v1-button > *,
+  .tk-v1-choice-card,
   .tk-v1-segmented-item,
   .tk-v1-switch-track,
   .tk-v1-switch-thumb {
     transition: none;
+  }
+
+  /* State changes stay instant and visible; only the movement goes. */
+  .tk-v1-button:active:not(:disabled),
+  .tk-v1-choice-card:active:not(:disabled) {
+    transform: none;
+  }
+
+  .tk-v1-button-spinner,
+  .tk-v1-switch-track[data-signal],
+  .main-content > main > .workspace-page:not([hidden]) {
+    animation: none;
   }
 
   .tk-v1-status-live .tk-v1-status-signal::after {
@@ -468,7 +568,10 @@
   }
 
   .tk-v1-popover,
-  .tk-v1-modal.modal-content {
+  .tk-v1-tooltip,
+  .tk-v1-corner-drawer,
+  .tk-v1-modal.modal-content,
+  .modal-backdrop:has(.tk-v1-modal)[data-state="closed"] {
     animation: none;
   }
 }

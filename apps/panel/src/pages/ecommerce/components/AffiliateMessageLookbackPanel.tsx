@@ -50,6 +50,7 @@ export const AffiliateMessageLookbackPanel = observer(function AffiliateMessageL
   return (
     <TkPanel padding="none">
       <TkPanelHeader
+        headingLevel={2}
         title={t("ecommerce.affiliateTeam.messageLookback.title")}
         description={t("ecommerce.affiliateTeam.messageLookback.description")}
         actions={

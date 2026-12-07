@@ -25,7 +25,7 @@ describe("Settings design-system pilot", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "settings.browser.mode" }));
-    fireEvent.click(screen.getByRole("button", { name: /settings.browser.modeCdp/ }));
+    fireEvent.click(screen.getByRole("option", { name: /settings.browser.modeCdp/ }));
     expect(onChange).toHaveBeenCalledWith("cdp");
   });
 

@@ -391,6 +391,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
     <div className="affiliate-tab" data-tutorial-id="affiliate-analytics-explore">
       <TkPanel as="section" padding="none" data-tutorial-id="affiliate-analytics-query">
         <TkPanelHeader
+          headingLevel={2}
           eyebrow={t("ecommerce.affiliateAnalytics.explore.contract")}
           title={t("ecommerce.affiliateAnalytics.explore.chooseContract")}
           actions={
@@ -568,7 +569,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
               <TkFormGroup title={t("ecommerce.affiliateAnalytics.explore.filters")}>
                 <div className="tk-v1-form-action-row">
                   <TkChoiceSelect
-                    width="md"
+                    width="full"
                     label={t("ecommerce.affiliateAnalytics.explore.filterDimension")}
                     hideLabel
                     value={filterDimension}
@@ -576,7 +577,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                     onChange={setFilterDimension}
                   />
                   <TkChoiceSelect
-                    width="sm"
+                    width="full"
                     label={t("ecommerce.affiliateAnalytics.explore.filterOperator")}
                     hideLabel
                     value={filterOperator}
@@ -590,7 +591,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                 <div className="tk-v1-form-action-row">
                   <TkField
                     type="search"
-                    width="lg"
+                    width="full"
                     label={t("ecommerce.affiliateAnalytics.explore.searchValues")}
                     hideLabel
                     value={filterSearch}
@@ -631,7 +632,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                 )}
                 <div className="tk-v1-form-action-row">
                   <TkField
-                    width="lg"
+                    width="full"
                     label={t("ecommerce.affiliateAnalytics.explore.exactValue")}
                     hideLabel
                     value={manualFilterValue}
@@ -737,6 +738,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
           ) && <TkAlert tone="warning">{t("ecommerce.affiliateAnalytics.explore.mixedCurrency")}</TkAlert>}
           <TkPanel as="section" padding="none">
             <TkPanelHeader
+              headingLevel={2}
               eyebrow={t("ecommerce.affiliateAnalytics.explore.visualization")}
               title={chartMetric ? metricLabel(chartMetric) : ""}
               actions={
@@ -828,6 +830,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
           </TkPanel>
           <TkPanel as="section" padding="none">
             <TkPanelHeader
+              headingLevel={2}
               eyebrow={t("ecommerce.affiliateAnalytics.explore.detail")}
               title={t("ecommerce.affiliateAnalytics.explore.resultTable")}
             />
@@ -892,6 +895,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                               <TkButton
                                 variant="ghost"
                                 size="sm"
+                                className="affiliate-explore-cell-trigger"
                                 onClick={() => {
                                   const missingProductName = column.key === "PRODUCT_NAME" && row[column.key] == null;
                                   const dimension = missingProductName ? "PRODUCT_ID" : column.dimension!;

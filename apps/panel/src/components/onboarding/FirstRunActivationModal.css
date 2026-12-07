@@ -21,11 +21,6 @@
   background: var(--tk-v1-bg-subtle);
 }
 
-.first-run-modal-body {
-  padding: var(--tk-v1-space-4) var(--tk-v1-space-6) var(--tk-v1-space-5);
-  overflow-y: auto;
-}
-
 .first-run-step {
   display: grid;
   gap: var(--tk-v1-space-4);

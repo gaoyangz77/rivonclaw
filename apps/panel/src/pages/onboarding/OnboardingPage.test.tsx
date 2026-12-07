@@ -20,7 +20,6 @@ import {
   setFirstRunModalDismissed,
 } from "../../lib/onboarding-state.js";
 import { FirstRunActivationModal } from "../../components/onboarding/FirstRunActivationModal.js";
-import { OnboardingChecklistBar } from "../../components/onboarding/OnboardingChecklistBar.js";
 import { GlobalBannerStack } from "../../components/banners/GlobalBannerStack.js";
 import { OnboardingPage } from "./OnboardingPage.js";
 
@@ -239,6 +238,9 @@ describe("FirstRunActivationModal", () => {
         ).toBeTruthy();
       });
 
+      expect(screen.getByText(i18n.t("onboardingEntry.step2Label"))).toBeTruthy();
+      expect(screen.getByText(i18n.t("onboardingEntry.browserHint"))).toBeTruthy();
+
       fireEvent.click(
         screen.getByRole("button", { name: i18n.t("onboardingEntry.firstRunOpenAuthBrowser") }),
       );
@@ -295,95 +297,84 @@ describe("FirstRunActivationModal", () => {
     expect(getOnboardingStateSnapshot().pendingWizard).toBe("cs");
     expect(onNavigate).toHaveBeenCalledWith("/commerce/customer-service/conversations");
   });
-});
 
-describe("OnboardingChecklistBar", () => {
-  it("hides when 0 shops & no demo mode, when on /onboarding, or while FirstRunActivationModal is active", () => {
-    const { container, rerender } = render(
-      <OnboardingChecklistBar currentPath="/" onNavigate={vi.fn()} />,
-    );
-    expect(container.firstChild).toBeNull();
-
-    // Active FirstRunActivationModal suppresses the strip
+  it("allows selecting and authorizing US Cross-Border cleanly with zero unsupported warning", async () => {
     mocks.store.currentUser = { userId: "seller-1", isOwner: true };
-    rerender(<OnboardingChecklistBar currentPath="/" onNavigate={vi.fn()} />);
-    expect(container.firstChild).toBeNull();
-
-    // Even in demo mode, /onboarding page itself hides the strip
-    setDemoModeActive(true);
-    rerender(<OnboardingChecklistBar currentPath="/onboarding" onNavigate={vi.fn()} />);
-    expect(container.firstChild).toBeNull();
-  });
-
-  it("hides step 4 (AI checkup) when host lacks localGateway & backendChat (P0-2 fix)", () => {
-    installMockHost([]);
-    setDemoModeActive(true);
-    completeOnboardingMilestone("shopConnectedAndDiagnosed");
-    const onNavigate = vi.fn();
-
-    render(<OnboardingChecklistBar currentPath="/" onNavigate={onNavigate} />);
-
-    expect(
-      screen.getByText(i18n.t("onboardingEntry.progressLabel", { completed: 1, total: 3 })),
-    ).toBeTruthy();
-    expect(screen.queryByText(i18n.t("onboardingEntry.stepChat"))).toBeNull();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: new RegExp(i18n.t("onboardingEntry.stepAffiliate")) }),
-    );
-    expect(getOnboardingStateSnapshot().pendingWizard).toBe("affiliate");
-    expect(onNavigate).toHaveBeenCalledWith("/commerce/affiliate/campaigns");
-  });
-
-  it("renders 4 steps when Chat is supported, supports Demo Mode switch-to-real CTA, collapses, and dismisses", () => {
-    installMockHost(["backendChat"]);
-    setDemoModeActive(true);
-    setFirstRunModalDismissed(true);
-    completeOnboardingMilestone("shopConnectedAndDiagnosed");
-    const onNavigate = vi.fn();
-
-    render(<OnboardingChecklistBar currentPath="/" onNavigate={onNavigate} />);
-
-    expect(
-      screen.getByText(i18n.t("onboardingEntry.progressLabel", { completed: 1, total: 4 })),
-    ).toBeTruthy();
-    expect(screen.getByText(i18n.t("onboardingEntry.demoStripBadge"))).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(i18n.t("onboardingEntry.stepChat")) }));
-    expect(getOnboardingStateSnapshot().pendingWizard).toBe("chat-diagnosis");
-    expect(onNavigate).toHaveBeenCalledWith("/");
-
-    fireEvent.click(
-      screen.getByRole("button", { name: i18n.t("onboardingEntry.connectRealShop") }),
-    );
-    expect(getOnboardingStateSnapshot().demoModeActive).toBe(false);
-    expect(getOnboardingStateSnapshot().firstRunModalDismissed).toBe(false);
-  });
-
-  it("collapses and dismisses when a real shop is connected", () => {
-    mocks.store.currentUser = { userId: "seller-1", isOwner: true };
-    mocks.store.shops = [
-      {
-        id: "shop-1",
-        shopName: "Brightloom US",
-        region: "US",
-        authStatus: "AUTHORIZED",
-        handlesCustomerServiceOnDevice: () => false,
-        getCustomerServiceRoutingIssue: () => null,
+    mocks.store.platformApps = SAMPLE_PLATFORM_APPS;
+    mocks.apolloMutate.mockImplementation(
+      async ({
+        mutation,
+        variables,
+      }: {
+        mutation: unknown;
+        variables?: { platformAppId?: string };
+      }) => {
+        if (mutation === INITIATE_TIKTOK_OAUTH_MUTATION) {
+          return {
+            data: {
+              initiateTikTokOAuth: {
+                authUrl: `https://auth.tiktok-shops.example/oauth?app=${variables?.platformAppId ?? ""}`,
+                state: "cb-123",
+              },
+            },
+          };
+        }
+        return { data: {} };
       },
-    ];
-    completeOnboardingMilestone("shopConnectedAndDiagnosed");
+    );
 
-    render(<OnboardingChecklistBar currentPath="/" onNavigate={vi.fn()} />);
+    render(
+      <FirstRunActivationModal
+        isOpen
+        onRequestClose={vi.fn()}
+        onNavigate={vi.fn()}
+      />,
+    );
 
-    fireEvent.click(screen.getByRole("button", { name: i18n.t("onboardingEntry.collapse") }));
+    expect(document.querySelectorAll("select").length).toBe(0);
+
+    const marketButton = screen.getByRole("button", {
+      name: i18n.t("ecommerce.addShopModal.marketLabel"),
+    });
+    fireEvent.click(marketButton);
     expect(
-      screen.queryByRole("button", { name: new RegExp(i18n.t("onboardingEntry.stepAffiliate")) }),
-    ).toBeNull();
+      screen.getByPlaceholderText(i18n.t("ecommerce.addShopModal.marketSearchPlaceholder")),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("option", {
+        name: i18n.t("ecommerce.market.US", { defaultValue: "US" }),
+      }),
+    );
 
-    fireEvent.click(screen.getByRole("button", { name: i18n.t("onboardingEntry.dismiss") }));
-    expect(getOnboardingStateSnapshot().checklistDismissed).toBe(true);
-    expect(screen.queryByRole("region")).toBeNull();
+    const sellerButton = screen.getByRole("button", {
+      name: i18n.t("ecommerce.addShopModal.sellerTypeLabel"),
+    });
+    fireEvent.click(sellerButton);
+    const crossBorderLabel = i18n.t(`ecommerce.sellerType.${GQL.PlatformSellerType.CrossBorder}`, {
+      defaultValue: GQL.PlatformSellerType.CrossBorder,
+    });
+    fireEvent.click(screen.getByRole("option", { name: crossBorderLabel }));
+    expect(sellerButton.textContent).toContain(crossBorderLabel);
+    expect(document.body.textContent).not.toMatch(/暂不支持|not supported|跨境店暂不支持/i);
+
+    const generateBtn = screen.getByRole("button", {
+      name: i18n.t("onboardingEntry.firstRunGenerateAuthLink"),
+    }) as HTMLButtonElement;
+    expect(generateBtn.disabled).toBe(false);
+
+    fireEvent.click(generateBtn);
+
+    await waitFor(() => {
+      expect(
+        screen.getByDisplayValue("https://auth.tiktok-shops.example/oauth?app=app-us-cross"),
+      ).toBeTruthy();
+    });
+    expect(mocks.apolloMutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mutation: INITIATE_TIKTOK_OAUTH_MUTATION,
+        variables: expect.objectContaining({ platformAppId: "app-us-cross" }),
+      }),
+    );
   });
 });
 
@@ -400,24 +391,26 @@ describe("OnboardingPage", () => {
     expect(mocks.startSignIn).toHaveBeenCalledWith("/onboarding");
   });
 
-  it("promises the trial in the title, badge and description while credit plans are off", () => {
-    render(<OnboardingPage />);
-    expect(screen.getByText(i18n.t("onboardingEntry.title"))).toBeTruthy();
-    expect(screen.getByText(i18n.t("onboardingEntry.trialBadge"))).toBeTruthy();
-    expect(screen.getByText(i18n.t("onboardingEntry.connectPathDesc"))).toBeTruthy();
-  });
-
-  it.each([true, null])(
-    "promises no trial anywhere on the page when credit plans are %s",
+  it.each([false, true])(
+    "shows promotional Free plan wording with zero 14-day trial claims when credit plans switch is %s",
     (enabled) => {
       mocks.store.copilotPlan.enabled = enabled;
       render(<OnboardingPage />);
-      expect(screen.getByText(i18n.t("onboardingEntry.titleNoTrial"))).toBeTruthy();
-      expect(screen.getByText(i18n.t("onboardingEntry.connectPathDescNoTrial"))).toBeTruthy();
-      expect(screen.queryByText(i18n.t("onboardingEntry.trialBadge"))).toBeNull();
+      expect(screen.getByText(i18n.t("onboardingEntry.title"))).toBeTruthy();
+      expect(screen.getByText(i18n.t("onboardingEntry.trialBadge"))).toBeTruthy();
+      expect(screen.getByText(i18n.t("onboardingEntry.connectPathDesc"))).toBeTruthy();
       expect(document.body.textContent).not.toMatch(/试用|14 天/);
     },
   );
+
+  it("shows neutral wording with no Free plan badge while credit plans switch is unknown", () => {
+    mocks.store.copilotPlan.enabled = null;
+    render(<OnboardingPage />);
+    expect(screen.getByText(i18n.t("onboardingEntry.titleNoTrial"))).toBeTruthy();
+    expect(screen.getByText(i18n.t("onboardingEntry.connectPathDescNoTrial"))).toBeTruthy();
+    expect(screen.queryByText(i18n.t("onboardingEntry.trialBadge"))).toBeNull();
+    expect(document.body.textContent).not.toMatch(/试用|14 天/);
+  });
 
   it("opens ConnectShopModal for signed-in users and fetches platform apps", () => {
     mocks.store.currentUser = { userId: "seller-1", isOwner: true };

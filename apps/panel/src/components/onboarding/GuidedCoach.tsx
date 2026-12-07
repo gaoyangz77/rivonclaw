@@ -1,6 +1,54 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
+import {
+  TkAlert,
+  TkBadge,
+  TkButton,
+  TkCluster,
+  TkStack,
+} from "../design-system/index.js";
 import "./GuidedCoach.css";
+
+interface GuidedBackButtonProps {
+  label: string;
+  onClick: () => void;
+  "data-testid"?: string;
+}
+
+/** Flush-left back link placed in a guided wizard modal header's top-left eyebrow slot. */
+export function GuidedBackButton({
+  label,
+  onClick,
+  "data-testid": testId,
+}: GuidedBackButtonProps) {
+  return (
+    <TkButton
+      type="button"
+      variant="ghost"
+      size="sm"
+      className="guided-header-back-btn"
+      onClick={onClick}
+      data-testid={testId}
+    >
+      {label}
+    </TkButton>
+  );
+}
+
+export interface GuidedCoachCardProps {
+  /** Compact progress badge, e.g. "1 / 6" */
+  progress: string;
+  /** Plain-language heading explaining what this setting controls */
+  title: string;
+  /** Plain-language explanation of what this setting does and how to choose */
+  description: string;
+  prevLabel?: string;
+  onPrev?: () => void;
+  nextLabel: string;
+  onNext: () => void;
+  skipLabel?: string;
+  onSkip?: () => void;
+}
 
 interface GuidedFocusProps {
   active: boolean;
@@ -10,6 +58,7 @@ interface GuidedFocusProps {
   inline?: boolean;
   autoScroll?: boolean;
   className?: string;
+  coach?: GuidedCoachCardProps;
   children: ReactNode;
 }
 
@@ -26,6 +75,7 @@ export function GuidedFocus({
   inline = false,
   autoScroll = false,
   className = "",
+  coach,
   children,
 }: GuidedFocusProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -55,6 +105,7 @@ export function GuidedFocus({
       <span
         className={[
           "guided-focus-pill",
+          "tk-v1-reveal",
           placement === "bottom" ? "guided-focus-pill-bottom" : "guided-focus-pill-top",
           align === "end" ? "guided-focus-pill-end" : "",
         ]
@@ -70,6 +121,56 @@ export function GuidedFocus({
         <span>{label}</span>
       </span>
       {children}
+      {coach ? (
+        <div className="guided-coach-card" data-testid="guided-coach-card">
+          <TkAlert tone="info">
+            <TkStack gap="sm">
+              <TkCluster gap="sm" align="center">
+                <TkBadge tone="accent">{coach.progress}</TkBadge>
+                <strong>{coach.title}</strong>
+              </TkCluster>
+              <span>{coach.description}</span>
+              <TkCluster gap="sm" align="center" justify="between">
+                <div>
+                  {coach.onSkip && coach.skipLabel ? (
+                    <TkButton
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      data-testid="guided-coach-skip"
+                      onClick={coach.onSkip}
+                    >
+                      {coach.skipLabel}
+                    </TkButton>
+                  ) : null}
+                </div>
+                <TkCluster gap="sm" align="center">
+                  {coach.onPrev && coach.prevLabel ? (
+                    <TkButton
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      data-testid="guided-coach-prev"
+                      onClick={coach.onPrev}
+                    >
+                      {coach.prevLabel}
+                    </TkButton>
+                  ) : null}
+                  <TkButton
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    data-testid="guided-coach-next"
+                    onClick={coach.onNext}
+                  >
+                    {coach.nextLabel}
+                  </TkButton>
+                </TkCluster>
+              </TkCluster>
+            </TkStack>
+          </TkAlert>
+        </div>
+      ) : null}
     </div>
   );
 }

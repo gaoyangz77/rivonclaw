@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useId, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
@@ -9,7 +9,7 @@ import { useToast } from "../Toast.js";
 import { EyeIcon, EyeOffIcon, RefreshIcon } from "../icons.js";
 import { EXTERNAL_LINKS } from "../../lib/external-links.js";
 import { fetchJson } from "../../api/client.js";
-import { TkAlert, TkButton, TkTabs } from "../design-system/index.js";
+import { TkAlert, TkButton, TkModalBody, TkTabs } from "../design-system/index.js";
 
 /** Map known backend error messages to i18n keys. */
 const AUTH_ERROR_MAP: Record<string, string> = {
@@ -154,6 +154,7 @@ export function AuthModal({
   const [browserFlow, setBrowserFlow] = useState<BrowserAuthFlow | null>(null);
   const googleFinishedRef = useRef(false);
   const googleStartInFlightRef = useRef(false);
+  const passwordInputId = useId();
 
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaAnswer, setCaptchaAnswer] = useState("");
@@ -473,8 +474,9 @@ export function AuthModal({
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title={modalTitle} size="sm">
-      <div className="auth-modal-form">
+    <Modal isOpen={isOpen} onClose={handleClose} title={modalTitle} size="sm" padding="none">
+      <TkModalBody scroll>
+        <div className="auth-modal-form">
         <p className="auth-subtitle">
           {googleLinkRequired
             ? t("auth.googleLinkDescription")
@@ -591,7 +593,6 @@ export function AuthModal({
                 className="auth-pw-toggle"
                 onClick={() => setShowPassword((value) => !value)}
                 aria-label={t("auth.showPassword")}
-                tabIndex={-1}
               >
                 {showPassword ? <EyeOffIcon /> : <EyeIcon />}
               </button>
@@ -604,6 +605,7 @@ export function AuthModal({
                   onChange={(e) => setCaptchaAnswer(e.target.value)}
                   required
                   maxLength={4}
+                  aria-label={t("auth.captchaPlaceholder")}
                   placeholder={t("auth.captchaPlaceholder")}
                   className="auth-input"
                   autoComplete="off"
@@ -613,9 +615,14 @@ export function AuthModal({
                 {captchaSvg ? (
                   <div className="captcha-svg" dangerouslySetInnerHTML={{ __html: captchaSvg }} />
                 ) : (
-                  <div className="captcha-svg captcha-placeholder" onClick={refreshCaptcha}>
+                  <button
+                    type="button"
+                    className="captcha-svg captcha-placeholder"
+                    onClick={refreshCaptcha}
+                    aria-label={t("auth.captchaRefresh")}
+                  >
                     {captchaError ? "!" : "..."}
-                  </div>
+                  </button>
                 )}
                 <button
                   type="button"
@@ -703,12 +710,13 @@ export function AuthModal({
 
               <div className="auth-password-field">
                 <div className="auth-password-header">
-                  <span className="form-label-block">{t("auth.password")}</span>
+                  <label className="form-label-block" htmlFor={passwordInputId}>
+                    {t("auth.password")}
+                  </label>
                   {activeTab === "login" && (
                     <button
                       type="button"
                       className="auth-forgot-link"
-                      tabIndex={-1}
                       onClick={() => showToast(t("auth.forgotPasswordHint"))}
                     >
                       {t("auth.forgotPassword")}
@@ -717,6 +725,7 @@ export function AuthModal({
                 </div>
                 <div className="auth-input-wrap">
                   <input
+                    id={passwordInputId}
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -730,7 +739,6 @@ export function AuthModal({
                     className="auth-pw-toggle"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={t("auth.showPassword")}
-                    tabIndex={-1}
                   >
                     {showPassword ? <EyeOffIcon /> : <EyeIcon />}
                   </button>
@@ -785,6 +793,7 @@ export function AuthModal({
                     onChange={(e) => setCaptchaAnswer(e.target.value)}
                     required
                     maxLength={4}
+                    aria-label={t("auth.captchaPlaceholder")}
                     placeholder={t("auth.captchaPlaceholder")}
                     className="auth-input"
                     autoComplete="off"
@@ -794,9 +803,14 @@ export function AuthModal({
                   {captchaSvg ? (
                     <div className="captcha-svg" dangerouslySetInnerHTML={{ __html: captchaSvg }} />
                   ) : (
-                    <div className="captcha-svg captcha-placeholder" onClick={refreshCaptcha}>
+                    <button
+                      type="button"
+                      className="captcha-svg captcha-placeholder"
+                      onClick={refreshCaptcha}
+                      aria-label={t("auth.captchaRefresh")}
+                    >
                       {captchaError ? "!" : "..."}
-                    </div>
+                    </button>
                   )}
                   <button
                     type="button"
@@ -847,7 +861,8 @@ export function AuthModal({
             </form>
           </>
         )}
-      </div>
+        </div>
+      </TkModalBody>
     </Modal>
   );
 }

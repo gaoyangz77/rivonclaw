@@ -224,9 +224,11 @@ describe("ShopTable collection hierarchy", () => {
     expect(onOpenDrawer).toHaveBeenCalledTimes(3);
     expect(onOpenDrawer).toHaveBeenLastCalledWith("solo");
 
-    fireEvent.click(screen.getByRole("textbox", { name: "Alias Solo" }));
+    const aliasInput = screen.getByRole("textbox", { name: "Alias Solo" });
+    fireEvent.click(aliasInput.closest("td")!);
     fireEvent.click(screen.getByRole("button", { name: "Disconnect" }));
     expect(onOpenDrawer).toHaveBeenCalledTimes(3);
     expect(onRequestDelete).toHaveBeenCalledWith("solo");
+    expect(screen.getByText("Solo").getAttribute("title")).toBe("Solo");
   });
 });

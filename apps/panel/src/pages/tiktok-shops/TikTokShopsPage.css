@@ -16,14 +16,20 @@
   white-space: nowrap;
 }
 
+.shop-table-col-name {
+  min-width: 220px;
+}
+
 .shop-table-col-alias {
-  width: 128px;
+  width: 156px;
+  min-width: 140px;
 }
 
 /* The actions box is only as wide as its buttons; auto margin puts it at the
    column's trailing edge under the right-aligned header. */
 .shop-table-actions {
   justify-content: flex-end;
+  gap: var(--tk-v1-space-1);
   width: max-content;
   min-width: 0;
   margin-left: auto;
@@ -61,18 +67,19 @@
 .shop-collection-identity {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--tk-v1-space-1);
   min-width: 0;
 }
 
 .shop-collection-identity .tk-v1-table-record-name {
   min-width: 0;
+  max-width: 26ch;
 }
 
 .shop-collection-identity .shop-collection-count {
   flex: 0 0 auto;
   margin-left: 0;
-  padding: 0 7px;
+  padding: 0 5px;
   white-space: nowrap;
 }
 
@@ -86,13 +93,13 @@
 
 .shop-collection-child-row td:first-child {
   position: relative;
-  padding-left: 56px;
+  padding-left: 32px;
 }
 
 .shop-collection-child-row td:first-child::before {
   content: "";
   position: absolute;
-  left: 36px;
+  left: 18px;
   top: 50%;
   width: 4px;
   height: 4px;
@@ -101,18 +108,26 @@
   transform: translateY(-50%);
 }
 
+.shop-table .tk-v1-table-record-name {
+  max-width: 28ch;
+}
+
 .shop-collection-child-row .tk-v1-table-record-name {
-  max-width: 22ch;
+  max-width: 24ch;
   font-weight: 600;
 }
 
 /* The alias cell is a .tk-v1-inline-input; only its floor width is local. */
 .shop-alias-input {
-  min-width: 96px;
+  width: 100%;
+  min-width: 140px;
 }
 
-/* Customer-service state and device assignment read as one line, so every
-   shop row keeps the same height whichever badges it shows. */
+/* Customer-service state and device assignment stay inline side-by-side inside the
+   horizontally scrollable table instead of stacking vertically into a narrow column. */
 .shop-table .shop-service-badges {
+  display: inline-flex;
   flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
 }

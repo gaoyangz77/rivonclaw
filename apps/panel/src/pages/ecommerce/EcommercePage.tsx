@@ -51,6 +51,8 @@ export const EcommercePage = observer(function EcommercePage() {
   );
   const [confirmDeleteShopId, setConfirmDeleteShopId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [shopsLoading, setShopsLoading] = useState(false);
+  const [shopsLoadError, setShopsLoadError] = useState<string | null>(null);
 
   const selectedShop = shops.find((s) => s.id === selectedShopId) ?? null;
   const warehouseMappingAvailable = useWarehouseMappingAvailable();
@@ -99,18 +101,43 @@ export const EcommercePage = observer(function EcommercePage() {
 
   // Fetch platform apps on mount (shops arrive via MST/SSE)
   useEffect(() => {
-    if (user) {
-      void entityStore.fetchShops().catch(() => {});
-      handleFetchPlatformApps();
-    }
+    if (!user) return;
+    let cancelled = false;
+    setShopsLoading(true);
+    setShopsLoadError(null);
+    void entityStore
+      .fetchShops()
+      .catch((err) => {
+        if (!cancelled) {
+          setShopsLoadError(
+            err instanceof Error
+              ? err.message
+              : t("common.operationFailed", { message: String(err) }),
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setShopsLoading(false);
+      });
+    handleFetchPlatformApps();
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   // ── Handlers ──
 
   async function handleRefreshShops() {
     setRefreshing(true);
+    setShopsLoadError(null);
     try {
       await Promise.all([entityStore.fetchShops(), handleFetchPlatformApps()]);
+    } catch (err) {
+      setShopsLoadError(
+        err instanceof Error
+          ? err.message
+          : t("common.operationFailed", { message: String(err) }),
+      );
     } finally {
       setRefreshing(false);
     }
@@ -236,6 +263,8 @@ export const EcommercePage = observer(function EcommercePage() {
       {/* Shop Table */}
       <ShopTable
         shops={shops}
+        loading={shopsLoading}
+        loadError={shopsLoadError}
         oauthLoading={oauthFlow.oauthLoading}
         oauthWaiting={oauthFlow.oauthWaiting}
         refreshing={refreshing}

@@ -1,0 +1,181 @@
+/* CSS ownership: Design System interactive toast stack (TkToastViewport; README 6.35). */
+
+.tk-v1-toast-viewport {
+  position: fixed;
+  top: var(--tk-v1-space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--tk-v1-z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  width: min(460px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.tk-v1-toast {
+  --_tk-toast-accent: var(--tk-v1-success);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  width: 100%;
+  overflow: hidden;
+  padding: 10px var(--tk-v1-space-3) 12px;
+  border: 1px solid color-mix(in srgb, var(--_tk-toast-accent) 26%, var(--tk-v1-border-default));
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-raised);
+  box-shadow: var(--tk-v1-elevation-2);
+  color: var(--tk-v1-fg-default);
+  font-family: var(--tk-v1-font-sans);
+  pointer-events: auto;
+}
+
+.tk-v1-toast-success {
+  --_tk-toast-accent: var(--tk-v1-success);
+}
+
+.tk-v1-toast-warning {
+  --_tk-toast-accent: var(--tk-v1-warning);
+}
+
+.tk-v1-toast-error {
+  --_tk-toast-accent: var(--tk-v1-danger);
+}
+
+.tk-v1-toast-ai {
+  --_tk-toast-accent: var(--tk-v1-ai-teal);
+}
+
+.tk-v1-toast-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--_tk-toast-accent);
+}
+
+.tk-v1-toast-ai-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-ai-teal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tk-v1-signal) 18%, transparent);
+}
+
+.tk-v1-toast-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tk-v1-toast-message {
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-control);
+  font-weight: 500;
+  line-height: var(--tk-v1-line-control);
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-toast-description {
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 400;
+  line-height: var(--tk-v1-line-supporting);
+  overflow-wrap: anywhere;
+}
+
+.tk-v1-toast-action {
+  height: var(--tk-v1-control-compact);
+  padding: 0 var(--tk-v1-space-2);
+  border: 1px solid color-mix(in srgb, var(--_tk-toast-accent) 28%, var(--tk-v1-border-default));
+  border-radius: var(--tk-v1-radius-3);
+  background: color-mix(in srgb, var(--_tk-toast-accent) 10%, var(--tk-v1-bg-surface));
+  color: var(--_tk-toast-accent);
+  font: 500 var(--tk-v1-type-supporting) / 1 var(--tk-v1-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--tk-v1-fast),
+    border-color var(--tk-v1-fast),
+    transform var(--tk-v1-fast);
+}
+
+.tk-v1-toast-action:hover {
+  background: color-mix(in srgb, var(--_tk-toast-accent) 16%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-toast-action:active {
+  transform: scale(0.985);
+}
+
+.tk-v1-toast-action:focus-visible,
+.tk-v1-toast-close:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-toast-close {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tk-v1-radius-2);
+  background: transparent;
+  color: var(--tk-v1-fg-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--tk-v1-fast),
+    color var(--tk-v1-fast);
+}
+
+.tk-v1-toast-close:hover {
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-toast-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--_tk-toast-accent);
+  opacity: 0.72;
+  transform-origin: left center;
+  animation: tk-v1-toast-countdown var(--_tk-toast-duration, 3500ms) linear forwards;
+}
+
+.tk-v1-toast-progress[data-paused="true"] {
+  animation-play-state: paused;
+}
+
+@keyframes tk-v1-toast-countdown {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-v1-toast-action,
+  .tk-v1-toast-close {
+    transition: none;
+  }
+
+  .tk-v1-toast-action:active {
+    transform: none;
+  }
+
+  .tk-v1-toast-progress {
+    animation: none;
+    opacity: 0.35;
+  }
+}

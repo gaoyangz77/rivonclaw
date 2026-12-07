@@ -87,7 +87,7 @@ export function MerchantPidFilter({
           <TkPanel variant="subtle" padding="none">
             <TkPanelBody>
               <TkCluster gap="sm" justify="between">
-                <span>
+                <span className="tk-v1-table-truncate" title={`${value.name} · ${value.merchantPid}`}>
                   <TkPrivate>{value.name}</TkPrivate> · <TkPrivate>{value.merchantPid}</TkPrivate>
                 </span>
                 <TkButton size="sm" variant="ghost" onClick={() => onChange(null)}>

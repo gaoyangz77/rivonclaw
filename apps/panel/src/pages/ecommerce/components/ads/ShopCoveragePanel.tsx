@@ -4,6 +4,7 @@ import {
   TkBadge,
   TkButton,
   TkEmptyState,
+  TkLoadingState,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
@@ -26,11 +27,13 @@ export const ADS_COVERAGE_PAGE_SIZE = 50;
 type CoverageFilter = "partial" | "needs_link" | "connected" | "all";
 
 export interface ShopCoveragePanelProps {
+  loading?: boolean;
   shopCoverageGroups: readonly ShopCoverageGroup[];
   totalShops: number;
 }
 
 export const ShopCoveragePanel = memo(function ShopCoveragePanel({
+  loading = false,
   shopCoverageGroups,
   totalShops,
 }: ShopCoveragePanelProps) {
@@ -91,6 +94,7 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
       data-tutorial-id="ads-coverage"
     >
       <TkPanelHeader
+        headingLevel={2}
         title={
           <>
             {t("adsManagement.shopCoverageTitle")} <TkText tone="muted">{totalShops}</TkText>
@@ -119,28 +123,37 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
         }
       />
 
-      {totalShops === 0 ? (
+      {loading && totalShops === 0 ? (
         <TkPanelBody>
-          <TkEmptyState title={t("adsManagement.noShops")} />
+          <TkLoadingState size="inline" label={t("common.loading")} />
+        </TkPanelBody>
+      ) : totalShops === 0 ? (
+        <TkPanelBody>
+          <TkEmptyState headingLevel={3} title={t("adsManagement.noShops")} />
         </TkPanelBody>
       ) : filteredCoverageGroups.length === 0 ? (
         <TkPanelBody>
           <TkEmptyState
+            headingLevel={3}
             title={t("adsManagement.noMatchingResults", {
               defaultValue: "No matching results.",
             })}
           />
         </TkPanelBody>
       ) : (
-        <TkTableFrame variant="embedded" className="ads-coverage-table-wrap">
+        <TkTableFrame variant="embedded" busy={loading} className="ads-coverage-table-wrap">
           <table className="ads-advertiser-table ads-coverage-table">
             <thead>
               <tr>
-                <th>{t("adsManagement.shopColumns.shop")}</th>
+                <th className="ads-coverage-col-shop">{t("adsManagement.shopColumns.shop")}</th>
                 <th className="tk-v1-table-cell-shrink">{t("adsManagement.shopColumns.region")}</th>
                 <th className="tk-v1-table-cell-shrink">{t("adsManagement.shopColumns.coverage")}</th>
-                <th>{t("adsManagement.shopColumns.advertiser")}</th>
-                <th>{t("adsManagement.shopColumns.gmvMax")}</th>
+                <th className="ads-coverage-col-advertisers">
+                  {t("adsManagement.shopColumns.advertiser")}
+                </th>
+                <th className="ads-coverage-col-gmvmax">
+                  {t("adsManagement.shopColumns.gmvMax")}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -165,6 +178,7 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                         <button
                           type="button"
                           className="ads-coverage-toggle"
+                          aria-expanded={expanded}
                           onClick={() => toggleCoverageGroup(group.key)}
                         >
                           <ChevronRightIcon
@@ -175,6 +189,7 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                             <TkPrivate
                               className="tk-v1-table-record-name"
                               sensitive={group.collectionNameSensitive}
+                              title={group.collectionDisplayName}
                             >
                               {group.collectionDisplayName}
                             </TkPrivate>
@@ -200,7 +215,11 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                           {group.connectedCount}/{group.shops.length}
                         </TkText>
                       </td>
-                      <td>{advertiserLabel}</td>
+                      <td>
+                        <span className="tk-v1-table-truncate" title={advertiserLabel}>
+                          {advertiserLabel}
+                        </span>
+                      </td>
                       <td>
                         {group.currentGmvMaxCount > 0
                           ? `${group.currentGmvMaxCount}/${group.shops.length}`
@@ -225,6 +244,7 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                                 as="div"
                                 className="tk-v1-table-record-name"
                                 sensitive={shopLabel.sensitive}
+                                title={shopLabel.text}
                               >
                                 {shopLabel.text}
                               </TkPrivate>
@@ -246,7 +266,10 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                                     return (
                                       <div className="ads-coverage-account" key={access.id}>
                                         <div className="ads-coverage-account-name">
-                                          <span className="tk-v1-table-record-name">
+                                          <span
+                                            className="tk-v1-table-record-name"
+                                            title={advertiser?.advertiserName || access.advertiserId}
+                                          >
                                             {advertiser?.advertiserName || access.advertiserId}
                                           </span>
                                           {isCurrentGmvMax ? (
@@ -269,7 +292,13 @@ export const ShopCoveragePanel = memo(function ShopCoveragePanel({
                             <td>
                               {currentGmvMaxAccount ? (
                                 <>
-                                  <div className="tk-v1-table-record-name">
+                                  <div
+                                    className="tk-v1-table-record-name"
+                                    title={
+                                      currentGmvMaxAccount.advertiser?.advertiserName ||
+                                      currentGmvMaxAccount.access.advertiserId
+                                    }
+                                  >
                                     {currentGmvMaxAccount.advertiser?.advertiserName ||
                                       currentGmvMaxAccount.access.advertiserId}
                                   </div>

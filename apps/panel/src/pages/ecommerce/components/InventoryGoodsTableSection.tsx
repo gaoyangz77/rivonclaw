@@ -88,6 +88,7 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
     <>
       <TkPanel padding="none" clip data-tutorial-id="inventory-goods">
         <TkPanelHeader
+          headingLevel={2}
           title={
             <>
               {t("ecommerce.inventory.inventoryGoods")}{" "}
@@ -180,6 +181,7 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
         ) : goods.length === 0 ? (
           <TkPanelBody>
             <TkEmptyState
+              headingLevel={3}
               title={t(
                 hasInventoryGoodsFilters
                   ? "ecommerce.inventory.noInventoryGoodsForFilters"
@@ -188,8 +190,8 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
             />
           </TkPanelBody>
         ) : (
-          <TkTableFrame variant="embedded">
-            <table data-tutorial-id="inventory-goods-table">
+          <TkTableFrame variant="embedded" busy={inventory.inventoryGoodsLoading}>
+            <table className="inventory-goods-table" data-tutorial-id="inventory-goods-table">
               <thead>
                 <tr>
                   <th className="tk-v1-table-cell-shrink">
@@ -206,16 +208,30 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                       }
                     />
                   </th>
-                  {showColumn("good") && <th>{t("ecommerce.inventory.inventoryGoodColumn")}</th>}
-                  {showColumn("barcodeGtin") && <th>{t("ecommerce.inventory.barcodeGtin")}</th>}
-                  {showColumn("measurements") && <th>{t("ecommerce.inventory.measurements")}</th>}
+                  {showColumn("good") && (
+                    <th className="inventory-goods-col-good">
+                      {t("ecommerce.inventory.inventoryGoodColumn")}
+                    </th>
+                  )}
+                  {showColumn("barcodeGtin") && (
+                    <th className="inventory-goods-col-barcode">
+                      {t("ecommerce.inventory.barcodeGtin")}
+                    </th>
+                  )}
+                  {showColumn("measurements") && (
+                    <th className="inventory-goods-col-measurements tk-v1-table-cell-shrink">
+                      {t("ecommerce.inventory.measurements")}
+                    </th>
+                  )}
                   {showColumn("declaredValue") && (
                     <th className="tk-v1-table-cell-shrink tk-v1-table-cell-numeric">
                       {t("ecommerce.inventory.declaredValueShort")}
                     </th>
                   )}
                   {showColumn("flags") && (
-                    <th className="tk-v1-table-cell-shrink">{t("ecommerce.inventory.flags")}</th>
+                    <th className="inventory-goods-col-flags tk-v1-table-cell-shrink">
+                      {t("ecommerce.inventory.flags")}
+                    </th>
                   )}
                   <th className="tk-v1-table-cell-shrink tk-v1-table-cell-end">
                     {t("ecommerce.table.headers.actions")}
@@ -289,7 +305,7 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                         </td>
                       )}
                       {showColumn("measurements") && (
-                        <td>
+                        <td className="tk-v1-table-cell-shrink">
                           <div>
                             {good.weightValue == null
                               ? "\u2014"
@@ -306,7 +322,7 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                         </td>
                       )}
                       {showColumn("flags") && (
-                        <td className="tk-v1-table-cell-shrink">
+                        <td>
                           {good.isBattery || good.isHazmat ? (
                             <TkCluster gap="sm">
                               {good.isBattery && (

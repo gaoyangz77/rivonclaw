@@ -60,8 +60,8 @@ export const PaymentHistoryPanel = observer(function PaymentHistoryPanel() {
                 <th>{t("billing.payment.subject")}</th>
                 <th className="tk-v1-table-cell-shrink">{t("billing.payment.status")}</th>
                 <th className="tk-v1-table-cell-numeric">{t("billing.payment.amount")}</th>
-                <th>{t("billing.payment.createdUpdated")}</th>
-                <th>{t("billing.payment.paidAt")}</th>
+                <th className="tk-v1-table-cell-shrink">{t("billing.payment.createdUpdated")}</th>
+                <th className="tk-v1-table-cell-shrink">{t("billing.payment.paidAt")}</th>
               </tr>
             </thead>
             <tbody>
@@ -76,8 +76,12 @@ export const PaymentHistoryPanel = observer(function PaymentHistoryPanel() {
                   <td className="tk-v1-table-cell-numeric">
                     {formatMoneyMinor(payment.amountMinor, payment.currency, locale)}
                   </td>
-                  <td>{formatLocalizedDateTime(payment.createdAt, locale, undefined, "-")}</td>
-                  <td>{formatLocalizedDateTime(payment.paidAt, locale, undefined, "-")}</td>
+                  <td className="tk-v1-table-cell-shrink">
+                    {formatLocalizedDateTime(payment.createdAt, locale, undefined, "-")}
+                  </td>
+                  <td className="tk-v1-table-cell-shrink">
+                    {formatLocalizedDateTime(payment.paidAt, locale, undefined, "-")}
+                  </td>
                 </tr>
               ))}
             </tbody>

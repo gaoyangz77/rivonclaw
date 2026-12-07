@@ -41,6 +41,7 @@ import {
   TkPanelHeader,
   TkStatGrid,
   TkTableFrame,
+  TkText,
 } from "../../components/design-system/index.js";
 
 const PERFORMANCE_TABS = ["history", "realtime", "unpaid"] as const;
@@ -367,7 +368,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
     return (
       <TkPageFrame>
         <TkPanel>
-          <p>{t("common.loading")}</p>
+          <TkLoadingState label={t("common.loading")} />
         </TkPanel>
       </TkPageFrame>
     );
@@ -377,12 +378,22 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
     return (
       <TkPageFrame>
         <TkPanel>
-          <h2>{t("auth.loginRequired")}</h2>
-          <p>{t("auth.loginFromSidebar")}</p>
+          <TkEmptyState
+            title={t("auth.loginRequired")}
+            description={t("auth.loginFromSidebar")}
+          />
         </TkPanel>
       </TkPageFrame>
     );
   }
+
+  const refetchActive = () => {
+    void (activeTab === "realtime"
+      ? realtimeQuery.refetch()
+      : activeTab === "unpaid"
+        ? unpaidQuery.refetch()
+        : historyQuery.refetch());
+  };
 
   return (
     <TkPageFrame>
@@ -424,18 +435,20 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
         refresh={{
           label: filterBarLabels(t).refresh,
           loading,
-          onClick: () => {
-            void (activeTab === "realtime"
-              ? realtimeQuery.refetch()
-              : activeTab === "unpaid"
-                ? unpaidQuery.refetch()
-                : historyQuery.refetch());
-          },
+          onClick: refetchActive,
         }}
       />
 
       {error && (
-        <TkAlert tone="danger" title={t("ecommerce.customerServicePerformance.loadFailed")}>
+        <TkAlert
+          tone="danger"
+          title={t("ecommerce.customerServicePerformance.loadFailed")}
+          actions={
+            <TkButton size="sm" variant="secondary" onClick={refetchActive}>
+              {t("ecommerce.customerServiceWorkspace.orderRetry")}
+            </TkButton>
+          }
+        >
           {error.message}
         </TkAlert>
       )}
@@ -509,7 +522,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="cohortDate" tickFormatter={(value) => String(value).slice(5)} />
                 <YAxis allowDecimals={false} />
-                <Tooltip />
+                <Tooltip content={<CsChartTooltip formatValue={(value) => formatCount(Number(value))} />} />
                 <Legend formatter={tkChartLegendText} />
                 <Line
                   type="monotone"
@@ -518,6 +531,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   stroke={TK_CHART_SERIES[0]}
                   strokeWidth={2.4}
                   dot={false}
+                  isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
@@ -526,6 +540,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   stroke={TK_CHART_SERIES[1]}
                   strokeWidth={2.4}
                   dot={false}
+                  isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
@@ -534,6 +549,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   stroke={TK_CHART_SERIES[2]}
                   strokeWidth={2.4}
                   dot={false}
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -546,7 +562,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
               </TkPanelBody>
             ) : (
               <TkTableFrame variant="embedded">
-                <table>
+                <table className="cs-performance-table">
                   <thead>
                     <tr>
                       <th>{t(`${UNPAID}.stages.stage`)}</th>
@@ -561,7 +577,9 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   <tbody>
                     {(unpaidReport?.byStage ?? []).map((row: any) => (
                       <tr key={row.stageId}>
-                        <td>{t(`${UNPAID}.stages.stageValue`, { index: row.stageIndex + 1 })}</td>
+                        <td className="tk-v1-table-cell-shrink">
+                          {t(`${UNPAID}.stages.stageValue`, { index: row.stageIndex + 1 })}
+                        </td>
                         <td className="tk-v1-table-cell-numeric">
                           {t(`${UNPAID}.stages.delayValue`, { value: row.delayMinutes })}
                         </td>
@@ -597,7 +615,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                 }
               />
               <TkTableFrame variant="embedded">
-                <table>
+                <table className="cs-performance-table">
                   <thead>
                     <tr>
                       <th>{t(`${UNPAID}.experiment.arm`)}</th>
@@ -611,7 +629,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   <tbody>
                     {unpaidReport.experiment.arms.map((arm: any) => (
                       <tr key={arm.assignment}>
-                        <td>{armLabel(arm.assignment)}</td>
+                        <td className="tk-v1-table-cell-shrink">{armLabel(arm.assignment)}</td>
                         <td className="tk-v1-table-cell-numeric">{formatCount(arm.eligible)}</td>
                         <td className="tk-v1-table-cell-numeric">{formatCount(arm.paidOrders)}</td>
                         <td className="tk-v1-table-cell-numeric">{formatRate(arm.paymentRate)}</td>
@@ -691,7 +709,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="dateLabel" tickLine={false} />
                   <YAxis tickLine={false} width={44} />
-                  <Tooltip formatter={(value) => formatCount(Number(value))} />
+                  <Tooltip content={<CsChartTooltip formatValue={(value) => formatCount(Number(value))} />} />
                   <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                   <Line
                     type="monotone"
@@ -701,6 +719,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
+                    isAnimationActive={false}
                   />
                   <Line
                     type="monotone"
@@ -710,6 +729,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
+                    isAnimationActive={false}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -728,7 +748,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="dateLabel" tickLine={false} />
                   <YAxis tickLine={false} width={44} />
-                  <Tooltip formatter={(value) => formatCount(Number(value))} />
+                  <Tooltip content={<CsChartTooltip formatValue={(value) => formatCount(Number(value))} />} />
                   <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                   <Line
                     type="monotone"
@@ -738,6 +758,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
+                    isAnimationActive={false}
                   />
                   <Line
                     type="monotone"
@@ -747,6 +768,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
+                    isAnimationActive={false}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -768,7 +790,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     tickLine={false}
                     width={44}
                   />
-                  <Tooltip formatter={(value) => formatRate(Number(value))} />
+                  <Tooltip content={<CsChartTooltip formatValue={(value) => formatRate(Number(value))} />} />
                   <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                   <Line
                     type="monotone"
@@ -778,6 +800,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
+                    isAnimationActive={false}
                   />
                   <Line
                     type="monotone"
@@ -787,6 +810,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
+                    isAnimationActive={false}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -806,9 +830,9 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   <YAxis
                     tickFormatter={(value) => formatSeconds(Number(value))}
                     tickLine={false}
-                    width={44}
+                    width={60}
                   />
-                  <Tooltip formatter={(value) => formatSeconds(Number(value))} />
+                  <Tooltip content={<CsChartTooltip formatValue={(value) => formatSeconds(Number(value))} />} />
                   <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                   <Line
                     type="monotone"
@@ -818,6 +842,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                     strokeWidth={2.4}
                     dot={false}
                     connectNulls
+                    isAnimationActive={false}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -838,7 +863,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="timeLabel" tickLine={false} />
                 <YAxis tickLine={false} width={44} />
-                <Tooltip formatter={(value) => formatCount(Number(value))} />
+                <Tooltip content={<CsChartTooltip formatValue={(value) => formatCount(Number(value))} />} />
                 <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                 <Line
                   type="monotone"
@@ -848,6 +873,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
+                  isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
@@ -857,6 +883,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
+                  isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
@@ -866,6 +893,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -886,7 +914,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="timeLabel" tickLine={false} />
                 <YAxis tickLine={false} width={44} />
-                <Tooltip formatter={(value) => formatCount(Number(value))} />
+                <Tooltip content={<CsChartTooltip formatValue={(value) => formatCount(Number(value))} />} />
                 <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                 <Line
                   type="monotone"
@@ -896,6 +924,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
+                  isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
@@ -905,6 +934,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -922,7 +952,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="timeLabel" tickLine={false} />
                 <YAxis tickLine={false} width={44} />
-                <Tooltip formatter={(value) => formatCount(Number(value))} />
+                <Tooltip content={<CsChartTooltip formatValue={(value) => formatCount(Number(value))} />} />
                 <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                 <Line
                   type="monotone"
@@ -932,6 +962,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
+                  isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
@@ -941,6 +972,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
+                  isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
@@ -950,6 +982,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -968,7 +1001,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis dataKey="timeLabel" tickLine={false} />
                 <YAxis tickLine={false} width={44} />
-                <Tooltip formatter={(value) => formatCount(Number(value))} />
+                <Tooltip content={<CsChartTooltip formatValue={(value) => formatCount(Number(value))} />} />
                 <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
                 <Line
                   type="monotone"
@@ -978,6 +1011,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
+                  isAnimationActive={false}
                 />
                 <Line
                   type="monotone"
@@ -987,6 +1021,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   strokeWidth={2.4}
                   dot={false}
                   connectNulls
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -1016,8 +1051,12 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   width={72}
                 />
                 <Tooltip
-                  formatter={(value) =>
-                    formatMoney(Number(value), guidedGmvCurrency, i18n.resolvedLanguage)
+                  content={
+                    <CsChartTooltip
+                      formatValue={(value) =>
+                        formatMoney(Number(value), guidedGmvCurrency, i18n.resolvedLanguage)
+                      }
+                    />
                   }
                 />
                 <Legend formatter={tkChartLegendText} verticalAlign="bottom" height={36} iconType="line" />
@@ -1029,6 +1068,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                   strokeWidth={2.6}
                   dot={false}
                   connectNulls={false}
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -1053,65 +1093,93 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
                 </TkButton>
               }
             />
-            <TkTableFrame variant="embedded">
-              <table>
-                <thead>
-                  <tr>
-                    <th>{t("ecommerce.customerServicePerformance.table.date")}</th>
-                    <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.newSessions")}</th>
-                    <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.endedSessions")}</th>
-                    <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.escalated")}</th>
-                    <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.resolved")}</th>
-                    <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.resolveRate")}</th>
-                    <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.satisfaction")}</th>
-                    <th className="tk-v1-table-cell-numeric">
-                      {t("ecommerce.customerServicePerformance.table.satisfaction7dWeighted")}
-                    </th>
-                    <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.firstResponse")}</th>
-                    <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.errors")}</th>
-                    <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.guidedGmv")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tableRows.length === 0 && (
+            {!loading && tableRows.length === 0 ? (
+              <TkPanelBody>
+                <TkEmptyState title={t("ecommerce.customerServicePerformance.noData")} />
+              </TkPanelBody>
+            ) : loading && tableRows.length === 0 ? (
+              <TkPanelBody>
+                <TkLoadingState label={t("common.loading")} size="inline" />
+              </TkPanelBody>
+            ) : (
+              <TkTableFrame variant="embedded">
+                <table className="cs-performance-table">
+                  <thead>
                     <tr>
-                      <td colSpan={11}>
-                        {loading
-                          ? t("common.loading")
-                          : t("ecommerce.customerServicePerformance.noData")}
-                      </td>
+                      <th>{t("ecommerce.customerServicePerformance.table.date")}</th>
+                      <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.newSessions")}</th>
+                      <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.endedSessions")}</th>
+                      <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.escalated")}</th>
+                      <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.resolved")}</th>
+                      <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.resolveRate")}</th>
+                      <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.satisfaction")}</th>
+                      <th className="tk-v1-table-cell-numeric">
+                        {t("ecommerce.customerServicePerformance.table.satisfaction7dWeighted")}
+                      </th>
+                      <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.firstResponse")}</th>
+                      <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.errors")}</th>
+                      <th className="tk-v1-table-cell-numeric">{t("ecommerce.customerServicePerformance.table.guidedGmv")}</th>
                     </tr>
-                  )}
-                  {tableRows.map((row) => (
-                    <tr key={row.dateKey}>
-                      <td>{row.dateKey}</td>
-                      <td className="tk-v1-table-cell-numeric">{formatCount(row.newSessionCount)}</td>
-                      <td className="tk-v1-table-cell-numeric">{formatCount(row.supportSessionCount)}</td>
-                      <td className="tk-v1-table-cell-numeric">{formatCount(row.escalateConversations)}</td>
-                      <td className="tk-v1-table-cell-numeric">{formatCount(row.escalationResolved)}</td>
-                      <td className="tk-v1-table-cell-numeric">{formatRate(row.escalationResolveRate)}</td>
-                      <td className="tk-v1-table-cell-numeric">{formatRate(row.satisfactionRate)}</td>
-                      <td className="tk-v1-table-cell-numeric">{formatRate(row.satisfaction7dWeighted)}</td>
-                      <td className="tk-v1-table-cell-numeric">{formatSeconds(row.firstResponseP50Secs)}</td>
-                      <td className="tk-v1-table-cell-numeric">{formatDecimal(row.errorsPerConversation)}</td>
-                      <td className="tk-v1-table-cell-numeric">
-                        {formatMoney(
-                          row.csGuidedGmv,
-                          row.csGuidedGmvCurrency,
-                          i18n.resolvedLanguage,
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </TkTableFrame>
+                  </thead>
+                  <tbody>
+                    {tableRows.map((row) => (
+                      <tr key={row.dateKey}>
+                        <td className="tk-v1-table-cell-shrink">{row.dateKey}</td>
+                        <td className="tk-v1-table-cell-numeric">{formatCount(row.newSessionCount)}</td>
+                        <td className="tk-v1-table-cell-numeric">{formatCount(row.supportSessionCount)}</td>
+                        <td className="tk-v1-table-cell-numeric">{formatCount(row.escalateConversations)}</td>
+                        <td className="tk-v1-table-cell-numeric">{formatCount(row.escalationResolved)}</td>
+                        <td className="tk-v1-table-cell-numeric">{formatRate(row.escalationResolveRate)}</td>
+                        <td className="tk-v1-table-cell-numeric">{formatRate(row.satisfactionRate)}</td>
+                        <td className="tk-v1-table-cell-numeric">{formatRate(row.satisfaction7dWeighted)}</td>
+                        <td className="tk-v1-table-cell-numeric">{formatSeconds(row.firstResponseP50Secs)}</td>
+                        <td className="tk-v1-table-cell-numeric">{formatDecimal(row.errorsPerConversation)}</td>
+                        <td className="tk-v1-table-cell-numeric">
+                          {formatMoney(
+                            row.csGuidedGmv,
+                            row.csGuidedGmvCurrency,
+                            i18n.resolvedLanguage,
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </TkTableFrame>
+            )}
           </TkPanel>
         </>
       )}
     </TkPageFrame>
   );
 });
+
+function CsChartTooltip({
+  active,
+  label,
+  payload,
+  formatValue,
+}: {
+  active?: boolean;
+  label?: string | number;
+  payload?: ReadonlyArray<{ name?: string; value?: unknown; color?: string }>;
+  formatValue: (value: unknown) => string;
+}) {
+  if (!active || !payload?.length) return null;
+  return (
+    <TkPanel variant="raised" padding="sm" className="cs-chart-tooltip">
+      {label != null ? <strong>{String(label)}</strong> : null}
+      {payload.map((entry, index) => (
+        <div className="cs-chart-tooltip-row" key={`${entry.name ?? "series"}:${index}`}>
+          <TkText tone="secondary" size="supporting">
+            {entry.name}
+          </TkText>
+          <strong>{formatValue(entry.value)}</strong>
+        </div>
+      ))}
+    </TkPanel>
+  );
+}
 
 function ChartPanel({
   title,

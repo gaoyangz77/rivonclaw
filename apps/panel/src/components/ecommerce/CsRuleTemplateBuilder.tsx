@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   TkButton,
@@ -6,6 +6,10 @@ import {
   TkSegmented,
   TkSwitch,
 } from "../design-system/index.js";
+import {
+  GuidedFocus,
+  type GuidedCoachCardProps,
+} from "../onboarding/GuidedCoach.js";
 import "./CsRuleTemplateBuilder.css";
 
 export type CategoryKey = "beauty" | "apparel" | "home" | "electronics" | "general";
@@ -24,6 +28,78 @@ export interface CsRuleTemplateMeta {
   refundCap: RefundCapKey;
   askPhotosFirst: boolean;
   freezeOnThreat: boolean;
+}
+
+export interface CsEscalationTriggers {
+  overCapOrAfterSale: boolean;
+  damagedNeedsPhoto: boolean;
+  angryOrThreat: boolean;
+  missingProductOrLogistics: boolean;
+}
+
+export const DEFAULT_CS_ESCALATION_TRIGGERS: CsEscalationTriggers = {
+  overCapOrAfterSale: true,
+  damagedNeedsPhoto: true,
+  angryOrThreat: true,
+  missingProductOrLogistics: true,
+};
+
+const ESCALATION_SECTION_HEADER = "【转人工触发条件】";
+
+/**
+ * Formats the selected human-escalation trigger conditions into a structured prompt section.
+ */
+export function synthesizeEscalationTriggersBlock(triggers: CsEscalationTriggers): string {
+  const lines: string[] = [];
+  if (triggers.overCapOrAfterSale) {
+    lines.push("- 超出补偿上限或售后规则允许范围的退款/补偿要求，立即转人工确认。");
+  }
+  if (triggers.damagedNeedsPhoto) {
+    lines.push("- 买家反馈破损、少件或发错货时，先请买家提供照片凭证并转人工核实，不擅自赔付。");
+  }
+  if (triggers.angryOrThreat) {
+    lines.push("- 买家情绪激动、威胁 1 星差评或平台投诉时，停止自动承诺并第一时间转人工处理。");
+  }
+  if (triggers.missingProductOrLogistics) {
+    lines.push("- 商品规格、库存或物流异常信息无法从系统核实时，转人工核查后再回复买家。");
+  }
+  if (lines.length === 0) {
+    return `${ESCALATION_SECTION_HEADER}\n- 买家明确要求人工客服或遇到常规规则未覆盖的特殊情况时转人工。`;
+  }
+  return `${ESCALATION_SECTION_HEADER}\n${lines.join("\n")}`;
+}
+
+/**
+ * Inserts or replaces the structured escalation-trigger block inside a CS business prompt.
+ */
+export function mergeEscalationTriggersIntoPrompt(
+  prompt: string,
+  triggers: CsEscalationTriggers,
+): string {
+  const block = synthesizeEscalationTriggersBlock(triggers);
+  const trimmed = prompt.trim();
+  if (!trimmed) return block;
+  const markerIndex = trimmed.indexOf(ESCALATION_SECTION_HEADER);
+  if (markerIndex >= 0) {
+    const prefix = trimmed.slice(0, markerIndex).trimEnd();
+    return prefix ? `${prefix}\n\n${block}` : block;
+  }
+  return `${trimmed}\n\n${block}`;
+}
+
+/**
+ * Reads previously saved escalation triggers from a prompt's structured section if present.
+ */
+export function parseEscalationTriggersFromPrompt(prompt: string): CsEscalationTriggers {
+  const markerIndex = prompt.indexOf(ESCALATION_SECTION_HEADER);
+  if (markerIndex < 0) return { ...DEFAULT_CS_ESCALATION_TRIGGERS };
+  const section = prompt.slice(markerIndex);
+  return {
+    overCapOrAfterSale: section.includes("超出补偿上限或售后规则"),
+    damagedNeedsPhoto: section.includes("破损、少件或发错货"),
+    angryOrThreat: section.includes("情绪激动、威胁 1 星差评"),
+    missingProductOrLogistics: section.includes("商品规格、库存或物流异常"),
+  };
 }
 
 export function synthesizeBusinessPrompt(params: {
@@ -56,6 +132,8 @@ export function synthesizeBusinessPrompt(params: {
   ].join("\n");
 }
 
+export type CsRuleTemplateGuidedField = "category" | "refundCap" | "redlines";
+
 export interface CsRuleTemplateBuilderProps {
   /** Initial store category selection. */
   defaultCategory?: CategoryKey;
@@ -78,6 +156,10 @@ export interface CsRuleTemplateBuilderProps {
   onApplyPrompt: (prompt: string, meta: CsRuleTemplateMeta) => void;
   /** Optional callback whenever structured selections change (even in manual mode). */
   onSelectionChange?: (meta: CsRuleTemplateMeta) => void;
+  /** When set, highlights only that single configuration block with GuidedFocus for sequential onboarding. */
+  activeGuidedField?: CsRuleTemplateGuidedField | null;
+  /** Interactive coach card attached to the single active guided field. */
+  guidedCoach?: GuidedCoachCardProps;
   /** Optional test id for the root container. */
   testId?: string;
 }
@@ -90,11 +172,14 @@ export function CsRuleTemplateBuilder({
   applyMode = "immediate",
   collapsible = false,
   defaultExpanded = false,
+  activeGuidedField = null,
+  guidedCoach,
   onApplyPrompt,
   onSelectionChange,
   testId = "cs-rule-template-builder",
 }: CsRuleTemplateBuilderProps) {
   const { t } = useTranslation();
+  const bodyId = useId();
   const [expanded, setExpanded] = useState(!collapsible || defaultExpanded);
   const [category, setCategory] = useState<CategoryKey>(defaultCategory);
   const [refundCap, setRefundCap] = useState<RefundCapKey>(defaultRefundCap);
@@ -138,91 +223,122 @@ export function CsRuleTemplateBuilder({
         ? t("onboardingCs.refundCap15")
         : t("onboardingCs.refundCap30");
 
+  const categoryGuided = activeGuidedField === "category";
+  const refundCapGuided = activeGuidedField === "refundCap";
+  const redlinesGuided = activeGuidedField === "redlines";
+
   const body = (
-    <div className="cs-rule-builder-body">
-      <div className="cs-rule-builder-field">
-        <div className="cs-rule-builder-label">
-          <span>{t("onboardingCs.categoryLabel")}</span>
+    <div id={bodyId} className="cs-rule-builder-body">
+      <GuidedFocus
+        active={categoryGuided}
+        label={t("onboardingCs.focusCategory")}
+        placement="top"
+        autoScroll
+        coach={categoryGuided ? guidedCoach : undefined}
+        className={categoryGuided ? "cs-rule-builder-focus-slot" : undefined}
+      >
+        <div className="cs-rule-builder-field">
+          <div className="cs-rule-builder-label">
+            <span>{t("onboardingCs.categoryLabel")}</span>
+          </div>
+          <div
+            className="cs-rule-builder-pill-group"
+            role="group"
+            aria-label={t("onboardingCs.categoryLabel")}
+          >
+            {CATEGORY_KEYS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={category === key}
+                className={`cs-rule-builder-pill${category === key ? " is-selected" : ""}`}
+                onClick={() =>
+                  handleUpdate({
+                    category: key,
+                    refundCap,
+                    askPhotosFirst,
+                    freezeOnThreat,
+                  })
+                }
+              >
+                {t(`onboardingCs.categories.${key}`)}
+              </button>
+            ))}
+          </div>
         </div>
-        <div
-          className="cs-rule-builder-pill-group"
-          role="group"
-          aria-label={t("onboardingCs.categoryLabel")}
-        >
-          {CATEGORY_KEYS.map((key) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={category === key}
-              className={`cs-rule-builder-pill${category === key ? " is-selected" : ""}`}
-              onClick={() =>
-                handleUpdate({
-                  category: key,
-                  refundCap,
-                  askPhotosFirst,
-                  freezeOnThreat,
-                })
-              }
-            >
-              {t(`onboardingCs.categories.${key}`)}
-            </button>
-          ))}
-        </div>
-      </div>
+      </GuidedFocus>
 
-      <div className="cs-rule-builder-field">
-        <div className="cs-rule-builder-label">
-          <span>{t("onboardingCs.redlineRefundLabel")}</span>
-        </div>
-        <TkSegmented
-          label={t("onboardingCs.redlineRefundLabel")}
-          value={refundCap}
-          onChange={(value) =>
-            handleUpdate({
-              category,
-              refundCap: value as RefundCapKey,
-              askPhotosFirst,
-              freezeOnThreat,
-            })
-          }
-          items={[
-            { id: "zero", label: t("onboardingCs.refundCapZero") },
-            { id: "upTo15", label: t("onboardingCs.refundCap15") },
-            { id: "upTo30", label: t("onboardingCs.refundCap30") },
-          ]}
-        />
-      </div>
-
-      <TkPanel variant="subtle" padding="sm">
-        <div className="cs-rule-builder-switches">
-          <TkSwitch
-            label={t("onboardingCs.redlineDamagedLabel")}
-            description={t("onboardingCs.redlineDamagedDesc")}
-            checked={askPhotosFirst}
-            onChange={(checked) =>
+      <GuidedFocus
+        active={refundCapGuided}
+        label={t("onboardingCs.focusRefundCap")}
+        placement="top"
+        autoScroll
+        coach={refundCapGuided ? guidedCoach : undefined}
+        className={refundCapGuided ? "cs-rule-builder-focus-slot" : undefined}
+      >
+        <div className="cs-rule-builder-field">
+          <div className="cs-rule-builder-label">
+            <span>{t("onboardingCs.redlineRefundLabel")}</span>
+          </div>
+          <TkSegmented
+            label={t("onboardingCs.redlineRefundLabel")}
+            value={refundCap}
+            onChange={(value) =>
               handleUpdate({
                 category,
-                refundCap,
-                askPhotosFirst: checked,
+                refundCap: value as RefundCapKey,
+                askPhotosFirst,
                 freezeOnThreat,
               })
             }
-          />
-          <TkSwitch
-            label={t("onboardingCs.redlineAngryLabel")}
-            description={t("onboardingCs.redlineAngryDesc")}
-            checked={freezeOnThreat}
-            onChange={(checked) =>
-              handleUpdate({
-                category,
-                refundCap,
-                askPhotosFirst,
-                freezeOnThreat: checked,
-              })
-            }
+            items={[
+              { id: "zero", label: t("onboardingCs.refundCapZero") },
+              { id: "upTo15", label: t("onboardingCs.refundCap15") },
+              { id: "upTo30", label: t("onboardingCs.refundCap30") },
+            ]}
           />
         </div>
-      </TkPanel>
+      </GuidedFocus>
+
+      <GuidedFocus
+        active={redlinesGuided}
+        label={t("onboardingCs.focusRedlineSwitches")}
+        placement="top"
+        autoScroll
+        coach={redlinesGuided ? guidedCoach : undefined}
+        className={redlinesGuided ? "cs-rule-builder-focus-slot" : undefined}
+      >
+        <TkPanel variant="subtle" padding="sm">
+          <div className="cs-rule-builder-switches">
+            <TkSwitch
+              label={t("onboardingCs.redlineDamagedLabel")}
+              description={t("onboardingCs.redlineDamagedDesc")}
+              checked={askPhotosFirst}
+              onChange={(checked) =>
+                handleUpdate({
+                  category,
+                  refundCap,
+                  askPhotosFirst: checked,
+                  freezeOnThreat,
+                })
+              }
+            />
+            <TkSwitch
+              label={t("onboardingCs.redlineAngryLabel")}
+              description={t("onboardingCs.redlineAngryDesc")}
+              checked={freezeOnThreat}
+              onChange={(checked) =>
+                handleUpdate({
+                  category,
+                  refundCap,
+                  askPhotosFirst,
+                  freezeOnThreat: checked,
+                })
+              }
+            />
+          </div>
+        </TkPanel>
+      </GuidedFocus>
 
       <TkPanel variant="subtle" padding="sm">
         <div className="cs-rule-builder-summary-wrap">
@@ -275,6 +391,7 @@ export function CsRuleTemplateBuilder({
           size="sm"
           variant="secondary"
           aria-expanded={expanded}
+          aria-controls={bodyId}
           onClick={() => setExpanded((prev) => !prev)}
         >
           {expanded

@@ -34,7 +34,8 @@
 }
 
 .tk-v1-workbench .affiliate-agent-work-table {
-  min-width: 1080px;
+  width: max-content;
+  min-width: max(100%, 1160px);
   font-family: var(--tk-v1-font-sans);
 }
 
@@ -61,12 +62,10 @@
 
 .tk-v1-workbench .affiliate-agent-work-table-row:hover {
   background: color-mix(in srgb, var(--tk-v1-accent) 4.5%, transparent);
-  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--tk-v1-accent) 64%, transparent);
 }
 
 .tk-v1-workbench .affiliate-agent-work-table-row:focus-visible {
   background: color-mix(in srgb, var(--tk-v1-accent) 6%, transparent);
-  box-shadow: inset 3px 0 0 var(--tk-v1-accent);
 }
 
 .tk-v1-workbench .affiliate-agent-work-table td {
@@ -149,9 +148,60 @@
   font-size: var(--tk-v1-type-supporting);
 }
 
+.tk-v1-workbench .affiliate-workbench-entity-identity > span:last-child {
+  min-width: 120px;
+  max-width: 24ch;
+}
+
+.tk-v1-workbench .affiliate-workbench-cell-shop {
+  min-width: 150px;
+  max-width: 26ch;
+}
+
+.tk-v1-workbench .affiliate-workbench-cell-source,
+.tk-v1-workbench .affiliate-workbench-cell-channel {
+  min-width: 160px;
+  max-width: 28ch;
+}
+
+.tk-v1-workbench .affiliate-workbench-metric-gmv {
+  min-width: 96px;
+}
+
+.tk-v1-workbench .affiliate-workbench-samples-table {
+  width: max-content;
+  min-width: 100%;
+}
+
+.tk-v1-workbench .affiliate-workbench-samples-table th {
+  min-width: max-content;
+}
+
+.tk-v1-workbench .affiliate-workbench-samples-table .commerce-compact-product-field {
+  min-width: 210px;
+  max-width: 280px;
+}
+
+.tk-v1-workbench .affiliate-workbench-cell-tags {
+  min-width: 112px;
+}
+
+.tk-v1-workbench .affiliate-workbench-cell-waiting {
+  min-width: 104px;
+}
+
+.tk-v1-workbench .affiliate-workbench-cell-badges {
+  min-width: 132px;
+}
+
+.tk-v1-workbench .affiliate-workbench-cell-expiry {
+  min-width: 196px;
+}
+
 .tk-v1-workbench .affiliate-escalation-table {
-  min-width: 980px;
-  table-layout: fixed;
+  width: max-content;
+  min-width: max(100%, 1040px);
+  table-layout: auto;
 }
 
 .tk-v1-workbench .affiliate-escalation-table-row {

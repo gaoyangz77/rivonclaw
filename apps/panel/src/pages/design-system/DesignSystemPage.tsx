@@ -109,7 +109,8 @@ const HIERARCHICAL_NAV_ITEMS: readonly TkHierarchicalNavItem[] = [
       {
         id: "/commerce/customer-service/conversations",
         label: "客服对话",
-        badge: { count: 12, label: "待处理：12" },
+        // A routine queue is the calm accent tint; red stays for what is urgent.
+        badge: { count: 12, tone: "accent", label: "待处理：12" },
       },
       {
         id: "/commerce/customer-service/after-sales",
@@ -735,7 +736,7 @@ export function DesignSystemPage() {
                     <th>Component</th>
                     <th>Required states</th>
                     <th>Behavior contract</th>
-                    <th>Status</th>
+                    <th className="tk-v1-table-cell-shrink">Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -746,7 +747,7 @@ export function DesignSystemPage() {
                       </td>
                       <td>{item.states}</td>
                       <td>{item.contract}</td>
-                      <td>
+                      <td className="tk-v1-table-cell-shrink">
                         <TkBadge tone="success" dot>
                           Implemented
                         </TkBadge>
@@ -967,6 +968,7 @@ export function DesignSystemPage() {
             </div>
 
             <TkEmptyState
+              headingLevel={3}
               eyebrow="No pending decisions"
               title="The queue is clear"
               description="Empty states preserve the product voice without relying on illustrations, sparkles, or oversized gradients."

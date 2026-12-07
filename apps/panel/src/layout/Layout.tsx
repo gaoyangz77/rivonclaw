@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { GlobalBannerStack } from "../components/banners/GlobalBannerStack.js";
 import { MenuIcon, OfficeIcon, UserPlusIcon } from "../components/icons.js";
-import { ROUTES, isRouteAvailableOnHost, type RouteEntry } from "../routes.js";
+import { ROUTE_MAP, ROUTES, isRouteAvailableOnHost, type RouteEntry } from "../routes.js";
 import { getHost, hostSupports } from "../host/index.js";
 import { observer } from "mobx-react-lite";
 import { useEntityStore } from "../store/EntityStoreProvider.js";
@@ -11,7 +11,15 @@ import { useRuntimeStatus } from "../store/RuntimeStatusProvider.js";
 import { AuthModal } from "../components/modals/AuthModal.js";
 import { getUserInitial } from "../lib/user-manager.js";
 import { canSeeRoute } from "../lib/permission-scope.js";
-import { TkHierarchicalNav, holdsOnlyLinks } from "../components/design-system/index.js";
+import {
+  TkCommandTrigger,
+  TkHierarchicalNav,
+  holdsOnlyLinks,
+} from "../components/design-system/index.js";
+import {
+  GlobalCommandPalette,
+  commandPaletteShortcutLabel,
+} from "../components/navigation/GlobalCommandPalette.js";
 import {
   readCollapsedSidebarGroups,
   writeCollapsedSidebarGroups,
@@ -29,6 +37,12 @@ import { useShopAlertCount } from "./useShopAlertCount.js";
 import { useCopilotPlanSwitch } from "./useCopilotPlanSwitch.js";
 import { SIDEBAR_CREDITS_TARGET_PATH, SidebarCredits } from "./SidebarCredits.js";
 import { OnboardingGuideEntry } from "../components/onboarding/OnboardingGuideEntry.js";
+import {
+  dismissModuleGuide,
+  resolveEffectiveMilestones,
+  shouldShowRulesNuxHighlight,
+  useOnboardingState,
+} from "../lib/onboarding-state.js";
 import { resolveNavLabelKey } from "../lib/nav-label.js";
 import {
   routeCountKeys,
@@ -73,8 +87,37 @@ export const Layout = observer(function Layout({
   const entityStore = useEntityStore();
   const runtimeStatus = useRuntimeStatus();
   const user = entityStore.currentUser;
+  const isOwner = (user as { isOwner?: boolean } | null | undefined)?.isOwner ?? true;
+  const onboarding = useOnboardingState();
+  const shops = entityStore.shops ?? [];
+  const effectiveMilestones = resolveEffectiveMilestones(onboarding, {
+    shopCount: shops.length,
+    hasAnyCsEnabled: shops.some((shop) =>
+      Boolean((shop as { services?: { customerService?: { enabled?: boolean } } }).services?.customerService?.enabled),
+    ),
+  });
+
+  useEffect(() => {
+    if (
+      currentPath === "/commerce/customer-service/rules" &&
+      !onboarding.dismissedModuleGuides.csRulesNavNux
+    ) {
+      dismissModuleGuide("csRulesNavNux");
+    }
+    if (
+      currentPath === "/commerce/affiliate/rules" &&
+      !onboarding.dismissedModuleGuides.affiliateRulesNavNux
+    ) {
+      dismissModuleGuide("affiliateRulesNavNux");
+    }
+  }, [
+    currentPath,
+    onboarding.dismissedModuleGuides.affiliateRulesNavNux,
+    onboarding.dismissedModuleGuides.csRulesNavNux,
+  ]);
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [pendingAuthPath, setPendingAuthPath] = useState<string | null>(null);
   const [sidebarWidth, setSidebarWidth] = useState(SIDEBAR_DEFAULT);
   const [currentVersion, setCurrentVersion] = useState<string | null>(null);
@@ -84,10 +127,28 @@ export const Layout = observer(function Layout({
   // The drawer always shows the full navigation.
   const collapsed = !narrow && runtimeStatus.appSettings.sidebarCollapsed;
   const isDragging = useRef(false);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const drawerTriggerRef = useRef<HTMLButtonElement>(null);
+  const wasDrawerOpen = useRef(false);
 
   useEffect(() => {
     if (!narrow) setDrawerOpen(false);
   }, [narrow]);
+
+  useEffect(() => {
+    if (drawerOpen && narrow) {
+      wasDrawerOpen.current = true;
+      requestAnimationFrame(() => {
+        const firstFocusable = sidebarRef.current?.querySelector<HTMLElement>(
+          "button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])",
+        );
+        firstFocusable?.focus();
+      });
+    } else if (wasDrawerOpen.current) {
+      wasDrawerOpen.current = false;
+      drawerTriggerRef.current?.focus();
+    }
+  }, [drawerOpen, narrow]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -198,6 +259,31 @@ export const Layout = observer(function Layout({
   }
 
   const accountMenuEntries = useAccountMenuEntries();
+  const nuxHints: Record<string, { label: string; tooltip?: string }> = {};
+  if (
+    shouldShowRulesNuxHighlight(onboarding, {
+      moduleKey: "csRulesNavNux",
+      isOwner,
+      milestoneDone: effectiveMilestones.csQuickstartDone,
+    })
+  ) {
+    nuxHints["/commerce/customer-service/rules"] = {
+      label: t("onboardingModules.rulesNuxNavPill"),
+      tooltip: t("onboardingModules.rulesNuxNavTooltip"),
+    };
+  }
+  if (
+    shouldShowRulesNuxHighlight(onboarding, {
+      moduleKey: "affiliateRulesNavNux",
+      isOwner,
+      milestoneDone: effectiveMilestones.affiliateQuickstartDone,
+    })
+  ) {
+    nuxHints["/commerce/affiliate/rules"] = {
+      label: t("onboardingModules.rulesNuxNavPill"),
+      tooltip: t("onboardingModules.rulesNuxNavTooltip"),
+    };
+  }
   const navigationOptions = {
     translate: (key: string) => t(key),
     creditPlans,
@@ -206,8 +292,9 @@ export const Layout = observer(function Layout({
       renderNavIcon(groupRoutes.find((route) => route.pageKey === "account") ?? groupRoutes[0]!),
     getFlyoutLabel: (label: string) => t("nav.secondaryNavigation", { label }),
     counts: sidebarCounts,
-    getCountLabel: (count: number, tone: "attention" | "warning") =>
+    getCountLabel: (count: number, tone: "attention" | "warning" | "accent") =>
       t(tone === "warning" ? "nav.countNeedsCheck" : "nav.countToHandle", { number: count }),
+    nuxHints,
   };
   // Two lists, two landmarks: the scrolling main list, and shops plus account pinned under it.
   const { main: mainRoutes, bottom: bottomRoutes } = splitSidebarRoutes(navRoutes);
@@ -223,9 +310,7 @@ export const Layout = observer(function Layout({
   const currentLabelKey = currentRoute && resolveNavLabelKey(currentRoute, { creditPlans });
   const currentPageLabel = currentLabelKey ? t(currentLabelKey) : t("common.brandName");
 
-  function handleNavigationSelect(path: string) {
-    const route = navRoutes.find((candidate) => candidate.path === path);
-    if (!route) return;
+  function navigateToRoute(route: RouteEntry) {
     setDrawerOpen(false);
     if (route.authRequired && authChecking) return;
     if (route.authRequired && !user) {
@@ -239,6 +324,18 @@ export const Layout = observer(function Layout({
       return;
     }
     onNavigate(route.path);
+  }
+
+  function handleNavigationSelect(path: string) {
+    const route = navRoutes.find((candidate) => candidate.path === path);
+    if (!route) return;
+    navigateToRoute(route);
+  }
+
+  function handleCommandNavigate(path: string) {
+    const route = ROUTE_MAP.get(path);
+    if (!route || !isRouteAvailableOnHost(route)) return;
+    navigateToRoute(route);
   }
 
   // The main list starts with every group expanded; what is remembered is the groups this person
@@ -268,6 +365,7 @@ export const Layout = observer(function Layout({
         {narrow && (
           <div className="shell-topbar">
             <button
+              ref={drawerTriggerRef}
               type="button"
               className="sidebar-action-trigger"
               aria-label={t("nav.mainNavigation")}
@@ -291,6 +389,7 @@ export const Layout = observer(function Layout({
             />
           )}
           <aside
+            ref={sidebarRef}
             id="shell-sidebar"
             className={[
               "sidebar",
@@ -307,14 +406,18 @@ export const Layout = observer(function Layout({
           >
             {!narrow && (
               <button
+                type="button"
                 className="sidebar-collapse-toggle"
                 onClick={handleToggleCollapse}
                 title={collapsed ? t("nav.expand") : t("nav.collapse")}
+                aria-label={collapsed ? t("nav.expand") : t("nav.collapse")}
+                aria-expanded={!collapsed}
+                aria-controls="shell-sidebar"
               >
                 <MenuIcon />
               </button>
             )}
-            <h2 className="sidebar-brand">
+            <div className="sidebar-brand">
               <img src="/brand-mark.svg" alt="" className="sidebar-brand-logo" />
               {!collapsed && (
                 <>
@@ -322,7 +425,14 @@ export const Layout = observer(function Layout({
                   {currentVersion && <span className="sidebar-version">v{currentVersion}</span>}
                 </>
               )}
-            </h2>
+            </div>
+            <TkCommandTrigger
+              label={t("commandPalette.triggerLabel")}
+              shortcut={commandPaletteShortcutLabel()}
+              collapsed={collapsed}
+              className="sidebar-command-trigger"
+              onClick={() => setCommandPaletteOpen(true)}
+            />
             <TkHierarchicalNav
               key={userKey ?? "guest"}
               items={navigationItems}
@@ -365,7 +475,32 @@ export const Layout = observer(function Layout({
               </button>
             )}
             {!collapsed && !narrow && (
-              <div className="sidebar-resize-handle" onMouseDown={handleMouseDown} />
+              <div
+                className="sidebar-resize-handle"
+                role="separator"
+                aria-orientation="vertical"
+                aria-label={t("nav.mainNavigation")}
+                aria-valuemin={SIDEBAR_MIN}
+                aria-valuemax={SIDEBAR_MAX}
+                aria-valuenow={sidebarWidth}
+                tabIndex={0}
+                onMouseDown={handleMouseDown}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    setSidebarWidth((w) => Math.max(SIDEBAR_MIN, w - 12));
+                  } else if (event.key === "ArrowRight") {
+                    event.preventDefault();
+                    setSidebarWidth((w) => Math.min(SIDEBAR_MAX, w + 12));
+                  } else if (event.key === "Home") {
+                    event.preventDefault();
+                    setSidebarWidth(SIDEBAR_MIN);
+                  } else if (event.key === "End") {
+                    event.preventDefault();
+                    setSidebarWidth(SIDEBAR_MAX);
+                  }
+                }}
+              />
             )}
           </aside>
           <div className="main-content">
@@ -394,6 +529,14 @@ export const Layout = observer(function Layout({
         onSuccess={() => {
           if (pendingAuthPath) onAuthSuccess(pendingAuthPath);
         }}
+      />
+      <GlobalCommandPalette
+        open={commandPaletteOpen}
+        onOpenChange={setCommandPaletteOpen}
+        navRoutes={navRoutes}
+        currentPath={currentPath}
+        creditPlans={creditPlans}
+        onNavigate={handleCommandNavigate}
       />
     </div>
   );

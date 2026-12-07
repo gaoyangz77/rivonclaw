@@ -75,8 +75,18 @@ export function SkillCard({
       </div>
       <div
         className="skill-card-slug"
+        role="button"
+        tabIndex={0}
+        onClick={handleSlugDblClick}
         onDoubleClick={handleSlugDblClick}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleSlugDblClick();
+          }
+        }}
         title={t("skills.dblClickCopy")}
+        aria-label={`${slug} — ${t("skills.dblClickCopy")}`}
       >
         {slug}
         {copied && <span className="skill-card-copied">{t("skills.copied")}</span>}

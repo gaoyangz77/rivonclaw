@@ -69,7 +69,7 @@ function renderModal(onConnectShop = vi.fn()) {
 
 function choose(label: string, option: string) {
   fireEvent.click(screen.getByRole("button", { name: label }));
-  fireEvent.click(screen.getByRole("button", { name: option }));
+  fireEvent.click(screen.getByRole("option", { name: option }));
 }
 
 // These tests verify onboarding selection, not the wording of the platform label.
@@ -112,8 +112,8 @@ describe("ConnectShopModal", () => {
     expect(screen.getByRole("button", { name: "卖家类型" }).textContent).toContain("本土卖家");
 
     fireEvent.click(screen.getByRole("button", { name: "卖家类型" }));
-    expect(screen.getByRole("button", { name: "本土卖家" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "跨境卖家" }));
+    expect(screen.getByRole("option", { name: "本土卖家" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("option", { name: "跨境卖家" }));
 
     fireEvent.click(screen.getByRole("button", { name: "授权" }));
     expect(onConnectShop).toHaveBeenCalledWith("mx-cross-border-app");
@@ -125,8 +125,8 @@ describe("ConnectShopModal", () => {
     choose("地区 / 市场", "美国");
 
     fireEvent.click(screen.getByRole("button", { name: "卖家类型" }));
-    expect(screen.getByRole("button", { name: "本土卖家" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "跨境卖家" })).toBeNull();
+    expect(screen.getByRole("option", { name: "本土卖家" })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "跨境卖家" })).toBeNull();
   });
 
   it("searches markets by both raw region code and localized label", () => {
@@ -136,11 +136,11 @@ describe("ConnectShopModal", () => {
 
     const searchInput = screen.getByRole("textbox", { name: "搜索地区代码或名称..." });
     fireEvent.change(searchInput, { target: { value: "MX" } });
-    expect(screen.getByRole("button", { name: "墨西哥" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "美国" })).toBeNull();
+    expect(screen.getByRole("option", { name: "墨西哥" })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "美国" })).toBeNull();
 
     fireEvent.change(searchInput, { target: { value: "墨西哥" } });
-    expect(screen.getByRole("button", { name: "墨西哥" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "美国" })).toBeNull();
+    expect(screen.getByRole("option", { name: "墨西哥" })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "美国" })).toBeNull();
   });
 });

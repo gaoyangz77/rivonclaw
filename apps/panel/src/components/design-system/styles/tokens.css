@@ -1,7 +1,7 @@
 /* CSS ownership: Design System tokens and themes. Imported in original cascade order. */
 
 :root {
-  --tk-v1-palette-light-canvas: #f4f6fa;
+  --tk-v1-palette-light-canvas: #eff2f7;
   --tk-v1-palette-dark-canvas: #0f131a;
 }
 
@@ -25,13 +25,15 @@
   --tk-v1-border-default: rgba(226, 232, 240, 0.9);
   --tk-v1-border-strong: #cbd5e1;
   --tk-v1-accent: var(--color-primary, #0754ad);
-  --tk-v1-accent-text: var(--color-primary, #0754ad);
+  --tk-v1-accent-text: var(--color-accent-text, var(--color-primary, #0754ad));
   --tk-v1-accent-hover: var(--color-primary-hover, #064794);
   --tk-v1-accent-active: var(--color-primary-active, #053b7a);
-  --tk-v1-accent-soft: #ebf2fc;
-  --tk-v1-selected-row: #f2f7fd;
+  --tk-v1-accent-soft: color-mix(in srgb, var(--tk-v1-accent) 10%, #ffffff);
+  --tk-v1-selected-row: color-mix(in srgb, var(--tk-v1-accent) 6%, #ffffff);
   --tk-v1-ai-teal: #086b74;
   --tk-v1-ai-teal-soft: #e6f4f5;
+  --tk-v1-bubble-user: color-mix(in srgb, var(--tk-v1-accent) 9%, var(--tk-v1-bg-surface));
+  --tk-v1-bubble-assistant: color-mix(in srgb, var(--tk-v1-ai-teal) 9%, var(--tk-v1-bg-surface));
   --tk-v1-switch-checked-bg: #086b74;
   --tk-v1-signal: #20c4d4;
   --tk-v1-success: #047857;
@@ -43,7 +45,11 @@
   --tk-v1-info: #0754ad;
   --tk-v1-info-soft: #ebf2fc;
   --tk-v1-neutral-soft: #f1f5f9;
-  --tk-v1-on-accent: #ffffff;
+  /* Skeleton (TkSkeleton, README 6.31): a block about 4% darker than the surface, and the sheen that
+     crosses it as light as the surface itself. */
+  --tk-v1-skeleton-base: #edf0f4;
+  --tk-v1-skeleton-sheen: #f7f9fb;
+  --tk-v1-on-accent: var(--color-on-accent, #ffffff);
   --tk-v1-on-danger: #ffffff;
   --tk-v1-on-warning: #ffffff;
   --tk-v1-canvas-optical: none;
@@ -53,11 +59,13 @@
   --tk-v1-overlay-optical: linear-gradient(var(--tk-v1-bg-raised), var(--tk-v1-bg-raised));
   --tk-v1-overlay-backdrop: rgba(15, 23, 42, 0.42);
   --tk-v1-surface-edge: var(--tk-v1-border-default);
-  --tk-v1-primary-optical: linear-gradient(var(--tk-v1-accent), var(--tk-v1-accent));
+  /* Primary CTA (README 5.5): a same-family sheen laid over the accent fill, lighter at the top. It
+     is an overlay, so hover and press still change only the fill colour underneath. */
+  --tk-v1-primary-optical: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
   --tk-v1-signal-optical: var(--tk-v1-signal);
   --tk-v1-highlight: 0 0 0 0 transparent;
   --tk-v1-surface-highlight: 0 0 0 0 transparent;
-  --tk-v1-elevation-1: 0 1px 2px rgba(15, 23, 42, 0.03);
+  --tk-v1-elevation-1: 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 8px -2px rgba(15, 23, 42, 0.06);
   --tk-v1-elevation-surface: 0 1px 2px rgba(15, 23, 42, 0.03);
   --tk-v1-elevation-2:
     0 10px 28px -6px rgba(15, 23, 42, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
@@ -78,8 +86,8 @@
   --tk-v1-space-6: 24px;
   --tk-v1-space-8: 32px;
   --tk-v1-space-12: 48px;
-  --tk-v1-type-page-title: 18px;
-  --tk-v1-line-page-title: 26px;
+  --tk-v1-type-page-title: 20px;
+  --tk-v1-line-page-title: 28px;
   --tk-v1-type-section-title: 15px;
   --tk-v1-line-section-title: 22px;
   --tk-v1-type-body: 14px;
@@ -88,8 +96,8 @@
   --tk-v1-line-control: 18px;
   --tk-v1-type-supporting: 13px;
   --tk-v1-line-supporting: 18px;
-  --tk-v1-type-micro: 13px;
-  --tk-v1-line-micro: 18px;
+  --tk-v1-type-micro: 12px;
+  --tk-v1-line-micro: 16px;
   --tk-v1-control-compact: 28px;
   --tk-v1-control-default: 34px;
   /* Control widths (README 6.2): a few digits, a number with a unit or a date, a name or a choice, a line of text. */
@@ -144,9 +152,42 @@
   --tk-v1-z-modal: 100;
   --tk-v1-z-modal-popover: 110;
   --tk-v1-z-toast: 120;
-  --tk-v1-fast: 120ms cubic-bezier(0.2, 0, 0, 1);
-  --tk-v1-base: 180ms cubic-bezier(0.2, 0, 0, 1);
-  --tk-v1-slow: 240ms cubic-bezier(0.2, 0, 0, 1);
+  /* Motion (README 5.7). Three durations and three curves; `motion` presets in motion.ts carry the
+     same numbers. Standard eases every state change; emphasized is for something entering; spring
+     is only a pressed control coming back (a light overshoot, never on a container). */
+  --tk-v1-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --tk-v1-ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --tk-v1-ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --tk-v1-duration-fast: 120ms;
+  --tk-v1-duration-base: 180ms;
+  --tk-v1-duration-slow: 240ms;
+  /* A control going down under the pointer: quicker than any other state, so it feels physical. */
+  --tk-v1-duration-press: 90ms;
+  /* A table row's hover fill: short enough that sweeping down a table never trails, long enough
+     that it does not flicker. Colour only; a row never moves. */
+  --tk-v1-duration-row: 80ms;
+  /* Overlays (README 6.8): a dialog comes in over 200ms on the emphasized curve and leaves in 140ms
+     (its backdrop in 120ms); a popover, menu or tooltip comes in over 180ms and leaves in 100ms. */
+  --tk-v1-duration-modal-in: 200ms;
+  --tk-v1-duration-modal-out: 140ms;
+  --tk-v1-duration-backdrop-out: 120ms;
+  --tk-v1-duration-overlay-out: 100ms;
+  /* A corner drawer (the onboarding assistant) slides in from its launcher and tucks back. */
+  --tk-v1-duration-drawer-in: 220ms;
+  --tk-v1-duration-drawer-out: 150ms;
+  /* A workspace tab entering when it becomes active: crisp opacity + micro lift. */
+  --tk-v1-duration-route: 180ms;
+  /* How long a completed AI step keeps its success colour before it calms down (README 7). */
+  --tk-v1-duration-settle: 900ms;
+  /* The one-time AI Teal to success sweep when onboarding finishes. */
+  --tk-v1-duration-graduate: 600ms;
+  /* One skeleton sweep: slow and even, so a loading surface never flickers. */
+  --tk-v1-duration-shimmer: 1400ms;
+  /* Pressing a control or an interactive card: crisp tactile depression without shifting neighbours. */
+  --tk-v1-press-scale: 0.97;
+  --tk-v1-fast: var(--tk-v1-duration-fast) var(--tk-v1-ease-standard);
+  --tk-v1-base: var(--tk-v1-duration-base) var(--tk-v1-ease-standard);
+  --tk-v1-slow: var(--tk-v1-duration-slow) var(--tk-v1-ease-standard);
   --tk-v1-accent-blue: linear-gradient(145deg, #0754ad, #20c4d4);
   --tk-v1-accent-orange: linear-gradient(145deg, #ff8c42, #ffc107);
   --tk-v1-accent-emerald: linear-gradient(145deg, #047857, #086b74);
@@ -188,13 +229,15 @@
   --tk-v1-border-default: rgba(148, 163, 184, 0.2);
   --tk-v1-border-strong: rgba(148, 163, 184, 0.32);
   --tk-v1-accent: var(--color-primary, #4f8df9);
-  --tk-v1-accent-text: #60a5fa;
+  --tk-v1-accent-text: var(--color-accent-text, var(--color-primary, #60a5fa));
   --tk-v1-accent-hover: var(--color-primary-hover, #6aa0ff);
   --tk-v1-accent-active: var(--color-primary-active, #3b7be8);
-  --tk-v1-accent-soft: rgba(59, 130, 246, 0.16);
-  --tk-v1-selected-row: rgba(59, 130, 246, 0.12);
+  --tk-v1-accent-soft: color-mix(in srgb, var(--tk-v1-accent) 16%, transparent);
+  --tk-v1-selected-row: color-mix(in srgb, var(--tk-v1-accent) 12%, transparent);
   --tk-v1-ai-teal: #2dd4bf;
   --tk-v1-ai-teal-soft: rgba(20, 184, 166, 0.16);
+  --tk-v1-bubble-user: color-mix(in srgb, var(--tk-v1-accent) 16%, var(--tk-v1-bg-surface));
+  --tk-v1-bubble-assistant: color-mix(in srgb, var(--tk-v1-ai-teal) 15%, var(--tk-v1-bg-surface));
   --tk-v1-switch-checked-bg: #0d9488;
   --tk-v1-signal: #22d3ee;
   --tk-v1-success: #34d399;
@@ -206,7 +249,9 @@
   --tk-v1-info: #60a5fa;
   --tk-v1-info-soft: rgba(59, 130, 246, 0.16);
   --tk-v1-neutral-soft: rgba(148, 163, 184, 0.14);
-  --tk-v1-on-accent: #0b1426;
+  --tk-v1-skeleton-base: #1f2633;
+  --tk-v1-skeleton-sheen: #2a3241;
+  --tk-v1-on-accent: var(--color-on-accent, #0b1426);
   --tk-v1-on-danger: #0b1426;
   --tk-v1-on-warning: #0b1426;
   --tk-v1-canvas-optical: none;
@@ -216,11 +261,14 @@
   --tk-v1-overlay-optical: linear-gradient(var(--tk-v1-bg-raised), var(--tk-v1-bg-raised));
   --tk-v1-overlay-backdrop: rgba(4, 7, 13, 0.66);
   --tk-v1-surface-edge: var(--tk-v1-border-default);
-  --tk-v1-primary-optical: linear-gradient(var(--tk-v1-accent), var(--tk-v1-accent));
+  --tk-v1-primary-optical: linear-gradient(rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0));
   --tk-v1-signal-optical: var(--tk-v1-signal);
   --tk-v1-highlight: 0 0 0 0 transparent;
   --tk-v1-surface-highlight: 0 0 0 0 transparent;
-  --tk-v1-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.25);
+  /* Dark leans on edges (README 5.6): a 1px top edge of light, then a contact and a soft drop. */
+  --tk-v1-elevation-1:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.32),
+    0 2px 8px -2px rgba(0, 0, 0, 0.36);
   --tk-v1-elevation-surface: 0 1px 2px rgba(0, 0, 0, 0.25);
   --tk-v1-elevation-2: 0 12px 28px -6px rgba(0, 0, 0, 0.45);
   --tk-v1-elevation-3: 0 24px 56px -12px rgba(0, 0, 0, 0.6);

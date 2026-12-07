@@ -7,6 +7,7 @@ import {
   TkAlert,
   TkButton,
   TkEmptyState,
+  TkLoadingState,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
@@ -104,8 +105,8 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
   if (authChecking) {
     return (
       <TkPageFrame>
-        <TkPanel className="section-card">
-          <p>{t("common.loading")}</p>
+        <TkPanel>
+          <TkLoadingState label={t("common.loading")} />
         </TkPanel>
       </TkPageFrame>
     );
@@ -114,9 +115,11 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
   if (!signedIn) {
     return (
       <TkPageFrame>
-        <TkPanel className="section-card">
-          <h2>{t("auth.loginRequired")}</h2>
-          <p>{t("auth.loginFromSidebar")}</p>
+        <TkPanel>
+          <TkEmptyState
+            title={t("auth.loginRequired")}
+            description={t("auth.loginFromSidebar")}
+          />
         </TkPanel>
       </TkPageFrame>
     );
@@ -139,6 +142,9 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
         description={t("onboardingModules.badReviewGuideDesc")}
         ctaLabel={firstReview ? t("onboardingModules.aiSuggestionBtn") : undefined}
         onCtaClick={firstReview ? () => badReview.selectReview(firstReview.id) : undefined}
+        alreadyConfigured={entityStore.shops.some((shop) =>
+          Boolean(shop.services?.customerService?.reviewOptimization?.badReviewReachout?.enabled),
+        )}
       />
       <PlanFeatureNotice
         feature={GQL.PlanFeature.BadReviewFollowUp}
@@ -200,7 +206,19 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
         <BadReviewFilters />
         {badReview.error ? (
           <TkPanelBody>
-            <TkAlert tone="danger" title={t("ecommerce.badReview.loadFailed")}>
+            <TkAlert
+              tone="danger"
+              title={t("ecommerce.badReview.loadFailed")}
+              actions={
+                <TkButton
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => void badReview.fetchReviews().catch(() => {})}
+                >
+                  {t("ecommerce.customerServiceWorkspace.orderRetry")}
+                </TkButton>
+              }
+            >
               {badReview.error}
             </TkAlert>
           </TkPanelBody>

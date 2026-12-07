@@ -388,6 +388,37 @@ export function ExperimentPaymentProgressChart({
     setSelectionEnd(null);
   }
 
+  useEffect(() => {
+    if (selectionStart == null) return;
+    const cancelSelection = () => {
+      setSelectionStart(null);
+      setSelectionEnd(null);
+    };
+    const commitOrCancel = () => {
+      if (selectionEnd != null && Math.abs(selectionEnd - selectionStart) >= 1) {
+        setTimeDomain(
+          normalizeCurveTimeDomain(
+            selectionStart,
+            selectionEnd,
+            firstElapsedMinute,
+            maximumElapsedMinute,
+          ),
+        );
+      }
+      cancelSelection();
+    };
+    window.addEventListener("pointerup", commitOrCancel);
+    window.addEventListener("mouseup", commitOrCancel);
+    window.addEventListener("pointercancel", cancelSelection);
+    window.addEventListener("blur", cancelSelection);
+    return () => {
+      window.removeEventListener("pointerup", commitOrCancel);
+      window.removeEventListener("mouseup", commitOrCancel);
+      window.removeEventListener("pointercancel", cancelSelection);
+      window.removeEventListener("blur", cancelSelection);
+    };
+  }, [selectionStart, selectionEnd, firstElapsedMinute, maximumElapsedMinute]);
+
   if (loading && !curve) return <TkLoadingState label={t("common.loading")} />;
   if (failed)
     return (

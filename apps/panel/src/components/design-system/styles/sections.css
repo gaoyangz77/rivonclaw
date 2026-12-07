@@ -26,11 +26,17 @@
    between header and body; the framed and raised variants carry the full inset. */
 .tk-v1-section-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--tk-v1-space-4);
+  gap: var(--tk-v1-space-3) var(--tk-v1-space-4);
   padding-bottom: var(--tk-v1-panel-header-block);
   border-bottom: 1px solid var(--tk-v1-border-subtle);
+}
+
+.tk-v1-section-header > div:first-child {
+  flex: 1 1 220px;
+  min-width: 0;
 }
 
 .tk-v1-section-framed .tk-v1-section-header,
@@ -59,7 +65,11 @@
 }
 
 .tk-v1-section-action {
-  flex: 0 0 auto;
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-2);
+  max-width: 100%;
 }
 
 .tk-v1-section-body {
@@ -173,7 +183,38 @@
   border-radius: 50%;
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.22);
-  transition: transform var(--tk-v1-fast);
+  /* A toggle is one of the few things allowed a light overshoot (README 5.7): the thumb lands on
+     the spring curve. */
+  transition:
+    transform var(--tk-v1-duration-base) var(--tk-v1-ease-spring),
+    width var(--tk-v1-fast);
+}
+
+/* Press (README 5.7): the thumb stretches 2px toward its travel, the way a physical toggle gives
+   under a finger. Checked, it stays anchored to the end by moving 2px less. */
+:is(.tk-v1-switch-row, .tk-v1-switch-control):not([data-disabled]):active .tk-v1-switch-thumb {
+  width: 16px;
+}
+
+:is(.tk-v1-switch-row, .tk-v1-switch-control):not([data-disabled]):active
+  .tk-v1-switch-thumb[data-state="checked"] {
+  transform: translateX(14px);
+}
+
+/* Turned on by the person (not rendered on): one ring of the signal colour closes in on the track,
+   once, so the change registers without anything staying lit. */
+.tk-v1-switch-track[data-signal] {
+  animation: tk-v1-switch-signal var(--tk-v1-duration-slow) var(--tk-v1-ease-standard) 1;
+}
+
+@keyframes tk-v1-switch-signal {
+  from {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--tk-v1-signal) 14%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--tk-v1-signal) 0%, transparent);
+  }
 }
 
 .tk-v1-switch-input:checked + .tk-v1-switch-track,
@@ -194,8 +235,8 @@
 
 .tk-v1-info-tip {
   display: inline-grid;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   place-items: center;
   /* Beside a label in running text (a table header, a field label) it centres on the text instead
      of sitting on the baseline, where a 20px box rides above the words. */

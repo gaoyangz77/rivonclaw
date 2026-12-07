@@ -44,8 +44,89 @@ const { default: WebSocket, WebSocketServer } = await loadWsModule();
 // ---------------------------------------------------------------------------
 
 const TEST_SHOP_ID = "dev_shop_glowlab_us";
-const TEST_APP_ID = "dev_app_tiktok_us_cb";
+const APP_ID_US_LOCAL = "dev_app_tiktok_us_local";
+const APP_ID_US_CB = "dev_app_tiktok_us_cb";
+const APP_ID_GB_CB = "dev_app_tiktok_gb_cb";
+const TEST_APP_ID = APP_ID_US_LOCAL;
 const DEV_SESSION_COOKIE = "tk_dev_session";
+
+const SANDBOX_MARKET_CATALOG = [
+  { market: "US", zh: "美区", timezone: "America/Los_Angeles" },
+  { market: "GB", zh: "英区", timezone: "Europe/London" },
+  { market: "SG", zh: "新加坡", timezone: "Asia/Singapore" },
+  { market: "MY", zh: "马来西亚", timezone: "Asia/Kuala_Lumpur" },
+  { market: "TH", zh: "泰国", timezone: "Asia/Bangkok" },
+  { market: "ID", zh: "印尼", timezone: "Asia/Jakarta" },
+  { market: "PH", zh: "菲律宾", timezone: "Asia/Manila" },
+  { market: "VN", zh: "越南", timezone: "Asia/Ho_Chi_Minh" },
+  { market: "JP", zh: "日本", timezone: "Asia/Tokyo" },
+  { market: "DE", zh: "德国", timezone: "Europe/Berlin" },
+  { market: "ES", zh: "西班牙", timezone: "Europe/Madrid" },
+  { market: "FR", zh: "法国", timezone: "Europe/Paris" },
+  { market: "IT", zh: "意大利", timezone: "Europe/Rome" },
+  { market: "IE", zh: "爱尔兰", timezone: "Europe/Dublin" },
+  { market: "NL", zh: "荷兰", timezone: "Europe/Amsterdam" },
+  { market: "PL", zh: "波兰", timezone: "Europe/Warsaw" },
+  { market: "BE", zh: "比利时", timezone: "Europe/Brussels" },
+  { market: "AT", zh: "奥地利", timezone: "Europe/Vienna" },
+  { market: "PT", zh: "葡萄牙", timezone: "Europe/Lisbon" },
+  { market: "CZ", zh: "捷克", timezone: "Europe/Prague" },
+  { market: "HU", zh: "匈牙利", timezone: "Europe/Budapest" },
+  { market: "GR", zh: "希腊", timezone: "Europe/Athens" },
+  { market: "MX", zh: "墨西哥", timezone: "America/Mexico_City" },
+  { market: "BR", zh: "巴西", timezone: "America/Sao_Paulo" },
+];
+
+function shopMetaForPlatformApp(platformAppId) {
+  switch (platformAppId) {
+    case APP_ID_US_CB:
+      return {
+        platformAppId: APP_ID_US_CB,
+        region: "US",
+        timezone: "America/Los_Angeles",
+        shopName: "GlowLab Beauty US (跨境测试店)",
+        alias: "GlowLab Beauty US (跨境)",
+      };
+    case APP_ID_GB_CB:
+      return {
+        platformAppId: APP_ID_GB_CB,
+        region: "GB",
+        timezone: "Europe/London",
+        shopName: "GlowLab Skincare UK (本地测试店)",
+        alias: "GlowLab Skincare UK",
+      };
+    case APP_ID_US_LOCAL:
+      return {
+        platformAppId: APP_ID_US_LOCAL,
+        region: "US",
+        timezone: "America/Los_Angeles",
+        shopName: "GlowLab Beauty US (本土测试店)",
+        alias: "GlowLab Beauty US",
+      };
+    default: {
+      const matched = /^dev_app_tiktok_([a-z]{2})_(local|cb)$/.exec(platformAppId || "");
+      if (matched) {
+        const marketCode = matched[1].toUpperCase();
+        const sellerKind = matched[2] === "cb" ? "跨境" : "本土";
+        const entry = SANDBOX_MARKET_CATALOG.find((item) => item.market === marketCode);
+        return {
+          platformAppId,
+          region: marketCode,
+          timezone: entry?.timezone ?? "UTC",
+          shopName: `GlowLab ${marketCode} (${sellerKind}测试店)`,
+          alias: `GlowLab ${marketCode} (${sellerKind})`,
+        };
+      }
+      return {
+        platformAppId: APP_ID_US_LOCAL,
+        region: "US",
+        timezone: "America/Los_Angeles",
+        shopName: "GlowLab Beauty US (本土测试店)",
+        alias: "GlowLab Beauty US",
+      };
+    }
+  }
+}
 
 const SEED_PRODUCTS = [
   {
@@ -158,32 +239,38 @@ const SEED_THREADS = [
   },
 ];
 
-function createInitialShop(userId = "dev_u_newuser") {
+function createInitialShop(userId = "dev_u_newuser", overrides = {}) {
   const inNinetyDays = new Date(Date.now() + 90 * 24 * 3600 * 1000).toISOString();
-  return {
+  const id = overrides.id ?? TEST_SHOP_ID;
+  const platformShopId = overrides.platformShopId ?? "749500018821";
+  const region = overrides.region ?? "US";
+  const timezone = overrides.timezone ?? (region === "GB" ? "Europe/London" : "America/Los_Angeles");
+  const shop = {
     __typename: "Shop",
-    id: TEST_SHOP_ID,
+    id,
     userId,
     platform: "TIKTOK_SHOP",
-    platformAppId: TEST_APP_ID,
-    platformShopId: "749500018821",
-    collectionKey: "TIKTOK_SHOP:749500018821",
-    shopName: "GlowLab Beauty US (本地测试店)",
-    alias: "GlowLab Beauty US",
+    platformAppId: overrides.platformAppId ?? TEST_APP_ID,
+    platformShopId,
+    collectionKey: `TIKTOK_SHOP:${platformShopId}`,
+    shopName: overrides.shopName ?? "GlowLab Beauty US (本地测试店)",
+    alias: overrides.alias ?? "GlowLab Beauty US",
     authStatus: "AUTHORIZED",
-    region: "US",
-    timezone: "America/Los_Angeles",
+    region,
+    timezone,
     timezoneSource: "PLATFORM",
     accessTokenExpiresAt: inNinetyDays,
     refreshTokenExpiresAt: inNinetyDays,
+    settingSources: overrides.settingSources ?? [],
     services: {
       __typename: "ShopServices",
       customerService: {
         __typename: "CustomerServiceConfig",
         enabled: false,
+        aiAfterSaleDecisionsEnabled: false,
         pickupReminderEnabled: false,
         deliveryFailureReminderEnabled: false,
-        messageAutoTranslation: "ALL",
+        messageAutoTranslation: "ESCALATED",
         unpaidOrderReachoutEnabled: false,
         unpaidOrderReachoutStages: [],
         unpaidOrderReachoutExperiment: {
@@ -194,11 +281,14 @@ function createInitialShop(userId = "dev_u_newuser") {
           startedAt: null,
         },
         businessPrompt: null,
+        afterSaleRules: null,
         runProfileId: null,
         csDeviceId: null,
+        executor: null,
         escalationChannelId: null,
         escalationRecipientId: null,
-        platformSystemPrompt: null,
+        platformSystemPrompt:
+          "（平台默认兜底规则：礼貌专业、核实订单与物流状态、不承诺平台外赔付或违规返现。）",
         reviewOptimization: {
           __typename: "ReviewOptimizationConfig",
           enabled: false,
@@ -207,7 +297,7 @@ function createInitialShop(userId = "dev_u_newuser") {
             enabled: false,
             mode: "AI",
             stars: 3,
-            recentDays: 7,
+            recentDays: 14,
             maxAttempts: 3,
           },
         },
@@ -221,7 +311,9 @@ function createInitialShop(userId = "dev_u_newuser") {
         enabled: false,
         runProfileId: null,
         deviceId: null,
+        executor: null,
         businessPrompt: null,
+        sampleReviewInstructions: null,
         campaignDailyCreatorOutreachLimit: null,
         campaignDailyCreatorOutreachLimitRevision: 1,
         campaignDailyCreatorOutreachLimitUpdatedAt: null,
@@ -233,6 +325,13 @@ function createInitialShop(userId = "dev_u_newuser") {
       },
     },
   };
+  if (overrides.customerService) {
+    deepMerge(shop.services.customerService, overrides.customerService);
+  }
+  if (overrides.affiliateService) {
+    deepMerge(shop.services.affiliateService, overrides.affiliateService);
+  }
+  return shop;
 }
 
 function createInitialSamples(userId = "dev_u_newuser") {
@@ -496,8 +595,600 @@ function buildCampaignObject(userId, input, idOverride) {
   };
 }
 
+const ALL_SHOP_SETTING_GROUPS = [
+  "AFFILIATE_AI_ENABLED",
+  "AFFILIATE_BUSINESS_PROMPT",
+  "AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS",
+  "AFFILIATE_DECISION_THRESHOLDS",
+  "AFFILIATE_DAILY_OUTREACH_LIMIT",
+  "AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP",
+  "CS_AI_ENABLED",
+  "CS_AI_AFTER_SALE_DECISIONS",
+  "CS_AFTER_SALE_RULES",
+  "CS_BUSINESS_PROMPT",
+  "CS_LOGISTICS_REMINDERS",
+  "CS_MESSAGE_AUTO_TRANSLATION",
+  "CS_ESCALATION_ROUTE",
+  "CS_BAD_REVIEW_FOLLOW_UP",
+];
+
+function createInitialShopSettingDefaults() {
+  const nowIso = new Date().toISOString();
+  return {
+    __typename: "ShopSettingDefaults",
+    affiliateAiEnabled: {
+      __typename: "ShopSettingAffiliateAiEnabledDefault",
+      revision: 1,
+      updatedAt: nowIso,
+      value: false,
+    },
+    csAiEnabled: {
+      __typename: "ShopSettingCsAiEnabledDefault",
+      revision: 1,
+      updatedAt: nowIso,
+      value: {
+        __typename: "ShopSettingCsAiEnabled",
+        enabled: false,
+        releaseChatAssignment: false,
+      },
+    },
+    affiliateBusinessPrompt: {
+      __typename: "ShopSettingTextDefault",
+      revision: 1,
+      updatedAt: nowIso,
+      value: "",
+    },
+    affiliateSampleReviewInstructions: {
+      __typename: "ShopSettingTextDefault",
+      revision: 1,
+      updatedAt: nowIso,
+      value: "",
+    },
+    affiliateDecisionThresholds: {
+      __typename: "ShopSettingDecisionThresholdsDefault",
+      revision: 1,
+      updatedAt: nowIso,
+      value: {
+        __typename: "ShopSettingDecisionThresholds",
+        minExpectedSalesUnits: 1,
+      },
+    },
+    affiliateDailyOutreachLimit: {
+      __typename: "ShopSettingDailyOutreachLimitDefault",
+      revision: 1,
+      updatedAt: nowIso,
+      value: 30,
+    },
+    affiliateSamplePerformanceFollowUp: {
+      __typename: "ShopSettingSamplePerformanceFollowUpDefault",
+      revision: 1,
+      updatedAt: nowIso,
+      value: {
+        __typename: "ShopSettingSamplePerformanceFollowUp",
+        enabled: false,
+        lowOrderThreshold: 3,
+        stages: [],
+      },
+    },
+    csAiAfterSaleDecisions: {
+      __typename: "ShopSettingAiAfterSaleDecisionsDefault",
+      revision: 1,
+      updatedAt: nowIso,
+      value: false,
+    },
+    csAfterSaleRules: {
+      __typename: "ShopSettingTextDefault",
+      revision: 1,
+      updatedAt: nowIso,
+      value: "",
+    },
+    csBusinessPrompt: {
+      __typename: "ShopSettingTextDefault",
+      revision: 1,
+      updatedAt: nowIso,
+      value: "",
+    },
+    csLogisticsReminders: {
+      __typename: "ShopSettingLogisticsRemindersDefault",
+      revision: 1,
+      updatedAt: nowIso,
+      value: {
+        __typename: "ShopSettingLogisticsReminders",
+        pickupReminderEnabled: false,
+        deliveryFailureReminderEnabled: false,
+      },
+    },
+    csMessageAutoTranslation: {
+      __typename: "ShopSettingMessageAutoTranslationDefault",
+      revision: 1,
+      updatedAt: nowIso,
+      value: "ESCALATED",
+    },
+    csEscalationRoute: {
+      __typename: "ShopSettingEscalationRouteDefault",
+      revision: 1,
+      updatedAt: nowIso,
+      value: {
+        __typename: "ShopSettingEscalationRoute",
+        escalationChannelId: "",
+        escalationRecipientId: "",
+      },
+    },
+    csBadReviewFollowUp: {
+      __typename: "ShopSettingBadReviewFollowUpDefault",
+      revision: 1,
+      updatedAt: nowIso,
+      value: {
+        __typename: "ShopSettingBadReviewFollowUp",
+        enabled: false,
+        badReviewReachout: {
+          __typename: "BadReviewReachoutConfig",
+          enabled: false,
+          mode: "AI",
+          stars: 3,
+          recentDays: 14,
+          maxAttempts: 3,
+        },
+      },
+    },
+  };
+}
+
+function defaultFieldKeyForGroup(group) {
+  switch (group) {
+    case "AFFILIATE_AI_ENABLED":
+      return "affiliateAiEnabled";
+    case "AFFILIATE_BUSINESS_PROMPT":
+      return "affiliateBusinessPrompt";
+    case "AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS":
+      return "affiliateSampleReviewInstructions";
+    case "AFFILIATE_DECISION_THRESHOLDS":
+      return "affiliateDecisionThresholds";
+    case "AFFILIATE_DAILY_OUTREACH_LIMIT":
+      return "affiliateDailyOutreachLimit";
+    case "AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP":
+      return "affiliateSamplePerformanceFollowUp";
+    case "CS_AI_ENABLED":
+      return "csAiEnabled";
+    case "CS_AI_AFTER_SALE_DECISIONS":
+      return "csAiAfterSaleDecisions";
+    case "CS_AFTER_SALE_RULES":
+      return "csAfterSaleRules";
+    case "CS_BUSINESS_PROMPT":
+      return "csBusinessPrompt";
+    case "CS_LOGISTICS_REMINDERS":
+      return "csLogisticsReminders";
+    case "CS_MESSAGE_AUTO_TRANSLATION":
+      return "csMessageAutoTranslation";
+    case "CS_ESCALATION_ROUTE":
+      return "csEscalationRoute";
+    case "CS_BAD_REVIEW_FOLLOW_UP":
+      return "csBadReviewFollowUp";
+    default:
+      return null;
+  }
+}
+
+function readShopSettingValue(shop, group) {
+  const cs = shop?.services?.customerService;
+  const aff = shop?.services?.affiliateService;
+  switch (group) {
+    case "AFFILIATE_AI_ENABLED":
+      return Boolean(aff?.enabled);
+    case "AFFILIATE_BUSINESS_PROMPT":
+      return aff?.businessPrompt ?? "";
+    case "AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS":
+      return aff?.sampleReviewInstructions ?? "";
+    case "AFFILIATE_DECISION_THRESHOLDS":
+      return { minExpectedSalesUnits: aff?.decisionThresholds?.minExpectedSalesUnits ?? null };
+    case "AFFILIATE_DAILY_OUTREACH_LIMIT":
+      return aff?.campaignDailyCreatorOutreachLimit ?? 30;
+    case "AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP":
+      return {
+        enabled: Boolean(aff?.samplePerformanceFollowUp?.enabled),
+        lowOrderThreshold: aff?.samplePerformanceFollowUp?.lowOrderThreshold ?? null,
+        stages: (aff?.samplePerformanceFollowUp?.stages || []).map((s) => ({
+          id: s.id,
+          delayDays: s.delayDays,
+        })),
+      };
+    case "CS_AI_ENABLED":
+      return { enabled: Boolean(cs?.enabled), releaseChatAssignment: false };
+    case "CS_AI_AFTER_SALE_DECISIONS":
+      return Boolean(cs?.aiAfterSaleDecisionsEnabled);
+    case "CS_AFTER_SALE_RULES":
+      return cs?.afterSaleRules ?? "";
+    case "CS_BUSINESS_PROMPT":
+      return cs?.businessPrompt ?? "";
+    case "CS_LOGISTICS_REMINDERS":
+      return {
+        pickupReminderEnabled: Boolean(cs?.pickupReminderEnabled),
+        deliveryFailureReminderEnabled: Boolean(cs?.deliveryFailureReminderEnabled),
+      };
+    case "CS_MESSAGE_AUTO_TRANSLATION":
+      return cs?.messageAutoTranslation ?? "OFF";
+    case "CS_ESCALATION_ROUTE":
+      return {
+        escalationChannelId: cs?.escalationChannelId ?? "",
+        escalationRecipientId: cs?.escalationRecipientId ?? "",
+      };
+    case "CS_BAD_REVIEW_FOLLOW_UP":
+      return {
+        enabled: Boolean(cs?.reviewOptimization?.enabled),
+        badReviewReachout: {
+          enabled: Boolean(cs?.reviewOptimization?.badReviewReachout?.enabled),
+          mode: cs?.reviewOptimization?.badReviewReachout?.mode ?? "AI",
+          stars: cs?.reviewOptimization?.badReviewReachout?.stars ?? 3,
+          recentDays: cs?.reviewOptimization?.badReviewReachout?.recentDays ?? 14,
+          maxAttempts: cs?.reviewOptimization?.badReviewReachout?.maxAttempts ?? 3,
+        },
+      };
+    default:
+      return null;
+  }
+}
+
+function settingValuesEqual(group, a, b) {
+  if (group === "CS_AI_ENABLED") {
+    return Boolean(a?.enabled) === Boolean(b?.enabled);
+  }
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+function applyDefaultToShop(shop, group, defaultValue, mode = "INHERIT", addition = null) {
+  const nowIso = new Date().toISOString();
+  const cs = shop.services.customerService;
+  const aff = shop.services.affiliateService;
+  const combinedText =
+    mode === "APPEND" && addition
+      ? defaultValue
+        ? `${defaultValue}\n\n${addition}`
+        : addition
+      : (defaultValue ?? "");
+
+  switch (group) {
+    case "AFFILIATE_AI_ENABLED":
+      aff.enabled = Boolean(defaultValue);
+      if (aff.enabled && !aff.executor) aff.executor = "BACKEND";
+      break;
+    case "AFFILIATE_BUSINESS_PROMPT":
+      aff.businessPrompt = combinedText || null;
+      break;
+    case "AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS":
+      aff.sampleReviewInstructions = combinedText || null;
+      break;
+    case "AFFILIATE_DECISION_THRESHOLDS":
+      aff.decisionThresholds = {
+        __typename: "AffiliateDecisionThresholds",
+        minExpectedSalesUnits: defaultValue?.minExpectedSalesUnits ?? null,
+      };
+      break;
+    case "AFFILIATE_DAILY_OUTREACH_LIMIT":
+      aff.campaignDailyCreatorOutreachLimit = defaultValue;
+      aff.campaignDailyCreatorOutreachLimitRevision = (aff.campaignDailyCreatorOutreachLimitRevision ?? 0) + 1;
+      aff.campaignDailyCreatorOutreachLimitUpdatedAt = nowIso;
+      break;
+    case "AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP":
+      aff.samplePerformanceFollowUp = {
+        __typename: "AffiliateSamplePerformanceFollowUpConfig",
+        enabled: Boolean(defaultValue?.enabled),
+        lowOrderThreshold: defaultValue?.lowOrderThreshold ?? null,
+        stages: (defaultValue?.stages || []).map((s, idx) => ({
+          __typename: "AffiliateSamplePerformanceFollowUpStageConfig",
+          id: s.id || `stage_${idx + 1}`,
+          delayDays: s.delayDays,
+        })),
+        revision: (aff.samplePerformanceFollowUp?.revision ?? 0) + 1,
+        updatedAt: nowIso,
+      };
+      break;
+    case "CS_AI_ENABLED":
+      cs.enabled = Boolean(defaultValue?.enabled);
+      if (cs.enabled && !cs.executor) cs.executor = "BACKEND";
+      break;
+    case "CS_AI_AFTER_SALE_DECISIONS":
+      cs.aiAfterSaleDecisionsEnabled = Boolean(defaultValue);
+      break;
+    case "CS_AFTER_SALE_RULES":
+      cs.afterSaleRules = combinedText || null;
+      break;
+    case "CS_BUSINESS_PROMPT":
+      cs.businessPrompt = combinedText || null;
+      break;
+    case "CS_LOGISTICS_REMINDERS":
+      cs.pickupReminderEnabled = Boolean(defaultValue?.pickupReminderEnabled);
+      cs.deliveryFailureReminderEnabled = Boolean(defaultValue?.deliveryFailureReminderEnabled);
+      break;
+    case "CS_MESSAGE_AUTO_TRANSLATION":
+      cs.messageAutoTranslation = defaultValue ?? "OFF";
+      break;
+    case "CS_ESCALATION_ROUTE":
+      cs.escalationChannelId = defaultValue?.escalationChannelId || null;
+      cs.escalationRecipientId = defaultValue?.escalationRecipientId || null;
+      break;
+    case "CS_BAD_REVIEW_FOLLOW_UP":
+      cs.reviewOptimization = {
+        __typename: "ReviewOptimizationConfig",
+        enabled: Boolean(defaultValue?.enabled),
+        badReviewReachout: {
+          __typename: "BadReviewReachoutConfig",
+          enabled: Boolean(defaultValue?.badReviewReachout?.enabled),
+          mode: defaultValue?.badReviewReachout?.mode || "AI",
+          stars: defaultValue?.badReviewReachout?.stars ?? 3,
+          recentDays: defaultValue?.badReviewReachout?.recentDays ?? 14,
+          maxAttempts: defaultValue?.badReviewReachout?.maxAttempts ?? 3,
+        },
+      };
+      break;
+    default:
+      break;
+  }
+}
+
+function setShopSourceEntry(shop, group, mode, addition, appliedRevision) {
+  if (!Array.isArray(shop.settingSources)) shop.settingSources = [];
+  const entry = {
+    __typename: "ShopSettingSourceView",
+    group,
+    mode,
+    addition: mode === "APPEND" ? (addition ?? "") : null,
+    appliedRevision,
+    failedAt: null,
+    failureCode: null,
+    failureMessage: null,
+  };
+  const idx = shop.settingSources.findIndex((s) => s.group === group);
+  if (idx >= 0) shop.settingSources[idx] = entry;
+  else shop.settingSources.push(entry);
+}
+
+function getShopSourceEntry(shop, group) {
+  return (
+    shop?.settingSources?.find((s) => s.group === group) ?? {
+      group,
+      mode: "OWN",
+      addition: null,
+      appliedRevision: 0,
+    }
+  );
+}
+
+function createInitialAffiliateOperationalSettings(userId) {
+  return {
+    __typename: "AffiliateOperationalSettings",
+    id: `dev_aff_ops_${userId}`,
+    userId,
+    unrepliedMessageLookbackDays: 90,
+    autoClaimOnSampleApproval: false,
+    autoReleaseOnSampleRejection: false,
+    releaseBeforeSampleExpiryHours: 72,
+    enabledCreatorAssignmentTriggers: [
+      "CREATOR_INBOUND",
+      "SAMPLE_APPLICATION",
+      "TARGET_COLLABORATION",
+      "CAMPAIGN_FIRST_TOUCH",
+      "PLATFORM_ACTION",
+    ],
+    creatorAssignmentTriggersCustomized: false,
+    bdCampaignSampleAssignmentDays: 14,
+    effectiveBdCampaignSampleAssignmentDays: 14,
+    campaignNameTemplate: "",
+    bdDailyOutreachLimit: null,
+    bdShopDailyOutreachLimit: null,
+    creatorListDailyOutreachLimit: null,
+    bdCreatorListMaxCreators: null,
+    onboardingCompletedAt: null,
+  };
+}
+
+function createMockChannelAccount({ id, platform, platformAccountId, displayName, managerUserId, managerName, loginPeerId = null }) {
+  const nowIso = new Date().toISOString();
+  return {
+    __typename: "AgentChannelAccount",
+    id,
+    platform,
+    platformAccountId,
+    displayName,
+    status: "CONNECTED",
+    statusMessage: null,
+    lastConnectedAt: nowIso,
+    lastInboundAt: null,
+    pausedUntil: null,
+    contactPolicy: platform === "FEISHU" ? "OPEN" : "APPROVAL",
+    loginPeerId,
+    managerUserId,
+    managerName,
+    createdAt: nowIso,
+  };
+}
+
+function createMockChannelPeer({ id, channelAccountId, platform, channelAccountName, peerId, displayName, source = "OWNER_SCAN", status = "APPROVED" }) {
+  const nowIso = new Date().toISOString();
+  return {
+    __typename: "AgentChannelPeer",
+    id,
+    channelAccountId,
+    platform,
+    channelAccountName,
+    peerId,
+    displayName,
+    assignedUserId: null,
+    assigneeName: null,
+    assignedExplicitly: false,
+    assignedAt: null,
+    status,
+    source,
+    requestPreview: null,
+    requestedAt: nowIso,
+    decidedAt: status === "APPROVED" ? nowIso : null,
+    lastInboundAt: nowIso,
+    chatSessionId: null,
+  };
+}
+
+function seedConnectedChannel(backendChannels, { platform, platformAccountId, displayName, managerUserId, managerName }) {
+  const seq = ++backendChannels.seq;
+  const accountId = `dev_ch_${platform.toLowerCase()}_${seq}`;
+  const account = createMockChannelAccount({
+    id: accountId,
+    platform,
+    platformAccountId: platformAccountId || (platform === "FEISHU" ? `cli_dev_${seq}` : `wx_bot_${seq}`),
+    displayName: displayName || (platform === "FEISHU" ? "TK匠飞书通知助手" : "TK匠微信通知助手"),
+    managerUserId,
+    managerName,
+    loginPeerId: platform === "WECHAT" ? `wx_owner_${seq}` : null,
+  });
+  backendChannels.accounts.push(account);
+  const peers =
+    platform === "WECHAT"
+      ? [
+          createMockChannelPeer({
+            id: `dev_peer_${seq}_1`,
+            channelAccountId: accountId,
+            platform,
+            channelAccountName: account.displayName,
+            peerId: `wx_owner_${seq}`,
+            displayName: "店主微信 (本人)",
+            source: "OWNER_SCAN",
+          }),
+          createMockChannelPeer({
+            id: `dev_peer_${seq}_2`,
+            channelAccountId: accountId,
+            platform,
+            channelAccountName: account.displayName,
+            peerId: `wx_ops_${seq}`,
+            displayName: "售后值班微信",
+            source: "FIRST_MESSAGE",
+          }),
+        ]
+      : [
+          createMockChannelPeer({
+            id: `dev_peer_${seq}_1`,
+            channelAccountId: accountId,
+            platform,
+            channelAccountName: account.displayName,
+            peerId: `ou_feishu_owner_${seq}`,
+            displayName: "店主飞书 (本人)",
+            source: "OWNER_SCAN",
+          }),
+          createMockChannelPeer({
+            id: `dev_peer_${seq}_2`,
+            channelAccountId: accountId,
+            platform,
+            channelAccountName: account.displayName,
+            peerId: `oc_feishu_ops_${seq}`,
+            displayName: "客服转人工值班群",
+            source: "FIRST_MESSAGE",
+          }),
+        ];
+  backendChannels.peersByAccountId.set(accountId, peers);
+  return account;
+}
+
+function findShop(storeState, shopId) {
+  if (!storeState?.shops?.length) return null;
+  if (shopId) {
+    const matched = storeState.shops.find((s) => s.id === shopId);
+    if (matched) return matched;
+  }
+  return storeState.shops[0];
+}
+
 function createAccountState(preset) {
-  const shop = createInitialShop(preset.userId);
+  const shops =
+    preset.mode === "group"
+      ? [
+          createInitialShop(preset.userId, {
+            id: "dev_shop_glowlab_us",
+            platformAppId: APP_ID_US_LOCAL,
+            platformShopId: "749500018821",
+            shopName: "GlowLab Beauty US (本土测试店)",
+            alias: "GlowLab Beauty US",
+            region: "US",
+            timezone: "America/Los_Angeles",
+            settingSources: ALL_SHOP_SETTING_GROUPS.map((group) => ({
+              __typename: "ShopSettingSourceView",
+              group,
+              mode: "INHERIT",
+              addition: null,
+              appliedRevision: 1,
+              failedAt: null,
+              failureCode: null,
+              failureMessage: null,
+            })),
+          }),
+          createInitialShop(preset.userId, {
+            id: "dev_shop_glowlab_uk",
+            platformAppId: APP_ID_GB_CB,
+            platformShopId: "749500018822",
+            shopName: "GlowLab Skincare UK (本地测试店)",
+            alias: "GlowLab Skincare UK",
+            region: "GB",
+            timezone: "Europe/London",
+            settingSources: ALL_SHOP_SETTING_GROUPS.map((group) => ({
+              __typename: "ShopSettingSourceView",
+              group,
+              mode:
+                group === "CS_BUSINESS_PROMPT" || group === "AFFILIATE_DAILY_OUTREACH_LIMIT"
+                  ? "OWN"
+                  : "INHERIT",
+              addition: null,
+              appliedRevision:
+                group === "CS_BUSINESS_PROMPT" || group === "AFFILIATE_DAILY_OUTREACH_LIMIT"
+                  ? 0
+                  : 1,
+              failedAt: null,
+              failureCode: null,
+              failureMessage: null,
+            })),
+            customerService: {
+              businessPrompt:
+                "【UK 店专属客服规则】\n1. 英区买家发货时效 5-7 个工作日。\n2. 退货支持英区本地仓地址退回。",
+            },
+            affiliateService: {
+              campaignDailyCreatorOutreachLimit: 50,
+            },
+          }),
+          createInitialShop(preset.userId, {
+            id: "dev_shop_glowlab_home_us",
+            platformAppId: APP_ID_US_CB,
+            platformShopId: "749500018823",
+            shopName: "GlowLab Home US (跨境测试店)",
+            alias: "GlowLab Home US (跨境)",
+            region: "US",
+            timezone: "America/Los_Angeles",
+            settingSources: ALL_SHOP_SETTING_GROUPS.map((group) => ({
+              __typename: "ShopSettingSourceView",
+              group,
+              mode: "INHERIT",
+              addition: null,
+              appliedRevision: 1,
+              failedAt: null,
+              failureCode: null,
+              failureMessage: null,
+            })),
+          }),
+        ]
+      : preset.mode === "us_cb"
+        ? [createInitialShop(preset.userId, shopMetaForPlatformApp(APP_ID_US_CB))]
+        : [createInitialShop(preset.userId, shopMetaForPlatformApp(APP_ID_US_LOCAL))];
+
+  const shopSettingDefaults = createInitialShopSettingDefaults();
+  const affiliateOperationalSettings = createInitialAffiliateOperationalSettings(preset.userId);
+  const backendChannels = {
+    seq: 0,
+    accounts: [],
+    peersByAccountId: new Map(),
+    wechatLogins: new Map(),
+  };
+
+  const agentChat = {
+    seq: 0,
+    sessions: [],
+    messagesBySession: new Map(),
+    eventsByRun: new Map(),
+  };
+
   const state = {
     userId: preset.userId,
     slug: preset.slug,
@@ -505,28 +1196,84 @@ function createAccountState(preset) {
     name: preset.name,
     description: preset.description,
     connected: preset.mode !== "newuser",
-    shop,
+    pendingOauthPlatformAppId: null,
+    shops,
+    get shop() {
+      return this.shops[0];
+    },
+    shopSettingDefaults,
+    affiliateOperationalSettings,
+    affiliateApprovalPolicies: [],
+    backendChannels,
     campaigns: [],
     samples: createInitialSamples(preset.userId),
     productKnowledges: [],
+    agentChat,
     reset() {
       const fresh = createAccountState(preset);
       this.connected = fresh.connected;
-      this.shop = fresh.shop;
+      this.pendingOauthPlatformAppId = fresh.pendingOauthPlatformAppId;
+      this.shops = fresh.shops;
+      this.shopSettingDefaults = fresh.shopSettingDefaults;
+      this.affiliateOperationalSettings = fresh.affiliateOperationalSettings;
+      this.affiliateApprovalPolicies = fresh.affiliateApprovalPolicies;
+      this.backendChannels = fresh.backendChannels;
       this.campaigns = fresh.campaigns;
       this.samples = fresh.samples;
       this.productKnowledges = fresh.productKnowledges;
+      this.agentChat = fresh.agentChat;
     },
   };
 
+  if (preset.mode === "group") {
+    shopSettingDefaults.csBusinessPrompt.value =
+      "【店群通用客服规则】\n1. 礼貌核实订单号与物流轨迹。\n2. 破损漏液先索要照片凭证，小额补偿 ≤ $10。";
+    shopSettingDefaults.csAfterSaleRules.value =
+      "1. 商品破损/漏液且提供清晰照片凭证时支持 ≤ $15 仅退款。\n2. 无理由退货需买家承担运费寄回对应站点退货仓。";
+    shopSettingDefaults.affiliateBusinessPrompt.value =
+      "语气亲切自然，突出产品核心卖点与 15% 公开佣金，欢迎免费寄样试拍。";
+    shopSettingDefaults.affiliateDailyOutreachLimit.value = 30;
+    for (const s of shops) {
+      for (const group of ALL_SHOP_SETTING_GROUPS) {
+        if (getShopSourceEntry(s, group).mode === "INHERIT") {
+          const key = defaultFieldKeyForGroup(group);
+          if (key && shopSettingDefaults[key]) {
+            applyDefaultToShop(s, group, shopSettingDefaults[key].value, "INHERIT", null);
+          }
+        }
+      }
+    }
+  }
+
   if (preset.mode === "live") {
-    shop.services.customerService.enabled = true;
-    shop.services.customerService.runProfileId = "CUSTOMER_SERVICE_OPERATOR";
-    shop.services.customerService.businessPrompt =
+    const primaryShop = shops[0];
+    const csPrompt =
       "【店铺主营类目】美妆个护\n1. 小额退款/补偿权限：单笔 ≤ $15 可自主处理，超出转人工。\n2. 破损先礼貌索要照片凭证。\n3. 遇到差评威胁立即冻结赔付并转人工。";
-    shop.services.affiliateService.enabled = true;
-    shop.services.affiliateService.runProfileId = "AFFILIATE_OPERATOR";
-    shop.services.affiliateService.campaignDailyCreatorOutreachLimit = 30;
+    const afterSaleText =
+      "1. 单笔 ≤ $15 破损漏液提供照片可自动同意仅退款。\n2. 超出金额或疑似恶意退货转人工复核。";
+    primaryShop.services.customerService.enabled = true;
+    primaryShop.services.customerService.executor = "BACKEND";
+    primaryShop.services.customerService.runProfileId = "CUSTOMER_SERVICE_OPERATOR";
+    primaryShop.services.customerService.businessPrompt = csPrompt;
+    primaryShop.services.customerService.afterSaleRules = afterSaleText;
+    primaryShop.services.affiliateService.enabled = true;
+    primaryShop.services.affiliateService.executor = "BACKEND";
+    primaryShop.services.affiliateService.runProfileId = "AFFILIATE_OPERATOR";
+    primaryShop.services.affiliateService.campaignDailyCreatorOutreachLimit = 30;
+    shopSettingDefaults.csAiEnabled.value.enabled = true;
+    shopSettingDefaults.csBusinessPrompt.value = csPrompt;
+    shopSettingDefaults.csAfterSaleRules.value = afterSaleText;
+    shopSettingDefaults.affiliateAiEnabled.value = true;
+    affiliateOperationalSettings.onboardingCompletedAt = new Date(Date.now() - 86400000).toISOString();
+    seedConnectedChannel(backendChannels, {
+      platform: "WECHAT",
+      platformAccountId: "wx_bot_live_1",
+      displayName: "TK匠微信通知助手",
+      managerUserId: preset.userId,
+      managerName: preset.name,
+    });
+    primaryShop.services.customerService.escalationChannelId = `wechat:${backendChannels.accounts[0].id}`;
+    primaryShop.services.customerService.escalationRecipientId = "wx_owner_1";
     state.campaigns.push(
       buildCampaignObject(
         preset.userId,
@@ -560,23 +1307,39 @@ const PRESET_ACCOUNTS = [
     userId: "dev_u_newuser",
     email: "newuser@tktest.local",
     name: "New Seller (0店)",
-    description: "0 店铺全新账号：体验强制首登弹窗 → 模拟授权 → 5 秒快照 → 从头配置",
+    description: "0 店铺全新账号：体验强制首登弹窗 → 模拟授权（支持全地区市场 · 本土/跨境）→ 5 秒快照 → 从头配置",
     mode: "newuser",
   },
   {
     slug: "seller-us",
     userId: "dev_u_seller_us",
     email: "seller-us@tktest.local",
-    name: "US Seller (待配置)",
-    description: "已连 1 家美区测试店（未开客服/达人开关）：直接体验达人 & AI 客服手把手配置",
+    name: "US Seller (美区本土·待配置)",
+    description: "已连 1 家美区本土测试店（dev_app_tiktok_us_local，未开客服/达人开关）：直接体验达人 & AI 客服手把手配置",
     mode: "connected",
+  },
+  {
+    slug: "seller-us-cb",
+    userId: "dev_u_seller_us_cb",
+    email: "seller-us-cb@tktest.local",
+    name: "US Cross-Border Seller (美区跨境)",
+    description: "已连 1 家美区跨境测试店（dev_app_tiktok_us_cb）：测试 AI 客服正常 + 达人页「美区跨境暂未开放」礼貌提示",
+    mode: "us_cb",
+  },
+  {
+    slug: "seller-group",
+    userId: "dev_u_seller_group",
+    email: "seller-group@tktest.local",
+    name: "Multi-Shop Group (3店混连)",
+    description: "已连 3 家店铺（GlowLab Beauty US 本土 / Skincare UK / Home US 跨境）：测店群全店继承批量配置 + 单店例外 + 混连提示",
+    mode: "group",
   },
   {
     slug: "seller-live",
     userId: "dev_u_seller_live",
     email: "seller-live@tktest.local",
     name: "Live Seller (已上线)",
-    description: "已连店且已开启客服、已有 1 条 ACTIVE 达人计划和 1 份商品知识库，查看日常运营态",
+    description: "已连美区本土店且已开启客服与微信通知、已有 1 条 ACTIVE 达人计划和 1 份商品知识库，查看日常运营态",
     mode: "live",
   },
 ];
@@ -703,13 +1466,30 @@ function pushSubscriptionEvent(userId, field, payloadData) {
 }
 
 function completeLocalOAuth(storeState) {
+  const appId = storeState.pendingOauthPlatformAppId || APP_ID_US_LOCAL;
+  const meta = shopMetaForPlatformApp(appId);
+  if (!storeState.connected && storeState.shops.length <= 1) {
+    storeState.shops = [createInitialShop(storeState.userId, meta)];
+  } else if (storeState.pendingOauthPlatformAppId) {
+    const existing = storeState.shops.find((s) => s.platformAppId === appId);
+    if (!existing) {
+      storeState.shops.push(
+        createInitialShop(storeState.userId, {
+          ...meta,
+          id: `dev_shop_${appId}_${storeState.shops.length + 1}`,
+          platformShopId: String(749500018821 + storeState.shops.length),
+        }),
+      );
+    }
+  }
   storeState.connected = true;
+  storeState.pendingOauthPlatformAppId = null;
   pushSubscriptionEvent(storeState.userId, "oauthComplete", {
     __typename: "OAuthCompletePayload",
     shopId: storeState.shop.id,
     shopName: storeState.shop.shopName,
     platform: "TIKTOK_SHOP",
-    shops: [storeState.shop],
+    shops: storeState.shops,
   });
 }
 
@@ -726,13 +1506,18 @@ function handleDevRoute(req, res, url) {
     const accountRows = PRESET_ACCOUNTS.map((preset) => {
       const acc = accountsByUserId.get(preset.userId);
       const isCurrent = activeAccount?.userId === acc.userId;
+      const shopSummary = acc.connected
+        ? `✅ 已连 ${acc.shops.length} 店（${acc.shops.map((s) => s.alias || s.shopName).join(" / ")}）`
+        : "⚪ 0 店铺";
+      const csEnabledCount = acc.shops.filter((s) => s.services.customerService.enabled).length;
+      const chCount = acc.backendChannels?.accounts?.length ?? 0;
       return `<div class="card" style="border-color:${isCurrent ? "#1668dc" : "#ddd"};background:${isCurrent ? "#f0f7ff" : "#fafafa"}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
           <div>
             <strong>${acc.email}</strong>（密码：<code>test1234</code>） ${isCurrent ? "<span style='color:#1668dc;font-weight:700'>· 当前已登录</span>" : ""}
             <div style="font-size:13px;color:#555;margin-top:2px">${acc.description}</div>
             <div style="font-size:12px;color:#666;margin-top:4px">
-              店铺：${acc.connected ? "✅ 已连 GlowLab Beauty US" : "⚪ 0 店铺"} · 推广计划：${acc.campaigns.length} · 客服：${acc.shop.services.customerService.enabled ? "✅" : "⚪"}
+              店铺：${shopSummary} · 推广计划：${acc.campaigns.length} · 客服已开：${csEnabledCount}/${acc.shops.length} · 微信/飞书渠道：${chCount}
             </div>
           </div>
           <div>
@@ -759,8 +1544,17 @@ ${accountRows}
 </div>
 <div style="margin:20px 0">
   <a class="btn primary" href="/__dev/connect">给当前账号连上测试店</a>
+  <a class="btn" style="border:1px solid #1668dc;color:#1668dc" href="/__dev/connect-wechat">一键连入模拟微信通知</a>
+  <a class="btn" style="border:1px solid #1668dc;color:#1668dc" href="/__dev/connect-feishu">一键连入模拟飞书通知</a>
   <a class="btn danger" href="/__dev/reset">重置当前账号 + 清空新手引导</a>
   <a class="btn" href="/" style="border:1px solid #ccc;color:#333">返回工作台 /</a>
+</div>
+<div class="card">
+  <h3>本地通知渠道说明（<code>/connections/channels</code>）</h3>
+  <ul>
+    <li><b>微信：</b>在 <a href="/connections/channels">/connections/channels</a> 点「连接微信」打开二维码弹窗后约 1 秒会自动模拟扫码确认并连入（无需真机扫码）。</li>
+    <li><b>飞书：</b>点「连接飞书」填写任意 <code>cli_</code> 开头的 App ID（如 <code>cli_dev_test_01</code>）和任意 App Secret（如 <code>secret123</code>）即可连接。</li>
+  </ul>
 </div>
 <div class="card">
   <h3>可用测试商品 ID（达人建联 Step 1 可直接输入）</h3>
@@ -832,7 +1626,37 @@ location.replace("/");
     return true;
   }
 
+  if (path === "/__dev/connect-wechat") {
+    seedConnectedChannel(storeState.backendChannels, {
+      platform: "WECHAT",
+      platformAccountId: `wx_bot_${storeState.backendChannels.seq + 1}`,
+      displayName: "TK匠微信通知助手",
+      managerUserId: storeState.userId,
+      managerName: storeState.name,
+    });
+    res.writeHead(302, { Location: "/connections/channels" });
+    res.end();
+    return true;
+  }
+
+  if (path === "/__dev/connect-feishu") {
+    seedConnectedChannel(storeState.backendChannels, {
+      platform: "FEISHU",
+      platformAccountId: `cli_dev_${storeState.backendChannels.seq + 1}`,
+      displayName: "TK匠飞书通知助手",
+      managerUserId: storeState.userId,
+      managerName: storeState.name,
+    });
+    res.writeHead(302, { Location: "/connections/channels" });
+    res.end();
+    return true;
+  }
+
   if (path === "/__dev/authorize-tiktok") {
+    const pendingAppId = storeState.pendingOauthPlatformAppId || APP_ID_US_LOCAL;
+    const pendingMeta = shopMetaForPlatformApp(pendingAppId);
+    const pendingApp = defaultPlatformApps().find((a) => a.id === pendingAppId);
+    const sellerTypeLabel = pendingApp?.sellerType === "CROSS_BORDER" ? "Cross-Border (跨境)" : "Local (本土)";
     const html = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>TikTok Shop 本地测试授权</title>
 <style>body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f5f7fa;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}
@@ -846,8 +1670,8 @@ h2{margin:0 0 8px;font-size:20px}p{color:#555;font-size:14px;line-height:1.6}
   <p>点击下方按钮，模拟你在卖家中心扫码/登录授权并立即回传给 TK匠 工作台。</p>
   <div class="shop">
     <div><b>当前测试账号：</b>${activeAccount ? activeAccount.email : "默认调试会话"}</div>
-    <div><b>待授权店铺：</b>GlowLab Beauty US (本地测试店)</div>
-    <div><b>站点与类型：</b>US 美区 · Cross-Border</div>
+    <div><b>待授权店铺：</b>${pendingMeta.shopName}</div>
+    <div><b>站点与类型：</b>${pendingMeta.region} · ${sellerTypeLabel}（<code>${pendingAppId}</code>）</div>
     <div><b>预置测试数据：</b>3 个可推商品、3 条买家咨询、2 条待审达人寄样</div>
   </div>
   <form method="POST" action="/__dev/complete-oauth">
@@ -961,9 +1785,6 @@ function buildBillingOverview(account) {
     ],
   });
 
-  const shopStatus = (product) =>
-    entitlement("SHOP", account.shop.id, product);
-
   return {
     __typename: "BillingOverview",
     accountServices: [],
@@ -973,17 +1794,15 @@ function buildBillingOverview(account) {
       entitlement: entitlement("ACCOUNT", account.userId, "LLM_USAGE"),
     },
     shops: account.connected
-      ? [
-          {
-            __typename: "ShopBillingStatus",
-            shopId: account.shop.id,
-            shopName: account.shop.shopName,
-            customerService: shopStatus("ECOM_CUSTOMER_SERVICE"),
-            inventory: shopStatus("ECOM_INVENTORY"),
-            affiliate: shopStatus("ECOM_AFFILIATE"),
-            analytics: shopStatus("ECOM_ANALYTICS"),
-          },
-        ]
+      ? account.shops.map((shop) => ({
+          __typename: "ShopBillingStatus",
+          shopId: shop.id,
+          shopName: shop.shopName,
+          customerService: entitlement("SHOP", shop.id, "ECOM_CUSTOMER_SERVICE"),
+          inventory: entitlement("SHOP", shop.id, "ECOM_INVENTORY"),
+          affiliate: entitlement("SHOP", shop.id, "ECOM_AFFILIATE"),
+          analytics: entitlement("SHOP", shop.id, "ECOM_ANALYTICS"),
+        }))
       : [],
   };
 }
@@ -1099,44 +1918,427 @@ function maybeHandleAuthGraphQL(req, parsed) {
 }
 
 function defaultPlatformApps() {
-  return [
-    {
-      __typename: "PlatformApp",
-      id: TEST_APP_ID,
-      platform: "TIKTOK_SHOP",
-      market: "US",
-      sellerType: "CROSS_BORDER",
-      status: "ACTIVE",
-      label: "TikTok Shop US (跨境 · 本地测试授权)",
-      apiBaseUrl: "https://open-api.tiktokglobalshop.com",
-      authLinkUrl: `http://app.localhost:${ORIGIN_PORT}/__dev/authorize-tiktok`,
-    },
-    {
-      __typename: "PlatformApp",
-      id: "dev_app_tiktok_us_local",
-      platform: "TIKTOK_SHOP",
-      market: "US",
-      sellerType: "LOCAL",
-      status: "ACTIVE",
-      label: "TikTok Shop US (本土 · 本地测试授权)",
-      apiBaseUrl: "https://open-api.tiktokglobalshop.com",
-      authLinkUrl: `http://app.localhost:${ORIGIN_PORT}/__dev/authorize-tiktok`,
-    },
-    {
-      __typename: "PlatformApp",
-      id: "dev_app_tiktok_gb_cb",
-      platform: "TIKTOK_SHOP",
-      market: "GB",
-      sellerType: "CROSS_BORDER",
-      status: "ACTIVE",
-      label: "TikTok Shop UK (跨境 · 本地测试授权)",
-      apiBaseUrl: "https://open-api.tiktokglobalshop.com",
-      authLinkUrl: `http://app.localhost:${ORIGIN_PORT}/__dev/authorize-tiktok`,
-    },
-  ];
+  const apps = [];
+  for (const entry of SANDBOX_MARKET_CATALOG) {
+    const codeLower = entry.market.toLowerCase();
+    apps.push(
+      {
+        __typename: "PlatformApp",
+        id: `dev_app_tiktok_${codeLower}_local`,
+        platform: "TIKTOK_SHOP",
+        market: entry.market,
+        sellerType: "LOCAL",
+        status: "ACTIVE",
+        label: `TikTok Shop ${entry.market} (${entry.zh}本土 · 本地测试授权)`,
+        apiBaseUrl: "https://open-api.tiktokglobalshop.com",
+        authLinkUrl: `http://app.localhost:${ORIGIN_PORT}/__dev/authorize-tiktok`,
+      },
+      {
+        __typename: "PlatformApp",
+        id: `dev_app_tiktok_${codeLower}_cb`,
+        platform: "TIKTOK_SHOP",
+        market: entry.market,
+        sellerType: "CROSS_BORDER",
+        status: "ACTIVE",
+        label: `TikTok Shop ${entry.market} (${entry.zh}跨境 · 本地测试授权)`,
+        apiBaseUrl: "https://open-api.tiktokglobalshop.com",
+        authLinkUrl: `http://app.localhost:${ORIGIN_PORT}/__dev/authorize-tiktok`,
+      },
+    );
+  }
+  return apps;
 }
 
-function maybeHandleMockGraphQL(req, parsed) {
+function handleBackendChannelsGraphQL(op, q, vars, storeState) {
+  const bc = storeState.backendChannels;
+
+  if (op === "AgentChannelGroups" || /\bagentChannelGroups\b/.test(q)) {
+    return {
+      data: {
+        agentChannelGroups: [
+          {
+            __typename: "AgentChannelGroup",
+            platform: "FEISHU",
+            accounts: bc.accounts.filter((a) => a.platform === "FEISHU"),
+          },
+          {
+            __typename: "AgentChannelGroup",
+            platform: "WECHAT",
+            accounts: bc.accounts.filter((a) => a.platform === "WECHAT"),
+          },
+        ],
+      },
+    };
+  }
+
+  if (op === "AgentChannelPeers" || /\bagentChannelPeers\b/.test(q)) {
+    const accountId = vars.channelAccountId;
+    return {
+      data: {
+        agentChannelPeers: bc.peersByAccountId.get(accountId) ?? [],
+      },
+    };
+  }
+
+  if (op === "AgentAssignedChannelPeers" || /\bagentAssignedChannelPeers\b/.test(q)) {
+    const allPeers = Array.from(bc.peersByAccountId.values()).flat();
+    return {
+      data: {
+        agentAssignedChannelPeers: allPeers.filter((p) => p.assignedUserId === storeState.userId),
+      },
+    };
+  }
+
+  if (op === "ConnectFeishuChannel" || /\bconnectFeishuChannel\b/.test(q)) {
+    const account = seedConnectedChannel(bc, {
+      platform: "FEISHU",
+      platformAccountId: vars.appId || `cli_dev_${Date.now()}`,
+      displayName: vars.displayName || "TK匠飞书通知助手",
+      managerUserId: storeState.userId,
+      managerName: storeState.name,
+    });
+    return { data: { connectFeishuChannel: account } };
+  }
+
+  if (op === "StartWechatChannelLogin" || /\bstartWechatChannelLogin\b/.test(q)) {
+    const seq = ++bc.seq;
+    const loginId = `dev_wx_login_${seq}`;
+    const qrcodeUrl = `https://weixin.qq.com/x/dev-mock-${seq}`;
+    const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+    bc.wechatLogins.set(loginId, { loginId, qrcodeUrl, expiresAt, pollCount: 0 });
+    return {
+      data: {
+        startWechatChannelLogin: {
+          __typename: "AgentChannelLoginStart",
+          loginId,
+          qrcodeUrl,
+          expiresAt,
+        },
+      },
+    };
+  }
+
+  if (op === "PollWechatChannelLogin" || /\bpollWechatChannelLogin\b/.test(q)) {
+    const login = bc.wechatLogins.get(vars.loginId);
+    if (!login) {
+      return {
+        data: {
+          pollWechatChannelLogin: {
+            __typename: "AgentChannelLoginProgress",
+            state: "EXPIRED",
+            qrcodeUrl: null,
+            message: "Mock WeChat login expired",
+            account: null,
+          },
+        },
+      };
+    }
+    login.pollCount += 1;
+    if (login.pollCount === 1 && !vars.verifyCode) {
+      return {
+        delayMs: 350,
+        payload: {
+          data: {
+            pollWechatChannelLogin: {
+              __typename: "AgentChannelLoginProgress",
+              state: "SCANNED",
+              qrcodeUrl: login.qrcodeUrl,
+              message: null,
+              account: null,
+            },
+          },
+        },
+      };
+    }
+    bc.wechatLogins.delete(vars.loginId);
+    const account = seedConnectedChannel(bc, {
+      platform: "WECHAT",
+      platformAccountId: `wx_bot_${++bc.seq}`,
+      displayName: "TK匠微信通知助手",
+      managerUserId: storeState.userId,
+      managerName: storeState.name,
+    });
+    return {
+      delayMs: 350,
+      payload: {
+        data: {
+          pollWechatChannelLogin: {
+            __typename: "AgentChannelLoginProgress",
+            state: "CONFIRMED",
+            qrcodeUrl: null,
+            message: null,
+            account,
+          },
+        },
+      },
+    };
+  }
+
+  if (op === "DisconnectChannelAccount" || /\bdisconnectChannelAccount\b/.test(q)) {
+    const id = vars.channelAccountId;
+    bc.accounts = bc.accounts.filter((a) => a.id !== id);
+    bc.peersByAccountId.delete(id);
+    return { data: { disconnectChannelAccount: true } };
+  }
+
+  const findPeerById = (peerRecordId) => {
+    for (const list of bc.peersByAccountId.values()) {
+      const found = list.find((p) => p.id === peerRecordId);
+      if (found) return found;
+    }
+    return null;
+  };
+
+  if (op === "ApproveChannelPeer" || /\bapproveChannelPeer\b/.test(q)) {
+    const peer = findPeerById(vars.peerRecordId);
+    if (peer) {
+      peer.status = "APPROVED";
+      peer.decidedAt = new Date().toISOString();
+    }
+    return { data: { approveChannelPeer: peer } };
+  }
+
+  if (op === "RejectChannelPeer" || /\brejectChannelPeer\b/.test(q)) {
+    const peer = findPeerById(vars.peerRecordId);
+    if (peer) {
+      peer.status = "REJECTED";
+      peer.decidedAt = new Date().toISOString();
+    }
+    return { data: { rejectChannelPeer: peer } };
+  }
+
+  if (op === "AssignChannelPeer" || /\bassignChannelPeer\b/.test(q)) {
+    const peer = findPeerById(vars.peerRecordId);
+    if (peer) {
+      peer.assignedUserId = vars.userId ?? null;
+      peer.assigneeName = vars.userId ? storeState.name : null;
+      peer.assignedExplicitly = Boolean(vars.userId);
+      peer.assignedAt = new Date().toISOString();
+    }
+    return { data: { assignChannelPeer: peer } };
+  }
+
+  if (op === "RenameChannelPeer" || /\brenameChannelPeer\b/.test(q)) {
+    const peer = findPeerById(vars.peerRecordId);
+    if (peer) {
+      peer.displayName = vars.displayName ?? null;
+    }
+    return { data: { renameChannelPeer: peer } };
+  }
+
+  if (op === "RenameChannelAccount" || /\brenameChannelAccount\b/.test(q)) {
+    const account = bc.accounts.find((a) => a.id === vars.channelAccountId) ?? null;
+    if (account) {
+      account.displayName = vars.displayName ?? null;
+    }
+    return { data: { renameChannelAccount: account } };
+  }
+
+  if (/\bchannelAccounts\b/.test(q)) {
+    const mapped = bc.accounts.map((acc) => {
+      const peers = (bc.peersByAccountId.get(acc.id) ?? []).filter((p) => p.status === "APPROVED");
+      const labels = {};
+      const owners = {};
+      for (const p of peers) {
+        labels[p.peerId] = p.displayName || p.peerId;
+        owners[p.peerId] = p.source === "OWNER_SCAN";
+      }
+      return {
+        channelId: acc.platform.toLowerCase(),
+        accountId: acc.id,
+        name: acc.displayName || acc.platformAccountId,
+        config: { enabled: true },
+        status: { hasContextToken: true, warning: null, warningActionUrl: null },
+        recipients: {
+          allowlist: peers.map((p) => p.peerId),
+          labels,
+          owners,
+          pairingRequests: [],
+        },
+      };
+    });
+    return { data: { channelAccounts: mapped } };
+  }
+
+  return null;
+}
+
+function handleShopSettingsGraphQL(op, q, vars, storeState) {
+  const defaults = storeState.shopSettingDefaults;
+
+  if (op === "ShopSettingDefaults" || /\bshopSettingDefaults\b/.test(q)) {
+    return { data: { shopSettingDefaults: defaults } };
+  }
+
+  if (op === "SetShopSettingDefault" || /\bsetShopSettingDefault\b/.test(q)) {
+    const input = vars.input || {};
+    const group = input.group;
+    const fieldKey = defaultFieldKeyForGroup(group);
+    if (fieldKey && defaults[fieldKey]) {
+      const nowIso = new Date().toISOString();
+      const nextRevision = (defaults[fieldKey].revision ?? 0) + 1;
+      let nextValue = defaults[fieldKey].value;
+      switch (group) {
+        case "AFFILIATE_AI_ENABLED":
+          nextValue = Boolean(input.affiliateAiEnabled);
+          break;
+        case "AFFILIATE_BUSINESS_PROMPT":
+          nextValue = input.affiliateBusinessPrompt ?? "";
+          break;
+        case "AFFILIATE_SAMPLE_REVIEW_INSTRUCTIONS":
+          nextValue = input.affiliateSampleReviewInstructions ?? "";
+          break;
+        case "AFFILIATE_DECISION_THRESHOLDS":
+          nextValue = {
+            __typename: "ShopSettingDecisionThresholds",
+            minExpectedSalesUnits: input.decisionThresholds?.minExpectedSalesUnits ?? null,
+          };
+          break;
+        case "AFFILIATE_DAILY_OUTREACH_LIMIT":
+          nextValue = input.dailyOutreachLimit ?? 30;
+          break;
+        case "AFFILIATE_SAMPLE_PERFORMANCE_FOLLOW_UP":
+          nextValue = {
+            __typename: "ShopSettingSamplePerformanceFollowUp",
+            enabled: Boolean(input.samplePerformanceFollowUp?.enabled),
+            lowOrderThreshold: input.samplePerformanceFollowUp?.lowOrderThreshold ?? null,
+            stages: (input.samplePerformanceFollowUp?.stages || []).map((s, idx) => ({
+              __typename: "AffiliateSamplePerformanceFollowUpStageConfig",
+              id: s.id || `stage_${idx + 1}`,
+              delayDays: s.delayDays,
+            })),
+          };
+          break;
+        case "CS_AI_ENABLED":
+          nextValue = {
+            __typename: "ShopSettingCsAiEnabled",
+            enabled: Boolean(input.csAiEnabled?.enabled),
+            releaseChatAssignment: Boolean(input.csAiEnabled?.releaseChatAssignment),
+          };
+          break;
+        case "CS_AI_AFTER_SALE_DECISIONS":
+          nextValue = Boolean(input.aiAfterSaleDecisionsEnabled);
+          break;
+        case "CS_AFTER_SALE_RULES":
+          nextValue = input.csAfterSaleRules ?? "";
+          break;
+        case "CS_BUSINESS_PROMPT":
+          nextValue = input.csBusinessPrompt ?? "";
+          break;
+        case "CS_LOGISTICS_REMINDERS":
+          nextValue = {
+            __typename: "ShopSettingLogisticsReminders",
+            pickupReminderEnabled: Boolean(input.logisticsReminders?.pickupReminderEnabled),
+            deliveryFailureReminderEnabled: Boolean(
+              input.logisticsReminders?.deliveryFailureReminderEnabled,
+            ),
+          };
+          break;
+        case "CS_MESSAGE_AUTO_TRANSLATION":
+          nextValue = input.messageAutoTranslation ?? "OFF";
+          break;
+        case "CS_ESCALATION_ROUTE":
+          nextValue = {
+            __typename: "ShopSettingEscalationRoute",
+            escalationChannelId: input.escalationRoute?.escalationChannelId ?? "",
+            escalationRecipientId: input.escalationRoute?.escalationRecipientId ?? "",
+          };
+          break;
+        case "CS_BAD_REVIEW_FOLLOW_UP":
+          nextValue = {
+            __typename: "ShopSettingBadReviewFollowUp",
+            enabled: Boolean(input.badReviewFollowUp?.enabled),
+            badReviewReachout: {
+              __typename: "BadReviewReachoutConfig",
+              enabled: Boolean(input.badReviewFollowUp?.badReviewReachout?.enabled),
+              mode: input.badReviewFollowUp?.badReviewReachout?.mode || "AI",
+              stars: input.badReviewFollowUp?.badReviewReachout?.stars ?? 3,
+              recentDays: input.badReviewFollowUp?.badReviewReachout?.recentDays ?? 14,
+              maxAttempts: input.badReviewFollowUp?.badReviewReachout?.maxAttempts ?? 3,
+            },
+          };
+          break;
+        default:
+          break;
+      }
+
+      defaults[fieldKey] = {
+        ...defaults[fieldKey],
+        revision: nextRevision,
+        updatedAt: nowIso,
+        value: nextValue,
+      };
+
+      for (const shop of storeState.shops) {
+        const src = getShopSourceEntry(shop, group);
+        if (src.mode === "INHERIT" || src.mode === "APPEND") {
+          applyDefaultToShop(shop, group, nextValue, src.mode, src.addition);
+          setShopSourceEntry(shop, group, src.mode, src.addition, nextRevision);
+        }
+      }
+    }
+    return { data: { setShopSettingDefault: defaults } };
+  }
+
+  if (op === "AlignShopSettingSources" || /\balignShopSettingSources\b/.test(q)) {
+    const group = vars.group;
+    const fieldKey = defaultFieldKeyForGroup(group);
+    const defaultEntry = fieldKey ? defaults[fieldKey] : null;
+    if (defaultEntry) {
+      for (const shop of storeState.shops) {
+        const src = getShopSourceEntry(shop, group);
+        if (src.mode === "OWN") {
+          const shopVal = readShopSettingValue(shop, group);
+          if (settingValuesEqual(group, shopVal, defaultEntry.value)) {
+            setShopSourceEntry(shop, group, "INHERIT", null, defaultEntry.revision);
+          }
+        }
+      }
+    }
+    return { data: { alignShopSettingSources: defaults } };
+  }
+
+  if (op === "FollowShopSettingDefault" || /\bfollowShopSettingDefault\b/.test(q)) {
+    const group = vars.group;
+    const fieldKey = defaultFieldKeyForGroup(group);
+    const defaultEntry = fieldKey ? defaults[fieldKey] : null;
+    const targetIds = Array.isArray(vars.shopIds) && vars.shopIds.length > 0 ? new Set(vars.shopIds) : null;
+    if (defaultEntry) {
+      for (const shop of storeState.shops) {
+        if (targetIds && !targetIds.has(shop.id)) continue;
+        applyDefaultToShop(shop, group, defaultEntry.value, "INHERIT", null);
+        setShopSourceEntry(shop, group, "INHERIT", null, defaultEntry.revision);
+      }
+    }
+    return { data: { followShopSettingDefault: defaults } };
+  }
+
+  if (op === "SetShopSettingSource" || /\bsetShopSettingSource\b/.test(q)) {
+    const shop = findShop(storeState, vars.shopId);
+    const group = vars.group;
+    const mode = vars.mode || "OWN";
+    const addition = vars.addition ?? null;
+    const fieldKey = defaultFieldKeyForGroup(group);
+    const defaultEntry = fieldKey ? defaults[fieldKey] : null;
+    if (shop) {
+      if (mode === "INHERIT" || mode === "APPEND") {
+        const rev = defaultEntry?.revision ?? 1;
+        if (defaultEntry) {
+          applyDefaultToShop(shop, group, defaultEntry.value, mode, addition);
+        }
+        setShopSourceEntry(shop, group, mode, addition, rev);
+      } else {
+        setShopSourceEntry(shop, group, "OWN", null, 0);
+      }
+      pushSubscriptionEvent(storeState.userId, "shopUpdated", shop);
+    }
+    return { data: { setShopSettingSource: shop } };
+  }
+
+  return null;
+}
+
+async function maybeHandleMockGraphQL(req, parsed) {
   const op = String(parsed?.operationName || "");
   const q = String(parsed?.query || "");
   const vars = parsed?.variables || {};
@@ -1222,6 +2424,60 @@ function maybeHandleMockGraphQL(req, parsed) {
     if (op === "BillingOverview" || /\bbillingOverview\b/.test(q)) {
       return { data: { billingOverview: buildBillingOverview(activeAccount) } };
     }
+    if (op === "CopilotPlanStatus" || /\bcopilotPlanStatus\b/.test(q)) {
+      const nowIso = new Date().toISOString();
+      const inThirtyDays = new Date(Date.now() + 30 * 86400000).toISOString();
+      return {
+        data: {
+          copilotPlanStatus: {
+            __typename: "CopilotPlanStatus",
+            enabled: true,
+            plan: {
+              __typename: "CopilotPlanSummary",
+              planId: "COPILOT_FREE",
+              featureGroup: "STARTER",
+              features: [
+                "ABANDONED_CART_FOLLOW_UP",
+                "AI_AFFILIATE",
+                "AI_CUSTOMER_SERVICE",
+                "BAD_REVIEW_FOLLOW_UP",
+                "DELIVERY_REMINDER",
+                "FEISHU_CONNECTION",
+                "GMV_MAX_ADS",
+                "KNOWLEDGE_BASE",
+                "REPORTS_ANALYSIS",
+                "TEAM_PERMISSIONS",
+                "WECHAT_CONNECTION",
+                "WMS_INVENTORY",
+              ],
+              monthlyCredits: 1000,
+              subAccountLimit: 0,
+              billingInterval: null,
+              validUntil: null,
+              provider: null,
+            },
+            credits: {
+              __typename: "CopilotCreditStatus",
+              periodStart: nowIso,
+              periodEnd: inThirtyDays,
+              allowanceCredits: 1000,
+              usedCredits: 0,
+              remainingCredits: 1000,
+              usageByCategory: [],
+            },
+            subAccounts: {
+              __typename: "CopilotSubAccountStatus",
+              active: 0,
+              limit: 0,
+            },
+            coupon: null,
+          },
+        },
+      };
+    }
+    if (op === "CopilotPlanCatalog" || /\bcopilotPlanCatalog\b/.test(q)) {
+      return { data: { copilotPlanCatalog: [] } };
+    }
     if (/\badsAdvertisers\b/.test(q) || /\badsStoreAccesses\b/.test(q)) {
       const out = {};
       if (/\badsAdvertisers\b/.test(q)) out.adsAdvertisers = [];
@@ -1236,9 +2492,20 @@ function maybeHandleMockGraphQL(req, parsed) {
         data: {
           viewerAgentFeatures: {
             __typename: "ViewerAgentFeatures",
-            chat: false,
-            channels: false,
+            chat: true,
+            channels: true,
             scheduledTasks: false,
+          },
+        },
+      };
+    }
+    if (op === "ViewerServiceExecutors" || /\bviewerServiceExecutors\b/.test(q)) {
+      return {
+        data: {
+          viewerServiceExecutors: {
+            __typename: "ViewerServiceExecutors",
+            customerService: true,
+            affiliate: true,
           },
         },
       };
@@ -1247,7 +2514,7 @@ function maybeHandleMockGraphQL(req, parsed) {
       return { data: { activeAnnouncements: [] } };
     }
     if (op === "Shops" || /\bshops\s*\{/.test(q)) {
-      return { data: { shops: activeAccount.connected ? [activeAccount.shop] : [] } };
+      return { data: { shops: activeAccount.connected ? activeAccount.shops : [] } };
     }
     if (/\baffiliateViewerAccess\b/.test(q)) {
       return {
@@ -1290,6 +2557,50 @@ function maybeHandleMockGraphQL(req, parsed) {
       if (/\breadShopWarehouses\b/.test(q)) out.readShopWarehouses = [];
       return { data: out };
     }
+    if (op === "AffiliateOperationalSettings" || /\baffiliateOperationalSettings\b/.test(q)) {
+      return {
+        data: {
+          affiliateOperationalSettings: activeAccount.affiliateOperationalSettings,
+        },
+      };
+    }
+    if (
+      op === "CompleteAffiliateOperationalOnboarding" ||
+      /\bcompleteAffiliateOperationalOnboarding\b/.test(q)
+    ) {
+      activeAccount.affiliateOperationalSettings.onboardingCompletedAt = new Date().toISOString();
+      return {
+        data: {
+          completeAffiliateOperationalOnboarding: activeAccount.affiliateOperationalSettings,
+        },
+      };
+    }
+    if (
+      op === "SetAffiliateUnrepliedMessageLookback" ||
+      /\bsetAffiliateUnrepliedMessageLookback\b/.test(q)
+    ) {
+      if (typeof vars.days === "number") {
+        activeAccount.affiliateOperationalSettings.unrepliedMessageLookbackDays = vars.days;
+      }
+      return {
+        data: {
+          setAffiliateUnrepliedMessageLookback: activeAccount.affiliateOperationalSettings,
+        },
+      };
+    }
+    if (
+      op === "SetAffiliateCreatorBusinessSettings" ||
+      /\bsetAffiliateCreatorBusinessSettings\b/.test(q)
+    ) {
+      if (vars.input) {
+        deepMerge(activeAccount.affiliateOperationalSettings, vars.input);
+      }
+      return {
+        data: {
+          setAffiliateCreatorBusinessSettings: activeAccount.affiliateOperationalSettings,
+        },
+      };
+    }
     if (
       op === "AffiliateOperationalOnboardingStatus" ||
       /\baffiliateOperationalOnboardingStatus\b/.test(q)
@@ -1298,26 +2609,126 @@ function maybeHandleMockGraphQL(req, parsed) {
         data: {
           affiliateOperationalOnboardingStatus: {
             __typename: "AffiliateOperationalOnboardingStatus",
-            completed: true,
-            completedAt: new Date().toISOString(),
+            completed: Boolean(activeAccount.affiliateOperationalSettings.onboardingCompletedAt),
+            completedAt: activeAccount.affiliateOperationalSettings.onboardingCompletedAt,
+          },
+        },
+      };
+    }
+    if (op === "AffiliateApprovalPolicies" || /\baffiliateApprovalPolicies\b/.test(q)) {
+      return { data: { affiliateApprovalPolicies: activeAccount.affiliateApprovalPolicies } };
+    }
+    if (op === "AffiliatePolicyContext" || /\baffiliateApprovalPolicyContext\b/.test(q)) {
+      return {
+        data: {
+          affiliateApprovalPolicyContext: {
+            __typename: "AffiliateApprovalPolicyContextPayload",
+            shops: activeAccount.connected
+              ? activeAccount.shops.map((s) => ({
+                  __typename: "AffiliateApprovalPolicyShopContext",
+                  shopId: s.id,
+                  shopName: s.shopName,
+                  campaigns: activeAccount.campaigns
+                    .filter((c) => c.shopId === s.id)
+                    .map((c) => ({
+                      __typename: "AffiliateApprovalPolicyCampaignOption",
+                      id: c.id,
+                      shopId: c.shopId,
+                      name: c.name,
+                      status: c.status,
+                      updatedAt: c.updatedAt,
+                    })),
+                }))
+              : [],
+          },
+        },
+      };
+    }
+    if (op === "WriteAffiliateApprovalPolicy" || /\bwriteAffiliateApprovalPolicy\b/.test(q)) {
+      const input = vars.input || {};
+      const nowIso = new Date().toISOString();
+      const idx = input.id
+        ? activeAccount.affiliateApprovalPolicies.findIndex((p) => p.id === input.id)
+        : -1;
+      const policy = {
+        __typename: "AffiliateApprovalPolicy",
+        id: idx >= 0 ? input.id : `dev_policy_${Date.now()}`,
+        userId: activeAccount.userId,
+        action: input.action || "SEND_MESSAGE",
+        sampleReviewDecisions: input.sampleReviewDecisions || [],
+        manualTagIds: input.manualTagIds || [],
+        excludedManualTagIds: input.excludedManualTagIds || [],
+        sampleTiers: input.sampleTiers || [],
+        excludedSampleTiers: input.excludedSampleTiers || [],
+        campaignIds: input.campaignIds || [],
+        productIds: input.productIds || [],
+        reason: input.reason ?? null,
+        enabled: input.enabled ?? true,
+        createdAt: idx >= 0 ? activeAccount.affiliateApprovalPolicies[idx].createdAt : nowIso,
+        updatedAt: nowIso,
+      };
+      if (idx >= 0) activeAccount.affiliateApprovalPolicies[idx] = policy;
+      else activeAccount.affiliateApprovalPolicies.unshift(policy);
+      return { data: { writeAffiliateApprovalPolicy: policy } };
+    }
+    if (op === "DeleteAffiliateApprovalPolicy" || /\bdeleteAffiliateApprovalPolicy\b/.test(q)) {
+      activeAccount.affiliateApprovalPolicies = activeAccount.affiliateApprovalPolicies.filter(
+        (p) => p.id !== vars.id,
+      );
+      return { data: { deleteAffiliateApprovalPolicy: true } };
+    }
+    if (op === "CreatorManualTags" || /\bcreatorManualTags\b/.test(q)) {
+      return { data: { creatorManualTags: [] } };
+    }
+    if (op === "AffiliateSampleReviewRuleSet" || /\baffiliateSampleReviewRuleSet\b/.test(q)) {
+      const shop = findShop(activeAccount, vars.shopId);
+      const hasRulesText = Boolean(
+        shop?.services?.affiliateService?.sampleReviewInstructions?.trim() ||
+          shop?.services?.affiliateService?.businessPrompt?.trim(),
+      );
+      return {
+        data: {
+          affiliateSampleReviewRuleSet: {
+            __typename: "AffiliateSampleReviewRuleSetView",
+            shopId: vars.shopId || shop?.id || TEST_SHOP_ID,
+            status: hasRulesText ? "EMPTY" : null,
+            version: hasRulesText ? 1 : 0,
+            upToDate: true,
+            compiledAt: hasRulesText ? new Date().toISOString() : null,
+            failedAt: null,
+            failureCode: null,
+            rules: [],
+            unsupportedConstraints: [],
+            softDirections: [],
+            automaticExecution: false,
           },
         },
       };
     }
     if (
-      op === "CompleteAffiliateOperationalOnboarding" ||
-      /\bcompleteAffiliateOperationalOnboarding\b/.test(q)
+      op === "SidebarAffiliateCampaignAttentionCount" ||
+      /\baffiliateCampaignAttentionCount\b/.test(q)
     ) {
-      return { data: { completeAffiliateOperationalOnboarding: true } };
+      return { data: { affiliateCampaignAttentionCount: 0 } };
     }
+
+    const shopSettingsHandled = handleShopSettingsGraphQL(op, q, vars, activeAccount);
+    if (shopSettingsHandled) return shopSettingsHandled;
+
+    const channelsHandled = handleBackendChannelsGraphQL(op, q, vars, activeAccount);
+    if (channelsHandled) {
+      if (channelsHandled.delayMs) {
+        await new Promise((resolveDelay) => setTimeout(resolveDelay, channelsHandled.delayMs));
+        return channelsHandled.payload;
+      }
+      return channelsHandled;
+    }
+
     if (/\baffiliateOutreachAccounts\b/.test(q)) {
       return { data: { affiliateOutreachAccounts: [] } };
     }
-    if (/\bchannelAccounts\b/.test(q)) {
-      return { data: { channelAccounts: [] } };
-    }
     if (/\bagentChannels\b/.test(q)) {
-      return { data: { agentChannels: [] } };
+      return { data: { agentChannels: activeAccount.backendChannels.accounts } };
     }
     if (/\bproviderKeys\b/.test(q)) {
       return { data: { providerKeys: [] } };
@@ -1325,7 +2736,7 @@ function maybeHandleMockGraphQL(req, parsed) {
     if (/\bdevices\b/.test(q)) {
       return { data: { devices: [] } };
     }
-    if (op === "AccountMembers" || /\baccountMembers\b/.test(q)) {
+    if (op === "AccountMembers" || op === "ChannelAssigneeMembers" || /\baccountMembers\b/.test(q)) {
       return { data: { accountMembers: [] } };
     }
     if (op === "AccountRoles" || /\baccountRoles\b/.test(q)) {
@@ -1351,7 +2762,12 @@ function maybeHandleMockGraphQL(req, parsed) {
   }
 
   // Always intercept TikTok Shop OAuth start so local dev gets instant 1-click local OAuth
-  if (op === "InitiateTikTokOAuth" || /\binitiateTikTokOAuth\b/.test(q)) {
+  if (
+    op === "InitiateTikTokOAuth" ||
+    op === "InitiateTikTokShopOAuth" ||
+    /\binitiateTikTok(?:Shop)?OAuth\b/.test(q)
+  ) {
+    storeState.pendingOauthPlatformAppId = vars.platformAppId || APP_ID_US_LOCAL;
     return {
       data: {
         initiateTikTokOAuth: {
@@ -1364,9 +2780,16 @@ function maybeHandleMockGraphQL(req, parsed) {
   }
 
   // Allow disconnecting test shop via DeleteShop
-  if ((op === "DeleteShop" || /\bdeleteShop\b/.test(q)) && storeState.connected && vars.id === TEST_SHOP_ID) {
-    storeState.reset();
-    return { data: { deleteShop: true } };
+  if ((op === "DeleteShop" || /\bdeleteShop\b/.test(q)) && storeState.connected) {
+    const idx = storeState.shops.findIndex((s) => s.id === vars.id);
+    if (idx >= 0) {
+      if (storeState.shops.length <= 1) {
+        storeState.reset();
+      } else {
+        storeState.shops.splice(idx, 1);
+      }
+      return { data: { deleteShop: true } };
+    }
   }
 
   if (!storeState.connected) {
@@ -1406,19 +2829,20 @@ function maybeHandleMockGraphQL(req, parsed) {
 
   // Shop reads
   if (op === "Shops" || /\bshops\s*\{/.test(q)) {
-    return { data: { shops: [storeState.shop] } };
+    return { data: { shops: storeState.shops } };
   }
   if (op === "Shop" || /\bshop\s*\(\s*id\s*:/.test(q)) {
-    return { data: { shop: storeState.shop } };
+    return { data: { shop: findShop(storeState, vars.id) } };
   }
   if (op === "ShopAuthStatus" || /\bshopAuthStatus\b/.test(q)) {
+    const shop = findShop(storeState, vars.id);
     return {
       data: {
         shopAuthStatus: {
           __typename: "ShopAuthStatus",
           hasToken: true,
-          accessTokenExpiresAt: storeState.shop.accessTokenExpiresAt,
-          refreshTokenExpiresAt: storeState.shop.refreshTokenExpiresAt,
+          accessTokenExpiresAt: shop.accessTokenExpiresAt,
+          refreshTokenExpiresAt: shop.refreshTokenExpiresAt,
         },
       },
     };
@@ -1426,28 +2850,48 @@ function maybeHandleMockGraphQL(req, parsed) {
 
   // Shop mutations
   if (op === "UpdateShop" || /\bupdateShop\b/.test(q)) {
-    if (vars.input) deepMerge(storeState.shop, vars.input);
-    pushSubscriptionEvent(storeState.userId, "shopUpdated", storeState.shop);
-    return { data: { updateShop: storeState.shop } };
+    const shop = findShop(storeState, vars.id);
+    if (shop && vars.input) {
+      const normalizedInput = structuredClone(vars.input);
+      const stages = normalizedInput?.services?.customerService?.unpaidOrderReachoutStages;
+      if (Array.isArray(stages)) {
+        normalizedInput.services.customerService.unpaidOrderReachoutStages = stages.map(
+          (stage, idx) => ({
+            __typename: "UnpaidOrderReachoutStage",
+            id: stage.id || `dev_stage_${idx + 1}`,
+            enabled: stage.enabled ?? true,
+            delayMinutes: stage.delayMinutes ?? 30,
+            messageTemplate: stage.messageTemplate ?? "",
+          }),
+        );
+      }
+      deepMerge(shop, normalizedInput);
+      pushSubscriptionEvent(storeState.userId, "shopUpdated", shop);
+    }
+    return { data: { updateShop: shop } };
   }
   if (op === "AssignShopServiceToBackend" || /\bassignShopServiceToBackend\b/.test(q)) {
+    const shop = findShop(storeState, vars.shopId);
     const service = vars.service;
-    if (service === "CUSTOMER_SERVICE" && storeState.shop?.services?.customerService) {
-      storeState.shop.services.customerService.executor = "BACKEND";
+    if (shop) {
+      if (service === "CUSTOMER_SERVICE" && shop.services?.customerService) {
+        shop.services.customerService.executor = "BACKEND";
+      }
+      if (service === "AFFILIATE" && shop.services?.affiliateService) {
+        shop.services.affiliateService.executor = "BACKEND";
+      }
+      pushSubscriptionEvent(storeState.userId, "shopUpdated", shop);
     }
-    if (service === "AFFILIATE" && storeState.shop?.services?.affiliateService) {
-      storeState.shop.services.affiliateService.executor = "BACKEND";
-    }
-    pushSubscriptionEvent(storeState.userId, "shopUpdated", storeState.shop);
-    return { data: { assignShopServiceToBackend: storeState.shop } };
+    return { data: { assignShopServiceToBackend: shop } };
   }
   if (op === "EcommerceUpdateShop" || /\becommercePatchShopSettings\b/.test(q)) {
-    if (typeof vars.alias === "string") storeState.shop.alias = vars.alias;
+    const shop = findShop(storeState, vars.shopId);
+    if (shop && typeof vars.alias === "string") shop.alias = vars.alias;
     return {
       data: {
         ecommerceUpdateShop: {
           __typename: "EcommercePatchShopSettingsResult",
-          shopId: storeState.shop.id,
+          shopId: shop?.id ?? TEST_SHOP_ID,
           message: "ok",
         },
       },
@@ -1495,13 +2939,15 @@ function maybeHandleMockGraphQL(req, parsed) {
       data: {
         searchProductsForUser: {
           __typename: "SearchProductsForUserResult",
-          products: matched.map((p) => ({
-            __typename: "SearchProductsForUserItem",
-            shopId: TEST_SHOP_ID,
-            productId: p.productId,
-            title: p.title,
-          })),
-          totalShops: 1,
+          products: storeState.shops.flatMap((s) =>
+            matched.map((p) => ({
+              __typename: "SearchProductsForUserItem",
+              shopId: s.id,
+              productId: p.productId,
+              title: p.title,
+            })),
+          ),
+          totalShops: storeState.shops.length,
           failedShopIds: [],
         },
       },
@@ -1523,6 +2969,7 @@ function maybeHandleMockGraphQL(req, parsed) {
     };
   }
   if (op === "CustomerServiceInbox" || /\becommerceGetCustomerServiceInbox\b/.test(q)) {
+    const targetShop = findShop(storeState, vars.shopId);
     return {
       data: {
         ecommerceGetCustomerServiceInbox: {
@@ -1531,13 +2978,13 @@ function maybeHandleMockGraphQL(req, parsed) {
           ordersWithoutConversation: [],
           items: SEED_THREADS.map((th, idx) => ({
             __typename: "CustomerServiceConversationInboxItem",
-            shopId: TEST_SHOP_ID,
-            platformShopId: storeState.shop.platformShopId,
+            shopId: targetShop.id,
+            platformShopId: targetShop.platformShopId,
             conversationId: th.conversationId,
             status: idx === 1 ? "ESCALATED" : "PENDING",
             isOpen: th.isOpen,
             platformConversationStatus: th.platformConversationStatus,
-            aiEnabled: storeState.shop.services.customerService.enabled,
+            aiEnabled: targetShop.services.customerService.enabled,
             buyerUserId: th.buyerUserId,
             buyerImUserId: `im_${th.buyerUserId}`,
             buyerNickname: th.buyerNickname,
@@ -1632,6 +3079,7 @@ function maybeHandleMockGraphQL(req, parsed) {
     return { data: { reviewAffiliateSampleApplication: row } };
   }
   if (op === "ReadAfterSaleRequests" || /\becommerceAfterSaleRequests\b/.test(q)) {
+    const targetShop = findShop(storeState, vars.input?.shopId || vars.input?.shopIds?.[0]);
     return {
       data: {
         page: {
@@ -1641,8 +3089,8 @@ function maybeHandleMockGraphQL(req, parsed) {
               __typename: "EcomAfterSaleRequest",
               kind: "RETURN",
               requestId: "dev_ret_001",
-              shopId: TEST_SHOP_ID,
-              shopName: storeState.shop.shopName,
+              shopId: targetShop.id,
+              shopName: targetShop.shopName,
               orderId: "5769024882910002",
               status: "RETURN_OR_REFUND_REQUEST_PENDING",
               requestType: "RETURN_AND_REFUND",
@@ -1670,6 +3118,7 @@ function maybeHandleMockGraphQL(req, parsed) {
     };
   }
   if (op === "ReadBadReviews" || /\becommerceBadReviews\b/.test(q)) {
+    const targetShop = findShop(storeState, vars.input?.shopId || vars.input?.shopIds?.[0]);
     return {
       data: {
         page: {
@@ -1678,8 +3127,8 @@ function maybeHandleMockGraphQL(req, parsed) {
             {
               __typename: "EcomBadReview",
               id: "dev_rev_001",
-              shopId: TEST_SHOP_ID,
-              shopName: storeState.shop.shopName,
+              shopId: targetShop.id,
+              shopName: targetShop.shopName,
               platformReviewId: "rev_9001",
               orderId: "5769024882910004",
               hasBuyer: true,
@@ -2120,6 +3569,248 @@ function maybeHandleMockGraphQL(req, parsed) {
     };
   }
 
+  // Backend AI Chat (AgentChat*)
+  if (op === "AgentChatSessions" || /\bagentChatSessions\b/.test(q)) {
+    const archived = Boolean(vars.archived);
+    const sessions = storeState.agentChat.sessions
+      .filter((s) => (archived ? s.archivedAt != null : s.archivedAt == null))
+      .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.lastMessageAt.localeCompare(a.lastMessageAt));
+    return {
+      data: {
+        agentChatSessions: {
+          __typename: "AgentChatSessionPage",
+          sessions,
+          nextCursor: null,
+        },
+      },
+    };
+  }
+  if (op === "CreateAgentChatSession" || /\bcreateAgentChatSession\b/.test(q)) {
+    const nowIso = new Date().toISOString();
+    const id = `dev_chat_${++storeState.agentChat.seq}`;
+    const session = {
+      __typename: "AgentChatSessionInfo",
+      id,
+      title: "新对话",
+      pinned: false,
+      archivedAt: null,
+      channel: null,
+      lastMessageAt: nowIso,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    storeState.agentChat.sessions.unshift(session);
+    storeState.agentChat.messagesBySession.set(id, []);
+    return { data: { createAgentChatSession: session } };
+  }
+  if (op === "AgentChatHistory" || /\bagentChatHistory\b/.test(q)) {
+    const sessionId = String(vars.sessionId || "");
+    const allMessages = storeState.agentChat.messagesBySession.get(sessionId) ?? [];
+    const limit = typeof vars.limit === "number" && vars.limit > 0 ? vars.limit : 20;
+    const sliced = allMessages.slice(-limit);
+    return {
+      data: {
+        agentChatHistory: {
+          __typename: "AgentChatHistory",
+          messages: sliced,
+          hasMore: allMessages.length > sliced.length,
+          nextBefore: null,
+          activeRun: null,
+        },
+      },
+    };
+  }
+  if (op === "SendAgentChatMessage" || /\bsendAgentChatMessage\b/.test(q)) {
+    const sessionId = String(vars.sessionId || "");
+    let session = storeState.agentChat.sessions.find((s) => s.id === sessionId);
+    const nowIso = new Date().toISOString();
+    if (!session) {
+      session = {
+        __typename: "AgentChatSessionInfo",
+        id: sessionId || `dev_chat_${++storeState.agentChat.seq}`,
+        title: "新对话",
+        pinned: false,
+        archivedAt: null,
+        channel: null,
+        lastMessageAt: nowIso,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      storeState.agentChat.sessions.unshift(session);
+      storeState.agentChat.messagesBySession.set(session.id, []);
+    }
+    const text = String(vars.text || "").trim();
+    if (session.title === "新对话" || session.title === "New chat") {
+      session.title = text.slice(0, 28) || "新对话";
+    }
+    session.lastMessageAt = nowIso;
+    session.updatedAt = nowIso;
+
+    const seqNum = ++storeState.agentChat.seq;
+    const runId = `dev_run_${seqNum}`;
+    const shopNames = storeState.shops.map((s) => s.alias || s.shopName).filter(Boolean);
+    const primaryShop = shopNames[0] || "测试店铺";
+    const pendingSamples = storeState.samples.filter((s) => s.status === "PENDING_REVIEW").length;
+    const campaignCount = storeState.campaigns.length;
+    const replyText = /规则|例外|怎么用|配置|how to|rules/i.test(text)
+      ? [
+          `TK匠 采用 **「全账号默认 + 单店例外」** 的规则结构，方便你先统一管好所有店铺，再微调个别店铺：`,
+          ``,
+          `- **客服规则（左侧「客服 → 客服规则」）**：顶部设置全账号通用口径、商品类目、自动回复/售后红线和转人工通知；只有某家店做法不同时，再点「添加例外」。`,
+          `- **达人规则（左侧「达人 → 达人规则」）**：统一控制 AI 达人开关、寄样预测销量门槛、回复话术和每日建联上限，同样支持单店例外。`,
+          `- **商品知识库（左侧「客服 → 商品知识库」）**：补充 SKU 使用说明、QA 和爆款案例，客服回复和达人建联都会直接引用。`,
+          ``,
+          `如果有哪一项不知道怎么填，随时把你的业务情况告诉我，我可以给你配置建议。`,
+        ].join("\n")
+      : /广告|GMV\s*Max|投流|ROI|ads/i.test(text)
+        ? [
+            `已为你拉取 **${primaryShop}** 近 7 天 GMV Max 广告分析（沙盒演示数据）：`,
+            ``,
+            `| 广告计划 | 近 7 天花费 | 带来 GMV | ROI | 建议动作 |`,
+            `| --- | --- | --- | --- | --- |`,
+            `| Vitamin C Serum · GMV Max | $420 | $1,890 | 4.50 | 表现稳定，可小步扩预算 15%-20% |`,
+            `| Hydrating Mist · GMV Max | $260 | $884 | 3.40 | 维持观察，补充达人短视频素材 |`,
+            `| Travel Kit · GMV Max | $145 | $232 | 1.60 | ROI 偏低，建议先检查主图与差评原因 |`,
+            ``,
+            `**投放复盘结论：**`,
+            `1. 整体广告 ROI 为 **3.64**，72% 转化来自前两款主打品。`,
+            `2. 建议优先给 Vitamin C Serum 搭配更多达人定邀视频素材，进一步拉高自然流量协同。`,
+          ].join("\n")
+        : /待办|未读|审样|售后|queue|pending|cs/i.test(text)
+          ? [
+              `已为你盘点 **${primaryShop}** 当前经营实况（沙盒演示数据）：`,
+              ``,
+              `- **待审核达人申样**：${pendingSamples} 条待处理（建议优先审核近 30 天 GMV 较高、履约率稳定的达人）。`,
+              `- **达人建联计划**：当前共有 ${campaignCount} 个计划，可在「达人定邀计划」查看触达与回复进度。`,
+              `- **客服与售后**：建议顺手检查「客服会话」中需要人工确认的咨询，以及「售后审核」中临近时限的退货单。`,
+            ].join("\n")
+          : [
+              `已为你拉取 **${primaryShop}** 近 7 天核心经营概览（沙盒演示数据）：`,
+              ``,
+              `| 指标 | 近 7 天表现 | 说明 |`,
+              `| --- | --- | --- |`,
+              `| 店铺订单量 | 142 单 | 较前 7 天 +12.7% |`,
+              `| 达人带货成交占比 | 38% | 当前在跑定邀计划 ${campaignCount} 个 |`,
+              `| 待审达人申样 | ${pendingSamples} 条 | 建议进入达人工作台集中处理 |`,
+              `| 售后退款率 | 2.1% | 处于健康区间 |`,
+              ``,
+              `**今日建议优先处理 Top 3：**`,
+              `1. 审核 ${pendingSamples} 条待处理达人申样，优先给履约率 ≥ 85% 的达人寄样。`,
+              `2. 在「客服规则 / 达人规则」核对全账号默认口径与单店例外设置。`,
+              `3. 如果还想看 GMV Max 广告分析、具体 SKU 转化或问软件怎么配置，直接告诉我即可。`,
+            ].join("\n");
+
+    const list = storeState.agentChat.messagesBySession.get(session.id) ?? [];
+    list.push(
+      {
+        __typename: "AgentChatMessage",
+        id: `dev_msg_u_${seqNum}`,
+        runId,
+        role: "USER",
+        text,
+        toolName: null,
+        files: [],
+        status: "COMPLETED",
+        errorClass: null,
+        createdAt: nowIso,
+      },
+      {
+        __typename: "AgentChatMessage",
+        id: `dev_msg_a_${seqNum}`,
+        runId,
+        role: "ASSISTANT",
+        text: replyText,
+        toolName: null,
+        files: [],
+        status: "COMPLETED",
+        errorClass: null,
+        createdAt: nowIso,
+      },
+    );
+    storeState.agentChat.messagesBySession.set(session.id, list);
+    storeState.agentChat.eventsByRun.set(runId, [
+      {
+        __typename: "AgentChatEvent",
+        sessionId: session.id,
+        runId,
+        sequence: 1,
+        type: "TEXT_DELTA",
+        text: replyText,
+        toolName: null,
+        toolCallId: null,
+        success: null,
+        files: [],
+        outcome: null,
+        errorClass: null,
+      },
+      {
+        __typename: "AgentChatEvent",
+        sessionId: session.id,
+        runId,
+        sequence: 2,
+        type: "FINAL",
+        text: replyText,
+        toolName: null,
+        toolCallId: null,
+        success: null,
+        files: [],
+        outcome: "COMPLETED",
+        errorClass: null,
+      },
+    ]);
+
+    return {
+      data: {
+        sendAgentChatMessage: {
+          __typename: "AgentChatSendResult",
+          runId,
+          replayed: false,
+          session,
+        },
+      },
+    };
+  }
+  if (op === "AgentChatRunEvents" || /\bagentChatRunEvents\b/.test(q)) {
+    const runId = String(vars.runId || "");
+    const afterSequence = typeof vars.afterSequence === "number" ? vars.afterSequence : 0;
+    const events = (storeState.agentChat.eventsByRun.get(runId) ?? []).filter(
+      (ev) => ev.sequence > afterSequence,
+    );
+    return { data: { agentChatRunEvents: events } };
+  }
+  if (op === "AbortAgentChatRun" || /\babortAgentChatRun\b/.test(q)) {
+    return { data: { abortAgentChatRun: "ALREADY_FINISHED" } };
+  }
+  if (op === "RenameAgentChatSession" || /\brenameAgentChatSession\b/.test(q)) {
+    const s = storeState.agentChat.sessions.find((item) => item.id === vars.sessionId);
+    if (s) {
+      s.title = String(vars.title || s.title);
+      s.updatedAt = new Date().toISOString();
+    }
+    return { data: { renameAgentChatSession: s ?? null } };
+  }
+  if (op === "SetAgentChatSessionPinned" || /\bsetAgentChatSessionPinned\b/.test(q)) {
+    const s = storeState.agentChat.sessions.find((item) => item.id === vars.sessionId);
+    if (s) {
+      s.pinned = Boolean(vars.pinned);
+      s.updatedAt = new Date().toISOString();
+    }
+    return { data: { setAgentChatSessionPinned: s ?? null } };
+  }
+  if (op === "ArchiveAgentChatSession" || /\barchiveAgentChatSession\b/.test(q)) {
+    const s = storeState.agentChat.sessions.find((item) => item.id === vars.sessionId);
+    if (s) {
+      s.archivedAt = vars.archived ? new Date().toISOString() : null;
+      s.updatedAt = new Date().toISOString();
+    }
+    return { data: { archiveAgentChatSession: s ?? null } };
+  }
+  if (op === "DeleteAgentChatSession" || /\bdeleteAgentChatSession\b/.test(q)) {
+    storeState.agentChat.sessions = storeState.agentChat.sessions.filter((item) => item.id !== vars.sessionId);
+    storeState.agentChat.messagesBySession.delete(String(vars.sessionId || ""));
+    return { data: { deleteAgentChatSession: true } };
+  }
+
   return activeAccount ? fallbackMockForActiveAccount(op, q) : null;
 }
 
@@ -2353,12 +4044,12 @@ async function handleGraphQLRequest(req, res, search) {
     if (authHandled) {
       return sendJson(res, authHandled.body, authHandled.headers);
     }
-    const mocked = maybeHandleMockGraphQL(req, parsed);
+    const mocked = await maybeHandleMockGraphQL(req, parsed);
     if (mocked) {
       return sendJson(res, mocked);
     }
   } else if (Array.isArray(parsed) && parsed.length > 0) {
-    const allMocked = parsed.map((item) => maybeHandleMockGraphQL(req, item));
+    const allMocked = await Promise.all(parsed.map((item) => maybeHandleMockGraphQL(req, item)));
     if (allMocked.every(Boolean)) {
       return sendJson(res, allMocked);
     }
@@ -2464,6 +4155,7 @@ graphqlWss.on("connection", (clientWs, req) => {
           const q = String(msg.payload?.query || "");
           if (/\boauthComplete\b/.test(q)) clientEntry.subscriptions.set("oauthComplete", msg.id);
           if (/\bshopUpdated\b/.test(q)) clientEntry.subscriptions.set("shopUpdated", msg.id);
+          if (/\bagentChatEvents\b/.test(q)) clientEntry.subscriptions.set("agentChatEvents", msg.id);
         } else if (msg.type === "complete" && typeof msg.id === "string") {
           for (const [k, v] of clientEntry.subscriptions.entries()) {
             if (v === msg.id) clientEntry.subscriptions.delete(k);
@@ -2600,7 +4292,11 @@ const panel = start(
   ["--mode", "web"],
   {
     cwd: resolve(RIVONCLAW_ROOT, "apps/panel"),
-    env: { PANEL_WEB_DEV_PORT: String(PANEL_PORT), VITE_AGENT_CHAT: "1" },
+    env: {
+      PANEL_WEB_DEV_PORT: String(PANEL_PORT),
+      VITE_AGENT_CHAT: "1",
+      VITE_AGENT_CHANNELS: "1",
+    },
   },
 );
 const web = start("web", "npm", ["run", "dev"], {
@@ -2616,6 +4312,66 @@ await Promise.all([
 const handleRequest = (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
   if (handleDevRoute(req, res, url)) return;
+
+  const activeLocal = getActiveLocalAccount(req);
+  if (activeLocal && url.pathname === "/api/channels/status") {
+    const channelAccounts = {};
+    for (const acc of activeLocal.backendChannels.accounts) {
+      const key = acc.platform.toLowerCase();
+      if (!channelAccounts[key]) channelAccounts[key] = [];
+      const peers = (activeLocal.backendChannels.peersByAccountId.get(acc.id) ?? []).filter(
+        (p) => p.status === "APPROVED",
+      );
+      const labels = {};
+      const owners = {};
+      for (const p of peers) {
+        labels[p.peerId] = p.displayName || p.peerId;
+        owners[p.peerId] = p.source === "OWNER_SCAN";
+      }
+      channelAccounts[key].push({
+        accountId: acc.id,
+        name: acc.displayName || acc.platformAccountId,
+        configured: true,
+        enabled: true,
+        running: true,
+        linked: true,
+        connected: true,
+        recipients: { allowlist: peers.map((p) => p.peerId), labels, owners, pairingRequests: [] },
+      });
+    }
+    sendJson(res, {
+      snapshot: {
+        ts: Date.now(),
+        channelOrder: ["wechat", "feishu"],
+        channelLabels: { wechat: "WeChat", feishu: "Feishu" },
+        channelAccounts,
+      },
+    });
+    return;
+  }
+  if (activeLocal && url.pathname.startsWith("/api/pairing/allowlist/")) {
+    const channelId = decodeURIComponent(url.pathname.slice("/api/pairing/allowlist/".length).split("/")[0] || "");
+    const accountId = url.searchParams.get("accountId") || "";
+    const acc =
+      activeLocal.backendChannels.accounts.find(
+        (a) =>
+          (accountId && a.id === accountId) ||
+          (!accountId && a.platform.toLowerCase() === channelId.toLowerCase()),
+      ) ?? null;
+    const peers = acc
+      ? (activeLocal.backendChannels.peersByAccountId.get(acc.id) ?? []).filter(
+          (p) => p.status === "APPROVED",
+        )
+      : [];
+    const labels = {};
+    const owners = {};
+    for (const p of peers) {
+      labels[p.peerId] = p.displayName || p.peerId;
+      owners[p.peerId] = p.source === "OWNER_SCAN";
+    }
+    sendJson(res, { allowlist: peers.map((p) => p.peerId), labels, owners });
+    return;
+  }
 
   const wantsHtml = (req.headers.accept ?? "").includes("text/html");
   const decision = route(url.pathname, { wantsHtml });

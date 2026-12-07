@@ -24,6 +24,8 @@ import {
   TkKeyValueList,
   TkLoadingState,
   TkMetric,
+  TkNumberTicker,
+  TkSkeleton,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
@@ -115,7 +117,10 @@ function SpsChartTooltip({
       <strong>{formatChartDate(String(label ?? ""), i18n.language)}</strong>
       {payload.map((entry) => (
         <div key={String(entry.dataKey ?? entry.name)}>
-          <TkPrivate sensitive={sensitiveByShopId?.get(String(entry.dataKey)) ?? true}>
+          <TkPrivate
+            className="tk-v1-table-truncate"
+            sensitive={sensitiveByShopId?.get(String(entry.dataKey)) ?? true}
+          >
             {entry.name}
           </TkPrivate>
           <b>{formatSpsValue(Number(entry.value), unit, i18n.language)}</b>
@@ -320,6 +325,9 @@ function MarketSection({ market }: { market: GQL.SpsAnalyticsMarketView }) {
     market.shops.map((shop) => [shop.shopId, spsShopLabel(shop).sensitive]),
   );
 
+  const chartTitle = market.apiSupported
+    ? t("shopAnalytics.chart.latestObservations", { days: 90 })
+    : t("shopAnalytics.chart.unsupportedTitle");
   const chartNotes = [
     market.apiSupported ? t("shopAnalytics.chart.autoScale") : null,
     trendShopCount > SPS_CHART_SERIES_LIMIT
@@ -351,12 +359,9 @@ function MarketSection({ market }: { market: GQL.SpsAnalyticsMarketView }) {
       <div className="sps-market-body">
         <TkPanel as="section" padding="none">
           <TkPanelHeader
+            headingLevel={3}
             eyebrow={t("shopAnalytics.chart.trendByShop")}
-            title={
-              market.apiSupported
-                ? t("shopAnalytics.chart.latestObservations", { days: 90 })
-                : t("shopAnalytics.chart.unsupportedTitle")
-            }
+            title={chartTitle}
             description={
               chartNotes.length > 0
                 ? chartNotes.map((note) => (
@@ -366,24 +371,27 @@ function MarketSection({ market }: { market: GQL.SpsAnalyticsMarketView }) {
                   ))
                 : undefined
             }
-            actions={
-              chart.series.length > 0 ? (
-                <TkCluster aria-label={t("shopAnalytics.chart.seriesAria")}>
-                  {chart.series.map((series, index) => (
-                    <span key={series.shopId} className="sps-series-key">
-                      <TkChartSwatch color={tkChartSeriesColor(index)} />
-                      <TkPrivate sensitive={sensitiveByShopId.get(series.shopId) ?? true}>
-                        {series.shopName}
-                      </TkPrivate>
-                    </span>
-                  ))}
-                </TkCluster>
-              ) : undefined
-            }
           />
           <TkPanelBody>
             {chart.rows.length > 0 ? (
-              <div className="sps-chart">
+              <>
+                {chart.series.length > 0 ? (
+                  <TkCluster className="sps-chart-legend" aria-label={t("shopAnalytics.chart.seriesAria")}>
+                    {chart.series.map((series, index) => (
+                      <span key={series.shopId} className="sps-series-key">
+                        <TkChartSwatch color={tkChartSeriesColor(index)} />
+                        <TkPrivate
+                          className="tk-v1-table-truncate"
+                          sensitive={sensitiveByShopId.get(series.shopId) ?? true}
+                          title={series.shopName}
+                        >
+                          {series.shopName}
+                        </TkPrivate>
+                      </span>
+                    ))}
+                  </TkCluster>
+                ) : null}
+                <div className="sps-chart">
                 <ResponsiveContainer width="100%" height={320}>
                   <LineChart data={chart.rows}>
                     <CartesianGrid
@@ -424,7 +432,8 @@ function MarketSection({ market }: { market: GQL.SpsAnalyticsMarketView }) {
                     ))}
                   </LineChart>
                 </ResponsiveContainer>
-              </div>
+                </div>
+              </>
             ) : (
               <TkEmptyState
                 title={
@@ -636,30 +645,48 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
         }}
       />
 
-      <TkStatGrid data-tutorial-id="analytics-summary">
-        <TkMetric
-          label={t("shopAnalytics.summary.markets")}
-          value={String(report?.markets.length ?? "—")}
-          note={t("shopAnalytics.summary.marketsHint")}
-        />
-        <TkMetric
-          label={t("shopAnalytics.summary.liveShops")}
-          value={report ? String(availableShops.length) : "—"}
-          note={t("shopAnalytics.summary.liveShopsHint")}
-        />
-        <TkMetric
-          label={t("shopAnalytics.summary.averageSps")}
-          value={formatSpsValue(averageScore, undefined, i18n.language)}
-          note={t("shopAnalytics.summary.averageSpsHint")}
-        />
-        <TkMetric
-          label={t("shopAnalytics.summary.lastObserved")}
-          value={formatTimestamp(latestObservation, i18n.language)}
-          note={t("shopAnalytics.summary.trendWindow", {
-            days: report?.trendDurationDays ?? 90,
-          })}
-        />
-      </TkStatGrid>
+      {!scopeLoadError && !noEligibleShops && !selectionRequired && loading && !report ? (
+        // First load: the summary's own shape, so the numbers land without moving anything.
+        <TkStatGrid data-tutorial-id="analytics-summary">
+          {[0, 1, 2, 3].map((index) => (
+            <TkSkeleton key={index} variant="metric" />
+          ))}
+        </TkStatGrid>
+      ) : !scopeLoadError && !noEligibleShops && !selectionRequired && (
+        <TkStatGrid data-tutorial-id="analytics-summary">
+          <TkMetric
+            label={t("shopAnalytics.summary.markets")}
+            value={report ? <TkNumberTicker value={report.markets.length} /> : "—"}
+            note={t("shopAnalytics.summary.marketsHint")}
+          />
+          <TkMetric
+            label={t("shopAnalytics.summary.liveShops")}
+            value={report ? <TkNumberTicker value={availableShops.length} /> : "—"}
+            note={t("shopAnalytics.summary.liveShopsHint")}
+          />
+          <TkMetric
+            label={t("shopAnalytics.summary.averageSps")}
+            value={
+              averageScore === null ? (
+                formatSpsValue(averageScore, undefined, i18n.language)
+              ) : (
+                <TkNumberTicker
+                  value={averageScore}
+                  format={(value) => formatSpsValue(value, undefined, i18n.language)}
+                />
+              )
+            }
+            note={t("shopAnalytics.summary.averageSpsHint")}
+          />
+          <TkMetric
+            label={t("shopAnalytics.summary.lastObserved")}
+            value={formatTimestamp(latestObservation, i18n.language)}
+            note={t("shopAnalytics.summary.trendWindow", {
+              days: report?.trendDurationDays ?? 90,
+            })}
+          />
+        </TkStatGrid>
+      )}
 
       <TkAlert
         tone="info"
@@ -669,11 +696,7 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
         {t("shopAnalytics.timeline.body")}
       </TkAlert>
 
-      {loading && (
-        <TkPanel>
-          <TkLoadingState size="inline" label={t("shopAnalytics.states.loading")} />
-        </TkPanel>
-      )}
+      {loading && <TkSkeleton variant="card" label={t("shopAnalytics.states.loading")} />}
 
       {scopeLoadError && (
         <TkAlert

@@ -3341,7 +3341,7 @@ export default {
       copySuccess: "Link copiato negli appunti!",
       waitingAuth: "In attesa di autorizzazione...",
       tooltip:
-        "Copia questo collegamento e aprilo nel browser in cui gestisci il tuo account venditore del negozio TikTok.",
+        "Per evitare rischi di associazione dell'ambiente tra negozi, copia questo link e aprilo nel browser dedicato che usi per il tuo account venditore TikTok Shop (come Ziniao o Zhanfu).",
       noMatch: "Nessuna app della piattaforma disponibile per questa combinazione.",
       multipleMatch: "Trovate più app per piattaforme: contatta l'assistenza.",
     },

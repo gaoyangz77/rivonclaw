@@ -34,7 +34,7 @@ function localeTrigger(label = "AI language") {
 
 function pickLocale(optionLabel: string) {
   fireEvent.click(localeTrigger());
-  fireEvent.click(screen.getByRole("button", { name: optionLabel }));
+  fireEvent.click(screen.getByRole("option", { name: optionLabel }));
 }
 
 beforeEach(async () => {

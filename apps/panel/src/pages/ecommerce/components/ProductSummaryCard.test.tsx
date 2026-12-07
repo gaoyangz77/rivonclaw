@@ -1,7 +1,5 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MockedProvider } from "@apollo/client/testing/react";
 import type { GQL } from "@rivonclaw/core";
 import i18n from "../../../i18n/index.js";
@@ -135,5 +133,15 @@ describe("applied SKU on the product summary card", () => {
 
     const row = container.querySelector(".affiliate-product-applied-sku");
     expect(row?.closest(".affiliate-product-body")).toBeTruthy();
+  });
+
+  it("keeps the card container non-interactive while exposing a dedicated detail trigger", () => {
+    const { container } = renderCard({});
+    const card = container.querySelector("article.affiliate-product-summary");
+    expect(card?.getAttribute("role")).toBeNull();
+    expect(card?.querySelector("[role='button']")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Open product details" }));
+    expect(screen.getByRole("dialog", { name: "Product details" })).toBeTruthy();
   });
 });

@@ -61,6 +61,7 @@
 
 /* Job name */
 .crons-job-name {
+  max-width: 240px;
   font-weight: 600;
   font-size: var(--tk-v1-type-body);
   line-height: var(--tk-v1-line-body);
@@ -235,7 +236,7 @@
 }
 
 .crons-schedule-type-btn:hover:not(.crons-schedule-type-btn-active) {
-  color: var(--tk-v1-accent);
+  color: var(--tk-v1-accent-text);
   border-color: var(--tk-v1-accent);
   z-index: 1;
 }
@@ -243,7 +244,7 @@
 .crons-schedule-type-btn-active {
   background: var(--tk-v1-accent);
   border-color: var(--tk-v1-accent);
-  color: #fff;
+  color: var(--tk-v1-on-accent);
   z-index: 2;
 }
 
@@ -270,13 +271,13 @@
 
 .crons-preset-chip:hover {
   border-color: var(--tk-v1-accent);
-  color: var(--tk-v1-accent);
+  color: var(--tk-v1-accent-text);
 }
 
 .crons-preset-chip-active {
   background: var(--tk-v1-accent);
   border-color: var(--tk-v1-accent);
-  color: #fff;
+  color: var(--tk-v1-on-accent);
   font-weight: 500;
 }
 
@@ -378,7 +379,7 @@
 
 .crons-mode-btn-active {
   background: var(--tk-v1-accent);
-  color: #fff;
+  color: var(--tk-v1-on-accent);
 }
 
 /* Legacy class kept for e2e test compatibility */
@@ -494,7 +495,7 @@
 [data-theme="dark"] .crons-schedule-type-btn-active {
   background: var(--tk-v1-accent);
   border-color: var(--tk-v1-accent);
-  color: #fff;
+  color: var(--tk-v1-on-accent);
 }
 
 [data-theme="dark"] .crons-preset-chip {
@@ -511,7 +512,7 @@
 [data-theme="dark"] .crons-preset-chip-active {
   background: var(--tk-v1-accent);
   border-color: var(--tk-v1-accent);
-  color: #fff;
+  color: var(--tk-v1-on-accent);
 }
 
 [data-theme="dark"] .crons-expr-bar {
@@ -537,7 +538,7 @@
 
 [data-theme="dark"] .crons-mode-btn-active {
   background: var(--tk-v1-accent);
-  color: #fff;
+  color: var(--tk-v1-on-accent);
 }
 
 [data-theme="dark"] .crons-advanced-content {

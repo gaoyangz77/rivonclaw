@@ -11,8 +11,6 @@ import {
   TkText,
   type TkKeyValueItem,
 } from "../../../../components/design-system/index.js";
-import { ModuleIcon } from "../../../../components/icons.js";
-import { RemoteMediaImage } from "../../../../components/images/RemoteMediaImage.js";
 import { shopDisplayLabel } from "../../../../lib/shop-display.js";
 import { useEntityStore } from "../../../../store/EntityStoreProvider.js";
 import type { AfterSaleRequestNode } from "../../../../store/models/EcommerceAfterSaleModel.js";
@@ -34,6 +32,7 @@ import { AfterSaleDeadline } from "./AfterSaleDeadline.js";
 import { AfterSaleDecisionPanel } from "./AfterSaleDecisionPanel.js";
 import { AfterSaleHistory } from "./AfterSaleHistory.js";
 import { AfterSaleOrderSection } from "./AfterSaleOrderSection.js";
+import { AfterSaleThumb } from "./AfterSaleThumb.js";
 
 const PREFIX = "ecommerce.afterSale";
 
@@ -63,12 +62,12 @@ const AfterSaleDetailHeader = observer(function AfterSaleDetailHeader({
             <TkBadge tone="accent">{t(`${PREFIX}.awaitingPlatform`)}</TkBadge>
           ) : null}
           <span>
-            {t(`${PREFIX}.detail.fields.requestId`)}
+            {t(`${PREFIX}.detail.fields.requestId`)}{" "}
             <AfterSaleCopyValue value={request.requestId} label={t(`${PREFIX}.copyRequestId`)} />
           </span>
           {request.orderId ? (
             <span>
-              {t(`${PREFIX}.detail.fields.order`)}
+              {t(`${PREFIX}.detail.fields.order`)}{" "}
               <AfterSaleCopyValue value={request.orderId} label={t(`${PREFIX}.copyOrderId`)} />
             </span>
           ) : null}
@@ -93,18 +92,11 @@ const AfterSaleDetailLines = observer(function AfterSaleDetailLines({
           const name = line.productName ?? line.skuName ?? null;
           return (
             <li key={line.lineItemId}>
-              <span className="after-sale-thumb" aria-hidden="true">
-                {line.productImageUrl ? (
-                  <RemoteMediaImage
-                    alt=""
-                    loading="lazy"
-                    sensitive
-                    sourceUrl={line.productImageUrl}
-                  />
-                ) : (
-                  <ModuleIcon size={18} />
-                )}
-              </span>
+              <AfterSaleThumb
+                className="after-sale-thumb"
+                iconSize={18}
+                sourceUrl={line.productImageUrl}
+              />
               <span className="after-sale-line-copy">
                 <TkPrivate as="strong" sensitive={name !== null} title={name ?? undefined}>
                   {name ?? "-"}
@@ -121,7 +113,7 @@ const AfterSaleDetailLines = observer(function AfterSaleDetailLines({
                   </small>
                 ) : null}
               </span>
-              <span className="after-sale-amount">
+              <span className="after-sale-order-item-price">
                 {formatOrderMoney(
                   line.refundTotal,
                   line.currency ?? request.currency,

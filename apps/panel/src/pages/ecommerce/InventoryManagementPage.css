@@ -2,6 +2,36 @@
 
 /* Inventory Management */
 
+.inventory-wms-table,
+.inventory-goods-table {
+  width: max-content;
+  min-width: 100%;
+}
+
+.inventory-wms-col-label {
+  min-width: 190px;
+}
+
+.inventory-wms-col-endpoint {
+  min-width: 220px;
+}
+
+.inventory-goods-col-good {
+  min-width: 260px;
+}
+
+.inventory-goods-col-barcode {
+  min-width: 180px;
+}
+
+.inventory-goods-col-measurements {
+  min-width: 150px;
+}
+
+.inventory-goods-col-flags {
+  min-width: 140px;
+}
+
 .inventory-row-title {
   display: flex;
   align-items: center;
@@ -22,10 +52,18 @@
 .wms-warehouse-list-header,
 .wms-warehouse-row {
   display: grid;
-  grid-template-columns: minmax(160px, max-content) max-content max-content max-content;
+  grid-template-columns: minmax(140px, 2fr) minmax(100px, 1fr) minmax(90px, 1fr) minmax(60px, auto);
   align-items: center;
-  column-gap: var(--tk-v1-space-6);
-  padding: var(--tk-v1-space-3) var(--tk-v1-space-5);
+  column-gap: var(--tk-v1-space-4);
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
+}
+
+.wms-warehouse-row > * {
+  min-width: 0;
+}
+
+.wms-warehouse-row > .tk-v1-table-record-name {
+  max-width: 100%;
 }
 
 .wms-warehouse-list-header {
@@ -120,10 +158,10 @@
 }
 
 /* Header and rows share one column grid (subgrid), so the status and the
-   system-warehouse columns line up however long a shop warehouse name is. */
+   system-warehouse columns line up without a long shop warehouse name crowding out the picker. */
 .inventory-mapping-grid {
   display: grid;
-  grid-template-columns: minmax(0, max-content) max-content minmax(240px, 1fr);
+  grid-template-columns: minmax(180px, 1.2fr) max-content minmax(220px, 1fr);
   column-gap: var(--tk-v1-space-4);
 }
 
@@ -305,7 +343,16 @@
   white-space: nowrap;
 }
 
-@media (max-width: 760px) {
+.inventory-dimensions-row {
+  flex-wrap: wrap;
+}
+
+.inventory-sync-list {
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+@media (max-width: 860px) {
   .inventory-mapping-grid {
     grid-template-columns: 1fr;
   }

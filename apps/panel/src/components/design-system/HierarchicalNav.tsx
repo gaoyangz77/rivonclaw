@@ -7,8 +7,12 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { LayoutGroup } from "motion/react";
+import * as m from "motion/react-m";
 import { CheckIcon, ChevronRightIcon } from "../icons.js";
+import { TkCollapsible } from "./Collapsible.js";
 import { TkCountPill, type TkCountPillTone } from "./CountPill.js";
+import { TK_SPRING_LIVELY } from "./motion.js";
 import { TkPopover } from "./Overlays.js";
 
 function cx(...values: Array<string | false | null | undefined>) {
@@ -24,6 +28,22 @@ export interface TkHierarchicalNavBadge {
   count: number;
   tone?: TkCountPillTone;
   label: string;
+}
+
+/**
+ * The current-page marker (README 6.3): a short accent bar at the row's leading edge. One per nav;
+ * `layoutId` slides it from the old row to the new one on the indicator spring, inside the nav's own
+ * `LayoutGroup` so it never flies to a twin in another list.
+ */
+function NavCurrentMarker({ groupId }: { groupId: string }) {
+  return (
+    <m.span
+      className="tk-v1-hierarchical-nav-marker"
+      layoutId={`tk-nav-marker-${groupId}`}
+      transition={TK_SPRING_LIVELY}
+      aria-hidden="true"
+    />
+  );
 }
 
 /** The name a screen reader gets for an entry: its text, then how many things wait behind it. */
@@ -42,6 +62,10 @@ export interface TkHierarchicalNavChild {
   group?: string;
   icon?: ReactNode;
   badge?: TkHierarchicalNavBadge;
+  nuxHint?: {
+    label: string;
+    tooltip?: string;
+  };
 }
 
 /** A noninteractive rule between two runs of flyout entries. */
@@ -431,242 +455,116 @@ export function TkHierarchicalNav({
       )}
       aria-label={label}
     >
-      <ul className="tk-v1-hierarchical-nav-list">
-        {items.map((item) => {
-          const hasChildren = Boolean(item.children?.length);
-          const links = item.children?.filter(isLink) ?? [];
-          // Many destinations read better in two columns; a flyout that also holds actions or
-          // choices is a single list, since their rows are wider and a choice opens in place.
-          const usesCompactGrid = links.length >= 6 && links.length === item.children?.length;
-          const isOpen = openItemId === item.id;
-          const isCurrent = value === item.id;
-          const currentChild = links.find((child) => child.id === value);
-          const isActivePath = isCurrent || currentChild !== undefined;
-          // A parent that holds the open page says where it is: "Group · Page".
-          const parentName = nameWithBadge(
-            currentChild ? `${item.label}${LOCATION_SEPARATOR}${currentChild.label}` : item.label,
-            item.badge,
-          );
-
-          const leafName = nameWithBadge(item.label, item.badge);
-          if (!hasChildren) {
-            const leafProps = {
-              className: cx("tk-v1-hierarchical-nav-trigger", isCurrent && "is-current"),
-              "aria-label": leafName,
-              "aria-current": isCurrent ? ("page" as const) : undefined,
-              "data-state": isCurrent ? ("active" as const) : ("inactive" as const),
-              "data-active": isCurrent ? "" : undefined,
-              title: collapsed ? leafName : undefined,
-            };
-            const leafContent = (
-              <>
-                <span className="tk-v1-hierarchical-nav-icon" aria-hidden="true">
-                  {item.icon}
-                </span>
-                <span className="tk-v1-hierarchical-nav-label" aria-hidden="true">
-                  {item.label}
-                </span>
-                {item.badge && (
-                  <TkCountPill
-                    count={item.badge.count}
-                    tone={item.badge.tone}
-                    className="tk-v1-hierarchical-nav-count"
-                  />
-                )}
-              </>
+      <LayoutGroup id={idPrefix}>
+        <ul className="tk-v1-hierarchical-nav-list">
+          {items.map((item) => {
+            const hasChildren = Boolean(item.children?.length);
+            const links = item.children?.filter(isLink) ?? [];
+            // Many destinations read better in two columns; a flyout that also holds actions or
+            // choices is a single list, since their rows are wider and a choice opens in place.
+            const usesCompactGrid = links.length >= 6 && links.length === item.children?.length;
+            const isOpen = openItemId === item.id;
+            const isCurrent = value === item.id;
+            const currentChild = links.find((child) => child.id === value);
+            const isActivePath = isCurrent || currentChild !== undefined;
+            // A parent that holds the open page says where it is: "Group · Page".
+            const parentName = nameWithBadge(
+              currentChild ? `${item.label}${LOCATION_SEPARATOR}${currentChild.label}` : item.label,
+              item.badge,
             );
-            return (
-              <li key={item.id} className="tk-v1-hierarchical-nav-item">
-                {item.href ? (
-                  <a
-                    {...leafProps}
-                    href={item.href}
-                    onClick={(event) => {
-                      if (!isPlainClick(event)) return;
-                      event.preventDefault();
-                      selectLeaf(item.id);
-                    }}
-                  >
-                    {leafContent}
-                  </a>
-                ) : (
-                  <button type="button" {...leafProps} onClick={() => selectLeaf(item.id)}>
-                    {leafContent}
-                  </button>
-                )}
-              </li>
-            );
-          }
 
-          if (disclosure === "inline" && !collapsed && holdsOnlyLinks(item)) {
-            const isExpanded = expandedItemIds.includes(item.id);
-            const listId = `${idPrefix}-inline-${item.id}`;
-            // Expanded, a group is only a heading: each destination carries its own count and the
-            // current one carries the highlight, so the row drops its location, count and fill.
-            const inlineName = isExpanded ? item.label : parentName;
-            return (
-              <li key={item.id} className="tk-v1-hierarchical-nav-item">
-                <button
-                  type="button"
-                  ref={(node) => {
-                    if (node) triggerRefs.current.set(item.id, node);
-                    else triggerRefs.current.delete(item.id);
-                  }}
-                  className={cx(
-                    "tk-v1-hierarchical-nav-trigger",
-                    isExpanded ? "is-expanded" : isActivePath && "is-active-path",
-                    isExpanded && isActivePath && "is-contains-current",
-                  )}
-                  data-active={isActivePath && !isExpanded ? "" : undefined}
-                  aria-label={inlineName}
-                  aria-expanded={isExpanded}
-                  aria-controls={listId}
-                  title={!isExpanded && (currentChild || item.badge) ? parentName : undefined}
-                  onClick={() => setInlineExpanded(item.id, !isExpanded)}
-                  onKeyDown={(event) => handleInlineTriggerKeyDown(event, item.id)}
-                >
+            const leafName = nameWithBadge(item.label, item.badge);
+            if (!hasChildren) {
+              const leafProps = {
+                className: cx("tk-v1-hierarchical-nav-trigger", isCurrent && "is-current"),
+                "aria-label": leafName,
+                "aria-current": isCurrent ? ("page" as const) : undefined,
+                "data-state": isCurrent ? ("active" as const) : ("inactive" as const),
+                "data-active": isCurrent ? "" : undefined,
+                title: collapsed ? leafName : undefined,
+              };
+              const leafContent = (
+                <>
+                  {isCurrent && <NavCurrentMarker groupId={idPrefix} />}
                   <span className="tk-v1-hierarchical-nav-icon" aria-hidden="true">
                     {item.icon}
                   </span>
                   <span className="tk-v1-hierarchical-nav-label" aria-hidden="true">
-                    <span className="tk-v1-hierarchical-nav-name">{item.label}</span>
-                    {currentChild && !isExpanded && (
-                      <span className="tk-v1-hierarchical-nav-location">
-                        {LOCATION_SEPARATOR}
-                        {currentChild.label}
-                      </span>
-                    )}
+                    {item.label}
                   </span>
-                  {item.badge && !isExpanded && (
+                  {item.badge && (
                     <TkCountPill
                       count={item.badge.count}
                       tone={item.badge.tone}
                       className="tk-v1-hierarchical-nav-count"
                     />
                   )}
-                  <span className="tk-v1-hierarchical-nav-chevron" aria-hidden="true">
-                    <ChevronRightIcon size={14} strokeWidth={1.75} />
-                  </span>
-                </button>
-                <ul
-                  id={listId}
-                  className="tk-v1-hierarchical-nav-children"
-                  hidden={!isExpanded}
-                  onKeyDown={(event) => handleInlineListKeyDown(event, item.id)}
-                >
-                  {links.map((child) => {
-                    const childIsCurrent = child.id === value;
-                    const childProps = {
-                      "data-tk-nav-child": true,
-                      className: cx(
-                        "tk-v1-hierarchical-nav-trigger",
-                        "tk-v1-hierarchical-nav-subitem",
-                        childIsCurrent && "is-current",
-                      ),
-                      "aria-current": childIsCurrent ? ("page" as const) : undefined,
-                      "data-state": childIsCurrent ? ("active" as const) : ("inactive" as const),
-                      "data-active": childIsCurrent ? "" : undefined,
-                      // The pill is hidden from assistive technology, so a counted entry says it.
-                      "aria-label":
-                        child.badge && child.badge.count > 0
-                          ? nameWithBadge(child.label, child.badge)
-                          : undefined,
-                    };
-                    const childContent = (
-                      <>
-                        <span className="tk-v1-hierarchical-nav-label">{child.label}</span>
-                        {child.badge && (
-                          <TkCountPill
-                            count={child.badge.count}
-                            tone={child.badge.tone}
-                            className="tk-v1-hierarchical-nav-subitem-count"
-                          />
-                        )}
-                      </>
-                    );
-                    return (
-                      <li key={child.id} className="tk-v1-hierarchical-nav-item">
-                        {child.href ? (
-                          <a
-                            {...childProps}
-                            href={child.href}
-                            onClick={(event) => {
-                              if (!isPlainClick(event)) return;
-                              event.preventDefault();
-                              onChange(child.id);
-                            }}
-                          >
-                            {childContent}
-                          </a>
-                        ) : (
-                          <button type="button" {...childProps} onClick={() => onChange(child.id)}>
-                            {childContent}
-                          </button>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </li>
-            );
-          }
+                </>
+              );
+              return (
+                <li key={item.id} className="tk-v1-hierarchical-nav-item">
+                  {item.href ? (
+                    <a
+                      {...leafProps}
+                      href={item.href}
+                      onClick={(event) => {
+                        if (!isPlainClick(event)) return;
+                        event.preventDefault();
+                        selectLeaf(item.id);
+                      }}
+                    >
+                      {leafContent}
+                    </a>
+                  ) : (
+                    <button type="button" {...leafProps} onClick={() => selectLeaf(item.id)}>
+                      {leafContent}
+                    </button>
+                  )}
+                </li>
+              );
+            }
 
-          return (
-            <li
-              key={item.id}
-              className="tk-v1-hierarchical-nav-item"
-              onPointerEnter={() => openTemporarily(item.id, hoverOpenDelay)}
-              onPointerLeave={() => scheduleClose(item.id)}
-            >
-              <TkPopover
-                label={item.flyoutLabel ?? item.label}
-                placement={flyoutAlign === "end" ? "right-end" : "right-start"}
-                open={isOpen}
-                onOpenChange={(nextOpen) => {
-                  if (nextOpen) setOpenItemId(item.id);
-                  else close(item.id);
-                }}
-                role="navigation"
-                className={cx("tk-v1-nav-flyout", usesCompactGrid && "tk-v1-nav-flyout-grid")}
-                contentRef={(node) => {
-                  if (node) flyoutRefs.current.set(item.id, node);
-                  else flyoutRefs.current.delete(item.id);
-                }}
-                trigger={(props) => (
+            if (disclosure === "inline" && !collapsed && holdsOnlyLinks(item)) {
+              const isExpanded = expandedItemIds.includes(item.id);
+              const listId = `${idPrefix}-inline-${item.id}`;
+              // Expanded, a group is only a heading: each destination carries its own count and the
+              // current one carries the highlight, so the row drops its location, count and fill.
+              const inlineName = isExpanded ? item.label : parentName;
+              return (
+                <li key={item.id} className="tk-v1-hierarchical-nav-item">
                   <button
-                    {...props}
+                    type="button"
                     ref={(node) => {
-                      props.ref(node);
                       if (node) triggerRefs.current.set(item.id, node);
                       else triggerRefs.current.delete(item.id);
                     }}
                     className={cx(
                       "tk-v1-hierarchical-nav-trigger",
-                      isActivePath && "is-active-path",
-                      isOpen && "is-open",
+                      isExpanded ? "is-expanded" : isActivePath && "is-active-path",
+                      isExpanded && isActivePath && "is-contains-current",
                     )}
-                    data-state={isOpen ? "open" : "closed"}
-                    data-active={isActivePath ? "" : undefined}
-                    aria-label={parentName}
-                    title={collapsed || currentChild || item.badge ? parentName : undefined}
-                    onClick={() => handleParentClick(item.id)}
-                    onFocus={() => handleParentFocus(item.id)}
-                    onBlur={() => scheduleClose(item.id)}
-                    onKeyDown={(event) => handleParentKeyDown(event, item.id)}
+                    data-active={isActivePath && !isExpanded ? "" : undefined}
+                    aria-label={inlineName}
+                    aria-expanded={isExpanded}
+                    aria-controls={listId}
+                    title={!isExpanded && (currentChild || item.badge) ? parentName : undefined}
+                    onClick={() => setInlineExpanded(item.id, !isExpanded)}
+                    onKeyDown={(event) => handleInlineTriggerKeyDown(event, item.id)}
                   >
+                    {isActivePath && !isExpanded && <NavCurrentMarker groupId={idPrefix} />}
                     <span className="tk-v1-hierarchical-nav-icon" aria-hidden="true">
                       {item.icon}
                     </span>
                     <span className="tk-v1-hierarchical-nav-label" aria-hidden="true">
                       <span className="tk-v1-hierarchical-nav-name">{item.label}</span>
-                      {currentChild && (
+                      {currentChild && !isExpanded && (
                         <span className="tk-v1-hierarchical-nav-location">
                           {LOCATION_SEPARATOR}
                           {currentChild.label}
                         </span>
                       )}
                     </span>
-                    {item.badge && (
+                    {item.badge && !isExpanded && (
                       <TkCountPill
                         count={item.badge.count}
                         tone={item.badge.tone}
@@ -677,98 +575,178 @@ export function TkHierarchicalNav({
                       <ChevronRightIcon size={14} strokeWidth={1.75} />
                     </span>
                   </button>
-                )}
-              >
-                <div
-                  onPointerEnter={clearCloseTimer}
-                  onPointerLeave={() => scheduleClose(item.id)}
-                  onFocusCapture={clearCloseTimer}
-                  onKeyDown={(event) => handleFlyoutKeyDown(event, item.id)}
-                >
-                  {(item.flyoutEyebrow || item.description) && (
-                    <header className="tk-v1-nav-flyout-header">
-                      {item.flyoutEyebrow && <span>{item.flyoutEyebrow}</span>}
-                      <strong>{item.label}</strong>
-                      {item.description && <p>{item.description}</p>}
-                    </header>
-                  )}
-                  <div className="tk-v1-nav-flyout-list">
-                    {item.children?.map((child, index) => {
-                      if (child.type === "separator") {
-                        return (
-                          <div key={child.id} className="tk-v1-nav-flyout-entry">
-                            <div role="separator" className="tk-v1-nav-flyout-separator" />
-                          </div>
-                        );
-                      }
-                      if (child.type === "action") {
-                        const content = (
+                  <TkCollapsible id={listId} open={isExpanded}>
+                    <ul
+                      className="tk-v1-hierarchical-nav-children"
+                      onKeyDown={(event) => handleInlineListKeyDown(event, item.id)}
+                    >
+                      {links.map((child) => {
+                        const childIsCurrent = child.id === value;
+                        const hasNuxHighlight = Boolean(child.nuxHint) && !childIsCurrent;
+                        const childProps = {
+                          "data-tk-nav-child": true,
+                          "data-nux-highlight": hasNuxHighlight ? ("true" as const) : undefined,
+                          title: hasNuxHighlight
+                            ? (child.nuxHint?.tooltip ?? child.nuxHint?.label)
+                            : undefined,
+                          className: cx(
+                            "tk-v1-hierarchical-nav-trigger",
+                            "tk-v1-hierarchical-nav-subitem",
+                            childIsCurrent && "is-current",
+                            hasNuxHighlight && "is-nux-highlight",
+                          ),
+                          "aria-current": childIsCurrent ? ("page" as const) : undefined,
+                          "data-state": childIsCurrent ? ("active" as const) : ("inactive" as const),
+                          "data-active": childIsCurrent ? "" : undefined,
+                          // The pill is hidden from assistive technology, so a counted entry says it.
+                          "aria-label":
+                            child.badge && child.badge.count > 0
+                              ? nameWithBadge(child.label, child.badge)
+                              : undefined,
+                        };
+                        const childContent = (
                           <>
-                            {child.icon && (
-                              <span className="tk-v1-nav-flyout-icon" aria-hidden="true">
-                                {child.icon}
+                            {childIsCurrent && isExpanded && <NavCurrentMarker groupId={idPrefix} />}
+                            <span className="tk-v1-hierarchical-nav-label">{child.label}</span>
+                            {hasNuxHighlight && !child.badge ? (
+                              <span
+                                className="tk-v1-hierarchical-nav-nux-pill"
+                                aria-hidden="true"
+                              >
+                                {child.nuxHint!.label}
                               </span>
-                            )}
-                            <span className="tk-v1-nav-flyout-copy">
-                              <strong>{child.label}</strong>
-                            </span>
-                            {child.value && (
-                              <span className="tk-v1-nav-flyout-value">{child.value}</span>
+                            ) : null}
+                            {child.badge && (
+                              <TkCountPill
+                                count={child.badge.count}
+                                tone={child.badge.tone}
+                                className="tk-v1-hierarchical-nav-subitem-count"
+                              />
                             )}
                           </>
                         );
-                        const actionProps = {
-                          "data-tk-nav-child": true,
-                          className: cx("tk-v1-nav-flyout-link", "tk-v1-nav-flyout-action"),
-                        };
                         return (
-                          <div key={child.id} className="tk-v1-nav-flyout-entry">
+                          <li key={child.id} className="tk-v1-hierarchical-nav-item">
                             {child.href ? (
                               <a
-                                {...actionProps}
+                                {...childProps}
                                 href={child.href}
-                                target={child.external && !child.onSelect ? "_blank" : undefined}
-                                rel={child.external && !child.onSelect ? "noreferrer" : undefined}
                                 onClick={(event) => {
                                   if (!isPlainClick(event)) return;
-                                  if (child.onSelect) {
-                                    event.preventDefault();
-                                    child.onSelect();
-                                  }
-                                  finishEntry(item.id, event);
+                                  event.preventDefault();
+                                  onChange(child.id);
                                 }}
                               >
-                                {content}
+                                {childContent}
                               </a>
                             ) : (
-                              <button
-                                type="button"
-                                {...actionProps}
-                                onClick={(event) => {
-                                  child.onSelect?.();
-                                  finishEntry(item.id, event);
-                                }}
-                              >
-                                {content}
+                              <button type="button" {...childProps} onClick={() => onChange(child.id)}>
+                                {childContent}
                               </button>
                             )}
-                          </div>
+                          </li>
                         );
-                      }
-                      if (child.type === "choice") {
-                        const choiceKey = `${item.id}\u0000${child.id}`;
-                        const expanded = expandedChoiceKey === choiceKey;
-                        const optionsId = `${idPrefix}-${index}`;
-                        return (
-                          <div key={child.id} className="tk-v1-nav-flyout-entry">
-                            <button
-                              type="button"
-                              data-tk-nav-child
-                              className={cx("tk-v1-nav-flyout-link", "tk-v1-nav-flyout-action")}
-                              aria-expanded={expanded}
-                              aria-controls={expanded ? optionsId : undefined}
-                              onClick={() => setExpandedChoiceKey(expanded ? null : choiceKey)}
-                            >
+                      })}
+                    </ul>
+                  </TkCollapsible>
+                </li>
+              );
+            }
+
+            return (
+              <li
+                key={item.id}
+                className="tk-v1-hierarchical-nav-item"
+                onPointerEnter={() => openTemporarily(item.id, hoverOpenDelay)}
+                onPointerLeave={() => scheduleClose(item.id)}
+              >
+                <TkPopover
+                  label={item.flyoutLabel ?? item.label}
+                  placement={flyoutAlign === "end" ? "right-end" : "right-start"}
+                  open={isOpen}
+                  onOpenChange={(nextOpen) => {
+                    if (nextOpen) setOpenItemId(item.id);
+                    else close(item.id);
+                  }}
+                  role="navigation"
+                  className={cx("tk-v1-nav-flyout", usesCompactGrid && "tk-v1-nav-flyout-grid")}
+                  contentRef={(node) => {
+                    if (node) flyoutRefs.current.set(item.id, node);
+                    else flyoutRefs.current.delete(item.id);
+                  }}
+                  trigger={(props) => (
+                    <button
+                      {...props}
+                      ref={(node) => {
+                        props.ref(node);
+                        if (node) triggerRefs.current.set(item.id, node);
+                        else triggerRefs.current.delete(item.id);
+                      }}
+                      className={cx(
+                        "tk-v1-hierarchical-nav-trigger",
+                        isActivePath && "is-active-path",
+                        isOpen && "is-open",
+                      )}
+                      data-state={isOpen ? "open" : "closed"}
+                      data-active={isActivePath ? "" : undefined}
+                      aria-label={parentName}
+                      title={collapsed || currentChild || item.badge ? parentName : undefined}
+                      onClick={() => handleParentClick(item.id)}
+                      onFocus={() => handleParentFocus(item.id)}
+                      onBlur={() => scheduleClose(item.id)}
+                      onKeyDown={(event) => handleParentKeyDown(event, item.id)}
+                    >
+                      {isActivePath && <NavCurrentMarker groupId={idPrefix} />}
+                      <span className="tk-v1-hierarchical-nav-icon" aria-hidden="true">
+                        {item.icon}
+                      </span>
+                      <span className="tk-v1-hierarchical-nav-label" aria-hidden="true">
+                        <span className="tk-v1-hierarchical-nav-name">{item.label}</span>
+                        {currentChild && (
+                          <span className="tk-v1-hierarchical-nav-location">
+                            {LOCATION_SEPARATOR}
+                            {currentChild.label}
+                          </span>
+                        )}
+                      </span>
+                      {item.badge && (
+                        <TkCountPill
+                          count={item.badge.count}
+                          tone={item.badge.tone}
+                          className="tk-v1-hierarchical-nav-count"
+                        />
+                      )}
+                      <span className="tk-v1-hierarchical-nav-chevron" aria-hidden="true">
+                        <ChevronRightIcon size={14} strokeWidth={1.75} />
+                      </span>
+                    </button>
+                  )}
+                >
+                  <div
+                    onPointerEnter={clearCloseTimer}
+                    onPointerLeave={() => scheduleClose(item.id)}
+                    onFocusCapture={clearCloseTimer}
+                    onKeyDown={(event) => handleFlyoutKeyDown(event, item.id)}
+                  >
+                    {(item.flyoutEyebrow || item.description) && (
+                      <header className="tk-v1-nav-flyout-header">
+                        {item.flyoutEyebrow && <span>{item.flyoutEyebrow}</span>}
+                        <strong>{item.label}</strong>
+                        {item.description && <p>{item.description}</p>}
+                      </header>
+                    )}
+                    <div className="tk-v1-nav-flyout-list">
+                      {item.children?.map((child, index) => {
+                        if (child.type === "separator") {
+                          return (
+                            <div key={child.id} className="tk-v1-nav-flyout-entry">
+                              <div role="separator" className="tk-v1-nav-flyout-separator" />
+                            </div>
+                          );
+                        }
+                        if (child.type === "action") {
+                          const content = (
+                            <>
                               {child.icon && (
                                 <span className="tk-v1-nav-flyout-icon" aria-hidden="true">
                                   {child.icon}
@@ -780,120 +758,186 @@ export function TkHierarchicalNav({
                               {child.value && (
                                 <span className="tk-v1-nav-flyout-value">{child.value}</span>
                               )}
-                            </button>
-                            {expanded && (
-                              <div
-                                id={optionsId}
-                                role="group"
-                                aria-label={child.label}
-                                className="tk-v1-nav-flyout-options"
+                            </>
+                          );
+                          const actionProps = {
+                            "data-tk-nav-child": true,
+                            className: cx("tk-v1-nav-flyout-link", "tk-v1-nav-flyout-action"),
+                          };
+                          return (
+                            <div key={child.id} className="tk-v1-nav-flyout-entry">
+                              {child.href ? (
+                                <a
+                                  {...actionProps}
+                                  href={child.href}
+                                  target={child.external && !child.onSelect ? "_blank" : undefined}
+                                  rel={child.external && !child.onSelect ? "noreferrer" : undefined}
+                                  onClick={(event) => {
+                                    if (!isPlainClick(event)) return;
+                                    if (child.onSelect) {
+                                      event.preventDefault();
+                                      child.onSelect();
+                                    }
+                                    finishEntry(item.id, event);
+                                  }}
+                                >
+                                  {content}
+                                </a>
+                              ) : (
+                                <button
+                                  type="button"
+                                  {...actionProps}
+                                  onClick={(event) => {
+                                    child.onSelect?.();
+                                    finishEntry(item.id, event);
+                                  }}
+                                >
+                                  {content}
+                                </button>
+                              )}
+                            </div>
+                          );
+                        }
+                        if (child.type === "choice") {
+                          const choiceKey = `${item.id}\u0000${child.id}`;
+                          const expanded = expandedChoiceKey === choiceKey;
+                          const optionsId = `${idPrefix}-${index}`;
+                          return (
+                            <div key={child.id} className="tk-v1-nav-flyout-entry">
+                              <button
+                                type="button"
+                                data-tk-nav-child
+                                className={cx("tk-v1-nav-flyout-link", "tk-v1-nav-flyout-action")}
+                                aria-expanded={expanded}
+                                aria-controls={expanded ? optionsId : undefined}
+                                onClick={() => setExpandedChoiceKey(expanded ? null : choiceKey)}
                               >
-                                {child.options.map((option) => {
-                                  const selected = option.id === child.selectedOptionId;
-                                  return (
-                                    <button
-                                      key={option.id}
-                                      type="button"
-                                      data-tk-nav-child
-                                      className={cx(
-                                        "tk-v1-nav-flyout-link",
-                                        "tk-v1-nav-flyout-option",
-                                        selected && "is-selected",
-                                      )}
-                                      aria-pressed={selected}
-                                      onClick={(event) => {
-                                        child.onSelect(option.id);
-                                        finishEntry(item.id, event);
-                                      }}
-                                    >
-                                      <span className="tk-v1-nav-flyout-copy">
-                                        <strong>{option.label}</strong>
-                                      </span>
-                                      {selected && (
-                                        <span className="tk-v1-nav-flyout-check" aria-hidden="true">
-                                          <CheckIcon size={14} />
+                                {child.icon && (
+                                  <span className="tk-v1-nav-flyout-icon" aria-hidden="true">
+                                    {child.icon}
+                                  </span>
+                                )}
+                                <span className="tk-v1-nav-flyout-copy">
+                                  <strong>{child.label}</strong>
+                                </span>
+                                {child.value && (
+                                  <span className="tk-v1-nav-flyout-value">{child.value}</span>
+                                )}
+                              </button>
+                              {expanded && (
+                                <div
+                                  id={optionsId}
+                                  role="group"
+                                  aria-label={child.label}
+                                  className="tk-v1-nav-flyout-options"
+                                >
+                                  {child.options.map((option) => {
+                                    const selected = option.id === child.selectedOptionId;
+                                    return (
+                                      <button
+                                        key={option.id}
+                                        type="button"
+                                        data-tk-nav-child
+                                        className={cx(
+                                          "tk-v1-nav-flyout-link",
+                                          "tk-v1-nav-flyout-option",
+                                          selected && "is-selected",
+                                        )}
+                                        aria-pressed={selected}
+                                        onClick={(event) => {
+                                          child.onSelect(option.id);
+                                          finishEntry(item.id, event);
+                                        }}
+                                      >
+                                        <span className="tk-v1-nav-flyout-copy">
+                                          <strong>{option.label}</strong>
                                         </span>
-                                      )}
-                                    </button>
-                                  );
-                                })}
-                              </div>
+                                        {selected && (
+                                          <span className="tk-v1-nav-flyout-check" aria-hidden="true">
+                                            <CheckIcon size={14} />
+                                          </span>
+                                        )}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        }
+                        const previousEntry = index > 0 ? item.children?.[index - 1] : undefined;
+                        const previousGroup =
+                          previousEntry && isLink(previousEntry) ? previousEntry.group : undefined;
+                        const showGroup = Boolean(child.group && child.group !== previousGroup);
+                        const childIsCurrent = child.id === value;
+                        const childProps = {
+                          "data-tk-nav-child": true,
+                          "data-state": childIsCurrent ? ("active" as const) : ("inactive" as const),
+                          "data-active": childIsCurrent ? "" : undefined,
+                          className: cx("tk-v1-nav-flyout-link", childIsCurrent && "is-current"),
+                          "aria-current": childIsCurrent ? ("page" as const) : undefined,
+                          // Only a counted entry names itself: the pill is hidden from assistive
+                          // technology, so the count has to be said here.
+                          "aria-label":
+                            child.badge && child.badge.count > 0
+                              ? nameWithBadge(child.label, child.badge)
+                              : undefined,
+                        };
+                        const childContent = (
+                          <>
+                            {child.icon && (
+                              <span className="tk-v1-nav-flyout-icon" aria-hidden="true">
+                                {child.icon}
+                              </span>
+                            )}
+                            <span className="tk-v1-nav-flyout-copy">
+                              <strong>{child.label}</strong>
+                              {child.description && <small>{child.description}</small>}
+                            </span>
+                            {child.badge && (
+                              <TkCountPill
+                                count={child.badge.count}
+                                tone={child.badge.tone}
+                                className="tk-v1-nav-flyout-count"
+                              />
+                            )}
+                          </>
+                        );
+                        return (
+                          <div key={child.id} className="tk-v1-nav-flyout-entry">
+                            {showGroup && <div className="tk-v1-nav-flyout-group">{child.group}</div>}
+                            {child.href ? (
+                              <a
+                                {...childProps}
+                                href={child.href}
+                                onClick={(event) => {
+                                  if (!isPlainClick(event)) return;
+                                  event.preventDefault();
+                                  selectChild(item.id, child.id);
+                                }}
+                              >
+                                {childContent}
+                              </a>
+                            ) : (
+                              <button
+                                type="button"
+                                {...childProps}
+                                onClick={() => selectChild(item.id, child.id)}
+                              >
+                                {childContent}
+                              </button>
                             )}
                           </div>
                         );
-                      }
-                      const previousEntry = index > 0 ? item.children?.[index - 1] : undefined;
-                      const previousGroup =
-                        previousEntry && isLink(previousEntry) ? previousEntry.group : undefined;
-                      const showGroup = Boolean(child.group && child.group !== previousGroup);
-                      const childIsCurrent = child.id === value;
-                      const childProps = {
-                        "data-tk-nav-child": true,
-                        "data-state": childIsCurrent ? ("active" as const) : ("inactive" as const),
-                        "data-active": childIsCurrent ? "" : undefined,
-                        className: cx("tk-v1-nav-flyout-link", childIsCurrent && "is-current"),
-                        "aria-current": childIsCurrent ? ("page" as const) : undefined,
-                        // Only a counted entry names itself: the pill is hidden from assistive
-                        // technology, so the count has to be said here.
-                        "aria-label":
-                          child.badge && child.badge.count > 0
-                            ? nameWithBadge(child.label, child.badge)
-                            : undefined,
-                      };
-                      const childContent = (
-                        <>
-                          {child.icon && (
-                            <span className="tk-v1-nav-flyout-icon" aria-hidden="true">
-                              {child.icon}
-                            </span>
-                          )}
-                          <span className="tk-v1-nav-flyout-copy">
-                            <strong>{child.label}</strong>
-                            {child.description && <small>{child.description}</small>}
-                          </span>
-                          {child.badge && (
-                            <TkCountPill
-                              count={child.badge.count}
-                              tone={child.badge.tone}
-                              className="tk-v1-nav-flyout-count"
-                            />
-                          )}
-                        </>
-                      );
-                      return (
-                        <div key={child.id} className="tk-v1-nav-flyout-entry">
-                          {showGroup && <div className="tk-v1-nav-flyout-group">{child.group}</div>}
-                          {child.href ? (
-                            <a
-                              {...childProps}
-                              href={child.href}
-                              onClick={(event) => {
-                                if (!isPlainClick(event)) return;
-                                event.preventDefault();
-                                selectChild(item.id, child.id);
-                              }}
-                            >
-                              {childContent}
-                            </a>
-                          ) : (
-                            <button
-                              type="button"
-                              {...childProps}
-                              onClick={() => selectChild(item.id, child.id)}
-                            >
-                              {childContent}
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })}
+                      })}
+                    </div>
                   </div>
-                </div>
-              </TkPopover>
-            </li>
-          );
-        })}
-      </ul>
+                </TkPopover>
+              </li>
+            );
+          })}
+        </ul>
+      </LayoutGroup>
     </nav>
   );
 }

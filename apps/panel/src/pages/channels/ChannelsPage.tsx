@@ -276,13 +276,14 @@ export const ChannelsPage = observer(function ChannelsPage() {
         className="section-card channel-add-section"
         data-tutorial-id="channels-add-account"
       >
-        <h3>{t("channels.addAccount")}</h3>
+        <h2>{t("channels.addAccount")}</h2>
         <div className="channel-selector-col">
           {/* Left column: selector row + tooltip */}
           <div className="channel-selector-right">
             <div className="channel-selector-row" data-tutorial-id="channels-selector">
-              <label className="channel-selector-label">{t("channels.selectChannelType")}</label>
+              <span className="channel-selector-label">{t("channels.selectChannelType")}</span>
               <Select
+                ariaLabel={t("channels.selectChannelType")}
                 value={selectedDropdownChannel}
                 onChange={setSelectedDropdownChannel}
                 placeholder={t("channels.selectChannel")}

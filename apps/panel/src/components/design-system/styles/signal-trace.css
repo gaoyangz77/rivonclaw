@@ -1,0 +1,189 @@
+/* CSS ownership: Design System AI signal trace (TkSignalTrace; README 6.32 & 7). */
+
+.tk-v1-signal-trace {
+  --_tk-trace-color: var(--tk-v1-fg-muted);
+  --_tk-trace-bg: var(--tk-v1-bg-subtle);
+  --_tk-trace-border: var(--tk-v1-border-default);
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--tk-v1-space-3);
+  min-width: 0;
+  overflow: hidden;
+  padding: 10px var(--tk-v1-space-3);
+  border: 1px solid var(--_tk-trace-border);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--_tk-trace-bg);
+  color: var(--tk-v1-fg-default);
+  font-family: var(--tk-v1-font-sans);
+  transition:
+    background-color var(--tk-v1-base),
+    border-color var(--tk-v1-base),
+    color var(--tk-v1-base);
+}
+
+.tk-v1-signal-trace-compact {
+  padding: 6px var(--tk-v1-space-3);
+  gap: var(--tk-v1-space-2);
+}
+
+.tk-v1-signal-trace-idle {
+  --_tk-trace-color: var(--tk-v1-fg-muted);
+  --_tk-trace-bg: var(--tk-v1-bg-subtle);
+  --_tk-trace-border: var(--tk-v1-border-subtle);
+}
+
+.tk-v1-signal-trace-thinking {
+  --_tk-trace-color: var(--tk-v1-ai-teal);
+  --_tk-trace-bg: var(--tk-v1-ai-teal-soft);
+  --_tk-trace-border: color-mix(in srgb, var(--tk-v1-ai-teal) 26%, var(--tk-v1-border-subtle));
+}
+
+.tk-v1-signal-trace-acting {
+  --_tk-trace-color: var(--tk-v1-ai-teal);
+  --_tk-trace-bg: var(--tk-v1-ai-teal-soft);
+  --_tk-trace-border: color-mix(in srgb, var(--tk-v1-ai-teal) 26%, var(--tk-v1-border-subtle));
+  box-shadow: inset 2px 0 0 var(--tk-v1-ai-teal);
+}
+
+.tk-v1-signal-trace-awaiting_approval {
+  --_tk-trace-color: var(--tk-v1-warning);
+  --_tk-trace-bg: var(--tk-v1-warning-soft);
+  --_tk-trace-border: color-mix(in srgb, var(--tk-v1-warning) 30%, var(--tk-v1-border-subtle));
+}
+
+.tk-v1-signal-trace-complete {
+  --_tk-trace-color: var(--tk-v1-success);
+  --_tk-trace-bg: var(--tk-v1-success-soft);
+  --_tk-trace-border: color-mix(in srgb, var(--tk-v1-success) 26%, var(--tk-v1-border-subtle));
+}
+
+.tk-v1-signal-trace-complete.tk-v1-signal-trace-settled {
+  --_tk-trace-bg: var(--tk-v1-bg-subtle);
+  --_tk-trace-border: var(--tk-v1-border-subtle);
+}
+
+.tk-v1-signal-trace-failed {
+  --_tk-trace-color: var(--tk-v1-danger);
+  --_tk-trace-bg: var(--tk-v1-danger-soft);
+  --_tk-trace-border: color-mix(in srgb, var(--tk-v1-danger) 28%, var(--tk-v1-border-subtle));
+}
+
+/* Top 2px signal trace for active thinking: T Blue -> AI Teal -> Signal Cyan. */
+.tk-v1-signal-trace-line {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--tk-v1-accent) 28%,
+      var(--tk-v1-ai-teal) 56%,
+      var(--tk-v1-signal) 82%,
+      transparent 100%
+    )
+    no-repeat;
+  background-size: 46% 100%;
+  animation: tk-v1-signal-trace-sweep 1.35s linear infinite;
+}
+
+.tk-v1-signal-trace-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: var(--_tk-trace-color);
+}
+
+.tk-v1-signal-trace-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--_tk-trace-color);
+}
+
+.tk-v1-signal-trace-thinking .tk-v1-signal-trace-dot::after,
+.tk-v1-signal-trace-acting .tk-v1-signal-trace-dot::after {
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--_tk-trace-color);
+  border-radius: var(--tk-v1-radius-full);
+  content: "";
+  animation: tk-v1-pulse 1.8s var(--tk-v1-ease-standard) infinite;
+}
+
+.tk-v1-signal-trace-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tk-v1-signal-trace-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+}
+
+.tk-v1-signal-trace-label {
+  overflow: hidden;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-control);
+  font-weight: 600;
+  line-height: var(--tk-v1-line-control);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-v1-signal-trace-progress {
+  flex: 0 0 auto;
+  color: var(--_tk-trace-color);
+  font: 500 var(--tk-v1-type-supporting) / var(--tk-v1-line-supporting) var(--tk-v1-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-signal-trace-detail {
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-signal-trace-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+}
+
+@keyframes tk-v1-signal-trace-sweep {
+  from {
+    background-position: -48% 0;
+  }
+
+  to {
+    background-position: 148% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-v1-signal-trace {
+    transition: none;
+  }
+
+  .tk-v1-signal-trace-line {
+    background: var(--tk-v1-ai-teal);
+    opacity: 0.65;
+    animation: none;
+  }
+
+  .tk-v1-signal-trace-thinking .tk-v1-signal-trace-dot::after,
+  .tk-v1-signal-trace-acting .tk-v1-signal-trace-dot::after {
+    animation: none;
+    display: none;
+  }
+}

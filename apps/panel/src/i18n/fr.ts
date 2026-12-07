@@ -3365,7 +3365,7 @@ export default {
       copySuccess: "Lien copié dans le presse-papier!",
       waitingAuth: "En attente d'autorisation...",
       tooltip:
-        "Copiez ce lien et ouvrez-le dans le navigateur où vous gérez votre compte vendeur TikTok Shop.",
+        "Pour éviter tout risque d'association entre boutiques, copiez ce lien et ouvrez-le dans le navigateur dédié à votre boutique TikTok Shop (comme Ziniao ou Zhanfu).",
       noMatch: "Aucune application de plateforme disponible pour cette combinaison.",
       multipleMatch: "Plusieurs applications de plate-forme trouvées: contactez l'assistance.",
     },

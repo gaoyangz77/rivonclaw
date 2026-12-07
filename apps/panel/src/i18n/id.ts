@@ -3296,7 +3296,7 @@ export default {
       copySuccess: "Tautan disalin ke papan klip!",
       waitingAuth: "Menunggu otorisasi...",
       tooltip:
-        "Salin tautan ini dan buka di browser tempat Anda mengelola akun penjual Toko TikTok Anda.",
+        "Untuk menghindari risiko keterkaitan lingkungan antar-toko, salin tautan ini dan buka di browser toko khusus yang biasa Anda pakai untuk akun Toko TikTok Anda (seperti Ziniao atau Zhanfu).",
       noMatch: "Tidak ada aplikasi platform yang tersedia untuk kombinasi ini.",
       multipleMatch: "Beberapa aplikasi platform ditemukan — hubungi dukungan.",
     },

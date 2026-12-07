@@ -4,8 +4,10 @@ import { observer } from "mobx-react-lite";
 import { useRuntimeStatus } from "../../store/RuntimeStatusProvider.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import {
+  CHAT_ONBOARDING_REQUIRED_COUNT,
   completeOnboardingMilestone,
   consumeOnboardingWizard,
+  recordChatOnboardingInteraction,
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
 import { useIsWorkspaceTabActive } from "../../lib/workspace-tab-context.js";
@@ -103,6 +105,7 @@ const ChatPageInner = observer(function ChatPageInner() {
   // --- Local UI state (not in store) ---
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
+  const [guidedChatHighlight, setGuidedChatHighlight] = useState(false);
 
   // Scroll refs
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -265,12 +268,20 @@ const ChatPageInner = observer(function ChatPageInner() {
 
   function handleSend() {
     controller.sendMessage(draft, session.thinkingLevel, entityStore);
+    if (
+      connectionState === "connected" &&
+      controller.gatewayClient &&
+      entityStore.providerKeys.length > 0 &&
+      draft.trim() !== ""
+    ) {
+      recordChatOnboardingInteraction(null, { deferComplete: true });
+    }
   }
 
   const isStreaming = runId !== null;
 
   const triggerStoreDiagnosisPrompt = useCallback(
-    (prompt: string) => {
+    (prompt: string, topicId?: string) => {
       consumeOnboardingWizard("chat-diagnosis");
       session.setDraft(prompt);
       if (
@@ -281,7 +292,7 @@ const ChatPageInner = observer(function ChatPageInner() {
       ) {
         controller.sendMessage(prompt, session.thinkingLevel, entityStore);
         // Only a prompt that went to the assistant counts: otherwise it stays a draft.
-        completeOnboardingMilestone("chatDiagnosisDone");
+        recordChatOnboardingInteraction(topicId, { deferComplete: true });
       }
     },
     [connectionState, controller, entityStore, isStreaming, session],
@@ -289,19 +300,26 @@ const ChatPageInner = observer(function ChatPageInner() {
 
   useEffect(() => {
     if (!active || onboarding.pendingWizard !== "chat-diagnosis") return;
-    const defaultPrompt =
-      examples.storeDiagnosis.prompts[0]?.prompt ??
-      t("onboardingModules.chatDiagCheckupPrompt", {
-        shopName: examples.storeDiagnosis.shopName ?? t("common.brandName"),
-      });
-    triggerStoreDiagnosisPrompt(defaultPrompt);
+    consumeOnboardingWizard("chat-diagnosis");
+    setGuidedChatHighlight(true);
+    if (!examples.chatExamplesExpanded) {
+      examples.toggleExpanded();
+    }
+  }, [active, examples, onboarding.pendingWizard]);
+
+  useEffect(() => {
+    if (
+      !isStreaming &&
+      !onboarding.milestones.chatDiagnosisDone &&
+      onboarding.chatOnboardingTriedTopics.length >= CHAT_ONBOARDING_REQUIRED_COUNT
+    ) {
+      setGuidedChatHighlight(false);
+      completeOnboardingMilestone("chatDiagnosisDone");
+    }
   }, [
-    active,
-    examples.storeDiagnosis.prompts,
-    examples.storeDiagnosis.shopName,
-    onboarding.pendingWizard,
-    t,
-    triggerStoreDiagnosisPrompt,
+    isStreaming,
+    onboarding.chatOnboardingTriedTopics.length,
+    onboarding.milestones.chatDiagnosisDone,
   ]);
 
   function handleStop() {
@@ -390,6 +408,7 @@ const ChatPageInner = observer(function ChatPageInner() {
           resolvedExamples={examples.resolvedExamples}
           overriddenKeys={new Set(Object.keys(examples.customExamples))}
           storeDiagnosis={examples.storeDiagnosis}
+          highlightDiagnosticPrompts={guidedChatHighlight}
           onToggleExpanded={examples.toggleExpanded}
           onSelectExample={(text) => session.setDraft(text)}
           onSelectStorePrompt={triggerStoreDiagnosisPrompt}
@@ -440,6 +459,7 @@ const ChatPageInner = observer(function ChatPageInner() {
             <TkModalBody>
               <textarea
                 className="chat-example-edit-textarea"
+                aria-label={t("chat.editExample")}
                 value={examples.editingExampleDraft}
                 onChange={(e) => examples.setEditingExampleDraft(e.target.value)}
                 rows={3}

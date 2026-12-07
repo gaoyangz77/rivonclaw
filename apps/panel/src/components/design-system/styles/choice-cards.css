@@ -23,7 +23,13 @@
   transition:
     background-color var(--tk-v1-fast),
     border-color var(--tk-v1-fast),
-    box-shadow var(--tk-v1-fast);
+    box-shadow var(--tk-v1-fast),
+    transform var(--tk-v1-fast);
+}
+
+/* An interactive card gives under the pointer like a button (README 5.7); it never lifts on hover. */
+.tk-v1-choice-card:active:not(:disabled) {
+  transform: scale(var(--tk-v1-press-scale));
 }
 
 .tk-v1-choice-card:hover:not(:disabled):not(.tk-v1-choice-card-selected) {

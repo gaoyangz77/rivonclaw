@@ -7,7 +7,7 @@ import {
   TkBadge,
   TkButton,
   TkChoiceSelect,
-  TkField,
+  TkFormStack,
   TkKeyValueList,
   TkModal,
   TkModalBody,
@@ -16,6 +16,7 @@ import {
   TkPrivate,
   TkSection,
   TkText,
+  TkTextArea,
   type TkKeyValueItem,
 } from "../../../../components/design-system/index.js";
 import {
@@ -114,7 +115,7 @@ export const BadReviewDetailModal = observer(function BadReviewDetailModal({
                 </TkBadge>
                 {review.orderId ? (
                   <span>
-                    {t(`${PREFIX}.columns.order`)}
+                    {t(`${PREFIX}.columns.order`)}{" "}
                     <AfterSaleCopyValue value={review.orderId} label={t(`${PREFIX}.columns.order`)} />
                   </span>
                 ) : null}
@@ -137,7 +138,7 @@ export const BadReviewDetailModal = observer(function BadReviewDetailModal({
                 </TkText>
               </TkSection>
               <TkSection title={t(`${PREFIX}.detail.statusSection`)}>
-                <div className="tk-v1-form-action-row">
+                <TkFormStack gap="sm">
                   <TkChoiceSelect
                     width="sm"
                     label={t(`${PREFIX}.columns.status`)}
@@ -162,22 +163,25 @@ export const BadReviewDetailModal = observer(function BadReviewDetailModal({
                     ]}
                     onChange={setDraftStatus}
                   />
-                  <TkField
-                    width="lg"
+                  <TkTextArea
+                    rows={2}
                     label={t(`${PREFIX}.detail.note`)}
                     value={draftNote}
                     maxLength={2000}
+                    showCount
                     onChange={(event) => setDraftNote(event.target.value)}
                   />
-                  <TkButton
-                    variant="primary"
-                    disabled={!draftStatus && !draftNote.trim()}
-                    loading={busy}
-                    onClick={save}
-                  >
-                    {t(`${PREFIX}.detail.save`)}
-                  </TkButton>
-                </div>
+                  <div>
+                    <TkButton
+                      variant="primary"
+                      disabled={!draftStatus && !draftNote.trim()}
+                      loading={busy}
+                      onClick={save}
+                    >
+                      {t(`${PREFIX}.detail.save`)}
+                    </TkButton>
+                  </div>
+                </TkFormStack>
               </TkSection>
               <TkSection title={t(`${PREFIX}.detail.history`)}>
                 {review.handlingEvents.length === 0 ? (
@@ -186,8 +190,8 @@ export const BadReviewDetailModal = observer(function BadReviewDetailModal({
                   </TkText>
                 ) : (
                   <ol className="bad-review-history">
-                    {[...review.handlingEvents].reverse().map((event) => (
-                      <li key={`${event.at}:${event.to}:${event.note ?? ""}`}>
+                    {[...review.handlingEvents].reverse().map((event, index) => (
+                      <li key={`${event.at}:${event.to}:${index}`}>
                         <strong>{badReviewStatusLabel(t, event.to)}</strong>
                         <TkText tone="muted">
                           {formatCompactDateTime(event.at)} ·{" "}
