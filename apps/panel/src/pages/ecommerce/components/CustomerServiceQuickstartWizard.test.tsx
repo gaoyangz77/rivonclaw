@@ -588,6 +588,11 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
     });
 
     fireEvent.click(screen.getByRole("button", { name: "打开知识库" }));
+    expect(getOnboardingStateSnapshot().pendingReturnWizard).toEqual({
+      target: "cs",
+      step: 3,
+      returnPath: "/commerce/customer-service/conversations",
+    });
     expect(openPanelRouteMock).toHaveBeenCalledWith("/commerce/product-knowledge");
     expect(onClose).toHaveBeenCalledTimes(1);
   });

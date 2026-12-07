@@ -1386,7 +1386,14 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                       <TkButton
                         variant="secondary"
                         size="sm"
-                        onClick={() => navigateAndClose("/commerce/product-knowledge")}
+                        onClick={() => {
+                          setPendingReturnWizard({
+                            target: "cs",
+                            step: 3,
+                            returnPath: "/commerce/customer-service/conversations",
+                          });
+                          navigateAndClose("/commerce/product-knowledge");
+                        }}
                       >
                         {t("onboardingCs.openKnowledgeBtn")}
                       </TkButton>
@@ -1648,7 +1655,14 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                       <TkButton
                         variant="ghost"
                         size="sm"
-                        onClick={() => navigateAndClose("/commerce/product-knowledge")}
+                        onClick={() => {
+                          setPendingReturnWizard({
+                            target: "cs",
+                            step: 4,
+                            returnPath: "/commerce/customer-service/conversations",
+                          });
+                          navigateAndClose("/commerce/product-knowledge");
+                        }}
                       >
                         {t("onboardingCs.linkKnowledgeBtn")}
                       </TkButton>

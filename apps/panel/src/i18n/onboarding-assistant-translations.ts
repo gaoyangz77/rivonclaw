@@ -95,6 +95,26 @@ const en = {
     returnToWizardBanner:
       "Once your WeChat or Feishu channel is connected, click here to return and continue setup.",
     returnToWizardCta: "Return to Setup Wizard →",
+    pkGuideCsTitle: "Setting up AI Customer Service: Add Product Knowledge",
+    pkGuideCsBody:
+      "1. Click '+ New' or open a product entry → 2. Fill in Usage Instructions and Q&A (materials, sizing, shipping, warranty) so AI Customer Service can reference them → 3. Link matching shop SKUs and save. Click the button on the right when done to return to your CS setup.",
+    pkGuideCsSavedTitle: "Product knowledge saved — ready to return to AI Customer Service setup",
+    pkGuideCsSavedBody:
+      "You can add more top products now, or return directly to Step {{step}} of the CS setup wizard.",
+    pkGuideAffiliateTitle: "Setting up Creator Outreach: Add Creative Cases & Selling Points",
+    pkGuideAffiliateBody:
+      "1. Click '+ New' or open a product entry → 2. Open the Creative Cases tab to add key hooks, selling points, and guardrails → 3. Link matching shop SKUs and save. Click the button on the right when done to return to Creator Outreach.",
+    pkGuideAffiliateSavedTitle: "Product knowledge saved — ready to return to Creator Outreach",
+    pkGuideAffiliateSavedBody:
+      "You can add more products now, or return directly to Creator Outreach to finish your plan.",
+    pkGuideModalEditingHint:
+      "Fill in Usage Instructions & Q&A (or Creative Cases), link SKUs, and click Save in the top-right to enable one-click return to your setup wizard.",
+    pkGuideModalSavedHint:
+      "Saved. Click the button on the right to return directly to your previous setup step.",
+    pkGuideCreateBtn: "+ New Product Knowledge",
+    pkGuideReturnCsStep: "Done, Return to CS Step {{step}} →",
+    pkGuideReturnAffiliate: "Done, Return to Creator Outreach →",
+    pkGuideStayBtn: "Stay here",
   },
 };
 
@@ -186,6 +206,25 @@ const zh: OnboardingAssistantBundle = {
     opsTuningChannelsDesc: "绑定手机端转人工通知渠道",
     returnToWizardBanner: "连接微信 / 飞书完成后，点此返回继续配置",
     returnToWizardCta: "返回继续配置 →",
+    pkGuideCsTitle: "正在配置 AI 客服：补充商品知识库",
+    pkGuideCsBody:
+      "① 点右侧「新建知识库」或打开已有商品条目 → ② 填写「使用说明」和「常见问答 (QA)」（如材质、尺码、发货与质保，AI 客服会自动引用）→ ③ 用卖家 SKU 绑定店铺商品并保存。完成后点右侧按钮即可返回客服引导继续配置。",
+    pkGuideCsSavedTitle: "商品知识已保存，可返回继续配置 AI 客服",
+    pkGuideCsSavedBody:
+      "你可以继续补充其他主推款，或直接返回客服向导第 {{step}} 步继续完成配置。",
+    pkGuideAffiliateTitle: "正在配置达人建联：补充创意案例与核心卖点",
+    pkGuideAffiliateBody:
+      "① 点右侧「新建知识库」或打开已有商品条目 → ② 在「创意案例」中填写爆款卖点、脚本角度与禁说词 → ③ 绑定商品 SKU 并保存。完成后点右侧按钮即可返回达人建联继续建计划。",
+    pkGuideAffiliateSavedTitle: "商品知识已保存，可返回继续创建达人计划",
+    pkGuideAffiliateSavedBody:
+      "你可以继续补充其他商品卖点，或直接返回达人建联向导继续操作。",
+    pkGuideModalEditingHint:
+      "填完「使用说明 / 常见问答」或「创意案例」并绑定商品后，点右上角「保存」即可一键返回刚才的向导步骤。",
+    pkGuideModalSavedHint: "已保存！可以直接点击右侧按钮返回刚才的向导步骤继续配置。",
+    pkGuideCreateBtn: "+ 新建知识库",
+    pkGuideReturnCsStep: "完成，返回客服向导第 {{step}} 步 →",
+    pkGuideReturnAffiliate: "完成，返回达人建联 →",
+    pkGuideStayBtn: "暂时留在这里",
   },
 };
 

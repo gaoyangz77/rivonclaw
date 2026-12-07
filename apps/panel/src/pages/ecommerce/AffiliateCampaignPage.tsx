@@ -73,6 +73,7 @@ import {
   setDemoModeActive,
   setFirstRunModalDismissed,
   setLastCreatedCampaignId,
+  setPendingReturnWizard,
   shouldShowModuleNuxBanner,
   syncRealShopPresence,
   useOnboardingState,
@@ -4264,7 +4265,13 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                         variant="secondary"
                         size="sm"
                         data-testid="affiliate-guided-open-knowledge"
-                        onClick={() => navigateFromGuide("/commerce/product-knowledge")}
+                        onClick={() => {
+                          setPendingReturnWizard({
+                            target: "affiliate",
+                            returnPath: "/commerce/affiliate/campaigns",
+                          });
+                          navigateFromGuide("/commerce/product-knowledge");
+                        }}
                       >
                         {t("onboardingAffiliate.step1KnowledgeCta")}
                       </TkButton>

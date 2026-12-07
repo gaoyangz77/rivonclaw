@@ -67,6 +67,12 @@ import {
 } from "../../api/product-knowledge-queries.js";
 import { splitSellerSkuInput } from "./product-knowledge-seller-sku.js";
 import { ProductKnowledgeExportButton } from "./components/ProductKnowledgeExportButton.js";
+import {
+  consumePendingReturnWizard,
+  requestOnboardingWizard,
+  useOnboardingState,
+} from "../../lib/onboarding-state.js";
+import { openPanelRoute } from "../../lib/open-route.js";
 
 const ProductKnowledgeMarkdownEditor = lazy(async () => {
   const module = await import("./components/ProductKnowledgeMarkdownEditor.js");
@@ -167,6 +173,31 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
   const [selectedCandidates, setSelectedCandidates] = useState<Set<string>>(new Set());
   const [linkFailures, setLinkFailures] = useState<GQL.ProductKnowledgeLinkFailure[]>([]);
   const [staleConflict, setStaleConflict] = useState(false);
+  const onboarding = useOnboardingState();
+  const pendingReturn = onboarding.pendingReturnWizard;
+  const [savedDuringGuide, setSavedDuringGuide] = useState(false);
+
+  useEffect(() => {
+    if (!pendingReturn) {
+      setSavedDuringGuide(false);
+    }
+  }, [pendingReturn]);
+
+  function handleReturnToWizard() {
+    const ret = consumePendingReturnWizard();
+    if (!ret) return;
+    if (selectedId) setSelectedId("");
+    setSavedDuringGuide(false);
+    requestOnboardingWizard(ret.target, ret.step);
+    openPanelRoute(ret.returnPath);
+  }
+
+  const returnCtaLabel =
+    pendingReturn?.target === "cs" && typeof pendingReturn.step === "number"
+      ? t("onboardingAssistant.pkGuideReturnCsStep", { step: pendingReturn.step })
+      : pendingReturn?.target === "affiliate"
+        ? t("onboardingAssistant.pkGuideReturnAffiliate")
+        : t("onboardingAssistant.returnToWizardCta");
 
   const listQuery = useQuery<{ productKnowledges: GQL.ProductKnowledgePage }>(
     PRODUCT_KNOWLEDGES_QUERY,
@@ -309,6 +340,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
       });
       resetSelection();
       setSelectedId(created.id);
+      if (pendingReturn) setSavedDuringGuide(true);
       showToast(t("ecommerce.productKnowledge.created"));
     } catch (error) {
       showToast(
@@ -338,6 +370,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
       setDraftRevision(updated.revision);
       setStaleConflict(false);
       await Promise.all([detailQuery.refetch(), listQuery.refetch()]);
+      if (pendingReturn) setSavedDuringGuide(true);
       showToast(t("common.saved"));
     } catch (error) {
       if (
@@ -455,6 +488,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
       setSelectedCandidates(new Set());
       setLinkFailures(payload.failures);
       await Promise.all([detailQuery.refetch(), listQuery.refetch(), runDiscovery(false)]);
+      if (pendingReturn) setSavedDuringGuide(true);
       if (payload.failures.length > 0) {
         showToast(
           t("ecommerce.productKnowledge.linkPartial", {
@@ -610,6 +644,61 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
         title={t("ecommerce.productKnowledge.pageTitle")}
         description={t("ecommerce.productKnowledge.pageSubtitle")}
       />
+
+      {pendingReturn && (
+        <TkAlert
+          tone={savedDuringGuide ? "success" : "info"}
+          data-testid="product-knowledge-return-wizard-banner"
+          title={
+            pendingReturn.target === "affiliate"
+              ? savedDuringGuide
+                ? t("onboardingAssistant.pkGuideAffiliateSavedTitle")
+                : t("onboardingAssistant.pkGuideAffiliateTitle")
+              : savedDuringGuide
+                ? t("onboardingAssistant.pkGuideCsSavedTitle")
+                : t("onboardingAssistant.pkGuideCsTitle")
+          }
+          actions={
+            <TkCluster gap="sm">
+              {!readOnly && !savedDuringGuide && (
+                <TkButton
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setCreateOpen(true)}
+                >
+                  {t("onboardingAssistant.pkGuideCreateBtn")}
+                </TkButton>
+              )}
+              <TkButton
+                type="button"
+                variant="primary"
+                size="sm"
+                data-testid="product-knowledge-return-wizard-cta"
+                onClick={handleReturnToWizard}
+              >
+                {returnCtaLabel}
+              </TkButton>
+              <TkButton
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => consumePendingReturnWizard()}
+              >
+                {t("onboardingAssistant.pkGuideStayBtn")}
+              </TkButton>
+            </TkCluster>
+          }
+        >
+          {pendingReturn.target === "affiliate"
+            ? savedDuringGuide
+              ? t("onboardingAssistant.pkGuideAffiliateSavedBody")
+              : t("onboardingAssistant.pkGuideAffiliateBody")
+            : savedDuringGuide
+              ? t("onboardingAssistant.pkGuideCsSavedBody", { step: pendingReturn.step ?? 3 })
+              : t("onboardingAssistant.pkGuideCsBody")}
+        </TkAlert>
+      )}
 
       <TkPanel as="section" padding="none" clip data-tutorial-id="product-knowledge-library">
         <TkPanelHeader
@@ -935,6 +1024,28 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
             </TkAlert>
           ) : knowledge && draft ? (
             <TkFormStack gap="lg">
+              {pendingReturn && (
+                <TkAlert
+                  tone={savedDuringGuide && !dirty ? "success" : "info"}
+                  data-testid="product-knowledge-modal-return-banner"
+                  actions={
+                    <TkButton
+                      type="button"
+                      variant={savedDuringGuide && !dirty ? "primary" : "secondary"}
+                      size="sm"
+                      disabled={dirty}
+                      data-testid="product-knowledge-modal-return-cta"
+                      onClick={handleReturnToWizard}
+                    >
+                      {returnCtaLabel}
+                    </TkButton>
+                  }
+                >
+                  {savedDuringGuide && !dirty
+                    ? t("onboardingAssistant.pkGuideModalSavedHint")
+                    : t("onboardingAssistant.pkGuideModalEditingHint")}
+                </TkAlert>
+              )}
               {staleConflict ? (
                 <TkAlert
                   tone="warning"
