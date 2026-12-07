@@ -47,6 +47,8 @@ export interface ModalProps {
   hideCloseButton?: boolean;
   /** When true, clicking the backdrop overlay will not trigger onClose. */
   preventBackdropClose?: boolean;
+  /** When true, pressing Escape will not trigger onClose. */
+  preventEscapeClose?: boolean;
   className?: string;
   backdropClassName?: string;
   closeLabel?: string;
@@ -72,6 +74,7 @@ export function Modal({
   hideHeader = false,
   hideCloseButton,
   preventBackdropClose,
+  preventEscapeClose,
   className,
   backdropClassName,
   closeLabel = "Close",
@@ -85,6 +88,8 @@ export function Modal({
   const contentRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const preventEscapeCloseRef = useRef(Boolean(preventEscapeClose));
+  preventEscapeCloseRef.current = Boolean(preventEscapeClose);
   const titleId = useId();
 
   useEffect(() => {
@@ -107,7 +112,9 @@ export function Modal({
       if (openModalStack.at(-1) !== titleId) return;
       if (event.key === "Escape") {
         event.preventDefault();
-        onCloseRef.current();
+        if (!preventEscapeCloseRef.current) {
+          onCloseRef.current();
+        }
         return;
       }
       if (event.key !== "Tab" || !content) return;

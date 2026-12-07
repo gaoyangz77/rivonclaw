@@ -154,8 +154,9 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
   return (
     <TkModal
       isOpen={isOpen}
-      onClose={() => {}}
+      onClose={handleBrowseFirst}
       preventBackdropClose
+      preventEscapeClose
       hideHeader
       size="lg"
       padding="none"

@@ -151,4 +151,24 @@ describe("FirstRunActivationModal Free plan wording", () => {
     expect(screen.queryByText(note)).toBeNull();
     expect(screen.queryByText(i18n.t("onboardingAssistant.trialAutoActiveBadge"))).toBeNull();
   });
+
+  it("dismisses and closes when clicking the top-right × close button in both step 1 and step 2", () => {
+    mocks.store.shops = [];
+    const onRequestClose1 = vi.fn();
+    render(<FirstRunActivationModal isOpen onRequestClose={onRequestClose1} onNavigate={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("common.close") }));
+    expect(onRequestClose1).toHaveBeenCalledTimes(1);
+    expect(getOnboardingStateSnapshot().firstRunModalDismissed).toBe(true);
+    cleanup();
+
+    resetOnboardingStateForTests();
+    mocks.store.shops = [
+      { id: "shop-1", shopName: "GlowLab US", services: { customerService: { enabled: false } } },
+    ];
+    const onRequestClose2 = vi.fn();
+    render(<FirstRunActivationModal isOpen onRequestClose={onRequestClose2} onNavigate={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("common.close") }));
+    expect(onRequestClose2).toHaveBeenCalledTimes(1);
+    expect(getOnboardingStateSnapshot().firstRunModalDismissed).toBe(true);
+  });
 });
