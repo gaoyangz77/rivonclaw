@@ -160,6 +160,11 @@
   margin: 0 0 18px;
 }
 
+.sidebar-command-trigger {
+  flex: none;
+  margin-bottom: var(--tk-v1-space-3);
+}
+
 .sidebar-version {
   font-size: 13px;
   font-weight: 400;

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { GlobalBannerStack } from "../components/banners/GlobalBannerStack.js";
 import { MenuIcon, OfficeIcon, UserPlusIcon } from "../components/icons.js";
-import { ROUTES, isRouteAvailableOnHost, type RouteEntry } from "../routes.js";
+import { ROUTE_MAP, ROUTES, isRouteAvailableOnHost, type RouteEntry } from "../routes.js";
 import { getHost, hostSupports } from "../host/index.js";
 import { observer } from "mobx-react-lite";
 import { useEntityStore } from "../store/EntityStoreProvider.js";
@@ -11,7 +11,15 @@ import { useRuntimeStatus } from "../store/RuntimeStatusProvider.js";
 import { AuthModal } from "../components/modals/AuthModal.js";
 import { getUserInitial } from "../lib/user-manager.js";
 import { canSeeRoute } from "../lib/permission-scope.js";
-import { TkHierarchicalNav, holdsOnlyLinks } from "../components/design-system/index.js";
+import {
+  TkCommandTrigger,
+  TkHierarchicalNav,
+  holdsOnlyLinks,
+} from "../components/design-system/index.js";
+import {
+  GlobalCommandPalette,
+  commandPaletteShortcutLabel,
+} from "../components/navigation/GlobalCommandPalette.js";
 import {
   readCollapsedSidebarGroups,
   writeCollapsedSidebarGroups,
@@ -75,6 +83,7 @@ export const Layout = observer(function Layout({
   const user = entityStore.currentUser;
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [pendingAuthPath, setPendingAuthPath] = useState<string | null>(null);
   const [sidebarWidth, setSidebarWidth] = useState(SIDEBAR_DEFAULT);
   const [currentVersion, setCurrentVersion] = useState<string | null>(null);
@@ -223,9 +232,7 @@ export const Layout = observer(function Layout({
   const currentLabelKey = currentRoute && resolveNavLabelKey(currentRoute, { creditPlans });
   const currentPageLabel = currentLabelKey ? t(currentLabelKey) : t("common.brandName");
 
-  function handleNavigationSelect(path: string) {
-    const route = navRoutes.find((candidate) => candidate.path === path);
-    if (!route) return;
+  function navigateToRoute(route: RouteEntry) {
     setDrawerOpen(false);
     if (route.authRequired && authChecking) return;
     if (route.authRequired && !user) {
@@ -239,6 +246,18 @@ export const Layout = observer(function Layout({
       return;
     }
     onNavigate(route.path);
+  }
+
+  function handleNavigationSelect(path: string) {
+    const route = navRoutes.find((candidate) => candidate.path === path);
+    if (!route) return;
+    navigateToRoute(route);
+  }
+
+  function handleCommandNavigate(path: string) {
+    const route = ROUTE_MAP.get(path);
+    if (!route || !isRouteAvailableOnHost(route)) return;
+    navigateToRoute(route);
   }
 
   // The main list starts with every group expanded; what is remembered is the groups this person
@@ -323,6 +342,13 @@ export const Layout = observer(function Layout({
                 </>
               )}
             </h2>
+            <TkCommandTrigger
+              label={t("commandPalette.triggerLabel")}
+              shortcut={commandPaletteShortcutLabel()}
+              collapsed={collapsed}
+              className="sidebar-command-trigger"
+              onClick={() => setCommandPaletteOpen(true)}
+            />
             <TkHierarchicalNav
               key={userKey ?? "guest"}
               items={navigationItems}
@@ -394,6 +420,14 @@ export const Layout = observer(function Layout({
         onSuccess={() => {
           if (pendingAuthPath) onAuthSuccess(pendingAuthPath);
         }}
+      />
+      <GlobalCommandPalette
+        open={commandPaletteOpen}
+        onOpenChange={setCommandPaletteOpen}
+        navRoutes={navRoutes}
+        currentPath={currentPath}
+        creditPlans={creditPlans}
+        onNavigate={handleCommandNavigate}
       />
     </div>
   );

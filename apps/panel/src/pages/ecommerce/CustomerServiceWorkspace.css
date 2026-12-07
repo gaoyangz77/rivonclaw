@@ -1530,50 +1530,6 @@
   backdrop-filter: blur(2px);
 }
 
-.cs-message-working-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  align-items: center;
-  width: min(360px, 88%);
-  padding: 13px 14px;
-  border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 22%, var(--tk-v1-border-subtle));
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--tk-v1-bg-surface) 94%, var(--tk-v1-accent) 6%);
-  box-shadow: var(--tk-v1-elevation-2);
-}
-
-.cs-message-working-card strong {
-  display: block;
-  margin-bottom: 3px;
-  color: var(--tk-v1-fg-default);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.cs-message-working-card p {
-  margin: 0;
-  color: var(--tk-v1-fg-muted);
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-.cs-message-working-spinner {
-  width: 22px;
-  height: 22px;
-  border: 2px solid color-mix(in srgb, var(--tk-v1-accent) 18%, var(--tk-v1-border-subtle));
-  border-top-color: var(--tk-v1-accent);
-  border-radius: 50%;
-  animation: cs-message-working-spin 0.8s linear infinite;
-}
-
-@keyframes cs-message-working-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .cs-message-list {
   display: flex;
   min-height: 0;
