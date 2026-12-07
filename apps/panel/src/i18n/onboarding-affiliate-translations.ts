@@ -43,6 +43,11 @@ const en = {
       "AI Affiliate is ON for this shop. Creator replies and sample requests are handled automatically per your Creator Rules, with escalations sent to the workbench.",
     step4AiOffBody:
       "AI Affiliate is OFF for this shop. The campaign still finds creators and sends invitations, while you handle creator replies and sample requests yourself in the workbench—or turn it on in one click.",
+    step4AiEnablingOnLaunchBadge: "On with launch",
+    step4AiWillEnableBody:
+      "AI Affiliate will turn on automatically for this shop when you launch this plan, handling creator replies and sample requests per your Creator Rules (uncheck below if you prefer to handle replies manually).",
+    step4EnableAiOnLaunchLabel:
+      "Also turn on AI Affiliate for this shop on launch (auto-reply to creator DMs & review samples; can be turned off anytime in Creator Rules)",
     step4RoadmapTitle: "After launch: where to monitor & fine-tune",
     step4RoadmapSubtitle: "Jump directly to any module below for advanced tuning and daily operations.",
     roadmapRulesTitle: "Affiliate → Creator Rules",
@@ -139,6 +144,11 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
         "当前店铺已开启「AI 达人」：达人回消息和寄样申请会按「达人规则」自动处理，需要人工拍板的升级件会转入工作台。",
       step4AiOffBody:
         "当前店铺的「AI 达人」尚未开启：计划仍会正常找达人、发邀约，达人回复与样品申请需你在「工作台」手工处理；也可以下方一键开启。",
+      step4AiEnablingOnLaunchBadge: "随计划开启",
+      step4AiWillEnableBody:
+        "点击「创建并启用」时将顺手为本店铺开启 AI 达人自动跟进，自动回复达人私信并按达人规则审样；如希望纯人工跟进，取消下方勾选即可。",
+      step4EnableAiOnLaunchLabel:
+        "同步开启本店铺 AI 达人（自动回复达人私信与处理申样，随时可在「达人规则」中关闭）",
       step4RoadmapTitle: "发布后去哪看 & 高级调优",
       step4RoadmapSubtitle: "点击下方模块即可直达对应工作区，随时查看数据或做精细调整。",
       roadmapRulesTitle: "达人 → 达人规则",
@@ -232,6 +242,11 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
         "KI für Creator ist für diesen Shop EIN. Creator-Antworten und Musteranfragen werden gemäß Ihren Creator-Regeln automatisch bearbeitet; Eskalationen landen im Arbeitsbereich.",
       step4AiOffBody:
         "KI für Creator ist für diesen Shop AUS. Die Kampagne findet weiterhin Creator und sendet Einladungen; Antworten und Musteranfragen bearbeiten Sie selbst im Arbeitsbereich – oder schalten die KI per Klick ein.",
+      step4AiEnablingOnLaunchBadge: "Beim Start aktiv",
+      step4AiWillEnableBody:
+        "KI für Creator wird beim Starten dieses Plans automatisch für diesen Shop aktiviert und bearbeitet Creator-Antworten sowie Musteranfragen nach Ihren Regeln (unten abwählen für manuelle Bearbeitung).",
+      step4EnableAiOnLaunchLabel:
+        "KI für Creator beim Starten mit aktivieren (Creator-DMs & Muster automatisch bearbeiten; jederzeit in den Creator-Regeln abschaltbar)",
       step4RoadmapTitle: "Nach dem Start: Kontrolle & Feintuning",
       step4RoadmapSubtitle: "Klicken Sie auf ein Modul, um direkt zu Berichten oder erweiterten Regeln zu springen.",
       roadmapRulesTitle: "Creator → Creator-Regeln",
@@ -325,6 +340,11 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
         "La IA de creators está ACTIVADA en esta tienda. Las respuestas y solicitudes de muestras se gestionan automáticamente según tus reglas, enviando solo casos escalados al área de trabajo.",
       step4AiOffBody:
         "La IA de creators está DESACTIVADA en esta tienda. La campaña seguirá buscando creadores y enviando invitaciones, y tú gestionarás respuestas y muestras manualmente en el área de trabajo (o actívala en un clic).",
+      step4AiEnablingOnLaunchBadge: "Activa al lanzar",
+      step4AiWillEnableBody:
+        "La IA de creators se activará automáticamente en esta tienda al lanzar este plan y gestionará respuestas y muestras según tus reglas (desmarca abajo si prefieres hacerlo manualmente).",
+      step4EnableAiOnLaunchLabel:
+        "Activar también la IA de creators al lanzar (responde mensajes y revisa muestras; puedes desactivarla cuando quieras en Reglas de creadores)",
       step4RoadmapTitle: "Tras lanzar: dónde revisar y ajustar en detalle",
       step4RoadmapSubtitle: "Haz clic en cualquier módulo para ir directamente a las herramientas avanzadas.",
       roadmapRulesTitle: "Afiliados → Reglas de creadores",
@@ -419,6 +439,11 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
         "L’IA créateurs est ACTIVÉE pour cette boutique. Les réponses et demandes d’échantillons sont traitées automatiquement selon vos Règles créateurs, avec remontée des cas complexes dans l’espace de travail.",
       step4AiOffBody:
         "L’IA créateurs est DÉSACTIVÉE pour cette boutique. La campagne continue de trouver des créateurs et d’envoyer des invitations, mais vous gérez réponses et échantillons manuellement dans l’espace de travail — ou activez-la en un clic.",
+      step4AiEnablingOnLaunchBadge: "Activée au lancement",
+      step4AiWillEnableBody:
+        "L’IA créateurs s’activera automatiquement pour cette boutique lors du lancement du plan, pour traiter les réponses et demandes d’échantillons selon vos règles (décochez ci-dessous pour gérer manuellement).",
+      step4EnableAiOnLaunchLabel:
+        "Activer aussi l’IA créateurs au lancement (réponses auto aux messages et gestion des échantillons ; désactivable à tout moment dans Règles créateurs)",
       step4RoadmapTitle: "Après le lancement : où suivre et affiner",
       step4RoadmapSubtitle: "Cliquez sur un module ci-dessous pour accéder aux réglages avancés.",
       roadmapRulesTitle: "Affiliation → Règles créateurs",
@@ -513,6 +538,11 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
         "AI Kreator AKTIF di toko ini. Balasan kreator dan permintaan sampel diproses otomatis sesuai Aturan Kreator Anda, dan eskalasi masuk ke ruang kerja.",
       step4AiOffBody:
         "AI Kreator NONAKTIF di toko ini. Kampanye tetap mencari kreator dan mengirim undangan, sementara balasan dan sampel Anda tangani manual di ruang kerja—atau aktifkan dengan satu klik.",
+      step4AiEnablingOnLaunchBadge: "Aktif saat rilis",
+      step4AiWillEnableBody:
+        "AI Kreator akan aktif otomatis untuk toko ini saat Anda meluncurkan rencana ini guna menangani balasan kreator & sampel sesuai aturan Anda (hapus centang di bawah jika ingin menangani secara manual).",
+      step4EnableAiOnLaunchLabel:
+        "Sekalian aktifkan AI Kreator untuk toko ini saat rilis (balas DM kreator & tinjau sampel otomatis; dapat dimatikan kapan saja di Aturan Kreator)",
       step4RoadmapTitle: "Setelah rilis: tempat memantau & penyetelan lanjutan",
       step4RoadmapSubtitle: "Klik modul mana pun di bawah untuk membuka ruang kerja atau aturan lanjutan.",
       roadmapRulesTitle: "Afiliasi → Aturan Kreator",
@@ -606,6 +636,11 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
         "L’IA creator è ATTIVA per questo negozio. Risposte e richieste campioni sono gestite automaticamente in base alle Regole creator, con escalation nell’area di lavoro.",
       step4AiOffBody:
         "L’IA creator è DISATTIVATA per questo negozio. La campagna continua a trovare creator e inviare inviti, mentre risposte e campioni li gestisci tu nell’area di lavoro—oppure attivala in un clic.",
+      step4AiEnablingOnLaunchBadge: "Attiva al lancio",
+      step4AiWillEnableBody:
+        "L’IA creator si attiverà automaticamente per questo negozio al lancio del piano, gestendo risposte e richieste campioni secondo le tue regole (deseleziona sotto se preferisci gestire manualmente).",
+      step4EnableAiOnLaunchLabel:
+        "Attiva anche l’IA creator per questo negozio al lancio (risposte automatiche ai DM e gestione campioni; disattivabile in qualsiasi momento in Regole creator)",
       step4RoadmapTitle: "Dopo il lancio: dove monitorare e ottimizzare",
       step4RoadmapSubtitle: "Clicca su un modulo qui sotto per aprire subito controlli avanzati e report.",
       roadmapRulesTitle: "Affiliati → Regole creator",
@@ -699,6 +734,11 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
         "AI ครีเอเตอร์ของร้านนี้เปิดอยู่ คำตอบและคำขอตัวอย่างจะถูกจัดการอัตโนมัติตามกฎครีเอเตอร์ โดยส่งเคสพิเศษมาที่พื้นที่ทำงาน",
       step4AiOffBody:
         "AI ครีเอเตอร์ของร้านนี้ยังปิดอยู่ แคมเปญยังคงหาครีเอเตอร์และส่งคำเชิญตามปกติ ส่วนคำตอบและคำขอตัวอย่างคุณจัดการเองในพื้นที่ทำงาน หรือกดเปิดได้ทันทีด้านล่าง",
+      step4AiEnablingOnLaunchBadge: "เปิดพร้อมแคมเปญ",
+      step4AiWillEnableBody:
+        "ระบบจะเปิด AI ครีเอเตอร์ให้ร้านนี้อัตโนมัติเมื่อคุณกดสร้างและเปิดใช้งานแคมเปญ เพื่อตอบกลับครีเอเตอร์และพิจารณาคำขอตัวอย่างตามกฎ (ยกเลิกเครื่องหมายด้านล่างได้หากต้องการจัดการเอง)",
+      step4EnableAiOnLaunchLabel:
+        "เปิดใช้ AI ครีเอเตอร์สำหรับร้านนี้พร้อมกันเมื่อเปิดแคมเปญ (ตอบแชตและตรวจคำขอตัวอย่างอัตโนมัติ ปิดได้ทุกเมื่อในกฎครีเอเตอร์)",
       step4RoadmapTitle: "หลังเปิดใช้งาน: ดูผลและปรับแต่งขั้นสูงได้ที่ไหน",
       step4RoadmapSubtitle: "คลิกแต่ละเมนูด้านล่างเพื่อไปยังพื้นที่ทำงานหรือการตั้งค่าขั้นสูงได้ทันที",
       roadmapRulesTitle: "ครีเอเตอร์ → กฎครีเอเตอร์",

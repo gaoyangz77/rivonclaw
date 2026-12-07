@@ -759,6 +759,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const [guidedMode, setGuidedMode] = useState(false);
   const [configuringPrereqs, setConfiguringPrereqs] = useState(false);
   const [enablingAffiliateAi, setEnablingAffiliateAi] = useState(false);
+  const [enableAffiliateAiOnCreate, setEnableAffiliateAiOnCreate] = useState(true);
   const [prereqAutoFixFailed, setPrereqAutoFixFailed] = useState(false);
   const [wizardStep, setWizardStep] = useState(1);
   const [form, setForm] = useState<CampaignForm>(emptyForm);
@@ -1544,7 +1545,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     }
   };
 
-  const enableShopAffiliateAi = async () => {
+  const enableShopAffiliateAi = async (options?: { silent?: boolean }) => {
     if (!selectedShop || !selectedShopModel || enablingAffiliateAi) return;
     setEnablingAffiliateAi(true);
     try {
@@ -1557,7 +1558,9 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         await selectedShopModel.setAffiliateServiceEnabled(true, myDeviceId);
       }
       await shopsQuery.refetch();
-      showToast(t("onboardingAffiliate.aiOffNoticeEnabled"), "success");
+      if (!options?.silent) {
+        showToast(t("onboardingAffiliate.aiOffNoticeEnabled"), "success");
+      }
     } catch (error) {
       showToast(
         t("onboardingAffiliate.aiOffNoticeEnableFailed", {
@@ -1574,6 +1577,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     if (!wizardOpen) {
       autoFixedShopIdsRef.current.clear();
       setPrereqAutoFixFailed(false);
+      setEnableAffiliateAiOnCreate(true);
       return;
     }
     if (
@@ -1998,6 +2002,14 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       });
       const created = result.data?.writeAffiliateCampaign;
       if (!created) throw new Error(t("ecommerce.affiliateCampaign.createFailed"));
+      if (
+        !editingCampaignId &&
+        enableAffiliateAiOnCreate &&
+        showAffiliateAiOffNotice &&
+        canEnableAffiliateAi
+      ) {
+        await enableShopAffiliateAi({ silent: true });
+      }
       if (!editingCampaignId) {
         completeOnboardingMilestone("affiliateQuickstartDone");
         setLastCreatedCampaignId(created.id);
@@ -3886,7 +3898,9 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   {t("onboardingAffiliate.guidedNoShopBody")}
                 </TkAlert>
               )}
-              {showAffiliateAiOffNotice && !(wizardStep === 4 && isGuidedActive) && (
+              {showAffiliateAiOffNotice &&
+                (Boolean(editingCampaignId) || !canEnableAffiliateAi) &&
+                !(wizardStep === 4 && isGuidedActive) && (
                 <TkAlert
                   tone="info"
                   className="affiliate-campaign-guided-alert"
@@ -5222,12 +5236,20 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                       title={t("onboardingAffiliate.step4TwoHalvesTitle")}
                       actions={
                         selectedShop ? (
-                          <TkBadge tone={showAffiliateAiOffNotice ? "neutral" : "success"}>
-                            {t(
-                              showAffiliateAiOffNotice
-                                ? "shopSettings.values.off"
-                                : "shopSettings.values.on",
-                            )}
+                          <TkBadge
+                            tone={
+                              !showAffiliateAiOffNotice
+                                ? "success"
+                                : canEnableAffiliateAi && enableAffiliateAiOnCreate
+                                  ? "info"
+                                  : "neutral"
+                            }
+                          >
+                            {!showAffiliateAiOffNotice
+                              ? t("shopSettings.values.on")
+                              : canEnableAffiliateAi && enableAffiliateAiOnCreate
+                                ? t("onboardingAffiliate.step4AiEnablingOnLaunchBadge")
+                                : t("shopSettings.values.off")}
                           </TkBadge>
                         ) : undefined
                       }
@@ -5243,27 +5265,20 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                         <div>
                           <strong>{t("onboardingAffiliate.step4AiHalfLabel")}</strong>
                           <TkText as="p" tone="muted" size="supporting">
-                            {t(
-                              showAffiliateAiOffNotice
-                                ? "onboardingAffiliate.step4AiOffBody"
-                                : "onboardingAffiliate.step4AiOnBody",
-                            )}
+                            {!showAffiliateAiOffNotice
+                              ? t("onboardingAffiliate.step4AiOnBody")
+                              : canEnableAffiliateAi && enableAffiliateAiOnCreate
+                                ? t("onboardingAffiliate.step4AiWillEnableBody")
+                                : t("onboardingAffiliate.step4AiOffBody")}
                           </TkText>
                         </div>
                         {showAffiliateAiOffNotice && canEnableAffiliateAi && (
-                          <div>
-                            <TkButton
-                              type="button"
-                              variant="secondary"
-                              size="sm"
-                              loading={enablingAffiliateAi}
-                              disabled={enablingAffiliateAi}
-                              onClick={() => void enableShopAffiliateAi()}
-                              data-testid="affiliate-step4-ai-enable-cta"
-                            >
-                              {t("onboardingAffiliate.aiOffNoticeAction")}
-                            </TkButton>
-                          </div>
+                          <TkCheckbox
+                            data-testid="affiliate-step4-enable-ai-checkbox"
+                            checked={enableAffiliateAiOnCreate}
+                            onChange={setEnableAffiliateAiOnCreate}
+                            label={t("onboardingAffiliate.step4EnableAiOnLaunchLabel")}
+                          />
                         )}
                       </TkFormStack>
                     </TkPanelBody>
@@ -5339,6 +5354,19 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   </TkPanel>
                 </TkFormStack>
               )}
+              {!isGuidedActive &&
+                !editingCampaignId &&
+                showAffiliateAiOffNotice &&
+                canEnableAffiliateAi && (
+                  <TkPanel as="section" variant="subtle" padding="sm">
+                    <TkCheckbox
+                      data-testid="affiliate-step4-enable-ai-checkbox"
+                      checked={enableAffiliateAiOnCreate}
+                      onChange={setEnableAffiliateAiOnCreate}
+                      label={t("onboardingAffiliate.step4EnableAiOnLaunchLabel")}
+                    />
+                  </TkPanel>
+                )}
             </div>
           )}
         </TkModalBody>
@@ -5398,7 +5426,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   type="button"
                   variant="primary"
                   onClick={() => void createCampaign()}
-                  disabled={writeCampaignState.loading}
+                  disabled={writeCampaignState.loading || enablingAffiliateAi}
                 >
                   {writeCampaignState.loading
                     ? t("ecommerce.affiliateCampaign.activating")

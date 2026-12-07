@@ -280,82 +280,224 @@ describe("AffiliateCampaignPage guided mode", () => {
     expect(setAffiliateServiceEnabled).not.toHaveBeenCalled();
     expect(enableAffiliateServiceOnBackend).not.toHaveBeenCalled();
     expect(screen.queryByTestId("affiliate-prereq-notice")).toBeNull();
+    // Steps 1-3 stay clean when the shop owner can enable AI Affiliate at launch in Step 4.
+    expect(screen.queryByTestId("affiliate-ai-off-notice")).toBeNull();
+  });
+
+  it("shows read-only AI Affiliate notice in Step 1 when the viewer cannot enable it", async () => {
+    mockState.shops = [makeRealShop({
+      services: {
+        affiliateService: { enabled: false, campaignDailyCreatorOutreachLimit: 100 },
+      } as unknown as GQL.Shop["services"],
+    })];
+    mockState.entityStore.shops = [{ id: "shop-us-1" }];
+    requestOnboardingWizard("affiliate");
+
+    render(<AffiliateCampaignPage />);
+
     expect(await screen.findByTestId("affiliate-ai-off-notice")).toBeTruthy();
+    expect(screen.queryByTestId("affiliate-ai-enable-cta")).toBeNull();
   });
 
-  it("turns AI Affiliate on only when the person clicks the button (desktop)", async () => {
-    mockState.shops = [makeRealShop({
-      services: {
-        affiliateService: { enabled: false, campaignDailyCreatorOutreachLimit: 100 },
-      } as unknown as GQL.Shop["services"],
-    })];
-    const setAffiliateServiceEnabled = vi.fn(async () => ({}));
-    mockState.entityStore.shops = [{ id: "shop-us-1", setAffiliateServiceEnabled }];
-    requestOnboardingWizard("affiliate");
+  it("turns AI Affiliate on automatically at launch when default checkbox stays checked (desktop, web, error, and opt-out)", async () => {
+    const setupStep4Launch = async ({
+      hostKind,
+      setAffiliateServiceEnabled,
+      enableAffiliateServiceOnBackend,
+    }: {
+      hostKind: "desktop" | "web";
+      setAffiliateServiceEnabled: (enabled: boolean) => Promise<unknown>;
+      enableAffiliateServiceOnBackend?: () => Promise<unknown>;
+    }) => {
+      if (hostKind === "web") {
+        installHost({ kind: "web", capabilities: new Set() } as unknown as HostAdapter);
+      } else {
+        installHost(null as unknown as HostAdapter);
+      }
+      mockState.writeCampaign.mockResolvedValue({
+        data: {
+          writeAffiliateCampaign: {
+            id: "camp-real-1",
+            shopId: "shop-us-1",
+            name: "Vitamin C Launch",
+            status: GQL.AffiliateCampaignStatus.Active,
+          },
+        },
+      });
+      mockState.shops = [makeRealShop({
+        services: {
+          affiliateService: { enabled: false, campaignDailyCreatorOutreachLimit: 100 },
+        } as unknown as GQL.Shop["services"],
+      })];
+      mockState.entityStore.shops = [
+        {
+          id: "shop-us-1",
+          setAffiliateServiceEnabled,
+          ...(enableAffiliateServiceOnBackend ? { enableAffiliateServiceOnBackend } : {}),
+        },
+      ];
+      mockState.resolveProduct.mockResolvedValue({
+        data: {
+          affiliateCampaignProductPreview: {
+            productId: "1729481029384",
+            title: "Vitamin C Brightening Serum 30ml",
+            categoryPathNames: ["Beauty", "Skincare"],
+            minimumPriceUsdAmount: 24.99,
+            maximumPriceUsdAmount: 24.99,
+            brandName: "GlowLab",
+            observedAt: "2026-12-01T10:00:00Z",
+            status: "ACTIVATE",
+            snapshotHash: "hash-1",
+            coverImage: null,
+          },
+        },
+      });
+      mockState.suggestMessage.mockResolvedValue({
+        data: {
+          suggestAffiliateCampaignMessageTemplate: {
+            text: "Hi {{creator_name}}, would love to send you {{product_name}} from {{shop_name}}!",
+            collaborationInvitationText: "Free sample + 15% commission on our Vitamin C Serum.",
+            productShortName: "Vitamin C Brightening Serum",
+            source: GQL.AffiliateCampaignMessageTemplateSource.AiGenerated,
+          },
+        },
+      });
 
-    render(<AffiliateCampaignPage />);
+      requestOnboardingWizard("affiliate");
+      render(<AffiliateCampaignPage />);
 
-    const button = await screen.findByTestId("affiliate-ai-enable-cta");
-    expect(setAffiliateServiceEnabled).not.toHaveBeenCalled();
-    fireEvent.click(button);
-    await waitFor(() => {
-      expect(setAffiliateServiceEnabled).toHaveBeenCalledWith(true, null);
-    });
-    await waitFor(() => {
-      expect(mockState.showToast).toHaveBeenCalledWith(
-        "AI Affiliate is now on for this shop.",
-        "success",
+      await screen.findByTestId("affiliate-guided-banner");
+      fireEvent.change(
+        screen.getByLabelText(i18n.t("ecommerce.affiliateCampaign.campaignName")),
+        { target: { value: "Vitamin C Launch" } },
       );
+      fireEvent.change(
+        screen.getByLabelText(i18n.t("ecommerce.affiliateCampaign.productIdLabel")),
+        { target: { value: "1729481029384" } },
+      );
+      fireEvent.click(
+        screen.getByRole("button", { name: i18n.t("ecommerce.affiliateCampaign.fetchProduct") }),
+      );
+      expect(await screen.findByText("Vitamin C Brightening Serum 30ml")).toBeTruthy();
+
+      fireEvent.click(
+        screen.getByRole("button", { name: new RegExp(i18n.t("ecommerce.affiliateCampaign.continue"), "i") }),
+      );
+      await waitFor(() => {
+        expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("2");
+      });
+      fireEvent.click(screen.getByTestId("affiliate-apply-starter-defaults"));
+      fireEvent.click(
+        screen.getByRole("button", { name: new RegExp(i18n.t("ecommerce.affiliateCampaign.continue"), "i") }),
+      );
+      await waitFor(() => {
+        expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("3");
+      });
+      const aiBtnLabel = i18n.t(
+        campaignAiButtonLabelKey({
+          templateText: "",
+          collaborationInvitationText: "",
+          firstTouchMode: GQL.AffiliateCampaignFirstTouchMode.DirectMessage,
+        }),
+      );
+      fireEvent.click(screen.getByRole("button", { name: aiBtnLabel }));
+      await waitFor(() => {
+        expect(mockState.suggestMessage).toHaveBeenCalled();
+      });
+      fireEvent.click(
+        screen.getByRole("button", { name: new RegExp(i18n.t("ecommerce.affiliateCampaign.continue"), "i") }),
+      );
+      await waitFor(() => {
+        expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("4");
+      });
+    };
+
+    // 1. Desktop: default checked enables AI Affiliate on submit
+    const desktopEnable = vi.fn(async (_enabled: boolean) => ({}));
+    await setupStep4Launch({
+      hostKind: "desktop",
+      setAffiliateServiceEnabled: desktopEnable,
     });
-  });
-
-  it("uses enableAffiliateServiceOnBackend on web host when the person clicks the button", async () => {
-    installHost({
-      kind: "web",
-      capabilities: new Set(),
-    } as unknown as HostAdapter);
-    mockState.shops = [makeRealShop({
-      services: {
-        affiliateService: { enabled: false, campaignDailyCreatorOutreachLimit: 100 },
-      } as unknown as GQL.Shop["services"],
-    })];
-    const setAffiliateServiceEnabled = vi.fn(async () => ({}));
-    const enableAffiliateServiceOnBackend = vi.fn(async () => ({}));
-    mockState.entityStore.shops = [
-      { id: "shop-us-1", setAffiliateServiceEnabled, enableAffiliateServiceOnBackend },
-    ];
-    requestOnboardingWizard("affiliate");
-
-    render(<AffiliateCampaignPage />);
-
-    fireEvent.click(await screen.findByTestId("affiliate-ai-enable-cta"));
+    const desktopCheckbox = screen.getByTestId("affiliate-step4-enable-ai-checkbox") as HTMLInputElement;
+    expect(desktopCheckbox.checked).toBe(true);
+    expect(desktopEnable).not.toHaveBeenCalled();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: new RegExp(i18n.t("ecommerce.affiliateCampaign.createAndActivate"), "i"),
+      }),
+    );
     await waitFor(() => {
-      expect(enableAffiliateServiceOnBackend).toHaveBeenCalledTimes(1);
+      expect(mockState.writeCampaign).toHaveBeenCalledTimes(1);
+      expect(desktopEnable).toHaveBeenCalledWith(true, null);
     });
-    expect(setAffiliateServiceEnabled).not.toHaveBeenCalled();
-  });
+    cleanup();
+    resetOnboardingStateForTests();
+    vi.clearAllMocks();
 
-  it("shows an error toast when turning AI Affiliate on fails", async () => {
-    mockState.shops = [makeRealShop({
-      services: {
-        affiliateService: { enabled: false, campaignDailyCreatorOutreachLimit: 100 },
-      } as unknown as GQL.Shop["services"],
-    })];
-    const setAffiliateServiceEnabled = vi.fn(async () => {
+    // 2. Web: uses enableAffiliateServiceOnBackend on submit
+    const webDesktopFn = vi.fn(async (_enabled: boolean) => ({}));
+    const webBackendFn = vi.fn(async () => ({}));
+    await setupStep4Launch({
+      hostKind: "web",
+      setAffiliateServiceEnabled: webDesktopFn,
+      enableAffiliateServiceOnBackend: webBackendFn,
+    });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: new RegExp(i18n.t("ecommerce.affiliateCampaign.createAndActivate"), "i"),
+      }),
+    );
+    await waitFor(() => {
+      expect(mockState.writeCampaign).toHaveBeenCalledTimes(1);
+      expect(webBackendFn).toHaveBeenCalledTimes(1);
+    });
+    expect(webDesktopFn).not.toHaveBeenCalled();
+    cleanup();
+    resetOnboardingStateForTests();
+    vi.clearAllMocks();
+
+    // 3. Error enabling AI Affiliate still completes campaign launch & surfaces error toast
+    const failingEnable = vi.fn(async (_enabled: boolean) => {
       throw new Error("boom");
     });
-    mockState.entityStore.shops = [{ id: "shop-us-1", setAffiliateServiceEnabled }];
-    requestOnboardingWizard("affiliate");
-
-    render(<AffiliateCampaignPage />);
-
-    fireEvent.click(await screen.findByTestId("affiliate-ai-enable-cta"));
+    await setupStep4Launch({
+      hostKind: "desktop",
+      setAffiliateServiceEnabled: failingEnable,
+    });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: new RegExp(i18n.t("ecommerce.affiliateCampaign.createAndActivate"), "i"),
+      }),
+    );
     await waitFor(() => {
+      expect(mockState.writeCampaign).toHaveBeenCalledTimes(1);
       expect(mockState.showToast).toHaveBeenCalledWith(
         "Could not turn on AI Affiliate: boom",
         "error",
       );
     });
+    cleanup();
+    resetOnboardingStateForTests();
+    vi.clearAllMocks();
+
+    // 4. Unchecking skips enabling AI Affiliate
+    const optedOutEnable = vi.fn(async (_enabled: boolean) => ({}));
+    await setupStep4Launch({
+      hostKind: "desktop",
+      setAffiliateServiceEnabled: optedOutEnable,
+    });
+    const optOutCheckbox = screen.getByTestId("affiliate-step4-enable-ai-checkbox") as HTMLInputElement;
+    fireEvent.click(optOutCheckbox);
+    expect(optOutCheckbox.checked).toBe(false);
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: new RegExp(i18n.t("ecommerce.affiliateCampaign.createAndActivate"), "i"),
+      }),
+    );
+    await waitFor(() => {
+      expect(mockState.writeCampaign).toHaveBeenCalledTimes(1);
+    });
+    expect(optedOutEnable).not.toHaveBeenCalled();
   });
 
   it("shows no AI Affiliate notice when the switch is already on", async () => {
@@ -656,14 +798,14 @@ describe("AffiliateCampaignPage guided mode", () => {
         expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("4");
       });
 
-      // Step 4 Two Halves + one-click Turn on AI Affiliate
+      // Step 4 Two Halves + default-checked enable-on-launch checkbox
       const twoHalves = screen.getByTestId("affiliate-guided-step4-two-halves");
       expect(twoHalves.textContent).toContain("Active outreach");
       expect(twoHalves.textContent).toContain("Auto-reply & sample review");
-      fireEvent.click(screen.getByTestId("affiliate-step4-ai-enable-cta"));
-      await waitFor(() => {
-        expect(setAffiliateServiceEnabled).toHaveBeenCalledWith(true, null);
-      });
+      expect(twoHalves.textContent).toContain("On with launch");
+      const enableCheckbox = screen.getByTestId("affiliate-step4-enable-ai-checkbox") as HTMLInputElement;
+      expect(enableCheckbox.checked).toBe(true);
+      expect(setAffiliateServiceEnabled).not.toHaveBeenCalled();
 
       // Step 4 Collapsible Roadmap with all 6 destinations
       const roadmap = screen.getByTestId("affiliate-guided-step4-roadmap");
