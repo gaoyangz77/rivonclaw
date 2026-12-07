@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { GQL } from "@rivonclaw/core";
 import {
+  findUsCrossBorderShops,
+  isUsCrossBorderShop,
   onboardingMarkets,
   onboardingPlatforms,
   onboardingSellerTypes,
@@ -65,5 +67,41 @@ describe("shop onboarding combinations", () => {
     expect(platformAppsForOnboardingSelection(availableApps, "TIKTOK_SHOP", "BR", "LOCAL")).toEqual([
       brazilApp,
     ]);
+  });
+
+  it("detects US Cross-Border shops via platformAppId and market/region", () => {
+    const platformApps = [
+      { id: "us-local", market: GQL.PlatformMarket.Us, sellerType: GQL.PlatformSellerType.Local },
+      {
+        id: "us-cb",
+        market: GQL.PlatformMarket.Us,
+        sellerType: GQL.PlatformSellerType.CrossBorder,
+      },
+      {
+        id: "gb-cb",
+        market: GQL.PlatformMarket.Gb,
+        sellerType: GQL.PlatformSellerType.CrossBorder,
+      },
+      {
+        id: "legacy-cb",
+        market: GQL.PlatformMarket.Row,
+        sellerType: GQL.PlatformSellerType.CrossBorder,
+      },
+    ];
+    const shops = [
+      { id: "s1", platformAppId: "us-local", region: "US", shopName: "US Local Shop" },
+      { id: "s2", platformAppId: "us-cb", region: "US", shopName: "US CB Shop" },
+      { id: "s3", platformAppId: "gb-cb", region: "GB", shopName: "UK CB Shop" },
+      { id: "s4", platformAppId: "legacy-cb", region: "US", shopName: "Legacy US CB" },
+      { id: "s5", platformAppId: null, region: "US", shopName: "Missing App" },
+    ];
+
+    expect(isUsCrossBorderShop(null, platformApps)).toBe(false);
+    expect(isUsCrossBorderShop(shops[0], platformApps)).toBe(false);
+    expect(isUsCrossBorderShop(shops[1], platformApps)).toBe(true);
+    expect(isUsCrossBorderShop(shops[2], platformApps)).toBe(false);
+    expect(isUsCrossBorderShop(shops[3], platformApps)).toBe(true);
+    expect(isUsCrossBorderShop(shops[4], platformApps)).toBe(false);
+    expect(findUsCrossBorderShops(shops, platformApps).map((s) => s.id)).toEqual(["s2", "s4"]);
   });
 });

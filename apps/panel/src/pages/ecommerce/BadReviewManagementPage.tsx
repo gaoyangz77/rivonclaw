@@ -139,6 +139,9 @@ export const BadReviewManagementPage = observer(function BadReviewManagementPage
         description={t("onboardingModules.badReviewGuideDesc")}
         ctaLabel={firstReview ? t("onboardingModules.aiSuggestionBtn") : undefined}
         onCtaClick={firstReview ? () => badReview.selectReview(firstReview.id) : undefined}
+        alreadyConfigured={entityStore.shops.some((shop) =>
+          Boolean(shop.services?.customerService?.reviewOptimization?.badReviewReachout?.enabled),
+        )}
       />
       <PlanFeatureNotice
         feature={GQL.PlanFeature.BadReviewFollowUp}

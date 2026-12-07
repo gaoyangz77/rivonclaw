@@ -21,7 +21,6 @@
     "components/onboarding/GuidedCoach.css": 20,
     "components/onboarding/ModuleNuxBanner.css": 36,
     "components/onboarding/OnboardingAssistantDrawer.css": 57,
-    "components/onboarding/OnboardingChecklistBar.css": 28,
     "components/UserMenu.css": 70,
     "layout/Layout.css": 144,
     "pages/account/AccountBadges.css": 2,

@@ -5,10 +5,12 @@ import i18n from "../../i18n/index.js";
 import { installHost, type HostAdapter } from "../../host/index.js";
 import {
   ONBOARDING_STATE_STORAGE_KEY,
+  completeOnboardingMilestone,
   dismissModuleGuide,
   getOnboardingStateSnapshot,
   hydrateOnboardingState,
   resetOnboardingStateForTests,
+  setAssistantDismissed,
   setDemoModeActive,
 } from "../../lib/onboarding-state.js";
 import {
@@ -19,11 +21,13 @@ import {
 
 const mocks = vi.hoisted(() => ({
   store: {
+    currentUser: { userId: "user-1", isOwner: true } as { userId: string; isOwner?: boolean } | null,
     shops: [] as Array<{
       id: string;
       shopName: string;
       alias: string | null;
       authStatus: string;
+      services?: { customerService?: { enabled?: boolean } };
     }>,
   },
 }));
@@ -62,6 +66,7 @@ function installMockHost(initialSettings: Record<string, string> = {}) {
 describe("ModuleNuxBanner", () => {
   beforeEach(async () => {
     resetOnboardingStateForTests();
+    mocks.store.currentUser = { userId: "user-1", isOwner: true };
     mocks.store.shops = [];
     await i18n.changeLanguage("en");
   });
@@ -169,11 +174,59 @@ describe("ModuleNuxBanner", () => {
     expect(btn.disabled).toBe(true);
     expect(btn.getAttribute("aria-busy")).toBe("true");
   });
+
+  it("auto-hides for sub-accounts, graduated users, dismissed assistant, or already-configured modules", () => {
+    // Sub-account hides banner
+    mocks.store.currentUser = { userId: "staff-1", isOwner: false };
+    render(<ModuleNuxBanner moduleKey="ads" title="Ads" description="Desc" />);
+    expect(screen.queryByTestId("module-nux-banner-ads")).toBeNull();
+    cleanup();
+
+    // Owner sees banner when not configured and not graduated
+    mocks.store.currentUser = { userId: "owner-1", isOwner: true };
+    const { rerender } = render(
+      <ModuleNuxBanner moduleKey="ads" title="Ads" description="Desc" />,
+    );
+    expect(screen.getByTestId("module-nux-banner-ads")).toBeTruthy();
+
+    // alreadyConfigured hides banner
+    rerender(
+      <ModuleNuxBanner moduleKey="ads" title="Ads" description="Desc" alreadyConfigured />,
+    );
+    expect(screen.queryByTestId("module-nux-banner-ads")).toBeNull();
+
+    // assistantDismissed hides banner
+    rerender(<ModuleNuxBanner moduleKey="ads" title="Ads" description="Desc" />);
+    expect(screen.getByTestId("module-nux-banner-ads")).toBeTruthy();
+    act(() => {
+      setAssistantDismissed(true);
+    });
+    expect(screen.queryByTestId("module-nux-banner-ads")).toBeNull();
+
+    // All core milestones complete (with derived CS enabled) hides banner
+    act(() => {
+      setAssistantDismissed(false);
+      completeOnboardingMilestone("affiliateQuickstartDone");
+    });
+    mocks.store.shops = [
+      {
+        id: "s1",
+        shopName: "Shop 1",
+        alias: null,
+        authStatus: "AUTHORIZED",
+        services: { customerService: { enabled: true } },
+      },
+    ];
+    cleanup();
+    render(<ModuleNuxBanner moduleKey="ads" title="Ads" description="Desc" />);
+    expect(screen.queryByTestId("module-nux-banner-ads")).toBeNull();
+  });
 });
 
 describe("StoreDiagnosticPromptStrip & useStoreDiagnosticPrompts", () => {
   beforeEach(async () => {
     resetOnboardingStateForTests();
+    mocks.store.currentUser = { userId: "user-1", isOwner: true };
     mocks.store.shops = [];
     await i18n.changeLanguage("en");
   });
@@ -222,5 +275,56 @@ describe("StoreDiagnosticPromptStrip & useStoreDiagnosticPrompts", () => {
     expect(onSelectPrompt).toHaveBeenCalledWith(
       expect.stringContaining("Brightloom Flagship"),
     );
+
+    // Dismiss button hides the strip
+    fireEvent.click(screen.getByTestId("store-diagnostic-strip-dismiss"));
+    expect(getOnboardingStateSnapshot().dismissedModuleGuides.chatDiagnosis).toBe(true);
+    expect(screen.queryByTestId("store-diagnostic-strip")).toBeNull();
+  });
+
+  it("hides StoreDiagnosticPromptStrip when chatDiagnosisDone, assistantDismissed, or non-owner", () => {
+    mocks.store.currentUser = { userId: "owner-1", isOwner: true };
+    mocks.store.shops = [
+      { id: "s2", shopName: "Brightloom US", alias: null, authStatus: "AUTHORIZED" },
+    ];
+    const { result } = renderHook(() => useStoreDiagnosticPrompts());
+    const { rerender } = render(
+      <StoreDiagnosticPromptStrip
+        shopName={result.current.shopName!}
+        prompts={result.current.prompts}
+        onSelectPrompt={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId("store-diagnostic-strip")).toBeTruthy();
+
+    act(() => {
+      completeOnboardingMilestone("chatDiagnosisDone");
+    });
+    expect(screen.queryByTestId("store-diagnostic-strip")).toBeNull();
+
+    resetOnboardingStateForTests();
+    act(() => {
+      setAssistantDismissed(true);
+    });
+    rerender(
+      <StoreDiagnosticPromptStrip
+        shopName={result.current.shopName!}
+        prompts={result.current.prompts}
+        onSelectPrompt={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTestId("store-diagnostic-strip")).toBeNull();
+
+    resetOnboardingStateForTests();
+    mocks.store.currentUser = { userId: "staff-1", isOwner: false };
+    cleanup();
+    render(
+      <StoreDiagnosticPromptStrip
+        shopName={result.current.shopName!}
+        prompts={result.current.prompts}
+        onSelectPrompt={vi.fn()}
+      />,
+    );
+    expect(screen.queryByTestId("store-diagnostic-strip")).toBeNull();
   });
 });

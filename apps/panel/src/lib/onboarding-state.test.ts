@@ -6,21 +6,28 @@ import {
   ONBOARDING_STATE_STORAGE_KEY,
   completeOnboardingMilestone,
   consumeOnboardingWizard,
+  consumeOnboardingWizardStep,
+  consumePendingReturnWizard,
   countCompletedMilestones,
   disableDemoModeForRealShop,
+  dismissAllModuleGuides,
   dismissModuleGuide,
   getOnboardingStateSnapshot,
   hydrateOnboardingState,
   isOnboardingChecklistComplete,
   requestOnboardingWizard,
   resetOnboardingStateForTests,
+  resolveEffectiveMilestones,
+  setAssistantDismissed,
   setChecklistCollapsed,
   setChecklistDismissed,
   setDemoModeActive,
   setFirstRunModalDismissed,
-  setAssistantDismissed,
   setLastCreatedCampaignId,
   setOnboardingAutoOpened,
+  setOnboardingUserScope,
+  setPendingReturnWizard,
+  shouldShowModuleNuxBanner,
   syncRealShopPresence,
   useOnboardingState,
 } from "./onboarding-state.js";
@@ -186,6 +193,8 @@ describe("onboarding-state", () => {
         chatDiagnosisDone: false,
       },
       pendingWizard: "chat-diagnosis",
+      pendingWizardStep: null,
+      pendingReturnWizard: null,
       dismissedModuleGuides: { "product-knowledge": true },
       lastCreatedCampaignId: "camp-123",
     });
@@ -257,5 +266,137 @@ describe("onboarding-state", () => {
     expect(DEMO_STORE_FIXTURE.pendingAfterSaleCount).toBe(2);
     expect(DEMO_STORE_FIXTURE.afterSaleRequests).toHaveLength(2);
     expect(DEMO_STORE_FIXTURE.badReviewTotalCount).toBe(1);
+  });
+
+  it("scopes storage by userId with legacy fallback and resets in-memory state on switch", async () => {
+    const legacyState = {
+      demoModeActive: true,
+      milestones: {
+        shopConnectedAndDiagnosed: true,
+        affiliateQuickstartDone: false,
+        csQuickstartDone: false,
+        chatDiagnosisDone: false,
+      },
+    };
+    const user2State = {
+      assistantDismissed: true,
+      milestones: {
+        shopConnectedAndDiagnosed: true,
+        affiliateQuickstartDone: true,
+        csQuickstartDone: true,
+        chatDiagnosisDone: true,
+      },
+    };
+    const { settingsStore } = createMockHost({
+      [ONBOARDING_STATE_STORAGE_KEY]: JSON.stringify(legacyState),
+      [`${ONBOARDING_STATE_STORAGE_KEY}:user-2`]: JSON.stringify(user2State),
+    });
+
+    // user-1 has no scoped key yet -> falls back to legacy key, then writes to user-1 scoped key.
+    setOnboardingUserScope("user-1");
+    await hydrateOnboardingState();
+    expect(getOnboardingStateSnapshot().demoModeActive).toBe(true);
+    expect(getOnboardingStateSnapshot().milestones.shopConnectedAndDiagnosed).toBe(true);
+
+    completeOnboardingMilestone("affiliateQuickstartDone");
+    expect(settingsStore[`${ONBOARDING_STATE_STORAGE_KEY}:user-1`]).toBeTruthy();
+    expect(JSON.parse(settingsStore[`${ONBOARDING_STATE_STORAGE_KEY}:user-1`]!).milestones.affiliateQuickstartDone).toBe(true);
+
+    // Switching to user-2 resets in-memory state immediately and loads user-2's scoped key.
+    setOnboardingUserScope("user-2");
+    expect(getOnboardingStateSnapshot().demoModeActive).toBe(false);
+    expect(getOnboardingStateSnapshot().milestones.affiliateQuickstartDone).toBe(false);
+
+    await hydrateOnboardingState();
+    expect(getOnboardingStateSnapshot().assistantDismissed).toBe(true);
+    expect(getOnboardingStateSnapshot().milestones.csQuickstartDone).toBe(true);
+
+    // Switching to fresh user-3 with no scoped key does not inherit user-2's state.
+    delete settingsStore[ONBOARDING_STATE_STORAGE_KEY];
+    setOnboardingUserScope("user-3");
+    await hydrateOnboardingState();
+    expect(getOnboardingStateSnapshot().assistantDismissed).toBe(false);
+    expect(getOnboardingStateSnapshot().milestones.shopConnectedAndDiagnosed).toBe(false);
+  });
+
+  it("supports wizard step, return-to-wizard handoff, effective milestones, and NUX banner rules", () => {
+    createMockHost();
+
+    requestOnboardingWizard("cs", 2);
+    expect(getOnboardingStateSnapshot().pendingWizard).toBe("cs");
+    expect(getOnboardingStateSnapshot().pendingWizardStep).toBe(2);
+    expect(consumeOnboardingWizard("cs")).toBe("cs");
+    expect(getOnboardingStateSnapshot().pendingWizard).toBeNull();
+    expect(consumeOnboardingWizardStep()).toBe(2);
+    expect(consumeOnboardingWizardStep()).toBeNull();
+
+    setPendingReturnWizard({
+      target: "cs",
+      step: 2,
+      returnPath: "/commerce/customer-service/conversations",
+    });
+    expect(getOnboardingStateSnapshot().pendingReturnWizard).toEqual({
+      target: "cs",
+      step: 2,
+      returnPath: "/commerce/customer-service/conversations",
+    });
+    expect(consumePendingReturnWizard()).toEqual({
+      target: "cs",
+      step: 2,
+      returnPath: "/commerce/customer-service/conversations",
+    });
+    expect(consumePendingReturnWizard()).toBeNull();
+
+    const effective = resolveEffectiveMilestones(getOnboardingStateSnapshot(), {
+      shopCount: 2,
+      hasAnyCsEnabled: true,
+      hasAnyAffiliateCampaign: false,
+    });
+    expect(effective).toEqual({
+      shopConnectedAndDiagnosed: true,
+      affiliateQuickstartDone: false,
+      csQuickstartDone: true,
+      chatDiagnosisDone: false,
+    });
+
+    expect(
+      shouldShowModuleNuxBanner(getOnboardingStateSnapshot(), {
+        moduleKey: "ads",
+        isOwner: true,
+        allCoreDone: false,
+        alreadyConfigured: false,
+      }),
+    ).toBe(true);
+    expect(
+      shouldShowModuleNuxBanner(getOnboardingStateSnapshot(), {
+        moduleKey: "ads",
+        isOwner: false,
+        allCoreDone: false,
+      }),
+    ).toBe(false);
+    expect(
+      shouldShowModuleNuxBanner(getOnboardingStateSnapshot(), {
+        moduleKey: "ads",
+        isOwner: true,
+        allCoreDone: true,
+      }),
+    ).toBe(false);
+    expect(
+      shouldShowModuleNuxBanner(getOnboardingStateSnapshot(), {
+        moduleKey: "ads",
+        isOwner: true,
+        allCoreDone: false,
+        alreadyConfigured: true,
+      }),
+    ).toBe(false);
+
+    dismissAllModuleGuides();
+    expect(
+      shouldShowModuleNuxBanner(getOnboardingStateSnapshot(), {
+        moduleKey: "afterSale",
+        isOwner: true,
+        allCoreDone: false,
+      }),
+    ).toBe(false);
   });
 });

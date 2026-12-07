@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import {
   TkAlert,
@@ -7,8 +8,14 @@ import {
   TkPanel,
   type TkBadgeTone,
 } from "../design-system/index.js";
-import { dismissModuleGuide, useOnboardingState } from "../../lib/onboarding-state.js";
+import {
+  dismissModuleGuide,
+  resolveEffectiveMilestones,
+  shouldShowModuleNuxBanner,
+  useOnboardingState,
+} from "../../lib/onboarding-state.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import { onboardingGuideStepKeys } from "./OnboardingGuideEntry.js";
 import "./ModuleNuxBanner.css";
 
 export type ModuleNuxKey = "afterSale" | "badReview" | "ads";
@@ -24,12 +31,13 @@ export interface ModuleNuxBannerProps {
   onCtaClick?: () => void;
   ctaLoading?: boolean;
   ctaDisabled?: boolean;
+  alreadyConfigured?: boolean;
   dismissLabel?: string;
   className?: string;
   "data-testid"?: string;
 }
 
-export function ModuleNuxBanner({
+export const ModuleNuxBanner = observer(function ModuleNuxBanner({
   moduleKey,
   title,
   description,
@@ -40,14 +48,31 @@ export function ModuleNuxBanner({
   onCtaClick,
   ctaLoading = false,
   ctaDisabled = false,
+  alreadyConfigured = false,
   dismissLabel,
   className,
   "data-testid": testId,
 }: ModuleNuxBannerProps) {
   const { t } = useTranslation();
   const onboarding = useOnboardingState();
+  const entityStore = useEntityStore();
 
-  if (onboarding.dismissedModuleGuides[moduleKey]) {
+  const isOwner = entityStore.currentUser?.isOwner ?? true;
+  const shops = entityStore.shops ?? [];
+  const effectiveMilestones = resolveEffectiveMilestones(onboarding, {
+    shopCount: shops.length,
+    hasAnyCsEnabled: shops.some((shop) => Boolean(shop.services?.customerService?.enabled)),
+  });
+  const allCoreDone = onboardingGuideStepKeys().every((key) => effectiveMilestones[key]);
+
+  if (
+    !shouldShowModuleNuxBanner(onboarding, {
+      moduleKey,
+      isOwner,
+      allCoreDone,
+      alreadyConfigured,
+    })
+  ) {
     return null;
   }
 
@@ -101,7 +126,7 @@ export function ModuleNuxBanner({
       </TkAlert>
     </TkPanel>
   );
-}
+});
 
 export interface StoreDiagnosticPromptItem {
   id: "checkup" | "affiliate" | "csPlaybook";
@@ -156,7 +181,7 @@ export function useStoreDiagnosticPrompts(): StoreDiagnosticContext {
   }, [shopName, t]);
 }
 
-export function StoreDiagnosticPromptStrip({
+export const StoreDiagnosticPromptStrip = observer(function StoreDiagnosticPromptStrip({
   shopName,
   prompts,
   onSelectPrompt,
@@ -168,8 +193,21 @@ export function StoreDiagnosticPromptStrip({
   className?: string;
 }) {
   const { t } = useTranslation();
+  const onboarding = useOnboardingState();
+  const entityStore = useEntityStore();
+  const isOwner = entityStore.currentUser?.isOwner ?? true;
 
-  if (prompts.length === 0) return null;
+  if (
+    prompts.length === 0 ||
+    !isOwner ||
+    onboarding.milestones.chatDiagnosisDone ||
+    onboarding.dismissedModuleGuides.chatDiagnosis ||
+    onboarding.assistantDismissed
+  ) {
+    return null;
+  }
+
+  const dismissLabel = t("onboardingModules.dismissGuide");
 
   return (
     <TkPanel
@@ -181,11 +219,26 @@ export function StoreDiagnosticPromptStrip({
       <div className="store-diag-top">
         <span className="store-diag-title-group">
           <span>{t("onboardingModules.chatDiagnosisTitle", { shopName })}</span>
-          <TkBadge tone="info">{t("onboardingModules.chatDiagPendingBadge")}</TkBadge>
+          {!onboarding.milestones.chatDiagnosisDone ? (
+            <TkBadge tone="info">{t("onboardingModules.chatDiagPendingBadge")}</TkBadge>
+          ) : null}
         </span>
-        <span className="store-diag-subtitle">
-          {t("onboardingModules.chatDiagSectionSubtitle")}
-        </span>
+        <div className="module-nux-banner-actions">
+          <span className="store-diag-subtitle">
+            {t("onboardingModules.chatDiagSectionSubtitle")}
+          </span>
+          <TkButton
+            variant="ghost"
+            size="sm"
+            className="module-nux-banner-dismiss"
+            data-testid="store-diagnostic-strip-dismiss"
+            aria-label={dismissLabel}
+            title={dismissLabel}
+            onClick={() => dismissModuleGuide("chatDiagnosis")}
+          >
+            ×
+          </TkButton>
+        </div>
       </div>
       <div className="store-diag-grid">
         {prompts.map((item) => (
@@ -203,4 +256,4 @@ export function StoreDiagnosticPromptStrip({
       </div>
     </TkPanel>
   );
-}
+});

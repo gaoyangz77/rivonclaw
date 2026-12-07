@@ -36,12 +36,16 @@ import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { useRuntimeStatus } from "../../store/RuntimeStatusProvider.js";
 import {
   consumeOnboardingWizard,
+  consumeOnboardingWizardStep,
   dismissModuleGuide,
+  resolveEffectiveMilestones,
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
+import { openPanelRoute } from "../../lib/open-route.js";
 import {
   CustomerServiceQuickstartWizard,
   type QuickstartShopHandle,
+  type WizardStep,
 } from "./components/CustomerServiceQuickstartWizard.js";
 import { badReviewStatusLabel } from "./bad-review-labels.js";
 import { MarkdownMessage } from "../../components/markdown/MarkdownMessage.js";
@@ -221,6 +225,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
   const onboardingState = useOnboardingState();
   const workspace = entityStore.customerServiceWorkspace;
   const [quickstartOpen, setQuickstartOpen] = useState(false);
+  const [quickstartInitialStep, setQuickstartInitialStep] = useState<WizardStep | null>(null);
   const autoOpenedQuickstartRef = useRef(false);
   const [conversationDetailsOpen, setConversationDetailsOpen] = useState(false);
   const [openConversationOrderKey, setOpenConversationOrderKey] = useState<string | null>(null);
@@ -255,6 +260,14 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
   const shops = entityStore.shops;
   const isDemoMode = onboardingState.demoModeActive && shops.length === 0;
+  const isOwner = user?.isOwner ?? true;
+  const anyShopCsEnabled = shops.some((candidate) =>
+    Boolean(candidate.services?.customerService?.enabled),
+  );
+  const effectiveMilestones = resolveEffectiveMilestones(onboardingState, {
+    shopCount: shops.length,
+    hasAnyCsEnabled: anyShopCsEnabled,
+  });
   const quickstartShop =
     ((workspace.conversationShopId
       ? shops.find((candidate) => candidate.id === workspace.conversationShopId)
@@ -266,14 +279,22 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
 
   useEffect(() => {
     if (onboardingState.pendingWizard === "cs" && consumeOnboardingWizard("cs") === "cs") {
+      const requestedStep = consumeOnboardingWizardStep();
+      setQuickstartInitialStep(
+        requestedStep === 1 || requestedStep === 2 || requestedStep === 3 || requestedStep === 4
+          ? requestedStep
+          : null,
+      );
       autoOpenedQuickstartRef.current = true;
       setQuickstartOpen(true);
       return;
     }
     const isRealShopUnconfigured =
+      isOwner &&
       shops.length > 0 &&
       !isDemoMode &&
-      !onboardingState.milestones.csQuickstartDone &&
+      !anyShopCsEnabled &&
+      !effectiveMilestones.csQuickstartDone &&
       !onboardingState.dismissedModuleGuides.cs &&
       !onboardingState.assistantDismissed &&
       (!quickstartShop?.services?.customerService?.enabled ||
@@ -284,9 +305,11 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
     }
   }, [
     onboardingState.pendingWizard,
-    onboardingState.milestones.csQuickstartDone,
+    effectiveMilestones.csQuickstartDone,
     onboardingState.dismissedModuleGuides.cs,
     onboardingState.assistantDismissed,
+    isOwner,
+    anyShopCsEnabled,
     shops.length,
     isDemoMode,
     quickstartShop,
@@ -885,38 +908,29 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         actions={conversationFilterControls}
       />
 
-      {!isDemoMode && quickstartShop?.services?.customerService?.enabled ? (
-        <TkPanel variant="subtle" padding="sm" className="cs-nux-live-bar">
-          <div className="cs-nux-page-banner-row">
-            <div className="cs-nux-page-banner-copy">
-              <strong>✅ {t("onboardingCs.liveStatusBar")}</strong>
+      {!isDemoMode &&
+        isOwner &&
+        !anyShopCsEnabled &&
+        !effectiveMilestones.csQuickstartDone &&
+        !onboardingState.dismissedModuleGuides.cs &&
+        !onboardingState.assistantDismissed && (
+          <TkPanel variant="subtle" padding="sm" className="cs-nux-page-banner">
+            <div className="cs-nux-page-banner-row">
+              <div className="cs-nux-page-banner-copy">
+                <strong>{t("onboardingCs.bannerTitle")}</strong>
+                <span>{t("onboardingCs.bannerDescription")}</span>
+              </div>
+              <div className="cs-nux-page-banner-actions">
+                <TkButton variant="primary" size="sm" onClick={() => setQuickstartOpen(true)}>
+                  {t("onboardingCs.bannerCta")}
+                </TkButton>
+                <TkButton variant="ghost" size="sm" onClick={() => dismissModuleGuide("cs")}>
+                  {t("onboardingCs.bannerDismiss")}
+                </TkButton>
+              </div>
             </div>
-            <div className="cs-nux-page-banner-actions">
-              <TkButton variant="secondary" size="sm" onClick={() => setQuickstartOpen(true)}>
-                {t("onboardingCs.editRulesBtn")}
-              </TkButton>
-            </div>
-          </div>
-        </TkPanel>
-      ) : !onboardingState.milestones.csQuickstartDone &&
-        !onboardingState.dismissedModuleGuides.cs ? (
-        <TkPanel variant="subtle" padding="sm" className="cs-nux-page-banner">
-          <div className="cs-nux-page-banner-row">
-            <div className="cs-nux-page-banner-copy">
-              <strong>{t("onboardingCs.bannerTitle")}</strong>
-              <span>{t("onboardingCs.bannerDescription")}</span>
-            </div>
-            <div className="cs-nux-page-banner-actions">
-              <TkButton variant="primary" size="sm" onClick={() => setQuickstartOpen(true)}>
-                {t("onboardingCs.bannerCta")}
-              </TkButton>
-              <TkButton variant="ghost" size="sm" onClick={() => dismissModuleGuide("cs")}>
-                {t("onboardingCs.bannerDismiss")}
-              </TkButton>
-            </div>
-          </div>
-        </TkPanel>
-      ) : null}
+          </TkPanel>
+        )}
 
       <TkPanel as="section" padding="none" clip className="cs-workspace-panel">
         {conversationAdvancedFiltersOpen ? (
@@ -1618,9 +1632,13 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
       />
       <CustomerServiceQuickstartWizard
         isOpen={quickstartOpen}
-        onClose={() => setQuickstartOpen(false)}
+        onClose={() => {
+          setQuickstartOpen(false);
+          setQuickstartInitialStep(null);
+        }}
         shop={quickstartShop}
         isDemo={isDemoMode}
+        initialStep={quickstartInitialStep}
         myDeviceId={runtimeStatus.deviceId || null}
         onCompleted={() => {
           void entityStore.fetchShops().catch(() => {});
@@ -1630,22 +1648,14 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
           if (onNavigate) {
             onNavigate("/connections/channels");
           } else {
-            window.dispatchEvent(
-              new CustomEvent("rivonclaw:open-route", {
-                detail: { path: "/connections/channels" },
-              }),
-            );
+            openPanelRoute("/connections/channels");
           }
         }}
         onOpenSettings={() => {
           if (onNavigate) {
             onNavigate("/commerce/customer-service/rules");
           } else {
-            window.dispatchEvent(
-              new CustomEvent("rivonclaw:open-route", {
-                detail: { path: "/commerce/customer-service/rules" },
-              }),
-            );
+            openPanelRoute("/commerce/customer-service/rules");
           }
         }}
         onNotify={(message, tone) => showToast(message, tone)}

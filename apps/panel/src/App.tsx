@@ -47,6 +47,7 @@ import { useProductCategoryWarmup } from "./hooks/useProductCategoryWarmup.js";
 import {
   getOnboardingStateSnapshot,
   hydrateOnboardingState,
+  setOnboardingUserScope,
   syncRealShopPresence,
   useOnboardingState,
 } from "./lib/onboarding-state.js";
@@ -118,22 +119,24 @@ export const App = observer(function App() {
     return getHost().auth.onSessionExpired(handler);
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    void hydrateOnboardingState().finally(() => {
-      if (!cancelled) setOnboardingHydrated(true);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   // Primitives, not the MST node: the user node is replaced on every `me`
   // ingestion, and reading these during render is what makes observer() track
   // them. Never hand the node itself to an effect.
   const authBootstrapStatus: string | undefined = (entityStore as any).authBootstrap?.status;
   const authBootstrapLoading = authBootstrapStatus === "loading";
   const currentUserId = entityStore.currentUser?.userId ?? null;
+
+  useEffect(() => {
+    let cancelled = false;
+    setOnboardingHydrated(false);
+    setOnboardingUserScope(currentUserId);
+    void hydrateOnboardingState().finally(() => {
+      if (!cancelled) setOnboardingHydrated(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUserId]);
   const categoriesLocale = normalizeLanguageCode(i18n.resolvedLanguage ?? i18n.language);
   useProductCategoryWarmup(
     currentUserId,
@@ -259,9 +262,9 @@ export const App = observer(function App() {
     firstRunModalOpen || currentPath === "/onboarding" || shopCount === 0;
 
   useEffect(() => {
-    if (!shopsLoaded) return;
+    if (!shopsLoaded || !onboardingHydrated) return;
     syncRealShopPresence(shopCount > 0);
-  }, [shopsLoaded, shopCount]);
+  }, [shopsLoaded, shopCount, onboardingHydrated]);
 
   useEffect(() => {
     if (

@@ -111,6 +111,12 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
         description={t("onboardingModules.afterSaleGuideDesc")}
         ctaLabel={firstRequest ? t("onboardingModules.afterSaleGuideCta") : undefined}
         onCtaClick={firstRequest ? () => void afterSale.openDetail(firstRequest.key).catch(() => {}) : undefined}
+        alreadyConfigured={entityStore.shops.some((shop) =>
+          Boolean(
+            shop.services?.customerService?.afterSaleRules?.trim() ||
+              shop.services?.customerService?.aiAfterSaleDecisionsEnabled,
+          ),
+        )}
       />
       {notice ? (
         <TkAlert

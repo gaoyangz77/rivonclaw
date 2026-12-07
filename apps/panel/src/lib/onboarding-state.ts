@@ -20,6 +20,18 @@ export interface OnboardingAssistantUiState {
 
 export type OnboardingMilestones = Record<OnboardingMilestoneKey, boolean>;
 
+export interface OnboardingReturnWizard {
+  target: OnboardingWizardTarget;
+  step?: number;
+  returnPath: string;
+}
+
+export interface OnboardingBusinessFacts {
+  shopCount: number;
+  hasAnyCsEnabled?: boolean;
+  hasAnyAffiliateCampaign?: boolean;
+}
+
 export interface OnboardingState {
   demoModeActive: boolean;
   onboardingAutoOpened: boolean;
@@ -29,6 +41,8 @@ export interface OnboardingState {
   checklistDismissed: boolean;
   milestones: OnboardingMilestones;
   pendingWizard: OnboardingWizardTarget | null;
+  pendingWizardStep: number | null;
+  pendingReturnWizard: OnboardingReturnWizard | null;
   dismissedModuleGuides: Record<string, boolean>;
   lastCreatedCampaignId: string | null;
 }
@@ -40,6 +54,15 @@ const DEFAULT_MILESTONES: OnboardingMilestones = {
   chatDiagnosisDone: false,
 };
 
+const ALL_MODULE_GUIDE_KEYS = [
+  "afterSale",
+  "badReview",
+  "ads",
+  "cs",
+  "affiliate",
+  "chatDiagnosis",
+] as const;
+
 function createDefaultState(): OnboardingState {
   return {
     demoModeActive: false,
@@ -50,11 +73,14 @@ function createDefaultState(): OnboardingState {
     checklistDismissed: false,
     milestones: { ...DEFAULT_MILESTONES },
     pendingWizard: null,
+    pendingWizardStep: null,
+    pendingReturnWizard: null,
     dismissedModuleGuides: {},
     lastCreatedCampaignId: null,
   };
 }
 
+let currentUserScope: string | null = null;
 let currentState: OnboardingState = createDefaultState();
 const listeners = new Set<() => void>();
 let hydrateInFlight: Promise<OnboardingState> | null = null;
@@ -122,6 +148,40 @@ function isWizardTarget(value: unknown): value is OnboardingWizardTarget {
   return value === "affiliate" || value === "cs" || value === "chat-diagnosis";
 }
 
+function normalizeUserScope(userId: string | null): string | null {
+  if (typeof userId !== "string") return null;
+  const trimmed = userId.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function getStorageKey(userId: string | null): string {
+  return userId ? `${ONBOARDING_STATE_STORAGE_KEY}:${userId}` : ONBOARDING_STATE_STORAGE_KEY;
+}
+
+function normalizeStep(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null;
+}
+
+function normalizeReturnWizard(raw: unknown): OnboardingReturnWizard | null {
+  if (!isPlainRecord(raw)) return null;
+  if (!isWizardTarget(raw.target)) return null;
+  const returnPath = typeof raw.returnPath === "string" ? raw.returnPath.trim() : "";
+  if (!returnPath) return null;
+  const step = normalizeStep(raw.step);
+  return step !== null
+    ? { target: raw.target, step, returnPath }
+    : { target: raw.target, returnPath };
+}
+
+function areReturnWizardsEqual(
+  a: OnboardingReturnWizard | null,
+  b: OnboardingReturnWizard | null,
+): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return a.target === b.target && a.step === b.step && a.returnPath === b.returnPath;
+}
+
 function normalizeState(raw: unknown): OnboardingState {
   const base = createDefaultState();
   if (!isPlainRecord(raw)) return base;
@@ -137,6 +197,8 @@ function normalizeState(raw: unknown): OnboardingState {
       dismissedModuleGuides[key] = value;
     }
   }
+
+  const pendingWizard = isWizardTarget(raw.pendingWizard) ? raw.pendingWizard : null;
 
   return {
     demoModeActive: typeof raw.demoModeActive === "boolean" ? raw.demoModeActive : false,
@@ -168,7 +230,9 @@ function normalizeState(raw: unknown): OnboardingState {
           ? rawMilestones.chatDiagnosisDone
           : false,
     },
-    pendingWizard: isWizardTarget(raw.pendingWizard) ? raw.pendingWizard : null,
+    pendingWizard,
+    pendingWizardStep: pendingWizard ? normalizeStep(raw.pendingWizardStep) : null,
+    pendingReturnWizard: normalizeReturnWizard(raw.pendingReturnWizard),
     dismissedModuleGuides,
     lastCreatedCampaignId:
       typeof raw.lastCreatedCampaignId === "string" && raw.lastCreatedCampaignId.length > 0
@@ -180,8 +244,9 @@ function normalizeState(raw: unknown): OnboardingState {
 function persistState(state: OnboardingState): void {
   try {
     const host = getHost();
+    const storageKey = getStorageKey(currentUserScope);
     void host.settings
-      .update({ [ONBOARDING_STATE_STORAGE_KEY]: JSON.stringify(state) })
+      .update({ [storageKey]: JSON.stringify(state) })
       .catch(() => {});
   } catch {
     // Safe no-op when host adapter is not yet installed (e.g. unit tests).
@@ -213,18 +278,34 @@ export function useOnboardingState(): OnboardingState {
   return useSyncExternalStore(subscribe, getOnboardingStateSnapshot, getOnboardingStateSnapshot);
 }
 
+export function setOnboardingUserScope(userId: string | null): void {
+  const nextScope = normalizeUserScope(userId);
+  if (nextScope === currentUserScope) return;
+  currentUserScope = nextScope;
+  stateRevision += 1;
+  hydrateInFlight = null;
+  currentState = createDefaultState();
+  assistantUiState = { open: false, justCompleted: null };
+  notifyListeners();
+  notifyAssistantUiListeners();
+}
+
 export async function hydrateOnboardingState(): Promise<OnboardingState> {
   if (hydrateInFlight) return hydrateInFlight;
 
   const startRevision = stateRevision;
-  hydrateInFlight = (async () => {
+  const startScope = currentUserScope;
+  let thisPromise: Promise<OnboardingState> | null = null;
+  thisPromise = (async () => {
     try {
       const host = getHost();
       const all = await host.settings.getAll();
-      // Do not overwrite user/test mutations that happened while reading settings.
-      if (stateRevision !== startRevision) return currentState;
+      // Do not overwrite user/test mutations or scope switches that happened while reading settings.
+      if (stateRevision !== startRevision || currentUserScope !== startScope) return currentState;
 
-      const rawJson = all[ONBOARDING_STATE_STORAGE_KEY];
+      const scopedKey = getStorageKey(startScope);
+      const rawJson =
+        all[scopedKey] ?? (startScope !== null ? all[ONBOARDING_STATE_STORAGE_KEY] : undefined);
       if (!rawJson) return currentState;
 
       const parsed = JSON.parse(rawJson) as unknown;
@@ -233,12 +314,15 @@ export async function hydrateOnboardingState(): Promise<OnboardingState> {
     } catch {
       // Safe no-op if host is unavailable or persisted JSON is invalid.
     } finally {
-      hydrateInFlight = null;
+      if (hydrateInFlight === thisPromise) {
+        hydrateInFlight = null;
+      }
     }
     return currentState;
   })();
 
-  return hydrateInFlight;
+  hydrateInFlight = thisPromise;
+  return thisPromise;
 }
 
 export function setDemoModeActive(active: boolean): OnboardingState {
@@ -323,10 +407,14 @@ export function completeOnboardingMilestone(milestone: OnboardingMilestoneKey): 
   });
 }
 
-export function requestOnboardingWizard(target: OnboardingWizardTarget | null): OnboardingState {
+export function requestOnboardingWizard(
+  target: OnboardingWizardTarget | null,
+  step?: number | null,
+): OnboardingState {
+  const normalizedStep = target !== null ? normalizeStep(step) : null;
   return commitState((prev) => {
-    if (prev.pendingWizard === target) return null;
-    return { ...prev, pendingWizard: target };
+    if (prev.pendingWizard === target && prev.pendingWizardStep === normalizedStep) return null;
+    return { ...prev, pendingWizard: target, pendingWizardStep: normalizedStep };
   });
 }
 
@@ -343,6 +431,67 @@ export function consumeOnboardingWizard(
   return current;
 }
 
+export function consumeOnboardingWizardStep(): number | null {
+  const current = currentState.pendingWizardStep;
+  if (current === null) return null;
+  commitState((prev) => {
+    if (prev.pendingWizardStep === null) return null;
+    return { ...prev, pendingWizardStep: null };
+  });
+  return current;
+}
+
+export function setPendingReturnWizard(value: OnboardingReturnWizard | null): OnboardingState {
+  const normalized = normalizeReturnWizard(value);
+  return commitState((prev) => {
+    if (areReturnWizardsEqual(prev.pendingReturnWizard, normalized)) return null;
+    return { ...prev, pendingReturnWizard: normalized };
+  });
+}
+
+export function consumePendingReturnWizard(): OnboardingReturnWizard | null {
+  const current = currentState.pendingReturnWizard;
+  if (!current) return null;
+  commitState((prev) => {
+    if (!prev.pendingReturnWizard) return null;
+    return { ...prev, pendingReturnWizard: null };
+  });
+  return current;
+}
+
+export function resolveEffectiveMilestones(
+  state: OnboardingState,
+  facts: OnboardingBusinessFacts,
+): OnboardingMilestones {
+  return {
+    shopConnectedAndDiagnosed: Boolean(
+      state.milestones.shopConnectedAndDiagnosed || facts.shopCount > 0,
+    ),
+    affiliateQuickstartDone: Boolean(
+      state.milestones.affiliateQuickstartDone || facts.hasAnyAffiliateCampaign,
+    ),
+    csQuickstartDone: Boolean(state.milestones.csQuickstartDone || facts.hasAnyCsEnabled),
+    chatDiagnosisDone: Boolean(state.milestones.chatDiagnosisDone),
+  };
+}
+
+export function shouldShowModuleNuxBanner(
+  state: OnboardingState,
+  opts: {
+    moduleKey: string;
+    isOwner: boolean;
+    allCoreDone: boolean;
+    alreadyConfigured?: boolean;
+  },
+): boolean {
+  if (!opts.isOwner) return false;
+  if (opts.allCoreDone) return false;
+  if (opts.alreadyConfigured) return false;
+  if (state.assistantDismissed) return false;
+  if (state.dismissedModuleGuides[opts.moduleKey]) return false;
+  return true;
+}
+
 export function dismissModuleGuide(moduleKey: string, dismissed = true): OnboardingState {
   return commitState((prev) => {
     if (Boolean(prev.dismissedModuleGuides[moduleKey]) === dismissed) return null;
@@ -356,7 +505,25 @@ export function dismissModuleGuide(moduleKey: string, dismissed = true): Onboard
   });
 }
 
+export function dismissAllModuleGuides(): OnboardingState {
+  return commitState((prev) => {
+    const alreadyAllDismissed = ALL_MODULE_GUIDE_KEYS.every(
+      (key) => prev.dismissedModuleGuides[key] === true,
+    );
+    if (alreadyAllDismissed) return null;
+    const nextDismissed = { ...prev.dismissedModuleGuides };
+    for (const key of ALL_MODULE_GUIDE_KEYS) {
+      nextDismissed[key] = true;
+    }
+    return {
+      ...prev,
+      dismissedModuleGuides: nextDismissed,
+    };
+  });
+}
+
 export function resetOnboardingStateForTests(): void {
+  currentUserScope = null;
   stateRevision += 1;
   hydrateInFlight = null;
   currentState = createDefaultState();

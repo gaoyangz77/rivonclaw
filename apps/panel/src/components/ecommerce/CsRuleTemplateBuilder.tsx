@@ -26,6 +26,78 @@ export interface CsRuleTemplateMeta {
   freezeOnThreat: boolean;
 }
 
+export interface CsEscalationTriggers {
+  overCapOrAfterSale: boolean;
+  damagedNeedsPhoto: boolean;
+  angryOrThreat: boolean;
+  missingProductOrLogistics: boolean;
+}
+
+export const DEFAULT_CS_ESCALATION_TRIGGERS: CsEscalationTriggers = {
+  overCapOrAfterSale: true,
+  damagedNeedsPhoto: true,
+  angryOrThreat: true,
+  missingProductOrLogistics: true,
+};
+
+const ESCALATION_SECTION_HEADER = "【转人工触发条件】";
+
+/**
+ * Formats the selected human-escalation trigger conditions into a structured prompt section.
+ */
+export function synthesizeEscalationTriggersBlock(triggers: CsEscalationTriggers): string {
+  const lines: string[] = [];
+  if (triggers.overCapOrAfterSale) {
+    lines.push("- 超出补偿上限或售后规则允许范围的退款/补偿要求，立即转人工确认。");
+  }
+  if (triggers.damagedNeedsPhoto) {
+    lines.push("- 买家反馈破损、少件或发错货时，先请买家提供照片凭证并转人工核实，不擅自赔付。");
+  }
+  if (triggers.angryOrThreat) {
+    lines.push("- 买家情绪激动、威胁 1 星差评或平台投诉时，停止自动承诺并第一时间转人工处理。");
+  }
+  if (triggers.missingProductOrLogistics) {
+    lines.push("- 商品规格、库存或物流异常信息无法从系统核实时，转人工核查后再回复买家。");
+  }
+  if (lines.length === 0) {
+    return `${ESCALATION_SECTION_HEADER}\n- 买家明确要求人工客服或遇到常规规则未覆盖的特殊情况时转人工。`;
+  }
+  return `${ESCALATION_SECTION_HEADER}\n${lines.join("\n")}`;
+}
+
+/**
+ * Inserts or replaces the structured escalation-trigger block inside a CS business prompt.
+ */
+export function mergeEscalationTriggersIntoPrompt(
+  prompt: string,
+  triggers: CsEscalationTriggers,
+): string {
+  const block = synthesizeEscalationTriggersBlock(triggers);
+  const trimmed = prompt.trim();
+  if (!trimmed) return block;
+  const markerIndex = trimmed.indexOf(ESCALATION_SECTION_HEADER);
+  if (markerIndex >= 0) {
+    const prefix = trimmed.slice(0, markerIndex).trimEnd();
+    return prefix ? `${prefix}\n\n${block}` : block;
+  }
+  return `${trimmed}\n\n${block}`;
+}
+
+/**
+ * Reads previously saved escalation triggers from a prompt's structured section if present.
+ */
+export function parseEscalationTriggersFromPrompt(prompt: string): CsEscalationTriggers {
+  const markerIndex = prompt.indexOf(ESCALATION_SECTION_HEADER);
+  if (markerIndex < 0) return { ...DEFAULT_CS_ESCALATION_TRIGGERS };
+  const section = prompt.slice(markerIndex);
+  return {
+    overCapOrAfterSale: section.includes("超出补偿上限或售后规则"),
+    damagedNeedsPhoto: section.includes("破损、少件或发错货"),
+    angryOrThreat: section.includes("情绪激动、威胁 1 星差评"),
+    missingProductOrLogistics: section.includes("商品规格、库存或物流异常"),
+  };
+}
+
 export function synthesizeBusinessPrompt(params: {
   categoryLabel: string;
   refundCap: RefundCapKey;

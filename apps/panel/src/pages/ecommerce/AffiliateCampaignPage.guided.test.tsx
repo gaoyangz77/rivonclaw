@@ -18,6 +18,7 @@ import {
   getOnboardingStateSnapshot,
   requestOnboardingWizard,
   resetOnboardingStateForTests,
+  setAssistantDismissed,
 } from "../../lib/onboarding-state.js";
 import { AffiliateCampaignPage } from "./AffiliateCampaignPage.js";
 import { campaignAiButtonLabelKey } from "./affiliate-campaign-invitation-text.js";
@@ -38,11 +39,16 @@ const mockState = vi.hoisted(() => ({
     entityStore: {
     shops: [] as Array<{
       id: string;
+      platformAppId?: string | null;
+      region?: string | null;
+      shopName?: string | null;
+      alias?: string | null;
       setAffiliateServiceEnabled?: (enabled: boolean) => Promise<unknown>;
       enableAffiliateServiceOnBackend?: () => Promise<unknown>;
       update?: (input: unknown) => Promise<unknown>;
     }>,
-    currentUser: { email: "owner@brand.com" },
+    platformApps: [] as Array<{ id: string; market: string; sellerType: string }>,
+    currentUser: { email: "owner@brand.com" } as { email: string; isOwner?: boolean },
   },
 }));
 
@@ -176,6 +182,7 @@ describe("AffiliateCampaignPage guided mode", () => {
     mockState.writeCampaign.mockReset();
     mockState.showToast.mockReset();
     mockState.entityStore.shops = [];
+    mockState.entityStore.platformApps = [];
     mockState.entityStore.currentUser = { email: "owner@brand.com" };
     installHost(null as unknown as HostAdapter);
   });
@@ -485,5 +492,247 @@ describe("AffiliateCampaignPage guided mode", () => {
     });
     expect(getOnboardingStateSnapshot().milestones.affiliateQuickstartDone).toBe(true);
     expect(getOnboardingStateSnapshot().lastCreatedCampaignId).toBe("camp-real-1");
+  });
+
+  it("hides NUX banner and skips auto-open for sub-accounts (!isOwner)", async () => {
+    mockState.entityStore.currentUser = { email: "staff@brand.com", isOwner: false };
+
+    render(<AffiliateCampaignPage />);
+
+    expect(screen.queryByTestId("affiliate-nux-banner")).toBeNull();
+    expect(screen.queryByTestId("affiliate-empty-guided-cta")).toBeNull();
+    expect(screen.queryByTestId("affiliate-guided-banner")).toBeNull();
+  });
+
+  it("hides NUX banner when assistantDismissed is true", async () => {
+    setAssistantDismissed(true);
+
+    render(<AffiliateCampaignPage />);
+
+    expect(screen.queryByTestId("affiliate-nux-banner")).toBeNull();
+    expect(screen.queryByTestId("affiliate-guided-banner")).toBeNull();
+  });
+
+  it("hides NUX banner and syncs affiliateQuickstartDone when real campaigns already exist", async () => {
+    mockState.campaigns = [
+      {
+        id: "camp-existing-1",
+        shopId: "shop-us-1",
+        name: "Existing Outreach",
+        market: "US",
+        status: GQL.AffiliateCampaignStatus.Active,
+        dailyOutreachTarget: 30,
+        endDays: 30,
+        templateVersion: 1,
+        updatedAt: "2026-12-01T10:00:00Z",
+        createdAt: "2026-12-01T10:00:00Z",
+        configRevision: 1,
+        products: [{ productId: "1729481029384", commissionRate: 1500, shopAdsCommissionRate: 1500 }],
+        selectionPolicy: { strategy: GQL.AffiliateCampaignSelectionStrategy.MarketplaceRules },
+        searchPlanning: { activePlanId: null },
+        searchYield: { needsAttention: false },
+        firstTouchMode: GQL.AffiliateCampaignFirstTouchMode.DirectMessage,
+        outreachPacingMode: GQL.AffiliateCampaignOutreachPacingMode.Uniform,
+        productSnapshot: { title: "Vitamin C Serum" },
+      } as unknown as GQL.AffiliateCampaign,
+    ];
+
+    render(<AffiliateCampaignPage />);
+
+    await waitFor(() => {
+      expect(getOnboardingStateSnapshot().milestones.affiliateQuickstartDone).toBe(true);
+    });
+    expect(screen.queryByTestId("affiliate-nux-banner")).toBeNull();
+  });
+
+  it("shows step-specific helper callouts, two-halves AI toggle in Step 4, and clickable post-launch roadmap routes", async () => {
+    mockState.shops = [
+      makeRealShop({
+        services: {
+          affiliateService: { enabled: false, campaignDailyCreatorOutreachLimit: 100 },
+        } as unknown as GQL.Shop["services"],
+      }),
+    ];
+    const setAffiliateServiceEnabled = vi.fn(async () => ({}));
+    mockState.entityStore.shops = [{ id: "shop-us-1", setAffiliateServiceEnabled }];
+    mockState.resolveProduct.mockResolvedValue({
+      data: {
+        affiliateCampaignProductPreview: {
+          productId: "1729481029384",
+          title: "Vitamin C Brightening Serum 30ml",
+          categoryPathNames: ["Beauty", "Skincare"],
+          minimumPriceUsdAmount: 24.99,
+          maximumPriceUsdAmount: 24.99,
+          brandName: "GlowLab",
+          observedAt: "2026-12-01T10:00:00Z",
+          status: "ACTIVATE",
+          snapshotHash: "hash-1",
+          coverImage: null,
+        },
+      },
+    });
+    mockState.suggestMessage.mockResolvedValue({
+      data: {
+        suggestAffiliateCampaignMessageTemplate: {
+          text: "Hi {{creator_name}}, would love to send you {{product_name}} from {{shop_name}}!",
+          collaborationInvitationText: "Free sample + 15% commission on our Vitamin C Serum.",
+          productShortName: "Vitamin C Brightening Serum",
+          source: GQL.AffiliateCampaignMessageTemplateSource.AiGenerated,
+        },
+      },
+    });
+
+    const openedRoutes: string[] = [];
+    const onOpenRoute = (event: Event) => {
+      const custom = event as CustomEvent<{ path?: string }>;
+      if (custom.detail?.path) openedRoutes.push(custom.detail.path);
+    };
+    window.addEventListener("rivonclaw:open-route", onOpenRoute);
+
+    try {
+      requestOnboardingWizard("affiliate");
+      render(<AffiliateCampaignPage />);
+
+      // Guided header split hint + Step 1 Knowledge tip
+      expect(await screen.findByTestId("affiliate-guided-split-hint")).toBeTruthy();
+      expect(screen.getByTestId("affiliate-guided-step1-knowledge-tip").textContent).toContain(
+        "Product Knowledge",
+      );
+
+      // Step 1 fill and continue to Step 2
+      fireEvent.change(
+        screen.getByLabelText(i18n.t("ecommerce.affiliateCampaign.campaignName")),
+        { target: { value: "Vitamin C Guided Launch" } },
+      );
+      fireEvent.change(
+        screen.getByLabelText(i18n.t("ecommerce.affiliateCampaign.productIdLabel")),
+        { target: { value: "1729481029384" } },
+      );
+      fireEvent.click(
+        screen.getByRole("button", { name: i18n.t("ecommerce.affiliateCampaign.fetchProduct") }),
+      );
+      expect(await screen.findByText("Vitamin C Brightening Serum 30ml")).toBeTruthy();
+
+      fireEvent.click(
+        screen.getByRole("button", { name: new RegExp(i18n.t("ecommerce.affiliateCampaign.continue"), "i") }),
+      );
+      await waitFor(() => {
+        expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("2");
+      });
+
+      // Step 2 Rules tip
+      expect(screen.getByTestId("affiliate-guided-step2-rules-tip").textContent).toContain(
+        "Creator Rules",
+      );
+      fireEvent.click(screen.getByTestId("affiliate-apply-starter-defaults"));
+
+      fireEvent.click(
+        screen.getByRole("button", { name: new RegExp(i18n.t("ecommerce.affiliateCampaign.continue"), "i") }),
+      );
+      await waitFor(() => {
+        expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("3");
+      });
+
+      // Step 3 Pacing & sending window tip
+      expect(screen.getByTestId("affiliate-guided-step3-pacing-tip").textContent).toContain(
+        "08:00–22:00",
+      );
+      const aiButtonLabel = i18n.t(
+        campaignAiButtonLabelKey({
+          templateText: "",
+          collaborationInvitationText: "",
+          firstTouchMode: GQL.AffiliateCampaignFirstTouchMode.DirectMessage,
+        }),
+      );
+      fireEvent.click(screen.getByRole("button", { name: aiButtonLabel }));
+      await waitFor(() => {
+        expect(mockState.suggestMessage).toHaveBeenCalled();
+      });
+
+      fireEvent.click(
+        screen.getByRole("button", { name: new RegExp(i18n.t("ecommerce.affiliateCampaign.continue"), "i") }),
+      );
+      await waitFor(() => {
+        expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("4");
+      });
+
+      // Step 4 Two Halves + one-click Turn on AI Affiliate
+      const twoHalves = screen.getByTestId("affiliate-guided-step4-two-halves");
+      expect(twoHalves.textContent).toContain("Active outreach");
+      expect(twoHalves.textContent).toContain("Auto-reply & sample review");
+      fireEvent.click(screen.getByTestId("affiliate-step4-ai-enable-cta"));
+      await waitFor(() => {
+        expect(setAffiliateServiceEnabled).toHaveBeenCalledWith(true, null);
+      });
+
+      // Step 4 Collapsible Roadmap with all 6 destinations
+      const roadmap = screen.getByTestId("affiliate-guided-step4-roadmap");
+      expect(roadmap).toBeTruthy();
+      expect(screen.getByTestId("affiliate-roadmap-link-rules")).toBeTruthy();
+      expect(screen.getByTestId("affiliate-roadmap-link-workbench")).toBeTruthy();
+      expect(screen.getByTestId("affiliate-roadmap-link-creators")).toBeTruthy();
+      expect(screen.getByTestId("affiliate-roadmap-link-analytics")).toBeTruthy();
+      expect(screen.getByTestId("affiliate-roadmap-link-team")).toBeTruthy();
+      expect(screen.getByTestId("affiliate-roadmap-link-knowledge")).toBeTruthy();
+
+      fireEvent.click(screen.getByTestId("affiliate-roadmap-link-rules"));
+      expect(openedRoutes).toEqual(["/commerce/affiliate/rules"]);
+      expect(screen.queryByTestId("affiliate-guided-banner")).toBeNull();
+    } finally {
+      window.removeEventListener("rivonclaw:open-route", onOpenRoute);
+    }
+  });
+
+  it("opens directly on requested wizard step via requestOnboardingWizard", async () => {
+    requestOnboardingWizard("affiliate", 2);
+
+    render(<AffiliateCampaignPage />);
+
+    const banner = await screen.findByTestId("affiliate-guided-banner");
+    expect(banner.getAttribute("data-guided-step")).toBe("2");
+    expect(screen.getByTestId("affiliate-guided-step2-rules-tip")).toBeTruthy();
+  });
+
+  it("shows inline US Cross-Border notice in Step 1 only when selected shop is US Cross-Border", async () => {
+    const usCbShop = makeRealShop({
+      id: "shop-us-cb",
+      platformAppId: "app_us_cb",
+      shopName: "GlowLab Home US",
+      alias: "Home US CB",
+    } as Partial<GQL.Shop>);
+    mockState.shops = [usCbShop];
+    mockState.entityStore.platformApps = [
+      {
+        id: "app_us_cb",
+        market: GQL.PlatformMarket.Us,
+        sellerType: GQL.PlatformSellerType.CrossBorder,
+      },
+      {
+        id: "app_us_local",
+        market: GQL.PlatformMarket.Us,
+        sellerType: GQL.PlatformSellerType.Local,
+      },
+    ];
+    requestOnboardingWizard("affiliate");
+
+    const { unmount } = render(<AffiliateCampaignPage />);
+
+    const step1Notice = await screen.findByTestId("affiliate-campaign-us-cb-shop-notice");
+    expect(step1Notice.textContent).toContain("Home US CB");
+
+    unmount();
+    resetOnboardingStateForTests();
+    mockState.shops = [
+      makeRealShop({
+        id: "shop-us-local",
+        platformAppId: "app_us_local",
+        shopName: "GlowLab Beauty US",
+        alias: "Beauty US Local",
+      } as Partial<GQL.Shop>),
+    ];
+    requestOnboardingWizard("affiliate");
+    render(<AffiliateCampaignPage />);
+    await screen.findByTestId("affiliate-guided-banner");
+    expect(screen.queryByTestId("affiliate-campaign-us-cb-shop-notice")).toBeNull();
   });
 });

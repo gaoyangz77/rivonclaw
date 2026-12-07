@@ -206,9 +206,44 @@
   border-color: color-mix(in srgb, var(--tk-v1-accent) 30%, var(--tk-v1-border-default));
 }
 
-.cs-nux-live-bar {
+.cs-nux-builtin-inbox {
   border-color: color-mix(in srgb, var(--tk-v1-success) 35%, var(--tk-v1-border-default));
   background: var(--tk-v1-success-soft);
+}
+
+.cs-nux-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-nux-switches-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-3);
+}
+
+.cs-nux-note-list {
+  margin: 0;
+  padding-left: var(--tk-v1-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cs-nux-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+}
+
+.cs-nux-footnote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-2);
+  margin-top: var(--tk-v1-space-2);
 }
 
 .cs-nux-page-banner-row {

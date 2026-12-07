@@ -28,7 +28,11 @@ const guideEntry = () => screen.queryByRole("button", { name: /新手引导/ });
 
 const mockStore = {
   currentUser: { userId: "user-1", isOwner: true },
-  shops: [{ id: "shop-1", shopName: "GlowLab US" }],
+  shops: [{ id: "shop-1", shopName: "GlowLab US" }] as Array<{
+    id: string;
+    shopName: string;
+    services?: { customerService?: { enabled?: boolean } };
+  }>,
   copilotPlan: { enabled: false as boolean | null },
 };
 
@@ -93,23 +97,16 @@ describe("OnboardingAssistantDrawer", () => {
     expect(onNavigate).toHaveBeenCalledWith("/commerce/customer-service/conversations");
   });
 
-  it("shows graduation banner once all steps complete and permanently hides the sidebar entry on acknowledge, while the account menu reopens it", () => {
-    syncRealShopPresence(true);
+  it("auto-hides the sidebar entry when all core milestones complete (including derived CS status) and shows graduation ops map when opened from account menu", () => {
+    mockStore.shops = [
+      { id: "shop-1", shopName: "GlowLab US", services: { customerService: { enabled: true } } },
+    ];
     completeOnboardingMilestone("affiliateQuickstartDone");
-    completeOnboardingMilestone("csQuickstartDone");
 
-    renderGuide();
+    const onNavigate = vi.fn();
+    renderGuide(onNavigate);
 
-    const entry = guideEntry();
-    expect(entry?.textContent).toContain("新手引导 ✓");
-    fireEvent.click(entry!);
-
-    const graduation = screen.getByTestId("onboarding-graduation-banner");
-    expect(graduation.textContent).toContain("新手设置全部完成");
-
-    fireEvent.click(screen.getByTestId("onboarding-graduate-hide"));
-    expect(getOnboardingStateSnapshot().assistantDismissed).toBe(true);
-    expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
+    // Sidebar entry auto-graduates once effective milestones are all complete.
     expect(guideEntry()).toBeNull();
 
     // The account flyout's setup guide entry reopens the drawer anytime (layout/account-menu.test.tsx).
@@ -117,7 +114,44 @@ describe("OnboardingAssistantDrawer", () => {
       openOnboardingAssistant(null);
     });
     expect(screen.getByTestId("onboarding-assistant-drawer")).toBeTruthy();
+
+    const graduation = screen.getByTestId("onboarding-graduation-banner");
+    expect(graduation.textContent).toContain("新手设置全部完成");
+
+    const opsMap = screen.getByTestId("onboarding-operations-map");
+    expect(opsMap.textContent).toContain("日常巡检入口");
+    expect(opsMap.textContent).toContain("多店批量规则与单店调优");
+    expect(screen.queryByTestId("onboarding-jump-tuning-channels")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("onboarding-jump-patrol-after-sales"));
+    expect(onNavigate).toHaveBeenCalledWith("/commerce/customer-service/after-sales");
+    expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
+
+    // Reopen and test graduation hide button
+    act(() => {
+      openOnboardingAssistant(null);
+    });
+    fireEvent.click(screen.getByTestId("onboarding-graduate-hide"));
+    expect(getOnboardingStateSnapshot().assistantDismissed).toBe(true);
+    expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
     expect(guideEntry()).toBeNull();
+  });
+
+  it("shows channels quick-jump card in graduation ops map when channels or backendChannels is supported", () => {
+    installHost({
+      kind: "web",
+      capabilities: new Set(["backendChannels"]),
+    } as unknown as HostAdapter);
+    syncRealShopPresence(true);
+    completeOnboardingMilestone("affiliateQuickstartDone");
+    completeOnboardingMilestone("csQuickstartDone");
+    openOnboardingAssistant(null);
+
+    const onNavigate = vi.fn();
+    renderGuide(onNavigate);
+
+    fireEvent.click(screen.getByTestId("onboarding-jump-tuning-channels"));
+    expect(onNavigate).toHaveBeenCalledWith("/connections/channels");
   });
 
   it("allows hiding the guide entry early via Hide guide button in drawer footer", () => {

@@ -18,6 +18,11 @@ import {
 import { GQL } from "@rivonclaw/core";
 import { usePlanFeature } from "../../components/billing/usePlanAccess.js";
 import { PlanFeatureNotice } from "../../components/billing/PlanNotices.js";
+import {
+  consumePendingReturnWizard,
+  requestOnboardingWizard,
+  useOnboardingState,
+} from "../../lib/onboarding-state.js";
 import { AccountCard } from "./components/AccountCard.js";
 import { AssignedPeersSection } from "./components/AssignedPeersSection.js";
 import { ConnectNotice } from "./components/ConnectNotice.js";
@@ -46,6 +51,31 @@ export const BackendChannelsPageView = observer(function BackendChannelsPageView
   // Connecting a Feishu app is the Feishu connection feature of the plan (ADR-136 §4).
   const feishuLocked = usePlanFeature(GQL.PlanFeature.FeishuConnection).state === "missing";
   const [disconnecting, setDisconnecting] = useState<{ id: string; name: string } | null>(null);
+  const onboarding = useOnboardingState();
+  const returnBanner = onboarding.pendingReturnWizard ? (
+    <TkAlert
+      tone="info"
+      data-testid="channels-return-wizard-banner"
+      actions={
+        <TkButton
+          variant="primary"
+          size="sm"
+          onClick={() => {
+            const ret = consumePendingReturnWizard();
+            if (!ret) return;
+            requestOnboardingWizard(ret.target, ret.step);
+            window.dispatchEvent(
+              new CustomEvent("rivonclaw:open-route", { detail: { path: ret.returnPath } }),
+            );
+          }}
+        >
+          {t("onboardingAssistant.returnToWizardCta")}
+        </TkButton>
+      }
+    >
+      {t("onboardingAssistant.returnToWizardBanner")}
+    </TkAlert>
+  ) : null;
 
   const header = (
     <TkPageHeader
@@ -119,6 +149,7 @@ export const BackendChannelsPageView = observer(function BackendChannelsPageView
   return (
     <TkPageFrame>
       {header}
+      {returnBanner}
       <PlanFeatureNotice
         feature={GQL.PlanFeature.FeishuConnection}
         subject={t("backendChannels.connectFeishu")}

@@ -309,6 +309,7 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
         ctaLabel={
           summary.totalAdvertisers === 0 ? t("onboardingModules.adsConnectBtn") : undefined
         }
+        alreadyConfigured={summary.totalAdvertisers > 0}
         onCtaClick={
           summary.totalAdvertisers === 0 ? () => void handleConnectBusiness() : undefined
         }
