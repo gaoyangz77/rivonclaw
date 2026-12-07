@@ -1227,7 +1227,8 @@
   min-width: 0;
 }
 /* Stays in view while the longer editor column scrolls past it. */
-.affiliate-campaign-message-layout > .affiliate-campaign-message-preview {
+.affiliate-campaign-message-layout > .affiliate-campaign-message-preview,
+.affiliate-campaign-message-layout > .affiliate-campaign-message-preview-slot {
   position: sticky;
   top: 0;
 }

@@ -762,6 +762,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const [enableAffiliateAiOnCreate, setEnableAffiliateAiOnCreate] = useState(true);
   const [prereqAutoFixFailed, setPrereqAutoFixFailed] = useState(false);
   const [wizardStep, setWizardStep] = useState(1);
+  const [step2GuidanceReviewed, setStep2GuidanceReviewed] = useState(false);
   const [form, setForm] = useState<CampaignForm>(emptyForm);
   // Inline errors on the targets step appear only once the seller has tried
   // to continue; each one clears as soon as its field becomes valid.
@@ -2050,8 +2051,16 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     targetStepIssues.length === 0 &&
     Boolean(form.sellerContactEmail.trim()) &&
     Boolean(form.dailyTarget.trim());
+  const step2NeedsGuidancePause =
+    isGuidedActive && step2Ready && !step2GuidanceReviewed && !formIsCreatorList;
   const step3Ready =
     campaignMessageStepValid(form) && !templateContentIssue && !invitationTextIssue;
+
+  useEffect(() => {
+    if (!wizardOpen || wizardStep !== 2) {
+      setStep2GuidanceReviewed(false);
+    }
+  }, [wizardOpen, wizardStep]);
 
   const generateMessage = async () => {
     if (!productPreview) return;
@@ -4580,31 +4589,60 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                       <li>{t("ecommerce.affiliateCampaign.dynamicDiscoverySequential")}</li>
                       <li>{t("ecommerce.affiliateCampaign.dynamicDiscoveryPageLimit")}</li>
                     </ul>
-                    <div className="affiliate-campaign-guidance-editor">
-                      <TkTextArea
-                        ref={(node) => {
-                          targetFieldRefs.current.searchPlanGuidance = node;
-                        }}
-                        label={t("ecommerce.affiliateCampaign.searchPlanGuidance")}
-                        value={form.searchPlanGuidance}
-                        maxLength={CAMPAIGN_SEARCH_PLAN_GUIDANCE_MAX_LENGTH}
-                        rows={4}
-                        error={
-                          searchPlanGuidanceIssue
-                            ? t(TARGET_STEP_ISSUE_MESSAGE_KEYS[searchPlanGuidanceIssue.code])
-                            : undefined
+                    {isGuidedActive && (
+                      <TkAlert
+                        tone="info"
+                        data-testid="affiliate-guided-step2-guidance-note"
+                        title={t("onboardingAffiliate.step2GuidanceNoteTitle")}
+                        actions={
+                          step2NeedsGuidancePause ? (
+                            <TkButton
+                              type="button"
+                              variant="primary"
+                              size="sm"
+                              data-testid="affiliate-guided-step2-guidance-done"
+                              onClick={() => setStep2GuidanceReviewed(true)}
+                            >
+                              {t("onboardingAffiliate.step2GuidanceNoteCta")}
+                            </TkButton>
+                          ) : undefined
                         }
-                        hint={t("ecommerce.affiliateCampaign.guidance.hint", {
-                          count: form.searchPlanGuidance.length,
-                        })}
-                        onChange={(event) => updateForm("searchPlanGuidance", event.target.value)}
-                        placeholder={t("ecommerce.affiliateCampaign.searchPlanGuidancePlaceholder")}
-                      />
-                      <AffiliateCampaignGuidanceUsage
-                        capabilities={capabilities}
-                        marketplaceLabel={marketplaceEnumLabel}
-                      />
-                    </div>
+                      >
+                        {t("onboardingAffiliate.step2GuidanceNoteBody")}
+                      </TkAlert>
+                    )}
+                    <GuidedFocus
+                      active={step2NeedsGuidancePause}
+                      label={t("onboardingAssistant.coachStep2GuidanceOptional")}
+                      placement="top"
+                      autoScroll
+                    >
+                      <div className="affiliate-campaign-guidance-editor">
+                        <TkTextArea
+                          ref={(node) => {
+                            targetFieldRefs.current.searchPlanGuidance = node;
+                          }}
+                          label={t("ecommerce.affiliateCampaign.searchPlanGuidance")}
+                          value={form.searchPlanGuidance}
+                          maxLength={CAMPAIGN_SEARCH_PLAN_GUIDANCE_MAX_LENGTH}
+                          rows={4}
+                          error={
+                            searchPlanGuidanceIssue
+                              ? t(TARGET_STEP_ISSUE_MESSAGE_KEYS[searchPlanGuidanceIssue.code])
+                              : undefined
+                          }
+                          hint={t("ecommerce.affiliateCampaign.guidance.hint", {
+                            count: form.searchPlanGuidance.length,
+                          })}
+                          onChange={(event) => updateForm("searchPlanGuidance", event.target.value)}
+                          placeholder={t("ecommerce.affiliateCampaign.searchPlanGuidancePlaceholder")}
+                        />
+                        <AffiliateCampaignGuidanceUsage
+                          capabilities={capabilities}
+                          marketplaceLabel={marketplaceEnumLabel}
+                        />
+                      </div>
+                    </GuidedFocus>
                     {currentGuidancePreviewInput && (
                       <AffiliateCampaignGuidancePreview
                         state={guidancePreview}
@@ -4903,16 +4941,27 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                           )}
                         />
                       </div>
-                      <div className="affiliate-campaign-message-preview affiliate-campaign-invitation-preview">
-                        <span>{t("ecommerce.affiliateCampaign.invitationPreviewLabel")}</span>
-                        <TkPrivate as="strong">
-                          {selectedShop?.shopName || t("ecommerce.affiliateCampaign.previewShop")}
-                        </TkPrivate>
-                        <p>
-                          {form.collaborationInvitationText.trim() ||
-                            t("ecommerce.affiliateCampaign.invitationPreviewEmpty")}
-                        </p>
-                      </div>
+                      <GuidedFocus
+                        active={isGuidedActive && step3Ready && skipDirectMessage}
+                        label={t("onboardingAssistant.coachStep3Preview")}
+                        placement="bottom"
+                        autoScroll
+                        className="affiliate-campaign-message-preview-slot"
+                      >
+                        <div
+                          className="affiliate-campaign-message-preview affiliate-campaign-invitation-preview"
+                          data-testid="affiliate-invitation-preview"
+                        >
+                          <span>{t("ecommerce.affiliateCampaign.invitationPreviewLabel")}</span>
+                          <TkPrivate as="strong">
+                            {selectedShop?.shopName || t("ecommerce.affiliateCampaign.previewShop")}
+                          </TkPrivate>
+                          <p>
+                            {form.collaborationInvitationText.trim() ||
+                              t("ecommerce.affiliateCampaign.invitationPreviewEmpty")}
+                          </p>
+                        </div>
+                      </GuidedFocus>
                     </div>
                   </TkPanelBody>
                 </TkPanel>
@@ -5015,53 +5064,64 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                               />
                             </TkFormStack>
                           </div>
-                          <div className="affiliate-campaign-message-preview">
-                            <span>{t("ecommerce.affiliateCampaign.preview")}</span>
-                            <p>
-                              {/* The two nouns are substituted rather than marked: the
-                                  surrounding template is the seller's own copy and must
-                                  stay readable, and the preview mirrors the message the
-                                  creator receives — which carries the platform shop
-                                  name, never the alias. */}
-                              {renderAffiliateCampaignTemplatePreview(
-                                form.templateText,
-                                maskedIfSensitive(
-                                  previewProductName ||
-                                    t("ecommerce.affiliateCampaign.previewProduct"),
-                                  previewProductName !== "",
-                                  privacyMode,
-                                ),
-                                maskedIfSensitive(
-                                  selectedShop?.shopName ||
-                                    t("ecommerce.affiliateCampaign.previewShop"),
-                                  Boolean(selectedShop?.shopName),
-                                  privacyMode,
-                                ),
-                              ) || t("ecommerce.affiliateCampaign.previewEmpty")}
-                            </p>
-                            {productPreview && (
-                              <div className="affiliate-campaign-message-product-card">
-                                {/* Same plain-<img> masking as the product rows above. */}
-                                {productPreview.coverImage && !privacyMode ? (
-                                  <img src={productPreview.coverImage} alt="" />
-                                ) : (
-                                  <span>
-                                    <ShopIcon />
-                                  </span>
-                                )}
-                                <div>
-                                  <TkPrivate as="strong">
-                                    {form.messageProductName || productPreview.title}
-                                  </TkPrivate>
-                                  <small>
-                                    ${productPreview.minimumPriceUsdAmount.toFixed(2)}
-                                    {" · "}
-                                    {t("ecommerce.affiliateCampaign.productCardAttached")}
-                                  </small>
+                          <GuidedFocus
+                            active={isGuidedActive && step3Ready && !skipDirectMessage}
+                            label={t("onboardingAssistant.coachStep3Preview")}
+                            placement="bottom"
+                            autoScroll
+                            className="affiliate-campaign-message-preview-slot"
+                          >
+                            <div
+                              className="affiliate-campaign-message-preview"
+                              data-testid="affiliate-dm-preview"
+                            >
+                              <span>{t("ecommerce.affiliateCampaign.preview")}</span>
+                              <p>
+                                {/* The two nouns are substituted rather than marked: the
+                                    surrounding template is the seller's own copy and must
+                                    stay readable, and the preview mirrors the message the
+                                    creator receives — which carries the platform shop
+                                    name, never the alias. */}
+                                {renderAffiliateCampaignTemplatePreview(
+                                  form.templateText,
+                                  maskedIfSensitive(
+                                    previewProductName ||
+                                      t("ecommerce.affiliateCampaign.previewProduct"),
+                                    previewProductName !== "",
+                                    privacyMode,
+                                  ),
+                                  maskedIfSensitive(
+                                    selectedShop?.shopName ||
+                                      t("ecommerce.affiliateCampaign.previewShop"),
+                                    Boolean(selectedShop?.shopName),
+                                    privacyMode,
+                                  ),
+                                ) || t("ecommerce.affiliateCampaign.previewEmpty")}
+                              </p>
+                              {productPreview && (
+                                <div className="affiliate-campaign-message-product-card">
+                                  {/* Same plain-<img> masking as the product rows above. */}
+                                  {productPreview.coverImage && !privacyMode ? (
+                                    <img src={productPreview.coverImage} alt="" />
+                                  ) : (
+                                    <span>
+                                      <ShopIcon />
+                                    </span>
+                                  )}
+                                  <div>
+                                    <TkPrivate as="strong">
+                                      {form.messageProductName || productPreview.title}
+                                    </TkPrivate>
+                                    <small>
+                                      ${productPreview.minimumPriceUsdAmount.toFixed(2)}
+                                      {" · "}
+                                      {t("ecommerce.affiliateCampaign.productCardAttached")}
+                                    </small>
+                                  </div>
                                 </div>
-                              </div>
-                            )}
-                          </div>
+                              )}
+                            </div>
+                          </GuidedFocus>
                         </div>
                       )}
                     </div>
@@ -5283,75 +5343,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                       </TkFormStack>
                     </TkPanelBody>
                   </TkPanel>
-                  <TkPanel as="section" variant="subtle" padding="none">
-                    <TkPanelBody>
-                      <details open data-testid="affiliate-guided-step4-roadmap">
-                        <summary>
-                          <strong>{t("onboardingAffiliate.step4RoadmapTitle")}</strong>{" "}
-                          <TkText as="span" tone="muted" size="supporting">
-                            · {t("onboardingAffiliate.step4RoadmapSubtitle")}
-                          </TkText>
-                        </summary>
-                        <TkFormStack gap="sm">
-                          {[
-                            {
-                              path: "/commerce/affiliate/rules",
-                              testId: "affiliate-roadmap-link-rules",
-                              titleKey: "onboardingAffiliate.roadmapRulesTitle",
-                              descKey: "onboardingAffiliate.roadmapRulesDesc",
-                            },
-                            {
-                              path: "/commerce/affiliate/workbench",
-                              testId: "affiliate-roadmap-link-workbench",
-                              titleKey: "onboardingAffiliate.roadmapWorkbenchTitle",
-                              descKey: "onboardingAffiliate.roadmapWorkbenchDesc",
-                            },
-                            {
-                              path: "/commerce/affiliate/creators",
-                              testId: "affiliate-roadmap-link-creators",
-                              titleKey: "onboardingAffiliate.roadmapCreatorsTitle",
-                              descKey: "onboardingAffiliate.roadmapCreatorsDesc",
-                            },
-                            {
-                              path: "/commerce/affiliate/analytics",
-                              testId: "affiliate-roadmap-link-analytics",
-                              titleKey: "onboardingAffiliate.roadmapAnalyticsTitle",
-                              descKey: "onboardingAffiliate.roadmapAnalyticsDesc",
-                            },
-                            {
-                              path: "/commerce/affiliate/team",
-                              testId: "affiliate-roadmap-link-team",
-                              titleKey: "onboardingAffiliate.roadmapTeamTitle",
-                              descKey: "onboardingAffiliate.roadmapTeamDesc",
-                            },
-                            {
-                              path: "/commerce/product-knowledge",
-                              testId: "affiliate-roadmap-link-knowledge",
-                              titleKey: "onboardingAffiliate.roadmapKnowledgeTitle",
-                              descKey: "onboardingAffiliate.roadmapKnowledgeDesc",
-                            },
-                          ].map((item) => (
-                            <div key={item.path}>
-                              <TkCluster align="center" gap="sm">
-                                <TkButton
-                                  type="button"
-                                  variant="secondary"
-                                  size="sm"
-                                  data-testid={item.testId}
-                                  onClick={() => navigateFromGuide(item.path)}
-                                >
-                                  {t(item.titleKey)}
-                                </TkButton>
-                                <TkText as="span" tone="muted" size="supporting">
-                                  {t(item.descKey)}
-                                </TkText>
-                              </TkCluster>
-                            </div>
-                          ))}
-                        </TkFormStack>
-                      </details>
-                    </TkPanelBody>
-                  </TkPanel>
                 </TkFormStack>
               )}
               {!isGuidedActive &&
@@ -5396,7 +5387,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                 active={
                   isGuidedActive &&
                   ((wizardStep === 1 && step1ProductReady) ||
-                    (wizardStep === 2 && step2Ready) ||
+                    (wizardStep === 2 && step2Ready && !step2NeedsGuidancePause) ||
                     (wizardStep === 3 && step3Ready))
                 }
                 label={

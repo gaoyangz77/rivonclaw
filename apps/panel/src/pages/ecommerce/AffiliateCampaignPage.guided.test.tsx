@@ -762,11 +762,16 @@ describe("AffiliateCampaignPage guided mode", () => {
         expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("2");
       });
 
-      // Step 2 Rules tip
+      // Step 2 Rules tip + Optional AI guidance review pause
       expect(screen.getByTestId("affiliate-guided-step2-rules-tip").textContent).toContain(
         "Creator Rules",
       );
       fireEvent.click(screen.getByTestId("affiliate-apply-starter-defaults"));
+      const guidanceNote = screen.getByTestId("affiliate-guided-step2-guidance-note");
+      expect(guidanceNote.textContent).toMatch(/Optional/i);
+      const guidanceDoneBtn = screen.getByTestId("affiliate-guided-step2-guidance-done");
+      fireEvent.click(guidanceDoneBtn);
+      expect(screen.queryByTestId("affiliate-guided-step2-guidance-done")).toBeNull();
 
       fireEvent.click(
         screen.getByRole("button", { name: new RegExp(i18n.t("ecommerce.affiliateCampaign.continue"), "i") }),
@@ -775,7 +780,7 @@ describe("AffiliateCampaignPage guided mode", () => {
         expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("3");
       });
 
-      // Step 3 Pacing & sending window tip
+      // Step 3 Pacing & sending window tip + highlighted DM preview once generated
       expect(screen.getByTestId("affiliate-guided-step3-pacing-tip").textContent).toContain(
         "08:00–22:00",
       );
@@ -790,6 +795,8 @@ describe("AffiliateCampaignPage guided mode", () => {
       await waitFor(() => {
         expect(mockState.suggestMessage).toHaveBeenCalled();
       });
+      const dmPreview = screen.getByTestId("affiliate-dm-preview");
+      expect(dmPreview.closest('[data-guided-focus="active"]')).toBeTruthy();
 
       fireEvent.click(
         screen.getByRole("button", { name: new RegExp(i18n.t("ecommerce.affiliateCampaign.continue"), "i") }),
@@ -798,7 +805,7 @@ describe("AffiliateCampaignPage guided mode", () => {
         expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("4");
       });
 
-      // Step 4 Two Halves + default-checked enable-on-launch checkbox
+      // Step 4 Two Halves + default-checked enable-on-launch checkbox (roadmap section removed)
       const twoHalves = screen.getByTestId("affiliate-guided-step4-two-halves");
       expect(twoHalves.textContent).toContain("Active outreach");
       expect(twoHalves.textContent).toContain("Auto-reply & sample review");
@@ -806,20 +813,8 @@ describe("AffiliateCampaignPage guided mode", () => {
       const enableCheckbox = screen.getByTestId("affiliate-step4-enable-ai-checkbox") as HTMLInputElement;
       expect(enableCheckbox.checked).toBe(true);
       expect(setAffiliateServiceEnabled).not.toHaveBeenCalled();
-
-      // Step 4 Collapsible Roadmap with all 6 destinations
-      const roadmap = screen.getByTestId("affiliate-guided-step4-roadmap");
-      expect(roadmap).toBeTruthy();
-      expect(screen.getByTestId("affiliate-roadmap-link-rules")).toBeTruthy();
-      expect(screen.getByTestId("affiliate-roadmap-link-workbench")).toBeTruthy();
-      expect(screen.getByTestId("affiliate-roadmap-link-creators")).toBeTruthy();
-      expect(screen.getByTestId("affiliate-roadmap-link-analytics")).toBeTruthy();
-      expect(screen.getByTestId("affiliate-roadmap-link-team")).toBeTruthy();
-      expect(screen.getByTestId("affiliate-roadmap-link-knowledge")).toBeTruthy();
-
-      fireEvent.click(screen.getByTestId("affiliate-roadmap-link-rules"));
-      expect(openedRoutes).toEqual(["/commerce/affiliate/rules"]);
-      expect(screen.queryByTestId("affiliate-guided-banner")).toBeNull();
+      expect(screen.queryByTestId("affiliate-guided-step4-roadmap")).toBeNull();
+      expect(openedRoutes).toEqual([]);
     } finally {
       window.removeEventListener("rivonclaw:open-route", onOpenRoute);
     }

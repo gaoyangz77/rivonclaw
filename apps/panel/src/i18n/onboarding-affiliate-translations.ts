@@ -24,6 +24,10 @@ const en = {
     step2RulesBody:
       "The daily outreach limit guards your shop against over-sending. Multi-shop sellers can batch-manage daily outreach limits, sample review criteria, reply tone, and post-fulfillment sales follow-ups (plus per-shop exceptions) in Affiliate → Creator Rules.",
     step2RulesCta: "Open Creator Rules",
+    step2GuidanceNoteTitle: "Optional: Tell AI what creators you want — and review Step 2 settings",
+    step2GuidanceNoteBody:
+      "Describe preferred content styles, follower thresholds, or exclusions in plain words below. This field is completely optional — leaving it blank still matches creators by product category. Before moving on, check Selection Strategy, Daily Target & End Days, Contact Email, Sample Exemption, and Vertical Creators Only above.",
+    step2GuidanceNoteCta: "Got it, ready for Next →",
     applyStarterDefaults: "Apply Starter Defaults",
     starterDefaultsApplied:
       "Starter defaults applied (30/day, 30 days). Review or adjust any field before continuing.",
@@ -126,6 +130,10 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       step2RulesBody:
         "每日建联上限是防止超额触达的店铺安全护栏。多店卖家可前往「达人 → 达人规则」统一批量管理所有店铺的每日建联上限、寄样审核标准、回复口吻与履约后销量跟进（也支持单店例外）。",
       step2RulesCta: "打开达人规则",
+      step2GuidanceNoteTitle: "选填（Optional）：告诉 AI 想找哪类达人，同时确认本页关键配置",
+      step2GuidanceNoteBody:
+        "下方可用自然语言写你偏好的内容风格、粉丝门槛或排除条件；完全选填，不填也没关系，系统会默认按商品类目自动匹配。继续前也可顺手核对上方「选人策略、每日目标与截止天数、联系邮箱、免审样、仅找垂类达人」是否符合你的预期。",
+      step2GuidanceNoteCta: "已了解，去下一步 →",
       applyStarterDefaults: "填入新手推荐参数",
       starterDefaultsApplied:
         "已填入新手推荐参数（每日 30 人、30 天有效期），所有字段均可自由调整。",
@@ -221,6 +229,10 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       step2RulesBody:
         "Das tägliche Outreach-Limit schützt vor Überlastung. Mit mehreren Shops können Sie Tageslimits, Musterprüfungs-Kriterien, Antwortton und Nachverfolgung nach Erfüllung (samt Shop-Ausnahmen) unter Creator → Creator-Regeln gebündelt verwalten.",
       step2RulesCta: "Creator-Regeln öffnen",
+      step2GuidanceNoteTitle: "Optional: Wunschkriterien für Creator angeben & Einstellungen prüfen",
+      step2GuidanceNoteBody:
+        "Beschreiben Sie unten in eigenen Worten Stil, Follower-Mindestzahl oder Ausschlüsse. Das Feld ist komplett optional – leer gelassen sucht die KI automatisch nach Produktkategorie. Prüfen Sie zuvor Strategie, Tagesziel, Kontakt-E-Mail und Filter oben.",
+      step2GuidanceNoteCta: "Verstanden, weiter →",
       applyStarterDefaults: "Starter-Standards anwenden",
       starterDefaultsApplied:
         "Starter-Standards angewendet (30/Tag, 30 Tage). Sie können jedes Feld vor dem Weitergehen anpassen.",
@@ -319,6 +331,10 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       step2RulesBody:
         "El límite diario evita envíos excesivos. Si gestionas varias tiendas, configura en lote límites diarios, criterios de muestras, tono de respuesta y seguimiento posenvío (con excepciones por tienda) en Afiliados → Reglas de creadores.",
       step2RulesCta: "Abrir Reglas de creadores",
+      step2GuidanceNoteTitle: "Opcional: indica qué creadores buscas y revisa los ajustes clave",
+      step2GuidanceNoteBody:
+        "Puedes describir abajo estilo de contenido, mínimo de seguidores o exclusiones. Es totalmente opcional: si lo dejas vacío, la IA buscará por categoría de producto. Antes de seguir, revisa estrategia, objetivo diario, correo y filtros arriba.",
+      step2GuidanceNoteCta: "Entendido, siguiente →",
       applyStarterDefaults: "Aplicar valores iniciales",
       starterDefaultsApplied:
         "Valores iniciales aplicados (30/día, 30 días). Puedes revisar o ajustar cualquier campo.",
@@ -418,6 +434,10 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       step2RulesBody:
         "La limite quotidienne évite la sur-sollicitation. Avec plusieurs boutiques, gérez en lot limites quotidiennes, critères d’échantillons, ton des réponses et suivi des ventes post-livraison (avec exceptions par boutique) dans Affiliation → Règles créateurs.",
       step2RulesCta: "Ouvrir Règles créateurs",
+      step2GuidanceNoteTitle: "Optionnel : décrivez vos créateurs idéaux et vérifiez les réglages clés",
+      step2GuidanceNoteBody:
+        "Indiquez ci-dessous style de contenu, seuil d’abonnés ou exclusions. Ce champ est totalement facultatif : vide, l’IA associe automatiquement selon la catégorie du produit. Vérifiez aussi stratégie, objectif quotidien, e-mail et options ci-dessus.",
+      step2GuidanceNoteCta: "Compris, continuer →",
       applyStarterDefaults: "Appliquer les réglages de départ",
       starterDefaultsApplied:
         "Réglages de départ appliqués (30/jour, 30 jours). Vous pouvez ajuster chaque champ librement.",
@@ -517,6 +537,10 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       step2RulesBody:
         "Batas jangkauan harian melindungi toko dari pengiriman berlebih. Penjual multi-toko dapat mengatur batas harian, standar tinjauan sampel, gaya balasan, dan tindak lanjut penjualan pasca-pengiriman (serta pengecualian per toko) di Afiliasi → Aturan Kreator.",
       step2RulesCta: "Buka Aturan Kreator",
+      step2GuidanceNoteTitle: "Opsional: jelaskan kriteria kreator & tinjau pengaturan utama",
+      step2GuidanceNoteBody:
+        "Anda dapat menulis gaya konten, batas minimal pengikut, atau pengecualian di bawah ini. Sepenuhnya opsional — jika dikosongkan, AI tetap mencocokkan berdasarkan kategori produk. Sebelum lanjut, periksa strategi, target harian, email, dan opsi di atas.",
+      step2GuidanceNoteCta: "Mengerti, lanjut →",
       applyStarterDefaults: "Terapkan Pengaturan Awal",
       starterDefaultsApplied:
         "Pengaturan awal diterapkan (30/hari, 30 hari). Anda tetap dapat mengubah setiap kolom.",
@@ -615,6 +639,10 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       step2RulesBody:
         "Il limite giornaliero previene invii eccessivi. Se gestisci più negozi, imposta in blocco limiti giornalieri, criteri campioni, tono di risposta e follow-up post-evasione (con eccezioni per negozio) in Affiliati → Regole creator.",
       step2RulesCta: "Apri Regole creator",
+      step2GuidanceNoteTitle: "Facoltativo: descrivi i creator ideali e controlla le impostazioni chiave",
+      step2GuidanceNoteBody:
+        "Puoi descrivere stile dei contenuti, soglia follower o esclusioni qui sotto. È del tutto facoltativo: lasciandolo vuoto l’IA abbina per categoria di prodotto. Prima di proseguire controlla strategia, obiettivo giornaliero, email e opzioni sopra.",
+      step2GuidanceNoteCta: "Capito, avanti →",
       applyStarterDefaults: "Applica parametri iniziali",
       starterDefaultsApplied:
         "Parametri iniziali applicati (30/giorno, 30 giorni). Puoi modificare liberamente ogni campo.",
@@ -713,6 +741,10 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       step2RulesBody:
         "ขีดจำกัดการติดต่อรายวันช่วยป้องกันการส่งเกินพอดี ผู้ขายหลายร้านสามารถตั้งค่ารวมทั้งบัญชี (พร้อมข้อยกเว้นรายร้าน) สำหรับเพดานรายวัน เกณฑ์อนุมัติตัวอย่าง น้ำเสียงการตอบ และการติดตามยอดขายหลังส่งตัวอย่างได้ที่ ครีเอเตอร์ → กฎครีเอเตอร์",
       step2RulesCta: "เปิดกฎครีเอเตอร์",
+      step2GuidanceNoteTitle: "ไม่บังคับ (Optional): ระบุแนวครีเอเตอร์ที่ต้องการและตรวจค่าหลักในหน้านี้",
+      step2GuidanceNoteBody:
+        "พิมพ์อธิบายสไตล์คอนเทนต์ ขั้นต่ำผู้ติดตาม หรือเงื่อนไขที่ต้องการด้านล่างได้ตามสะดวก หากเว้นว่างไว้ระบบยังคัดกรองตามหมวดหมู่สินค้าให้อัตโนมัติ และตรวจดูกลยุทธ์ เป้าหมายรายวัน อีเมล และตัวเลือกด้านบนก่อนไปขั้นถัดไป",
+      step2GuidanceNoteCta: "เข้าใจแล้ว ไปต่อ →",
       applyStarterDefaults: "ใส่ค่าแนะนำเริ่มต้น",
       starterDefaultsApplied:
         "ใส่ค่าแนะนำเริ่มต้นแล้ว (30 คน/วัน, 30 วัน) คุณสามารถปรับแก้ทุกช่องได้อย่างอิสระ",
