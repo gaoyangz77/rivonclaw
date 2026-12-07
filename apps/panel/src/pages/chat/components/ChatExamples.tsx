@@ -12,7 +12,7 @@ export interface ChatExamplesProps {
   highlightDiagnosticPrompts?: boolean;
   onToggleExpanded: () => void;
   onSelectExample: (text: string) => void;
-  onSelectStorePrompt?: (prompt: string) => void;
+  onSelectStorePrompt?: (prompt: string, topicId?: string) => void;
   onEditExample: (key: string, currentText: string) => void;
 }
 

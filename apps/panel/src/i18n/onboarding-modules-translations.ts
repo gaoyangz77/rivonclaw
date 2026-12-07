@@ -4,8 +4,14 @@ const en = {
   onboardingModules: {
     chatDiagnosisTitle: "Try Asking AI in Chat · {{shopName}}",
     chatDiagSectionSubtitle:
-      "Pull live store reports, inspect shop status, or ask how any setting works",
-    chatDiagPendingBadge: "Try AI Chat",
+      "Try all 3 question types below (reports, ads, app Q&A) to see what AI can do",
+    chatDiagSectionProgressSubtitle:
+      "Tried {{done}}/{{total}} capabilities — try {{remaining}} more type(s) to finish onboarding",
+    chatDiagSectionFinishingSubtitle:
+      "All {{total}} capabilities tried — onboarding finishes once this reply completes",
+    chatDiagPendingBadge: "Try {{done}}/{{total}}",
+    chatDiagCardTriedBadge: "Tried ✓",
+    chatDiagGuidedFocusRemaining: "Try {{remaining}} more question type(s) below",
     chatDiagCheckupLabel: "Pull Store Performance Report",
     chatDiagCheckupPrompt:
       "Pull the 7-day operations report for {{shopName}} (orders, affiliate sales, after-sale & refund rate) and highlight today's top 3 priorities.",
@@ -109,8 +115,12 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
   zh: {
     onboardingModules: {
       chatDiagnosisTitle: "试试让 AI 帮你干活 · {{shopName}}",
-      chatDiagSectionSubtitle: "可自动拉取经营报表、查看店铺实况，对软件有任何疑问也能直接问 AI",
-      chatDiagPendingBadge: "体验 AI 对话",
+      chatDiagSectionSubtitle: "依次试试下面 3 类不同问题（拉报表 / 看广告 / 问软件用法），体验完 3 类即可完成引导",
+      chatDiagSectionProgressSubtitle: "已体验 {{done}}/{{total}} 类能力，再试试另外 {{remaining}} 类问题即可完成引导",
+      chatDiagSectionFinishingSubtitle: "已体验全部 {{total}} 类核心能力，本轮回复完成后将自动结束引导",
+      chatDiagPendingBadge: "体验进度 {{done}}/{{total}}",
+      chatDiagCardTriedBadge: "已体验 ✓",
+      chatDiagGuidedFocusRemaining: "再试试另外 {{remaining}} 类问题，体验完 3 类即可完成引导",
       chatDiagCheckupLabel: "自动拉取店铺经营报表",
       chatDiagCheckupPrompt:
         "帮我拉取「{{shopName}}」近 7 天的核心经营报表（订单销量、达人带货表现、售后退款概况），并总结今天最优先处理的 3 件事。",
@@ -198,8 +208,14 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
     onboardingModules: {
       chatDiagnosisTitle: "KI im Chat testen · {{shopName}}",
       chatDiagSectionSubtitle:
-        "Shop-Berichte abrufen, aktuellen Betrieb prüfen oder Fragen zur App stellen",
-      chatDiagPendingBadge: "KI-Chat testen",
+        "Probiere alle 3 Fragetypen aus (Berichte, Anzeigen, App-Fragen)",
+      chatDiagSectionProgressSubtitle:
+        "{{done}}/{{total}} getestet — probiere noch {{remaining}} weitere Kategorie(n)",
+      chatDiagSectionFinishingSubtitle:
+        "Alle {{total}} getestet — Einführung endet nach dieser Antwort",
+      chatDiagPendingBadge: "Fortschritt {{done}}/{{total}}",
+      chatDiagCardTriedBadge: "Getestet ✓",
+      chatDiagGuidedFocusRemaining: "Noch {{remaining}} Fragetyp(en) unten ausprobieren",
       chatDiagCheckupLabel: "Shop-Bericht automatisch abrufen",
       chatDiagCheckupPrompt:
         "Erstelle einen 7-Tage-Bericht für {{shopName}} (Bestellungen, Creator-Umsatz, Retouren) und nenne die Top-3-Prioritäten für heute.",
@@ -295,8 +311,14 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
     onboardingModules: {
       chatDiagnosisTitle: "Prueba el asistente IA en Chat · {{shopName}}",
       chatDiagSectionSubtitle:
-        "Extrae informes reales, revisa el estado de la tienda o pregunta cómo usar la app",
-      chatDiagPendingBadge: "Probar Chat IA",
+        "Prueba los 3 tipos de preguntas (informes, anuncios y dudas de la app)",
+      chatDiagSectionProgressSubtitle:
+        "{{done}}/{{total}} probados — prueba {{remaining}} tipo(s) más para completar",
+      chatDiagSectionFinishingSubtitle:
+        "Los {{total}} probados — la guía finalizará al terminar esta respuesta",
+      chatDiagPendingBadge: "Progreso {{done}}/{{total}}",
+      chatDiagCardTriedBadge: "Probado ✓",
+      chatDiagGuidedFocusRemaining: "Prueba {{remaining}} tipo(s) de pregunta más abajo",
       chatDiagCheckupLabel: "Extraer informe operativo",
       chatDiagCheckupPrompt:
         "Genera el informe de los últimos 7 días de {{shopName}} (pedidos, ventas con creadores y posventa) y resume las 3 prioridades de hoy.",
@@ -392,8 +414,14 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
     onboardingModules: {
       chatDiagnosisTitle: "Essayez l’IA dans le Chat · {{shopName}}",
       chatDiagSectionSubtitle:
-        "Extrayez des rapports, vérifiez l’état de la boutique ou posez vos questions sur l’outil",
-      chatDiagPendingBadge: "Essayer le Chat IA",
+        "Testez les 3 types de questions (rapports, publicités et aide sur l’app)",
+      chatDiagSectionProgressSubtitle:
+        "{{done}}/{{total}} testés — essayez encore {{remaining}} type(s) pour terminer",
+      chatDiagSectionFinishingSubtitle:
+        "Les {{total}} testés — le guide se terminera après cette réponse",
+      chatDiagPendingBadge: "Progression {{done}}/{{total}}",
+      chatDiagCardTriedBadge: "Testé ✓",
+      chatDiagGuidedFocusRemaining: "Essayez encore {{remaining}} type(s) de question ci-dessous",
       chatDiagCheckupLabel: "Extraire le rapport d’activité",
       chatDiagCheckupPrompt:
         "Extrais le rapport des 7 derniers jours de {{shopName}} (commandes, ventes créateurs, SAV) et résume les 3 priorités du jour.",
@@ -489,8 +517,14 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
     onboardingModules: {
       chatDiagnosisTitle: "Coba Minta Bantuan AI · {{shopName}}",
       chatDiagSectionSubtitle:
-        "Tarik laporan toko otomatis, cek kondisi operasional, atau tanya cara pakai fitur apa pun",
-      chatDiagPendingBadge: "Coba Chat AI",
+        "Coba 3 jenis pertanyaan berbeda (laporan, iklan, dan cara pakai aplikasi)",
+      chatDiagSectionProgressSubtitle:
+        "{{done}}/{{total}} dicoba — coba {{remaining}} jenis lagi untuk menyelesaikan panduan",
+      chatDiagSectionFinishingSubtitle:
+        "Semua {{total}} dicoba — panduan selesai setelah balasan ini",
+      chatDiagPendingBadge: "Progres {{done}}/{{total}}",
+      chatDiagCardTriedBadge: "Dicoba ✓",
+      chatDiagGuidedFocusRemaining: "Coba {{remaining}} jenis pertanyaan lagi di bawah",
       chatDiagCheckupLabel: "Tarik Laporan Performa Toko",
       chatDiagCheckupPrompt:
         "Tarik laporan operasional 7 hari terakhir untuk {{shopName}} (pesanan, penjualan kreator, retur) dan rangkum 3 prioritas hari ini.",
@@ -586,8 +620,14 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
     onboardingModules: {
       chatDiagnosisTitle: "Prova l’assistente IA in Chat · {{shopName}}",
       chatDiagSectionSubtitle:
-        "Estrai report automatici, controlla lo stato del negozio o chiedi come usare ogni funzione",
-      chatDiagPendingBadge: "Prova Chat IA",
+        "Prova tutti e 3 i tipi di domande (report, annunci e guida all’app)",
+      chatDiagSectionProgressSubtitle:
+        "{{done}}/{{total}} provati — prova altri {{remaining}} tipi per completare",
+      chatDiagSectionFinishingSubtitle:
+        "Tutti e {{total}} provati — la guida terminerà dopo questa risposta",
+      chatDiagPendingBadge: "Avanzamento {{done}}/{{total}}",
+      chatDiagCardTriedBadge: "Provato ✓",
+      chatDiagGuidedFocusRemaining: "Prova altri {{remaining}} tipi di domande qui sotto",
       chatDiagCheckupLabel: "Estrai report operativo negozio",
       chatDiagCheckupPrompt:
         "Estrai il report operativo degli ultimi 7 giorni per {{shopName}} (ordini, vendite creator, post-vendita) e indica le 3 priorità di oggi.",
@@ -683,8 +723,14 @@ export const ONBOARDING_MODULES_TRANSLATIONS: Record<
     onboardingModules: {
       chatDiagnosisTitle: "ลองสั่ง AI ช่วยทำงานในแชต · {{shopName}}",
       chatDiagSectionSubtitle:
-        "ดึงรายงานธุรกิจอัตโนมัติ ตรวจสถานะร้าน หรือถามวิธีตั้งค่าและใช้งานซอฟต์แวร์ได้ทันที",
-      chatDiagPendingBadge: "ลองแชต AI",
+        "ลองถามทั้ง 3 หมวดคำถาม (ดึงรายงาน วิเคราะห์โฆษณา และถามวิธีใช้แอป)",
+      chatDiagSectionProgressSubtitle:
+        "ลองแล้ว {{done}}/{{total}} หมวด — ลองอีก {{remaining}} หมวดเพื่อจบการแนะนำ",
+      chatDiagSectionFinishingSubtitle:
+        "ลองครบ {{total}} หมวดแล้ว — จะจบการแนะนำเมื่อ AI ตอบรอบนี้เสร็จ",
+      chatDiagPendingBadge: "ความคืบหน้า {{done}}/{{total}}",
+      chatDiagCardTriedBadge: "ลองแล้ว ✓",
+      chatDiagGuidedFocusRemaining: "ลองอีก {{remaining}} หมวดคำถามด้านล่าง",
       chatDiagCheckupLabel: "ดึงรายงานยอดขายและร้านค้า",
       chatDiagCheckupPrompt:
         "ช่วยดึงรายงานผลดำเนินงาน 7 วันล่าสุดของร้าน {{shopName}} (คำสั่งซื้อ ยอดขายครีเอเตอร์ การคืนเงิน/คืนสินค้า) และสรุป 3 งานด่วนวันนี้",

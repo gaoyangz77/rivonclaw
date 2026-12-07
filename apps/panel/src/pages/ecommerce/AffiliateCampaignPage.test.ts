@@ -184,7 +184,7 @@ describe("Affiliate Campaign presentation contracts", () => {
     expect(emptyForm.outreachPacingMode).toBe(GQL.AffiliateCampaignOutreachPacingMode.Uniform);
     const source = readFileSync(resolve(import.meta.dirname, "AffiliateCampaignPage.tsx"), "utf8");
     expect(source).toContain("outreachPacingMode: form.outreachPacingMode");
-    expect(source).toContain("option value={GQL.AffiliateCampaignOutreachPacingMode.Fast}");
+    expect(source).toContain("value: GQL.AffiliateCampaignOutreachPacingMode.Fast");
     for (const { ecommerce } of Object.values(AFFILIATE_CAMPAIGN_TRANSLATIONS)) {
       expect(ecommerce.affiliateCampaign.pacing.fastHint).toBeTruthy();
       expect(ecommerce.affiliateCampaign.pacing.uniformHint).toBeTruthy();

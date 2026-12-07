@@ -36,23 +36,67 @@ const en = {
 
     // Step 1: Rules & After-sale Redlines
     step1Title: "Step 1: Reply rules & after-sale redlines",
-    step1BaselineIntro:
-      "AI Customer Service runs continuously once configured. Walk through each highlighted setting below to set scope, store tone, and refund boundaries — you can edit every rule anytime in Customer Service → CS Rules.",
-    focusScope: "Config 1 · All stores (recommended) or single shop",
-    focusCategory: "Config 2 · Pick store category to tailor reply rules",
-    focusRefundCap: "Config 3 · Set AI refund limit ($0 safest to start)",
-    focusRedlineSwitches: "Config 4 · Require damage photos & escalate threats",
-    focusBusinessPrompt: "Config 5 · Auto-filled from above; fine-tune anytime",
-    focusAfterSale: "Config 6 · Control AI refund approval (Off = safest)",
-    focusEscalationTriggers: "Config 1 · Choose when AI stops & alerts a human",
-    focusEscalationChannel: "Config 2 · In-app always on; WeChat/Feishu optional",
-    focusLogistics: "Optional · Auto-remind pickup & failed deliveries",
-    focusBadReview: "Optional · Politely follow up on <=3★ reviews",
-    focusTranslation: "Recommended · Auto-translate escalated chats only",
-    focusKnowledge: "Optional · Add top-SKU FAQs & usage (cross-store)",
-    focusStep3Next: "Save & go to preview and turn on",
-    focusPreview: "Preview · Confirm AI follows your new rules",
-    focusPostSetupGuide: "Where to edit later · All CS & advanced settings",
+    coachPrevBtn: "Previous",
+    coachNextBtn: "Got it, next setting →",
+    coachDoneStepBtn: "Done — continue below →",
+    coachSkipBtn: "Skip step guide",
+    focusScope: "Guide 1 / 6 · Scope",
+    coachScopeTitle: "Decide whether these rules cover all your stores or just one",
+    coachScopeDesc:
+      "Pick \"Account Settings (Inherit Across All Stores)\" to configure once for every current and future store. Switch to \"Current Store Only\" only if one shop needs its own exception.",
+    focusCategory: "Guide 2 / 6 · Store category",
+    coachCategoryTitle: "Tell AI what you sell so it writes matching reply rules",
+    coachCategoryDesc:
+      "Each category handles different buyer questions (for example, sizing for apparel or damage for beauty). Click your main category and the store rules below update immediately.",
+    focusRefundCap: "Guide 3 / 6 · AI compensation limit",
+    coachRefundCapTitle: "Choose whether AI may promise small payouts in chat",
+    coachRefundCapDesc:
+      "For starters, keep \"$0 Always confirm with me\" so AI calms buyers and checks orders without ever promising money on its own. You can raise this limit anytime later.",
+    focusRedlineSwitches: "Guide 4 / 6 · High-risk safety redlines",
+    coachRedlineSwitchesTitle: "Require photo proof for damage & pause on bad-review threats",
+    coachRedlineSwitchesDesc:
+      "Keep both switches on: AI will ask for 1–2 photos before promising compensation on damaged/wrong items, and immediately stop promising refunds if a buyer threatens a 1-star review.",
+    focusBusinessPrompt: "Guide 5 / 6 · Store reply rules",
+    coachBusinessPromptTitle: "AI checks this instruction box before every buyer reply",
+    coachBusinessPromptDesc:
+      "Everything you picked above is already written here. Add plain-language store notes (shipping times, warranty, tone) if needed, or leave the generated rules as-is.",
+    focusAfterSale: "Guide 6 / 6 · Refund & return approval",
+    coachAfterSaleTitle: "Controls whether AI can directly click Approve or Reject on refund tickets",
+    coachAfterSaleDesc:
+      "Keep this switch OFF when starting out: AI still answers buyer questions politely, while every real refund/return approval waits for your team in After-Sale Review.",
+    focusEscalationTriggers: "Guide 1 / 2 · When to alert a human",
+    coachEscalationTriggersTitle: "Pick the situations where AI must stop and hand over to you",
+    coachEscalationTriggersDesc:
+      "Whenever a buyer hits any checked condition below, AI pauses payout promises and flags the conversation for human review. Keeping all 4 checked is recommended.",
+    focusEscalationChannel: "Guide 2 / 2 · Where alerts go",
+    coachEscalationChannelTitle: "In-app inbox is always on; WeChat/Feishu push is optional",
+    coachEscalationChannelDesc:
+      "You never miss an escalation even without connecting WeChat or Feishu — everything lands in Conversations and After-Sale Review. Connect WeChat/Feishu if you want to reply in Chinese from your phone.",
+    focusLogistics: "Guide 1 / 4 · Logistics reminders",
+    coachLogisticsTitle: "Proactively remind buyers to pick up parcels or fix failed deliveries",
+    coachLogisticsDesc:
+      "Helps prevent unnecessary returns caused by uncollected parcels or wrong addresses. Optional — turn on only if useful for your store.",
+    focusBadReview: "Guide 2 / 4 · Bad-review follow-up",
+    coachBadReviewTitle: "Automatically reach out politely when buyers leave 3 stars or lower",
+    coachBadReviewDesc:
+      "When enabled, AI follows up on <=3-star reviews from the last 14 days (up to 3 attempts). You can customize stars, lookback days, and attempts later in CS Rules.",
+    focusTranslation: "Guide 3 / 4 · Message auto-translation",
+    coachTranslationTitle: "Translate foreign-language buyer chats into your working language",
+    coachTranslationDesc:
+      "Keep \"Escalated only (Recommended)\" so routine AI-handled chats stay lean and only conversations needing your attention are auto-translated.",
+    focusKnowledge: "Guide 4 / 4 · Product Knowledge (optional)",
+    coachKnowledgeTitle: "Add usage steps, sizing tips, and FAQs not listed on your product page",
+    coachKnowledgeDesc:
+      "Product titles, prices, variants, and stock sync automatically. Use Product Knowledge for bestsellers or high-return SKUs — one entry applies across all shops by SKU. You can skip now and add anytime.",
+    focusStep3Next: "Ready — save & preview AI replies",
+    focusPreview: "Guide 1 / 2 · Simulated AI reply",
+    coachPreviewTitle: "Preview how AI will reply under the rules you just configured",
+    coachPreviewDesc:
+      "This read-only preview never sends anything to real buyers. Review the summary checklist below too — click Configure on any row to jump back and tweak it.",
+    focusPostSetupGuide: "Guide 2 / 2 · Where to edit later",
+    coachPostSetupGuideTitle: "All CS settings & advanced options live in Customer Service → CS Rules",
+    coachPostSetupGuideDesc:
+      "Once turned on, AI Customer Service runs continuously — no need to re-run this wizard. Go to Customer Service → CS Rules anytime to view all 9 settings, set per-shop overrides, or enable unpaid-order reminders.",
     postSetupTitle: "After setup: where to modify & what advanced settings exist",
     postSetupIntro:
       "Unlike one-off outreach campaigns, AI Customer Service stays active in the background once configured. You never need to re-run this wizard — open the pages below anytime to view all settings or tune advanced options:",
@@ -310,23 +354,67 @@ const zh: OnboardingCsBundle = {
     selectShopLabel: "选择目标店铺",
 
     step1Title: "第 1 步：回复规则 & 售后红线",
-    step1BaselineIntro:
-      "AI 客服是一次配好、长期运行的底层规则。依次确认下方高亮的几项配置（应用范围、类目话术、补偿与退款红线），配好后随时可在「客服 → 客服规则」修改。",
-    focusScope: "配置① · 选全店继承（推荐）或仅当前单店",
-    focusCategory: "配置② · 选主营类目，自动生成匹配话术",
-    focusRefundCap: "配置③ · 设 AI 补偿额度（新手选 $0 最稳）",
-    focusRedlineSwitches: "配置④ · 开启破损先要照片与差评转人工",
-    focusBusinessPrompt: "配置⑤ · 上方选项已自动写入，可补本店话术",
-    focusAfterSale: "配置⑥ · 决定 AI 能否直接审批退款（默认关）",
-    focusEscalationTriggers: "配置① · 勾选哪些情况 AI 必须停手转人工",
-    focusEscalationChannel: "配置② · 站内默认生效，可选绑微信/飞书推送",
-    focusLogistics: "按需开启 · 自动提醒取件与派送异常",
-    focusBadReview: "按需开启 · 自动礼貌跟进 ≤3 星低分评价",
-    focusTranslation: "推荐配置 · 选「仅转人工翻译」最省额度",
-    focusKnowledge: "选填提效 · 补主推款 Q&A 与卖点，跨店生效",
-    focusStep3Next: "选好后点此保存，下一步预览并开启",
-    focusPreview: "效果预览 · 确认 AI 按刚设的红线回复",
-    focusPostSetupGuide: "后续修改必看 · 全部设置与高级项都在这",
+    coachPrevBtn: "上一项",
+    coachNextBtn: "知道了，看下一项 →",
+    coachDoneStepBtn: "看完了，去下方保存 →",
+    coachSkipBtn: "跳过本页引导",
+    focusScope: "引导 1 / 6 · 应用范围",
+    coachScopeTitle: "这一项决定这套规则管「全部店铺」还是「只管单家店」",
+    coachScopeDesc:
+      "选「账号设置（全店继承）」最省事：现在配一次，名下所有店和以后新连的店都会自动套用；只有想给某一家店单独定规矩时，再选「仅当前店铺」。",
+    focusCategory: "引导 2 / 6 · 店铺主营类目",
+    coachCategoryTitle: "告诉 AI 你卖什么货，自动写出一套对口的话术规则",
+    coachCategoryDesc:
+      "不同类目的常见售后不一样（比如美妆常问过敏/破损，服饰常问尺码/退换）。点选最贴近你店铺的类目，下方的回复规则会立刻按类目自动更新。",
+    focusRefundCap: "引导 3 / 6 · AI 补偿权限",
+    coachRefundCapTitle: "设定 AI 在聊天里能不能自己答应给买家赔钱或发券",
+    coachRefundCapDesc:
+      "新手强烈建议保持「$0 全部人工确认」——AI 只负责安抚和查单，绝不会自己承诺退款金额；用熟了以后随时可以放开到 ≤$15 或 ≤$30。",
+    focusRedlineSwitches: "引导 4 / 6 · 高风险安全红线",
+    coachRedlineSwitchesTitle: "遇到破损先要照片、遇到差评威胁立刻停手叫人",
+    coachRedlineSwitchesDesc:
+      "建议两项都保持开启：① 买家说破损/发错货时，AI 先礼貌要 1–2 张照片核实，不乱赔付；② 买家威胁给 1 星差评或投诉时，AI 立刻停止承诺并转给你处理。",
+    focusBusinessPrompt: "引导 5 / 6 · 店铺回复规则",
+    coachBusinessPromptTitle: "AI 每次回复买家前，都会严格照这个框里的规则执行",
+    coachBusinessPromptDesc:
+      "上面点选的类目和红线都已经自动写进去了。如果你们店有固定发货时间、保修政策或特别想强调的语气，直接补几句大白话进去就行；没特殊要求保持默认即可。",
+    focusAfterSale: "引导 6 / 6 · 退款退货审批权限",
+    coachAfterSaleTitle: "这个开关管的是：买家提退款单时，AI 能不能直接点「同意/拒绝」",
+    coachAfterSaleDesc:
+      "新手建议保持关闭：AI 照常安抚并回答物流/退款进度，但真正点「同意/拒绝」全留给你们在「售后审核」人工拍板。以后想让 AI 自动审小额退单，再打开开关并选一个模板。",
+    focusEscalationTriggers: "引导 1 / 2 · 何时转人工",
+    coachEscalationTriggersTitle: "勾选哪些情况 AI 必须停手交给你处理",
+    coachEscalationTriggersDesc:
+      "只要对话命中下面打勾的情况，AI 会立刻停下不乱承诺金额，并把会话标成「转人工待处理」等你决定。默认 4 项都是最常见的高风险场景，建议全勾。",
+    focusEscalationChannel: "引导 2 / 2 · 提醒发到哪里",
+    coachEscalationChannelTitle: "站内待处理一直开着，微信/飞书按需绑定",
+    coachEscalationChannelDesc:
+      "不绑外部软件也不会漏单，所有转人工会话和售后申请都会汇总在站内「会话」和「售后审核」。如果想在手机上用中文直接拍板、让 AI 翻成外语回买家，可顺手绑定微信或飞书。",
+    focusLogistics: "引导 1 / 4 · 物流主动提醒",
+    coachLogisticsTitle: "包裹到了自提点或派送失败时，让 AI 主动发消息提醒买家",
+    coachLogisticsDesc:
+      "用来减少买家忘取件或地址有误导致的无故退件，按店铺实际情况选开即可（默认关闭）。",
+    focusBadReview: "引导 2 / 4 · 差评自动跟进",
+    coachBadReviewTitle: "收到 3 星及以下低分评价时，让 AI 主动礼貌联系买家安抚",
+    coachBadReviewDesc:
+      "开启后默认跟进最近 14 天内 ≤3 星评价，最多礼貌联系 3 次；之后在「客服 → 客服规则」还能细调触发星级、回溯天数和次数。",
+    focusTranslation: "引导 3 / 4 · 消息自动翻译",
+    coachTranslationTitle: "把外语买家消息自动翻译成中文，方便你直接看懂",
+    coachTranslationDesc:
+      "推荐保持「仅转人工会话」——平时 AI 自己就能答完的不多花额度，只有需要你介入看的会话才自动翻成中文。",
+    focusKnowledge: "引导 4 / 4 · 商品知识库（可选）",
+    coachKnowledgeTitle: "用来补「详情页没写清的使用方法、尺码建议和常见问答」",
+    coachKnowledgeDesc:
+      "商品标题、价格、规格和库存会自动同步，不用手动录。热卖款或容易退货的商品可以在这里补 Q&A，按 SKU 跨店通用；现在可直接跳过，开启后再补也来得及。",
+    focusStep3Next: "选好后点此保存，下一步预览回复并开启",
+    focusPreview: "引导 1 / 2 · 模拟回复预览",
+    coachPreviewTitle: "先看一眼：按你刚设的规则，AI 会怎么回买家",
+    coachPreviewDesc:
+      "这是只读示例，不会真发给任何买家。顺手核对下方清单里的每一项，哪条想调整都可以点右侧「去修改」直接跳回对应步骤。",
+    focusPostSetupGuide: "引导 2 / 2 · 后续修改与高级设置",
+    coachPostSetupGuideTitle: "以后想改规则或开高级功能，统一去「客服 → 客服规则」",
+    coachPostSetupGuideDesc:
+      "AI 客服一次配好长期运行，不用再重走本向导。去左侧「客服 → 客服规则」就能看到全部 9 项配置、给单店设例外，还能开「未付款订单多阶段催付」和细调「差评跟进参数」。",
     postSetupTitle: "配置完成后：去哪里修改？还有哪些高级设置？",
     postSetupIntro:
       "AI 客服配好后即长期稳定运行，后续不用重走本向导。想查看全部设置、改规则或调优高级项，随时直接进入以下页面：",

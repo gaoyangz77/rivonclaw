@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { observer } from "mobx-react-lite";
 import { TkButton, TkComposer, TkIconButton } from "../../../components/design-system/index.js";
-import { completeOnboardingMilestone } from "../../../lib/onboarding-state.js";
+import { recordChatOnboardingInteraction } from "../../../lib/onboarding-state.js";
 import { formatBytes } from "../agent-chat-format.js";
 import { useAgentChatController, useAgentChatStore } from "../AgentChatProvider.js";
 
@@ -32,7 +32,7 @@ export const ChatComposer = observer(function ChatComposer() {
     try {
       if (await controller.send(draft)) {
         setDraft("");
-        completeOnboardingMilestone("chatDiagnosisDone");
+        recordChatOnboardingInteraction(null, { deferComplete: true });
       }
     } finally {
       setSending(false);

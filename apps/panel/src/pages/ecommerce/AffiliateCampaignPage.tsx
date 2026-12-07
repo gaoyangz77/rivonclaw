@@ -51,7 +51,6 @@ import {
   TkPagination,
   TkPanelFooter,
   TkStatGrid,
-  TkSelect,
   TkField,
   TkInfoTip,
   TkInteractiveTableRow,
@@ -4420,27 +4419,30 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   </div>
                 )}
                 <TkFormStack>
-                  <TkSelect
+                  <TkChoiceSelect
                     label={t("ecommerce.affiliateCampaign.pacing.label")}
                     width="md"
                     value={form.outreachPacingMode}
                     hint={t(
                       `ecommerce.affiliateCampaign.pacing.${form.outreachPacingMode === GQL.AffiliateCampaignOutreachPacingMode.Fast ? "fastHint" : "uniformHint"}`,
                     )}
-                    onChange={(event) =>
+                    onChange={(value) =>
                       updateForm(
                         "outreachPacingMode",
-                        event.target.value as GQL.AffiliateCampaignOutreachPacingMode,
+                        value as GQL.AffiliateCampaignOutreachPacingMode,
                       )
                     }
-                  >
-                    <option value={GQL.AffiliateCampaignOutreachPacingMode.Uniform}>
-                      {t("ecommerce.affiliateCampaign.pacing.uniform")}
-                    </option>
-                    <option value={GQL.AffiliateCampaignOutreachPacingMode.Fast}>
-                      {t("ecommerce.affiliateCampaign.pacing.fast")}
-                    </option>
-                  </TkSelect>
+                    options={[
+                      {
+                        value: GQL.AffiliateCampaignOutreachPacingMode.Uniform,
+                        label: t("ecommerce.affiliateCampaign.pacing.uniform"),
+                      },
+                      {
+                        value: GQL.AffiliateCampaignOutreachPacingMode.Fast,
+                        label: t("ecommerce.affiliateCampaign.pacing.fast"),
+                      },
+                    ]}
+                  />
                   <TkField
                     ref={(node) => {
                       targetFieldRefs.current.dailyTarget = node;
@@ -4664,23 +4666,26 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                         onChange={(ids) => updateForm("ageRanges", ids)}
                       />
                       <TkFormRow>
-                        <TkSelect
+                        <TkChoiceSelect
                           label={t("ecommerce.affiliateCampaign.audienceGender")}
                           value={form.audienceGender}
-                          onChange={(event) =>
+                          onChange={(value) =>
                             updateForm(
                               "audienceGender",
-                              event.target.value as GQL.CreatorSearchFollowerGender | "",
+                              value as GQL.CreatorSearchFollowerGender | "",
                             )
                           }
-                        >
-                          <option value="">{t("ecommerce.affiliateCampaign.noMinimum")}</option>
-                          {(capabilities?.genders ?? []).map((value) => (
-                            <option key={value} value={value}>
-                              {marketplaceEnumLabel(value)}
-                            </option>
-                          ))}
-                        </TkSelect>
+                          options={[
+                            {
+                              value: "",
+                              label: t("ecommerce.affiliateCampaign.noMinimum"),
+                            },
+                            ...(capabilities?.genders ?? []).map((value) => ({
+                              value,
+                              label: marketplaceEnumLabel(value),
+                            })),
+                          ]}
+                        />
                         <TkField
                           label={t("ecommerce.affiliateCampaign.minimumAudienceShare")}
                           type="number"
@@ -5240,20 +5245,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   <strong>{t("ecommerce.affiliateCampaign.authorizationTitle")}</strong>
                   <p>{t("ecommerce.affiliateCampaign.authorizationBody")}</p>
                 </div>
-              </div>
-              <div className="affiliate-campaign-boundaries">
-                <span>
-                  <i />
-                  {t("ecommerce.affiliateCampaign.platformOnlyBoundary")}
-                </span>
-                <span>
-                  <i />
-                  {t("ecommerce.affiliateCampaign.noFallbackBoundary")}
-                </span>
-                <span>
-                  <i />
-                  {t("ecommerce.affiliateCampaign.replyHandoffBoundary")}
-                </span>
               </div>
               {isGuidedActive && (
                 <TkFormStack gap="md">

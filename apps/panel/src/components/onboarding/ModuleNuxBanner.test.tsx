@@ -9,6 +9,7 @@ import {
   dismissModuleGuide,
   getOnboardingStateSnapshot,
   hydrateOnboardingState,
+  recordChatOnboardingInteraction,
   resetOnboardingStateForTests,
   setAssistantDismissed,
   setDemoModeActive,
@@ -271,21 +272,33 @@ describe("StoreDiagnosticPromptStrip & useStoreDiagnosticPrompts", () => {
     );
 
     expect(screen.getByText("Try Asking AI in Chat · Brightloom Flagship")).toBeTruthy();
+    expect(screen.getByTestId("store-diag-progress-badge").textContent).toBe("Try 0/3");
 
     fireEvent.click(screen.getByTestId("store-diag-card-checkup"));
     expect(onSelectPrompt).toHaveBeenCalledWith(
       expect.stringContaining("Brightloom Flagship"),
+      "checkup",
     );
 
     fireEvent.click(screen.getByTestId("store-diag-card-ads"));
     expect(onSelectPrompt).toHaveBeenCalledWith(
       expect.stringContaining("GMV Max"),
+      "ads",
     );
 
     fireEvent.click(screen.getByTestId("store-diag-card-csPlaybook"));
     expect(onSelectPrompt).toHaveBeenCalledWith(
       expect.stringContaining("TK Copilot"),
+      "csPlaybook",
     );
+
+    // Tracks tried progress (1/3) and badges tried cards while staying visible
+    act(() => {
+      recordChatOnboardingInteraction("checkup", { deferComplete: true });
+    });
+    expect(screen.getByTestId("store-diag-progress-badge").textContent).toBe("Try 1/3");
+    expect(screen.getByTestId("store-diag-tried-checkup")).toBeTruthy();
+    expect(screen.queryByTestId("store-diag-tried-ads")).toBeNull();
 
     // Dismiss button hides the strip
     fireEvent.click(screen.getByTestId("store-diagnostic-strip-dismiss"));

@@ -43,7 +43,7 @@ const en = {
       "Review tools, set store & refund rules, optionally add alerts, and turn it on.",
     stepChatTitle: "4. Try the AI Operations Assistant",
     stepChatDesc:
-      "Ask AI in chat to pull store reports, check shop operations, or explain how any feature works.",
+      "Try 3 different questions in chat — pull store reports, analyze GMV Max ads, and ask how any feature works.",
     statusDone: "Done",
     statusNext: "Up next",
     statusPending: "Pending",
@@ -136,7 +136,8 @@ const zh: OnboardingAssistantBundle = {
     stepCsTitle: "3. 开启 AI 客服与退款规则",
     stepCsDesc: "确认可用工具、选好类目和退款红线，核对即可正式启用。",
     stepChatTitle: "4. 体验 AI 经营对话助手",
-    stepChatDesc: "用对话让 AI 自动拉取经营报表、盘点店铺状态，软件有任何不懂的地方也能直接问它。",
+    stepChatDesc:
+      "试试 3 类不同问题：自动拉取经营报表、分析 GMV Max 广告、以及随时问 AI 软件怎么用。",
     statusDone: "已完成",
     statusNext: "推荐下一步",
     statusPending: "待完成",

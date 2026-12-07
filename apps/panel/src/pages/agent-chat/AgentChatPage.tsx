@@ -16,8 +16,10 @@ import {
   useStoreDiagnosticPrompts,
 } from "../../components/onboarding/ModuleNuxBanner.js";
 import {
+  CHAT_ONBOARDING_REQUIRED_COUNT,
   completeOnboardingMilestone,
   consumeOnboardingWizard,
+  recordChatOnboardingInteraction,
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
 import { useIsWorkspaceTabActive } from "../../lib/workspace-tab-context.js";
@@ -82,15 +84,16 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
   const { title, channel, error, errorDetail, hasMessages, hasActiveRun } = frozenViewRef.current;
 
   const handleStorePrompt = useCallback(
-    async (prompt: string) => {
+    async (prompt: string, topicId?: string) => {
       consumeOnboardingWizard("chat-diagnosis");
-      setGuidedChatHighlight(false);
       if (store.activeChannel) {
         await controller.newChat();
       }
       if (!store.activeRun && !store.hasUploadsInFlight) {
         // Only a prompt that was sent to the assistant counts.
-        if (await controller.send(prompt)) completeOnboardingMilestone("chatDiagnosisDone");
+        if (await controller.send(prompt)) {
+          recordChatOnboardingInteraction(topicId, { deferComplete: true });
+        }
       }
     },
     [controller, store],
@@ -101,8 +104,8 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
   }, []);
 
   const handleSelectStorePrompt = useCallback(
-    (prompt: string) => {
-      void handleStorePrompt(prompt);
+    (prompt: string, topicId?: string) => {
+      void handleStorePrompt(prompt, topicId);
     },
     [handleStorePrompt],
   );
@@ -112,6 +115,28 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
     consumeOnboardingWizard("chat-diagnosis");
     setGuidedChatHighlight(true);
   }, [active, onboarding.pendingWizard]);
+
+  // Complete the chat onboarding milestone once all 3 distinct categories have been tried
+  // AND the 3rd assistant reply has finished streaming so the congrats modal never interrupts mid-reply.
+  useEffect(() => {
+    if (
+      !hasActiveRun &&
+      !onboarding.milestones.chatDiagnosisDone &&
+      onboarding.chatOnboardingTriedTopics.length >= CHAT_ONBOARDING_REQUIRED_COUNT
+    ) {
+      setGuidedChatHighlight(false);
+      completeOnboardingMilestone("chatDiagnosisDone");
+    }
+  }, [
+    hasActiveRun,
+    onboarding.chatOnboardingTriedTopics.length,
+    onboarding.milestones.chatDiagnosisDone,
+  ]);
+
+  const highlightDiagnosticStrip =
+    (guidedChatHighlight || onboarding.chatOnboardingTriedTopics.length > 0) &&
+    onboarding.chatOnboardingTriedTopics.length < CHAT_ONBOARDING_REQUIRED_COUNT &&
+    !onboarding.milestones.chatDiagnosisDone;
 
   return (
     <TkPageFrame layout="workspace" className={`agent-chat${listOpen ? " agent-chat-list-open" : ""}`}>
@@ -141,7 +166,7 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
               <MessageList
                 onPreview={handlePreview}
                 onSelectStorePrompt={handleSelectStorePrompt}
-                highlightDiagnosticPrompts={guidedChatHighlight}
+                highlightDiagnosticPrompts={highlightDiagnosticStrip}
               />
             </WorkspaceTabActivity>
           ) : null}
@@ -168,7 +193,7 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
             <StoreDiagnosticPromptStrip
               shopName={storeDiagnosis.shopName}
               prompts={storeDiagnosis.prompts}
-              highlighted={guidedChatHighlight}
+              highlighted={highlightDiagnosticStrip}
               onSelectPrompt={handleSelectStorePrompt}
             />
           ) : null}

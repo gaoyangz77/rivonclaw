@@ -1383,25 +1383,6 @@
   font-size: 13px;
   line-height: 1.55;
 }
-.affiliate-campaign-boundaries {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px 18px;
-  margin-top: 16px;
-}
-.affiliate-campaign-boundaries span {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  color: var(--campaign-muted);
-  font-size: 13px;
-}
-.affiliate-campaign-boundaries i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--campaign-green);
-}
 
 .affiliate-campaign-product-diff {
   padding: 13px 14px;

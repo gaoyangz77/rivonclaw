@@ -2,6 +2,7 @@ import { renderHook, act } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { installHost, type HostAdapter } from "../host/index.js";
 import {
+  CHAT_ONBOARDING_REQUIRED_COUNT,
   DEMO_STORE_FIXTURE,
   ONBOARDING_STATE_STORAGE_KEY,
   completeOnboardingMilestone,
@@ -15,6 +16,7 @@ import {
   getOnboardingStateSnapshot,
   hydrateOnboardingState,
   isOnboardingChecklistComplete,
+  recordChatOnboardingInteraction,
   requestOnboardingWizard,
   resetOnboardingStateForTests,
   resolveEffectiveMilestones,
@@ -198,6 +200,7 @@ describe("onboarding-state", () => {
       pendingReturnWizard: null,
       dismissedModuleGuides: { "product-knowledge": true },
       lastCreatedCampaignId: "camp-123",
+      chatOnboardingTriedTopics: [],
     });
 
     resetOnboardingStateForTests();
@@ -434,5 +437,38 @@ describe("onboarding-state", () => {
         milestoneDone: true,
       }),
     ).toBe(false);
+  });
+
+  it("requires 3 distinct chat topics before completing chatDiagnosisDone", () => {
+    expect(CHAT_ONBOARDING_REQUIRED_COUNT).toBe(3);
+
+    expect(recordChatOnboardingInteraction("checkup")).toEqual({ count: 1, completed: false });
+    expect(getOnboardingStateSnapshot().milestones.chatDiagnosisDone).toBe(false);
+
+    // Repeating the same topic does not advance the counter
+    expect(recordChatOnboardingInteraction("checkup")).toEqual({ count: 1, completed: false });
+    expect(getOnboardingStateSnapshot().chatOnboardingTriedTopics).toEqual(["checkup"]);
+
+    expect(recordChatOnboardingInteraction("ads")).toEqual({ count: 2, completed: false });
+    expect(getOnboardingStateSnapshot().milestones.chatDiagnosisDone).toBe(false);
+
+    // Deferred completion keeps chatDiagnosisDone false until caller finishes streaming
+    expect(recordChatOnboardingInteraction("csPlaybook", { deferComplete: true })).toEqual({
+      count: 3,
+      completed: false,
+    });
+    expect(getOnboardingStateSnapshot().chatOnboardingTriedTopics).toEqual([
+      "checkup",
+      "ads",
+      "csPlaybook",
+    ]);
+    expect(getOnboardingStateSnapshot().milestones.chatDiagnosisDone).toBe(false);
+
+    // Non-deferred third interaction (or freeform custom prompts) completes automatically
+    resetOnboardingStateForTests();
+    expect(recordChatOnboardingInteraction(null)).toEqual({ count: 1, completed: false });
+    expect(recordChatOnboardingInteraction(null)).toEqual({ count: 2, completed: false });
+    expect(recordChatOnboardingInteraction(null)).toEqual({ count: 3, completed: true });
+    expect(getOnboardingStateSnapshot().milestones.chatDiagnosisDone).toBe(true);
   });
 });

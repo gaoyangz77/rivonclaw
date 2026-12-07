@@ -6,7 +6,10 @@ import {
   TkSegmented,
   TkSwitch,
 } from "../design-system/index.js";
-import { GuidedFocus } from "../onboarding/GuidedCoach.js";
+import {
+  GuidedFocus,
+  type GuidedCoachCardProps,
+} from "../onboarding/GuidedCoach.js";
 import "./CsRuleTemplateBuilder.css";
 
 export type CategoryKey = "beauty" | "apparel" | "home" | "electronics" | "general";
@@ -129,6 +132,8 @@ export function synthesizeBusinessPrompt(params: {
   ].join("\n");
 }
 
+export type CsRuleTemplateGuidedField = "category" | "refundCap" | "redlines";
+
 export interface CsRuleTemplateBuilderProps {
   /** Initial store category selection. */
   defaultCategory?: CategoryKey;
@@ -151,8 +156,10 @@ export interface CsRuleTemplateBuilderProps {
   onApplyPrompt: (prompt: string, meta: CsRuleTemplateMeta) => void;
   /** Optional callback whenever structured selections change (even in manual mode). */
   onSelectionChange?: (meta: CsRuleTemplateMeta) => void;
-  /** When true, highlights each core configuration block with GuidedFocus cues for onboarding. */
-  guided?: boolean;
+  /** When set, highlights only that single configuration block with GuidedFocus for sequential onboarding. */
+  activeGuidedField?: CsRuleTemplateGuidedField | null;
+  /** Interactive coach card attached to the single active guided field. */
+  guidedCoach?: GuidedCoachCardProps;
   /** Optional test id for the root container. */
   testId?: string;
 }
@@ -165,7 +172,8 @@ export function CsRuleTemplateBuilder({
   applyMode = "immediate",
   collapsible = false,
   defaultExpanded = false,
-  guided = false,
+  activeGuidedField = null,
+  guidedCoach,
   onApplyPrompt,
   onSelectionChange,
   testId = "cs-rule-template-builder",
@@ -215,13 +223,19 @@ export function CsRuleTemplateBuilder({
         ? t("onboardingCs.refundCap15")
         : t("onboardingCs.refundCap30");
 
+  const categoryGuided = activeGuidedField === "category";
+  const refundCapGuided = activeGuidedField === "refundCap";
+  const redlinesGuided = activeGuidedField === "redlines";
+
   const body = (
     <div id={bodyId} className="cs-rule-builder-body">
       <GuidedFocus
-        active={guided}
+        active={categoryGuided}
         label={t("onboardingCs.focusCategory")}
         placement="top"
-        className={guided ? "cs-rule-builder-focus-slot" : undefined}
+        autoScroll
+        coach={categoryGuided ? guidedCoach : undefined}
+        className={categoryGuided ? "cs-rule-builder-focus-slot" : undefined}
       >
         <div className="cs-rule-builder-field">
           <div className="cs-rule-builder-label">
@@ -255,10 +269,12 @@ export function CsRuleTemplateBuilder({
       </GuidedFocus>
 
       <GuidedFocus
-        active={guided}
+        active={refundCapGuided}
         label={t("onboardingCs.focusRefundCap")}
         placement="top"
-        className={guided ? "cs-rule-builder-focus-slot" : undefined}
+        autoScroll
+        coach={refundCapGuided ? guidedCoach : undefined}
+        className={refundCapGuided ? "cs-rule-builder-focus-slot" : undefined}
       >
         <div className="cs-rule-builder-field">
           <div className="cs-rule-builder-label">
@@ -285,10 +301,12 @@ export function CsRuleTemplateBuilder({
       </GuidedFocus>
 
       <GuidedFocus
-        active={guided}
+        active={redlinesGuided}
         label={t("onboardingCs.focusRedlineSwitches")}
         placement="top"
-        className={guided ? "cs-rule-builder-focus-slot" : undefined}
+        autoScroll
+        coach={redlinesGuided ? guidedCoach : undefined}
+        className={redlinesGuided ? "cs-rule-builder-focus-slot" : undefined}
       >
         <TkPanel variant="subtle" padding="sm">
           <div className="cs-rule-builder-switches">

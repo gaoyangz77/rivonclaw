@@ -807,11 +807,12 @@ describe("AffiliateCampaignPage guided mode", () => {
         expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("4");
       });
 
-      // Step 4 Two Halves + default-checked enable-on-launch checkbox (roadmap section removed)
+      // Step 4 plain-language launch summary + default-checked enable-on-launch checkbox (boundaries & roadmap removed)
       const twoHalves = screen.getByTestId("affiliate-guided-step4-two-halves");
-      expect(twoHalves.textContent).toContain("Active outreach");
-      expect(twoHalves.textContent).toContain("Auto-reply & sample review");
+      expect(twoHalves.textContent).toContain("Find creators & send invites");
+      expect(twoHalves.textContent).toContain("Reply to creators & review samples");
       expect(twoHalves.textContent).toContain("On with launch");
+      expect(document.querySelector(".affiliate-campaign-boundaries")).toBeNull();
       const enableCheckbox = screen.getByTestId("affiliate-step4-enable-ai-checkbox") as HTMLInputElement;
       expect(enableCheckbox.checked).toBe(true);
       expect(setAffiliateServiceEnabled).not.toHaveBeenCalled();

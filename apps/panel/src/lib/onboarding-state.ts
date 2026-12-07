@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { getHost } from "../host/index.js";
 
 export const ONBOARDING_STATE_STORAGE_KEY = "onboarding_nux_state_v1";
+export const CHAT_ONBOARDING_REQUIRED_COUNT = 3;
 
 export type OnboardingMilestoneKey =
   | "shopConnectedAndDiagnosed"
@@ -46,6 +47,7 @@ export interface OnboardingState {
   pendingReturnWizard: OnboardingReturnWizard | null;
   dismissedModuleGuides: Record<string, boolean>;
   lastCreatedCampaignId: string | null;
+  chatOnboardingTriedTopics: string[];
 }
 
 const DEFAULT_MILESTONES: OnboardingMilestones = {
@@ -83,6 +85,7 @@ function createDefaultState(): OnboardingState {
     pendingReturnWizard: null,
     dismissedModuleGuides: {},
     lastCreatedCampaignId: null,
+    chatOnboardingTriedTopics: [],
   };
 }
 
@@ -221,6 +224,15 @@ function normalizeState(raw: unknown): OnboardingState {
   }
 
   const pendingWizard = isWizardTarget(raw.pendingWizard) ? raw.pendingWizard : null;
+  const chatOnboardingTriedTopics: string[] = [];
+  if (Array.isArray(raw.chatOnboardingTriedTopics)) {
+    for (const item of raw.chatOnboardingTriedTopics) {
+      if (typeof item === "string" && item.trim() && !chatOnboardingTriedTopics.includes(item.trim())) {
+        chatOnboardingTriedTopics.push(item.trim());
+        if (chatOnboardingTriedTopics.length >= 10) break;
+      }
+    }
+  }
 
   return {
     demoModeActive: typeof raw.demoModeActive === "boolean" ? raw.demoModeActive : false,
@@ -260,6 +272,7 @@ function normalizeState(raw: unknown): OnboardingState {
       typeof raw.lastCreatedCampaignId === "string" && raw.lastCreatedCampaignId.length > 0
         ? raw.lastCreatedCampaignId
         : null,
+    chatOnboardingTriedTopics,
   };
 }
 
@@ -427,6 +440,68 @@ export function completeOnboardingMilestone(milestone: OnboardingMilestoneKey): 
       },
     };
   });
+}
+
+/**
+ * Records one AI chat onboarding interaction toward the 3-category goal.
+ * Named starter topics (e.g. "checkup", "ads", "csPlaybook") are deduplicated so the user tries
+ * distinct capabilities; custom freeform prompts allocate sequential custom slots.
+ * When `deferComplete` is true, the caller marks `chatDiagnosisDone` once the 3rd reply finishes.
+ */
+export function recordChatOnboardingInteraction(
+  topicId?: string | null,
+  options?: { deferComplete?: boolean },
+): { count: number; completed: boolean } {
+  const prev = currentState;
+  if (prev.milestones.chatDiagnosisDone) {
+    return { count: CHAT_ONBOARDING_REQUIRED_COUNT, completed: true };
+  }
+
+  const trimmedTopic = typeof topicId === "string" ? topicId.trim() : "";
+  let token = trimmedTopic;
+  if (!token) {
+    const customCount = prev.chatOnboardingTriedTopics.filter((id) =>
+      id.startsWith("custom-"),
+    ).length;
+    token = `custom-${customCount + 1}`;
+  }
+
+  const alreadyRecorded = prev.chatOnboardingTriedTopics.includes(token);
+  const nextTopics = alreadyRecorded
+    ? prev.chatOnboardingTriedTopics
+    : [...prev.chatOnboardingTriedTopics, token];
+  const reachedTarget = nextTopics.length >= CHAT_ONBOARDING_REQUIRED_COUNT;
+  const shouldCompleteNow = reachedTarget && !options?.deferComplete;
+
+  if (!alreadyRecorded || shouldCompleteNow) {
+    commitState((latest) => {
+      const latestTopics = latest.chatOnboardingTriedTopics.includes(token)
+        ? latest.chatOnboardingTriedTopics
+        : [...latest.chatOnboardingTriedTopics, token];
+      const latestComplete =
+        latest.milestones.chatDiagnosisDone ||
+        (latestTopics.length >= CHAT_ONBOARDING_REQUIRED_COUNT && !options?.deferComplete);
+      if (
+        latestTopics === latest.chatOnboardingTriedTopics &&
+        latestComplete === latest.milestones.chatDiagnosisDone
+      ) {
+        return null;
+      }
+      return {
+        ...latest,
+        chatOnboardingTriedTopics: latestTopics,
+        milestones: {
+          ...latest.milestones,
+          chatDiagnosisDone: latestComplete,
+        },
+      };
+    });
+  }
+
+  return {
+    count: currentState.chatOnboardingTriedTopics.length,
+    completed: currentState.milestones.chatDiagnosisDone,
+  };
 }
 
 export function requestOnboardingWizard(

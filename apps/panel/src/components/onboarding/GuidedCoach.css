@@ -66,6 +66,10 @@
   margin-left: calc(var(--tk-v1-space-2) * -1);
 }
 
+.guided-coach-card {
+  margin-top: var(--tk-v1-space-2);
+}
+
 @keyframes guided-focus-pulse {
   0%,
   100% {

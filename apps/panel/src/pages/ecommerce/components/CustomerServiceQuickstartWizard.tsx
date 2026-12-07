@@ -13,7 +13,11 @@ import {
   setPendingReturnWizard,
 } from "../../../lib/onboarding-state.js";
 import { openPanelRoute } from "../../../lib/open-route.js";
-import { GuidedBackButton, GuidedFocus } from "../../../components/onboarding/GuidedCoach.js";
+import {
+  GuidedBackButton,
+  GuidedFocus,
+  type GuidedCoachCardProps,
+} from "../../../components/onboarding/GuidedCoach.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useDeviceBinding } from "../hooks/useDeviceBinding.js";
 import { useEscalation } from "../hooks/useEscalation.js";
@@ -26,6 +30,7 @@ import {
   synthesizeBusinessPrompt,
   type CategoryKey,
   type CsEscalationTriggers,
+  type CsRuleTemplateGuidedField,
   type CsRuleTemplateMeta,
   type RefundCapKey,
 } from "../../../components/ecommerce/CsRuleTemplateBuilder.js";
@@ -223,6 +228,9 @@ interface WizardEscalationStepProps {
   shopId: string | null;
   canOpenChannels: boolean;
   triggers: CsEscalationTriggers;
+  activeFocusIndex: number;
+  triggersCoach: GuidedCoachCardProps;
+  channelCoach: GuidedCoachCardProps;
   onToggleTrigger: (key: keyof CsEscalationTriggers, checked: boolean) => void;
   onOpenChannels?: () => void;
   onRefresh: () => void;
@@ -234,6 +242,9 @@ const WizardEscalationStep = observer(function WizardEscalationStep({
   shopId,
   canOpenChannels,
   triggers,
+  activeFocusIndex,
+  triggersCoach,
+  channelCoach,
   onToggleTrigger,
   onOpenChannels,
   onRefresh,
@@ -271,13 +282,18 @@ const WizardEscalationStep = observer(function WizardEscalationStep({
     onOpenChannels();
   }
 
+  const triggersFocused = activeFocusIndex === 0;
+  const channelFocused = activeFocusIndex === 1;
+
   return (
     <div className="cs-nux-section" data-testid="cs-wizard-step-2">
       <GuidedFocus
-        active
+        active={triggersFocused}
         label={t("onboardingCs.focusEscalationTriggers")}
         placement="top"
-        className="cs-nux-focus-slot"
+        autoScroll
+        coach={triggersFocused ? triggersCoach : undefined}
+        className={triggersFocused ? "cs-nux-focus-slot" : undefined}
       >
         <TkPanel variant="subtle" padding="md">
           <div className="cs-nux-section">
@@ -312,10 +328,12 @@ const WizardEscalationStep = observer(function WizardEscalationStep({
       </GuidedFocus>
 
       <GuidedFocus
-        active
+        active={channelFocused}
         label={t("onboardingCs.focusEscalationChannel")}
         placement="top"
-        className="cs-nux-focus-slot"
+        autoScroll
+        coach={channelFocused ? channelCoach : undefined}
+        className={channelFocused ? "cs-nux-focus-slot" : undefined}
       >
         <TkPanel variant="subtle" padding="md">
           <div className="cs-nux-section">
@@ -422,6 +440,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
   const deviceBinding = useDeviceBinding();
 
   const [step, setStep] = useState<WizardStep>(1);
+  const [stepFocusIndex, setStepFocusIndex] = useState(0);
   const wizardSteps = (["1", "2", "3", "4"] as const).map((id) => ({
     id,
     label: t(`onboardingCs.stepTab${id}`),
@@ -569,6 +588,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
 
     const consumedStep = initialStep ?? consumeOnboardingWizardStep();
     setStep(normalizeWizardStep(consumedStep));
+    setStepFocusIndex(0);
     setApplyScope("account");
     setPlatformNoteOpen(false);
     setDesktopFootnoteOpen(false);
@@ -585,6 +605,57 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
       void storeAdapter.fetchShopSettingDefaults().catch(() => {});
     }
   }, [isOpen, initialStep, shop?.id, availableShops.length]);
+
+  function goToStep(nextStep: WizardStep) {
+    setStep(nextStep);
+    setStepFocusIndex(0);
+  }
+
+  function makeCoach(
+    total: number,
+    index: number,
+    titleKey: string,
+    descKey: string,
+  ): GuidedCoachCardProps {
+    const isLast = index >= total - 1;
+    return {
+      progress: `${index + 1} / ${total}`,
+      title: t(titleKey),
+      description: t(descKey),
+      prevLabel: index > 0 ? t("onboardingCs.coachPrevBtn") : undefined,
+      onPrev: index > 0 ? () => setStepFocusIndex(index - 1) : undefined,
+      nextLabel: isLast ? t("onboardingCs.coachDoneStepBtn") : t("onboardingCs.coachNextBtn"),
+      onNext: () => setStepFocusIndex(index + 1),
+      skipLabel: t("onboardingCs.coachSkipBtn"),
+      onSkip: () => setStepFocusIndex(total),
+    };
+  }
+
+  const activeRuleBuilderField: CsRuleTemplateGuidedField | null =
+    step !== 1
+      ? null
+      : stepFocusIndex === 1
+        ? "category"
+        : stepFocusIndex === 2
+          ? "refundCap"
+          : stepFocusIndex === 3
+            ? "redlines"
+            : null;
+  const activeRuleBuilderCoach: GuidedCoachCardProps | undefined =
+    step !== 1
+      ? undefined
+      : stepFocusIndex === 1
+        ? makeCoach(6, 1, "onboardingCs.coachCategoryTitle", "onboardingCs.coachCategoryDesc")
+        : stepFocusIndex === 2
+          ? makeCoach(6, 2, "onboardingCs.coachRefundCapTitle", "onboardingCs.coachRefundCapDesc")
+          : stepFocusIndex === 3
+            ? makeCoach(
+                6,
+                3,
+                "onboardingCs.coachRedlineSwitchesTitle",
+                "onboardingCs.coachRedlineSwitchesDesc",
+              )
+            : undefined;
 
   const supportsDesktopBridge = safeHostSupports("csBridge");
   const canOpenChannels = safeHostSupports("channels") || safeHostSupports("backendChannels");
@@ -812,7 +883,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
         });
       }
       setTriggersDirty(false);
-      setStep(2);
+      goToStep(2);
     } catch {
       setSaveError(t("onboardingCs.savePromptError"));
     } finally {
@@ -866,7 +937,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
         }).catch(() => {});
       }
 
-      setStep(3);
+      goToStep(3);
     } catch {
       setSaveError(t("onboardingCs.savePromptError"));
     } finally {
@@ -940,7 +1011,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
           },
         });
       }
-      setStep(4);
+      goToStep(4);
     } catch (err) {
       if (!hasUpgradeRequired(err)) {
         setSaveError(t("onboardingCs.savePromptError"));
@@ -1103,7 +1174,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
           label={t("onboardingCs.wizardTitle")}
           steps={wizardSteps}
           current={String(step)}
-          onSelect={(id) => setStep(Number(id) as WizardStep)}
+          onSelect={(id) => goToStep(Number(id) as WizardStep)}
         />
       )}
 
@@ -1123,15 +1194,22 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
 
             {step === 1 && (
               <div className="cs-nux-section" data-testid="cs-wizard-step-1">
-                <TkAlert tone="info" data-testid="cs-wizard-step1-intro">
-                  {t("onboardingCs.step1BaselineIntro")}
-                </TkAlert>
-
                 <GuidedFocus
-                  active
+                  active={stepFocusIndex === 0}
                   label={t("onboardingCs.focusScope")}
                   placement="top"
-                  className="cs-nux-focus-slot"
+                  autoScroll
+                  coach={
+                    stepFocusIndex === 0
+                      ? makeCoach(
+                          6,
+                          0,
+                          "onboardingCs.coachScopeTitle",
+                          "onboardingCs.coachScopeDesc",
+                        )
+                      : undefined
+                  }
+                  className={stepFocusIndex === 0 ? "cs-nux-focus-slot" : undefined}
                 >
                   <TkPanel variant="subtle" padding="sm">
                     <div className="cs-nux-section">
@@ -1208,7 +1286,8 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                   defaultAskPhotosFirst={ruleMeta.askPhotosFirst}
                   defaultFreezeOnThreat={ruleMeta.freezeOnThreat}
                   applyMode="immediate"
-                  guided
+                  activeGuidedField={activeRuleBuilderField}
+                  guidedCoach={activeRuleBuilderCoach}
                   onApplyPrompt={(prompt, meta) => {
                     setRuleMeta(meta);
                     setBusinessPrompt(mergeEscalationTriggersIntoPrompt(prompt, escalationTriggers));
@@ -1216,10 +1295,21 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                 />
 
                 <GuidedFocus
-                  active
+                  active={stepFocusIndex === 4}
                   label={t("onboardingCs.focusBusinessPrompt")}
                   placement="top"
-                  className="cs-nux-focus-slot"
+                  autoScroll
+                  coach={
+                    stepFocusIndex === 4
+                      ? makeCoach(
+                          6,
+                          4,
+                          "onboardingCs.coachBusinessPromptTitle",
+                          "onboardingCs.coachBusinessPromptDesc",
+                        )
+                      : undefined
+                  }
+                  className={stepFocusIndex === 4 ? "cs-nux-focus-slot" : undefined}
                 >
                   <TkTextArea
                     label={t("onboardingCs.generatedPromptLabel")}
@@ -1233,10 +1323,21 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                 </GuidedFocus>
 
                 <GuidedFocus
-                  active
+                  active={stepFocusIndex === 5}
                   label={t("onboardingCs.focusAfterSale")}
                   placement="top"
-                  className="cs-nux-focus-slot"
+                  autoScroll
+                  coach={
+                    stepFocusIndex === 5
+                      ? makeCoach(
+                          6,
+                          5,
+                          "onboardingCs.coachAfterSaleTitle",
+                          "onboardingCs.coachAfterSaleDesc",
+                        )
+                      : undefined
+                  }
+                  className={stepFocusIndex === 5 ? "cs-nux-focus-slot" : undefined}
                 >
                   <TkPanel variant="subtle" padding="md">
                     <div className="cs-nux-section">
@@ -1322,6 +1423,19 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                   shopId={activeShop.id}
                   canOpenChannels={canOpenChannels}
                   triggers={escalationTriggers}
+                  activeFocusIndex={stepFocusIndex}
+                  triggersCoach={makeCoach(
+                    2,
+                    0,
+                    "onboardingCs.coachEscalationTriggersTitle",
+                    "onboardingCs.coachEscalationTriggersDesc",
+                  )}
+                  channelCoach={makeCoach(
+                    2,
+                    1,
+                    "onboardingCs.coachEscalationChannelTitle",
+                    "onboardingCs.coachEscalationChannelDesc",
+                  )}
                   onToggleTrigger={handleToggleTrigger}
                   onOpenChannels={onOpenChannels}
                   onRefresh={() => {
@@ -1345,10 +1459,21 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
 
                     <div className="cs-nux-switches-stack">
                       <GuidedFocus
-                        active
+                        active={stepFocusIndex === 0}
                         label={t("onboardingCs.focusLogistics")}
                         placement="top"
-                        className="cs-nux-focus-slot"
+                        autoScroll
+                        coach={
+                          stepFocusIndex === 0
+                            ? makeCoach(
+                                4,
+                                0,
+                                "onboardingCs.coachLogisticsTitle",
+                                "onboardingCs.coachLogisticsDesc",
+                              )
+                            : undefined
+                        }
+                        className={stepFocusIndex === 0 ? "cs-nux-focus-slot" : undefined}
                       >
                         <TkPanel variant="subtle" padding="sm">
                           <div className="cs-nux-section">
@@ -1370,10 +1495,21 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                       </GuidedFocus>
 
                       <GuidedFocus
-                        active
+                        active={stepFocusIndex === 1}
                         label={t("onboardingCs.focusBadReview")}
                         placement="top"
-                        className="cs-nux-focus-slot"
+                        autoScroll
+                        coach={
+                          stepFocusIndex === 1
+                            ? makeCoach(
+                                4,
+                                1,
+                                "onboardingCs.coachBadReviewTitle",
+                                "onboardingCs.coachBadReviewDesc",
+                              )
+                            : undefined
+                        }
+                        className={stepFocusIndex === 1 ? "cs-nux-focus-slot" : undefined}
                       >
                         <TkPanel variant="subtle" padding="sm">
                           <div className="cs-nux-section">
@@ -1389,10 +1525,21 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                       </GuidedFocus>
 
                       <GuidedFocus
-                        active
+                        active={stepFocusIndex === 2}
                         label={t("onboardingCs.focusTranslation")}
                         placement="top"
-                        className="cs-nux-focus-slot"
+                        autoScroll
+                        coach={
+                          stepFocusIndex === 2
+                            ? makeCoach(
+                                4,
+                                2,
+                                "onboardingCs.coachTranslationTitle",
+                                "onboardingCs.coachTranslationDesc",
+                              )
+                            : undefined
+                        }
+                        className={stepFocusIndex === 2 ? "cs-nux-focus-slot" : undefined}
                       >
                         <TkPanel variant="subtle" padding="sm">
                           <div className="cs-nux-section">
@@ -1433,10 +1580,21 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                 </TkPanel>
 
                 <GuidedFocus
-                  active
+                  active={stepFocusIndex === 3}
                   label={t("onboardingCs.focusKnowledge")}
                   placement="top"
-                  className="cs-nux-focus-slot"
+                  autoScroll
+                  coach={
+                    stepFocusIndex === 3
+                      ? makeCoach(
+                          4,
+                          3,
+                          "onboardingCs.coachKnowledgeTitle",
+                          "onboardingCs.coachKnowledgeDesc",
+                        )
+                      : undefined
+                  }
+                  className={stepFocusIndex === 3 ? "cs-nux-focus-slot" : undefined}
                 >
                   <TkPanel variant="subtle" padding="md">
                     <div className="cs-nux-section">
@@ -1471,10 +1629,21 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
             {step === 4 && (
               <div className="cs-nux-section" data-testid="cs-wizard-step-4">
                 <GuidedFocus
-                  active
+                  active={stepFocusIndex === 0}
                   label={t("onboardingCs.focusPreview")}
                   placement="top"
-                  className="cs-nux-focus-slot"
+                  autoScroll
+                  coach={
+                    stepFocusIndex === 0
+                      ? makeCoach(
+                          2,
+                          0,
+                          "onboardingCs.coachPreviewTitle",
+                          "onboardingCs.coachPreviewDesc",
+                        )
+                      : undefined
+                  }
+                  className={stepFocusIndex === 0 ? "cs-nux-focus-slot" : undefined}
                 >
                   <TkPanel variant="subtle" padding="md">
                     <div className="cs-nux-section">
@@ -1548,7 +1717,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                           <TkBadge tone={savedBusinessPrompt ? "success" : "warning"} dot>
                             {savedBusinessPrompt ? "OK" : "!"}
                           </TkBadge>
-                          <TkButton variant="ghost" size="sm" onClick={() => setStep(1)}>
+                          <TkButton variant="ghost" size="sm" onClick={() => goToStep(1)}>
                             {t("onboardingCs.checklistFixBtn")}
                           </TkButton>
                         </div>
@@ -1573,7 +1742,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                           <TkBadge tone="success" dot>
                             OK
                           </TkBadge>
-                          <TkButton variant="ghost" size="sm" onClick={() => setStep(2)}>
+                          <TkButton variant="ghost" size="sm" onClick={() => goToStep(2)}>
                             {t("onboardingCs.checklistFixBtn")}
                           </TkButton>
                         </div>
@@ -1598,7 +1767,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                           <TkBadge tone="neutral" dot>
                             OK
                           </TkBadge>
-                          <TkButton variant="ghost" size="sm" onClick={() => setStep(3)}>
+                          <TkButton variant="ghost" size="sm" onClick={() => goToStep(3)}>
                             {t("onboardingCs.checklistFixBtn")}
                           </TkButton>
                         </div>
@@ -1709,10 +1878,21 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                 </TkPanel>
 
                 <GuidedFocus
-                  active
+                  active={stepFocusIndex === 1}
                   label={t("onboardingCs.focusPostSetupGuide")}
                   placement="top"
-                  className="cs-nux-focus-slot"
+                  autoScroll
+                  coach={
+                    stepFocusIndex === 1
+                      ? makeCoach(
+                          2,
+                          1,
+                          "onboardingCs.coachPostSetupGuideTitle",
+                          "onboardingCs.coachPostSetupGuideDesc",
+                        )
+                      : undefined
+                  }
+                  className={stepFocusIndex === 1 ? "cs-nux-focus-slot" : undefined}
                 >
                   <TkPanel variant="subtle" padding="md" data-testid="cs-wizard-post-setup-guide">
                     <div className="cs-nux-section">
@@ -1812,15 +1992,15 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
       <TkModalFooter
         actions={
           isDemo || !activeShop ? undefined : step === 2 ? (
-            <TkButton variant="ghost" onClick={() => setStep(1)}>
+            <TkButton variant="ghost" onClick={() => goToStep(1)}>
               {t("onboardingCs.backStep")}
             </TkButton>
           ) : step === 3 ? (
-            <TkButton variant="ghost" onClick={() => setStep(2)}>
+            <TkButton variant="ghost" onClick={() => goToStep(2)}>
               {t("onboardingCs.backStep")}
             </TkButton>
           ) : step === 4 ? (
-            <TkButton variant="ghost" onClick={() => setStep(3)}>
+            <TkButton variant="ghost" onClick={() => goToStep(3)}>
               {t("onboardingCs.backStep")}
             </TkButton>
           ) : undefined
@@ -1837,7 +2017,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
             </div>
           ) : step === 1 ? (
             <GuidedFocus
-              active={Boolean(businessPrompt.trim())}
+              active={stepFocusIndex >= 6 && Boolean(businessPrompt.trim())}
               label={t("onboardingAssistant.coachCsStep2Next")}
               placement="top"
               align="end"
@@ -1855,7 +2035,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
             <div className="cs-nux-footer-end">
               {!hasEscalationConfigured && (
                 <GuidedFocus
-                  active={!hasEscalationConfigured}
+                  active={stepFocusIndex >= 2 && !hasEscalationConfigured}
                   label={t("onboardingAssistant.coachCsStep3Escalation")}
                   placement="top"
                   align="end"
@@ -1871,7 +2051,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                 </GuidedFocus>
               )}
               <GuidedFocus
-                active={hasEscalationConfigured}
+                active={stepFocusIndex >= 2 && hasEscalationConfigured}
                 label={t("onboardingAssistant.coachCsStep3Next")}
                 placement="top"
                 align="end"
@@ -1888,7 +2068,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
             </div>
           ) : step === 3 ? (
             <GuidedFocus
-              active
+              active={stepFocusIndex >= 4}
               label={t("onboardingCs.focusStep3Next")}
               placement="top"
               align="end"
@@ -1919,7 +2099,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                 </TkButton>
               ) : (
                 <GuidedFocus
-                  active={!isCsEnabled}
+                  active={stepFocusIndex >= 2 && !isCsEnabled}
                   label={t("onboardingAssistant.coachCsStep4Activate")}
                   placement="top"
                   align="end"

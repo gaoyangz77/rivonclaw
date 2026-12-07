@@ -38,20 +38,20 @@ const en = {
       "Uniform pacing spaces invitations and direct messages evenly between 08:00 and 22:00 in the shop/creator local timezone instead of bursting all at once, reducing spam risk and protecting account health.",
     guidedStep4Title: "Review & launch plan",
     guidedStep4Body: "Check product, rates, and daily target, then click Create & Activate.",
-    step4TwoHalvesTitle: "How Active Outreach & AI Affiliate work together",
-    step4OutreachHalfLabel: "Campaign (Active outreach)",
+    step4TwoHalvesTitle: "Two things AI handles once you launch",
+    step4OutreachHalfLabel: "1. Find creators & send invites (this plan)",
     step4OutreachHalfBody:
-      "Finds matching creators and sends collaboration invitations and first-touch DMs.",
-    step4AiHalfLabel: "AI Affiliate (Auto-reply & sample review)",
+      "Automatically searches for matching creators each day and sends your invitation and first DM.",
+    step4AiHalfLabel: "2. Reply to creators & review samples (shop switch)",
     step4AiOnBody:
-      "AI Affiliate is ON for this shop. Creator replies and sample requests are handled automatically per your Creator Rules, with escalations sent to the workbench.",
+      "Already on for this shop: when creators reply or request samples, AI handles them automatically and routes edge cases to your workbench.",
     step4AiOffBody:
-      "AI Affiliate is OFF for this shop. The campaign still finds creators and sends invitations, while you handle creator replies and sample requests yourself in the workbench—or turn it on in one click.",
+      "Currently off: this plan still finds creators and sends invites, while you reply to creators and review samples yourself in the workbench.",
     step4AiEnablingOnLaunchBadge: "On with launch",
     step4AiWillEnableBody:
-      "AI Affiliate will turn on automatically for this shop when you launch this plan, handling creator replies and sample requests per your Creator Rules (uncheck below if you prefer to handle replies manually).",
+      "Turns on for this shop on launch so AI replies to creator DMs and reviews sample requests automatically. Uncheck below if you prefer to reply manually.",
     step4EnableAiOnLaunchLabel:
-      "Also turn on AI Affiliate for this shop on launch (auto-reply to creator DMs & review samples; can be turned off anytime in Creator Rules)",
+      "Also turn on AI auto-reply & sample review on launch (can be turned off anytime in Creator Rules)",
     step4RoadmapTitle: "After launch: where to monitor & fine-tune",
     step4RoadmapSubtitle: "Jump directly to any module below for advanced tuning and daily operations.",
     roadmapRulesTitle: "Affiliate → Creator Rules",
@@ -144,19 +144,20 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
         "默认「均匀节奏」会在店铺/达人当地时间 08:00–22:00 之间平滑间隔发送邀约与私信，不会一口气集中群发，兼顾触达效果与店铺账号安全。",
       guidedStep4Title: "核对配置并发布",
       guidedStep4Body: "确认商品、佣金与每日人数无误后，点右下角「创建并开启」。",
-      step4TwoHalvesTitle: "确认「主动建联」与「AI 达人」协同状态",
-      step4OutreachHalfLabel: "本次定邀计划（主动建联）",
-      step4OutreachHalfBody: "负责按目标找达人，并自动发送合作邀约与首次私信。",
-      step4AiHalfLabel: "AI 达人（自动回复 + 自动审样）",
+      step4TwoHalvesTitle: "发布后 AI 会自动帮你做两件事",
+      step4OutreachHalfLabel: "1. 自动找达人发邀约（本次计划）",
+      step4OutreachHalfBody:
+        "按你刚设的条件，每天自动筛选合适达人并发送合作邀约和首次私信。",
+      step4AiHalfLabel: "2. 达人回消息和申样时自动接手（店铺总开关）",
       step4AiOnBody:
-        "当前店铺已开启「AI 达人」：达人回消息和寄样申请会按「达人规则」自动处理，需要人工拍板的升级件会转入工作台。",
+        "本店铺已开启：达人回复私信或申请样品后，AI 会直接接手回复和审样，拿不准的会转到「工作台」让你拍板。",
       step4AiOffBody:
-        "当前店铺的「AI 达人」尚未开启：计划仍会正常找达人、发邀约，达人回复与样品申请需你在「工作台」手工处理；也可以下方一键开启。",
+        "当前未开启：本次计划仍会自动找达人发邀约，但达人回消息和申样需要你在「工作台」手工处理；勾上即可让 AI 接手。",
       step4AiEnablingOnLaunchBadge: "随计划开启",
       step4AiWillEnableBody:
-        "点击「创建并启用」时将顺手为本店铺开启 AI 达人自动跟进，自动回复达人私信并按达人规则审样；如希望纯人工跟进，取消下方勾选即可。",
+        "发布时将顺手为本店铺打开：达人回复私信或申请样品后，AI 自动帮你回复并按规则审样；如果想自己手动回消息，取消下面勾选即可。",
       step4EnableAiOnLaunchLabel:
-        "同步开启本店铺 AI 达人（自动回复达人私信与处理申样，随时可在「达人规则」中关闭）",
+        "发布时同步开启 AI 自动回复与审样（之后随时可在「达人规则」关闭）",
       step4RoadmapTitle: "发布后去哪看 & 高级调优",
       step4RoadmapSubtitle: "点击下方模块即可直达对应工作区，随时查看数据或做精细调整。",
       roadmapRulesTitle: "达人 → 达人规则",

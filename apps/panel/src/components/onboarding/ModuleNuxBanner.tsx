@@ -9,6 +9,7 @@ import {
   type TkBadgeTone,
 } from "../design-system/index.js";
 import {
+  CHAT_ONBOARDING_REQUIRED_COUNT,
   dismissModuleGuide,
   resolveEffectiveMilestones,
   shouldShowModuleNuxBanner,
@@ -191,7 +192,7 @@ export const StoreDiagnosticPromptStrip = observer(function StoreDiagnosticPromp
 }: {
   shopName: string;
   prompts: StoreDiagnosticPromptItem[];
-  onSelectPrompt: (prompt: string) => void;
+  onSelectPrompt: (prompt: string, topicId?: string) => void;
   highlighted?: boolean;
   className?: string;
 }) {
@@ -211,11 +212,30 @@ export const StoreDiagnosticPromptStrip = observer(function StoreDiagnosticPromp
   }
 
   const dismissLabel = t("onboardingModules.dismissGuide");
+  const triedTopics = onboarding.chatOnboardingTriedTopics;
+  const doneCount = Math.min(CHAT_ONBOARDING_REQUIRED_COUNT, triedTopics.length);
+  const remainingCount = Math.max(0, CHAT_ONBOARDING_REQUIRED_COUNT - doneCount);
+  const subtitle =
+    doneCount === 0
+      ? t("onboardingModules.chatDiagSectionSubtitle")
+      : remainingCount > 0
+        ? t("onboardingModules.chatDiagSectionProgressSubtitle", {
+            done: doneCount,
+            total: CHAT_ONBOARDING_REQUIRED_COUNT,
+            remaining: remainingCount,
+          })
+        : t("onboardingModules.chatDiagSectionFinishingSubtitle", {
+            total: CHAT_ONBOARDING_REQUIRED_COUNT,
+          });
+  const focusLabel =
+    doneCount > 0 && remainingCount > 0
+      ? t("onboardingModules.chatDiagGuidedFocusRemaining", { remaining: remainingCount })
+      : t("onboardingModules.chatDiagGuidedFocusLabel");
 
   return (
     <GuidedFocus
-      active={highlighted}
-      label={t("onboardingModules.chatDiagGuidedFocusLabel")}
+      active={highlighted && remainingCount > 0}
+      label={focusLabel}
       placement="top"
       autoScroll
     >
@@ -229,13 +249,20 @@ export const StoreDiagnosticPromptStrip = observer(function StoreDiagnosticPromp
           <span className="store-diag-title-group">
             <span>{t("onboardingModules.chatDiagnosisTitle", { shopName })}</span>
             {!onboarding.milestones.chatDiagnosisDone ? (
-              <TkBadge tone="info">{t("onboardingModules.chatDiagPendingBadge")}</TkBadge>
+              <span data-testid="store-diag-progress-badge">
+                <TkBadge
+                  tone={doneCount >= CHAT_ONBOARDING_REQUIRED_COUNT ? "success" : "info"}
+                >
+                  {t("onboardingModules.chatDiagPendingBadge", {
+                    done: doneCount,
+                    total: CHAT_ONBOARDING_REQUIRED_COUNT,
+                  })}
+                </TkBadge>
+              </span>
             ) : null}
           </span>
           <div className="module-nux-banner-actions">
-            <span className="store-diag-subtitle">
-              {t("onboardingModules.chatDiagSectionSubtitle")}
-            </span>
+            <span className="store-diag-subtitle">{subtitle}</span>
             <TkButton
               variant="ghost"
               size="sm"
@@ -250,18 +277,31 @@ export const StoreDiagnosticPromptStrip = observer(function StoreDiagnosticPromp
           </div>
         </div>
         <div className="store-diag-grid">
-          {prompts.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="store-diag-card"
-              data-testid={`store-diag-card-${item.id}`}
-              onClick={() => onSelectPrompt(item.prompt)}
-            >
-              <span className="store-diag-card-label">{item.label}</span>
-              <span className="store-diag-card-prompt">{item.prompt}</span>
-            </button>
-          ))}
+          {prompts.map((item) => {
+            const tried = triedTopics.includes(item.id);
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className="store-diag-card"
+                data-testid={`store-diag-card-${item.id}`}
+                data-tried={tried ? "true" : "false"}
+                onClick={() => onSelectPrompt(item.prompt, item.id)}
+              >
+                <span className="store-diag-card-head">
+                  <span className="store-diag-card-label">{item.label}</span>
+                  {tried ? (
+                    <span data-testid={`store-diag-tried-${item.id}`}>
+                      <TkBadge tone="success">
+                        {t("onboardingModules.chatDiagCardTriedBadge")}
+                      </TkBadge>
+                    </span>
+                  ) : null}
+                </span>
+                <span className="store-diag-card-prompt">{item.prompt}</span>
+              </button>
+            );
+          })}
         </div>
       </TkPanel>
     </GuidedFocus>

@@ -291,7 +291,7 @@ export const App = observer(function App() {
     ) {
       const timer = window.setTimeout(() => {
         openOnboardingCompletionModal();
-      }, 900);
+      }, 1500);
       return () => window.clearTimeout(timer);
     }
   }, [

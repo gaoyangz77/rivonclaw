@@ -112,6 +112,14 @@
   background: var(--tk-v1-accent-soft);
 }
 
+.store-diag-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2);
+  width: 100%;
+}
+
 .store-diag-card-label {
   font-size: var(--tk-v1-type-supporting);
   font-weight: 600;

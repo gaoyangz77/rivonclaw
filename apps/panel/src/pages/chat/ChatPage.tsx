@@ -4,8 +4,10 @@ import { observer } from "mobx-react-lite";
 import { useRuntimeStatus } from "../../store/RuntimeStatusProvider.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import {
+  CHAT_ONBOARDING_REQUIRED_COUNT,
   completeOnboardingMilestone,
   consumeOnboardingWizard,
+  recordChatOnboardingInteraction,
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
 import { useIsWorkspaceTabActive } from "../../lib/workspace-tab-context.js";
@@ -272,17 +274,15 @@ const ChatPageInner = observer(function ChatPageInner() {
       entityStore.providerKeys.length > 0 &&
       draft.trim() !== ""
     ) {
-      setGuidedChatHighlight(false);
-      completeOnboardingMilestone("chatDiagnosisDone");
+      recordChatOnboardingInteraction(null, { deferComplete: true });
     }
   }
 
   const isStreaming = runId !== null;
 
   const triggerStoreDiagnosisPrompt = useCallback(
-    (prompt: string) => {
+    (prompt: string, topicId?: string) => {
       consumeOnboardingWizard("chat-diagnosis");
-      setGuidedChatHighlight(false);
       session.setDraft(prompt);
       if (
         connectionState === "connected" &&
@@ -292,7 +292,7 @@ const ChatPageInner = observer(function ChatPageInner() {
       ) {
         controller.sendMessage(prompt, session.thinkingLevel, entityStore);
         // Only a prompt that went to the assistant counts: otherwise it stays a draft.
-        completeOnboardingMilestone("chatDiagnosisDone");
+        recordChatOnboardingInteraction(topicId, { deferComplete: true });
       }
     },
     [connectionState, controller, entityStore, isStreaming, session],
@@ -306,6 +306,21 @@ const ChatPageInner = observer(function ChatPageInner() {
       examples.toggleExpanded();
     }
   }, [active, examples, onboarding.pendingWizard]);
+
+  useEffect(() => {
+    if (
+      !isStreaming &&
+      !onboarding.milestones.chatDiagnosisDone &&
+      onboarding.chatOnboardingTriedTopics.length >= CHAT_ONBOARDING_REQUIRED_COUNT
+    ) {
+      setGuidedChatHighlight(false);
+      completeOnboardingMilestone("chatDiagnosisDone");
+    }
+  }, [
+    isStreaming,
+    onboarding.chatOnboardingTriedTopics.length,
+    onboarding.milestones.chatDiagnosisDone,
+  ]);
 
   function handleStop() {
     controller.stopRun();

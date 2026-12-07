@@ -9,8 +9,8 @@ import {
   useStoreDiagnosticPrompts,
 } from "../../../components/onboarding/ModuleNuxBanner.js";
 import {
-  completeOnboardingMilestone,
   consumeOnboardingWizard,
+  recordChatOnboardingInteraction,
 } from "../../../lib/onboarding-state.js";
 import { useRuntimeStatus } from "../../../store/RuntimeStatusProvider.js";
 import { toolRowDisplay, type ToolDisplaySettings } from "../agent-chat-tool-display.js";
@@ -116,7 +116,7 @@ export const MessageList = observer(function MessageList({
   highlightDiagnosticPrompts = false,
 }: {
   onPreview: (path: string, name: string) => void;
-  onSelectStorePrompt?: (prompt: string) => void;
+  onSelectStorePrompt?: (prompt: string, topicId?: string) => void;
   highlightDiagnosticPrompts?: boolean;
 }) {
   const { t } = useTranslation();
@@ -167,15 +167,15 @@ export const MessageList = observer(function MessageList({
   const replyVisible = replyRows.some((message) => message.role !== "TOOL" || toolShown(message));
   const waiting = run !== null && (run.state === "QUEUED" || !replyVisible || hiddenToolRunning);
 
-  const handleStorePrompt = (prompt: string) => {
+  const handleStorePrompt = (prompt: string, topicId?: string) => {
     if (onSelectStorePrompt) {
-      onSelectStorePrompt(prompt);
+      onSelectStorePrompt(prompt, topicId);
       return;
     }
     consumeOnboardingWizard("chat-diagnosis");
     // Only a prompt that was sent to the assistant counts.
     void controller.send(prompt).then((sent) => {
-      if (sent) completeOnboardingMilestone("chatDiagnosisDone");
+      if (sent) recordChatOnboardingInteraction(topicId, { deferComplete: true });
     });
   };
 
