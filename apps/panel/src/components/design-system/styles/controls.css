@@ -233,6 +233,7 @@
   --_tk-button-fg: var(--tk-v1-fg-default);
   appearance: none;
   -webkit-appearance: none;
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -254,7 +255,8 @@
     border-color var(--tk-v1-fast),
     box-shadow var(--tk-v1-fast),
     color var(--tk-v1-fast),
-    opacity var(--tk-v1-fast);
+    opacity var(--tk-v1-fast),
+    transform var(--tk-v1-fast);
 }
 
 .tk-v1-button-secondary {
@@ -268,9 +270,42 @@
   transform: none;
 }
 
+/* Press (README 5.7): the control gives a little under the pointer and springs back on release. A
+   scale, not a translate or a size, so nothing beside it moves. */
 .tk-v1-button:active:not(:disabled) {
   box-shadow: none;
-  transform: none;
+  transform: scale(var(--tk-v1-press-scale));
+}
+
+/* Loading (README 6.1) keeps the button's own width and colour: the label and icon stay in the
+   layout but fade out, and the spinner fades in over them, centred. The button never changes size
+   and never turns grey while its request runs. */
+.tk-v1-button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.tk-v1-button[aria-busy="true"]:disabled {
+  border-color: var(--_tk-button-border);
+  background: var(--_tk-button-bg);
+  color: var(--_tk-button-fg);
+  cursor: progress;
+}
+
+.tk-v1-button > :not(.tk-v1-button-spinner) {
+  transition: opacity var(--tk-v1-fast);
+}
+
+.tk-v1-button[aria-busy="true"] > :not(.tk-v1-button-spinner) {
+  opacity: 0;
+}
+
+.tk-v1-button-spinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: tk-v1-fade-in var(--tk-v1-fast) both;
+  pointer-events: none;
 }
 
 .tk-v1-button:focus-visible {

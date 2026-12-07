@@ -1,7 +1,9 @@
 import {
   forwardRef,
+  useEffect,
   useId,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type FormHTMLAttributes,
   type HTMLAttributes,
@@ -410,6 +412,15 @@ export const TkInteractiveTableRow = forwardRef<HTMLTableRowElement, TkInteracti
   },
 );
 
+/** Laid over a loading button's content, which stays in place (faded) so the width holds. */
+function ButtonSpinner() {
+  return (
+    <span className="tk-v1-button-spinner" aria-hidden="true">
+      <span className="tk-v1-spinner" />
+    </span>
+  );
+}
+
 export type TkButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type TkButtonSize = "sm" | "md" | "lg";
 
@@ -443,8 +454,9 @@ export const TkButton = forwardRef<HTMLButtonElement, TkButtonProps>(function Tk
       type={type}
       {...props}
     >
-      {loading ? <span className="tk-v1-spinner" aria-hidden="true" /> : leadingIcon}
+      {leadingIcon}
       <span>{children}</span>
+      {loading ? <ButtonSpinner /> : null}
     </button>
   );
 });
@@ -488,7 +500,8 @@ export const TkIconButton = forwardRef<HTMLButtonElement, TkIconButtonProps>(fun
       type={type}
       {...props}
     >
-      {loading ? <span className="tk-v1-spinner" aria-hidden="true" /> : children}
+      {children}
+      {loading ? <ButtonSpinner /> : null}
     </button>
   );
 });
@@ -1043,6 +1056,18 @@ export function TkSection({
   );
 }
 
+/**
+ * True while a switch shows "on" because the person turned it on - not because it rendered on. The
+ * track then plays its one-time signal ring (README 5.7); a switch that loads checked stays still.
+ */
+function useSwitchedOnSignal(checked: boolean): boolean {
+  const [armed, setArmed] = useState(!checked);
+  useEffect(() => {
+    if (!checked) setArmed(true);
+  }, [checked]);
+  return checked && armed;
+}
+
 export function TkSwitch({
   label,
   description,
@@ -1060,6 +1085,7 @@ export function TkSwitch({
 }) {
   const state = checked ? "checked" : "unchecked";
   const disabledAttr = disabled ? "" : undefined;
+  const signal = useSwitchedOnSignal(checked);
 
   return (
     <label
@@ -1083,6 +1109,7 @@ export function TkSwitch({
         className="tk-v1-switch-track"
         data-state={state}
         data-disabled={disabledAttr}
+        data-signal={signal ? "" : undefined}
         aria-hidden="true"
       >
         <span className="tk-v1-switch-thumb" data-state={state} data-disabled={disabledAttr} />
@@ -1111,6 +1138,7 @@ export function TkSwitchControl({
 }: TkSwitchControlProps) {
   const state = checked ? "checked" : "unchecked";
   const disabledAttr = disabled ? "" : undefined;
+  const signal = useSwitchedOnSignal(checked);
 
   return (
     <label
@@ -1132,6 +1160,7 @@ export function TkSwitchControl({
         className="tk-v1-switch-track"
         data-state={state}
         data-disabled={disabledAttr}
+        data-signal={signal ? "" : undefined}
         aria-hidden="true"
       >
         <span className="tk-v1-switch-thumb" data-state={state} data-disabled={disabledAttr} />

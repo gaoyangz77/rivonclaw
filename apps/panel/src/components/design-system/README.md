@@ -261,6 +261,34 @@ Standard easing is `cubic-bezier(.2, 0, 0, 1)`. Emphasized entry uses
 - Agent activity may pulse opacity or move a signal trace.
 - `prefers-reduced-motion` removes decorative motion and preserves instantaneous state feedback.
 
+**Tokens.** `--tk-v1-ease-standard` (`cubic-bezier(.2, 0, 0, 1)`), `--tk-v1-ease-emphasized`
+(`cubic-bezier(.16, 1, .3, 1)`), `--tk-v1-duration-fast` / `-base` / `-slow` (120 / 180 / 240ms).
+The shorthands `--tk-v1-fast`, `--tk-v1-base` and `--tk-v1-slow` are a duration plus the standard
+curve and read those tokens. Four named moments have their own: `--tk-v1-duration-route` (140ms, a
+workspace tab fading in), `--tk-v1-duration-settle` (900ms, how long "complete" stays green),
+`--tk-v1-duration-graduate` (600ms, the one onboarding finish sweep) and `--tk-v1-duration-shimmer`
+(1.4s, one skeleton sweep). `--tk-v1-press-scale` (0.985) is how far a pressed control gives.
+
+**Where motion lives.** About four fifths of it is CSS on those tokens: press, the switch, a tab
+fading in, `TkCollapsible`, `TkSkeleton`, `TkSignalTrace`. The `motion` package (`m` from
+`motion/react-m`, under the shell's `<LazyMotion features={domMax} strict>` and
+`<MotionConfig reducedMotion="user">`) is used only where CSS cannot do the job well: a shared
+indicator that slides between tabs (`layoutId`), something leaving the screen (`AnimatePresence`),
+and a short queue closing a gap (`layout`, at most 30 items: never a table row). Its presets are in
+`motion.ts`: `TK_DURATION`, `TK_EASE_STANDARD`, `TK_EASE_EMPHASIZED`, and one spring,
+`TK_SPRING_SNAPPY` (`bounce: 0`, `visualDuration: 0.18`), which never overshoots and can be
+interrupted mid-way. Each workspace tab renders inside its own `LayoutGroup`, so a kept-alive tab's
+indicator never measures or flies to its twin in another tab. Product code never imports `motion`
+(architecture rule `motion-boundary`); tests run with `MotionGlobalConfig.skipAnimations`.
+
+**Touch.** `TkButton`, `TkIconButton` and `TkChoiceCards` scale to `--tk-v1-press-scale` while
+pressed (120ms) and spring back on release; a scale moves nothing around them. Static cards never
+move. A loading `TkButton` keeps its width and its colour: the label fades out and a centred
+spinner fades in over it. A `TkSwitch` thumb stretches 2px while pressed, and a switch the person
+turns on (not one that renders on) closes one ring of `--tk-v1-signal` at 14% around its track, once,
+over 240ms. An active workspace tab fades in from 0.94 opacity over 140ms, without movement, and
+keeps its scroll position.
+
 ## 6. Component contracts
 
 ### 6.0 Page composition
@@ -936,6 +964,18 @@ series, drawn dashed) and `--tk-v1-chart-band` (a highlighted range).
 - `TkChartSwatch` (the small key beside a series name; `dashed` for a reference series) and
   `TkChartShareBar` (shares of a whole as one bar) are the shared SVG marks. Chart colours are SVG
   attributes, so a chart needs no stylesheet colour and no inline style.
+
+### 6.33 Collapsible (`TkCollapsible`)
+
+A region that opens and closes in place: a filter bar's "more filters", a navigation group expanded
+inline, a folded step list. The caller keeps the trigger (`aria-expanded`, `aria-controls` naming the
+region's `id`); the region carries `hidden` exactly while closed, so its content leaves the tab order
+and the accessibility tree. Opening, it grows from nothing to its content's height
+(`grid-template-rows: 0fr` to `1fr`) and fades in over the base duration; closing reverses it.
+Nothing is measured and no timer runs: `display` transitions as a discrete property and
+`@starting-style` gives the first frame its closed shape. The content is clipped while it grows,
+with room left for focus rings. Under reduced motion it opens and closes at once. `TkFilterBar` and
+the inline groups of `TkHierarchicalNav` use it; a feature never animates a height of its own.
 
 ## 7. AI interaction patterns
 

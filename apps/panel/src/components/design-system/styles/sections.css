@@ -173,7 +173,36 @@
   border-radius: 50%;
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.22);
-  transition: transform var(--tk-v1-fast);
+  transition:
+    transform var(--tk-v1-fast),
+    width var(--tk-v1-fast);
+}
+
+/* Press (README 5.7): the thumb stretches 2px toward its travel, the way a physical toggle gives
+   under a finger. Checked, it stays anchored to the end by moving 2px less. */
+:is(.tk-v1-switch-row, .tk-v1-switch-control):not([data-disabled]):active .tk-v1-switch-thumb {
+  width: 16px;
+}
+
+:is(.tk-v1-switch-row, .tk-v1-switch-control):not([data-disabled]):active
+  .tk-v1-switch-thumb[data-state="checked"] {
+  transform: translateX(14px);
+}
+
+/* Turned on by the person (not rendered on): one ring of the signal colour closes in on the track,
+   once, so the change registers without anything staying lit. */
+.tk-v1-switch-track[data-signal] {
+  animation: tk-v1-switch-signal var(--tk-v1-duration-slow) var(--tk-v1-ease-standard) 1;
+}
+
+@keyframes tk-v1-switch-signal {
+  from {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--tk-v1-signal) 14%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--tk-v1-signal) 0%, transparent);
+  }
 }
 
 .tk-v1-switch-input:checked + .tk-v1-switch-track,

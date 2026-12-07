@@ -357,10 +357,6 @@
   list-style: none;
 }
 
-.tk-v1-hierarchical-nav-children[hidden] {
-  display: none;
-}
-
 .tk-v1-hierarchical-nav-subitem.tk-v1-hierarchical-nav-trigger {
   grid-template-columns: minmax(0, 1fr);
   height: 32px;

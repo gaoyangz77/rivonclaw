@@ -34,8 +34,14 @@
   min-width: 0;
 }
 
-.tk-v1-filter-bar-more[hidden] {
-  display: none;
+/* The disclosure opens in place (TkCollapsible). The bar's row gap lives inside the region, so the
+   space above the extra filters grows and shrinks with them instead of snapping at the end. */
+.tk-v1-filter-bar-more-region {
+  margin-top: calc(-1 * var(--tk-v1-space-3));
+}
+
+.tk-v1-filter-bar-more {
+  padding-top: var(--tk-v1-space-3);
 }
 
 /* A field keeps its width and never grows; one without a width is as wide as its content. */

@@ -422,6 +422,12 @@
   display: contents;
 }
 
+@keyframes tk-v1-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes tk-v1-spin {
   to {
     transform: rotate(360deg);
@@ -456,11 +462,25 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tk-v1-button,
+  .tk-v1-button > *,
+  .tk-v1-choice-card,
   .tk-v1-tab::after,
   .tk-v1-segmented-item,
   .tk-v1-switch-track,
   .tk-v1-switch-thumb {
     transition: none;
+  }
+
+  /* State changes stay instant and visible; only the movement goes. */
+  .tk-v1-button:active:not(:disabled),
+  .tk-v1-choice-card:active:not(:disabled) {
+    transform: none;
+  }
+
+  .tk-v1-button-spinner,
+  .tk-v1-switch-track[data-signal],
+  .main-content > main > .workspace-page:not([hidden]) {
+    animation: none;
   }
 
   .tk-v1-status-live .tk-v1-status-signal::after {

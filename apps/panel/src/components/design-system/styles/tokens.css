@@ -43,6 +43,10 @@
   --tk-v1-info: #0754ad;
   --tk-v1-info-soft: #ebf2fc;
   --tk-v1-neutral-soft: #f1f5f9;
+  /* Skeleton (TkSkeleton, README 6.31): a block about 4% darker than the surface, and the sheen that
+     crosses it as light as the surface itself. */
+  --tk-v1-skeleton-base: #edf0f4;
+  --tk-v1-skeleton-sheen: #f7f9fb;
   --tk-v1-on-accent: #ffffff;
   --tk-v1-on-danger: #ffffff;
   --tk-v1-on-warning: #ffffff;
@@ -144,9 +148,26 @@
   --tk-v1-z-modal: 100;
   --tk-v1-z-modal-popover: 110;
   --tk-v1-z-toast: 120;
-  --tk-v1-fast: 120ms cubic-bezier(0.2, 0, 0, 1);
-  --tk-v1-base: 180ms cubic-bezier(0.2, 0, 0, 1);
-  --tk-v1-slow: 240ms cubic-bezier(0.2, 0, 0, 1);
+  /* Motion (README 5.7). Three durations and two curves; `motion` presets in motion.ts carry the
+     same numbers. Standard eases every state change; emphasized is for something entering. */
+  --tk-v1-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --tk-v1-ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --tk-v1-duration-fast: 120ms;
+  --tk-v1-duration-base: 180ms;
+  --tk-v1-duration-slow: 240ms;
+  /* A workspace tab fading in when it becomes active: just under `base`, opacity only. */
+  --tk-v1-duration-route: 140ms;
+  /* How long a completed AI step keeps its success colour before it calms down (README 7). */
+  --tk-v1-duration-settle: 900ms;
+  /* The one-time AI Teal to success sweep when onboarding finishes. */
+  --tk-v1-duration-graduate: 600ms;
+  /* One skeleton sweep: slow and even, so a loading surface never flickers. */
+  --tk-v1-duration-shimmer: 1400ms;
+  /* Pressing a control or an interactive card: a step too small to move its neighbours. */
+  --tk-v1-press-scale: 0.985;
+  --tk-v1-fast: var(--tk-v1-duration-fast) var(--tk-v1-ease-standard);
+  --tk-v1-base: var(--tk-v1-duration-base) var(--tk-v1-ease-standard);
+  --tk-v1-slow: var(--tk-v1-duration-slow) var(--tk-v1-ease-standard);
   --tk-v1-accent-blue: linear-gradient(145deg, #0754ad, #20c4d4);
   --tk-v1-accent-orange: linear-gradient(145deg, #ff8c42, #ffc107);
   --tk-v1-accent-emerald: linear-gradient(145deg, #047857, #086b74);
@@ -206,6 +227,8 @@
   --tk-v1-info: #60a5fa;
   --tk-v1-info-soft: rgba(59, 130, 246, 0.16);
   --tk-v1-neutral-soft: rgba(148, 163, 184, 0.14);
+  --tk-v1-skeleton-base: #1f2633;
+  --tk-v1-skeleton-sheen: #2a3241;
   --tk-v1-on-accent: #0b1426;
   --tk-v1-on-danger: #0b1426;
   --tk-v1-on-warning: #0b1426;

@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { CheckIcon, ChevronRightIcon } from "../icons.js";
+import { TkCollapsible } from "./Collapsible.js";
 import { TkCountPill, type TkCountPillTone } from "./CountPill.js";
 import { TkPopover } from "./Overlays.js";
 
@@ -548,65 +549,65 @@ export function TkHierarchicalNav({
                     <ChevronRightIcon size={14} strokeWidth={1.75} />
                   </span>
                 </button>
-                <ul
-                  id={listId}
-                  className="tk-v1-hierarchical-nav-children"
-                  hidden={!isExpanded}
-                  onKeyDown={(event) => handleInlineListKeyDown(event, item.id)}
-                >
-                  {links.map((child) => {
-                    const childIsCurrent = child.id === value;
-                    const childProps = {
-                      "data-tk-nav-child": true,
-                      className: cx(
-                        "tk-v1-hierarchical-nav-trigger",
-                        "tk-v1-hierarchical-nav-subitem",
-                        childIsCurrent && "is-current",
-                      ),
-                      "aria-current": childIsCurrent ? ("page" as const) : undefined,
-                      "data-state": childIsCurrent ? ("active" as const) : ("inactive" as const),
-                      "data-active": childIsCurrent ? "" : undefined,
-                      // The pill is hidden from assistive technology, so a counted entry says it.
-                      "aria-label":
-                        child.badge && child.badge.count > 0
-                          ? nameWithBadge(child.label, child.badge)
-                          : undefined,
-                    };
-                    const childContent = (
-                      <>
-                        <span className="tk-v1-hierarchical-nav-label">{child.label}</span>
-                        {child.badge && (
-                          <TkCountPill
-                            count={child.badge.count}
-                            tone={child.badge.tone}
-                            className="tk-v1-hierarchical-nav-subitem-count"
-                          />
-                        )}
-                      </>
-                    );
-                    return (
-                      <li key={child.id} className="tk-v1-hierarchical-nav-item">
-                        {child.href ? (
-                          <a
-                            {...childProps}
-                            href={child.href}
-                            onClick={(event) => {
-                              if (!isPlainClick(event)) return;
-                              event.preventDefault();
-                              onChange(child.id);
-                            }}
-                          >
-                            {childContent}
-                          </a>
-                        ) : (
-                          <button type="button" {...childProps} onClick={() => onChange(child.id)}>
-                            {childContent}
-                          </button>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
+                <TkCollapsible id={listId} open={isExpanded}>
+                  <ul
+                    className="tk-v1-hierarchical-nav-children"
+                    onKeyDown={(event) => handleInlineListKeyDown(event, item.id)}
+                  >
+                    {links.map((child) => {
+                      const childIsCurrent = child.id === value;
+                      const childProps = {
+                        "data-tk-nav-child": true,
+                        className: cx(
+                          "tk-v1-hierarchical-nav-trigger",
+                          "tk-v1-hierarchical-nav-subitem",
+                          childIsCurrent && "is-current",
+                        ),
+                        "aria-current": childIsCurrent ? ("page" as const) : undefined,
+                        "data-state": childIsCurrent ? ("active" as const) : ("inactive" as const),
+                        "data-active": childIsCurrent ? "" : undefined,
+                        // The pill is hidden from assistive technology, so a counted entry says it.
+                        "aria-label":
+                          child.badge && child.badge.count > 0
+                            ? nameWithBadge(child.label, child.badge)
+                            : undefined,
+                      };
+                      const childContent = (
+                        <>
+                          <span className="tk-v1-hierarchical-nav-label">{child.label}</span>
+                          {child.badge && (
+                            <TkCountPill
+                              count={child.badge.count}
+                              tone={child.badge.tone}
+                              className="tk-v1-hierarchical-nav-subitem-count"
+                            />
+                          )}
+                        </>
+                      );
+                      return (
+                        <li key={child.id} className="tk-v1-hierarchical-nav-item">
+                          {child.href ? (
+                            <a
+                              {...childProps}
+                              href={child.href}
+                              onClick={(event) => {
+                                if (!isPlainClick(event)) return;
+                                event.preventDefault();
+                                onChange(child.id);
+                              }}
+                            >
+                              {childContent}
+                            </a>
+                          ) : (
+                            <button type="button" {...childProps} onClick={() => onChange(child.id)}>
+                              {childContent}
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </TkCollapsible>
               </li>
             );
           }

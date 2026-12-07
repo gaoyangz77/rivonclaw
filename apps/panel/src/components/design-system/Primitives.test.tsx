@@ -244,6 +244,38 @@ describe("design-system primitives", () => {
     expect((button as HTMLButtonElement).type).toBe("button");
   });
 
+  it("keeps a loading button's content in place under the spinner, so its width holds", () => {
+    const { rerender } = render(
+      <TkButton leadingIcon={<svg data-testid="icon" />}>Generate link</TkButton>,
+    );
+    const button = screen.getByRole("button", { name: "Generate link" });
+    expect(button.querySelector(".tk-v1-button-spinner")).toBeNull();
+
+    rerender(
+      <TkButton loading leadingIcon={<svg data-testid="icon" />}>
+        Generate link
+      </TkButton>,
+    );
+    // The label and the icon are still laid out (CSS fades them); the spinner sits over them.
+    expect(screen.getByTestId("icon")).toBeTruthy();
+    expect(button.textContent).toBe("Generate link");
+    const spinner = button.querySelector(".tk-v1-button-spinner");
+    expect(spinner?.getAttribute("aria-hidden")).toBe("true");
+    expect(spinner?.querySelector(".tk-v1-spinner")).not.toBeNull();
+    expect(button.lastElementChild).toBe(spinner);
+  });
+
+  it("keeps an icon button's icon under its loading spinner", () => {
+    render(
+      <TkIconButton label="Refresh" loading>
+        <svg data-testid="refresh" />
+      </TkIconButton>,
+    );
+    const button = screen.getByRole("button", { name: "Refresh" });
+    expect(screen.getByTestId("refresh")).toBeTruthy();
+    expect(button.querySelector(".tk-v1-button-spinner")).not.toBeNull();
+  });
+
   it("gives icon-only actions a stable accessible control contract", () => {
     render(
       <TkIconButton label="Refresh data">
@@ -397,6 +429,28 @@ describe("design-system primitives", () => {
     expect(checkbox.closest(".tk-v1-switch-row")?.getAttribute("data-state")).toBe("unchecked");
     fireEvent.click(checkbox);
     expect(onChange).toHaveBeenCalledWith(true);
+  });
+
+  it("signals a switch turned on by the person, never one that renders on", () => {
+    function Controlled({ initial }: { initial: boolean }) {
+      const [checked, setChecked] = useState(initial);
+      return <TkSwitch label="Auto reply" checked={checked} onChange={setChecked} />;
+    }
+    const track = () => document.querySelector(".tk-v1-switch-track")!;
+
+    const { unmount } = render(<Controlled initial />);
+    expect(track().hasAttribute("data-signal")).toBe(false);
+    const checkbox = screen.getByRole("checkbox", { name: "Auto reply" });
+    fireEvent.click(checkbox);
+    expect(track().getAttribute("data-state")).toBe("unchecked");
+    expect(track().hasAttribute("data-signal")).toBe(false);
+    fireEvent.click(checkbox);
+    expect(track().hasAttribute("data-signal")).toBe(true);
+    unmount();
+
+    render(<Controlled initial={false} />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Auto reply" }));
+    expect(track().hasAttribute("data-signal")).toBe(true);
   });
 
   it("wraps native select with a styled chevron shell while preserving combobox semantics", () => {

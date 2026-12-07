@@ -1,5 +1,6 @@
 import { Children, useId, useState, type FormEvent, type HTMLAttributes, type ReactNode } from "react";
 import { ChevronDown, RotateCcw, RefreshCw, Search } from "lucide-react";
+import { TkCollapsible } from "./Collapsible.js";
 import { TkButton, TkIconButton } from "./Primitives.js";
 import "./tk-v1.css";
 
@@ -147,9 +148,9 @@ export function TkFilterBar({
         ) : null}
       </div>
       {moreFilters ? (
-        <div id={moreId} className="tk-v1-filter-bar-more" hidden={!moreOpen}>
-          {moreFilters.content}
-        </div>
+        <TkCollapsible id={moreId} open={moreOpen} className="tk-v1-filter-bar-more-region">
+          <div className="tk-v1-filter-bar-more">{moreFilters.content}</div>
+        </TkCollapsible>
       ) : null}
     </>
   );

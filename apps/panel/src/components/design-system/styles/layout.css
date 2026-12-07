@@ -23,6 +23,19 @@
     var(--tk-v1-shell-content-bottom);
 }
 
+/* Top-level navigation fades; it never slides the workspace (README 5.7). A tab that becomes active
+   comes in from just under full opacity - no movement, so the eye stays where it was and every tab
+   keeps its own scroll position (the pages are kept mounted, only hidden). */
+.main-content > main > .workspace-page:not([hidden]) {
+  animation: tk-v1-route-in var(--tk-v1-duration-route) var(--tk-v1-ease-standard);
+}
+
+@keyframes tk-v1-route-in {
+  from {
+    opacity: 0.94;
+  }
+}
+
 .tk-v1-tooltip {
   position: fixed;
   z-index: var(--tk-v1-z-popover);
