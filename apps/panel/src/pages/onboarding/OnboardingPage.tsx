@@ -8,6 +8,7 @@ import {
   TkAnimatedQueueItem,
   TkBadge,
   TkButton,
+  TkNumberTicker,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
@@ -310,7 +311,7 @@ export const OnboardingPage = observer(function OnboardingPage() {
                             <div className="onboarding-snapshot-stat">
                               <span className="onboarding-snapshot-stat-label">{metric.label}</span>
                               <strong className="onboarding-snapshot-stat-value">
-                                {metric.value}
+                                <TkNumberTicker value={metric.value} />
                               </strong>
                               <span className="onboarding-snapshot-stat-detail">
                                 {metric.detail}
@@ -327,7 +328,11 @@ export const OnboardingPage = observer(function OnboardingPage() {
                       <TkAlert tone="info">{t("onboardingEntry.snapshotPartialWarning")}</TkAlert>
                     )}
 
-                    <OnboardingLivePreviewCard snapshot={snapshot} isDemo={isDemo} />
+                    <OnboardingLivePreviewCard
+                      snapshot={snapshot}
+                      isDemo={isDemo}
+                      onConnectShop={isDemo ? handleStartConnectShop : undefined}
+                    />
                   </>
                 ) : null}
               </div>

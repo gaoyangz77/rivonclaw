@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { GQL } from "@rivonclaw/core";
 import { READ_AFTER_SALE_REQUESTS_QUERY } from "../../api/after-sale-queries.js";
 import { READ_BAD_REVIEWS_QUERY } from "../../api/bad-review-queries.js";
@@ -23,6 +23,7 @@ import { FirstRunActivationModal } from "../../components/onboarding/FirstRunAct
 import { OnboardingChecklistBar } from "../../components/onboarding/OnboardingChecklistBar.js";
 import { GlobalBannerStack } from "../../components/banners/GlobalBannerStack.js";
 import { OnboardingPage } from "./OnboardingPage.js";
+import { useShopDiagnosticSnapshot } from "../../hooks/useShopDiagnosticSnapshot.js";
 
 const mocks = vi.hoisted(() => {
   const apolloQuery = vi.fn();
@@ -570,6 +571,186 @@ describe("OnboardingPage", () => {
       ]);
     } finally {
       window.removeEventListener("rivonclaw:open-route", onOpenRoute);
+    }
+  });
+
+  it("supports interactive 3-creator sample triage via buttons and A/R/S shortcuts with replay & connect CTA", async () => {
+    setDemoModeActive(true);
+    render(<OnboardingPage />);
+
+    // Card 1: Maya Lin (approve)
+    expect(screen.getByTestId("onboarding-triage-card").textContent).toContain("Maya Lin");
+    expect(screen.getByTestId("onboarding-triage-card").textContent).toContain("1 / 3");
+    expect(screen.getByTestId("onboarding-triage-progress").textContent).toContain("0 / 3");
+
+    // Keyboard 'A' approves creator 1
+    fireEvent.keyDown(window, { key: "a" });
+    expect(mocks.showToast).toHaveBeenLastCalledWith(
+      i18n.t("onboardingEntry.previewTriageToastApprove", { creator: "Maya Lin" }),
+      expect.objectContaining({
+        type: "ai",
+        description: i18n.t("onboardingEntry.previewTriageToastDesc"),
+      }),
+    );
+
+    // Card 2: Chloe Bennett
+    expect(screen.getByTestId("onboarding-triage-card").textContent).toContain("Chloe Bennett");
+    expect(screen.getByTestId("onboarding-triage-progress").textContent).toContain("1 / 3");
+    expect(screen.getByTestId("onboarding-triage-progress").textContent).toContain("$6,840");
+
+    // Keyboard 'S' skips creator 2
+    fireEvent.keyDown(window, { key: "s" });
+    expect(mocks.showToast).toHaveBeenLastCalledWith(
+      i18n.t("onboardingEntry.previewTriageToastSkip", { creator: "Chloe Bennett" }),
+      expect.objectContaining({ type: "ai" }),
+    );
+
+    // Card 3: Tyler Brooks (review/caution verdict)
+    expect(screen.getByTestId("onboarding-triage-card").textContent).toContain("Tyler Brooks");
+    expect(screen.getByText(i18n.t("onboardingEntry.previewSampleVerdictReview"))).toBeTruthy();
+
+    // Shortcuts inside an input must be ignored
+    const input = document.createElement("input");
+    document.body.appendChild(input);
+    try {
+      input.focus();
+      fireEvent.keyDown(input, { key: "r" });
+      expect(screen.getByTestId("onboarding-triage-card").textContent).toContain("Tyler Brooks");
+    } finally {
+      input.remove();
+    }
+
+    // Keyboard 'R' declines creator 3 and reaches completion state
+    fireEvent.keyDown(window, { key: "r" });
+    const completeEl = screen.getByTestId("onboarding-triage-complete");
+    expect(completeEl.textContent).toContain(
+      i18n.t("onboardingEntry.previewTriageCompleteTitle", { count: 3 }),
+    );
+    expect(completeEl.textContent).toContain(
+      i18n.t("onboardingEntry.previewTriageCompleteDetail", {
+        approved: 1,
+        rejected: 1,
+        skipped: 1,
+        minutes: 12,
+      }),
+    );
+
+    // Demo completion CTA connects real shop (unsigned-in routes to signIn)
+    const connectButtons = screen.getAllByRole("button", {
+      name: i18n.t("onboardingEntry.connectRealShop"),
+    });
+    fireEvent.click(connectButtons[connectButtons.length - 1]!);
+    expect(mocks.startSignIn).toHaveBeenCalledWith("/onboarding");
+
+    // Replay resets the 3-creator queue back to creator 1
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("onboardingEntry.previewTriageReplay") }),
+    );
+    expect(screen.getByTestId("onboarding-triage-card").textContent).toContain("Maya Lin");
+    expect(screen.getByTestId("onboarding-triage-progress").textContent).toContain("0 / 3");
+
+    // Clicking the tactile Approve button advances to creator 2
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: (accessibleName) =>
+          accessibleName.includes(i18n.t("onboardingEntry.previewTriageApprove")),
+      }),
+    );
+    expect(screen.getByTestId("onboarding-triage-card").textContent).toContain("Chloe Bennett");
+
+    // Shortcuts must also be ignored when an external dialog/modal is open
+    const modal = document.createElement("div");
+    modal.setAttribute("role", "dialog");
+    document.body.appendChild(modal);
+    try {
+      fireEvent.keyDown(window, { key: "a" });
+      expect(screen.getByTestId("onboarding-triage-card").textContent).toContain("Chloe Bennett");
+    } finally {
+      modal.remove();
+    }
+  });
+
+  it("supports buyer inquiry chat-bubble tone switching and simulated reply adoption", () => {
+    setDemoModeActive(true);
+    render(<OnboardingPage />);
+
+    fireEvent.click(
+      screen.getByRole("tab", { name: new RegExp(i18n.t("onboardingEntry.previewTabInquiry")) }),
+    );
+
+    const chatPreview = screen.getByTestId("onboarding-chat-preview");
+    const aiBubble = screen.getByTestId("onboarding-ai-bubble");
+    expect(chatPreview).toBeTruthy();
+    expect(aiBubble.className).toContain("tk-v1-chat-bubble-ai");
+
+    const friendlyText = aiBubble.textContent;
+
+    // Switch tone to Concise
+    fireEvent.click(
+      screen.getByRole("radio", { name: i18n.t("onboardingEntry.previewToneConcise") }),
+    );
+    const conciseText = screen.getByTestId("onboarding-ai-bubble").textContent;
+    expect(conciseText).not.toBe(friendlyText);
+
+    // Switch tone to Conversion
+    fireEvent.click(
+      screen.getByRole("radio", { name: i18n.t("onboardingEntry.previewToneConversion") }),
+    );
+    const conversionText = screen.getByTestId("onboarding-ai-bubble").textContent;
+    expect(conversionText).not.toBe(conciseText);
+
+    // Adopt simulated reply -> switches bubble to confirmed emerald state + fires AI toast
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("onboardingEntry.previewAdoptReplyCta") }),
+    );
+    expect(screen.getByTestId("onboarding-ai-bubble").className).toContain("tk-v1-chat-bubble-sent");
+    expect(screen.getByText(i18n.t("onboardingEntry.previewReplyAdoptedStatus"))).toBeTruthy();
+    expect(mocks.showToast).toHaveBeenLastCalledWith(
+      i18n.t("onboardingEntry.previewAdoptToastTitle"),
+      expect.objectContaining({
+        type: "ai",
+        description: i18n.t("onboardingEntry.previewAdoptToastDesc"),
+      }),
+    );
+
+    // Trying another buyer question resets adopted state
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("onboardingEntry.previewSimulateAnother") }),
+    );
+    expect(screen.getByTestId("onboarding-ai-bubble").className).toContain("tk-v1-chat-bubble-ai");
+  });
+
+  it("choreographs staggered demo diagnostic reveals over 1.18s when instantDemo is disabled", () => {
+    vi.useFakeTimers();
+    try {
+      setDemoModeActive(true);
+      const { result } = renderHook(() => useShopDiagnosticSnapshot({ instantDemo: false }));
+
+      expect(result.current.loading).toBe(true);
+      expect(result.current.progress.completedCount).toBe(0);
+
+      act(() => {
+        vi.advanceTimersByTime(180);
+      });
+      expect(result.current.progress.sections.products).toBe("ready");
+      expect(result.current.progress.completedCount).toBe(1);
+
+      act(() => {
+        vi.advanceTimersByTime(500); // total 680ms -> products, inquiries, samples
+      });
+      expect(result.current.progress.sections.inquiries).toBe("ready");
+      expect(result.current.progress.sections.samples).toBe("ready");
+      expect(result.current.progress.completedCount).toBe(3);
+      expect(result.current.loading).toBe(true);
+
+      act(() => {
+        vi.advanceTimersByTime(500); // total 1180ms -> all 5 settled
+      });
+      expect(result.current.progress.completedCount).toBe(5);
+      expect(result.current.progress.allSettled).toBe(true);
+      expect(result.current.loading).toBe(false);
+    } finally {
+      vi.useRealTimers();
     }
   });
 });

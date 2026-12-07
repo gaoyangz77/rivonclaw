@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { DEMO_STORE_FIXTURE } from "./onboarding-state.js";
 import type { ShopDiagnosticSnapshot } from "../hooks/useShopDiagnosticSnapshot.js";
-import { buildInquiryPreview, buildSampleReviewPreview } from "./onboarding-preview-generator.js";
+import {
+  buildInquiryPreview,
+  buildSampleReviewPreview,
+  buildSampleReviewQueue,
+} from "./onboarding-preview-generator.js";
 
 function makeSnapshot(overrides: Partial<ShopDiagnosticSnapshot> = {}): ShopDiagnosticSnapshot {
   return {
@@ -48,6 +52,7 @@ describe("onboarding-preview-generator", () => {
     const usPreview = buildInquiryPreview(makeSnapshot(), false, 0);
     expect(usPreview.source).toBe("live_product");
     expect(usPreview.languageLabel).toBe("English");
+    expect(usPreview.tone).toBe("friendly");
     expect(usPreview.buyerMessage).toContain("Collagen Glow Serum 30ml");
     expect(usPreview.replyDraft).toContain("$29.90");
 
@@ -57,6 +62,22 @@ describe("onboarding-preview-generator", () => {
 
     const altPreview = buildInquiryPreview(makeSnapshot(), false, 1);
     expect(altPreview.buyerMessage).not.toBe(usPreview.buyerMessage);
+  });
+
+  it("adapts inquiry reply drafts across friendly, concise, and conversion tones", () => {
+    const snapshot = makeSnapshot();
+    const friendly = buildInquiryPreview(snapshot, false, 0, "friendly");
+    const concise = buildInquiryPreview(snapshot, false, 0, "concise");
+    const conversion = buildInquiryPreview(snapshot, false, 0, "conversion");
+
+    expect(friendly.tone).toBe("friendly");
+    expect(concise.tone).toBe("concise");
+    expect(conversion.tone).toBe("conversion");
+    expect(concise.replyDraft).not.toBe(friendly.replyDraft);
+    expect(conversion.replyDraft).not.toBe(friendly.replyDraft);
+    expect(conversion.replyDraft).not.toBe(concise.replyDraft);
+    expect(concise.replyDraft).toContain("Collagen Glow Serum 30ml");
+    expect(conversion.replyDraft).toContain("$29.90");
   });
 
   it("recommends approve for high-fulfillment creators and review for weak signals", () => {
@@ -88,5 +109,43 @@ describe("onboarding-preview-generator", () => {
 
   it("returns null sample preview when there are no pending samples", () => {
     expect(buildSampleReviewPreview(makeSnapshot({ sampleApplications: [] }))).toBeNull();
+  });
+
+  it("builds a 3-creator demo triage queue with approve and review contrast", () => {
+    const demoQueue = buildSampleReviewQueue(
+      makeSnapshot({
+        sampleApplications: DEMO_STORE_FIXTURE.sampleApplications.map((sample) => ({
+          id: sample.id,
+          creatorName: sample.creatorName,
+          creatorUsername: sample.creatorUsername,
+          creatorAvatarUrl: null,
+          productTitle: sample.productTitle,
+          followerCount: sample.followerCount,
+          avgVideoViews: sample.avgVideoViews,
+          gmv30dUsd: sample.gmv30dUsd,
+          fulfillmentRatePercent: sample.fulfillmentRatePercent,
+        })),
+      }),
+      true,
+    );
+
+    expect(demoQueue).toHaveLength(3);
+    expect(new Set(demoQueue.map((item) => item.sample.id)).size).toBe(3);
+    expect(demoQueue[0]!.verdict).toBe("approve");
+    expect(demoQueue[1]!.verdict).toBe("approve");
+    expect(demoQueue[2]!.verdict).toBe("review");
+  });
+
+  it("supplements sparse demo snapshots to 3 distinct creators without leaking fakes into live shops", () => {
+    const sparseDemo = buildSampleReviewQueue(makeSnapshot(), true);
+    expect(sparseDemo).toHaveLength(3);
+    expect(sparseDemo[0]!.sample.creatorUsername).toBe("@mayaglowdaily");
+    expect(new Set(sparseDemo.map((item) => item.sample.creatorUsername)).size).toBe(3);
+
+    const liveOne = buildSampleReviewQueue(makeSnapshot(), false);
+    expect(liveOne).toHaveLength(1);
+
+    const liveEmpty = buildSampleReviewQueue(makeSnapshot({ sampleApplications: [] }), false);
+    expect(liveEmpty).toHaveLength(0);
   });
 });

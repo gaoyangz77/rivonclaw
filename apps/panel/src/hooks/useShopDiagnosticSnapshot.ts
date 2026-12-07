@@ -68,6 +68,8 @@ export interface ShopDiagnosticSnapshot {
 
 export interface UseShopDiagnosticSnapshotOptions {
   shopId?: string | null;
+  /** Override demo stagger timing (defaults to instant in Vitest / reduced motion). */
+  instantDemo?: boolean;
 }
 
 const SECTION_KEYS: readonly DiagnosticSectionKey[] = [
@@ -77,6 +79,27 @@ const SECTION_KEYS: readonly DiagnosticSectionKey[] = [
   "afterSale",
   "badReviews",
 ];
+
+const DEMO_REVEAL_SCHEDULE: ReadonlyArray<readonly [DiagnosticSectionKey, number]> = [
+  ["products", 180],
+  ["inquiries", 420],
+  ["samples", 680],
+  ["afterSale", 940],
+  ["badReviews", 1180],
+];
+
+function shouldResolveDemoInstantly(instantDemo?: boolean): boolean {
+  if (instantDemo !== undefined) return instantDemo;
+  if (typeof import.meta !== "undefined" && import.meta.env?.MODE === "test") return true;
+  if (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return true;
+  }
+  return false;
+}
 
 function createSectionMap(status: DiagnosticSectionStatus): Record<DiagnosticSectionKey, DiagnosticSectionStatus> {
   return {
@@ -188,8 +211,8 @@ export function useShopDiagnosticSnapshot(options: UseShopDiagnosticSnapshotOpti
   const targetShopRegion = targetShop?.region ?? "US";
 
   const isDemo = onboarding.demoModeActive && shops.length === 0;
+  const demoInstant = shouldResolveDemoInstantly(options.instantDemo);
   const demoSnapshot = useMemo(() => (isDemo ? buildDemoSnapshot() : null), [isDemo]);
-  const demoProgress = useMemo(() => summarizeProgress(createSectionMap("ready")), []);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -197,23 +220,81 @@ export function useShopDiagnosticSnapshot(options: UseShopDiagnosticSnapshotOpti
   const [sections, setSections] = useState<Record<DiagnosticSectionKey, DiagnosticSectionStatus>>(
     () => createSectionMap("pending"),
   );
+  const [demoLoading, setDemoLoading] = useState(() => !demoInstant);
+  const [demoSections, setDemoSections] = useState<
+    Record<DiagnosticSectionKey, DiagnosticSectionStatus>
+  >(() => createSectionMap(demoInstant ? "ready" : "pending"));
 
   const requestSeqRef = useRef(0);
   const mountedRef = useRef(true);
+  const demoTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const demoPendingResolveRef = useRef<((value: ShopDiagnosticSnapshot | null) => void) | null>(
+    null,
+  );
+
+  const clearDemoTimers = useCallback(() => {
+    for (const timer of demoTimersRef.current) {
+      clearTimeout(timer);
+    }
+    demoTimersRef.current = [];
+    if (demoPendingResolveRef.current) {
+      const resolvePending = demoPendingResolveRef.current;
+      demoPendingResolveRef.current = null;
+      resolvePending(null);
+    }
+  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      clearDemoTimers();
     };
-  }, []);
+  }, [clearDemoTimers]);
+
+  useEffect(() => {
+    if (!isDemo) {
+      clearDemoTimers();
+      setDemoLoading(!demoInstant);
+      setDemoSections(createSectionMap(demoInstant ? "ready" : "pending"));
+    }
+  }, [clearDemoTimers, demoInstant, isDemo]);
 
   const refresh = useCallback(async (): Promise<ShopDiagnosticSnapshot | null> => {
     if (isDemo) {
+      const requestSeq = ++requestSeqRef.current;
+      clearDemoTimers();
       setLoading(false);
       setError(null);
-      setSections(createSectionMap("ready"));
-      return demoSnapshot;
+
+      if (demoInstant) {
+        setDemoLoading(false);
+        setDemoSections(createSectionMap("ready"));
+        return demoSnapshot;
+      }
+
+      setDemoLoading(true);
+      setDemoSections(createSectionMap("pending"));
+
+      return new Promise<ShopDiagnosticSnapshot | null>((resolve) => {
+        demoPendingResolveRef.current = resolve;
+        const isStale = () => !mountedRef.current || requestSeq !== requestSeqRef.current;
+        const lastKey = DEMO_REVEAL_SCHEDULE[DEMO_REVEAL_SCHEDULE.length - 1]![0];
+        for (const [sectionKey, delayMs] of DEMO_REVEAL_SCHEDULE) {
+          const timer = setTimeout(() => {
+            if (isStale()) return;
+            setDemoSections((prev) => ({ ...prev, [sectionKey]: "ready" }));
+            if (sectionKey === lastKey) {
+              setDemoLoading(false);
+              if (demoPendingResolveRef.current === resolve) {
+                demoPendingResolveRef.current = null;
+              }
+              resolve(demoSnapshot);
+            }
+          }, delayMs);
+          demoTimersRef.current.push(timer);
+        }
+      });
     }
 
     if (!targetShopId) {
@@ -411,19 +492,28 @@ export function useShopDiagnosticSnapshot(options: UseShopDiagnosticSnapshotOpti
     current = { ...current, partialErrors: [...errors] };
     setLiveSnapshot(current);
     return current;
-  }, [apolloClient, demoSnapshot, isDemo, targetShopId, targetShopName, targetShopRegion]);
+  }, [
+    apolloClient,
+    clearDemoTimers,
+    demoInstant,
+    demoSnapshot,
+    isDemo,
+    targetShopId,
+    targetShopName,
+    targetShopRegion,
+  ]);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
   const progress = useMemo(
-    () => (isDemo ? demoProgress : summarizeProgress(sections)),
-    [demoProgress, isDemo, sections],
+    () => summarizeProgress(isDemo ? demoSections : sections),
+    [demoSections, isDemo, sections],
   );
 
   return {
-    loading: isDemo ? false : loading,
+    loading: isDemo ? demoLoading : loading,
     error: isDemo ? null : error,
     snapshot: isDemo ? demoSnapshot : liveSnapshot,
     progress,
