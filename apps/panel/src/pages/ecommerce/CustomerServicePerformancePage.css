@@ -27,24 +27,6 @@
 /* The escalation queue band is a TkPanelHeader; it owns its own inset, rule and
    header surface, so nothing here restates them. */
 
-/* The primary filters are the actions of the workspace TkPageHeader, so the title
-   and filters share one band. The band wraps under the title when the actions
-   no longer fit; header padding and surface stay with the design system. */
-.tk-v1-page > header.tk-v1-page-header.cs-workspace-header {
-  flex-wrap: wrap;
-  row-gap: var(--tk-v1-space-2);
-}
-
-.cs-workspace-header-copy {
-  flex: 0 0 auto;
-}
-
-.tk-v1-page-actions.cs-workspace-header-filters {
-  flex: 1 1 560px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
 .cs-conversation-filter-secondary {
   display: flex;
   flex: 0 0 auto;
@@ -59,7 +41,7 @@
 .cs-conversation-filter-buttons {
   display: flex;
   align-items: center;
-  gap: var(--tk-v1-space-2);
+  gap: 6px;
   min-width: 0;
 }
 

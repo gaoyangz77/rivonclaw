@@ -149,11 +149,6 @@
   border-color: color-mix(in srgb, var(--tk-v1-accent) 30%, var(--tk-v1-border-default));
 }
 
-.cs-nux-live-bar {
-  border-color: color-mix(in srgb, var(--tk-v1-success) 35%, var(--tk-v1-border-default));
-  background: var(--tk-v1-success-soft);
-}
-
 .cs-nux-page-banner-row {
   display: flex;
   flex-wrap: wrap;

@@ -55,21 +55,48 @@
   );
 }
 
-/* Inbox category tabs span the whole panel above the list/detail split. */
+/* Inbox category tabs and compact filter controls share one topbar above the list/detail split. */
 .cs-conversation-categories {
   display: flex;
   flex: 0 0 auto;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--tk-v1-space-2) var(--tk-v1-space-3);
-  padding-inline: var(--tk-v1-space-4);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-1) var(--tk-v1-space-2);
+  min-height: 46px;
+  padding-inline: var(--tk-v1-space-3);
   border-bottom: 1px solid var(--tk-v1-border-default);
 }
 
 .cs-conversation-categories .tk-v1-tabs {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
+  align-self: flex-end;
   border-bottom: 0;
+}
+
+.cs-conversation-topbar-controls {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  padding-block: 6px;
+}
+
+.cs-conversation-shop-select {
+  flex: 0 1 116px;
+  width: 116px;
+  min-width: 104px;
+}
+
+.cs-conversation-search-field {
+  flex: 1 1 140px;
+  width: 152px;
+  min-width: 124px;
+  max-width: 220px;
 }
 
 .cs-conversation-categories > .tk-v1-alert {
@@ -333,8 +360,8 @@
 .cs-conversation-summary {
   display: grid;
   /* The buyer's name keeps room to be read; the tools wrap onto a second line before they cover it. */
-  grid-template-columns: minmax(10rem, 1fr) auto;
-  gap: 8px 12px;
+  grid-template-columns: minmax(7.5rem, 1fr) auto;
+  gap: 6px 8px;
   align-items: start;
   min-width: 0;
   /* Not positioned on purpose: the order popover is anchored to the whole
@@ -344,9 +371,14 @@
 
 .cs-conversation-detail-head {
   display: flex;
+  min-width: 0;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+}
+
+.cs-conversation-detail-head > div {
+  min-width: 0;
 }
 
 .cs-conversation-title-row {
@@ -374,8 +406,9 @@
   color: var(--tk-v1-fg-muted);
   font-family: var(--tk-v1-font-mono);
   font-size: 13px;
-  word-break: normal;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cs-conversation-facts {
@@ -390,7 +423,7 @@
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px;
 }
 
 .cs-ai-switch {
@@ -1015,11 +1048,6 @@
 .cs-order-return-meta strong {
   color: var(--tk-v1-fg-default);
   font-size: 13px;
-}
-
-.cs-conversation-more-trigger.active {
-  border-color: color-mix(in srgb, var(--tk-v1-accent) 40%, var(--tk-v1-border-default));
-  background: color-mix(in srgb, var(--tk-v1-accent) 6%, var(--tk-v1-bg-surface));
 }
 
 .cs-conversation-popover {
