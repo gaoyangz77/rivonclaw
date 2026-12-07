@@ -117,7 +117,7 @@ export function TkToastItem({ toast, onDismiss }: TkToastItemProps) {
   );
 
   const sharedProps = {
-    className: cx("tk-v1-toast", `tk-v1-toast-${toast.tone}`),
+    className: cx("tk-v1-toast", `tk-v1-toast-${toast.tone}`, "toast", `toast-${toast.tone}`),
     role: isError ? ("alert" as const) : ("status" as const),
     "aria-live": isError ? ("assertive" as const) : ("polite" as const),
     "aria-atomic": true as const,

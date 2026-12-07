@@ -32,6 +32,10 @@ export function useToast(): ToastContextValue {
   return ctx;
 }
 
+export function useOptionalToast(): ToastContextValue | null {
+  return useContext(ToastContext);
+}
+
 function defaultDurationMs(tone: ToastType, hasAction: boolean): number {
   if (tone === "warning") return 6000;
   if (hasAction) return 5500;

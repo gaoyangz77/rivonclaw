@@ -4,16 +4,23 @@ import { useTranslation } from "react-i18next";
 import { ConnectShopModal } from "../../components/ecommerce/ConnectShopModal.js";
 import {
   TkAlert,
+  TkAnimatedQueue,
+  TkAnimatedQueueItem,
   TkBadge,
   TkButton,
-  TkLoadingState,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
+  TkSignalTrace,
+  TkSkeleton,
 } from "../../components/design-system/index.js";
-import { useShopDiagnosticSnapshot } from "../../hooks/useShopDiagnosticSnapshot.js";
+import {
+  useShopDiagnosticSnapshot,
+  type DiagnosticSectionKey,
+} from "../../hooks/useShopDiagnosticSnapshot.js";
+import { OnboardingLivePreviewCard } from "../../components/onboarding/OnboardingLivePreviewCard.js";
 import { useShopOAuthFlow } from "../../hooks/useShopOAuthFlow.js";
 import { getHost, hostSupports } from "../../host/index.js";
 import {
@@ -38,7 +45,7 @@ export const OnboardingPage = observer(function OnboardingPage() {
   const platformApps = entityStore.platformApps ?? [];
 
   const oauthFlow = useShopOAuthFlow();
-  const { loading, error, snapshot, refresh, isDemo } = useShopDiagnosticSnapshot();
+  const { loading, error, snapshot, progress, refresh, isDemo } = useShopDiagnosticSnapshot();
 
   const [connectModalOpen, setConnectModalOpen] = useState(false);
   const [oauthError, setOauthError] = useState<string | null>(null);
@@ -228,88 +235,102 @@ export const OnboardingPage = observer(function OnboardingPage() {
               }
             />
             <TkPanelBody padding="sm">
-              {loading && !snapshot ? (
-                <TkLoadingState label={t("onboardingEntry.snapshotLoading")} />
-              ) : snapshot ? (
-                <div className="onboarding-snapshot-content">
+              <div className="onboarding-snapshot-content">
+                {(loading || snapshot) && (
+                  <TkSignalTrace
+                    compact
+                    state={loading ? "thinking" : "complete"}
+                    label={
+                      loading
+                        ? t("onboardingEntry.diagnosticRunning")
+                        : t("onboardingEntry.diagnosticComplete")
+                    }
+                    progress={
+                      progress ? `${progress.completedCount} / ${progress.totalCount}` : undefined
+                    }
+                  />
+                )}
+
+                {loading && !snapshot ? (
                   <div className="onboarding-snapshot-grid">
-                    <div className="onboarding-snapshot-stat">
-                      <span className="onboarding-snapshot-stat-label">
-                        {t("onboardingEntry.snapshotMetricProductsLabel")}
-                      </span>
-                      <strong className="onboarding-snapshot-stat-value">
-                        {snapshot.syncedProductCount}
-                      </strong>
-                      <span className="onboarding-snapshot-stat-detail">
-                        {t("onboardingEntry.syncedProducts", {
-                          count: snapshot.syncedProductCount,
-                        })}
-                      </span>
-                    </div>
-
-                    <div className="onboarding-snapshot-stat">
-                      <span className="onboarding-snapshot-stat-label">
-                        {t("onboardingEntry.snapshotMetricInquiriesLabel")}
-                      </span>
-                      <strong className="onboarding-snapshot-stat-value">
-                        {snapshot.unreadInquiryCount}
-                      </strong>
-                      <span className="onboarding-snapshot-stat-detail">
-                        {t("onboardingEntry.unreadInquiries", {
-                          count: snapshot.unreadInquiryCount,
-                        })}
-                      </span>
-                    </div>
-
-                    <div className="onboarding-snapshot-stat">
-                      <span className="onboarding-snapshot-stat-label">
-                        {t("onboardingEntry.snapshotMetricSamplesLabel")}
-                      </span>
-                      <strong className="onboarding-snapshot-stat-value">
-                        {snapshot.pendingSampleCount}
-                      </strong>
-                      <span className="onboarding-snapshot-stat-detail">
-                        {t("onboardingEntry.pendingSamples", {
-                          count: snapshot.pendingSampleCount,
-                        })}
-                      </span>
-                    </div>
-
-                    <div className="onboarding-snapshot-stat">
-                      <span className="onboarding-snapshot-stat-label">
-                        {t("onboardingEntry.snapshotMetricAfterSaleLabel")}
-                      </span>
-                      <strong className="onboarding-snapshot-stat-value">
-                        {snapshot.pendingAfterSaleCount}
-                      </strong>
-                      <span className="onboarding-snapshot-stat-detail">
-                        {t("onboardingEntry.urgentAfterSale", {
-                          count: snapshot.pendingAfterSaleCount,
-                          urgentCount: snapshot.urgentAfterSaleCount,
-                        })}
-                      </span>
-                    </div>
-
-                    <div className="onboarding-snapshot-stat">
-                      <span className="onboarding-snapshot-stat-label">
-                        {t("onboardingEntry.snapshotMetricBadReviewsLabel")}
-                      </span>
-                      <strong className="onboarding-snapshot-stat-value">
-                        {snapshot.badReviewTotalCount}
-                      </strong>
-                      <span className="onboarding-snapshot-stat-detail">
-                        {t("onboardingEntry.totalBadReviews", {
-                          count: snapshot.badReviewTotalCount,
-                        })}
-                      </span>
-                    </div>
+                    {Array.from({ length: 5 }, (_, idx) => (
+                      <TkSkeleton key={idx} variant="metric" />
+                    ))}
                   </div>
+                ) : snapshot ? (
+                  <>
+                    <TkAnimatedQueue className="onboarding-snapshot-grid" animateInitial>
+                      {(
+                        [
+                          {
+                            key: "products" as DiagnosticSectionKey,
+                            label: t("onboardingEntry.snapshotMetricProductsLabel"),
+                            value: snapshot.syncedProductCount,
+                            detail: t("onboardingEntry.syncedProducts", {
+                              count: snapshot.syncedProductCount,
+                            }),
+                          },
+                          {
+                            key: "inquiries" as DiagnosticSectionKey,
+                            label: t("onboardingEntry.snapshotMetricInquiriesLabel"),
+                            value: snapshot.unreadInquiryCount,
+                            detail: t("onboardingEntry.unreadInquiries", {
+                              count: snapshot.unreadInquiryCount,
+                            }),
+                          },
+                          {
+                            key: "samples" as DiagnosticSectionKey,
+                            label: t("onboardingEntry.snapshotMetricSamplesLabel"),
+                            value: snapshot.pendingSampleCount,
+                            detail: t("onboardingEntry.pendingSamples", {
+                              count: snapshot.pendingSampleCount,
+                            }),
+                          },
+                          {
+                            key: "afterSale" as DiagnosticSectionKey,
+                            label: t("onboardingEntry.snapshotMetricAfterSaleLabel"),
+                            value: snapshot.pendingAfterSaleCount,
+                            detail: t("onboardingEntry.urgentAfterSale", {
+                              count: snapshot.pendingAfterSaleCount,
+                              urgentCount: snapshot.urgentAfterSaleCount,
+                            }),
+                          },
+                          {
+                            key: "badReviews" as DiagnosticSectionKey,
+                            label: t("onboardingEntry.snapshotMetricBadReviewsLabel"),
+                            value: snapshot.badReviewTotalCount,
+                            detail: t("onboardingEntry.totalBadReviews", {
+                              count: snapshot.badReviewTotalCount,
+                            }),
+                          },
+                        ] as const
+                      ).map((metric, idx) => (
+                        <TkAnimatedQueueItem key={metric.key} index={idx}>
+                          {!loading || (progress?.sections[metric.key] ?? "ready") !== "pending" ? (
+                            <div className="onboarding-snapshot-stat">
+                              <span className="onboarding-snapshot-stat-label">{metric.label}</span>
+                              <strong className="onboarding-snapshot-stat-value">
+                                {metric.value}
+                              </strong>
+                              <span className="onboarding-snapshot-stat-detail">
+                                {metric.detail}
+                              </span>
+                            </div>
+                          ) : (
+                            <TkSkeleton variant="metric" />
+                          )}
+                        </TkAnimatedQueueItem>
+                      ))}
+                    </TkAnimatedQueue>
 
-                  {snapshot.partialErrors.length > 0 && (
-                    <TkAlert tone="info">{t("onboardingEntry.snapshotPartialWarning")}</TkAlert>
-                  )}
-                </div>
-              ) : null}
+                    {snapshot.partialErrors.length > 0 && (
+                      <TkAlert tone="info">{t("onboardingEntry.snapshotPartialWarning")}</TkAlert>
+                    )}
+
+                    <OnboardingLivePreviewCard snapshot={snapshot} isDemo={isDemo} />
+                  </>
+                ) : null}
+              </div>
             </TkPanelBody>
           </TkPanel>
 

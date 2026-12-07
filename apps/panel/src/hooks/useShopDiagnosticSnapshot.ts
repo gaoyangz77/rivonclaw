@@ -13,6 +13,22 @@ import { useEntityStore } from "../store/EntityStoreProvider.js";
 
 const URGENT_AFTER_SALE_WINDOW_MS = 12 * 60 * 60 * 1000;
 
+export type DiagnosticSectionKey =
+  | "products"
+  | "inquiries"
+  | "samples"
+  | "afterSale"
+  | "badReviews";
+
+export type DiagnosticSectionStatus = "pending" | "ready" | "error";
+
+export interface DiagnosticProgress {
+  sections: Record<DiagnosticSectionKey, DiagnosticSectionStatus>;
+  completedCount: number;
+  totalCount: number;
+  allSettled: boolean;
+}
+
 export interface ShopDiagnosticProductPreview {
   productId: string;
   title: string;
@@ -52,6 +68,59 @@ export interface ShopDiagnosticSnapshot {
 
 export interface UseShopDiagnosticSnapshotOptions {
   shopId?: string | null;
+}
+
+const SECTION_KEYS: readonly DiagnosticSectionKey[] = [
+  "products",
+  "inquiries",
+  "samples",
+  "afterSale",
+  "badReviews",
+];
+
+function createSectionMap(status: DiagnosticSectionStatus): Record<DiagnosticSectionKey, DiagnosticSectionStatus> {
+  return {
+    products: status,
+    inquiries: status,
+    samples: status,
+    afterSale: status,
+    badReviews: status,
+  };
+}
+
+function summarizeProgress(
+  sections: Record<DiagnosticSectionKey, DiagnosticSectionStatus>,
+): DiagnosticProgress {
+  const completedCount = SECTION_KEYS.filter((key) => sections[key] !== "pending").length;
+  return {
+    sections,
+    completedCount,
+    totalCount: SECTION_KEYS.length,
+    allSettled: completedCount === SECTION_KEYS.length,
+  };
+}
+
+function createEmptySnapshot(
+  shopId: string,
+  shopName: string,
+  region: string,
+): ShopDiagnosticSnapshot {
+  return {
+    shopId,
+    shopName,
+    region,
+    syncedProductCount: 0,
+    products: [],
+    unreadInquiryCount: 0,
+    escalatedInquiryCount: 0,
+    pendingSampleCount: 0,
+    expiringSoonSampleCount: 0,
+    sampleApplications: [],
+    pendingAfterSaleCount: 0,
+    urgentAfterSaleCount: 0,
+    badReviewTotalCount: 0,
+    partialErrors: [],
+  };
 }
 
 function buildDemoSnapshot(): ShopDiagnosticSnapshot {
@@ -120,10 +189,14 @@ export function useShopDiagnosticSnapshot(options: UseShopDiagnosticSnapshotOpti
 
   const isDemo = onboarding.demoModeActive && shops.length === 0;
   const demoSnapshot = useMemo(() => (isDemo ? buildDemoSnapshot() : null), [isDemo]);
+  const demoProgress = useMemo(() => summarizeProgress(createSectionMap("ready")), []);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [liveSnapshot, setLiveSnapshot] = useState<ShopDiagnosticSnapshot | null>(null);
+  const [sections, setSections] = useState<Record<DiagnosticSectionKey, DiagnosticSectionStatus>>(
+    () => createSectionMap("pending"),
+  );
 
   const requestSeqRef = useRef(0);
   const mountedRef = useRef(true);
@@ -139,6 +212,7 @@ export function useShopDiagnosticSnapshot(options: UseShopDiagnosticSnapshotOpti
     if (isDemo) {
       setLoading(false);
       setError(null);
+      setSections(createSectionMap("ready"));
       return demoSnapshot;
     }
 
@@ -146,172 +220,213 @@ export function useShopDiagnosticSnapshot(options: UseShopDiagnosticSnapshotOpti
       setLoading(false);
       setError(null);
       setLiveSnapshot(null);
+      setSections(createSectionMap("pending"));
       return null;
     }
 
     const requestSeq = ++requestSeqRef.current;
     setLoading(true);
     setError(null);
+    setSections(createSectionMap("pending"));
 
-    const results = await Promise.allSettled([
-      apolloClient.query<{ ecommerceSearchProducts: GQL.EcomProductSummary[] }>({
-        query: ECOMMERCE_SEARCH_PRODUCTS_QUERY,
-        variables: {
-          shopId: targetShopId,
-          status: GQL.EcomProductStatus.Activate,
-          limit: 100,
-        },
-        fetchPolicy: "network-only",
-      }),
-      apolloClient.query<{
-        ecommerceGetCustomerServiceInboxCounts: GQL.CustomerServiceConversationInboxCounts;
-      }>({
-        query: CS_CONVERSATION_INBOX_COUNTS_QUERY,
-        variables: { shopIds: [targetShopId] },
-        fetchPolicy: "network-only",
-      }),
-      apolloClient.query<{ affiliateWorkbenchSamplePage: GQL.AffiliateWorkbenchSamplePage }>({
-        query: AFFILIATE_WORKBENCH_SAMPLE_PAGE_QUERY,
-        variables: {
-          input: {
-            shopIds: [targetShopId],
-            statusFilter: GQL.AffiliateWorkbenchSampleStatusFilter.PendingReview,
-            limit: 10,
-          } satisfies GQL.AffiliateWorkbenchSamplePageInput,
-        },
-        fetchPolicy: "network-only",
-      }),
-      apolloClient.query<{ page: GQL.EcomAfterSaleRequestPage }>({
-        query: READ_AFTER_SALE_REQUESTS_QUERY,
-        variables: {
-          input: {
-            view: GQL.EcomAfterSaleRequestView.ToReview,
-            shopIds: [targetShopId],
-            limit: 20,
-          } satisfies GQL.EcomAfterSaleRequestsInput,
-        },
-        fetchPolicy: "network-only",
-      }),
-      apolloClient.query<{ page: GQL.EcomBadReviewPage }>({
-        query: READ_BAD_REVIEWS_QUERY,
-        variables: {
-          input: {
-            shopIds: [targetShopId],
-            limit: 20,
-            offset: 0,
-          } satisfies GQL.EcomBadReviewsInput,
-        },
-        fetchPolicy: "network-only",
-      }),
-    ]);
+    // Mutable accumulator for this request sequence; each query streams into UI state immediately
+    // as it settles instead of blocking all five metrics behind the slowest endpoint.
+    let current = createEmptySnapshot(targetShopId, targetShopName, targetShopRegion);
+    let anyFulfilled = false;
+    const errors: string[] = [];
 
-    if (!mountedRef.current || requestSeq !== requestSeqRef.current) {
-      return null;
-    }
+    const isStale = () => !mountedRef.current || requestSeq !== requestSeqRef.current;
 
-    const [productsRes, csCountsRes, samplePageRes, afterSaleRes, badReviewsRes] = results;
-    const partialErrors: string[] = [];
-
-    if (productsRes.status === "rejected") {
-      partialErrors.push(`products: ${errorMessage(productsRes.reason)}`);
-    }
-    if (csCountsRes.status === "rejected") {
-      partialErrors.push(`customerService: ${errorMessage(csCountsRes.reason)}`);
-    }
-    if (samplePageRes.status === "rejected") {
-      partialErrors.push(`samples: ${errorMessage(samplePageRes.reason)}`);
-    }
-    if (afterSaleRes.status === "rejected") {
-      partialErrors.push(`afterSale: ${errorMessage(afterSaleRes.reason)}`);
-    }
-    if (badReviewsRes.status === "rejected") {
-      partialErrors.push(`badReviews: ${errorMessage(badReviewsRes.reason)}`);
-    }
-
-    const allFailed = results.every((res) => res.status === "rejected");
-    if (allFailed) {
-      const msg = partialErrors.join("; ");
-      setError(msg);
-      setLoading(false);
-      return null;
-    }
-
-    const rawProducts =
-      productsRes.status === "fulfilled"
-        ? (productsRes.value.data?.ecommerceSearchProducts ?? [])
-        : [];
-    const csCounts =
-      csCountsRes.status === "fulfilled"
-        ? csCountsRes.value.data?.ecommerceGetCustomerServiceInboxCounts
-        : null;
-    const samplePage =
-      samplePageRes.status === "fulfilled"
-        ? samplePageRes.value.data?.affiliateWorkbenchSamplePage
-        : null;
-    const afterSalePage =
-      afterSaleRes.status === "fulfilled" ? afterSaleRes.value.data?.page : null;
-    const badReviewPage =
-      badReviewsRes.status === "fulfilled" ? badReviewsRes.value.data?.page : null;
-
-    const productItems = Array.isArray(rawProducts) ? rawProducts : [];
-    const sampleItems = Array.isArray(samplePage?.items) ? samplePage.items : [];
-    const afterSaleItems = Array.isArray(afterSalePage?.items) ? afterSalePage.items : [];
-    const badReviewItems = Array.isArray(badReviewPage?.items) ? badReviewPage.items : [];
-    const urgentAfterSaleCount = afterSaleItems.filter((item) =>
-      isWithinHours(item.sellerActionDeadline, URGENT_AFTER_SALE_WINDOW_MS),
-    ).length;
-
-    const nextSnapshot: ShopDiagnosticSnapshot = {
-      shopId: targetShopId,
-      shopName: targetShopName,
-      region: targetShopRegion,
-      syncedProductCount: productItems.length,
-      products: productItems.map((product) => ({
-        productId: product.productId,
-        title: product.title ?? product.productId,
-        coverImage: product.coverImage ?? null,
-        priceMin: product.priceMin ?? null,
-        priceMax: product.priceMax ?? null,
-      })),
-      unreadInquiryCount: csCounts?.pending ?? 0,
-      escalatedInquiryCount: csCounts?.escalated ?? 0,
-      pendingSampleCount: samplePage?.openCount ?? sampleItems.length,
-      expiringSoonSampleCount: samplePage?.expiringSoonCount ?? 0,
-      sampleApplications: sampleItems.map((row) => ({
-        id: row.id,
-        creatorName: row.creatorName ?? row.creatorUsername ?? row.creatorRelationshipId,
-        creatorUsername: row.creatorUsername ?? "",
-        creatorAvatarUrl: row.creatorAvatarUrl ?? null,
-        productTitle:
-          row.productTitle ??
-          row.sampleApplication?.skuName ??
-          row.sampleApplication?.productId ??
-          "",
-        followerCount: null,
-        avgVideoViews: row.creatorAverageVideoViews ?? null,
-        gmv30dUsd: row.creatorGmv?.amount ?? null,
-        fulfillmentRatePercent:
-          row.creatorPostRate != null ? Math.round(row.creatorPostRate * 100) : null,
-      })),
-      pendingAfterSaleCount: afterSalePage?.totalCount ?? afterSaleItems.length,
-      urgentAfterSaleCount,
-      badReviewTotalCount: badReviewPage?.totalCount ?? badReviewItems.length,
-      partialErrors,
+    const commitPartial = (
+      key: DiagnosticSectionKey,
+      status: DiagnosticSectionStatus,
+      patch?: Partial<ShopDiagnosticSnapshot>,
+    ) => {
+      if (isStale()) return;
+      if (status === "ready") anyFulfilled = true;
+      if (patch) {
+        current = { ...current, ...patch, partialErrors: [...errors] };
+      } else {
+        current = { ...current, partialErrors: [...errors] };
+      }
+      setSections((prev) => ({ ...prev, [key]: status }));
+      if (anyFulfilled) {
+        setLiveSnapshot(current);
+      }
     };
 
-    setLiveSnapshot(nextSnapshot);
+    const tasks: Promise<void>[] = [
+      apolloClient
+        .query<{ ecommerceSearchProducts: GQL.EcomProductSummary[] }>({
+          query: ECOMMERCE_SEARCH_PRODUCTS_QUERY,
+          variables: {
+            shopId: targetShopId,
+            status: GQL.EcomProductStatus.Activate,
+            limit: 100,
+          },
+          fetchPolicy: "network-only",
+        })
+        .then((res) => {
+          const rawProducts = res.data?.ecommerceSearchProducts ?? [];
+          const productItems = Array.isArray(rawProducts) ? rawProducts : [];
+          commitPartial("products", "ready", {
+            syncedProductCount: productItems.length,
+            products: productItems.map((product) => ({
+              productId: product.productId,
+              title: product.title ?? product.productId,
+              coverImage: product.coverImage ?? null,
+              priceMin: product.priceMin ?? null,
+              priceMax: product.priceMax ?? null,
+            })),
+          });
+        })
+        .catch((reason: unknown) => {
+          errors.push(`products: ${errorMessage(reason)}`);
+          commitPartial("products", "error");
+        }),
+
+      apolloClient
+        .query<{
+          ecommerceGetCustomerServiceInboxCounts: GQL.CustomerServiceConversationInboxCounts;
+        }>({
+          query: CS_CONVERSATION_INBOX_COUNTS_QUERY,
+          variables: { shopIds: [targetShopId] },
+          fetchPolicy: "network-only",
+        })
+        .then((res) => {
+          const csCounts = res.data?.ecommerceGetCustomerServiceInboxCounts ?? null;
+          commitPartial("inquiries", "ready", {
+            unreadInquiryCount: csCounts?.pending ?? 0,
+            escalatedInquiryCount: csCounts?.escalated ?? 0,
+          });
+        })
+        .catch((reason: unknown) => {
+          errors.push(`customerService: ${errorMessage(reason)}`);
+          commitPartial("inquiries", "error");
+        }),
+
+      apolloClient
+        .query<{ affiliateWorkbenchSamplePage: GQL.AffiliateWorkbenchSamplePage }>({
+          query: AFFILIATE_WORKBENCH_SAMPLE_PAGE_QUERY,
+          variables: {
+            input: {
+              shopIds: [targetShopId],
+              statusFilter: GQL.AffiliateWorkbenchSampleStatusFilter.PendingReview,
+              limit: 10,
+            } satisfies GQL.AffiliateWorkbenchSamplePageInput,
+          },
+          fetchPolicy: "network-only",
+        })
+        .then((res) => {
+          const samplePage = res.data?.affiliateWorkbenchSamplePage ?? null;
+          const sampleItems = Array.isArray(samplePage?.items) ? samplePage.items : [];
+          commitPartial("samples", "ready", {
+            pendingSampleCount: samplePage?.openCount ?? sampleItems.length,
+            expiringSoonSampleCount: samplePage?.expiringSoonCount ?? 0,
+            sampleApplications: sampleItems.map((row) => ({
+              id: row.id,
+              creatorName: row.creatorName ?? row.creatorUsername ?? row.creatorRelationshipId,
+              creatorUsername: row.creatorUsername ?? "",
+              creatorAvatarUrl: row.creatorAvatarUrl ?? null,
+              productTitle:
+                row.productTitle ??
+                row.sampleApplication?.skuName ??
+                row.sampleApplication?.productId ??
+                "",
+              followerCount: null,
+              avgVideoViews: row.creatorAverageVideoViews ?? null,
+              gmv30dUsd: row.creatorGmv?.amount ?? null,
+              fulfillmentRatePercent:
+                row.creatorPostRate != null ? Math.round(row.creatorPostRate * 100) : null,
+            })),
+          });
+        })
+        .catch((reason: unknown) => {
+          errors.push(`samples: ${errorMessage(reason)}`);
+          commitPartial("samples", "error");
+        }),
+
+      apolloClient
+        .query<{ page: GQL.EcomAfterSaleRequestPage }>({
+          query: READ_AFTER_SALE_REQUESTS_QUERY,
+          variables: {
+            input: {
+              view: GQL.EcomAfterSaleRequestView.ToReview,
+              shopIds: [targetShopId],
+              limit: 20,
+            } satisfies GQL.EcomAfterSaleRequestsInput,
+          },
+          fetchPolicy: "network-only",
+        })
+        .then((res) => {
+          const afterSalePage = res.data?.page ?? null;
+          const afterSaleItems = Array.isArray(afterSalePage?.items) ? afterSalePage.items : [];
+          const urgentAfterSaleCount = afterSaleItems.filter((item) =>
+            isWithinHours(item.sellerActionDeadline, URGENT_AFTER_SALE_WINDOW_MS),
+          ).length;
+          commitPartial("afterSale", "ready", {
+            pendingAfterSaleCount: afterSalePage?.totalCount ?? afterSaleItems.length,
+            urgentAfterSaleCount,
+          });
+        })
+        .catch((reason: unknown) => {
+          errors.push(`afterSale: ${errorMessage(reason)}`);
+          commitPartial("afterSale", "error");
+        }),
+
+      apolloClient
+        .query<{ page: GQL.EcomBadReviewPage }>({
+          query: READ_BAD_REVIEWS_QUERY,
+          variables: {
+            input: {
+              shopIds: [targetShopId],
+              limit: 20,
+              offset: 0,
+            } satisfies GQL.EcomBadReviewsInput,
+          },
+          fetchPolicy: "network-only",
+        })
+        .then((res) => {
+          const badReviewPage = res.data?.page ?? null;
+          const badReviewItems = Array.isArray(badReviewPage?.items) ? badReviewPage.items : [];
+          commitPartial("badReviews", "ready", {
+            badReviewTotalCount: badReviewPage?.totalCount ?? badReviewItems.length,
+          });
+        })
+        .catch((reason: unknown) => {
+          errors.push(`badReviews: ${errorMessage(reason)}`);
+          commitPartial("badReviews", "error");
+        }),
+    ];
+
+    await Promise.all(tasks);
+    if (isStale()) return null;
+
     setLoading(false);
-    return nextSnapshot;
+    if (!anyFulfilled) {
+      setError(errors.join("; "));
+      return null;
+    }
+
+    current = { ...current, partialErrors: [...errors] };
+    setLiveSnapshot(current);
+    return current;
   }, [apolloClient, demoSnapshot, isDemo, targetShopId, targetShopName, targetShopRegion]);
 
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
+  const progress = useMemo(
+    () => (isDemo ? demoProgress : summarizeProgress(sections)),
+    [demoProgress, isDemo, sections],
+  );
+
   return {
     loading: isDemo ? false : loading,
     error: isDemo ? null : error,
     snapshot: isDemo ? demoSnapshot : liveSnapshot,
+    progress,
     refresh,
     isDemo,
   };

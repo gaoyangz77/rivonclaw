@@ -90,6 +90,7 @@ vi.mock("@apollo/client/react", () => ({
 
 vi.mock("../../components/Toast.js", () => ({
   useToast: () => ({ showToast: mocks.showToast }),
+  useOptionalToast: () => ({ showToast: mocks.showToast }),
 }));
 
 vi.mock("../../components/banners/AccountSwitchBanner.js", () => ({
@@ -294,6 +295,63 @@ describe("FirstRunActivationModal", () => {
     );
     expect(getOnboardingStateSnapshot().pendingWizard).toBe("cs");
     expect(onNavigate).toHaveBeenCalledWith("/commerce/customer-service/conversations");
+  });
+
+  it("warns and blocks authorization when US Cross-Border (POP) is picked, offering a demo escape", () => {
+    mocks.store.currentUser = { userId: "seller-1", isOwner: true };
+    mocks.store.platformApps = SAMPLE_PLATFORM_APPS;
+
+    render(
+      <FirstRunActivationModal
+        isOpen
+        onRequestClose={vi.fn()}
+        onNavigate={vi.fn()}
+      />,
+    );
+
+    const authBtn = screen.getByRole("button", {
+      name: i18n.t("onboardingEntry.firstRunGenerateAuthLink"),
+    }) as HTMLButtonElement;
+    expect(authBtn.disabled).toBe(false);
+
+    fireEvent.click(
+      screen.getByRole("radio", { name: new RegExp(i18n.t("onboardingEntry.usCrossBorderCardDesc")) }),
+    );
+
+    expect(screen.getByText(i18n.t("onboardingEntry.usCrossBorderUnsupportedTitle"))).toBeTruthy();
+    expect(authBtn.disabled).toBe(true);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("onboardingEntry.usCrossBorderTryDemo") }),
+    );
+    expect(getOnboardingStateSnapshot().demoModeActive).toBe(true);
+    expect(screen.getByTestId("onboarding-live-preview")).toBeTruthy();
+  });
+
+  it("shows zero-risk live-shop AI preview card with sample vetting default and inquiry simulation", () => {
+    mocks.store.currentUser = { userId: "seller-1", isOwner: true };
+    setDemoModeActive(true);
+
+    render(
+      <FirstRunActivationModal
+        isOpen
+        onRequestClose={vi.fn()}
+        onNavigate={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(i18n.t("onboardingEntry.previewReadOnlyBadge"))).toBeTruthy();
+    expect(screen.getByText(i18n.t("onboardingEntry.previewSampleVerdictApprove"))).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("tab", { name: new RegExp(i18n.t("onboardingEntry.previewTabInquiry")) }),
+    );
+    expect(screen.getByText(i18n.t("onboardingEntry.previewDraftReady"))).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("onboardingEntry.previewSimulateAnother") }),
+    );
+    expect(screen.getByText(i18n.t("onboardingEntry.previewDraftReady"))).toBeTruthy();
   });
 });
 
