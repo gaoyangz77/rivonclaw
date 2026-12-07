@@ -21,6 +21,11 @@
   background: var(--tk-v1-bg-subtle);
 }
 
+.first-run-modal-body {
+  padding: var(--tk-v1-space-4) var(--tk-v1-space-6) var(--tk-v1-space-5);
+  overflow-y: auto;
+}
+
 .first-run-step {
   display: grid;
   gap: var(--tk-v1-space-4);
@@ -28,6 +33,12 @@
 
 .first-run-connect-form {
   display: grid;
+  gap: var(--tk-v1-space-3);
+}
+
+.first-run-select-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--tk-v1-space-3);
 }
 
@@ -152,6 +163,7 @@
 }
 
 @media (max-width: 640px) {
+  .first-run-select-grid,
   .first-run-setup-grid {
     grid-template-columns: 1fr;
   }

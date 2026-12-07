@@ -66,7 +66,6 @@ import { USED_KEY_GAP_TRANSLATIONS } from "../used-key-gap-translations.js";
 import { ACCOUNT_MEMBERS_TRANSLATIONS } from "../account-members-translations.js";
 import { SHOP_LEVEL_RULES_TRANSLATIONS } from "../shop-level-rules-translations.js";
 import { COMMAND_PALETTE_TRANSLATIONS } from "../command-palette-translations.js";
-import { UX_WORKSPACE_TRANSLATIONS } from "../ux-workspace-translations.js";
 
 export function applyPreTimelineOverlays(
   code: SupportedLanguageCode,
@@ -180,6 +179,5 @@ export function applyResourceOverlays(
     ACCOUNT_MEMBERS_TRANSLATIONS[code],
     SHOP_LEVEL_RULES_TRANSLATIONS[code],
     COMMAND_PALETTE_TRANSLATIONS[code],
-    UX_WORKSPACE_TRANSLATIONS[code],
   );
 }

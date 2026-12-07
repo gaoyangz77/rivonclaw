@@ -1,6 +1,6 @@
 import { LoadedListBackToTop } from "../../../components/navigation/LoadedListBackToTop.js";
 import { AffiliateSampleShipmentWarning } from "./AffiliateSampleShipment.js";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   AffiliateWorkbenchCreatorMetricCells,
   AffiliateWorkbenchCreatorMetricHeaders,
@@ -32,12 +32,9 @@ import {
   TkInteractiveTableRow,
   TkPrivate,
   TkSegmented,
-  TkSkeleton,
   TkTableFrame,
   TkText,
 } from "../../../components/design-system/index.js";
-import { useKeyboardShortcuts } from "../../../hooks/useKeyboardShortcuts.js";
-import { AffiliateSampleFocusTriage } from "./AffiliateSampleFocusTriage.js";
 import { filterBarLabels } from "../../../lib/pattern-labels.js";
 import { useToast } from "../../../components/Toast.js";
 import { formatAffiliateActor } from "../../../lib/affiliate-actor.js";
@@ -307,12 +304,6 @@ function AffiliateWorkbenchSampleList({
     sourceBusinessDeveloperId,
   ]);
   const [reopeningRowId, setReopeningRowId] = useState<string | null>(null);
-  const [sampleViewMode, setSampleViewMode] = useState<"table" | "focus">("table");
-  const [activeRowState, setActiveRowState] = useState<{
-    filterKey: string;
-    index: number;
-  }>({ filterKey, index: -1 });
-  const tableRowRefs = useRef<Array<HTMLTableRowElement | null>>([]);
   const sampleFilterInput: GQL.AffiliateWorkbenchSamplePageInput = {
     ...shopFilter,
     ...affiliateWorkbenchBdInput(selectedBusinessDeveloperId),
@@ -446,48 +437,6 @@ function AffiliateWorkbenchSampleList({
           rowCount: items.length,
           completedRowCount: pagination.loaded ? items.length : null,
         });
-  const canToggleFocusMode = pendingReviewView && items.length > 0;
-  const focusModeActive = canToggleFocusMode && sampleViewMode === "focus";
-  const effectiveActiveRowIndex =
-    activeRowState.filterKey === filterKey &&
-    activeRowState.index >= 0 &&
-    activeRowState.index < items.length
-      ? activeRowState.index
-      : -1;
-
-  useKeyboardShortcuts(
-    [
-      {
-        key: "j",
-        handler: () => {
-          const nextIndex =
-            effectiveActiveRowIndex < 0
-              ? 0
-              : Math.min(effectiveActiveRowIndex + 1, items.length - 1);
-          setActiveRowState({ filterKey, index: nextIndex });
-          tableRowRefs.current[nextIndex]?.scrollIntoView?.({ block: "nearest" });
-        },
-      },
-      {
-        key: "k",
-        handler: () => {
-          const nextIndex = effectiveActiveRowIndex <= 0 ? 0 : effectiveActiveRowIndex - 1;
-          setActiveRowState({ filterKey, index: nextIndex });
-          tableRowRefs.current[nextIndex]?.scrollIntoView?.({ block: "nearest" });
-        },
-      },
-      {
-        key: "Enter",
-        enabled: effectiveActiveRowIndex >= 0,
-        ignoreInteractive: true,
-        handler: () => {
-          const target = items[effectiveActiveRowIndex];
-          if (target) openRow(target);
-        },
-      },
-    ],
-    { enabled: !focusModeActive && viewState === "ready" && items.length > 0 },
-  );
   const labels = filterBarLabels(t);
   const sampleStatusOptions = [
     {
@@ -693,69 +642,15 @@ function AffiliateWorkbenchSampleList({
         refresh={{ label: labels.refresh, onClick: () => void refetch(), loading }}
         submit={{ label: labels.search, onClick: search.apply }}
       />
-      {summary || canToggleFocusMode ? (
+      {summary ? (
         <TkPanelBody padding="sm">
-          <TkCluster justify="between" align="center">
-            <TkCluster>{summary}</TkCluster>
-            {canToggleFocusMode ? (
-              <TkCluster gap="sm" align="center">
-                {!focusModeActive ? (
-                  <TkText tone="muted" size="supporting">
-                    {t("uxWorkspace.tableKeyboardHint")}
-                  </TkText>
-                ) : null}
-                <TkSegmented
-                  size="sm"
-                  label={t("uxWorkspace.sampleViewModeLabel")}
-                  value={sampleViewMode}
-                  items={[
-                    { id: "table", label: t("uxWorkspace.sampleViewTable") },
-                    { id: "focus", label: t("uxWorkspace.sampleViewFocus") },
-                  ]}
-                  onChange={(next) => setSampleViewMode(next as "table" | "focus")}
-                />
-              </TkCluster>
-            ) : null}
-          </TkCluster>
+          <TkCluster>{summary}</TkCluster>
         </TkPanelBody>
       ) : null}
       {viewState === "loading" ? (
-        <TkTableFrame variant="embedded" busy>
-          <table>
-            <thead>
-              <tr>
-                <th className="tk-v1-table-cell-shrink">
-                  {t("ecommerce.affiliateWorkspace.workbench.colAppliedAt")}
-                </th>
-                <th>{t("ecommerce.affiliateWorkspace.workbench.colCreator")}</th>
-                <th>{t("ecommerce.affiliateWorkspace.workbench.colTags")}</th>
-                <th>{t("ecommerce.affiliateWorkspace.workbench.colShop")}</th>
-                <th>{t("ecommerce.affiliateWorkspace.workbench.colProduct")}</th>
-                <th>{t("ecommerce.affiliateWorkspace.workbench.colSource")}</th>
-                <AffiliateWorkbenchCreatorMetricHeaders />
-                {ignoredView ? (
-                  <>
-                    <th>{t("ecommerce.affiliateWorkspace.workbench.colHandler")}</th>
-                    <th>{t("ecommerce.affiliateWorkspace.workbench.colPlatformExpiry")}</th>
-                  </>
-                ) : (
-                  <>
-                    <th>{t("ecommerce.affiliateWorkspace.workbench.colExpiry")}</th>
-                    <th>{t("ecommerce.affiliateWorkspace.workbench.colStatus")}</th>
-                  </>
-                )}
-                <th className="tk-v1-table-cell-end">
-                  <span className="sr-only">
-                    {t("common.actions", { defaultValue: "Actions" })}
-                  </span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <TkSkeleton variant="table-row" rows={6} columns={13} />
-            </tbody>
-          </table>
-        </TkTableFrame>
+        <TkPanelBody>
+          <LoadingSpinner variant="page" />
+        </TkPanelBody>
       ) : viewState === "error" ? (
         <WorkbenchError
           message={
@@ -784,16 +679,6 @@ function AffiliateWorkbenchSampleList({
             )}
           />
         </TkPanelBody>
-      ) : focusModeActive ? (
-        <AffiliateSampleFocusTriage
-          items={items}
-          productSummaries={productSummaries}
-          canOperate={canOperate}
-          nowMs={nowMs}
-          onOpenDetail={openRow}
-          onExitFocus={() => setSampleViewMode("table")}
-          onReviewed={() => refetch()}
-        />
       ) : (
         <TkTableFrame variant="embedded">
           <table>
@@ -831,18 +716,10 @@ function AffiliateWorkbenchSampleList({
               </tr>
             </thead>
             <tbody>
-              {items.map((row, index) => (
+              {items.map((row) => (
                 <TkInteractiveTableRow
                   key={row.id}
-                  ref={(node) => {
-                    tableRowRefs.current[index] = node;
-                  }}
-                  className={
-                    index === effectiveActiveRowIndex
-                      ? "affiliate-workbench-entity-table-row tk-v1-row-keyboard-focus"
-                      : "affiliate-workbench-entity-table-row"
-                  }
-                  data-keyboard-focused={index === effectiveActiveRowIndex ? "true" : undefined}
+                  className="affiliate-workbench-entity-table-row"
                   onActivate={() => openRow(row)}
                 >
                   <td className="tk-v1-table-cell-shrink">

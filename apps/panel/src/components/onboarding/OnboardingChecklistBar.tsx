@@ -1,8 +1,6 @@
-import { useEffect, useRef } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkButton, TkSignalTrace } from "../design-system/index.js";
-import { useOptionalToast } from "../Toast.js";
+import { TkBadge, TkButton } from "../design-system/index.js";
 import { hostSupports } from "../../host/index.js";
 import {
   openOnboardingAssistant,
@@ -11,7 +9,6 @@ import {
   setChecklistDismissed,
   setDemoModeActive,
   setFirstRunModalDismissed,
-  useOnboardingAssistantUi,
   useOnboardingState,
   type OnboardingMilestoneKey,
   type OnboardingWizardTarget,
@@ -67,54 +64,9 @@ export const OnboardingChecklistBar = observer(function OnboardingChecklistBar({
   const { t } = useTranslation();
   const entityStore = useEntityStore();
   const onboarding = useOnboardingState();
-  const assistantUi = useOnboardingAssistantUi();
-  const toast = useOptionalToast();
   const user = entityStore.currentUser;
   const isOwner = user?.isOwner ?? true;
   const shopsCount = entityStore.shops?.length ?? 0;
-
-  const chatSupported = hostSupports("localGateway") || hostSupports("backendChat");
-  const steps = chatSupported ? [...BASE_STEPS, CHAT_STEP] : BASE_STEPS;
-  const total = steps.length;
-  const completed = steps.filter((step) => onboarding.milestones[step.key]).length;
-  const allComplete = completed === total;
-  const isDemo = onboarding.demoModeActive && shopsCount === 0;
-
-  const prevMilestonesRef = useRef(onboarding.milestones);
-  useEffect(() => {
-    const prev = prevMilestonesRef.current;
-    const next = onboarding.milestones;
-    prevMilestonesRef.current = next;
-    if (!toast) return;
-
-    const newlyDone = steps.find((step) => !prev[step.key] && next[step.key]);
-    if (!newlyDone) return;
-
-    const nextPending = steps.find((step) => !next[step.key]);
-    if (nextPending) {
-      toast.showToast(t(newlyDone.labelKey), {
-        type: "ai",
-        description: t("onboardingEntry.progressLabel", { completed, total }),
-        action: {
-          label: t(nextPending.labelKey),
-          onClick: () => {
-            if (nextPending.wizard) {
-              requestOnboardingWizard(nextPending.wizard);
-            } else {
-              requestOnboardingWizard(null);
-            }
-            if (onNavigate) {
-              onNavigate(nextPending.targetPath);
-            } else {
-              openPanelRoute(nextPending.targetPath);
-            }
-          },
-        },
-      });
-    } else if (allComplete) {
-      toast.showToast(t("onboardingEntry.graduationTraceTitle"), { type: "success" });
-    }
-  }, [allComplete, completed, onNavigate, onboarding.milestones, steps, t, toast, total]);
 
   const firstRunModalOpen =
     Boolean(user) &&
@@ -126,12 +78,18 @@ export const OnboardingChecklistBar = observer(function OnboardingChecklistBar({
   if (
     currentPath === "/onboarding" ||
     firstRunModalOpen ||
-    assistantUi.open ||
     (shopsCount === 0 && !onboarding.demoModeActive) ||
     onboarding.checklistDismissed
   ) {
     return null;
   }
+
+  const chatSupported = hostSupports("localGateway") || hostSupports("backendChat");
+  const steps = chatSupported ? [...BASE_STEPS, CHAT_STEP] : BASE_STEPS;
+  const total = steps.length;
+  const completed = steps.filter((step) => onboarding.milestones[step.key]).length;
+  const allComplete = completed === total;
+  const isDemo = onboarding.demoModeActive && shopsCount === 0;
 
   function handleStepClick(step: ChecklistStepConfig) {
     if (step.wizard) {
@@ -158,14 +116,6 @@ export const OnboardingChecklistBar = observer(function OnboardingChecklistBar({
         <TkBadge tone={allComplete ? "success" : "accent"}>
           {t("onboardingEntry.progressLabel", { completed, total })}
         </TkBadge>
-        {allComplete && (
-          <TkSignalTrace
-            compact
-            state="complete"
-            autoCalmMs={600}
-            label={t("onboardingEntry.graduationTraceTitle")}
-          />
-        )}
         {isDemo && (
           <>
             <TkBadge tone="warning">{t("onboardingEntry.demoStripBadge")}</TkBadge>

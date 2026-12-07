@@ -1,10 +1,11 @@
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkButton, TkSignalTrace } from "../design-system/index.js";
+import { TkBadge, TkButton } from "../design-system/index.js";
 import { CloseIcon } from "../icons.js";
 import { hostSupports } from "../../host/index.js";
 import {
   closeOnboardingAssistant,
+  openOnboardingAssistant,
   requestOnboardingWizard,
   setAssistantDismissed,
   setDemoModeActive,
@@ -168,12 +169,6 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
             className="onboarding-assistant-graduation"
             data-testid="onboarding-graduation-banner"
           >
-            <TkSignalTrace
-              compact
-              state="complete"
-              autoCalmMs={600}
-              label={t("onboardingEntry.graduationTraceTitle")}
-            />
             <strong>{t("onboardingAssistant.graduationTitle")}</strong>
             <p>{t("onboardingAssistant.graduationDesc")}</p>
             <div>

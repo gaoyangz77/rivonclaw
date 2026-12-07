@@ -83,9 +83,6 @@
 
 .onboarding-snapshot-stat {
   display: grid;
-  align-content: start;
-  height: 100%;
-  box-sizing: border-box;
   gap: 2px;
   padding: var(--tk-v1-space-3);
   border-radius: var(--tk-v1-radius-3);

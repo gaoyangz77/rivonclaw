@@ -11,8 +11,6 @@ import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { CustomerServiceReplyComposer } from "./components/CustomerServiceReplyComposer.js";
-import { CustomerServiceQuickDraftBar } from "./components/CustomerServiceQuickDraftBar.js";
-import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts.js";
 import { useToast } from "../../components/Toast.js";
 import {
   CheckIcon,
@@ -74,13 +72,11 @@ import {
   TkCheckbox,
   TkChoiceSelect,
   TkCluster,
-  TkCollapsible,
   TkEmptyState,
   TkField,
   TkFormStack,
   TkIconButton,
   TkInfoTip,
-  TkKbd,
   TkKeyValueList,
   TkLoadingState,
   TkModal as Modal,
@@ -91,12 +87,9 @@ import {
   TkPageHeader,
   TkPagination,
   TkPanel,
-  TkPanelBody,
   TkPanelFooter,
   TkPrivate,
   TkSection,
-  TkSignalTrace,
-  TkSkeleton,
   TkTabs,
   TkText,
   TkTextArea,
@@ -395,70 +388,6 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
   const selectedConversationKey = selectedConversation
     ? `${selectedConversation.shopId}:${selectedConversation.conversationId}`
     : "";
-
-  const latestBuyerMessageText = (() => {
-    for (let i = conversationMessages.length - 1; i >= 0; i -= 1) {
-      const msg = conversationMessages[i];
-      if (!msg || msg.isSystemMessage || msg.isSummaryMessage) continue;
-      if (msg.sender?.role === "BUYER" && msg.text?.trim() && !parseRichMessage(msg)) {
-        return msg.text.trim();
-      }
-    }
-    return selectedConversation?.latestMessagePreview?.trim() || null;
-  })();
-
-  useKeyboardShortcuts(
-    [
-      {
-        key: "j",
-        handler: () => {
-          if (conversationItems.length === 0) return;
-          const currentIndex = selectedConversation
-            ? conversationItems.findIndex(
-                (item) =>
-                  item.shopId === selectedConversation.shopId &&
-                  item.conversationId === selectedConversation.conversationId,
-              )
-            : -1;
-          const nextIndex =
-            currentIndex < 0 ? 0 : Math.min(currentIndex + 1, conversationItems.length - 1);
-          const target = conversationItems[nextIndex];
-          if (target) {
-            workspace.selectConversation(target.shopId, target.conversationId);
-            window.requestAnimationFrame(() => {
-              conversationListRef.current
-                ?.querySelector(".cs-conversation-row.active")
-                ?.scrollIntoView?.({ block: "nearest" });
-            });
-          }
-        },
-      },
-      {
-        key: "k",
-        handler: () => {
-          if (conversationItems.length === 0) return;
-          const currentIndex = selectedConversation
-            ? conversationItems.findIndex(
-                (item) =>
-                  item.shopId === selectedConversation.shopId &&
-                  item.conversationId === selectedConversation.conversationId,
-              )
-            : -1;
-          const prevIndex = currentIndex <= 0 ? 0 : currentIndex - 1;
-          const target = conversationItems[prevIndex];
-          if (target) {
-            workspace.selectConversation(target.shopId, target.conversationId);
-            window.requestAnimationFrame(() => {
-              conversationListRef.current
-                ?.querySelector(".cs-conversation-row.active")
-                ?.scrollIntoView?.({ block: "nearest" });
-            });
-          }
-        },
-      },
-    ],
-    { enabled: conversationItems.length > 0 && !selectedEscalation },
-  );
   const translationActive = workspace.messageTranslationActive;
   const translatableMessages = workspace.translatableConversationMessages;
   const translatableMessageCount = translatableMessages.length;
@@ -920,7 +849,6 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
       </TkButton>
       <div className="cs-conversation-filter-buttons">
         <TkButton
-          aria-controls="cs-conversation-advanced-filters"
           aria-expanded={conversationAdvancedFiltersOpen}
           className={`cs-advanced-filter-toggle${conversationAdvancedFiltersOpen ? " active" : ""}`}
           leadingIcon={<ChevronRightIcon aria-hidden="true" />}
@@ -991,10 +919,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
       ) : null}
 
       <TkPanel as="section" padding="none" clip className="cs-workspace-panel">
-        <TkCollapsible
-          id="cs-conversation-advanced-filters"
-          open={conversationAdvancedFiltersOpen}
-        >
+        {conversationAdvancedFiltersOpen ? (
           <div className="cs-conversation-filter-secondary">
             <TkChoiceSelect
               label={t("ecommerce.customerServiceWorkspace.filterAiState")}
@@ -1036,7 +961,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
               ]}
             />
           </div>
-        </TkCollapsible>
+        ) : null}
 
         <div className="cs-conversation-categories">
           <TkTabs
@@ -1047,16 +972,6 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
             value={workspace.conversationCategory}
             onChange={(value) => workspace.setConversationCategory(value as ConversationCategory)}
           />
-          {conversationItems.length > 0 ? (
-            <TkText
-              as="span"
-              tone="muted"
-              size="supporting"
-              style={{ marginLeft: "auto", alignSelf: "center" }}
-            >
-              {t("uxWorkspace.csKeyboardHint")}
-            </TkText>
-          ) : null}
           {/* A list error (e.g. an invalid search) also fails the counts; show only the list's. */}
           {workspace.conversationCountsError && !workspace.conversationsError ? (
             <TkAlert tone="danger">
@@ -1548,19 +1463,21 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                     </TkAlert>
                   )}
                   {workspace.conversationSummaryGenerating && (
-                    <div className="cs-message-working-overlay">
-                      <TkSignalTrace
-                        state="acting"
-                        label={t("ecommerce.customerServiceWorkspace.summaryGenerating")}
-                        detail={t("ecommerce.customerServiceWorkspace.summaryGeneratingHint")}
-                      />
+                    <div className="cs-message-working-overlay" role="status" aria-live="polite">
+                      <div className="cs-message-working-card">
+                        <span className="cs-message-working-spinner" aria-hidden="true" />
+                        <div>
+                          <strong>
+                            {t("ecommerce.customerServiceWorkspace.summaryGenerating")}
+                          </strong>
+                          <p>{t("ecommerce.customerServiceWorkspace.summaryGeneratingHint")}</p>
+                        </div>
+                      </div>
                     </div>
                   )}
                   {workspace.conversationMessagesLoading &&
                   workspace.conversationMessages.length === 0 ? (
-                    <TkPanelBody>
-                      <TkSkeleton variant="thread" rows={4} label={t("common.loading")} />
-                    </TkPanelBody>
+                    <TkLoadingState label={t("common.loading")} />
                   ) : workspace.conversationMessages.length === 0 &&
                     !workspace.conversationSummary ? (
                     <TkEmptyState title={t("ecommerce.customerServiceWorkspace.noMessages")} />
@@ -1624,19 +1541,6 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                       ))}
                     </div>
                   )}
-                  <div style={{ flex: "0 0 auto", padding: "6px 16px 0" }}>
-                    <CustomerServiceQuickDraftBar
-                      conversationKey={selectedConversationKey}
-                      buyerName={buyerLabel(selectedConversation)}
-                      latestBuyerMessage={latestBuyerMessageText}
-                      orderId={selectedConversation.orderId ?? conversationOrderIds[0] ?? null}
-                      hasOpenEscalation={selectedConversation.openEscalationCount > 0}
-                      onApplyToEscalation={(draftText) =>
-                        workspace.setEscalationGuidance(draftText)
-                      }
-                      onCopyDraft={copyTextToClipboard}
-                    />
-                  </div>
                   <CustomerServiceReplyComposer
                     key={selectedConversationKey}
                     shopId={selectedConversation.shopId}
@@ -1769,18 +1673,6 @@ const EscalationDetailModal = observer(function EscalationDetailModal({
 
   const shop = shopLabel(selected.shopId);
 
-  useKeyboardShortcuts([
-    {
-      key: "mod+Enter",
-      allowInEditable: true,
-      allowInModal: true,
-      enabled: !workspace.respondingEscalation && Boolean(workspace.escalationGuidance.trim()),
-      handler: () => {
-        void respondToEscalation();
-      },
-    },
-  ]);
-
   return (
     <>
       {/* Record detail (README 6.19): the id once, in the header, with the status and the copy chips. */}
@@ -1904,14 +1796,9 @@ const EscalationDetailModal = observer(function EscalationDetailModal({
             onClick={() => void respondToEscalation()}
             disabled={workspace.respondingEscalation || !workspace.escalationGuidance.trim()}
           >
-            {workspace.respondingEscalation ? (
-              t("common.loading")
-            ) : (
-              <>
-                {t("ecommerce.customerServiceWorkspace.sendResponse")}{" "}
-                <TkKbd subtle>⌘↵</TkKbd>
-              </>
-            )}
+            {workspace.respondingEscalation
+              ? t("common.loading")
+              : t("ecommerce.customerServiceWorkspace.sendResponse")}
           </TkButton>
         }
       />
