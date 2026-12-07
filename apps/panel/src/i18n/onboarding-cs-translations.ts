@@ -89,7 +89,7 @@ const en = {
     coachKnowledgeDesc:
       "Product titles, prices, variants, and stock sync automatically. Use Product Knowledge for bestsellers or high-return SKUs — one entry applies across all shops by SKU. You can skip now and add anytime.",
     focusStep3Next: "Ready — save & preview AI replies",
-    focusPreview: "Guide 1 / 2 · Simulated AI reply",
+    focusPreview: "Guide 1 / 1 · Simulated AI reply",
     coachPreviewTitle: "Preview how AI will reply under the rules you just configured",
     coachPreviewDesc:
       "This read-only preview never sends anything to real buyers. Review the summary checklist below too — click Configure on any row to jump back and tweak it.",
@@ -407,7 +407,7 @@ const zh: OnboardingCsBundle = {
     coachKnowledgeDesc:
       "商品标题、价格、规格和库存会自动同步，不用手动录。热卖款或容易退货的商品可以在这里补 Q&A，按 SKU 跨店通用；现在可直接跳过，开启后再补也来得及。",
     focusStep3Next: "选好后点此保存，下一步预览回复并开启",
-    focusPreview: "引导 1 / 2 · 模拟回复预览",
+    focusPreview: "引导 1 / 1 · 模拟回复预览",
     coachPreviewTitle: "先看一眼：按你刚设的规则，AI 会怎么回买家",
     coachPreviewDesc:
       "这是只读示例，不会真发给任何买家。顺手核对下方清单里的每一项，哪条想调整都可以点右侧「去修改」直接跳回对应步骤。",

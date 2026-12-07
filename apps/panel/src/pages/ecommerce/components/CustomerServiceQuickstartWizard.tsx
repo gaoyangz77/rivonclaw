@@ -1636,7 +1636,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                   coach={
                     stepFocusIndex === 0
                       ? makeCoach(
-                          2,
+                          1,
                           0,
                           "onboardingCs.coachPreviewTitle",
                           "onboardingCs.coachPreviewDesc",
@@ -1877,111 +1877,6 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                   </div>
                 </TkPanel>
 
-                <GuidedFocus
-                  active={stepFocusIndex === 1}
-                  label={t("onboardingCs.focusPostSetupGuide")}
-                  placement="top"
-                  autoScroll
-                  coach={
-                    stepFocusIndex === 1
-                      ? makeCoach(
-                          2,
-                          1,
-                          "onboardingCs.coachPostSetupGuideTitle",
-                          "onboardingCs.coachPostSetupGuideDesc",
-                        )
-                      : undefined
-                  }
-                  className={stepFocusIndex === 1 ? "cs-nux-focus-slot" : undefined}
-                >
-                  <TkPanel variant="subtle" padding="md" data-testid="cs-wizard-post-setup-guide">
-                    <div className="cs-nux-section">
-                      <div className="cs-nux-panel-head">
-                        <h3 className="cs-nux-panel-title">{t("onboardingCs.postSetupTitle")}</h3>
-                        <TkBadge tone="accent">{t("onboardingCs.postSetupAllSettingsBadge")}</TkBadge>
-                      </div>
-                      <p className="cs-nux-hint">{t("onboardingCs.postSetupIntro")}</p>
-
-                      <ul className="cs-nux-checklist">
-                        <li className="cs-nux-checklist-item" data-testid="cs-post-setup-rules">
-                          <div className="cs-nux-checklist-copy">
-                            <strong>{t("onboardingCs.postSetupRulesTitle")}</strong>
-                            <span>{t("onboardingCs.postSetupRulesDesc")}</span>
-                          </div>
-                          <div className="cs-nux-checklist-right">
-                            <TkButton
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => navigateAndClose("/commerce/customer-service/rules")}
-                            >
-                              {t("onboardingCs.linkRulesBtn")}
-                            </TkButton>
-                          </div>
-                        </li>
-
-                        <li className="cs-nux-checklist-item" data-testid="cs-post-setup-knowledge">
-                          <div className="cs-nux-checklist-copy">
-                            <strong>{t("onboardingCs.postSetupKnowledgeTitle")}</strong>
-                            <span>{t("onboardingCs.postSetupKnowledgeDesc")}</span>
-                          </div>
-                          <div className="cs-nux-checklist-right">
-                            <TkButton
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                setPendingReturnWizard({
-                                  target: "cs",
-                                  step: 4,
-                                  returnPath: "/commerce/customer-service/conversations",
-                                });
-                                navigateAndClose("/commerce/product-knowledge");
-                              }}
-                            >
-                              {t("onboardingCs.linkKnowledgeBtn")}
-                            </TkButton>
-                          </div>
-                        </li>
-
-                        <li className="cs-nux-checklist-item" data-testid="cs-post-setup-workspace">
-                          <div className="cs-nux-checklist-copy">
-                            <strong>{t("onboardingCs.postSetupWorkspaceTitle")}</strong>
-                            <span>{t("onboardingCs.postSetupWorkspaceDesc")}</span>
-                          </div>
-                          <div className="cs-nux-links-row">
-                            <TkButton
-                              variant="ghost"
-                              size="sm"
-                              onClick={() =>
-                                navigateAndClose("/commerce/customer-service/conversations")
-                              }
-                            >
-                              {t("onboardingCs.linkConversationsBtn")}
-                            </TkButton>
-                            <TkButton
-                              variant="ghost"
-                              size="sm"
-                              onClick={() =>
-                                navigateAndClose("/commerce/customer-service/after-sales")
-                              }
-                            >
-                              {t("onboardingCs.linkAfterSalesBtn")}
-                            </TkButton>
-                            <TkButton
-                              variant="ghost"
-                              size="sm"
-                              onClick={() =>
-                                navigateAndClose("/commerce/customer-service/bad-reviews")
-                              }
-                            >
-                              {t("onboardingCs.linkBadReviewsBtn")}
-                            </TkButton>
-                          </div>
-                        </li>
-                      </ul>
-                    </div>
-                  </TkPanel>
-                </GuidedFocus>
-
                 {activateError && <TkAlert tone="danger">{activateError}</TkAlert>}
               </div>
             )}
@@ -2099,7 +1994,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                 </TkButton>
               ) : (
                 <GuidedFocus
-                  active={stepFocusIndex >= 2 && !isCsEnabled}
+                  active={stepFocusIndex >= 1 && !isCsEnabled}
                   label={t("onboardingAssistant.coachCsStep4Activate")}
                   placement="top"
                   align="end"

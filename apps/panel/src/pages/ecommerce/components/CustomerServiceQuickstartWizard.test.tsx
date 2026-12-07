@@ -694,24 +694,18 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
     fireEvent.click(screen.getByTestId("guided-coach-skip"));
     expectOnlyOneActiveFocus(screen.getByRole("button", { name: "保存并下一步：预览与开启" }));
 
-    // Step 4: 1/2 preview -> 2/2 post-setup settings guide -> Activate CTA
+    // Step 4: 1/1 preview -> Activate CTA directly (post-setup link wall removed)
     fireEvent.click(screen.getByRole("button", { name: "保存并下一步：预览与开启" }));
     await waitFor(() => {
       expect(screen.getByTestId("cs-wizard-step-4")).toBeTruthy();
     });
     expectOnlyOneActiveFocus(screen.getByText("AI 模拟回复预览（只读）"));
-
-    fireEvent.click(screen.getByTestId("guided-coach-next"));
-    const postSetupGuide = screen.getByTestId("cs-wizard-post-setup-guide");
-    expectOnlyOneActiveFocus(postSetupGuide);
-    expect(postSetupGuide.textContent).toContain("客服 → 客服规则");
-    expect(postSetupGuide.textContent).toContain("未付款订单多阶段催付");
-    expect(postSetupGuide.textContent).toContain("单店独立覆盖");
+    expect(screen.queryByTestId("cs-wizard-post-setup-guide")).toBeNull();
 
     fireEvent.click(screen.getByTestId("guided-coach-next"));
     expectOnlyOneActiveFocus(screen.getByRole("button", { name: "立即开启 AI 客服" }));
 
-    fireEvent.click(screen.getByRole("button", { name: "客服 → 客服规则" }));
+    fireEvent.click(screen.getByRole("button", { name: "前往「客服 → 客服规则」" }));
     expect(onOpenSettings).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
