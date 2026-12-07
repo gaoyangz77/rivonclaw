@@ -238,6 +238,9 @@ describe("FirstRunActivationModal", () => {
         ).toBeTruthy();
       });
 
+      expect(screen.getByText(i18n.t("onboardingEntry.step2Label"))).toBeTruthy();
+      expect(screen.getByText(i18n.t("onboardingEntry.browserHint"))).toBeTruthy();
+
       fireEvent.click(
         screen.getByRole("button", { name: i18n.t("onboardingEntry.firstRunOpenAuthBrowser") }),
       );

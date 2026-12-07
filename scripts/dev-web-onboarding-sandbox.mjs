@@ -50,6 +50,33 @@ const APP_ID_GB_CB = "dev_app_tiktok_gb_cb";
 const TEST_APP_ID = APP_ID_US_LOCAL;
 const DEV_SESSION_COOKIE = "tk_dev_session";
 
+const SANDBOX_MARKET_CATALOG = [
+  { market: "US", zh: "美区", timezone: "America/Los_Angeles" },
+  { market: "GB", zh: "英区", timezone: "Europe/London" },
+  { market: "SG", zh: "新加坡", timezone: "Asia/Singapore" },
+  { market: "MY", zh: "马来西亚", timezone: "Asia/Kuala_Lumpur" },
+  { market: "TH", zh: "泰国", timezone: "Asia/Bangkok" },
+  { market: "ID", zh: "印尼", timezone: "Asia/Jakarta" },
+  { market: "PH", zh: "菲律宾", timezone: "Asia/Manila" },
+  { market: "VN", zh: "越南", timezone: "Asia/Ho_Chi_Minh" },
+  { market: "JP", zh: "日本", timezone: "Asia/Tokyo" },
+  { market: "DE", zh: "德国", timezone: "Europe/Berlin" },
+  { market: "ES", zh: "西班牙", timezone: "Europe/Madrid" },
+  { market: "FR", zh: "法国", timezone: "Europe/Paris" },
+  { market: "IT", zh: "意大利", timezone: "Europe/Rome" },
+  { market: "IE", zh: "爱尔兰", timezone: "Europe/Dublin" },
+  { market: "NL", zh: "荷兰", timezone: "Europe/Amsterdam" },
+  { market: "PL", zh: "波兰", timezone: "Europe/Warsaw" },
+  { market: "BE", zh: "比利时", timezone: "Europe/Brussels" },
+  { market: "AT", zh: "奥地利", timezone: "Europe/Vienna" },
+  { market: "PT", zh: "葡萄牙", timezone: "Europe/Lisbon" },
+  { market: "CZ", zh: "捷克", timezone: "Europe/Prague" },
+  { market: "HU", zh: "匈牙利", timezone: "Europe/Budapest" },
+  { market: "GR", zh: "希腊", timezone: "Europe/Athens" },
+  { market: "MX", zh: "墨西哥", timezone: "America/Mexico_City" },
+  { market: "BR", zh: "巴西", timezone: "America/Sao_Paulo" },
+];
+
 function shopMetaForPlatformApp(platformAppId) {
   switch (platformAppId) {
     case APP_ID_US_CB:
@@ -69,7 +96,6 @@ function shopMetaForPlatformApp(platformAppId) {
         alias: "GlowLab Skincare UK",
       };
     case APP_ID_US_LOCAL:
-    default:
       return {
         platformAppId: APP_ID_US_LOCAL,
         region: "US",
@@ -77,6 +103,28 @@ function shopMetaForPlatformApp(platformAppId) {
         shopName: "GlowLab Beauty US (本土测试店)",
         alias: "GlowLab Beauty US",
       };
+    default: {
+      const matched = /^dev_app_tiktok_([a-z]{2})_(local|cb)$/.exec(platformAppId || "");
+      if (matched) {
+        const marketCode = matched[1].toUpperCase();
+        const sellerKind = matched[2] === "cb" ? "跨境" : "本土";
+        const entry = SANDBOX_MARKET_CATALOG.find((item) => item.market === marketCode);
+        return {
+          platformAppId,
+          region: marketCode,
+          timezone: entry?.timezone ?? "UTC",
+          shopName: `GlowLab ${marketCode} (${sellerKind}测试店)`,
+          alias: `GlowLab ${marketCode} (${sellerKind})`,
+        };
+      }
+      return {
+        platformAppId: APP_ID_US_LOCAL,
+        region: "US",
+        timezone: "America/Los_Angeles",
+        shopName: "GlowLab Beauty US (本土测试店)",
+        alias: "GlowLab Beauty US",
+      };
+    }
   }
 }
 
@@ -1250,7 +1298,7 @@ const PRESET_ACCOUNTS = [
     userId: "dev_u_newuser",
     email: "newuser@tktest.local",
     name: "New Seller (0店)",
-    description: "0 店铺全新账号：体验强制首登弹窗 → 模拟授权（支持选美区本土/美区跨境/英区）→ 5 秒快照 → 从头配置",
+    description: "0 店铺全新账号：体验强制首登弹窗 → 模拟授权（支持全地区市场 · 本土/跨境）→ 5 秒快照 → 从头配置",
     mode: "newuser",
   },
   {
@@ -1861,41 +1909,35 @@ function maybeHandleAuthGraphQL(req, parsed) {
 }
 
 function defaultPlatformApps() {
-  return [
-    {
-      __typename: "PlatformApp",
-      id: TEST_APP_ID,
-      platform: "TIKTOK_SHOP",
-      market: "US",
-      sellerType: "CROSS_BORDER",
-      status: "ACTIVE",
-      label: "TikTok Shop US (跨境 · 本地测试授权)",
-      apiBaseUrl: "https://open-api.tiktokglobalshop.com",
-      authLinkUrl: `http://app.localhost:${ORIGIN_PORT}/__dev/authorize-tiktok`,
-    },
-    {
-      __typename: "PlatformApp",
-      id: "dev_app_tiktok_us_local",
-      platform: "TIKTOK_SHOP",
-      market: "US",
-      sellerType: "LOCAL",
-      status: "ACTIVE",
-      label: "TikTok Shop US (本土 · 本地测试授权)",
-      apiBaseUrl: "https://open-api.tiktokglobalshop.com",
-      authLinkUrl: `http://app.localhost:${ORIGIN_PORT}/__dev/authorize-tiktok`,
-    },
-    {
-      __typename: "PlatformApp",
-      id: "dev_app_tiktok_gb_cb",
-      platform: "TIKTOK_SHOP",
-      market: "GB",
-      sellerType: "CROSS_BORDER",
-      status: "ACTIVE",
-      label: "TikTok Shop UK (跨境 · 本地测试授权)",
-      apiBaseUrl: "https://open-api.tiktokglobalshop.com",
-      authLinkUrl: `http://app.localhost:${ORIGIN_PORT}/__dev/authorize-tiktok`,
-    },
-  ];
+  const apps = [];
+  for (const entry of SANDBOX_MARKET_CATALOG) {
+    const codeLower = entry.market.toLowerCase();
+    apps.push(
+      {
+        __typename: "PlatformApp",
+        id: `dev_app_tiktok_${codeLower}_local`,
+        platform: "TIKTOK_SHOP",
+        market: entry.market,
+        sellerType: "LOCAL",
+        status: "ACTIVE",
+        label: `TikTok Shop ${entry.market} (${entry.zh}本土 · 本地测试授权)`,
+        apiBaseUrl: "https://open-api.tiktokglobalshop.com",
+        authLinkUrl: `http://app.localhost:${ORIGIN_PORT}/__dev/authorize-tiktok`,
+      },
+      {
+        __typename: "PlatformApp",
+        id: `dev_app_tiktok_${codeLower}_cb`,
+        platform: "TIKTOK_SHOP",
+        market: entry.market,
+        sellerType: "CROSS_BORDER",
+        status: "ACTIVE",
+        label: `TikTok Shop ${entry.market} (${entry.zh}跨境 · 本地测试授权)`,
+        apiBaseUrl: "https://open-api.tiktokglobalshop.com",
+        authLinkUrl: `http://app.localhost:${ORIGIN_PORT}/__dev/authorize-tiktok`,
+      },
+    );
+  }
+  return apps;
 }
 
 function handleBackendChannelsGraphQL(op, q, vars, storeState) {

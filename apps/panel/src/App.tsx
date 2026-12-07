@@ -47,6 +47,7 @@ import { useProductCategoryWarmup } from "./hooks/useProductCategoryWarmup.js";
 import {
   getOnboardingStateSnapshot,
   hydrateOnboardingState,
+  resolveEffectiveMilestones,
   setOnboardingUserScope,
   syncRealShopPresence,
   useOnboardingState,
@@ -258,6 +259,13 @@ export const App = observer(function App() {
 
   const shopsLoaded = entityStore.shopLifecycle.status === "ready";
   const shopCount = entityStore.shops.length;
+  const anyShopCsEnabled = entityStore.shops.some((shop) =>
+    Boolean(shop.services?.customerService?.enabled),
+  );
+  const effectiveOnboardingMilestones = resolveEffectiveMilestones(onboardingState, {
+    shopCount,
+    hasAnyCsEnabled: anyShopCsEnabled,
+  });
   const suppressOnboardingModals =
     firstRunModalOpen || currentPath === "/onboarding" || shopCount === 0;
 
@@ -281,7 +289,18 @@ export const App = observer(function App() {
       setFirstRunModalOpen(false);
       return;
     }
-    if (shopsLoaded && shopCount === 0 && !onboardingState.demoModeActive) {
+    if (currentPath === "/onboarding") {
+      setFirstRunModalOpen(false);
+      return;
+    }
+    if (!shopsLoaded) return;
+    const needsFirstShop = shopCount === 0 && !onboardingState.demoModeActive;
+    const needsFirstWorkflowAfterConnect =
+      shopCount > 0 &&
+      !anyShopCsEnabled &&
+      !effectiveOnboardingMilestones.csQuickstartDone &&
+      !effectiveOnboardingMilestones.affiliateQuickstartDone;
+    if (needsFirstShop || needsFirstWorkflowAfterConnect) {
       setFirstRunModalOpen(true);
     }
   }, [
@@ -290,8 +309,12 @@ export const App = observer(function App() {
     onboardingHydrated,
     currentUserId,
     currentUserIsOwner,
+    currentPath,
     shopsLoaded,
     shopCount,
+    anyShopCsEnabled,
+    effectiveOnboardingMilestones.csQuickstartDone,
+    effectiveOnboardingMilestones.affiliateQuickstartDone,
     onboardingState.demoModeActive,
     onboardingState.firstRunModalDismissed,
     onboardingState.assistantDismissed,

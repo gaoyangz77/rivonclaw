@@ -3358,7 +3358,7 @@ export default {
       copySuccess: "Link in die Zwischenablage kopiert!",
       waitingAuth: "Warten auf Autorisierung...",
       tooltip:
-        "Kopieren Sie diesen Link und öffnen Sie ihn in dem Browser, in dem Sie Ihr TikTok Shop-Verkäuferkonto verwalten.",
+        "Um Risiken durch Shop-Umgebungszuordnungen zu vermeiden, kopieren Sie diesen Link und öffnen Sie ihn in dem Shop-Browser, den Sie normalerweise für Ihr TikTok Shop-Konto verwenden (z. B. Ziniao oder Zhanfu).",
       noMatch: "Für diese Kombination ist keine Plattform-App verfügbar.",
       multipleMatch: "Mehrere Plattform-Apps gefunden – wenden Sie sich an den Support.",
     },

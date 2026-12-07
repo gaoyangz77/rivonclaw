@@ -765,6 +765,8 @@ describe("routes on a host with no Desktop capability (the web host)", () => {
       expect(resolveLandingPath([GQL.PermissionScope.Chat])).toBe("/account/profile");
       expect(resolveLandingPath([GQL.PermissionScope.Chat, GQL.PermissionScope.Ads])).toBe("/commerce/ads");
       expect(resolveLandingPath([])).toBe("/account/profile");
+      // Owners hold all scopes even when permissionScopes is empty on Web without chat.
+      expect(resolveLandingPath([], { isOwner: true })).toBe("/commerce/affiliate/campaigns");
     });
     withHost(["backendChat"], () => {
       expect(resolveLandingPath([GQL.PermissionScope.Chat])).toBe("/");

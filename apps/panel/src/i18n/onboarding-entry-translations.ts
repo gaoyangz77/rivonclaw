@@ -25,12 +25,12 @@ const en = {
     demoButton: "No shop handy? Look at the demo shop",
     connectButton: "Connect first TikTok Shop",
     step1Label: "1. Copy the authorization link below",
-    step2Label: "2. Open it in your store browser (e.g. Ziniao / AdsPower) and confirm",
+    step2Label: "2. Paste into your store browser (e.g. Ziniao / Zhanfu) and confirm",
     copyAuthLink: "Copy authorization link",
     copied: "Copied",
     openInBrowser: "Open in current browser",
     browserHint:
-      "To protect shop environment isolation, paste the link into the browser profile you normally use to sign in to this shop.",
+      "To avoid multi-shop environment association risks, copy the link above and open it inside the dedicated store browser you normally use for this shop (such as Ziniao or Zhanfu).",
     demoBannerTitle: "Read-Only Demo Mode: {{shopName}}",
     demoBannerDesc:
       "You are viewing simulated US beauty shop data (read-only, never affects live shops). Connect your own shop anytime to activate production AI.",
@@ -133,11 +133,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       demoButton: "手头没店铺？先看演示店",
       connectButton: "连接第 1 家 TikTok 店铺",
       step1Label: "① 点击复制下方授权链接",
-      step2Label: "② 粘贴到平时登录该店铺的紫鸟 / AdsPower 浏览器打开确认",
+      step2Label: "② 复制链接到紫鸟 / 战斧等店铺浏览器中打开并确认授权",
       copyAuthLink: "复制授权链接",
       copied: "已复制",
       openInBrowser: "在当前浏览器打开",
-      browserHint: "为保证店铺环境隔离与安全，请把链接粘贴到平时登录该店铺的指纹浏览器中完成授权。",
+      browserHint:
+        "为避免多店环境关联风险，请务必复制上方授权链接，粘贴到平时登录该店铺的紫鸟浏览器或战斧浏览器（等指纹浏览器）中打开完成授权，不要在当前普通浏览器直接登录店铺账号。",
       demoBannerTitle: "只读体验模式：{{shopName}}",
       demoBannerDesc:
         "当前展示为美区美妆店铺模拟数据（仅作只读体验，不会写入或影响任何真实店铺），随时可连接你的真实店铺正式启用。",
@@ -233,12 +234,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       demoButton: "Kein Shop zur Hand? Demo-Shop ansehen",
       connectButton: "Ersten TikTok Shop verbinden",
       step1Label: "1. Autorisierungslink unten kopieren",
-      step2Label: "2. Im gewohnten Shop-Browser (z. B. Ziniao / AdsPower) öffnen und bestätigen",
+      step2Label: "2. Im gewohnten Shop-Browser (z. B. Ziniao / Zhanfu) öffnen und bestätigen",
       copyAuthLink: "Autorisierungslink kopieren",
       copied: "Kopiert",
       openInBrowser: "Im aktuellen Browser öffnen",
       browserHint:
-        "Zum Schutz der Shop-Umgebung fügen Sie den Link in das Browserprofil ein, mit dem Sie sich üblicherweise anmelden.",
+        "Um Risiken durch Shop-Umgebungszuordnungen zu vermeiden, kopieren Sie den Link und öffnen Sie ihn in Ihrem gewohnten Shop-Browser (z. B. Ziniao oder Zhanfu).",
       demoBannerTitle: "Nur-Lese-Demo-Modus: {{shopName}}",
       demoBannerDesc:
         "Sie sehen simulierte US-Beauty-Shop-Daten (schreibgeschützt, ohne Auswirkung auf echte Shops). Verbinden Sie jederzeit Ihren echten Shop.",
@@ -340,12 +341,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       demoButton: "¿Sin tienda a mano? Ver la tienda demo",
       connectButton: "Conectar primera tienda TikTok",
       step1Label: "1. Copia el enlace de autorización de abajo",
-      step2Label: "2. Ábrelo en el navegador habitual de tu tienda (Ziniao / AdsPower) y confirma",
+      step2Label: "2. Ábrelo en el navegador habitual de tu tienda (Ziniao / Zhanfu) y confirma",
       copyAuthLink: "Copiar enlace de autorización",
       copied: "Copiado",
       openInBrowser: "Abrir en el navegador actual",
       browserHint:
-        "Para proteger el entorno de tu tienda, pega el enlace en el perfil de navegador donde inicias sesión normalmente.",
+        "Para evitar riesgos de asociación entre tiendas, copia el enlace y ábrelo en el navegador habitual de esta tienda (como Ziniao o Zhanfu).",
       demoBannerTitle: "Modo demo (solo lectura): {{shopName}}",
       demoBannerDesc:
         "Estás viendo datos simulados de belleza en EE. UU. (solo lectura, sin afectar tiendas reales). Conecta tu tienda real en cualquier momento.",
@@ -447,12 +448,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       demoButton: "Pas de boutique sous la main ? Voir la boutique démo",
       connectButton: "Connecter ma 1re boutique TikTok",
       step1Label: "1. Copiez le lien d’autorisation ci-dessous",
-      step2Label: "2. Ouvrez-le dans votre navigateur habituel (Ziniao / AdsPower) et confirmez",
+      step2Label: "2. Ouvrez-le dans votre navigateur habituel (Ziniao / Zhanfu) et confirmez",
       copyAuthLink: "Copier le lien d’autorisation",
       copied: "Copié",
       openInBrowser: "Ouvrir dans ce navigateur",
       browserHint:
-        "Pour préserver l’isolation de la boutique, collez le lien dans le profil navigateur utilisé pour cette boutique.",
+        "Pour éviter tout risque d’association d’environnement entre boutiques, copiez le lien et ouvrez-le dans votre navigateur dédié à cette boutique (comme Ziniao ou Zhanfu).",
       demoBannerTitle: "Mode démo lecture seule : {{shopName}}",
       demoBannerDesc:
         "Vous consultez des données beauté US simulées (lecture seule, sans impact sur vos vraies boutiques). Connectez votre boutique réelle à tout moment.",
@@ -554,12 +555,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       demoButton: "Belum punya toko? Lihat toko demo",
       connectButton: "Hubungkan TikTok Shop Pertama",
       step1Label: "1. Salin tautan otorisasi di bawah ini",
-      step2Label: "2. Buka di browser toko Anda (Ziniao / AdsPower) lalu konfirmasi",
+      step2Label: "2. Buka di browser toko Anda (Ziniao / Zhanfu) lalu konfirmasi",
       copyAuthLink: "Salin tautan otorisasi",
       copied: "Disalin",
       openInBrowser: "Buka di browser ini",
       browserHint:
-        "Demi keamanan lingkungan toko, tempel tautan ke profil browser yang biasa Anda pakai untuk toko ini.",
+        "Untuk menghindari risiko keterkaitan lingkungan antar-toko, salin tautan di atas dan buka di browser toko yang biasa Anda gunakan (seperti Ziniao atau Zhanfu).",
       demoBannerTitle: "Mode Demo Baca-Saja: {{shopName}}",
       demoBannerDesc:
         "Anda melihat data simulasi toko kecantikan AS (baca-saja, tidak memengaruhi toko asli). Hubungkan toko asli Anda kapan saja.",
@@ -661,12 +662,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       demoButton: "Nessun negozio a portata di mano? Guarda il negozio demo",
       connectButton: "Collega il primo TikTok Shop",
       step1Label: "1. Copia il link di autorizzazione qui sotto",
-      step2Label: "2. Aprilo nel browser del negozio (Ziniao / AdsPower) e conferma",
+      step2Label: "2. Aprilo nel browser del negozio (Ziniao / Zhanfu) e conferma",
       copyAuthLink: "Copia link di autorizzazione",
       copied: "Copiato",
       openInBrowser: "Apri nel browser attuale",
       browserHint:
-        "Per proteggere l’ambiente del negozio, incolla il link nel profilo browser usato di solito per accedere.",
+        "Per evitare rischi di associazione dell’ambiente tra negozi, copia il link qui sopra e aprilo nel browser dedicato che usi di solito per questo negozio (come Ziniao o Zhanfu).",
       demoBannerTitle: "Modalità demo sola lettura: {{shopName}}",
       demoBannerDesc:
         "Stai visualizzando dati beauty US simulati (sola lettura, nessun impatto sui negozi reali). Collega il tuo negozio reale in qualsiasi momento.",
@@ -768,12 +769,12 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       demoButton: "ยังไม่มีร้าน? ดูร้านเดโมก่อน",
       connectButton: "เชื่อมต่อ TikTok Shop ร้านแรก",
       step1Label: "1. คัดลอกลิงก์ยืนยันสิทธิ์ด้านล่าง",
-      step2Label: "2. เปิดในเบราว์เซอร์ที่ใช้เข้าร้านตามปกติ (เช่น Ziniao / AdsPower) แล้วกดยืนยัน",
+      step2Label: "2. เปิดในเบราว์เซอร์ที่ใช้เข้าร้านตามปกติ (เช่น Ziniao / Zhanfu) แล้วกดยืนยัน",
       copyAuthLink: "คัดลอกลิงก์ยืนยันสิทธิ์",
       copied: "คัดลอกแล้ว",
       openInBrowser: "เปิดในเบราว์เซอร์นี้",
       browserHint:
-        "เพื่อความปลอดภัยของสภาพแวดล้อมร้านค้า โปรดวางลิงก์ในโปรไฟล์เบราว์เซอร์ที่คุณใช้ล็อกอินร้านนั้นเป็นประจำ",
+        "เพื่อหลีกเลี่ยงความเสี่ยงด้านการเชื่อมโยงสภาพแวดล้อมร้านค้า โปรดคัดลอกลิงก์ด้านบนแล้วเปิดในเบราว์เซอร์เฉพาะที่ใช้ล็อกอินร้านนี้เป็นประจำ (เช่น Ziniao หรือ Zhanfu)",
       demoBannerTitle: "โหมดสาธิตแบบอ่านอย่างเดียว: {{shopName}}",
       demoBannerDesc:
         "คุณกำลังดูข้อมูลจำลองร้านความงามสหรัฐฯ (อ่านอย่างเดียว ไม่กระทบต่อร้านจริง) สามารถเชื่อมต่อร้านจริงได้ทุกเมื่อ",

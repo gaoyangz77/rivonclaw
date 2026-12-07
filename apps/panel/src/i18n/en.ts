@@ -3965,7 +3965,7 @@ export default {
       copySuccess: "Link copied to clipboard!",
       waitingAuth: "Waiting for authorization...",
       tooltip:
-        "Copy this link and open it in the browser where you manage your TikTok Shop seller account.",
+        "To avoid multi-shop environment association risks, copy this link and open it in the dedicated store browser you use for this TikTok Shop (such as Ziniao or Zhanfu).",
       noMatch: "No platform app available for this combination.",
       multipleMatch: "Multiple platform apps found — contact support.",
     },

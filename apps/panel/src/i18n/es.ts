@@ -3345,7 +3345,7 @@ export default {
       copySuccess: "¡Enlace copiado al portapapeles!",
       waitingAuth: "Esperando autorización...",
       tooltip:
-        "Copie este enlace y ábralo en el navegador donde administra su cuenta de vendedor de la Tienda TikTok.",
+        "Para evitar riesgos de asociación entre tiendas, copie este enlace y ábralo en el navegador habitual de su tienda TikTok Shop (como Ziniao o Zhanfu).",
       noMatch: "No hay ninguna aplicación de plataforma disponible para esta combinación.",
       multipleMatch:
         "Se encontraron varias aplicaciones de plataforma: comuníquese con el soporte.",

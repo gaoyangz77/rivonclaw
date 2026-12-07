@@ -271,7 +271,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
                 />
                 <div className="first-run-oauth-actions">
                   <TkButton
-                    variant="secondary"
+                    variant="primary"
                     size="sm"
                     onClick={() => void oauthFlow.handleCopyAuthUrl()}
                   >
@@ -280,7 +280,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
                       : t("onboardingEntry.copyAuthLink")}
                   </TkButton>
                   <TkButton
-                    variant="primary"
+                    variant="secondary"
                     size="sm"
                     onClick={() => oauthFlow.openAuthUrl()}
                   >
@@ -294,7 +294,9 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
                     {t("onboardingEntry.firstRunResetAuth")}
                   </TkButton>
                 </div>
-                <p className="first-run-browser-hint">{t("onboardingEntry.browserHint")}</p>
+                <TkAlert tone="warning" title={t("onboardingEntry.step2Label")}>
+                  {t("onboardingEntry.browserHint")}
+                </TkAlert>
                 <TkLoadingState size="inline" label={t("onboardingEntry.firstRunWaitingAuth")} />
               </div>
             )}
