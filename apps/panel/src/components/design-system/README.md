@@ -965,6 +965,26 @@ series, drawn dashed) and `--tk-v1-chart-band` (a highlighted range).
   `TkChartShareBar` (shares of a whole as one bar) are the shared SVG marks. Chart colours are SVG
   attributes, so a chart needs no stylesheet colour and no inline style.
 
+### 6.31 Skeleton (`TkSkeleton`)
+
+A structured placeholder for content on its first load: five geometry-matched presets (`metric`,
+`table-row`, `thread`, `kv`, `card`) that mirror the real component's tracks and row height so
+content arrives without layout shift. The sheen uses a low-contrast neutral gradient tuned for
+Light and Dark independently and settles to a solid fill under `prefers-reduced-motion`. Passing
+`label` exposes a polite `status` region; omitting it marks the skeleton decorative when a parent
+control announces loading. Refreshing data that is already visible keeps its rows and uses
+`TkTableFrame busy` (whose sticky top trace flows across the accent-to-signal range).
+
+### 6.32 Signal trace (`TkSignalTrace`)
+
+The canonical implementation of Section 7's six AI lifecycle states (`idle`, `thinking`, `acting`,
+`awaiting_approval`, `complete`, `failed`). `thinking` draws a 2px `T Blue -> AI Teal -> Signal
+Cyan` trace along its top edge with an explicit verb label; `acting` marks its leading edge with a
+2px AI Teal rail and optional tabular `progress`; `awaiting_approval` uses warning containment and
+decision `actions`; `complete` shows a brief success confirmation for 900ms (`autoCalmMs`) before
+settling into a calm neutral surface; `failed` announces immediately (`role="alert"`) with cause
+and recovery actions. Under reduced motion the trace stays static. Sparkles are never used.
+
 ### 6.33 Collapsible (`TkCollapsible`)
 
 A region that opens and closes in place: a filter bar's "more filters", a navigation group expanded
@@ -976,6 +996,18 @@ Nothing is measured and no timer runs: `display` transitions as a discrete prope
 `@starting-style` gives the first frame its closed shape. The content is clipped while it grows,
 with room left for focus rings. Under reduced motion it opens and closes at once. `TkFilterBar` and
 the inline groups of `TkHierarchicalNav` use it; a feature never animates a height of its own.
+
+### 6.34 Step transition and animated queue (`TkStepTransition`, `TkAnimatedQueue`)
+
+Motion primitives built on `motion/react-m` inside the Design System so product pages stay behind
+the `motion-boundary` guard:
+
+- `TkStepTransition` transitions between sequential steps (`stepKey`, `direction`) with a subtle
+  horizontal fade over the emphasized entrance curve (180ms, zero overshoot).
+- `TkAnimatedQueue` and `TkAnimatedQueueItem` handle enter, exit (`AnimatePresence mode="popLayout"`),
+  restrained stagger (capped within 240ms) and `layout="position"` settling for short dynamic queues
+  (at most 30 items, such as diagnostic strips, toasts and attention cards). Never wrap `TkTableFrame`
+  rows in `layout` animation.
 
 ## 7. AI interaction patterns
 

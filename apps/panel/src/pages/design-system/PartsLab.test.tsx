@@ -17,6 +17,9 @@ describe("PartsLab (Design System page, section 09)", () => {
     expect(container.querySelectorAll(".tk-v1-chart-swatch").length).toBeGreaterThanOrEqual(8);
     expect(container.querySelector(".tk-v1-checkbox-description")).not.toBeNull();
     expect(container.querySelector(".tk-v1-field-support-error")).not.toBeNull();
+    expect(container.querySelector(".tk-v1-skeleton-card")).not.toBeNull();
+    expect(container.querySelector(".tk-v1-signal-trace")).not.toBeNull();
+    expect(container.querySelector(".tk-v1-collapsible")).not.toBeNull();
   });
 
   it("opens the record detail with its context column and hides it on request", () => {

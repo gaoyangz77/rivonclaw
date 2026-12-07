@@ -33,3 +33,5 @@
 @import "./styles/progress.css";
 @import "./styles/chart.css";
 @import "./styles/collapsible.css";
+@import "./styles/skeleton.css";
+@import "./styles/signal-trace.css";

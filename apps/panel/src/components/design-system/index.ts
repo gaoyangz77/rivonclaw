@@ -27,3 +27,6 @@ export * from "./Progress.js";
 export * from "./Chart.js";
 export * from "./motion.js";
 export * from "./Collapsible.js";
+export * from "./Skeleton.js";
+export * from "./SignalTrace.js";
+export * from "./MotionPrimitives.js";

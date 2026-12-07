@@ -3,6 +3,8 @@ import {
   TK_CHART_COLOR,
   TK_CHART_SERIES,
   TK_CHART_STATUS,
+  TkAnimatedQueue,
+  TkAnimatedQueueItem,
   TkBadge,
   TkButton,
   TkChartShareBar,
@@ -11,6 +13,7 @@ import {
   TkChoiceSelect,
   TkCheckbox,
   TkCluster,
+  TkCollapsible,
   TkField,
   TkFormRow,
   TkFormStack,
@@ -25,8 +28,13 @@ import {
   TkPanel,
   TkProgress,
   TkSection,
+  TkSegmented,
   TkSelect,
+  TkSignalTrace,
+  type TkSignalTraceState,
+  TkSkeleton,
   TkStatGrid,
+  TkStepTransition,
   TkSteps,
   TkTableFrame,
   TkTabs,
@@ -91,6 +99,14 @@ export function PartsLab() {
   const [asideTab, setAsideTab] = useState("facts");
   const [region, setRegion] = useState("us");
   const [template, setTemplate] = useState("Hi {{name}}, thanks for your order.");
+  const [traceState, setTraceState] = useState<TkSignalTraceState>("thinking");
+  const [collapsibleOpen, setCollapsibleOpen] = useState(true);
+  const [motionStep, setMotionStep] = useState(1);
+  const [queueItems, setQueueItems] = useState([
+    { id: "q1", label: "Products synced (48)" },
+    { id: "q2", label: "Unread buyer inquiries (12)" },
+    { id: "q3", label: "Pending sample requests (37)" },
+  ]);
 
   return (
     <section id="parts" className="tk-design-lab-block">
@@ -405,6 +421,170 @@ export function PartsLab() {
           <TkButton variant="secondary" onClick={() => setPanesOpen(true)}>
             Open a record detail
           </TkButton>
+        </TkSection>
+
+        <TkSection
+          title="Skeleton placeholders"
+          description="Geometry-matched first-load placeholders (README 6.31) that mirror real metrics, tables, conversations, key-value facts and cards."
+          variant="raised"
+        >
+          <TkFormStack>
+            <TkStatGrid minItemWidth="sm">
+              <TkSkeleton variant="metric" label="Loading KPI metrics" />
+              <TkSkeleton variant="metric" />
+              <TkSkeleton variant="metric" />
+            </TkStatGrid>
+            <TkTableFrame>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Shop</th>
+                    <th>Market</th>
+                    <th>Status</th>
+                    <th>Updated</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <TkSkeleton variant="table-row" rows={2} columns={4} />
+                </tbody>
+              </table>
+            </TkTableFrame>
+            <TkSkeleton variant="kv" rows={2} />
+            <TkSkeleton variant="thread" rows={2} />
+            <TkSkeleton variant="card" />
+          </TkFormStack>
+        </TkSection>
+
+        <TkSection
+          title="AI signal trace"
+          description="Six documented AI lifecycle states (README 6.32 & 7) expressed with a thin signal line and explicit verbs instead of spinners or sparkles."
+          variant="raised"
+        >
+          <TkFormStack>
+            <TkSegmented
+              label="Preview AI signal state"
+              size="sm"
+              value={traceState}
+              onChange={(next) => setTraceState(next as TkSignalTraceState)}
+              items={[
+                { id: "idle", label: "Idle" },
+                { id: "thinking", label: "Thinking" },
+                { id: "acting", label: "Acting" },
+                { id: "awaiting_approval", label: "Approval" },
+                { id: "complete", label: "Complete" },
+                { id: "failed", label: "Failed" },
+              ]}
+            />
+            <TkSignalTrace
+              state={traceState}
+              label={
+                traceState === "idle"
+                  ? "AI standing by"
+                  : traceState === "thinking"
+                    ? "Cross-checking 3 order and logistics records"
+                    : traceState === "acting"
+                      ? "Drafting localized buyer reply"
+                      : traceState === "awaiting_approval"
+                        ? "Refund exceeds store cap ($118.50)"
+                        : traceState === "complete"
+                          ? "Store diagnostic ready"
+                          : "Could not reach TikTok Shop API"
+              }
+              detail={
+                traceState === "acting"
+                  ? "Using product warranty facts · read-only preview"
+                  : traceState === "failed"
+                    ? "Token expired for this shop."
+                    : undefined
+              }
+              progress={traceState === "acting" ? "2 / 5" : undefined}
+              actions={
+                traceState === "awaiting_approval" ? (
+                  <>
+                    <TkButton size="sm" variant="secondary" onClick={() => setTraceState("idle")}>
+                      Hold
+                    </TkButton>
+                    <TkButton size="sm" variant="primary" onClick={() => setTraceState("complete")}>
+                      Approve
+                    </TkButton>
+                  </>
+                ) : traceState === "failed" ? (
+                  <TkButton size="sm" variant="secondary" onClick={() => setTraceState("thinking")}>
+                    Retry
+                  </TkButton>
+                ) : undefined
+              }
+            />
+          </TkFormStack>
+        </TkSection>
+
+        <TkSection
+          title="Collapsible, step transition and short queues"
+          description="CSS grid-row disclosure (README 6.33) and motion-backed step/queue transitions (README 6.34)."
+          variant="raised"
+        >
+          <TkFormStack>
+            <TkCluster>
+              <TkButton
+                size="sm"
+                variant="secondary"
+                aria-expanded={collapsibleOpen}
+                aria-controls="lab-collapsible-demo"
+                onClick={() => setCollapsibleOpen((v) => !v)}
+              >
+                {collapsibleOpen ? "Hide disclosure" : "Show disclosure"}
+              </TkButton>
+              <TkButton
+                size="sm"
+                variant="secondary"
+                onClick={() => setMotionStep((s) => (s === 1 ? 2 : 1))}
+              >
+                Switch step ({motionStep}/2)
+              </TkButton>
+              <TkButton
+                size="sm"
+                variant="secondary"
+                onClick={() =>
+                  setQueueItems((prev) =>
+                    prev.length > 1
+                      ? prev.slice(1)
+                      : [
+                          { id: "q1", label: "Products synced (48)" },
+                          { id: "q2", label: "Unread buyer inquiries (12)" },
+                          { id: "q3", label: "Pending sample requests (37)" },
+                        ],
+                  )
+                }
+              >
+                {queueItems.length > 1 ? "Pop queue item" : "Reset queue"}
+              </TkButton>
+            </TkCluster>
+
+            <TkCollapsible id="lab-collapsible-demo" open={collapsibleOpen}>
+              <TkText tone="secondary" as="p">
+                Discloses smoothly without measuring heights or leaving hidden controls in the tab
+                order.
+              </TkText>
+            </TkCollapsible>
+
+            <TkStepTransition stepKey={motionStep} direction={motionStep === 2 ? 1 : -1}>
+              <TkPanel variant="subtle" padding="sm">
+                <TkText tone="default" as="p">
+                  {motionStep === 1
+                    ? "Step 1: Select market and authorize your TikTok Shop."
+                    : "Step 2: Review 5-second diagnostic and read-only AI reply preview."}
+                </TkText>
+              </TkPanel>
+            </TkStepTransition>
+
+            <TkAnimatedQueue animateInitial>
+              {queueItems.map((item, idx) => (
+                <TkAnimatedQueueItem key={item.id} index={idx}>
+                  <TkBadge tone="neutral">{item.label}</TkBadge>
+                </TkAnimatedQueueItem>
+              ))}
+            </TkAnimatedQueue>
+          </TkFormStack>
         </TkSection>
       </div>
 
