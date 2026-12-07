@@ -24,14 +24,25 @@ export const TK_EASE_STANDARD = [0.2, 0, 0, 1] as const;
 export const TK_EASE_EMPHASIZED = [0.16, 1, 0.3, 1] as const;
 
 /**
- * The one spring: critically damped (`bounce: 0`, so it never overshoots) and settling in the base
- * duration. An indicator driven by it can be interrupted mid-flight and simply heads for the new
- * target; it never wobbles.
+ * The container spring: critically damped (`bounce: 0`, so it never overshoots) and settling in the
+ * base duration. Queues, cards and anything with a surface use it: it can be interrupted mid-flight
+ * and simply heads for the new target; it never wobbles.
  */
 export const TK_SPRING_SNAPPY = {
   type: "spring",
   bounce: 0,
   visualDuration: TK_DURATION.base,
+} as const;
+
+/**
+ * The indicator spring: a small, quick overshoot (`bounce: 0.16`) that settles in 220ms. Only small
+ * indicators and toggles take it (the `TkTabs` and `TkSegmented` indicator, the sidebar's current
+ * marker); a container, a card or a table row never does.
+ */
+export const TK_SPRING_LIVELY = {
+  type: "spring",
+  bounce: 0.16,
+  visualDuration: 0.22,
 } as const;
 
 export const TK_TRANSITION_FAST = {

@@ -19,7 +19,7 @@ import { ChevronDown, CircleAlert, CircleCheck, Inbox, Info, TriangleAlert } fro
 import * as m from "motion/react-m";
 import { Select, type SelectOption } from "../inputs/Select.js";
 import { FieldSupport, describedBy, fieldSupportIds } from "./FieldSupport.js";
-import { TK_SPRING_SNAPPY } from "./motion.js";
+import { TK_SPRING_LIVELY } from "./motion.js";
 import { TkProgress, type TkProgressTone } from "./Progress.js";
 import "./tk-v1.css";
 
@@ -928,7 +928,7 @@ export function TkTabs({
               <m.span
                 className="tk-v1-tab-rail-indicator"
                 layoutId={`tk-tab-rail-${indicatorGroupId}`}
-                transition={TK_SPRING_SNAPPY}
+                transition={TK_SPRING_LIVELY}
                 aria-hidden="true"
               />
             ) : null}
@@ -948,7 +948,7 @@ export function TkTabs({
               <m.span
                 className="tk-v1-tab-indicator"
                 layoutId={`tk-tab-line-${indicatorGroupId}`}
-                transition={TK_SPRING_SNAPPY}
+                transition={TK_SPRING_LIVELY}
                 aria-hidden="true"
               />
             ) : null}
@@ -1037,7 +1037,7 @@ export function TkSegmented({
               <m.span
                 className="tk-v1-segmented-indicator"
                 layoutId={`tk-seg-${indicatorGroupId}`}
-                transition={TK_SPRING_SNAPPY}
+                transition={TK_SPRING_LIVELY}
                 aria-hidden="true"
               />
             ) : null}

@@ -109,7 +109,8 @@ const HIERARCHICAL_NAV_ITEMS: readonly TkHierarchicalNavItem[] = [
       {
         id: "/commerce/customer-service/conversations",
         label: "客服对话",
-        badge: { count: 12, label: "待处理：12" },
+        // A routine queue is the calm accent tint; red stays for what is urgent.
+        badge: { count: 12, tone: "accent", label: "待处理：12" },
       },
       {
         id: "/commerce/customer-service/after-sales",

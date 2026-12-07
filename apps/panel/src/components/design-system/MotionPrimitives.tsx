@@ -21,13 +21,16 @@ function prefersReducedMotion(): boolean {
   );
 }
 
+/** How far a step travels while it fades: enough to read as "next", never a slide. */
+const STEP_OFFSET_PX = 12;
+
 const STEP_ENTER_TRANSITION = {
-  duration: 0.16,
+  duration: TK_DURATION.base,
   ease: TK_EASE_EMPHASIZED,
 } as const;
 
 const STEP_EXIT_TRANSITION = {
-  duration: 0.08,
+  duration: 0.11,
   ease: TK_EASE_STANDARD,
 } as const;
 
@@ -41,8 +44,8 @@ export interface TkStepTransitionProps {
 }
 
 /**
- * Presence transition for multi-step flows and sequential record views (README 6.34): uses a subtle
- * horizontal fade with zero overshoot, keeping total exit+enter within 240ms. When animations are
+ * Presence transition for multi-step flows and sequential record views (README 6.34): a 12px
+ * horizontal fade with zero overshoot, 110ms out then 180ms in on the emphasized curve (under 300ms). When animations are
  * skipped globally (Vitest / jsdom), renders the active step synchronously without delaying unmount.
  */
 export function TkStepTransition({
@@ -60,9 +63,9 @@ export function TkStepTransition({
       <m.div
         key={stepKey}
         className={cx("tk-v1-step-transition", className)}
-        initial={{ opacity: 0, x: direction * 8 }}
+        initial={{ opacity: 0, x: direction * STEP_OFFSET_PX }}
         animate={{ opacity: 1, x: 0, transition: STEP_ENTER_TRANSITION }}
-        exit={{ opacity: 0, x: direction * -6, transition: STEP_EXIT_TRANSITION }}
+        exit={{ opacity: 0, x: direction * -STEP_OFFSET_PX, transition: STEP_EXIT_TRANSITION }}
       >
         {children}
       </m.div>
@@ -119,8 +122,15 @@ export interface TkAnimatedQueueItemProps {
 }
 
 const STAGGER_STEP_S = 0.035;
-const MAX_STAGGER_DELAY_S = 0.24;
 const MAX_STAGGER_INDEX = 6;
+
+/**
+ * `TkStaggerItem` rhythm: 40ms per index, 8px of travel, and a delay cap that keeps the last item's
+ * entrance (delay + 180ms) inside 300ms. Items past the cap arrive together with the last one.
+ */
+const ENTRANCE_STAGGER_STEP_S = 0.04;
+const ENTRANCE_STAGGER_OFFSET_PX = 8;
+const ENTRANCE_MAX_DELAY_S = 0.3 - TK_DURATION.base;
 
 /**
  * One item inside a `TkAnimatedQueue`. Uses `layout="position"` so text never stretches while
@@ -258,7 +268,8 @@ export interface TkStaggerItemProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Restrained entrance item (opacity 0 -> 1, y 8 -> 0, 35ms per index capped at 240ms).
+ * Restrained entrance item (opacity 0 -> 1, y 8 -> 0, 40ms per index; the whole group settles
+ * within 300ms).
  * Renders a plain synchronous div when animations are globally skipped.
  */
 export function TkStaggerItem({ index = 0, className, children, ...props }: TkStaggerItemProps) {
@@ -270,13 +281,13 @@ export function TkStaggerItem({ index = 0, className, children, ...props }: TkSt
     );
   }
 
-  const delay = Math.min(Math.max(0, index) * STAGGER_STEP_S, MAX_STAGGER_DELAY_S);
+  const delay = Math.min(Math.max(0, index) * ENTRANCE_STAGGER_STEP_S, ENTRANCE_MAX_DELAY_S);
 
   return (
     <m.div
       {...(props as HTMLMotionProps<"div">)}
       className={className}
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: ENTRANCE_STAGGER_OFFSET_PX }}
       animate={{
         opacity: 1,
         y: 0,

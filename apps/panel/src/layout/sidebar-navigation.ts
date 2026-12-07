@@ -7,6 +7,7 @@ import type {
 } from "../components/design-system/index.js";
 import { resolveNavLabelKey } from "../lib/nav-label.js";
 import {
+  mostUrgentCountTone,
   routeCountKeys,
   routeCountTotal,
   SIDEBAR_COUNT_TONES,
@@ -123,17 +124,24 @@ export function buildSidebarNavigationItems(
   /** A route's own count, or `undefined` while there is nothing to show. */
   function routeBadge(route: RouteEntry): TkHierarchicalNavBadge | undefined {
     const count = routeCountTotal(route.navCount, counts);
-    const [firstKey] = routeCountKeys(route.navCount);
-    if (!firstKey || !count || count <= 0) return undefined;
-    const tone = SIDEBAR_COUNT_TONES[firstKey];
+    const keys = routeCountKeys(route.navCount);
+    if (keys.length === 0 || !count || count <= 0) return undefined;
+    // Several counts in one badge: it is as urgent as the most urgent part that has something in it.
+    const tone = mostUrgentCountTone(
+      keys.filter((key) => (counts?.[key] ?? 0) > 0).map((key) => SIDEBAR_COUNT_TONES[key]),
+    );
     return { count, tone, label: getCountLabel(count, tone) };
   }
 
   /** A group shows the sum of what its entries show, so the number says where work is waiting. */
   function groupBadge(children: readonly RouteEntry[]): TkHierarchicalNavBadge | undefined {
-    const count = children.reduce((sum, child) => sum + (routeBadge(child)?.count ?? 0), 0);
+    const badges = children
+      .map(routeBadge)
+      .filter((badge): badge is TkHierarchicalNavBadge => badge !== undefined);
+    const count = badges.reduce((sum, badge) => sum + badge.count, 0);
     if (count <= 0) return undefined;
-    return { count, tone: "attention", label: getCountLabel(count, "attention") };
+    const tone = mostUrgentCountTone(badges.map((badge) => badge.tone ?? "attention"));
+    return { count, tone, label: getCountLabel(count, tone) };
   }
 
   function childEntry(child: RouteEntry) {

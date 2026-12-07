@@ -549,6 +549,11 @@
   border-bottom: 0;
 }
 
+.tk-v1-table-frame tbody tr,
+.tk-v1-table-frame .tk-v1-table-row-action td {
+  transition: background-color var(--tk-v1-duration-row) var(--tk-v1-ease-standard);
+}
+
 .tk-v1-table-frame tbody tr:hover {
   background: var(--tk-v1-selected-row);
 }
