@@ -648,6 +648,7 @@
 }
 
 .tk-v1-tabs-rail .tk-v1-tab {
+  isolation: isolate;
   align-items: center;
   justify-content: flex-start;
   height: auto;
@@ -658,20 +659,34 @@
   text-align: left;
 }
 
-.tk-v1-tabs-rail .tk-v1-tab::after {
-  display: none;
-}
-
 .tk-v1-tabs-rail .tk-v1-tab:hover {
   background: color-mix(in srgb, var(--tk-v1-fg-default) 4%, transparent);
 }
 
 .tk-v1-tabs-rail .tk-v1-tab-active,
 .tk-v1-tabs-rail .tk-v1-tab[data-state="active"] {
-  border-color: var(--tk-v1-border-default);
+  color: var(--tk-v1-fg-default);
+}
+
+.tk-v1-tab-rail-indicator {
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-3);
   background: var(--tk-v1-bg-raised);
   box-shadow: var(--tk-v1-elevation-1);
-  color: var(--tk-v1-fg-default);
+  pointer-events: none;
+}
+
+.tk-v1-tab-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  width: 100%;
 }
 
 .tk-v1-tab-icon {
@@ -759,6 +774,8 @@
 }
 
 .tk-v1-segmented-item {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -773,11 +790,7 @@
   color: var(--tk-v1-fg-secondary);
   font: 500 var(--tk-v1-type-control) / 1 var(--tk-v1-font-sans);
   cursor: pointer;
-  transition:
-    background-color var(--tk-v1-fast),
-    border-color var(--tk-v1-fast),
-    box-shadow var(--tk-v1-fast),
-    color var(--tk-v1-fast);
+  transition: color var(--tk-v1-fast);
 }
 
 .tk-v1-segmented-md .tk-v1-segmented-item {
@@ -792,11 +805,27 @@
 .tk-v1-segmented-item-active,
 .tk-v1-segmented-item[data-state="active"],
 .tk-v1-segmented-item[data-state="checked"] {
-  border-color: var(--tk-v1-border-default);
-  background: var(--tk-v1-bg-raised);
-  box-shadow: var(--tk-v1-elevation-1);
   color: var(--tk-v1-fg-default);
   font-weight: 600;
+}
+
+.tk-v1-segmented-indicator {
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-3);
+  background: var(--tk-v1-bg-raised);
+  box-shadow: var(--tk-v1-elevation-1);
+  pointer-events: none;
+}
+
+.tk-v1-segmented-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
 }
 
 .tk-v1-segmented-item:focus-visible {
@@ -808,18 +837,18 @@
   cursor: not-allowed;
 }
 
-.tk-v1-segmented-item > span {
+.tk-v1-segmented-content > span {
   display: grid;
   gap: 2px;
   text-align: left;
 }
 
-.tk-v1-segmented-item > span strong {
+.tk-v1-segmented-content > span strong {
   font-size: inherit;
   font-weight: 600;
 }
 
-.tk-v1-segmented-item > span small {
+.tk-v1-segmented-content > span small {
   color: var(--tk-v1-fg-muted);
   font-size: var(--tk-v1-type-supporting);
   font-weight: 400;
@@ -843,7 +872,7 @@
   transition: color var(--tk-v1-fast);
 }
 
-.tk-v1-tab::after {
+.tk-v1-tab-indicator {
   position: absolute;
   right: 8px;
   bottom: -1px;
@@ -851,12 +880,7 @@
   height: 2px;
   border-radius: 2px 2px 0 0;
   background: var(--tk-v1-accent);
-  content: "";
-  opacity: 0;
-  transform: scaleX(0.5);
-  transition:
-    opacity var(--tk-v1-base),
-    transform var(--tk-v1-base);
+  pointer-events: none;
 }
 
 .tk-v1-tab:hover {
@@ -867,12 +891,6 @@
 .tk-v1-tab[data-state="active"] {
   color: var(--tk-v1-accent-text);
   font-weight: 600;
-}
-
-.tk-v1-tab-active::after,
-.tk-v1-tab[data-state="active"]::after {
-  opacity: 1;
-  transform: scaleX(1);
 }
 
 .tk-v1-tab:focus-visible {

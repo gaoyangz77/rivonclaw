@@ -16,8 +16,10 @@ import {
   type TextareaHTMLAttributes,
 } from "react";
 import { ChevronDown, CircleAlert, CircleCheck, Inbox, Info, TriangleAlert } from "lucide-react";
+import * as m from "motion/react-m";
 import { Select, type SelectOption } from "../inputs/Select.js";
 import { FieldSupport, describedBy, fieldSupportIds } from "./FieldSupport.js";
+import { TK_SPRING_SNAPPY } from "./motion.js";
 import { TkProgress, type TkProgressTone } from "./Progress.js";
 import "./tk-v1.css";
 
@@ -867,6 +869,7 @@ export function TkTabs({
   ...props
 }: TkTabsProps) {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const indicatorGroupId = useId();
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -921,16 +924,34 @@ export function TkTabs({
             onClick={() => onChange(item.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
           >
-            {item.icon ? <span className="tk-v1-tab-icon">{item.icon}</span> : null}
-            {item.description ? (
-              <span className="tk-v1-tab-copy">
-                <strong>{item.label}</strong>
-                <small>{item.description}</small>
-              </span>
-            ) : (
-              item.label
-            )}
-            {item.count !== undefined && <span className="tk-v1-tab-count">{item.count}</span>}
+            {selected && variant === "rail" ? (
+              <m.span
+                className="tk-v1-tab-rail-indicator"
+                layoutId={`tk-tab-rail-${indicatorGroupId}`}
+                transition={TK_SPRING_SNAPPY}
+                aria-hidden="true"
+              />
+            ) : null}
+            <span className="tk-v1-tab-content">
+              {item.icon ? <span className="tk-v1-tab-icon">{item.icon}</span> : null}
+              {item.description ? (
+                <span className="tk-v1-tab-copy">
+                  <strong>{item.label}</strong>
+                  <small>{item.description}</small>
+                </span>
+              ) : (
+                item.label
+              )}
+              {item.count !== undefined && <span className="tk-v1-tab-count">{item.count}</span>}
+            </span>
+            {selected && variant === "line" ? (
+              <m.span
+                className="tk-v1-tab-indicator"
+                layoutId={`tk-tab-line-${indicatorGroupId}`}
+                transition={TK_SPRING_SNAPPY}
+                aria-hidden="true"
+              />
+            ) : null}
           </button>
         );
       })}
@@ -962,6 +983,7 @@ export function TkSegmented({
   ...props
 }: TkSegmentedProps) {
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const indicatorGroupId = useId();
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -1011,7 +1033,15 @@ export function TkSegmented({
             onClick={() => onChange(item.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
           >
-            {item.label}
+            {selected ? (
+              <m.span
+                className="tk-v1-segmented-indicator"
+                layoutId={`tk-seg-${indicatorGroupId}`}
+                transition={TK_SPRING_SNAPPY}
+                aria-hidden="true"
+              />
+            ) : null}
+            <span className="tk-v1-segmented-content">{item.label}</span>
           </button>
         );
       })}

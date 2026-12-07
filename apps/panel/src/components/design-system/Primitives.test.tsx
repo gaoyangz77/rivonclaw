@@ -739,4 +739,60 @@ describe("design-system primitives", () => {
     expect(container.firstElementChild?.getAttribute("aria-busy")).toBeNull();
     expect(container.firstElementChild?.className).not.toContain("tk-v1-table-frame-busy");
   });
+
+  it("moves the single shared indicator across TkTabs (line and rail) and TkSegmented", () => {
+    function Switcher() {
+      const [line, setLine] = useState("a");
+      const [rail, setRail] = useState("r1");
+      const [seg, setSeg] = useState("s1");
+      return (
+        <>
+          <TkTabs
+            label="Line tabs"
+            value={line}
+            onChange={setLine}
+            items={[
+              { id: "a", label: "Alpha" },
+              { id: "b", label: "Beta" },
+            ]}
+          />
+          <TkTabs
+            label="Rail tabs"
+            variant="rail"
+            value={rail}
+            onChange={setRail}
+            items={[
+              { id: "r1", label: "One", description: "First" },
+              { id: "r2", label: "Two", description: "Second" },
+            ]}
+          />
+          <TkSegmented
+            label="Mode"
+            value={seg}
+            onChange={setSeg}
+            items={[
+              { id: "s1", label: "Day" },
+              { id: "s2", label: "Week" },
+            ]}
+          />
+        </>
+      );
+    }
+
+    const { container } = render(<Switcher />);
+    expect(container.querySelectorAll(".tk-v1-tab-indicator")).toHaveLength(1);
+    expect(container.querySelectorAll(".tk-v1-tab-rail-indicator")).toHaveLength(1);
+    expect(container.querySelectorAll(".tk-v1-segmented-indicator")).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("tab", { name: "Beta" }));
+    expect(screen.getByRole("tab", { name: "Beta" }).querySelector(".tk-v1-tab-indicator")).not.toBeNull();
+    expect(screen.getByRole("tab", { name: "Alpha" }).querySelector(".tk-v1-tab-indicator")).toBeNull();
+
+    fireEvent.click(screen.getByRole("tab", { name: /Two/ }));
+    expect(screen.getByRole("tab", { name: /Two/ }).querySelector(".tk-v1-tab-rail-indicator")).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Week" }));
+    expect(screen.getByRole("radio", { name: "Week" }).querySelector(".tk-v1-segmented-indicator")).not.toBeNull();
+    expect(screen.getByRole("radio", { name: "Day" }).querySelector(".tk-v1-segmented-indicator")).toBeNull();
+  });
 });

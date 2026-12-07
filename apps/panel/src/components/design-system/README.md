@@ -1009,6 +1009,14 @@ the `motion-boundary` guard:
   (at most 30 items, such as diagnostic strips, toasts and attention cards). Never wrap `TkTableFrame`
   rows in `layout` animation.
 
+### 6.35 Toast notifications (`TkToastViewport`, `ToastProvider`)
+
+`TkToastViewport` owns transient feedback at `--tk-v1-z-toast`: semantic icons across `success`,
+`warning`, `error` and `ai` tones, optional `description` and single `action` button (Undo / View),
+a 2px bottom countdown trace that pauses while hovered or keyboard-focused, and a maximum stack of
+three visible toasts. `ToastProvider` stays backward-compatible with `showToast(message, type)` and
+also accepts `showToast(message, { type, description, action, durationMs })`.
+
 ## 7. AI interaction patterns
 
 AI state is expressed with a signal system rather than sparkles.
