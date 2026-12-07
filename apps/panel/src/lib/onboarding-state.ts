@@ -16,6 +16,7 @@ export type OnboardingAssistantCompletion = "affiliate" | "cs" | null;
 export interface OnboardingAssistantUiState {
   open: boolean;
   justCompleted: OnboardingAssistantCompletion;
+  completionModalOpen: boolean;
 }
 
 export type OnboardingMilestones = Record<OnboardingMilestoneKey, boolean>;
@@ -65,6 +66,7 @@ const ALL_MODULE_GUIDE_KEYS = [
   "affiliateRulesNavNux",
   "csRulesPageNux",
   "affiliateRulesPageNux",
+  "onboardingCompletionModal",
 ] as const;
 
 function createDefaultState(): OnboardingState {
@@ -93,6 +95,7 @@ let stateRevision = 0;
 let assistantUiState: OnboardingAssistantUiState = {
   open: false,
   justCompleted: null,
+  completionModalOpen: false,
 };
 const assistantUiListeners = new Set<() => void>();
 
@@ -124,7 +127,7 @@ export function useOnboardingAssistantUi(): OnboardingAssistantUiState {
 export function openOnboardingAssistant(
   justCompleted: OnboardingAssistantCompletion = null,
 ): OnboardingAssistantUiState {
-  assistantUiState = { open: true, justCompleted };
+  assistantUiState = { open: true, justCompleted, completionModalOpen: false };
   notifyAssistantUiListeners();
   return assistantUiState;
 }
@@ -133,7 +136,22 @@ export function closeOnboardingAssistant(): OnboardingAssistantUiState {
   if (!assistantUiState.open && assistantUiState.justCompleted === null) {
     return assistantUiState;
   }
-  assistantUiState = { open: false, justCompleted: null };
+  assistantUiState = { ...assistantUiState, open: false, justCompleted: null };
+  notifyAssistantUiListeners();
+  return assistantUiState;
+}
+
+export function openOnboardingCompletionModal(): OnboardingAssistantUiState {
+  assistantUiState = { open: false, justCompleted: null, completionModalOpen: true };
+  notifyAssistantUiListeners();
+  return assistantUiState;
+}
+
+export function closeOnboardingCompletionModal(): OnboardingAssistantUiState {
+  if (!assistantUiState.completionModalOpen) {
+    return assistantUiState;
+  }
+  assistantUiState = { ...assistantUiState, completionModalOpen: false };
   notifyAssistantUiListeners();
   return assistantUiState;
 }
@@ -289,7 +307,7 @@ export function setOnboardingUserScope(userId: string | null): void {
   stateRevision += 1;
   hydrateInFlight = null;
   currentState = createDefaultState();
-  assistantUiState = { open: false, justCompleted: null };
+  assistantUiState = { open: false, justCompleted: null, completionModalOpen: false };
   notifyListeners();
   notifyAssistantUiListeners();
 }
@@ -546,7 +564,7 @@ export function resetOnboardingStateForTests(): void {
   stateRevision += 1;
   hydrateInFlight = null;
   currentState = createDefaultState();
-  assistantUiState = { open: false, justCompleted: null };
+  assistantUiState = { open: false, justCompleted: null, completionModalOpen: false };
   notifyListeners();
   notifyAssistantUiListeners();
 }

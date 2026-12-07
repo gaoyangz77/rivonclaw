@@ -130,7 +130,7 @@ export const ModuleNuxBanner = observer(function ModuleNuxBanner({
 });
 
 export interface StoreDiagnosticPromptItem {
-  id: "checkup" | "affiliate" | "csPlaybook";
+  id: "checkup" | "ads" | "csPlaybook";
   label: string;
   prompt: string;
 }
@@ -168,9 +168,9 @@ export function useStoreDiagnosticPrompts(): StoreDiagnosticContext {
           prompt: t("onboardingModules.chatDiagCheckupPrompt", { shopName }),
         },
         {
-          id: "affiliate",
-          label: t("onboardingModules.chatDiagAffiliateLabel"),
-          prompt: t("onboardingModules.chatDiagAffiliatePrompt", { shopName }),
+          id: "ads",
+          label: t("onboardingModules.chatDiagAdsLabel"),
+          prompt: t("onboardingModules.chatDiagAdsPrompt", { shopName }),
         },
         {
           id: "csPlaybook",

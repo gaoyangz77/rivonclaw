@@ -42,11 +42,14 @@ import { SessionExpiredDialog } from "./components/modals/SessionExpiredDialog.j
 import { DesktopCloseoutGate } from "./components/closeout/DesktopCloseoutGate.js";
 import { FirstRunActivationModal } from "./components/onboarding/FirstRunActivationModal.js";
 import { OnboardingAssistantDrawer } from "./components/onboarding/OnboardingAssistantDrawer.js";
+import { OnboardingCompletionModal } from "./components/onboarding/OnboardingCompletionModal.js";
+import { onboardingGuideStepKeys } from "./components/onboarding/OnboardingGuideEntry.js";
 import { useToast } from "./components/Toast.js";
 import { useProductCategoryWarmup } from "./hooks/useProductCategoryWarmup.js";
 import {
   getOnboardingStateSnapshot,
   hydrateOnboardingState,
+  openOnboardingCompletionModal,
   resolveEffectiveMilestones,
   setOnboardingUserScope,
   syncRealShopPresence,
@@ -266,8 +269,40 @@ export const App = observer(function App() {
     shopCount,
     hasAnyCsEnabled: anyShopCsEnabled,
   });
+  const allOnboardingDone = onboardingGuideStepKeys().every(
+    (key) => effectiveOnboardingMilestones[key],
+  );
+  const prevAllOnboardingDoneRef = useRef<boolean | null>(null);
   const suppressOnboardingModals =
     firstRunModalOpen || currentPath === "/onboarding" || shopCount === 0;
+
+  useEffect(() => {
+    if (!shopsLoaded || !onboardingHydrated || !currentUserId || !currentUserIsOwner) {
+      prevAllOnboardingDoneRef.current = null;
+      return;
+    }
+    const previous = prevAllOnboardingDoneRef.current;
+    prevAllOnboardingDoneRef.current = allOnboardingDone;
+    if (
+      previous === false &&
+      allOnboardingDone &&
+      !onboardingState.assistantDismissed &&
+      !onboardingState.dismissedModuleGuides.onboardingCompletionModal
+    ) {
+      const timer = window.setTimeout(() => {
+        openOnboardingCompletionModal();
+      }, 900);
+      return () => window.clearTimeout(timer);
+    }
+  }, [
+    allOnboardingDone,
+    currentUserId,
+    currentUserIsOwner,
+    onboardingHydrated,
+    onboardingState.assistantDismissed,
+    onboardingState.dismissedModuleGuides.onboardingCompletionModal,
+    shopsLoaded,
+  ]);
 
   useEffect(() => {
     if (!shopsLoaded || !onboardingHydrated) return;
@@ -868,6 +903,7 @@ export const App = observer(function App() {
             onNavigate={navigate}
           />
           <OnboardingAssistantDrawer onNavigate={navigate} />
+          <OnboardingCompletionModal onNavigate={navigate} />
           <WhatsNewModal
             isOpen={showWhatsNew && !suppressOnboardingModals}
             onClose={() => setShowWhatsNew(false)}

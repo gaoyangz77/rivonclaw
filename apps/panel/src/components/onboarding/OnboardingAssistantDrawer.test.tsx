@@ -119,7 +119,15 @@ describe("OnboardingAssistantDrawer", () => {
     expect(graduation.textContent).toContain("新手设置全部完成");
     expect(screen.queryByTestId("onboarding-operations-map")).toBeNull();
 
+    // Reopening the full completion guide from the graduation banner works cleanly
+    fireEvent.click(screen.getByTestId("onboarding-open-completion-modal"));
+    expect(getOnboardingAssistantUiSnapshot().completionModalOpen).toBe(true);
+    expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
+
     // Reopen and test graduation hide button
+    act(() => {
+      openOnboardingAssistant(null);
+    });
     fireEvent.click(screen.getByTestId("onboarding-graduate-hide"));
     expect(getOnboardingStateSnapshot().assistantDismissed).toBe(true);
     expect(getOnboardingAssistantUiSnapshot().open).toBe(false);

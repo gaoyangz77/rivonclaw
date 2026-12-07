@@ -277,6 +277,11 @@ describe("StoreDiagnosticPromptStrip & useStoreDiagnosticPrompts", () => {
       expect.stringContaining("Brightloom Flagship"),
     );
 
+    fireEvent.click(screen.getByTestId("store-diag-card-ads"));
+    expect(onSelectPrompt).toHaveBeenCalledWith(
+      expect.stringContaining("GMV Max"),
+    );
+
     fireEvent.click(screen.getByTestId("store-diag-card-csPlaybook"));
     expect(onSelectPrompt).toHaveBeenCalledWith(
       expect.stringContaining("TK Copilot"),

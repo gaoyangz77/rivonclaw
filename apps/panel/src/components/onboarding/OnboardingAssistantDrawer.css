@@ -82,6 +82,13 @@
   color: var(--tk-v1-fg-secondary);
 }
 
+.onboarding-assistant-graduation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+}
+
 .onboarding-assistant-handoff {
   display: grid;
   gap: var(--tk-v1-space-2);

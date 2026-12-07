@@ -6,6 +6,7 @@ import { CloseIcon } from "../icons.js";
 import { hostSupports } from "../../host/index.js";
 import {
   closeOnboardingAssistant,
+  openOnboardingCompletionModal,
   requestOnboardingWizard,
   resolveEffectiveMilestones,
   setAssistantDismissed,
@@ -206,7 +207,15 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
           >
             <strong>{t("onboardingAssistant.graduationTitle")}</strong>
             <p>{t("onboardingAssistant.graduationDesc")}</p>
-            <div>
+            <div className="onboarding-assistant-graduation-actions">
+              <TkButton
+                variant="secondary"
+                size="sm"
+                onClick={() => openOnboardingCompletionModal()}
+                data-testid="onboarding-open-completion-modal"
+              >
+                {t("onboardingModules.completionReopenBtn")}
+              </TkButton>
               <TkButton
                 variant="primary"
                 size="sm"

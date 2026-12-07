@@ -33,4 +33,9 @@ export const EXTERNAL_LINKS = {
   get privacyPolicy() {
     return firstPartyWebUrl("/privacy");
   },
+  /** Official user manual in Chinese or English */
+  manual(locale = "en"): string {
+    const manualLocale = locale.toLowerCase().startsWith("zh") ? "zh" : "en";
+    return firstPartyWebUrl(`/manual/${manualLocale}/`);
+  },
 } as const;
