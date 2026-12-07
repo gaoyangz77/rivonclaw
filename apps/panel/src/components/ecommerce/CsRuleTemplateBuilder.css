@@ -112,3 +112,7 @@
   font-size: var(--tk-v1-type-supporting);
   line-height: var(--tk-v1-line-supporting);
 }
+
+.cs-rule-builder-focus-slot {
+  margin-top: var(--tk-v1-space-8);
+}

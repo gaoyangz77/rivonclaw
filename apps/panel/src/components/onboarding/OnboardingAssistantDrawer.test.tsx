@@ -168,21 +168,17 @@ describe("OnboardingAssistantDrawer", () => {
     expect(guideEntry()).toBeNull();
   });
 
-  it("shows the Free plan note when connected and pricing switch is known, and hides it when null", () => {
+  it("does not render the retired Free plan banner inside the drawer in any pricing mode", () => {
     syncRealShopPresence(true);
     openOnboardingAssistant(null);
 
-    for (const enabled of [false, true]) {
+    for (const enabled of [false, true, null]) {
       mockStore.copilotPlan.enabled = enabled;
       render(<OnboardingAssistantDrawer onNavigate={vi.fn()} />);
-      expect(document.querySelector(".onboarding-assistant-trial-note")).toBeTruthy();
+      expect(screen.getByTestId("onboarding-assistant-drawer")).toBeTruthy();
+      expect(document.querySelector(".onboarding-assistant-trial-note")).toBeNull();
       cleanup();
     }
-
-    mockStore.copilotPlan.enabled = null;
-    render(<OnboardingAssistantDrawer onNavigate={vi.fn()} />);
-    expect(screen.getByTestId("onboarding-assistant-drawer")).toBeTruthy();
-    expect(document.querySelector(".onboarding-assistant-trial-note")).toBeNull();
   });
 
   it("says only that the shop is connected in the connect step, in every pricing mode", () => {
@@ -208,16 +204,5 @@ describe("OnboardingAssistantDrawer", () => {
     mockStore.currentUser = { userId: "user-2", isOwner: false };
     renderGuide();
     expect(guideEntry()).toBeNull();
-  });
-
-  it("frames the Free plan allowance clearly without any 14-day trial claim", () => {
-    syncRealShopPresence(true);
-    openOnboardingAssistant(null);
-
-    render(<OnboardingAssistantDrawer onNavigate={vi.fn()} />);
-    const note = document.querySelector(".onboarding-assistant-trial-note");
-    expect(note?.textContent).toContain("免费版生效中");
-    expect(note?.textContent).toContain("免费版额度");
-    expect(note?.textContent).not.toMatch(/14 天|免费试用/);
   });
 });

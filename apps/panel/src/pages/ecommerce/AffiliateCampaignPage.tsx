@@ -764,7 +764,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const [enableAffiliateAiOnCreate, setEnableAffiliateAiOnCreate] = useState(true);
   const [prereqAutoFixFailed, setPrereqAutoFixFailed] = useState(false);
   const [wizardStep, setWizardStep] = useState(1);
-  const [step2GuidanceReviewed, setStep2GuidanceReviewed] = useState(false);
   const [form, setForm] = useState<CampaignForm>(emptyForm);
   // Inline errors on the targets step appear only once the seller has tried
   // to continue; each one clears as soon as its field becomes valid.
@@ -2053,16 +2052,8 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     targetStepIssues.length === 0 &&
     Boolean(form.sellerContactEmail.trim()) &&
     Boolean(form.dailyTarget.trim());
-  const step2NeedsGuidancePause =
-    isGuidedActive && step2Ready && !step2GuidanceReviewed && !formIsCreatorList;
   const step3Ready =
     campaignMessageStepValid(form) && !templateContentIssue && !invitationTextIssue;
-
-  useEffect(() => {
-    if (!wizardOpen || wizardStep !== 2) {
-      setStep2GuidanceReviewed(false);
-    }
-  }, [wizardOpen, wizardStep]);
 
   const generateMessage = async () => {
     if (!productPreview) return;
@@ -4593,30 +4584,8 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                       <li>{t("ecommerce.affiliateCampaign.dynamicDiscoverySequential")}</li>
                       <li>{t("ecommerce.affiliateCampaign.dynamicDiscoveryPageLimit")}</li>
                     </ul>
-                    {isGuidedActive && (
-                      <TkAlert
-                        tone="info"
-                        data-testid="affiliate-guided-step2-guidance-note"
-                        title={t("onboardingAffiliate.step2GuidanceNoteTitle")}
-                        actions={
-                          step2NeedsGuidancePause ? (
-                            <TkButton
-                              type="button"
-                              variant="primary"
-                              size="sm"
-                              data-testid="affiliate-guided-step2-guidance-done"
-                              onClick={() => setStep2GuidanceReviewed(true)}
-                            >
-                              {t("onboardingAffiliate.step2GuidanceNoteCta")}
-                            </TkButton>
-                          ) : undefined
-                        }
-                      >
-                        {t("onboardingAffiliate.step2GuidanceNoteBody")}
-                      </TkAlert>
-                    )}
                     <GuidedFocus
-                      active={step2NeedsGuidancePause}
+                      active={isGuidedActive && step2Ready && !formIsCreatorList}
                       label={t("onboardingAssistant.coachStep2GuidanceOptional")}
                       placement="top"
                       autoScroll
@@ -4946,8 +4915,8 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                         />
                       </div>
                       <GuidedFocus
-                        active={isGuidedActive && step3Ready && skipDirectMessage}
-                        label={t("onboardingAssistant.coachStep3Preview")}
+                        active={isGuidedActive && step3Ready}
+                        label={t("onboardingAssistant.coachStep3InvitationPreview")}
                         placement="bottom"
                         autoScroll
                         className="affiliate-campaign-message-preview-slot"
@@ -5072,7 +5041,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                             active={isGuidedActive && step3Ready && !skipDirectMessage}
                             label={t("onboardingAssistant.coachStep3Preview")}
                             placement="bottom"
-                            autoScroll
                             className="affiliate-campaign-message-preview-slot"
                           >
                             <div
@@ -5391,7 +5359,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                 active={
                   isGuidedActive &&
                   ((wizardStep === 1 && step1ProductReady) ||
-                    (wizardStep === 2 && step2Ready && !step2NeedsGuidancePause) ||
+                    (wizardStep === 2 && step2Ready) ||
                     (wizardStep === 3 && step3Ready))
                 }
                 label={

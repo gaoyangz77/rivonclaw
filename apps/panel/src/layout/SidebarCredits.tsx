@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { TkUsageCard } from "../components/design-system/index.js";
-import { creditLevel, formatCredits } from "../lib/copilot-plan.js";
+import { COPILOT_FREE_PLAN_ID, creditLevel, formatCredits } from "../lib/copilot-plan.js";
 import "./SidebarCredits.css";
 
 export const SIDEBAR_CREDITS_TARGET_PATH = "/account/billing";
@@ -35,7 +35,8 @@ export function SidebarCredits({
   const used = formatCredits(Math.max(0, usedCredits), locale);
   const allowance = formatCredits(allowanceCredits, locale);
   const title = t("copilotPlan.credits.title");
-  const planName = t(`copilotPlan.plans.${planId}`);
+  const normalizedPlanId = planId === "FREE" ? COPILOT_FREE_PLAN_ID : planId;
+  const planName = t(`copilotPlan.plans.${normalizedPlanId}`);
   const detail = t("copilotPlan.sidebar.usedOfAllowance", { used, allowance });
 
   return (

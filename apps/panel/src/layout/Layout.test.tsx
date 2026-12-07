@@ -493,6 +493,20 @@ describe("Layout credit plans (ADR-136)", () => {
     expect(card.className).not.toMatch(/usage-card-(warning|danger)/);
   });
 
+  it("normalizes legacy FREE planId to copilotPlan.plans.COPILOT_FREE", () => {
+    useCreditPlans(0, 1000);
+    const freeStatus = status(0, 1000);
+    storeState.copilotStatus = {
+      ...freeStatus,
+      plan: { ...freeStatus.plan, planId: "FREE" },
+    };
+    renderShell();
+
+    const card = document.querySelector<HTMLElement>(".sidebar-credits")!;
+    expect(card.textContent).toContain("copilotPlan.plans.COPILOT_FREE");
+    expect(card.textContent).not.toContain("copilotPlan.plans.FREE");
+  });
+
   it("opens the plan page when the card is clicked", () => {
     useCreditPlans(2640, 4000);
     const { onNavigate } = renderShell();

@@ -2434,7 +2434,7 @@ async function maybeHandleMockGraphQL(req, parsed) {
             enabled: true,
             plan: {
               __typename: "CopilotPlanSummary",
-              planId: "FREE",
+              planId: "COPILOT_FREE",
               featureGroup: "STARTER",
               features: [
                 "ABANDONED_CART_FOLLOW_UP",

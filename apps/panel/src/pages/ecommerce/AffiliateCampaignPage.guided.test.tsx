@@ -762,16 +762,16 @@ describe("AffiliateCampaignPage guided mode", () => {
         expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("2");
       });
 
-      // Step 2 Rules tip + Optional AI guidance review pause
+      // Step 2 Rules tip + non-blocking optional AI guidance highlight (no alert banner)
       expect(screen.getByTestId("affiliate-guided-step2-rules-tip").textContent).toContain(
         "Creator Rules",
       );
       fireEvent.click(screen.getByTestId("affiliate-apply-starter-defaults"));
-      const guidanceNote = screen.getByTestId("affiliate-guided-step2-guidance-note");
-      expect(guidanceNote.textContent).toMatch(/Optional/i);
-      const guidanceDoneBtn = screen.getByTestId("affiliate-guided-step2-guidance-done");
-      fireEvent.click(guidanceDoneBtn);
-      expect(screen.queryByTestId("affiliate-guided-step2-guidance-done")).toBeNull();
+      expect(screen.queryByTestId("affiliate-guided-step2-guidance-note")).toBeNull();
+      const guidanceTextarea = screen.getByLabelText(
+        i18n.t("ecommerce.affiliateCampaign.searchPlanGuidance"),
+      );
+      expect(guidanceTextarea.closest('[data-guided-focus="active"]')).toBeTruthy();
 
       fireEvent.click(
         screen.getByRole("button", { name: new RegExp(i18n.t("ecommerce.affiliateCampaign.continue"), "i") }),
@@ -795,6 +795,8 @@ describe("AffiliateCampaignPage guided mode", () => {
       await waitFor(() => {
         expect(mockState.suggestMessage).toHaveBeenCalled();
       });
+      const invitationPreview = screen.getByTestId("affiliate-invitation-preview");
+      expect(invitationPreview.closest('[data-guided-focus="active"]')).toBeTruthy();
       const dmPreview = screen.getByTestId("affiliate-dm-preview");
       expect(dmPreview.closest('[data-guided-focus="active"]')).toBeTruthy();
 

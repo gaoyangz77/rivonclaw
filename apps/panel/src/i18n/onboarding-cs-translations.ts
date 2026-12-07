@@ -36,6 +36,36 @@ const en = {
 
     // Step 1: Rules & After-sale Redlines
     step1Title: "Step 1: Reply rules & after-sale redlines",
+    step1BaselineIntro:
+      "AI Customer Service runs continuously once configured. Walk through each highlighted setting below to set scope, store tone, and refund boundaries — you can edit every rule anytime in Customer Service → CS Rules.",
+    focusScope: "Config 1 · All stores (recommended) or single shop",
+    focusCategory: "Config 2 · Pick store category to tailor reply rules",
+    focusRefundCap: "Config 3 · Set AI refund limit ($0 safest to start)",
+    focusRedlineSwitches: "Config 4 · Require damage photos & escalate threats",
+    focusBusinessPrompt: "Config 5 · Auto-filled from above; fine-tune anytime",
+    focusAfterSale: "Config 6 · Control AI refund approval (Off = safest)",
+    focusEscalationTriggers: "Config 1 · Choose when AI stops & alerts a human",
+    focusEscalationChannel: "Config 2 · In-app always on; WeChat/Feishu optional",
+    focusLogistics: "Optional · Auto-remind pickup & failed deliveries",
+    focusBadReview: "Optional · Politely follow up on <=3★ reviews",
+    focusTranslation: "Recommended · Auto-translate escalated chats only",
+    focusKnowledge: "Optional · Add top-SKU FAQs & usage (cross-store)",
+    focusStep3Next: "Save & go to preview and turn on",
+    focusPreview: "Preview · Confirm AI follows your new rules",
+    focusPostSetupGuide: "Where to edit later · All CS & advanced settings",
+    postSetupTitle: "After setup: where to modify & what advanced settings exist",
+    postSetupIntro:
+      "Unlike one-off outreach campaigns, AI Customer Service stays active in the background once configured. You never need to re-run this wizard — open the pages below anytime to view all settings or tune advanced options:",
+    postSetupAllSettingsBadge: "All Settings",
+    postSetupRulesTitle: "All CS settings hub: Customer Service → CS Rules",
+    postSetupRulesDesc:
+      "View and edit every setting from this wizard (AI switch, store prompt, refund rules, escalation route, logistics, bad-review follow-up, auto-translation). Supports account-wide inheritance plus per-shop append/override, and advanced options not expanded here: per-shop multi-stage unpaid-order reminders and custom bad-review star/day/attempt thresholds.",
+    postSetupKnowledgeTitle: "Cross-store product details: Product Knowledge",
+    postSetupKnowledgeDesc:
+      "Add usage guides, sizing, shipping, and warranty Q&As for bestsellers and high-return SKUs — automatically shared across all stores by SKU.",
+    postSetupWorkspaceTitle: "Daily human workbench: Conversations / After-Sale Review / Bad Reviews",
+    postSetupWorkspaceDesc:
+      "Review AI replies or take over any buyer chat, approve pending refund/return requests in After-Sale Review, and monitor low-rating follow-ups.",
     officialReplyReminder:
       "Before turning on: (1) Turn off TikTok Seller Center's built-in auto-reply so two bots never reply simultaneously. (2) AI Customer Service assigns chats to the owner account so AI can respond; you and your staff can still reply manually anytime in Conversations. (3) Turning AI off never loses synced messages.",
     platformNoteTitle: "Platform defaults already covered (no need to repeat)",
@@ -280,6 +310,36 @@ const zh: OnboardingCsBundle = {
     selectShopLabel: "选择目标店铺",
 
     step1Title: "第 1 步：回复规则 & 售后红线",
+    step1BaselineIntro:
+      "AI 客服是一次配好、长期运行的底层规则。依次确认下方高亮的几项配置（应用范围、类目话术、补偿与退款红线），配好后随时可在「客服 → 客服规则」修改。",
+    focusScope: "配置① · 选全店继承（推荐）或仅当前单店",
+    focusCategory: "配置② · 选主营类目，自动生成匹配话术",
+    focusRefundCap: "配置③ · 设 AI 补偿额度（新手选 $0 最稳）",
+    focusRedlineSwitches: "配置④ · 开启破损先要照片与差评转人工",
+    focusBusinessPrompt: "配置⑤ · 上方选项已自动写入，可补本店话术",
+    focusAfterSale: "配置⑥ · 决定 AI 能否直接审批退款（默认关）",
+    focusEscalationTriggers: "配置① · 勾选哪些情况 AI 必须停手转人工",
+    focusEscalationChannel: "配置② · 站内默认生效，可选绑微信/飞书推送",
+    focusLogistics: "按需开启 · 自动提醒取件与派送异常",
+    focusBadReview: "按需开启 · 自动礼貌跟进 ≤3 星低分评价",
+    focusTranslation: "推荐配置 · 选「仅转人工翻译」最省额度",
+    focusKnowledge: "选填提效 · 补主推款 Q&A 与卖点，跨店生效",
+    focusStep3Next: "选好后点此保存，下一步预览并开启",
+    focusPreview: "效果预览 · 确认 AI 按刚设的红线回复",
+    focusPostSetupGuide: "后续修改必看 · 全部设置与高级项都在这",
+    postSetupTitle: "配置完成后：去哪里修改？还有哪些高级设置？",
+    postSetupIntro:
+      "AI 客服配好后即长期稳定运行，后续不用重走本向导。想查看全部设置、改规则或调优高级项，随时直接进入以下页面：",
+    postSetupAllSettingsBadge: "全部设置",
+    postSetupRulesTitle: "全部客服设置总入口：客服 → 客服规则",
+    postSetupRulesDesc:
+      "集中查看并修改本向导的所有配置（AI 总开关、业务提示词、退款规则、转人工渠道、物流提醒、差评跟进、自动翻译）；支持「全店继承 / 单店追加 / 单店独立覆盖」，还可配置向导未展开的高级项：「未付款订单多阶段催付（按店铺）」与「差评跟进星级/回溯天数/跟进次数」。",
+    postSetupKnowledgeTitle: "跨店商品资料补充：知识库",
+    postSetupKnowledgeDesc:
+      "补充热卖款与高退货商品的使用说明、发货/尺码/质保 Q&A，按 SKU 跨全部店铺自动生效。",
+    postSetupWorkspaceTitle: "日常人工工作台：会话 / 售后审核 / 差评跟进",
+    postSetupWorkspaceDesc:
+      "随时查看 AI 回复或人工接管转人工会话、在「售后审核」拍板待审批退款退货、在「差评跟进」追踪低分评价进展。",
     officialReplyReminder:
       "开启前请注意：① 请关闭 TikTok 商家后台自带的机械自动回复，避免双机器人重复回复；② 开启 AI 客服后，店铺会话会分配给店主账号以便 AI 接入，你和同事仍可随时在「会话」页人工回复；③ 随时可关闭 AI 客服，关闭后已同步消息永不丢失。",
     platformNoteTitle: "平台已默认兜底，不用重复写",

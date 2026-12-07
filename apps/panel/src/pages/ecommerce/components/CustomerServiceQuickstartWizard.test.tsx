@@ -620,4 +620,91 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
     expect(snap.firstRunModalDismissed).toBe(false);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it("highlights key configurations across all 4 steps and explains where to edit & tune advanced settings in Step 4", async () => {
+    const { shop } = createMockShop({ enabled: false });
+    mockEntityStore.shops = [shop];
+    const onOpenSettings = vi.fn();
+    const onClose = vi.fn();
+
+    render(
+      <CustomerServiceQuickstartWizard
+        isOpen
+        onClose={onClose}
+        onOpenSettings={onOpenSettings}
+        shop={shop}
+        isDemo={false}
+      />,
+    );
+
+    // Step 1: scope, category, refund cap, prompt, and after-sale redlines are all highlighted
+    expect(screen.getByTestId("cs-wizard-step1-intro")).toBeTruthy();
+    const scopeGroup = screen.getByRole("radiogroup", { name: "应用范围" });
+    expect(scopeGroup.closest('[data-guided-focus="active"]')).toBeTruthy();
+    const categoryGroup = screen.getByRole("group", { name: "店铺主营类目" });
+    expect(categoryGroup.closest('[data-guided-focus="active"]')).toBeTruthy();
+    const refundGroup = screen.getByRole("radiogroup", {
+      name: "AI 可自行答应的退款 / 补偿额度",
+    });
+    expect(refundGroup.closest('[data-guided-focus="active"]')).toBeTruthy();
+    const promptInput = screen.getByLabelText("业务提示词（回复规则与语气）");
+    expect(promptInput.closest('[data-guided-focus="active"]')).toBeTruthy();
+    const afterSaleSwitch = screen.getByRole("checkbox", {
+      name: /AI 是否可直接同意 \/ 拒绝退款退货/,
+    });
+    expect(afterSaleSwitch.closest('[data-guided-focus="active"]')).toBeTruthy();
+
+    // Step 2: triggers & destination panels are highlighted
+    fireEvent.click(screen.getByRole("button", { name: "保存规则并下一步" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("cs-wizard-step-2")).toBeTruthy();
+    });
+    const triggerCheckbox = screen.getByRole("checkbox", { name: "超出补偿上限或售后规则金额时" });
+    expect(triggerCheckbox.closest('[data-guided-focus="active"]')).toBeTruthy();
+    expect(
+      screen
+        .getByText("第二部分 · 通知发到哪里")
+        .closest('[data-guided-focus="active"]'),
+    ).toBeTruthy();
+
+    // Step 3: logistics, bad-review, translation, knowledge, and Next CTA are highlighted
+    fireEvent.click(screen.getByRole("button", { name: "仅用站内待处理，下一步" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("cs-wizard-step-3")).toBeTruthy();
+    });
+    expect(
+      screen.getByRole("checkbox", { name: /取件提醒/ }).closest('[data-guided-focus="active"]'),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByRole("checkbox", { name: /开启 AI 差评跟进/ })
+        .closest('[data-guided-focus="active"]'),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByRole("radiogroup", { name: "消息自动翻译" })
+        .closest('[data-guided-focus="active"]'),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "打开知识库" }).closest('[data-guided-focus="active"]'),
+    ).toBeTruthy();
+
+    // Step 4: preview + comprehensive post-setup settings guide are highlighted and navigable
+    fireEvent.click(screen.getByRole("button", { name: "保存并下一步：预览与开启" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("cs-wizard-step-4")).toBeTruthy();
+    });
+    expect(
+      screen.getByText("AI 模拟回复预览（只读）").closest('[data-guided-focus="active"]'),
+    ).toBeTruthy();
+    const postSetupGuide = screen.getByTestId("cs-wizard-post-setup-guide");
+    expect(postSetupGuide.closest('[data-guided-focus="active"]')).toBeTruthy();
+    expect(postSetupGuide.textContent).toContain("客服 → 客服规则");
+    expect(postSetupGuide.textContent).toContain("未付款订单多阶段催付");
+    expect(postSetupGuide.textContent).toContain("单店独立覆盖");
+
+    fireEvent.click(screen.getByRole("button", { name: "客服 → 客服规则" }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

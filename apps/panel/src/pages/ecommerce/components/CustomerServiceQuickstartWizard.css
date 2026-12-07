@@ -196,6 +196,10 @@
   gap: var(--tk-v1-space-2);
   margin-top: var(--tk-v1-space-2);
 }
+
+.cs-nux-focus-slot {
+  margin-top: var(--tk-v1-space-8);
+}
 .cs-nux-page-banner-row {
   display: flex;
   flex-wrap: wrap;

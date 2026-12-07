@@ -19,7 +19,6 @@ import {
 } from "../../lib/onboarding-state.js";
 import { openPanelRoute } from "../../lib/open-route.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
-import { onboardingPricingWording } from "../../lib/onboarding-pricing-wording.js";
 import "./OnboardingAssistantDrawer.css";
 
 interface AssistantStepDef {
@@ -278,15 +277,6 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
                 </TkButton>
               </div>
             ) : null}
-          </div>
-        )}
-
-        {connected && onboardingPricingWording(entityStore.copilotPlan.enabled) === "freePlan" && (
-          <div className="onboarding-assistant-trial-note">
-            <TkBadge tone="success" dot>
-              {t("onboardingAssistant.trialAutoActiveBadge")}
-            </TkBadge>
-            <span>{t("onboardingAssistant.trialAutoNote")}</span>
           </div>
         )}
 
