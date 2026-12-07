@@ -292,7 +292,7 @@ export const Layout = observer(function Layout({
       renderNavIcon(groupRoutes.find((route) => route.pageKey === "account") ?? groupRoutes[0]!),
     getFlyoutLabel: (label: string) => t("nav.secondaryNavigation", { label }),
     counts: sidebarCounts,
-    getCountLabel: (count: number, tone: "attention" | "warning") =>
+    getCountLabel: (count: number, tone: "attention" | "warning" | "accent") =>
       t(tone === "warning" ? "nav.countNeedsCheck" : "nav.countToHandle", { number: count }),
     nuxHints,
   };

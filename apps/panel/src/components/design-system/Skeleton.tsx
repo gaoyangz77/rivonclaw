@@ -5,7 +5,7 @@ function cx(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
 }
 
-export type TkSkeletonVariant = "metric" | "table-row" | "thread" | "kv" | "card";
+export type TkSkeletonVariant = "metric" | "table-row" | "thread" | "kv" | "card" | "list";
 
 export interface TkSkeletonProps {
   /**
@@ -16,10 +16,12 @@ export interface TkSkeletonProps {
    *   `TkTableFrame` (so the frame's 44px, or 36px compact, row height holds);
    * - `thread`: a conversation's alternating buyer and seller bubbles;
    * - `kv`: a `TkKeyValueList` of `rows` label/value pairs;
-   * - `card`: a panel's title, two lines of text and an action.
+   * - `card`: a panel's title, two lines of text and an action;
+   * - `list`: `rows` list entries of an avatar beside a name line and a preview line (a
+   *   conversation inbox, a creator list).
    */
   variant: TkSkeletonVariant;
-  /** Rows of `table-row`, `kv` and `thread`. */
+  /** Rows of `table-row`, `kv`, `thread` and `list`. */
   rows?: number;
   /** Cells per `table-row`. */
   columns?: number;
@@ -111,6 +113,22 @@ export function TkSkeleton({
             </div>
           ))}
         </div>
+      </div>
+    );
+  }
+
+  if (variant === "list") {
+    return (
+      <div className={cx("tk-v1-skeleton", "tk-v1-skeleton-list", className)} {...statusProps(label)}>
+        {Array.from({ length: rows }, (_, row) => (
+          <div key={row} className="tk-v1-skeleton-list-item">
+            <span className="tk-v1-skeleton-avatar" />
+            <span className="tk-v1-skeleton-list-lines">
+              <Bar width={widthAt(row, 2)} />
+              <Bar width={widthAt(row)} />
+            </span>
+          </div>
+        ))}
       </div>
     );
   }

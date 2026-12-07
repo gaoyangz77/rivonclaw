@@ -19,7 +19,8 @@ import { ChevronDown, CircleAlert, CircleCheck, Inbox, Info, TriangleAlert } fro
 import * as m from "motion/react-m";
 import { Select, type SelectOption } from "../inputs/Select.js";
 import { FieldSupport, describedBy, fieldSupportIds } from "./FieldSupport.js";
-import { TK_SPRING_SNAPPY } from "./motion.js";
+import { TK_SPRING_LIVELY } from "./motion.js";
+import { TkNumberTicker } from "./MotionPrimitives.js";
 import { TkProgress, type TkProgressTone } from "./Progress.js";
 import "./tk-v1.css";
 
@@ -832,6 +833,11 @@ export function TkChoiceSelect({
   );
 }
 
+/** Tab counts read as plain integers, the same text as before they were animated. */
+function formatTabCount(value: number): string {
+  return String(Math.round(value));
+}
+
 export interface TkTabItem {
   id: string;
   label: ReactNode;
@@ -928,7 +934,7 @@ export function TkTabs({
               <m.span
                 className="tk-v1-tab-rail-indicator"
                 layoutId={`tk-tab-rail-${indicatorGroupId}`}
-                transition={TK_SPRING_SNAPPY}
+                transition={TK_SPRING_LIVELY}
                 aria-hidden="true"
               />
             ) : null}
@@ -942,13 +948,18 @@ export function TkTabs({
               ) : (
                 item.label
               )}
-              {item.count !== undefined && <span className="tk-v1-tab-count">{item.count}</span>}
+              {item.count !== undefined && (
+                // A queue count rolls to its new value instead of jumping (README 6.36).
+                <span className="tk-v1-tab-count">
+                  <TkNumberTicker value={item.count} format={formatTabCount} />
+                </span>
+              )}
             </span>
             {selected && variant === "line" ? (
               <m.span
                 className="tk-v1-tab-indicator"
                 layoutId={`tk-tab-line-${indicatorGroupId}`}
-                transition={TK_SPRING_SNAPPY}
+                transition={TK_SPRING_LIVELY}
                 aria-hidden="true"
               />
             ) : null}
@@ -1037,7 +1048,7 @@ export function TkSegmented({
               <m.span
                 className="tk-v1-segmented-indicator"
                 layoutId={`tk-seg-${indicatorGroupId}`}
-                transition={TK_SPRING_SNAPPY}
+                transition={TK_SPRING_LIVELY}
                 aria-hidden="true"
               />
             ) : null}
@@ -1271,7 +1282,8 @@ export function TkMetric({
   note,
 }: {
   label: string;
-  value: string;
+  /** The figure: usually text, or a `TkNumberTicker` when the number updates live. */
+  value: ReactNode;
   /** A change ("+12% vs last week"); in the success tone unless `deltaTone` says otherwise. */
   delta?: string;
   /** The tone of `delta`: `success` (default) a favourable change, `warning` or `danger` an unfavourable one, `neutral` a change that is neither. */

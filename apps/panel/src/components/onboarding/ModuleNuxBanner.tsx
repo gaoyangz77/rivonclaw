@@ -6,6 +6,7 @@ import {
   TkBadge,
   TkButton,
   TkPanel,
+  useTkExitPresence,
   type TkBadgeTone,
 } from "../design-system/index.js";
 import {
@@ -19,6 +20,9 @@ import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { GuidedFocus } from "./GuidedCoach.js";
 import { onboardingGuideStepKeys } from "./OnboardingGuideEntry.js";
 import "./ModuleNuxBanner.css";
+
+/** A dismissed guide banner fades out over this long before it leaves the layout. */
+const BANNER_EXIT_MS = 120;
 
 export type ModuleNuxKey = "afterSale" | "badReview" | "ads";
 
@@ -66,15 +70,17 @@ export const ModuleNuxBanner = observer(function ModuleNuxBanner({
     hasAnyCsEnabled: shops.some((shop) => Boolean(shop.services?.customerService?.enabled)),
   });
   const allCoreDone = onboardingGuideStepKeys().every((key) => effectiveMilestones[key]);
-
-  if (
-    !shouldShowModuleNuxBanner(onboarding, {
+  const presence = useTkExitPresence(
+    shouldShowModuleNuxBanner(onboarding, {
       moduleKey,
       isOwner,
       allCoreDone,
       alreadyConfigured,
-    })
-  ) {
+    }),
+    BANNER_EXIT_MS,
+  );
+
+  if (!presence.present) {
     return null;
   }
 
@@ -84,7 +90,10 @@ export const ModuleNuxBanner = observer(function ModuleNuxBanner({
     <TkPanel
       variant="subtle"
       padding="none"
-      className={className ? `module-nux-banner ${className}` : "module-nux-banner"}
+      className={
+        className ? `module-nux-banner tk-v1-reveal ${className}` : "module-nux-banner tk-v1-reveal"
+      }
+      data-state={presence.closing ? "closed" : "open"}
       data-testid={testId ?? `module-nux-banner-${moduleKey}`}
     >
       <TkAlert
@@ -242,7 +251,7 @@ export const StoreDiagnosticPromptStrip = observer(function StoreDiagnosticPromp
       <TkPanel
         variant="subtle"
         padding="sm"
-        className={className ? `store-diag-panel ${className}` : "store-diag-panel"}
+        className={className ? `store-diag-panel tk-v1-reveal ${className}` : "store-diag-panel tk-v1-reveal"}
         data-testid="store-diagnostic-strip"
       >
         <div className="store-diag-top">
@@ -323,8 +332,12 @@ export const RulesGuideBanner = observer(function RulesGuideBanner({
   const onboarding = useOnboardingState();
   const entityStore = useEntityStore();
   const isOwner = entityStore.currentUser?.isOwner ?? true;
+  const presence = useTkExitPresence(
+    isOwner && !onboarding.dismissedModuleGuides[moduleKey],
+    BANNER_EXIT_MS,
+  );
 
-  if (!isOwner || onboarding.dismissedModuleGuides[moduleKey]) {
+  if (!presence.present) {
     return null;
   }
 
@@ -334,7 +347,8 @@ export const RulesGuideBanner = observer(function RulesGuideBanner({
     <TkPanel
       variant="subtle"
       padding="none"
-      className="module-nux-banner"
+      className="module-nux-banner tk-v1-reveal"
+      data-state={presence.closing ? "closed" : "open"}
       data-testid={`rules-guide-banner-${moduleKey}`}
     >
       <TkAlert

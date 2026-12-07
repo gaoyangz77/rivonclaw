@@ -46,4 +46,12 @@ describe("TkSkeleton", () => {
     expect(container.querySelectorAll(".tk-v1-kv-pair")).toHaveLength(2);
     expect(container.querySelectorAll(".tk-v1-skeleton-bubble")).toHaveLength(3);
   });
+
+  it("renders list entries of an avatar and two lines", () => {
+    render(<TkSkeleton variant="list" rows={4} label="Loading conversations" />);
+    const status = screen.getByRole("status", { name: "Loading conversations" });
+    expect(status.querySelectorAll(".tk-v1-skeleton-list-item")).toHaveLength(4);
+    expect(status.querySelectorAll(".tk-v1-skeleton-avatar")).toHaveLength(4);
+    expect(status.querySelectorAll(".tk-v1-skeleton-bar")).toHaveLength(8);
+  });
 });

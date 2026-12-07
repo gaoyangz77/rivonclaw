@@ -35,7 +35,7 @@
     var(--_tk-skeleton-base) 75%
   );
   background-size: 220% 100%;
-  animation: tk-v1-skeleton-sweep 1.4s linear infinite;
+  animation: tk-v1-skeleton-sweep var(--tk-v1-duration-shimmer) linear infinite;
 }
 
 .tk-v1-skeleton-bar-control {
@@ -144,6 +144,31 @@
 
 .tk-v1-skeleton-card-text {
   display: block;
+}
+
+.tk-v1-skeleton-list {
+  display: grid;
+}
+
+.tk-v1-skeleton-list-item {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--tk-v1-space-3);
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
+  border-bottom: 1px solid var(--tk-v1-border-subtle);
+}
+
+.tk-v1-skeleton-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--_tk-skeleton-base);
+}
+
+.tk-v1-skeleton-list-lines {
+  display: grid;
+  gap: var(--tk-v1-space-2);
 }
 
 @keyframes tk-v1-skeleton-sweep {

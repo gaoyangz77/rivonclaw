@@ -31,17 +31,37 @@ export type SidebarFetchedCountKey = Exclude<SidebarCountKey, "shopAlerts">;
 export const SIDEBAR_FETCHED_COUNT_KEYS: readonly SidebarFetchedCountKey[] =
   SIDEBAR_COUNT_KEYS.filter((key): key is SidebarFetchedCountKey => key !== "shopAlerts");
 
-/** Work waiting for a person is red; a shop that needs a look is amber. */
+/**
+ * Red is kept for what is urgent: an after-sale dispute, a bad review, an escalation the AI handed
+ * to a person, a Campaign whose search has stalled. A shop that needs a look is amber. Routine queues and unread conversations take the
+ * calm accent tint, so a busy sidebar does not read as a wall of alarms.
+ */
 export const SIDEBAR_COUNT_TONES: Readonly<Record<SidebarCountKey, TkCountPillTone>> = {
-  csConversations: "attention",
+  csConversations: "accent",
   afterSales: "attention",
   badReviews: "attention",
-  affiliateWorkbenchSamples: "attention",
-  affiliateWorkbenchMessages: "attention",
+  affiliateWorkbenchSamples: "accent",
+  affiliateWorkbenchMessages: "accent",
   affiliateWorkbenchEscalations: "attention",
   affiliateCampaignAttention: "attention",
   shopAlerts: "warning",
 };
+
+/** Most urgent first: a badge that sums several counts takes the tone of its most urgent part. */
+const SIDEBAR_COUNT_TONE_RANK: Readonly<Record<TkCountPillTone, number>> = {
+  attention: 2,
+  warning: 1,
+  accent: 0,
+};
+
+/** The most urgent of the given tones (`accent` when there are none). */
+export function mostUrgentCountTone(tones: Iterable<TkCountPillTone>): TkCountPillTone {
+  let result: TkCountPillTone = "accent";
+  for (const tone of tones) {
+    if (SIDEBAR_COUNT_TONE_RANK[tone] > SIDEBAR_COUNT_TONE_RANK[result]) result = tone;
+  }
+  return result;
+}
 
 export type SidebarCounts = Readonly<Partial<Record<SidebarCountKey, number>>>;
 

@@ -35,6 +35,7 @@ import {
   TkSection,
   TkSegmented,
   TkSelectionBar,
+  TkSkeleton,
   TkTableFrame,
   TkTabs,
   TkText,
@@ -800,11 +801,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
           </TkPanelBody>
         ) : null}
 
-        {listQuery.loading && items.length === 0 ? (
-          <TkPanelBody>
-            <TkLoadingState label={t("common.loading")} />
-          </TkPanelBody>
-        ) : listQuery.error && items.length === 0 ? (
+        {listQuery.error && items.length === 0 && !listQuery.loading ? (
           <TkPanelBody>
             <TkAlert
               tone="danger"
@@ -817,7 +814,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
               {t("common.operationFailed", { message: listQuery.error.message })}
             </TkAlert>
           </TkPanelBody>
-        ) : items.length === 0 ? (
+        ) : items.length === 0 && !listQuery.loading ? (
           <TkPanelBody>
             <TkEmptyState
               headingLevel={3}
@@ -827,7 +824,13 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
             />
           </TkPanelBody>
         ) : (
-          <TkTableFrame variant="embedded" busy={listQuery.loading}>
+          // The first load fills the real table with placeholder rows, so nothing jumps when the
+          // knowledge arrives; a refresh over loaded rows shows the frame's busy bar instead.
+          <TkTableFrame
+            variant="embedded"
+            busy={listQuery.loading && items.length > 0}
+            aria-busy={listQuery.loading || undefined}
+          >
             <table>
               <thead>
                 <tr>
@@ -847,6 +850,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
                 </tr>
               </thead>
               <tbody>
+                {items.length === 0 ? <TkSkeleton variant="table-row" rows={5} columns={5} /> : null}
                 {items.map((item) => {
                   const sections = [
                     item.usageInstructionsMarkdown,
@@ -1010,7 +1014,7 @@ export const ProductKnowledgePage = observer(function ProductKnowledgePage() {
         />
         <TkModalBody scroll data-tutorial-id="product-knowledge-editor">
           {detailQuery.loading && !knowledge ? (
-            <TkLoadingState label={t("common.loading")} />
+            <TkSkeleton variant="kv" rows={5} label={t("common.loading")} />
           ) : detailQuery.error && !knowledge ? (
             <TkAlert
               tone="danger"

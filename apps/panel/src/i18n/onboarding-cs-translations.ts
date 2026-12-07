@@ -317,6 +317,10 @@ const en = {
       "Set store & refund rules, configure human alerts, pick boosters, preview, and turn on 24/7 cloud replies.",
     bannerCta: "Start 4-Step Setup",
     bannerDismiss: "Dismiss",
+    // Live-rules badge in the conversation toolbar
+    liveStatusBar:
+      "AI Customer Service is live for this store · Incoming buyer messages follow your saved rules and escalation settings.",
+    editRulesBtn: "Edit CS Rules",
   },
 };
 
@@ -620,6 +624,8 @@ const zh: OnboardingCsBundle = {
       "设好店铺与售后规则、配置转人工通知与增效开关，预览核对即可开启 24 小时云端自动回复。",
     bannerCta: "开始 4 步开启",
     bannerDismiss: "暂不提示",
+    liveStatusBar: "AI 客服已为本店正式开启 · 新买家消息将按已保存的店规与通知配置自动处理",
+    editRulesBtn: "修改客服规则",
   },
 };
 
@@ -638,6 +644,7 @@ export const ONBOARDING_CS_TRANSLATIONS: Record<SupportedLanguageCode, Onboardin
   en,
   zh,
   de: withEnglishFallback({
+    editRulesBtn: "Einrichtung anpassen",
     wizardTitle: "KI-Kundenservice einrichten (4 Schritte)",
     stepBadge: "Schritt {{current}} / 4",
     stepTab1: "Regeln & Grenzen",
@@ -673,6 +680,7 @@ export const ONBOARDING_CS_TRANSLATIONS: Record<SupportedLanguageCode, Onboardin
       "Wähle deine Shop-Kategorie und Antwortprinzipien. Sie werden unten in die Anweisungen der KI geschrieben.",
   }),
   es: withEnglishFallback({
+    editRulesBtn: "Ajustar despliegue",
     wizardTitle: "Configurar Atención al Cliente IA (4 pasos)",
     stepBadge: "Paso {{current}} / 4",
     stepTab1: "Reglas y límites",
@@ -708,6 +716,7 @@ export const ONBOARDING_CS_TRANSLATIONS: Record<SupportedLanguageCode, Onboardin
       "Elige la categoría de tu tienda y principios de respuesta. Se escriben abajo en las instrucciones de la IA.",
   }),
   fr: withEnglishFallback({
+    editRulesBtn: "Modifier le déploiement",
     wizardTitle: "Configurer le Service Client IA (4 étapes)",
     stepBadge: "Étape {{current}} / 4",
     stepTab1: "Règles et garde-fous",
@@ -743,6 +752,7 @@ export const ONBOARDING_CS_TRANSLATIONS: Record<SupportedLanguageCode, Onboardin
       "Choisis la catégorie de ta boutique et tes principes de réponse. Ils sont écrits ci-dessous dans les instructions de l'IA.",
   }),
   id: withEnglishFallback({
+    editRulesBtn: "Ubah Penerapan",
     wizardTitle: "Atur Layanan Pelanggan AI (4 Langkah)",
     stepBadge: "Langkah {{current}} / 4",
     stepTab1: "Aturan & Batas",
@@ -778,6 +788,7 @@ export const ONBOARDING_CS_TRANSLATIONS: Record<SupportedLanguageCode, Onboardin
       "Pilih kategori tokomu dan prinsip balasan. Aturan ditulis ke dalam instruksi AI di bawah.",
   }),
   it: withEnglishFallback({
+    editRulesBtn: "Modifica configurazione",
     wizardTitle: "Configura Assistenza Clienti IA (4 passi)",
     stepBadge: "Passo {{current}} / 4",
     stepTab1: "Regole e limiti",
@@ -813,6 +824,7 @@ export const ONBOARDING_CS_TRANSLATIONS: Record<SupportedLanguageCode, Onboardin
       "Scegli la categoria del negozio e i principi di risposta. Vengono scritti qui sotto nelle istruzioni dell'IA.",
   }),
   th: withEnglishFallback({
+    editRulesBtn: "แก้ไขการตั้งค่า",
     wizardTitle: "ตั้งค่า AI ตอบลูกค้า (4 ขั้นตอน)",
     stepBadge: "ขั้นที่ {{current}} / 4",
     stepTab1: "กติกาและเส้นแดง",

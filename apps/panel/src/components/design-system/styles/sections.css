@@ -183,8 +183,10 @@
   border-radius: 50%;
   background: #ffffff;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.22);
+  /* A toggle is one of the few things allowed a light overshoot (README 5.7): the thumb lands on
+     the spring curve. */
   transition:
-    transform var(--tk-v1-fast),
+    transform var(--tk-v1-duration-base) var(--tk-v1-ease-spring),
     width var(--tk-v1-fast);
 }
 

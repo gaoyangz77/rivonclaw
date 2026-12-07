@@ -210,6 +210,19 @@
   box-shadow: var(--tk-v1-focus);
 }
 
+/* The current-page marker (README 6.3): one short accent bar at the leading edge of the current row
+   that slides to the next one (TK_SPRING_LIVELY). It sits outside the row's grid, so no column moves. */
+.tk-v1-hierarchical-nav-marker {
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 2px;
+  width: 3px;
+  border-radius: var(--tk-v1-radius-1);
+  background: var(--tk-v1-accent);
+  pointer-events: none;
+}
+
 .tk-v1-hierarchical-nav-icon,
 .tk-v1-hierarchical-nav-chevron,
 .tk-v1-nav-flyout-icon {

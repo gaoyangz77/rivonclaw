@@ -29,5 +29,8 @@ describe("TkCountPill", () => {
     expect(pill.getAttribute("aria-hidden")).toBe("true");
     rerender(<TkCountPill count={4} tone="warning" />);
     expect(container.firstElementChild!.className).toContain("tk-v1-count-pill-warning");
+
+    rerender(<TkCountPill count={4} tone="accent" />);
+    expect(container.firstElementChild!.className).toBe("tk-v1-count-pill tk-v1-count-pill-accent");
   });
 });

@@ -34,7 +34,7 @@ function CopyValueRow({
 }) {
   return (
     <button
-      className="cs-order-recipient-field copyable"
+      className="cs-order-recipient-field copyable tk-v1-transition-surface"
       type="button"
       title={`${label}: ${value}`}
       onClick={() => void onCopy(label, value)}
@@ -580,7 +580,7 @@ function CopyOrderField({
 
   return (
     <button
-      className={`cs-order-recipient-field copyable${multiline ? " multiline" : ""}`}
+      className={`cs-order-recipient-field copyable tk-v1-transition-surface${multiline ? " multiline" : ""}`}
       type="button"
       title={`${label}: ${normalizedValue}`}
       onClick={() => void onCopy(label, normalizedValue)}

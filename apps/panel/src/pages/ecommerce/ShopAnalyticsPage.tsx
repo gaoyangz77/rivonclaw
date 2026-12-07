@@ -24,6 +24,8 @@ import {
   TkKeyValueList,
   TkLoadingState,
   TkMetric,
+  TkNumberTicker,
+  TkSkeleton,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
@@ -643,21 +645,37 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
         }}
       />
 
-      {!scopeLoadError && !noEligibleShops && !selectionRequired && (
+      {!scopeLoadError && !noEligibleShops && !selectionRequired && loading && !report ? (
+        // First load: the summary's own shape, so the numbers land without moving anything.
+        <TkStatGrid data-tutorial-id="analytics-summary">
+          {[0, 1, 2, 3].map((index) => (
+            <TkSkeleton key={index} variant="metric" />
+          ))}
+        </TkStatGrid>
+      ) : !scopeLoadError && !noEligibleShops && !selectionRequired && (
         <TkStatGrid data-tutorial-id="analytics-summary">
           <TkMetric
             label={t("shopAnalytics.summary.markets")}
-            value={String(report?.markets.length ?? "—")}
+            value={report ? <TkNumberTicker value={report.markets.length} /> : "—"}
             note={t("shopAnalytics.summary.marketsHint")}
           />
           <TkMetric
             label={t("shopAnalytics.summary.liveShops")}
-            value={report ? String(availableShops.length) : "—"}
+            value={report ? <TkNumberTicker value={availableShops.length} /> : "—"}
             note={t("shopAnalytics.summary.liveShopsHint")}
           />
           <TkMetric
             label={t("shopAnalytics.summary.averageSps")}
-            value={formatSpsValue(averageScore, undefined, i18n.language)}
+            value={
+              averageScore === null ? (
+                formatSpsValue(averageScore, undefined, i18n.language)
+              ) : (
+                <TkNumberTicker
+                  value={averageScore}
+                  format={(value) => formatSpsValue(value, undefined, i18n.language)}
+                />
+              )
+            }
             note={t("shopAnalytics.summary.averageSpsHint")}
           />
           <TkMetric
@@ -678,11 +696,7 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
         {t("shopAnalytics.timeline.body")}
       </TkAlert>
 
-      {loading && (
-        <TkPanel>
-          <TkLoadingState size="inline" label={t("shopAnalytics.states.loading")} />
-        </TkPanel>
-      )}
+      {loading && <TkSkeleton variant="card" label={t("shopAnalytics.states.loading")} />}
 
       {scopeLoadError && (
         <TkAlert

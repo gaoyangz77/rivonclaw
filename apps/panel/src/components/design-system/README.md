@@ -138,12 +138,12 @@ component.button.primary.background
 | Role          | Font           | Size / line height |  Weight |
 | ------------- | -------------- | -----------------: | ------: |
 | Display       | Inter          |            34 / 40 |     600 |
-| Page title    | Inter          |            18 / 26 |     600 |
+| Page title    | Inter          |            20 / 28 |     600 |
 | Section title | Inter          |            15 / 22 |     600 |
 | Body          | Inter          |            14 / 20 |     400 |
 | Control       | Inter          |            13 / 18 |     500 |
 | Supporting    | Inter          |            13 / 18 |     400 |
-| Micro label   | Inter          |            13 / 18 |     500 |
+| Micro label   | Inter          |            12 / 16 |     500 |
 | Data / ID     | JetBrains Mono |            12 / 18 | 400–500 |
 
 Guidance:
@@ -173,7 +173,8 @@ All layout uses a 4px base grid.
 | 12    |  48px | Editorial separation      |
 
 Control heights are 28px compact, 34px default, and 40px prominent. Table rows are 36px compact
-or 44px default. Nothing user-visible is set below 13px. Touch-first 48px targets are not required for the desktop shell, but all small
+or 44px default. Nothing user-visible is set below 13px except the 12px micro label (eyebrows,
+counts, keycaps), which is always weight 500 or more. Touch-first 48px targets are not required for the desktop shell, but all small
 icon targets need a minimum 32px hit area.
 
 ### 5.3 Shape
@@ -197,7 +198,7 @@ Neutral colors own the interface. Accent is a signal.
 
 | Role           | Light     | Dark                    |
 | -------------- | --------- | ----------------------- |
-| Canvas         | `#F4F6FA` | `#0F131A`               |
+| Canvas         | `#EFF2F7` | `#0F131A`               |
 | Surface        | `#FFFFFF` | `#161B24`               |
 | Raised         | `#FFFFFF` | `#1E2532`               |
 | Sidebar        | `#F7F9FC` | `#12161F`               |
@@ -228,7 +229,9 @@ text fill, or semantic status color. Canvas atmosphere stays below content contr
 tile. Large purple blobs and decorative cyan glows are prohibited.
 
 Since 1.1 the optical tokens (`--tk-v1-*-optical`, `--tk-v1-highlight`, `--tk-v1-surface-highlight`)
-resolve to solid fills and no highlight; they remain as names so components keep one contract.
+resolve to solid fills and no highlight; they remain as names so components keep one contract. The
+one exception is `--tk-v1-primary-optical`: a same-family sheen (white 10% to 0%, 12% in Dark)
+layered over the primary button's accent fill, so hover and press still change only the fill.
 Historical note — an optical top highlight could be used on L1–L3 surfaces. It had to be a 1px inset or edge highlight,
 not a visible white stripe.
 
@@ -237,7 +240,7 @@ not a visible white stripe.
 | Token             | Light                                   | Dark                                 | Use                    |
 | ----------------- | --------------------------------------- | ------------------------------------ | ---------------------- |
 | elevation.0       | none                                    | none                                 | Canvas, table body     |
-| elevation.1       | `0 1px 2px rgba(15,23,42,.03)`          | `0 1px 2px rgba(0,0,0,.25)`          | Tactile control        |
+| elevation.1       | `0 1px 2px rgba(15,23,42,.06), 0 2px 8px -2px rgba(15,23,42,.06)` | `inset 0 1px 0 rgba(255,255,255,.04), 0 1px 2px rgba(0,0,0,.32), 0 2px 8px -2px rgba(0,0,0,.36)` | Tactile control |
 | elevation.surface | `0 1px 2px rgba(15,23,42,.03)`          | `0 1px 2px rgba(0,0,0,.25)`          | Static L1 section      |
 | elevation.2       | `0 10px 28px -6px rgba(15,23,42,.12)`   | `0 12px 28px -6px rgba(0,0,0,.45)`   | Menu, hover card       |
 | elevation.3       | `0 24px 56px -12px rgba(15,23,42,.22)`  | `0 24px 56px -12px rgba(0,0,0,.60)`  | Modal, command palette |
@@ -262,12 +265,21 @@ Standard easing is `cubic-bezier(.2, 0, 0, 1)`. Emphasized entry uses
 - `prefers-reduced-motion` removes decorative motion and preserves instantaneous state feedback.
 
 **Tokens.** `--tk-v1-ease-standard` (`cubic-bezier(.2, 0, 0, 1)`), `--tk-v1-ease-emphasized`
-(`cubic-bezier(.16, 1, .3, 1)`), `--tk-v1-duration-fast` / `-base` / `-slow` (120 / 180 / 240ms).
-The shorthands `--tk-v1-fast`, `--tk-v1-base` and `--tk-v1-slow` are a duration plus the standard
-curve and read those tokens. Four named moments have their own: `--tk-v1-duration-route` (140ms, a
-workspace tab fading in), `--tk-v1-duration-settle` (900ms, how long "complete" stays green),
-`--tk-v1-duration-graduate` (600ms, the one onboarding finish sweep) and `--tk-v1-duration-shimmer`
-(1.4s, one skeleton sweep). `--tk-v1-press-scale` (0.985) is how far a pressed control gives.
+(`cubic-bezier(.16, 1, .3, 1)`), `--tk-v1-ease-spring` (`cubic-bezier(.34, 1.45, .64, 1)`, a light
+overshoot for a pressed control coming back and a switch thumb landing; never a container),
+`--tk-v1-duration-fast` / `-base` / `-slow` (120 / 180 / 240ms). The shorthands `--tk-v1-fast`,
+`--tk-v1-base` and `--tk-v1-slow` are a duration plus the standard curve and read those tokens.
+Named moments have their own: `--tk-v1-duration-press` (90ms, a control going down),
+`--tk-v1-duration-row` (80ms, a table row's hover fill), `--tk-v1-duration-route` (180ms, a
+workspace tab coming in from 0.55 opacity and 5px below on the emphasized curve),
+`--tk-v1-duration-settle` (900ms, how long "complete" stays green), `--tk-v1-duration-graduate`
+(600ms, the one onboarding finish sweep) and `--tk-v1-duration-shimmer` (1.4s, one skeleton sweep).
+`--tk-v1-press-scale` (0.97) is how far a pressed control gives.
+
+**Budget.** Nothing a person waits on runs longer than 300ms. Each screen has at most one motion
+that keeps running, and it belongs to AI or live state (a `TkSignalTrace`, a live `TkStatus`, a
+skeleton while it loads). Only small indicators and toggles may overshoot; containers, cards and
+table rows never do.
 
 **Where motion lives.** About four fifths of it is CSS on those tokens: press, the switch, a tab
 fading in, `TkCollapsible`, `TkSkeleton`, `TkSignalTrace`. The `motion` package (`m` from
@@ -275,19 +287,23 @@ fading in, `TkCollapsible`, `TkSkeleton`, `TkSignalTrace`. The `motion` package 
 `<MotionConfig reducedMotion="user">`) is used only where CSS cannot do the job well: a shared
 indicator that slides between tabs (`layoutId`), something leaving the screen (`AnimatePresence`),
 and a short queue closing a gap (`layout`, at most 30 items: never a table row). Its presets are in
-`motion.ts`: `TK_DURATION`, `TK_EASE_STANDARD`, `TK_EASE_EMPHASIZED`, and one spring,
-`TK_SPRING_SNAPPY` (`bounce: 0`, `visualDuration: 0.18`), which never overshoots and can be
-interrupted mid-way. Each workspace tab renders inside its own `LayoutGroup`, so a kept-alive tab's
-indicator never measures or flies to its twin in another tab. Product code never imports `motion`
+`motion.ts`: `TK_DURATION`, `TK_EASE_STANDARD`, `TK_EASE_EMPHASIZED`, and two springs.
+`TK_SPRING_SNAPPY` (`bounce: 0`, `visualDuration: 0.18`) never overshoots and can be interrupted
+mid-way; queues, toasts and anything with a surface use it. `TK_SPRING_LIVELY` (`bounce: 0.16`,
+`visualDuration: 0.22`) is for small indicators only: the `TkTabs` and `TkSegmented` indicator and
+the sidebar's current-page marker. Each workspace tab renders inside its own `LayoutGroup`, and so
+does each `TkHierarchicalNav`, so an indicator never measures or flies to its twin elsewhere. Product code never imports `motion`
 (architecture rule `motion-boundary`); tests run with `MotionGlobalConfig.skipAnimations`.
 
 **Touch.** `TkButton`, `TkIconButton` and `TkChoiceCards` scale to `--tk-v1-press-scale` while
-pressed (120ms) and spring back on release; a scale moves nothing around them. Static cards never
+pressed (`TkButton` goes down in 90ms and comes back over 180ms on `--tk-v1-ease-spring`); a scale
+moves nothing around them. A hovered `TkButton` tints its edge and fill with a trace of the accent.
+A table row's hover fill fades in over `--tk-v1-duration-row`. Static cards never
 move. A loading `TkButton` keeps its width and its colour: the label fades out and a centred
 spinner fades in over it. A `TkSwitch` thumb stretches 2px while pressed, and a switch the person
 turns on (not one that renders on) closes one ring of `--tk-v1-signal` at 14% around its track, once,
-over 240ms. An active workspace tab fades in from 0.94 opacity over 140ms, without movement, and
-keeps its scroll position.
+over 240ms; its thumb lands on the spring curve. An active workspace tab fades in from 0.55 opacity
+and 5px below over 180ms, and keeps its scroll position.
 
 ## 6. Component contracts
 
@@ -444,6 +460,13 @@ actions.
   Arrow keys, Home, and End traverse children; Arrow Left and Escape close and restore focus.
 - `aria-current="page"` belongs to the selected destination. A parent receives only a visual
   active-path signal when one of its children is current.
+- One current-page marker (a 3px accent bar at the row's leading edge) sits on the current row, or
+  on its parent while the destination is hidden in a flyout or a closed group. It slides between
+  rows on `TK_SPRING_LIVELY` inside the nav's own `LayoutGroup`.
+- A count pill's tone says how urgent the wait is: `attention` (red) only for urgent work such as an
+  escalation, a bad review or an after-sale dispute; `warning` (amber) for something to check;
+  `accent` (soft tint) for a routine queue or unread count. A group's sum takes its most urgent
+  part's tone.
 - Section labels inside a flyout are noninteractive scan aids. They never create a third
   interactive navigation level.
 - A flyout holds four kinds of entry, told apart by `type`: a destination (the default, with an
@@ -574,6 +597,16 @@ and `badge-active` (an enabled, authorized, or current state) map to `success`, 
 
 Popovers and menus use elevation 2. Modals use elevation 3 and an opaque-enough backdrop. Frosted
 material is allowed only when underlying content remains legible and does not become visual noise.
+
+Overlays enter on the emphasized curve and leave faster than they came: a dialog comes in over 200ms
+and leaves in 140ms (opacity, 0.98 scale and 4px down; its backdrop fades in 120ms); `TkPopover`,
+`TkMenu` and `TkTooltip` come in over 180ms and leave in 100ms. A corner drawer
+(`.tk-v1-corner-drawer`, the onboarding assistant) grows out of the bottom-right corner over 220ms
+(14px, 0.98 scale) and tucks back in 150ms. `useTkExitPresence` (in
+`MotionPrimitives.tsx`) keeps a closing overlay mounted with `data-state="closed"`, inert and hidden
+from assistive technology, then unmounts it. A closing `Modal` replays its last open content, so a
+caller that clears its record as it closes never shows an empty dialog. Under
+`prefers-reduced-motion` or skipped animations (tests) the overlay unmounts in the same render.
 
 - All overlays render through a document-level portal and reposition on resize, nested scroll, and
   viewport collision.
@@ -838,7 +871,8 @@ under the number. `delta` is the success-toned change unless `deltaTone` (`warni
 `neutral`) says it is not. `progress` draws a `TkProgress size="sm"` under the number (how far the
 number is toward a limit); a grid with any bar gets a fifth row track between the change and the
 note, so the bars of a row share one line. Grids without a bar keep four tracks. Product code does not wrap metrics in
-cards or grids of its own.
+cards or grids of its own. `value` is usually text; a number that updates live passes a
+`TkNumberTicker`. On first load, `TkSkeleton variant="metric"` takes each card's place.
 
 ### 6.24 Dialog parts (`TkModal size`, `TkModalBody`, `TkModalFooter`)
 
@@ -967,9 +1001,10 @@ series, drawn dashed) and `--tk-v1-chart-band` (a highlighted range).
 
 ### 6.31 Skeleton (`TkSkeleton`)
 
-A structured placeholder for content on its first load: five geometry-matched presets (`metric`,
-`table-row`, `thread`, `kv`, `card`) that mirror the real component's tracks and row height so
-content arrives without layout shift. The sheen uses a low-contrast neutral gradient tuned for
+A structured placeholder for content on its first load: six geometry-matched presets (`metric`,
+`table-row`, `thread`, `kv`, `card`, and `list`: an avatar beside a name and a preview line, for a
+conversation inbox or a creator list) that mirror the real component's tracks and row height so
+content arrives without layout shift. One sheen sweep takes `--tk-v1-duration-shimmer`. The sheen uses a low-contrast neutral gradient tuned for
 Light and Dark independently and settles to a solid fill under `prefers-reduced-motion`. Passing
 `label` exposes a polite `status` region; omitting it marks the skeleton decorative when a parent
 control announces loading. Refreshing data that is already visible keeps its rows and uses
@@ -1002,8 +1037,8 @@ the inline groups of `TkHierarchicalNav` use it; a feature never animates a heig
 Motion primitives built on `motion/react-m` inside the Design System so product pages stay behind
 the `motion-boundary` guard:
 
-- `TkStepTransition` transitions between sequential steps (`stepKey`, `direction`) with a subtle
-  horizontal fade over the emphasized entrance curve (180ms, zero overshoot).
+- `TkStepTransition` transitions between sequential steps (`stepKey`, `direction`) with a 12px
+  horizontal fade: 110ms out, then 180ms in over the emphasized entrance curve (zero overshoot).
 - `TkAnimatedQueue` and `TkAnimatedQueueItem` handle enter, exit (`AnimatePresence mode="popLayout"`),
   restrained stagger (capped within 240ms) and `layout="position"` settling for short dynamic queues
   (at most 30 items, such as diagnostic strips, toasts and attention cards). Never wrap `TkTableFrame`
@@ -1023,8 +1058,15 @@ also accepts `showToast(message, { type, description, action, durationMs })`.
   adaptation inside primary `TkButton`s).
 - `TkNumberTicker` counts smoothly via `requestAnimationFrame` with cubic ease-out and `tabular-nums`,
   snapping synchronously to its final value under `prefers-reduced-motion` or `MotionGlobalConfig.skipAnimations`.
-- `TkStaggerGroup` and `TkStaggerItem` provide restrained entrance rhythm (`35ms` per index, capped at `240ms`,
-  `TK_EASE_EMPHASIZED`).
+  `TkTabs` counts roll through it (same integer text), and a live `TkMetric` value may be one.
+- Motion utilities in `styles/interactive-surfaces.css`, for product surfaces whose stylesheet may
+  only place things: `.tk-v1-transition-surface` (a selectable card or row fades its hover, selection
+  and focus fills over `--tk-v1-fast`), `.tk-v1-reveal` (a guide banner or coach mark fades in and
+  rises 4px; with `data-state="closed"` from `useTkExitPresence` it fades out) and `.tk-v1-graduate`
+  (the one onboarding finish moment: a 3px top bar sweeps from AI Teal into success over
+  `--tk-v1-duration-graduate`).
+- `TkStaggerGroup` and `TkStaggerItem` provide restrained entrance rhythm (`40ms` per index, 8px of travel,
+  `TK_EASE_EMPHASIZED`; the delay is capped so the whole group settles within 300ms).
 - `TkStreamingText` reveals AI-drafted text progressively with an AI Teal vertical caret (`.tk-v1-stream-caret`)
   that disappears once complete; snaps instantly under reduced motion or skipped animations while still calling
   `onComplete`.

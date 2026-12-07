@@ -78,6 +78,7 @@ import {
   TkInteractiveTableRow,
   TkKeyValueList,
   TkMetric,
+  TkNumberTicker,
   TkModalBody,
   TkModalPanes,
   TkModalFooter,
@@ -90,6 +91,8 @@ import {
   TkPanelHeader,
   TkPrivate,
   TkProgress,
+  TkSignalTrace,
+  TkSkeleton,
   TkStatGrid,
   TkSwitch,
   TkText,
@@ -1770,6 +1773,11 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
               loading: workbenchTab === "ESCALATIONS" ? escalationsLoading : proposalsLoading,
             }}
           />
+          {workbenchTab !== "ESCALATIONS" ? (
+            <AgentWorkSyncSignal
+              checking={proposalsLoading && visibleAgentWorkBundles.length > 0}
+            />
+          ) : null}
           {workbenchTab === "ESCALATIONS" ? (
             <AffiliateEscalationQueue
                 items={escalationData?.affiliateEscalationPage.items ?? []}
@@ -1784,7 +1792,7 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
               />
           ) : proposalsLoading && visibleAgentWorkBundles.length === 0 ? (
             <TkPanelBody data-tutorial-id="affiliate-attention-queue">
-              <AffiliateLoadingState />
+              <AffiliateListSkeleton />
             </TkPanelBody>
           ) : proposalPages.error && visibleAgentWorkBundles.length === 0 ? (
             <TkPanelBody data-tutorial-id="affiliate-attention-queue">
@@ -2045,7 +2053,7 @@ function AffiliateEscalationQueue({
   if (loading && items.length === 0) {
     return (
       <TkPanelBody data-tutorial-id="affiliate-workbench-escalations">
-        <AffiliateLoadingState />
+        <AffiliateListSkeleton />
       </TkPanelBody>
     );
   }
@@ -3455,6 +3463,56 @@ function AffiliateLoadingState() {
   );
 }
 
+/**
+ * The AI re-checking the work queue over rows already on screen (README 7): a compact signal trace
+ * while it checks, then "up to date" in success for the settle time before it calms and leaves.
+ * The first load is the list skeleton instead, so the trace never stacks on top of it.
+ */
+function AgentWorkSyncSignal({ checking }: { checking: boolean }) {
+  const { t } = useTranslation();
+  const [state, setState] = useState<"idle" | "thinking" | "complete">("idle");
+
+  useEffect(() => {
+    if (checking) setState("thinking");
+    else setState((current) => (current === "thinking" ? "complete" : current));
+  }, [checking]);
+
+  useEffect(() => {
+    if (state !== "complete") return;
+    // Settle (900ms green), then a beat calm before the line goes away.
+    const timer = window.setTimeout(() => setState("idle"), AGENT_WORK_SYNC_LINGER_MS);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+
+  if (state === "idle") return null;
+  return (
+    <TkPanelBody>
+      <TkSignalTrace
+        compact
+        state={state}
+        label={
+          state === "thinking"
+            ? t("ecommerce.affiliateWorkspace.workbenchSignal.checking")
+            : t("ecommerce.affiliateWorkspace.workbenchSignal.upToDate")
+        }
+        detail={
+          state === "thinking"
+            ? t("ecommerce.affiliateWorkspace.workbenchSignal.checkingDetail")
+            : undefined
+        }
+      />
+    </TkPanelBody>
+  );
+}
+
+const AGENT_WORK_SYNC_LINGER_MS = 1800;
+
+/** First load of a queue or creator list: its shape in placeholders, so rows land without a jump. */
+function AffiliateListSkeleton() {
+  const { t } = useTranslation();
+  return <TkSkeleton variant="list" rows={5} label={t("ecommerce.affiliateWorkspace.loadingEntities")} />;
+}
+
 function AffiliateQueryErrorState({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const { t } = useTranslation();
   const message = error instanceof Error ? error.message : String(error);
@@ -3976,7 +4034,7 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
 
           {loading && creatorItems.length === 0 ? (
             <TkPanelBody data-tutorial-id="affiliate-creators-results">
-              <AffiliateLoadingState />
+              <AffiliateListSkeleton />
             </TkPanelBody>
           ) : creatorsError && creatorItems.length === 0 ? (
             <TkPanelBody data-tutorial-id="affiliate-creators-results">
@@ -4760,15 +4818,23 @@ function AffiliateCollaborationDetailModal({
                 <TkStatGrid minItemWidth="sm">
                   <TkMetric
                     label={t("ecommerce.affiliateWorkspace.collaborationOperations.creators")}
-                    value={formatInteger(
-                      detail.creators.length || collaboration.creatorOpenIds.length,
-                    )}
+                    value={
+                      <TkNumberTicker
+                        value={detail.creators.length || collaboration.creatorOpenIds.length}
+                        format={formatInteger}
+                      />
+                    }
                   />
                   <TkMetric
                     label={t(
                       "ecommerce.affiliateWorkspace.collaborationOperations.sampleApplications",
                     )}
-                    value={formatInteger(detail.sampleApplications.length)}
+                    value={
+                      <TkNumberTicker
+                        value={detail.sampleApplications.length}
+                        format={formatInteger}
+                      />
+                    }
                   />
                   <TkMetric
                     label={t("ecommerce.affiliateWorkspace.labels.relatedProduct")}
@@ -8064,15 +8130,33 @@ function AgentWorkReviewContext({
             />
             <TkMetric
               label={t("ecommerce.affiliateWorkspace.agentWorkDetail.activeSampleApplications")}
-              value={formatInteger(counts?.activeSampleApplicationCount ?? 0)}
+              value={
+                <TkNumberTicker
+                  value={counts?.activeSampleApplicationCount ?? 0}
+                  format={formatInteger}
+                />
+              }
             />
             <TkMetric
               label={t("ecommerce.affiliateWorkspace.relationshipPanelPlatformCollaborations")}
-              value={formatInteger(counts?.activePlatformCollaborationCount ?? 0)}
+              value={
+                <TkNumberTicker
+                  value={counts?.activePlatformCollaborationCount ?? 0}
+                  format={formatInteger}
+                />
+              }
             />
           </TkStatGrid>
         ) : loading ? (
-          <div className="affiliate-agent-review-context-state">{t("common.loading")}</div>
+          <TkStatGrid minItemWidth="sm">
+            {[0, 1, 2, 3].map((index) => (
+              <TkSkeleton
+                key={index}
+                variant="metric"
+                label={index === 0 ? t("common.loading") : undefined}
+              />
+            ))}
+          </TkStatGrid>
         ) : (
           <div className="affiliate-agent-review-context-state">—</div>
         )}
