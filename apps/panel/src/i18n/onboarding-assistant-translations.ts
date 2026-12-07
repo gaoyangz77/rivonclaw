@@ -16,9 +16,9 @@ const en = {
     graduationHideCta: "Got it, hide guide",
     hideGuideCta: "Hide guide",
     reopenHint: "Reopen anytime from the bottom-left Setup Guide icon.",
-    trialAutoActiveBadge: "Trial",
+    trialAutoActiveBadge: "Free Plan Active",
     trialAutoNote:
-      "Accounts that connect their first shop can get a 14-day trial covering AI Customer Service and the account's AI allowance.",
+      "Core AI workflows are automatically unlocked for your shop (Free plan allowance, no time limit — upgrade anytime as you grow).",
     handoffAffiliateTitle: "1st Creator Outreach Plan is live!",
     handoffAffiliateDesc:
       "Next recommended step: spend 2 minutes setting up AI Customer Service rules.",
@@ -135,8 +135,8 @@ const zh: OnboardingAssistantBundle = {
     graduationHideCta: "知道了，收起引导",
     hideGuideCta: "先隐藏引导",
     reopenHint: "随时可在左下角「新手引导」图标重新打开",
-    trialAutoActiveBadge: "试用",
-    trialAutoNote: "首次连接店铺的账号可获赠 14 天试用，涵盖 AI 客服和账号的 AI 额度。",
+    trialAutoActiveBadge: "免费版生效中",
+    trialAutoNote: "已自动开放核心业务能力（当前为免费版额度，不限时长，随时可升级扩容）。",
     handoffAffiliateTitle: "第 1 个达人定邀计划已生效！",
     handoffAffiliateDesc: "建议下一步：花 2 分钟配好 AI 客服和退款红线，自动回复买家咨询。",
     handoffAffiliateCta: "继续第 3 步：开启 AI 客服 →",
@@ -242,43 +242,49 @@ export const ONBOARDING_ASSISTANT_TRANSLATIONS: Record<
   en,
   zh,
   de: withEnglishFallback({
-    trialAutoActiveBadge: "Test",
-    trialAutoNote: "Konten, die ihren ersten Shop verbinden, können 14 Tage Test erhalten, der den KI-Kundenservice und das KI-Kontingent des Kontos umfasst.",
+    trialAutoActiveBadge: "Free-Tarif aktiv",
+    trialAutoNote:
+      "Wichtige KI-Workflows sind für deinen Shop automatisch freigeschaltet (Kontingent des Free-Tarifs ohne Zeitlimit – jederzeit erweiterbar).",
     stepConnectDescConnected: "Shop verbunden",
     stuckFooterAction: "Shops öffnen",
     handoffCsToAffiliateCta: "Weiter zu Schritt 2: 1. Kampagne →",
   }),
   es: withEnglishFallback({
-    trialAutoActiveBadge: "Prueba",
-    trialAutoNote: "Las cuentas que conectan su primera tienda pueden recibir una prueba de 14 días que incluye la atención al cliente con IA y la cuota de IA de la cuenta.",
+    trialAutoActiveBadge: "Plan Gratis activo",
+    trialAutoNote:
+      "Los flujos clave de IA quedan desbloqueados automáticamente para tu tienda (cuota del plan Gratis sin límite de tiempo; amplía cuando quieras).",
     stepConnectDescConnected: "Tienda conectada",
     stuckFooterAction: "Abrir Tiendas",
     handoffCsToAffiliateCta: "Ir al paso 2: 1.ª campaña →",
   }),
   fr: withEnglishFallback({
-    trialAutoActiveBadge: "Essai",
-    trialAutoNote: "Les comptes qui connectent leur première boutique peuvent obtenir un essai de 14 jours couvrant le service client IA et le quota d'IA du compte.",
+    trialAutoActiveBadge: "Forfait Gratuit actif",
+    trialAutoNote:
+      "Les workflows IA clés sont débloqués automatiquement pour votre boutique (quota du forfait Gratuit sans limite de durée, évolutif à tout moment).",
     stepConnectDescConnected: "Boutique connectée",
     stuckFooterAction: "Ouvrir Boutiques",
     handoffCsToAffiliateCta: "Passer à l’étape 2 : 1re campagne →",
   }),
   id: withEnglishFallback({
-    trialAutoActiveBadge: "Uji coba",
-    trialAutoNote: "Akun yang menghubungkan toko pertamanya bisa mendapat uji coba 14 hari yang mencakup Layanan Pelanggan AI dan kuota AI akun.",
+    trialAutoActiveBadge: "Paket Gratis Aktif",
+    trialAutoNote:
+      "Alur AI inti otomatis terbuka untuk toko Anda (kuota Paket Gratis tanpa batas waktu — tingkatkan kapan saja saat bisnis berkembang).",
     stepConnectDescConnected: "Toko terhubung",
     stuckFooterAction: "Buka Toko",
     handoffCsToAffiliateCta: "Lanjut ke langkah 2: kampanye ke-1 →",
   }),
   it: withEnglishFallback({
-    trialAutoActiveBadge: "Prova",
-    trialAutoNote: "Gli account che collegano il primo negozio possono ottenere una prova di 14 giorni che copre il servizio clienti IA e la quota IA dell'account.",
+    trialAutoActiveBadge: "Piano Gratuito attivo",
+    trialAutoNote:
+      "I flussi IA principali sono sbloccati automaticamente per il tuo negozio (quota del Piano Gratuito senza limiti di tempo; espandibile in qualsiasi momento).",
     stepConnectDescConnected: "Negozio collegato",
     stuckFooterAction: "Apri Negozi",
     handoffCsToAffiliateCta: "Vai al passo 2: 1ª campagna →",
   }),
   th: withEnglishFallback({
-    trialAutoActiveBadge: "ทดลองใช้",
-    trialAutoNote: "บัญชีที่เชื่อมต่อร้านแรกอาจได้รับทดลองใช้ 14 วัน ครอบคลุมบริการลูกค้า AI และโควต้า AI ของบัญชี",
+    trialAutoActiveBadge: "แพ็กเกจฟรีพร้อมใช้งาน",
+    trialAutoNote:
+      "ปลดล็อกฟีเจอร์ AI หลักให้ร้านค้าของคุณอัตโนมัติ (โควต้าแพ็กเกจฟรีไม่จำกัดระยะเวลา อัปเกรดเพิ่มความจุได้ทุกเมื่อ)",
     stepConnectDescConnected: "เชื่อมต่อร้านแล้ว",
     stuckFooterAction: "ไปที่ร้านค้า",
     handoffCsToAffiliateCta: "ไปขั้นที่ 2: สร้างแคมเปญแรก →",

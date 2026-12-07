@@ -166,21 +166,21 @@ describe("OnboardingAssistantDrawer", () => {
     expect(guideEntry()).toBeNull();
   });
 
-  it("tells about the automatic trial only while credit plans are off", () => {
+  it("shows the Free plan note when connected and pricing switch is known, and hides it when null", () => {
     syncRealShopPresence(true);
     openOnboardingAssistant(null);
 
-    render(<OnboardingAssistantDrawer onNavigate={vi.fn()} />);
-    expect(document.querySelector(".onboarding-assistant-trial-note")).toBeTruthy();
-    cleanup();
-
-    for (const enabled of [true, null]) {
+    for (const enabled of [false, true]) {
       mockStore.copilotPlan.enabled = enabled;
       render(<OnboardingAssistantDrawer onNavigate={vi.fn()} />);
-      expect(screen.getByTestId("onboarding-assistant-drawer")).toBeTruthy();
-      expect(document.querySelector(".onboarding-assistant-trial-note")).toBeNull();
+      expect(document.querySelector(".onboarding-assistant-trial-note")).toBeTruthy();
       cleanup();
     }
+
+    mockStore.copilotPlan.enabled = null;
+    render(<OnboardingAssistantDrawer onNavigate={vi.fn()} />);
+    expect(screen.getByTestId("onboarding-assistant-drawer")).toBeTruthy();
+    expect(document.querySelector(".onboarding-assistant-trial-note")).toBeNull();
   });
 
   it("says only that the shop is connected in the connect step, in every pricing mode", () => {
@@ -208,13 +208,14 @@ describe("OnboardingAssistantDrawer", () => {
     expect(guideEntry()).toBeNull();
   });
 
-  it("words the trial note as an offer for new accounts, not as a fact about this account", () => {
+  it("frames the Free plan allowance clearly without any 14-day trial claim", () => {
     syncRealShopPresence(true);
     openOnboardingAssistant(null);
 
     render(<OnboardingAssistantDrawer onNavigate={vi.fn()} />);
     const note = document.querySelector(".onboarding-assistant-trial-note");
-    expect(note?.textContent).toContain("可获赠 14 天试用");
-    expect(note?.textContent).not.toContain("已自动开启");
+    expect(note?.textContent).toContain("免费版生效中");
+    expect(note?.textContent).toContain("免费版额度");
+    expect(note?.textContent).not.toMatch(/14 天|免费试用/);
   });
 });

@@ -417,7 +417,7 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
           </div>
         )}
 
-        {connected && onboardingPricingWording(entityStore.copilotPlan.enabled) === "trial" && (
+        {connected && onboardingPricingWording(entityStore.copilotPlan.enabled) === "freePlan" && (
           <div className="onboarding-assistant-trial-note">
             <TkBadge tone="success" dot>
               {t("onboardingAssistant.trialAutoActiveBadge")}

@@ -144,8 +144,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
     : t("onboardingEntry.firstRunTitleStep1");
   const pricing = onboardingPricingWording(entityStore.copilotPlan.enabled);
   const step1SubtitleKey = {
-    trial: "onboardingEntry.firstRunSubtitleStep1",
-    creditPlans: "onboardingEntry.firstRunSubtitleStep1CreditPlans",
+    freePlan: "onboardingEntry.firstRunSubtitleStep1",
     neutral: "onboardingEntry.firstRunSubtitleStep1Neutral",
   }[pricing];
   const headerSubtitle = isStep2
@@ -257,7 +256,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
                   >
                     {t("onboardingEntry.firstRunGenerateAuthLink")}
                   </TkButton>
-                  {pricing === "trial" && (
+                  {pricing === "freePlan" && (
                     <TkBadge tone="accent">{t("onboardingEntry.trialBadge")}</TkBadge>
                   )}
                 </div>
@@ -316,7 +315,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
           </div>
         ) : (
           <div className="first-run-step">
-            {!isDemo && pricing === "trial" && (
+            {!isDemo && pricing === "freePlan" && (
               <div className="first-run-primary-row">
                 <TkBadge tone="success" dot>
                   {t("onboardingAssistant.trialAutoActiveBadge")}

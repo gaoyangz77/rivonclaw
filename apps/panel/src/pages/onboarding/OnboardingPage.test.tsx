@@ -374,24 +374,26 @@ describe("OnboardingPage", () => {
     expect(mocks.startSignIn).toHaveBeenCalledWith("/onboarding");
   });
 
-  it("promises the trial in the title, badge and description while credit plans are off", () => {
-    render(<OnboardingPage />);
-    expect(screen.getByText(i18n.t("onboardingEntry.title"))).toBeTruthy();
-    expect(screen.getByText(i18n.t("onboardingEntry.trialBadge"))).toBeTruthy();
-    expect(screen.getByText(i18n.t("onboardingEntry.connectPathDesc"))).toBeTruthy();
-  });
-
-  it.each([true, null])(
-    "promises no trial anywhere on the page when credit plans are %s",
+  it.each([false, true])(
+    "shows promotional Free plan wording with zero 14-day trial claims when credit plans switch is %s",
     (enabled) => {
       mocks.store.copilotPlan.enabled = enabled;
       render(<OnboardingPage />);
-      expect(screen.getByText(i18n.t("onboardingEntry.titleNoTrial"))).toBeTruthy();
-      expect(screen.getByText(i18n.t("onboardingEntry.connectPathDescNoTrial"))).toBeTruthy();
-      expect(screen.queryByText(i18n.t("onboardingEntry.trialBadge"))).toBeNull();
+      expect(screen.getByText(i18n.t("onboardingEntry.title"))).toBeTruthy();
+      expect(screen.getByText(i18n.t("onboardingEntry.trialBadge"))).toBeTruthy();
+      expect(screen.getByText(i18n.t("onboardingEntry.connectPathDesc"))).toBeTruthy();
       expect(document.body.textContent).not.toMatch(/试用|14 天/);
     },
   );
+
+  it("shows neutral wording with no Free plan badge while credit plans switch is unknown", () => {
+    mocks.store.copilotPlan.enabled = null;
+    render(<OnboardingPage />);
+    expect(screen.getByText(i18n.t("onboardingEntry.titleNoTrial"))).toBeTruthy();
+    expect(screen.getByText(i18n.t("onboardingEntry.connectPathDescNoTrial"))).toBeTruthy();
+    expect(screen.queryByText(i18n.t("onboardingEntry.trialBadge"))).toBeNull();
+    expect(document.body.textContent).not.toMatch(/试用|14 天/);
+  });
 
   it("opens ConnectShopModal for signed-in users and fetches platform apps", () => {
     mocks.store.currentUser = { userId: "seller-1", isOwner: true };

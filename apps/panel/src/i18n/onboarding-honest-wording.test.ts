@@ -21,6 +21,9 @@ const RETIRED_ZH_CLAIMS = [
   "黄金安抚",
   "已自动开启 14 天",
   "14 天试用与 AI 额度已生效",
+  "14 天试用",
+  "获赠 14 天",
+  "免费试用",
   "自动补偿上限",
   "立即冻结自动退款",
   "真实美区美妆演示店",
@@ -58,6 +61,16 @@ describe("guided onboarding wording", () => {
         expect(modules, `${code}.${key}`).not.toHaveProperty(key);
       }
       expect(entry, `${code}.rewardHint`).not.toHaveProperty("rewardHint");
+    }
+  });
+
+  it("never promises a 14-day trial in any supported locale", () => {
+    const retired14DayPattern = /14[\s-]*(day|天|Tage|días|jours|hari|giorni|วัน)/i;
+    for (const code of SUPPORTED_LANGUAGE_CODES) {
+      const entryText = collectStrings(ONBOARDING_ENTRY_TRANSLATIONS[code]).join("\n");
+      const assistantText = collectStrings(ONBOARDING_ASSISTANT_TRANSLATIONS[code]).join("\n");
+      expect(entryText, `${code} entry`).not.toMatch(retired14DayPattern);
+      expect(assistantText, `${code} assistant`).not.toMatch(retired14DayPattern);
     }
   });
 });

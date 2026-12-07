@@ -2422,7 +2422,7 @@ async function maybeHandleMockGraphQL(req, parsed) {
         data: {
           copilotPlanStatus: {
             __typename: "CopilotPlanStatus",
-            enabled: false,
+            enabled: true,
             plan: {
               __typename: "CopilotPlanSummary",
               planId: "FREE",

@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { onboardingPricingWording } from "./onboarding-pricing-wording.js";
 
 describe("onboardingPricingWording", () => {
-  it("promises a trial only while the backend says credit plans are off", () => {
-    expect(onboardingPricingWording(false)).toBe("trial");
-    expect(onboardingPricingWording(true)).toBe("creditPlans");
+  it("uses Free plan promotional wording whenever the switch is known (true or false)", () => {
+    expect(onboardingPricingWording(false)).toBe("freePlan");
+    expect(onboardingPricingWording(true)).toBe("freePlan");
   });
 
   it("claims nothing about price while the switch is unknown", () => {

@@ -109,12 +109,12 @@ export const OnboardingPage = observer(function OnboardingPage() {
     <TkPageFrame className="onboarding-page">
       <TkPageHeader
         eyebrow={t("onboardingEntry.pageEyebrow")}
-        title={t(pricing === "trial" ? "onboardingEntry.title" : "onboardingEntry.titleNoTrial")}
+        title={t(pricing === "freePlan" ? "onboardingEntry.title" : "onboardingEntry.titleNoTrial")}
         description={t("onboardingEntry.subtitle")}
         actions={
           isDemo ? (
             <TkBadge tone="warning">{t("onboardingEntry.demoReadOnlyBadge")}</TkBadge>
-          ) : pricing === "trial" ? (
+          ) : pricing === "freePlan" ? (
             <TkBadge tone="accent">{t("onboardingEntry.trialBadge")}</TkBadge>
           ) : undefined
         }
@@ -138,7 +138,7 @@ export const OnboardingPage = observer(function OnboardingPage() {
                 {t("onboardingEntry.primaryPathBadge")}
               </TkBadge>
               <h2>{t("onboardingEntry.connectButton")}</h2>
-              <p className="onboarding-hero-desc">{t(pricing === "trial" ? "onboardingEntry.connectPathDesc" : "onboardingEntry.connectPathDescNoTrial")}</p>
+              <p className="onboarding-hero-desc">{t(pricing === "freePlan" ? "onboardingEntry.connectPathDesc" : "onboardingEntry.connectPathDescNoTrial")}</p>
             </div>
 
             <ul className="onboarding-reassurance-list">
