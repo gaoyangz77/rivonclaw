@@ -13,7 +13,7 @@ import {
   setPendingReturnWizard,
 } from "../../../lib/onboarding-state.js";
 import { openPanelRoute } from "../../../lib/open-route.js";
-import { GuidedFocus } from "../../../components/onboarding/GuidedCoach.js";
+import { GuidedBackButton, GuidedFocus } from "../../../components/onboarding/GuidedCoach.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useDeviceBinding } from "../hooks/useDeviceBinding.js";
 import { useEscalation } from "../hooks/useEscalation.js";
@@ -1054,6 +1054,16 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
     >
       <TkModalHeader
         data-testid="cs-quickstart-wizard"
+        eyebrow={
+          <GuidedBackButton
+            label={t("onboardingAssistant.backToAssistantBtn")}
+            data-testid="cs-guided-back-to-assistant"
+            onClick={() => {
+              onClose();
+              openOnboardingAssistant(null);
+            }}
+          />
+        }
         title={t("onboardingCs.wizardTitle")}
         description={t("onboardingCs.wizardSubtitle")}
         actions={
@@ -1070,16 +1080,6 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                 {t("onboardingCs.stepBadge", { current: step })}
               </TkBadge>
             )}
-            <TkButton
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                onClose();
-                openOnboardingAssistant(null);
-              }}
-            >
-              {t("onboardingAssistant.backToAssistantBtn")}
-            </TkButton>
           </div>
         }
       />

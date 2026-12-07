@@ -17,6 +17,7 @@ import { useWorkspaceTab, useWorkspaceViewId } from "../../lib/workspace-tab-con
 import {
   CheckIcon,
   ChevronRightIcon,
+  CloseIcon,
   CopyIcon,
   RefreshIcon,
   ShopIcon,
@@ -37,6 +38,7 @@ import {
   TkCluster,
   TkEmptyState,
   TkFilterBar,
+  TkIconButton,
   TkLoadingState,
   TkFormRow,
   TkFormStack,
@@ -80,7 +82,7 @@ import {
 } from "../../lib/onboarding-state.js";
 import { openPanelRoute } from "../../lib/open-route.js";
 import { isUsCrossBorderShop } from "../../lib/shop-onboarding-options.js";
-import { GuidedFocus } from "../../components/onboarding/GuidedCoach.js";
+import { GuidedBackButton, GuidedFocus } from "../../components/onboarding/GuidedCoach.js";
 import { useMyDeviceId } from "./hooks/useDeviceBinding.js";
 import { hostSupports } from "../../host/index.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
@@ -3795,6 +3797,19 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         padding="none"
       >
         <TkModalHeader
+          eyebrow={
+            isGuidedActive ? (
+              <GuidedBackButton
+                label={t("onboardingAssistant.backToAssistantBtn")}
+                data-testid="affiliate-guided-back-to-assistant"
+                onClick={() => {
+                  setWizardOpen(false);
+                  setGuidedMode(false);
+                  openOnboardingAssistant(null);
+                }}
+              />
+            ) : undefined
+          }
           title={t(
             editingCampaignId
               ? "ecommerce.affiliateCampaign.editWizardTitle"
@@ -3859,26 +3874,15 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                             </TkButton>
                           </GuidedFocus>
                         )}
-                        <TkButton
+                        <TkIconButton
                           variant="ghost"
                           size="sm"
-                          onClick={() => {
-                            setWizardOpen(false);
-                            setGuidedMode(false);
-                            openOnboardingAssistant(null);
-                          }}
-                          data-testid="affiliate-guided-back-to-assistant"
-                        >
-                          {t("onboardingAssistant.backToAssistantBtn")}
-                        </TkButton>
-                        <TkButton
-                          variant="ghost"
-                          size="sm"
+                          label={t("onboardingAffiliate.guidedExit")}
                           onClick={() => setGuidedMode(false)}
                           data-testid="affiliate-guided-dismiss"
                         >
-                          {t("onboardingAffiliate.guidedExit")}
-                        </TkButton>
+                          <CloseIcon size={14} />
+                        </TkIconButton>
                       </div>
                     </div>
                   );

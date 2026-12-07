@@ -828,6 +828,15 @@ describe("AffiliateCampaignPage guided mode", () => {
     const banner = await screen.findByTestId("affiliate-guided-banner");
     expect(banner.getAttribute("data-guided-step")).toBe("2");
     expect(screen.getByTestId("affiliate-guided-step2-rules-tip")).toBeTruthy();
+
+    // Back-to-guide button lives in the top-left modal header eyebrow, not inside the blue banner
+    const backBtn = screen.getByTestId("affiliate-guided-back-to-assistant");
+    expect(backBtn.closest(".tk-v1-modal-header")).toBeTruthy();
+    expect(banner.contains(backBtn)).toBe(false);
+
+    // Subtle dismiss icon button hides the blue banner cleanly
+    fireEvent.click(screen.getByTestId("affiliate-guided-dismiss"));
+    expect(screen.queryByTestId("affiliate-guided-banner")).toBeNull();
   });
 
   it("shows inline US Cross-Border notice in Step 1 only when selected shop is US Cross-Border", async () => {
