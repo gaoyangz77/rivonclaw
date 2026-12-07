@@ -6,13 +6,13 @@ import {
   TkAlert,
   TkBadge,
   TkButton,
+  TkChoiceSelect,
   TkField,
   TkLoadingState,
   TkModal,
   TkModalBody,
   TkModalHeader,
   TkPanel,
-  TkSelect,
 } from "../design-system/index.js";
 import { useShopDiagnosticSnapshot } from "../../hooks/useShopDiagnosticSnapshot.js";
 import { useShopOAuthFlow } from "../../hooks/useShopOAuthFlow.js";
@@ -189,55 +189,54 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
             {!oauthFlow.oauthWaiting ? (
               <div className="first-run-connect-form">
                 <div className="first-run-select-grid">
-                  <TkSelect
+                  <TkChoiceSelect
                     label={t("ecommerce.addShopModal.platformLabel")}
                     value={activePlatform}
-                    onChange={(event) => {
-                      setSelectedPlatform(event.target.value);
+                    onChange={(value) => {
+                      setSelectedPlatform(value);
                       setSelectedMarket("");
                       setSelectedSellerType("");
                     }}
+                    placeholder={
+                      availablePlatforms.length === 0
+                        ? t("tiktokShops.noPlatformApps")
+                        : t("ecommerce.addShopModal.platformPlaceholder")
+                    }
+                    options={availablePlatforms.map((platform) => ({
+                      value: platform,
+                      label: t(`ecommerce.platform.${platform}`, { defaultValue: platform }),
+                    }))}
                     disabled={availablePlatforms.length === 0}
-                  >
-                    {availablePlatforms.length === 0 ? (
-                      <option value="">{t("tiktokShops.noPlatformApps")}</option>
-                    ) : (
-                      availablePlatforms.map((platform) => (
-                        <option key={platform} value={platform}>
-                          {t(`ecommerce.platform.${platform}`, { defaultValue: platform })}
-                        </option>
-                      ))
-                    )}
-                  </TkSelect>
+                  />
 
-                  <TkSelect
+                  <TkChoiceSelect
                     label={t("ecommerce.addShopModal.marketLabel")}
                     value={activeMarket}
-                    onChange={(event) => {
-                      setSelectedMarket(event.target.value);
+                    onChange={(value) => {
+                      setSelectedMarket(value);
                       setSelectedSellerType("");
                     }}
+                    placeholder={t("ecommerce.addShopModal.marketPlaceholder")}
+                    searchable
+                    searchPlaceholder={t("ecommerce.addShopModal.marketSearchPlaceholder")}
+                    options={availableMarkets.map((market) => ({
+                      value: market,
+                      label: t(`ecommerce.market.${market}`, { defaultValue: market }),
+                    }))}
                     disabled={!activePlatform || availableMarkets.length === 0}
-                  >
-                    {availableMarkets.map((market) => (
-                      <option key={market} value={market}>
-                        {t(`ecommerce.market.${market}`, { defaultValue: market })}
-                      </option>
-                    ))}
-                  </TkSelect>
+                  />
 
-                  <TkSelect
+                  <TkChoiceSelect
                     label={t("ecommerce.addShopModal.sellerTypeLabel")}
                     value={activeSellerType}
-                    onChange={(event) => setSelectedSellerType(event.target.value)}
+                    onChange={(value) => setSelectedSellerType(value)}
+                    placeholder={t("ecommerce.addShopModal.sellerTypePlaceholder")}
+                    options={availableSellerTypes.map((sellerType) => ({
+                      value: sellerType,
+                      label: t(`ecommerce.sellerType.${sellerType}`, { defaultValue: sellerType }),
+                    }))}
                     disabled={!activeMarket || availableSellerTypes.length === 0}
-                  >
-                    {availableSellerTypes.map((sellerType) => (
-                      <option key={sellerType} value={sellerType}>
-                        {t(`ecommerce.sellerType.${sellerType}`, { defaultValue: sellerType })}
-                      </option>
-                    ))}
-                  </TkSelect>
+                  />
                 </div>
 
                 <ul className="first-run-reassurance">

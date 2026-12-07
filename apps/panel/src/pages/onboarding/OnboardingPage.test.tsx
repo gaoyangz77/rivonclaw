@@ -331,13 +331,30 @@ describe("FirstRunActivationModal", () => {
       />,
     );
 
-    const sellerSelect = screen.getByLabelText(
-      i18n.t("ecommerce.addShopModal.sellerTypeLabel"),
-    ) as HTMLSelectElement;
-    fireEvent.change(sellerSelect, {
-      target: { value: GQL.PlatformSellerType.CrossBorder },
+    expect(document.querySelectorAll("select").length).toBe(0);
+
+    const marketButton = screen.getByRole("button", {
+      name: i18n.t("ecommerce.addShopModal.marketLabel"),
     });
-    expect(sellerSelect.value).toBe(GQL.PlatformSellerType.CrossBorder);
+    fireEvent.click(marketButton);
+    expect(
+      screen.getByPlaceholderText(i18n.t("ecommerce.addShopModal.marketSearchPlaceholder")),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("option", {
+        name: i18n.t("ecommerce.market.US", { defaultValue: "US" }),
+      }),
+    );
+
+    const sellerButton = screen.getByRole("button", {
+      name: i18n.t("ecommerce.addShopModal.sellerTypeLabel"),
+    });
+    fireEvent.click(sellerButton);
+    const crossBorderLabel = i18n.t(`ecommerce.sellerType.${GQL.PlatformSellerType.CrossBorder}`, {
+      defaultValue: GQL.PlatformSellerType.CrossBorder,
+    });
+    fireEvent.click(screen.getByRole("option", { name: crossBorderLabel }));
+    expect(sellerButton.textContent).toContain(crossBorderLabel);
     expect(document.body.textContent).not.toMatch(/暂不支持|not supported|跨境店暂不支持/i);
 
     const generateBtn = screen.getByRole("button", {
