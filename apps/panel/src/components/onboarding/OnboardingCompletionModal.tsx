@@ -12,6 +12,8 @@ import {
   TkPanel,
   TkSection,
   TkStack,
+  TkStaggerGroup,
+  TkStaggerItem,
   TkText,
 } from "../design-system/index.js";
 import { EXTERNAL_LINKS } from "../../lib/external-links.js";
@@ -33,8 +35,6 @@ export const OnboardingCompletionModal = observer(function OnboardingCompletionM
 }: OnboardingCompletionModalProps) {
   const { t, i18n } = useTranslation();
   const assistantUi = useOnboardingAssistantUi();
-
-  if (!assistantUi.completionModalOpen) return null;
 
   const stepKeys = onboardingGuideStepKeys();
   const manualUrl = EXTERNAL_LINKS.manual(i18n.resolvedLanguage ?? i18n.language ?? "en");
@@ -98,7 +98,9 @@ export const OnboardingCompletionModal = observer(function OnboardingCompletionM
       padding="none"
       title={t("onboardingModules.completionTitle")}
     >
+      {/* The one onboarding finish moment: an AI Teal to success sweep across the top, once. */}
       <TkModalHeader
+        className="tk-v1-graduate"
         eyebrow={t("onboardingModules.completionEyebrow")}
         title={t("onboardingModules.completionTitle")}
         description={t("onboardingModules.completionSubtitle")}
@@ -115,58 +117,62 @@ export const OnboardingCompletionModal = observer(function OnboardingCompletionM
           </TkCluster>
 
           <TkSection title={t("onboardingModules.completionExploreHeading")} headingLevel={3}>
-            <div className="onboarding-completion-grid">
-              {exploreCards.map((card) => (
-                <TkPanel
-                  key={card.id}
-                  variant="subtle"
-                  padding="sm"
-                  className="onboarding-completion-card"
-                >
+            {/* What to explore next arrives in a short stagger after the finish sweep. */}
+            <TkStaggerGroup className="onboarding-completion-grid">
+              {exploreCards.map((card, index) => (
+                <TkStaggerItem key={card.id} index={index} className="onboarding-completion-card-slot">
+                  <TkPanel
+                    variant="subtle"
+                    padding="sm"
+                    className="onboarding-completion-card"
+                  >
+                    <div className="onboarding-completion-card-copy">
+                      <TkText as="div" size="body">
+                        <strong>{card.title}</strong>
+                      </TkText>
+                      <TkText as="p" tone="secondary" size="supporting">
+                        {card.desc}
+                      </TkText>
+                    </div>
+                    <div className="onboarding-completion-card-actions">
+                      <TkButton
+                        variant="secondary"
+                        size="sm"
+                        data-testid={`onboarding-completion-go-${card.id}`}
+                        onClick={() => handleExploreRoute(card.path)}
+                      >
+                        {card.cta}
+                      </TkButton>
+                    </div>
+                  </TkPanel>
+                </TkStaggerItem>
+              ))}
+
+              <TkStaggerItem index={exploreCards.length} className="onboarding-completion-card-slot">
+                <TkPanel variant="subtle" padding="sm" className="onboarding-completion-card">
                   <div className="onboarding-completion-card-copy">
                     <TkText as="div" size="body">
-                      <strong>{card.title}</strong>
+                      <strong>{t("onboardingModules.completionCardManualTitle")}</strong>
                     </TkText>
                     <TkText as="p" tone="secondary" size="supporting">
-                      {card.desc}
+                      {t("onboardingModules.completionCardManualDesc")}
                     </TkText>
                   </div>
                   <div className="onboarding-completion-card-actions">
-                    <TkButton
-                      variant="secondary"
-                      size="sm"
-                      data-testid={`onboarding-completion-go-${card.id}`}
-                      onClick={() => handleExploreRoute(card.path)}
+                    <a
+                      href={manualUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="tk-v1-button tk-v1-button-secondary tk-v1-button-sm"
+                      data-testid="onboarding-completion-manual-link"
+                      onClick={() => dismissModuleGuide("onboardingCompletionModal")}
                     >
-                      {card.cta}
-                    </TkButton>
+                      {t("onboardingModules.completionCardManualCta")}
+                    </a>
                   </div>
                 </TkPanel>
-              ))}
-
-              <TkPanel variant="subtle" padding="sm" className="onboarding-completion-card">
-                <div className="onboarding-completion-card-copy">
-                  <TkText as="div" size="body">
-                    <strong>{t("onboardingModules.completionCardManualTitle")}</strong>
-                  </TkText>
-                  <TkText as="p" tone="secondary" size="supporting">
-                    {t("onboardingModules.completionCardManualDesc")}
-                  </TkText>
-                </div>
-                <div className="onboarding-completion-card-actions">
-                  <a
-                    href={manualUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="tk-v1-button tk-v1-button-secondary tk-v1-button-sm"
-                    data-testid="onboarding-completion-manual-link"
-                    onClick={() => dismissModuleGuide("onboardingCompletionModal")}
-                  >
-                    {t("onboardingModules.completionCardManualCta")}
-                  </a>
-                </div>
-              </TkPanel>
-            </div>
+              </TkStaggerItem>
+            </TkStaggerGroup>
           </TkSection>
 
           <TkAlert tone="info">{t("onboardingModules.completionChatTip")}</TkAlert>

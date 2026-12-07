@@ -82,6 +82,7 @@ export function GuidedFocus({
       <span
         className={[
           "guided-focus-pill",
+          "tk-v1-reveal",
           placement === "bottom" ? "guided-focus-pill-bottom" : "guided-focus-pill-top",
           align === "end" ? "guided-focus-pill-end" : "",
         ]

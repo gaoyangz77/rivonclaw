@@ -88,7 +88,10 @@ import {
   TkModalBody,
   TkModalFooter,
   TkModalHeader,
+  TkCollapsible,
   TkPageFrame,
+  TkSignalTrace,
+  TkSkeleton,
   TkPagination,
   TkPanel,
   TkPanelFooter,
@@ -872,7 +875,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         <div className="cs-message-card-ids">
           {rich.ids.map((id) => (
             <button
-              className="cs-message-card-id"
+              className="cs-message-card-id tk-v1-transition-surface"
               key={`${id.labelKey}:${id.value}`}
               type="button"
               onClick={() =>
@@ -953,6 +956,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         <TkButton
           size="sm"
           aria-expanded={conversationAdvancedFiltersOpen}
+          aria-controls="cs-advanced-filters"
           className={`cs-advanced-filter-toggle${conversationAdvancedFiltersOpen ? " active" : ""}`}
           leadingIcon={<ChevronRightIcon aria-hidden="true" />}
           onClick={() => setConversationAdvancedFiltersOpen((value) => !value)}
@@ -974,8 +978,10 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
           <RefreshIcon aria-hidden="true" />
         </TkIconButton>
         {csLiveRuleEnabled ? (
+          // The AI is answering: an AI Teal signal mark (static; the screen's one running signal is
+          // kept for the AI at work).
           <TkBadge
-            tone="success"
+            tone="accent"
             dot
             aria-haspopup="dialog"
             title={t("onboardingCs.liveStatusBar")}
@@ -1042,7 +1048,8 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
           ) : null}
         </div>
 
-        {conversationAdvancedFiltersOpen ? (
+        {/* Advanced filters open in place: the row grows and fades in instead of popping. */}
+        <TkCollapsible id="cs-advanced-filters" open={conversationAdvancedFiltersOpen}>
           <div className="cs-conversation-filter-secondary">
             <TkChoiceSelect
               label={t("ecommerce.customerServiceWorkspace.filterAiState")}
@@ -1084,7 +1091,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
               ]}
             />
           </div>
-        ) : null}
+        </TkCollapsible>
 
         <div
           className="cs-conversation-shell"
@@ -1105,7 +1112,11 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                     : workspace.conversationsError}
                 </TkAlert>
               )}
-              {workspace.conversationsLoading && conversationItems.length === 0 ? null : conversationItems.length === 0 && orderDrafts.length === 0 ? (
+              {workspace.conversationsLoading && conversationItems.length === 0 ? (
+                // The first load holds the shape of the inbox, so rows land without a jump; the
+                // dimming overlay below announces the wait.
+                <TkSkeleton variant="list" rows={6} />
+              ) : conversationItems.length === 0 && orderDrafts.length === 0 ? (
                 <TkEmptyState title={t("ecommerce.customerServiceWorkspace.conversationEmpty")} />
               ) : (
                 <>
@@ -1178,7 +1189,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
           </div>
 
           <div
-            className="cs-conversation-resizer"
+            className="cs-conversation-resizer tk-v1-transition-surface"
             role="separator"
             tabIndex={0}
             aria-orientation="vertical"
@@ -1601,6 +1612,14 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                       {t(csSummaryErrorKey(workspace.conversationSummaryErrorCode))}
                     </TkAlert>
                   )}
+                  {workspace.messageTranslationLoading && (
+                    // The AI at work on this conversation: the shared signal trace (README 7).
+                    <TkSignalTrace
+                      compact
+                      state="thinking"
+                      label={t("ecommerce.customerServiceWorkspace.aiSignal.translating")}
+                    />
+                  )}
                   {translationActive && workspace.messageTranslationErrorCode && (
                     <TkAlert tone="danger">
                       {t(
@@ -1624,7 +1643,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                   )}
                   {workspace.conversationMessagesLoading &&
                   workspace.conversationMessages.length === 0 ? (
-                    <TkLoadingState label={t("common.loading")} />
+                    <TkSkeleton variant="thread" rows={4} label={t("common.loading")} />
                   ) : workspace.conversationMessages.length === 0 &&
                     !workspace.conversationSummary ? (
                     <TkEmptyState title={t("ecommerce.customerServiceWorkspace.noMessages")} />

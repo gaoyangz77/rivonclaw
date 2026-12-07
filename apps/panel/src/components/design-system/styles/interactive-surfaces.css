@@ -1,5 +1,6 @@
 /* CSS ownership: Design System interactive operational surfaces — chat preview, streaming caret,
- * single-card triage deck, and keyboard-focused workbench rows (README 6.36). */
+ * single-card triage deck, keyboard-focused workbench rows, and the shared motion utilities
+ * (transition surface, reveal, graduate sweep) (README 6.36). */
 
 .tk-v1-number-ticker {
   font-variant-numeric: tabular-nums;
@@ -258,7 +259,88 @@
   box-shadow: inset 2px 0 0 var(--tk-v1-accent);
 }
 
+/* Motion utilities for product surfaces (README 6.36). A feature stylesheet places things only, so
+   a feature card, row or banner opts into shared motion with one of these classes instead. */
+
+/* A selectable card or list row: hover, selection and focus fills fade instead of cutting. */
+.tk-v1-transition-surface {
+  transition:
+    background-color var(--tk-v1-fast),
+    border-color var(--tk-v1-fast),
+    box-shadow var(--tk-v1-fast),
+    color var(--tk-v1-fast);
+}
+
+/* Something that appears in place (a guide banner, a coach mark): it fades in and rises 4px, and
+   with data-state="closed" (useTkExitPresence) fades out the same way. Uses the independent
+   `translate` property, so it composes with a component's own `transform`. */
+.tk-v1-reveal {
+  animation: tk-v1-reveal-in var(--tk-v1-duration-base) var(--tk-v1-ease-emphasized);
+}
+
+.tk-v1-reveal[data-state="closed"] {
+  animation: tk-v1-reveal-out var(--tk-v1-duration-fast) var(--tk-v1-ease-standard) forwards;
+  pointer-events: none;
+}
+
+/* The one onboarding finish moment (README 7): a 3px bar sweeps across the top edge once, from AI
+   Teal into success, over --tk-v1-duration-graduate, and stays success. */
+.tk-v1-graduate {
+  position: relative;
+}
+
+.tk-v1-graduate::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--tk-v1-ai-teal), var(--tk-v1-success) 50%);
+  background-position: 100% 0;
+  background-size: 200% 100%;
+  content: "";
+  pointer-events: none;
+  transform-origin: left center;
+  animation: tk-v1-graduate-sweep var(--tk-v1-duration-graduate) var(--tk-v1-ease-emphasized) both;
+}
+
+@keyframes tk-v1-reveal-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@keyframes tk-v1-reveal-out {
+  to {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@keyframes tk-v1-graduate-sweep {
+  from {
+    background-position: 0 0;
+    transform: scaleX(0);
+  }
+
+  to {
+    background-position: 100% 0;
+    transform: scaleX(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tk-v1-transition-surface {
+    transition: none;
+  }
+
+  .tk-v1-reveal,
+  .tk-v1-reveal[data-state="closed"],
+  .tk-v1-graduate::before {
+    animation: none;
+  }
+
   .tk-v1-stream-caret {
     animation: none;
     opacity: 0.85;

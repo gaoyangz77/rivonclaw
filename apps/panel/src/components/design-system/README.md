@@ -871,7 +871,8 @@ under the number. `delta` is the success-toned change unless `deltaTone` (`warni
 `neutral`) says it is not. `progress` draws a `TkProgress size="sm"` under the number (how far the
 number is toward a limit); a grid with any bar gets a fifth row track between the change and the
 note, so the bars of a row share one line. Grids without a bar keep four tracks. Product code does not wrap metrics in
-cards or grids of its own.
+cards or grids of its own. `value` is usually text; a number that updates live passes a
+`TkNumberTicker`. On first load, `TkSkeleton variant="metric"` takes each card's place.
 
 ### 6.24 Dialog parts (`TkModal size`, `TkModalBody`, `TkModalFooter`)
 
@@ -1000,9 +1001,10 @@ series, drawn dashed) and `--tk-v1-chart-band` (a highlighted range).
 
 ### 6.31 Skeleton (`TkSkeleton`)
 
-A structured placeholder for content on its first load: five geometry-matched presets (`metric`,
-`table-row`, `thread`, `kv`, `card`) that mirror the real component's tracks and row height so
-content arrives without layout shift. The sheen uses a low-contrast neutral gradient tuned for
+A structured placeholder for content on its first load: six geometry-matched presets (`metric`,
+`table-row`, `thread`, `kv`, `card`, and `list`: an avatar beside a name and a preview line, for a
+conversation inbox or a creator list) that mirror the real component's tracks and row height so
+content arrives without layout shift. One sheen sweep takes `--tk-v1-duration-shimmer`. The sheen uses a low-contrast neutral gradient tuned for
 Light and Dark independently and settles to a solid fill under `prefers-reduced-motion`. Passing
 `label` exposes a polite `status` region; omitting it marks the skeleton decorative when a parent
 control announces loading. Refreshing data that is already visible keeps its rows and uses
@@ -1056,6 +1058,13 @@ also accepts `showToast(message, { type, description, action, durationMs })`.
   adaptation inside primary `TkButton`s).
 - `TkNumberTicker` counts smoothly via `requestAnimationFrame` with cubic ease-out and `tabular-nums`,
   snapping synchronously to its final value under `prefers-reduced-motion` or `MotionGlobalConfig.skipAnimations`.
+  `TkTabs` counts roll through it (same integer text), and a live `TkMetric` value may be one.
+- Motion utilities in `styles/interactive-surfaces.css`, for product surfaces whose stylesheet may
+  only place things: `.tk-v1-transition-surface` (a selectable card or row fades its hover, selection
+  and focus fills over `--tk-v1-fast`), `.tk-v1-reveal` (a guide banner or coach mark fades in and
+  rises 4px; with `data-state="closed"` from `useTkExitPresence` it fades out) and `.tk-v1-graduate`
+  (the one onboarding finish moment: a 3px top bar sweeps from AI Teal into success over
+  `--tk-v1-duration-graduate`).
 - `TkStaggerGroup` and `TkStaggerItem` provide restrained entrance rhythm (`40ms` per index, 8px of travel,
   `TK_EASE_EMPHASIZED`; the delay is capped so the whole group settles within 300ms).
 - `TkStreamingText` reveals AI-drafted text progressively with an AI Teal vertical caret (`.tk-v1-stream-caret`)

@@ -40,6 +40,7 @@ import { AFFILIATE_ESCALATION_TRANSLATIONS } from "../affiliate-escalation-trans
 import { AFFILIATE_STRUCTURE_TRANSLATIONS } from "../affiliate-structure-translations.js";
 import { AFFILIATE_STAFF_TRANSLATIONS } from "../affiliate-staff-translations.js";
 import { AFFILIATE_MESSAGE_SEND_ERROR_TRANSLATIONS } from "../affiliate-message-send-error-translations.js";
+import { AI_SIGNAL_TRANSLATIONS } from "../ai-signal-translations.js";
 import { AFFILIATE_MESSAGE_LOOKBACK_TRANSLATIONS } from "../affiliate-message-lookback-translations.js";
 import { AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS } from "../affiliate-creator-business-translations.js";
 import { CUSTOMER_SERVICE_ORDER_TRANSLATIONS } from "../customer-service-order-translations.js";
@@ -134,6 +135,7 @@ export function applyPostBaseOptionOverlays(
     AFFILIATE_ESCALATION_TRANSLATIONS[code],
     AFFILIATE_STAFF_TRANSLATIONS[code],
     AFFILIATE_MESSAGE_SEND_ERROR_TRANSLATIONS[code],
+    AI_SIGNAL_TRANSLATIONS[code],
     AFFILIATE_MESSAGE_LOOKBACK_TRANSLATIONS[code],
     AFFILIATE_CREATOR_BUSINESS_TRANSLATIONS[code],
     CUSTOMER_SERVICE_ORDER_TRANSLATIONS[code],
