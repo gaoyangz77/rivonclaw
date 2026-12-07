@@ -435,6 +435,7 @@ export function AffiliateWhatsAppAccountPanel({
       {showAccountList && stage === "IDLE" && (
         <TkPanel padding="none" clip>
           <TkPanelHeader
+            headingLevel={2}
             title={t("ecommerce.affiliateWorkspace.whatsapp.title", {
               defaultValue: "WhatsApp outreach accounts",
             })}

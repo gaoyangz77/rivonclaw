@@ -103,9 +103,11 @@ export const BadReviewImportModal = observer(function BadReviewImportModal({
     <TkModal
       isOpen={isOpen}
       onClose={() => {
+        if (working) return;
         reset();
         onClose();
       }}
+      preventBackdropClose={working}
       title={t(`${PREFIX}.title`)}
       closeLabel={t("common.close")}
       size="lg"
@@ -153,7 +155,7 @@ export const BadReviewImportModal = observer(function BadReviewImportModal({
               ))}
             </div>
             {problems.length ? (
-              <TkTableFrame>
+              <TkTableFrame variant="embedded">
                 <table className="bad-review-table">
                   <thead>
                     <tr>

@@ -75,6 +75,7 @@ vi.mock("../routes.js", () => ({
       navPlacement: "bottom",
     },
   ],
+  ROUTE_MAP: new Map(),
   isRouteAvailableOnHost: () => true,
 }));
 

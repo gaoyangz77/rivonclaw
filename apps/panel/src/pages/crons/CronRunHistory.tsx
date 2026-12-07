@@ -105,31 +105,39 @@ export function CronRunHistory({ jobId, jobName, fetchRuns, onClose }: CronRunHi
             <table className="crons-runs-table">
               <thead>
                 <tr>
-                  <th>{t("crons.historyTimestamp")}</th>
-                  <th>{t("crons.historyStatus")}</th>
-                  <th>{t("crons.historyDuration")}</th>
-                  <th>{t("crons.historyDelivery")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("crons.historyTimestamp")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("crons.historyStatus")}</th>
+                  <th className="tk-v1-table-cell-numeric">{t("crons.historyDuration")}</th>
+                  <th className="tk-v1-table-cell-shrink">{t("crons.historyDelivery")}</th>
                   <th>{t("crons.historySummary")}</th>
                 </tr>
               </thead>
               <tbody>
                 {entries.map((entry, i) => (
                   <tr key={`${entry.ts}-${i}`} className="table-hover-row">
-                    <td className="crons-time-cell">
+                    <td className="crons-time-cell tk-v1-table-cell-shrink">
                       {formatLocalizedDateTime(entry.ts, i18n.language)}
                     </td>
-                    <td>{statusBadge(entry.status)}</td>
-                    <td className="crons-time-cell">
+                    <td className="tk-v1-table-cell-shrink">{statusBadge(entry.status)}</td>
+                    <td className="crons-time-cell tk-v1-table-cell-numeric">
                       {entry.durationMs != null ? formatDuration(entry.durationMs) : "—"}
                     </td>
-                    <td>{deliveryBadge(entry.deliveryStatus)}</td>
+                    <td className="tk-v1-table-cell-shrink">
+                      {deliveryBadge(entry.deliveryStatus)}
+                    </td>
                     <td>
                       {entry.error ? (
-                        <span className="text-muted" title={entry.error}>
+                        <span
+                          className="text-muted tk-v1-table-truncate tk-v1-table-truncate-wide"
+                          title={entry.error}
+                        >
                           {entry.error.length > 80 ? entry.error.slice(0, 80) + "…" : entry.error}
                         </span>
                       ) : entry.summary ? (
-                        <span className="text-muted" title={entry.summary}>
+                        <span
+                          className="text-muted tk-v1-table-truncate tk-v1-table-truncate-wide"
+                          title={entry.summary}
+                        >
                           {entry.summary.length > 80
                             ? entry.summary.slice(0, 80) + "…"
                             : entry.summary}

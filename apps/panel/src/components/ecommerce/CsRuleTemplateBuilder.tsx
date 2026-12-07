@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   TkButton,
@@ -167,6 +167,7 @@ export function CsRuleTemplateBuilder({
   testId = "cs-rule-template-builder",
 }: CsRuleTemplateBuilderProps) {
   const { t } = useTranslation();
+  const bodyId = useId();
   const [expanded, setExpanded] = useState(!collapsible || defaultExpanded);
   const [category, setCategory] = useState<CategoryKey>(defaultCategory);
   const [refundCap, setRefundCap] = useState<RefundCapKey>(defaultRefundCap);
@@ -211,7 +212,7 @@ export function CsRuleTemplateBuilder({
         : t("onboardingCs.refundCap30");
 
   const body = (
-    <div className="cs-rule-builder-body">
+    <div id={bodyId} className="cs-rule-builder-body">
       <div className="cs-rule-builder-field">
         <div className="cs-rule-builder-label">
           <span>{t("onboardingCs.categoryLabel")}</span>
@@ -347,6 +348,7 @@ export function CsRuleTemplateBuilder({
           size="sm"
           variant="secondary"
           aria-expanded={expanded}
+          aria-controls={bodyId}
           onClick={() => setExpanded((prev) => !prev)}
         >
           {expanded

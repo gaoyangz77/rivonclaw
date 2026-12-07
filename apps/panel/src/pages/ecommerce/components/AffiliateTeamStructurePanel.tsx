@@ -189,6 +189,7 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
       {!leadEditor && !adminEditor && <PlanRefusalAlert error={planRefusal} />}
       <TkPanel padding="none">
         <TkPanelHeader
+          headingLevel={2}
           title={t("ecommerce.affiliateTeam.teamStructureTitle")}
           description={t("ecommerce.affiliateTeam.teamStructureDescription")}
           actions={
@@ -225,6 +226,7 @@ export const AffiliateTeamStructurePanel = observer(function AffiliateTeamStruct
 
       <TkPanel padding="none">
         <TkPanelHeader
+          headingLevel={2}
           title={t("ecommerce.affiliateTeam.regionAdminsTitle")}
           description={t("ecommerce.affiliateTeam.regionAdminsDescription")}
           actions={

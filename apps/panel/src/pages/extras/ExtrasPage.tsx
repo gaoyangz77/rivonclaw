@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import { useTranslation } from "react-i18next";
 import {
   trackEvent,
@@ -26,6 +26,12 @@ type EmbeddingProvider = "openai" | "gemini" | "voyage" | "mistral" | "ollama";
 
 export const ExtrasPage = observer(function ExtrasPage() {
   const { t, i18n } = useTranslation();
+  const baseId = useId();
+  const groqKeyId = `${baseId}-groq-key`;
+  const volcAppKeyId = `${baseId}-volc-app-key`;
+  const volcAccessKeyId = `${baseId}-volc-access-key`;
+  const webSearchKeyId = `${baseId}-web-search-key`;
+  const embeddingKeyId = `${baseId}-embedding-key`;
   const runtimeStatus = useRuntimeStatus();
   const defaultSttProvider: SttProvider = i18n.language === "zh" ? "volcengine" : "groq";
 
@@ -323,6 +329,7 @@ export const ExtrasPage = observer(function ExtrasPage() {
                 <div className="form-group">
                   <div className="form-label">{t("stt.provider")}</div>
                   <Select
+                    ariaLabel={t("stt.provider")}
                     value={sttProvider}
                     onChange={(v) => {
                       setSttProvider(v as SttProvider);
@@ -338,13 +345,14 @@ export const ExtrasPage = observer(function ExtrasPage() {
 
                 {sttProvider === "groq" && (
                   <div className="form-group">
-                    <div className="form-label stt-label-with-badge">
+                    <label className="form-label stt-label-with-badge" htmlFor={groqKeyId}>
                       {t("stt.groqApiKey")}
                       {hasGroqKey && !groqApiKey && (
                         <span className="badge-saved">{t("stt.keySaved")}</span>
                       )}
-                    </div>
+                    </label>
                     <input
+                      id={groqKeyId}
                       type="password"
                       className="input-full input-mono"
                       value={groqApiKey}
@@ -382,7 +390,15 @@ export const ExtrasPage = observer(function ExtrasPage() {
                           {t("stt.volcentineFreeLink")}
                         </a>
                         <span className="stt-tooltip-wrapper">
-                          <span className="volcengine-help-trigger stt-help-icon">?</span>
+                          <TkButton
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="volcengine-help-trigger stt-help-icon"
+                            aria-label={t("stt.volcengineStepsTitle")}
+                          >
+                            ?
+                          </TkButton>
                           <div className="volcengine-help-tooltip">
                             <div className="stt-tooltip-title">{t("stt.volcengineStepsTitle")}</div>
                             <div>{t("stt.volcengineStep1")}</div>
@@ -395,13 +411,14 @@ export const ExtrasPage = observer(function ExtrasPage() {
 
                     <div className="extras-fields-row">
                       <div className="form-group">
-                        <div className="form-label stt-label-with-badge">
+                        <label className="form-label stt-label-with-badge" htmlFor={volcAppKeyId}>
                           {t("stt.volcengineAppKey")}
                           {hasVolcengineKeys && !volcengineAppKey && (
                             <span className="badge-saved">{t("stt.keySaved")}</span>
                           )}
-                        </div>
+                        </label>
                         <input
+                          id={volcAppKeyId}
                           type="password"
                           className="input-full input-mono"
                           value={volcengineAppKey}
@@ -415,8 +432,11 @@ export const ExtrasPage = observer(function ExtrasPage() {
                       </div>
 
                       <div className="form-group">
-                        <div className="form-label">{t("stt.volcengineAccessKey")}</div>
+                        <label className="form-label" htmlFor={volcAccessKeyId}>
+                          {t("stt.volcengineAccessKey")}
+                        </label>
                         <input
+                          id={volcAccessKeyId}
                           type="password"
                           className="input-full input-mono"
                           value={volcengineAccessKey}
@@ -492,6 +512,7 @@ export const ExtrasPage = observer(function ExtrasPage() {
                 <div className="form-group">
                   <div className="form-label">{t("extras.webSearchProvider")}</div>
                   <Select
+                    ariaLabel={t("extras.webSearchProvider")}
                     value={webSearchProvider}
                     onChange={(v) => {
                       setWebSearchProvider(v as WebSearchProvider);
@@ -509,13 +530,14 @@ export const ExtrasPage = observer(function ExtrasPage() {
                 </div>
 
                 <div className="form-group">
-                  <div className="form-label stt-label-with-badge">
+                  <label className="form-label stt-label-with-badge" htmlFor={webSearchKeyId}>
                     {t("extras.webSearchApiKey")}
                     {hasWebSearchKeys[webSearchProvider] && !webSearchApiKey && (
                       <span className="badge-saved">{t("extras.keySaved")}</span>
                     )}
-                  </div>
+                  </label>
                   <input
+                    id={webSearchKeyId}
                     type="password"
                     className="input-full input-mono"
                     value={webSearchApiKey}
@@ -639,6 +661,7 @@ export const ExtrasPage = observer(function ExtrasPage() {
                 <div className="form-group">
                   <div className="form-label">{t("extras.embeddingProvider")}</div>
                   <Select
+                    ariaLabel={t("extras.embeddingProvider")}
                     value={embeddingProvider}
                     onChange={(v) => {
                       setEmbeddingProvider(v as EmbeddingProvider);
@@ -656,13 +679,14 @@ export const ExtrasPage = observer(function ExtrasPage() {
                 </div>
 
                 <div className="form-group">
-                  <div className="form-label stt-label-with-badge">
+                  <label className="form-label stt-label-with-badge" htmlFor={embeddingKeyId}>
                     {t("extras.embeddingApiKey")}
                     {hasEmbeddingKeys[embeddingProvider] && !embeddingApiKey && (
                       <span className="badge-saved">{t("extras.keySaved")}</span>
                     )}
-                  </div>
+                  </label>
                   <input
+                    id={embeddingKeyId}
                     type="password"
                     className="input-full input-mono"
                     value={embeddingApiKey}

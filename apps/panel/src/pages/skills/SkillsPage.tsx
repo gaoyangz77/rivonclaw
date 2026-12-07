@@ -13,21 +13,20 @@ import {
 } from "../../api/index.js";
 import type { InstalledSkill } from "../../api/index.js";
 import {
+  TkAlert,
   TkButton,
   TkConfirmDialog as ConfirmDialog,
-} from "../../components/design-system/index.js";
-import { SkillCard } from "../../components/SkillCard.js";
-import { DEFAULTS } from "@rivonclaw/core";
-import { useToast } from "../../components/Toast.js";
-import {
-  TkAlert,
   TkEmptyState,
   TkLoadingState,
   TkPageFrame,
   TkPageHeader,
+  TkPagination,
   TkSegmented,
   TkTabs,
 } from "../../components/design-system/index.js";
+import { SkillCard } from "../../components/SkillCard.js";
+import { DEFAULTS } from "@rivonclaw/core";
+import { useToast } from "../../components/Toast.js";
 
 const PAGE_SIZE = DEFAULTS.pagination.skills;
 
@@ -50,6 +49,7 @@ export function SkillsPage() {
   // Installed state
   const [installedSkills, setInstalledSkills] = useState<InstalledSkill[]>([]);
   const [installedLoading, setInstalledLoading] = useState(false);
+  const [installedError, setInstalledError] = useState<string | null>(null);
   const [deletingSlug, setDeletingSlug] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
@@ -99,11 +99,12 @@ export function SkillsPage() {
   // Fetch installed skills when switching to installed tab
   const loadInstalled = useCallback(async () => {
     setInstalledLoading(true);
+    setInstalledError(null);
     try {
       const skills = await fetchInstalledSkills();
       setInstalledSkills(skills);
-    } catch {
-      // silent — installed list is non-critical
+    } catch (err) {
+      setInstalledError(err instanceof Error ? err.message : String(err));
     } finally {
       setInstalledLoading(false);
     }
@@ -218,6 +219,7 @@ export function SkillsPage() {
             <input
               className="skills-search-input"
               type="text"
+              aria-label={t("skills.search")}
               placeholder={t("skills.search")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -278,58 +280,16 @@ export function SkillsPage() {
 
           {/* Pagination */}
           {!loading && totalPages > 1 && (
-            <div className="skills-pagination" data-tutorial-id="skills-pagination">
-              <TkButton
-                variant="secondary"
-                size="sm"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-              >
-                {t("skills.prevPage")}
-              </TkButton>
-              {(() => {
-                // Build page number list with ellipsis gaps
-                const pages: (number | "ellipsis-left" | "ellipsis-right")[] = [];
-                if (totalPages <= 7) {
-                  for (let i = 1; i <= totalPages; i++) pages.push(i);
-                } else {
-                  // Always show first page
-                  pages.push(1);
-                  if (page > 4) pages.push("ellipsis-left");
-                  // Pages around current
-                  const start = Math.max(2, page - 1);
-                  const end = Math.min(totalPages - 1, page + 1);
-                  for (let i = start; i <= end; i++) pages.push(i);
-                  if (page < totalPages - 3) pages.push("ellipsis-right");
-                  // Always show last page
-                  pages.push(totalPages);
-                }
-                return pages.map((p) =>
-                  typeof p === "string" ? (
-                    <span key={p} className="pagination-ellipsis">
-                      ...
-                    </span>
-                  ) : (
-                    <TkButton
-                      key={p}
-                      variant={p === page ? "primary" : "secondary"}
-                      size="sm"
-                      aria-current={p === page ? "page" : undefined}
-                      onClick={() => setPage(p)}
-                    >
-                      {p}
-                    </TkButton>
-                  ),
-                );
-              })()}
-              <TkButton
-                variant="secondary"
-                size="sm"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              >
-                {t("skills.nextPage")}
-              </TkButton>
+            <div data-tutorial-id="skills-pagination">
+              <TkPagination
+                label={t("skills.title")}
+                summary={`${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, total)} / ${total}`}
+                page={page}
+                pageCount={totalPages}
+                onPageChange={setPage}
+                previousLabel={t("skills.prevPage")}
+                nextLabel={t("skills.nextPage")}
+              />
             </div>
           )}
         </>
@@ -346,7 +306,13 @@ export function SkillsPage() {
 
           {installedLoading && <TkLoadingState label={t("common.loading")} />}
 
-          {!installedLoading && installedSkills.length === 0 && (
+          {!installedLoading && installedError && (
+            <TkAlert tone="danger">
+              {t("common.operationFailed", { message: installedError })}
+            </TkAlert>
+          )}
+
+          {!installedLoading && !installedError && installedSkills.length === 0 && (
             <TkEmptyState title={t("skills.emptyInstalled")} />
           )}
 

@@ -121,6 +121,7 @@ export function AccountRolesPanel({
       <PlanFeatureNotice feature={GQL.PlanFeature.TeamPermissions} />
       <TkPanel as="section" padding="none" clip data-tutorial-id="account-roles">
         <TkPanelHeader
+          headingLevel={2}
           title={t("subAccounts.rolesTitle")}
           description={t("subAccounts.rolesDescription")}
           actions={

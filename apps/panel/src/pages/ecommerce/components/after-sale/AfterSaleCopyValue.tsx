@@ -30,12 +30,12 @@ export function AfterSaleCopyValue({ value, label }: { value: string; label: str
     <button
       type="button"
       className="after-sale-copy"
-      title={label}
+      title={`${label}: ${value}`}
       aria-label={`${label}: ${value}`}
       onClick={(event) => void copy(event)}
       onKeyDown={(event) => event.stopPropagation()}
     >
-      <span>{value}</span>
+      <span title={`${label}: ${value}`}>{value}</span>
       {copied ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
     </button>
   );

@@ -39,6 +39,7 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
   const { showToast } = useToast();
 
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [oauthLoading, setOauthLoading] = useState(false);
   const [oauthWaiting, setOauthWaiting] = useState(false);
   const [oauthAuthUrl, setOauthAuthUrl] = useState<string | null>(null);
@@ -122,6 +123,7 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
         entityStore.shops.length === 0 && entityStore.shopLifecycle?.status !== "ready";
       const needsSpinner = !adsFresh || shouldFetchShops;
       if (needsSpinner) setLoading(true);
+      setLoadError(null);
       try {
         await Promise.all([
           entityStore.ensureAdsLoaded(),
@@ -129,7 +131,9 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
         ]);
       } catch (err) {
         if (!cancelled) {
-          showToast(err instanceof Error ? err.message : t("adsManagement.loadFailed"), "error");
+          const message = err instanceof Error ? err.message : t("adsManagement.loadFailed");
+          setLoadError(message);
+          showToast(message, "error");
         }
       } finally {
         if (!cancelled && needsSpinner) {
@@ -197,10 +201,13 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
 
   const handleRefresh = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       await Promise.all([entityStore.ensureAdsLoaded({ force: true }), entityStore.fetchShops()]);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t("adsManagement.loadFailed"), "error");
+      const message = err instanceof Error ? err.message : t("adsManagement.loadFailed");
+      setLoadError(message);
+      showToast(message, "error");
     } finally {
       setLoading(false);
     }
@@ -299,6 +306,18 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
 
       <PlanFeatureNotice feature={GQL.PlanFeature.GmvMaxAds} subject={t("adsManagement.title")} />
       <PlanRefusalAlert error={planRefusal} subject={t("adsManagement.title")} />
+      {loadError && (
+        <TkAlert
+          tone="danger"
+          actions={
+            <TkButton size="sm" onClick={handleRefresh} disabled={loading || oauthWaiting}>
+              {t("common.refresh")}
+            </TkButton>
+          }
+        >
+          {loadError}
+        </TkAlert>
+      )}
 
       <ModuleNuxBanner
         moduleKey="ads"
@@ -326,6 +345,7 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
       />
 
       <AdvertiserAccountsPanel
+        loading={loading}
         oauthLoading={oauthLoading}
         oauthWaiting={oauthWaiting}
         connectLocked={adsLocked}
@@ -334,6 +354,7 @@ export const AdsManagementPage = observer(function AdsManagementPage() {
       />
 
       <ShopCoveragePanel
+        loading={loading}
         shopCoverageGroups={shopCoverageGroups}
         totalShops={summary.totalShops}
       />

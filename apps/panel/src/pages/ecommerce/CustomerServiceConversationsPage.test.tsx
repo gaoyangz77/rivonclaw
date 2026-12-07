@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
+import { CS_CONVERSATION_MESSAGES_QUERY } from "../../api/shops-queries.js";
 import { CustomerServiceWorkspaceModel } from "../../store/models/CustomerServiceWorkspaceModel.js";
 import { CustomerServiceConversationsPage } from "./CustomerServiceConversationsPage.js";
 import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
@@ -33,12 +34,25 @@ const regularConversation = {
   recentBadReviews: [],
 };
 
-function setup(filter: "all" | "hasBadReview" = "all") {
-  const query = vi.fn().mockImplementation(async ({ variables }) => {
-    const items = variables.hasBadReview
-      ? [badReviewConversation]
-      : [badReviewConversation, regularConversation];
-    return { data: { ecommerceGetCustomerServiceInbox: { items, totalCount: items.length } } };
+function setup(
+  filter: "all" | "hasBadReview" = "all",
+  options?: {
+    shops?: Record<string, unknown>[];
+    items?: Record<string, unknown>[];
+  },
+) {
+  const query = vi.fn().mockImplementation(async ({ query: document, variables }) => {
+    if (document === CS_CONVERSATION_MESSAGES_QUERY) {
+      return { data: { ecommerceGetConversationMessages: { items: [], nextPageToken: null } } };
+    }
+    const baseItems = options?.items ?? [badReviewConversation, regularConversation];
+    const items = variables?.hasBadReview ? [badReviewConversation] : baseItems;
+    return {
+      data: {
+        ecommerceGetCustomerServiceInbox: { items, totalCount: items.length },
+        ecommerceGetConversationOrderIds: [],
+      },
+    };
   });
   const workspace = CustomerServiceWorkspaceModel.create(
     { conversationBadReviewFilter: filter },
@@ -47,7 +61,7 @@ function setup(filter: "all" | "hasBadReview" = "all") {
   mocks.store = {
     customerServiceWorkspace: workspace,
     currentUser: { id: "user-1" },
-    shops: [],
+    shops: options?.shops ?? [],
     providerKeys: [],
     fetchShops: vi.fn().mockResolvedValue(undefined),
   };
@@ -55,6 +69,7 @@ function setup(filter: "all" | "hasBadReview" = "all") {
 }
 
 beforeEach(() => vi.clearAllMocks());
+afterEach(() => cleanup());
 
 describe("CS conversation bad review filter", () => {
   it("queries and displays only bad-review conversations, and can return to all", async () => {
@@ -118,5 +133,66 @@ describe("CS bulk order search", () => {
     render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
     expect((await screen.findByRole("alert")).textContent).toBe(key(translationKey));
     expect(screen.queryByText("Backend validation message")).toBeNull();
+  });
+
+  it("submits search when clicking the inline search button", async () => {
+    const { query } = setup();
+    render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
+    await screen.findByText("regular-buyer");
+    const input = screen.getByRole("textbox", { name: key("filterSearch") });
+    fireEvent.change(input, { target: { value: "order-99" } });
+    fireEvent.click(screen.getByRole("button", { name: key("search") }));
+    await waitFor(() => expect(query).toHaveBeenLastCalledWith(expect.objectContaining({
+      variables: expect.objectContaining({ search: "order-99" }),
+    })));
+  });
+});
+
+describe("CS compact topbar and detail menu", () => {
+  it("shows the compact live AI rules badge with full status tooltip and opens the quickstart wizard", async () => {
+    setup("all", {
+      shops: [{
+        id: "shop-1",
+        name: "Shop 1",
+        authStatus: "AUTHORIZED",
+        services: { customerService: { enabled: true, businessPrompt: "Be helpful" } },
+      }],
+    });
+    render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
+    await screen.findByText("regular-buyer");
+    const rulesBtn = screen.getByRole("button", { name: "onboardingCs.editRulesBtn" });
+    expect(rulesBtn.getAttribute("title")).toBe("onboardingCs.liveStatusBar");
+    fireEvent.click(rulesBtn);
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+  });
+
+  it("exposes details popover (Escape-closable) and end-session guard inside the detail more menu", async () => {
+    const escalated = {
+      ...regularConversation,
+      conversationId: "conv-esc",
+      buyerNickname: "escalated-buyer",
+      openEscalationCount: 1,
+    };
+    setup("all", { items: [escalated, regularConversation] });
+    render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
+
+    fireEvent.click(await screen.findByText("escalated-buyer"));
+    fireEvent.click(await screen.findByRole("button", { name: "crons.moreActions" }));
+    const endDisabledItem = screen.getByRole("menuitem", { name: new RegExp(key("endSession")) }) as HTMLButtonElement;
+    expect(endDisabledItem.disabled).toBe(true);
+    fireEvent.click(screen.getByRole("menuitem", { name: key("details") }));
+
+    const detailsHeading = screen.getByText(key("conversationDetails"));
+    const popover = detailsHeading.closest(".cs-conversation-popover") as HTMLElement;
+    expect(popover.hidden).toBe(false);
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => expect(popover.hidden).toBe(true));
+
+    fireEvent.click(screen.getByText("regular-buyer"));
+    fireEvent.click(await screen.findByRole("button", { name: "crons.moreActions" }));
+    const endEnabledItem = screen.getByRole("menuitem", { name: new RegExp(key("endSession")) }) as HTMLButtonElement;
+    expect(endEnabledItem.disabled).toBe(false);
+    fireEvent.click(endEnabledItem);
+    expect(await screen.findByRole("dialog")).toBeTruthy();
   });
 });

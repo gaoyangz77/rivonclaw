@@ -137,7 +137,7 @@ describe("Select", () => {
 
     expect(screen.getAllByText("Running")).toHaveLength(2);
     expect(screen.getByText("Ended").classList.contains("neutral")).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: /MXTK-05 · v1/i }));
+    fireEvent.click(screen.getByRole("option", { name: /MXTK-05 · v1/i }));
     expect(onChange).toHaveBeenCalledWith("ended");
   });
 
@@ -214,5 +214,36 @@ describe("Select", () => {
         .querySelector(".custom-select-dropdown")
         ?.classList.contains("tk-v1-overlay-modal-child"),
     ).toBe(true);
+  });
+
+  it("exposes listbox/option semantics and supports keyboard navigation with focus return", async () => {
+    const onChange = vi.fn();
+    render(
+      <Select
+        value="a"
+        onChange={onChange}
+        ariaLabel="Choose shop"
+        options={[
+          { value: "a", label: "Alpha" },
+          { value: "b", label: "Beta" },
+        ]}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Choose shop" });
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: "ArrowDown" });
+
+    const listbox = screen.getByRole("listbox", { name: "Choose shop" });
+    expect(listbox).toBeTruthy();
+    const opts = screen.getAllByRole("option");
+    expect(opts[0]?.getAttribute("aria-selected")).toBe("true");
+    expect(opts[1]?.getAttribute("aria-selected")).toBe("false");
+
+    fireEvent.keyDown(trigger, { key: "ArrowDown" });
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    expect(onChange).toHaveBeenCalledWith("b");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
   });
 });

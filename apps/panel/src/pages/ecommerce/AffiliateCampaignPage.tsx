@@ -1136,7 +1136,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const formExcludesOtherBdCreators =
     formIsCreatorList && formCampaignIsBdCreated && form.excludeOtherBusinessDevelopersCreators;
   const campaignPageCount = Math.max(1, Math.ceil(campaigns.length / CAMPAIGNS_PER_PAGE));
-  const campaignPageStart = (campaignPage - 1) * CAMPAIGNS_PER_PAGE;
   const visibleCampaigns = paginateCampaigns(campaigns, campaignPage);
   const selectedCampaign = campaigns.find((campaign) => campaign.id === selectedCampaignId) ?? null;
   const selectedCampaignProductRefs =
@@ -2536,6 +2535,24 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             <TkLoadingState label={t("common.loading")} />
           </TkPanelBody>
         </TkPanel>
+      ) : campaignPortfolio.length === 0 && campaignPortfolioQuery.error ? (
+        <TkPanel as="section" padding="none" clip data-tutorial-id="affiliate-campaign-directory">
+          <TkPanelBody>
+            <TkAlert tone="danger">
+              {campaignPortfolioQuery.error.message ||
+                t("common.operationFailed", { message: t("common.unknown") })}
+            </TkAlert>
+            <TkCluster>
+              <TkButton
+                type="button"
+                variant="secondary"
+                onClick={() => void campaignPortfolioQuery.refetch()}
+              >
+                {t("common.retry")}
+              </TkButton>
+            </TkCluster>
+          </TkPanelBody>
+        </TkPanel>
       ) : campaignPortfolio.length === 0 ? (
         <TkPanel as="section" padding="none" clip data-tutorial-id="affiliate-campaign-directory">
           <TkPanelBody>
@@ -2615,10 +2632,12 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             </TkPanelBody>
           ) : (
             <TkTableFrame variant="embedded">
-              <table>
+              <table className="affiliate-campaign-table">
                 <thead>
                   <tr>
-                    <th>{t("ecommerce.affiliateCampaign.campaign")}</th>
+                    <th className="affiliate-campaign-table-col-campaign">
+                      {t("ecommerce.affiliateCampaign.campaign")}
+                    </th>
                     <th>{t("ecommerce.affiliateCampaign.shopAndMarket")}</th>
                     <th className="tk-v1-table-cell-shrink">
                       {t("ecommerce.affiliateCampaign.statusLabel")}
@@ -2655,7 +2674,12 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                       >
                         <td>
                           <div className="affiliate-quickstart-badge-row">
-                            <strong>{campaign.name}</strong>
+                            <strong
+                              className="tk-v1-table-record-name affiliate-campaign-table-name"
+                              title={campaign.name}
+                            >
+                              {campaign.name}
+                            </strong>
                             {campaign.searchYield.needsAttention && (
                               <TkBadge
                                 tone="warning"
@@ -2670,7 +2694,12 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                               </TkBadge>
                             )}
                           </div>
-                          <TkText as="div" tone="muted" size="supporting">
+                          <TkText
+                            as="div"
+                            tone="muted"
+                            size="supporting"
+                            className="tk-v1-table-cell-shrink"
+                          >
                             {t("ecommerce.affiliateCampaign.templateVersion", {
                               version: campaign.templateVersion,
                             })}{" "}
@@ -2678,7 +2707,12 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                           </TkText>
                         </td>
                         <td>
-                          <TkPrivate as="strong" sensitive={campaignShopLabel.sensitive}>
+                          <TkPrivate
+                            as="strong"
+                            className="tk-v1-table-record-name affiliate-campaign-table-shop"
+                            title={campaignShopLabel.text}
+                            sensitive={campaignShopLabel.sensitive}
+                          >
                             {campaignShopLabel.text}
                           </TkPrivate>
                           <TkText as="div" tone="muted" size="supporting">
@@ -2696,7 +2730,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                             {t("ecommerce.affiliateCampaign.messagesPerDayShort")}
                           </TkText>
                         </td>
-                        <td>
+                        <td className="affiliate-campaign-table-boundary">
                           <strong>
                             {campaignStrategyLabel(campaign.selectionPolicy.strategy, t)}
                           </strong>
@@ -3988,6 +4022,8 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                                 key={item.productId}
                                 type="button"
                                 className={`affiliate-shop-product-chip${selected ? " is-selected" : ""}`}
+                                aria-pressed={selected}
+                                title={item.title}
                                 onClick={() => void selectShopProduct(item)}
                                 disabled={resolveProductState.loading}
                               >
@@ -4157,7 +4193,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                         {pendingProductResolution.minimumPriceUsdAmount.toFixed(2)}
                       </small>
                     </div>
-                    <div>
+                    <div className="affiliate-campaign-product-diff-actions">
                       <TkButton
                         variant="secondary"
                         onClick={() => setPendingProductResolution(null)}
@@ -5414,6 +5450,10 @@ function CampaignCreatorStateRow({
   waitingForTargetCollaborationQuota: boolean;
 }) {
   const profile = state.creatorProfile;
+  const [avatarFailed, setAvatarFailed] = useState(false);
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [profile?.avatarUrl]);
   const displayName =
     profile?.nickname?.trim() ||
     profile?.username?.trim() ||
@@ -5437,8 +5477,12 @@ function CampaignCreatorStateRow({
           onClick={onOpen}
         >
           <div className="affiliate-campaign-creator-avatar">
-            {profile?.avatarUrl ? (
-              <img src={profile.avatarUrl} alt="" />
+            {profile?.avatarUrl && !avatarFailed ? (
+              <img
+                src={profile.avatarUrl}
+                alt=""
+                onError={() => setAvatarFailed(true)}
+              />
             ) : (
               <span>{displayName.slice(0, 1).toUpperCase()}</span>
             )}

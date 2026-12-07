@@ -25,13 +25,15 @@
   --tk-v1-border-default: rgba(226, 232, 240, 0.9);
   --tk-v1-border-strong: #cbd5e1;
   --tk-v1-accent: var(--color-primary, #0754ad);
-  --tk-v1-accent-text: var(--color-primary, #0754ad);
+  --tk-v1-accent-text: var(--color-accent-text, var(--color-primary, #0754ad));
   --tk-v1-accent-hover: var(--color-primary-hover, #064794);
   --tk-v1-accent-active: var(--color-primary-active, #053b7a);
-  --tk-v1-accent-soft: #ebf2fc;
-  --tk-v1-selected-row: #f2f7fd;
+  --tk-v1-accent-soft: color-mix(in srgb, var(--tk-v1-accent) 10%, #ffffff);
+  --tk-v1-selected-row: color-mix(in srgb, var(--tk-v1-accent) 6%, #ffffff);
   --tk-v1-ai-teal: #086b74;
   --tk-v1-ai-teal-soft: #e6f4f5;
+  --tk-v1-bubble-user: color-mix(in srgb, var(--tk-v1-accent) 9%, var(--tk-v1-bg-surface));
+  --tk-v1-bubble-assistant: color-mix(in srgb, var(--tk-v1-ai-teal) 9%, var(--tk-v1-bg-surface));
   --tk-v1-switch-checked-bg: #086b74;
   --tk-v1-signal: #20c4d4;
   --tk-v1-success: #047857;
@@ -47,7 +49,7 @@
      crosses it as light as the surface itself. */
   --tk-v1-skeleton-base: #edf0f4;
   --tk-v1-skeleton-sheen: #f7f9fb;
-  --tk-v1-on-accent: #ffffff;
+  --tk-v1-on-accent: var(--color-on-accent, #ffffff);
   --tk-v1-on-danger: #ffffff;
   --tk-v1-on-warning: #ffffff;
   --tk-v1-canvas-optical: none;
@@ -209,13 +211,15 @@
   --tk-v1-border-default: rgba(148, 163, 184, 0.2);
   --tk-v1-border-strong: rgba(148, 163, 184, 0.32);
   --tk-v1-accent: var(--color-primary, #4f8df9);
-  --tk-v1-accent-text: #60a5fa;
+  --tk-v1-accent-text: var(--color-accent-text, var(--color-primary, #60a5fa));
   --tk-v1-accent-hover: var(--color-primary-hover, #6aa0ff);
   --tk-v1-accent-active: var(--color-primary-active, #3b7be8);
-  --tk-v1-accent-soft: rgba(59, 130, 246, 0.16);
-  --tk-v1-selected-row: rgba(59, 130, 246, 0.12);
+  --tk-v1-accent-soft: color-mix(in srgb, var(--tk-v1-accent) 16%, transparent);
+  --tk-v1-selected-row: color-mix(in srgb, var(--tk-v1-accent) 12%, transparent);
   --tk-v1-ai-teal: #2dd4bf;
   --tk-v1-ai-teal-soft: rgba(20, 184, 166, 0.16);
+  --tk-v1-bubble-user: color-mix(in srgb, var(--tk-v1-accent) 16%, var(--tk-v1-bg-surface));
+  --tk-v1-bubble-assistant: color-mix(in srgb, var(--tk-v1-ai-teal) 15%, var(--tk-v1-bg-surface));
   --tk-v1-switch-checked-bg: #0d9488;
   --tk-v1-signal: #22d3ee;
   --tk-v1-success: #34d399;
@@ -229,7 +233,7 @@
   --tk-v1-neutral-soft: rgba(148, 163, 184, 0.14);
   --tk-v1-skeleton-base: #1f2633;
   --tk-v1-skeleton-sheen: #2a3241;
-  --tk-v1-on-accent: #0b1426;
+  --tk-v1-on-accent: var(--color-on-accent, #0b1426);
   --tk-v1-on-danger: #0b1426;
   --tk-v1-on-warning: #0b1426;
   --tk-v1-canvas-optical: none;

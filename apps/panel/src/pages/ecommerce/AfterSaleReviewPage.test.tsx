@@ -99,10 +99,10 @@ const evidence = {
   videos: [],
 };
 
-function setup() {
+function setup(customRows = rows) {
   const query = vi.fn(async ({ query: doc }: { query: unknown }): Promise<{ data: object }> => {
     if (doc === READ_AFTER_SALE_REQUESTS_QUERY) {
-      return { data: { page: { items: rows, nextCursor: null, totalCount: 4 } } };
+      return { data: { page: { items: customRows, nextCursor: null, totalCount: customRows.length } } };
     }
     if (doc === READ_AFTER_SALE_REJECT_REASONS_QUERY) {
       return { data: { reasons: [{ reasonId: "why-1", reasonText: "Damaged by the buyer" }] } };
@@ -413,6 +413,28 @@ describe("AfterSaleReviewPage", () => {
     fireEvent.click(within(row).getByRole("button", { name: /order ID: order-1/ }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith("order-1"));
     expect(afterSale.detail.key).toBeNull();
+  });
+
+  it("renders a placeholder icon instead of an img when productImageUrl is empty or blank", async () => {
+    setup([
+      dto({
+        requestId: "r-no-img",
+        orderId: "order-no-img",
+        lines: [{ lineItemId: "l-empty", productName: "Blank image mug", sellerSku: "SKU-EMPTY", productImageUrl: "   " }],
+      }),
+      dto({
+        requestId: "r-null-img",
+        orderId: "order-null-img",
+        lines: [{ lineItemId: "l-null", productName: "Null image mug", sellerSku: "SKU-NULL", productImageUrl: null }],
+      }),
+    ]);
+    render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+    const blankRow = (await screen.findByText("Blank image mug")).closest("tr")!;
+    const nullRow = (await screen.findByText("Null image mug")).closest("tr")!;
+    expect(blankRow.querySelector("img")).toBeNull();
+    expect(nullRow.querySelector("img")).toBeNull();
+    expect(blankRow.querySelector(".commerce-compact-product-field-media svg")).toBeTruthy();
+    expect(nullRow.querySelector(".commerce-compact-product-field-media svg")).toBeTruthy();
   });
 
   it("shows the live order with its shipping and recipient in the detail", async () => {

@@ -96,7 +96,9 @@ export function CronJobTable({
                 onActivate={() => onEdit(job)}
               >
                 <td>
-                  <div className="crons-job-name">{job.name}</div>
+                  <div className="crons-job-name tk-v1-table-truncate" title={job.name}>
+                    {job.name}
+                  </div>
                   {job.description && (
                     <div className="crons-job-desc" title={job.description}>
                       {job.description}

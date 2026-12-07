@@ -214,21 +214,6 @@
   justify-content: flex-end;
 }
 
-.skills-pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  flex-wrap: wrap;
-}
-
-.pagination-ellipsis {
-  padding: 4px 4px;
-  color: var(--tk-v1-fg-muted);
-  user-select: none;
-}
-
 /* Action row above the installed-skills grid. The page frame owns the vertical
    rhythm between siblings, so this rule carries alignment only. */
 .skills-installed-header {

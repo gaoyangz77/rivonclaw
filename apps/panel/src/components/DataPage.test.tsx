@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 
+import { useEffect } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
+import { useWorkspaceTab } from "../lib/workspace-tab-context.js";
 import { TestWorkspaceTab } from "../../test/workspace-tab.js";
 import { DataPage, type DataPageSection } from "./DataPage.js";
 
@@ -138,5 +140,29 @@ describe("DataPage", () => {
     renderPage({ user: supervisor, defaultSection: "intelligence", onView: (view) => views.push({ ...view }) });
     fireEvent.click(screen.getByRole("tab", { name: "Overview" }));
     expect(views.at(-1)).toEqual({ section: "analytics" });
+  });
+
+  it("keeps the active section when a hosted page writes its own view directly with setView", () => {
+    const views: Array<Record<string, string>> = [];
+    function ChildWritingView() {
+      const { setView } = useWorkspaceTab();
+      useEffect(() => {
+        setView({ view: "realtime" });
+      }, [setView]);
+      return <p>content of intelligence</p>;
+    }
+    mocks.user = supervisor;
+    render(
+      <TestWorkspaceTab onView={(view) => views.push({ ...view })}>
+        <DataPage title="Data" defaultSection="analytics" sections={SECTIONS}>
+          {(section) =>
+            section === "intelligence" ? <ChildWritingView /> : <p>content of {section}</p>
+          }
+        </DataPage>
+      </TestWorkspaceTab>,
+    );
+    fireEvent.click(screen.getByRole("tab", { name: "Intelligence" }));
+    expect(screen.getByText("content of intelligence")).toBeTruthy();
+    expect(views.at(-1)).toEqual({ view: "realtime", section: "intelligence" });
   });
 });

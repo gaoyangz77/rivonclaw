@@ -4,12 +4,14 @@ import { useTranslation } from "react-i18next";
 import type { Shop } from "@rivonclaw/core/models";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import {
+  TkAlert,
   TkButton,
   TkEmptyState,
   TkFilterBar,
   TkIconButton,
   TkInteractiveTableRow,
   TkField,
+  TkLoadingState,
   TkPanel,
   TkBadge,
   type TkBadgeTone,
@@ -33,6 +35,8 @@ import { filterBarLabels } from "../../../lib/pattern-labels.js";
 
 interface ShopTableProps {
   shops: Shop[];
+  loading?: boolean;
+  loadError?: string | null;
   oauthLoading: boolean;
   oauthWaiting: boolean;
   refreshing: boolean;
@@ -52,6 +56,8 @@ function getAggregateStatusBadgeTone(activeCount: number, totalCount: number): T
 
 export const ShopTable = observer(function ShopTable({
   shops,
+  loading = false,
+  loadError = null,
   oauthLoading,
   oauthWaiting,
   refreshing,
@@ -101,6 +107,8 @@ export const ShopTable = observer(function ShopTable({
     try {
       await onUpdateAlias(shopId, nextAlias);
       setDraftAliases((prev) => ({ ...prev, [shopId]: nextAlias }));
+    } catch {
+      setDraftAliases((prev) => ({ ...prev, [shopId]: currentAlias }));
     } finally {
       setSavingAliasShopId((current) => (current === shopId ? null : current));
     }
@@ -118,6 +126,7 @@ export const ShopTable = observer(function ShopTable({
   return (
     <TkPanel padding="none" clip data-tutorial-id="shops-list">
       <TkPanelHeader
+        headingLevel={2}
         title={t("ecommerce.shops")}
         description={t("ecommerce.shopsSubtitle")}
         actions={
@@ -152,20 +161,39 @@ export const ShopTable = observer(function ShopTable({
         refresh={{ label: t("ecommerce.refreshShops"), onClick: onRefresh, loading: refreshing }}
       />
 
-      {shops.length === 0 ? (
+      {loadError && (
         <TkPanelBody>
-          <TkEmptyState title={t("ecommerce.noShops")} />
+          <TkAlert
+            tone="danger"
+            actions={
+              <TkButton size="sm" onClick={onRefresh} disabled={refreshing}>
+                {t("common.refresh")}
+              </TkButton>
+            }
+          >
+            {loadError}
+          </TkAlert>
+        </TkPanelBody>
+      )}
+
+      {loading && shops.length === 0 ? (
+        <TkPanelBody>
+          <TkLoadingState size="inline" label={t("common.loading")} />
+        </TkPanelBody>
+      ) : shops.length === 0 ? (
+        <TkPanelBody>
+          <TkEmptyState headingLevel={3} title={t("ecommerce.noShops")} />
         </TkPanelBody>
       ) : filteredShops.length === 0 ? (
         <TkPanelBody role="status">
-          <TkEmptyState title={t("ecommerce.noMatchingShops")} />
+          <TkEmptyState headingLevel={3} title={t("ecommerce.noMatchingShops")} />
         </TkPanelBody>
       ) : (
-        <TkTableFrame variant="embedded">
+        <TkTableFrame variant="embedded" busy={refreshing}>
           <table className="shop-table" data-tutorial-id="shops-table">
             <thead>
               <tr>
-                <th aria-sort="ascending">
+                <th className="shop-table-col-name" aria-sort="ascending">
                   <span className="shop-table-sort-heading">
                     {t("ecommerce.table.headers.name")}
                     <span className="shop-table-sort-indicator" aria-hidden="true">
@@ -247,6 +275,7 @@ export const ShopTable = observer(function ShopTable({
                             <TkPrivate
                               className="tk-v1-table-record-name"
                               sensitive={collectionNameSensitive}
+                              title={collectionName}
                             >
                               {collectionName}
                             </TkPrivate>
@@ -321,11 +350,14 @@ export const ShopTable = observer(function ShopTable({
                             onActivate={() => onOpenDrawer(shopId)}
                           >
                             <td>
-                              <TkPrivate className="tk-v1-table-record-name">
+                              <TkPrivate className="tk-v1-table-record-name" title={shop.shopName}>
                                 {shop.shopName}
                               </TkPrivate>
                             </td>
-                            <td className="shop-table-col-alias">
+                            <td
+                              className="shop-table-col-alias"
+                              onClick={(e) => e.stopPropagation()}
+                            >
                               <input
                                 className="tk-v1-inline-input shop-alias-input"
                                 aria-label={`${t("ecommerce.table.headers.alias")} ${shop.shopName}`}

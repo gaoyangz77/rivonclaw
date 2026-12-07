@@ -34,12 +34,20 @@ export const UserAvatarButton = observer(function UserAvatarButton({
 
   const initial = user ? getUserInitial(user) : "";
 
+  const buttonLabel = user
+    ? getUserAccountLabel(user)
+    : authChecking
+      ? t("common.loading")
+      : t("auth.login");
+
   return (
     <div className="user-avatar-wrapper">
       <button
+        type="button"
         className={`user-avatar-btn${user || authChecking ? " user-avatar-btn-active" : ""}`}
         onClick={handleClick}
-        title={user ? getUserAccountLabel(user) : authChecking ? t("common.loading") : t("auth.login")}
+        title={buttonLabel}
+        aria-label={buttonLabel}
       >
         {user ? (
           <span className="user-avatar-circle">{initial}</span>

@@ -392,4 +392,42 @@ describe("AffiliateWorkspaceModel", () => {
     expect(projection?.proposal.creatorPostRate).toBe(0.42);
     expect(workspace.getProductSummary("product-2")?.title).toBe("Product two");
   });
+
+  it("replaces business developers in place without killing existing MST node references", () => {
+    const workspace = AffiliateWorkspaceModel.create({});
+    const bd1 = {
+      id: "bd-1",
+      userId: "seller",
+      displayName: "Alice",
+      regions: ["US"],
+      shopIds: ["shop-1"],
+      login: { userId: "u-1", email: "alice@example.com", disabled: false },
+      createdAt: NOW,
+      updatedAt: NOW,
+    };
+    const bd2 = {
+      id: "bd-2",
+      userId: "seller",
+      displayName: "Bob",
+      regions: ["GB"],
+      shopIds: [],
+      login: null,
+      createdAt: NOW,
+      updatedAt: NOW,
+    };
+    workspace.replaceAffiliateBusinessDevelopers([bd1, bd2] as any);
+    // Hold reference without reading nested `regions`/`shopIds`/`login` beforehand.
+    const heldRef = workspace.getBusinessDeveloper("bd-1")!;
+    expect(heldRef.displayName).toBe("Alice");
+
+    workspace.replaceAffiliateBusinessDevelopers([
+      { ...bd1, displayName: "Alice Updated" },
+    ] as any);
+
+    expect(workspace.businessDevelopers.map((d) => d.id)).toEqual(["bd-1"]);
+    expect(heldRef.displayName).toBe("Alice Updated");
+    expect(heldRef.regions).toEqual(["US"]);
+    expect(heldRef.shopIds).toEqual(["shop-1"]);
+    expect(heldRef.login?.email).toBe("alice@example.com");
+  });
 });

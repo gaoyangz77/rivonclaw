@@ -1,5 +1,10 @@
 /* CSS ownership: after-sale review workspace (ADR-099). */
 
+.after-sale-table {
+  min-width: 100%;
+  width: max-content;
+}
+
 .after-sale-table th,
 .after-sale-table td {
   white-space: nowrap;
@@ -13,11 +18,24 @@
 
 /* Table cells do not wrap, so an ellipsis-only field would be squeezed to nothing: it gets a width. */
 .after-sale-product-cell .commerce-compact-product-field {
-  width: 220px;
+  width: 240px;
 }
 
 .after-sale-shop-cell {
-  max-width: 180px;
+  min-width: 150px;
+  max-width: 220px;
+}
+
+.after-sale-order-cell {
+  min-width: 196px;
+  max-width: 240px;
+}
+
+.after-sale-status-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tk-v1-space-1);
 }
 
 /* An id that copies itself on click (order, request, tracking number). */
@@ -26,6 +44,7 @@
   align-items: center;
   gap: var(--tk-v1-space-1);
   max-width: 100%;
+  min-height: 24px;
   padding: 0;
   border: 0;
   background: none;
@@ -45,7 +64,7 @@
 .after-sale-copy > svg {
   flex: none;
   color: var(--tk-v1-fg-muted);
-  opacity: 0;
+  opacity: 0.72;
 }
 
 .after-sale-copy:hover > svg,

@@ -1148,34 +1148,40 @@ const PaymentRecords = observer(function PaymentRecords() {
       <table className="billing-table">
         <thead>
           <tr>
-            <th>{t("billing.payment.provider")}</th>
-            <th>{t("billing.payment.method")}</th>
-            <th>{t("billing.payment.status")}</th>
-            <th>{t("billing.payment.currency")}</th>
-            <th>{t("billing.payment.amount")}</th>
+            <th className="tk-v1-table-cell-shrink">{t("billing.payment.provider")}</th>
+            <th className="tk-v1-table-cell-shrink">{t("billing.payment.method")}</th>
+            <th className="tk-v1-table-cell-shrink">{t("billing.payment.status")}</th>
+            <th className="tk-v1-table-cell-shrink">{t("billing.payment.currency")}</th>
+            <th className="tk-v1-table-cell-numeric">{t("billing.payment.amount")}</th>
             <th>{t("billing.payment.subject")}</th>
-            <th>{t("billing.payment.createdUpdated")}</th>
-            <th>{t("billing.payment.paidAt")}</th>
+            <th className="tk-v1-table-cell-shrink">{t("billing.payment.createdUpdated")}</th>
+            <th className="tk-v1-table-cell-shrink">{t("billing.payment.paidAt")}</th>
           </tr>
         </thead>
         <tbody>
           {displayPayments.map((payment) => (
             <tr key={payment.id}>
-              <td>{billingEnumLabel(t, "provider", payment.provider)}</td>
-              <td>{billingEnumLabel(t, "paymentMethod", payment.method)}</td>
-              <td>
+              <td className="tk-v1-table-cell-shrink">
+                {billingEnumLabel(t, "provider", payment.provider)}
+              </td>
+              <td className="tk-v1-table-cell-shrink">
+                {billingEnumLabel(t, "paymentMethod", payment.method)}
+              </td>
+              <td className="tk-v1-table-cell-shrink">
                 <span className={paymentBadgeClass(payment.status)}>
                   {billingEnumLabel(t, "paymentStatus", payment.status)}
                 </span>
               </td>
-              <td>{payment.currency}</td>
-              <td>{formatMoneyFromMinor(payment.amountMinor, payment.currency)}</td>
+              <td className="tk-v1-table-cell-shrink">{payment.currency}</td>
+              <td className="tk-v1-table-cell-numeric">
+                {formatMoneyFromMinor(payment.amountMinor, payment.currency)}
+              </td>
               <td>{payment.subject}</td>
-              <td>
+              <td className="tk-v1-table-cell-shrink">
                 <div>{formatDateTime(payment.createdAt)}</div>
                 <div className="billing-muted">{formatDateTime(payment.updatedAt)}</div>
               </td>
-              <td>{formatDateTime(payment.paidAt)}</td>
+              <td className="tk-v1-table-cell-shrink">{formatDateTime(payment.paidAt)}</td>
             </tr>
           ))}
         </tbody>
@@ -1208,7 +1214,11 @@ export const AccountBillingSection = observer(function AccountBillingSection() {
       className="section-card account-billing-section"
       data-tutorial-id="billing-overview"
     >
-      <TkPanelHeader title={t("billing.title")} description={t("billing.description")} />
+      <TkPanelHeader
+        headingLevel={2}
+        title={t("billing.title")}
+        description={t("billing.description")}
+      />
 
       <TkPanelBody>
         <div className="billing-dashboard-grid" data-tutorial-id="billing-account-plan">
@@ -1224,7 +1234,7 @@ export const AccountBillingSection = observer(function AccountBillingSection() {
         </div>
 
         <div className="billing-subsection" data-tutorial-id="billing-shop-services">
-          <h4>{t("billing.shopServices")}</h4>
+          <h3>{t("billing.shopServices")}</h3>
           <ShopServiceSubscriptionFlow
             groups={shopBillingGroups}
             planDefinitions={planDefinitions}
@@ -1245,7 +1255,7 @@ export const AccountBillingSection = observer(function AccountBillingSection() {
         </div>
 
         <div className="billing-subsection" data-tutorial-id="billing-payments">
-          <h4>{t("billing.paymentRecords")}</h4>
+          <h3>{t("billing.paymentRecords")}</h3>
           <PaymentRecords />
         </div>
       </TkPanelBody>

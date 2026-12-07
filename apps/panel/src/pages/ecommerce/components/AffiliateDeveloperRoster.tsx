@@ -166,7 +166,7 @@ export function AffiliateDeveloperRoster({
         {developerSummaries.length > 0 ? (
           <>
             <TkTableFrame variant="embedded">
-              <table>
+              <table className="affiliate-wide-table">
                 <thead>
                   <tr>
                     <th>{t("ecommerce.affiliateTeam.businessDeveloper")}</th>

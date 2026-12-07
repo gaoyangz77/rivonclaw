@@ -366,6 +366,7 @@ export function AffiliateApprovalPolicyPanel() {
   return (
     <TkPanel as="section" padding="none" clip>
       <TkPanelHeader
+        headingLevel={2}
         title={t("ecommerce.affiliateTeam.globalApprovalPolicies", {
           defaultValue: "Account-wide approval policies",
         })}
@@ -414,7 +415,7 @@ export function AffiliateApprovalPolicyPanel() {
         </TkPanelBody>
       ) : (
         <TkTableFrame variant="embedded">
-          <table>
+          <table className="affiliate-wide-table">
             <thead>
               <tr>
                 <th>{t(`${policiesKey}.actionLabel`)}</th>
@@ -429,7 +430,9 @@ export function AffiliateApprovalPolicyPanel() {
                 // The action and whether it needs approval hold for every rule of the action.
                 const actionCell = (
                   <>
-                    <div className="tk-v1-table-record-name">{summary.label}</div>
+                    <div className="tk-v1-table-record-name" title={summary.label}>
+                      {summary.label}
+                    </div>
                     <TkText as="div" tone="muted">
                       {summary.description}
                     </TkText>
@@ -465,7 +468,9 @@ export function AffiliateApprovalPolicyPanel() {
                     <tr key={policy.id}>
                       {index === 0 && <td rowSpan={rowSpan}>{actionCell}</td>}
                       <td>
-                        <div className="tk-v1-table-record-name">{conditions.title}</div>
+                        <div className="tk-v1-table-record-name" title={conditions.title}>
+                          {conditions.title}
+                        </div>
                         <TkText as="div" tone="muted">
                           {policy.reason || t(`${policiesKey}.noReason`)}
                         </TkText>

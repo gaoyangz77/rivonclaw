@@ -57,7 +57,11 @@ it("renders the existing collaboration/product card and invitation details with 
   expect(screen.getByText("We would love to work with you")).toBeTruthy();
   fireEvent.click(within(disclosure).getByText("当前配置"));
   expect(disclosure.open).toBe(false);
-  expect(document.querySelector(".affiliate-collaboration-card")).toBeTruthy();
+  const collabCard = document.querySelector<HTMLElement>(".affiliate-collaboration-card")!;
+  expect(collabCard).toBeTruthy();
+  expect(collabCard.getAttribute("role")).toBeNull();
+  expect(collabCard.hasAttribute("tabindex")).toBe(false);
+  expect(within(collabCard).getByRole("button", { name: /定邀卡片/ })).toBeTruthy();
   expect(document.querySelector(".affiliate-platform-collaboration-config-snapshot")).toBeTruthy();
   expect(screen.getAllByText(/15%/).length).toBeGreaterThan(0);
   expect(screen.queryByRole("button", { name: "从平台加载邀约详情" })).toBeNull();

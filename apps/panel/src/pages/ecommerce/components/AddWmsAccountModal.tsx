@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
@@ -38,6 +39,7 @@ const wmsProviderOptions = [
 
 export const AddWmsAccountModal = observer(function AddWmsAccountModal() {
   const { t } = useTranslation();
+  const authModeLabelId = useId();
   const entityStore = useEntityStore();
   const inventory = entityStore.ecommerceInventory;
   const wmsLocked = usePlanFeature(GQL.PlanFeature.WmsInventory).state === "missing";
@@ -131,10 +133,13 @@ export const AddWmsAccountModal = observer(function AddWmsAccountModal() {
 
             {draft.provider === "JFWMS" && (
               <div className="tk-v1-field">
-                <span className="tk-v1-label">{t("ecommerce.inventory.authorizationMode")}</span>
+                <span id={authModeLabelId} className="tk-v1-label">
+                  {t("ecommerce.inventory.authorizationMode")}
+                </span>
                 <TkSegmented
                   value={authorizationMode}
                   label={t("ecommerce.inventory.authorizationMode")}
+                  aria-labelledby={authModeLabelId}
                   onChange={(authorizationMode) =>
                     inventory.updateAddWmsAccountDraft({ authorizationMode })
                   }

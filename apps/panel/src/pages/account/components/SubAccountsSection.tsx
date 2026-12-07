@@ -129,6 +129,7 @@ export const SubAccountsSection = observer(function SubAccountsSection() {
 
       <TkPanel as="section" padding="none" clip data-tutorial-id="account-members">
         <TkPanelHeader
+          headingLevel={2}
           title={t("subAccounts.title")}
           description={t("subAccounts.description")}
           actions={

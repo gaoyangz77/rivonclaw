@@ -2,6 +2,7 @@
 import { MockedProvider } from "@apollo/client/testing/react";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AffiliateWorkspaceModel } from "@rivonclaw/core/models";
 import i18n from "../../../i18n/index.js";
 import { ToastProvider } from "../../../components/Toast.js";
 import {
@@ -224,5 +225,101 @@ describe("protected Creator directory", () => {
     expect(reads).toBe(1);
     view.rerender(tree(1));
     await waitFor(() => expect(reads).toBe(2));
+  });
+
+  it("renders with a live MST AffiliateWorkspaceModel across repeated BD list updates", async () => {
+    const previousWorkspace = store.affiliateWorkspace;
+    const realWorkspace = AffiliateWorkspaceModel.create({});
+    store.affiliateWorkspace = realWorkspace as never;
+    const bd1 = Object.freeze({
+      __typename: "AffiliateBusinessDeveloper",
+      id: "bd-1",
+      userId: "seller",
+      displayName: "Alice BD",
+      creatorDisplayName: "Alice",
+      normalizedDisplayName: "alice bd",
+      regions: Object.freeze(["US"]),
+      shopIds: Object.freeze(["shop-1"]),
+      acceptingCreators: true,
+      creatorIntakeLimitsEnabled: false,
+      weeklyCreatorLimit: 100,
+      monthlyCreatorLimit: 500,
+      agentAssistanceMode: "AI_ASSISTED",
+      businessPrompt: null,
+      profileStatus: "READY",
+      provisioningSource: "MANUAL",
+      profileConfirmedAt: null,
+      preferredWhatsAppAccountBindingId: null,
+      preferredEmailAccountBindingId: null,
+      deviceId: "dev-1",
+      executor: null,
+      escalationChannelId: null,
+      escalationRecipientId: null,
+      configRevision: 1,
+      archivedAt: null,
+      createdAt: "2026-12-01T00:00:00Z",
+      updatedAt: "2026-12-01T00:00:00Z",
+      login: Object.freeze({
+        __typename: "AffiliateBusinessDeveloperLogin",
+        userId: "u-bd-1",
+        email: "alice@example.com",
+        disabled: false,
+      }),
+    });
+    realWorkspace.replaceAffiliateBusinessDevelopers([bd1] as never);
+    try {
+      const protectedWithBd = {
+        ...protection,
+        businessDeveloperId: "bd-1",
+        creatorId: "creator-1",
+      };
+      const mocks = [
+        {
+          request: protectionsRequest,
+          result: {
+            data: {
+              affiliateCreatorProtections: {
+                __typename: "AffiliateCreatorProtectionPage",
+                items: [protectedWithBd],
+                totalCount: 1,
+                resolvedCount: 1,
+                unresolvedCount: 0,
+                businessDeveloperCounts: [{ businessDeveloperId: "bd-1", count: 1 }],
+                offset: 0,
+                limit: 25,
+              },
+            },
+          },
+          maxUsageCount: 5,
+        },
+        {
+          request: {
+            query: AFFILIATE_BUSINESS_DEVELOPERS_QUERY,
+            variables: { includeArchived: true },
+          },
+          result: { data: { affiliateBusinessDevelopers: [bd1] } },
+          maxUsageCount: 5,
+        },
+      ] as never;
+      const view = render(
+        <MockedProvider mocks={mocks}>
+          <ToastProvider>
+            <AffiliateProtectionDirectory revision={0} />
+          </ToastProvider>
+        </MockedProvider>,
+      );
+      expect(await screen.findByText("@alice_tk")).toBeTruthy();
+      expect(screen.getAllByText(/Alice BD/).length).toBeGreaterThan(0);
+      view.rerender(
+        <MockedProvider mocks={mocks}>
+          <ToastProvider>
+            <AffiliateProtectionDirectory revision={1} />
+          </ToastProvider>
+        </MockedProvider>,
+      );
+      await waitFor(() => expect(screen.getByText("@alice_tk")).toBeTruthy());
+    } finally {
+      store.affiliateWorkspace = previousWorkspace;
+    }
   });
 });

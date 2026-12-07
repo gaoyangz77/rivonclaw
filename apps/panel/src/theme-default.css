@@ -16,6 +16,8 @@
   --color-primary-hover: #064794;
   --color-primary-active: #053b7a;
   --color-primary-light: #ebf2fc;
+  --color-accent-text: #0754ad;
+  --color-on-accent: #ffffff;
 
   /* Sidebar brand tints */
   --color-sidebar-active: #ebf2fc;
@@ -65,6 +67,8 @@
   --color-primary-hover: #6aa0ff;
   --color-primary-active: #3b7be8;
   --color-primary-light: rgba(79, 141, 249, 0.16);
+  --color-accent-text: #60a5fa;
+  --color-on-accent: #0b1426;
 
   /* Sidebar brand tints */
   --color-sidebar-active: rgba(59, 130, 246, 0.16);

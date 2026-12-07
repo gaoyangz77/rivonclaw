@@ -180,7 +180,7 @@ button {
     opacity var(--transition-fast);
 }
 
-button:focus-visible {
+:where(button):focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
@@ -190,10 +190,12 @@ button:disabled {
   opacity: 0.55;
 }
 
-/* Inputs & textareas */
-input,
-textarea,
-select {
+/* Inputs & textareas (legacy controls; Design System .tk-v1-* owns its own chrome & focus) */
+:where(
+  input:not([class*="tk-v1-"]),
+  textarea:not([class*="tk-v1-"]),
+  select:not([class*="tk-v1-"])
+) {
   font-family: inherit;
   font-size: 13px;
   border-radius: var(--radius-md);
@@ -207,10 +209,12 @@ select {
   accent-color: var(--color-primary);
 }
 
-input:focus,
-textarea:focus,
-select:focus {
-  border-color: var(--color-primary) !important;
+:where(
+  input:not([class*="tk-v1-"]),
+  textarea:not([class*="tk-v1-"]),
+  select:not([class*="tk-v1-"])
+):focus {
+  border-color: var(--color-primary);
   box-shadow: var(--focus-ring);
   outline: none;
   caret-color: var(--color-primary);

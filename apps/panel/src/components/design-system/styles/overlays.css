@@ -80,7 +80,9 @@
 }
 
 .tk-v1-menu-item:focus-visible {
-  box-shadow: inset 2px 0 0 var(--tk-v1-accent);
+  outline: 2px solid var(--tk-v1-accent);
+  outline-offset: -2px;
+  box-shadow: none;
 }
 
 .tk-v1-menu-item:disabled {
@@ -96,7 +98,10 @@
 .tk-v1-menu-item.is-danger:focus-visible,
 .tk-v1-menu-item.is-danger[data-highlighted] {
   background: var(--tk-v1-danger-soft);
-  box-shadow: inset 2px 0 0 var(--tk-v1-danger);
+}
+
+.tk-v1-menu-item.is-danger:focus-visible {
+  outline-color: var(--tk-v1-danger);
 }
 
 .tk-v1-menu-icon {
@@ -205,15 +210,17 @@
    stay for `Modal`'s own title bar and for pages not yet migrated. */
 .tk-v1-modal-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--tk-v1-space-4);
+  gap: var(--tk-v1-space-3) var(--tk-v1-space-4);
   padding: var(--tk-v1-modal-header-block) var(--tk-v1-modal-header-inline);
   border-bottom: 1px solid var(--tk-v1-border-subtle);
   background: var(--tk-v1-bg-surface);
 }
 
 .tk-v1-modal-header-copy {
+  flex: 1 1 200px;
   min-width: 0;
 }
 
@@ -268,9 +275,11 @@
    top margin. Header actions are inline affordances and must not inherit it. */
 .tk-v1-modal-header-actions {
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--tk-v1-space-2);
+  max-width: 100%;
 }
 
 .tk-v1-modal .modal-title {

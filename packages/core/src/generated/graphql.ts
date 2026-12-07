@@ -1705,11 +1705,10 @@ export interface AffiliateCampaignGuidanceAdaptation {
   ruleSetId: Scalars["ID"]["output"];
 }
 
-/** How the system adapted a Campaign's search rules after the shop's Creator-filter options changed: RECOMPILED (same rules, nothing to tell the seller), REPARSED (the guidance was read again), DROPPED (rules the shop no longer offers were removed). */
+/** How the system adapted a Campaign's search rules after the shop's Creator-filter options changed: RECOMPILED (same rules, nothing to tell the seller), DROPPED (rules the shop no longer offers were removed). */
 export const AffiliateCampaignGuidanceAdaptationKind = {
   Dropped: "DROPPED",
   Recompiled: "RECOMPILED",
-  Reparsed: "REPARSED",
 } as const;
 
 export type AffiliateCampaignGuidanceAdaptationKind =

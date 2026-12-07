@@ -440,6 +440,7 @@ const ChatPageInner = observer(function ChatPageInner() {
             <TkModalBody>
               <textarea
                 className="chat-example-edit-textarea"
+                aria-label={t("chat.editExample")}
                 value={examples.editingExampleDraft}
                 onChange={(e) => examples.setEditingExampleDraft(e.target.value)}
                 rows={3}

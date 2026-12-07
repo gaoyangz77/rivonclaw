@@ -7,6 +7,7 @@ import { ECOMMERCE_GET_PRODUCT_QUERY } from "../../../api/shops-queries.js";
 import { CopyIcon } from "../../../components/icons.js";
 import { RemoteMediaImage } from "../../../components/images/RemoteMediaImage.js";
 import {
+  TkButton,
   TkModal as Modal,
   TkPrivate,
   usePrivacyMode,
@@ -147,18 +148,7 @@ export const ProductSummaryCard = observer(function ProductSummaryCard({
           canOpenDetail,
           `affiliate-product-summary${canOpenDetail ? " affiliate-product-summary-clickable" : ""}`,
         )}
-        role={canOpenDetail ? "button" : undefined}
-        tabIndex={canOpenDetail ? 0 : undefined}
-        title={canOpenDetail ? t("ecommerce.productCard.openProductDetail") : undefined}
-        onClick={openDetail}
-        onKeyDown={(event) => {
-          if (!canOpenDetail) return;
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            event.stopPropagation();
-            setDetailOpen(true);
-          }
-        }}
+        onClick={canOpenDetail ? openDetail : undefined}
       >
         {label ? <div className="affiliate-product-label">{label}</div> : null}
         {resolvedProduct?.coverImage && canEnlargeCover ? (
@@ -208,6 +198,16 @@ export const ProductSummaryCard = observer(function ProductSummaryCard({
               <span className="affiliate-product-status">{formatProductStatus(status, t)}</span>
             ) : null}
             <ProductPlatformIdCopy productId={productId} />
+            {canOpenDetail ? (
+              <TkButton
+                size="sm"
+                variant="ghost"
+                onClick={openDetail}
+                aria-label={t("ecommerce.productCard.openProductDetail")}
+              >
+                {t("ecommerce.view", { defaultValue: "View" })}
+              </TkButton>
+            ) : null}
           </div>
           <AppliedForSkuRow appliedForSku={appliedForSku} product={resolvedProduct} />
         </div>
@@ -387,6 +387,7 @@ const ProductDetailModal = observer(function ProductDetailModal({
                 <button
                   type="button"
                   className="product-detail-primary-image"
+                  aria-label={t("ecommerce.productCard.enlargeProductImage")}
                   onClick={() => onPreviewImage(primaryImage)}
                 >
                   <RemoteMediaImage alt="" loading="lazy" sensitive sourceUrl={primaryImage} />
@@ -400,10 +401,12 @@ const ProductDetailModal = observer(function ProductDetailModal({
               )}
               {images.length > 1 ? (
                 <div className="product-detail-image-strip">
-                  {images.map((image) => (
+                  {images.map((image, index) => (
                     <button
                       key={image}
                       type="button"
+                      aria-label={`${t("ecommerce.productCard.imagePreview")} ${index + 1}`}
+                      aria-pressed={image === primaryImage}
                       className={
                         image === primaryImage ? "product-detail-image-selected" : undefined
                       }

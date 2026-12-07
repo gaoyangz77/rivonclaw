@@ -15,8 +15,24 @@
 
 .ads-compact-table,
 .ads-coverage-table {
-  min-width: 760px;
-  width: 100%;
+  min-width: 100%;
+  width: max-content;
+}
+
+.ads-advertiser-col-name {
+  min-width: 240px;
+}
+
+.ads-coverage-col-shop {
+  min-width: 220px;
+}
+
+.ads-coverage-col-advertisers {
+  min-width: 240px;
+}
+
+.ads-coverage-col-gmvmax {
+  min-width: 200px;
 }
 
 .ads-compact-table thead th,
@@ -32,13 +48,15 @@
   white-space: nowrap;
 }
 
-.ads-coverage-table th,
 .ads-coverage-table td {
   white-space: normal;
 }
 
 /* An issue message wraps inside the column; the token expiry stays on one line
    and decides how wide the column is. */
+.ads-sync-health-cell {
+  min-width: 220px;
+}
 .ads-sync-health-cell .tk-v1-text {
   white-space: normal;
 }

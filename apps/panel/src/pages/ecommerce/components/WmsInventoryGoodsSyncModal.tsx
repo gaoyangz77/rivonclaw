@@ -176,7 +176,7 @@ export const WmsInventoryGoodsSyncModal = observer(function WmsInventoryGoodsSyn
                 {unrecognized.length === 0 ? (
                   <TkAlert tone="info">{t("ecommerce.inventory.noInventoryGoodsNeedSync")}</TkAlert>
                 ) : (
-                  <TkItemList>
+                  <TkItemList className="inventory-sync-list">
                     {unrecognized.map((good, index) => (
                       <TkItemListRow
                         key={`${good.sku}-${index}`}
@@ -224,7 +224,7 @@ export const WmsInventoryGoodsSyncModal = observer(function WmsInventoryGoodsSyn
           )}
         </TkFormStack>
       </TkModalBody>
-      {(result || detailView === "summary") && (
+      {result || detailView === "summary" ? (
         <TkModalFooter
           actions={
             !result && hasWmsInventoryGoods ? (
@@ -283,6 +283,14 @@ export const WmsInventoryGoodsSyncModal = observer(function WmsInventoryGoodsSyn
                 {t("ecommerce.inventory.confirmInventoryGoodsSync")}
               </TkButton>
             )
+          }
+        />
+      ) : (
+        <TkModalFooter
+          cancel={
+            <TkButton type="button" variant="secondary" onClick={() => setDetailView("summary")}>
+              {t("common.back")}
+            </TkButton>
           }
         />
       )}

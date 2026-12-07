@@ -198,6 +198,7 @@ export function AffiliateEmailAccountPanel({
     <TkFormStack>
       <TkPanel padding="none" clip>
         <TkPanelHeader
+          headingLevel={2}
           title={t("ecommerce.affiliateWorkspace.email.headline", {
             defaultValue: "Outlook email accounts",
           })}

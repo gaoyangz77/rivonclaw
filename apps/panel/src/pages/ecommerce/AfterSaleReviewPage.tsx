@@ -6,6 +6,7 @@ import {
   TkAlert,
   TkButton,
   TkEmptyState,
+  TkLoadingState,
   TkPageFrame,
   TkPageHeader,
   TkPanel,
@@ -69,8 +70,8 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
   if (authChecking) {
     return (
       <TkPageFrame>
-        <TkPanel className="section-card">
-          <p>{t("common.loading")}</p>
+        <TkPanel>
+          <TkLoadingState label={t("common.loading")} />
         </TkPanel>
       </TkPageFrame>
     );
@@ -79,9 +80,11 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
   if (!signedIn) {
     return (
       <TkPageFrame>
-        <TkPanel className="section-card">
-          <h2>{t("auth.loginRequired")}</h2>
-          <p>{t("auth.loginFromSidebar")}</p>
+        <TkPanel>
+          <TkEmptyState
+            title={t("auth.loginRequired")}
+            description={t("auth.loginFromSidebar")}
+          />
         </TkPanel>
       </TkPageFrame>
     );
@@ -146,7 +149,19 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
         <AfterSaleFilters />
         {afterSale.error ? (
           <TkPanelBody>
-            <TkAlert tone="danger" title={t("ecommerce.afterSale.loadFailed")}>
+            <TkAlert
+              tone="danger"
+              title={t("ecommerce.afterSale.loadFailed")}
+              actions={
+                <TkButton
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => void afterSale.fetchRequests().catch(() => {})}
+                >
+                  {t("ecommerce.customerServiceWorkspace.orderRetry")}
+                </TkButton>
+              }
+            >
               {afterSale.error}
             </TkAlert>
           </TkPanelBody>

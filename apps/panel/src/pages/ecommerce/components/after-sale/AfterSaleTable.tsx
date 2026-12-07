@@ -108,7 +108,8 @@ const AfterSaleRow = observer(function AfterSaleRow({
     shopName: request.shopName,
   });
   const firstLine = request.lines[0];
-  const productImage = request.lines.find((line) => line.productImageUrl)?.productImageUrl ?? null;
+  const productImage =
+    request.lines.find((line) => line.productImageUrl?.trim())?.productImageUrl?.trim() ?? null;
   const key = request.key;
   return (
     <TkInteractiveTableRow onActivate={() => onOpen(key)}>
@@ -133,7 +134,7 @@ const AfterSaleRow = observer(function AfterSaleRow({
           {shop.text}
         </TkPrivate>
       </td>
-      <td>
+      <td className="after-sale-order-cell">
         {request.orderId ? (
           <AfterSaleCopyValue
             value={request.orderId}
@@ -156,12 +157,21 @@ const AfterSaleRow = observer(function AfterSaleRow({
         {formatOrderMoney(request.refundTotal, request.currency, i18n.language)}
       </td>
       <td>
-        <TkBadge tone="neutral">{afterSaleStatusLabel(t, request.status)}</TkBadge>
-        {request.decisionAwaitingPlatform ? (
-          <TkBadge tone="accent">{t("ecommerce.afterSale.awaitingPlatform")}</TkBadge>
-        ) : null}
+        <span className="after-sale-status-cell">
+          <TkBadge tone="neutral">{afterSaleStatusLabel(t, request.status)}</TkBadge>
+          {request.decisionAwaitingPlatform ? (
+            <TkBadge tone="accent">{t("ecommerce.afterSale.awaitingPlatform")}</TkBadge>
+          ) : null}
+        </span>
       </td>
-      <td>{afterSaleSellerActionLabel(t, request.sellerNextAction)}</td>
+      <td>
+        <span
+          className="tk-v1-table-truncate"
+          title={afterSaleSellerActionLabel(t, request.sellerNextAction)}
+        >
+          {afterSaleSellerActionLabel(t, request.sellerNextAction)}
+        </span>
+      </td>
       <td className="tk-v1-table-cell-end">
         <AfterSaleRowActions
           request={request}

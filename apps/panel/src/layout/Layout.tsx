@@ -93,10 +93,28 @@ export const Layout = observer(function Layout({
   // The drawer always shows the full navigation.
   const collapsed = !narrow && runtimeStatus.appSettings.sidebarCollapsed;
   const isDragging = useRef(false);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const drawerTriggerRef = useRef<HTMLButtonElement>(null);
+  const wasDrawerOpen = useRef(false);
 
   useEffect(() => {
     if (!narrow) setDrawerOpen(false);
   }, [narrow]);
+
+  useEffect(() => {
+    if (drawerOpen && narrow) {
+      wasDrawerOpen.current = true;
+      requestAnimationFrame(() => {
+        const firstFocusable = sidebarRef.current?.querySelector<HTMLElement>(
+          "button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])",
+        );
+        firstFocusable?.focus();
+      });
+    } else if (wasDrawerOpen.current) {
+      wasDrawerOpen.current = false;
+      drawerTriggerRef.current?.focus();
+    }
+  }, [drawerOpen, narrow]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -287,6 +305,7 @@ export const Layout = observer(function Layout({
         {narrow && (
           <div className="shell-topbar">
             <button
+              ref={drawerTriggerRef}
               type="button"
               className="sidebar-action-trigger"
               aria-label={t("nav.mainNavigation")}
@@ -310,6 +329,7 @@ export const Layout = observer(function Layout({
             />
           )}
           <aside
+            ref={sidebarRef}
             id="shell-sidebar"
             className={[
               "sidebar",
@@ -326,14 +346,18 @@ export const Layout = observer(function Layout({
           >
             {!narrow && (
               <button
+                type="button"
                 className="sidebar-collapse-toggle"
                 onClick={handleToggleCollapse}
                 title={collapsed ? t("nav.expand") : t("nav.collapse")}
+                aria-label={collapsed ? t("nav.expand") : t("nav.collapse")}
+                aria-expanded={!collapsed}
+                aria-controls="shell-sidebar"
               >
                 <MenuIcon />
               </button>
             )}
-            <h2 className="sidebar-brand">
+            <div className="sidebar-brand">
               <img src="/brand-mark.svg" alt="" className="sidebar-brand-logo" />
               {!collapsed && (
                 <>
@@ -341,7 +365,7 @@ export const Layout = observer(function Layout({
                   {currentVersion && <span className="sidebar-version">v{currentVersion}</span>}
                 </>
               )}
-            </h2>
+            </div>
             <TkCommandTrigger
               label={t("commandPalette.triggerLabel")}
               shortcut={commandPaletteShortcutLabel()}
@@ -391,7 +415,32 @@ export const Layout = observer(function Layout({
               </button>
             )}
             {!collapsed && !narrow && (
-              <div className="sidebar-resize-handle" onMouseDown={handleMouseDown} />
+              <div
+                className="sidebar-resize-handle"
+                role="separator"
+                aria-orientation="vertical"
+                aria-label={t("nav.mainNavigation")}
+                aria-valuemin={SIDEBAR_MIN}
+                aria-valuemax={SIDEBAR_MAX}
+                aria-valuenow={sidebarWidth}
+                tabIndex={0}
+                onMouseDown={handleMouseDown}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    setSidebarWidth((w) => Math.max(SIDEBAR_MIN, w - 12));
+                  } else if (event.key === "ArrowRight") {
+                    event.preventDefault();
+                    setSidebarWidth((w) => Math.min(SIDEBAR_MAX, w + 12));
+                  } else if (event.key === "Home") {
+                    event.preventDefault();
+                    setSidebarWidth(SIDEBAR_MIN);
+                  } else if (event.key === "End") {
+                    event.preventDefault();
+                    setSidebarWidth(SIDEBAR_MAX);
+                  }
+                }}
+              />
             )}
           </aside>
           <div className="main-content">

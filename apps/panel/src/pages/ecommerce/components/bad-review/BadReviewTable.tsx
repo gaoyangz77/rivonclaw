@@ -88,9 +88,13 @@ const BadReviewRow = observer(function BadReviewRow({
         ) : null}
       </td>
       <td className="bad-review-shop-cell">
-        {shop.sensitive ? <TkPrivate>{shop.text}</TkPrivate> : shop.text}
+        {shop.sensitive ? (
+          <TkPrivate title={shop.text}>{shop.text}</TkPrivate>
+        ) : (
+          <span title={shop.text}>{shop.text}</span>
+        )}
       </td>
-      <td>
+      <td className="bad-review-order-cell">
         {review.orderId ? (
           <AfterSaleCopyValue value={review.orderId} label={t(`${PREFIX}.columns.order`)} />
         ) : (
@@ -99,7 +103,9 @@ const BadReviewRow = observer(function BadReviewRow({
       </td>
       <td>{review.rating ?? "-"}</td>
       <td className="bad-review-content-cell">
-        <TkPrivate>{review.content || review.title || t(`${PREFIX}.detail.noContent`)}</TkPrivate>
+        <TkPrivate title={review.content || review.title || t(`${PREFIX}.detail.noContent`)}>
+          {review.content || review.title || t(`${PREFIX}.detail.noContent`)}
+        </TkPrivate>
       </td>
       <td>{review.reviewTime ? formatCompactDateTime(review.reviewTime) : "-"}</td>
       <td>{badReviewSourceLabel(t, review.source)}</td>

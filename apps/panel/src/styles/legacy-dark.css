@@ -345,7 +345,6 @@
 }
 
 /* ===== D27. Tooltip ===== */
-[data-theme="dark"] .has-tooltip::after,
 [data-theme="dark"] .sidebar-action-tooltip::after {
   background: #1c2130;
   border: 1px solid rgba(255, 255, 255, 0.1);

@@ -318,6 +318,7 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
     return (
       <TkPanel padding="none">
         <TkPanelHeader
+          headingLevel={2}
           title={t("ecommerce.affiliateTeam.creatorBusiness.title")}
           description={t("ecommerce.affiliateTeam.creatorBusiness.description")}
           actions={

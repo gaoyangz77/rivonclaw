@@ -1,41 +1,8 @@
 .cs-nux-modal {
   display: flex;
   flex-direction: column;
-  max-height: min(80vh, 780px);
+  max-height: min(85vh, 800px);
   overflow: hidden;
-}
-
-.cs-nux-modal-top {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-2);
-  padding: var(--tk-v1-space-3) var(--tk-v1-space-5);
-  border-bottom: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-subtle);
-}
-
-.cs-nux-modal-header {
-  padding: 0;
-  border-bottom: 0;
-  background: transparent;
-}
-
-.cs-nux-modal-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: var(--tk-v1-space-4) var(--tk-v1-space-5);
-}
-
-.cs-nux-modal-footer {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: var(--tk-v1-space-2);
-  padding: var(--tk-v1-space-3) var(--tk-v1-space-5);
-  border-top: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-subtle);
 }
 
 .cs-nux-badges {
@@ -62,9 +29,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--tk-v1-space-2);
-  color: var(--tk-v1-fg-default);
-  font-size: var(--tk-v1-type-body);
-  font-weight: 600;
 }
 
 .cs-nux-inline-actions {
@@ -185,14 +149,6 @@
   font-weight: 600;
 }
 
-.cs-nux-footer-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--tk-v1-space-2);
-}
-
 .cs-nux-footer-end {
   display: flex;
   flex-wrap: wrap;
@@ -204,11 +160,6 @@
 /* Shared page-level banner & demo preview classes used by CustomerServiceConversationsPage */
 .cs-nux-page-banner {
   border-color: color-mix(in srgb, var(--tk-v1-accent) 30%, var(--tk-v1-border-default));
-}
-
-.cs-nux-builtin-inbox {
-  border-color: color-mix(in srgb, var(--tk-v1-success) 35%, var(--tk-v1-border-default));
-  background: var(--tk-v1-success-soft);
 }
 
 .cs-nux-preset-row {
@@ -245,7 +196,6 @@
   gap: var(--tk-v1-space-2);
   margin-top: var(--tk-v1-space-2);
 }
-
 .cs-nux-page-banner-row {
   display: flex;
   flex-wrap: wrap;

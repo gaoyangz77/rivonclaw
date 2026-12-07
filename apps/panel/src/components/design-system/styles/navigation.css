@@ -4,12 +4,17 @@
   display: flex;
   align-items: stretch;
   flex-shrink: 0;
-  height: 36px;
+  min-height: 36px;
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
+  scrollbar-width: none;
   border-bottom: 1px solid var(--tk-v1-border-default);
   background: var(--tk-v1-bg-tabbar);
+}
+
+.tk-v1-workspace-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tk-v1-workspace-tab {
@@ -56,7 +61,7 @@
   gap: var(--tk-v1-space-2);
   justify-content: flex-start;
   min-width: 0;
-  padding: 0 34px 0 var(--tk-v1-space-3);
+  padding: 0 32px 0 var(--tk-v1-space-3);
   border-radius: 0;
   font: 500 var(--tk-v1-type-control) / 1 var(--tk-v1-font-sans);
 }
@@ -103,10 +108,10 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  right: 6px;
+  right: 4px;
   margin-block: auto;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   min-height: 0;
   padding: 0;
   border-radius: var(--tk-v1-radius-2);
@@ -182,22 +187,6 @@
     color var(--tk-v1-fast);
 }
 
-.tk-v1-hierarchical-nav-trigger::before {
-  position: absolute;
-  top: 7px;
-  bottom: 7px;
-  left: 0;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--tk-v1-signal);
-  content: "";
-  opacity: 0;
-  transform: scaleY(0.5);
-  transition:
-    opacity var(--tk-v1-fast),
-    transform var(--tk-v1-fast);
-}
-
 .tk-v1-hierarchical-nav-trigger:hover,
 .tk-v1-hierarchical-nav-trigger.is-open,
 .tk-v1-hierarchical-nav-trigger[data-state="open"] {
@@ -209,19 +198,12 @@
 .tk-v1-hierarchical-nav-trigger.is-active-path,
 .tk-v1-hierarchical-nav-trigger.is-current,
 .tk-v1-hierarchical-nav-trigger[data-state="active"] {
-  border-color: var(--tk-v1-border-default);
-  background: var(--tk-v1-bg-surface);
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 28%, var(--tk-v1-border-default));
+  background: color-mix(in srgb, var(--tk-v1-accent) 8%, var(--tk-v1-bg-surface));
   box-shadow: var(--tk-v1-elevation-1);
   color: var(--tk-v1-accent-text);
   font-weight: 600;
   text-decoration: none;
-}
-
-.tk-v1-hierarchical-nav-trigger.is-active-path::before,
-.tk-v1-hierarchical-nav-trigger.is-current::before,
-.tk-v1-hierarchical-nav-trigger[data-state="active"]::before {
-  opacity: 1;
-  transform: scaleY(1);
 }
 
 .tk-v1-hierarchical-nav-trigger:focus-visible {
@@ -617,8 +599,22 @@
   display: flex;
   align-items: flex-end;
   gap: 4px;
+  min-width: 0;
+  max-width: 100%;
   min-height: 40px;
   border-bottom: 1px solid var(--tk-v1-border-default);
+}
+
+.tk-v1-tabs:not(.tk-v1-tabs-rail) {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.tk-v1-tabs:not(.tk-v1-tabs-rail)::-webkit-scrollbar,
+.tk-v1-tabs-scrollable::-webkit-scrollbar {
+  display: none;
 }
 
 .tk-v1-tabs-scrollable {
@@ -627,10 +623,6 @@
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-}
-
-.tk-v1-tabs-scrollable::-webkit-scrollbar {
-  display: none;
 }
 
 .tk-v1-tabs-rail {
@@ -759,8 +751,10 @@
 
 .tk-v1-segmented {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: 2px;
+  max-width: 100%;
   padding: 3px;
   border: 1px solid var(--tk-v1-border-default);
   border-radius: var(--tk-v1-radius-4);
@@ -789,6 +783,7 @@
   background: transparent;
   color: var(--tk-v1-fg-secondary);
   font: 500 var(--tk-v1-type-control) / 1 var(--tk-v1-font-sans);
+  white-space: nowrap;
   cursor: pointer;
   transition: color var(--tk-v1-fast);
 }
@@ -858,6 +853,7 @@
 .tk-v1-tab {
   position: relative;
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 7px;
   height: 40px;
@@ -868,6 +864,7 @@
   background: transparent;
   color: var(--tk-v1-fg-secondary);
   font: 500 var(--tk-v1-type-control) / 1 var(--tk-v1-font-sans);
+  white-space: nowrap;
   cursor: pointer;
   transition: color var(--tk-v1-fast);
 }
@@ -875,7 +872,7 @@
 .tk-v1-tab-indicator {
   position: absolute;
   right: 8px;
-  bottom: -1px;
+  bottom: 0;
   left: 8px;
   height: 2px;
   border-radius: 2px 2px 0 0;
@@ -901,6 +898,10 @@
 }
 
 .tk-v1-tab-count {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
   min-width: 20px;
   padding: 2px 7px;
   border-radius: var(--tk-v1-radius-full);
@@ -908,6 +909,7 @@
   color: var(--tk-v1-fg-secondary);
   font: 500 var(--tk-v1-type-supporting) / 1 var(--tk-v1-font-sans);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .tk-v1-tab-active .tk-v1-tab-count,
