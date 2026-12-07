@@ -21,6 +21,42 @@ function prefersReducedMotion(): boolean {
   );
 }
 
+export interface TkExitPresence {
+  /** Keep the element in the DOM: open, or still playing its exit. */
+  present: boolean;
+  /** Open is false but the exit is still playing; style it as leaving and make it inert. */
+  closing: boolean;
+}
+
+/**
+ * CSS presence for overlays that cannot render `m` (`Modal`, `TkPopover`, `TkTooltip`, the
+ * onboarding drawer): when `open` turns false, keeps the element mounted for `exitMs` so a CSS exit
+ * (`[data-state="closed"]`) can play, then unmounts it. Under `prefers-reduced-motion` or skipped
+ * animations (Vitest), it unmounts in the same render, so tests and assistive technology never see a
+ * closed overlay linger.
+ */
+export function useTkExitPresence(open: boolean, exitMs: number): TkExitPresence {
+  const [lingering, setLingering] = useState(open);
+  const instant = exitMs <= 0 || MotionGlobalConfig.skipAnimations || prefersReducedMotion();
+
+  // Adjusting state while rendering (React's documented pattern): an opened overlay is remembered,
+  // so the render that closes it can still draw it.
+  if (open && !lingering) setLingering(true);
+
+  useEffect(() => {
+    if (open || !lingering) return;
+    if (instant) {
+      setLingering(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setLingering(false), exitMs);
+    return () => window.clearTimeout(timer);
+  }, [open, lingering, instant, exitMs]);
+
+  if (instant) return { present: open, closing: false };
+  return { present: open || lingering, closing: !open && lingering };
+}
+
 /** How far a step travels while it fades: enough to read as "next", never a slide. */
 const STEP_OFFSET_PX = 12;
 

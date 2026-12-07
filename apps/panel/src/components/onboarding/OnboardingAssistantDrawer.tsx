@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkButton } from "../design-system/index.js";
+import { TkBadge, TkButton, useTkExitPresence } from "../design-system/index.js";
 import { CloseIcon } from "../icons.js";
 import { hostSupports } from "../../host/index.js";
 import {
@@ -42,6 +42,8 @@ interface OnboardingAssistantDrawerProps {
   onNavigate?: (path: string) => void;
 }
 
+const DRAWER_EXIT_MS = 150;
+
 export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDrawer({
   onNavigate,
 }: OnboardingAssistantDrawerProps) {
@@ -51,6 +53,8 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
   const assistantUi = useOnboardingAssistantUi();
   const drawerRef = useRef<HTMLElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  // The drawer tucks back into its corner before it unmounts; the CSS exit matches this.
+  const presence = useTkExitPresence(assistantUi.open, DRAWER_EXIT_MS);
 
   useEffect(() => {
     if (!assistantUi.open) {
@@ -169,14 +173,16 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
     navigateTo("/");
   }
 
-  if (!assistantUi.open) return null;
+  if (!presence.present) return null;
 
   return (
     <aside
       ref={drawerRef}
       tabIndex={-1}
-      className="onboarding-assistant-drawer"
+      className="onboarding-assistant-drawer tk-v1-corner-drawer"
       data-testid="onboarding-assistant-drawer"
+      data-state={presence.closing ? "closed" : "open"}
+      inert={presence.closing || undefined}
       aria-label={t("onboardingAssistant.drawerTitle")}
     >
       <header className="onboarding-assistant-header">

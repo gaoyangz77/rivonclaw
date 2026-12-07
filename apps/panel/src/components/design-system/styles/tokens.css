@@ -166,6 +166,15 @@
   /* A table row's hover fill: short enough that sweeping down a table never trails, long enough
      that it does not flicker. Colour only; a row never moves. */
   --tk-v1-duration-row: 80ms;
+  /* Overlays (README 6.8): a dialog comes in over 200ms on the emphasized curve and leaves in 140ms
+     (its backdrop in 120ms); a popover, menu or tooltip comes in over 180ms and leaves in 100ms. */
+  --tk-v1-duration-modal-in: 200ms;
+  --tk-v1-duration-modal-out: 140ms;
+  --tk-v1-duration-backdrop-out: 120ms;
+  --tk-v1-duration-overlay-out: 100ms;
+  /* A corner drawer (the onboarding assistant) slides in from its launcher and tucks back. */
+  --tk-v1-duration-drawer-in: 220ms;
+  --tk-v1-duration-drawer-out: 150ms;
   /* A workspace tab entering when it becomes active: crisp opacity + micro lift. */
   --tk-v1-duration-route: 180ms;
   /* How long a completed AI step keeps its success colour before it calms down (README 7). */

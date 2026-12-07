@@ -598,6 +598,16 @@ and `badge-active` (an enabled, authorized, or current state) map to `success`, 
 Popovers and menus use elevation 2. Modals use elevation 3 and an opaque-enough backdrop. Frosted
 material is allowed only when underlying content remains legible and does not become visual noise.
 
+Overlays enter on the emphasized curve and leave faster than they came: a dialog comes in over 200ms
+and leaves in 140ms (opacity, 0.98 scale and 4px down; its backdrop fades in 120ms); `TkPopover`,
+`TkMenu` and `TkTooltip` come in over 180ms and leave in 100ms. A corner drawer
+(`.tk-v1-corner-drawer`, the onboarding assistant) grows out of the bottom-right corner over 220ms
+(14px, 0.98 scale) and tucks back in 150ms. `useTkExitPresence` (in
+`MotionPrimitives.tsx`) keeps a closing overlay mounted with `data-state="closed"`, inert and hidden
+from assistive technology, then unmounts it. A closing `Modal` replays its last open content, so a
+caller that clears its record as it closes never shows an empty dialog. Under
+`prefers-reduced-motion` or skipped animations (tests) the overlay unmounts in the same render.
+
 - All overlays render through a document-level portal and reposition on resize, nested scroll, and
   viewport collision.
 - The layer scale is semantic: shell, sticky content, ordinary popover, modal, modal-child popover,

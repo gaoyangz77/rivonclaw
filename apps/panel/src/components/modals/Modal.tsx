@@ -1,14 +1,18 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 // Imported from the module rather than the design-system barrel: the barrel
 // re-exports `Overlays`, which imports this file, and that cycle would bite at
 // module-init time.
 import { TkPrivate } from "../design-system/Privacy.js";
+import { useTkExitPresence } from "../design-system/MotionPrimitives.js";
 import { ModalDismissContext } from "./modal-dismiss-context.js";
 
 const openModalStack: string[] = [];
 let documentOverflowBeforeModal = "";
 let bodyOverflowBeforeModal = "";
+
+/** How long a closing dialog stays on screen to play its exit (README 6.8); `overlays.css` matches it. */
+const MODAL_EXIT_MS = 140;
 
 /**
  * Dialog width (README 6.19): `sm` 440 a confirmation, `md` 560 a short form, `lg` 760 a form with
@@ -91,6 +95,10 @@ export function Modal({
   const preventEscapeCloseRef = useRef(Boolean(preventEscapeClose));
   preventEscapeCloseRef.current = Boolean(preventEscapeClose);
   const titleId = useId();
+  const { present, closing } = useTkExitPresence(isOpen, MODAL_EXIT_MS);
+  // The dialog's last open render, replayed while it leaves: a caller that clears its data as it
+  // closes (`isOpen={!!record}`) would otherwise empty the dialog during its exit.
+  const lastOpenDialogRef = useRef<ReactElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -143,22 +151,15 @@ export function Modal({
     };
   }, [isOpen, titleId]);
 
-  if (!isOpen) return null;
+  if (!present) {
+    lastOpenDialogRef.current = null;
+    return null;
+  }
 
-  const modal = (
-    <div
-      className={`modal-backdrop${backdropClassName ? ` ${backdropClassName}` : ""}`}
-      role="presentation"
-      onMouseDown={(e) => {
-        mouseDownOnBackdrop.current = e.target === e.currentTarget;
-      }}
-      onClick={(e) => {
-        if (!preventBackdropClose && e.target === e.currentTarget && mouseDownOnBackdrop.current) {
-          (onBackdropClose ?? onClose)();
-        }
-        mouseDownOnBackdrop.current = false;
-      }}
-    >
+  const dialog =
+    closing && lastOpenDialogRef.current ? (
+      lastOpenDialogRef.current
+    ) : (
       <div
         ref={contentRef}
         className={`modal-content tk-v1-modal tk-v1-modal-padding-${padding}${size ? ` tk-v1-modal-size-${size}` : ""}${className ? ` ${className}` : ""}`}
@@ -198,6 +199,30 @@ export function Modal({
           )}
         </ModalDismissContext.Provider>
       </div>
+    );
+  if (!closing) lastOpenDialogRef.current = dialog;
+
+  const modal = (
+    <div
+      className={`modal-backdrop${backdropClassName ? ` ${backdropClassName}` : ""}`}
+      role="presentation"
+      // Leaving (README 6.8): the exit plays for MODAL_EXIT_MS, inert and hidden from assistive
+      // technology, then the dialog unmounts.
+      data-state={closing ? "closed" : "open"}
+      aria-hidden={closing || undefined}
+      inert={closing || undefined}
+      onMouseDown={(e) => {
+        mouseDownOnBackdrop.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => {
+        if (closing) return;
+        if (!preventBackdropClose && e.target === e.currentTarget && mouseDownOnBackdrop.current) {
+          (onBackdropClose ?? onClose)();
+        }
+        mouseDownOnBackdrop.current = false;
+      }}
+    >
+      {dialog}
     </div>
   );
 
