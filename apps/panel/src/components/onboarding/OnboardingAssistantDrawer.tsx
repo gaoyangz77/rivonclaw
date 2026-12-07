@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkButton, TkPanel } from "../design-system/index.js";
+import { TkBadge, TkButton } from "../design-system/index.js";
 import { CloseIcon } from "../icons.js";
 import { hostSupports } from "../../host/index.js";
 import {
@@ -36,94 +36,6 @@ function safeChatSupported(): boolean {
     return false;
   }
 }
-
-function safeChannelsSupported(): boolean {
-  try {
-    return hostSupports("channels") || hostSupports("backendChannels");
-  } catch {
-    return false;
-  }
-}
-
-interface QuickJumpItem {
-  id: string;
-  titleKey: string;
-  descKey: string;
-  path: string;
-}
-
-const DAILY_PATROL_ITEMS: readonly QuickJumpItem[] = [
-  {
-    id: "patrol-cs-conversations",
-    titleKey: "onboardingAssistant.opsPatrolCsTitle",
-    descKey: "onboardingAssistant.opsPatrolCsDesc",
-    path: "/commerce/customer-service/conversations",
-  },
-  {
-    id: "patrol-after-sales",
-    titleKey: "onboardingAssistant.opsPatrolAfterSaleTitle",
-    descKey: "onboardingAssistant.opsPatrolAfterSaleDesc",
-    path: "/commerce/customer-service/after-sales",
-  },
-  {
-    id: "patrol-bad-reviews",
-    titleKey: "onboardingAssistant.opsPatrolBadReviewTitle",
-    descKey: "onboardingAssistant.opsPatrolBadReviewDesc",
-    path: "/commerce/customer-service/bad-reviews",
-  },
-  {
-    id: "patrol-affiliate-workbench",
-    titleKey: "onboardingAssistant.opsPatrolAffiliateTitle",
-    descKey: "onboardingAssistant.opsPatrolAffiliateDesc",
-    path: "/commerce/affiliate/workbench",
-  },
-  {
-    id: "patrol-shop-analytics",
-    titleKey: "onboardingAssistant.opsPatrolAnalyticsTitle",
-    descKey: "onboardingAssistant.opsPatrolAnalyticsDesc",
-    path: "/commerce/shop-analytics",
-  },
-];
-
-const MULTI_SHOP_TUNING_ITEMS: readonly QuickJumpItem[] = [
-  {
-    id: "tuning-cs-rules",
-    titleKey: "onboardingAssistant.opsTuningCsRulesTitle",
-    descKey: "onboardingAssistant.opsTuningCsRulesDesc",
-    path: "/commerce/customer-service/rules",
-  },
-  {
-    id: "tuning-affiliate-rules",
-    titleKey: "onboardingAssistant.opsTuningAffiliateRulesTitle",
-    descKey: "onboardingAssistant.opsTuningAffiliateRulesDesc",
-    path: "/commerce/affiliate/rules",
-  },
-  {
-    id: "tuning-product-knowledge",
-    titleKey: "onboardingAssistant.opsTuningKnowledgeTitle",
-    descKey: "onboardingAssistant.opsTuningKnowledgeDesc",
-    path: "/commerce/product-knowledge",
-  },
-  {
-    id: "tuning-shops",
-    titleKey: "onboardingAssistant.opsTuningShopsTitle",
-    descKey: "onboardingAssistant.opsTuningShopsDesc",
-    path: "/commerce/shops",
-  },
-  {
-    id: "tuning-members",
-    titleKey: "onboardingAssistant.opsTuningMembersTitle",
-    descKey: "onboardingAssistant.opsTuningMembersDesc",
-    path: "/account/members",
-  },
-];
-
-const CHANNELS_TUNING_ITEM: QuickJumpItem = {
-  id: "tuning-channels",
-  titleKey: "onboardingAssistant.opsTuningChannelsTitle",
-  descKey: "onboardingAssistant.opsTuningChannelsDesc",
-  path: "/connections/channels",
-};
 
 interface OnboardingAssistantDrawerProps {
   onNavigate?: (path: string) => void;
@@ -166,7 +78,6 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
   const shopsCount = shops.length;
   const connected = shopsCount > 0;
   const chatSupported = safeChatSupported();
-  const channelsSupported = safeChannelsSupported();
   const effectiveMilestones = resolveEffectiveMilestones(onboarding, {
     shopCount: shopsCount,
     hasAnyCsEnabled: shops.some((shop) => Boolean(shop.services?.customerService?.enabled)),
@@ -212,9 +123,6 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
   const completed = steps.filter((step) => effectiveMilestones[step.key]).length;
   const allDone = completed === total;
   const firstPendingKey = steps.find((step) => !effectiveMilestones[step.key])?.key ?? null;
-  const tuningItems = channelsSupported
-    ? [...MULTI_SHOP_TUNING_ITEMS, CHANNELS_TUNING_ITEM]
-    : MULTI_SHOP_TUNING_ITEMS;
 
   function navigateTo(path: string) {
     if (onNavigate) {
@@ -252,6 +160,12 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
     requestOnboardingWizard("affiliate");
     closeOnboardingAssistant();
     navigateTo("/commerce/affiliate/campaigns");
+  }
+
+  function handleHandoffToChat() {
+    requestOnboardingWizard("chat-diagnosis");
+    closeOnboardingAssistant();
+    navigateTo("/");
   }
 
   if (!assistantUi.open) return null;
@@ -305,76 +219,6 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
           </div>
         )}
 
-        {allDone && (
-          <div className="onboarding-assistant-ops" data-testid="onboarding-operations-map">
-            <div className="onboarding-assistant-ops-group">
-              <div className="onboarding-assistant-ops-head">
-                <strong>{t("onboardingAssistant.opsPatrolTitle")}</strong>
-                <p>{t("onboardingAssistant.opsPatrolDesc")}</p>
-              </div>
-              <div className="onboarding-assistant-ops-grid">
-                {DAILY_PATROL_ITEMS.map((item) => (
-                  <TkPanel
-                    key={item.id}
-                    variant="subtle"
-                    padding="sm"
-                    className="onboarding-assistant-ops-card"
-                  >
-                    <div className="onboarding-assistant-ops-card-copy">
-                      <strong>{t(item.titleKey)}</strong>
-                      <span>{t(item.descKey)}</span>
-                    </div>
-                    <TkButton
-                      variant="secondary"
-                      size="sm"
-                      data-testid={`onboarding-jump-${item.id}`}
-                      onClick={() => {
-                        closeOnboardingAssistant();
-                        navigateTo(item.path);
-                      }}
-                    >
-                      {t("onboardingEntry.actionTag")}
-                    </TkButton>
-                  </TkPanel>
-                ))}
-              </div>
-            </div>
-
-            <div className="onboarding-assistant-ops-group">
-              <div className="onboarding-assistant-ops-head">
-                <strong>{t("onboardingAssistant.opsTuningTitle")}</strong>
-                <p>{t("onboardingAssistant.opsTuningDesc")}</p>
-              </div>
-              <div className="onboarding-assistant-ops-grid">
-                {tuningItems.map((item) => (
-                  <TkPanel
-                    key={item.id}
-                    variant="subtle"
-                    padding="sm"
-                    className="onboarding-assistant-ops-card"
-                  >
-                    <div className="onboarding-assistant-ops-card-copy">
-                      <strong>{t(item.titleKey)}</strong>
-                      <span>{t(item.descKey)}</span>
-                    </div>
-                    <TkButton
-                      variant="secondary"
-                      size="sm"
-                      data-testid={`onboarding-jump-${item.id}`}
-                      onClick={() => {
-                        closeOnboardingAssistant();
-                        navigateTo(item.path);
-                      }}
-                    >
-                      {t("onboardingEntry.actionTag")}
-                    </TkButton>
-                  </TkPanel>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
         {assistantUi.justCompleted === "affiliate" && (
           <div className="onboarding-assistant-handoff" data-testid="onboarding-handoff-affiliate">
             <strong>{t("onboardingAssistant.handoffAffiliateTitle")}</strong>
@@ -402,7 +246,7 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
                 ? t("onboardingAssistant.handoffCsDescReady")
                 : t("onboardingAssistant.handoffCsDescNeedAffiliate")}
             </p>
-            {!effectiveMilestones.affiliateQuickstartDone && (
+            {!effectiveMilestones.affiliateQuickstartDone ? (
               <div>
                 <TkButton
                   variant="primary"
@@ -413,7 +257,18 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
                   {t("onboardingAssistant.handoffCsToAffiliateCta")}
                 </TkButton>
               </div>
-            )}
+            ) : chatSupported && !effectiveMilestones.chatDiagnosisDone ? (
+              <div>
+                <TkButton
+                  variant="primary"
+                  size="sm"
+                  onClick={handleHandoffToChat}
+                  data-testid="onboarding-handoff-to-chat"
+                >
+                  {t("onboardingAssistant.handoffCsToChatCta")}
+                </TkButton>
+              </div>
+            ) : null}
           </div>
         )}
 

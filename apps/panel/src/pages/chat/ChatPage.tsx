@@ -103,6 +103,7 @@ const ChatPageInner = observer(function ChatPageInner() {
   // --- Local UI state (not in store) ---
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
+  const [guidedChatHighlight, setGuidedChatHighlight] = useState(false);
 
   // Scroll refs
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -265,6 +266,15 @@ const ChatPageInner = observer(function ChatPageInner() {
 
   function handleSend() {
     controller.sendMessage(draft, session.thinkingLevel, entityStore);
+    if (
+      connectionState === "connected" &&
+      controller.gatewayClient &&
+      entityStore.providerKeys.length > 0 &&
+      draft.trim() !== ""
+    ) {
+      setGuidedChatHighlight(false);
+      completeOnboardingMilestone("chatDiagnosisDone");
+    }
   }
 
   const isStreaming = runId !== null;
@@ -272,6 +282,7 @@ const ChatPageInner = observer(function ChatPageInner() {
   const triggerStoreDiagnosisPrompt = useCallback(
     (prompt: string) => {
       consumeOnboardingWizard("chat-diagnosis");
+      setGuidedChatHighlight(false);
       session.setDraft(prompt);
       if (
         connectionState === "connected" &&
@@ -289,20 +300,12 @@ const ChatPageInner = observer(function ChatPageInner() {
 
   useEffect(() => {
     if (!active || onboarding.pendingWizard !== "chat-diagnosis") return;
-    const defaultPrompt =
-      examples.storeDiagnosis.prompts[0]?.prompt ??
-      t("onboardingModules.chatDiagCheckupPrompt", {
-        shopName: examples.storeDiagnosis.shopName ?? t("common.brandName"),
-      });
-    triggerStoreDiagnosisPrompt(defaultPrompt);
-  }, [
-    active,
-    examples.storeDiagnosis.prompts,
-    examples.storeDiagnosis.shopName,
-    onboarding.pendingWizard,
-    t,
-    triggerStoreDiagnosisPrompt,
-  ]);
+    consumeOnboardingWizard("chat-diagnosis");
+    setGuidedChatHighlight(true);
+    if (!examples.chatExamplesExpanded) {
+      examples.toggleExpanded();
+    }
+  }, [active, examples, onboarding.pendingWizard]);
 
   function handleStop() {
     controller.stopRun();
@@ -390,6 +393,7 @@ const ChatPageInner = observer(function ChatPageInner() {
           resolvedExamples={examples.resolvedExamples}
           overriddenKeys={new Set(Object.keys(examples.customExamples))}
           storeDiagnosis={examples.storeDiagnosis}
+          highlightDiagnosticPrompts={guidedChatHighlight}
           onToggleExpanded={examples.toggleExpanded}
           onSelectExample={(text) => session.setDraft(text)}
           onSelectStorePrompt={triggerStoreDiagnosisPrompt}

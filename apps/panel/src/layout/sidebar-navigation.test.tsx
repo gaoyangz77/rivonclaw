@@ -292,4 +292,23 @@ describe("credit-plan labels", () => {
     expect(children(true)).toEqual(["copilotPlan.title"]);
     expect(children(false)).toEqual(["nav.billing"]);
   });
+
+  it("attaches nuxHints onto matching child routes", () => {
+    const items = buildSidebarNavigationItems(
+      [
+        route({ path: "/service", pageKey: "service", navGroupOnly: true }),
+        route({ path: "/service/rules", pageKey: "csRules", parentPath: "/service" }),
+      ],
+      {
+        translate: (key) => key,
+        nuxHints: {
+          "/service/rules": { label: "更多配置", tooltip: "点击查看详情" },
+        },
+      },
+    );
+    expect(items[0]!.children![0]).toMatchObject({
+      id: "/service/rules",
+      nuxHint: { label: "更多配置", tooltip: "点击查看详情" },
+    });
+  });
 });

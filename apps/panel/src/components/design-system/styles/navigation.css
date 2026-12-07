@@ -346,9 +346,30 @@
   text-decoration: none;
 }
 
-.tk-v1-hierarchical-nav-subitem.tk-v1-hierarchical-nav-trigger:has(.tk-v1-hierarchical-nav-subitem-count) {
+.tk-v1-hierarchical-nav-subitem.tk-v1-hierarchical-nav-trigger:has(.tk-v1-hierarchical-nav-subitem-count),
+.tk-v1-hierarchical-nav-subitem.tk-v1-hierarchical-nav-trigger:has(.tk-v1-hierarchical-nav-nux-pill) {
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: var(--tk-v1-space-1);
+}
+
+.tk-v1-hierarchical-nav-subitem.is-nux-highlight {
+  background: color-mix(in srgb, var(--tk-v1-accent) 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tk-v1-accent) 42%, transparent);
+  color: var(--tk-v1-accent-text);
+  font-weight: 500;
+}
+
+.tk-v1-hierarchical-nav-nux-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--tk-v1-radius-full);
+  background: color-mix(in srgb, var(--tk-v1-accent) 16%, transparent);
+  color: var(--tk-v1-accent-text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
 }
 
 .tk-v1-popover.tk-v1-nav-flyout {

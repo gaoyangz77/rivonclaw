@@ -1182,6 +1182,13 @@ function createAccountState(preset) {
     wechatLogins: new Map(),
   };
 
+  const agentChat = {
+    seq: 0,
+    sessions: [],
+    messagesBySession: new Map(),
+    eventsByRun: new Map(),
+  };
+
   const state = {
     userId: preset.userId,
     slug: preset.slug,
@@ -1201,6 +1208,7 @@ function createAccountState(preset) {
     campaigns: [],
     samples: createInitialSamples(preset.userId),
     productKnowledges: [],
+    agentChat,
     reset() {
       const fresh = createAccountState(preset);
       this.connected = fresh.connected;
@@ -1213,6 +1221,7 @@ function createAccountState(preset) {
       this.campaigns = fresh.campaigns;
       this.samples = fresh.samples;
       this.productKnowledges = fresh.productKnowledges;
+      this.agentChat = fresh.agentChat;
     },
   };
 
@@ -2483,7 +2492,7 @@ async function maybeHandleMockGraphQL(req, parsed) {
         data: {
           viewerAgentFeatures: {
             __typename: "ViewerAgentFeatures",
-            chat: false,
+            chat: true,
             channels: true,
             scheduledTasks: false,
           },
@@ -3560,6 +3569,234 @@ async function maybeHandleMockGraphQL(req, parsed) {
     };
   }
 
+  // Backend AI Chat (AgentChat*)
+  if (op === "AgentChatSessions" || /\bagentChatSessions\b/.test(q)) {
+    const archived = Boolean(vars.archived);
+    const sessions = storeState.agentChat.sessions
+      .filter((s) => (archived ? s.archivedAt != null : s.archivedAt == null))
+      .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.lastMessageAt.localeCompare(a.lastMessageAt));
+    return {
+      data: {
+        agentChatSessions: {
+          __typename: "AgentChatSessionPage",
+          sessions,
+          nextCursor: null,
+        },
+      },
+    };
+  }
+  if (op === "CreateAgentChatSession" || /\bcreateAgentChatSession\b/.test(q)) {
+    const nowIso = new Date().toISOString();
+    const id = `dev_chat_${++storeState.agentChat.seq}`;
+    const session = {
+      __typename: "AgentChatSessionInfo",
+      id,
+      title: "新对话",
+      pinned: false,
+      archivedAt: null,
+      channel: null,
+      lastMessageAt: nowIso,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    storeState.agentChat.sessions.unshift(session);
+    storeState.agentChat.messagesBySession.set(id, []);
+    return { data: { createAgentChatSession: session } };
+  }
+  if (op === "AgentChatHistory" || /\bagentChatHistory\b/.test(q)) {
+    const sessionId = String(vars.sessionId || "");
+    const allMessages = storeState.agentChat.messagesBySession.get(sessionId) ?? [];
+    const limit = typeof vars.limit === "number" && vars.limit > 0 ? vars.limit : 20;
+    const sliced = allMessages.slice(-limit);
+    return {
+      data: {
+        agentChatHistory: {
+          __typename: "AgentChatHistory",
+          messages: sliced,
+          hasMore: allMessages.length > sliced.length,
+          nextBefore: null,
+          activeRun: null,
+        },
+      },
+    };
+  }
+  if (op === "SendAgentChatMessage" || /\bsendAgentChatMessage\b/.test(q)) {
+    const sessionId = String(vars.sessionId || "");
+    let session = storeState.agentChat.sessions.find((s) => s.id === sessionId);
+    const nowIso = new Date().toISOString();
+    if (!session) {
+      session = {
+        __typename: "AgentChatSessionInfo",
+        id: sessionId || `dev_chat_${++storeState.agentChat.seq}`,
+        title: "新对话",
+        pinned: false,
+        archivedAt: null,
+        channel: null,
+        lastMessageAt: nowIso,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      storeState.agentChat.sessions.unshift(session);
+      storeState.agentChat.messagesBySession.set(session.id, []);
+    }
+    const text = String(vars.text || "").trim();
+    if (session.title === "新对话" || session.title === "New chat") {
+      session.title = text.slice(0, 28) || "新对话";
+    }
+    session.lastMessageAt = nowIso;
+    session.updatedAt = nowIso;
+
+    const seqNum = ++storeState.agentChat.seq;
+    const runId = `dev_run_${seqNum}`;
+    const shopNames = storeState.shops.map((s) => s.alias || s.shopName).filter(Boolean);
+    const primaryShop = shopNames[0] || "测试店铺";
+    const pendingSamples = storeState.samples.filter((s) => s.status === "PENDING_REVIEW").length;
+    const campaignCount = storeState.campaigns.length;
+    const replyText = /规则|例外|怎么用|配置|how to|rules/i.test(text)
+      ? [
+          `TK匠 采用 **「全账号默认 + 单店例外」** 的规则结构，方便你先统一管好所有店铺，再微调个别店铺：`,
+          ``,
+          `- **客服规则（左侧「客服 → 客服规则」）**：顶部设置全账号通用口径、商品类目、自动回复/售后红线和转人工通知；只有某家店做法不同时，再点「添加例外」。`,
+          `- **达人规则（左侧「达人 → 达人规则」）**：统一控制 AI 达人开关、寄样预测销量门槛、回复话术和每日建联上限，同样支持单店例外。`,
+          `- **商品知识库（左侧「客服 → 商品知识库」）**：补充 SKU 使用说明、QA 和爆款案例，客服回复和达人建联都会直接引用。`,
+          ``,
+          `如果有哪一项不知道怎么填，随时把你的业务情况告诉我，我可以给你配置建议。`,
+        ].join("\n")
+      : /待办|未读|审样|售后|queue|pending|cs/i.test(text)
+        ? [
+            `已为你盘点 **${primaryShop}** 当前经营实况（沙盒演示数据）：`,
+            ``,
+            `- **待审核达人申样**：${pendingSamples} 条待处理（建议优先审核近 30 天 GMV 较高、履约率稳定的达人）。`,
+            `- **达人建联计划**：当前共有 ${campaignCount} 个计划，可在「达人定邀计划」查看触达与回复进度。`,
+            `- **客服与售后**：建议顺手检查「客服会话」中需要人工确认的咨询，以及「售后审核」中临近时限的退货单。`,
+          ].join("\n")
+        : [
+            `已为你拉取 **${primaryShop}** 近 7 天核心经营概览（沙盒演示数据）：`,
+            ``,
+            `| 指标 | 近 7 天表现 | 说明 |`,
+            `| --- | --- | --- |`,
+            `| 店铺订单量 | 142 单 | 较前 7 天 +12.7% |`,
+            `| 达人带货成交占比 | 38% | 当前在跑定邀计划 ${campaignCount} 个 |`,
+            `| 待审达人申样 | ${pendingSamples} 条 | 建议进入达人工作台集中处理 |`,
+            `| 售后退款率 | 2.1% | 处于健康区间 |`,
+            ``,
+            `**今日建议优先处理 Top 3：**`,
+            `1. 审核 ${pendingSamples} 条待处理达人申样，优先给履约率 ≥ 85% 的达人寄样。`,
+            `2. 在「客服规则 / 达人规则」核对全账号默认口径与单店例外设置。`,
+            `3. 如果还想看退货明细、具体 SKU 转化或问软件怎么配置，直接告诉我即可。`,
+          ].join("\n");
+
+    const list = storeState.agentChat.messagesBySession.get(session.id) ?? [];
+    list.push(
+      {
+        __typename: "AgentChatMessage",
+        id: `dev_msg_u_${seqNum}`,
+        runId,
+        role: "USER",
+        text,
+        toolName: null,
+        files: [],
+        status: "COMPLETED",
+        errorClass: null,
+        createdAt: nowIso,
+      },
+      {
+        __typename: "AgentChatMessage",
+        id: `dev_msg_a_${seqNum}`,
+        runId,
+        role: "ASSISTANT",
+        text: replyText,
+        toolName: null,
+        files: [],
+        status: "COMPLETED",
+        errorClass: null,
+        createdAt: nowIso,
+      },
+    );
+    storeState.agentChat.messagesBySession.set(session.id, list);
+    storeState.agentChat.eventsByRun.set(runId, [
+      {
+        __typename: "AgentChatEvent",
+        sessionId: session.id,
+        runId,
+        sequence: 1,
+        type: "TEXT_DELTA",
+        text: replyText,
+        toolName: null,
+        toolCallId: null,
+        success: null,
+        files: [],
+        outcome: null,
+        errorClass: null,
+      },
+      {
+        __typename: "AgentChatEvent",
+        sessionId: session.id,
+        runId,
+        sequence: 2,
+        type: "FINAL",
+        text: replyText,
+        toolName: null,
+        toolCallId: null,
+        success: null,
+        files: [],
+        outcome: "COMPLETED",
+        errorClass: null,
+      },
+    ]);
+
+    return {
+      data: {
+        sendAgentChatMessage: {
+          __typename: "AgentChatSendResult",
+          runId,
+          replayed: false,
+          session,
+        },
+      },
+    };
+  }
+  if (op === "AgentChatRunEvents" || /\bagentChatRunEvents\b/.test(q)) {
+    const runId = String(vars.runId || "");
+    const afterSequence = typeof vars.afterSequence === "number" ? vars.afterSequence : 0;
+    const events = (storeState.agentChat.eventsByRun.get(runId) ?? []).filter(
+      (ev) => ev.sequence > afterSequence,
+    );
+    return { data: { agentChatRunEvents: events } };
+  }
+  if (op === "AbortAgentChatRun" || /\babortAgentChatRun\b/.test(q)) {
+    return { data: { abortAgentChatRun: "ALREADY_FINISHED" } };
+  }
+  if (op === "RenameAgentChatSession" || /\brenameAgentChatSession\b/.test(q)) {
+    const s = storeState.agentChat.sessions.find((item) => item.id === vars.sessionId);
+    if (s) {
+      s.title = String(vars.title || s.title);
+      s.updatedAt = new Date().toISOString();
+    }
+    return { data: { renameAgentChatSession: s ?? null } };
+  }
+  if (op === "SetAgentChatSessionPinned" || /\bsetAgentChatSessionPinned\b/.test(q)) {
+    const s = storeState.agentChat.sessions.find((item) => item.id === vars.sessionId);
+    if (s) {
+      s.pinned = Boolean(vars.pinned);
+      s.updatedAt = new Date().toISOString();
+    }
+    return { data: { setAgentChatSessionPinned: s ?? null } };
+  }
+  if (op === "ArchiveAgentChatSession" || /\barchiveAgentChatSession\b/.test(q)) {
+    const s = storeState.agentChat.sessions.find((item) => item.id === vars.sessionId);
+    if (s) {
+      s.archivedAt = vars.archived ? new Date().toISOString() : null;
+      s.updatedAt = new Date().toISOString();
+    }
+    return { data: { archiveAgentChatSession: s ?? null } };
+  }
+  if (op === "DeleteAgentChatSession" || /\bdeleteAgentChatSession\b/.test(q)) {
+    storeState.agentChat.sessions = storeState.agentChat.sessions.filter((item) => item.id !== vars.sessionId);
+    storeState.agentChat.messagesBySession.delete(String(vars.sessionId || ""));
+    return { data: { deleteAgentChatSession: true } };
+  }
+
   return activeAccount ? fallbackMockForActiveAccount(op, q) : null;
 }
 
@@ -3904,6 +4141,7 @@ graphqlWss.on("connection", (clientWs, req) => {
           const q = String(msg.payload?.query || "");
           if (/\boauthComplete\b/.test(q)) clientEntry.subscriptions.set("oauthComplete", msg.id);
           if (/\bshopUpdated\b/.test(q)) clientEntry.subscriptions.set("shopUpdated", msg.id);
+          if (/\bagentChatEvents\b/.test(q)) clientEntry.subscriptions.set("agentChatEvents", msg.id);
         } else if (msg.type === "complete" && typeof msg.id === "string") {
           for (const [k, v] of clientEntry.subscriptions.entries()) {
             if (v === msg.id) clientEntry.subscriptions.delete(k);

@@ -28,6 +28,7 @@ import {
   setOnboardingUserScope,
   setPendingReturnWizard,
   shouldShowModuleNuxBanner,
+  shouldShowRulesNuxHighlight,
   syncRealShopPresence,
   useOnboardingState,
 } from "./onboarding-state.js";
@@ -396,6 +397,41 @@ describe("onboarding-state", () => {
         moduleKey: "afterSale",
         isOwner: true,
         allCoreDone: false,
+      }),
+    ).toBe(false);
+  });
+
+  it("controls shouldShowRulesNuxHighlight by owner, milestone completion, and dismissal", () => {
+    expect(
+      shouldShowRulesNuxHighlight(getOnboardingStateSnapshot(), {
+        moduleKey: "csRulesNavNux",
+        isOwner: true,
+        milestoneDone: false,
+      }),
+    ).toBe(false);
+
+    expect(
+      shouldShowRulesNuxHighlight(getOnboardingStateSnapshot(), {
+        moduleKey: "csRulesNavNux",
+        isOwner: true,
+        milestoneDone: true,
+      }),
+    ).toBe(true);
+
+    expect(
+      shouldShowRulesNuxHighlight(getOnboardingStateSnapshot(), {
+        moduleKey: "csRulesNavNux",
+        isOwner: false,
+        milestoneDone: true,
+      }),
+    ).toBe(false);
+
+    dismissModuleGuide("csRulesNavNux");
+    expect(
+      shouldShowRulesNuxHighlight(getOnboardingStateSnapshot(), {
+        moduleKey: "csRulesNavNux",
+        isOwner: true,
+        milestoneDone: true,
       }),
     ).toBe(false);
   });

@@ -43,6 +43,10 @@ export interface TkHierarchicalNavChild {
   group?: string;
   icon?: ReactNode;
   badge?: TkHierarchicalNavBadge;
+  nuxHint?: {
+    label: string;
+    tooltip?: string;
+  };
 }
 
 /** A noninteractive rule between two runs of flyout entries. */
@@ -556,12 +560,18 @@ export function TkHierarchicalNav({
                   >
                     {links.map((child) => {
                       const childIsCurrent = child.id === value;
+                      const hasNuxHighlight = Boolean(child.nuxHint) && !childIsCurrent;
                       const childProps = {
                         "data-tk-nav-child": true,
+                        "data-nux-highlight": hasNuxHighlight ? ("true" as const) : undefined,
+                        title: hasNuxHighlight
+                          ? (child.nuxHint?.tooltip ?? child.nuxHint?.label)
+                          : undefined,
                         className: cx(
                           "tk-v1-hierarchical-nav-trigger",
                           "tk-v1-hierarchical-nav-subitem",
                           childIsCurrent && "is-current",
+                          hasNuxHighlight && "is-nux-highlight",
                         ),
                         "aria-current": childIsCurrent ? ("page" as const) : undefined,
                         "data-state": childIsCurrent ? ("active" as const) : ("inactive" as const),
@@ -575,6 +585,14 @@ export function TkHierarchicalNav({
                       const childContent = (
                         <>
                           <span className="tk-v1-hierarchical-nav-label">{child.label}</span>
+                          {hasNuxHighlight && !child.badge ? (
+                            <span
+                              className="tk-v1-hierarchical-nav-nux-pill"
+                              aria-hidden="true"
+                            >
+                              {child.nuxHint!.label}
+                            </span>
+                          ) : null}
                           {child.badge && (
                             <TkCountPill
                               count={child.badge.count}

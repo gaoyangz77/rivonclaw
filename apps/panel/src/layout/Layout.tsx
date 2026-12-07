@@ -37,6 +37,12 @@ import { useShopAlertCount } from "./useShopAlertCount.js";
 import { useCopilotPlanSwitch } from "./useCopilotPlanSwitch.js";
 import { SIDEBAR_CREDITS_TARGET_PATH, SidebarCredits } from "./SidebarCredits.js";
 import { OnboardingGuideEntry } from "../components/onboarding/OnboardingGuideEntry.js";
+import {
+  dismissModuleGuide,
+  resolveEffectiveMilestones,
+  shouldShowRulesNuxHighlight,
+  useOnboardingState,
+} from "../lib/onboarding-state.js";
 import { resolveNavLabelKey } from "../lib/nav-label.js";
 import {
   routeCountKeys,
@@ -81,6 +87,34 @@ export const Layout = observer(function Layout({
   const entityStore = useEntityStore();
   const runtimeStatus = useRuntimeStatus();
   const user = entityStore.currentUser;
+  const isOwner = (user as { isOwner?: boolean } | null | undefined)?.isOwner ?? true;
+  const onboarding = useOnboardingState();
+  const shops = entityStore.shops ?? [];
+  const effectiveMilestones = resolveEffectiveMilestones(onboarding, {
+    shopCount: shops.length,
+    hasAnyCsEnabled: shops.some((shop) =>
+      Boolean((shop as { services?: { customerService?: { enabled?: boolean } } }).services?.customerService?.enabled),
+    ),
+  });
+
+  useEffect(() => {
+    if (
+      currentPath === "/commerce/customer-service/rules" &&
+      !onboarding.dismissedModuleGuides.csRulesNavNux
+    ) {
+      dismissModuleGuide("csRulesNavNux");
+    }
+    if (
+      currentPath === "/commerce/affiliate/rules" &&
+      !onboarding.dismissedModuleGuides.affiliateRulesNavNux
+    ) {
+      dismissModuleGuide("affiliateRulesNavNux");
+    }
+  }, [
+    currentPath,
+    onboarding.dismissedModuleGuides.affiliateRulesNavNux,
+    onboarding.dismissedModuleGuides.csRulesNavNux,
+  ]);
   const authChecking = (entityStore as any).authBootstrap?.status === "loading";
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
@@ -225,6 +259,31 @@ export const Layout = observer(function Layout({
   }
 
   const accountMenuEntries = useAccountMenuEntries();
+  const nuxHints: Record<string, { label: string; tooltip?: string }> = {};
+  if (
+    shouldShowRulesNuxHighlight(onboarding, {
+      moduleKey: "csRulesNavNux",
+      isOwner,
+      milestoneDone: effectiveMilestones.csQuickstartDone,
+    })
+  ) {
+    nuxHints["/commerce/customer-service/rules"] = {
+      label: t("onboardingModules.rulesNuxNavPill"),
+      tooltip: t("onboardingModules.rulesNuxNavTooltip"),
+    };
+  }
+  if (
+    shouldShowRulesNuxHighlight(onboarding, {
+      moduleKey: "affiliateRulesNavNux",
+      isOwner,
+      milestoneDone: effectiveMilestones.affiliateQuickstartDone,
+    })
+  ) {
+    nuxHints["/commerce/affiliate/rules"] = {
+      label: t("onboardingModules.rulesNuxNavPill"),
+      tooltip: t("onboardingModules.rulesNuxNavTooltip"),
+    };
+  }
   const navigationOptions = {
     translate: (key: string) => t(key),
     creditPlans,
@@ -235,6 +294,7 @@ export const Layout = observer(function Layout({
     counts: sidebarCounts,
     getCountLabel: (count: number, tone: "attention" | "warning") =>
       t(tone === "warning" ? "nav.countNeedsCheck" : "nav.countToHandle", { number: count }),
+    nuxHints,
   };
   // Two lists, two landmarks: the scrolling main list, and shops plus account pinned under it.
   const { main: mainRoutes, bottom: bottomRoutes } = splitSidebarRoutes(navRoutes);

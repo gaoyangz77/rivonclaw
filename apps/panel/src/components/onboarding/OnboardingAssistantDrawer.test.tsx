@@ -97,7 +97,7 @@ describe("OnboardingAssistantDrawer", () => {
     expect(onNavigate).toHaveBeenCalledWith("/commerce/customer-service/conversations");
   });
 
-  it("auto-hides the sidebar entry when all core milestones complete (including derived CS status) and shows graduation ops map when opened from account menu", () => {
+  it("auto-hides the sidebar entry when all core milestones complete and omits the bloated ops jump wall", () => {
     mockStore.shops = [
       { id: "shop-1", shopName: "GlowLab US", services: { customerService: { enabled: true } } },
     ];
@@ -117,41 +117,35 @@ describe("OnboardingAssistantDrawer", () => {
 
     const graduation = screen.getByTestId("onboarding-graduation-banner");
     expect(graduation.textContent).toContain("新手设置全部完成");
-
-    const opsMap = screen.getByTestId("onboarding-operations-map");
-    expect(opsMap.textContent).toContain("日常巡检入口");
-    expect(opsMap.textContent).toContain("多店批量规则与单店调优");
-    expect(screen.queryByTestId("onboarding-jump-tuning-channels")).toBeNull();
-
-    fireEvent.click(screen.getByTestId("onboarding-jump-patrol-after-sales"));
-    expect(onNavigate).toHaveBeenCalledWith("/commerce/customer-service/after-sales");
-    expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
+    expect(screen.queryByTestId("onboarding-operations-map")).toBeNull();
 
     // Reopen and test graduation hide button
-    act(() => {
-      openOnboardingAssistant(null);
-    });
     fireEvent.click(screen.getByTestId("onboarding-graduate-hide"));
     expect(getOnboardingStateSnapshot().assistantDismissed).toBe(true);
     expect(getOnboardingAssistantUiSnapshot().open).toBe(false);
     expect(guideEntry()).toBeNull();
   });
 
-  it("shows channels quick-jump card in graduation ops map when channels or backendChannels is supported", () => {
+  it("includes the AI Chat onboarding step and CS-to-Chat handoff when backendChat is supported", () => {
     installHost({
       kind: "web",
-      capabilities: new Set(["backendChannels"]),
+      capabilities: new Set(["backendChat"]),
     } as unknown as HostAdapter);
     syncRealShopPresence(true);
     completeOnboardingMilestone("affiliateQuickstartDone");
     completeOnboardingMilestone("csQuickstartDone");
-    openOnboardingAssistant(null);
+    openOnboardingAssistant("cs");
 
     const onNavigate = vi.fn();
     renderGuide(onNavigate);
 
-    fireEvent.click(screen.getByTestId("onboarding-jump-tuning-channels"));
-    expect(onNavigate).toHaveBeenCalledWith("/connections/channels");
+    const chatStep = screen.getByTestId("onboarding-assistant-step-chatDiagnosisDone");
+    expect(chatStep.textContent).toContain("体验 AI 经营对话助手");
+    expect(chatStep.textContent).toContain("自动拉取经营报表");
+
+    fireEvent.click(screen.getByTestId("onboarding-handoff-to-chat"));
+    expect(getOnboardingStateSnapshot().pendingWizard).toBe("chat-diagnosis");
+    expect(onNavigate).toHaveBeenCalledWith("/");
   });
 
   it("allows hiding the guide entry early via Hide guide button in drawer footer", () => {

@@ -41,6 +41,8 @@ export interface SidebarNavigationOptions {
   counts?: SidebarCounts;
   /** A count in words for assistive technology ("3 to handle"), already translated. */
   getCountLabel?: (count: number, tone: TkCountPillTone) => string;
+  /** Optional per-route lightweight NUX highlight badges shown beside inline sidebar subitems. */
+  nuxHints?: Readonly<Record<string, { label: string; tooltip?: string }>>;
 }
 
 /**
@@ -110,6 +112,7 @@ export function buildSidebarNavigationItems(
     groupFooters,
     counts,
     getCountLabel = (count) => String(count),
+    nuxHints,
   }: SidebarNavigationOptions,
 ): TkHierarchicalNavItem[] {
   /** The translated label of a route that has one. */
@@ -139,6 +142,7 @@ export function buildSidebarNavigationItems(
       href: child.path,
       label: routeLabel(child),
       badge: routeBadge(child),
+      nuxHint: nuxHints?.[child.path],
     };
   }
 

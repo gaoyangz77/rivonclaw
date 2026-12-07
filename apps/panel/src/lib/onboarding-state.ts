@@ -61,6 +61,10 @@ const ALL_MODULE_GUIDE_KEYS = [
   "cs",
   "affiliate",
   "chatDiagnosis",
+  "csRulesNavNux",
+  "affiliateRulesNavNux",
+  "csRulesPageNux",
+  "affiliateRulesPageNux",
 ] as const;
 
 function createDefaultState(): OnboardingState {
@@ -487,6 +491,21 @@ export function shouldShowModuleNuxBanner(
   if (!opts.isOwner) return false;
   if (opts.allCoreDone) return false;
   if (opts.alreadyConfigured) return false;
+  if (state.assistantDismissed) return false;
+  if (state.dismissedModuleGuides[opts.moduleKey]) return false;
+  return true;
+}
+
+export function shouldShowRulesNuxHighlight(
+  state: OnboardingState,
+  opts: {
+    moduleKey: string;
+    isOwner: boolean;
+    milestoneDone: boolean;
+  },
+): boolean {
+  if (!opts.isOwner) return false;
+  if (!opts.milestoneDone) return false;
   if (state.assistantDismissed) return false;
   if (state.dismissedModuleGuides[opts.moduleKey]) return false;
   return true;

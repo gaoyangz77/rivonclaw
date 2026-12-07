@@ -113,9 +113,11 @@ const MessageRow = observer(function MessageRow({ message, toolDisplay, onPrevie
 export const MessageList = observer(function MessageList({
   onPreview,
   onSelectStorePrompt,
+  highlightDiagnosticPrompts = false,
 }: {
   onPreview: (path: string, name: string) => void;
   onSelectStorePrompt?: (prompt: string) => void;
+  highlightDiagnosticPrompts?: boolean;
 }) {
   const { t } = useTranslation();
   const store = useAgentChatStore();
@@ -189,6 +191,7 @@ export const MessageList = observer(function MessageList({
               <StoreDiagnosticPromptStrip
                 shopName={storeDiagnosis.shopName}
                 prompts={storeDiagnosis.prompts}
+                highlighted={highlightDiagnosticPrompts}
                 onSelectPrompt={handleStorePrompt}
               />
             ) : null}

@@ -15,6 +15,7 @@ import {
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
+import { GuidedFocus } from "./GuidedCoach.js";
 import { onboardingGuideStepKeys } from "./OnboardingGuideEntry.js";
 import "./ModuleNuxBanner.css";
 
@@ -185,11 +186,13 @@ export const StoreDiagnosticPromptStrip = observer(function StoreDiagnosticPromp
   shopName,
   prompts,
   onSelectPrompt,
+  highlighted = false,
   className,
 }: {
   shopName: string;
   prompts: StoreDiagnosticPromptItem[];
   onSelectPrompt: (prompt: string) => void;
+  highlighted?: boolean;
   className?: string;
 }) {
   const { t } = useTranslation();
@@ -210,50 +213,117 @@ export const StoreDiagnosticPromptStrip = observer(function StoreDiagnosticPromp
   const dismissLabel = t("onboardingModules.dismissGuide");
 
   return (
+    <GuidedFocus
+      active={highlighted}
+      label={t("onboardingModules.chatDiagGuidedFocusLabel")}
+      placement="top"
+      autoScroll
+    >
+      <TkPanel
+        variant="subtle"
+        padding="sm"
+        className={className ? `store-diag-panel ${className}` : "store-diag-panel"}
+        data-testid="store-diagnostic-strip"
+      >
+        <div className="store-diag-top">
+          <span className="store-diag-title-group">
+            <span>{t("onboardingModules.chatDiagnosisTitle", { shopName })}</span>
+            {!onboarding.milestones.chatDiagnosisDone ? (
+              <TkBadge tone="info">{t("onboardingModules.chatDiagPendingBadge")}</TkBadge>
+            ) : null}
+          </span>
+          <div className="module-nux-banner-actions">
+            <span className="store-diag-subtitle">
+              {t("onboardingModules.chatDiagSectionSubtitle")}
+            </span>
+            <TkButton
+              variant="ghost"
+              size="sm"
+              className="module-nux-banner-dismiss"
+              data-testid="store-diagnostic-strip-dismiss"
+              aria-label={dismissLabel}
+              title={dismissLabel}
+              onClick={() => dismissModuleGuide("chatDiagnosis")}
+            >
+              ×
+            </TkButton>
+          </div>
+        </div>
+        <div className="store-diag-grid">
+          {prompts.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="store-diag-card"
+              data-testid={`store-diag-card-${item.id}`}
+              onClick={() => onSelectPrompt(item.prompt)}
+            >
+              <span className="store-diag-card-label">{item.label}</span>
+              <span className="store-diag-card-prompt">{item.prompt}</span>
+            </button>
+          ))}
+        </div>
+      </TkPanel>
+    </GuidedFocus>
+  );
+});
+
+export const RulesGuideBanner = observer(function RulesGuideBanner({
+  moduleKey,
+  badgeLabel,
+  title,
+  description,
+}: {
+  moduleKey: "csRulesPageNux" | "affiliateRulesPageNux";
+  badgeLabel: string;
+  title: string;
+  description: string;
+}) {
+  const { t } = useTranslation();
+  const onboarding = useOnboardingState();
+  const entityStore = useEntityStore();
+  const isOwner = entityStore.currentUser?.isOwner ?? true;
+
+  if (!isOwner || onboarding.dismissedModuleGuides[moduleKey]) {
+    return null;
+  }
+
+  const dismissLabel = t("onboardingModules.dismissGuide");
+
+  return (
     <TkPanel
       variant="subtle"
-      padding="sm"
-      className={className ? `store-diag-panel ${className}` : "store-diag-panel"}
-      data-testid="store-diagnostic-strip"
+      padding="none"
+      className="module-nux-banner"
+      data-testid={`rules-guide-banner-${moduleKey}`}
     >
-      <div className="store-diag-top">
-        <span className="store-diag-title-group">
-          <span>{t("onboardingModules.chatDiagnosisTitle", { shopName })}</span>
-          {!onboarding.milestones.chatDiagnosisDone ? (
-            <TkBadge tone="info">{t("onboardingModules.chatDiagPendingBadge")}</TkBadge>
-          ) : null}
-        </span>
-        <div className="module-nux-banner-actions">
-          <span className="store-diag-subtitle">
-            {t("onboardingModules.chatDiagSectionSubtitle")}
-          </span>
-          <TkButton
-            variant="ghost"
-            size="sm"
-            className="module-nux-banner-dismiss"
-            data-testid="store-diagnostic-strip-dismiss"
-            aria-label={dismissLabel}
-            title={dismissLabel}
-            onClick={() => dismissModuleGuide("chatDiagnosis")}
-          >
-            ×
-          </TkButton>
+      <TkAlert
+        tone="info"
+        className="module-nux-banner-alert"
+        actions={
+          <div className="module-nux-banner-actions">
+            <TkButton
+              variant="ghost"
+              size="sm"
+              className="module-nux-banner-dismiss"
+              aria-label={dismissLabel}
+              title={dismissLabel}
+              onClick={() => dismissModuleGuide(moduleKey)}
+              data-testid={`rules-guide-dismiss-${moduleKey}`}
+            >
+              ×
+            </TkButton>
+          </div>
+        }
+      >
+        <div className="module-nux-banner-row" title={description}>
+          <TkBadge tone="info" dot>
+            {badgeLabel}
+          </TkBadge>
+          <strong className="module-nux-banner-title">{title}</strong>
+          <span className="module-nux-banner-desc">{description}</span>
         </div>
-      </div>
-      <div className="store-diag-grid">
-        {prompts.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="store-diag-card"
-            data-testid={`store-diag-card-${item.id}`}
-            onClick={() => onSelectPrompt(item.prompt)}
-          >
-            <span className="store-diag-card-label">{item.label}</span>
-            <span className="store-diag-card-prompt">{item.prompt}</span>
-          </button>
-        ))}
-      </div>
+      </TkAlert>
     </TkPanel>
   );
 });

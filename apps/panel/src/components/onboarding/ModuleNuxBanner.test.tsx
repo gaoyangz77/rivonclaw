@@ -15,6 +15,7 @@ import {
 } from "../../lib/onboarding-state.js";
 import {
   ModuleNuxBanner,
+  RulesGuideBanner,
   StoreDiagnosticPromptStrip,
   useStoreDiagnosticPrompts,
 } from "./ModuleNuxBanner.js";
@@ -269,11 +270,16 @@ describe("StoreDiagnosticPromptStrip & useStoreDiagnosticPrompts", () => {
       />,
     );
 
-    expect(screen.getByText("1-Click Store Diagnosis for Brightloom Flagship")).toBeTruthy();
+    expect(screen.getByText("Try Asking AI in Chat · Brightloom Flagship")).toBeTruthy();
+
+    fireEvent.click(screen.getByTestId("store-diag-card-checkup"));
+    expect(onSelectPrompt).toHaveBeenCalledWith(
+      expect.stringContaining("Brightloom Flagship"),
+    );
 
     fireEvent.click(screen.getByTestId("store-diag-card-csPlaybook"));
     expect(onSelectPrompt).toHaveBeenCalledWith(
-      expect.stringContaining("Brightloom Flagship"),
+      expect.stringContaining("TK Copilot"),
     );
 
     // Dismiss button hides the strip
@@ -326,5 +332,22 @@ describe("StoreDiagnosticPromptStrip & useStoreDiagnosticPrompts", () => {
       />,
     );
     expect(screen.queryByTestId("store-diagnostic-strip")).toBeNull();
+  });
+
+  it("renders RulesGuideBanner and dismisses independently", () => {
+    mocks.store.currentUser = { userId: "owner-1", isOwner: true };
+    render(
+      <RulesGuideBanner
+        moduleKey="csRulesPageNux"
+        badgeLabel="Full Settings"
+        title="Configure every AI Customer Service rule here"
+        description="Account defaults + per-shop overrides."
+      />,
+    );
+
+    expect(screen.getByTestId("rules-guide-banner-csRulesPageNux")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("rules-guide-dismiss-csRulesPageNux"));
+    expect(getOnboardingStateSnapshot().dismissedModuleGuides.csRulesPageNux).toBe(true);
+    expect(screen.queryByTestId("rules-guide-banner-csRulesPageNux")).toBeNull();
   });
 });

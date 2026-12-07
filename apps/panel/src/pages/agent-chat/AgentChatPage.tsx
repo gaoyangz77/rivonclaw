@@ -58,6 +58,7 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
   // UI-only state: which file is open, and whether the chat list covers the page on a narrow screen.
   const [previewing, setPreviewing] = useState<{ path: string; name: string } | null>(null);
   const [listOpen, setListOpen] = useState(false);
+  const [guidedChatHighlight, setGuidedChatHighlight] = useState(false);
 
   const frozenViewRef = useRef<FrozenAgentChatViewSnapshot>({
     title: t("agentChat.untitled"),
@@ -83,6 +84,7 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
   const handleStorePrompt = useCallback(
     async (prompt: string) => {
       consumeOnboardingWizard("chat-diagnosis");
+      setGuidedChatHighlight(false);
       if (store.activeChannel) {
         await controller.newChat();
       }
@@ -107,20 +109,9 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
 
   useEffect(() => {
     if (!active || onboarding.pendingWizard !== "chat-diagnosis") return;
-    const defaultPrompt =
-      storeDiagnosis.prompts[0]?.prompt ??
-      t("onboardingModules.chatDiagCheckupPrompt", {
-        shopName: storeDiagnosis.shopName ?? t("common.brandName"),
-      });
-    void handleStorePrompt(defaultPrompt);
-  }, [
-    active,
-    handleStorePrompt,
-    onboarding.pendingWizard,
-    storeDiagnosis.prompts,
-    storeDiagnosis.shopName,
-    t,
-  ]);
+    consumeOnboardingWizard("chat-diagnosis");
+    setGuidedChatHighlight(true);
+  }, [active, onboarding.pendingWizard]);
 
   return (
     <TkPageFrame layout="workspace" className={`agent-chat${listOpen ? " agent-chat-list-open" : ""}`}>
@@ -150,6 +141,7 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
               <MessageList
                 onPreview={handlePreview}
                 onSelectStorePrompt={handleSelectStorePrompt}
+                highlightDiagnosticPrompts={guidedChatHighlight}
               />
             </WorkspaceTabActivity>
           ) : null}
@@ -176,6 +168,7 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
             <StoreDiagnosticPromptStrip
               shopName={storeDiagnosis.shopName}
               prompts={storeDiagnosis.prompts}
+              highlighted={guidedChatHighlight}
               onSelectPrompt={handleSelectStorePrompt}
             />
           ) : null}
