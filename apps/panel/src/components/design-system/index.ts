@@ -12,6 +12,7 @@ export * from "./ChoiceCards.js";
 export * from "./TextArea.js";
 export * from "./TextPreview.js";
 export * from "./CountPill.js";
+export * from "./MediaTile.js";
 export * from "./Meter.js";
 export * from "./UsageCard.js";
 export * from "./PlanRow.js";

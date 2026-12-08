@@ -7,6 +7,9 @@ import { affiliateMessageAccountOptions } from "./components/affiliate-message-a
 import { AffiliateCampaignInvitationComposer } from "./components/AffiliateCampaignInvitationComposer.js";
 import { AffiliateMessageAttachmentCard } from "./components/AffiliateMessageAttachmentCard.js";
 import { AffiliateSampleShipment } from "./components/AffiliateSampleShipment.js";
+import { AffiliateSampleContentSection } from "./components/AffiliateSampleContentSection.js";
+import { AffiliateCreatorContentsPanel } from "./components/AffiliateCreatorContentsPanel.js";
+import { groupContentPreviewsBySample } from "./affiliate-sample-content.js";
 import {
   affiliateTimelinePageInfo,
   mergeSampleDetailPages,
@@ -149,6 +152,7 @@ import {
   affiliateAccessCreatorTab,
   affiliateAccessMaySeeCreatorTab,
   affiliateAccessMaySeeSurface,
+  type AffiliateCreatorDetailTab,
 } from "../../lib/affiliate-access.js";
 import {
   affiliateStaffDeveloperOptions,
@@ -9707,6 +9711,7 @@ export function SampleApplicationSummaryCard({
   allowProductLoad = false,
   embedded = false,
   variant,
+  contents,
 }: {
   sampleApplication: GQL.SampleApplicationRecord;
   compact?: boolean;
@@ -9715,6 +9720,16 @@ export function SampleApplicationSummaryCard({
   allowProductLoad?: boolean;
   embedded?: boolean;
   variant?: AffiliateEntityCardVariant;
+  /**
+   * The creator's posted contents for this sample. Only the creator detail supplies it (it knows the
+   * relationship and has loaded the previews); a card rendered anywhere else keeps the one-line
+   * "content posted" count row.
+   */
+  contents?: {
+    creatorRelationshipId: string;
+    previews: readonly GQL.AffiliateSampleContent[];
+    previewsReady: boolean;
+  };
 }) {
   const { t } = useTranslation();
   const [detailOpen, setDetailOpen] = useState(false);
@@ -9899,13 +9914,17 @@ export function SampleApplicationSummaryCard({
               t("ecommerce.affiliateWorkspace.sampleApplication.noOrderYet")
             ),
           },
-          {
-            id: "contentProgress",
-            label: t("ecommerce.affiliateWorkspace.sampleApplication.contentProgress"),
-            value: t("ecommerce.affiliateWorkspace.sampleApplication.contentProgressValue", {
-              count: contentCount,
-            }),
-          },
+          ...(contents
+            ? []
+            : [
+                {
+                  id: "contentProgress",
+                  label: t("ecommerce.affiliateWorkspace.sampleApplication.contentProgress"),
+                  value: t("ecommerce.affiliateWorkspace.sampleApplication.contentProgressValue", {
+                    count: contentCount,
+                  }),
+                },
+              ]),
           {
             id: "shippingProgress",
             label: t("ecommerce.affiliateWorkspace.sampleApplication.shippingProgress"),
@@ -9919,6 +9938,14 @@ export function SampleApplicationSummaryCard({
           },
         ]}
       />
+      {contents ? (
+        <AffiliateSampleContentSection
+          sample={sampleApplication}
+          creatorRelationshipId={contents.creatorRelationshipId}
+          previews={contents.previews}
+          previewsReady={contents.previewsReady}
+        />
+      ) : null}
       <AffiliateSampleShipment sample={sampleApplication} />
       <SampleReviewResult sampleApplication={sampleApplication} />
       {detailOpen ? (
@@ -10556,7 +10583,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
    * catalog is used, not redefined. Derived once by the page shell.
    */
   businessDeveloperOnly: boolean;
-  initialTab?: "profile" | "overview" | "samples" | "platform" | "conversation" | "activity";
+  initialTab?: AffiliateCreatorDetailTab;
   replyToLifecycleEventId?: string;
   hasPendingProposal?: boolean;
   onWorkbenchEntityChanged?: () => void;
@@ -10576,9 +10603,9 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
   const access = useAffiliateAccess();
   const staffAccess = access.kind === "STAFF";
   const staffDirectory = useAffiliateStaffDirectory(access);
-  const [activeTab, setActiveTab] = useState<
-    "profile" | "overview" | "samples" | "platform" | "conversation" | "activity"
-  >(() => affiliateAccessCreatorTab(access, initialTab));
+  const [activeTab, setActiveTab] = useState<AffiliateCreatorDetailTab>(() =>
+    affiliateAccessCreatorTab(access, initialTab),
+  );
   const [scopeShopId, setScopeShopId] = useState("");
   const [pendingScopeShopId, setPendingScopeShopId] = useState<string | null>(null);
   const [contextInspectorOpen, setContextInspectorOpen] = useState(() =>
@@ -10893,6 +10920,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
       sampleApplicationCount: 0,
       platformCollaborationCount: 0,
       pendingProposalCount: 0,
+      contentCount: 0,
     }));
   const shopActivitySummaries = allShopActivitySummaries.filter((summary) =>
     matchesCreatorShop(summary.shopId, scopeShopId),
@@ -10902,6 +10930,9 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
   const scopedSampleCount = scopeShopId
     ? scopedShopSummary?.sampleApplicationCount
     : relationshipDetail?.counts.sampleApplicationCount;
+  const scopedContentCount = scopeShopId
+    ? scopedShopSummary?.contentCount
+    : relationshipDetail?.counts.contentCount;
   const scopedCollaborationCount = scopeShopId
     ? scopedShopSummary?.platformCollaborationCount
     : relationshipDetail?.counts.platformCollaborationCount;
@@ -11105,6 +11136,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
       ...(samplePage?.items ?? []),
     ]).filter((sample) => matchesCreatorShop(sample.shopId, scopeShopId)),
   );
+  const samplePreviewsById = groupContentPreviewsBySample(samplePage?.contentPreviews ?? []);
   const platformCollaborations = (platformPage?.items ?? []).filter((entry) =>
     matchesCreatorShop(entry.collaboration.shopId, scopeShopId),
   );
@@ -11636,6 +11668,11 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
         defaultValue: "Samples & fulfillment",
       }),
       count: scopedSampleCount ?? relationshipSampleApplications.length,
+    },
+    {
+      id: "contents" as const,
+      label: t("ecommerce.affiliateWorkspace.relationshipPanelContents"),
+      count: scopedContentCount ?? undefined,
     },
     {
       id: "platform" as const,
@@ -12615,6 +12652,15 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                         productSummary={productSummaryFor(sample.shopId, sample.productId)}
                         shopId={sample.shopId}
                         variant="compact"
+                        contents={
+                          relationshipId
+                            ? {
+                                creatorRelationshipId: relationshipId,
+                                previews: samplePreviewsById.get(sample.id) ?? [],
+                                previewsReady: Boolean(samplePage),
+                              }
+                            : undefined
+                        }
                       />
                       {sample.merchantReviewNote ? (
                         <div className="affiliate-workbench-review-note">
@@ -12697,6 +12743,14 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                   </TkButton>
                 ) : null}
               </div>
+            ) : null}
+            {activeTab === "contents" && relationshipId ? (
+              <AffiliateCreatorContentsPanel
+                creatorRelationshipId={relationshipId}
+                scopeShopId={scopeShopId}
+                scopeKey={scopeKey}
+                shopLabelFor={relationshipShopName}
+              />
             ) : null}
             {activeTab === "platform" ? (
               <div className="affiliate-relationship-work-collaboration-detail-list affiliate-relationship-platform-list">

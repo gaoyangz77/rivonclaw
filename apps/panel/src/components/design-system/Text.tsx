@@ -20,6 +20,10 @@ export interface TkTextProps extends HTMLAttributes<HTMLElement> {
    * caps its hint). Feature stylesheets never hard-code the measure themselves.
    */
   measure?: boolean;
+  /** Semibold, for a short title or label inside a card that is not a heading. */
+  strong?: boolean;
+  /** Keep to one line and end with an ellipsis; give the full text in `title`. Renders as a block. */
+  truncate?: boolean;
 }
 
 /**
@@ -31,6 +35,8 @@ export function TkText({
   tone = "default",
   size,
   measure = false,
+  strong = false,
+  truncate = false,
   className,
   children,
   ...props
@@ -43,6 +49,8 @@ export function TkText({
         `tk-v1-text-${tone}`,
         size && `tk-v1-text-${size}`,
         measure && "tk-v1-text-measure",
+        strong && "tk-v1-text-strong",
+        truncate && "tk-v1-text-truncate",
         className,
       ),
       ...props,

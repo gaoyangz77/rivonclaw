@@ -1322,6 +1322,7 @@ export function TkEmptyState({
   icon,
   action,
   headingLevel = 2,
+  size = "default",
   className,
 }: {
   eyebrow?: string;
@@ -1330,12 +1331,14 @@ export function TkEmptyState({
   icon?: ReactNode;
   action?: ReactNode;
   headingLevel?: 2 | 3 | 4;
+  /** `compact` is a dashed one-row note that sits inside a card; `default` is a page or panel state. */
+  size?: "default" | "compact";
   className?: string;
 }) {
   const Heading = `h${headingLevel}` as "h2" | "h3" | "h4";
 
   return (
-    <div className={cx("tk-v1-empty-state", className)}>
+    <div className={cx("tk-v1-empty-state", size === "compact" && "tk-v1-empty-state-compact", className)}>
       <span className="tk-v1-empty-mark" aria-hidden="true">
         {icon ?? <Inbox size={20} strokeWidth={1.75} aria-hidden="true" />}
       </span>

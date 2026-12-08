@@ -126,6 +126,7 @@ it.each(cases)(
           : { id: String(id), status: "PENDING", occurredAt: `2026-10-18T00:00:0${8 - id}Z` },
       ),
       productSummaries: summaries(ids),
+      contentPreviews: [],
       hasMore: Boolean(cursor),
       nextCursor: cursor,
       hasOlder: Boolean(cursor),

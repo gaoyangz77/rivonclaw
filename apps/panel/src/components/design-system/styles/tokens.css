@@ -3,6 +3,11 @@
 :root {
   --tk-v1-palette-light-canvas: #eff2f7;
   --tk-v1-palette-dark-canvas: #0f131a;
+
+  /* Overlays that sit on a picture (media tile covers), not on a surface: dark and light in both themes. */
+  --tk-v1-media-scrim: color-mix(in srgb, var(--tk-v1-palette-dark-canvas) 82%, transparent);
+  --tk-v1-media-scrim-strong: color-mix(in srgb, var(--tk-v1-palette-dark-canvas) 62%, transparent);
+  --tk-v1-media-on-scrim: var(--tk-v1-palette-light-canvas);
 }
 
 :root,

@@ -37,6 +37,23 @@ describe("TkText", () => {
   });
 });
 
+describe("TkText strong and truncate", () => {
+  it("adds the semibold and one-line classes only on request", () => {
+    render(
+      <>
+        <TkText strong truncate title="full">
+          cut
+        </TkText>
+        <TkText>plain</TkText>
+      </>,
+    );
+    expect(screen.getByText("cut").className).toContain("tk-v1-text-strong");
+    expect(screen.getByText("cut").className).toContain("tk-v1-text-truncate");
+    expect(screen.getByText("plain").className).not.toContain("tk-v1-text-strong");
+    expect(screen.getByText("plain").className).not.toContain("tk-v1-text-truncate");
+  });
+});
+
 describe("TkCluster", () => {
   it("wraps its items in a flex group with the requested rhythm", () => {
     render(

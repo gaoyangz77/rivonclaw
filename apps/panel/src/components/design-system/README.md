@@ -690,7 +690,9 @@ An empty section shows `emptyText` (default "—") so a missing part is visible 
 `supporting` size) and, as `as="p"`, owns its margin: it never inherits the legacy 16px paragraph
 margin. `measure` caps the text at the reading measure (76ch), the same one a field hint and a
 form group description keep: use it for a muted note or a paragraph that is read rather than scanned
-and is not a field's own hint. Product stylesheets never hard-code `76ch`.
+and is not a field's own hint. Product stylesheets never hard-code `76ch`. `strong` is semibold for a
+short title inside a card; `truncate` keeps one line with an ellipsis (a block, put the full text in
+`title`). Product stylesheets never set `font-weight` or `text-overflow` themselves.
 `TkCluster` is a wrapping horizontal group (gap `sm`/`md`, `align`, `justify`) for buttons,
 badges, or badges followed by a hint; it carries no surface. A status line is therefore
 `TkCluster` + `TkBadge` + `TkText tone="muted"`. A plain badge takes `title` on its `span`, so a status can explain itself without a wrapper.
@@ -763,7 +765,8 @@ top-down.)
 - **Pagination (`TkPagination`).** One component everywhere, in the panel footer: the range and
   total at the start ("1–20 of 143"), previous and next at the end; page size and jump-to-page only
   where a list can be long.
-- **Empty, loading, error.** `TkEmptyState` (icon, title, one sentence, at most one action),
+- **Empty, loading, error.** `TkEmptyState` (icon, title, one sentence, at most one action;
+  `size="compact"` is the dashed one-row note for a card section),
   `TkLoadingState`, `TkAlert` with a retry; inside `TkPanelBody`, placed the same on every page.
 - **Facts (`TkKeyValueList`).** Label and value side by side with a fixed label column, two
   columns of pairs when the container is at least 960px wide. Never a label at one edge of a wide
@@ -1083,6 +1086,36 @@ backdrop, crisp `TK_SPRING_SNAPPY` entrance, case-insensitive multi-token filter
 `description`, `group` and `keywords`, wrapping `ArrowDown` / `ArrowUp` navigation, `Enter` activation,
 `Escape` dismissal, and a sliding `layoutId` active-row pill. `TkCommandTrigger` provides the matching
 expanded and collapsed-rail launcher button.
+
+### 6.38 Media tile (`TkMediaTile`, `TkMediaGrid`)
+
+A posted video or LIVE as a 9:16 cover with a metric on it. `TkMediaTile` has three kinds:
+
+- `kind="video"`: the whole tile is one link (`href`, new tab, `rel="noopener noreferrer"`); hover and
+  keyboard focus show an overlay with an external-link icon and `openLabel`. `cover` is loaded lazily,
+  without a referrer, `object-fit: cover`. With no `cover`, or when the picture fails to load
+  (`onError`, remembered per address), the tile becomes a neutral surface with a video icon and stays
+  a link. `metric` is the already-formatted number shown with a play icon at the bottom. Without an
+  `href` (the platform gave no page address) the tile is the same picture but static: a `group`, not
+  a link, no overlay.
+- `kind="live"`: a neutral surface with a `badge`, a `primary` and `secondary` line (date and time) and
+  an optional `metric`. It has no link and is not interactive. `note` says why (no replay link): it is
+  the tile's `title` and its `aria-describedby` description. It does not use `TkTooltip`, whose
+  trigger is a button; a tile that cannot be activated must not be a tab stop.
+- `kind="more"`: a button with `+count` and `moreLabel`; `onClick` is typically "show all".
+
+`label` is every tile's accessible name (kind and date). `size` is `strip` (fixed 112px, a row inside a
+card) or `grid` (fills its `TkMediaGrid size="grid"` cell). All visible text comes in through props;
+the part owns no strings. The picture is covered by `--tk-v1-media-scrim`, `--tk-v1-media-scrim-strong`
+and `--tk-v1-media-on-scrim` (defined once in `tokens.css`, dark under light text in both themes,
+because they sit on a photo, not on a surface).
+
+`TkMediaGrid` renders a named `<ul>`, one `<li>` per child: `strip` wraps 112px columns, `grid` fills
+the width with columns of at least 160px.
+
+Robust inside feature cards: every element in the part carries its own class and every rule is two
+classes deep, so a rule such as `.some-card span` (blanket block / muted / 13px spans) cannot restyle
+the tile's text. Product code does not restyle tile internals or build its own cover tiles.
 
 ## 7. AI interaction patterns
 

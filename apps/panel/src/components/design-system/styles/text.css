@@ -30,3 +30,16 @@
 .tk-v1-text-measure {
   max-width: 76ch;
 }
+
+.tk-v1-text-strong {
+  font-weight: 600;
+}
+
+/* One line, cut with an ellipsis. A block, so it can shrink inside a flex or grid item. */
+.tk-v1-text-truncate {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

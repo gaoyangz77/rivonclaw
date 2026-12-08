@@ -8,6 +8,7 @@ import { ToastProvider } from "../../components/Toast.js";
 import { getHost } from "../../host/index.js";
 import { CreatorRelationshipDetailModal, SampleApplicationSummaryCard } from "./AffiliateManagementPage.js";
 import type { GQL } from "@rivonclaw/core";
+import type { AffiliateCreatorDetailTab } from "../../lib/affiliate-access.js";
 import { mockObjectUrls } from "../../../test/mock-object-urls.js";
 
 vi.mock("../../components/inputs/MessageEmojiPicker.js", () => ({
@@ -25,6 +26,8 @@ const state = vi.hoisted(() => ({
   detail: {} as Record<string, unknown>,
   contactState: {} as Record<string, unknown>,
   samples: [] as Array<Record<string, unknown>>,
+  contentPreviews: [] as Array<Record<string, unknown>>,
+  contents: [] as Array<Record<string, unknown>>,
   history: [] as Array<Record<string, unknown>>,
   timeline: [] as Array<Record<string, unknown>>,
   proposals: [] as Array<Record<string, unknown>>,
@@ -77,7 +80,9 @@ vi.mock("@apollo/client/react", () => ({
     const data = useMemo(() => {
       const page = {
         items: operation === "AffiliateRelationshipSampleApplications" ? state.samples
+          : operation === "AffiliateRelationshipContents" ? state.contents
           : operation === "AffiliateActionProposals" ? state.proposals : [],
+        contentPreviews: state.contentPreviews,
         productSummaries: [],
         hasMore: false,
         nextCursor: null,
@@ -88,11 +93,12 @@ vi.mock("@apollo/client/react", () => ({
         affiliateChatCampaignTemplates: [],
         affiliateRelationshipSampleApplications: page,
         affiliateRelationshipPlatformCollaborations: page,
+        affiliateRelationshipContents: page,
         affiliateActionProposalPage: page,
         affiliateCreatorMessageHistory: { items: state.history, hasMore: false },
         affiliateRelationshipTimeline: { items: state.timeline, hasOlder: false },
       };
-    }, [operation, state.detail, state.contactState, state.samples, state.proposals, state.history, state.timeline]);
+    }, [operation, state.detail, state.contactState, state.samples, state.proposals, state.contents, state.contentPreviews, state.history, state.timeline]);
     if (!state.refetches.has(operation)) {
       state.refetches.set(operation, vi.fn(() => state.refetch(operation)));
     }
@@ -114,6 +120,8 @@ beforeEach(async () => {
   state.calls.length = 0;
   state.contactState = { channelContacts: [], whatsAppAccounts: [], emailAccounts: [] };
   state.samples = [];
+  state.contentPreviews = [];
+  state.contents = [];
   state.history = [];
   state.timeline = [];
   state.proposals = [];
@@ -151,6 +159,7 @@ beforeEach(async () => {
       platformCollaborationCount: 9,
       pendingProposalCount: 0,
       lifecycleEventCount: 0,
+      contentCount: 12,
     },
     shopActivitySummaries: [
       {
@@ -159,6 +168,7 @@ beforeEach(async () => {
         platformCollaborationCount: 3,
         pendingProposalCount: 0,
         agendaItemCount: 0,
+        contentCount: 4,
       },
       {
         shopId: "2",
@@ -166,6 +176,7 @@ beforeEach(async () => {
         platformCollaborationCount: 6,
         pendingProposalCount: 0,
         agendaItemCount: 0,
+        contentCount: 8,
       },
     ],
   };
@@ -255,6 +266,49 @@ describe("Sample card review result", () => {
   });
 });
 
+describe("Sample card posted content", () => {
+  const sample = (id: string, patch: Record<string, unknown> = {}) => ({
+    id, shopId: "1", platformApplicationId: `application-${id}`, creatorRelationshipId: "creator",
+    sampleWorkStatus: "FULFILLED", updatedAt: "2026-10-15T00:00:00.000Z", observedContentCount: 6, ...patch,
+  });
+  const preview = (n: number, sampleId = "sample-1") => ({
+    id: `content-${sampleId}-${n}`, shopId: "1", sampleApplicationRecordId: sampleId, platformContentId: `v${n}`,
+    contentFormat: "VIDEO", contentCreatedAt: "2026-09-24T12:00:00.000Z", tiktokUrl: `https://www.tiktok.com/@a/video/${n}`,
+    coverImageUrl: null, viewCount: 10 + n, likeCount: 0, commentCount: 0, paidOrderCount: 0,
+  });
+
+  it("gives each sample on the samples tab its own previews and a +N tile for the rest", () => {
+    state.samples = [sample("sample-1"), sample("sample-2", { observedContentCount: 1 })];
+    state.contentPreviews = [1, 2, 3, 4].map(n => preview(n)).concat([preview(1, "sample-2")]);
+    render(view("creator", "samples"));
+    const strips = screen.getAllByRole("list", { name: "达人发布的内容" });
+    expect(strips).toHaveLength(2);
+    const [first, second] = strips.sort((a, b) => (b.querySelectorAll("a").length - a.querySelectorAll("a").length));
+    expect(within(first).getAllByRole("link")).toHaveLength(4);
+    expect(within(first).getByRole("button", { name: "查看全部 6 条内容" }).textContent).toContain("+2");
+    expect(within(second).getAllByRole("link")).toHaveLength(1);
+    expect(within(second).queryByRole("button")).toBeNull();
+    // The one-line count row is replaced by the section.
+    expect(screen.queryByText("内容发布")).toBeNull();
+  });
+
+  it("explains an empty fulfilled sample and stays silent for one that has not shipped", () => {
+    state.samples = [
+      sample("sample-1", { observedContentCount: 0 }),
+      sample("sample-2", { observedContentCount: 0, sampleWorkStatus: "APPROVED_AWAITING_SHIPMENT" }),
+    ];
+    render(view("creator", "samples"));
+    expect(screen.getAllByText("还没有内容")).toHaveLength(1);
+  });
+
+  it("keeps the one-line content count where no content is supplied", () => {
+    render(<ToastProvider><SampleApplicationSummaryCard
+      sampleApplication={sample("sample-3", { observedContentCount: 3 }) as unknown as GQL.SampleApplicationRecord} embedded /></ToastProvider>);
+    expect(screen.getByText(i18n.t("ecommerce.affiliateWorkspace.sampleApplication.contentProgress"))).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "达人发布的内容" })).toBeNull();
+  });
+});
+
 describe("Sample card order facts", () => {
   function card(orderId: string | null, tracking: Partial<GQL.SampleApplicationOrderRecord> = {}) {
     const sample = { id: "sample-order", shopId: "1", platformApplicationId: "application-order",
@@ -292,7 +346,7 @@ describe("Sample card order facts", () => {
 
 function view(
   relationshipId = "creator",
-  tab: "overview" | "samples" | "platform" | "profile" | "conversation" | "activity" = "overview",
+  tab: AffiliateCreatorDetailTab = "overview",
   businessDeveloperOnly = false,
 ) {
   return (
@@ -830,6 +884,7 @@ describe("Creator detail loads only visible collections", () => {
     ["conversation", ["AffiliateCreatorMessageHistory", "AffiliateChatCampaignTemplates"]],
     ["overview", ["AffiliateActionProposals"]],
     ["samples", ["AffiliateRelationshipSampleApplications"]],
+    ["contents", ["AffiliateRelationshipContents"]],
     ["platform", ["AffiliateRelationshipPlatformCollaborations"]],
     ["profile", ["AffiliateCreatorProfile"]],
     ["activity", ["AffiliateRelationshipTimeline"]],
@@ -839,6 +894,23 @@ describe("Creator detail loads only visible collections", () => {
     // Collection counts remain available before their tabs have been opened.
     expect(screen.getByRole("tab", { name: /^样品申请/ }).textContent).toContain("7");
     expect(screen.getByRole("tab", { name: /^平台合作/ }).textContent).toContain("9");
+    // So does the posted-content count, which is not read until the "内容" tab is open.
+    expect(screen.getByRole("tab", { name: /^内容/ }).textContent).toContain("12");
+  });
+  it("counts posts for the whole creator globally and for the shop in scope", () => {
+    render(view("creator", "samples"));
+    expect(screen.getByRole("tab", { name: /^内容/ }).textContent).toContain("12");
+    selectScope("1号店");
+    expect(screen.getByRole("tab", { name: /^内容/ }).textContent).toContain("4");
+    expect(screen.getByRole("tab", { name: /^内容/ }).textContent).not.toContain("12");
+  });
+  it("reads posts only after the 内容 tab is opened, for the scope in force", () => {
+    render(view("creator", "samples"));
+    selectScope("1号店");
+    expect(queried()).not.toContain("AffiliateRelationshipContents");
+    openTab("内容");
+    expect(state.calls.filter(c => c.operation === "AffiliateRelationshipContents").at(-1)?.input).toMatchObject({
+      creatorRelationshipId: "creator", shopId: "1" });
   });
   it("loads the management directory and global tag history only when that inspector is visible", () => {
     render(view("creator", "conversation"));

@@ -276,6 +276,38 @@
   margin-top: var(--tk-v1-space-4);
 }
 
+/* Compact: a dashed one-row note inside a card (icon at the start, title and sentence beside it). */
+.tk-v1-empty-state.tk-v1-empty-state-compact {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--tk-v1-space-3);
+  max-width: none;
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-4);
+  border: 1px dashed var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-4);
+}
+.tk-v1-empty-state-compact .tk-v1-empty-mark {
+  display: grid;
+  place-items: center;
+  grid-row: 1 / span 2;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+.tk-v1-empty-state-compact h2,
+.tk-v1-empty-state-compact h3,
+.tk-v1-empty-state-compact h4 {
+  margin: 0;
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  letter-spacing: 0;
+}
+.tk-v1-empty-state-compact p {
+  margin: 0;
+}
+
 .tk-v1-loading-state {
   display: flex;
   align-items: center;

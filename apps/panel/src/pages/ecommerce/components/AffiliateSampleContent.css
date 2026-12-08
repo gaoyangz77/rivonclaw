@@ -1,0 +1,66 @@
+/* Layout only: colours, borders and type come from the Design System parts (TkText, TkMediaTile, ...). */
+
+/* The card section (a sample application card is a grid; the section spans it). */
+.affiliate-sample-content {
+  display: grid;
+  grid-column: 1 / -1;
+  min-width: 0;
+  gap: var(--tk-v1-space-2);
+  margin-block: var(--tk-v1-space-3);
+  margin-inline: var(--tk-v1-space-4);
+}
+
+.affiliate-sample-content-head {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  min-width: 0;
+}
+
+.affiliate-sample-content .affiliate-sample-content-toggle {
+  margin-inline-start: auto;
+}
+
+.affiliate-sample-content-more {
+  display: flex;
+  justify-content: flex-start;
+}
+
+/* The "Posts" tab. */
+.affiliate-contents-panel {
+  display: grid;
+  min-width: 0;
+  gap: var(--tk-v1-space-4);
+}
+
+.affiliate-contents-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-4);
+}
+
+.affiliate-contents-cell {
+  display: grid;
+  min-width: 0;
+  gap: var(--tk-v1-space-2);
+}
+
+.affiliate-contents-caption {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+  gap: var(--tk-v1-space-1);
+}
+
+.affiliate-contents-caption .affiliate-contents-product-wrap {
+  max-width: 100%;
+  min-width: 0;
+}
+
+
+.affiliate-contents-more {
+  display: flex;
+  justify-content: flex-start;
+}

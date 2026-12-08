@@ -32,6 +32,11 @@ export function mergeSampleDetailPages(
   return {
     ...next,
     items: [...previous.items, ...next.items],
+    contentPreviews: [
+      ...new Map(
+        [...previous.contentPreviews, ...next.contentPreviews].map((content) => [content.id, content]),
+      ).values(),
+    ],
     productSummaries: mergeProductSummaries(previous.productSummaries, next.productSummaries),
   };
 }

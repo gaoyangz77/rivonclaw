@@ -3466,6 +3466,7 @@ export const AFFILIATE_CREATOR_RELATIONSHIP_DETAIL_QUERY = gql`
         pendingProposalCount
         proposalCount
         lifecycleEventCount
+        contentCount
       }
       shopActivitySummaries {
         shopId
@@ -3475,6 +3476,7 @@ export const AFFILIATE_CREATOR_RELATIONSHIP_DETAIL_QUERY = gql`
         sampleApplicationCount
         platformCollaborationCount
         pendingProposalCount
+        contentCount
       }
       creator {
         id
@@ -3625,11 +3627,36 @@ export const AFFILIATE_CREATOR_RELATIONSHIP_DETAIL_QUERY = gql`
   }
 `;
 
+/** One posted TikTok content (video or LIVE) as every content read returns it. */
+export const AFFILIATE_SAMPLE_CONTENT_FRAGMENT = gql`
+  fragment AffiliateSampleContentFields on AffiliateSampleContent {
+    id
+    shopId
+    sampleApplicationRecordId
+    platformContentId
+    productId
+    contentFormat
+    contentCreatedAt
+    tiktokUrl
+    coverImageUrl
+    description
+    viewCount
+    likeCount
+    commentCount
+    paidOrderCount
+    lastLookupObservedAt
+  }
+`;
+
 export const AFFILIATE_RELATIONSHIP_SAMPLE_APPLICATIONS_QUERY = gql`
+  ${AFFILIATE_SAMPLE_CONTENT_FRAGMENT}
   query AffiliateRelationshipSampleApplications($input: AffiliateRelationshipEntityPageInput!) {
     affiliateRelationshipSampleApplications(input: $input) {
       hasMore
       nextCursor
+      contentPreviews {
+        ...AffiliateSampleContentFields
+      }
       productSummaries {
         shopId
         product {
@@ -3727,6 +3754,28 @@ export const AFFILIATE_RELATIONSHIP_SAMPLE_APPLICATIONS_QUERY = gql`
         latestObservedContentViewCount
         latestObservedContentPaidOrderCount
         updatedAt
+      }
+    }
+  }
+`;
+
+
+export const AFFILIATE_RELATIONSHIP_CONTENTS_QUERY = gql`
+  ${AFFILIATE_SAMPLE_CONTENT_FRAGMENT}
+  query AffiliateRelationshipContents($input: AffiliateRelationshipContentPageInput!) {
+    affiliateRelationshipContents(input: $input) {
+      hasMore
+      nextCursor
+      items {
+        ...AffiliateSampleContentFields
+      }
+      productSummaries {
+        shopId
+        product {
+          productId
+          title
+          coverImage
+        }
       }
     }
   }

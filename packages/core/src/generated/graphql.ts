@@ -3099,6 +3099,8 @@ export interface AffiliateCreatorRelationshipDetailCounts {
   activePlatformCollaborationCount: Scalars["Int"]["output"];
   activeSampleApplicationCount: Scalars["Int"]["output"];
   agendaItemCount: Scalars["Int"]["output"];
+  /** Posted TikTok contents (videos and LIVEs) of the included Samples, summed from each Sample's observed content count. */
+  contentCount: Scalars["Int"]["output"];
   lifecycleEventCount: Scalars["Int"]["output"];
   pendingProposalCount: Scalars["Int"]["output"];
   platformCollaborationCount: Scalars["Int"]["output"];
@@ -3136,6 +3138,8 @@ export interface AffiliateCreatorRelationshipSellerMetadataPayload {
 /** Canonical contact and business activity summary for one shop in a CreatorRelationship. */
 export interface AffiliateCreatorRelationshipShopActivitySummary {
   agendaItemCount: Scalars["Int"]["output"];
+  /** Posted TikTok contents (videos and LIVEs) of this shop's Samples for the Creator. */
+  contentCount: Scalars["Int"]["output"];
   lastBusinessActivityAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   lastContactedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   pendingProposalCount: Scalars["Int"]["output"];
@@ -4835,6 +4839,23 @@ export const AffiliateRelationshipAgendaSourceType = {
 
 export type AffiliateRelationshipAgendaSourceType =
   (typeof AffiliateRelationshipAgendaSourceType)[keyof typeof AffiliateRelationshipAgendaSourceType];
+export interface AffiliateRelationshipContentPage {
+  hasMore: Scalars["Boolean"]["output"];
+  items: Array<AffiliateSampleContent>;
+  nextCursor?: Maybe<Scalars["String"]["output"]>;
+  /** The products the contents on this page were posted for, one entry per shop and product. */
+  productSummaries: Array<AffiliateRelationshipProductSummary>;
+}
+
+export interface AffiliateRelationshipContentPageInput {
+  creatorRelationshipId: Scalars["ID"]["input"];
+  cursor?: InputMaybe<Scalars["String"]["input"]>;
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** Narrow to one Sample Application of this relationship. */
+  sampleApplicationRecordId?: InputMaybe<Scalars["ID"]["input"]>;
+  shopId?: InputMaybe<Scalars["ID"]["input"]>;
+}
+
 export interface AffiliateRelationshipEntityPageInput {
   creatorRelationshipId: Scalars["ID"]["input"];
   cursor?: InputMaybe<Scalars["String"]["input"]>;
@@ -4897,6 +4918,8 @@ export const AffiliateRelationshipRequiredAction = {
 export type AffiliateRelationshipRequiredAction =
   (typeof AffiliateRelationshipRequiredAction)[keyof typeof AffiliateRelationshipRequiredAction];
 export interface AffiliateRelationshipSampleApplicationPage {
+  /** For each Sample on this page, up to 4 of its newest posted contents (newest first). Read a Sample's full list through affiliateRelationshipContents. */
+  contentPreviews: Array<AffiliateSampleContent>;
   hasMore: Scalars["Boolean"]["output"];
   items: Array<SampleApplicationRecord>;
   nextCursor?: Maybe<Scalars["String"]["output"]>;
@@ -5284,6 +5307,36 @@ export const AffiliateSampleCommissionRateSource = {
 
 export type AffiliateSampleCommissionRateSource =
   (typeof AffiliateSampleCommissionRateSource)[keyof typeof AffiliateSampleCommissionRateSource];
+/** One posted TikTok content (a video or a LIVE) of a Sample Application. The link and cover are derived at read time from the Provider page link; either is null when the Provider gave none or it is not a TikTok address. */
+export interface AffiliateSampleContent {
+  commentCount?: Maybe<Scalars["Float"]["output"]>;
+  contentCreatedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** Null when the Provider reported no format or one this API does not know. */
+  contentFormat?: Maybe<AffiliateSampleContentFormat>;
+  /** Cover thumbnail on a TikTok CDN. The address is signed and expires. */
+  coverImageUrl?: Maybe<Scalars["String"]["output"]>;
+  description?: Maybe<Scalars["String"]["output"]>;
+  id: Scalars["ID"]["output"];
+  lastLookupObservedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  likeCount?: Maybe<Scalars["Float"]["output"]>;
+  paidOrderCount?: Maybe<Scalars["Float"]["output"]>;
+  platformContentId: Scalars["String"]["output"];
+  productId?: Maybe<Scalars["String"]["output"]>;
+  sampleApplicationRecordId: Scalars["ID"]["output"];
+  shopId: Scalars["ID"]["output"];
+  /** Canonical https://www.tiktok.com/@creator/video/<id> link, without tracking parameters. */
+  tiktokUrl?: Maybe<Scalars["String"]["output"]>;
+  viewCount?: Maybe<Scalars["Float"]["output"]>;
+}
+
+/** Whether a posted Sample content is a short video or a LIVE session. */
+export const AffiliateSampleContentFormat = {
+  Live: "LIVE",
+  Video: "VIDEO",
+} as const;
+
+export type AffiliateSampleContentFormat =
+  (typeof AffiliateSampleContentFormat)[keyof typeof AffiliateSampleContentFormat];
 /** Effective Sample Review decision origin. NOT_AI includes direct human, platform/system, and still-in-flight applications. */
 export const AffiliateSampleDecisionOrigin = {
   Ai: "AI",
@@ -16779,6 +16832,8 @@ export interface Query {
   affiliateProductSummaries: Array<AffiliateRelationshipProductSummary>;
   /** The business developers a Creator list may be filtered by: for a region admin facet, live with a shop scope that reaches its shops (unrestricted developers included); for a team lead facet, the developers of its team. Every live developer for a supervisor or an unrestricted region admin. */
   affiliateRegionBusinessDeveloperOptions: Array<AffiliateAllocationBusinessDeveloper>;
+  /** Read a stable page of the posted TikTok contents (videos and LIVEs) of one CreatorRelationship's Samples, newest first. Optionally narrowed to one shop or one Sample Application. */
+  affiliateRelationshipContents: AffiliateRelationshipContentPage;
   /** Read Target Collaboration memberships and Sample-referenced Open Collaborations for one CreatorRelationship without creator-level expansion. */
   affiliateRelationshipPlatformCollaborations: AffiliateRelationshipPlatformCollaborationPage;
   /** Read a stable page of canonical Sample Applications for one CreatorRelationship. */
@@ -17385,6 +17440,10 @@ export interface QueryAffiliatePredictCreatorProductFitArgs {
 
 export interface QueryAffiliateProductSummariesArgs {
   input: AffiliateProductSummaryBatchInput;
+}
+
+export interface QueryAffiliateRelationshipContentsArgs {
+  input: AffiliateRelationshipContentPageInput;
 }
 
 export interface QueryAffiliateRelationshipPlatformCollaborationsArgs {

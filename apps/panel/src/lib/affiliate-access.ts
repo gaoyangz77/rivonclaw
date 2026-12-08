@@ -16,6 +16,7 @@ export type AffiliateCreatorDetailTab =
   | "profile"
   | "overview"
   | "samples"
+  | "contents"
   | "platform"
   | "conversation"
   | "activity";
@@ -104,6 +105,7 @@ export type AffiliateStaffSurface = "WORKBENCH" | "HISTORY" | "CREATORS" | "CAMP
 const BASE_CREATOR_DETAIL_TABS: readonly AffiliateCreatorDetailTab[] = [
   "profile",
   "samples",
+  "contents",
   "activity",
 ];
 

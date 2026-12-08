@@ -1,0 +1,192 @@
+/* CSS ownership: Design System media tile (TkMediaTile) and its grid (TkMediaGrid): a posted video or
+   LIVE as a 9:16 cover with a metric on it.
+   Every element carries the part's own class and every rule is two classes deep, so a feature
+   stylesheet that restyles `span`/`strong` inside its card (`.card span`) cannot override it. */
+
+.tk-v1-media-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--tk-v1-border-default);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-muted);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tk-v1-media-tile.tk-v1-media-tile-strip {
+  width: 112px;
+  flex: 0 0 auto;
+}
+.tk-v1-media-tile.tk-v1-media-tile-static {
+  cursor: default;
+}
+.tk-v1-media-tile:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-media-tile .tk-v1-media-tile-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tk-v1-media-tile .tk-v1-media-tile-placeholder-icon {
+  color: var(--tk-v1-fg-muted);
+}
+
+/* Bottom gradient with the play icon and the metric. */
+.tk-v1-media-tile .tk-v1-media-tile-scrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: var(--tk-v1-space-4) var(--tk-v1-space-2) var(--tk-v1-space-2);
+  background: linear-gradient(to top, var(--tk-v1-media-scrim), transparent);
+  color: var(--tk-v1-media-on-scrim);
+  font-size: var(--tk-v1-type-micro);
+  line-height: var(--tk-v1-line-micro);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+/* A tile with no picture is a plain surface: nothing to protect, so no gradient. */
+.tk-v1-media-tile.tk-v1-media-tile-plain .tk-v1-media-tile-scrim {
+  background: none;
+  color: var(--tk-v1-fg-secondary);
+}
+.tk-v1-media-tile .tk-v1-media-tile-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+/* LIVE: badge top-left, the start time in the middle. */
+.tk-v1-media-tile .tk-v1-media-tile-badge {
+  position: absolute;
+  top: var(--tk-v1-space-2);
+  left: var(--tk-v1-space-2);
+  display: inline-block;
+  margin: 0;
+  padding: 1px var(--tk-v1-space-2);
+  border-radius: var(--tk-v1-radius-2);
+  background: var(--tk-v1-danger);
+  color: var(--tk-v1-on-danger);
+  font-size: var(--tk-v1-type-micro);
+  line-height: var(--tk-v1-line-micro);
+  font-weight: 600;
+}
+.tk-v1-media-tile .tk-v1-media-tile-text {
+  display: grid;
+  gap: var(--tk-v1-space-1);
+  justify-items: center;
+  margin: 0;
+  color: var(--tk-v1-fg-secondary);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  font-variant-numeric: tabular-nums;
+}
+.tk-v1-media-tile .tk-v1-media-tile-primary {
+  display: block;
+  margin: 0;
+  color: var(--tk-v1-fg-default);
+  font: inherit;
+  font-weight: 600;
+}
+.tk-v1-media-tile .tk-v1-media-tile-secondary {
+  display: block;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+/* Hover / focus: the whole tile opens the page. */
+.tk-v1-media-tile .tk-v1-media-tile-open {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tk-v1-space-2);
+  margin: 0;
+  padding: var(--tk-v1-space-2);
+  background: var(--tk-v1-media-scrim-strong);
+  color: var(--tk-v1-media-on-scrim);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  font-weight: 600;
+  text-align: center;
+}
+.tk-v1-media-tile:hover .tk-v1-media-tile-open,
+.tk-v1-media-tile:focus-visible .tk-v1-media-tile-open {
+  display: flex;
+}
+
+/* "+N" tile. */
+.tk-v1-media-tile.tk-v1-media-tile-more {
+  gap: var(--tk-v1-space-1);
+  color: var(--tk-v1-fg-secondary);
+}
+.tk-v1-media-tile.tk-v1-media-tile-more:hover {
+  border-color: var(--tk-v1-accent);
+  color: var(--tk-v1-accent-text);
+}
+.tk-v1-media-tile .tk-v1-media-tile-more-count {
+  display: block;
+  margin: 0;
+  color: var(--tk-v1-fg-default);
+  font-size: var(--tk-v1-type-page-title);
+  line-height: var(--tk-v1-line-page-title);
+  font-weight: 600;
+}
+.tk-v1-media-tile .tk-v1-media-tile-more-label {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  color: inherit;
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+  font-weight: 500;
+}
+
+/* Grid: the strip wraps at a fixed tile width; the grid fills the width from 160px up. */
+.tk-v1-media-grid {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: var(--tk-v1-space-2);
+}
+.tk-v1-media-grid.tk-v1-media-grid-strip {
+  grid-template-columns: repeat(auto-fill, 112px);
+}
+.tk-v1-media-grid.tk-v1-media-grid-grid {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--tk-v1-space-4);
+}
+.tk-v1-media-grid .tk-v1-media-grid-item {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* Screen-reader description only; a host's generic span rules must not make it visible. */
+.tk-v1-media-tile .tk-v1-media-tile-note {
+  display: none;
+}
