@@ -5,16 +5,20 @@ export const BACKEND_EXECUTOR_TRANSLATIONS = {
         cloud: "Running in the cloud",
       },
       backendExecutor: {
-        servedByCloud: "This service runs in the cloud. No computer needs to stay on.",
-        unavailable: "Running this service in the cloud is not available for your account yet.",
-        escalationChannelNotOnWeb: "This shop's escalation notices go to a channel that is not connected on the web yet. Connect that channel on the web first, then try again.",
-        rolledBack: "Cloud running was switched off for this service by our team. Contact support before turning it on again.",
-        shadowActive: "A cloud trial run is still active for this shop. Ask support to finish it first, then try again.",
-        servedByBackendLocked: "This service runs in the cloud, so it cannot be moved to a computer.",
+        servedByCloud: "This service runs in the cloud — no computer needs to stay on.",
+        unavailable: "Cloud execution isn't available for your account yet.",
+        escalationChannelNotOnWeb:
+          "This store's escalation alerts go to a channel that isn't connected on the web yet. Connect that channel on the web first, then try again.",
+        rolledBack:
+          "Cloud execution was turned off for this service by our team. Contact support before turning it back on.",
+        shadowActive:
+          "A cloud trial run is still active for this store. Ask support to finish it first, then try again.",
+        servedByBackendLocked:
+          "This service runs in the cloud and can't be moved to a local computer.",
       },
       affiliateTeam: {
         outreachCloud: "Runs in the cloud",
-        outreachCloudPending: "Will start in the cloud once Affiliate is turned on for a shop",
+        outreachCloudPending: "Starts in the cloud once AI Creators is turned on for a store",
       },
     },
   },

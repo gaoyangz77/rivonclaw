@@ -108,7 +108,7 @@ describe("DesktopCloseoutGate", () => {
     closeout.set({ enabled: true });
     render(<DesktopCloseoutGate />);
     expect(screen.getByText(t("modalHandover"))).toBeTruthy();
-    expect(t("modalHandover")).toContain("web version takes them over");
+    expect(t("modalHandover")).toContain("web app can take over");
   });
 
   it("falls back to a generic message for an unnamed failure", async () => {

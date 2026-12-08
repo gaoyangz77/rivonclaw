@@ -33,11 +33,11 @@ function copy(
 
 export const USED_KEY_GAP_TRANSLATIONS = {
   en: copy(
-    "WeChat is running, but outbound send health is unknown.",
+    "WeChat is running, but outbound delivery status is unknown.",
     "Grant permission",
     "All collaboration types",
     "Content removed after the retention period",
-    "Shop warehouse mapping",
+    "Store warehouse mapping",
     "WhatsApp",
     "Outlook",
   ),

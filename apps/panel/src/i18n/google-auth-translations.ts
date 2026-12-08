@@ -11,10 +11,10 @@ export const GOOGLE_AUTH_TRANSLATIONS = {
       googleRetry: "Try again",
       googleLinkTitle: "Link your existing account",
       googleLinkDescription:
-        "This email already has a TK Copilot account. Enter its original password to link Google.",
-      googleLinkAction: "Verify and link",
+        "This email already has a TK Copilot account. Enter your current password to link Google.",
+      googleLinkAction: "Verify & link",
       googleSuccess: "Signed in with Google",
-      googleError: "Google sign-in could not be completed. Please try again.",
+      googleError: "Couldn't complete Google sign-in. Please try again.",
       googleTimeout: "Google sign-in timed out. Please try again.",
       googleUnavailable: "Google sign-in is temporarily unavailable.",
     },

@@ -1,16 +1,16 @@
 export const BROWSER_AUTH_TRANSLATIONS = {
   en: {
     auth: {
-      browserLoginContinue: "Sign in from your browser",
-      browserRegisterContinue: "Register in your browser",
+      browserLoginContinue: "Sign in with your browser",
+      browserRegisterContinue: "Create account in your browser",
       browserLoginOpening: "Opening browser…",
       browserLoginDivider: "or use another method",
-      browserLoginWaiting: "Finish signing in in your browser",
+      browserLoginWaiting: "Finish signing in via your browser",
       browserLoginWaitingHint:
-        "Allow this desktop sign-in on the secure TK Copilot page. This window will update automatically.",
-      browserLoginSuccess: "Desktop signed in from your browser",
-      browserLoginTimeout: "The browser login request expired. Please try again.",
-      browserLoginError: "Browser login failed. Please try again.",
+        "Approve this desktop sign-in on the secure TK Copilot page. This window will update automatically.",
+      browserLoginSuccess: "Signed in from your browser",
+      browserLoginTimeout: "Your browser sign-in request expired. Please try again.",
+      browserLoginError: "Browser sign-in failed. Please try again.",
     },
   },
   zh: {

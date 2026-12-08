@@ -76,7 +76,7 @@ describe("CloudLlmQuotaBanner with credit plans", () => {
   it("says credits ran out and opens the plan page", async () => {
     const onNavigate = open({ allowance: 1000, used: 1000 });
     expect(await screen.findByText("TK Copilot credits are used up")).toBeTruthy();
-    expect(screen.getByText(/AI work has stopped/)).toBeTruthy();
+    expect(screen.getByText(/AI actions have paused/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "View plans" }));
     expect(onNavigate).toHaveBeenCalledWith("/account/billing");
     // Credits replace the token windows: the old quota is not read.
@@ -87,7 +87,7 @@ describe("CloudLlmQuotaBanner with credit plans", () => {
   it("warns that AI work stops at zero when credits run low", async () => {
     open({ allowance: 1000, used: 920 });
     expect(await screen.findByText("TK Copilot credits are running low")).toBeTruthy();
-    expect(screen.getByText(/AI work stops until they reset/)).toBeTruthy();
+    expect(screen.getByText(/AI actions pause until they reset/)).toBeTruthy();
   });
 
   it("stays silent while credits are comfortable", async () => {

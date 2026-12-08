@@ -62,12 +62,12 @@ function renderPage() {
 }
 
 const showSwitch = () =>
-  screen.getByRole("checkbox", { name: /Show AI processing status/ }) as HTMLInputElement;
-const privacySwitch = () => screen.getByRole("checkbox", { name: /Privacy Mode/ }) as HTMLInputElement;
+  screen.getByRole("checkbox", { name: /Show AI activity status/ }) as HTMLInputElement;
+const privacySwitch = () => screen.getByRole("checkbox", { name: /Privacy mode/ }) as HTMLInputElement;
 const guideSwitch = () =>
-  screen.getByRole("checkbox", { name: /Show the setup guide/ }) as HTMLInputElement;
+  screen.getByRole("checkbox", { name: /Show setup guide/ }) as HTMLInputElement;
 const preserveSwitch = () =>
-  screen.getByRole("checkbox", { name: /Preserve tool call records/ }) as HTMLInputElement;
+  screen.getByRole("checkbox", { name: /Keep tool call history/ }) as HTMLInputElement;
 
 beforeEach(() => {
   try {
@@ -137,7 +137,7 @@ describe("SettingsPage on the browser host", () => {
     await installWebHost();
     renderPage();
 
-    fireEvent.click(screen.getByRole("radio", { name: "Sunset Orange" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Sunset orange" }));
     await waitFor(() => expect(runtimeStatusStore.appSettings.panelAccent).toBe("orange"));
     fireEvent.click(privacySwitch());
     await waitFor(() => expect(runtimeStatusStore.appSettings.privacyMode).toBe(true));

@@ -28,8 +28,8 @@ describe("PlanGateAlert", () => {
         onViewPlans={onViewPlans}
       />,
     );
-    expect(screen.getByText("Your plan does not include this")).toBeTruthy();
-    expect(screen.getByText("Starter does not include this feature. It needs Growth or above.")).toBeTruthy();
+    expect(screen.getByText("Not included in your plan")).toBeTruthy();
+    expect(screen.getByText("Starter doesn't include this feature. Upgrade to Growth or higher to unlock it.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "View plans" }));
     expect(onViewPlans).toHaveBeenCalledTimes(1);
   });
@@ -40,8 +40,8 @@ describe("PlanGateAlert", () => {
         error={failure({ resource: "SUB_ACCOUNT_LIMIT", resourceType: "planLimit", limit: 3, active: 3 })}
       />,
     );
-    expect(screen.getByText("Your plan's limit is reached")).toBeTruthy();
-    expect(screen.getByText("Your plan allows 3 sub-accounts and 3 are in use.")).toBeTruthy();
+    expect(screen.getByText("Plan limit reached")).toBeTruthy();
+    expect(screen.getByText("Your plan includes 3 team members, and 3 are currently in use.")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
   });
 

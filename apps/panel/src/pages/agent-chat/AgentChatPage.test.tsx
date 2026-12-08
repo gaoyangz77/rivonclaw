@@ -274,7 +274,7 @@ describe("AgentChatPage", () => {
     await user.click(await screen.findByRole("button", { name: "Stop" }));
     await waitFor(() => expect(api.abort).toHaveBeenCalledWith("r1"));
     await live(event(2, "FINAL", { outcome: "ABORTED" }));
-    expect(await screen.findByText("Stopped before the reply was finished.")).toBeTruthy();
+    expect(await screen.findByText("Stopped before the reply finished.")).toBeTruthy();
   });
 
   it("attaches a file, uploads it into the chat, and sends its path with the message", async () => {
@@ -314,7 +314,7 @@ describe("AgentChatPage", () => {
     const { store } = await mountPage({ send: vi.fn(async () => Promise.reject(new Error("quota"))) });
     await screen.findByText("What sold best?");
     await user.type(screen.getByRole("textbox"), "hi{Enter}");
-    expect(await screen.findByText("Your message was not sent")).toBeTruthy();
+    expect(await screen.findByText("Your message wasn't sent")).toBeTruthy();
     expect(screen.getByText("quota")).toBeTruthy();
     // The draft stays for another try.
     expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("hi");
@@ -341,7 +341,7 @@ describe("AgentChatPage, a chat of a messaging app", () => {
     expect(within(open).getByText("WeChat")).toBeTruthy();
     await user.click(open);
     await waitFor(() => expect(api.history).toHaveBeenCalledWith(expect.objectContaining({ sessionId: "w1" })));
-    expect(await screen.findByText("This is a conversation from WeChat. You can only reply in WeChat; it is shown here for reading.")).toBeTruthy();
+    expect(await screen.findByText("This conversation is from WeChat and is shown here read-only. Reply in WeChat.")).toBeTruthy();
     expect(screen.getAllByText("WeChat").length).toBeGreaterThanOrEqual(2); // list and header
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("button", { name: "Send" })).toBeNull();
@@ -369,8 +369,8 @@ describe("AgentChatPage, a chat of a messaging app", () => {
     const { api } = await mountPage({ listSessions, send: vi.fn(async () => Promise.reject(refused)) });
     await screen.findByText("What sold best?");
     await user.type(screen.getByRole("textbox"), "hi{Enter}");
-    expect(await screen.findByText("This chat belongs to a messaging app and cannot be answered here")).toBeTruthy();
-    expect(await screen.findByText(/conversation from Feishu/)).toBeTruthy();
+    expect(await screen.findByText("This chat comes from a messaging app and can't be answered here")).toBeTruthy();
+    expect(await screen.findByText(/conversation is from Lark/)).toBeTruthy();
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(api.send).toHaveBeenCalledTimes(1);
   });
@@ -400,7 +400,7 @@ describe("FilePreviewModal", () => {
     );
     expect(await screen.findByText("This file is no longer available")).toBeTruthy();
     expect(screen.getByText(/kept for 24 hours/)).toBeTruthy();
-    expect(screen.queryByText("The file could not be opened")).toBeNull();
+    expect(screen.queryByText("Couldn't open the file")).toBeNull();
   });
 
   it("shows an image", async () => {
@@ -450,7 +450,7 @@ describe("FilePreviewModal", () => {
 
   it("offers only the download for a file it cannot show", async () => {
     await previewing({ kind: "download", reason: "unsupported" });
-    expect(await screen.findByText(/cannot be previewed here/)).toBeTruthy();
+    expect(await screen.findByText(/can't be previewed here/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Download" })).toBeTruthy();
   });
 
@@ -463,7 +463,7 @@ describe("FilePreviewModal", () => {
         <FilePreviewModal file={{ path: "outputs/f", name: "f" }} onClose={() => {}} />
       </AgentChatServices>,
     );
-    expect(await screen.findByText("The file could not be opened")).toBeTruthy();
+    expect(await screen.findByText("Couldn't open the file")).toBeTruthy();
     expect(screen.getByText("403")).toBeTruthy();
   });
 });

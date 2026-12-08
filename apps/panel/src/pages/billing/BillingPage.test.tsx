@@ -98,20 +98,20 @@ describe("BillingPage with credit plans on", () => {
     expect(await screen.findByText("Current plan", { selector: "h3" })).toBeTruthy();
     expect(screen.getByText("Credits this month")).toBeTruthy();
     expect(screen.getByText("All plans")).toBeTruthy();
-    expect(screen.getByText("Payment records")).toBeTruthy();
+    expect(screen.getByText("Payment history")).toBeTruthy();
 
     // 100 credits, 20 used: the meter and both numbers.
     const meter = screen.getByRole("meter", { name: "Credits used this month" });
     expect(meter.getAttribute("aria-valuetext")).toBe("20 of 100 credits used");
-    expect(screen.getByText("AI customer service").parentElement?.textContent).toContain("20");
-    expect(screen.getByText("AI creators")).toBeTruthy();
+    expect(screen.getByText("AI Customer Service").parentElement?.textContent).toContain("20");
+    expect(screen.getByText("AI Creators")).toBeTruthy();
     expect(screen.getByText("Other")).toBeTruthy();
 
     const l0 = await rowOf("L0");
-    await waitFor(() => expect(within(l0).getByText("Pay now ¥239")).toBeTruthy());
+    await waitFor(() => expect(within(l0).getByText("Pay ¥239")).toBeTruthy());
     expect(within(l0).getByRole("button", { name: "Buy" })).toBeTruthy();
     const l8 = await rowOf("L8");
-    expect(within(l8).getByText("Pay now ¥9,999")).toBeTruthy();
+    expect(within(l8).getByText("Pay ¥9,999")).toBeTruthy();
     // Free is the current plan and offers nothing.
     const free = await rowOf("Free");
     expect(free.getAttribute("aria-current")).toBe("true");
@@ -122,9 +122,9 @@ describe("BillingPage with credit plans on", () => {
     open(paidOnL2());
     await screen.findByText("All plans");
     const l1 = await rowOf("L1");
-    expect(within(l1).getByText("Available after the period ends")).toBeTruthy();
+    expect(within(l1).getByText("Available after current period ends")).toBeTruthy();
     expect(within(l1).queryByRole("button")).toBeNull();
-    expect(within(await rowOf("Free")).getByText("Available after the period ends")).toBeTruthy();
+    expect(within(await rowOf("Free")).getByText("Available after current period ends")).toBeTruthy();
 
     const l2 = await rowOf("L2");
     expect(l2.getAttribute("aria-current")).toBe("true");
@@ -133,17 +133,17 @@ describe("BillingPage with credit plans on", () => {
 
     // The upgrade to L3 costs the monthly difference: 880 - 575 = 305.
     const l3 = await rowOf("L3");
-    await waitFor(() => expect(within(l3).getByText("Pay now ¥305")).toBeTruthy());
+    await waitFor(() => expect(within(l3).getByText("Pay ¥305")).toBeTruthy());
     expect(within(l3).getByRole("button", { name: "Upgrade" })).toBeTruthy();
   });
 
   it("says that an upgrade keeps the billing interval when the other interval is picked", async () => {
     open(paidOnL2());
     await screen.findByText("All plans");
-    expect(screen.queryByText(/An upgrade keeps your current billing interval/)).toBeNull();
+    expect(screen.queryByText(/Upgrades keep your current billing interval/)).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Annual" }));
-    expect(await screen.findByText(/An upgrade keeps your current billing interval \(Monthly\)/)).toBeTruthy();
-    expect(screen.getByText(/twelve months paid up front at 80%/)).toBeTruthy();
+    expect(await screen.findByText(/Upgrades keep your current billing interval \(Monthly\)/)).toBeTruthy();
+    expect(screen.getByText(/12 months paid up front at 80%/)).toBeTruthy();
     // The upgrade is still quoted monthly; the renewal follows the picked interval.
     await waitFor(() => {
       const quoted = client.current!.query.mock.calls
@@ -158,14 +158,14 @@ describe("BillingPage with credit plans on", () => {
     open(paidOnL2({ used: 2300 })); // 200 of 2,500 left: under a tenth
     const alert = await screen.findByText("Credits are running low");
     expect(alert).toBeTruthy();
-    expect(screen.getByText(/AI work stops until the credits reset/)).toBeTruthy();
-    expect(screen.getByText(/Only 200 of 2,500 credits are left/)).toBeTruthy();
+    expect(screen.getByText(/AI actions pause until they reset/)).toBeTruthy();
+    expect(screen.getByText(/Only 200 of 2,500 credits remain/)).toBeTruthy();
   });
 
   it("shows credits used up, with no negative remainder", async () => {
     open(paidOnL2({ used: 2504 }));
-    expect(await screen.findByText("Credits are used up")).toBeTruthy();
-    expect(screen.getByText(/AI work has stopped/)).toBeTruthy();
+    expect(await screen.findByText("Credits used up")).toBeTruthy();
+    expect(screen.getByText(/AI actions have paused/)).toBeTruthy();
     expect(screen.getByRole("meter").getAttribute("aria-valuetext")).toBe("2,504 of 2,500 credits used");
     const remaining = screen.getByText("Remaining").parentElement!;
     expect(remaining.textContent).toBe("Remaining0");
@@ -176,34 +176,34 @@ describe("BillingPage with credit plans on", () => {
     expect(await screen.findByText(/Enterprise contract/)).toBeTruthy();
     await screen.findByText("All plans");
     expect(screen.queryByRole("button", { name: /Buy|Upgrade|Renew/ })).toBeNull();
-    expect((await rowOf("L3")).textContent).toContain("Set by contract");
+    expect((await rowOf("L3")).textContent).toContain("Custom contract");
   });
 
   it("lets only the account owner buy", async () => {
     open(paidOnL2(), { isOwner: false });
     await screen.findByText("All plans");
-    expect(screen.getByText(/Only the account owner can buy or change the plan/)).toBeTruthy();
+    expect(screen.getByText(/Only the account owner can purchase or change the plan/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Buy|Upgrade|Renew/ })).toBeNull();
   });
 
   it("shows the account's coupon", async () => {
     open(paidOnL2({ coupon: { percentOfList: 70, validUntil: null, planIds: [] } }));
-    expect(await screen.findByText("You pay 70% of the list price")).toBeTruthy();
+    expect(await screen.findByText("You pay 70% of list price")).toBeTruthy();
   });
 
   it("confirms an upgrade with today's price and the reason, then pays in the shared payment modal", async () => {
     open(paidOnL2());
     await screen.findByText("All plans");
     const l3 = await rowOf("L3");
-    await waitFor(() => within(l3).getByText("Pay now ¥305"));
+    await waitFor(() => within(l3).getByText("Pay ¥305"));
     fireEvent.click(within(l3).getByRole("button", { name: "Upgrade" }));
 
     const dialog = await screen.findByRole("dialog", { name: "Upgrade to L3" });
     expect(await within(dialog).findByText("¥305")).toBeTruthy();
-    expect(within(dialog).getByText(/for every credit month that has not ended, this one included/)).toBeTruthy();
+    expect(within(dialog).getByText(/for every remaining credit month, including this one/)).toBeTruthy();
 
     await act(async () => {
-      fireEvent.click(within(dialog).getByRole("button", { name: "Continue to payment" }));
+      fireEvent.click(within(dialog).getByRole("button", { name: "Continue to checkout" }));
     });
     await waitFor(() => expect(entityStore.activeCheckout?.billingPlanId).toBe("COPILOT_L3"));
     expect(client.current!.mutate).toHaveBeenCalledTimes(1);
@@ -236,7 +236,7 @@ describe("BillingPage with credit plans on", () => {
     open(paidOnL2());
     await screen.findByText("All plans");
     const l3 = await rowOf("L3");
-    await waitFor(() => within(l3).getByText("Pay now ¥305"));
+    await waitFor(() => within(l3).getByText("Pay ¥305"));
     fireEvent.click(within(l3).getByRole("button", { name: "Upgrade" }));
     const dialog = await screen.findByRole("dialog", { name: "Upgrade to L3" });
     await within(dialog).findByText("¥305");
@@ -256,10 +256,10 @@ describe("BillingPage with credit plans on", () => {
       ],
     });
     await act(async () => {
-      fireEvent.click(within(dialog).getByRole("button", { name: "Continue to payment" }));
+      fireEvent.click(within(dialog).getByRole("button", { name: "Continue to checkout" }));
     });
-    expect(await within(dialog).findByText("Your plan does not include this")).toBeTruthy();
-    expect(within(dialog).getByText(/Professional does not include this feature. It needs Business or above/)).toBeTruthy();
+    expect(await within(dialog).findByText("Not included in your plan")).toBeTruthy();
+    expect(within(dialog).getByText(/Professional doesn't include this feature\. Upgrade to Business or higher to unlock it/)).toBeTruthy();
   });
 
   it("lists finished payments in the payment records", async () => {
