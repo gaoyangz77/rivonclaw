@@ -13,9 +13,9 @@ export const AFFILIATE_ACTOR_TRANSLATIONS = {
       affiliateWorkspace: {
         actor: {
           kinds: {
-            OWNER: "Owner account",
+            OWNER: "Account owner",
             DELETED_MEMBER: "Deleted account",
-            UNKNOWN_HUMAN: "Staff",
+            UNKNOWN_HUMAN: "Team member",
             AGENT: "Agent",
             SYSTEM: "System",
           },

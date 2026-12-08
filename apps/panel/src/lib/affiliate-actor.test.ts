@@ -27,13 +27,13 @@ describe("formatAffiliateActor", () => {
   it("labels every actor kind in English", async () => {
     await i18n.changeLanguage("en");
     const t = i18n.t.bind(i18n);
-    expect(formatAffiliateActor({ kind: kinds.Owner }, t)).toBe("Owner account");
+    expect(formatAffiliateActor({ kind: kinds.Owner }, t)).toBe("Account owner");
     expect(formatAffiliateActor({ kind: kinds.BusinessDeveloper, displayName: "Sam" }, t)).toBe(
       "Sam",
     );
     expect(formatAffiliateActor({ kind: kinds.Member, displayName: "Lee" }, t)).toBe("Lee");
     expect(formatAffiliateActor({ kind: kinds.DeletedMember }, t)).toBe("Deleted account");
-    expect(formatAffiliateActor({ kind: kinds.UnknownHuman }, t)).toBe("Staff");
+    expect(formatAffiliateActor({ kind: kinds.UnknownHuman }, t)).toBe("Team member");
     expect(formatAffiliateActor({ kind: kinds.Agent }, t)).toBe("Agent");
     expect(formatAffiliateActor({ kind: kinds.System }, t)).toBe("System");
   });

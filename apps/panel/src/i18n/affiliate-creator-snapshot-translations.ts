@@ -6,9 +6,9 @@ const en = {
   title: "Performance",
   asOf: "Data as of {{time}}",
   notSynced: "Not synced yet",
-  scopeShop: "This shop",
-  scopeRollup: "All shops ({{count}})",
-  scopeAllShops: "All shops",
+  scopeShop: "This store",
+  scopeRollup: "All stores ({{count}})",
+  scopeAllShops: "All stores",
   lastContentDate: "Last video date",
   lastOrderDate: "Last order date",
   lastSampleShippedDate: "Last sample shipped",
@@ -16,9 +16,9 @@ const en = {
   contentCount90d: "Videos (90 days)",
   orderCount90d: "Orders (90 days)",
   gmv90d: "GMV (90 days)",
-  gmvHint: "GMV after refunds over the last 90 days.",
+  gmvHint: "Net GMV (after refunds) over the past 90 days.",
   limits:
-    "Videos count Sample-linked content only. Ship dates exist only for shipments observed since 2026-07-22. The shipped count includes buy-back samples.",
+    "Video counts include sample-linked content only. Ship dates are available for shipments tracked since Jul 22, 2026. Total shipped includes buy-and-refund samples.",
 };
 const resource = (creatorSnapshot: Record<keyof typeof en, string>) => ({
   ecommerce: { affiliateWorkspace: { creatorSnapshot } },

@@ -1,29 +1,29 @@
 /** Excel rows replace state. Manual add-protection remains an additive operation. */
 const copy = {
   en: {
-    hint: "Each Excel row overwrites that creator's BD, protection, manual tags, UID note and note. Blank BD: clears the assignment. Blank protection: removes protection. All tags blank: clears every manual tag. Blank UID note (creator_uid_note), note (creator_note) or protection note: clears what was saved. Creators not in the file, and system tags, are unchanged.",
-    bd: "Enter the BD’s internal name to assign or reassign. Blank clears the BD assignment (Public creators).",
-    protection: "PROTECT enables protection; UNPROTECT or blank removes it.",
-    note: "Only with PROTECT. Blank clears the previous protection note.",
-    tags: "One manual tag per cell. These replace all existing manual tags; all blank clears them. Pick an existing tag from the dropdown: tags that do not exist are rejected. To use a new tag, create it in the system first, then download the template again. System tags are unchanged.",
+    hint: "Each Excel row overwrites that creator's Creator Manager, protection status, manual tags, UID note, and seller note. Leave Creator Manager blank to clear assignment, protection blank to remove protection, all tag cells blank to clear manual tags, and UID note (creator_uid_note), note (creator_note), or protection note blank to clear saved values. Creators omitted from the file and system tags remain unchanged.",
+    bd: "Enter the Creator Manager's internal name to assign or reassign. Leave blank to unassign (returns to Public creators).",
+    protection: "Enter PROTECT to enable protection; enter UNPROTECT or leave blank to remove it.",
+    note: "Applies only with PROTECT. Leave blank to clear any previous protection note.",
+    tags: "Enter one manual tag per cell. These replace all existing manual tags; leave all blank to clear them. Select an existing tag from the dropdown—unrecognized tags are rejected. To use a new tag, create it in the app first, then re-download the template. System tags aren't affected.",
     invalidTitle: "Invalid value",
     actionInvalid:
-      "Choose PROTECT or UNPROTECT from the list, or leave the cell blank to remove protection.",
+      "Select PROTECT or UNPROTECT from the list, or leave blank to remove protection.",
     tagInvalid:
-      "Choose an existing manual tag from the list. Tags that do not exist are rejected. Create new tags in the system first, then download the template again.",
+      "Select an existing manual tag from the list. Unrecognized tags are rejected. Create new tags in the app first, then re-download the template.",
     noTags:
-      "No manual tags exist yet, so this column must stay blank. Create tags in the system first, then download the template again.",
+      "No manual tags exist yet, so this column must stay blank. Create tags in the app first, then re-download the template.",
     unknownTags:
-      "Unknown manual tags: {{names}}. Create them in the system first, or choose an existing tag.",
-    clearBd: "Clear BD → Public creators", clearUid: "Clear UID note", clearNote: "Clear seller note",
+      "Unknown manual tags: {{names}}. Create them in the app first or select an existing tag.",
+    clearBd: "Clear Creator Manager → Public creators", clearUid: "Clear UID note", clearNote: "Clear seller note",
     unprotect: "Not protected",
-    replaceTags: "Target manual tags (empty = none)",
-    unassignedEvent: "Creator BD assignment cleared",
-    noBd: "No BD specified",
-    summary: "{{assigned}} with a BD · {{unassigned}} without a BD",
-    decision: "Create {{create}} · restore {{restore}} · no BD specified {{unassigned}}",
+    replaceTags: "Manual tags (blank = none)",
+    unassignedEvent: "Creator Manager unassigned",
+    noBd: "No Creator Manager specified",
+    summary: "{{assigned}} assigned · {{unassigned}} unassigned",
+    decision: "Create {{create}} · restore {{restore}} · unassigned {{unassigned}}",
     timeout:
-      "Batch {{batch}} / {{total}} timed out. Some rows may have been applied. Retrying the same file reapplies its target state.",
+      "Batch {{batch}} of {{total}} timed out. Some rows may have already been applied. Retrying the same file will safely reapply the target state.",
   },
   zh: {
     hint: "Excel 里每一行会覆盖该达人的 BD、保护状态、人工标签、备注 UID 和备注。BD 留空：清除分配。保护留空：取消保护。标签全空：清除所有人工标签。备注 UID（creator_uid_note）、备注（creator_note）、保护备注留空：清除已保存的内容。表格里没有的达人和系统标签不受影响。",

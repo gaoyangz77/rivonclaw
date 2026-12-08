@@ -3,11 +3,11 @@ export const AFFILIATE_CREATOR_CLAIM_COPY = {
     releaseCreator: "Return to public pool",
     confirmReleaseCreator: "Confirm return",
     releaseCreatorWarning:
-      "This creator may already have this BD's WhatsApp, email or other contact details. Added social accounts and existing conversations do not move with the release. This only removes the BD; protection stays, and existing AI actions and running tasks are not affected. Continue?",
+      "This creator may already have this Creator Manager's WhatsApp, email, or other contact details. Linked social accounts and existing conversations won't transfer. Returning only removes the assigned Creator Manager—protection status, pending AI actions, and active tasks stay unchanged. Continue?",
     creatorReleased: "Creator returned to the public pool.",
-    claimCreator: "Claim for myself",
-    claimCreatorHint: "Changes ownership only. Protection and existing work stay unchanged.",
-    creatorClaimed: "Creator claimed. You will own future work.",
+    claimCreator: "Claim creator",
+    claimCreatorHint: "Updates ownership only. Protection status and existing tasks stay unchanged.",
+    creatorClaimed: "Creator claimed. You now own future activity.",
   },
   zh: {
     releaseCreator: "退回公池",

@@ -1,26 +1,26 @@
 const en = {
   view: "View",
   globalView: "Global view",
-  globalInformation: "Global information",
+  globalInformation: "Global details",
   globalHint:
-    "Contacts, tags, owner and protection apply to all shops. Changes affect the whole relationship.",
-  profileHint: "Creator profile information is shared across shops.",
+    "Contacts, tags, owner, and protection apply across all stores. Changes affect the entire creator relationship.",
+  profileHint: "Creator profile details are shared across all stores.",
   sharedMessagesHint:
-    "Only messages assigned to this shop are shown. Switch to Global view for unassigned or cross-shop conversations.",
+    "Showing messages for this store only. Switch to Global view for unassigned or multi-store conversations.",
   noLoadedMessages:
-    "No messages for this shop in the loaded history. Load earlier messages to continue.",
-  selectedShop: "Selected shop",
-  noRecentActivity: "No recent business activity",
+    "No messages for this store in the loaded history. Load earlier messages to see more.",
+  selectedShop: "Selected store",
+  noRecentActivity: "No recent activity",
   shopCounts:
     "{{agenda}} tasks · {{samples}} samples · {{collaborations}} collaborations · {{proposals}} AI actions to review",
   changeView: "Switch view",
   discardDraftHint:
-    "Switching views will discard this unsent draft and its attachments, and reset the reply target and sending shop. Continue?",
+    "Switching views will discard your unsent draft and attachments, and reset the reply target and sending store. Continue?",
   discardAndSwitch: "Discard draft and switch",
-  crossShopProposal: "AI action across shops",
+  crossShopProposal: "Multi-store AI action",
   crossShopProposalHint:
-    "This AI action also involves other shops. Switch to Global view to see all of it before you decide.",
-  backToGlobal: "Go to Global view",
+    "This AI action also involves other stores. Switch to Global view to review the full context before deciding.",
+  backToGlobal: "Switch to Global view",
 };
 const resource = (creatorScope: Record<keyof typeof en, string>) => ({
   ecommerce: { affiliateWorkspace: { creatorScope } },
