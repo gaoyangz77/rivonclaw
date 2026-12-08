@@ -87,15 +87,15 @@ function open(rows: ShopSettingRow<string>[], bulk = bulkState(), extra: Partial
 describe("BulkShopDialog", () => {
   it("names the shops, warns in plain words and states the count on the button", () => {
     const { dialog } = open([row("a"), row("b"), row("c")]);
-    expect(within(dialog).getByText("Edit 3 shops together · Business prompt")).toBeTruthy();
+    expect(within(dialog).getByText("Bulk edit 3 stores · Business prompt")).toBeTruthy();
     expect(within(dialog).getByText("Shop a")).toBeTruthy();
     expect(within(dialog).getByText("Shop c")).toBeTruthy();
     expect(
       within(dialog).getByText(
-        "After saving, these 3 shops all use this setting and no longer follow the account setting. What each of them has now is replaced.",
+        "After you save, these 3 stores will all use this setting and stop following the account setting. Their current settings will be replaced.",
       ),
     ).toBeTruthy();
-    expect(within(dialog).getByRole("button", { name: "Save to 3 shops" })).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "Save to 3 stores" })).toBeTruthy();
   });
 
   it("starts from the shops' shared value, and from the account value when they differ", () => {
@@ -108,25 +108,25 @@ describe("BulkShopDialog", () => {
 
   it("cannot save when every shop already holds this value as its own", () => {
     const { dialog } = open([row("a", { value: "same" }), row("b", { value: "same" })]);
-    expect((within(dialog).getByRole("button", { name: "Save to 2 shops" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(dialog).getByRole("button", { name: "Save to 2 stores" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("can save the shared value when a shop only needs to leave the account setting", () => {
     const { dialog } = open([row("a", { value: "same", mode: Inherit }), row("b", { value: "same" })]);
-    expect((within(dialog).getByRole("button", { name: "Save to 2 shops" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((within(dialog).getByRole("button", { name: "Save to 2 stores" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("explains a draft that is not valid and does not save it", () => {
     const { dialog } = open([row("a"), row("b")]);
     fireEvent.change(within(dialog).getByLabelText("editor-shops"), { target: { value: "wow!" } });
     expect(within(dialog).getByText("No exclamation marks")).toBeTruthy();
-    expect((within(dialog).getByRole("button", { name: "Save to 2 shops" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((within(dialog).getByRole("button", { name: "Save to 2 stores" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("saves the edited value for the chosen shops and tells the section when all of them took it", async () => {
     const { dialog, bulk, onSaved } = open([row("a"), row("b")]);
     fireEvent.change(within(dialog).getByLabelText("editor-shops"), { target: { value: "new text" } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "Save to 2 shops" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save to 2 stores" }));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     expect(bulk.save).toHaveBeenCalledWith(["a", "b"], "new text");
   });
@@ -141,9 +141,9 @@ describe("BulkShopDialog", () => {
       },
     });
     const { dialog, onSaved } = open([row("a"), row("b")], bulk);
-    expect(within(dialog).getByText("Saved: 1 shops. Not saved: 1 shops")).toBeTruthy();
-    expect(within(dialog).getByRole("listitem").textContent).toBe("Shop b: Something went wrong. Please try again.");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Retry the failed ones" }));
+    expect(within(dialog).getByText("Saved: 1 stores · Not saved: 1 stores")).toBeTruthy();
+    expect(within(dialog).getByRole("listitem").textContent).toBe("Shop b: Something went wrong. Try again.");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Retry failed" }));
     await waitFor(() => expect(bulk.retryFailed).toHaveBeenCalledTimes(1));
     expect(bulk.save).not.toHaveBeenCalled();
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
@@ -151,8 +151,8 @@ describe("BulkShopDialog", () => {
 
   it("is disabled while it runs and shows how far it got", () => {
     const { dialog } = open([row("a"), row("b")], bulkState({ running: true, progress: { done: 1, total: 2 } }));
-    expect(within(dialog).getByText("Saving: 1 of 2 shops")).toBeTruthy();
-    expect((within(dialog).getByRole("button", { name: "Save to 2 shops" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(dialog).getByText("Saving: 1 of 2 stores")).toBeTruthy();
+    expect((within(dialog).getByRole("button", { name: "Save to 2 stores" }) as HTMLButtonElement).disabled).toBe(true);
     expect((within(dialog).getByLabelText("editor-shops") as HTMLTextAreaElement).disabled).toBe(true);
   });
 
@@ -169,7 +169,7 @@ describe("BulkShopDialog", () => {
       <BulkShopDialog descriptor={asking} rows={[row("a"), row("b")]} accountValue="account" bulk={bulk} validation={NO_VALIDATION} busy={false} onSaved={vi.fn()} onClose={vi.fn()} />,
     );
     fireEvent.change(screen.getByLabelText("editor-shops"), { target: { value: "x" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save to 2 shops" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save to 2 stores" }));
     expect(bulk.save).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "question-shops" }));
     await waitFor(() => expect(bulk.save).toHaveBeenCalledWith(["a", "b"], "x+confirmed"));
@@ -182,12 +182,12 @@ describe("AddExceptionDialog", () => {
   it("hands over the ticked shops in list order and stays unavailable until one is ticked", () => {
     const onPick = vi.fn();
     render(<AddExceptionDialog descriptor={descriptor} rows={followers} onPick={onPick} onClose={vi.fn()} />);
-    const confirm = screen.getByRole("button", { name: "Set 0 shops on their own" }) as HTMLButtonElement;
+    const confirm = screen.getByRole("button", { name: "Set 0 stores separately" }) as HTMLButtonElement;
     expect(confirm.disabled).toBe(true);
     fireEvent.click(screen.getByRole("checkbox", { name: "Select Shop c" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Select Shop a" }));
     expect(screen.getByText("Selected: 2")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Set 2 shops on their own" }));
+    fireEvent.click(screen.getByRole("button", { name: "Set 2 stores separately" }));
     expect(onPick).toHaveBeenCalledWith(["a", "c"]);
   });
 
@@ -197,7 +197,7 @@ describe("AddExceptionDialog", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Select Shop a" }));
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "shop b" } });
     fireEvent.click(screen.getByRole("checkbox", { name: "Select Shop b" }));
-    fireEvent.click(screen.getByRole("button", { name: "Set 2 shops on their own" }));
+    fireEvent.click(screen.getByRole("button", { name: "Set 2 stores separately" }));
     expect(onPick).toHaveBeenCalledWith(["a", "b"]);
   });
 });

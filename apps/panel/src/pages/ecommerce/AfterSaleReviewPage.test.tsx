@@ -159,7 +159,7 @@ describe("AfterSaleReviewPage", () => {
     expect(within(bodyRows[1]).getByText("Overdue").className).toContain(
       "after-sale-deadline-urgent",
     );
-    expect(within(bodyRows[2]).getByText("No platform deadline")).toBeTruthy();
+    expect(within(bodyRows[2]).getByText("No TikTok deadline")).toBeTruthy();
     expect(within(bodyRows[2]).getByText("Waiting 2d 0h")).toBeTruthy();
     expect(within(bodyRows[3]).getByText("2d 0h").className).not.toContain("urgent");
     expect(screen.getByText("4 requests")).toBeTruthy();
@@ -316,7 +316,7 @@ describe("AfterSaleReviewPage", () => {
 
     await waitFor(() => expect(mutate).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.queryByText("Ceramic mug")).toBeNull());
-    expect(screen.getByText("Approved the Refund request r1.")).toBeTruthy();
+    expect(screen.getByText("Approved Refund request r1.")).toBeTruthy();
     expect(afterSale.requests.length).toBe(3);
   });
 
@@ -349,7 +349,7 @@ describe("AfterSaleReviewPage", () => {
     expect(within(dialog).getByText(/^Rejected/)).toBeTruthy();
     expect(
       within(dialog).getByText(
-        "Your decision (Rejected) was accepted by TikTok. This request updates when TikTok sends its new status.",
+        "TikTok accepted your decision (Rejected). This request will update when TikTok sends the new status.",
       ),
     ).toBeTruthy();
     expect(within(dialog).queryByRole("button", { name: /Approve/ })).toBeNull();
@@ -362,7 +362,7 @@ describe("AfterSaleReviewPage", () => {
     fireEvent.click(await screen.findByText("Swap item"));
     let dialog = await screen.findByRole("dialog");
     expect(
-      within(dialog).getByText("This request cannot be decided here. Use TikTok Seller Center."),
+      within(dialog).getByText("You can't respond to this request here. Use TikTok Shop Seller Center."),
     ).toBeTruthy();
     expect(within(dialog).queryByRole("button", { name: /Approve/ })).toBeNull();
     fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
@@ -370,7 +370,7 @@ describe("AfterSaleReviewPage", () => {
 
     fireEvent.click(screen.getByText("Cancelled item"));
     dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("TikTok provides no history for cancellations.")).toBeTruthy();
+    expect(within(dialog).getByText("TikTok doesn't provide history for cancellations.")).toBeTruthy();
     expect(within(dialog).getByRole("button", { name: "Approve cancellation" })).toBeTruthy();
   });
 
@@ -550,9 +550,9 @@ describe("AfterSaleReviewPage", () => {
     ]);
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(await blob!.arrayBuffer());
-    const sheet = workbook.getWorksheet("After-sale requests")!;
+    const sheet = workbook.getWorksheet("Return and refund requests")!;
     expect(sheet.getRow(1).getCell(1).value).toBe("Request type");
-    expect(sheet.getRow(1).getCell(4).value).toBe("Shop");
+    expect(sheet.getRow(1).getCell(4).value).toBe("Store");
     expect(sheet.rowCount).toBe(5);
     expect(sheet.getRow(2).getCell(1).value).toBe("Refund");
     expect(sheet.getRow(5).getCell(1).value).toBe("Cancellation");
@@ -564,6 +564,6 @@ describe("AfterSaleReviewPage", () => {
     query.mockRejectedValue(new Error("warehouse unavailable"));
     render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
     expect(await screen.findByText("warehouse unavailable")).toBeTruthy();
-    expect(screen.getByText("Could not load after-sale requests.")).toBeTruthy();
+    expect(screen.getByText("Couldn't load return and refund requests.")).toBeTruthy();
   });
 });

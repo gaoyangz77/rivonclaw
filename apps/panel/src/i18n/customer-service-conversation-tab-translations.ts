@@ -4,10 +4,10 @@ export const CUSTOMER_SERVICE_CONVERSATION_TAB_TRANSLATIONS = {
     ecommerce: {
       customerServiceWorkspace: {
         conversationTabAll: "All",
-        conversationTabEscalated: "Escalations to handle",
+        conversationTabEscalated: "Escalated",
         conversationTabPending: "Awaiting reply",
         conversationTabResolved: "Handled",
-        conversationCountsLoadFailed: "Could not load the tab counts. They will retry on the next refresh.",
+        conversationCountsLoadFailed: "Couldn't load tab counts. We'll try again on the next refresh.",
       },
     },
   },
