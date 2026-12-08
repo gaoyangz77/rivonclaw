@@ -6,15 +6,15 @@ export const campaignLowYieldCopy = {
   en: {
     title: "Search conditions may be too strict",
     summary:
-      "The last {{count}} search rounds found no new qualified Creator; together they scanned {{scanned}} Creators.",
-    slowed: "Searching has been slowed down to save quota.",
+      "The last {{count}} search rounds found no new qualified creators across {{scanned}} scanned creators.",
+    slowed: "Search speed has been reduced to save quota.",
     suggestion:
-      "Consider loosening hard conditions such as the follower range or \"Fast-growing creators only\". The AI never changes your conditions on its own.",
+      "Try loosening strict filters like follower range or “Fast-growing creators only.” The AI won't change your filters on its own.",
     edit: "Edit conditions",
     keep: "Keep as is",
-    keptToast: "Kept as is. This notice returns only after another 10 search rounds find nobody.",
-    listBadge: "Conditions too strict",
-    listBadgeTitle: "10 search rounds in a row found no new qualified Creator. Open the Campaign to review.",
+    keptToast: "Kept as is. This notice will reappear only if another 10 search rounds find no matches.",
+    listBadge: "Filters too strict",
+    listBadgeTitle: "10 search rounds in a row found no new qualified creators. Open the campaign to review.",
   },
   zh: {
     title: "搜索条件可能过严",

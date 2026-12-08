@@ -2,13 +2,13 @@ export const AFFILIATE_SAMPLE_SHIPMENT_COPY = {
   en: {
     shipmentStatus: "Shipping status",
     shipmentCheckedAt: "Last checked",
-    shipmentLatestEvent: "Latest tracking event",
+    shipmentLatestEvent: "Latest tracking update",
     shipmentShowEvents: "Show tracking history",
     shipmentHideEvents: "Hide tracking history",
-    shipmentNoEvents: "No timestamped tracking events yet",
+    shipmentNoEvents: "No tracking updates yet",
     shipmentUnknown: "Not synced yet",
-    shipmentWarningStale: "Tracking unchanged for 5+ days",
-    shipmentWarningMissing: "Shipped 5+ days ago; no tracking updates",
+    shipmentWarningStale: "No tracking updates for 5+ days",
+    shipmentWarningMissing: "Shipped 5+ days ago with no tracking updates",
     shipmentStatusLabels: {
       AWAITING_SHIPMENT: "Awaiting shipment",
       AWAITING_COLLECTION: "Awaiting collection",
@@ -16,7 +16,7 @@ export const AFFILIATE_SAMPLE_SHIPMENT_COPY = {
       IN_TRANSIT: "In transit",
       DELIVERED: "Delivered",
       COMPLETED: "Completed",
-      CANCELLED: "Cancelled",
+      CANCELLED: "Canceled",
     },
   },
   zh: {

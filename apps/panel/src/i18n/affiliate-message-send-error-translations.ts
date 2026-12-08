@@ -17,21 +17,21 @@ function translation(copy: {
 
 export const AFFILIATE_MESSAGE_SEND_ERROR_TRANSLATIONS = {
   en: translation({
-    historyRefreshing: "Message submitted; refreshing conversation",
-    historyFailed: "Message submitted; conversation refresh failed",
-    doNotResend: "Do not resend. Refresh the conversation to check the latest messages.",
-    attachmentTooLarge: "The image or attachment exceeds the upload size limit. Compress it or choose a smaller file.",
-    title: "Message could not be sent",
-    tiktokRestrictionTitle: "TikTok restricted this message (16030101)",
+    historyRefreshing: "Message sent; refreshing conversation…",
+    historyFailed: "Message sent, but the conversation couldn't be refreshed",
+    doNotResend: "Don't resend. Refresh the conversation to check the latest messages.",
+    attachmentTooLarge: "This file exceeds the upload size limit. Compress it or choose a smaller file.",
+    title: "Couldn't send message",
+    tiktokRestrictionTitle: "TikTok Shop restricted this message (16030101)",
     tiktokRestrictionReason:
-      "TikTok rejected the message because the seller account is in an abnormal state or the shop has not met the GMV requirement for contacting this creator. This is a TikTok shop eligibility restriction, unrelated to BD sub-account permissions.",
+      "TikTok Shop blocked this message because the seller account has a restriction or the store hasn't met the GMV threshold to contact this creator. This is a TikTok Shop store eligibility limit, not a Creator Manager or team member permission issue.",
     tiktokRestrictionAction:
-      "Check account health and Affiliate messaging eligibility in TikTok Seller Center. TikTok did not specify which condition failed or the required GMV threshold. If messaging works in Seller Center, contact TikTok support with the request ID below.",
-    unconnectedCreatorTitle: "TikTok limit: this creator has not replied to this shop (16032001)",
+      "Check your account health and affiliate messaging eligibility in TikTok Shop Seller Center. TikTok Shop doesn't report which requirement failed or the exact GMV threshold. If you can send the message in Seller Center, contact TikTok Shop support with the request ID below.",
+    unconnectedCreatorTitle: "TikTok Shop limit: creator hasn't replied to this store (16032001)",
     unconnectedCreatorReason:
-      "TikTok limits how many messages a shop can send through the API to a creator who has never replied to that shop. TikTok states up to 5 messages, but its exact counting is not published. This is usually not a problem with the message wording.",
+      "TikTok Shop limits how many messages a store can send through the API to a creator who has never replied to that store. TikTok Shop states a limit of 5 messages, though its exact counting isn't published. This is usually unrelated to your message text.",
     unconnectedCreatorAction:
-      "Send this message from TikTok Seller Center, or from another shop that has not contacted this creator yet. Once the creator replies to this shop, you can message them here again.",
+      "Send this message from TikTok Shop Seller Center, or from another store that hasn't contacted this creator yet. Once the creator replies to this store, you can message them here again.",
     details: "Original error and request ID",
   }),
   zh: translation({

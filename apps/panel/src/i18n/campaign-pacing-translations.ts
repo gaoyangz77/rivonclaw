@@ -1,14 +1,14 @@
 export const campaignPacingCopy = {
   en: {
     label: "Outreach pace",
-    uniform: "Uniform outreach",
+    uniform: "Steady outreach",
     fast: "Fast outreach",
-    uniformHint: "08:00–22:00 shop local time. Daily target and shop capacity apply.",
+    uniformHint: "08:00–22:00 store local time. Daily target and store capacity apply.",
     fastHint:
-      "Start immediately, 24 hours a day. Use available API capacity up to the daily target; platform limits may slow delivery.",
-    allDay: "24 hours · immediate start",
+      "Starts immediately and runs 24/7. Uses available API capacity up to your daily target; TikTok Shop limits may slow sending.",
+    allDay: "24 hours · Immediate start",
     apiPaced: "As fast as API capacity allows",
-    dailyTargetReached: "Today's outreach target is complete. Resumes on the next shop-local day.",
+    dailyTargetReached: "Today's outreach target is reached. Resumes on the next store-local day.",
   },
   zh: {
     label: "触达节奏",

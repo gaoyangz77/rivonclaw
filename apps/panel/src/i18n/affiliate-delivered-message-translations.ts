@@ -11,10 +11,10 @@ export const AFFILIATE_DELIVERED_MESSAGE_TRANSLATIONS = {
     ecommerce: {
       affiliateWorkspace: {
         proposalExecutionDescriptions: {
-          SEND_MESSAGE_EXECUTED: "The system sent this message to the creator.",
-          SEND_MESSAGE_NOT_SENT: "This proposal ended without a message reaching the creator.",
+          SEND_MESSAGE_EXECUTED: "This message was sent to the creator.",
+          SEND_MESSAGE_NOT_SENT: "This action closed without sending a message to the creator.",
           SEND_MESSAGE_CONTENT_CLEARED:
-            "This proposal predates message retention, so its wording was not kept and cannot be shown.",
+            "This message was created before message history retention was enabled, so its text isn't available.",
         },
       },
     },

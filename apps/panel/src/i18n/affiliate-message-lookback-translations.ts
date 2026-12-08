@@ -3,16 +3,16 @@ export const AFFILIATE_MESSAGE_LOOKBACK_TRANSLATIONS = {
     ecommerce: {
       affiliateTeam: {
         messageLookback: {
-          title: "Unreplied-message window",
+          title: "Unreplied message window",
           description:
-            "Choose how recent unreplied Creator messages must be for AI to handle them. Applies to platform chat, WhatsApp, and Email across this seller account.",
+            "Choose how recent an unreplied creator message must be for the AI to handle it. Applies to TikTok Shop chat, WhatsApp, and email across your account.",
           days: "Handle unreplied messages from the last (days)",
-          hint: "Enter 1–90 days. Default: 90. The window uses when the latest unreplied message was received, not when it was synced.",
+          hint: "Enter 1–90 days (default: 90). Based on when the latest unreplied message was received, not when it synced.",
           existingProposals:
-            "Older messages stay in the history and can be handled by a person. AI actions already waiting for review are kept. A wider range can bring unhandled messages back to the AI.",
+            "Older messages stay in your history for manual follow-up, and pending AI actions remain in your review queue. Widening this window may bring older unhandled messages back to the AI.",
           invalid: "Enter a whole number from 1 to 90.",
-          saved: "Message handling window saved.",
-          saveFailed: "Could not save the message handling window. Please retry.",
+          saved: "Message window saved.",
+          saveFailed: "Couldn't save the message window. Try again.",
         },
       },
     },

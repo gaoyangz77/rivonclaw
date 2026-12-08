@@ -2,35 +2,35 @@
 export const campaignScreeningCopy = {
   en: {
     aiFiltered: "Filtered out by AI",
-    otherFiltered: "Other conditions filtered out",
+    otherFiltered: "Filtered out by other rules",
     unattributed: "Unattributed decisions",
     breakdownHint:
-      "The breakdown counts each creator once, by their latest result today (shop time), not every check made. The AI figure includes only creators the AI clearly rejected; duplicates, protected creators, pending ones, system errors and failed sends are not included.",
+      "Counts each creator once based on their latest result today (store local time), not every check run. The AI count includes only creators explicitly rejected by AI—duplicates, protected creators, pending reviews, system errors, and failed sends aren't included.",
     unavailable:
-      "AI rejection breakdown unavailable. No count has been inferred from the current mode.",
-    evaluated: "Entered evaluation",
+      "AI rejection breakdown is unavailable. No counts were estimated from the current mode.",
+    evaluated: "Entered screening",
     passed: "Passed screening",
-    filtered: "Filtered by screening",
+    filtered: "Filtered out",
     beforeScreening: "Excluded before screening",
     passRate: "Pass rate",
     aiMode: "Current mode · Smart screening",
     rulesMode: "Current mode · Marketplace rules",
-    modeUnknown: "Qualification screening",
+    modeUnknown: "Creator screening",
     aiHint:
-      "Smart mode screens creators with an AI pre-check before outreach is scheduled. It does not guarantee sales.",
+      "Smart mode pre-screens creators with AI before scheduling outreach. It doesn't guarantee sales.",
     aiModeTooltip:
-      "AI mode learns from your staff's past review decisions and prioritises creators your team is more likely to approve for samples. It reduces how many creators can be contacted but raises their average quality, so it suits cases where daily outreach is limited.",
+      "AI mode learns from your team's past review decisions and prioritizes creators you're more likely to approve for samples. It contacts fewer creators overall while raising average quality—ideal when daily outreach capacity is limited.",
     marketplaceModeZero:
-      "This campaign filters by the creator marketplace rules and does not use AI screening, so this is 0.",
+      "This campaign uses Creator Marketplace rules without AI screening, so this count is 0.",
     rulesHint:
-      "Creators are screened before scheduling outreach; qualification and delivery outcomes are shown separately.",
+      "Creators are screened before outreach is scheduled. Screening and delivery results are tracked separately.",
     evaluatedHint:
-      "Creators entering qualification, including those still awaiting a decision or technical retry.",
+      "Creators entering screening, including those still awaiting a decision or retry.",
     rateHint:
-      "Passed ÷ (passed + filtered). Pending decisions and technical errors are not counted as rejections.",
-    filteredHint: "Did not meet the qualification criteria. These are not failed invitations.",
+      "Passed ÷ (passed + filtered out). Pending decisions and technical errors aren't counted as rejections.",
+    filteredHint: "Didn't meet screening criteria. These aren't failed invitations.",
     scopeHint:
-      "Step counts and pass rate are today's totals across all screening modes. The AI figure counts what actually happened and is not worked out from the current mode.",
+      "Step counts and pass rate reflect today's totals across all screening modes. The AI count tracks actual AI rejections rather than estimates from the current mode.",
   },
   zh: {
     aiFiltered: "AI 筛除",
