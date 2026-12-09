@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.9.68",
+    "date": "2026-12-09",
+    "en": [
+      "This is the last desktop version: TK Copilot now runs on the web at app.tkcopilot.com",
+      "One click moves your WeChat and Feishu channels and all scheduled tasks to your web account; the web version takes over replies right away",
+      "After the move, this app no longer runs customer service, Affiliate, channels or scheduled tasks"
+    ],
+    "zh": [
+      "这是最后一个桌面版：TK Copilot 改为在网页版 app.tkcopilot.com 使用",
+      "点一下即可把微信、飞书渠道和全部定时任务迁移到你在网页版的账号，网页版会立刻接管回复",
+      "迁移后，这个桌面版不再运行客服、达人、渠道和定时任务"
+    ]
+  },
+  {
     "version": "1.9.67",
     "date": "2026-12-03",
     "en": [
