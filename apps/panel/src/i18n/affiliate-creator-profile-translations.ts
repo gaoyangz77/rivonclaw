@@ -46,24 +46,24 @@ const tool = (label: string) => ({
 
 export const AFFILIATE_CREATOR_PROFILE_TRANSLATIONS = {
   en: {
-    tools: tool("Get Creator Profile"),
+    tools: tool("Get creator profile"),
     ecommerce: {
       affiliateWorkspace: workspace(
-        "No platform collaboration in this shop",
+        "No platform collaboration in this store",
         "Creator profile",
-        "Creator profile is not available yet.",
+        "Creator profile isn't available yet.",
         "Cached data",
         "Refresh profile",
         "Market",
         "Data source",
-        "Performance source shop",
+        "Performance source store",
         "Precise data",
         "Refresh failed",
         "Creator IM ID",
         "Profile URI",
-        "Fresh",
-        "Refreshed now",
-        "Using stale data after refresh failed",
+        "Up to date",
+        "Just refreshed",
+        "Refresh failed; showing cached data",
       ),
     },
   },

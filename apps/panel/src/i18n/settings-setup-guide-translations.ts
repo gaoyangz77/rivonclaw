@@ -8,8 +8,8 @@ function copy(title: string, toggle: string, hint: string) {
 export const SETTINGS_SETUP_GUIDE_TRANSLATIONS = {
   en: copy(
     "Setup guide",
-    "Show the setup guide",
-    "Turn off to hide the setup guide button and panel. Turn it on to bring them back.",
+    "Show setup guide",
+    "Turn off to hide the setup guide button and panel. You can turn it back on anytime.",
   ),
   zh: copy(
     "新手引导",

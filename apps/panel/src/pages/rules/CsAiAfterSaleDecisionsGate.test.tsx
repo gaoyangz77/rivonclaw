@@ -117,7 +117,7 @@ describe("the switch cannot be saved on where the rules are blank", () => {
 
   it("says it in the seller's words", () => {
     expect(needsRules()).toBe(
-      "Write the refund and return rules first, then turn this on. With no rules, the AI never approves or rejects a request itself.",
+      "Add your refund and return rules before turning this on. Without rules, the AI never approves or rejects a request on its own.",
     );
   });
 
@@ -267,7 +267,7 @@ describe("the switch cannot be saved on where the rules are blank", () => {
           onClose={vi.fn()}
         />,
       );
-      return { state, save: () => screen.getByRole("button", { name: `Save to ${ids.length} shops` }) as HTMLButtonElement };
+      return { state, save: () => screen.getByRole("button", { name: `Save to ${ids.length} stores` }) as HTMLButtonElement };
     }
     const toggle = () => screen.getByRole("checkbox", { name: "AI handles refunds and returns" });
 

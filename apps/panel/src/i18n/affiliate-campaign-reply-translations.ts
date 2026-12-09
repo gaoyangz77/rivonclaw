@@ -40,7 +40,7 @@ export const AFFILIATE_CAMPAIGN_REPLY_TRANSLATIONS = {
     "Reply channel",
     "Select sender account",
     "Search accounts",
-    "No account can contact this Creator through this channel.",
+    "No connected account can message this creator on this channel.",
     "Details",
     "Invitation preview",
     "Product ID",
@@ -48,7 +48,7 @@ export const AFFILIATE_CAMPAIGN_REPLY_TRANSLATIONS = {
     "Shop Ads commission",
     "Contact email",
     "Samples",
-    "Creates a separate invitation outside the Campaign and uses the shop’s invitation quota.",
+    "Creates a standalone invitation outside the campaign and uses your store's invitation quota.",
   ]),
   de: translation([
     "Antwortkanal",

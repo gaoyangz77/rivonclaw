@@ -9,7 +9,7 @@ export const AFFILIATE_SAMPLE_SOURCE_TRANSLATIONS = {
       affiliateWorkspace: {
         sampleSource: {
           label: "Source",
-          campaign: "Campaign \"{{name}}\" invitation",
+          campaign: "Campaign \"{{name}}\"",
           target: "Target invitation \"{{name}}\"",
           campaignBadge: "Campaign",
           targetBadge: "Invited",

@@ -18,9 +18,9 @@ function translation(
 export const AI_SIGNAL_TRANSLATIONS = {
   en: translation(
     {
-      checking: "AI is checking for new work",
-      checkingDetail: "The rows below stay usable while the queue updates.",
-      upToDate: "Work queue is up to date",
+      checking: "AI is checking for new actions",
+      checkingDetail: "You can keep working below while the queue refreshes.",
+      upToDate: "Queue is up to date",
     },
     { translating: "AI is translating this conversation" },
   ),

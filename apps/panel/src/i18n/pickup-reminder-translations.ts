@@ -18,15 +18,15 @@ export const PICKUP_REMINDER_TRANSLATIONS = {
       },
       "pickupReminder": {
         "title": "Pickup reminders",
-        "enabled": "Remind buyers to collect their orders",
-        "hint": "At 10:00 and 17:00 in the shop’s timezone, remind buyers whose single-package orders are still awaiting collection. Reminders stop when collection or delivery is confirmed. Sent automatically by the system, even when this app is closed.",
-        "saveFailed": "Could not save pickup reminder settings."
+        "enabled": "Remind buyers to pick up their orders",
+        "hint": "At 10:00 AM and 5:00 PM in the store's time zone, remind buyers whose single-package orders are still waiting for pickup. Reminders stop once pickup or delivery is confirmed. Sent automatically even when this app is closed.",
+        "saveFailed": "Couldn't save pickup reminder settings."
       },
       "deliveryFailureReminder": {
-        "title": "Delivery-failure reminders",
+        "title": "Delivery failure reminders",
         "enabled": "Remind buyers after a failed delivery attempt",
-        "hint": "After a failed delivery attempt, send the buyer one message at the next 10:00 or 17:00 in the shop’s timezone, asking them to follow the tracking updates, contact the courier if needed and check where the parcel is being held. One message per delivery attempt. Nothing is sent once the parcel is out for redelivery, at a pickup point, delivered or being returned. Sent automatically by the system, even when this app is closed.",
-        "saveFailed": "Could not save delivery-failure reminder settings."
+        "hint": "After a failed delivery attempt, send the buyer one message at the next 10:00 AM or 5:00 PM in the store's time zone asking them to check tracking updates, contact the carrier if needed, and verify where the package is held. One message per delivery attempt. Nothing is sent once the package is out for redelivery, at a pickup point, delivered, or returning to sender. Sent automatically even when this app is closed.",
+        "saveFailed": "Couldn't save delivery failure reminder settings."
       }
     }
   },

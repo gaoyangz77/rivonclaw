@@ -9,7 +9,7 @@ function labels(toHandle: string, shopsNeedAttention: string) {
 }
 
 export const SIDEBAR_COUNT_TRANSLATIONS = {
-  en: labels("To handle: {{number}}", "Shops needing attention: {{number}}"),
+  en: labels("To handle: {{number}}", "Stores needing attention: {{number}}"),
   zh: labels("待处理：{{number}}", "需要关注的店铺：{{number}}"),
   de: labels("Zu bearbeiten: {{number}}", "Shops mit Handlungsbedarf: {{number}}"),
   es: labels("Por gestionar: {{number}}", "Tiendas que requieren atención: {{number}}"),

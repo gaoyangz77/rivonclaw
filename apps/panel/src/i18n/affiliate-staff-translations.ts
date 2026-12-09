@@ -6,58 +6,58 @@
  */
 
 const en = {
-  loadingAccess: "Checking your Affiliate access...",
-  loadFailed: "Could not check your Affiliate access",
+  loadingAccess: "Checking your affiliate access…",
+  loadFailed: "Couldn't check your affiliate access",
   retry: "Retry",
-  notSetUpTitle: "Your Affiliate access is not set up yet",
+  notSetUpTitle: "Your affiliate access isn't set up yet",
   notSetUpDescription:
-    "Your account can open the creator section, but no team lead or region admin profile is linked to it yet. Ask your admin to set it up in Team management.",
-  unavailableTitle: "This page is not available for your role",
+    "Your account can open the Creators section, but no team lead or region admin profile is linked to it yet. Ask your admin to set it up in Team management.",
+  unavailableTitle: "This page isn't available for your role",
   unavailableDescription:
-    "This page needs the View business status permission. Ask your admin to enable it in Team management. You can still work from the creator list.",
-  allMyTeam: "All of my team",
+    "This page requires the View creator activity permission. Ask your admin to enable it in Team management. You can still work from the creator list.",
+  allMyTeam: "My entire team",
   creatorViewOnly:
-    "You can view this Creator but not change it. Messages, reviews and edits need the Operate permission for this Creator, or belong to the owning BD or a supervisor.",
+    "You have view-only access to this creator. Messaging, reviews, and edits require the Manage creator activity permission, or ownership as the assigned Creator Manager or a supervisor.",
   escalationReadOnly:
-    "Answering the AI needs the Operate permission, or you must be the owning BD or a supervisor. You can read the question here.",
-  assignBd: "Assign BD",
-  changeBd: "Change BD",
-  allocateTitle: "Assign a business developer",
+    "Replying to the AI requires the Manage creator activity permission, or ownership as the assigned Creator Manager or a supervisor. You can still view the question here.",
+  assignBd: "Assign Creator Manager",
+  changeBd: "Change Creator Manager",
+  allocateTitle: "Assign a Creator Manager",
   allocateDescription:
-    "Choose the BD who will own this Creator. Only BDs you may assign, whose shop access covers at least one of the Creator's shops, are listed.",
-  allocateLabel: "Business developer",
-  allocatePlaceholder: "Choose a BD",
+    "Choose the Creator Manager who will own this creator. Only assignable Creator Managers whose store access covers at least one of this creator's stores are listed.",
+  allocateLabel: "Creator Manager",
+  allocatePlaceholder: "Select a Creator Manager",
   allocateConfirm: "Assign",
   allocateEmpty:
-    "No BD you may assign covers any of this Creator's shops yet. Ask an admin to extend a BD's shop access.",
-  allocateLoadFailed: "Could not load the BDs for this Creator",
+    "No assignable Creator Managers have access to any of this creator's stores yet. Ask an admin to expand a Creator Manager's store access.",
+  allocateLoadFailed: "Couldn't load Creator Managers for this creator",
   allocated: "Creator assigned to {{name}}.",
   creatorOutsideRegionScope:
-    "None of this Creator's shops is in your region scope, so only an admin can change who owns it.",
+    "None of this creator's stores are within your region scope, so only an admin can change ownership.",
   noticeCreatorsOnly:
-    "Your profile can open the creator list only. Ask your admin in Team management for View business status, Operate business status or Allocate creators.",
+    "Your profile currently has access to the creator list only. Ask your admin in Team management to enable View creator activity, Manage creator activity, or Assign creators.",
   noticeView:
-    "You can view the work of the teams and shops you cover. Changes are not enabled for your profile.",
+    "You can view activity for the teams and stores in your scope. Editing isn't enabled for your profile.",
   noticeViewOperate:
-    "You can view and operate the work of the teams and shops you cover: review samples, message creators and decide on AI actions.",
+    "You can view and manage activity for the teams and stores in your scope, including reviewing samples, messaging creators, and approving AI actions.",
   noticeAllocate:
-    "You can assign, reassign or release the Creators you cover. Viewing and operating their work is not enabled for your profile.",
+    "You can assign, reassign, or release creators in your scope. Viewing and managing their activity isn't enabled for your profile.",
   noticeViewAllocate:
-    "You can view the work of the teams and shops you cover, and assign, reassign or release their Creators. Other changes are not enabled for your profile.",
+    "You can view activity for the teams and stores in your scope, and assign, reassign, or release their creators. Other edits aren't enabled for your profile.",
   noticeViewOperateAllocate:
-    "You can view and operate the work of the teams and shops you cover, and assign, reassign or release their Creators.",
+    "You can view and manage activity for the teams and stores in your scope, and assign, reassign, or release their creators.",
   allocateUncoveredWarning:
-    "This Creator also works with {{shops}}. The new BD will not see the samples and messages of those shops.",
+    "This creator also collaborates with {{shops}}. The new Creator Manager won't see sample requests or messages for those stores.",
   ownerChanged:
-    "Someone else has changed this Creator's BD. The latest owner is shown now; check it and try again.",
+    "Someone else updated this creator's Creator Manager. The latest owner is shown now—please review and try again.",
   targetOutsideRegionOverlap:
-    "The BD must cover at least one of this Creator's shops that is in your region scope.",
+    "The Creator Manager must have access to at least one of this creator's stores within your region scope.",
   creatorOutsideTeamLeadScope:
-    "This Creator is outside your team: it is owned by a BD outside your team, or it is public without a shop of your team.",
+    "This creator is outside your team: they're either assigned to a Creator Manager outside your team or in the public pool with no stores in your team.",
   targetOutsideTeamLeadScope:
-    "The BD must belong to your team and cover at least one of this Creator's shops.",
+    "The Creator Manager must be on your team and have access to at least one of this creator's stores.",
   operatorOutsideScope:
-    "This work is outside the Creators and shops your Operate permission reaches.",
+    "This action is outside the creators and stores covered by your Manage creator activity permission.",
 };
 
 type Copy = typeof en;

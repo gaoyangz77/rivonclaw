@@ -8,8 +8,8 @@ export const AFFILIATE_STRUCTURE_TRANSLATIONS = {
     nav: { affiliateRules: "Creator rules" },
     ecommerce: {
       affiliateTeam: {
-        bdTab: "BD",
-        teamTabsLabel: "Team sections: business developers and team structure",
+        bdTab: "Creator Managers",
+        teamTabsLabel: "Team sections: Creator Managers and team structure",
         manageTags: "Manage tags",
       },
       affiliateWorkspace: {
@@ -23,7 +23,7 @@ export const AFFILIATE_STRUCTURE_TRANSLATIONS = {
       affiliateRules: {
         title: "Creator rules",
         subtitle:
-          "What the Affiliate AI may do with Creators, and what needs a person's approval first.",
+          "Control what the affiliate AI can handle automatically and which actions require human approval.",
         protectionListLink: "View protected list",
       },
     },

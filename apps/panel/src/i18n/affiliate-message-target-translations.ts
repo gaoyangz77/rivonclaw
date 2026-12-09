@@ -3,7 +3,7 @@ function translation(missing: string, load: string, failed: string) {
 }
 
 export const AFFILIATE_MESSAGE_TARGET_TRANSLATIONS = {
-  en: translation("Invitation details are not fully synced locally.", "Load invitation details", "Could not load invitation details."),
+  en: translation("Invitation details haven't finished syncing yet.", "Load invitation details", "Couldn't load invitation details."),
   zh: translation("邀约详情尚未完整同步到本地。", "从平台加载邀约详情", "邀约详情加载失败。"),
   de: translation("Die Einladungsdetails sind lokal noch nicht vollständig synchronisiert.", "Einladungsdetails laden", "Einladungsdetails konnten nicht geladen werden."),
   es: translation("Los detalles de la invitación aún no están sincronizados por completo.", "Cargar detalles de la invitación", "No se pudieron cargar los detalles de la invitación."),

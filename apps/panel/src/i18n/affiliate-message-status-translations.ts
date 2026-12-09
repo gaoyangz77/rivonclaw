@@ -2,14 +2,14 @@ export const AFFILIATE_MESSAGE_STATUS_COPY = {
   en: {
     messageStatusPending: "Pending",
     messageStatusResolved: "Handled",
-    messageStatusUnactionable: "Unactionable",
+    messageStatusUnactionable: "Not actionable",
     colMessageTime: "Message time",
-    messageTimeSortLabel: "Message time order",
+    messageTimeSortLabel: "Sort by message time",
     messageSortOldestFirst: "Oldest message first",
     messageShopScopeHint:
-      "Shop and site filters apply only to TikTok Shop messages. Selecting a scope switches to TikTok Shop; WhatsApp and Email have no shop ownership.",
+      "Store and region filters apply only to TikTok Shop messages. Selecting a store scope switches to TikTok Shop, since WhatsApp and email aren't tied to a specific store.",
     messageStatusCountsHint:
-      "Channel counts follow status, BD and protection filters. Shop scope affects TikTok Shop counts only; WhatsApp/Email counts are account-wide. Channel and time filters do not affect these counts.",
+      "Channel counts reflect your status, Creator Manager, and protection filters. Store filters affect TikTok Shop counts only; WhatsApp and email counts are account-wide. Channel and time filters don't affect these counts.",
     noMessagesForStatus: "No conversations match this status.",
     allMatchingMessagesLoaded: "All {{count}} matching conversations loaded",
     allMatchingMessagesLoadedChannel: "All {{count}} matching {{channel}} conversations loaded",

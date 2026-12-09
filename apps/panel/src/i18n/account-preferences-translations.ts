@@ -6,19 +6,19 @@
 
 const copy = {
   en: {
-    title: "AI language and time zone",
+    title: "AI language & time zone",
     description:
-      "Account-wide settings the AI uses when it works for your business. They do not change the language this app is displayed in.",
+      "Account-wide settings the AI uses when working for your business. These don't change the app's display language.",
     localeLabel: "AI language",
-    localeHint: "The language of AI-written notices, summaries and replies to your staff.",
+    localeHint: "The language AI uses for notices, summaries, and replies to your team.",
     timeZoneLabel: "Time zone",
-    timeZoneHint: "The time zone the AI uses for dates and times in conversations.",
+    timeZoneHint: "The time zone AI uses for dates and times in conversations.",
     timeZoneSearch: "Search time zones",
-    notSetNotice: "Not set yet. The AI currently uses {{locale}} and {{timeZone}}.",
+    notSetNotice: "Not set yet. AI currently uses {{locale}} and {{timeZone}}.",
     ownerOnly: "Only the account owner can change these settings.",
     save: "Save",
     saved: "Saved.",
-    saveFailed: "Could not save: {{message}}",
+    saveFailed: "Couldn't save: {{message}}",
   },
   zh: {
     title: "AI 语言与时区",

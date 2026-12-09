@@ -10,11 +10,11 @@ export const AFFILIATE_SAMPLE_REVIEW_RESULT_TRANSLATIONS = {
   en: {
     ecommerce: {
       affiliateWorkspace: {
-        sampleApprovalRefused: "TikTok refused this approval: \"{{message}}\" ({{code}}), without giving a reason. The application is still pending review. Try again later, or approve it directly in TikTok Seller Center to see the specific reason.",
+        sampleApprovalRefused: "TikTok Shop declined this approval (\"{{message}}\", code {{code}}) without giving a reason. The application is still pending review. Try again later, or approve it directly in TikTok Shop Seller Center to see the exact reason.",
         sampleReviewResult: {
           label: "Review result",
           rejectReason: "Rejection reason: {{reason}}",
-          shopRulesReason: "Does not meet the shop's sample review requirements",
+          shopRulesReason: "Doesn't meet this store's sample review rules",
         },
       },
     },

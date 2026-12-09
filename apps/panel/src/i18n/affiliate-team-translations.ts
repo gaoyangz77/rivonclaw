@@ -50,58 +50,61 @@ const operationalCopy = {
   en: {
     ...developerManagementFallback,
     globalApprovalPolicies: "Account-wide approval rules",
-    globalApprovalPoliciesHint: "Applies to every shop of this seller account. A message that needs approval is shown to a person as the exact draft before it is sent.",
+    globalApprovalPoliciesHint:
+      "Applies to all stores on this account. Messages requiring approval are shown to a team member as exact drafts before sending.",
     operationsOverview: "Creator operations overview",
     setupStatus: "Setup status",
-    setupReady: "Ready for operations",
-    setupRequired: "Review the AI boundary",
-    humanDevelopers: "Human BDs",
+    setupReady: "Ready",
+    setupRequired: "Review AI boundaries",
+    humanDevelopers: "Creator Managers",
     connectedChannels: "Outreach accounts",
     unassignedChannels: "{{count}} unassigned accounts",
     protectedCreators: "Protected creators",
     appliedProtections: "{{count}} matched to relationships",
     protectionBoundary: "Protected list",
-    protectionBoundaryReady: "The protected list is in effect. When a human BD takes on a new creator, you can add them to the protected list at any time.",
+    protectionBoundaryReady:
+      "The protected list is active. Whenever a Creator Manager takes on a new creator, you can add them to the protected list anytime.",
     showProtectionManager: "Add protected creators",
     hideProtectionManager: "Close",
     creatorIdentity: "Creator username",
     creatorIdentityPlaceholder: "@username",
-    missingCreatorIdentity: "Provide creator_username.",
+    missingCreatorIdentity: "Enter creator_username.",
     removePreviewRow: "Remove row",
     templateField: "Field",
     templateRequirement: "Requirement",
-    templateInstructions: "How to fill it",
+    templateInstructions: "How to fill out",
     templateRequired: "Required",
     templateOptional: "Optional",
     templateIdentityRequired: "Required",
-    templateIdentityHint: "Enter the Creator's TikTok username, with or without @.",
+    templateIdentityHint: "Enter the creator's TikTok username, with or without @.",
     templateDeveloperHint:
-      "Enter the BD's exact display name from Team & settings. Leave blank for protection only. Do not enter a system ID.",
+      "Enter the Creator Manager's exact display name from Team management. Leave blank for protection only. Do not enter a system ID.",
     templateNoteHint: "Optional reason or migration note.",
     templateInstructionsSheetName: "Instructions",
     templateExample: "Example",
     templateInstructionsSheetHint:
-      "Field descriptions and examples are in the “{{sheet}}” sheet of the file. Hover over a column header for a quick hint.",
+      "Field descriptions and examples are in the “{{sheet}}” sheet. Hover over any column header for a quick tip.",
     templateDeveloperExample: "Alex",
-    templateProtectionNoteExample: "Relationship owned by the human team",
-    responsibilityMap: "Responsibility map",
+    templateProtectionNoteExample: "Managed directly by our team",
+    responsibilityMap: "Ownership overview",
     responsibilityTitle: "Owners and outreach accounts",
-    responsibilityHint: "Review BD workload, availability, and assigned outreach accounts.",
-    ownerCount: "{{count}} BDs",
+    responsibilityHint:
+      "Review Creator Manager workload, availability, and assigned outreach accounts.",
+    ownerCount: "{{count}} Creator Managers",
     accountColumn: "Account",
     statusColumn: "Status",
     contactStatuses: { ACTIVE: "In use", HISTORICAL: "Past", UNRESOLVED: "Unresolved", INVALID: "Invalid" },
     contactColumn: "Creator contact",
     senderColumn: "Sender account",
-    ownerFilter: "Business developer",
-    ownerSearchPlaceholder: "Search BDs by name",
+    ownerFilter: "Creator Manager",
+    ownerSearchPlaceholder: "Search Creator Managers by name",
     ownerChannelCount: "{{count}} accounts",
     unassignedOwner: "Unassigned",
     reconnectChannel: "Reconnect",
-    emptyDevelopersTitle: "No business developers yet",
+    emptyDevelopersTitle: "No Creator Managers yet",
     emptyDevelopersHint:
-      "Add a BD to manage their working preferences and outreach accounts. AI routing is configured separately from BD accounts.",
-    tableSearch: "Search BDs",
+      "Add a Creator Manager to configure their preferences and outreach accounts. AI routing is configured separately.",
+    tableSearch: "Search Creator Managers",
     showArchived: "Show archived",
     unassignedAccounts: "Unassigned accounts ({{count}})",
     managedCreators: "Creators",
@@ -109,25 +112,34 @@ const operationalCopy = {
     archivedStatus: "Archived",
     acceptingStatus: "Accepting",
     pausedStatus: "Paused",
-    noSearchResults: "No matching business developers",
+    noSearchResults: "No matching Creator Managers",
     noSearchResultsHint: "Try a different name or clear the archived filter.",
-    noWorkingStyle: "No additional working instructions.",
-    archiveBlockedHint: "Move all creators and outreach accounts before archiving this BD.",
+    noWorkingStyle: "No custom AI instructions.",
+    archiveBlockedHint:
+      "Reassign all creators and outreach accounts before archiving this Creator Manager.",
     channelTransferHint:
-      "Only accounts assigned to this BD are shown here. Use Transfer on an account when ownership needs to change.",
+      "Only accounts assigned to this Creator Manager are shown here. Use Transfer to change account ownership.",
     transferAccount: "Transfer",
-    transferTarget: "New responsible BD",
-    transferTargetPlaceholder: "Choose a new owner",
+    transferTarget: "New Creator Manager",
+    transferTargetPlaceholder: "Select a new owner",
     confirmTransfer: "Confirm transfer",
-    detailTabsLabel: "BD workspace",
+    detailTabsLabel: "Creator Manager workspace",
     channelsTab: "Outreach channels",
     settingsTab: "Work settings",
     unsavedChanges: "Unsaved changes",
-    unsavedChangesConfirm: "Discard the unsaved BD settings and close?",
+    unsavedChangesConfirm: "Discard unsaved settings and close?",
     unassignedAccountsTitle: "Unassigned outreach accounts",
     unassignedAccountsHint:
-      "Assign each account to the BD who will use it for creator communication.",
+      "Assign each outreach account to the Creator Manager who uses it to contact creators.",
     noUnassignedAccounts: "All outreach accounts are assigned.",
+    preferredAccountSaved: "Preferred sender updated.",
+    preferredAccount: "Preferred",
+    makePreferred: "Set as preferred",
+    creatorContacts: "Creator contacts on these accounts",
+    creatorContactsHint: "Each row maps a sender account to a creator contact route.",
+    unknownContact: "Platform contact",
+    unknownAccount: "Unavailable sender",
+    noCreatorContacts: "No creator contacts have been added to this Creator Manager's accounts yet.",
   },
   zh: {
     ...developerManagementFallback,
@@ -557,17 +569,17 @@ const operationalCopy = {
 
 const protectionDirectoryCopy = {
   en: {
-    protectionDirectorySummary: "{{resolved}} matched · {{unresolved}} waiting for identity",
+    protectionDirectorySummary: "{{resolved}} matched · {{unresolved}} pending identity",
     searchProtectedCreators: "Search username or OpenID",
-    protectionResolved: "Matched Creator",
-    protectionUnresolved: "Waiting for Creator identity",
+    protectionResolved: "Matched creator",
+    protectionUnresolved: "Pending creator identity",
     protectionUpdatedAt: "Updated",
     removeProtection: "Remove protection",
     removeProtectionConfirm:
-      "Remove protection for {{creator}}? Existing work may be handed to the AI right away.",
-    protectionRemoved: "Protection removed",
-    noProtectedCreators: "No protected Creators match this search.",
-    allDevelopers: "All BDs",
+      "Remove protection for {{creator}}? Existing tasks may be handed off to the AI right away.",
+    protectionRemoved: "Protection removed.",
+    noProtectedCreators: "No protected creators match your search.",
+    allDevelopers: "All Creator Managers",
   },
   zh: {
     protectionDirectorySummary: "{{resolved}} 个已匹配 · {{unresolved}} 个待识别",
@@ -705,41 +717,82 @@ const protectionImportModalFallback = {
 const protectionDeveloperImportCopy = {
   en: {
     ...protectionImportModalFallback,
+    protectionImportModalTitle: "Import protected creators",
+    protectionImportSteps: "Import progress",
+    protectionImportStepAdd: "Add creators",
+    protectionImportStepResolve: "Confirm Creator Managers",
+    protectionImportStepReview: "Review & import",
+    protectionTemplateTitle: "Start with the standard Excel template",
+    protectionTemplateHint:
+      "Use the predefined columns so creator usernames and assigned Creator Managers can be verified accurately.",
+    protectionImportDropTitle: "Drop your protection list here",
+    protectionImportDropHint:
+      "We parse the file locally and preview every row before importing.",
+    protectionImportChooseFile: "Choose file",
+    protectionImportParsing: "Reading spreadsheet…",
+    protectionImportContinueAdding: "Add more",
+    protectionPreviewTotal: "Rows",
+    protectionPreviewAssigned: "Assigned to Creator Manager",
+    protectionPreviewOnly: "Protection only",
+    protectionPreviewAttention: "Needs attention",
+    protectionPreviewRow: "Row",
+    protectionPreviewOutcome: "Import outcome",
+    protectionImportNeedsDecision: "Creator Manager decision required",
+    protectionImportAssigned: "Assign to {{name}}",
+    protectionImportUnassigned: "Protect only (unassigned)",
+    resolveAndReview: "Review Creator Managers",
+    confirmMatchedDevelopersTitle: "Confirm matched Creator Managers",
+    confirmMatchedDevelopersHint:
+      "These names matched existing Creator Manager profiles. Review the assignment counts before continuing.",
+    matchedDevelopers: "Matched Creator Managers",
+    matchedDevelopersHint:
+      "Matching uses normalized Creator Manager display names from this account.",
+    matchedDeveloperCount: "{{count}} matched Creator Managers",
+    confirmedAssignmentSummary: "{{assigned}} assigned · {{unassigned}} protection only",
+    confirmationRequiredBeforeImport:
+      "Confirmation is required even when all Creator Manager names match automatically.",
+    confirmAssignmentsAndReview: "Confirm assignments and review",
+    exportFailedRows: "Export failed rows",
+    failedRowsSourceRowNote:
+      "Row number from your uploaded file. For reference only; ignored on re-import.",
+    failedRowsReasonNote:
+      "Why this row couldn't be imported. For reference only; ignored on re-import.",
     profileNeedsConfiguration: "Profile needs review",
     profileNeedsConfigurationHint:
-      "Created from a protection-list import. AI remains disabled and new creators stay paused until you review and save this profile.",
+      "Created from a protection-list import. AI stays off and new creator assignments remain paused until you review and save this profile.",
     reviewDeveloperProfile: "Review profile",
-    developerResolutionRequired: "Resolve the BD names from this file before importing.",
-    resolveDevelopers: "Resolve BDs",
+    developerResolutionRequired:
+      "Resolve the Creator Manager names in this file before importing.",
+    resolveDevelopers: "Resolve Creator Managers",
     excludedFromImport: "Excluded",
-    resolveDeveloperTitle: "Confirm responsible BDs",
-    resolveDeveloperSummary: "{{count}} BD names need your decision",
+    resolveDeveloperTitle: "Confirm assigned Creator Managers",
+    resolveDeveloperSummary: "{{count}} Creator Manager names need your review",
     resolveDeveloperHint:
-      "Nothing is created or skipped until you confirm how each Excel name should be handled.",
-    archivedDeveloperFound: "Archived BD found",
-    missingDeveloperFound: "BD not found",
+      "Nothing is created or skipped until you confirm how to handle each name in the spreadsheet.",
+    archivedDeveloperFound: "Archived Creator Manager found",
+    missingDeveloperFound: "Creator Manager not found",
     affectedCreatorRows: "{{count}} creator rows",
-    importDecision: "Import decision",
+    importDecision: "Import action",
     chooseImportDecision: "Choose an action",
-    createDeveloper: "Create a new BD",
-    restoreDeveloper: "Restore this archived BD",
-    mapDeveloper: "Map to an existing BD",
-    importProtectionOnly: "Protect without assigning a BD",
-    excludeAffectedRows: "Do not import these rows",
-    newDeveloperName: "New BD name",
+    createDeveloper: "Create new Creator Manager",
+    restoreDeveloper: "Restore archived Creator Manager",
+    mapDeveloper: "Map to existing Creator Manager",
+    importProtectionOnly: "Protect without assigning",
+    excludeAffectedRows: "Skip these rows",
+    newDeveloperName: "New Creator Manager name",
     safeDeveloperDefaults: "Created paused, human-only, with no regions or AI instructions.",
     restoreDeveloperSafety:
-      "The original profile is retained, but it will be restored paused and human-only until reviewed.",
-   
-    selectExistingDeveloper: "Select a BD",
+      "Original settings are preserved, but the profile is restored paused and human-only until reviewed.",
+    selectExistingDeveloper: "Select a Creator Manager",
     importDecisionSummary:
       "Create {{create}} · restore {{restore}} · protection only {{unassigned}}",
-    noSilentSkip: "Every non-empty BD name must have an explicit decision.",
-    provisioningDevelopers: "Preparing BDs…",
+    noSilentSkip: "Every non-empty Creator Manager name requires a decision.",
+    provisioningDevelopers: "Preparing Creator Managers…",
     confirmDevelopersAndImport: "Confirm and continue import",
-    conflictingDeveloperResolution: "The same final BD name cannot be both created and restored.",
+    conflictingDeveloperResolution:
+      "The same Creator Manager name can't be both created and restored.",
     templateDeveloperHint:
-      "Enter the exact BD display name. Unknown names will be reviewed before import; leave blank for protection only.",
+      "Enter the exact Creator Manager display name. Unrecognized names will be reviewed before import; leave blank for protection only.",
   },
   zh: {
     profileNeedsConfiguration: "资料待完善",
@@ -1050,61 +1103,63 @@ const en = {
   eyebrow: "Creator operations",
   title: "Team management",
   subtitle:
-    "Assign creator relationships and outreach accounts to the people responsible for moving them forward.",
-  addDeveloper: "Add BD",
+    "Assign creator relationships and outreach accounts to the team members managing them.",
+  addDeveloper: "Add Creator Manager",
   aiTeam: "Public creators",
   aiTeamHint: "Unassigned relationships",
   aiTeamDescription:
-    "The AI team handles eligible creator relationships that are not assigned to a human BD.",
-  businessDeveloper: "Business developer",
+    "The AI handles eligible creator relationships that aren't assigned to a Creator Manager.",
+  businessDeveloper: "Creator Manager",
   virtualOwner: "Default owner",
   developerHint:
-    "This BD's working mode and instructions apply to every assigned creator relationship.",
+    "This Creator Manager's work mode and instructions apply to all of their assigned creators.",
   roster: "Owners",
   workMode: "Work mode",
-  aiAssisted: "AI assisted",
-  humanOnly: "Human only",
-  aiManaged: "AI managed",
+  aiAssisted: "AI-assisted",
+  humanOnly: "Human-only",
+  aiManaged: "AI-managed",
   acceptingCreators: "Accepting new creators",
   whatsappAccounts: "WhatsApp accounts",
   emailAccounts: "Email accounts",
   channels: "Channels",
   connectChannel: "Connect channel",
-  noChannels: "No outreach accounts are assigned to this owner.",
+  noChannels: "No outreach accounts assigned to this owner.",
   unnamedAccount: "Unnamed account",
-  workingStyle: "AI work guidance",
+  workingStyle: "AI instructions",
   workingStylePlaceholder:
-    "Describe this BD's tone, priorities, negotiation limits and when to hand over to a person. The AI uses this as guidance when working for this BD.",
+    "Describe this Creator Manager's tone, priorities, negotiation boundaries, and handoff rules. The AI follows these instructions when acting on their behalf.",
   regions: "Regions",
   name: "Name",
-  newDeveloper: "New business developer",
-  nameRequired: "Enter a BD name.",
-  saved: "BD settings saved.",
+  newDeveloper: "New Creator Manager",
+  nameRequired: "Enter a Creator Manager name.",
+  saved: "Creator Manager settings saved.",
   archive: "Archive",
-  archiveConfirm: "Archive {{name}}? Reassign their creators and accounts first.",
-  archived: "BD archived.",
+  archiveConfirm: "Archive {{name}}? Reassign their creators and outreach accounts first.",
+  archived: "Creator Manager archived.",
   transferConfirm:
-    "Move this account? Related creator channels will be rebound and pending work may be refreshed.",
+    "Transfer this account? Linked creator channels will be updated and pending tasks may refresh.",
   accountMoved: "Account owner updated.",
   onboardingStep: "Affiliate setup",
-  onboardingTitle: "Protect existing BD relationships before AI starts",
-  onboardingHint: "First add the creators your human BDs look after to the protected list. After you confirm, the AI handles creators who are neither protected nor assigned to a human BD.",
+  onboardingTitle: "Protect existing creator relationships before enabling AI",
+  onboardingHint:
+    "First, add creators managed by your Creator Managers to the protected list. Once confirmed, the AI will handle creators who are neither protected nor assigned to a Creator Manager.",
   downloadTemplate: "Download template",
   importProtected: "Import protected creators",
   importPreview: "Import preview",
   importValid: "Import {{count}} valid rows",
   protectedOnly: "Protected only",
-  protectionSources: { IMPORT: "Added by import", STAFF: "Added by hand" },
+  protectionSources: { IMPORT: "Imported", STAFF: "Added manually" },
   ready: "Ready",
-  assignDeveloper: "Responsible BD",
+  assignDeveloper: "Creator Manager",
   note: "Note",
-  notePlaceholder: "Why this relationship is protected",
+  notePlaceholder: "Reason for protecting this relationship",
   addProtectedCreator: "Add protected creator",
-  emptySpreadsheet: "The spreadsheet has no readable worksheet.",
+  emptySpreadsheet: "No readable worksheet found in this file.",
   duplicateCreator: "Duplicate creator in this file.",
-  unknownDeveloper: "BD “{{name}}” does not exist.",
+  unknownDeveloper: "Creator Manager “{{name}}” doesn't exist.",
   protectionsImported: "Imported {{count}} protected creators.",
-  confirmBoundary: "I have checked the protected list; the AI may handle creators who are neither protected nor assigned to a human BD.",
+  confirmBoundary:
+    "I've reviewed the protected list; the AI may handle creators who are neither protected nor assigned to a Creator Manager.",
   completeSetup: "Complete setup and enable AI",
   onboardingCompleted: "Protected list confirmed.",
   ...operationalCopy.en,
@@ -1546,9 +1601,9 @@ const deliveryAuditCopy = {
     deliverySelection: {
       TRIGGER_CHANNEL: "Original channel",
       AGENT_OVERRIDE: "Channel override",
-      RELATIONSHIP_DEFAULT: "Relationship default",
+      RELATIONSHIP_DEFAULT: "Default channel",
     },
-    deliveryAudit: "{{selection}} · selected {{preferred}} · actual {{actual}} · {{status}}",
+    deliveryAudit: "{{selection}} · selected {{preferred}} · sent via {{actual}} · {{status}}",
     deliveryFailure: "Delivery failed: {{error}}",
   },
   zh: {
@@ -1619,11 +1674,11 @@ const deliveryAuditCopy = {
 const developerIdentityCopy = {
   en: {
     internalName: "Internal name",
-    internalNameHint: "Used for team search, assignment, and imports. Never shown to Creators.",
+    internalNameHint: "Used for team search, assignments, and imports. Never shown to creators.",
     creatorDisplayName: "Creator-facing name",
     creatorDisplayNamePlaceholder: "e.g. Maria",
     creatorDisplayNameHint:
-      "Shown to Creators by the AI. Leave blank and the AI will name no contact person — the internal name is never used.",
+      "Shown to creators by the AI. Leave blank and the AI won't name a contact person—the internal name is never used.",
   },
   zh: {
     internalName: "内部名称",
@@ -1690,13 +1745,13 @@ const developerDeviceCopy = {
   en: {
     outreachDevice: "Handling device",
     outreachDeviceHint:
-      "This device sends and receives Creator messages on the BD's outreach accounts. Every active BD needs a handling device.",
+      "This device sends and receives creator messages for this Creator Manager's outreach accounts. Every active Creator Manager needs a handling device.",
     outreachDeviceThis: "Handled by this device",
     outreachDeviceOther: "Handled by another device",
     outreachDeviceNone: "No handling device",
-    deviceRequired: "Choose a handling device before saving an active BD.",
-    deviceBannerTitle: "Business developers with no handling device",
-    deviceBannerBody: "No device handles WhatsApp or email messages for: {{names}}.",
+    deviceRequired: "Select a handling device before saving an active Creator Manager.",
+    deviceBannerTitle: "Creator Managers without a handling device",
+    deviceBannerBody: "No device is handling WhatsApp or email messages for: {{names}}.",
     deviceBannerAction: "Open Team",
   },
   zh: {
@@ -1789,9 +1844,9 @@ const developerDeviceCopy = {
 const protectionWorkspaceCopy = {
   en: {
     relationshipProtectionChangeConfirm:
-      "Change this creator's protection? If you remove it, existing work may be handed to the AI right away.",
+      "Update this creator's protection status? If you remove protection, existing tasks may be handed off to the AI right away.",
     protectionDispatchBlocked:
-      "This creator is protected. Staff can still see and handle the work, but the AI will not handle it.",
+      "This creator is protected. Team members can still view and manage their activity, but the AI won't take action.",
   },
   zh: {
     relationshipProtectionChangeConfirm:
@@ -1838,7 +1893,7 @@ const protectionWorkspaceCopy = {
 const accountTransferCopy = {
   en: {
     transferConfirm:
-      "Move this account? Creator contact follows the account's new owner. Work already in progress and AI actions waiting for review stay as they are.",
+      "Transfer this account? Creator conversations follow the new account owner. Tasks in progress and pending AI actions remain unchanged.",
   },
   zh: {
     transferConfirm:
@@ -1873,13 +1928,13 @@ const accountTransferCopy = {
 const relationshipWorkspaceCopy = {
   en: {
     relationshipOwner: "Relationship owner",
-    relationshipOwnerLabel: "Responsible team",
+    relationshipOwnerLabel: "Assigned team",
     relationshipAiParticipation: "AI participation",
     relationshipAiEnabled: "AI enabled",
     relationshipProtected: "Protected",
     relationshipOwnerChangeConfirm:
-      "Change the owner? This only applies to work the AI picks up from now on. Work already in progress and AI actions waiting for review keep the previous BD.",
-    relationshipHumanOnlyHint: "{{name}} is human-only, so AI will not run for this relationship.",
+      "Change the owner? This applies only to future AI tasks. Active tasks and pending AI actions remain with the previous Creator Manager.",
+    relationshipHumanOnlyHint: "{{name}} is set to human-only, so the AI won't run for this creator.",
   },
   zh: {
     relationshipOwner: "达人关系负责人",
@@ -1959,9 +2014,9 @@ const sellerRelationshipMetadataCopy = {
     sellerProvidedUid: "UID note",
     addSellerProvidedUid: "Add UID",
     sellerNote: "Seller note",
-    sellerNotePlaceholder: "Add internal context about this Creator relationship…",
+    sellerNotePlaceholder: "Add internal notes about this creator…",
     sellerNoteEmpty: "No seller note yet.",
-    sellerMetadataSaved: "Relationship notes saved",
+    sellerMetadataSaved: "Relationship notes saved.",
   },
   zh: {
     sellerProvidedUid: "备注 UID",
@@ -2024,11 +2079,11 @@ const sellerRelationshipMetadataCopy = {
 const sellerMetadataTemplateCopy = {
   en: {
     templateCreatorUidHint:
-      "Optional seller-maintained UID. Blank clears the saved UID. Keep this column as Text so long values are not rounded.",
-    templateCreatorNoteHint: "Optional internal note for this Creator relationship. Blank clears the saved note.",
-    templateCreatorNoteExample: "Priority partner for the holiday launch",
+      "Optional seller-maintained UID. Leave blank to clear any saved UID. Format this column as Text so long numbers aren't rounded.",
+    templateCreatorNoteHint: "Optional internal note for this creator. Leave blank to clear any saved note.",
+    templateCreatorNoteExample: "Priority partner for holiday launch",
     creatorUidMustBeText:
-      "creator_uid_note must be stored as text; numeric Excel cells can corrupt long UIDs.",
+      "creator_uid_note must be formatted as text; numeric Excel cells can corrupt long UIDs.",
   },
   zh: {
     templateCreatorUidHint:
@@ -2087,13 +2142,13 @@ const sellerMetadataTemplateCopy = {
 
 const protectionImportCopy = {
   en: {
-    protectionImportProgress: "Importing {{completed}} / {{total}}",
+    protectionImportProgress: "Importing {{completed}} of {{total}}",
     protectionImportBatchProgress:
-      "Batch {{batch}} / {{totalBatches}} · {{completed}} / {{total}} imported",
+      "Batch {{batch}} of {{totalBatches}} · {{completed}} of {{total}} imported",
     protectionImportBatchTimeout:
-      "Batch {{batch}} / {{total}} took too long and was stopped. You can retry without duplicating protection records.",
+      "Batch {{batch}} of {{total}} timed out and stopped. You can safely retry without duplicating protection records.",
     protectionImportPartialFailure:
-      "Import stopped after {{completed}} / {{total}} rows. Completed rows are safe to retry. {{reason}}",
+      "Import stopped after {{completed}} of {{total}} rows. Completed rows are safe to retry. {{reason}}",
   },
   zh: {
     protectionImportProgress: "正在导入 {{completed}} / {{total}}",
@@ -2165,33 +2220,33 @@ const tagCatalogCopy = {
     tagCatalog: {
       eyebrow: "Creator tags",
       title: "Tag catalog",
-      hint: "Every tag on this seller account, shared across all Affiliate shops. Renaming or deleting one here changes it for every creator that carries it — attaching a tag to a single creator is done on that creator's relationship.",
+      hint: "All tags on this account, shared across all affiliate stores. Renaming or deleting a tag here updates every creator who has it—to tag an individual creator, edit their profile directly.",
       searchLabel: "Search tags",
       searchPlaceholder: "Filter by tag name",
       createLabel: "New tag",
       createPlaceholder: "Tag name",
       createAction: "Create tag",
-      createSuccess: "Tag created",
+      createSuccess: "Tag created.",
       columnName: "Tag",
       columnActions: "Actions",
       renameAction: "Rename",
       deleteAction: "Delete",
-      empty: "You have no tags yet. Create one to start labelling creator relationships.",
-      noSearchResults: "No tags match this search.",
+      empty: "No tags yet. Create one to start organizing creator relationships.",
+      noSearchResults: "No tags match your search.",
       deleteTitle: "Delete “{{name}}”?",
-      deleteLead: "Deleting “{{name}}” removes it everywhere it is used:",
+      deleteLead: "Deleting “{{name}}” removes it everywhere it's used:",
       deleteCreators:
-        "Removed from {{count}} creator relationship(s), and recorded on each one's timeline.",
-      deletePolicyMatches: "Removed from the conditions of {{count}} approval rule(s).",
-      deletePolicyExclusions: "Removed from the exclusions of {{count}} approval rule(s).",
+        "Removed from {{count}} creator(s) and logged on each timeline.",
+      deletePolicyMatches: "Removed from conditions on {{count}} approval rule(s).",
+      deletePolicyExclusions: "Removed from exclusions on {{count}} approval rule(s).",
       deletePoliciesDisabled:
-        "{{count}} approval rule(s) will be switched off, because this tag was their only condition. Those rules stop applying until you edit and re-enable them.",
+        "{{count}} approval rule(s) will be turned off because this tag was their only condition. They won't apply until you edit and re-enable them.",
       deleteIrreversible:
-        "This cannot be undone. The tag and every assignment of it are gone for good.",
+        "This action can't be undone. The tag and all its assignments will be permanently deleted.",
       deleteConfirm: "Delete “{{name}}” permanently",
       deleteSuccess:
-        "Tag deleted · removed from {{creators}} creator(s) · {{policies}} approval rule(s) switched off",
-      deleteFailed: "Failed to delete the tag",
+        "Tag deleted · removed from {{creators}} creator(s) · {{policies}} approval rule(s) turned off",
+      deleteFailed: "Couldn't delete tag.",
     },
   },
   zh: {
@@ -2425,43 +2480,43 @@ const tagCatalogCopy = {
 const creatorBulkUpdateCopy = {
   en: {
     creatorBulkUpdateHint:
-      "Assign BDs, add AI protection, and attach manual tags from one additive Excel import.",
+      "Assign Creator Managers, add AI protection, and apply manual tags in a single Excel upload.",
     importCreatorUpdates: "Import / bulk update",
-    protectionImportModalTitle: "Import or update Creators",
+    protectionImportModalTitle: "Import or update creators",
     protectionImportStepAdd: "Add updates",
-    protectionTemplateTitle: "Download the Creator update template",
+    protectionTemplateTitle: "Download creator update template",
     protectionTemplateHint:
-      "Each row can assign a BD, add protection, add manual tags, or combine these updates.",
-    protectionImportDropTitle: "Drop the Creator update file here",
+      "Each row can assign a Creator Manager, enable protection, apply manual tags, or combine these updates.",
+    protectionImportDropTitle: "Drop your creator update file here",
     protectionImportDropHint:
-      "The old two-column protection template is not accepted. Download the new template and review every row before import.",
-    protectionPreviewAssigned: "BD change",
-    protectionPreviewOnly: "No BD change",
-    protectionImportUnassigned: "Continue without changing BD",
-    importProtectionOnly: "Continue without changing BD",
-    confirmedAssignmentSummary: "{{assigned}} with BD change · {{unassigned}} without BD change",
-    importDecisionSummary: "Create {{create}} · restore {{restore}} · no BD change {{unassigned}}",
+      "The legacy two-column protection template is no longer supported. Download the latest template and preview every row before importing.",
+    protectionPreviewAssigned: "Creator Manager change",
+    protectionPreviewOnly: "No Creator Manager change",
+    protectionImportUnassigned: "Continue without changing Creator Manager",
+    importProtectionOnly: "Continue without changing Creator Manager",
+    confirmedAssignmentSummary: "{{assigned}} with Creator Manager change · {{unassigned}} without change",
+    importDecisionSummary: "Create {{create}} · restore {{restore}} · unchanged {{unassigned}}",
     templateDeveloperHint:
-      "Exact BD display name. Leave blank for no BD change; unknown names require confirmation before import.",
+      "Exact Creator Manager display name. Leave blank for no change; unrecognized names require confirmation before import.",
     templateProtectionActionHint:
-      "Enter PROTECT to add this Creator to the AI protection boundary. Leave blank for no protection change.",
+      "Enter PROTECT to add this creator to the protected list. Leave blank for no change.",
     templateProtectionNoteHint:
-      "Optional protection note. Only valid when protection_action is PROTECT; a blank note preserves any existing note.",
+      "Optional protection note. Valid only when protection_action is PROTECT; leaving it blank keeps any existing note.",
     templateManualTagHint:
-      "One manual tag per cell. Missing tags are created as non-sensitive. Add more numbered columns when needed.",
+      "One manual tag per cell. New tags are created automatically as non-sensitive. Add more numbered columns if needed.",
     creatorUpdateTemplateUnsupported:
-      "This is not the current Creator update template. Missing: {{missing}}. Unsupported: {{unsupported}}. Download a new template.",
+      "This isn't the current creator update template. Missing: {{missing}}. Unsupported: {{unsupported}}. Please download the latest template.",
     creatorUpdateInvalidProtectionAction: "protection_action must be blank or PROTECT.",
     creatorUpdateNoteWithoutProtection: "protection_note requires protection_action=PROTECT.",
     creatorUpdateNoOperations:
-      "This row has no update. Provide a BD, PROTECT, or at least one manual tag.",
+      "This row has no updates. Provide a Creator Manager, PROTECT, or at least one manual tag.",
     creatorUpdatePlannedChanges: "Planned updates",
     creatorUpdateProtectAction: "Protect",
-    creatorUpdateBdOnly: "BD assignment only",
+    creatorUpdateBdOnly: "Creator Manager assignment only",
     creatorUpdatesImported:
-      "Creator updates complete · {{applied}} changed · {{noOp}} already current · {{tagAssignments}} tag assignments added",
+      "Creator updates complete · {{applied}} updated · {{noOp}} already up to date · {{tagAssignments}} tags applied",
     importValid: "Apply {{count}} valid rows",
-    protectionPreviewOutcome: "BD resolution",
+    protectionPreviewOutcome: "Creator Manager match",
   },
   zh: {
     creatorBulkUpdateHint: "通过同一份增量 Excel 批量分配 BD、加入 AI 保护名单并添加人工标签。",
@@ -2677,11 +2732,11 @@ const creatorBulkUpdateCopy = {
 const creatorBulkUpdateResultCopy = {
   en: {
     creatorUpdatesImported:
-      "Creator updates complete · {{applied}} changed · {{noOp}} already current · {{tagAssignments}} tag assignments added",
+      "Creator updates complete · {{applied}} updated · {{noOp}} already up to date · {{tagAssignments}} tags applied",
     profileNeedsConfigurationHint:
-      "Created by a bulk Creator update. AI and new-Creator intake stay disabled until the profile is reviewed.",
+      "Created from a bulk creator update. AI and new creator assignments stay paused until you review and save this profile.",
     protectionImportBatchTimeout:
-      "Batch {{batch}} / {{total}} took too long and was stopped. You can safely retry these additive updates.",
+      "Batch {{batch}} of {{total}} timed out and stopped. You can safely retry these updates.",
   },
   zh: {
     creatorUpdatesImported:
@@ -2749,29 +2804,30 @@ const creatorBulkUpdateResultCopy = {
 
 const creatorAddCopy = {
   en: {
-    creatorAddButton: "Add Creator",
-    creatorAddTitle: "Add Creator",
+    creatorAddButton: "Add creator",
+    creatorAddTitle: "Add creator",
     creatorAddUsername: "TikTok username",
-    creatorAddBd: "Responsible BD",
+    creatorAddBd: "Creator Manager",
     creatorAddProtect: "Protect",
-    creatorAddProtectHint: "Protected creators are left to the human BD: the AI and campaigns will not contact them. Protection is also what lets you register a creator who is not in the system yet.",
+    creatorAddProtectHint:
+      "Protected creators are managed exclusively by their Creator Manager—AI and campaigns won't contact them. Protection also lets you register a creator who isn't in the system yet.",
     creatorAddNotInSystemHint:
-      "If this Creator is not in the system yet, turn on protection to register them first.",
-    creatorAddSubmit: "Add Creator",
+      "If this creator isn't in the system yet, enable protection to register them first.",
+    creatorAddSubmit: "Add creator",
     creatorAddedProtectedWithBd:
-      "Added @{{username}}, responsible BD: {{name}}. If this Creator is not in the system yet, they will be assigned to {{name}} once they appear.",
-    creatorAddedProtectedOnly: "Protected @{{username}}. The AI will not contact this Creator.",
+      "Added @{{username}} under {{name}}. If this creator isn't in the system yet, they'll be assigned to {{name}} once they appear.",
+    creatorAddedProtectedOnly: "Protected @{{username}}. The AI won't contact this creator.",
     creatorAddedAssigned: "Assigned @{{username}} to {{name}}.",
-    creatorAddNoOp: "@{{username}} was already set up this way. Nothing changed.",
+    creatorAddNoOp: "@{{username}} already had these settings. Nothing changed.",
     creatorAddProtectionNote: "Protection note",
     creatorAddNothingToApply:
-      "Without protection, fill in at least one of: responsible BD, UID, Creator note or manual tags.",
+      "Without protection, provide at least one of: Creator Manager, UID, seller note, or manual tags.",
     creatorAddRelationshipHint:
-      "UID, Creator note and manual tags can only be written to a Creator already in the system. If the Creator is not in the system yet, filling any of them makes the whole addition fail.",
-    creatorAddTooLong: "Keep this within {{max}} characters (currently {{count}}).",
+      "UID, seller note, and manual tags can only be saved for creators already in the system. If the creator isn't in the system yet, filling any of these fields will cause the addition to fail.",
+    creatorAddTooLong: "Keep under {{max}} characters (currently {{count}}).",
     creatorAddTagSearchPlaceholder: "Search existing tags",
     creatorAddTagsEmpty:
-      "There are no manual tags yet. Tags can only be picked here; create them in the tag catalog first.",
+      "No manual tags exist yet. Create tags in the tag catalog first to select them here.",
     creatorAddTagsNoMatch: "No tags match your search.",
   },
   zh: {

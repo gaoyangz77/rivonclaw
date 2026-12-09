@@ -5,42 +5,42 @@
  */
 export const AFFILIATE_BD_SHOP_SCOPE_COPY = {
   en: {
-    shopScopeLabel: "Shop access",
-    shopScopeAll: "All shops (including ones opened later)",
-    shopScopeSpecific: "Specific regions or shops",
+    shopScopeLabel: "Store access",
+    shopScopeAll: "All stores (including future stores)",
+    shopScopeSpecific: "Specific regions or stores",
     shopScopeAllHint:
-      "This BD can work Creators of every shop, including shops connected later.",
+      "This Creator Manager can manage creators across all stores, including stores connected later.",
     shopScopeSpecificHint:
-      "This BD only works Creators of the regions and shops selected below.",
-    shopScopeWholeRegion: "Whole region (including shops opened later)",
-    shopScopeShopCount: "Shops: {{count}}",
-    shopScopeIncludedInRegion: "All shops below are covered by the whole-region grant.",
+      "This Creator Manager can only manage creators in the regions and stores selected below.",
+    shopScopeWholeRegion: "Entire region (including future stores)",
+    shopScopeShopCount: "Stores: {{count}}",
+    shopScopeIncludedInRegion: "All stores below are included with entire-region access.",
     shopScopeEveryShopTicked:
-      "Every current shop of this region is ticked, but shops opened later will NOT be included.",
-    shopScopeGrantWholeRegion: "Grant the whole region instead",
+      "All current stores in this region are selected, but stores added later won't be included automatically.",
+    shopScopeGrantWholeRegion: "Grant entire region instead",
     shopScopeSelectAllRegions: "Select all regions",
     shopScopeClear: "Clear",
-    shopScopeRegionsWithoutShops: "Regions with no shops yet",
+    shopScopeRegionsWithoutShops: "Regions without stores yet",
     shopScopeRegionsWithoutShopsSelected: "{{count}} selected",
     shopScopeRegionsWithoutShopsHint:
-      "You can still grant these as whole regions; shops connected there later will be included.",
-    shopScopeShopsWithoutRegion: "Shops without a region",
+      "You can still grant access to an entire region; any stores connected there later will be included automatically.",
+    shopScopeShopsWithoutRegion: "Stores without a region",
     shopScopeNothingSelected:
-      "Select at least one region or shop, or choose All shops.",
-    shopScopeNoMatchingShops: "No matching shops",
-    shopScopeSummaryAll: "All shops",
-    shopScopeSummaryWholeRegion: "{{region}} (whole region)",
+      "Select at least one region or store, or choose All stores.",
+    shopScopeNoMatchingShops: "No matching stores",
+    shopScopeSummaryAll: "All stores",
+    shopScopeSummaryWholeRegion: "{{region}} (entire region)",
     shopScopeSummaryRegionLead: "{{region}}: ",
     shopScopeSummaryShopSeparator: ", ",
     shopScopeSummaryMore: "+{{count}} more",
-    shopScopeSummaryMissingShops: "{{count}} unavailable shops",
+    shopScopeSummaryMissingShops: "{{count}} unavailable stores",
     shopScopeShopNotFound:
-      "One of the selected shops no longer exists. Reopen the editor and choose again.",
+      "One of the selected stores no longer exists. Reopen the editor and select again.",
     ownerOutOfShopScope:
-      "This BD's shop access does not cover any shop of this Creator. Choose another BD or widen this BD's shop access.",
-    ownerOutOfShopScopeBadge: "Out of shop access",
+      "This Creator Manager doesn't have access to any of this creator's stores. Choose another Creator Manager or expand their store access.",
+    ownerOutOfShopScopeBadge: "Outside store scope",
     ownerShopScopeHint:
-      "Only BDs whose shop access covers at least one of this Creator's shops are listed.",
+      "Only Creator Managers with access to at least one of this creator's stores are listed.",
   },
   zh: {
     shopScopeLabel: "店铺权限",

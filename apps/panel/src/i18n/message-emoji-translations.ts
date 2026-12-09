@@ -19,7 +19,7 @@ interface EmojiLabels {
 export const MESSAGE_EMOJI_TRANSLATIONS = {
   en: {
     messageEmoji: {
-      search: "Search emoji (English names)",
+      search: "Search emoji",
       clear: "Clear search",
       categories: {
         suggested: "Recently used",

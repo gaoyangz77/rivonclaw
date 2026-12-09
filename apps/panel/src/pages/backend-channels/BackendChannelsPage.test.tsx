@@ -130,19 +130,19 @@ describe("BackendChannelsPage", () => {
     const { unmount } = await mountPage();
     const feishu = screen.getByTestId("group-FEISHU");
     const wechat = screen.getByTestId("group-WECHAT");
-    expect(within(feishu).getByText("Feishu")).toBeTruthy();
+    expect(within(feishu).getByText("Lark")).toBeTruthy();
     expect(within(wechat).getByText("WeChat")).toBeTruthy();
 
     const card = within(feishu).getByTestId("account-f1");
     expect(within(card).getByText("Shop helper")).toBeTruthy();
     expect(within(card).getByText("Connected")).toBeTruthy();
-    expect(within(card).getByText("Waiting for your approval")).toBeTruthy();
+    expect(within(card).getByText("Waiting for approval")).toBeTruthy();
     expect(within(card).getByTestId("peer-p1").textContent).toContain("hello, I would like to order");
     expect(within(card).getByTestId("peer-p2").textContent).toContain("Mia");
     expect(within(wechat).getByTestId("peer-p3").textContent).toContain("Owner");
     // The decided contact shows no preview; only a pending one needs recognizing.
-    expect(within(wechat).queryByText("Waiting for your approval")).toBeNull();
-    expect(screen.getAllByText(/Disconnect an account on the desktop app/).length).toBeGreaterThan(0);
+    expect(within(wechat).queryByText("Waiting for approval")).toBeNull();
+    expect(screen.getAllByText(/Disconnect an account in the desktop app/).length).toBeGreaterThan(0);
     unmount();
   });
 
@@ -153,22 +153,22 @@ describe("BackendChannelsPage", () => {
       ),
     });
     const open = within(screen.getByTestId("account-f1"));
-    expect(open.getByTestId("open-policy-f1").textContent).toContain("Everyone who can message this bot gets a reply");
-    expect(open.queryByText("Unknown senders get no reply until you approve them.")).toBeNull();
+    expect(open.getByTestId("open-policy-f1").textContent).toContain("Anyone who messages this bot receives a reply");
+    expect(open.queryByText("Unknown senders don't receive replies until you approve them.")).toBeNull();
     expect(screen.queryByTestId("open-policy-w1")).toBeNull();
     unmount();
   });
 
   it("keeps the approval hint on an account that needs approval", async () => {
     const { unmount } = await mountPage();
-    expect(within(screen.getByTestId("account-f1")).getByText("Unknown senders get no reply until you approve them.")).toBeTruthy();
+    expect(within(screen.getByTestId("account-f1")).getByText("Unknown senders don't receive replies until you approve them.")).toBeTruthy();
     expect(screen.queryByTestId("open-policy-f1")).toBeNull();
     unmount();
   });
 
   it("shows an empty line for a channel with no account", async () => {
     const { unmount } = await mountPage({ groups: vi.fn(async () => groups([], [])), peers: vi.fn(async () => []) });
-    expect(within(screen.getByTestId("group-FEISHU")).getByText("No Feishu app connected yet.")).toBeTruthy();
+    expect(within(screen.getByTestId("group-FEISHU")).getByText("No Lark app connected yet.")).toBeTruthy();
     expect(within(screen.getByTestId("group-WECHAT")).getByText("No WeChat bot connected yet.")).toBeTruthy();
     unmount();
   });
@@ -194,8 +194,8 @@ describe("BackendChannelsPage", () => {
       errors: [{ message: "Channels are not enabled", extensions: { code: "AGENT_CHANNELS_DISABLED" } }],
     });
     const { unmount } = await mountPage({ groups: vi.fn(async () => { throw error; }) });
-    expect(screen.getByText("Channels are not available for your account yet")).toBeTruthy();
-    expect(screen.queryByText("Connect Feishu")).toBeNull();
+    expect(screen.getByText("Channels aren't available for your account yet")).toBeTruthy();
+    expect(screen.queryByText("Connect Lark")).toBeNull();
     unmount();
   });
 
@@ -211,16 +211,16 @@ describe("BackendChannelsPage", () => {
 
   it("validates the Feishu form before asking the Backend, and sends the trimmed values", async () => {
     const { api, unmount } = await mountPage();
-    await userEvent.click(screen.getByRole("button", { name: "Connect Feishu" }));
+    await userEvent.click(screen.getByRole("button", { name: "Connect Lark" }));
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText(/im\.message\.receive_v1/)).toBeTruthy();
-    expect(within(dialog).getByText(/Disconnect an account on the desktop app/)).toBeTruthy();
+    expect(within(dialog).getByText(/Disconnect an account in the desktop app/)).toBeTruthy();
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Connect" }));
     expect(within(dialog).getByText("Enter the App ID")).toBeTruthy();
     await userEvent.type(within(dialog).getByLabelText("App ID"), "abc");
     await userEvent.click(within(dialog).getByRole("button", { name: "Connect" }));
-    expect(within(dialog).getByText("The App ID starts with cli_")).toBeTruthy();
+    expect(within(dialog).getByText("App ID must start with cli_")).toBeTruthy();
     await userEvent.clear(within(dialog).getByLabelText("App ID"));
     await userEvent.type(within(dialog).getByLabelText("App ID"), "  cli_0123456789abcdef ");
     await userEvent.click(within(dialog).getByRole("button", { name: "Connect" }));
@@ -246,13 +246,13 @@ describe("BackendChannelsPage", () => {
       throw new Error("Feishu refused the app secret");
     });
     const { unmount } = await mountPage({ connectFeishu });
-    await userEvent.click(screen.getByRole("button", { name: "Connect Feishu" }));
+    await userEvent.click(screen.getByRole("button", { name: "Connect Lark" }));
     const dialog = screen.getByRole("dialog");
     await userEvent.type(within(dialog).getByLabelText("App ID"), "cli_0123456789abcdef");
     await userEvent.type(within(dialog).getByLabelText("App Secret"), "wrong");
     await userEvent.click(within(dialog).getByRole("button", { name: "Connect" }));
     expect(await within(dialog).findByText("Feishu refused the app secret")).toBeTruthy();
-    expect(within(dialog).getByText("Could not connect")).toBeTruthy();
+    expect(within(dialog).getByText("Couldn't connect")).toBeTruthy();
     // Still open, and ready for another try.
     expect(within(dialog).getByRole("button", { name: "Connect" })).toBeTruthy();
     unmount();
@@ -274,9 +274,9 @@ describe("BackendChannelsPage", () => {
     // The first code, then the code WeChat refreshed it to.
     await waitFor(() => expect(toDataURL).toHaveBeenCalledWith("https://wx.example/qr1", expect.anything()));
     await waitFor(() => expect(toDataURL).toHaveBeenCalledWith("https://wx.example/qr2", expect.anything()));
-    expect(within(dialog).getByText(/Disconnect an account on the desktop app/)).toBeTruthy();
+    expect(within(dialog).getByText(/Disconnect an account in the desktop app/)).toBeTruthy();
 
-    const input = await within(dialog).findByLabelText("Number on your phone");
+    const input = await within(dialog).findByLabelText("Code on your phone");
     expect(within(dialog).getByText("Enter the number shown on the phone")).toBeTruthy();
     await userEvent.type(input, "4821");
     await userEvent.click(within(dialog).getByRole("button", { name: "Continue" }));
@@ -302,7 +302,7 @@ describe("BackendChannelsPage", () => {
     const { unmount } = await mountPage({ startWechatLogin, pollWechatLogin });
     await userEvent.click(screen.getByRole("button", { name: "Connect WeChat" }));
     const dialog = await screen.findByRole("dialog");
-    expect(await within(dialog).findByText("The code expired. Get a new one.")).toBeTruthy();
+    expect(await within(dialog).findByText("The QR code expired. Request a new one.")).toBeTruthy();
     await userEvent.click(within(dialog).getByRole("button", { name: "Get a new code" }));
     await waitFor(() => expect(toDataURL).toHaveBeenCalledWith("https://wx.example/qr3", expect.anything()));
     expect(startWechatLogin).toHaveBeenCalledTimes(2);
@@ -399,7 +399,7 @@ describe("BackendChannelsPage", () => {
 
       await user.selectOptions(select, "sub-1");
       expect(api.assignPeer).not.toHaveBeenCalled();
-      expect(screen.getByText(/A new, empty chat starts for this contact/)).toBeTruthy();
+      expect(screen.getByText(/A new chat will start for this contact/)).toBeTruthy();
       await user.click(screen.getByRole("button", { name: "Assign" }));
       expect(api.assignPeer).toHaveBeenCalledWith("p2", "sub-1");
       await waitFor(() => expect(store.groups[0].accounts[0].peers.find((p) => p.id === "p2")?.assigneeName).toBe("Lin"));
@@ -443,7 +443,7 @@ describe("BackendChannelsPage", () => {
         ),
       });
       const wechat = within(screen.getByTestId("account-w1"));
-      expect(wechat.getByText(/also makes that person the bot’s manager/)).toBeTruthy();
+      expect(wechat.getByText(/also makes that person the bot's manager/)).toBeTruthy();
       // A WeChat contact can be left unassigned too (owner, 2026-12-01).
       expect(within(screen.getByTestId("assignee-p3")).queryByRole("option", { name: "Unassigned" })).toBeTruthy();
       await user.selectOptions(screen.getByTestId("assignee-p3"), "sub-1");
@@ -511,7 +511,7 @@ describe("BackendChannelsPage", () => {
         { userId: "sub-1", isOwner: false },
       );
       expect(screen.getAllByTestId("peer-p2")).toHaveLength(1);
-      expect(within(screen.getByTestId("assigned-to-me")).getByText("No contact is assigned to you yet.")).toBeTruthy();
+      expect(within(screen.getByTestId("assigned-to-me")).getByText("No contacts are assigned to you yet.")).toBeTruthy();
       // The member manages this account, so renaming is offered; assigning is not.
       expect(within(screen.getByTestId("account-f1")).getAllByRole("button", { name: /Rename/ }).length).toBeGreaterThan(0);
       expect(screen.queryByTestId("assignee-p2")).toBeNull();
@@ -525,18 +525,18 @@ describe("BackendChannelsPage", () => {
     it("changes nothing while credit plans are off", async () => {
       seedPlan(entityStore, { enabled: false, group: "STARTER", catalog: true });
       const { unmount } = await mountPage();
-      expect(screen.queryByText("Connect Feishu: Your plan does not include this")).toBeNull();
-      expect((screen.getByRole("button", { name: "Connect Feishu" }) as HTMLButtonElement).disabled).toBe(false);
+      expect(screen.queryByText("Connect Lark: Not included in your plan")).toBeNull();
+      expect((screen.getByRole("button", { name: "Connect Lark" }) as HTMLButtonElement).disabled).toBe(false);
       unmount();
     });
 
     it("tells a plan without the Feishu feature and offers no connect", async () => {
       seedPlan(entityStore, { enabled: true, group: "STARTER", catalog: true });
       const { unmount } = await mountPage();
-      expect(screen.getByText("Connect Feishu: Your plan does not include this")).toBeTruthy();
-      expect(screen.getByText("Starter does not include this feature. It needs Professional or above.")).toBeTruthy();
+      expect(screen.getByText("Connect Lark: Not included in your plan")).toBeTruthy();
+      expect(screen.getByText("Starter doesn't include this feature. Upgrade to Professional or higher to unlock it.")).toBeTruthy();
       expect(screen.getByRole("button", { name: "View plans" })).toBeTruthy();
-      expect((screen.getByRole("button", { name: "Connect Feishu" }) as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByRole("button", { name: "Connect Lark" }) as HTMLButtonElement).disabled).toBe(true);
       // WeChat is another feature: still offered.
       expect((screen.getByRole("button", { name: "Connect WeChat" }) as HTMLButtonElement).disabled).toBe(false);
       unmount();
@@ -548,15 +548,15 @@ describe("BackendChannelsPage", () => {
         throw featureRefusal("FEISHU_CONNECTION", "STARTER", "PROFESSIONAL");
       });
       const { unmount } = await mountPage({ connectFeishu });
-      await userEvent.click(screen.getByRole("button", { name: "Connect Feishu" }));
+      await userEvent.click(screen.getByRole("button", { name: "Connect Lark" }));
       const dialog = screen.getByRole("dialog");
       await userEvent.type(within(dialog).getByLabelText("App ID"), "cli_0123456789abcdef");
       await userEvent.type(within(dialog).getByLabelText("App Secret"), "s3cret");
       await userEvent.click(within(dialog).getByRole("button", { name: "Connect" }));
       expect(
-        await within(dialog).findByText("Starter does not include this feature. It needs Professional or above."),
+        await within(dialog).findByText("Starter doesn't include this feature. Upgrade to Professional or higher to unlock it."),
       ).toBeTruthy();
-      expect(within(dialog).queryByText("Could not connect")).toBeNull();
+      expect(within(dialog).queryByText("Couldn't connect")).toBeNull();
       unmount();
     });
   });

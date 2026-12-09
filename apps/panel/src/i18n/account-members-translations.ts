@@ -20,9 +20,9 @@ function copy(
 export const ACCOUNT_MEMBERS_TRANSLATIONS = {
   en: copy(
     "Members & permissions",
-    "Add sub-accounts for your colleagues and decide what each of them can see and do.",
+    "Add team members and control what each role can see and do.",
     "Only the account owner can manage members",
-    "Ask the owner of this account to add sub-accounts or change what each role can do.",
+    "Ask the account owner to add team members or update role permissions.",
   ),
   zh: copy(
     "成员与权限",

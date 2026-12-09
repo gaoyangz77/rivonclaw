@@ -58,25 +58,25 @@ function copy(
 
 export const SHOP_LEVEL_RULES_TRANSLATIONS = {
   en: copy(
-    "Set per shop",
-    "Set per shop",
-    "No shops are connected yet.",
+    "Set per store",
+    "Set per store",
+    "No stores connected yet.",
     "Market",
     "Current setting",
     "Account default",
     "On · {{count}} reminder step(s)",
     "Off",
     {
-      title: "Unpaid-order reminders",
+      title: "Unpaid order follow-up",
       description:
-        "When a buyer places an order and does not pay, the AI reminds them at the times and with the wording you set.",
-      note: "The reminder wording has to be written in the language of the shop's market, so this is set per shop and cannot be an account setting.",
+        "When a buyer places an order without paying, AI sends follow-up reminders using the timing and copy you set.",
+      note: "Reminder copy must match the store's market language, so this is configured per store rather than account-wide.",
     },
     {
-      listLabel: "Account-wide, same for every shop",
-      affiliateApprovals: { title: "Approvals", summary: "Which actions a person confirms first" },
-      affiliateBdTeam: { title: "BD team rules", summary: "How creators go to a BD and back to the pool" },
-      affiliateMessageLookback: { title: "Message range", summary: "How far back the AI handles unanswered messages" },
+      listLabel: "Account-wide (same for every store)",
+      affiliateApprovals: { title: "Approvals", summary: "Which actions require human confirmation first" },
+      affiliateBdTeam: { title: "Creator Manager rules", summary: "How creators are assigned to Creator Managers and returned to the pool" },
+      affiliateMessageLookback: { title: "Message lookback", summary: "How far back AI handles unanswered messages" },
     },
   ),
   zh: copy(

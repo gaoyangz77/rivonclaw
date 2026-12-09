@@ -82,7 +82,7 @@ describe("FirstRunActivationModal step 2", () => {
     render(<FirstRunActivationModal isOpen onRequestClose={vi.fn()} onNavigate={vi.fn()} />);
 
     expect(screen.getByText(i18n.t("onboardingEntry.firstRunSubtitleStep2"))).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "AI Affiliate" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "AI Creators" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "AI Customer Service" })).toBeTruthy();
     expect(
       screen.getByRole("button", { name: i18n.t("onboardingEntry.firstRunSetupAffiliateCta") }),

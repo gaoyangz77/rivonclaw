@@ -1,11 +1,11 @@
 export const AFFILIATE_BD_INTAKE_COPY = {
   en: {
-    intakeLimitsEnabled: "Limit automatic intake",
+    intakeLimitsEnabled: "Limit automatic assignment",
     weeklyCreatorLimit: "Weekly limit",
     monthlyCreatorLimit: "Monthly limit",
     creatorIntakeLimitsHint:
-      "Off means no limit. New creators are shared evenly among BDs who can take them. Each BD's limit counts across all sites; when either limit is reached, automatic assignment to that BD pauses. The weekly limit resets Monday 00:00 and the monthly limit on the 1st at 00:00 (UTC+8). Creators a BD claims themselves or an admin assigns do not count, and releasing one does not give the quota back.",
-    creatorIntakeLimitInvalid: "Enter positive whole-number limits.",
+      "Leave off for no limit. New creators are distributed evenly among eligible Creator Managers. Each Creator Manager's limit applies across all regions; once either limit is reached, automatic assignment pauses for them. Weekly limits reset Monday at 00:00 UTC+8, and monthly limits reset on the 1st at 00:00 UTC+8. Self-claimed or admin-assigned creators don't count toward the limit, and releasing a creator doesn't restore quota.",
+    creatorIntakeLimitInvalid: "Enter a whole number greater than 0.",
   },
   zh: {
     intakeLimitsEnabled: "限制自动接收数量",

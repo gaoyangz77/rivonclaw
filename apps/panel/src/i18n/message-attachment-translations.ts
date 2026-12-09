@@ -32,10 +32,10 @@ export const MESSAGE_ATTACHMENT_TRANSLATIONS = {
     "Uploading…",
     "Upload failed. Remove the attachment and try again.",
     "Each attachment must be 10 MB or smaller.",
-    "Use PNG, JPEG, GIF or WebP images.",
+    "Use PNG, JPEG, GIF, or WebP images.",
     "You can attach up to 10 files.",
     "A message supports up to 10 parts, including text and attachments.",
-    "Sending is not confirmed. Refresh the conversation before trying again to avoid duplicates.",
+    "Delivery isn't confirmed. Refresh the conversation before trying again to avoid duplicates.",
   ]),
   zh: labels([
     "待发送附件",

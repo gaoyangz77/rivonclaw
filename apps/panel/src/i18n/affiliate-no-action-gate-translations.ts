@@ -10,24 +10,24 @@ export const AFFILIATE_NO_ACTION_GATE_TRANSLATIONS = {
         manualMessageNoReplyNeeded: "No reply needed · Mark handled",
         manualMessageHandled: "Conversation marked as handled without a reply.",
         manualMessageProposalHint:
-          "Decide the pending AI action first; ignoring it ends this message without a reply.",
+          "Review the pending AI action first. Ignoring it closes this message without a reply.",
         policyActions: {
-          NO_ACTION_NEEDED: "Decide no action is needed",
+          NO_ACTION_NEEDED: "Mark no action needed",
         },
         policyActionDescriptions: {
           NO_ACTION_NEEDED:
-            "Require approval before the agent closes a work item without any action.",
+            "Require team approval before the AI closes an item without taking action.",
         },
         policies: {
           creatorTagOnlyHint:
-            "This action carries no campaign or product, so it can only be conditioned on creator tags.",
+            "This action isn't tied to a campaign or product, so rules can only filter by creator tags.",
         },
         proposalExecutionDescriptions: {
           NO_ACTION_NEEDED_PENDING:
-            "If you confirm, nothing is sent or changed on TikTok Shop and this work is marked as handled.",
+            "If you confirm, nothing is sent or changed on TikTok Shop and this item is marked as handled.",
         },
         noActionDecision: {
-          confirm: "Confirm · no action needed",
+          confirm: "Confirm · No action needed",
         },
       },
     },

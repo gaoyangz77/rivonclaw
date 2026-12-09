@@ -1,8 +1,8 @@
 const en = {
-  projectionSyncing: "Creator data is syncing",
-  projectionHistorySyncing: "Current creator data is ready; older data is still syncing",
+  projectionSyncing: "Syncing creator data…",
+  projectionHistorySyncing: "Current creator data is ready; older history is still syncing",
   projectionCurrentReady: "Creator data is ready",
-  projectionLastSynced: "Operational data last synced",
+  projectionLastSynced: "Last synced",
   projectionDataset: {
     COLLABORATIONS: "Collaborations",
     SAMPLE_APPLICATIONS: "Sample applications",
@@ -11,9 +11,9 @@ const en = {
     NOT_STARTED: "Not started",
     SYNCING: "Syncing",
     READY: "Ready",
-    DEGRADED: "Retrying after a sync interruption",
+    DEGRADED: "Retrying after a sync issue",
     BOOTSTRAPPING: "Loading history",
-    PROVIDER_WINDOW_LIMITED: "Limited by platform history coverage",
+    PROVIDER_WINDOW_LIMITED: "Limited by TikTok Shop history window",
   },
 } as const;
 

@@ -3,10 +3,10 @@ export const MESSAGE_TRANSLATION_TRANSLATIONS = {
     messageTranslation: {
       sentTranslated: "Translated to {{language}} and sent.",
       siteReview:
-        "No clear language in the recipient's messages, so the site default was used. Check the language and text before sending.",
+        "No clear language was detected in the recipient's messages, so the store default was used. Review the language and text before sending.",
       retry: "Retry translation",
       deliveryUncertain:
-        "Some parts were submitted or delivery is uncertain. Retry reuses the original request; the translation is locked.",
+        "Some parts were sent or delivery status is uncertain. Retrying reuses the original request; the translation is locked.",
       button: "Translate & send",
       title: "Review translation",
       target: "Target language: {{language}}",
@@ -14,13 +14,13 @@ export const MESSAGE_TRANSLATION_TRANSLATIONS = {
       translated: "Translation (editable)",
       generating: "Translating…",
       failed: "Translation or sending failed",
-      textLength: "The reply must contain 1 to 16,000 characters to be translated.",
+      textLength: "Replies must be between 1 and 16,000 characters to translate.",
       send: "Send translation",
-      textSent: "The text was sent. Retry sends only the remaining attachments.",
+      textSent: "Text sent. Retry to send only the remaining attachments.",
       retryRemaining: "Send remaining attachments",
       source: {
         messages: "From recipient messages",
-        site: "Site default",
+        site: "Store default",
       },
     },
   },

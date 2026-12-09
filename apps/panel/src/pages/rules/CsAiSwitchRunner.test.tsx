@@ -180,7 +180,7 @@ describe("one shop's own AI Customer Service value", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
 
     const question = (await screen.findByText("Turn off AI Customer Service?")).closest("[role=dialog]") as HTMLElement;
-    expect(within(question).getByText(/the AI in this shop no longer replies/)).toBeTruthy();
+    expect(within(question).getByText(/the AI in this store stops replying/)).toBeTruthy();
     // Backing out writes nothing.
     fireEvent.click(within(question).getByRole("button", { name: "Cancel" }));
     expect(calls(UPDATE_SHOP_MUTATION)).toEqual([]);
@@ -229,7 +229,7 @@ describe("one shop's own AI Customer Service value", () => {
     await renderSection();
     fireEvent.click(within(exceptionRow("Shop a")).getByRole("button", { name: "Edit" }));
     const dialog = await screen.findByRole("dialog");
-    fireEvent.click(within(dialog).getByText("Follow the account setting"));
+    fireEvent.click(within(dialog).getByText("Follow account setting"));
     fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
 
     await waitFor(() => expect(find("a").executor).toBe("DESKTOP"));
@@ -248,7 +248,7 @@ describe("the runner for the shops whose AI is on", () => {
       shop("d", { mode: "INHERIT", enabled: false }),
     ];
     await renderSection();
-    expect(screen.getByText("2 shops have their AI on, but no computer is running it yet.")).toBeTruthy();
+    expect(screen.getByText("2 stores have AI turned on, but no computer is running it yet.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Run their AI on this computer" }));
     await waitFor(() => expect(screen.queryByText(/no computer is running it yet/)).toBeNull());
     expect(calls(UPDATE_SHOP_MUTATION).map((call) => call.id).sort()).toEqual(["a", "b"]);
@@ -273,12 +273,12 @@ describe("the runner for the shops whose AI is on", () => {
     await renderSection();
     fireEvent.click(screen.getByRole("checkbox", { name: "AI Customer Service" }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    await screen.findByText("Account setting saved. Shops that follow it will be updated shortly.");
+    await screen.findByText("Account setting saved. Stores that follow it will update shortly.");
     await waitFor(() => expect(find("a").executor).toBe("DESKTOP"));
     expect(calls(UPDATE_SHOP_MUTATION).map((call) => call.id)).toEqual(["a"]);
     expect(find("c").executor).toBe("NONE");
     // The standing note still offers to start it.
-    expect(screen.getByText("1 shops have their AI on, but no computer is running it yet.")).toBeTruthy();
+    expect(screen.getByText("1 stores have AI turned on, but no computer is running it yet.")).toBeTruthy();
   });
 
   it("on the web uses the cloud words and hands the shops to the cloud runner", async () => {
@@ -286,8 +286,8 @@ describe("the runner for the shops whose AI is on", () => {
     backend.account = { enabled: true, releaseChatAssignment: false };
     backend.shops = [shop("a", { mode: "INHERIT" })];
     await renderSection();
-    expect(screen.getByText("1 shops have their AI on, but it is not handed to the cloud runner yet.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Hand them to the cloud runner" }));
+    expect(screen.getByText("1 stores have AI turned on, but it hasn't been moved to the cloud yet.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Run them in the cloud" }));
     await waitFor(() => expect(find("a").executor).toBe("BACKEND"));
     expect(calls(ASSIGN_SHOP_SERVICE_TO_BACKEND_MUTATION)).toEqual([{ shopId: "a", service: "CUSTOMER_SERVICE" }]);
   });
@@ -298,11 +298,11 @@ describe("the runner for the shops whose AI is on", () => {
     backend.shops = [shop("a", { mode: "INHERIT" }), shop("b", { mode: "INHERIT" })];
     backend.refuseAssign.add("b");
     await renderSection();
-    fireEvent.click(screen.getByRole("button", { name: "Hand them to the cloud runner" }));
-    const failed = await screen.findByText("Could not start the AI for 1 shops");
+    fireEvent.click(screen.getByRole("button", { name: "Run them in the cloud" }));
+    const failed = await screen.findByText("Couldn't start AI for 1 stores");
     const alert = failed.closest("[role=alert], div")!.parentElement!;
     expect(within(alert).getByText(/Shop b/)).toBeTruthy();
-    expect(within(alert).getByText(/not connected on the web yet/)).toBeTruthy();
+    expect(within(alert).getByText(/isn't connected on the web yet/)).toBeTruthy();
     expect(find("a").executor).toBe("BACKEND");
   });
 
@@ -312,16 +312,16 @@ describe("the runner for the shops whose AI is on", () => {
     backend.account = { enabled: true, releaseChatAssignment: false };
     backend.shops = [shop("a", { mode: "INHERIT" })];
     await renderSection();
-    fireEvent.click(screen.getByRole("button", { name: "Hand them to the cloud runner" }));
-    await screen.findByText("Could not start the AI for 1 shops");
-    expect(screen.getByText(/is not available for your account yet/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Run them in the cloud" }));
+    await screen.findByText("Couldn't start AI for 1 stores");
+    expect(screen.getByText(/isn't available for your account yet/)).toBeTruthy();
     expect(calls(ASSIGN_SHOP_SERVICE_TO_BACKEND_MUTATION)).toEqual([]);
   });
 });
 
 describe("adding an exception", () => {
   const openPicker = async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Add an exception" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add exception" }));
     return screen.findByRole("dialog");
   };
 
@@ -334,7 +334,7 @@ describe("adding an exception", () => {
     ];
     await renderSection();
     const picker = await openPicker();
-    expect(within(picker).getByText("Choose the shops to set on their own")).toBeTruthy();
+    expect(within(picker).getByText("Choose stores to set separately")).toBeTruthy();
     expect(within(picker).getByText("Shop a")).toBeTruthy();
     expect(within(picker).getByText("Shop b")).toBeTruthy();
     expect(within(picker).queryByText("Shop c")).toBeNull();
@@ -342,7 +342,7 @@ describe("adding an exception", () => {
     fireEvent.change(within(picker).getByRole("searchbox"), { target: { value: "Shop b" } });
     expect(within(picker).queryByText("Shop a")).toBeNull();
     fireEvent.change(within(picker).getByRole("searchbox"), { target: { value: "nothing like it" } });
-    expect(within(picker).getByText("No shop matches your search.")).toBeTruthy();
+    expect(within(picker).getByText("No stores match your search.")).toBeTruthy();
   });
 
   it("opens the shop's dialog on 'use its own', and saving makes it an exception (source, then value)", async () => {
@@ -351,7 +351,7 @@ describe("adding an exception", () => {
     await renderSection();
     const picker = await openPicker();
     fireEvent.click(within(picker).getByRole("checkbox", { name: "Select Shop a" }));
-    fireEvent.click(within(picker).getByRole("button", { name: "Set 1 shops on their own" }));
+    fireEvent.click(within(picker).getByRole("button", { name: "Set 1 stores separately" }));
 
     const dialog = (await screen.findByText("Shop a · AI Customer Service")).closest("[role=dialog]") as HTMLElement;
     expect(within(dialog).getByRole("radio", { name: /Set separately/ }).getAttribute("aria-checked")).toBe("true");
@@ -374,7 +374,7 @@ describe("adding an exception", () => {
     await renderSection();
     const picker = await openPicker();
     fireEvent.click(within(picker).getByRole("checkbox", { name: "Select Shop a" }));
-    fireEvent.click(within(picker).getByRole("button", { name: "Set 1 shops on their own" }));
+    fireEvent.click(within(picker).getByRole("button", { name: "Set 1 stores separately" }));
     const dialog = (await screen.findByText("Shop a · AI Customer Service")).closest("[role=dialog]") as HTMLElement;
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     expect(mocks.mutate).not.toHaveBeenCalled();
@@ -385,15 +385,15 @@ describe("adding an exception", () => {
     backend.account = { enabled: true, releaseChatAssignment: false };
     backend.shops = [shop("a", { mode: "INHERIT", executor: "BACKEND" })];
     await renderSection();
-    expect(screen.getByText("No exceptions: every shop follows the account setting.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Add an exception" })).toBeTruthy();
+    expect(screen.getByText("No exceptions. Every store follows the account setting.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Add exception" })).toBeTruthy();
   });
 
   it("is not offered when no shop follows the account setting", async () => {
     backend.account = { enabled: true, releaseChatAssignment: false };
     backend.shops = [shop("a", { executor: "BACKEND" })];
     await renderSection();
-    expect(screen.queryByRole("button", { name: "Add an exception" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add exception" })).toBeNull();
   });
 });
 
@@ -406,21 +406,21 @@ describe("giving several shops the same own value", () => {
       shop("c", { mode: "INHERIT", executor: "BACKEND" }),
     ];
     await renderSection();
-    fireEvent.click(screen.getByRole("button", { name: "Add an exception" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add exception" }));
     const picker = await screen.findByRole("dialog");
     fireEvent.click(within(picker).getByRole("checkbox", { name: "Select Shop a" }));
     fireEvent.click(within(picker).getByRole("checkbox", { name: "Select Shop b" }));
-    fireEvent.click(within(picker).getByRole("button", { name: "Set 2 shops on their own" }));
+    fireEvent.click(within(picker).getByRole("button", { name: "Set 2 stores separately" }));
 
-    const dialog = (await screen.findByText(/Edit 2 shops together/)).closest("[role=dialog]") as HTMLElement;
-    expect(within(dialog).getByText(/these 2 shops all use this setting/)).toBeTruthy();
+    const dialog = (await screen.findByText(/Bulk edit 2 stores/)).closest("[role=dialog]") as HTMLElement;
+    expect(within(dialog).getByText(/these 2 stores will all use this setting/)).toBeTruthy();
     fireEvent.click(within(dialog).getByRole("checkbox", { name: /AI Customer Service/ }));
-    fireEvent.click(within(dialog).getByRole("button", { name: "Save to 2 shops" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save to 2 stores" }));
     const question = (await screen.findByText("Turn off AI Customer Service?")).closest("[role=dialog]") as HTMLElement;
-    expect(within(question).getByText(/the AI in these shops no longer replies/)).toBeTruthy();
+    expect(within(question).getByText(/the AI in these stores stops replying/)).toBeTruthy();
     fireEvent.click(within(question).getByRole("button", { name: "Turn off AI Customer Service" }));
 
-    await screen.findByText("Saved to 2 shops. They are now listed under shops with exceptions.");
+    await screen.findByText("Saved to 2 stores. They're now listed under stores with exceptions.");
     expect(calls(SET_SHOP_SETTING_SOURCE_MUTATION).map((call) => call.shopId).sort()).toEqual(["a", "b"]);
     expect(calls(UPDATE_SHOP_MUTATION).map((call) => call.id).sort()).toEqual(["a", "b"]);
     expect(find("a")).toMatchObject({ mode: "OWN", enabled: false });
@@ -432,12 +432,12 @@ describe("giving several shops the same own value", () => {
     backend.account = { enabled: true, releaseChatAssignment: false };
     backend.shops = [shop("a", { mode: "INHERIT", executor: "BACKEND" }), shop("b", { mode: "INHERIT", executor: "BACKEND" })];
     await renderSection();
-    fireEvent.click(screen.getByRole("button", { name: "Add an exception" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add exception" }));
     const picker = await screen.findByRole("dialog");
     fireEvent.click(within(picker).getByRole("checkbox", { name: "Select Shop b" }));
-    fireEvent.click(within(picker).getByRole("button", { name: "Set 1 shops on their own" }));
+    fireEvent.click(within(picker).getByRole("button", { name: "Set 1 stores separately" }));
     await screen.findByText("Shop b · AI Customer Service");
-    expect(screen.queryByText(/Edit 1 shops together/)).toBeNull();
+    expect(screen.queryByText(/Bulk edit 1 stores/)).toBeNull();
   });
 
   it("edits the ticked exception shops together, turning the AI on and giving each a runner", async () => {
@@ -446,13 +446,13 @@ describe("giving several shops the same own value", () => {
     await renderSection();
     fireEvent.click(screen.getByRole("checkbox", { name: "Select Shop a" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Select Shop b" }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit these shops together" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bulk edit" }));
 
-    const dialog = (await screen.findByText(/Edit 2 shops together/)).closest("[role=dialog]") as HTMLElement;
+    const dialog = (await screen.findByText(/Bulk edit 2 stores/)).closest("[role=dialog]") as HTMLElement;
     fireEvent.click(within(dialog).getByRole("checkbox", { name: /AI Customer Service/ }));
-    fireEvent.click(within(dialog).getByRole("button", { name: "Save to 2 shops" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save to 2 stores" }));
 
-    await screen.findByText("Saved to 2 shops. They are now listed under shops with exceptions.");
+    await screen.findByText("Saved to 2 stores. They're now listed under stores with exceptions.");
     expect(find("a")).toMatchObject({ enabled: true, executor: "DESKTOP" });
     expect(find("b")).toMatchObject({ enabled: true, executor: "DESKTOP" });
     expect(find("c")).toMatchObject({ enabled: false, executor: "NONE" });
@@ -476,19 +476,19 @@ describe("giving several shops the same own value", () => {
     await renderSection();
     fireEvent.click(screen.getByRole("checkbox", { name: "Select Shop a" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Select Shop b" }));
-    fireEvent.click(screen.getByRole("button", { name: "Edit these shops together" }));
-    const dialog = (await screen.findByText(/Edit 2 shops together/)).closest("[role=dialog]") as HTMLElement;
+    fireEvent.click(screen.getByRole("button", { name: "Bulk edit" }));
+    const dialog = (await screen.findByText(/Bulk edit 2 stores/)).closest("[role=dialog]") as HTMLElement;
     fireEvent.click(within(dialog).getByRole("checkbox", { name: /AI Customer Service/ }));
-    fireEvent.click(within(dialog).getByRole("button", { name: "Save to 2 shops" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save to 2 stores" }));
 
-    await within(dialog).findByText("Saved: 1 shops. Not saved: 1 shops");
+    await within(dialog).findByText("Saved: 1 stores · Not saved: 1 stores");
     expect(find("a").enabled).toBe(true);
     expect(find("b").enabled).toBe(false);
 
     refuse.clear();
     mocks.mutate.mockClear();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Retry the failed ones" }));
-    await screen.findByText("Saved to 2 shops. They are now listed under shops with exceptions.");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Retry failed" }));
+    await screen.findByText("Saved to 2 stores. They're now listed under stores with exceptions.");
     expect(find("b").enabled).toBe(true);
     expect(calls(UPDATE_SHOP_MUTATION).every((call) => call.id === "b")).toBe(true);
   });

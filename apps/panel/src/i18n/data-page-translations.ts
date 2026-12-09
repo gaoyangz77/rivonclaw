@@ -22,7 +22,7 @@ const labels = (
 });
 
 export const DATA_PAGE_TRANSLATIONS = {
-  en: labels("Analytics", "Data views", "Unpaid reachout"),
+  en: labels("Analytics", "Data views", "Unpaid order follow-up"),
   zh: labels("数据分析", "数据视图", "催付"),
   de: labels("Analysen", "Datenansichten", "Zahlungserinnerung"),
   es: labels("Análisis", "Vistas de datos", "Recordatorio de pago"),

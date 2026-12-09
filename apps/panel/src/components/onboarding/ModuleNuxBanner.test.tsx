@@ -271,7 +271,7 @@ describe("StoreDiagnosticPromptStrip & useStoreDiagnosticPrompts", () => {
       />,
     );
 
-    expect(screen.getByText("Try Asking AI in Chat · Brightloom Flagship")).toBeTruthy();
+    expect(screen.getByText("Try asking AI in Chat · Brightloom Flagship")).toBeTruthy();
     expect(screen.getByTestId("store-diag-progress-badge").textContent).toBe("Try 0/3");
 
     fireEvent.click(screen.getByTestId("store-diag-card-checkup"));

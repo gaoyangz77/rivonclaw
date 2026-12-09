@@ -38,7 +38,7 @@ describe("Creator Excel override copy", () => {
     expect(en.templateManualTagHint).toContain("rejected");
     expect(en.templateManualTagHint).not.toContain("created as non-sensitive");
     expect(en.templateDeveloperHint).not.toContain("no BD change");
-    expect(en.templateCreatorUidHint).toContain("Blank clears");
-    expect(en.templateCreatorNoteHint).toContain("Blank clears");
+    expect(en.templateCreatorUidHint).toContain("Leave blank to clear");
+    expect(en.templateCreatorNoteHint).toContain("Leave blank to clear");
   });
 });

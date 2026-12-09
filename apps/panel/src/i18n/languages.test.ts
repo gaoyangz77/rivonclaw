@@ -234,7 +234,7 @@ describe("panel i18n resources", () => {
 
   it("describes Campaign saves without promising that queued work was recalculated", () => {
     const expected = {
-      en: "Campaign configuration updated.",
+      en: "Campaign settings updated.",
       zh: "定邀计划配置已更新。",
       de: "Kampagnenkonfiguration aktualisiert.",
       es: "Configuración de la campaña actualizada.",

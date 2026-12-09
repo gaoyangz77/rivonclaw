@@ -29,13 +29,13 @@ afterEach(() => {
   signOut(entityStore);
 });
 
-const STARTER_MISSING = "Starter does not include this feature. It needs Growth or above.";
+const STARTER_MISSING = "Starter doesn't include this feature. Upgrade to Growth or higher to unlock it.";
 
 describe("PlanFeatureNotice", () => {
   it("names the group the feature needs and opens the plan page for a person who can", () => {
     seedPlan(entityStore, { enabled: true, group: "STARTER", catalog: true });
     render(<PlanFeatureNotice feature={GQL.PlanFeature.WmsInventory} />);
-    expect(screen.getByText("Your plan does not include this")).toBeTruthy();
+    expect(screen.getByText("Not included in your plan")).toBeTruthy();
     expect(screen.getByText(STARTER_MISSING)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "View plans" }));
     expect(openPanelRoute).toHaveBeenCalledWith("/account/billing");
@@ -45,7 +45,7 @@ describe("PlanFeatureNotice", () => {
     seedPlan(entityStore, { enabled: true, group: "STARTER", catalog: true, isOwner: false });
     render(<PlanFeatureNotice feature={GQL.PlanFeature.WmsInventory} />);
     expect(
-      screen.getByText(`${STARTER_MISSING} Please ask the account owner to upgrade the plan.`),
+      screen.getByText(`${STARTER_MISSING} Ask the account owner to upgrade the plan.`),
     ).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
   });
@@ -53,7 +53,7 @@ describe("PlanFeatureNotice", () => {
   it("gives a whole-page notice the page's name", () => {
     seedPlan(entityStore, { enabled: true, group: "STARTER", catalog: true });
     render(<PlanFeatureNotice feature={GQL.PlanFeature.WmsInventory} subject="Inventory" />);
-    expect(screen.getByText("Inventory: Your plan does not include this")).toBeTruthy();
+    expect(screen.getByText("Inventory: Not included in your plan")).toBeTruthy();
   });
 
   it("renders nothing when the plan includes the feature, credit plans are off, or the switch is unknown", () => {
@@ -74,7 +74,7 @@ describe("sub-account notices", () => {
   it("shows the counter only while credit plans are on", () => {
     seedPlan(entityStore, { enabled: true, group: "PROFESSIONAL", subAccounts: { active: 2, limit: 3 } });
     render(<PlanSubAccountCounter />);
-    expect(screen.getByText("Sub-accounts 2 / 3")).toBeTruthy();
+    expect(screen.getByText("Team members 2 / 3")).toBeTruthy();
     cleanup();
     seedPlan(entityStore, { enabled: false, subAccounts: { active: 2, limit: 3 } });
     const { container } = render(<PlanSubAccountCounter />);
@@ -84,12 +84,12 @@ describe("sub-account notices", () => {
   it("states the limit once it is reached, from the start on a limit of 0", () => {
     seedPlan(entityStore, { enabled: true, group: "PROFESSIONAL", subAccounts: { active: 3, limit: 3 } });
     render(<PlanSubAccountLimitNotice />);
-    expect(screen.getByText("Your plan's limit is reached")).toBeTruthy();
-    expect(screen.getByText("Your plan allows 3 sub-accounts and 3 are in use.")).toBeTruthy();
+    expect(screen.getByText("Plan limit reached")).toBeTruthy();
+    expect(screen.getByText("Your plan includes 3 team members, and 3 are currently in use.")).toBeTruthy();
     cleanup();
     seedPlan(entityStore, { enabled: true, group: "STARTER", subAccounts: { active: 0, limit: 0 } });
     render(<PlanSubAccountLimitNotice />);
-    expect(screen.getByText("Your plan allows 0 sub-accounts and 0 are in use.")).toBeTruthy();
+    expect(screen.getByText("Your plan includes 0 team members, and 0 are currently in use.")).toBeTruthy();
   });
 
   it("says nothing while a slot is free or credit plans are off", () => {
@@ -113,7 +113,7 @@ describe("PlanRefusalAlert", () => {
     seedPlan(entityStore, { enabled: true, group: "STARTER", isOwner: false });
     render(<PlanRefusalAlert error={limitRefusal(3, 3)} />);
     expect(
-      screen.getByText("Your plan allows 3 sub-accounts and 3 are in use. Please ask the account owner to upgrade the plan."),
+      screen.getByText("Your plan includes 3 team members, and 3 are currently in use. Ask the account owner to upgrade the plan."),
     ).toBeTruthy();
     cleanup();
     expect(render(<PlanRefusalAlert error={new Error("boom")} />).container.firstChild).toBeNull();

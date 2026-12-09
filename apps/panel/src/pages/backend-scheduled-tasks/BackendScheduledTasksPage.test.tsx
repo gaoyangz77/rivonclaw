@@ -178,7 +178,7 @@ describe("the task list", () => {
         throw gqlError("SCHEDULED_TASKS_DISABLED", "Scheduled tasks are not enabled");
       }),
     });
-    expect(screen.getByText("Scheduled tasks are not available")).toBeTruthy();
+    expect(screen.getByText("Scheduled tasks aren't available")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "New task" })).toBeNull();
     expect(api.create).not.toHaveBeenCalled();
   });
@@ -191,7 +191,7 @@ describe("the task list", () => {
         return [task("t1")];
       }),
     });
-    expect(screen.getByText("Scheduled tasks could not be loaded.")).toBeTruthy();
+    expect(screen.getByText("Couldn't load scheduled tasks.")).toBeTruthy();
     expect(screen.getByText("Network down")).toBeTruthy();
     fail = false;
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
@@ -271,7 +271,7 @@ describe("creating a task", () => {
       .toISOString()
       .slice(0, 16);
     fireEvent.change(dialog.getByLabelText("Date and time"), { target: { value: local } });
-    await userEvent.click(dialog.getByLabelText("Delete the task after it ran successfully"));
+    await userEvent.click(dialog.getByLabelText("Delete task after it succeeds"));
     await userEvent.click(dialog.getByRole("button", { name: "Create task" }));
 
     await waitFor(() => expect(api.create).toHaveBeenCalled());
@@ -289,7 +289,7 @@ describe("creating a task", () => {
 
     expect(dialog.getByText("Enter a name.")).toBeTruthy();
     expect(dialog.getByText("Enter what the assistant should do.")).toBeTruthy();
-    expect(dialog.getByText("The interval must be at least 5 minutes.")).toBeTruthy();
+    expect(dialog.getByText("Interval must be at least 5 minutes.")).toBeTruthy();
     expect(api.create).not.toHaveBeenCalled();
   });
 
@@ -300,7 +300,7 @@ describe("creating a task", () => {
       }),
     });
     await userEvent.click(dialog.getByRole("button", { name: "Create task" }));
-    expect(await dialog.findByText("The task was not accepted.")).toBeTruthy();
+    expect(await dialog.findByText("Invalid task settings.")).toBeTruthy();
     expect(dialog.getByText("Invalid cron expression: bad field")).toBeTruthy();
     expect((dialog.getByLabelText("Name") as HTMLInputElement).value).toBe("Digest");
   });
@@ -314,7 +314,7 @@ describe("creating a task", () => {
     await userEvent.click(dialog.getByRole("button", { name: "Create task" }));
     expect(
       await dialog.findByText(
-        "You have reached the limit of 3 scheduled tasks. Delete one to add another.",
+        "You've reached the limit of 3 scheduled tasks. Delete one to add another.",
       ),
     ).toBeTruthy();
   });
@@ -356,7 +356,7 @@ describe("editing a task", () => {
     const zoneSelect = dialog.getByLabelText("Time zone") as HTMLSelectElement;
     expect(zoneSelect.value).toBe("Asia/Shanghai");
     expect(zoneSelect.selectedOptions[0].textContent).toBe("China Standard Time · Asia/Shanghai");
-    expect(dialog.queryByLabelText("Switch the task on right away")).toBeNull();
+    expect(dialog.queryByLabelText("Enable task right away")).toBeNull();
 
     await userEvent.clear(dialog.getByLabelText("Name"));
     await userEvent.type(dialog.getByLabelText("Name"), "Renamed");
@@ -414,7 +414,7 @@ describe("deleting a task", () => {
 
   it("asks first, and deletes nothing when the person backs out", async () => {
     const { api } = await askToDelete();
-    expect(screen.getByText(/"Task t1" and its run history will be deleted/)).toBeTruthy();
+    expect(screen.getByText(/"Task t1" and its run history will be permanently deleted/)).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(api.remove).not.toHaveBeenCalled();
     expect(screen.getByText("Task t1")).toBeTruthy();
@@ -453,7 +453,7 @@ describe("running a task now", () => {
     });
     await userEvent.click(within(rowOf("Task t1")).getByRole("button", { name: /^Run now/ }));
     expect(
-      await screen.findByText("This task is still running. Try again when it has finished."),
+      await screen.findByText("This task is still running. Try again once it finishes."),
     ).toBeTruthy();
     // The control is usable again, and the message can be dismissed.
     expect(
@@ -462,7 +462,7 @@ describe("running a task now", () => {
     ).toBe(false);
     await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
     expect(
-      screen.queryByText("This task is still running. Try again when it has finished."),
+      screen.queryByText("This task is still running. Try again once it finishes."),
     ).toBeNull();
   });
 });
@@ -483,7 +483,7 @@ describe("run history", () => {
     expect(dialog.getByText("Succeeded")).toBeTruthy();
     expect(dialog.getByText("Failed")).toBeTruthy();
     expect(api.runs).toHaveBeenCalledWith({ taskId: "t1", limit: 20 });
-    expect(dialog.queryByRole("button", { name: "Show earlier runs" })).toBeNull();
+    expect(dialog.queryByRole("button", { name: "Load earlier runs" })).toBeNull();
   });
 
   it("pages backwards with the cursor the backend gave", async () => {
@@ -495,18 +495,18 @@ describe("run history", () => {
         nextBefore: null,
       });
     const { dialog } = await openHistory({ runs });
-    await userEvent.click(await dialog.findByRole("button", { name: "Show earlier runs" }));
+    await userEvent.click(await dialog.findByRole("button", { name: "Load earlier runs" }));
     expect(runs).toHaveBeenLastCalledWith({ taskId: "t1", before: "cursor-1", limit: 20 });
     expect(await dialog.findByText("Skipped")).toBeTruthy();
     expect(dialog.getByText("Succeeded")).toBeTruthy();
-    expect(dialog.queryByRole("button", { name: "Show earlier runs" })).toBeNull();
+    expect(dialog.queryByRole("button", { name: "Load earlier runs" })).toBeNull();
   });
 
   it("says so when the task never ran", async () => {
     const { dialog } = await openHistory({
       runs: vi.fn(async () => ({ runs: [], nextBefore: null })),
     });
-    expect(await dialog.findByText("This task has not run yet.")).toBeTruthy();
+    expect(await dialog.findByText("This task hasn't run yet.")).toBeTruthy();
   });
 
   it("closes", async () => {

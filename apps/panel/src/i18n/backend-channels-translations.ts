@@ -2,23 +2,23 @@
 export const backendChannelsTranslations = {
   en: {
     "title": "Channels",
-    "description": "Connect your Feishu app or WeChat bot so people can talk to your assistant from the chat app they already use.",
-    "desktopHint": "Disconnect an account on the desktop app before connecting it here. A Feishu app connected in two places splits its messages at random, and a WeChat bot connected in two places fights over its messages.",
-    "connectFeishu": "Connect Feishu",
+    "description": "Connect your Lark app or WeChat bot so your team can talk to the assistant from the chat app they already use.",
+    "desktopHint": "Disconnect an account in the desktop app before connecting it here. A Lark app connected in two places splits incoming messages unpredictably, and a WeChat bot connected in two places competes for messages.",
+    "connectFeishu": "Connect Lark",
     "connectWechat": "Connect WeChat",
     "loading": "Loading channels…",
     "retry": "Try again",
-    "loadFailed": "Could not load your channels",
+    "loadFailed": "Couldn't load your channels",
     "disabled": {
-      "title": "Channels are not available for your account yet",
-      "description": "Connecting Feishu or WeChat is being rolled out step by step. It will appear here as soon as it is turned on for you."
+      "title": "Channels aren't available for your account yet",
+      "description": "Lark and WeChat connections are rolling out gradually. They'll appear here as soon as they're enabled for your account."
     },
     "chatsHint": "Conversations with approved contacts appear in your chat list.",
     "openChats": "Open chats",
     "platform": {
       "FEISHU": {
-        "name": "Feishu",
-        "description": "Feishu or Lark apps connected with an App ID and secret."
+        "name": "Lark",
+        "description": "Lark or Feishu apps connected with an App ID and secret."
       },
       "WECHAT": {
         "name": "WeChat",
@@ -26,7 +26,7 @@ export const backendChannelsTranslations = {
       }
     },
     "empty": {
-      "FEISHU": "No Feishu app connected yet.",
+      "FEISHU": "No Lark app connected yet.",
       "WECHAT": "No WeChat bot connected yet."
     },
     "account": {
@@ -37,13 +37,13 @@ export const backendChannelsTranslations = {
         "manager": "Manager",
         "status": "Status details"
       },
-      "noInbound": "No message received yet",
+      "noInbound": "No messages received yet",
       "scannedBy": "Owner: {{id}}",
       "disconnect": "Disconnect",
       "disconnecting": "Disconnecting…",
       "confirm": {
         "title": "Disconnect this account?",
-        "message": "Its connection stops and its credentials and contacts are deleted. Past chats stay as history. You can connect it again later.",
+        "message": "This stops the connection and deletes its credentials and contacts. Past chats stay in your history, and you can reconnect anytime.",
         "confirm": "Disconnect",
         "cancel": "Cancel"
       }
@@ -57,17 +57,17 @@ export const backendChannelsTranslations = {
       "OFFLINE": "Offline"
     },
     "contacts": {
-      "pending": "Waiting for your approval",
-      "pendingHint": "Unknown senders get no reply until you approve them.",
-      "openPolicy": "Everyone who can message this bot gets a reply. Reject a contact to block them.",
+      "pending": "Waiting for approval",
+      "pendingHint": "Unknown senders don't receive replies until you approve them.",
+      "openPolicy": "Anyone who messages this bot receives a reply. Reject a contact to block them.",
       "approvedTitle": "Contacts",
-      "empty": "No contacts yet. Someone who writes to this bot will show up here for your approval.",
+      "empty": "No contacts yet. Anyone who messages this bot will appear here for approval.",
       "message": "Message: {{text}}",
       "noPreview": "No message preview",
-      "requestedAt": "Asked {{time}}",
+      "requestedAt": "Requested {{time}}",
       "source": {
-        "OWNER_SCAN": "Scanned the code",
-        "FIRST_MESSAGE": "Wrote first",
+        "OWNER_SCAN": "Scanned QR code",
+        "FIRST_MESSAGE": "Messaged first",
         "DESKTOP_IMPORT": "Imported from Desktop",
         "DESKTOP_ALLOWLIST": "Allowed on Desktop"
       },
@@ -78,22 +78,22 @@ export const backendChannelsTranslations = {
       },
       "approve": "Approve",
       "reject": "Reject",
-      "block": "Stop access"
+      "block": "Revoke access"
     },
     "assign": {
-      "label": "Belongs to",
+      "label": "Assigned to",
       "unassigned": "Unassigned",
       "mainAccount": "Main account (you)",
       "assignedTo": "Assigned to {{name}}",
-      "unassignedHint": "Still answered, as an unassigned contact.",
-      "wechatHint": "A WeChat bot has one contact. Assigning it also makes that person the bot’s manager.",
+      "unassignedHint": "Still answered as an unassigned contact.",
+      "wechatHint": "Each WeChat bot has one contact. Assigning it also makes that person the bot's manager.",
       "mine": "Assigned to you",
-      "mineEmpty": "No contact is assigned to you yet.",
+      "mineEmpty": "No contacts are assigned to you yet.",
       "confirm": {
         "title": "Assign this contact?",
-        "messageAssign": "{{contact}} will belong to {{name}}. A new, empty chat starts for this contact; the earlier chat stays as history.",
-        "messageAssignWechat": "{{contact}} will belong to {{name}}, and {{name}} will also manage this WeChat bot. A new, empty chat starts for this contact; the earlier chat stays as history.",
-        "messageClear": "{{contact}} will belong to no one and will be answered as an unassigned contact. A new, empty chat starts for this contact; the earlier chat stays as history.",
+        "messageAssign": "{{contact}} will be assigned to {{name}}. A new chat will start for this contact; previous messages remain in history.",
+        "messageAssignWechat": "{{contact}} will be assigned to {{name}}, and {{name}} will also manage this WeChat bot. A new chat will start for this contact; previous messages remain in history.",
+        "messageClear": "{{contact}} will be unassigned and answered as an unassigned contact. A new chat will start for this contact; previous messages remain in history.",
         "confirm": "Assign",
         "cancel": "Cancel"
       }
@@ -102,12 +102,12 @@ export const backendChannelsTranslations = {
       "rename": "Rename",
       "save": "Save",
       "cancel": "Cancel",
-      "hint": "Up to {{max}} characters. Leave it empty to use the default name.",
+      "hint": "Up to {{max}} characters. Leave blank to use the default name.",
       "accountName": "Account name",
       "contactName": "Contact name"
     },
     "feishu": {
-      "title": "Connect a Feishu app",
+      "title": "Connect a Lark app",
       "appId": "App ID",
       "appIdHint": "Starts with cli_",
       "appSecret": "App Secret",
@@ -116,37 +116,37 @@ export const backendChannelsTranslations = {
       "domainFeishu": "Feishu",
       "domainLark": "Lark",
       "setupTitle": "Before you connect",
-      "setupEvent": "In the Feishu developer console, subscribe the app to the im.message.receive_v1 event and choose “Receive events through persistent connection” (长连接). We cannot check this for you: without it the app connects but receives nothing.",
-      "setupPermission": "Give the app permission to read and send messages.",
+      "setupEvent": "In the Lark or Feishu developer console, subscribe the app to the im.message.receive_v1 event and select “Receive events through persistent connection.” We can't verify this automatically — without it, the app connects but receives no messages.",
+      "setupPermission": "Grant the app permission to read and send messages.",
       "submit": "Connect",
-      "submitting": "Checking with Feishu…",
+      "submitting": "Checking with Lark…",
       "cancel": "Cancel",
       "error": {
         "appIdRequired": "Enter the App ID",
-        "appIdFormat": "The App ID starts with cli_",
+        "appIdFormat": "App ID must start with cli_",
         "secretRequired": "Enter the App Secret",
-        "failed": "Could not connect"
+        "failed": "Couldn't connect"
       }
     },
     "wechat": {
       "title": "Connect a WeChat bot",
-      "starting": "Getting a QR code…",
-      "scan": "Scan this code with WeChat on your phone. The person who scans becomes the bot’s first approved contact.",
+      "starting": "Generating QR code…",
+      "scan": "Scan this QR code with WeChat on your phone. Whoever scans becomes the bot's first approved contact.",
       "qrAlt": "WeChat login QR code",
-      "scanned": "Scanned. Confirm the login on your phone.",
-      "verifyTitle": "Enter the number shown on your phone",
-      "verifyLabel": "Number on your phone",
+      "scanned": "Scanned. Confirm sign-in on your phone.",
+      "verifyTitle": "Enter the code shown on your phone",
+      "verifyLabel": "Code on your phone",
       "verifySubmit": "Continue",
-      "verifying": "Checking…",
+      "verifying": "Verifying…",
       "confirmed": "Connected. The bot is ready.",
-      "expired": "The code expired. Get a new one.",
-      "failed": "The login failed.",
+      "expired": "The QR code expired. Request a new one.",
+      "failed": "Sign-in failed.",
       "again": "Get a new code",
       "close": "Close",
       "cancel": "Cancel",
-      "startFailed": "Could not start the login",
-      "qrFailed": "Could not draw the QR code",
-      "severalHint": "To serve several WeChat people, add one WeChat account for each of them."
+      "startFailed": "Couldn't start sign-in",
+      "qrFailed": "Couldn't render the QR code",
+      "severalHint": "To support multiple WeChat users, add one WeChat account per person."
     }
   },
   zh: {

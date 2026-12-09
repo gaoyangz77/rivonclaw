@@ -2,19 +2,19 @@ export const AFFILIATE_CREATOR_EXPORT_COPY = {
   en: {
     templateReadOnly: "Read-only",
     templatePerformanceHint:
-      "Creator performance as of the export, for reference only. Ignored on upload; do not edit.",
-    creatorExport: "Export filtered Creators",
-    creatorExportProgress: "Exporting · {{count}} Creators",
-    creatorExportEmpty: "No Creators match the current filters.",
+      "Creator performance at the time of export, for reference only. Ignored on upload—do not edit.",
+    creatorExport: "Export filtered creators",
+    creatorExportProgress: "Exporting · {{count}} creators",
+    creatorExportEmpty: "No creators match the current filters.",
     creatorExportSkippedWithoutUsername:
-      "Exported {{count}} Creators. Skipped {{skipped}} that TikTok shows without a username (usually deactivated accounts); they can't be updated by upload.",
+      "Exported {{count}} creators. Skipped {{skipped}} without a TikTok username (typically deactivated accounts), as they can't be updated via upload.",
     creatorExportOnlyWithoutUsername:
-      "Nothing to export: TikTok shows none of the {{skipped}} matching Creators with a username (usually deactivated accounts).",
+      "Nothing to export: none of the {{skipped}} matching creators have a TikTok username (typically deactivated accounts).",
     creatorUpdateMode: "Fields to update",
     creatorUpdateFull: "All template fields",
-    creatorUpdateBdOnlyMode: "BD only",
+    creatorUpdateBdOnlyMode: "Creator Manager only",
     creatorUpdateBdOnlyHint:
-      "Update only BD assignments. Protection, tags and notes stay unchanged. A blank BD returns the Creator to Public creators.",
+      "Update Creator Manager assignments only. Protection, tags, and notes stay unchanged. Leaving the Creator Manager blank returns the creator to Public creators.",
   },
   zh: {
     templateReadOnly: "只读",
