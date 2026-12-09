@@ -7,9 +7,9 @@ import {
 } from "../service-policy.js";
 
 describe("closeout build switch", () => {
-  it("ships off: a normal runtime that runs business services", () => {
-    expect(DESKTOP_CLOSEOUT_BUILD).toBe(false);
-    expect(DESKTOP_RUNS_BUSINESS_SERVICES).toBe(true);
+  it("ships on: the closeout migration tool, which runs no business services", () => {
+    expect(DESKTOP_CLOSEOUT_BUILD).toBe(true);
+    expect(DESKTOP_RUNS_BUSINESS_SERVICES).toBe(false);
   });
 
   it("derives business services from the switch", () => {

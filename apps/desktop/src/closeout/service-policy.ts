@@ -30,7 +30,7 @@ import { DESKTOP_VERSION_HEADER } from "@rivonclaw/core";
  * must therefore never send it, or on cutover day it would be let in and keep running
  * business services.
  */
-export const DESKTOP_CLOSEOUT_BUILD = false;
+export const DESKTOP_CLOSEOUT_BUILD = true;
 
 export const DESKTOP_RUNS_BUSINESS_SERVICES = !DESKTOP_CLOSEOUT_BUILD;
 
