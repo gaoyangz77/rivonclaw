@@ -509,6 +509,8 @@ function createSampleReviewWorkItem(
     reviewDisposition: GQL.AffiliateSampleReviewDisposition.Open,
     reviewDispositionRevision: 1,
     merchantReviewByShopRules: false,
+    appliedAt: "2026-05-11T00:00:00.000Z",
+    appliedAtBasis: GQL.AffiliateSampleAppliedAtBasis.FirstObserved,
     firstObservedAt: "2026-05-11T00:00:00.000Z",
     lastObservedAt: "2026-05-11T00:01:00.000Z",
     lastSyncSource: GQL.AffiliateProjectionSyncSource.AirflowReconcile,
