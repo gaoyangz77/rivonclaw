@@ -116,7 +116,7 @@ describe("creator list detail", () => {
     );
     expect(screen.getByText("查看达人名单")).toBeTruthy();
     expect(screen.getByText("✓6")).toBeTruthy();
-    expect(screen.getByText("…1")).toBeTruthy();
+    expect(screen.getByText("排队 1")).toBeTruthy();
     expect(screen.getByText("✕3")).toBeTruthy();
   });
 
@@ -142,7 +142,7 @@ describe("creator list detail", () => {
         },
       });
     render(<AffiliateCampaignCreatorListPanel campaignId="c1" progress={progress} />);
-    for (const label of ["已匹配", "查找中", "未找到", "不唯一", "查找失败", "已进入联系流程"]) {
+    for (const label of ["已匹配", "排队中", "未找到", "不唯一", "查找失败", "已进入联系流程"]) {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     }
     expect(await screen.findByText("第 3 行：ghost")).toBeTruthy();
@@ -167,7 +167,44 @@ describe("creator list detail", () => {
       />,
     );
     expect(query).not.toHaveBeenCalled();
-    expect(screen.getByText("所有用户名都已匹配或仍在查找中。")).toBeTruthy();
+    expect(screen.getByText("所有用户名都已匹配或仍在排队中。")).toBeTruthy();
     expect(screen.getByText(/名单中的达人已全部使用/)).toBeTruthy();
+  });
+
+  it("says how many creators are queued and that the found ones are contacted meanwhile", () => {
+    query.mockResolvedValue({
+      data: { affiliateCampaignCreatorListEntries: { items: [], nextCursor: null } },
+    });
+    render(<AffiliateCampaignCreatorListPanel campaignId="c1" progress={progress} />);
+    expect(screen.getByText("还有 1 位达人在排队中")).toBeTruthy();
+    expect(screen.getByText(/已经找到的 6 位达人照常联系/)).toBeTruthy();
+    expect(screen.getByText(/TikTok 限制了搜索次数/)).toBeTruthy();
+  });
+
+  it("warns when every found creator was contacted and the campaign waits on the queue", () => {
+    query.mockResolvedValue({
+      data: { affiliateCampaignCreatorListEntries: { items: [], nextCursor: null } },
+    });
+    render(
+      <AffiliateCampaignCreatorListPanel
+        campaignId="c1"
+        progress={progress}
+        stopReason="WAITING_FOR_CREATOR_LIST_LOOKUP"
+      />,
+    );
+    expect(screen.getByText("找到的达人都联系过了，还有 1 位在排队中")).toBeTruthy();
+    expect(screen.getByText(/查到一位就联系一位/)).toBeTruthy();
+    expect(screen.queryByText(/照常联系/)).toBeNull();
+  });
+
+  it("shows no queue notice once nothing is queued", () => {
+    render(
+      <AffiliateCampaignCreatorListPanel
+        campaignId="c1"
+        progress={{ ...progress, pendingLookup: 0, notFound: 0, ambiguous: 0, lookupFailed: 0 }}
+      />,
+    );
+    expect(screen.queryByText(/位达人在排队中/)).toBeNull();
+    expect(screen.queryByText(/TikTok 限制了搜索次数/)).toBeNull();
   });
 });

@@ -147,7 +147,7 @@ export function AffiliateCampaignCreatorListSection({
 }
 
 /**
- * Campaign detail header toggle. Collapsed it still shows matched, still-being-looked-up and
+ * Campaign detail header toggle. Collapsed it still shows matched, queued and
  * unmatched counts, so a seller sees at a glance whether any username needs attention.
  */
 export function AffiliateCampaignCreatorListToggle({
@@ -167,7 +167,9 @@ export function AffiliateCampaignCreatorListToggle({
         <span className="affiliate-creator-list-toggle-counts" aria-hidden="true">
           <span className="is-resolved">✓{progress.resolved}</span>
           {progress.pendingLookup > 0 && (
-            <span className="is-pending">…{progress.pendingLookup}</span>
+            <span className="is-pending">
+              {t(`${KEY_PREFIX}detail.pendingShort`, { count: progress.pendingLookup })}
+            </span>
           )}
           {problemCount(progress) > 0 && (
             <span className="is-problem">✕{problemCount(progress)}</span>
@@ -274,9 +276,16 @@ export function AffiliateCampaignCreatorListPanel({
         ["fed", progress.fed],
       ]
     : [];
-  const stopLabel =
-    stopReason === "WAITING_FOR_CREATOR_LIST_LOOKUP" || stopReason === "CREATOR_LIST_EXHAUSTED"
-      ? t(`${KEY_PREFIX}stopReason.${stopReason}`)
+  const exhaustedLabel =
+    stopReason === "CREATOR_LIST_EXHAUSTED" ? t(`${KEY_PREFIX}stopReason.${stopReason}`) : null;
+  // Usernames still waiting for a TikTok search. Today's run having nothing left to contact
+  // means the campaign itself is waiting on that queue, which is worth a stronger tone.
+  const queued = progress && progress.pendingLookup > 0 ? progress : null;
+  const campaignWaiting = stopReason === "WAITING_FOR_CREATOR_LIST_LOOKUP";
+  const queuedLead = campaignWaiting
+    ? t(`${KEY_PREFIX}detail.waitingBody`)
+    : queued && queued.resolved > 0
+      ? t(`${KEY_PREFIX}detail.queuedFound`, { count: queued.resolved })
       : null;
 
   return (
@@ -295,7 +304,23 @@ export function AffiliateCampaignCreatorListPanel({
           ))}
         </dl>
       )}
-      {stopLabel && <p className="affiliate-creator-list-note">{stopLabel}</p>}
+      {queued && (
+        <TkAlert
+          tone={campaignWaiting ? "warning" : "info"}
+          title={t(`${KEY_PREFIX}detail.${campaignWaiting ? "waitingTitle" : "queuedTitle"}`, {
+            count: queued.pendingLookup,
+          })}
+        >
+          {queuedLead && (
+            <>
+              {queuedLead}
+              <br />
+            </>
+          )}
+          {t(`${KEY_PREFIX}detail.queueReason`)}
+        </TkAlert>
+      )}
+      {exhaustedLabel && <p className="affiliate-creator-list-note">{exhaustedLabel}</p>}
       <div className="affiliate-creator-list-problems">
         <strong>{t(`${KEY_PREFIX}detail.problemTitle`)}</strong>
         {progress && unmatchedCount === 0 ? (

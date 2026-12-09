@@ -7,7 +7,7 @@ const en = {
   strategyDescription:
     "Upload a list of creator usernames to reach those exact creators—no searching or filtering.",
   strategyOrder:
-    "Creators already on record match immediately; the rest are looked up one at a time (about one every 2 minutes per store).",
+    "Creators already on record match immediately. The rest are searched on TikTok one by one, in a queue shared by all campaigns, which can take a long time.",
   sectionTitle: "Creator list",
   sectionDescription:
     "Download the template, enter one creator username per row in the creator_username column, and upload the file (.xlsx, .xls, or .csv).",
@@ -28,7 +28,7 @@ const en = {
   existingList:
     "Current list: {{total}} usernames. Uploading a new file replaces it; creators you've already contacted won't be contacted again.",
   lookupNote:
-    "Creators already on record match immediately. The rest are looked up one at a time (about one every 2 minutes per store), and results appear in campaign details.",
+    "Creators already on record match immediately. The rest are searched on TikTok one by one, in a queue shared by all campaigns, which can take a long time. Progress appears in campaign details.",
   selectionSummary: "Reaches only the creators in your uploaded list",
   screeningHint:
     "Creators on your list skip AI screening and don't receive an AI score. Protection, cooldown, and duplicate-contact rules still apply.",
@@ -50,18 +50,24 @@ const en = {
     hideList: "Hide creator list",
     title: "Creator list progress",
     resolved: "Matched",
-    pendingLookup: "Looking up",
+    pendingLookup: "Queued",
+    pendingShort: "{{count}} queued",
+    queuedTitle: "{{count}} creators are still queued",
+    queuedFound: "The {{count}} creators already found are being contacted as usual. You don't need to wait for the whole list.",
+    waitingTitle: "Every creator found has been contacted; {{count}} are still queued",
+    waitingBody: "Each creator is contacted as soon as they are found. You don't need to do anything.",
+    queueReason: "These creators have to be searched on TikTok one by one. TikTok limits how many searches we can run, and all campaigns share that queue, so it is slow.",
     notFound: "Not found",
     ambiguous: "Ambiguous",
     lookupFailed: "Lookup failed",
     fed: "Sent to outreach",
     problemTitle: "Unmatched usernames",
-    problemEmpty: "Every username has been matched or is still being looked up.",
+    problemEmpty: "Every username has been matched or is still queued.",
     loadMore: "Load more",
     loadFailed: "Couldn't load the creator list.",
   },
   status: {
-    PENDING_LOOKUP: "Looking up",
+    PENDING_LOOKUP: "Queued",
     RESOLVED: "Matched",
     NOT_FOUND: "Not found",
     AMBIGUOUS: "Ambiguous",
@@ -72,7 +78,6 @@ const en = {
     MARKETPLACE_SEARCH: "Found via search",
   },
   stopReason: {
-    WAITING_FOR_CREATOR_LIST_LOOKUP: "Waiting for creator lookups to finish",
     CREATOR_LIST_EXHAUSTED:
       "Every creator in your list has been reached. Upload more usernames to continue.",
   },
@@ -94,7 +99,8 @@ const zh: CreatorListCopy = {
   strategyKicker: "按名单",
   strategyTitle: "达人名单",
   strategyDescription: "上传达人用户名名单，只联系名单里的达人，不做搜索和筛选。",
-  strategyOrder: "系统里已有记录的达人会立即匹配，其余的逐个查找，每个店铺约每 2 分钟查一个。",
+  strategyOrder:
+    "系统里已有记录的达人会立即匹配。其余的要逐个在 TikTok 上搜索，所有计划一起排队，可能要等较长时间。",
   sectionTitle: "达人名单",
   sectionDescription:
     "下载模板，在 creator_username 列中每行填一个达人用户名，然后上传文件（.xlsx、.xls 或 .csv）。",
@@ -114,7 +120,7 @@ const zh: CreatorListCopy = {
   listRequired: "请先上传达人名单再继续。",
   existingList: "当前名单：{{total}} 个用户名。上传新文件会替换它；已联系过的达人不会被重复联系。",
   lookupNote:
-    "系统里已有记录的达人会立即匹配，其余的逐个查找，每个店铺约每 2 分钟查一个，结果会显示在计划详情中。",
+    "系统里已有记录的达人会立即匹配。其余的要逐个在 TikTok 上搜索，所有计划一起排队，可能要等较长时间。进度显示在计划详情中。",
   selectionSummary: "只联系你上传名单中的达人",
   screeningHint: "名单中的达人不做筛选，也没有 AI 评分。保护期、冷却期和已联系过的规则仍然适用。",
   notScreened: "来自名单",
@@ -135,18 +141,24 @@ const zh: CreatorListCopy = {
     hideList: "收起达人名单",
     title: "达人名单进度",
     resolved: "已匹配",
-    pendingLookup: "查找中",
+    pendingLookup: "排队中",
+    pendingShort: "排队 {{count}}",
+    queuedTitle: "还有 {{count}} 位达人在排队中",
+    queuedFound: "已经找到的 {{count}} 位达人照常联系，不用等全部查完。",
+    waitingTitle: "找到的达人都联系过了，还有 {{count}} 位在排队中",
+    waitingBody: "查到一位就联系一位，计划不用你操作。",
+    queueReason: "这些达人要逐个在 TikTok 上搜索。TikTok 限制了搜索次数，所有计划一起排队，所以比较慢。",
     notFound: "未找到",
     ambiguous: "不唯一",
     lookupFailed: "查找失败",
     fed: "已进入联系流程",
     problemTitle: "未能匹配的用户名",
-    problemEmpty: "所有用户名都已匹配或仍在查找中。",
+    problemEmpty: "所有用户名都已匹配或仍在排队中。",
     loadMore: "加载更多",
     loadFailed: "无法加载名单。",
   },
   status: {
-    PENDING_LOOKUP: "查找中",
+    PENDING_LOOKUP: "排队中",
     RESOLVED: "已匹配",
     NOT_FOUND: "未找到",
     AMBIGUOUS: "不唯一",
@@ -157,7 +169,6 @@ const zh: CreatorListCopy = {
     MARKETPLACE_SEARCH: "搜索找到",
   },
   stopReason: {
-    WAITING_FOR_CREATOR_LIST_LOOKUP: "正在等待名单中的达人完成查找",
     CREATOR_LIST_EXHAUSTED: "名单中的达人已全部使用，上传更多用户名即可继续。",
   },
   readinessListEmpty: "达人名单为空，请上传名单后开始。",
@@ -177,7 +188,7 @@ const de: CreatorListCopy = {
   strategyDescription:
     "Laden Sie eine Liste von Creator-Benutzernamen hoch und erreichen Sie genau diese Creator. Es wird nichts gesucht oder gefiltert.",
   strategyOrder:
-    "Creator, die wir bereits erfasst haben, werden sofort zugeordnet; die übrigen werden nacheinander gesucht, etwa einer alle 2 Minuten pro Shop.",
+    "Creator, die wir bereits erfasst haben, werden sofort zugeordnet. Die übrigen werden einzeln auf TikTok gesucht, in einer Warteschlange für alle Kampagnen; das kann lange dauern.",
   sectionTitle: "Creator-Liste",
   sectionDescription:
     "Laden Sie die Vorlage herunter, tragen Sie pro Zeile einen Creator-Benutzernamen in die Spalte creator_username ein und laden Sie die Datei hoch (.xlsx, .xls oder .csv).",
@@ -200,7 +211,7 @@ const de: CreatorListCopy = {
   existingList:
     "Aktuelle Liste: {{total}} Benutzernamen. Ein neuer Upload ersetzt sie; bereits erreichte Creator werden nicht erneut erreicht.",
   lookupNote:
-    "Creator, die wir bereits erfasst haben, werden sofort zugeordnet. Die übrigen werden nacheinander gesucht, etwa einer alle 2 Minuten pro Shop; die Ergebnisse erscheinen in den Kampagnendetails.",
+    "Creator, die wir bereits erfasst haben, werden sofort zugeordnet. Die übrigen werden einzeln auf TikTok gesucht, in einer Warteschlange für alle Kampagnen; das kann lange dauern. Der Fortschritt erscheint in den Kampagnendetails.",
   selectionSummary: "Erreicht genau die Creator Ihrer hochgeladenen Liste",
   screeningHint:
     "Creator auf Ihrer Liste werden nicht gefiltert und erhalten keine KI-Bewertung. Schutz-, Wartezeit- und Bereits-kontaktiert-Regeln gelten weiterhin.",
@@ -222,18 +233,24 @@ const de: CreatorListCopy = {
     hideList: "Creator-Liste ausblenden",
     title: "Fortschritt der Creator-Liste",
     resolved: "Zugeordnet",
-    pendingLookup: "Wird gesucht",
+    pendingLookup: "In der Warteschlange",
+    pendingShort: "{{count}} wartend",
+    queuedTitle: "{{count}} Creator warten noch in der Warteschlange",
+    queuedFound: "Die {{count}} bereits gefundenen Creator werden wie gewohnt kontaktiert. Sie müssen nicht auf die ganze Liste warten.",
+    waitingTitle: "Alle gefundenen Creator wurden kontaktiert; {{count}} warten noch",
+    waitingBody: "Jeder Creator wird kontaktiert, sobald er gefunden ist. Sie müssen nichts tun.",
+    queueReason: "Diese Creator müssen einzeln auf TikTok gesucht werden. TikTok begrenzt die Zahl der Suchen, und alle Kampagnen teilen sich die Warteschlange, daher dauert es.",
     notFound: "Nicht gefunden",
     ambiguous: "Nicht eindeutig",
     lookupFailed: "Suche fehlgeschlagen",
     fed: "An die Ansprache übergeben",
     problemTitle: "Benutzernamen, die nicht zugeordnet werden konnten",
-    problemEmpty: "Alle Benutzernamen sind zugeordnet oder werden noch gesucht.",
+    problemEmpty: "Jeder Benutzername wurde zugeordnet oder wartet noch.",
     loadMore: "Mehr laden",
     loadFailed: "Die Liste konnte nicht geladen werden.",
   },
   status: {
-    PENDING_LOOKUP: "Wird gesucht",
+    PENDING_LOOKUP: "In der Warteschlange",
     RESOLVED: "Zugeordnet",
     NOT_FOUND: "Nicht gefunden",
     AMBIGUOUS: "Nicht eindeutig",
@@ -244,7 +261,6 @@ const de: CreatorListCopy = {
     MARKETPLACE_SEARCH: "Per Suche gefunden",
   },
   stopReason: {
-    WAITING_FOR_CREATOR_LIST_LOOKUP: "Wartet darauf, dass die Creator Ihrer Liste gesucht werden",
     CREATOR_LIST_EXHAUSTED:
       "Alle Creator Ihrer Liste wurden verwendet. Laden Sie weitere Benutzernamen hoch, um fortzufahren.",
   },
@@ -268,7 +284,7 @@ const es: CreatorListCopy = {
   strategyDescription:
     "Sube una lista de nombres de usuario de creadores y llega exactamente a esos creadores. No se busca ni se filtra nada.",
   strategyOrder:
-    "Los creadores que ya tenemos registrados se emparejan al instante; el resto se busca uno a uno, aproximadamente uno cada 2 minutos por tienda.",
+    "Los creadores que ya tenemos registrados se emparejan al instante. El resto se busca uno a uno en TikTok, en una cola compartida por todas las campañas, y puede tardar bastante.",
   sectionTitle: "Lista de creadores",
   sectionDescription:
     "Descarga la plantilla, escribe un nombre de usuario de creador por fila en la columna creator_username y sube el archivo (.xlsx, .xls o .csv).",
@@ -289,7 +305,7 @@ const es: CreatorListCopy = {
   existingList:
     "Lista actual: {{total}} nombres de usuario. Al subir un archivo nuevo se reemplaza; los creadores ya contactados no se vuelven a contactar.",
   lookupNote:
-    "Los creadores que ya tenemos registrados se emparejan al instante. El resto se busca uno a uno, aproximadamente uno cada 2 minutos por tienda, y los resultados aparecen en los detalles de la campaña.",
+    "Los creadores que ya tenemos registrados se emparejan al instante. El resto se busca uno a uno en TikTok, en una cola compartida por todas las campañas, y puede tardar bastante. El progreso aparece en los detalles de la campaña.",
   selectionSummary: "Llega exactamente a los creadores de tu lista subida",
   screeningHint:
     "Los creadores de tu lista no se filtran ni reciben puntuación de la IA. Siguen aplicándose las reglas de protección, de enfriamiento y de ya contactados.",
@@ -311,18 +327,24 @@ const es: CreatorListCopy = {
     hideList: "Ocultar lista de creadores",
     title: "Progreso de la lista de creadores",
     resolved: "Emparejados",
-    pendingLookup: "En búsqueda",
+    pendingLookup: "En cola",
+    pendingShort: "{{count}} en cola",
+    queuedTitle: "Quedan {{count}} creadores en cola",
+    queuedFound: "Los {{count}} creadores ya encontrados se contactan con normalidad. No hace falta esperar a toda la lista.",
+    waitingTitle: "Ya se contactó a todos los creadores encontrados; quedan {{count}} en cola",
+    waitingBody: "Cada creador se contacta en cuanto se encuentra. No tienes que hacer nada.",
+    queueReason: "Estos creadores se buscan uno a uno en TikTok. TikTok limita el número de búsquedas y todas las campañas comparten la cola, por eso va lento.",
     notFound: "No encontrados",
     ambiguous: "Ambiguos",
     lookupFailed: "Búsqueda fallida",
     fed: "Enviados a contacto",
     problemTitle: "Nombres de usuario que no se pudieron emparejar",
-    problemEmpty: "Todos los nombres de usuario están emparejados o se siguen buscando.",
+    problemEmpty: "Todos los nombres de usuario están emparejados o siguen en cola.",
     loadMore: "Cargar más",
     loadFailed: "No se pudo cargar la lista.",
   },
   status: {
-    PENDING_LOOKUP: "En búsqueda",
+    PENDING_LOOKUP: "En cola",
     RESOLVED: "Emparejado",
     NOT_FOUND: "No encontrado",
     AMBIGUOUS: "Ambiguo",
@@ -333,7 +355,6 @@ const es: CreatorListCopy = {
     MARKETPLACE_SEARCH: "Encontrado por búsqueda",
   },
   stopReason: {
-    WAITING_FOR_CREATOR_LIST_LOOKUP: "Esperando a que se busquen los creadores de tu lista",
     CREATOR_LIST_EXHAUSTED:
       "Se han usado todos los creadores de tu lista. Sube más nombres de usuario para continuar.",
   },
@@ -357,7 +378,7 @@ const fr: CreatorListCopy = {
   strategyDescription:
     "Importez une liste de noms d’utilisateur de créateurs et contactez exactement ces créateurs. Rien n’est recherché ni filtré.",
   strategyOrder:
-    "Les créateurs déjà enregistrés chez nous sont associés immédiatement ; les autres sont recherchés un par un, environ un toutes les 2 minutes par boutique.",
+    "Les créateurs déjà connus sont associés immédiatement. Les autres sont recherchés un par un sur TikTok, dans une file partagée par toutes les campagnes, ce qui peut prendre du temps.",
   sectionTitle: "Liste de créateurs",
   sectionDescription:
     "Téléchargez le modèle, saisissez un nom d’utilisateur de créateur par ligne dans la colonne creator_username, puis importez le fichier (.xlsx, .xls ou .csv).",
@@ -379,7 +400,7 @@ const fr: CreatorListCopy = {
   existingList:
     "Liste actuelle : {{total}} noms d’utilisateur. Importer un nouveau fichier la remplace ; les créateurs déjà contactés ne le sont pas de nouveau.",
   lookupNote:
-    "Les créateurs déjà enregistrés chez nous sont associés immédiatement. Les autres sont recherchés un par un, environ un toutes les 2 minutes par boutique, et les résultats apparaissent dans les détails de la campagne.",
+    "Les créateurs déjà connus sont associés immédiatement. Les autres sont recherchés un par un sur TikTok, dans une file partagée par toutes les campagnes, ce qui peut prendre du temps. La progression s'affiche dans les détails de la campagne.",
   selectionSummary: "Contacte exactement les créateurs de votre liste importée",
   screeningHint:
     "Les créateurs de votre liste ne sont pas filtrés et n’ont pas de note de l’IA. Les règles de protection, de délai d’attente et de contact déjà établi s’appliquent toujours.",
@@ -401,18 +422,24 @@ const fr: CreatorListCopy = {
     hideList: "Masquer la liste de créateurs",
     title: "Avancement de la liste de créateurs",
     resolved: "Associés",
-    pendingLookup: "En recherche",
+    pendingLookup: "En file d'attente",
+    pendingShort: "{{count}} en attente",
+    queuedTitle: "{{count}} créateurs sont encore en file d'attente",
+    queuedFound: "Les {{count}} créateurs déjà trouvés sont contactés normalement. Inutile d'attendre toute la liste.",
+    waitingTitle: "Tous les créateurs trouvés ont été contactés ; {{count}} sont encore en attente",
+    waitingBody: "Chaque créateur est contacté dès qu'il est trouvé. Vous n'avez rien à faire.",
+    queueReason: "Ces créateurs doivent être recherchés un par un sur TikTok. TikTok limite le nombre de recherches et toutes les campagnes partagent la file, c'est donc lent.",
     notFound: "Introuvables",
     ambiguous: "Ambigus",
     lookupFailed: "Recherche échouée",
     fed: "Transmis à la prise de contact",
     problemTitle: "Noms d’utilisateur qui n’ont pas pu être associés",
-    problemEmpty: "Tous les noms d’utilisateur sont associés ou encore en cours de recherche.",
+    problemEmpty: "Chaque nom d'utilisateur est associé ou encore en file d'attente.",
     loadMore: "Charger plus",
     loadFailed: "La liste n’a pas pu être chargée.",
   },
   status: {
-    PENDING_LOOKUP: "En recherche",
+    PENDING_LOOKUP: "En file d'attente",
     RESOLVED: "Associé",
     NOT_FOUND: "Introuvable",
     AMBIGUOUS: "Ambigu",
@@ -423,7 +450,6 @@ const fr: CreatorListCopy = {
     MARKETPLACE_SEARCH: "Trouvé par recherche",
   },
   stopReason: {
-    WAITING_FOR_CREATOR_LIST_LOOKUP: "En attente de la recherche des créateurs de votre liste",
     CREATOR_LIST_EXHAUSTED:
       "Tous les créateurs de votre liste ont été utilisés. Importez d’autres noms d’utilisateur pour continuer.",
   },
@@ -447,7 +473,7 @@ const id: CreatorListCopy = {
   strategyDescription:
     "Unggah daftar username kreator dan jangkau tepat kreator tersebut. Tidak ada pencarian atau penyaringan.",
   strategyOrder:
-    "Kreator yang sudah kami catat langsung dicocokkan; sisanya dicari satu per satu, sekitar satu setiap 2 menit per toko.",
+    "Kreator yang sudah tercatat langsung dicocokkan. Sisanya dicari satu per satu di TikTok, dalam antrean bersama semua kampanye, dan bisa memakan waktu lama.",
   sectionTitle: "Daftar kreator",
   sectionDescription:
     "Unduh templat, isi satu username kreator per baris pada kolom creator_username, lalu unggah file (.xlsx, .xls, atau .csv).",
@@ -468,7 +494,7 @@ const id: CreatorListCopy = {
   existingList:
     "Daftar saat ini: {{total}} username. Mengunggah file baru akan menggantinya; kreator yang sudah dihubungi tidak dihubungi lagi.",
   lookupNote:
-    "Kreator yang sudah kami catat langsung dicocokkan. Sisanya dicari satu per satu, sekitar satu setiap 2 menit per toko, dan hasilnya muncul di detail kampanye.",
+    "Kreator yang sudah tercatat langsung dicocokkan. Sisanya dicari satu per satu di TikTok, dalam antrean bersama semua kampanye, dan bisa memakan waktu lama. Progresnya tampil di detail kampanye.",
   selectionSummary: "Menjangkau tepat kreator dalam daftar yang Anda unggah",
   screeningHint:
     "Kreator dalam daftar Anda tidak disaring dan tidak mendapat skor AI. Aturan perlindungan, masa jeda, dan sudah pernah dihubungi tetap berlaku.",
@@ -490,18 +516,24 @@ const id: CreatorListCopy = {
     hideList: "Sembunyikan daftar kreator",
     title: "Progres daftar kreator",
     resolved: "Cocok",
-    pendingLookup: "Sedang dicari",
+    pendingLookup: "Dalam antrean",
+    pendingShort: "{{count}} mengantre",
+    queuedTitle: "Masih ada {{count}} kreator dalam antrean",
+    queuedFound: "{{count}} kreator yang sudah ditemukan tetap dihubungi seperti biasa. Tidak perlu menunggu seluruh daftar.",
+    waitingTitle: "Semua kreator yang ditemukan sudah dihubungi; {{count}} masih dalam antrean",
+    waitingBody: "Setiap kreator langsung dihubungi begitu ditemukan. Anda tidak perlu melakukan apa pun.",
+    queueReason: "Kreator ini harus dicari satu per satu di TikTok. TikTok membatasi jumlah pencarian dan semua kampanye berbagi antrean yang sama, jadi prosesnya lambat.",
     notFound: "Tidak ditemukan",
     ambiguous: "Ambigu",
     lookupFailed: "Pencarian gagal",
     fed: "Diteruskan ke penjangkauan",
     problemTitle: "Username yang tidak dapat dicocokkan",
-    problemEmpty: "Semua username sudah cocok atau masih dicari.",
+    problemEmpty: "Semua nama pengguna sudah cocok atau masih dalam antrean.",
     loadMore: "Muat lebih banyak",
     loadFailed: "Daftar tidak dapat dimuat.",
   },
   status: {
-    PENDING_LOOKUP: "Sedang dicari",
+    PENDING_LOOKUP: "Dalam antrean",
     RESOLVED: "Cocok",
     NOT_FOUND: "Tidak ditemukan",
     AMBIGUOUS: "Ambigu",
@@ -512,7 +544,6 @@ const id: CreatorListCopy = {
     MARKETPLACE_SEARCH: "Ditemukan lewat pencarian",
   },
   stopReason: {
-    WAITING_FOR_CREATOR_LIST_LOOKUP: "Menunggu kreator dalam daftar Anda selesai dicari",
     CREATOR_LIST_EXHAUSTED:
       "Semua kreator dalam daftar Anda sudah digunakan. Unggah lebih banyak username untuk melanjutkan.",
   },
@@ -534,7 +565,7 @@ const it: CreatorListCopy = {
   strategyDescription:
     "Carica un elenco di nomi utente di creator e raggiungi esattamente quei creator. Non viene cercato né filtrato nulla.",
   strategyOrder:
-    "I creator che abbiamo già in archivio vengono abbinati subito; gli altri vengono cercati uno alla volta, circa uno ogni 2 minuti per negozio.",
+    "I creator che abbiamo già in archivio vengono abbinati subito. Gli altri vengono cercati uno per uno su TikTok, in una coda condivisa da tutte le campagne, e può volerci molto tempo.",
   sectionTitle: "Elenco creator",
   sectionDescription:
     "Scarica il modello, inserisci un nome utente di creator per riga nella colonna creator_username e carica il file (.xlsx, .xls o .csv).",
@@ -556,7 +587,7 @@ const it: CreatorListCopy = {
   existingList:
     "Elenco attuale: {{total}} nomi utente. Caricare un nuovo file lo sostituisce; i creator già contattati non vengono contattati di nuovo.",
   lookupNote:
-    "I creator che abbiamo già in archivio vengono abbinati subito. Gli altri vengono cercati uno alla volta, circa uno ogni 2 minuti per negozio, e i risultati compaiono nei dettagli della campagna.",
+    "I creator che abbiamo già in archivio vengono abbinati subito. Gli altri vengono cercati uno per uno su TikTok, in una coda condivisa da tutte le campagne, e può volerci molto tempo. L'avanzamento compare nei dettagli della campagna.",
   selectionSummary: "Raggiunge esattamente i creator del tuo elenco caricato",
   screeningHint:
     "I creator nel tuo elenco non vengono filtrati e non ricevono un punteggio dell’IA. Restano valide le regole di protezione, di attesa e di già contattati.",
@@ -578,18 +609,24 @@ const it: CreatorListCopy = {
     hideList: "Nascondi elenco creator",
     title: "Avanzamento dell’elenco creator",
     resolved: "Abbinati",
-    pendingLookup: "In ricerca",
+    pendingLookup: "In coda",
+    pendingShort: "{{count}} in coda",
+    queuedTitle: "Ci sono ancora {{count}} creator in coda",
+    queuedFound: "I {{count}} creator già trovati vengono contattati come al solito. Non serve aspettare tutto l'elenco.",
+    waitingTitle: "Tutti i creator trovati sono stati contattati; {{count}} sono ancora in coda",
+    waitingBody: "Ogni creator viene contattato appena viene trovato. Non devi fare nulla.",
+    queueReason: "Questi creator vanno cercati uno per uno su TikTok. TikTok limita il numero di ricerche e tutte le campagne condividono la coda, quindi è lento.",
     notFound: "Non trovati",
     ambiguous: "Ambigui",
     lookupFailed: "Ricerca non riuscita",
     fed: "Passati al contatto",
     problemTitle: "Nomi utente che non è stato possibile abbinare",
-    problemEmpty: "Tutti i nomi utente sono stati abbinati o sono ancora in ricerca.",
+    problemEmpty: "Ogni nome utente è stato abbinato o è ancora in coda.",
     loadMore: "Carica altri",
     loadFailed: "Impossibile caricare l’elenco.",
   },
   status: {
-    PENDING_LOOKUP: "In ricerca",
+    PENDING_LOOKUP: "In coda",
     RESOLVED: "Abbinato",
     NOT_FOUND: "Non trovato",
     AMBIGUOUS: "Ambiguo",
@@ -600,7 +637,6 @@ const it: CreatorListCopy = {
     MARKETPLACE_SEARCH: "Trovato con la ricerca",
   },
   stopReason: {
-    WAITING_FOR_CREATOR_LIST_LOOKUP: "In attesa della ricerca dei creator del tuo elenco",
     CREATOR_LIST_EXHAUSTED:
       "Tutti i creator del tuo elenco sono stati utilizzati. Carica altri nomi utente per continuare.",
   },
@@ -623,7 +659,8 @@ const th: CreatorListCopy = {
   strategyTitle: "รายชื่อครีเอเตอร์",
   strategyDescription:
     "อัปโหลดรายชื่อผู้ใช้ของครีเอเตอร์ แล้วติดต่อเฉพาะครีเอเตอร์เหล่านั้นเท่านั้น ไม่มีการค้นหาหรือกรอง",
-  strategyOrder: "ครีเอเตอร์ที่เรามีบันทึกอยู่แล้วจะจับคู่ทันที ที่เหลือจะค้นหาทีละราย ประมาณ 1 รายทุก 2 นาทีต่อร้านค้า",
+  strategyOrder:
+    "ครีเอเตอร์ที่เรามีข้อมูลอยู่แล้วจะจับคู่ทันที ที่เหลือจะค้นหาบน TikTok ทีละคนในคิวที่ทุกแคมเปญใช้ร่วมกัน ซึ่งอาจใช้เวลานาน",
   sectionTitle: "รายชื่อครีเอเตอร์",
   sectionDescription:
     "ดาวน์โหลดเทมเพลต กรอกชื่อผู้ใช้ครีเอเตอร์ 1 รายต่อ 1 แถวในคอลัมน์ creator_username แล้วอัปโหลดไฟล์ (.xlsx, .xls หรือ .csv)",
@@ -644,7 +681,7 @@ const th: CreatorListCopy = {
   existingList:
     "รายชื่อปัจจุบัน: {{total}} ชื่อผู้ใช้ การอัปโหลดไฟล์ใหม่จะแทนที่รายชื่อนี้ ครีเอเตอร์ที่ติดต่อไปแล้วจะไม่ถูกติดต่อซ้ำ",
   lookupNote:
-    "ครีเอเตอร์ที่เรามีบันทึกอยู่แล้วจะจับคู่ทันที ที่เหลือจะค้นหาทีละราย ประมาณ 1 รายทุก 2 นาทีต่อร้านค้า และผลลัพธ์จะแสดงในรายละเอียดแคมเปญ",
+    "ครีเอเตอร์ที่เรามีข้อมูลอยู่แล้วจะจับคู่ทันที ที่เหลือจะค้นหาบน TikTok ทีละคนในคิวที่ทุกแคมเปญใช้ร่วมกัน ซึ่งอาจใช้เวลานาน ความคืบหน้าแสดงในรายละเอียดแคมเปญ",
   selectionSummary: "ติดต่อเฉพาะครีเอเตอร์ในรายชื่อที่คุณอัปโหลดเท่านั้น",
   screeningHint:
     "ครีเอเตอร์ในรายชื่อของคุณจะไม่ถูกคัดกรองและไม่มีคะแนนจาก AI กฎการปกป้อง ช่วงพัก และเคยติดต่อแล้วยังคงใช้อยู่",
@@ -666,18 +703,24 @@ const th: CreatorListCopy = {
     hideList: "ซ่อนรายชื่อครีเอเตอร์",
     title: "ความคืบหน้าของรายชื่อครีเอเตอร์",
     resolved: "จับคู่แล้ว",
-    pendingLookup: "กำลังค้นหา",
+    pendingLookup: "อยู่ในคิว",
+    pendingShort: "รอคิว {{count}}",
+    queuedTitle: "ยังมีครีเอเตอร์ {{count}} คนอยู่ในคิว",
+    queuedFound: "ครีเอเตอร์ {{count}} คนที่พบแล้วจะได้รับการติดต่อตามปกติ ไม่ต้องรอให้ครบทั้งรายชื่อ",
+    waitingTitle: "ติดต่อครีเอเตอร์ที่พบครบแล้ว ยังมีอีก {{count}} คนอยู่ในคิว",
+    waitingBody: "พบครีเอเตอร์คนใดก็จะติดต่อคนนั้นทันที คุณไม่ต้องทำอะไร",
+    queueReason: "ครีเอเตอร์เหล่านี้ต้องค้นหาบน TikTok ทีละคน TikTok จำกัดจำนวนการค้นหา และทุกแคมเปญใช้คิวเดียวกัน จึงค่อนข้างช้า",
     notFound: "ไม่พบ",
     ambiguous: "ไม่ชัดเจน",
     lookupFailed: "ค้นหาไม่สำเร็จ",
     fed: "ส่งเข้าสู่การติดต่อแล้ว",
     problemTitle: "ชื่อผู้ใช้ที่จับคู่ไม่ได้",
-    problemEmpty: "ทุกชื่อผู้ใช้จับคู่แล้วหรือยังอยู่ระหว่างการค้นหา",
+    problemEmpty: "ชื่อผู้ใช้ทั้งหมดจับคู่แล้วหรือยังอยู่ในคิว",
     loadMore: "โหลดเพิ่ม",
     loadFailed: "ไม่สามารถโหลดรายชื่อได้",
   },
   status: {
-    PENDING_LOOKUP: "กำลังค้นหา",
+    PENDING_LOOKUP: "อยู่ในคิว",
     RESOLVED: "จับคู่แล้ว",
     NOT_FOUND: "ไม่พบ",
     AMBIGUOUS: "ไม่ชัดเจน",
@@ -688,7 +731,6 @@ const th: CreatorListCopy = {
     MARKETPLACE_SEARCH: "พบจากการค้นหา",
   },
   stopReason: {
-    WAITING_FOR_CREATOR_LIST_LOOKUP: "กำลังรอให้ค้นหาครีเอเตอร์ในรายชื่อของคุณ",
     CREATOR_LIST_EXHAUSTED: "ครีเอเตอร์ในรายชื่อของคุณถูกใช้ครบแล้ว อัปโหลดชื่อผู้ใช้เพิ่มเพื่อดำเนินการต่อ",
   },
   readinessListEmpty: "รายชื่อครีเอเตอร์ว่างเปล่า กรุณาอัปโหลดรายชื่อเพื่อเริ่มต้น",
