@@ -149,10 +149,36 @@
   gap: 8px;
 }
 
-/* The TK mark is wider than tall (448x320); size it by height. */
+/* The TK mark is wider than tall (448x320 desktop, 430x367 web V3); size it by height. */
 .sidebar-brand-logo {
   width: auto;
   height: 22px;
+}
+
+.sidebar-brand-mark,
+.sidebar-brand-wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.sidebar-brand-wordmark-img {
+  width: auto;
+  height: 26px;
+  max-width: 100%;
+  display: block;
+}
+
+.sidebar-brand-img-dark {
+  display: none;
+}
+
+[data-theme="dark"] .sidebar-brand-img-light {
+  display: none;
+}
+
+[data-theme="dark"] .sidebar-brand-img-dark {
+  display: block;
 }
 
 .sidebar-collapsed .sidebar-brand {

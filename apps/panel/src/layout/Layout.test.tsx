@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getHost, installHost } from "../host/index.js";
 import { EXTERNAL_LINKS } from "../lib/external-links.js";
 import { Layout } from "./Layout.js";
 
@@ -11,6 +12,7 @@ const storeState = vi.hoisted(() => ({
   refresh: vi.fn(() => Promise.resolve([] as unknown[])),
   clear: vi.fn(),
   collapsed: false,
+  language: "zh",
   // The credit-plan switch as the store reports it: null = not loaded yet.
   copilotEnabled: null as boolean | null,
   copilotStatus: null as unknown,
@@ -20,7 +22,15 @@ const storeState = vi.hoisted(() => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => (key === "common.brandName" ? "TK Copilot" : key),
-    i18n: { resolvedLanguage: "zh", language: "zh", changeLanguage: vi.fn() },
+    i18n: {
+      get resolvedLanguage() {
+        return storeState.language;
+      },
+      get language() {
+        return storeState.language;
+      },
+      changeLanguage: vi.fn(),
+    },
   }),
 }));
 
@@ -125,6 +135,7 @@ beforeEach(() => {
   storeState.counts = {};
   storeState.refresh.mockClear();
   storeState.collapsed = false;
+  storeState.language = "zh";
   storeState.copilotEnabled = null;
   storeState.copilotStatus = null;
   storeState.refreshPlanStatus.mockClear();
@@ -170,6 +181,65 @@ describe("Layout branding", () => {
 
     expect(screen.getByText("TK Copilot")).toBeTruthy();
     expect(screen.queryByText("Customer Named Agent")).toBeNull();
+    expect(document.querySelector<HTMLImageElement>(".sidebar-brand-logo")?.getAttribute("src")).toBe(
+      "/brand-mark.svg",
+    );
+  });
+
+  it("renders V3 light/dark wordmarks and collapsed marks on the web host without affecting Desktop", () => {
+    const previousHost = getHost();
+    installHost({ ...previousHost, kind: "web" });
+    try {
+      const renderBrand = () =>
+        render(
+          <Layout
+            currentPath="/"
+            onNavigate={() => {}}
+            workspaceTabs={[]}
+            activeTabId=""
+            onActivateTab={() => {}}
+            onCloseTab={() => {}}
+            onReorderTab={() => {}}
+            onAuthSuccess={() => {}}
+            showWorkspaceTabs={false}
+          >
+            <div>content</div>
+          </Layout>,
+        );
+
+      renderBrand();
+      expect(document.querySelector(".sidebar-brand-text")).toBeNull();
+      expect(
+        document.querySelector<HTMLImageElement>(".sidebar-brand-wordmark .sidebar-brand-img-light")
+          ?.getAttribute("src"),
+      ).toContain("tkjiang-wordmark-light");
+      expect(
+        document.querySelector<HTMLImageElement>(".sidebar-brand-wordmark .sidebar-brand-img-dark")
+          ?.getAttribute("src"),
+      ).toContain("tkjiang-wordmark-dark");
+      cleanup();
+
+      storeState.language = "en";
+      renderBrand();
+      expect(
+        document.querySelector<HTMLImageElement>(".sidebar-brand-wordmark .sidebar-brand-img-light")
+          ?.getAttribute("src"),
+      ).toContain("tk-copilot-wordmark-light");
+      expect(
+        document.querySelector<HTMLImageElement>(".sidebar-brand-wordmark .sidebar-brand-img-dark")
+          ?.getAttribute("src"),
+      ).toContain("tk-copilot-wordmark-dark");
+      cleanup();
+
+      storeState.collapsed = true;
+      renderBrand();
+      expect(document.querySelector(".sidebar-brand-wordmark")).toBeNull();
+      expect(
+        document.querySelectorAll(".sidebar-brand-mark img").length,
+      ).toBe(2);
+    } finally {
+      installHost(previousHost);
+    }
   });
 });
 

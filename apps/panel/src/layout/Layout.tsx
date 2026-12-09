@@ -53,6 +53,12 @@ import {
 import { OfficeShutter } from "../components/office/OfficeShutter.js";
 import { useOfficeShutter } from "../components/office/useOfficeShutter.js";
 import { useMediaQuery } from "../hooks/useMediaQuery.js";
+import tkMarkLightUrl from "../assets/brand/tk-mark-light.svg";
+import tkMarkDarkUrl from "../assets/brand/tk-mark-dark.svg";
+import tkjiangWordmarkLightUrl from "../assets/brand/tkjiang-wordmark-light.svg";
+import tkjiangWordmarkDarkUrl from "../assets/brand/tkjiang-wordmark-dark.svg";
+import tkCopilotWordmarkLightUrl from "../assets/brand/tk-copilot-wordmark-light.svg";
+import tkCopilotWordmarkDarkUrl from "../assets/brand/tk-copilot-wordmark-dark.svg";
 
 /** Below this width the sidebar is a drawer opened from a top bar. Layout.css uses the same width. */
 const NARROW_SHELL_QUERY = "(max-width: 760px)";
@@ -83,7 +89,11 @@ export const Layout = observer(function Layout({
   onAuthSuccess: (path: string) => void;
   showWorkspaceTabs: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isWebHost = getHost().kind === "web";
+  const isChineseBrand = (i18n.resolvedLanguage ?? i18n.language ?? "")
+    .toLowerCase()
+    .startsWith("zh");
   const entityStore = useEntityStore();
   const runtimeStatus = useRuntimeStatus();
   const user = entityStore.currentUser;
@@ -375,7 +385,22 @@ export const Layout = observer(function Layout({
             >
               <MenuIcon />
             </button>
-            <img src="/brand-mark.svg" alt="" className="sidebar-brand-logo" />
+            {isWebHost ? (
+              <span className="sidebar-brand-mark">
+                <img
+                  src={tkMarkLightUrl}
+                  alt=""
+                  className="sidebar-brand-logo sidebar-brand-img-light"
+                />
+                <img
+                  src={tkMarkDarkUrl}
+                  alt=""
+                  className="sidebar-brand-logo sidebar-brand-img-dark"
+                />
+              </span>
+            ) : (
+              <img src="/brand-mark.svg" alt="" className="sidebar-brand-logo" />
+            )}
             <span className="shell-topbar-title">{currentPageLabel}</span>
           </div>
         )}
@@ -418,11 +443,43 @@ export const Layout = observer(function Layout({
               </button>
             )}
             <div className="sidebar-brand">
-              <img src="/brand-mark.svg" alt="" className="sidebar-brand-logo" />
-              {!collapsed && (
+              {isWebHost ? (
+                collapsed ? (
+                  <span className="sidebar-brand-mark">
+                    <img
+                      src={tkMarkLightUrl}
+                      alt={t("common.brandName")}
+                      className="sidebar-brand-logo sidebar-brand-img-light"
+                    />
+                    <img
+                      src={tkMarkDarkUrl}
+                      alt={t("common.brandName")}
+                      className="sidebar-brand-logo sidebar-brand-img-dark"
+                    />
+                  </span>
+                ) : (
+                  <span className="sidebar-brand-wordmark">
+                    <img
+                      src={isChineseBrand ? tkjiangWordmarkLightUrl : tkCopilotWordmarkLightUrl}
+                      alt={t("common.brandName")}
+                      className="sidebar-brand-wordmark-img sidebar-brand-img-light"
+                    />
+                    <img
+                      src={isChineseBrand ? tkjiangWordmarkDarkUrl : tkCopilotWordmarkDarkUrl}
+                      alt={t("common.brandName")}
+                      className="sidebar-brand-wordmark-img sidebar-brand-img-dark"
+                    />
+                  </span>
+                )
+              ) : (
                 <>
-                  <span className="sidebar-brand-text">{t("common.brandName")}</span>
-                  {currentVersion && <span className="sidebar-version">v{currentVersion}</span>}
+                  <img src="/brand-mark.svg" alt="" className="sidebar-brand-logo" />
+                  {!collapsed && (
+                    <>
+                      <span className="sidebar-brand-text">{t("common.brandName")}</span>
+                      {currentVersion && <span className="sidebar-version">v{currentVersion}</span>}
+                    </>
+                  )}
                 </>
               )}
             </div>
