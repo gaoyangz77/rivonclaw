@@ -12,6 +12,10 @@ function labels(values: readonly string[]) {
     addMedia,
     unsupportedMedia,
     tooLargeVideo,
+    videoUploading,
+    videoSending,
+    videoFailed,
+    videoFailedNoReason,
   ] = values;
   return {
     messageAttachments: {
@@ -26,6 +30,10 @@ function labels(values: readonly string[]) {
       addMedia,
       unsupportedMedia,
       tooLargeVideo,
+      videoUploading,
+      videoSending,
+      videoFailed,
+      videoFailedNoReason,
     },
   };
 }
@@ -42,6 +50,10 @@ export const MESSAGE_ATTACHMENT_TRANSLATIONS = {
     "Add images or videos",
     "Use PNG, JPEG, GIF, or WebP images, or MP4, MOV, or WebM videos.",
     "Each video must be 100 MB or smaller.",
+    "Uploading video… {{percent}}%",
+    "Sending video…",
+    "The video wasn't sent: {{reason}}",
+    "The video wasn't sent. Please try again.",
   ]),
   zh: labels([
     "待发送附件",
@@ -55,6 +67,10 @@ export const MESSAGE_ATTACHMENT_TRANSLATIONS = {
     "添加图片或视频",
     "请使用 PNG、JPEG、GIF 或 WebP 图片，或 MP4、MOV、WebM 视频。",
     "每个视频不能超过 100 MB。",
+    "视频上传中 {{percent}}%",
+    "视频发送中…",
+    "视频没有发出去：{{reason}}",
+    "视频没有发出去，请重试。",
   ]),
   de: labels([
     "Ausstehende Anhänge",
@@ -68,6 +84,10 @@ export const MESSAGE_ATTACHMENT_TRANSLATIONS = {
     "Bilder oder Videos hinzufügen",
     "Verwenden Sie PNG-, JPEG-, GIF- oder WebP-Bilder oder MP4-, MOV- oder WebM-Videos.",
     "Jedes Video darf höchstens 100 MB groß sein.",
+    "Video wird hochgeladen… {{percent}} %",
+    "Video wird gesendet…",
+    "Das Video wurde nicht gesendet: {{reason}}",
+    "Das Video wurde nicht gesendet. Bitte versuchen Sie es erneut.",
   ]),
   es: labels([
     "Archivos pendientes",
@@ -81,6 +101,10 @@ export const MESSAGE_ATTACHMENT_TRANSLATIONS = {
     "Añadir imágenes o vídeos",
     "Usa imágenes PNG, JPEG, GIF o WebP, o vídeos MP4, MOV o WebM.",
     "Cada vídeo debe ocupar como máximo 100 MB.",
+    "Subiendo vídeo… {{percent}} %",
+    "Enviando vídeo…",
+    "El vídeo no se envió: {{reason}}",
+    "El vídeo no se envió. Inténtalo de nuevo.",
   ]),
   fr: labels([
     "Pièces jointes en attente",
@@ -94,6 +118,10 @@ export const MESSAGE_ATTACHMENT_TRANSLATIONS = {
     "Ajouter des images ou des vidéos",
     "Utilisez des images PNG, JPEG, GIF ou WebP, ou des vidéos MP4, MOV ou WebM.",
     "Chaque vidéo doit faire au plus 100 Mo.",
+    "Envoi de la vidéo… {{percent}} %",
+    "Envoi de la vidéo en cours…",
+    "La vidéo n’a pas été envoyée : {{reason}}",
+    "La vidéo n’a pas été envoyée. Veuillez réessayer.",
   ]),
   id: labels([
     "Lampiran tertunda",
@@ -107,6 +135,10 @@ export const MESSAGE_ATTACHMENT_TRANSLATIONS = {
     "Tambahkan gambar atau video",
     "Gunakan gambar PNG, JPEG, GIF, atau WebP, atau video MP4, MOV, atau WebM.",
     "Setiap video maksimal 100 MB.",
+    "Mengunggah video… {{percent}}%",
+    "Mengirim video…",
+    "Video tidak terkirim: {{reason}}",
+    "Video tidak terkirim. Silakan coba lagi.",
   ]),
   it: labels([
     "Allegati in attesa",
@@ -120,6 +152,10 @@ export const MESSAGE_ATTACHMENT_TRANSLATIONS = {
     "Aggiungi immagini o video",
     "Usa immagini PNG, JPEG, GIF o WebP, oppure video MP4, MOV o WebM.",
     "Ogni video deve essere di massimo 100 MB.",
+    "Caricamento del video… {{percent}}%",
+    "Invio del video…",
+    "Il video non è stato inviato: {{reason}}",
+    "Il video non è stato inviato. Riprova.",
   ]),
   th: labels([
     "ไฟล์แนบที่รอส่ง",
@@ -133,5 +169,9 @@ export const MESSAGE_ATTACHMENT_TRANSLATIONS = {
     "เพิ่มรูปภาพหรือวิดีโอ",
     "โปรดใช้รูปภาพ PNG, JPEG, GIF หรือ WebP หรือวิดีโอ MP4, MOV หรือ WebM",
     "วิดีโอแต่ละไฟล์ต้องไม่เกิน 100 MB",
+    "กำลังอัปโหลดวิดีโอ… {{percent}}%",
+    "กำลังส่งวิดีโอ…",
+    "ส่งวิดีโอไม่สำเร็จ: {{reason}}",
+    "ส่งวิดีโอไม่สำเร็จ โปรดลองอีกครั้ง",
   ]),
 } satisfies Record<SupportedLanguageCode, ReturnType<typeof labels>>;

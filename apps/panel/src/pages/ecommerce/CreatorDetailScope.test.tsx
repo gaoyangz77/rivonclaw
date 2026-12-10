@@ -954,9 +954,14 @@ describe("manual message submission and history refresh", () => {
   function send() { fireEvent.click(screen.getByRole("button", { name: "发送" })); }
 
   it("previews and removes pasted images, then sends only retained uploaded draft references", async () => {
-    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue({ ok: true, status: 200,
-      json: async () => ({ draftAssetId: "draft-image", fileName: "capture.png", mimeType: "image/png", sizeBytes: 5, sha256: "hash" }),
-    } as Response);
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation((async (url: string) => ({
+      ok: true, status: 200,
+      json: async () => String(url).endsWith("/from-upload")
+        ? { draftAssetId: "draft-image", fileName: "capture.png", mimeType: "image/png", sizeBytes: 5, sha256: "hash" }
+        : String(url).endsWith("/uploads/sessions")
+          ? { uploadId: "up-1", chunkBytes: 8388608, chunkCount: 1 }
+          : { ok: true },
+    })) as unknown as typeof fetch);
     state.mutate.mockResolvedValue(accepted);
     try {
       render(view("creator", "conversation"));
@@ -965,8 +970,16 @@ describe("manual message submission and history refresh", () => {
       } });
       paste();
       expect(screen.getByRole("img", { name: "capture.png" })).toBeTruthy();
-      await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
-      expect(fetchMock.mock.calls[0][0]).toBe("/api/cloud/ecommerce/affiliate/upload-draft-attachment");
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(4));
+      expect(fetchMock.mock.calls.map(call => call[0])).toEqual([
+        "/api/cloud/uploads/sessions",
+        "/api/cloud/uploads/sessions/up-1/chunks/1",
+        "/api/cloud/uploads/sessions/up-1/complete",
+        "/api/cloud/ecommerce/affiliate/draft-attachments/from-upload",
+      ]);
+      expect(JSON.parse(fetchMock.mock.calls[3][1]!.body as string)).toEqual({
+        creatorRelationshipId: "creator", uploadId: "up-1", source: "HUMAN_UPLOAD",
+      });
       expect(state.mutate).not.toHaveBeenCalled();
       fireEvent.click(screen.getByRole("button", { name: "移除 capture.png" }));
       expect(screen.queryByRole("img", { name: "capture.png" })).toBeNull();
@@ -1103,18 +1116,6 @@ describe("manual message submission and history refresh", () => {
     compose("Edited draft"); send();
     await waitFor(() => expect(state.mutate).toHaveBeenCalledTimes(3));
     expect(state.mutate.mock.calls[2][0].variables.input.idempotencyKey).not.toBe(state.mutate.mock.calls[0][0].variables.input.idempotencyKey);
-  });
-
-  it("explains an HTML 413 upload response without trying to parse it as JSON", async () => {
-    const json = vi.fn();
-    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue({ status: 413, ok: false, json } as unknown as Response);
-    try {
-      render(view("creator", "conversation"));
-      fireEvent.change(document.querySelector('input[type="file"]')!, {target: { files: [new File(["image"], "photo.jpg", {type: "image/jpeg"})] }});
-      await waitFor(() => expect(screen.getByText("图片或附件超过上传大小限制，请压缩或选择较小的文件后重试。")).toBeTruthy());
-      expect(json).not.toHaveBeenCalled();
-      expect(state.mutate).not.toHaveBeenCalled();
-    } finally { fetchMock.mockRestore(); }
   });
 });
 

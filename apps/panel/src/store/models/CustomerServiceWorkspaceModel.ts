@@ -1,7 +1,7 @@
 import { translationIdentity } from "../../lib/message-translation.js";
 import { flow, getEnv, getRoot, types } from "mobx-state-tree";
 import { GQL } from "@rivonclaw/core";
-import { API, CLOUD_REST, clientPath } from "@rivonclaw/core/api-contract";
+import { API, CLOUD_REST, buildPath, clientPath } from "@rivonclaw/core/api-contract";
 import { fetchJson, fetchVoid } from "../../api/client.js";
 import { cloudFetchJson } from "../../api/cloud-client.js";
 import { hostSupports } from "../../host/index.js";
@@ -36,6 +36,15 @@ import {
 import type { PanelStoreEnv } from "../types.js";
 
 /** Inbox tabs. Categories overlap: an escalated conversation is also pending or resolved. */
+export type ManualVideoReplyStatus =
+  "QUEUED" | "UPLOADING" | "SENDING" | "SENT" | "FAILED" | "UNKNOWN";
+export interface ManualVideoReplyJob {
+  jobId: string;
+  status: ManualVideoReplyStatus;
+  messageId?: string;
+  error?: string;
+}
+
 export type ConversationCategory = "all" | "escalated" | "pending" | "resolved";
 
 /** The tab the conversations page opens on, and the one an address leaves out. */
@@ -1544,20 +1553,29 @@ export const CustomerServiceWorkspaceModel = types
           },
         );
       }),
-      sendManualVideoReply: flow(function* (input: {
-        shopId: string; conversationId: string; file: File; idempotencyKey: string;
+      /**
+       * Queues the video for delivery from an already finished chunked upload.
+       * The idempotency key makes a repeated click return the same job.
+       */
+      enqueueManualVideoReply: flow(function* (input: {
+        shopId: string; conversationId: string; uploadId: string; idempotencyKey: string;
       }) {
-        return yield cloudFetchJson<{ ok: boolean; messageId?: string }>(
+        return (yield cloudFetchJson<ManualVideoReplyJob>(
           CLOUD_REST["ecommerce.csManualVideoReply"].path, {
             method: "POST",
             headers: {
-              "Content-Type": input.file.type, "X-Shop-Id": input.shopId,
-              "X-Conversation-Id": input.conversationId, "X-Idempotency-Key": input.idempotencyKey,
-              "X-File-Name": encodeURIComponent(input.file.name),
+              "Content-Type": "application/json", "X-Idempotency-Key": input.idempotencyKey,
             },
-            body: input.file,
+            body: JSON.stringify({
+              shopId: input.shopId, conversationId: input.conversationId, uploadId: input.uploadId,
+            }),
           },
-        );
+        )) as ManualVideoReplyJob;
+      }),
+      getManualVideoReplyJob: flow(function* (jobId: string) {
+        return (yield cloudFetchJson<ManualVideoReplyJob>(
+          buildPath(CLOUD_REST["ecommerce.csManualVideoReplyJob"], { jobId }),
+        )) as ManualVideoReplyJob;
       }),
       /**
        * Sends the buyer an order card, or one logistics card per package of the

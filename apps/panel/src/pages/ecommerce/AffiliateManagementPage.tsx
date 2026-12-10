@@ -133,7 +133,9 @@ import {
 } from "../../components/icons.js";
 import { RemoteMediaImage } from "../../components/images/RemoteMediaImage.js";
 import { getHost } from "../../host/index.js";
-import { cloudRestPath } from "@rivonclaw/core/api-contract";
+import { CLOUD_REST } from "@rivonclaw/core/api-contract";
+import { cloudFetchJson } from "../../api/cloud-client.js";
+import { uploadFileInChunks } from "../../api/chunked-upload.js";
 import { graphQLErrorCode, graphQLErrorExtensions } from "../../lib/graphql-error-code.js";
 import {
   businessDeveloperShopScopeErrorKey,
@@ -10975,19 +10977,15 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
     disabled: !canPerformDailyOperations || sendingMessage || sendingInvitation || translation.locked,
     stage: async (file, signal) => {
       if (!relationshipId) throw new Error("Creator relationship is required");
-      const response = await getHost().cloud.fetch(cloudRestPath("/api/ecommerce/affiliate/upload-draft-attachment"), {
-        method: "POST", signal,
-        headers: {
-          "Content-Type": file.type || "application/octet-stream",
-          "X-Creator-Relationship-Id": relationshipId,
-          "X-File-Name": encodeURIComponent(file.name),
-          "X-Affiliate-Upload-Source": "HUMAN_UPLOAD",
-        },
-        body: file,
+      const uploadId = await uploadFileInChunks({
+        file, purpose: "AFFILIATE_DRAFT_ATTACHMENT", signal,
       });
-      if (response.status === 413) throw new Error(t("ecommerce.affiliateWorkspace.messageSendError.attachmentTooLarge"));
-      const payload = await response.json() as StagedAffiliateAttachment & { error?: string };
-      if (!response.ok) throw new Error(payload.error || `Upload failed (${response.status})`);
+      const payload = await cloudFetchJson<StagedAffiliateAttachment>(
+        CLOUD_REST["ecommerce.affiliateDraftAttachmentFromUpload"].path, {
+          method: "POST", signal,
+          body: JSON.stringify({ creatorRelationshipId: relationshipId, uploadId, source: "HUMAN_UPLOAD" }),
+        },
+      );
       return { ...payload, inline: false };
     },
     onError: message => showToast(message, "error"),

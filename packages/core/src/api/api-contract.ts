@@ -617,6 +617,31 @@ export const CLOUD_REST = {
     path: cloudRestPath("/api/ecommerce/customer-service/manual-video-reply"),
     desc: "Send a manual customer-service video reply without requiring an AI session",
   },
+  "ecommerce.csManualVideoReplyJob": {
+    method: "GET",
+    path: cloudRestPath("/api/ecommerce/customer-service/manual-video-reply/:jobId"),
+    desc: "Read the delivery status of a queued customer-service video reply",
+  },
+  "ecommerce.affiliateDraftAttachmentFromUpload": {
+    method: "POST",
+    path: cloudRestPath("/api/ecommerce/affiliate/draft-attachments/from-upload"),
+    desc: "Turn a finished chunked upload into an affiliate draft attachment",
+  },
+  "uploads.sessions": {
+    method: "POST",
+    path: cloudRestPath("/api/uploads/sessions"),
+    desc: "Start a chunked upload for a large file",
+  },
+  "uploads.sessionChunk": {
+    method: "PUT",
+    path: cloudRestPath("/api/uploads/sessions/:uploadId/chunks/:chunkNumber"),
+    desc: "Upload one chunk (1-based) of a chunked upload; re-sending a chunk is safe",
+  },
+  "uploads.sessionComplete": {
+    method: "POST",
+    path: cloudRestPath("/api/uploads/sessions/:uploadId/complete"),
+    desc: "Finish a chunked upload once every chunk has arrived",
+  },
   "ecommerce.rejectReturn": {
     method: "POST",
     path: cloudRestPath("/api/ecommerce/reject-return"),

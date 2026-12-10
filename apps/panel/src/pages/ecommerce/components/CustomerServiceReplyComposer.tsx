@@ -19,6 +19,22 @@ import { MessageEmojiButton } from "../../../components/inputs/MessageEmojiButto
 import { MessageAttachmentPreviews } from "../../../components/inputs/MessageAttachmentPreviews.js";
 import { useMessageAttachmentDrafts } from "../../../hooks/useMessageAttachmentDrafts.js";
 import { MESSAGE_IMAGE_TYPES, MESSAGE_VIDEO_TYPES } from "../../../lib/message-attachments.js";
+import type { ManualVideoReplyJob } from "../../../store/models/CustomerServiceWorkspaceModel.js";
+import { uploadFileInChunks } from "../../../api/chunked-upload.js";
+
+const VIDEO_POLL_INTERVAL_MS = 2000;
+
+type VideoProgress = { phase: "uploading"; percent: number } | { phase: "sending" };
+
+interface VideoAttempt {
+  attempt: number;
+  uploadId?: string;
+  jobId?: string;
+}
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 const REPLY_FILE_ACCEPT = [...MESSAGE_IMAGE_TYPES, ...MESSAGE_VIDEO_TYPES].join(",");
 
@@ -38,10 +54,18 @@ export const CustomerServiceReplyComposer = observer(function CustomerServiceRep
   const mounted = useRef(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [videoProgress, setVideoProgress] = useState<VideoProgress | null>(null);
+  const uploadAbort = useRef<AbortController | null>(null);
+  // Per video draft: primitive ids only, so a retry resumes instead of re-queuing.
+  const videoAttempts = useRef(new Map<string, VideoAttempt>());
+  useEffect(() => {
+    videoAttempts.current.clear();
+  }, [shopId, conversationId]);
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
+      uploadAbort.current?.abort();
     };
   }, []);
   const sendBusy = sending || entityStore.customerServiceWorkspace.sendingManualReply;
@@ -69,6 +93,94 @@ export const CustomerServiceReplyComposer = observer(function CustomerServiceRep
     videoTypes: MESSAGE_VIDEO_TYPES,
     onError: (message) => showToast(message, "error"),
   });
+
+  /**
+   * Uploads the video in slices, queues it, then polls the delivery until the
+   * backend settles it. Returns false when the user left the conversation
+   * midway. The same draft id reuses one idempotency key, so a retry after an
+   * error never queues a second delivery.
+   */
+  useEffect(() => {
+    const live = new Set(attachments.items.map((item) => item.id));
+    for (const id of videoAttempts.current.keys()) if (!live.has(id)) videoAttempts.current.delete(id);
+  }, [attachments.items]);
+
+  async function sendVideo(
+    draftId: string,
+    file: File,
+    stillHere: () => boolean,
+  ): Promise<boolean> {
+    const workspace = entityStore.customerServiceWorkspace;
+    const controller = new AbortController();
+    uploadAbort.current = controller;
+    try {
+      const attempts = videoAttempts.current;
+      const state: VideoAttempt = attempts.get(draftId) ?? { attempt: 1 };
+      attempts.set(draftId, state);
+      let job: ManualVideoReplyJob | undefined;
+      if (state.jobId) {
+        // A job is already queued: its outcome decides what a re-click does.
+        job = await workspace.getManualVideoReplyJob(state.jobId);
+        if (job.status === "FAILED") {
+          state.attempt += 1;
+          state.uploadId = undefined;
+          state.jobId = undefined;
+          job = undefined;
+        }
+      }
+      if (!job) {
+        if (!state.uploadId) {
+          setVideoProgress({ phase: "uploading", percent: 0 });
+          state.uploadId = await uploadFileInChunks({
+            file,
+            purpose: "CS_VIDEO_REPLY",
+            signal: controller.signal,
+            onProgress: (sent, total) => {
+              if (mounted.current)
+                setVideoProgress({
+                  phase: "uploading",
+                  percent: total ? Math.floor((sent / total) * 100) : 100,
+                });
+            },
+          });
+        }
+        if (!stillHere()) return false;
+        if (mounted.current) setVideoProgress({ phase: "sending" });
+        job = await workspace.enqueueManualVideoReply({
+          shopId,
+          conversationId,
+          uploadId: state.uploadId,
+          idempotencyKey: `human-cs-video:${draftId}:${state.attempt}`,
+        });
+        state.jobId = job.jobId;
+      }
+      if (mounted.current) setVideoProgress({ phase: "sending" });
+      const jobId = job.jobId;
+      for (;;) {
+        if (job.status === "SENT") {
+          attempts.delete(draftId);
+          return true;
+        }
+        if (job.status === "UNKNOWN") throw new Error(t("messageAttachments.sendUnknown"));
+        if (job.status === "FAILED")
+          throw new Error(
+            job.error
+              ? t("messageAttachments.videoFailed", { reason: job.error })
+              : t("messageAttachments.videoFailedNoReason"),
+          );
+        await wait(VIDEO_POLL_INTERVAL_MS);
+        if (!stillHere()) return false;
+        job = await workspace.getManualVideoReplyJob(jobId);
+      }
+    } catch (failure) {
+      // Leaving the conversation aborts the upload; that is not an error to show.
+      if (controller.signal.aborted && !mounted.current) return false;
+      throw failure;
+    } finally {
+      if (uploadAbort.current === controller) uploadAbort.current = null;
+      if (mounted.current) setVideoProgress(null);
+    }
+  }
 
   async function submit(
     translatedText?: string,
@@ -112,26 +224,25 @@ export const CustomerServiceReplyComposer = observer(function CustomerServiceRep
           throw new Error(t("messageAttachments.sendUnknown"));
         textSent = true;
       }
+      const stillHere = () =>
+        mounted.current &&
+        translationIdentity(entityStore.currentUser) === identity &&
+        entityStore.customerServiceWorkspace.selectedConversationId === conversationId &&
+        entityStore.customerServiceWorkspace.selectedConversationShopId === shopId;
       for (const item of files) {
-        if (
-          !mounted.current ||
-          translationIdentity(entityStore.currentUser) !== identity ||
-          entityStore.customerServiceWorkspace.selectedConversationId !== conversationId ||
-          entityStore.customerServiceWorkspace.selectedConversationShopId !== shopId
-        )
-          return { complete: false, textSent };
+        if (!stillHere()) return { complete: false, textSent };
         refresh = true;
-        const isVideo = item.kind === "video";
-        const send = isVideo
-          ? entityStore.customerServiceWorkspace.sendManualVideoReply
-          : entityStore.customerServiceWorkspace.sendManualImageReply;
-        const result = await send({
-          shopId,
-          conversationId,
-          file: item.file,
-          idempotencyKey: `${isVideo ? "human-cs-video" : "human-cs-image"}:${item.id}`,
-        });
-        if (!result?.ok) throw new Error(t("messageAttachments.sendUnknown"));
+        if (item.kind === "video") {
+          if (!(await sendVideo(item.id, item.file, stillHere))) return { complete: false, textSent };
+        } else {
+          const result = await entityStore.customerServiceWorkspace.sendManualImageReply({
+            shopId,
+            conversationId,
+            file: item.file,
+            idempotencyKey: `human-cs-image:${item.id}`,
+          });
+          if (!result?.ok) throw new Error(t("messageAttachments.sendUnknown"));
+        }
         if (mounted.current) attachments.remove(item.id);
       }
       completed = true;
@@ -185,6 +296,13 @@ export const CustomerServiceReplyComposer = observer(function CustomerServiceRep
         <TkAlert tone="danger" title={t("ecommerce.customerServiceWorkspace.manualReplyFailed")}>
           {error}
         </TkAlert>
+      ) : null}
+      {videoProgress ? (
+        <p className="form-hint" role="status">
+          {videoProgress.phase === "uploading"
+            ? t("messageAttachments.videoUploading", { percent: videoProgress.percent })
+            : t("messageAttachments.videoSending")}
+        </p>
       ) : null}
       <MessageAttachmentPreviews
         items={attachments.items}

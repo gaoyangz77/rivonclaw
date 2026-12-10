@@ -12,6 +12,7 @@ import { CustomerServiceReplyComposer } from "./CustomerServiceReplyComposer.js"
 const state = vi.hoisted(() => ({
   workspace: null as unknown as ReturnType<typeof CustomerServiceWorkspaceModel.create>,
   sendImage: vi.fn(),
+  upload: vi.fn(),
   translate: vi.fn(),
   translation: null as unknown as ReturnType<typeof MessageTranslationModel.create>,
   mutate: vi.fn(),
@@ -31,6 +32,9 @@ vi.mock("../../../api/client.js", () => ({
 }));
 vi.mock("../../../api/cloud-client.js", () => ({
   cloudFetchJson: (...args: unknown[]) => state.sendImage(...args),
+}));
+vi.mock("../../../api/chunked-upload.js", () => ({
+  uploadFileInChunks: (...args: unknown[]) => state.upload(...args),
 }));
 let urls: ReturnType<typeof mockObjectUrls>;
 beforeEach(async () => {
@@ -54,6 +58,10 @@ beforeEach(async () => {
   );
   state.translation.setIdentity(JSON.stringify(["owner", "owner"]));
   state.translate.mockReset().mockResolvedValue({ language: "es", source: "site", text: "Hola" });
+  state.upload.mockReset().mockImplementation(async (input: any) => {
+    input.onProgress?.(5, 10);
+    return "upload-1";
+  });
   state.sendImage.mockReset().mockResolvedValue({ ok: true, messageId: "image-1" });
   state.mutate.mockReset().mockResolvedValue({
     data: { ecommerceSendCustomerServiceTextReply: { messageId: "text-1" } },
@@ -164,33 +172,105 @@ describe("customer service pasted image reply", () => {
 });
 
 describe("customer service video reply", () => {
-  it("sends a picked video through the video endpoint with a human-cs-video key and keeps images on the image endpoint", async () => {
+  const JOB = "/api/cloud/ecommerce/customer-service/manual-video-reply";
+  const clip = () => new File(["video"], "演示 clip.mp4", { type: "video/mp4" });
+  function pick(files: File[]) {
     const { container } = render(view());
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     expect(input.accept).toContain("video/mp4");
-    expect(screen.getByRole("button", { name: "添加图片或视频" })).toBeTruthy();
-    const clip = new File(["video"], "演示 clip.mp4", { type: "video/mp4" });
-    fireEvent.change(input, { target: { files: [clip, image("shot.png")] } });
+    fireEvent.change(input, { target: { files } });
+  }
+  function jobCalls() {
+    return state.sendImage.mock.calls.filter(([path]) => String(path).startsWith(JOB));
+  }
+
+  it("uploads in chunks, queues the video, polls until sent, then sends the next image", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      state.sendImage.mockImplementation(async (path: string) => {
+        if (path === JOB) return { jobId: "job-1", status: "QUEUED" };
+        if (path === `${JOB}/job-1`)
+          return state.sendImage.mock.calls.filter(([p]) => p === `${JOB}/job-1`).length < 2
+            ? { jobId: "job-1", status: "SENDING" }
+            : { jobId: "job-1", status: "SENT", messageId: "m1" };
+        return { ok: true, messageId: "image-1" };
+      });
+      const video = clip();
+      pick([video, image("shot.png")]);
+      send();
+      await waitFor(() => expect(screen.getByText("视频发送中…")).toBeTruthy());
+      await vi.advanceTimersByTimeAsync(2000);
+      await vi.advanceTimersByTimeAsync(2000);
+      await waitFor(() =>
+        expect(state.sendImage.mock.calls.at(-1)![0]).toBe(
+          "/api/cloud/ecommerce/customer-service/manual-image-reply",
+        ),
+      );
+      expect(state.upload.mock.calls[0][0]).toMatchObject({ file: video, purpose: "CS_VIDEO_REPLY" });
+      const [, enqueueInit] = state.sendImage.mock.calls[0];
+      expect(JSON.parse(enqueueInit.body)).toEqual({
+        shopId: "shop-1", conversationId: "chat-1", uploadId: "upload-1",
+      });
+      expect(enqueueInit.headers["X-Idempotency-Key"]).toMatch(/^human-cs-video:/);
+      expect(jobCalls()).toHaveLength(3);
+      await waitFor(() => expect(screen.queryByText("演示 clip.mp4 · 1 KB")).toBeNull());
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("shows the reason and keeps the draft when the video fails", async () => {
+    state.sendImage.mockResolvedValueOnce({ jobId: "job-1", status: "FAILED", error: "太大了" });
+    pick([clip()]);
+    send();
+    await waitFor(() => expect(screen.getByText("视频没有发出去：太大了")).toBeTruthy());
+    expect(screen.getByLabelText("演示 clip.mp4")).toBeTruthy();
+  });
+
+  it("after a failure, a re-click uploads afresh and queues under a new attempt key", async () => {
+    state.upload.mockResolvedValueOnce("upload-1").mockResolvedValueOnce("upload-2");
+    state.sendImage
+      .mockResolvedValueOnce({ jobId: "job-1", status: "FAILED", error: "太大了" })
+      .mockResolvedValueOnce({ jobId: "job-1", status: "FAILED", error: "太大了" })
+      .mockResolvedValueOnce({ jobId: "job-2", status: "SENT" });
+    pick([clip()]);
+    send();
+    await waitFor(() => expect(screen.getByText("视频没有发出去：太大了")).toBeTruthy());
+    send();
+    await waitFor(() => expect(screen.queryByLabelText("演示 clip.mp4")).toBeNull());
+    expect(state.upload).toHaveBeenCalledTimes(2);
+    const [first, , third] = state.sendImage.mock.calls;
+    expect(first[1].headers["X-Idempotency-Key"]).toMatch(/^human-cs-video:.+:1$/);
+    expect(third[1].headers["X-Idempotency-Key"]).toMatch(/^human-cs-video:.+:2$/);
+    expect(JSON.parse(third[1].body).uploadId).toBe("upload-2");
+  });
+
+  it("after the enqueue request errors, a re-click reuses the upload and the key", async () => {
+    state.sendImage
+      .mockRejectedValueOnce(new Error("network"))
+      .mockResolvedValueOnce({ jobId: "job-1", status: "SENT" });
+    pick([clip()]);
+    send();
+    await waitFor(() => expect(screen.getByText("network")).toBeTruthy());
+    send();
+    await waitFor(() => expect(screen.queryByLabelText("演示 clip.mp4")).toBeNull());
+    expect(state.upload).toHaveBeenCalledTimes(1);
+    const [first, second] = state.sendImage.mock.calls;
+    expect(second[1].headers["X-Idempotency-Key"]).toBe(first[1].headers["X-Idempotency-Key"]);
+    expect(JSON.parse(second[1].body).uploadId).toBe("upload-1");
+  });
+
+  it("shows the unconfirmed-delivery text, and a re-click never queues again", async () => {
+    state.sendImage.mockResolvedValue({ jobId: "job-1", status: "UNKNOWN" });
+    pick([clip()]);
+    send();
+    await waitFor(() => expect(screen.getByText(/发送结果尚未确认/)).toBeTruthy());
+    expect(screen.getByLabelText("演示 clip.mp4")).toBeTruthy();
     send();
     await waitFor(() => expect(state.sendImage).toHaveBeenCalledTimes(2));
-    const [videoPath, videoInit] = state.sendImage.mock.calls[0];
-    expect(videoPath).toBe("/api/cloud/ecommerce/customer-service/manual-video-reply");
-    expect(videoInit.body).toBe(clip);
-    expect(videoInit.headers).toEqual(
-      expect.objectContaining({
-        "Content-Type": "video/mp4",
-        "X-Shop-Id": "shop-1",
-        "X-Conversation-Id": "chat-1",
-        "X-File-Name": encodeURIComponent("演示 clip.mp4"),
-        "X-Idempotency-Key": expect.stringMatching(/^human-cs-video:/),
-      }),
-    );
-    expect(state.sendImage.mock.calls[1][0]).toBe(
-      "/api/cloud/ecommerce/customer-service/manual-image-reply",
-    );
-    expect(state.sendImage.mock.calls[1][1].headers["X-Idempotency-Key"]).toMatch(
-      /^human-cs-image:/,
-    );
+    expect(state.sendImage.mock.calls[1][0]).toBe(`${JOB}/job-1`);
+    expect(state.upload).toHaveBeenCalledTimes(1);
+    expect(jobCalls().filter(([path]) => path === JOB)).toHaveLength(1);
   });
 });
 
