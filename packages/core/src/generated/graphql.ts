@@ -5705,6 +5705,20 @@ export interface AffiliateSampleSourceCollaboration {
   type: AffiliateCollaborationType;
 }
 
+/** Where a Sample Application came from (ADR-157): PARTNER, REFUNDABLE, CAMPAIGN_CREATOR_LIST, CAMPAIGN_SEARCH, SELLER_TARGET, NOT_TARGET (open collaboration or self-initiated), CHECKING (target-collaboration check still running) or UNKNOWN (never checked). */
+export const AffiliateSampleSourceKind = {
+  CampaignCreatorList: "CAMPAIGN_CREATOR_LIST",
+  CampaignSearch: "CAMPAIGN_SEARCH",
+  Checking: "CHECKING",
+  NotTarget: "NOT_TARGET",
+  Partner: "PARTNER",
+  Refundable: "REFUNDABLE",
+  SellerTarget: "SELLER_TARGET",
+  Unknown: "UNKNOWN",
+} as const;
+
+export type AffiliateSampleSourceKind =
+  (typeof AffiliateSampleSourceKind)[keyof typeof AffiliateSampleSourceKind];
 /** Why a Sample Application reached the terminal state that opened seller follow-up work. Frozen by the Backend from the transition event; consumers read it verbatim and never re-derive it. UNDETERMINED means the platform did not say, and no cause may be presented to the Creator. */
 export const AffiliateSampleTerminalCause = {
   ApprovalWindowExpired: "APPROVAL_WINDOW_EXPIRED",
@@ -6461,6 +6475,8 @@ export interface AffiliateWorkbenchSamplePageInput {
   sortOrder?: InputMaybe<EcomSortOrder>;
   /** Restrict the page and its counts to Sample Applications attributed (ADR-117) to a Campaign created by this Business Developer, whoever owns the Creator now. Unlike businessDeveloperId this filters on the source Campaign's creator. Combines with every other filter; a Business Developer with no Campaigns matches nothing. A cursor is bound to it. */
   sourceBusinessDeveloperId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** Keep only Sample Applications whose stored source kind (ADR-157) is one of these. Omit or pass null for all; an empty list is rejected. Applies to rows and queue counts. A cursor is bound to it. */
+  sourceKinds?: InputMaybe<Array<AffiliateSampleSourceKind>>;
   /** Filter by the manual-workbench Sample view. Omit for the legacy pending-review view. */
   statusFilter?: InputMaybe<AffiliateWorkbenchSampleStatusFilter>;
   /** Only public Creator Relationships. Mutually exclusive with businessDeveloperId. */
@@ -10830,6 +10846,7 @@ export const EcomBiDimension = {
   AffiliateOrderAttributionKey: "AFFILIATE_ORDER_ATTRIBUTION_KEY",
   AffiliateSampleReviewer: "AFFILIATE_SAMPLE_REVIEWER",
   AffiliateSampleReviewerKind: "AFFILIATE_SAMPLE_REVIEWER_KIND",
+  AffiliateSampleSource: "AFFILIATE_SAMPLE_SOURCE",
   BankAccountMasked: "BANK_ACCOUNT_MASKED",
   BuyerMessage: "BUYER_MESSAGE",
   BuyerNickname: "BUYER_NICKNAME",
@@ -19477,11 +19494,24 @@ export interface SampleApplicationRecord {
   skuImageUrl?: Maybe<Scalars["String"]["output"]>;
   /** SKU name the Creator applied for, e.g. a size/length variant. */
   skuName?: Maybe<Scalars["String"]["output"]>;
+  /** Where this application came from (ADR-157). Null until first derived. */
+  source?: Maybe<SampleApplicationSource>;
   /** The target collaboration this application came through, confirmed by TikTok after the application arrived (ADR-114). Null when none is known; that does not mean the Creator applied on their own, because open collaborations are not checked. */
   sourceCollaboration?: Maybe<AffiliateSampleSourceCollaboration>;
   trackingNumber?: Maybe<Scalars["String"]["output"]>;
   updatedAt: Scalars["DateTimeISO"]["output"];
   userId: Scalars["ID"]["output"];
+}
+
+/** Where a Sample Application came from (ADR-157): one stored answer derived from the partner, refundable, collaboration-link and target-collaboration-check facts. */
+export interface SampleApplicationSource {
+  /** The Campaign that created the linked collaboration. Set for CAMPAIGN_* kinds. */
+  campaignId?: Maybe<Scalars["ID"]["output"]>;
+  /** The Campaign's selection strategy. Set for CAMPAIGN_* kinds; AI_PRE_APPROVAL is still reported as CAMPAIGN_SEARCH. */
+  campaignStrategy?: Maybe<AffiliateCampaignSelectionStrategy>;
+  /** When the kind (or its details) last changed. */
+  decidedAt: Scalars["DateTimeISO"]["output"];
+  kind: AffiliateSampleSourceKind;
 }
 
 /** Provider tracking event for a Sample shipment. */

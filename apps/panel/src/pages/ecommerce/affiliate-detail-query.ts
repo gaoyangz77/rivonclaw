@@ -1,5 +1,9 @@
 import type { GQL } from "@rivonclaw/core";
 import type { TFunction } from "i18next";
+import {
+  affiliateSampleSourceKindLabel,
+  affiliateSampleSourceKinds,
+} from "../../lib/affiliate-sample-source.js";
 import { formatAffiliateActor } from "../../lib/affiliate-actor.js";
 import {
   isAffiliateDetailNumberField,
@@ -12,6 +16,8 @@ export interface AffiliateDetailFilterDraft {
   origin: string;
   /** An AFFILIATE_SAMPLE_REVIEWER filter key (`HUMAN:<userId>`, `AGENT`, `SYSTEM`), or "" for everyone. */
   reviewer: string;
+  /** A sample-source filter option (ADR-157): one kind, the campaign group, or "" for every source. */
+  source: string;
   decision: string;
   creatorId: string;
   productId: string;
@@ -35,6 +41,7 @@ type Row = Record<string, unknown>;
 export const EMPTY_AFFILIATE_DETAIL_FILTERS: AffiliateDetailFilterDraft = {
   origin: "",
   reviewer: "",
+  source: "",
   decision: "",
   creatorId: "",
   productId: "",
@@ -59,6 +66,7 @@ const REVIEW_DIMENSIONS: GQL.EcomBiDimension[] = [
   "PRODUCT_NAME",
   "AFFILIATE_DECIDED_BY",
   "AFFILIATE_SAMPLE_REVIEWER",
+  "AFFILIATE_SAMPLE_SOURCE",
   "SAMPLE_DECISION_BUCKET",
   "SAMPLE_REVIEW_ACTION_AT",
   "SAMPLE_APPLICATION_STATUS",
@@ -144,6 +152,7 @@ export const AFFILIATE_DETAIL_COLUMNS: Record<AffiliateDetailEntity, readonly st
     "SAMPLE_DECISION_BUCKET",
     "SAMPLE_REVIEW_ACTION_AT",
     "AFFILIATE_SAMPLE_REVIEWER",
+    "AFFILIATE_SAMPLE_SOURCE",
     "SAMPLE_ORDER_ID",
     "TRACKING_ID",
     "SAMPLE_SHIPPED_DATE",
@@ -158,6 +167,7 @@ export const AFFILIATE_DETAIL_COLUMNS: Record<AffiliateDetailEntity, readonly st
     "SAMPLE_DECISION_BUCKET",
     "SAMPLE_REVIEW_ACTION_AT",
     "AFFILIATE_SAMPLE_REVIEWER",
+    "AFFILIATE_SAMPLE_SOURCE",
     "SAMPLE_SHIPPED_DATE",
     "SAMPLE_HAS_SHIPMENT",
     "SAMPLE_HAS_CONTENT",
@@ -176,8 +186,8 @@ export const AFFILIATE_ORDER_COLUMNS: readonly string[] = [
   ...ORDER_METRICS,
 ];
 
-function filter(dimension: GQL.EcomBiDimension, value: string): GQL.EcomBiFilterInput {
-  return { dimension, operator: "IN", values: [value] };
+function filter(dimension: GQL.EcomBiDimension, ...values: string[]): GQL.EcomBiFilterInput {
+  return { dimension, operator: "IN", values };
 }
 
 /** Which result type a frozen query belongs to. */
@@ -195,6 +205,7 @@ export function buildAffiliateDetailInput(options: {
   const { entity, filters, window } = options;
   const review = entity === "REVIEW";
   const creatorId = filters.creatorId.trim();
+  const sourceKinds = affiliateSampleSourceKinds(filters.source);
   const productId = filters.productId.trim();
   return {
     datasetId: review ? REVIEW_DATASET : FULFILLMENT_DATASET,
@@ -209,6 +220,7 @@ export function buildAffiliateDetailInput(options: {
     filters: [
       ...(filters.origin ? [filter("AFFILIATE_DECIDED_BY", filters.origin)] : []),
       ...(filters.reviewer ? [filter("AFFILIATE_SAMPLE_REVIEWER", filters.reviewer)] : []),
+      ...(sourceKinds.length ? [filter("AFFILIATE_SAMPLE_SOURCE", ...sourceKinds)] : []),
       ...(creatorId ? [filter("CREATOR_OPEN_ID", creatorId)] : []),
       ...(productId ? [filter("PRODUCT_ID", productId)] : []),
       ...(review && filters.decision ? [filter("SAMPLE_DECISION_BUCKET", filters.decision)] : []),
@@ -292,6 +304,11 @@ export function affiliateDetailCell(t: TFunction, language: string, row: Row, ke
   const value = row[key];
   if (key === "AFFILIATE_SAMPLE_REVIEWER")
     return isReviewerActor(value) ? formatAffiliateActor(value, t) : formatted(value);
+  // A warehouse row with no derived source reads "UNKNOWN" on the backend; an absent cell stays a dash.
+  if (key === "AFFILIATE_SAMPLE_SOURCE")
+    return typeof value === "string" && value
+      ? affiliateSampleSourceKindLabel(t, value)
+      : formatted(value);
   if (key === "SAMPLE_REVIEW_ACTION_AT") {
     // Device-local wall clock; an unreadable value stays visible rather than
     // being hidden behind a dash.

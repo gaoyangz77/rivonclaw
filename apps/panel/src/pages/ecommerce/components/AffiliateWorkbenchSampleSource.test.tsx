@@ -31,6 +31,8 @@ function openMoreFilters() {
 interface Source {
   campaign: string | null;
   bd: string | null;
+  /** The stored sample source kind (ADR-157); null until derived. */
+  kind?: string | null;
 }
 
 function sampleRow(index: number, source: Source) {
@@ -75,6 +77,13 @@ function sampleRow(index: number, source: Source) {
       skuName: null,
       skuImageUrl: null,
       sampleWorkStatus: "REQUEST_PENDING_REVIEW",
+      source: source.kind
+        ? {
+            __typename: "SampleApplicationSource" as const,
+            kind: source.kind,
+            campaignStrategy: null,
+          }
+        : null,
       reviewDisposition: "OPEN",
       reviewDispositionRevision: 1,
       merchantReviewDecision: null,
@@ -128,6 +137,7 @@ function pageMock(
   items: unknown[],
   extra: {
     sourceBusinessDeveloperId?: string;
+    sourceKinds?: string[];
     cursor?: string | null;
     nextCursor?: string | null;
   } = {},
@@ -143,6 +153,7 @@ function pageMock(
           ...(extra.sourceBusinessDeveloperId
             ? { sourceBusinessDeveloperId: extra.sourceBusinessDeveloperId }
             : {}),
+          ...(extra.sourceKinds ? { sourceKinds: extra.sourceKinds } : {}),
           protected: null,
           statusFilter: "PENDING_REVIEW",
           sortBy: "REVIEW_DEADLINE",
@@ -283,5 +294,53 @@ describe("workbench source BD filter", () => {
         name: i18n.t("ecommerce.affiliateWorkspace.businessDeveloperFilter"),
       }),
     ).not.toBeNull();
+  });
+});
+
+describe("workbench Sample source kind", () => {
+  it("shows the kind label on every row that has one, beside the campaign name", async () => {
+    renderSamples([
+      pageMock([
+        sampleRow(0, { campaign: "春季上新", bd: null, kind: "CAMPAIGN_SEARCH" }),
+        sampleRow(1, { campaign: null, bd: null, kind: "PARTNER" }),
+        sampleRow(2, { campaign: null, bd: null }),
+      ]),
+      PRODUCT_SUMMARY_MOCK,
+    ]);
+    await waitFor(() => expect(document.querySelectorAll("tbody tr")).toHaveLength(3));
+    const cellText = [...document.querySelectorAll("tbody tr")].map(
+      (row) => row.querySelector(".affiliate-workbench-cell-source, .affiliate-workbench-cell-source-empty")?.textContent,
+    );
+    expect(cellText).toEqual(["定邀计划 · 搜索达人春季上新", "服务商申样", "—"]);
+  });
+
+  it("sends both campaign kinds for the group option, one kind for a single option, nothing for all", async () => {
+    const all = pageMock([sampleRow(0, { campaign: null, bd: null })]);
+    const group = pageMock([sampleRow(1, { campaign: null, bd: null })], {
+      sourceKinds: ["CAMPAIGN_CREATOR_LIST", "CAMPAIGN_SEARCH"],
+    });
+    const single = pageMock([sampleRow(2, { campaign: null, bd: null })], {
+      sourceKinds: ["REFUNDABLE"],
+    });
+    renderSamples([all, group, single, PRODUCT_SUMMARY_MOCK]);
+    await waitFor(() => expect(all.result).toHaveBeenCalledOnce());
+
+    const choose = (name: string) => {
+      openMoreFilters();
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: i18n.t("ecommerce.affiliateWorkspace.sampleSource.filterLabel"),
+        }),
+      );
+      const popup = document.querySelector(".custom-select-dropdown")!;
+      const option = Array.from(popup.querySelectorAll(".custom-select-option")).find(
+        (node) => node.textContent?.trim() === name,
+      )!;
+      fireEvent.click(option);
+    };
+    choose("定邀计划（全部）");
+    await waitFor(() => expect(group.result).toHaveBeenCalledOnce());
+    choose("买返样品");
+    await waitFor(() => expect(single.result).toHaveBeenCalledOnce());
   });
 });

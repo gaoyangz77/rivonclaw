@@ -144,3 +144,44 @@ describe("review action time in the detail query", () => {
     expect(affiliateDetailCell(t, "zh", {}, "SAMPLE_REVIEW_ACTION_AT")).toBe("—");
   });
 });
+
+describe("sample source in the detail query", () => {
+  const build = (entity: AffiliateDetailEntity, source: string) =>
+    buildAffiliateDetailInput({
+      entity,
+      shopIds: ["shop-1"],
+      window: { basis: "APPLICATION_DATE", startDateGe: "2026-09-01", endDateLt: "2026-10-01" },
+      filters: { ...EMPTY_AFFILIATE_DETAIL_FILTERS, source },
+    });
+
+  it.each(["REVIEW", "FULFILLMENT"] as const)(
+    "requests the source dimension, shows its column and filters by kind for %s",
+    (entity) => {
+      const input = build(entity, "REFUNDABLE");
+      expect(input.dimensions).toContain("AFFILIATE_SAMPLE_SOURCE");
+      expect(AFFILIATE_DETAIL_COLUMNS[entity]).toContain("AFFILIATE_SAMPLE_SOURCE");
+      expect(input.filters).toEqual([
+        { dimension: "AFFILIATE_SAMPLE_SOURCE", operator: "IN", values: ["REFUNDABLE"] },
+      ]);
+    },
+  );
+
+  it("sends both campaign kinds for the campaign group and nothing for all sources", () => {
+    expect(build("REVIEW", "CAMPAIGN_ALL").filters).toEqual([
+      {
+        dimension: "AFFILIATE_SAMPLE_SOURCE",
+        operator: "IN",
+        values: ["CAMPAIGN_CREATOR_LIST", "CAMPAIGN_SEARCH"],
+      },
+    ]);
+    expect(build("REVIEW", "").filters).toEqual([]);
+  });
+
+  it("renders the kind in the seller's words and an absent value as a dash", () => {
+    const cell = (value: unknown) =>
+      affiliateDetailCell(t, "zh", { AFFILIATE_SAMPLE_SOURCE: value }, "AFFILIATE_SAMPLE_SOURCE");
+    expect(cell("CAMPAIGN_CREATOR_LIST")).toBe("定邀计划 · 达人名单");
+    expect(cell("UNKNOWN")).toBe("来源未知");
+    expect(cell(null)).toBe("—");
+  });
+});

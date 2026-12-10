@@ -5094,6 +5094,10 @@ const AFFILIATE_WORKBENCH_SAMPLE_ROW_FRAGMENT = gql`
         campaignId
         campaignName
       }
+      source {
+        kind
+        campaignStrategy
+      }
       reviewDisposition
       reviewDispositionRevision
       merchantReviewDecision

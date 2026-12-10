@@ -1,3 +1,8 @@
+import {
+  affiliateSampleSourceKindLabel,
+  affiliateSampleSourceKinds,
+  affiliateSampleSourceSelectOptions,
+} from "../../../lib/affiliate-sample-source.js";
 import { resolveWebMediaSrc } from "../../../lib/tk-media-url.js";
 import { LoadedListBackToTop } from "../../../components/navigation/LoadedListBackToTop.js";
 import { AffiliateSampleShipmentWarning } from "./AffiliateSampleShipment.js";
@@ -255,6 +260,9 @@ function AffiliateWorkbenchSampleList({
   const [sourceBusinessDeveloperId, setSourceBusinessDeveloperId] = useState("");
   const sourceBusinessDeveloperOptions =
     affiliateWorkbenchSourceBdOptions(businessDeveloperOptions);
+  /** The stored Sample source (ADR-157); "" is every source, a group option sends several kinds. */
+  const [sampleSource, setSampleSource] = useState("");
+  const sourceKinds = affiliateSampleSourceKinds(sampleSource);
   const pendingReviewView = statusFilter === GQL.AffiliateWorkbenchSampleStatusFilter.PendingReview;
   /**
    * The seller's sort choice. Soonest deadline is the default, but the backend
@@ -303,12 +311,14 @@ function AffiliateWorkbenchSampleList({
     shopScope,
     selectedBusinessDeveloperId,
     sourceBusinessDeveloperId,
+    sampleSource,
   ]);
   const [reopeningRowId, setReopeningRowId] = useState<string | null>(null);
   const sampleFilterInput: GQL.AffiliateWorkbenchSamplePageInput = {
     ...shopFilter,
     ...affiliateWorkbenchBdInput(selectedBusinessDeveloperId),
     ...affiliateWorkbenchSourceBdInput(businessDeveloperOnly ? "" : sourceBusinessDeveloperId),
+    ...(sourceKinds.length ? { sourceKinds } : {}),
     protected: workbenchProtectionValue(protection),
     statusFilter,
     sortBy,
@@ -478,6 +488,7 @@ function AffiliateWorkbenchSampleList({
     selectedBusinessDeveloperId !== (businessDeveloperOptions[0]?.value ?? ""),
     protection !== "ALL",
     !businessDeveloperOnly && sourceBusinessDeveloperId !== "",
+    sampleSource !== "",
     products.length > 0 || Boolean(productKnowledgeId),
     sortChoice !== "SOONEST_DEADLINE",
   ].filter(Boolean).length;
@@ -565,6 +576,13 @@ function AffiliateWorkbenchSampleList({
                   )}
                 />
               )}
+              <TkChoiceSelect
+                value={sampleSource}
+                onChange={setSampleSource}
+                options={affiliateSampleSourceSelectOptions(t)}
+                width="md"
+                label={t("ecommerce.affiliateWorkspace.sampleSource.filterLabel")}
+              />
               <div className="tk-v1-field">
                 <span className="tk-v1-label">
                   {t("ecommerce.affiliateWorkspace.workbench.colProduct")}
@@ -916,17 +934,22 @@ function SampleProductCell({
  * source attribution has neither.
  */
 function SampleSourceCell({ row }: { row: GQL.AffiliateWorkbenchSampleRow }) {
-  if (!row.sourceCampaignName) {
+  const { t } = useTranslation();
+  const kind = row.sampleApplication.source?.kind;
+  if (!row.sourceCampaignName && !kind) {
     return <span className="affiliate-workbench-cell-source-empty">—</span>;
   }
   return (
     <div className="affiliate-workbench-cell-source">
-      <span
-        className="affiliate-workbench-cell-source-campaign tk-v1-table-truncate"
-        title={row.sourceCampaignName}
-      >
-        {row.sourceCampaignName}
-      </span>
+      {kind ? <TkBadge>{affiliateSampleSourceKindLabel(t, kind)}</TkBadge> : null}
+      {row.sourceCampaignName ? (
+        <span
+          className="affiliate-workbench-cell-source-campaign tk-v1-table-truncate"
+          title={row.sourceCampaignName}
+        >
+          {row.sourceCampaignName}
+        </span>
+      ) : null}
       {row.sourceBusinessDeveloperName ? (
         <span className="affiliate-workbench-badge">{row.sourceBusinessDeveloperName}</span>
       ) : null}
