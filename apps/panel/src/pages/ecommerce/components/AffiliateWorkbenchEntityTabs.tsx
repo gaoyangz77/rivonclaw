@@ -1,4 +1,4 @@
-import { resolveWebMediaSrc } from "../../../lib/media-host-url.js";
+import { resolveWebMediaSrc } from "../../../lib/tk-media-url.js";
 import { LoadedListBackToTop } from "../../../components/navigation/LoadedListBackToTop.js";
 import { AffiliateSampleShipmentWarning } from "./AffiliateSampleShipment.js";
 import { useEffect, useMemo, useState, type ReactNode } from "react";

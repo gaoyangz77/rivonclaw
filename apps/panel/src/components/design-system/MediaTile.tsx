@@ -1,4 +1,4 @@
-import { resolveWebMediaSrc } from "../../lib/media-host-url.js";
+import { resolveWebMediaSrc } from "../../lib/tk-media-url.js";
 import { Children, useId, useState, type ReactNode } from "react";
 import { ChevronRight, ExternalLink, Play, Radio, Video } from "lucide-react";
 import "./tk-v1.css";

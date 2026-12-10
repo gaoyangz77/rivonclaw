@@ -206,7 +206,7 @@ describe("RemoteMediaImage", () => {
 
     const img = screen.getByAltText("web creator avatar");
     expect(img.getAttribute("src")).toBe(
-      "https://media.tkcopilot.com/tt/p16-oec-general-useast5.ttcdn-us.com/web-avatar.jpeg",
+      "https://tk-media.tkcopilot.com/p16-oec-general-useast5.ttcdn-us.com/web-avatar.jpeg",
     );
     expect(fetchJsonMock).not.toHaveBeenCalled();
 
@@ -265,7 +265,7 @@ describe("RemoteMediaImage", () => {
     );
 
     expect(screen.getByAltText("web host media").getAttribute("src")).toBe(
-      "https://media.tkcopilot.com/tt/p16-oec-sg.ibyteimg.com/web.jpeg?x-signature=a",
+      "https://tk-media.tkcopilot.com/p16-oec-sg.ibyteimg.com/web.jpeg?x-signature=a",
     );
     expect(fetchJsonMock).not.toHaveBeenCalled();
   });

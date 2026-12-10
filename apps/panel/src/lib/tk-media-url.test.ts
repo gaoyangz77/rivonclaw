@@ -7,44 +7,44 @@ vi.mock("../host/index.js", () => ({
     capabilities.every((cap) => (cap === "mediaCache" ? hostState.mediaCache : true)),
 }));
 
-import { resolveWebMediaSrc, toMediaHostUrl } from "./media-host-url.js";
+import { resolveWebMediaSrc, toTkMediaUrl } from "./tk-media-url.js";
 
-describe("toMediaHostUrl", () => {
+describe("toTkMediaUrl", () => {
   it.each([
     "p16-oec-sg.ibyteimg.com",
     "p16-oec-general-useast5.ttcdn-us.com",
     "p19-common-sign.tiktokcdn-eu.com",
     "p16-sign.tiktokcdn.com",
     "p16-sign.tiktokcdn-us.com",
-  ])("routes %s through the media host", (host) => {
-    expect(toMediaHostUrl(`https://${host}/a/b.jpeg`)).toBe(
-      `https://media.tkcopilot.com/tt/${host}/a/b.jpeg`,
+  ])("routes %s through the tk-media host", (host) => {
+    expect(toTkMediaUrl(`https://${host}/a/b.jpeg`)).toBe(
+      `https://tk-media.tkcopilot.com/${host}/a/b.jpeg`,
     );
   });
 
   it("keeps the query string", () => {
-    expect(toMediaHostUrl("https://p16-oec-sg.ibyteimg.com/x.webp?x-expires=1&x-signature=a%2Bb%3D")).toBe(
-      "https://media.tkcopilot.com/tt/p16-oec-sg.ibyteimg.com/x.webp?x-expires=1&x-signature=a%2Bb%3D",
+    expect(toTkMediaUrl("https://p16-oec-sg.ibyteimg.com/x.webp?x-expires=1&x-signature=a%2Bb%3D")).toBe(
+      "https://tk-media.tkcopilot.com/p16-oec-sg.ibyteimg.com/x.webp?x-expires=1&x-signature=a%2Bb%3D",
     );
   });
 
   it("keeps an encoded path", () => {
-    expect(toMediaHostUrl("https://p16-oec-sg.ibyteimg.com/a%20b/%E5%9B%BE.jpeg")).toBe(
-      "https://media.tkcopilot.com/tt/p16-oec-sg.ibyteimg.com/a%20b/%E5%9B%BE.jpeg",
+    expect(toTkMediaUrl("https://p16-oec-sg.ibyteimg.com/a%20b/%E5%9B%BE.jpeg")).toBe(
+      "https://tk-media.tkcopilot.com/p16-oec-sg.ibyteimg.com/a%20b/%E5%9B%BE.jpeg",
     );
   });
 
   it("returns null for a host outside the allowlist", () => {
-    expect(toMediaHostUrl("https://example.com/a.jpeg")).toBeNull();
-    expect(toMediaHostUrl("https://evilttcdn-us.com/a.jpeg")).toBeNull();
-    expect(toMediaHostUrl("https://ttcdn-us.com.evil.test/a.jpeg")).toBeNull();
-    expect(toMediaHostUrl("https://media.tkcopilot.com/tt/p16-oec-sg.ibyteimg.com/a.jpeg")).toBeNull();
+    expect(toTkMediaUrl("https://example.com/a.jpeg")).toBeNull();
+    expect(toTkMediaUrl("https://evilttcdn-us.com/a.jpeg")).toBeNull();
+    expect(toTkMediaUrl("https://ttcdn-us.com.evil.test/a.jpeg")).toBeNull();
+    expect(toTkMediaUrl("https://tk-media.tkcopilot.com/p16-oec-sg.ibyteimg.com/a.jpeg")).toBeNull();
   });
 
   it("returns null for non-https and unparseable URLs", () => {
-    expect(toMediaHostUrl("http://p16-oec-sg.ibyteimg.com/a.jpeg")).toBeNull();
-    expect(toMediaHostUrl("//p16-oec-sg.ibyteimg.com/a.jpeg")).toBeNull();
-    expect(toMediaHostUrl("not a url")).toBeNull();
+    expect(toTkMediaUrl("http://p16-oec-sg.ibyteimg.com/a.jpeg")).toBeNull();
+    expect(toTkMediaUrl("//p16-oec-sg.ibyteimg.com/a.jpeg")).toBeNull();
+    expect(toTkMediaUrl("not a url")).toBeNull();
   });
 });
 
@@ -56,7 +56,7 @@ describe("resolveWebMediaSrc", () => {
   });
 
   it("uses the media host on the web host", () => {
-    expect(resolveWebMediaSrc(source)).toBe("https://media.tkcopilot.com/tt/p16-oec-sg.ibyteimg.com/a.jpeg?s=1");
+    expect(resolveWebMediaSrc(source)).toBe("https://tk-media.tkcopilot.com/p16-oec-sg.ibyteimg.com/a.jpeg?s=1");
   });
 
   it("leaves other URLs and empty values alone on the web host", () => {

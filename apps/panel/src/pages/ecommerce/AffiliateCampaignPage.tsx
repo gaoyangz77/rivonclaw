@@ -1,4 +1,4 @@
-import { resolveWebMediaSrc } from "../../lib/media-host-url.js";
+import { resolveWebMediaSrc } from "../../lib/tk-media-url.js";
 import { LoadedListBackToTop } from "../../components/navigation/LoadedListBackToTop.js";
 import { useEffect, useRef, useState } from "react";
 import { useLazyQuery, useMutation, useQuery } from "@apollo/client/react";

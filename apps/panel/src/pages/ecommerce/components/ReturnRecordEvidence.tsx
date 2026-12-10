@@ -1,4 +1,4 @@
-import { resolveWebMediaSrc } from "../../../lib/media-host-url.js";
+import { resolveWebMediaSrc } from "../../../lib/tk-media-url.js";
 import { useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";

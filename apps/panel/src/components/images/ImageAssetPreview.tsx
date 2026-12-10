@@ -1,4 +1,4 @@
-import { resolveWebMediaSrc } from "../../lib/media-host-url.js";
+import { resolveWebMediaSrc } from "../../lib/tk-media-url.js";
 import { useEffect, useState } from "react";
 
 export interface ImageAssetPreviewProps {

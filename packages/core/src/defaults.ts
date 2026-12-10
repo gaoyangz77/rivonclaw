@@ -142,8 +142,8 @@ export const DEFAULTS = {
     /** The host object URLs carried before 2026-12-04; it still serves the same objects. */
     objectStorageLegacy: "minio.rivonclaw.com",
     objectStorageCn: "minio.zhuazhuaai.cn",
-    /** Serves TikTok CDN images under `/tt/<source host>/<path>`: a 302 to the source overseas, a cached copy in mainland China. */
-    media: "media.tkcopilot.com",
+    /** Serves TikTok CDN images under `/<source host>/<path>`: a 302 to the source overseas, a cached copy in mainland China. */
+    tkMedia: "tk-media.tkcopilot.com",
   },
 
   /** Third-party channel API hosts. */
