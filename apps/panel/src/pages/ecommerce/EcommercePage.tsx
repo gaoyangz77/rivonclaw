@@ -99,14 +99,14 @@ export const EcommercePage = observer(function EcommercePage() {
   }
   // ── Effects ──
 
-  // Fetch platform apps on mount (shops arrive via MST/SSE)
+  // On open: the shop list unless startup just read it, and the platform apps unless loaded.
   useEffect(() => {
     if (!user) return;
     let cancelled = false;
     setShopsLoading(true);
     setShopsLoadError(null);
     void entityStore
-      .fetchShops()
+      .ensureShopsLoaded()
       .catch((err) => {
         if (!cancelled) {
           setShopsLoadError(
@@ -119,7 +119,7 @@ export const EcommercePage = observer(function EcommercePage() {
       .finally(() => {
         if (!cancelled) setShopsLoading(false);
       });
-    handleFetchPlatformApps();
+    if (entityStore.platformApps.length === 0) handleFetchPlatformApps();
     return () => {
       cancelled = true;
     };

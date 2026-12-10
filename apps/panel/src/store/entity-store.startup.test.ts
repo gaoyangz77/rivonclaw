@@ -248,4 +248,74 @@ describe("entityStore startup & lazy Ads loading", () => {
       expect(entityStore.adsLoadedAt).toBeNull();
     });
   });
+
+  describe("ensureShopsLoaded()", () => {
+    const SHOP = { __typename: "Shop", id: "shop-1", platform: "TIKTOK_SHOP", platformShopId: "p1", shopName: "S" };
+
+    it("reads nothing while the list startup just read is under 60s old, then reads again", async () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-12-10T10:00:00.000Z"));
+      // Startup ingests the list through the same action every full list goes through.
+      entityStore.ingestGraphQLResponse({ shops: [SHOP] });
+      expect(entityStore.shopListLoadedAt).toBe(Date.now());
+
+      await entityStore.ensureShopsLoaded();
+      expect(mocks.query).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(61_000);
+      mocks.query.mockResolvedValue({ data: { shops: [SHOP] } });
+      await entityStore.ensureShopsLoaded();
+      expect(mocks.query.mock.calls.map(([opts]) => opts.query)).toEqual([SHOPS_QUERY]);
+    });
+
+    it("shares one read between pages that open together", async () => {
+      let answer!: () => void;
+      mocks.query.mockImplementation(
+        () => new Promise((resolve) => (answer = () => resolve({ data: { shops: [SHOP] } }))),
+      );
+      const first = entityStore.ensureShopsLoaded();
+      const second = entityStore.ensureShopsLoaded();
+      expect(first).toBe(second);
+      expect(mocks.query).toHaveBeenCalledTimes(1);
+      answer();
+      await Promise.all([first, second]);
+      expect(entityStore.shopListLoadedAt).not.toBeNull();
+    });
+
+    it("forgets the time when the shops are cleared", async () => {
+      entityStore.ingestGraphQLResponse({ shops: [SHOP] });
+      entityStore.clearCloudDataExceptUser({ preserveShops: true });
+      expect(entityStore.shopListLoadedAt).not.toBeNull();
+      entityStore.clearCloudDataExceptUser();
+      expect(entityStore.shopListLoadedAt).toBeNull();
+      entityStore.ingestGraphQLResponse({ shops: [SHOP] });
+      entityStore.clearCloudEntities();
+      expect(entityStore.shopListLoadedAt).toBeNull();
+    });
+  });
+
+  describe("ensureToolCatalog()", () => {
+    it("on Web, reads the tools and surfaces once, and again after the account's data is cleared", async () => {
+      installHost(makeHost("local"));
+      await entityStore.ensureToolCatalog();
+      const names = mocks.query.mock.calls.map(([opts]) => opts.query.definitions[0].name.value);
+      expect(names).toEqual(["ToolCatalog", "Surfaces"]);
+      expect(entityStore.toolCatalogLoadedAt).not.toBeNull();
+
+      mocks.query.mockClear();
+      await entityStore.ensureToolCatalog();
+      expect(mocks.query).not.toHaveBeenCalled();
+
+      entityStore.clearCloudDataExceptUser({ preserveShops: true });
+      expect(entityStore.toolCatalogLoadedAt).toBeNull();
+      await entityStore.ensureToolCatalog();
+      expect(mocks.query).toHaveBeenCalledTimes(2);
+    });
+
+    it("on Desktop reads nothing: its event stream carries the tools", async () => {
+      installHost(makeHost("stream"));
+      await entityStore.ensureToolCatalog();
+      expect(mocks.query).not.toHaveBeenCalled();
+    });
+  });
 });

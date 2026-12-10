@@ -1039,7 +1039,7 @@ export const AffiliateIntelligencePage = observer(function AffiliateIntelligence
 
   useEffect(() => {
     if (user) {
-      entityStore.fetchShops().catch(() => {});
+      entityStore.ensureShopsLoaded().catch(() => {});
     }
   }, [entityStore, user]);
 
@@ -1243,7 +1243,7 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
 
   useEffect(() => {
     if (user) {
-      entityStore.fetchShops().catch(() => {});
+      entityStore.ensureShopsLoaded().catch(() => {});
     }
   }, [entityStore, user]);
 
@@ -3613,7 +3613,7 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
 
   useEffect(() => {
     if (user) {
-      entityStore.fetchShops().catch(() => {});
+      entityStore.ensureShopsLoaded().catch(() => {});
     }
   }, [entityStore, user]);
 
@@ -6660,7 +6660,7 @@ const AffiliatePlatformCollaborationsPanel = observer(function AffiliatePlatform
 
   useEffect(() => {
     if (user) {
-      entityStore.fetchShops().catch(() => {});
+      entityStore.ensureShopsLoaded().catch(() => {});
     }
   }, [entityStore, user]);
 

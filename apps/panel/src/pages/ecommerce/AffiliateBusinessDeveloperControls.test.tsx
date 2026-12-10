@@ -138,6 +138,7 @@ function signIn(user: { id: string; isOwner: boolean; permissionScopes: string[]
       },
     ],
     fetchShops: vi.fn().mockResolvedValue(undefined),
+    ensureShopsLoaded: vi.fn().mockResolvedValue(undefined),
     affiliateWorkspace: { businessDevelopers: [], replaceAffiliateBusinessDevelopers: vi.fn() },
   };
 }

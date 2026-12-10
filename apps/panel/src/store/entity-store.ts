@@ -41,7 +41,8 @@ import { EcommerceAfterSaleModel } from "./models/EcommerceAfterSaleModel.js";
 import { EcommerceBadReviewModel } from "./models/EcommerceBadReviewModel.js";
 import { SidebarCountsModel } from "./models/SidebarCountsModel.js";
 import { CustomerServiceWorkspaceModel } from "./models/CustomerServiceWorkspaceModel.js";
-import { CREATE_SURFACE_MUTATION } from "../api/surfaces-queries.js";
+import { CREATE_SURFACE_MUTATION, SURFACES_QUERY } from "../api/surfaces-queries.js";
+import { TOOL_CATALOG_QUERY } from "../api/tool-catalog-queries.js";
 import {
   AFFILIATE_ML_INSIGHTS_BULK_QUERY,
   SHOPS_QUERY,
@@ -233,6 +234,10 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
   affiliateMlInsightsError: types.maybeNull(types.string),
   affiliateMlInsightsLoadedAt: types.maybeNull(types.number),
   adsLoadedAt: types.maybeNull(types.number),
+  /** When the whole shop list was last read (startup or `fetchShops`); null until then. */
+  shopListLoadedAt: types.maybeNull(types.number),
+  /** When `ensureToolCatalog` last read the tools and surfaces; null until then. */
+  toolCatalogLoadedAt: types.maybeNull(types.number),
 })
   .actions((self) => ({
     afterCreate() {
@@ -323,6 +328,25 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
       self.adsLoadedAt = null;
     }
 
+    const baseReplaceShopsFromGraphQL = (self as any).replaceShopsFromGraphQL as (
+      rawShops: unknown[],
+      reason: string,
+    ) => void;
+    let shopsLoadRequest: Promise<void> | null = null;
+    let toolCatalogEpoch = 0;
+    let toolCatalogRequest: Promise<void> | null = null;
+
+    function resetShopsLoadState() {
+      shopsLoadRequest = null;
+      self.shopListLoadedAt = null;
+    }
+
+    function resetToolCatalogState() {
+      toolCatalogEpoch += 1;
+      toolCatalogRequest = null;
+      self.toolCatalogLoadedAt = null;
+    }
+
     return {
       setAdsLoadedAt(timestamp: number | null) {
         self.adsLoadedAt = timestamp;
@@ -356,14 +380,70 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
         return promise;
       },
 
+      /** Every full shop list goes through here, whichever query brought it; stamps its time. */
+      replaceShopsFromGraphQL(rawShops: unknown[], reason: string) {
+        baseReplaceShopsFromGraphQL(rawShops, reason);
+        self.shopListLoadedAt = Date.now();
+      },
+
+      setToolCatalogLoadedAt(timestamp: number | null) {
+        self.toolCatalogLoadedAt = timestamp;
+      },
+
+      /**
+       * Read the shop list unless it was read within `maxAgeMs` (startup reads it; the web host keeps
+       * it current from `shopUpdated` / `oauthComplete`). For pages that want the list when they
+       * open; a person's explicit refresh calls `fetchShops`. Concurrent callers share one read.
+       */
+      ensureShopsLoaded(options?: { maxAgeMs?: number }): Promise<void> {
+        const maxAgeMs = options?.maxAgeMs ?? 60_000;
+        if (self.shopListLoadedAt !== null && Date.now() - self.shopListLoadedAt < maxAgeMs) {
+          return Promise.resolve();
+        }
+        if (shopsLoadRequest) return shopsLoadRequest;
+        const promise: Promise<void> = (self as any).fetchShops().finally(() => {
+          if (shopsLoadRequest === promise) shopsLoadRequest = null;
+        });
+        shopsLoadRequest = promise;
+        return promise;
+      },
+
+      /**
+       * The tools and surfaces the account pages and the task form show. The web host reads them on
+       * first use rather than at startup; Desktop sends its own copy over its event stream.
+       */
+      ensureToolCatalog(): Promise<void> {
+        if (getHost().stateFeed !== "local" || self.toolCatalogLoadedAt !== null) {
+          return Promise.resolve();
+        }
+        if (toolCatalogRequest) return toolCatalogRequest;
+        const requestEpoch = toolCatalogEpoch;
+        const promise = Promise.all([
+          client().query({ query: TOOL_CATALOG_QUERY, fetchPolicy: "network-only" }),
+          client().query({ query: SURFACES_QUERY, fetchPolicy: "network-only" }),
+        ])
+          .then(() => {
+            if (toolCatalogEpoch === requestEpoch) (self as any).setToolCatalogLoadedAt(Date.now());
+          })
+          .finally(() => {
+            if (toolCatalogRequest === promise) toolCatalogRequest = null;
+          });
+        toolCatalogRequest = promise;
+        return promise;
+      },
+
       clearCloudEntities() {
         baseClearCloudEntities();
         resetAdsLoadState();
+        resetShopsLoadState();
+        resetToolCatalogState();
       },
 
       clearCloudDataExceptUser(options?: { preserveShops?: boolean }) {
         baseClearCloudDataExceptUser(options);
         resetAdsLoadState();
+        if (!options?.preserveShops) resetShopsLoadState();
+        resetToolCatalogState();
       },
       ensureCategories: flow(function* (locale: string, options: { force?: boolean } = {}) {
         const userId = self.currentUser?.userId;
@@ -898,6 +978,10 @@ interface PanelEntityOverrides {
   readonly affiliateMlInsightsLoadedAt: number | null;
   readonly adsLoadedAt: number | null;
   ensureAdsLoaded(options?: { force?: boolean; maxAgeMs?: number }): Promise<void>;
+  readonly shopListLoadedAt: number | null;
+  ensureShopsLoaded(options?: { maxAgeMs?: number }): Promise<void>;
+  readonly toolCatalogLoadedAt: number | null;
+  ensureToolCatalog(): Promise<void>;
   affiliateMlInsightRow(
     subjectKey: string,
     modelScope: AffiliateMlInsightModelScope,

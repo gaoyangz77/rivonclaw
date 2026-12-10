@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { Kind, parse, print, type SelectionSetNode } from "graphql";
 import {
   INIT_ADS_ADVERTISERS_QUERY,
   INIT_BILLING_OVERVIEW_QUERY,
@@ -11,6 +12,7 @@ import {
   INIT_WMS_ACCOUNTS_QUERY,
   TOOL_SPECS_SYNC_QUERY,
 } from "@rivonclaw/core";
+import { SHOP_FIELDS_FRAGMENT } from "../../api/shops-queries.js";
 import { entityStore } from "../../store/entity-store.js";
 import { bootstrapEntities, type WebHostStore } from "./web-bootstrap.js";
 
@@ -56,8 +58,9 @@ describe("web host startup population", () => {
     expect(entityStore.shopLifecycle.status).toBe("ready");
     expect(entityStore.authBootstrap.status).toBe("ready");
     const queries = request.mock.calls.map((c) => c[0]);
-    expect(queries).toContain(TOOL_SPECS_SYNC_QUERY);
-    expect(queries).toContain(INIT_SURFACES_QUERY);
+    // The tools and surfaces are read on first use (`ensureToolCatalog`), not at startup.
+    expect(queries).not.toContain(TOOL_SPECS_SYNC_QUERY);
+    expect(queries).not.toContain(INIT_SURFACES_QUERY);
     expect(queries).toContain(INIT_PLATFORM_APPS_QUERY);
     expect(queries).toContain(INIT_BILLING_OVERVIEW_QUERY);
     expect(queries).toContain(INIT_SHOPS_QUERY);
@@ -65,6 +68,28 @@ describe("web host startup population", () => {
     expect(queries).not.toContain(INIT_WMS_ACCOUNTS_QUERY);
     expect(queries).not.toContain(INIT_WAREHOUSES_QUERY);
     expect(queries).not.toContain(INIT_INVENTORY_GOODS_QUERY);
+  });
+
+  it("sends the account-wide queries together with me; only the shops wait for it", async () => {
+    let answerMe!: () => void;
+    const meAnswered = new Promise<void>((resolve) => (answerMe = resolve));
+    const request = vi.fn(async (query: string) => {
+      if (query === INIT_ME_QUERY) {
+        await meAnswered;
+        return { me: ME };
+      }
+      return {};
+    });
+    const done = bootstrapEntities(store, request as never);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const before = request.mock.calls.map((c) => c[0]);
+    expect(before).toEqual(
+      expect.arrayContaining([INIT_ME_QUERY, INIT_PLATFORM_APPS_QUERY, INIT_BILLING_OVERVIEW_QUERY]),
+    );
+    expect(before).not.toContain(INIT_SHOPS_QUERY);
+    answerMe();
+    await expect(done).resolves.toBe(true);
+    expect(request.mock.calls.map((c) => c[0])).toContain(INIT_SHOPS_QUERY);
   });
 
   it("is not 'ready' until the work it was told to wait for is done", async () => {
@@ -91,11 +116,11 @@ describe("web host startup population", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const request = vi.fn(async (query: string) => {
       if (query === INIT_ME_QUERY) return { me: ME };
-      if (query === TOOL_SPECS_SYNC_QUERY) throw new Error("tool specs down");
+      if (query === INIT_BILLING_OVERVIEW_QUERY) throw new Error("billing down");
       return {};
     });
     await expect(bootstrapEntities(store, request as never)).resolves.toBe(true);
-    expect(error).toHaveBeenCalledWith(expect.stringContaining("ToolSpecsSync"), expect.any(Error));
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("BillingOverview"), expect.any(Error));
     expect(entityStore.authBootstrap.status).toBe("ready");
     error.mockRestore();
   });
@@ -115,3 +140,31 @@ describe("web host startup population", () => {
     expect(entityStore.authBootstrap.status).toBe("error");
   });
 });
+
+/** Dotted paths of every leaf field a selection set asks for. */
+function leafPaths(selectionSet: SelectionSetNode, prefix = ""): string[] {
+  return selectionSet.selections.flatMap((selection) => {
+    if (selection.kind !== Kind.FIELD) return [];
+    const path = `${prefix}${selection.name.value}`;
+    return selection.selectionSet ? leafPaths(selection.selectionSet, `${path}.`) : [path];
+  });
+}
+
+describe("startup shop list", () => {
+  // Pages open on the list startup read (`ensureShopsLoaded`) instead of reading their own, so it
+  // must carry everything the pages' own shop query (`ShopFields`) would have brought.
+  it("selects every field the pages' shop query selects", () => {
+    const startup = parse(INIT_SHOPS_QUERY);
+    const operation = startup.definitions[0];
+    if (operation?.kind !== Kind.OPERATION_DEFINITION) throw new Error("not an operation");
+    const shopsField = operation.selectionSet.selections[0];
+    if (shopsField?.kind !== Kind.FIELD || !shopsField.selectionSet) throw new Error("no shops field");
+    const fragment = parse(print(SHOP_FIELDS_FRAGMENT)).definitions[0];
+    if (fragment?.kind !== Kind.FRAGMENT_DEFINITION) throw new Error("not a fragment");
+
+    const startupPaths = new Set(leafPaths(shopsField.selectionSet));
+    const missing = leafPaths(fragment.selectionSet).filter((path) => !startupPaths.has(path));
+    expect(missing).toEqual([]);
+  });
+});
+

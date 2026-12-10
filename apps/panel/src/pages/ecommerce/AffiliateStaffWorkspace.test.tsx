@@ -177,6 +177,7 @@ function signIn(
       },
     ],
     fetchShops: vi.fn().mockResolvedValue(undefined),
+    ensureShopsLoaded: vi.fn().mockResolvedValue(undefined),
     sidebarCounts: { count: (key: string) => state.sidebarCounts[key] },
     messageTranslation: { translate: vi.fn() },
     ensureCategories: vi.fn().mockResolvedValue(undefined),

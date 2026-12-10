@@ -70,6 +70,7 @@ function setup(options: { level: GQL.CustomerServiceMessageAutoTranslation; open
       currentUser: { id: "user-1" },
       providerKeys: [] as unknown[],
       fetchShops: vi.fn().mockResolvedValue(undefined),
+      ensureShopsLoaded: vi.fn().mockResolvedValue(undefined),
     }));
   const root = Root.create(
     {

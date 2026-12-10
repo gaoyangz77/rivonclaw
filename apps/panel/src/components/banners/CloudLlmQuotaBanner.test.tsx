@@ -67,6 +67,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
   cleanup();
+  applyPatch(entityStore, { op: "replace", path: "/billingOverview", value: null });
   entityStore.copilotPlan.clear();
   applyPatch(entityStore, { op: "replace", path: "/providerKeys", value: [] });
   applyPatch(entityStore, { op: "replace", path: "/currentUser", value: null });
@@ -101,4 +102,29 @@ describe("CloudLlmQuotaBanner with credit plans", () => {
     await waitFor(() => expect(backend.calls).toContain("AccountLlmBilling"));
     expect(screen.queryByText("TK Copilot credits are used up")).toBeNull();
   });
+
+  it("does not read the quota startup just read; the plan status is still asked", async () => {
+    // What the startup overview leaves in the store: the account's token-window quota.
+    applyPatch(entityStore, {
+      op: "replace",
+      path: "/billingOverview",
+      value: {
+        accountServices: [],
+        shops: [],
+        accountLlm: {
+          planId: "RIVONCLAW_AI_PRO",
+          entitlement: {
+            scopeType: "ACCOUNT", scopeId: "user-a", coverageScopeType: null, coverageScopeId: null,
+            product: "LLM_USAGE", allowed: true, code: "ALLOWED", source: null, subscription: null,
+            validUntil: null, usage: [],
+          },
+        },
+      },
+    });
+    open({ enabled: false, allowance: 1000, used: 10 });
+    await waitFor(() => expect(backend.calls).toContain("CopilotPlanStatus"));
+    await waitFor(() => expect(entityStore.copilotPlan.enabled).toBe(false));
+    expect(backend.calls).not.toContain("AccountLlmBilling");
+  });
 });
+

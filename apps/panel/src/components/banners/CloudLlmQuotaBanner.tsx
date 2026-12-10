@@ -37,14 +37,21 @@ export const CloudLlmQuotaBanner = observer(function CloudLlmQuotaBanner({
     if (!user || authChecking || !usingCloudLlm) return;
 
     let cancelled = false;
+    // The startup queries have just read the account overview, token-window quota included: the
+    // first pass only asks which quota applies, unless that overview is missing.
+    let quotaJustLoaded = entityStore.billingOverview?.accountLlm != null;
     function refreshBilling() {
+      const readQuota = !quotaJustLoaded;
+      quotaJustLoaded = false;
       if (cancelled || document.visibilityState === "hidden") return;
       // Quota only: the full overview (every shop) is refreshed by the billing pages. The plan
       // status says which quota applies; the token-window quota is read only without credit plans.
       entityStore.copilotPlan
         .refreshStatus()
         .then(() =>
-          entityStore.copilotPlan.enabled === true ? undefined : entityStore.refreshAccountLlmBilling(),
+          entityStore.copilotPlan.enabled === true || !readQuota
+            ? undefined
+            : entityStore.refreshAccountLlmBilling(),
         )
         .catch(() => {});
     }

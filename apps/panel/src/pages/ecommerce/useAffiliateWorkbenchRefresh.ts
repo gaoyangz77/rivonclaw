@@ -45,9 +45,15 @@ export function useAffiliateWorkbenchRefresh(
       "affiliate-action-proposal-changed",
       onChange,
     );
-    // Desktop emits a snapshot on every SSE connection, including reconnects.
-    // Proposal events missed while disconnected must not leave a stale modal.
-    const unsubscribeSnapshot = getHost().events.subscribe("entity-snapshot", schedule);
+    // Desktop emits a snapshot on every SSE connection, including reconnects, and the web host
+    // after a dropped connection came back. Proposal events missed while disconnected must not
+    // leave a stale modal. Both replay the latest snapshot to a new subscriber: that replay is the
+    // state this mount has just read, not a reconnect, so it schedules nothing.
+    let subscribing = true;
+    const unsubscribeSnapshot = getHost().events.subscribe("entity-snapshot", () => {
+      if (!subscribing) schedule();
+    });
+    subscribing = false;
     return () => {
       unsubscribe();
       unsubscribeProposal();

@@ -179,8 +179,19 @@ export const INIT_SHOPS_QUERY = `
       alias
       authStatus
       region
+      timezone
+      timezoneSource
       accessTokenExpiresAt
       refreshTokenExpiresAt
+      settingSources {
+        group
+        mode
+        addition
+        appliedRevision
+        failedAt
+        failureCode
+        failureMessage
+      }
       services {
         customerService {
           enabled

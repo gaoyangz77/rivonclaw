@@ -93,7 +93,7 @@ function timeline(items: object[], olderCursor: string | null = null) {
 }
 
 describe("creator scoped conversation API and pagination", () => {
-  it("refreshes once for a replayed SSE snapshot and still permits older-page loading", async () => {
+  it("ignores the replayed snapshot, refreshes on a later one, and still permits older-page loading", async () => {
     const first = mock(HISTORY, base, history([msg("new", "1")], 25));
     const refreshed = mock(HISTORY, base, history([msg("new", "1")], 25));
     const older = mock(
@@ -102,9 +102,11 @@ describe("creator scoped conversation API and pagination", () => {
       history([msg("old", "1", "2026-09-01T12:00:00Z")]),
     );
     const snapshots = vi.fn();
+    let deliverSnapshot: ((payload: unknown) => void) | undefined;
     vi.spyOn(getHost().events, "subscribe").mockImplementation((event, handler) => {
       if (event === "entity-snapshot") {
         snapshots();
+        deliverSnapshot = handler;
         // The real bus immediately replays its most recent snapshot on subscribe.
         handler({});
       }
@@ -123,6 +125,9 @@ describe("creator scoped conversation API and pagination", () => {
     );
     await waitFor(() => expect(result.current.messages[0]?.messageRef).toBe("new"));
     expect(snapshots).toHaveBeenCalledOnce();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(refreshed.result).not.toHaveBeenCalled();
+    act(() => deliverSnapshot?.({}));
     await waitFor(() => expect(refreshed.result).toHaveBeenCalledOnce());
     await waitFor(() => expect(result.current.loading).toBe(false));
     await act(async () => {

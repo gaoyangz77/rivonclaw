@@ -211,7 +211,7 @@ export const CustomerServiceExperimentsPage = observer(function CustomerServiceE
   }, [experimentId]);
 
   useEffect(() => {
-    if (entityStore.currentUser) entityStore.fetchShops().catch(() => {});
+    if (entityStore.currentUser) entityStore.ensureShopsLoaded().catch(() => {});
   }, [entityStore, entityStore.currentUser]);
 
   useEffect(() => {

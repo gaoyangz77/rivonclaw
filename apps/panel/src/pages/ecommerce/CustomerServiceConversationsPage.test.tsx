@@ -64,6 +64,7 @@ function setup(
     shops: options?.shops ?? [],
     providerKeys: [],
     fetchShops: vi.fn().mockResolvedValue(undefined),
+    ensureShopsLoaded: vi.fn().mockResolvedValue(undefined),
   };
   return { workspace, query };
 }

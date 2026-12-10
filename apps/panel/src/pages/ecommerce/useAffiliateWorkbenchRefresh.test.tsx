@@ -102,7 +102,7 @@ it("reconciles on visibility, focus and SSE reconnect even if a proposal event w
 });
 
 
-it("uses the latest tab callback without resubscribing and replaying the cached snapshot", () => {
+it("uses the latest tab callback, does not resubscribe, and reads nothing for the replayed snapshot", () => {
   vi.useFakeTimers();
   let receiveSnapshot: (payload: unknown) => void = () => {};
   const subscribe = vi.spyOn(getHost().events, "subscribe").mockImplementation((event, handler) => {
@@ -117,8 +117,9 @@ it("uses the latest tab callback without resubscribing and replaying the cached 
   const { rerender } = renderHook(({ refresh }) => useAffiliateWorkbenchRefresh(refresh, "creator-one"), {
     initialProps: { refresh: firstTab },
   });
+  // The replay on subscribing is what the tab has just read: no second read of it.
   act(() => vi.advanceTimersByTime(250));
-  expect(firstTab).toHaveBeenCalledTimes(1);
+  expect(firstTab).not.toHaveBeenCalled();
   const subscriptions = subscribe.mock.calls.length;
   rerender({ refresh: nextTab });
   act(() => vi.advanceTimersByTime(250));
@@ -129,5 +130,5 @@ it("uses the latest tab callback without resubscribing and replaying the cached 
     vi.advanceTimersByTime(250);
   });
   expect(nextTab).toHaveBeenCalledTimes(1);
-  expect(firstTab).toHaveBeenCalledTimes(1);
+  expect(firstTab).not.toHaveBeenCalled();
 });

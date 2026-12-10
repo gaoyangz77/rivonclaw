@@ -20,12 +20,12 @@ export function useTikTokShopData() {
     }
   }
 
-  // Fetch platform apps on mount when user exists
+  // On open: the shop list unless startup just read it, and the platform apps unless loaded.
   const user = entityStore.currentUser;
   useEffect(() => {
     if (user) {
-      fetchShops();
-      fetchPlatformApps();
+      entityStore.ensureShopsLoaded().catch(() => {});
+      if (entityStore.platformApps.length === 0) fetchPlatformApps();
     }
   }, [user]);
 

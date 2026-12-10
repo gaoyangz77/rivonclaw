@@ -52,6 +52,12 @@ export interface ShopDiagnosticSnapshot {
 
 export interface UseShopDiagnosticSnapshotOptions {
   shopId?: string | null;
+  /**
+   * Read the snapshot on mount and when the shop changes. Off while the surface that shows it is
+   * closed (the first-run dialog is mounted on every page), so a closed dialog asks nothing.
+   * `refresh` still reads on demand. Default true.
+   */
+  enabled?: boolean;
 }
 
 function buildDemoSnapshot(): ShopDiagnosticSnapshot {
@@ -110,6 +116,7 @@ export function useShopDiagnosticSnapshot(options: UseShopDiagnosticSnapshotOpti
 
   const shops = entityStore.shops;
   const requestedShopId = options.shopId ?? null;
+  const enabled = options.enabled ?? true;
   const targetShop = requestedShopId
     ? (shops.find((shop) => shop.id === requestedShopId) ?? null)
     : (shops.find((shop) => shop.authStatus === "AUTHORIZED") ?? shops[0] ?? null);
@@ -305,8 +312,9 @@ export function useShopDiagnosticSnapshot(options: UseShopDiagnosticSnapshotOpti
   }, [apolloClient, demoSnapshot, isDemo, targetShopId, targetShopName, targetShopRegion]);
 
   useEffect(() => {
+    if (!enabled) return;
     void refresh();
-  }, [refresh]);
+  }, [enabled, refresh]);
 
   return {
     loading: isDemo ? false : loading,

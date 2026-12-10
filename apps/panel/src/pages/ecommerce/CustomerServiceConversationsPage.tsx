@@ -340,7 +340,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
   const canRunAi = !hostSupports("csBridge") || hasActiveLlmProvider;
 
   useEffect(() => {
-    if (user) entityStore.fetchShops().catch(() => {});
+    if (user) entityStore.ensureShopsLoaded().catch(() => {});
   }, [entityStore, user]);
 
   // The category tab and the open conversation are part of the address. A conversation the first

@@ -504,7 +504,7 @@ export const ShopAnalyticsPage = observer(function ShopAnalyticsPage() {
 
     setScopeReady(false);
     setScopeLoadError(false);
-    void entityStore.fetchShops().then(
+    void entityStore.ensureShopsLoaded().then(
       () => {
         if (!cancelled) setScopeReady(true);
       },

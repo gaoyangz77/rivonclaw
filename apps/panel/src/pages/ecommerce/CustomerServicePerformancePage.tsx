@@ -174,7 +174,7 @@ export const CustomerServicePerformancePage = observer(function CustomerServiceP
   const [realtimeRange, setRealtimeRange] = useState<RealtimeRange>("6");
 
   useEffect(() => {
-    if (user) entityStore.fetchShops().catch(() => {});
+    if (user) entityStore.ensureShopsLoaded().catch(() => {});
   }, [entityStore, user]);
 
   const range = useMemo(

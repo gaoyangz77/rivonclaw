@@ -53,7 +53,9 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
   const platformApps = entityStore.platformApps ?? [];
 
   const oauthFlow = useShopOAuthFlow();
-  const { loading, error, snapshot, refresh, isDemo } = useShopDiagnosticSnapshot();
+  const { loading, error, snapshot, refresh, isDemo } = useShopDiagnosticSnapshot({
+    enabled: isOpen,
+  });
 
   const [selectedPlatform, setSelectedPlatform] = useState("");
   const [selectedMarket, setSelectedMarket] = useState("");

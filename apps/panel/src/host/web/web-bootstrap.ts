@@ -3,8 +3,6 @@ import {
   INIT_ME_QUERY,
   INIT_PLATFORM_APPS_QUERY,
   INIT_SHOPS_QUERY,
-  INIT_SURFACES_QUERY,
-  TOOL_SPECS_SYNC_QUERY,
 } from "@rivonclaw/core";
 import type { GraphQLRequester } from "./web-graphql.js";
 
@@ -26,9 +24,11 @@ export interface WebHostStore {
 }
 
 /**
- * What Desktop's startup loads (`apps/desktop/src/app/bootstrap-auth-state.ts`),
- * from the same documents, ingested through the same store actions. Returns
- * false when there is no account behind the session.
+ * What Desktop's startup loads (`apps/desktop/src/app/bootstrap-auth-state.ts`), from the same
+ * documents, ingested through the same store actions; less the tools and surfaces, which only the
+ * account pages and the task form show and read on first use (`ensureToolCatalog`). The account-
+ * wide queries go out together with `me`; only the shop list waits for it, since it depends on the
+ * account's modules. Returns false when there is no account behind the session.
  */
 export async function bootstrapEntities(
   store: WebHostStore,
@@ -38,7 +38,13 @@ export async function bootstrapEntities(
 ): Promise<boolean> {
   store.setAuthBootstrap("loading", null);
   try {
-    const { me } = await request<{ me?: { enrolledModules?: string[] } | null }>(INIT_ME_QUERY);
+    const accountQueries: Array<[string, string]> = [
+      ["PlatformApps", INIT_PLATFORM_APPS_QUERY],
+      ["BillingOverview", INIT_BILLING_OVERVIEW_QUERY],
+    ];
+    const meRequest = request<{ me?: { enrolledModules?: string[] } | null }>(INIT_ME_QUERY);
+    const accountResults = Promise.allSettled(accountQueries.map(([, query]) => request(query)));
+    const { me } = await meRequest;
     if (!me) {
       store.clearCloudEntities();
       store.setAuthBootstrap("signed_out", null);
@@ -46,16 +52,12 @@ export async function bootstrapEntities(
     }
 
     const hasEcommerce = me.enrolledModules?.includes(ECOMMERCE_MODULE_ID) ?? false;
-    const queries: Array<[string, string]> = [
-      ["ToolSpecsSync", TOOL_SPECS_SYNC_QUERY],
-      ["Surfaces", INIT_SURFACES_QUERY],
-      ["PlatformApps", INIT_PLATFORM_APPS_QUERY],
-      ["BillingOverview", INIT_BILLING_OVERVIEW_QUERY],
-      ...(hasEcommerce ? ([["Shops", INIT_SHOPS_QUERY]] as Array<[string, string]>) : []),
-    ];
+    const shopQueries: Array<[string, string]> = hasEcommerce ? [["Shops", INIT_SHOPS_QUERY]] : [];
+    const shopResults = Promise.allSettled(shopQueries.map(([, query]) => request(query)));
 
     store.ingestGraphQLResponse({ me });
-    const results = await Promise.allSettled(queries.map(([, query]) => request(query)));
+    const queries = [...accountQueries, ...shopQueries];
+    const results = [...(await accountResults), ...(await shopResults)];
 
     store.clearCloudDataExceptUser({ preserveShops: hasEcommerce });
     results.forEach((result, index) => {
