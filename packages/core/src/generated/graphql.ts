@@ -5448,6 +5448,7 @@ export type AffiliateSampleAppliedAtBasis =
   (typeof AffiliateSampleAppliedAtBasis)[keyof typeof AffiliateSampleAppliedAtBasis];
 export const AffiliateSampleCollaborationLinkBasis = {
   DirectProviderId: "DIRECT_PROVIDER_ID",
+  OwnInvitation: "OWN_INVITATION",
   TargetSearchContext: "TARGET_SEARCH_CONTEXT",
   UniqueOpenProductMatch: "UNIQUE_OPEN_PRODUCT_MATCH",
 } as const;
