@@ -110,7 +110,7 @@ export const RECENT_TRANSLATIONS = {
         hideAdvancedFilters: "Filter ausblenden",
       },
       affiliateWorkspace: {
-        businessDeveloperFilter: "BD-Filter",
+        businessDeveloperFilter: "Zuständiger BD",
         businessDeveloperSearchPlaceholder: "BD-Namen suchen",
         allBusinessDevelopers: "Alle BDs",
       },
@@ -204,7 +204,7 @@ export const RECENT_TRANSLATIONS = {
         hideAdvancedFilters: "Ocultar filtros",
       },
       affiliateWorkspace: {
-        businessDeveloperFilter: "Filtro de BD",
+        businessDeveloperFilter: "BD asignado",
         businessDeveloperSearchPlaceholder: "Buscar nombre de BD",
         allBusinessDevelopers: "Todos los BD",
       },
@@ -296,7 +296,7 @@ export const RECENT_TRANSLATIONS = {
         hideAdvancedFilters: "Masquer les filtres",
       },
       affiliateWorkspace: {
-        businessDeveloperFilter: "Filtre BD",
+        businessDeveloperFilter: "BD attribué",
         businessDeveloperSearchPlaceholder: "Rechercher un nom de BD",
         allBusinessDevelopers: "Tous les BD",
       },
@@ -356,7 +356,7 @@ export const RECENT_TRANSLATIONS = {
     },
     ecommerce: {
       affiliateWorkspace: {
-        businessDeveloperFilter: "Filter BD",
+        businessDeveloperFilter: "BD penanggung jawab",
         businessDeveloperSearchPlaceholder: "Cari nama BD",
         allBusinessDevelopers: "Semua BD",
         sampleWorkStatusDescriptions: {
@@ -486,7 +486,7 @@ export const RECENT_TRANSLATIONS = {
         hideAdvancedFilters: "Nascondi filtri",
       },
       affiliateWorkspace: {
-        businessDeveloperFilter: "Filtro BD",
+        businessDeveloperFilter: "BD assegnato",
         businessDeveloperSearchPlaceholder: "Cerca nome BD",
         allBusinessDevelopers: "Tutti i BD",
       },
@@ -580,7 +580,7 @@ export const RECENT_TRANSLATIONS = {
         hideAdvancedFilters: "ซ่อนตัวกรอง",
       },
       affiliateWorkspace: {
-        businessDeveloperFilter: "ตัวกรอง BD",
+        businessDeveloperFilter: "BD ผู้ดูแล",
         businessDeveloperSearchPlaceholder: "ค้นหาชื่อ BD",
         allBusinessDevelopers: "BD ทั้งหมด",
       },

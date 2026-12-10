@@ -3007,7 +3007,7 @@ export default {
         "{{rate}} of past approvals would be filtered; those approved samples sold {{units}} units.",
       mlModelVersion: "Model version",
       searchPlaceholder: "Search creator, exact UID note, product, AI action, or collaboration",
-      businessDeveloperFilter: "Creator Manager filter",
+      businessDeveloperFilter: "Assigned Creator Manager",
       businessDeveloperSearchPlaceholder: "Search Creator Manager",
       allBusinessDevelopers: "All Creator Managers",
       statusFilter: "Status filter",

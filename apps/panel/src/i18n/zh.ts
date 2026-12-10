@@ -2882,7 +2882,7 @@ export default {
         "模型会过滤 {{rate}} 的历史人工通过样本；这些有结果的样本实际卖出 {{units}} 件。",
       mlModelVersion: "模型版本",
       searchPlaceholder: "搜索达人、完整备注 UID、商品、AI 操作或合作",
-      businessDeveloperFilter: "BD 筛选",
+      businessDeveloperFilter: "归属 BD",
       businessDeveloperSearchPlaceholder: "搜索 BD 名字",
       allBusinessDevelopers: "全部 BD",
       statusFilter: "状态筛选",
