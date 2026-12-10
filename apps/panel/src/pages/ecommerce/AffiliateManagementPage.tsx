@@ -52,6 +52,7 @@ import { Select } from "../../components/inputs/Select.js";
 import { formatShopRegionLabel } from "../../lib/ecommerce-labels.js";
 import { MessageEmojiButton } from "../../components/inputs/MessageEmojiButton.js";
 import { MessageAttachmentPreviews } from "../../components/inputs/MessageAttachmentPreviews.js";
+import { MediaGallery } from "../../components/media/MediaGallery.js";
 import { useMessageAttachmentDrafts } from "../../hooks/useMessageAttachmentDrafts.js";
 import {
   useLoadedRowInAddress,
@@ -12836,7 +12837,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                       )}
                     </div>
                   ) : (
-                    <>
+                    <MediaGallery>
                       {conversationMessages.map((message) => (
                         <AffiliateCreatorMessageRow
                           key={affiliateCreatorMessageKey(message)}
@@ -12845,7 +12846,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
                           onRefresh={refetchConversationMessages}
                         />
                       ))}
-                    </>
+                    </MediaGallery>
                   )}
                 </div>
                 {canPerformDailyOperations ? <div className="affiliate-message-composer">

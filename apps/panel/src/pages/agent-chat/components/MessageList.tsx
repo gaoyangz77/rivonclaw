@@ -4,6 +4,7 @@ import { observer } from "mobx-react-lite";
 import { GQL } from "@rivonclaw/core";
 import { TkButton, TkEmptyState, TkLoadingState } from "../../../components/design-system/index.js";
 import { MarkdownMessage } from "../../../components/markdown/MarkdownMessage.js";
+import { MediaGallery } from "../../../components/media/MediaGallery.js";
 import {
   StoreDiagnosticPromptStrip,
   useStoreDiagnosticPrompts,
@@ -204,25 +205,27 @@ export const MessageList = observer(function MessageList({
 
   const onDownload = (path: string, name: string) => void controller.download(path, name);
   return (
-    <div className="agent-chat-thread">
-      {store.hasMore && (
-        <div className="agent-chat-older">
-          <TkButton size="sm" variant="ghost" loading={store.historyLoading} onClick={() => void controller.loadOlder()}>
-            {t("agentChat.loadOlder")}
-          </TkButton>
-        </div>
-      )}
-      {!store.historyLoaded && store.historyLoading && <TkLoadingState size="inline" label={t("agentChat.loading")} />}
-      {messages.map((message) => (
-        <MessageRow key={message.id} message={message} toolDisplay={toolDisplay} onPreview={onPreview} onDownload={onDownload} />
-      ))}
-      {waiting && (
-        <div className="agent-chat-working" role="status">
-          <span className="tk-v1-spinner" aria-hidden="true" />
-          <span>{run?.state === "QUEUED" ? t("agentChat.queued") : t("agentChat.working")}</span>
-        </div>
-      )}
-      <div ref={endRef} />
-    </div>
+    <MediaGallery>
+      <div className="agent-chat-thread">
+        {store.hasMore && (
+          <div className="agent-chat-older">
+            <TkButton size="sm" variant="ghost" loading={store.historyLoading} onClick={() => void controller.loadOlder()}>
+              {t("agentChat.loadOlder")}
+            </TkButton>
+          </div>
+        )}
+        {!store.historyLoaded && store.historyLoading && <TkLoadingState size="inline" label={t("agentChat.loading")} />}
+        {messages.map((message) => (
+          <MessageRow key={message.id} message={message} toolDisplay={toolDisplay} onPreview={onPreview} onDownload={onDownload} />
+        ))}
+        {waiting && (
+          <div className="agent-chat-working" role="status">
+            <span className="tk-v1-spinner" aria-hidden="true" />
+            <span>{run?.state === "QUEUED" ? t("agentChat.queued") : t("agentChat.working")}</span>
+          </div>
+        )}
+        <div ref={endRef} />
+      </div>
+    </MediaGallery>
   );
 });

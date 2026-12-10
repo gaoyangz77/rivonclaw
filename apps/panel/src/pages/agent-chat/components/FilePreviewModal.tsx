@@ -12,6 +12,7 @@ import {
 } from "../../../components/design-system/index.js";
 import { WorkspaceFileUnavailableError } from "../../../api/workspace-file-unavailable.js";
 import { MarkdownMessage } from "../../../components/markdown/MarkdownMessage.js";
+import { MediaPreview } from "../../../components/media/MediaGallery.js";
 import { MAX_PREVIEW_ROWS, type PreviewContent, type PreviewSheet } from "../agent-chat-preview.js";
 import { useAgentChatController } from "../AgentChatProvider.js";
 
@@ -53,12 +54,24 @@ function SheetTable({ sheet }: { sheet: PreviewSheet }) {
   );
 }
 
-function PreviewBody({ name, content }: { name: string; content: PreviewContent }) {
+function PreviewBody({
+  name,
+  content,
+  onDownload,
+}: {
+  name: string;
+  content: PreviewContent;
+  onDownload: () => void;
+}) {
   const { t } = useTranslation();
   const [sheetIndex, setSheetIndex] = useState(0);
   switch (content.kind) {
     case "image":
-      return <img className="agent-chat-preview-image" src={content.url} alt={name} />;
+      return (
+        <MediaPreview item={{ kind: "image", src: content.url, alt: name, onDownload }}>
+          <img className="agent-chat-preview-image" src={content.url} alt={name} />
+        </MediaPreview>
+      );
     case "pdf":
       return <iframe className="agent-chat-preview-frame" src={content.url} title={name} />;
     case "markdown":
@@ -140,7 +153,11 @@ export function FilePreviewModal({ file, onClose }: { file: { path: string; name
             {state.message}
           </TkAlert>
         )}
-        {state.status === "ready" && file && <PreviewBody name={file.name} content={state.content} />}
+        {state.status === "ready" && file && <PreviewBody
+            name={file.name}
+            content={state.content}
+            onDownload={() => void controller.download(file.path, file.name)}
+          />}
       </TkModalBody>
       {file && (
         <TkModalFooter

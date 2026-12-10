@@ -59,6 +59,7 @@ import { ONBOARDING_ASSISTANT_TRANSLATIONS } from "../onboarding-assistant-trans
 import { OFFICE_ACTIVITY_TRANSLATIONS } from "../office-activity-translations.js";
 import { MESSAGE_EMOJI_TRANSLATIONS } from "../message-emoji-translations.js";
 import { MESSAGE_ATTACHMENT_TRANSLATIONS } from "../message-attachment-translations.js";
+import { MEDIA_VIEWER_TRANSLATIONS } from "../media-viewer-translations.js";
 import { MESSAGE_TRANSLATION_TRANSLATIONS } from "../message-translation-translations.js";
 import { SETTINGS_SETUP_GUIDE_TRANSLATIONS } from "../settings-setup-guide-translations.js";
 import { SIDEBAR_COUNT_TRANSLATIONS } from "../sidebar-count-translations.js";
@@ -175,6 +176,7 @@ export function applyResourceOverlays(
     OFFICE_ACTIVITY_TRANSLATIONS[code],
     MESSAGE_EMOJI_TRANSLATIONS[code],
     MESSAGE_ATTACHMENT_TRANSLATIONS[code],
+    MEDIA_VIEWER_TRANSLATIONS[code],
     MESSAGE_TRANSLATION_TRANSLATIONS[code],
     SIDEBAR_COUNT_TRANSLATIONS[code],
     PATTERN_PARTS_TRANSLATIONS[code],

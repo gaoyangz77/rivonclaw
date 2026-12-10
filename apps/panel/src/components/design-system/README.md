@@ -1118,6 +1118,35 @@ Robust inside feature cards: every element in the part carries its own class and
 classes deep, so a rule such as `.some-card span` (blanket block / muted / 13px spans) cannot restyle
 the tile's text. Product code does not restyle tile internals or build its own cover tiles.
 
+### 6.39 Media viewer (`TkMediaViewer`, `TkMediaPreviewButton`; `MediaGallery`, `MediaPreview`)
+
+A picture or video in a conversation opens over the whole window. Every picture or video a seller can
+read in a chat — the web chat, customer-service conversations, creator messages, and attachments
+waiting in a reply box — goes through this part; no page links a picture to a new tab or builds its
+own enlarged view.
+
+- `TkMediaViewer` is the shared `Modal` made to cover the window (`hideHeader`, `padding="none"`), so
+  focus trap, Escape, scroll lock and stacking over another open dialog are the modal's. Its backdrop
+  is nearly opaque dark, its text `--tk-v1-media-on-scrim`. A picture fits the window; the wheel, a
+  double-click or the toolbar zoom it from 100% to 800% about the pointer, a drag moves it once
+  zoomed, and it rotates by quarter turns. ← → (or the side arrows, or the thumbnail strip) switch
+  items; + − 0 zoom and reset. A video plays with its own controls and has no zoom. Zoom, rotation
+  and a load failure belong to one item and reset on the next. The transform is drawn by the
+  stylesheet from custom properties the component sets on the figure.
+- Saving: an item with `onDownload` uses the caller's route (the web chat's authenticated download);
+  a local object (`blob:` / `data:`) is saved directly under `downloadName`; any other address shows
+  only "open original in a new tab", because a cross-origin address cannot be saved from the page.
+- Items hold primitives and a callback only — never a store node. An item marked `sensitive` is not
+  shown while privacy mode is on.
+- `TkMediaPreviewButton` wraps the thumbnail the page already draws and keeps its size; it adds the
+  zoom-in cursor, a hover badge, and for a video a play mark (the bubble shows the first frame; the
+  video plays in the viewer).
+- The part owns no strings (`TkMediaViewerLabels`). Product code uses the shared layer in
+  `components/media/MediaGallery.tsx`: `MediaPreview` supplies the translated labels
+  (`mediaViewer.*`); `MediaGallery` wraps one conversation's message list so its items switch in page
+  order (read from the document when the viewer opens, so older messages loaded above keep their
+  place). A `MediaPreview` outside a gallery opens just itself. `MediaGallery` renders no element.
+
 ## 7. AI interaction patterns
 
 AI state is expressed with a signal system rather than sparkles.

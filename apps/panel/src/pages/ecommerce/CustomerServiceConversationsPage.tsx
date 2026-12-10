@@ -50,6 +50,7 @@ import {
 import { badReviewStatusLabel } from "./bad-review-labels.js";
 import { MarkdownMessage } from "../../components/markdown/MarkdownMessage.js";
 import { RemoteMediaImage } from "../../components/images/RemoteMediaImage.js";
+import { MediaGallery, MediaPreview } from "../../components/media/MediaGallery.js";
 import { ConversationOrderList } from "./components/ConversationOrderList.js";
 import { ConversationOrderCardActions } from "./components/ConversationOrderCardActions.js";
 import { ConversationCouponPicker } from "./components/ConversationCouponPicker.js";
@@ -216,9 +217,12 @@ function CustomerServiceRemoteImageLink({
 
   if (!resolvedUrl) return <span className="cs-message-image-link">{frame}</span>;
   return (
-    <a className="cs-message-image-link" href={resolvedUrl} rel="noreferrer" target="_blank">
+    <MediaPreview
+      className="cs-message-image-link"
+      item={{ kind: "image", src: resolvedUrl, alt }}
+    >
       {frame}
-    </a>
+    </MediaPreview>
   );
 }
 
@@ -842,20 +846,30 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
 
     if (rich.kind === "video") {
       return (
-        <div className="cs-message-media-frame" style={mediaFrameStyle(rich)}>
-          <video
-            className="cs-message-video"
-            controls
-            height={rich.height}
-            playsInline
-            preload="metadata"
-            poster={rich.cover}
-            src={rich.url}
-            style={mediaElementStyle}
-            title={t("ecommerce.customerServiceWorkspace.videoMessage")}
-            width={rich.width}
-          />
-        </div>
+        // The bubble shows the first frame; the video plays in the shared viewer.
+        <MediaPreview
+          item={{
+            kind: "video",
+            src: rich.url,
+            poster: rich.cover,
+            alt: t("ecommerce.customerServiceWorkspace.videoMessage"),
+          }}
+        >
+          <span className="cs-message-media-frame" style={mediaFrameStyle(rich)}>
+            <video
+              className="cs-message-video"
+              height={rich.height}
+              muted
+              playsInline
+              preload="metadata"
+              poster={rich.cover}
+              src={rich.url}
+              style={mediaElementStyle}
+              title={t("ecommerce.customerServiceWorkspace.videoMessage")}
+              width={rich.width}
+            />
+          </span>
+        </MediaPreview>
       );
     }
 
@@ -1648,64 +1662,66 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                     !workspace.conversationSummary ? (
                     <TkEmptyState title={t("ecommerce.customerServiceWorkspace.noMessages")} />
                   ) : (
-                    <div
-                      className="cs-message-list"
-                      ref={messageListRef}
-                      onScroll={handleMessageListScroll}
-                    >
-                      {workspace.conversationMessagesLoadingMore && (
-                        <div className="cs-message-loading-older">{t("common.loading")}</div>
-                      )}
-                      {conversationMessages.map((message) => (
-                        <div
-                          className={messageClassName(message)}
-                          key={message.messageId ?? `${message.createTime}-${message.text}`}
-                        >
-                          {message.isSummaryMessage ? (
-                            <>
-                              <div className="cs-summary-message-title">
-                                <span>{t("ecommerce.customerServiceWorkspace.summaryTitle")}</span>
-                                <small>
-                                  {message.summaryUpdatedAt
-                                    ? formatCompactDateTime(message.summaryUpdatedAt)
-                                    : ""}
-                                </small>
-                              </div>
-                              <div className="cs-summary-markdown">
-                                <MarkdownMessage text={message.text || "-"} />
-                              </div>
-                              {message.summaryMessageCount ? (
-                                <div className="cs-summary-message-foot">
-                                  {t("ecommerce.customerServiceWorkspace.summaryMessageCount", {
-                                    count: message.summaryMessageCount,
-                                  })}
+                    <MediaGallery>
+                      <div
+                        className="cs-message-list"
+                        ref={messageListRef}
+                        onScroll={handleMessageListScroll}
+                      >
+                        {workspace.conversationMessagesLoadingMore && (
+                          <div className="cs-message-loading-older">{t("common.loading")}</div>
+                        )}
+                        {conversationMessages.map((message) => (
+                          <div
+                            className={messageClassName(message)}
+                            key={message.messageId ?? `${message.createTime}-${message.text}`}
+                          >
+                            {message.isSummaryMessage ? (
+                              <>
+                                <div className="cs-summary-message-title">
+                                  <span>{t("ecommerce.customerServiceWorkspace.summaryTitle")}</span>
+                                  <small>
+                                    {message.summaryUpdatedAt
+                                      ? formatCompactDateTime(message.summaryUpdatedAt)
+                                      : ""}
+                                  </small>
                                 </div>
-                              ) : null}
-                            </>
-                          ) : message.isSystemMessage ? (
-                            <p>
-                              {message.text ||
-                                message.type ||
-                                t("ecommerce.customerServiceWorkspace.systemMessage")}
-                            </p>
-                          ) : (
-                            <>
-                              <div className="cs-message-meta">
-                                <span>
-                                  {message.sender?.nickname || message.sender?.role || "-"}
-                                </span>
-                                <time className="cs-message-time">
-                                  {message.createTime
-                                    ? formatCompactDateTime(message.createTime)
-                                    : ""}
-                                </time>
-                              </div>
-                              {renderMessageContent(message)}
-                            </>
-                          )}
-                        </div>
-                      ))}
-                    </div>
+                                <div className="cs-summary-markdown">
+                                  <MarkdownMessage text={message.text || "-"} />
+                                </div>
+                                {message.summaryMessageCount ? (
+                                  <div className="cs-summary-message-foot">
+                                    {t("ecommerce.customerServiceWorkspace.summaryMessageCount", {
+                                      count: message.summaryMessageCount,
+                                    })}
+                                  </div>
+                                ) : null}
+                              </>
+                            ) : message.isSystemMessage ? (
+                              <p>
+                                {message.text ||
+                                  message.type ||
+                                  t("ecommerce.customerServiceWorkspace.systemMessage")}
+                              </p>
+                            ) : (
+                              <>
+                                <div className="cs-message-meta">
+                                  <span>
+                                    {message.sender?.nickname || message.sender?.role || "-"}
+                                  </span>
+                                  <time className="cs-message-time">
+                                    {message.createTime
+                                      ? formatCompactDateTime(message.createTime)
+                                      : ""}
+                                  </time>
+                                </div>
+                                {renderMessageContent(message)}
+                              </>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </MediaGallery>
                   )}
                   <CustomerServiceReplyComposer
                     key={selectedConversationKey}

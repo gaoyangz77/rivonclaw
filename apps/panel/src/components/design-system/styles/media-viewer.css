@@ -1,0 +1,271 @@
+/* CSS ownership: Design System media viewer (TkMediaViewer) and the thumbnail that opens it
+   (TkMediaPreviewButton), README 6.39. The viewer is a `Modal` made to cover the window: the
+   rules below are three classes deep so they win over `.tk-v1-modal.modal-content`. The figure's
+   position comes from custom properties the component sets on it; this sheet owns the transform. */
+
+.modal-backdrop.tk-v1-media-viewer-backdrop {
+  padding: 0;
+  /* Nearly opaque: the conversation behind must not compete with the picture. */
+  background: color-mix(in srgb, var(--tk-v1-palette-dark-canvas) 94%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.tk-v1-modal.modal-content.tk-v1-media-viewer {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tk-v1-media-on-scrim);
+  transform: none;
+  animation: tk-v1-fade-in var(--tk-v1-duration-modal-in) var(--tk-v1-ease-standard);
+}
+
+.modal-backdrop[data-state="closed"] > .tk-v1-modal.modal-content.tk-v1-media-viewer {
+  animation: tk-v1-fade-out var(--tk-v1-duration-backdrop-out) var(--tk-v1-ease-standard) forwards;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-body {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-4);
+  font-size: var(--tk-v1-type-control);
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-position {
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 var(--tk-v1-space-2);
+  border: 0;
+  border-radius: var(--tk-v1-radius-3);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-tool:hover:not(:disabled) {
+  background: var(--tk-v1-media-scrim-strong);
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-tool:focus-visible {
+  outline: 2px solid var(--tk-v1-media-on-scrim);
+  outline-offset: 1px;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-scale {
+  min-width: 56px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-main {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+  padding: 0 var(--tk-v1-space-2);
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-main > .tk-v1-media-viewer-tool {
+  flex: 0 0 auto;
+  height: 64px;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-stage {
+  position: relative;
+  display: flex;
+  align-self: stretch;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-stage.is-fit {
+  cursor: zoom-in;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-stage.is-zoomed {
+  cursor: grab;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-stage.is-zoomed:active {
+  cursor: grabbing;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-figure {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transform: translate(var(--tk-v1-media-viewer-x, 0px), var(--tk-v1-media-viewer-y, 0px))
+    scale(var(--tk-v1-media-viewer-scale, 1)) rotate(var(--tk-v1-media-viewer-rotation, 0deg));
+  transition: transform var(--tk-v1-duration-fast) var(--tk-v1-ease-standard);
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-stage.is-zoomed:active .tk-v1-media-viewer-figure {
+  transition: none;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-image,
+.tk-v1-media-viewer .tk-v1-media-viewer-video {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  pointer-events: auto;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-failed {
+  margin: 0;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-strip {
+  display: flex;
+  justify-content: center;
+  gap: var(--tk-v1-space-2);
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-4) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-thumb {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: var(--tk-v1-radius-2);
+  background: var(--tk-v1-media-scrim-strong);
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-thumb.is-current {
+  border-color: var(--tk-v1-media-on-scrim);
+  opacity: 1;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-thumb-play {
+  position: absolute;
+  display: inline-flex;
+}
+
+.tk-v1-media-viewer .tk-v1-media-viewer-hint {
+  margin: 0;
+  padding: var(--tk-v1-space-2) var(--tk-v1-space-4) var(--tk-v1-space-3);
+  font-size: var(--tk-v1-type-micro);
+  text-align: center;
+  opacity: 0.75;
+}
+
+/* The thumbnail. It wraps what the page already draws and keeps that size. */
+.tk-v1-media-preview {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--tk-v1-radius-3);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 0;
+  vertical-align: top;
+  cursor: zoom-in;
+}
+
+.tk-v1-media-preview:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-media-preview.tk-v1-media-preview-video {
+  cursor: pointer;
+}
+
+.tk-v1-media-preview .tk-v1-media-preview-badge {
+  position: absolute;
+  right: var(--tk-v1-space-1);
+  bottom: var(--tk-v1-space-1);
+  display: inline-flex;
+  padding: var(--tk-v1-space-1);
+  border-radius: var(--tk-v1-radius-2);
+  background: var(--tk-v1-media-scrim);
+  color: var(--tk-v1-media-on-scrim);
+  opacity: 0;
+  transition: opacity var(--tk-v1-duration-fast) var(--tk-v1-ease-standard);
+}
+
+.tk-v1-media-preview:hover .tk-v1-media-preview-badge,
+.tk-v1-media-preview:focus-visible .tk-v1-media-preview-badge {
+  opacity: 1;
+}
+
+.tk-v1-media-preview .tk-v1-media-preview-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  padding: var(--tk-v1-space-2);
+  border-radius: var(--tk-v1-radius-full);
+  background: var(--tk-v1-media-scrim);
+  color: var(--tk-v1-media-on-scrim);
+  transform: translate(-50%, -50%);
+}

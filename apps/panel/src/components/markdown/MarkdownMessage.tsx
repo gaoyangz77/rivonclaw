@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState, type MouseEvent, type ReactElem
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { MediaPreview } from "../media/MediaGallery.js";
 import "./MarkdownMessage.css";
 
 /** Extract plain text from React children (recursively). */
@@ -19,9 +20,14 @@ function extractChildText(node: ReactNode): string {
 /** Module-level constants to avoid re-creation on every render. */
 const mdRemarkPlugins = [remarkGfm];
 const mdComponents = {
-  img: ({ alt, src }: { alt?: string; src?: string }) => (
-    <img src={src} alt={alt ?? ""} className="chat-bubble-img" />
-  ),
+  // A picture in a message opens the shared viewer; inside a conversation's `MediaGallery` it can
+  // switch to the conversation's other pictures.
+  img: ({ alt, src }: { alt?: string; src?: string }) =>
+    src ? (
+      <MediaPreview item={{ kind: "image", src, alt: alt ?? "" }}>
+        <img src={src} alt={alt ?? ""} className="chat-bubble-img" />
+      </MediaPreview>
+    ) : null,
   a: ({ href, children }: { href?: string; children?: ReactNode }) => (
     <a href={href} target="_blank" rel="noopener noreferrer">
       {children}
