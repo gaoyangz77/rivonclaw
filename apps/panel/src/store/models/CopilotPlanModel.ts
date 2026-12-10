@@ -14,6 +14,7 @@ import {
   checkoutInterval,
   offeredCheckout,
   planRowOffer,
+  type CopilotCurrency,
   type CopilotInterval,
 } from "../../lib/copilot-plan.js";
 import type { PanelStoreEnv } from "../types.js";
@@ -55,12 +56,17 @@ export const CopilotPlanModel = types
     get enabled(): boolean | null {
       return self.accountStatus?.enabled ?? null;
     },
-    catalogEntry(planId: string) {
-      return self.catalog.find((entry) => entry.planId === planId) ?? null;
+    /** The list price of a level in one currency, or null when the catalog has none. */
+    priceFor(planId: string, currency: CopilotCurrency) {
+      const entry = self.catalog.find((candidate) => candidate.planId === planId);
+      return entry?.prices.find((price) => price.currency === currency) ?? null;
     },
-    quoteFor(planId: string, interval: CopilotInterval) {
+    quoteFor(planId: string, interval: CopilotInterval, currency: CopilotCurrency) {
       return (
-        self.quotes.find((quote) => quote.planId === planId && quote.interval === interval) ?? null
+        self.quotes.find(
+          (quote) =>
+            quote.planId === planId && quote.interval === interval && quote.currency === currency,
+        ) ?? null
       );
     },
   }))
@@ -129,27 +135,32 @@ export const CopilotPlanModel = types
 
       /**
        * Quote every row that offers a checkout, in the interval it would be paid in, and replace
-       * the stored quotes with the answers. `selected` is the interval the seller picked.
+       * the stored quotes with the answers. `selected` is the interval the seller picked and
+       * `currency` the currency the table shows.
        */
-      refreshQuotes: flow(function* (selected: CopilotInterval) {
+      refreshQuotes: flow(function* (selected: CopilotInterval, currency: CopilotCurrency) {
         const scope = requestScope();
         const status = self.accountStatus;
         if (!scope || !status?.enabled || self.catalog.length === 0) return;
-        const current = self.catalogEntry(status.plan.planId);
-        const requests: Array<{ planId: string; interval: CopilotInterval }> = [];
+        const currentMonthly = self.priceFor(status.plan.planId, currency)?.monthlyPriceMinor ?? null;
+        const requests: Array<{ planId: string; interval: CopilotInterval; currency: CopilotCurrency }> =
+          [];
         for (const entry of self.catalog) {
+          const price = self.priceFor(entry.planId, currency);
+          if (!price) throw new Error(`Plan ${entry.planId} has no ${currency} price`);
           const kind = offeredCheckout(
             planRowOffer({
               currentPlanId: status.plan.planId,
-              currentMonthlyPriceMinor: current?.monthlyPriceMinor ?? null,
+              currentMonthlyPriceMinor: currentMonthly,
               rowPlanId: entry.planId,
-              rowMonthlyPriceMinor: entry.monthlyPriceMinor,
+              rowMonthlyPriceMinor: price.monthlyPriceMinor,
             }),
           );
           if (kind) {
             requests.push({
               planId: entry.planId,
               interval: checkoutInterval(kind, selected, status.plan.billingInterval),
+              currency,
             });
           }
         }
@@ -168,19 +179,26 @@ export const CopilotPlanModel = types
       }),
 
       /** Re-quote one purchase right before it is confirmed, so the seller confirms today's price. */
-      refreshQuote: flow(function* (planId: string, interval: CopilotInterval) {
+      refreshQuote: flow(function* (
+        planId: string,
+        interval: CopilotInterval,
+        currency: CopilotCurrency,
+      ) {
         const scope = requestScope();
         if (!scope) return;
         const result = yield client().query({
           query: COPILOT_PLAN_QUOTE_QUERY,
-          variables: { planId, interval },
+          variables: { planId, interval, currency },
           fetchPolicy: "network-only",
         });
         if (!isCurrent(scope)) return;
         const quote = result.data?.copilotPlanQuote;
         if (!quote) throw new Error("copilotPlanQuote query returned no quote");
         const existing = self.quotes.find(
-          (candidate) => candidate.planId === planId && candidate.interval === interval,
+          (candidate) =>
+            candidate.planId === planId &&
+            candidate.interval === interval &&
+            candidate.currency === currency,
         );
         if (existing) applySnapshot(existing, sanitizeForMst(quote) as never);
         else self.quotes.push(sanitizeForMst(quote) as never);

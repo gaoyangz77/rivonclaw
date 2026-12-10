@@ -17,10 +17,12 @@ import {
 } from "../../../components/design-system/index.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import {
-  formatCnyMinor,
+  COPILOT_CURRENCIES,
   formatCredits,
+  formatMoneyMinor,
   offeredCheckout,
   type CopilotCheckoutKind,
+  type CopilotCurrency,
   type CopilotInterval,
 } from "../../../lib/copilot-plan.js";
 import { buildPlanRows, type PlanRowView } from "../billing-utils.js";
@@ -32,6 +34,8 @@ interface PlanCatalogPanelProps {
   canManage: boolean;
   selectedInterval: CopilotInterval;
   onIntervalChange: (interval: CopilotInterval) => void;
+  selectedCurrency: CopilotCurrency;
+  onCurrencyChange: (currency: CopilotCurrency) => void;
   onChoose: (planId: string, kind: CopilotCheckoutKind) => void;
 }
 
@@ -45,6 +49,8 @@ export const PlanCatalogPanel = observer(function PlanCatalogPanel({
   canManage,
   selectedInterval,
   onIntervalChange,
+  selectedCurrency,
+  onCurrencyChange,
   onChoose,
 }: PlanCatalogPanelProps) {
   const { t, i18n } = useTranslation();
@@ -54,6 +60,7 @@ export const PlanCatalogPanel = observer(function PlanCatalogPanel({
 
   const { error } = useCopilotPlanTable(
     selectedInterval,
+    selectedCurrency,
     {
       planId: status?.plan.planId ?? "",
       validUntil: status?.plan.validUntil ?? null,
@@ -64,8 +71,8 @@ export const PlanCatalogPanel = observer(function PlanCatalogPanel({
   if (!status) return null;
 
   const locale = i18n.language;
-  const rows = buildPlanRows(plans.catalog, status, selectedInterval, (planId, interval) =>
-    plans.quoteFor(planId, interval),
+  const rows = buildPlanRows(plans.catalog, status, selectedInterval, selectedCurrency, (planId, interval) =>
+    plans.quoteFor(planId, interval, selectedCurrency),
   );
   const quotesPending = rows.some((row) => row.checkout && !row.quote);
   const currentInterval: CopilotInterval = status.plan.billingInterval === "YEAR" ? "YEAR" : "MONTH";
@@ -75,12 +82,12 @@ export const PlanCatalogPanel = observer(function PlanCatalogPanel({
   function price(row: PlanRowView): string {
     if (row.monthlyPriceMinor === 0) return t("copilotPlan.free");
     const minor = selectedInterval === "YEAR" ? row.annualPriceMinor : row.monthlyPriceMinor;
-    return t(`copilotPlan.perInterval.${selectedInterval}`, { price: formatCnyMinor(minor, locale) });
+    return t(`copilotPlan.perInterval.${selectedInterval}`, { price: formatMoneyMinor(minor, selectedCurrency, locale) });
   }
 
   function payNow(row: PlanRowView): string {
     if (!row.quote) return t("copilotPlan.catalog.quoteLoading");
-    return t("copilotPlan.catalog.payNow", { amount: formatCnyMinor(row.quote.amountMinor, locale) });
+    return t("copilotPlan.catalog.payNow", { amount: formatMoneyMinor(row.quote.amountMinor, selectedCurrency, locale) });
   }
 
   function actionLabel(kind: CopilotCheckoutKind): string {
@@ -124,15 +131,26 @@ export const PlanCatalogPanel = observer(function PlanCatalogPanel({
         title={t("copilotPlan.catalog.title")}
         description={t("copilotPlan.catalog.description")}
         actions={
-          <TkSegmented
-            label={t("copilotPlan.catalog.intervalLabel")}
-            value={selectedInterval}
-            onChange={(value) => onIntervalChange(value as CopilotInterval)}
-            items={[
-              { id: "MONTH", label: t("copilotPlan.intervals.MONTH") },
-              { id: "YEAR", label: t("copilotPlan.intervals.YEAR") },
-            ]}
-          />
+          <TkCluster gap="sm">
+            <TkSegmented
+              label={t("copilotPlan.catalog.currencyLabel")}
+              value={selectedCurrency}
+              onChange={(value) => onCurrencyChange(value as CopilotCurrency)}
+              items={COPILOT_CURRENCIES.map((currency) => ({
+                id: currency,
+                label: t(`copilotPlan.currencies.${currency}`),
+              }))}
+            />
+            <TkSegmented
+              label={t("copilotPlan.catalog.intervalLabel")}
+              value={selectedInterval}
+              onChange={(value) => onIntervalChange(value as CopilotInterval)}
+              items={[
+                { id: "MONTH", label: t("copilotPlan.intervals.MONTH") },
+                { id: "YEAR", label: t("copilotPlan.intervals.YEAR") },
+              ]}
+            />
+          </TkCluster>
         }
       />
       {(error || selectedInterval === "YEAR" || upgradeKeepsInterval) && (

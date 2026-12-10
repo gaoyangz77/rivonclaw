@@ -26,8 +26,10 @@ export const TEST_PLAN_CATALOG = (Object.keys(FEATURES_OF_GROUP) as TestFeatureG
   features: [...FEATURES_OF_GROUP[group]],
   monthlyCredits: 1000,
   subAccountLimit: 3,
-  monthlyPriceMinor: 1000,
-  annualPriceMinor: 10000,
+  prices: [
+    { currency: "CNY", monthlyPriceMinor: 1000, annualPriceMinor: 10000 },
+    { currency: "USD", monthlyPriceMinor: 200, annualPriceMinor: 2000 },
+  ],
 }));
 
 export interface SeedPlanOptions {

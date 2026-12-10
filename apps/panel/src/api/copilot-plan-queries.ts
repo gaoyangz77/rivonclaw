@@ -59,21 +59,36 @@ export const COPILOT_PLAN_CATALOG_QUERY = gql`
       features
       monthlyCredits
       subAccountLimit
-      monthlyPriceMinor
-      annualPriceMinor
+      prices {
+        currency
+        monthlyPriceMinor
+        annualPriceMinor
+      }
     }
   }
 `;
 
 export const COPILOT_PLAN_QUOTE_QUERY = gql`
-  query CopilotPlanQuote($planId: BillingPlanId!, $interval: BillingInterval!, $couponCode: String) {
-    copilotPlanQuote(planId: $planId, interval: $interval, couponCode: $couponCode) {
+  query CopilotPlanQuote(
+    $planId: BillingPlanId!
+    $interval: BillingInterval!
+    $currency: Currency!
+    $couponCode: String
+  ) {
+    copilotPlanQuote(
+      planId: $planId
+      interval: $interval
+      currency: $currency
+      couponCode: $couponCode
+    ) {
       kind
       planId
       interval
+      currency
       listAmountMinor
       amountMinor
-      percentOfList
+      discount
+      couponPercentOfList
       couponId
       periodStart
       periodEnd
@@ -85,9 +100,19 @@ export const START_COPILOT_PLAN_CHECKOUT_MUTATION = gql`
   mutation StartCopilotPlanCheckout(
     $planId: BillingPlanId!
     $interval: BillingInterval!
+    $currency: Currency!
     $couponCode: String
+    $successUrl: String
+    $cancelUrl: String
   ) {
-    startCopilotPlanCheckout(planId: $planId, interval: $interval, couponCode: $couponCode) {
+    startCopilotPlanCheckout(
+      planId: $planId
+      interval: $interval
+      currency: $currency
+      couponCode: $couponCode
+      successUrl: $successUrl
+      cancelUrl: $cancelUrl
+    ) {
       __typename
       id
       userId

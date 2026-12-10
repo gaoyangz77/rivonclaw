@@ -3,6 +3,7 @@ import {
   offeredCheckout,
   planRowOffer,
   type CopilotCheckoutKind,
+  type CopilotCurrency,
   type CopilotInterval,
   type PlanRowOffer,
 } from "../../lib/copilot-plan.js";
@@ -14,8 +15,7 @@ interface CatalogEntryLike {
   featureGroup: string;
   monthlyCredits: number;
   subAccountLimit: number;
-  monthlyPriceMinor: number;
-  annualPriceMinor: number;
+  prices: ReadonlyArray<{ currency: string; monthlyPriceMinor: number; annualPriceMinor: number }>;
 }
 
 interface PlanStatusLike {
@@ -32,6 +32,7 @@ export interface PlanRowView {
   featureGroup: string;
   monthlyCredits: number;
   subAccountLimit: number;
+  /** The list prices in the currency the table shows. */
   monthlyPriceMinor: number;
   annualPriceMinor: number;
   offer: PlanRowOffer;
@@ -41,21 +42,30 @@ export interface PlanRowView {
   quote: { kind: string; amountMinor: number } | null;
 }
 
-/** The catalog from the cheapest level up, each row with what the account may do with it. */
+function priceIn(entry: CatalogEntryLike, currency: CopilotCurrency) {
+  const price = entry.prices.find((candidate) => candidate.currency === currency);
+  if (!price) throw new Error(`Plan ${entry.planId} has no ${currency} price`);
+  return price;
+}
+
+/** The catalog from the cheapest level up, each row priced in `currency` with what the account may do with it. */
 export function buildPlanRows(
   catalog: readonly CatalogEntryLike[],
   status: PlanStatusLike,
   selectedInterval: CopilotInterval,
+  currency: CopilotCurrency,
   quoteFor: (planId: string, interval: CopilotInterval) => QuoteLike | null,
 ): PlanRowView[] {
-  const sorted = [...catalog].sort((a, b) => a.monthlyPriceMinor - b.monthlyPriceMinor);
-  const current = sorted.find((entry) => entry.planId === status.plan.planId) ?? null;
-  return sorted.map((entry) => {
+  const sorted = [...catalog]
+    .map((entry) => ({ entry, price: priceIn(entry, currency) }))
+    .sort((a, b) => a.price.monthlyPriceMinor - b.price.monthlyPriceMinor);
+  const current = sorted.find(({ entry }) => entry.planId === status.plan.planId) ?? null;
+  return sorted.map(({ entry, price }) => {
     const offer = planRowOffer({
       currentPlanId: status.plan.planId,
-      currentMonthlyPriceMinor: current?.monthlyPriceMinor ?? null,
+      currentMonthlyPriceMinor: current?.price.monthlyPriceMinor ?? null,
       rowPlanId: entry.planId,
-      rowMonthlyPriceMinor: entry.monthlyPriceMinor,
+      rowMonthlyPriceMinor: price.monthlyPriceMinor,
     });
     const kind = offeredCheckout(offer);
     const interval = kind
@@ -67,8 +77,8 @@ export function buildPlanRows(
       featureGroup: entry.featureGroup,
       monthlyCredits: entry.monthlyCredits,
       subAccountLimit: entry.subAccountLimit,
-      monthlyPriceMinor: entry.monthlyPriceMinor,
-      annualPriceMinor: entry.annualPriceMinor,
+      monthlyPriceMinor: price.monthlyPriceMinor,
+      annualPriceMinor: price.annualPriceMinor,
       offer,
       checkout: kind && interval ? { kind, interval } : null,
       quote: quote ? { kind: quote.kind, amountMinor: quote.amountMinor } : null,

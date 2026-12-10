@@ -21,26 +21,35 @@ const GROUP_ORDER = ["STARTER", "PROFESSIONAL", "GROWTH", "BUSINESS"];
 const featuresForGroup = (group) =>
   GROUP_ORDER.slice(0, GROUP_ORDER.indexOf(group) + 1).flatMap((name) => GROUP_FEATURES[name]);
 
-// planId, feature group, credits per month, sub-accounts, CNY per month (yuan)
+// planId, feature group, credits per month, sub-accounts, CNY per month (yuan), USD per month (dollars)
 const LEVELS = [
-  ["COPILOT_FREE", "STARTER", 100, 0, 0],
-  ["COPILOT_L0", "STARTER", 1000, 0, 239],
-  ["COPILOT_L1", "STARTER", 1500, 0, 345],
-  ["COPILOT_L2", "PROFESSIONAL", 2500, 3, 575],
-  ["COPILOT_L3", "PROFESSIONAL", 4000, 3, 880],
-  ["COPILOT_L4", "GROWTH", 7000, 10, 1540],
-  ["COPILOT_L5", "GROWTH", 12000, 10, 2520],
-  ["COPILOT_L6", "BUSINESS", 20000, 30, 4200],
-  ["COPILOT_L7", "BUSINESS", 32000, 30, 6560],
-  ["COPILOT_L8", "BUSINESS", 50000, 30, 9999],
+  ["COPILOT_FREE", "STARTER", 100, 0, 0, 0],
+  ["COPILOT_L0", "STARTER", 1000, 0, 239, 33],
+  ["COPILOT_L1", "STARTER", 1500, 0, 345, 48],
+  ["COPILOT_L2", "PROFESSIONAL", 2500, 3, 575, 80],
+  ["COPILOT_L3", "PROFESSIONAL", 4000, 3, 880, 122],
+  ["COPILOT_L4", "GROWTH", 7000, 10, 1540, 214],
+  ["COPILOT_L5", "GROWTH", 12000, 10, 2520, 350],
+  ["COPILOT_L6", "BUSINESS", 20000, 30, 4200, 583],
+  ["COPILOT_L7", "BUSINESS", 32000, 30, 6560, 911],
+  ["COPILOT_L8", "BUSINESS", 50000, 30, 9999, 1389],
 ];
-const ANNUAL_PERCENT = 80;
+// Twelve months for the price of ten.
+const ANNUAL_PAID_MONTHS = 10;
+const CURRENCIES = ["CNY", "USD"];
 
 const level = (planId) => {
   const row = LEVELS.find(([id]) => id === planId);
   if (!row) return null;
-  const [id, featureGroup, monthlyCredits, subAccountLimit, yuan] = row;
-  return { planId: id, featureGroup, monthlyCredits, subAccountLimit, monthlyFen: yuan * 100, rank: LEVELS.indexOf(row) };
+  const [id, featureGroup, monthlyCredits, subAccountLimit, yuan, dollars] = row;
+  return {
+    planId: id,
+    featureGroup,
+    monthlyCredits,
+    subAccountLimit,
+    monthlyMinor: { CNY: yuan * 100, USD: dollars * 100 },
+    rank: LEVELS.indexOf(row),
+  };
 };
 
 const addMonths = (date, months) => {
@@ -59,6 +68,7 @@ export function createCopilotPlanMock({ broadcastEntityPatch }) {
     usedCredits: 42,
     couponPercent: null,
     subAccountsActive: 1,
+    provider: "LAKALA", // of the paid plan: LAKALA is CNY, STRIPE is USD
   };
   const payments = [];
   const polls = new Map();
@@ -106,7 +116,7 @@ export function createCopilotPlanMock({ broadcastEntityPatch }) {
         subAccountLimit: current.subAccountLimit,
         billingInterval: paid() ? state.interval : null,
         validUntil: paid() ? state.periodEnd.toISOString() : null,
-        provider: paid() ? "LAKALA" : null,
+        provider: paid() ? state.provider : null,
       },
       credits: {
         __typename: "CopilotCreditStatus",
@@ -138,21 +148,26 @@ export function createCopilotPlanMock({ broadcastEntityPatch }) {
         features: featuresForGroup(entry.featureGroup),
         monthlyCredits: entry.monthlyCredits,
         subAccountLimit: entry.subAccountLimit,
-        monthlyPriceMinor: entry.monthlyFen,
-        annualPriceMinor: Math.round((entry.monthlyFen * 12 * ANNUAL_PERCENT) / 100),
+        prices: CURRENCIES.map((currency) => ({
+          __typename: "CopilotPlanPrice",
+          currency,
+          monthlyPriceMinor: entry.monthlyMinor[currency],
+          annualPriceMinor: entry.monthlyMinor[currency] * ANNUAL_PAID_MONTHS,
+        })),
       };
     });
   }
 
   class Refusal extends Error {}
 
-  function quote(planId, interval, now = new Date()) {
+  function quote(planId, interval, currency, now = new Date()) {
     const target = level(planId);
     if (!target || planId === "COPILOT_FREE") throw new Refusal("The Free plan is not bought: an account without a paid plan is on Free");
     let kind = "START";
     let periodStart = now;
     let periodEnd = addMonths(now, interval === "YEAR" ? 12 : 1);
-    let listAmountMinor = interval === "YEAR" ? Math.round((target.monthlyFen * 12)) : target.monthlyFen;
+    const monthly = target.monthlyMinor[currency];
+    let listAmountMinor = interval === "YEAR" ? monthly * 12 : monthly;
     let effectiveInterval = interval;
     if (paid()) {
       const covering = level(state.planId);
@@ -170,38 +185,44 @@ export function createCopilotPlanMock({ broadcastEntityPatch }) {
         effectiveInterval = state.interval;
         periodStart = new Date(state.periodStart);
         periodEnd = new Date(state.periodEnd);
-        listAmountMinor = (target.monthlyFen - covering.monthlyFen) * creditMonthsOpen(now);
+        listAmountMinor = (monthly - covering.monthlyMinor[currency]) * creditMonthsOpen(now);
       }
     }
-    const annual = effectiveInterval === "YEAR" ? ANNUAL_PERCENT : 100;
+    // Twelve months for the price of ten; a coupon and the annual rate never stack: the lower price wins.
+    const annual = kind !== "UPGRADE" && effectiveInterval === "YEAR" ? Math.round((ANNUAL_PAID_MONTHS / 12) * 100) : 100;
     const coupon = state.couponPercent ?? 100;
     const percentOfList = Math.min(annual, coupon);
+    const discount = percentOfList === 100 ? "NONE" : coupon < annual ? "COUPON" : "ANNUAL";
     return {
       __typename: "CopilotPlanQuote",
       kind,
       planId,
       interval: effectiveInterval,
+      currency,
       listAmountMinor,
-      amountMinor: Math.round((listAmountMinor * percentOfList) / 100),
-      percentOfList,
-      couponId: coupon < annual ? "coupon-review" : null,
+      amountMinor: discount === "ANNUAL" ? monthly * ANNUAL_PAID_MONTHS : Math.round((listAmountMinor * percentOfList) / 100),
+      discount,
+      couponPercentOfList: discount === "COUPON" ? coupon : null,
+      couponId: discount === "COUPON" ? "coupon-review" : null,
       periodStart: periodStart.toISOString(),
       periodEnd: periodEnd.toISOString(),
     };
   }
 
-  function createPayment({ planId, interval }) {
-    const priced = quote(planId, interval);
+  function createPayment({ planId, interval, currency, successUrl, cancelUrl }) {
+    const priced = quote(planId, interval, currency);
+    const card = currency === "USD";
+    if (card && (!successUrl || !cancelUrl)) throw new Refusal("successUrl and cancelUrl are required for a USD checkout");
     const id = `pay-review-${nextPayment++}`;
     const stamp = new Date().toISOString();
     const payment = {
       __typename: "Payment",
       id,
       userId: OWNER,
-      provider: "LAKALA",
-      method: "QR_CODE",
+      provider: card ? "STRIPE" : "LAKALA",
+      method: card ? "CARD" : "QR_CODE",
       status: "PENDING",
-      currency: "CNY",
+      currency,
       amountMinor: priced.amountMinor,
       billingActivatedAt: null,
       billingPlanId: planId,
@@ -214,8 +235,8 @@ export function createCopilotPlanMock({ broadcastEntityPatch }) {
       providerPaymentId: null,
       providerOrderId: null,
       providerSubscriptionId: null,
-      checkoutUrl: null,
-      qrCode: `https://example.test/pay/${id}`,
+      checkoutUrl: card ? `https://example.test/checkout/${id}` : null,
+      qrCode: card ? null : `https://example.test/pay/${id}`,
       lastError: null,
       createdAt: stamp,
       updatedAt: stamp,
@@ -241,6 +262,7 @@ export function createCopilotPlanMock({ broadcastEntityPatch }) {
       payment.billingActivatedAt = payment.paidAt;
       state.planId = priced.planId;
       state.interval = priced.interval;
+      state.provider = payment.provider;
       state.periodStart = priced.kind === "START" ? new Date() : new Date(priced.periodStart);
       state.periodEnd = new Date(priced.periodEnd);
       broadcastEntityPatch([{ op: "add", path: "/payments/-", value: publicPayment(payment) }]);
@@ -266,7 +288,7 @@ export function createCopilotPlanMock({ broadcastEntityPatch }) {
           case "CopilotPlanCatalog":
             return { data: { copilotPlanCatalog: catalog() } };
           case "CopilotPlanQuote":
-            return { data: { copilotPlanQuote: quote(variables.planId, variables.interval) } };
+            return { data: { copilotPlanQuote: quote(variables.planId, variables.interval, variables.currency) } };
           case "StartCopilotPlanCheckout":
             if (!state.enabled) throw new Refusal("Copilot plans are not on sale yet");
             return { data: { startCopilotPlanCheckout: graphqlPayment(createPayment(variables)) } };

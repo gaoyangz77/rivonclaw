@@ -13,8 +13,9 @@ import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import {
   COPILOT_ENTERPRISE_PLAN_ID,
   COPILOT_FREE_PLAN_ID,
-  formatCnyMinor,
+  defaultCopilotCurrency,
   formatCredits,
+  formatMoneyMinor,
 } from "../../../lib/copilot-plan.js";
 import { formatLocalizedDate } from "../../../lib/format-datetime.js";
 
@@ -44,15 +45,19 @@ export const CurrentPlanPanel = observer(function CurrentPlanPanel({
   const interval = plan.billingInterval === "YEAR" ? "YEAR" : "MONTH";
   const onFree = plan.planId === COPILOT_FREE_PLAN_ID;
   const onContract = plan.planId === COPILOT_ENTERPRISE_PLAN_ID;
-  const entry = entityStore.copilotPlan.catalogEntry(plan.planId);
+  // The price in the currency the subscription was paid in; an assigned plan has none, so it is
+  // shown in the language's currency.
+  const currency = defaultCopilotCurrency(plan.provider, locale);
+  const listPrice = entityStore.copilotPlan.priceFor(plan.planId, currency);
 
   let price: string;
   if (onFree) price = t("copilotPlan.free");
-  else if (!entry) price = t("copilotPlan.catalog.contract");
+  else if (!listPrice) price = t("copilotPlan.catalog.contract");
   else {
     price = t(`copilotPlan.perInterval.${interval}`, {
-      price: formatCnyMinor(
-        interval === "YEAR" ? entry.annualPriceMinor : entry.monthlyPriceMinor,
+      price: formatMoneyMinor(
+        interval === "YEAR" ? listPrice.annualPriceMinor : listPrice.monthlyPriceMinor,
+        currency,
         locale,
       ),
     });

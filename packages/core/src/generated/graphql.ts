@@ -7493,15 +7493,14 @@ export interface CopilotCreditStatus {
   usedCredits: Scalars["Float"]["output"];
 }
 
-/** One level of the Copilot plan catalog. Prices in fen (CNY). */
+/** One level of the Copilot plan catalog, with its price in each currency. */
 export interface CopilotPlanCatalogEntry {
-  /** Twelve months at the annual discount. */
-  annualPriceMinor: Scalars["Int"]["output"];
   featureGroup: PlanFeatureGroup;
   features: Array<PlanFeature>;
   monthlyCredits: Scalars["Int"]["output"];
-  monthlyPriceMinor: Scalars["Int"]["output"];
   planId: BillingPlanId;
+  /** The list price in each currency the plan is sold in. */
+  prices: Array<CopilotPlanPrice>;
   subAccountLimit: Scalars["Int"]["output"];
 }
 
@@ -7520,17 +7519,30 @@ export interface CopilotPlanOverridesInput {
   subAccountLimit: Scalars["Int"]["input"];
 }
 
-/** The price of a Copilot plan checkout, in fen (CNY). */
+/** The list price of a Copilot plan level in one currency. */
+export interface CopilotPlanPrice {
+  /** Twelve months for the price of ten, in minor units of the currency. */
+  annualPriceMinor: Scalars["Int"]["output"];
+  currency: Currency;
+  /** One month, in minor units of the currency: fen for CNY, cents for USD. */
+  monthlyPriceMinor: Scalars["Int"]["output"];
+}
+
+/** The price of a Copilot plan checkout, in minor units of its currency. */
 export interface CopilotPlanQuote {
   amountMinor: Scalars["Int"]["output"];
   /** The coupon applied, when it set the price. */
   couponId?: Maybe<Scalars["ID"]["output"]>;
+  /** The coupon's percentage of list, when discount is COUPON. */
+  couponPercentOfList?: Maybe<Scalars["Int"]["output"]>;
+  /** The currency of the amounts; fen for CNY, cents for USD. */
+  currency: Currency;
+  /** Which discount set the price; a coupon and the annual rate never stack. */
+  discount: CopilotPriceDiscount;
   /** For an upgrade, the current subscription's interval. */
   interval: BillingInterval;
   kind: CopilotCheckoutKind;
   listAmountMinor: Scalars["Int"]["output"];
-  /** The coupon's percentage or the annual discount, whichever is lower. */
-  percentOfList: Scalars["Int"]["output"];
   periodEnd: Scalars["DateTimeISO"]["output"];
   periodStart: Scalars["DateTimeISO"]["output"];
   planId: BillingPlanId;
@@ -7559,6 +7571,13 @@ export interface CopilotPlanSummary {
   validUntil?: Maybe<Scalars["DateTimeISO"]["output"]>;
 }
 
+export const CopilotPriceDiscount = {
+  Annual: "ANNUAL",
+  Coupon: "COUPON",
+  None: "NONE",
+} as const;
+
+export type CopilotPriceDiscount = (typeof CopilotPriceDiscount)[keyof typeof CopilotPriceDiscount];
 export interface CopilotSubAccountStatus {
   active: Scalars["Int"]["output"];
   limit: Scalars["Int"]["output"];
@@ -14515,7 +14534,7 @@ export interface Mutation {
   /** Single frontend entry point for paid billing. The backend decides whether to create a Stripe Checkout, resume a scheduled Stripe cancellation, return ALREADY_ACTIVE, create a Stripe trial that starts after existing free/prepaid access ends, process a Stripe upgrade, or create a Lakala prepaid QR payment. */
   startBillingSubscription: StartBillingSubscriptionResult;
   startBrowserToDesktopLogin: BrowserToDesktopLoginStart;
-  /** Create a Lakala (CNY) payment for a Copilot plan. Render payment.qrCode and poll refreshPayment. */
+  /** Create a payment for a Copilot plan: Lakala for CNY (render payment.qrCode and poll refreshPayment), Stripe Checkout for USD (redirect to payment.checkoutUrl; successUrl and cancelUrl are required). */
   startCopilotPlanCheckout: Payment;
   /** Start the one-time 7-day / 100 conversation customer-service trial for a shop. */
   startCustomerServiceTrial: EntitlementGrant;
@@ -15746,6 +15765,7 @@ export interface MutationStartBrowserToDesktopLoginArgs {
 export interface MutationStartCopilotPlanCheckoutArgs {
   cancelUrl?: InputMaybe<Scalars["String"]["input"]>;
   couponCode?: InputMaybe<Scalars["String"]["input"]>;
+  currency: Currency;
   interval: BillingInterval;
   planId: BillingPlanId;
   successUrl?: InputMaybe<Scalars["String"]["input"]>;
@@ -16894,9 +16914,9 @@ export interface Query {
   campaignProducts: Array<CampaignProduct>;
   /** Check if a newer version is available (public, no auth required) */
   checkUpdate?: Maybe<UpdatePayload>;
-  /** Every Copilot plan level, Free included, with CNY prices in fen. */
+  /** Every Copilot plan level, Free included, with its list price in CNY (fen) and USD (cents). */
   copilotPlanCatalog: Array<CopilotPlanCatalogEntry>;
-  /** The price of buying, renewing or upgrading to a level now; the account-bound coupon applies on its own. */
+  /** The price, in the chosen currency, of buying, renewing or upgrading to a level now; the account-bound coupon applies on its own. */
   copilotPlanQuote: CopilotPlanQuote;
   /** The account's Copilot plan, credits of the current credit month, sub-accounts and bound coupon. */
   copilotPlanStatus: CopilotPlanStatus;
@@ -17574,6 +17594,7 @@ export interface QueryCheckUpdateArgs {
 
 export interface QueryCopilotPlanQuoteArgs {
   couponCode?: InputMaybe<Scalars["String"]["input"]>;
+  currency: Currency;
   interval: BillingInterval;
   planId: BillingPlanId;
 }

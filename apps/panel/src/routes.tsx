@@ -746,6 +746,7 @@ export const ROUTES: RouteEntry[] = [
     requires: [],
     pageKey: "billing",
     component: BillingPage,
+    viewParams: ["checkout"],
     icon: <BillingIcon />,
     navLabelKey: BILLING_NAV_LABEL.navLabelKey,
     navLabelKeyWithCreditPlans: BILLING_NAV_LABEL.navLabelKeyWithCreditPlans,

@@ -13,6 +13,7 @@ import {
   type FakeBackend,
   type StatusOptions,
 } from "../../../test/copilot-plan-fixtures.js";
+import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
 import { BillingPage } from "./BillingPage.js";
 
 const client = vi.hoisted(() => ({ current: null as ReturnType<typeof createFakeClient> | null }));
@@ -33,11 +34,18 @@ function user(isOwner = true) {
   };
 }
 
-function open(options: StatusOptions = {}, { isOwner = true }: { isOwner?: boolean } = {}) {
+function open(
+  options: StatusOptions = {},
+  { isOwner = true, initialView = {} }: { isOwner?: boolean; initialView?: Record<string, string> } = {},
+) {
   backend = createBackend(planStatus(options));
   client.current = createFakeClient(backend);
   applyPatch(entityStore, { op: "replace", path: "/currentUser", value: user(isOwner) });
-  render(<BillingPage />);
+  render(
+    <TestWorkspaceTab initialView={initialView}>
+      <BillingPage />
+    </TestWorkspaceTab>,
+  );
 }
 
 const paidOnL2 = (extra: StatusOptions = {}): StatusOptions => ({
@@ -86,7 +94,11 @@ describe("BillingPage with credit plans off", () => {
     backend.failWith.CopilotPlanStatus = new Error("status unavailable");
     client.current = createFakeClient(backend);
     applyPatch(entityStore, { op: "replace", path: "/currentUser", value: user() });
-    render(<BillingPage />);
+    render(
+      <TestWorkspaceTab>
+        <BillingPage />
+      </TestWorkspaceTab>,
+    );
     expect(await screen.findByText(/status unavailable/)).toBeTruthy();
     expect(document.querySelector("[data-tutorial-id='billing-overview']")).toBeTruthy();
   });
@@ -107,11 +119,14 @@ describe("BillingPage with credit plans on", () => {
     expect(screen.getByText("AI Creators")).toBeTruthy();
     expect(screen.getByText("Other")).toBeTruthy();
 
+    // English with no paid subscription starts in USD; the currency switch moves every price to CNY.
     const l0 = await rowOf("L0");
-    await waitFor(() => expect(within(l0).getByText("Pay ¥239")).toBeTruthy());
+    await waitFor(() => expect(within(l0).getByText("Pay $33")).toBeTruthy());
     expect(within(l0).getByRole("button", { name: "Buy" })).toBeTruthy();
-    const l8 = await rowOf("L8");
-    expect(within(l8).getByText("Pay ¥9,999")).toBeTruthy();
+    expect(within(await rowOf("L8")).getByText("Pay $1,389")).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", { name: "CNY (WeChat Pay / Alipay)" }));
+    await waitFor(() => expect(within(l0).getByText("Pay ¥239")).toBeTruthy());
+    expect(within(await rowOf("L8")).getByText("Pay ¥9,999")).toBeTruthy();
     // Free is the current plan and offers nothing.
     const free = await rowOf("Free");
     expect(free.getAttribute("aria-current")).toBe("true");
@@ -143,7 +158,7 @@ describe("BillingPage with credit plans on", () => {
     expect(screen.queryByText(/Upgrades keep your current billing interval/)).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Annual" }));
     expect(await screen.findByText(/Upgrades keep your current billing interval \(Monthly\)/)).toBeTruthy();
-    expect(screen.getByText(/12 months paid up front at 80%/)).toBeTruthy();
+    expect(screen.getByText(/Annual billing: pay for 10 months, get 12/)).toBeTruthy();
     // The upgrade is still quoted monthly; the renewal follows the picked interval.
     await waitFor(() => {
       const quoted = client.current!.query.mock.calls
@@ -210,10 +225,64 @@ describe("BillingPage with credit plans on", () => {
     expect((client.current!.mutate.mock.calls[0][0] as any).variables).toEqual({
       planId: "COPILOT_L3",
       interval: "MONTH",
+      currency: "CNY",
     });
     // The confirmation closes; the shared pending-payment modal takes over.
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Upgrade to L3" })).toBeNull());
     expect(await screen.findByRole("dialog", { name: i18n.t("billing.paymentPending.title") })).toBeTruthy();
+  });
+
+  it("starts a subscription paid by card in USD, and keeps quoting in it", async () => {
+    open(paidOnL2({ provider: "STRIPE" }));
+    await screen.findByText("All plans");
+    // The upgrade to L3 costs the monthly difference in dollars: 122 - 80 = 42.
+    await waitFor(async () => expect(within(await rowOf("L3")).getByText("Pay $42")).toBeTruthy());
+    expect(screen.getByRole("radio", { name: "USD (card)" }).getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("buys annually by card: twelve months listed, ten charged, Stripe opened in a new tab", async () => {
+    const opened = vi.spyOn(window, "open").mockReturnValue(null);
+    open({ planId: "COPILOT_FREE", used: 20 });
+    await screen.findByText("All plans");
+    fireEvent.click(screen.getByRole("radio", { name: "Annual" }));
+    const l0 = await rowOf("L0");
+    await waitFor(() => expect(within(l0).getByText("Pay $330")).toBeTruthy());
+    expect(within(l0).getByText("$330 / year")).toBeTruthy();
+    fireEvent.click(within(l0).getByRole("button", { name: "Buy" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Buy L0" });
+    expect(await within(dialog).findByText("$330")).toBeTruthy();
+    expect(within(dialog).getByText(/List price: \$396/)).toBeTruthy();
+    expect(within(dialog).getByText(/Annual price applied: pay for 10 months, get 12/)).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(within(dialog).getByRole("button", { name: "Continue to checkout" }));
+    });
+    await waitFor(() => expect(opened).toHaveBeenCalled());
+    expect((client.current!.mutate.mock.calls[0][0] as any).variables).toEqual({
+      planId: "COPILOT_L0",
+      interval: "YEAR",
+      currency: "USD",
+      successUrl: `${window.location.origin}/account/billing?checkout=success`,
+      cancelUrl: `${window.location.origin}/account/billing?checkout=cancel`,
+    });
+    expect(opened).toHaveBeenCalledWith("https://checkout.example.test/pay-1", "_blank", "noopener,noreferrer");
+    expect(entityStore.activeCheckout?.provider).toBe("STRIPE");
+    opened.mockRestore();
+  });
+
+  it("reads the plan again when the card checkout returns, and removes the parameter", async () => {
+    let view: Record<string, string> = {};
+    backend = createBackend(planStatus(paidOnL2()));
+    client.current = createFakeClient(backend);
+    applyPatch(entityStore, { op: "replace", path: "/currentUser", value: user() });
+    render(
+      <TestWorkspaceTab initialView={{ checkout: "success" }} onView={(next) => (view = next)}>
+        <BillingPage />
+      </TestWorkspaceTab>,
+    );
+    await screen.findByText("All plans");
+    await waitFor(() => expect(backend.calls.filter((name) => name === "CopilotPlanStatus").length).toBeGreaterThan(1));
+    expect(view).toEqual({});
   });
 
   it("renews from the current plan panel", async () => {

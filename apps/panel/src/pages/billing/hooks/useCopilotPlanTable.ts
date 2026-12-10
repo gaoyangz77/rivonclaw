@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
-import type { CopilotInterval } from "../../../lib/copilot-plan.js";
+import type { CopilotCurrency, CopilotInterval } from "../../../lib/copilot-plan.js";
 
 interface PlanTableKey {
   planId: string;
@@ -10,11 +10,12 @@ interface PlanTableKey {
 
 /**
  * Loads what the plan table needs once credit plans are on: the catalog, and a quote for every
- * row that offers a checkout, requested again when the interval picked or the account's plan
+ * row that offers a checkout, requested again when the interval picked, the currency shown or the account's plan
  * changes. `error` is the message of the last failed load, or null.
  */
 export function useCopilotPlanTable(
   selectedInterval: CopilotInterval,
+  currency: CopilotCurrency,
   key: PlanTableKey,
   catalogSize: number,
 ): { error: string | null } {
@@ -41,7 +42,7 @@ export function useCopilotPlanTable(
   useEffect(() => {
     if (catalogSize === 0) return;
     let cancelled = false;
-    entityStore.copilotPlan.refreshQuotes(selectedInterval).then(
+    entityStore.copilotPlan.refreshQuotes(selectedInterval, currency).then(
       () => {
         if (!cancelled) setQuotesError(null);
       },
@@ -52,7 +53,7 @@ export function useCopilotPlanTable(
     return () => {
       cancelled = true;
     };
-  }, [entityStore, selectedInterval, catalogSize, planId, validUntil, billingInterval]);
+  }, [entityStore, selectedInterval, currency, catalogSize, planId, validUntil, billingInterval]);
 
   return { error: catalogError ?? quotesError };
 }

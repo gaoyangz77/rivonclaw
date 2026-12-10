@@ -36,6 +36,7 @@ const en = {
       BUSINESS: "Business",
     },
     intervals: { MONTH: "Monthly", YEAR: "Annual" },
+    currencies: { CNY: "CNY (WeChat Pay / Alipay)", USD: "USD (card)" },
     perInterval: { MONTH: "{{price}} / month", YEAR: "{{price}} / year" },
     free: "Free",
     current: {
@@ -82,7 +83,8 @@ const en = {
       description:
         "Credits reset every month and don't roll over. Upgrades are prorated by the monthly price difference for each remaining credit month; your renewal date stays the same.",
       intervalLabel: "Billing interval",
-      annualNote: "Annual billing covers 12 months paid up front at 80% of the monthly rate.",
+      currencyLabel: "Currency",
+      annualNote: "Annual billing: pay for 10 months, get 12. Credits are still given month by month.",
       upgradeKeepsInterval:
         "Upgrades keep your current billing interval ({{interval}}). You can switch intervals when you renew.",
       columns: {
@@ -110,7 +112,7 @@ const en = {
       listPrice: "List price",
       percentOfList: "You pay {{percent}}% of list price",
       couponApplied: "Your account discount is applied.",
-      annualApplied: "Annual billing discount applied.",
+      annualApplied: "Annual price applied: pay for 10 months, get 12.",
       periodStart: "{{plan}} for {{interval}}, starting today through {{date}}.",
       periodRenewal: "{{plan}} continues on your account; your paid period now extends through {{date}}.",
       periodUpgrade:
@@ -175,6 +177,7 @@ const zh: typeof en = {
       BUSINESS: "商业版功能",
     },
     intervals: { MONTH: "按月", YEAR: "按年" },
+    currencies: { CNY: "人民币（微信 / 支付宝扫码）", USD: "美元（银行卡）" },
     perInterval: { MONTH: "{{price}} / 月", YEAR: "{{price}} / 年" },
     free: "免费",
     current: {
@@ -220,7 +223,8 @@ const zh: typeof en = {
       description:
         "积分每月重置，不累计。升级只补差价：按未结束的每个积分月补足月价差，到期日不变。",
       intervalLabel: "付费周期",
-      annualNote: "按年付费一次付清十二个月，按月价的 80% 计算。",
+      currencyLabel: "币种",
+      annualNote: "按年付一次付清 12 个月，只收 10 个月的钱。积分仍按月发放。",
       upgradeKeepsInterval: "升级沿用当前的付费周期（{{interval}}）。要换周期，请在续费时更改。",
       columns: {
         plan: "套餐",
@@ -247,7 +251,7 @@ const zh: typeof en = {
       listPrice: "标价",
       percentOfList: "按标价的 {{percent}}% 结算",
       couponApplied: "已使用账号优惠券。",
-      annualApplied: "已享受按年付费优惠。",
+      annualApplied: "已按年付计价：付 10 个月，用 12 个月。",
       periodStart: "{{plan}}，{{interval}}，今天开始，有效至 {{date}}。",
       periodRenewal: "{{plan}} 继续使用，已付周期延长至 {{date}}。",
       periodUpgrade:
@@ -309,6 +313,7 @@ const de: typeof en = {
       BUSINESS: "Business",
     },
     intervals: { MONTH: "Monatlich", YEAR: "Jährlich" },
+    currencies: { CNY: "CNY (WeChat Pay / Alipay)", USD: "USD (Karte)" },
     perInterval: { MONTH: "{{price}} / Monat", YEAR: "{{price}} / Jahr" },
     free: "Kostenlos",
     current: {
@@ -356,8 +361,8 @@ const de: typeof en = {
       description:
         "Credits werden jeden Monat zurückgesetzt und nicht übertragen. Ein Upgrade kostet die monatliche Preisdifferenz für jeden noch nicht beendeten Credit-Monat; das Enddatum bleibt gleich.",
       intervalLabel: "Abrechnungsintervall",
-      annualNote:
-        "Jahresabrechnung: zwölf Monate im Voraus zu 80% des Monatspreises.",
+      currencyLabel: "Währung",
+      annualNote: "Jahreszahlung: zwölf Monate nutzen, nur zehn bezahlen. Die Credits werden weiterhin monatlich gutgeschrieben.",
       upgradeKeepsInterval:
         "Ein Upgrade behält Ihr aktuelles Abrechnungsintervall ({{interval}}). Das Intervall können Sie bei der Verlängerung ändern.",
       columns: {
@@ -389,7 +394,7 @@ const de: typeof en = {
       listPrice: "Listenpreis",
       percentOfList: "Sie zahlen {{percent}}% des Listenpreises",
       couponApplied: "Der Gutschein Ihres Kontos wird angewendet.",
-      annualApplied: "Der Rabatt für Jahresabrechnung wird angewendet.",
+      annualApplied: "Jahrespreis angewendet: zehn Monate zahlen, zwölf erhalten.",
       periodStart: "{{plan}} für {{interval}}, ab heute und bis {{date}}.",
       periodRenewal:
         "{{plan}} bleibt auf Ihrem Konto; der bezahlte Zeitraum endet jetzt am {{date}}.",
@@ -454,6 +459,7 @@ const es: typeof en = {
       BUSINESS: "Business",
     },
     intervals: { MONTH: "Mensual", YEAR: "Anual" },
+    currencies: { CNY: "CNY (WeChat Pay / Alipay)", USD: "USD (tarjeta)" },
     perInterval: { MONTH: "{{price}} / mes", YEAR: "{{price}} / año" },
     free: "Gratis",
     current: {
@@ -501,7 +507,8 @@ const es: typeof en = {
       description:
         "Los créditos se restablecen cada mes y no se acumulan. Mejorar cuesta la diferencia de precio mensual por cada mes de créditos que no haya terminado; la fecha de fin no cambia.",
       intervalLabel: "Periodo de facturación",
-      annualNote: "La facturación anual son doce meses pagados por adelantado al 80% del precio mensual.",
+      currencyLabel: "Moneda",
+      annualNote: "Facturación anual: pagas 10 meses y recibes 12. Los créditos se siguen entregando mes a mes.",
       upgradeKeepsInterval:
         "Mejorar mantiene tu periodo de facturación actual ({{interval}}). Puedes cambiar el periodo al renovar.",
       columns: {
@@ -529,7 +536,7 @@ const es: typeof en = {
       listPrice: "Precio de lista",
       percentOfList: "Pagas el {{percent}}% del precio de lista",
       couponApplied: "Se aplica el cupón de tu cuenta.",
-      annualApplied: "Se aplica el descuento de facturación anual.",
+      annualApplied: "Precio anual aplicado: pagas 10 meses y recibes 12.",
       periodStart: "{{plan}} por {{interval}}, desde hoy y hasta el {{date}}.",
       periodRenewal: "{{plan}} sigue en tu cuenta; el periodo pagado ahora termina el {{date}}.",
       periodUpgrade:
@@ -593,6 +600,7 @@ const fr: typeof en = {
       BUSINESS: "Business",
     },
     intervals: { MONTH: "Mensuel", YEAR: "Annuel" },
+    currencies: { CNY: "CNY (WeChat Pay / Alipay)", USD: "USD (carte)" },
     perInterval: { MONTH: "{{price}} / mois", YEAR: "{{price}} / an" },
     free: "Gratuit",
     current: {
@@ -640,8 +648,8 @@ const fr: typeof en = {
       description:
         "Les crédits sont réinitialisés chaque mois et ne se reportent pas. Passer au supérieur coûte la différence de prix mensuel pour chaque mois de crédits non terminé ; la date de fin ne change pas.",
       intervalLabel: "Période de facturation",
-      annualNote:
-        "La facturation annuelle correspond à douze mois payés d’avance à 80 % du prix mensuel.",
+      currencyLabel: "Devise",
+      annualNote: "Facturation annuelle : vous payez 10 mois et profitez de 12. Les crédits sont toujours attribués mois par mois.",
       upgradeKeepsInterval:
         "Un changement de forfait conserve votre période de facturation actuelle ({{interval}}). Vous pouvez la modifier au renouvellement.",
       columns: {
@@ -673,7 +681,7 @@ const fr: typeof en = {
       listPrice: "Prix catalogue",
       percentOfList: "Vous payez {{percent}} % du prix catalogue",
       couponApplied: "Le coupon de votre compte s’applique.",
-      annualApplied: "La remise de facturation annuelle s’applique.",
+      annualApplied: "Tarif annuel appliqué : vous payez 10 mois et profitez de 12.",
       periodStart: "{{plan}} pour {{interval}}, à partir d’aujourd’hui et jusqu’au {{date}}.",
       periodRenewal:
         "{{plan}} reste sur votre compte ; la période payée se termine désormais le {{date}}.",
@@ -738,6 +746,7 @@ const id: typeof en = {
       BUSINESS: "Business",
     },
     intervals: { MONTH: "Bulanan", YEAR: "Tahunan" },
+    currencies: { CNY: "CNY (WeChat Pay / Alipay)", USD: "USD (kartu)" },
     perInterval: { MONTH: "{{price}} / bulan", YEAR: "{{price}} / tahun" },
     free: "Gratis",
     current: {
@@ -784,7 +793,8 @@ const id: typeof en = {
       description:
         "Kredit direset setiap bulan dan tidak terakumulasi. Peningkatan dikenai selisih harga bulanan untuk setiap bulan kredit yang belum berakhir; tanggal berakhir tidak berubah.",
       intervalLabel: "Periode penagihan",
-      annualNote: "Penagihan tahunan adalah dua belas bulan dibayar di muka dengan 80% dari harga bulanan.",
+      currencyLabel: "Mata uang",
+      annualNote: "Penagihan tahunan: bayar 10 bulan, dapat 12 bulan. Kredit tetap diberikan setiap bulan.",
       upgradeKeepsInterval:
         "Peningkatan mempertahankan periode penagihan Anda saat ini ({{interval}}). Ubah periode saat memperpanjang.",
       columns: {
@@ -812,7 +822,7 @@ const id: typeof en = {
       listPrice: "Harga daftar",
       percentOfList: "Anda membayar {{percent}}% dari harga daftar",
       couponApplied: "Kupon akun Anda berlaku.",
-      annualApplied: "Diskon penagihan tahunan berlaku.",
+      annualApplied: "Harga tahunan berlaku: bayar 10 bulan, dapat 12 bulan.",
       periodStart: "{{plan}} untuk {{interval}}, mulai hari ini hingga {{date}}.",
       periodRenewal: "{{plan}} tetap di akun Anda; periode berbayar kini berakhir pada {{date}}.",
       periodUpgrade:
@@ -876,6 +886,7 @@ const it: typeof en = {
       BUSINESS: "Business",
     },
     intervals: { MONTH: "Mensile", YEAR: "Annuale" },
+    currencies: { CNY: "CNY (WeChat Pay / Alipay)", USD: "USD (carta)" },
     perInterval: { MONTH: "{{price}} / mese", YEAR: "{{price}} / anno" },
     free: "Gratuito",
     current: {
@@ -922,8 +933,8 @@ const it: typeof en = {
       description:
         "I crediti si azzerano ogni mese e non si accumulano. Il passaggio a un piano superiore costa la differenza di prezzo mensile per ogni mese di crediti non ancora concluso; la data di scadenza non cambia.",
       intervalLabel: "Periodo di fatturazione",
-      annualNote:
-        "La fatturazione annuale prevede dodici mesi pagati in anticipo all’80% del prezzo mensile.",
+      currencyLabel: "Valuta",
+      annualNote: "Fatturazione annuale: paghi 10 mesi e ne ottieni 12. I crediti vengono comunque assegnati mese per mese.",
       upgradeKeepsInterval:
         "Il passaggio a un piano superiore mantiene il periodo di fatturazione attuale ({{interval}}). Puoi cambiarlo al rinnovo.",
       columns: {
@@ -955,7 +966,7 @@ const it: typeof en = {
       listPrice: "Prezzo di listino",
       percentOfList: "Paghi il {{percent}}% del prezzo di listino",
       couponApplied: "Si applica il coupon del tuo account.",
-      annualApplied: "Si applica lo sconto per la fatturazione annuale.",
+      annualApplied: "Si applica il prezzo annuale: paghi 10 mesi e ne ottieni 12.",
       periodStart: "{{plan}} per {{interval}}, da oggi fino al {{date}}.",
       periodRenewal: "{{plan}} resta sul tuo account; il periodo pagato ora termina il {{date}}.",
       periodUpgrade:
@@ -1019,6 +1030,7 @@ const th: typeof en = {
       BUSINESS: "Business",
     },
     intervals: { MONTH: "รายเดือน", YEAR: "รายปี" },
+    currencies: { CNY: "CNY (WeChat Pay / Alipay)", USD: "USD (บัตร)" },
     perInterval: { MONTH: "{{price}} / เดือน", YEAR: "{{price}} / ปี" },
     free: "ฟรี",
     current: {
@@ -1065,7 +1077,8 @@ const th: typeof en = {
       description:
         "เครดิตรีเซ็ตทุกเดือนและไม่สะสม การอัปเกรดจ่ายส่วนต่างราคารายเดือนสำหรับทุกเดือนเครดิตที่ยังไม่สิ้นสุด วันสิ้นสุดไม่เปลี่ยน",
       intervalLabel: "รอบการชำระเงิน",
-      annualNote: "รายปีคือชำระล่วงหน้าสิบสองเดือนในราคา 80% ของราคารายเดือน",
+      currencyLabel: "สกุลเงิน",
+      annualNote: "ชำระรายปี: จ่าย 10 เดือน ใช้ได้ 12 เดือน เครดิตยังให้เป็นรายเดือน",
       upgradeKeepsInterval:
         "การอัปเกรดใช้รอบการชำระเงินปัจจุบัน ({{interval}}) หากต้องการเปลี่ยนรอบ ให้เปลี่ยนตอนต่ออายุ",
       columns: {
@@ -1093,7 +1106,7 @@ const th: typeof en = {
       listPrice: "ราคาปกติ",
       percentOfList: "คุณจ่าย {{percent}}% ของราคาปกติ",
       couponApplied: "ใช้คูปองของบัญชีแล้ว",
-      annualApplied: "ใช้ส่วนลดรายปีแล้ว",
+      annualApplied: "ใช้ราคารายปีแล้ว: จ่าย 10 เดือน ใช้ได้ 12 เดือน",
       periodStart: "{{plan}} {{interval}} เริ่มวันนี้และครอบคลุมถึง {{date}}",
       periodRenewal: "{{plan}} ยังอยู่ในบัญชีของคุณ รอบที่ชำระแล้วสิ้นสุดวันที่ {{date}}",
       periodUpgrade:

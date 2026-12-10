@@ -7,6 +7,35 @@
 
 export type CopilotInterval = "MONTH" | "YEAR";
 
+/** The currencies a plan is sold in: CNY (fen) paid by scanning a code, USD (cents) paid by card. */
+export type CopilotCurrency = "CNY" | "USD";
+
+export const COPILOT_CURRENCIES: readonly CopilotCurrency[] = ["CNY", "USD"];
+
+/** What starting a plan checkout needs; the card checkout (USD) also needs the pages it returns to. */
+export interface CopilotPlanCheckoutInput {
+  planId: string;
+  interval: CopilotInterval;
+  currency: CopilotCurrency;
+  successUrl?: string;
+  cancelUrl?: string;
+}
+
+/** The currency a subscription was paid in, from the provider that took the payment; null when it carries none (assigned, Free). */
+export function subscriptionCurrency(provider: string | null | undefined): CopilotCurrency | null {
+  if (provider === "LAKALA") return "CNY";
+  if (provider === "STRIPE") return "USD";
+  return null;
+}
+
+/** The currency the plan table starts in: the paid subscription's own, else the language's (Chinese sells in CNY). */
+export function defaultCopilotCurrency(
+  provider: string | null | undefined,
+  locale: string,
+): CopilotCurrency {
+  return subscriptionCurrency(provider) ?? (locale.toLowerCase().startsWith("zh") ? "CNY" : "USD");
+}
+
 export const COPILOT_FREE_PLAN_ID = "COPILOT_FREE";
 export const COPILOT_ENTERPRISE_PLAN_ID = "COPILOT_ENTERPRISE";
 
@@ -131,9 +160,4 @@ export function formatMoneyMinor(amountMinor: number, currency: string, locale: 
     minimumFractionDigits: amountMinor % 100 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(amountMinor / 100);
-}
-
-/** CNY from fen: the currency of every credit plan. */
-export function formatCnyMinor(amountMinor: number, locale: string): string {
-  return formatMoneyMinor(amountMinor, "CNY", locale);
 }

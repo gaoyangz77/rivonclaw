@@ -56,7 +56,7 @@ import {
   INITIATE_TIKTOK_ADS_OAUTH_MUTATION,
 } from "../api/ads-queries.js";
 import { START_COPILOT_PLAN_CHECKOUT_MUTATION } from "../api/copilot-plan-queries.js";
-import type { CopilotInterval } from "../lib/copilot-plan.js";
+import type { CopilotPlanCheckoutInput } from "../lib/copilot-plan.js";
 import {
   ACCOUNT_LLM_BILLING_QUERY,
   BILLING_OVERVIEW_QUERY,
@@ -707,11 +707,12 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
 
       /**
        * Pay for a Copilot credit plan (ADR-136): the backend prices it (START, RENEWAL or UPGRADE)
-       * and answers with the Lakala payment whose QR code the pending-payment modal shows. Shares
+       * in the chosen currency and answers with the payment: Lakala with a QR code for CNY, Stripe
+       * with a checkout URL for USD (which needs `successUrl` and `cancelUrl`). Shares
        * the checkout state with the other billing payments, so the same modal, polling and
        * `refreshBillingAfterPayment` follow-up apply.
        */
-      startCopilotPlanCheckout: flow(function* (planId: string, interval: CopilotInterval) {
+      startCopilotPlanCheckout: flow(function* (input: CopilotPlanCheckoutInput) {
         self.paymentInFlight = true;
         self.activeCheckout = null;
         self.checkoutScopeId = null;
@@ -720,12 +721,13 @@ const PanelRootStoreModel: IAnyModelType = RootStoreModel.props({
         try {
           const result = yield client().mutate({
             mutation: START_COPILOT_PLAN_CHECKOUT_MUTATION,
-            variables: { planId, interval },
+            variables: input,
           });
           const payment = result.data?.startCopilotPlanCheckout;
           if (!payment) throw new Error("startCopilotPlanCheckout returned no payment");
           self.activeCheckout = stripTypename(payment);
           self.checkoutScopeId = payment.billingScopeId ?? null;
+          return { checkoutUrl: payment.checkoutUrl ?? null, qrCode: payment.qrCode ?? null };
         } catch (err) {
           self.checkoutError = err instanceof Error ? err.message : String(err);
           throw err;
@@ -915,7 +917,9 @@ interface PanelEntityOverrides {
     cancelUrl?: string;
   }): Promise<{ action: string; payment?: Instance<typeof PaymentModel> | null } | null>;
   refreshBillingAfterPayment(): Promise<void>;
-  startCopilotPlanCheckout(planId: string, interval: CopilotInterval): Promise<void>;
+  startCopilotPlanCheckout(
+    input: CopilotPlanCheckoutInput,
+  ): Promise<{ checkoutUrl: string | null; qrCode: string | null }>;
   cancelBillingSubscriptionAtPeriodEnd(input: {
     product: string;
     scopeType: string;

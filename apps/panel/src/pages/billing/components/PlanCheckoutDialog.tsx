@@ -15,26 +15,34 @@ import {
 } from "../../../components/design-system/index.js";
 import { PlanGateAlert } from "../../../components/billing/PlanGateAlert.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
-import { formatCnyMinor, type CopilotInterval } from "../../../lib/copilot-plan.js";
+import {
+  formatMoneyMinor,
+  type CopilotCurrency,
+  type CopilotInterval,
+} from "../../../lib/copilot-plan.js";
 import { formatLocalizedDate } from "../../../lib/format-datetime.js";
 import { readPlanGateError } from "../../../lib/plan-gate-error.js";
 import type { CheckoutTarget } from "../billing-utils.js";
+import { checkoutReturnUrl } from "../hooks/useCheckoutReturn.js";
 
 interface PlanCheckoutDialogProps {
   target: CheckoutTarget | null;
   /** The interval the purchase is paid in (an upgrade keeps the subscription's). */
   interval: CopilotInterval;
+  /** The currency the purchase is paid in: CNY scans a code, USD pays by card in a new tab. */
+  currency: CopilotCurrency;
   onClose: () => void;
 }
 
 /**
  * Confirms one purchase: re-quotes it so the seller confirms today's price, says what is paid now
- * and why, and starts the checkout. The payment itself (QR code, polling) is the shared
- * pending-payment modal, which opens from the store's active checkout.
+ * and why, and starts the checkout. The payment itself (QR code, or the card page opened in a new
+ * tab, then polling) is the shared pending-payment modal, which opens from the store's active checkout.
  */
 export const PlanCheckoutDialog = observer(function PlanCheckoutDialog({
   target,
   interval,
+  currency,
   onClose,
 }: PlanCheckoutDialogProps) {
   const { t, i18n } = useTranslation();
@@ -48,26 +56,43 @@ export const PlanCheckoutDialog = observer(function PlanCheckoutDialog({
     setStartError(null);
     if (!planId) return;
     let cancelled = false;
-    entityStore.copilotPlan.refreshQuote(planId, interval).catch((err: unknown) => {
+    entityStore.copilotPlan.refreshQuote(planId, interval, currency).catch((err: unknown) => {
       if (!cancelled) setQuoteError(err);
     });
     return () => {
       cancelled = true;
     };
-  }, [entityStore, planId, interval]);
+  }, [entityStore, planId, interval, currency]);
 
   if (!target) return null;
 
   const locale = i18n.language;
-  const quote = entityStore.copilotPlan.quoteFor(target.planId, interval);
+  const quote = entityStore.copilotPlan.quoteFor(target.planId, interval, currency);
   const planName = t(`copilotPlan.plans.${target.planId}`);
   const error = quoteError ?? startError;
 
   function start() {
     setStartError(null);
-    entityStore.startCopilotPlanCheckout(target!.planId, interval).then(onClose, (err: unknown) => {
-      setStartError(err);
-    });
+    const { planId } = target!;
+    entityStore
+      .startCopilotPlanCheckout({
+        planId,
+        interval,
+        currency,
+        ...(currency === "USD"
+          ? { successUrl: checkoutReturnUrl("success"), cancelUrl: checkoutReturnUrl("cancel") }
+          : {}),
+      })
+      .then((payment) => {
+        if (currency === "USD") {
+          if (!payment.checkoutUrl) throw new Error(t("billing.errors.missingCheckoutUrl"));
+          window.open(payment.checkoutUrl, "_blank", "noopener,noreferrer");
+        }
+        onClose();
+      })
+      .catch((err: unknown) => {
+        setStartError(err);
+      });
   }
 
   const periodEnd = quote ? formatLocalizedDate(quote.periodEnd, locale) : "";
@@ -97,15 +122,14 @@ export const PlanCheckoutDialog = observer(function PlanCheckoutDialog({
             <>
               <TkMetric
                 label={t("copilotPlan.confirm.payNow")}
-                value={formatCnyMinor(quote.amountMinor, locale)}
+                value={formatMoneyMinor(quote.amountMinor, currency, locale)}
               />
-              {quote.amountMinor !== quote.listAmountMinor && (
+              {quote.discount !== "NONE" && (
                 <TkAlert tone="info">
                   {t("copilotPlan.confirm.listPrice")}:{" "}
-                  {formatCnyMinor(quote.listAmountMinor, locale)}.{" "}
-                  {t("copilotPlan.confirm.percentOfList", { percent: quote.percentOfList })}.{" "}
-                  {quote.couponId
-                    ? t("copilotPlan.confirm.couponApplied")
+                  {formatMoneyMinor(quote.listAmountMinor, currency, locale)}.{" "}
+                  {quote.discount === "COUPON"
+                    ? `${t("copilotPlan.confirm.percentOfList", { percent: quote.couponPercentOfList })}. ${t("copilotPlan.confirm.couponApplied")}`
                     : t("copilotPlan.confirm.annualApplied")}
                 </TkAlert>
               )}

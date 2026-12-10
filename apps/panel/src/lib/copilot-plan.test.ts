@@ -4,7 +4,9 @@ import {
   creditBucket,
   creditLevel,
   creditsByBucket,
-  formatCnyMinor,
+  defaultCopilotCurrency,
+  formatMoneyMinor,
+  subscriptionCurrency,
   formatCredits,
   offeredCheckout,
   planRowOffer,
@@ -111,9 +113,28 @@ describe("credit categories", () => {
 });
 
 describe("formatting", () => {
-  it("prints whole yuan without decimals and fractional credits to one decimal", () => {
-    expect(formatCnyMinor(23_900, "en")).toBe("¥239");
-    expect(formatCnyMinor(23_950, "en")).toBe("¥239.50");
+  it("prints whole amounts without decimals, in the currency given", () => {
+    expect(formatMoneyMinor(23_900, "CNY", "en")).toBe("¥239");
+    expect(formatMoneyMinor(23_950, "CNY", "en")).toBe("¥239.50");
+    expect(formatMoneyMinor(3_300, "USD", "en")).toBe("$33");
+    expect(formatMoneyMinor(3_350, "USD", "zh")).toBe("$33.50");
     expect(formatCredits(1234.56, "en")).toBe("1,234.6");
+  });
+});
+
+describe("currency", () => {
+  it("reads a subscription's currency from the provider that took the payment", () => {
+    expect(subscriptionCurrency("LAKALA")).toBe("CNY");
+    expect(subscriptionCurrency("STRIPE")).toBe("USD");
+    expect(subscriptionCurrency("MANUAL")).toBeNull();
+    expect(subscriptionCurrency(null)).toBeNull();
+  });
+
+  it("starts in the subscription's currency, else Chinese in CNY and every other language in USD", () => {
+    expect(defaultCopilotCurrency("STRIPE", "zh")).toBe("USD");
+    expect(defaultCopilotCurrency("LAKALA", "en")).toBe("CNY");
+    expect(defaultCopilotCurrency(null, "zh")).toBe("CNY");
+    expect(defaultCopilotCurrency(null, "zh-CN")).toBe("CNY");
+    expect(defaultCopilotCurrency("MANUAL", "de")).toBe("USD");
   });
 });

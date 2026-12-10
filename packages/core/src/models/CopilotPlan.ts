@@ -52,23 +52,33 @@ export const CopilotPlanStatusModel = types.model("CopilotPlanStatus", {
   coupon: types.maybeNull(CopilotAccountCouponModel),
 });
 
+/** The list price of one level in one currency, in minor units (fen for CNY, cents for USD). */
+export const CopilotPlanPriceModel = types.model("CopilotPlanPrice", {
+  currency: types.string,
+  monthlyPriceMinor: types.integer,
+  annualPriceMinor: types.integer,
+});
+
 export const CopilotPlanCatalogEntryModel = types.model("CopilotPlanCatalogEntry", {
   planId: types.identifier,
   featureGroup: types.string,
   features: types.array(types.string),
   monthlyCredits: types.integer,
   subAccountLimit: types.integer,
-  monthlyPriceMinor: types.integer,
-  annualPriceMinor: types.integer,
+  prices: types.array(CopilotPlanPriceModel),
 });
 
 export const CopilotPlanQuoteModel = types.model("CopilotPlanQuote", {
   kind: types.string,
   planId: types.string,
   interval: types.string,
+  currency: types.string,
   listAmountMinor: types.integer,
   amountMinor: types.integer,
-  percentOfList: types.integer,
+  /** Which discount set the price: NONE, ANNUAL (12 months for the price of 10) or COUPON. */
+  discount: types.string,
+  /** The coupon's percentage of list; present when `discount` is COUPON. */
+  couponPercentOfList: types.maybeNull(types.integer),
   couponId: types.maybeNull(types.string),
   periodStart: types.string,
   periodEnd: types.string,
