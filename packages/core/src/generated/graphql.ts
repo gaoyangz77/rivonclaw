@@ -6697,7 +6697,8 @@ export interface AgentCommissionPage {
 export interface AgentCommissionScheduleVersionView {
   effectiveFrom: Scalars["DateTimeISO"]["output"];
   setAt: Scalars["DateTimeISO"]["output"];
-  setByUserId: Scalars["ID"]["output"];
+  /** The admin who set this version; null when the system set it. */
+  setByUserId?: Maybe<Scalars["ID"]["output"]>;
   tiers: Array<AgentCommissionTierView>;
 }
 
