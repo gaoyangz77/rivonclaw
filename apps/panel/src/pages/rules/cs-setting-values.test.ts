@@ -252,7 +252,7 @@ describe("AI Customer Service switch", () => {
   });
 
   it("asks for confirmation when, and only when, the switch is saved off", () => {
-    const required = csAiEnabledGroup.saveConfirmation!.isRequired;
+    const required = csAiEnabledGroup.saveConfirmation!.useIsRequired();
     expect(required({ enabled: false, releaseChatAssignment: false }, null)).toBe(true);
     expect(required({ enabled: false, releaseChatAssignment: false }, { enabled: true, releaseChatAssignment: false })).toBe(true);
     expect(required({ enabled: true, releaseChatAssignment: false }, { enabled: false, releaseChatAssignment: false })).toBe(false);

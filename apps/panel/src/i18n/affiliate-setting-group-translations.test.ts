@@ -69,5 +69,10 @@ describe("Affiliate setting group translations", () => {
     expect(zh("shopSettings.groups.affiliateAiEnabled.turnOff.messageShop")).toBe(
       "关闭后，AI 不再回复这家店铺的达人消息，也不再审核样品申请。达人数据照常同步，工作台照常可用，定邀计划照常建联。",
     );
+    // Turning it on says what it does first, then asks for the protected-list confirmation.
+    expect(zh("shopSettings.groups.affiliateAiEnabled.turnOn.title")).toBe("打开 AI 达人？");
+    expect(zh("shopSettings.groups.affiliateAiEnabled.turnOn.message")).toBe(
+      "打开后，AI 开始回复这些店铺的达人消息、审核样品申请，并按规则跟进合作。保护名单上的达人，AI 不会联系。",
+    );
   });
 });

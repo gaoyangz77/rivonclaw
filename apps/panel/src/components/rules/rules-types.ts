@@ -42,10 +42,12 @@ export interface SaveConfirmationProps<TValue> {
  */
 export interface SaveConfirmation<TValue> {
   /**
-   * Whether saving `value` over what is saved now (`saved`, null when nothing is) needs the question.
-   * The same test serves the account setting and one shop's own value.
+   * Gives the test of whether saving `value` over what is saved now (`saved`, null when nothing is)
+   * needs the question. A hook, so a group may read what else it depends on (a confirmation the
+   * account made once) from the store; the test it returns closes over plain values only. The same
+   * test serves the account setting, one shop's own value and several shops at once.
    */
-  isRequired: (value: TValue, saved: TValue | null) => boolean;
+  useIsRequired: () => (value: TValue, saved: TValue | null) => boolean;
   Dialog: ComponentType<SaveConfirmationProps<TValue>>;
 }
 

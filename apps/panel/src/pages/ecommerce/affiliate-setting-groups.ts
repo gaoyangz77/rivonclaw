@@ -7,7 +7,7 @@ import {
 } from "../../components/rules/setting-group-registration.js";
 import { describeSwitchAccountState } from "../../components/rules/rules-utils.js";
 import { AffiliateAiEnabledEditor } from "./components/affiliate-settings/AffiliateAiEnabledEditor.js";
-import { AffiliateAiTurnOffDialog } from "./components/affiliate-settings/AffiliateAiTurnOffDialog.js";
+import { AffiliateAiSaveDialog } from "./components/affiliate-settings/AffiliateAiSaveDialog.js";
 import { AffiliateBusinessPromptEditor } from "./components/affiliate-settings/AffiliateBusinessPromptEditor.js";
 import { AffiliateBusinessPromptNote } from "./components/affiliate-settings/AffiliateBusinessPromptNote.js";
 import { AffiliateDailyOutreachLimitEditor } from "./components/affiliate-settings/AffiliateDailyOutreachLimitEditor.js";
@@ -17,6 +17,7 @@ import { AffiliateSampleReviewInstructionsEditor } from "./components/affiliate-
 import { AffiliateSampleReviewNote } from "./components/affiliate-settings/AffiliateSampleReviewNote.js";
 import { AffiliateSampleReviewUnderstood } from "./components/affiliate-settings/AffiliateSampleReviewUnderstood.js";
 import { resolveDailyCreatorOutreachLimit } from "./ecommerce-utils.js";
+import { useAffiliateProtectedListConfirmation } from "./hooks/useAffiliateProtectedListConfirmation.js";
 import {
   EMPTY_PERFORMANCE_FOLLOW_UP_DRAFT,
   isPerformanceFollowUpValid,
@@ -65,10 +66,14 @@ export const affiliateAiEnabledGroup: SettingGroupDescriptor<boolean> = {
   isEmptyValue: () => false,
   toShopServicesInput: (value) => ({ affiliateService: { enabled: value } }),
   aiService: { service: "AFFILIATE", isOn: (value) => value },
-  // Only a save that turns it off from on (or from nothing saved) asks.
+  // A save that turns it off from on (or from nothing saved) asks; so does one that turns it on
+  // before the account has confirmed its protected list (turning it on is that confirmation).
   saveConfirmation: {
-    isRequired: (value, saved) => !value && saved !== false,
-    Dialog: AffiliateAiTurnOffDialog,
+    useIsRequired: () => {
+      const { confirmation } = useAffiliateProtectedListConfirmation();
+      return (value, saved) => (value ? confirmation !== "confirmed" : saved !== false);
+    },
+    Dialog: AffiliateAiSaveDialog,
   },
   describeAccountState: (account, rows, t) => describeSwitchAccountState((value) => value, account, rows, t),
   describeValue: (value, t) => t(value ? "shopSettings.values.on" : "shopSettings.values.off"),

@@ -53,6 +53,10 @@ import {
   type MessageAutoTranslationValue,
 } from "./cs-setting-values.js";
 
+/** Only a save that turns the switch off from on (or from nothing saved) asks. */
+const csTurnOffRequired = (value: CsAiEnabledValue, saved: CsAiEnabledValue | null) =>
+  !value.enabled && saved?.enabled !== false;
+
 /**
  * AI 客服 (ADR-141): whether the AI handles the shop's buyer conversations. The shop's own value is
  * `services.customerService.enabled`. Turning it off asks first, and the question can also release
@@ -80,9 +84,8 @@ export const csAiEnabledGroup: SettingGroupDescriptor<CsAiEnabledValue> = {
   equal: sameCsAiEnabled,
   toShopServicesInput: (value) => ({ customerService: csAiEnabledShopInput(value) }),
   aiService: { service: "CUSTOMER_SERVICE", isOn: (value) => value.enabled },
-  // Only a save that turns it off from on (or from nothing saved) asks.
   saveConfirmation: {
-    isRequired: (value, saved) => !value.enabled && saved?.enabled !== false,
+    useIsRequired: () => csTurnOffRequired,
     Dialog: CsAiTurnOffDialog,
   },
   describeAccountState: (account, rows, t) =>

@@ -23,6 +23,13 @@ const en = {
           messageShop: "Once it's off, the AI stops replying to creators and reviewing sample applications for this store. Creator data keeps syncing, the workbench stays available, and campaigns keep running.",
           confirm: "Turn off AI Affiliate",
         },
+        turnOn: {
+          title: "Turn on AI Affiliate?",
+          message: "Once it's on, the AI replies to creator messages, reviews sample applications and follows up on collaborations for these stores, according to your rules. It never contacts creators on the protected list.",
+          messageShop: "Once it's on, the AI replies to creator messages, reviews sample applications and follows up on collaborations for this store, according to your rules. It never contacts creators on the protected list.",
+          listHint: "Before it starts, check that the protected list includes every creator your Creator Managers are working with.",
+          confirm: "Confirm and turn on",
+        },
       },
       affiliateBusinessPrompt: {
         title: "Reply to creators",
@@ -94,6 +101,13 @@ const zh: AffiliateSettingGroupTranslations = {
           messageShop: "关闭后，AI 不再回复这家店铺的达人消息，也不再审核样品申请。达人数据照常同步，工作台照常可用，定邀计划照常建联。",
           confirm: "关闭 AI 达人",
         },
+        turnOn: {
+          title: "打开 AI 达人？",
+          message: "打开后，AI 开始回复这些店铺的达人消息、审核样品申请，并按规则跟进合作。保护名单上的达人，AI 不会联系。",
+          messageShop: "打开后，AI 开始回复这家店铺的达人消息、审核样品申请，并按规则跟进合作。保护名单上的达人，AI 不会联系。",
+          listHint: "开始之前，请看一下保护名单有没有漏掉人工 BD 正在跟进的达人。",
+          confirm: "确认并打开",
+        },
       },
       affiliateBusinessPrompt: {
         title: "回复达人",
@@ -160,6 +174,13 @@ const de: AffiliateSettingGroupTranslations = {
           message: "Danach beantwortet die KI für diese Shops keine Creator-Nachrichten mehr und prüft keine Musteranfragen. Die Creator-Daten werden weiter synchronisiert, der Arbeitsbereich bleibt verfügbar und Kampagnen nehmen weiter Kontakt auf.",
           messageShop: "Danach beantwortet die KI für diesen Shop keine Creator-Nachrichten mehr und prüft keine Musteranfragen. Die Creator-Daten werden weiter synchronisiert, der Arbeitsbereich bleibt verfügbar und Kampagnen nehmen weiter Kontakt auf.",
           confirm: "KI für Creator ausschalten",
+        },
+        turnOn: {
+          title: "KI für Creator einschalten?",
+          message: "Danach beantwortet die KI für diese Shops Creator-Nachrichten, prüft Musteranfragen und betreut Kooperationen nach Ihren Regeln. Creator auf der Schutzliste kontaktiert die KI nie.",
+          messageShop: "Danach beantwortet die KI für diesen Shop Creator-Nachrichten, prüft Musteranfragen und betreut Kooperationen nach Ihren Regeln. Creator auf der Schutzliste kontaktiert die KI nie.",
+          listHint: "Prüfen Sie vor dem Start, ob die Schutzliste alle Creator enthält, die Ihre menschlichen BDs betreuen.",
+          confirm: "Bestätigen und einschalten",
         },
       },
       affiliateBusinessPrompt: {
@@ -230,6 +251,13 @@ const es: AffiliateSettingGroupTranslations = {
           messageShop: "Una vez desactivada, la IA deja de responder a los creators y de revisar solicitudes de muestras en esta tienda. Los datos de creators se siguen sincronizando, el espacio de trabajo sigue disponible y las campañas siguen contactando.",
           confirm: "Desactivar la IA de creators",
         },
+        turnOn: {
+          title: "¿Activar la IA de creators?",
+          message: "Una vez activada, la IA responde a los creators, revisa solicitudes de muestras y hace el seguimiento de las colaboraciones en estas tiendas, según tus reglas. Nunca contacta a los creators de la lista de protegidos.",
+          messageShop: "Una vez activada, la IA responde a los creators, revisa solicitudes de muestras y hace el seguimiento de las colaboraciones en esta tienda, según tus reglas. Nunca contacta a los creators de la lista de protegidos.",
+          listHint: "Antes de empezar, comprueba que la lista de protegidos incluya a todos los creators que atienden tus BD humanos.",
+          confirm: "Confirmar y activar",
+        },
       },
       affiliateBusinessPrompt: {
         title: "Respuestas a creators",
@@ -298,6 +326,13 @@ const fr: AffiliateSettingGroupTranslations = {
           message: "Une fois désactivée, l'IA cesse de répondre aux créateurs et d'examiner les demandes d'échantillons pour ces boutiques. Les données des créateurs continuent d'être synchronisées, l'espace de travail reste disponible et les campagnes continuent de prendre contact.",
           messageShop: "Une fois désactivée, l'IA cesse de répondre aux créateurs et d'examiner les demandes d'échantillons pour cette boutique. Les données des créateurs continuent d'être synchronisées, l'espace de travail reste disponible et les campagnes continuent de prendre contact.",
           confirm: "Désactiver l'IA créateurs",
+        },
+        turnOn: {
+          title: "Activer l'IA créateurs ?",
+          message: "Une fois activée, l'IA répond aux créateurs, examine les demandes d'échantillons et assure le suivi des collaborations pour ces boutiques, selon vos règles. Elle ne contacte jamais les créateurs de la liste protégée.",
+          messageShop: "Une fois activée, l'IA répond aux créateurs, examine les demandes d'échantillons et assure le suivi des collaborations pour cette boutique, selon vos règles. Elle ne contacte jamais les créateurs de la liste protégée.",
+          listHint: "Avant de commencer, vérifiez que la liste protégée contient tous les créateurs dont s'occupent vos BD humains.",
+          confirm: "Confirmer et activer",
         },
       },
       affiliateBusinessPrompt: {
@@ -368,6 +403,13 @@ const id: AffiliateSettingGroupTranslations = {
           messageShop: "Setelah dinonaktifkan, AI berhenti membalas kreator dan meninjau permintaan sampel untuk toko ini. Data kreator tetap disinkronkan, ruang kerja tetap tersedia, dan kampanye tetap menjangkau kreator.",
           confirm: "Nonaktifkan AI kreator",
         },
+        turnOn: {
+          title: "Aktifkan AI kreator?",
+          message: "Setelah diaktifkan, AI membalas kreator, meninjau permintaan sampel, dan menindaklanjuti kerja sama untuk toko-toko ini sesuai aturan Anda. AI tidak pernah menghubungi kreator di daftar terlindungi.",
+          messageShop: "Setelah diaktifkan, AI membalas kreator, meninjau permintaan sampel, dan menindaklanjuti kerja sama untuk toko ini sesuai aturan Anda. AI tidak pernah menghubungi kreator di daftar terlindungi.",
+          listHint: "Sebelum mulai, pastikan daftar terlindungi memuat semua kreator yang ditangani BD manusia Anda.",
+          confirm: "Konfirmasi dan aktifkan",
+        },
       },
       affiliateBusinessPrompt: {
         title: "Balasan ke kreator",
@@ -437,6 +479,13 @@ const it: AffiliateSettingGroupTranslations = {
           messageShop: "Una volta disattivata, l'IA smette di rispondere ai creator e di esaminare le richieste di campioni per questo negozio. I dati dei creator continuano a sincronizzarsi, lo spazio di lavoro resta disponibile e le campagne continuano a contattare.",
           confirm: "Disattiva l'IA per i creator",
         },
+        turnOn: {
+          title: "Attivare l'IA per i creator?",
+          message: "Una volta attivata, l'IA risponde ai creator, esamina le richieste di campioni e segue le collaborazioni per questi negozi, secondo le tue regole. Non contatta mai i creator della lista protetta.",
+          messageShop: "Una volta attivata, l'IA risponde ai creator, esamina le richieste di campioni e segue le collaborazioni per questo negozio, secondo le tue regole. Non contatta mai i creator della lista protetta.",
+          listHint: "Prima di iniziare, controlla che la lista protetta comprenda tutti i creator seguiti dai tuoi BD umani.",
+          confirm: "Conferma e attiva",
+        },
       },
       affiliateBusinessPrompt: {
         title: "Risposte ai creator",
@@ -505,6 +554,13 @@ const th: AffiliateSettingGroupTranslations = {
           message: "เมื่อปิดแล้ว AI จะหยุดตอบครีเอเตอร์และหยุดตรวจคำขอตัวอย่างสินค้าของร้านเหล่านี้ ข้อมูลครีเอเตอร์ยังซิงก์ตามปกติ พื้นที่ทำงานยังใช้งานได้ และแคมเปญยังติดต่อต่อไป",
           messageShop: "เมื่อปิดแล้ว AI จะหยุดตอบครีเอเตอร์และหยุดตรวจคำขอตัวอย่างสินค้าของร้านนี้ ข้อมูลครีเอเตอร์ยังซิงก์ตามปกติ พื้นที่ทำงานยังใช้งานได้ และแคมเปญยังติดต่อต่อไป",
           confirm: "ปิด AI ครีเอเตอร์",
+        },
+        turnOn: {
+          title: "เปิด AI ครีเอเตอร์?",
+          message: "เมื่อเปิดแล้ว AI จะตอบครีเอเตอร์ ตรวจคำขอตัวอย่างสินค้า และติดตามการร่วมงานของร้านเหล่านี้ตามกฎของคุณ AI จะไม่ติดต่อครีเอเตอร์ที่อยู่ในรายชื่อที่ได้รับการป้องกัน",
+          messageShop: "เมื่อเปิดแล้ว AI จะตอบครีเอเตอร์ ตรวจคำขอตัวอย่างสินค้า และติดตามการร่วมงานของร้านนี้ตามกฎของคุณ AI จะไม่ติดต่อครีเอเตอร์ที่อยู่ในรายชื่อที่ได้รับการป้องกัน",
+          listHint: "ก่อนเริ่ม ตรวจดูว่ารายชื่อที่ได้รับการป้องกันมีครีเอเตอร์ทุกคนที่ BD ที่เป็นคนดูแลอยู่",
+          confirm: "ยืนยันและเปิด",
         },
       },
       affiliateBusinessPrompt: {

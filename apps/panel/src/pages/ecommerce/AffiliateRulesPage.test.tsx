@@ -1,22 +1,13 @@
 // @vitest-environment jsdom
-import { MockedProvider } from "@apollo/client/testing/react";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n/index.js";
 import { ToastProvider } from "../../components/Toast.js";
-import {
-  AFFILIATE_OPERATIONAL_SETTINGS_QUERY,
-  COMPLETE_AFFILIATE_OPERATIONAL_ONBOARDING_MUTATION,
-} from "../../api/shops-queries.js";
 
 const store = vi.hoisted(() => ({
   // The list rows of the groups read the shops and the account defaults.
   shops: [] as unknown[],
   shopSettingDefaults: null as unknown,
-  affiliateWorkspace: {
-    operationalSettings: null as { onboardingCompletedAt: string | null } | null,
-    setAffiliateOperationalSettings: vi.fn(),
-  },
 }));
 vi.mock("../../store/EntityStoreProvider.js", () => ({ useEntityStore: () => store }));
 // The three account-wide panels have their own tests; this one is about where they sit.
@@ -42,52 +33,20 @@ vi.mock("../../components/rules/SettingGroupSection.js", () => ({
 import { AffiliateRulesPage } from "./AffiliateRulesPage.js";
 import { AFFILIATE_RULES_ENTRIES } from "./affiliate-rules-entries.js";
 
-const settings = (onboardingCompletedAt: string | null) => ({
-  __typename: "AffiliateOperationalSettings" as const,
-  id: "settings",
-  userId: "seller",
-  unrepliedMessageLookbackDays: 7,
-  autoClaimOnSampleApproval: false,
-  autoReleaseOnSampleRejection: false,
-  releaseBeforeSampleExpiryHours: null,
-  onboardingCompletedAt,
-});
-
-function renderRules(
-  completedAt: string | null = null,
-  extraMocks: Array<Record<string, unknown>> = [],
-) {
-  store.affiliateWorkspace.operationalSettings = completedAt
-    ? { onboardingCompletedAt: completedAt }
-    : null;
+function renderRules() {
   render(
-    <MockedProvider
-      mocks={
-        [
-          {
-            request: { query: AFFILIATE_OPERATIONAL_SETTINGS_QUERY },
-            result: { data: { affiliateOperationalSettings: settings(completedAt) } },
-            maxUsageCount: 5,
-          },
-          ...extraMocks,
-        ] as never
-      }
-    >
-      <ToastProvider>
-        <AffiliateRulesPage />
-      </ToastProvider>
-    </MockedProvider>,
+    <ToastProvider>
+      <AffiliateRulesPage />
+    </ToastProvider>,
   );
 }
 
 beforeEach(async () => {
   await i18n.changeLanguage("en");
-  store.affiliateWorkspace.setAffiliateOperationalSettings.mockClear();
 });
 afterEach(cleanup);
 
 const nav = () => screen.getByRole("navigation", { name: i18n.t("shopSettings.groupList.title") });
-const gate = () => document.querySelector<HTMLElement>('[data-tutorial-id="affiliate-rules-gate"]')!;
 const rowTitles = () =>
   within(nav())
     .getAllByRole("button")
@@ -122,7 +81,7 @@ describe("Creator rules page", () => {
     expect(label.compareDocumentPosition(rows[5]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // Nothing is stacked outside the browser, below the header.
     expect(document.querySelector('[data-tutorial-id="affiliate-rules-header"]')).toBeTruthy();
-    expect(screen.getAllByRole("heading", { level: 2 }).every((heading) => !nav().contains(heading))).toBe(true);
+    expect(screen.queryAllByRole("heading", { level: 2 }).every((heading) => !nav().contains(heading))).toBe(true);
   });
 
   it("shows the selected entry's section in the detail pane", () => {
@@ -152,65 +111,11 @@ describe("Creator rules page", () => {
     }
   });
 
-  it("keeps the set-up gate above the AI switch in the switch's own pane", () => {
+  it("shows the AI switch in its own pane, with no separate set-up panel above it", () => {
     renderRules();
     const aiSwitch = screen.getByTestId("group-affiliateAiEnabled");
-    expect(gate()).toBeTruthy();
-    expect(gate().compareDocumentPosition(aiSwitch) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(aiSwitch.closest('[data-tutorial-id="affiliate-rules-ai-switch"]')).toBeTruthy();
-
-    // The gate belongs to that entry: another entry shows none.
-    fireEvent.click(screen.getByRole("button", { name: /Daily outreach limit/ }));
-    expect(gate()).toBeNull();
-  });
-
-  it("keeps the setup gate as it was: confirm the protected list, then enable the AI", async () => {
-    const completed = "2026-12-03T00:00:00Z";
-    renderRules(null, [
-      {
-        request: { query: COMPLETE_AFFILIATE_OPERATIONAL_ONBOARDING_MUTATION },
-        result: { data: { completeAffiliateOperationalOnboarding: settings(completed) } },
-      },
-    ]);
-
-    const enable = screen.getByRole("button", {
-      name: i18n.t("ecommerce.affiliateTeam.completeSetup"),
-    });
-    expect(enable).toHaveProperty("disabled", true);
-    fireEvent.click(
-      screen.getByRole("checkbox", { name: i18n.t("ecommerce.affiliateTeam.confirmBoundary") }),
-    );
-    expect(enable).toHaveProperty("disabled", false);
-    fireEvent.click(enable);
-    await waitFor(() =>
-      expect(store.affiliateWorkspace.setAffiliateOperationalSettings).toHaveBeenCalledWith(
-        expect.objectContaining({ onboardingCompletedAt: completed }),
-      ),
-    );
-  });
-
-  it("shows only the status once the AI is enabled, and still links to the protected list", () => {
-    renderRules("2026-12-03T00:00:00Z");
-
-    expect(screen.queryByRole("button", { name: i18n.t("ecommerce.affiliateTeam.completeSetup") })).toBeNull();
+    expect(document.querySelector('[data-tutorial-id="affiliate-rules-gate"]')).toBeNull();
     expect(screen.queryByRole("checkbox")).toBeNull();
-    expect(gate().textContent).toContain(i18n.t("ecommerce.affiliateTeam.protectionBoundaryReady"));
-    expect(
-      within(gate()).getByRole("button", {
-        name: i18n.t("ecommerce.affiliateRules.protectionListLink"),
-      }),
-    ).toBeTruthy();
-  });
-
-  it("sends the protected list link to the Creator list's protected tab", () => {
-    const opened: unknown[] = [];
-    const record = (event: Event) => opened.push((event as CustomEvent).detail);
-    window.addEventListener("rivonclaw:open-route", record);
-    renderRules();
-    fireEvent.click(
-      screen.getByRole("button", { name: i18n.t("ecommerce.affiliateRules.protectionListLink") }),
-    );
-    window.removeEventListener("rivonclaw:open-route", record);
-    expect(opened).toEqual([{ path: "/commerce/affiliate/creators", view: { view: "protections" } }]);
   });
 });

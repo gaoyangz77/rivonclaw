@@ -16,7 +16,7 @@ import {
 } from "../design-system/index.js";
 import { OwnValueEditor } from "./OwnValueEditor.js";
 import type { SettingGroupDescriptor, SettingValidationSource, ShopSettingRow } from "./rules-types.js";
-import { bulkStartValue } from "./rules-utils.js";
+import { bulkStartValue, useSaveConfirmationTest } from "./rules-utils.js";
 import type { BulkShopOwnState } from "./useBulkShopOwn.js";
 
 /** Shops named in the dialog; the rest are counted. */
@@ -59,6 +59,7 @@ export function BulkShopDialog<TValue>({
   const [value, setValue] = useState<TValue>(() => bulkStartValue(descriptor, rows, accountValue));
   const [confirming, setConfirming] = useState(false);
   const { saveConfirmation } = descriptor;
+  const isConfirmationRequired = useSaveConfirmationTest(saveConfirmation);
   const same = descriptor.equal ?? Object.is;
   const working = busy || bulk.running;
 
@@ -85,7 +86,7 @@ export function BulkShopDialog<TValue>({
   }
 
   function requestSave() {
-    if (saveConfirmation && rows.some((row) => saveConfirmation.isRequired(value, row.value))) {
+    if (rows.some((row) => isConfirmationRequired(value, row.value))) {
       setConfirming(true);
     } else {
       void submit(value);

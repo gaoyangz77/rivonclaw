@@ -2,8 +2,6 @@ import {
   registerAccountEntry,
   type SettingGroupRegistration,
 } from "../../components/rules/setting-group-registration.js";
-import { TkFormStack } from "../../components/design-system/index.js";
-import { AffiliateAiEnablementGate } from "./components/AffiliateAiEnablementGate.js";
 import { AffiliateApprovalPolicyPanel } from "./components/AffiliateApprovalPolicyPanel.js";
 import { AffiliateCreatorBusinessSettingsPanel } from "./components/AffiliateCreatorBusinessSettingsPanel.js";
 import { AffiliateMessageLookbackPanel } from "./components/AffiliateMessageLookbackPanel.js";
@@ -12,15 +10,12 @@ import { AFFILIATE_AI_ENABLED_REGISTRATION, AFFILIATE_SETTING_GROUPS } from "./a
 
 const { Section: AiEnabledSection } = AFFILIATE_AI_ENABLED_REGISTRATION;
 
-/** AI 达人: the one-off set-up gate above the switch's account setting and the shops that differ. */
-function AiEnabledWithGateSection() {
+/** AI 达人: the switch's account setting and the shops that differ. Turning it on is the protected-list confirmation. */
+function AiEnabledEntrySection() {
   return (
-    <TkFormStack>
-      <AffiliateAiEnablementGate />
-      <div data-tutorial-id="affiliate-rules-ai-switch">
-        <AiEnabledSection />
-      </div>
-    </TkFormStack>
+    <div data-tutorial-id="affiliate-rules-ai-switch">
+      <AiEnabledSection />
+    </div>
   );
 }
 
@@ -61,7 +56,7 @@ function MessageLookbackEntrySection() {
  * `shopSettings.accountOnly.<id>`.
  */
 export const AFFILIATE_RULES_ENTRIES: readonly SettingGroupRegistration[] = [
-  { ...AFFILIATE_AI_ENABLED_REGISTRATION, Section: AiEnabledWithGateSection },
+  { ...AFFILIATE_AI_ENABLED_REGISTRATION, Section: AiEnabledEntrySection },
   AFFILIATE_SAMPLE_REVIEW_REGISTRATION,
   ...AFFILIATE_SETTING_GROUPS,
   registerAccountEntry("affiliateApprovals", ApprovalsEntrySection),

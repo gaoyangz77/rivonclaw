@@ -3,7 +3,14 @@ import type { TFunction } from "i18next";
 import i18n from "../../i18n/index.js";
 import { graphQLErrorCode } from "../../lib/graphql-error-code.js";
 import { shopDisplayLabel, shopSelectSearchTerms } from "../../lib/shop-display.js";
-import type { AccountSetting, SettingBlankness, SettingGroupDescriptor, Shop, ShopSettingRow } from "./rules-types.js";
+import type {
+  AccountSetting,
+  SaveConfirmation,
+  SettingBlankness,
+  SettingGroupDescriptor,
+  Shop,
+  ShopSettingRow,
+} from "./rules-types.js";
 
 export const EXCEPTION_PAGE_SIZE = 20;
 /** How often the page re-reads the shops while some of them are still being updated. */
@@ -203,6 +210,7 @@ export function previewSections<TValue>(
 }
 
 const SETTING_ERROR_CODES: readonly string[] = [
+  "AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED",
   "SHOP_SETTING_VALUE_INVALID",
   "SHOP_SETTING_APPEND_NOT_SUPPORTED",
   "SHOP_SETTING_SHOP_NOT_FOUND",
@@ -249,4 +257,22 @@ export function bulkStartValue<TValue>(
   const same = descriptor.equal ?? Object.is;
   const [first, ...rest] = rows;
   return first && rest.every((row) => same(row.value, first.value)) ? first.value : accountValue;
+}
+
+/** For a group without a save confirmation: nothing needs the question. */
+const never = () => false;
+
+/**
+ * The test of whether a save needs the group's question, for the component that is about to save.
+ * It is the group's own hook (it may read the store), or "never" for a group without a question.
+ */
+export function useSaveConfirmationTest<TValue>(
+  saveConfirmation: SaveConfirmation<TValue> | undefined,
+): (value: TValue, saved: TValue | null) => boolean {
+  const useIsRequired = saveConfirmation?.useIsRequired ?? useNever;
+  return useIsRequired();
+}
+
+function useNever() {
+  return never;
 }

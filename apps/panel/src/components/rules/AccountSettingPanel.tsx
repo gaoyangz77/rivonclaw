@@ -11,7 +11,7 @@ import {
 } from "../design-system/index.js";
 import { GQL } from "@rivonclaw/core";
 import type { AccountSetting, SettingGroupDescriptor, SettingValidationSource, ShopSettingRow } from "./rules-types.js";
-import { isFailed, type SourceTally } from "./rules-utils.js";
+import { isFailed, useSaveConfirmationTest, type SourceTally } from "./rules-utils.js";
 import { ShopSettingStatus } from "./ShopSettingStatus.js";
 
 interface AccountSettingPanelProps<TValue> {
@@ -46,6 +46,7 @@ export function AccountSettingPanel<TValue>({
   const [edited, setEdited] = useState<TValue | null>(null);
   const [templateOpen, setTemplateOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const isConfirmationRequired = useSaveConfirmationTest(descriptor.saveConfirmation);
 
   const draft = edited ?? account.value;
   const same = descriptor.equal ?? Object.is;
@@ -68,7 +69,7 @@ export function AccountSettingPanel<TValue>({
 
   /** Save, after the group's question when this value needs one. */
   function requestSave() {
-    if (descriptor.saveConfirmation?.isRequired(draft, account.value)) setConfirming(true);
+    if (isConfirmationRequired(draft, account.value)) setConfirming(true);
     else void save(draft);
   }
 

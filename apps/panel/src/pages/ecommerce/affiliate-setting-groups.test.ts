@@ -289,15 +289,6 @@ describe("AI Affiliate switch", () => {
     expect(affiliateAiEnabledGroup.isEmptyValue(false)).toBe(false);
   });
 
-  it("asks for confirmation only when the switch is saved off", () => {
-    const required = affiliateAiEnabledGroup.saveConfirmation!.isRequired;
-    expect(required(false, true)).toBe(true);
-    expect(required(false, null)).toBe(true);
-    expect(required(true, false)).toBe(false);
-    // Already off: nothing is being turned off.
-    expect(required(false, false)).toBe(false);
-  });
-
   it("is marked as the Affiliate AI switch, on when true", () => {
     expect(affiliateAiEnabledGroup.aiService).toMatchObject({ service: "AFFILIATE" });
     expect(affiliateAiEnabledGroup.aiService!.isOn(true)).toBe(true);

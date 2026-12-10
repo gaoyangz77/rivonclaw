@@ -162,7 +162,7 @@ describe("BulkShopDialog", () => {
     );
     const asking = {
       ...descriptor,
-      saveConfirmation: { isRequired: (_: string, saved: string | null) => saved === "mine", Dialog: Question },
+      saveConfirmation: { useIsRequired: () => (_: string, saved: string | null) => saved === "mine", Dialog: Question },
     } as SettingGroupDescriptor<string>;
     const bulk = bulkState();
     render(

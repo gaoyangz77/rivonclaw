@@ -237,6 +237,7 @@ const en = {
       off: "Off",
     },
     errors: {
+      AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED: "Confirm your protected list first, then turn on AI Affiliate.",
       SHOP_SETTING_VALUE_INVALID:
         "This setting can't be saved. Make sure every field is filled in correctly.",
       SHOP_SETTING_APPEND_NOT_SUPPORTED: "You can't add to this setting. Choose another option.",
@@ -478,6 +479,7 @@ const zh: ShopSettingTranslations = {
       off: "关",
     },
     errors: {
+      AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED: "请先确认保护名单，再打开 AI 达人。",
       SHOP_SETTING_VALUE_INVALID: "这些内容无法保存，请确认每一项都填写正确。",
       SHOP_SETTING_APPEND_NOT_SUPPORTED: "这项设置不支持追加，请选择其他方式。",
       SHOP_SETTING_SHOP_NOT_FOUND: "所选店铺中有的已不存在，请刷新页面后重新选择。",
@@ -716,6 +718,7 @@ const de: ShopSettingTranslations = {
       off: "Aus",
     },
     errors: {
+      AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED: "Bestätigen Sie zuerst die Schutzliste und schalten Sie dann die KI ein.",
       SHOP_SETTING_VALUE_INVALID:
         "Diese Einstellung kann nicht gespeichert werden. Prüfen Sie, ob alle Werte korrekt ausgefüllt sind.",
       SHOP_SETTING_APPEND_NOT_SUPPORTED:
@@ -956,6 +959,7 @@ const es: ShopSettingTranslations = {
       off: "Desactivado",
     },
     errors: {
+      AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED: "Confirma primero la lista de protegidos y luego activa la IA.",
       SHOP_SETTING_VALUE_INVALID:
         "No se puede guardar esta configuración. Comprueba que todos los valores estén bien rellenados.",
       SHOP_SETTING_APPEND_NOT_SUPPORTED: "Esta configuración no admite añadidos. Elige otra opción.",
@@ -1196,6 +1200,7 @@ const fr: ShopSettingTranslations = {
       off: "Désactivé",
     },
     errors: {
+      AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED: "Confirmez d'abord la liste protégée, puis activez l'IA.",
       SHOP_SETTING_VALUE_INVALID:
         "Ce réglage ne peut pas être enregistré. Vérifiez que chaque valeur est correctement renseignée.",
       SHOP_SETTING_APPEND_NOT_SUPPORTED:
@@ -1436,6 +1441,7 @@ const id: ShopSettingTranslations = {
       off: "Nonaktif",
     },
     errors: {
+      AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED: "Konfirmasi daftar terlindungi dulu, lalu aktifkan AI.",
       SHOP_SETTING_VALUE_INVALID:
         "Pengaturan ini tidak dapat disimpan. Pastikan setiap nilai diisi dengan benar.",
       SHOP_SETTING_APPEND_NOT_SUPPORTED: "Pengaturan ini tidak dapat ditambahi. Pilih opsi lain.",
@@ -1675,6 +1681,7 @@ const it: ShopSettingTranslations = {
       off: "Disattivo",
     },
     errors: {
+      AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED: "Conferma prima la lista protetta, poi attiva l'IA.",
       SHOP_SETTING_VALUE_INVALID:
         "Impossibile salvare questa impostazione. Controlla che ogni valore sia compilato correttamente.",
       SHOP_SETTING_APPEND_NOT_SUPPORTED:
@@ -1915,6 +1922,7 @@ const th: ShopSettingTranslations = {
       off: "ปิด",
     },
     errors: {
+      AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED: "ยืนยันรายชื่อที่ได้รับการป้องกันก่อน แล้วค่อยเปิด AI",
       SHOP_SETTING_VALUE_INVALID: "ไม่สามารถบันทึกการตั้งค่านี้ได้ โปรดตรวจสอบว่ากรอกทุกค่าถูกต้อง",
       SHOP_SETTING_APPEND_NOT_SUPPORTED: "การตั้งค่านี้ต่อท้ายไม่ได้ โปรดเลือกตัวเลือกอื่น",
       SHOP_SETTING_SHOP_NOT_FOUND: "ร้านค้าที่เลือกไว้บางร้านไม่มีอยู่แล้ว โปรดโหลดหน้าใหม่แล้วเลือกอีกครั้ง",

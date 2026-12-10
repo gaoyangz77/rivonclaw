@@ -16,7 +16,7 @@ import {
 } from "../design-system/index.js";
 import type { SettingGroupDescriptor, SettingValidationSource, ShopSettingRow } from "./rules-types.js";
 import { OwnValueEditor } from "./OwnValueEditor.js";
-import { previewSections } from "./rules-utils.js";
+import { previewSections, useSaveConfirmationTest } from "./rules-utils.js";
 
 /** The shop's own value as the seller left it, for a group whose value the dialog edits. */
 export interface ShopOwnValue<TValue> {
@@ -69,6 +69,7 @@ export function ShopSourceDialog<TValue>({
   const [ownValue, setOwnValue] = useState<TValue>(row.value);
   const [confirming, setConfirming] = useState(false);
   const { saveConfirmation } = descriptor;
+  const isConfirmationRequired = useSaveConfirmationTest(saveConfirmation);
 
   const appending = mode === GQL.ShopSettingSourceMode.Append;
   const editsOwn = mode === GQL.ShopSettingSourceMode.Own && !!descriptor.toShopServicesInput;
@@ -94,7 +95,7 @@ export function ShopSourceDialog<TValue>({
   }
 
   function requestSave() {
-    if (valueChanged && saveConfirmation?.isRequired(ownValue, row.value)) setConfirming(true);
+    if (valueChanged && isConfirmationRequired(ownValue, row.value)) setConfirming(true);
     else submit(ownValue);
   }
 
