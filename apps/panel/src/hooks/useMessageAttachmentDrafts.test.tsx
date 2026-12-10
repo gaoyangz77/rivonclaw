@@ -3,7 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../i18n/index.js";
 import { mockObjectUrls } from "../../test/mock-object-urls.js";
 import { MessageAttachmentPreviews } from "../components/inputs/MessageAttachmentPreviews.js";
-import { clipboardImageFiles, MESSAGE_IMAGE_MAX_BYTES } from "../lib/message-attachments.js";
+import {
+  clipboardImageFiles,
+  MESSAGE_IMAGE_MAX_BYTES,
+  MESSAGE_VIDEO_MAX_BYTES,
+  MESSAGE_VIDEO_TYPES,
+} from "../lib/message-attachments.js";
 import { useMessageAttachmentDrafts } from "./useMessageAttachmentDrafts.js";
 
 let urls: ReturnType<typeof mockObjectUrls>;
@@ -18,17 +23,31 @@ function Drafts({
   stage,
   disabled = false,
   onError = vi.fn(),
+  videoTypes,
 }: {
+  videoTypes?: readonly string[];
   scope?: string;
   disabled?: boolean;
   stage?: (file: File, signal: AbortSignal) => Promise<string>;
   onError?: (message: string) => void;
 }) {
-  const drafts = useMessageAttachmentDrafts({ scopeKey: scope, stage, disabled, onError });
+  const drafts = useMessageAttachmentDrafts({
+    scopeKey: scope,
+    stage,
+    disabled,
+    onError,
+    videoTypes,
+  });
   return (
     <>
       <textarea aria-label="Draft" onPaste={drafts.onPaste} />
       <MessageAttachmentPreviews items={drafts.items} onRemove={drafts.remove} />
+      <input
+        type="file"
+        aria-label="Files"
+        multiple
+        onChange={(event) => void drafts.addFiles(event.currentTarget.files)}
+      />
       <output>{drafts.items.flatMap((item) => item.value ?? []).join(",")}</output>
     </>
   );
@@ -37,6 +56,36 @@ function paste(files: File[]) {
   fireEvent.paste(screen.getByRole("textbox"), { clipboardData: { files } });
 }
 const image = (name = "capture.png") => new File(["image"], name, { type: "image/png" });
+
+describe("video attachment drafts", () => {
+  const pick = (...files: File[]) =>
+    fireEvent.change(screen.getByLabelText("Files"), { target: { files } });
+  const video = (name = "clip.mp4", type = "video/mp4") => new File(["video"], name, { type });
+
+  it("rejects videos unless the caller opts in", () => {
+    const onError = vi.fn();
+    render(<Drafts onError={onError} />);
+    pick(video());
+    expect(screen.queryByLabelText("clip.mp4")).toBeNull();
+    expect(onError).toHaveBeenCalledWith("请使用 PNG、JPEG、GIF 或 WebP 图片。");
+  });
+  it("previews accepted videos, caps them at 100 MB and revokes the preview on removal", () => {
+    const onError = vi.fn();
+    render(<Drafts onError={onError} videoTypes={MESSAGE_VIDEO_TYPES} />);
+    pick(video());
+    expect(screen.getByLabelText("clip.mp4").tagName).toBe("VIDEO");
+    const large = video("big.mp4");
+    Object.defineProperty(large, "size", { value: MESSAGE_VIDEO_MAX_BYTES + 1 });
+    pick(large, video("clip.avi", "video/x-msvideo"));
+    expect(onError).toHaveBeenCalledWith("每个视频不能超过 100 MB。");
+    expect(onError).toHaveBeenCalledWith(
+      "请使用 PNG、JPEG、GIF 或 WebP 图片，或 MP4、MOV、WebM 视频。",
+    );
+    expect(screen.queryByLabelText("big.mp4")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "移除 clip.mp4" }));
+    expect(urls.revoke).toHaveBeenCalledWith("blob:test-image-1");
+  });
+});
 
 describe("pasted attachment drafts", () => {
   it("previews pasted images, leaves ordinary text paste alone and revokes removed URLs", () => {

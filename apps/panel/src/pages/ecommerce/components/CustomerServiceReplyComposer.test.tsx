@@ -163,6 +163,37 @@ describe("customer service pasted image reply", () => {
   });
 });
 
+describe("customer service video reply", () => {
+  it("sends a picked video through the video endpoint with a human-cs-video key and keeps images on the image endpoint", async () => {
+    const { container } = render(view());
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input.accept).toContain("video/mp4");
+    expect(screen.getByRole("button", { name: "添加图片或视频" })).toBeTruthy();
+    const clip = new File(["video"], "演示 clip.mp4", { type: "video/mp4" });
+    fireEvent.change(input, { target: { files: [clip, image("shot.png")] } });
+    send();
+    await waitFor(() => expect(state.sendImage).toHaveBeenCalledTimes(2));
+    const [videoPath, videoInit] = state.sendImage.mock.calls[0];
+    expect(videoPath).toBe("/api/cloud/ecommerce/customer-service/manual-video-reply");
+    expect(videoInit.body).toBe(clip);
+    expect(videoInit.headers).toEqual(
+      expect.objectContaining({
+        "Content-Type": "video/mp4",
+        "X-Shop-Id": "shop-1",
+        "X-Conversation-Id": "chat-1",
+        "X-File-Name": encodeURIComponent("演示 clip.mp4"),
+        "X-Idempotency-Key": expect.stringMatching(/^human-cs-video:/),
+      }),
+    );
+    expect(state.sendImage.mock.calls[1][0]).toBe(
+      "/api/cloud/ecommerce/customer-service/manual-image-reply",
+    );
+    expect(state.sendImage.mock.calls[1][1].headers["X-Idempotency-Key"]).toMatch(
+      /^human-cs-image:/,
+    );
+  });
+});
+
 describe("customer service translation preview", () => {
   const translate = () => fireEvent.click(screen.getByRole("button", { name: "翻译并发送" }));
   const preview = () => screen.getByRole("dialog", { name: "确认译文" });

@@ -21,7 +21,15 @@ export function MessageAttachmentPreviews<T>({
     <div className="message-attachment-previews" aria-label={t("messageAttachments.pending")}>
       {items.map((item) => (
         <div className="message-attachment-preview" key={item.id}>
-          {item.previewUrl ? (
+          {item.previewUrl && item.kind === "video" ? (
+            <video
+              className="message-attachment-thumbnail"
+              src={item.previewUrl}
+              aria-label={item.file.name}
+              muted
+              preload="metadata"
+            />
+          ) : item.previewUrl ? (
             <img
               className="message-attachment-thumbnail"
               src={item.previewUrl}

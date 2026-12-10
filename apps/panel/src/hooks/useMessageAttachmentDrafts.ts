@@ -5,11 +5,13 @@ import {
   MESSAGE_ATTACHMENT_LIMIT,
   MESSAGE_IMAGE_MAX_BYTES,
   MESSAGE_IMAGE_TYPES,
+  MESSAGE_VIDEO_MAX_BYTES,
 } from "../lib/message-attachments.js";
 
 export interface MessageAttachmentDraft<T = undefined> {
   id: string;
   file: File;
+  kind: "image" | "video";
   previewUrl?: string;
   status: "uploading" | "ready" | "failed";
   value?: T;
@@ -25,6 +27,8 @@ export function useMessageAttachmentDrafts<T = undefined>({
   onError,
   imageTypes = MESSAGE_IMAGE_TYPES,
   maxImageBytes = MESSAGE_IMAGE_MAX_BYTES,
+  videoTypes = [],
+  maxVideoBytes = MESSAGE_VIDEO_MAX_BYTES,
 }: {
   scopeKey: string;
   disabled?: boolean;
@@ -35,6 +39,10 @@ export function useMessageAttachmentDrafts<T = undefined>({
   imageTypes?: readonly string[];
   /** Largest accepted image; defaults to the chat-message cap. */
   maxImageBytes?: number;
+  /** Video MIME types this destination accepts. Empty (default) means videos are not accepted. */
+  videoTypes?: readonly string[];
+  /** Largest accepted video; only applies when `videoTypes` is non-empty. */
+  maxVideoBytes?: number;
 }) {
   const { t } = useTranslation();
   const [items, setItems] = useState<MessageAttachmentDraft<T>[]>([]);
@@ -73,18 +81,23 @@ export function useMessageAttachmentDrafts<T = undefined>({
         onError(t("messageAttachments.limit"));
         break;
       }
-      if ((!allowFiles || clipboard) && !imageTypes.includes(file.type)) {
-        onError(t("messageAttachments.unsupported"));
+      const isVideo = videoTypes.includes(file.type);
+      if ((!allowFiles || clipboard) && !isVideo && !imageTypes.includes(file.type)) {
+        onError(
+          t(videoTypes.length ? "messageAttachments.unsupportedMedia" : "messageAttachments.unsupported"),
+        );
         continue;
       }
-      if ((!allowFiles || clipboard) && file.size > maxImageBytes) {
-        onError(t("messageAttachments.tooLarge"));
+      if ((!allowFiles || clipboard) && file.size > (isVideo ? maxVideoBytes : maxImageBytes)) {
+        onError(t(isVideo ? "messageAttachments.tooLargeVideo" : "messageAttachments.tooLarge"));
         continue;
       }
       accepted.push({
         id: crypto.randomUUID(),
         file,
-        previewUrl: file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
+        kind: isVideo ? "video" : "image",
+        previewUrl:
+          isVideo || file.type.startsWith("image/") ? URL.createObjectURL(file) : undefined,
         status: stage ? "uploading" : "ready",
       });
     }

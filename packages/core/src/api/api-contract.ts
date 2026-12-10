@@ -612,6 +612,11 @@ export const CLOUD_REST = {
     path: cloudRestPath("/api/ecommerce/customer-service/manual-image-reply"),
     desc: "Send a manual customer-service image reply without requiring an AI session",
   },
+  "ecommerce.csManualVideoReply": {
+    method: "POST",
+    path: cloudRestPath("/api/ecommerce/customer-service/manual-video-reply"),
+    desc: "Send a manual customer-service video reply without requiring an AI session",
+  },
   "ecommerce.rejectReturn": {
     method: "POST",
     path: cloudRestPath("/api/ecommerce/reject-return"),

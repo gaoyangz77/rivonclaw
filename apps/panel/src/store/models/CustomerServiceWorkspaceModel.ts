@@ -1544,6 +1544,21 @@ export const CustomerServiceWorkspaceModel = types
           },
         );
       }),
+      sendManualVideoReply: flow(function* (input: {
+        shopId: string; conversationId: string; file: File; idempotencyKey: string;
+      }) {
+        return yield cloudFetchJson<{ ok: boolean; messageId?: string }>(
+          CLOUD_REST["ecommerce.csManualVideoReply"].path, {
+            method: "POST",
+            headers: {
+              "Content-Type": input.file.type, "X-Shop-Id": input.shopId,
+              "X-Conversation-Id": input.conversationId, "X-Idempotency-Key": input.idempotencyKey,
+              "X-File-Name": encodeURIComponent(input.file.name),
+            },
+            body: input.file,
+          },
+        );
+      }),
       /**
        * Sends the buyer an order card, or one logistics card per package of the
        * order, from a person in the conversation. Each click gets its own

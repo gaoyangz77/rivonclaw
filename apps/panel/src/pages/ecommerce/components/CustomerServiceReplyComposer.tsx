@@ -18,6 +18,9 @@ import { TkAlert, TkComposer, TkButton } from "../../../components/design-system
 import { MessageEmojiButton } from "../../../components/inputs/MessageEmojiButton.js";
 import { MessageAttachmentPreviews } from "../../../components/inputs/MessageAttachmentPreviews.js";
 import { useMessageAttachmentDrafts } from "../../../hooks/useMessageAttachmentDrafts.js";
+import { MESSAGE_IMAGE_TYPES, MESSAGE_VIDEO_TYPES } from "../../../lib/message-attachments.js";
+
+const REPLY_FILE_ACCEPT = [...MESSAGE_IMAGE_TYPES, ...MESSAGE_VIDEO_TYPES].join(",");
 
 export const CustomerServiceReplyComposer = observer(function CustomerServiceReplyComposer({
   shopId,
@@ -63,6 +66,7 @@ export const CustomerServiceReplyComposer = observer(function CustomerServiceRep
   const attachments = useMessageAttachmentDrafts({
     scopeKey: `${translationIdentity(entityStore.currentUser)}:${shopId}:${conversationId}`,
     disabled,
+    videoTypes: MESSAGE_VIDEO_TYPES,
     onError: (message) => showToast(message, "error"),
   });
 
@@ -87,7 +91,7 @@ export const CustomerServiceReplyComposer = observer(function CustomerServiceRep
     inFlight.current = true;
     setSending(true);
     setError(null);
-    const images = [...attachments.items];
+    const files = [...attachments.items];
     const original = entityStore.customerServiceWorkspace.manualReplyDraft;
     const identity = translationIdentity(entityStore.currentUser);
     let textSent = textAlreadySent;
@@ -108,7 +112,7 @@ export const CustomerServiceReplyComposer = observer(function CustomerServiceRep
           throw new Error(t("messageAttachments.sendUnknown"));
         textSent = true;
       }
-      for (const item of images) {
+      for (const item of files) {
         if (
           !mounted.current ||
           translationIdentity(entityStore.currentUser) !== identity ||
@@ -117,11 +121,15 @@ export const CustomerServiceReplyComposer = observer(function CustomerServiceRep
         )
           return { complete: false, textSent };
         refresh = true;
-        const result = await entityStore.customerServiceWorkspace.sendManualImageReply({
+        const isVideo = item.kind === "video";
+        const send = isVideo
+          ? entityStore.customerServiceWorkspace.sendManualVideoReply
+          : entityStore.customerServiceWorkspace.sendManualImageReply;
+        const result = await send({
           shopId,
           conversationId,
           file: item.file,
-          idempotencyKey: `human-cs-image:${item.id}`,
+          idempotencyKey: `${isVideo ? "human-cs-video" : "human-cs-image"}:${item.id}`,
         });
         if (!result?.ok) throw new Error(t("messageAttachments.sendUnknown"));
         if (mounted.current) attachments.remove(item.id);
@@ -232,7 +240,7 @@ export const CustomerServiceReplyComposer = observer(function CustomerServiceRep
               disabled={disabled}
               onClick={() => fileInput.current?.click()}
             >
-              {t("messageAttachments.addImages")}
+              {t("messageAttachments.addMedia")}
             </TkButton>
           </>
         }
@@ -241,7 +249,7 @@ export const CustomerServiceReplyComposer = observer(function CustomerServiceRep
         ref={fileInput}
         className="message-attachment-file-input"
         type="file"
-        accept="image/png,image/jpeg,image/gif,image/webp"
+        accept={REPLY_FILE_ACCEPT}
         multiple
         disabled={disabled}
         onChange={(event) => {
