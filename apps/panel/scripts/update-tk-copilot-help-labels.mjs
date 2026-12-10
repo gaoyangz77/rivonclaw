@@ -7,7 +7,7 @@ import { createServer } from "vite";
 
 const panelRoot = resolve(import.meta.dirname, "..");
 const repoRoot = resolve(panelRoot, "../..");
-const referencesDir = resolve(repoRoot, "server/preset-skills/rivonclaw-help/references");
+const referencesDir = resolve(repoRoot, "server/preset-skills/tk-copilot-help/references");
 const supportedLanguages = ["en", "zh", "de", "es", "fr", "id", "it", "th"];
 const supportedHelpLanguages = ["en", "zh"];
 const uiMarkerPattern = /`i18n:([A-Za-z0-9_.-]+)`/g;
@@ -178,13 +178,13 @@ if (process.argv.includes("--check")) {
     .map(({ page }) => page.bundleFile);
   if (stale.length) {
     throw new Error(
-      `RivonClaw help page bundles are stale: ${stale.join(", ")}. Run the help-labels command.`,
+      `TK Copilot help page bundles are stale: ${stale.join(", ")}. Run the help-labels command.`,
     );
   }
-  console.log(`rivonclaw-help content and UI labels are current across ${pages.length} pages`);
+  console.log(`tk-copilot-help content and UI labels are current across ${pages.length} pages`);
 } else {
   await Promise.all(
     expectedBundles.map(({ page, expected }) => writeFile(page.bundlePath, expected, "utf8")),
   );
-  console.log(`Updated rivonclaw-help content and UI labels across ${pages.length} pages`);
+  console.log(`Updated tk-copilot-help content and UI labels across ${pages.length} pages`);
 }
