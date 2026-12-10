@@ -5,9 +5,11 @@ import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { DEFAULT_PANEL_DEV_PORT, DEFAULTS } from "@rivonclaw/core";
 
-// The browser build ships only the files the page references, not Desktop's
-// installer artwork and office assets that share `../desktop/build`.
-const WEB_PUBLIC_FILES = ["brand-mark.svg"];
+// The browser build ships its own V3 web brand mark rather than Desktop's
+// installer artwork and office assets in `../desktop/build`.
+const WEB_PUBLIC_FILES: Record<string, string> = {
+  "brand-mark.svg": "src/assets/brand/tk-mark-light.svg",
+};
 
 // On app.tkcopilot.com the page uses the website's brand favicons, which nginx
 // serves from the server/web build at these root paths (same files as www).
@@ -37,10 +39,13 @@ function webPublicFiles(): Plugin {
       // Registered before Vite's own base handling, so the dev base is still on the URL.
       const { base: devBase } = server.config;
       server.middlewares.use((req, res, next) => {
-        const name = WEB_PUBLIC_FILES.find((file) => req.url?.split("?")[0] === `${devBase}${file}`);
-        if (!name) return next();
+        const entry = Object.entries(WEB_PUBLIC_FILES).find(
+          ([file]) => req.url?.split("?")[0] === `${devBase}${file}`,
+        );
+        if (!entry) return next();
+        const [, sourcePath] = entry;
         res.setHeader("Content-Type", "image/svg+xml");
-        res.end(readFileSync(resolve(__dirname, "../desktop/build", name)));
+        res.end(readFileSync(resolve(__dirname, sourcePath)));
       });
     },
     // After Vite's own pass, which prefixes the dev base onto the icon's href.
@@ -55,11 +60,11 @@ function webPublicFiles(): Plugin {
       },
     },
     generateBundle() {
-      for (const name of WEB_PUBLIC_FILES) {
+      for (const [name, sourcePath] of Object.entries(WEB_PUBLIC_FILES)) {
         this.emitFile({
           type: "asset",
           fileName: name,
-          source: readFileSync(resolve(__dirname, "../desktop/build", name)),
+          source: readFileSync(resolve(__dirname, sourcePath)),
         });
       }
     },
