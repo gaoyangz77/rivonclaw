@@ -5,6 +5,7 @@ import {
   TkBadge,
   TkButton,
   TkCheckbox,
+  TkChoiceSelect,
   TkEmptyState,
   TkField,
   TkFilterBar,
@@ -20,6 +21,8 @@ import {
   TkTableFrame,
   TkText,
 } from "../../../components/design-system/index.js";
+import { SHOP_REGIONS } from "../../../lib/affiliate-bd-shop-scope.js";
+import { formatShopRegionLabel } from "../../../lib/ecommerce-labels.js";
 import {
   filterBarLabels,
   paginationLabels,
@@ -27,6 +30,7 @@ import {
 } from "../../../lib/pattern-labels.js";
 import {
   DEVELOPER_PAGE_SIZE,
+  type DeveloperIntakeFilter,
   type useAffiliateDeveloperRoster,
 } from "../hooks/useAffiliateDeveloperRoster.js";
 import { AffiliateBusinessDeveloperShopScopeSummary } from "./AffiliateBusinessDeveloperShopScopeSummary.js";
@@ -59,6 +63,12 @@ export function AffiliateDeveloperRoster({
     setDeveloperSearch,
     showArchivedDevelopers,
     setShowArchivedDevelopers,
+    developerRegion,
+    setDeveloperRegion,
+    developerIntake,
+    setDeveloperIntake,
+    developerWorkMode,
+    setDeveloperWorkMode,
     deferredDeveloperSearch,
     developerSummaries,
     developerTotalCount,
@@ -71,7 +81,20 @@ export function AffiliateDeveloperRoster({
     beginCreateDeveloper,
   } = list;
   const filterLabels = filterBarLabels(t);
-  const filtersSet = developerSearch !== "" || showArchivedDevelopers;
+  const filtersSet =
+    developerSearch !== "" ||
+    showArchivedDevelopers ||
+    developerRegion !== "" ||
+    developerIntake !== "" ||
+    developerWorkMode !== "";
+  const anyLabel = t("ecommerce.affiliateTeam.filterAny");
+  // Anything that narrows the list (the archive toggle only widens it): an empty
+  // page then means "no match", not "no developers yet".
+  const listNarrowed =
+    deferredDeveloperSearch !== "" ||
+    developerRegion !== "" ||
+    developerIntake !== "" ||
+    developerWorkMode !== "";
   return (
     <>
       <TkStatGrid role="group" aria-label={t("ecommerce.affiliateTeam.operationsOverview")}>
@@ -144,21 +167,78 @@ export function AffiliateDeveloperRoster({
               })}
             />
           }
-          filters={
-            <TkCheckbox
-              label={t("ecommerce.affiliateTeam.showArchived", {
-                defaultValue: "Show archived",
-              })}
-              checked={showArchivedDevelopers}
-              onChange={setShowArchivedDevelopers}
-            />
-          }
+          filters={[
+            <TkChoiceSelect
+              key="region"
+              label={t("ecommerce.affiliateTeam.regions")}
+              width="md"
+              value={developerRegion}
+              onChange={(value) => setDeveloperRegion(value as GQL.ShopRegion | "")}
+              options={[
+                { value: "", label: t("ecommerce.affiliateTeam.allRegions") },
+                ...SHOP_REGIONS.map((region) => ({
+                  value: region,
+                  label: formatShopRegionLabel(region, t),
+                })),
+              ]}
+              searchable
+            />,
+            <TkChoiceSelect
+              key="intake"
+              label={t("ecommerce.affiliateTeam.acceptingCreators")}
+              width="sm"
+              value={developerIntake}
+              onChange={(value) => setDeveloperIntake(value as DeveloperIntakeFilter)}
+              options={[
+                { value: "", label: anyLabel },
+                { value: "ACCEPTING", label: t("ecommerce.affiliateTeam.acceptingStatus") },
+                { value: "PAUSED", label: t("ecommerce.affiliateTeam.pausedStatus") },
+              ]}
+            />,
+            <TkChoiceSelect
+              key="workMode"
+              label={t("ecommerce.affiliateTeam.workMode")}
+              width="md"
+              value={developerWorkMode}
+              onChange={(value) =>
+                setDeveloperWorkMode(value as GQL.AffiliateAgentAssistanceMode | "")
+              }
+              options={[
+                { value: "", label: anyLabel },
+                {
+                  value: GQL.AffiliateAgentAssistanceMode.AiAssisted,
+                  label: t("ecommerce.affiliateTeam.aiAssisted"),
+                },
+                {
+                  value: GQL.AffiliateAgentAssistanceMode.HumanOnly,
+                  label: t("ecommerce.affiliateTeam.humanOnly"),
+                },
+              ]}
+            />,
+          ]}
+          // The bar shows three filters in its row; the archive toggle is the least used.
+          moreFilters={{
+            label: filterLabels.more,
+            activeCount: showArchivedDevelopers ? 1 : 0,
+            content: (
+              <TkCheckbox
+                label={t("ecommerce.affiliateTeam.showArchived", {
+                  defaultValue: "Show archived",
+                })}
+                checked={showArchivedDevelopers}
+                onChange={setShowArchivedDevelopers}
+              />
+            ),
+          }}
           reset={{
             label: filterLabels.reset,
             disabled: !filtersSet,
             onClick: () => {
               setDeveloperSearch("");
               setShowArchivedDevelopers(false);
+              setDeveloperRegion("");
+              setDeveloperIntake("");
+              setDeveloperWorkMode("");
             },
           }}
         />
@@ -286,21 +366,21 @@ export function AffiliateDeveloperRoster({
               <TkEmptyState
                 icon={<UserPlusIcon />}
                 title={
-                  deferredDeveloperSearch
+                  listNarrowed
                     ? t("ecommerce.affiliateTeam.noSearchResults", {
                         defaultValue: "No matching business developers",
                       })
                     : t("ecommerce.affiliateTeam.emptyDevelopersTitle")
                 }
                 description={
-                  deferredDeveloperSearch
+                  listNarrowed
                     ? t("ecommerce.affiliateTeam.noSearchResultsHint", {
-                        defaultValue: "Try a different name or clear the archived filter.",
+                        defaultValue: "Try a different name or change the filters.",
                       })
                     : t("ecommerce.affiliateTeam.emptyDevelopersHint")
                 }
                 action={
-                  deferredDeveloperSearch ? undefined : (
+                  listNarrowed ? undefined : (
                     <TkButton
                       variant="primary"
                       leadingIcon={<UserPlusIcon />}

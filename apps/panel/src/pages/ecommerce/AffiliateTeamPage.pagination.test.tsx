@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+import type { MockLink } from "@apollo/client/testing";
 import { MockedProvider } from "@apollo/client/testing/react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
 import i18n from "../../i18n/index.js";
+import { formatShopRegionLabel } from "../../lib/ecommerce-labels.js";
 import { ToastProvider } from "../../components/Toast.js";
 import { WorkspaceTabProvider } from "../../lib/workspace-tab-context.js";
 import {
@@ -103,6 +105,7 @@ function renderRoster({
   shrinkOnRefresh = false,
   view = {} as Record<string, string>,
   setView = vi.fn(),
+  extraMocks = [] as MockLink.MockedResponse[],
 } = {}) {
   const pageRequests: number[] = [];
   const totals = new Map<number, number>();
@@ -186,6 +189,7 @@ function renderRoster({
       result: { data: { emailAccountBindings: [] } },
       maxUsageCount: 5,
     },
+    ...extraMocks,
   ];
   render(
     <MockedProvider mocks={mocks}>
@@ -251,6 +255,94 @@ describe("BD roster pagination", () => {
     expect(
       screen.getByText(i18n.t("patternParts.pagination.range", { from: 1, to: 20, total: 20 })),
     ).toBeTruthy();
+  });
+});
+
+describe("BD roster filters", () => {
+  /** One mocked filtered first page, answering with the named developers. */
+  function filteredPage(filters: Record<string, unknown>, names: string[]): MockLink.MockedResponse {
+    return {
+      request: {
+        query: AFFILIATE_BUSINESS_DEVELOPER_PAGE_QUERY,
+        variables: {
+          input: { offset: 0, limit: 25, search: null, includeArchived: false, ...filters },
+        },
+      },
+      maxUsageCount: 5,
+      result: {
+        data: {
+          affiliateBusinessDeveloperPage: {
+            ...roster(names.length)(0).affiliateBusinessDeveloperPage,
+            items: developers
+              .filter((developer) => names.includes(developer.displayName))
+              .map((developer) => ({
+                developer,
+                creatorRelationshipCount: 0,
+                whatsappAccountCount: 0,
+                unhealthyWhatsappAccountCount: 0,
+                emailAccountCount: 0,
+                unhealthyEmailAccountCount: 0,
+              })),
+          },
+        },
+      },
+    };
+  }
+  function choose(label: string, option: string) {
+    fireEvent.click(screen.getByRole("button", { name: label }));
+    fireEvent.click(screen.getByRole("option", { name: option }));
+  }
+
+  it("narrows by region, intake and work mode from page 1, and reset returns to every BD", async () => {
+    renderRoster({
+      extraMocks: [
+        filteredPage({ region: "MX" }, ["BD 02", "BD 07"]),
+        filteredPage({ region: "MX", acceptingCreators: false }, ["BD 07"]),
+        filteredPage(
+          { region: "MX", acceptingCreators: false, agentAssistanceMode: "HUMAN_ONLY" },
+          ["BD 07"],
+        ),
+      ],
+    });
+    await screen.findByText("BD 01");
+    fireEvent.click(next());
+    await screen.findByText("BD 26");
+
+    choose(i18n.t("ecommerce.affiliateTeam.regions"), formatShopRegionLabel("MX", i18n.t));
+    await screen.findByText("BD 02");
+    expect(screen.queryByText("BD 26")).toBeNull();
+    expect(screen.getByText("BD 07")).toBeTruthy();
+
+    choose(
+      i18n.t("ecommerce.affiliateTeam.acceptingCreators"),
+      i18n.t("ecommerce.affiliateTeam.pausedStatus"),
+    );
+    await waitFor(() => expect(screen.queryByText("BD 02")).toBeNull());
+    choose(i18n.t("ecommerce.affiliateTeam.workMode"), i18n.t("ecommerce.affiliateTeam.humanOnly"));
+    await screen.findByText("BD 07");
+
+    fireEvent.click(screen.getByRole("button", { name: i18n.t("patternParts.filters.reset") }));
+    await screen.findByText("BD 01");
+  });
+
+  it("says no BD matches, rather than none exist yet, when a filter empties the list", async () => {
+    renderRoster({ extraMocks: [filteredPage({ agentAssistanceMode: "AI_ASSISTED" }, [])] });
+    await screen.findByText("BD 01");
+    choose(i18n.t("ecommerce.affiliateTeam.workMode"), i18n.t("ecommerce.affiliateTeam.aiAssisted"));
+    expect(
+      await screen.findByRole("heading", { name: i18n.t("ecommerce.affiliateTeam.noSearchResults") }),
+    ).toBeTruthy();
+    expect(screen.getByText(i18n.t("ecommerce.affiliateTeam.noSearchResultsHint"))).toBeTruthy();
+    expect(
+      screen.queryByRole("heading", { name: i18n.t("ecommerce.affiliateTeam.emptyDevelopersTitle") }),
+    ).toBeNull();
+  });
+
+  it("has its own no-match hint in every language, not the English fallback", () => {
+    const english = i18n.t("ecommerce.affiliateTeam.noSearchResultsHint", { lng: "en" });
+    for (const lng of ["zh", "de", "es", "fr", "id", "it", "th"]) {
+      expect(i18n.t("ecommerce.affiliateTeam.noSearchResultsHint", { lng })).not.toBe(english);
+    }
   });
 });
 

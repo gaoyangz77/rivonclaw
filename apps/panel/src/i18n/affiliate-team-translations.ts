@@ -18,7 +18,7 @@ const developerManagementFallback = {
   acceptingStatus: "Accepting",
   pausedStatus: "Paused",
   noSearchResults: "No matching business developers",
-  noSearchResultsHint: "Try a different name or clear the archived filter.",
+  noSearchResultsHint: "Try a different name or change the filters.",
   noWorkingStyle: "No additional working instructions.",
   archiveBlockedHint: "Move all creators and outreach accounts before archiving this BD.",
   channelTransferHint:
@@ -48,6 +48,7 @@ const developerManagementFallback = {
 
 const operationalCopy = {
   en: {
+    filterAny: "All",
     ...developerManagementFallback,
     globalApprovalPolicies: "Account-wide approval rules",
     globalApprovalPoliciesHint:
@@ -113,7 +114,7 @@ const operationalCopy = {
     acceptingStatus: "Accepting",
     pausedStatus: "Paused",
     noSearchResults: "No matching Creator Managers",
-    noSearchResultsHint: "Try a different name or clear the archived filter.",
+    noSearchResultsHint: "Try a different name or change the filters.",
     noWorkingStyle: "No custom AI instructions.",
     archiveBlockedHint:
       "Reassign all creators and outreach accounts before archiving this Creator Manager.",
@@ -142,6 +143,7 @@ const operationalCopy = {
     noCreatorContacts: "No creator contacts have been added to this Creator Manager's accounts yet.",
   },
   zh: {
+    filterAny: "全部",
     ...developerManagementFallback,
     globalApprovalPolicies: "全账号审批规则",
     globalApprovalPoliciesHint: "对这个卖家账号下的所有店铺生效。需要审批的消息，会在发出前把完整草稿交给人确认。",
@@ -211,7 +213,7 @@ const operationalCopy = {
     acceptingStatus: "接收中",
     pausedStatus: "已暂停",
     noSearchResults: "没有匹配的商务开发",
-    noSearchResultsHint: "请尝试其他姓名，或调整归档筛选。",
+    noSearchResultsHint: "换个名字，或调整筛选条件试试。",
     noWorkingStyle: "暂无额外工作指引。",
     archiveBlockedHint: "归档前需先转移该 BD 名下的达人和联络账号。",
     channelTransferHint:
@@ -230,9 +232,11 @@ const operationalCopy = {
     noUnassignedAccounts: "所有联络账号均已分配。",
   },
   de: {
+    filterAny: "Alle",
     globalApprovalPolicies: "Kontoweite Freigaberegeln",
     globalApprovalPoliciesHint: "Gilt für alle Shops dieses Verkäuferkontos. Eine Nachricht, die eine Freigabe braucht, wird einer Person vor dem Senden als genauer Entwurf vorgelegt.",
     ...developerManagementFallback,
+    noSearchResultsHint: "Versuche einen anderen Namen oder ändere die Filter.",
     unknownContact: "Plattform-Kontakt",
     operationsOverview: "Übersicht Creator-Betrieb",
     setupStatus: "Einrichtungsstatus",
@@ -286,9 +290,11 @@ const operationalCopy = {
       "Fügen Sie einen BD hinzu, um Arbeitsweise und Kontaktkonten zu verwalten. Die KI-Zuweisung wird separat von BD-Konten konfiguriert.",
   },
   es: {
+    filterAny: "Todos",
     globalApprovalPolicies: "Reglas de aprobación de la cuenta",
     globalApprovalPoliciesHint: "Se aplica a todas las tiendas de esta cuenta de vendedor. Un mensaje que necesita aprobación se muestra a una persona como borrador exacto antes de enviarse.",
     ...developerManagementFallback,
+    noSearchResultsHint: "Prueba con otro nombre o cambia los filtros.",
     unknownContact: "Contacto de la plataforma",
     operationsOverview: "Resumen de operaciones con creadores",
     setupStatus: "Estado de configuración",
@@ -342,9 +348,11 @@ const operationalCopy = {
       "Añade un BD para gestionar sus instrucciones y cuentas de contacto. El enrutamiento de IA se configura por separado de las cuentas BD.",
   },
   fr: {
+    filterAny: "Tous",
     globalApprovalPolicies: "Règles d’approbation du compte",
     globalApprovalPoliciesHint: "S'applique à toutes les boutiques de ce compte vendeur. Un message qui nécessite une approbation est présenté à une personne sous forme de brouillon exact avant son envoi.",
     ...developerManagementFallback,
+    noSearchResultsHint: "Essayez un autre nom ou modifiez les filtres.",
     unknownContact: "Contact de la plateforme",
     operationsOverview: "Aperçu de la gestion des créateurs",
     setupStatus: "État de configuration",
@@ -398,9 +406,11 @@ const operationalCopy = {
       "Ajoutez un BD pour gérer ses consignes et ses comptes. Le routage IA reste séparé des comptes BD.",
   },
   id: {
+    filterAny: "Semua",
     globalApprovalPolicies: "Aturan persetujuan seluruh akun",
     globalApprovalPoliciesHint: "Berlaku untuk semua toko di akun penjual ini. Pesan yang perlu persetujuan ditampilkan kepada seseorang sebagai draf persis sebelum dikirim.",
     ...developerManagementFallback,
+    noSearchResultsHint: "Coba nama lain atau ubah filternya.",
     unknownContact: "Kontak platform",
     operationsOverview: "Ringkasan operasional kreator",
     setupStatus: "Status penyiapan",
@@ -454,9 +464,11 @@ const operationalCopy = {
       "Tambahkan BD untuk mengelola instruksi kerja dan akun kontak. Perutean AI dikonfigurasi terpisah dari akun BD.",
   },
   it: {
+    filterAny: "Tutti",
     globalApprovalPolicies: "Regole di approvazione dell’account",
     globalApprovalPoliciesHint: "Vale per tutti i negozi di questo account venditore. Un messaggio che richiede approvazione viene mostrato a una persona come bozza esatta prima dell'invio.",
     ...developerManagementFallback,
+    noSearchResultsHint: "Prova un altro nome o modifica i filtri.",
     unknownContact: "Contatto della piattaforma",
     operationsOverview: "Panoramica della gestione dei creator",
     setupStatus: "Stato configurazione",
@@ -510,9 +522,11 @@ const operationalCopy = {
       "Aggiungi un BD per gestire istruzioni di lavoro e account di contatto. Il routing AI è configurato separatamente dagli account BD.",
   },
   th: {
+    filterAny: "ทั้งหมด",
     globalApprovalPolicies: "กฎอนุมัติทั้งบัญชี",
     globalApprovalPoliciesHint: "ใช้กับทุกร้านค้าของบัญชีผู้ขายนี้ ข้อความที่ต้องได้รับการอนุมัติจะแสดงให้คนดูเป็นฉบับร่างตามจริงก่อนส่ง",
     ...developerManagementFallback,
+    noSearchResultsHint: "ลองใช้ชื่ออื่น หรือเปลี่ยนตัวกรอง",
     unknownContact: "ผู้ติดต่อบนแพลตฟอร์ม",
     operationsOverview: "ภาพรวมการดำเนินงานครีเอเตอร์",
     setupStatus: "สถานะการตั้งค่า",

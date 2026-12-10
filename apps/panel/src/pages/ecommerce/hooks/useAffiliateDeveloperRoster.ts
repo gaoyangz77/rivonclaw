@@ -57,6 +57,8 @@ export const DEVELOPER_PAGE_SIZE = 25;
 type DeveloperSummary = GQL.AffiliateBusinessDeveloperSummary;
 export type ConnectChannel = "WHATSAPP" | "EMAIL" | null;
 export type DeveloperDetailTab = "CHANNELS" | "SETTINGS" | "LOGIN";
+/** The roster's intake filter: any, accepting new Creators, or paused. */
+export type DeveloperIntakeFilter = "" | "ACCEPTING" | "PAUSED";
 export type PendingAccountTransfer = {
   channel: "WHATSAPP" | "EMAIL";
   accountId: string;
@@ -97,6 +99,12 @@ export function useAffiliateDeveloperRoster({
   const [developerPage, setDeveloperPage] = useState(0);
   const [developerSearch, setDeveloperSearch] = useState("");
   const [showArchivedDevelopers, setShowArchivedDevelopers] = useState(false);
+  // "" means "any" for each of the three roster filters.
+  const [developerRegion, setDeveloperRegion] = useState<GQL.ShopRegion | "">("");
+  const [developerIntake, setDeveloperIntake] = useState<DeveloperIntakeFilter>("");
+  const [developerWorkMode, setDeveloperWorkMode] = useState<GQL.AffiliateAgentAssistanceMode | "">(
+    "",
+  );
   const [detailSummary, setDetailSummary] = useState<DeveloperSummary | null>(null);
   const [detailTab, setDetailTab] = useState<DeveloperDetailTab>("CHANNELS");
   const [connectChannel, setConnectChannel] = useState<ConnectChannel>(null);
@@ -200,6 +208,17 @@ export function useAffiliateDeveloperRoster({
         limit: developerPageSize,
         search: detailOnlyDeveloper?.displayName ?? (deferredDeveloperSearch || null),
         includeArchived: Boolean(detailOnlyDeveloper) || showArchivedDevelopers,
+        // Sent only when set, so the unfiltered request is unchanged. A detail-only
+        // lookup finds one developer by name; the roster filters do not apply.
+        ...(detailOnlyDeveloper
+          ? {}
+          : {
+              ...(developerRegion ? { region: developerRegion } : {}),
+              ...(developerIntake
+                ? { acceptingCreators: developerIntake === "ACCEPTING" }
+                : {}),
+              ...(developerWorkMode ? { agentAssistanceMode: developerWorkMode } : {}),
+            }),
       },
     },
     fetchPolicy: "cache-and-network",
@@ -250,7 +269,13 @@ export function useAffiliateDeveloperRoster({
   }, [emailQuery.data, workspace]);
   useEffect(() => {
     setDeveloperPage(0);
-  }, [deferredDeveloperSearch, showArchivedDevelopers]);
+  }, [
+    deferredDeveloperSearch,
+    showArchivedDevelopers,
+    developerRegion,
+    developerIntake,
+    developerWorkMode,
+  ]);
 
   const [writeDeveloper, writeState] = useMutation<
     { writeAffiliateBusinessDeveloper: GQL.AffiliateBusinessDeveloper },
@@ -756,6 +781,12 @@ export function useAffiliateDeveloperRoster({
       setDeveloperSearch,
       showArchivedDevelopers,
       setShowArchivedDevelopers,
+      developerRegion,
+      setDeveloperRegion,
+      developerIntake,
+      setDeveloperIntake,
+      developerWorkMode,
+      setDeveloperWorkMode,
       deferredDeveloperSearch,
       developerSummaries,
       developerTotalCount,

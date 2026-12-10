@@ -479,6 +479,93 @@ export interface ActiveAnnouncementTemplate {
   html: Scalars["String"]["output"];
 }
 
+export interface AdminAgentBalance {
+  /** netCommissionMinor - paidOutMinor. Negative after a refund that follows a payout. */
+  balanceMinor: Scalars["Int"]["output"];
+  currency: Currency;
+  /** Commission earned, minor units. */
+  earnedMinor: Scalars["Int"]["output"];
+  /** earnedMinor - reversedMinor. */
+  netCommissionMinor: Scalars["Int"]["output"];
+  /** Paid out so far, positive, minor units. */
+  paidOutMinor: Scalars["Int"]["output"];
+  /** Commission reversed by refunds, positive, minor units. */
+  reversedMinor: Scalars["Int"]["output"];
+}
+
+export interface AdminAgentDetail {
+  agent: AdminAgentRow;
+  /** Newest effectiveFrom first; ties: later setAt first. */
+  schedules: Array<AdminCommissionScheduleVersion>;
+}
+
+export interface AdminAgentLedgerEntry {
+  /** Signed: EARNED > 0, REVERSED < 0, PAYOUT < 0. */
+  amountMinor: Scalars["Int"]["output"];
+  at: Scalars["DateTimeISO"]["output"];
+  /** Running balance of this currency after this entry, over all kinds. */
+  balanceAfterMinor: Scalars["Int"]["output"];
+  baseAmountMinor?: Maybe<Scalars["Int"]["output"]>;
+  currency: Currency;
+  /** EARNED and REVERSED. */
+  customer?: Maybe<AdminPersonRef>;
+  id: Scalars["ID"]["output"];
+  interval?: Maybe<BillingInterval>;
+  kind: AdminAgentLedgerKind;
+  note?: Maybe<Scalars["String"]["output"]>;
+  /** PAYOUT: the day the money was sent. */
+  paidOn?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  planId?: Maybe<BillingPlanId>;
+  rateBps?: Maybe<Scalars["Int"]["output"]>;
+  /** PAYOUT: the admin who recorded it. */
+  recordedBy?: Maybe<AdminPersonRef>;
+}
+
+/** EARNED: commission booked for a payment. REVERSED: the negative offset of a refund. PAYOUT: money sent to the agent. */
+export const AdminAgentLedgerKind = {
+  Earned: "EARNED",
+  Payout: "PAYOUT",
+  Reversed: "REVERSED",
+} as const;
+
+export type AdminAgentLedgerKind = (typeof AdminAgentLedgerKind)[keyof typeof AdminAgentLedgerKind];
+export interface AdminAgentLedgerPage {
+  items: Array<AdminAgentLedgerEntry>;
+  total: Scalars["Int"]["output"];
+}
+
+export interface AdminAgentRow {
+  active: Scalars["Boolean"]["output"];
+  /** One per currency with any commission or payout, CNY before USD. */
+  balances: Array<AdminAgentBalance>;
+  /** The version in force now; when every version starts in the future, the earliest one. */
+  currentSchedule?: Maybe<AdminCommissionScheduleVersion>;
+  /** Every invited customer, whatever their current step. */
+  customerCount: Scalars["Int"]["output"];
+  disabledAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  email?: Maybe<Scalars["String"]["output"]>;
+  enabledAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  endingWithin30DaysCount: Scalars["Int"]["output"];
+  inviteCode: Scalars["String"]["output"];
+  name?: Maybe<Scalars["String"]["output"]>;
+  /** Customers a paid Copilot plan covers now. */
+  paidCustomerCount: Scalars["Int"]["output"];
+  phone?: Maybe<Scalars["String"]["output"]>;
+  userId: Scalars["ID"]["output"];
+}
+
+export interface AdminCommissionScheduleVersion {
+  effectiveFrom: Scalars["DateTimeISO"]["output"];
+  setAt: Scalars["DateTimeISO"]["output"];
+  setBy?: Maybe<AdminPersonRef>;
+  tiers: Array<AdminCommissionTier>;
+}
+
+export interface AdminCommissionTier {
+  fromMonth: Scalars["Int"]["output"];
+  rateBps: Scalars["Int"]["output"];
+}
+
 export const AdminDesktopPlatform = {
   Darwin: "DARWIN",
   Linux: "LINUX",
@@ -499,6 +586,68 @@ export interface AdminDevicePresenceProbeResponseInput {
   deviceId: Scalars["String"]["input"];
   platform: AdminDesktopPlatform;
   requestId: Scalars["String"]["input"];
+}
+
+export interface AdminPageInput {
+  /** Rows to return. Default 50, at most 100. */
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  /** Rows to skip. Default 0. */
+  offset?: InputMaybe<Scalars["Int"]["input"]>;
+}
+
+export interface AdminPersonRef {
+  email?: Maybe<Scalars["String"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  phone?: Maybe<Scalars["String"]["output"]>;
+  userId: Scalars["ID"]["output"];
+}
+
+export interface AdminUserAgentState {
+  active: Scalars["Boolean"]["output"];
+  inviteCode: Scalars["String"]["output"];
+}
+
+export interface AdminUserPage {
+  items: Array<AdminUserRow>;
+  total: Scalars["Int"]["output"];
+}
+
+export interface AdminUserPlan {
+  currentPeriodEnd?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  interval?: Maybe<BillingInterval>;
+  planId: BillingPlanId;
+}
+
+export interface AdminUserRow {
+  /** Null: never an agent. */
+  agent?: Maybe<AdminUserAgentState>;
+  authorizedShopCount: Scalars["Int"]["output"];
+  createdAt: Scalars["DateTimeISO"]["output"];
+  /** The Copilot plan in force now, paid or assigned. Null: Free. */
+  currentPlan?: Maybe<AdminUserPlan>;
+  email?: Maybe<Scalars["String"]["output"]>;
+  /** Null: not invited. */
+  invitedBy?: Maybe<AdminPersonRef>;
+  invitedByInviteCode?: Maybe<Scalars["String"]["output"]>;
+  name?: Maybe<Scalars["String"]["output"]>;
+  phone?: Maybe<Scalars["String"]["output"]>;
+  userId: Scalars["ID"]["output"];
+}
+
+/** ALL: every main account. RECENT_7_DAYS: registered in the last 7 days. AGENTS: has an agent invite code (active or disabled). INVITED: was invited by an agent. */
+export const AdminUserScope = {
+  Agents: "AGENTS",
+  All: "ALL",
+  Invited: "INVITED",
+  Recent_7Days: "RECENT_7_DAYS",
+} as const;
+
+export type AdminUserScope = (typeof AdminUserScope)[keyof typeof AdminUserScope];
+export interface AdminUsersFilterInput {
+  /** Default ALL. */
+  scope?: InputMaybe<AdminUserScope>;
+  /** Case-insensitive match on email, phone or name. */
+  search?: InputMaybe<Scalars["String"]["input"]>;
 }
 
 /** Connected advertising account */
@@ -1220,9 +1369,15 @@ export interface AffiliateBusinessDeveloperPage {
 }
 
 export interface AffiliateBusinessDeveloperPageInput {
+  /** Only Business Developers who are (true) or are not (false) accepting new Creators. */
+  acceptingCreators?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Only Business Developers in this work mode. */
+  agentAssistanceMode?: InputMaybe<AffiliateAgentAssistanceMode>;
   includeArchived?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   offset?: InputMaybe<Scalars["Int"]["input"]>;
+  /** Only Business Developers whose regions include this region. */
+  region?: InputMaybe<ShopRegion>;
   search?: InputMaybe<Scalars["String"]["input"]>;
 }
 
@@ -14621,6 +14776,8 @@ export interface Mutation {
   publishToolSpecsChanged: ToolSpecsChangedPayload;
   /** Publish an update notification to all connected clients (admin only) */
   publishUpdate: Scalars["Boolean"]["output"];
+  /** Admin-only: record money sent to an agent. Append-only; at most the agent's balance in that currency. */
+  recordAgentPayout: AdminAgentRow;
   /** Record an impression, dismissal, or action click for a server-driven announcement. */
   recordAnnouncementEvent: Scalars["Boolean"]["output"];
   /** Explicitly fill missing message card entities after current Relationship/shop access checks. Does not read message history or send messages. */
@@ -14729,6 +14886,8 @@ export interface Mutation {
   setAffiliateTeamParent: AffiliateTeamStructure;
   /** Set the seller-wide age limit for new AI handling of unreplied messages. Does not acknowledge messages or remove existing proposals. */
   setAffiliateUnrepliedMessageLookback: AffiliateOperationalSettings;
+  /** Admin-only: promote a main account to agent, disable an agent, or re-enable one. The invite code is kept; a first enable gets the default commission terms. */
+  setAgentActive: AdminAgentRow;
   setAgentChatSessionPinned: AgentChatSessionInfo;
   /** Agent-only: set the agent's own label (备注名) for an invited customer. Blank clears it; at most 60 characters. */
   setAgentCustomerAlias: AgentCustomerRow;
@@ -15680,6 +15839,10 @@ export interface MutationPublishUpdateArgs {
   version: Scalars["String"]["input"];
 }
 
+export interface MutationRecordAgentPayoutArgs {
+  input: RecordAgentPayoutInput;
+}
+
 export interface MutationRecordAnnouncementEventArgs {
   input: RecordAnnouncementEventInput;
 }
@@ -15929,6 +16092,11 @@ export interface MutationSetAffiliateTeamParentArgs {
 
 export interface MutationSetAffiliateUnrepliedMessageLookbackArgs {
   days: Scalars["Int"]["input"];
+}
+
+export interface MutationSetAgentActiveArgs {
+  active: Scalars["Boolean"]["input"];
+  userId: Scalars["ID"]["input"];
 }
 
 export interface MutationSetAgentChatSessionPinnedArgs {
@@ -16970,6 +17138,14 @@ export interface Query {
   /** Read server-driven announcements for the current user, surface, app version, and locale. */
   activeAnnouncements: Array<ActiveAnnouncement>;
   activeExpertKnowledgeRelease?: Maybe<ExpertKnowledgeRelease>;
+  /** Admin-only: one agent with every commission schedule version. */
+  adminAgent: AdminAgentDetail;
+  /** Admin-only: an agent's balance history in one currency, newest first, with a running balance over all kinds. */
+  adminAgentLedger: AdminAgentLedgerPage;
+  /** Admin-only: every account with an agent invite code, most recently enabled first. */
+  adminAgents: Array<AdminAgentRow>;
+  /** Admin-only: every main account, newest first. Staff logins are not listed. */
+  adminUsers: AdminUserPage;
   /** Get one connected advertising account by ID. */
   adsAdvertiser?: Maybe<AdsAdvertiser>;
   /** List connected advertising accounts for the authenticated user */
@@ -17465,6 +17641,22 @@ export interface QueryActiveAnnouncementsArgs {
   deviceId?: InputMaybe<Scalars["String"]["input"]>;
   locale: Scalars["String"]["input"];
   surface: AnnouncementSurface;
+}
+
+export interface QueryAdminAgentArgs {
+  agentUserId: Scalars["ID"]["input"];
+}
+
+export interface QueryAdminAgentLedgerArgs {
+  agentUserId: Scalars["ID"]["input"];
+  currency: Currency;
+  kind?: InputMaybe<AdminAgentLedgerKind>;
+  page?: InputMaybe<AdminPageInput>;
+}
+
+export interface QueryAdminUsersArgs {
+  filter?: InputMaybe<AdminUsersFilterInput>;
+  page?: InputMaybe<AdminPageInput>;
 }
 
 export interface QueryAdsAdvertiserArgs {
@@ -18898,6 +19090,17 @@ export interface ReadWmsAccountsInput {
   provider?: InputMaybe<WmsAccountProvider>;
   /** Filter by lifecycle status. Defaults to ACTIVE when omitted. */
   status?: InputMaybe<WmsAccountStatus>;
+}
+
+export interface RecordAgentPayoutInput {
+  agentUserId: Scalars["ID"]["input"];
+  /** Positive minor units; at most the agent's balance in this currency. */
+  amountMinor: Scalars["Int"]["input"];
+  currency: Currency;
+  /** At most 200 characters. */
+  note?: InputMaybe<Scalars["String"]["input"]>;
+  /** The day the money was sent; not in the future. */
+  paidOn: Scalars["DateTimeISO"]["input"];
 }
 
 export interface RecordAnnouncementEventInput {
