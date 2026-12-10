@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -187,18 +188,23 @@ const mediaElementStyle: CSSProperties = {
   objectFit: "contain",
 };
 
-function CustomerServiceRemoteImageLink({
+export function CustomerServiceRemoteImageLink({
   alt,
   rich,
 }: {
   alt: string;
   rich: Extract<ParsedRichMessage, { kind: "image" }>;
 }) {
-  const [resolvedUrl, setResolvedUrl] = useState<string | undefined>();
-
-  useEffect(() => {
-    setResolvedUrl(undefined);
-  }, [rich.url]);
+  // The resolved address belongs to the picture it was resolved for, so a new picture starts
+  // without one. Not reset in an effect: `RemoteMediaImage` reports the address from its own effect,
+  // which runs before this component's, and a reset here would wipe it and leave nothing to open.
+  const [resolved, setResolved] = useState<{ sourceUrl: string; url: string } | null>(null);
+  const resolvedUrl = resolved?.sourceUrl === rich.url ? resolved.url : undefined;
+  const sourceUrl = rich.url;
+  const handleResolvedUrlChange = useCallback(
+    (url: string) => setResolved({ sourceUrl, url }),
+    [sourceUrl],
+  );
 
   const frame = (
     <span className="cs-message-media-frame" style={mediaFrameStyle(rich)}>
@@ -207,7 +213,7 @@ function CustomerServiceRemoteImageLink({
         className="cs-message-image"
         height={rich.height}
         loading="lazy"
-        onResolvedUrlChange={setResolvedUrl}
+        onResolvedUrlChange={handleResolvedUrlChange}
         sourceUrl={rich.url}
         style={mediaElementStyle}
         width={rich.width}
