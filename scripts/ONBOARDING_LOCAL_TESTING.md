@@ -99,10 +99,9 @@ EASYCLAW_WEB_ROOT="/path/to/easyclaw-server/web" node scripts/dev-web-onboarding
    - 分别可选择 **US 美区本土 (`dev_app_tiktok_us_local`)** 或 **US 美区跨境 (`dev_app_tiktok_us_cb`)**（均无任何“不支持/仅限本土”拦截或警告），点主按钮生成授权链接，打开 `http://app.localhost:5190/__dev/authorize-tiktok` 确认显示的是刚才所选的 `platformAppId` 与站点类型，点「同意授权并返回 TK匠」。
    - 返回主标签页，确认切入第 2 步 **5 秒店铺体检快照**（3 在售商品 / 3 待回消息 / 2 待审申样 / 1 售后 / 1 差评），且顶部显示 **「14 天全功能试用（含 AI 额度）已自动激活」**。
 
-1b. **美区跨境店提示验证（使用 `seller-us-cb` 入口）**：
+1b. **美区跨境店验证（使用 `seller-us-cb` 入口）**：
    - 打开 `http://app.localhost:5190/__dev/login-as?user=seller-us-cb&reset=1`：
-   - 访问 `/commerce/customer-service/conversations` 与 `/commerce/customer-service/rules`，确认 AI 客服与所有店铺功能完全正常，无任何拦截。
-   - 访问 `/commerce/affiliate/campaigns` 与 `/commerce/affiliate/rules`，确认页面顶部出现礼貌 `info` 提示「美区跨境店达人建联即将支持」，建联向导 Step 1 选中该店时也会出现对应的内联提示。
+   - 访问 `/commerce/customer-service/conversations`、`/commerce/customer-service/rules`、`/commerce/affiliate/campaigns` 与 `/commerce/affiliate/rules`，确认各页面正常加载且顶部不再显示「美区跨境店达人建联即将支持」提示横幅。
 
 2. **达人建联 4 步向导 & 进阶地图**：
    - 点击「去建达人计划」进入 `/commerce/affiliate/campaigns`，自动打开 4 步向导且无多余开关报错。
@@ -124,7 +123,7 @@ EASYCLAW_WEB_ROOT="/path/to/easyclaw-server/web" node scripts/dev-web-onboarding
 4. **多店店群批量规则与单店例外（使用 `seller-group` 入口）**：
    - 打开 `http://app.localhost:5190/__dev/login-as?user=seller-group&reset=1`。
    - 访问 `/commerce/customer-service/rules` 与 `/commerce/affiliate/rules`，确认 14 项设置组全部无 GraphQL 报错正常渲染。
-   - 确认能看到 `GlowLab Beauty US`（美区本土）、`GlowLab Skincare UK`（默认带 `CS_BUSINESS_PROMPT` / `AFFILIATE_DAILY_OUTREACH_LIMIT` 单店例外）、`GlowLab Home US (跨境)`（美区跨境）3 家店铺的继承状态，且达人页提示「仅列出美区跨境店 `GlowLab Home US (跨境)`」；修改账号级规则后保存，确认跟随店铺同步更新，且支持增删单店例外、对齐与恢复继承。
+   - 确认能看到 `GlowLab Beauty US`（美区本土）、`GlowLab Skincare UK`（默认带 `CS_BUSINESS_PROMPT` / `AFFILIATE_DAILY_OUTREACH_LIMIT` 单店例外）、`GlowLab Home US (跨境)`（美区跨境）3 家店铺的继承状态；修改账号级规则后保存，确认跟随店铺同步更新，且支持增删单店例外、对齐与恢复继承。
 
 ---
 

@@ -841,47 +841,4 @@ describe("AffiliateCampaignPage guided mode", () => {
     fireEvent.click(screen.getByTestId("affiliate-guided-dismiss"));
     expect(screen.queryByTestId("affiliate-guided-banner")).toBeNull();
   });
-
-  it("shows inline US Cross-Border notice in Step 1 only when selected shop is US Cross-Border", async () => {
-    const usCbShop = makeRealShop({
-      id: "shop-us-cb",
-      platformAppId: "app_us_cb",
-      shopName: "GlowLab Home US",
-      alias: "Home US CB",
-    } as Partial<GQL.Shop>);
-    mockState.shops = [usCbShop];
-    mockState.entityStore.platformApps = [
-      {
-        id: "app_us_cb",
-        market: GQL.PlatformMarket.Us,
-        sellerType: GQL.PlatformSellerType.CrossBorder,
-      },
-      {
-        id: "app_us_local",
-        market: GQL.PlatformMarket.Us,
-        sellerType: GQL.PlatformSellerType.Local,
-      },
-    ];
-    requestOnboardingWizard("affiliate");
-
-    const { unmount } = render(<AffiliateCampaignPage />);
-
-    const step1Notice = await screen.findByTestId("affiliate-campaign-us-cb-shop-notice");
-    expect(step1Notice.textContent).toContain("Home US CB");
-
-    unmount();
-    resetOnboardingStateForTests();
-    mockState.shops = [
-      makeRealShop({
-        id: "shop-us-local",
-        platformAppId: "app_us_local",
-        shopName: "GlowLab Beauty US",
-        alias: "Beauty US Local",
-      } as Partial<GQL.Shop>),
-    ];
-    requestOnboardingWizard("affiliate");
-    render(<AffiliateCampaignPage />);
-    await screen.findByTestId("affiliate-guided-banner");
-    expect(screen.queryByTestId("affiliate-campaign-us-cb-shop-notice")).toBeNull();
-  });
 });

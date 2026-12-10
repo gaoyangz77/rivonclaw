@@ -94,9 +94,6 @@ const en = {
     demoPageSectionBadge: "Read-only demo preview",
     demoPageConnectCta: "Connect a real store to enable",
     justCreatedBadge: "Just created",
-    usCrossBorderTitle: "Creator outreach for US cross-border stores is coming soon",
-    usCrossBorderBody:
-      "US cross-border store(s) detected ({{shops}}). Creator outreach isn't supported for US cross-border stores yet and is coming soon. AI Customer Service and other store features work normally.",
   },
 };
 
@@ -200,9 +197,6 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       demoPageSectionBadge: "只读演示预览",
       demoPageConnectCta: "连接真实店铺正式启用",
       justCreatedBadge: "刚刚创建",
-      usCrossBorderTitle: "美区跨境店达人建联即将支持",
-      usCrossBorderBody:
-        "检测到已接入美区跨境店（{{shops}}）。美区跨境店的达人建联功能暂未开放，相关接口正在接入中，很快就会支持；该店铺的 AI 客服及其他店铺能力均可正常使用。",
     },
   },
   de: {
@@ -302,9 +296,6 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       demoPageSectionBadge: "Nur-Lese-Demo-Vorschau",
       demoPageConnectCta: "Echten Shop verbinden",
       justCreatedBadge: "Gerade erstellt",
-      usCrossBorderTitle: "Creator-Outreach für US-Cross-Border-Shops kommt bald",
-      usCrossBorderBody:
-        "US-Cross-Border-Shop(s) erkannt ({{shops}}). Creator-Outreach wird für US-Cross-Border-Shops derzeit noch nicht unterstützt und folgt in Kürze. KI-Kundenservice und alle weiteren Shop-Funktionen laufen normal.",
     },
   },
   es: {
@@ -404,10 +395,6 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       demoPageSectionBadge: "Vista previa demo solo lectura",
       demoPageConnectCta: "Conectar tienda real",
       justCreatedBadge: "Recién creado",
-      usCrossBorderTitle:
-        "El contacto con creadores para tiendas transfronterizas de EE. UU. llegará pronto",
-      usCrossBorderBody:
-        "Se detectaron tiendas transfronterizas de EE. UU. ({{shops}}). El contacto con creadores aún no está disponible para tiendas transfronterizas de EE. UU. y llegará muy pronto. El servicio al cliente con IA y el resto de funciones funcionan con normalidad.",
     },
   },
   fr: {
@@ -507,10 +494,6 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       demoPageSectionBadge: "Aperçu démo lecture seule",
       demoPageConnectCta: "Connecter une vraie boutique",
       justCreatedBadge: "Nouveau",
-      usCrossBorderTitle:
-        "La prospection créateurs pour les boutiques transfrontalières US arrive bientôt",
-      usCrossBorderBody:
-        "Boutique(s) transfrontalière(s) US détectée(s) ({{shops}}). La prospection créateurs n’est pas encore prise en charge pour les boutiques transfrontalières US et sera bientôt disponible. Le service client IA et les autres fonctionnalités restent pleinement opérationnels.",
     },
   },
   id: {
@@ -610,9 +593,6 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       demoPageSectionBadge: "Pratinjau demo baca-saja",
       demoPageConnectCta: "Hubungkan toko asli",
       justCreatedBadge: "Baru dibuat",
-      usCrossBorderTitle: "Penjangkauan kreator untuk toko lintas batas AS segera hadir",
-      usCrossBorderBody:
-        "Toko lintas batas AS terdeteksi ({{shops}}). Penjangkauan kreator belum tersedia untuk toko lintas batas AS dan akan segera didukung. Layanan pelanggan AI serta fitur toko lainnya tetap berjalan normal.",
     },
   },
   it: {
@@ -712,9 +692,6 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       demoPageSectionBadge: "Anteprima demo sola lettura",
       demoPageConnectCta: "Collega negozio reale",
       justCreatedBadge: "Appena creato",
-      usCrossBorderTitle: "Il contatto creator per i negozi cross-border USA arriverà presto",
-      usCrossBorderBody:
-        "Rilevati negozi cross-border USA ({{shops}}). Il contatto creator non è ancora supportato per i negozi cross-border USA e sarà disponibile a breve. Il servizio clienti IA e le altre funzioni del negozio funzionano normalmente.",
     },
   },
   th: {
@@ -814,10 +791,6 @@ export const ONBOARDING_AFFILIATE_TRANSLATIONS: Record<
       demoPageSectionBadge: "ตัวอย่างจำลองแบบอ่านอย่างเดียว",
       demoPageConnectCta: "เชื่อมต่อร้านจริง",
       justCreatedBadge: "เพิ่งสร้าง",
-      usCrossBorderTitle:
-        "การติดต่อครีเอเตอร์สำหรับร้านค้าข้ามพรมแดนสหรัฐฯ กำลังจะรองรับเร็วๆ นี้",
-      usCrossBorderBody:
-        "พบร้านค้าข้ามพรมแดนสหรัฐฯ ({{shops}}) ขณะนี้ยังไม่รองรับฟีเจอร์ติดต่อครีเอเตอร์สำหรับร้านค้าข้ามพรมแดนสหรัฐฯ และจะเปิดให้ใช้งานเร็วๆ นี้ ส่วน AI บริการลูกค้าและฟีเจอร์อื่นๆ ของร้านใช้งานได้ตามปกติ",
     },
   },
 };

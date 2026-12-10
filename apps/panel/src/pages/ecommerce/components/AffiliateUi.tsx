@@ -6,7 +6,6 @@ import {
   TkPageHeader,
   TkToolbar,
 } from "../../../components/design-system/index.js";
-import { UsCrossBorderAffiliateNotice } from "./UsCrossBorderAffiliateNotice.js";
 
 function classes(...values: Array<string | false | null | undefined>): string {
   return values.filter(Boolean).join(" ");
@@ -19,7 +18,6 @@ export function AffiliatePageFrame({
   children: ReactNode;
   className?: string;
 }) {
-  const isDetailOnly = Boolean(className && /\bis-detail-only\b/.test(className));
   return (
     <TkPageFrame
       className={classes(
@@ -29,7 +27,6 @@ export function AffiliatePageFrame({
         className,
       )}
     >
-      {!isDetailOnly && <UsCrossBorderAffiliateNotice />}
       {children}
     </TkPageFrame>
   );

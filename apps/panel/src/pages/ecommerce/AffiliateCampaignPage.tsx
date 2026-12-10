@@ -81,7 +81,6 @@ import {
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
 import { openPanelRoute } from "../../lib/open-route.js";
-import { isUsCrossBorderShop } from "../../lib/shop-onboarding-options.js";
 import { GuidedBackButton, GuidedFocus } from "../../components/onboarding/GuidedCoach.js";
 import { useMyDeviceId } from "./hooks/useDeviceBinding.js";
 import { hostSupports } from "../../host/index.js";
@@ -98,7 +97,6 @@ import {
 import { AffiliateCampaignLowYieldNotice } from "./components/AffiliateCampaignLowYieldNotice.js";
 import { AffiliateMetricLabel } from "./components/AffiliateMetricLabel.js";
 import { AffiliatePageFrame, AffiliatePageHeader } from "./components/AffiliateUi.js";
-import { UsCrossBorderAffiliateNotice } from "./components/UsCrossBorderAffiliateNotice.js";
 import {
   AffiliateCampaignGuidancePreview,
   AffiliateCampaignGuidanceSummary,
@@ -4011,11 +4009,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   searchPlaceholder={t("ecommerce.affiliateCampaign.searchShop")}
                   placeholder={t("ecommerce.affiliateCampaign.selectShop")}
                 />
-                {selectedShop &&
-                  isUsCrossBorderShop(
-                    selectedShop,
-                    Array.isArray(entityStore?.platformApps) ? entityStore.platformApps : [],
-                  ) && <UsCrossBorderAffiliateNotice shopId={selectedShop.id} shop={selectedShop} />}
                 <div className="affiliate-campaign-offer">
                   <span>{t("ecommerce.affiliateCampaign.offerTitle")}</span>
                   {!editingCampaignId && form.shopId && shopProducts.length > 0 && (
