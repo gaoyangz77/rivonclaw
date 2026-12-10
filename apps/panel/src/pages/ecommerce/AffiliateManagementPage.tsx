@@ -142,7 +142,10 @@ import {
   businessDeveloperShopScopeErrorKey,
   ownerAssignmentCandidates,
 } from "../../lib/affiliate-bd-shop-scope.js";
-import { useAffiliateWorkbenchRefresh } from "./useAffiliateWorkbenchRefresh.js";
+import {
+  AFFILIATE_LIST_PUSH_REFRESH_MIN_INTERVAL_MS,
+  useAffiliateWorkbenchRefresh,
+} from "./useAffiliateWorkbenchRefresh.js";
 import {
   affiliateProposalDecisionApplied,
   latestAffiliateProposal,
@@ -1239,6 +1242,8 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
       ? { creatorRelationshipId: linkedCreatorId, initialTab: "samples" }
       : null);
   const [workbenchEntityRefreshRevision, setWorkbenchEntityRefreshRevision] = useState(0);
+  // True only while a refresh the user started with the refresh button is loading.
+  const [manualProposalRefresh, setManualProposalRefresh] = useState(false);
   const workbenchTabs = affiliateWorkbenchTabs();
 
   useEffect(() => {
@@ -1445,10 +1450,21 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
   }
 
   useAffiliateWorkbenchRefresh(
+    useCallback(() => setWorkbenchEntityRefreshRevision((revision) => revision + 1), []),
+    null,
+    {
+      sources: ["workbench", "proposal"],
+      minIntervalMs: AFFILIATE_LIST_PUSH_REFRESH_MIN_INTERVAL_MS,
+    },
+  );
+  // Rows already update in place from the proposal event; this refetch is only for rows entering
+  // or leaving the page.
+  useAffiliateWorkbenchRefresh(
     useCallback(() => {
-      setWorkbenchEntityRefreshRevision((revision) => revision + 1);
       if (agentProposalsVisible) void refetchProposals();
     }, [agentProposalsVisible, refetchProposals]),
+    null,
+    { sources: ["proposal"], minIntervalMs: AFFILIATE_LIST_PUSH_REFRESH_MIN_INTERVAL_MS },
   );
 
   function goToNextProposalPage(): void {
@@ -1617,6 +1633,15 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
     await refetchProposals();
   }
 
+  async function refreshAgentWorkManually() {
+    setManualProposalRefresh(true);
+    try {
+      await refetchActive();
+    } finally {
+      setManualProposalRefresh(false);
+    }
+  }
+
   function shopLabel(shopId: string): ShopDisplayLabel {
     const shop = shops.find((candidate) => candidate.id === shopId);
     // Only alias and shop name, as before: an unknown shop reads better than a
@@ -1776,13 +1801,15 @@ const AffiliateWorkbenchSurface = observer(function AffiliateWorkbenchSurface({
             refresh={{
               label: filterBarLabels(t).refresh,
               onClick: () =>
-                workbenchTab === "ESCALATIONS" ? void refetchEscalations() : void refetchActive(),
+                workbenchTab === "ESCALATIONS"
+                  ? void refetchEscalations()
+                  : void refreshAgentWorkManually(),
               loading: workbenchTab === "ESCALATIONS" ? escalationsLoading : proposalsLoading,
             }}
           />
           {workbenchTab !== "ESCALATIONS" ? (
             <AgentWorkSyncSignal
-              checking={proposalsLoading && visibleAgentWorkBundles.length > 0}
+              checking={manualProposalRefresh && visibleAgentWorkBundles.length > 0}
             />
           ) : null}
           {workbenchTab === "ESCALATIONS" ? (
@@ -3473,7 +3500,8 @@ function AffiliateLoadingState() {
 /**
  * The AI re-checking the work queue over rows already on screen (README 7): a compact signal trace
  * while it checks, then "up to date" in success for the settle time before it calms and leaves.
- * The first load is the list skeleton instead, so the trace never stacks on top of it.
+ * Shown only for a refresh the user started with the refresh button; push, focus and filter loads
+ * stay silent. The first load is the list skeleton instead, so the trace never stacks on top of it.
  */
 function AgentWorkSyncSignal({ checking }: { checking: boolean }) {
   const { t } = useTranslation();
@@ -3789,18 +3817,17 @@ export const AffiliateCreatorsPage = observer(function AffiliateCreatorsPage({
     fetchPolicy: "cache-and-network",
     skip: !user,
   });
-  useEffect(() => {
-    const unsubscribeProposal = getHost().events.subscribe("affiliate-action-proposal-changed", () => {
+  useAffiliateWorkbenchRefresh(
+    useCallback(() => {
       void refetch();
-    });
-    const unsubscribeWorkItem = getHost().events.subscribe("affiliate-work-item-changed", () => {
-      void refetch();
-    });
-    return () => {
-      unsubscribeProposal();
-      unsubscribeWorkItem();
-    };
-  }, [refetch]);
+    }, [refetch]),
+    null,
+    {
+      sources: ["proposal", "workItem"],
+      refreshOnFocus: false,
+      minIntervalMs: AFFILIATE_LIST_PUSH_REFRESH_MIN_INTERVAL_MS,
+    },
+  );
 
   const creatorPageResult = data?.affiliateCreators;
   const creatorItems = creatorPageResult?.items ?? [];
@@ -6715,18 +6742,17 @@ const AffiliatePlatformCollaborationsPanel = observer(function AffiliatePlatform
     skip: !user,
   });
 
-  useEffect(() => {
-    const unsubscribeProposal = getHost().events.subscribe("affiliate-action-proposal-changed", () => {
+  useAffiliateWorkbenchRefresh(
+    useCallback(() => {
       void refetch();
-    });
-    const unsubscribeWorkItem = getHost().events.subscribe("affiliate-work-item-changed", () => {
-      void refetch();
-    });
-    return () => {
-      unsubscribeProposal();
-      unsubscribeWorkItem();
-    };
-  }, [refetch]);
+    }, [refetch]),
+    null,
+    {
+      sources: ["proposal", "workItem"],
+      refreshOnFocus: false,
+      minIntervalMs: AFFILIATE_LIST_PUSH_REFRESH_MIN_INTERVAL_MS,
+    },
+  );
 
   const collaborations = collaborationsData?.affiliateCollaborations ?? [];
   const searchedItems = filterAffiliateCollaborations(
@@ -10728,18 +10754,6 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
     fetchPolicy: "cache-and-network",
     skip: !relationshipId,
   });
-  useEffect(() => {
-    const unsubscribeProposal = getHost().events.subscribe("affiliate-action-proposal-changed", () => {
-      void refetchRelationshipDetail();
-    });
-    const unsubscribeWorkItem = getHost().events.subscribe("affiliate-work-item-changed", () => {
-      void refetchRelationshipDetail();
-    });
-    return () => {
-      unsubscribeProposal();
-      unsubscribeWorkItem();
-    };
-  }, [refetchRelationshipDetail]);
   const relationshipDetail = relationshipDetailData?.affiliateCreatorRelationshipDetail ?? null;
   const canEditCreatorConfiguration = relationshipDetail?.viewerCanEditCreatorConfiguration === true;
   const canPerformDailyOperations = relationshipDetail?.viewerCanPerformDailyOperations === true;
@@ -11623,6 +11637,7 @@ const CreatorRelationshipDetailContent = observer(function CreatorRelationshipDe
       refetchGlobalManagementTimeline,
     ]),
     relationshipId,
+    { sources: ["workbench", "proposal", "workItem"] },
   );
   const managementTimelineItems = scopeShopId
     ? (globalManagementTimelineData?.affiliateRelationshipTimeline.items ?? [])
