@@ -11,6 +11,7 @@ import { useRuntimeStatus } from "../store/RuntimeStatusProvider.js";
 import { AuthModal } from "../components/modals/AuthModal.js";
 import { getUserInitial } from "../lib/user-manager.js";
 import { canSeeRoute } from "../lib/permission-scope.js";
+import { readAgentAccountKind } from "../lib/agent-account.js";
 import {
   TkCommandTrigger,
   TkHierarchicalNav,
@@ -27,6 +28,7 @@ import {
 import { TkWorkspaceTabs, type TkWorkspaceTabItem } from "../components/design-system/index.js";
 import {
   ACCOUNT_NAV_GROUP_KEY,
+  placeRoutesForAgentOnlyAccount,
   buildSidebarNavigationItems,
   selectSidebarRoutes,
   splitSidebarRoutes,
@@ -194,14 +196,23 @@ export const Layout = observer(function Layout({
 
   const shutter = useOfficeShutter();
 
-  const navRoutes = selectSidebarRoutes(
-    ROUTES,
-    (r) =>
-      Boolean(r.navLabelKey) &&
-      !r.navHidden &&
-      (!r.navAuthOnly || !!user) &&
-      isRouteAvailableOnHost(r) &&
-      canSeeRoute(r, user),
+  // An agent-only account sees the agent's page and the account pages (ADR-153); until the shops
+  // are known an agent keeps the full sidebar, so a seller-agent never sees the reduced one flash.
+  const agentAccount = readAgentAccountKind(entityStore);
+  const scopeHolder = user
+    ? { isOwner, permissionScopes: [...user.permissionScopes], agentAccount }
+    : null;
+  const navRoutes = placeRoutesForAgentOnlyAccount(
+    selectSidebarRoutes(
+      ROUTES,
+      (r) =>
+        Boolean(r.navLabelKey) &&
+        !r.navHidden &&
+        (!r.navAuthOnly || !!user) &&
+        isRouteAvailableOnHost(r) &&
+        canSeeRoute(r, scopeHolder),
+    ),
+    agentAccount === "agentOnly",
   );
 
   // Credit plans (ADR-136): the billing entry's name and the credits card follow the backend's switch.

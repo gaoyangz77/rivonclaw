@@ -14,6 +14,7 @@ import {
   Eye,
   EyeOff,
   Globe,
+  Handshake,
   Home,
   Image,
   Info,
@@ -27,6 +28,7 @@ import {
   Monitor,
   Moon,
   Package,
+  Pencil,
   Puzzle,
   Radio,
   RefreshCw,
@@ -157,6 +159,16 @@ export function UserIcon(props: IconProps) {
 
 export function UserPlusIcon(props: IconProps) {
   return renderIcon(UserPlus, props);
+}
+
+/** Invited customers: the agent's own entry in the sidebar. */
+export function HandshakeIcon(props: IconProps) {
+  return renderIcon(Handshake, props);
+}
+
+/** Edit (a small pencil beside a name). */
+export function PencilIcon(props: IconProps) {
+  return renderIcon(Pencil, props, 14);
 }
 
 // ---- Sidebar chrome ----

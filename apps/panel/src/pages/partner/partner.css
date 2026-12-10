@@ -1,0 +1,52 @@
+/*
+ * Layout of the agent portal (`/partner/customers`): where the parts of a cell sit. Every look
+ * (type, colour, surfaces) comes from the Design System components used here.
+ */
+
+/* A customer's name with the masked contact under it; an amount with its list price under it. */
+.partner-stacked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-1);
+}
+
+.partner-stacked > .tk-v1-badge {
+  align-self: flex-start;
+}
+
+/* In a column of compared numbers the lines and their badge end at the trailing edge. */
+.tk-v1-table-cell-numeric .partner-stacked {
+  align-items: flex-end;
+}
+
+.tk-v1-table-cell-numeric .partner-stacked > .tk-v1-badge {
+  align-self: flex-end;
+}
+
+/* A name with the small edit button beside it. */
+.partner-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+}
+
+/* Badges that belong together, one after another. */
+.partner-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-1);
+}
+
+/* The shops of a customer, one per line. */
+.partner-shops {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-1);
+}
+
+/* The commission totals of one currency on one line: its three amounts wrap together. */
+.partner-totals {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--tk-v1-space-2) var(--tk-v1-space-4);
+}

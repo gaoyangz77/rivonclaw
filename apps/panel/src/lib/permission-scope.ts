@@ -30,6 +30,40 @@ export interface ScopedRoute {
   scopes?: readonly string[];
   /** Only the account owner sees it, whatever scopes a member's role grants (e.g. sub-account management). */
   ownerOnly?: boolean;
+  /** Only an account whose agent profile is active sees it (ADR-153), owner or not. */
+  agentOnly?: boolean;
+  /**
+   * An agent-only account (see `AgentAccountKind`) sees exactly the routes that set this, and no
+   * other. Routes that leave it unset are the seller's tools.
+   */
+  forAgentOnlyAccount?: boolean;
+}
+
+/**
+ * What an account is, for the agent portal (ADR-153):
+ * - `none`: not an agent.
+ * - `agent`: an active agent that also runs shops (or whose shops are not known yet). It keeps the
+ *   whole Panel; the agent's page is one more entry in the account group.
+ * - `agentOnly`: an active agent with no shops. The Panel offers it the agent's page and the
+ *   account pages only, and opens on the agent's page.
+ */
+export type AgentAccountKind = "none" | "agent" | "agentOnly";
+
+export interface AgentAccountFacts {
+  /** The agent profile on the account is active. */
+  agentActive: boolean;
+  /**
+   * The account's shops are known: the sign-in bootstrap finished and, for an account that sells,
+   * the shop list has been read. Until then an agent is `agent`, never `agentOnly`, so a seller
+   * who is also an agent never sees the reduced Panel flash by.
+   */
+  shopsKnown: boolean;
+  shopCount: number;
+}
+
+export function agentAccountKind(facts: AgentAccountFacts): AgentAccountKind {
+  if (!facts.agentActive) return "none";
+  return facts.shopsKnown && facts.shopCount === 0 ? "agentOnly" : "agent";
 }
 
 export interface ScopeHolder {
@@ -37,12 +71,17 @@ export interface ScopeHolder {
   isOwner: boolean;
   /** Effective scopes: role grant intersected with account entitlements. */
   permissionScopes: readonly string[];
+  /** Absent = `none`. */
+  agentAccount?: AgentAccountKind;
 }
 
 /** Whether the given user may see this route in the sidebar. */
 export function canSeeRoute(route: ScopedRoute, user: ScopeHolder | null): boolean {
   // Signed out: unchanged behavior. `authRequired` already prompts for login.
   if (!user) return true;
+  const agentAccount = user.agentAccount ?? "none";
+  if (route.agentOnly && agentAccount === "none") return false;
+  if (agentAccount === "agentOnly") return route.forAgentOnlyAccount === true;
   if (user.isOwner) return true;
   if (route.ownerOnly) return false;
   if (!route.scopes) return true;

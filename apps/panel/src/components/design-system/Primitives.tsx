@@ -21,6 +21,7 @@ import { Select, type SelectOption } from "../inputs/Select.js";
 import { FieldSupport, describedBy, fieldSupportIds } from "./FieldSupport.js";
 import { TK_SPRING_LIVELY } from "./motion.js";
 import { TkNumberTicker } from "./MotionPrimitives.js";
+import { TkInfoTip } from "./Overlays.js";
 import { TkProgress, type TkProgressTone } from "./Progress.js";
 import "./tk-v1.css";
 
@@ -1275,6 +1276,7 @@ export type TkMetricDeltaTone = "success" | "warning" | "danger" | "neutral";
 
 export function TkMetric({
   label,
+  labelInfo,
   value,
   delta,
   deltaTone = "success",
@@ -1282,6 +1284,8 @@ export function TkMetric({
   note,
 }: {
   label: string;
+  /** What the number counts, in one sentence: a `TkInfoTip` after the label (README 6.23). */
+  labelInfo?: string;
   /** The figure: usually text, or a `TkNumberTicker` when the number updates live. */
   value: ReactNode;
   /** A change ("+12% vs last week"); in the success tone unless `deltaTone` says otherwise. */
@@ -1295,7 +1299,14 @@ export function TkMetric({
 }) {
   return (
     <div className="tk-v1-metric">
-      <span>{label}</span>
+      {labelInfo ? (
+        <span className="tk-v1-metric-label">
+          {label}
+          <TkInfoTip label={labelInfo} />
+        </span>
+      ) : (
+        <span>{label}</span>
+      )}
       <strong>{value}</strong>
       {delta && <small className={`tk-v1-metric-delta-${deltaTone}`}>{delta}</small>}
       {progress && (

@@ -4,7 +4,7 @@ import { fetchWorkspace, saveWorkspace } from "../api/workspace.js";
 import { hostCapabilitySignature } from "../host/index.js";
 import { getClient } from "../api/apollo-client.js";
 import { ROUTE_MAP, isRouteAvailableOnHost, resolveLandingPath } from "../routes.js";
-import { canSeeRoute } from "../lib/permission-scope.js";
+import { canSeeRoute, type AgentAccountKind } from "../lib/permission-scope.js";
 import {
   activateWorkspaceTab,
   activeWorkspaceTab,
@@ -31,6 +31,7 @@ export function useWorkspaceTabs({
   userId,
   isOwner,
   scopeSignature,
+  agentAccount = "none",
   bootstrapReady,
   tabsEnabled,
   canLeavePage = () => true,
@@ -38,6 +39,8 @@ export function useWorkspaceTabs({
   userId: string | null;
   isOwner: boolean;
   scopeSignature: string;
+  /** Whether the account is an agent, or an agent only (ADR-153): the latter opens on the agent's page. */
+  agentAccount?: AgentAccountKind;
   bootstrapReady: boolean;
   tabsEnabled: boolean;
   /** Asked when the browser's Back or Forward would show another page; false keeps the current one. */
@@ -58,7 +61,7 @@ export function useWorkspaceTabs({
   const initialLoad = useRef(true);
   const accountKey = userId === null ? "guest" : `user:${userId}`;
   const scopes = scopeSignature ? scopeSignature.split(",") : [];
-  const fallbackPath = userId ? resolveLandingPath(scopes, { isOwner }) : "/";
+  const fallbackPath = userId ? resolveLandingPath(scopes, { isOwner, agentAccount }) : "/";
 
   // Read while rendering (App is an observer): a capability the host gains or loses re-renders here.
   const capabilitySignature = hostCapabilitySignature();
@@ -70,10 +73,10 @@ export function useWorkspaceTabs({
       if (route.authRequired && !userId) return false;
       return canSeeRoute(
         route,
-        userId ? { isOwner, permissionScopes: scopes } : null,
+        userId ? { isOwner, permissionScopes: scopes, agentAccount } : null,
       );
     },
-    [userId, isOwner, scopeSignature, capabilitySignature], // eslint-disable-line react-hooks/exhaustive-deps
+    [userId, isOwner, scopeSignature, agentAccount, capabilitySignature], // eslint-disable-line react-hooks/exhaustive-deps
   );
   const allowedRef = useRef(allowed);
   const fallbackPathRef = useRef(fallbackPath);

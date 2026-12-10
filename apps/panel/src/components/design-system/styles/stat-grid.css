@@ -21,6 +21,10 @@
   --_tk-stat-row-gap: calc(var(--tk-v1-space-3) - var(--tk-v1-space-1));
 }
 
+.tk-v1-stat-grid-xs {
+  --_tk-stat-min: var(--tk-v1-stat-min-xs);
+}
+
 .tk-v1-stat-grid-sm {
   --_tk-stat-min: var(--tk-v1-stat-min-sm);
 }

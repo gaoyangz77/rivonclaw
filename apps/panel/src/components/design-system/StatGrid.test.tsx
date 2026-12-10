@@ -32,4 +32,26 @@ describe("TkMetric", () => {
     expect(screen.getByText("Credited to creators").className).toBe("tk-v1-metric-note");
     expect(document.querySelectorAll(".tk-v1-metric-note")).toHaveLength(1);
   });
+
+  it("puts an info tip after the label only when labelInfo is given", () => {
+    render(
+      <>
+        <TkMetric label="Paid" labelInfo="Customers on a paid plan today." value="7" />
+        <TkMetric label="Orders" value="912" />
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Customers on a paid plan today." })).toBeTruthy();
+    expect(document.querySelectorAll(".tk-v1-metric-label")).toHaveLength(1);
+  });
+});
+
+describe("TkStatGrid minItemWidth", () => {
+  it("names the xs width on the grid", () => {
+    const { container } = render(
+      <TkStatGrid minItemWidth="xs">
+        <TkMetric label="A" value="1" />
+      </TkStatGrid>,
+    );
+    expect(container.querySelector(".tk-v1-stat-grid-xs")).toBeTruthy();
+  });
 });

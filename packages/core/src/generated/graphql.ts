@@ -6654,6 +6654,201 @@ export interface AgentChatSessionPage {
   sessions: Array<AgentChatSessionInfo>;
 }
 
+/** One line of the agent's commission ledger. */
+export interface AgentCommissionEntry {
+  /** Signed commission: positive for EARNED, negative for REVERSED. */
+  amountMinor: Scalars["Int"]["output"];
+  /** EARNED: the amount the customer paid. REVERSED: the amount refunded. */
+  baseAmountMinor: Scalars["Int"]["output"];
+  createdAt: Scalars["DateTimeISO"]["output"];
+  currency: Currency;
+  /** The customer's account name. */
+  customerAccountName?: Maybe<Scalars["String"]["output"]>;
+  /** The agent's own name for the customer, if set. */
+  customerAlias?: Maybe<Scalars["String"]["output"]>;
+  customerUserId: Scalars["ID"]["output"];
+  id: Scalars["ID"]["output"];
+  interval: BillingInterval;
+  kind: AgentCommissionKind;
+  listAmountMinor?: Maybe<Scalars["Int"]["output"]>;
+  paidAt: Scalars["DateTimeISO"]["output"];
+  paymentId: Scalars["ID"]["output"];
+  planId: BillingPlanId;
+  /** Basis points: 2000 = 20%. */
+  rateBps: Scalars["Int"]["output"];
+  /** The tier (months since referral) that produced the rate. */
+  tierFromMonth: Scalars["Int"]["output"];
+}
+
+/** EARNED: commission booked for a payment. REVERSED: the negative offset of a refund. */
+export const AgentCommissionKind = {
+  Earned: "EARNED",
+  Reversed: "REVERSED",
+} as const;
+
+export type AgentCommissionKind = (typeof AgentCommissionKind)[keyof typeof AgentCommissionKind];
+export interface AgentCommissionPage {
+  items: Array<AgentCommissionEntry>;
+  total: Scalars["Int"]["output"];
+  /** Per currency, over every entry the customer filter selects (the kind filter is ignored). */
+  totals: Array<AgentCurrencySummary>;
+}
+
+export interface AgentCommissionScheduleVersionView {
+  effectiveFrom: Scalars["DateTimeISO"]["output"];
+  setAt: Scalars["DateTimeISO"]["output"];
+  setByUserId: Scalars["ID"]["output"];
+  tiers: Array<AgentCommissionTierView>;
+}
+
+export interface AgentCommissionSummary {
+  byCurrency: Array<AgentCurrencySummary>;
+  counts: AgentCustomerCounts;
+}
+
+export interface AgentCommissionTierView {
+  fromMonth: Scalars["Int"]["output"];
+  rateBps: Scalars["Int"]["output"];
+}
+
+export interface AgentCommissionsFilterInput {
+  customerUserId?: InputMaybe<Scalars["ID"]["input"]>;
+  kind?: InputMaybe<AgentCommissionKind>;
+}
+
+export interface AgentCurrencySummary {
+  currency: Currency;
+  /** Sum of EARNED entries. */
+  earnedMinor: Scalars["Int"]["output"];
+  /** earnedMinor minus reversedMinor: commission booked so far. */
+  netMinor: Scalars["Int"]["output"];
+  /** Sum of REVERSED entries, as a positive amount. */
+  reversedMinor: Scalars["Int"]["output"];
+}
+
+/** The rate the agent would earn on a payment the customer makes now. */
+export interface AgentCurrentRate {
+  /** Basis points: 2000 = 20%. */
+  rateBps: Scalars["Int"]["output"];
+  scheduleEffectiveFrom: Scalars["DateTimeISO"]["output"];
+  tierFromMonth: Scalars["Int"]["output"];
+}
+
+/** Customers per current step (each customer counted once) and subscriptions ending soon. */
+export interface AgentCustomerCounts {
+  aiOn: Scalars["Int"]["output"];
+  /** Paid plans that still cover the account and end in the next 30 days. */
+  endingWithin30Days: Scalars["Int"]["output"];
+  paid: Scalars["Int"]["output"];
+  shopConnected: Scalars["Int"]["output"];
+  signedUp: Scalars["Int"]["output"];
+}
+
+export interface AgentCustomerDetail {
+  currentRate: AgentCurrentRate;
+  customer: AgentCustomerRow;
+  /** Copilot plan payments since the customer was referred, newest first. */
+  payments: Array<AgentCustomerPayment>;
+}
+
+/** WITHIN_30_DAYS: the paid plan still covers the account and ends in the next 30 days. ENDED: a plan was bought and no longer covers the account. */
+export const AgentCustomerEnds = {
+  Ended: "ENDED",
+  Within_30Days: "WITHIN_30_DAYS",
+} as const;
+
+export type AgentCustomerEnds = (typeof AgentCustomerEnds)[keyof typeof AgentCustomerEnds];
+export interface AgentCustomerPage {
+  items: Array<AgentCustomerRow>;
+  total: Scalars["Int"]["output"];
+}
+
+/** A Copilot plan payment of an invited customer, with the commission booked for it. */
+export interface AgentCustomerPayment {
+  billingInterval?: Maybe<BillingInterval>;
+  /** Ledger entries of this payment, oldest first. */
+  commissions: Array<AgentCommissionEntry>;
+  currency: Currency;
+  /** List price before coupon or annual discount. */
+  listAmountMinor?: Maybe<Scalars["Int"]["output"]>;
+  /** Amount actually paid. */
+  paidAmountMinor: Scalars["Int"]["output"];
+  paidAt: Scalars["DateTimeISO"]["output"];
+  paymentId: Scalars["ID"]["output"];
+  planId?: Maybe<BillingPlanId>;
+  refunds: Array<AgentCustomerRefund>;
+  status: PaymentStatus;
+}
+
+/** A customer's current step: SIGNED_UP, SHOP_CONNECTED (an authorized shop), AI_ON (AI customer service or AI affiliate on in a shop), PAID (a paid Copilot plan covers the account now). */
+export const AgentCustomerProgress = {
+  AiOn: "AI_ON",
+  Paid: "PAID",
+  ShopConnected: "SHOP_CONNECTED",
+  SignedUp: "SIGNED_UP",
+} as const;
+
+export type AgentCustomerProgress =
+  (typeof AgentCustomerProgress)[keyof typeof AgentCustomerProgress];
+export interface AgentCustomerRefund {
+  amountMinor: Scalars["Int"]["output"];
+  requestedAt: Scalars["DateTimeISO"]["output"];
+  status: PaymentRefundStatus;
+  succeededAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+}
+
+/** One invited customer, as the inviting agent sees them. */
+export interface AgentCustomerRow {
+  /** The name on the customer's account. */
+  accountName?: Maybe<Scalars["String"]["output"]>;
+  /** AI affiliate is on in at least one authorized shop. */
+  aiAffiliateOn: Scalars["Boolean"]["output"];
+  /** AI customer service is on in at least one authorized shop. */
+  aiCustomerServiceOn: Scalars["Boolean"]["output"];
+  /** The agent's own label for this customer (备注名). */
+  alias?: Maybe<Scalars["String"]["output"]>;
+  billingInterval?: Maybe<BillingInterval>;
+  /** Commission booked for this customer so far (earned minus reversed), per currency. */
+  commissionNet: Array<AgentMoney>;
+  /** When the subscription stops covering the account. */
+  currentPeriodEnd?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  customerUserId: Scalars["ID"]["output"];
+  /** List price of that payment. */
+  lastListAmountMinor?: Maybe<Scalars["Int"]["output"]>;
+  /** Amount actually paid (after coupon and annual discount) by the customer's latest Copilot plan payment. */
+  lastPaidAmountMinor?: Maybe<Scalars["Int"]["output"]>;
+  lastPaymentCurrency?: Maybe<Currency>;
+  /** Email as ab***@domain, or phone as 138****5678. Never the raw value. */
+  maskedContact?: Maybe<Scalars["String"]["output"]>;
+  /** The subscription covers the account now. */
+  planActive: Scalars["Boolean"]["output"];
+  /** The plan of the customer's last paid subscription. The account is on Free when `planActive` is false. */
+  planId?: Maybe<BillingPlanId>;
+  progress: AgentCustomerProgress;
+  referredAt: Scalars["DateTimeISO"]["output"];
+  /** Names of the customer's authorized shops. */
+  shopNames: Array<Scalars["String"]["output"]>;
+}
+
+export interface AgentCustomersFilterInput {
+  ends?: InputMaybe<AgentCustomerEnds>;
+  progress?: InputMaybe<AgentCustomerProgress>;
+  /** Case-insensitive match on alias, account name, email or shop name. */
+  search?: InputMaybe<Scalars["String"]["input"]>;
+}
+
+export interface AgentMoney {
+  /** Minor units: fen for CNY, cents for USD. */
+  amountMinor: Scalars["Int"]["output"];
+  currency: Currency;
+}
+
+export interface AgentPageInput {
+  /** At most 100. */
+  limit?: Scalars["Int"]["input"];
+  offset?: Scalars["Int"]["input"];
+}
+
 /** One Product Knowledge record as returned to an Agent. In list results the three Markdown fields are null and bindings/media are empty; the per-section character counts are always populated. */
 export interface AgentProductKnowledgeItem {
   /** Number of products bound to this record. */
@@ -6818,6 +7013,14 @@ export const AppLocale = {
 } as const;
 
 export type AppLocale = (typeof AppLocale)[keyof typeof AppLocale];
+export interface AppendAgentCommissionScheduleInput {
+  agentUserId: Scalars["ID"]["input"];
+  /** Payments paid at or after this time use these terms. Not before the latest existing version's. */
+  effectiveFrom: Scalars["DateTimeISO"]["input"];
+  /** Ascending by fromMonth; the last tier is open-ended. */
+  tiers: Array<CommissionTierGraphqlInput>;
+}
+
 export interface AssignAffiliateBusinessDeveloperInput {
   businessDeveloperId?: InputMaybe<Scalars["ID"]["input"]>;
   creatorRelationshipId: Scalars["ID"]["input"];
@@ -7383,6 +7586,13 @@ export interface ClientLogUploadRequestPayload {
   reason?: Maybe<Scalars["String"]["output"]>;
   requestId: Scalars["String"]["output"];
   requestedAt: Scalars["DateTimeISO"]["output"];
+}
+
+export interface CommissionTierGraphqlInput {
+  /** Whole UTC calendar months since the customer was referred; the first tier is 0. */
+  fromMonth: Scalars["Int"]["input"];
+  /** Basis points, 0 to 10000. */
+  rateBps: Scalars["Int"]["input"];
 }
 
 /** Input for completing Microsoft Outlook OAuth onboarding */
@@ -14127,6 +14337,8 @@ export interface Mutation {
   affiliateResolve: AffiliateEscalationToolResult;
   /** Switch to INHERIT every OWN shop whose value already equals the group's account setting (stored first, as its product default, when the account never set the group); no value changes. Safe to repeat, so an interrupted adoption is finished by running it again. */
   alignShopSettingSources: ShopSettingDefaults;
+  /** Admin-only: append a version of an agent's commission terms. Versions are never edited. */
+  appendAgentCommissionSchedule: Array<AgentCommissionScheduleVersionView>;
   approveBrowserToDesktopLogin: BrowserToDesktopLoginApproval;
   /** Let a PENDING (or rejected) person talk to the bot. The message that asked is not answered; they write again. On an OPEN account this is how a rejected person is let back in. */
   approveChannelPeer: AgentChannelPeer;
@@ -14517,6 +14729,8 @@ export interface Mutation {
   /** Set the seller-wide age limit for new AI handling of unreplied messages. Does not acknowledge messages or remove existing proposals. */
   setAffiliateUnrepliedMessageLookback: AffiliateOperationalSettings;
   setAgentChatSessionPinned: AgentChatSessionInfo;
+  /** Agent-only: set the agent's own label (备注名) for an invited customer. Blank clears it; at most 60 characters. */
+  setAgentCustomerAlias: AgentCustomerRow;
   /** Admin-only: enable or disable an agent invite code for a user by email. */
   setAgentInvite: MeResponse;
   /** Set the language of the notices (for example CS escalation notices) sent through one of your channel accounts. Null: English. */
@@ -14684,6 +14898,10 @@ export interface MutationAffiliateResolveArgs {
 
 export interface MutationAlignShopSettingSourcesArgs {
   group: ShopSettingGroup;
+}
+
+export interface MutationAppendAgentCommissionScheduleArgs {
+  input: AppendAgentCommissionScheduleInput;
 }
 
 export interface MutationApproveBrowserToDesktopLoginArgs {
@@ -15717,6 +15935,11 @@ export interface MutationSetAgentChatSessionPinnedArgs {
   sessionId: Scalars["ID"]["input"];
 }
 
+export interface MutationSetAgentCustomerAliasArgs {
+  alias: Scalars["String"]["input"];
+  customerUserId: Scalars["ID"]["input"];
+}
+
 export interface MutationSetAgentInviteArgs {
   active: Scalars["Boolean"]["input"];
   email: Scalars["String"]["input"];
@@ -16070,6 +16293,14 @@ export const PaymentProviderName = {
 } as const;
 
 export type PaymentProviderName = (typeof PaymentProviderName)[keyof typeof PaymentProviderName];
+/** State of one refund requested against a payment. */
+export const PaymentRefundStatus = {
+  Failed: "FAILED",
+  Pending: "PENDING",
+  Succeeded: "SUCCEEDED",
+} as const;
+
+export type PaymentRefundStatus = (typeof PaymentRefundStatus)[keyof typeof PaymentRefundStatus];
 /** Unified payment lifecycle state. */
 export const PaymentStatus = {
   Canceled: "CANCELED",
@@ -16903,6 +17134,16 @@ export interface Query {
   agentChatRunEvents: Array<AgentChatEvent>;
   /** The signed-in person's chats: pinned first, then the latest message first. */
   agentChatSessions: AgentChatSessionPage;
+  /** Agent-only: commission earned, reversed and net per currency, and how many customers are at each step. */
+  agentCommissionSummary: AgentCommissionSummary;
+  /** Agent-only: the agent's commission ledger, newest first. */
+  agentCommissions: AgentCommissionPage;
+  /** Agent-only: one invited customer with their Copilot plan payments and the commission booked for each. Another agent's customer is not found. */
+  agentCustomer: AgentCustomerDetail;
+  /** Agent-only: the customers this agent invited. */
+  agentCustomers: AgentCustomerPage;
+  /** Public: whether an invite code belongs to an active agent. Reveals nothing about the agent. */
+  agentInviteCodeValid: Scalars["Boolean"]["output"];
   /** Admin-only: coupons, optionally only those bound to one account. */
   billingCoupons: Array<BillingCoupon>;
   /** Read account- and shop-scoped billing entitlement decisions for the current user. */
@@ -17574,6 +17815,24 @@ export interface QueryAgentChatSessionsArgs {
   archived?: InputMaybe<Scalars["Boolean"]["input"]>;
   cursor?: InputMaybe<Scalars["String"]["input"]>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
+}
+
+export interface QueryAgentCommissionsArgs {
+  filter?: InputMaybe<AgentCommissionsFilterInput>;
+  page?: InputMaybe<AgentPageInput>;
+}
+
+export interface QueryAgentCustomerArgs {
+  customerUserId: Scalars["ID"]["input"];
+}
+
+export interface QueryAgentCustomersArgs {
+  filter?: InputMaybe<AgentCustomersFilterInput>;
+  page?: InputMaybe<AgentPageInput>;
+}
+
+export interface QueryAgentInviteCodeValidArgs {
+  code: Scalars["String"]["input"];
 }
 
 export interface QueryBillingCouponsArgs {
@@ -18662,7 +18921,7 @@ export interface RefreshAffiliateMessageTargetCollaborationInput {
 
 /** Refund a provider-backed payment. */
 export interface RefundPaymentGraphqlInput {
-  /** Refund amount in minor units. Defaults to the full payment amount. */
+  /** Refund amount in minor units. Defaults to the amount still refundable (the whole payment when nothing was refunded). */
   amountMinor?: InputMaybe<Scalars["Int"]["input"]>;
   paymentId: Scalars["ID"]["input"];
   /** Optional caller-supplied refund order ID. Must be unique per provider refund. */

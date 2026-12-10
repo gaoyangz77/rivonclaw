@@ -11,6 +11,7 @@ import {
   BillingIcon,
   AccountIcon,
   UserPlusIcon,
+  HandshakeIcon,
   ShopIcon,
   EcommerceIcon,
   AdsIcon,
@@ -20,7 +21,11 @@ import type { HostCapability } from "./host/host-adapter.js";
 import { hostSupports } from "./host/index.js";
 import { SECTION_VIEW_PARAM } from "./lib/data-page.js";
 import { BILLING_NAV_LABEL } from "./lib/nav-label.js";
-import { AFFILIATE_SUPERVISOR_SCOPES, AFFILIATE_WORKSPACE_SCOPES } from "./lib/permission-scope.js";
+import {
+  AFFILIATE_SUPERVISOR_SCOPES,
+  AFFILIATE_WORKSPACE_SCOPES,
+  type AgentAccountKind,
+} from "./lib/permission-scope.js";
 import type { SidebarRouteCount } from "./lib/sidebar-counts.js";
 import type { AffiliateWorkbenchTab } from "./pages/ecommerce/affiliate-workbench-tabs.js";
 
@@ -139,6 +144,9 @@ const CustomerServiceRulesPage = lazyRoute(() =>
 const DesignSystemPage = lazyRoute(() =>
   import("./pages/design-system/DesignSystemPage.js").then((m) => m.DesignSystemPage),
 );
+const PartnerCustomersPage = lazyRoute(() =>
+  import("./pages/partner/PartnerCustomersPage.js").then((m) => m.PartnerCustomersPage),
+);
 const OnboardingPage = lazyRoute(() =>
   import("./pages/onboarding/OnboardingPage.js").then((m) => m.OnboardingPage),
 );
@@ -241,6 +249,21 @@ export interface RouteEntry {
    * the page itself still shows an owner-only notice to anyone who opens its address.
    */
   ownerOnly?: boolean;
+  /**
+   * Only an account whose agent profile is active sees this route (ADR-153). It masks nav items
+   * like `scopes` does; the page itself reads only what the backend lets an agent read.
+   */
+  agentOnly?: boolean;
+  /**
+   * An agent-only account (an active agent with no shops, `AgentAccountKind`) sees exactly the
+   * routes that set this, and none of the seller's pages.
+   */
+  forAgentOnlyAccount?: boolean;
+  /**
+   * For an agent-only account the sidebar lists this route in the main list as a first-level
+   * entry instead of in its usual group (`placeRoutesForAgentOnlyAccount`).
+   */
+  agentOnlyAccountNav?: "main";
 }
 
 /**
@@ -741,6 +764,24 @@ export const ROUTES: RouteEntry[] = [
     scopes: [GQL.PermissionScope.ShopManagement],
     navPlacement: "bottom",
   },
+  // The agent's customers (ADR-153): the first entry of the account group for an agent who also
+  // runs shops, a first-level entry for an account that is an agent only.
+  {
+    path: "/partner/customers",
+    requires: [],
+    pageKey: "partner-customers",
+    component: PartnerCustomersPage,
+    viewParams: ["tab"],
+    icon: <HandshakeIcon />,
+    navLabelKey: "nav.partnerCustomers",
+    authRequired: true,
+    navAuthOnly: true,
+    agentOnly: true,
+    forAgentOnlyAccount: true,
+    agentOnlyAccountNav: "main",
+    navGroupKey: "nav.group.account",
+    navPlacement: "bottom",
+  },
   {
     path: "/account/billing",
     requires: [],
@@ -800,6 +841,7 @@ export const ROUTES: RouteEntry[] = [
     component: SettingsPage,
     icon: <SettingsIcon />,
     navLabelKey: "nav.settings",
+    forAgentOnlyAccount: true,
     navGroupKey: "nav.group.account",
     navPlacement: "bottom",
   },
@@ -811,6 +853,7 @@ export const ROUTES: RouteEntry[] = [
     icon: <AccountIcon />,
     navLabelKey: "nav.account",
     authRequired: true,
+    forAgentOnlyAccount: true,
     navGroupKey: "nav.group.account",
     navPlacement: "bottom",
   },
@@ -890,6 +933,9 @@ export const SCOPE_LANDING_PATH: Partial<Record<GQL.PermissionScope, string>> = 
   [GQL.PermissionScope.Billing]: "/account/billing",
 };
 
+/** Where an account that is an agent only opens (ADR-153). */
+export const AGENT_ONLY_LANDING_PATH = "/partner/customers";
+
 /**
  * Base page shown when a member's role grants no scope we have a landing page
  * for. Automation carries no scope, so the sidebar is never empty here.
@@ -906,8 +952,12 @@ export const HOST_FALLBACK_LANDING_PATH = "/account/profile";
  */
 export function resolveLandingPath(
   scopes: readonly string[],
-  options?: { isOwner?: boolean },
+  options?: { isOwner?: boolean; agentAccount?: AgentAccountKind },
 ): string {
+  // An agent-only account has no seller pages to land on (ADR-153).
+  if (options?.agentAccount === "agentOnly" && isRoutableOnHost(AGENT_ONLY_LANDING_PATH)) {
+    return AGENT_ONLY_LANDING_PATH;
+  }
   const isOwner = Boolean(options?.isOwner);
   const held = new Set(scopes);
   for (const [scope, path] of Object.entries(SCOPE_LANDING_PATH)) {

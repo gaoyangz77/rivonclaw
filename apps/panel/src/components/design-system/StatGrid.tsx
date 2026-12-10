@@ -8,8 +8,11 @@ function cx(...values: Array<string | false | null | undefined>) {
 export interface TkStatGridProps extends HTMLAttributes<HTMLDivElement> {
   /** `TkMetric` elements, one per number. */
   children: ReactNode;
-  /** Narrowest a card may get before the grid wraps: `sm` 180px, `md` 220px (default). */
-  minItemWidth?: "sm" | "md";
+  /**
+   * Narrowest a card may get before the grid wraps: `xs` 150px (six short numbers in one row of a
+   * 1280px window), `sm` 180px, `md` 220px (default).
+   */
+  minItemWidth?: "xs" | "sm" | "md";
 }
 
 /**

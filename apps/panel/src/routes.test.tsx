@@ -194,10 +194,11 @@ describe("runtime navigation registry (ADR-140)", () => {
     }
   });
 
-  it("pins Shops and the account group at the bottom, in the order shops, billing, members, usage, channels, settings, profile", () => {
+  it("pins Shops and the account group at the bottom, in the order shops, invited customers, billing, members, usage, channels, settings, profile", () => {
     const pinned = ROUTES.filter((route) => route.navLabelKey && route.navPlacement === "bottom");
     expect(pinned.map((route) => route.path)).toEqual([
       "/commerce/shops",
+      "/partner/customers",
       "/account/billing",
       "/account/members",
       "/account/usage",

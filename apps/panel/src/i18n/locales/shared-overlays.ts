@@ -66,6 +66,7 @@ import { PATTERN_PARTS_TRANSLATIONS } from "../pattern-parts-translations.js";
 import { COMMON_GAP_TRANSLATIONS } from "../common-gap-translations.js";
 import { USED_KEY_GAP_TRANSLATIONS } from "../used-key-gap-translations.js";
 import { ACCOUNT_MEMBERS_TRANSLATIONS } from "../account-members-translations.js";
+import { PARTNER_TRANSLATIONS } from "../partner-translations.js";
 import { SHOP_LEVEL_RULES_TRANSLATIONS } from "../shop-level-rules-translations.js";
 import { COMMAND_PALETTE_TRANSLATIONS } from "../command-palette-translations.js";
 
@@ -181,6 +182,7 @@ export function applyResourceOverlays(
     COMMON_GAP_TRANSLATIONS[code],
     USED_KEY_GAP_TRANSLATIONS[code],
     ACCOUNT_MEMBERS_TRANSLATIONS[code],
+    PARTNER_TRANSLATIONS[code],
     SHOP_LEVEL_RULES_TRANSLATIONS[code],
     COMMAND_PALETTE_TRANSLATIONS[code],
   );

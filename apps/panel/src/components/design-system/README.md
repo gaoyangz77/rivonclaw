@@ -867,10 +867,11 @@ label column (`labelWidth` `sm` 120px, `md` 160px; `--tk-v1-kv-label-*`).
 ### 6.23 Numbers (`TkStatGrid`)
 
 `TkStatGrid` lays `TkMetric` children out as cards of equal height on an auto-fit grid
-(`minItemWidth` `sm` 180px, `md` 220px; `--tk-v1-stat-min-*`). Each card takes four of the grid's
+(`minItemWidth` `xs` 150px, `sm` 180px, `md` 220px; `--tk-v1-stat-min-*`). Each card takes four of the grid's
 row tracks as a subgrid (label, number, `delta`, `note`), so a label that wraps lowers every number
 in its row together and the numbers stay on one baseline. `TkMetric` gained `note`, a muted line
-under the number. `delta` is the success-toned change unless `deltaTone` (`warning`, `danger`,
+under the number, and `labelInfo`, a `TkInfoTip` after the label saying in one sentence what is
+counted (never a hand-placed tip beside a metric). `delta` is the success-toned change unless `deltaTone` (`warning`, `danger`,
 `neutral`) says it is not. `progress` draws a `TkProgress size="sm"` under the number (how far the
 number is toward a limit); a grid with any bar gets a fifth row track between the change and the
 note, so the bars of a row share one line. Grids without a bar keep four tracks. Product code does not wrap metrics in

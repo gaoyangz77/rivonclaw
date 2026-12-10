@@ -30,6 +30,7 @@ import {
 } from "./api/announcement-queries.js";
 import { normalizeLanguageCode } from "./i18n/meta.js";
 import { canSeeRoute } from "./lib/permission-scope.js";
+import { readAgentAccountKind } from "./lib/agent-account.js";
 import { shellBootstrapReady, shouldStartSignInForProtectedAddress } from "./lib/shell-bootstrap.js";
 import { resolveNavLabelKey } from "./lib/nav-label.js";
 import { useWorkspaceTabs } from "./hooks/useWorkspaceTabs.js";
@@ -152,10 +153,13 @@ export const App = observer(function App() {
   const creditPlans = entityStore.copilotPlan.enabled === true;
   const currentUserIsOwner = entityStore.currentUser?.isOwner ?? true;
   const currentUserScopes = entityStore.currentUser?.permissionScopes.join(",") ?? "";
+  // An agent-only account opens on the agent's page and sees no seller page (ADR-153).
+  const agentAccount = readAgentAccountKind(entityStore);
   const workspaceController = useWorkspaceTabs({
     userId: currentUserId,
     isOwner: currentUserIsOwner,
     scopeSignature: currentUserScopes,
+    agentAccount,
     bootstrapReady: shellBootstrapReady({
       showWelcome,
       workspaceTabsEnabled,
@@ -328,6 +332,11 @@ export const App = observer(function App() {
       setFirstRunModalOpen(false);
       return;
     }
+    // An agent-only account (ADR-153) invites sellers; it has no shop to connect and no AI to set up.
+    if (agentAccount === "agentOnly") {
+      setFirstRunModalOpen(false);
+      return;
+    }
     if (!shopsLoaded) return;
     const needsFirstShop = shopCount === 0 && !onboardingState.demoModeActive;
     const needsFirstWorkflowAfterConnect =
@@ -345,6 +354,7 @@ export const App = observer(function App() {
     currentUserId,
     currentUserIsOwner,
     currentPath,
+    agentAccount,
     shopsLoaded,
     shopCount,
     anyShopCsEnabled,
@@ -738,7 +748,11 @@ export const App = observer(function App() {
     canSeeRoute(
       ROUTE_MAP.get("/")!,
       currentUserId
-        ? { isOwner: currentUserIsOwner, permissionScopes: currentUserScopes.split(",") }
+        ? {
+            isOwner: currentUserIsOwner,
+            permissionScopes: currentUserScopes.split(","),
+            agentAccount,
+          }
         : null,
     );
   const pageErrorTitle = t("common.pageErrorTitle", {

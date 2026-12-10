@@ -188,6 +188,12 @@
   line-height: var(--tk-v1-line-supporting);
 }
 
+.tk-v1-metric > .tk-v1-metric-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+}
+
 .tk-v1-metric > strong {
   color: var(--tk-v1-fg-default);
   font: 600 22px / 28px var(--tk-v1-font-sans);

@@ -151,13 +151,21 @@ export function formatCredits(credits: number, locale: string): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(credits);
 }
 
-/** An amount in minor units (fen, cents) in its currency; whole amounts show without decimals. */
-export function formatMoneyMinor(amountMinor: number, currency: string, locale: string): string {
+/**
+ * An amount in minor units (fen, cents) in its currency; whole amounts show without decimals,
+ * unless `alwaysDecimals` keeps the cents so a column of amounts lines up.
+ */
+export function formatMoneyMinor(
+  amountMinor: number,
+  currency: string,
+  locale: string,
+  options: { alwaysDecimals?: boolean } = {},
+): string {
   return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     currencyDisplay: "narrowSymbol",
-    minimumFractionDigits: amountMinor % 100 === 0 ? 0 : 2,
+    minimumFractionDigits: amountMinor % 100 === 0 && !options.alwaysDecimals ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(amountMinor / 100);
 }

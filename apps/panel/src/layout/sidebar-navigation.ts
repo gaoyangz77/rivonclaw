@@ -61,6 +61,23 @@ export function splitSidebarRoutes(routes: readonly RouteEntry[]): {
 }
 
 /**
+ * Moves the routes that stand alone for an agent-only account (`agentOnlyAccountNav`) out of their
+ * usual group and out of the pinned list: the main list gets them as first-level entries. Every
+ * other route, and every route of any other kind of account, is returned as it is.
+ */
+export function placeRoutesForAgentOnlyAccount(
+  routes: readonly RouteEntry[],
+  agentOnlyAccount: boolean,
+): RouteEntry[] {
+  if (!agentOnlyAccount) return [...routes];
+  return routes.map((route) =>
+    route.agentOnlyAccountNav === "main"
+      ? { ...route, navGroupKey: undefined, navPlacement: undefined }
+      : route,
+  );
+}
+
+/**
  * Chooses the routes the sidebar shows: every route `isVisible` accepts, plus
  * each `navGroupOnly` parent that has at least one visible child.
  *

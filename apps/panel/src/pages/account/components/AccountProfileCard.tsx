@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   billingEnumLabel,
@@ -10,6 +9,7 @@ import {
 } from "../../../components/billing/billing-labels.js";
 import { CheckIcon, CopyIcon } from "../../../components/icons.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
+import { useCopyFeedback } from "../../../hooks/useCopyFeedback.js";
 import { agentInviteLink } from "../../../lib/external-links.js";
 import { getUserAccountLabel } from "../../../lib/user-manager.js";
 import { formatLocalizedDate, formatShortDateTime } from "../../../lib/format-datetime.js";
@@ -36,7 +36,7 @@ export function AccountProfileCard({ onLogout }: AccountProfileCardProps) {
   const { t, i18n } = useTranslation();
   const entityStore = useEntityStore();
   const user = entityStore.currentUser;
-  const [copiedInvite, setCopiedInvite] = useState<"code" | "link" | null>(null);
+  const { copied: copiedInvite, copy: copyInvite } = useCopyFeedback<"code" | "link">();
   if (!user) return null;
   const billingOverview = entityStore.billingOverview;
   const planDefinitions = entityStore.billingPlanDefinitions;
@@ -54,28 +54,6 @@ export function AccountProfileCard({ onLogout }: AccountProfileCardProps) {
       ? entitlementStatusLabel(t, accountLlm.entitlement)
       : t("billing.notSubscribed");
   const inviteCode = user.agent?.active ? (user.agent.inviteCode ?? null) : null;
-
-  async function copyInvite(kind: "code" | "link", text: string) {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        const textarea = document.createElement("textarea");
-        textarea.value = text;
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.focus();
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-      }
-      setCopiedInvite(kind);
-      window.setTimeout(() => setCopiedInvite(null), 1400);
-    } catch {
-      setCopiedInvite(null);
-    }
-  }
 
   const accountLabel = getUserAccountLabel(user);
   const facts: TkKeyValueItem[] = [

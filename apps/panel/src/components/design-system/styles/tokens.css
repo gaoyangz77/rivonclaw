@@ -149,6 +149,7 @@
   --tk-v1-kv-label-sm: 120px;
   --tk-v1-kv-label-md: 160px;
   /* Narrowest stat card before the grid wraps (README 6.19). */
+  --tk-v1-stat-min-xs: 150px;
   --tk-v1-stat-min-sm: 180px;
   --tk-v1-stat-min-md: 220px;
   --tk-v1-z-shell: 10;
