@@ -4,6 +4,8 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { DEFAULT_PANEL_DEV_PORT, DEFAULTS } from "@rivonclaw/core";
+import { SUPPORTED_LANGUAGE_CODES } from "./src/i18n/meta.js";
+import { panelLocaleBundles } from "./vite-locale-bundles.js";
 
 // The browser build ships its own V3 web brand mark rather than Desktop's
 // installer artwork and office assets in `../desktop/build`.
@@ -105,7 +107,9 @@ export default defineConfig(({ mode, command }) => {
   const webDev = web && command === "serve";
   return {
   base: webDev ? WEB_DEV_BASE : "/",
-  plugins: web ? [react(), webPublicFiles()] : [react()],
+  plugins: web
+    ? [react(), panelLocaleBundles(SUPPORTED_LANGUAGE_CODES), webPublicFiles()]
+    : [react(), panelLocaleBundles(SUPPORTED_LANGUAGE_CODES)],
   publicDir: web ? false : "../desktop/build",
   server: web
     ? {

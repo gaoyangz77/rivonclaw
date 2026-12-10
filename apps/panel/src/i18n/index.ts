@@ -9,15 +9,17 @@ import type { TranslationResource } from "./merge-resource.js";
 
 type LocaleModuleLoader = () => Promise<{ buildTranslation: () => TranslationResource }>;
 
+// One chunk per language: `vite-locale-bundles.ts` compiles each locale's
+// merged resource at build time, so a user downloads only their own language.
 const LOCALE_LOADERS: Record<SupportedLanguageCode, LocaleModuleLoader> = {
-  en: () => import("./locales/en.js"),
-  zh: () => import("./locales/zh.js"),
-  de: () => import("./locales/de.js"),
-  es: () => import("./locales/es.js"),
-  fr: () => import("./locales/fr.js"),
-  id: () => import("./locales/id.js"),
-  it: () => import("./locales/it.js"),
-  th: () => import("./locales/th.js"),
+  en: () => import("virtual:panel-locale/en"),
+  zh: () => import("virtual:panel-locale/zh"),
+  de: () => import("virtual:panel-locale/de"),
+  es: () => import("virtual:panel-locale/es"),
+  fr: () => import("virtual:panel-locale/fr"),
+  id: () => import("virtual:panel-locale/id"),
+  it: () => import("virtual:panel-locale/it"),
+  th: () => import("virtual:panel-locale/th"),
 };
 
 const inFlightLoads = new Map<SupportedLanguageCode, Promise<void>>();

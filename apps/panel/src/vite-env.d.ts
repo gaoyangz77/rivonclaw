@@ -12,3 +12,8 @@ interface ImportMetaEnv {
   /** "1" turns on the scheduled tasks page in the web build (the backend must run with AGENT_SCHEDULED_TASKS_ENABLED). Off by default. */
   readonly VITE_AGENT_SCHEDULED_TASKS?: string;
 }
+
+/** One Panel language, compiled into its own chunk by `vite-locale-bundles.ts`. */
+declare module "virtual:panel-locale/*" {
+  export function buildTranslation(): object;
+}
