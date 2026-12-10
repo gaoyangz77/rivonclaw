@@ -39,6 +39,9 @@ describe("toTkMediaUrl", () => {
     expect(toTkMediaUrl("https://evilttcdn-us.com/a.jpeg")).toBeNull();
     expect(toTkMediaUrl("https://ttcdn-us.com.evil.test/a.jpeg")).toBeNull();
     expect(toTkMediaUrl("https://tk-media.tkcopilot.com/p16-oec-sg.ibyteimg.com/a.jpeg")).toBeNull();
+    expect(toTkMediaUrl("https://ibyteimg.com/a.jpeg")).toBeNull();
+    expect(toTkMediaUrl("https://v77.tiktokcdn.com/video.mp4")).toBeNull();
+    expect(toTkMediaUrl("https://api16-normal-useast5.tiktokcdn-us.com/a.jpeg")).toBeNull();
   });
 
   it("returns null for non-https and unparseable URLs", () => {

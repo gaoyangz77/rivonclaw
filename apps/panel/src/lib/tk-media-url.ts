@@ -14,9 +14,16 @@ export const TK_MEDIA_HOST_SUFFIXES: readonly string[] = [
   "tiktokcdn-eu.com",
 ];
 
+// Image hosts are `p<digits>-...` (`p16-oec-sg`, `p19-common-sign`). The backend refuses video (`v77`)
+// and API hosts on the same suffixes, so those keep loading from TikTok directly.
+const IMAGE_HOST_LABEL = /^p\d+-[a-z0-9-]+$/;
+
 function isAllowlistedTikTokHost(hostname: string): boolean {
+  const dot = hostname.indexOf(".");
+  if (dot <= 0 || !IMAGE_HOST_LABEL.test(hostname.slice(0, dot))) return false;
+  const suffix = hostname.slice(dot + 1);
   return TK_MEDIA_HOST_SUFFIXES.some(
-    (suffix) => hostname === suffix || hostname.endsWith(`.${suffix}`),
+    (allowed) => suffix === allowed || suffix.endsWith(`.${allowed}`),
   );
 }
 
