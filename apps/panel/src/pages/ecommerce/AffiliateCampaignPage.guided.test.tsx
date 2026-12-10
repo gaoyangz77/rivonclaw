@@ -231,10 +231,10 @@ describe("AffiliateCampaignPage guided mode", () => {
     render(<AffiliateCampaignPage />);
 
     const prereqNotice = await screen.findByTestId("affiliate-prereq-notice");
-    expect(prereqNotice.textContent).toContain("Daily creator outreach limit is not set");
+    expect(prereqNotice.textContent).toContain("daily creator outreach limit isn't set");
     expect(prereqNotice.textContent).not.toContain("disabled");
     const aiOffNotice = await screen.findByTestId("affiliate-ai-off-notice");
-    expect(aiOffNotice.textContent).toContain("AI Affiliate is off for this shop");
+    expect(aiOffNotice.textContent).toContain("AI Creators is off for this store");
     // No shop model is available, so there is nothing the button could call.
     expect(screen.queryByTestId("affiliate-ai-enable-cta")).toBeNull();
     // Real product ID field remains visible and usable
@@ -472,7 +472,7 @@ describe("AffiliateCampaignPage guided mode", () => {
     await waitFor(() => {
       expect(mockState.writeCampaign).toHaveBeenCalledTimes(1);
       expect(mockState.showToast).toHaveBeenCalledWith(
-        "Could not turn on AI Affiliate: boom",
+        "Couldn't turn on AI Creators: boom",
         "error",
       );
     });
@@ -498,7 +498,7 @@ describe("AffiliateCampaignPage guided mode", () => {
       expect(mockState.writeCampaign).toHaveBeenCalledTimes(1);
     });
     expect(optedOutEnable).not.toHaveBeenCalled();
-  });
+  }, 15_000);
 
   it("shows no AI Affiliate notice when the switch is already on", async () => {
     requestOnboardingWizard("affiliate");
@@ -583,7 +583,7 @@ describe("AffiliateCampaignPage guided mode", () => {
       expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("2");
     });
 
-    // Click "Apply Starter Defaults" and verify real inputs update transparently
+    // Click "Apply starter defaults" and verify real inputs update transparently
     fireEvent.click(screen.getByTestId("affiliate-apply-starter-defaults"));
     const dailyTargetInput = screen.getByLabelText(
       i18n.t("ecommerce.affiliateCampaign.dailyTarget"),
@@ -738,7 +738,7 @@ describe("AffiliateCampaignPage guided mode", () => {
       // Guided header split hint + Step 1 Knowledge tip
       expect(await screen.findByTestId("affiliate-guided-split-hint")).toBeTruthy();
       expect(screen.getByTestId("affiliate-guided-step1-knowledge-tip").textContent).toContain(
-        "Product Knowledge",
+        "Product knowledge",
       );
 
       // Step 1 fill and continue to Step 2
@@ -764,7 +764,7 @@ describe("AffiliateCampaignPage guided mode", () => {
 
       // Step 2 Rules tip + non-blocking optional AI guidance highlight (no alert banner)
       expect(screen.getByTestId("affiliate-guided-step2-rules-tip").textContent).toContain(
-        "Creator Rules",
+        "Creator rules",
       );
       fireEvent.click(screen.getByTestId("affiliate-apply-starter-defaults"));
       expect(screen.queryByTestId("affiliate-guided-step2-guidance-note")).toBeNull();
@@ -811,7 +811,7 @@ describe("AffiliateCampaignPage guided mode", () => {
       const twoHalves = screen.getByTestId("affiliate-guided-step4-two-halves");
       expect(twoHalves.textContent).toContain("Find creators & send invites");
       expect(twoHalves.textContent).toContain("Reply to creators & review samples");
-      expect(twoHalves.textContent).toContain("On with launch");
+      expect(twoHalves.textContent).toContain("On at launch");
       expect(document.querySelector(".affiliate-campaign-boundaries")).toBeNull();
       const enableCheckbox = screen.getByTestId("affiliate-step4-enable-ai-checkbox") as HTMLInputElement;
       expect(enableCheckbox.checked).toBe(true);

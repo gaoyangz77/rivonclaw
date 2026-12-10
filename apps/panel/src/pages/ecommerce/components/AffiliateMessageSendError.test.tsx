@@ -78,7 +78,7 @@ describe("Affiliate message send errors", () => {
     await i18n.changeLanguage("en");
     render(<AffiliateMessageSendError message={providerError} onDismiss={vi.fn()} />);
     expect(screen.getByRole("alert").textContent).toContain(
-      "unrelated to BD sub-account permissions",
+      "not a Creator Manager or team member permission issue",
     );
   });
 });

@@ -69,7 +69,7 @@ describe("logistics reminders", () => {
 
   it("describes both switches", () => {
     expect(describeLogisticsReminders({ pickupReminderEnabled: true, deliveryFailureReminderEnabled: false }, i18n.t)).toBe(
-      "Pickup reminder: On · Delivery-failure reminder: Off",
+      "Pickup reminder: On · Failed delivery alert: Off",
     );
   });
 });
@@ -113,7 +113,7 @@ describe("escalation route", () => {
       group: GQL.ShopSettingGroup.CsEscalationRoute,
       escalationRoute: route,
     });
-    expect(describeEscalationRoute(route, i18n.t)).toBe("Channel wechat:acc · Recipient u1");
+    expect(describeEscalationRoute(route, i18n.t)).toBe("Channel: wechat:acc · Recipient: u1");
     expect(describeEscalationRoute(csEscalationRouteGroup.emptyValue, i18n.t)).toBe(i18n.t("common.none"));
   });
 });
@@ -190,16 +190,16 @@ describe("bad-review follow-up", () => {
   });
 
   it("describes it off, by the AI, or by a person", () => {
-    expect(describeBadReviewFollowUp(EMPTY_BAD_REVIEW_FOLLOW_UP, i18n.t)).toBe("Bad-review follow-up is off");
+    expect(describeBadReviewFollowUp(EMPTY_BAD_REVIEW_FOLLOW_UP, i18n.t)).toBe("Low-rating review follow-up is off");
     const on = (mode: GQL.BadReviewFollowUpMode): BadReviewFollowUpValue => ({
       enabled: true,
       badReviewReachout: { enabled: true, mode, stars: 2, recentDays: 14, maxAttempts: 3 },
     });
     expect(describeBadReviewFollowUp(on(GQL.BadReviewFollowUpMode.Ai), i18n.t)).toBe(
-      "The AI follows up reviews of 2 stars or fewer from the last 14 days, up to 3 contacts",
+      "AI follows up on reviews of 2 stars or fewer from the last 14 days, up to 3 attempts",
     );
     expect(describeBadReviewFollowUp(on(GQL.BadReviewFollowUpMode.Manual), i18n.t)).toBe(
-      "A person follows up reviews of 2 stars or fewer from the last 14 days",
+      "Manual follow-up on reviews of 2 stars or fewer from the last 14 days",
     );
   });
 });
@@ -268,11 +268,11 @@ describe("AI Customer Service switch", () => {
       row(true, GQL.ShopSettingSourceMode.Own),
     ];
     const describe = csAiEnabledGroup.describeAccountState!;
-    expect(describe(account, rows, i18n.t.bind(i18n))).toBe("Account setting: on · Exceptions that are off: 1");
-    expect(describe(account, rows.slice(0, 1), i18n.t.bind(i18n))).toBe("Account setting: on");
+    expect(describe(account, rows, i18n.t.bind(i18n))).toBe("Account setting: On · Exceptions turned off: 1");
+    expect(describe(account, rows.slice(0, 1), i18n.t.bind(i18n))).toBe("Account setting: On");
     expect(
       describe({ ...stamp, value: { enabled: false, releaseChatAssignment: false } }, rows, i18n.t.bind(i18n)),
-    ).toBe("Account setting: off · Exceptions that are on: 1");
+    ).toBe("Account setting: Off · Exceptions turned on: 1");
     expect(csAiEnabledGroup.describeValue({ enabled: false, releaseChatAssignment: false }, i18n.t.bind(i18n))).toBe(
       "AI Customer Service: Off",
     );

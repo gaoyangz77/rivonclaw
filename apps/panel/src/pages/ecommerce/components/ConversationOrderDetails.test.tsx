@@ -131,7 +131,7 @@ describe("order after-sales section", () => {
       [conversationOrderDetailKey("cancellations", "shop-1", "order-1")]: { cancellations: [] },
     });
     render(afterSales(workspace));
-    expect(screen.getByText("After-sales (2)")).toBeTruthy();
+    expect(screen.getByText("Returns & refunds (2)")).toBeTruthy();
     expect(screen.getByText("1 open")).toBeTruthy();
     expect(screen.getByText("Return/refund pending")).toBeTruthy();
     expect(screen.getByText("Return/refund completed")).toBeTruthy();

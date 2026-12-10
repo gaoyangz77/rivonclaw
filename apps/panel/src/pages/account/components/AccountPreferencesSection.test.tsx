@@ -86,7 +86,7 @@ describe("AccountPreferencesSection", () => {
     const { mutate } = mount({});
     expect(localeTrigger().textContent).toContain("English");
     expect(screen.getByText("UTC")).toBeTruthy();
-    expect(screen.getByText("Not set yet. The AI currently uses English and UTC.")).toBeTruthy();
+    expect(screen.getByText("Not set yet. AI currently uses English and UTC.")).toBeTruthy();
 
     pickLocale("English");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -104,7 +104,7 @@ describe("AccountPreferencesSection", () => {
 
     await waitFor(() =>
       expect(screen.getByRole("alert").textContent).toContain(
-        "Could not save: Only the account owner can do this",
+        "Couldn't save: Only the account owner can do this",
       ),
     );
     expect(root.currentUser!.locale).toBe("FR");

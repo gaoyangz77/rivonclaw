@@ -53,7 +53,7 @@ const nested: Node = {
 describe("conditionText", () => {
   it("reads one condition with its currency and its 'no data counts' mark", () => {
     expect(conditionText(gmvInDollars, zh)).toBe("近 30 天 GMV 不超过 50 USD（没有数据也算）");
-    expect(conditionText(gmvInDollars, en)).toBe("30-day GMV is at most 50 USD (a missing value counts too)");
+    expect(conditionText(gmvInDollars, en)).toBe("30-day GMV is at most 50 USD (includes missing values)");
   });
 
   it("reads 'N of K' with the fulfillment ratio as a percentage", () => {
@@ -61,7 +61,7 @@ describe("conditionText", () => {
       "以下 3 项满足 2 项及以上：近 30 天 GMV 不超过 50（没有数据也算） · 粉丝数 不超过 2000 · 近 90 天履约率 不超过 40%",
     );
     expect(conditionText(twoOfThree, en)).toBe(
-      "At least 2 of these 3 hold: 30-day GMV is at most 50 (a missing value counts too) · Follower count is at most 2000 · 90-day fulfillment rate is at most 40%",
+      "At least 2 of these 3 apply: 30-day GMV is at most 50 (includes missing values) · Follower count is at most 2000 · 90-day fulfillment rate is at most 40%",
     );
   });
 
@@ -70,7 +70,7 @@ describe("conditionText", () => {
       "以下条件全部满足：近 30 天发布内容数 低于 3 · （以下条件满足任意一项：销量（件） 至少 5 · 「返货率」（平台不提供这项数据））",
     );
     expect(conditionText(nested, en)).toBe(
-      "All of these hold: Content published in 30 days is below 3 · (Any one of these holds: Units sold is at least 5 · \"返货率\" (the platform does not provide this data))",
+      "All of these apply: Content published (30d) is below 3 · (Any of these apply: Units sold is at least 5 · “返货率” (not provided by TikTok Shop))",
     );
   });
 
@@ -92,7 +92,7 @@ describe("conditionText", () => {
       children: [{ kind: AnyOf, children: [{ kind: AtLeast, count: 1, children: [leaf] }] }],
     };
     expect(conditionText(tree, en)).toBe(
-      "All of these hold: (Any one of these holds: (At least 1 of these 1 hold: Follower count is below 1))",
+      "All of these apply: (Any of these apply: (At least 1 of these 1 apply: Follower count is below 1))",
     );
   });
 
@@ -159,8 +159,8 @@ describe("understoodCards", () => {
 
   it("never says an approval or a hand-over to the AI is executed, even for an account that runs rules", () => {
     expect(understoodCards(content([Approve, Agent], true), en).map(({ tone, title, badge }) => [tone, title, badge])).toEqual([
-      ["info", "Approval", "Advice for the AI only; never approves automatically"],
-      ["info", "Left to the AI", "Advice for the AI; never runs automatically"],
+      ["info", "Approve", "Guidance for AI only · never approves automatically"],
+      ["info", "AI review", "Guidance for AI · never runs automatically"],
     ]);
   });
 
@@ -171,13 +171,13 @@ describe("understoodCards", () => {
       en,
     );
     expect(cards.map(({ key, tone, title }) => [key, tone, title])).toEqual([
-      ["unsupported", "warning", "Conditions that cannot be checked"],
-      ["soft", "info", "Left to the AI"],
+      ["unsupported", "warning", "Conditions that can't be checked automatically"],
+      ["soft", "info", "Handled by AI review"],
     ]);
-    expect(cards[0]!.badge).toBe("Not used in any decision");
+    expect(cards[0]!.badge).toBe("Not used");
     expect(cards[0]!.bodies).toEqual([
-      "\"no returns\": the platform does not provide this data. Rewrite it with the data listed above.",
-      "\"good lighting\": the platform does not provide this data. Rewrite it with the data listed above.",
+      "“no returns”: TikTok Shop doesn't provide this data. Rewrite this condition using the supported metrics above.",
+      "“good lighting”: TikTok Shop doesn't provide this data. Rewrite this condition using the supported metrics above.",
     ]);
     expect(cards[1]!.bodies).toEqual(["Be friendly."]);
   });

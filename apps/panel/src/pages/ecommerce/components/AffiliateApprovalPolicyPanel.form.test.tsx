@@ -202,7 +202,7 @@ describe("sample review policy editor", () => {
         await screen.findByText(i18n.t(key("empty")));
         fireEvent.click(screen.getByRole("button", { name: "Create policy" }));
         fireEvent.click(screen.getByRole("button", { name: i18n.t(key("actionLabel")) }));
-        fireEvent.click(screen.getByRole("option", { name: "Review sample application" }));
+        fireEvent.click(screen.getByRole("option", { name: "Review sample request" }));
         fireEvent.click(
           screen.getByRole("button", { name: i18n.t(key("sampleReviewDecisionsLabel")) }),
         );
@@ -236,7 +236,7 @@ describe("sample review policy editor", () => {
       });
       await waitFor(() => expect(read).toHaveBeenCalledTimes(2));
       const row = (await screen.findByText(i18n.t(key("sampleReviewApproveOnly")))).closest("tr")!;
-      expect(within(row).getByText("Review sample application")).toBeTruthy();
+      expect(within(row).getByText("Review sample request")).toBeTruthy();
     },
   );
 });

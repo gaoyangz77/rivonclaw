@@ -305,8 +305,8 @@ describe("Creator list for a team lead", () => {
     expect(
       screen.queryByRole("button", { name: text("ecommerce.creatorExport.button") }),
     ).toBeNull();
-    expect(screen.queryByRole("button", { name: "Change BD" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Assign BD" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Change Creator Manager" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Assign Creator Manager" })).toBeNull();
     expect(screen.getByText(text("ecommerce.affiliateStaff.noticeView"))).toBeTruthy();
   });
 });
@@ -333,8 +333,8 @@ describe("Creator list for a region admin", () => {
 
     // Two owned Creators (change + release), one public-pool Creator (assign). The Panel no
     // longer guesses the shop reach: the Creator list is already limited to it (ADR-113).
-    expect(screen.getAllByRole("button", { name: "Change BD" })).toHaveLength(2);
-    expect(screen.getAllByRole("button", { name: "Assign BD" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Change Creator Manager" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Assign Creator Manager" })).toHaveLength(1);
     expect(
       screen.getAllByRole("button", { name: text("ecommerce.affiliateWorkspace.releaseCreator") }),
     ).toHaveLength(2);
@@ -353,7 +353,7 @@ describe("Creator list for a region admin", () => {
   it("opening a Creator's allocation does not open its detail", () => {
     asRegionAdmin();
     render(toast(<AffiliateCreatorsRoute />));
-    fireEvent.click(screen.getAllByRole("button", { name: "Assign BD" })[0]!);
+    fireEvent.click(screen.getAllByRole("button", { name: "Assign Creator Manager" })[0]!);
     expect(screen.getByRole("dialog")).toBeTruthy();
     expect(document.querySelector(".affiliate-relationship-work-modal")).toBeNull();
   });
@@ -365,7 +365,7 @@ describe("a login holding both facets", () => {
     render(toast(<AffiliateCreatorsRoute />));
     expect(state.operations).toContain("AffiliateTeamLeadSubtree");
     expect(state.operations).toContain("AffiliateRegionBusinessDeveloperOptions");
-    expect(screen.getAllByRole("button", { name: "Change BD" })).toHaveLength(2);
+    expect(screen.getAllByRole("button", { name: "Change Creator Manager" })).toHaveLength(2);
     expect(screen.getByText(text("ecommerce.affiliateStaff.noticeViewAllocate"))).toBeTruthy();
   });
 });
@@ -444,11 +444,11 @@ describe("The workbench's tabs", () => {
     renderWorkbench("SAMPLES");
 
     expect(tabs().map((tab) => tab.textContent)).toEqual([
-      "Sample Applications6",
+      "Sample requests6",
       "Creator messages4",
       "AI actions to review",
-      "Agent escalations2",
-      "All AI work",
+      "AI escalations2",
+      "All AI actions",
     ]);
     expect(screen.getAllByRole("heading", { name: "Workbench" }).length).toBeGreaterThan(0);
   });
@@ -459,18 +459,18 @@ describe("The workbench's tabs", () => {
     renderWorkbench("SAMPLES");
 
     expect(tabs().map((tab) => tab.textContent)).toEqual([
-      "Sample Applications6",
+      "Sample requests6",
       "Creator messages",
       "AI actions to review",
-      "Agent escalations",
-      "All AI work",
+      "AI escalations",
+      "All AI actions",
     ]);
   });
 
   it("opens the tab the route states when the address names none, and the address wins otherwise", () => {
     asLead();
     renderWorkbench("SAMPLES");
-    expect(selectedTab().textContent).toBe("Sample Applications");
+    expect(selectedTab().textContent).toBe("Sample requests");
     cleanup();
 
     renderWorkbench("PENDING_AGENT");
@@ -478,7 +478,7 @@ describe("The workbench's tabs", () => {
     cleanup();
 
     renderWorkbench("SAMPLES", { view: "ALL_AGENT" });
-    expect(selectedTab().textContent).toBe("All AI work");
+    expect(selectedTab().textContent).toBe("All AI actions");
     cleanup();
 
     // A tab the workbench does not have reads as the route's default.
@@ -495,7 +495,7 @@ describe("The workbench's tabs", () => {
     expect(filter().textContent).toContain(text("ecommerce.affiliateWorkspace.allBusinessDevelopers"));
     fireEvent.click(screen.getByRole("tab", { name: /AI actions to review/ }));
     expect(filter().textContent).toContain(text("ecommerce.affiliateWorkspace.myCreatorsFilter"));
-    fireEvent.click(screen.getByRole("tab", { name: /Sample Applications/ }));
+    fireEvent.click(screen.getByRole("tab", { name: /Sample requests/ }));
     expect(filter().textContent).toContain(text("ecommerce.affiliateWorkspace.allBusinessDevelopers"));
   });
 
@@ -623,7 +623,7 @@ describe("Creator detail", () => {
     expect(screen.queryByRole("tab", { name: label("relationshipInspectorContacts") })).toBeNull();
     fireEvent.click(screen.getByRole("tab", { name: label("relationshipInspectorManagement") }));
     expect(state.operations).not.toContain("AffiliateBusinessDevelopers");
-    expect(screen.getByRole("button", { name: "Change BD" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Change Creator Manager" })).toBeTruthy();
     expect(screen.getByText(text("ecommerce.affiliateStaff.creatorViewOnly"))).toBeTruthy();
   });
 
@@ -639,8 +639,8 @@ describe("Creator detail", () => {
     expect(state.operations).not.toContain("AffiliateBusinessDevelopers");
     const owner = document.querySelector(".affiliate-relationship-owner-value strong");
     expect(owner?.textContent).toBe("Alice");
-    expect(screen.queryByRole("button", { name: "Change BD" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Assign BD" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Change Creator Manager" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Assign Creator Manager" })).toBeNull();
     expect(
       screen.queryByRole("button", { name: text("ecommerce.affiliateWorkspace.releaseCreator") }),
     ).toBeNull();
@@ -655,14 +655,14 @@ describe("Creator detail", () => {
     renderDetail(resolveAffiliateStaffAccess(accessFacts(null, ["ALLOCATE"])));
     fireEvent.click(screen.getByRole("tab", { name: label("relationshipInspectorManagement") }));
     const management = document.querySelector(".affiliate-relationship-owner-card") as HTMLElement;
-    expect(within(management).getByRole("button", { name: "Change BD" })).toBeTruthy();
+    expect(within(management).getByRole("button", { name: "Change Creator Manager" })).toBeTruthy();
   });
 
   it("shows no allocation control to a profile without ALLOCATE", () => {
     asLead();
     renderDetail(resolveAffiliateStaffAccess(accessFacts(["VIEW"], null)));
     fireEvent.click(screen.getByRole("tab", { name: label("relationshipInspectorManagement") }));
-    expect(screen.queryByRole("button", { name: "Change BD" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Change Creator Manager" })).toBeNull();
   });
 
   it("opens every tab to a region admin holding VIEW", () => {

@@ -10,7 +10,7 @@ beforeEach(async () => {
 describe("loginErrorMessage plan refusals (ADR-136)", () => {
   it("words a login the plan's sub-account limit refused in the plan's words", () => {
     expect(loginErrorMessage(limitRefusal(3, 3), i18n.t)).toBe(
-      "Your plan allows 3 sub-accounts and 3 are in use.",
+      "Your plan includes 3 team members, and 3 are currently in use.",
     );
   });
 

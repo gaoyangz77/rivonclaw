@@ -33,26 +33,26 @@ describe("SpsShopScopeControl", () => {
   it("selects at most 50 visible shops and disables the remaining choice", () => {
     render(<Harness />);
 
-    fireEvent.click(screen.getByText("0 of 51 shops selected"));
+    fireEvent.click(screen.getByText("0 of 51 stores selected"));
     fireEvent.click(screen.getByRole("button", { name: "Select visible (up to 50)" }));
 
     expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(50);
     expect((screen.getByRole("checkbox", { name: "Shop 50" }) as HTMLInputElement).disabled).toBe(
       true,
     );
-    expect(screen.getAllByText("50 of 51 shops selected")).not.toHaveLength(0);
+    expect(screen.getAllByText("50 of 51 stores selected")).not.toHaveLength(0);
   });
 
   it("filters the picker before selecting the visible result", () => {
     render(<Harness />);
 
-    fireEvent.click(screen.getByText("0 of 51 shops selected"));
+    fireEvent.click(screen.getByText("0 of 51 stores selected"));
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "Shop 50" } });
     fireEvent.click(screen.getByRole("button", { name: "Select visible (up to 50)" }));
 
     expect((screen.getByRole("checkbox", { name: "Shop 50" }) as HTMLInputElement).checked).toBe(
       true,
     );
-    expect(screen.getAllByText("1 of 51 shops selected")).not.toHaveLength(0);
+    expect(screen.getAllByText("1 of 51 stores selected")).not.toHaveLength(0);
   });
 });
