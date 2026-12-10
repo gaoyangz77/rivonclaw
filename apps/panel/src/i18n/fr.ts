@@ -1307,6 +1307,7 @@ export default {
     inviteCode: "Code d’invitation",
     inviteCodeTooltip:
       "Invitez d’autres utilisateurs à nous rejoindre et gagnez des avantages. Veuillez contacter l’équipe officielle pour confirmer la politique d’avantages en vigueur.",
+    copyInviteLink: "Copier le lien d’invitation",
     subscription: "Abonnement",
     memberSince: "Membre depuis",
     status: "Statut",

@@ -10,6 +10,7 @@ import {
 } from "../../../components/billing/billing-labels.js";
 import { CheckIcon, CopyIcon } from "../../../components/icons.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
+import { agentInviteLink } from "../../../lib/external-links.js";
 import { getUserAccountLabel } from "../../../lib/user-manager.js";
 import { formatLocalizedDate, formatShortDateTime } from "../../../lib/format-datetime.js";
 import {
@@ -35,7 +36,7 @@ export function AccountProfileCard({ onLogout }: AccountProfileCardProps) {
   const { t, i18n } = useTranslation();
   const entityStore = useEntityStore();
   const user = entityStore.currentUser;
-  const [inviteCopied, setInviteCopied] = useState(false);
+  const [copiedInvite, setCopiedInvite] = useState<"code" | "link" | null>(null);
   if (!user) return null;
   const billingOverview = entityStore.billingOverview;
   const planDefinitions = entityStore.billingPlanDefinitions;
@@ -54,14 +55,13 @@ export function AccountProfileCard({ onLogout }: AccountProfileCardProps) {
       : t("billing.notSubscribed");
   const inviteCode = user.agent?.active ? (user.agent.inviteCode ?? null) : null;
 
-  async function copyInviteCode() {
-    if (!inviteCode) return;
+  async function copyInvite(kind: "code" | "link", text: string) {
     try {
       if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(inviteCode);
+        await navigator.clipboard.writeText(text);
       } else {
         const textarea = document.createElement("textarea");
-        textarea.value = inviteCode;
+        textarea.value = text;
         textarea.style.position = "fixed";
         textarea.style.opacity = "0";
         document.body.appendChild(textarea);
@@ -70,10 +70,10 @@ export function AccountProfileCard({ onLogout }: AccountProfileCardProps) {
         document.execCommand("copy");
         document.body.removeChild(textarea);
       }
-      setInviteCopied(true);
-      window.setTimeout(() => setInviteCopied(false), 1400);
+      setCopiedInvite(kind);
+      window.setTimeout(() => setCopiedInvite(null), 1400);
     } catch {
-      setInviteCopied(false);
+      setCopiedInvite(null);
     }
   }
 
@@ -110,11 +110,18 @@ export function AccountProfileCard({ onLogout }: AccountProfileCardProps) {
           <TkIconButton
             size="sm"
             variant="ghost"
-            label={inviteCopied ? t("common.copied") : t("common.copy")}
-            onClick={() => void copyInviteCode()}
+            label={copiedInvite === "code" ? t("common.copied") : t("common.copy")}
+            onClick={() => void copyInvite("code", inviteCode)}
           >
-            {inviteCopied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
+            {copiedInvite === "code" ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
           </TkIconButton>
+          <TkButton
+            size="sm"
+            variant="ghost"
+            onClick={() => void copyInvite("link", agentInviteLink(inviteCode))}
+          >
+            {copiedInvite === "link" ? t("common.copied") : t("account.copyInviteLink")}
+          </TkButton>
         </TkCluster>
       ),
     });

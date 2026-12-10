@@ -1299,6 +1299,7 @@ export default {
     inviteCode: "Invite code",
     inviteCodeTooltip:
       "Share your code to invite others and earn referral rewards. Contact our team for current program details.",
+    copyInviteLink: "Copy invite link",
     subscription: "Subscription",
     memberSince: "Member since",
     status: "Status",

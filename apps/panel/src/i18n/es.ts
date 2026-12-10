@@ -1293,6 +1293,7 @@ export default {
     inviteCode: "Código de invitación",
     inviteCodeTooltip:
       "Invita a otros usuarios a unirse y gana beneficios. Contacta al equipo oficial para confirmar la política de beneficios vigente.",
+    copyInviteLink: "Copiar enlace de invitación",
     subscription: "Suscripción",
     memberSince: "Miembro desde",
     status: "Estado",

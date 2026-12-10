@@ -49,6 +49,9 @@ const SIGNED_IN_AGAIN_MESSAGE = "tkc.panel.signed-in-again";
 async function selectHost(): Promise<boolean> {
   if (import.meta.env.VITE_PANEL_HOST === "web") {
     const { createWebHost, SIGN_IN_AGAIN_PARAM } = await import("./host/web/web-host.js");
+    // Before start(): a signed-out visitor is sent to sign-in and the query is lost (ADR-152).
+    const { captureInviteCode } = await import("./host/web/invite-link-cookie.js");
+    captureInviteCode();
     const host = createWebHost({
       store: {
         clearCloudEntities: () => entityStore.clearCloudEntities(),

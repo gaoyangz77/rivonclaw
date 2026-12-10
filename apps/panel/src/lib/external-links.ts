@@ -13,6 +13,16 @@ function firstPartyWebUrl(path: string): string {
 }
 
 /**
+ * An agent's invite link (ADR-152). Always the global website: the cookie it sets is scoped to
+ * `.tkcopilot.com`, and the domestic route serves the same host names.
+ */
+export function agentInviteLink(inviteCode: string): string {
+  const url = new URL("/", GLOBAL_WEBSITE_ORIGIN);
+  url.searchParams.set("invite", inviteCode);
+  return url.toString();
+}
+
+/**
  * Centralized external links configuration.
  * All outbound URLs should be managed here for easy maintenance.
  */

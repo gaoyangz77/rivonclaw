@@ -1274,6 +1274,7 @@ export default {
     inviteCode: "Kode undangan",
     inviteCodeTooltip:
       "Undang pengguna lain untuk bergabung dan dapatkan benefit. Hubungi tim resmi untuk mengonfirmasi kebijakan benefit yang berlaku.",
+    copyInviteLink: "Salin tautan undangan",
     subscription: "Berlangganan",
     memberSince: "Anggota Sejak",
     status: "Status",

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { resetFirstPartyDomainRouteForTests, setFirstPartyDomainRoute } from "@rivonclaw/core";
-import { EXTERNAL_LINKS } from "./external-links.js";
+import { EXTERNAL_LINKS, agentInviteLink } from "./external-links.js";
 
 describe("EXTERNAL_LINKS", () => {
   afterEach(() => {
@@ -36,5 +36,13 @@ describe("EXTERNAL_LINKS", () => {
     setFirstPartyDomainRoute("cn-relay");
     expect(EXTERNAL_LINKS.manual("zh")).toBe("https://www.tkjiang.cn/manual/zh/");
     expect(EXTERNAL_LINKS.manual("en")).toBe("https://www.tkjiang.cn/manual/en/");
+  });
+});
+
+describe("agentInviteLink", () => {
+  it("always points at the global website, even on the cn-relay route", () => {
+    setFirstPartyDomainRoute("cn-relay");
+    expect(agentInviteLink("ABC123")).toBe("https://www.tkcopilot.com/?invite=ABC123");
+    resetFirstPartyDomainRouteForTests();
   });
 });

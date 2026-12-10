@@ -1248,6 +1248,7 @@ export default {
     plan: "套餐",
     inviteCode: "邀请码",
     inviteCodeTooltip: "邀请其他用户入驻赢取福利，具体福利政策请联系官方确认",
+    copyInviteLink: "复制邀请链接",
     subscription: "订阅",
     memberSince: "注册时间",
     status: "状态",
