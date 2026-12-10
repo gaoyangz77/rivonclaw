@@ -93,14 +93,14 @@ describe("the AI Affiliate switch section", () => {
   it("loads the shops itself and explains what the switch does and does not touch", async () => {
     render(<AffiliateAiSwitchSection />);
     await screen.findByText("AI Affiliate · Account setting");
-    expect(screen.getByText(/Either way: creator data keeps syncing, the workbench stays available/)).toBeTruthy();
+    expect(screen.getByText(/creator data keeps syncing, the workbench stays available/)).toBeTruthy();
   });
 
   it("saves it on at once and asks first before saving it off", async () => {
     render(<AffiliateAiSwitchSection />);
     await screen.findByText("AI Affiliate · Account setting");
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    await screen.findByText("Account setting saved. Shops that follow it will be updated shortly.");
+    await screen.findByText("Account setting saved. Stores that follow it will update shortly.");
     expect(savedInputs()).toEqual([{ group: "AFFILIATE_AI_ENABLED", affiliateAiEnabled: true }]);
     expect(screen.queryByRole("dialog")).toBeNull();
 
@@ -125,7 +125,7 @@ describe("the AI Affiliate switch section", () => {
     render(<AffiliateAiSwitchSection />);
     await screen.findByText("AI Affiliate · Account setting");
     // Neither shop follows yet (no source recorded): both are exceptions, one of them off.
-    const list = (await screen.findByText(/Shops with exceptions · 2/)).closest("section")!;
+    const list = (await screen.findByText(/Stores with exceptions · 2/)).closest("section")!;
     expect(within(list).getByText("Shop b")).toBeTruthy();
     expect(within(list).getAllByText("Off")).toHaveLength(1);
   });
@@ -135,7 +135,7 @@ describe("the AI Affiliate switch section", () => {
     followers = ["a"];
     render(<AffiliateAiSwitchSection />);
     await screen.findByText("AI Affiliate · Account setting");
-    fireEvent.click(await screen.findByRole("button", { name: "Add an exception" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Add exception" }));
     const picker = await screen.findByRole("dialog");
     expect(within(picker).getByText("Shop a")).toBeTruthy();
     expect(within(picker).queryByText("Shop b")).toBeNull();

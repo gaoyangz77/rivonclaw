@@ -28,7 +28,7 @@ const NOW = "2026-09-28T00:00:00.000Z";
 const ROLES: AccountRole[] = [
   {
     id: "role-bd",
-    name: "Business Developer",
+    name: "Creator Manager",
     isSystem: true,
     systemKey: GQL.AccountSystemRoleKey.BusinessDeveloper,
     memberCount: 1,
@@ -58,7 +58,7 @@ const MEMBERS: AccountMember[] = [
     email: "maria@example.com",
     name: "Maria",
     roleId: "role-bd",
-    roleName: "Business Developer",
+    roleName: "Creator Manager",
     roleSystemKey: GQL.AccountSystemRoleKey.BusinessDeveloper,
     scopes: [GQL.PermissionScope.AffiliateBusinessDeveloper],
     disabled: false,
@@ -136,12 +136,12 @@ describe("SubAccountFormModal", () => {
     );
 
     const trigger = screen.getByRole("dialog").querySelector(".custom-select-trigger")!;
-    expect(trigger.textContent).toContain("Business Developer Supervisor");
+    expect(trigger.textContent).toContain("Creator Manager Supervisor");
     fireEvent.click(trigger);
     const options = Array.from(document.querySelectorAll(".custom-select-option-label")).map(
       (option) => option.textContent,
     );
-    expect(options).toEqual(["Business Developer Supervisor", "Ops"]);
+    expect(options).toEqual(["Creator Manager Supervisor", "Ops"]);
   });
 });
 
@@ -168,7 +168,7 @@ describe("SubAccountsSection", () => {
   it("searches the entire list, even collapsed accounts, and resets the visible batch on search changes", () => {
     manyMembers(12);
     render(<SubAccountsSection />);
-    const search = screen.getByRole("searchbox", { name: "Search sub-accounts" });
+    const search = screen.getByRole("searchbox", { name: "Search team members" });
     fireEvent.click(screen.getByRole("button", { name: "Load more" }));
     fireEvent.change(search, { target: { value: "bd11@" } });
     expect(memberRow("bd11@example.com")).toBeTruthy();
@@ -189,11 +189,11 @@ describe("SubAccountsSection", () => {
     expect(screen.queryByRole("button", { name: "Load more" })).toBeNull();
   });
 
-  it.each(["Maria", "  MARIA@EXAMPLE.COM  ", "Ｍａｒｉａ", "Business Developer"])(
+  it.each(["Maria", "  MARIA@EXAMPLE.COM  ", "Ｍａｒｉａ", "Creator Manager"])(
     "filters locally by BD/account name, email or role (%s)",
     (query) => {
       render(<SubAccountsSection />);
-      fireEvent.change(screen.getByRole("searchbox", { name: "Search sub-accounts" }), {
+      fireEvent.change(screen.getByRole("searchbox", { name: "Search team members" }), {
         target: { value: query },
       });
       expect(memberRow("maria@example.com")).toBeTruthy();
@@ -201,14 +201,14 @@ describe("SubAccountsSection", () => {
       // Role management is independent of the member search.
       expect(roleRow("Ops")).toBeTruthy();
       expect(within(memberRow("maria@example.com")).getByRole("button", {
-        name: "Sign in as sub-account",
+        name: "Sign in as team member",
       })).toBeTruthy();
     },
   );
 
   it("distinguishes no matches from no accounts, and restores the full list when cleared", () => {
     render(<SubAccountsSection />);
-    const search = screen.getByRole("searchbox", { name: "Search sub-accounts" });
+    const search = screen.getByRole("searchbox", { name: "Search team members" });
     fireEvent.change(search, { target: { value: "not-a-member" } });
     expect(screen.getByRole("status").textContent).toBe(i18n.t("subAccounts.noMatchingMembers"));
     expect(screen.queryByText(i18n.t("subAccounts.noMembers"))).toBeNull();
@@ -222,11 +222,11 @@ describe("SubAccountsSection", () => {
     const data = mocks.subAccounts as { members: AccountMember[] };
     data.members = [{ ...MEMBERS[0]!, name: null, disabled: true }];
     render(<SubAccountsSection />);
-    fireEvent.change(screen.getByRole("searchbox", { name: "Search sub-accounts" }), {
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search team members" }), {
       target: { value: "maria@" },
     });
     expect(within(memberRow("maria@example.com")).getByRole("button", {
-      name: "Sign in as sub-account",
+      name: "Sign in as team member",
     }).hasAttribute("disabled")).toBe(true);
   });
 
@@ -261,7 +261,7 @@ describe("SubAccountsSection", () => {
     render(<SubAccountsSection />);
     fireEvent.click(
       within(memberRow("maria@example.com")).getByRole("button", {
-        name: "Sign in as sub-account",
+        name: "Sign in as team member",
       }),
     );
     expect(mocks.switchToMember).toHaveBeenCalledWith("member-bd");
@@ -271,7 +271,7 @@ describe("SubAccountsSection", () => {
     render(<SubAccountsSection />);
 
     const bd = memberRow("maria@example.com");
-    expect(within(bd).getByRole("button", { name: "Sign in as sub-account" })).toBeTruthy();
+    expect(within(bd).getByRole("button", { name: "Sign in as team member" })).toBeTruthy();
     expect(within(bd).queryByRole("button", { name: "Edit" })).toBeNull();
     expect(within(bd).getByText(/Manage it in .* → Team management\./)).toBeTruthy();
     expect(within(bd).getByText("Creators · Workbench")).toBeTruthy();
@@ -284,13 +284,13 @@ describe("SubAccountsSection", () => {
   it("names built-in roles by their key and offers no edit or delete on any of them", () => {
     render(<SubAccountsSection />);
 
-    const bdRole = roleRow("Business Developer");
+    const bdRole = roleRow("Creator Manager");
     expect(within(bdRole).queryByRole("button")).toBeNull();
     expect(within(bdRole).getByText(/Its sections are fixed\./)).toBeTruthy();
 
-    const supervisorRole = roleRow("Business Developer Supervisor");
+    const supervisorRole = roleRow("Creator Manager Supervisor");
     expect(within(supervisorRole).queryByRole("button")).toBeNull();
-    expect(within(supervisorRole).getByText(/cannot be edited or deleted/)).toBeTruthy();
+    expect(within(supervisorRole).getByText(/can't be edited or deleted/)).toBeTruthy();
 
     fireEvent.click(within(roleRow("Ops")).getByRole("button", { name: "Edit" }));
     const scopeLabels = within(screen.getByRole("dialog"))

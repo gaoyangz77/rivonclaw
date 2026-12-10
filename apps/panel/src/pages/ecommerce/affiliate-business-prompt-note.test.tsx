@@ -51,8 +51,10 @@ it("shows what the platform already told the Affiliate AI, collapsed until asked
 
 it("does not show the Customer Service platform note, and points to the approval rules under the field", () => {
   renderOwnEditor("shop");
-  expect(
-    screen.queryByRole("button", { name: i18n.t("shopSettings.groups.csBusinessPrompt.platformNote.title") }),
-  ).toBeNull();
+  // Both notes now share one English title, so tell them apart by what they list.
+  const toggles = screen.getAllByRole("button", { name: i18n.t(`${NOTE}.title`) });
+  expect(toggles).toHaveLength(1);
+  fireEvent.click(toggles[0]!);
+  expect(screen.queryByText(i18n.t("shopSettings.groups.csBusinessPrompt.platformNote.covered.identity"))).toBeNull();
   expect(screen.getByText(i18n.t("shopSettings.groups.affiliateBusinessPrompt.approvalHint"))).toBeTruthy();
 });

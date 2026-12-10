@@ -129,7 +129,7 @@ describe("AffiliateTeamStructureTree", () => {
     expect(within(head).getByText("Mid Lead", { selector: "strong span" })).toBeTruthy();
     expect(within(head).getByText("Ann BD", { selector: "strong span" })).toBeTruthy();
     expect(screen.queryByText("Old Lead")).toBeNull();
-    const unparented = screen.getByText("Not in any team").closest("section")!;
+    const unparented = screen.getByText("Unassigned to a team").closest("section")!;
     expect(within(unparented).getByText("Zed BD", { selector: "strong span" })).toBeTruthy();
     expect(within(unparented).queryByText("Ann BD")).toBeNull();
   });
@@ -183,7 +183,7 @@ describe("AffiliateTeamLeadEditor", () => {
     );
     const save = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
-    await choose("Member", "free@x.com");
+    await choose("Team member", "free@x.com");
     fireEvent.change(screen.getByLabelText("Display name"), { target: { value: " New Lead " } });
     await choose("Reports to", "Mid Lead");
     expect(save.disabled).toBe(false);
@@ -216,12 +216,12 @@ describe("AffiliateTeamLeadEditor", () => {
       />,
     );
     const name = screen.getByLabelText("Display name") as HTMLInputElement;
-    await choose("Member", "Ann (ann@x.com)");
+    await choose("Team member", "Ann (ann@x.com)");
     expect(name.value).toBe("Ann");
-    await choose("Member", "Bo (bo@x.com)");
+    await choose("Team member", "Bo (bo@x.com)");
     expect(name.value).toBe("Bo");
     fireEvent.change(name, { target: { value: "Head of US" } });
-    await choose("Member", "Ann (ann@x.com)");
+    await choose("Team member", "Ann (ann@x.com)");
     expect(name.value).toBe("Head of US");
   });
 
@@ -235,7 +235,7 @@ describe("AffiliateTeamLeadEditor", () => {
         onSave={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Member" }));
+    fireEvent.click(screen.getByRole("button", { name: "Team member" }));
     expect(
       screen.getByText("free@x.com", { selector: ".custom-select-option-label" }),
     ).toBeTruthy();
@@ -254,7 +254,7 @@ describe("AffiliateTeamLeadEditor", () => {
         onSave={vi.fn()}
       />,
     );
-    expect(screen.getByText(/No free member holds the Team Lead role/)).toBeTruthy();
+    expect(screen.getByText(/No available team members have the Team Lead role/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Open Members & permissions" }));
     expect(openPanelRoute).toHaveBeenCalledWith("/account/profile");
     expect((screen.getByRole("button", { name: "Save" }) as HTMLButtonElement).disabled).toBe(true);
@@ -306,11 +306,11 @@ describe("AffiliateRegionAdminEditor", () => {
         onSave={onSave}
       />,
     );
-    await choose("Member", "ra2@x.com");
+    await choose("Team member", "ra2@x.com");
     fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "US Admin" } });
     const save = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
-    expect(screen.getByRole("alert").textContent).toMatch(/Select at least one region or shop/);
+    expect(screen.getByRole("alert").textContent).toMatch(/Select at least one region or store/);
     fireEvent.click(screen.getByRole("checkbox", { name: "US Shop" }));
     expect(save.disabled).toBe(false);
     fireEvent.click(save);
@@ -336,10 +336,10 @@ describe("AffiliateRegionAdminEditor", () => {
         onSave={onSave}
       />,
     );
-    expect(screen.getByText(/This region admin only reaches the regions and shops/)).toBeTruthy();
+    expect(screen.getByText(/This region admin covers only the regions and stores/)).toBeTruthy();
     expect(screen.queryByText(/This BD/)).toBeNull();
     expect(screen.getByText("ra@x.com")).toBeTruthy();
-    fireEvent.click(screen.getByRole("radio", { name: /All shops/ }));
+    fireEvent.click(screen.getByRole("radio", { name: /All stores/ }));
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(onSave).toHaveBeenCalledWith({
       id: "ra1",
@@ -369,9 +369,9 @@ describe("staff permission checkboxes", () => {
       />,
     );
     expect([
-      box("View business status").checked,
-      box("Operate business status").checked,
-      box("Allocate Creators").checked,
+      box("View creator activity").checked,
+      box("Manage creator activity").checked,
+      box("Assign creators").checked,
     ]).toEqual([true, false, false]);
     cleanup();
     render(
@@ -384,9 +384,9 @@ describe("staff permission checkboxes", () => {
       />,
     );
     expect([
-      box("View business status").checked,
-      box("Operate business status").checked,
-      box("Allocate Creators").checked,
+      box("View creator activity").checked,
+      box("Manage creator activity").checked,
+      box("Assign creators").checked,
     ]).toEqual([false, false, true]);
   });
 
@@ -400,11 +400,11 @@ describe("staff permission checkboxes", () => {
         onSave={vi.fn()}
       />,
     );
-    fireEvent.click(box("Operate business status"));
-    expect(box("View business status").checked).toBe(true);
-    expect(box("Operate business status").checked).toBe(true);
-    fireEvent.click(box("View business status"));
-    expect(box("Operate business status").checked).toBe(false);
+    fireEvent.click(box("Manage creator activity"));
+    expect(box("View creator activity").checked).toBe(true);
+    expect(box("Manage creator activity").checked).toBe(true);
+    fireEvent.click(box("View creator activity"));
+    expect(box("Manage creator activity").checked).toBe(false);
   });
 
   it("offers Create campaigns on a region admin profile and never on a team lead profile (ADR-118)", () => {
@@ -466,7 +466,7 @@ describe("staff permission checkboxes", () => {
     );
     const save = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
-    fireEvent.click(box("Operate business status"));
+    fireEvent.click(box("Manage creator activity"));
     expect(save.disabled).toBe(false);
     fireEvent.click(save);
     expect(onSave).toHaveBeenCalledWith(
@@ -491,6 +491,6 @@ describe("staff permission checkboxes", () => {
       />,
     );
     expect(screen.getAllByText("View").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Operate").length).toBe(1);
+    expect(screen.getAllByText("Manage").length).toBe(1);
   });
 });

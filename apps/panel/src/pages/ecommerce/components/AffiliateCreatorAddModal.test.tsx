@@ -89,21 +89,21 @@ function setup(
 const usernameInput = () => screen.getByLabelText("TikTok username") as HTMLInputElement;
 const protectBox = () => screen.getByRole("checkbox", { name: /Protect/ }) as HTMLInputElement;
 const noteInput = () => screen.getByLabelText("Protection note") as HTMLInputElement;
-const submitButton = () => screen.getByRole("button", { name: "Add Creator" }) as HTMLButtonElement;
+const submitButton = () => screen.getByRole("button", { name: "Add creator" }) as HTMLButtonElement;
 
 const uidInput = () => screen.getByLabelText("UID note") as HTMLInputElement;
 const creatorNoteInput = () => screen.getByLabelText("Seller note") as HTMLTextAreaElement;
 const tagSearchInput = () => screen.getByLabelText("Search tags") as HTMLInputElement;
 const tagOption = (name: string) => screen.getByRole("button", { name, pressed: false });
 const NOTHING_TO_APPLY =
-  "Without protection, fill in at least one of: responsible BD, UID, Creator note or manual tags.";
+  "Without protection, provide at least one of: Creator Manager, UID, seller note, or manual tags.";
 
 function typeUsername(value: string) {
   fireEvent.change(usernameInput(), { target: { value } });
 }
 
 function chooseBd(name: string) {
-  fireEvent.click(screen.getByRole("button", { name: "Responsible BD" }));
+  fireEvent.click(screen.getByRole("button", { name: "Creator Manager" }));
   fireEvent.click(screen.getByText(name));
 }
 
@@ -202,8 +202,8 @@ describe("AffiliateCreatorAddModal", () => {
   it("searches the BD dropdown by display name and by the Creator-facing name", () => {
     setup({ data: payload(GQL.AffiliateCreatorBulkUpdateStatus.Applied) });
 
-    fireEvent.click(screen.getByRole("button", { name: "Responsible BD" }));
-    const search = screen.getByRole("textbox", { name: "Search BDs by name" });
+    fireEvent.click(screen.getByRole("button", { name: "Creator Manager" }));
+    const search = screen.getByRole("textbox", { name: "Search Creator Managers by name" });
 
     fireEvent.change(search, { target: { value: "mar" } });
     expect(screen.queryByText("Maria")).not.toBeNull();
@@ -257,7 +257,7 @@ describe("AffiliateCreatorAddModal", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(
       screen.getByText(
-        "Added @creator.one, responsible BD: Maria. If this Creator is not in the system yet, they will be assigned to Maria once they appear.",
+        "Added @creator.one under Maria. If this creator isn't in the system yet, they'll be assigned to Maria once they appear.",
       ),
     ).toBeTruthy();
   });
@@ -276,7 +276,7 @@ describe("AffiliateCreatorAddModal", () => {
       protect: true,
     });
     expect(
-      screen.getByText("Protected @creator.one. The AI will not contact this Creator."),
+      screen.getByText("Protected @creator.one. The AI won't contact this creator."),
     ).toBeTruthy();
   });
 
@@ -321,7 +321,7 @@ describe("AffiliateCreatorAddModal", () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(onAdded).toHaveBeenCalledTimes(1);
     expect(
-      screen.getByText("@creator.one was already set up this way. Nothing changed."),
+      screen.getByText("@creator.one already had these settings. Nothing changed."),
     ).toBeTruthy();
   });
 
@@ -341,7 +341,7 @@ describe("AffiliateCreatorAddModal", () => {
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("AffiliateCreatorRelationship not found");
     expect(alert.textContent).toContain(
-      "If this Creator is not in the system yet, turn on protection to register them first.",
+      "If this creator isn't in the system yet, enable protection to register them first.",
     );
     expect(onClose).not.toHaveBeenCalled();
     expect(onAdded).not.toHaveBeenCalled();
@@ -419,7 +419,7 @@ describe("AffiliateCreatorAddModal", () => {
     fireEvent.change(uidInput(), { target: { value: "u".repeat(128) } });
     expect(submitButton().disabled).toBe(false);
     fireEvent.change(uidInput(), { target: { value: "u".repeat(129) } });
-    expect(screen.getByText("Keep this within 128 characters (currently 129).")).toBeTruthy();
+    expect(screen.getByText("Keep under 128 characters (currently 129).")).toBeTruthy();
     expect(uidInput().getAttribute("aria-invalid")).toBe("true");
     expect(submitButton().disabled).toBe(true);
     fireEvent.change(uidInput(), { target: { value: "" } });
@@ -428,7 +428,7 @@ describe("AffiliateCreatorAddModal", () => {
     fireEvent.change(creatorNoteInput(), { target: { value: "n".repeat(5000) } });
     expect(submitButton().disabled).toBe(false);
     fireEvent.change(creatorNoteInput(), { target: { value: "n".repeat(5001) } });
-    expect(screen.getByText("Keep this within 5000 characters (currently 5001).")).toBeTruthy();
+    expect(screen.getByText("Keep under 5000 characters (currently 5001).")).toBeTruthy();
     expect(creatorNoteInput().getAttribute("aria-invalid")).toBe("true");
     expect(submitButton().disabled).toBe(true);
   });
@@ -497,7 +497,7 @@ describe("AffiliateCreatorAddModal", () => {
 
   it("explains an empty catalog, a search with no match, and a catalog that is still loading", () => {
     setup({ data: payload(GQL.AffiliateCreatorBulkUpdateStatus.Applied) }, { tags: [] });
-    expect(screen.getByText(/There are no manual tags yet/)).toBeTruthy();
+    expect(screen.getByText(/No manual tags exist yet/)).toBeTruthy();
     cleanup();
 
     setup({ data: payload(GQL.AffiliateCreatorBulkUpdateStatus.Applied) });
@@ -509,12 +509,12 @@ describe("AffiliateCreatorAddModal", () => {
       { data: payload(GQL.AffiliateCreatorBulkUpdateStatus.Applied) },
       { tags: [], tagsLoading: true },
     );
-    expect(screen.queryByText(/There are no manual tags yet/)).toBeNull();
+    expect(screen.queryByText(/No manual tags exist yet/)).toBeNull();
     expect(screen.getByText("Loading...")).toBeTruthy();
   });
 
   it("warns up front that UID, note and tags need a Creator already in the system", () => {
     setup({ data: payload(GQL.AffiliateCreatorBulkUpdateStatus.Applied) });
-    expect(screen.getByText(/can only be written to a Creator already in the system/)).toBeTruthy();
+    expect(screen.getByText(/can only be saved for creators already in the system/)).toBeTruthy();
   });
 });

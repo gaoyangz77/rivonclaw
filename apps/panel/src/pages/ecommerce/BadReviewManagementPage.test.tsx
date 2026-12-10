@@ -80,7 +80,7 @@ afterEach(() => {
 describe("BadReviewManagementPage", () => {
   it("says which shops sync through the API and which use the import", async () => {
     mount([dto()]);
-    expect(await screen.findByText(/Only US local shops sync reviews automatically/)).toBeTruthy();
+    expect(await screen.findByText(/Reviews sync automatically only for US local stores/)).toBeTruthy();
     expect(await screen.findByText("Arrived broken")).toBeTruthy();
   });
 
@@ -232,7 +232,7 @@ describe("BadReviewManagementPage", () => {
     it("tells a plan without the follow-up feature, and offers no bulk start", async () => {
       mocks.plan = plainPlanStore({ enabled: true, group: "STARTER" });
       mount([dto()]);
-      expect(await screen.findByText("Starter does not include this feature. It needs Growth or above.")).toBeTruthy();
+      expect(await screen.findByText("Starter doesn't include this feature. Upgrade to Growth or higher to unlock it.")).toBeTruthy();
       fireEvent.click(await screen.findByRole("checkbox", { name: "Select order 576000000000000001" }));
       expect(((await screen.findByRole("button", { name: "Bulk start follow-up (1)" })) as HTMLButtonElement).disabled).toBe(true);
     });
@@ -240,7 +240,7 @@ describe("BadReviewManagementPage", () => {
     it("says nothing and keeps the bulk start while credit plans are off", async () => {
       mount([dto()]);
       await screen.findByText("Arrived broken");
-      expect(screen.queryByText("Your plan does not include this")).toBeNull();
+      expect(screen.queryByText("Not included in your plan")).toBeNull();
       fireEvent.click(await screen.findByRole("checkbox", { name: "Select order 576000000000000001" }));
       expect(((await screen.findByRole("button", { name: "Bulk start follow-up (1)" })) as HTMLButtonElement).disabled).toBe(false);
     });
@@ -258,7 +258,7 @@ describe("BadReviewManagementPage", () => {
       fireEvent.click(within(dialog).getByRole("button", { name: "Translate and send" }));
       await screen.findByText("Send this message?");
       fireEvent.click((await screen.findAllByRole("button", { name: "Send to 2 buyers" })).at(-1)!);
-      expect(await within(dialog).findByText("Starter does not include this feature. It needs Growth or above.")).toBeTruthy();
+      expect(await within(dialog).findByText("Starter doesn't include this feature. Upgrade to Growth or higher to unlock it.")).toBeTruthy();
       expect(within(dialog).queryByText("Could not start the follow-up")).toBeNull();
     });
 
@@ -295,8 +295,8 @@ describe("BadReviewManagementPage", () => {
             },
       );
       const { dialog, query } = await open(mutate);
-      expect(await within(dialog).findByText(/one message to 2 buyers, covering 3 reviews/)).toBeTruthy();
-      expect(within(dialog).getByText(/1 chosen reviews that cannot take a message/)).toBeTruthy();
+      expect(await within(dialog).findByText(/one message to 2 buyers across 3 reviews/)).toBeTruthy();
+      expect(within(dialog).getByText(/Skipped: 1 selected reviews can't receive a message/)).toBeTruthy();
       expect(query.mock.calls.at(-1)![0].variables).toEqual({ reviewIds: ["review-1", "review-2"] });
       const action = within(dialog).getByRole("button", { name: "Translate and send" }) as HTMLButtonElement;
       expect(action.disabled).toBe(true);
@@ -389,6 +389,6 @@ describe("BadReviewManagementPage", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(mutate).toHaveBeenCalled());
     expect(mutate.mock.calls[0]![0].variables).toMatchObject({ reviewId: "review-1", note: "Done" });
-    expect(await within(dialog).findByText("By hand", { exact: false })).toBeTruthy();
+    expect(await within(dialog).findByText(/· Manual$/)).toBeTruthy();
   });
 });

@@ -97,19 +97,19 @@ afterEach(() => {
 });
 
 const CREDENTIALS_NOTE =
-  "The password cannot be shown again after you close this. Copy it and send it to the BD first.";
+  "This password won't be shown again after you close this window. Copy and send it to the Creator Manager first.";
 
 const SCOPE_CHIPS = [
-  "Workbench · Agent actions to review, Agent escalations, All Agent work",
-  "Workbench · Sample Applications, Creator messages",
-  "Cooperation creators",
+  "Workbench · AI actions to review, escalations, and all AI actions",
+  "Workbench · Sample requests and creator messages",
+  "Partnered creators",
   "Platform collaborations",
   "Product Knowledge (read-only)",
   "Analytics details",
 ];
 
 function scopeChips(): string[] {
-  const list = screen.getByRole("list", { name: "Can open" });
+  const list = screen.getByRole("list", { name: "Access scope" });
   return within(list)
     .getAllByRole("listitem")
     .map((item) => item.textContent ?? "");
@@ -120,10 +120,10 @@ describe("AffiliateBusinessDeveloperLoginPanel layout", () => {
     seedStore(developer());
     const { container } = renderPanel();
 
-    expect(screen.getByText("This BD cannot sign in yet")).toBeTruthy();
+    expect(screen.getByText("This Creator Manager can't sign in yet")).toBeTruthy();
     expect(
       screen.getByText(
-        "Create a login so this BD can sign in with their own email and work in the workbench.",
+        "Create a login so this Creator Manager can sign in with their own email and work in the workbench.",
       ),
     ).toBeTruthy();
     const create = screen.getByRole("button", {
@@ -156,7 +156,7 @@ describe("AffiliateBusinessDeveloperLoginPanel layout", () => {
     expect(danger).toBeTruthy();
     expect(
       within(danger).getByText(
-        "The account can no longer sign in. The BD and their creators stay unchanged.",
+        "This team member will no longer be able to sign in. Their Creator Manager profile and assigned creators remain unchanged.",
       ),
     ).toBeTruthy();
     expect(within(danger).getByRole("button", { name: "Remove login" })).toBeTruthy();
@@ -241,7 +241,7 @@ describe("AffiliateBusinessDeveloperLoginPanel", () => {
       },
     ]);
 
-    expect(screen.getByText("This BD cannot sign in yet")).toBeTruthy();
+    expect(screen.getByText("This Creator Manager can't sign in yet")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Create login" }));
     const form = screen.getByRole("dialog");
     fireEvent.change(within(form).getByLabelText("Sign-in email"), {
@@ -254,7 +254,7 @@ describe("AffiliateBusinessDeveloperLoginPanel", () => {
 
     await waitFor(() => expect(result).toHaveBeenCalledTimes(1));
     const card = await screen.findByRole("dialog", {
-      name: "Login info for Maria",
+      name: "Login credentials for Maria",
     });
     expect(within(card).getByText(CREDENTIALS_NOTE)).toBeTruthy();
     expect(within(card).getByText("maria@example.com")).toBeTruthy();
@@ -271,7 +271,7 @@ describe("AffiliateBusinessDeveloperLoginPanel", () => {
         "Password: s3cret",
       ].join("\n"),
     );
-    expect(await screen.findByText("Login info copied.")).toBeTruthy();
+    expect(await screen.findByText("Login credentials copied.")).toBeTruthy();
 
     fireEvent.click(within(card).getByRole("button", { name: "Copy password" }));
     await waitFor(() => expect(writeText).toHaveBeenLastCalledWith("s3cret"));
@@ -370,7 +370,7 @@ describe("AffiliateBusinessDeveloperLoginPanel", () => {
 
     await waitFor(() => expect(result).toHaveBeenCalledTimes(1));
     const card = await screen.findByRole("dialog", {
-      name: "Login info for Maria",
+      name: "Login credentials for Maria",
     });
     expect(within(card).getByText("maria@example.com")).toBeTruthy();
     expect(within(card).getByText("n3w-secret")).toBeTruthy();
@@ -397,7 +397,7 @@ describe("AffiliateBusinessDeveloperLoginPanel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy email" }));
 
     expect(
-      await screen.findByText("Could not copy. Select the text and copy it manually."),
+      await screen.findByText("Couldn't copy automatically. Select the text and copy it manually."),
     ).toBeTruthy();
   });
 
@@ -434,7 +434,7 @@ describe("AffiliateBusinessDeveloperLoginPanel", () => {
     });
     fireEvent.click(within(dialog).getByRole("button", { name: "Create login" }));
 
-    expect(await screen.findByText("This BD already has a login. Refresh to see it.")).toBeTruthy();
+    expect(await screen.findByText("This Creator Manager already has a login. Refresh to view it.")).toBeTruthy();
   });
 
   it("disables an active login", async () => {
@@ -475,7 +475,7 @@ describe("AffiliateBusinessDeveloperLoginPanel", () => {
     expect((screen.getByRole("button", { name: "Enable" }) as HTMLButtonElement).disabled).toBe(
       true,
     );
-    expect(screen.getByText(/Restoring the BD does not enable it again/)).toBeTruthy();
+    expect(screen.getByText(/Restoring the Creator Manager won't re-enable it automatically/)).toBeTruthy();
     expect(
       (
         screen.getByRole("button", {
@@ -496,7 +496,7 @@ describe("AffiliateBusinessDeveloperLoginPanel", () => {
         }) as HTMLButtonElement
       ).disabled,
     ).toBe(true);
-    expect(screen.getByText(/An archived BD cannot get a login/)).toBeTruthy();
+    expect(screen.getByText(/Archived Creator Managers can't have a login/)).toBeTruthy();
   });
 
   it("removes the login only after confirmation", async () => {
@@ -518,12 +518,12 @@ describe("AffiliateBusinessDeveloperLoginPanel", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Remove login" }));
     const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByText(/Remove the login maria@example.com\?/)).toBeTruthy();
+    expect(within(dialog).getByText(/Remove login maria@example.com\?/)).toBeTruthy();
     expect(result).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole("button", { name: "Remove login" }));
 
     await waitFor(() => expect(workspace.getBusinessDeveloper("bd-1")?.login).toBeNull());
-    expect(await screen.findByText("This BD cannot sign in yet")).toBeTruthy();
+    expect(await screen.findByText("This Creator Manager can't sign in yet")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Remove login" })).toBeNull();
   });
 });

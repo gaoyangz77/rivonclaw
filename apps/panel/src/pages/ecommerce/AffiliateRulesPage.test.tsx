@@ -107,8 +107,8 @@ describe("Creator rules page", () => {
       "Daily outreach limit",
       "Post-fulfillment sales follow-up",
       "Approvals",
-      "BD team rules",
-      "Message range",
+      "Creator Manager rules",
+      "Message lookback",
     ]);
     expect(AFFILIATE_RULES_ENTRIES.map((entry) => entry.accountOnly ?? false)).toEqual([
       false, false, false, false, false, true, true, true,
@@ -143,8 +143,8 @@ describe("Creator rules page", () => {
 
     for (const [title, id] of [
       ["Approvals", "approval-policies"],
-      ["BD team rules", "creator-business"],
-      ["Message range", "lookback"],
+      ["Creator Manager rules", "creator-business"],
+      ["Message lookback", "lookback"],
     ] as const) {
       fireEvent.click(screen.getByRole("button", { name: new RegExp(title) }));
       expect(screen.getByTestId(id), title).toBeTruthy();

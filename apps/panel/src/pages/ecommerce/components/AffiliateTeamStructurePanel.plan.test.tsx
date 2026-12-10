@@ -68,7 +68,7 @@ describe("AffiliateTeamStructurePanel plan notices (ADR-136)", () => {
   it("changes nothing while credit plans are off", () => {
     seedPlan(entityStore, { enabled: false, group: "STARTER", catalog: true });
     render(<AffiliateTeamStructurePanel />);
-    expect(screen.queryByText("Your plan does not include this")).toBeNull();
+    expect(screen.queryByText("Not included in your plan")).toBeNull();
     for (const name of ["Add team lead", "Add region admin", "Edit", "Archive"]) {
       for (const control of buttons(name)) expect(control.disabled, name).toBe(false);
     }
@@ -77,7 +77,7 @@ describe("AffiliateTeamStructurePanel plan notices (ADR-136)", () => {
   it("tells a plan without team permissions and disables every structure change", () => {
     seedPlan(entityStore, { enabled: true, group: "STARTER", catalog: true });
     render(<AffiliateTeamStructurePanel />);
-    expect(screen.getByText("Starter does not include this feature. It needs Professional or above.")).toBeTruthy();
+    expect(screen.getByText("Starter doesn't include this feature. Upgrade to Professional or higher to unlock it.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "View plans" })).toBeTruthy();
     for (const name of ["Add team lead", "Add region admin", "Edit", "Archive"]) {
       for (const control of buttons(name)) expect(control.disabled, name).toBe(true);
@@ -96,7 +96,7 @@ describe("AffiliateTeamStructurePanel plan notices (ADR-136)", () => {
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Archive" }));
     await waitFor(() =>
-      expect(screen.getByText("Starter does not include this feature. It needs Professional or above.")).toBeTruthy(),
+      expect(screen.getByText("Starter doesn't include this feature. Upgrade to Professional or higher to unlock it.")).toBeTruthy(),
     );
     expect(mocks.showToast).not.toHaveBeenCalled();
   });

@@ -101,7 +101,8 @@ describe("what the system understood", () => {
     expect(mocks.fetch.mock.calls.map(([id]) => id)).toEqual(["a"]);
     expect(within(panel()).queryByRole("combobox")).toBeNull();
     expect(within(panel()).getByText("30-day GMV is at most 50")).toBeTruthy();
-    expect(within(panel()).queryByText(/USD/)).toBeNull();
+    // The currency note itself names USD as an example, so look only at the rule's amount.
+    expect(within(panel()).queryByText(/at most 50 USD/)).toBeNull();
     expect(within(panel()).getByText(text("currencyNote"))).toBeTruthy();
   });
 

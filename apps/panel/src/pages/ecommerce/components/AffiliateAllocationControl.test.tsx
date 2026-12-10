@@ -62,13 +62,13 @@ function view(owner: string | null = null, onChanged = vi.fn().mockResolvedValue
 
 it("offers Assign for a public-pool Creator and Change plus release for an owned one", () => {
   view(null);
-  expect(screen.getByRole("button", { name: "Assign BD" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Assign Creator Manager" })).toBeTruthy();
   expect(
     screen.queryByRole("button", { name: i18n.t("ecommerce.affiliateWorkspace.releaseCreator") }),
   ).toBeNull();
   cleanup();
   view("bd-a");
-  expect(screen.getByRole("button", { name: "Change BD" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Change Creator Manager" })).toBeTruthy();
   expect(
     screen.getByRole("button", { name: i18n.t("ecommerce.affiliateWorkspace.releaseCreator") }),
   ).toBeTruthy();
@@ -77,7 +77,7 @@ it("offers Assign for a public-pool Creator and Change plus release for an owned
 it("reads the assignable BDs only once the dialog opens, for this Creator", () => {
   view(null);
   expect(mocks.candidateCalls.every((call) => call.skip)).toBe(true);
-  fireEvent.click(screen.getByRole("button", { name: "Assign BD" }));
+  fireEvent.click(screen.getByRole("button", { name: "Assign Creator Manager" }));
   const last = mocks.candidateCalls.at(-1)!;
   expect(last.skip).toBe(false);
   expect(last.variables).toEqual({ creatorRelationshipId: "relationship-1" });
@@ -96,8 +96,8 @@ it("names the chosen BD explicitly, never a random assignment, and refreshes the
       },
     },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Assign BD" }));
-  fireEvent.click(screen.getByRole("button", { name: "Business developer" }));
+  fireEvent.click(screen.getByRole("button", { name: "Assign Creator Manager" }));
+  fireEvent.click(screen.getByRole("button", { name: "Creator Manager" }));
   fireEvent.click(screen.getByText("Bob"));
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "Assign" }));
@@ -118,8 +118,8 @@ it("names the chosen BD explicitly, never a random assignment, and refreshes the
 
 it("does not list the current owner as a candidate", () => {
   view("bd-a");
-  fireEvent.click(screen.getByRole("button", { name: "Change BD" }));
-  fireEvent.click(screen.getByRole("button", { name: "Business developer" }));
+  fireEvent.click(screen.getByRole("button", { name: "Change Creator Manager" }));
+  fireEvent.click(screen.getByRole("button", { name: "Creator Manager" }));
   expect(screen.queryByText("Alice")).toBeNull();
   expect(screen.getByText("Bob")).toBeTruthy();
 });
@@ -127,13 +127,13 @@ it("does not list the current owner as a candidate", () => {
 it("shows the refusal when the BD list cannot be read, and the empty state when no BD covers the shops", () => {
   view(null);
   mocks.candidates.error = new Error("outside your region");
-  fireEvent.click(screen.getByRole("button", { name: "Assign BD" }));
+  fireEvent.click(screen.getByRole("button", { name: "Assign Creator Manager" }));
   expect(screen.getByText("outside your region")).toBeTruthy();
   cleanup();
   mocks.candidates.error = undefined;
   mocks.candidates.data = { affiliateAssignableBusinessDevelopers: [] };
   view(null);
-  fireEvent.click(screen.getByRole("button", { name: "Assign BD" }));
+  fireEvent.click(screen.getByRole("button", { name: "Assign Creator Manager" }));
   expect(screen.getByText(i18n.t("ecommerce.affiliateStaff.allocateEmpty"))).toBeTruthy();
 });
 
@@ -143,8 +143,8 @@ it("shows the translated Backend refusal and leaves everything unchanged when th
   mocks.assign.mockRejectedValue(
     new Error(i18n.t("ecommerce.affiliateStaff.creatorOutsideRegionScope")),
   );
-  fireEvent.click(screen.getByRole("button", { name: "Assign BD" }));
-  fireEvent.click(screen.getByRole("button", { name: "Business developer" }));
+  fireEvent.click(screen.getByRole("button", { name: "Assign Creator Manager" }));
+  fireEvent.click(screen.getByRole("button", { name: "Creator Manager" }));
   fireEvent.click(screen.getByText("Alice"));
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "Assign" }));
@@ -170,8 +170,8 @@ it("expects the owner the dialog opened on when reassigning an owned Creator", a
       },
     },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Change BD" }));
-  fireEvent.click(screen.getByRole("button", { name: "Business developer" }));
+  fireEvent.click(screen.getByRole("button", { name: "Change Creator Manager" }));
+  fireEvent.click(screen.getByRole("button", { name: "Creator Manager" }));
   fireEvent.click(screen.getByText("Bob"));
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "Assign" }));
@@ -187,8 +187,8 @@ it("warns, without blocking the save, when the chosen BD does not cover every sh
     ],
   };
   view(null);
-  fireEvent.click(screen.getByRole("button", { name: "Assign BD" }));
-  fireEvent.click(screen.getByRole("button", { name: "Business developer" }));
+  fireEvent.click(screen.getByRole("button", { name: "Assign Creator Manager" }));
+  fireEvent.click(screen.getByRole("button", { name: "Creator Manager" }));
   fireEvent.click(screen.getByText("Bob"));
   expect(
     screen.getByText(
@@ -207,8 +207,8 @@ it("shows the owner-changed message and refreshes when someone else changed the 
     errors: [{ extensions: { code: "AFFILIATE_CREATOR_OWNER_CHANGED" } }],
     message: "English",
   });
-  fireEvent.click(screen.getByRole("button", { name: "Change BD" }));
-  fireEvent.click(screen.getByRole("button", { name: "Business developer" }));
+  fireEvent.click(screen.getByRole("button", { name: "Change Creator Manager" }));
+  fireEvent.click(screen.getByRole("button", { name: "Creator Manager" }));
   fireEvent.click(screen.getByText("Bob"));
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "Assign" }));

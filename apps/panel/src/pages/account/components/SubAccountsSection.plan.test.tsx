@@ -75,9 +75,9 @@ describe("SubAccountsSection plan notices (ADR-136)", () => {
     seedPlan(entityStore, { enabled: false, group: "STARTER", subAccounts: { active: 9, limit: 0 } });
     render(<SubAccountsSection />);
     expect(screen.queryByText(/^Sub-accounts \d/)).toBeNull();
-    expect(screen.queryByText("Your plan's limit is reached")).toBeNull();
-    expect(screen.queryByText("Your plan does not include this")).toBeNull();
-    expect(button("New sub-account").disabled).toBe(false);
+    expect(screen.queryByText("Plan limit reached")).toBeNull();
+    expect(screen.queryByText("Not included in your plan")).toBeNull();
+    expect(button("New team member").disabled).toBe(false);
     expect(button("Enable").disabled).toBe(false);
     expect(button("New role").disabled).toBe(false);
   });
@@ -85,9 +85,9 @@ describe("SubAccountsSection plan notices (ADR-136)", () => {
   it("counts the sub-accounts while a slot is free", () => {
     seedPlan(entityStore, { enabled: true, group: "PROFESSIONAL", catalog: true, subAccounts: { active: 2, limit: 3 } });
     render(<SubAccountsSection />);
-    expect(screen.getByText("Sub-accounts 2 / 3")).toBeTruthy();
-    expect(screen.queryByText("Your plan's limit is reached")).toBeNull();
-    expect(button("New sub-account").disabled).toBe(false);
+    expect(screen.getByText("Team members 2 / 3")).toBeTruthy();
+    expect(screen.queryByText("Plan limit reached")).toBeNull();
+    expect(button("New team member").disabled).toBe(false);
     expect(button("Enable").disabled).toBe(false);
     expect(button("New role").disabled).toBe(false);
   });
@@ -95,10 +95,10 @@ describe("SubAccountsSection plan notices (ADR-136)", () => {
   it("stops adding and re-enabling once the limit is reached, and says so", () => {
     seedPlan(entityStore, { enabled: true, group: "PROFESSIONAL", catalog: true, subAccounts: { active: 3, limit: 3 } });
     render(<SubAccountsSection />);
-    expect(screen.getByText("Sub-accounts 3 / 3")).toBeTruthy();
-    expect(screen.getByText("Your plan's limit is reached")).toBeTruthy();
-    expect(screen.getByText("Your plan allows 3 sub-accounts and 3 are in use.")).toBeTruthy();
-    expect(button("New sub-account").disabled).toBe(true);
+    expect(screen.getByText("Team members 3 / 3")).toBeTruthy();
+    expect(screen.getByText("Plan limit reached")).toBeTruthy();
+    expect(screen.getByText("Your plan includes 3 team members, and 3 are currently in use.")).toBeTruthy();
+    expect(button("New team member").disabled).toBe(true);
     expect(button("Enable").disabled).toBe(true);
     // Disabling and roles are not slots.
     expect(button("Disable").disabled).toBe(false);
@@ -108,11 +108,11 @@ describe("SubAccountsSection plan notices (ADR-136)", () => {
   it("shows the limit notice from the start on a plan with no sub-accounts, and locks the roles", () => {
     seedPlan(entityStore, { enabled: true, group: "STARTER", catalog: true, subAccounts: { active: 0, limit: 0 } });
     render(<SubAccountsSection />);
-    expect(screen.getByText("Sub-accounts 0 / 0")).toBeTruthy();
-    expect(screen.getByText("Your plan allows 0 sub-accounts and 0 are in use.")).toBeTruthy();
-    expect(button("New sub-account").disabled).toBe(true);
+    expect(screen.getByText("Team members 0 / 0")).toBeTruthy();
+    expect(screen.getByText("Your plan includes 0 team members, and 0 are currently in use.")).toBeTruthy();
+    expect(button("New team member").disabled).toBe(true);
     const roles = document.querySelector('[data-tutorial-id="account-roles"]') as HTMLElement;
-    expect(screen.getByText("Starter does not include this feature. It needs Professional or above.")).toBeTruthy();
+    expect(screen.getByText("Starter doesn't include this feature. Upgrade to Professional or higher to unlock it.")).toBeTruthy();
     expect(button("New role", roles).disabled).toBe(true);
     expect(button("Edit", roles).disabled).toBe(true);
     expect(button("Delete", roles).disabled).toBe(true);
@@ -122,7 +122,7 @@ describe("SubAccountsSection plan notices (ADR-136)", () => {
     seedPlan(entityStore, { enabled: true, group: "PROFESSIONAL", catalog: true, subAccounts: { active: 1, limit: 3 } });
     (mocks.subAccounts as { planRefusal: unknown }).planRefusal = limitRefusal(3, 3);
     render(<SubAccountsSection />);
-    expect(screen.getByText("Your plan allows 3 sub-accounts and 3 are in use.")).toBeTruthy();
+    expect(screen.getByText("Your plan includes 3 team members, and 3 are currently in use.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "View plans" })).toBeTruthy();
   });
 
@@ -141,7 +141,7 @@ describe("SubAccountsSection plan notices (ADR-136)", () => {
       />,
     );
     const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByText("Starter does not include this feature. It needs Professional or above.")).toBeTruthy();
+    expect(within(dialog).getByText("Starter doesn't include this feature. Upgrade to Professional or higher to unlock it.")).toBeTruthy();
   });
 
   it("will not turn a paused sub-account back on from the form when the limit is reached", () => {

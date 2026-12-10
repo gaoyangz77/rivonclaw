@@ -221,7 +221,7 @@ describe("Affiliate setting groups in the shared section", () => {
     expect(create.disabled).toBe(false);
     fireEvent.click(create);
 
-    await screen.findByText("Account setting saved. Shops that follow it will be updated shortly.");
+    await screen.findByText("Account setting saved. Stores that follow it will update shortly.");
     expect(mutations()).toEqual([
       { input: { group: "AFFILIATE_DECISION_THRESHOLDS", decisionThresholds: { minExpectedSalesUnits: 3.5 } } },
     ]);
@@ -229,7 +229,7 @@ describe("Affiliate setting groups in the shared section", () => {
       minExpectedSalesUnits: 3.5,
     });
     // The shop that is not following lists its own value, as the number it holds.
-    const list = within(card.parentElement!).getByText(/Shops with exceptions · 1/).closest("section")!;
+    const list = within(card.parentElement!).getByText(/Stores with exceptions · 1/).closest("section")!;
     expect(within(list).getByText("≥ 5")).toBeTruthy();
   });
 
@@ -270,17 +270,17 @@ describe("Affiliate setting groups in the shared section", () => {
     expect(within(strip).getByText("When a creator applies for a sample")).toBeTruthy();
 
     const panel = await within(card).findByTestId("affiliate-sample-review-understood");
-    expect(await within(panel).findByText("Automatic rejection")).toBeTruthy();
-    expect(within(panel).getByText("In force · no AI or person looks at it")).toBeTruthy();
+    expect(await within(panel).findByText("Auto-reject")).toBeTruthy();
+    expect(within(panel).getByText("Active · runs without AI or team review")).toBeTruthy();
     expect(
       within(panel).getByText(
-        "At least 2 of these 3 hold: 30-day GMV is at most 50 (a missing value counts too) · Follower count is at most 2000 · 90-day fulfillment rate is at most 40%",
+        "At least 2 of these 3 apply: 30-day GMV is at most 50 (includes missing values) · Follower count is at most 2000 · 90-day fulfillment rate is at most 40%",
       ),
     ).toBeTruthy();
-    expect(within(panel).getByText("Conditions that cannot be checked")).toBeTruthy();
+    expect(within(panel).getByText("Conditions that can't be checked automatically")).toBeTruthy();
     expect(within(panel).getByText(/no returns in 30 days/)).toBeTruthy();
     expect(within(panel).getByText("Check that the creator appears on camera.")).toBeTruthy();
-    expect(within(panel).getByText("Automatic rules only reject or ignore applications. They never approve one.")).toBeTruthy();
+    expect(within(panel).getByText("Automatic rules can only reject or ignore applications—they never approve automatically.")).toBeTruthy();
     // The shop whose result it shows is the one that follows; the shop with its own value is not listed.
     expect(mocks.query.mock.calls.filter(([options]) => options.query === AFFILIATE_SAMPLE_REVIEW_RULE_SET_QUERY).map(([options]) => options.variables)).toEqual([
       { shopId: "follow" },
@@ -300,7 +300,7 @@ describe("Affiliate setting groups in the shared section", () => {
     const card = (await screen.findByText("Sample review · Account setting")).closest("section")!;
 
     const panel = await within(card).findByTestId("affiliate-sample-review-understood");
-    expect(await within(panel).findByText("Could not load what the system understood. Try again.")).toBeTruthy();
+    expect(await within(panel).findByText("Couldn't load interpreted rules. Try again.")).toBeTruthy();
     expect(logged).toHaveBeenCalledWith(expect.stringContaining("sample review rule set"), failure);
     logged.mockRestore();
   });
@@ -311,19 +311,19 @@ describe("Affiliate setting groups in the shared section", () => {
     await screen.findByText("Post-fulfillment sales follow-up · Account setting");
 
     const create = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
-    fireEvent.click(screen.getByRole("checkbox", { name: /Follow up with creators who bring few orders/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Follow up with creators who have low orders/ }));
     // Enabled but incomplete: nothing to save yet.
     expect(create.disabled).toBe(true);
 
-    fireEvent.change(screen.getByLabelText("Fewer than how many orders counts as few"), { target: { value: "3" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add a check" }));
-    fireEvent.change(screen.getByLabelText("Check 1 (day after the latest video)"), { target: { value: "7" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add a check" }));
-    fireEvent.change(screen.getByLabelText("Check 2 (day after the latest video)"), { target: { value: "8" } });
-    expect(screen.getAllByText(/A day must be a whole number from 1 to 88/)).toHaveLength(1);
+    fireEvent.change(screen.getByLabelText("Low-order threshold (fewer than)"), { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add checkpoint" }));
+    fireEvent.change(screen.getByLabelText("Checkpoint 1 (days after latest video)"), { target: { value: "7" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add checkpoint" }));
+    fireEvent.change(screen.getByLabelText("Checkpoint 2 (days after latest video)"), { target: { value: "8" } });
+    expect(screen.getAllByText(/Enter a whole number from 1 to 88/)).toHaveLength(1);
     expect(create.disabled).toBe(true);
 
-    fireEvent.change(screen.getByLabelText("Check 2 (day after the latest video)"), { target: { value: "14" } });
+    fireEvent.change(screen.getByLabelText("Checkpoint 2 (days after latest video)"), { target: { value: "14" } });
     expect(create.disabled).toBe(false);
     fireEvent.click(create);
 
@@ -344,13 +344,13 @@ describe("Affiliate setting groups in the shared section", () => {
     await renderGroups();
     fireEvent.click(screen.getByRole("button", { name: /Post-fulfillment sales follow-up/ }));
     await screen.findByText("Post-fulfillment sales follow-up · Account setting");
-    fireEvent.click(screen.getByRole("checkbox", { name: /Follow up with creators who bring few orders/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Follow up with creators who have low orders/ }));
 
-    const add = screen.getByRole("button", { name: "Add a check" }) as HTMLButtonElement;
+    const add = screen.getByRole("button", { name: "Add checkpoint" }) as HTMLButtonElement;
     for (let count = 0; count < 3; count += 1) fireEvent.click(add);
     expect(add.disabled).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Remove check 2" }));
-    expect(screen.queryByLabelText("Check 3 (day after the latest video)")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Remove checkpoint 2" }));
+    expect(screen.queryByLabelText("Checkpoint 3 (days after latest video)")).toBeNull();
     expect(add.disabled).toBe(false);
   });
 });

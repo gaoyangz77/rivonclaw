@@ -60,22 +60,22 @@ afterEach(cleanup);
 describe("InventoryManagementPage plan notices (ADR-136)", () => {
   it("changes nothing while credit plans are off", () => {
     mount(plainPlanStore({ enabled: false }));
-    expect(screen.queryByText("Inventory Management: Your plan does not include this")).toBeNull();
-    expect(button("Add WMS Account").disabled).toBe(false);
+    expect(screen.queryByText("Inventory management: Not included in your plan")).toBeNull();
+    expect(button("Add WMS account").disabled).toBe(false);
     expect(button("Sync warehouses").disabled).toBe(false);
   });
 
   it("tells a plan without the WMS feature at the top and disables every WMS write and sync", () => {
     mount(plainPlanStore({ enabled: true, group: "PROFESSIONAL" }));
-    expect(screen.getByText("Inventory Management: Your plan does not include this")).toBeTruthy();
-    expect(screen.getByText("Professional does not include this feature. It needs Growth or above.")).toBeTruthy();
+    expect(screen.getByText("Inventory management: Not included in your plan")).toBeTruthy();
+    expect(screen.getByText("Professional doesn't include this feature. Upgrade to Growth or higher to unlock it.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "View plans" })).toBeTruthy();
-    for (const name of ["Add WMS Account", "Sync warehouses", "Edit"]) {
+    for (const name of ["Add WMS account", "Sync warehouses", "Edit"]) {
       expect(button(name).disabled, name).toBe(true);
     }
     // The rarer row actions sit in the row's menu; they are disabled there too.
     fireEvent.click(screen.getByRole("button", { name: /Main WMS/ }));
-    for (const name of ["Sync Inventory Goods", "Delete"]) {
+    for (const name of ["Sync catalog items", "Delete"]) {
       const item = screen.getByRole("menuitem", { name }) as HTMLButtonElement;
       expect(item.disabled, name).toBe(true);
     }
@@ -83,8 +83,8 @@ describe("InventoryManagementPage plan notices (ADR-136)", () => {
 
   it("offers everything to a plan that has the feature", () => {
     mount(plainPlanStore({ enabled: true, group: "GROWTH" }));
-    expect(screen.queryByText("Inventory Management: Your plan does not include this")).toBeNull();
-    expect(button("Add WMS Account").disabled).toBe(false);
+    expect(screen.queryByText("Inventory management: Not included in your plan")).toBeNull();
+    expect(button("Add WMS account").disabled).toBe(false);
   });
 
   it("shows a refused WMS request as the plan notice instead of the raw message", () => {
@@ -99,8 +99,8 @@ describe("InventoryManagementPage plan notices (ADR-136)", () => {
         },
       }),
     );
-    const section = screen.getByText("WMS Accounts").closest("[data-tutorial-id='shops-wms']") as HTMLElement;
-    expect(within(section).getByText("Starter does not include this feature. It needs Growth or above.")).toBeTruthy();
+    const section = screen.getByText("WMS accounts").closest("[data-tutorial-id='shops-wms']") as HTMLElement;
+    expect(within(section).getByText("Starter doesn't include this feature. Upgrade to Growth or higher to unlock it.")).toBeTruthy();
   });
 
   it("keeps showing the raw message of a failure that is not the plan's", () => {

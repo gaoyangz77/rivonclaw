@@ -16,7 +16,7 @@ afterEach(() => {
   signOut(entityStore);
 });
 
-const MISSING = "Starter does not include this feature. It needs Growth or above.";
+const MISSING = "Starter doesn't include this feature. Upgrade to Growth or higher to unlock it.";
 const label = (key: string) => i18n.t(key);
 // A switch's name starts with its own label; another switch's hint may quote that label further in.
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

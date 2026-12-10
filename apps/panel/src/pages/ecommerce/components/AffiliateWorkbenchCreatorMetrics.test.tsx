@@ -110,6 +110,6 @@ it("uses clear Chinese metric names and follows live language changes", async ()
     await i18n.changeLanguage("en");
   });
   expect(screen.getByText("Average video views")).toBeTruthy();
-  expect(screen.getByText("Reporting period not specified")).toBeTruthy();
+  expect(screen.getByText("Period not reported")).toBeTruthy();
   expect(screen.queryByText("统计周期未注明")).toBeNull();
 });
