@@ -1,3 +1,4 @@
+import { resolveWebMediaSrc } from "../../../lib/media-host-url.js";
 import { LoadedListBackToTop } from "../../../components/navigation/LoadedListBackToTop.js";
 import { AffiliateSampleShipmentWarning } from "./AffiliateSampleShipment.js";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -1719,7 +1720,7 @@ function EntityIdentity(props: {
     <div className="affiliate-workbench-entity-identity">
       {props.avatarUrl && !avatarFailed ? (
         <img
-          src={props.avatarUrl}
+          src={resolveWebMediaSrc(props.avatarUrl)}
           alt=""
           className="affiliate-workbench-entity-avatar"
           onError={() => setAvatarFailed(true)}

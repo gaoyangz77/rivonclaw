@@ -1,3 +1,4 @@
+import { resolveWebMediaSrc } from "../../lib/media-host-url.js";
 import { LoadedListBackToTop } from "../../components/navigation/LoadedListBackToTop.js";
 import { useEffect, useRef, useState } from "react";
 import { useLazyQuery, useMutation, useQuery } from "@apollo/client/react";
@@ -4046,7 +4047,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                                 disabled={resolveProductState.loading}
                               >
                                 {item.coverImage && !privacyMode ? (
-                                  <img src={item.coverImage} alt="" />
+                                  <img src={resolveWebMediaSrc(item.coverImage)} alt="" />
                                 ) : (
                                   <div className="affiliate-shop-product-chip-icon">
                                     <ShopIcon />
@@ -4161,7 +4162,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                                 it falls back to the same empty-state box, which
                                 also means the cover is never requested. */}
                               {rowPreview.coverImage && !privacyMode ? (
-                                <img src={rowPreview.coverImage} alt="" />
+                                <img src={resolveWebMediaSrc(rowPreview.coverImage)} alt="" />
                               ) : (
                                 <div className="affiliate-campaign-product-preview-placeholder">
                                   <ShopIcon />
@@ -5079,7 +5080,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                                 <div className="affiliate-campaign-message-product-card">
                                   {/* Same plain-<img> masking as the product rows above. */}
                                   {productPreview.coverImage && !privacyMode ? (
-                                    <img src={productPreview.coverImage} alt="" />
+                                    <img src={resolveWebMediaSrc(productPreview.coverImage)} alt="" />
                                   ) : (
                                     <span>
                                       <ShopIcon />
@@ -5468,7 +5469,7 @@ function CampaignCreatorStateRow({
           <div className="affiliate-campaign-creator-avatar">
             {profile?.avatarUrl && !avatarFailed ? (
               <img
-                src={profile.avatarUrl}
+                src={resolveWebMediaSrc(profile.avatarUrl)}
                 alt=""
                 onError={() => setAvatarFailed(true)}
               />

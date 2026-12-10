@@ -205,7 +205,9 @@ describe("RemoteMediaImage", () => {
     );
 
     const img = screen.getByAltText("web creator avatar");
-    expect(img.getAttribute("src")).toBe(sourceUrl);
+    expect(img.getAttribute("src")).toBe(
+      "https://media.tkcopilot.com/tt/p16-oec-general-useast5.ttcdn-us.com/web-avatar.jpeg",
+    );
     expect(fetchJsonMock).not.toHaveBeenCalled();
 
     fireEvent.error(img);
@@ -251,5 +253,39 @@ describe("RemoteMediaImage", () => {
       expect(onImageError).toHaveBeenCalledTimes(1);
     });
     expect(screen.queryByAltText("same url failure")).toBeNull();
+  });
+
+  it("loads TikTok images through the media host on the web host", () => {
+    hostState.mediaCache = false;
+    render(
+      <RemoteMediaImage
+        alt="web host media"
+        sourceUrl="https://p16-oec-sg.ibyteimg.com/web.jpeg?x-signature=a"
+      />,
+    );
+
+    expect(screen.getByAltText("web host media").getAttribute("src")).toBe(
+      "https://media.tkcopilot.com/tt/p16-oec-sg.ibyteimg.com/web.jpeg?x-signature=a",
+    );
+    expect(fetchJsonMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps non-TikTok URLs unchanged on the web host", () => {
+    hostState.mediaCache = false;
+    render(<RemoteMediaImage alt="web host other" sourceUrl="https://example.com/o.jpeg" />);
+
+    expect(screen.getByAltText("web host other").getAttribute("src")).toBe("https://example.com/o.jpeg");
+  });
+
+  it("does not use the media host on Desktop", async () => {
+    const sourceUrl = "https://p16-oec-sg.ibyteimg.com/desktop.jpeg";
+    fetchJsonMock.mockResolvedValueOnce({ sourceUrl, url: sourceUrl, proxied: false, route: "global" });
+
+    render(<RemoteMediaImage alt="desktop media" sourceUrl={sourceUrl} />);
+
+    await waitFor(() => expect(fetchJsonMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => {
+      expect(screen.getByAltText("desktop media").getAttribute("src")).toBe(sourceUrl);
+    });
   });
 });

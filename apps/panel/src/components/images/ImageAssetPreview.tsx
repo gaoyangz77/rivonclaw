@@ -1,3 +1,4 @@
+import { resolveWebMediaSrc } from "../../lib/media-host-url.js";
 import { useEffect, useState } from "react";
 
 export interface ImageAssetPreviewProps {
@@ -34,7 +35,7 @@ export function ImageAssetPreview({
     >
       {src && status !== "failed" && (
         <img
-          src={src}
+          src={resolveWebMediaSrc(src)}
           alt={alt}
           onLoad={() => setStatus("loaded")}
           onError={() => setStatus("failed")}

@@ -1,3 +1,4 @@
+import { resolveWebMediaSrc } from "../../../lib/media-host-url.js";
 import { useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
@@ -46,7 +47,7 @@ const EvidenceImageThumb = observer(function EvidenceImageThumb({
       target="_blank"
       aria-label={label}
     >
-      <img alt={label} loading="lazy" onError={() => setFailed(true)} src={image.url} />
+      <img alt={label} loading="lazy" onError={() => setFailed(true)} src={resolveWebMediaSrc(image.url)} />
     </a>
   );
 });
@@ -78,7 +79,7 @@ const EvidenceVideoThumb = observer(function EvidenceVideoThumb({
         }}
       >
         {video.coverUrl && !coverFailed && (
-          <img alt="" loading="lazy" onError={() => setCoverFailed(true)} src={video.coverUrl} />
+          <img alt="" loading="lazy" onError={() => setCoverFailed(true)} src={resolveWebMediaSrc(video.coverUrl)} />
         )}
         <span className="cs-order-evidence-play" aria-hidden="true">
           &#9654;

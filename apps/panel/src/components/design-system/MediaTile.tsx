@@ -1,3 +1,4 @@
+import { resolveWebMediaSrc } from "../../lib/media-host-url.js";
 import { Children, useId, useState, type ReactNode } from "react";
 import { ChevronRight, ExternalLink, Play, Radio, Video } from "lucide-react";
 import "./tk-v1.css";
@@ -78,7 +79,7 @@ function VideoTile({ props, rootClass }: { props: TkMediaVideoTileProps; rootCla
       {cover ? (
         <img
           className="tk-v1-media-tile-image"
-          src={cover}
+          src={resolveWebMediaSrc(cover)}
           alt={props.coverAlt ?? ""}
           loading="lazy"
           referrerPolicy="no-referrer"

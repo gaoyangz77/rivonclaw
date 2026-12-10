@@ -5,6 +5,7 @@ import { routeFirstPartyUrl } from "@rivonclaw/core";
 import { API, clientPath } from "@rivonclaw/core/api-contract";
 import { DEFAULTS } from "@rivonclaw/core/defaults";
 import { fetchJson } from "../../api/client.js";
+import { toMediaHostUrl } from "../../lib/media-host-url.js";
 import { usePrivacyMode } from "../design-system/Privacy.js";
 
 type MediaCacheResolveResponse = {
@@ -67,16 +68,16 @@ function resolveImmediateMediaUrl(
 ): string | undefined {
   const firstPartyUrl = resolveFirstPartyObjectStorageUrl(sourceUrl);
   if (firstPartyUrl) return firstPartyUrl;
-  // Without Desktop's media cache the browser loads the image directly from its source URL.
-  if (!hostSupports("mediaCache")) return sourceUrl;
+  // Without Desktop's media cache (web host) TikTok images load through the media host.
+  if (!hostSupports("mediaCache")) return toMediaHostUrl(sourceUrl) ?? sourceUrl;
   return resolvedUrlCache.get(cacheKey(sourceUrl, cachePolicy));
 }
 
 function resolveRemoteMediaUrl(sourceUrl: string, cachePolicy: "auto" | "force"): Promise<string> {
   const firstPartyUrl = resolveFirstPartyObjectStorageUrl(sourceUrl);
   if (firstPartyUrl) return Promise.resolve(firstPartyUrl);
-  // Without Desktop's media cache the browser loads the image from its own origin.
-  if (!hostSupports("mediaCache")) return Promise.resolve(sourceUrl);
+  // Without Desktop's media cache (web host) TikTok images load through the media host.
+  if (!hostSupports("mediaCache")) return Promise.resolve(toMediaHostUrl(sourceUrl) ?? sourceUrl);
 
   const key = cacheKey(sourceUrl, cachePolicy);
   const cached = resolvedUrlCache.get(key);
