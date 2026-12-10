@@ -429,13 +429,13 @@ export class AgentChatController {
 
   // --- Files -----------------------------------------------------------------------------------
 
-  preview(path: string, deps?: PreviewDeps) {
-    return loadPreview(this.api, path, deps);
+  preview(sessionId: string, path: string, deps?: PreviewDeps) {
+    return loadPreview(this.api, sessionId, path, deps);
   }
 
-  async download(path: string, name: string): Promise<void> {
+  async download(sessionId: string, path: string, name: string): Promise<void> {
     try {
-      startDownload(await this.api.downloadUrl(path), name);
+      startDownload(await this.api.downloadUrl(sessionId, path), name);
     } catch (error) {
       if (error instanceof WorkspaceFileUnavailableError) this.store.setError("fileUnavailable");
       else this.fail("download", error);

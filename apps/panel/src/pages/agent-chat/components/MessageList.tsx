@@ -116,7 +116,8 @@ export const MessageList = observer(function MessageList({
   onSelectStorePrompt,
   highlightDiagnosticPrompts = false,
 }: {
-  onPreview: (path: string, name: string) => void;
+  /** Opens a file of the shown chat; the chat is named because files belong to its subject. */
+  onPreview: (sessionId: string, path: string, name: string) => void;
   onSelectStorePrompt?: (prompt: string, topicId?: string) => void;
   highlightDiagnosticPrompts?: boolean;
 }) {
@@ -203,7 +204,8 @@ export const MessageList = observer(function MessageList({
     );
   }
 
-  const onDownload = (path: string, name: string) => void controller.download(path, name);
+  const onDownload = (path: string, name: string) => void controller.download(sessionId, path, name);
+  const onPreviewFile = (path: string, name: string) => onPreview(sessionId, path, name);
   return (
     <MediaGallery>
       <div className="agent-chat-thread">
@@ -216,7 +218,7 @@ export const MessageList = observer(function MessageList({
         )}
         {!store.historyLoaded && store.historyLoading && <TkLoadingState size="inline" label={t("agentChat.loading")} />}
         {messages.map((message) => (
-          <MessageRow key={message.id} message={message} toolDisplay={toolDisplay} onPreview={onPreview} onDownload={onDownload} />
+          <MessageRow key={message.id} message={message} toolDisplay={toolDisplay} onPreview={onPreviewFile} onDownload={onDownload} />
         ))}
         {waiting && (
           <div className="agent-chat-working" role="status">

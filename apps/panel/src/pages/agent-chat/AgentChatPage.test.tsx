@@ -68,7 +68,7 @@ async function mountPage(overrides: Partial<AgentChatApi> = {}) {
     send: vi.fn(async ({ sessionId }: { sessionId: string }) => ({ runId: "r1", replayed: false, session: session(sessionId, "Quarterly review") })),
     abort: vi.fn(async () => "ABORT_REQUESTED" as const),
     upload: vi.fn(async (sessionId: string, file: File) => ({ path: `uploads/${sessionId}/${file.name}`, name: file.name, sizeBytes: file.size, contentType: "text/csv" })),
-    preview: vi.fn(async (path: string) => ({
+    preview: vi.fn(async (_sessionId: string, path: string) => ({
       file: { path, name: "chart.png", sizeBytes: 10, contentType: "image/png", previewKind: "IMAGE" },
       url: "https://signed.example/chart.png",
     })),
@@ -135,7 +135,7 @@ describe("AgentChatPage", () => {
     expect(within(tool).getByText("2.0 KB")).toBeTruthy();
 
     await user.click(within(tool).getByRole("button", { name: "Download" }));
-    await waitFor(() => expect(api.downloadUrl).toHaveBeenCalledWith("outputs/stock.xlsx"));
+    await waitFor(() => expect(api.downloadUrl).toHaveBeenCalledWith("s1", "outputs/stock.xlsx"));
 
     await live(event(6, "FINAL", { text: "Let me build that.", outcome: "REPLIED" }));
     await waitFor(() => expect(screen.queryByRole("button", { name: "Stop" })).toBeNull());
@@ -154,7 +154,7 @@ describe("AgentChatPage", () => {
         link.dispatchEvent(click);
       });
       expect(click.defaultPrevented).toBe(true);
-      await waitFor(() => expect(api.downloadUrl).toHaveBeenCalledWith("outputs/库存.xlsx"));
+      await waitFor(() => expect(api.downloadUrl).toHaveBeenCalledWith("s1", "outputs/库存.xlsx"));
     });
 
     it("leaves a web link to the browser", async () => {
@@ -172,7 +172,7 @@ describe("AgentChatPage", () => {
     it("tells the person when the Backend refuses the path", async () => {
       const { api, store } = await mountPage({
         ...reply("[x](../secret.xlsx)"),
-        downloadUrl: vi.fn(async (path: string) => {
+        downloadUrl: vi.fn(async (_sessionId: string, path: string) => {
           throw new WorkspaceFileUnavailableError(path);
         }),
       });
@@ -181,7 +181,7 @@ describe("AgentChatPage", () => {
         link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
       });
       await waitFor(() => expect(store.error).toBe("fileUnavailable"));
-      expect(api.downloadUrl).toHaveBeenCalledWith("../secret.xlsx");
+      expect(api.downloadUrl).toHaveBeenCalledWith("s1", "../secret.xlsx");
     });
   });
 
@@ -383,7 +383,7 @@ describe("FilePreviewModal", () => {
     vi.spyOn(controller, "preview").mockResolvedValue({ name: "f", contentType: "x/y", content });
     render(
       <AgentChatServices store={store} controller={controller}>
-        <FilePreviewModal file={{ path: "outputs/f", name: "f" }} onClose={() => {}} />
+        <FilePreviewModal file={{ sessionId: "s1", path: "outputs/f", name: "f" }} onClose={() => {}} />
       </AgentChatServices>,
     );
     return controller;
@@ -395,7 +395,7 @@ describe("FilePreviewModal", () => {
     vi.spyOn(controller, "preview").mockRejectedValue(new WorkspaceFileUnavailableError("outputs/f"));
     render(
       <AgentChatServices store={store} controller={controller}>
-        <FilePreviewModal file={{ path: "outputs/f", name: "f" }} onClose={() => {}} />
+        <FilePreviewModal file={{ sessionId: "s1", path: "outputs/f", name: "f" }} onClose={() => {}} />
       </AgentChatServices>,
     );
     expect(await screen.findByText("This file is no longer available")).toBeTruthy();
@@ -460,7 +460,7 @@ describe("FilePreviewModal", () => {
     vi.spyOn(controller, "preview").mockRejectedValue(new Error("403"));
     render(
       <AgentChatServices store={store} controller={controller}>
-        <FilePreviewModal file={{ path: "outputs/f", name: "f" }} onClose={() => {}} />
+        <FilePreviewModal file={{ sessionId: "s1", path: "outputs/f", name: "f" }} onClose={() => {}} />
       </AgentChatServices>,
     );
     expect(await screen.findByText("Couldn't open the file")).toBeTruthy();

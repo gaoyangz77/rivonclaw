@@ -93,7 +93,7 @@ describe("AgentChatController", () => {
         throw new WorkspaceFileUnavailableError("outputs/a.csv");
       }),
     });
-    await controller.download("outputs/a.csv", "a.csv");
+    await controller.download("s1", "outputs/a.csv", "a.csv");
     expect(store.error).toBe("fileUnavailable");
     expect(store.errorDetail).toBeNull();
   });

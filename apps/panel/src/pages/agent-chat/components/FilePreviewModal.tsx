@@ -110,18 +110,25 @@ function PreviewBody({
 }
 
 /** The window a file opens in: what the file is decides how it is drawn; the download is always there. */
-export function FilePreviewModal({ file, onClose }: { file: { path: string; name: string } | null; onClose: () => void }) {
+export function FilePreviewModal({
+  file,
+  onClose,
+}: {
+  file: { sessionId: string; path: string; name: string } | null;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const controller = useAgentChatController();
   const [state, setState] = useState<State>({ status: "loading" });
   const path = file?.path ?? null;
+  const sessionId = file?.sessionId ?? null;
 
   useEffect(() => {
-    if (!path) return;
+    if (!path || !sessionId) return;
     let current = true;
     setState({ status: "loading" });
     controller
-      .preview(path)
+      .preview(sessionId, path)
       .then((loaded) => current && setState({ status: "ready", content: loaded.content }))
       .catch((error: unknown) => {
         if (!current) return;
@@ -131,7 +138,7 @@ export function FilePreviewModal({ file, onClose }: { file: { path: string; name
     return () => {
       current = false;
     };
-  }, [controller, path]);
+  }, [controller, sessionId, path]);
 
   return (
     <TkModal
@@ -156,13 +163,13 @@ export function FilePreviewModal({ file, onClose }: { file: { path: string; name
         {state.status === "ready" && file && <PreviewBody
             name={file.name}
             content={state.content}
-            onDownload={() => void controller.download(file.path, file.name)}
+            onDownload={() => void controller.download(file.sessionId, file.path, file.name)}
           />}
       </TkModalBody>
       {file && (
         <TkModalFooter
           primary={
-            <TkButton variant="primary" onClick={() => void controller.download(file.path, file.name)}>
+            <TkButton variant="primary" onClick={() => void controller.download(file.sessionId, file.path, file.name)}>
               {t("agentChat.file.download")}
             </TkButton>
           }

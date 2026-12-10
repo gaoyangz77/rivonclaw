@@ -58,7 +58,7 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
   const onboarding = useOnboardingState();
   const storeDiagnosis = useStoreDiagnosticPrompts();
   // UI-only state: which file is open, and whether the chat list covers the page on a narrow screen.
-  const [previewing, setPreviewing] = useState<{ path: string; name: string } | null>(null);
+  const [previewing, setPreviewing] = useState<{ sessionId: string; path: string; name: string } | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const [guidedChatHighlight, setGuidedChatHighlight] = useState(false);
 
@@ -99,8 +99,8 @@ export const AgentChatPageView = observer(function AgentChatPageView() {
     [controller, store],
   );
 
-  const handlePreview = useCallback((path: string, name: string) => {
-    setPreviewing({ path, name });
+  const handlePreview = useCallback((sessionId: string, path: string, name: string) => {
+    setPreviewing({ sessionId, path, name });
   }, []);
 
   const handleSelectStorePrompt = useCallback(

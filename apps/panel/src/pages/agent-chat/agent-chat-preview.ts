@@ -89,11 +89,12 @@ async function fetchChecked(fetchImpl: FetchLike, url: string) {
 /** Everything the preview window needs for one file. */
 export async function loadPreview(
   api: Pick<AgentChatApi, "preview">,
+  sessionId: string,
   path: string,
   deps: PreviewDeps = {},
 ): Promise<{ name: string; contentType: string; content: PreviewContent }> {
   const fetchImpl: FetchLike = deps.fetch ?? ((url) => fetch(url));
-  const { file, url } = await api.preview(path);
+  const { file, url } = await api.preview(sessionId, path);
   const base = { name: file.name, contentType: file.contentType };
   const sizeBytes = file.sizeBytes ?? 0;
 

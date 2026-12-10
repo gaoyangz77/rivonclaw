@@ -58,8 +58,9 @@ export interface AgentChatApi {
   abort(runId: string): Promise<GQL.AgentAbortDisposition>;
   /** Put one file into the chat's workspace folder; the returned path is what `send` takes. */
   upload(sessionId: string, file: File): Promise<AgentChatFile>;
-  preview(path: string): Promise<WorkspaceFilePreviewInfo>;
-  downloadUrl(path: string): Promise<string>;
+  /** A file of one chat: files belong to the chat's subject, so the chat is always named. */
+  preview(sessionId: string, path: string): Promise<WorkspaceFilePreviewInfo>;
+  downloadUrl(sessionId: string, path: string): Promise<string>;
 }
 
 async function query<T>(document: Parameters<ReturnType<typeof getClient>["query"]>[0]["query"], variables: Record<string, unknown>): Promise<T> {
@@ -73,9 +74,9 @@ async function query<T>(document: Parameters<ReturnType<typeof getClient>["query
  * does BAD_USER_INPUT: the only input is the path, and a path the Backend refuses (for example a link
  * the AI wrote that points outside the workspace) names no file the person can get.
  */
-async function queryWorkspaceFile<T>(document: Parameters<typeof query>[0], path: string): Promise<T> {
+async function queryWorkspaceFile<T>(document: Parameters<typeof query>[0], sessionId: string, path: string): Promise<T> {
   try {
-    return await query<T>(document, { path });
+    return await query<T>(document, { path, sessionId });
   } catch (error) {
     const code = graphQLErrorCode(error);
     if (code === "NOT_FOUND" || code === "BAD_USER_INPUT") throw new WorkspaceFileUnavailableError(path);
@@ -165,12 +166,12 @@ export const agentChatApi: AgentChatApi = {
     if (!response.ok) throw await uploadError(response);
     return (await response.json()) as AgentChatFile;
   },
-  async preview(path) {
-    const data = await queryWorkspaceFile<{ workspaceFilePreview: WorkspaceFilePreviewInfo }>(WORKSPACE_FILE_PREVIEW_QUERY, path);
+  async preview(sessionId, path) {
+    const data = await queryWorkspaceFile<{ workspaceFilePreview: WorkspaceFilePreviewInfo }>(WORKSPACE_FILE_PREVIEW_QUERY, sessionId, path);
     return data.workspaceFilePreview;
   },
-  async downloadUrl(path) {
-    const data = await queryWorkspaceFile<{ workspaceFileDownloadUrl: { url: string } }>(WORKSPACE_FILE_DOWNLOAD_URL_QUERY, path);
+  async downloadUrl(sessionId, path) {
+    const data = await queryWorkspaceFile<{ workspaceFileDownloadUrl: { url: string } }>(WORKSPACE_FILE_DOWNLOAD_URL_QUERY, sessionId, path);
     return data.workspaceFileDownloadUrl.url;
   },
 };

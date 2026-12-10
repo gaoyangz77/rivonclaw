@@ -150,8 +150,8 @@ export const DELETE_AGENT_CHAT_SESSION_MUTATION = gql`
 `;
 
 export const WORKSPACE_FILE_PREVIEW_QUERY = gql`
-  query WorkspaceFilePreview($path: String!) {
-    workspaceFilePreview(path: $path) {
+  query WorkspaceFilePreview($path: String!, $sessionId: String!) {
+    workspaceFilePreview(path: $path, sessionId: $sessionId) {
       file {
         path
         name
@@ -166,8 +166,8 @@ export const WORKSPACE_FILE_PREVIEW_QUERY = gql`
 `;
 
 export const WORKSPACE_FILE_DOWNLOAD_URL_QUERY = gql`
-  query WorkspaceFileDownloadUrl($path: String!) {
-    workspaceFileDownloadUrl(path: $path) {
+  query WorkspaceFileDownloadUrl($path: String!, $sessionId: String!) {
+    workspaceFileDownloadUrl(path: $path, sessionId: $sessionId) {
       file {
         path
         name
