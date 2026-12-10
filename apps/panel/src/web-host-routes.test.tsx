@@ -67,6 +67,27 @@ function jsonResponse(body: unknown): Response {
 /** What the viewer's backend allows, per feature; a test flips it before signing in. */
 let viewerFeatures = { chat: true, channels: true, scheduledTasks: true };
 
+/** What the backend returns for `webRefresh.user`: every `ME_FIELDS` field, ingested as `me` at startup. */
+const REFRESH_USER = {
+  __typename: "MeResponse",
+  userId: "u1",
+  email: "owner@example.com",
+  phone: null,
+  name: "Owner",
+  createdAt: "2026-01-01T00:00:00.000Z",
+  enrolledModules: [] as string[],
+  entitlementKeys: [] as string[],
+  accountId: "u1",
+  isOwner: true,
+  permissionScopes: [] as string[],
+  roleName: null,
+  locale: null,
+  timeZone: null,
+  defaultRunProfileId: null,
+  support: null,
+  agent: null,
+};
+
 /** Root fields whose answer is not a list: an object, or null for a nullable one with nothing saved. */
 function rootFieldAnswer(name: string): unknown {
   switch (name) {
@@ -102,7 +123,7 @@ function emptyAnswer(body: string) {
   if (!query) return { data: {} };
   const data: Record<string, unknown> = {};
   if (query.includes("webRefresh")) {
-    return { data: { webRefresh: { accessToken: "tok", user: { userId: "u1", email: "owner@example.com" } } } };
+    return { data: { webRefresh: { accessToken: "tok", user: REFRESH_USER } } };
   }
   for (const definition of parse(query).definitions) {
     if (definition.kind !== "OperationDefinition") continue;
@@ -124,6 +145,8 @@ function installWebHost() {
     return new Response("{}", { status: 404 });
   });
   vi.stubGlobal("fetch", recorder);
+  // With the account known at once, startup opens the subscriptions: a socket that never connects.
+  vi.stubGlobal("WebSocket", class { readyState = 0; close() {} send() {} });
   const host = createWebHost({
     store: {
       clearCloudEntities: () => entityStore.clearCloudEntities(),

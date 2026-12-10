@@ -34,6 +34,7 @@ function makeRawShop(id: string, name: string) {
     alias: null,
     authStatus: "ACTIVE",
     region: "US",
+    timezone: "America/Los_Angeles",
     accessTokenExpiresAt: null,
     refreshTokenExpiresAt: null,
     services: null,
@@ -175,6 +176,12 @@ describe("reconcileMstCollection", () => {
     expect(store.shopLifecycle.status).toBe("ready");
     expect(store.shopLifecycle.generation).toBe(2);
     expect(store.shopLifecycle.lastRefreshReason).toBe("redundant-refresh");
+  });
+
+  it("keeps the shop timezone from an ingested shop list", () => {
+    const store = RootStoreModel.create({});
+    store.replaceShopsFromGraphQL([makeRawShop("shop-1", "Shop One")], "bootstrap");
+    expect(store.shops[0]!.timezone).toBe("America/Los_Angeles");
   });
 
   it("skips collection patches during ingestGraphQLResponse when rows are unchanged", () => {

@@ -92,6 +92,34 @@ describe("web host startup population", () => {
     expect(request.mock.calls.map((c) => c[0])).toContain(INIT_SHOPS_QUERY);
   });
 
+  it("sends no `me` query when the session already has the account, and the shops go out in the first wave", async () => {
+    const request = vi.fn(async (query: string) => {
+      if (query === INIT_SHOPS_QUERY) {
+        return { shops: [{ __typename: "Shop", id: "shop-1", platform: "TIKTOK_SHOP", platformShopId: "p1", shopName: "Brightloom" }] };
+      }
+      return {};
+    });
+    const done = bootstrapEntities(store, request as never, Promise.resolve(), ME as never);
+    // Everything is sent synchronously: nothing waited for an answer first.
+    const sent = request.mock.calls.map((c) => c[0]);
+    expect(sent).toEqual(
+      expect.arrayContaining([INIT_PLATFORM_APPS_QUERY, INIT_BILLING_OVERVIEW_QUERY, INIT_SHOPS_QUERY]),
+    );
+    expect(sent).not.toContain(INIT_ME_QUERY);
+    await expect(done).resolves.toBe(true);
+    expect(entityStore.currentUser?.userId).toBe("u1");
+    expect(entityStore.shops.map((s) => s.id)).toEqual(["shop-1"]);
+    expect(entityStore.authBootstrap.status).toBe("ready");
+  });
+
+  it("skips the shops for a session account without the module, still without a `me` query", async () => {
+    const request = vi.fn(async () => ({}));
+    await bootstrapEntities(store, request as never, Promise.resolve(), { ...ME, enrolledModules: [] } as never);
+    const sent = (request.mock.calls as unknown as string[][]).map((c) => c[0]);
+    expect(sent).not.toContain(INIT_SHOPS_QUERY);
+    expect(sent).not.toContain(INIT_ME_QUERY);
+  });
+
   it("is not 'ready' until the work it was told to wait for is done", async () => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => (release = resolve));

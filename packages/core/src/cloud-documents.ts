@@ -108,9 +108,12 @@ export const TOOL_SPECS_SYNC_QUERY = `
   }
 `;
 
-export const INIT_ME_QUERY = `
-  query {
-    me {
+/**
+ * The fields of the signed-in user's `MeResponse` the clients keep. Shared by the `me` query and
+ * the web host's `webRefresh` mutation (whose `user` is the same type), so a web load gets the
+ * account from the session refresh instead of asking for it again.
+ */
+export const ME_FIELDS = `
       userId
       email
       phone
@@ -136,7 +139,11 @@ export const INIT_ME_QUERY = `
         disabledAt
         disabledByUserId
       }
-    }
+`;
+
+export const INIT_ME_QUERY = `
+  query {
+    me {${ME_FIELDS}    }
   }
 `;
 

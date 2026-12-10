@@ -3,6 +3,7 @@ import type { TkCountPillTone } from "../components/design-system/index.js";
 /**
  * The to-do counts the sidebar can show beside an entry. A route names its count in `navCount`
  * (routes.tsx); `layout/sidebar-navigation.ts` turns the numbers into badges and sums a group's.
+ * The numbers are read once when the page loads; a reload shows new ones.
  */
 export const SIDEBAR_COUNT_KEYS = [
   /** Customer Service conversations waiting for a person. */
@@ -25,7 +26,7 @@ export const SIDEBAR_COUNT_KEYS = [
 
 export type SidebarCountKey = (typeof SIDEBAR_COUNT_KEYS)[number];
 
-/** Counts the backend answers; each is its own request. `shopAlerts` is computed locally instead. */
+/** Counts the backend answers, all in one `sidebarCounts` request. `shopAlerts` is computed locally instead. */
 export type SidebarFetchedCountKey = Exclude<SidebarCountKey, "shopAlerts">;
 
 export const SIDEBAR_FETCHED_COUNT_KEYS: readonly SidebarFetchedCountKey[] =

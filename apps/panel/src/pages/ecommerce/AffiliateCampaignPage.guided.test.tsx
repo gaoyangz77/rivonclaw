@@ -9,7 +9,6 @@ import {
   AFFILIATE_CAMPAIGN_AI_READINESS_QUERY,
   AFFILIATE_CAMPAIGN_PRODUCT_PREVIEW_QUERY,
   AFFILIATE_MARKETPLACE_RULE_CAPABILITIES_QUERY,
-  SHOPS_QUERY,
   SUGGEST_AFFILIATE_CAMPAIGN_MESSAGE_TEMPLATE_MUTATION,
   WRITE_AFFILIATE_CAMPAIGN_MUTATION,
 } from "../../api/shops-queries.js";
@@ -36,28 +35,35 @@ const mockState = vi.hoisted(() => ({
   suggestMessage: vi.fn(),
   writeCampaign: vi.fn(),
   showToast: vi.fn(),
-    entityStore: {
-    shops: [] as Array<{
-      id: string;
-      platformAppId?: string | null;
-      region?: string | null;
-      shopName?: string | null;
-      alias?: string | null;
-      setAffiliateServiceEnabled?: (enabled: boolean) => Promise<unknown>;
-      enableAffiliateServiceOnBackend?: () => Promise<unknown>;
-      update?: (input: unknown) => Promise<unknown>;
-    }>,
+  queryRequests: [] as Array<{ document: unknown; options: any }>,
+  shopModels: [] as Array<{ id: string; [key: string]: unknown }>,
+  ensureShopsLoaded: vi.fn(async () => {}),
+  fetchShops: vi.fn(async () => {}),
+  entityStore: {
+    shopListLoadedAt: 1 as number | null,
     platformApps: [] as Array<{ id: string; market: string; sellerType: string }>,
     currentUser: { email: "owner@brand.com" } as { email: string; isOwner?: boolean },
-  },
+  } as Record<string, unknown>,
 }));
 
+// The page reads the shop list from the entity store: the shops under test, with the model actions
+// a test attaches by id (`shopModels`).
+Object.defineProperties(mockState.entityStore, {
+  shops: {
+    get: () =>
+      mockState.shops.map((shop) => ({
+        ...shop,
+        ...mockState.shopModels.find((model) => model.id === shop.id),
+      })),
+  },
+  ensureShopsLoaded: { get: () => mockState.ensureShopsLoaded },
+  fetchShops: { get: () => mockState.fetchShops },
+});
+
 vi.mock("@apollo/client/react", () => ({
-  useQuery: (document: unknown) => {
+  useQuery: (document: unknown, options?: unknown) => {
+    mockState.queryRequests.push({ document, options });
     const refetch = vi.fn(async () => ({}));
-    if (document === SHOPS_QUERY) {
-      return { data: { shops: mockState.shops }, loading: false, error: undefined, refetch };
-    }
     if (document === AFFILIATE_CAMPAIGNS_QUERY) {
       return {
         data: { affiliateCampaigns: mockState.campaigns },
@@ -181,7 +187,10 @@ describe("AffiliateCampaignPage guided mode", () => {
     mockState.suggestMessage.mockReset();
     mockState.writeCampaign.mockReset();
     mockState.showToast.mockReset();
-    mockState.entityStore.shops = [];
+    mockState.shopModels = [];
+    mockState.queryRequests = [];
+    mockState.ensureShopsLoaded.mockReset().mockResolvedValue(undefined);
+    mockState.fetchShops.mockReset().mockResolvedValue(undefined);
     mockState.entityStore.platformApps = [];
     mockState.entityStore.currentUser = { email: "owner@brand.com" };
     installHost(null as unknown as HostAdapter);
@@ -256,7 +265,7 @@ describe("AffiliateCampaignPage guided mode", () => {
     const enableAffiliateServiceOnBackend = vi.fn(async () => ({}));
     const update = vi.fn(async () => ({}));
     mockState.shops = [shopWithoutPrereqs];
-    mockState.entityStore.shops = [
+    mockState.shopModels = [
       {
         id: "shop-us-1",
         setAffiliateServiceEnabled,
@@ -290,7 +299,7 @@ describe("AffiliateCampaignPage guided mode", () => {
         affiliateService: { enabled: false, campaignDailyCreatorOutreachLimit: 100 },
       } as unknown as GQL.Shop["services"],
     })];
-    mockState.entityStore.shops = [{ id: "shop-us-1" }];
+    mockState.shopModels = [{ id: "shop-us-1" }];
     requestOnboardingWizard("affiliate");
 
     render(<AffiliateCampaignPage />);
@@ -329,7 +338,7 @@ describe("AffiliateCampaignPage guided mode", () => {
           affiliateService: { enabled: false, campaignDailyCreatorOutreachLimit: 100 },
         } as unknown as GQL.Shop["services"],
       })];
-      mockState.entityStore.shops = [
+      mockState.shopModels = [
         {
           id: "shop-us-1",
           setAffiliateServiceEnabled,
@@ -696,7 +705,7 @@ describe("AffiliateCampaignPage guided mode", () => {
       }),
     ];
     const setAffiliateServiceEnabled = vi.fn(async () => ({}));
-    mockState.entityStore.shops = [{ id: "shop-us-1", setAffiliateServiceEnabled }];
+    mockState.shopModels = [{ id: "shop-us-1", setAffiliateServiceEnabled }];
     mockState.resolveProduct.mockResolvedValue({
       data: {
         affiliateCampaignProductPreview: {
@@ -840,5 +849,45 @@ describe("AffiliateCampaignPage guided mode", () => {
     // Subtle dismiss icon button hides the blue banner cleanly
     fireEvent.click(screen.getByTestId("affiliate-guided-dismiss"));
     expect(screen.queryByTestId("affiliate-guided-banner")).toBeNull();
+  });
+
+  describe("shop list and Campaign list reads", () => {
+    it("reads shops from the entity store and asks no Shops query of its own", async () => {
+      mockState.shops = [
+        makeRealShop(),
+        makeRealShop({ id: "shop-pending", authStatus: GQL.ShopAuthStatus.TokenExpired }),
+      ];
+      requestOnboardingWizard("affiliate");
+
+      render(<AffiliateCampaignPage />);
+
+      expect(await screen.findByTestId("affiliate-guided-banner")).toBeTruthy();
+      expect(screen.queryByTestId("affiliate-no-shop-notice")).toBeNull();
+      expect(mockState.ensureShopsLoaded).toHaveBeenCalledTimes(1);
+      expect(mockState.fetchShops).not.toHaveBeenCalled();
+      const requested = mockState.queryRequests.map((request) => String((request.document as { loc?: { source: { body: string } } }).loc?.source.body ?? ""));
+      expect(requested.some((body) => /query Shops\b/.test(body))).toBe(false);
+    });
+
+    it("sends one unfiltered Campaign list request", async () => {
+      render(<AffiliateCampaignPage />);
+      await waitFor(() => expect(mockState.queryRequests.length).toBeGreaterThan(0));
+
+      const listRequests = mockState.queryRequests.filter(
+        (request) => request.document === AFFILIATE_CAMPAIGNS_QUERY,
+      );
+      expect(listRequests.length).toBeGreaterThan(0);
+      for (const request of listRequests) {
+        expect(request.options.variables).toEqual({ input: { limit: 500 } });
+      }
+    });
+
+    it("reports a failed shop read instead of swallowing it", async () => {
+      mockState.ensureShopsLoaded.mockRejectedValueOnce(new Error("boom"));
+      render(<AffiliateCampaignPage />);
+      await waitFor(() => {
+        expect(mockState.showToast).toHaveBeenCalledWith(expect.stringContaining("boom"), "error");
+      });
+    });
   });
 });

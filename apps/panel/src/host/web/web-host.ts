@@ -147,7 +147,7 @@ export function createWebHost(options: WebHostOptions): WebHost {
   });
 
   function loadEntities(): Promise<void> {
-    bootstrap = bootstrapEntities(options.store, request, agentFeatures).then((ok) => {
+    bootstrap = bootstrapEntities(options.store, request, agentFeatures, session.takeFreshUser()).then((ok) => {
       if (!ok) return;
       // Shop-scoped subscriptions depend on which shops the account has, the chat one on the features.
       subscriptions.start();

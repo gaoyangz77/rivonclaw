@@ -1,3 +1,4 @@
+import { ME_FIELDS } from "@rivonclaw/core";
 import { describe, expect, it, vi } from "vitest";
 import { createWebSession, tokenExpiryMs } from "./web-session.js";
 
@@ -10,7 +11,7 @@ function respond(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status });
 }
 
-const USER = { userId: "u1", email: "a@b.c", name: "A" };
+const USER = { userId: "u1", email: "a@b.c", name: "A", enrolledModules: ["GLOBAL_ECOMMERCE_SELLER"] };
 const signedIn = (token: string) => respond({ data: { webRefresh: { accessToken: token, user: USER } } });
 const noSession = () => respond({ errors: [{ message: "Browser session not found" }], data: null });
 
@@ -30,7 +31,10 @@ describe("browser session (ADR-054)", () => {
       "/api/graphql",
       expect.objectContaining({ method: "POST", credentials: "include" }),
     );
-    expect(JSON.parse(fetchImpl.mock.calls[0]![1].body).query).toContain("webRefresh");
+    const query = JSON.parse(fetchImpl.mock.calls[0]![1].body).query as string;
+    expect(query).toContain("webRefresh");
+    // The refresh brings the account the startup would otherwise ask `me` for.
+    expect(query).toContain(ME_FIELDS);
     expect(session.peekAccessToken()).toBe("tok-1");
     expect(session.user()).toEqual(USER);
     expect(await session.getAccessToken()).toBe("tok-1");
@@ -134,5 +138,29 @@ describe("browser session (ADR-054)", () => {
     await expect(session.signOut()).rejects.toThrow();
     expect(JSON.parse(fetchImpl.mock.calls[1]![1].body).query).toContain("webLogout");
     expect(session.peekAccessToken()).toBeNull();
+  });
+
+  it("hands out the account a (re)established session returned once; renewing a live session does not renew it", async () => {
+    const fetchImpl = vi.fn().mockImplementation(async () => signedIn("tok"));
+    const session = createWebSession({ graphqlUrl: "/api/graphql", fetchImpl });
+
+    await session.boot();
+    expect(session.takeFreshUser()).toEqual(USER);
+    expect(session.takeFreshUser()).toBeNull();
+
+    await session.refresh();
+    expect(session.takeFreshUser()).toBeNull();
+    expect(session.user()).toEqual(USER);
+  });
+
+  it("hands out the account again when the session is found again after it ended", async () => {
+    const answers = [signedIn("tok"), noSession(), signedIn("tok-2")];
+    const fetchImpl = vi.fn().mockImplementation(async () => answers.shift());
+    const session = createWebSession({ graphqlUrl: "/api/graphql", fetchImpl });
+    await session.boot();
+    session.takeFreshUser();
+    await session.refresh();
+    await session.refresh();
+    expect(session.takeFreshUser()).toEqual(USER);
   });
 });

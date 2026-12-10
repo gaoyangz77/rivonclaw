@@ -18,7 +18,7 @@ import * as shopSettingDocuments from "./shop-setting-defaults-queries.js";
 import * as copilotPlanDocuments from "./copilot-plan-queries.js";
 import * as sampleReviewRuleSetDocuments from "./affiliate-sample-review-rule-set-queries.js";
 import * as toolCatalogDocuments from "./tool-catalog-queries.js";
-import { INIT_SHOPS_QUERY } from "@rivonclaw/core";
+import { INIT_ME_QUERY, INIT_SHOPS_QUERY, ME_FIELDS } from "@rivonclaw/core";
 
 function isDocumentNode(value: unknown): value is DocumentNode {
   return Boolean(
@@ -70,7 +70,10 @@ describe("Panel shop GraphQL documents", () => {
 
     for (const [name, document] of Object.entries({ ...documents, ...knowledgeDocuments, ...afterSaleDocuments, ...shopSettingDocuments, ...copilotPlanDocuments, ...sampleReviewRuleSetDocuments, ...toolCatalogDocuments,
       // The web host's startup shop list, which pages open on instead of reading their own.
-      INIT_SHOPS_QUERY: parse(INIT_SHOPS_QUERY) })) {
+      INIT_SHOPS_QUERY: parse(INIT_SHOPS_QUERY),
+      // The account the web host takes from the session refresh, and the query it falls back to.
+      INIT_ME_QUERY: parse(INIT_ME_QUERY),
+      WEB_REFRESH: parse(`mutation WebRefresh { webRefresh { accessToken user {${ME_FIELDS}} } }`) })) {
       if (!isDocumentNode(document)) continue;
       for (const error of validate(
         schema,

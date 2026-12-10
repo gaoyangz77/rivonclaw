@@ -7,7 +7,6 @@ import i18n from "../../i18n/index.js";
 import {
   ACKNOWLEDGE_AFFILIATE_CAMPAIGN_LOW_YIELD_MUTATION,
   AFFILIATE_CAMPAIGNS_QUERY,
-  SHOPS_QUERY,
 } from "../../api/shops-queries.js";
 import { resetOnboardingStateForTests } from "../../lib/onboarding-state.js";
 import { AffiliateCampaignPage } from "./AffiliateCampaignPage.js";
@@ -23,9 +22,6 @@ const mockState = vi.hoisted(() => ({
 vi.mock("@apollo/client/react", () => ({
   useQuery: (document: unknown) => {
     const refetch = vi.fn(async () => ({}));
-    if (document === SHOPS_QUERY) {
-      return { data: { shops: mockState.shops }, loading: false, error: undefined, refetch };
-    }
     if (document === AFFILIATE_CAMPAIGNS_QUERY) {
       return { data: { affiliateCampaigns: mockState.campaigns }, loading: false, error: undefined, refetch };
     }
@@ -57,7 +53,12 @@ vi.mock("../../lib/workspace-tab-context.js", async () => {
 });
 vi.mock("../../store/EntityStoreProvider.js", () => ({
   useEntityStore: () => ({
-    shops: [],
+    get shops() {
+      return mockState.shops;
+    },
+    shopListLoadedAt: 1,
+    ensureShopsLoaded: async () => {},
+    fetchShops: async () => {},
     currentUser: { email: "owner@brand.com" },
     sidebarCounts: { refresh: mockState.refreshSidebar },
   }),
@@ -104,6 +105,13 @@ function makeCampaign(id: string, name: string, searchYield: object): GQL.Affili
     updatedAt: "2026-12-04T00:00:00.000Z",
     searchYield,
   } as unknown as GQL.AffiliateCampaign;
+}
+
+function archivedCampaign(id: string, name: string): GQL.AffiliateCampaign {
+  return {
+    ...makeCampaign(id, name, QUIET_YIELD),
+    status: GQL.AffiliateCampaignStatus.Archived,
+  } as GQL.AffiliateCampaign;
 }
 
 describe("AffiliateCampaignPage low-yield attention", () => {
@@ -164,5 +172,15 @@ describe("AffiliateCampaignPage low-yield attention", () => {
     fireEvent.click(await screen.findByText("正常计划"));
     await screen.findAllByText("正常计划");
     expect(screen.queryByTestId("campaign-low-yield-notice")).toBeNull();
+  });
+
+  it("applies the default status filter to the one full list without another request", async () => {
+    mockState.campaigns = [
+      makeCampaign("c-fine", "正常计划", QUIET_YIELD),
+      archivedCampaign("c-archived", "已归档计划"),
+    ];
+    render(<AffiliateCampaignPage />);
+    await screen.findByText("正常计划");
+    expect(screen.queryByText("已归档计划")).toBeNull();
   });
 });

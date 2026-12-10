@@ -1,16 +1,8 @@
 import { flow, getEnv, types } from "mobx-state-tree";
-import type { ApolloClient } from "@apollo/client";
-import { GQL } from "@rivonclaw/core";
-import {
-  SIDEBAR_AFFILIATE_CAMPAIGN_ATTENTION_COUNT_QUERY,
-  SIDEBAR_AFTER_SALE_TO_REVIEW_COUNT_QUERY,
-  SIDEBAR_AGENT_WORKBENCH_OPEN_ESCALATION_COUNT_QUERY,
-  SIDEBAR_BAD_REVIEW_PENDING_COUNT_QUERY,
-  SIDEBAR_CS_ESCALATED_COUNT_QUERY,
-  SIDEBAR_WORKBENCH_OPEN_SAMPLE_COUNT_QUERY,
-  SIDEBAR_WORKBENCH_PENDING_CONVERSATION_COUNT_QUERY,
-} from "../../api/sidebar-count-queries.js";
-import type { SidebarFetchedCountKey } from "../../lib/sidebar-counts.js";
+import { CombinedGraphQLErrors, type ApolloClient } from "@apollo/client";
+import type { GQL } from "@rivonclaw/core";
+import { SIDEBAR_COUNTS_QUERY } from "../../api/sidebar-count-queries.js";
+import { SIDEBAR_FETCHED_COUNT_KEYS, type SidebarFetchedCountKey } from "../../lib/sidebar-counts.js";
 import type { PanelStoreEnv } from "../types.js";
 
 /** A count could not be read. The key's badge is absent until the next read succeeds. */
@@ -19,102 +11,66 @@ export interface SidebarCountFailure {
   error: unknown;
 }
 
-/** Counts only: the smallest page the Backend serves, since the rows themselves are not wanted. */
-const COUNT_ONLY_LIMIT = 1;
-
-type CountReader = (client: ApolloClient) => Promise<number>;
-
-async function readPage<TPage>(
-  client: ApolloClient,
-  query: Parameters<ApolloClient["query"]>[0]["query"],
-  input: object,
-): Promise<TPage> {
-  // network-only: a count that answers from the cache is exactly the stale number to avoid.
-  const result = await client.query<{ page: TPage }>({
-    query,
-    variables: { input },
-    fetchPolicy: "network-only",
-  });
-  return result.data!.page;
-}
+type SidebarCountsResult = { sidebarCounts: Partial<Pick<GQL.SidebarCounts, SidebarFetchedCountKey>> | null };
 
 /**
- * One reader per count. Each asks for what the matching page counts in its own default view, but
- * with none of the page's filters (a page's number follows its filters; the sidebar's must not).
- * A response without the number throws rather than reading as zero.
+ * Reads the given counts in one `sidebarCounts` request and settles each key on its own: a count
+ * the Backend could not read comes back null with an error at its path, and fails only that key.
+ * An error without a count's path (the request itself failed) fails every key. A count missing
+ * from an answer fails rather than reading as zero.
  */
-const READERS: Readonly<Record<SidebarFetchedCountKey, CountReader>> = {
-  csConversations: async (client) => {
-    const result = await client.query<{
-      ecommerceGetCustomerServiceInboxCounts: Pick<GQL.CustomerServiceConversationInboxCounts, "escalated">;
-    }>({ query: SIDEBAR_CS_ESCALATED_COUNT_QUERY, fetchPolicy: "network-only" });
-    return result.data!.ecommerceGetCustomerServiceInboxCounts.escalated;
-  },
-  afterSales: async (client) =>
-    (
-      await readPage<Pick<GQL.EcomAfterSaleRequestPage, "totalCount">>(
-        client,
-        SIDEBAR_AFTER_SALE_TO_REVIEW_COUNT_QUERY,
-        {
-          view: GQL.EcomAfterSaleRequestView.ToReview,
-          limit: COUNT_ONLY_LIMIT,
-        } satisfies GQL.EcomAfterSaleRequestsInput,
-      )
-    ).totalCount,
-  badReviews: async (client) =>
-    (
-      await readPage<Pick<GQL.EcomBadReviewPage, "totalCount">>(
-        client,
-        SIDEBAR_BAD_REVIEW_PENDING_COUNT_QUERY,
-        {
-          handlingStatuses: [GQL.ProductReviewHandlingStatus.Pending],
-          limit: COUNT_ONLY_LIMIT,
-        } satisfies GQL.EcomBadReviewsInput,
-      )
-    ).totalCount,
-  // The workbench's three counted tabs, each its own number so one failing leaves the others.
-  affiliateWorkbenchSamples: async (client) =>
-    (
-      await readPage<Pick<GQL.AffiliateWorkbenchSamplePage, "openCount">>(
-        client,
-        SIDEBAR_WORKBENCH_OPEN_SAMPLE_COUNT_QUERY,
-        { limit: COUNT_ONLY_LIMIT } satisfies GQL.AffiliateWorkbenchSamplePageInput,
-      )
-    ).openCount,
-  affiliateWorkbenchMessages: async (client) =>
-    (
-      await readPage<Pick<GQL.AffiliateWorkbenchPendingConversationPage, "totalCount">>(
-        client,
-        SIDEBAR_WORKBENCH_PENDING_CONVERSATION_COUNT_QUERY,
-        { limit: COUNT_ONLY_LIMIT } satisfies GQL.AffiliateWorkbenchPendingConversationPageInput,
-      )
-    ).totalCount,
-  // The escalations tab lists the open ones.
-  affiliateWorkbenchEscalations: async (client) =>
-    (
-      await readPage<Pick<GQL.AffiliateEscalationPage, "totalCount">>(
-        client,
-        SIDEBAR_AGENT_WORKBENCH_OPEN_ESCALATION_COUNT_QUERY,
-        {
-          status: GQL.AffiliateEscalationStatus.Open,
-          limit: COUNT_ONLY_LIMIT,
-        } satisfies GQL.AffiliateEscalationPageInput,
-      )
-    ).totalCount,
-  // Scoped by the Backend like the Campaign list; a BD always gets 0.
-  affiliateCampaignAttention: async (client) =>
-    (
-      await client.query<{ affiliateCampaignAttentionCount: number }>({
-        query: SIDEBAR_AFFILIATE_CAMPAIGN_ATTENTION_COUNT_QUERY,
-        fetchPolicy: "network-only",
-      })
-    ).data!.affiliateCampaignAttentionCount,
-};
+async function readCounts(
+  client: ApolloClient,
+  keys: readonly SidebarFetchedCountKey[],
+): Promise<Map<SidebarFetchedCountKey, PromiseSettledResult<number>>> {
+  const wanted = new Set(keys);
+  const variables = Object.fromEntries(SIDEBAR_FETCHED_COUNT_KEYS.map((key) => [key, wanted.has(key)]));
+  // network-only: a count that answers from the cache is exactly the stale number to avoid.
+  // errorPolicy "all": one count's error must not take the others' numbers with it.
+  const result = await client.query<SidebarCountsResult>({
+    query: SIDEBAR_COUNTS_QUERY,
+    variables,
+    fetchPolicy: "network-only",
+    errorPolicy: "all",
+  });
+
+  const fieldErrors = new Map<string, Error>();
+  let requestError: unknown = null;
+  if (CombinedGraphQLErrors.is(result.error)) {
+    for (const error of result.error.errors) {
+      const field = error.path?.[0] === "sidebarCounts" ? error.path[1] : undefined;
+      if (typeof field === "string") fieldErrors.set(field, new Error(error.message));
+      else requestError = result.error;
+    }
+  } else if (result.error) {
+    requestError = result.error;
+  }
+
+  const counts = result.data?.sidebarCounts ?? null;
+  const outcomes = new Map<SidebarFetchedCountKey, PromiseSettledResult<number>>();
+  for (const key of wanted) {
+    const count = counts?.[key];
+    if (typeof count === "number" && Number.isFinite(count)) {
+      outcomes.set(key, { status: "fulfilled", value: count });
+    } else {
+      outcomes.set(key, {
+        status: "rejected",
+        reason:
+          fieldErrors.get(key) ??
+          requestError ??
+          new Error(`The Backend's answer for the "${key}" count has no number in it`),
+      });
+    }
+  }
+  return outcomes;
+}
 
 /**
  * The sidebar's to-do counts: plain numbers, one per source, owned by the Panel (Desktop never
  * writes them). Sources fail on their own: a count that cannot be read leaves no number at all,
  * never the last one or a zero, and `refresh` reports it so the caller can surface the error.
+ * The numbers are read when the page loads (`layout/useSidebarCounts.ts`); a reload shows new ones.
+ * A page may refresh the one count its own action changed.
  */
 export const SidebarCountsModel = types
   .model("SidebarCounts", {
@@ -138,19 +94,18 @@ export const SidebarCountsModel = types
         latestRead.set(key, read);
         return { key, read };
       });
-      const settled: PromiseSettledResult<number>[] = yield Promise.allSettled(
-        reads.map(async ({ key }) => {
-          const count = await READERS[key](client());
-          if (!Number.isFinite(count)) {
-            throw new Error(`The Backend's answer for the "${key}" count has no number in it`);
-          }
-          return count;
-        }),
-      );
+      if (reads.length === 0) return [] as SidebarCountFailure[];
+      let settled: Map<SidebarFetchedCountKey, PromiseSettledResult<number>>;
+      try {
+        settled = yield readCounts(client(), keys);
+      } catch (error) {
+        // The request never got an answer (network): every count it asked for failed with it.
+        settled = new Map(keys.map((key) => [key, { status: "rejected", reason: error } as const]));
+      }
       const failures: SidebarCountFailure[] = [];
-      reads.forEach(({ key, read }, index) => {
+      reads.forEach(({ key, read }) => {
         if (latestRead.get(key) !== read) return;
-        const outcome = settled[index]!;
+        const outcome = settled.get(key)!;
         if (outcome.status === "fulfilled") {
           self.values.set(key, outcome.value);
         } else {

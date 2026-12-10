@@ -193,7 +193,7 @@ describe("Affiliate Campaign presentation contracts", () => {
   it("offers authorized shops without requiring Affiliate Agent activation", () => {
     const source = readFileSync(resolve(import.meta.dirname, "AffiliateCampaignPage.tsx"), "utf8");
     const shopFilter = source.match(
-      /const shops = \(shopsQuery\.data\?\.shops \?\? \[\]\)\.filter\([\s\S]*?\n  \);/,
+      /const shops = \(entityStore\.shops \?\? \[\]\)\.filter\([\s\S]*?\n  \);/,
     )?.[0];
     expect(shopFilter).toContain("GQL.ShopPlatform.TiktokShop");
     expect(shopFilter).toContain("GQL.ShopAuthStatus.Authorized");

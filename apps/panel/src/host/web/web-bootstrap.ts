@@ -5,6 +5,7 @@ import {
   INIT_SHOPS_QUERY,
 } from "@rivonclaw/core";
 import type { GraphQLRequester } from "./web-graphql.js";
+import type { WebSessionUser } from "./web-session.js";
 
 const ECOMMERCE_MODULE_ID = "GLOBAL_ECOMMERCE_SELLER";
 
@@ -28,13 +29,17 @@ export interface WebHostStore {
  * documents, ingested through the same store actions; less the tools and surfaces, which only the
  * account pages and the task form show and read on first use (`ensureToolCatalog`). The account-
  * wide queries go out together with `me`; only the shop list waits for it, since it depends on the
- * account's modules. Returns false when there is no account behind the session.
+ * account's modules. When the session refresh just returned the account (`knownMe`), there is no
+ * `me` to wait for and every query goes out at once. Returns false when there is no account behind
+ * the session.
  */
 export async function bootstrapEntities(
   store: WebHostStore,
   request: GraphQLRequester,
   /** Other startup work the Panel must not render without; awaited before the bootstrap is "ready". */
   alsoReady: Promise<unknown> = Promise.resolve(),
+  /** The account the session refresh returned, when it is fresh enough to stand in for `me`. */
+  knownMe: WebSessionUser | null = null,
 ): Promise<boolean> {
   store.setAuthBootstrap("loading", null);
   try {
@@ -42,9 +47,11 @@ export async function bootstrapEntities(
       ["PlatformApps", INIT_PLATFORM_APPS_QUERY],
       ["BillingOverview", INIT_BILLING_OVERVIEW_QUERY],
     ];
-    const meRequest = request<{ me?: { enrolledModules?: string[] } | null }>(INIT_ME_QUERY);
+    const meRequest = knownMe
+      ? null
+      : request<{ me?: { enrolledModules?: string[] | null } | null }>(INIT_ME_QUERY);
     const accountResults = Promise.allSettled(accountQueries.map(([, query]) => request(query)));
-    const { me } = await meRequest;
+    const me: { enrolledModules?: string[] | null } | null = knownMe ?? (await meRequest!).me ?? null;
     if (!me) {
       store.clearCloudEntities();
       store.setAuthBootstrap("signed_out", null);

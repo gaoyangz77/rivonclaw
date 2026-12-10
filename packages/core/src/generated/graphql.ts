@@ -15419,6 +15419,7 @@ export interface MutationDeleteSurfaceArgs {
 
 export interface MutationDeleteWorkspaceFileArgs {
   path: Scalars["String"]["input"];
+  sessionId?: InputMaybe<Scalars["String"]["input"]>;
 }
 
 export interface MutationDisableBillingCouponArgs {
@@ -17613,6 +17614,8 @@ export interface Query {
   shopSettingDefaults: ShopSettingDefaults;
   /** List shops for the authenticated user */
   shops: Array<Shop>;
+  /** The sidebar's to-do counts. Select only the counts the viewer's sidebar shows; each selected count applies the authorization of the query it mirrors. */
+  sidebarCounts: SidebarCounts;
   /** Get a single skill by slug */
   skill?: Maybe<Skill>;
   /** Get all skill categories with counts */
@@ -17641,11 +17644,11 @@ export interface Query {
   whatsAppConnectorStatus: WhatsAppConnectorStatus;
   /** List WhatsApp egress proxies visible to the authenticated seller. Includes user-owned proxies and global proxies. */
   whatsAppProxies: Array<WhatsAppProxy>;
-  /** A short-lived signed URL that downloads one file of the account's workspace. */
+  /** A short-lived signed URL that downloads one file of a subject's workspace. */
   workspaceFileDownloadUrl: WorkspaceFileDownload;
   /** Preview metadata (type, size, preview kind) and a short-lived inline signed URL for one file. */
   workspaceFilePreview: WorkspaceFilePreview;
-  /** Files of the account's workspace under a directory (recursive), ordered by path, with quota usage. */
+  /** Files of a subject's workspace under a directory (recursive), ordered by path, with the account's quota usage. */
   workspaceFiles: WorkspaceFilePage;
 }
 
@@ -18842,16 +18845,19 @@ export interface QueryWhatsAppProxiesArgs {
 
 export interface QueryWorkspaceFileDownloadUrlArgs {
   path: Scalars["String"]["input"];
+  sessionId?: InputMaybe<Scalars["String"]["input"]>;
 }
 
 export interface QueryWorkspaceFilePreviewArgs {
   path: Scalars["String"]["input"];
+  sessionId?: InputMaybe<Scalars["String"]["input"]>;
 }
 
 export interface QueryWorkspaceFilesArgs {
   after?: InputMaybe<Scalars["String"]["input"]>;
   directory?: InputMaybe<Scalars["String"]["input"]>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
+  sessionId?: InputMaybe<Scalars["String"]["input"]>;
 }
 
 export interface ReadActionProposalsInput {
@@ -20267,6 +20273,24 @@ export const ShopWarehouseType = {
 } as const;
 
 export type ShopWarehouseType = (typeof ShopWarehouseType)[keyof typeof ShopWarehouseType];
+/** The sidebar's to-do counts for the signed-in viewer. Each count is read, authorized and failing on its own. */
+export interface SidebarCounts {
+  /** Campaigns whose search plans keep qualifying nobody, as affiliateCampaignAttentionCount. Null when this one count cannot be read (the error is reported at this field's path); the other counts are unaffected. */
+  affiliateCampaignAttention?: Maybe<Scalars["Int"]["output"]>;
+  /** Open Affiliate escalations, as affiliateEscalationPage(status: OPEN).totalCount. Null when this one count cannot be read (the error is reported at this field's path); the other counts are unaffected. */
+  affiliateWorkbenchEscalations?: Maybe<Scalars["Int"]["output"]>;
+  /** Pending creator conversations on the Affiliate workbench, as affiliateWorkbenchPendingConversationPage.totalCount. Null when this one count cannot be read (the error is reported at this field's path); the other counts are unaffected. */
+  affiliateWorkbenchMessages?: Maybe<Scalars["Int"]["output"]>;
+  /** Open Sample Applications on the Affiliate workbench, as affiliateWorkbenchSamplePage.openCount. Null when this one count cannot be read (the error is reported at this field's path); the other counts are unaffected. */
+  affiliateWorkbenchSamples?: Maybe<Scalars["Int"]["output"]>;
+  /** After-sale requests awaiting a seller decision, as ecommerceAfterSaleRequests(view: TO_REVIEW).totalCount. Null when this one count cannot be read (the error is reported at this field's path); the other counts are unaffected. */
+  afterSales?: Maybe<Scalars["Int"]["output"]>;
+  /** Bad reviews still pending handling, as ecommerceBadReviews(handlingStatuses: [PENDING]).totalCount. Null when this one count cannot be read (the error is reported at this field's path); the other counts are unaffected. */
+  badReviews?: Maybe<Scalars["Int"]["output"]>;
+  /** Customer-service conversations with an open escalation, as ecommerceGetCustomerServiceInboxCounts.escalated over every owned shop. Null when this one count cannot be read (the error is reported at this field's path); the other counts are unaffected. */
+  csConversations?: Maybe<Scalars["Int"]["output"]>;
+}
+
 export interface Skill {
   author: Scalars["String"]["output"];
   chinaAvailable: Scalars["Boolean"]["output"];

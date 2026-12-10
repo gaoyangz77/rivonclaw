@@ -27,6 +27,7 @@ function fakeSession(tokens: string[], refreshResult = true): WebSession {
     getAccessToken: vi.fn(async () => tokens[Math.min(index, tokens.length - 1)] ?? null),
     peekAccessToken: () => null,
     user: () => null,
+    takeFreshUser: () => null,
     signOut: vi.fn(),
     onExpired: vi.fn(() => () => {}),
     onRestored: vi.fn(() => () => {}),

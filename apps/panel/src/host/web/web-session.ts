@@ -1,3 +1,5 @@
+import { ME_FIELDS, type GQL } from "@rivonclaw/core";
+
 /**
  * Browser session (ADR-054): the access token lives in memory only; the
  * HttpOnly refresh cookie is the durable credential. Same protocol as
@@ -5,17 +7,15 @@
  * the same backend mutations (`webRefresh`, `webLogout`).
  */
 
-const WEB_REFRESH = `mutation WebRefresh { webRefresh { accessToken user { userId email name } } }`;
+/** `webRefresh.user` is the same type as `me`, so it carries the account the startup would ask for. */
+const WEB_REFRESH = `mutation WebRefresh { webRefresh { accessToken user {${ME_FIELDS}} } }`;
 const WEB_LOGOUT = `mutation WebLogout { webLogout }`;
 
 /** Refresh this long before the access token expires. */
 const REFRESH_LEEWAY_MS = 60_000;
 
-export interface WebSessionUser {
-  userId: string;
-  email: string;
-  name?: string | null;
-}
+/** The signed-in account as `webRefresh` returns it (the fields of `ME_FIELDS`; the rest are not typed here). */
+export type WebSessionUser = Pick<GQL.MeResponse, "userId" | "email" | "name" | "enrolledModules">;
 
 export interface WebSession {
   /** Try to establish a session from the refresh cookie. False = signed out. */
@@ -27,6 +27,13 @@ export interface WebSession {
   /** Current in-memory token without refreshing, for transports that cannot await. */
   peekAccessToken(): string | null;
   user(): WebSessionUser | null;
+  /**
+   * The account the refresh that (re)established the session returned, handed out once: the
+   * startup queries use it instead of asking for `me`. Null when there is none, and after it was
+   * taken; later periodic refreshes do not renew it, so a reload (reconnect, module enrollment)
+   * asks for `me` again.
+   */
+  takeFreshUser(): WebSessionUser | null;
   /** Revoke the browser session and drop the token. */
   signOut(): Promise<void>;
   /** Fires when a refresh finds the session gone. */
@@ -66,6 +73,7 @@ export function createWebSession(options: WebSessionOptions): WebSession {
   let accessToken: string | null = null;
   let expiresAt: number | null = null;
   let user: WebSessionUser | null = null;
+  let freshUser: WebSessionUser | null = null;
   let inflight: Promise<boolean> | null = null;
   let expired = false;
   const expiredHandlers = new Set<() => void>();
@@ -86,6 +94,7 @@ export function createWebSession(options: WebSessionOptions): WebSession {
     accessToken = null;
     expiresAt = null;
     user = null;
+    freshUser = null;
   }
 
   function refresh(): Promise<boolean> {
@@ -107,6 +116,9 @@ export function createWebSession(options: WebSessionOptions): WebSession {
         }
         return false;
       }
+      // A refresh of a live session only renews the token; the account is new to this Panel when
+      // there was no session before (boot) or it had ended (signing in again).
+      if (accessToken === null || expired) freshUser = payload.user;
       accessToken = payload.accessToken;
       expiresAt = tokenExpiryMs(payload.accessToken);
       user = payload.user;
@@ -127,6 +139,11 @@ export function createWebSession(options: WebSessionOptions): WebSession {
     refresh,
     peekAccessToken: () => accessToken,
     user: () => user,
+    takeFreshUser() {
+      const taken = freshUser;
+      freshUser = null;
+      return taken;
+    },
     async getAccessToken() {
       if (inflight) await inflight;
       if (accessToken && expiresAt !== null && expiresAt - now() < REFRESH_LEEWAY_MS) {

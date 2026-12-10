@@ -161,7 +161,6 @@ import {
   SET_AFFILIATE_CAMPAIGN_STATUS_MUTATION,
   RETRY_AFFILIATE_CAMPAIGN_SEARCH_PLAN_MUTATION,
   ECOMMERCE_SEARCH_PRODUCTS_QUERY,
-  SHOPS_QUERY,
   WRITE_AFFILIATE_CAMPAIGN_MUTATION,
 } from "../../api/shops-queries.js";
 import { MASKED_NAME_PLACEHOLDER } from "../../lib/privacy-placeholder.js";
@@ -697,7 +696,17 @@ export interface AffiliateShopPrerequisiteIssues {
 }
 
 export function affiliateShopPrerequisiteIssues(
-  shop: Pick<GQL.Shop, "services"> | null | undefined,
+  shop:
+    | {
+        services?: {
+          affiliateService?: {
+            enabled?: boolean;
+            campaignDailyCreatorOutreachLimit?: number | null;
+          } | null;
+        } | null;
+      }
+    | null
+    | undefined,
 ): AffiliateShopPrerequisiteIssues {
   if (!shop) {
     return {
@@ -826,28 +835,29 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     | null
   >(null);
 
+  // One list read serves the whole page. The status filter is applied locally below: the Backend
+  // sorts by `updatedAt` desc and filters by status, so filtering this list in place gives the same
+  // rows in the same order (they differ only for a viewer with more than 500 Campaigns).
   const campaignsQuery = useQuery<{ affiliateCampaigns: GQL.AffiliateCampaign[] }>(
-    AFFILIATE_CAMPAIGNS_QUERY,
-    {
-      variables: {
-        input: {
-          limit: 500,
-          statuses: campaignStatusFilters,
-        },
-      },
-      fetchPolicy: "cache-and-network",
-    },
-  );
-  const campaignPortfolioQuery = useQuery<{ affiliateCampaigns: GQL.AffiliateCampaign[] }>(
     AFFILIATE_CAMPAIGNS_QUERY,
     {
       variables: { input: { limit: 500 } },
       fetchPolicy: "cache-and-network",
     },
   );
-  const shopsQuery = useQuery<{ shops: GQL.Shop[] }>(SHOPS_QUERY, {
-    fetchPolicy: "cache-and-network",
-  });
+  // The shop list lives in the entity store (one copy); read it on open unless startup just did.
+  const shopsLoading = entityStore.shopListLoadedAt === null;
+  useEffect(() => {
+    entityStore.ensureShopsLoaded().catch((error: unknown) => {
+      showToast(
+        t("common.operationFailed", {
+          message: error instanceof Error ? error.message : String(error),
+        }),
+        "error",
+      );
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entityStore]);
   // Readiness is read once for the page, not per Campaign: the artifact is
   // resolved at user scope, so the answer is the same for every Campaign here.
   const aiReadinessQuery = useQuery<{
@@ -1126,8 +1136,11 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     if (currentGuidancePreviewInput && !guidancePreviewIsCurrent) requestGuidancePreview();
   };
 
-  const campaigns = campaignsQuery.data?.affiliateCampaigns ?? [];
-  const campaignPortfolio = campaignPortfolioQuery.data?.affiliateCampaigns ?? [];
+  const campaignPortfolio = campaignsQuery.data?.affiliateCampaigns ?? [];
+  const campaigns =
+    campaignStatusFilters.length === 0
+      ? campaignPortfolio
+      : campaignPortfolio.filter((campaign) => campaignStatusFilters.includes(campaign.status));
   // Whether the Campaign in the wizard belongs to a BD: an edit asks the stored Campaign, a new one
   // the signed-in login. Only such a Creator list can exclude Creators assigned to other BDs.
   const formCampaignIsBdCreated = editingCampaignId
@@ -1168,7 +1181,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     new Date(targetCollaborationQuota.lastSuccessfulCreateAt).getTime() >
       new Date(targetCollaborationQuota.lastObservedAt).getTime(),
   );
-  const shops = (shopsQuery.data?.shops ?? []).filter(
+  const shops = (entityStore.shops ?? []).filter(
     (shop) =>
       shop.platform === GQL.ShopPlatform.TiktokShop &&
       shop.authStatus === GQL.ShopAuthStatus.Authorized,
@@ -1197,14 +1210,12 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     if (
       isOwner &&
       !campaignsQuery.loading &&
-      !campaignPortfolioQuery.loading &&
       hasRealCampaigns &&
       !onboardingState.milestones.affiliateQuickstartDone
     ) {
       completeOnboardingMilestone("affiliateQuickstartDone");
     }
   }, [
-    campaignPortfolioQuery.loading,
     campaignsQuery.loading,
     hasRealCampaigns,
     isOwner,
@@ -1212,26 +1223,10 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   ]);
 
   useEffect(() => {
-    if (!shopsQuery.loading && shops.length > 0) {
+    if (!shopsLoading && shops.length > 0) {
       syncRealShopPresence(true);
     }
-  }, [shops.length, shopsQuery.loading]);
-
-  // Refetch Apollo SHOPS_QUERY when MobX entityStore receives a newly authorized shop
-  // (e.g. immediately after completing OAuth in FirstRunActivationModal).
-  const entityShopCount = entityStore?.shops?.length ?? 0;
-  const lastSyncedEntityShopCountRef = useRef(entityShopCount);
-  useEffect(() => {
-    const prev = lastSyncedEntityShopCountRef.current;
-    lastSyncedEntityShopCountRef.current = entityShopCount;
-    if (
-      !shopsQuery.loading &&
-      entityShopCount > shops.length &&
-      (entityShopCount > prev || (wizardOpen && shops.length === 0))
-    ) {
-      void shopsQuery.refetch();
-    }
-  }, [entityShopCount, shops.length, shopsQuery, wizardOpen]);
+  }, [shops.length, shopsLoading]);
 
   const selectedShop = shops.find((shop) => shop.id === form.shopId);
   const selectedShopPrereqIssues = affiliateShopPrerequisiteIssues(selectedShop);
@@ -1434,9 +1429,8 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       autoOpenedEmptyShopRef.current ||
       wizardOpen ||
       onboardingState.pendingWizard === "affiliate" ||
-      shopsQuery.loading ||
-      campaignsQuery.loading ||
-      campaignPortfolioQuery.loading
+      shopsLoading ||
+      campaignsQuery.loading
     ) {
       return;
     }
@@ -1452,7 +1446,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       openCreateRef.current({ guided: true });
     }
   }, [
-    campaignPortfolioQuery.loading,
     campaignsQuery.loading,
     hasRealCampaigns,
     isOwner,
@@ -1460,7 +1453,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     onboardingState.dismissedModuleGuides.affiliate,
     onboardingState.milestones.affiliateQuickstartDone,
     shops.length,
-    shopsQuery.loading,
+    shopsLoading,
   ]);
 
   useEffect(() => {
@@ -1525,7 +1518,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
           },
         });
       }
-      await shopsQuery.refetch();
+      await entityStore.fetchShops();
       setPrereqAutoFixFailed(false);
       if (!options?.silent) {
         showToast(t("onboardingAffiliate.guidedPrereqConfigured"), "success");
@@ -1557,7 +1550,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       } else if (typeof selectedShopModel.setAffiliateServiceEnabled === "function") {
         await selectedShopModel.setAffiliateServiceEnabled(true, myDeviceId);
       }
-      await shopsQuery.refetch();
+      await entityStore.fetchShops();
       if (!options?.silent) {
         showToast(t("onboardingAffiliate.aiOffNoticeEnabled"), "success");
       }
@@ -2022,7 +2015,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       setSelectedCampaignId(created.id);
       await Promise.all([
         campaignsQuery.refetch(),
-        campaignPortfolioQuery.refetch(),
         refreshAttentionCount(),
       ]);
       showToast(
@@ -2116,7 +2108,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       });
       await Promise.all([
         campaignsQuery.refetch(),
-        campaignPortfolioQuery.refetch(),
         summaryQuery.refetch(),
         refreshAttentionCount(),
       ]);
@@ -2147,7 +2138,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       await acknowledgeLowYield({ variables: { input: { campaignId } } });
       await Promise.all([
         campaignsQuery.refetch(),
-        campaignPortfolioQuery.refetch(),
         refreshAttentionCount(),
       ]);
       showToast(t("ecommerce.affiliateCampaign.lowYield.keptToast"), "success");
@@ -2177,7 +2167,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       setSelectedCampaignId("");
       await Promise.all([
         campaignsQuery.refetch(),
-        campaignPortfolioQuery.refetch(),
         refreshAttentionCount(),
       ]);
       showToast(t("ecommerce.affiliateCampaign.archivedToast"), "success");
@@ -2207,7 +2196,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       });
       const copy = result.data?.duplicateAffiliateCampaign;
       if (!copy) throw new Error(t("ecommerce.affiliateCampaign.copyFailed"));
-      await Promise.all([campaignsQuery.refetch(), campaignPortfolioQuery.refetch()]);
+      await campaignsQuery.refetch();
       setSelectedCampaignId("");
       openEdit(copy);
       showToast(t("ecommerce.affiliateCampaign.copiedAsDraft"), "success");
@@ -2233,7 +2222,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         throw new Error("CAMPAIGN_DRAFT_DELETE_FAILED");
       }
       setSelectedCampaignId("");
-      await Promise.all([campaignsQuery.refetch(), campaignPortfolioQuery.refetch()]);
+      await campaignsQuery.refetch();
       showToast(t("ecommerce.affiliateCampaign.draftDeleted"), "success");
     } catch (error) {
       showToast(campaignErrorMessage(error, t), "error");
@@ -2474,7 +2463,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
               variant="secondary"
               leadingIcon={<RefreshIcon />}
               onClick={() =>
-                void Promise.all([campaignsQuery.refetch(), campaignPortfolioQuery.refetch()])
+                void campaignsQuery.refetch()
               }
             >
               {t("common.refresh")}
@@ -2542,24 +2531,24 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
         />
       </TkStatGrid>
 
-      {campaignPortfolio.length === 0 && campaignPortfolioQuery.loading ? (
+      {campaignPortfolio.length === 0 && campaignsQuery.loading ? (
         <TkPanel as="section" padding="none" clip data-tutorial-id="affiliate-campaign-directory">
           <TkPanelBody>
             <TkLoadingState label={t("common.loading")} />
           </TkPanelBody>
         </TkPanel>
-      ) : campaignPortfolio.length === 0 && campaignPortfolioQuery.error ? (
+      ) : campaignPortfolio.length === 0 && campaignsQuery.error ? (
         <TkPanel as="section" padding="none" clip data-tutorial-id="affiliate-campaign-directory">
           <TkPanelBody>
             <TkAlert tone="danger">
-              {campaignPortfolioQuery.error.message ||
+              {campaignsQuery.error.message ||
                 t("common.operationFailed", { message: t("common.unknown") })}
             </TkAlert>
             <TkCluster>
               <TkButton
                 type="button"
                 variant="secondary"
-                onClick={() => void campaignPortfolioQuery.refetch()}
+                onClick={() => void campaignsQuery.refetch()}
               >
                 {t("common.retry")}
               </TkButton>

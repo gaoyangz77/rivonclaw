@@ -88,7 +88,16 @@ function namingContext(template: string, sequence = 3, productCode: string | nul
 }
 
 function renderCampaigns() {
-  state.entityStore = { currentUser: OWNER };
+  state.entityStore = {
+    currentUser: OWNER,
+    // The page reads the shop list from the entity store; these tests keep their shops in `data`.
+    get shops() {
+      return (state.data.shops as unknown[] | undefined) ?? [];
+    },
+    shopListLoadedAt: 1,
+    ensureShopsLoaded: async () => {},
+    fetchShops: async () => {},
+  };
   return render(
     <ToastProvider>
       <TestWorkspaceTab>

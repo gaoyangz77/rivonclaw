@@ -86,7 +86,16 @@ vi.mock("@apollo/client/react", () => ({
 }));
 
 function renderCampaigns(user: Record<string, unknown>) {
-  state.entityStore = { currentUser: user };
+  state.entityStore = {
+    currentUser: user,
+    // The page reads the shop list from the entity store; these tests keep their shops in `data`.
+    get shops() {
+      return (state.data.shops as unknown[] | undefined) ?? [];
+    },
+    shopListLoadedAt: 1,
+    ensureShopsLoaded: async () => {},
+    fetchShops: async () => {},
+  };
   return render(
     <ToastProvider>
       <TestWorkspaceTab>

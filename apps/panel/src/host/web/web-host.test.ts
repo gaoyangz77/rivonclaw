@@ -1,9 +1,11 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { INIT_ME_QUERY } from "@rivonclaw/core";
 import { SIGN_IN_AGAIN_PARAM, createWebHost, signInUrl, type WebHostOptions } from "./web-host.js";
 
 const respond = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
-const refreshOk = () =>
-  respond({ data: { webRefresh: { accessToken: "tok", user: { userId: "u1", email: "a@b.c" } } } });
+const ME = { userId: "u1", email: "a@b.c", enrolledModules: [] as string[] };
+const refreshOk = () => respond({ data: { webRefresh: { accessToken: "tok", user: ME } } });
+const isMeQuery = (query: string) => query === INIT_ME_QUERY;
 const refreshDenied = () => respond({ errors: [{ message: "Browser session not found" }], data: null });
 
 function setup(fetchImpl: typeof fetch, overrides: Partial<WebHostOptions> = {}) {
@@ -39,6 +41,15 @@ function setup(fetchImpl: typeof fetch, overrides: Partial<WebHostOptions> = {})
   return { host, store, navigate, applySettings, storage, signInTab };
 }
 
+/** A socket that never connects: with the account known at once, startup now opens the subscriptions. */
+class IdleSocket {
+  readyState = 0;
+  close(): void {}
+  send(): void {}
+}
+beforeAll(() => void vi.stubGlobal("WebSocket", IdleSocket));
+afterAll(() => void vi.unstubAllGlobals());
+
 describe("web host", () => {
   it("is the web host with no capability at all by default, and a local state feed", () => {
     const { host } = setup(vi.fn());
@@ -60,31 +71,27 @@ describe("web host", () => {
   });
 
   it("starts with a session: loads the stored preferences, then the entities in the background", async () => {
+    const queries: string[] = [];
     const fetchImpl = vi.fn().mockImplementation(async (_url: string, init: RequestInit) => {
       const query = JSON.parse(String(init.body)).query as string;
+      queries.push(query);
       if (query.includes("webRefresh")) return refreshOk();
-      if (query.includes("me {") || query.includes("me{")) return respond({ data: { me: null } });
       return respond({ data: {} });
     });
     const { host, store, applySettings } = setup(fetchImpl);
-    const snapshots = vi.fn();
-    host.events.subscribe("entity-snapshot", snapshots);
 
     await expect(host.start()).resolves.toBe(true);
     expect(applySettings).toHaveBeenCalledWith({});
-    // No account behind the session: the bootstrap reports signed out and no snapshot is announced.
     await expect(host.auth.getSession()).resolves.toMatchObject({ authenticated: true });
-    expect(store.setAuthBootstrap).toHaveBeenCalledWith("signed_out", null);
-    expect(snapshots).not.toHaveBeenCalled();
+    // The account came with the session refresh: it is ingested without a `me` query.
+    expect(store.ingestGraphQLResponse).toHaveBeenCalledWith({ me: ME });
+    expect(queries.some(isMeQuery)).toBe(false);
   });
 
   it("announces 'entities reloaded' once the startup queries have populated the store", async () => {
     const fetchImpl = vi.fn().mockImplementation(async (_url: string, init: RequestInit) => {
       const query = JSON.parse(String(init.body)).query as string;
       if (query.includes("webRefresh")) return refreshOk();
-      if (query.includes("me {") || query.includes("me{")) {
-        return respond({ data: { me: { userId: "u1", enrolledModules: [] } } });
-      }
       return respond({ data: {} });
     });
     const { host, store } = setup(fetchImpl);
@@ -92,7 +99,7 @@ describe("web host", () => {
     host.events.subscribe("entity-snapshot", snapshots);
     await host.start();
     await host.auth.getSession();
-    expect(store.ingestGraphQLResponse).toHaveBeenCalledWith({ me: { userId: "u1", enrolledModules: [] } });
+    expect(store.ingestGraphQLResponse).toHaveBeenCalledWith({ me: ME });
     expect(snapshots).toHaveBeenCalledWith(null);
     // A late subscriber still hears about the load that already happened.
     const late = vi.fn();
@@ -277,7 +284,6 @@ describe("web host backend features per person", () => {
       queries.push(query);
       if (query.includes("webRefresh")) return refreshOk();
       if (query.includes("viewerAgentFeatures")) return features();
-      if (query.includes("me {") || query.includes("me{")) return respond({ data: { me: null } });
       return respond({ data: {} });
     });
     return { fetchImpl, queries };
