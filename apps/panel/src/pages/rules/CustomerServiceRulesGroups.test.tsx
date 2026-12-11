@@ -7,6 +7,11 @@ import {
   SHOP_SETTING_DEFAULTS_QUERY,
 } from "../../api/shop-setting-defaults-queries.js";
 import { SHOPS_QUERY, UPDATE_SHOP_MUTATION } from "../../api/shops-queries.js";
+import {
+  AGENT_CHANNEL_GROUPS_QUERY,
+  AGENT_CHANNEL_PEERS_QUERY,
+} from "../../api/backend-channels-queries.js";
+import { getHost, installHost, type HostAdapter } from "../../host/index.js";
 
 const mocks = vi.hoisted(() => ({ query: vi.fn(), mutate: vi.fn() }));
 vi.mock("../../api/apollo-client.js", () => ({
@@ -367,5 +372,66 @@ describe("the AI Customer Service switch on the rules page", () => {
       expect(await screen.findAllByText(missing)).toHaveLength(1);
       expect(screen.queryByText(i18n.t("shopSettings.errors.generic"))).toBeNull();
     });
+  });
+});
+
+describe("the escalation alerts setting on the web", () => {
+  const desktopHost = getHost();
+  const appId = "cli_a1b2c3d4e5f6a7b8";
+
+  beforeEach(() => {
+    installHost({ ...desktopHost, capabilities: new Set(["backendChannels"]) } as HostAdapter);
+    const answer = mocks.query.getMockImplementation()!;
+    mocks.query.mockImplementation(async (request: any) => {
+      if (request.query === AGENT_CHANNEL_GROUPS_QUERY) {
+        const account = { id: "acc-1", platform: "FEISHU", platformAccountId: appId, displayName: "Ops bot", status: "CONNECTED" };
+        return { data: { agentChannelGroups: [{ platform: "FEISHU", accounts: [account] }] } };
+      }
+      if (request.query === AGENT_CHANNEL_PEERS_QUERY) {
+        return { data: { agentChannelPeers: [{ id: "p1", peerId: "ou_ann", status: "APPROVED", displayName: "Ann" }] } };
+      }
+      return answer(request);
+    });
+  });
+  afterEach(() => installHost(desktopHost));
+
+  const button = (name: string) => screen.getByRole("button", { name }) as HTMLButtonElement;
+  const channelField = () => button(i18n.t("tiktokShops.detail.escalationChannel"));
+  const recipientField = () => button(i18n.t("tiktokShops.detail.escalationRecipient"));
+
+  async function openRoute() {
+    await openGroup("Escalation alerts");
+    await screen.findByText("Escalation alerts · Account setting");
+  }
+
+  it("lists the account's channels and saves one the backend resolves, with its first recipient", async () => {
+    await openRoute();
+    fireEvent.click(channelField());
+    fireEvent.click(await screen.findByRole("option", { name: "Lark - Ops bot" }));
+    await waitFor(() => expect(recipientField().textContent).toContain("Ann (ou_ann)"));
+    fireEvent.click(button("Save"));
+
+    await screen.findByText("Account setting saved. Stores that follow it will update shortly.");
+    const [options] = mocks.mutate.mock.calls.find(([o]) => o.mutation === SET_SHOP_SETTING_DEFAULT_MUTATION)!;
+    expect(options.variables.input).toEqual({
+      group: "CS_ESCALATION_ROUTE",
+      escalationRoute: { escalationChannelId: `feishu:${appId}`, escalationRecipientId: "ou_ann" },
+    });
+  });
+
+  it("shows a route the desktop app saved as connected, and does not count it as an edit", async () => {
+    defaults = {
+      ...defaults,
+      csEscalationRoute: {
+        __typename: "x",
+        ...STAMP,
+        value: { escalationChannelId: `feishu:feishu-${appId}-0f1e2d3c`, escalationRecipientId: "ou_ann" },
+      },
+    };
+    await openRoute();
+    await waitFor(() => expect(recipientField().textContent).toContain("Ann (ou_ann)"));
+    expect(channelField().textContent).toContain("Lark - Ops bot");
+    expect(channelField().textContent).not.toContain("disconnected");
+    expect(button("Save").disabled).toBe(true);
   });
 });

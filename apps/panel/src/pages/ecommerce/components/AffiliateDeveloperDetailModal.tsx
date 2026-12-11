@@ -62,8 +62,7 @@ export function AffiliateDeveloperDetailModal({ detail }: { detail: Roster["deta
     beginAccountTransfer,
     form,
     setForm,
-    escalationChannelOptions,
-    visibleEscalationRecipientOptions,
+    escalationRoute,
     saveDeveloper,
     writeBusy,
     myDeviceId,
@@ -253,39 +252,49 @@ export function AffiliateDeveloperDetailModal({ detail }: { detail: Roster["deta
                       description={t("ecommerce.affiliateWorkspace.escalations.routingHint")}
                     />
                     <TkPanelBody>
-                      <div className="tk-v1-form-action-row">
-                        <TkChoiceSelect
-                          label={t("ecommerce.affiliateWorkspace.escalations.routingChannel")}
-                          width="md"
-                          value={form.escalationChannelId}
-                          options={escalationChannelOptions}
-                          onChange={(value) =>
-                            setForm({
-                              ...form,
-                              escalationChannelId: value,
-                              escalationRecipientId: "",
-                            })
-                          }
-                        />
-                        <TkChoiceSelect
-                          label={t("ecommerce.affiliateWorkspace.escalations.routingRecipient")}
-                          width="md"
-                          value={form.escalationRecipientId}
-                          options={visibleEscalationRecipientOptions}
-                          onChange={(value) => setForm({ ...form, escalationRecipientId: value })}
-                          disabled={!form.escalationChannelId}
-                        />
-                        <TkButton
-                          variant="primary"
-                          onClick={() => void saveDeveloper()}
-                          disabled={
-                            writeBusy ||
-                            Boolean(form.escalationChannelId && !form.escalationRecipientId)
-                          }
-                        >
-                          {writeBusy ? t("common.loading") : t("common.save")}
-                        </TkButton>
-                      </div>
+                      <TkFormStack gap="sm">
+                        <div className="tk-v1-form-action-row">
+                          <TkChoiceSelect
+                            label={t("ecommerce.affiliateWorkspace.escalations.routingChannel")}
+                            width="md"
+                            value={form.escalationChannelId}
+                            options={escalationRoute.channelOptions}
+                            onChange={(value) =>
+                              setForm({
+                                ...form,
+                                escalationChannelId: value,
+                                escalationRecipientId: "",
+                              })
+                            }
+                          />
+                          <TkChoiceSelect
+                            label={t("ecommerce.affiliateWorkspace.escalations.routingRecipient")}
+                            width="md"
+                            value={form.escalationRecipientId}
+                            options={escalationRoute.recipientOptions}
+                            hint={
+                              escalationRoute.noRecipients
+                                ? t("backendChannels.picker.noRecipients")
+                                : undefined
+                            }
+                            onChange={(value) => setForm({ ...form, escalationRecipientId: value })}
+                            disabled={!form.escalationChannelId}
+                          />
+                          <TkButton
+                            variant="primary"
+                            onClick={() => void saveDeveloper()}
+                            disabled={
+                              writeBusy ||
+                              Boolean(form.escalationChannelId && !form.escalationRecipientId)
+                            }
+                          >
+                            {writeBusy ? t("common.loading") : t("common.save")}
+                          </TkButton>
+                        </div>
+                        {escalationRoute.error && (
+                          <TkAlert tone="warning">{escalationRoute.error}</TkAlert>
+                        )}
+                      </TkFormStack>
                     </TkPanelBody>
                   </TkPanel>
 

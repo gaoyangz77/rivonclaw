@@ -30,7 +30,6 @@ const mockEntityStore: {
   setShopSettingDefault?: ReturnType<typeof vi.fn>;
   followShopSettingDefault?: ReturnType<typeof vi.fn>;
   ensureShopAiRunner?: ReturnType<typeof vi.fn>;
-  fetchChannelAccounts?: ReturnType<typeof vi.fn>;
 } = {
   shops: [],
   channelAccounts: [],
@@ -55,6 +54,10 @@ const mockEscalation = {
   draftEscalationRecipient: "",
   escalationChannelSelectOptions: [{ value: "", label: "无" }],
   escalationRecipientOptions: [] as Array<{ value: string; label: string }>,
+  loadingChannels: false,
+  channelsError: null as string | null,
+  noRecipients: false,
+  refreshChannels: vi.fn(),
   handleDraftEscalationChannelChange: vi.fn(async (_value: string) => {}),
   handleEscalationRecipientChange: vi.fn(async (_value: string) => {}),
 };
@@ -218,7 +221,6 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
     mockEntityStore.setShopSettingDefault = undefined;
     mockEntityStore.followShopSettingDefault = undefined;
     mockEntityStore.ensureShopAiRunner = undefined;
-    mockEntityStore.fetchChannelAccounts = undefined;
 
     mockDeviceBinding.myDeviceId = "device-mac-1";
     mockDeviceBinding.bindConflictShopId = null;
@@ -231,6 +233,10 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
     mockEscalation.draftEscalationRecipient = "";
     mockEscalation.escalationChannelSelectOptions = [{ value: "", label: "无" }];
     mockEscalation.escalationRecipientOptions = [];
+    mockEscalation.loadingChannels = false;
+    mockEscalation.channelsError = null;
+    mockEscalation.noRecipients = false;
+    mockEscalation.refreshChannels = vi.fn();
     mockEscalation.handleDraftEscalationChannelChange = vi.fn(async () => {});
     mockEscalation.handleEscalationRecipientChange = vi.fn(async () => {});
   });
@@ -708,5 +714,57 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
     fireEvent.click(screen.getByRole("button", { name: "前往「客服 → 客服规则」" }));
     expect(onOpenSettings).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  function renderEscalationStep() {
+    const { shop } = createMockShop({ enabled: false });
+    mockEntityStore.shops = [shop];
+    render(
+      <CustomerServiceQuickstartWizard
+        isOpen
+        onClose={vi.fn()}
+        shop={shop}
+        isDemo={false}
+        initialStep={2}
+      />,
+    );
+  }
+
+  it("offers no channels to a web account that has none", () => {
+    installMockHost([]);
+    renderEscalationStep();
+
+    expect(screen.getByText(/站内「客服 → 会话（转人工待处理）」&「售后审核」/)).toBeTruthy();
+    expect(screen.queryByText("可选绑定：微信 / 飞书实时推送")).toBeNull();
+    expect(screen.queryByRole("button", { name: "刷新渠道状态" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "去连接微信 / 飞书" })).toBeNull();
+  });
+
+  it("reads the channels again from the refresh button", () => {
+    installMockHost(["backendChannels"]);
+    renderEscalationStep();
+
+    fireEvent.click(screen.getByRole("button", { name: "刷新渠道状态" }));
+    expect(mockEscalation.refreshChannels).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits for the channels instead of saying none are connected", () => {
+    installMockHost(["backendChannels"]);
+    mockEscalation.loadingChannels = true;
+    renderEscalationStep();
+
+    expect(screen.queryByText("暂未检测到已连接的微信 / 飞书渠道")).toBeNull();
+  });
+
+  it("says who to ask when the chosen account has nobody to send to", () => {
+    installMockHost(["backendChannels"]);
+    mockEscalation.draftEscalationChannel = "feishu:cli_1";
+    mockEscalation.escalationChannelSelectOptions = [{ value: "feishu:cli_1", label: "飞书 - 运营" }];
+    mockEscalation.noRecipients = true;
+    renderEscalationStep();
+
+    expect(screen.getByText(panelI18n.t("backendChannels.picker.noRecipients"))).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "刷新渠道状态" }));
+    expect(mockEscalation.refreshChannels).toHaveBeenCalledTimes(1);
   });
 });

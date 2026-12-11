@@ -34,12 +34,7 @@ import {
   assignSavedDeveloperToBackend,
   runsOutreachInCloud,
 } from "../affiliate-team-cloud-utils.js";
-import {
-  fetchAllowlist,
-  fetchChannelStatus,
-  type ChannelsStatusSnapshot,
-} from "../../../api/channels.js";
-import { buildAccountsList } from "../../../lib/channel-accounts.js";
+import { useNoticeRoutePicker } from "../../../hooks/useNoticeRoutePicker.js";
 import {
   EMPTY_DEVELOPER,
   developerFormFrom,
@@ -89,11 +84,6 @@ export function useAffiliateDeveloperRoster({
   const entityStore = useEntityStore();
   const workspace = entityStore.affiliateWorkspace;
   const workspaceTab = useWorkspaceTab();
-  const [escalationChannelSnapshot, setEscalationChannelSnapshot] =
-    useState<ChannelsStatusSnapshot | null>(null);
-  const [escalationRecipientOptions, setEscalationRecipientOptions] = useState<
-    Array<{ value: string; label: string }>
-  >([]);
   const myDeviceId = useMyDeviceId();
   const serviceExecutors = useServiceExecutors();
   const [developerPage, setDeveloperPage] = useState(0);
@@ -123,79 +113,12 @@ export function useAffiliateDeveloperRoster({
   const deferredDeveloperSearch = useDeferredValue(developerSearch.trim());
   const developerPageSize = detailOnlyDeveloper ? 100 : DEVELOPER_PAGE_SIZE;
 
-  useEffect(() => {
-    let cancelled = false;
-    fetchChannelStatus(false)
-      .then((snapshot) => {
-        if (!cancelled) setEscalationChannelSnapshot(snapshot);
-      })
-      .catch(() => {
-        if (!cancelled) setEscalationChannelSnapshot(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    const route = form.escalationChannelId.trim();
-    const separator = route.indexOf(":");
-    if (separator <= 0 || separator === route.length - 1) {
-      setEscalationRecipientOptions([]);
-      return;
-    }
-    let cancelled = false;
-    fetchAllowlist(route.slice(0, separator), route.slice(separator + 1))
-      .then((data) => {
-        if (cancelled) return;
-        setEscalationRecipientOptions(
-          data.allowlist.map((recipientId) => ({
-            value: recipientId,
-            label: data.labels[recipientId]
-              ? `${data.labels[recipientId]} (${recipientId})`
-              : recipientId,
-          })),
-        );
-      })
-      .catch(() => {
-        if (!cancelled) setEscalationRecipientOptions([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [form.escalationChannelId]);
-
-  const escalationChannelOptions = useMemo(() => {
-    const options = [
-      { value: "", label: t("common.none") },
-      ...buildAccountsList(entityStore.channelAccounts, escalationChannelSnapshot, t).map(
-        ({ channelId, channelLabel, account }) => ({
-          value: `${channelId}:${account.accountId}`,
-          label: `${channelLabel} - ${account.name || account.accountId}`,
-        }),
-      ),
-    ];
-    if (
-      form.escalationChannelId &&
-      !options.some((option) => option.value === form.escalationChannelId)
-    ) {
-      options.push({
-        value: form.escalationChannelId,
-        label: `${form.escalationChannelId} (${t("crons.channelDisconnected")})`,
-      });
-    }
-    return options;
-  }, [entityStore.channelAccounts, escalationChannelSnapshot, form.escalationChannelId, t]);
-  const visibleEscalationRecipientOptions = useMemo(() => {
-    const options = [...escalationRecipientOptions];
-    if (
-      form.escalationRecipientId &&
-      !options.some((option) => option.value === form.escalationRecipientId)
-    ) {
-      options.push({ value: form.escalationRecipientId, label: form.escalationRecipientId });
-    }
-    return options;
-  }, [escalationRecipientOptions, form.escalationRecipientId]);
+  // The route is edited in the BD's detail only, so its choices are read while that is open.
+  const escalationRoute = useNoticeRoutePicker(
+    form.escalationChannelId,
+    form.escalationRecipientId,
+    { active: Boolean(detailSummary) },
+  );
 
   const developersQuery = useAffiliateBusinessDevelopers();
   const developerPageQuery = useQuery<
@@ -822,8 +745,7 @@ export function useAffiliateDeveloperRoster({
       beginAccountTransfer,
       form,
       setForm,
-      escalationChannelOptions,
-      visibleEscalationRecipientOptions,
+      escalationRoute,
       saveDeveloper,
       writeBusy: writeState.loading,
       myDeviceId,

@@ -29,6 +29,9 @@ export const backendChannelsTranslations = {
       "FEISHU": "No Lark app connected yet.",
       "WECHAT": "No WeChat bot connected yet."
     },
+    "picker": {
+      "noRecipients": "No recipients yet. Whoever should get the notices sends this bot a message first. For WeChat, also approve them in Channels."
+    },
     "account": {
       "fallbackName": "Account {{id}}",
       "facts": {
@@ -178,6 +181,9 @@ export const backendChannelsTranslations = {
     "empty": {
       "FEISHU": "还没有连接飞书应用。",
       "WECHAT": "还没有连接微信机器人。"
+    },
+    "picker": {
+      "noRecipients": "还没有可选的接收人。要收通知的人先给这个机器人发一条消息；微信还要在「渠道」里批准。"
     },
     "account": {
       "fallbackName": "账号 {{id}}",
@@ -329,6 +335,9 @@ export const backendChannelsTranslations = {
       "FEISHU": "Noch keine Feishu-App verbunden.",
       "WECHAT": "Noch kein WeChat-Bot verbunden."
     },
+    "picker": {
+      "noRecipients": "Noch keine Empfänger. Wer benachrichtigt werden soll, schreibt zuerst diesem Bot. Bei WeChat geben Sie die Person außerdem unter „Nachrichten“ frei."
+    },
     "account": {
       "fallbackName": "Konto {{id}}",
       "facts": {
@@ -478,6 +487,9 @@ export const backendChannelsTranslations = {
     "empty": {
       "FEISHU": "Aún no hay ninguna app de Feishu conectada.",
       "WECHAT": "Aún no hay ningún bot de WeChat conectado."
+    },
+    "picker": {
+      "noRecipients": "Aún no hay destinatarios. Quien deba recibir los avisos escribe primero a este bot. En WeChat, apruébalo además en «Mensajería»."
     },
     "account": {
       "fallbackName": "Cuenta {{id}}",
@@ -629,6 +641,9 @@ export const backendChannelsTranslations = {
       "FEISHU": "Aucune application Feishu connectée.",
       "WECHAT": "Aucun bot WeChat connecté."
     },
+    "picker": {
+      "noRecipients": "Aucun destinataire pour l’instant. La personne à prévenir écrit d’abord à ce bot. Pour WeChat, approuvez-la aussi dans « Messagerie »."
+    },
     "account": {
       "fallbackName": "Compte {{id}}",
       "facts": {
@@ -778,6 +793,9 @@ export const backendChannelsTranslations = {
     "empty": {
       "FEISHU": "Belum ada aplikasi Feishu yang terhubung.",
       "WECHAT": "Belum ada bot WeChat yang terhubung."
+    },
+    "picker": {
+      "noRecipients": "Belum ada penerima. Orang yang akan menerima notifikasi mengirim pesan ke bot ini dulu. Untuk WeChat, setujui juga di “Pesan”."
     },
     "account": {
       "fallbackName": "Akun {{id}}",
@@ -929,6 +947,9 @@ export const backendChannelsTranslations = {
       "FEISHU": "Nessuna app Feishu collegata.",
       "WECHAT": "Nessun bot WeChat collegato."
     },
+    "picker": {
+      "noRecipients": "Ancora nessun destinatario. Chi deve ricevere gli avvisi scrive prima a questo bot. Per WeChat, approvalo anche in «Messaggistica»."
+    },
     "account": {
       "fallbackName": "Account {{id}}",
       "facts": {
@@ -1078,6 +1099,9 @@ export const backendChannelsTranslations = {
     "empty": {
       "FEISHU": "ยังไม่ได้เชื่อมต่อแอป Feishu",
       "WECHAT": "ยังไม่ได้เชื่อมต่อบอท WeChat"
+    },
+    "picker": {
+      "noRecipients": "ยังไม่มีผู้รับ ให้คนที่จะรับการแจ้งเตือนส่งข้อความหาบอทนี้ก่อน สำหรับ WeChat ต้องอนุมัติใน “การส่งข้อความ” ด้วย"
     },
     "account": {
       "fallbackName": "บัญชี {{id}}",

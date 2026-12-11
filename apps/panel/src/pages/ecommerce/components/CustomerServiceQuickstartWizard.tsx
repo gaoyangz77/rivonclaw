@@ -41,6 +41,7 @@ import {
   TkCheckbox,
   TkChoiceSelect,
   TkCollapsible,
+  TkLoadingState,
   TkModal,
   TkModalBody,
   TkModalFooter,
@@ -179,7 +180,6 @@ interface StoreAccountSettingAdapter {
     shopIds: readonly string[],
   ) => Promise<void>;
   ensureShopAiRunner?: (shopId: string, service: "CUSTOMER_SERVICE") => Promise<unknown>;
-  fetchChannelAccounts?: () => Promise<unknown>;
   fetchShops?: () => Promise<unknown>;
 }
 
@@ -233,7 +233,6 @@ interface WizardEscalationStepProps {
   channelCoach: GuidedCoachCardProps;
   onToggleTrigger: (key: keyof CsEscalationTriggers, checked: boolean) => void;
   onOpenChannels?: () => void;
-  onRefresh: () => void;
   onUpgradePromptChange: (value: boolean) => void;
   onRouteSnapshotChange: (route: { channelId: string; recipientId: string }) => void;
 }
@@ -247,7 +246,6 @@ const WizardEscalationStep = observer(function WizardEscalationStep({
   channelCoach,
   onToggleTrigger,
   onOpenChannels,
-  onRefresh,
   onUpgradePromptChange,
   onRouteSnapshotChange,
 }: WizardEscalationStepProps) {
@@ -270,6 +268,13 @@ const WizardEscalationStep = observer(function WizardEscalationStep({
     Boolean(escalation.draftEscalationChannel);
   const isConfigured = Boolean(
     escalation.draftEscalationChannel && escalation.draftEscalationRecipient,
+  );
+  // A person without channels is not offered them; a stored route stays visible to be cleared.
+  const offersChannels = canOpenChannels || Boolean(escalation.draftEscalationChannel);
+  const refreshButton = (
+    <TkButton variant="ghost" size="sm" onClick={escalation.refreshChannels}>
+      {t("onboardingCs.refreshChannelsBtn")}
+    </TkButton>
   );
 
   function handleConnectChannelsClick() {
@@ -362,58 +367,83 @@ const WizardEscalationStep = observer(function WizardEscalationStep({
               </div>
             </TkPanel>
 
-            <div className="cs-nux-panel-head">
-              <strong>{t("onboardingCs.externalPushTitle")}</strong>
-            </div>
-            <p className="cs-nux-hint">{t("onboardingCs.externalPushDesc")}</p>
-
-            <ul className="cs-nux-flow-list">
-              <li className="cs-nux-flow-item">{t("onboardingCs.escalationFlowStep1")}</li>
-              <li className="cs-nux-flow-item">{t("onboardingCs.escalationFlowStep2")}</li>
-              <li className="cs-nux-flow-item">{t("onboardingCs.escalationFlowStep3")}</li>
-            </ul>
-
-            {hasAvailableChannels ? (
-              <div className="cs-nux-section">
-                <div className="cs-nux-escalation-grid">
-                  <TkChoiceSelect
-                    label={t("onboardingCs.escalationChannelLabel")}
-                    value={escalation.draftEscalationChannel}
-                    onChange={(value) => void escalation.handleDraftEscalationChannelChange(value)}
-                    options={escalation.escalationChannelSelectOptions}
-                    disabled={escalation.savingEscalation}
-                  />
-                  <TkChoiceSelect
-                    label={t("onboardingCs.escalationRecipientLabel")}
-                    value={escalation.draftEscalationRecipient}
-                    onChange={(value) => void escalation.handleEscalationRecipientChange(value)}
-                    options={escalation.escalationRecipientOptions}
-                    disabled={
-                      escalation.savingEscalation || !escalation.draftEscalationChannel
-                    }
-                  />
-                </div>
-                <p className="cs-nux-hint">{t("onboardingCs.escalationHint")}</p>
-              </div>
-            ) : (
-              <div className="cs-nux-empty-channels">
+            {offersChannels && (
+              <>
                 <div className="cs-nux-panel-head">
-                  <strong>{t("onboardingCs.noConnectedChannels")}</strong>
-                  <TkButton variant="ghost" size="sm" onClick={onRefresh}>
-                    {t("onboardingCs.refreshChannelsBtn")}
-                  </TkButton>
+                  <strong>{t("onboardingCs.externalPushTitle")}</strong>
                 </div>
-                <p className="cs-nux-hint">{t("onboardingCs.noConnectedChannelsHint")}</p>
-                {canOpenChannels && onOpenChannels ? (
-                  <div className="cs-nux-inline-actions">
-                    <TkButton variant="primary" size="sm" onClick={handleConnectChannelsClick}>
-                      {t("onboardingCs.openChannelsBtn")}
-                    </TkButton>
+                <p className="cs-nux-hint">{t("onboardingCs.externalPushDesc")}</p>
+
+                <ul className="cs-nux-flow-list">
+                  <li className="cs-nux-flow-item">{t("onboardingCs.escalationFlowStep1")}</li>
+                  <li className="cs-nux-flow-item">{t("onboardingCs.escalationFlowStep2")}</li>
+                  <li className="cs-nux-flow-item">{t("onboardingCs.escalationFlowStep3")}</li>
+                </ul>
+
+                {hasAvailableChannels ? (
+                  <div className="cs-nux-section">
+                    <div className="cs-nux-escalation-grid">
+                      <TkChoiceSelect
+                        label={t("onboardingCs.escalationChannelLabel")}
+                        value={escalation.draftEscalationChannel}
+                        onChange={(value) =>
+                          void escalation.handleDraftEscalationChannelChange(value)
+                        }
+                        options={escalation.escalationChannelSelectOptions}
+                        disabled={escalation.savingEscalation}
+                      />
+                      <TkChoiceSelect
+                        label={t("onboardingCs.escalationRecipientLabel")}
+                        value={escalation.draftEscalationRecipient}
+                        onChange={(value) =>
+                          void escalation.handleEscalationRecipientChange(value)
+                        }
+                        options={escalation.escalationRecipientOptions}
+                        hint={
+                          escalation.noRecipients
+                            ? t("backendChannels.picker.noRecipients")
+                            : undefined
+                        }
+                        disabled={
+                          escalation.savingEscalation || !escalation.draftEscalationChannel
+                        }
+                      />
+                    </div>
+                    {escalation.noRecipients && (
+                      <div className="cs-nux-inline-actions">{refreshButton}</div>
+                    )}
+                    {escalation.channelsError && (
+                      <TkAlert tone="warning" actions={refreshButton}>
+                        {escalation.channelsError}
+                      </TkAlert>
+                    )}
+                    <p className="cs-nux-hint">{t("onboardingCs.escalationHint")}</p>
                   </div>
+                ) : escalation.loadingChannels ? (
+                  <TkLoadingState size="inline" label={t("common.loading")} />
+                ) : escalation.channelsError ? (
+                  <TkAlert tone="warning" actions={refreshButton}>
+                    {escalation.channelsError}
+                  </TkAlert>
                 ) : (
-                  <p className="cs-nux-hint">{t("onboardingCs.channelsUnavailableHint")}</p>
+                  <div className="cs-nux-empty-channels">
+                    <div className="cs-nux-panel-head">
+                      <strong>{t("onboardingCs.noConnectedChannels")}</strong>
+                      {refreshButton}
+                    </div>
+                    <p className="cs-nux-hint">{t("onboardingCs.noConnectedChannelsHint")}</p>
+                    {canOpenChannels && onOpenChannels ? (
+                      <div className="cs-nux-inline-actions">
+                        <TkButton variant="primary" size="sm" onClick={handleConnectChannelsClick}>
+                          {t("onboardingCs.openChannelsBtn")}
+                        </TkButton>
+                      </div>
+                    ) : (
+                      <p className="cs-nux-hint">{t("onboardingCs.channelsUnavailableHint")}</p>
+                    )}
+                  </div>
                 )}
-              </div>
+              </>
             )}
           </div>
         </TkPanel>
@@ -479,7 +509,6 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
   const [savingStep, setSavingStep] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  const [escalationRefreshKey, setEscalationRefreshKey] = useState(0);
   const [routeSnapshot, setRouteSnapshot] = useState<{ channelId: string; recipientId: string }>({
     channelId: "",
     recipientId: "",
@@ -1419,7 +1448,6 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
             {step === 2 && (
               <>
                 <WizardEscalationStep
-                  key={escalationRefreshKey}
                   shopId={activeShop.id}
                   canOpenChannels={canOpenChannels}
                   triggers={escalationTriggers}
@@ -1433,17 +1461,15 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                   channelCoach={makeCoach(
                     2,
                     1,
-                    "onboardingCs.coachEscalationChannelTitle",
-                    "onboardingCs.coachEscalationChannelDesc",
+                    canOpenChannels
+                      ? "onboardingCs.coachEscalationChannelTitle"
+                      : "onboardingCs.builtinInboxTitle",
+                    canOpenChannels
+                      ? "onboardingCs.coachEscalationChannelDesc"
+                      : "onboardingCs.channelsUnavailableHint",
                   )}
                   onToggleTrigger={handleToggleTrigger}
                   onOpenChannels={onOpenChannels}
-                  onRefresh={() => {
-                    if (typeof storeAdapter.fetchChannelAccounts === "function") {
-                      void storeAdapter.fetchChannelAccounts().catch(() => {});
-                    }
-                    setEscalationRefreshKey((k) => k + 1);
-                  }}
                   onUpgradePromptChange={setUpgradePrompt}
                   onRouteSnapshotChange={setRouteSnapshot}
                 />

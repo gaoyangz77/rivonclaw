@@ -51,6 +51,8 @@
 .cs-nux-escalation-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* A hint under one field must not move the other field's control. */
+  align-items: start;
   gap: var(--tk-v1-space-3);
 }
 
