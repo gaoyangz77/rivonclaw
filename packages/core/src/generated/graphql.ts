@@ -6651,6 +6651,8 @@ export interface AgentChannelAccount {
   displayName?: Maybe<Scalars["String"]["output"]>;
   /** Feishu only: whether the app lives on Feishu or Lark (its developer console is on that host). Null for WeChat. */
   feishuDomain?: Maybe<FeishuDomain>;
+  /** Feishu only: what the last setup check found. Null: never checked (and for WeChat). */
+  feishuSetup?: Maybe<AgentFeishuSetup>;
   id: Scalars["ID"]["output"];
   lastConnectedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   lastInboundAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
@@ -7024,6 +7026,41 @@ export interface AgentCustomersFilterInput {
   progress?: InputMaybe<AgentCustomerProgress>;
   /** Case-insensitive match on alias, account name, email or shop name. */
   search?: InputMaybe<Scalars["String"]["input"]>;
+}
+
+/** What the last check of a Feishu app's configuration on Feishu found. The backend reads it with the app's own credentials; the event delivery mode of the message event (long connection or URL) is not readable and not part of it. */
+export interface AgentFeishuSetup {
+  /** The bot's name on Feishu. */
+  appName?: Maybe<Scalars["String"]["output"]>;
+  checkedAt: Scalars["DateTimeISO"]["output"];
+  /** BLOCKED and FAILED: Feishu's business code, when it answered with one. */
+  errorCode?: Maybe<Scalars["Int"]["output"]>;
+  /** BLOCKED and FAILED: what Feishu said. */
+  errorMessage?: Maybe<Scalars["String"]["output"]>;
+  /** The rows in fixed order; empty for FAILED. */
+  items: Array<AgentFeishuSetupItem>;
+  /** READY: nothing to change (a NOTICE can remain). NEEDS_CHANGES: a row needs a change in the Feishu console. BLOCKED: the app lacks application:application:self_manage, so nothing else could be read. FAILED: the check itself failed (see errorMessage). */
+  outcome: FeishuSetupOutcome;
+  /** The published version, such as 1.0.5. Null when the app is not published or the check could not read it. */
+  versionLabel?: Maybe<Scalars["String"]["output"]>;
+}
+
+/** One row of the Feishu setup check. Only the fields of its key are set. */
+export interface AgentFeishuSetupItem {
+  /** CARD_CALLBACK with NEEDS_CHANGE: why card button presses do not arrive. */
+  cardCallbackProblem?: Maybe<FeishuCardCallbackProblem>;
+  key: FeishuSetupItemKey;
+  /** PERMISSIONS: the scopes the backend needs that the app has not been granted. Empty for every other key. */
+  missingScopes: Array<Scalars["String"]["output"]>;
+  /** VISIBILITY: the only person who may use the app is the one who created it. */
+  onlyCreator?: Maybe<Scalars["Boolean"]["output"]>;
+  status: FeishuSetupItemStatus;
+  /** VISIBILITY: how many departments may use the app. */
+  visibleDepartments?: Maybe<Scalars["Int"]["output"]>;
+  /** VISIBILITY: how many groups may use the app. */
+  visibleGroups?: Maybe<Scalars["Int"]["output"]>;
+  /** VISIBILITY: how many people may use the app. */
+  visiblePeople?: Maybe<Scalars["Int"]["output"]>;
 }
 
 export interface AgentMoney {
@@ -13761,6 +13798,14 @@ export interface ExpertUsageStatus {
   weeklyTokenRemaining?: Maybe<Scalars["Int"]["output"]>;
 }
 
+/** Why card button presses do not reach the backend */
+export const FeishuCardCallbackProblem = {
+  NotSubscribed: "NOT_SUBSCRIBED",
+  Url: "URL",
+} as const;
+
+export type FeishuCardCallbackProblem =
+  (typeof FeishuCardCallbackProblem)[keyof typeof FeishuCardCallbackProblem];
 /** Open Platform host of a merchant's Feishu app: Feishu (China) or Lark (international). */
 export const FeishuDomain = {
   Feishu: "FEISHU",
@@ -13768,6 +13813,36 @@ export const FeishuDomain = {
 } as const;
 
 export type FeishuDomain = (typeof FeishuDomain)[keyof typeof FeishuDomain];
+/** What one row of the Feishu setup check is about */
+export const FeishuSetupItemKey = {
+  CardCallback: "CARD_CALLBACK",
+  MessageEvent: "MESSAGE_EVENT",
+  Permissions: "PERMISSIONS",
+  Published: "PUBLISHED",
+  SelfManagePermission: "SELF_MANAGE_PERMISSION",
+  Visibility: "VISIBILITY",
+} as const;
+
+export type FeishuSetupItemKey = (typeof FeishuSetupItemKey)[keyof typeof FeishuSetupItemKey];
+/** State of one row of the Feishu setup check */
+export const FeishuSetupItemStatus = {
+  NeedsChange: "NEEDS_CHANGE",
+  Notice: "NOTICE",
+  NotChecked: "NOT_CHECKED",
+  Ok: "OK",
+} as const;
+
+export type FeishuSetupItemStatus =
+  (typeof FeishuSetupItemStatus)[keyof typeof FeishuSetupItemStatus];
+/** Result of checking a Feishu app's configuration */
+export const FeishuSetupOutcome = {
+  Blocked: "BLOCKED",
+  Failed: "FAILED",
+  NeedsChanges: "NEEDS_CHANGES",
+  Ready: "READY",
+} as const;
+
+export type FeishuSetupOutcome = (typeof FeishuSetupOutcome)[keyof typeof FeishuSetupOutcome];
 /** DEFAULT: the catalog's Free credits (100). INVITED: registered through an agent's invite link, doubled (ADR-155). GRANT: an operator's special grant on the account. */
 export const FreePlanCreditSource = {
   Default: "DEFAULT",
@@ -14591,6 +14666,8 @@ export interface Mutation {
   /** Cancel an active subscription at the end of its current billing period. */
   cancelBillingSubscriptionAtPeriodEnd: BillingSubscription;
   cancelExpertRun: ExpertRun;
+  /** Check a Feishu app's setup again: reads its permissions, message event, card callback, published version and who may use it from Feishu, stores the result on the account (feishuSetup) and returns the account. For the account's manager and the account owner; a WeChat account is refused. */
+  checkFeishuChannelSetup: AgentChannelAccount;
   claimAffiliateCampaignSearchPlanGeneration: AffiliateCampaignSearchPlanGenerationContext;
   claimAffiliateCreatorRelationship: AffiliateCreatorRelationship;
   claimAffiliateEscalationNotification?: Maybe<AffiliateEscalationNotificationClaim>;
@@ -15214,6 +15291,10 @@ export interface MutationCancelBillingSubscriptionAtPeriodEndArgs {
 
 export interface MutationCancelExpertRunArgs {
   runId: Scalars["ID"]["input"];
+}
+
+export interface MutationCheckFeishuChannelSetupArgs {
+  channelAccountId: Scalars["ID"]["input"];
 }
 
 export interface MutationClaimAffiliateCampaignSearchPlanGenerationArgs {

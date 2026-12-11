@@ -18,7 +18,7 @@ export const backendChannelsTranslations = {
     "platform": {
       "FEISHU": {
         "name": "Lark",
-        "description": "Lark or Feishu apps connected with an App ID and secret."
+        "description": "Create one by scanning a code, or connect an existing Lark app."
       },
       "WECHAT": {
         "name": "WeChat",
@@ -111,6 +111,69 @@ export const backendChannelsTranslations = {
       "accountName": "Account name",
       "contactName": "Contact name"
     },
+    "setup": {
+      "title": "Lark setup",
+      "recheck": "Check again",
+      "check": "Check",
+      "justNow": "Checked just now",
+      "checkedAt": "Checked {{time}}",
+      "needsChanges": "{{n}} to change",
+      "oneToReview": "1 to review",
+      "allReady": "Lark setup is all ready",
+      "showRows": "Show details",
+      "hideRows": "Hide details",
+      "neverChecked": "This app's Lark setup hasn't been checked yet",
+      "failed": "Couldn't check the Lark setup",
+      "afterChange": "After you change it and publish a new version in Lark, press “Check again”.",
+      "notChecked": "Not checked",
+      "item": {
+        "PERMISSIONS": "Permissions to send and receive messages",
+        "MESSAGE_EVENT": "Receiving messages",
+        "CARD_CALLBACK": "Buttons on hand-off cards",
+        "PUBLISHED": "Version",
+        "VISIBILITY": "Who can use it",
+        "SELF_MANAGE_PERMISSION": "Letting the system check"
+      },
+      "permissions": {
+        "ok": "Granted",
+        "missing": "Missing “{{scopes}}”"
+      },
+      "messageEvent": {
+        "ok": "Subscribed",
+        "missing": "“Receive message” isn't subscribed"
+      },
+      "cardCallback": {
+        "ok": "Works: over the long connection",
+        "url": "Buttons won't work: callbacks use a URL",
+        "notSubscribed": "Buttons won't work: “Card interaction” isn't subscribed",
+        "detail": "In “Events & Callbacks → Callback Configuration”, choose “Receive callbacks through persistent connection”, add “Card interaction”, then publish a new version."
+      },
+      "published": {
+        "ok": "Published {{version}}",
+        "no": "Not published yet",
+        "detail": "In “Version Management & Release”, create and publish a version."
+      },
+      "visibility": {
+        "onlyCreator": "Only the creator",
+        "detail": "For colleagues to message the bot and get hand-off notices, add them to the app's availability in the Lark console first, then publish a new version.",
+        "people": "{{n}} people",
+        "departments": "{{n}} departments",
+        "groups": "{{n}} groups",
+        "separator": ", ",
+        "set": "Set"
+      },
+      "selfManage": {
+        "missing": "Missing the “Manage app resources” permission",
+        "detail": "The system needs this permission to read the items below. Turn on application:application:self_manage in “Permissions & Scopes”, publish a new version, then press “Check again”."
+      },
+      "actions": {
+        "auth": "Open permissions",
+        "event": "Subscribe",
+        "callback": "Change callback",
+        "version": "Publish",
+        "colleagues": "Add colleagues"
+      }
+    },
     "feishu": {
       "title": "Add a Lark bot",
       "scanTitle": "Scan with Lark to create a bot automatically",
@@ -126,10 +189,7 @@ export const backendChannelsTranslations = {
       "backToScan": "Back to scanning (recommended)",
       "manualIntro": "Use an app you built in the Lark developer console. The system checks it with Lark when you connect.",
       "openConsole": "Open the Lark developer console",
-      "prereqTitle": "This app needs these settings in the Lark developer console first",
-      "prereqPermission": "Turn on the permissions to receive and send messages",
-      "prereqEvent": "Events & Callbacks → Event Configuration: choose “Receive events through persistent connection” and add “Receive message”",
-      "prereqCallback": "Events & Callbacks → Callback Configuration: choose “Receive callbacks through persistent connection” and add “Card interaction”. Without this, the buttons on hand-off cards don't work",
+      "manualCheckNote": "After connecting, the system checks this app's setup in Lark. What's missing and where to fix it shows under the bot on the Channels page.",
       "connected": "Connected. Send it a message in Lark to try it.",
       "expired": "The QR code expired.",
       "failed": "Couldn't create the bot.",
@@ -193,7 +253,7 @@ export const backendChannelsTranslations = {
     "platform": {
       "FEISHU": {
         "name": "飞书",
-        "description": "用 App ID 和密钥连接的飞书或 Lark 应用。"
+        "description": "扫码创建，或用已有的飞书应用连接。"
       },
       "WECHAT": {
         "name": "微信",
@@ -286,6 +346,69 @@ export const backendChannelsTranslations = {
       "accountName": "账号名称",
       "contactName": "联系人名称"
     },
+    "setup": {
+      "title": "飞书设置",
+      "recheck": "重新检查",
+      "check": "检查",
+      "justNow": "刚刚检查",
+      "checkedAt": "检查于 {{time}}",
+      "needsChanges": "{{n}} 项要改",
+      "oneToReview": "1 项要看",
+      "allReady": "飞书设置都已就绪",
+      "showRows": "查看明细",
+      "hideRows": "收起明细",
+      "neverChecked": "还没检查这个应用的飞书设置",
+      "failed": "没能检查飞书设置",
+      "afterChange": "改完并在飞书发布新版本后，点「重新检查」。",
+      "notChecked": "没检查",
+      "item": {
+        "PERMISSIONS": "收发消息的权限",
+        "MESSAGE_EVENT": "接收消息",
+        "CARD_CALLBACK": "转人工卡片的按钮",
+        "PUBLISHED": "版本",
+        "VISIBILITY": "谁能用",
+        "SELF_MANAGE_PERMISSION": "让系统能检查"
+      },
+      "permissions": {
+        "ok": "已开通",
+        "missing": "缺「{{scopes}}」"
+      },
+      "messageEvent": {
+        "ok": "已订阅",
+        "missing": "没订阅「接收消息」"
+      },
+      "cardCallback": {
+        "ok": "能用：走长连接",
+        "url": "按不动：回调用的是网址",
+        "notSubscribed": "按不动：没订阅「卡片回传交互」",
+        "detail": "在「事件与回调 → 回调配置」选「使用长连接接收回调」，添加「卡片回传交互」，再发布新版本。"
+      },
+      "published": {
+        "ok": "已发布 {{version}}",
+        "no": "还没发布",
+        "detail": "在「版本管理与发布」创建并发布一个版本。"
+      },
+      "visibility": {
+        "onlyCreator": "只有创建者",
+        "detail": "同事要给机器人发消息、收转人工通知，先在飞书后台把他们加进可用范围，再发布一个新版本。",
+        "people": "{{n}} 人",
+        "departments": "{{n}} 个部门",
+        "groups": "{{n}} 个群",
+        "separator": "、",
+        "set": "已设置"
+      },
+      "selfManage": {
+        "missing": "缺「管理应用自身资源」权限",
+        "detail": "系统要这个权限才能读到下面几项。在「权限管理」开通 application:application:self_manage，发布新版本后点「重新检查」。"
+      },
+      "actions": {
+        "auth": "去开权限",
+        "event": "去订阅",
+        "callback": "去改回调",
+        "version": "去发布",
+        "colleagues": "去加同事"
+      }
+    },
     "feishu": {
       "title": "添加飞书机器人",
       "scanTitle": "用飞书扫一扫，自动创建机器人",
@@ -301,10 +424,7 @@ export const backendChannelsTranslations = {
       "backToScan": "返回扫码创建（推荐）",
       "manualIntro": "用你在飞书开发者后台建好的应用。填好后系统会向飞书核对。",
       "openConsole": "打开飞书开发者后台",
-      "prereqTitle": "这个应用在飞书开发者后台需要先设好",
-      "prereqPermission": "开通收消息、发消息的权限",
-      "prereqEvent": "事件与回调 → 事件配置：选“使用长连接接收事件”，添加“接收消息”",
-      "prereqCallback": "事件与回调 → 回调配置：选“使用长连接接收回调”，添加“卡片回传交互”。不设这一项，转人工卡片上的按钮按不动",
+      "manualCheckNote": "连上后，系统会检查这个应用在飞书里的设置。缺什么、去哪里改，会显示在渠道页这个机器人下面。",
       "connected": "已连接。在飞书里给它发一条消息试试。",
       "expired": "二维码已过期。",
       "failed": "没能创建机器人。",
@@ -368,7 +488,7 @@ export const backendChannelsTranslations = {
     "platform": {
       "FEISHU": {
         "name": "Feishu",
-        "description": "Feishu- oder Lark-Apps, verbunden mit App-ID und Secret."
+        "description": "Per Scan erstellen oder eine vorhandene Feishu-App verbinden."
       },
       "WECHAT": {
         "name": "WeChat",
@@ -461,6 +581,69 @@ export const backendChannelsTranslations = {
       "accountName": "Kontoname",
       "contactName": "Kontaktname"
     },
+    "setup": {
+      "title": "Feishu-Einstellungen",
+      "recheck": "Erneut prüfen",
+      "check": "Prüfen",
+      "justNow": "Gerade geprüft",
+      "checkedAt": "Geprüft {{time}}",
+      "needsChanges": "{{n}} zu ändern",
+      "oneToReview": "1 zu prüfen",
+      "allReady": "Die Feishu-Einstellungen sind alle in Ordnung",
+      "showRows": "Details anzeigen",
+      "hideRows": "Details ausblenden",
+      "neverChecked": "Die Feishu-Einstellungen dieser App wurden noch nicht geprüft",
+      "failed": "Die Feishu-Einstellungen konnten nicht geprüft werden",
+      "afterChange": "Wenn du es geändert und in Feishu eine neue Version veröffentlicht hast, klicke auf „Erneut prüfen“.",
+      "notChecked": "Nicht geprüft",
+      "item": {
+        "PERMISSIONS": "Berechtigungen zum Senden und Empfangen",
+        "MESSAGE_EVENT": "Nachrichten empfangen",
+        "CARD_CALLBACK": "Schaltflächen auf Übergabekarten",
+        "PUBLISHED": "Version",
+        "VISIBILITY": "Wer die App nutzen kann",
+        "SELF_MANAGE_PERMISSION": "Prüfung durch das System"
+      },
+      "permissions": {
+        "ok": "Erteilt",
+        "missing": "Fehlt: „{{scopes}}“"
+      },
+      "messageEvent": {
+        "ok": "Abonniert",
+        "missing": "„Nachricht empfangen“ ist nicht abonniert"
+      },
+      "cardCallback": {
+        "ok": "Funktioniert: über die dauerhafte Verbindung",
+        "url": "Schaltflächen funktionieren nicht: Callbacks laufen über eine URL",
+        "notSubscribed": "Schaltflächen funktionieren nicht: „Karteninteraktion“ ist nicht abonniert",
+        "detail": "Wähle unter „Ereignisse & Callbacks → Callback-Konfiguration“ „Callbacks über dauerhafte Verbindung empfangen“, füge „Karteninteraktion“ hinzu und veröffentliche dann eine neue Version."
+      },
+      "published": {
+        "ok": "Veröffentlicht: {{version}}",
+        "no": "Noch nicht veröffentlicht",
+        "detail": "Erstelle unter „Versionsverwaltung & Veröffentlichung“ eine Version und veröffentliche sie."
+      },
+      "visibility": {
+        "onlyCreator": "Nur der Ersteller",
+        "detail": "Damit Kolleginnen und Kollegen dem Bot schreiben und Übergabe-Benachrichtigungen erhalten, füge sie zuerst in der Feishu-Konsole zum Verfügbarkeitsbereich der App hinzu und veröffentliche dann eine neue Version.",
+        "people": "{{n}} Personen",
+        "departments": "{{n}} Abteilungen",
+        "groups": "{{n}} Gruppen",
+        "separator": ", ",
+        "set": "Festgelegt"
+      },
+      "selfManage": {
+        "missing": "Berechtigung „App-eigene Ressourcen verwalten“ fehlt",
+        "detail": "Das System braucht diese Berechtigung, um die Punkte darunter zu lesen. Aktiviere application:application:self_manage unter „Berechtigungsverwaltung“, veröffentliche eine neue Version und klicke dann auf „Erneut prüfen“."
+      },
+      "actions": {
+        "auth": "Berechtigungen öffnen",
+        "event": "Abonnieren",
+        "callback": "Callback ändern",
+        "version": "Veröffentlichen",
+        "colleagues": "Kollegen hinzufügen"
+      }
+    },
     "feishu": {
       "title": "Feishu-Bot hinzufügen",
       "scanTitle": "Mit Feishu scannen, um automatisch einen Bot zu erstellen",
@@ -476,10 +659,7 @@ export const backendChannelsTranslations = {
       "backToScan": "Zurück zum Scannen (empfohlen)",
       "manualIntro": "Nutze eine App, die du in der Feishu-Entwicklerkonsole erstellt hast. Das System prüft sie beim Verbinden bei Feishu.",
       "openConsole": "Feishu-Entwicklerkonsole öffnen",
-      "prereqTitle": "Diese App braucht zuerst diese Einstellungen in der Feishu-Entwicklerkonsole",
-      "prereqPermission": "Berechtigungen zum Empfangen und Senden von Nachrichten aktivieren",
-      "prereqEvent": "Ereignisse & Callbacks → Ereigniskonfiguration: „Ereignisse über dauerhafte Verbindung empfangen“ wählen und „Nachricht empfangen“ hinzufügen",
-      "prereqCallback": "Ereignisse & Callbacks → Callback-Konfiguration: „Callbacks über dauerhafte Verbindung empfangen“ wählen und „Karteninteraktion“ hinzufügen. Ohne das funktionieren die Schaltflächen auf Übergabekarten nicht",
+      "manualCheckNote": "Nach dem Verbinden prüft das System die Einstellungen dieser App in Feishu. Was fehlt und wo du es änderst, steht auf der Kanäle-Seite unter dem Bot.",
       "connected": "Verbunden. Schick dem Bot in Feishu eine Nachricht zum Testen.",
       "expired": "Der QR-Code ist abgelaufen.",
       "failed": "Der Bot konnte nicht erstellt werden.",
@@ -543,7 +723,7 @@ export const backendChannelsTranslations = {
     "platform": {
       "FEISHU": {
         "name": "Feishu",
-        "description": "Apps de Feishu o Lark conectadas con App ID y secreto."
+        "description": "Créalo escaneando un código o conecta una app de Feishu que ya tengas."
       },
       "WECHAT": {
         "name": "WeChat",
@@ -636,6 +816,69 @@ export const backendChannelsTranslations = {
       "accountName": "Nombre de la cuenta",
       "contactName": "Nombre del contacto"
     },
+    "setup": {
+      "title": "Configuración de Feishu",
+      "recheck": "Volver a comprobar",
+      "check": "Comprobar",
+      "justNow": "Comprobado ahora mismo",
+      "checkedAt": "Comprobado {{time}}",
+      "needsChanges": "{{n}} por cambiar",
+      "oneToReview": "1 por revisar",
+      "allReady": "La configuración de Feishu está lista",
+      "showRows": "Ver detalles",
+      "hideRows": "Ocultar detalles",
+      "neverChecked": "Aún no se ha comprobado la configuración de Feishu de esta app",
+      "failed": "No se pudo comprobar la configuración de Feishu",
+      "afterChange": "Cuando lo cambies y publiques una versión nueva en Feishu, pulsa «Volver a comprobar».",
+      "notChecked": "Sin comprobar",
+      "item": {
+        "PERMISSIONS": "Permisos para enviar y recibir mensajes",
+        "MESSAGE_EVENT": "Recibir mensajes",
+        "CARD_CALLBACK": "Botones de las tarjetas de traspaso",
+        "PUBLISHED": "Versión",
+        "VISIBILITY": "Quién puede usarla",
+        "SELF_MANAGE_PERMISSION": "Permitir que el sistema compruebe"
+      },
+      "permissions": {
+        "ok": "Concedidos",
+        "missing": "Falta «{{scopes}}»"
+      },
+      "messageEvent": {
+        "ok": "Suscrito",
+        "missing": "No está suscrito «Recibir mensaje»"
+      },
+      "cardCallback": {
+        "ok": "Funciona: por conexión persistente",
+        "url": "Los botones no funcionan: los callbacks usan una URL",
+        "notSubscribed": "Los botones no funcionan: no está suscrita «Interacción de tarjeta»",
+        "detail": "En «Eventos y callbacks → Configuración de callbacks», elige «Recibir callbacks mediante conexión persistente», añade «Interacción de tarjeta» y publica una versión nueva."
+      },
+      "published": {
+        "ok": "Publicada {{version}}",
+        "no": "Aún no publicada",
+        "detail": "En «Gestión de versiones y publicación», crea y publica una versión."
+      },
+      "visibility": {
+        "onlyCreator": "Solo quien la creó",
+        "detail": "Para que tus compañeros escriban al bot y reciban avisos de traspaso, añádelos primero al ámbito de disponibilidad de la app en la consola de Feishu y publica una versión nueva.",
+        "people": "{{n}} personas",
+        "departments": "{{n}} departamentos",
+        "groups": "{{n}} grupos",
+        "separator": ", ",
+        "set": "Definido"
+      },
+      "selfManage": {
+        "missing": "Falta el permiso «Gestionar los recursos de la propia app»",
+        "detail": "El sistema necesita este permiso para leer los puntos siguientes. Activa application:application:self_manage en «Gestión de permisos», publica una versión nueva y pulsa «Volver a comprobar»."
+      },
+      "actions": {
+        "auth": "Abrir permisos",
+        "event": "Suscribir",
+        "callback": "Cambiar callback",
+        "version": "Publicar",
+        "colleagues": "Añadir compañeros"
+      }
+    },
     "feishu": {
       "title": "Añadir un bot de Feishu",
       "scanTitle": "Escanea con Feishu para crear un bot automáticamente",
@@ -651,10 +894,7 @@ export const backendChannelsTranslations = {
       "backToScan": "Volver a escanear (recomendado)",
       "manualIntro": "Usa una app que hayas creado en la consola de desarrolladores de Feishu. El sistema la comprueba con Feishu al conectar.",
       "openConsole": "Abrir la consola de desarrolladores de Feishu",
-      "prereqTitle": "Esta app necesita antes estos ajustes en la consola de desarrolladores de Feishu",
-      "prereqPermission": "Activa los permisos para recibir y enviar mensajes",
-      "prereqEvent": "Eventos y callbacks → Configuración de eventos: elige «Recibir eventos mediante conexión persistente» y añade «Recibir mensaje»",
-      "prereqCallback": "Eventos y callbacks → Configuración de callbacks: elige «Recibir callbacks mediante conexión persistente» y añade «Interacción de tarjeta». Sin esto, los botones de las tarjetas de traspaso no funcionan",
+      "manualCheckNote": "Tras conectar, el sistema revisa la configuración de esta app en Feishu. Lo que falta y dónde corregirlo aparece bajo el bot en la página de Canales.",
       "connected": "Conectado. Envíale un mensaje en Feishu para probarlo.",
       "expired": "El código QR ha caducado.",
       "failed": "No se pudo crear el bot.",
@@ -718,7 +958,7 @@ export const backendChannelsTranslations = {
     "platform": {
       "FEISHU": {
         "name": "Feishu",
-        "description": "Applications Feishu ou Lark connectées avec un App ID et un secret."
+        "description": "Créez-la en scannant un code, ou connectez une application Feishu existante."
       },
       "WECHAT": {
         "name": "WeChat",
@@ -811,6 +1051,69 @@ export const backendChannelsTranslations = {
       "accountName": "Nom du compte",
       "contactName": "Nom du contact"
     },
+    "setup": {
+      "title": "Configuration Feishu",
+      "recheck": "Vérifier à nouveau",
+      "check": "Vérifier",
+      "justNow": "Vérifié à l’instant",
+      "checkedAt": "Vérifié {{time}}",
+      "needsChanges": "{{n}} à modifier",
+      "oneToReview": "1 à examiner",
+      "allReady": "La configuration Feishu est complète",
+      "showRows": "Afficher le détail",
+      "hideRows": "Masquer le détail",
+      "neverChecked": "La configuration Feishu de cette application n’a pas encore été vérifiée",
+      "failed": "Impossible de vérifier la configuration Feishu",
+      "afterChange": "Une fois la modification faite et une nouvelle version publiée dans Feishu, cliquez sur « Vérifier à nouveau ».",
+      "notChecked": "Non vérifié",
+      "item": {
+        "PERMISSIONS": "Autorisations d’envoi et de réception",
+        "MESSAGE_EVENT": "Réception des messages",
+        "CARD_CALLBACK": "Boutons des cartes de transfert",
+        "PUBLISHED": "Version",
+        "VISIBILITY": "Qui peut l’utiliser",
+        "SELF_MANAGE_PERMISSION": "Vérification par le système"
+      },
+      "permissions": {
+        "ok": "Accordées",
+        "missing": "Manque « {{scopes}} »"
+      },
+      "messageEvent": {
+        "ok": "Abonné",
+        "missing": "« Réception de message » n’est pas abonné"
+      },
+      "cardCallback": {
+        "ok": "Fonctionne : via la connexion persistante",
+        "url": "Les boutons ne fonctionnent pas : les rappels passent par une URL",
+        "notSubscribed": "Les boutons ne fonctionnent pas : « Interaction de carte » n’est pas abonné",
+        "detail": "Dans « Événements et rappels → Configuration des rappels », choisissez « Recevoir les rappels via une connexion persistante », ajoutez « Interaction de carte », puis publiez une nouvelle version."
+      },
+      "published": {
+        "ok": "Publiée {{version}}",
+        "no": "Pas encore publiée",
+        "detail": "Dans « Gestion et publication des versions », créez et publiez une version."
+      },
+      "visibility": {
+        "onlyCreator": "Seulement le créateur",
+        "detail": "Pour que vos collègues écrivent au bot et reçoivent les notifications de transfert, ajoutez-les d’abord à la portée de disponibilité de l’application dans la console Feishu, puis publiez une nouvelle version.",
+        "people": "{{n}} personnes",
+        "departments": "{{n}} départements",
+        "groups": "{{n}} groupes",
+        "separator": ", ",
+        "set": "Défini"
+      },
+      "selfManage": {
+        "missing": "Autorisation « Gérer les ressources de l’application » manquante",
+        "detail": "Le système a besoin de cette autorisation pour lire les points ci-dessous. Activez application:application:self_manage dans « Gestion des autorisations », publiez une nouvelle version, puis cliquez sur « Vérifier à nouveau »."
+      },
+      "actions": {
+        "auth": "Ouvrir les autorisations",
+        "event": "S’abonner",
+        "callback": "Modifier le rappel",
+        "version": "Publier",
+        "colleagues": "Ajouter des collègues"
+      }
+    },
     "feishu": {
       "title": "Ajouter un bot Feishu",
       "scanTitle": "Scannez avec Feishu pour créer un bot automatiquement",
@@ -826,10 +1129,7 @@ export const backendChannelsTranslations = {
       "backToScan": "Retour au scan (recommandé)",
       "manualIntro": "Utilisez une application créée dans la console développeur Feishu. Le système la vérifie auprès de Feishu à la connexion.",
       "openConsole": "Ouvrir la console développeur Feishu",
-      "prereqTitle": "Cette application doit d’abord être configurée ainsi dans la console développeur Feishu",
-      "prereqPermission": "Activez les autorisations de réception et d’envoi de messages",
-      "prereqEvent": "Événements et rappels → Configuration des événements : choisissez « Recevoir les événements via une connexion persistante » et ajoutez « Réception de message »",
-      "prereqCallback": "Événements et rappels → Configuration des rappels : choisissez « Recevoir les rappels via une connexion persistante » et ajoutez « Interaction de carte ». Sans cela, les boutons des cartes de transfert ne fonctionnent pas",
+      "manualCheckNote": "Après la connexion, le système vérifie la configuration de cette application dans Feishu. Ce qui manque et où le corriger s’affichent sous le bot, sur la page Canaux.",
       "connected": "Connecté. Envoyez-lui un message dans Feishu pour l’essayer.",
       "expired": "Le QR code a expiré.",
       "failed": "Impossible de créer le bot.",
@@ -893,7 +1193,7 @@ export const backendChannelsTranslations = {
     "platform": {
       "FEISHU": {
         "name": "Feishu",
-        "description": "Aplikasi Feishu atau Lark yang dihubungkan dengan App ID dan secret."
+        "description": "Buat dengan memindai kode, atau hubungkan aplikasi Feishu yang sudah ada."
       },
       "WECHAT": {
         "name": "WeChat",
@@ -986,6 +1286,69 @@ export const backendChannelsTranslations = {
       "accountName": "Nama akun",
       "contactName": "Nama kontak"
     },
+    "setup": {
+      "title": "Pengaturan Feishu",
+      "recheck": "Periksa lagi",
+      "check": "Periksa",
+      "justNow": "Baru saja diperiksa",
+      "checkedAt": "Diperiksa {{time}}",
+      "needsChanges": "{{n}} perlu diubah",
+      "oneToReview": "1 perlu dilihat",
+      "allReady": "Pengaturan Feishu sudah lengkap",
+      "showRows": "Tampilkan rincian",
+      "hideRows": "Sembunyikan rincian",
+      "neverChecked": "Pengaturan Feishu aplikasi ini belum diperiksa",
+      "failed": "Pengaturan Feishu tidak dapat diperiksa",
+      "afterChange": "Setelah Anda mengubahnya dan menerbitkan versi baru di Feishu, klik “Periksa lagi”.",
+      "notChecked": "Belum diperiksa",
+      "item": {
+        "PERMISSIONS": "Izin mengirim dan menerima pesan",
+        "MESSAGE_EVENT": "Menerima pesan",
+        "CARD_CALLBACK": "Tombol pada kartu serah ke orang",
+        "PUBLISHED": "Versi",
+        "VISIBILITY": "Siapa yang bisa memakai",
+        "SELF_MANAGE_PERMISSION": "Agar sistem bisa memeriksa"
+      },
+      "permissions": {
+        "ok": "Sudah diberikan",
+        "missing": "Kurang “{{scopes}}”"
+      },
+      "messageEvent": {
+        "ok": "Sudah berlangganan",
+        "missing": "“Terima pesan” belum berlangganan"
+      },
+      "cardCallback": {
+        "ok": "Berfungsi: lewat koneksi persisten",
+        "url": "Tombol tidak berfungsi: callback memakai URL",
+        "notSubscribed": "Tombol tidak berfungsi: “Interaksi kartu” belum berlangganan",
+        "detail": "Di “Acara & Callback → Konfigurasi Callback”, pilih “Terima callback melalui koneksi persisten”, tambahkan “Interaksi kartu”, lalu terbitkan versi baru."
+      },
+      "published": {
+        "ok": "Diterbitkan {{version}}",
+        "no": "Belum diterbitkan",
+        "detail": "Di “Manajemen & Penerbitan Versi”, buat dan terbitkan satu versi."
+      },
+      "visibility": {
+        "onlyCreator": "Hanya pembuatnya",
+        "detail": "Agar rekan kerja bisa mengirim pesan ke bot dan menerima pemberitahuan serah ke orang, tambahkan mereka dulu ke cakupan ketersediaan aplikasi di konsol Feishu, lalu terbitkan versi baru.",
+        "people": "{{n}} orang",
+        "departments": "{{n}} departemen",
+        "groups": "{{n}} grup",
+        "separator": ", ",
+        "set": "Sudah diatur"
+      },
+      "selfManage": {
+        "missing": "Kurang izin “Kelola sumber daya aplikasi sendiri”",
+        "detail": "Sistem butuh izin ini untuk membaca butir di bawah. Aktifkan application:application:self_manage di “Manajemen Izin”, terbitkan versi baru, lalu klik “Periksa lagi”."
+      },
+      "actions": {
+        "auth": "Buka izin",
+        "event": "Berlangganan",
+        "callback": "Ubah callback",
+        "version": "Terbitkan",
+        "colleagues": "Tambah rekan kerja"
+      }
+    },
     "feishu": {
       "title": "Tambah bot Feishu",
       "scanTitle": "Pindai dengan Feishu untuk membuat bot otomatis",
@@ -1001,10 +1364,7 @@ export const backendChannelsTranslations = {
       "backToScan": "Kembali ke pemindaian (disarankan)",
       "manualIntro": "Gunakan aplikasi yang Anda buat di konsol pengembang Feishu. Sistem memeriksanya ke Feishu saat Anda menghubungkan.",
       "openConsole": "Buka konsol pengembang Feishu",
-      "prereqTitle": "Aplikasi ini perlu diatur dulu di konsol pengembang Feishu",
-      "prereqPermission": "Aktifkan izin untuk menerima dan mengirim pesan",
-      "prereqEvent": "Acara & Callback → Konfigurasi Acara: pilih “Terima acara melalui koneksi persisten” dan tambahkan “Terima pesan”",
-      "prereqCallback": "Acara & Callback → Konfigurasi Callback: pilih “Terima callback melalui koneksi persisten” dan tambahkan “Interaksi kartu”. Tanpa ini, tombol pada kartu serah ke orang tidak berfungsi",
+      "manualCheckNote": "Setelah terhubung, sistem memeriksa pengaturan aplikasi ini di Feishu. Apa yang kurang dan di mana memperbaikinya tampil di bawah bot di halaman Kanal.",
       "connected": "Terhubung. Kirim pesan ke bot di Feishu untuk mencobanya.",
       "expired": "Kode QR sudah kedaluwarsa.",
       "failed": "Bot tidak berhasil dibuat.",
@@ -1068,7 +1428,7 @@ export const backendChannelsTranslations = {
     "platform": {
       "FEISHU": {
         "name": "Feishu",
-        "description": "App Feishu o Lark collegate con App ID e secret."
+        "description": "Creala scansionando un codice, oppure collega un’app Feishu esistente."
       },
       "WECHAT": {
         "name": "WeChat",
@@ -1161,6 +1521,69 @@ export const backendChannelsTranslations = {
       "accountName": "Nome dell’account",
       "contactName": "Nome del contatto"
     },
+    "setup": {
+      "title": "Impostazioni Feishu",
+      "recheck": "Ricontrolla",
+      "check": "Controlla",
+      "justNow": "Controllato adesso",
+      "checkedAt": "Controllato {{time}}",
+      "needsChanges": "{{n}} da modificare",
+      "oneToReview": "1 da verificare",
+      "allReady": "Le impostazioni Feishu sono tutte a posto",
+      "showRows": "Mostra dettagli",
+      "hideRows": "Nascondi dettagli",
+      "neverChecked": "Le impostazioni Feishu di questa app non sono ancora state controllate",
+      "failed": "Impossibile controllare le impostazioni Feishu",
+      "afterChange": "Dopo la modifica e la pubblicazione di una nuova versione in Feishu, premi «Ricontrolla».",
+      "notChecked": "Non controllato",
+      "item": {
+        "PERMISSIONS": "Permessi per inviare e ricevere messaggi",
+        "MESSAGE_EVENT": "Ricezione dei messaggi",
+        "CARD_CALLBACK": "Pulsanti delle schede di passaggio",
+        "PUBLISHED": "Versione",
+        "VISIBILITY": "Chi può usarla",
+        "SELF_MANAGE_PERMISSION": "Controllo da parte del sistema"
+      },
+      "permissions": {
+        "ok": "Concessi",
+        "missing": "Manca «{{scopes}}»"
+      },
+      "messageEvent": {
+        "ok": "Sottoscritto",
+        "missing": "«Ricevi messaggio» non è sottoscritto"
+      },
+      "cardCallback": {
+        "ok": "Funziona: tramite connessione persistente",
+        "url": "I pulsanti non funzionano: i callback usano un URL",
+        "notSubscribed": "I pulsanti non funzionano: «Interazione scheda» non è sottoscritta",
+        "detail": "In «Eventi e callback → Configurazione callback» scegli «Ricevi callback tramite connessione persistente», aggiungi «Interazione scheda» e pubblica una nuova versione."
+      },
+      "published": {
+        "ok": "Pubblicata {{version}}",
+        "no": "Non ancora pubblicata",
+        "detail": "In «Gestione e pubblicazione versioni» crea e pubblica una versione."
+      },
+      "visibility": {
+        "onlyCreator": "Solo chi l’ha creata",
+        "detail": "Perché i colleghi scrivano al bot e ricevano le notifiche di passaggio, aggiungili prima all’ambito di disponibilità dell’app nella console Feishu e pubblica una nuova versione.",
+        "people": "{{n}} persone",
+        "departments": "{{n}} reparti",
+        "groups": "{{n}} gruppi",
+        "separator": ", ",
+        "set": "Impostato"
+      },
+      "selfManage": {
+        "missing": "Manca il permesso «Gestire le risorse dell’app stessa»",
+        "detail": "Il sistema ha bisogno di questo permesso per leggere le voci qui sotto. Attiva application:application:self_manage in «Gestione permessi», pubblica una nuova versione e premi «Ricontrolla»."
+      },
+      "actions": {
+        "auth": "Apri i permessi",
+        "event": "Sottoscrivi",
+        "callback": "Modifica il callback",
+        "version": "Pubblica",
+        "colleagues": "Aggiungi colleghi"
+      }
+    },
     "feishu": {
       "title": "Aggiungi un bot Feishu",
       "scanTitle": "Scansiona con Feishu per creare un bot automaticamente",
@@ -1176,10 +1599,7 @@ export const backendChannelsTranslations = {
       "backToScan": "Torna alla scansione (consigliato)",
       "manualIntro": "Usa un’app creata nella console sviluppatori di Feishu. Il sistema la verifica con Feishu quando ti colleghi.",
       "openConsole": "Apri la console sviluppatori di Feishu",
-      "prereqTitle": "Questa app richiede prima queste impostazioni nella console sviluppatori di Feishu",
-      "prereqPermission": "Attiva i permessi per ricevere e inviare messaggi",
-      "prereqEvent": "Eventi e callback → Configurazione eventi: scegli “Ricevi eventi tramite connessione persistente” e aggiungi “Ricevi messaggio”",
-      "prereqCallback": "Eventi e callback → Configurazione callback: scegli “Ricevi callback tramite connessione persistente” e aggiungi “Interazione scheda”. Senza questo, i pulsanti sulle schede di passaggio non funzionano",
+      "manualCheckNote": "Dopo il collegamento, il sistema controlla le impostazioni di questa app in Feishu. Cosa manca e dove correggerlo compare sotto il bot nella pagina Canali.",
       "connected": "Collegato. Mandagli un messaggio in Feishu per provarlo.",
       "expired": "Il codice QR è scaduto.",
       "failed": "Non è stato possibile creare il bot.",
@@ -1243,7 +1663,7 @@ export const backendChannelsTranslations = {
     "platform": {
       "FEISHU": {
         "name": "Feishu",
-        "description": "แอป Feishu หรือ Lark ที่เชื่อมต่อด้วย App ID และ secret"
+        "description": "สร้างด้วยการสแกนโค้ด หรือเชื่อมต่อแอป Feishu ที่มีอยู่แล้ว"
       },
       "WECHAT": {
         "name": "WeChat",
@@ -1336,6 +1756,69 @@ export const backendChannelsTranslations = {
       "accountName": "ชื่อบัญชี",
       "contactName": "ชื่อผู้ติดต่อ"
     },
+    "setup": {
+      "title": "การตั้งค่า Feishu",
+      "recheck": "ตรวจอีกครั้ง",
+      "check": "ตรวจ",
+      "justNow": "เพิ่งตรวจ",
+      "checkedAt": "ตรวจเมื่อ {{time}}",
+      "needsChanges": "ต้องแก้ {{n}} รายการ",
+      "oneToReview": "ควรดู 1 รายการ",
+      "allReady": "การตั้งค่า Feishu พร้อมแล้วทั้งหมด",
+      "showRows": "ดูรายละเอียด",
+      "hideRows": "ซ่อนรายละเอียด",
+      "neverChecked": "ยังไม่ได้ตรวจการตั้งค่า Feishu ของแอปนี้",
+      "failed": "ตรวจการตั้งค่า Feishu ไม่สำเร็จ",
+      "afterChange": "เมื่อแก้แล้วและเผยแพร่เวอร์ชันใหม่ใน Feishu ให้กด “ตรวจอีกครั้ง”",
+      "notChecked": "ยังไม่ได้ตรวจ",
+      "item": {
+        "PERMISSIONS": "สิทธิ์รับและส่งข้อความ",
+        "MESSAGE_EVENT": "การรับข้อความ",
+        "CARD_CALLBACK": "ปุ่มบนการ์ดส่งต่อให้คน",
+        "PUBLISHED": "เวอร์ชัน",
+        "VISIBILITY": "ใครใช้ได้บ้าง",
+        "SELF_MANAGE_PERMISSION": "ให้ระบบตรวจได้"
+      },
+      "permissions": {
+        "ok": "เปิดสิทธิ์แล้ว",
+        "missing": "ขาด “{{scopes}}”"
+      },
+      "messageEvent": {
+        "ok": "สมัครรับแล้ว",
+        "missing": "ยังไม่ได้สมัครรับ “รับข้อความ”"
+      },
+      "cardCallback": {
+        "ok": "ใช้ได้: ผ่านการเชื่อมต่อแบบถาวร",
+        "url": "ปุ่มกดไม่ได้: callback ใช้ URL",
+        "notSubscribed": "ปุ่มกดไม่ได้: ยังไม่ได้สมัครรับ “การโต้ตอบของการ์ด”",
+        "detail": "ใน “เหตุการณ์และ Callback → การตั้งค่า Callback” เลือก “รับ Callback ผ่านการเชื่อมต่อแบบถาวร” เพิ่ม “การโต้ตอบของการ์ด” แล้วเผยแพร่เวอร์ชันใหม่"
+      },
+      "published": {
+        "ok": "เผยแพร่แล้ว {{version}}",
+        "no": "ยังไม่ได้เผยแพร่",
+        "detail": "ใน “จัดการและเผยแพร่เวอร์ชัน” ให้สร้างและเผยแพร่หนึ่งเวอร์ชัน"
+      },
+      "visibility": {
+        "onlyCreator": "เฉพาะผู้สร้าง",
+        "detail": "ถ้าต้องการให้เพื่อนร่วมงานส่งข้อความหาบอทและรับการแจ้งเตือนส่งต่อให้คน ให้เพิ่มพวกเขาในขอบเขตการใช้งานของแอปในคอนโซล Feishu ก่อน แล้วเผยแพร่เวอร์ชันใหม่",
+        "people": "{{n}} คน",
+        "departments": "{{n}} แผนก",
+        "groups": "{{n}} กลุ่ม",
+        "separator": " ",
+        "set": "ตั้งค่าแล้ว"
+      },
+      "selfManage": {
+        "missing": "ขาดสิทธิ์ “จัดการทรัพยากรของแอปตัวเอง”",
+        "detail": "ระบบต้องใช้สิทธิ์นี้เพื่ออ่านรายการด้านล่าง เปิด application:application:self_manage ใน “จัดการสิทธิ์” เผยแพร่เวอร์ชันใหม่ แล้วกด “ตรวจอีกครั้ง”"
+      },
+      "actions": {
+        "auth": "ไปเปิดสิทธิ์",
+        "event": "ไปสมัครรับ",
+        "callback": "ไปแก้ callback",
+        "version": "ไปเผยแพร่",
+        "colleagues": "ไปเพิ่มเพื่อนร่วมงาน"
+      }
+    },
     "feishu": {
       "title": "เพิ่มบอท Feishu",
       "scanTitle": "สแกนด้วย Feishu เพื่อสร้างบอทอัตโนมัติ",
@@ -1351,10 +1834,7 @@ export const backendChannelsTranslations = {
       "backToScan": "กลับไปสแกน (แนะนำ)",
       "manualIntro": "ใช้แอปที่คุณสร้างไว้ในคอนโซลนักพัฒนา Feishu ระบบจะตรวจสอบกับ Feishu เมื่อคุณเชื่อมต่อ",
       "openConsole": "เปิดคอนโซลนักพัฒนา Feishu",
-      "prereqTitle": "แอปนี้ต้องตั้งค่าเหล่านี้ในคอนโซลนักพัฒนา Feishu ก่อน",
-      "prereqPermission": "เปิดสิทธิ์รับและส่งข้อความ",
-      "prereqEvent": "เหตุการณ์และคอลแบ็ก → การตั้งค่าเหตุการณ์: เลือก “รับเหตุการณ์ผ่านการเชื่อมต่อถาวร” และเพิ่ม “รับข้อความ”",
-      "prereqCallback": "เหตุการณ์และคอลแบ็ก → การตั้งค่าคอลแบ็ก: เลือก “รับคอลแบ็กผ่านการเชื่อมต่อถาวร” และเพิ่ม “การโต้ตอบของการ์ด” หากไม่ตั้งค่านี้ ปุ่มบนการ์ดส่งต่อให้คนจะกดไม่ได้",
+      "manualCheckNote": "หลังเชื่อมต่อ ระบบจะตรวจการตั้งค่าของแอปนี้ใน Feishu สิ่งที่ขาดและต้องไปแก้ที่ไหนจะแสดงใต้บอทในหน้าช่องทาง",
       "connected": "เชื่อมต่อแล้ว ลองส่งข้อความหาบอทใน Feishu ดู",
       "expired": "คิวอาร์โค้ดหมดอายุแล้ว",
       "failed": "สร้างบอทไม่สำเร็จ",

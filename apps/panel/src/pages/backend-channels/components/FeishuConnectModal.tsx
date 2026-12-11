@@ -313,16 +313,9 @@ export const FeishuConnectModal = observer(function FeishuConnectModal({
                   </option>
                 </TkSelect>
               </TkFormRow>
-              <TkPanel variant="subtle" padding="md">
-                <TkText as="p" strong>
-                  {t("backendChannels.feishu.prereqTitle")}
-                </TkText>
-                <ol className="backend-channels-steps">
-                  <li>{t("backendChannels.feishu.prereqPermission")}</li>
-                  <li>{t("backendChannels.feishu.prereqEvent")}</li>
-                  <li>{t("backendChannels.feishu.prereqCallback")}</li>
-                </ol>
-              </TkPanel>
+              <TkText as="p" tone="secondary" data-testid="feishu-manual-check-note">
+                {t("backendChannels.feishu.manualCheckNote")}
+              </TkText>
               {failure ? <Failure error={failure} title={t("backendChannels.feishu.error.failed")} /> : null}
             </TkFormStack>
           )}

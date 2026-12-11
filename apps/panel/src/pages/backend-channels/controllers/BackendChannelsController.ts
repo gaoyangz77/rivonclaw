@@ -266,6 +266,17 @@ export class BackendChannelsController {
     });
   }
 
+  /**
+   * Read a Feishu app's setup from Feishu again. The Backend stores the result on the account and answers
+   * it, so the account's own fields are taken from the answer. True when the Backend accepted it (a check
+   * that finds the app blocked or failed is still a result, not a refusal).
+   */
+  async checkFeishuSetup(accountId: string): Promise<boolean> {
+    return this.change("checkFeishuSetup", async () => {
+      this.store.applyAccount(await this.api.checkFeishuSetup(accountId));
+    });
+  }
+
   /** Name a contact. True when the Backend accepted it. */
   async renamePeer(peerRecordId: string, name: string): Promise<boolean> {
     return this.change("renamePeer", async () => {

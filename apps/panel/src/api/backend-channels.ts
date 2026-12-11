@@ -7,6 +7,7 @@ import {
   APPROVE_CHANNEL_PEER_MUTATION,
   ASSIGN_CHANNEL_PEER_MUTATION,
   CHANNEL_ASSIGNEE_MEMBERS_QUERY,
+  CHECK_FEISHU_CHANNEL_SETUP_MUTATION,
   CONNECT_FEISHU_CHANNEL_MUTATION,
   DISCONNECT_CHANNEL_ACCOUNT_MUTATION,
   POLL_FEISHU_CHANNEL_REGISTRATION_MUTATION,
@@ -19,6 +20,7 @@ import {
 } from "./backend-channels-queries.js";
 
 export type BackendChannelAccount = GQL.AgentChannelAccount;
+export type BackendFeishuSetup = GQL.AgentFeishuSetup;
 export type BackendChannelGroup = GQL.AgentChannelGroup;
 export type BackendChannelPeer = GQL.AgentChannelPeer;
 /** A person of the account a recipient can be assigned to. */
@@ -84,6 +86,8 @@ export interface BackendChannelsApi {
   /** A blank or null name clears it. */
   renamePeer(peerRecordId: string, displayName: string | null): Promise<BackendChannelPeer>;
   renameAccount(channelAccountId: string, displayName: string | null): Promise<BackendChannelAccount>;
+  /** Read the Feishu app's setup from Feishu again; answers the account with its fresh `feishuSetup`. */
+  checkFeishuSetup(channelAccountId: string): Promise<BackendChannelAccount>;
 }
 
 async function query<T>(document: Parameters<ReturnType<typeof getClient>["query"]>[0]["query"], variables: Record<string, unknown>): Promise<T> {
@@ -162,5 +166,10 @@ export const backendChannelsApi: BackendChannelsApi = {
     return (
       await mutate<{ renameChannelAccount: BackendChannelAccount }>(RENAME_CHANNEL_ACCOUNT_MUTATION, { channelAccountId, displayName })
     ).renameChannelAccount;
+  },
+  async checkFeishuSetup(channelAccountId) {
+    return (
+      await mutate<{ checkFeishuChannelSetup: BackendChannelAccount }>(CHECK_FEISHU_CHANNEL_SETUP_MUTATION, { channelAccountId })
+    ).checkFeishuChannelSetup;
   },
 };

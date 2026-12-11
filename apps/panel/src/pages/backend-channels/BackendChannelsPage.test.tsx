@@ -87,6 +87,45 @@ function registrationProgress(state: string, extra: Partial<FeishuRegistrationPr
   return { state, qrcodeUrl: null, message: null, account: null, ...extra } as FeishuRegistrationProgress;
 }
 
+type Setup = NonNullable<BackendChannelAccount["feishuSetup"]>;
+type SetupItem = Setup["items"][number];
+
+function item(key: string, status: string, extra: Partial<SetupItem> = {}): SetupItem {
+  return {
+    key,
+    status,
+    missingScopes: [],
+    cardCallbackProblem: null,
+    visiblePeople: null,
+    visibleDepartments: null,
+    visibleGroups: null,
+    onlyCreator: null,
+    ...extra,
+  } as SetupItem;
+}
+
+const OK_ITEMS = [
+  item("PERMISSIONS", "OK"),
+  item("MESSAGE_EVENT", "OK"),
+  item("CARD_CALLBACK", "OK"),
+  item("PUBLISHED", "OK"),
+  item("VISIBILITY", "OK", { onlyCreator: false, visiblePeople: 2, visibleDepartments: 0, visibleGroups: 1 }),
+];
+
+/** A Feishu setup check result; `items` replaces the rows of the outcome's default. */
+function setupOf(outcome: string, extra: Partial<Setup> = {}): Setup {
+  return {
+    outcome,
+    checkedAt: new Date().toISOString(),
+    appName: "TK Copilot 助手",
+    versionLabel: "1.0.5",
+    errorCode: null,
+    errorMessage: null,
+    items: OK_ITEMS,
+    ...extra,
+  } as Setup;
+}
+
 const MANUAL_TOGGLE = "Already have a Lark app? Enter its App ID";
 
 /** Open the manual form from the scan view of the Feishu dialog. */
@@ -127,6 +166,7 @@ async function mountPage(overrides: Partial<BackendChannelsApi> = {}, viewer: { 
     ),
     renamePeer: vi.fn(async (id: string, name: string | null) => peer(id, "f1", { status: "APPROVED", displayName: name })),
     renameAccount: vi.fn(async (id: string, name: string | null) => account(id, "FEISHU", { displayName: name })),
+    checkFeishuSetup: vi.fn(async (id: string) => account(id, "FEISHU", { feishuSetup: setupOf("READY") })),
     ...overrides,
   };
   const store = createBackendChannelsStore();
@@ -243,7 +283,10 @@ describe("BackendChannelsPage", () => {
   it("validates the Feishu form before asking the Backend, and sends the trimmed values", async () => {
     const { api, unmount } = await mountPage();
     const dialog = await openManualForm();
-    expect(within(dialog).getByText(/Events & Callbacks → Event Configuration/)).toBeTruthy();
+    // The three console prerequisites are gone: the Backend checks the app after connecting and says what is missing.
+    expect(within(dialog).queryByText(/Events & Callbacks/)).toBeNull();
+    expect(within(dialog).queryByText(/needs these settings/)).toBeNull();
+    expect(within(dialog).getByTestId("feishu-manual-check-note").textContent).toContain("the system checks this app's setup in Lark");
     // The console link follows the chosen platform.
     const consoleLink = within(dialog).getByRole("link", { name: "Open the Lark developer console" }) as HTMLAnchorElement;
     expect(consoleLink.href).toBe("https://open.feishu.cn/app");
@@ -291,6 +334,165 @@ describe("BackendChannelsPage", () => {
     // Still open, and ready for another try.
     expect(within(dialog).getByRole("button", { name: "Connect" })).toBeTruthy();
     unmount();
+  });
+
+  describe("Feishu setup check", () => {
+    const withSetup = (setup: Setup | null, extra: Partial<BackendChannelAccount> = {}) =>
+      vi.fn(async () => groups([account("f1", "FEISHU", { displayName: "Shop helper", feishuSetup: setup, ...extra })], []));
+
+    it("collapses a ready app to one line, with a toggle that shows the rows", async () => {
+      const { unmount } = await mountPage({ groups: withSetup(setupOf("READY")), peers: vi.fn(async () => []) });
+      const card = within(screen.getByTestId("account-f1"));
+      expect(card.getByText("Lark setup")).toBeTruthy();
+      expect(card.getByTestId("setup-ready-f1").textContent).toBe("Lark setup is all ready");
+      expect(card.queryByTestId("setup-row-f1-PERMISSIONS")).toBeNull();
+      expect(card.getByText("Checked just now")).toBeTruthy();
+
+      await userEvent.click(card.getByTestId("setup-toggle-f1"));
+      expect(card.getByTestId("setup-row-f1-PERMISSIONS").textContent).toContain("Granted");
+      expect(card.getByTestId("setup-row-f1-PUBLISHED").textContent).toContain("Published 1.0.5");
+      expect(card.getByTestId("setup-row-f1-VISIBILITY").textContent).toContain("2 people, 1 groups");
+      expect(card.queryByTestId("setup-note-f1")).toBeNull();
+      await userEvent.click(card.getByTestId("setup-toggle-f1"));
+      expect(card.getByTestId("setup-ready-f1")).toBeTruthy();
+      unmount();
+    });
+
+    it("lists the rows that need a change first, each with its console link and the after-change note", async () => {
+      const setup = setupOf("NEEDS_CHANGES", {
+        items: [
+          item("PERMISSIONS", "OK"),
+          item("MESSAGE_EVENT", "OK"),
+          item("CARD_CALLBACK", "NEEDS_CHANGE", { cardCallbackProblem: "URL" }),
+          item("PUBLISHED", "OK"),
+          item("VISIBILITY", "NEEDS_CHANGE"),
+        ],
+      });
+      const { unmount } = await mountPage({ groups: withSetup(setup), peers: vi.fn(async () => []) });
+      const card = within(screen.getByTestId("account-f1"));
+      expect(card.getByText(/2 to change/)).toBeTruthy();
+      const rows = card.getAllByTestId(/^setup-row-f1-/).map((row) => row.getAttribute("data-testid"));
+      expect(rows.slice(0, 2)).toEqual(["setup-row-f1-CARD_CALLBACK", "setup-row-f1-VISIBILITY"]);
+      const callback = card.getByTestId("setup-row-f1-CARD_CALLBACK");
+      expect(callback.textContent).toContain("Buttons won't work: callbacks use a URL");
+      expect(callback.textContent).toContain("Callback Configuration");
+      const link = card.getByTestId("setup-link-f1-CARD_CALLBACK") as HTMLAnchorElement;
+      expect(link.href).toBe("https://open.feishu.cn/app/cli_f1/event?tab=callback");
+      expect(link.target).toBe("_blank");
+      expect(link.textContent).toBe("Change callback");
+      expect((card.getByTestId("setup-link-f1-VISIBILITY") as HTMLAnchorElement).href).toBe("https://open.feishu.cn/app/cli_f1/version");
+      // A row that is fine has no link.
+      expect(card.queryByTestId("setup-link-f1-PERMISSIONS")).toBeNull();
+      expect(card.getByTestId("setup-note-f1").textContent).toBe("After you change it and publish a new version in Lark, press “Check again”.");
+      unmount();
+    });
+
+    it("lists the missing scopes and links a Lark app to the Lark console", async () => {
+      const setup = setupOf("NEEDS_CHANGES", {
+        items: [item("PERMISSIONS", "NEEDS_CHANGE", { missingScopes: ["im:resource", "im:message:send_as_bot"] }), ...OK_ITEMS.slice(1)],
+      });
+      const { unmount } = await mountPage({ groups: withSetup(setup, { feishuDomain: "LARK" }), peers: vi.fn(async () => []) });
+      const row = screen.getByTestId("setup-row-f1-PERMISSIONS");
+      expect(row.textContent).toContain("Missing “im:resource, im:message:send_as_bot”");
+      expect((screen.getByTestId("setup-link-f1-PERMISSIONS") as HTMLAnchorElement).href).toBe("https://open.larksuite.com/app/cli_f1/auth");
+      unmount();
+    });
+
+    it("shows a creator-only range as a notice that is not a change", async () => {
+      const setup = setupOf("READY", {
+        items: [...OK_ITEMS.slice(0, 4), item("VISIBILITY", "NOTICE", { onlyCreator: true, visiblePeople: 1, visibleDepartments: 0, visibleGroups: 0 })],
+      });
+      const { unmount } = await mountPage({ groups: withSetup(setup), peers: vi.fn(async () => []) });
+      const card = within(screen.getByTestId("account-f1"));
+      expect(card.getByText(/1 to review/)).toBeTruthy();
+      expect(card.queryByTestId("setup-ready-f1")).toBeNull();
+      expect(card.getByTestId("setup-row-f1-VISIBILITY").textContent).toContain("Only the creator");
+      expect((card.getByTestId("setup-link-f1-VISIBILITY") as HTMLAnchorElement).textContent).toBe("Add colleagues");
+      expect(card.queryByTestId("setup-note-f1")).toBeNull();
+      unmount();
+    });
+
+    it("shows a blocked check as the one permission to open, the rest not checked", async () => {
+      const setup = setupOf("BLOCKED", {
+        versionLabel: null,
+        errorCode: 99991672,
+        errorMessage: "Access denied",
+        items: [
+          item("PERMISSIONS", "NOT_CHECKED"),
+          item("MESSAGE_EVENT", "NOT_CHECKED"),
+          item("CARD_CALLBACK", "NOT_CHECKED"),
+          item("PUBLISHED", "NOT_CHECKED"),
+          item("VISIBILITY", "NOT_CHECKED"),
+          item("SELF_MANAGE_PERMISSION", "NEEDS_CHANGE"),
+        ],
+      });
+      const { unmount } = await mountPage({ groups: withSetup(setup), peers: vi.fn(async () => []) });
+      const card = within(screen.getByTestId("account-f1"));
+      const rows = card.getAllByTestId(/^setup-row-f1-/);
+      expect(rows[0].getAttribute("data-testid")).toBe("setup-row-f1-SELF_MANAGE_PERMISSION");
+      expect(rows[0].textContent).toContain("Missing the “Manage app resources” permission");
+      expect(rows[0].textContent).toContain("application:application:self_manage");
+      expect((card.getByTestId("setup-link-f1-SELF_MANAGE_PERMISSION") as HTMLAnchorElement).href).toBe("https://open.feishu.cn/app/cli_f1/auth");
+      expect(card.getByTestId("setup-row-f1-PERMISSIONS").textContent).toContain("Not checked");
+      expect(card.queryByTestId("setup-link-f1-PERMISSIONS")).toBeNull();
+      unmount();
+    });
+
+    it("shows what Feishu said when the check itself failed, with the button to retry", async () => {
+      const setup = setupOf("FAILED", { items: [], errorMessage: "Feishu get application failed (500, code 20001): internal" });
+      const { unmount } = await mountPage({ groups: withSetup(setup), peers: vi.fn(async () => []) });
+      expect(screen.getByTestId("setup-error-f1").textContent).toContain("code 20001");
+      expect(screen.getByTestId("setup-recheck-f1")).toBeTruthy();
+      unmount();
+    });
+
+    it("never checked: one line and a Check button that calls the Backend, then shows the result", async () => {
+      const checkFeishuSetup = vi.fn(async (id: string) => account(id, "FEISHU", { displayName: "Shop helper", feishuSetup: setupOf("READY") }));
+      const { unmount } = await mountPage({ groups: withSetup(null), peers: vi.fn(async () => []), checkFeishuSetup });
+      const card = within(screen.getByTestId("account-f1"));
+      expect(card.getByTestId("setup-never-f1").textContent).toBe("This app's Lark setup hasn't been checked yet");
+      await userEvent.click(card.getByTestId("setup-check-f1"));
+      expect(checkFeishuSetup).toHaveBeenCalledWith("f1");
+      await waitFor(() => expect(card.getByTestId("setup-ready-f1")).toBeTruthy());
+      expect(card.queryByTestId("setup-never-f1")).toBeNull();
+      unmount();
+    });
+
+    it("Check again calls the Backend, disables the button while it runs and shows the new result", async () => {
+      let finish!: (value: BackendChannelAccount) => void;
+      const checkFeishuSetup = vi.fn(() => new Promise<BackendChannelAccount>((resolve) => (finish = resolve)));
+      const stale = setupOf("NEEDS_CHANGES", { items: [item("PUBLISHED", "NEEDS_CHANGE")] });
+      const { unmount } = await mountPage({ groups: withSetup(stale), peers: vi.fn(async () => []), checkFeishuSetup });
+      const card = within(screen.getByTestId("account-f1"));
+      expect(card.getByTestId("setup-row-f1-PUBLISHED").textContent).toContain("Not published yet");
+      await userEvent.click(card.getByTestId("setup-recheck-f1"));
+      expect(checkFeishuSetup).toHaveBeenCalledWith("f1");
+      expect((card.getByTestId("setup-recheck-f1") as HTMLButtonElement).disabled).toBe(true);
+      await act(async () => {
+        finish(account("f1", "FEISHU", { displayName: "Shop helper", feishuSetup: setupOf("READY") }));
+      });
+      await waitFor(() => expect(card.getByTestId("setup-ready-f1")).toBeTruthy());
+      expect((card.getByTestId("setup-recheck-f1") as HTMLButtonElement).disabled).toBe(false);
+      unmount();
+    });
+
+    it("names a bot without a name after the Feishu app name, and never writes the name back", async () => {
+      const renameAccount = vi.fn();
+      const { unmount } = await mountPage({
+        groups: vi.fn(async () => groups([account("f1", "FEISHU", { displayName: null, feishuSetup: setupOf("READY") })], [])),
+        peers: vi.fn(async () => []),
+        renameAccount,
+      });
+      expect(within(screen.getByTestId("account-f1")).getByText("TK Copilot 助手")).toBeTruthy();
+      expect(renameAccount).not.toHaveBeenCalled();
+      unmount();
+    });
+
+    it("has no Feishu setup on a WeChat account", async () => {
+      const { unmount } = await mountPage();
+      expect(within(screen.getByTestId("account-w1")).queryByText("Lark setup")).toBeNull();
+      unmount();
+    });
   });
 
   describe("Feishu scan", () => {

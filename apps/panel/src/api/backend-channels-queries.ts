@@ -12,6 +12,24 @@ const ACCOUNT_FIELDS = `
   platformAccountId
   displayName
   feishuDomain
+  feishuSetup {
+    outcome
+    checkedAt
+    appName
+    versionLabel
+    errorCode
+    errorMessage
+    items {
+      key
+      status
+      missingScopes
+      cardCallbackProblem
+      visiblePeople
+      visibleDepartments
+      visibleGroups
+      onlyCreator
+    }
+  }
   status
   statusMessage
   lastConnectedAt
@@ -179,6 +197,15 @@ export const RENAME_CHANNEL_PEER_MUTATION = gql`
 export const RENAME_CHANNEL_ACCOUNT_MUTATION = gql`
   mutation RenameChannelAccount($channelAccountId: ID!, $displayName: String) {
     renameChannelAccount(channelAccountId: $channelAccountId, displayName: $displayName) {
+      ${ACCOUNT_FIELDS}
+    }
+  }
+`;
+
+/** Read the Feishu app's setup from Feishu again and store it on the account. */
+export const CHECK_FEISHU_CHANNEL_SETUP_MUTATION = gql`
+  mutation CheckFeishuChannelSetup($channelAccountId: ID!) {
+    checkFeishuChannelSetup(channelAccountId: $channelAccountId) {
       ${ACCOUNT_FIELDS}
     }
   }

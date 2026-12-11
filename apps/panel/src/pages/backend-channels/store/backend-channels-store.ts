@@ -40,6 +40,54 @@ const PeerModel = types.model("BackendChannelPeer", { id: types.identifier, ...p
  */
 const AssignedPeerModel = types.model("BackendAssignedChannelPeer", { id: types.string, ...peerProps });
 
+const SETUP_STATUSES = ["OK", "NEEDS_CHANGE", "NOTICE", "NOT_CHECKED"] as const;
+
+/** One row of the Feishu setup check. The optional fields belong to the row's key. */
+const FeishuSetupItemModel = types.model("BackendFeishuSetupItem", {
+  key: types.enumeration("BackendFeishuSetupItemKey", [
+    "PERMISSIONS",
+    "MESSAGE_EVENT",
+    "CARD_CALLBACK",
+    "PUBLISHED",
+    "VISIBILITY",
+    "SELF_MANAGE_PERMISSION",
+  ]),
+  status: types.enumeration("BackendFeishuSetupItemStatus", [...SETUP_STATUSES]),
+  missingScopes: types.array(types.string),
+  cardCallbackProblem: types.maybeNull(types.enumeration("BackendFeishuCardCallbackProblem", ["URL", "NOT_SUBSCRIBED"])),
+  visiblePeople: types.maybeNull(types.number),
+  visibleDepartments: types.maybeNull(types.number),
+  visibleGroups: types.maybeNull(types.number),
+  onlyCreator: types.maybeNull(types.boolean),
+});
+
+/** What the last check of a Feishu app's configuration found. */
+const FeishuSetupModel = types
+  .model("BackendFeishuSetup", {
+    outcome: types.enumeration("BackendFeishuSetupOutcome", ["READY", "NEEDS_CHANGES", "BLOCKED", "FAILED"]),
+    checkedAt: types.string,
+    appName: types.maybeNull(types.string),
+    versionLabel: types.maybeNull(types.string),
+    items: types.array(FeishuSetupItemModel),
+    errorCode: types.maybeNull(types.number),
+    errorMessage: types.maybeNull(types.string),
+  })
+  .views((self) => ({
+    get needsChangeCount() {
+      return self.items.filter((item) => item.status === "NEEDS_CHANGE").length;
+    },
+    get noticeCount() {
+      return self.items.filter((item) => item.status === "NOTICE").length;
+    },
+    /** Rows that need a change first; the Backend's fixed order otherwise. */
+    get orderedItems() {
+      return [
+        ...self.items.filter((item) => item.status === "NEEDS_CHANGE"),
+        ...self.items.filter((item) => item.status !== "NEEDS_CHANGE"),
+      ];
+    },
+  }));
+
 const AccountModel = types
   .model("BackendChannelAccount", {
     id: types.identifier,
@@ -48,6 +96,8 @@ const AccountModel = types
     displayName: types.maybeNull(types.string),
     /** Feishu only: FEISHU or LARK, which developer console the app lives in. */
     feishuDomain: types.maybeNull(types.enumeration("BackendFeishuDomain", ["FEISHU", "LARK"])),
+    /** Feishu only: what the last setup check found; null before the first check. */
+    feishuSetup: types.maybeNull(FeishuSetupModel),
     status: types.enumeration("BackendChannelConnectionStatus", [
       "CONNECTING",
       "CONNECTED",
@@ -290,6 +340,26 @@ function accountSnapshot(account: BackendChannelAccount, peers: readonly Backend
     platformAccountId: account.platformAccountId,
     displayName: account.displayName ?? null,
     feishuDomain: account.feishuDomain ?? null,
+    feishuSetup: account.feishuSetup
+      ? {
+          outcome: account.feishuSetup.outcome,
+          checkedAt: account.feishuSetup.checkedAt,
+          appName: account.feishuSetup.appName ?? null,
+          versionLabel: account.feishuSetup.versionLabel ?? null,
+          errorCode: account.feishuSetup.errorCode ?? null,
+          errorMessage: account.feishuSetup.errorMessage ?? null,
+          items: account.feishuSetup.items.map((item) => ({
+            key: item.key,
+            status: item.status,
+            missingScopes: [...item.missingScopes],
+            cardCallbackProblem: item.cardCallbackProblem ?? null,
+            visiblePeople: item.visiblePeople ?? null,
+            visibleDepartments: item.visibleDepartments ?? null,
+            visibleGroups: item.visibleGroups ?? null,
+            onlyCreator: item.onlyCreator ?? null,
+          })),
+        }
+      : null,
     status: account.status,
     statusMessage: account.statusMessage ?? null,
     lastConnectedAt: account.lastConnectedAt ?? null,

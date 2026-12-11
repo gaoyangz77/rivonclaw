@@ -19,6 +19,7 @@ import {
   useBackendChannelsController,
   useBackendChannelsStore,
 } from "../BackendChannelsProvider.js";
+import { FeishuSetupSection } from "./FeishuSetupSection.js";
 import { NameEditor } from "./NameEditor.js";
 import { PeerRow, type PeerPermissions } from "./PeerRow.js";
 
@@ -38,6 +39,7 @@ export const AccountCard = observer(function AccountCard({
 
   const name =
     account.displayName ||
+    account.feishuSetup?.appName ||
     t("backendChannels.account.fallbackName", { id: account.platformAccountId });
   const permissions: PeerPermissions = {
     canDecide: true,
@@ -139,6 +141,8 @@ export const AccountCard = observer(function AccountCard({
       </TkItemList>
 
       <TkKeyValueList items={facts} labelWidth="sm" />
+
+      {account.platform === "FEISHU" && <FeishuSetupSection accountId={account.id} />}
 
       {account.contactPolicy === "OPEN" && (
         <TkText as="p" tone="secondary" data-testid={`open-policy-${account.id}`}>
