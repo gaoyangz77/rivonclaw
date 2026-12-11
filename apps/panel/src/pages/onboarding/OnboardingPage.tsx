@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { ConnectShopModal } from "../../components/ecommerce/ConnectShopModal.js";
+import { ReassuranceList } from "../../components/onboarding/ReassuranceList.js";
+import { ShopSnapshot } from "../../components/onboarding/ShopSnapshot.js";
+import { Headset, ShoppingBag, Sparkles, Store, Users } from "lucide-react";
 import {
+  TkActionCard,
   TkAlert,
   TkBadge,
   TkButton,
@@ -12,6 +16,8 @@ import {
   TkPanel,
   TkPanelBody,
   TkPanelHeader,
+  TkSection,
+  TkStack,
 } from "../../components/design-system/index.js";
 import { useShopDiagnosticSnapshot } from "../../hooks/useShopDiagnosticSnapshot.js";
 import { useShopOAuthFlow } from "../../hooks/useShopOAuthFlow.js";
@@ -107,7 +113,7 @@ export const OnboardingPage = observer(function OnboardingPage() {
   }
 
   return (
-    <TkPageFrame className="onboarding-page">
+    <TkPageFrame>
       <TkPageHeader
         eyebrow={t("onboardingEntry.pageEyebrow")}
         title={t(pricing === "freePlan" ? "onboardingEntry.title" : "onboardingEntry.titleNoTrial")}
@@ -129,48 +135,40 @@ export const OnboardingPage = observer(function OnboardingPage() {
 
       {!isStoreReady ? (
         <div className="onboarding-hero-grid">
-          <TkPanel
-            variant="raised"
-            padding="md"
-            className="onboarding-hero-card onboarding-hero-card-primary"
-          >
-            <div className="onboarding-hero-card-top">
+          <TkActionCard
+            emphasis="primary"
+            icon={<Store size={18} aria-hidden="true" />}
+            title={t("onboardingEntry.connectButton")}
+            description={t(
+              pricing === "freePlan"
+                ? "onboardingEntry.connectPathDesc"
+                : "onboardingEntry.connectPathDescNoTrial",
+            )}
+            status={
               <TkBadge tone="accent" dot>
                 {t("onboardingEntry.primaryPathBadge")}
               </TkBadge>
-              <h2>{t("onboardingEntry.connectButton")}</h2>
-              <p className="onboarding-hero-desc">{t(pricing === "freePlan" ? "onboardingEntry.connectPathDesc" : "onboardingEntry.connectPathDescNoTrial")}</p>
-            </div>
+            }
+            body={<ReassuranceList />}
+          >
+            <TkButton variant="primary" size="lg" onClick={handleStartConnectShop}>
+              {t("onboardingEntry.connectPrimaryCta")}
+            </TkButton>
+          </TkActionCard>
 
-            <ul className="onboarding-reassurance-list">
-              <li>{t("onboardingEntry.reassureOAuth")}</li>
-              <li>{t("onboardingEntry.reassureUnbind")}</li>
-              <li>{t("onboardingEntry.reassureNoAutoSend")}</li>
-            </ul>
-
-            <div className="onboarding-hero-actions">
-              <TkButton variant="primary" size="lg" onClick={handleStartConnectShop}>
-                {t("onboardingEntry.connectPrimaryCta")}
-              </TkButton>
-            </div>
-          </TkPanel>
-
-          <TkPanel variant="framed" padding="md" className="onboarding-hero-card">
-            <div className="onboarding-hero-card-top">
-              <TkBadge tone="warning">{t("onboardingEntry.demoPathBadge")}</TkBadge>
-              <h2>{t("onboardingEntry.demoPathTitle")}</h2>
-              <p className="onboarding-hero-desc">{t("onboardingEntry.demoPathDesc")}</p>
-            </div>
-
-            <div className="onboarding-hero-actions">
-              <TkButton variant="secondary" size="lg" onClick={() => setDemoModeActive(true)}>
-                {t("onboardingEntry.demoButton")}
-              </TkButton>
-            </div>
-          </TkPanel>
+          <TkActionCard
+            icon={<ShoppingBag size={18} aria-hidden="true" />}
+            title={t("onboardingEntry.demoPathTitle")}
+            description={t("onboardingEntry.demoPathDesc")}
+            status={<TkBadge tone="warning">{t("onboardingEntry.demoPathBadge")}</TkBadge>}
+          >
+            <TkButton variant="secondary" size="lg" onClick={() => setDemoModeActive(true)}>
+              {t("onboardingEntry.demoButton")}
+            </TkButton>
+          </TkActionCard>
         </div>
       ) : (
-        <div className="onboarding-activated-stack">
+        <TkStack gap="md">
           {isDemo && (
             <TkAlert
               tone="warning"
@@ -178,14 +176,14 @@ export const OnboardingPage = observer(function OnboardingPage() {
                 shopName: snapshot?.shopName ?? DEMO_STORE_FIXTURE.shopName,
               })}
               actions={
-                <div className="onboarding-banner-actions">
+                <>
                   <TkButton variant="primary" size="sm" onClick={handleStartConnectShop}>
                     {t("onboardingEntry.connectRealShop")}
                   </TkButton>
                   <TkButton variant="ghost" size="sm" onClick={() => setDemoModeActive(false)}>
                     {t("onboardingEntry.exitDemo")}
                   </TkButton>
-                </div>
+                </>
               }
             >
               {t("onboardingEntry.demoBannerDesc")}
@@ -233,163 +231,80 @@ export const OnboardingPage = observer(function OnboardingPage() {
               {loading && !snapshot ? (
                 <TkLoadingState label={t("onboardingEntry.snapshotLoading")} />
               ) : snapshot ? (
-                <div className="onboarding-snapshot-content">
-                  <div className="onboarding-snapshot-grid">
-                    <div className="onboarding-snapshot-stat">
-                      <span className="onboarding-snapshot-stat-label">
-                        {t("onboardingEntry.snapshotMetricProductsLabel")}
-                      </span>
-                      <strong className="onboarding-snapshot-stat-value">
-                        {snapshot.syncedProductCount}
-                      </strong>
-                      <span className="onboarding-snapshot-stat-detail">
-                        {t("onboardingEntry.syncedProducts", {
-                          count: snapshot.syncedProductCount,
-                        })}
-                      </span>
-                    </div>
-
-                    <div className="onboarding-snapshot-stat">
-                      <span className="onboarding-snapshot-stat-label">
-                        {t("onboardingEntry.snapshotMetricInquiriesLabel")}
-                      </span>
-                      <strong className="onboarding-snapshot-stat-value">
-                        {snapshot.unreadInquiryCount}
-                      </strong>
-                      <span className="onboarding-snapshot-stat-detail">
-                        {t("onboardingEntry.unreadInquiries", {
-                          count: snapshot.unreadInquiryCount,
-                        })}
-                      </span>
-                    </div>
-
-                    <div className="onboarding-snapshot-stat">
-                      <span className="onboarding-snapshot-stat-label">
-                        {t("onboardingEntry.snapshotMetricSamplesLabel")}
-                      </span>
-                      <strong className="onboarding-snapshot-stat-value">
-                        {snapshot.pendingSampleCount}
-                      </strong>
-                      <span className="onboarding-snapshot-stat-detail">
-                        {t("onboardingEntry.pendingSamples", {
-                          count: snapshot.pendingSampleCount,
-                        })}
-                      </span>
-                    </div>
-
-                    <div className="onboarding-snapshot-stat">
-                      <span className="onboarding-snapshot-stat-label">
-                        {t("onboardingEntry.snapshotMetricAfterSaleLabel")}
-                      </span>
-                      <strong className="onboarding-snapshot-stat-value">
-                        {snapshot.pendingAfterSaleCount}
-                      </strong>
-                      <span className="onboarding-snapshot-stat-detail">
-                        {t("onboardingEntry.urgentAfterSale", {
-                          count: snapshot.pendingAfterSaleCount,
-                          urgentCount: snapshot.urgentAfterSaleCount,
-                        })}
-                      </span>
-                    </div>
-
-                    <div className="onboarding-snapshot-stat">
-                      <span className="onboarding-snapshot-stat-label">
-                        {t("onboardingEntry.snapshotMetricBadReviewsLabel")}
-                      </span>
-                      <strong className="onboarding-snapshot-stat-value">
-                        {snapshot.badReviewTotalCount}
-                      </strong>
-                      <span className="onboarding-snapshot-stat-detail">
-                        {t("onboardingEntry.totalBadReviews", {
-                          count: snapshot.badReviewTotalCount,
-                        })}
-                      </span>
-                    </div>
-                  </div>
-
+                <TkStack gap="sm">
+                  <ShopSnapshot snapshot={snapshot} variant="detailed" />
                   {snapshot.partialErrors.length > 0 && (
                     <TkAlert tone="info">{t("onboardingEntry.snapshotPartialWarning")}</TkAlert>
                   )}
-                </div>
+                </TkStack>
               ) : null}
             </TkPanelBody>
           </TkPanel>
 
-          <section
-            className="onboarding-actions-section"
-            aria-label={t("onboardingEntry.nextActionsHeading")}
-          >
-            <h2 className="onboarding-actions-heading">
-              {t("onboardingEntry.nextActionsHeading")}
-            </h2>
+          <TkSection title={t("onboardingEntry.nextActionsHeading")} headingLevel={2}>
             <div
               className={`onboarding-actions-grid${chatSupported ? " onboarding-actions-grid-3" : ""}`}
             >
-              <TkPanel variant="raised" padding="md" className="onboarding-action-card">
-                <div className="onboarding-action-card-header">
-                  <h3>{t("onboardingEntry.nextAffiliateTitle")}</h3>
+              <TkActionCard
+                icon={<Users size={18} aria-hidden="true" />}
+                state={onboardingState.milestones.affiliateQuickstartDone ? "done" : undefined}
+                title={t("onboardingEntry.nextAffiliateTitle")}
+                description={t("onboardingEntry.nextAffiliateDesc")}
+                status={
                   <TkBadge
-                    tone={
-                      onboardingState.milestones.affiliateQuickstartDone ? "success" : "accent"
-                    }
+                    tone={onboardingState.milestones.affiliateQuickstartDone ? "success" : "accent"}
                   >
                     {onboardingState.milestones.affiliateQuickstartDone
                       ? t("onboardingEntry.doneTag")
                       : t("onboardingEntry.actionTag")}
                   </TkBadge>
-                </div>
-                <p className="onboarding-action-card-desc">
-                  {t("onboardingEntry.nextAffiliateDesc")}
-                </p>
-                <div className="onboarding-action-card-footer">
-                  <TkButton variant="primary" onClick={handleLaunchAffiliateWizard}>
-                    {t("onboardingEntry.nextAffiliateButton")}
-                  </TkButton>
-                </div>
-              </TkPanel>
+                }
+              >
+                <TkButton variant="secondary" onClick={handleLaunchAffiliateWizard}>
+                  {t("onboardingEntry.nextAffiliateButton")}
+                </TkButton>
+              </TkActionCard>
 
-              <TkPanel variant="raised" padding="md" className="onboarding-action-card">
-                <div className="onboarding-action-card-header">
-                  <h3>{t("onboardingEntry.nextCsTitle")}</h3>
-                  <TkBadge
-                    tone={onboardingState.milestones.csQuickstartDone ? "success" : "accent"}
-                  >
+              <TkActionCard
+                icon={<Headset size={18} aria-hidden="true" />}
+                state={onboardingState.milestones.csQuickstartDone ? "done" : undefined}
+                title={t("onboardingEntry.nextCsTitle")}
+                description={t("onboardingEntry.nextCsDesc")}
+                status={
+                  <TkBadge tone={onboardingState.milestones.csQuickstartDone ? "success" : "accent"}>
                     {onboardingState.milestones.csQuickstartDone
                       ? t("onboardingEntry.doneTag")
                       : t("onboardingEntry.actionTag")}
                   </TkBadge>
-                </div>
-                <p className="onboarding-action-card-desc">{t("onboardingEntry.nextCsDesc")}</p>
-                <div className="onboarding-action-card-footer">
-                  <TkButton variant="primary" onClick={handleLaunchCsWizard}>
-                    {t("onboardingEntry.nextCsButton")}
-                  </TkButton>
-                </div>
-              </TkPanel>
+                }
+              >
+                <TkButton variant="secondary" onClick={handleLaunchCsWizard}>
+                  {t("onboardingEntry.nextCsButton")}
+                </TkButton>
+              </TkActionCard>
 
               {chatSupported && (
-                <TkPanel variant="raised" padding="md" className="onboarding-action-card">
-                  <div className="onboarding-action-card-header">
-                    <h3>{t("onboardingEntry.nextChatTitle")}</h3>
-                    <TkBadge
-                      tone={onboardingState.milestones.chatDiagnosisDone ? "success" : "info"}
-                    >
+                <TkActionCard
+                  icon={<Sparkles size={18} aria-hidden="true" />}
+                  state={onboardingState.milestones.chatDiagnosisDone ? "done" : undefined}
+                  title={t("onboardingEntry.nextChatTitle")}
+                  description={t("onboardingEntry.nextChatDesc")}
+                  status={
+                    <TkBadge tone={onboardingState.milestones.chatDiagnosisDone ? "success" : "info"}>
                       {onboardingState.milestones.chatDiagnosisDone
                         ? t("onboardingEntry.doneTag")
                         : t("onboardingEntry.actionTag")}
                     </TkBadge>
-                  </div>
-                  <p className="onboarding-action-card-desc">{t("onboardingEntry.nextChatDesc")}</p>
-                  <div className="onboarding-action-card-footer">
-                    <TkButton variant="secondary" onClick={handleLaunchChatDiagnosis}>
-                      {t("onboardingEntry.nextChatButton")}
-                    </TkButton>
-                  </div>
-                </TkPanel>
+                  }
+                >
+                  <TkButton variant="secondary" onClick={handleLaunchChatDiagnosis}>
+                    {t("onboardingEntry.nextChatButton")}
+                  </TkButton>
+                </TkActionCard>
               )}
             </div>
-          </section>
-        </div>
+          </TkSection>
+        </TkStack>
       )}
 
       <ConnectShopModal

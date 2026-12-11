@@ -907,7 +907,9 @@ describe("AffiliateCampaignPage guided mode", () => {
     );
 
     expect(mockState.showToast).toHaveBeenCalledWith(message, "error");
-    expect(screen.getByText(message)).toBeTruthy();
+    // Beside the field, and as the summary of the step in the rail.
+    expect(document.querySelector(".tk-v1-field-support-error")?.textContent).toBe(message);
+    expect(document.querySelector('[data-state="attention"]')?.textContent).toContain(message);
     const [, emptyRow] = screen.getAllByLabelText(
       i18n.t("ecommerce.affiliateCampaign.productIdLabel"),
     );
@@ -947,7 +949,9 @@ describe("AffiliateCampaignPage guided mode", () => {
     );
     await screen.findByText("Vitamin C Brightening Serum 30ml");
 
-    const body = document.querySelector(".tk-v1-modal-body-scroll") as HTMLElement;
+    const body = document.querySelector(
+      ".tk-v1-modal-pane-work .tk-v1-modal-pane-scroll",
+    ) as HTMLElement;
     body.scrollTop = 240;
     fireEvent.click(
       screen.getByRole("button", {

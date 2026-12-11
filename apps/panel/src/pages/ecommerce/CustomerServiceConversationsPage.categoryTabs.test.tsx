@@ -68,7 +68,8 @@ describe("CS conversation category tabs", () => {
     const { query } = setup({ all: 9, escalated: 2, pending: 4, resolved: 5 });
     query.mockImplementation(() => new Promise(() => {}));
     const { container } = render(<TestWorkspaceTab><CustomerServiceConversationsPage /></TestWorkspaceTab>);
-    expect((await screen.findByRole("status")).textContent).toBe("common.loading");
+    // The first-run banner is also a status region, so pick the loading one by its text.
+    expect((await screen.findByText("common.loading")).closest('[role="status"]')).not.toBeNull();
     expect(container.querySelector(".cs-conversation-list")?.getAttribute("aria-busy")).toBe("true");
   });
 

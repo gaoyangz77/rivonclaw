@@ -77,9 +77,7 @@ export const AffiliateBusinessDeveloperShopScopeEditor = observer(
     const query = search.trim().toLocaleLowerCase();
     const matchesSearch = (shop: ScopeShopDisplay) =>
       !query ||
-      shopSelectSearchTerms(shop, shop.id).some((term) =>
-        term.toLocaleLowerCase().includes(query),
-      );
+      shopSelectSearchTerms(shop, shop.id).some((term) => term.toLocaleLowerCase().includes(query));
     const visibleGroups = groups
       .map((group) => ({
         ...group,
@@ -166,7 +164,9 @@ export const AffiliateBusinessDeveloperShopScopeEditor = observer(
                   )}
                   {visibleGroups.map((group) => {
                     const state = shopScopeRegionState(value, group.region, group.shopIds);
-                    const grantableRegion = isGrantableShopRegion(group.region) ? group.region : null;
+                    const grantableRegion = isGrantableShopRegion(group.region)
+                      ? group.region
+                      : null;
                     return (
                       <section
                         className="affiliate-bd-scope-group"
@@ -216,7 +216,12 @@ export const AffiliateBusinessDeveloperShopScopeEditor = observer(
                                 size="sm"
                                 onClick={() =>
                                   onChange(
-                                    toggleShopScopeRegion(value, grantableRegion, true, group.shopIds),
+                                    toggleShopScopeRegion(
+                                      value,
+                                      grantableRegion,
+                                      true,
+                                      group.shopIds,
+                                    ),
                                   )
                                 }
                               >

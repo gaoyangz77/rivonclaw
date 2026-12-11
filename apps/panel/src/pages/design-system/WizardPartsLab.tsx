@@ -12,6 +12,7 @@ import {
   TkModalFooter,
   TkModalHeader,
   TkModalPanes,
+  TkList,
   TkPanel,
   TkSection,
   TkSegmentedField,
@@ -143,6 +144,16 @@ export function WizardPartsLab() {
               <TkText tone="secondary" as="p">
                 The group's one action sits at the trailing end of its title row.
               </TkText>
+            </TkFormGroup>
+            <TkFormGroup title="Notes" description="TkList: a bulleted list, or a numbered one with ordered.">
+              <TkList>
+                <li>Turn off the platform's built-in auto-reply.</li>
+                <li>Chats are assigned to the owner account.</li>
+              </TkList>
+              <TkList ordered size="body" tone="default">
+                <li>Check the review.</li>
+                <li>Turn it on.</li>
+              </TkList>
             </TkFormGroup>
           </TkFormStack>
         </TkSection>

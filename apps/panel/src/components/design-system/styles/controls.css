@@ -303,6 +303,13 @@
   opacity: 0;
 }
 
+/* Count badges inside the button, after the label. */
+.tk-v1-button-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+}
+
 .tk-v1-button-spinner {
   position: absolute;
   inset: 0;
@@ -887,6 +894,7 @@ button.tk-v1-badge-action:disabled {
 
 .tk-v1-form-stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 
@@ -919,6 +927,11 @@ button.tk-v1-badge-action:disabled {
  * than `min(100%, ...)`: in a flex row (a toolbar, a form action row) the field is sized by its
  * content, and a percentage of that would collapse the control to the width of its label.
  */
+[class*="tk-v1-control-width-"] {
+  /* The field's own track may shrink below the control, so `max-width: 100%` below has a column to cap at. */
+  grid-template-columns: minmax(0, 1fr);
+}
+
 [class*="tk-v1-control-width-"]
   > :is(.tk-v1-input-shell, .tk-v1-select-shell, .tk-v1-choice-select-control) {
   justify-self: start;
@@ -1044,8 +1057,10 @@ button.tk-v1-badge-action:disabled {
   line-height: var(--tk-v1-line-supporting);
 }
 
+/* The single column may shrink below a fixed-width control, so a control never pushes past its column. */
 .tk-v1-form-group-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: var(--tk-v1-space-3);
 }

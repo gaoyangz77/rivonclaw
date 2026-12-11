@@ -1,8 +1,16 @@
 import { useEffect, useRef } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkButton, useTkExitPresence } from "../design-system/index.js";
-import { CloseIcon } from "../icons.js";
+import {
+  TkActionCard,
+  TkAlert,
+  TkBadge,
+  TkButton,
+  TkCluster,
+  TkCornerDrawer,
+  TkText,
+  useTkExitPresence,
+} from "../design-system/index.js";
 import { hostSupports } from "../../host/index.js";
 import {
   closeOnboardingAssistant,
@@ -19,7 +27,6 @@ import {
 } from "../../lib/onboarding-state.js";
 import { openPanelRoute } from "../../lib/open-route.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
-import "./OnboardingAssistantDrawer.css";
 
 interface AssistantStepDef {
   key: OnboardingMilestoneKey;
@@ -175,182 +182,37 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
   if (!presence.present) return null;
 
   return (
-    <aside
-      ref={drawerRef}
+    <TkCornerDrawer
+      innerRef={drawerRef}
       tabIndex={-1}
-      className="onboarding-assistant-drawer tk-v1-corner-drawer"
       data-testid="onboarding-assistant-drawer"
-      data-state={presence.closing ? "closed" : "open"}
-      inert={presence.closing || undefined}
       aria-label={t("onboardingAssistant.drawerTitle")}
-    >
-      <header className="onboarding-assistant-header">
-        <div className="onboarding-assistant-header-copy">
-          <div className="onboarding-assistant-title-row">
-            <h2 className="onboarding-assistant-title">{t("onboardingAssistant.drawerTitle")}</h2>
-            <TkBadge tone={allDone ? "success" : "accent"}>
-              {t("onboardingEntry.progressLabel", { completed, total })}
-            </TkBadge>
-          </div>
-          <p className="onboarding-assistant-subtitle">{t("onboardingAssistant.drawerSubtitle")}</p>
-        </div>
-        <TkButton
-          variant="ghost"
-          size="sm"
-          aria-label={t("onboardingAssistant.closeDrawer")}
-          onClick={() => closeOnboardingAssistant()}
-        >
-          <CloseIcon size={16} />
-        </TkButton>
-      </header>
-
-      <div className="onboarding-assistant-body">
-        {allDone && (
-          <div
-            className="onboarding-assistant-graduation"
-            data-testid="onboarding-graduation-banner"
-          >
-            <strong>{t("onboardingAssistant.graduationTitle")}</strong>
-            <p>{t("onboardingAssistant.graduationDesc")}</p>
-            <div className="onboarding-assistant-graduation-actions">
+      title={t("onboardingAssistant.drawerTitle")}
+      badge={
+        <TkBadge tone={allDone ? "success" : "accent"}>
+          {t("onboardingEntry.progressLabel", { completed, total })}
+        </TkBadge>
+      }
+      description={t("onboardingAssistant.drawerSubtitle")}
+      closeLabel={t("onboardingAssistant.closeDrawer")}
+      onClose={() => closeOnboardingAssistant()}
+      closing={presence.closing}
+      footer={
+        <>
+          <TkCluster justify="between">
+            <TkText tone="muted" size="supporting">
+              {t("onboardingAssistant.stuckFooterTitle")}{" "}
               <TkButton
-                variant="secondary"
+                variant="link"
                 size="sm"
-                onClick={() => openOnboardingCompletionModal()}
-                data-testid="onboarding-open-completion-modal"
+                onClick={() => {
+                  closeOnboardingAssistant();
+                  navigateTo("/commerce/shops");
+                }}
               >
-                {t("onboardingModules.completionReopenBtn")}
+                {t("onboardingAssistant.stuckFooterAction")}
               </TkButton>
-              <TkButton
-                variant="primary"
-                size="sm"
-                onClick={handleDismissGuide}
-                data-testid="onboarding-graduate-hide"
-              >
-                {t("onboardingAssistant.graduationHideCta")}
-              </TkButton>
-            </div>
-          </div>
-        )}
-
-        {assistantUi.justCompleted === "affiliate" && (
-          <div className="onboarding-assistant-handoff" data-testid="onboarding-handoff-affiliate">
-            <strong>{t("onboardingAssistant.handoffAffiliateTitle")}</strong>
-            <p>{t("onboardingAssistant.handoffAffiliateDesc")}</p>
-            {!effectiveMilestones.csQuickstartDone && (
-              <div>
-                <TkButton
-                  variant="primary"
-                  size="sm"
-                  onClick={handleHandoffToCs}
-                  data-testid="onboarding-handoff-to-cs"
-                >
-                  {t("onboardingAssistant.handoffAffiliateCta")}
-                </TkButton>
-              </div>
-            )}
-          </div>
-        )}
-
-        {assistantUi.justCompleted === "cs" && (
-          <div className="onboarding-assistant-handoff" data-testid="onboarding-handoff-cs">
-            <strong>{t("onboardingAssistant.handoffCsTitle")}</strong>
-            <p>
-              {effectiveMilestones.affiliateQuickstartDone
-                ? t("onboardingAssistant.handoffCsDescReady")
-                : t("onboardingAssistant.handoffCsDescNeedAffiliate")}
-            </p>
-            {!effectiveMilestones.affiliateQuickstartDone ? (
-              <div>
-                <TkButton
-                  variant="primary"
-                  size="sm"
-                  onClick={handleHandoffToAffiliate}
-                  data-testid="onboarding-handoff-to-affiliate"
-                >
-                  {t("onboardingAssistant.handoffCsToAffiliateCta")}
-                </TkButton>
-              </div>
-            ) : chatSupported && !effectiveMilestones.chatDiagnosisDone ? (
-              <div>
-                <TkButton
-                  variant="primary"
-                  size="sm"
-                  onClick={handleHandoffToChat}
-                  data-testid="onboarding-handoff-to-chat"
-                >
-                  {t("onboardingAssistant.handoffCsToChatCta")}
-                </TkButton>
-              </div>
-            ) : null}
-          </div>
-        )}
-
-        <div className="onboarding-assistant-steps">
-          {steps.map((step) => {
-            const done = effectiveMilestones[step.key];
-            const isNext = !done && firstPendingKey === step.key;
-            const ctaLabel =
-              step.key === "shopConnectedAndDiagnosed"
-                ? connected
-                  ? t("onboardingAssistant.stepConnectCtaConnected")
-                  : t("onboardingAssistant.stepConnectCtaEmpty")
-                : done
-                  ? t("onboardingAssistant.actionReplay")
-                  : t("onboardingAssistant.actionStart");
-
-            return (
-              <div
-                key={step.key}
-                className={[
-                  "onboarding-assistant-step-card",
-                  done ? "is-done" : "",
-                  isNext ? "is-next" : "",
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-                data-testid={`onboarding-assistant-step-${step.key}`}
-              >
-                <div className="onboarding-assistant-step-head">
-                  <strong>{t(step.titleKey)}</strong>
-                  <TkBadge tone={done ? "success" : isNext ? "accent" : "neutral"}>
-                    {done
-                      ? t("onboardingAssistant.statusDone")
-                      : isNext
-                        ? t("onboardingAssistant.statusNext")
-                        : t("onboardingAssistant.statusPending")}
-                  </TkBadge>
-                </div>
-                <p className="onboarding-assistant-step-desc">{t(step.descKey)}</p>
-                <div className="onboarding-assistant-step-actions">
-                  <TkButton
-                    variant={isNext ? "primary" : "secondary"}
-                    size="sm"
-                    onClick={() => handleLaunchStep(step)}
-                  >
-                    {ctaLabel}
-                  </TkButton>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <footer className="onboarding-assistant-footer">
-        <div className="onboarding-assistant-footer-row">
-          <span>{t("onboardingAssistant.stuckFooterTitle")}</span>
-          <div className="onboarding-assistant-footer-actions">
-            <TkButton
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                closeOnboardingAssistant();
-                navigateTo("/commerce/shops");
-              }}
-            >
-              {t("onboardingAssistant.stuckFooterAction")}
-            </TkButton>
+            </TkText>
             {!allDone && (
               <TkButton
                 variant="ghost"
@@ -361,10 +223,135 @@ export const OnboardingAssistantDrawer = observer(function OnboardingAssistantDr
                 {t("onboardingAssistant.hideGuideCta")}
               </TkButton>
             )}
-          </div>
-        </div>
-        <p className="onboarding-assistant-reopen-hint">{t("onboardingAssistant.reopenHint")}</p>
-      </footer>
-    </aside>
+          </TkCluster>
+          <TkText tone="muted" size="supporting">
+            {t("onboardingAssistant.reopenHint")}
+          </TkText>
+        </>
+      }
+    >
+      {allDone && (
+        <TkAlert
+          tone="success"
+          title={t("onboardingAssistant.graduationTitle")}
+          data-testid="onboarding-graduation-banner"
+        >
+          <p>{t("onboardingAssistant.graduationDesc")}</p>
+          <TkCluster gap="sm">
+            <TkButton
+              variant="secondary"
+              size="sm"
+              onClick={() => openOnboardingCompletionModal()}
+              data-testid="onboarding-open-completion-modal"
+            >
+              {t("onboardingModules.completionReopenBtn")}
+            </TkButton>
+            <TkButton
+              variant="primary"
+              size="sm"
+              onClick={handleDismissGuide}
+              data-testid="onboarding-graduate-hide"
+            >
+              {t("onboardingAssistant.graduationHideCta")}
+            </TkButton>
+          </TkCluster>
+        </TkAlert>
+      )}
+
+      {assistantUi.justCompleted === "affiliate" && (
+        <TkAlert
+          tone="success"
+          title={t("onboardingAssistant.handoffAffiliateTitle")}
+          data-testid="onboarding-handoff-affiliate"
+        >
+          <p>{t("onboardingAssistant.handoffAffiliateDesc")}</p>
+          {!effectiveMilestones.csQuickstartDone && (
+            <TkButton
+              variant="primary"
+              size="sm"
+              onClick={handleHandoffToCs}
+              data-testid="onboarding-handoff-to-cs"
+            >
+              {t("onboardingAssistant.handoffAffiliateCta")}
+            </TkButton>
+          )}
+        </TkAlert>
+      )}
+
+      {assistantUi.justCompleted === "cs" && (
+        <TkAlert
+          tone="success"
+          title={t("onboardingAssistant.handoffCsTitle")}
+          data-testid="onboarding-handoff-cs"
+        >
+          <p>
+            {effectiveMilestones.affiliateQuickstartDone
+              ? t("onboardingAssistant.handoffCsDescReady")
+              : t("onboardingAssistant.handoffCsDescNeedAffiliate")}
+          </p>
+          {!effectiveMilestones.affiliateQuickstartDone ? (
+            <TkButton
+              variant="primary"
+              size="sm"
+              onClick={handleHandoffToAffiliate}
+              data-testid="onboarding-handoff-to-affiliate"
+            >
+              {t("onboardingAssistant.handoffCsToAffiliateCta")}
+            </TkButton>
+          ) : chatSupported && !effectiveMilestones.chatDiagnosisDone ? (
+            <TkButton
+              variant="primary"
+              size="sm"
+              onClick={handleHandoffToChat}
+              data-testid="onboarding-handoff-to-chat"
+            >
+              {t("onboardingAssistant.handoffCsToChatCta")}
+            </TkButton>
+          ) : null}
+        </TkAlert>
+      )}
+
+      {steps.map((step) => {
+        const done = effectiveMilestones[step.key];
+        const isNext = !done && firstPendingKey === step.key;
+        const ctaLabel =
+          step.key === "shopConnectedAndDiagnosed"
+            ? connected
+              ? t("onboardingAssistant.stepConnectCtaConnected")
+              : t("onboardingAssistant.stepConnectCtaEmpty")
+            : done
+              ? t("onboardingAssistant.actionReplay")
+              : t("onboardingAssistant.actionStart");
+
+        return (
+          <TkActionCard
+            key={step.key}
+            headingLevel={4}
+            state={done ? "done" : undefined}
+            emphasis={isNext ? "primary" : undefined}
+            title={t(step.titleKey)}
+            description={t(step.descKey)}
+            status={
+              <TkBadge tone={done ? "success" : isNext ? "accent" : "neutral"}>
+                {done
+                  ? t("onboardingAssistant.statusDone")
+                  : isNext
+                    ? t("onboardingAssistant.statusNext")
+                    : t("onboardingAssistant.statusPending")}
+              </TkBadge>
+            }
+            data-testid={`onboarding-assistant-step-${step.key}`}
+          >
+            <TkButton
+              variant={isNext ? "primary" : "secondary"}
+              size="sm"
+              onClick={() => handleLaunchStep(step)}
+            >
+              {ctaLabel}
+            </TkButton>
+          </TkActionCard>
+        );
+      })}
+    </TkCornerDrawer>
   );
 });

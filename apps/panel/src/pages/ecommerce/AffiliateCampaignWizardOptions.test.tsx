@@ -170,7 +170,7 @@ function chooseCreatorListStrategy() {
   const title = i18n.t("ecommerce.affiliateCampaign.creatorList.strategyTitle");
   const choice = screen
     .getAllByText(title)
-    .map((node) => node.closest("button.affiliate-campaign-strategy-choice"))
+    .map((node) => node.closest('button[role="radio"]'))
     .find(Boolean)!;
   fireEvent.click(choice);
 }
@@ -257,7 +257,8 @@ describe("reach protected Creators (ADR-121)", () => {
     expect(await screen.findAllByText(CHECKBOX)).not.toHaveLength(0);
     fireEvent.click(await screen.findByRole("button", { name: "修改配置" }));
     // Step 1 first; the strategy is locked to the Creator list for an existing list Campaign.
-    fireEvent.click(await screen.findByRole("button", { name: "继续" }));
+    // An edit opens every step in the rail.
+    fireEvent.click(await screen.findByRole("button", { name: /^目标与筛选/ }));
     const checkbox = (await screen.findByLabelText(CHECKBOX)) as HTMLInputElement;
     expect(checkbox.checked).toBe(true);
   });
@@ -310,7 +311,8 @@ describe("exclude other BDs' Creators (ADR-137)", () => {
     renderCampaigns();
     fireEvent.click(await screen.findByText("Stored list"));
     fireEvent.click(await screen.findByRole("button", { name: "修改配置" }));
-    fireEvent.click(await screen.findByRole("button", { name: "继续" }));
+    // An edit opens every step in the rail.
+    fireEvent.click(await screen.findByRole("button", { name: /^目标与筛选/ }));
     const checkbox = (await screen.findByLabelText(EXCLUDE)) as HTMLInputElement;
     expect(checkbox.checked).toBe(false);
   });
@@ -389,7 +391,8 @@ describe("only vertical Creators", () => {
     fireEvent.click(await screen.findByText("Stored search"));
     expect(await screen.findByText(`${VERTICAL}: 否`)).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: "修改配置" }));
-    fireEvent.click(await screen.findByRole("button", { name: "继续" }));
+    // An edit opens every step in the rail.
+    fireEvent.click(await screen.findByRole("button", { name: /^目标与筛选/ }));
     const checkbox = (await screen.findByLabelText(VERTICAL)) as HTMLInputElement;
     expect(checkbox.checked).toBe(false);
   });

@@ -26,7 +26,8 @@ const TRIGGER_NAMES = {
   CAMPAIGN_FIRST_TOUCH: /邀约首次触达/,
   PLATFORM_ACTION: /平台操作/,
 };
-const restoreButton = () => screen.getByRole("button", { name: "恢复默认设置" }) as HTMLButtonElement;
+const restoreButton = () =>
+  screen.getByRole("button", { name: "恢复默认设置" }) as HTMLButtonElement;
 
 let workspace: ReturnType<typeof AffiliateWorkspaceModel.create>;
 
@@ -661,7 +662,9 @@ it("leaves the template out of a save that did not change it", async () => {
 
 // ADR-124: the two daily outreach limits.
 const bdLimitInput = () =>
-  screen.getByRole("spinbutton", { name: "每个 BD 每天可发出的定邀达人数量上限" }) as HTMLInputElement;
+  screen.getByRole("spinbutton", {
+    name: "每个 BD 每天可发出的定邀达人数量上限",
+  }) as HTMLInputElement;
 const bdShopLimitInput = () =>
   screen.getByRole("spinbutton", {
     name: "每个 BD 在每个店铺每天可发出的定邀达人数量上限",

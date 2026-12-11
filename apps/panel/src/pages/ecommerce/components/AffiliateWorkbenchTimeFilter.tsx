@@ -38,7 +38,13 @@ interface Props {
  * filter rows to a single extra control; the two date inputs appear only for
  * `CUSTOM`. The default is "all time", which sends no bound at all.
  */
-export function AffiliateWorkbenchTimeFilter({ value, onChange, selection, className, label }: Props) {
+export function AffiliateWorkbenchTimeFilter({
+  value,
+  onChange,
+  selection,
+  className,
+  label,
+}: Props) {
   const { t } = useTranslation();
   const custom = value.preset === "CUSTOM";
 

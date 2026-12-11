@@ -8,21 +8,19 @@ import {
   TkButton,
   TkCheckbox,
   TkChoiceSelect,
-  TkCluster,
   TkField,
+  TkFormGroup,
   TkFormStack,
   TkModal as Modal,
   TkModalBody,
   TkModalFooter,
   TkModalHeader,
-  TkPanel,
-  TkPanelBody,
+  TkTagPicker,
   TkText,
   TkTextArea,
 } from "../../../components/design-system/index.js";
 import { affiliateBusinessDeveloperSearchTerms } from "../../../components/ecommerce/AffiliateBusinessDeveloperSelect.js";
 import { useToast } from "../../../components/Toast.js";
-import "./AffiliateCreatorAddModal.css";
 
 /** Select value for "no human BD"; never sent to the backend. */
 const UNASSIGNED_BD = "__UNASSIGNED__";
@@ -122,7 +120,6 @@ export function AffiliateCreatorAddModal({
   const [sellerUid, setSellerUid] = useState("");
   const [sellerNote, setSellerNote] = useState("");
   const [selectedTagIds, setSelectedTagIds] = useState<readonly string[]>([]);
-  const [tagSearch, setTagSearch] = useState("");
   const [failure, setFailure] = useState<SubmitFailure | null>(null);
 
   const normalizedUsername = normalizeCreatorUsername(username);
@@ -130,6 +127,7 @@ export function AffiliateCreatorAddModal({
   const trimmedSellerNote = sellerNote.trim();
   // A tag that left the catalog since it was picked is dropped rather than sent.
   const selectedTags = tags.filter((tag) => selectedTagIds.includes(tag.id));
+  const pickedTagIds = selectedTagIds.filter((id) => tags.some((tag) => tag.id === id));
   const uidTooLong = trimmedUid.length > AFFILIATE_SELLER_PROVIDED_UID_MAX_LENGTH;
   const sellerNoteTooLong = trimmedSellerNote.length > AFFILIATE_SELLER_NOTE_MAX_LENGTH;
   const nothingToApply =
@@ -140,8 +138,6 @@ export function AffiliateCreatorAddModal({
     selectedTags.length === 0;
   const canSubmit =
     normalizedUsername !== "" && !nothingToApply && !uidTooLong && !sellerNoteTooLong && !loading;
-  const tagQuery = tagSearch.trim().toLowerCase();
-  const visibleTags = tags.filter((tag) => tag.name.toLowerCase().includes(tagQuery));
   const bdOptions = [
     {
       value: UNASSIGNED_BD,
@@ -162,15 +158,8 @@ export function AffiliateCreatorAddModal({
     setSellerUid("");
     setSellerNote("");
     setSelectedTagIds([]);
-    setTagSearch("");
     setFailure(null);
     onClose();
-  }
-
-  function toggleTag(tagId: string) {
-    setSelectedTagIds((current) =>
-      current.includes(tagId) ? current.filter((id) => id !== tagId) : [...current, tagId],
-    );
   }
 
   function requestClose() {
@@ -272,13 +261,11 @@ export function AffiliateCreatorAddModal({
             <TkFormStack gap="sm">
               <TkCheckbox
                 label={t("ecommerce.affiliateTeam.creatorAddProtect")}
+                description={t("ecommerce.affiliateTeam.creatorAddProtectHint")}
                 checked={protect}
                 onChange={setProtect}
                 disabled={loading}
               />
-              <TkText as="p" tone="muted" size="supporting" measure>
-                {t("ecommerce.affiliateTeam.creatorAddProtectHint")}
-              </TkText>
               {nothingToApply && (
                 <TkAlert tone="warning">
                   {t("ecommerce.affiliateTeam.creatorAddNothingToApply")}
@@ -296,109 +283,65 @@ export function AffiliateCreatorAddModal({
               disabled={loading || !protect}
             />
 
-            <TkText as="p" tone="muted" size="supporting" measure>
-              {t("ecommerce.affiliateTeam.creatorAddRelationshipHint")}
-            </TkText>
-
-            <TkField
-              width="md"
-              label={t("ecommerce.affiliateWorkspace.sellerProvidedUid")}
-              value={sellerUid}
-              onChange={(event) => setSellerUid(event.target.value)}
-              error={
-                uidTooLong
-                  ? t("ecommerce.affiliateTeam.creatorAddTooLong", {
-                      max: AFFILIATE_SELLER_PROVIDED_UID_MAX_LENGTH,
-                      count: trimmedUid.length,
-                    })
-                  : undefined
-              }
-              autoComplete="off"
-              disabled={loading}
-            />
-
-            <TkTextArea
-              size="sm"
-              label={t("ecommerce.affiliateWorkspace.sellerNote")}
-              value={sellerNote}
-              onChange={(event) => setSellerNote(event.target.value)}
-              placeholder={t("ecommerce.affiliateWorkspace.sellerNotePlaceholder")}
-              error={
-                sellerNoteTooLong
-                  ? t("ecommerce.affiliateTeam.creatorAddTooLong", {
-                      max: AFFILIATE_SELLER_NOTE_MAX_LENGTH,
-                      count: trimmedSellerNote.length,
-                    })
-                  : undefined
-              }
-              rows={3}
-              disabled={loading}
-            />
-
-            <div className="tk-v1-field">
-              <span className="tk-v1-label">
-                {t("ecommerce.affiliateWorkspace.manualTags.title")}
-              </span>
-              {selectedTags.length > 0 && (
-                <ul className="affiliate-creator-add-tag-pills">
-                  {selectedTags.map((tag) => (
-                    <li key={tag.id} className="affiliate-creator-add-tag-pill">
-                      <span>{tag.name}</span>
-                      <button
-                        type="button"
-                        aria-label={t("ecommerce.affiliateWorkspace.manualTags.remove", {
-                          name: tag.name,
-                        })}
-                        onClick={() => toggleTag(tag.id)}
-                        disabled={loading}
-                      >
-                        ×
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+            <TkFormGroup
+              title={t("ecommerce.affiliateTeam.creatorAddNotesTitle")}
+              description={t("ecommerce.affiliateTeam.creatorAddRelationshipHint")}
+            >
               <TkField
-                width="lg"
-                label={t("ecommerce.affiliateWorkspace.manualTags.searchLabel")}
-                hideLabel
-                value={tagSearch}
-                onChange={(event) => setTagSearch(event.target.value)}
-                placeholder={t("ecommerce.affiliateTeam.creatorAddTagSearchPlaceholder")}
+                width="md"
+                label={t("ecommerce.affiliateWorkspace.sellerProvidedUid")}
+                value={sellerUid}
+                onChange={(event) => setSellerUid(event.target.value)}
+                error={
+                  uidTooLong
+                    ? t("ecommerce.affiliateTeam.creatorAddTooLong", {
+                        max: AFFILIATE_SELLER_PROVIDED_UID_MAX_LENGTH,
+                        count: trimmedUid.length,
+                      })
+                    : undefined
+                }
                 autoComplete="off"
                 disabled={loading}
               />
-              <TkPanel variant="subtle" padding="none" className="affiliate-creator-add-tags-frame">
-                <TkPanelBody scroll padding="sm">
-                  {tags.length === 0 || visibleTags.length === 0 ? (
-                    <TkText as="p" tone="muted" size="supporting">
-                      {tagsLoading && tags.length === 0
-                        ? t("common.loading")
-                        : t(
-                            tags.length === 0
-                              ? "ecommerce.affiliateTeam.creatorAddTagsEmpty"
-                              : "ecommerce.affiliateTeam.creatorAddTagsNoMatch",
-                          )}
-                    </TkText>
-                  ) : (
-                    <TkCluster>
-                      {visibleTags.map((tag) => (
-                        <button
-                          key={tag.id}
-                          type="button"
-                          className="affiliate-creator-add-tag-option"
-                          aria-pressed={selectedTagIds.includes(tag.id)}
-                          onClick={() => toggleTag(tag.id)}
-                          disabled={loading}
-                        >
-                          {tag.name}
-                        </button>
-                      ))}
-                    </TkCluster>
-                  )}
-                </TkPanelBody>
-              </TkPanel>
-            </div>
+
+              <TkTextArea
+                size="sm"
+                label={t("ecommerce.affiliateWorkspace.sellerNote")}
+                value={sellerNote}
+                onChange={(event) => setSellerNote(event.target.value)}
+                placeholder={t("ecommerce.affiliateWorkspace.sellerNotePlaceholder")}
+                error={
+                  sellerNoteTooLong
+                    ? t("ecommerce.affiliateTeam.creatorAddTooLong", {
+                        max: AFFILIATE_SELLER_NOTE_MAX_LENGTH,
+                        count: trimmedSellerNote.length,
+                      })
+                    : undefined
+                }
+                rows={3}
+                disabled={loading}
+              />
+
+              <TkTagPicker
+                label={t("ecommerce.affiliateWorkspace.manualTags.title")}
+                options={tags.map((tag) => ({ id: tag.id, label: tag.name }))}
+                selectedIds={pickedTagIds}
+                onChange={setSelectedTagIds}
+                searchLabel={t("ecommerce.affiliateTeam.creatorAddTagSearchPlaceholder")}
+                selectedLabel={t("ecommerce.affiliateTeam.creatorAddTagsSelected")}
+                optionsLabel={t("ecommerce.affiliateTeam.creatorAddTagsOptions")}
+                removeLabel={(name) =>
+                  t("ecommerce.affiliateWorkspace.manualTags.remove", { name })
+                }
+                emptyLabel={
+                  tagsLoading
+                    ? t("common.loading")
+                    : t("ecommerce.affiliateTeam.creatorAddTagsEmpty")
+                }
+                noMatchLabel={t("ecommerce.affiliateTeam.creatorAddTagsNoMatch")}
+                disabled={loading}
+              />
+            </TkFormGroup>
 
             {failure && (
               <TkAlert tone="danger">

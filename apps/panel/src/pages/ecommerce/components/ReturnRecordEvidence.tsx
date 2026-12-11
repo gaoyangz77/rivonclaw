@@ -47,7 +47,12 @@ const EvidenceImageThumb = observer(function EvidenceImageThumb({
       target="_blank"
       aria-label={label}
     >
-      <img alt={label} loading="lazy" onError={() => setFailed(true)} src={resolveWebMediaSrc(image.url)} />
+      <img
+        alt={label}
+        loading="lazy"
+        onError={() => setFailed(true)}
+        src={resolveWebMediaSrc(image.url)}
+      />
     </a>
   );
 });
@@ -79,7 +84,12 @@ const EvidenceVideoThumb = observer(function EvidenceVideoThumb({
         }}
       >
         {video.coverUrl && !coverFailed && (
-          <img alt="" loading="lazy" onError={() => setCoverFailed(true)} src={resolveWebMediaSrc(video.coverUrl)} />
+          <img
+            alt=""
+            loading="lazy"
+            onError={() => setCoverFailed(true)}
+            src={resolveWebMediaSrc(video.coverUrl)}
+          />
         )}
         <span className="cs-order-evidence-play" aria-hidden="true">
           &#9654;

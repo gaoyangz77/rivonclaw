@@ -107,7 +107,10 @@ export function AffiliateCreatorContentsPanel({
               </TkText>
             ) : null}
           </div>
-          <TkMediaGrid size="grid" label={t("ecommerce.affiliateWorkspace.relationshipPanelContents")}>
+          <TkMediaGrid
+            size="grid"
+            label={t("ecommerce.affiliateWorkspace.relationshipPanelContents")}
+          >
             {items.map((content) => {
               const shopLabel = shopLabelFor(content.shopId);
               const title = productTitle(content);

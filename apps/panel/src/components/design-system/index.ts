@@ -47,3 +47,6 @@ export * from "./BrandMarks.js";
 export * from "./qr-colors.js";
 export * from "./TagPicker.js";
 export * from "./CheckList.js";
+export * from "./Funnel.js";
+export * from "./SlidePanes.js";
+export * from "./TableCells.js";

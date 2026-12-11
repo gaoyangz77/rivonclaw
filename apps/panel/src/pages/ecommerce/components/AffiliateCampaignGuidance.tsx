@@ -1,7 +1,22 @@
 import { useId } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkButton } from "../../../components/design-system/index.js";
+import {
+  TkAlert,
+  TkBadge,
+  TkButton,
+  TkDisclosure,
+  TkFormGroup,
+  TkFormStack,
+  TkItemList,
+  TkItemListRow,
+  TkList,
+  TkLoadingState,
+  TkPanel,
+  TkPanelBody,
+  TkPanelHeader,
+  TkText,
+} from "../../../components/design-system/index.js";
 import {
   guidanceTreatmentCounts,
   guidanceTreatmentPresentation,
@@ -11,7 +26,6 @@ import {
   type GuidanceTreatmentCounts,
   type GuidanceUsageCapabilities,
 } from "../affiliate-campaign-guidance.js";
-import "./AffiliateCampaignGuidance.css";
 
 const KEY_PREFIX = "ecommerce.affiliateCampaign.guidance.";
 
@@ -30,33 +44,33 @@ export function AffiliateCampaignGuidanceChecklist({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="affiliate-guidance-checklist">
+    <TkFormStack gap="sm">
       {restatement && (
-        <div className="affiliate-guidance-restatement">
-          <strong>{t(`${KEY_PREFIX}restatementTitle`)}</strong>
-          <p>{restatement}</p>
-        </div>
+        <TkAlert tone="info" title={t(`${KEY_PREFIX}restatementTitle`)}>
+          {restatement}
+        </TkAlert>
       )}
       {checklist.length > 0 && (
-        <ul className="affiliate-guidance-checklist-rows">
+        <TkItemList divided aria-label={t(`${KEY_PREFIX}checklistTitle`)}>
           {checklist.map((item, index) => {
             const presentation = guidanceTreatmentPresentation(item.treatment);
             return (
-              <li key={`${index}-${item.requirement}`}>
-                <p className="affiliate-guidance-requirement">{item.requirement}</p>
-                <div className="affiliate-guidance-treatment">
+              <TkItemListRow
+                key={`${index}-${item.requirement}`}
+                title={item.requirement}
+                badges={
                   <TkBadge tone={presentation.tone}>
                     <span aria-hidden="true">{presentation.marker}</span>{" "}
                     {t(`${KEY_PREFIX}${presentation.labelKey}`)}
                   </TkBadge>
-                  {presentation.showsNote && item.note && <small>{item.note}</small>}
-                </div>
-              </li>
+                }
+                description={presentation.showsNote && item.note ? item.note : undefined}
+              />
             );
           })}
-        </ul>
+        </TkItemList>
       )}
-    </div>
+    </TkFormStack>
   );
 }
 
@@ -100,45 +114,46 @@ export function AffiliateCampaignGuidancePreview({
   const loading = state?.status === "loading" && !stale;
   const actionKey = state === null ? "generateChecklist" : "refreshChecklist";
   const showAction = !loading && (state === null || stale || state.status === "error");
+  const hasBody =
+    state !== null &&
+    (stale ||
+      loading ||
+      state.status === "error" ||
+      (state.status === "ready" && (state.checklist.length > 0 || Boolean(state.restatement))));
   return (
-    <div
-      className={`affiliate-guidance-preview${stale ? " is-stale" : ""}`}
-      role="region"
-      aria-labelledby={titleId}
-      aria-live="polite"
-    >
-      <div className="affiliate-guidance-preview-heading">
-        <div>
-          <strong id={titleId}>{t(`${KEY_PREFIX}checklistTitle`)}</strong>
-          <p>
-            {t(
-              `${KEY_PREFIX}${state === null ? "checklistPending" : stale ? "checklistStale" : "checklistDescription"}`,
-            )}
-          </p>
-        </div>
-        {showAction && (
-          <button type="button" className="affiliate-guidance-edit" onClick={onRequest}>
-            {t(`${KEY_PREFIX}${actionKey}`)}
-          </button>
+    <TkPanel as="section" padding="none" aria-labelledby={titleId} aria-live="polite">
+      <TkPanelHeader
+        headingLevel={4}
+        title={<span id={titleId}>{t(`${KEY_PREFIX}checklistTitle`)}</span>}
+        description={t(
+          `${KEY_PREFIX}${state === null ? "checklistPending" : "checklistDescription"}`,
         )}
-      </div>
-      {loading && (
-        <p className="affiliate-guidance-state" role="status">
-          {t(`${KEY_PREFIX}interpreting`)}
-        </p>
+        actions={
+          showAction ? (
+            <TkButton size="sm" variant={stale ? "primary" : "secondary"} onClick={onRequest}>
+              {t(`${KEY_PREFIX}${actionKey}`)}
+            </TkButton>
+          ) : undefined
+        }
+      />
+      {hasBody && (
+        <TkPanelBody>
+          <TkFormStack gap="sm">
+            {stale && <TkAlert tone="warning">{t(`${KEY_PREFIX}checklistStale`)}</TkAlert>}
+            {loading && <TkLoadingState size="inline" label={t(`${KEY_PREFIX}interpreting`)} />}
+            {state?.status === "error" && !stale && (
+              <TkAlert tone="danger">{t(`${KEY_PREFIX}previewError.${state.errorKey}`)}</TkAlert>
+            )}
+            {state?.status === "ready" && (
+              <AffiliateCampaignGuidanceChecklist
+                checklist={state.checklist}
+                restatement={state.restatement}
+              />
+            )}
+          </TkFormStack>
+        </TkPanelBody>
       )}
-      {state?.status === "error" && !stale && (
-        <p className="affiliate-guidance-state is-error" role="alert">
-          {t(`${KEY_PREFIX}previewError.${state.errorKey}`)}
-        </p>
-      )}
-      {state?.status === "ready" && (
-        <AffiliateCampaignGuidanceChecklist
-          checklist={state.checklist}
-          restatement={state.restatement}
-        />
-      )}
-    </div>
+    </TkPanel>
   );
 }
 
@@ -161,19 +176,22 @@ export function AffiliateCampaignGuidanceToggle({
   return (
     <TkButton
       type="button"
-      variant="ghost"
+      variant="secondary"
+      size="sm"
       aria-expanded={open}
       title={counts ? guidanceCountsLabel(counts, t) : undefined}
+      badges={
+        counts ? (
+          <>
+            {counts.exact > 0 && <TkBadge tone="success">✓{counts.exact}</TkBadge>}
+            {counts.approximate > 0 && <TkBadge tone="warning">≈{counts.approximate}</TkBadge>}
+            {counts.unsupported > 0 && <TkBadge tone="neutral">✕{counts.unsupported}</TkBadge>}
+          </>
+        ) : undefined
+      }
       onClick={onToggle}
     >
       {t(`${KEY_PREFIX}${open ? "hideChecklist" : "viewChecklist"}`)}
-      {counts && (
-        <span className="affiliate-guidance-toggle-counts" aria-hidden="true">
-          {counts.exact > 0 && <span className="is-exact">✓{counts.exact}</span>}
-          {counts.approximate > 0 && <span className="is-approximate">≈{counts.approximate}</span>}
-          {counts.unsupported > 0 && <span className="is-unsupported">✕{counts.unsupported}</span>}
-        </span>
-      )}
     </TkButton>
   );
 }
@@ -192,24 +210,33 @@ export function AffiliateCampaignGuidanceSummary({
   const { t } = useTranslation();
   const titleId = useId();
   return (
-    <section className="affiliate-guidance-summary" aria-labelledby={titleId}>
-      <div className="affiliate-guidance-summary-heading">
-        <span id={titleId}>{t(`${KEY_PREFIX}checklistTitle`)}</span>
-        {interpretation && (
-          <small>{guidanceCountsLabel(guidanceTreatmentCounts(interpretation.checklist), t)}</small>
+    <TkPanel as="section" padding="none" aria-labelledby={titleId}>
+      <TkPanelHeader
+        headingLevel={4}
+        title={<span id={titleId}>{t(`${KEY_PREFIX}checklistTitle`)}</span>}
+        actions={
+          interpretation ? (
+            <TkBadge tone="neutral">
+              {guidanceCountsLabel(guidanceTreatmentCounts(interpretation.checklist), t)}
+            </TkBadge>
+          ) : undefined
+        }
+      />
+      <TkPanelBody>
+        {interpretation ? (
+          <AffiliateCampaignGuidanceChecklist
+            checklist={interpretation.checklist}
+            restatement={interpretation.restatement}
+          />
+        ) : loading ? (
+          <TkLoadingState size="inline" label={t(`${KEY_PREFIX}interpreting`)} />
+        ) : (
+          <TkText as="p" tone="secondary" size="supporting">
+            {t(`${KEY_PREFIX}notInterpreted`)}
+          </TkText>
         )}
-      </div>
-      {interpretation ? (
-        <AffiliateCampaignGuidanceChecklist
-          checklist={interpretation.checklist}
-          restatement={interpretation.restatement}
-        />
-      ) : (
-        <p className="affiliate-guidance-state">
-          {t(`${KEY_PREFIX}${loading ? "interpreting" : "notInterpreted"}`)}
-        </p>
-      )}
-    </section>
+      </TkPanelBody>
+    </TkPanel>
   );
 }
 
@@ -231,28 +258,35 @@ export function AffiliateCampaignGuidanceUsage({
     </li>
   );
   return (
-    <details className="affiliate-guidance-usage">
-      <summary>{t(`${KEY_PREFIX}usageToggle`)}</summary>
-      <div className="affiliate-guidance-usage-groups">
-        <section>
-          <strong>
+    <TkDisclosure label={t(`${KEY_PREFIX}usageToggle`)}>
+      <TkFormGroup
+        divider={false}
+        title={
+          <>
             <span aria-hidden="true">✓</span> {t(`${KEY_PREFIX}usageExactTitle`)}
-          </strong>
-          <ul>{groups.exact.map((item) => renderItem(item.key))}</ul>
-        </section>
-        <section>
-          <strong>
+          </>
+        }
+      >
+        <TkList>{groups.exact.map((item) => renderItem(item.key))}</TkList>
+      </TkFormGroup>
+      <TkFormGroup
+        title={
+          <>
             <span aria-hidden="true">≈</span> {t(`${KEY_PREFIX}usageApproximateTitle`)}
-          </strong>
-          <ul>{groups.approximate.map((item) => renderItem(item.key))}</ul>
-        </section>
-        <section>
-          <strong>
+          </>
+        }
+      >
+        <TkList>{groups.approximate.map((item) => renderItem(item.key))}</TkList>
+      </TkFormGroup>
+      <TkFormGroup
+        title={
+          <>
             <span aria-hidden="true">✕</span> {t(`${KEY_PREFIX}usageUnsupportedTitle`)}
-          </strong>
-          <ul>{groups.unsupported.map((item) => renderItem(item.key))}</ul>
-        </section>
-      </div>
-    </details>
+          </>
+        }
+      >
+        <TkList>{groups.unsupported.map((item) => renderItem(item.key))}</TkList>
+      </TkFormGroup>
+    </TkDisclosure>
   );
 }

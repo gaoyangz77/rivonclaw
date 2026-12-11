@@ -3,7 +3,7 @@ import { createInstance } from "i18next";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AFFILIATE_CAMPAIGN_TRANSLATIONS } from "../../i18n/affiliate-campaign-translations.js";
-import { CampaignFunnel, campaignScreeningPassRate } from "./AffiliateCampaignPage.js";
+import { CampaignFunnel, campaignScreeningPassRate } from "./components/AffiliateCampaignFunnel.js";
 
 afterEach(cleanup);
 
@@ -61,14 +61,14 @@ describe("Campaign qualification funnel", () => {
     expect(screen.getByText("当前模式 · 智能筛选")).toBeTruthy();
     expect(screen.getByText("32.4%")).toBeTruthy();
     const rejected = screen.getByText("AI 筛除").closest("article")!;
-    expect(rejected.querySelector(".affiliate-campaign-funnel-stage-value")?.textContent).toBe(
+    expect(rejected.querySelector(".tk-v1-funnel-stage-value")?.textContent).toBe(
       "600",
     );
     expect(screen.getByText("其他条件筛除")).toBeTruthy();
     expect(screen.getByText("原因未归类")).toBeTruthy();
     expect(rejected.querySelector("details")).toBeNull();
     expect(screen.getByText("筛选前排除").closest("article")?.textContent).toContain("2,074");
-    expect(container.querySelectorAll(".affiliate-campaign-funnel-mainline article")).toHaveLength(
+    expect(container.querySelectorAll(".tk-v1-funnel-mainline article")).toHaveLength(
       4,
     );
     expect(screen.getByText(/AI 筛除按实际发生的筛选记录单独统计/)).toBeTruthy();
@@ -80,7 +80,7 @@ describe("Campaign qualification funnel", () => {
     expect(screen.queryByText("当前模式 · 智能筛选")).toBeNull();
     expect(screen.queryByText(/智能模式使用预审模型/)).toBeNull();
     const aiCard = screen.getByText("AI 筛除").closest("article")!;
-    expect(aiCard.querySelector(".affiliate-campaign-funnel-stage-value")?.textContent).toBe("0");
+    expect(aiCard.querySelector(".tk-v1-funnel-stage-value")?.textContent).toBe("0");
     expect(aiCard.textContent).toContain("当前定邀计划按达人广场的规则筛选");
     expect(aiCard.textContent).not.toContain("其他条件筛除");
   });
@@ -123,7 +123,7 @@ describe("Campaign qualification funnel", () => {
       screen
         .getByText("AI 筛除")
         .closest("article")
-        ?.querySelector(".affiliate-campaign-funnel-stage-value")?.textContent,
+        ?.querySelector(".tk-v1-funnel-stage-value")?.textContent,
     ).toBe("—");
     expect(screen.getByText(/AI 筛除明细暂不可用/)).toBeTruthy();
   });

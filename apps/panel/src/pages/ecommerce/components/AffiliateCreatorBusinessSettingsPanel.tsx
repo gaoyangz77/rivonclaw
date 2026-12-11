@@ -163,7 +163,8 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
     const listLimit = parseOutreachLimit(listLimitText);
     const bdShopLimit = parseOutreachLimit(bdShopLimitText);
     const listMax = parseOutreachLimit(listMaxText, BD_CREATOR_LIST_MAX_CREATORS_MAX);
-    const bdLimitDirty = bdLimitDraft != null && bdLimit.valid && bdLimit.value !== persistedBdLimit;
+    const bdLimitDirty =
+      bdLimitDraft != null && bdLimit.valid && bdLimit.value !== persistedBdLimit;
     const listLimitDirty =
       listLimitDraft != null && listLimit.valid && listLimit.value !== persistedListLimit;
     const bdShopLimitDirty =
@@ -422,7 +423,9 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
               />
               <TkCluster
                 role="group"
-                aria-label={t("ecommerce.affiliateTeam.creatorBusiness.campaignName.variablesTitle")}
+                aria-label={t(
+                  "ecommerce.affiliateTeam.creatorBusiness.campaignName.variablesTitle",
+                )}
               >
                 {CAMPAIGN_NAME_CHIPS.map((chip) => (
                   <TkButton
@@ -442,7 +445,9 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
                 <TkButton
                   size="sm"
                   variant="ghost"
-                  disabled={!loaded || saving || nameTemplate === RECOMMENDED_CAMPAIGN_NAME_TEMPLATE}
+                  disabled={
+                    !loaded || saving || nameTemplate === RECOMMENDED_CAMPAIGN_NAME_TEMPLATE
+                  }
                   onClick={() => setNameTemplateDraft(RECOMMENDED_CAMPAIGN_NAME_TEMPLATE)}
                 >
                   {t("ecommerce.affiliateTeam.creatorBusiness.campaignName.recommended")}
@@ -458,7 +463,9 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
                 ) : (
                   <code data-testid="campaign-name-preview">{namePreview}</code>
                 )}
-                <small>{t("ecommerce.affiliateTeam.creatorBusiness.campaignName.previewNote")}</small>
+                <small>
+                  {t("ecommerce.affiliateTeam.creatorBusiness.campaignName.previewNote")}
+                </small>
               </div>
             </TkFormGroup>
             <TkFormGroup
@@ -532,11 +539,15 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
                 max={BD_CREATOR_LIST_MAX_CREATORS_MAX}
                 step={1}
                 label={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListMax")}
-                hint={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListMaxHint")}
+                hint={t(
+                  "ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListMaxHint",
+                )}
                 placeholder={t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.unlimited")}
                 error={
                   loaded && !listMax.valid
-                    ? t("ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListMaxInvalid")
+                    ? t(
+                        "ecommerce.affiliateTeam.creatorBusiness.outreachLimits.creatorListMaxInvalid",
+                      )
                     : undefined
                 }
                 value={listMaxText}
@@ -552,7 +563,9 @@ export const AffiliateCreatorBusinessSettingsPanel = observer(
                 <TkCheckbox
                   key={trigger}
                   label={t(`ecommerce.affiliateTeam.creatorBusiness.triggers.${trigger}.label`)}
-                  description={t(`ecommerce.affiliateTeam.creatorBusiness.triggers.${trigger}.hint`)}
+                  description={t(
+                    `ecommerce.affiliateTeam.creatorBusiness.triggers.${trigger}.hint`,
+                  )}
                   checked={triggers.includes(trigger)}
                   disabled={!loaded || saving}
                   onChange={(checked) => toggleTrigger(trigger, checked)}

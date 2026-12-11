@@ -391,6 +391,11 @@ Variants are Primary, Secondary, Ghost, and Danger.
 - With `href` the same part renders an anchor with the button look (any variant, including `link`),
   for going to another address. `target="_blank"` always gets `rel="noopener noreferrer"` (your own
   `rel` tokens are kept). A disabled link drops its `href`. An anchor has no `loading` state.
+- `badges` puts small `TkBadge` counts after the label, inside the one button ("View the list
+  ✓12 ✕2"): a single click target and a single `aria-expanded`, never a button with a row of badges
+  beside it. The counts are decoration (`aria-hidden`), so the label or the button's `title` must say
+  what they count. Use it for a toggle that shows a summary; a count beside a nav item is
+  `TkCountPill`.
 
 ### 6.2 Field
 
@@ -747,6 +752,10 @@ form group description keep: use it for a muted note or a paragraph that is read
 and is not a field's own hint. Product stylesheets never hard-code `76ch`. `strong` is semibold for a
 short title inside a card; `truncate` keeps one line with an ellipsis (a block, put the full text in
 `title`). Product stylesheets never set `font-weight` or `text-overflow` themselves.
+`TkList` is a short bulleted or numbered list of plain sentences (`ordered` for steps; `tone` default
+`secondary`, `size` default `supporting`): it owns the indent and item gap, so a stylesheet never styles
+a bare `ul` / `ol`. Children are `li`. For records with an action use `TkItemList`, for results with a
+status `TkCheckList`.
 `TkCluster` is a wrapping horizontal group (gap `sm`/`md`, `align`, `justify`) for buttons,
 badges, or badges followed by a hint; it carries no surface. A status line is therefore
 `TkCluster` + `TkBadge` + `TkText tone="muted"`. A plain badge takes `title` on its `span`, so a status can explain itself without a wrapper.
@@ -1400,6 +1409,40 @@ neither the sentence nor the badge says the state.
   `TkItemListRow` (6.11): `badges` there is the status, `description` the second line, `action` the
   link button. The CS setup wizard's review rows are those, not this part.
 - A bullet list in prose (`ul` with `li` and no state) is plain text, not a check list.
+
+### 6.52 Funnel (`TkFunnel`, `TkFunnelStage`, `TkFunnelFacts`)
+
+A funnel is a row of up to four stages joined by arrows, with smaller dashed stages below for what
+dropped out at a step. `TkFunnel` owns the grid, the arrows and the drop lines: `steps` is the main
+path, `branches` is a list of `{ id, under, stage, emphasized }` where `under` is the index of the
+step the branch hangs below. Branches are dimmed until hovered or focused; `emphasized` draws one at
+full strength. Under 820px every stage stacks and the arrows are dropped.
+
+`TkFunnelStage` takes a `marker` ("01", "02A"), a `label`, a `value` (formatted by the caller, "—"
+when unknown), a `tone` (`neutral`, `primary`, `success`, `warning`, `danger`) and `size` (`main` or
+`branch`). Its children sit under the number: a note, `TkFunnelFacts` (a label and its value at the
+row's end) or a `TkDisclosure` that holds the facts. With `actionLabel` and `onActivate` the whole
+stage is one click target (the button's `::after` covers the card). Not for a ranked list of bars
+(`TkMeter`) and not for numbers that are not a sequence (`TkStatGrid`).
+
+### 6.53 Slide panes (`TkSlidePanes`)
+
+Two views of one record in one frame, the second sliding in from the right: a list and what is
+behind one of its rows. `view` is `first` or `second`; the pane that is not showing is
+`aria-hidden` and `inert`. The frame is at most 820px (76dvh) tall and at least 520px. Each pane lays
+itself out with design-system parts: a `TkPanelHeader` (its `actions` hold the link that goes to the
+other pane, a `TkButton variant="link"`), optional `TkPanelBody` for filters, and a
+`TkTableFrame variant="embedded"` that takes the rest of the height and scrolls on its own. Not for
+the steps of a task (`TkStepTransition`) and not for tabs (`TkTabs`).
+
+### 6.54 Table cell parts (`TkCellStack`, `TkPersonCell`)
+
+`TkCellStack` is a cell of two or three lines: the value (semibold), then one or two quiet lines
+(`secondary`, `tertiary`) for a unit, a breakdown or a reason. `TkPersonCell` is a person in a row:
+a 36px avatar (the first letter of the name when the picture is missing or fails), the name and a
+detail line. With `onOpen` and `openLabel` the whole cell is one button. A status is a `TkBadge`
+inside `primary`. `TkInteractiveTableRow highlighted` tints a row the seller just created.
+`.data-card-hover` (6.36) gives a custom data surface the card hover elevation.
 
 ## 7. AI interaction patterns
 

@@ -434,7 +434,9 @@ describe("AffiliateBusinessDeveloperLoginPanel", () => {
     });
     fireEvent.click(within(dialog).getByRole("button", { name: "Create login" }));
 
-    expect(await screen.findByText("This Creator Manager already has a login. Refresh to view it.")).toBeTruthy();
+    expect(
+      await screen.findByText("This Creator Manager already has a login. Refresh to view it."),
+    ).toBeTruthy();
   });
 
   it("disables an active login", async () => {
@@ -475,7 +477,9 @@ describe("AffiliateBusinessDeveloperLoginPanel", () => {
     expect((screen.getByRole("button", { name: "Enable" }) as HTMLButtonElement).disabled).toBe(
       true,
     );
-    expect(screen.getByText(/Restoring the Creator Manager won't re-enable it automatically/)).toBeTruthy();
+    expect(
+      screen.getByText(/Restoring the Creator Manager won't re-enable it automatically/),
+    ).toBeTruthy();
     expect(
       (
         screen.getByRole("button", {

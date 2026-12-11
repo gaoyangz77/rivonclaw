@@ -565,6 +565,10 @@
   cursor: pointer;
 }
 
+.tk-v1-table-frame tbody tr[data-highlighted="true"] td {
+  background: var(--tk-v1-selected-row);
+}
+
 .tk-v1-table-frame .tk-v1-table-row-action:hover td,
 .tk-v1-table-frame .tk-v1-table-row-action:focus-visible td {
   background: var(--tk-v1-selected-row);

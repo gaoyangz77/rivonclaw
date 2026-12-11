@@ -93,7 +93,7 @@ const submitButton = () => screen.getByRole("button", { name: "Add creator" }) a
 
 const uidInput = () => screen.getByLabelText("UID note") as HTMLInputElement;
 const creatorNoteInput = () => screen.getByLabelText("Seller note") as HTMLTextAreaElement;
-const tagSearchInput = () => screen.getByLabelText("Search tags") as HTMLInputElement;
+const tagSearchInput = () => screen.getByLabelText("Search existing tags") as HTMLInputElement;
 const tagOption = (name: string) => screen.getByRole("button", { name, pressed: false });
 const NOTHING_TO_APPLY =
   "Without protection, provide at least one of: Creator Manager, UID, seller note, or manual tags.";

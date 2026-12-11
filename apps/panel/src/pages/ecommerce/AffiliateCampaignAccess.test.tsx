@@ -13,7 +13,7 @@ import {
   campaignStrategyOffered,
   defaultCampaignStrategy,
 } from "./affiliate-campaign-access.js";
-import { campaignErrorMessage } from "./AffiliateCampaignPage.js";
+import { campaignErrorMessage } from "./affiliate-campaign-view.js";
 
 /**
  * What each login sees of the Campaign page and which operations it issues

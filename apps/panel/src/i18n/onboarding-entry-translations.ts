@@ -83,14 +83,17 @@ const en = {
     doneTag: "Done",
     actionTag: "Go",
     firstRunEyebrow: "TK Copilot · First-time setup",
-    firstRunTitleStep1: "Step 1: Connect your first TikTok Shop",
+    firstRunTitleStep1: "Connect your first TikTok Shop",
+    firstRunStepsLabel: "Setup steps",
+    firstRunStepConnect: "Connect your shop",
+    firstRunStepSetup: "Choose which AI to set up first",
     firstRunSubtitleStep1:
       "Authorize securely in about 60 seconds to unlock core AI workflows right away. Start on the Free plan with no time limit — see results first, and upgrade only when you're ready to scale.",
     firstRunSubtitleStep1CreditPlans:
       "Authorize securely in about 60 seconds to unlock core AI workflows right away. Start on the Free plan with no time limit — see results first, and upgrade only when you're ready to scale.",
     firstRunSubtitleStep1Neutral:
       "Authorize securely in about 60 seconds to connect your store and start using core AI workflows.",
-    firstRunTitleStep2: "Step 2: Store connected — what should AI help with first?",
+    firstRunTitleStep2: "Store connected — what should AI help with first?",
     firstRunSubtitleStep2:
       "No AI is turned on yet. Pick one workflow, walk through setup step by step, and decide at the end whether to turn it on.",
     firstRunBrowseFirst: "Explore on my own first",
@@ -192,14 +195,17 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       doneTag: "已完成",
       actionTag: "去配置",
       firstRunEyebrow: "TK匠 · 首登激活向导",
-      firstRunTitleStep1: "第 1 步：连接你的第一家 TikTok 店铺",
+      firstRunTitleStep1: "连接你的第一家 TikTok 店铺",
+      firstRunStepsLabel: "激活步骤",
+      firstRunStepConnect: "连接店铺",
+      firstRunStepSetup: "选择先配的 AI",
       firstRunSubtitleStep1:
         "60 秒安全授权，连店即享核心业务体验；当前提供不限时免费版额度，先看效果再决定是否升级。",
       firstRunSubtitleStep1CreditPlans:
         "60 秒安全授权，连店即享核心业务体验；当前提供不限时免费版额度，先看效果再决定是否升级。",
       firstRunSubtitleStep1Neutral:
         "60 秒安全授权，连接店铺即可开启 AI 客服与达人建联核心业务。",
-      firstRunTitleStep2: "第 2 步：店铺已连好，想让 AI 先帮你做什么？",
+      firstRunTitleStep2: "店铺已连好，想让 AI 先帮你做什么？",
       firstRunSubtitleStep2: "两个 AI 现在都还没有打开。选一项，按步骤配好，最后由你确认要不要开启。",
       firstRunBrowseFirst: "先自己逛逛",
       firstRunGenerateAuthLink: "生成官方授权链接",
@@ -299,14 +305,17 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       doneTag: "Erledigt",
       actionTag: "Starten",
       firstRunEyebrow: "TK Copilot · Ersteinrichtung",
-      firstRunTitleStep1: "Schritt 1: Ersten TikTok Shop verbinden",
+      firstRunTitleStep1: "Ersten TikTok Shop verbinden",
+      firstRunStepsLabel: "Einrichtungsschritte",
+      firstRunStepConnect: "Shop verbinden",
+      firstRunStepSetup: "Erste KI wählen",
       firstRunSubtitleStep1:
         "In ca. 60 Sekunden sicher autorisieren und sofort die wichtigsten KI-Workflows im unbefristeten Free-Tarif nutzen – erst Wirkung sehen, später bei Bedarf upgraden.",
       firstRunSubtitleStep1CreditPlans:
         "In ca. 60 Sekunden sicher autorisieren und sofort die wichtigsten KI-Workflows im unbefristeten Free-Tarif nutzen – erst Wirkung sehen, später bei Bedarf upgraden.",
       firstRunSubtitleStep1Neutral:
         "In ca. 60 Sekunden sicher autorisieren, Shop verbinden und die wichtigsten KI-Workflows nutzen.",
-      firstRunTitleStep2: "Schritt 2: Shop verbunden — wobei soll die KI zuerst helfen?",
+      firstRunTitleStep2: "Shop verbunden — wobei soll die KI zuerst helfen?",
       firstRunSubtitleStep2: "Noch ist keine der beiden KIs eingeschaltet. Wähle eine aus, richte sie Schritt für Schritt ein und entscheide am Ende selbst, ob du sie einschaltest.",
       firstRunBrowseFirst: "Erst selbst umsehen",
       firstRunGenerateAuthLink: "Offiziellen Autorisierungslink erzeugen",
@@ -407,14 +416,17 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       doneTag: "Hecho",
       actionTag: "Ir",
       firstRunEyebrow: "TK Copilot · Configuración inicial",
-      firstRunTitleStep1: "Paso 1: Conecta tu primera tienda TikTok",
+      firstRunTitleStep1: "Conecta tu primera tienda TikTok",
+      firstRunStepsLabel: "Pasos de configuración",
+      firstRunStepConnect: "Conectar la tienda",
+      firstRunStepSetup: "Elegir qué IA configurar primero",
       firstRunSubtitleStep1:
         "Autoriza en ~60 s de forma segura y disfruta de inmediato los flujos clave en el plan Gratis sin límite de tiempo: comprueba los resultados y amplía solo si lo necesitas.",
       firstRunSubtitleStep1CreditPlans:
         "Autoriza en ~60 s de forma segura y disfruta de inmediato los flujos clave en el plan Gratis sin límite de tiempo: comprueba los resultados y amplía solo si lo necesitas.",
       firstRunSubtitleStep1Neutral:
         "Autoriza en ~60 s de forma segura para conectar tu tienda y comenzar con los flujos clave de IA.",
-      firstRunTitleStep2: "Paso 2: Tienda conectada — ¿con qué quieres que te ayude primero la IA?",
+      firstRunTitleStep2: "Tienda conectada — ¿con qué quieres que te ayude primero la IA?",
       firstRunSubtitleStep2: "Todavía no hay ninguna IA activada. Elige una, configúrala paso a paso y decide al final si la activas.",
       firstRunBrowseFirst: "Explorar por mi cuenta primero",
       firstRunGenerateAuthLink: "Generar enlace oficial de autorización",
@@ -515,14 +527,17 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       doneTag: "Fait",
       actionTag: "Aller",
       firstRunEyebrow: "TK Copilot · Démarrage guidé",
-      firstRunTitleStep1: "Étape 1 : Connecter votre 1re boutique TikTok",
+      firstRunTitleStep1: "Connecter votre 1re boutique TikTok",
+      firstRunStepsLabel: "Étapes de configuration",
+      firstRunStepConnect: "Connecter la boutique",
+      firstRunStepSetup: "Choisir l’IA à configurer en premier",
       firstRunSubtitleStep1:
         "Autorisez en ~60 s pour accéder aussitôt aux workflows IA essentiels avec le forfait Gratuit sans limite de durée : observez les résultats d’abord, évoluez ensuite.",
       firstRunSubtitleStep1CreditPlans:
         "Autorisez en ~60 s pour accéder aussitôt aux workflows IA essentiels avec le forfait Gratuit sans limite de durée : observez les résultats d’abord, évoluez ensuite.",
       firstRunSubtitleStep1Neutral:
         "Autorisez en toute sécurité en ~60 s pour connecter votre boutique et démarrer avec les workflows IA essentiels.",
-      firstRunTitleStep2: "Étape 2 : Boutique connectée — par quoi l’IA doit-elle commencer ?",
+      firstRunTitleStep2: "Boutique connectée — par quoi l’IA doit-elle commencer ?",
       firstRunSubtitleStep2: "Aucune des deux IA n’est encore activée. Choisissez-en une, configurez-la pas à pas et décidez à la fin si vous l’activez.",
       firstRunBrowseFirst: "Explorer par moi-même d’abord",
       firstRunGenerateAuthLink: "Générer le lien d’autorisation officiel",
@@ -623,14 +638,17 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       doneTag: "Selesai",
       actionTag: "Mulai",
       firstRunEyebrow: "TK Copilot · Aktivasi Pertama",
-      firstRunTitleStep1: "Langkah 1: Hubungkan TikTok Shop Pertama Anda",
+      firstRunTitleStep1: "Hubungkan TikTok Shop Pertama Anda",
+      firstRunStepsLabel: "Langkah pengaturan",
+      firstRunStepConnect: "Hubungkan toko",
+      firstRunStepSetup: "Pilih AI yang diatur lebih dulu",
       firstRunSubtitleStep1:
         "Otorisasi aman dalam ~60 detik untuk langsung menikmati alur AI inti lewat Paket Gratis tanpa batas waktu — lihat hasilnya dulu, upgrade saat siap berkembang.",
       firstRunSubtitleStep1CreditPlans:
         "Otorisasi aman dalam ~60 detik untuk langsung menikmati alur AI inti lewat Paket Gratis tanpa batas waktu — lihat hasilnya dulu, upgrade saat siap berkembang.",
       firstRunSubtitleStep1Neutral:
         "Otorisasi aman dalam ~60 detik untuk menghubungkan toko dan mulai memakai alur kerja AI inti.",
-      firstRunTitleStep2: "Langkah 2: Toko terhubung — apa yang ingin dibantu AI lebih dulu?",
+      firstRunTitleStep2: "Toko terhubung — apa yang ingin dibantu AI lebih dulu?",
       firstRunSubtitleStep2: "Kedua AI belum aktif. Pilih satu, atur langkah demi langkah, lalu di akhir Anda yang memutuskan apakah akan mengaktifkannya.",
       firstRunBrowseFirst: "Jelajahi sendiri dulu",
       firstRunGenerateAuthLink: "Buat tautan otorisasi resmi",
@@ -731,14 +749,17 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       doneTag: "Fatto",
       actionTag: "Vai",
       firstRunEyebrow: "TK Copilot · Configurazione iniziale",
-      firstRunTitleStep1: "Passo 1: Collega il tuo primo TikTok Shop",
+      firstRunTitleStep1: "Collega il tuo primo TikTok Shop",
+      firstRunStepsLabel: "Passaggi di configurazione",
+      firstRunStepConnect: "Collega il negozio",
+      firstRunStepSetup: "Scegli quale IA configurare prima",
       firstRunSubtitleStep1:
         "Autorizza in sicurezza in ~60 s per sbloccare subito i flussi IA principali con il Piano Gratuito senza limiti di tempo: verifica i risultati prima di decidere l’upgrade.",
       firstRunSubtitleStep1CreditPlans:
         "Autorizza in sicurezza in ~60 s per sbloccare subito i flussi IA principali con il Piano Gratuito senza limiti di tempo: verifica i risultati prima di decidere l’upgrade.",
       firstRunSubtitleStep1Neutral:
         "Autorizza in sicurezza in ~60 s per collegare il negozio e iniziare con i flussi IA principali.",
-      firstRunTitleStep2: "Passo 2: Negozio collegato — con cosa deve aiutarti prima l’IA?",
+      firstRunTitleStep2: "Negozio collegato — con cosa deve aiutarti prima l’IA?",
       firstRunSubtitleStep2: "Nessuna delle due IA è ancora attiva. Scegline una, configurala passo dopo passo e decidi alla fine se attivarla.",
       firstRunBrowseFirst: "Esplora prima da solo",
       firstRunGenerateAuthLink: "Genera link di autorizzazione ufficiale",
@@ -839,14 +860,17 @@ export const ONBOARDING_ENTRY_TRANSLATIONS: Record<SupportedLanguageCode, Onboar
       doneTag: "เสร็จแล้ว",
       actionTag: "ตั้งค่า",
       firstRunEyebrow: "TK Copilot · เริ่มใช้งานครั้งแรก",
-      firstRunTitleStep1: "ขั้นที่ 1: เชื่อมต่อ TikTok Shop ร้านแรกของคุณ",
+      firstRunTitleStep1: "เชื่อมต่อ TikTok Shop ร้านแรกของคุณ",
+      firstRunStepsLabel: "ขั้นตอนการตั้งค่า",
+      firstRunStepConnect: "เชื่อมต่อร้านค้า",
+      firstRunStepSetup: "เลือก AI ที่จะตั้งค่าก่อน",
       firstRunSubtitleStep1:
         "ยืนยันสิทธิ์อย่างปลอดภัยใน ~60 วินาที เพื่อปลดล็อกฟีเจอร์ AI หลักทันทีด้วยแพ็กเกจฟรีแบบไม่จำกัดเวลา ลองเห็นผลลัพธ์ก่อนแล้วค่อยอัปเกรดเมื่อต้องการ",
       firstRunSubtitleStep1CreditPlans:
         "ยืนยันสิทธิ์อย่างปลอดภัยใน ~60 วินาที เพื่อปลดล็อกฟีเจอร์ AI หลักทันทีด้วยแพ็กเกจฟรีแบบไม่จำกัดเวลา ลองเห็นผลลัพธ์ก่อนแล้วค่อยอัปเกรดเมื่อต้องการ",
       firstRunSubtitleStep1Neutral:
         "ยืนยันสิทธิ์อย่างปลอดภัยใน ~60 วินาที เพื่อเชื่อมต่อร้านและเริ่มใช้ฟีเจอร์ AI หลักได้ทันที",
-      firstRunTitleStep2: "ขั้นที่ 2: เชื่อมต่อร้านแล้ว — อยากให้ AI ช่วยเรื่องไหนก่อน?",
+      firstRunTitleStep2: "เชื่อมต่อร้านแล้ว — อยากให้ AI ช่วยเรื่องไหนก่อน?",
       firstRunSubtitleStep2: "ตอนนี้ AI ทั้งสองยังไม่ได้เปิด เลือกหนึ่งอย่าง ตั้งค่าทีละขั้น แล้วคุณเป็นคนตัดสินใจตอนท้ายว่าจะเปิดหรือไม่",
       firstRunBrowseFirst: "สำรวจเองก่อน",
       firstRunGenerateAuthLink: "สร้างลิงก์ยืนยันสิทธิ์อย่างเป็นทางการ",

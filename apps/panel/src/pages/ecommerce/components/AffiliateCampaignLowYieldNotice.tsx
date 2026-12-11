@@ -33,7 +33,12 @@ export function AffiliateCampaignLowYieldNotice({
       title={t("ecommerce.affiliateCampaign.lowYield.title")}
       actions={
         <div className="affiliate-campaign-low-yield-actions">
-          <TkButton variant="primary" size="sm" onClick={onEdit} data-testid="campaign-low-yield-edit">
+          <TkButton
+            variant="primary"
+            size="sm"
+            onClick={onEdit}
+            data-testid="campaign-low-yield-edit"
+          >
             {t("ecommerce.affiliateCampaign.lowYield.edit")}
           </TkButton>
           <TkButton

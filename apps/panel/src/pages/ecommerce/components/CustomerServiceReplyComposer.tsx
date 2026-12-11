@@ -102,7 +102,8 @@ export const CustomerServiceReplyComposer = observer(function CustomerServiceRep
    */
   useEffect(() => {
     const live = new Set(attachments.items.map((item) => item.id));
-    for (const id of videoAttempts.current.keys()) if (!live.has(id)) videoAttempts.current.delete(id);
+    for (const id of videoAttempts.current.keys())
+      if (!live.has(id)) videoAttempts.current.delete(id);
   }, [attachments.items]);
 
   async function sendVideo(
@@ -233,7 +234,8 @@ export const CustomerServiceReplyComposer = observer(function CustomerServiceRep
         if (!stillHere()) return { complete: false, textSent };
         refresh = true;
         if (item.kind === "video") {
-          if (!(await sendVideo(item.id, item.file, stillHere))) return { complete: false, textSent };
+          if (!(await sendVideo(item.id, item.file, stillHere)))
+            return { complete: false, textSent };
         } else {
           const result = await entityStore.customerServiceWorkspace.sendManualImageReply({
             shopId,

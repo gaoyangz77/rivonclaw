@@ -11,8 +11,12 @@ const RASTER_IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"
 const PLAYABLE_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
 
 /** Signed attachment routes are read only after user interaction, never via raw Provider URLs. */
-export function AffiliateMessageAttachmentCard({ part, creatorRelationshipId }: {
-  part: GQL.AffiliateHistoryPart; creatorRelationshipId: string;
+export function AffiliateMessageAttachmentCard({
+  part,
+  creatorRelationshipId,
+}: {
+  part: GQL.AffiliateHistoryPart;
+  creatorRelationshipId: string;
 }) {
   const { t } = useTranslation();
   const privacyMode = usePrivacyMode();
@@ -20,54 +24,120 @@ export function AffiliateMessageAttachmentCard({ part, creatorRelationshipId }: 
   const [error, setError] = useState(false);
   const [preview, setPreview] = useState<{ url: string; kind: "image" | "video" } | null>(null);
   const mounted = useRef(true);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview.url);
+    },
+    [preview],
+  );
   const mimeType = part.mimeType?.toLowerCase() ?? "";
   const isImage = mimeType.startsWith("image/");
   const isVideo = mimeType.startsWith("video/");
   const isMedia = isImage || isVideo;
   const prefix = "ecommerce.affiliateWorkspace.messageCards.";
-  const typeLabel = t(`${prefix}${part.providerType === "EMOTICONS" ? "emoticon" : isImage ? "image" : isVideo ? "video" : "attachment"}`);
+  const typeLabel = t(
+    `${prefix}${part.providerType === "EMOTICONS" ? "emoticon" : isImage ? "image" : isVideo ? "video" : "attachment"}`,
+  );
   async function open() {
     const attachmentRef = part.attachmentRef;
     const fileName = part.fileName ?? "attachment";
     if (!attachmentRef || loading || (isMedia && privacyMode)) return;
-    setLoading(true); setError(false);
+    setLoading(true);
+    setError(false);
     try {
-      const response = await getHost().cloud.fetch(cloudRestPath("/api/ecommerce/affiliate/read-message-attachment"), {
-        method: "POST", headers: { "Content-Type": "application/json", "X-Creator-Relationship-Id": creatorRelationshipId, "X-Affiliate-Read-Mode": "DOWNLOAD" },
-        body: JSON.stringify({ attachmentRef }),
-      });
+      const response = await getHost().cloud.fetch(
+        cloudRestPath("/api/ecommerce/affiliate/read-message-attachment"),
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Creator-Relationship-Id": creatorRelationshipId,
+            "X-Affiliate-Read-Mode": "DOWNLOAD",
+          },
+          body: JSON.stringify({ attachmentRef }),
+        },
+      );
       if (!response.ok) throw new Error(`Attachment ${response.status}`);
       const blob = await response.blob();
       if (!mounted.current) return;
       const blobType = blob.type.toLowerCase();
       const url = URL.createObjectURL(blob);
       if (isImage && RASTER_IMAGE_TYPES.includes(blobType)) setPreview({ url, kind: "image" });
-      else if (isVideo && PLAYABLE_VIDEO_TYPES.includes(blobType)) setPreview({ url, kind: "video" });
+      else if (isVideo && PLAYABLE_VIDEO_TYPES.includes(blobType))
+        setPreview({ url, kind: "video" });
       else {
-        const anchor = document.createElement("a"); anchor.href = url; anchor.download = fileName; anchor.click();
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = fileName;
+        anchor.click();
         window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
       }
-    } catch { setError(true); }
-    finally { setLoading(false); }
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
   }
   const openLabel = isImage ? "viewImage" : isVideo ? "viewVideo" : "download";
-  return <div className="affiliate-message-attachment-card">
-    <strong>{typeLabel}</strong>
-    {!isMedia && part.fileName ? <TkPrivate>{part.fileName}</TkPrivate> : null}
-    {part.caption ? <TkPrivate>{part.caption}</TkPrivate> : null}
-    {preview && !privacyMode ? <>
-      {/* A click opens the conversation's shared viewer: full size, zoom, and the other pictures. */}
-      <MediaPreview className="affiliate-message-media-preview" item={{ kind: preview.kind, src: preview.url, alt: typeLabel, downloadName: part.fileName ?? undefined, sensitive: true }}>
-        {preview.kind === "image"
-          ? <img className="affiliate-message-image-preview" src={preview.url} alt={typeLabel} />
-          : <video className="affiliate-message-image-preview" src={preview.url} aria-label={typeLabel} muted playsInline preload="metadata" />}
-      </MediaPreview>
-      <button type="button" className="affiliate-inline-link-button" onClick={() => setPreview(null)}>{t("common.close")}</button>
-    </> : part.attachmentRef ? <TkButton type="button" variant="secondary" size="sm" disabled={loading || (isMedia && privacyMode)} onClick={() => void open()}>
-      {loading ? t("common.loading") : t(`${prefix}${openLabel}`)}
-    </TkButton> : <span>{t(`${prefix}unavailable`)}</span>}
-    {error ? <span role="alert">{t(`${prefix}mediaFailed`)}</span> : null}
-  </div>;
+  return (
+    <div className="affiliate-message-attachment-card">
+      <strong>{typeLabel}</strong>
+      {!isMedia && part.fileName ? <TkPrivate>{part.fileName}</TkPrivate> : null}
+      {part.caption ? <TkPrivate>{part.caption}</TkPrivate> : null}
+      {preview && !privacyMode ? (
+        <>
+          {/* A click opens the conversation's shared viewer: full size, zoom, and the other pictures. */}
+          <MediaPreview
+            className="affiliate-message-media-preview"
+            item={{
+              kind: preview.kind,
+              src: preview.url,
+              alt: typeLabel,
+              downloadName: part.fileName ?? undefined,
+              sensitive: true,
+            }}
+          >
+            {preview.kind === "image" ? (
+              <img className="affiliate-message-image-preview" src={preview.url} alt={typeLabel} />
+            ) : (
+              <video
+                className="affiliate-message-image-preview"
+                src={preview.url}
+                aria-label={typeLabel}
+                muted
+                playsInline
+                preload="metadata"
+              />
+            )}
+          </MediaPreview>
+          <button
+            type="button"
+            className="affiliate-inline-link-button"
+            onClick={() => setPreview(null)}
+          >
+            {t("common.close")}
+          </button>
+        </>
+      ) : part.attachmentRef ? (
+        <TkButton
+          type="button"
+          variant="secondary"
+          size="sm"
+          disabled={loading || (isMedia && privacyMode)}
+          onClick={() => void open()}
+        >
+          {loading ? t("common.loading") : t(`${prefix}${openLabel}`)}
+        </TkButton>
+      ) : (
+        <span>{t(`${prefix}unavailable`)}</span>
+      )}
+      {error ? <span role="alert">{t(`${prefix}mediaFailed`)}</span> : null}
+    </div>
+  );
 }

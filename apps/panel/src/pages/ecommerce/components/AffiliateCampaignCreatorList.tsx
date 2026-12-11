@@ -2,13 +2,28 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useApolloClient } from "@apollo/client/react";
 import { GQL } from "@rivonclaw/core";
 import { useTranslation } from "react-i18next";
-import { TkAlert, TkBadge, TkButton } from "../../../components/design-system/index.js";
+import {
+  TkAlert,
+  TkBadge,
+  TkButton,
+  TkCluster,
+  TkFormGroup,
+  TkFormStack,
+  TkItemList,
+  TkItemListRow,
+  TkMetric,
+  TkPanel,
+  TkPanelBody,
+  TkPanelFooter,
+  TkPanelHeader,
+  TkStatGrid,
+  TkText,
+} from "../../../components/design-system/index.js";
 import { AFFILIATE_CAMPAIGN_CREATOR_LIST_ENTRIES_QUERY } from "../../../api/shops-queries.js";
 import {
   CREATOR_LIST_MAX_USERNAMES,
   type CreatorListDraft,
 } from "../affiliate-campaign-creator-list.js";
-import "./AffiliateCampaignCreatorList.css";
 
 const KEY_PREFIX = "ecommerce.affiliateCampaign.creatorList.";
 /** Invalid rows listed in the wizard before the rest are summarized. */
@@ -57,92 +72,107 @@ export function AffiliateCampaignCreatorListSection({
   const prepared = draft.status === "ready" ? draft.prepared : null;
   const hasList = draft.status !== "empty";
   return (
-    <section className="affiliate-creator-list-section">
-      <div>
-        <strong>{t(`${KEY_PREFIX}sectionTitle`)}</strong>
-        <p>{t(`${KEY_PREFIX}sectionDescription`)}</p>
-      </div>
-      <div className="affiliate-creator-list-actions">
-        <TkButton variant="secondary" onClick={onDownloadTemplate}>
-          {t(`${KEY_PREFIX}downloadTemplate`)}
-        </TkButton>
-        <input
-          ref={inputRef}
-          className="affiliate-creator-list-file-input"
-          type="file"
-          accept=".xlsx,.xls,.csv"
-          aria-label={t(`${KEY_PREFIX}${hasList ? "replaceFile" : "uploadFile"}`)}
-          onChange={(event) => {
-            const file = event.currentTarget.files?.[0];
-            event.currentTarget.value = "";
-            if (file) onFile(file);
-          }}
-        />
-        <TkButton variant="secondary" disabled={reading} onClick={() => inputRef.current?.click()}>
-          {t(`${KEY_PREFIX}${hasList ? "replaceFile" : "uploadFile"}`)}
-        </TkButton>
-        {draft.status !== "empty" && (
-          <span className="affiliate-creator-list-file-name">{draft.fileName}</span>
+    <TkPanel as="section" variant="subtle">
+      <TkFormStack gap="sm">
+        <div>
+          <TkText as="p" strong>
+            {t(`${KEY_PREFIX}sectionTitle`)}
+          </TkText>
+          <TkText as="p" tone="secondary" size="supporting">
+            {t(`${KEY_PREFIX}sectionDescription`)}
+          </TkText>
+        </div>
+        <TkCluster>
+          <TkButton variant="secondary" onClick={onDownloadTemplate}>
+            {t(`${KEY_PREFIX}downloadTemplate`)}
+          </TkButton>
+          <input
+            ref={inputRef}
+            hidden
+            type="file"
+            accept=".xlsx,.xls,.csv"
+            aria-label={t(`${KEY_PREFIX}${hasList ? "replaceFile" : "uploadFile"}`)}
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (file) onFile(file);
+            }}
+          />
+          <TkButton
+            variant="secondary"
+            disabled={reading}
+            onClick={() => inputRef.current?.click()}
+          >
+            {t(`${KEY_PREFIX}${hasList ? "replaceFile" : "uploadFile"}`)}
+          </TkButton>
+          {draft.status !== "empty" && (
+            <TkText tone="secondary" size="supporting">
+              {draft.fileName}
+            </TkText>
+          )}
+        </TkCluster>
+        {existingTotal !== null && (
+          <TkText as="p" tone="secondary" size="supporting">
+            {t(`${KEY_PREFIX}existingList`, { total: existingTotal })}
+          </TkText>
         )}
-      </div>
-      {existingTotal !== null && (
-        <p className="affiliate-creator-list-note">
-          {t(`${KEY_PREFIX}existingList`, { total: existingTotal })}
-        </p>
-      )}
-      {reading && (
-        <p className="affiliate-creator-list-note" role="status">
-          {t(`${KEY_PREFIX}reading`)}
-        </p>
-      )}
-      {draft.status === "error" && (
-        <TkAlert tone="danger">{t(`${KEY_PREFIX}${draft.errorKey}`)}</TkAlert>
-      )}
-      {prepared && (
-        <div className="affiliate-creator-list-summary" role="status">
-          <div className="affiliate-creator-list-badges">
-            <TkBadge tone={prepared.usernames.length > 0 ? "success" : "neutral"}>
-              {t(`${KEY_PREFIX}summaryValid`, { count: prepared.usernames.length })}
-            </TkBadge>
-            {prepared.duplicateCount > 0 && (
-              <TkBadge tone="neutral">
-                {t(`${KEY_PREFIX}summaryDuplicates`, { count: prepared.duplicateCount })}
+        {reading && (
+          <TkText as="p" tone="secondary" size="supporting" role="status">
+            {t(`${KEY_PREFIX}reading`)}
+          </TkText>
+        )}
+        {draft.status === "error" && (
+          <TkAlert tone="danger">{t(`${KEY_PREFIX}${draft.errorKey}`)}</TkAlert>
+        )}
+        {prepared && (
+          <TkFormStack gap="sm" role="status">
+            <TkCluster>
+              <TkBadge tone={prepared.usernames.length > 0 ? "success" : "neutral"}>
+                {t(`${KEY_PREFIX}summaryValid`, { count: prepared.usernames.length })}
               </TkBadge>
+              {prepared.duplicateCount > 0 && (
+                <TkBadge tone="neutral">
+                  {t(`${KEY_PREFIX}summaryDuplicates`, { count: prepared.duplicateCount })}
+                </TkBadge>
+              )}
+              {prepared.invalid.length > 0 && (
+                <TkBadge tone="danger">
+                  {t(`${KEY_PREFIX}summaryInvalid`, { count: prepared.invalid.length })}
+                </TkBadge>
+              )}
+            </TkCluster>
+            {prepared.tooMany && (
+              <TkAlert tone="danger">
+                {t(`${KEY_PREFIX}tooMany`, {
+                  max: CREATOR_LIST_MAX_USERNAMES,
+                  count: prepared.usernames.length,
+                })}
+              </TkAlert>
             )}
             {prepared.invalid.length > 0 && (
-              <TkBadge tone="danger">
-                {t(`${KEY_PREFIX}summaryInvalid`, { count: prepared.invalid.length })}
-              </TkBadge>
+              <TkItemList>
+                {prepared.invalid.slice(0, INVALID_ROWS_SHOWN).map((row) => (
+                  <TkItemListRow
+                    key={row.rowNumber}
+                    title={t(`${KEY_PREFIX}invalidRow`, { row: row.rowNumber, value: row.raw })}
+                  />
+                ))}
+                {prepared.invalid.length > INVALID_ROWS_SHOWN && (
+                  <TkItemListRow
+                    title={t(`${KEY_PREFIX}invalidMore`, {
+                      count: prepared.invalid.length - INVALID_ROWS_SHOWN,
+                    })}
+                  />
+                )}
+              </TkItemList>
             )}
-          </div>
-          {prepared.tooMany && (
-            <TkAlert tone="danger">
-              {t(`${KEY_PREFIX}tooMany`, {
-                max: CREATOR_LIST_MAX_USERNAMES,
-                count: prepared.usernames.length,
-              })}
-            </TkAlert>
-          )}
-          {prepared.invalid.length > 0 && (
-            <ul className="affiliate-creator-list-invalid">
-              {prepared.invalid.slice(0, INVALID_ROWS_SHOWN).map((row) => (
-                <li key={row.rowNumber}>
-                  {t(`${KEY_PREFIX}invalidRow`, { row: row.rowNumber, value: row.raw })}
-                </li>
-              ))}
-              {prepared.invalid.length > INVALID_ROWS_SHOWN && (
-                <li>
-                  {t(`${KEY_PREFIX}invalidMore`, {
-                    count: prepared.invalid.length - INVALID_ROWS_SHOWN,
-                  })}
-                </li>
-              )}
-            </ul>
-          )}
-        </div>
-      )}
-      <small className="affiliate-creator-list-note">{t(`${KEY_PREFIX}lookupNote`)}</small>
-    </section>
+          </TkFormStack>
+        )}
+        <TkText as="p" tone="secondary" size="supporting">
+          {t(`${KEY_PREFIX}lookupNote`)}
+        </TkText>
+      </TkFormStack>
+    </TkPanel>
   );
 }
 
@@ -161,21 +191,29 @@ export function AffiliateCampaignCreatorListToggle({
 }) {
   const { t } = useTranslation();
   return (
-    <TkButton type="button" variant="ghost" aria-expanded={open} onClick={onToggle}>
+    <TkButton
+      type="button"
+      variant="secondary"
+      size="sm"
+      aria-expanded={open}
+      badges={
+        progress ? (
+          <>
+            <TkBadge tone="success">✓{progress.resolved}</TkBadge>
+            {progress.pendingLookup > 0 && (
+              <TkBadge tone="warning">
+                {t(`${KEY_PREFIX}detail.pendingShort`, { count: progress.pendingLookup })}
+              </TkBadge>
+            )}
+            {problemCount(progress) > 0 && (
+              <TkBadge tone="danger">✕{problemCount(progress)}</TkBadge>
+            )}
+          </>
+        ) : undefined
+      }
+      onClick={onToggle}
+    >
       {t(`${KEY_PREFIX}detail.${open ? "hideList" : "viewList"}`)}
-      {progress && (
-        <span className="affiliate-creator-list-toggle-counts" aria-hidden="true">
-          <span className="is-resolved">✓{progress.resolved}</span>
-          {progress.pendingLookup > 0 && (
-            <span className="is-pending">
-              {t(`${KEY_PREFIX}detail.pendingShort`, { count: progress.pendingLookup })}
-            </span>
-          )}
-          {problemCount(progress) > 0 && (
-            <span className="is-problem">✕{problemCount(progress)}</span>
-          )}
-        </span>
-      )}
     </TkButton>
   );
 }
@@ -289,56 +327,77 @@ export function AffiliateCampaignCreatorListPanel({
       : null;
 
   return (
-    <section className="affiliate-creator-list-panel" aria-labelledby={titleId}>
-      <div className="affiliate-creator-list-panel-heading">
-        <span id={titleId}>{t(`${KEY_PREFIX}detail.title`)}</span>
-        {progress && <small>{t(`${KEY_PREFIX}summaryValid`, { count: progress.total })}</small>}
-      </div>
-      {progress && (
-        <dl className="affiliate-creator-list-counts">
-          {counts.map(([key, value]) => (
-            <div key={key}>
-              <dt>{t(`${KEY_PREFIX}detail.${key}`)}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      {queued && (
-        <TkAlert
-          tone={campaignWaiting ? "warning" : "info"}
-          title={t(`${KEY_PREFIX}detail.${campaignWaiting ? "waitingTitle" : "queuedTitle"}`, {
-            count: queued.pendingLookup,
-          })}
-        >
-          {queuedLead && (
-            <>
-              {queuedLead}
-              <br />
-            </>
+    <TkPanel as="section" padding="none" aria-labelledby={titleId}>
+      <TkPanelHeader
+        headingLevel={4}
+        title={<span id={titleId}>{t(`${KEY_PREFIX}detail.title`)}</span>}
+        actions={
+          progress ? (
+            <TkBadge tone="neutral">
+              {t(`${KEY_PREFIX}summaryValid`, { count: progress.total })}
+            </TkBadge>
+          ) : undefined
+        }
+      />
+      <TkPanelBody>
+        <TkFormStack>
+          {progress && (
+            <TkStatGrid minItemWidth="sm">
+              {counts.map(([key, value]) => (
+                <TkMetric key={key} label={t(`${KEY_PREFIX}detail.${key}`)} value={value} />
+              ))}
+            </TkStatGrid>
           )}
-          {t(`${KEY_PREFIX}detail.queueReason`)}
-        </TkAlert>
-      )}
-      {exhaustedLabel && <p className="affiliate-creator-list-note">{exhaustedLabel}</p>}
-      <div className="affiliate-creator-list-problems">
-        <strong>{t(`${KEY_PREFIX}detail.problemTitle`)}</strong>
-        {progress && unmatchedCount === 0 ? (
-          <p className="affiliate-creator-list-note">{t(`${KEY_PREFIX}detail.problemEmpty`)}</p>
-        ) : (
-          <ul>
-            {problems.map((entry) => (
-              <li key={entry.id}>
-                <span>
-                  {t(`${KEY_PREFIX}invalidRow`, { row: entry.rowNumber, value: entry.username })}
-                </span>
-                <TkBadge tone="warning">{t(`${KEY_PREFIX}status.${entry.status}`)}</TkBadge>
-              </li>
-            ))}
-          </ul>
-        )}
-        {load === "error" && <TkAlert tone="danger">{t(`${KEY_PREFIX}detail.loadFailed`)}</TkAlert>}
-        {nextCursor && (
+          {queued && (
+            <TkAlert
+              tone={campaignWaiting ? "warning" : "info"}
+              title={t(`${KEY_PREFIX}detail.${campaignWaiting ? "waitingTitle" : "queuedTitle"}`, {
+                count: queued.pendingLookup,
+              })}
+            >
+              {queuedLead && (
+                <>
+                  {queuedLead}
+                  <br />
+                </>
+              )}
+              {t(`${KEY_PREFIX}detail.queueReason`)}
+            </TkAlert>
+          )}
+          {exhaustedLabel && (
+            <TkText as="p" tone="secondary" size="supporting">
+              {exhaustedLabel}
+            </TkText>
+          )}
+          <TkFormGroup title={t(`${KEY_PREFIX}detail.problemTitle`)} headingLevel={4}>
+            {progress && unmatchedCount === 0 ? (
+              <TkText as="p" tone="secondary" size="supporting">
+                {t(`${KEY_PREFIX}detail.problemEmpty`)}
+              </TkText>
+            ) : (
+              <TkItemList divided>
+                {problems.map((entry) => (
+                  <TkItemListRow
+                    key={entry.id}
+                    title={t(`${KEY_PREFIX}invalidRow`, {
+                      row: entry.rowNumber,
+                      value: entry.username,
+                    })}
+                    badges={
+                      <TkBadge tone="warning">{t(`${KEY_PREFIX}status.${entry.status}`)}</TkBadge>
+                    }
+                  />
+                ))}
+              </TkItemList>
+            )}
+            {load === "error" && (
+              <TkAlert tone="danger">{t(`${KEY_PREFIX}detail.loadFailed`)}</TkAlert>
+            )}
+          </TkFormGroup>
+        </TkFormStack>
+      </TkPanelBody>
+      {nextCursor && (
+        <TkPanelFooter align="end">
           <TkButton
             variant="secondary"
             size="sm"
@@ -347,8 +406,8 @@ export function AffiliateCampaignCreatorListPanel({
           >
             {t(`${KEY_PREFIX}detail.loadMore`)}
           </TkButton>
-        )}
-      </div>
-    </section>
+        </TkPanelFooter>
+      )}
+    </TkPanel>
   );
 }

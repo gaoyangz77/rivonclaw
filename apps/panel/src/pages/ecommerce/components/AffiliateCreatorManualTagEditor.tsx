@@ -482,23 +482,23 @@ export function AffiliateCreatorManualTagEditor({
           padding="sm"
           className="affiliate-policy-option-grid affiliate-manual-tag-options"
         >
-            {selectable.length === 0 ? (
-              <div className="affiliate-policy-option-empty">
-                {t("ecommerce.affiliateWorkspace.manualTags.noSelectable")}
-              </div>
-            ) : (
-              selectable.map((tag) => (
-                <button
-                  key={tag.id}
-                  className="affiliate-policy-option"
-                  type="button"
-                  onClick={() => void assign(tag.id)}
-                  disabled={busy}
-                >
-                  {tag.name}
-                </button>
-              ))
-            )}
+          {selectable.length === 0 ? (
+            <div className="affiliate-policy-option-empty">
+              {t("ecommerce.affiliateWorkspace.manualTags.noSelectable")}
+            </div>
+          ) : (
+            selectable.map((tag) => (
+              <button
+                key={tag.id}
+                className="affiliate-policy-option"
+                type="button"
+                onClick={() => void assign(tag.id)}
+                disabled={busy}
+              >
+                {tag.name}
+              </button>
+            ))
+          )}
         </TkPanelBody>
       </TkPanel>
 

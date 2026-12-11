@@ -4,7 +4,7 @@ import { act, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { campaignDetailPollingOptions } from "./AffiliateCampaignPage.js";
+import { campaignDetailPollingOptions } from "./affiliate-campaign-view.js";
 
 const QUERY = gql`
   query PollCampaignDetail {
@@ -33,7 +33,7 @@ describe("Campaign detail refresh", () => {
     expect(campaignDetailPollingOptions(true, "campaign-1").pollInterval).toBe(15_000);
     expect(campaignDetailPollingOptions(false, "campaign-1").pollInterval).toBe(0);
     expect(campaignDetailPollingOptions(true, "").pollInterval).toBe(0);
-    const source = readFileSync(resolve(import.meta.dirname, "AffiliateCampaignPage.tsx"), "utf8");
+    const source = readFileSync(resolve(import.meta.dirname, "hooks/useCampaignDetail.ts"), "utf8");
     for (const query of [
       "summaryQuery",
       "screeningQuery",
@@ -42,7 +42,8 @@ describe("Campaign detail refresh", () => {
       "searchPlansQuery",
     ]) {
       const start = source.indexOf(`const ${query} = useQuery`);
-      const options = source.slice(start, source.indexOf("\n  });", start) + 6);
+      const next = source.indexOf("useQuery", start + `const ${query} = useQuery`.length);
+      const options = source.slice(start, next === -1 ? undefined : next);
       expect(options).toContain(
         "...campaignDetailPollingOptions(workspaceTab.active, selectedCampaignId)",
       );

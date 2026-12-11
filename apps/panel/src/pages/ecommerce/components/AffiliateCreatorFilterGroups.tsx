@@ -1,6 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { TkCheckbox, TkChipSelect, TkChoiceSelect } from "../../../components/design-system/index.js";
+import {
+  TkCheckbox,
+  TkChipSelect,
+  TkChoiceSelect,
+} from "../../../components/design-system/index.js";
 import { CREATOR_SAMPLE_TIER_ORDER, creatorSampleTierLabel } from "../affiliate-creator-tiers.js";
 import { creatorSystemTagLabel } from "../affiliate-creator-system-tags.js";
 import { affiliateChipSelectText } from "./affiliateChipSelectText.js";
@@ -96,7 +100,9 @@ export function AffiliateCreatorFilterGroups({
         options={tierOptions}
         selectedIds={selectedSampleTiers}
         {...affiliateChipSelectText(t, { options: tierOptions, selectedIds: selectedSampleTiers })}
-        onChange={(tiers) => onSelectedSampleTiersChange(tiers.length ? [tiers[tiers.length - 1]] : [])}
+        onChange={(tiers) =>
+          onSelectedSampleTiersChange(tiers.length ? [tiers[tiers.length - 1]] : [])
+        }
       />
 
       {shopSelected ? (
@@ -105,8 +111,13 @@ export function AffiliateCreatorFilterGroups({
           labelInfo={t("ecommerce.affiliateWorkspace.shopSampleTierFilterHint")}
           options={tierOptions}
           selectedIds={selectedShopSampleTiers}
-          {...affiliateChipSelectText(t, { options: tierOptions, selectedIds: selectedShopSampleTiers })}
-          onChange={(tiers) => onSelectedShopSampleTiersChange(tiers.length ? [tiers[tiers.length - 1]] : [])}
+          {...affiliateChipSelectText(t, {
+            options: tierOptions,
+            selectedIds: selectedShopSampleTiers,
+          })}
+          onChange={(tiers) =>
+            onSelectedShopSampleTiersChange(tiers.length ? [tiers[tiers.length - 1]] : [])
+          }
         />
       ) : null}
 
@@ -116,7 +127,10 @@ export function AffiliateCreatorFilterGroups({
           labelInfo={t("ecommerce.affiliateWorkspace.systemTags.hint")}
           options={systemTagOptions}
           selectedIds={selectedSystemTags}
-          {...affiliateChipSelectText(t, { options: systemTagOptions, selectedIds: selectedSystemTags })}
+          {...affiliateChipSelectText(t, {
+            options: systemTagOptions,
+            selectedIds: selectedSystemTags,
+          })}
           onChange={(tags) => onSelectedSystemTagsChange(tags as GQL.AffiliateCreatorSystemTag[])}
         />
         {selectedSystemTags.length > 1 ? (
@@ -135,7 +149,10 @@ export function AffiliateCreatorFilterGroups({
           label={t("ecommerce.affiliateWorkspace.manualTagFilterLabel")}
           options={manualTagOptions}
           selectedIds={selectedManualTagIds}
-          {...affiliateChipSelectText(t, { options: manualTagOptions, selectedIds: selectedManualTagIds })}
+          {...affiliateChipSelectText(t, {
+            options: manualTagOptions,
+            selectedIds: selectedManualTagIds,
+          })}
           onChange={onSelectedManualTagIdsChange}
         />
         {selectedManualTagIds.length > 1 ? (

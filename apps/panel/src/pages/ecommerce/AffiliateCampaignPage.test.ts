@@ -4,52 +4,9 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { AFFILIATE_CAMPAIGN_TRANSLATIONS } from "../../i18n/affiliate-campaign-translations.js";
 import { ONBOARDING_AFFILIATE_TRANSLATIONS } from "../../i18n/onboarding-affiliate-translations.js";
-import {
-  affiliateShopPrerequisiteIssues,
-  applySentCreatorStatePreset,
-  affiliateCampaignAiTemplateMissingCreatorPlaceholder,
-  buildGuidedStarterDefaults,
-  campaignCreatorResponseSummary,
-  campaignDecisionReasonLabel,
-  campaignOutreachReasonLabel,
-  campaignRuleMatchLabel,
-  campaignMessageStepValid,
-  campaignSkipsDirectMessage,
-  campaignMessageProductNameInput,
-  campaignMessageProductNameTooLong,
-  campaignTodayReachoutSupportingText,
-  affiliateCampaignCommissionRange,
-  campaignDeliveryFailureBreakdown,
-  CAMPAIGN_ERROR_MESSAGE_KEYS,
-  campaignErrorMessage,
-  campaignRuleSummary,
-  campaignStrategyLabel,
-  campaignTemplateContentIssue,
-  campaignCreatorStatesViewState,
-  campaignFunnelCounterValue,
-  campaignSearchGroupRuleSummary,
-  searchPlanTitle,
-  campaignShopDisplayName,
-  campaignProductStatusLabelKey,
-  campaignScopeStepIssues,
-  campaignTargetStepIssues,
-  emptyForm,
-  GUIDED_STARTER_DAILY_TARGET,
-  GUIDED_STARTER_END_DAYS,
-  guidedStepCopyKeys,
-  DEFAULT_CAMPAIGN_STATUS_FILTERS,
-  estimateCampaignCadence,
-  eligibilityReasonLabel,
-  isEnglishCampaignSearchPhrase,
-  isAffiliateCampaignCommissionRateValid,
-  isSentCreatorStatePreset,
-  normalizeSuggestedDiscoveryRules,
-  normalizeCampaignExplanationLocale,
-  renderAffiliateCampaignTemplatePreview,
-  SENT_CREATOR_STATE_STATUSES,
-  toggleSentCreatorStatePreset,
-  unsupportedAffiliateCampaignTemplateVariables,
-} from "./AffiliateCampaignPage.js";
+import { affiliateShopPrerequisiteIssues, affiliateCampaignAiTemplateMissingCreatorPlaceholder, buildGuidedStarterDefaults, campaignMessageStepValid, campaignSkipsDirectMessage, campaignMessageProductNameInput, campaignMessageProductNameTooLong, affiliateCampaignCommissionRange, campaignTemplateContentIssue, campaignProductStatusLabelKey, campaignScopeStepIssues, campaignTargetStepIssues, emptyForm, GUIDED_STARTER_DAILY_TARGET, GUIDED_STARTER_END_DAYS, guidedStepCopyKeys, estimateCampaignCadence, isAffiliateCampaignCommissionRateValid, normalizeCampaignExplanationLocale, renderAffiliateCampaignTemplatePreview, unsupportedAffiliateCampaignTemplateVariables } from "./affiliate-campaign-form.js";
+import { applySentCreatorStatePreset, campaignCreatorResponseSummary, campaignDecisionReasonLabel, campaignOutreachReasonLabel, campaignRuleMatchLabel, campaignTodayReachoutSupportingText, campaignDeliveryFailureBreakdown, CAMPAIGN_ERROR_MESSAGE_KEYS, campaignErrorMessage, campaignRuleSummary, campaignStrategyLabel, campaignCreatorStatesViewState, campaignSearchGroupRuleSummary, searchPlanTitle, campaignShopDisplayName, DEFAULT_CAMPAIGN_STATUS_FILTERS, eligibilityReasonLabel, isEnglishCampaignSearchPhrase, isSentCreatorStatePreset, normalizeSuggestedDiscoveryRules, SENT_CREATOR_STATE_STATUSES, toggleSentCreatorStatePreset } from "./affiliate-campaign-view.js";
+import { campaignFunnelCounterValue } from "./components/AffiliateCampaignFunnel.js";
 import {
   guidancePreviewErrorKey,
   guidancePreviewInput,
@@ -181,9 +138,16 @@ describe("Affiliate Campaign presentation contracts", () => {
 
   it("defaults to uniform pacing and offers an explicit immediate fast mode", () => {
     expect(emptyForm.outreachPacingMode).toBe(GQL.AffiliateCampaignOutreachPacingMode.Uniform);
-    const source = readFileSync(resolve(import.meta.dirname, "AffiliateCampaignPage.tsx"), "utf8");
-    expect(source).toContain("outreachPacingMode: form.outreachPacingMode");
-    expect(source).toContain("value: GQL.AffiliateCampaignOutreachPacingMode.Fast");
+    const save = readFileSync(
+      resolve(import.meta.dirname, "hooks/useAffiliateCampaignWizard.ts"),
+      "utf8",
+    );
+    expect(save).toContain("outreachPacingMode: form.outreachPacingMode");
+    const step = readFileSync(
+      resolve(import.meta.dirname, "components/campaign-wizard/WizardTargetStep.tsx"),
+      "utf8",
+    );
+    expect(step).toContain("value: GQL.AffiliateCampaignOutreachPacingMode.Fast");
     for (const { ecommerce } of Object.values(AFFILIATE_CAMPAIGN_TRANSLATIONS)) {
       expect(ecommerce.affiliateCampaign.pacing.fastHint).toBeTruthy();
       expect(ecommerce.affiliateCampaign.pacing.uniformHint).toBeTruthy();

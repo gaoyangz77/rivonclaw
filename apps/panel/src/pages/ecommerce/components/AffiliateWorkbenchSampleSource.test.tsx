@@ -309,7 +309,10 @@ describe("workbench Sample source kind", () => {
     ]);
     await waitFor(() => expect(document.querySelectorAll("tbody tr")).toHaveLength(3));
     const cellText = [...document.querySelectorAll("tbody tr")].map(
-      (row) => row.querySelector(".affiliate-workbench-cell-source, .affiliate-workbench-cell-source-empty")?.textContent,
+      (row) =>
+        row.querySelector(
+          ".affiliate-workbench-cell-source, .affiliate-workbench-cell-source-empty",
+        )?.textContent,
     );
     expect(cellText).toEqual(["定邀计划 · 搜索达人春季上新", "服务商申样", "—"]);
   });
@@ -376,9 +379,9 @@ describe("workbench Sample source kind", () => {
       PRODUCT_SUMMARY_MOCK,
     ]);
     await waitFor(() => expect(document.querySelectorAll("tbody tr")).toHaveLength(1));
-    expect(
-      document.querySelector(".affiliate-workbench-cell-source")?.textContent,
-    ).toBe("其他来源");
+    expect(document.querySelector(".affiliate-workbench-cell-source")?.textContent).toBe(
+      "其他来源",
+    );
   });
 
   it("explains every offered source in an info tip beside the filter label", async () => {

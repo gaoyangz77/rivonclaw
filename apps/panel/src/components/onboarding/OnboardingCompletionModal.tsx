@@ -1,6 +1,7 @@
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import {
+  TkActionCard,
   TkAlert,
   TkBadge,
   TkButton,
@@ -9,12 +10,10 @@ import {
   TkModalBody,
   TkModalFooter,
   TkModalHeader,
-  TkPanel,
   TkSection,
   TkStack,
   TkStaggerGroup,
   TkStaggerItem,
-  TkText,
 } from "../design-system/index.js";
 import { EXTERNAL_LINKS } from "../../lib/external-links.js";
 import {
@@ -121,56 +120,40 @@ export const OnboardingCompletionModal = observer(function OnboardingCompletionM
             <TkStaggerGroup className="onboarding-completion-grid">
               {exploreCards.map((card, index) => (
                 <TkStaggerItem key={card.id} index={index} className="onboarding-completion-card-slot">
-                  <TkPanel
-                    variant="subtle"
-                    padding="sm"
-                    className="onboarding-completion-card"
+                  <TkActionCard
+                    headingLevel={4}
+                    title={card.title}
+                    description={card.desc}
                   >
-                    <div className="onboarding-completion-card-copy">
-                      <TkText as="div" size="body">
-                        <strong>{card.title}</strong>
-                      </TkText>
-                      <TkText as="p" tone="secondary" size="supporting">
-                        {card.desc}
-                      </TkText>
-                    </div>
-                    <div className="onboarding-completion-card-actions">
-                      <TkButton
-                        variant="secondary"
-                        size="sm"
-                        data-testid={`onboarding-completion-go-${card.id}`}
-                        onClick={() => handleExploreRoute(card.path)}
-                      >
-                        {card.cta}
-                      </TkButton>
-                    </div>
-                  </TkPanel>
+                    <TkButton
+                      variant="secondary"
+                      size="sm"
+                      data-testid={`onboarding-completion-go-${card.id}`}
+                      onClick={() => handleExploreRoute(card.path)}
+                    >
+                      {card.cta}
+                    </TkButton>
+                  </TkActionCard>
                 </TkStaggerItem>
               ))}
 
               <TkStaggerItem index={exploreCards.length} className="onboarding-completion-card-slot">
-                <TkPanel variant="subtle" padding="sm" className="onboarding-completion-card">
-                  <div className="onboarding-completion-card-copy">
-                    <TkText as="div" size="body">
-                      <strong>{t("onboardingModules.completionCardManualTitle")}</strong>
-                    </TkText>
-                    <TkText as="p" tone="secondary" size="supporting">
-                      {t("onboardingModules.completionCardManualDesc")}
-                    </TkText>
-                  </div>
-                  <div className="onboarding-completion-card-actions">
-                    <a
-                      href={manualUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="tk-v1-button tk-v1-button-secondary tk-v1-button-sm"
-                      data-testid="onboarding-completion-manual-link"
-                      onClick={() => dismissModuleGuide("onboardingCompletionModal")}
-                    >
-                      {t("onboardingModules.completionCardManualCta")}
-                    </a>
-                  </div>
-                </TkPanel>
+                <TkActionCard
+                  headingLevel={4}
+                  title={t("onboardingModules.completionCardManualTitle")}
+                  description={t("onboardingModules.completionCardManualDesc")}
+                >
+                  <TkButton
+                    variant="secondary"
+                    size="sm"
+                    href={manualUrl}
+                    target="_blank"
+                    data-testid="onboarding-completion-manual-link"
+                    onClick={() => dismissModuleGuide("onboardingCompletionModal")}
+                  >
+                    {t("onboardingModules.completionCardManualCta")}
+                  </TkButton>
+                </TkActionCard>
               </TkStaggerItem>
             </TkStaggerGroup>
           </TkSection>

@@ -99,13 +99,12 @@ describe("ModuleNuxBanner", () => {
     expect(
       screen.getByText("Connect to inspect 7-day creative health without altering budgets."),
     ).toBeTruthy();
-    expect(screen.getByTestId("module-nux-banner-ads").querySelector(".module-nux-banner-row")).toBeTruthy();
+    expect(screen.getByTestId("module-nux-banner-ads").querySelector(".tk-v1-alert-heading")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Authorize Read-Only Ads Access" }));
     expect(onCtaClick).toHaveBeenCalledOnce();
 
     const dismissButton = screen.getByRole("button", { name: "Got it, hide guide" });
-    expect(dismissButton.textContent).toBe("×");
     fireEvent.click(dismissButton);
     expect(screen.queryByTestId("module-nux-banner-ads")).toBeNull();
     expect(getOnboardingStateSnapshot().dismissedModuleGuides.ads).toBe(true);
@@ -364,7 +363,7 @@ describe("StoreDiagnosticPromptStrip & useStoreDiagnosticPrompts", () => {
     );
 
     expect(screen.getByTestId("rules-guide-banner-csRulesPageNux")).toBeTruthy();
-    fireEvent.click(screen.getByTestId("rules-guide-dismiss-csRulesPageNux"));
+    fireEvent.click(screen.getByRole("button", { name: "Got it, hide guide" }));
     expect(getOnboardingStateSnapshot().dismissedModuleGuides.csRulesPageNux).toBe(true);
     expect(screen.queryByTestId("rules-guide-banner-csRulesPageNux")).toBeNull();
   });

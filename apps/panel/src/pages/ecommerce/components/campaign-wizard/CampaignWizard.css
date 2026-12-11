@@ -1,0 +1,42 @@
+/* Layout only: how the create/edit Campaign dialog places its groups. The look is the Design System's. */
+
+/* Two groups of a step side by side; one column below the pane's comfortable width. */
+.affiliate-wizard-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tk-v1-space-6);
+  align-items: start;
+}
+
+/* A text editor and the preview of what the creator receives. */
+.affiliate-wizard-editor-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--tk-v1-space-6);
+  align-items: start;
+}
+
+.affiliate-wizard-editor-pair[hidden] {
+  display: none;
+}
+
+/* The four summary groups of the last step. */
+.affiliate-wizard-review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tk-v1-space-4);
+  align-items: stretch;
+}
+
+@media (max-width: 1279px) {
+  .affiliate-wizard-columns,
+  .affiliate-wizard-editor-pair,
+  .affiliate-wizard-review-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A guided pointer label under a control hangs below it: leave it room so it covers no label. */
+.affiliate-wizard-guided-below[data-guided-focus="active"] {
+  margin-bottom: var(--tk-v1-space-6);
+}

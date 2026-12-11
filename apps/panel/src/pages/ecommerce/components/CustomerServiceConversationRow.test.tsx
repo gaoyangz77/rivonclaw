@@ -4,7 +4,10 @@ import { resolve } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { GQL } from "@rivonclaw/core";
-import { CustomerServiceConversationRow, CustomerServiceOrderDraftRow } from "./CustomerServiceConversationRow.js";
+import {
+  CustomerServiceConversationRow,
+  CustomerServiceOrderDraftRow,
+} from "./CustomerServiceConversationRow.js";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),

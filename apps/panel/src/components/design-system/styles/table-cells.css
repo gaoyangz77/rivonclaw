@@ -1,0 +1,70 @@
+/* CSS ownership: Design System table cell parts (TkCellStack, TkPersonCell; README 6.54). */
+
+.tk-v1-cell-stack {
+  display: grid;
+  min-width: 0;
+  gap: var(--tk-v1-space-1);
+}
+
+.tk-v1-cell-stack-primary {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--tk-v1-fg-default);
+  font-weight: 600;
+}
+
+.tk-v1-cell-stack-secondary {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  font-weight: 400;
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-person-cell {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  gap: var(--tk-v1-space-3);
+  padding: 0;
+  border: 0;
+  border-radius: var(--tk-v1-radius-3);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+button.tk-v1-person-cell {
+  cursor: pointer;
+}
+
+button.tk-v1-person-cell:hover .tk-v1-cell-stack-primary {
+  color: var(--tk-v1-accent);
+}
+
+button.tk-v1-person-cell:focus-visible {
+  outline: none;
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-person-avatar {
+  display: grid;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: var(--tk-v1-radius-full);
+  place-items: center;
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-secondary);
+  font-weight: 600;
+}
+
+.tk-v1-person-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

@@ -60,7 +60,8 @@ export const AffiliateBusinessDeveloperShopScopeSummary = observer(
                 </Fragment>
               );
             })}
-            {hidden > 0 && ` ${t("ecommerce.affiliateTeam.shopScopeSummaryMore", { count: hidden })}`}
+            {hidden > 0 &&
+              ` ${t("ecommerce.affiliateTeam.shopScopeSummaryMore", { count: hidden })}`}
           </Fragment>
         );
       }),

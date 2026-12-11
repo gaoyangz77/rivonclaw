@@ -64,8 +64,7 @@ export const WmsAccountTable = observer(function WmsAccountTable({
         headingLevel={2}
         title={
           <>
-            {t("ecommerce.inventory.wmsAccounts")}{" "}
-            <TkText tone="muted">{accounts.length}</TkText>
+            {t("ecommerce.inventory.wmsAccounts")} <TkText tone="muted">{accounts.length}</TkText>
           </>
         }
         description={t("ecommerce.inventory.wmsAccountsSubtitle")}
@@ -197,7 +196,9 @@ export const WmsAccountTable = observer(function WmsAccountTable({
                             onClick={() => inventory.syncWmsWarehouses(accountId).catch(() => {})}
                             disabled={rowBusy}
                           >
-                            {syncing ? t("common.loading") : t("ecommerce.inventory.syncWarehouses")}
+                            {syncing
+                              ? t("common.loading")
+                              : t("ecommerce.inventory.syncWarehouses")}
                           </TkButton>
                           <TkButton
                             variant="secondary"

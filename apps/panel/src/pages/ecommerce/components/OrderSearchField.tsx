@@ -16,7 +16,14 @@ type Props = {
  * Order-number search of a list page. It searches on Enter only, so typing never fires a query
  * per keystroke, and a pasted column keeps one order number per line.
  */
-export function OrderSearchField({ label, placeholder, error, draft, onDraftChange, onSearch }: Props) {
+export function OrderSearchField({
+  label,
+  placeholder,
+  error,
+  draft,
+  onDraftChange,
+  onSearch,
+}: Props) {
   return (
     <TkField
       width="lg"
@@ -35,7 +42,9 @@ export function OrderSearchField({ label, placeholder, error, draft, onDraftChan
         const input = event.currentTarget;
         const start = input.selectionStart ?? input.value.length;
         const end = input.selectionEnd ?? start;
-        onDraftChange(input.value.slice(0, start) + pastedOrderSearch(pasted) + input.value.slice(end));
+        onDraftChange(
+          input.value.slice(0, start) + pastedOrderSearch(pasted) + input.value.slice(end),
+        );
       }}
       onKeyDown={(event) => {
         if (event.key === "Enter") onSearch();

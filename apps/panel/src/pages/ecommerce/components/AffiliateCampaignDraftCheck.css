@@ -2,13 +2,20 @@
 
 .affiliate-campaign-draft-check {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 5fr);
   gap: var(--tk-v1-space-6);
   align-items: start;
 }
 
+/* The quota card and the limit lines sit side by side, so the band stays one short strip. */
+.affiliate-campaign-draft-check-quota {
+  grid-template-columns: minmax(280px, 3fr) minmax(0, 2fr);
+  align-items: start;
+}
+
 @media (max-width: 900px) {
-  .affiliate-campaign-draft-check {
+  .affiliate-campaign-draft-check,
+  .affiliate-campaign-draft-check-quota {
     grid-template-columns: minmax(0, 1fr);
   }
 }

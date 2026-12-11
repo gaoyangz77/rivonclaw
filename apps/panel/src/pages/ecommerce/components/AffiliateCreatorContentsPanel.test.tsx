@@ -43,7 +43,10 @@ const product = {
   },
 };
 
-function mock(items: unknown[], opts: { cursor?: string; hasMore?: boolean; nextCursor?: string; shopId?: string | null } = {}) {
+function mock(
+  items: unknown[],
+  opts: { cursor?: string; hasMore?: boolean; nextCursor?: string; shopId?: string | null } = {},
+) {
   const input: Record<string, unknown> = {
     creatorRelationshipId: "creator-1",
     shopId: opts.shopId ?? null,
@@ -88,7 +91,9 @@ afterEach(cleanup);
 
 describe("AffiliateCreatorContentsPanel", () => {
   it("lists posts with date, shop, product and numbers under each tile, plus the data time", async () => {
-    view([mock([post(1), post(2, { contentFormat: "LIVE", tiktokUrl: null, coverImageUrl: null })])]);
+    view([
+      mock([post(1), post(2, { contentFormat: "LIVE", tiktokUrl: null, coverImageUrl: null })]),
+    ]);
     await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(2));
     expect(screen.getByText("这位达人为你的店铺发布的视频和直播，最新的在前。")).toBeTruthy();
     expect(screen.getByText(/^数据截至 /)).toBeTruthy();
@@ -102,10 +107,7 @@ describe("AffiliateCreatorContentsPanel", () => {
   });
 
   it("pages with a load-more button", async () => {
-    view([
-      mock([post(1)], { hasMore: true, nextCursor: "c2" }),
-      mock([post(2)], { cursor: "c2" }),
-    ]);
+    view([mock([post(1)], { hasMore: true, nextCursor: "c2" }), mock([post(2)], { cursor: "c2" })]);
     await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(1));
     fireEvent.click(screen.getByRole("button", { name: "加载更多" }));
     await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(2));

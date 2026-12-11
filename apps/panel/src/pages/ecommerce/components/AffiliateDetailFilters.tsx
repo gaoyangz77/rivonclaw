@@ -1,5 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { affiliateSampleSourceHelp, affiliateSampleSourceSelectOptions } from "../../../lib/affiliate-sample-source.js";
+import {
+  affiliateSampleSourceHelp,
+  affiliateSampleSourceSelectOptions,
+} from "../../../lib/affiliate-sample-source.js";
 import { TkChoiceSelect, TkField } from "../../../components/design-system/index.js";
 import type { GQL } from "@rivonclaw/core";
 import {
@@ -76,10 +79,12 @@ export function AffiliateReviewFilters(props: Props) {
         onChange={(next) => onChange({ ...value, decision: next })}
         options={[
           { value: "", label: t("ecommerce.affiliateAnalytics.details.all") },
-          ...["APPROVED", "MERCHANT_REJECTED", "OVERDUE_BY_US", "IGNORED", "IN_FLIGHT"].map((id) => ({
-            value: id,
-            label: t(`ecommerce.affiliateAnalytics.details.decisions.${id}`),
-          })),
+          ...["APPROVED", "MERCHANT_REJECTED", "OVERDUE_BY_US", "IGNORED", "IN_FLIGHT"].map(
+            (id) => ({
+              value: id,
+              label: t(`ecommerce.affiliateAnalytics.details.decisions.${id}`),
+            }),
+          ),
         ]}
       />
     </>

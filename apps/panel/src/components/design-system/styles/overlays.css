@@ -415,14 +415,25 @@
   padding: var(--tk-v1-modal-body-block) var(--tk-v1-modal-body-inline);
 }
 
-.tk-v1-modal.modal-content:has(> :is(.tk-v1-modal-body-scroll, .tk-v1-modal-panes)) {
+/* A dialog whose body scrolls is a flex column that keeps the title bar and the footer in view.
+   A `<form class="tk-v1-modal-form-shell">` (display: contents) around the body and footer is
+   transparent to the layout, so the body one level down counts the same as a direct child. */
+.tk-v1-modal.modal-content:has(
+    > :is(.tk-v1-modal-body-scroll, .tk-v1-modal-panes),
+    > .tk-v1-modal-form-shell > .tk-v1-modal-body-scroll
+  ) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
 .tk-v1-modal.modal-content:has(> :is(.tk-v1-modal-body-scroll, .tk-v1-modal-panes))
-  > :not(:is(.tk-v1-modal-body-scroll, .tk-v1-modal-panes)) {
+  > :not(:is(.tk-v1-modal-body-scroll, .tk-v1-modal-panes)),
+.tk-v1-modal.modal-content:has(> .tk-v1-modal-form-shell > .tk-v1-modal-body-scroll)
+  > .tk-v1-modal-form-shell
+  > :not(.tk-v1-modal-body-scroll),
+.tk-v1-modal.modal-content:has(> .tk-v1-modal-form-shell > .tk-v1-modal-body-scroll)
+  > :not(.tk-v1-modal-form-shell) {
   flex-shrink: 0;
 }
 

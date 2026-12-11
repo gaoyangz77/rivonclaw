@@ -12,8 +12,12 @@ const mocks = vi.hoisted(() => ({
   team: null as unknown,
   showToast: vi.fn(),
 }));
-vi.mock("../hooks/useAffiliateTeamStructure.js", () => ({ useAffiliateTeamStructure: () => mocks.team }));
-vi.mock("../../../components/Toast.js", () => ({ useToast: () => ({ showToast: mocks.showToast }) }));
+vi.mock("../hooks/useAffiliateTeamStructure.js", () => ({
+  useAffiliateTeamStructure: () => mocks.team,
+}));
+vi.mock("../../../components/Toast.js", () => ({
+  useToast: () => ({ showToast: mocks.showToast }),
+}));
 
 const structure: TeamStructure = {
   teamLeads: [
@@ -38,7 +42,9 @@ const structure: TeamStructure = {
     },
   ],
   businessDevelopers: [{ id: "bd1", displayName: "Ann BD", parentLeadId: "head" }],
-  eligibleTeamLeadMembers: [{ userId: "u-head", email: "head@x.com", name: null, profileId: "head" }],
+  eligibleTeamLeadMembers: [
+    { userId: "u-head", email: "head@x.com", name: null, profileId: "head" },
+  ],
   eligibleRegionAdminMembers: [{ userId: "u-ra", email: "ra@x.com", name: null, profileId: "ra1" }],
 };
 
@@ -77,7 +83,11 @@ describe("AffiliateTeamStructurePanel plan notices (ADR-136)", () => {
   it("tells a plan without team permissions and disables every structure change", () => {
     seedPlan(entityStore, { enabled: true, group: "STARTER", catalog: true });
     render(<AffiliateTeamStructurePanel />);
-    expect(screen.getByText("Starter doesn't include this feature. Upgrade to Professional or higher to unlock it.")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Starter doesn't include this feature. Upgrade to Professional or higher to unlock it.",
+      ),
+    ).toBeTruthy();
     expect(screen.getByRole("button", { name: "View plans" })).toBeTruthy();
     for (const name of ["Add team lead", "Add region admin", "Edit", "Archive"]) {
       for (const control of buttons(name)) expect(control.disabled, name).toBe(true);
@@ -96,14 +106,20 @@ describe("AffiliateTeamStructurePanel plan notices (ADR-136)", () => {
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Archive" }));
     await waitFor(() =>
-      expect(screen.getByText("Starter doesn't include this feature. Upgrade to Professional or higher to unlock it.")).toBeTruthy(),
+      expect(
+        screen.getByText(
+          "Starter doesn't include this feature. Upgrade to Professional or higher to unlock it.",
+        ),
+      ).toBeTruthy(),
     );
     expect(mocks.showToast).not.toHaveBeenCalled();
   });
 
   it("still toasts a failure that is not the plan's", async () => {
     seedPlan(entityStore, { enabled: true, group: "PROFESSIONAL", catalog: true });
-    (mocks.team as { archiveTeamLead: unknown }).archiveTeamLead = vi.fn().mockRejectedValue(new Error("boom"));
+    (mocks.team as { archiveTeamLead: unknown }).archiveTeamLead = vi
+      .fn()
+      .mockRejectedValue(new Error("boom"));
     render(<AffiliateTeamStructurePanel />);
     fireEvent.click(buttons("Archive")[0]!);
     const dialog = await screen.findByRole("dialog");

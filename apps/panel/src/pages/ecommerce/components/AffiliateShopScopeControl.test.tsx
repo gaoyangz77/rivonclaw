@@ -29,7 +29,9 @@ afterEach(() => {
 describe("AffiliateShopScopeControl privacy masking", () => {
   it("finds an alias by the platform shop name", () => {
     render(<AffiliateShopScopeControl shops={shops} selected={[]} onChange={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.selectedShops" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.selectedShops" }),
+    );
 
     fireEvent.change(screen.getByRole("searchbox", { name: "common.searchShops" }), {
       target: { value: "Official Store" },
@@ -42,7 +44,9 @@ describe("AffiliateShopScopeControl privacy masking", () => {
   it("masks a platform shop name but never the operator's own alias", () => {
     setPrivacyMode(true);
     render(<AffiliateShopScopeControl shops={shops} selected={[]} onChange={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.selectedShops" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.selectedShops" }),
+    );
 
     // An alias exists precisely so the shop can be named on a shared screen.
     expect(screen.getByText("US hero shop").hasAttribute("data-tk-private")).toBe(false);
@@ -58,7 +62,9 @@ describe("AffiliateShopScopeControl privacy masking", () => {
     // Masking is CSS-driven off `html[data-privacy]`, so the marks are stable
     // and only the document attribute flips.
     render(<AffiliateShopScopeControl shops={shops} selected={[]} onChange={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.selectedShops" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.selectedShops" }),
+    );
 
     expect(screen.getByText("Windboss Benessere").getAttribute("data-tk-private")).toBe("text");
     expect(screen.getByText("US hero shop").hasAttribute("data-tk-private")).toBe(false);
@@ -87,7 +93,9 @@ describe("AffiliateShopScopeControl bulk selection", () => {
       );
     }
     render(<Harness />);
-    fireEvent.click(screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.selectedShops" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.selectedShops" }),
+    );
     return onChange;
   }
 
@@ -97,9 +105,13 @@ describe("AffiliateShopScopeControl bulk selection", () => {
     fireEvent.click(screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.selectAll" }));
     expect(onChange).toHaveBeenLastCalledWith(["shop-alias", "shop-plain", "shop-bare"]);
 
-    fireEvent.click(screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.deselectAll" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.deselectAll" }),
+    );
     expect(onChange).toHaveBeenLastCalledWith([]);
-    expect(screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.selectAll" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.selectAll" }),
+    ).toBeTruthy();
 
     fireEvent.click(screen.getByRole("checkbox", { name: /Windboss Benessere/ }));
     expect(onChange).toHaveBeenLastCalledWith(["shop-plain"]);
@@ -114,7 +126,9 @@ describe("AffiliateShopScopeControl bulk selection", () => {
     fireEvent.click(screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.selectAll" }));
     expect(onChange).toHaveBeenLastCalledWith(["shop-plain", "shop-bare"]);
 
-    fireEvent.click(screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.deselectAll" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.deselectAll" }),
+    );
     expect(onChange).toHaveBeenLastCalledWith(["shop-bare"]);
   });
 
@@ -124,8 +138,11 @@ describe("AffiliateShopScopeControl bulk selection", () => {
       target: { value: "no such shop" },
     });
     expect(
-      (screen.getByRole("button", { name: "ecommerce.affiliateAnalytics.selectAll" }) as HTMLButtonElement)
-        .disabled,
+      (
+        screen.getByRole("button", {
+          name: "ecommerce.affiliateAnalytics.selectAll",
+        }) as HTMLButtonElement
+      ).disabled,
     ).toBe(true);
   });
 });

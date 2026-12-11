@@ -2,13 +2,18 @@ import { useMemo } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import {
+  TkActionCard,
   TkAlert,
   TkBadge,
   TkButton,
+  TkIconButton,
   TkPanel,
+  TkPanelBody,
+  TkPanelHeader,
   useTkExitPresence,
   type TkBadgeTone,
 } from "../design-system/index.js";
+import { X } from "lucide-react";
 import {
   CHAT_ONBOARDING_REQUIRED_COUNT,
   dismissModuleGuide,
@@ -23,6 +28,72 @@ import "./ModuleNuxBanner.css";
 
 /** A dismissed guide banner fades out over this long before it leaves the layout. */
 const BANNER_EXIT_MS = 120;
+
+interface GuideBannerProps {
+  tone: "info" | "success" | "warning";
+  badge?: { label: string; tone: TkBadgeTone };
+  title: string;
+  description: string;
+  cta?: { label: string; onClick: () => void; loading: boolean; disabled: boolean };
+  dismissLabel: string;
+  onDismiss: () => void;
+  /** The seller dismissed it: the banner fades out before its owner unmounts it. */
+  closing: boolean;
+  className?: string;
+  "data-testid": string;
+}
+
+/**
+ * The dismissible guide banner both `ModuleNuxBanner` (a module page) and `RulesGuideBanner` (a
+ * rules page) render: a `TkAlert` with a badge before the title, an optional call to action and a
+ * dismiss button.
+ */
+function GuideBanner({
+  tone,
+  badge,
+  title,
+  description,
+  cta,
+  dismissLabel,
+  onDismiss,
+  closing,
+  className,
+  "data-testid": testId,
+}: GuideBannerProps) {
+  return (
+    <TkAlert
+      tone={tone}
+      badge={
+        badge ? (
+          <TkBadge tone={badge.tone} dot>
+            {badge.label}
+          </TkBadge>
+        ) : undefined
+      }
+      title={title}
+      className={className ? `tk-v1-reveal ${className}` : "tk-v1-reveal"}
+      data-state={closing ? "closed" : "open"}
+      data-testid={testId}
+      actions={
+        cta ? (
+          <TkButton
+            variant="primary"
+            size="sm"
+            loading={cta.loading}
+            disabled={cta.disabled}
+            onClick={cta.onClick}
+          >
+            {cta.label}
+          </TkButton>
+        ) : undefined
+      }
+      onDismiss={onDismiss}
+      dismissLabel={dismissLabel}
+    >
+      {description}
+    </TkAlert>
+  );
+}
 
 export type ModuleNuxKey = "afterSale" | "badReview" | "ads";
 
@@ -84,58 +155,23 @@ export const ModuleNuxBanner = observer(function ModuleNuxBanner({
     return null;
   }
 
-  const resolvedDismissLabel = dismissLabel ?? t("onboardingModules.dismissGuide");
-
   return (
-    <TkPanel
-      variant="subtle"
-      padding="none"
-      className={
-        className ? `module-nux-banner tk-v1-reveal ${className}` : "module-nux-banner tk-v1-reveal"
+    <GuideBanner
+      tone={tone}
+      badge={badgeLabel ? { label: badgeLabel, tone: badgeTone } : undefined}
+      title={title}
+      description={description}
+      cta={
+        ctaLabel && onCtaClick
+          ? { label: ctaLabel, onClick: onCtaClick, loading: ctaLoading, disabled: ctaDisabled }
+          : undefined
       }
-      data-state={presence.closing ? "closed" : "open"}
+      dismissLabel={dismissLabel ?? t("onboardingModules.dismissGuide")}
+      onDismiss={() => dismissModuleGuide(moduleKey)}
+      closing={presence.closing}
+      className={className}
       data-testid={testId ?? `module-nux-banner-${moduleKey}`}
-    >
-      <TkAlert
-        tone={tone}
-        className="module-nux-banner-alert"
-        actions={
-          <div className="module-nux-banner-actions">
-            {ctaLabel && onCtaClick ? (
-              <TkButton
-                variant="primary"
-                size="sm"
-                loading={ctaLoading}
-                disabled={ctaDisabled}
-                onClick={onCtaClick}
-              >
-                {ctaLabel}
-              </TkButton>
-            ) : null}
-            <TkButton
-              variant="ghost"
-              size="sm"
-              className="module-nux-banner-dismiss"
-              aria-label={resolvedDismissLabel}
-              title={resolvedDismissLabel}
-              onClick={() => dismissModuleGuide(moduleKey)}
-            >
-              ×
-            </TkButton>
-          </div>
-        }
-      >
-        <div className="module-nux-banner-row" title={description}>
-          {badgeLabel ? (
-            <TkBadge tone={badgeTone} dot>
-              {badgeLabel}
-            </TkBadge>
-          ) : null}
-          <strong className="module-nux-banner-title">{title}</strong>
-          <span className="module-nux-banner-desc">{description}</span>
-        </div>
-      </TkAlert>
-    </TkPanel>
+    />
   );
 });
 
@@ -250,68 +286,67 @@ export const StoreDiagnosticPromptStrip = observer(function StoreDiagnosticPromp
     >
       <TkPanel
         variant="subtle"
-        padding="sm"
-        className={className ? `store-diag-panel tk-v1-reveal ${className}` : "store-diag-panel tk-v1-reveal"}
+        padding="none"
+        className={className ? `tk-v1-reveal ${className}` : "tk-v1-reveal"}
         data-testid="store-diagnostic-strip"
       >
-        <div className="store-diag-top">
-          <span className="store-diag-title-group">
-            <span>{t("onboardingModules.chatDiagnosisTitle", { shopName })}</span>
-            {!onboarding.milestones.chatDiagnosisDone ? (
-              <span data-testid="store-diag-progress-badge">
-                <TkBadge
-                  tone={doneCount >= CHAT_ONBOARDING_REQUIRED_COUNT ? "success" : "info"}
-                >
-                  {t("onboardingModules.chatDiagPendingBadge", {
-                    done: doneCount,
-                    total: CHAT_ONBOARDING_REQUIRED_COUNT,
-                  })}
-                </TkBadge>
-              </span>
-            ) : null}
-          </span>
-          <div className="module-nux-banner-actions">
-            <span className="store-diag-subtitle">{subtitle}</span>
-            <TkButton
-              variant="ghost"
-              size="sm"
-              className="module-nux-banner-dismiss"
-              data-testid="store-diagnostic-strip-dismiss"
-              aria-label={dismissLabel}
-              title={dismissLabel}
-              onClick={() => dismissModuleGuide("chatDiagnosis")}
-            >
-              ×
-            </TkButton>
-          </div>
-        </div>
-        <div className="store-diag-grid">
-          {prompts.map((item) => {
-            const tried = triedTopics.includes(item.id);
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className="store-diag-card"
-                data-testid={`store-diag-card-${item.id}`}
-                data-tried={tried ? "true" : "false"}
-                onClick={() => onSelectPrompt(item.prompt, item.id)}
-              >
-                <span className="store-diag-card-head">
-                  <span className="store-diag-card-label">{item.label}</span>
-                  {tried ? (
-                    <span data-testid={`store-diag-tried-${item.id}`}>
-                      <TkBadge tone="success">
-                        {t("onboardingModules.chatDiagCardTriedBadge")}
-                      </TkBadge>
-                    </span>
-                  ) : null}
+        <TkPanelHeader
+          headingLevel={3}
+          title={t("onboardingModules.chatDiagnosisTitle", { shopName })}
+          description={subtitle}
+          actions={
+            <>
+              {!onboarding.milestones.chatDiagnosisDone ? (
+                <span data-testid="store-diag-progress-badge">
+                  <TkBadge
+                    tone={doneCount >= CHAT_ONBOARDING_REQUIRED_COUNT ? "success" : "info"}
+                  >
+                    {t("onboardingModules.chatDiagPendingBadge", {
+                      done: doneCount,
+                      total: CHAT_ONBOARDING_REQUIRED_COUNT,
+                    })}
+                  </TkBadge>
                 </span>
-                <span className="store-diag-card-prompt">{item.prompt}</span>
-              </button>
-            );
-          })}
-        </div>
+              ) : null}
+              <TkIconButton
+                label={dismissLabel}
+                variant="ghost"
+                size="sm"
+                data-testid="store-diagnostic-strip-dismiss"
+                onClick={() => dismissModuleGuide("chatDiagnosis")}
+              >
+                <X size={16} aria-hidden="true" />
+              </TkIconButton>
+            </>
+          }
+        />
+        <TkPanelBody>
+          <div className="store-diag-grid">
+            {prompts.map((item) => {
+              const tried = triedTopics.includes(item.id);
+              return (
+                <TkActionCard
+                  key={item.id}
+                  interactive
+                  title={item.label}
+                  description={item.prompt}
+                  status={
+                    tried ? (
+                      <span data-testid={`store-diag-tried-${item.id}`}>
+                        <TkBadge tone="success">
+                          {t("onboardingModules.chatDiagCardTriedBadge")}
+                        </TkBadge>
+                      </span>
+                    ) : undefined
+                  }
+                  data-testid={`store-diag-card-${item.id}`}
+                  data-tried={tried ? "true" : "false"}
+                  onClick={() => onSelectPrompt(item.prompt, item.id)}
+                />
+              );
+            })}
+          </div>
+        </TkPanelBody>
       </TkPanel>
     </GuidedFocus>
   );
@@ -341,43 +376,16 @@ export const RulesGuideBanner = observer(function RulesGuideBanner({
     return null;
   }
 
-  const dismissLabel = t("onboardingModules.dismissGuide");
-
   return (
-    <TkPanel
-      variant="subtle"
-      padding="none"
-      className="module-nux-banner tk-v1-reveal"
-      data-state={presence.closing ? "closed" : "open"}
+    <GuideBanner
+      tone="info"
+      badge={{ label: badgeLabel, tone: "info" }}
+      title={title}
+      description={description}
+      dismissLabel={t("onboardingModules.dismissGuide")}
+      onDismiss={() => dismissModuleGuide(moduleKey)}
+      closing={presence.closing}
       data-testid={`rules-guide-banner-${moduleKey}`}
-    >
-      <TkAlert
-        tone="info"
-        className="module-nux-banner-alert"
-        actions={
-          <div className="module-nux-banner-actions">
-            <TkButton
-              variant="ghost"
-              size="sm"
-              className="module-nux-banner-dismiss"
-              aria-label={dismissLabel}
-              title={dismissLabel}
-              onClick={() => dismissModuleGuide(moduleKey)}
-              data-testid={`rules-guide-dismiss-${moduleKey}`}
-            >
-              ×
-            </TkButton>
-          </div>
-        }
-      >
-        <div className="module-nux-banner-row" title={description}>
-          <TkBadge tone="info" dot>
-            {badgeLabel}
-          </TkBadge>
-          <strong className="module-nux-banner-title">{title}</strong>
-          <span className="module-nux-banner-desc">{description}</span>
-        </div>
-      </TkAlert>
-    </TkPanel>
+    />
   );
 });

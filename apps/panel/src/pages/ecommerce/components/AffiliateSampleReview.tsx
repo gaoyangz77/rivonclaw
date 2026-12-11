@@ -2,7 +2,12 @@ import { GQL } from "@rivonclaw/core";
 import type { TFunction } from "i18next";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
-import { TkBadge, TkButton, TkPrivate, TkTooltip } from "../../../components/design-system/index.js";
+import {
+  TkBadge,
+  TkButton,
+  TkPrivate,
+  TkTooltip,
+} from "../../../components/design-system/index.js";
 import { formatAffiliateActor } from "../../../lib/affiliate-actor.js";
 import { formatLocalizedDateTime } from "../../../lib/format-datetime.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
@@ -95,9 +100,12 @@ export function affiliateSampleStatusLabel(
   }
   const rejected = sampleRejectedStatusLabel(sampleApplication, t);
   if (rejected) return rejected;
-  return t(`ecommerce.affiliateWorkspace.sampleWorkStatusLabels.${sampleApplication.sampleWorkStatus}`, {
-    defaultValue: humanizeEnum(sampleApplication.sampleWorkStatus),
-  });
+  return t(
+    `ecommerce.affiliateWorkspace.sampleWorkStatusLabels.${sampleApplication.sampleWorkStatus}`,
+    {
+      defaultValue: humanizeEnum(sampleApplication.sampleWorkStatus),
+    },
+  );
 }
 
 function humanizeEnum(value: string): string {

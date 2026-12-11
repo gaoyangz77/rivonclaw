@@ -12,10 +12,16 @@ import { AffiliateWorkbenchEntityTabs } from "./AffiliateWorkbenchEntityTabs.js"
 
 vi.mock("../../../components/ecommerce/ProductFilter.js", () => ({ ProductFilter: () => null }));
 beforeEach(async () => {
-  vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false })));
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn(() => ({ matches: false })),
+  );
   await i18n.changeLanguage("zh");
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 type Actor = { kind: string; displayName: string | null; businessDeveloperId: string | null };
 function sampleRow(
   index: number,
@@ -23,8 +29,12 @@ function sampleRow(
 ) {
   return {
     __typename: "AffiliateWorkbenchSampleRow" as const,
-    creatorGmv: null, creatorPostRate: null, creatorAverageVideoViews: null, creatorUnitsSold: null,
-    creatorPerformanceMarket: null, creatorPerformanceObservedAt: null,
+    creatorGmv: null,
+    creatorPostRate: null,
+    creatorAverageVideoViews: null,
+    creatorUnitsSold: null,
+    creatorPerformanceMarket: null,
+    creatorPerformanceObservedAt: null,
     id: `sample-${index}`,
     hasPendingAgentProposal: false,
     creatorRelationshipId: `rel-${index}`,
@@ -33,7 +43,11 @@ function sampleRow(
     creatorAvatarUrl: null,
     shopName: "Shop",
     productTitle: "Product",
-    businessDeveloperName: null, sourceCampaignId: null, sourceCampaignName: null, sourceBusinessDeveloperId: null, sourceBusinessDeveloperName: null,
+    businessDeveloperName: null,
+    sourceCampaignId: null,
+    sourceCampaignName: null,
+    sourceBusinessDeveloperId: null,
+    sourceBusinessDeveloperName: null,
     protected: false,
     humanOnly: false,
     sampleTier: null,
@@ -72,7 +86,9 @@ function sampleRow(
       appliedAtBasis: "EXACT_SUBMISSION_EVENT",
       lastObservedAt: "2026-09-01T00:00:00.000Z",
       projectionRevision: 1,
-      order: null, shippedAt: null, deliveredAt: null,
+      order: null,
+      shippedAt: null,
+      deliveredAt: null,
     },
     proposal: null,
   };
@@ -120,7 +136,9 @@ it.each(["SAMPLES", "MESSAGES"] as const)(
       protected: null,
       sortOrder: "ASC",
       limit: 25,
-      ...(samples ? { statusFilter: "PENDING_REVIEW", sortBy: "REVIEW_DEADLINE" } : { channel: null }),
+      ...(samples
+        ? { statusFilter: "PENDING_REVIEW", sortBy: "REVIEW_DEADLINE" }
+        : { channel: null }),
     };
     const mock = (cursor: string | null, ids: number[], nextCursor: string | null, delay = 0) => ({
       request: { query, variables: { input: { ...input, cursor } } },

@@ -83,9 +83,9 @@ export function AffiliateDetailExportAlert({ error }: { error: unknown }) {
           ? t("ecommerce.affiliateAnalytics.details.exportTooLarge", {
               max: new Intl.NumberFormat(i18n.language).format(AFFILIATE_DETAIL_EXPORT_MAX_ROWS),
             })
-        : error instanceof Error
-          ? error.message
-          : String(error)}
+          : error instanceof Error
+            ? error.message
+            : String(error)}
     </TkAlert>
   );
 }

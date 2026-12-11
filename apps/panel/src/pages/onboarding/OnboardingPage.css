@@ -1,124 +1,10 @@
-/* CSS ownership: OnboardingPage. */
-
-.onboarding-page {
-  gap: var(--tk-v1-space-4);
-}
+/* CSS ownership: OnboardingPage (layout only). */
 
 .onboarding-hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: var(--tk-v1-space-4);
   align-items: stretch;
-}
-
-.onboarding-hero-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--tk-v1-space-3);
-}
-
-.onboarding-hero-card-primary {
-  border-color: color-mix(in srgb, var(--tk-v1-accent) 26%, var(--tk-v1-border-default));
-}
-
-.onboarding-hero-card-top {
-  display: grid;
-  gap: var(--tk-v1-space-2);
-  justify-items: start;
-}
-
-.onboarding-hero-card-top h2 {
-  margin: 0;
-  color: var(--tk-v1-fg-default);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.onboarding-hero-desc {
-  margin: 0;
-  color: var(--tk-v1-fg-secondary);
-  font-size: var(--tk-v1-type-body);
-  line-height: var(--tk-v1-line-body);
-}
-
-.onboarding-reassurance-list {
-  margin: 0;
-  padding-left: var(--tk-v1-space-5);
-  display: grid;
-  gap: var(--tk-v1-space-1);
-  color: var(--tk-v1-fg-default);
-  font-size: var(--tk-v1-type-body);
-  line-height: var(--tk-v1-line-body);
-}
-
-.onboarding-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--tk-v1-space-2);
-}
-
-.onboarding-activated-stack {
-  display: grid;
-  gap: var(--tk-v1-space-4);
-}
-
-.onboarding-banner-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--tk-v1-space-2);
-}
-
-.onboarding-snapshot-content {
-  display: grid;
-  gap: var(--tk-v1-space-3);
-}
-
-.onboarding-snapshot-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--tk-v1-space-2);
-}
-
-.onboarding-snapshot-stat {
-  display: grid;
-  gap: 2px;
-  padding: var(--tk-v1-space-3);
-  border-radius: var(--tk-v1-radius-3);
-  border: 1px solid var(--tk-v1-border-subtle);
-  background: var(--tk-v1-bg-subtle);
-}
-
-.onboarding-snapshot-stat-label {
-  color: var(--tk-v1-fg-secondary);
-  font-size: var(--tk-v1-type-supporting);
-}
-
-.onboarding-snapshot-stat-value {
-  color: var(--tk-v1-fg-default);
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 28px;
-  font-variant-numeric: tabular-nums;
-}
-
-.onboarding-snapshot-stat-detail {
-  color: var(--tk-v1-fg-muted);
-  font-size: var(--tk-v1-type-micro);
-  line-height: var(--tk-v1-line-micro);
-}
-
-.onboarding-actions-section {
-  display: grid;
-  gap: var(--tk-v1-space-3);
-}
-
-.onboarding-actions-heading {
-  margin: 0;
-  color: var(--tk-v1-fg-default);
-  font-size: var(--tk-v1-type-section-title);
-  font-weight: 600;
 }
 
 .onboarding-actions-grid {
@@ -131,46 +17,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.onboarding-action-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--tk-v1-space-3);
-}
-
-.onboarding-action-card-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--tk-v1-space-2);
-}
-
-.onboarding-action-card-header h3 {
-  margin: 0;
-  color: var(--tk-v1-fg-default);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.onboarding-action-card-desc {
-  margin: 0;
-  flex: 1;
-  color: var(--tk-v1-fg-secondary);
-  font-size: var(--tk-v1-type-body);
-  line-height: var(--tk-v1-line-body);
-}
-
-.onboarding-action-card-footer {
-  display: flex;
-  flex-wrap: wrap;
-}
-
 @media (max-width: 1100px) {
-  .onboarding-snapshot-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .onboarding-actions-grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -181,9 +28,5 @@
   .onboarding-actions-grid,
   .onboarding-actions-grid-3 {
     grid-template-columns: 1fr;
-  }
-
-  .onboarding-snapshot-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

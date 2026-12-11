@@ -176,20 +176,20 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
               </TkAlert>
             ) : (
               <TkChoiceSelect
-                  label={t("ecommerce.affiliateTeam.teamStructureMember")}
-                  hint={t("ecommerce.affiliateTeam.regionAdminMemberHint")}
-                  width="lg"
-                  value={memberUserId}
-                  onChange={pickMember}
-                  searchable
-                  searchPlaceholder={t("ecommerce.affiliateTeam.teamStructureMemberSearch")}
-                  placeholder={t("ecommerce.affiliateTeam.teamStructureMemberPlaceholder")}
-                  options={members.map((member) => ({
-                    value: member.userId,
-                    label: memberLabel(member),
-                    sensitive: true,
-                    searchTerms: [member.email, member.name ?? ""],
-                  }))}
+                label={t("ecommerce.affiliateTeam.teamStructureMember")}
+                hint={t("ecommerce.affiliateTeam.regionAdminMemberHint")}
+                width="lg"
+                value={memberUserId}
+                onChange={pickMember}
+                searchable
+                searchPlaceholder={t("ecommerce.affiliateTeam.teamStructureMemberSearch")}
+                placeholder={t("ecommerce.affiliateTeam.teamStructureMemberPlaceholder")}
+                options={members.map((member) => ({
+                  value: member.userId,
+                  label: memberLabel(member),
+                  sensitive: true,
+                  searchTerms: [member.email, member.name ?? ""],
+                }))}
               />
             )}
             <TkField
@@ -206,7 +206,11 @@ export const AffiliateRegionAdminEditor = observer(function AffiliateRegionAdmin
               allHint={t("ecommerce.affiliateTeam.regionAdminScopeAllHint")}
               specificHint={t("ecommerce.affiliateTeam.regionAdminScopeSpecificHint")}
             />
-            <AffiliateStaffPermissionsField role="REGION_ADMIN" value={permissions} onChange={setPermissions} />
+            <AffiliateStaffPermissionsField
+              role="REGION_ADMIN"
+              value={permissions}
+              onChange={setPermissions}
+            />
           </TkFormStack>
         </TkModalBody>
         <TkModalFooter

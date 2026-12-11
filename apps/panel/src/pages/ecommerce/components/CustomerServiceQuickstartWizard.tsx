@@ -1,8 +1,8 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { Inbox, MessageCircle, Store } from "lucide-react";
 import { hostSupports } from "../../../host/index.js";
 import {
   completeOnboardingMilestone,
@@ -13,11 +13,7 @@ import {
   setPendingReturnWizard,
 } from "../../../lib/onboarding-state.js";
 import { openPanelRoute } from "../../../lib/open-route.js";
-import {
-  GuidedBackButton,
-  GuidedFocus,
-  type GuidedCoachCardProps,
-} from "../../../components/onboarding/GuidedCoach.js";
+import { GuidedBackButton } from "../../../components/onboarding/GuidedCoach.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { useDeviceBinding } from "../hooks/useDeviceBinding.js";
 import { useEscalation } from "../hooks/useEscalation.js";
@@ -35,23 +31,37 @@ import {
   type RefundCapKey,
 } from "../../../components/ecommerce/CsRuleTemplateBuilder.js";
 import {
+  TkActionCard,
   TkAlert,
   TkBadge,
   TkButton,
   TkCheckbox,
   TkChoiceSelect,
-  TkCollapsible,
+  TkCluster,
+  TkDisclosure,
+  TkEmptyState,
+  TkFormGroup,
+  TkFormRow,
+  TkFormStack,
+  TkGuidedFocus,
+  TkItemList,
+  TkItemListRow,
+  TkList,
   TkLoadingState,
   TkModal,
   TkModalBody,
   TkModalFooter,
   TkModalHeader,
-  TkModalSteps,
-  TkPanel,
-  TkSegmented,
+  TkModalPanes,
+  TkRecipientPreview,
+  TkSegmentedField,
+  TkStepIntro,
+  TkStepRail,
   TkSwitch,
   TkText,
   TkTextArea,
+  type TkGuidedCoachProps,
+  type TkStepRailItem,
 } from "../../../components/design-system/index.js";
 import "./CustomerServiceQuickstartWizard.css";
 
@@ -119,7 +129,10 @@ export interface QuickstartShopHandle {
   handlesCustomerServiceOnDevice?: (deviceId: string | null | undefined) => boolean;
   bindCustomerServiceToDevice?: (deviceId: string) => Promise<unknown>;
   unbindCustomerServiceFromDevice?: () => Promise<unknown>;
-  setCustomerServiceEnabled: (enabled: boolean, currentDeviceId?: string | null) => Promise<unknown>;
+  setCustomerServiceEnabled: (
+    enabled: boolean,
+    currentDeviceId?: string | null,
+  ) => Promise<unknown>;
   enableCustomerServiceOnBackend?: () => Promise<unknown>;
   update: (input: {
     services?: {
@@ -206,7 +219,7 @@ function isShopBoundToDevice(
   }
   return Boolean(
     shop.services?.customerService?.csDeviceId &&
-      shop.services.customerService.csDeviceId === deviceId,
+    shop.services.customerService.csDeviceId === deviceId,
   );
 }
 
@@ -229,8 +242,8 @@ interface WizardEscalationStepProps {
   canOpenChannels: boolean;
   triggers: CsEscalationTriggers;
   activeFocusIndex: number;
-  triggersCoach: GuidedCoachCardProps;
-  channelCoach: GuidedCoachCardProps;
+  triggersCoach: TkGuidedCoachProps;
+  channelCoach: TkGuidedCoachProps;
   onToggleTrigger: (key: keyof CsEscalationTriggers, checked: boolean) => void;
   onOpenChannels?: () => void;
   onUpgradePromptChange: (value: boolean) => void;
@@ -290,165 +303,164 @@ const WizardEscalationStep = observer(function WizardEscalationStep({
   const triggersFocused = activeFocusIndex === 0;
   const channelFocused = activeFocusIndex === 1;
 
+  const externalStatus = escalation.savingEscalation ? (
+    <TkBadge tone="info" dot>
+      {t("onboardingCs.escalationSavingBadge")}
+    </TkBadge>
+  ) : isConfigured ? (
+    <TkBadge tone="success" dot>
+      {t("onboardingCs.escalationSavedBadge")}
+    </TkBadge>
+  ) : undefined;
+
+  const channelPicker = hasAvailableChannels ? (
+    <>
+      <TkFormRow>
+        <TkChoiceSelect
+          label={t("onboardingCs.escalationChannelLabel")}
+          value={escalation.draftEscalationChannel}
+          onChange={(value) => void escalation.handleDraftEscalationChannelChange(value)}
+          options={escalation.escalationChannelSelectOptions}
+          disabled={escalation.savingEscalation}
+          width="md"
+        />
+        <TkChoiceSelect
+          label={t("onboardingCs.escalationRecipientLabel")}
+          value={escalation.draftEscalationRecipient}
+          onChange={(value) => void escalation.handleEscalationRecipientChange(value)}
+          options={escalation.escalationRecipientOptions}
+          hint={escalation.noRecipients ? t("backendChannels.picker.noRecipients") : undefined}
+          disabled={escalation.savingEscalation || !escalation.draftEscalationChannel}
+          width="md"
+        />
+      </TkFormRow>
+      {escalation.channelsError && (
+        <TkAlert tone="warning" actions={refreshButton}>
+          {escalation.channelsError}
+        </TkAlert>
+      )}
+      <TkCluster>
+        {escalation.noRecipients && refreshButton}
+        <TkText tone="muted" size="supporting">
+          {t("onboardingCs.escalationHint")}
+        </TkText>
+      </TkCluster>
+    </>
+  ) : escalation.loadingChannels ? (
+    <TkLoadingState size="inline" label={t("common.loading")} />
+  ) : escalation.channelsError ? (
+    <TkAlert tone="warning" actions={refreshButton}>
+      {escalation.channelsError}
+    </TkAlert>
+  ) : (
+    <>
+      <TkEmptyState
+        size="compact"
+        headingLevel={4}
+        icon={<MessageCircle size={20} aria-hidden="true" />}
+        title={t("onboardingCs.noConnectedChannels")}
+        description={
+          canOpenChannels && onOpenChannels
+            ? t("onboardingCs.noConnectedChannelsHint")
+            : `${t("onboardingCs.noConnectedChannelsHint")} ${t("onboardingCs.channelsUnavailableHint")}`
+        }
+      />
+      <TkCluster>
+        {canOpenChannels && onOpenChannels ? (
+          <TkButton variant="primary" size="sm" onClick={handleConnectChannelsClick}>
+            {t("onboardingCs.openChannelsBtn")}
+          </TkButton>
+        ) : null}
+        {refreshButton}
+      </TkCluster>
+    </>
+  );
+
   return (
-    <div className="cs-nux-section" data-testid="cs-wizard-step-2">
-      <GuidedFocus
+    <TkFormStack data-testid="cs-wizard-step-2">
+      <TkStepIntro title={t("onboardingCs.stepTab2")}>{t("onboardingCs.stepIntro2")}</TkStepIntro>
+
+      <TkGuidedFocus
         active={triggersFocused}
         label={t("onboardingCs.focusEscalationTriggers")}
         placement="top"
         autoScroll
         coach={triggersFocused ? triggersCoach : undefined}
-        className={triggersFocused ? "cs-nux-focus-slot" : undefined}
+        className={triggersFocused ? "cs-nux-focus-group" : undefined}
       >
-        <TkPanel variant="subtle" padding="md">
-          <div className="cs-nux-section">
-            <div className="cs-nux-panel-head">
-              <h3 className="cs-nux-panel-title">{t("onboardingCs.escalationTriggersTitle")}</h3>
-            </div>
-            <p className="cs-nux-hint">{t("onboardingCs.escalationTriggersHint")}</p>
-            <div className="cs-nux-switches-stack">
-              <TkCheckbox
-                label={t("onboardingCs.triggerOverCapLabel")}
-                checked={triggers.overCapOrAfterSale}
-                onChange={(checked) => onToggleTrigger("overCapOrAfterSale", checked)}
-              />
-              <TkCheckbox
-                label={t("onboardingCs.triggerDamagedLabel")}
-                checked={triggers.damagedNeedsPhoto}
-                onChange={(checked) => onToggleTrigger("damagedNeedsPhoto", checked)}
-              />
-              <TkCheckbox
-                label={t("onboardingCs.triggerAngryLabel")}
-                checked={triggers.angryOrThreat}
-                onChange={(checked) => onToggleTrigger("angryOrThreat", checked)}
-              />
-              <TkCheckbox
-                label={t("onboardingCs.triggerMissingInfoLabel")}
-                checked={triggers.missingProductOrLogistics}
-                onChange={(checked) => onToggleTrigger("missingProductOrLogistics", checked)}
-              />
-            </div>
-          </div>
-        </TkPanel>
-      </GuidedFocus>
+        <TkFormGroup
+          title={t("onboardingCs.escalationTriggersTitle")}
+          description={t("onboardingCs.escalationTriggersHint")}
+          divider={false}
+        >
+          <TkFormStack gap="sm">
+            <TkCheckbox
+              label={t("onboardingCs.triggerOverCapLabel")}
+              checked={triggers.overCapOrAfterSale}
+              onChange={(checked) => onToggleTrigger("overCapOrAfterSale", checked)}
+            />
+            <TkCheckbox
+              label={t("onboardingCs.triggerDamagedLabel")}
+              checked={triggers.damagedNeedsPhoto}
+              onChange={(checked) => onToggleTrigger("damagedNeedsPhoto", checked)}
+            />
+            <TkCheckbox
+              label={t("onboardingCs.triggerAngryLabel")}
+              checked={triggers.angryOrThreat}
+              onChange={(checked) => onToggleTrigger("angryOrThreat", checked)}
+            />
+            <TkCheckbox
+              label={t("onboardingCs.triggerMissingInfoLabel")}
+              checked={triggers.missingProductOrLogistics}
+              onChange={(checked) => onToggleTrigger("missingProductOrLogistics", checked)}
+            />
+          </TkFormStack>
+        </TkFormGroup>
+      </TkGuidedFocus>
 
-      <GuidedFocus
+      <TkGuidedFocus
         active={channelFocused}
         label={t("onboardingCs.focusEscalationChannel")}
         placement="top"
         autoScroll
         coach={channelFocused ? channelCoach : undefined}
-        className={channelFocused ? "cs-nux-focus-slot" : undefined}
+        className={channelFocused ? "cs-nux-focus-group" : undefined}
       >
-        <TkPanel variant="subtle" padding="md">
-          <div className="cs-nux-section">
-            <div className="cs-nux-panel-head">
-              <h3 className="cs-nux-panel-title">{t("onboardingCs.escalationDestinationTitle")}</h3>
-              {escalation.savingEscalation ? (
-                <TkBadge tone="info" dot>
-                  {t("onboardingCs.escalationSavingBadge")}
-                </TkBadge>
-              ) : isConfigured ? (
-                <TkBadge tone="success" dot>
-                  {t("onboardingCs.escalationSavedBadge")}
-                </TkBadge>
-              ) : null}
-            </div>
-
-            <TkPanel variant="subtle" padding="sm">
-              <div className="cs-nux-section">
-                <div className="cs-nux-panel-head">
-                  <strong>{t("onboardingCs.builtinInboxTitle")}</strong>
-                  <TkBadge tone="success" dot>
-                    {t("onboardingCs.builtinInboxBadge")}
-                  </TkBadge>
-                </div>
-                <p className="cs-nux-hint">{t("onboardingCs.builtinInboxDesc")}</p>
-              </div>
-            </TkPanel>
-
-            {offersChannels && (
-              <>
-                <div className="cs-nux-panel-head">
-                  <strong>{t("onboardingCs.externalPushTitle")}</strong>
-                </div>
-                <p className="cs-nux-hint">{t("onboardingCs.externalPushDesc")}</p>
-
-                <ul className="cs-nux-flow-list">
-                  <li className="cs-nux-flow-item">{t("onboardingCs.escalationFlowStep1")}</li>
-                  <li className="cs-nux-flow-item">{t("onboardingCs.escalationFlowStep2")}</li>
-                  <li className="cs-nux-flow-item">{t("onboardingCs.escalationFlowStep3")}</li>
-                </ul>
-
-                {hasAvailableChannels ? (
-                  <div className="cs-nux-section">
-                    <div className="cs-nux-escalation-grid">
-                      <TkChoiceSelect
-                        label={t("onboardingCs.escalationChannelLabel")}
-                        value={escalation.draftEscalationChannel}
-                        onChange={(value) =>
-                          void escalation.handleDraftEscalationChannelChange(value)
-                        }
-                        options={escalation.escalationChannelSelectOptions}
-                        disabled={escalation.savingEscalation}
-                      />
-                      <TkChoiceSelect
-                        label={t("onboardingCs.escalationRecipientLabel")}
-                        value={escalation.draftEscalationRecipient}
-                        onChange={(value) =>
-                          void escalation.handleEscalationRecipientChange(value)
-                        }
-                        options={escalation.escalationRecipientOptions}
-                        hint={
-                          escalation.noRecipients
-                            ? t("backendChannels.picker.noRecipients")
-                            : undefined
-                        }
-                        disabled={
-                          escalation.savingEscalation || !escalation.draftEscalationChannel
-                        }
-                      />
-                    </div>
-                    {escalation.noRecipients && (
-                      <div className="cs-nux-inline-actions">{refreshButton}</div>
-                    )}
-                    {escalation.channelsError && (
-                      <TkAlert tone="warning" actions={refreshButton}>
-                        {escalation.channelsError}
-                      </TkAlert>
-                    )}
-                    <p className="cs-nux-hint">{t("onboardingCs.escalationHint")}</p>
-                  </div>
-                ) : escalation.loadingChannels ? (
-                  <TkLoadingState size="inline" label={t("common.loading")} />
-                ) : escalation.channelsError ? (
-                  <TkAlert tone="warning" actions={refreshButton}>
-                    {escalation.channelsError}
-                  </TkAlert>
-                ) : (
-                  <div className="cs-nux-empty-channels">
-                    <div className="cs-nux-panel-head">
-                      <strong>{t("onboardingCs.noConnectedChannels")}</strong>
-                      {refreshButton}
-                    </div>
-                    <p className="cs-nux-hint">{t("onboardingCs.noConnectedChannelsHint")}</p>
-                    {canOpenChannels && onOpenChannels ? (
-                      <div className="cs-nux-inline-actions">
-                        <TkButton variant="primary" size="sm" onClick={handleConnectChannelsClick}>
-                          {t("onboardingCs.openChannelsBtn")}
-                        </TkButton>
-                      </div>
-                    ) : (
-                      <p className="cs-nux-hint">{t("onboardingCs.channelsUnavailableHint")}</p>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </TkPanel>
-      </GuidedFocus>
-    </div>
+        <TkFormGroup title={t("onboardingCs.escalationDestinationTitle")}>
+          <TkActionCard
+            headingLevel={4}
+            state="done"
+            icon={<Inbox size={18} aria-hidden="true" />}
+            title={t("onboardingCs.builtinInboxTitle")}
+            description={t("onboardingCs.builtinInboxDesc")}
+            status={
+              <TkBadge tone="success" dot>
+                {t("onboardingCs.builtinInboxBadge")}
+              </TkBadge>
+            }
+          />
+          {offersChannels && (
+            <TkActionCard
+              headingLevel={4}
+              icon={<MessageCircle size={18} aria-hidden="true" />}
+              title={t("onboardingCs.externalPushTitle")}
+              description={t("onboardingCs.externalPushDesc")}
+              status={externalStatus}
+              body={
+                <>
+                  <TkList ordered>
+                    <li>{t("onboardingCs.escalationFlowStep1")}</li>
+                    <li>{t("onboardingCs.escalationFlowStep2")}</li>
+                    <li>{t("onboardingCs.escalationFlowStep3")}</li>
+                  </TkList>
+                  {channelPicker}
+                </>
+              }
+            />
+          )}
+        </TkFormGroup>
+      </TkGuidedFocus>
+    </TkFormStack>
   );
 });
 
@@ -471,10 +483,9 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
 
   const [step, setStep] = useState<WizardStep>(1);
   const [stepFocusIndex, setStepFocusIndex] = useState(0);
-  const wizardSteps = (["1", "2", "3", "4"] as const).map((id) => ({
-    id,
-    label: t(`onboardingCs.stepTab${id}`),
-  }));
+  // Steps saved by "Save & continue" in this session, plus the steps before the one the wizard
+  // opened on (a return from the channels page). Only the step rail's "done" mark reads it.
+  const [savedSteps, setSavedSteps] = useState<readonly number[]>([]);
 
   const [applyScope, setApplyScope] = useState<WizardApplyScope>("account");
   const [selectedShopId, setSelectedShopId] = useState<string | null>(shop?.id ?? null);
@@ -518,8 +529,6 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
   const [activateError, setActivateError] = useState<string | null>(null);
 
   const wasOpenRef = useRef(false);
-  const platformNoteId = useId();
-  const desktopFootnoteId = useId();
 
   const storeShops = entityStore.shops as unknown as QuickstartShopHandle[];
   const availableShops = useMemo<QuickstartShopHandle[]>(() => {
@@ -536,7 +545,10 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
     return shop ?? availableShops[0] ?? null;
   }, [isDemo, selectedShopId, availableShops, shop]);
 
-  function hydrateDraftsFromSource(targetShop: QuickstartShopHandle | null, scope: WizardApplyScope) {
+  function hydrateDraftsFromSource(
+    targetShop: QuickstartShopHandle | null,
+    scope: WizardApplyScope,
+  ) {
     const defaults = scope === "account" ? storeAdapter.shopSettingDefaults : null;
     const cs = targetShop?.services?.customerService;
 
@@ -583,12 +595,14 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
       setBadReviewFollowUpEnabled(
         Boolean(
           defaults.csBadReviewFollowUp.value?.enabled &&
-            defaults.csBadReviewFollowUp.value?.badReviewReachout?.enabled,
+          defaults.csBadReviewFollowUp.value?.badReviewReachout?.enabled,
         ),
       );
     } else {
       setBadReviewFollowUpEnabled(
-        Boolean(cs?.reviewOptimization?.enabled && cs.reviewOptimization.badReviewReachout?.enabled),
+        Boolean(
+          cs?.reviewOptimization?.enabled && cs.reviewOptimization.badReviewReachout?.enabled,
+        ),
       );
     }
 
@@ -616,7 +630,9 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
     if (!openingNow) return;
 
     const consumedStep = initialStep ?? consumeOnboardingWizardStep();
-    setStep(normalizeWizardStep(consumedStep));
+    const openingStep = normalizeWizardStep(consumedStep);
+    setStep(openingStep);
+    setSavedSteps(Array.from({ length: openingStep - 1 }, (_, index) => index + 1));
     setStepFocusIndex(0);
     setApplyScope("account");
     setPlatformNoteOpen(false);
@@ -640,12 +656,18 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
     setStepFocusIndex(0);
   }
 
+  function markStepSaved(savedStep: WizardStep) {
+    setSavedSteps((previous) =>
+      previous.includes(savedStep) ? previous : [...previous, savedStep],
+    );
+  }
+
   function makeCoach(
     total: number,
     index: number,
     titleKey: string,
     descKey: string,
-  ): GuidedCoachCardProps {
+  ): TkGuidedCoachProps {
     const isLast = index >= total - 1;
     return {
       progress: `${index + 1} / ${total}`,
@@ -670,7 +692,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
           : stepFocusIndex === 3
             ? "redlines"
             : null;
-  const activeRuleBuilderCoach: GuidedCoachCardProps | undefined =
+  const activeRuleBuilderCoach: TkGuidedCoachProps | undefined =
     step !== 1
       ? undefined
       : stepFocusIndex === 1
@@ -697,11 +719,9 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
   const isBoundToThisDevice = isShopBoundToDevice(activeShop, effectiveDeviceId);
   const isBoundToOtherDevice = Boolean(csDeviceId && !isBoundToThisDevice);
   const isBindConflictOpen =
-    localBindConflict ||
-    (activeShop != null && deviceBinding.bindConflictShopId === activeShop.id);
+    localBindConflict || (activeShop != null && deviceBinding.bindConflictShopId === activeShop.id);
   const isBindBusy =
-    localBindBusy ||
-    (activeShop != null && deviceBinding.togglingBindShopId === activeShop.id);
+    localBindBusy || (activeShop != null && deviceBinding.togglingBindShopId === activeShop.id);
 
   const shopOptions = useMemo(
     () =>
@@ -912,6 +932,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
         });
       }
       setTriggersDirty(false);
+      markStepSaved(1);
       goToStep(2);
     } catch {
       setSaveError(t("onboardingCs.savePromptError"));
@@ -966,6 +987,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
         }).catch(() => {});
       }
 
+      markStepSaved(2);
       goToStep(3);
     } catch {
       setSaveError(t("onboardingCs.savePromptError"));
@@ -1040,6 +1062,7 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
           },
         });
       }
+      markStepSaved(3);
       goToStep(4);
     } catch (err) {
       if (!hasUpgradeRequired(err)) {
@@ -1134,7 +1157,8 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
   }
 
   const savedBusinessPrompt = businessPrompt.trim() || csConfig?.businessPrompt?.trim() || "";
-  const escalationChannelId = routeSnapshot.channelId || csConfig?.escalationChannelId?.trim() || "";
+  const escalationChannelId =
+    routeSnapshot.channelId || csConfig?.escalationChannelId?.trim() || "";
   const escalationRecipientId =
     routeSnapshot.recipientId || csConfig?.escalationRecipientId?.trim() || "";
   const hasEscalationConfigured = Boolean(escalationChannelId && escalationRecipientId);
@@ -1155,15 +1179,78 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
       ? t("onboardingCs.previewReplyHumanWithPhoto")
       : t("onboardingCs.previewReplyHumanDirect");
 
+  const hasActiveShop = !isDemo && activeShop != null;
+
+  const scopeLabel =
+    applyScope === "account"
+      ? t("onboardingCs.scopeAccountShort")
+      : t("onboardingCs.scopeShopLabel");
+  const onOffLabel = (on: boolean) =>
+    on ? t("onboardingCs.checklistEnabled") : t("onboardingCs.checklistDisabled");
+  const railSteps: TkStepRailItem[] = [
+    {
+      id: "1",
+      title: t("onboardingCs.stepTab1"),
+      summary:
+        step === 4 && !savedBusinessPrompt
+          ? t("onboardingCs.checklistPromptMissing")
+          : t("onboardingCs.railRules", {
+              scope: scopeLabel,
+              afterSale: aiAfterSaleDecisionsEnabled
+                ? t("onboardingCs.checklistAfterSaleSummaryAuto")
+                : t("onboardingCs.checklistAfterSaleSummaryHuman"),
+            }),
+      state:
+        step === 4 && !savedBusinessPrompt ? "attention" : savedSteps.includes(1) ? "done" : "todo",
+    },
+    {
+      id: "2",
+      title: t("onboardingCs.stepTab2"),
+      summary: hasEscalationConfigured
+        ? t("onboardingCs.railEscalationPush", { count: selectedTriggersCount })
+        : t("onboardingCs.railEscalationInbox", { count: selectedTriggersCount }),
+      state: savedSteps.includes(2) ? "done" : "todo",
+    },
+    {
+      id: "3",
+      title: t("onboardingCs.stepTab3"),
+      summary: t("onboardingCs.railBoosters", {
+        logistics: onOffLabel(logisticsOn),
+        badReview: onOffLabel(badReviewFollowUpEnabled),
+        translation: onOffLabel(
+          messageAutoTranslation !== GQL.CustomerServiceMessageAutoTranslation.Off,
+        ),
+      }),
+      state: savedSteps.includes(3) ? "done" : "todo",
+    },
+    {
+      id: "4",
+      title: t("onboardingCs.stepTab4"),
+      summary: t("onboardingCs.railReview"),
+      state: "todo",
+    },
+  ];
+
+  const headerBadge = (
+    <TkBadge tone={hasActiveShop ? "info" : "warning"} dot>
+      {!hasActiveShop
+        ? t("onboardingCs.demoBadge")
+        : applyScope === "account"
+          ? t("onboardingCs.accountScopeBadge", { count: totalShopCount })
+          : t("onboardingCs.realShopBadge", { shopName: shopDisplayName })}
+    </TkBadge>
+  );
+
+  const stepSaveError = saveError ? <TkAlert tone="danger">{saveError}</TkAlert> : null;
+
   return (
     <TkModal
       isOpen={isOpen}
       onClose={onClose}
       title={t("onboardingCs.wizardTitle")}
-      size="xl"
+      size="2xl"
       padding="none"
       hideHeader
-      className="cs-nux-modal"
       closeLabel={t("onboardingCs.closeWizard")}
     >
       <TkModalHeader
@@ -1179,51 +1266,55 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
           />
         }
         title={t("onboardingCs.wizardTitle")}
-        description={t("onboardingCs.wizardSubtitle")}
-        actions={
-          <div className="cs-nux-badges">
-            <TkBadge tone={isDemo || !activeShop ? "warning" : "info"} dot>
-              {isDemo || !activeShop
-                ? t("onboardingCs.demoBadge")
-                : applyScope === "account"
-                  ? t("onboardingCs.accountScopeBadge", { count: totalShopCount })
-                  : t("onboardingCs.realShopBadge", { shopName: shopDisplayName })}
-            </TkBadge>
-            {!isDemo && activeShop && (
-              <TkBadge tone="neutral">
-                {t("onboardingCs.stepBadge", { current: step })}
-              </TkBadge>
-            )}
-          </div>
-        }
+        meta={headerBadge}
       />
 
-      {!isDemo && activeShop && (
-        <TkModalSteps
-          label={t("onboardingCs.wizardTitle")}
-          steps={wizardSteps}
-          current={String(step)}
-          onSelect={(id) => goToStep(Number(id) as WizardStep)}
-        />
-      )}
-
-      <TkModalBody scroll>
-        {isDemo || !activeShop ? (
-          <TkPanel variant="subtle" padding="md">
-            <div className="cs-nux-section" data-testid="cs-wizard-no-shop">
-              <h3 className="cs-nux-panel-title">{t("onboardingCs.noRealShopTitle")}</h3>
-              <p className="cs-nux-hint">{t("onboardingCs.noRealShopDesc")}</p>
-            </div>
-          </TkPanel>
-        ) : (
-          <div className="cs-nux-section">
+      {!hasActiveShop ? (
+        <TkModalBody scroll>
+          <div data-testid="cs-wizard-no-shop">
+            <TkEmptyState
+              icon={<Store size={20} aria-hidden="true" />}
+              title={t("onboardingCs.noRealShopTitle")}
+              description={t("onboardingCs.noRealShopDesc")}
+              headingLevel={3}
+            />
+          </div>
+        </TkModalBody>
+      ) : (
+        <TkModalPanes
+          asideLabel={t("onboardingCs.railLabel")}
+          asideWidth="xs"
+          fillHeight
+          aside={
+            <TkStepRail
+              label={t("onboardingCs.railLabel")}
+              steps={railSteps}
+              current={String(step)}
+              onSelect={(id) => goToStep(Number(id) as WizardStep)}
+              foot={t("onboardingCs.railFoot")}
+            />
+          }
+        >
+          <TkFormStack>
             {upgradePrompt && (
               <TkAlert tone="warning">{t("onboardingCs.upgradeRequiredHint")}</TkAlert>
             )}
 
             {step === 1 && (
-              <div className="cs-nux-section" data-testid="cs-wizard-step-1">
-                <GuidedFocus
+              <TkFormStack data-testid="cs-wizard-step-1">
+                <TkStepIntro title={t("onboardingCs.stepTab1")}>
+                  {t("onboardingCs.stepIntro1")}
+                </TkStepIntro>
+
+                <TkAlert tone="warning" title={t("onboardingCs.reminderTitle")}>
+                  <TkList ordered size="body">
+                    <li>{t("onboardingCs.reminderItem1")}</li>
+                    <li>{t("onboardingCs.reminderItem2")}</li>
+                    <li>{t("onboardingCs.reminderItem3")}</li>
+                  </TkList>
+                </TkAlert>
+
+                <TkGuidedFocus
                   active={stepFocusIndex === 0}
                   label={t("onboardingCs.focusScope")}
                   placement="top"
@@ -1238,92 +1329,60 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                         )
                       : undefined
                   }
-                  className={stepFocusIndex === 0 ? "cs-nux-focus-slot" : undefined}
+                  className={stepFocusIndex === 0 ? "cs-nux-focus-group" : undefined}
                 >
-                  <TkPanel variant="subtle" padding="sm">
-                    <div className="cs-nux-section">
-                      <div className="cs-nux-field">
-                        <label className="cs-nux-field-label">
-                          <strong>{t("onboardingCs.scopeSectionTitle")}</strong>
-                        </label>
-                        <TkSegmented
-                          label={t("onboardingCs.scopeSectionTitle")}
-                          value={applyScope}
-                          onChange={(value) => handleScopeChange(value as WizardApplyScope)}
-                          items={[
-                            { id: "account", label: t("onboardingCs.scopeAccountLabel") },
-                            { id: "shop", label: t("onboardingCs.scopeShopLabel") },
-                          ]}
-                        />
-                        <p className="cs-nux-hint">
-                          {applyScope === "account"
-                            ? totalShopCount <= 1
-                              ? t("onboardingCs.scopeAccountSingleHint")
-                              : t("onboardingCs.scopeAccountMultiHint", { count: totalShopCount })
-                            : t("onboardingCs.scopeShopHint")}
-                        </p>
-                      </div>
+                  <TkFormGroup title={t("onboardingCs.scopeSectionTitle")} divider={false}>
+                    <TkSegmentedField
+                      label={t("onboardingCs.scopeSectionTitle")}
+                      hideLabel
+                      value={applyScope}
+                      onChange={(value) => handleScopeChange(value as WizardApplyScope)}
+                      items={[
+                        { id: "account", label: t("onboardingCs.scopeAccountLabel") },
+                        { id: "shop", label: t("onboardingCs.scopeShopLabel") },
+                      ]}
+                      hint={
+                        applyScope === "account"
+                          ? totalShopCount <= 1
+                            ? t("onboardingCs.scopeAccountSingleHint")
+                            : t("onboardingCs.scopeAccountMultiHint", { count: totalShopCount })
+                          : t("onboardingCs.scopeShopHint")
+                      }
+                    />
+                    {applyScope === "shop" && availableShops.length > 1 && (
+                      <TkChoiceSelect
+                        label={t("onboardingCs.selectShopLabel")}
+                        value={activeShop.id}
+                        onChange={handleShopSelect}
+                        options={shopOptions}
+                        width="md"
+                      />
+                    )}
+                  </TkFormGroup>
+                </TkGuidedFocus>
 
-                      {applyScope === "shop" && availableShops.length > 1 && (
-                        <TkChoiceSelect
-                          label={t("onboardingCs.selectShopLabel")}
-                          value={activeShop.id}
-                          onChange={handleShopSelect}
-                          options={shopOptions}
-                        />
-                      )}
-                    </div>
-                  </TkPanel>
-                </GuidedFocus>
+                <TkFormGroup
+                  title={t("onboardingCs.ruleBuilderTitle")}
+                  description={t("onboardingCs.ruleBuilderSubtitle")}
+                >
+                  <CsRuleTemplateBuilder
+                    defaultCategory={ruleMeta.category}
+                    defaultRefundCap={ruleMeta.refundCap}
+                    defaultAskPhotosFirst={ruleMeta.askPhotosFirst}
+                    defaultFreezeOnThreat={ruleMeta.freezeOnThreat}
+                    applyMode="immediate"
+                    activeGuidedField={activeRuleBuilderField}
+                    guidedCoach={activeRuleBuilderCoach}
+                    onApplyPrompt={(prompt, meta) => {
+                      setRuleMeta(meta);
+                      setBusinessPrompt(
+                        mergeEscalationTriggersIntoPrompt(prompt, escalationTriggers),
+                      );
+                    }}
+                  />
+                </TkFormGroup>
 
-                <TkAlert tone="warning">{t("onboardingCs.officialReplyReminder")}</TkAlert>
-
-                <div>
-                  <TkButton
-                    variant="ghost"
-                    size="sm"
-                    aria-expanded={platformNoteOpen}
-                    aria-controls={platformNoteId}
-                    leadingIcon={
-                      platformNoteOpen ? (
-                        <ChevronDown size={14} aria-hidden="true" />
-                      ) : (
-                        <ChevronRight size={14} aria-hidden="true" />
-                      )
-                    }
-                    onClick={() => setPlatformNoteOpen((prev) => !prev)}
-                  >
-                    {t("onboardingCs.platformNoteTitle")}
-                  </TkButton>
-                  <TkCollapsible id={platformNoteId} open={platformNoteOpen}>
-                    <TkAlert tone="info">
-                      <ul className="cs-nux-note-list">
-                        <li>{t("onboardingCs.platformNoteCovered1")}</li>
-                        <li>{t("onboardingCs.platformNoteCovered2")}</li>
-                        <li>{t("onboardingCs.platformNoteCovered3")}</li>
-                        <li>{t("onboardingCs.platformNoteCovered4")}</li>
-                        <li>{t("onboardingCs.platformNoteCovered5")}</li>
-                        <li>{t("onboardingCs.platformNoteCovered6")}</li>
-                      </ul>
-                    </TkAlert>
-                  </TkCollapsible>
-                </div>
-
-                <CsRuleTemplateBuilder
-                  defaultCategory={ruleMeta.category}
-                  defaultRefundCap={ruleMeta.refundCap}
-                  defaultAskPhotosFirst={ruleMeta.askPhotosFirst}
-                  defaultFreezeOnThreat={ruleMeta.freezeOnThreat}
-                  applyMode="immediate"
-                  activeGuidedField={activeRuleBuilderField}
-                  guidedCoach={activeRuleBuilderCoach}
-                  onApplyPrompt={(prompt, meta) => {
-                    setRuleMeta(meta);
-                    setBusinessPrompt(mergeEscalationTriggersIntoPrompt(prompt, escalationTriggers));
-                  }}
-                />
-
-                <GuidedFocus
+                <TkGuidedFocus
                   active={stepFocusIndex === 4}
                   label={t("onboardingCs.focusBusinessPrompt")}
                   placement="top"
@@ -1338,20 +1397,37 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                         )
                       : undefined
                   }
-                  className={stepFocusIndex === 4 ? "cs-nux-focus-slot" : undefined}
+                  className={stepFocusIndex === 4 ? "cs-nux-focus-group" : undefined}
                 >
-                  <TkTextArea
-                    label={t("onboardingCs.generatedPromptLabel")}
-                    rows={6}
-                    maxLength={BUSINESS_PROMPT_MAX_LENGTH}
-                    showCount
-                    placeholder={t("onboardingCs.promptPlaceholder")}
-                    value={businessPrompt}
-                    onChange={(event) => setBusinessPrompt(event.target.value)}
-                  />
-                </GuidedFocus>
+                  <TkFormGroup title={t("onboardingCs.generatedPromptLabel")}>
+                    <TkDisclosure
+                      label={t("onboardingCs.platformNoteTitle")}
+                      open={platformNoteOpen}
+                      onOpenChange={setPlatformNoteOpen}
+                    >
+                      <TkList>
+                        <li>{t("onboardingCs.platformNoteCovered1")}</li>
+                        <li>{t("onboardingCs.platformNoteCovered2")}</li>
+                        <li>{t("onboardingCs.platformNoteCovered3")}</li>
+                        <li>{t("onboardingCs.platformNoteCovered4")}</li>
+                        <li>{t("onboardingCs.platformNoteCovered5")}</li>
+                        <li>{t("onboardingCs.platformNoteCovered6")}</li>
+                      </TkList>
+                    </TkDisclosure>
+                    <TkTextArea
+                      label={t("onboardingCs.generatedPromptLabel")}
+                      hideLabel
+                      rows={6}
+                      maxLength={BUSINESS_PROMPT_MAX_LENGTH}
+                      showCount
+                      placeholder={t("onboardingCs.promptPlaceholder")}
+                      value={businessPrompt}
+                      onChange={(event) => setBusinessPrompt(event.target.value)}
+                    />
+                  </TkFormGroup>
+                </TkGuidedFocus>
 
-                <GuidedFocus
+                <TkGuidedFocus
                   active={stepFocusIndex === 5}
                   label={t("onboardingCs.focusAfterSale")}
                   placement="top"
@@ -1366,83 +1442,76 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                         )
                       : undefined
                   }
-                  className={stepFocusIndex === 5 ? "cs-nux-focus-slot" : undefined}
+                  className={stepFocusIndex === 5 ? "cs-nux-focus-group" : undefined}
                 >
-                  <TkPanel variant="subtle" padding="md">
-                    <div className="cs-nux-section">
-                      <h3 className="cs-nux-panel-title">
-                        {t("onboardingCs.afterSaleSectionTitle")}
-                      </h3>
-                      <TkSwitch
-                        label={t("onboardingCs.aiAfterSaleSwitchLabel")}
-                        description={
-                          aiAfterSaleDecisionsEnabled
-                            ? t("onboardingCs.aiAfterSaleSwitchOnHint")
-                            : t("onboardingCs.aiAfterSaleSwitchOffHint")
-                        }
-                        checked={aiAfterSaleDecisionsEnabled}
-                        onChange={(checked) => {
-                          setAiAfterSaleDecisionsEnabled(checked);
-                          setSaveError(null);
-                        }}
-                      />
+                  <TkFormGroup title={t("onboardingCs.afterSaleSectionTitle")}>
+                    <TkSwitch
+                      label={t("onboardingCs.aiAfterSaleSwitchLabel")}
+                      description={
+                        aiAfterSaleDecisionsEnabled
+                          ? t("onboardingCs.aiAfterSaleSwitchOnHint")
+                          : t("onboardingCs.aiAfterSaleSwitchOffHint")
+                      }
+                      checked={aiAfterSaleDecisionsEnabled}
+                      onChange={(checked) => {
+                        setAiAfterSaleDecisionsEnabled(checked);
+                        setSaveError(null);
+                      }}
+                    />
+                    <TkFormStack gap="sm">
+                      <TkText strong size="supporting">
+                        {t("onboardingCs.afterSalePresetsLabel")}
+                      </TkText>
+                      <TkCluster>
+                        <TkButton
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => {
+                            setAfterSaleRules(t("onboardingCs.afterSalePresetConservativeText"));
+                            setSaveError(null);
+                          }}
+                        >
+                          {t("onboardingCs.afterSalePresetConservativeLabel")}
+                        </TkButton>
+                        <TkButton
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => {
+                            setAfterSaleRules(t("onboardingCs.afterSalePresetStandard7dText"));
+                            setSaveError(null);
+                          }}
+                        >
+                          {t("onboardingCs.afterSalePresetStandard7dLabel")}
+                        </TkButton>
+                        <TkButton
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => {
+                            setAfterSaleRules(t("onboardingCs.afterSalePresetDamagedText"));
+                            setSaveError(null);
+                          }}
+                        >
+                          {t("onboardingCs.afterSalePresetDamagedLabel")}
+                        </TkButton>
+                      </TkCluster>
+                    </TkFormStack>
+                    <TkTextArea
+                      label={t("onboardingCs.afterSaleRulesLabel")}
+                      rows={4}
+                      maxLength={AFTER_SALE_RULES_MAX_LENGTH}
+                      showCount
+                      placeholder={t("onboardingCs.afterSaleRulesPlaceholder")}
+                      value={afterSaleRules}
+                      onChange={(event) => {
+                        setAfterSaleRules(event.target.value);
+                        setSaveError(null);
+                      }}
+                    />
+                  </TkFormGroup>
+                </TkGuidedFocus>
 
-                      <div className="cs-nux-field">
-                        <span className="cs-nux-field-label">
-                          <strong>{t("onboardingCs.afterSalePresetsLabel")}</strong>
-                        </span>
-                        <div className="cs-nux-preset-row">
-                          <TkButton
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => {
-                              setAfterSaleRules(t("onboardingCs.afterSalePresetConservativeText"));
-                              setSaveError(null);
-                            }}
-                          >
-                            {t("onboardingCs.afterSalePresetConservativeLabel")}
-                          </TkButton>
-                          <TkButton
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => {
-                              setAfterSaleRules(t("onboardingCs.afterSalePresetStandard7dText"));
-                              setSaveError(null);
-                            }}
-                          >
-                            {t("onboardingCs.afterSalePresetStandard7dLabel")}
-                          </TkButton>
-                          <TkButton
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => {
-                              setAfterSaleRules(t("onboardingCs.afterSalePresetDamagedText"));
-                              setSaveError(null);
-                            }}
-                          >
-                            {t("onboardingCs.afterSalePresetDamagedLabel")}
-                          </TkButton>
-                        </div>
-                      </div>
-
-                      <TkTextArea
-                        label={t("onboardingCs.afterSaleRulesLabel")}
-                        rows={4}
-                        maxLength={AFTER_SALE_RULES_MAX_LENGTH}
-                        showCount
-                        placeholder={t("onboardingCs.afterSaleRulesPlaceholder")}
-                        value={afterSaleRules}
-                        onChange={(event) => {
-                          setAfterSaleRules(event.target.value);
-                          setSaveError(null);
-                        }}
-                      />
-                    </div>
-                  </TkPanel>
-                </GuidedFocus>
-
-                {saveError && <TkAlert tone="danger">{saveError}</TkAlert>}
-              </div>
+                {stepSaveError}
+              </TkFormStack>
             )}
 
             {step === 2 && (
@@ -1473,139 +1542,130 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                   onUpgradePromptChange={setUpgradePrompt}
                   onRouteSnapshotChange={setRouteSnapshot}
                 />
-                {saveError && <TkAlert tone="danger">{saveError}</TkAlert>}
+                {stepSaveError}
               </>
             )}
 
             {step === 3 && (
-              <div className="cs-nux-section" data-testid="cs-wizard-step-3">
-                <TkPanel variant="subtle" padding="md">
-                  <div className="cs-nux-section">
-                    <h3 className="cs-nux-panel-title">{t("onboardingCs.boostersSectionTitle")}</h3>
+              <TkFormStack data-testid="cs-wizard-step-3">
+                <TkStepIntro title={t("onboardingCs.stepTab3")}>
+                  {t("onboardingCs.stepIntro3")}
+                </TkStepIntro>
 
-                    <div className="cs-nux-switches-stack">
-                      <GuidedFocus
-                        active={stepFocusIndex === 0}
-                        label={t("onboardingCs.focusLogistics")}
-                        placement="top"
-                        autoScroll
-                        coach={
-                          stepFocusIndex === 0
-                            ? makeCoach(
-                                4,
-                                0,
-                                "onboardingCs.coachLogisticsTitle",
-                                "onboardingCs.coachLogisticsDesc",
-                              )
-                            : undefined
-                        }
-                        className={stepFocusIndex === 0 ? "cs-nux-focus-slot" : undefined}
-                      >
-                        <TkPanel variant="subtle" padding="sm">
-                          <div className="cs-nux-section">
-                            <strong>{t("onboardingCs.logisticsCardTitle")}</strong>
-                            <TkSwitch
-                              label={t("onboardingCs.pickupReminderLabel")}
-                              description={t("onboardingCs.pickupReminderDesc")}
-                              checked={pickupReminderEnabled}
-                              onChange={setPickupReminderEnabled}
-                            />
-                            <TkSwitch
-                              label={t("onboardingCs.deliveryFailureReminderLabel")}
-                              description={t("onboardingCs.deliveryFailureReminderDesc")}
-                              checked={deliveryFailureReminderEnabled}
-                              onChange={setDeliveryFailureReminderEnabled}
-                            />
-                          </div>
-                        </TkPanel>
-                      </GuidedFocus>
+                <TkFormRow>
+                  <TkGuidedFocus
+                    active={stepFocusIndex === 0}
+                    label={t("onboardingCs.focusLogistics")}
+                    placement="top"
+                    autoScroll
+                    coach={
+                      stepFocusIndex === 0
+                        ? makeCoach(
+                            4,
+                            0,
+                            "onboardingCs.coachLogisticsTitle",
+                            "onboardingCs.coachLogisticsDesc",
+                          )
+                        : undefined
+                    }
+                    className={stepFocusIndex === 0 ? "cs-nux-focus-group" : undefined}
+                  >
+                    <TkFormGroup title={t("onboardingCs.logisticsCardTitle")} divider={false}>
+                      <TkFormStack gap="sm">
+                        <TkSwitch
+                          label={t("onboardingCs.pickupReminderLabel")}
+                          description={t("onboardingCs.pickupReminderDesc")}
+                          checked={pickupReminderEnabled}
+                          onChange={setPickupReminderEnabled}
+                        />
+                        <TkSwitch
+                          label={t("onboardingCs.deliveryFailureReminderLabel")}
+                          description={t("onboardingCs.deliveryFailureReminderDesc")}
+                          checked={deliveryFailureReminderEnabled}
+                          onChange={setDeliveryFailureReminderEnabled}
+                        />
+                      </TkFormStack>
+                    </TkFormGroup>
+                  </TkGuidedFocus>
 
-                      <GuidedFocus
-                        active={stepFocusIndex === 1}
-                        label={t("onboardingCs.focusBadReview")}
-                        placement="top"
-                        autoScroll
-                        coach={
-                          stepFocusIndex === 1
-                            ? makeCoach(
-                                4,
-                                1,
-                                "onboardingCs.coachBadReviewTitle",
-                                "onboardingCs.coachBadReviewDesc",
-                              )
-                            : undefined
-                        }
-                        className={stepFocusIndex === 1 ? "cs-nux-focus-slot" : undefined}
-                      >
-                        <TkPanel variant="subtle" padding="sm">
-                          <div className="cs-nux-section">
-                            <strong>{t("onboardingCs.badReviewCardTitle")}</strong>
-                            <TkSwitch
-                              label={t("onboardingCs.badReviewSwitchLabel")}
-                              description={t("onboardingCs.badReviewSwitchDesc")}
-                              checked={badReviewFollowUpEnabled}
-                              onChange={setBadReviewFollowUpEnabled}
-                            />
-                          </div>
-                        </TkPanel>
-                      </GuidedFocus>
+                  <TkGuidedFocus
+                    active={stepFocusIndex === 1}
+                    label={t("onboardingCs.focusBadReview")}
+                    placement="top"
+                    autoScroll
+                    coach={
+                      stepFocusIndex === 1
+                        ? makeCoach(
+                            4,
+                            1,
+                            "onboardingCs.coachBadReviewTitle",
+                            "onboardingCs.coachBadReviewDesc",
+                          )
+                        : undefined
+                    }
+                    className={stepFocusIndex === 1 ? "cs-nux-focus-group" : undefined}
+                  >
+                    <TkFormGroup title={t("onboardingCs.badReviewCardTitle")} divider={false}>
+                      <TkSwitch
+                        label={t("onboardingCs.badReviewSwitchLabel")}
+                        description={t("onboardingCs.badReviewSwitchDesc")}
+                        checked={badReviewFollowUpEnabled}
+                        onChange={setBadReviewFollowUpEnabled}
+                      />
+                    </TkFormGroup>
+                  </TkGuidedFocus>
+                </TkFormRow>
 
-                      <GuidedFocus
-                        active={stepFocusIndex === 2}
-                        label={t("onboardingCs.focusTranslation")}
-                        placement="top"
-                        autoScroll
-                        coach={
-                          stepFocusIndex === 2
-                            ? makeCoach(
-                                4,
-                                2,
-                                "onboardingCs.coachTranslationTitle",
-                                "onboardingCs.coachTranslationDesc",
-                              )
-                            : undefined
-                        }
-                        className={stepFocusIndex === 2 ? "cs-nux-focus-slot" : undefined}
-                      >
-                        <TkPanel variant="subtle" padding="sm">
-                          <div className="cs-nux-section">
-                            <strong>{t("onboardingCs.translationCardTitle")}</strong>
-                            <p className="cs-nux-hint">{t("onboardingCs.translationCardDesc")}</p>
-                            <TkSegmented
-                              label={t("onboardingCs.translationCardTitle")}
-                              value={messageAutoTranslation}
-                              onChange={(value) =>
-                                setMessageAutoTranslation(
-                                  value as GQL.CustomerServiceMessageAutoTranslation,
-                                )
-                              }
-                              items={[
-                                {
-                                  id: GQL.CustomerServiceMessageAutoTranslation.Off,
-                                  label: t("onboardingCs.translationOff"),
-                                },
-                                {
-                                  id: GQL.CustomerServiceMessageAutoTranslation.Escalated,
-                                  label: t("onboardingCs.translationEscalated"),
-                                },
-                                {
-                                  id: GQL.CustomerServiceMessageAutoTranslation.All,
-                                  label: t("onboardingCs.translationAll"),
-                                },
-                              ]}
-                            />
-                          </div>
-                        </TkPanel>
-                      </GuidedFocus>
-                    </div>
+                <TkGuidedFocus
+                  active={stepFocusIndex === 2}
+                  label={t("onboardingCs.focusTranslation")}
+                  placement="top"
+                  autoScroll
+                  coach={
+                    stepFocusIndex === 2
+                      ? makeCoach(
+                          4,
+                          2,
+                          "onboardingCs.coachTranslationTitle",
+                          "onboardingCs.coachTranslationDesc",
+                        )
+                      : undefined
+                  }
+                  className={stepFocusIndex === 2 ? "cs-nux-focus-group" : undefined}
+                >
+                  <TkFormGroup
+                    title={t("onboardingCs.translationCardTitle")}
+                    description={t("onboardingCs.translationCardDesc")}
+                  >
+                    <TkSegmentedField
+                      label={t("onboardingCs.translationCardTitle")}
+                      hideLabel
+                      value={messageAutoTranslation}
+                      onChange={(value) =>
+                        setMessageAutoTranslation(
+                          value as GQL.CustomerServiceMessageAutoTranslation,
+                        )
+                      }
+                      items={[
+                        {
+                          id: GQL.CustomerServiceMessageAutoTranslation.Off,
+                          label: t("onboardingCs.translationOff"),
+                        },
+                        {
+                          id: GQL.CustomerServiceMessageAutoTranslation.Escalated,
+                          label: t("onboardingCs.translationEscalated"),
+                        },
+                        {
+                          id: GQL.CustomerServiceMessageAutoTranslation.All,
+                          label: t("onboardingCs.translationAll"),
+                        },
+                      ]}
+                      hint={t("onboardingCs.unpaidReminderNote")}
+                    />
+                  </TkFormGroup>
+                </TkGuidedFocus>
 
-                    <TkText as="p" tone="muted" size="supporting">
-                      {t("onboardingCs.unpaidReminderNote")}
-                    </TkText>
-                  </div>
-                </TkPanel>
-
-                <GuidedFocus
+                <TkGuidedFocus
                   active={stepFocusIndex === 3}
                   label={t("onboardingCs.focusKnowledge")}
                   placement="top"
@@ -1620,41 +1680,41 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                         )
                       : undefined
                   }
-                  className={stepFocusIndex === 3 ? "cs-nux-focus-slot" : undefined}
+                  className={stepFocusIndex === 3 ? "cs-nux-focus-group" : undefined}
                 >
-                  <TkPanel variant="subtle" padding="md">
-                    <div className="cs-nux-section">
-                      <div className="cs-nux-panel-head">
-                        <h3 className="cs-nux-panel-title">
-                          {t("onboardingCs.knowledgeCardTitle")}
-                        </h3>
-                        <TkButton
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => {
-                            setPendingReturnWizard({
-                              target: "cs",
-                              step: 3,
-                              returnPath: "/commerce/customer-service/conversations",
-                            });
-                            navigateAndClose("/commerce/product-knowledge");
-                          }}
-                        >
-                          {t("onboardingCs.openKnowledgeBtn")}
-                        </TkButton>
-                      </div>
-                      <p className="cs-nux-hint">{t("onboardingCs.knowledgeCardDesc")}</p>
-                    </div>
-                  </TkPanel>
-                </GuidedFocus>
+                  <TkFormGroup
+                    title={t("onboardingCs.knowledgeCardTitle")}
+                    description={t("onboardingCs.knowledgeCardDesc")}
+                    actions={
+                      <TkButton
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                          setPendingReturnWizard({
+                            target: "cs",
+                            step: 3,
+                            returnPath: "/commerce/customer-service/conversations",
+                          });
+                          navigateAndClose("/commerce/product-knowledge");
+                        }}
+                      >
+                        {t("onboardingCs.openKnowledgeBtn")}
+                      </TkButton>
+                    }
+                  />
+                </TkGuidedFocus>
 
-                {saveError && <TkAlert tone="danger">{saveError}</TkAlert>}
-              </div>
+                {stepSaveError}
+              </TkFormStack>
             )}
 
             {step === 4 && (
-              <div className="cs-nux-section" data-testid="cs-wizard-step-4">
-                <GuidedFocus
+              <TkFormStack data-testid="cs-wizard-step-4">
+                <TkStepIntro title={t("onboardingCs.stepTab4")}>
+                  {t("onboardingCs.stepIntro4")}
+                </TkStepIntro>
+
+                <TkGuidedFocus
                   active={stepFocusIndex === 0}
                   label={t("onboardingCs.focusPreview")}
                   placement="top"
@@ -1669,275 +1729,261 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
                         )
                       : undefined
                   }
-                  className={stepFocusIndex === 0 ? "cs-nux-focus-slot" : undefined}
+                  className={stepFocusIndex === 0 ? "cs-nux-focus-group" : undefined}
                 >
-                  <TkPanel variant="subtle" padding="md">
-                    <div className="cs-nux-section">
-                      <h3 className="cs-nux-panel-title">{t("onboardingCs.previewCardTitle")}</h3>
-                      <div className="cs-nux-flow-list">
-                        <div className="cs-nux-flow-item">
-                          <strong>{t("onboardingCs.previewBuyerLabel")}：</strong>
-                          <span>{t("onboardingCs.previewBuyerSample")}</span>
-                        </div>
-                        <div className="cs-nux-flow-item">
-                          <strong>{t("onboardingCs.previewAiLabel")}：</strong>
-                          <span>{previewReplyText}</span>
-                        </div>
-                      </div>
-                      <TkAlert tone="info">{t("onboardingCs.previewReassurance")}</TkAlert>
-                    </div>
-                  </TkPanel>
-                </GuidedFocus>
+                  <TkFormGroup title={t("onboardingCs.previewCardTitle")} divider={false}>
+                    <TkFormRow>
+                      <TkRecipientPreview label={t("onboardingCs.previewBuyerLabel")}>
+                        {t("onboardingCs.previewBuyerSample")}
+                      </TkRecipientPreview>
+                      <TkRecipientPreview label={t("onboardingCs.previewAiLabel")}>
+                        {previewReplyText}
+                      </TkRecipientPreview>
+                    </TkFormRow>
+                  </TkFormGroup>
+                </TkGuidedFocus>
 
-                <TkPanel variant="subtle" padding="md">
-                  <div className="cs-nux-section">
-                    <div className="cs-nux-panel-head">
-                      <h3 className="cs-nux-panel-title">{t("onboardingCs.step4Title")}</h3>
-                      {isCsEnabled && (
-                        <TkBadge tone="success" dot>
-                          {t("onboardingCs.alreadyEnabledBadge")}
-                        </TkBadge>
+                <TkFormGroup
+                  title={t("onboardingCs.checklistTitle")}
+                  description={t("onboardingCs.checklistHint")}
+                >
+                  <TkItemList divided aria-label={t("onboardingCs.checklistTitle")}>
+                    <TkItemListRow
+                      title={t("onboardingCs.checklistScopeLabel")}
+                      badges={
+                        <TkBadge tone="success">{t("onboardingCs.checklistStatusSet")}</TkBadge>
+                      }
+                      description={
+                        applyScope === "account"
+                          ? t("onboardingCs.checklistScopeAccount", { count: totalShopCount })
+                          : t("onboardingCs.checklistScopeShop", { shopName: shopDisplayName })
+                      }
+                    />
+                    <TkItemListRow
+                      title={t("onboardingCs.checklistRunnerLabel")}
+                      badges={<TkBadge tone="info">24/7</TkBadge>}
+                      description={t("onboardingCs.checklistRunnerCloud")}
+                    />
+                    <TkItemListRow
+                      title={t("onboardingCs.checklistPromptLabel")}
+                      badges={
+                        savedBusinessPrompt ? (
+                          <TkBadge tone="success">{t("onboardingCs.checklistStatusSet")}</TkBadge>
+                        ) : (
+                          <TkBadge tone="warning">
+                            {t("onboardingCs.checklistStatusUnsaved")}
+                          </TkBadge>
+                        )
+                      }
+                      description={
+                        savedBusinessPrompt
+                          ? t("onboardingCs.checklistPromptDone", {
+                              count: savedBusinessPrompt.length,
+                              afterSaleMode: aiAfterSaleDecisionsEnabled
+                                ? t("onboardingCs.checklistAfterSaleSummaryAuto")
+                                : t("onboardingCs.checklistAfterSaleSummaryHuman"),
+                            })
+                          : t("onboardingCs.checklistPromptMissing")
+                      }
+                      action={
+                        <TkButton variant="link" size="sm" onClick={() => goToStep(1)}>
+                          {t("onboardingCs.checklistFixBtn")}
+                        </TkButton>
+                      }
+                    />
+                    <TkItemListRow
+                      title={t("onboardingCs.checklistEscalationLabel")}
+                      badges={
+                        <TkBadge tone="success">{t("onboardingCs.checklistStatusSet")}</TkBadge>
+                      }
+                      description={
+                        hasEscalationConfigured
+                          ? t("onboardingCs.checklistEscalationWithChannel", {
+                              count: selectedTriggersCount,
+                              channel: escalationChannelId,
+                              recipient: escalationRecipientId,
+                            })
+                          : t("onboardingCs.checklistEscalationInboxOnly", {
+                              count: selectedTriggersCount,
+                            })
+                      }
+                      action={
+                        <TkButton variant="link" size="sm" onClick={() => goToStep(2)}>
+                          {t("onboardingCs.checklistFixBtn")}
+                        </TkButton>
+                      }
+                    />
+                    <TkItemListRow
+                      title={t("onboardingCs.checklistBoostersLabel")}
+                      badges={
+                        <TkBadge tone="neutral">{t("onboardingCs.checklistStatusSet")}</TkBadge>
+                      }
+                      description={t("onboardingCs.checklistBoostersSummary", {
+                        logistics: logisticsOn
+                          ? t("onboardingCs.checklistEnabled")
+                          : t("onboardingCs.checklistDisabled"),
+                        badReview: badReviewFollowUpEnabled
+                          ? t("onboardingCs.checklistEnabled")
+                          : t("onboardingCs.checklistDisabled"),
+                        translation: translationSummaryLabel,
+                      })}
+                      action={
+                        <TkButton variant="link" size="sm" onClick={() => goToStep(3)}>
+                          {t("onboardingCs.checklistFixBtn")}
+                        </TkButton>
+                      }
+                    />
+                  </TkItemList>
+                </TkFormGroup>
+
+                {supportsDesktopBridge && (
+                  <TkDisclosure
+                    label={t("onboardingCs.desktopDeviceToggle")}
+                    open={desktopFootnoteOpen}
+                    onOpenChange={setDesktopFootnoteOpen}
+                  >
+                    <TkCluster>
+                      <TkBadge
+                        tone={
+                          isBoundToThisDevice
+                            ? "success"
+                            : isBoundToOtherDevice
+                              ? "warning"
+                              : "neutral"
+                        }
+                        dot
+                      >
+                        {isBoundToThisDevice
+                          ? t("onboardingCs.deviceBoundThis")
+                          : isBoundToOtherDevice
+                            ? t("onboardingCs.deviceBoundOther")
+                            : t("onboardingCs.deviceUnbound")}
+                      </TkBadge>
+                      {!effectiveDeviceId ? (
+                        <TkText tone="muted" size="supporting">
+                          {t("onboardingCs.deviceIdLoading")}
+                        </TkText>
+                      ) : isBoundToThisDevice ? (
+                        <TkButton
+                          variant="secondary"
+                          size="sm"
+                          loading={isBindBusy}
+                          onClick={() => void handleUnbindDevice()}
+                        >
+                          {t("onboardingCs.deviceUnbindBtn")}
+                        </TkButton>
+                      ) : (
+                        <TkButton
+                          variant="secondary"
+                          size="sm"
+                          loading={isBindBusy}
+                          onClick={() => void handleBindThisDevice()}
+                        >
+                          {isBoundToOtherDevice
+                            ? t("onboardingCs.deviceSwitchBtn")
+                            : t("onboardingCs.deviceBindBtn")}
+                        </TkButton>
                       )}
-                    </div>
-
-                    <ul className="cs-nux-checklist">
-                      <li className="cs-nux-checklist-item">
-                        <div className="cs-nux-checklist-copy">
-                          <strong>{t("onboardingCs.checklistScopeLabel")}</strong>
-                          <span>
-                            {applyScope === "account"
-                              ? t("onboardingCs.checklistScopeAccount", { count: totalShopCount })
-                              : t("onboardingCs.checklistScopeShop", { shopName: shopDisplayName })}
-                          </span>
-                        </div>
-                        <TkBadge tone="success" dot>
-                          OK
-                        </TkBadge>
-                      </li>
-
-                      <li className="cs-nux-checklist-item">
-                        <div className="cs-nux-checklist-copy">
-                          <strong>{t("onboardingCs.checklistRunnerLabel")}</strong>
-                          <span>{t("onboardingCs.checklistRunnerCloud")}</span>
-                        </div>
-                        <TkBadge tone="info" dot>
-                          24/7
-                        </TkBadge>
-                      </li>
-
-                      <li className="cs-nux-checklist-item">
-                        <div className="cs-nux-checklist-copy">
-                          <strong>{t("onboardingCs.checklistPromptLabel")}</strong>
-                          <span>
-                            {savedBusinessPrompt
-                              ? t("onboardingCs.checklistPromptDone", {
-                                  count: savedBusinessPrompt.length,
-                                  afterSaleMode: aiAfterSaleDecisionsEnabled
-                                    ? t("onboardingCs.checklistAfterSaleSummaryAuto")
-                                    : t("onboardingCs.checklistAfterSaleSummaryHuman"),
-                                })
-                              : t("onboardingCs.checklistPromptMissing")}
-                          </span>
-                        </div>
-                        <div className="cs-nux-checklist-right">
-                          <TkBadge tone={savedBusinessPrompt ? "success" : "warning"} dot>
-                            {savedBusinessPrompt ? "OK" : "!"}
-                          </TkBadge>
-                          <TkButton variant="ghost" size="sm" onClick={() => goToStep(1)}>
-                            {t("onboardingCs.checklistFixBtn")}
-                          </TkButton>
-                        </div>
-                      </li>
-
-                      <li className="cs-nux-checklist-item">
-                        <div className="cs-nux-checklist-copy">
-                          <strong>{t("onboardingCs.checklistEscalationLabel")}</strong>
-                          <span>
-                            {hasEscalationConfigured
-                              ? t("onboardingCs.checklistEscalationWithChannel", {
-                                  count: selectedTriggersCount,
-                                  channel: escalationChannelId,
-                                  recipient: escalationRecipientId,
-                                })
-                              : t("onboardingCs.checklistEscalationInboxOnly", {
-                                  count: selectedTriggersCount,
-                                })}
-                          </span>
-                        </div>
-                        <div className="cs-nux-checklist-right">
-                          <TkBadge tone="success" dot>
-                            OK
-                          </TkBadge>
-                          <TkButton variant="ghost" size="sm" onClick={() => goToStep(2)}>
-                            {t("onboardingCs.checklistFixBtn")}
-                          </TkButton>
-                        </div>
-                      </li>
-
-                      <li className="cs-nux-checklist-item">
-                        <div className="cs-nux-checklist-copy">
-                          <strong>{t("onboardingCs.checklistBoostersLabel")}</strong>
-                          <span>
-                            {t("onboardingCs.checklistBoostersSummary", {
-                              logistics: logisticsOn
-                                ? t("onboardingCs.checklistEnabled")
-                                : t("onboardingCs.checklistDisabled"),
-                              badReview: badReviewFollowUpEnabled
-                                ? t("onboardingCs.checklistEnabled")
-                                : t("onboardingCs.checklistDisabled"),
-                              translation: translationSummaryLabel,
-                            })}
-                          </span>
-                        </div>
-                        <div className="cs-nux-checklist-right">
-                          <TkBadge tone="neutral" dot>
-                            OK
-                          </TkBadge>
-                          <TkButton variant="ghost" size="sm" onClick={() => goToStep(3)}>
-                            {t("onboardingCs.checklistFixBtn")}
-                          </TkButton>
-                        </div>
-                      </li>
-                    </ul>
-
-                    {supportsDesktopBridge && (
-                      <div className="cs-nux-footnote">
-                        <div>
-                          <TkButton
-                            variant="ghost"
-                            size="sm"
-                            aria-expanded={desktopFootnoteOpen}
-                            aria-controls={desktopFootnoteId}
-                            leadingIcon={
-                              desktopFootnoteOpen ? (
-                                <ChevronDown size={14} aria-hidden="true" />
-                              ) : (
-                                <ChevronRight size={14} aria-hidden="true" />
-                              )
-                            }
-                            onClick={() => setDesktopFootnoteOpen((prev) => !prev)}
-                          >
-                            {t("onboardingCs.desktopDeviceToggle")}
-                          </TkButton>
-                        </div>
-                        <TkCollapsible id={desktopFootnoteId} open={desktopFootnoteOpen}>
-                          <TkPanel variant="subtle" padding="sm">
-                            <div className="cs-nux-section">
-                              <div className="cs-nux-panel-head">
-                                <TkBadge
-                                  tone={
-                                    isBoundToThisDevice
-                                      ? "success"
-                                      : isBoundToOtherDevice
-                                        ? "warning"
-                                        : "neutral"
-                                  }
-                                  dot
-                                >
-                                  {isBoundToThisDevice
-                                    ? t("onboardingCs.deviceBoundThis")
-                                    : isBoundToOtherDevice
-                                      ? t("onboardingCs.deviceBoundOther")
-                                      : t("onboardingCs.deviceUnbound")}
-                                </TkBadge>
-                                {!effectiveDeviceId ? (
-                                  <span className="cs-nux-hint">
-                                    {t("onboardingCs.deviceIdLoading")}
-                                  </span>
-                                ) : isBoundToThisDevice ? (
-                                  <TkButton
-                                    variant="secondary"
-                                    size="sm"
-                                    loading={isBindBusy}
-                                    onClick={() => void handleUnbindDevice()}
-                                  >
-                                    {t("onboardingCs.deviceUnbindBtn")}
-                                  </TkButton>
-                                ) : (
-                                  <TkButton
-                                    variant="secondary"
-                                    size="sm"
-                                    loading={isBindBusy}
-                                    onClick={() => void handleBindThisDevice()}
-                                  >
-                                    {isBoundToOtherDevice
-                                      ? t("onboardingCs.deviceSwitchBtn")
-                                      : t("onboardingCs.deviceBindBtn")}
-                                  </TkButton>
-                                )}
-                              </div>
-
-                              {isBindConflictOpen && (
-                                <div
-                                  className="cs-nux-conflict-box"
-                                  data-testid="cs-device-conflict-box"
-                                >
-                                  <strong>{t("onboardingCs.deviceConflictTitle")}</strong>
-                                  <p className="cs-nux-hint">
-                                    {t("onboardingCs.deviceConflictDesc")}
-                                  </p>
-                                  <div className="cs-nux-inline-actions">
-                                    <TkButton
-                                      variant="primary"
-                                      size="sm"
-                                      loading={isBindBusy}
-                                      onClick={() => void handleConfirmForceBind()}
-                                    >
-                                      {t("onboardingCs.deviceConflictConfirm")}
-                                    </TkButton>
-                                    <TkButton
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={handleCancelForceBind}
-                                    >
-                                      {t("onboardingCs.deviceConflictCancel")}
-                                    </TkButton>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          </TkPanel>
-                        </TkCollapsible>
-                      </div>
+                    </TkCluster>
+                    {isBindConflictOpen && (
+                      <TkAlert
+                        tone="warning"
+                        title={t("onboardingCs.deviceConflictTitle")}
+                        data-testid="cs-device-conflict-box"
+                        actions={
+                          <>
+                            <TkButton
+                              variant="primary"
+                              size="sm"
+                              loading={isBindBusy}
+                              onClick={() => void handleConfirmForceBind()}
+                            >
+                              {t("onboardingCs.deviceConflictConfirm")}
+                            </TkButton>
+                            <TkButton variant="ghost" size="sm" onClick={handleCancelForceBind}>
+                              {t("onboardingCs.deviceConflictCancel")}
+                            </TkButton>
+                          </>
+                        }
+                      >
+                        {t("onboardingCs.deviceConflictDesc")}
+                      </TkAlert>
                     )}
-                  </div>
-                </TkPanel>
+                  </TkDisclosure>
+                )}
 
                 {activateError && <TkAlert tone="danger">{activateError}</TkAlert>}
-              </div>
+              </TkFormStack>
             )}
-          </div>
-        )}
-      </TkModalBody>
+          </TkFormStack>
+        </TkModalPanes>
+      )}
 
       <TkModalFooter
-        actions={
-          isDemo || !activeShop ? undefined : step === 2 ? (
-            <TkButton variant="ghost" onClick={() => goToStep(1)}>
-              {t("onboardingCs.backStep")}
+        start={
+          hasActiveShop && step === 4 ? (
+            isCsEnabled ? (
+              <TkBadge tone="success" dot>
+                {t("onboardingCs.alreadyEnabledBadge")}
+              </TkBadge>
+            ) : (
+              <TkText tone="muted" size="supporting">
+                {t("onboardingCs.previewReassurance")}
+              </TkText>
+            )
+          ) : undefined
+        }
+        cancel={
+          !hasActiveShop ? (
+            <TkButton variant="secondary" onClick={onClose}>
+              {t("onboardingCs.closeWizard")}
             </TkButton>
-          ) : step === 3 ? (
-            <TkButton variant="ghost" onClick={() => goToStep(2)}>
-              {t("onboardingCs.backStep")}
-            </TkButton>
-          ) : step === 4 ? (
-            <TkButton variant="ghost" onClick={() => goToStep(3)}>
+          ) : step > 1 ? (
+            <TkButton variant="secondary" onClick={() => goToStep((step - 1) as WizardStep)}>
               {t("onboardingCs.backStep")}
             </TkButton>
           ) : undefined
         }
+        actions={
+          !hasActiveShop ? undefined : step === 2 ? (
+            !hasEscalationConfigured ? (
+              <TkGuidedFocus
+                active={stepFocusIndex >= 2}
+                label={t("onboardingAssistant.coachCsStep3Escalation")}
+                placement="top"
+                align="end"
+                inline
+              >
+                <TkButton
+                  variant="ghost"
+                  loading={savingStep}
+                  onClick={() => void handleSaveStep2AndNext()}
+                >
+                  {t("onboardingCs.skipEscalationBtn")}
+                </TkButton>
+              </TkGuidedFocus>
+            ) : undefined
+          ) : step === 4 ? (
+            <>
+              <TkButton
+                variant="ghost"
+                onClick={() => navigateAndClose("/commerce/customer-service/rules")}
+              >
+                {t("onboardingCs.openAdvancedSettingsBtn")}
+              </TkButton>
+              <TkButton variant="secondary" onClick={onClose}>
+                {t("onboardingCs.viewConversationsBtn")}
+              </TkButton>
+            </>
+          ) : undefined
+        }
         primary={
-          isDemo || !activeShop ? (
-            <div className="cs-nux-footer-end">
-              <TkButton variant="ghost" onClick={onClose}>
-                {t("onboardingCs.closeWizard")}
-              </TkButton>
-              <TkButton variant="primary" onClick={handleConnectRealShop}>
-                {t("onboardingCs.connectRealShopBtn")}
-              </TkButton>
-            </div>
+          !hasActiveShop ? (
+            <TkButton variant="primary" onClick={handleConnectRealShop}>
+              {t("onboardingCs.connectRealShopBtn")}
+            </TkButton>
           ) : step === 1 ? (
-            <GuidedFocus
+            <TkGuidedFocus
               active={stepFocusIndex >= 6 && Boolean(businessPrompt.trim())}
               label={t("onboardingAssistant.coachCsStep2Next")}
               placement="top"
@@ -1951,44 +1997,25 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
               >
                 {savingStep ? t("onboardingCs.savingPrompt") : t("onboardingCs.saveAndNext")}
               </TkButton>
-            </GuidedFocus>
+            </TkGuidedFocus>
           ) : step === 2 ? (
-            <div className="cs-nux-footer-end">
-              {!hasEscalationConfigured && (
-                <GuidedFocus
-                  active={stepFocusIndex >= 2 && !hasEscalationConfigured}
-                  label={t("onboardingAssistant.coachCsStep3Escalation")}
-                  placement="top"
-                  align="end"
-                  inline
-                >
-                  <TkButton
-                    variant="secondary"
-                    loading={savingStep}
-                    onClick={() => void handleSaveStep2AndNext()}
-                  >
-                    {t("onboardingCs.skipEscalationBtn")}
-                  </TkButton>
-                </GuidedFocus>
-              )}
-              <GuidedFocus
-                active={stepFocusIndex >= 2 && hasEscalationConfigured}
-                label={t("onboardingAssistant.coachCsStep3Next")}
-                placement="top"
-                align="end"
-                inline
+            <TkGuidedFocus
+              active={stepFocusIndex >= 2 && hasEscalationConfigured}
+              label={t("onboardingAssistant.coachCsStep3Next")}
+              placement="top"
+              align="end"
+              inline
+            >
+              <TkButton
+                variant="primary"
+                loading={savingStep}
+                onClick={() => void handleSaveStep2AndNext()}
               >
-                <TkButton
-                  variant="primary"
-                  loading={savingStep}
-                  onClick={() => void handleSaveStep2AndNext()}
-                >
-                  {t("onboardingCs.step2NextBtn")}
-                </TkButton>
-              </GuidedFocus>
-            </div>
+                {t("onboardingCs.step2NextBtn")}
+              </TkButton>
+            </TkGuidedFocus>
           ) : step === 3 ? (
-            <GuidedFocus
+            <TkGuidedFocus
               active={stepFocusIndex >= 4}
               label={t("onboardingCs.focusStep3Next")}
               placement="top"
@@ -2002,42 +2029,27 @@ export const CustomerServiceQuickstartWizard = observer(function CustomerService
               >
                 {t("onboardingCs.step3NextBtn")}
               </TkButton>
-            </GuidedFocus>
+            </TkGuidedFocus>
+          ) : isCsEnabled ? (
+            <TkButton variant="primary" onClick={handleFinishAlreadyEnabled}>
+              {t("onboardingCs.finishAndViewBtn")}
+            </TkButton>
           ) : (
-            <div className="cs-nux-footer-end">
+            <TkGuidedFocus
+              active={stepFocusIndex >= 1 && !isCsEnabled}
+              label={t("onboardingAssistant.coachCsStep4Activate")}
+              placement="top"
+              align="end"
+              inline
+            >
               <TkButton
-                variant="ghost"
-                onClick={() => navigateAndClose("/commerce/customer-service/rules")}
+                variant="primary"
+                loading={activatingCs}
+                onClick={() => void handleActivateCs()}
               >
-                {t("onboardingCs.openAdvancedSettingsBtn")}
+                {activatingCs ? t("onboardingCs.activatingCs") : t("onboardingCs.activateCsBtn")}
               </TkButton>
-              <TkButton variant="secondary" onClick={onClose}>
-                {t("onboardingCs.viewConversationsBtn")}
-              </TkButton>
-              {isCsEnabled ? (
-                <TkButton variant="primary" onClick={handleFinishAlreadyEnabled}>
-                  {t("onboardingCs.finishAndViewBtn")}
-                </TkButton>
-              ) : (
-                <GuidedFocus
-                  active={stepFocusIndex >= 1 && !isCsEnabled}
-                  label={t("onboardingAssistant.coachCsStep4Activate")}
-                  placement="top"
-                  align="end"
-                  inline
-                >
-                  <TkButton
-                    variant="primary"
-                    loading={activatingCs}
-                    onClick={() => void handleActivateCs()}
-                  >
-                    {activatingCs
-                      ? t("onboardingCs.activatingCs")
-                      : t("onboardingCs.activateCsBtn")}
-                  </TkButton>
-                </GuidedFocus>
-              )}
-            </div>
+            </TkGuidedFocus>
           )
         }
       />

@@ -78,7 +78,9 @@ export const WmsInventoryGoodsSyncModal = observer(function WmsInventoryGoodsSyn
       <TkModalBody scroll>
         <TkFormStack>
           <TkText as="p">
-            <strong>{account?.label ?? inventory.wmsInventoryGoodsSyncAccountId ?? "\u2014"}</strong>
+            <strong>
+              {account?.label ?? inventory.wmsInventoryGoodsSyncAccountId ?? "\u2014"}
+            </strong>
           </TkText>
 
           {inventory.wmsInventoryGoodsCoverageLoading && (

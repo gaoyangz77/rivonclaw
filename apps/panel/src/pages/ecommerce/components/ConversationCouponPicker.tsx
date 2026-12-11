@@ -78,9 +78,7 @@ function sortCoupons(coupons: readonly Coupon[]): Coupon[] {
 }
 
 function matchesSearch(coupon: Coupon, search: string): boolean {
-  return (
-    coupon.title.toLowerCase().includes(search) || coupon.id.toLowerCase().includes(search)
-  );
+  return coupon.title.toLowerCase().includes(search) || coupon.id.toLowerCase().includes(search);
 }
 
 /**

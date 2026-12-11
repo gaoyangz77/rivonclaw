@@ -1,6 +1,7 @@
 import { campaignScreeningCopy } from "./campaign-screening-translations.js";
 import { campaignLowYieldCopy } from "./campaign-low-yield-translations.js";
 import { campaignPacingCopy } from "./campaign-pacing-translations.js";
+import { campaignWizardUiCopy } from "./affiliate-campaign-wizard-translations.js";
 import { campaignGuidanceCopy } from "./affiliate-campaign-guidance-translations.js";
 import { campaignCreatorListCopy } from "./affiliate-campaign-creator-list-translations.js";
 import { campaignQuotaCopy } from "./affiliate-campaign-quota-translations.js";
@@ -8,6 +9,7 @@ import { campaignQuotaCopy } from "./affiliate-campaign-quota-translations.js";
 const en = {
   screening: campaignScreeningCopy.en,
   pacing: campaignPacingCopy.en,
+  wizardUi: campaignWizardUiCopy.en,
   lowYield: campaignLowYieldCopy.en,
   guidance: campaignGuidanceCopy.en,
   creatorList: campaignCreatorListCopy.en,
@@ -755,6 +757,7 @@ const zh = {
   ...en,
   screening: campaignScreeningCopy.zh,
   pacing: campaignPacingCopy.zh,
+  wizardUi: campaignWizardUiCopy.zh,
   lowYield: campaignLowYieldCopy.zh,
   guidance: campaignGuidanceCopy.zh,
   creatorList: campaignCreatorListCopy.zh,
@@ -3675,6 +3678,7 @@ function locale(
     ...(operationalLocale ? campaignWizardCopy[operationalLocale] : {}),
     screening: campaignScreeningCopy[operationalLocale ?? "en"],
     pacing: campaignPacingCopy[operationalLocale ?? "en"],
+    wizardUi: campaignWizardUiCopy[operationalLocale ?? "en"],
     lowYield: campaignLowYieldCopy[operationalLocale ?? "en"],
     guidance: campaignGuidanceCopy[operationalLocale ?? "en"],
     creatorList: campaignCreatorListCopy[operationalLocale ?? "en"],

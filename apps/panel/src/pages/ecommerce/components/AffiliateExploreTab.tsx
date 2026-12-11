@@ -403,7 +403,9 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
               }))}
               value={draft.datasetId}
               onChange={(value) => {
-                setDraft((current) => nextAffiliateDatasetDraft(current, value as AffiliateDataset));
+                setDraft((current) =>
+                  nextAffiliateDatasetDraft(current, value as AffiliateDataset),
+                );
                 setRows([]);
                 setResult(null);
                 setExecuted(null);
@@ -453,7 +455,10 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                   label: t(`ecommerce.affiliateAnalytics.granularities.${item}`),
                 }))}
                 onChange={(value) =>
-                  setDraft((current) => ({ ...current, granularity: value as AffiliateGranularity }))
+                  setDraft((current) => ({
+                    ...current,
+                    granularity: value as AffiliateGranularity,
+                  }))
                 }
               />
             </>
@@ -496,7 +501,9 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                     value: String(limit),
                     label: String(limit),
                   }))}
-                  onChange={(value) => setDraft((current) => ({ ...current, limit: Number(value) }))}
+                  onChange={(value) =>
+                    setDraft((current) => ({ ...current, limit: Number(value) }))
+                  }
                 />
               </>
             ),
@@ -608,7 +615,11 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                 {/* Rendered only with results: as a bordered field, an empty frame
                     would show before the first search. */}
                 {(valueState.data?.getEcommerceBiDimensionValues.items.length ?? 0) > 0 && (
-                  <TkPanel variant="subtle" padding="none" className="affiliate-value-results-frame">
+                  <TkPanel
+                    variant="subtle"
+                    padding="none"
+                    className="affiliate-value-results-frame"
+                  >
                     <TkPanelBody scroll padding="sm">
                       <TkCluster>
                         {valueState.data?.getEcommerceBiDimensionValues.items.map((item) => (
@@ -735,7 +746,11 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
           </TkStatGrid>
           {executed.metrics.some(
             (metric) => metric.endsWith("_NATIVE") && summary[metric] == null,
-          ) && <TkAlert tone="warning">{t("ecommerce.affiliateAnalytics.explore.mixedCurrency")}</TkAlert>}
+          ) && (
+            <TkAlert tone="warning">
+              {t("ecommerce.affiliateAnalytics.explore.mixedCurrency")}
+            </TkAlert>
+          )}
           <TkPanel as="section" padding="none">
             <TkPanelHeader
               headingLevel={2}
@@ -765,10 +780,14 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                       >
                         <CartesianGrid strokeDasharray="3 6" vertical={false} />
                         <XAxis
-                          dataKey={executed.dimensions.includes("DATE") ? "DATE" : categoryDimension}
+                          dataKey={
+                            executed.dimensions.includes("DATE") ? "DATE" : categoryDimension
+                          }
                         />
                         <YAxis
-                          tickFormatter={(value) => formatNumber(Number(value), i18n.language, true)}
+                          tickFormatter={(value) =>
+                            formatNumber(Number(value), i18n.language, true)
+                          }
                         />
                         <Tooltip />
                         <Line
@@ -816,10 +835,7 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                             />
                           ))
                         ) : (
-                          <Bar
-                            dataKey={chartMetric}
-                            fill={datasetColor}
-                          />
+                          <Bar dataKey={chartMetric} fill={datasetColor} />
                         )}
                       </BarChart>
                     )}
@@ -890,16 +906,22 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                             key={column.key}
                             className={column.dimension ? undefined : "tk-v1-table-cell-numeric"}
                           >
-                            {column.dimension && (row[column.key] != null ||
+                            {column.dimension &&
+                            (row[column.key] != null ||
                               (column.key === "PRODUCT_NAME" && row.PRODUCT_ID != null)) ? (
                               <TkButton
                                 variant="ghost"
                                 size="sm"
                                 className="affiliate-explore-cell-trigger"
                                 onClick={() => {
-                                  const missingProductName = column.key === "PRODUCT_NAME" && row[column.key] == null;
-                                  const dimension = missingProductName ? "PRODUCT_ID" : column.dimension!;
-                                  const value = String(missingProductName ? row.PRODUCT_ID : row[column.key]);
+                                  const missingProductName =
+                                    column.key === "PRODUCT_NAME" && row[column.key] == null;
+                                  const dimension = missingProductName
+                                    ? "PRODUCT_ID"
+                                    : column.dimension!;
+                                  const value = String(
+                                    missingProductName ? row.PRODUCT_ID : row[column.key],
+                                  );
                                   const next = {
                                     ...executed,
                                     filters: upsertAffiliateFilter(executed.filters, {
@@ -913,21 +935,40 @@ export function AffiliateExploreTab({ shops }: { shops: AffiliateAnalyticsShop[]
                                   void execute(next);
                                 }}
                               >
-                                {(column.key === "PRODUCT_NAME" ||
-                                  (column.key === "PRODUCT_ID" &&
-                                    !displayedColumns.some((item) => item.key === "PRODUCT_NAME"))) ? (
+                                {column.key === "PRODUCT_NAME" ||
+                                (column.key === "PRODUCT_ID" &&
+                                  !displayedColumns.some((item) => item.key === "PRODUCT_NAME")) ? (
                                   <ProductTableCell
-                                    title={row.PRODUCT_NAME == null ? null : String(row.PRODUCT_NAME)}
-                                    imageUrl={row.PRODUCT_IMAGE_URL == null ? null : String(row.PRODUCT_IMAGE_URL)}
-                                    skus={row.PRODUCT_SELLER_SKU == null ? [] : [String(row.PRODUCT_SELLER_SKU)]}
-                                    extraSkuCount={Math.max(0, Number(row.PRODUCT_SELLER_SKU_COUNT ?? 0) - 1)}
+                                    title={
+                                      row.PRODUCT_NAME == null ? null : String(row.PRODUCT_NAME)
+                                    }
+                                    imageUrl={
+                                      row.PRODUCT_IMAGE_URL == null
+                                        ? null
+                                        : String(row.PRODUCT_IMAGE_URL)
+                                    }
+                                    skus={
+                                      row.PRODUCT_SELLER_SKU == null
+                                        ? []
+                                        : [String(row.PRODUCT_SELLER_SKU)]
+                                    }
+                                    extraSkuCount={Math.max(
+                                      0,
+                                      Number(row.PRODUCT_SELLER_SKU_COUNT ?? 0) - 1,
+                                    )}
                                     skuLabel={t("ecommerce.affiliateCampaign.skuLabel")}
-                                    productId={row.PRODUCT_ID == null
-                                      ? row.PRODUCT_REF_ID == null ? null : String(row.PRODUCT_REF_ID)
-                                      : String(row.PRODUCT_ID)}
+                                    productId={
+                                      row.PRODUCT_ID == null
+                                        ? row.PRODUCT_REF_ID == null
+                                          ? null
+                                          : String(row.PRODUCT_REF_ID)
+                                        : String(row.PRODUCT_ID)
+                                    }
                                     productIdLabel={t("ecommerce.affiliateCampaign.productIdLabel")}
                                   />
-                                ) : String(row[column.key])}
+                                ) : (
+                                  String(row[column.key])
+                                )}
                               </TkButton>
                             ) : (
                               metricDisplay(

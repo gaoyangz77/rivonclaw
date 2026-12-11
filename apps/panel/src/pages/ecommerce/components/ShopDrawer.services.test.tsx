@@ -74,7 +74,9 @@ describe("ShopDrawer service state", () => {
     renderDrawer({ warehouseMappingAvailable: true });
 
     const tabs = within(screen.getByRole("tablist"));
-    expect(tabs.queryByRole("tab", { name: "ecommerce.shopDrawer.tabs.aiCustomerService" })).toBeNull();
+    expect(
+      tabs.queryByRole("tab", { name: "ecommerce.shopDrawer.tabs.aiCustomerService" }),
+    ).toBeNull();
     expect(
       tabs.queryByRole("tab", { name: "ecommerce.shopDrawer.tabs.affiliateManagement" }),
     ).toBeNull();

@@ -49,6 +49,7 @@ import { PagePatternsLab } from "./PagePatternsLab.js";
 import { PartsLab } from "./PartsLab.js";
 import { WizardPartsLab } from "./WizardPartsLab.js";
 import { CardPartsLab } from "./CardPartsLab.js";
+import { DataPartsLab } from "./DataPartsLab.js";
 import { BillingSpecimens } from "./BillingSpecimens.js";
 import { OnboardingSpecimens } from "./OnboardingSpecimens.js";
 import { ControlPartsLab } from "./ControlPartsLab.js";
@@ -338,6 +339,7 @@ export function DesignSystemPage() {
         <a href="#cards">10 Cards and previews</a>
         <a href="#wizard-parts">11 Wizard and form parts</a>
         <a href="#control-parts">12 Links, notices and checks</a>
+        <a href="#data-parts">13 Funnel, slide panes and table cells</a>
       </nav>
 
       <div className="tk-design-lab-layout">
@@ -990,6 +992,7 @@ export function DesignSystemPage() {
           <ControlPartsLab />
           <WizardPartsLab />
           <CardPartsLab />
+          <DataPartsLab />
         </div>
       </div>
 

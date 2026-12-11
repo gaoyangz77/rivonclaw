@@ -2,14 +2,17 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   TkButton,
+  TkCollapsible,
+  TkFormStack,
+  TkGuidedFocus,
+  TkList,
   TkPanel,
-  TkSegmented,
+  TkPanelBody,
+  TkPanelHeader,
+  TkSegmentedField,
   TkSwitch,
+  type TkGuidedCoachProps,
 } from "../design-system/index.js";
-import {
-  GuidedFocus,
-  type GuidedCoachCardProps,
-} from "../onboarding/GuidedCoach.js";
 import "./CsRuleTemplateBuilder.css";
 
 export type CategoryKey = "beauty" | "apparel" | "home" | "electronics" | "general";
@@ -159,7 +162,7 @@ export interface CsRuleTemplateBuilderProps {
   /** When set, highlights only that single configuration block with GuidedFocus for sequential onboarding. */
   activeGuidedField?: CsRuleTemplateGuidedField | null;
   /** Interactive coach card attached to the single active guided field. */
-  guidedCoach?: GuidedCoachCardProps;
+  guidedCoach?: TkGuidedCoachProps;
   /** Optional test id for the root container. */
   testId?: string;
 }
@@ -228,8 +231,8 @@ export function CsRuleTemplateBuilder({
   const redlinesGuided = activeGuidedField === "redlines";
 
   const body = (
-    <div id={bodyId} className="cs-rule-builder-body">
-      <GuidedFocus
+    <TkFormStack id={bodyId}>
+      <TkGuidedFocus
         active={categoryGuided}
         label={t("onboardingCs.focusCategory")}
         placement="top"
@@ -237,38 +240,25 @@ export function CsRuleTemplateBuilder({
         coach={categoryGuided ? guidedCoach : undefined}
         className={categoryGuided ? "cs-rule-builder-focus-slot" : undefined}
       >
-        <div className="cs-rule-builder-field">
-          <div className="cs-rule-builder-label">
-            <span>{t("onboardingCs.categoryLabel")}</span>
-          </div>
-          <div
-            className="cs-rule-builder-pill-group"
-            role="group"
-            aria-label={t("onboardingCs.categoryLabel")}
-          >
-            {CATEGORY_KEYS.map((key) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={category === key}
-                className={`cs-rule-builder-pill${category === key ? " is-selected" : ""}`}
-                onClick={() =>
-                  handleUpdate({
-                    category: key,
-                    refundCap,
-                    askPhotosFirst,
-                    freezeOnThreat,
-                  })
-                }
-              >
-                {t(`onboardingCs.categories.${key}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-      </GuidedFocus>
+        <TkSegmentedField
+          label={t("onboardingCs.categoryLabel")}
+          value={category}
+          onChange={(value) =>
+            handleUpdate({
+              category: value as CategoryKey,
+              refundCap,
+              askPhotosFirst,
+              freezeOnThreat,
+            })
+          }
+          items={CATEGORY_KEYS.map((key) => ({
+            id: key,
+            label: t(`onboardingCs.categories.${key}`),
+          }))}
+        />
+      </TkGuidedFocus>
 
-      <GuidedFocus
+      <TkGuidedFocus
         active={refundCapGuided}
         label={t("onboardingCs.focusRefundCap")}
         placement="top"
@@ -276,31 +266,26 @@ export function CsRuleTemplateBuilder({
         coach={refundCapGuided ? guidedCoach : undefined}
         className={refundCapGuided ? "cs-rule-builder-focus-slot" : undefined}
       >
-        <div className="cs-rule-builder-field">
-          <div className="cs-rule-builder-label">
-            <span>{t("onboardingCs.redlineRefundLabel")}</span>
-          </div>
-          <TkSegmented
-            label={t("onboardingCs.redlineRefundLabel")}
-            value={refundCap}
-            onChange={(value) =>
-              handleUpdate({
-                category,
-                refundCap: value as RefundCapKey,
-                askPhotosFirst,
-                freezeOnThreat,
-              })
-            }
-            items={[
-              { id: "zero", label: t("onboardingCs.refundCapZero") },
-              { id: "upTo15", label: t("onboardingCs.refundCap15") },
-              { id: "upTo30", label: t("onboardingCs.refundCap30") },
-            ]}
-          />
-        </div>
-      </GuidedFocus>
+        <TkSegmentedField
+          label={t("onboardingCs.redlineRefundLabel")}
+          value={refundCap}
+          onChange={(value) =>
+            handleUpdate({
+              category,
+              refundCap: value as RefundCapKey,
+              askPhotosFirst,
+              freezeOnThreat,
+            })
+          }
+          items={[
+            { id: "zero", label: t("onboardingCs.refundCapZero") },
+            { id: "upTo15", label: t("onboardingCs.refundCap15") },
+            { id: "upTo30", label: t("onboardingCs.refundCap30") },
+          ]}
+        />
+      </TkGuidedFocus>
 
-      <GuidedFocus
+      <TkGuidedFocus
         active={redlinesGuided}
         label={t("onboardingCs.focusRedlineSwitches")}
         placement="top"
@@ -308,8 +293,8 @@ export function CsRuleTemplateBuilder({
         coach={redlinesGuided ? guidedCoach : undefined}
         className={redlinesGuided ? "cs-rule-builder-focus-slot" : undefined}
       >
-        <TkPanel variant="subtle" padding="sm">
-          <div className="cs-rule-builder-switches">
+        <TkPanel variant="subtle" padding="md">
+          <TkFormStack gap="sm">
             <TkSwitch
               label={t("onboardingCs.redlineDamagedLabel")}
               description={t("onboardingCs.redlineDamagedDesc")}
@@ -336,14 +321,15 @@ export function CsRuleTemplateBuilder({
                 })
               }
             />
-          </div>
+          </TkFormStack>
         </TkPanel>
-      </GuidedFocus>
+      </TkGuidedFocus>
 
-      <TkPanel variant="subtle" padding="sm">
-        <div className="cs-rule-builder-summary-wrap">
-          <div className="cs-rule-builder-label">
-            <span>{t("onboardingCs.ruleSummaryTitle")}</span>
+      <TkPanel variant="framed" padding="none">
+        <TkPanelHeader
+          title={t("onboardingCs.ruleSummaryTitle")}
+          headingLevel={4}
+          actions={
             <TkButton
               size="sm"
               variant={applyMode === "manual" ? "primary" : "ghost"}
@@ -353,8 +339,10 @@ export function CsRuleTemplateBuilder({
                 ? t("onboardingCs.applyRuleTemplate")
                 : t("onboardingCs.regeneratePrompt")}
             </TkButton>
-          </div>
-          <ul className="cs-rule-builder-summary">
+          }
+        />
+        <TkPanelBody>
+          <TkList>
             <li>{t("onboardingCs.ruleSummaryRefund", { value: refundCapSummaryLabel })}</li>
             <li>
               {askPhotosFirst
@@ -366,40 +354,45 @@ export function CsRuleTemplateBuilder({
                 ? t("onboardingCs.ruleSummaryAngryOn")
                 : t("onboardingCs.ruleSummaryAngryOff")}
             </li>
-          </ul>
-        </div>
+          </TkList>
+        </TkPanelBody>
       </TkPanel>
-    </div>
+    </TkFormStack>
   );
 
   if (!collapsible) {
     return (
-      <div className="cs-rule-builder" data-testid={testId}>
+      <div data-testid={testId}>
         {body}
       </div>
     );
   }
 
   return (
-    <div className="cs-rule-builder cs-rule-builder-collapsible" data-testid={testId}>
-      <div className="cs-rule-builder-collapse-head">
-        <div className="cs-rule-builder-collapse-copy">
-          <strong>{t("onboardingCs.ruleBuilderTitle")}</strong>
-          <span>{t("onboardingCs.ruleBuilderSubtitle")}</span>
-        </div>
-        <TkButton
-          size="sm"
-          variant="secondary"
-          aria-expanded={expanded}
-          aria-controls={bodyId}
-          onClick={() => setExpanded((prev) => !prev)}
-        >
-          {expanded
-            ? t("onboardingCs.ruleBuilderCollapse")
-            : t("onboardingCs.ruleBuilderExpand")}
-        </TkButton>
-      </div>
-      {expanded && body}
+    <div data-testid={testId}>
+      <TkPanel variant="framed" padding="none">
+        <TkPanelHeader
+          title={t("onboardingCs.ruleBuilderTitle")}
+          description={t("onboardingCs.ruleBuilderSubtitle")}
+          headingLevel={4}
+          actions={
+            <TkButton
+              size="sm"
+              variant="secondary"
+              aria-expanded={expanded}
+              aria-controls={bodyId}
+              onClick={() => setExpanded((prev) => !prev)}
+            >
+              {expanded
+                ? t("onboardingCs.ruleBuilderCollapse")
+                : t("onboardingCs.ruleBuilderExpand")}
+            </TkButton>
+          }
+        />
+        <TkCollapsible id={bodyId} open={expanded}>
+          <TkPanelBody>{body}</TkPanelBody>
+        </TkCollapsible>
+      </TkPanel>
     </div>
   );
 }

@@ -206,10 +206,15 @@ describe("customer service video reply", () => {
           "/api/cloud/ecommerce/customer-service/manual-image-reply",
         ),
       );
-      expect(state.upload.mock.calls[0][0]).toMatchObject({ file: video, purpose: "CS_VIDEO_REPLY" });
+      expect(state.upload.mock.calls[0][0]).toMatchObject({
+        file: video,
+        purpose: "CS_VIDEO_REPLY",
+      });
       const [, enqueueInit] = state.sendImage.mock.calls[0];
       expect(JSON.parse(enqueueInit.body)).toEqual({
-        shopId: "shop-1", conversationId: "chat-1", uploadId: "upload-1",
+        shopId: "shop-1",
+        conversationId: "chat-1",
+        uploadId: "upload-1",
       });
       expect(enqueueInit.headers["X-Idempotency-Key"]).toMatch(/^human-cs-video:/);
       expect(jobCalls()).toHaveLength(3);

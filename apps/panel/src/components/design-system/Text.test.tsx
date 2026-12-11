@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { TkCluster } from "./Cluster.js";
-import { TkText } from "./Text.js";
+import { TkList, TkText } from "./Text.js";
 
 afterEach(cleanup);
 
@@ -67,5 +67,27 @@ describe("TkCluster", () => {
     expect(cluster.className).toContain("tk-v1-cluster-align-start");
     expect(cluster.className).toContain("tk-v1-cluster-justify-between");
     expect(cluster.children).toHaveLength(2);
+  });
+});
+
+describe("TkList", () => {
+  it("renders a bulleted list by default and a numbered one on request", () => {
+    render(
+      <>
+        <TkList aria-label="rules">
+          <li>one</li>
+        </TkList>
+        <TkList ordered aria-label="steps">
+          <li>first</li>
+          <li>second</li>
+        </TkList>
+      </>,
+    );
+    expect(screen.getByRole("list", { name: "rules" }).tagName).toBe("UL");
+    const steps = screen.getByRole("list", { name: "steps" });
+    expect(steps.tagName).toBe("OL");
+    expect(steps.className).toContain("tk-v1-text-secondary");
+    expect(steps.className).toContain("tk-v1-text-supporting");
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });
 });

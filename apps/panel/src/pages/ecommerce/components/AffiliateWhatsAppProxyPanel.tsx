@@ -161,9 +161,12 @@ export function AffiliateWhatsAppProxyPanel({ onBack }: { onBack?: () => void })
       <TkPanel padding="none" clip>
         <TkPanelHeader
           headingLevel={2}
-          title={t("ecommerce.affiliateWorkspace.whatsapp.proxyPool", { defaultValue: "Proxy pool" })}
+          title={t("ecommerce.affiliateWorkspace.whatsapp.proxyPool", {
+            defaultValue: "Proxy pool",
+          })}
           description={t("ecommerce.affiliateWorkspace.whatsapp.proxyPoolHint", {
-            defaultValue: "Assign one stable egress proxy before scanning a seller WhatsApp account.",
+            defaultValue:
+              "Assign one stable egress proxy before scanning a seller WhatsApp account.",
           })}
           actions={
             <TkCluster gap="sm">
@@ -207,7 +210,9 @@ export function AffiliateWhatsAppProxyPanel({ onBack }: { onBack?: () => void })
               <TkField
                 label={t("ecommerce.affiliateWorkspace.whatsapp.host", { defaultValue: "Host" })}
                 value={proxyForm.host}
-                onChange={(event) => setProxyForm((prev) => ({ ...prev, host: event.target.value }))}
+                onChange={(event) =>
+                  setProxyForm((prev) => ({ ...prev, host: event.target.value }))
+                }
                 placeholder="proxy.example.com"
                 disabled={proxyBusy}
                 width="lg"
@@ -215,14 +220,18 @@ export function AffiliateWhatsAppProxyPanel({ onBack }: { onBack?: () => void })
               <TkField
                 label={t("ecommerce.affiliateWorkspace.whatsapp.port", { defaultValue: "Port" })}
                 value={proxyForm.port}
-                onChange={(event) => setProxyForm((prev) => ({ ...prev, port: event.target.value }))}
+                onChange={(event) =>
+                  setProxyForm((prev) => ({ ...prev, port: event.target.value }))
+                }
                 placeholder="1080"
                 inputMode="numeric"
                 disabled={proxyBusy}
                 width="xs"
               />
               <TkField
-                label={t("ecommerce.affiliateWorkspace.whatsapp.region", { defaultValue: "Region" })}
+                label={t("ecommerce.affiliateWorkspace.whatsapp.region", {
+                  defaultValue: "Region",
+                })}
                 value={proxyForm.region}
                 onChange={(event) =>
                   setProxyForm((prev) => ({ ...prev, region: event.target.value }))

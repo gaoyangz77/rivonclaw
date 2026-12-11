@@ -1,0 +1,277 @@
+/* CSS ownership: Design System funnel (TkFunnel, TkFunnelStage, TkFunnelFacts; README 6.52). */
+
+.tk-v1-funnel {
+  display: grid;
+  gap: 0;
+}
+
+.tk-v1-funnel-mainline,
+.tk-v1-funnel-branches {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px minmax(0, 1fr) 32px minmax(0, 1fr) 32px minmax(0, 1fr);
+}
+
+.tk-v1-funnel-mainline {
+  position: relative;
+  z-index: 2;
+  align-items: stretch;
+}
+
+.tk-v1-funnel-connector {
+  position: relative;
+  align-self: center;
+  height: 1px;
+  background: color-mix(in srgb, var(--tk-v1-accent) 38%, var(--tk-v1-border-default));
+}
+
+.tk-v1-funnel-connector::after {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  border-top: 1px solid var(--tk-v1-accent);
+  border-right: 1px solid var(--tk-v1-accent);
+  content: "";
+  transform: rotate(45deg);
+}
+
+.tk-v1-funnel-branches {
+  align-items: start;
+}
+
+.tk-v1-funnel-branch {
+  display: grid;
+  grid-template-rows: 24px auto;
+  min-width: 0;
+  opacity: 0.76;
+  transition: opacity var(--tk-v1-duration-base) var(--tk-v1-ease-standard);
+}
+
+.tk-v1-funnel-branch[data-under="0"] {
+  grid-column: 1;
+}
+
+.tk-v1-funnel-branch[data-under="1"] {
+  grid-column: 3;
+}
+
+.tk-v1-funnel-branch[data-under="2"] {
+  grid-column: 5;
+}
+
+.tk-v1-funnel-branch[data-under="3"] {
+  grid-column: 7;
+}
+
+.tk-v1-funnel-branch[data-emphasized="true"],
+.tk-v1-funnel-branch:hover,
+.tk-v1-funnel-branch:focus-within {
+  opacity: 1;
+}
+
+.tk-v1-funnel-drop {
+  position: relative;
+  justify-self: center;
+  width: 1px;
+  background: var(--tk-v1-border-default);
+}
+
+.tk-v1-funnel-drop::after {
+  position: absolute;
+  bottom: 0;
+  left: -3px;
+  width: 7px;
+  height: 7px;
+  border-right: 1px solid var(--tk-v1-fg-muted);
+  border-bottom: 1px solid var(--tk-v1-fg-muted);
+  content: "";
+  transform: rotate(45deg);
+}
+
+.tk-v1-funnel-stage {
+  position: relative;
+  min-width: 0;
+  padding: var(--tk-v1-space-4);
+  border: 1px solid var(--tk-v1-border-subtle);
+  border-radius: var(--tk-v1-radius-4);
+  background: var(--tk-v1-bg-surface);
+  color: var(--tk-v1-fg-muted);
+  font-size: var(--tk-v1-type-supporting);
+  line-height: var(--tk-v1-line-supporting);
+}
+
+.tk-v1-funnel-stage[data-size="main"] {
+  min-height: 178px;
+  padding: var(--tk-v1-space-5);
+  box-shadow: var(--tk-v1-elevation-1);
+}
+
+.tk-v1-funnel-stage[data-size="branch"] {
+  width: calc(100% - 32px);
+  min-height: 112px;
+  justify-self: center;
+  padding: var(--tk-v1-space-3) var(--tk-v1-space-3);
+  border-style: dashed;
+}
+
+.tk-v1-funnel-stage[data-tone="warning"] {
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 36%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-warning) 5%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-funnel-stage[data-tone="danger"] {
+  border-color: color-mix(in srgb, var(--tk-v1-danger) 32%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-danger) 4%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-funnel-stage[data-tone="primary"] {
+  border-color: color-mix(in srgb, var(--tk-v1-accent) 30%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-accent) 3%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-funnel-stage[data-tone="success"] {
+  border-color: color-mix(in srgb, var(--tk-v1-success) 34%, var(--tk-v1-border-subtle));
+  background: color-mix(in srgb, var(--tk-v1-success) 5%, var(--tk-v1-bg-surface));
+}
+
+.tk-v1-funnel-stage-head {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+}
+
+.tk-v1-funnel-stage-marker {
+  display: grid;
+  flex: 0 0 auto;
+  min-width: 25px;
+  height: 25px;
+  padding: 0 var(--tk-v1-space-1);
+  border-radius: var(--tk-v1-radius-3);
+  place-items: center;
+  background: var(--tk-v1-bg-subtle);
+  color: var(--tk-v1-fg-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-v1-funnel-stage-head > strong {
+  color: var(--tk-v1-fg-secondary);
+  font-weight: 600;
+}
+
+.tk-v1-funnel-stage-value {
+  margin: var(--tk-v1-space-4) 0;
+  color: var(--tk-v1-fg-default);
+  font-size: clamp(28px, 2.5vw, 38px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.tk-v1-funnel-stage[data-size="branch"] .tk-v1-funnel-stage-value {
+  margin: var(--tk-v1-space-3) 0;
+  font-size: 27px;
+}
+
+.tk-v1-funnel-stage > p {
+  margin: 0;
+}
+
+.tk-v1-funnel-facts {
+  display: grid;
+  gap: var(--tk-v1-space-2);
+  margin: 0;
+}
+
+.tk-v1-funnel-facts > div {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tk-v1-space-2);
+  padding-top: var(--tk-v1-space-2);
+  border-top: 1px solid var(--tk-v1-border-subtle);
+}
+
+.tk-v1-funnel-facts dt {
+  min-width: 0;
+}
+
+.tk-v1-funnel-facts dd {
+  margin: 0;
+  color: var(--tk-v1-fg-default);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A stage with an action is one click target: the visible button carries the label and its
+   ::after stretches over the whole card. */
+.tk-v1-funnel-stage[data-interactive="true"] {
+  cursor: pointer;
+}
+
+.tk-v1-funnel-stage[data-interactive="true"]:focus-within {
+  box-shadow: var(--tk-v1-focus);
+}
+
+.tk-v1-funnel-stage-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+  margin-top: var(--tk-v1-space-3);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tk-v1-accent);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.tk-v1-funnel-stage-action:focus-visible {
+  outline: none;
+}
+
+.tk-v1-funnel-stage-action::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.tk-v1-funnel-stage-action > svg {
+  transition: transform var(--tk-v1-duration-base) var(--tk-v1-ease-standard);
+}
+
+.tk-v1-funnel-stage[data-interactive="true"]:hover .tk-v1-funnel-stage-action > svg {
+  transform: translateX(3px);
+}
+
+@media (max-width: 1100px) {
+  .tk-v1-funnel-mainline,
+  .tk-v1-funnel-branches {
+    grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr) 16px minmax(0, 1fr) 16px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 820px) {
+  .tk-v1-funnel-mainline,
+  .tk-v1-funnel-branches {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tk-v1-space-3);
+  }
+
+  .tk-v1-funnel-connector,
+  .tk-v1-funnel-drop {
+    display: none;
+  }
+
+  .tk-v1-funnel-branch[data-under] {
+    grid-column: auto;
+  }
+
+  .tk-v1-funnel-stage[data-size="branch"] {
+    width: 100%;
+  }
+}

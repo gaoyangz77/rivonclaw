@@ -2,18 +2,27 @@ import { useEffect, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
+import { Headset, Users } from "lucide-react";
 import {
+  TkActionCard,
   TkAlert,
   TkBadge,
   TkButton,
   TkChoiceSelect,
+  TkCluster,
   TkField,
+  TkFormGroup,
+  TkFormRow,
+  TkFormStack,
   TkLoadingState,
   TkModal,
   TkModalBody,
+  TkModalFooter,
   TkModalHeader,
-  TkPanel,
+  TkModalSteps,
+  TkStack,
   TkStepTransition,
+  TkText,
 } from "../design-system/index.js";
 import { useShopDiagnosticSnapshot } from "../../hooks/useShopDiagnosticSnapshot.js";
 import { useShopOAuthFlow } from "../../hooks/useShopOAuthFlow.js";
@@ -32,6 +41,8 @@ import {
 } from "../../lib/shop-onboarding-options.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { onboardingPricingWording } from "../../lib/onboarding-pricing-wording.js";
+import { ReassuranceList } from "./ReassuranceList.js";
+import { ShopSnapshot } from "./ShopSnapshot.js";
 import "./FirstRunActivationModal.css";
 
 interface FirstRunActivationModalProps {
@@ -150,6 +161,22 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
   const headerSubtitle = isStep2
     ? t("onboardingEntry.firstRunSubtitleStep2")
     : t(step1SubtitleKey);
+  const activationSteps = [
+    { id: "connect", label: t("onboardingEntry.firstRunStepConnect") },
+    { id: "setup", label: t("onboardingEntry.firstRunStepSetup") },
+  ];
+  const demoEscapeLink = (
+    <TkButton
+      variant="link"
+      size="sm"
+      onClick={() => {
+        oauthFlow.cleanupOAuthWait();
+        setDemoModeActive(true);
+      }}
+    >
+      {t("onboardingEntry.firstRunDemoEscape")}
+    </TkButton>
+  );
 
   return (
     <TkModal
@@ -167,22 +194,28 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
         eyebrow={t("onboardingEntry.firstRunEyebrow")}
         title={headerTitle}
         description={headerSubtitle}
-        actions={
-          <button
-            type="button"
-            className="first-run-browse-link"
-            onClick={handleBrowseFirst}
-          >
-            {t("onboardingEntry.firstRunBrowseFirst")}
-          </button>
+        meta={
+          !isStep2 && pricing === "freePlan" ? (
+            <TkBadge tone="accent">{t("onboardingEntry.trialBadge")}</TkBadge>
+          ) : undefined
         }
+        actions={
+          <TkButton variant="link" size="sm" onClick={handleBrowseFirst}>
+            {t("onboardingEntry.firstRunBrowseFirst")}
+          </TkButton>
+        }
+      />
+      <TkModalSteps
+        label={t("onboardingEntry.firstRunStepsLabel")}
+        steps={activationSteps}
+        current={isStep2 ? "setup" : "connect"}
       />
 
       <TkModalBody scroll>
         {/* Connect, then choose what to set up: the second step comes in from the side. */}
         <TkStepTransition stepKey={isStep2 ? "setup" : "connect"} direction={isStep2 ? 1 : -1}>
           {!isStep2 ? (
-            <div className="first-run-step">
+            <TkFormStack>
               {oauthError && (
                 <TkAlert tone="danger" title={t("ecommerce.oauthFailed")}>
                   {oauthError}
@@ -190,8 +223,8 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
               )}
 
               {!oauthFlow.oauthWaiting ? (
-                <div className="first-run-connect-form">
-                  <div className="first-run-select-grid">
+                <>
+                  <TkFormRow columns={3}>
                     <TkChoiceSelect
                       label={t("ecommerce.addShopModal.platformLabel")}
                       value={activePlatform}
@@ -210,6 +243,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
                         label: t(`ecommerce.platform.${platform}`, { defaultValue: platform }),
                       }))}
                       disabled={availablePlatforms.length === 0}
+                      width="md"
                     />
 
                     <TkChoiceSelect
@@ -227,6 +261,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
                         label: t(`ecommerce.market.${market}`, { defaultValue: market }),
                       }))}
                       disabled={!activePlatform || availableMarkets.length === 0}
+                      width="md"
                     />
 
                     <TkChoiceSelect
@@ -239,93 +274,44 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
                         label: t(`ecommerce.sellerType.${sellerType}`, { defaultValue: sellerType }),
                       }))}
                       disabled={!activeMarket || availableSellerTypes.length === 0}
+                      width="md"
                     />
-                  </div>
+                  </TkFormRow>
 
-                  <ul className="first-run-reassurance">
-                    <li>{t("onboardingEntry.reassureOAuth")}</li>
-                    <li>{t("onboardingEntry.reassureUnbind")}</li>
-                    <li>{t("onboardingEntry.reassureNoAutoSend")}</li>
-                  </ul>
-
-                  <div className="first-run-primary-row">
-                    <TkButton
-                      variant="primary"
-                      size="lg"
-                      loading={oauthFlow.oauthLoading}
-                      disabled={!canConnect}
-                      onClick={() => void handleGenerateAuthLink()}
-                    >
-                      {t("onboardingEntry.firstRunGenerateAuthLink")}
-                    </TkButton>
-                    {pricing === "freePlan" && (
-                      <TkBadge tone="accent">{t("onboardingEntry.trialBadge")}</TkBadge>
-                    )}
-                  </div>
-                </div>
+                  <ReassuranceList />
+                </>
               ) : (
-                <div className="first-run-oauth-waiting">
-                  <TkField
-                    label={t("onboardingEntry.step1Label")}
-                    value={oauthFlow.oauthAuthUrl ?? ""}
-                    readOnly
-                  />
-                  <div className="first-run-oauth-actions">
-                    <TkButton
-                      variant="primary"
-                      size="sm"
-                      onClick={() => void oauthFlow.handleCopyAuthUrl()}
-                    >
+                <>
+                  <div className="tk-v1-form-action-row">
+                    <TkField
+                      label={t("onboardingEntry.step1Label")}
+                      value={oauthFlow.oauthAuthUrl ?? ""}
+                      readOnly
+                    />
+                    <TkButton variant="secondary" onClick={() => void oauthFlow.handleCopyAuthUrl()}>
                       {oauthFlow.linkCopied
                         ? t("onboardingEntry.copied")
                         : t("onboardingEntry.copyAuthLink")}
-                    </TkButton>
-                    <TkButton
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => oauthFlow.openAuthUrl()}
-                    >
-                      {t("onboardingEntry.firstRunOpenAuthBrowser")}
-                    </TkButton>
-                    <TkButton
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => oauthFlow.cleanupOAuthWait()}
-                    >
-                      {t("onboardingEntry.firstRunResetAuth")}
                     </TkButton>
                   </div>
                   <TkAlert tone="warning" title={t("onboardingEntry.step2Label")}>
                     {t("onboardingEntry.browserHint")}
                   </TkAlert>
-                  <TkLoadingState size="inline" label={t("onboardingEntry.firstRunWaitingAuth")} />
-                </div>
+                  <div>{demoEscapeLink}</div>
+                </>
               )}
-
-              <div className="first-run-escape-row">
-                <button
-                  type="button"
-                  className="first-run-escape-link"
-                  onClick={() => {
-                    oauthFlow.cleanupOAuthWait();
-                    setDemoModeActive(true);
-                  }}
-                >
-                  {t("onboardingEntry.firstRunDemoEscape")}
-                </button>
-              </div>
-            </div>
+            </TkFormStack>
           ) : (
-            <div className="first-run-step">
+            <TkStack gap="md">
               {!isDemo && pricing === "freePlan" && (
-                <div className="first-run-primary-row">
+                <TkCluster>
                   <TkBadge tone="success" dot>
                     {t("onboardingAssistant.trialAutoActiveBadge")}
                   </TkBadge>
-                  <span className="first-run-browser-hint">
+                  <TkText tone="muted" size="supporting">
                     {t("onboardingAssistant.trialAutoNote")}
-                  </span>
-                </div>
+                  </TkText>
+                </TkCluster>
               )}
 
               {isDemo && (
@@ -365,64 +351,94 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
               {loading && !snapshot ? (
                 <TkLoadingState label={t("onboardingEntry.snapshotLoading")} />
               ) : snapshot ? (
-                <div className="first-run-snapshot-strip">
-                  <div className="first-run-snapshot-item">
-                    <span>{t("onboardingEntry.snapshotMetricProductsLabel")}</span>
-                    <strong>{snapshot.syncedProductCount}</strong>
-                  </div>
-                  <div className="first-run-snapshot-item">
-                    <span>{t("onboardingEntry.snapshotMetricInquiriesLabel")}</span>
-                    <strong>{snapshot.unreadInquiryCount}</strong>
-                  </div>
-                  <div className="first-run-snapshot-item">
-                    <span>{t("onboardingEntry.snapshotMetricSamplesLabel")}</span>
-                    <strong>{snapshot.pendingSampleCount}</strong>
-                  </div>
-                  <div className="first-run-snapshot-item">
-                    <span>{t("onboardingEntry.snapshotMetricAfterSaleLabel")}</span>
-                    <strong>{snapshot.pendingAfterSaleCount}</strong>
-                  </div>
-                  <div className="first-run-snapshot-item">
-                    <span>{t("onboardingEntry.snapshotMetricBadReviewsLabel")}</span>
-                    <strong>{snapshot.badReviewTotalCount}</strong>
-                  </div>
-                </div>
+                <TkFormGroup
+                  headingLevel={3}
+                  divider={false}
+                  title={t("onboardingEntry.snapshotTitle")}
+                  description={t("onboardingEntry.snapshotShopConnected", {
+                    shopName: snapshot.shopName,
+                    region: snapshot.region,
+                  })}
+                  actions={
+                    <TkButton variant="link" size="sm" onClick={() => void refresh()}>
+                      {t("onboardingEntry.refreshSnapshot")}
+                    </TkButton>
+                  }
+                >
+                  <ShopSnapshot snapshot={snapshot} variant="compact" />
+                </TkFormGroup>
               ) : null}
 
               <div className="first-run-setup-grid">
-                <TkPanel variant="raised" padding="md" className="first-run-setup-card">
-                  <div className="first-run-setup-copy">
-                    <h3>{t("onboardingEntry.firstRunSetupAffiliateTitle")}</h3>
-                    <p>{t("onboardingEntry.firstRunSetupAffiliateDesc")}</p>
-                  </div>
+                <TkActionCard
+                  headingLevel={4}
+                  icon={<Users size={18} aria-hidden="true" />}
+                  title={t("onboardingEntry.firstRunSetupAffiliateTitle")}
+                  description={t("onboardingEntry.firstRunSetupAffiliateDesc")}
+                >
                   <TkButton
-                    variant="primary"
+                    variant="secondary"
+                    size="sm"
                     onClick={() => handleLaunchSetup("affiliate", "/commerce/affiliate/campaigns")}
                   >
                     {t("onboardingEntry.firstRunSetupAffiliateCta")}
                   </TkButton>
-                </TkPanel>
+                </TkActionCard>
 
-                <TkPanel variant="raised" padding="md" className="first-run-setup-card">
-                  <div className="first-run-setup-copy">
-                    <h3>{t("onboardingEntry.firstRunSetupCsTitle")}</h3>
-                    <p>{t("onboardingEntry.firstRunSetupCsDesc")}</p>
-                  </div>
+                <TkActionCard
+                  headingLevel={4}
+                  icon={<Headset size={18} aria-hidden="true" />}
+                  title={t("onboardingEntry.firstRunSetupCsTitle")}
+                  description={t("onboardingEntry.firstRunSetupCsDesc")}
+                >
                   <TkButton
-                    variant="primary"
-                    onClick={() =>
-                      handleLaunchSetup("cs", "/commerce/customer-service/conversations")
-                    }
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => handleLaunchSetup("cs", "/commerce/customer-service/conversations")}
                   >
                     {t("onboardingEntry.firstRunSetupCsCta")}
                   </TkButton>
-                </TkPanel>
+                </TkActionCard>
               </div>
-              <p className="first-run-browser-hint">{t("onboardingEntry.firstRunChooseLaterHint")}</p>
-            </div>
+              <TkText tone="muted" size="supporting">
+                {t("onboardingEntry.firstRunChooseLaterHint")}
+              </TkText>
+            </TkStack>
           )}
         </TkStepTransition>
       </TkModalBody>
+
+      {!isStep2 &&
+        (!oauthFlow.oauthWaiting ? (
+          <TkModalFooter
+            start={demoEscapeLink}
+            primary={
+              <TkButton
+                variant="primary"
+                size="lg"
+                loading={oauthFlow.oauthLoading}
+                disabled={!canConnect}
+                onClick={() => void handleGenerateAuthLink()}
+              >
+                {t("onboardingEntry.firstRunGenerateAuthLink")}
+              </TkButton>
+            }
+          />
+        ) : (
+          <TkModalFooter
+            start={<TkLoadingState size="inline" label={t("onboardingEntry.firstRunWaitingAuth")} />}
+            actions={
+              <TkButton variant="secondary" onClick={() => oauthFlow.openAuthUrl()}>
+                {t("onboardingEntry.firstRunOpenAuthBrowser")}
+              </TkButton>
+            }
+            cancel={
+              <TkButton variant="ghost" onClick={() => oauthFlow.cleanupOAuthWait()}>
+                {t("onboardingEntry.firstRunResetAuth")}
+              </TkButton>
+            }
+          />
+        ))}
     </TkModal>
   );
 });

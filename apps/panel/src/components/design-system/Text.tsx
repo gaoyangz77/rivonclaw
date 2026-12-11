@@ -1,4 +1,4 @@
-import { createElement, type HTMLAttributes } from "react";
+import { createElement, type HTMLAttributes, type OlHTMLAttributes } from "react";
 import "./tk-v1.css";
 
 function cx(...values: Array<string | false | null | undefined>) {
@@ -51,6 +51,44 @@ export function TkText({
         measure && "tk-v1-text-measure",
         strong && "tk-v1-text-strong",
         truncate && "tk-v1-text-truncate",
+        className,
+      ),
+      ...props,
+    },
+    children,
+  );
+}
+
+export interface TkListProps extends OlHTMLAttributes<HTMLElement> {
+  /** A numbered list (`ol`); default is bulleted (`ul`). */
+  ordered?: boolean;
+  /** Foreground role of the items. Default `secondary`: a list explains, it does not head a section. */
+  tone?: TkTextTone;
+  /** Default `supporting`. */
+  size?: "body" | "supporting";
+}
+
+/**
+ * A short bulleted or numbered list of plain sentences (README 6.14): a few rules, the steps of a
+ * flow. It owns the indent, the gap between items and the text role, so a stylesheet never styles a
+ * bare `ul` / `ol`. Children are `li`. Not for records with an action (`TkItemList`) and not for
+ * results with a status (`TkCheckList`).
+ */
+export function TkList({
+  ordered = false,
+  tone = "secondary",
+  size = "supporting",
+  className,
+  children,
+  ...props
+}: TkListProps) {
+  return createElement(
+    ordered ? "ol" : "ul",
+    {
+      className: cx(
+        "tk-v1-list",
+        `tk-v1-text-${tone}`,
+        `tk-v1-text-${size}`,
         className,
       ),
       ...props,

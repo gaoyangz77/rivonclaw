@@ -24,7 +24,8 @@ export function AffiliateContentTile({
   const locale = i18n.language;
   const createdAt = content.contentCreatedAt;
   const when = formatShortDateTime(createdAt, locale);
-  const metric = content.viewCount == null ? undefined : formatContentCount(content.viewCount, locale);
+  const metric =
+    content.viewCount == null ? undefined : formatContentCount(content.viewCount, locale);
 
   if (isLiveContent(content)) {
     return (

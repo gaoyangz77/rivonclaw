@@ -417,17 +417,23 @@ export interface TkInteractiveTableRowProps extends Omit<
 > {
   onActivate: () => void;
   disabled?: boolean;
+  /** Tint the row (a record the seller just created) until the page stops asking for it. */
+  highlighted?: boolean;
 }
 
 /** Clickable record row that preserves native table semantics and ignores nested controls. */
 export const TkInteractiveTableRow = forwardRef<HTMLTableRowElement, TkInteractiveTableRowProps>(
-  function TkInteractiveTableRow({ onActivate, disabled = false, className, ...props }, ref) {
+  function TkInteractiveTableRow(
+    { onActivate, disabled = false, highlighted = false, className, ...props },
+    ref,
+  ) {
     return (
       <tr
         {...props}
         ref={ref}
         tabIndex={disabled ? undefined : 0}
         aria-disabled={disabled || undefined}
+        data-highlighted={highlighted ? "true" : undefined}
         className={cx(!disabled && "tk-v1-table-row-action", className)}
         onClick={(event) => {
           if (
@@ -471,6 +477,13 @@ interface TkButtonOwnProps {
   variant?: TkButtonVariant;
   size?: TkButtonSize;
   leadingIcon?: ReactNode;
+  /**
+   * Small `TkBadge` counts after the label, inside the one button ("View the list ✓12 ✕2"): one
+   * click target and one `aria-expanded`, not a button with a row of badges beside it. They are
+   * decoration for the eye (`aria-hidden`), so the label or the button's `title` must say what
+   * they count.
+   */
+  badges?: ReactNode;
 }
 
 export interface TkButtonProps extends TkButtonOwnProps, ButtonHTMLAttributes<HTMLButtonElement> {
@@ -505,6 +518,7 @@ const TkButtonControl = forwardRef<HTMLButtonElement, TkButtonProps>(function Tk
     size = "md",
     loading = false,
     leadingIcon,
+    badges,
     className,
     children,
     disabled,
@@ -524,6 +538,11 @@ const TkButtonControl = forwardRef<HTMLButtonElement, TkButtonProps>(function Tk
     >
       {leadingIcon}
       <span>{children}</span>
+      {badges ? (
+        <span className="tk-v1-button-badges" aria-hidden="true">
+          {badges}
+        </span>
+      ) : null}
       {loading ? <ButtonSpinner /> : null}
     </button>
   );
@@ -534,6 +553,7 @@ const TkButtonAnchor = forwardRef<HTMLAnchorElement, TkButtonAnchorProps>(functi
     variant = "secondary",
     size = "md",
     leadingIcon,
+    badges,
     className,
     children,
     disabled,
@@ -559,6 +579,11 @@ const TkButtonAnchor = forwardRef<HTMLAnchorElement, TkButtonAnchorProps>(functi
     >
       {leadingIcon}
       <span>{children}</span>
+      {badges ? (
+        <span className="tk-v1-button-badges" aria-hidden="true">
+          {badges}
+        </span>
+      ) : null}
     </a>
   );
 });

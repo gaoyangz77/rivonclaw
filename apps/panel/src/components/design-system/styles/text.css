@@ -43,3 +43,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* A short list of sentences (TkList): indented, a hair of space between items. */
+.tk-v1-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tk-v1-space-1);
+  margin: 0;
+  padding-left: var(--tk-v1-space-5);
+}

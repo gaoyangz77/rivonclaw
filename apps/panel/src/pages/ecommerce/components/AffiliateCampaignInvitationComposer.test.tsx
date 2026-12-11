@@ -113,9 +113,10 @@ it("uses one availability/template query and sends one separate invitation even 
   const { operations, onSent } = setup();
   await waitFor(() => expect(operations).toHaveLength(1));
   await chooseTemplate();
-  expect(document.querySelector("details")?.open).toBe(false);
-  fireEvent.click(screen.getByText("详情"));
-  expect(document.querySelector("details")?.open).toBe(true);
+  const details = screen.getByRole("button", { name: "详情" });
+  expect(details.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(details);
+  expect(details.getAttribute("aria-expanded")).toBe("true");
   expect(screen.getByText("1 个商品 · 有效期 30 天")).toBeTruthy();
   expect(screen.getByRole("heading", { name: "定邀预览" })).toBeTruthy();
   expect(screen.getByText("普通佣金")).toBeTruthy();

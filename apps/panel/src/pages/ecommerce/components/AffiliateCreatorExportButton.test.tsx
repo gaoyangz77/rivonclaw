@@ -96,9 +96,9 @@ it("keeps the clicked filters across pages even when the user changes BD while e
   expect(mocks.query.mock.calls[3][0].variables).toEqual({ shopIds: ["shop-1"] });
   const header = workbook.worksheets[0].getRow(1).values as unknown[];
   expect(header).toContain("performance_data_as_of");
-  expect(workbook.worksheets[0].getRow(2).getCell(header.indexOf("performance_data_as_of")).value).toBe(
-    "2026-11-04T16:00:00.000Z",
-  );
+  expect(
+    workbook.worksheets[0].getRow(2).getCell(header.indexOf("performance_data_as_of")).value,
+  ).toBe("2026-11-04T16:00:00.000Z");
   expect(mocks.toast).not.toHaveBeenCalled();
 });
 

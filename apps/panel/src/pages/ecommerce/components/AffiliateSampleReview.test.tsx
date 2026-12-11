@@ -115,7 +115,10 @@ describe("sample application status label", () => {
   it("puts a seller ignore first, a platform rejection second, then the work status", () => {
     expect(affiliateSampleStatusLabel(sample({}), i18n.t)).toBe("待审核");
     expect(
-      affiliateSampleStatusLabel(sample({ sampleWorkStatus: "CANCELLED", platformStatus: "REJECT_CANCELLED" }), i18n.t),
+      affiliateSampleStatusLabel(
+        sample({ sampleWorkStatus: "CANCELLED", platformStatus: "REJECT_CANCELLED" }),
+        i18n.t,
+      ),
     ).toBe("已拒绝");
     expect(
       affiliateSampleStatusLabel(
@@ -127,7 +130,10 @@ describe("sample application status label", () => {
 
   it("reads a pending partner review as plain 审核中 because the badge carries the partner", () => {
     expect(
-      affiliateSampleStatusLabel(sample({ sampleWorkStatus: "REQUEST_PENDING_PARTNER_REVIEW" }), i18n.t),
+      affiliateSampleStatusLabel(
+        sample({ sampleWorkStatus: "REQUEST_PENDING_PARTNER_REVIEW" }),
+        i18n.t,
+      ),
     ).toBe("审核中");
   });
 
@@ -140,7 +146,9 @@ describe("sample application status label", () => {
 
 describe("partner-managed sample application", () => {
   it("marks the application with a service provider badge that names the partner on hover", async () => {
-    const view = render(<AffiliateSampleOriginBadge sampleApplication={{ partnerName: "VIPStreamers GS" }} />);
+    const view = render(
+      <AffiliateSampleOriginBadge sampleApplication={{ partnerName: "VIPStreamers GS" }} />,
+    );
     const badge = screen.getByText("服务商");
     expect(badge.closest("[title]")?.getAttribute("title")).toBe("由 VIPStreamers GS 管理");
     view.unmount();
@@ -158,7 +166,9 @@ describe("partner-managed sample application", () => {
       view.unmount();
     }
     const free = render(
-      <AffiliateSampleOriginBadge sampleApplication={{ sampleType: GQL.AffiliateSampleApplicationType.FreeSample }} />,
+      <AffiliateSampleOriginBadge
+        sampleApplication={{ sampleType: GQL.AffiliateSampleApplicationType.FreeSample }}
+      />,
     );
     expect(free.container.firstChild).toBeNull();
   });
@@ -175,7 +185,9 @@ describe("target collaboration source", () => {
   };
 
   it("marks a Campaign invitation and names the Campaign on hover", () => {
-    render(<AffiliateSampleOriginBadge sampleApplication={{ sourceCollaboration: campaignSource }} />);
+    render(
+      <AffiliateSampleOriginBadge sampleApplication={{ sourceCollaboration: campaignSource }} />,
+    );
     const badge = screen.getByText("定邀计划");
     expect(badge.closest("[title]")?.getAttribute("title")).toBe("定邀计划「Black Friday」");
   });
@@ -183,17 +195,26 @@ describe("target collaboration source", () => {
   it("marks the seller's own target invitation and names the collaboration", () => {
     const source = { ...campaignSource, campaignId: null, campaignName: null };
     render(<AffiliateSampleOriginBadge sampleApplication={{ sourceCollaboration: source }} />);
-    expect(screen.getByText("定向合作").closest("[title]")?.getAttribute("title")).toBe("定向合作「Nov invite」");
+    expect(screen.getByText("定向合作").closest("[title]")?.getAttribute("title")).toBe(
+      "定向合作「Nov invite」",
+    );
   });
 
   it("falls back to ids and shows nothing without a link", () => {
     const t = i18n.getFixedT("zh");
-    expect(affiliateSampleSourceLabel({ ...campaignSource, campaignName: " " }, t)).toBe("定邀计划「camp-1」");
+    expect(affiliateSampleSourceLabel({ ...campaignSource, campaignName: " " }, t)).toBe(
+      "定邀计划「camp-1」",
+    );
     expect(
-      affiliateSampleSourceLabel({ ...campaignSource, campaignId: null, campaignName: null, name: null }, t),
+      affiliateSampleSourceLabel(
+        { ...campaignSource, campaignId: null, campaignName: null, name: null },
+        t,
+      ),
     ).toBe("定向合作「7709030149057251124」");
     expect(affiliateSampleSourceLabel(null, t)).toBeNull();
-    const view = render(<AffiliateSampleOriginBadge sampleApplication={{ sourceCollaboration: null }} />);
+    const view = render(
+      <AffiliateSampleOriginBadge sampleApplication={{ sourceCollaboration: null }} />,
+    );
     expect(view.container.firstChild).toBeNull();
   });
 

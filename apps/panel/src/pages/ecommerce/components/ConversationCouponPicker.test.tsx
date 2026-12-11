@@ -59,7 +59,10 @@ const coupons = [
       reductionAmount: null,
       maxDiscount: { amount: "20", currency: "USD" },
     },
-    threshold: { type: GQL.CouponThresholdType.MinSpend, minSpend: { amount: "50", currency: "USD" } },
+    threshold: {
+      type: GQL.CouponThresholdType.MinSpend,
+      minSpend: { amount: "50", currency: "USD" },
+    },
     singleBuyerClaimLimit: 2,
     claimEndTime: "2026-12-01T00:00:00.000Z",
   }),
@@ -106,11 +109,11 @@ describe("ConversationCouponPicker", () => {
 
     rerender(view(true));
     await screen.findByText("Ending soon");
-    expect(rows().map((row) => within(row).getByText(/^(Ending soon|Late coupon|Live coupon)$/).textContent)).toEqual([
-      "Ending soon",
-      "Late coupon",
-      "Live coupon",
-    ]);
+    expect(
+      rows().map(
+        (row) => within(row).getByText(/^(Ending soon|Late coupon|Live coupon)$/).textContent,
+      ),
+    ).toEqual(["Ending soon", "Late coupon", "Live coupon"]);
 
     const soon = rows()[0];
     expect(within(soon).getByText("10% 折扣，最高减 20 USD")).toBeTruthy();
@@ -120,7 +123,9 @@ describe("ConversationCouponPicker", () => {
     expect(within(soon).getByText("每位买家限领 2 张")).toBeTruthy();
     expect(within(rows()[1]).getByText("立减 5 USD")).toBeTruthy();
     expect(within(rows()[1]).getByText("无门槛")).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(/AMOUNT_OFF|PERCENT_OFF|MIN_SPEND|DISPLAY_TYPE|UNKNOWN/);
+    expect(document.body.textContent).not.toMatch(
+      /AMOUNT_OFF|PERCENT_OFF|MIN_SPEND|DISPLAY_TYPE|UNKNOWN/,
+    );
   });
 
   it("filters client-side by title or coupon id", async () => {
@@ -173,7 +178,9 @@ describe("ConversationCouponPicker", () => {
     render(view(true));
     await screen.findByText("Ending soon");
     fireEvent.click(within(rows()[0]).getByRole("button", { name: "发送" }));
-    await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith("优惠券领取次数已达上限", "error"));
+    await waitFor(() =>
+      expect(mocks.toast).toHaveBeenCalledWith("优惠券领取次数已达上限", "error"),
+    );
   });
 
   it("hints when the list is truncated and when the shop has no coupons", async () => {

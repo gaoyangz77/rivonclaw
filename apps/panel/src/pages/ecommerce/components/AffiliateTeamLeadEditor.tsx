@@ -94,9 +94,7 @@ export function AffiliateTeamLeadEditor({
     (lead ? nameChanged || parentChanged || permissionsChanged : Boolean(memberUserId));
 
   const editorTitle = t(
-    lead
-      ? "ecommerce.affiliateTeam.teamLeadEditTitle"
-      : "ecommerce.affiliateTeam.teamLeadAddTitle",
+    lead ? "ecommerce.affiliateTeam.teamLeadEditTitle" : "ecommerce.affiliateTeam.teamLeadAddTitle",
   );
 
   return (
@@ -161,20 +159,20 @@ export function AffiliateTeamLeadEditor({
               </TkAlert>
             ) : (
               <TkChoiceSelect
-                  label={t("ecommerce.affiliateTeam.teamStructureMember")}
-                  hint={t("ecommerce.affiliateTeam.teamLeadMemberHint")}
-                  width="lg"
-                  value={memberUserId}
-                  onChange={pickMember}
-                  searchable
-                  searchPlaceholder={t("ecommerce.affiliateTeam.teamStructureMemberSearch")}
-                  placeholder={t("ecommerce.affiliateTeam.teamStructureMemberPlaceholder")}
-                  options={members.map((member) => ({
-                    value: member.userId,
-                    label: memberLabel(member),
-                    sensitive: true,
-                    searchTerms: [member.email, member.name ?? ""],
-                  }))}
+                label={t("ecommerce.affiliateTeam.teamStructureMember")}
+                hint={t("ecommerce.affiliateTeam.teamLeadMemberHint")}
+                width="lg"
+                value={memberUserId}
+                onChange={pickMember}
+                searchable
+                searchPlaceholder={t("ecommerce.affiliateTeam.teamStructureMemberSearch")}
+                placeholder={t("ecommerce.affiliateTeam.teamStructureMemberPlaceholder")}
+                options={members.map((member) => ({
+                  value: member.userId,
+                  label: memberLabel(member),
+                  sensitive: true,
+                  searchTerms: [member.email, member.name ?? ""],
+                }))}
               />
             )}
             <TkField
@@ -186,19 +184,23 @@ export function AffiliateTeamLeadEditor({
               width="lg"
             />
             <TkChoiceSelect
-                value={parentLeadId}
-                onChange={setParentLeadId}
-                label={t("ecommerce.affiliateTeam.teamStructureReportsTo")}
-                width="lg"
-                options={[
-                  { value: "", label: t("ecommerce.affiliateTeam.teamStructureNoParent") },
-                  ...parentOptions.map((candidate) => ({
-                    value: candidate.id,
-                    label: candidate.displayName,
-                  })),
-                ]}
+              value={parentLeadId}
+              onChange={setParentLeadId}
+              label={t("ecommerce.affiliateTeam.teamStructureReportsTo")}
+              width="lg"
+              options={[
+                { value: "", label: t("ecommerce.affiliateTeam.teamStructureNoParent") },
+                ...parentOptions.map((candidate) => ({
+                  value: candidate.id,
+                  label: candidate.displayName,
+                })),
+              ]}
             />
-            <AffiliateStaffPermissionsField role="TEAM_LEAD" value={permissions} onChange={setPermissions} />
+            <AffiliateStaffPermissionsField
+              role="TEAM_LEAD"
+              value={permissions}
+              onChange={setPermissions}
+            />
           </TkFormStack>
         </TkModalBody>
         <TkModalFooter

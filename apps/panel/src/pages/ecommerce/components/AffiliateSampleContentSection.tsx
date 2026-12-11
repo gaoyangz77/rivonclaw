@@ -145,11 +145,7 @@ export function AffiliateSampleContentSection({
           role="alert"
           title={t("common.error", { defaultValue: "Unable to load data" })}
           actions={
-            <TkButton
-              variant="secondary"
-              size="sm"
-              onClick={() => void contentsQuery.refetch()}
-            >
+            <TkButton variant="secondary" size="sm" onClick={() => void contentsQuery.refetch()}>
               {t("common.retry", { defaultValue: "Retry" })}
             </TkButton>
           }

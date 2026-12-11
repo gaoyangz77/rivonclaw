@@ -170,3 +170,36 @@ describe("TkEmptyState busy", () => {
     expect(state?.className).not.toContain("busy");
   });
 });
+
+describe("TkButton badges", () => {
+  it("keeps count badges inside the one button, hidden from the accessibility tree", () => {
+    const onClick = vi.fn();
+    render(
+      <TkButton
+        aria-expanded={false}
+        title="3 matched, 1 queued"
+        badges={<TkBadge>✓3</TkBadge>}
+        onClick={onClick}
+      >
+        View the list
+      </TkButton>,
+    );
+    const button = screen.getByRole("button", { name: /View the list/ });
+    const badges = button.querySelector(".tk-v1-button-badges");
+    expect(badges?.getAttribute("aria-hidden")).toBe("true");
+    expect(badges?.textContent).toBe("✓3");
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("renders no badge wrapper without badges, on a button or a link", () => {
+    const { container } = render(
+      <>
+        <TkButton>Plain</TkButton>
+        <TkButton href="/x">Link</TkButton>
+      </>,
+    );
+    expect(container.querySelector(".tk-v1-button-badges")).toBeNull();
+  });
+});

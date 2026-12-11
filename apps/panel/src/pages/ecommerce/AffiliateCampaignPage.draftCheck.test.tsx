@@ -324,19 +324,19 @@ describe("the AI check on the last step of the edit wizard", () => {
     fireEvent.click(await screen.findByText("美国达人计划"));
     fireEvent.click(await screen.findByRole("button", { name: "修改配置" }));
     if (step === 2) {
-      fireEvent.click(await screen.findByRole("button", { name: "继续" }));
+      await goToStep(/^目标与筛选/);
       await screen.findByText("设置每日目标和筛选条件");
     }
   }
 
+  /** An edit opens every step in the rail; the footer only cancels or saves. */
+  async function goToStep(name: RegExp) {
+    fireEvent.click(await screen.findByRole("button", { name }));
+  }
+
   async function reachLastStep() {
     await openEditAtStep(1);
-    // Step 1 -> 2 -> 3 -> 4.
-    fireEvent.click(await screen.findByRole("button", { name: "继续" }));
-    await screen.findByText("设置每日目标和筛选条件");
-    fireEvent.click(screen.getByRole("button", { name: "继续" }));
-    await screen.findByPlaceholderText(/你好 \{\{creator_name\}\}/);
-    fireEvent.click(screen.getByRole("button", { name: "继续" }));
+    await goToStep(/^确认授权/);
     return screen.findByTestId("campaign-draft-check");
   }
 
@@ -373,22 +373,18 @@ describe("the AI check on the last step of the edit wizard", () => {
   it("asks again only after the draft changed: back and forth keeps the answer", async () => {
     const panel = await reachLastStep();
     await within(panel).findByText("额度充足，重点是找到足够多的达人");
-    fireEvent.click(screen.getByRole("button", { name: "上一步" }));
-    await screen.findByPlaceholderText(/你好 \{\{creator_name\}\}/);
-    fireEvent.click(screen.getByRole("button", { name: "继续" }));
+    await goToStep(/^首次触达内容/);
+    await screen.findByLabelText("合作邀约介绍");
+    await goToStep(/^确认授权/);
     await screen.findByTestId("campaign-draft-check");
     expect(mockState.analyze).toHaveBeenCalledOnce();
 
     // Change the pacing on step 2, return: a new request.
-    fireEvent.click(screen.getByRole("button", { name: "上一步" }));
-    await screen.findByPlaceholderText(/你好 \{\{creator_name\}\}/);
-    fireEvent.click(screen.getByRole("button", { name: "上一步" }));
+    await goToStep(/^目标与筛选/);
     await screen.findByText("设置每日目标和筛选条件");
     fireEvent.click(screen.getByRole("button", { name: "触达节奏" }));
     fireEvent.click(await screen.findByRole("option", { name: /快速触达/ }));
-    fireEvent.click(screen.getByRole("button", { name: "继续" }));
-    await screen.findByPlaceholderText(/你好 \{\{creator_name\}\}/);
-    fireEvent.click(screen.getByRole("button", { name: "继续" }));
+    await goToStep(/^确认授权/);
     await waitFor(() => expect(mockState.analyze).toHaveBeenCalledTimes(2));
     expect(mockState.analyze.mock.calls[1]![0].variables.input.outreachPacingMode).toBe("FAST");
   });
@@ -399,9 +395,9 @@ describe("the AI check on the last step of the edit wizard", () => {
     fireEvent.click(within(row).getByRole("button", { name: "采用" }));
     expect(await within(panel).findByText("已采用，保存后生效")).toBeTruthy();
     // The summary below reads the form, which now holds the adopted target.
-    expect(screen.getByText("每天触达 150 位达人")).toBeTruthy();
+    expect(screen.getByText(/^每天触达 150 位达人/)).toBeTruthy();
     fireEvent.click(within(panel).getByRole("button", { name: "撤销" }));
-    await waitFor(() => expect(screen.getByText("每天触达 200 位达人")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/^每天触达 200 位达人/)).toBeTruthy());
     expect(within(panel).getByRole("button", { name: "采用" })).toBeTruthy();
     expect(mockState.analyze).toHaveBeenCalledOnce();
     expect(mockState.write).not.toHaveBeenCalled();

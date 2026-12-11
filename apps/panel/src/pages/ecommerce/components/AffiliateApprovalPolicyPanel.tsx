@@ -531,9 +531,7 @@ export function AffiliateApprovalPolicyPanel() {
       <Modal
         isOpen={modalOpen}
         onClose={closeModal}
-        title={
-          form.id ? t(`${policiesKey}.editTitle`) : t(`${policiesKey}.createTitle`)
-        }
+        title={form.id ? t(`${policiesKey}.editTitle`) : t(`${policiesKey}.createTitle`)}
         size="lg"
         padding="none"
       >
@@ -606,9 +604,10 @@ export function AffiliatePolicyForm({
               onChange({
                 ...form,
                 action,
-                sampleReviewDecisions: action === GQL.ActionProposalType.ReviewSampleApplication
-                  ? form.sampleReviewDecisions
-                  : [],
+                sampleReviewDecisions:
+                  action === GQL.ActionProposalType.ReviewSampleApplication
+                    ? form.sampleReviewDecisions
+                    : [],
                 manualTagIds: AFFILIATE_POLICY_SUPPORTS_MANUAL_TAG[action] ? form.manualTagIds : [],
                 excludedManualTagIds: AFFILIATE_POLICY_SUPPORTS_MANUAL_TAG[action]
                   ? form.excludedManualTagIds
@@ -618,7 +617,9 @@ export function AffiliatePolicyForm({
                   ? form.excludedSampleTiers
                   : [],
                 campaignIds: AFFILIATE_POLICY_SUPPORTS_CAMPAIGN[action] ? form.campaignIds : [],
-                productIdsText: AFFILIATE_POLICY_SUPPORTS_PRODUCT[action] ? form.productIdsText : "",
+                productIdsText: AFFILIATE_POLICY_SUPPORTS_PRODUCT[action]
+                  ? form.productIdsText
+                  : "",
               });
             }}
             options={actionOptions}
@@ -630,14 +631,26 @@ export function AffiliatePolicyForm({
               hint={t("ecommerce.affiliateWorkspace.policies.sampleReviewDecisionsHint")}
               width="md"
               value={sampleReviewDecisionSelection(form.sampleReviewDecisions)}
-              onChange={(value) => onChange({
-                ...form,
-                sampleReviewDecisions: value === "ALL" ? [] : [value as GQL.AffiliateSampleReviewDecision],
-              })}
+              onChange={(value) =>
+                onChange({
+                  ...form,
+                  sampleReviewDecisions:
+                    value === "ALL" ? [] : [value as GQL.AffiliateSampleReviewDecision],
+                })
+              }
               options={[
-                { value: "ALL", label: t("ecommerce.affiliateWorkspace.policies.sampleReviewAllResults") },
-                { value: GQL.AffiliateSampleReviewDecision.Approve, label: t("ecommerce.affiliateWorkspace.policies.sampleReviewApproveOnly") },
-                { value: GQL.AffiliateSampleReviewDecision.Reject, label: t("ecommerce.affiliateWorkspace.policies.sampleReviewRejectOnly") },
+                {
+                  value: "ALL",
+                  label: t("ecommerce.affiliateWorkspace.policies.sampleReviewAllResults"),
+                },
+                {
+                  value: GQL.AffiliateSampleReviewDecision.Approve,
+                  label: t("ecommerce.affiliateWorkspace.policies.sampleReviewApproveOnly"),
+                },
+                {
+                  value: GQL.AffiliateSampleReviewDecision.Reject,
+                  label: t("ecommerce.affiliateWorkspace.policies.sampleReviewRejectOnly"),
+                },
               ]}
               disabled={saving}
             />
@@ -680,7 +693,9 @@ export function AffiliatePolicyForm({
                 {...affiliateChipSelectText(t, {
                   options: manualTagOptions,
                   selectedIds: form.excludedManualTagIds,
-                  noneSelectedLabel: t("ecommerce.affiliateWorkspace.policies.noExcludedManualTags"),
+                  noneSelectedLabel: t(
+                    "ecommerce.affiliateWorkspace.policies.noExcludedManualTags",
+                  ),
                 })}
                 onChange={(excludedManualTagIds) => onChange({ ...form, excludedManualTagIds })}
               />
@@ -709,7 +724,9 @@ export function AffiliatePolicyForm({
                 {...affiliateChipSelectText(t, {
                   options: sampleTierOptions,
                   selectedIds: form.excludedSampleTiers,
-                  noneSelectedLabel: t("ecommerce.affiliateWorkspace.policies.noExcludedSampleTiers"),
+                  noneSelectedLabel: t(
+                    "ecommerce.affiliateWorkspace.policies.noExcludedSampleTiers",
+                  ),
                 })}
                 onChange={(excludedSampleTiers) => onChange({ ...form, excludedSampleTiers })}
               />
@@ -748,7 +765,9 @@ export function AffiliatePolicyForm({
           ) : null}
 
           {supportsManualTag && !supportsCampaign && !supportsProduct ? (
-            <TkAlert tone="info">{t("ecommerce.affiliateWorkspace.policies.creatorTagOnlyHint")}</TkAlert>
+            <TkAlert tone="info">
+              {t("ecommerce.affiliateWorkspace.policies.creatorTagOnlyHint")}
+            </TkAlert>
           ) : null}
 
           <TkAlert tone="info">
@@ -767,12 +786,7 @@ export function AffiliatePolicyForm({
           </TkButton>
         }
         primary={
-          <TkButton
-            variant="primary"
-            type="button"
-            onClick={() => void onSave()}
-            disabled={saving}
-          >
+          <TkButton variant="primary" type="button" onClick={() => void onSave()} disabled={saving}>
             {saving ? t("common.saving") : t("ecommerce.affiliateWorkspace.policies.savePolicy")}
           </TkButton>
         }
@@ -873,11 +887,15 @@ export function buildPolicyConditionSummary(
 
   const pieces: string[] = [];
   if (sampleReviewDecisionSelection(policy.sampleReviewDecisions) !== "ALL") {
-    pieces.push(t(`ecommerce.affiliateWorkspace.policies.${
-      policy.sampleReviewDecisions.includes(GQL.AffiliateSampleReviewDecision.Approve)
-        ? "sampleReviewApproveOnly"
-        : "sampleReviewRejectOnly"
-    }`));
+    pieces.push(
+      t(
+        `ecommerce.affiliateWorkspace.policies.${
+          policy.sampleReviewDecisions.includes(GQL.AffiliateSampleReviewDecision.Approve)
+            ? "sampleReviewApproveOnly"
+            : "sampleReviewRejectOnly"
+        }`,
+      ),
+    );
   }
   const manualTagLabels = manualTags.map((tag) => ({ id: tag.id, label: tag.name }));
   const sampleTierLabels = CREATOR_SAMPLE_TIER_ORDER.map((tier) => ({
@@ -966,4 +984,3 @@ function summarizeKnownNames(
   }
   return names.join(", ");
 }
-

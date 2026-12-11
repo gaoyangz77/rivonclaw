@@ -1,0 +1,62 @@
+// @vitest-environment jsdom
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { TkInteractiveTableRow, TkTableFrame } from "./Primitives.js";
+import { TkCellStack, TkPersonCell } from "./TableCells.js";
+
+afterEach(cleanup);
+
+describe("TkCellStack", () => {
+  it("shows the value and its quiet lines, and no empty line without one", () => {
+    const { container, rerender } = render(
+      <TkCellStack primary="12" secondary="3 unique" tertiary="note" />,
+    );
+    expect(container.querySelectorAll(".tk-v1-cell-stack-secondary")).toHaveLength(2);
+    rerender(<TkCellStack primary="12" />);
+    expect(container.querySelectorAll(".tk-v1-cell-stack-secondary")).toHaveLength(0);
+  });
+});
+
+describe("TkPersonCell", () => {
+  it("falls back to the first letter when the picture fails, and opens as one button", () => {
+    const onOpen = vi.fn();
+    const { container } = render(
+      <TkPersonCell
+        name="amy"
+        detail="@amy"
+        avatarSrc="/a.png"
+        openLabel="Open amy"
+        onOpen={onOpen}
+      />,
+    );
+    const image = container.querySelector("img")!;
+    fireEvent.error(image);
+    expect(container.querySelector("img")).toBeNull();
+    expect(screen.getByText("A")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open amy" }));
+    expect(onOpen).toHaveBeenCalledOnce();
+  });
+
+  it("is plain content without an open action", () => {
+    render(<TkPersonCell name="Bo" />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});
+
+describe("TkInteractiveTableRow highlighted", () => {
+  it("marks the row the seller just created", () => {
+    render(
+      <TkTableFrame>
+        <table>
+          <tbody>
+            <TkInteractiveTableRow aria-label="New" highlighted onActivate={() => undefined}>
+              <td>x</td>
+            </TkInteractiveTableRow>
+          </tbody>
+        </table>
+      </TkTableFrame>,
+    );
+    expect(screen.getByLabelText("New").getAttribute("data-highlighted")).toBe("true");
+  });
+});

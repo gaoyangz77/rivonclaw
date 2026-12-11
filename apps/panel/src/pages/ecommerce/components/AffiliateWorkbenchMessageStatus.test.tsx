@@ -48,10 +48,12 @@ function row(id: string, conversationStatus: GQL.AffiliateChannelConversationSta
 }
 function mock(
   input: object,
-  items: Array<Omit<ReturnType<typeof row>, "lastPendingAt" | "replyToLifecycleEventId"> & {
-    lastPendingAt: string | null;
-    replyToLifecycleEventId: string | null;
-  }>,
+  items: Array<
+    Omit<ReturnType<typeof row>, "lastPendingAt" | "replyToLifecycleEventId"> & {
+      lastPendingAt: string | null;
+      replyToLifecycleEventId: string | null;
+    }
+  >,
   cursor: string | null = null,
   delay = 0,
 ) {
@@ -160,12 +162,16 @@ it("keeps the chosen status on pagination and discards a late page after switchi
 
 it("opens seller-only history with a real message time and no pending reply event", async () => {
   const pending = mock({}, []);
-  const all = mock({ statusFilter: "ALL" }, [{
-    ...row("solsole96", State.Resolved),
-    channel: "PLATFORM_CHAT", sourceLabel: "MXTK-06",
-    lastPendingAt: null, replyToLifecycleEventId: null,
-    conversationAt: "2026-10-12T03:39:07Z",
-  }]);
+  const all = mock({ statusFilter: "ALL" }, [
+    {
+      ...row("solsole96", State.Resolved),
+      channel: "PLATFORM_CHAT",
+      sourceLabel: "MXTK-06",
+      lastPendingAt: null,
+      replyToLifecycleEventId: null,
+      conversationAt: "2026-10-12T03:39:07Z",
+    },
+  ]);
   const open = renderMessages([pending, all]);
   await waitFor(() => expect(pending.result).toHaveBeenCalledOnce());
   selectStatus("全部");
@@ -173,8 +179,12 @@ it("opens seller-only history with a real message time and no pending reply even
   expect(screen.getByText("solsole96")).toBeTruthy();
   expect(document.querySelector(".affiliate-workbench-cell-waiting")).toBeNull();
   fireEvent.click(screen.getByText("solsole96"));
-  expect(open).toHaveBeenCalledWith(expect.objectContaining({
-    creatorRelationshipId: "solsole96", initialTab: "conversation",
-    replyToLifecycleEventId: undefined, hasPendingProposal: false,
-  }));
+  expect(open).toHaveBeenCalledWith(
+    expect.objectContaining({
+      creatorRelationshipId: "solsole96",
+      initialTab: "conversation",
+      replyToLifecycleEventId: undefined,
+      hasPendingProposal: false,
+    }),
+  );
 });

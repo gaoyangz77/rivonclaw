@@ -8,7 +8,6 @@ import i18n from "../../../i18n/index.js";
 import { AFFILIATE_RELATIONSHIP_CONTENTS_QUERY } from "../../../api/shops-queries.js";
 import { AffiliateSampleContentSection } from "./AffiliateSampleContentSection.js";
 
-
 function post(id: number, patch: Record<string, unknown> = {}) {
   return {
     __typename: "AffiliateSampleContent",
@@ -41,7 +40,11 @@ function renderSection(
   return render(<MockedProvider mocks={mocks}>{ui}</MockedProvider>);
 }
 
-function contentsMock(items: unknown[], extra: { hasMore?: boolean; nextCursor?: string | null } = {}, cursor?: string) {
+function contentsMock(
+  items: unknown[],
+  extra: { hasMore?: boolean; nextCursor?: string | null } = {},
+  cursor?: string,
+) {
   const input: Record<string, unknown> = {
     creatorRelationshipId: "creator-1",
     sampleApplicationRecordId: "sample-1",
@@ -145,7 +148,9 @@ describe("AffiliateSampleContentSection", () => {
       <AffiliateSampleContentSection
         sample={{ id: "sample-1", observedContentCount: 1, ...shipped }}
         creatorRelationshipId="creator-1"
-        previews={asContents([post(1, { contentFormat: "LIVE", tiktokUrl: null, coverImageUrl: null })])}
+        previews={asContents([
+          post(1, { contentFormat: "LIVE", tiktokUrl: null, coverImageUrl: null }),
+        ])}
       />,
     );
     expect(screen.queryByRole("link")).toBeNull();
@@ -170,26 +175,40 @@ describe("AffiliateSampleContentSection", () => {
   describe("when there are no posts", () => {
     const empty = (patch: Record<string, unknown>) => (
       <AffiliateSampleContentSection
-        sample={{ id: "sample-1", observedContentCount: 0, sampleWorkStatus: GQL.SampleWorkStatus.RequestPendingReview, ...patch }}
+        sample={{
+          id: "sample-1",
+          observedContentCount: 0,
+          sampleWorkStatus: GQL.SampleWorkStatus.RequestPendingReview,
+          ...patch,
+        }}
         creatorRelationshipId="creator-1"
         previews={[]}
       />
     );
 
     it("says so after shipment", () => {
-      const { container } = renderSection(empty({ sampleWorkStatus: GQL.SampleWorkStatus.DeliveredAwaitingContent }));
+      const { container } = renderSection(
+        empty({ sampleWorkStatus: GQL.SampleWorkStatus.DeliveredAwaitingContent }),
+      );
       expect(screen.getByText("还没有内容")).toBeTruthy();
       expect(screen.getByText("达人发布带这件商品的视频或直播后，会显示在这里。")).toBeTruthy();
       expect(container.querySelector(".tk-v1-empty-state-compact")).not.toBeNull();
     });
 
     it("says so when a tracking number proves shipment", () => {
-      renderSection(empty({ sampleWorkStatus: GQL.SampleWorkStatus.ApprovedAwaitingShipment, trackingNumber: "YT1" }));
+      renderSection(
+        empty({
+          sampleWorkStatus: GQL.SampleWorkStatus.ApprovedAwaitingShipment,
+          trackingNumber: "YT1",
+        }),
+      );
       expect(screen.getByText("还没有内容")).toBeTruthy();
     });
 
     it("shows nothing before shipment", () => {
-      const { container } = renderSection(empty({ sampleWorkStatus: GQL.SampleWorkStatus.ApprovedAwaitingShipment }));
+      const { container } = renderSection(
+        empty({ sampleWorkStatus: GQL.SampleWorkStatus.ApprovedAwaitingShipment }),
+      );
       expect(container.textContent).toBe("");
     });
   });

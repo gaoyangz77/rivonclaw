@@ -15,7 +15,14 @@ describe("AffiliateCampaignLowYieldNotice", () => {
   it("states the facts and offers both actions", () => {
     const onEdit = vi.fn();
     const onKeep = vi.fn();
-    render(<AffiliateCampaignLowYieldNotice facts={FACTS} keeping={false} onEdit={onEdit} onKeep={onKeep} />);
+    render(
+      <AffiliateCampaignLowYieldNotice
+        facts={FACTS}
+        keeping={false}
+        onEdit={onEdit}
+        onKeep={onKeep}
+      />,
+    );
 
     const notice = screen.getByTestId("campaign-low-yield-notice");
     expect(notice.textContent).toContain("最近 20 轮搜索没有找到新的合格达人");
@@ -42,7 +49,11 @@ describe("AffiliateCampaignLowYieldNotice", () => {
   });
 
   it("disables keeping while the dismissal is in flight", () => {
-    render(<AffiliateCampaignLowYieldNotice facts={FACTS} keeping onEdit={vi.fn()} onKeep={vi.fn()} />);
-    expect((screen.getByRole("button", { name: "保持现状" }) as HTMLButtonElement).disabled).toBe(true);
+    render(
+      <AffiliateCampaignLowYieldNotice facts={FACTS} keeping onEdit={vi.fn()} onKeep={vi.fn()} />,
+    );
+    expect((screen.getByRole("button", { name: "保持现状" }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
   });
 });

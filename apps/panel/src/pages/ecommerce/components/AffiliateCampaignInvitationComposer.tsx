@@ -3,8 +3,17 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation } from "@apollo/client/react";
 import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
-import { Select } from "../../../components/inputs/Select.js";
-import { TkAlert, TkButton, TkPrivate } from "../../../components/design-system/index.js";
+import {
+  TkAlert,
+  TkButton,
+  TkChoiceSelect,
+  TkDisclosure,
+  TkFormGroup,
+  TkFormStack,
+  TkKeyValueList,
+  TkPrivate,
+  TkText,
+} from "../../../components/design-system/index.js";
 import {
   AFFILIATE_CHAT_CAMPAIGN_TEMPLATES_QUERY,
   SEND_AFFILIATE_CAMPAIGN_INVITATION_MUTATION,
@@ -123,26 +132,29 @@ export function AffiliateCampaignInvitationComposer({
     );
   if (!templates.length) return null;
   return (
-    <div className="affiliate-message-campaign-invitation">
-      <TkButton
-        variant="secondary"
-        size="sm"
-        disabled={disabled || busy || !shopId}
-        onClick={() => setOpen((value) => !value)}
-        aria-expanded={open}
-        title={t(`${prefix}hint`)}
-      >
-        {t(`${prefix}title`)}
-      </TkButton>
+    <TkFormStack gap="sm" className="affiliate-message-campaign-invitation">
+      <div>
+        <TkButton
+          variant="secondary"
+          size="sm"
+          disabled={disabled || busy || !shopId}
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          title={t(`${prefix}hint`)}
+        >
+          {t(`${prefix}title`)}
+        </TkButton>
+      </div>
       {open ? (
         <>
-          <Select
+          <TkChoiceSelect
+            label={t(`${prefix}select`)}
+            labelInfo={t(`${prefix}hint`)}
             value={campaignId}
             onChange={(value) => {
               setCampaignId(value);
               setError(null);
             }}
-            className="affiliate-message-campaign-select"
             disabled={disabled || busy}
             searchable
             options={templates.map((template) => ({
@@ -150,93 +162,88 @@ export function AffiliateCampaignInvitationComposer({
               label: template.name,
               sensitive: true,
             }))}
-            ariaLabel={t(`${prefix}select`)}
             placeholder={t(`${prefix}select`)}
             searchPlaceholder={t(`${prefix}search`)}
           />
           {selected ? (
             <>
-              <details className="affiliate-message-campaign-terms">
-                <summary>{t("ecommerce.affiliateWorkspace.campaignReply.details")}</summary>
-                <div className="affiliate-message-campaign-terms-popover">
-                  <header className="affiliate-message-campaign-preview-header">
-                    <h4>{t(`${previewPrefix}preview`)}</h4>
-                    <div className="affiliate-message-campaign-preview-name">
+              <TkDisclosure label={t(`${previewPrefix}details`)}>
+                <TkFormGroup
+                  divider={false}
+                  title={t(`${previewPrefix}preview`)}
+                  description={
+                    <>
                       <TkPrivate>{selected.name}</TkPrivate>
-                    </div>
-                    <p>
+                      <br />
                       {t(`${prefix}terms`, {
                         count: selected.products.length,
                         days: selected.endDays,
                       })}
-                    </p>
-                  </header>
-                  <div className="affiliate-message-campaign-preview-products">
-                    {selected.products.map((product) => (
-                      <section
-                        className="affiliate-message-campaign-preview-product"
-                        key={product.productId}
-                      >
-                        <div className="affiliate-message-campaign-preview-product-id">
-                          <span>{t(`${previewPrefix}productId`)}</span>
-                          <TkPrivate>{product.productId}</TkPrivate>
-                        </div>
-                        <dl className="affiliate-message-campaign-preview-rates">
-                          <div>
-                            <dt>{t(`${previewPrefix}commission`)}</dt>
-                            <dd>{product.commissionRatePercent}%</dd>
-                          </div>
-                          <div>
-                            <dt>{t(`${previewPrefix}adsCommission`)}</dt>
-                            <dd>{product.shopAdsCommissionRatePercent}%</dd>
-                          </div>
-                        </dl>
-                      </section>
-                    ))}
-                  </div>
-                  <dl className="affiliate-message-campaign-preview-contact">
-                    <div>
-                      <dt>{t(`${previewPrefix}contactEmail`)}</dt>
-                      <dd>
-                        <TkPrivate>{selected.sellerContactEmail || "—"}</TkPrivate>
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{t(`${previewPrefix}sample`)}</dt>
-                      <dd>
-                        {t(
+                    </>
+                  }
+                >
+                  <TkKeyValueList
+                    columns="single"
+                    labelWidth="sm"
+                    items={[
+                      ...selected.products.flatMap((product) => [
+                        {
+                          id: `${product.productId}:id`,
+                          label: t(`${previewPrefix}productId`),
+                          value: product.productId,
+                          sensitive: true,
+                        },
+                        {
+                          id: `${product.productId}:commission`,
+                          label: t(`${previewPrefix}commission`),
+                          value: `${product.commissionRatePercent}%`,
+                        },
+                        {
+                          id: `${product.productId}:adsCommission`,
+                          label: t(`${previewPrefix}adsCommission`),
+                          value: `${product.shopAdsCommissionRatePercent}%`,
+                        },
+                      ]),
+                      {
+                        id: "contactEmail",
+                        label: t(`${previewPrefix}contactEmail`),
+                        value: selected.sellerContactEmail || "—",
+                        sensitive: true,
+                      },
+                      {
+                        id: "sample",
+                        label: t(`${previewPrefix}sample`),
+                        value: t(
                           `${prefix}${selected.isSampleApprovalExempt ? "sampleExempt" : "sampleApproval"}`,
-                        )}
-                      </dd>
-                    </div>
-                  </dl>
-                  <p className="affiliate-message-campaign-preview-note">
+                        ),
+                      },
+                    ]}
+                  />
+                  <TkText as="p" tone="muted" size="supporting">
                     {t(`${previewPrefix}previewNote`)}
-                  </p>
-                </div>
-              </details>
-              <TkButton
-                variant="primary"
-                size="sm"
-                disabled={!configured || busy || disabled}
-                onClick={() => void submit()}
-              >
-                {busy ? t("common.loading") : t(`${prefix}send`)}
-              </TkButton>
-              {!configured ? (
-                <span className="form-hint" role="alert">
-                  {t(`${prefix}incomplete`)}
-                </span>
+                  </TkText>
+                </TkFormGroup>
+              </TkDisclosure>
+              {!configured ? <TkAlert tone="warning">{t(`${prefix}incomplete`)}</TkAlert> : null}
+              {error ? (
+                <TkAlert tone="danger" title={t(`${prefix}failed`)}>
+                  {error}
+                </TkAlert>
               ) : null}
+              <div>
+                <TkButton
+                  variant="primary"
+                  size="sm"
+                  disabled={!configured || busy || disabled}
+                  onClick={() => void submit()}
+                >
+                  {busy ? t("common.loading") : t(`${prefix}send`)}
+                </TkButton>
+              </div>
             </>
-          ) : null}
-          {error ? (
-            <TkAlert tone="danger" title={t(`${prefix}failed`)}>
-              {error}
-            </TkAlert>
           ) : null}
         </>
       ) : null}
-    </div>
+    </TkFormStack>
   );
 }

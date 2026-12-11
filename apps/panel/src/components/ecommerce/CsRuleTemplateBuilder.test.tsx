@@ -39,7 +39,7 @@ describe("CsRuleTemplateBuilder", () => {
 
     render(<CsRuleTemplateBuilder applyMode="manual" onApplyPrompt={onApplyPrompt} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "3C 数码" }));
+    fireEvent.click(screen.getByRole("radio", { name: "3C 数码" }));
     fireEvent.click(screen.getByRole("radio", { name: "≤ $30" }));
     expect(onApplyPrompt).not.toHaveBeenCalled();
 
@@ -54,7 +54,7 @@ describe("CsRuleTemplateBuilder", () => {
   it("supports immediate mode", () => {
     const onApplyPrompt = vi.fn();
     render(<CsRuleTemplateBuilder applyMode="immediate" onApplyPrompt={onApplyPrompt} />);
-    fireEvent.click(screen.getByRole("button", { name: "美妆个护" }));
+    fireEvent.click(screen.getByRole("radio", { name: "美妆个护" }));
     expect(onApplyPrompt).toHaveBeenCalledWith(
       expect.stringContaining("美妆个护"),
       expect.objectContaining({ category: "beauty" }),

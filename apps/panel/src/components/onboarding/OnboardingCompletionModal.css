@@ -1,4 +1,4 @@
-/* CSS ownership: OnboardingCompletionModal. */
+/* CSS ownership: OnboardingCompletionModal (layout only). */
 
 .onboarding-completion-grid {
   display: grid;
@@ -15,21 +15,4 @@
 /* A stagger slot is the grid item; the card inside fills its height. */
 .onboarding-completion-card-slot {
   display: grid;
-}
-
-.onboarding-completion-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--tk-v1-space-3);
-}
-
-.onboarding-completion-card-copy {
-  display: grid;
-  gap: var(--tk-v1-space-1);
-}
-
-.onboarding-completion-card-actions {
-  display: flex;
-  align-items: center;
 }

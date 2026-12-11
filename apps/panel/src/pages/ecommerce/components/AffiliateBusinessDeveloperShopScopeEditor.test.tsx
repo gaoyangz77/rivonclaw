@@ -24,7 +24,12 @@ vi.mock("../../../store/EntityStoreProvider.js", () => ({
   useEntityStore: () => storeState,
 }));
 
-function shop(id: string, region: string | null, name: string, extra: Record<string, unknown> = {}) {
+function shop(
+  id: string,
+  region: string | null,
+  name: string,
+  extra: Record<string, unknown> = {},
+) {
   return {
     id,
     platform: "TIKTOK_SHOP",
@@ -78,9 +83,7 @@ function checkboxFor(label: string): HTMLInputElement {
 describe("AffiliateBusinessDeveloperShopScopeEditor", () => {
   it("makes All shops an explicit choice with no region or shop checkboxes", () => {
     useShops([shop("us-1", "US", "Shop A")]);
-    render(
-      <Harness initial={{ shopScopeMode: "ALL", regions: [], shopIds: [] }} />,
-    );
+    render(<Harness initial={{ shopScopeMode: "ALL", regions: [], shopIds: [] }} />);
     expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
     const [all, specificChoice] = screen.getAllByRole("radio") as HTMLInputElement[];
     expect(all.checked).toBe(true);
@@ -92,10 +95,7 @@ describe("AffiliateBusinessDeveloperShopScopeEditor", () => {
     useShops([shop("us-1", "US", "Shop A")]);
     const onChange = vi.fn();
     render(
-      <Harness
-        initial={{ shopScopeMode: "ALL", regions: [], shopIds: [] }}
-        onChange={onChange}
-      />,
+      <Harness initial={{ shopScopeMode: "ALL", regions: [], shopIds: [] }} onChange={onChange} />,
     );
     fireEvent.click(screen.getAllByRole("radio")[1]);
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ shopScopeMode: "SPECIFIC" }));
@@ -110,7 +110,11 @@ describe("AffiliateBusinessDeveloperShopScopeEditor", () => {
   });
 
   it("grants a whole region: its shops show as included and individual ids are dropped", () => {
-    useShops([shop("us-1", "US", "Shop A"), shop("us-2", "US", "Shop B"), shop("gb-1", "GB", "Shop C")]);
+    useShops([
+      shop("us-1", "US", "Shop A"),
+      shop("us-2", "US", "Shop B"),
+      shop("gb-1", "GB", "Shop C"),
+    ]);
     const onChange = vi.fn();
     render(<Harness initial={specific([], ["us-1", "gb-1"])} onChange={onChange} />);
 
@@ -188,7 +192,11 @@ describe("AffiliateBusinessDeveloperShopScopeEditor", () => {
   });
 
   it("selects every region that has shops as a whole-region grant, and clears", () => {
-    useShops([shop("us-1", "US", "Shop A"), shop("gb-1", "GB", "Shop B"), shop("x-1", null, "Shop X")]);
+    useShops([
+      shop("us-1", "US", "Shop A"),
+      shop("gb-1", "GB", "Shop B"),
+      shop("x-1", null, "Shop X"),
+    ]);
     const onChange = vi.fn();
     render(<Harness initial={specific([], ["us-1"])} onChange={onChange} />);
 

@@ -1,0 +1,45 @@
+/* CSS ownership: Design System slide panes (TkSlidePanes; README 6.53). */
+
+.tk-v1-slide-panes {
+  height: min(820px, 76dvh);
+  min-height: 520px;
+  overflow: hidden;
+}
+
+.tk-v1-slide-panes-track {
+  display: flex;
+  width: 200%;
+  height: 100%;
+  transform: translateX(0);
+  transition: transform var(--tk-v1-duration-slow) var(--tk-v1-ease-emphasized);
+}
+
+.tk-v1-slide-panes[data-view="second"] .tk-v1-slide-panes-track {
+  transform: translateX(-50%);
+}
+
+.tk-v1-slide-pane {
+  display: flex;
+  flex: 0 0 50%;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+/* The pane's heading and filters keep the Design System's inset (TkPanelHeader, TkPanelBody); the
+   table frame is flush and takes the rest of the height, scrolling on its own. */
+.tk-v1-slide-pane > .tk-v1-table-frame {
+  flex: 1;
+  min-height: 0;
+}
+
+.tk-v1-slide-pane[aria-hidden="true"] {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-v1-slide-panes-track {
+    transition: none;
+  }
+}

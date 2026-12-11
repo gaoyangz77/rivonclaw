@@ -329,7 +329,9 @@ export const InventoryGoodsTableSection = observer(function InventoryGoodsTableS
                                 <TkBadge tone="info">{t("ecommerce.inventory.isBattery")}</TkBadge>
                               )}
                               {good.isHazmat && (
-                                <TkBadge tone="warning">{t("ecommerce.inventory.isHazmat")}</TkBadge>
+                                <TkBadge tone="warning">
+                                  {t("ecommerce.inventory.isHazmat")}
+                                </TkBadge>
                               )}
                             </TkCluster>
                           ) : (

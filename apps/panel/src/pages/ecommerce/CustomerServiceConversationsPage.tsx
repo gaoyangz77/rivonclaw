@@ -1023,22 +1023,22 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
         !effectiveMilestones.csQuickstartDone &&
         !onboardingState.dismissedModuleGuides.cs &&
         !onboardingState.assistantDismissed && (
-          <TkPanel variant="subtle" padding="sm" className="cs-nux-page-banner">
-            <div className="cs-nux-page-banner-row">
-              <div className="cs-nux-page-banner-copy">
-                <strong>{t("onboardingCs.bannerTitle")}</strong>
-                <span>{t("onboardingCs.bannerDescription")}</span>
-              </div>
-              <div className="cs-nux-page-banner-actions">
+          <TkAlert
+            tone="info"
+            title={t("onboardingCs.bannerTitle")}
+            actions={
+              <>
                 <TkButton variant="primary" size="sm" onClick={() => setQuickstartOpen(true)}>
                   {t("onboardingCs.bannerCta")}
                 </TkButton>
                 <TkButton variant="ghost" size="sm" onClick={() => dismissModuleGuide("cs")}>
                   {t("onboardingCs.bannerDismiss")}
                 </TkButton>
-              </div>
-            </div>
-          </TkPanel>
+              </>
+            }
+          >
+            {t("onboardingCs.bannerDescription")}
+          </TkAlert>
         )}
 
       <TkPanel as="section" padding="none" clip className="cs-workspace-panel">

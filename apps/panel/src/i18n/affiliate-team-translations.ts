@@ -2793,6 +2793,9 @@ const creatorAddCopy = {
     creatorAddTagsEmpty:
       "No manual tags exist yet. Create tags in the tag catalog first to select them here.",
     creatorAddTagsNoMatch: "No tags match your search.",
+    creatorAddNotesTitle: "Notes and tags",
+    creatorAddTagsSelected: "Selected tags",
+    creatorAddTagsOptions: "Available tags",
   },
   zh: {
     creatorAddButton: "添加达人",
@@ -2816,6 +2819,9 @@ const creatorAddCopy = {
     creatorAddTagSearchPlaceholder: "搜索已有标签",
     creatorAddTagsEmpty: "还没有人工标签。这里只能选择已有标签，请先在标签目录中创建。",
     creatorAddTagsNoMatch: "没有匹配的标签。",
+    creatorAddNotesTitle: "备注与标签",
+    creatorAddTagsSelected: "已选标签",
+    creatorAddTagsOptions: "可选标签",
   },
   de: {
     creatorAddButton: "Creator hinzufügen",
@@ -2843,6 +2849,9 @@ const creatorAddCopy = {
     creatorAddTagsEmpty:
       "Es gibt noch keine manuellen Tags. Hier können nur vorhandene Tags gewählt werden; lege sie zuerst im Tag-Katalog an.",
     creatorAddTagsNoMatch: "Keine passenden Tags.",
+    creatorAddNotesTitle: "Notizen und Tags",
+    creatorAddTagsSelected: "Ausgewählte Tags",
+    creatorAddTagsOptions: "Verfügbare Tags",
   },
   es: {
     creatorAddButton: "Añadir creador",
@@ -2869,6 +2878,9 @@ const creatorAddCopy = {
     creatorAddTagsEmpty:
       "Aún no hay etiquetas manuales. Aquí solo se pueden elegir etiquetas existentes; créalas antes en el catálogo de etiquetas.",
     creatorAddTagsNoMatch: "Ninguna etiqueta coincide con la búsqueda.",
+    creatorAddNotesTitle: "Notas y etiquetas",
+    creatorAddTagsSelected: "Etiquetas seleccionadas",
+    creatorAddTagsOptions: "Etiquetas disponibles",
   },
   fr: {
     creatorAddButton: "Ajouter un créateur",
@@ -2895,6 +2907,9 @@ const creatorAddCopy = {
     creatorAddTagsEmpty:
       "Aucun tag manuel pour l'instant. Ici, on ne peut choisir que des tags existants ; créez-les d'abord dans le catalogue de tags.",
     creatorAddTagsNoMatch: "Aucun tag ne correspond à la recherche.",
+    creatorAddNotesTitle: "Notes et tags",
+    creatorAddTagsSelected: "Tags sélectionnés",
+    creatorAddTagsOptions: "Tags disponibles",
   },
   id: {
     creatorAddButton: "Tambah kreator",
@@ -2921,6 +2936,9 @@ const creatorAddCopy = {
     creatorAddTagsEmpty:
       "Belum ada tag manual. Di sini hanya bisa memilih tag yang sudah ada; buat dulu di katalog tag.",
     creatorAddTagsNoMatch: "Tidak ada tag yang cocok.",
+    creatorAddNotesTitle: "Catatan dan tag",
+    creatorAddTagsSelected: "Tag yang dipilih",
+    creatorAddTagsOptions: "Tag yang tersedia",
   },
   it: {
     creatorAddButton: "Aggiungi creator",
@@ -2947,6 +2965,9 @@ const creatorAddCopy = {
     creatorAddTagsEmpty:
       "Non ci sono ancora tag manuali. Qui si possono scegliere solo tag esistenti; creali prima nel catalogo dei tag.",
     creatorAddTagsNoMatch: "Nessun tag corrisponde alla ricerca.",
+    creatorAddNotesTitle: "Note e tag",
+    creatorAddTagsSelected: "Tag selezionati",
+    creatorAddTagsOptions: "Tag disponibili",
   },
   th: {
     creatorAddButton: "เพิ่มครีเอเตอร์",
@@ -2971,6 +2992,9 @@ const creatorAddCopy = {
     creatorAddTagSearchPlaceholder: "ค้นหาแท็กที่มีอยู่",
     creatorAddTagsEmpty: "ยังไม่มีแท็กด้วยตนเอง ที่นี่เลือกได้เฉพาะแท็กที่มีอยู่ โปรดสร้างในแคตตาล็อกแท็กก่อน",
     creatorAddTagsNoMatch: "ไม่มีแท็กที่ตรงกับการค้นหา",
+    creatorAddNotesTitle: "บันทึกและแท็ก",
+    creatorAddTagsSelected: "แท็กที่เลือก",
+    creatorAddTagsOptions: "แท็กที่เลือกได้",
   },
 } as const;
 

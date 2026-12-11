@@ -5,7 +5,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { applySnapshot } from "mobx-state-tree";
 import { runtimeStatusStore } from "../../store/runtime-status-store.js";
 import { TkPrivate } from "../../components/design-system/index.js";
-import { campaignProductReference, campaignShopDisplayName } from "./AffiliateCampaignPage.js";
+import { campaignProductReference, campaignShopDisplayName } from "./affiliate-campaign-view.js";
 import { sampleReviewRowProductLabel } from "./AffiliateManagementPage.js";
 import type { AffiliateSampleProposalReviewRow } from "./AffiliateManagementPage.js";
 
@@ -82,7 +82,9 @@ describe("product images on the ecommerce pages", () => {
   it("opts the Campaign product covers into masking", () => {
     // Every Campaign product cover (list row, detail overview, per-product rates) is drawn by the
     // shared ProductTableCell, whose image opts into masking.
-    const source = pageSource("AffiliateCampaignPage.tsx");
+    const source =
+      pageSource("components/AffiliateCampaignDirectory.tsx") +
+      pageSource("components/CampaignDetailOverview.tsx");
     expect(source).toMatch(
       /<ProductTableCell[\s\S]*?imageUrl=\{campaign\.productSnapshot\?\.coverImage\}/,
     );
@@ -118,12 +120,13 @@ describe("product images on the ecommerce pages", () => {
   });
 
   it("masks the plain <img> product previews by falling back to the empty state", () => {
-    const source = pageSource("AffiliateCampaignPage.tsx");
-
-    // A plain <img> cannot carry RemoteMediaImage's masked branch, so the cover
-    // must not even be requested while privacy mode is on.
-    expect(source).toContain("{rowPreview.coverImage && !privacyMode ? (");
-    expect(source).toContain("{productPreview.coverImage && !privacyMode ? (");
+    // The wizard's product parts draw the cover as a plain <img>, which cannot carry
+    // RemoteMediaImage's masked branch, so no cover address may be passed while privacy mode is on.
+    const scope = pageSource("components/campaign-wizard/WizardScopeStep.tsx");
+    expect(scope).toContain("cover={privacyMode ? null : rowPreview.coverImage}");
+    expect(scope).toContain("cover={privacyMode ? null : item.coverImage}");
+    const message = pageSource("components/campaign-wizard/WizardMessageStep.tsx");
+    expect(message).toContain("cover={privacyMode ? null : productPreview.coverImage}");
   });
 });
 
@@ -200,7 +203,7 @@ describe("seller SKU text on the ecommerce pages", () => {
 describe("shop-label resolution", () => {
   it("resolves every ecommerce page's shop labels through the shared resolver", () => {
     for (const fileName of [
-      "AffiliateCampaignPage.tsx",
+      "affiliate-campaign-view.ts",
       "AffiliateManagementPage.tsx",
       "CustomerServiceConversationsPage.tsx",
       "ProductKnowledgePage.tsx",

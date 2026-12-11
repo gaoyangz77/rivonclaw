@@ -69,17 +69,18 @@ describe("Campaign guidance presentation", () => {
 
   it("keeps a stale checklist visible and asks for an update", () => {
     const onRequest = vi.fn();
-    const { container } = render(
+    render(
       <AffiliateCampaignGuidancePreview
         state={{ status: "ready", checklist, restatement: null }}
         stale
         onRequest={onRequest}
       />,
     );
-    expect(container.querySelector(".affiliate-guidance-preview.is-stale")).toBeTruthy();
     expect(screen.getByText("粉丝至少 5000")).toBeTruthy();
-    expect(screen.getByText(/搜索方向说明已修改/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "更新执行清单" }));
+    expect(screen.getByRole("status").textContent).toContain("搜索方向说明已修改");
+    const update = screen.getByRole("button", { name: "更新执行清单" });
+    expect(update.className).toContain("tk-v1-button-primary");
+    fireEvent.click(update);
     expect(onRequest).toHaveBeenCalledTimes(1);
   });
 
@@ -164,8 +165,7 @@ describe("Campaign guidance presentation", () => {
       />,
     );
     expect(container.textContent).toContain("类目专长（beauty, home）");
-    const groups = () =>
-      Array.from(container.querySelectorAll(".affiliate-guidance-usage-groups section"));
+    const groups = () => Array.from(container.querySelectorAll("section"));
     expect(groups()[0]?.textContent).toContain("内容语言");
     expect(groups()[2]?.textContent).not.toContain("内容语言");
     rerender(

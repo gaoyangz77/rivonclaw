@@ -129,7 +129,9 @@ function createMockShop(overrides?: {
     messageAutoTranslation: overrides?.messageAutoTranslation ?? null,
     escalationChannelId: overrides?.escalationChannelId ?? null,
     escalationRecipientId: overrides?.escalationRecipientId ?? null,
-    reviewOptimization: null as NonNullable<QuickstartShopHandle["services"]>["customerService"] extends infer C
+    reviewOptimization: null as NonNullable<
+      QuickstartShopHandle["services"]
+    >["customerService"] extends infer C
       ? C extends { reviewOptimization?: infer R }
         ? R
         : never
@@ -284,9 +286,11 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
     expect(screen.getByText(/以店铺客服身份回复/)).toBeTruthy();
 
     // Configure category & cap
-    fireEvent.click(screen.getByRole("button", { name: "3C 数码" }));
+    fireEvent.click(screen.getByRole("radio", { name: "3C 数码" }));
     fireEvent.click(screen.getByRole("radio", { name: "≤ $15" }));
-    const promptInput = screen.getByLabelText("业务提示词（回复规则与语气）") as HTMLTextAreaElement;
+    const promptInput = screen.getByLabelText(
+      "业务提示词（回复规则与语气）",
+    ) as HTMLTextAreaElement;
     expect(promptInput.value).toContain("3C 数码");
     expect(promptInput.value).toContain("≤ $15");
 
@@ -389,12 +393,7 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
     mockEntityStore.ensureShopAiRunner = ensureRunner;
 
     render(
-      <CustomerServiceQuickstartWizard
-        isOpen
-        onClose={vi.fn()}
-        shop={shop1.shop}
-        isDemo={false}
-      />,
+      <CustomerServiceQuickstartWizard isOpen onClose={vi.fn()} shop={shop1.shop} isDemo={false} />,
     );
 
     expect(screen.getByText(/多店时一次应用到全部 2 家跟随店铺/)).toBeTruthy();
@@ -449,12 +448,7 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
     mockEntityStore.setShopSettingDefault = setDefault;
 
     render(
-      <CustomerServiceQuickstartWizard
-        isOpen
-        onClose={vi.fn()}
-        shop={shop1.shop}
-        isDemo={false}
-      />,
+      <CustomerServiceQuickstartWizard isOpen onClose={vi.fn()} shop={shop1.shop} isDemo={false} />,
     );
 
     fireEvent.click(screen.getByRole("radio", { name: "仅当前店铺" }));
@@ -568,9 +562,7 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
       { value: "", label: "无" },
       { value: "feishu:acc-1", label: "飞书 - 运营群" },
     ];
-    mockEscalation.escalationRecipientOptions = [
-      { value: "ou_123", label: "店长小王 (ou_123)" },
-    ];
+    mockEscalation.escalationRecipientOptions = [{ value: "ou_123", label: "店长小王 (ou_123)" }];
 
     const onClose = vi.fn();
 
@@ -608,14 +600,7 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
     setFirstRunModalDismissed(true);
     const onClose = vi.fn();
 
-    render(
-      <CustomerServiceQuickstartWizard
-        isOpen
-        onClose={onClose}
-        shop={null}
-        isDemo
-      />,
-    );
+    render(<CustomerServiceQuickstartWizard isOpen onClose={onClose} shop={null} isDemo />);
 
     expect(screen.getByTestId("cs-wizard-no-shop")).toBeTruthy();
     expect(screen.getByText("尚未连接真实 TikTok 店铺")).toBeTruthy();
@@ -654,7 +639,7 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
     expect(screen.getByTestId("guided-coach-card").textContent).toContain("1 / 6");
 
     fireEvent.click(screen.getByTestId("guided-coach-next"));
-    expectOnlyOneActiveFocus(screen.getByRole("group", { name: "店铺主营类目" }));
+    expectOnlyOneActiveFocus(screen.getByRole("radiogroup", { name: "店铺主营类目" }));
     expect(screen.getByTestId("guided-coach-card").textContent).toContain("2 / 6");
 
     fireEvent.click(screen.getByTestId("guided-coach-next"));
@@ -685,7 +670,7 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
       screen.getByRole("checkbox", { name: "超出补偿上限或售后规则金额时" }),
     );
     fireEvent.click(screen.getByTestId("guided-coach-next"));
-    expectOnlyOneActiveFocus(screen.getByText("第二部分 · 通知发到哪里"));
+    expectOnlyOneActiveFocus(screen.getByText("通知发到哪里"));
     fireEvent.click(screen.getByTestId("guided-coach-next"));
     expectOnlyOneActiveFocus(screen.getByRole("button", { name: "仅用站内待处理，下一步" }));
 
@@ -759,7 +744,9 @@ describe("CustomerServiceQuickstartWizard (4-step account-first deployment)", ()
   it("says who to ask when the chosen account has nobody to send to", () => {
     installMockHost(["backendChannels"]);
     mockEscalation.draftEscalationChannel = "feishu:cli_1";
-    mockEscalation.escalationChannelSelectOptions = [{ value: "feishu:cli_1", label: "飞书 - 运营" }];
+    mockEscalation.escalationChannelSelectOptions = [
+      { value: "feishu:cli_1", label: "飞书 - 运营" },
+    ];
     mockEscalation.noRecipients = true;
     renderEscalationStep();
 

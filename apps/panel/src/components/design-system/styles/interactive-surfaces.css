@@ -350,3 +350,17 @@
     transition: none;
   }
 }
+
+/* A custom data surface takes the same hover elevation as a section card without inheriting the
+   card's layout, spacing, background or radius. */
+.data-card-hover {
+  transition:
+    border-color var(--tk-v1-duration-base) var(--tk-v1-ease-standard),
+    box-shadow var(--tk-v1-duration-base) var(--tk-v1-ease-standard);
+}
+
+.data-card-hover:hover,
+.data-card-hover:focus-within {
+  border-color: var(--tk-v1-border-strong);
+  box-shadow: var(--tk-v1-elevation-1);
+}
