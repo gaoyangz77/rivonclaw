@@ -2377,7 +2377,7 @@
 .affiliate-conversation-message-seller {
   align-self: flex-end;
   border-color: color-mix(in srgb, var(--tk-v1-accent) 20%, var(--tk-v1-border-subtle));
-  background: #edf4fc;
+  background: var(--tk-v1-info-soft);
 }
 
 [data-theme="dark"] .affiliate-conversation-message-seller,

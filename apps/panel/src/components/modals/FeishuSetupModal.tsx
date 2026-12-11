@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import QRCode from "qrcode";
 import { pollFeishuSetup, retryFeishuCallbackSetup, startFeishuSetup } from "../../api/channels.js";
 import { TkModal as Modal } from "../design-system/Overlays.js";
-import { TkAlert, TkButton, TkCluster, TkLoadingState } from "../design-system/index.js";
+import { TK_QR_COLORS, TkAlert, TkButton, TkCluster, TkLoadingState } from "../design-system/index.js";
 
 type Phase = "starting" | "scanning" | "refreshing" | "permission" | "verifying" | "error";
 type SetupToken = { aborted: boolean; controller: AbortController };
@@ -113,7 +113,7 @@ export function FeishuSetupModal({
           const qrData = await QRCode.toDataURL(currentVerificationUrl, {
             margin: 1,
             width: 250,
-            color: { dark: "#000000FF", light: "#FFFFFFFF" },
+            color: TK_QR_COLORS,
           });
           if (token.aborted) return;
           setQrImageUrl(qrData);

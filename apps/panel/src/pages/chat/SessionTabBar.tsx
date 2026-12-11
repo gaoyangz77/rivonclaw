@@ -82,24 +82,16 @@ function channelI18nSuffix(key: string): string {
 }
 
 /**
- * Cycling color palette for session tab dots.
- * 12 perceptually distinct hues, evenly spaced on the color wheel.
- * Inspired by Google Calendar / Notion category colors.
- * Each session gets a color by index modulo palette length.
+ * Cycling color palette for session tab dots: the Design System categorical chart tokens
+ * (README 6.25), so the dots follow the theme. Each session gets a color by index modulo
+ * palette length; the 8 tokens are followed by 4 lighter tints of the first four so that
+ * 12 tabs keep 12 distinct dots.
  */
 const TAB_DOT_PALETTE = [
-  "#F56565", // red
-  "#ED8936", // orange
-  "#ECC94B", // yellow
-  "#48BB78", // green
-  "#38B2AC", // teal
-  "#4299E1", // blue
-  "#667EEA", // indigo
-  "#9F7AEA", // purple
-  "#ED64A6", // pink
-  "#2AABEE", // sky
-  "#F6AD55", // peach
-  "#68D391", // mint
+  ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `var(--tk-v1-chart-${n})`),
+  ...[1, 2, 3, 4].map(
+    (n) => `color-mix(in srgb, var(--tk-v1-chart-${n}) 55%, var(--tk-v1-bg-surface))`,
+  ),
 ];
 
 /** Get the dot color for a session tab by its index. */

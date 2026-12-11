@@ -9,7 +9,7 @@ import { useToast } from "../Toast.js";
 import { EyeIcon, EyeOffIcon, RefreshIcon } from "../icons.js";
 import { EXTERNAL_LINKS } from "../../lib/external-links.js";
 import { fetchJson } from "../../api/client.js";
-import { TkAlert, TkButton, TkModalBody, TkTabs } from "../design-system/index.js";
+import { TkAlert, TkButton, TkGoogleMark, TkModalBody, TkTabs } from "../design-system/index.js";
 
 /** Map known backend error messages to i18n keys. */
 const AUTH_ERROR_MAP: Record<string, string> = {
@@ -61,29 +61,6 @@ function translateGoogleError(error: unknown, t: TFunction): string {
   if (code === "GOOGLE_AUTH_TIMEOUT") return t("auth.googleTimeout");
   if (code === "GOOGLE_AUTH_UNAVAILABLE") return t("auth.googleUnavailable");
   return t("auth.googleError");
-}
-
-function GoogleMark() {
-  return (
-    <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
-      <path
-        fill="#4285F4"
-        d="M17.64 9.205c0-.638-.057-1.252-.164-1.841H9v3.482h4.844a4.14 4.14 0 0 1-1.797 2.715v2.258h2.909c1.702-1.567 2.684-3.875 2.684-6.614Z"
-      />
-      <path
-        fill="#34A853"
-        d="M9 18c2.43 0 4.467-.806 5.956-2.181l-2.91-2.258c-.805.54-1.835.86-3.046.86-2.344 0-4.328-1.585-5.037-3.714H.955v2.332A9 9 0 0 0 9 18Z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M3.963 10.707A5.41 5.41 0 0 1 3.682 9c0-.592.102-1.168.281-1.707V4.961H.955A9 9 0 0 0 0 9c0 1.452.347 2.827.955 4.039l3.008-2.332Z"
-      />
-      <path
-        fill="#EA4335"
-        d="M9 3.58c1.322 0 2.508.454 3.441 1.346l2.582-2.582C13.463.892 11.426 0 9 0A9 9 0 0 0 .955 4.961l3.008 2.332C4.672 5.164 6.656 3.58 9 3.58Z"
-      />
-    </svg>
-  );
 }
 
 function BrowserMark() {
@@ -551,7 +528,7 @@ export function AuthModal({
         ) : googlePending ? (
           <div className="google-auth-waiting" role="status" aria-live="polite">
             <div className="google-auth-orbit">
-              <GoogleMark />
+              <TkGoogleMark />
             </div>
             <strong>{t("auth.googleWaiting")}</strong>
             <p>{t("auth.googleWaitingHint")}</p>
@@ -573,7 +550,7 @@ export function AuthModal({
         ) : googleLinkRequired ? (
           <form onSubmit={handleGoogleLink} className="auth-form google-link-form">
             <div className="google-link-heading">
-              <GoogleMark />
+              <TkGoogleMark />
               <strong>{t("auth.googleLinkTitle")}</strong>
             </div>
             <div className="auth-input-wrap">
@@ -683,7 +660,7 @@ export function AuthModal({
                   disabled={googleStarting}
                 >
                   <span className="google-auth-mark">
-                    <GoogleMark />
+                    <TkGoogleMark />
                   </span>
                   <span>
                     {googleStarting ? t("auth.googleOpeningBrowser") : t("auth.googleContinue")}

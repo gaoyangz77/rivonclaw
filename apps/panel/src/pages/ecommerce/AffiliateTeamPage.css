@@ -519,7 +519,7 @@
   justify-content: space-between;
   padding: 8px 10px;
   border-radius: 8px;
-  background: var(--surface-subtle, rgba(127, 127, 127, 0.08));
+  background: var(--tk-v1-neutral-soft);
   font-size: 13px;
 }
 

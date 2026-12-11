@@ -8,6 +8,28 @@
   --tk-v1-media-scrim: color-mix(in srgb, var(--tk-v1-palette-dark-canvas) 82%, transparent);
   --tk-v1-media-scrim-strong: color-mix(in srgb, var(--tk-v1-palette-dark-canvas) 62%, transparent);
   --tk-v1-media-on-scrim: var(--tk-v1-palette-light-canvas);
+
+  /* Third-party brand colours: fixed by the brand owner's published guidelines, so they are the
+     same in light and dark and never follow a theme. A page never writes one; it uses the token
+     (or the design-system part that owns the mark). */
+  --tk-v1-brand-google-blue: #4285f4;
+  --tk-v1-brand-google-green: #34a853;
+  --tk-v1-brand-google-yellow: #fbbc05;
+  --tk-v1-brand-google-red: #ea4335;
+  --tk-v1-brand-google-text: #1f1f1f;
+  --tk-v1-brand-google-surface: #ffffff;
+  --tk-v1-brand-google-surface-hover: #f8faff;
+  --tk-v1-brand-google-border: #747775;
+  --tk-v1-brand-google-border-hover: #5f6368;
+  --tk-v1-brand-google-shadow-hover: 0 1px 2px rgb(60 64 67 / 18%);
+  --tk-v1-brand-google-focus: 0 0 0 3px rgb(66 133 244 / 24%);
+  --tk-v1-brand-google-halo: 0 0 0 1px rgb(60 64 67 / 10%), 0 8px 24px rgb(60 64 67 / 12%);
+  --tk-v1-brand-whatsapp: #25d366;
+  --tk-v1-brand-whatsapp-shade: #0b3d22;
+  --tk-v1-brand-whatsapp-contrast: #ffffff;
+  /* A QR code is read by a camera: black on white in both themes, with a white quiet zone. */
+  --tk-v1-qr-dark: #000000;
+  --tk-v1-qr-light: #ffffff;
 }
 
 :root,

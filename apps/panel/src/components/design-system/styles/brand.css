@@ -1,0 +1,20 @@
+/* CSS ownership: third-party brand artwork (TkGoogleMark).
+ *
+ * Brand colours are theme-independent tokens (--tk-v1-brand-*): a partner's mark keeps its
+ * published colours in Light and Dark. */
+
+.tk-v1-google-mark-blue {
+  fill: var(--tk-v1-brand-google-blue);
+}
+
+.tk-v1-google-mark-green {
+  fill: var(--tk-v1-brand-google-green);
+}
+
+.tk-v1-google-mark-yellow {
+  fill: var(--tk-v1-brand-google-yellow);
+}
+
+.tk-v1-google-mark-red {
+  fill: var(--tk-v1-brand-google-red);
+}

@@ -4,16 +4,8 @@ import type { KeyModelUsageSummary, ActiveKeyInfo, KeyUsageDailyBucket } from ".
 
 export type TimeRange = "7d" | "30d" | "all";
 
-export const CHART_COLORS = [
-  "#6c63ff",
-  "#00d4ff",
-  "#ff6b6b",
-  "#ffc078",
-  "#63e6be",
-  "#cc5de8",
-  "#ff922b",
-  "#20c997",
-];
+/** Series colours for the usage line chart: the Design System categorical chart tokens, in order (README 6.25). */
+export const CHART_COLORS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `var(--tk-v1-chart-${n})`);
 
 export function formatCost(amount: number, nativeCurrency: string, isCN: boolean): string {
   if (isCN) {

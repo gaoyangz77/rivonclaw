@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import QRCode from "qrcode";
 import { startQrLogin, waitQrLogin, type QrLoginResult } from "../../api/channels.js";
 import { TkModal as Modal, TkModalBody, TkModalFooter } from "../design-system/Overlays.js";
-import { TkAlert, TkButton, TkLoadingState } from "../design-system/index.js";
+import { TK_QR_COLORS, TkAlert, TkButton, TkLoadingState } from "../design-system/index.js";
 
 type QrLoginPhase = "loading" | "scanning" | "refreshing" | "success" | "error";
 
@@ -144,7 +144,7 @@ export function QrLoginModal({ channelId, onClose, onSuccess }: QrLoginModalProp
           const qrData = await QRCode.toDataURL(currentQrUrl, {
             margin: 1,
             width: 250,
-            color: { dark: "#000000FF", light: "#FFFFFFFF" },
+            color: TK_QR_COLORS,
           });
           if (myToken.aborted) return;
           setQrImageUrl(qrData);

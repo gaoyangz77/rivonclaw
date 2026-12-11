@@ -33,6 +33,10 @@
  *  24. dialog-pixel-width    — Dialogs take a `size` step, not a pixel `maxWidth` (ratchet)
  *  25. modal-actions-row     — Dialog action rows are TkModalFooter, not a `modal-actions` row (ratchet)
  *  26. motion-boundary       — Only the design system and the shell root import `motion`; `m` only
+ *  27. feature-css-ds-selector — No `.tk-v1-*` selector outside the design system (ratchet, ADR-169)
+ *  28. legacy-bridge-css     — Compatibility bridge stylesheets only shrink (ratchet, ADR-169)
+ *  29. literal-colour        — No hex / rgb() / hsl() colour outside the design system and theme tokens
+ *  30. css-phase-map         — Every ratcheted stylesheet belongs to an ADR-169 phase
  *
  * Exit 0 = PASS
  * Exit 1 = FAIL
@@ -40,6 +44,16 @@
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import {
+  cssDeclarations,
+  designSystemSelectorLines,
+  cssLiteralColours,
+  isBridgeCss,
+  isDesignSystemSelectorScope,
+  isFeatureCssInScope,
+  isLiteralColourScope,
+  tsLiteralColours,
+} from "./panel-css-lib.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 
@@ -61,6 +75,13 @@ const CONTROLS_BASELINE_PATH = cliValue("--controls-baseline")
 const UPDATE_CONTROLS_BASELINE = process.argv.includes("--update-controls-baseline");
 const REPORT_CONTROLS = process.argv.includes("--controls-report");
 const REPORT_CSS = process.argv.includes("--css-report");
+const REPORT_JSON = process.argv.includes("--json");
+const CSS_RATCHET_BASELINE_PATH = cliValue("--css-ratchet-baseline")
+  ? resolve(cliValue("--css-ratchet-baseline"))
+  : join(import.meta.dirname, "panel-css-ratchet-baseline.json");
+const CSS_PHASES_PATH = cliValue("--css-phases")
+  ? resolve(cliValue("--css-phases"))
+  : join(import.meta.dirname, "panel-css-phases.json");
 const PAGES_DIR = join(SRC_ROOT, "pages");
 
 const SOURCE_EXTENSIONS = new Set([".ts", ".tsx"]);
@@ -778,70 +799,6 @@ function isLayoutDeclaration(property, value) {
   return LAYOUT_PROPERTY_ALLOW_LIST.some((pattern) => pattern.test(property));
 }
 
-function isFeatureCssInScope(relPath) {
-  if (relPath.startsWith("components/design-system/")) return false;
-  if (relPath.startsWith("styles/")) return false;
-  if (/^theme-[^/]+\.css$/.test(relPath)) return false;
-  if (/legacy/i.test(relPath.slice(relPath.lastIndexOf("/") + 1))) return false;
-  return true;
-}
-
-/** Every declaration of a stylesheet at any depth (media, container, keyframes included). */
-function cssDeclarations(source) {
-  const css = source.replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, " "));
-  const declarations = [];
-  let buffer = "";
-  let bufferLine = 1;
-  let line = 1;
-  let depth = 0;
-  let quote = null;
-  let parens = 0;
-  const flush = () => {
-    const text = buffer.trim();
-    buffer = "";
-    const colon = text.indexOf(":");
-    if (depth > 0 && colon > 0) {
-      declarations.push({
-        property: text.slice(0, colon).trim().toLowerCase(),
-        value: text.slice(colon + 1).trim(),
-        line: bufferLine,
-      });
-    }
-  };
-  for (const char of css) {
-    if (char === "\n") line += 1;
-    if (quote) {
-      buffer += char;
-      if (char === quote) quote = null;
-      continue;
-    }
-    if (char === '"' || char === "'") {
-      quote = char;
-      buffer += char;
-      continue;
-    }
-    if (char === "(") parens += 1;
-    if (char === ")") parens = Math.max(0, parens - 1);
-    if (parens > 0) {
-      buffer += char;
-      continue;
-    }
-    if (char === "{") {
-      buffer = "";
-      depth += 1;
-    } else if (char === "}") {
-      flush();
-      depth = Math.max(0, depth - 1);
-    } else if (char === ";") {
-      flush();
-    } else {
-      if (buffer.trim() === "" && char.trim() !== "") bufferLine = line;
-      buffer += char;
-    }
-  }
-  return declarations;
-}
-
 const featureCssViolations = new Map();
 for (const filePath of walkFilesByExtension(SRC_ROOT, ".css")) {
   const relPath = relative(SRC_ROOT, filePath).replace(/\\/g, "/");
@@ -858,11 +815,148 @@ const baselineFiles = existsSync(CSS_BASELINE_PATH)
   ? (JSON.parse(readFileSync(CSS_BASELINE_PATH, "utf-8")).files ?? {})
   : {};
 
+// Rules 27-30 (ADR-169, "The Panel's look lives only in the Design System"): the guards that keep
+// page code from carrying its own look while the migration lowers the ratchets to zero.
+//
+//   feature-css-ds-selector  A stylesheet outside the design system may not name a Design System
+//                            class (`.tk-v1-*`): re-skinning a part locally makes a second copy of
+//                            the look. Counted per file in selector lines; ratchet.
+//   legacy-bridge-css        A compatibility bridge (`styles/legacy-*.css`, any `*Legacy*.css`)
+//                            declares nothing new: every declaration counts, ratchet; the files
+//                            are deleted when they reach zero. (Rule 22 does not cover them.)
+//   literal-colour           A hex, `rgb()` or `hsl()` colour in a stylesheet or a TS/TSX file
+//                            outside the design system and the theme token files fails outright:
+//                            a colour is a token (`var(--tk-v1-*)`) or a design-system part.
+//   css-phase-map            Every file a ratchet tracks belongs to a migration phase or is frozen
+//                            (`panel-css-phases.json`), so `--css-report` can print each phase's
+//                            before / after.
+//
+// The ratchets live in panel-css-ratchet-baseline.json (same shape and semantics as the controls
+// baseline). Raising a number or adding a file is also caught on push, against the merge base with
+// origin/main: scripts/check-panel-css-ratchet.mjs, run by the pre-push hook.
+const dsSelectorLines = new Map();
+const bridgeDeclarations = new Map();
+const literalColours = new Map();
+for (const filePath of walkFilesByExtension(SRC_ROOT, ".css")) {
+  const relPath = relative(SRC_ROOT, filePath).replace(/\\/g, "/");
+  const source = readFileSync(filePath, "utf-8");
+  if (isDesignSystemSelectorScope(relPath)) {
+    const lines = designSystemSelectorLines(source);
+    if (lines.length > 0) dsSelectorLines.set(relPath, lines);
+  }
+  if (isBridgeCss(relPath) && !relPath.startsWith("components/design-system/")) {
+    bridgeDeclarations.set(relPath, cssDeclarations(source).length);
+  }
+  if (isLiteralColourScope(relPath)) {
+    const hits = cssLiteralColours(source);
+    if (hits.length > 0) literalColours.set(relPath, hits);
+  }
+}
+for (const filePath of files) {
+  const relPath = relative(SRC_ROOT, filePath).replace(/\\/g, "/");
+  if (!isLiteralColourScope(relPath)) continue;
+  const hits = tsLiteralColours(readFileSync(filePath, "utf-8"));
+  if (hits.length > 0) literalColours.set(relPath, hits);
+}
+
+const RATCHET_RULES = {
+  "feature-css-ds-selector": {
+    counts: new Map([...dsSelectorLines].map(([relPath, lines]) => [relPath, lines.length])),
+    unit: "selector line(s) naming a Design System class",
+    advice:
+      "Use the part as it is, or extend it in components/design-system/ (README 6, \"Feature stylesheets are layout-only\"); a page does not restyle `.tk-v1-*`.",
+  },
+  "legacy-bridge-css": {
+    counts: new Map([...bridgeDeclarations].filter(([, count]) => count > 0)),
+    unit: "declaration(s) in a legacy bridge",
+    advice:
+      "A bridge only shrinks: move the rule to the design system or delete it (styles/README.md, \"Legacy policy\").",
+  },
+};
+const RATCHET_UPDATE_HINT =
+  "Run `node scripts/check-panel-architecture.mjs --update-css-baseline` to record the reduction.";
+const ratchetBaseline = existsSync(CSS_RATCHET_BASELINE_PATH)
+  ? (JSON.parse(readFileSync(CSS_RATCHET_BASELINE_PATH, "utf-8")).rules ?? {})
+  : {};
+const phaseMap = existsSync(CSS_PHASES_PATH) ? JSON.parse(readFileSync(CSS_PHASES_PATH, "utf-8")) : null;
+
+/** Per-file metrics used by the report and the start snapshot. */
+function cssMetricsByFile() {
+  const metrics = {};
+  const touch = (relPath) => (metrics[relPath] ??= { visual: 0, dsSelectors: 0, bridge: 0 });
+  for (const [relPath, list] of featureCssViolations) if (list.length > 0) touch(relPath).visual = list.length;
+  for (const [relPath, lines] of dsSelectorLines) touch(relPath).dsSelectors = lines.length;
+  for (const [relPath, count] of bridgeDeclarations) if (count > 0) touch(relPath).bridge = count;
+  return Object.fromEntries(Object.entries(metrics).sort(([a], [b]) => a.localeCompare(b)));
+}
+
 if (REPORT_CSS) {
-  const counts = Object.fromEntries(
-    [...featureCssViolations].filter(([, list]) => list.length > 0).map(([f, l]) => [f, l.length]),
+  const byFile = cssMetricsByFile();
+  const colourTotal = [...literalColours.values()].reduce((sum, hits) => sum + hits.length, 0);
+  const sumOf = (relPaths, metrics, key) =>
+    relPaths.reduce((sum, relPath) => sum + (metrics[relPath]?.[key] ?? 0), 0);
+  const phaseRows = [];
+  const frozenFiles = (phaseMap?.frozen ?? []).map((entry) => entry.file);
+  for (const [id, phase] of Object.entries(phaseMap?.phases ?? {})) {
+    const start = phaseMap.start?.files ?? {};
+    phaseRows.push({
+      phase: id,
+      title: phase.title,
+      files: phase.files.length,
+      filesOpen: phase.files.filter((f) => Object.values(byFile[f] ?? {}).some((n) => n > 0)).length,
+      visual: [sumOf(phase.files, start, "visual"), sumOf(phase.files, byFile, "visual")],
+      dsSelectors: [sumOf(phase.files, start, "dsSelectors"), sumOf(phase.files, byFile, "dsSelectors")],
+      bridge: [sumOf(phase.files, start, "bridge"), sumOf(phase.files, byFile, "bridge")],
+    });
+  }
+  const start = phaseMap?.start?.files ?? {};
+  const frozen = {
+    files: frozenFiles.length,
+    visual: [sumOf(frozenFiles, start, "visual"), sumOf(frozenFiles, byFile, "visual")],
+    dsSelectors: [sumOf(frozenFiles, start, "dsSelectors"), sumOf(frozenFiles, byFile, "dsSelectors")],
+  };
+  if (REPORT_JSON) {
+    console.log(
+      JSON.stringify(
+        {
+          inScope: featureCssViolations.size,
+          files: Object.fromEntries(
+            [...featureCssViolations].filter(([, list]) => list.length > 0).map(([f, l]) => [f, l.length]),
+          ),
+          byFile,
+          literalColours: colourTotal,
+          literalColourFiles: Object.fromEntries([...literalColours].map(([f, h]) => [f, h.length])),
+          phases: phaseRows,
+          frozen,
+        },
+        null,
+        2,
+      ),
+    );
+    process.exit(0);
+  }
+  const cell = ([before, after]) => `${String(before).padStart(5)} -> ${String(after).padStart(5)}`;
+  console.log(`Panel CSS migration report (ADR-169), start snapshot ${phaseMap?.start?.at ?? "missing"}`);
+  console.log("");
+  console.log("phase  files open/total  visual decls        ds selectors        bridge decls");
+  for (const row of phaseRows) {
+    console.log(
+      `${row.phase.padEnd(6)} ${`${row.filesOpen}/${row.files}`.padEnd(16)} ${cell(row.visual)}   ${cell(row.dsSelectors)}   ${cell(row.bridge)}  ${row.title}`,
+    );
+  }
+  console.log(
+    `frozen ${`${frozenFiles.filter((f) => byFile[f]).length}/${frozen.files}`.padEnd(16)} ${cell(frozen.visual)}   ${cell(frozen.dsSelectors)}   (Desktop-only, deleted with Desktop)`,
   );
-  console.log(JSON.stringify({ inScope: featureCssViolations.size, files: counts }, null, 2));
+  const startColours = phaseMap?.start?.literalColours ?? 0;
+  console.log("");
+  console.log(`literal colours (fail outright, no baseline): ${cell([startColours, colourTotal])}`);
+  const totalOf = (key) => [
+    Object.values(start).reduce((sum, m) => sum + (m[key] ?? 0), 0),
+    Object.values(byFile).reduce((sum, m) => sum + (m[key] ?? 0), 0),
+  ];
+  console.log(
+    `total  visual ${cell(totalOf("visual"))}   ds selectors ${cell(totalOf("dsSelectors"))}   bridge ${cell(totalOf("bridge"))}`,
+  );
   process.exit(0);
 }
 
@@ -880,13 +974,37 @@ if (UPDATE_CSS_BASELINE) {
       next[relPath] = list.length;
     }
   }
+  const nextRatchet = {};
+  for (const [rule, { counts }] of Object.entries(RATCHET_RULES)) {
+    nextRatchet[rule] = {};
+    const recordedFiles = ratchetBaseline[rule] ?? {};
+    for (const [relPath, n] of [...counts].sort(([a], [b]) => a.localeCompare(b))) {
+      const recorded = recordedFiles[relPath];
+      if (recorded === undefined || n > recorded) {
+        refused.push(`[${rule}] ${relPath}: ${n}, baseline ${recorded ?? "none"} — remove the uses instead`);
+      } else {
+        nextRatchet[rule][relPath] = n;
+      }
+    }
+  }
   if (refused.length > 0) {
     console.error(
-      "Refusing to update the feature CSS baseline: it may only go down.\n  " +
-        refused.join("\n  "),
+      "Refusing to update the CSS baselines: they may only go down.\n  " + refused.join("\n  "),
     );
     process.exit(1);
   }
+  writeFileSync(
+    CSS_RATCHET_BASELINE_PATH,
+    `${JSON.stringify(
+      {
+        $comment:
+          "ADR-169 ratchets: feature-css-ds-selector (selector lines naming a `.tk-v1-*` class, per stylesheet) and legacy-bridge-css (declarations left in a compatibility bridge, per file). May only decrease; update with `node scripts/check-panel-architecture.mjs --update-css-baseline`. Raising a number or adding a file also fails on push (scripts/check-panel-css-ratchet.mjs).",
+        rules: nextRatchet,
+      },
+      null,
+      2,
+    )}\n`,
+  );
   writeFileSync(
     CSS_BASELINE_PATH,
     `${JSON.stringify(
@@ -929,6 +1047,62 @@ for (const relPath of Object.keys(baselineFiles)) {
   violations.push(
     `FAIL [feature-css-layout-only] baseline lists ${relPath}, which no longer exists or is out of scope. ${UPDATE_HINT}`,
   );
+}
+
+for (const [rule, { counts, unit, advice }] of Object.entries(RATCHET_RULES)) {
+  const recordedFiles = ratchetBaseline[rule] ?? {};
+  for (const [relPath, n] of counts) {
+    const recorded = recordedFiles[relPath] ?? 0;
+    if (n > recorded) {
+      violations.push(
+        `FAIL [${rule}] ${relPath} has ${n} ${unit}${recorded ? ` (baseline ${recorded})` : ""}. ${advice}`,
+      );
+    } else if (n < recorded) {
+      violations.push(
+        `FAIL [${rule}] ${relPath} has ${n} ${unit} but the baseline records ${recorded}. ${RATCHET_UPDATE_HINT}`,
+      );
+    }
+  }
+  for (const relPath of Object.keys(recordedFiles)) {
+    if (counts.has(relPath)) continue;
+    violations.push(
+      `FAIL [${rule}] baseline lists ${relPath}, which has none left or no longer exists. ${RATCHET_UPDATE_HINT}`,
+    );
+  }
+}
+
+for (const [relPath, hits] of literalColours) {
+  const shown = hits
+    .slice(0, 3)
+    .map(({ line, text }) => `${line}: ${text.length > 48 ? `${text.slice(0, 45)}...` : text}`)
+    .join("; ");
+  violations.push(
+    `FAIL [literal-colour] ${relPath} has ${hits.length} literal colour(s), e.g. line ${shown}. Use a Design System token (var(--tk-v1-*)) or a design-system part; a colour that has no token is added to components/design-system/styles/tokens.css first.`,
+  );
+}
+
+if (phaseMap === null) {
+  violations.push(
+    `FAIL [css-phase-map] ${relative(ROOT, CSS_PHASES_PATH)} is missing: it assigns every tracked stylesheet to an ADR-169 phase.`,
+  );
+} else {
+  const assigned = new Set([
+    ...Object.values(phaseMap.phases ?? {}).flatMap((phase) => phase.files),
+    ...(phaseMap.frozen ?? []).map((entry) => entry.file),
+  ]);
+  const tracked = new Set([
+    ...Object.keys(baselineFiles),
+    ...Object.values(ratchetBaseline).flatMap((recordedFiles) => Object.keys(recordedFiles)),
+    ...[...featureCssViolations].filter(([, list]) => list.length > 0).map(([relPath]) => relPath),
+  ]);
+  for (const { counts } of Object.values(RATCHET_RULES)) for (const relPath of counts.keys()) tracked.add(relPath);
+  for (const relPath of [...tracked].sort()) {
+    if (!assigned.has(relPath)) {
+      violations.push(
+        `FAIL [css-phase-map] ${relPath} is tracked by a CSS ratchet but belongs to no phase in ${relative(ROOT, CSS_PHASES_PATH)}.`,
+      );
+    }
+  }
 }
 
 // Rules 23-25: legacy control ratchets — one way to render a button, size a dialog and lay out its

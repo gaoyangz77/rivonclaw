@@ -54,10 +54,10 @@
   align-items: center;
   margin-bottom: 14px;
   padding: 3px;
-  border: 1px solid #747775;
+  border: 1px solid var(--tk-v1-brand-google-border);
   border-radius: 8px;
-  background: #fff;
-  color: #1f1f1f;
+  background: var(--tk-v1-brand-google-surface);
+  color: var(--tk-v1-brand-google-text);
   font-size: 14px;
   font-weight: 500;
   font-family: inherit;
@@ -69,14 +69,14 @@
 }
 
 .google-auth-button:hover:not(:disabled) {
-  background: #f8faff;
-  border-color: #5f6368;
-  box-shadow: 0 1px 2px rgb(60 64 67 / 18%);
+  background: var(--tk-v1-brand-google-surface-hover);
+  border-color: var(--tk-v1-brand-google-border-hover);
+  box-shadow: var(--tk-v1-brand-google-shadow-hover);
 }
 
 .google-auth-button:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgb(66 133 244 / 24%);
+  box-shadow: var(--tk-v1-brand-google-focus);
 }
 
 .google-auth-button:disabled {
@@ -90,7 +90,7 @@
   display: grid;
   place-items: center;
   border-radius: 6px;
-  background: #fff;
+  background: var(--tk-v1-brand-google-surface);
 }
 
 .google-auth-button > span:last-child {
@@ -149,10 +149,8 @@
   place-items: center;
   position: relative;
   border-radius: 50%;
-  background: #fff;
-  box-shadow:
-    0 0 0 1px rgb(60 64 67 / 10%),
-    0 8px 24px rgb(60 64 67 / 12%);
+  background: var(--tk-v1-brand-google-surface);
+  box-shadow: var(--tk-v1-brand-google-halo);
 }
 
 .google-auth-orbit::after {
@@ -160,8 +158,8 @@
   position: absolute;
   inset: -7px;
   border: 2px solid transparent;
-  border-top-color: #4285f4;
-  border-right-color: #34a853;
+  border-top-color: var(--tk-v1-brand-google-blue);
+  border-right-color: var(--tk-v1-brand-google-green);
   border-radius: 50%;
   animation: google-auth-spin 1.2s linear infinite;
 }

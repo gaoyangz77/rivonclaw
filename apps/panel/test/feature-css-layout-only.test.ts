@@ -16,10 +16,14 @@ const RULE = "[feature-css-layout-only]";
 
 let dir: string;
 let baselinePath: string;
+let ratchetPath: string;
+let phasesPath: string;
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "feature-css-"));
   baselinePath = join(dir, "baseline.json");
+  ratchetPath = join(dir, "ratchet.json");
+  phasesPath = join(dir, "phases.json");
   mkdirSync(join(dir, "src"));
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
@@ -35,7 +39,18 @@ function baseline(files: Record<string, number>) {
 function run(...flags: string[]) {
   const result = spawnSync(
     "node",
-    [SCRIPT, "--src-root", join(dir, "src"), "--css-baseline", baselinePath, ...flags],
+    [
+      SCRIPT,
+      "--src-root",
+      join(dir, "src"),
+      "--css-baseline",
+      baselinePath,
+      "--css-ratchet-baseline",
+      ratchetPath,
+      "--css-phases",
+      phasesPath,
+      ...flags,
+    ],
     { encoding: "utf8" },
   );
   const lines = `${result.stdout}\n${result.stderr}`.split("\n");
@@ -159,7 +174,7 @@ describe("feature-css-layout-only", () => {
 
 describe("feature-css-layout-only baseline of the real Panel", () => {
   it("equals the current counts", () => {
-    const result = spawnSync("node", [SCRIPT, "--css-report"], { encoding: "utf8" });
+    const result = spawnSync("node", [SCRIPT, "--css-report", "--json"], { encoding: "utf8" });
     const report = JSON.parse(result.stdout) as { files: Record<string, number> };
     const recorded = JSON.parse(
       readFileSync(resolve(SCRIPT, "../panel-feature-css-baseline.json"), "utf8"),

@@ -82,12 +82,12 @@
   --color-sidebar-hover: color-mix(in srgb, var(--tk-v1-fg-default) 4.5%, transparent);
   /* Vendor brand — owned by WhatsApp, identical in both themes. Deliberately absent from the
      [data-theme="dark"] block: a brand mark that shifts with the theme is no longer the brand. */
-  --color-whatsapp-brand: #25d366;
-  --color-whatsapp-brand-shade: #0b3d22;
-  --color-whatsapp-brand-contrast: #ffffff;
+  --color-whatsapp-brand: var(--tk-v1-brand-whatsapp);
+  --color-whatsapp-brand-shade: var(--tk-v1-brand-whatsapp-shade);
+  --color-whatsapp-brand-contrast: var(--tk-v1-brand-whatsapp-contrast);
   /* A QR quiet zone must stay light in dark mode or the code stops scanning reliably,
      so this is its own token rather than --color-bg. */
-  --color-qr-quiet-zone: #ffffff;
+  --color-qr-quiet-zone: var(--tk-v1-qr-light);
   /* Shape */
   /* Legacy aliases resolve into Design System v1. New product code uses the
      --tk-v1-* tokens directly; these aliases keep unmigrated internals on the
@@ -276,11 +276,11 @@ code {
   width: var(--recording-highlight-width);
   height: var(--recording-highlight-height);
   border-radius: var(--tk-v1-radius-4);
-  border: 3px solid rgba(7, 84, 173, 0.95);
+  border: 3px solid color-mix(in srgb, var(--tk-v1-info) 95%, transparent);
   box-shadow:
-    0 0 0 9999px rgba(15, 23, 42, 0.18),
-    0 0 0 6px rgba(7, 84, 173, 0.16),
-    0 18px 42px rgba(7, 84, 173, 0.22);
+    0 0 0 9999px color-mix(in srgb, var(--tk-v1-overlay-backdrop) 43%, transparent),
+    0 0 0 6px color-mix(in srgb, var(--tk-v1-info) 16%, transparent),
+    0 18px 42px color-mix(in srgb, var(--tk-v1-info) 22%, transparent);
   transition:
     top 180ms cubic-bezier(0.2, 0, 0, 1),
     left 180ms cubic-bezier(0.2, 0, 0, 1),
@@ -290,14 +290,14 @@ code {
 
 .recording-highlight-ring {
   box-shadow:
-    0 0 0 6px rgba(7, 84, 173, 0.16),
-    0 18px 42px rgba(7, 84, 173, 0.22);
+    0 0 0 6px color-mix(in srgb, var(--tk-v1-info) 16%, transparent),
+    0 18px 42px color-mix(in srgb, var(--tk-v1-info) 22%, transparent);
 }
 
 .recording-highlight-layer:not(.recording-highlight-layer-dim) .recording-highlight-box {
   box-shadow:
-    0 0 0 6px rgba(7, 84, 173, 0.16),
-    0 18px 42px rgba(7, 84, 173, 0.22);
+    0 0 0 6px color-mix(in srgb, var(--tk-v1-info) 16%, transparent),
+    0 18px 42px color-mix(in srgb, var(--tk-v1-info) 22%, transparent);
 }
 
 /* Tables */

@@ -68,7 +68,7 @@
   flex-direction: column;
   border-color: var(--brand-tint-12);
   background: var(--surface-card);
-  box-shadow: var(--surface-card-shadow, 0 8px 18px rgba(15, 23, 42, 0.05));
+  box-shadow: var(--surface-card-shadow, var(--tk-v1-elevation-surface));
 }
 
 .skill-market-card::before {
@@ -120,8 +120,8 @@
   top: 100%;
   margin-top: 4px;
   font-size: 13px;
-  color: #fff;
-  background: var(--color-text-secondary, #666);
+  color: var(--tk-v1-bg-surface);
+  background: var(--color-text-secondary, var(--tk-v1-fg-secondary));
   border-radius: 4px;
   padding: 2px 8px;
   white-space: nowrap;
@@ -148,7 +148,7 @@
   flex-shrink: 0;
   font-size: 13px;
   color: var(--tk-v1-fg-muted);
-  border: 1px solid var(--color-border-light, #e0e0e0);
+  border: 1px solid var(--color-border-light, var(--tk-v1-border-subtle));
   border-radius: 4px;
   padding: 1px 6px;
   line-height: 1.4;

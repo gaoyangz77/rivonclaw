@@ -1,0 +1,574 @@
+{
+  "$comment": "ADR-169 phase map. Every stylesheet a CSS ratchet tracks (panel-feature-css-baseline.json, panel-css-ratchet-baseline.json) must be listed in exactly one phase or in `frozen`, else rule css-phase-map fails. A listed file that is no longer tracked is simply done. `start` is the per-file snapshot taken when phase 0 landed, the 'before' column of `node scripts/check-panel-architecture.mjs --css-report`. Frozen files are Desktop-only: still ratcheted, never migrated, deleted with the Desktop code.",
+  "phases": {
+    "1": {
+      "title": "Form dialog and wizard",
+      "files": [
+        "components/ecommerce/CsRuleTemplateBuilder.css",
+        "components/modals/AuthModal.css",
+        "components/onboarding/FirstRunActivationModal.css",
+        "components/onboarding/GuidedCoach.css",
+        "components/onboarding/ModuleNuxBanner.css",
+        "components/onboarding/OnboardingAssistantDrawer.css",
+        "pages/ecommerce/AffiliateCampaignPage.css",
+        "pages/ecommerce/components/AffiliateCampaignCreatorList.css",
+        "pages/ecommerce/components/AffiliateCampaignGuidance.css",
+        "pages/ecommerce/components/AffiliateCampaignInvitationComposer.css",
+        "pages/ecommerce/components/AffiliateCreatorAddModal.css",
+        "pages/ecommerce/components/CustomerServiceQuickstartWizard.css",
+        "pages/onboarding/OnboardingPage.css",
+        "pages/welcome/WelcomePage.css"
+      ]
+    },
+    "2": {
+      "title": "Record detail",
+      "files": [
+        "pages/ecommerce/AffiliateTeamPage.css",
+        "pages/ecommerce/components/AffiliateBusinessDeveloperLoginPanel.css",
+        "pages/ecommerce/components/AffiliateBusinessDeveloperShopScopeEditor.css",
+        "pages/ecommerce/components/AffiliateCreatorPerformanceSnapshot.css",
+        "pages/ecommerce/components/AffiliateExperience.css",
+        "pages/ecommerce/components/AffiliateIntelligence.css",
+        "pages/ecommerce/components/AffiliateRelationships.css",
+        "pages/ecommerce/components/AffiliateTeamStructure.css",
+        "pages/ecommerce/components/CreatorPerformanceInsights.css"
+      ]
+    },
+    "3": {
+      "title": "Workspace",
+      "files": [
+        "components/inputs/MessageAttachmentPreviews.css",
+        "components/inputs/MessageEmojiButton.css",
+        "components/inputs/TagInput.css",
+        "components/inputs/ToolSelector.css",
+        "components/markdown/MarkdownMessage.css",
+        "pages/agent-chat/AgentChatPage.css",
+        "pages/ecommerce/AffiliateWorkbenchLegacy.css",
+        "pages/ecommerce/AffiliateWorkbenchPage.css",
+        "pages/ecommerce/AfterSaleReview.css",
+        "pages/ecommerce/CustomerServiceWorkspace.css",
+        "pages/ecommerce/ProductKnowledgeLegacy.css",
+        "pages/ecommerce/components/AffiliateMessageTargetCollaborationCard.css",
+        "pages/ecommerce/components/AffiliateProposalStock.css",
+        "pages/ecommerce/components/AffiliateSampleReview.css",
+        "pages/ecommerce/components/AffiliateSampleShipment.css",
+        "pages/ecommerce/components/AffiliateWorkbenchEntityTabs.css",
+        "pages/ecommerce/components/ConversationCouponPicker.css",
+        "pages/ecommerce/components/ProductKnowledgeMarkdownEditor.css"
+      ]
+    },
+    "4": {
+      "title": "Affiliate skin",
+      "files": [
+        "pages/ecommerce/components/AffiliateUi.css"
+      ]
+    },
+    "5": {
+      "title": "Lists, settings, dashboards and shell",
+      "files": [
+        "components/UserMenu.css",
+        "components/banners/Banners.css",
+        "components/billing/AccountServiceMembershipStatus.css",
+        "components/billing/BillingAndQuota.css",
+        "components/closeout/Closeout.css",
+        "components/ecommerce/AffiliateStaffGate.css",
+        "components/ecommerce/CompactProductField.css",
+        "components/ecommerce/ProductFilter.css",
+        "components/ecommerce/ProductTableCell.css",
+        "components/navigation/LoadedListBackToTop.css",
+        "components/office/OfficeOverlay.css",
+        "layout/Layout.css",
+        "pages/account/AccountBadges.css",
+        "pages/account/AccountProfileLegacy.css",
+        "pages/backend-channels/BackendChannelsPage.css",
+        "pages/channels/ChannelsLegacy.css",
+        "pages/ecommerce/AdsManagementPage.css",
+        "pages/ecommerce/AffiliateAnalyticsPage.css",
+        "pages/ecommerce/BadReviewManagement.css",
+        "pages/ecommerce/CustomerServicePerformancePage.css",
+        "pages/ecommerce/InventoryManagementPage.css",
+        "pages/ecommerce/ShopAnalyticsPage.css",
+        "pages/ecommerce/components/AffiliateAllocationControl.css",
+        "pages/ecommerce/components/AffiliateCreatorBusinessSettingsPanel.css",
+        "pages/ecommerce/components/AffiliateMessageSendError.css",
+        "pages/ecommerce/components/AffiliateMessageSourceLabel.css",
+        "pages/ecommerce/components/AffiliateShopScopeControl.css",
+        "pages/ecommerce/components/CreatorDetailScopeControl.css",
+        "pages/ecommerce/components/ShopWorkspace.css",
+        "pages/partner/partner.css",
+        "pages/rules/components/UnpaidOrderReachoutSettings.css",
+        "pages/settings/SettingsPage.css",
+        "pages/tiktok-shops/TikTokShopsPage.css",
+        "providers/GraphQLLoading.css"
+      ]
+    },
+    "6": {
+      "title": "Design Lab and bridges",
+      "files": [
+        "components/modals/ModalLegacy.css",
+        "pages/design-system/DesignSystemPage.css",
+        "styles/legacy-dark.css",
+        "styles/legacy-shared.css",
+        "styles/legacy-utilities.css"
+      ]
+    }
+  },
+  "frozen": [
+    {
+      "file": "pages/chat/ChatPage.css",
+      "reason": "Local OpenClaw chat; route '/' needs localGateway on the Desktop host (web serves pages/agent-chat). Imported only by pages/chat/ChatPage.tsx, listed DESKTOP_ONLY_PAGE."
+    },
+    {
+      "file": "pages/crons/CronsPage.css",
+      "reason": "Local cron manager; route '/automation/crons' needs localCron (web serves pages/backend-scheduled-tasks). Imported only by pages/crons/CronsPage.tsx, listed DESKTOP_ONLY_PAGE."
+    },
+    {
+      "file": "pages/skills/SkillsPage.css",
+      "reason": "Route '/automation/skills' requires localSkills, a Desktop-only capability; the browser host never lists it."
+    },
+    {
+      "file": "pages/extras/ExtrasPage.css",
+      "reason": "Route '/connections/extensions' requires stt, a Desktop-only capability."
+    },
+    {
+      "file": "pages/stt/SttPage.css",
+      "reason": "pages/stt/SttPage.tsx is listed DESKTOP_ONLY_PAGE and no route renders it (speech settings moved into the Desktop extras page)."
+    }
+  ],
+  "start": {
+    "at": "2026-12-11",
+    "files": {
+      "components/banners/Banners.css": {
+        "visual": 53,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/billing/AccountServiceMembershipStatus.css": {
+        "visual": 5,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/billing/BillingAndQuota.css": {
+        "visual": 167,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/closeout/Closeout.css": {
+        "visual": 14,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/ecommerce/AffiliateStaffGate.css": {
+        "visual": 0,
+        "dsSelectors": 1,
+        "bridge": 0
+      },
+      "components/ecommerce/CompactProductField.css": {
+        "visual": 14,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/ecommerce/CsRuleTemplateBuilder.css": {
+        "visual": 27,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/ecommerce/ProductFilter.css": {
+        "visual": 7,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/ecommerce/ProductTableCell.css": {
+        "visual": 17,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/inputs/MessageAttachmentPreviews.css": {
+        "visual": 8,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/inputs/MessageEmojiButton.css": {
+        "visual": 13,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/inputs/TagInput.css": {
+        "visual": 23,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/inputs/ToolSelector.css": {
+        "visual": 28,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/markdown/MarkdownMessage.css": {
+        "visual": 11,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/modals/AuthModal.css": {
+        "visual": 166,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/modals/ModalLegacy.css": {
+        "visual": 0,
+        "dsSelectors": 0,
+        "bridge": 260
+      },
+      "components/navigation/LoadedListBackToTop.css": {
+        "visual": 2,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/office/OfficeOverlay.css": {
+        "visual": 42,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/onboarding/FirstRunActivationModal.css": {
+        "visual": 41,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/onboarding/GuidedCoach.css": {
+        "visual": 20,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/onboarding/ModuleNuxBanner.css": {
+        "visual": 36,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/onboarding/OnboardingAssistantDrawer.css": {
+        "visual": 51,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "components/UserMenu.css": {
+        "visual": 70,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "layout/Layout.css": {
+        "visual": 144,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/account/AccountBadges.css": {
+        "visual": 2,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/account/AccountProfileLegacy.css": {
+        "visual": 0,
+        "dsSelectors": 0,
+        "bridge": 1
+      },
+      "pages/agent-chat/AgentChatPage.css": {
+        "visual": 87,
+        "dsSelectors": 3,
+        "bridge": 0
+      },
+      "pages/backend-channels/BackendChannelsPage.css": {
+        "visual": 3,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/channels/ChannelsLegacy.css": {
+        "visual": 0,
+        "dsSelectors": 0,
+        "bridge": 80
+      },
+      "pages/chat/ChatPage.css": {
+        "visual": 500,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/crons/CronsPage.css": {
+        "visual": 154,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/design-system/DesignSystemPage.css": {
+        "visual": 270,
+        "dsSelectors": 1,
+        "bridge": 0
+      },
+      "pages/ecommerce/AdsManagementPage.css": {
+        "visual": 39,
+        "dsSelectors": 2,
+        "bridge": 0
+      },
+      "pages/ecommerce/AffiliateAnalyticsPage.css": {
+        "visual": 3,
+        "dsSelectors": 3,
+        "bridge": 0
+      },
+      "pages/ecommerce/AffiliateCampaignPage.css": {
+        "visual": 507,
+        "dsSelectors": 2,
+        "bridge": 0
+      },
+      "pages/ecommerce/AffiliateTeamPage.css": {
+        "visual": 114,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/AffiliateWorkbenchLegacy.css": {
+        "visual": 0,
+        "dsSelectors": 0,
+        "bridge": 283
+      },
+      "pages/ecommerce/AffiliateWorkbenchPage.css": {
+        "visual": 77,
+        "dsSelectors": 58,
+        "bridge": 0
+      },
+      "pages/ecommerce/AfterSaleReview.css": {
+        "visual": 43,
+        "dsSelectors": 1,
+        "bridge": 0
+      },
+      "pages/ecommerce/BadReviewManagement.css": {
+        "visual": 6,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateAllocationControl.css": {
+        "visual": 1,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateBusinessDeveloperLoginPanel.css": {
+        "visual": 22,
+        "dsSelectors": 2,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateBusinessDeveloperShopScopeEditor.css": {
+        "visual": 14,
+        "dsSelectors": 1,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateCampaignCreatorList.css": {
+        "visual": 34,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateCampaignGuidance.css": {
+        "visual": 58,
+        "dsSelectors": 1,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateCampaignInvitationComposer.css": {
+        "visual": 24,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateCreatorAddModal.css": {
+        "visual": 26,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateCreatorBusinessSettingsPanel.css": {
+        "visual": 5,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateCreatorPerformanceSnapshot.css": {
+        "visual": 15,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateExperience.css": {
+        "visual": 146,
+        "dsSelectors": 1,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateIntelligence.css": {
+        "visual": 510,
+        "dsSelectors": 1,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateMessageSendError.css": {
+        "visual": 1,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateMessageSourceLabel.css": {
+        "visual": 3,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateMessageTargetCollaborationCard.css": {
+        "visual": 17,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateProposalStock.css": {
+        "visual": 10,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateRelationships.css": {
+        "visual": 704,
+        "dsSelectors": 2,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateSampleReview.css": {
+        "visual": 23,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateSampleShipment.css": {
+        "visual": 14,
+        "dsSelectors": 1,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateShopScopeControl.css": {
+        "visual": 5,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateTeamStructure.css": {
+        "visual": 14,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateUi.css": {
+        "visual": 537,
+        "dsSelectors": 43,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/AffiliateWorkbenchEntityTabs.css": {
+        "visual": 33,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/ConversationCouponPicker.css": {
+        "visual": 32,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/CreatorDetailScopeControl.css": {
+        "visual": 3,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/CreatorPerformanceInsights.css": {
+        "visual": 34,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/CustomerServiceQuickstartWizard.css": {
+        "visual": 33,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/ProductKnowledgeMarkdownEditor.css": {
+        "visual": 36,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/components/ShopWorkspace.css": {
+        "visual": 71,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/CustomerServicePerformancePage.css": {
+        "visual": 7,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/ecommerce/CustomerServiceWorkspace.css": {
+        "visual": 612,
+        "dsSelectors": 6,
+        "bridge": 0
+      },
+      "pages/ecommerce/InventoryManagementPage.css": {
+        "visual": 82,
+        "dsSelectors": 1,
+        "bridge": 0
+      },
+      "pages/ecommerce/ProductKnowledgeLegacy.css": {
+        "visual": 0,
+        "dsSelectors": 0,
+        "bridge": 35
+      },
+      "pages/ecommerce/ShopAnalyticsPage.css": {
+        "visual": 5,
+        "dsSelectors": 3,
+        "bridge": 0
+      },
+      "pages/extras/ExtrasPage.css": {
+        "visual": 24,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/onboarding/OnboardingPage.css": {
+        "visual": 34,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/partner/partner.css": {
+        "visual": 0,
+        "dsSelectors": 3,
+        "bridge": 0
+      },
+      "pages/rules/components/UnpaidOrderReachoutSettings.css": {
+        "visual": 188,
+        "dsSelectors": 1,
+        "bridge": 0
+      },
+      "pages/settings/SettingsPage.css": {
+        "visual": 55,
+        "dsSelectors": 2,
+        "bridge": 0
+      },
+      "pages/skills/SkillsPage.css": {
+        "visual": 50,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/stt/SttPage.css": {
+        "visual": 13,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "pages/tiktok-shops/TikTokShopsPage.css": {
+        "visual": 20,
+        "dsSelectors": 4,
+        "bridge": 0
+      },
+      "pages/welcome/WelcomePage.css": {
+        "visual": 62,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "providers/GraphQLLoading.css": {
+        "visual": 4,
+        "dsSelectors": 0,
+        "bridge": 0
+      },
+      "styles/legacy-dark.css": {
+        "visual": 0,
+        "dsSelectors": 0,
+        "bridge": 121
+      },
+      "styles/legacy-shared.css": {
+        "visual": 0,
+        "dsSelectors": 0,
+        "bridge": 322
+      },
+      "styles/legacy-utilities.css": {
+        "visual": 0,
+        "dsSelectors": 0,
+        "bridge": 42
+      }
+    },
+    "literalColours": 175
+  }
+}

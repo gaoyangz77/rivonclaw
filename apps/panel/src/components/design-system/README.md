@@ -1155,6 +1155,17 @@ own enlarged view.
   order (read from the document when the viewer opens, so older messages loaded above keep their
   place). A `MediaPreview` outside a gallery opens just itself. `MediaGallery` renders no element.
 
+### 6.40 Brand marks (`TkGoogleMark`)
+
+`TkGoogleMark` is the one mark for "Continue with Google": a decorative 18px SVG (`size` changes
+it, `aria-hidden` is always set; the button text names the action). Third-party brand colours are
+theme-independent tokens (`--tk-v1-brand-google-*`, `--tk-v1-brand-whatsapp*`, `--tk-v1-qr-*` in
+`tokens.css`): the mark keeps Google's published colours in Light and Dark, and `styles/brand.css`
+paints its four paths from those tokens. Product code never carries a brand hex; it imports the
+part. QR codes are drawn by the `qrcode` library, which needs hex strings, so `TK_QR_COLORS`
+(`qr-colors.ts`) is the single place holding them; a test keeps it equal to `--tk-v1-qr-dark` and
+`--tk-v1-qr-light`.
+
 ## 7. AI interaction patterns
 
 AI state is expressed with a signal system rather than sparkles.

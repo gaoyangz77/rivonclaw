@@ -97,7 +97,7 @@
   flex-shrink: 0;
   padding: var(--tk-v1-space-5) var(--sidebar-inline) var(--tk-v1-space-3);
   background: var(--sidebar-bg);
-  border-right: 1px solid var(--sidebar-border, rgba(226, 232, 240, 0.85));
+  border-right: 1px solid var(--sidebar-border, var(--tk-v1-border-default));
   box-shadow: var(--sidebar-shadow, none);
   display: flex;
   flex-direction: column;
@@ -214,7 +214,7 @@
   overflow-x: hidden;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.42) transparent;
+  scrollbar-color: color-mix(in srgb, var(--tk-v1-fg-muted) 42%, transparent) transparent;
 }
 
 /* .tk-v1-hierarchical-nav pins its width to 100% of its container, which would
@@ -233,12 +233,12 @@
 }
 
 .sidebar-hierarchical-nav::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.36);
+  background: color-mix(in srgb, var(--tk-v1-fg-muted) 36%, transparent);
   border-radius: var(--tk-v1-radius-full);
 }
 
 .sidebar-hierarchical-nav::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.56);
+  background: color-mix(in srgb, var(--tk-v1-fg-muted) 56%, transparent);
 }
 
 /* The first-run guide's entry, pinned above the credits card. */

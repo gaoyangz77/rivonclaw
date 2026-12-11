@@ -61,7 +61,7 @@
 
 .chat-session-resize-handle:hover,
 .chat-session-resize-handle:active {
-  background-color: rgba(156, 163, 175, 0.35);
+  background-color: var(--tk-v1-neutral-soft);
 }
 
 .chat-session-tabs-header {
@@ -136,7 +136,7 @@
   background-color: var(--tk-v1-bg-surface);
   border-color: color-mix(in srgb, var(--tk-v1-accent) 35%, var(--tk-v1-border-subtle));
   font-weight: 600;
-  box-shadow: 0 1px 5px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--tk-v1-elevation-1);
 }
 
 .chat-session-tab-active::before {
@@ -192,7 +192,7 @@
 .chat-session-tab-dragging {
   z-index: 10;
   opacity: 0.92;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--tk-v1-elevation-2);
   cursor: grabbing;
   user-select: none;
   transition: none;
@@ -468,7 +468,7 @@
   align-items: center;
   justify-content: center;
   background: var(--tk-v1-danger);
-  color: #fff;
+  color: var(--tk-v1-on-danger);
   border: none;
   font-size: 13px;
   font-weight: 600;
@@ -616,15 +616,15 @@
 }
 
 .chat-bubble-user {
-  background: #edf4fc;
+  background: var(--tk-v1-bubble-user);
   border: 1px solid color-mix(in srgb, var(--tk-v1-accent) 20%, var(--tk-v1-border-subtle));
   color: var(--tk-v1-fg-default);
   white-space: pre-wrap;
 }
 
 .chat-bubble-assistant {
-  background: #ecf8f9;
-  border: 1px solid color-mix(in srgb, #086b74 18%, var(--tk-v1-border-subtle));
+  background: var(--tk-v1-bubble-assistant);
+  border: 1px solid color-mix(in srgb, var(--tk-v1-ai-teal) 18%, var(--tk-v1-border-subtle));
   color: var(--tk-v1-fg-default);
 }
 
@@ -765,8 +765,8 @@
   max-height: 336px;
   /* ~15 lines: 15 × 14px × 1.6 line-height */
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 75%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 75%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 75%, transparent 100%);
 }
 
 .chat-bubble-collapse-toggle {
@@ -1155,7 +1155,7 @@
 
 .chat-emoji-btn:hover {
   color: var(--tk-v1-fg-default);
-  background-color: rgba(17, 24, 39, 0.04);
+  background-color: var(--tk-v1-neutral-soft);
 }
 
 .chat-emoji-picker {
@@ -1163,7 +1163,7 @@
   bottom: 48px;
   right: 0;
   z-index: 100;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--tk-v1-elevation-2);
   border-radius: var(--tk-v1-radius-4);
   overflow: hidden;
 }
@@ -1382,7 +1382,7 @@
   border-radius: 50%;
   border: none;
   background-color: var(--tk-v1-fg-muted);
-  color: #fff;
+  color: var(--tk-v1-bg-surface);
   font-size: 14px;
   line-height: 1;
   cursor: pointer;

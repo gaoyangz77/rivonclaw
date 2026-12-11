@@ -36,6 +36,7 @@ import {
   TkSection,
   TkSegmented,
   TkSelect,
+  TkGoogleMark,
   TkSignalTrace,
   type TkSignalTraceState,
   TkSkeleton,
@@ -601,6 +602,17 @@ export function PartsLab() {
               }
             />
           </TkFormStack>
+        </TkSection>
+
+        <TkSection
+          title="Brand marks"
+          description="The one Google mark for sign-in (README 6.40). Brand colours are theme-independent tokens, so it reads the same in Light and Dark."
+          variant="raised"
+        >
+          <TkCluster>
+            <TkGoogleMark />
+            <TkGoogleMark size={32} />
+          </TkCluster>
         </TkSection>
 
         <TkSection

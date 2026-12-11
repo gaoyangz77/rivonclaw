@@ -212,7 +212,7 @@
 }
 
 .payment-qr-image {
-  background: #ffffff;
+  background: var(--tk-v1-qr-light);
   object-fit: contain;
   padding: 10px;
 }

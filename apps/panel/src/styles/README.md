@@ -53,9 +53,40 @@ background, border, radius, shadow, outline, font, text styling, opacity, cursor
 animation are violations. A visual pattern belongs in the design system. Custom properties may
 carry layout values only (lengths, `auto`, `--tk-v1-space-*`-style tokens).
 
-Out of scope: `components/design-system/`, `styles/`, `theme-*.css` and any file whose name
-contains `legacy`. Existing violations are recorded per file in
+Out of scope (counted by the guards below instead): `components/design-system/`, `styles/`,
+`theme-*.css` and any file whose name contains `legacy`. Existing violations are recorded per file in
 `scripts/panel-feature-css-baseline.json` and may only go down: a file not in the baseline must
 have zero, a file above its baseline fails, and a file below it fails until you run
 `node scripts/check-panel-architecture.mjs --update-css-baseline` (it refuses to raise anything;
 `--css-report` prints current counts). Commit the updated baseline with your change.
+
+## Guards that end the page-local look (ADR-169)
+
+The look of the Panel lives only in the Design System; page code lays things out. The target is a
+baseline of 0 in every file below, no `.tk-v1-*` selector outside `components/design-system/`, and
+no `styles/legacy-*.css`. Four more rules in `scripts/check-panel-architecture.mjs` hold the line
+while the migration runs:
+
+- `feature-css-ds-selector`: a stylesheet outside the design system may not name a Design System
+  class (`.tk-v1-*`). Counted in selector lines per file, ratcheted.
+- `legacy-bridge-css`: every declaration left in a compatibility bridge (`styles/legacy-*.css`, any
+  `*Legacy*.css`) counts, ratcheted. A bridge only shrinks and is deleted at zero. Rule
+  `feature-css-layout-only` does not cover bridges; this one does.
+- `literal-colour`: a hex, `rgb()` or `hsl()` colour in any stylesheet or TS/TSX file fails outright
+  (no baseline). Allowed only in `components/design-system/` and `theme-*.css`. A colour is a
+  `var(--tk-v1-*)` token; a third-party brand colour is a `--tk-v1-brand-*` token owned by a
+  design-system part.
+- `css-phase-map`: every file a ratchet tracks is listed in `scripts/panel-css-phases.json` under
+  one ADR-169 phase, or under `frozen` (Desktop-only, never migrated).
+
+The ratchet baselines are `scripts/panel-feature-css-baseline.json`,
+`scripts/panel-css-ratchet-baseline.json` and `scripts/panel-legacy-controls-baseline.json`.
+`node scripts/check-panel-architecture.mjs --update-css-baseline` lowers the first two (it refuses to
+raise a number or add a file). Raising by hand is also caught on push: the pre-push hook runs
+`node scripts/check-panel-css-ratchet.mjs --head <sha> --fetch`, which compares the three
+baselines with their merge base on `origin/main` and fails on a larger number, a new file (a git
+rename keeps its old number), or a deleted baseline.
+
+`node scripts/check-panel-architecture.mjs --css-report` prints, per phase, the counts at the start
+of the migration (the `start` snapshot in `panel-css-phases.json`) against today's counts;
+`--css-report --json` prints the same as JSON. Each phase reports its before / after from this.

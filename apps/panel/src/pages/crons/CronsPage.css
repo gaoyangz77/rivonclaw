@@ -484,12 +484,12 @@
 /* ===== Dark Theme ===== */
 
 [data-theme="dark"] .cron-form-divider {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--tk-v1-border-subtle);
 }
 
 [data-theme="dark"] .crons-schedule-type-btn {
   background: var(--tk-v1-bg-subtle);
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--tk-v1-border-default);
 }
 
 [data-theme="dark"] .crons-schedule-type-btn-active {
@@ -499,8 +499,8 @@
 }
 
 [data-theme="dark"] .crons-preset-chip {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--tk-v1-neutral-soft);
+  border-color: var(--tk-v1-border-subtle);
   color: var(--tk-v1-fg-muted);
 }
 
@@ -516,7 +516,7 @@
 }
 
 [data-theme="dark"] .crons-expr-bar {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--tk-v1-bg-subtle);
   border: none;
 }
 
@@ -525,7 +525,7 @@
 }
 
 [data-theme="dark"] .crons-mode-toggle {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--tk-v1-border-default);
 }
 
 [data-theme="dark"] .crons-mode-btn {
@@ -533,7 +533,7 @@
 }
 
 [data-theme="dark"] .crons-mode-btn:not(:first-child) {
-  border-left-color: rgba(255, 255, 255, 0.1);
+  border-left-color: var(--tk-v1-border-default);
 }
 
 [data-theme="dark"] .crons-mode-btn-active {
@@ -542,11 +542,11 @@
 }
 
 [data-theme="dark"] .crons-advanced-content {
-  background: rgba(255, 255, 255, 0.03);
-  border-color: rgba(255, 255, 255, 0.06);
+  background: var(--tk-v1-bg-subtle);
+  border-color: var(--tk-v1-border-subtle);
 }
 
 [data-theme="dark"] .crons-form-card {
-  background: rgba(255, 255, 255, 0.025);
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--tk-v1-bg-subtle);
+  border-color: var(--tk-v1-border-subtle);
 }

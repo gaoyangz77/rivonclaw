@@ -4,7 +4,7 @@
 .section-card {
   position: relative;
   background: var(--surface-card);
-  border: 1px solid var(--surface-card-border, rgba(15, 23, 42, 0.06));
+  border: 1px solid var(--surface-card-border);
   border-radius: var(--radius-lg);
   padding: 24px;
   margin-bottom: 24px;
@@ -24,7 +24,7 @@
 /* ===== 7. Cards ===== */
 .card {
   box-shadow: var(--surface-card-shadow, var(--shadow-md));
-  border: 1px solid var(--surface-card-border, rgba(15, 23, 42, 0.06));
+  border: 1px solid var(--surface-card-border);
   border-radius: var(--radius-lg) !important;
   background: var(--surface-card);
 }
@@ -224,7 +224,7 @@
 }
 
 .btn:disabled {
-  background: var(--btn-disabled-bg, #f0f2f7);
+  background: var(--btn-disabled-bg);
   color: var(--color-text-disabled);
   border: 1px solid var(--color-border-light);
   cursor: not-allowed;
@@ -347,19 +347,19 @@
   white-space: nowrap;
 }
 .custom-select-badge.success {
-  border-color: rgb(35 134 95 / 28%);
-  background: rgb(35 134 95 / 8%);
-  color: #23865f;
+  border-color: color-mix(in srgb, var(--tk-v1-success) 28%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-success) 8%, transparent);
+  color: var(--tk-v1-success);
 }
 .custom-select-badge.warning {
-  border-color: rgb(213 139 56 / 30%);
-  background: rgb(213 139 56 / 9%);
-  color: #a9671f;
+  border-color: color-mix(in srgb, var(--tk-v1-warning) 30%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-warning) 9%, transparent);
+  color: var(--tk-v1-warning);
 }
 .custom-select-badge.info {
-  border-color: rgb(94 117 184 / 28%);
-  background: rgb(94 117 184 / 8%);
-  color: #536aa9;
+  border-color: color-mix(in srgb, var(--tk-v1-info) 28%, transparent);
+  background: color-mix(in srgb, var(--tk-v1-info) 8%, transparent);
+  color: var(--tk-v1-info);
 }
 
 .custom-select-chevron {
@@ -372,7 +372,7 @@
 .custom-select-dropdown {
   max-height: 280px;
   overflow-y: auto;
-  background: var(--surface-dropdown, #ffffff);
+  background: var(--surface-dropdown);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-md);
@@ -476,7 +476,7 @@
   left: 50%;
   transform: translateX(-50%);
   background: var(--color-text);
-  color: #fff;
+  color: var(--tk-v1-media-on-scrim);
   padding: 10px 14px;
   border-radius: var(--radius-sm);
   font-size: 12px;
@@ -549,9 +549,9 @@
 }
 
 .info-box-blue {
-  background-color: #f5f5f4;
-  border: 1px solid #e7e5e4;
-  color: #57534e;
+  background-color: var(--tk-v1-bg-subtle);
+  border: 1px solid var(--tk-v1-border-default);
+  color: var(--tk-v1-fg-secondary);
 }
 
 .info-box-blue a {
@@ -611,7 +611,7 @@
 /* ===== 25. Badge Variants ===== */
 
 .badge-success {
-  background-color: rgba(0, 184, 132, 0.1);
+  background-color: var(--tk-v1-success-soft);
   color: var(--color-success);
 }
 
@@ -621,8 +621,8 @@
 }
 
 .badge-warning {
-  background-color: rgba(245, 158, 11, 0.1);
-  color: #92650a;
+  background-color: var(--tk-v1-warning-soft);
+  color: var(--tk-v1-warning);
 }
 
 .badge-danger {
@@ -651,7 +651,7 @@
 .badge-saved {
   font-size: 11px;
   color: var(--color-success);
-  background-color: rgba(0, 184, 132, 0.08);
+  background-color: var(--tk-v1-success-soft);
   padding: 2px 8px;
   border-radius: 3px;
 }
