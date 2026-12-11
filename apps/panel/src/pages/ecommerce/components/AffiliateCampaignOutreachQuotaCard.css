@@ -1,0 +1,13 @@
+/* The quota card's groups: one block per creator-level group, as many per row as fit. */
+
+.affiliate-campaign-quota-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--tk-v1-space-4);
+  margin-block-end: var(--tk-v1-space-4);
+}
+
+.affiliate-campaign-quota-group {
+  display: grid;
+  gap: var(--tk-v1-space-2);
+}
