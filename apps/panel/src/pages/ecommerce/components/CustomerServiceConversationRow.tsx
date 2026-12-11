@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { GQL } from "@rivonclaw/core";
 import { TkBadge, TkPrivate } from "../../../components/design-system/index.js";
 import type { ShopDisplayLabel } from "../../../lib/shop-display.js";
+import { conversationPreviewText } from "./conversation-preview.js";
 
 type Conversation = GQL.CustomerServiceConversationInboxItem;
 
@@ -57,7 +58,9 @@ export function CustomerServiceConversationRow({
         <span className="cs-conversation-row-head">
           <strong title={buyerName}>{buyerName}</strong>
         </span>
-        <span className="cs-conversation-preview">{conversationPreview(item, t)}</span>
+        <span className="cs-conversation-preview">
+          {conversationPreviewText(item.latestMessageType, item.latestMessagePreview, t)}
+        </span>
       </button>
       <span className="cs-conversation-badges">
         {item.openEscalationCount > 0 && <EscalationStateBadge conversation={item} />}
@@ -102,7 +105,11 @@ export function CustomerServiceOrderDraftRow({
   const { t } = useTranslation();
   return (
     <button
-      className={active ? "cs-conversation-row cs-conversation-row-draft active" : "cs-conversation-row cs-conversation-row-draft"}
+      className={
+        active
+          ? "cs-conversation-row cs-conversation-row-draft active"
+          : "cs-conversation-row cs-conversation-row-draft"
+      }
       type="button"
       aria-busy={pending}
       onClick={onSelect}
@@ -148,7 +155,9 @@ export function EscalationStateBadge({
   if (!(conversation.openEscalationCount > 0)) return null;
   const label = t("ecommerce.customerServiceWorkspace.escalationBadge");
   if (!onClick) {
-    return <span className="tk-v1-badge tk-v1-badge-warning cs-open-escalation-badge">{label}</span>;
+    return (
+      <span className="tk-v1-badge tk-v1-badge-warning cs-open-escalation-badge">{label}</span>
+    );
   }
   const className =
     variant === "detail"
@@ -236,10 +245,4 @@ export function AfterSaleBadge({
       {t("ecommerce.customerServiceWorkspace.afterSaleBadge")}
     </TkBadge>
   );
-}
-
-function conversationPreview(item: Conversation, t: (key: string) => string): string {
-  if (item.latestMessageType === "ESCALATION")
-    return t("ecommerce.customerServiceWorkspace.noPreview");
-  return item.latestMessagePreview || t("ecommerce.customerServiceWorkspace.noPreview");
 }
