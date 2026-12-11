@@ -195,6 +195,38 @@ export function formatLocalizedCalendarDate(
   return formatLocalized(value, panelLocale, CALENDAR_DATE_OPTIONS, fallback);
 }
 
+/**
+ * The parts of a formatted date ("Sun", "11:00", "PT"), for a sentence that places them itself.
+ * A time zone in `options` must be one the runtime knows; check it with `isKnownTimeZone`.
+ */
+export function formatLocalizedDateTimeParts(
+  value: LocalizedDateTimeValue,
+  panelLocale: string,
+  options: Intl.DateTimeFormatOptions,
+): Intl.DateTimeFormatPart[] {
+  const date = validDate(value);
+  if (!date) return [];
+  const intlLocale = resolveIntlLocale(panelLocale);
+  const formatter = getCachedFormatter(
+    dateTimeFormatterCache,
+    `${intlLocale}${getOptionsKey(options)}`,
+    () => new Intl.DateTimeFormat(intlLocale, options),
+  );
+  return formatter.formatToParts(date);
+}
+
+/** Whether `Intl` knows this IANA time zone identifier. */
+export function isKnownTimeZone(zone: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: zone });
+    return true;
+  } catch (error) {
+    // `Intl` answers an identifier it does not know with a RangeError; any other error is a bug.
+    if (error instanceof RangeError) return false;
+    throw error;
+  }
+}
+
 /** Time only for chart axes and recently-refreshed labels. */
 export function formatLocalizedTime(
   value: LocalizedDateTimeValue,

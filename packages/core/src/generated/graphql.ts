@@ -1800,6 +1800,75 @@ export interface AffiliateCampaignDiscoveryRulesInput {
   salesPerformance30d?: InputMaybe<AffiliateCampaignSalesPerformanceRulesInput>;
 }
 
+export interface AffiliateCampaignDraftAdvice {
+  destination: AffiliateCampaignDraftAdviceDestination;
+  text: Scalars["String"]["output"];
+}
+
+/** Where the seller acts on advice. CREATOR_REQUIREMENTS: the creator requirements text in the wizard. SHOP_DAILY_LIMIT: the shop's daily outreach limit setting. GENERAL: no field to change. */
+export const AffiliateCampaignDraftAdviceDestination = {
+  CreatorRequirements: "CREATOR_REQUIREMENTS",
+  General: "GENERAL",
+  ShopDailyLimit: "SHOP_DAILY_LIMIT",
+} as const;
+
+export type AffiliateCampaignDraftAdviceDestination =
+  (typeof AffiliateCampaignDraftAdviceDestination)[keyof typeof AffiliateCampaignDraftAdviceDestination];
+/** The AI check of a Campaign before it starts or is saved (ADR-162). It never blocks: the seller can launch whatever it says. A model failure is an error, not an empty answer. */
+export interface AffiliateCampaignDraftAnalysis {
+  advice: Array<AffiliateCampaignDraftAdvice>;
+  analyzedAt: Scalars["DateTimeISO"]["output"];
+  findings: Array<AffiliateCampaignDraftFinding>;
+  /** The model that wrote the check. */
+  modelVersion: Scalars["String"]["output"];
+  /** Running Campaigns of the shop other than this one. */
+  otherActiveCampaignCount: Scalars["Int"]["output"];
+  /** Sum of their daily targets. */
+  otherActiveDailyTargetSum: Scalars["Int"]["output"];
+  /** The shop's quota as the check saw it (the same answer as affiliateCampaignQuotaStatus). The wizard's quota summary is read from it. */
+  quota: AffiliateOutreachQuota;
+  sellerKind: AffiliateCampaignSellerKind;
+  /** One sentence in the seller's language on what kind of seller this looks like and why. */
+  sellerKindSummary: Scalars["String"]["output"];
+  /** The shop's daily outreach limit; null when none is set. */
+  shopDailyLimit?: Maybe<Scalars["Int"]["output"]>;
+  suggestions: Array<AffiliateCampaignDraftSuggestion>;
+  verdict: AffiliateCampaignDraftAnalysisVerdict;
+}
+
+/** The result of the check before a Campaign starts or is saved. OK: nothing works against the seller. ATTENTION: there is a finding, a suggestion or advice to look at; launching stays possible. */
+export const AffiliateCampaignDraftAnalysisVerdict = {
+  Attention: "ATTENTION",
+  Ok: "OK",
+} as const;
+
+export type AffiliateCampaignDraftAnalysisVerdict =
+  (typeof AffiliateCampaignDraftAnalysisVerdict)[keyof typeof AffiliateCampaignDraftAnalysisVerdict];
+export interface AffiliateCampaignDraftFinding {
+  detail: Scalars["String"]["output"];
+  /** The ids of the facts the finding rests on; every one was in the facts the check was given. */
+  factIds: Array<Scalars["String"]["output"]>;
+  title: Scalars["String"]["output"];
+}
+
+/** One setting the seller can adopt into the wizard form with one tap. Nothing is saved. */
+export interface AffiliateCampaignDraftSuggestion {
+  field: AffiliateCampaignDraftSuggestionField;
+  reason: Scalars["String"]["output"];
+  /** The new value as text; its format depends on the field. */
+  value: Scalars["String"]["output"];
+}
+
+/** The Campaign setting a suggestion changes when the seller adopts it. DAILY_OUTREACH_TARGET: whole number as text. VERTICAL_CREATORS_ONLY: 'true' or 'false', search Campaigns only. OUTREACH_PACING_MODE: an AffiliateCampaignOutreachPacingMode value. SELECTION_STRATEGY: creation only, MARKETPLACE_RULES or AI_PRE_APPROVAL. Creator level and follower band are never a suggestion: they come from the creator requirements text. */
+export const AffiliateCampaignDraftSuggestionField = {
+  DailyOutreachTarget: "DAILY_OUTREACH_TARGET",
+  OutreachPacingMode: "OUTREACH_PACING_MODE",
+  SelectionStrategy: "SELECTION_STRATEGY",
+  VerticalCreatorsOnly: "VERTICAL_CREATORS_ONLY",
+} as const;
+
+export type AffiliateCampaignDraftSuggestionField =
+  (typeof AffiliateCampaignDraftSuggestionField)[keyof typeof AffiliateCampaignDraftSuggestionField];
 export const AffiliateCampaignEligibilityCategory = {
   OutreachPolicy: "OUTREACH_POLICY",
   Protected: "PROTECTED",
@@ -2170,6 +2239,15 @@ export interface AffiliateCampaignProductType {
   shopAdsCommissionRatePercent: Scalars["Float"]["output"];
 }
 
+/** The shop's weekly creator outreach quota as it applies to one Campaign, plus an ordered diagnosis of what holds the Campaign back: problems and likely causes first, then context, then the checks that are fine. */
+export interface AffiliateCampaignQuotaStatus {
+  campaignId: Scalars["ID"]["output"];
+  checks: Array<AffiliateCampaignStallCheck>;
+  quota: AffiliateOutreachQuota;
+  /** IANA time zone the Campaign's days and the reset time are shown in. */
+  timeZone: Scalars["String"]["output"];
+}
+
 export const AffiliateCampaignRuleFilterResult = {
   Failed: "FAILED",
   NotEvaluated: "NOT_EVALUATED",
@@ -2481,6 +2559,16 @@ export interface AffiliateCampaignSellerContactDefault {
   shopId: Scalars["ID"]["output"];
 }
 
+/** What kind of seller the check takes this to be for this Campaign. SMALL: little quota, wants precision. MID_SIZE: large quota, wants volume. BRAND: brings its own creator list. UNCLEAR: not enough to tell. */
+export const AffiliateCampaignSellerKind = {
+  Brand: "BRAND",
+  MidSize: "MID_SIZE",
+  Small: "SMALL",
+  Unclear: "UNCLEAR",
+} as const;
+
+export type AffiliateCampaignSellerKind =
+  (typeof AffiliateCampaignSellerKind)[keyof typeof AffiliateCampaignSellerKind];
 export interface AffiliateCampaignShopDailyCapacity {
   activeCampaignDailyTargetSum: Scalars["Int"]["output"];
   circuitOpenUntil?: Maybe<Scalars["DateTimeISO"]["output"]>;
@@ -2501,6 +2589,79 @@ export const AffiliateCampaignSortKey = {
 
 export type AffiliateCampaignSortKey =
   (typeof AffiliateCampaignSortKey)[keyof typeof AffiliateCampaignSortKey];
+export interface AffiliateCampaignStallCheck {
+  code: AffiliateCampaignStallCheckCode;
+  evidence: AffiliateCampaignStallEvidence;
+  fix?: Maybe<AffiliateCampaignStallFix>;
+  status: AffiliateCampaignStallCheckStatus;
+}
+
+/** What one stall diagnosis check is about, in rank order: the Campaign is not running; the shop's daily limit is reached; the weekly creator-level quota of the groups the Campaign reaches is full; TikTok refused to create collaborations; deliveries keep failing and retrying; the search finds too few creators; the search plan could not be generated; other Campaigns share the shop's limits. */
+export const AffiliateCampaignStallCheckCode = {
+  CampaignNotRunning: "CAMPAIGN_NOT_RUNNING",
+  DeliveryRetrying: "DELIVERY_RETRYING",
+  SearchLowYield: "SEARCH_LOW_YIELD",
+  SearchPlanUnavailable: "SEARCH_PLAN_UNAVAILABLE",
+  SharedWithOtherCampaigns: "SHARED_WITH_OTHER_CAMPAIGNS",
+  ShopDailyLimitReached: "SHOP_DAILY_LIMIT_REACHED",
+  TargetCollaborationCreateLimited: "TARGET_COLLABORATION_CREATE_LIMITED",
+  WeeklyQuotaGroupsFull: "WEEKLY_QUOTA_GROUPS_FULL",
+} as const;
+
+export type AffiliateCampaignStallCheckCode =
+  (typeof AffiliateCampaignStallCheckCode)[keyof typeof AffiliateCampaignStallCheckCode];
+/** PROBLEM: this holds the Campaign back. LIKELY: probably holds it back, inferred rather than proven. OK: not holding it back. INFO: context, not a fault. */
+export const AffiliateCampaignStallCheckStatus = {
+  Info: "INFO",
+  Likely: "LIKELY",
+  Ok: "OK",
+  Problem: "PROBLEM",
+} as const;
+
+export type AffiliateCampaignStallCheckStatus =
+  (typeof AffiliateCampaignStallCheckStatus)[keyof typeof AffiliateCampaignStallCheckStatus];
+/** The numbers behind a stall check. Each check fills only the fields it proves; the rest are null. */
+export interface AffiliateCampaignStallEvidence {
+  campaignStatus?: Maybe<AffiliateCampaignStatus>;
+  errorCodes?: Maybe<Array<Scalars["String"]["output"]>>;
+  /** The creator levels the check is about. */
+  levels?: Maybe<Array<Scalars["Int"]["output"]>>;
+  limit?: Maybe<Scalars["Int"]["output"]>;
+  matched?: Maybe<Scalars["Int"]["output"]>;
+  otherCampaignCount?: Maybe<Scalars["Int"]["output"]>;
+  otherDailyTargetSum?: Maybe<Scalars["Int"]["output"]>;
+  /** Invalid-open-id refusals today, or live create refusals for the create check. */
+  refusalsToday?: Maybe<Scalars["Int"]["output"]>;
+  refusalsYesterday?: Maybe<Scalars["Int"]["output"]>;
+  remaining?: Maybe<Scalars["Int"]["output"]>;
+  /** When the cause lifts by itself. */
+  resumeAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  scanned?: Maybe<Scalars["Int"]["output"]>;
+  sent?: Maybe<Scalars["Int"]["output"]>;
+  target?: Maybe<Scalars["Int"]["output"]>;
+  used?: Maybe<Scalars["Int"]["output"]>;
+  waitingCount?: Maybe<Scalars["Int"]["output"]>;
+  zeroYieldRounds?: Maybe<Scalars["Int"]["output"]>;
+}
+
+/** The deterministic fix a stall check points at. */
+export interface AffiliateCampaignStallFix {
+  kind: AffiliateCampaignStallFixKind;
+  /** The level group to reach instead. */
+  levels?: Maybe<Array<Scalars["Int"]["output"]>>;
+  /** What that group has left; null is unlimited or not applicable. */
+  remaining?: Maybe<Scalars["Int"]["output"]>;
+}
+
+/** The deterministic fix a check points at. USE_LEVEL_GROUP_WITH_ROOM: reach the level group in the fix instead. TURN_OFF_VERTICAL_ONLY: the search found nobody with 'only vertical creators' on. LOOSEN_CREATOR_REQUIREMENTS: the search found nobody with it already off. */
+export const AffiliateCampaignStallFixKind = {
+  LoosenCreatorRequirements: "LOOSEN_CREATOR_REQUIREMENTS",
+  TurnOffVerticalOnly: "TURN_OFF_VERTICAL_ONLY",
+  UseLevelGroupWithRoom: "USE_LEVEL_GROUP_WITH_ROOM",
+} as const;
+
+export type AffiliateCampaignStallFixKind =
+  (typeof AffiliateCampaignStallFixKind)[keyof typeof AffiliateCampaignStallFixKind];
 export const AffiliateCampaignStatus = {
   Active: "ACTIVE",
   Archived: "ARCHIVED",
@@ -4814,6 +4975,87 @@ export interface AffiliateOutreachOperationalStatusPayload {
   whatsappAccountsUsingUnavailableProxyCount: Scalars["Int"]["output"];
 }
 
+/** A shop's TikTok creator outreach quota. Counts cover every tool and Seller Center, not only this app. */
+export interface AffiliateOutreachQuota {
+  /** Exposure-post percentile a shop must reach to earn bonus quota. */
+  bonusPercentileThreshold?: Maybe<Scalars["Float"]["output"]>;
+  /** When TikTok last answered; null when nothing was read. */
+  fetchedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  gmvTier?: Maybe<Scalars["Int"]["output"]>;
+  groups: Array<AffiliateOutreachQuotaGroup>;
+  kind: AffiliateOutreachQuotaKind;
+  newConnectCount?: Maybe<Scalars["Int"]["output"]>;
+  nextTier?: Maybe<AffiliateOutreachQuotaNextTier>;
+  pairConnectCount?: Maybe<Scalars["Int"]["output"]>;
+  /** When the quota resets; null when there is no weekly period. */
+  periodEnd?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** Start of the quota period; null when TikTok reports none. */
+  periodStart?: Maybe<Scalars["DateTimeISO"]["output"]>;
+  /** TikTok's own quota type (PERIOD, BONUS). */
+  quotaType?: Maybe<Scalars["String"]["output"]>;
+  /** Shop-wide limit; null when unlimited or not applicable. */
+  totalLimit?: Maybe<Scalars["Int"]["output"]>;
+  /** Shop-wide use; null when TikTok does not count it. */
+  totalUsed?: Maybe<Scalars["Int"]["output"]>;
+  unavailableReason?: Maybe<AffiliateOutreachQuotaUnavailableReason>;
+}
+
+/** One creator-level group of a shop's weekly outreach quota. */
+export interface AffiliateOutreachQuotaGroup {
+  /** Bonus quota; null is unlimited, 0 is none. */
+  bonusLimit?: Maybe<Scalars["Int"]["output"]>;
+  bonusUsed: Scalars["Int"]["output"];
+  /** Creator levels 0-7 the group covers, e.g. [4, 5, 6, 7]. */
+  levels: Array<Scalars["Int"]["output"]>;
+  /** Period plus bonus quota; null is unlimited. */
+  limit?: Maybe<Scalars["Int"]["output"]>;
+  /** Weekly period quota; null is unlimited. */
+  periodLimit?: Maybe<Scalars["Int"]["output"]>;
+  periodUsed: Scalars["Int"]["output"];
+  /** What is left; null is unlimited. */
+  remaining?: Maybe<Scalars["Int"]["output"]>;
+  /** The Campaign's creator-level rule allows this group. False for every group when the Campaign has no level rule. */
+  targetedByCampaign: Scalars["Boolean"]["output"];
+  used: Scalars["Int"]["output"];
+}
+
+/** What TikTok's creator outreach quota looks like for a shop. WEEKLY: a real weekly period with limits per creator-level group (US shops). ONE_OFF_ALLOWANCE: one total allowance without a weekly reset. NONE: TikTok applies no limit and does not count usage (TH, MX, NL). UNAVAILABLE: the quota could not be read; see the reason. */
+export const AffiliateOutreachQuotaKind = {
+  None: "NONE",
+  OneOffAllowance: "ONE_OFF_ALLOWANCE",
+  Unavailable: "UNAVAILABLE",
+  Weekly: "WEEKLY",
+} as const;
+
+export type AffiliateOutreachQuotaKind =
+  (typeof AffiliateOutreachQuotaKind)[keyof typeof AffiliateOutreachQuotaKind];
+export interface AffiliateOutreachQuotaMoney {
+  amount: Scalars["Float"]["output"];
+  currency: Scalars["String"]["output"];
+}
+
+/** The tier above the shop's own and what it would unlock. */
+export interface AffiliateOutreachQuotaNextTier {
+  /** The GMV at which the tier starts. */
+  gmvFloor?: Maybe<AffiliateOutreachQuotaMoney>;
+  gmvTier: Scalars["Int"]["output"];
+  groups: Array<AffiliateOutreachQuotaTierGroup>;
+}
+
+export interface AffiliateOutreachQuotaTierGroup {
+  levels: Array<Scalars["Int"]["output"]>;
+  /** Period plus bonus quota; null is unlimited. */
+  limit?: Maybe<Scalars["Int"]["output"]>;
+}
+
+/** Why a shop's creator outreach quota could not be read. CAPABILITY_MISSING: the app holds no affiliate permission for the shop (US cross-border shops today). PROVIDER_ERROR: TikTok refused or returned an answer that could not be read. */
+export const AffiliateOutreachQuotaUnavailableReason = {
+  CapabilityMissing: "CAPABILITY_MISSING",
+  ProviderError: "PROVIDER_ERROR",
+} as const;
+
+export type AffiliateOutreachQuotaUnavailableReason =
+  (typeof AffiliateOutreachQuotaUnavailableReason)[keyof typeof AffiliateOutreachQuotaUnavailableReason];
 export interface AffiliateOverviewInput {
   shopIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
   /** Cohort window length in days, counting back from today (UTC). Exactly 30, 60 or 90. */
@@ -7164,6 +7406,7 @@ export const AgentRunErrorClass = {
   ModelResourceExhausted: "MODEL_RESOURCE_EXHAUSTED",
   NoActiveSubscription: "NO_ACTIVE_SUBSCRIPTION",
   NoText: "NO_TEXT",
+  ProtectedSkillContent: "PROTECTED_SKILL_CONTENT",
   QuotaExceeded: "QUOTA_EXCEEDED",
   RunTimeout: "RUN_TIMEOUT",
   SkillBundleMismatch: "SKILL_BUNDLE_MISMATCH",
@@ -7223,6 +7466,25 @@ export interface AgentUnpaidOrderConfigVariantInput {
 export interface AgentUnpaidOrderEvaluationInput {
   enabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   holdoutPercent?: InputMaybe<Scalars["Int"]["input"]>;
+}
+
+/** The Campaign settings the check looks at: a new Campaign (no campaignId) or the values a stored Campaign is about to be saved with. */
+export interface AnalyzeAffiliateCampaignDraftInput {
+  /** The stored Campaign being edited. Its own daily target is left out of the other Campaigns' targets and its strategy cannot change. */
+  campaignId?: InputMaybe<Scalars["ID"]["input"]>;
+  /** Rows of the uploaded list, for a creator-list Campaign. */
+  creatorListSize?: InputMaybe<Scalars["Int"]["input"]>;
+  dailyOutreachTarget: Scalars["Int"]["input"];
+  endDays: Scalars["Int"]["input"];
+  /** The interpretation previewAffiliateCampaignGuidanceInterpretation returned for the creator requirements; it carries the creator level and follower rules. */
+  guidanceInterpretationId?: InputMaybe<Scalars["ID"]["input"]>;
+  outreachPacingMode: AffiliateCampaignOutreachPacingMode;
+  shopId: Scalars["ID"]["input"];
+  strategy: AffiliateCampaignSelectionStrategy;
+  /** The language the findings, suggestions and advice are written in. */
+  uiLocale: AffiliateCampaignSearchPlanExplanationLocale;
+  /** Omitted: the stored Campaign's value on an edit, otherwise on. Always on for a creator list. */
+  verticalCreatorsOnly?: InputMaybe<Scalars["Boolean"]["input"]>;
 }
 
 export const AnnouncementActionRole = {
@@ -10364,6 +10626,7 @@ export interface DemoAccountLogin {
 
 export const DemoAccountLoginRole = {
   Bd: "BD",
+  Cs: "CS",
   Owner: "OWNER",
 } as const;
 
@@ -14671,6 +14934,8 @@ export interface Mutation {
   affiliateResolve: AffiliateEscalationToolResult;
   /** Switch to INHERIT every OWN shop whose value already equals the group's account setting (stored first, as its product default, when the account never set the group); no value changes. Safe to repeat, so an interrupted adoption is finished by running it again. */
   alignShopSettingSources: ShopSettingDefaults;
+  /** The AI check of a Campaign before it starts (creation) or is saved (edit, with campaignId), ADR-162. Builds the shop's quota facts for the draft and asks one model call to name the kind of seller and check the draft against that kind's playbook. A mutation because it spends a model call. It never blocks launching and writes nothing; a model failure is an error. */
+  analyzeAffiliateCampaignDraft: AffiliateCampaignDraftAnalysis;
   /** Admin-only: append a version of an agent's commission terms. Versions are never edited. */
   appendAgentCommissionSchedule: Array<AgentCommissionScheduleVersionView>;
   approveBrowserToDesktopLogin: BrowserToDesktopLoginApproval;
@@ -15010,6 +15275,8 @@ export interface Mutation {
   requestCaptcha: CaptchaResponse;
   /** Request one user's authenticated desktop client to upload its current local log (admin only) */
   requestClientLogUpload: ClientLogUploadRequestPayload;
+  /** Send a one-time email code to reset a password. The response is the same for unregistered emails, which receive nothing. */
+  requestPasswordResetEmailCode: PasswordResetEmailCodeResponse;
   /** Send a one-time SMS code to a mainland China phone for registration or password reset. Daily login never needs a code. */
   requestPhoneVerificationCode: PhoneVerificationCodeResponse;
   /** Send a one-time email code for browser account registration */
@@ -15020,6 +15287,8 @@ export interface Mutation {
   resetAffiliateBusinessDeveloperLoginPassword: AffiliateBusinessDeveloper;
   /** Admin-only: reset a demo account to the template. Can take up to about four minutes. */
   resetDemoAccount: DemoAccount;
+  /** Set a new password for an email account with an emailed code, ending all of its sessions */
+  resetPasswordWithEmail: Scalars["Boolean"]["output"];
   /** Set a new password for a phone account with an SMS code, ending all of its sessions */
   resetPasswordWithPhone: Scalars["Boolean"]["output"];
   /** Resolve one affiliate work item and return only whether the exact work boundary was accepted. Every completed REQUEST_ACTION or NO_ACTION_NEEDED result is persisted as an ActionProposal work bundle; proposal details and model evidence remain available only through staff review APIs. */
@@ -15234,6 +15503,10 @@ export interface MutationAffiliateResolveArgs {
 
 export interface MutationAlignShopSettingSourcesArgs {
   group: ShopSettingGroup;
+}
+
+export interface MutationAnalyzeAffiliateCampaignDraftArgs {
+  input: AnalyzeAffiliateCampaignDraftInput;
 }
 
 export interface MutationAppendAgentCommissionScheduleArgs {
@@ -16147,6 +16420,10 @@ export interface MutationRequestClientLogUploadArgs {
   reason?: InputMaybe<Scalars["String"]["input"]>;
 }
 
+export interface MutationRequestPasswordResetEmailCodeArgs {
+  input: RequestPasswordResetEmailCodeInput;
+}
+
 export interface MutationRequestPhoneVerificationCodeArgs {
   input: RequestPhoneVerificationCodeInput;
 }
@@ -16167,6 +16444,10 @@ export interface MutationResetAffiliateBusinessDeveloperLoginPasswordArgs {
 
 export interface MutationResetDemoAccountArgs {
   copyNumber: Scalars["Int"]["input"];
+}
+
+export interface MutationResetPasswordWithEmailArgs {
+  input: ResetPasswordWithEmailInput;
 }
 
 export interface MutationResetPasswordWithPhoneArgs {
@@ -16551,6 +16832,12 @@ export interface OAuthCompletePayload {
 export interface OAuthShopResponse {
   shopId: Scalars["ID"]["output"];
   shopName: Scalars["String"]["output"];
+}
+
+/** Password reset email verification challenge */
+export interface PasswordResetEmailCodeResponse {
+  expiresAt: Scalars["DateTimeISO"]["output"];
+  token: Scalars["String"]["output"];
 }
 
 /** Unified payment record across payment providers. */
@@ -17232,6 +17519,8 @@ export interface Query {
   affiliateCampaignProductPreview: AffiliateCampaignProductPreview;
   /** Read deduplicated Product summaries of the shops the caller may create Campaigns in (ADR-118), for the Campaign page. The work views use affiliateProductSummaries. */
   affiliateCampaignProductSummaries: Array<AffiliateRelationshipProductSummary>;
+  /** Read the shop's TikTok weekly creator outreach quota as it applies to one Campaign, with an ordered diagnosis of what holds the Campaign back. The quota is a snapshot at most five minutes old. */
+  affiliateCampaignQuotaStatus: AffiliateCampaignQuotaStatus;
   /** Today's latest per-Creator rejection decisions, attributed by recorded evidence, not current Campaign mode. Not cumulative execution attempts. */
   affiliateCampaignScreeningBreakdown: AffiliateCampaignScreeningBreakdown;
   /** Cursor-paginated Creator decisions attributed to one SearchPlan in an owned Campaign. */
@@ -17300,6 +17589,8 @@ export interface Query {
   affiliateOperationalSettings: AffiliateOperationalSettings;
   /** Summarize seller-level affiliate outreach delivery and inbound message health across WhatsApp and Outlook. */
   affiliateOutreachOperationalStatus: AffiliateOutreachOperationalStatusPayload;
+  /** Read a shop's creator outreach quota facts (flat fact id to value) and, with campaignId, the Campaign's ordered stall diagnosis. */
+  affiliateOutreachQuotaFacts: Scalars["JSONObject"]["output"];
   /** Agent-facing expected-sales fit check for a candidate affiliate creator-product pair. This wraps affiliateExpectedSalesPredictions without mutating collaboration product context. */
   affiliatePredictCreatorProductFit: AffiliateCreatorProductFitPayload;
   /** Read deduplicated Product summaries for Affiliate pages through the authorized shop-scoped Product cache. */
@@ -17784,6 +18075,10 @@ export interface QueryAffiliateCampaignProductSummariesArgs {
   input: AffiliateProductSummaryBatchInput;
 }
 
+export interface QueryAffiliateCampaignQuotaStatusArgs {
+  campaignId: Scalars["ID"]["input"];
+}
+
 export interface QueryAffiliateCampaignScreeningBreakdownArgs {
   campaignId: Scalars["ID"]["input"];
 }
@@ -17938,6 +18233,11 @@ export interface QueryAffiliateOperationalProjectionHealthArgs {
 
 export interface QueryAffiliateOutreachOperationalStatusArgs {
   input: AffiliateOutreachOperationalStatusInput;
+}
+
+export interface QueryAffiliateOutreachQuotaFactsArgs {
+  campaignId?: InputMaybe<Scalars["ID"]["input"]>;
+  shopId: Scalars["ID"]["input"];
 }
 
 export interface QueryAffiliatePredictCreatorProductFitArgs {
@@ -19305,6 +19605,13 @@ export interface ReportAffiliateCampaignSearchPlanGenerationFailureInput {
   leaseToken: Scalars["String"]["input"];
 }
 
+/** Request a password reset email code */
+export interface RequestPasswordResetEmailCodeInput {
+  captchaAnswer: Scalars["String"]["input"];
+  captchaToken: Scalars["String"]["input"];
+  email: Scalars["String"]["input"];
+}
+
 /** Request an SMS verification code for a mainland China phone number */
 export interface RequestPhoneVerificationCodeInput {
   captchaAnswer: Scalars["String"]["input"];
@@ -19318,6 +19625,14 @@ export interface RequestRegistrationEmailCodeInput {
   captchaAnswer: Scalars["String"]["input"];
   captchaToken: Scalars["String"]["input"];
   email: Scalars["String"]["input"];
+}
+
+/** Reset an email account's password with an emailed code */
+export interface ResetPasswordWithEmailInput {
+  email: Scalars["String"]["input"];
+  emailVerificationCode: Scalars["String"]["input"];
+  emailVerificationToken: Scalars["String"]["input"];
+  newPassword: Scalars["String"]["input"];
 }
 
 /** Reset a phone account's password with an SMS code */
@@ -21322,6 +21637,7 @@ export const ToolId = {
   EcomDeleteProducts: "ECOM_DELETE_PRODUCTS",
   EcomDiagnoseAndOptimizeProduct: "ECOM_DIAGNOSE_AND_OPTIMIZE_PRODUCT",
   EcomEditProduct: "ECOM_EDIT_PRODUCT",
+  EcomGetAffiliateOutreachQuota: "ECOM_GET_AFFILIATE_OUTREACH_QUOTA",
   EcomGetAftersaleEligibility: "ECOM_GET_AFTERSALE_ELIGIBILITY",
   EcomGetBillingStatus: "ECOM_GET_BILLING_STATUS",
   EcomGetBiCatalog: "ECOM_GET_BI_CATALOG",

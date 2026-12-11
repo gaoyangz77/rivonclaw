@@ -47,7 +47,14 @@ vi.mock("@apollo/client/react", () => ({
   useMutation: (document: DocumentNode) => {
     const definition = document.definitions.find((d) => d.kind === "OperationDefinition");
     const operation = definition?.kind === "OperationDefinition" ? definition.name!.value : "";
-    return [operation === "WriteAffiliateCampaign" ? state.write : vi.fn(), { loading: false }];
+    // The pre-launch check is not what these tests are about: it stays pending, which never blocks the write.
+    const handler =
+      operation === "WriteAffiliateCampaign"
+        ? state.write
+        : operation === "AnalyzeAffiliateCampaignDraft"
+          ? vi.fn(() => new Promise(() => {}))
+          : vi.fn();
+    return [handler, { loading: false }];
   },
   useLazyQuery: () => [
     vi.fn(() => Promise.resolve({ data: { affiliateCampaignProductPreview: state.preview } })),

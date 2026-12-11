@@ -1,0 +1,16 @@
+/* The diagnosis list: the leading problem, then one line per remaining check. */
+
+.affiliate-campaign-stall-body {
+  display: grid;
+  gap: var(--tk-v1-space-4);
+}
+
+.affiliate-campaign-stall-text {
+  display: grid;
+  gap: var(--tk-v1-space-2);
+}
+
+.affiliate-campaign-stall-reasons ul {
+  margin: var(--tk-v1-space-1) 0 0;
+  padding-inline-start: var(--tk-v1-space-4);
+}

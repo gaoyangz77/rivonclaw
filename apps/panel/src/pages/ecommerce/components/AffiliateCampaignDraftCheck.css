@@ -1,0 +1,41 @@
+/* The wizard's AI check: the answer on the left, the quota and limits beside it. */
+
+.affiliate-campaign-draft-check {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  gap: var(--tk-v1-space-6);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .affiliate-campaign-draft-check {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.affiliate-campaign-draft-check-main,
+.affiliate-campaign-draft-check-quota,
+.affiliate-campaign-draft-check-quota-body,
+.affiliate-campaign-draft-check-section,
+.affiliate-campaign-draft-check-change,
+.affiliate-campaign-draft-check-group {
+  display: grid;
+  gap: var(--tk-v1-space-3);
+}
+
+.affiliate-campaign-draft-check-kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tk-v1-space-2);
+}
+
+.affiliate-campaign-draft-check-change,
+.affiliate-campaign-draft-check-group {
+  gap: var(--tk-v1-space-1);
+}
+
+.affiliate-campaign-draft-check-limits {
+  display: grid;
+  gap: var(--tk-v1-space-1);
+}

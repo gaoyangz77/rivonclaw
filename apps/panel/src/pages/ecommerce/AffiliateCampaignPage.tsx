@@ -97,6 +97,11 @@ import {
   type CreatorRelationshipDetailItem,
 } from "./AffiliateManagementPage.js";
 import { AffiliateCampaignLowYieldNotice } from "./components/AffiliateCampaignLowYieldNotice.js";
+import { AffiliateCampaignDraftCheck } from "./components/AffiliateCampaignDraftCheck.js";
+import { AffiliateCampaignOutreachQuotaCard } from "./components/AffiliateCampaignOutreachQuotaCard.js";
+import { AffiliateCampaignStallDiagnosis } from "./components/AffiliateCampaignStallDiagnosis.js";
+import { hasStallProblem, weeklyQuotaHoldsBack } from "./affiliate-campaign-quota.js";
+import { useAffiliateCampaignDraftCheck } from "./hooks/useAffiliateCampaignDraftCheck.js";
 import { AffiliateMetricLabel } from "./components/AffiliateMetricLabel.js";
 import { AffiliatePageFrame, AffiliatePageHeader } from "./components/AffiliateUi.js";
 import {
@@ -167,6 +172,7 @@ import {
   AFFILIATE_CAMPAIGN_AI_READINESS_QUERY,
   AFFILIATE_CAMPAIGN_CREATOR_STATES_QUERY,
   AFFILIATE_CAMPAIGN_SEARCH_PLAN_SUMMARIES_QUERY,
+  AFFILIATE_CAMPAIGN_QUOTA_STATUS_QUERY,
   AFFILIATE_CAMPAIGN_SUMMARY_QUERY,
   AFFILIATE_CAMPAIGN_GUIDANCE_INTERPRETATION_QUERY,
   AFFILIATE_CAMPAIGN_CREATOR_LIST_SUMMARY_QUERY,
@@ -940,6 +946,17 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
       ...campaignDetailPollingOptions(workspaceTab.active, selectedCampaignId),
     },
   );
+  // ADR-162 §2: TikTok's weekly quota and the ranked "why not enough today" checks. Its own query,
+  // so a failed quota read never takes the summary or the page down. The Backend keeps one TikTok
+  // read per shop per 5 minutes, so polling beside the summary costs no extra Provider calls.
+  const quotaStatusQuery = useQuery<{
+    affiliateCampaignQuotaStatus: GQL.AffiliateCampaignQuotaStatus;
+  }>(AFFILIATE_CAMPAIGN_QUOTA_STATUS_QUERY, {
+    variables: { campaignId: selectedCampaignId },
+    skip: !selectedCampaignId,
+    ...campaignDetailPollingOptions(workspaceTab.active, selectedCampaignId),
+  });
+  const quotaStatus = quotaStatusQuery.data?.affiliateCampaignQuotaStatus ?? null;
   // Detail-only: the stored interpretation is not part of the list fragment.
   const guidanceInterpretationQuery = useQuery<{
     affiliateCampaigns: Array<
@@ -1176,6 +1193,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             ? {
                 status: "ready",
                 forKey,
+                interpretationId: interpretation.id,
                 checklist: guidanceChecklistView(interpretation.checklist),
                 restatement: interpretation.restatement ?? null,
               }
@@ -1218,14 +1236,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const latestExecution = summary?.latestExecution;
   const targetCollaborationQuota = summary?.targetCollaborationCreateQuota;
   const deliveryRetryReasons = summary?.deliveryRetryReasons ?? [];
-  const targetCollaborationQuotaRecovered = Boolean(
-    targetCollaborationQuota &&
-    !targetCollaborationQuota.active &&
-    targetCollaborationQuota.lastObservedAt &&
-    targetCollaborationQuota.lastSuccessfulCreateAt &&
-    new Date(targetCollaborationQuota.lastSuccessfulCreateAt).getTime() >
-      new Date(targetCollaborationQuota.lastObservedAt).getTime(),
-  );
   const shops = (entityStore.shops ?? []).filter(
     (shop) =>
       shop.platform === GQL.ShopPlatform.TiktokShop &&
@@ -1343,6 +1353,55 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
           (campaign) => campaign.id === editingCampaignId,
         )?.creatorList?.total ?? null)
       : null;
+  // ADR-162 §3: the AI check on the last step. It waits for the creator-requirements
+  // interpretation of the current text (its creator-level and follower rules are part of what the
+  // check reads) instead of asking once without it and again when it arrives.
+  const guidanceSettled =
+    currentGuidancePreviewInput === null ||
+    (guidancePreviewIsCurrent && guidancePreview?.status !== "loading");
+  const draftCheck = useAffiliateCampaignDraftCheck({
+    active: wizardOpen,
+    enabled: wizardStep === 4 && guidanceSettled,
+    fields: {
+      dailyTarget: form.dailyTarget,
+      endDays: form.endDays,
+      strategy: form.strategy,
+      verticalCreatorsOnly: form.verticalCreatorsOnly,
+      outreachPacingMode: form.outreachPacingMode,
+    },
+    context: {
+      shopId: form.shopId,
+      campaignId: editingCampaignId || null,
+      guidanceInterpretationId:
+        guidancePreviewIsCurrent && guidancePreview?.status === "ready"
+          ? guidancePreview.interpretationId
+          : null,
+      creatorListSize: formIsCreatorList
+        ? creatorListConfirmedCount(creatorListFile.draft, editingCreatorListTotal)
+        : null,
+      uiLocale: guidanceExplanationLocale as GQL.AffiliateCampaignSearchPlanExplanationLocale,
+    },
+    applyPatch: (patch) => setForm((current) => ({ ...current, ...patch })),
+  });
+  // Reaching the last step any other way than through the steps (a wizard opened straight on it)
+  // still gets the interpretation the check waits for.
+  useEffect(() => {
+    if (wizardOpen && wizardStep === 4) ensureGuidancePreview();
+  });
+  // "修改搜索方向说明" on the last step: back to the step with the field, then focus it once it exists.
+  const focusGuidanceAfterStepChange = useRef(false);
+  useEffect(() => {
+    if (wizardStep !== 2 || !focusGuidanceAfterStepChange.current) return;
+    focusGuidanceAfterStepChange.current = false;
+    const field = targetFieldRefs.current.searchPlanGuidance;
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView({ block: "center" });
+  });
+  /** Whether adopting a strategy is a plain form change: it is offered, and AI mode needs a ready shop. */
+  const canAdoptDraftStrategy = (strategy: GQL.AffiliateCampaignSelectionStrategy) =>
+    campaignStrategyOffered(access.campaignStrategies, strategy) &&
+    (strategy !== GQL.AffiliateCampaignSelectionStrategy.AiPreApproval ||
+      Boolean(aiReadiness?.ready));
   const searchPlanSummaries = activeSearchPlanPageBuffer.items;
   const selectedSearchPlanSummary =
     searchPlanSummaries.find((summaryItem) => summaryItem.plan.id === selectedSearchPlanId) ?? null;
@@ -1668,7 +1727,8 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     void configureShopOutreachLimit({ silent: true });
   });
 
-  const openEdit = (campaign: GQL.AffiliateCampaign) => {
+  /** `step` 2 opens straight on the creator requirements, where a diagnosis fix points. */
+  const openEdit = (campaign: GQL.AffiliateCampaign, step = 1) => {
     setGuidedMode(false);
     setForm({
       shopId: campaign.shopId,
@@ -1739,7 +1799,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     setPendingProductResolution(null);
     resetGuidancePreview();
     creatorListFile.reset();
-    setWizardStep(1);
+    setWizardStep(step);
     setWizardOpen(true);
   };
 
@@ -3394,6 +3454,12 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                       t,
                       deliveryRetryReasons.length > 0,
                     )}
+                    delta={
+                      quotaStatus && hasStallProblem(quotaStatus.checks)
+                        ? t("ecommerce.affiliateCampaign.quota.diagnosis.todayShort")
+                        : undefined
+                    }
+                    deltaTone="warning"
                   />
                   <TkMetric
                     label={t("ecommerce.affiliateCampaign.campaignLifetimeReachout")}
@@ -3424,110 +3490,20 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                     }
                   />
                 </TkStatGrid>
-                {targetCollaborationQuota?.active && (
-                  <TkAlert
-                    tone="warning"
-                    title={t("ecommerce.affiliateCampaign.targetCollaborationQuotaTitle")}
-                  >
-                    <TkFormStack>
-                      <TkText as="p">
-                        {t("ecommerce.affiliateCampaign.targetCollaborationQuotaDescription", {
-                          count: targetCollaborationQuota.waitingDeliveryCount,
-                        })}
-                      </TkText>
-                      <TkKeyValueList
-                        items={[
-                          {
-                            id: "firstObserved",
-                            label: t(
-                              "ecommerce.affiliateCampaign.targetCollaborationQuotaFirstObserved",
-                            ),
-                            value: targetCollaborationQuota.firstObservedAt
-                              ? formatDateTime(targetCollaborationQuota.firstObservedAt)
-                              : "—",
-                          },
-                          {
-                            id: "lastObserved",
-                            label: t(
-                              "ecommerce.affiliateCampaign.targetCollaborationQuotaLastObserved",
-                            ),
-                            value: targetCollaborationQuota.lastObservedAt
-                              ? formatDateTime(targetCollaborationQuota.lastObservedAt)
-                              : "—",
-                          },
-                          {
-                            id: "failures",
-                            label: t(
-                              "ecommerce.affiliateCampaign.targetCollaborationQuotaFailures",
-                            ),
-                            value: formatNumber(targetCollaborationQuota.liveQuotaErrorCountToday),
-                          },
-                          {
-                            id: "affected",
-                            label: t(
-                              "ecommerce.affiliateCampaign.targetCollaborationQuotaAffected",
-                            ),
-                            value: formatNumber(
-                              targetCollaborationQuota.affectedDeliveryCountToday,
-                            ),
-                          },
-                          {
-                            id: "nextRetry",
-                            label: t(
-                              "ecommerce.affiliateCampaign.targetCollaborationQuotaNextRetry",
-                            ),
-                            value: targetCollaborationQuota.nextRetryAt
-                              ? formatDateTime(targetCollaborationQuota.nextRetryAt)
-                              : "—",
-                          },
-                        ]}
-                      />
-                      {targetCollaborationQuota.recentEvents.length > 0 && (
-                        <details>
-                          <summary>
-                            {t("ecommerce.affiliateCampaign.targetCollaborationQuotaRecent")}
-                          </summary>
-                          <ol>
-                            {targetCollaborationQuota.recentEvents.map((event, index) => (
-                              <li key={`${event.occurredAt}-${index}`}>
-                                <time>{formatDateTime(event.occurredAt)}</time>
-                                <span>
-                                  {t(
-                                    event.outcome === "CREATED"
-                                      ? "ecommerce.affiliateCampaign.targetCollaborationQuotaEventCreated"
-                                      : "ecommerce.affiliateCampaign.targetCollaborationQuotaEventExhausted",
-                                    { count: event.affectedDeliveryCount },
-                                  )}
-                                </span>
-                                {event.inferredFromLegacy && (
-                                  <small>
-                                    {t(
-                                      "ecommerce.affiliateCampaign.targetCollaborationQuotaLegacy",
-                                    )}
-                                  </small>
-                                )}
-                              </li>
-                            ))}
-                          </ol>
-                        </details>
-                      )}
-                    </TkFormStack>
-                  </TkAlert>
-                )}
-                {targetCollaborationQuotaRecovered &&
-                  targetCollaborationQuota?.lastSuccessfulCreateAt && (
-                    <TkAlert
-                      tone="success"
-                      title={t("ecommerce.affiliateCampaign.targetCollaborationQuotaRecovered")}
-                    >
-                      {t("ecommerce.affiliateCampaign.targetCollaborationQuotaRecoveredAt", {
-                        time: formatDateTime(targetCollaborationQuota.lastSuccessfulCreateAt),
-                      })}
-                    </TkAlert>
-                  )}
-
-                {deliveryRetryReasons.length > 0 && (
-                  <CampaignDeliveryRetryIssue reasons={deliveryRetryReasons} t={t} />
+                <AffiliateCampaignStallDiagnosis
+                  data={quotaStatus}
+                  loading={quotaStatusQuery.loading}
+                  failed={Boolean(quotaStatusQuery.error)}
+                  nowMs={Date.now()}
+                  canEdit={!isTerminalCampaignStatus(selectedCampaign.status)}
+                  lowYieldNoticeShown={selectedCampaign.searchYield.needsAttention}
+                  onEdit={() => openEdit(selectedCampaign, 2)}
+                />
+                {quotaStatus && (
+                  <AffiliateCampaignOutreachQuotaCard
+                    quota={quotaStatus.quota}
+                    timeZone={quotaStatus.timeZone}
+                  />
                 )}
 
                 <CampaignFunnel
@@ -3541,6 +3517,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   selectionStrategy={latestExecution?.selectionStrategy}
                   counterSchemaVersion={latestExecution?.counterSchemaVersion ?? 3}
                   deliveryFailureReasons={summary?.deliveryFailureReasons ?? []}
+                  weeklyQuotaMayBeFull={quotaStatus ? weeklyQuotaHoldsBack(quotaStatus.checks) : false}
                   searchPlanCount={latestExecution?.searchPlanExecutions?.length ?? 0}
                   onOpenSentCreators={showSentCreators}
                   t={t}
@@ -5314,6 +5291,30 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                 <h3>{t("ecommerce.affiliateCampaign.stepConfirmTitle")}</h3>
                 <p>{t("ecommerce.affiliateCampaign.stepConfirmDescription")}</p>
               </section>
+              <AffiliateCampaignDraftCheck
+                editing={Boolean(editingCampaignId)}
+                phase={draftCheck.phase}
+                analysis={draftCheck.analysis}
+                adoptions={draftCheck.adoptions}
+                fields={{
+                  dailyTarget: form.dailyTarget,
+                  endDays: form.endDays,
+                  strategy: form.strategy,
+                  verticalCreatorsOnly: form.verticalCreatorsOnly,
+                  outreachPacingMode: form.outreachPacingMode,
+                }}
+                creatorList={formIsCreatorList}
+                timeZone={selectedShop?.timezone ?? null}
+                canAdoptStrategy={canAdoptDraftStrategy}
+                onAdopt={draftCheck.adopt}
+                onUndo={draftCheck.undo}
+                onRetry={draftCheck.retry}
+                onEditRequirements={() => {
+                  focusGuidanceAfterStepChange.current = true;
+                  setWizardStep(2);
+                }}
+                onEditStrategy={() => setWizardStep(2)}
+              />
               <div className="affiliate-campaign-confirm-grid">
                 <ConfirmationItem
                   title={t("ecommerce.affiliateCampaign.shopAndProduct")}
@@ -6136,53 +6137,6 @@ export function campaignScreeningPassRate(
   return (qualified / (qualified + rejected)) * 100;
 }
 
-export function CampaignDeliveryRetryIssue({
-  reasons,
-  t,
-}: {
-  reasons: GQL.AffiliateCampaignDeliveryRetryReason[];
-  t: (key: string, options?: Record<string, unknown>) => string;
-}) {
-  const total = reasons.reduce((sum, reason) => sum + reason.count, 0);
-  return (
-    <TkAlert tone="warning" title={t("ecommerce.affiliateCampaign.deliveryRetryTitle")}>
-      <TkFormStack>
-        <TkText as="p">
-          {t("ecommerce.affiliateCampaign.deliveryRetryDescription", { count: total })}
-        </TkText>
-        {reasons.map((reason) => (
-          <TkKeyValueList
-            key={reason.reason}
-            items={[
-              {
-                id: "reason",
-                label: t("ecommerce.affiliateCampaign.deliveryRetryReason"),
-                value: reason.reason,
-                span: "full",
-              },
-              {
-                id: "affected",
-                label: t("ecommerce.affiliateCampaign.deliveryRetryAffected"),
-                value: formatNumber(reason.count),
-              },
-              {
-                id: "lastFailed",
-                label: t("ecommerce.affiliateCampaign.deliveryRetryLastFailed"),
-                value: reason.lastFailedAt ? formatDateTime(reason.lastFailedAt) : "—",
-              },
-              {
-                id: "nextRetry",
-                label: t("ecommerce.affiliateCampaign.deliveryRetryNextRetry"),
-                value: reason.nextRetryAt ? formatDateTime(reason.nextRetryAt) : "—",
-              },
-            ]}
-          />
-        ))}
-      </TkFormStack>
-    </TkAlert>
-  );
-}
-
 export function CampaignFunnel({
   counters,
   screeningBreakdown,
@@ -6190,6 +6144,7 @@ export function CampaignFunnel({
   selectionStrategy,
   counterSchemaVersion,
   deliveryFailureReasons,
+  weeklyQuotaMayBeFull = false,
   searchPlanCount,
   onOpenSentCreators,
   t,
@@ -6200,6 +6155,8 @@ export function CampaignFunnel({
   selectionStrategy?: GQL.AffiliateCampaignSelectionStrategy;
   counterSchemaVersion: number;
   deliveryFailureReasons: GQL.AffiliateCampaignDeliveryFailureReason[];
+  /** The diagnosis says this week's TikTok quota probably refuses creators (ADR-162). */
+  weeklyQuotaMayBeFull?: boolean;
   searchPlanCount: number;
   onOpenSentCreators: () => void;
   t: (key: string, options?: Record<string, unknown>) => string;
@@ -6385,6 +6342,11 @@ export function CampaignFunnel({
                 tooltip: t(`ecommerce.affiliateCampaign.deliveryFailureTooltip.${reason.category}`),
               }))}
               emptyNote={t("ecommerce.affiliateCampaign.noDeliveryFailuresToday")}
+              hint={
+                weeklyQuotaMayBeFull
+                  ? t("ecommerce.affiliateCampaign.quota.funnelRejectedHint")
+                  : undefined
+              }
               collapsibleDetails
               detailsLabel={t("ecommerce.affiliateCampaign.viewBreakdown")}
             />
@@ -6443,6 +6405,7 @@ function CampaignFunnelStage({
   details = [],
   note,
   emptyNote,
+  hint,
   collapsibleDetails = false,
   detailsLabel,
   actionLabel,
@@ -6456,6 +6419,8 @@ function CampaignFunnelStage({
   details?: CampaignFunnelDetail[];
   note?: string;
   emptyNote?: string;
+  /** A caution under the stage whatever its details are. */
+  hint?: string;
   collapsibleDetails?: boolean;
   detailsLabel?: string;
   /** With `onActivate`, the whole stage becomes a button labelled by this text. */
@@ -6503,6 +6468,11 @@ function CampaignFunnelStage({
       ) : note || emptyNote ? (
         <p>{note ?? emptyNote}</p>
       ) : null}
+      {hint && (
+        <TkText as="p" tone="secondary" size="supporting">
+          {hint}
+        </TkText>
+      )}
       {onActivate && (
         <button
           type="button"
@@ -7095,7 +7065,13 @@ function formatDateTime(value: string) {
 type GuidancePreviewState = { forKey: string } & (
   | { status: "loading" }
   | { status: "error"; errorKey: GuidancePreviewErrorKey }
-  | { status: "ready"; checklist: GuidanceChecklistItemView[]; restatement: string | null }
+  | {
+      status: "ready";
+      /** The interpretation the pre-launch check reads the creator rules from. */
+      interpretationId: string;
+      checklist: GuidanceChecklistItemView[];
+      restatement: string | null;
+    }
 );
 
 /** Copies a response checklist into plain rows so no response object outlives the render. */

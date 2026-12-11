@@ -3,6 +3,7 @@ import { campaignLowYieldCopy } from "./campaign-low-yield-translations.js";
 import { campaignPacingCopy } from "./campaign-pacing-translations.js";
 import { campaignGuidanceCopy } from "./affiliate-campaign-guidance-translations.js";
 import { campaignCreatorListCopy } from "./affiliate-campaign-creator-list-translations.js";
+import { campaignQuotaCopy } from "./affiliate-campaign-quota-translations.js";
 
 const en = {
   screening: campaignScreeningCopy.en,
@@ -10,6 +11,7 @@ const en = {
   lowYield: campaignLowYieldCopy.en,
   guidance: campaignGuidanceCopy.en,
   creatorList: campaignCreatorListCopy.en,
+  quota: campaignQuotaCopy.en,
   eyebrow: "AFFILIATE OUTREACH",
   title: "Creator campaigns",
   subtitle: "Discover, score, and contact the right creators on a predictable daily cadence.",
@@ -736,6 +738,7 @@ const zh = {
   lowYield: campaignLowYieldCopy.zh,
   guidance: campaignGuidanceCopy.zh,
   creatorList: campaignCreatorListCopy.zh,
+  quota: campaignQuotaCopy.zh,
   dynamicDiscoveryTitle: "动态达人发现",
   dynamicDiscoverySequential: "当前搜索条件执行完毕后，才会生成下一组。",
   dynamicDiscoveryPageLimit: "每组搜索条件保存可恢复游标，最多完成 50 个成功页面。",
@@ -3475,6 +3478,7 @@ function locale(
     lowYield: campaignLowYieldCopy[operationalLocale ?? "en"],
     guidance: campaignGuidanceCopy[operationalLocale ?? "en"],
     creatorList: campaignCreatorListCopy[operationalLocale ?? "en"],
+    quota: campaignQuotaCopy[operationalLocale ?? "en"],
     errors: {
       ...en.errors,
       ...operational?.errors,

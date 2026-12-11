@@ -660,6 +660,129 @@ export const AFFILIATE_CAMPAIGN_SUMMARY_QUERY = gql`
   }
 `;
 
+// Independent query (ADR-162 §2): the backend reads TikTok's quota at most once per 5 minutes per
+// shop, so polling it with the summary costs no extra Provider calls, and an older Backend or a
+// failed read must not break the summary above.
+export const AFFILIATE_CAMPAIGN_QUOTA_STATUS_QUERY = gql`
+  query AffiliateCampaignQuotaStatus($campaignId: ID!) {
+    affiliateCampaignQuotaStatus(campaignId: $campaignId) {
+      campaignId
+      timeZone
+      quota {
+        kind
+        unavailableReason
+        quotaType
+        gmvTier
+        periodStart
+        periodEnd
+        totalLimit
+        totalUsed
+        groups {
+          levels
+          periodLimit
+          periodUsed
+          bonusLimit
+          bonusUsed
+          limit
+          used
+          remaining
+          targetedByCampaign
+        }
+        newConnectCount
+        pairConnectCount
+        nextTier {
+          gmvTier
+          gmvFloor {
+            amount
+            currency
+          }
+          groups {
+            levels
+            limit
+          }
+        }
+        bonusPercentileThreshold
+        fetchedAt
+      }
+      checks {
+        code
+        status
+        evidence {
+          campaignStatus
+          limit
+          used
+          remaining
+          target
+          sent
+          levels
+          resumeAt
+          errorCodes
+          refusalsToday
+          refusalsYesterday
+          waitingCount
+          otherCampaignCount
+          otherDailyTargetSum
+          zeroYieldRounds
+          scanned
+          matched
+        }
+        fix {
+          kind
+          levels
+          remaining
+        }
+      }
+    }
+  }
+`;
+
+// ADR-162 §3: the AI check on the wizard's last step. A mutation because it costs one model call
+// (10–60 s) and the Panel decides when to ask; the quota block is the same answer the detail page
+// reads, trimmed to what the wizard summary shows.
+export const ANALYZE_AFFILIATE_CAMPAIGN_DRAFT_MUTATION = gql`
+  mutation AnalyzeAffiliateCampaignDraft($input: AnalyzeAffiliateCampaignDraftInput!) {
+    analyzeAffiliateCampaignDraft(input: $input) {
+      verdict
+      sellerKind
+      sellerKindSummary
+      findings {
+        title
+        detail
+        factIds
+      }
+      suggestions {
+        field
+        value
+        reason
+      }
+      advice {
+        destination
+        text
+      }
+      quota {
+        kind
+        gmvTier
+        periodEnd
+        totalLimit
+        totalUsed
+        groups {
+          levels
+          limit
+          used
+          remaining
+          targetedByCampaign
+        }
+        fetchedAt
+      }
+      shopDailyLimit
+      otherActiveCampaignCount
+      otherActiveDailyTargetSum
+      modelVersion
+      analyzedAt
+    }
+  }
+`;
+
 export const AFFILIATE_CAMPAIGN_EXECUTIONS_QUERY = gql`
   ${AFFILIATE_CAMPAIGN_EXECUTION_FIELDS}
   query AffiliateCampaignDailyExecutions($input: ReadAffiliateCampaignDailyExecutionsInput!) {
