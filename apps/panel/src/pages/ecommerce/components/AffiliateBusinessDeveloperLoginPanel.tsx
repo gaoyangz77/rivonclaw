@@ -27,6 +27,7 @@ import { graphQLErrorCode } from "../../../lib/graphql-error-code.js";
 import { describePlanGate } from "../../../components/billing/PlanGateAlert.js";
 import { readPlanGateError } from "../../../lib/plan-gate-error.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
+import { EXTERNAL_LINKS } from "../../../lib/external-links.js";
 import {
   PROVISION_AFFILIATE_BUSINESS_DEVELOPER_LOGIN_MUTATION,
   REMOVE_AFFILIATE_BUSINESS_DEVELOPER_LOGIN_MUTATION,
@@ -174,7 +175,10 @@ export const AffiliateBusinessDeveloperLoginPanel = observer(
           brand,
           name: displayName,
         }),
-        instructions: t("ecommerce.affiliateTeam.login.credentialsInstructions", { brand }),
+        instructions: t("ecommerce.affiliateTeam.login.credentialsInstructions", {
+          brand,
+          url: EXTERNAL_LINKS.webApp,
+        }),
         emailLabel: t("ecommerce.affiliateTeam.login.credentialsEmail"),
         email: credentials.email,
         passwordLabel: t("ecommerce.affiliateTeam.login.credentialsPassword"),
@@ -422,6 +426,7 @@ export const AffiliateBusinessDeveloperLoginPanel = observer(
               password={issued.password}
               instructions={t("ecommerce.affiliateTeam.login.credentialsInstructions", {
                 brand: t("common.brandName"),
+                url: EXTERNAL_LINKS.webApp,
               })}
               onCopyAll={() =>
                 void copyText(

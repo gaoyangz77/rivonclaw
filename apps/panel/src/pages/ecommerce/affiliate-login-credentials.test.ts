@@ -71,7 +71,7 @@ describe("buildLoginCredentialsText", () => {
     expect(
       buildLoginCredentialsText({
         heading: "TK Copilot login for Maria",
-        instructions: "Open the TK Copilot desktop app and sign in with this email and password.",
+        instructions: "Open TK Copilot at https://app.tkcopilot.com/ in a browser and sign in with this email and password.",
         emailLabel: "Email",
         email: "maria@example.com",
         passwordLabel: "Password",
@@ -80,7 +80,7 @@ describe("buildLoginCredentialsText", () => {
     ).toBe(
       [
         "TK Copilot login for Maria",
-        "Open the TK Copilot desktop app and sign in with this email and password.",
+        "Open TK Copilot at https://app.tkcopilot.com/ in a browser and sign in with this email and password.",
         "Email: maria@example.com",
         "Password: {{x}}$&",
       ].join("\n"),

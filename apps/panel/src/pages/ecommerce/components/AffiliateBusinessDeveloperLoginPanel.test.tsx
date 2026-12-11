@@ -266,7 +266,7 @@ describe("AffiliateBusinessDeveloperLoginPanel", () => {
     expect(writeText).toHaveBeenLastCalledWith(
       [
         "TK Copilot login for Maria",
-        "Open the TK Copilot desktop app and sign in with this email and password.",
+        "Open TK Copilot at https://app.tkcopilot.com/ in a browser and sign in with this email and password.",
         "Email: maria@example.com",
         "Password: s3cret",
       ].join("\n"),
@@ -334,7 +334,7 @@ describe("AffiliateBusinessDeveloperLoginPanel", () => {
       expect(writeText).toHaveBeenLastCalledWith(
         [
           "Maria 的 TK匠 登录信息",
-          "打开 TK匠 桌面端，使用以下邮箱和密码登录。",
+          "在浏览器打开 https://app.tkcopilot.com/，用以下邮箱和密码登录 TK匠。",
           "邮箱: maria@example.com",
           "密码: s3cret",
         ].join("\n"),

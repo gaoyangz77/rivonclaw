@@ -59,7 +59,7 @@ const en = {
     credentialsTitle: "Login credentials for {{name}}",
     credentialsHeading: "{{brand}} login for {{name}}",
     credentialsInstructions:
-      "Open the {{brand}} desktop app and sign in with this email and password.",
+      "Open {{brand}} at {{url}} in a browser and sign in with this email and password.",
     credentialsEmail: "Email",
     credentialsPassword: "Password",
     credentialsOnceNote:
@@ -132,7 +132,7 @@ const zh: Copy = {
     regeneratePassword: "重新生成",
     credentialsTitle: "{{name}} 的登录信息",
     credentialsHeading: "{{name}} 的 {{brand}} 登录信息",
-    credentialsInstructions: "打开 {{brand}} 桌面端，使用以下邮箱和密码登录。",
+    credentialsInstructions: "在浏览器打开 {{url}}，用以下邮箱和密码登录 {{brand}}。",
     credentialsEmail: "邮箱",
     credentialsPassword: "密码",
     credentialsOnceNote: "关闭后将无法再次查看密码，请先复制发给 BD。",
@@ -208,7 +208,7 @@ const de: Copy = {
     credentialsTitle: "Anmeldedaten für {{name}}",
     credentialsHeading: "{{brand}}-Anmeldung für {{name}}",
     credentialsInstructions:
-      "Öffnen Sie die {{brand}}-Desktop-App und melden Sie sich mit dieser E-Mail und diesem Passwort an.",
+      "Öffnen Sie {{brand}} im Browser unter {{url}} und melden Sie sich mit dieser E-Mail und diesem Passwort an.",
     credentialsEmail: "E-Mail",
     credentialsPassword: "Passwort",
     credentialsOnceNote:
@@ -286,7 +286,7 @@ const es: Copy = {
     credentialsTitle: "Datos de acceso de {{name}}",
     credentialsHeading: "Acceso a {{brand}} para {{name}}",
     credentialsInstructions:
-      "Abre la app de escritorio de {{brand}} e inicia sesión con este correo y esta contraseña.",
+      "Abre {{brand}} en el navegador en {{url}} e inicia sesión con este correo y esta contraseña.",
     credentialsEmail: "Correo",
     credentialsPassword: "Contraseña",
     credentialsOnceNote:
@@ -363,7 +363,7 @@ const fr: Copy = {
     credentialsTitle: "Identifiants de {{name}}",
     credentialsHeading: "Connexion {{brand}} pour {{name}}",
     credentialsInstructions:
-      "Ouvrez l'application de bureau {{brand}} et connectez-vous avec cet e-mail et ce mot de passe.",
+      "Ouvrez {{brand}} dans votre navigateur sur {{url}} et connectez-vous avec cet e-mail et ce mot de passe.",
     credentialsEmail: "E-mail",
     credentialsPassword: "Mot de passe",
     credentialsOnceNote:
@@ -436,7 +436,7 @@ const id: Copy = {
     credentialsTitle: "Info login {{name}}",
     credentialsHeading: "Login {{brand}} untuk {{name}}",
     credentialsInstructions:
-      "Buka aplikasi desktop {{brand}} lalu masuk dengan email dan kata sandi ini.",
+      "Buka {{brand}} di browser melalui {{url}} lalu masuk dengan email dan kata sandi ini.",
     credentialsEmail: "Email",
     credentialsPassword: "Kata sandi",
     credentialsOnceNote:
@@ -512,7 +512,7 @@ const it: Copy = {
     credentialsTitle: "Dati di accesso di {{name}}",
     credentialsHeading: "Accesso a {{brand}} per {{name}}",
     credentialsInstructions:
-      "Apri l'app desktop di {{brand}} e accedi con questa email e questa password.",
+      "Apri {{brand}} nel browser su {{url}} e accedi con questa email e questa password.",
     credentialsEmail: "Email",
     credentialsPassword: "Password",
     credentialsOnceNote:
@@ -583,7 +583,7 @@ const th: Copy = {
     regeneratePassword: "สร้างใหม่",
     credentialsTitle: "ข้อมูลเข้าสู่ระบบของ {{name}}",
     credentialsHeading: "ข้อมูลเข้าสู่ระบบ {{brand}} ของ {{name}}",
-    credentialsInstructions: "เปิดแอปเดสก์ท็อป {{brand}} แล้วเข้าสู่ระบบด้วยอีเมลและรหัสผ่านนี้",
+    credentialsInstructions: "เปิด {{brand}} ในเบราว์เซอร์ที่ {{url}} แล้วเข้าสู่ระบบด้วยอีเมลและรหัสผ่านนี้",
     credentialsEmail: "อีเมล",
     credentialsPassword: "รหัสผ่าน",
     credentialsOnceNote: "หลังปิดหน้าต่างนี้จะไม่สามารถดูรหัสผ่านได้อีก โปรดคัดลอกและส่งให้ BD ก่อน",
