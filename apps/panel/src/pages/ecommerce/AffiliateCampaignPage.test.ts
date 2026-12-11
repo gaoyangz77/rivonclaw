@@ -30,6 +30,8 @@ import {
   campaignSearchGroupRuleSummary,
   searchPlanTitle,
   campaignShopDisplayName,
+  campaignProductStatusLabelKey,
+  campaignScopeStepIssues,
   campaignTargetStepIssues,
   emptyForm,
   GUIDED_STARTER_DAILY_TARGET,
@@ -842,6 +844,85 @@ describe("Affiliate Campaign presentation contracts", () => {
         "ecommerce.affiliateCampaign.affiliateConditionCount",
       ]),
     );
+  });
+});
+
+describe("Affiliate Campaign shop/product step validation", () => {
+  const row = (productId: string, commissionRate = "10", shopAdsCommissionRate = "5") => ({
+    productId,
+    commissionRate,
+    shopAdsCommissionRate,
+  });
+  const valid = { shopId: "shop-1", name: "Plan", products: [row("111")] };
+
+  it("accepts a shop, a fetched first product and a name", () => {
+    expect(campaignScopeStepIssues(valid, { leadProductFetched: true })).toEqual([]);
+  });
+
+  it("names the empty row by index, which is what an added blank row produces", () => {
+    expect(
+      campaignScopeStepIssues(
+        { ...valid, products: [row("111"), row("  ")] },
+        { leadProductFetched: true },
+      ),
+    ).toEqual([{ field: "productId", code: "productIdRequired", productIndex: 1 }]);
+  });
+
+  it("reports the missing shop and an empty lead row without also asking to fetch it", () => {
+    expect(
+      campaignScopeStepIssues(
+        { shopId: "", name: "Plan", products: [row("")] },
+        { leadProductFetched: false },
+      ),
+    ).toEqual([
+      { field: "shop", code: "shopRequired" },
+      { field: "productId", code: "productIdRequired", productIndex: 0 },
+    ]);
+  });
+
+  it("flags the later duplicate, not the first occurrence", () => {
+    expect(
+      campaignScopeStepIssues(
+        { ...valid, products: [row("111"), row("222"), row(" 111 ")] },
+        { leadProductFetched: true },
+      ),
+    ).toEqual([{ field: "productId", code: "productIdDuplicate", productIndex: 2 }]);
+  });
+
+  it("flags each commission on its own row", () => {
+    expect(
+      campaignScopeStepIssues(
+        { ...valid, products: [row("111", "0", "81"), row("222", "x")] },
+        { leadProductFetched: true },
+      ),
+    ).toEqual([
+      { field: "ordinaryCommission", code: "ordinaryCommissionInvalid", productIndex: 0 },
+      { field: "shopAdsCommission", code: "shopAdsCommissionInvalid", productIndex: 0 },
+      { field: "ordinaryCommission", code: "ordinaryCommissionInvalid", productIndex: 1 },
+    ]);
+  });
+
+  it("asks to fetch the lead product until it is verified, then checks the name last", () => {
+    expect(
+      campaignScopeStepIssues({ ...valid, name: " " }, { leadProductFetched: false }),
+    ).toEqual([
+      { field: "productId", code: "leadProductNotFetched", productIndex: 0 },
+      { field: "name", code: "nameInvalid" },
+    ]);
+  });
+
+  it("maps every known TikTok product status to seller words and hides an unknown one", () => {
+    for (const status of Object.values(GQL.EcomProductStatus)) {
+      if (status === GQL.EcomProductStatus.All) {
+        expect(campaignProductStatusLabelKey(status)).toBeNull();
+      } else {
+        expect(campaignProductStatusLabelKey(status)).toMatch(
+          /^ecommerce\.affiliateCampaign\.productStatus\./u,
+        );
+      }
+    }
+    expect(campaignProductStatusLabelKey("SOMETHING_NEW")).toBeNull();
+    expect(campaignProductStatusLabelKey(null)).toBeNull();
   });
 });
 

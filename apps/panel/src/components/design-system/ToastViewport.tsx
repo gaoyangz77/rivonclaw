@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { CircleAlert, CircleCheck, TriangleAlert, X } from "lucide-react";
-import { AnimatePresence, MotionGlobalConfig } from "motion/react";
+import { AnimatePresence, LazyMotion, MotionConfig, MotionGlobalConfig, domMax } from "motion/react";
 import * as m from "motion/react-m";
 import {
   TK_DURATION,
@@ -174,11 +174,18 @@ export function TkToastViewport({ toasts, onDismiss }: TkToastViewportProps) {
       {MotionGlobalConfig.skipAnimations ? (
         toasts.map((toast) => <TkToastItem key={toast.key} toast={toast} onDismiss={onDismiss} />)
       ) : (
-        <AnimatePresence mode="popLayout" initial={false}>
-          {toasts.map((toast) => (
-            <TkToastItem key={toast.key} toast={toast} onDismiss={onDismiss} />
-          ))}
-        </AnimatePresence>
+        // ToastProvider mounts this viewport in main.tsx, above the shell's motion root in App.tsx.
+        // Without its own LazyMotion an `m` element has no renderer and keeps its `initial` style,
+        // which left every toast invisible at opacity 0.
+        <LazyMotion features={domMax} strict>
+          <MotionConfig reducedMotion="user">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {toasts.map((toast) => (
+                <TkToastItem key={toast.key} toast={toast} onDismiss={onDismiss} />
+              ))}
+            </AnimatePresence>
+          </MotionConfig>
+        </LazyMotion>
       )}
     </div>,
     document.body,

@@ -879,14 +879,17 @@
   border-radius: var(--tk-v1-radius-4);
   background: var(--tk-v1-bg-surface);
 }
+/* The confirmation step is not a grid, so its heading band keeps the grid's gap itself. */
+.affiliate-campaign-confirmation > .affiliate-campaign-wizard-copy {
+  margin-bottom: var(--tk-v1-space-5);
+}
 .affiliate-campaign-wizard-copy h3 {
   grid-area: title;
 }
 .affiliate-campaign-wizard-copy p {
   grid-area: description;
 }
-.affiliate-campaign-wizard-copy > span,
-.affiliate-campaign-confirmation > section > span {
+.affiliate-campaign-wizard-copy > span {
   color: var(--tk-v1-fg-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 13px;
@@ -898,8 +901,7 @@
   font-size: 20px;
   letter-spacing: -0.02em;
 }
-.affiliate-campaign-wizard-copy p,
-.affiliate-campaign-confirmation > section p {
+.affiliate-campaign-wizard-copy p {
   margin: 0;
   color: var(--campaign-muted);
   line-height: 1.6;
@@ -1329,9 +1331,6 @@
   margin-top: 4px;
   color: var(--tk-v1-fg-muted);
   font-size: 13px;
-}
-.affiliate-campaign-confirmation > section {
-  max-width: 600px;
 }
 .affiliate-campaign-confirm-grid {
   display: grid;

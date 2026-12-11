@@ -216,6 +216,8 @@ describe("AffiliateCampaignPage guided mode", () => {
     mockState.entityStore.platformApps = [];
     mockState.entityStore.currentUser = { email: "owner@brand.com" };
     installHost(null as unknown as HostAdapter);
+    // jsdom has no layout, so no scrollIntoView: a blocked step focuses and scrolls to its field.
+    Element.prototype.scrollIntoView = vi.fn();
   });
 
   afterEach(() => {
@@ -852,6 +854,119 @@ describe("AffiliateCampaignPage guided mode", () => {
     } finally {
       window.removeEventListener("rivonclaw:open-route", onOpenRoute);
     }
+  });
+
+  it("names the empty product row when Continue is blocked on step 1, and stays on step 1", async () => {
+    mockState.resolveProduct.mockResolvedValue({
+      data: {
+        affiliateCampaignProductPreview: {
+          productId: "1729481029384",
+          title: "Vitamin C Brightening Serum 30ml",
+          categoryPathNames: ["Beauty", "Skincare"],
+          minimumPriceUsdAmount: 24.99,
+          maximumPriceUsdAmount: 24.99,
+          brandName: "GlowLab",
+          observedAt: "2026-12-01T10:00:00Z",
+          status: "ACTIVATE",
+          snapshotHash: "hash-1",
+          coverImage: null,
+        },
+      },
+    });
+    dismissModuleGuide("affiliate");
+    render(<AffiliateCampaignPage />);
+    fireEvent.click(screen.getByTestId("affiliate-empty-guided-cta"));
+    await screen.findByTestId("affiliate-guided-banner");
+
+    fireEvent.change(screen.getByLabelText(i18n.t("ecommerce.affiliateCampaign.campaignName")), {
+      target: { value: "Vitamin C Guided Launch" },
+    });
+    fireEvent.change(screen.getByLabelText(i18n.t("ecommerce.affiliateCampaign.productIdLabel")), {
+      target: { value: "1729481029384" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("ecommerce.affiliateCampaign.fetchProduct") }),
+    );
+    expect(await screen.findByText("Vitamin C Brightening Serum 30ml")).toBeTruthy();
+    // The verified card shows the status in seller words, never the raw TikTok value.
+    expect(screen.getByText(i18n.t("ecommerce.affiliateCampaign.productStatus.activate"))).toBeTruthy();
+    expect(screen.queryByText("ACTIVATE")).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("ecommerce.affiliateCampaign.addProduct") }),
+    );
+    expect(screen.getAllByLabelText(i18n.t("ecommerce.affiliateCampaign.productIdLabel"))).toHaveLength(2);
+    // Nothing is shown before the seller tries to continue.
+    const message = i18n.t("ecommerce.affiliateCampaign.scopeIssue.productIdRequired");
+    expect(screen.queryByText(message)).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: new RegExp(i18n.t("ecommerce.affiliateCampaign.continue"), "i"),
+      }),
+    );
+
+    expect(mockState.showToast).toHaveBeenCalledWith(message, "error");
+    expect(screen.getByText(message)).toBeTruthy();
+    const [, emptyRow] = screen.getAllByLabelText(
+      i18n.t("ecommerce.affiliateCampaign.productIdLabel"),
+    );
+    expect(document.activeElement).toBe(emptyRow);
+    expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("1");
+  });
+
+  it("opens every step at the top of the scrolling body", async () => {
+    mockState.resolveProduct.mockResolvedValue({
+      data: {
+        affiliateCampaignProductPreview: {
+          productId: "1729481029384",
+          title: "Vitamin C Brightening Serum 30ml",
+          categoryPathNames: ["Beauty", "Skincare"],
+          minimumPriceUsdAmount: 24.99,
+          maximumPriceUsdAmount: 24.99,
+          brandName: "GlowLab",
+          observedAt: "2026-12-01T10:00:00Z",
+          status: "ACTIVATE",
+          snapshotHash: "hash-1",
+          coverImage: null,
+        },
+      },
+    });
+    dismissModuleGuide("affiliate");
+    render(<AffiliateCampaignPage />);
+    fireEvent.click(screen.getByTestId("affiliate-empty-guided-cta"));
+    await screen.findByTestId("affiliate-guided-banner");
+    fireEvent.change(screen.getByLabelText(i18n.t("ecommerce.affiliateCampaign.campaignName")), {
+      target: { value: "Vitamin C Guided Launch" },
+    });
+    fireEvent.change(screen.getByLabelText(i18n.t("ecommerce.affiliateCampaign.productIdLabel")), {
+      target: { value: "1729481029384" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("ecommerce.affiliateCampaign.fetchProduct") }),
+    );
+    await screen.findByText("Vitamin C Brightening Serum 30ml");
+
+    const body = document.querySelector(".tk-v1-modal-body-scroll") as HTMLElement;
+    body.scrollTop = 240;
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: new RegExp(i18n.t("ecommerce.affiliateCampaign.continue"), "i"),
+      }),
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("2");
+    });
+    expect(body.scrollTop).toBe(0);
+
+    body.scrollTop = 240;
+    fireEvent.click(
+      screen.getByRole("button", { name: i18n.t("ecommerce.affiliateCampaign.back") }),
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("affiliate-guided-banner").getAttribute("data-guided-step")).toBe("1");
+    });
+    expect(body.scrollTop).toBe(0);
   });
 
   it("opens directly on requested wizard step via requestOnboardingWizard", async () => {

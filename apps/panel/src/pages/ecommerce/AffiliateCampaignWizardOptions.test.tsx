@@ -162,7 +162,7 @@ async function reachStepTwo() {
   fireEvent.click(screen.getByRole("button", { name: "抓取商品" }));
   await screen.findByText("已验证的商品信息");
   fireEvent.click(screen.getByRole("button", { name: "继续" }));
-  await screen.findByText("定义每日运行边界");
+  await screen.findByText("设置每日目标和筛选条件");
 }
 
 /** The strategy title also appears elsewhere on the step, so click the strategy choice itself. */

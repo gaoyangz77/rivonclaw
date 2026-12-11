@@ -294,6 +294,11 @@ mid-way; queues, toasts and anything with a surface use it. `TK_SPRING_LIVELY` (
 the sidebar's current-page marker. Each workspace tab renders inside its own `LayoutGroup`, and so
 does each `TkHierarchicalNav`, so an indicator never measures or flies to its twin elsewhere. Product code never imports `motion`
 (architecture rule `motion-boundary`); tests run with `MotionGlobalConfig.skipAnimations`.
+A design-system part mounted above the shell (the toast viewport, which `ToastProvider` renders
+from `main.tsx`) brings its own `LazyMotion features={domMax} strict`: an `m` element with no
+`LazyMotion` above it keeps its `initial` style and never animates. Its tests mount it empty and add
+the item afterwards, because `AnimatePresence initial={false}` skips the entry of an item present on
+the first render.
 
 **Touch.** `TkButton`, `TkIconButton` and `TkChoiceCards` scale to `--tk-v1-press-scale` while
 pressed (`TkButton` goes down in 90ms and comes back over 180ms on `--tk-v1-ease-spring`); a scale

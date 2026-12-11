@@ -1,6 +1,6 @@
 import { resolveWebMediaSrc } from "../../lib/tk-media-url.js";
 import { LoadedListBackToTop } from "../../components/navigation/LoadedListBackToTop.js";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLazyQuery, useMutation, useQuery } from "@apollo/client/react";
 import { observer } from "mobx-react-lite";
 import { useTranslation } from "react-i18next";
@@ -590,6 +590,96 @@ export function isPlausibleSellerContactWhatsapp(value: string): boolean {
   return value.length <= 32 && /^[+\d\s()-]+$/u.test(value) && digits >= 6 && digits <= 20;
 }
 
+export type CampaignScopeStepField =
+  | "shop"
+  | "productId"
+  | "ordinaryCommission"
+  | "shopAdsCommission"
+  | "name";
+
+export type CampaignScopeStepIssueCode =
+  | "shopRequired"
+  | "productIdRequired"
+  | "productIdDuplicate"
+  | "ordinaryCommissionInvalid"
+  | "shopAdsCommissionInvalid"
+  | "leadProductNotFetched"
+  | "nameInvalid";
+
+export type CampaignScopeStepIssue = {
+  field: CampaignScopeStepField;
+  code: CampaignScopeStepIssueCode;
+  /** The product row the issue belongs to; absent for the shop and the name. */
+  productIndex?: number;
+};
+
+/**
+ * Every reason the wizard's shop/product step cannot advance, in the order the
+ * fields appear on the page (shop, each product row, name), so the first issue
+ * is the first field the seller meets.
+ */
+export function campaignScopeStepIssues(
+  form: Pick<CampaignForm, "shopId" | "products" | "name">,
+  { leadProductFetched }: { leadProductFetched: boolean },
+): CampaignScopeStepIssue[] {
+  const issues: CampaignScopeStepIssue[] = [];
+  if (!form.shopId) issues.push({ field: "shop", code: "shopRequired" });
+  const seen = new Set<string>();
+  form.products.forEach((product, productIndex) => {
+    const productId = product.productId.trim();
+    if (!productId) {
+      issues.push({ field: "productId", code: "productIdRequired", productIndex });
+    } else if (seen.has(productId)) {
+      issues.push({ field: "productId", code: "productIdDuplicate", productIndex });
+    } else {
+      seen.add(productId);
+      if (productIndex === 0 && !leadProductFetched) {
+        issues.push({ field: "productId", code: "leadProductNotFetched", productIndex });
+      }
+    }
+    if (!isAffiliateCampaignCommissionRateValid(product.commissionRate)) {
+      issues.push({ field: "ordinaryCommission", code: "ordinaryCommissionInvalid", productIndex });
+    }
+    if (!isAffiliateCampaignCommissionRateValid(product.shopAdsCommissionRate)) {
+      issues.push({ field: "shopAdsCommission", code: "shopAdsCommissionInvalid", productIndex });
+    }
+  });
+  if (!isAffiliateCampaignNameValid(form.name)) issues.push({ field: "name", code: "nameInvalid" });
+  return issues;
+}
+
+function scopeFieldKey(field: CampaignScopeStepField, productIndex?: number): string {
+  return productIndex === undefined ? field : `${field}:${productIndex}`;
+}
+
+export const SCOPE_STEP_ISSUE_MESSAGE_KEYS: Record<CampaignScopeStepIssueCode, string> = {
+  shopRequired: "ecommerce.affiliateCampaign.scopeIssue.shopRequired",
+  productIdRequired: "ecommerce.affiliateCampaign.scopeIssue.productIdRequired",
+  productIdDuplicate: "ecommerce.affiliateCampaign.scopeIssue.productIdDuplicate",
+  ordinaryCommissionInvalid: "ecommerce.affiliateCampaign.scopeIssue.ordinaryCommissionInvalid",
+  shopAdsCommissionInvalid: "ecommerce.affiliateCampaign.scopeIssue.shopAdsCommissionInvalid",
+  leadProductNotFetched: "ecommerce.affiliateCampaign.scopeIssue.leadProductNotFetched",
+  nameInvalid: "ecommerce.affiliateCampaign.scopeIssue.nameInvalid",
+};
+
+/** Seller words for a TikTok product status; an unlisted status is not shown. */
+const PRODUCT_STATUS_LABEL_KEYS: Partial<Record<string, string>> = {
+  [GQL.EcomProductStatus.Activate]: "ecommerce.affiliateCampaign.productStatus.activate",
+  [GQL.EcomProductStatus.Draft]: "ecommerce.affiliateCampaign.productStatus.draft",
+  [GQL.EcomProductStatus.Pending]: "ecommerce.affiliateCampaign.productStatus.pending",
+  [GQL.EcomProductStatus.Failed]: "ecommerce.affiliateCampaign.productStatus.failed",
+  [GQL.EcomProductStatus.SellerDeactivated]:
+    "ecommerce.affiliateCampaign.productStatus.sellerDeactivated",
+  [GQL.EcomProductStatus.PlatformDeactivated]:
+    "ecommerce.affiliateCampaign.productStatus.platformDeactivated",
+  [GQL.EcomProductStatus.Freeze]: "ecommerce.affiliateCampaign.productStatus.freeze",
+  [GQL.EcomProductStatus.Deleted]: "ecommerce.affiliateCampaign.productStatus.deleted",
+};
+
+export function campaignProductStatusLabelKey(status: string | null | undefined): string | null {
+  return (status && PRODUCT_STATUS_LABEL_KEYS[status]) || null;
+}
+
 /**
  * Every reason the wizard's targets step cannot advance, in field order, so
  * the first issue is the first field the seller meets on the page. Products
@@ -761,6 +851,11 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   // Inline errors on the targets step appear only once the seller has tried
   // to continue; each one clears as soon as its field becomes valid.
   const [targetStepAttempted, setTargetStepAttempted] = useState(false);
+  // The same for the shop/product step.
+  const [scopeStepAttempted, setScopeStepAttempted] = useState(false);
+  const scopeFieldRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  // Zero-size marker inside the scrolling wizard body; the body does not forward a ref.
+  const wizardBodyAnchorRef = useRef<HTMLSpanElement | null>(null);
   // Once the seller types an email, choosing another shop must not replace it.
   const [sellerContactEmailEdited, setSellerContactEmailEdited] = useState(false);
   // ADR-120: a new Campaign's name follows the seller's default template until the seller types one.
@@ -1532,6 +1627,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     });
     setGuidedMode(isGuided);
     setTargetStepAttempted(false);
+    setScopeStepAttempted(false);
     setSellerContactEmailEdited(false);
     setNameEdited(false);
     setProductPreviews({});
@@ -1788,6 +1884,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
     });
     setEditingCampaignId(campaign.id);
     setTargetStepAttempted(false);
+    setScopeStepAttempted(false);
     setSellerContactEmailEdited(false);
     // Only the lead product has a stored snapshot; the other rows show nothing
     // until the seller fetches them.
@@ -1938,17 +2035,44 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
   const sellerContactEmailPrefilled =
     !editingCampaignId && !sellerContactEmailEdited && form.sellerContactEmail !== "";
 
+  const scopeStepIssues = campaignScopeStepIssues(form, {
+    leadProductFetched: Boolean(leadProductId) && productPreview?.productId === leadProductId,
+  });
+  const scopeFieldIssue = (field: CampaignScopeStepField, productIndex?: number) =>
+    scopeStepAttempted
+      ? scopeStepIssues.find(
+          (issue) => issue.field === field && issue.productIndex === productIndex,
+        )
+      : undefined;
+  const scopeFieldError = (field: CampaignScopeStepField, productIndex?: number) => {
+    const issue = scopeFieldIssue(field, productIndex);
+    return issue ? t(SCOPE_STEP_ISSUE_MESSAGE_KEYS[issue.code]) : undefined;
+  };
+
+  // Every step opens at its top: the body keeps its scroll offset across steps otherwise. A layout
+  // effect, so it runs before the passive effect that scrolls a field into view after "back to step 2".
+  useLayoutEffect(() => {
+    const body = wizardBodyAnchorRef.current?.closest(".tk-v1-modal-body");
+    if (body) body.scrollTop = 0;
+  }, [wizardStep, wizardOpen]);
+
   const validateStep = () => {
-    if (
-      wizardStep === 1 &&
-      (!form.shopId ||
-        !leadProductId ||
-        productsInvalid ||
-        !isAffiliateCampaignNameValid(form.name) ||
-        productPreview?.productId !== leadProductId)
-    ) {
-      showToast(t("ecommerce.affiliateCampaign.completeShopProduct"), "error");
-      return false;
+    if (wizardStep === 1) {
+      const [firstIssue] = scopeStepIssues;
+      if (firstIssue) {
+        setScopeStepAttempted(true);
+        showToast(t(SCOPE_STEP_ISSUE_MESSAGE_KEYS[firstIssue.code]), "error");
+        if (firstIssue.field === "shop") {
+          // The shop select takes no ref, and it is the first field: show the top of the step.
+          const body = wizardBodyAnchorRef.current?.closest(".tk-v1-modal-body");
+          if (body) body.scrollTop = 0;
+        } else {
+          const field = scopeFieldRefs.current[scopeFieldKey(firstIssue.field, firstIssue.productIndex)];
+          field?.focus({ preventScroll: true });
+          field?.scrollIntoView({ block: "center" });
+        }
+        return false;
+      }
     }
     if (
       wizardStep === 2 &&
@@ -4134,6 +4258,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
             </div>
           )}
         <TkModalBody scroll data-tutorial-id="affiliate-campaign-wizard">
+          <span hidden ref={wizardBodyAnchorRef} />
           {wizardStep === 1 && (
             <div className="affiliate-campaign-wizard-grid">
               <section className="affiliate-campaign-wizard-copy">
@@ -4148,6 +4273,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   label={t("ecommerce.affiliateCampaign.shop")}
                   width="md"
                   value={form.shopId}
+                  error={scopeFieldError("shop")}
                   onChange={(shopId) => {
                     // Only a new Campaign whose email the seller has not typed
                     // follows the shop; an edit keeps its stored address.
@@ -4182,6 +4308,16 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                   searchPlaceholder={t("ecommerce.affiliateCampaign.searchShop")}
                   placeholder={t("ecommerce.affiliateCampaign.selectShop")}
                 />
+                {selectedShop && (
+                  <div className="affiliate-campaign-derived-context">
+                    <ShopIcon />
+                    <span>
+                      <strong>{selectedShop.region ?? "—"}</strong>
+                      <small>{selectedShop.timezone}</small>
+                    </span>
+                    <i>{t("ecommerce.affiliateCampaign.systemDerived")}</i>
+                  </div>
+                )}
                 <div className="affiliate-campaign-offer">
                   <span>{t("ecommerce.affiliateCampaign.offerTitle")}</span>
                   {!editingCampaignId && form.shopId && shopProducts.length > 0 && (
@@ -4237,6 +4373,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                     const rowPreview = rowProductId
                       ? (productPreviews[rowProductId] ?? null)
                       : null;
+                    const rowStatusKey = campaignProductStatusLabelKey(rowPreview?.status);
                     return (
                       // Each product owns its own id, rate, fetch and snapshot,
                       // so a resolved product sits under the id it belongs to
@@ -4255,9 +4392,13 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                         <div className="affiliate-campaign-offer-item">
                           <div className="affiliate-campaign-offer-row tk-v1-form-action-row">
                             <TkField
+                              ref={(node) => {
+                                scopeFieldRefs.current[scopeFieldKey("productId", index)] = node;
+                              }}
                               className="affiliate-campaign-offer-field"
                               width="md"
                               label={t("ecommerce.affiliateCampaign.productIdLabel")}
+                              error={scopeFieldError("productId", index)}
                               value={product.productId}
                               disabled={!form.shopId}
                               onChange={(event) => {
@@ -4273,7 +4414,12 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                             <TkField
                               className="affiliate-campaign-offer-field"
                               width="sm"
+                              ref={(node) => {
+                                scopeFieldRefs.current[scopeFieldKey("ordinaryCommission", index)] =
+                                  node;
+                              }}
                               label={t("ecommerce.affiliateCampaign.ordinaryCommissionColumn")}
+                              error={scopeFieldError("ordinaryCommission", index)}
                               type="number"
                               min={1}
                               max={80}
@@ -4286,7 +4432,12 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                             <TkField
                               className="affiliate-campaign-offer-field"
                               width="sm"
+                              ref={(node) => {
+                                scopeFieldRefs.current[scopeFieldKey("shopAdsCommission", index)] =
+                                  node;
+                              }}
                               label={t("ecommerce.affiliateCampaign.shopAdsCommissionColumn")}
+                              error={scopeFieldError("shopAdsCommission", index)}
                               type="number"
                               min={1}
                               max={80}
@@ -4351,7 +4502,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                                   })}
                                 </small>
                               </div>
-                              <i>{rowPreview.status ?? "—"}</i>
+                              {rowStatusKey && <i>{t(rowStatusKey)}</i>}
                             </article>
                           )}
                         </div>
@@ -4397,8 +4548,12 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                 <div>
                   <div className="tk-v1-form-action-row">
                     <TkField
+                      ref={(node) => {
+                        scopeFieldRefs.current[scopeFieldKey("name")] = node;
+                      }}
                       width="lg"
                       label={t("ecommerce.affiliateCampaign.campaignName")}
+                      error={scopeFieldError("name")}
                       value={form.name}
                       onChange={(event) => {
                         setNameEdited(true);
@@ -4428,16 +4583,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                     </div>
                   )}
                 </div>
-                {selectedShop && (
-                  <div className="affiliate-campaign-derived-context">
-                    <ShopIcon />
-                    <span>
-                      <strong>{selectedShop.region ?? "—"}</strong>
-                      <small>{selectedShop.timezone}</small>
-                    </span>
-                    <i>{t("ecommerce.affiliateCampaign.systemDerived")}</i>
-                  </div>
-                )}
                 {isGuidedActive && (
                   <TkAlert
                     tone="info"
@@ -4497,7 +4642,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                           )
                         }
                       >
-                        <span>{t("ecommerce.affiliateCampaign.strategyRuleKicker")}</span>
                         <strong>{t("ecommerce.affiliateCampaign.strategyRuleTitle")}</strong>
                         <small>{t("ecommerce.affiliateCampaign.strategyRuleDescription")}</small>
                         <i>{t("ecommerce.affiliateCampaign.strategyRuleOrder")}</i>
@@ -4527,7 +4671,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                           )
                         }
                       >
-                        <span>{t("ecommerce.affiliateCampaign.strategyMlKicker")}</span>
                         <strong>{t("ecommerce.affiliateCampaign.strategyMlTitle")}</strong>
                         <small>{t("ecommerce.affiliateCampaign.strategyMlDescription")}</small>
                         <i>{campaignAiReadinessNote(aiReadiness, aiReadinessLoading, t)}</i>
@@ -4553,7 +4696,6 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                           updateForm("strategy", GQL.AffiliateCampaignSelectionStrategy.CreatorList)
                         }
                       >
-                        <span>{t("ecommerce.affiliateCampaign.creatorList.strategyKicker")}</span>
                         <strong>
                           {t("ecommerce.affiliateCampaign.creatorList.strategyTitle")}
                         </strong>
@@ -4631,6 +4773,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
                       targetFieldRefs.current.endDays = node;
                     }}
                     label={t("ecommerce.affiliateCampaign.endDays")}
+                    suffix={t("ecommerce.affiliateCampaign.endDaysUnit")}
                     width="xs"
                     type="number"
                     min={1}
@@ -5286,7 +5429,7 @@ export const AffiliateCampaignPage = observer(function AffiliateCampaignPage() {
 
           {wizardStep === 4 && (
             <div className="affiliate-campaign-confirmation">
-              <section>
+              <section className="affiliate-campaign-wizard-copy">
                 <span>04</span>
                 <h3>{t("ecommerce.affiliateCampaign.stepConfirmTitle")}</h3>
                 <p>{t("ecommerce.affiliateCampaign.stepConfirmDescription")}</p>

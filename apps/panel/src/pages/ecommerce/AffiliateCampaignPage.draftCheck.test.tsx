@@ -325,7 +325,7 @@ describe("the AI check on the last step of the edit wizard", () => {
     fireEvent.click(await screen.findByRole("button", { name: "修改配置" }));
     if (step === 2) {
       fireEvent.click(await screen.findByRole("button", { name: "继续" }));
-      await screen.findByText("定义每日运行边界");
+      await screen.findByText("设置每日目标和筛选条件");
     }
   }
 
@@ -333,7 +333,7 @@ describe("the AI check on the last step of the edit wizard", () => {
     await openEditAtStep(1);
     // Step 1 -> 2 -> 3 -> 4.
     fireEvent.click(await screen.findByRole("button", { name: "继续" }));
-    await screen.findByText("定义每日运行边界");
+    await screen.findByText("设置每日目标和筛选条件");
     fireEvent.click(screen.getByRole("button", { name: "继续" }));
     await screen.findByPlaceholderText(/你好 \{\{creator_name\}\}/);
     fireEvent.click(screen.getByRole("button", { name: "继续" }));
@@ -383,7 +383,7 @@ describe("the AI check on the last step of the edit wizard", () => {
     fireEvent.click(screen.getByRole("button", { name: "上一步" }));
     await screen.findByPlaceholderText(/你好 \{\{creator_name\}\}/);
     fireEvent.click(screen.getByRole("button", { name: "上一步" }));
-    await screen.findByText("定义每日运行边界");
+    await screen.findByText("设置每日目标和筛选条件");
     fireEvent.click(screen.getByRole("button", { name: "触达节奏" }));
     fireEvent.click(await screen.findByRole("option", { name: /快速触达/ }));
     fireEvent.click(screen.getByRole("button", { name: "继续" }));
