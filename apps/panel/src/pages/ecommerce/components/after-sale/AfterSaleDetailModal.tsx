@@ -243,7 +243,11 @@ const AfterSaleDetailBody = observer(function AfterSaleDetailBody({
   );
 });
 
-export const AfterSaleDetailModal = observer(function AfterSaleDetailModal() {
+export const AfterSaleDetailModal = observer(function AfterSaleDetailModal({
+  onOpenConversation,
+}: {
+  onOpenConversation: (orderId: string) => void;
+}) {
   const { t } = useTranslation();
   const afterSale = useEntityStore().ecommerceAfterSale;
   const request = afterSale.selectedRequest;
@@ -264,7 +268,7 @@ export const AfterSaleDetailModal = observer(function AfterSaleDetailModal() {
           <AfterSaleDetailHeader request={request} />
           <AfterSaleDetailBody request={request} />
           {/* The decision stays under the scrolling preview; a rejection opens its form there. */}
-          <AfterSaleDecisionPanel request={request} />
+          <AfterSaleDecisionPanel request={request} onOpenConversation={onOpenConversation} />
         </>
       ) : null}
     </TkModal>

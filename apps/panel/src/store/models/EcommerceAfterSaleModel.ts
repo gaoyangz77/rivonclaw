@@ -632,18 +632,36 @@ export const EcommerceAfterSaleModel = types
       }
     });
 
+    function setView(view: AfterSaleView) {
+      if (self.view === view) return;
+      self.view = view;
+      if (view === "ALL" && !self.windowFrom) {
+        const today = new Date();
+        const from = new Date(today);
+        from.setDate(from.getDate() - (DEFAULT_WINDOW_DAYS - 1));
+        self.windowFrom = formatLocalDate(from);
+        self.windowTo = formatLocalDate(today);
+      }
+    }
+
     return {
       fetchRequests,
-      setView(view: AfterSaleView) {
-        if (self.view === view) return;
-        self.view = view;
-        if (view === "ALL" && !self.windowFrom) {
-          const today = new Date();
-          const from = new Date(today);
-          from.setDate(from.getDate() - (DEFAULT_WINDOW_DAYS - 1));
-          self.windowFrom = formatLocalDate(from);
-          self.windowTo = formatLocalDate(today);
-        }
+      setView,
+      /**
+       * Shows one order's requests from another page (the after-sale badge of a conversation): the
+       * ALL view of every shop with no other filter, searching that order, so requests of any age
+       * and status are listed. Any open detail closes.
+       */
+      focusOrder(orderId: string) {
+        resetDetail();
+        setView("ALL");
+        self.allShops = true;
+        applySnapshot(self.shopIds, []);
+        applySnapshot(self.kinds, []);
+        applySnapshot(self.statuses, []);
+        applySnapshot(self.sellerActions, []);
+        self.orderSearchDraft = orderId;
+        applySnapshot(self.orderIds, [orderId]);
       },
       setKinds(kinds: string[]) {
         applySnapshot(self.kinds, kinds);

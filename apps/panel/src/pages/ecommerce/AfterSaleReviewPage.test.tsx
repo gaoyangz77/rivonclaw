@@ -14,7 +14,11 @@ import { EcommerceAfterSaleModel } from "../../store/models/EcommerceAfterSaleMo
 import { AfterSaleReviewPage } from "./AfterSaleReviewPage.js";
 import { TestWorkspaceTab } from "../../../test/workspace-tab.js";
 
-const mocks = vi.hoisted(() => ({ store: {} as Record<string, unknown>, showToast: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  store: {} as Record<string, unknown>,
+  showToast: vi.fn(),
+  focusConversationOrder: vi.fn(),
+}));
 vi.mock("../../components/Toast.js", () => ({ useToast: () => ({ showToast: mocks.showToast }) }));
 vi.mock("../../store/EntityStoreProvider.js", () => ({ useEntityStore: () => mocks.store }));
 
@@ -115,6 +119,7 @@ function setup(customRows = rows) {
     ecommerceAfterSale: afterSale,
     currentUser: { userId: "user-1" },
     shops: [{ id: "shop-1", shopName: "Shop One", alias: null, region: "US" }],
+    customerServiceWorkspace: { focusConversationOrder: mocks.focusConversationOrder },
   };
   return { afterSale, query, mutate };
 }
@@ -131,6 +136,36 @@ afterEach(() => {
 });
 
 describe("AfterSaleReviewPage", () => {
+  it("opens the buyer's conversation for a request's order from its row and from its detail", async () => {
+    const opened: string[] = [];
+    const record = (event: Event) => opened.push((event as CustomEvent<{ path: string }>).detail.path);
+    window.addEventListener("rivonclaw:open-route", record);
+    try {
+      setup();
+      mocks.focusConversationOrder.mockClear();
+      render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);
+      await screen.findByText("Ceramic mug");
+      const bodyRows = screen.getAllByRole("row").slice(1);
+      // Every row with an order offers it, decidable or not (the exchange has no decision).
+      for (const row of bodyRows) {
+        expect(within(row).getByRole("button", { name: "Open conversation" })).toBeTruthy();
+      }
+      fireEvent.click(within(bodyRows[2]).getByRole("button", { name: "Open conversation" }));
+      expect(mocks.focusConversationOrder).toHaveBeenCalledWith("order-1");
+      expect(opened).toEqual(["/commerce/customer-service/conversations"]);
+      // The row did not open its detail.
+      expect(screen.queryByRole("dialog")).toBeNull();
+
+      fireEvent.click(within(bodyRows[0]).getByText("Ceramic mug"));
+      const dialog = await screen.findByRole("dialog");
+      fireEvent.click(within(dialog).getByRole("button", { name: "Open conversation" }));
+      expect(mocks.focusConversationOrder).toHaveBeenCalledTimes(2);
+      expect(opened).toHaveLength(2);
+    } finally {
+      window.removeEventListener("rivonclaw:open-route", record);
+    }
+  });
+
   it("lists requests in the returned order with time left, overdue and age", async () => {
     setup();
     render(<TestWorkspaceTab><AfterSaleReviewPage /></TestWorkspaceTab>);

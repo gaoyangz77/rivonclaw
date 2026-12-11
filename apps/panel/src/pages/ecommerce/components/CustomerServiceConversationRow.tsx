@@ -18,6 +18,7 @@ export function CustomerServiceConversationRow({
   timeLabel,
   onSelect,
   onOpenBadReviews,
+  onOpenAfterSales,
 }: {
   item: Conversation;
   active: boolean;
@@ -26,6 +27,8 @@ export function CustomerServiceConversationRow({
   timeLabel: string;
   onSelect: () => void;
   onOpenBadReviews: () => void;
+  /** Opens the after-sale workspace at this order's requests. */
+  onOpenAfterSales: (orderId: string) => void;
 }) {
   const { t } = useTranslation();
   return (
@@ -59,6 +62,7 @@ export function CustomerServiceConversationRow({
       <span className="cs-conversation-badges">
         {item.openEscalationCount > 0 && <EscalationStateBadge conversation={item} />}
         <BadReviewBadge conversation={item} onClick={onOpenBadReviews} />
+        <AfterSaleBadge conversation={item} onClick={onOpenAfterSales} />
         <TkBadge
           tone={
             item.status === GQL.CustomerServiceConversationStatus.Pending ? "warning" : "info"
@@ -202,6 +206,36 @@ export function BadReviewBadge({
       {t("ecommerce.customerServiceWorkspace.badReviewBadge")}
       {variant === "detail" && count > 1 && <span className="cs-bad-review-count">{count}</span>}
     </button>
+  );
+}
+
+/**
+ * The buyer has an after-sale request in progress in this shop (ADR-099 amendment 2026-12-11):
+ * warning while one waits for the seller's decision, info otherwise. It opens the after-sale
+ * workspace at the order of the newest request, the one waiting for a decision first.
+ */
+export function AfterSaleBadge({
+  conversation,
+  onClick,
+}: {
+  conversation: Conversation;
+  onClick: (orderId: string) => void;
+}) {
+  const { t } = useTranslation();
+  const requests = conversation.openAfterSaleRequests ?? [];
+  if (requests.length === 0) return null;
+  const target = requests.find((request) => request.needsReview) ?? requests[0];
+  return (
+    <TkBadge
+      tone={target.needsReview ? "warning" : "info"}
+      title={t("ecommerce.customerServiceWorkspace.openAfterSaleRequests")}
+      onClick={(event) => {
+        event.stopPropagation();
+        onClick(target.orderId);
+      }}
+    >
+      {t("ecommerce.customerServiceWorkspace.afterSaleBadge")}
+    </TkBadge>
   );
 }
 

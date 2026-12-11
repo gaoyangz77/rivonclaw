@@ -1469,6 +1469,14 @@ export const CS_CONVERSATION_INBOX_ITEM_FIELDS_FRAGMENT = gql`
       handlingStatus
       handlingStatus
     }
+    openAfterSaleRequests {
+      kind
+      requestId
+      orderId
+      status
+      needsReview
+      createTime
+    }
   }
 `;
 
@@ -1481,6 +1489,7 @@ export const CS_CONVERSATION_INBOX_QUERY = gql`
     $escalation: CustomerServiceConversationEscalationFilter
     $search: String
     $hasBadReview: Boolean
+    $hasOpenAfterSale: Boolean
     $limit: Int
     $offset: Int
   ) {
@@ -1491,6 +1500,7 @@ export const CS_CONVERSATION_INBOX_QUERY = gql`
       escalation: $escalation
       search: $search
       hasBadReview: $hasBadReview
+      hasOpenAfterSale: $hasOpenAfterSale
       limit: $limit
       offset: $offset
     ) {
@@ -1517,12 +1527,14 @@ export const CS_CONVERSATION_INBOX_COUNTS_QUERY = gql`
     $aiEnabled: Boolean
     $search: String
     $hasBadReview: Boolean
+    $hasOpenAfterSale: Boolean
   ) {
     ecommerceGetCustomerServiceInboxCounts(
       shopIds: $shopIds
       aiEnabled: $aiEnabled
       search: $search
       hasBadReview: $hasBadReview
+      hasOpenAfterSale: $hasOpenAfterSale
     ) {
       all
       escalated
@@ -1844,6 +1856,14 @@ export const CS_SET_CONVERSATION_AI_ENABLED_MUTATION = gql`
         followUpStatus
         handlingStatus
       }
+      openAfterSaleRequests {
+        kind
+        requestId
+        orderId
+        status
+        needsReview
+        createTime
+      }
     }
   }
 `;
@@ -2031,6 +2051,14 @@ export const CS_DISMISS_CONVERSATION_ESCALATIONS_MUTATION = gql`
         reviewUpdateTime
         followUpStatus
         handlingStatus
+      }
+      openAfterSaleRequests {
+        kind
+        requestId
+        orderId
+        status
+        needsReview
+        createTime
       }
     }
   }

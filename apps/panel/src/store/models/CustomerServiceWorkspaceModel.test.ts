@@ -114,6 +114,68 @@ describe("CustomerServiceWorkspaceModel bad review filter", () => {
   });
 });
 
+describe("CustomerServiceWorkspaceModel after-sale filter", () => {
+  const afterSales = [{ kind: "REFUND", requestId: "r1", orderId: "order-1", status: "AWAITING_BUYER_SHIP", needsReview: false, createTime: 1 }];
+
+  it("passes the filter to the list and the counts, and resets page and selection when changed", async () => {
+    const row = { ...conversation(), openAfterSaleRequests: afterSales };
+    const query = vi.fn(async (options: { query: unknown; variables: Record<string, unknown> }) =>
+      options.query === CS_CONVERSATION_INBOX_COUNTS_QUERY
+        ? { data: { ecommerceGetCustomerServiceInboxCounts: { all: 1, escalated: 0, pending: 1, resolved: 0 } } }
+        : { data: { ecommerceGetCustomerServiceInbox: { items: [row], totalCount: 1 } } },
+    );
+    const store = CustomerServiceWorkspaceModel.create(
+      { conversationItems: [row], conversationPage: 3 },
+      { apolloClient: { query } as any },
+    );
+    store.selectConversation("shop-1", "conversation-1");
+    store.setConversationAfterSaleFilter("hasOpenAfterSale");
+    expect(store.conversationPage).toBe(1);
+    expect(store.selectedConversationId).toBeNull();
+
+    await store.fetchConversations();
+    await vi.waitFor(() => expect(query).toHaveBeenCalledTimes(2));
+    for (const [options] of query.mock.calls) {
+      expect(options.variables).toMatchObject({ hasOpenAfterSale: true });
+    }
+    expect(store.filteredConversationItems).toEqual([row]);
+
+    store.setConversationAfterSaleFilter("all");
+    await store.fetchConversations();
+    expect(lastInboxVariables(query)).toMatchObject({ hasOpenAfterSale: undefined });
+  });
+
+  it("keeps the inbox after-sale enrichment when a conversation event arrives", () => {
+    const store = CustomerServiceWorkspaceModel.create(
+      {
+        conversationCategory: "all",
+        conversationAfterSaleFilter: "hasOpenAfterSale",
+        conversationItems: [{ ...conversation(), openAfterSaleRequests: afterSales }],
+        conversationTotal: 1,
+      },
+      { apolloClient: {} as any },
+    );
+    store.ingestConversationChanged({
+      conversation: {
+        ...conversation(),
+        replyStatus: GQL.CustomerServiceConversationStatus.Pending,
+        participants: [{ role: "BUYER", userId: "buyer-1" }],
+      },
+    });
+    expect(store.conversationItems[0].openAfterSaleRequests).toEqual(afterSales);
+    expect(store.conversationTotal).toBe(1);
+  });
+
+  it("clears the filter when another page shows an order", () => {
+    const store = CustomerServiceWorkspaceModel.create(
+      { conversationAfterSaleFilter: "hasOpenAfterSale" },
+      { apolloClient: { query: vi.fn(() => new Promise(() => {})) } as any },
+    );
+    store.focusConversationOrder("576000000000000001");
+    expect(store.conversationAfterSaleFilter).toBe("all");
+  });
+});
+
 describe("CustomerServiceWorkspaceModel order shown from another page", () => {
   const orderId = "576000000000000001";
   const found = { shopId: "shop-1", conversationId: "conv-1", orderId, isOpen: true, status: "RESOLVED" };

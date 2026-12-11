@@ -13,6 +13,7 @@ vi.mock("react-i18next", () => ({
 const ESCALATION_BADGE = "ecommerce.customerServiceWorkspace.escalationBadge";
 const BAD_REVIEW_BADGE = "ecommerce.customerServiceWorkspace.badReviewBadge";
 const STATUS_PENDING = "ecommerce.customerServiceWorkspace.conversationStatusPending";
+const AFTER_SALE_BADGE = "ecommerce.customerServiceWorkspace.afterSaleBadge";
 
 /**
  * jsdom does not lay out, so the guard verifies the DOM/CSS contract:
@@ -66,7 +67,11 @@ function conversationWithThreeBadges(): GQL.CustomerServiceConversationInboxItem
 
 function renderRow(
   item: GQL.CustomerServiceConversationInboxItem,
-  handlers: { onSelect?: () => void; onOpenBadReviews?: () => void } = {},
+  handlers: {
+    onSelect?: () => void;
+    onOpenBadReviews?: () => void;
+    onOpenAfterSales?: (orderId: string) => void;
+  } = {},
 ) {
   return render(
     <CustomerServiceConversationRow
@@ -77,11 +82,70 @@ function renderRow(
       timeLabel="Sep 5, 10:15"
       onSelect={handlers.onSelect ?? (() => {})}
       onOpenBadReviews={handlers.onOpenBadReviews ?? (() => {})}
+      onOpenAfterSales={handlers.onOpenAfterSales ?? (() => {})}
     />,
   );
 }
 
+function afterSale(
+  overrides: Partial<GQL.CustomerServiceAfterSaleRequestSummary> = {},
+): GQL.CustomerServiceAfterSaleRequestSummary {
+  return {
+    kind: GQL.EcomAfterSaleRequestKind.Refund,
+    requestId: "R1",
+    orderId: "576000000000000001",
+    status: "AWAITING_BUYER_SHIP",
+    needsReview: false,
+    createTime: 1_796_083_200,
+    ...overrides,
+  };
+}
+
 describe("CustomerServiceConversationRow", () => {
+  it("shows no after-sale badge when the buyer has no request in progress", () => {
+    renderRow(conversation({ openAfterSaleRequests: [] }));
+    expect(screen.queryByText(AFTER_SALE_BADGE)).toBeNull();
+  });
+
+  it("opens the order waiting for a decision from the after-sale badge, without selecting", () => {
+    const onSelect = vi.fn();
+    const onOpenAfterSales = vi.fn();
+    const { container } = renderRow(
+      conversation({
+        openAfterSaleRequests: [
+          afterSale({ requestId: "R-new", orderId: "576000000000000002" }),
+          afterSale({ requestId: "R-review", orderId: "576000000000000003", needsReview: true }),
+        ],
+      }),
+      { onSelect, onOpenAfterSales },
+    );
+
+    const badge = screen.getByText(AFTER_SALE_BADGE);
+    expect(badge.tagName).toBe("BUTTON");
+    expect(badge.classList.contains("tk-v1-badge-warning")).toBe(true);
+    expect(container.querySelector(".cs-conversation-row-select button")).toBeNull();
+    fireEvent.click(badge);
+    expect(onOpenAfterSales).toHaveBeenCalledWith("576000000000000003");
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("uses the info tone and the newest order when nothing waits for a decision", () => {
+    const onOpenAfterSales = vi.fn();
+    renderRow(
+      conversation({
+        openAfterSaleRequests: [
+          afterSale({ orderId: "576000000000000004" }),
+          afterSale({ requestId: "R2", orderId: "576000000000000005" }),
+        ],
+      }),
+      { onOpenAfterSales },
+    );
+    const badge = screen.getByText(AFTER_SALE_BADGE);
+    expect(badge.classList.contains("tk-v1-badge-info")).toBe(true);
+    fireEvent.click(badge);
+    expect(onOpenAfterSales).toHaveBeenCalledWith("576000000000000004");
+  });
+
   it("keeps the buyer name legible beside escalation, bad review and status badges", () => {
     const item = conversationWithThreeBadges();
     const { container } = renderRow(item);

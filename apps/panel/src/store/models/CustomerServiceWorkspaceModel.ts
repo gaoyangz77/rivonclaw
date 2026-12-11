@@ -56,6 +56,7 @@ export interface ConversationCounts {
 }
 export type ConversationAiFilter = "all" | "enabled" | "disabled";
 export type ConversationBadReviewFilter = "all" | "hasBadReview";
+export type ConversationAfterSaleFilter = "all" | "hasOpenAfterSale";
 
 const PAGE_SIZE_OPTIONS = [25, 50, 100];
 
@@ -339,6 +340,8 @@ function conversationSnapshotToInboxItem(
     latestOpenEscalationStatus: conversation.latestOpenEscalationStatus ?? null,
     latestOpenEscalationUpdatedAt: conversation.latestOpenEscalationUpdatedAt ?? null,
     recentBadReviews: conversation.recentBadReviews ?? [],
+    // Conversation events carry no after-sale requests; the inbox query supplies them.
+    openAfterSaleRequests: [],
   };
 }
 
@@ -379,6 +382,13 @@ export const CustomerServiceWorkspaceModel = types
       types.enumeration<ConversationBadReviewFilter>("ConversationBadReviewFilter", [
         "all",
         "hasBadReview",
+      ]),
+      "all",
+    ),
+    conversationAfterSaleFilter: types.optional(
+      types.enumeration<ConversationAfterSaleFilter>("ConversationAfterSaleFilter", [
+        "all",
+        "hasOpenAfterSale",
       ]),
       "all",
     ),
@@ -771,6 +781,11 @@ export const CustomerServiceWorkspaceModel = types
         return false;
       if (self.conversationBadReviewFilter === "hasBadReview" && !item.recentBadReviews?.length)
         return false;
+      if (
+        self.conversationAfterSaleFilter === "hasOpenAfterSale" &&
+        !item.openAfterSaleRequests?.length
+      )
+        return false;
       const matchesExistingResult = !!search && self.conversationItems.some(
         (candidate) => candidate.shopId === item.shopId && candidate.conversationId === item.conversationId,
       );
@@ -803,6 +818,11 @@ export const CustomerServiceWorkspaceModel = types
       },
       setConversationBadReviewFilter(value: ConversationBadReviewFilter) {
         self.conversationBadReviewFilter = value;
+        self.conversationPage = 1;
+        clearSelection();
+      },
+      setConversationAfterSaleFilter(value: ConversationAfterSaleFilter) {
+        self.conversationAfterSaleFilter = value;
         self.conversationPage = 1;
         clearSelection();
       },
@@ -839,10 +859,11 @@ export const CustomerServiceWorkspaceModel = types
           (candidate) =>
             candidate.shopId === incoming.shopId && candidate.conversationId === incoming.conversationId,
         );
-        // Message events can omit the review enrichment supplied by the inbox query.
+        // Message events can omit the review and after-sale enrichment supplied by the inbox query.
         const item = {
           ...incoming,
           recentBadReviews: snapshot?.recentBadReviews ?? existing?.recentBadReviews ?? [],
+          openAfterSaleRequests: existing?.openAfterSaleRequests ?? [],
         };
         const existed = Boolean(existing);
         if (!shouldShowConversation(item)) {
@@ -872,6 +893,7 @@ export const CustomerServiceWorkspaceModel = types
         self.conversationCategory = "all";
         self.conversationAiFilter = "all";
         self.conversationBadReviewFilter = "all";
+        self.conversationAfterSaleFilter = "all";
         self.conversationSearchDraft = orderId;
         self.conversationSearch = orderId;
         self.conversationPage = 1;
@@ -1035,6 +1057,8 @@ export const CustomerServiceWorkspaceModel = types
               shopIds: self.conversationShopId ? [self.conversationShopId] : undefined,
               aiEnabled: aiEnabledForFilter(self.conversationAiFilter),
               hasBadReview: self.conversationBadReviewFilter === "hasBadReview" ? true : undefined,
+              hasOpenAfterSale:
+                self.conversationAfterSaleFilter === "hasOpenAfterSale" ? true : undefined,
               search: self.conversationSearch || undefined,
             },
             fetchPolicy: "network-only",
@@ -1070,6 +1094,8 @@ export const CustomerServiceWorkspaceModel = types
               aiEnabled: aiEnabledForFilter(self.conversationAiFilter),
               escalation: escalationForConversationCategory(self.conversationCategory),
               hasBadReview: self.conversationBadReviewFilter === "hasBadReview" ? true : undefined,
+              hasOpenAfterSale:
+                self.conversationAfterSaleFilter === "hasOpenAfterSale" ? true : undefined,
               search: self.conversationSearch || undefined,
               limit: self.conversationPageSize,
               offset: (self.conversationPage - 1) * self.conversationPageSize,

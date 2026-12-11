@@ -9746,6 +9746,20 @@ export const Currency = {
 } as const;
 
 export type Currency = (typeof Currency)[keyof typeof Currency];
+/** An after-sale request in progress of the conversation's buyer in that shop (ADR-099), read from after_sale_requests. */
+export interface CustomerServiceAfterSaleRequestSummary {
+  /** Unix seconds when the buyer created the request. */
+  createTime: Scalars["Int"]["output"];
+  kind: EcomAfterSaleRequestKind;
+  /** The seller must decide on it in the after-sale workspace. */
+  needsReview: Scalars["Boolean"]["output"];
+  orderId: Scalars["String"]["output"];
+  /** Platform return_id or cancel_id. */
+  requestId: Scalars["String"]["output"];
+  /** TikTok return_status or cancel_status. */
+  status: Scalars["String"]["output"];
+}
+
 /** A CS conversation between buyer and seller */
 export interface CustomerServiceConversation {
   /** Whether desktop should run the local AI agent for this conversation. */
@@ -9891,6 +9905,8 @@ export interface CustomerServiceConversationInboxItem {
   /** Unix seconds when the latest open escalation was updated. */
   latestOpenEscalationUpdatedAt?: Maybe<Scalars["Int"]["output"]>;
   latestSenderRole?: Maybe<Scalars["String"]["output"]>;
+  /** This buyer's after-sale requests in progress in this shop, newest first, at most 10; read from after_sale_requests by (shopId, buyerUserId). */
+  openAfterSaleRequests?: Maybe<Array<CustomerServiceAfterSaleRequestSummary>>;
   /** Number of currently open escalations linked to this conversation. */
   openEscalationCount: Scalars["Int"]["output"];
   orderId?: Maybe<Scalars["String"]["output"]>;
@@ -15184,7 +15200,10 @@ export interface Mutation {
   importAffiliateCreatorUpdates: ImportAffiliateCreatorUpdatesPayload;
   /** Generate a TikTok Ads OAuth authorization URL for the authenticated user. */
   initiateTikTokAdsOAuth: InitiateAdsOAuthResponse;
-  /** Generate TikTok OAuth authorization URL */
+  /**
+   * Generate TikTok OAuth authorization URL
+   * @deprecated The client no longer chooses the platform app. Use ecommerceStartShopAuthorization to connect a shop and reauthorizeTikTokShop to re-authorize an existing one.
+   */
   initiateTikTokOAuth: InitiateOAuthResponse;
   /** Admin-only: issue new one-time passwords for a demo account. The old passwords stop working. The passwords are in this response only. */
   issueDemoAccountPasswords: DemoAccountWithLogins;
@@ -15220,6 +15239,8 @@ export interface Mutation {
   publishToolSpecsChanged: ToolSpecsChangedPayload;
   /** Publish an update notification to all connected clients (admin only) */
   publishUpdate: Scalars["Boolean"]["output"];
+  /** Create a one-time TikTok authorization link to re-authorize an existing shop. The shop keeps the platform app it was connected with. */
+  reauthorizeTikTokShop: ShopReauthorizationStart;
   /** Admin-only: record money sent to an agent. Append-only; at most the agent's balance in that currency. */
   recordAgentPayout: AdminAgentRow;
   /** Record an impression, dismissal, or action click for a server-driven announcement. */
@@ -15341,7 +15362,7 @@ export interface Mutation {
   setAgentCustomerAlias: AgentCustomerRow;
   /** Admin-only: enable or disable an agent invite code for a user by email. */
   setAgentInvite: MeResponse;
-  /** Set the language of the notices (for example CS escalation notices) sent through one of your channel accounts. Null: English. */
+  /** Set the language of the notices (for example CS escalation notices) sent through one of your channel accounts. Null: each notice's own default (CS escalation notices follow the account's AI language). */
   setChannelNoticeLanguage: AgentChannelAccount;
   /** Set or clear the default RunProfile for the current user */
   setDefaultRunProfile: MeResponse;
@@ -16287,6 +16308,10 @@ export interface MutationPublishToolSpecsChangedArgs {
 
 export interface MutationPublishUpdateArgs {
   version: Scalars["String"]["input"];
+}
+
+export interface MutationReauthorizeTikTokShopArgs {
+  shopId: Scalars["ID"]["input"];
 }
 
 export interface MutationRecordAgentPayoutArgs {
@@ -17871,7 +17896,7 @@ export interface Query {
   persistentResultJob: PersistentResultJobPayload;
   /** List all active platform app secrets (admin-only, for relay startup) */
   platformAppSecrets: Array<PlatformAppSecretResult>;
-  /** List active PlatformApps (for OAuth target selection) */
+  /** List the active PlatformApps this request's host is offered, one per platform+market+seller type */
   platformApps: Array<PlatformApp>;
   /**
    * Deprecated legacy MongoDB-backed preset skill metadata. New desktops use the static ZIP manifest.
@@ -18600,6 +18625,7 @@ export interface QueryEcommerceGetCustomerServiceInboxArgs {
   aiEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   escalation?: InputMaybe<CustomerServiceConversationEscalationFilter>;
   hasBadReview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  hasOpenAfterSale?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   offset?: InputMaybe<Scalars["Int"]["input"]>;
   search?: InputMaybe<Scalars["String"]["input"]>;
@@ -18610,6 +18636,7 @@ export interface QueryEcommerceGetCustomerServiceInboxArgs {
 export interface QueryEcommerceGetCustomerServiceInboxCountsArgs {
   aiEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   hasBadReview?: InputMaybe<Scalars["Boolean"]["input"]>;
+  hasOpenAfterSale?: InputMaybe<Scalars["Boolean"]["input"]>;
   search?: InputMaybe<Scalars["String"]["input"]>;
   shopIds?: InputMaybe<Array<Scalars["ID"]["input"]>>;
 }
@@ -20342,6 +20369,12 @@ export const ShopPlatform = {
 } as const;
 
 export type ShopPlatform = (typeof ShopPlatform)[keyof typeof ShopPlatform];
+/** One-time TikTok authorization link to re-authorize an existing shop */
+export interface ShopReauthorizationStart {
+  authorizationUrl: Scalars["String"]["output"];
+  expiresAt: Scalars["DateTimeISO"]["output"];
+}
+
 /** Country/region code for a connected shop */
 export const ShopRegion = {
   At: "AT",

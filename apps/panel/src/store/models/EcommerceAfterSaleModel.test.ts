@@ -171,6 +171,26 @@ describe("EcommerceAfterSaleModel list", () => {
     expect(store.windowIssue).toBe("tooLong");
   });
 
+  it("shows one order from another page in the ALL view of every shop, with no other filter", async () => {
+    const { store, query } = setup({ query: () => page([dto()]) });
+    store.setShopScope(["shop-1"], 3);
+    store.setKinds(["REFUND"]);
+    store.setView("ALL");
+    store.setStatuses(["AWAITING_BUYER_SHIP"]);
+    store.setSellerActions(["SELLER_RESPOND_REFUND"]);
+    await store.fetchRequests();
+    await store.openDetail(store.requests[0]!.key).catch(() => {});
+
+    store.focusOrder("576000000000000001");
+    expect(store.detail.key).toBeNull();
+    expect(store.orderSearchDraft).toBe("576000000000000001");
+    await store.fetchRequests();
+    expect(query.mock.calls.at(-1)![0].variables.input).toEqual({
+      view: "ALL",
+      orderIds: ["576000000000000001"],
+    });
+  });
+
   it("does not search more order numbers than the backend takes", () => {
     const { store } = setup({});
     store.setOrderSearchDraft(Array.from({ length: 51 }, (_, index) => `57600000000000${index}`).join(","));

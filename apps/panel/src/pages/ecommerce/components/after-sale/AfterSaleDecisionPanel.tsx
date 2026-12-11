@@ -35,15 +35,36 @@ import {
 
 const MB = 1024 * 1024;
 
+/** Opens the buyer's conversation for the request's order, as on Bad Reviews. */
+function OpenConversationButton({
+  orderId,
+  disabled,
+  onOpenConversation,
+}: {
+  orderId: string | null | undefined;
+  disabled?: boolean;
+  onOpenConversation: (orderId: string) => void;
+}) {
+  const { t } = useTranslation();
+  if (!orderId) return null;
+  return (
+    <TkButton variant="secondary" disabled={disabled} onClick={() => onOpenConversation(orderId)}>
+      {t("ecommerce.afterSale.actions.openConversation")}
+    </TkButton>
+  );
+}
+
 /**
  * The detail's footer (TkModalFooter): approve / reject for the open request, offered only when a
- * backend decision maps to it. A rejection opens its form above the footer; the preview above it
- * stays scrollable.
+ * backend decision maps to it, and Open conversation beside them whatever the request's state. A
+ * rejection opens its form above the footer; the preview above it stays scrollable.
  */
 export const AfterSaleDecisionPanel = observer(function AfterSaleDecisionPanel({
   request,
+  onOpenConversation,
 }: {
   request: AfterSaleRequestNode;
+  onOpenConversation: (orderId: string) => void;
 }) {
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -61,6 +82,13 @@ export const AfterSaleDecisionPanel = observer(function AfterSaleDecisionPanel({
     onError: (message) => showToast(message, "error"),
   });
 
+  const openConversation = (
+    <OpenConversationButton
+      orderId={request.orderId}
+      disabled={detail.deciding}
+      onOpenConversation={onOpenConversation}
+    />
+  );
   // A request the seller cannot decide here keeps the footer, with the reason at its start.
   if (request.decisionAwaitingPlatform) {
     return (
@@ -68,14 +96,22 @@ export const AfterSaleDecisionPanel = observer(function AfterSaleDecisionPanel({
         start={t("ecommerce.afterSale.decision.awaitingPlatform", {
           decision: afterSaleSellerDecisionLabel(t, request.sellerDecision),
         })}
+        actions={openConversation}
       />
     );
   }
   if (!request.needsReview) {
-    return <TkModalFooter start={t("ecommerce.afterSale.decision.notAwaiting")} />;
+    return (
+      <TkModalFooter
+        start={t("ecommerce.afterSale.decision.notAwaiting")}
+        actions={openConversation}
+      />
+    );
   }
   if (!request.decision) {
-    return <TkModalFooter start={t("ecommerce.afterSale.decision.readOnly")} />;
+    return (
+      <TkModalFooter start={t("ecommerce.afterSale.decision.readOnly")} actions={openConversation} />
+    );
   }
 
   const labels = afterSaleActionLabels(request.decision);
@@ -235,13 +271,16 @@ export const AfterSaleDecisionPanel = observer(function AfterSaleDecisionPanel({
             </span>
           }
           actions={
-            <TkButton
-              variant="danger"
-              disabled={detail.deciding}
-              onClick={() => afterSale.beginReject().catch(() => {})}
-            >
-              {t(`ecommerce.afterSale.actions.${labels.reject}`)}
-            </TkButton>
+            <>
+              {openConversation}
+              <TkButton
+                variant="danger"
+                disabled={detail.deciding}
+                onClick={() => afterSale.beginReject().catch(() => {})}
+              >
+                {t(`ecommerce.afterSale.actions.${labels.reject}`)}
+              </TkButton>
+            </>
           }
           primary={
             <TkButton

@@ -110,6 +110,7 @@ import type { Instance } from "mobx-state-tree";
 import type {
   CustomerServiceWorkspaceModel,
   ConversationAiFilter,
+  ConversationAfterSaleFilter,
   ConversationBadReviewFilter,
   ConversationCategory,
 } from "../../store/models/CustomerServiceWorkspaceModel.js";
@@ -119,6 +120,8 @@ import { useStoreViewInAddress } from "../../lib/workspace-tab-context.js";
 type Conversation = GQL.CustomerServiceConversationInboxItem;
 type OrderDraft = GQL.CustomerServiceOrderWithoutConversation;
 const CONVERSATION_COUNTS_REFRESH_DEBOUNCE_MS = 2000;
+/** The after-sale workspace a conversation's after-sale badge opens. */
+const AFTER_SALES_PATH = "/commerce/customer-service/after-sales";
 
 const CONVERSATION_CATEGORY_TABS: ReadonlyArray<{
   id: ConversationCategory;
@@ -259,7 +262,8 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
       `${workspace.selectedConversationShopId}:${workspace.selectedConversationId}`;
   const [conversationAdvancedFiltersOpen, setConversationAdvancedFiltersOpen] = useState(
     workspace.conversationAiFilter !== "all" ||
-      workspace.conversationBadReviewFilter !== "all",
+      workspace.conversationBadReviewFilter !== "all" ||
+      workspace.conversationAfterSaleFilter !== "all",
   );
   const [dismissEscalationConfirm, setDismissEscalationConfirm] =
     useState<DismissEscalationConfirm | null>(null);
@@ -378,6 +382,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
     workspace.conversationCategory,
     workspace.conversationAiFilter,
     workspace.conversationBadReviewFilter,
+    workspace.conversationAfterSaleFilter,
     workspace.conversationSearch,
     workspace.conversationPage,
     workspace.conversationPageSize,
@@ -751,6 +756,12 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
     }
   }
 
+  /** Opens the after-sale workspace at one order's requests; only primitives cross the route change. */
+  function openAfterSales(orderId: string) {
+    entityStore.ecommerceAfterSale.focusOrder(orderId);
+    openPanelRoute(AFTER_SALES_PATH, { view: "ALL" });
+  }
+
   async function openConversationEscalation(item: Conversation) {
     try {
       const escalation = await workspace.openConversationEscalation(item);
@@ -1096,6 +1107,25 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                 },
               ]}
             />
+            <TkChoiceSelect
+              label={t("ecommerce.customerServiceWorkspace.filterAfterSaleState")}
+              hideLabel
+              width="md"
+              value={workspace.conversationAfterSaleFilter}
+              onChange={(value) =>
+                workspace.setConversationAfterSaleFilter(value as ConversationAfterSaleFilter)
+              }
+              options={[
+                {
+                  value: "all",
+                  label: t("ecommerce.customerServiceWorkspace.afterSaleAll"),
+                },
+                {
+                  value: "hasOpenAfterSale",
+                  label: t("ecommerce.customerServiceWorkspace.hasOpenAfterSale"),
+                },
+              ]}
+            />
           </div>
         </TkCollapsible>
 
@@ -1161,6 +1191,7 @@ export const CustomerServiceConversationsPage = observer(function ConversationsP
                         workspace.selectConversation(item.shopId, item.conversationId)
                       }
                       onOpenBadReviews={() => setReviewModalConversation(item)}
+                      onOpenAfterSales={openAfterSales}
                     />
                   ))}
                 </>

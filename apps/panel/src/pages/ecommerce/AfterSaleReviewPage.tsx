@@ -14,6 +14,7 @@ import {
   TkPanelHeader,
 } from "../../components/design-system/index.js";
 import { ModuleNuxBanner } from "../../components/onboarding/ModuleNuxBanner.js";
+import { openPanelRoute } from "../../lib/open-route.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { AfterSaleDetailModal } from "./components/after-sale/AfterSaleDetailModal.js";
 import { AfterSaleExportButton } from "./components/after-sale/AfterSaleExportButton.js";
@@ -25,6 +26,8 @@ import "./AfterSaleReview.css";
 
 /** How often the open workspace re-reads its rows (ADR-099 Decision 12). */
 const AUTO_REFRESH_MS = 60_000;
+/** The page that shows the opened conversation. */
+const CONVERSATIONS_PATH = "/commerce/customer-service/conversations";
 
 export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
   const { t } = useTranslation();
@@ -66,6 +69,16 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
     AUTO_REFRESH_MS,
     signedIn,
   );
+
+  /**
+   * The same as Bad Reviews: searches the order in the conversation list, which only reads. The
+   * buyer's conversation opens if there is one; otherwise the order is listed as a draft row and a
+   * conversation is created only when an operator opens it.
+   */
+  const openConversation = (orderId: string) => {
+    entityStore.customerServiceWorkspace.focusConversationOrder(orderId);
+    openPanelRoute(CONVERSATIONS_PATH);
+  };
 
   if (authChecking) {
     return (
@@ -184,10 +197,10 @@ export const AfterSaleReviewPage = observer(function AfterSaleReviewPage() {
             />
           </TkPanelBody>
         ) : (
-          <AfterSaleTable />
+          <AfterSaleTable onOpenConversation={openConversation} />
         )}
       </TkPanel>
-      <AfterSaleDetailModal />
+      <AfterSaleDetailModal onOpenConversation={openConversation} />
     </TkPageFrame>
   );
 });

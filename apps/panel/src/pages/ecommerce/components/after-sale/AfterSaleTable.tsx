@@ -33,13 +33,17 @@ import { formatOrderMoney } from "../../customer-service-order-utils.js";
 import { useNow } from "../../hooks/useNow.js";
 import { AfterSaleDeadline } from "./AfterSaleDeadline.js";
 
-/** The suggested decision of a row as buttons; a request the workspace cannot decide shows none. */
+/**
+ * The suggested decision of a row as buttons (none when the workspace cannot decide the request),
+ * then Open conversation for any request with an order.
+ */
 const AfterSaleRowActions = observer(function AfterSaleRowActions({
   request,
   deciding,
   busy,
   onApprove,
   onReject,
+  onOpenConversation,
 }: {
   request: AfterSaleRequestNode;
   /** This row's approval is running. */
@@ -48,37 +52,55 @@ const AfterSaleRowActions = observer(function AfterSaleRowActions({
   busy: boolean;
   onApprove: (key: string) => void;
   onReject: (key: string) => void;
+  onOpenConversation: (orderId: string) => void;
 }) {
   const { t } = useTranslation();
   const decision = request.decision;
-  if (!decision) return <TkText tone="muted">-</TkText>;
-  const labels = afterSaleActionLabels(decision);
+  const orderId = request.orderId;
+  if (!decision && !orderId) return <TkText tone="muted">-</TkText>;
+  const labels = decision ? afterSaleActionLabels(decision) : null;
   const key = request.key;
   return (
     <span className="after-sale-row-actions">
-      <TkButton
-        size="sm"
-        variant="primary"
-        loading={deciding}
-        disabled={busy}
-        onClick={(event) => {
-          event.stopPropagation();
-          onApprove(key);
-        }}
-      >
-        {t(`ecommerce.afterSale.actions.${labels.approve}`)}
-      </TkButton>
-      <TkButton
-        size="sm"
-        variant="secondary"
-        disabled={busy || deciding}
-        onClick={(event) => {
-          event.stopPropagation();
-          onReject(key);
-        }}
-      >
-        {t(`ecommerce.afterSale.actions.${labels.reject}`)}
-      </TkButton>
+      {labels ? (
+        <>
+          <TkButton
+            size="sm"
+            variant="primary"
+            loading={deciding}
+            disabled={busy}
+            onClick={(event) => {
+              event.stopPropagation();
+              onApprove(key);
+            }}
+          >
+            {t(`ecommerce.afterSale.actions.${labels.approve}`)}
+          </TkButton>
+          <TkButton
+            size="sm"
+            variant="secondary"
+            disabled={busy || deciding}
+            onClick={(event) => {
+              event.stopPropagation();
+              onReject(key);
+            }}
+          >
+            {t(`ecommerce.afterSale.actions.${labels.reject}`)}
+          </TkButton>
+        </>
+      ) : null}
+      {orderId ? (
+        <TkButton
+          size="sm"
+          variant="secondary"
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpenConversation(orderId);
+          }}
+        >
+          {t("ecommerce.afterSale.actions.openConversation")}
+        </TkButton>
+      ) : null}
     </span>
   );
 });
@@ -91,6 +113,7 @@ const AfterSaleRow = observer(function AfterSaleRow({
   onOpen,
   onApprove,
   onReject,
+  onOpenConversation,
 }: {
   request: AfterSaleRequestNode;
   shopAlias: string | null;
@@ -100,6 +123,7 @@ const AfterSaleRow = observer(function AfterSaleRow({
   onOpen: (key: string) => void;
   onApprove: (key: string) => void;
   onReject: (key: string) => void;
+  onOpenConversation: (orderId: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const shop = shopDisplayLabel({
@@ -179,6 +203,7 @@ const AfterSaleRow = observer(function AfterSaleRow({
           busy={decidingKey !== null && decidingKey !== key}
           onApprove={onApprove}
           onReject={onReject}
+          onOpenConversation={onOpenConversation}
         />
       </td>
     </TkInteractiveTableRow>
@@ -192,7 +217,11 @@ const AFTER_SALE_COLUMN_CLASS: Partial<Record<string, string>> = {
   actions: "tk-v1-table-cell-end",
 };
 
-export const AfterSaleTable = observer(function AfterSaleTable() {
+export const AfterSaleTable = observer(function AfterSaleTable({
+  onOpenConversation,
+}: {
+  onOpenConversation: (orderId: string) => void;
+}) {
   const { t } = useTranslation();
   const entityStore = useEntityStore();
   const afterSale = entityStore.ecommerceAfterSale;
@@ -307,6 +336,7 @@ export const AfterSaleTable = observer(function AfterSaleTable() {
                 onOpen={(key) => afterSale.openDetail(key).catch(() => {})}
                 onApprove={(key) => afterSale.beginRowApprove(key)}
                 onReject={(key) => afterSale.openDetailForReject(key).catch(() => {})}
+                onOpenConversation={onOpenConversation}
               />
             ))}
           </tbody>
