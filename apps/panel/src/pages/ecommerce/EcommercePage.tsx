@@ -19,6 +19,7 @@ import { useWarehouseMappingAvailable } from "./hooks/useWarehouseMappingAvailab
 import { backendExecutorErrorKey } from "../../lib/backend-executor-errors.js";
 import { ShopTable } from "./components/ShopTable.js";
 import { ConnectShopModal } from "../../components/ecommerce/ConnectShopModal.js";
+import type { ShopConnectSelection } from "../../lib/shop-authorization-target.js";
 import { ShopDrawer } from "./components/ShopDrawer.js";
 import { useWorkspaceTab, useWorkspaceViewWriter } from "../../lib/workspace-tab-context.js";
 
@@ -154,26 +155,19 @@ export const EcommercePage = observer(function EcommercePage() {
     setConnectModalOpen(false);
   }
 
-  function handleConnectShop(platformAppId: string) {
-    if (!platformAppId) return;
+  function handleConnectShop({ market, sellerType }: ShopConnectSelection) {
     setUpgradePrompt(false);
     oauthFlow
-      .initiateOAuth(platformAppId, handleShopAuthorized, (err) =>
+      .initiateOAuth({ kind: "connect", market, sellerType }, handleShopAuthorized, (err) =>
         handleError(err, "ecommerce.oauthFailed"),
       )
       .catch(() => {}); // Error already handled by onError callback
   }
 
   async function handleReauthorize(shopId: string) {
-    const shop = shops.find((s) => s.id === shopId);
-    const appId = shop?.platformAppId ?? "";
-    if (!appId) {
-      showToast(t("ecommerce.oauthFailed"), "error");
-      return;
-    }
     setUpgradePrompt(false);
     try {
-      await oauthFlow.initiateOAuth(appId, handleShopAuthorized, (err) =>
+      await oauthFlow.initiateOAuth({ kind: "reauthorize", shopId }, handleShopAuthorized, (err) =>
         handleError(err, "ecommerce.oauthFailed"),
       );
       // Open modal after OAuth URL is set (initiateOAuth sets oauthWaiting on success)

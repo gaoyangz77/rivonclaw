@@ -7,7 +7,7 @@ import {
   AFFILIATE_WORKBENCH_SAMPLE_PAGE_QUERY,
   CS_CONVERSATION_INBOX_COUNTS_QUERY,
   ECOMMERCE_SEARCH_PRODUCTS_QUERY,
-  INITIATE_TIKTOK_OAUTH_MUTATION,
+  START_SHOP_AUTHORIZATION_MUTATION,
 } from "../../api/shops-queries.js";
 import i18n from "../../i18n/index.js";
 import { installHost, type HostAdapter } from "../../host/index.js";
@@ -200,12 +200,12 @@ describe("FirstRunActivationModal", () => {
     mocks.store.currentUser = { userId: "seller-1", isOwner: true };
     mocks.store.platformApps = SAMPLE_PLATFORM_APPS;
     mocks.apolloMutate.mockImplementation(async ({ mutation }: { mutation: unknown }) => {
-      if (mutation === INITIATE_TIKTOK_OAUTH_MUTATION) {
+      if (mutation === START_SHOP_AUTHORIZATION_MUTATION) {
         return {
           data: {
-            initiateTikTokOAuth: {
-              authUrl: "https://auth.tiktok-shops.example/oauth?state=123",
-              state: "123",
+            ecommerceStartShopAuthorization: {
+              authorizationUrl: "https://auth.tiktok-shops.example/oauth?state=123",
+              expiresAt: "2026-12-11T00:00:00.000Z",
             },
           },
         };
@@ -307,14 +307,14 @@ describe("FirstRunActivationModal", () => {
         variables,
       }: {
         mutation: unknown;
-        variables?: { platformAppId?: string };
+        variables?: { market?: string; sellerType?: string };
       }) => {
-        if (mutation === INITIATE_TIKTOK_OAUTH_MUTATION) {
+        if (mutation === START_SHOP_AUTHORIZATION_MUTATION) {
           return {
             data: {
-              initiateTikTokOAuth: {
-                authUrl: `https://auth.tiktok-shops.example/oauth?app=${variables?.platformAppId ?? ""}`,
-                state: "cb-123",
+              ecommerceStartShopAuthorization: {
+                authorizationUrl: `https://auth.tiktok-shops.example/oauth?market=${variables?.market ?? ""}&type=${variables?.sellerType ?? ""}`,
+                expiresAt: "2026-12-11T00:00:00.000Z",
               },
             },
           };
@@ -366,13 +366,13 @@ describe("FirstRunActivationModal", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByDisplayValue("https://auth.tiktok-shops.example/oauth?app=app-us-cross"),
+        screen.getByDisplayValue("https://auth.tiktok-shops.example/oauth?market=US&type=CROSS_BORDER"),
       ).toBeTruthy();
     });
     expect(mocks.apolloMutate).toHaveBeenCalledWith(
       expect.objectContaining({
-        mutation: INITIATE_TIKTOK_OAUTH_MUTATION,
-        variables: expect.objectContaining({ platformAppId: "app-us-cross" }),
+        mutation: START_SHOP_AUTHORIZATION_MUTATION,
+        variables: { market: "US", sellerType: "CROSS_BORDER" },
       }),
     );
   });

@@ -101,7 +101,7 @@ describe("ConnectShopModal", () => {
     expect(sellerTypeSelect.textContent).toContain("本土卖家");
     expect(authorizeButton.disabled).toBe(false);
     fireEvent.click(authorizeButton);
-    expect(onConnectShop).toHaveBeenCalledWith("gb-local-app");
+    expect(onConnectShop).toHaveBeenCalledWith({ market: "GB", sellerType: "LOCAL" });
   });
 
   it("exposes local and cross-border sellers only for Mexico", () => {
@@ -116,7 +116,7 @@ describe("ConnectShopModal", () => {
     fireEvent.click(screen.getByRole("option", { name: "跨境卖家" }));
 
     fireEvent.click(screen.getByRole("button", { name: "授权" }));
-    expect(onConnectShop).toHaveBeenCalledWith("mx-cross-border-app");
+    expect(onConnectShop).toHaveBeenCalledWith({ market: "MX", sellerType: "CROSS_BORDER" });
   });
 
   it("exposes only local sellers for the United States", () => {

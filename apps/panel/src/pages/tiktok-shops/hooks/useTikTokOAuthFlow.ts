@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { getHost } from "../../../host/index.js";
 import { useToast } from "../../../components/Toast.js";
+import type { ShopConnectSelection } from "../../../lib/shop-authorization-target.js";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
 import { OAUTH_TIMEOUT_MS, hasUpgradeRequired } from "../tiktok-shops-utils.js";
 
@@ -76,12 +77,11 @@ export function useTikTokOAuthFlow({ setUpgradePrompt }: UseTikTokOAuthFlowParam
     }, OAUTH_TIMEOUT_MS);
   }
 
-  async function handleConnectShop(platformAppId: string) {
-    if (!platformAppId) return;
+  async function handleConnectShop({ market, sellerType }: ShopConnectSelection) {
     setOauthLoading(true);
     setUpgradePrompt(false);
     try {
-      const { authUrl } = await entityStore.initiateTikTokOAuth(platformAppId);
+      const { authUrl } = await entityStore.startShopAuthorization(market, sellerType);
       setConnectModalOpen(false);
       startOAuthSSEListener();
       setOauthWaiting(true);
@@ -94,18 +94,10 @@ export function useTikTokOAuthFlow({ setUpgradePrompt }: UseTikTokOAuthFlowParam
   }
 
   async function handleReauthorize(shopId: string) {
-    const shops = entityStore.shops;
-    const shop = shops.find((s) => s.id === shopId);
-    const appId = shop?.platformAppId ?? "";
-    if (!appId) {
-      showToast(t("tiktokShops.oauthFailed"), "error");
-      return;
-    }
-
     setOauthLoading(true);
     setUpgradePrompt(false);
     try {
-      const { authUrl } = await entityStore.initiateTikTokOAuth(appId);
+      const { authUrl } = await entityStore.reauthorizeShop(shopId);
       startOAuthSSEListener();
       setOauthWaiting(true);
       window.open(authUrl, "_blank");

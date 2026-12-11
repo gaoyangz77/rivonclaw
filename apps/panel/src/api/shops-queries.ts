@@ -182,11 +182,20 @@ export const DELETE_SHOP_MUTATION = gql`
   }
 `;
 
-export const INITIATE_TIKTOK_OAUTH_MUTATION = gql`
-  mutation InitiateTikTokOAuth($platformAppId: ID!) {
-    initiateTikTokOAuth(platformAppId: $platformAppId) {
-      authUrl
-      state
+export const START_SHOP_AUTHORIZATION_MUTATION = gql`
+  mutation StartShopAuthorization($market: PlatformMarket!, $sellerType: PlatformSellerType) {
+    ecommerceStartShopAuthorization(market: $market, sellerType: $sellerType) {
+      authorizationUrl
+      expiresAt
+    }
+  }
+`;
+
+export const REAUTHORIZE_TIKTOK_SHOP_MUTATION = gql`
+  mutation ReauthorizeTikTokShop($shopId: ID!) {
+    reauthorizeTikTokShop(shopId: $shopId) {
+      authorizationUrl
+      expiresAt
     }
   }
 `;

@@ -23,6 +23,7 @@ import {
   setDemoModeActive,
   useOnboardingState,
 } from "../../lib/onboarding-state.js";
+import type { ShopConnectSelection } from "../../lib/shop-authorization-target.js";
 import { openPanelRoute } from "../../lib/open-route.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { onboardingPricingWording } from "../../lib/onboarding-pricing-wording.js";
@@ -69,11 +70,11 @@ export const OnboardingPage = observer(function OnboardingPage() {
     setConnectModalOpen(true);
   }
 
-  async function handleConnectShop(platformAppId: string) {
+  async function handleConnectShop({ market, sellerType }: ShopConnectSelection) {
     setOauthError(null);
     try {
       await oauthFlow.initiateOAuth(
-        platformAppId,
+        { kind: "connect", market, sellerType },
         async () => {
           setConnectModalOpen(false);
           setDemoModeActive(false);
@@ -402,8 +403,8 @@ export const OnboardingPage = observer(function OnboardingPage() {
         oauthWaiting={oauthFlow.oauthWaiting}
         oauthAuthUrl={oauthFlow.oauthAuthUrl}
         linkCopied={oauthFlow.linkCopied}
-        onConnectShop={(platformAppId) => {
-          void handleConnectShop(platformAppId);
+        onConnectShop={(selection) => {
+          void handleConnectShop(selection);
         }}
         onCopyAuthUrl={() => {
           void oauthFlow.handleCopyAuthUrl();

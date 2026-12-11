@@ -3,6 +3,7 @@ import { getHost } from "../../../host/index.js";
 import { useToast } from "../../../components/Toast.js";
 import { useTranslation } from "react-i18next";
 import { useEntityStore } from "../../../store/EntityStoreProvider.js";
+import type { ShopAuthorizationTarget } from "../../../lib/shop-authorization-target.js";
 import { OAUTH_TIMEOUT_MS } from "../ecommerce-utils.js";
 
 export function useOAuthFlow() {
@@ -65,13 +66,16 @@ export function useOAuthFlow() {
   }
 
   async function initiateOAuth(
-    platformAppId: string,
+    target: ShopAuthorizationTarget,
     onOAuthComplete: () => void | Promise<void>,
     onError: (err: unknown) => void,
   ) {
     setOauthLoading(true);
     try {
-      const { authUrl } = await entityStore.initiateTikTokOAuth(platformAppId);
+      const { authUrl } =
+        target.kind === "connect"
+          ? await entityStore.startShopAuthorization(target.market, target.sellerType)
+          : await entityStore.reauthorizeShop(target.shopId);
       setOauthAuthUrl(authUrl);
       startOAuthSSEListener(onOAuthComplete);
       setOauthWaiting(true);

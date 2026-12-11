@@ -4,7 +4,6 @@ import {
   onboardingMarkets,
   onboardingPlatforms,
   onboardingSellerTypes,
-  platformAppsForOnboardingSelection,
 } from "./shop-onboarding-options.js";
 
 const apps = [
@@ -38,16 +37,6 @@ describe("shop onboarding combinations", () => {
     expect(onboardingSellerTypes(apps, "TIKTOK_SHOP", "GB")).toEqual(["LOCAL"]);
   });
 
-  it("resolves only the exact three-part selection", () => {
-    expect(platformAppsForOnboardingSelection(apps, "TIKTOK_SHOP", "MX", "CROSS_BORDER")).toEqual([
-      apps[4],
-    ]);
-    expect(platformAppsForOnboardingSelection(apps, "TIKTOK_SHOP", "US", "CROSS_BORDER")).toEqual(
-      [],
-    );
-    expect(platformAppsForOnboardingSelection(apps, "TIKTOK_SHOP", "ROW", "LOCAL")).toEqual([]);
-  });
-
   it("does not expose legacy ROW routing records as real markets", () => {
     expect(onboardingMarkets([apps[5]], "TIKTOK_SHOP")).toEqual([]);
   });
@@ -62,8 +51,5 @@ describe("shop onboarding combinations", () => {
     const availableApps = [...apps, brazilApp];
     expect(onboardingMarkets(availableApps, "TIKTOK_SHOP")).toContain("BR");
     expect(onboardingSellerTypes(availableApps, "TIKTOK_SHOP", "BR")).toEqual(["LOCAL"]);
-    expect(platformAppsForOnboardingSelection(availableApps, "TIKTOK_SHOP", "BR", "LOCAL")).toEqual([
-      brazilApp,
-    ]);
   });
 });

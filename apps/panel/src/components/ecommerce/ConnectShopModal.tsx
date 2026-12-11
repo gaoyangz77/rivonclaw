@@ -8,8 +8,8 @@ import {
   onboardingMarkets,
   onboardingPlatforms,
   onboardingSellerTypes,
-  platformAppsForOnboardingSelection,
 } from "../../lib/shop-onboarding-options.js";
+import type { ShopConnectSelection } from "../../lib/shop-authorization-target.js";
 import {
   TkAlert,
   TkButton,
@@ -29,7 +29,7 @@ interface ConnectShopModalProps {
   oauthWaiting: boolean;
   oauthAuthUrl: string | null;
   linkCopied: boolean;
-  onConnectShop: (platformAppId: string) => void;
+  onConnectShop: (selection: ShopConnectSelection) => void;
   onCopyAuthUrl: () => void;
   onCancelOAuth: () => void;
 }
@@ -77,23 +77,7 @@ export function ConnectShopModal({
     prevOpenRef.current = isOpen;
   }, [isOpen, preferredPlatform, selectedPlatform]);
 
-  const matchedApps = platformAppsForOnboardingSelection(
-    platformApps,
-    selectedPlatform,
-    selectedMarket,
-    selectedSellerType,
-  );
-
-  const selectedPlatformAppId = matchedApps.length === 1 ? matchedApps[0].id : "";
-
-  const matchError =
-    !selectedMarket || !selectedSellerType || !selectedPlatform
-      ? null
-      : matchedApps.length === 0
-        ? t("ecommerce.addShopModal.noMatch")
-        : matchedApps.length > 1
-          ? t("ecommerce.addShopModal.multipleMatch")
-          : null;
+  const canConnect = Boolean(selectedPlatform && selectedMarket && selectedSellerType);
 
   return (
     <Modal
@@ -168,7 +152,6 @@ export function ConnectShopModal({
                 label: t(`ecommerce.sellerType.${sellerType}`, { defaultValue: sellerType }),
               }))}
             />
-            {matchError && <TkAlert tone="danger">{matchError}</TkAlert>}
           </TkFormStack>
         </TkModalBody>
       ) : (
@@ -224,8 +207,13 @@ export function ConnectShopModal({
           primary={
             <TkButton
               variant="primary"
-              onClick={() => onConnectShop(selectedPlatformAppId)}
-              disabled={oauthLoading || !selectedPlatformAppId}
+              onClick={() =>
+                onConnectShop({
+                  market: selectedMarket as GQL.PlatformMarket,
+                  sellerType: selectedSellerType as GQL.PlatformSellerType,
+                })
+              }
+              disabled={oauthLoading || !canConnect}
             >
               {oauthLoading ? t("common.loading") : t("ecommerce.addShopModal.addButton")}
             </TkButton>

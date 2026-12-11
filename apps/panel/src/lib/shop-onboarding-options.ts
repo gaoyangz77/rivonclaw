@@ -48,16 +48,3 @@ export function onboardingSellerTypes(
     return left.localeCompare(right);
   });
 }
-
-/** Resolve only an exact platform + market + seller type combination. */
-export function platformAppsForOnboardingSelection<T extends OnboardingPlatformApp>(
-  platformApps: readonly T[],
-  platform: string,
-  market: string,
-  sellerType: string,
-): T[] {
-  if (!platform || !market || !sellerType || market === GQL.PlatformMarket.Row) return [];
-  return platformApps.filter(
-    (app) => app.platform === platform && app.market === market && app.sellerType === sellerType,
-  );
-}

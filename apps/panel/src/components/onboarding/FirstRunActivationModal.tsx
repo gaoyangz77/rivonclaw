@@ -29,7 +29,6 @@ import {
   onboardingMarkets,
   onboardingPlatforms,
   onboardingSellerTypes,
-  platformAppsForOnboardingSelection,
 } from "../../lib/shop-onboarding-options.js";
 import { useEntityStore } from "../../store/EntityStoreProvider.js";
 import { onboardingPricingWording } from "../../lib/onboarding-pricing-wording.js";
@@ -101,13 +100,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
       ? selectedSellerType
       : (availableSellerTypes[0] ?? "");
 
-  const matchedApps = platformAppsForOnboardingSelection(
-    platformApps,
-    activePlatform,
-    activeMarket,
-    activeSellerType,
-  );
-  const selectedPlatformAppId = matchedApps.length === 1 ? matchedApps[0]!.id : "";
+  const canConnect = Boolean(activePlatform && activeMarket && activeSellerType);
 
   function handleBrowseFirst() {
     oauthFlow.cleanupOAuthWait();
@@ -116,11 +109,15 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
   }
 
   async function handleGenerateAuthLink() {
-    if (!selectedPlatformAppId) return;
+    if (!canConnect) return;
     setOauthError(null);
     try {
       await oauthFlow.initiateOAuth(
-        selectedPlatformAppId,
+        {
+          kind: "connect",
+          market: activeMarket as GQL.PlatformMarket,
+          sellerType: activeSellerType as GQL.PlatformSellerType,
+        },
         async () => {
           setDemoModeActive(false);
           completeOnboardingMilestone("shopConnectedAndDiagnosed");
@@ -256,7 +253,7 @@ export const FirstRunActivationModal = observer(function FirstRunActivationModal
                       variant="primary"
                       size="lg"
                       loading={oauthFlow.oauthLoading}
-                      disabled={!selectedPlatformAppId}
+                      disabled={!canConnect}
                       onClick={() => void handleGenerateAuthLink()}
                     >
                       {t("onboardingEntry.firstRunGenerateAuthLink")}

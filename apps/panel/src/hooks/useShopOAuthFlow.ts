@@ -1,19 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApolloClient } from "@apollo/client/react";
 import { useTranslation } from "react-i18next";
-import { INITIATE_TIKTOK_OAUTH_MUTATION } from "../api/shops-queries.js";
+import {
+  REAUTHORIZE_TIKTOK_SHOP_MUTATION,
+  START_SHOP_AUTHORIZATION_MUTATION,
+} from "../api/shops-queries.js";
 import { useToast } from "../components/Toast.js";
 import { getHost } from "../host/index.js";
+import type { ShopAuthorizationTarget } from "../lib/shop-authorization-target.js";
 import { useEntityStore } from "../store/EntityStoreProvider.js";
 
 const SHOP_OAUTH_TIMEOUT_MS = 5 * 60 * 1000;
 const COPY_RESET_DELAY_MS = 2000;
 
-interface InitiateTikTokOAuthResult {
-  initiateTikTokOAuth: {
-    authUrl: string;
-    state: string;
-  };
+interface StartShopAuthorizationResult {
+  ecommerceStartShopAuthorization: { authorizationUrl: string };
+}
+
+interface ReauthorizeTikTokShopResult {
+  reauthorizeTikTokShop: { authorizationUrl: string };
 }
 
 export interface InitiateShopOAuthOptions {
@@ -97,32 +102,44 @@ export function useShopOAuthFlow() {
 
   const initiateOAuth = useCallback(
     async (
-      platformAppId: string,
+      target: ShopAuthorizationTarget,
       onOAuthComplete?: (shops: unknown[]) => void | Promise<void>,
       onError?: (err: unknown) => void,
       options?: InitiateShopOAuthOptions,
-    ): Promise<{ authUrl: string; state: string }> => {
+    ): Promise<{ authUrl: string }> => {
       cleanupOAuthWait();
       setOauthLoading(true);
       try {
-        const result = await apolloClient.mutate<
-          InitiateTikTokOAuthResult,
-          { platformAppId: string }
-        >({
-          mutation: INITIATE_TIKTOK_OAUTH_MUTATION,
-          variables: { platformAppId },
-        });
-        const payload = result.data?.initiateTikTokOAuth;
-        if (!payload?.authUrl) {
+        let authUrl: string | undefined;
+        if (target.kind === "connect") {
+          const result = await apolloClient.mutate<
+            StartShopAuthorizationResult,
+            { market: string; sellerType: string }
+          >({
+            mutation: START_SHOP_AUTHORIZATION_MUTATION,
+            variables: { market: target.market, sellerType: target.sellerType },
+          });
+          authUrl = result.data?.ecommerceStartShopAuthorization.authorizationUrl;
+        } else {
+          const result = await apolloClient.mutate<
+            ReauthorizeTikTokShopResult,
+            { shopId: string }
+          >({
+            mutation: REAUTHORIZE_TIKTOK_SHOP_MUTATION,
+            variables: { shopId: target.shopId },
+          });
+          authUrl = result.data?.reauthorizeTikTokShop.authorizationUrl;
+        }
+        if (!authUrl) {
           throw new Error(t("ecommerce.oauthFailed"));
         }
-        setOauthAuthUrl(payload.authUrl);
+        setOauthAuthUrl(authUrl);
         startOAuthListener(onOAuthComplete);
         setOauthWaiting(true);
         if (options?.openInBrowser) {
-          openAuthUrl(payload.authUrl);
+          openAuthUrl(authUrl);
         }
-        return payload;
+        return { authUrl };
       } catch (err) {
         onError?.(err);
         throw err;
