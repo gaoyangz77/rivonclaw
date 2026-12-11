@@ -414,7 +414,10 @@ never sets a control's width from a feature stylesheet.
 `TkField` takes `prefix` and `suffix`, content inside the control's border at its leading and
 trailing edge: an icon, a unit ("days"), or a clear button (`TkIconButton size="sm"
 variant="ghost"`). `TkChoiceSelect` takes `hideLabel` like `TkField`: the label stays the control's
-accessible name, for a filter row whose controls explain themselves.
+accessible name, for a filter row whose controls explain themselves. It also takes `labelInfo`: a
+`TkInfoTip` right after the label, for a filter whose options need explaining (one line per option;
+the tooltip keeps line breaks). The tip sits in a row one label line tall, so the control stays level
+with its neighbours. `TkField` and `TkSelect` do not take it yet.
 
 `Select` owns `default` / `ghost` appearance and `default` / `compact` density. A page chooses a
 variant through props; it never restyles `.custom-select-trigger`. `TkComposer` owns the combined

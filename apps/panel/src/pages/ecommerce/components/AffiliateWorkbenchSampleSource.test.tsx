@@ -343,4 +343,61 @@ describe("workbench Sample source kind", () => {
     choose("买返样品");
     await waitFor(() => expect(single.result).toHaveBeenCalledOnce());
   });
+
+  it("offers the ingest-time kinds in order, without the retired one", async () => {
+    renderSamples([pageMock([sampleRow(0, { campaign: null, bd: null })]), PRODUCT_SUMMARY_MOCK]);
+    await waitFor(() => expect(document.querySelectorAll("tbody tr")).toHaveLength(1));
+    openMoreFilters();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: i18n.t("ecommerce.affiliateWorkspace.sampleSource.filterLabel"),
+      }),
+    );
+    const options = Array.from(
+      document.querySelectorAll(".custom-select-dropdown .custom-select-option"),
+    ).map((node) => node.textContent?.trim());
+    expect(options).toEqual([
+      "全部来源",
+      "定邀计划（全部）",
+      "定邀计划 · 达人名单",
+      "定邀计划 · 搜索达人",
+      "定向邀约 · 手动",
+      "其他定向邀约",
+      "开放合作",
+      "服务商申样",
+      "买返样品",
+      "来源未知",
+    ]);
+  });
+
+  it("keeps a readable label for the retired kind on old records", async () => {
+    renderSamples([
+      pageMock([sampleRow(0, { campaign: null, bd: null, kind: "NOT_TARGET" })]),
+      PRODUCT_SUMMARY_MOCK,
+    ]);
+    await waitFor(() => expect(document.querySelectorAll("tbody tr")).toHaveLength(1));
+    expect(
+      document.querySelector(".affiliate-workbench-cell-source")?.textContent,
+    ).toBe("其他来源");
+  });
+
+  it("explains every offered source in an info tip beside the filter label", async () => {
+    renderSamples([pageMock([sampleRow(0, { campaign: null, bd: null })]), PRODUCT_SUMMARY_MOCK]);
+    await waitFor(() => expect(document.querySelectorAll("tbody tr")).toHaveLength(1));
+    openMoreFilters();
+    const tip = document.querySelector(".tk-v1-label-info-row .tk-v1-info-tip");
+    const text = tip?.getAttribute("aria-label") ?? "";
+    expect(text.split("\n")).toEqual([
+      "定邀计划 · 达人名单：用你上传的达人名单创建的定邀计划发出的邀约。",
+      "定邀计划 · 搜索达人：由系统搜索达人的定邀计划发出的邀约。",
+      "定向邀约 · 手动：在 TK Copilot 里单独发出的定向邀约，包括让 AI 帮你发的，不属于任何定邀计划。",
+      "其他定向邀约：在 TikTok 卖家中心或其他服务商软件里发出的定向邀约。",
+      "开放合作：达人通过你的开放合作申请的样品。",
+      "服务商申样：服务商替达人提交的申样。",
+      "买返样品：达人自己下单、之后由你返款的样品。",
+      "来源未知：申样进来时无法判断来源。",
+      "",
+      "来源按达人、商品和佣金推断，个别申样可能归错。",
+    ]);
+  });
 });

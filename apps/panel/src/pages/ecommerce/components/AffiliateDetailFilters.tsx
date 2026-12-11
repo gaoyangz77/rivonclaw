@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { affiliateSampleSourceSelectOptions } from "../../../lib/affiliate-sample-source.js";
+import { affiliateSampleSourceHelp, affiliateSampleSourceSelectOptions } from "../../../lib/affiliate-sample-source.js";
 import { TkChoiceSelect, TkField } from "../../../components/design-system/index.js";
 import type { GQL } from "@rivonclaw/core";
 import {
@@ -43,6 +43,7 @@ function CommonFilters({ value, onChange, reviewerOptions }: Props) {
         value={value.source}
         onChange={(next) => set("source", next)}
         options={affiliateSampleSourceSelectOptions(t)}
+        labelInfo={affiliateSampleSourceHelp(t)}
       />
       <TkField
         width="md"

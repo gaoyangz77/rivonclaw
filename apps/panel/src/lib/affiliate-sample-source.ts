@@ -14,12 +14,17 @@ export const AFFILIATE_SAMPLE_SOURCE_ALL_CAMPAIGNS = "CAMPAIGN_ALL";
 
 const CAMPAIGN_KINDS: readonly Kind[] = [K.CampaignCreatorList, K.CampaignSearch];
 
-/** Kinds in display order after the campaign group (ADR-159: decided at ingest, never pending). */
+/**
+ * Kinds in display order after the campaign group (ADR-159, ADR-163: decided at ingest, never
+ * pending). `NotTarget` is not offered: it is no longer produced and only old records carry it,
+ * so it keeps its label in `affiliateSampleSourceKindLabel` but is not a filter choice.
+ */
 const SINGLE_KINDS: readonly Kind[] = [
   K.CampaignCreatorList,
   K.CampaignSearch,
   K.SellerTarget,
-  K.NotTarget,
+  K.OtherTarget,
+  K.OpenCollaboration,
   K.Partner,
   K.Refundable,
   K.Unknown,
@@ -50,4 +55,19 @@ export function affiliateSampleSourceSelectOptions(
       label: affiliateSampleSourceKindLabel(t, kind),
     })),
   ];
+}
+
+/**
+ * The text behind the info tip on the source filter: one line per offered source, in filter
+ * order, then a closing note. Lines are separated by line breaks, which the tooltip keeps.
+ */
+export function affiliateSampleSourceHelp(t: TFunction): string {
+  const base = "ecommerce.affiliateWorkspace.sampleSource.help";
+  const lines = SINGLE_KINDS.map((kind) =>
+    t(`${base}.line`, {
+      label: affiliateSampleSourceKindLabel(t, kind),
+      text: t(`${base}.${kind}`),
+    }),
+  );
+  return `${lines.join("\n")}\n\n${t(`${base}.note`)}`;
 }

@@ -775,6 +775,11 @@ export interface TkChoiceSelectProps {
   label: string;
   /** Keep the label as the accessible name without showing it, as `TkField` does. */
   hideLabel?: boolean;
+  /**
+   * A `TkInfoTip` beside the label: what the choices mean, for a filter whose options need
+   * explaining. Line breaks in it are kept. Not shown while the label is hidden.
+   */
+  labelInfo?: string;
   value: string;
   onChange: (value: string) => void;
   options: SelectOption[];
@@ -795,6 +800,7 @@ export interface TkChoiceSelectProps {
 export function TkChoiceSelect({
   label,
   hideLabel,
+  labelInfo,
   value,
   onChange,
   options,
@@ -816,7 +822,14 @@ export function TkChoiceSelect({
       className={cx("tk-v1-field", controlWidthClass(width), error && "tk-v1-field-error", className)}
       data-required={required ? "" : undefined}
     >
-      <span className={cx("tk-v1-label", hideLabel && "tk-v1-label-hidden")}>{label}</span>
+      {labelInfo && !hideLabel ? (
+        <div className="tk-v1-label-info-row">
+          <span className="tk-v1-label">{label}</span>
+          <TkInfoTip label={labelInfo} />
+        </div>
+      ) : (
+        <span className={cx("tk-v1-label", hideLabel && "tk-v1-label-hidden")}>{label}</span>
+      )}
       <Select
         value={value}
         onChange={onChange}

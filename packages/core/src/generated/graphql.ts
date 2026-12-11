@@ -5499,7 +5499,10 @@ export type AffiliateSampleAppliedAtBasis =
   (typeof AffiliateSampleAppliedAtBasis)[keyof typeof AffiliateSampleAppliedAtBasis];
 export const AffiliateSampleCollaborationLinkBasis = {
   DirectProviderId: "DIRECT_PROVIDER_ID",
+  LiveTargetLookup: "LIVE_TARGET_LOOKUP",
+  OpenCommissionMatch: "OPEN_COMMISSION_MATCH",
   OwnInvitation: "OWN_INVITATION",
+  TargetMembership: "TARGET_MEMBERSHIP",
   TargetSearchContext: "TARGET_SEARCH_CONTEXT",
   UniqueOpenProductMatch: "UNIQUE_OPEN_PRODUCT_MATCH",
 } as const;
@@ -5757,11 +5760,13 @@ export interface AffiliateSampleSourceCollaboration {
   type: AffiliateCollaborationType;
 }
 
-/** Where a Sample Application came from (ADR-157, ADR-159): PARTNER, REFUNDABLE, CAMPAIGN_CREATOR_LIST, CAMPAIGN_SEARCH, SELLER_TARGET (our own invitation outside a Campaign), NOT_TARGET (not one of our invitations) or UNKNOWN (never decided). */
+/** Where a Sample Application came from (ADR-157, ADR-163): PARTNER, REFUNDABLE, CAMPAIGN_CREATOR_LIST, CAMPAIGN_SEARCH, SELLER_TARGET (target collaboration created in TK Copilot outside a Campaign), OTHER_TARGET (target collaboration created elsewhere), OPEN_COLLABORATION or UNKNOWN (not established at ingest). NOT_TARGET is retired and only remains on records the rule version 3 backfill has not moved. */
 export const AffiliateSampleSourceKind = {
   CampaignCreatorList: "CAMPAIGN_CREATOR_LIST",
   CampaignSearch: "CAMPAIGN_SEARCH",
   NotTarget: "NOT_TARGET",
+  OpenCollaboration: "OPEN_COLLABORATION",
+  OtherTarget: "OTHER_TARGET",
   Partner: "PARTNER",
   Refundable: "REFUNDABLE",
   SellerTarget: "SELLER_TARGET",

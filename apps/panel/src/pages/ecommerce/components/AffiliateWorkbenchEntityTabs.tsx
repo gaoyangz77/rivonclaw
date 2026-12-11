@@ -1,6 +1,7 @@
 import {
   affiliateSampleSourceKindLabel,
   affiliateSampleSourceKinds,
+  affiliateSampleSourceHelp,
   affiliateSampleSourceSelectOptions,
 } from "../../../lib/affiliate-sample-source.js";
 import { resolveWebMediaSrc } from "../../../lib/tk-media-url.js";
@@ -581,6 +582,7 @@ function AffiliateWorkbenchSampleList({
                 onChange={setSampleSource}
                 options={affiliateSampleSourceSelectOptions(t)}
                 width="md"
+                labelInfo={affiliateSampleSourceHelp(t)}
                 label={t("ecommerce.affiliateWorkspace.sampleSource.filterLabel")}
               />
               <div className="tk-v1-field">

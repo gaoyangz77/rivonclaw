@@ -510,6 +510,22 @@ describe("design-system primitives", () => {
     expect(hint?.textContent).toBe("Controls browser access.");
   });
 
+  it("puts a help tip after a choice-select label without renaming the trigger", () => {
+    render(
+      <TkChoiceSelect
+        label="Source"
+        labelInfo={"One: first.\nTwo: second."}
+        value=""
+        onChange={() => {}}
+        options={[{ value: "", label: "Any" }]}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Source" })).toBeTruthy();
+    const tip = screen.getByRole("button", { name: "One: first.\nTwo: second." });
+    expect(tip.previousElementSibling?.textContent).toBe("Source");
+    expect(tip.parentElement?.className).toBe("tk-v1-label-info-row");
+  });
+
   it("hides a choice-select label while keeping it as the trigger's accessible name", () => {
     render(
       <TkChoiceSelect

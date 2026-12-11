@@ -685,7 +685,7 @@ button.tk-v1-badge-action:disabled {
    TkSelect and TkTextArea; the `required` prop of TkChoiceSelect), so the mark and the browser's
    own validation can never disagree. Pages never type an asterisk into a label. */
 .tk-v1-field:is(:has(:required), [data-required])
-  > :is(.tk-v1-label, .tk-v1-label-row > .tk-v1-label)::after {
+  > :is(.tk-v1-label, .tk-v1-label-row > .tk-v1-label, .tk-v1-label-info-row > .tk-v1-label)::after {
   content: " *";
   color: var(--tk-v1-danger);
 }
@@ -788,6 +788,16 @@ button.tk-v1-badge-action:disabled {
   align-items: center;
   justify-content: space-between;
   gap: var(--tk-v1-space-3);
+  min-width: 0;
+}
+
+/* A label with a help tip right after it. The row is one label line tall, so the tip (taller than
+   the text) centres on the label and the control keeps the line its neighbours' controls sit on. */
+.tk-v1-label-info-row {
+  display: flex;
+  align-items: center;
+  gap: var(--tk-v1-space-1);
+  height: var(--tk-v1-line-control);
   min-width: 0;
 }
 

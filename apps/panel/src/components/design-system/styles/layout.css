@@ -51,6 +51,8 @@
   color: var(--tk-v1-fg-default);
   font: 500 var(--tk-v1-type-supporting) / var(--tk-v1-line-supporting) var(--tk-v1-font-sans);
   overflow-wrap: anywhere;
+  /* A tooltip that lists several things puts each on its own line. */
+  white-space: pre-line;
   pointer-events: none;
 }
 
