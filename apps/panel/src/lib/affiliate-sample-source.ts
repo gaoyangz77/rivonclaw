@@ -14,12 +14,7 @@ export const AFFILIATE_SAMPLE_SOURCE_ALL_CAMPAIGNS = "CAMPAIGN_ALL";
 
 const CAMPAIGN_KINDS: readonly Kind[] = [K.CampaignCreatorList, K.CampaignSearch];
 
-/**
- * Kinds in display order after the campaign group. CHECKING is not offered:
- * since ADR-159 the source is decided at ingest, and the kind only survives on
- * records the rule-version-2 backfill has not reached yet (it still renders
- * through `affiliateSampleSourceKindLabel`).
- */
+/** Kinds in display order after the campaign group (ADR-159: decided at ingest, never pending). */
 const SINGLE_KINDS: readonly Kind[] = [
   K.CampaignCreatorList,
   K.CampaignSearch,

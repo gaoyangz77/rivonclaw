@@ -5706,11 +5706,10 @@ export interface AffiliateSampleSourceCollaboration {
   type: AffiliateCollaborationType;
 }
 
-/** Where a Sample Application came from (ADR-157): PARTNER, REFUNDABLE, CAMPAIGN_CREATOR_LIST, CAMPAIGN_SEARCH, SELLER_TARGET, NOT_TARGET (open collaboration or self-initiated), CHECKING (target-collaboration check still running) or UNKNOWN (never checked). */
+/** Where a Sample Application came from (ADR-157, ADR-159): PARTNER, REFUNDABLE, CAMPAIGN_CREATOR_LIST, CAMPAIGN_SEARCH, SELLER_TARGET (our own invitation outside a Campaign), NOT_TARGET (not one of our invitations) or UNKNOWN (never decided). */
 export const AffiliateSampleSourceKind = {
   CampaignCreatorList: "CAMPAIGN_CREATOR_LIST",
   CampaignSearch: "CAMPAIGN_SEARCH",
-  Checking: "CHECKING",
   NotTarget: "NOT_TARGET",
   Partner: "PARTNER",
   Refundable: "REFUNDABLE",
@@ -14919,9 +14918,9 @@ export interface Mutation {
   setManualAccountServiceMembership: BillingSubscription;
   /** Enable or disable a task. Disabling also stops the run in progress. */
   setScheduledTaskEnabled: ScheduledTaskInfo;
-  /** Set the account default of one group and write it into the shops that follow it (the first 25 before returning, the rest in the background). A shop is pending while its settingSources appliedRevision differs from the group's revision here. Refusals carry extensions.code: SHOP_SETTING_VALUE_INVALID. */
+  /** Set the account default of one group and write it into the shops that follow it (the first 25 before returning, the rest in the background). A shop is pending while its settingSources appliedRevision differs from the group's revision here. Refusals carry extensions.code: SHOP_SETTING_VALUE_INVALID, AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED (turning AFFILIATE_AI_ENABLED on before the account confirmed its protected-creator list; nothing is stored). */
   setShopSettingDefault: ShopSettingDefaults;
-  /** Choose where one shop gets a setting group from: OWN keeps the value it holds, INHERIT uses the account setting, APPEND (prompt groups only) uses the setting followed by `addition`. Refusals carry extensions.code: SHOP_SETTING_APPEND_NOT_SUPPORTED. */
+  /** Choose where one shop gets a setting group from: OWN keeps the value it holds, INHERIT uses the account setting, APPEND (prompt groups only) uses the setting followed by `addition`. Refusals carry extensions.code: SHOP_SETTING_APPEND_NOT_SUPPORTED, AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED (the shop would take AFFILIATE_AI_ENABLED on before the account confirmed its protected-creator list). */
   setShopSettingSource: Shop;
   /** Single frontend entry point for paid billing. The backend decides whether to create a Stripe Checkout, resume a scheduled Stripe cancellation, return ALREADY_ACTIVE, create a Stripe trial that starts after existing free/prepaid access ends, process a Stripe upgrade, or create a Lakala prepaid QR payment. */
   startBillingSubscription: StartBillingSubscriptionResult;
@@ -14970,7 +14969,7 @@ export interface Mutation {
   updateExpertMessage: ExpertMessage;
   updateProductKnowledge: ProductKnowledge;
   updateScheduledTask: ScheduledTaskInfo;
-  /** Update an existing shop */
+  /** Update an existing shop. Refusals carry extensions.code: AFFILIATE_PROTECTED_LIST_CONFIRMATION_REQUIRED (turning the Affiliate AI on before the account confirmed its protected-creator list). */
   updateShop?: Maybe<Shop>;
   /** Update an existing surface */
   updateSurface?: Maybe<Surface>;
