@@ -7,6 +7,7 @@ import type {
   BackendChannelGroup,
   BackendChannelPeer,
   BackendChannelsApi,
+  FeishuRegistrationProgress,
   WechatLoginProgress,
 } from "../../api/backend-channels.js";
 import { BackendChannelsServices } from "./BackendChannelsProvider.js";
@@ -82,6 +83,20 @@ function progress(state: string, extra: Partial<WechatLoginProgress> = {}): Wech
   return { state, qrcodeUrl: null, message: null, account: null, ...extra } as WechatLoginProgress;
 }
 
+function registrationProgress(state: string, extra: Partial<FeishuRegistrationProgress> = {}): FeishuRegistrationProgress {
+  return { state, qrcodeUrl: null, message: null, account: null, ...extra } as FeishuRegistrationProgress;
+}
+
+const MANUAL_TOGGLE = "Already have a Lark app? Enter its App ID";
+
+/** Open the manual form from the scan view of the Feishu dialog. */
+async function openManualForm() {
+  await userEvent.click(screen.getByRole("button", { name: "Connect Lark" }));
+  const dialog = screen.getByRole("dialog");
+  await userEvent.click(within(dialog).getByRole("button", { name: MANUAL_TOGGLE }));
+  return dialog;
+}
+
 const OWNER = { userId: "owner-1", isOwner: true };
 
 async function mountPage(overrides: Partial<BackendChannelsApi> = {}, viewer: { userId: string; isOwner: boolean } = OWNER) {
@@ -95,6 +110,8 @@ async function mountPage(overrides: Partial<BackendChannelsApi> = {}, viewer: { 
         : [peer("p3", "w1", { status: "APPROVED", source: "OWNER_SCAN", displayName: "Owner" })],
     ),
     connectFeishu: vi.fn(async () => account("f2", "FEISHU")),
+    startFeishuRegistration: vi.fn(async () => ({ loginId: "R1", qrcodeUrl: "https://feishu.example/qr1", expiresAt: NOW })),
+    pollFeishuRegistration: vi.fn(() => never<FeishuRegistrationProgress>()),
     startWechatLogin: vi.fn(async () => ({ loginId: "L1", qrcodeUrl: "https://wx.example/qr1", expiresAt: NOW })),
     pollWechatLogin: vi.fn(() => never<WechatLoginProgress>()),
     disconnect: vi.fn(async () => undefined),
@@ -113,7 +130,7 @@ async function mountPage(overrides: Partial<BackendChannelsApi> = {}, viewer: { 
     ...overrides,
   };
   const store = createBackendChannelsStore();
-  const controller = new BackendChannelsController({ store, api, viewer, reportError: () => {} });
+  const controller = new BackendChannelsController({ store, api, viewer, reportError: () => {}, feishuRegistrationPollIntervalMs: 1 });
   const view = render(
     <BackendChannelsServices store={store} controller={controller}>
       <BackendChannelsPageView />
@@ -143,6 +160,20 @@ describe("BackendChannelsPage", () => {
     // The decided contact shows no preview; only a pending one needs recognizing.
     expect(within(wechat).queryByText("Waiting for approval")).toBeNull();
     expect(screen.getAllByText(/Disconnect an account in the desktop app/).length).toBeGreaterThan(0);
+    // A Feishu account links to its own page in the developer console; a WeChat bot has none.
+    const console = within(card).getByTestId("console-f1") as HTMLAnchorElement;
+    expect(console.href).toBe("https://open.feishu.cn/app/cli_f1");
+    expect(console.target).toBe("_blank");
+    expect(within(wechat).queryByText("Manage in the developer console")).toBeNull();
+    unmount();
+  });
+
+  it("links a Lark account to the Lark developer console", async () => {
+    const { unmount } = await mountPage({
+      groups: vi.fn(async () => groups([account("l1", "FEISHU", { feishuDomain: "LARK" })], [])),
+      peers: vi.fn(async () => []),
+    });
+    expect((await screen.findByTestId("console-l1") as HTMLAnchorElement).href).toBe("https://open.larksuite.com/app/cli_l1");
     unmount();
   });
 
@@ -211,10 +242,15 @@ describe("BackendChannelsPage", () => {
 
   it("validates the Feishu form before asking the Backend, and sends the trimmed values", async () => {
     const { api, unmount } = await mountPage();
-    await userEvent.click(screen.getByRole("button", { name: "Connect Lark" }));
-    const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByText(/im\.message\.receive_v1/)).toBeTruthy();
-    expect(within(dialog).getByText(/Disconnect an account in the desktop app/)).toBeTruthy();
+    const dialog = await openManualForm();
+    expect(within(dialog).getByText(/Events & Callbacks → Event Configuration/)).toBeTruthy();
+    // The console link follows the chosen platform.
+    const consoleLink = within(dialog).getByRole("link", { name: "Open the Lark developer console" }) as HTMLAnchorElement;
+    expect(consoleLink.href).toBe("https://open.feishu.cn/app");
+    await userEvent.selectOptions(within(dialog).getByLabelText("Platform"), "LARK");
+    expect(consoleLink.href).toBe("https://open.larksuite.com/app");
+    await userEvent.selectOptions(within(dialog).getByLabelText("Platform"), "FEISHU");
+    expect(within(dialog).getByText(/disconnect it there first/)).toBeTruthy();
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Connect" }));
     expect(within(dialog).getByText("Enter the App ID")).toBeTruthy();
@@ -246,8 +282,7 @@ describe("BackendChannelsPage", () => {
       throw new Error("Feishu refused the app secret");
     });
     const { unmount } = await mountPage({ connectFeishu });
-    await userEvent.click(screen.getByRole("button", { name: "Connect Lark" }));
-    const dialog = screen.getByRole("dialog");
+    const dialog = await openManualForm();
     await userEvent.type(within(dialog).getByLabelText("App ID"), "cli_0123456789abcdef");
     await userEvent.type(within(dialog).getByLabelText("App Secret"), "wrong");
     await userEvent.click(within(dialog).getByRole("button", { name: "Connect" }));
@@ -256,6 +291,122 @@ describe("BackendChannelsPage", () => {
     // Still open, and ready for another try.
     expect(within(dialog).getByRole("button", { name: "Connect" })).toBeTruthy();
     unmount();
+  });
+
+  describe("Feishu scan", () => {
+    it("opens on the QR code of a new registration, keeps polling while it waits, and shows a refreshed code", async () => {
+      const pollFeishuRegistration = vi.fn<BackendChannelsApi["pollFeishuRegistration"]>();
+      pollFeishuRegistration.mockImplementation(() => never<FeishuRegistrationProgress>());
+      pollFeishuRegistration
+        .mockResolvedValueOnce(registrationProgress("WAITING"))
+        .mockResolvedValueOnce(registrationProgress("WAITING", { qrcodeUrl: "https://feishu.example/qr2" }));
+      const { api, unmount } = await mountPage({ pollFeishuRegistration });
+      await userEvent.click(screen.getByRole("button", { name: "Connect Lark" }));
+      const dialog = await screen.findByRole("dialog");
+
+      expect(api.startFeishuRegistration).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(toDataURL).toHaveBeenCalledWith("https://feishu.example/qr1", expect.anything()));
+      await waitFor(() => expect(toDataURL).toHaveBeenCalledWith("https://feishu.example/qr2", expect.anything()));
+      // Waiting did not end the loop: it read again after each WAITING.
+      await waitFor(() => expect(pollFeishuRegistration.mock.calls.length).toBeGreaterThanOrEqual(3));
+      expect(pollFeishuRegistration).toHaveBeenCalledWith("R1");
+      expect(within(dialog).getByText("Scan with Lark to create a bot automatically")).toBeTruthy();
+      expect(within(dialog).getByText(/Waiting for the scan/)).toBeTruthy();
+      const link = within(dialog).getByRole("link", { name: "Open on this computer" });
+      expect(link.getAttribute("href")).toBe("https://feishu.example/qr2");
+      expect(link.getAttribute("target")).toBe("_blank");
+      expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+      expect(within(dialog).getByText(/disconnect it there first/)).toBeTruthy();
+      expect(within(dialog).queryByLabelText("App ID")).toBeNull();
+      unmount();
+    });
+
+    it("closes and reloads the accounts when the registration is confirmed", async () => {
+      const pollFeishuRegistration = vi.fn<BackendChannelsApi["pollFeishuRegistration"]>();
+      pollFeishuRegistration.mockResolvedValueOnce(registrationProgress("CONFIRMED", { account: account("f2", "FEISHU") }));
+      const { api, unmount } = await mountPage({ pollFeishuRegistration });
+      const before = (api.groups as ReturnType<typeof vi.fn>).mock.calls.length;
+      await userEvent.click(screen.getByRole("button", { name: "Connect Lark" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect((api.groups as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(before);
+      unmount();
+    });
+
+    it("offers a new code when the registration fails or expires, and starts a fresh one", async () => {
+      const startFeishuRegistration = vi
+        .fn()
+        .mockResolvedValueOnce({ loginId: "R1", qrcodeUrl: "https://feishu.example/qr1", expiresAt: NOW })
+        .mockResolvedValueOnce({ loginId: "R2", qrcodeUrl: "https://feishu.example/qr3", expiresAt: NOW });
+      const pollFeishuRegistration = vi.fn<BackendChannelsApi["pollFeishuRegistration"]>();
+      pollFeishuRegistration.mockImplementation(() => never<FeishuRegistrationProgress>());
+      pollFeishuRegistration.mockResolvedValueOnce(registrationProgress("FAILED", { message: "Feishu declined" }));
+      const { unmount } = await mountPage({ startFeishuRegistration, pollFeishuRegistration });
+      await userEvent.click(screen.getByRole("button", { name: "Connect Lark" }));
+      const dialog = await screen.findByRole("dialog");
+      expect(await within(dialog).findByText("Couldn't create the bot.")).toBeTruthy();
+      // The Backend's message is English for the logs; the dialog says it in the page's language.
+      expect(within(dialog).getByText("It may have been cancelled in Feishu. Get a new QR code and scan again.")).toBeTruthy();
+      expect(within(dialog).queryByText("Feishu declined")).toBeNull();
+      await userEvent.click(within(dialog).getByRole("button", { name: "Get a new QR code" }));
+      await waitFor(() => expect(toDataURL).toHaveBeenCalledWith("https://feishu.example/qr3", expect.anything()));
+      expect(startFeishuRegistration).toHaveBeenCalledTimes(2);
+      expect(pollFeishuRegistration).toHaveBeenLastCalledWith("R2");
+      unmount();
+    });
+
+    it("says the code expired", async () => {
+      const pollFeishuRegistration = vi.fn<BackendChannelsApi["pollFeishuRegistration"]>();
+      pollFeishuRegistration.mockResolvedValueOnce(registrationProgress("EXPIRED"));
+      const { unmount } = await mountPage({ pollFeishuRegistration });
+      await userEvent.click(screen.getByRole("button", { name: "Connect Lark" }));
+      expect(await within(await screen.findByRole("dialog")).findByText("The QR code expired.")).toBeTruthy();
+      unmount();
+    });
+
+    it("stops polling when the person switches to the manual form, and starts a fresh registration when they switch back", async () => {
+      const pollFeishuRegistration = vi.fn<BackendChannelsApi["pollFeishuRegistration"]>();
+      pollFeishuRegistration.mockResolvedValue(registrationProgress("WAITING"));
+      const { api, unmount } = await mountPage({ pollFeishuRegistration });
+      await userEvent.click(screen.getByRole("button", { name: "Connect Lark" }));
+      const dialog = await screen.findByRole("dialog");
+      await waitFor(() => expect(pollFeishuRegistration.mock.calls.length).toBeGreaterThanOrEqual(2));
+
+      await userEvent.click(within(dialog).getByRole("button", { name: MANUAL_TOGGLE }));
+      expect(within(dialog).getByLabelText("App ID")).toBeTruthy();
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
+      const settled = pollFeishuRegistration.mock.calls.length;
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      });
+      expect(pollFeishuRegistration.mock.calls.length).toBe(settled);
+      expect(api.startFeishuRegistration).toHaveBeenCalledTimes(1);
+
+      await userEvent.click(within(dialog).getByRole("button", { name: "Back to scanning (recommended)" }));
+      await waitFor(() => expect(api.startFeishuRegistration).toHaveBeenCalledTimes(2));
+      unmount();
+    });
+
+    it("stops polling when the dialog closes", async () => {
+      const pollFeishuRegistration = vi.fn<BackendChannelsApi["pollFeishuRegistration"]>();
+      pollFeishuRegistration.mockResolvedValue(registrationProgress("WAITING"));
+      const { unmount } = await mountPage({ pollFeishuRegistration });
+      await userEvent.click(screen.getByRole("button", { name: "Connect Lark" }));
+      const dialog = await screen.findByRole("dialog");
+      await waitFor(() => expect(pollFeishuRegistration.mock.calls.length).toBeGreaterThanOrEqual(2));
+      await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
+      const settled = pollFeishuRegistration.mock.calls.length;
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      });
+      expect(pollFeishuRegistration.mock.calls.length).toBe(settled);
+      unmount();
+    });
   });
 
   it("follows the WeChat login: QR, a refreshed QR, scanned, verify code, confirmed, list reloaded", async () => {
@@ -542,14 +693,28 @@ describe("BackendChannelsPage", () => {
       unmount();
     });
 
+    it("shows a scan the plan refused as the plan notice", async () => {
+      seedPlan(entityStore, { enabled: true, group: "PROFESSIONAL", catalog: true });
+      const startFeishuRegistration = vi.fn(async () => {
+        throw featureRefusal("FEISHU_CONNECTION", "STARTER", "PROFESSIONAL");
+      });
+      const { unmount } = await mountPage({ startFeishuRegistration });
+      await userEvent.click(screen.getByRole("button", { name: "Connect Lark" }));
+      const dialog = await screen.findByRole("dialog");
+      expect(
+        await within(dialog).findByText("Starter doesn't include this feature. Upgrade to Professional or higher to unlock it."),
+      ).toBeTruthy();
+      expect(within(dialog).queryByText("Couldn't get a QR code")).toBeNull();
+      unmount();
+    });
+
     it("shows a connect the plan refused as the plan notice in the open form", async () => {
       seedPlan(entityStore, { enabled: true, group: "PROFESSIONAL", catalog: true });
       const connectFeishu = vi.fn(async () => {
         throw featureRefusal("FEISHU_CONNECTION", "STARTER", "PROFESSIONAL");
       });
       const { unmount } = await mountPage({ connectFeishu });
-      await userEvent.click(screen.getByRole("button", { name: "Connect Lark" }));
-      const dialog = screen.getByRole("dialog");
+      const dialog = await openManualForm();
       await userEvent.type(within(dialog).getByLabelText("App ID"), "cli_0123456789abcdef");
       await userEvent.type(within(dialog).getByLabelText("App Secret"), "s3cret");
       await userEvent.click(within(dialog).getByRole("button", { name: "Connect" }));

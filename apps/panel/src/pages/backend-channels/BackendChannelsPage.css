@@ -1,10 +1,31 @@
 /* Backend channels page. Panels, account and contact lists, facts, dialogs and fields come from the
-   Design System; this file only lays out the Feishu setup steps and the WeChat QR code in the
-   connect dialogs. */
+   Design System; this file only lays out the numbered setup steps, the Feishu scan row and the
+   WeChat QR code in the connect dialogs. */
 
-.backend-channels-setup ul {
-  margin: var(--tk-v1-space-1) 0 0;
+.backend-channels-steps {
+  margin: var(--tk-v1-space-1) 0 var(--tk-v1-space-3);
   padding-left: var(--tk-v1-space-5);
+}
+
+/* The QR code beside its steps; the row wraps (the steps drop under the code) in a narrow dialog. */
+.backend-channels-scan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--tk-v1-space-5);
+}
+
+.backend-channels-scan-qr {
+  flex: 0 0 auto;
+}
+
+.backend-channels-scan-qr img {
+  display: block;
+}
+
+.backend-channels-scan-side {
+  flex: 1 1 14rem;
+  min-width: 0;
 }
 
 .backend-channels-qr {

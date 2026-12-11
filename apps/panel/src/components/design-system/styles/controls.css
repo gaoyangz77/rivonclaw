@@ -897,10 +897,14 @@ button.tk-v1-badge-action:disabled {
   --_tk-form-row-columns: 3;
 }
 
+/* The field's one column is its row column, so a control's width step narrows it inside the column
+   and never pushes it into the neighbour (an auto column would grow to the control's own width). */
 .tk-v1-form-row > .tk-v1-field {
   display: grid;
   grid-row: span 3;
   grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   row-gap: 0;
 }
 

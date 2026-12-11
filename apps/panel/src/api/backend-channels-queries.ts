@@ -11,6 +11,7 @@ const ACCOUNT_FIELDS = `
   platform
   platformAccountId
   displayName
+  feishuDomain
   status
   statusMessage
   lastConnectedAt
@@ -83,6 +84,30 @@ export const START_WECHAT_CHANNEL_LOGIN_MUTATION = gql`
 export const POLL_WECHAT_CHANNEL_LOGIN_MUTATION = gql`
   mutation PollWechatChannelLogin($loginId: ID!, $verifyCode: String) {
     pollWechatChannelLogin(loginId: $loginId, verifyCode: $verifyCode) {
+      state
+      qrcodeUrl
+      message
+      account {
+        ${ACCOUNT_FIELDS}
+      }
+    }
+  }
+`;
+
+/** Create and connect a new Feishu bot by scan; the QR code is Feishu's own page for the new app. */
+export const START_FEISHU_CHANNEL_REGISTRATION_MUTATION = gql`
+  mutation StartFeishuChannelRegistration {
+    startFeishuChannelRegistration {
+      loginId
+      qrcodeUrl
+      expiresAt
+    }
+  }
+`;
+
+export const POLL_FEISHU_CHANNEL_REGISTRATION_MUTATION = gql`
+  mutation PollFeishuChannelRegistration($loginId: ID!) {
+    pollFeishuChannelRegistration(loginId: $loginId) {
       state
       qrcodeUrl
       message

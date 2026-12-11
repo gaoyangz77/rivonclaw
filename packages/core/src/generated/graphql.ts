@@ -6649,6 +6649,8 @@ export interface AgentChannelAccount {
   contactPolicy: ChannelContactPolicy;
   createdAt: Scalars["DateTimeISO"]["output"];
   displayName?: Maybe<Scalars["String"]["output"]>;
+  /** Feishu only: whether the app lives on Feishu or Lark (its developer console is on that host). Null for WeChat. */
+  feishuDomain?: Maybe<FeishuDomain>;
   id: Scalars["ID"]["output"];
   lastConnectedAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
   lastInboundAt?: Maybe<Scalars["DateTimeISO"]["output"]>;
@@ -14814,6 +14816,8 @@ export interface Mutation {
   manageAffiliateTargetCollaboration: AffiliateShopOperationResultPayload;
   /** Mark one exact pending Affiliate Creator message as handled without sending a reply. */
   markAffiliateConversationHandled: Scalars["Boolean"]["output"];
+  /** Advance a Feishu scan registration. Safe to call every 2 seconds: the backend asks Feishu at most once per interval Feishu allows and answers WAITING in between. WAITING until the app is created; CONFIRMED with the connected account (domain Feishu or Lark follows the person's tenant); a refreshed code comes back as a new qrcodeUrl (WAITING); EXPIRED after the code expired three times or the registration is over; FAILED when the person declined or Feishu refused. Stop calling at CONFIRMED, EXPIRED or FAILED. The scanner is not made an approved peer: Feishu contacts are open unless the policy says otherwise. */
+  pollFeishuChannelRegistration: AgentChannelLoginProgress;
   /** Advance a WeChat login by one status read (about 8 seconds at most); call it again until the state is CONFIRMED, EXPIRED or FAILED. Pass verifyCode when the state is NEEDS_VERIFY_CODE. The person who scans becomes the bot's first approved peer; scanning again with the same WeChat user updates the account they already have. */
   pollWechatChannelLogin: AgentChannelLoginProgress;
   /** Interpret Campaign search guidance exactly as generation will (ADR-097) and return the seller-facing checklist. A mutation because a cache miss spends Cloud LLM quota and writes the cache; the same text, shop and locale later hit that cache. */
@@ -14971,6 +14975,8 @@ export interface Mutation {
   startCopilotPlanCheckout: Payment;
   /** Start the one-time 7-day / 100 conversation customer-service trial for a shop. */
   startCustomerServiceTrial: EntitlementGrant;
+  /** Start creating a Feishu app by scan: returns a QR code (qrcodeUrl) to scan with the Feishu or Lark app. Feishu's page creates a brand-new self-built app with the permissions, the message event and the card callback the backend needs; the person can rename it there. It never overwrites an existing app. The new app must not be connected on Desktop. Poll with pollFeishuChannelRegistration. */
+  startFeishuChannelRegistration: AgentChannelLoginStart;
   /** Start Outlook/Microsoft Graph OAuth onboarding for a seller mailbox. */
   startMicrosoftEmailOAuth: StartMicrosoftEmailOAuthPayload;
   /** Start a WeChat login: shows a QR code to scan with the phone. The bot must not be connected on Desktop at the same time. */
@@ -15844,6 +15850,10 @@ export interface MutationManageAffiliateTargetCollaborationArgs {
 
 export interface MutationMarkAffiliateConversationHandledArgs {
   input: MarkAffiliateConversationHandledInput;
+}
+
+export interface MutationPollFeishuChannelRegistrationArgs {
+  loginId: Scalars["ID"]["input"];
 }
 
 export interface MutationPollWechatChannelLoginArgs {

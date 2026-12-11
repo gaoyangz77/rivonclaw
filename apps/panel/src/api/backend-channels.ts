@@ -9,10 +9,12 @@ import {
   CHANNEL_ASSIGNEE_MEMBERS_QUERY,
   CONNECT_FEISHU_CHANNEL_MUTATION,
   DISCONNECT_CHANNEL_ACCOUNT_MUTATION,
+  POLL_FEISHU_CHANNEL_REGISTRATION_MUTATION,
   POLL_WECHAT_CHANNEL_LOGIN_MUTATION,
   REJECT_CHANNEL_PEER_MUTATION,
   RENAME_CHANNEL_ACCOUNT_MUTATION,
   RENAME_CHANNEL_PEER_MUTATION,
+  START_FEISHU_CHANNEL_REGISTRATION_MUTATION,
   START_WECHAT_CHANNEL_LOGIN_MUTATION,
 } from "./backend-channels-queries.js";
 
@@ -28,6 +30,8 @@ export interface ChannelAssignee {
 
 export type WechatLoginStart = GQL.AgentChannelLoginStart;
 export type WechatLoginProgress = GQL.AgentChannelLoginProgress;
+export type FeishuRegistrationStart = GQL.AgentChannelLoginStart;
+export type FeishuRegistrationProgress = GQL.AgentChannelLoginProgress;
 
 /** The error code the Backend answers with when channels are off, or off for this person. */
 export const CHANNELS_DISABLED_CODE = "AGENT_CHANNELS_DISABLED";
@@ -58,6 +62,13 @@ export interface BackendChannelsApi {
   groups(): Promise<BackendChannelGroup[]>;
   peers(channelAccountId: string): Promise<BackendChannelPeer[]>;
   connectFeishu(input: ConnectFeishuInput): Promise<BackendChannelAccount>;
+  /** Create a new Feishu bot by scan. Plan-gated like `connectFeishu`; throws the plan refusal. */
+  startFeishuRegistration(): Promise<FeishuRegistrationStart>;
+  /**
+   * One status read; it answers at once, so the caller waits ~2 s between calls until CONFIRMED,
+   * EXPIRED or FAILED. A changed `qrcodeUrl` means Feishu refreshed the code.
+   */
+  pollFeishuRegistration(loginId: string): Promise<FeishuRegistrationProgress>;
   startWechatLogin(): Promise<WechatLoginStart>;
   /** One status read, up to ~8 s on the Backend; call again until CONFIRMED, EXPIRED or FAILED. */
   pollWechatLogin(loginId: string, verifyCode: string | null): Promise<WechatLoginProgress>;
@@ -98,6 +109,15 @@ export const backendChannelsApi: BackendChannelsApi = {
   async connectFeishu(input) {
     return (await mutate<{ connectFeishuChannel: BackendChannelAccount }>(CONNECT_FEISHU_CHANNEL_MUTATION, { ...input }))
       .connectFeishuChannel;
+  },
+  async startFeishuRegistration() {
+    return (await mutate<{ startFeishuChannelRegistration: FeishuRegistrationStart }>(START_FEISHU_CHANNEL_REGISTRATION_MUTATION, {}))
+      .startFeishuChannelRegistration;
+  },
+  async pollFeishuRegistration(loginId) {
+    return (
+      await mutate<{ pollFeishuChannelRegistration: FeishuRegistrationProgress }>(POLL_FEISHU_CHANNEL_REGISTRATION_MUTATION, { loginId })
+    ).pollFeishuChannelRegistration;
   },
   async startWechatLogin() {
     return (await mutate<{ startWechatChannelLogin: WechatLoginStart }>(START_WECHAT_CHANNEL_LOGIN_MUTATION, {}))

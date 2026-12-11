@@ -46,6 +46,8 @@ const AccountModel = types
     platform: types.enumeration("BackendChannelPlatform", [...PLATFORMS]),
     platformAccountId: types.string,
     displayName: types.maybeNull(types.string),
+    /** Feishu only: FEISHU or LARK, which developer console the app lives in. */
+    feishuDomain: types.maybeNull(types.enumeration("BackendFeishuDomain", ["FEISHU", "LARK"])),
     status: types.enumeration("BackendChannelConnectionStatus", [
       "CONNECTING",
       "CONNECTED",
@@ -96,6 +98,22 @@ const WechatLoginModel = types.model("BackendWechatLogin", {
   verifying: false,
 });
 
+/** The Feishu bot creation by scan in progress. Its QR page is Feishu's own; the page renders it as a code. */
+const FeishuRegistrationModel = types.model("BackendFeishuRegistration", {
+  loginId: types.string,
+  qrcodeUrl: types.string,
+  /** Feishu reports WAITING, CONFIRMED, EXPIRED and FAILED; the enum is the shared login state. */
+  state: types.enumeration("BackendFeishuRegistrationState", [
+    "WAITING",
+    "SCANNED",
+    "NEEDS_VERIFY_CODE",
+    "CONFIRMED",
+    "EXPIRED",
+    "FAILED",
+  ]),
+  message: types.maybeNull(types.string),
+});
+
 /** A person of the account a recipient can be assigned to. */
 const AssigneeModel = types.model("BackendChannelAssignee", {
   id: types.identifier,
@@ -118,6 +136,8 @@ export const BackendChannelsStore = types
     /** The last failure of a refresh or an action, as the person reads it. */
     error: types.maybeNull(types.string),
     login: types.maybeNull(WechatLoginModel),
+    /** Separate from `login`: the two dialogs never share a loop. */
+    feishuRegistration: types.maybeNull(FeishuRegistrationModel),
     viewer: types.maybeNull(ViewerModel),
     /** Sub-accounts an owner can assign recipients to. Empty for a member. */
     assignees: types.array(AssigneeModel),
@@ -221,6 +241,21 @@ export const BackendChannelsStore = types
         self.login.message = update.message ?? null;
         self.login.verifying = false;
       },
+      setFeishuRegistration(registration: { loginId: string; qrcodeUrl: string } | null) {
+        self.feishuRegistration = registration
+          ? cast({ loginId: registration.loginId, qrcodeUrl: registration.qrcodeUrl, state: "WAITING", message: null })
+          : null;
+      },
+      updateFeishuRegistration(update: {
+        state: Instance<typeof FeishuRegistrationModel>["state"];
+        qrcodeUrl?: string | null;
+        message?: string | null;
+      }) {
+        if (!self.feishuRegistration) return;
+        self.feishuRegistration.state = update.state;
+        if (update.qrcodeUrl) self.feishuRegistration.qrcodeUrl = update.qrcodeUrl;
+        self.feishuRegistration.message = update.message ?? null;
+      },
       setVerifying(verifying: boolean) {
         if (self.login) self.login.verifying = verifying;
       },
@@ -254,6 +289,7 @@ function accountSnapshot(account: BackendChannelAccount, peers: readonly Backend
     platform: account.platform,
     platformAccountId: account.platformAccountId,
     displayName: account.displayName ?? null,
+    feishuDomain: account.feishuDomain ?? null,
     status: account.status,
     statusMessage: account.statusMessage ?? null,
     lastConnectedAt: account.lastConnectedAt ?? null,

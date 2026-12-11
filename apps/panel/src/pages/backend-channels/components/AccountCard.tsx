@@ -14,7 +14,7 @@ import {
   type TkKeyValueItem,
 } from "../../../components/design-system/index.js";
 import { formatShortDateTime } from "../../../lib/format-datetime.js";
-import { connectionTone } from "../backend-channels-format.js";
+import { connectionTone, feishuConsoleUrl } from "../backend-channels-format.js";
 import {
   useBackendChannelsController,
   useBackendChannelsStore,
@@ -60,7 +60,24 @@ export const AccountCard = observer(function AccountCard({
   const pending = account.pendingPeers.map(toView);
   const decided = account.decidedPeers.map(toView);
 
-  const facts: TkKeyValueItem[] = [
+  const facts: TkKeyValueItem[] = [];
+  if (account.platform === "FEISHU") {
+    facts.push({
+      id: "feishuApp",
+      label: t("backendChannels.account.facts.feishuApp"),
+      value: (
+        <a
+          href={feishuConsoleUrl(account.feishuDomain, account.platformAccountId)}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid={`console-${account.id}`}
+        >
+          {t("backendChannels.account.manageInConsole")}
+        </a>
+      ),
+    });
+  }
+  facts.push(
     {
       id: "lastInbound",
       label: t("backendChannels.account.facts.lastInbound"),
@@ -68,7 +85,7 @@ export const AccountCard = observer(function AccountCard({
         ? formatShortDateTime(account.lastInboundAt, i18n.language)
         : t("backendChannels.account.noInbound"),
     },
-  ];
+  );
   if (account.pausedUntil) {
     facts.push({
       id: "pausedUntil",

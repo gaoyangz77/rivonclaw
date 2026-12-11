@@ -4,9 +4,13 @@ import {
   type BackendChannelPeer,
   type BackendChannelsApi,
   type ConnectFeishuInput,
+  type FeishuRegistrationProgress,
   type WechatLoginProgress,
 } from "../../../api/backend-channels.js";
 import type { IBackendChannelsStore } from "../store/backend-channels-store.js";
+
+/** How long the Feishu registration loop waits between two reads: the Backend answers at once, Feishu is asked about every 2 s. */
+export const FEISHU_REGISTRATION_POLL_INTERVAL_MS = 2_000;
 
 /** How often the account list refreshes while the page is open: status is live, not pushed. */
 export const REFRESH_INTERVAL_MS = 15_000;
@@ -33,6 +37,8 @@ export interface BackendChannelsControllerOptions {
   viewer?: Viewer | null;
   /** Where failures are reported besides the page's own banner. */
   reportError?: (what: string, error: unknown) => void;
+  /** Wait between two Feishu registration reads; tests shorten it. */
+  feishuRegistrationPollIntervalMs?: number;
 }
 
 /**
@@ -50,11 +56,15 @@ export class BackendChannelsController {
   private stopped = false;
   /** Identifies the login the poll loop belongs to; a new login or a cancel invalidates the old loop. */
   private loginToken = 0;
+  /** The same for the Feishu registration loop, which is independent of the WeChat login. */
+  private registrationToken = 0;
+  private readonly registrationPollIntervalMs: number;
 
   constructor(options: BackendChannelsControllerOptions) {
     this.store = options.store;
     this.api = options.api;
     this.reportError = options.reportError ?? ((what, error) => console.error(`[backend-channels] ${what}`, error));
+    this.registrationPollIntervalMs = options.feishuRegistrationPollIntervalMs ?? FEISHU_REGISTRATION_POLL_INTERVAL_MS;
     this.store.setViewer(options.viewer ?? null);
   }
 
@@ -79,6 +89,7 @@ export class BackendChannelsController {
   stop(): void {
     this.stopped = true;
     this.loginToken++;
+    this.registrationToken++;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
   }
@@ -116,6 +127,58 @@ export class BackendChannelsController {
       throw error;
     }
     await this.refresh();
+  }
+
+  /**
+   * Start creating a Feishu bot by scan and follow it until it ends. Throws when it cannot start
+   * (a plan refusal included) so the dialog can show it; a start the person has since cancelled
+   * or replaced is dropped silently.
+   */
+  async startFeishuRegistration(): Promise<void> {
+    const token = ++this.registrationToken;
+    this.store.setFeishuRegistration(null);
+    try {
+      const started = await this.api.startFeishuRegistration();
+      if (token !== this.registrationToken) return;
+      this.store.setFeishuRegistration({ loginId: started.loginId, qrcodeUrl: started.qrcodeUrl });
+    } catch (error) {
+      if (token !== this.registrationToken) return;
+      this.noteDisabled(error);
+      throw error;
+    }
+    await this.pollFeishuRegistration(token);
+  }
+
+  /** Stop following the registration (the dialog closed, or the person chose the manual form). */
+  cancelFeishuRegistration(): void {
+    this.registrationToken++;
+    this.store.setFeishuRegistration(null);
+  }
+
+  /** Read until the registration ends, waiting between reads; a cancel or restart ends the loop. */
+  private async pollFeishuRegistration(token: number): Promise<void> {
+    while (token === this.registrationToken) {
+      const loginId = this.store.feishuRegistration?.loginId;
+      if (!loginId) return;
+      let progress: FeishuRegistrationProgress;
+      try {
+        progress = await this.api.pollFeishuRegistration(loginId);
+      } catch (error) {
+        if (token !== this.registrationToken) return;
+        this.noteDisabled(error);
+        this.store.updateFeishuRegistration({ state: GQL.ChannelLoginState.Failed, message: messageOf(error) });
+        this.reportError("pollFeishuRegistration", error);
+        return;
+      }
+      if (token !== this.registrationToken) return;
+      this.store.updateFeishuRegistration({ state: progress.state, qrcodeUrl: progress.qrcodeUrl, message: progress.message });
+      if (progress.state === GQL.ChannelLoginState.Confirmed) {
+        await this.refresh();
+        return;
+      }
+      if (progress.state === GQL.ChannelLoginState.Expired || progress.state === GQL.ChannelLoginState.Failed) return;
+      await new Promise<void>((resolve) => setTimeout(resolve, this.registrationPollIntervalMs));
+    }
   }
 
   /** Start a login and follow it until it ends or needs the person. Throws when it cannot start. */
